@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Sat, 26 Dec 2026 15:30:05 GMT</lastBuildDate>
+    <pubDate>Sat, 26 Dec 2026 04:50:08 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Reanudan el tránsito parcial en la Carretera Central tras huaico en San Mateo</title>
+    <link>https://ahora.com.pe/nacional/reanudan-transito-parcial-carretera-central-huaico-san-mateo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/reanudan-transito-parcial-carretera-central-huaico-san-mateo</guid>
+    <pubDate>Sat, 26 Dec 2026 04:50:08 GMT</pubDate>
+    <description><![CDATA[El tránsito en la Carretera Central se restableció de forma parcial en San Mateo, Huarochirí, luego de que un huaico bloqueara la vía durante 22 horas. El MTC habilitó un carril alternado y continúan los trabajos para recuperar ambos sentidos.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico San Mateo]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Deviandes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/54592c1d2804.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/54592c1d2804.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/54592c1d2804.webp"/>
+    <media:description type="plain"><![CDATA[El tránsito por la Carretera Central en la zona de San Mateo, provincia de Huarochirí, se restableció esta noche tras permanecer bloqueado cerca de 22 horas debido a la caída de un huaico, informó el titular del Ministerio de Transportes y Comunicaciones (MTC), Angello Tangherlini. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Diputado Aranda pide declarar en emergencia a Atico por bloqueos en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/politica/aranda-pide-emergencia-atico-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/aranda-pide-emergencia-atico-panamericana-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 15:20:05 GMT</pubDate>
+    <description><![CDATA[El diputado Christian Aranda solicitó incluir a Atico en la lista de distritos en emergencia tras el derrumbe de una quebrada que bloqueó la Panamericana Sur. También informó sobre 400 personas varadas en La Planchada y su viaje a Puno por la emergencia en San Gabán.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Christian Aranda]]></category>
+    <category><![CDATA[Atico]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[declaratoria de emergencia]]></category>
+    <category><![CDATA[Renovación Popular]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9909bdee26f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9909bdee26f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9909bdee26f.jpg"/>
+    <media:description type="plain"><![CDATA[En La Rotativa del Aire, Christian Aranda señaló que, a raíz de la activación de quebradas, los huaicos atravesaron toda la carretera y partieron la pista en dos, dejando varados a decenas de pasajeros. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Balde y Roony, de vacaciones en Dubái entre chimpancés y leones</title>
+    <link>https://ahora.com.pe/entretenimiento/balde-roony-vacaciones-dubai-barcelona</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/balde-roony-vacaciones-dubai-barcelona</guid>
+    <pubDate>Sat, 26 Dec 2026 15:00:11 GMT</pubDate>
+    <description><![CDATA[Alejandro Balde y Roony Bardghji aprovechan sus vacaciones navideñas en Dubái, donde compartieron espacio con chimpancés y leones. Fermín López y Lamine Yamal también están en la ciudad. El FC Barcelona retomará los entrenamientos el 29 de diciembre para preparar el derbi ante el Espanyol del 2 de enero.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Alejandro Balde]]></category>
+    <category><![CDATA[Roony Bardghji]]></category>
+    <category><![CDATA[vacaciones navideñas]]></category>
+    <category><![CDATA[Dubái]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cc6f9d696ec5.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cc6f9d696ec5.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cc6f9d696ec5.webp"/>
+    <media:description type="plain"><![CDATA[Cada uno disfruta del tiempo libre a su forma. Los jugadores del <b>FC Barcelona </b>desde el pasado día 20. <b>Flick </b>dio vacaciones a los futbolistas hasta el próximo 29, que están citados para volver en la tradicional sesión de entrenamiento abierta al público, cuando arrancará la preparación — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Sutran reporta tramos interrumpidos en la Red Vial Nacional por huaicos y deslizamientos</title>
+    <link>https://ahora.com.pe/nacional/sutran-tramos-interrumpidos-red-vial-nacional</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/sutran-tramos-interrumpidos-red-vial-nacional</guid>
+    <pubDate>Sat, 26 Dec 2026 14:50:07 GMT</pubDate>
+    <description><![CDATA[La Sutran informó que varios puntos de la Red Vial Nacional tienen el tránsito interrumpido por deslizamientos, huaicos y lluvias intensas. Los bloqueos se registran en Junín, Puno y Piura, según el Mapa Interactivo de Alertas actualizado este sábado 26 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[Red Vial Nacional]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[deslizamientos]]></category>
+    <category><![CDATA[tránsito interrumpido]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/32b0cfe407d0.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/32b0cfe407d0.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/32b0cfe407d0.webp"/>
+    <media:description type="plain"><![CDATA[La Superintendencia de Transporte Terrestre de Personas, Carga y Mercancías (Sutran) informó que, al día de hoy, se registran varios puntos de la Red Vial Nacional con tránsito interrumpido debido a la ocurrencia de deslizamientos, huaicos y otros peligros asociados a las lluvias intensas que se reg — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Lepas L6 Súper Híbrido: SUV enchufable de Chery desde 29.900 euros</title>
+    <link>https://ahora.com.pe/mundo/lepas-l6-super-hibrido-suv-enchufable-chery</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/lepas-l6-super-hibrido-suv-enchufable-chery</guid>
+    <pubDate>Sat, 26 Dec 2026 13:20:06 GMT</pubDate>
+    <description><![CDATA[Lepas, marca del Grupo Chery, lanza en España el SUV enchufable L6 Súper Híbrido con 279 CV y 90 km de autonomía eléctrica, desde 36.900 euros (29.900 con campaña de salida y ayudas). La Unión Europea limita las unidades de híbridos chinos y la marca prepara versiones eléctricas de rango extendido.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Lepas L6]]></category>
+    <category><![CDATA[SUV híbrido enchufable]]></category>
+    <category><![CDATA[Grupo Chery]]></category>
+    <category><![CDATA[Omoda]]></category>
+    <category><![CDATA[Jaecoo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bcca03842a5e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bcca03842a5e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bcca03842a5e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Olise y Camavinga juntos en la NBA: crecen los rumores sobre el Real Madrid</title>
+    <link>https://ahora.com.pe/deportes/olise-camavinga-nba-rumores-real-madrid</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/olise-camavinga-nba-rumores-real-madrid</guid>
+    <pubDate>Sat, 26 Dec 2026 13:20:05 GMT</pubDate>
+    <description><![CDATA[Michael Olise, del Bayern Munich, fue visto en Nueva York junto a Eduardo Camavinga, del Real Madrid, en medio de rumores sobre su futuro y una posible oferta madridista.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Michael Olise]]></category>
+    <category><![CDATA[Real Madrid]]></category>
+    <category><![CDATA[Bayern Munich]]></category>
+    <category><![CDATA[Eduardo Camavinga]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bd515d64c00b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bd515d64c00b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bd515d64c00b.webp"/>
+    <media:description type="plain"><![CDATA[<b>Olise,</b> de 25 años, es uno de los jugadores que más están sonando en el mercado de fichajes. Lo lleva haciendo desde el pasado verano y desde entonces, su futuro es tema de actualidad. Al delantero del<b> Bayern Munich </b>lo han relacionado con el PSG y con el<b> Real Madrid</b>. Eso, a pesar — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Manchester United, colista, recibe a Nottingham Forest en Old Trafford por la fecha 17</title>
+    <link>https://ahora.com.pe/deportes/manchester-united-nottingham-forest-premier-league</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/manchester-united-nottingham-forest-premier-league</guid>
+    <pubDate>Sat, 26 Dec 2026 13:00:11 GMT</pubDate>
+    <description><![CDATA[Manchester United, último con 11 puntos, recibe a Nottingham Forest (13° con 18 unidades) en Old Trafford por la fecha 17 de la Premier League. El partido se juega este domingo a las 11:30 hora peruana y lo dirige Andrew Madley.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Manchester United]]></category>
+    <category><![CDATA[Nottingham Forest]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Old Trafford]]></category>
+    <category><![CDATA[Mauricio Pochettino]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/add7ae477123.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/add7ae477123.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/add7ae477123.jpg"/>
+    <media:description type="plain"><![CDATA[Nottingham Forest se mide ante Manchester United en el estadio Old Trafford mañana a las 11:30 horas. El partido será supervisado por Andrew Madley. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en 35 quebradas de Arequipa bloquean la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/huaicos-arequipa-35-quebradas-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-arequipa-35-quebradas-panamericana-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 12:20:06 GMT</pubDate>
+    <description><![CDATA[Las lluvias activaron 35 quebradas en Arequipa y causaron huaicos y derrumbes en la Panamericana Sur, tramo Atico-Ocoña, dejando varados a viajeros en Navidad. Los kilómetros 730 a 742 figuran entre las zonas comprometidas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Atico-Ocoña]]></category>
+    <category><![CDATA[quebradas activadas]]></category>
+    <category><![CDATA[Caravelí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/28d434e3f741.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/28d434e3f741.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/28d434e3f741.jpg"/>
+    <media:description type="plain"><![CDATA[Buses interprovinciales, camiones de carga y automóviles particulares permanecen varados por más de 24 horas, debido a la caída de un huaico en la autopista, entre los sectores de La Planchada y Ocoña. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Simeone, en medio de un dominó de banquillos que involucra a Atlético, Juventus, Nápoles y Al-Hilal</title>
+    <link>https://ahora.com.pe/deportes/simeone-domino-banquillos-atletico-juventus-napoles-al-hilal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/simeone-domino-banquillos-atletico-juventus-napoles-al-hilal</guid>
+    <pubDate>Sat, 26 Dec 2026 11:50:05 GMT</pubDate>
+    <description><![CDATA[La Repubblica publicó que el Nápoles piensa en Simone Inzaghi para la próxima temporada y que el Atlético de Madrid lo mantiene en agenda por si Simeone no continúa. Los contratos de ambos entrenadores vencen el 30 de junio de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Simeone]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[Simone Inzaghi]]></category>
+    <category><![CDATA[Juventus]]></category>
+    <category><![CDATA[Nápoles]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7880d5e33551.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7880d5e33551.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7880d5e33551.jpg"/>
+    <media:description type="plain"><![CDATA[El futuro de<b> Diego Pablo Simeone </b>vuelve a tener eco en Italia. Y esta vez con dos equipos de la <b>Serie A</b> pendientes de lo que suceda en el <b>Metropolitano</b>.&nbsp; — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Arosemena explica por qué Alianza Lima renovó a Pablo Guede para 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-arosemena-renovacion-pablo-guede-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-arosemena-renovacion-pablo-guede-2027</guid>
+    <pubDate>Sat, 26 Dec 2026 08:00:09 GMT</pubDate>
+    <description><![CDATA[Alfredo Arosemena, gerente general de Alianza Lima, reveló los objetivos de la renovación de Pablo Guede: bicampeonato, Copa Libertadores y apoyo a divisiones menores.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Alfredo Arosemena]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <category><![CDATA[Copa Libertadores 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ad20f634947a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ad20f634947a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ad20f634947a.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi anticipa lluvias en Lima con hasta dos horas de aviso</title>
+    <link>https://ahora.com.pe/regional/senamhi-pronosticos-lluvias-lima-dos-horas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/senamhi-pronosticos-lluvias-lima-dos-horas</guid>
+    <pubDate>Sat, 26 Dec 2026 07:10:05 GMT</pubDate>
+    <description><![CDATA[El Senamhi implementó un servicio de pronósticos de lluvias de muy corto plazo para Lima, con hasta dos horas de anticipación. La herramienta utiliza el radar de Lima y está orientada a la prevención ciudadana y a la gestión de autoridades.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[lluvias en Lima]]></category>
+    <category><![CDATA[radar meteorológico]]></category>
+    <category><![CDATA[pronóstico del tiempo]]></category>
+    <category><![CDATA[Minam]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fdfccb32a2a3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fdfccb32a2a3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fdfccb32a2a3.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Seis factores que explican el colapso de la Unión Soviética hace 35 años</title>
+    <link>https://ahora.com.pe/mundo/colapso-union-sovietica-seis-factores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/colapso-union-sovietica-seis-factores</guid>
+    <pubDate>Sat, 26 Dec 2026 07:00:10 GMT</pubDate>
+    <description><![CDATA[La Unión Soviética, integrada por 15 repúblicas, se disolvió en la Navidad de 1991. Según especialistas, el autoritarismo, la burocracia, una economía fallida y las reformas de Gorbachov explican su rápido colapso.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Unión Soviética]]></category>
+    <category><![CDATA[URSS]]></category>
+    <category><![CDATA[Gorbachov]]></category>
+    <category><![CDATA[colapso soviético]]></category>
+    <category><![CDATA[Perestroika]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d35245517a20.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d35245517a20.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d35245517a20.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cristiano Ronaldo, a ocho goles de los 1.000 oficiales: su último partido del año con Al Nassr</title>
+    <link>https://ahora.com.pe/deportes/cristiano-ronaldo-ocho-goles-1000-oficiales-al-nassr</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cristiano-ronaldo-ocho-goles-1000-oficiales-al-nassr</guid>
+    <pubDate>Sat, 26 Dec 2026 06:20:05 GMT</pubDate>
+    <description><![CDATA[Cristiano Ronaldo suma 992 goles oficiales y necesita ocho para llegar a los 1.000 con Al Nassr. Este domingo 27 de diciembre juega ante Al Wasl su último partido del año; la proyección sitúa la marca histórica en marzo de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Cristiano Ronaldo]]></category>
+    <category><![CDATA[Al Nassr]]></category>
+    <category><![CDATA[1.000 goles]]></category>
+    <category><![CDATA[Pelé]]></category>
+    <category><![CDATA[Saudi Pro League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2292976a82d4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2292976a82d4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2292976a82d4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Apagones en Lima y Callao durante la Nochebuena y Navidad</title>
+    <link>https://ahora.com.pe/regional/apagones-lima-callao-navidad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/apagones-lima-callao-navidad</guid>
+    <pubDate>Sat, 26 Dec 2026 06:10:05 GMT</pubDate>
+    <description><![CDATA[Vecinos de Lima y Callao reportaron interrupciones del servicio eléctrico durante la Nochebuena y la mañana de Navidad. Pluz Energía atribuyó los cortes a la mayor demanda por las altas temperaturas y las celebraciones. No hay un reporte oficial consolidado de usuarios afectados.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[apagones Lima]]></category>
+    <category><![CDATA[cortes de luz]]></category>
+    <category><![CDATA[Pluz Energía]]></category>
+    <category><![CDATA[Luz del Sur]]></category>
+    <category><![CDATA[Osinergmin]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6e073497ee41.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6e073497ee41.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6e073497ee41.jpg"/>
+    <media:description type="plain"><![CDATA[Las precipitaciones se registran principalmente en Lima Centro, Este y Sur desde las 4:00 a.m. de este 25 de diciembre, informó el Senamhi. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Catherine Pollard, primera mujer en dirigir la ONU como secretaria general interina</title>
+    <link>https://ahora.com.pe/regional/catherine-pollard-primera-mujer-onu-secretaria-general-interina</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/catherine-pollard-primera-mujer-onu-secretaria-general-interina</guid>
+    <pubDate>Sat, 26 Dec 2026 05:30:09 GMT</pubDate>
+    <description><![CDATA[Catherine Pollard fue designada secretaria general interina de la ONU por la Asamblea General, convirtiéndose en la primera mujer en el cargo. Su mandato durará del 1 de enero al 28 de febrero de 2027, ante la falta de acuerdo en el Consejo de Seguridad.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Catherine Pollard]]></category>
+    <category><![CDATA[ONU]]></category>
+    <category><![CDATA[secretaria general interina]]></category>
+    <category><![CDATA[Consejo de Seguridad]]></category>
+    <category><![CDATA[António Guterres]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2ac7f7b5f0d5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2ac7f7b5f0d5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2ac7f7b5f0d5.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>LeBron James enfrentó y venció a su hijo Bronny en un histórico duelo padre-hijo en la NBA</title>
+    <link>https://ahora.com.pe/deportes/lebron-james-bronny-duelo-padre-hijo-nba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lebron-james-bronny-duelo-padre-hijo-nba</guid>
+    <pubDate>Sat, 26 Dec 2026 05:30:08 GMT</pubDate>
+    <description><![CDATA[LeBron James y su hijo Bronny se enfrentaron por primera vez como rivales en la NBA durante el partido de Navidad entre Philadelphia 76ers y Los Angeles Lakers. Los Sixers ganaron 126-104 con 24 puntos y 12 rebotes de LeBron.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LeBron James]]></category>
+    <category><![CDATA[Bronny James]]></category>
+    <category><![CDATA[NBA]]></category>
+    <category><![CDATA[Philadelphia 76ers]]></category>
+    <category><![CDATA[Los Angeles Lakers]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9bed617733c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9bed617733c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9bed617733c.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Celtics arrollan 131-85 al Heat en Navidad y suman 11 triunfos seguidos</title>
+    <link>https://ahora.com.pe/deportes/celtics-heat-paliza-historica-navidad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/celtics-heat-paliza-historica-navidad</guid>
+    <pubDate>Sat, 26 Dec 2026 05:20:05 GMT</pubDate>
+    <description><![CDATA[Los Boston Celtics vencieron 131-85 a Miami Heat en Navidad, su undécima victoria consecutiva en temporada regular, con 30 puntos de Jayson Tatum. Es la segunda paliza más grande en la historia de la NBA en esa fecha.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Boston Celtics]]></category>
+    <category><![CDATA[Miami Heat]]></category>
+    <category><![CDATA[Jayson Tatum]]></category>
+    <category><![CDATA[NBA Navidad]]></category>
+    <category><![CDATA[paliza histórica]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9679c68239ad.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9679c68239ad.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9679c68239ad.webp"/>
+    <media:description type="plain"><![CDATA[El día de <b>Navidad en</b> la <b>NBA </b>no decepciona con sus partidazos y en el Este se presentaba el mejor duelo posible. El segundo visitaba la cancha del líder de la conferencia, o lo que es lo mismo, los <b>Miami Heat </b>visitaban el TD Garden de los <b>Boston Celtics</b>. Los locales siguie — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Bono FEN de S/ 500: pagos de S/ 300 y S/ 200 se harían desde enero de 2027</title>
+    <link>https://ahora.com.pe/economia/bono-fen-500-pagos-enero-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/bono-fen-500-pagos-enero-2027</guid>
+    <pubDate>Sat, 26 Dec 2026 05:10:07 GMT</pubDate>
+    <description><![CDATA[El Gobierno oficializó el Bono FEN de S/ 500 para hogares afectados por lluvias e inundaciones asociadas a El Niño 2026-2027. El primer pago de S/ 300 se proyecta para enero de 2027 y el segundo de S/ 200 dentro de los 30 días posteriores.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Bono FEN]]></category>
+    <category><![CDATA[BEAFD FEN]]></category>
+    <category><![CDATA[damnificados]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[Pensión 65]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/666963c4eb24.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/666963c4eb24.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/666963c4eb24.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Despiste en la Carretera Central deja una mujer fallecida y dos heridos en La Oroya</title>
+    <link>https://ahora.com.pe/policiales/despiste-carretera-central-la-oroya-mujer-fallecida</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/despiste-carretera-central-la-oroya-mujer-fallecida</guid>
+    <pubDate>Sat, 26 Dec 2026 05:10:05 GMT</pubDate>
+    <description><![CDATA[Un automóvil Toyota Corolla se despistó en el kilómetro 10+700 de la Carretera Central, sector La Oroya. Una mujer de 63 años falleció y dos ocupantes resultaron heridos. El conductor fue detenido para las investigaciones.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[La Oroya]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[despiste]]></category>
+    <category><![CDATA[accidente de tránsito]]></category>
+    <category><![CDATA[homicidio culposo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/dae9c8009aa4.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/dae9c8009aa4.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/dae9c8009aa4.webp"/>
+    <media:description type="plain"><![CDATA[Una mujer de 63 años perdió la vida y otras dos personas resultaron heridas tras el despiste de un automóvil registrado anoche, en el kilómetro 10 +700 de la Carretera Central, sector La Oroya. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>MTC habilita un carril en La Planchada, pero Quebrada Honda sigue bloqueada</title>
+    <link>https://ahora.com.pe/nacional/mtc-habilita-carril-la-planchada-quebrada-honda-bloqueada</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mtc-habilita-carril-la-planchada-quebrada-honda-bloqueada</guid>
+    <pubDate>Sat, 26 Dec 2026 04:50:06 GMT</pubDate>
+    <description><![CDATA[Provías Nacional habilitó un carril en La Planchada para vehículos varados, mientras Quebrada Honda permanece interrumpida por huaicos. El puente Ocoña seguirá cerrado toda la noche en sentido norte-sur.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Provías Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Atico]]></category>
+    <category><![CDATA[Ocoña]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ee0c501e9ef8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ee0c501e9ef8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ee0c501e9ef8.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima confirmó la renovación de Esteban Pavez para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-renueva-esteban-pavez-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-renueva-esteban-pavez-2027</guid>
+    <pubDate>Sat, 26 Dec 2026 04:40:06 GMT</pubDate>
+    <description><![CDATA[Alianza Lima oficializó la renovación de Esteban Pavez para 2027, temporada en la que el vigente campeón peruano buscará el bicampeonato y competirá en la Copa Libertadores.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Esteban Pavez]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa Libertadores]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0f337af04853.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0f337af04853.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0f337af04853.jpg"/>
+    <media:description type="plain"><![CDATA[La renovación de Esteban Pavez será por todo 2027, según anunciaron desde el cuadro íntimo, con la consigna de lograr “nuevos objetivos”. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Pau Cubarsí cierra 2026 como campeón del mundo y Golden Boy a los 19 años</title>
+    <link>https://ahora.com.pe/deportes/pau-cubarsi-2026-campeon-mundial-golden-boy</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/pau-cubarsi-2026-campeon-mundial-golden-boy</guid>
+    <pubDate>Sat, 26 Dec 2026 03:40:06 GMT</pubDate>
+    <description><![CDATA[Pau Cubarsí, de 19 años, cerró 2026 como campeón de la Liga con el Barça, campeón del Mundial con España y ganador del Golden Boy y del premio al Mejor Joven del Mundial.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Pau Cubarsí]]></category>
+    <category><![CDATA[Golden Boy]]></category>
+    <category><![CDATA[Mundial 2026]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Selección española]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f97035a8222f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f97035a8222f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f97035a8222f.webp"/>
+    <media:description type="plain"><![CDATA[<b>Pau Cubarsí</b> cierra el 2026 como uno de los protagonistas del año. A los 19 años, ha entrado en la élite del fútbol por todo lo alto. Ha ganado la <b>Liga </b>con el <b>Barça </b>y la <b>Champions </b>con España. No solo jugó todos los minutos de los ocho partidos de la <b>Copa del Mundo,</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huaico en la Carretera Central bloquea viajes a Huancayo y la sierra central</title>
+    <link>https://ahora.com.pe/nacional/huaico-carretera-central-bloquea-viajes-huancayo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaico-carretera-central-bloquea-viajes-huancayo</guid>
+    <pubDate>Sat, 26 Dec 2026 03:20:07 GMT</pubDate>
+    <description><![CDATA[Un huaico en el kilómetro 95 de la Carretera Central, en San Mateo de Huarochirí, mantiene bloqueada la vía hacia la sierra central. En Yerbateros, el 80% de agencias suspendió salidas y los pasajes a Huancayo subieron de S/30 a S/60.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[Huancayo]]></category>
+    <category><![CDATA[Yerbateros]]></category>
+    <category><![CDATA[San Mateo de Huarochirí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/902689c0bb87.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/902689c0bb87.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/902689c0bb87.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MTC rehabilita un carril de la Carretera Central tras huaico en Huarochirí</title>
+    <link>https://ahora.com.pe/policiales/mtc-rehabilita-carril-carretera-central-huaico-huarochiri</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/mtc-rehabilita-carril-carretera-central-huaico-huarochiri</guid>
+    <pubDate>Sat, 26 Dec 2026 03:20:06 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Transportes y Comunicaciones rehabilitó un carril de la Carretera Central tras el huaico que bloqueó el kilómetro 95 en Huarochirí. El tránsito es alternado y se recomiendan cinco rutas alternas para evitar la congestión.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico Huarochirí]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Deviandes]]></category>
+    <category><![CDATA[rutas alternas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cdd7fbaa4561.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cdd7fbaa4561.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cdd7fbaa4561.jpg"/>
+    <media:description type="plain"><![CDATA[Esta situación ha perjudicó a conductores y pasajeros que no han podido alimentarse y solo consiguieron agua en una bodega. Desde el Ministerio de Transportes y Comunicaciones indicaron que, de momento, se trata de un carril habilitado. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaico bloquea la Carretera Central en Navidad y deja varados a viajeros hacia Huánuco</title>
+    <link>https://ahora.com.pe/regional/huaico-bloquea-carretera-central-navidad-viajeros-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/huaico-bloquea-carretera-central-navidad-viajeros-huanuco</guid>
+    <pubDate>Sat, 26 Dec 2026 02:20:06 GMT</pubDate>
+    <description><![CDATA[Un huaico bloqueó la Carretera Central en el kilómetro 95, en San Mateo de Huanchor, Huarochirí, durante la Nochebuena. La interrupción afecta a viajeros que se dirigían hacia Huancayo, Pasco y Huánuco, quienes permanecen varados en plena jornada navideña.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[San Mateo de Huanchor]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7d21913c2fa0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7d21913c2fa0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7d21913c2fa0.jpg"/>
+    <media:description type="plain"><![CDATA[El deslizamiento de rocas y lodo se registró poco antes de la Navidad a la altura del kilómetro 95 de la Carretera Central, en el distrito de San Mateo. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Comerciante y su familia llevan casi 20 horas varados por huaico en San Mateo</title>
+    <link>https://ahora.com.pe/policiales/familia-varada-huaico-san-mateo-carretera-central</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/familia-varada-huaico-san-mateo-carretera-central</guid>
+    <pubDate>Sat, 26 Dec 2026 02:20:06 GMT</pubDate>
+    <description><![CDATA[Un comerciante identificado como Montes y cuatro familiares permanecen varados casi 20 horas en San Mateo por el bloqueo de la Carretera Central tras un huaico. El hombre advierte que la carga de verduras que transporta podría perderse si el tránsito no se restablece.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[huaico San Mateo]]></category>
+    <category><![CDATA[Carretera Central bloqueada]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[familia varada]]></category>
+    <category><![CDATA[productos perecibles]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/522141321f30.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/522141321f30.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/522141321f30.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Louzán califica 2026 como &quot;año de oro&quot; del fútbol español y apunta al Mundial femenino 2027</title>
+    <link>https://ahora.com.pe/deportes/louzan-mensaje-navideno-rfef-2026-ano-de-oro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/louzan-mensaje-navideno-rfef-2026-ano-de-oro</guid>
+    <pubDate>Sat, 26 Dec 2026 02:00:10 GMT</pubDate>
+    <description><![CDATA[Rafael Louzán, presidente de la RFEF, envió su mensaje navideño y calificó 2026 como &quot;año de oro&quot; del fútbol español tras el Mundial masculino. También fijó el Mundial femenino de Brasil 2027 como próximo reto.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Rafael Louzán]]></category>
+    <category><![CDATA[RFEF]]></category>
+    <category><![CDATA[Selección española]]></category>
+    <category><![CDATA[Mundial 2026]]></category>
+    <category><![CDATA[Mundial femenino 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0973ac80a939.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0973ac80a939.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0973ac80a939.webp"/>
+    <media:description type="plain"><![CDATA[Este miércoles el presidente de la RFEF, <b>Rafael Louzán</b>, ha mandado su mensaje navideño. El tercero desde su nombramiento el 16 de diciembre del 2024. Un mensaje donde, como es lógico, hace referencia al Mundial y la segunda estrella ganada por la Selección española el pasado mes de julio: "Qu — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos en Camaná inundan viviendas y cultivos y bloquean tramo de la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/huaicos-camana-arequipa-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-camana-arequipa-panamericana-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 01:30:09 GMT</pubDate>
+    <description><![CDATA[Precipitaciones en la provincia de Camaná, Arequipa, provocaron huaicos que afectaron viviendas, cultivos de arroz y canales de regadío. Un forado en La Planchada, Ocoña, obligó a restringir por completo el tránsito en la Panamericana Sur.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos Camaná]]></category>
+    <category><![CDATA[lluvias Arequipa]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Nicolás de Piérola]]></category>
+    <category><![CDATA[El Niño costero]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/368ccae2cd93.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/368ccae2cd93.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/368ccae2cd93.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Diego Enríquez y el desafío de Sporting Cristal para el 2027: &quot;Tenemos que buscar la estrella 21 sí o sí&quot;</title>
+    <link>https://ahora.com.pe/deportes/diego-enriquez-sporting-cristal-2027-estrella-21</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/diego-enriquez-sporting-cristal-2027-estrella-21</guid>
+    <pubDate>Sat, 26 Dec 2026 01:20:07 GMT</pubDate>
+    <description><![CDATA[Diego Enríquez, arquero de Sporting Cristal, habló sobre la temporada 2026, la presión por la estrella 21 y el desafío ante Cienciano en la Copa Sudamericana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Diego Enríquez]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <category><![CDATA[Cienciano]]></category>
+    <category><![CDATA[estrella 21]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/39001569f88a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/39001569f88a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/39001569f88a.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Cuatro tramos de la Panamericana Sur siguen bloqueados por huaicos en Arequipa</title>
+    <link>https://ahora.com.pe/nacional/panamericana-sur-cuatro-tramos-bloqueados-huaicos-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/panamericana-sur-cuatro-tramos-bloqueados-huaicos-arequipa</guid>
+    <pubDate>Sat, 26 Dec 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[Cuatro tramos de la carretera Panamericana Sur en Arequipa permanecen bloqueados por derrumbes y huaicos tras las fuertes lluvias. Decenas de buses interprovinciales y camiones de carga están varados en las zonas afectadas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <category><![CDATA[Ocoña]]></category>
+    <category><![CDATA[Provías Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/edd49576f394.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/edd49576f394.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/edd49576f394.jpg"/>
+    <media:description type="plain"><![CDATA[Policía de Carreteras dio cuenta sobre los diversos sectores afectados en la Panamericana Sur tras los deslizamientos de tierra. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaico en San Mateo: Carretera Central sigue bloqueada y reconstrucción demoraría hasta un día</title>
+    <link>https://ahora.com.pe/policiales/huaico-san-mateo-carretera-central-bloqueada-reconstruccion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/huaico-san-mateo-carretera-central-bloqueada-reconstruccion</guid>
+    <pubDate>Sat, 26 Dec 2026 01:20:06 GMT</pubDate>
+    <description><![CDATA[La Carretera Central permanece bloqueada por un huaico en San Mateo de Huarochirí. OSITRAN informó que partes de la plataforma vial colapsaron y que su reconstrucción podría demorar hasta un día, mientras las lluvias complican las labores.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[San Mateo de Huarochirí]]></category>
+    <category><![CDATA[OSITRAN]]></category>
+    <category><![CDATA[bloqueo vehicular]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/121b71d0c5ea.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/121b71d0c5ea.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/121b71d0c5ea.jpg"/>
+    <media:description type="plain"><![CDATA[El deslizamiento de rocas y lodo se registró poco antes de la Navidad a la altura del kilómetro 95 de la Carretera Central, en el distrito de San Mateo. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Burlamaqui cerró su temporada 2026 en Alianza Lima: &quot;Ha sido un año de mucho aprendizaje&quot;</title>
+    <link>https://ahora.com.pe/deportes/burlamaqui-temporada-2026-alianza-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/burlamaqui-temporada-2026-alianza-lima</guid>
+    <pubDate>Fri, 25 Dec 2026 23:40:06 GMT</pubDate>
+    <description><![CDATA[Alessandro Burlamaqui repasó su temporada 2026 con Alianza Lima, en la que conquistó la Liga 1 frente a Universitario y destacó su aprendizaje personal.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alessandro Burlamaqui]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <category><![CDATA[título nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/02a45b0eac60.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/02a45b0eac60.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/02a45b0eac60.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Calor de 35 °C en Ica y lluvias en la selva: atención para cultivos de exportación</title>
+    <link>https://ahora.com.pe/nacional/calor-35-grados-ica-lluvias-selva-atencion-cultivos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/calor-35-grados-ica-lluvias-selva-atencion-cultivos</guid>
+    <pubDate>Fri, 25 Dec 2026 22:20:08 GMT</pubDate>
+    <description><![CDATA[Ica alcanzará 35 °C este viernes 25 de diciembre, mientras Piura y Chiclayo superarán los 30 °C, según el reporte de RPP. En la selva se esperan chubascos y en Tumbes tormentas eléctricas. El calor exige mayor atención en el riego y la sanidad de cultivos de exportación como uva de mesa, mango y arándanos.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[clima]]></category>
+    <category><![CDATA[Ica]]></category>
+    <category><![CDATA[Piura]]></category>
+    <category><![CDATA[cultivos de exportación]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1370674c0663.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1370674c0663.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1370674c0663.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Defensoría del Pueblo pide intervención inmediata por huaico en Huarochirí</title>
+    <link>https://ahora.com.pe/policiales/defensoria-pide-intervencion-inmediata-huaico-huarochiri</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/defensoria-pide-intervencion-inmediata-huaico-huarochiri</guid>
+    <pubDate>Fri, 25 Dec 2026 22:20:07 GMT</pubDate>
+    <description><![CDATA[La Defensoría del Pueblo exhortó a las autoridades a intervenir de inmediato en Huarochirí ante la interrupción de la Carretera Central por un huaico ocurrido la noche del 24 de diciembre. El deslizamiento bloqueó ambos carriles entre los kilómetros 95 y 96 y dejó varados a cientos de pasajeros.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[Defensoría del Pueblo]]></category>
+    <category><![CDATA[San Mateo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1cf1c229f69b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1cf1c229f69b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1cf1c229f69b.webp"/>
+    <media:description type="plain"><![CDATA[La Defensoría del Pueblo exhortó a las autoridades competentes a intervenir de manera inmediata para atender la emergencia generada en la provincia de Huarochirí (Lima) ante la interrupción de la Carretera Central a causa de las intensas lluvias producidas en la víspera. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Belgrano abre la puerta a un acuerdo con Universitario por Bryan Reyna</title>
+    <link>https://ahora.com.pe/deportes/belgrano-dispuesto-negociar-universitario-bryan-reyna</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/belgrano-dispuesto-negociar-universitario-bryan-reyna</guid>
+    <pubDate>Fri, 25 Dec 2026 22:00:10 GMT</pubDate>
+    <description><![CDATA[Belgrano de Córdoba se mostró dispuesto a negociar con Universitario por Bryan Reyna, según su vicepresidente Antonio Mariano. El club argentino espera una propuesta formal por préstamo o venta y la decisión también depende del futbolista.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Bryan Reyna]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Belgrano de Córdoba]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d3cd20b1ca3f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d3cd20b1ca3f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d3cd20b1ca3f.jpg"/>
+    <media:description type="plain"><![CDATA[El futuro de Bryan Reyna en Universitario podría definirse en las próximas horas tras la inesperada postura de Belgrano. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Haaland presume en redes el regalo navideño de su novia: un retrato estilo GTA VI</title>
+    <link>https://ahora.com.pe/entretenimiento/haaland-regalo-navidad-gta-vi</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/haaland-regalo-navidad-gta-vi</guid>
+    <pubDate>Fri, 25 Dec 2026 21:00:15 GMT</pubDate>
+    <description><![CDATA[Erling Haaland compartió en redes sociales el regalo navideño de su novia Isabel: un retrato de ambos al estilo GTA VI. El noruego lidera la Premier League con 15 goles y este sábado visita al Newcastle.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Erling Haaland]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[GTA VI]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Isabel Haugseng Johansen]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/08f76634aff6.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/08f76634aff6.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/08f76634aff6.webp"/>
+    <media:description type="plain"><![CDATA[Antes de afrontar este sábado el <b>Boxing Day</b> con la visita del Manchester City al Newcastle en la jornada 17 de la Premier League, con los de Maresca en busca de una victoria para presionar al líder, el Arsenal, que el domingo jugará en Selhurst Park ante el Crystal Palace, <b>Erling Haaland</ — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Gobierno despliega helicópteros y maquinaria para atender a varados en la Carretera Central y la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/huaicos-carretera-central-panamericana-sur-varados</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-carretera-central-panamericana-sur-varados</guid>
+    <pubDate>Fri, 25 Dec 2026 21:00:14 GMT</pubDate>
+    <description><![CDATA[El Gobierno informó que implementa acciones para atender a los pasajeros varados por huaicos en la Carretera Central (Huarochirí) y la Panamericana Sur (Arequipa). Transportes detalló trabajos de drenaje y cinco rutas alternativas; Defensa anunció un puente aéreo con dos helicópteros.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c2e4b81c7e78.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c2e4b81c7e78.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c2e4b81c7e78.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaico en Huarochirí daña gravemente Carretera Central y IIRSA Centro</title>
+    <link>https://ahora.com.pe/nacional/huaico-huarochiri-carretera-central-iirsa-centro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaico-huarochiri-carretera-central-iirsa-centro</guid>
+    <pubDate>Fri, 25 Dec 2026 21:00:12 GMT</pubDate>
+    <description><![CDATA[Un huaico en el kilómetro 95 de la Carretera Central, en Huarochirí, causó daños graves en la calzada y en la IIRSA Centro. Ositrán recomienda rutas alternas por Canta o Pisco mientras continúan las labores de limpieza.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Huaico Huarochirí]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[IIRSA Centro]]></category>
+    <category><![CDATA[Ositrán]]></category>
+    <category><![CDATA[rutas alternas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7bc313fde7a1.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7bc313fde7a1.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7bc313fde7a1.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Transportes y Comunicaciones (MTC) informó que realiza seguimiento a los trabajos de limpieza del sector de la Carretera Central afectado anoche por la caída de un huaico. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Huaico bloquea la Carretera Central en San Mateo y el MTC aún no fija fecha de reapertura</title>
+    <link>https://ahora.com.pe/nacional/huaico-bloquea-carretera-central-san-mateo-mtc-sin-fecha-reapertura</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaico-bloquea-carretera-central-san-mateo-mtc-sin-fecha-reapertura</guid>
+    <pubDate>Fri, 25 Dec 2026 20:50:05 GMT</pubDate>
+    <description><![CDATA[Un huaico interrumpió el tránsito en ambos sentidos de la Carretera Central a la altura del kilómetro 95, en San Mateo, Huarochirí. El MTC desplegó maquinaria y coordina con Indeci la atención a los pasajeros varados, pero la reapertura depende de una evaluación técnica.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico San Mateo]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/087dfab1c023.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/087dfab1c023.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/087dfab1c023.jpg"/>
+    <media:description type="plain"><![CDATA[En La Rotativa del Aire, el ministro de Transportes y Comunicaciones, Angello Tangherlini, informó que la reactivación del huaico en el kilómetro 95 impidió los trabajos durante la madrugada. Detalló que el tramo afectado es de 200 metros y que primero se priorizará el restablecimiento del drenaje. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Florangel Terrero relata baja de presión por calor y pide acelerar ventilación en el Polideportivo</title>
+    <link>https://ahora.com.pe/deportes/terrero-baja-presion-calor-polideportivo-liga-voley</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/terrero-baja-presion-calor-polideportivo-liga-voley</guid>
+    <pubDate>Fri, 25 Dec 2026 20:20:06 GMT</pubDate>
+    <description><![CDATA[Florangel Terrero, central de Géminis, denunció las altas temperaturas en el Polideportivo Lucha Fuentes de Villa El Salvador y relató que sufrió una baja de presión durante un partido de la Liga Peruana de Vóley. La jugadora pidió a la Federación Peruana de Vóley y a Gino Vegas acelerar las mejoras.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Florangel Terrero]]></category>
+    <category><![CDATA[Liga Peruana de Vóley]]></category>
+    <category><![CDATA[Polideportivo Lucha Fuentes]]></category>
+    <category><![CDATA[Gino Vegas]]></category>
+    <category><![CDATA[Federación Peruana de Vóley]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1704d9042dd9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1704d9042dd9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1704d9042dd9.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MTC trabaja para restablecer el tránsito en la Carretera Central tras huaico en San Mateo</title>
+    <link>https://ahora.com.pe/nacional/mtc-trabaja-restablecer-transito-carretera-central-san-mateo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mtc-trabaja-restablecer-transito-carretera-central-san-mateo</guid>
+    <pubDate>Fri, 25 Dec 2026 19:50:07 GMT</pubDate>
+    <description><![CDATA[El MTC despliega maquinaria en el kilómetro 95 de la Carretera Central, en San Mateo, para recuperar el drenaje y la plataforma vial tras el huaico. El ministro Angello Tangherlini informó que se coordina la atención a los pasajeros varados.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico San Mateo]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Angello Tangherlini]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7d8aa575839a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7d8aa575839a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7d8aa575839a.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MTC habilita cinco rutas alternas tras huaico en el km 95 de la Carretera Central</title>
+    <link>https://ahora.com.pe/nacional/mtc-rutas-alternas-huaico-carretera-central-san-mateo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mtc-rutas-alternas-huaico-carretera-central-san-mateo</guid>
+    <pubDate>Fri, 25 Dec 2026 19:50:06 GMT</pubDate>
+    <description><![CDATA[El MTC habilitó cinco rutas alternas para conductores varados por el huaico en el kilómetro 95 de la Carretera Central, en San Mateo, Huarochirí. El ministro Tangherlini informó que primero se restablecerá el drenaje y luego se recuperará la plataforma vial.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico San Mateo]]></category>
+    <category><![CDATA[MTC rutas alternas]]></category>
+    <category><![CDATA[Angello Tangherlini]]></category>
+    <category><![CDATA[Huarochirí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bff988d14382.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bff988d14382.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bff988d14382.jpg"/>
+    <media:description type="plain"><![CDATA[En La Rotativa del Aire, el ministro de Transportes y Comunicaciones, Angello Tangherlini, informó que la reactivación del huaico en el kilómetro 95 impidió los trabajos durante la madrugada. Detalló que el tramo afectado es de 200 metros y que primero se priorizará el restablecimiento del drenaje. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos y derrumbes abren forado en la Panamericana Sur y bloquean el tránsito en Atico-Ocoña</title>
+    <link>https://ahora.com.pe/nacional/forado-panamericana-sur-atico-ocona</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/forado-panamericana-sur-atico-ocona</guid>
+    <pubDate>Fri, 25 Dec 2026 18:50:06 GMT</pubDate>
+    <description><![CDATA[Intensas lluvias provocaron huaicos y derrumbes en la Panamericana Sur, tramo Atico-Ocoña, donde se abrió un gran forado en La Planchada. El tránsito está interrumpido y el Gobierno Regional de Arequipa coordina un puente aéreo y marítimo.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Ocoña]]></category>
+    <category><![CDATA[La Planchada]]></category>
+    <category><![CDATA[forado]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0867806cc97b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0867806cc97b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0867806cc97b.webp"/>
+    <media:description type="plain"><![CDATA[El tránsito vehicular se encuentra interrumpido en la Panamericana Sur, cerca a La Planchada, poblado del distrito de Ocoña. donde las intensas lluvias provocaron la caída de huaicos y derrumbes ocasionando un gran forado sobre el asfalto de la vía. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima: Arosemena hace balance del 2026 y fija objetivos para el 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-arosemena-balance-2026-objetivos-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-arosemena-balance-2026-objetivos-2027</guid>
+    <pubDate>Fri, 25 Dec 2026 18:40:06 GMT</pubDate>
+    <description><![CDATA[Alfredo Arosemena, gerente general de Alianza Lima, calificó el 2026 como un año «fuerte y duro» pero exitoso por los títulos obtenidos. Para 2027, el club apunta al bicampeonato, avanzar en la Copa Libertadores y fortalecer las divisiones menores.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Alfredo Arosemena]]></category>
+    <category><![CDATA[Pablo Guede]]></category>
+    <category><![CDATA[Liga 2]]></category>
+    <category><![CDATA[divisiones menores]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f5831d7829c4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f5831d7829c4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f5831d7829c4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>AFC anunció el calendario de las Eliminatorias asiáticas al Mundial 2030</title>
+    <link>https://ahora.com.pe/deportes/afc-calendario-eliminatorias-mundial-2030</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/afc-calendario-eliminatorias-mundial-2030</guid>
+    <pubDate>Fri, 25 Dec 2026 17:40:06 GMT</pubDate>
+    <description><![CDATA[La Confederación Asiática de Fútbol publicó el calendario de las Eliminatorias al Mundial 2030: cuatro etapas y playoffs, con inicio el 25 de marzo de 2027 y cierre entre septiembre y octubre de 2029.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[AFC]]></category>
+    <category><![CDATA[Eliminatorias Mundial 2030]]></category>
+    <category><![CDATA[fútbol asiático]]></category>
+    <category><![CDATA[calendario FIFA]]></category>
+    <category><![CDATA[clasificación asiática]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/df73b8ef9b03.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/df73b8ef9b03.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/df73b8ef9b03.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gabriel Villamil reconoce conversaciones para jugar en la Liga 1 en 2027</title>
+    <link>https://ahora.com.pe/deportes/gabriel-villamil-conversaciones-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/gabriel-villamil-conversaciones-liga-1-2027</guid>
+    <pubDate>Fri, 25 Dec 2026 17:00:11 GMT</pubDate>
+    <description><![CDATA[Gabriel Villamil, mediocampista boliviano campeón con LDU de Quito, confirmó que mantuvo conversaciones para jugar en la Liga 1 en 2027, aunque aún no recibió una propuesta formal.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gabriel Villamil]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[LDU de Quito]]></category>
+    <category><![CDATA[fichajes Liga 1]]></category>
+    <category><![CDATA[fútbol peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b59ad366af8f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b59ad366af8f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b59ad366af8f.jpg"/>
+    <media:description type="plain"><![CDATA[El volante habló sobre su futuro y señaló que ha mantenido conversaciones para continuar su carrera en el fútbol peruano. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Operativo en Madre de Dios destruye 86 motores y 6,160 galones de combustible</title>
+    <link>https://ahora.com.pe/policiales/operativo-madre-de-dios-mineria-ilegal-aguajal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/operativo-madre-de-dios-mineria-ilegal-aguajal</guid>
+    <pubDate>Fri, 25 Dec 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[Un operativo de interdicción contra la minería ilegal en el sector Aguajal, Madre de Dios, destruyó 86 motores, ocho balsas draga, seis campamentos y 6,160 galones de combustible. El Ministerio Público informó que los bienes inutilizados ascienden a S/ 27 millones 827,130 y anunció que las intervenciones continuarán.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <category><![CDATA[operativo de interdicción]]></category>
+    <category><![CDATA[Ministerio Público]]></category>
+    <category><![CDATA[Aguajal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b74eaa913d9a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b74eaa913d9a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b74eaa913d9a.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos y un enorme forado colapsan la Panamericana Sur en Camaná</title>
+    <link>https://ahora.com.pe/nacional/huaicos-forado-panamericana-sur-camana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-forado-panamericana-sur-camana</guid>
+    <pubDate>Fri, 25 Dec 2026 16:20:05 GMT</pubDate>
+    <description><![CDATA[Un forado en la Panamericana Sur a la altura de La Planchada, en Ocoña (Camaná), obligó a restringir por completo el tránsito vehicular y dejó cientos de vehículos varados. En paralelo, huaicos ingresaron a zonas pobladas de Samuel Pastor y Pucchun, donde vecinos piden ayuda humanitaria.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Ocoña]]></category>
+    <category><![CDATA[La Planchada]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/34ba6dd790d0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/34ba6dd790d0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/34ba6dd790d0.jpg"/>
+    <media:description type="plain"><![CDATA[Buses interprovinciales, camiones de carga y automóviles particulares permanecen varados por más de 24 horas, debido a la caída de un huaico en la autopista, entre los sectores de La Planchada y Ocoña. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Ben White, vinculado al Barça por la prensa inglesa a días de abrirse el mercado</title>
+    <link>https://ahora.com.pe/deportes/ben-white-vinculado-barca-team-talk</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ben-white-vinculado-barca-team-talk</guid>
+    <pubDate>Fri, 25 Dec 2026 16:00:12 GMT</pubDate>
+    <description><![CDATA[Según Team Talk, el Barcelona sigue de cerca a Ben White, defensa del Arsenal y de la selección inglesa. La operación pasaría por una salida previa porque la plantilla tiene las 25 licencias ocupadas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ben White]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Arsenal]]></category>
+    <category><![CDATA[mercado de invierno]]></category>
+    <category><![CDATA[Team Talk]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/c817501f3039.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/c817501f3039.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/c817501f3039.webp"/>
+    <media:description type="plain"><![CDATA[Pese a que tanto <b>Hansi Flick, como Deco y el presidente&nbsp;</b><b>Joan Laporta</b> han manifestado públicamente que el <b>Barça </b>no tiene necesidad de acudir al próximo mercado de invierno viendo el gran rendimiento que está ofreciendo la plantilla hasta la fecha (<a href="https://www.mundod — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Fiscalía y fuerzas armadas destruyen infraestructura de minería ilegal en Madre de Dios</title>
+    <link>https://ahora.com.pe/policiales/operativo-mineria-ilegal-madre-de-dios-aguajal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/operativo-mineria-ilegal-madre-de-dios-aguajal</guid>
+    <pubDate>Fri, 25 Dec 2026 15:50:08 GMT</pubDate>
+    <description><![CDATA[El Ministerio Público, el Ejército y la PNP intervinieron el sector Aguajal, en Madre de Dios, y destruyeron balsas, motores y campamentos usados para minería ilegal. La Fiscalía estimó el golpe económico en S/ 27 827 130.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[minería ilegal]]></category>
+    <category><![CDATA[Madre de Dios]]></category>
+    <category><![CDATA[Ministerio Público]]></category>
+    <category><![CDATA[interdicción]]></category>
+    <category><![CDATA[Aguajal]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/95d4b46eac47.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/95d4b46eac47.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/95d4b46eac47.webp"/>
+    <media:description type="plain"><![CDATA[Desde las 5:00 horas del 24 de diciembre, el Ministerio Público participó, junto con el Ejército del Perú y la Policía Nacional del Perú (PNP), en un operativo de interdicción contra la minería ilegal en el sector Aguajal, en la región Madre de Dios. — Foto: Agencia Andina]]></media:description>
+  </item>
+  </channel>
+</rss>
