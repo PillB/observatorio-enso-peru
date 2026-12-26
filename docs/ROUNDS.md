@@ -3,6 +3,30 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 · CI de la consola de lugares: búsqueda con un histórico grande (PR 287)
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cuatro corridas de observatory fallaron en `test_only_the_admin_gets_buttons_on_an_official_warning`: [51792060092](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792060092), [51796908521](https://github.com/PillB/observatorio-enso-peru/actions/runs/51796908521), [51853894973](https://github.com/PillB/observatorio-enso-peru/actions/runs/51853894973) y [51881655237](https://github.com/PillB/observatorio-enso-peru/actions/runs/51881655237). El [CI del PR 287](https://github.com/PillB/observatorio-enso-peru/actions/runs/51878088938) pasó. Sin embargo, la espera por títulos literales presupone algo que `matches()` no garantiza | El modelo de la búsqueda anterior falla con «Aviso hidrologico en Ancash» al buscar «Aviso hidrológico en Áncash» |
+| R1 | Mantener las pruebas de permisos y paginación, sin ampliar plazos ni quitar controles. QRE y SEC, revisión independiente pendiente | `test_search_finds_the_official_warning_in_a_large_history` |
+| R2 | `matches()` normaliza las tildes y busca también en medio y lugar. La búsqueda tiene una espera de 150 ms y `render()` reemplaza las tarjetas | Lectura del código y prueba local del filtro y la paginación reales con 2.500 notas sintéticas (53 resultados) |
+| R3 | Esperar una coincidencia literal falla cuando el título cambia de tilde o coincide el medio. Una pausa fija supone un tiempo de máquina. Se eligió esperar a que desaparezca una marca de la tarjeta anterior usando `Locator.evaluate` y `expect(...).to_have_count(0)`, sin depender del contenido de los títulos | Simulación local de las dos rutas; la anterior falla, la nueva llega a la nota 2.500 |
+| R4 | Ver las cinco comprobaciones de la decisión, abajo | La prueba del histórico sintético |
+| R5 | Cambios solo en `tests/test_geo_console.py`, con una prueba de búsqueda sobre datos sintéticos. Se mantiene el cambio de paginación del PR | Compilación de Python y `git diff --check` |
+| R6 | 40 pruebas Node de la API de lugares y 85 de n8n pasaron. `node n8n/build.mjs --check` y el techo de complejidad pasaron. Se comprobó el error de la búsqueda anterior con una simulación; no equivale a Playwright | No se pudo instalar pytest ni Chromium en el entorno local. La suite offline y el navegador quedan para GitHub CI |
+| R7 | Se prueba un histórico de 2.500 notas donde el aviso oficial queda al final, hay 51 títulos sin tildes y coincide un medio. Si «Ver más» no agrega tarjetas, la prueba falla en ese toque | `test_search_finds_the_official_warning_in_a_large_history`; guardia sin avance verificada en la simulación |
+| R8 | No se modifica el código de producción, los workflows, las fuentes ni los permisos. La publicación sigue pendiente de validar el PR y de la decisión del propietario | Sin prueba: informe |
+
+### Decision red team
+
+Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsqueda normal de la interfaz. Alternativas: esperar títulos idénticos (la normalización y el medio invalidan esa suposición) o esperar un plazo fijo (depende de la máquina).
+
+1. Títulos con y sin tilde pueden coexistir. Fixed: la nueva prueba incluye 51 coincidencias sin tilde; la simulación local prueba que el filtro real las devuelve.
+2. Una coincidencia puede venir solo del medio. Fixed: la nueva prueba incluye una nota cuyo título no contiene la consulta, pero su medio sí.
+3. El resultado buscado puede estar tras una página de coincidencias. Fixed: la prueba exige las 53 tarjetas y que el aviso aparezca al final.
+4. Un botón que no agrega tarjetas podría dejar la prueba esperando indefinidamente. Fixed: la guardia comprueba que cada clic avance; la simulación falla al quitar el avance.
+5. Un navegador con CSP puede rechazar la evaluación de JavaScript o no completar la actualización. Gap: el recorrido real se debe comprobar en CI; se usa la API `Locator.evaluate` para marcar el nodo y las expectativas de Playwright para esperar la sustitución, sin `wait_for_function`.
+
 ## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

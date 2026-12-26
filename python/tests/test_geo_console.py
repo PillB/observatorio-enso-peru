@@ -233,14 +233,21 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
 def _show(page, card, titulo):
     """Busca la nota por su título, como una persona: en la publicación hay miles. Si varias lo tienen, pide más hasta verla."""
     expect = pytest.importorskip("playwright.sync_api").expect
-    page.locator("#q").fill(titulo)
-    # El filtro se aplica tras 150 ms. Esperar resultados sin eval (la CSP lo bloquea).
-    titles = page.locator(".gc-item h2")
-    expect(titles.first).to_contain_text(titulo)
-    expect(titles.filter(has_not_text=titulo)).to_have_count(0)
+    query = page.locator("#q")
+    cards = page.locator(".gc-item")
+    if query.input_value() != titulo:
+        # El filtro se aplica tras 150 ms y rehace la lista. Esperar que salga una tarjeta
+        # de la vista anterior; las coincidencias también pueden venir del medio o del
+        # lugar, y el buscador ignora los acentos. No usar wait_for_function (CSP).
+        cards.first.evaluate("(el) => el.setAttribute('data-test-before-search', '')")
+        query.fill(titulo)
+        expect(page.locator("[data-test-before-search]")).to_have_count(0)
     more = page.get_by_role("button", name=re.compile("más"))
     while not card.count() and more.is_visible():
+        count = cards.count()
         more.click()
+        assert cards.count() > count, "Ver más no agregó notas"
+    expect(card).to_be_visible()
 
 
 @pytest.mark.browser
@@ -264,6 +271,38 @@ def test_show_more_adds_cards_without_redrawing_the_ones_already_there(console, 
         assert page.locator(".gc-item").count() == min(total, 100)
         assert page.evaluate("document.querySelector('.gc-item').marca") == 1
         assert page.locator("#list-info").inner_text() == f"{min(total, 100)} de {total} notas"
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_search_finds_the_official_warning_in_a_large_history(console, browser):
+    """Historial sintético: títulos con/sin tilde, coincidencias por medio y un aviso al final."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    title = "Aviso hidrológico en Áncash"
+    items = [{"id": f"{i:016x}", "title": f"Nota {i}", "region": "peru", "demo": True} for i in range(2500)]
+    for item in items[:51]:
+        item["title"] = "Aviso hidrologico en Ancash"
+    items[51]["outlet"] = title
+    items[-1].update(title=title, official=True)
+    target = items[-1]["id"]
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.route("**/data/geo/items.json", lambda r: r.fulfill(json={"items": items}))
+        page.route("**/api/geo/corrections*", lambda r: r.fulfill(json={"corrections": []}))
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        card = page.locator(f'.gc-item[data-id="{target}"]')
+        _show(page, card, title)
+        expect(page.locator(".gc-item")).to_have_count(53)
+        expect(page.locator("#list-info")).to_have_text("53 de 53 notas")
+        expect(page.get_by_role("button", name="Ver más")).to_be_hidden()
+        assert card.get_by_role("button").all_inner_texts() == ["Historial"]
     finally:
         ctx.close()
 
