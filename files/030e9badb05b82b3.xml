@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Thu, 24 Dec 2026 18:29:44 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Alcalde de San Juan de Bigote, Víctor Jiménez, exige reactivar la licitación del proyecto puente La Pareja ante riesgo de que 15 caseríos queden aislados</title>
+		<link>https://www.cutivalu.pe/alcalde-de-san-juan-de-bigote-victor-jimenez-exige-reactivar-la-licitacion-del-proyecto-puente-la-pareja-ante-riesgo-de-que-15-caserios-queden-aislados/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Thu, 24 Dec 2026 18:29:43 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[AUMENTO DEL RÍO]]></category>
+		<category><![CDATA[CASERÍOS AISLADOS]]></category>
+		<category><![CDATA[PUENTE LA PAREJA]]></category>
+		<category><![CDATA[RIESGO DE AISLAMIENTO]]></category>
+		<category><![CDATA[San Juan de Bigote]]></category>
+		<category><![CDATA[VICTOR JIMÉNEZ]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195705</guid>
+
+					<description><![CDATA[<p>Las intensas lluvias y la activación de quebradas mantienen en riesgo de aislamiento a casi 15 caseríos del distrito de San Juan de Bigote, en la provincia de Morropón. Ante el incremento del caudal del río, el alcalde distrital, Víctor Jiménez, exigió al Gobierno Regional de Piura reactivar la licitación del Puente La Pareja, cuyo [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/alcalde-de-san-juan-de-bigote-victor-jimenez-exige-reactivar-la-licitacion-del-proyecto-puente-la-pareja-ante-riesgo-de-que-15-caserios-queden-aislados/">Alcalde de San Juan de Bigote, Víctor Jiménez, exige reactivar la licitación del proyecto puente La Pareja ante riesgo de que 15 caseríos queden aislados</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
