@@ -232,9 +232,12 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
 
 def _show(page, card, titulo):
     """Busca la nota por su título, como una persona: en la publicación hay miles. Si varias lo tienen, pide más hasta verla."""
+    expect = pytest.importorskip("playwright.sync_api").expect
     page.locator("#q").fill(titulo)
-    page.wait_for_function("""t => { const v = [...document.querySelectorAll('.gc-item h2')];
-        return v.length > 0 && v.every((x) => x.textContent.includes(t)); }""", arg=titulo)
+    # El filtro se aplica tras 150 ms. Esperar resultados sin eval (la CSP lo bloquea).
+    titles = page.locator(".gc-item h2")
+    expect(titles.first).to_contain_text(titulo)
+    expect(titles.filter(has_not_text=titulo)).to_have_count(0)
     more = page.get_by_role("button", name=re.compile("más"))
     while not card.count() and more.is_visible():
         more.click()
