@@ -3,6 +3,29 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | En [#288](https://github.com/PillB/observatorio-enso-peru/issues/288) se comparaba el PDF naranja del boletín 1960 (aviso **1967**, río Chillón, estación Pariacancha) con el aviso 1960 de la capa (amarillo, río Rímac, estación San Mateo). El mismo error ocurre con el boletín 1647: su aviso es 1654 | Con el código anterior `read` devuelve el umbral, pero no el identificador; `cross_level` usa el número del titular |
+| R1 | Distinguir los números sin suprimir conflictos de un mismo aviso. No tocar fuentes, permisos, flujos de publicación ni histórico de solo anexar. DOM/QRE/ADV pendientes de revisión independiente | `test_coen_bulletin_1647_is_senamhi_notice_1654_not_1647` |
+| R2 | [PDF público archivado](https://github.com/PillB/observatorio-enso-peru/blob/data-peru/files/1aa941052302afdc.pdf), SHA-256 `1aa941052302afdc8564b481d76833b023e2a012b3b375bbbd1a8478c84204db`; [capa archivada](https://github.com/PillB/observatorio-enso-peru/blob/data-archive/sources/news-senamhi-hidrologicos/2026-12-25-15bc2bd1b389.json). En el texto de pypdf la VIGENCIA precede al encabezado AVISO N°1967 | Reproducción local del PDF: antes únicamente umbral naranja, después `hidroNum=1967`; cinco PDF de octubre en fixtures: 1654, 1652, 1656, 1667, 1704 |
+| R3 | Alternativa 1: comparar el número del boletín (antes: 1647 y 1960, equivocado en ambos casos); alternativa 2: ignorar diferencias de colores (pierde un conflicto real); elegida 3: leer el identificador explícito, no cruzar si falta. Las dos fuentes del nivel se siguen cruzando cuando hay identidad | Prueba de 1647/1654 y del conflicto auténtico del 1654 |
+| R4 | Cinco objeciones abajo | Pruebas correspondientes |
+| R5 | `hazardparse`, `documentos`, `severity`: titular explícito solo con ID confirmado, caché v4 relee los hidrológicos; se conserva lectura anterior si falla la descarga (sin atribuirle el número del boletín). Se mantiene el tipo en-curso | Pruebas de RSS, caché y PDF |
+| R6 | Pruebas directas de módulos relevantes sin pytest (no instalado); el CI debe ejecutar la suite completa y los recorridos de navegador. Veredicto de complejidad en el PR | Pruebas con la respuesta archivada y las guardias de octubre |
+| R7 | Si no hay ID o hay dos explícitos contradictorios, no se cruzan; conservar las alertas conocidas sin asignarles otro número. El RSS con número inequívoco sigue funcionando | `test_ambiguous_or_missing_pdf_identity_is_not_guessed`, `test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined` |
+| R8 | Pendiente validación en CI y publicación posterior; no se cierra #288 solo por este cambio | Sin prueba: informe |
+
+### Decision red team
+
+1. Un RSS que solo repite el número de boletín podía tomar el umbral de otro río. Fixed: `test_unconfirmed_notice_never_borrows_the_level_of_its_coen_bulletin`.
+2. La VIGENCIA puede preceder a AVISO en pypdf. Fixed: fixture real 1647/1654 y caso archivado 1960/1967; el identificador se lee por el encabezado independiente.
+3. Un conflicto real del mismo aviso puede quedar oculto. Fixed: `test_coen_bulletin_1647_is_senamhi_notice_1654_not_1647` también exige el conflicto del 1654 con la capa naranja.
+4. Una relectura sin copia del Perú podía perder un umbral ya leído. Fixed: `test_failed_identity_migration_keeps_the_last_valid_pdf_but_not_the_false_number`.
+5. El PDF o el RSS pueden dar identificadores contradictorios. Fixed: no se cruzan ni se atribuye el PDF a la nota, `test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined`. Gap: se desconoce cuál documento corresponde hasta obtener nueva evidencia; no se inventa el número.
+6. La misma presunción existe en los avisos meteorológicos que solo dan número de boletín; la lógica de tabla y mapas tiene reglas propias. Gap: fuera de este cambio hidrológico; no modificar sin verificar fuentes y pruebas de dicha familia.
+
 ## 2026-12-26 · CI de la consola de lugares: búsqueda con un histórico grande (PR 287)
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

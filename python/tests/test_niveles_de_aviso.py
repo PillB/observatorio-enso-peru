@@ -143,6 +143,84 @@ def test_pdf_and_layer_agree_on_aviso_1654():
     assert SV.severity("senamhi-hidrologicos", layer_title, "")["color"] == D.station_threshold(text)
 
 
+def _hydro_note(title="Aviso hidrológico N° 1647 del SENAMHI", summary="BOLETÍN INFORMATIVO DE AVISO HIDROLÓGICO N°1647"):
+    return {"feed": "indeci-coen-boletines", "title": title, "summary": summary,
+            "link": "https://portal.indeci.gob.pe/emergencias/boletin-test/"}
+
+
+def _cross_note(item, layer):
+    alert = {"title": item["title"], "source": "news-indeci-coen-boletines",
+             "severity": SV.severity(item["feed"], item["title"], item["summary"])}
+    sourcefeed.cross_level(alert, sourcefeed.hidro_levels(layer))
+    return alert
+
+
+def test_coen_bulletin_1647_is_senamhi_notice_1654_not_1647():
+    # El PDF real, no inferido de su nombre, dice AVISO N°1654.
+    text = (DOCS / "aviso-hidrologico-1647-lagarto.txt").read_text(encoding="utf-8")
+    note = _hydro_note()
+    read = D.read(text, note["title"])
+    assert read["hidroNum"] == 1654
+    cache = {note["link"]: {"status": "ok", "pdf": "https://example.invalid/x.pdf", **read}}
+    D.apply([note], cache)
+    assert note["title"].startswith("Aviso hidrológico N° 1654 del SENAMHI")
+    wrong = {"feed": "senamhi-hidrologicos", "title": "SENAMHI · aviso hidrológico N° 1647 (nivel rojo): otro río"}
+    right = {"feed": "senamhi-hidrologicos", "title": "SENAMHI · aviso hidrológico N° 1654 (nivel amarillo): Ucayali"}
+    alert = _cross_note(note, [wrong, right])
+    assert alert["severity"]["color"] == "amarillo" and "levelConflict" not in alert
+    right["title"] = right["title"].replace("amarillo", "naranja")
+    assert _cross_note(note, [wrong, right])["levelConflict"]["label"] == "Umbral naranja"
+
+
+def test_unconfirmed_notice_never_borrows_the_level_of_its_coen_bulletin():
+    note = _hydro_note()
+    D.apply([note], {})
+    assert note["title"] == "Aviso hidrológico difundido por el COEN (boletín N° 1647)"
+    assert SV.kind_of(note["feed"], note["title"]) == "en-curso" and D.is_bulletin(note)
+    wrong = {"feed": "senamhi-hidrologicos", "title": "SENAMHI · aviso hidrológico N° 1647 (nivel rojo): otro río"}
+    assert _cross_note(note, [wrong])["severity"] is None
+
+
+def test_rss_that_explicitly_identifies_notice_is_still_eligible_for_cross_check():
+    note = _hydro_note("Aviso hidrológico N° 1654 del SENAMHI: Ucayali",
+                       "Aviso hidrológico N° 1654: Ucayali. Difundido por el COEN del INDECI.")
+    D.apply([note], {})
+    assert note["title"] == "Aviso hidrológico N° 1654 del SENAMHI: Ucayali"
+    assert _cross_note(note, [LAYER_1654])["severity"]["color"] == "amarillo"
+
+
+def test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined():
+    note = _hydro_note("Aviso hidrológico N° 1655 del SENAMHI", "Aviso hidrológico N° 1655: río A.")
+    cache = {note["link"]: {"status": "ok", "pdf": "https://example.invalid/x.pdf",
+                           "hidroNum": 1654, "umbral": "amarillo"}}
+    D.apply([note], cache)
+    assert "sin confirmar" in note["title"] and "document" not in note
+    assert _cross_note(note, [LAYER_1654])["severity"] is None
+
+
+def test_ambiguous_or_missing_pdf_identity_is_not_guessed():
+    note = _hydro_note()
+    text = "BOLETÍN INFORMATIVO DE AVISO HIDROLÓGICO N°1647-2026-INDECI/COEN"
+    assert "hidroNum" not in D.read(text, note["title"])
+    ambiguous = D.read(text + "\nAVISO N°1654: RÍO A\nAVISO N°1655: RÍO B", note["title"])
+    assert "hidroNum" not in ambiguous and ambiguous["hidroAmbiguous"]
+    note["summary"] = "Aviso hidrológico N° 1654: río A."
+    D.apply([note], {note["link"]: {"status": "ok", "pdf": "https://example.invalid/x.pdf",
+                                  "umbral": "amarillo", **ambiguous}})
+    assert "sin confirmar" in note["title"] and "document" not in note
+
+
+def test_failed_identity_migration_keeps_the_last_valid_pdf_but_not_the_false_number():
+    note = _hydro_note()
+    previous = {"status": "ok", "v": 3, "pdf": "https://example.invalid/x.pdf",
+                "umbral": "amarillo", "codes": ["250201"], "tries": 1}
+    entry = D._attempt(note, previous, lambda u: (None, b"", "", D.NO_COPY), NOW)
+    assert entry["status"] == "error" and entry["lastGood"] == previous
+    D.apply([note], {note["link"]: entry})
+    assert note["title"] == "Aviso hidrológico difundido por el COEN (boletín N° 1647)"
+    assert _cross_note(note, [])["severity"]["color"] == "amarillo"
+
+
 def test_threshold_ignores_the_table_header_and_the_legend():
     # La cabecera «Umbral Rojo (m s. n. m.)» y la leyenda AMARILLO/NARANJA/ROJO están en todos los boletines.
     assert D.station_threshold("NIVELES DE PELIGRO AMARILLO … ROJO Río Estación Distrito Umbral Rojo (m s. n. m.)") is None
@@ -205,7 +283,7 @@ def test_cached_reads_from_before_the_threshold_are_read_again_once():
     hidro = {"title": "Aviso hidrológico N° 1704 del SENAMHI: descenso del nivel"}
     assert D._needs_read(hidro, {"status": "ok", "tries": 1})  # leído con la versión 1: sin umbral
     assert not D._needs_read(hidro, {"status": "ok", "tries": 2, "v": D.READ_VERSION})  # ya releído
-    assert not D._needs_read(hidro, {"status": "ok", "tries": 1, "umbral": "rojo"})
+    assert D._needs_read(hidro, {"status": "ok", "tries": 1, "v": 3, "umbral": "rojo"})
     assert not D._needs_read({"title": "Aviso de corto plazo ante lluvias intensas"}, {"status": "ok", "tries": 1})
     assert D._needs_read(hidro, {"status": "error", "tries": D.MAX_TRIES - 1})
     assert not D._needs_read(hidro, {"status": "error", "tries": D.MAX_TRIES})
