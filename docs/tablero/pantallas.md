@@ -27,7 +27,8 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Combustible y medicinas.** El contrato no tiene esas dimensiones: llegan como transporte y salud, y `temaDe` las separa por su
   familia, o por su texto si se registraron a mano. Una emergencia de suministro de más de 30 días pasa a agravante.
 * **Lo que solo cuenta la prensa** (un grifo sin gasolina) se registra a mano en la consola, con su fuente y su vencimiento, y
-  llena la fila si es más reciente que lo automático.
+  llena la fila si es más reciente que lo automático; si no, la fila suma su lugar. En agua, transporte, combustible, social e
+  impacto lo registrado ya ocurrió y va en crisis, con cualquier nivel o sin él. En salud, medicinas y alimentos va en riesgo, salvo que sea rojo.
 * **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. Un total del país que falta se ve de entrada.
 * **Rojo propio.** Todo corte de agua imprevisto, toda vía nacional interrumpida y toda emergencia de suministro de los últimos 30 días van en rojo por acuerdo del equipo, no por un nivel
   oficial, y el detalle lo dice. No cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si

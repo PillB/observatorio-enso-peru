@@ -162,7 +162,7 @@ test('la emergencia de gas dice dónde, entra en la cinta y no se mezcla con las
 test('una emergencia de hace más de un mes es agravante, no la crisis de hoy', () => {
   const d = docs(declaratorias(1), i('emergencia-suministro:7-PE', 'transporte', PE, null, '2026-11-13T05:00:00Z', { nombre: 'Suministro de combustibles en emergencia' }));
   const f = fila(d, 'combustible');
-  assert.deepEqual([f.grupo, f.texto], ['calma', 'El MINEM no declaró ninguna emergencia de suministro nueva']);
+  assert.deepEqual([f.grupo, f.texto], ['calma', 'El MINEM no declaró emergencias de suministro nuevas; sigue abierta una anterior']);
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['emergencia-suministro:7-PE']);
 });
 
@@ -184,7 +184,7 @@ test('el dengue nombra dónde sube más, sin contar los departamentos con menos 
   assert.match(texto, /; sube más en Ica$/);
 });
 
-const aMano = (dimension, hecho, ambito = dep('17', 'Madre de Dios')) => ({ tipo: 'registro_externo', id: hecho, dimension, hecho, ambito, valor: null, rango: null, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'OSINERGMIN', enlace: null });
+const aMano = (dimension, hecho, ambito = dep('17', 'Madre de Dios'), rango = null) => ({ tipo: 'registro_externo', id: hecho, dimension, hecho, ambito, valor: null, rango, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'OSINERGMIN', enlace: null });
 const conMano = (d, ...registros) => ({ ...d, interno: { registros } });
 
 test('lo registrado a mano sobre combustible llena su fila, aunque no haya declaratoria', () => {
@@ -200,4 +200,36 @@ test('lo registrado a mano no le quita el rojo a una emergencia abierta: le suma
 test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {
   const d = conMano(docs(), aMano('transporte', 'Puente caído'), aMano('salud', 'Hospital inundado'), aMano('agua', 'Corte por falta de petróleo en la bomba'));
   assert.deepEqual(['combustible', 'medicinas'].map((id) => fila(d, id).lista.length), [0, 0]);
+});
+
+for (const rango of [1, 2, 3]) {
+  test(`un nivel ${rango} anotado a mano no borra una emergencia abierta: siguen el rojo, su lugar y la cinta`, () => {
+    const d = conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', undefined, rango)), f = fila(d, 'combustible');
+    assert.deepEqual([f.chip, f.grupo], ['r3', 'crisis']);
+    const dicho = `${f.texto} ${f.tambien || ''}`;
+    for (const lugar of ['Arequipa', 'Tacna', 'Madre de Dios']) assert.match(dicho, new RegExp(lugar));
+    assert.ok(alertasRojas(afuera(d, AHORA)).some((x) => x.tema === 'combustible' && /Arequipa/.test(x.texto)));
+  });
+}
+
+test('lo registrado a mano que ya ocurre es crisis con cualquier nivel o sin él; en salud y alimentos, solo si es rojo', () => {
+  const parte = (dimension, tema, rango) => fila(conMano(docs(), aMano(dimension, 'Hecho', undefined, rango)), tema).grupo;
+  for (const [dimension, tema] of [['transporte', 'transporte'], ['social', 'social'], ['agua', 'agua']]) {
+    assert.deepEqual([null, 1, 2, 3, 0].map((r) => parte(dimension, tema, r)), ['crisis', 'crisis', 'crisis', 'crisis', 'calma'], tema);
+  }
+  for (const tema of ['salud', 'alimentos']) assert.deepEqual([null, 2, 3].map((r) => parte(tema, tema, r)), ['riesgo', 'riesgo', 'crisis'], tema);
+});
+
+test('un hecho a mano sin nivel no se pierde detrás de un nivel ni de «sin aviso»', () => {
+  const puente = aMano('transporte', 'Puente cerrado');
+  assert.match(fila(conMano(docs(nivelEn('transporte', 2)), puente), 'transporte').texto, /Tumbes; además, Madre de Dios$/);
+  const f = fila(conMano(docs(nivelEn('transporte', 0)), puente), 'transporte');
+  assert.deepEqual([f.texto, f.grupo], ['Puente cerrado, Madre de Dios', 'crisis']);
+});
+
+test('dos emergencias a la vez se nombran las dos, en la fila y en la cinta', () => {
+  const glp = [['20', 'Piura'], ['24', 'Tumbes'], ['14', 'Lambayeque']].map(([c, n]) => i(`emergencia-suministro:2-${c}`, 'transporte', dep(c, n), null, '2026-12-21T05:00:00Z', { nombre: 'Suministro de GLP en emergencia, 031', enlace: 'https://x.pe/2' }));
+  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 más\)/;
+  assert.match(fila(d, 'combustible').texto, dice);
+  assert.match(alertasRojas(afuera(d, AHORA)).find((x) => x.tema === 'combustible').texto, dice);
 });
