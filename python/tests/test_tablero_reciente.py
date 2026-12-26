@@ -124,6 +124,10 @@ def test_la_protesta_nueva_sale_con_su_lugar_su_fecha_y_su_enlace():
     assert una["datosHasta"] == "2026-12-23T22:21:55Z" and una["enlace"].startswith("https://www.defensoria.gob.pe/")
 
 
+def test_una_nota_repetida_en_la_respuesta_cuenta_una_vez():
+    assert _protestas(NOTAS * 2)[0].indicadores[0]["valor"] == 1
+
+
 def test_cero_protestas_es_cero_y_ninguna_nota_es_una_falla():
     sin = [n for n in NOTAS if "protesta" not in n["title"]["rendered"]]
     assert _protestas(sin)[0].indicadores[0]["valor"] == 0

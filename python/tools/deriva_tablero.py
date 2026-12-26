@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, externo  # noqa: E402
+from enso.tablero import ext_boletines, ext_mtc, ext_protestas, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -91,6 +91,8 @@ def _sin_zona(_: str, v):
 
 
 def _vacia(d):
+    if isinstance(d, list):
+        return []
     if isinstance(d, dict) and "features" in d:
         return {**d, "features": [], "totalFeatures": 0, "numberReturned": 0}
     return {k: type(v)() if isinstance(v, (list, dict)) else v for k, v in d.items()}
@@ -98,10 +100,12 @@ def _vacia(d):
 
 def _duplica(d):
     """Cada fila dos veces, con su mismo identificador."""
+    if isinstance(d, list):
+        return d * 2
     return {**d, "features": d["features"] * 2, "totalFeatures": 2 * len(d["features"])} if "features" in d else d
 
 
-def _de_json(datos: dict) -> Iterator[tuple[str, Callable]]:
+def _de_json(datos: dict | list) -> Iterator[tuple[str, Callable]]:
     yield from ((f"renombra:{c}", lambda d, c=c: _renombra(d, c)) for c in sorted(_claves(datos)))
     yield "escala", lambda d: _recorre(d, _escala)
     yield "coma", lambda d: _recorre(d, _coma)
@@ -118,7 +122,7 @@ def cambios(cuerpo: bytes) -> list[tuple[str, Callable[[bytes], bytes]]]:
     """Los cambios que se le pueden hacer a una respuesta: los de cualquier archivo y, si es JSON, los de sus datos."""
     todos = [("cortado", lambda b: b[:len(b) * 6 // 10]), ("pagina-web", lambda b: b"<html><title>Mantenimiento</title></html>"),
              ("nada", lambda b: b"")]
-    if cuerpo[:1] == b"{":
+    if cuerpo[:1] in (b"{", b"["):
         todos += [(n, _en_bytes(f)) for n, f in _de_json(json.loads(cuerpo))]
     return todos
 
@@ -136,7 +140,18 @@ def _lepto_entera(ctx: Contexto):
     return ext_boletines.leptospirosis(ctx)
 
 
-LECTORES = [(f, _lepto_entera if f is ext_boletines.LEPTO else lee) for f, lee in externo.LECTORES]
+def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
+    """Los hechos sueltos salen de lo que acaba de leer el lector de su conteo, sin pedir nada: aquí, los dos seguidos."""
+    def lee(ctx: Contexto):
+        cuenta(ctx)
+        return lista(ctx)
+    return lee
+
+
+_JUNTOS = {ext_boletines.LEPTO.id: _lepto_entera,
+           **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
+              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass))}}
+LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES]
 
 
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:

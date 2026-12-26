@@ -53,8 +53,10 @@ def _notas(ctx: Contexto) -> list[dict]:
         raise FuenteCaida("sus notas ya no llegan como datos") from exc
     if not isinstance(crudas, list) or not crudas:
         raise FuenteCaida(f"no devolvió ninguna nota de los últimos {DIAS} días")
-    return [{"id": campo(n, "id"), "hora": desde_iso(f"{campo(n, 'date_gmt')}Z"), "enlace": campo(n, "link"),
-             "titulo": " ".join(html.unescape(campo(campo(n, "title"), "rendered")).split())} for n in crudas]
+    # Por identificador: una nota repetida en la respuesta es una sola.
+    unicas = {campo(n, "id"): n for n in crudas}
+    return [{"id": k, "hora": desde_iso(f"{campo(n, 'date_gmt')}Z"), "enlace": campo(n, "link"),
+             "titulo": " ".join(html.unescape(campo(campo(n, "title"), "rendered")).split())} for k, n in unicas.items()]
 
 
 def _donde(titulo: str) -> dict:

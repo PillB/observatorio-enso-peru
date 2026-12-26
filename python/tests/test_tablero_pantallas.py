@@ -421,7 +421,11 @@ def test_la_cinta_corre_se_detiene_y_abre_el_detalle(abre):
     en_x = "() => document.querySelector('.tb-cinta-tren').getBoundingClientRect().x"
     marcha = "() => document.querySelector('.tb-cinta-tren').getAnimations()[0].playState"
     antes = page.evaluate(en_x)
-    page.wait_for_function(f"x => ({en_x})() < x - 5", arg=antes)
+    for _ in range(50):  # hasta cinco segundos: una máquina lenta tarda en dar el primer paso
+        if page.evaluate(en_x) < antes - 5:
+            break
+        page.wait_for_timeout(100)
+    assert page.evaluate(en_x) < antes - 5
     page.click("[data-detiene]")
     assert page.evaluate(marcha) == "paused" and page.get_attribute("[data-detiene]", "aria-pressed") == "true"
     page.clock.run_for(61_000)  # se vuelve a consultar y a dibujar: la cinta sigue detenida
