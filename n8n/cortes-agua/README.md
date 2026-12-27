@@ -1,12 +1,13 @@
 # Cortes de agua de la Sunass (propuesta, en revisión)
 
-Flujo de n8n que lee el [registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), abre la ficha PDF de cada corte y publica un CSV con lugar, causa, duración y alerta. Corre cada día a las 7:00 de Lima en un n8n local (2.47.7, Windows): solo funciona si ese equipo está encendido. La propuesta es pasarlo al n8n del proyecto.
+Flujo de n8n que lee el [registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), abre la ficha PDF de cada corte y publica un CSV con lugar, causa, duración y alerta. Una versión previa, sin la pausa entre fichas, corre cada día a las 7:00 de Lima en un n8n local (2.47.7, Windows): solo funciona si ese equipo está encendido. La propuesta es pasarlo al n8n del proyecto.
 
-`enso-n8n-cortes-agua.json` es ese mismo flujo, con tres cambios para este repositorio:
+`enso-n8n-cortes-agua.json` es ese flujo, con estos cambios:
 
 - Los nodos de GitHub apuntan a la credencial `GitHub ENSO (n8n)`, la que usa el recolector. El nodo «Gemini» viene sin credencial.
 - El nodo «Formulario» viene desactivado: en un servidor abierto a internet, publicar el flujo dejaría un formulario sin contraseña con el que cualquiera podría lanzar corridas.
-- Se cambió una línea de comentario en el código.
+- Pide a la Sunass una ficha por segundo, como los demás flujos de este repositorio. El del equipo local pide ocho a la vez.
+- Cambian la nota adhesiva y una línea de comentario del código.
 
 El archivo no trae claves ni datos de personas.
 
@@ -17,7 +18,7 @@ flowchart TD
   T["Cada día a las 7 · Ejecutar a mano"] --> C["Configuración y Comprobar pedido<br/>14 días atrás y 14 adelante"]
   C --> G["Listar rama y Leer CSV publicado"]
   G --> S["Buscar en la Sunass"] --> E["Elegir fichas<br/>solo cortes nuevos o cambiados"]
-  E --> P["Bajar ficha y Leer ficha<br/>PDF, de ocho en ocho"]
+  E --> P["Bajar ficha y Leer ficha<br/>PDF, una por segundo"]
   P --> M["Preguntar la causa (modelo)<br/>solo si la ficha no la deja clara"]
   M --> A["Agente investigador<br/>herramientas: leer_ficha y cortes_cercanos"]
   E --> R["Reunir filas"]
@@ -61,7 +62,9 @@ La alerta usa las horas seguidas sin agua en la zona y la densidad del distrito:
 
 El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el responsable de los datos. El naranja, los tramos menores de 6 horas y el límite de 1500 son una propuesta y se pueden cambiar.
 
-El archivo de esta carpeta también se probó con n8n 2.44.4, la versión 2.x que usa el CI, con GitHub y el modelo falsos y una copia guardada del registro de la Sunass. Cargó 656 cortes, luego 440 más, y al repetir cada rango no agregó ninguno. En n8n 1.123 no se probó.
+El archivo de esta carpeta también se probó con n8n 2.44.4, la versión 2.x que usa el CI, con GitHub y el modelo falsos y una copia guardada del registro de la Sunass. Cargó los 440 cortes del 16 al 26 de diciembre y al repetir no agregó ninguno. En n8n 1.123 no se probó.
+
+**Cuánto tarda.** Con una ficha por segundo, 441 fichas tomaron 8 minutos, y la repetición, con 20 fichas, 26 segundos. A ese ritmo una carga de 31 días, con unas 1200 fichas, tomaría unos 22 minutos (cálculo, no medida). El flujo se corta a los 60. En esas pruebas el modelo y la Sunass eran locales: con los de verdad tarda algo más.
 
 ## Para que corra en la nube
 

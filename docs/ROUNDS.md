@@ -11,9 +11,9 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 | R1 | Dejar el flujo que hoy corre en un equipo local, con su nota, para que se revise y pase al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/cortes-agua.test.mjs` |
 | R2 | [Registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html) y la ficha PDF de cada corte | Resultado publicado en la rama `data-cortes-agua` |
 | R3 | Partirlo ya en `n8n/lib` y `n8n/nodes` (mucho código que revisar antes de saber si se acepta); dejar solo un enlace (no se puede revisar ni probar aquí); elegido: el JSON que se importa y una nota, fuera de `n8n/dist` | `node n8n/build.mjs --check` sigue al día |
-| R4 | Cinco objeciones abajo | Las pruebas de cada una |
+| R4 | Seis objeciones abajo | Las pruebas de cada una |
 | R5 | `n8n/cortes-agua/` y su prueba | `n8n/test/cortes-agua.test.mjs` |
-| R6 | Mutaciones: otra credencial, formulario activo, rama `main`, conexión rota, umbral de lugar en 0 y orden de códigos invertido. Cada una hace fallar una prueba | Las cuatro pruebas del archivo. Además, el JSON corrió completo en n8n 2.44.4 con GitHub y el modelo falsos |
+| R6 | Mutaciones: otra credencial, formulario activo, rama `main`, conexión rota, umbral de lugar en 0, orden de códigos invertido, otra dirección de GitHub y pausa quitada o más corta. Cada una hace fallar una prueba | Las cinco pruebas del archivo. Además, el JSON corrió completo en n8n 2.44.4 con GitHub y el modelo falsos |
 | R7 | Si el modelo falla, el CSV sale igual y la causa queda `pendiente`. Si la Sunass no responde, la corrida falla y no publica | Prueba de punta a punta, fuera de este repositorio |
 | R8 | Sin verificar: que la Sunass responda desde AWS, n8n 1.123 y otro modelo que no sea Gemini. Sin revisión de ningún rol todavía | Sin prueba: informe |
 
@@ -25,7 +25,8 @@ Alternativas: integrarlo completo en `n8n/build.mjs`, o abrir una incidencia con
 2. Al publicar el flujo en un servidor, el formulario quedaba abierto a cualquiera. Fixed: viene desactivado, `cortes de agua: se importa apagado, sin formulario abierto a internet, y escribe solo en su rama de datos`.
 3. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
 4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
-5. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo en `n8n/lib` y `n8n/nodes`, si se acepta la propuesta.
+5. Las fichas se pedían de ocho en ocho, contra la regla de 1 segundo entre peticiones a un servidor público del Perú. Fixed: `cortes de agua: la Sunass recibe una ficha por segundo`. Lo halló la revisión.
+6. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo en `n8n/lib` y `n8n/nodes`, si se acepta la propuesta.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 

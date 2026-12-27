@@ -19,6 +19,7 @@ test('cortes de agua: se importa apagado, sin formulario abierto a internet, y e
   const abiertos = flujo.nodes.filter((n) => /formTrigger|webhook|chatTrigger/i.test(n.type) && !n.disabled);
   assert.deepEqual(abiertos.map((n) => n.name), []);
   const valores = Object.fromEntries(nodo('Configuración').parameters.assignments.assignments.map((a) => [a.name, a.value]));
+  assert.equal(valores.api, 'https://api.github.com', 'a esa dirección se manda la credencial de GitHub');
   assert.deepEqual([valores.repo, valores.rama, valores.archivo], ['PillB/observatorio-enso-peru', 'data-cortes-agua', 'cortes_sunass.csv']);
   const escriben = flujo.nodes.filter((n) => n.type.endsWith('.httpRequest') && ['PUT', 'PATCH', 'DELETE'].includes(n.parameters.method));
   assert.deepEqual(escriben.map((n) => n.name), ['Publicar en GitHub']);
@@ -30,6 +31,13 @@ test('cortes de agua: conexiones y referencias entre nodos existen', () => {
   const citados = [...texto.matchAll(/\$\('([^']+)'\)/g)].map((m) => m[1]);
   assert.ok(destinos.length > 30 && citados.length > 5);
   assert.deepEqual([...Object.keys(flujo.connections), ...destinos, ...citados].filter((n) => !nombres.has(n)), []);
+});
+
+test('cortes de agua: la Sunass recibe una ficha por segundo', () => {
+  assert.deepEqual(nodo('Bajar ficha').parameters.options.batching.batch, { batchSize: 1, batchInterval: 1000 });
+  assert.deepEqual([nodo('Pausa').parameters.amount, nodo('Pausa').parameters.unit], [1, 'seconds']);
+  const antes = Object.entries(flujo.connections).filter(([, c]) => JSON.stringify(c).includes('"Bajar ficha"')).map(([n]) => n);
+  assert.deepEqual(antes, ['Pausa'], 'nada llega a la descarga sin pasar por la pausa');
 });
 
 // Cortes sintéticos con la forma de los reales.

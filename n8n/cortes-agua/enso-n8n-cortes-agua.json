@@ -4,8 +4,8 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Cortes de agua de la Sunass\n1. Publicado, corre **cada día a las 7:00 de Lima**: pide dos semanas atrás y dos adelante, por los cortes ya anunciados. Este n8n tiene que estar encendido a esa hora.\n   A mano: *Execute workflow* pide lo mismo, y **Formulario** deja elegir las fechas (máximo 31 días).\n2. Solo se leen las fichas nuevas o cambiadas.\n3. **Quitar duplicados (Python)** aplica las reglas. Si este n8n no tiene ejecutor de Python, actúa el respaldo en JavaScript y el resumen lo dice.\n4. El CSV se publica en GitHub solo si cambió.\n\nPara usar otro modelo, reemplaza el nodo **Gemini** por el de tu proveedor.",
-        "height": 300,
+        "content": "## Cortes de agua de la Sunass\n1. Publicado, corre **cada día a las 7:00 de Lima**: pide dos semanas atrás y dos adelante, por los cortes ya anunciados. Este n8n tiene que estar encendido a esa hora.\n   A mano: *Execute workflow* pide lo mismo. **Formulario** deja elegir las fechas (máximo 31 días), pero viene desactivado: activarlo solo en un n8n que no esté abierto a internet, o con contraseña.\n2. Solo se leen las fichas nuevas o cambiadas.\n3. **Quitar duplicados (Python)** aplica las reglas. Si este n8n no tiene ejecutor de Python, actúa el respaldo en JavaScript y el resumen lo dice.\n4. El CSV se publica en GitHub solo si cambió.\n\nPara usar otro modelo, reemplaza el nodo **Gemini** por el de tu proveedor.",
+        "height": 340,
         "width": 620
       },
       "id": "1c5df0b6-2fae-411f-81a9-402726b5bf7c",
@@ -409,6 +409,22 @@
     },
     {
       "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "id": "84040964-6166-4059-8f5a-e4bbd0e4390c",
+      "name": "Pausa",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        100
+      ],
+      "webhookId": "0b6f7a52-3c1e-4f0d-8a7e-9d2c41b7e530"
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/reporteInterrupcion.html",
         "sendBody": true,
@@ -431,6 +447,12 @@
         },
         "options": {
           "timeout": 60000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
           "response": {
             "response": {
               "responseFormat": "file",
@@ -444,7 +466,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1580,
+        1690,
         -60
       ],
       "retryOnFail": true,
@@ -461,7 +483,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1800,
+        1860,
         -60
       ]
     },
@@ -1001,6 +1023,17 @@
             "index": 0
           }
         ],
+        [
+          {
+            "node": "Pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausa": {
+      "main": [
         [
           {
             "node": "Bajar ficha",
