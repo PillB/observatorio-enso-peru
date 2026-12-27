@@ -6,6 +6,7 @@
 // sea pronto: sin esa hora, la página seguiría mostrando como vigente una proyección de hace una semana.
 
 import { horaValida } from './tablero-base.js';
+import { fallaContratoTormentas } from './tablero-tormentas-forma.js';
 
 const ESTADOS = { fuentes: ['ok', 'atrasado', 'sin_dato', 'error'], corridas: ['ok', 'atrasado', 'sin_dato', 'error'], indicadores: ['vigente', 'atrasado', 'sin_dato'] };
 /** Las listas de cada documento y si pueden venir vacías. Sin fuentes, corridas o indicadores no hay nada que mostrar. */
@@ -49,5 +50,5 @@ export function fallaDeForma(tipo, doc) {
     const f = fallaDeLista(lista, doc[lista], vacia);
     if (f) return f;
   }
-  return tipo === 'tormentas' ? fallaDeHoras(doc) : null;
+  return tipo === 'tormentas' ? fallaDeHoras(doc) || fallaContratoTormentas(doc) : null;
 }

@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 (Lima) · Ronda de revisión técnica y contrato de entrada de tormentas (#307)
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cinco workflows verdes en `3c4f65f6a291`; cinco sesiones separadas ARC, QRE, SEC+PRL, DOM+DSV y ADV+UXA sobre ese SHA y base `e35ce1b55666`, protocolo 1.5. Todas ADVICE ONLY por cobertura parcial; misma familia y sin evidencia humana. No se cierra ninguna puerta. | [CI anterior](https://github.com/PillB/observatorio-enso-peru/actions/runs/52056447003); expediente #307. |
+| R1 | Impedir que un documento de tormentas incompleto o con propiedades ajenas sustituya el último válido. | Prueba de POST/GET sintético con diez variantes inválidas y lectura posterior idéntica. |
+| R2 | Contrastar la entrada con el contrato de publicación y su verificador del robot, sin usar datos reales. | `docs/tablero/contrato/tormentas.schema.json`, `validar.py`, ejemplo del repositorio. |
+| R3 | Una comprobación previa al guardado, reutilizando esquema, frente a corregir después en la interfaz; se evita guardar un documento que no pueda leerse. | T129; comprobación estructural, ventanas y RLE sin expandir las celdas. |
+| R4 | Probar propiedades faltantes y ajenas, cantidad/orden/horas de las ventanas, recuadro y longitud RLE. No reflejar nombres ajenos ni valores. | `tablero_tormentas.test.mjs`. |
+| R5 | Validador acotado al esquema y a las reglas de malla/ventana. No altera otros tipos, datos del histórico, ajustes, ni la política vigente de vencimiento. | Cambios locales en dos módulos y una prueba; comprobación de palabras del esquema. |
+| R6 | 72/72 pruebas Node en tormentas, ingesta, API y seguridad; al omitir el validador la nueva prueba retorna 201 en vez de 400 (mutación); se restaura y vuelve a pasar. Ensayo sintético de 202 kB en Node: mediana 3,8 ms, p95 7,6 ms (50 iteraciones; no equivale a Workers). | `node --test python/tests/js/tablero_{tormentas,ingesta,api,seguridad}.test.mjs`. CI completo, empaquetado y coste real de Worker pendientes. |
+| R7 | Un documento nuevo válido sí sustituye al anterior; siguen pasando la expiración, aislamiento por tipo/token y caché. | Pruebas previas y nueva regresión. |
+| R8 | T129. Próximas tareas: recuperación del instalador, vigilancia y fiabilidad, precisión/estados y comunicación de incertidumbre, con revisiones por SHA. No se registran detalles de debilidades aún abiertas (T5). Sin fusión, publicación, datos reales ni cambios de configuración. | CI del nuevo commit y expediente de puertas todavía abiertas. |
+
 ## 2026-12-26 (Lima) · Actualización de la integración y grupos filtrados
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

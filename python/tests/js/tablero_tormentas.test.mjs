@@ -1,6 +1,7 @@
 // GET tormentas: se lee sin cuenta, da solo ese documento y se guarda un minuto en la caché del centro de datos.
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import contrato from '../../../docs/tablero/contrato/tormentas.schema.json' with { type: 'json' };
 
 import { ejemplo, entorno, filas, hace, ingestar, ORIGEN, pedir, TOKEN, TOKEN_TORMENTAS } from './tablero_ayuda.mjs';
 
@@ -150,4 +151,55 @@ describe('tormentas', () => {
     assert.equal(env.TABLERO_DB.trips, antes);
     assert.deepEqual([...guardado.keys()], [`${ORIGEN}/api/tablero/tormentas`]);
   });
+});
+
+it('un documento nuevo incompleto o con campos fuera del contrato no sustituye el anterior', async () => {
+  const anterior = doc(hace(1));
+  assert.equal((await ingestar(env, 'tormentas', anterior)).status, 201);
+  const nuevo = () => doc(hace(0.5));
+  const incompletos = [
+    (d) => { delete d.ambiente; },
+    (d) => { delete d.capitales; },
+    (d) => { delete d.modelo; },
+    (d) => { d.ventanas = d.ventanas.slice(0, 1); },
+    (d) => { d.ventanas[1].ventana = d.ventanas[0].ventana; },
+    (d) => { d.ventanas[0].malla.datos = 'AAE='; },
+    (d) => { d.ventanas[0].hasta = d.ventanas[1].hasta; },
+    (d) => { d.ventanas[2].malla.norte += 1; },
+    (d) => { d.campoAjeno = 'texto sintético'; },
+    (d) => { d.distritos[0].campoAjeno = 'texto sintético'; },
+  ];
+  for (const cambia of incompletos) {
+    const roto = nuevo();
+    cambia(roto);
+    const r = await ingestar(env, 'tormentas', roto);
+    assert.equal(r.status, 400, cambia.toString());
+    assert.doesNotMatch(await r.text(), /campoAjeno|texto sintético/, 'el error no refleja campos ajenos ni valores');
+    assert.deepEqual(await leer(), anterior, 'conserva el último documento válido');
+  }
+  assert.equal((await ingestar(env, 'tormentas', nuevo())).status, 201);
+});
+
+
+it('cada palabra del esquema del robot está cubierta expresamente por el validador de entrada', () => {
+  const admitidas = new Set([
+    '$schema', '$id', 'title', 'description', '$defs', '$ref', 'type', 'required', 'properties',
+    'additionalProperties', 'propertyNames', 'minProperties', 'maxProperties', 'items', 'prefixItems',
+    'minItems', 'maxItems', 'minimum', 'maximum', 'exclusiveMinimum', 'minLength', 'pattern',
+    'const', 'enum', 'oneOf', 'contentEncoding',
+  ]);
+  function revisaPalabras(s) {
+    for (const k of Object.keys(s)) assert.ok(admitidas.has(k), 'palabra nueva sin validador: ' + k);
+    if (s.$ref) assert.ok(s.$ref.startsWith('#/$defs/') && Object.hasOwn(contrato.$defs, s.$ref.split('/').at(-1)));
+    if (s.propertyNames) assert.deepEqual(Object.keys(s.propertyNames), ['pattern']);
+    if (s.contentEncoding) assert.equal(s.contentEncoding, 'base64');
+  }
+  function revisa(s) {
+    if (!s || typeof s !== 'object') return;
+    revisaPalabras(s);
+    for (const k of ['$defs', 'properties']) Object.values(s[k] ?? {}).forEach(revisa);
+    for (const k of ['items', 'additionalProperties', 'propertyNames']) revisa(s[k]);
+    for (const k of ['prefixItems', 'oneOf']) (s[k] ?? []).forEach(revisa);
+  }
+  revisa(contrato);
 });
