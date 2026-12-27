@@ -17,6 +17,12 @@ Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-en
 | `conexiones`, `cifra_dudosa` | Conexiones afectadas; no sumar las que llevan `si` en `cifra_dudosa` |
 | `horario_dudoso` | `si` cuando el inicio y el retorno son iguales |
 | `empresa`, `estado_registro` | Empresa de agua y estado del registro |
+| `horas` | Duración anunciada de la fila |
+| `horas_seguidas` | Duración del corte en la zona: suma los tramos seguidos del mismo lugar |
+| `densidad` | Habitantes por km² del distrito (población del INEI de 2022) |
+| `alerta` | `rojo`, `naranja`, `amarillo`, `verde` o `sin dato` |
+
+**Alerta.** Más de 8 horas seguidas es `rojo`. De 6 a 8 es `amarillo`, o `naranja` si el distrito tiene 1500 hab/km² o más. De 4 a menos de 6 es `verde`, o `amarillo` en esos distritos densos. Menos de 4 es `verde`. La alerta no dice si el corte sigue: para eso hay que comparar `inicio` y `retorno_previsto` con la hora actual.
 
 Contar filas no es contar fallas: algunas empresas parten un mismo corte en tramos seguidos, uno por fila.
 
