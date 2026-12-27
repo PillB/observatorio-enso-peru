@@ -1,6 +1,6 @@
 # Cortes de agua potable (rama solo de datos)
 
-`cortes_sunass.csv` reúne los cortes de agua potable que publica la Sunass en su [registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), con el lugar y la razón que da la ficha de cada corte. Lo escribe un flujo de n8n que corre solo cuando alguien lo pide. No está unido a `main` y no lleva código.
+`cortes_sunass.csv` reúne los cortes de agua potable que publica la Sunass en su [registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), con el lugar y la razón que da la ficha de cada corte. Lo escribe un flujo de n8n que corre cada día a las 7:00 de Lima, si el equipo donde vive está encendido. Pide desde dos semanas atrás hasta dos semanas adelante, así que incluye cortes anunciados que todavía no empiezan. No está unido a `main` y no lleva código.
 
 Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-agua/cortes_sunass.csv`
 
@@ -13,9 +13,11 @@ Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-en
 | `tipo` | `imprevista` o `programada` |
 | `causa` | Razón del corte, en palabras uniformes |
 | `motivo` | Razón que marcó la empresa |
-| `causa_origen` | De dónde salió `causa`: `ficha`, `regla`, `modelo`, `agente` o `pendiente` (sin precisar todavía) |
+| `causa_origen` | De dónde salió `causa`: `ficha`, `regla`, `modelo`, `agente` o `pendiente` (se vuelve a intentar) |
 | `conexiones`, `cifra_dudosa` | Conexiones afectadas; no sumar las que llevan `si` en `cifra_dudosa` |
 | `horario_dudoso` | `si` cuando el inicio y el retorno son iguales |
 | `empresa`, `estado_registro` | Empresa de agua y estado del registro |
+
+Contar filas no es contar fallas: algunas empresas parten un mismo corte en tramos seguidos, uno por fila.
 
 Una celda vacía significa que no hay dato, no que sea cero.
