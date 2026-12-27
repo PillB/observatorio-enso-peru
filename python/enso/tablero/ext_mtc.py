@@ -122,8 +122,8 @@ def _hecho(fila: list) -> dict:
     dia, cerrada = _dia(_texto(fila, 2)), _celda(fila, 5) == INTERRUMPIDO
     limite = "" if cerrada else _limite(_texto(fila, 7))
     codigo, lugar = _lugar(_texto(fila, 3))
-    return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia.isoformat() if dia else None,
-            "familia": CERRADA if cerrada else LIMITADA if limite else DEMORA, "limite": limite,
+    return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
+            "libro": dia and dia.isoformat(), "familia": CERRADA if cerrada else LIMITADA if limite else DEMORA, "limite": limite,
             "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha"}
 
 
@@ -156,14 +156,15 @@ def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
 
 def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date) -> None:
     """El libro guarda la fecha del primer daño: un tramo de hace semanas que se cerró anoche parecería viejo. Si en el reporte
-    anterior estaba en otro estado, rige el día en que cambió."""
-    fechas = {(h["id"], h["familia"] == CERRADA): h["dia"] for h in antes}
-    conocidos, ahora = {id_ for id_, _ in fechas}, {h["id"] for h in hechos if h["familia"] == CERRADA}
+    anterior estaba en otro estado, rige el día en que cambió, mientras el libro no corrija su propia fecha (``libro``)."""
+    fechas = {(h["id"], h["familia"] == CERRADA, h["libro"]): h["dia"] for h in antes}
+    conocidos, cerradas = {h["id"] for h in antes}, {h["id"] for h in antes if h["familia"] == CERRADA}
+    ahora = {h["id"] for h in hechos if h["familia"] == CERRADA}
     for h in hechos:
         if h["id"] not in conocidos:
             continue
-        cambio = ((h["id"], True) in fechas) != (h["id"] in ahora)
-        h["dia"] = dia.isoformat() if cambio else fechas.get((h["id"], h["familia"] == CERRADA), h["dia"])
+        cambio = (h["id"] in cerradas) != (h["id"] in ahora)
+        h["dia"] = dia.isoformat() if cambio else fechas.get((h["id"], h["familia"] == CERRADA, h["libro"]), h["libro"])
 
 
 def _reporte(ctx: Contexto) -> dict:

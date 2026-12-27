@@ -90,6 +90,32 @@ def test_cada_via_cortada_dice_cual_donde_y_desde_cuando():
     assert not any("@" in t["nombre"] or "Ing." in t["nombre"] for t in tramos)
 
 
+def _tras(antes: list[dict], hechos: list[dict], dia: int = 26) -> list:
+    ext_mtc._desde_que_cambio(hechos, antes, date(2026, 12, dia))
+    return [h["dia"] for h in hechos]
+
+
+def _del_libro(dia, **cambios):
+    return _hecho(**cambios) | {"dia": dia, "libro": dia}
+
+
+def test_si_el_mtc_corrige_o_completa_la_fecha_vale_la_del_libro():
+    corregida, completa = _del_libro("2026-12-22"), _del_libro("2026-12-25")
+    assert _tras([_del_libro("2026-12-24")], [corregida]) == ["2026-12-22"]
+    assert _tras([_del_libro(None)], [completa]) == ["2026-12-25"]
+
+
+def test_dos_filas_del_mismo_numero_conservan_cada_una_su_fecha():
+    dos = [_del_libro("2026-12-10"), _del_libro("2026-12-20")]
+    assert _tras([dict(h) for h in dos], dos) == ["2026-12-10", "2026-12-20"]
+
+
+def test_el_dia_del_cambio_se_conserva_en_los_reportes_siguientes():
+    cerrada = _del_libro("2026-12-01", estado="TRÁNSITO INTERRUMPIDO")
+    assert _tras([_del_libro("2026-12-01")], [cerrada], 25) == ["2026-12-25"]
+    assert _tras([cerrada], [_del_libro("2026-12-01", estado="TRÁNSITO INTERRUMPIDO")], 26) == ["2026-12-25"]
+
+
 def test_dos_filas_con_el_mismo_numero_no_comparten_identificador():
     """El 25 de diciembre el VIALES-006969 venía dos veces."""
     ctx = contexto(AHORA)

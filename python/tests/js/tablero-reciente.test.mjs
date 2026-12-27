@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { afuera, alertasRojas, delGrupo, titular } from '../../../public/assets/js/tablero/modelo1.js';
+import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
 
 const AHORA = Date.parse('2026-12-25T23:00:00Z');
@@ -103,6 +104,18 @@ test('sin ninguna cerrada, la restringida da naranja o amarillo, va en riesgo y 
 test('un nivel oficial más alto que una vía restringida llena la fila, y la vía se dice aparte', () => {
   const f = fila(docs(SIN_CERRADAS, LIMITADA, nivelEn('transporte', 3)), 'transporte');
   assert.deepEqual([f.chip, f.texto, f.tambien], ['r3', 'Tumbes', 'Paso restringido en Castilla (Piura)']);
+});
+
+test('con el mismo nivel, el oficial llena la fila y el propio se dice aparte', () => {
+  const f = fila(docs(SIN_CERRADAS, LIMITADA, nivelEn('transporte', 2)), 'transporte');
+  assert.deepEqual([f.chip, f.texto, f.tambien], ['r2', 'Tumbes', 'Paso restringido en Castilla (Piura)']);
+});
+
+test('en el detalle, una provincia o un distrito de cualquier fuente va con su departamento', () => {
+  const aviso = (nivel, codigo, nombre) => nivelEn('lluvia', 2, { id: `aviso-lluvia:${codigo}`, ambito: { nivel, codigo, nombre } });
+  const f = fila(docs(aviso('provincia', '2007', 'Talara'), aviso('distrito', '200701', 'Pariñas'), aviso('departamento', '20', 'Piura')), 'lluvia');
+  const lugares = [...detalleDimension(f, AHORA).toString().matchAll(/<th scope="row">([^<]*)/g)].map((x) => x[1].trim());
+  assert.deepEqual(lugares.sort(), ['Pariñas (Piura)', 'Piura', 'Talara (Piura)']);
 });
 
 test('en el detalle la cerrada va antes que la restringida; y la restringida de hace más de una semana es agravante', () => {
