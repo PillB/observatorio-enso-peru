@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 (Lima) · CI #283: importar NumPy en la suite que lo instala
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | [CI general relanzado](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792955011/job/161196470525): 3643 aprobadas y error de recolección al importar NumPy. [Estaciones](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792955102/job/161196472448) instala los extras, comprueba importaciones y aprobó 393 pruebas. | Traza exacta de `test_estaciones_registro.py:20`. |
+| R1 | Conservar la separación establecida de extras; la prueba de registro debe ejecutarse cuando las dependencias están presentes y no caer antes del guard previsto cuando faltan. | Mismo patrón en `test_estaciones.py` y `test_estaciones_fallas.py`. |
+| R2 | Se contrasta `requirements-dev.txt`, `requirements-estaciones.txt` y el workflow de estaciones; no se agrega una dependencia pesada al pipeline principal. | Job especializado importa explícitamente h5py y NumPy antes de pytest, de modo que no puede aprobar sin ellos. |
+| R3 | Usar el objeto que devuelve el guard existente en vez del import directo anterior; no se modifica configuración ni se introduce un skip nuevo. | Preambulo local sin extras: viejo ModuleNotFoundError; nuevo activa el guard previsto. Con módulos de ensayo presentes, `np` es exactamente el mismo objeto. |
+| R4 | Sin NumPy, NumPy presente, h5py ausente, extras instalados, rotura de importación y pérdida de cobertura: el trabajo especializado conserva su comprobación obligatoria. | El resultado previo de las 393 pruebas no sustituye el CI del nuevo commit. |
+| R5 | Un cambio de orden/asignación en el módulo de pruebas; sin cambiar aserciones, fuentes ni datos. | Diff de dos líneas. |
+| R6 | Reproducción de preámbulo rojo→guard y compilación Python. No se dispone de pytest/NumPy/h5py local, no se afirma una corrida local completa. | Nuevas corridas general y especializada. |
+| R7 | La suite de estaciones sigue siendo obligatoria cuando cambia el módulo; no se reduce ni el conjunto ni el criterio de pruebas con extras. | Revisar cantidad y resultado del trabajo especializado. |
+| R8 | CI por SHA pendiente; no se fusiona, publica ni actualiza el archivo de datos. | Expediente #283. |
+
 ## 2026-12-25 · Pluviómetros que marcan cero y ríos que se desbordan
 
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada

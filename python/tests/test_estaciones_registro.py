@@ -17,10 +17,9 @@ from collections.abc import Iterable
 from datetime import date, timedelta
 from pathlib import Path
 
-import numpy as np
 import pytest
 
-pytest.importorskip("numpy")
+np = pytest.importorskip("numpy")
 pytest.importorskip("h5py")
 import estaciones_base as B  # noqa: E402
 
