@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Cutivalú Piura</title>
+	<atom:link href="https://www.cutivalu.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.cutivalu.pe/</link>
+	<description>Somos más que radio</description>
+	<lastBuildDate>Sun, 27 Dec 2026 03:04:10 +0000</lastBuildDate>
+	<language>es</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://www.cutivalu.pe/wp-content/uploads/2017/10/cropped-favicon-32x32.png</url>
+	<title>Cutivalú Piura</title>
+	<link>https://www.cutivalu.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Cierran puentes Sánchez Cerro y Cáceres por crecida del río Piura que supera los 1,000 m³/s</title>
+		<link>https://www.cutivalu.pe/cierran-puentes-sanchez-cerro-y-caceres-por-crecida-del-rio-piura-que-supera-los-1000-m%c2%b3-s/</link>
+		
+		<dc:creator><![CDATA[Gabriela Campos]]></dc:creator>
+		<pubDate>Sun, 27 Dec 2026 03:04:08 +0000</pubDate>
+				<category><![CDATA[Featured]]></category>
+		<category><![CDATA[Piura]]></category>
+		<category><![CDATA[Región]]></category>
+		<category><![CDATA[AUMENTO DE CAUDAL]]></category>
+		<category><![CDATA[FENÓMENO EL NIÑO]]></category>
+		<category><![CDATA[Lluvias]]></category>
+		<category><![CDATA[puente Cáceres]]></category>
+		<category><![CDATA[PUENTE SANCHEZ CERRO]]></category>
+		<category><![CDATA[RIO PIURA]]></category>
+		<guid isPermaLink="false">https://www.cutivalu.pe/?p=195720</guid>
+
+					<description><![CDATA[<p>El incremento del caudal del río Piura obligó a las autoridades a disponer el cierre temporal de los puentes Sánchez Cerro y Cáceres (cuarto puente), en la ciudad de Piura, como medida preventiva para evitar riesgos a la población. El jefe de la oficina regional del Instituto Nacional de Defensa Civil (INDECI), ingeniero Omar Ramírez, [&#8230;]</p>
+<p>La entrada <a href="https://www.cutivalu.pe/cierran-puentes-sanchez-cerro-y-caceres-por-crecida-del-rio-piura-que-supera-los-1000-m%c2%b3-s/">Cierran puentes Sánchez Cerro y Cáceres por crecida del río Piura que supera los 1,000 m³/s</a> se publicó primero en <a href="https://www.cutivalu.pe">Cutivalú Piura</a>.</p>
+]]></description>
+		
+		
+		
+			</item>
+	</channel>
+</rss>
