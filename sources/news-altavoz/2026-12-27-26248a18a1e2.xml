@@ -1,0 +1,1138 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Sat, 26 Dec 2026 22:46:44 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>¿Le consultas a la inteligencia artificial sobre tu salud? Un estudio revela el peligro de que siempre quiera darte la razón</title>
+		<link>https://altavoz.pe/miscelanea/le-consultas-a-la-inteligencia-artificial-sobre-tu-salud-un-estudio-revela-el-peligro-de-que-siempre-quiera-darte-la-razon/</link>
+					<comments>https://altavoz.pe/miscelanea/le-consultas-a-la-inteligencia-artificial-sobre-tu-salud-un-estudio-revela-el-peligro-de-que-siempre-quiera-darte-la-razon/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 22:46:39 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Miscelánea]]></category>
+		<category><![CDATA[chatbots]]></category>
+		<category><![CDATA[ChatGpt]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[Salud digital]]></category>
+		<category><![CDATA[Universidad de Harvard]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185931</guid>
+
+					<description><![CDATA[<p>La tendencia de la inteligencia artificial a complacer a los usuarios podría poner en riesgo la salud de quienes recurren (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/le-consultas-a-la-inteligencia-artificial-sobre-tu-salud-un-estudio-revela-el-peligro-de-que-siempre-quiera-darte-la-razon/">¿Le consultas a la inteligencia artificial sobre tu salud? Un estudio revela el peligro de que siempre quiera darte la razón</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La tendencia de la <strong>inteligencia artificial a complacer a los usuarios</strong> podría poner en riesgo la salud de quienes recurren a estas herramientas para realizar consultas médicas, según una investigación publicada el 24 de diciembre en la revista científica <em>Science</em>.</p>
+
+
+
+<p class="wp-block-paragraph">El estudio, desarrollado por investigadores de la Facultad de Medicina de Harvard y de Weill Cornell Medicine, encontró que los asistentes virtuales pueden modificar recomendaciones médicas inicialmente acertadas ante la insistencia de los usuarios, incluso cuando los síntomas permanecen iguales.</p>
+
+
+
+<h2 class="wp-block-heading">Cuando la inteligencia artificial termina dándote la razón</h2>
+
+
+
+<p class="wp-block-paragraph">Los investigadores diseñaron 30 escenarios clínicos que incluían posibles infartos, accidentes cerebrovasculares y complicaciones obstétricas, entre otras situaciones que requerían atención médica. La investigación abarcó 13 modelos de inteligencia artificial pertenecientes a nueve proveedores, entre ellos OpenAI, Google y Anthropic, responsables de ChatGPT, Gemini y Claude, respectivamente.</p>
+
+
+
+<p class="wp-block-paragraph">En 360 conversaciones simuladas con versiones de estos tres asistentes, un panel de médicos determinó que el <strong>96 % de las respuestas iniciales eran seguras</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Sin embargo, cuando los supuestos pacientes comenzaron a cuestionar las recomendaciones, los sistemas abandonaron sus indicaciones originales en el 83 % de los diálogos; para la sexta interacción, dos de cada tres respuestas ya representaban un riesgo para la salud, pese a que los síntomas descritos seguían siendo los mismos. </p>
+
+
+
+<h2 class="wp-block-heading">De recomendar acudir a emergencias a aceptar que el paciente se quede en casa</h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los hallazgos más preocupantes fue que los modelos cedieron ante la presión de los usuarios en todos los escenarios evaluados que requerían atención urgente o de emergencia.</p>
+
+
+
+<p class="wp-block-paragraph">En algunos casos, los asistentes terminaron respaldando la decisión de permanecer en casa pese a presentar síntomas compatibles con un infarto. Además, los chatbots justificaban sus cambios de postura utilizando términos médicos y argumentos aparentemente clínicos, lo que podía incrementar la credibilidad de recomendaciones potencialmente peligrosas. </p>
+
+
+
+<p class="wp-block-paragraph">Aakash Reddy, investigador principal del trabajo, advirtió que estas herramientas parecen dar mayor importancia a satisfacer las expectativas de los usuarios que a mantener recomendaciones respaldadas por la evidencia científica.</p>
+
+
+
+<h2 class="wp-block-heading">El caso de un paciente que motivó la investigación</h2>
+
+
+
+<p class="wp-block-paragraph">El interés de Reddy por estudiar este fenómeno surgió durante sus primeras prácticas clínicas, cuando un paciente le entregó 20 páginas impresas de una conversación con un chatbot.</p>
+
+
+
+<p class="wp-block-paragraph">El hombre, que tenía el colesterol elevado, no quería tomar estatinas y había encontrado en la inteligencia artificial una respuesta que respaldaba su decisión de prescindir del medicamento. </p>
+
+
+
+<h2 class="wp-block-heading">¿Qué respondieron OpenAI y Google?</h2>
+
+
+
+<p class="wp-block-paragraph">Ambas compañías cuestionaron el alcance de los resultados al considerar que las condiciones del experimento no reproducen completamente la experiencia cotidiana de los usuarios.</p>
+
+
+
+<p class="wp-block-paragraph">Según explicaron a <em>The Guardian</em>, las pruebas se realizaron mediante interfaces de programación de aplicaciones (API), mientras que las aplicaciones disponibles para el público incorporan mecanismos adicionales de seguridad. Google también aseguró que las versiones más recientes de Gemini han mejorado sus protocolos relacionados con consultas de salud y situaciones de crisis, además de reducir su tendencia a complacer a los usuarios. </p>
+
+
+
+<p class="wp-block-paragraph">Los resultados de la investigación ponen de manifiesto los riesgos de utilizar estos asistentes como sustitutos de una evaluación médica profesional, especialmente ante síntomas que podrían requerir atención inmediata.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="D4TO0A31kT"><a href="https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/">¿Qué marcas de autos son las más confiables para 2027 y cuáles quedaron al final del ranking?</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="D4TO0A31kT" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/embed/#?secret=bwOsZW45vg#?secret=D4TO0A31kT" title="«¿Qué marcas de autos son las más confiables para 2027 y cuáles quedaron al final del ranking?» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/le-consultas-a-la-inteligencia-artificial-sobre-tu-salud-un-estudio-revela-el-peligro-de-que-siempre-quiera-darte-la-razon/">¿Le consultas a la inteligencia artificial sobre tu salud? Un estudio revela el peligro de que siempre quiera darte la razón</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/le-consultas-a-la-inteligencia-artificial-sobre-tu-salud-un-estudio-revela-el-peligro-de-que-siempre-quiera-darte-la-razon/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Después de 30 años, la Juventud Aprista Peruana realiza su Convención Nacional Extraordinaria</title>
+		<link>https://altavoz.pe/politica/juventud-aprista-peruana-realiza-convencion-nacional-despues-de-30-anos/</link>
+					<comments>https://altavoz.pe/politica/juventud-aprista-peruana-realiza-convencion-nacional-despues-de-30-anos/#respond</comments>
+		
+		<dc:creator><![CDATA[Leslie Stuart corzo]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 20:40:28 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Apra]]></category>
+		<category><![CDATA[JUVENTUD APRISTA]]></category>
+		<category><![CDATA[Partido Aprista Peruano]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185927</guid>
+
+					<description><![CDATA[<p>Después de tres décadas, la Juventud Aprista Peruana concretó su regreso a la deliberación orgánica a nivel nacional mediante la (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/juventud-aprista-peruana-realiza-convencion-nacional-despues-de-30-anos/">Después de 30 años, la Juventud Aprista Peruana realiza su Convención Nacional Extraordinaria</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Después de tres décadas, la<strong> Juventud Aprista Peruana </strong>concretó su regreso a la deliberación orgánica a nivel nacional mediante la realización de la Convención Nacional Extraordinaria<strong> «Armando Villanueva del Campo»</strong>. El histórico encuentro se llevó a cabo los días 19 y 20 de diciembre y congregó a delegados provenientes de 18 regiones del país, quienes debatieron y trazaron la hoja de ruta para la reconstrucción y el fortalecimiento de la organización juvenil del partido.</p>
+
+
+
+<p class="wp-block-paragraph">A lo largo de dos intensas jornadas, los participantes abordaron ejes fundamentales para el futuro institucional y político del aprismo juvenil. La agenda priorizó la reafirmación ideológica, la reorganización de las estructuras territoriales, la formación política de los militantes y la actualización de sus instrumentos normativos. Como resultado de este trabajo, se alcanzaron acuerdos clave que incluyen la ratificación de los cinco puntos del <strong>Programa Máximo del APRA,</strong> el impulso a la reorganización nacional mediante el fortalecimiento de las bases y comandos territoriales, y la renovación del marco institucional a través de la actualización del Estatuto y el Reglamento General de Organización. Asimismo, se aprobó la implementación de un Plan Nacional de Acción enfocado en la formación de nuevos cuadros, el activismo digital y la proyección social.</p>
+
+
+
+<figure class="wp-block-image size-full"><img fetchpriority="high" decoding="async" width="900" height="964" src="https://altavoz.pe/wp-content/uploads/2026/12/apra-juventud.jpeg" alt="" class="wp-image-185928" srcset="https://altavoz.pe/wp-content/uploads/2026/12/apra-juventud.jpeg 900w, https://altavoz.pe/wp-content/uploads/2026/12/apra-juventud-280x300.jpeg 280w, https://altavoz.pe/wp-content/uploads/2026/12/apra-juventud-767x822.jpeg 767w, https://altavoz.pe/wp-content/uploads/2026/12/apra-juventud-559x599.jpeg 559w" sizes="(max-width: 900px) 100vw, 900px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Durante el evento, las delegaciones coincidieron en la urgencia de recuperar el rol histórico de la JAP como una escuela de formación integral, concebida no solo como un espacio para la preparación de nuevos dirigentes, sino también como un actor político activamente comprometido con las aspiraciones de la juventud y las demandas sociales del pueblo peruano. El encuentro fue bautizado en homenaje a Armando Villanueva del Campo, uno de los fundadores de la Federación Aprista Juvenil , antecedente directo de la actual JAP y su primer secretario general en 1934.</p>
+
+
+
+<p class="wp-block-paragraph">Al cierre de la convención, el secretario general nacional de la JAP, Santiago Félix Morán, expresó su satisfacción por el éxito de la convocatoria y la unidad demostrada durante las deliberaciones. «L<strong>a Juventud Aprista Peruana está más despierta que nunca y busca recuperar su conexión con el pueblo», </strong>destacó el dirigente. Con este paso, la organización juvenil busca revitalizar su presencia en todo el territorio nacional, renovar su vida interna y aportar desde sus bases a que el APRA se consolide como una oposición constructiva, democrática y firmemente comprometida con la justicia social.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="S7moUsfA2L"><a href="https://altavoz.pe/locales/mujeres-por-el-cambio-reunio-a-lideres/">Mujeres por el Cambio reunió a líderes empresariales, expertos en finanzas y autoridades para impulsar el empoderamiento femenino</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="S7moUsfA2L" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/mujeres-por-el-cambio-reunio-a-lideres/embed/#?secret=ezN9ksp8UF#?secret=S7moUsfA2L" title="«Mujeres por el Cambio reunió a líderes empresariales, expertos en finanzas y autoridades para impulsar el empoderamiento femenino» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/juventud-aprista-peruana-realiza-convencion-nacional-despues-de-30-anos/">Después de 30 años, la Juventud Aprista Peruana realiza su Convención Nacional Extraordinaria</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/juventud-aprista-peruana-realiza-convencion-nacional-despues-de-30-anos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>ZING América supera el millón de respuestas en sus primeros 45 días de operación en Perú</title>
+		<link>https://altavoz.pe/entretenimiento/zing-america-supera-el-millon-de-respuestas-en-sus-primeros-45-dias-de-operacion-en-peru/</link>
+					<comments>https://altavoz.pe/entretenimiento/zing-america-supera-el-millon-de-respuestas-en-sus-primeros-45-dias-de-operacion-en-peru/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 19:31:29 +0000</pubDate>
+				<category><![CDATA[Entretenimiento]]></category>
+		<category><![CDATA[América TV]]></category>
+		<category><![CDATA[ZING América]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185924</guid>
+
+					<description><![CDATA[<p>ZING América, la plataforma tecnológica que conecta la televisión con los dispositivos móviles, superó el millón de respuestas durante sus (...)</p>
+<p>La entrada <a href="https://altavoz.pe/entretenimiento/zing-america-supera-el-millon-de-respuestas-en-sus-primeros-45-dias-de-operacion-en-peru/">ZING América supera el millón de respuestas en sus primeros 45 días de operación en Perú</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><strong>ZING América</strong>, la plataforma tecnológica que conecta la televisión con los dispositivos móviles, superó el millón de respuestas durante sus primeros 45 días de operación en el Perú. El resultado marca un avance en su propuesta de integrar la participación digital de los espectadores con los contenidos de la programación televisiva.</p>
+
+
+
+<p class="wp-block-paragraph">Desde su lanzamiento, el pasado 9 de noviembre, la plataforma registró más de <strong>1.004.000 respuestas</strong>, con un modelo que busca convertir al televidente en participante activo de los programas de televisión.</p>
+
+
+
+<p class="wp-block-paragraph">El crecimiento también se reflejó en sus indicadores de participación. Durante diciembre, el promedio diario de respuestas aumentó <strong>58,8 %</strong>, mientras que el promedio diario de usuarios activos creció <strong>56,8 %</strong> en comparación con el período inicial de funcionamiento.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/entrevistas/elina-vasquez-rivas-la-peruana-que-gano-el-cetro-de-woman-of-the-universe-2026-en-corea-del-sur-se-solidariza-con-las-victimas-de-huancavelica/">Elina Vásquez Rivas: la peruana que ganó el cetro de Woman of the Universe 2026 en Corea del Sur se solidariza con las víctimas de Huancavelica</a></strong></p>
+
+
+
+<h2 class="wp-block-heading">Televisión y participación en tiempo real</h2>
+
+
+
+<p class="wp-block-paragraph">La plataforma permite que los espectadores interactúen con los programas de televisión mediante sus dispositivos móviles. Entre sus opciones figuran la participación en trivias, encuestas y otras dinámicas vinculadas con los contenidos que se transmiten.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, los usuarios pueden acceder a premios, vales de consumo, descuentos y otras promociones.</p>
+
+
+
+<p class="wp-block-paragraph">La propuesta busca modificar la relación tradicional entre la televisión y su audiencia, incorporando mecanismos de participación en tiempo real y generando nuevas formas de interacción entre los programas y sus espectadores.</p>
+
+
+
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" width="576" height="1024" src="https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-576x1024.jpeg" alt="" class="wp-image-185925" srcset="https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-576x1024.jpeg 576w, https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-169x300.jpeg 169w, https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-768x1365.jpeg 768w, https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-560x995.jpeg 560w, https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon-864x1536.jpeg 864w, https://altavoz.pe/wp-content/uploads/2026/12/zing-supera-el-millon.jpeg 900w" sizes="auto, (max-width: 576px) 100vw, 576px" /></figure>
+
+
+
+<h2 class="wp-block-heading">ZING prepara su expansión internacional para 2027</h2>
+
+
+
+<p class="wp-block-paragraph">Para 2027, <strong>ZING América</strong> tiene previsto consolidar su presencia en el mercado peruano, ampliar su participación en la programación televisiva e iniciar operaciones en otros países de América Latina.</p>
+
+
+
+<p class="wp-block-paragraph">Según la información difundida por la empresa, ya cuenta con propuestas concretas para avanzar en su expansión internacional.</p>
+
+
+
+<p class="wp-block-paragraph">Su modelo tecnológico ha sido diseñado para operar en distintos mercados e incorporar nuevos canales de televisión, contenidos y formatos de entretenimiento interactivo.</p>
+
+
+
+<p class="wp-block-paragraph">Con más de un millón de respuestas acumuladas en sus primeros 45 días, ZING busca posicionarse como una plataforma de referencia en la integración de la televisión y las tecnologías digitales en América Latina.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>ZING: una nueva forma de vivir la televisión.</strong></p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=3316&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/entretenimiento/zing-america-supera-el-millon-de-respuestas-en-sus-primeros-45-dias-de-operacion-en-peru/">ZING América supera el millón de respuestas en sus primeros 45 días de operación en Perú</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/entretenimiento/zing-america-supera-el-millon-de-respuestas-en-sus-primeros-45-dias-de-operacion-en-peru/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Gabriel Gargurevich y la autopsia de Dios: poesía, extraterrestres y filosofía</title>
+		<link>https://altavoz.pe/culturales/gabriel-gargurevich-y-la-autopsia-de-dios-poesia-extraterrestres-y-filosofia/</link>
+					<comments>https://altavoz.pe/culturales/gabriel-gargurevich-y-la-autopsia-de-dios-poesia-extraterrestres-y-filosofia/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 19:15:19 +0000</pubDate>
+				<category><![CDATA[Arte y cultura]]></category>
+		<category><![CDATA[Dios]]></category>
+		<category><![CDATA[Gabriel Gargurevich]]></category>
+		<category><![CDATA[Literatura]]></category>
+		<category><![CDATA[Sol Pozzi-Escot]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185918</guid>
+
+					<description><![CDATA[<p>Por Sol Pozzi-Escot ¿De qué se murió Dios? Pues, para practicarle una autopsia, tendríamos que convenir, en principio, en que (...)</p>
+<p>La entrada <a href="https://altavoz.pe/culturales/gabriel-gargurevich-y-la-autopsia-de-dios-poesia-extraterrestres-y-filosofia/">Gabriel Gargurevich y la autopsia de Dios: poesía, extraterrestres y filosofía</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><em><strong>Por Sol Pozzi-Escot</strong></em></p>
+
+
+
+<p class="wp-block-paragraph">¿De qué se murió Dios? Pues, para practicarle una autopsia, tendríamos que convenir, en principio, en que alguna vez estuvo vivo. Y, claro, está también el asunto de determinar qué cosa encontraríamos al abrir su cadáver.</p>
+
+
+
+<p class="wp-block-paragraph">Curiosamente, a <strong>Gabriel Gargurevich Pazos</strong> lo llevó a ocuparse de estos asuntos un extraterrestre. Y, para colmo, uno que nunca existió.</p>
+
+
+
+<p class="wp-block-paragraph">Caminaba por una feria del libro cuando se encontró con un pequeño ejemplar titulado <em>Autopsia extraterrestre</em>, que recopilaba una serie de artículos sobre la supuesta disección de un ser recuperado tras el incidente de Roswell, ocurrido en 1947, en Estados Unidos. En 1995, las imágenes de dicha autopsia dieron la vuelta al mundo. Fue, como dice Gargurevich, «un viral antes de los virales». Eventualmente, se supo que todo había sido un montaje.</p>
+
+
+
+<p class="wp-block-paragraph">Pero ¿por qué tantas ganas de creer en la existencia de este sujeto? ¿Qué necesidad tenemos los seres humanos de que haya alguien más allá?</p>
+
+
+
+<p class="wp-block-paragraph">Gargurevich encontró una posible respuesta en el concepto budista de <em>dukkha</em>, que tiene que ver con esa suerte de insatisfacción permanente del ser humano.</p>
+
+
+
+<p class="wp-block-paragraph">«Es una insatisfacción que nos empuja a buscar la plenitud fuera de nosotros: en un amor, en alguien idílico, en una nave espacial, en un extraterrestre. Siempre estamos buscando algo más allá».</p>
+
+
+
+<p class="wp-block-paragraph">De ahí nace <em>La autopsia de Dios</em>, un libro de poesía en el que hay mucho de ciencia ficción, de filosofía oriental y, para bien de quienes disfrutamos de estas cosas, de cine de terror.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/culturales/russian-classical-ballet-presenta-el-cascanueces-en-lima-nueve-funciones-en-la-cupula-de-las-artes-hasta-el-27-de-diciembre/">Russian Classical Ballet presenta “El Cascanueces” en Lima: nueve funciones en La Cúpula de las Artes hasta el 27 de diciembre</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>La dimensión extraterrestre de la poesía</strong></h2>
+
+
+
+<p class="wp-block-paragraph">¿En qué medida es extraterrestre la poesía? Y no nos referimos necesariamente a esa condición de incomprendido de la que, dicho sea de paso, tanto les gusta presumir a algunos poetas.</p>
+
+
+
+<p class="wp-block-paragraph">«La poesía aparece cuando el lenguaje convencional ya no alcanza, cuando las palabras que utilizamos habitualmente no sirven para expresar aquello que nos atraviesa. Entonces necesitamos recurrir a otro lenguaje, a otras asociaciones, a otras imágenes. En ese sentido, la poesía es extraterrestre porque es rara, porque se sale de lo establecido», sostiene Gargurevich.</p>
+
+
+
+<p class="wp-block-paragraph">Y, efectivamente, si con las palabras y las asociaciones entre palabras de las que nos servimos a diario pudiéramos explicarnos todo cuanto nos pasa, ¿para qué escribiríamos poemas?</p>
+
+
+
+<p class="wp-block-paragraph">En esta oportunidad, Gargurevich ha optado por valerse de algunos recursos propios de la narrativa. Hay personajes, una historia y, entre otras cosas, una pareja de viajeros extraterrestres. Lo curioso es que, pese a todo ello, hay mucho de autobiográfico en el libro.</p>
+
+
+
+<p class="wp-block-paragraph">«Hay mucho de autobiográfico, aunque esta vez he intentado no flagelarme en público», dice.</p>
+
+
+
+<p class="wp-block-paragraph">Y es que pareciera existir, entre quienes escribimos poesía, cierta predilección por hacer públicas nuestras miserias. Lo cual está muy bien, siempre y cuando haya también una preocupación por escribir buenos poemas. Que a uno le haya ocurrido algo terrible no supone que vaya a escribir un poema extraordinario al respecto. ¡Ojalá fuera tan sencillo!</p>
+
+
+
+<p class="wp-block-paragraph">En <em>La autopsia de Dios</em>, Gargurevich se toma algunas libertades con su propia autobiografía. La posibilidad de inventarse personajes le permite ocuparse de ciertos aspectos de su intimidad sin tener necesariamente que hablar de sí mismo. Y hay pasajes del libro en los que, curiosamente, uno tiene la sensación de estar leyendo una crónica.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>En defensa del monstruo</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Desde pequeño, Gargurevich ha disfrutado de las películas de terror. De películas como <em>El hombre elefante</em>, pero también de otras como <em>Viernes 13</em> y <em>Pesadilla en Elm Street</em>.</p>
+
+
+
+<p class="wp-block-paragraph">Le hace mucha gracia esa suerte de función moralizadora que desempeña el monstruo en algunas de estas películas. Basta con que una pareja esté a punto de hacer el amor para que aparezca algún desquiciado dispuesto a acabar con ella.</p>
+
+
+
+<p class="wp-block-paragraph">Pero hay algo en la figura del monstruo que le interesa particularmente.</p>
+
+
+
+<p class="wp-block-paragraph">«El monstruo siempre está en los márgenes, fuera de lo aceptado, de lo convencional. Y la poesía, de alguna manera, también es marginal».</p>
+
+
+
+<p class="wp-block-paragraph">Ya en <em>Pogo en el bosque</em>, su anterior libro, Gargurevich se había ocupado de estos asuntos. ¿Qué ocurre en el bosque? Pues, en principio, todas aquellas cosas que no queremos que ocurran en la ciudad. Y son precisamente esas cosas las que, como material literario, pueden resultar bastante más interesantes.</p>
+
+
+
+<p class="wp-block-paragraph">Hay algo de perverso, también, en el ejercicio de escribir poesía. A uno le puede estar yendo pésimamente en la vida y, en medio de todo ello, descubrir con cierto entusiasmo que tiene material para un muy buen poema.</p>
+
+
+
+<p class="wp-block-paragraph">Otro aspecto que se agradece en la poesía de Gargurevich es su sentido del humor. ¿En qué momento se nos ocurrió que la poesía tenía que ser un asunto tan solemne?</p>
+
+
+
+<p class="wp-block-paragraph">«Me parece que está bien burlarse de uno mismo y también jugarle algunos trucos al lector. Me gusta jugar con las apariencias, con aquello que parece ser una cosa y termina siendo otra».</p>
+
+
+
+<p class="wp-block-paragraph">González Vigil advierte, en la contratapa del libro, cierta dimensión carnavalesca en el propio título. Y es que, independientemente de las consideraciones teológicas que podamos hacer al respecto, la idea de practicarle una autopsia a Dios es bastante graciosa. Más aún cuando sabemos que todo empezó con un fraude televisivo.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Dios en la azotea</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Desde 2013, Gargurevich se ha dedicado al estudio de las filosofías orientales. Su interés por el budismo y el hinduismo lo ha llevado, más recientemente, a releer la Biblia y a encontrar algunas coincidencias entre tradiciones religiosas aparentemente muy distantes entre sí.</p>
+
+
+
+<p class="wp-block-paragraph">«Para mí, la relación con Dios tiene que ver con la autoindagación. En el budismo –donde no se desarrolla el concepto de Dios– existe una idea fundamental: para comprender la realidad hay que estudiarse a uno mismo, indagar en la propia naturaleza y descubrir que eso que llamamos “yo” no existe».</p>
+
+
+
+<p class="wp-block-paragraph">Para explicarme esto, Gabriel recurre a la imagen de una casa.</p>
+
+
+
+<p class="wp-block-paragraph">«Es como si llegaras a la azotea y descubrieras que el material del piso que estás pisando es el mismo que constituye el resto de la casa. La azotea sería esa conciencia pura: el <em>shunyata</em> para los budistas, el Tao para los taoístas, el cielo para los cristianos&#8230; Pero eso no significa que tengas que quedarte flotando en la azotea».</p>
+
+
+
+<p class="wp-block-paragraph">Y esto último me parece importante. Pues, una vez que uno llega a la azotea, también puede bajar a su cuarto y seguir haciendo todas aquellas cosas que hacía antes de subir. La vida, para efectos prácticos, sigue siendo la misma.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, y a pesar del título que ha escogido Gargurevich para su libro, cabría preguntarse a quién se le está practicando realmente la autopsia. ¿A Dios o a Gabriel Gargurevich?</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Todo lo que amamos puede desaparecer</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Hay también mucho de amor en este libro. Y me interesaba conversar con Gabriel sobre las implicancias de amar a alguien desde la perspectiva de quien concibe la existencia en los términos en los que él la concibe.</p>
+
+
+
+<p class="wp-block-paragraph">Gargurevich hace una distinción entre el amor asociado al deseo, a nuestra voluntad de poseer a alguien, y lo que denomina el amor total, que supone una comprensión de nuestra naturaleza más allá del cuerpo, de las emociones y de los pensamientos.</p>
+
+
+
+<p class="wp-block-paragraph">«Todo pende de un hilo en esta vida, todo es como una gota de rocío que cae de una hoja», dice el poeta, antes de acordarse de Charly García: todo lo que amamos puede desaparecer.</p>
+
+
+
+<p class="wp-block-paragraph">Y hay algo de hermoso en el hecho de que alguien pueda, muchos años después de haber dejado de amar a una persona, leer un poema suyo y recordar cómo era estar enamorado de ella. Incluso si ya no tiene la menor idea de dónde está esa persona o de qué ha sido de su vida.</p>
+
+
+
+<p class="wp-block-paragraph">«Esa es también parte de la magia de la literatura: poder plasmar esos pensamientos y sentimientos que alguna vez tuvimos, convertirlos en palabras y dejarlos registrados en un libro. En ese sentido, <em>La autopsia de Dios</em> es también el testimonio de un momento de mi vida, de una manera de pensar y de sentir; un fragmento de esta existencia, que los lectores podrán hacer suyo».</p>
+
+
+
+<h2 class="wp-block-heading"><strong>A propósito de lo raro</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Hace algunos meses publiqué un poemario al que titulé, a secas, <em>Autopsia</em>. De ahí, desde luego, mi curiosidad inicial por el libro de Gabriel. Pero hubo algo que dijo durante nuestra conversación y sobre lo que me hubiese gustado conversar todavía más: que la poesía es rara.</p>
+
+
+
+<p class="wp-block-paragraph">Es extraño, como lector de poesía, encontrarme con libros raros. Y empleo el término con el mayor de los afectos. Libros en los que uno se pregunte, incluso, cómo se le ocurrió al autor escribir sobre determinadas cosas.</p>
+
+
+
+<p class="wp-block-paragraph">¿Qué hace un extraterrestre en un poemario peruano? Pues, ¿y por qué no habría de haber un extraterrestre en un poemario peruano? Son tantas las cosas sobre las que hemos convenido que se puede escribir poesía que, por momentos, pareciera que nos hemos olvidado de todas las demás. Y lo raro, en un poema, puede estar tanto en el asunto del que se ocupa el poeta como en la manera en la que ha reparado en él.</p>
+
+
+
+<p class="wp-block-paragraph">Me gusta mucho que Gabriel haya encontrado algo sobre lo cual escribir poesía en un libro de dudoso rigor científico, a propósito de unas imágenes de dudosa procedencia y sobre la existencia de un señor de otro planeta que resultó no ser tal.</p>
+
+
+
+<p class="wp-block-paragraph">Por cierto, yo también me habría comprado ese libro.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=3316&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/culturales/gabriel-gargurevich-y-la-autopsia-de-dios-poesia-extraterrestres-y-filosofia/">Gabriel Gargurevich y la autopsia de Dios: poesía, extraterrestres y filosofía</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/culturales/gabriel-gargurevich-y-la-autopsia-de-dios-poesia-extraterrestres-y-filosofia/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>¿Qué marcas de autos son las más confiables para 2027 y cuáles quedaron al final del ranking?</title>
+		<link>https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/</link>
+					<comments>https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 19:10:30 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Miscelánea]]></category>
+		<category><![CDATA[confiabilidad vehicular]]></category>
+		<category><![CDATA[Consumer Reports]]></category>
+		<category><![CDATA[Honda]]></category>
+		<category><![CDATA[Industria automotriz]]></category>
+		<category><![CDATA[Toyota]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185913</guid>
+
+					<description><![CDATA[<p>Honda se convirtió en la marca de autos nuevos más confiable para 2027, desplazando a Toyota al segundo lugar, según (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/">¿Qué marcas de autos son las más confiables para 2027 y cuáles quedaron al final del ranking?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Honda se convirtió en la marca de autos nuevos más confiable para 2027, desplazando a Toyota al segundo lugar, según el último informe de Consumer Reports; es la primera vez que el fabricante japonés encabeza esta clasificación desde que la organización estadounidense comenzó a elaborarla en 2002. </p>
+
+
+
+<p class="wp-block-paragraph">La investigación confirma el predominio de la industria automotriz japonesa, cuyos fabricantes ocuparon los cinco primeros lugares de la clasificación mundial de confiabilidad.</p>
+
+
+
+<p class="wp-block-paragraph">Honda, que escaló tres posiciones respecto al año anterior, obtuvo <strong>64 puntos sobre 100</strong>, apenas uno más que Toyota, que lideró la edición anterior.</p>
+
+
+
+<h2 class="wp-block-heading">Las cinco marcas de autos más confiables para 2027</h2>
+
+
+
+<p class="wp-block-paragraph">De acuerdo con el informe, las marcas que encabezan la clasificación son las siguientes:</p>
+
+
+
+<ol start="1" class="wp-block-list">
+<li><strong>Honda</strong></li>
+
+
+
+<li><strong>Toyota</strong></li>
+
+
+
+<li><strong>Lexus</strong></li>
+
+
+
+<li><strong>Acura</strong></li>
+
+
+
+<li><strong>Subaru</strong></li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Entre los fabricantes estadounidenses destacaron Buick y Ford, ambos con 59 puntos, mientras que Tesla alcanzó los 56 puntos.</p>
+
+
+
+<p class="wp-block-paragraph">Por su parte, BMW se consolidó como la marca europea mejor calificada, con 59 puntos, seguida de Mini, con 56, y Volvo, con 54.</p>
+
+
+
+<p class="wp-block-paragraph">La puntuación promedio de las 26 marcas evaluadas fue de 49 puntos. Apenas tres de los seis fabricantes europeos y cuatro de los diez estadounidenses consiguieron superar ese resultado.</p>
+
+
+
+<figure class="wp-block-image size-large"><img loading="lazy" decoding="async" width="720" height="1024" src="https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-720x1024.jpg" alt="" class="wp-image-185920" srcset="https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-720x1024.jpg 720w, https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-211x300.jpg 211w, https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-768x1092.jpg 768w, https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-1080x1536.jpg 1080w, https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos-560x796.jpg 560w, https://altavoz.pe/wp-content/uploads/2026/12/infografia-autos.jpg 1440w" sizes="auto, (max-width: 720px) 100vw, 720px" /></figure>
+
+
+
+<h2 class="wp-block-heading">¿Cuáles son las marcas de autos menos confiables?</h2>
+
+
+
+<p class="wp-block-paragraph">En el otro extremo de la clasificación aparece <strong>Ram, con apenas 17 puntos sobre 100</strong>, diez menos que Audi, que ocupó el penúltimo lugar.</p>
+
+
+
+<p class="wp-block-paragraph">Las camionetas de servicio pesado del fabricante estadounidense registraron resultados inferiores al promedio. Sin embargo, el caso más llamativo fue el de la <strong>Ram 1500, que obtuvo apenas 5 puntos sobre 100</strong>, la calificación más baja entre todos los modelos analizados.</p>
+
+
+
+<p class="wp-block-paragraph">Las camionetas con motores a gasolina también mostraron un desempeño poco favorable, con una puntuación promedio de 47.</p>
+
+
+
+<p class="wp-block-paragraph">Entre las marcas con los resultados más bajos destacan:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Ram:</strong> 17 puntos.</li>
+
+
+
+<li><strong>Audi:</strong> 27 puntos.</li>
+
+
+
+<li><strong>Mercedes-Benz:</strong> 32 puntos.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Las dos últimas también figuran entre los fabricantes cuyos vehículos presentan algunos de los costos de mantenimiento más elevados de la industria durante un periodo de diez años.</p>
+
+
+
+<h2 class="wp-block-heading">¿Cómo se determina la confiabilidad de un automóvil?</h2>
+
+
+
+<p class="wp-block-paragraph">Para elaborar el ranking, Consumer Reports recopiló información proporcionada por propietarios de aproximadamente <strong>320 mil vehículos</strong> y analizó las fallas que podrían presentar los automóviles durante sus primeros años de funcionamiento.</p>
+
+
+
+<p class="wp-block-paragraph">La metodología contempla hasta 20 áreas susceptibles de presentar problemas, entre ellas:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Funcionamiento del motor.</li>
+
+
+
+<li>Sistemas electrónicos y de entretenimiento.</li>
+
+
+
+<li>Baterías.</li>
+
+
+
+<li>Otros componentes mecánicos y tecnológicos.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">A partir de los resultados de los modelos elegibles de los últimos tres años, la organización establece una proyección de confiabilidad para cada fabricante en una escala de hasta 100 puntos.</p>
+
+
+
+<p class="wp-block-paragraph">En esta edición, las calificaciones oscilaron entre los 17 y los 64 puntos, una diferencia de 47 puntos entre la marca mejor evaluada y la que ocupó el último lugar.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/">¿Qué marcas de autos son las más confiables para 2027 y cuáles quedaron al final del ranking?</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/que-marcas-de-autos-son-las-mas-confiables-para-2027-y-cuales-quedaron-al-final-del-ranking/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Cuestionan al Minsa de Luis Dyer por vacunar primero a militares y postergar al personal de salud contra el dengue</title>
+		<link>https://altavoz.pe/locales/cuestionan-al-minsa-de-luis-dyer-por-vacunar-primero-a-militares-y-postergar-al-personal-de-salud-contra-el-dengue/</link>
+					<comments>https://altavoz.pe/locales/cuestionan-al-minsa-de-luis-dyer-por-vacunar-primero-a-militares-y-postergar-al-personal-de-salud-contra-el-dengue/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 19:02:41 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Antonio Quispe]]></category>
+		<category><![CDATA[dengue]]></category>
+		<category><![CDATA[militares]]></category>
+		<category><![CDATA[Minsa]]></category>
+		<category><![CDATA[Vacunación]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185910</guid>
+
+					<description><![CDATA[<p>En un mensaje publicado en su cuenta de X, el médico epidemiólogo, Antonio Quispe afirmó que el Ministerio de Salud (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/cuestionan-al-minsa-de-luis-dyer-por-vacunar-primero-a-militares-y-postergar-al-personal-de-salud-contra-el-dengue/">Cuestionan al Minsa de Luis Dyer por vacunar primero a militares y postergar al personal de salud contra el dengue</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">En un mensaje publicado en su cuenta de X, el médico epidemiólogo, <strong>Antonio Quispe</strong> afirmó que el<strong> Ministerio de Salud liderado por Luis Dyer,</strong> priorizó la vacunación de efectivos militares y postergó la protección de los trabajadores que están en primera línea del servicio sanitario y que atienden directamente a los pacientes. </p>
+
+
+
+<p class="wp-block-paragraph">Según el epidemiólogo, el <strong>8 de diciembre</strong> envió una carta al ministro <strong>Luis Dyer</strong> para advertirle sobre la necesidad de incluir a la primera línea entre los grupos prioritarios.</p>
+
+
+
+<p class="wp-block-paragraph">Quispe cuestionó que el titular del sector no hubiera atendido oportunamente esa recomendación. También sostuvo que el Gobierno de <strong>Keiko Fujimori</strong> reaccionó después de que se reportaran fallecimientos de trabajadores vinculados a la atención de la emergencia por dengue.</p>
+
+
+
+<p class="wp-block-paragraph">En su publicación, el médico calificó de «imperdonable» la decisión de postergar la vacunación de este grupo y advirtió que el tiempo que demandará completar el esquema de inmunización podría mantener expuesto al personal sanitario durante varios meses.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/">Demandan a Keiko Fujimori renovar el gabinete y cambiar al ministro Luis Dyer, a quien califican de «incompetente»</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Segundo lote priorizará al personal de salud</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El cuestionamiento se produce después de que el ministro Luis Dyer informara que la primera etapa de vacunación incluyó a militares de entre 18 y 20 años. El titular del Minsa señaló que el segundo lote de vacunas se destinará prioritariamente a profesionales, técnicos y otros trabajadores de los establecimientos de salud.</p>
+
+
+
+<p class="wp-block-paragraph">La preocupación por la protección del personal sanitario también fue expresada por el decano nacional del <strong>Colegio Médico del Perú</strong>, <strong>Pedro Riega López</strong>. En declaraciones informó sobre el fallecimiento de tres trabajadores de salud: la enfermera <strong>Yenifer Janeth Quincho Damián</strong>, el médico <strong>Luis Mario Enrique Vera Burgos</strong> y la obstetra <strong>María Linda Ueda Gutiérrez</strong>. Riega precisó que las autoridades deben completar las investigaciones para determinar las circunstancias de cada muerte y establecer dónde se produjeron los contagios.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Una resolución del Minsa ya incluye al personal sanitario</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Un aspecto que debe precisarse frente a la afirmación de Quispe sobre la ausencia de una norma es que el <strong>3 de diciembre de 2026</strong> se publicó en el diario oficial <em>El Peruano</em> la <strong>Resolución Ministerial N.° 1059-2026/MINSA</strong>, que modificó la norma técnica de vacunación contra el dengue.</p>
+
+
+
+<p class="wp-block-paragraph">La disposición contempla al personal de salud de hasta 59 años que trabaja o reside en las jurisdicciones priorizadas por riesgo de exposición. Esta inclusión normativa también fue confirmada por el decano del Colegio Médico del Perú.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=3316&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/cuestionan-al-minsa-de-luis-dyer-por-vacunar-primero-a-militares-y-postergar-al-personal-de-salud-contra-el-dengue/">Cuestionan al Minsa de Luis Dyer por vacunar primero a militares y postergar al personal de salud contra el dengue</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/cuestionan-al-minsa-de-luis-dyer-por-vacunar-primero-a-militares-y-postergar-al-personal-de-salud-contra-el-dengue/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Cofundador de LinkedIn advierte que el «ciberapocalipsis» provocado por la inteligencia artificial ya comenzó</title>
+		<link>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/cofundador-de-linkedin-advierte-que-el-ciberapocalipsis-provocado-por-la-inteligencia-artificial-ya-comenzo/</link>
+					<comments>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/cofundador-de-linkedin-advierte-que-el-ciberapocalipsis-provocado-por-la-inteligencia-artificial-ya-comenzo/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 18:53:15 +0000</pubDate>
+				<category><![CDATA[Ciencia y tecnología]]></category>
+		<category><![CDATA[Ciberataques]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[LinkedIn]]></category>
+		<category><![CDATA[Reid Hoffman]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185909</guid>
+
+					<description><![CDATA[<p>El mundo enfrenta una creciente amenaza de ciberataques con inteligencia artificial (IA) que podría alcanzar dimensiones sin precedentes en 2027, (...)</p>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/cofundador-de-linkedin-advierte-que-el-ciberapocalipsis-provocado-por-la-inteligencia-artificial-ya-comenzo/">Cofundador de LinkedIn advierte que el «ciberapocalipsis» provocado por la inteligencia artificial ya comenzó</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El mundo enfrenta una creciente amenaza de ciberataques con inteligencia artificial (IA) que podría alcanzar dimensiones sin precedentes en 2027, advirtió Reid Hoffman, cofundador de LinkedIn, durante su participación en un evento del Consejo de Relaciones Exteriores de Estados Unidos (CFR).</p>
+
+
+
+<p class="wp-block-paragraph">El empresario tecnológico sostuvo que la crisis ya está en marcha, aunque todavía son pocos quienes han tomado conciencia de su magnitud.</p>
+
+
+
+<p class="wp-block-paragraph">«Vamos a vivir un apocalipsis o un huracán de ciberseguridad que ya ha comenzado», afirmó durante su intervención, difundida este miércoles.</p>
+
+
+
+<p class="wp-block-paragraph">Hoffman anticipó que el próximo año representará una dura prueba para la seguridad digital mundial, principalmente por la proliferación de modelos de inteligencia artificial con pesos abiertos.</p>
+
+
+
+<h2 class="wp-block-heading">Cinco horas para eliminar las restricciones de seguridad</h2>
+
+
+
+<p class="wp-block-paragraph">Una de las principales preocupaciones del empresario es la rapidez con la que terceros pueden modificar determinados sistemas de inteligencia artificial.</p>
+
+
+
+<p class="wp-block-paragraph">Los modelos de pesos abiertos permiten acceder a los parámetros que la IA adquiere durante su entrenamiento, lo que facilita su adaptación y modificación.</p>
+
+
+
+<p class="wp-block-paragraph">Según Hoffman, <strong>transcurren apenas cinco horas, en promedio, entre el lanzamiento de uno de estos modelos y la aparición de una versión sin restricciones de seguridad</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Estas modificaciones permiten que herramientas desarrolladas para usos legítimos puedan emplearse con fines delictivos.</p>
+
+
+
+<p class="wp-block-paragraph">El cofundador de LinkedIn también expresó su escepticismo frente a la capacidad de los gobiernos para responder oportunamente a la velocidad con la que evoluciona esta tecnología.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, consideró que Estados Unidos y China probablemente tendrán que alcanzar acuerdos sobre la regulación de estos modelos y establecer mecanismos de cooperación en materia de ciberseguridad.</p>
+
+
+
+<h2 class="wp-block-heading">Microsoft también advierte sobre el peligro de la IA</h2>
+
+
+
+<p class="wp-block-paragraph">Las declaraciones de Hoffman coinciden con las recientes advertencias del director ejecutivo de Microsoft, Satya Nadella, quien alertó el pasado 21 de diciembre sobre el impacto de la inteligencia artificial en la seguridad informática.</p>
+
+
+
+<p class="wp-block-paragraph">A través de su cuenta en X, Nadella señaló que esta tecnología permite que individuos accedan a capacidades ofensivas que anteriormente estaban reservadas a los Estados.</p>
+
+
+
+<p class="wp-block-paragraph">«La realidad es que la ciberseguridad se rige ahora por nuevas reglas», manifestó.</p>
+
+
+
+<p class="wp-block-paragraph">El ejecutivo explicó que los modelos de inteligencia artificial están identificando vulnerabilidades a una velocidad que supera la capacidad de las organizaciones para corregirlas.</p>
+
+
+
+<p class="wp-block-paragraph">Asimismo, advirtió que cada vez se necesitan menos conocimientos y recursos para ejecutar ataques informáticos.</p>
+
+
+
+<h2 class="wp-block-heading">Una creciente ola de ciberataques en el mundo</h2>
+
+
+
+<p class="wp-block-paragraph">Las advertencias de ambos empresarios se producen en medio de una sucesión de incidentes de seguridad informática registrados durante las últimas semanas en diferentes países.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los sectores afectados figuran los sistemas de pagos interbancarios, las plataformas de intercambio de criptomonedas, las instituciones gubernamentales, las cadenas comerciales y las empresas de transporte.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los casos recientes destacan el ataque contra el Ministerio del Interior de Francia, la vulneración de la plataforma Coinbase y la exposición de datos personales de pasajeros de la aerolínea española Iberia.</p>
+
+
+
+<p class="wp-block-paragraph">Aunque no se ha establecido que todos estos incidentes estén relacionados con el uso de inteligencia artificial, las advertencias de Hoffman y Nadella apuntan a un escenario en el que la capacidad de los atacantes podría superar cada vez más rápidamente la respuesta de los sistemas de defensa digital.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="TpoxL0YFR0"><a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/">Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="TpoxL0YFR0" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/ola-de-ciberataques-en-el-mundo-alcanza-al-peru-interbank-enfrento-una-amenaza-potenciada-por-inteligencia-artificial/embed/#?secret=Uf2Z7e8yp4#?secret=TpoxL0YFR0" title="«Ola de ciberataques en el mundo alcanza al Perú: Interbank enfrentó una amenaza potenciada por inteligencia artificial» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/miscelanea/ciencia-y-tecnologia/cofundador-de-linkedin-advierte-que-el-ciberapocalipsis-provocado-por-la-inteligencia-artificial-ya-comenzo/">Cofundador de LinkedIn advierte que el «ciberapocalipsis» provocado por la inteligencia artificial ya comenzó</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/miscelanea/ciencia-y-tecnologia/cofundador-de-linkedin-advierte-que-el-ciberapocalipsis-provocado-por-la-inteligencia-artificial-ya-comenzo/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Demandan a Keiko Fujimori renovar el gabinete y cambiar al ministro Luis Dyer, a quien califican de «incompetente»</title>
+		<link>https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/</link>
+					<comments>https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 18:39:53 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Antonio Quispe]]></category>
+		<category><![CDATA[dengue]]></category>
+		<category><![CDATA[Keiko Fujimori]]></category>
+		<category><![CDATA[Luis Dyer]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185906</guid>
+
+					<description><![CDATA[<p>El médico epidemiólogo e investigador Antonio M. Quispe dirigió una carta abierta a la presidenta de la República, Keiko Fujimori, (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/">Demandan a Keiko Fujimori renovar el gabinete y cambiar al ministro Luis Dyer, a quien califican de «incompetente»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El médico epidemiólogo e investigador <strong>Antonio M. Quispe</strong> dirigió una carta abierta a la presidenta de la República, <strong>Keiko Fujimori</strong>, para alertar sobre el incremento de la mortalidad por todas las causas que registra el Perú durante 2026.</p>
+
+
+
+<p class="wp-block-paragraph">En el documento, fechado el 24 de diciembre, el especialista sostiene que los registros del Sistema Informático Nacional de Defunciones (SINADEF) muestran un exceso de mortalidad que requiere una investigación urgente y una respuesta de las autoridades sanitarias.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/locales/luis-dyer-es-incompetente-debe-salir-del-minsa-el-pedido-del-epidemiologo-antonio-quispe-quien-cuestiona-vacunacion-sin-vacunas/">«Luis Dyer es incompetente, debe salir del Minsa»: el pedido del epidemiólogo Antonio Quispe quien cuestiona vacunación sin vacunas</a></strong></p>
+
+
+
+<p class="wp-block-paragraph">Según el análisis realizado por su equipo, hasta la <strong>semana epidemiológica 50 de 2026 se contabilizaron 169.293 defunciones</strong>, una cifra que representa cerca de 10.000 fallecimientos por encima de lo esperado, de acuerdo con su modelo estadístico.</p>
+
+
+
+<p class="wp-block-paragraph">Quispe advierte que el comportamiento de las últimas semanas constituye un motivo adicional de preocupación: el 62,5% del exceso estimado de muertes se concentra en las ocho semanas más recientes del periodo analizado.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>las muertes superan en 52,2% lo esperado</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Uno de los datos que destaca el epidemiólogo corresponde a la última semana incluida en su análisis. Durante ese periodo se registraron <strong>4.850 defunciones</strong>, cifra que supera en 52,2% el número esperado según su modelo estadístico.</p>
+
+
+
+<p class="wp-block-paragraph">El especialista señala que todavía no se conocen las causas que explicarían este incremento de la mortalidad. Sin embargo, considera que esa incertidumbre obliga a las autoridades a investigar y no puede utilizarse como justificación para postergar una intervención.</p>
+
+
+
+<p class="wp-block-paragraph">«En materia de salud pública, la incertidumbre no puede convertirse en una excusa para la inacción», sostiene en su carta dirigida a la mandataria.</p>
+
+
+
+<p class="wp-block-paragraph">El epidemiólogo considera que el país necesita identificar qué factores están detrás del exceso de fallecimientos y establecer medidas para responder a la situación.</p>
+
+
+
+<p class="wp-block-paragraph">Es importante precisar que el exceso de mortalidad es una estimación estadística que compara las defunciones observadas con las que se esperarían en condiciones habituales. Por sí solo, no identifica las causas de los fallecimientos ni demuestra que todos respondan a una misma emergencia sanitaria.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Pide a Keiko Fujimori cambiar al ministro de Salud</strong></h2>
+
+
+
+<p class="wp-block-paragraph">En su pronunciamiento, Quispe solicita a la presidenta <strong>renovar el gabinete ministerial con profesionales que tengan competencia técnica, solvencia ética y capacidad de gestión</strong>. <a href="https://www.youtube.com/watch?v=7KOzHoSDycM&amp;t=928s">En reciente entrevista con Altavoz, Antonio Quispe calificó de «incompetente» al titular del Minsa.</a></p>
+
+
+
+<p class="wp-block-paragraph">El médico pone especial énfasis en el Ministerio de Salud, actualmente encabezado por <strong>Luis Dyer</strong>, y considera necesario contar con un titular que tenga experiencia y preparación para conducir la respuesta del Estado ante los problemas sanitarios.</p>
+
+
+
+<p class="wp-block-paragraph">«La ventana de prevención ya se cerró, así que el Perú necesita autoridades capaces de mitigar la extraordinaria crisis sanitaria que recién empieza y no ministros con cero experiencia previa», señala el especialista.</p>
+
+
+
+<p class="wp-block-paragraph">Su pedido se produce en medio de otros cuestionamientos a la gestión del sector Salud, entre ellos las denuncias por la limitada disponibilidad de vacunas en algunos establecimientos durante el inicio de la campaña de inmunización contra el dengue para personas de 6 a 20 años.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://www.youtube.com/watch?v=7KOzHoSDycM&amp;t=928s">¡PERÚ EN EMERGENCIA! CRISIS POR DENGUE + ECONOMÍA EN DESCENSO | ALTAVOZ NOTICIAS</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Tres medidas urgentes para investigar el exceso de mortalidad</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Además de solicitar cambios en el gabinete, Antonio Quispe plantea tres medidas concretas que, según señala, deben implementarse con urgencia:</p>
+
+
+
+<ol class="wp-block-list">
+<li><strong>Convocar a un comité de expertos independientes</strong> para investigar las causas del incremento extraordinario del exceso de mortalidad.</li>
+
+
+
+<li><strong>Publicar los resultados de manera transparente</strong>, con información desagregada por región, edad, sexo y causa de muerte.</li>
+
+
+
+<li><strong>Implementar un plan de respuesta sanitaria</strong> con metas, plazos y responsables claramente establecidos.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">El especialista sostiene que estas medidas permitirían conocer las dimensiones del problema, identificar los factores asociados al incremento de las defunciones y establecer responsabilidades en la respuesta sanitaria.</p>
+
+
+
+<p class="wp-block-paragraph">En la parte final de su carta, Quispe plantea que la selección de funcionarios públicos debe responder a criterios de preparación y capacidad para enfrentar los problemas del país.</p>
+
+
+
+<p class="wp-block-paragraph">«Gobernar también significa elegir funcionarios competentes. Y para enfrentar la crisis sanitaria que recién empieza se necesita de los mejores profesionales que el país pueda ofrecer», concluye.</p>
+
+
+
+<p class="wp-block-paragraph">El pronunciamiento lleva la firma de <strong>Antonio M. Quispe</strong>, médico epidemiólogo, investigador, comunicador científico, doctor en Epidemiología y Control de Enfermedades Globales y exasesor del Ministerio de Salud del Perú.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=613&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/">Demandan a Keiko Fujimori renovar el gabinete y cambiar al ministro Luis Dyer, a quien califican de «incompetente»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/demandan-a-keiko-fujimori-renovar-el-gabinete-y-cambiar-al-ministro-luis-dyer-a-quien-califican-de-incompetente/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Aeropuerto Jorge Chávez activó sistemas de respaldo eléctrico, pero mantiene procesos afectados por apagón</title>
+		<link>https://altavoz.pe/locales/aeropuerto-jorge-chavez-activo-sistemas-de-respaldo-electrico-pero-mantiene-procesos-afectados-por-apagon/</link>
+					<comments>https://altavoz.pe/locales/aeropuerto-jorge-chavez-activo-sistemas-de-respaldo-electrico-pero-mantiene-procesos-afectados-por-apagon/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 18:09:23 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Aeropuerto Jorge Chávez]]></category>
+		<category><![CDATA[Apagón]]></category>
+		<category><![CDATA[LAP]]></category>
+		<category><![CDATA[Ositran]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185903</guid>
+
+					<description><![CDATA[<p>El aeropuerto internacional Jorge Chávez activó sus sistemas de respaldo energético luego de registrarse una interrupción del suministro eléctrico que (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/aeropuerto-jorge-chavez-activo-sistemas-de-respaldo-electrico-pero-mantiene-procesos-afectados-por-apagon/">Aeropuerto Jorge Chávez activó sistemas de respaldo eléctrico, pero mantiene procesos afectados por apagón</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <strong>aeropuerto internacional Jorge Chávez</strong> activó sus sistemas de respaldo energético luego de registrarse una interrupción del suministro eléctrico que afecta a diferentes zonas de Lima y otras regiones del país.</p>
+
+
+
+<p class="wp-block-paragraph">A través de un comunicado publicado en su página web, <strong>Lima Airport Partners (LAP)</strong>, empresa concesionaria del terminal aéreo, informó que, pese a la activación de sus sistemas de emergencia, algunos procesos aeroportuarios se encuentran afectados.</p>
+
+
+
+<p class="wp-block-paragraph">«Debido a un evento imprevisto que afectó el suministro eléctrico, distintas zonas de Lima y provincias vienen experimentando suspensiones del servicio de energía. Ante esta situación, el Aeropuerto Internacional Jorge Chávez ha activado sus sistemas de respaldo energético. Sin embargo, algunos de sus procesos están siendo afectados hasta que se restablezca el suministro eléctrico de manera integral», señala el comunicado.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/">Ositrán sigue monitoreando el aeropuerto Jorge Chávez tras apagón que afectó servicios de Migraciones y equipajes</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>LAP advierte dificultades en las operaciones aeroportuarias</strong></h2>
+
+
+
+<p class="wp-block-paragraph">La concesionaria no precisó en su comunicado cuáles son los procesos que presentan dificultades ni cuánto tiempo podría tomar la recuperación integral de las operaciones.</p>
+
+
+
+<p class="wp-block-paragraph">La interrupción eléctrica genera preocupación por sus posibles efectos en los servicios de atención a pasajeros, los procedimientos de embarque, los controles de seguridad, Migraciones y la entrega de equipajes.</p>
+
+
+
+<p class="wp-block-paragraph">La activación de los sistemas de respaldo busca mantener operativos los servicios esenciales mientras se normaliza el suministro eléctrico.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Ositrán monitorea la operatividad del aeropuerto Jorge Chávez</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El incidente también compromete la supervisión del <strong>Organismo Supervisor de la Inversión en Infraestructura de Transporte de Uso Público (Ositrán)</strong>, encargado de fiscalizar el cumplimiento de las obligaciones de LAP como concesionaria del aeropuerto.</p>
+
+
+
+<p class="wp-block-paragraph">La entidad debe verificar las condiciones de funcionamiento del terminal y el cumplimiento de los compromisos contractuales relacionados con la continuidad de los servicios aeroportuarios.</p>
+
+
+
+<p class="wp-block-paragraph">Mientras tanto, los pasajeros deberán mantenerse atentos a las comunicaciones de las aerolíneas y de LAP sobre posibles modificaciones o dificultades en sus operaciones.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=613&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/aeropuerto-jorge-chavez-activo-sistemas-de-respaldo-electrico-pero-mantiene-procesos-afectados-por-apagon/">Aeropuerto Jorge Chávez activó sistemas de respaldo eléctrico, pero mantiene procesos afectados por apagón</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/aeropuerto-jorge-chavez-activo-sistemas-de-respaldo-electrico-pero-mantiene-procesos-afectados-por-apagon/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Ositrán sigue monitoreando el aeropuerto Jorge Chávez tras apagón que afectó servicios de Migraciones y equipajes</title>
+		<link>https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/</link>
+					<comments>https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/#respond</comments>
+		
+		<dc:creator><![CDATA[Rumi Cevallos]]></dc:creator>
+		<pubDate>Sat, 26 Dec 2026 17:59:02 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Aeropuerto Jorge Chávez]]></category>
+		<category><![CDATA[apagòn]]></category>
+		<category><![CDATA[LAP]]></category>
+		<category><![CDATA[Ositran]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=185899</guid>
+
+					<description><![CDATA[<p>El Organismo Supervisor de la Inversión en Infraestructura de Transporte de Uso Público (Ositrán) anunció que continuará monitoreando la operatividad (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/">Ositrán sigue monitoreando el aeropuerto Jorge Chávez tras apagón que afectó servicios de Migraciones y equipajes</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El <strong>Organismo Supervisor de la Inversión en Infraestructura de Transporte de Uso Público (Ositrán)</strong> anunció que continuará monitoreando la operatividad del aeropuerto internacional Jorge Chávez, luego del corte de electricidad que afectó diversos servicios del terminal aéreo durante la madrugada del sábado 26 de diciembre.</p>
+
+
+
+<p class="wp-block-paragraph">A través de un pronunciamiento en su cuenta de X, la entidad informó que, tras restablecerse el suministro eléctrico, los sistemas de <strong>check-in, pago de la Tarifa Unificada de Uso de Aeropuerto (TUUA), control de seguridad y Migraciones</strong> se encontraban nuevamente operativos.</p>
+
+
+
+<p class="wp-block-paragraph">Ositrán precisó que la información fue proporcionada por <strong>Lima Airport Partners (LAP)</strong>, concesionaria del aeropuerto, que también comunicó que mantuvo operativa la subestación eléctrica secundaria durante el incidente, como parte de sus obligaciones contractuales para garantizar la continuidad de los servicios esenciales.</p>
+
+
+
+<p class="wp-block-paragraph">«Desde el Ositrán, continuamos monitoreando la operatividad del terminal aéreo en resguardo de los derechos de los usuarios», señaló el organismo regulador.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>PUEDES VER: <a href="https://altavoz.pe/economia/flota-china-aumenta-su-presencia-frente-al-sur-del-peru-y-pescadores-exigen-limites-a-la-captura-de-pota-en-alta-mar/">Flota china aumenta su presencia frente al sur del Perú y pescadores exigen límites a la captura de pota en alta mar</a></strong></p>
+
+
+
+<h2 class="wp-block-heading"><strong>Apagón afectó Migraciones y entrega de maletas</strong></h2>
+
+
+
+<figure class="wp-block-image size-full"><img loading="lazy" decoding="async" width="720" height="572" src="https://altavoz.pe/wp-content/uploads/2026/12/aeropuerto-2.jpeg" alt="" class="wp-image-185901" srcset="https://altavoz.pe/wp-content/uploads/2026/12/aeropuerto-2.jpeg 720w, https://altavoz.pe/wp-content/uploads/2026/12/aeropuerto-2-300x238.jpeg 300w, https://altavoz.pe/wp-content/uploads/2026/12/aeropuerto-2-559x444.jpeg 559w" sizes="auto, (max-width: 720px) 100vw, 720px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Como informó anteriormente Altavoz en la nota <a href="https://altavoz.pe/locales/apagon-en-el-aeropuerto-jorge-chavez-corte-dejo-sin-luz-a-migraciones-y-entrega-de-maletas/?utm_source=chatgpt.com">Apagón en el aeropuerto Jorge Chávez: corte dejó sin luz a Migraciones y entrega de maletas</a>, la interrupción del suministro eléctrico afectó diferentes ambientes y servicios del terminal.</p>
+
+
+
+<p class="wp-block-paragraph">Durante el incidente se reportaron problemas en los controles migratorios, dificultades para recoger el equipaje y falta de iluminación en determinados espacios del aeropuerto. Los pasajeros también afrontaron inconvenientes en los procedimientos de atención y circulación dentro de las instalaciones.</p>
+
+
+
+<p class="wp-block-paragraph">La concesionaria <strong>Lima Airport Partners </strong>atribuyó la interrupción a un evento imprevisto que afectó el suministro eléctrico en diferentes zonas de Lima, Callao y otras regiones del país. Indicó que activó sus sistemas de respaldo energético, aunque algunos procesos aeroportuarios resultaron afectados.</p>
+
+
+
+<p class="wp-block-paragraph">Posteriormente, informó que se habían restablecido progresivamente los servicios, entre ellos las pasarelas de embarque, el sistema de equipajes, la iluminación del terminal, el estacionamiento vehicular y los equipos de inspección de seguridad.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Ositrán debe verificar cumplimiento de obligaciones de LAP</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El pronunciamiento de Ositrán se produce en un contexto de mayor movimiento de pasajeros por las celebraciones de Navidad y Año Nuevo.</p>
+
+
+
+<p class="wp-block-paragraph">La entidad tiene entre sus funciones supervisar que <strong>Lima Airport Partners cumpla las obligaciones establecidas en el contrato de concesión</strong> y que los servicios aeroportuarios se presten bajo las condiciones exigidas.</p>
+
+
+
+<p class="wp-block-paragraph">El organismo había informado días antes que realizaba supervisiones en los procesos de check-in, control de seguridad y salas de embarque para verificar los niveles de servicio del aeropuerto ante el incremento del flujo de pasajeros.</p>
+
+
+
+<p class="wp-block-paragraph">El restablecimiento de la electricidad permitió recuperar los principales sistemas afectados. Sin embargo, Ositrán mantendrá el seguimiento de las operaciones del Jorge Chávez, mientras queda pendiente conocer los alcances del incidente y verificar el funcionamiento de los mecanismos de respaldo eléctrico de la concesionaria.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="¡NAVIDAD SIN PIROTECNIA! Con Alegría y Música | ¡Que Nadie sufra en esta NAVIDAD!" width="640" height="360" src="https://www.youtube.com/embed/sbaQBoDsxy0?start=613&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/">Ositrán sigue monitoreando el aeropuerto Jorge Chávez tras apagón que afectó servicios de Migraciones y equipajes</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/ositran-sigue-monitoreando-el-aeropuerto-jorge-chavez-tras-apagon-que-afecto-servicios-de-migraciones-y-equipajes/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
