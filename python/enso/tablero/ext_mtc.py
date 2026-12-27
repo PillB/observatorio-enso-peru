@@ -4,7 +4,7 @@ El MTC sube un libro de Excel al día. La hoja ``Transportes`` trae una fila por
 totales: solo se publica si las dos coinciden. Cubre la red vial nacional: una vía regional o vecinal cortada no figura.
 Reemplazó al registro a mano: la SUTRAN responde 403 a la lectura automática (``docs/tablero/externo.md``).
 
-De cada tramo interrumpido se dicen además la fecha del hecho, la provincia, la vía y qué pasó. El libro trae nombres y
+De cada tramo afectado se dicen además la fecha del hecho, el distrito, la vía, el kilómetro, qué pasó y si se puede pasar. El libro trae nombres y
 teléfonos del personal de cada obra: esas columnas no se leen.
 """
 
@@ -18,13 +18,13 @@ from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
-                       de_esta_corrida, horas, indicador)
+                       codigo_distrito, de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
 #: Sale cada mañana, también los domingos y feriados. Con 36 horas ya faltó uno.
 MTC = Fuente("mtc-vias", "MTC, centro de emergencias", "Reporte diario de vías nacionales", PAGINA,
              "Información pública (Ley N° 27806)", "reporte", 36, "transporte")
-TRAMOS = Fuente("mtc-tramos", MTC.institucion, "Vías nacionales interrumpidas, una por una", PAGINA, MTC.licencia, "reporte",
+TRAMOS = Fuente("mtc-tramos", MTC.institucion, "Vías nacionales cerradas o con paso restringido, una por una", PAGINA, MTC.licencia, "reporte",
                 HORAS_HECHO, "transporte")
 _ENLACE = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]*?-(\d\d)-(\d\d)-(\d\d)-[\w-]*\.xlsx")
 #: Columnas de ``Transportes`` que se leen: (posición, cómo empieza su título).
@@ -32,6 +32,17 @@ _COLUMNAS = ((0, "n°"), (3, "departamento"), (5, "estado"))
 #: El 22 de diciembre el resumen decía 5 interrumpidas y la lista, 6: una fila de diferencia es un descuido del día.
 TOLERA = 1
 INTERRUMPIDO, RESTRINGIDO, NORMAL = "transito interrumpido", "transito restringido", "transito normal"
+#: Familias de los hechos sueltos. La pantalla las pinta de rojo, naranja y amarillo por acuerdo del equipo (T125).
+CERRADA, LIMITADA, DEMORA = "tramo", "via-limitada", "via-demora"
+DIAS_DEMORA = 7
+_KM = re.compile(r"(\d+)\+ ?(\d{3})\b")
+#: Lo que el reporte escribe cuando una vía restringida deja pasar solo a una parte del tránsito.
+_LIMITES = (
+    (re.compile(r"(?:pase a|habilit\w+|solo|circulacion por) (?:un solo |un |solo |1 |un \(0?1\) )carril|solo carril"), "un solo carril"),
+    (re.compile(r"horario (?:de|restringido)|(?:entre las|de) \d{1,2}:\d\d (?:y|a|hasta) "), "paso por horas"),
+    (re.compile(r"paso alternad|manera limitada"), "no pasa todo el tránsito"),
+    (re.compile(r"(?:solo|unicamente|restringid\w+) (?:para |a |el paso de )?(?:los )?vehiculos (?:livianos|menores|ligeros|pesados)"), "no pasan todos los vehículos"),
+)
 
 
 def ultimo_enlace(pagina: str) -> tuple[date, str]:
@@ -80,18 +91,44 @@ def _dia(serial: str) -> Optional[date]:
     return date(1899, 12, 30) + timedelta(days=int(float(serial)))
 
 
-def _cortado(fila: list) -> dict:
-    """Un tramo interrumpido: qué vía, dónde, desde cuándo y por qué. Lo que falte se dice; no tumba el conteo."""
-    dep, _, resto = _texto(fila, 3).partition("\n")
-    via = re.search(r"PE-\w+(?: \(([^)]+)\))?", _texto(fila, 4))
+def _kilometros(afectacion: str) -> str:
+    """«km 762+000 a 771+000»: del primero al último de los que nombra. Entre paréntesis el libro repite el mismo punto con
+    otro kilometraje: ese no se mezcla."""
+    kms = sorted({(int(k), m) for k, m in _KM.findall(re.sub(r"\([^)]*\)", " ", afectacion))})
+    dichos = [f"{k}+{m}" for k, m in kms]
+    return f"km {dichos[0]}" + (f" a {dichos[-1]}" if len(dichos) > 1 else "") if dichos else "sin kilómetro en el reporte"
+
+
+def _limite(ocurrencia: str) -> str:
+    """Por qué una vía restringida se pasa con límites serios, o vacío si el reporte no nombra ninguno."""
+    texto = " ".join(fold(ocurrencia).split())
+    if "puente" in fold(ocurrencia.split("\n")[0]):
+        return "puente dañado"
+    return next((dicho for regla, dicho in _LIMITES if regla.search(texto)), "")
+
+
+def _lugar(celda: str) -> tuple[str, str]:
+    """(código, «Ocoña (Arequipa)»). Un distrito mal escrito conserva su nombre y se ubica solo por su departamento."""
+    dep, _, resto = celda.partition("\n")
+    codigo = codigo_dep(dep.strip())
+    provincia, _, distrito = (x.strip() for x in resto.partition("/"))
+    return codigo_distrito(codigo, provincia, distrito) or codigo, f"{distrito or provincia or 'lugar sin precisar'} ({ambito(codigo)['nombre']})"
+
+
+def _hecho(fila: list) -> dict:
+    """Un tramo afectado: qué vía, en qué kilómetro, dónde, desde cuándo y por qué. Lo que falte se dice; no tumba el conteo."""
+    via = re.search(r"PE-\w+(?:,? ?\(([^)]+)\))?", _texto(fila, 4))
     que = _texto(fila, 7).split("\n")[0].split(" - ")[-1].strip()
-    dia = _dia(_texto(fila, 2))
-    return {"id": _texto(fila, 1) or _texto(fila, 0), "dep": codigo_dep(dep.strip()), "lugar": re.sub(r"\s*/\s*", ", ", resto.strip()),
-            "dia": dia.isoformat() if dia else None, "via": (via[1] or via[0]) if via else "Vía nacional", "que": que[:80] or "no dice qué ocurrió"}
+    dia, cerrada = _dia(_texto(fila, 2)), _celda(fila, 5) == INTERRUMPIDO
+    limite = "" if cerrada else _limite(_texto(fila, 7))
+    codigo, lugar = _lugar(_texto(fila, 3))
+    return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
+            "libro": dia and dia.isoformat(), "familia": CERRADA if cerrada else LIMITADA if limite else DEMORA, "limite": limite,
+            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha"}
 
 
-def _cortados(filas: list[list]) -> list[dict]:
-    return [_cortado(f) for f in filas[_empieza(filas):] if _celda(f, 5) == INTERRUMPIDO]
+def _hechos(filas: list[list]) -> list[dict]:
+    return [_hecho(f) for f in filas[_empieza(filas):] if _celda(f, 5) in (INTERRUMPIDO, RESTRINGIDO)]
 
 
 def _resumen(filas: list[list]) -> list[int]:
@@ -104,27 +141,42 @@ def _resumen(filas: list[list]) -> list[int]:
 
 
 def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
+    """(tramos por departamento, hechos uno por uno)."""
     try:
         libro = sheets(cuerpo)
         tramos, resumen = _tramos(libro["Transportes"]), _resumen(libro["Resumen"])
-        cortados = _cortados(libro["Transportes"])
+        hechos = _hechos(libro["Transportes"])
     except (FormatChanged, KeyError) as exc:
         raise FuenteCaida(f"el libro del reporte cambió de forma ({str(exc)[:80]})") from exc
     pais = [sum(t[n] for t in tramos.values()) for n in (0, 1)]
     if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > TOLERA:
         raise FuenteCaida(f"los tramos ({pais[0]} interrumpidos, {pais[1]} restringidos) no coinciden con su resumen {resumen}")
-    return tramos | {"PE": pais}, cortados
+    return tramos | {"PE": pais}, hechos
+
+
+def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date) -> None:
+    """El libro guarda la fecha del primer daño: un tramo de hace semanas que se cerró anoche parecería viejo. Si en el reporte
+    anterior estaba en otro estado, rige el día en que cambió, mientras el libro no corrija su propia fecha (``libro``)."""
+    fechas = {(h["id"], h["familia"] == CERRADA, h["libro"]): h["dia"] for h in antes}
+    conocidos, cerradas = {h["id"] for h in antes}, {h["id"] for h in antes if h["familia"] == CERRADA}
+    ahora = {h["id"] for h in hechos if h["familia"] == CERRADA}
+    for h in hechos:
+        if h["id"] not in conocidos:
+            continue
+        cambio = (h["id"] in cerradas) != (h["id"] in ahora)
+        h["dia"] = dia.isoformat() if cambio else fechas.get((h["id"], h["familia"] == CERRADA, h["libro"]), h["libro"])
 
 
 def _reporte(ctx: Contexto) -> dict:
     dia, url = ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace"))
     guardado = ctx.estado.get("mtc")
-    if guardado and guardado["url"] == url and "cortados" in guardado:
+    if guardado and guardado["url"] == url and "hechos" in guardado:
         return guardado
     if dia > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia.isoformat()}")
-    tramos, cortados = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
-    ctx.estado["mtc"] = {"dia": dia.isoformat(), "url": url, "tramos": tramos, "cortados": cortados}
+    tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
+    _desde_que_cambio(hechos, (guardado or {}).get("hechos", []), dia)
+    ctx.estado["mtc"] = {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
     return ctx.estado["mtc"]
 
 
@@ -150,16 +202,32 @@ def vias(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or detalle)
 
 
-def _tramo(c: dict, url: str, hasta: datetime) -> dict:
+def _tramo(id_: str, h: dict, url: str, hasta: datetime) -> dict:
     """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
-    desde = datetime.combine(date.fromisoformat(c["dia"]), time(0), LIMA).astimezone(UTC) if c["dia"] else hasta
-    nombre = f"{c['via']}, interrumpida en {c['lugar']}: {c['que'].lower()}{'' if c['dia'] else ' (sin fecha del hecho)'}"
-    return indicador(f"tramo:{c['id']}", "transporte", nombre, "tramo", TRAMOS, ambito(c["dep"]), None, min(desde, hasta), enlace=url)
+    desde = datetime.combine(date.fromisoformat(h["dia"]), time(0), LIMA).astimezone(UTC) if h["dia"] else hasta
+    estado = "cerrada" if h["familia"] == CERRADA else "paso restringido"
+    notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + ("" if h["dia"] else " (sin fecha del hecho)")
+    nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower()}{notas}"
+    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]}, None, min(desde, hasta),
+                     enlace=url if h["familia"] == CERRADA else None)
+
+
+def _se_lista(h: dict, reporte: date) -> bool:
+    """Una vía que solo demora hace más de una semana, o no se sabe desde cuándo, queda en el conteo: el 26 de diciembre eran 85
+    de 118 restringidas y no cambian una decisión de hoy."""
+    return h["familia"] != DEMORA or bool(h["dia"]) and (reporte - date.fromisoformat(h["dia"])).days <= DIAS_DEMORA
 
 
 def uno_por_uno(ctx: Contexto) -> Lectura:
+    """Un mismo número puede traer dos filas (una cerrada y otra no, o dos sectores): la segunda lleva «-2»."""
     r, hasta = de_esta_corrida(ctx, "mtc", "el reporte de vías")
-    return Lectura([_tramo(c, r["url"], hasta) for c in r["cortados"]], hasta, detalle="La fecha es la del hecho")
+    veces: dict[str, int] = {}
+    out = []
+    for h in (h for h in r["hechos"] if _se_lista(h, date.fromisoformat(r["dia"]))):
+        id_ = f"{h['familia']}:{h['id']}"
+        veces[id_] = n = veces.get(id_, 0) + 1
+        out.append(_tramo(id_ if n == 1 else f"{id_}-{n}", h, r["url"], hasta))
+    return Lectura(out, hasta, detalle="La fecha es la del hecho o la del último cambio de estado")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(MTC, vias), (TRAMOS, uno_por_uno)]

@@ -6,6 +6,7 @@ Las respuestas son las reales del 24 de diciembre de 2026; los valores esperados
 from __future__ import annotations
 
 import json
+from datetime import date
 
 import pytest
 from enso.tablero import ext_mtc, ext_protestas, ext_sunass
@@ -81,10 +82,104 @@ def test_cada_via_cortada_dice_cual_donde_y_desde_cuando():
     ctx = contexto(AHORA)
     pais = ext_mtc.vias(ctx).indicadores[0]
     tramos = ext_mtc.uno_por_uno(ctx).indicadores
-    assert len(tramos) == pais["valor"] > 0
-    quiroz = next(t for t in tramos if "Ayabaca, Suyo" in t["nombre"])
-    assert "colapso de puente" in quiroz["nombre"] and quiroz["ambito"]["codigo"] == "20" and quiroz["datosHasta"] == "2026-12-08T05:00:00Z"
+    cerrados = [t for t in tramos if t["id"].startswith("tramo:")]
+    assert len(cerrados) == pais["valor"] == 7
+    quiroz = next(t for t in cerrados if t["ambito"]["nombre"] == "Suyo (Piura)")
+    assert (quiroz["nombre"], quiroz["ambito"]["codigo"], quiroz["datosHasta"]) == (
+        "PE-1NL, km 104+473 a 104+781, cerrada por colapso de puente", "200210", "2026-12-08T05:00:00Z")
     assert not any("@" in t["nombre"] or "Ing." in t["nombre"] for t in tramos)
+
+
+def _tras(antes: list[dict], hechos: list[dict], dia: int = 26) -> list:
+    ext_mtc._desde_que_cambio(hechos, antes, date(2026, 12, dia))
+    return [h["dia"] for h in hechos]
+
+
+def _del_libro(dia, **cambios):
+    return _hecho(**cambios) | {"dia": dia, "libro": dia}
+
+
+def test_si_el_mtc_corrige_o_completa_la_fecha_vale_la_del_libro():
+    corregida, completa = _del_libro("2026-12-22"), _del_libro("2026-12-25")
+    assert _tras([_del_libro("2026-12-24")], [corregida]) == ["2026-12-22"]
+    assert _tras([_del_libro(None)], [completa]) == ["2026-12-25"]
+
+
+def test_dos_filas_del_mismo_numero_conservan_cada_una_su_fecha():
+    dos = [_del_libro("2026-12-10"), _del_libro("2026-12-20")]
+    assert _tras([dict(h) for h in dos], dos) == ["2026-12-10", "2026-12-20"]
+
+
+def test_el_dia_del_cambio_se_conserva_en_los_reportes_siguientes():
+    cerrada = _del_libro("2026-12-01", estado="TRÁNSITO INTERRUMPIDO")
+    assert _tras([_del_libro("2026-12-01")], [cerrada], 25) == ["2026-12-25"]
+    assert _tras([cerrada], [_del_libro("2026-12-01", estado="TRÁNSITO INTERRUMPIDO")], 26) == ["2026-12-25"]
+
+
+def test_dos_filas_con_el_mismo_numero_no_comparten_identificador():
+    """El 25 de diciembre el VIALES-006969 venía dos veces."""
+    ctx = contexto(AHORA)
+    ext_mtc.vias(ctx)
+    r, _ = ctx.capas["mtc"]
+    r["hechos"] = [_hecho(estado="TRÁNSITO INTERRUMPIDO", km=km) for km in ("Km 1+000", "Km 2+000")]
+    assert [i["id"] for i in ext_mtc.uno_por_uno(ctx).indicadores] == ["tramo:V-1", "tramo:V-1-2"]
+
+
+def _fila(estado="TRÁNSITO RESTRINGIDO", ocurrencia="Precipitaciones pluviales - Huaico", donde="Lima\nHuarochirí / San Mateo",
+          km="Km 95+800 - 99+000", id_="V-1"):
+    return ["1", id_, "46380", donde, f"Red Vial Nacional: PE-22 (Carretera Central),\nSector: X {km}", estado, "-", ocurrencia]
+
+
+TITULOS = ["N°", "VER MAPA", "FECHA", "DEPARTAMENTO", "AFECTACIÓN", "ESTADO", "METRAJE", "EVENTO"]
+
+
+def _hecho(**cambios):
+    return ext_mtc._hechos([TITULOS, _fila(**cambios)])[0]
+
+
+@pytest.mark.parametrize("estado, ocurrencia, familia", [
+    ("TRÁNSITO INTERRUMPIDO", "Lluvia - Huaico\nSe habilitó un carril", "tramo"),
+    ("TRÁNSITO RESTRINGIDO", "Precipitaciones pluviales - Huaico\nLa Concesionaria informa que se logró habilitar un (01) carril de circulación, permitiendo el tránsito vehicular de manera restringida.", "via-limitada"),
+    ("TRÁNSITO RESTRINGIDO", "Precipitaciones pluviales - Huaico\nla limpieza de algunos tramos. Se dio pase a un carril.", "via-limitada"),
+    ("TRÁNSITO RESTRINGIDO", "Precipitaciones pluviales - Derrumbe\nse habilitó un carril de circulación para permitir el paso", "via-limitada"),
+    ("TRÁNSITO RESTRINGIDO", "Precipitaciones pluviales - Pérdida de plataforma\npermitiéndose el tránsito vehicular de manera limitada", "via-limitada"),
+    ("TRÁNSITO RESTRINGIDO", "Lluvia - Socavación de puente", "via-limitada"),
+    ("TRÁNSITO RESTRINGIDO", "Lluvia - Erosión\nerosión de plataforma del carril derecho de la vía", "via-demora"),
+    ("TRÁNSITO RESTRINGIDO", "Lluvia - Erosión\nse habilitó ambos carriles", "via-demora"),
+    ("TRÁNSITO RESTRINGIDO", "Lluvia - Huaico\nMaquinaria cerca del puente", "via-demora")])
+def test_el_estado_oficial_manda_y_el_texto_solo_separa_las_restringidas(estado, ocurrencia, familia):
+    """Las frases con la redacción completa son del reporte del 26 de diciembre."""
+    assert _hecho(estado=estado, ocurrencia=ocurrencia)["familia"] == familia
+
+
+@pytest.mark.parametrize("escrito, dicho", [
+    ("Km 95+800 - 99+000", "km 95+800 a 99+000"), ("Km 782+000", "km 782+000"),
+    ("Km 251+520 - Km 251+620; Km 251+900 - Km 252+000;  Km 253+300 - Km 253+700", "km 251+520 a 253+700"),
+    ("Km 41+700 - Km 41+900 (Km 1074+120 - Km 1074+320)", "km 41+700 a 41+900"),
+    ("Km 77+500 - Km 74+000", "km 74+000 a 77+500"), ("", "sin kilómetro en el reporte")])
+def test_el_kilometro_se_lee_como_lo_escribe_el_reporte(escrito, dicho):
+    assert _hecho(km=escrito)["km"] == dicho
+
+
+def test_un_distrito_que_no_figura_conserva_su_nombre_y_su_departamento():
+    h = _hecho(donde="Piura\nMorrropón / Distrito Inventado")
+    assert (h["codigo"], h["lugar"]) == ("20", "Distrito Inventado (Piura)")
+
+
+def test_una_via_que_solo_demora_se_lista_una_semana_y_despues_queda_en_el_conteo():
+    def queda(dias, **cambios):
+        return ext_mtc._se_lista(_hecho(**cambios) | {"dia": f"2026-12-{26 - dias}"}, date(2026, 12, 26))
+    assert [queda(7), queda(8), queda(8, estado="TRÁNSITO INTERRUMPIDO"), queda(8, ocurrencia="Lluvia - Colapso de puente")] == [True, False, True, True]
+
+
+def test_una_via_que_cambia_de_estado_lleva_el_dia_en_que_cambio():
+    cerrada, abierta = {"estado": "TRÁNSITO INTERRUMPIDO"}, {}
+    def pasa(antes, despues):
+        a, b = _hecho(**antes), _hecho(**despues)
+        ext_mtc._desde_que_cambio([b], [a], date(2026, 12, 26))
+        return b["dia"]
+    assert (pasa(abierta, cerrada), pasa(cerrada, abierta)) == ("2026-12-26", "2026-12-26")
+    assert (pasa(cerrada, cerrada), pasa(abierta, {"id_": "V-2"})) == ("2026-12-24", "2026-12-24")
 
 
 # --- Protestas -----------------------------------------------------------------------------------------------------------

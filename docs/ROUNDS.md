@@ -3,6 +3,36 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 (Lima) · Actualización de la integración y grupos filtrados
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El borrador #307 en `191e55807dc2` aprobó [CI](https://github.com/PillB/observatorio-enso-peru/actions/runs/52029141856), [tormentas](https://github.com/PillB/observatorio-enso-peru/actions/runs/52029141899), [prospectiva](https://github.com/PillB/observatorio-enso-peru/actions/runs/52029141890), [dengue](https://github.com/PillB/observatorio-enso-peru/actions/runs/52029141859) y [kit](https://github.com/PillB/observatorio-enso-peru/actions/runs/52029141904). No son resultados del nuevo árbol. #293 avanzó de `005a52d506a0` a `8e5750fdfd95` (tres workflows verdes). | Comparación de ambos padres; tres conflictos (dos bitácoras y mapa generado); regresión del grupo aparentemente vacío. |
+| R1 | Integrar los estados nuevos de transporte sin perder preferencias, prioridades, detalle, impresión ni el histórico corregido; distinguir ausencia, exclusión y desborde. | Pruebas de grupo oculto, compacto, vacío, mixto y prioridad. |
+| R2 | [W3C: mensajes de estado](https://www.w3.org/WAI/WCAG21/Understanding/status-messages), [Google SRE: monitoring](https://sre.google/workbook/monitoring/). No inferir calma de la ausencia ni atribuir a una fuente el nivel interno. | Descripción accesible del botón y simulación de transiciones. La evidencia sintética no sustituye validación meteorológica. |
+| R3 | Promover las nueve plazas alteraría el orden y papel; borrar el encabezado ocultaría la razón del hueco. Se conserva el orden y se elimina la altura de la lista vacía con una explicación específica. | T127; prueba de render y recorrido de navegador. |
+| R4 | Casos relacionados: grupo vacío por preferencia, grupo sin sitio, mezcla de ambos, fila compacta, nivel alto surgido tras refresco y fuente que omite el dato. | Contratos de render y prueba amarilla→naranja→roja→omisión en Transporte. |
+| R5 | Integración de diferencias de #293, resolución de ambas bitácoras, mapa regenerado desde su fuente; cambios limitados a presentación y pruebas en el panel. | `python -m tools.tablero_mapa --check`; 84 identificadores originales de trade-off únicos; T127–128 nuevos. |
+| R6 | 167 pruebas Node pasaron; siete mutaciones focalizadas detectadas (resumen ausente, recuento, desborde, nota Además, prioridad, protección naranja y referencia accesible); Python compila. El navegador y dependencias de CI no están instalados en esta sesión: no se afirma que corrió la prueba nueva de navegador ni el techo global. | `node --test python/tests/js/tablero-{pantallas,reciente,contraste}.test.mjs`; nuevo test Playwright de ocultación, foco, impresión y refresco. |
+| R7 | Deriva de una misma fuente: naranja y rojo deben reaparecer pese a exclusión; si calla, el peligro físico sigue visible y no se inventa una mejora. | Prueba de secuencia en `tablero-reciente.test.mjs`. |
+| R8 | T127–128. CI del árbol nuevo, capturas del mapa con navegador y revisiones independientes/humanas pendientes. No fusionar ni publicar. | Auditoría del SHA exacto y gates de `AGENT.md`; no reutilizar resultados de otro SHA. |
+
+## 2026-12-27 · Vías cerradas y restringidas, con su kilómetro, distrito y departamento
+
+Encargo del equipo: clasificar cada vía bloqueada por tipo de interrupción, decir el lugar exacto y llevar el distrito y el departamento junto a cada alerta.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el dato viejo que parece de hoy, y al revés: el libro fecha un cierre de anoche con el primer derrumbe de hace semanas | `test_una_via_que_cambia_de_estado_lleva_el_dia_en_que_cambio` |
+| R1 | Meta: cada vía con color, kilómetro, distrito y departamento, sin que el tablero se desplace | `test_tablero_reciente.py`, `tablero-reciente.test.mjs` y `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado` |
+| R2 | Reportes del MTC del 25 y del 26 de diciembre, leídos enteros: 124 tramos afectados cada uno; el 26, 6 cerrados. La lista de la SUTRAN del 25 a las 14:00, que publicó TVPerú, tenía nueve cierres por lluvias: cuatro no figuraban cerrados en el del MTC de esa mañana | Sin prueba: la SUTRAN no se lee sola |
+| R3 | Usar los dos colores de la SUTRAN, leer el texto entero del reporte o buscar solo unas frases: se eligió lo último, y el estado oficial decide el rojo | T125 |
+| R4 | Objeciones a separar las restringidas por su texto y a no listarlas todas | T125 y T126 |
+| R5 | `ext_mtc.py`, `reciente.js`, `modelo1.js` y `pantalla1.js` | Pruebas del tablero en Chromium |
+| R6 | «Se habilitó ambos carriles» y «el carril derecho» no son un solo carril; un distrito mal escrito conserva su nombre y no toma el código de otro; una fila con dos kilometrajes no los mezcla | `test_el_estado_oficial_manda_y_el_texto_solo_separa_las_restringidas`, `test_un_distrito_que_no_figura_conserva_su_nombre_y_su_departamento` y `test_el_kilometro_se_lee_como_lo_escribe_el_reporte` |
+| R7 | El archivo de prueba del 24 no trae el detalle de las restringidas: sus frases se copiaron del reporte del 26 a las pruebas | Las mismas |
+| R8 | Los cortes de agua siguen solo con su departamento: el registro de la SUNASS no da el distrito en su lista | Sin prueba: es un informe |
+
 ## 2026-12-26 · Integración separada de #260, #292, #293 y #304
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

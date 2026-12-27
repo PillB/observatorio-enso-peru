@@ -305,6 +305,15 @@ the full view with a diagnostic. Persist only non-sensitive presentation IDs, no
 Exercise reload, periodic redraw, blocked storage, schema drift, keyboard, narrow viewport and print; measure actual
 layout width (not just a class or DOM presence). Test every changed task and round; record the mutation that proves
 each behavioral test detects an actual defect, and run the existing `chore(lint)` complexity ratchet.
+When an entire presentation group is hidden, distinguish hidden by choice from rows moved into a compact group
+and from no event; the former must not look like the latter. Check visible height, accessible description on focus,
+and print independently. A new source classification must be exercised in sequence (normal, elevated, critical,
+omitted) with preference already set; measure the exact rendered result, not only a class.
+
+A production-readiness claim needs acceptance criteria and results tied to the exact artifact, with reproducible
+commands, real versus synthetic fixtures, environment limitations, and remaining risk. Scientific claims need a
+held-out, temporally separated benchmark, sample size, uncertainty and comparison with a credible baseline;
+report subgroup failures and never substitute an AI review for a required domain specialist or real user test.
 
 ## 7. Fail verbose, with clear diagnostics
 

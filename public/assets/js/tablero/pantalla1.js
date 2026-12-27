@@ -1,9 +1,10 @@
 // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { PALABRA, cifra, delGrupo } from './modelo1.js';
 import { mirar } from './mirar.js';
-import { esEvento, esRojoPropio, ordena } from './reciente.js';
+import { colorPropio, esEvento, ordena } from './reciente.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 import { temaOculto, temaProtegido } from './preferencias.js';
 
@@ -26,6 +27,19 @@ const GRUPOS = [['crisis', 'Crisis activa', 'ya ocurre'], ['riesgo', 'En riesgo'
 const corta = (f, oculto) => html`<li class="${oculto ? 'tb-tema-oculto' : ''}"><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${f.estaba ? ` · ${f.texto}` : ''}</button></li>`;
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 
+// El grupo existe aunque ninguna de sus filas completas se vea. Distinguir selección, desborde y falta de datos.
+const visibles = (filas, oculta) => filas.filter((f) => !oculta(f)).length;
+const cuentaTemas = (n, singular, plural) => `${n} ${n === 1 ? 'tema ' + singular : 'temas ' + plural}`;
+
+function resumenGrupo(id, filas, caben, oculta) {
+  const total = visibles(filas, oculta), completos = visibles(caben, oculta);
+  if (!filas.length || completos) return '';
+  const mensajes = [];
+  if (filas.length > total) mensajes.push(cuentaTemas(filas.length - total, 'oculto', 'ocultos') + ' por preferencia');
+  if (total) mensajes.push(cuentaTemas(total, 'visible', 'visibles') + ' en «Además»');
+  return html`<p class="tb-nota tb-grupo-resumen" data-resumen-grupo="${id}">${mensajes.join(' · ')}</p>`;
+}
+
 /** «Afuera» en tres partes: lo que ya ocurre, lo que puede agravarse y lo que viene de antes. En cada una, lo más grave
  * primero y, a igual gravedad, lo más reciente. */
 function partes(filas, viejos, ahora, oculta) {
@@ -36,14 +50,15 @@ function partes(filas, viejos, ahora, oculta) {
     quedan -= caben.length;
     resto.push(...suyas.slice(caben.length));
     return html`<h3 class="tb-grupo tb-g-${id}">${titulo} <span class="tb-nota">${nota}</span></h3>
-      ${suyas.length ? '' : html`<p class="tb-nota">Nada en lo que se pudo leer.</p>`}
-      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}">${caben.map((f) => filaAfuera(f, ahora, oculta(f)))}</ul>` : ''}`;
+      ${suyas.length ? resumenGrupo(id, suyas, caben, oculta) : html`<p class="tb-nota">Nada en lo que se pudo leer.</p>`}
+      ${suyas.length && !caben.length ? html`<p class="tb-nota tb-grupo-papel">${cuentaTemas(suyas.length, 'en «Además»', 'en «Además»')}</p>` : ''}
+      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}" data-visibles="${visibles(caben, oculta)}">${caben.map((f) => filaAfuera(f, ahora, oculta(f)))}</ul>` : ''}`;
   });
   resto.push(...delGrupo(filas, 'calma'));
   // Si aparece un grupo nuevo, no queda fuera de la vista ni de la impresión.
   resto.push(...filas.filter((f) => !['crisis', 'riesgo', 'calma'].includes(f.grupo)));
   return html`${cuerpo}
-    ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3><ul class="tb-cortas">${resto.map((f) => corta(f, oculta(f)))}</ul>` : ''}
+    ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3>${resumenGrupo('ademas', resto, resto, oculta)}<ul class="tb-cortas" data-visibles="${visibles(resto, oculta)}">${resto.map((f) => corta(f, oculta(f)))}</ul>` : ''}
     ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">ya venían de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
 }
 
@@ -78,8 +93,8 @@ function panelAfuera(filas, viejos, ahora, pref, demo, prioridades) {
   const ocultos = filas.filter(oculta).length;
   return html`<section class="tb-panel tb-afuera" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2>
     <span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo)}
-    <button type="button" class="tb-btn tb-personalizar" data-personalizar>Personalizar temas</button></header>
-    ${ocultos ? html`<p class="tb-temas-resumen">${ocultos} de ${filas.length} temas ${ocultos === 1 ? 'oculto' : 'ocultos'} por preferencia. Los temas prioritarios siguen visibles.</p>` : ''}
+    <button type="button" class="tb-btn tb-personalizar" data-personalizar ${ocultos ? html`aria-describedby="tb-temas-ocultos"` : ''}>Personalizar temas</button></header>
+    ${ocultos ? html`<p class="tb-temas-resumen" id="tb-temas-ocultos">${ocultos} de ${filas.length} temas ${ocultos === 1 ? 'oculto' : 'ocultos'} por preferencia. Los temas prioritarios siguen visibles.</p>` : ''}
     ${partes(filas, viejos, ahora, oculta)}
     ${ocultos === filas.length ? html`<p class="tb-vacio tb-temas-resumen">No seleccionó temas. Use «Personalizar temas» para volver a mostrarlos.</p>` : ''}
   </section>`;
@@ -130,15 +145,21 @@ const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'medicin
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
-  if (esRojoPropio(i)) return chip('r3', PALABRA[3]);
+  if (colorPropio(i)) return chip(`r${colorPropio(i)}`, PALABRA[colorPropio(i)]);
   return i.rango === null ? chip('conteo', HECHO[i.familia] || 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
+}
+
+/** «Talara (Piura)»: un distrito o una provincia siempre va con su departamento. */
+function conDepartamento({ nombre, nivel, codigo }) {
+  const depto = CLASE[nivel] && DEP_NAMES[codigo.slice(0, 2)];
+  return depto && !nombre.endsWith(')') ? `${nombre} (${depto})` : nombre;
 }
 
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -159,7 +180,7 @@ const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><
 
 /** Qué hay en lo plegado, por nivel: «20 en rojo, 5 sin dato». Sin esto, un rojo escondido se lee como «lo demás no importa». */
 function plegado(resto) {
-  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
+  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null && !colorPropio(i) ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango ?? colorPropio(i)].toLowerCase()}`);
   const cuenta = new Map();
   for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
   const estaban = resto.filter((i) => i.estado === 'atrasado' && i.rango === 3).length;
@@ -170,7 +191,7 @@ function plegado(resto) {
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional interrumpida', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
@@ -178,7 +199,7 @@ export function detalleDimension(fila, ahora) {
   if (!fila.lista.length && !antiguos.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
   const lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some(esRojoPropio) ? html`<p class="tb-nota">En rojo por acuerdo del equipo, no por un nivel oficial: ${ACUERDO[fila.id]}.</p>` : ''}
+  return html`${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}${mirar(fila.id)}`;

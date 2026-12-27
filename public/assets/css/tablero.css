@@ -250,7 +250,8 @@
 .tb-temas-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .tb-temas-resumen { color: var(--fg-2); font-size: 0.85rem; padding-top: 0.3rem; }
 @media screen {
-  .tb-filas > .tb-tema-oculto, .tb-cortas > .tb-tema-oculto { display: none; }
+  .tb-filas > .tb-tema-oculto, .tb-cortas > .tb-tema-oculto,
+  .tb-filas[data-visibles="0"], .tb-cortas[data-visibles="0"], .tb-grupo-papel { display: none; }
   .tb-afuera > header, .tb-centro > header { flex-wrap: wrap; gap: 0.35rem; }
   .tb-afuera > header .tb-nota, .tb-centro > header .tb-nota { flex: 1; min-width: 0; }
 }
@@ -267,6 +268,6 @@
   .tb-p1-plegada .tb-contraste-resumen { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 }
 @media print {
-  .tb-personalizar, .tb-plegar, .tb-contraste-resumen, .tb-temas-resumen { display: none !important; }
+  .tb-personalizar, .tb-plegar, .tb-contraste-resumen, .tb-temas-resumen, .tb-grupo-resumen { display: none !important; }
   .tb-contraste-cuerpo[hidden] { display: flex !important; }
 }

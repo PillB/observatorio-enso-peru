@@ -749,3 +749,34 @@ def test_el_dialogo_restaura_el_foco_despues_del_redibujado(abre, cerrar):
     else:
         page.get_by_role("button", name="Cerrar", exact=True).click()
     expect(page.get_by_role("button", name="Personalizar temas")).to_be_focused(timeout=2000)
+
+
+@pytest.mark.browser
+def test_grupo_oculto_no_parece_vacio_y_no_ocupa_espacio_en_pantalla(abre):
+    # Sintético: solo un aviso amarillo vigente. El resto de fuentes no tiene registro.
+    docs = copy.deepcopy(EJEMPLOS)
+    aviso = docs["externo"]["indicadores"][0]
+    aviso["nivel"].update(rango=1, texto="Nivel 2 (amarillo)", original="Nivel 2")
+    docs["externo"]["indicadores"] = [aviso]
+    docs["interno"]["registros"] = [r for r in docs["interno"]["registros"] if r["tipo"] != "registro_externo"]
+    page, api = abre(docs)
+    grupo = page.locator('[data-grupo-afuera="riesgo"]')
+    nota = page.locator('[data-resumen-grupo="riesgo"]')
+    expect(grupo.locator("[data-dimension=lluvia]")).to_be_visible()
+    page.get_by_role("button", name="Personalizar temas").click()
+    page.get_by_role("checkbox", name="Lluvia", exact=True).uncheck()
+    page.get_by_role("button", name="Aplicar temas").click()
+    expect(nota).to_have_text("1 tema oculto por preferencia")
+    expect(page.get_by_role("button", name="Personalizar temas")).to_be_focused()
+    expect(page.get_by_role("button", name="Personalizar temas")).to_have_accessible_description(re.compile(r"1 de 12 temas oculto"))
+    expect(grupo).to_be_hidden()
+    assert grupo.evaluate("el => el.getBoundingClientRect().height") == 0
+    page.emulate_media(media="print")
+    expect(nota).to_be_hidden()
+    expect(grupo.locator("[data-dimension=lluvia]")).to_be_visible()
+    page.emulate_media(media="screen")
+    # Una lectura más grave invalida el resumen de ocultación, incluso con la preferencia guardada.
+    api.docs["externo"]["indicadores"][0]["nivel"].update(rango=3, texto="Nivel 4 (rojo)", original="Nivel 4")
+    page.clock.run_for(61_000)
+    expect(grupo.locator("[data-dimension=lluvia] .tb-r3")).to_be_visible()
+    expect(nota).to_have_count(0)

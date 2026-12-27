@@ -96,3 +96,22 @@ se quita del DOM ni del modelo. Los grupos futuros quedan en «Además» y se pr
 Se mantienen las nueve plazas originales (T124); no se promocionan filas al ocultar otra. La cinta, el titular,
 las comparaciones y los antecedentes se calculan sin preferencias. El catálogo ya corregido por #303 conserva sus
 blobs exactos. La combinación final exige su propio CI, no suma aprobaciones de las ramas separadas.
+
+## Actualización de integración: estado del grupo y deriva de transporte
+
+El nuevo lector distingue vías cerradas de restringidas (límite conocido o no). Las prioridades naranja y roja
+siguen imponiéndose a la exclusión del navegador. La secuencia sintética amarillo → naranja → rojo → omisión
+no evalúa el acierto meteorológico, sino la conservación de la información crítica ante actualizaciones.
+Un grupo sin filas completas visibles no equivale a un grupo sin eventos: explica las exclusiones, el desborde
+a «Además» o ambos, sin eliminar filas del papel. El botón que recupera el foco después del diálogo referencia
+el recuento de exclusiones mediante `aria-describedby` (W3C: mensajes de estado). No se anuncia un nivel nuevo
+por ocultar una fila. Se verifican por separado las filas compactas y los grupos futuros.
+
+**Puertas pendientes:** CI del nuevo SHA, nueva captura del mapa (`tools.tablero_mapa --capturas`, en entorno con
+navegador), revisión formal independiente y prueba humana con al menos cinco participantes por ronda de UX,
+incluyendo teclado, tecnología de asistencia y teléfono real. Tareas: plegar, recuperar discrepancia, ocultar
+tema, descubrir por qué una prioridad sigue visible, encontrar tema desplazado y restablecer. Registrar tiempo,
+errores, comprensión, dispositivo y observaciones, sin afirmar que ocurrió hasta obtener registros reales.
+Para el semáforo y los pronósticos de la cadena, mantener evaluación independiente por eventos y ventanas
+temporales sin fuga, incertidumbre y desgloses por región y nivel; contrastar contra referencia predefinida y
+casos reales disjuntos. El especialista debe juzgar la evidencia de dominio, no la sustituye CI ni una IA.

@@ -799,3 +799,31 @@ test('integración: crisis, riesgo y Además conservan las prioridades y ocultan
   assert.match(resultado, /2 de 7 temas ocultos/);
   assert.match(resultado, /tb-p1-plegada/);
 });
+
+// Escenarios sintéticos: selección, desborde y falta real no son el mismo estado.
+test('un grupo sin filas visibles explica si ocultó temas o los desplazó a Además', () => {
+  const fila = (id, grupo, chip = 'conteo') => ({
+    id, grupo, chip, titulo: id, palabra: chip, texto: id, lista: [],
+  });
+  const vista = (filas) => ({ filas, contraste: { sinInterno: true }, bloques: null, proximo: null, demo: {} });
+  const muestra = (filas, ocultos) => pantalla1(vista(filas), AHORA, { plegado: false, ocultos }).toString();
+  const nueveCrisis = Array.from({length: 9}, (_, i) => fila('c' + i, 'crisis'));
+  const riesgo = fila('medicinas', 'riesgo');
+  const oculto = muestra([riesgo], ['medicinas']);
+  assert.match(oculto, /data-resumen-grupo="riesgo"[^>]*>1 tema oculto por preferencia/);
+  assert.match(oculto, /data-personalizar[^>]*aria-describedby="tb-temas-ocultos"/);
+  assert.match(oculto, /id="tb-temas-ocultos">1 de 1 temas oculto/);
+  assert.match(oculto, /data-grupo-afuera="riesgo"[^>]*data-visibles="0"/);
+  assert.doesNotMatch(oculto, /En riesgo[^]*?Nada en lo que se pudo leer[^]*?data-grupo-afuera="riesgo"/);
+  const desplazado = muestra([...nueveCrisis, riesgo], []);
+  assert.match(desplazado, /data-resumen-grupo="riesgo"[^>]*>1 tema visible en «Además»/);
+  assert.match(desplazado, /tb-grupo-papel">1 tema en «Además»/);
+  const mixto = muestra([...nueveCrisis, riesgo, fila('alimentos', 'riesgo')], ['medicinas']);
+  assert.match(mixto, /data-resumen-grupo="riesgo"[^>]*>1 tema oculto por preferencia · 1 tema visible en «Además»/);
+  const ademas = muestra([fila('alimentos', 'calma')], ['alimentos']);
+  assert.match(ademas, /data-resumen-grupo="ademas"[^>]*>1 tema oculto por preferencia/);
+  assert.match(ademas, /class="tb-cortas" data-visibles="0"/);
+  assert.match(muestra([], []), /En riesgo[^]*?Nada en lo que se pudo leer/);
+  assert.doesNotMatch(muestra([], []), /aria-describedby="tb-temas-ocultos"/);
+  assert.doesNotMatch(muestra([fila('medicinas', 'riesgo', 'r3')], ['medicinas']), /data-resumen-grupo="riesgo"/);
+});
