@@ -11,10 +11,11 @@ import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
-import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
+import { CABEN, detalleDimension, detalleGrupo, opcionesTemas, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { abrirDetalle, cierraDetalle } from './piezas.js';
+import { leerPreferencias, guardarPreferencias, recuerdaPrioridades } from './preferencias.js';
 import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { sala } from './sala.js';
@@ -25,8 +26,12 @@ import { cuando, diaLima, fechaCorta, hace, horasDesde, reloj } from './tiempo.j
 const API = '/api/tablero/';
 const RUTAS = { '#/viene': 2 };
 let vista = null; // lo último dibujado: de aquí sale el detalle
+let origenDetalle = null;
 let estaciones = {};
 let expira = null;
+const almacen = () => window.localStorage;
+let preferencias = leerPreferencias(almacen);
+let prioridades = new Set(); // no se guarda ni se comparte entre sesiones
 
 const pantallaActual = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
 const pideJson = (ruta, cuerpo) => fetch(API + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
@@ -110,7 +115,7 @@ function cabecera(v, e) {
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
     <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+    <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora()), ...[preferencias.aviso].filter(Boolean)].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -156,20 +161,33 @@ function dibuja(e) {
   propios.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
-  if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
+  if (!e.sesion) { prioridades = new Set(); cierraDetalle($('#detalle')); } // el detalle también es interno
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
+  prioridades = recuerdaPrioridades(vista.filas, prioridades);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t);
   const marca = marcaDe(document.activeElement);
   $('#pantallas').innerHTML = html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}
+    ${hoja(1, pantalla1(vista, vista.t, preferencias.valor, prioridades), e)}${hoja(2, pantalla2(vista, vista.t), e)}
     ${hojaDetalle(e)}`.toString();
   if (marca) $(`#pantallas ${marca}`)?.focus();
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo);
+function abre(titulo, cuerpo, selector = marcaDe(document.activeElement)) {
+  origenDetalle = { selector, ruta: location.hash };
+  abrirDetalle($('#detalle'), titulo, cuerpo);
+}
+
+/** El redibujado de cada minuto puede haber reemplazado el botón que abrió el diálogo. */
+function alCerrarDetalle() {
+  const origen = origenDetalle;
+  origenDetalle = null;
+  $('#detalle').replaceChildren();
+  if (!origen?.selector || origen.ruta !== location.hash || !c.estado().sesion || $('#pantallas').hidden) return;
+  $(`#pantallas ${origen.selector}`)?.focus();
+}
 
 const BLOQUE = {
   continuidad: ['R1', 'R2', 'R3', 'R4', 'R7'], infraestructura: ['R6'], salud_personal: ['R5'], equipo_seguridad: [], entorno: ['R1', 'R3'], inspeccion: ['R6'],
@@ -220,8 +238,26 @@ async function salir() {
   $('#usuario').focus();
 }
 
+/** Solo cambian preferencias visuales; no se vuelve a pedir ningún documento. */
+function cambiaPreferencias(cambio) {
+  const valor = { ...preferencias.valor, ...cambio };
+  preferencias = { valor, aviso: guardarPreferencias(almacen, valor) };
+  dibuja(c.estado());
+}
+
+function aplicaTemas(restablecer = false) {
+  const ocultos = restablecer ? [] : [...$('#detalle').querySelectorAll('input[name="tema"]:not(:checked)')].map((el) => el.value);
+  cierraDetalle($('#detalle'));
+  cambiaPreferencias({ ocultos });
+  $('[data-personalizar]')?.focus();
+}
+
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
+  plegar: () => cambiaPreferencias({ plegado: !preferencias.valor.plegado }),
+  personalizar: () => abre('Personalizar temas', opcionesTemas(vista.filas, preferencias.valor, prioridades), '[data-personalizar]'),
+  aplicarTemas: () => aplicaTemas(),
+  restablecerTemas: () => aplicaTemas(true),
   dimension: abreTema,
   alerta: abreTema,
   bloque: abreTema,
@@ -295,7 +331,7 @@ function alImprimir() {
 function escucha() {
   alImprimir();
   document.addEventListener('click', alTocar);
-  $('#detalle').addEventListener('close', () => $('#detalle').replaceChildren());
+  $('#detalle').addEventListener('close', alCerrarDetalle);
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', () => { dibuja(c.estado()); window.scrollTo(0, 0); });

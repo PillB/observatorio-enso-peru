@@ -3,6 +3,34 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-26 · Integración separada de #260, #292, #293 y #304
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Las tres ramas apiladas tienen 11 workflows verdes y #304 un CI verde, pero `git merge --no-commit` reprodujo seis conflictos. La base común no contiene el catálogo corregido por #303. | Conflictos en bitácora, mapa (fuente y HTML), app, pantalla 1 y pruebas Node. |
+| R1 | Mantener las cuatro contribuciones en una rama aparte, sin borrar ramas ni cambiar configuración. G0, G1, G1b, G2, G3a/b, G4, G5, G6, G7 y G9 según los cambios acumulados; gates de revisión independiente pendientes. | Test de integración, pruebas previas de grupos, cinta, foco y plegado. |
+| R2 | Se mantienen los criterios W3C/MDN y las definiciones de las fuentes documentadas en las PR de origen; no se elige una fuente ni un umbral nuevo en la resolución. | Contratos y fixtures existentes, prueba sintética de presentación sin recalcular niveles. |
+| R3 | Comparación: tomar solo #293 elimina preferencias; tomar solo #304 elimina grupos y agravantes; integrar la preferencia en cada fila completa o compacta preserva ambos modelos y el DOM para imprimir. | El test de integración falla con el render plano de #304 y pasa con el render combinado. |
+| R4 | Cinco regresiones: (1) ocultar crisis sin nivel, (2) ocultar alerta alta, (3) perder el tema compacto oculto en papel, (4) desaparecer un grupo futuro, (5) duplicar o perder el tema en el DOM. | `integración: crisis, riesgo y Además conservan las prioridades y ocultan solo las preferencias seguras`, recorrido de impresión y prueba de cinta. |
+| R5 | Integrar agrupación, cinta, agravantes, foco, acciones y preferencias sin cambiar `modelo1`; mantener el catálogo #303 byte por byte; conservar las dos bitácoras y regenerar el mapa mediante su herramienta. | Comparación Git de históricos con #304 (sin diferencias), títulos de ambas bitácoras y test de integración. |
+| R6 | Node completo y techo de complejidad verificados localmente; Chromium disponible mediante paquete local, Firefox/WebKit quedan para CI. Medición de anchura atómica mantiene el umbral estricto >100 px. Axe detectó que el enlace de agravantes cruzaba 1 px sobre el botón ENFEN; se separaron 3 px, se aseguró el alto mínimo 24 px en escritorio y se evitó comprimir las filas compactas. La prueba original de axe (claro y oscuro) reproduce el defecto; las pruebas de 1366 px con letra ancha confirman que sigue cabiendo. | CI integrado pendiente; pruebas de navegador ejecutadas con datos sintéticos y copia real archivada. |
+| R7 | Un grupo nuevo no desaparece: queda en «Además» y sigue protegido por la regla de preferencias. | La prueba de integración con `grupo-futuro` falló antes de añadirlo a la presentación y pasó después. |
+| R8 | T124: no se reordena la asignación de nueve filas por preferencia; papel y orden original permanecen. No se han verificado la publicación ni las revisiones formales. | Sin prueba: informe. |
+
+## 2026-12-26 · Preferencias de la vista «Cómo amaneció»
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Retrospectiva: el mapa de avisos perdió rojos por un filtro que actuaba sobre datos; la máscara de la navegación engañó a Playwright; la actualización reemplaza elementos con foco. #292/#293 tocan Afuera, no se modifican sus ramas. | Regresión de ancho real, titular independiente, actualización y foco |
+| R1 | Plegar horizontalmente «No cuadra» en escritorio y personalizar temas de «Afuera» sin modificar modelo, niveles, contraste, detalle ni papel. Gates UXA, DOM/DSV, QRE, ARC, ADV, SEC/PRL; no autorizar merge sin CI. | Pruebas de navegador y de preferencias puras; antes no había módulo de preferencias |
+| R2 | [W3C APG Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow), [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) y [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). | Enter/Espacio, foco, 320 CSS px, almacenamiento bloqueado |
+| R3 | Rejilla con resumen vs proporción original (sin ganancia) vs cajón superpuesto (sin espacio real); exclusiones vs lista de inclusión y filtrado del modelo. Pruebas miden la ganancia >100 px y nuevo tema visible. Alternativas de servidor descartadas: cambian permisos y contrato. | Mutación: proporción original no gana ancho; la exclusión deja visible un tema nuevo |
+| R4 | Revisión independiente reprodujo pérdida del foco tras 61 s y ocultamiento por omisión del mismo esquema de un tema antes rojo. Se lee #293 para no confundir «crisis» con un nivel oficial. | Casos reproducidos y regresiones de ambos; detalle en [preferencias](tablero/preferencias.md) |
+| R5 | Módulo de preferencias, rejilla adaptable, botón accesible, resumen, filtro solo de presentación, diagnóstico persistencia, memoria de prioridad de visita, foco de diálogo restaurado. Se regenera el mapa y se añade AGENTS.md como entrada a AGENT.md. Se enruta AGENTS.md a ARC/QRE/SEC, igual que AGENT.md y CLAUDE.md. | Node y Playwright; pruebas de contraste y entrega del papel |
+| R6 | Gate de complejidad techo 10; pruebas de Playwright y Node; mutaciones aisladas, no se bajó ningún umbral ni se tocó baseline. | Ver resultados de la PR; arquitectura pasó al recuperar los anexos y fuentes; el CI completo sigue pendiente por checkout parcial |
+| R7 | Simulación de v2 de preferencias, JSON inválido, almacenamiento bloqueado, nuevo tema, crisis sin nivel y documento /1 que omite lluvia/alimentos tras rojo. | Pruebas de deriva y de prioridad después de refresco |
+| R8 | Trade-offs T120–T123; falta CI completa, Firefox/WebKit e integración explícita con #292/#293. Nada fusionado/publicado. La nueva ruta de revisión tiene prueba roja antes de añadirla y verde después. | Sin prueba: informe |
+
 ## 2026-12-26 · «Afuera» separa crisis activa, riesgo y agravantes
 
 Encargo del equipo: que el tablero sirva en una crisis activa. Ordenar por gravedad y por fecha reciente, y separar lo que ya

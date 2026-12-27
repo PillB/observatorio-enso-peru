@@ -737,3 +737,65 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
 });
+
+// Preferencias: valores literales independientes, incluida la incorporación de una dimensión futura.
+test('preferencias guardan exclusiones, no un listado cerrado de temas permitidos', async () => {
+  const { leerPreferencias, temaOculto, recuerdaPrioridades } = await import(new URL('preferencias.js', JS));
+  const { valor } = leerPreferencias(() => ({getItem: () => '{"v":1,"plegado":true,"ocultos":["alimentos","lluvia"]}'}));
+  assert.equal(valor.plegado, true);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'medicinas', chip: 'conteo', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r3', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r2', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'atrasado', lista: [{rango: 3}]}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: [{rango: 2}]}, valor), false);
+  // Contrato de filas de #293: una crisis no necesariamente tiene un nivel oficial.
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'crisis', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'grupo-futuro', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'calma', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor), true);
+  const prioridades = recuerdaPrioridades([{id: 'alimentos', chip: 'r3', lista: []}], new Set());
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor, prioridades), false);
+  assert.deepEqual([...recuerdaPrioridades([{id: 'alimentos', chip: 'sin_dato', lista: []}], prioridades)], ['alimentos']);
+});
+
+test('deriva y corrupción de preferencias: se vuelve a mostrar todo, sin adivinar una versión', async () => {
+  const { leerPreferencias } = await import(new URL('preferencias.js', JS));
+  for (const texto of ['!', 'null', '{"v":2,"plegado":true,"ocultos":["lluvia"]}', '{"v":1,"plegado":"true","ocultos":[]}', '{"v":1,"plegado":true,"ocultos":[null]}']) {
+    const { valor, aviso } = leerPreferencias(() => ({getItem: () => texto}));
+    assert.deepEqual(valor, {v: 1, plegado: false, ocultos: []});
+    assert.match(aviso, /preferencias/);
+  }
+});
+
+test('almacenamiento bloqueado no rompe la pantalla ni promete guardar', async () => {
+  const { leerPreferencias, guardarPreferencias } = await import(new URL('preferencias.js', JS));
+  const bloqueado = () => { throw new Error('SecurityError'); };
+  assert.deepEqual(leerPreferencias(bloqueado).valor, {v: 1, plegado: false, ocultos: []});
+  const valor = {v: 1, plegado: true, ocultos: ['agua']};
+  assert.match(guardarPreferencias(bloqueado, valor), /esta visita/);
+  let escrito;
+  assert.equal(guardarPreferencias(() => ({setItem: (k, v) => { escrito = [k, JSON.parse(v)]; }}), valor), '');
+  assert.deepEqual(escrito, ['enso-tablero-preferencias-v1', valor]);
+});
+
+// Synthetic rows: group, severity and preference are orthogonal. Every topic remains in the DOM for print.
+test('integración: crisis, riesgo y Además conservan las prioridades y ocultan solo las preferencias seguras', () => {
+  const fila = (id, grupo, chip = 'conteo', rango = null) => ({
+    id, grupo, chip, titulo: id, palabra: chip, texto: `dato ${id}`, lista: rango === null ? [] : [{ rango }],
+  });
+  const filas = [fila('combustible', 'crisis'), fila('lluvia', 'riesgo', 'r3', 3), fila('medicinas', 'riesgo'),
+    fila('alimentos', 'calma'), fila('quebradas', 'calma', 'sin_dato'), fila('social', 'calma'), fila('futuro', 'grupo-futuro')];
+  const vieja = { titulo: 'Vías antiguas', i: { nombre: 'Tramo anterior', valor: null } };
+  const pref = { plegado: true, ocultos: filas.map((f) => f.id) };
+  const vista = { filas, agravantes: [vieja], contraste: { sinInterno: true }, bloques: null, proximo: null, demo: {} };
+  const resultado = pantalla1(vista, AHORA, pref, new Set(['social'])).toString();
+  assert.match(resultado, /Crisis activa[\s\S]*data-grupo-afuera="crisis"[\s\S]*data-dimension="combustible"[\s\S]*En riesgo[\s\S]*data-grupo-afuera="riesgo"/);
+  assert.match(resultado, /Además[\s\S]*data-dimension="alimentos"[\s\S]*Agravantes[\s\S]*Vías antiguas/);
+  const ocultos = [...resultado.matchAll(/<li class="tb-tema-oculto"><button[^>]*data-dimension="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(ocultos, ['alimentos', 'medicinas']);
+  assert.deepEqual([...resultado.matchAll(/data-dimension="([^"]+)"/g)].map((m) => m[1]).sort(), filas.map((f) => f.id).sort());
+  assert.match(resultado, /2 de 7 temas ocultos/);
+  assert.match(resultado, /tb-p1-plegada/);
+});
