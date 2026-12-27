@@ -1,0 +1,79 @@
+// Las vías nacionales cerradas o con paso limitado, una por una y por ruta. Funciones puras.
+//
+// El contrato no tiene campos para el kilómetro ni para la ruta alterna: el robot los escribe siempre igual en el nombre
+// (``_tramo`` en ext_mtc.py) y aquí se leen. Si un nombre no se entiende, queda la tabla común.
+import { colorPropio } from './reciente.js';
+import { DIA, ms } from './tiempo.js';
+
+const FAMILIAS = new Set(['tramo', 'via-limitada', 'via-demora']);
+export const PASO = { 3: 'Cerrada', 2: 'Con límite', 1: 'Con demora' };
+
+const TEXTO = /^(.+?), (km .+?|sin kilómetro en el reporte), (?:cerrada|paso restringido) por (.+?)(?:; ([^;.]+?))?( \(sin fecha del hecho\))?(?:\. Tramo: (.+?))?(?:\. Ruta alterna: (.+))?$/;
+
+/** Las rutas que unen regiones van con su nombre y lo que unen; el libro escribe «Interoceánico» de dos maneras. */
+const RUTAS = [[/^Panamericana Sur$/, 'Panamericana Sur', 'Une Lima con Arequipa, Moquegua y Tacna'], [/^Panamericana Norte$/, 'Panamericana Norte', 'Une Lima con la costa norte, hasta Tumbes'],
+  [/^Carretera Central$/, 'Carretera Central', 'Une Lima con Junín y la selva central'], [/interoce[aá]nico sur/i, 'Interoceánica Sur', 'Une Madre de Dios con Cusco, Puno y Apurímac']];
+const rutaDe = (via) => RUTAS.find(([regla]) => regla.test(via));
+
+/** Un indicador del robot como tramo, o ``null`` si su texto no se entiende. */
+export function tramoDe(i) {
+  const m = TEXTO.exec(i.nombre);
+  if (!m) return null;
+  const [, lugar, departamento = i.ambito.nombre] = /^(.*?)(?: \((.*)\))?$/.exec(i.ambito.nombre), ruta = rutaDe(m[1]);
+  return { id: i.id, codigo: i.ambito.codigo, nombre: i.ambito.nombre, lugar, departamento, via: ruta?.[1] || m[1], km: m[2], que: [m[3], m[4]].filter(Boolean).join(', '),
+    desde: m[5] ? null : ms(i.datosHasta), entre: m[6] || '', alterna: m[7] || '', rango: colorPropio(i), principal: Boolean(ruta) };
+}
+
+/** Lo cerrado primero y, en un mismo estado, lo más reciente. */
+const porGravedad = (a, b) => b.rango - a.rango || (b.desde ?? 0) - (a.desde ?? 0);
+const cuenta = (l, rango) => l.filter((x) => x.rango === rango).length;
+const grupo = (nombre, une, tramos) => ({ nombre, une, tramos, cerrados: cuenta(tramos, 3), limitados: cuenta(tramos, 2), demoran: cuenta(tramos, 1) });
+
+/** Una tarjeta por ruta principal, la que tiene más cierres antes; después, las demás vías cerradas. */
+function rutas(tramos) {
+  const suyas = RUTAS.map(([, nombre, une]) => grupo(nombre, une, tramos.filter((x) => x.principal && x.via === nombre)));
+  const otras = grupo('Otras vías cerradas', '', tramos.filter((x) => !x.principal && x.rango === 3));
+  return [...suyas.sort((a, b) => b.cerrados - a.cerrados || b.limitados - a.limitados), otras].filter((g) => g.tramos.length);
+}
+
+/** «Junín 5, Huánuco 4»: cuántas por departamento, de más a menos. */
+function porDepartamento(l) {
+  const m = l.reduce((a, x) => a.set(x.departamento, (a.get(x.departamento) || 0) + 1), new Map());
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+}
+
+/** Un tramo es nuevo si su daño, o su cierre, es de los últimos tres días. */
+const NUEVO = 3 * DIA;
+
+/** Todo lo que muestra la vista, o ``null`` si no se puede armar: faltó el reporte o la lista de sus tramos. ``tarde`` es el
+ * aviso de que el reporte no es de hoy: la lista se muestra igual, porque una vía cerrada no se abre porque falte un reporte. */
+export function viasDe(lista, ahora) {
+  const total = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado !== 'sin_dato');
+  const tramos = lista.filter((i) => FAMILIAS.has(i.familia) && i.estado !== 'sin_dato').map(tramoDe);
+  if (!total || tramos.includes(null) || (total.denominador > 0 && !tramos.length)) return null;
+  tramos.sort(porGravedad);
+  const de = (rango) => tramos.filter((x) => x.rango === rango), cerrados = de(3), limitados = de(2), otros = limitados.filter((x) => !x.principal);
+  return {
+    tramos, cerrados, limitados, rutas: rutas(tramos), otros: { cuantos: otros.length, donde: porDepartamento(otros) }, conAlterna: cerrados.filter((x) => x.alterna).length,
+    nuevos: tramos.filter((x) => x.rango > 1 && x.desde !== null && ahora - x.desde <= NUEVO + DIA).length, demoran: Math.max(0, total.denominador - cerrados.length - limitados.length),
+    departamentos: porDepartamento(cerrados).map(([d]) => d), hora: total.datosHasta, enlace: total.enlace, tarde: total.estado === 'atrasado' ? total.motivo : '',
+  };
+}
+
+const RESUMIDAS = new Set([...FAMILIAS, 'vias']);
+/** Lo que esta vista no resume: lo anotado a mano, lo que prevé un modelo. */
+export const sinVias = (lista) => lista.filter((i) => !RESUMIDAS.has(i.familia));
+
+// --- El mapa ------------------------------------------------------------------------------------------------------
+
+/** El punto de cada distrito con vías cortadas. El reporte da coordenadas, pero el contrato no las lleva: va el centro del
+ * distrito, y dos tramos del mismo distrito comparten punto: lleva el peor color y ``cuantos`` tiene de ese color. */
+export function puntos(pais, tramos) {
+  const sitio = (codigo) => pais.points[codigo] || pais.departments.find((d) => d.code === codigo.slice(0, 2))?.label;
+  const m = new Map();
+  for (const x of tramos) m.set(x.codigo, [...(m.get(x.codigo) || []), x]);
+  return [...m].filter(([codigo]) => sitio(codigo)).map(([codigo, l]) => {
+    const [x, y] = sitio(codigo), rango = Math.max(...l.map((t) => t.rango));
+    return { x, y, rango, cuantos: cuenta(l, rango), lugar: l[0].lugar };
+  }).sort((a, b) => a.rango - b.rango);
+}

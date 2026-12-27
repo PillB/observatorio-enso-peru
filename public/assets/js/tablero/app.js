@@ -49,9 +49,9 @@ const propios = avances({
   avisa: () => dibuja(c.estado()),
 });
 const banda = cinta({ raiz: $('#cinta') });
-/** El detalle de «Agua»: qué pestaña se mira y los límites de su mapa. */
-const limites = geografia({ avisa: () => repinta('agua') });
-let pestanaAgua = 'resumen';
+/** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
+const pestanas = { agua: 'resumen', transporte: 'resumen' };
+const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -190,7 +190,7 @@ const LISTAS = {
 /** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo}. */
 function tema(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanaAgua, geo: limites.datos }) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -221,15 +221,17 @@ function repinta(id) {
 
 /** Los límites del mapa se piden al abrir su pestaña y, si no llegaron, otra vez en cada vuelta. */
 function pideMapa() {
-  const agua = vista?.filas.find((f) => f.id === 'agua'), cortes = pestanaAgua === 'mapa' && agua && cortesDeAgua(agua.lista, vista.t);
+  if (!vista) return;
+  const cortes = pestanas.agua === 'mapa' && cortesDeAgua(vista.filas.find((f) => f.id === 'agua').lista, vista.t);
   if (cortes) limites.para(cortes.curso);
+  if (pestanas.transporte === 'mapa') limites.para([]);
 }
 
-function cambiaAgua(pestana) {
-  pestanaAgua = pestana;
-  repinta('agua');
+const cambia = (id) => (pestana) => {
+  pestanas[id] = pestana;
+  repinta(id);
   pideMapa();
-}
+};
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
@@ -251,7 +253,8 @@ async function salir() {
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   dimension: abreTema,
-  agua: cambiaAgua,
+  agua: cambia('agua'),
+  transporte: cambia('transporte'),
   alerta: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),

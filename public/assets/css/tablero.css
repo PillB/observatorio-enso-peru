@@ -219,6 +219,19 @@
 .tb-franja-hora line { stroke: var(--fg); stroke-dasharray: 2 2; }
 .tb-horario tbody .tb-franja-hora text { fill: var(--bg-elev); stroke: var(--fg); stroke-width: 1px; font-size: 14px; }
 
+/* Vías: comparte las tarjetas y el mapa de los cortes */
+.tb-vias .tb-zona li { grid-template-columns: auto 1fr; align-items: start; }
+.tb-vias .tb-zona p { margin: 0 0 0.2rem; }
+.tb-vias-tabla .tb-chip { min-width: 6.5em; }
+.tb-vias-tabla th .tb-linea { font-weight: 400; }
+.tb-vias-tabla td:last-child { white-space: nowrap; }
+.tb-vias-tabla th, .tb-vias-tabla td { padding-block: 0.2rem; }
+.tb-tarde { color: var(--fg); }
+.tb-agua + h3 { margin-top: 0.8rem; }
+.tb-uno { grid-template-columns: 1fr; }
+.tb-mapas path.tb-con-cierre { fill: color-mix(in srgb, var(--amap-r3) 30%, var(--amap-base)); }
+.tb-mapas circle { stroke: var(--bg-elev); stroke-width: 2px; }
+
 /* Detalle */
 .tb-dialogo { width: min(60rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-elev); color: var(--fg); }
 .tb-dialogo[open] { display: flex; flex-direction: column; }
@@ -257,6 +270,10 @@
   .tb-horario td:nth-child(4)::after { content: ' conexiones'; color: var(--fg-3); }
   .tb-horario td:last-child { grid-column: 1 / -1; order: 1; }
   .tb-horario td:last-child::before { content: 'Vuelve '; color: var(--fg-3); }
+  .tb-vias-tabla thead { display: none; }
+  .tb-vias-tabla tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .tb-vias-tabla th, .tb-vias-tabla td { display: block; border: 0; padding: 0; }
+  .tb-vias-tabla td:nth-child(3) { grid-column: 1 / -1; order: 1; }
   .tb-zonas thead { display: none; }
   .tb-zonas tr, .tb-zonas th, .tb-zonas td { display: block; border: 0; padding: 0.1rem 0; }
   .tb-zonas tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }

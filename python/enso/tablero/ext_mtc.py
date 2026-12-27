@@ -35,6 +35,9 @@ INTERRUMPIDO, RESTRINGIDO, NORMAL = "transito interrumpido", "transito restringi
 #: Familias de los hechos sueltos. La pantalla las pinta de rojo, naranja y amarillo por acuerdo del equipo (T125).
 CERRADA, LIMITADA, DEMORA = "tramo", "via-limitada", "via-demora"
 DIAS_DEMORA = 7
+#: Con el reporte atrasado, sus tramos se siguen listando hasta tres días, con esa advertencia: una vía cerrada no se abre
+#: porque falte un reporte. Después ya no dicen nada de hoy.
+HORAS_LISTA = 72
 _KM = re.compile(r"(\d+)\+ ?(\d{3})\b")
 #: Lo que el reporte escribe cuando una vía restringida deja pasar solo a una parte del tránsito.
 _LIMITES = (
@@ -99,6 +102,13 @@ def _kilometros(afectacion: str) -> str:
     return f"km {dichos[0]}" + (f" a {dichos[-1]}" if len(dichos) > 1 else "") if dichos else "sin kilómetro en el reporte"
 
 
+def _tras(titulo: str, texto: str) -> str:
+    """Lo que el libro escribe en la línea de «Tramo:» o de «Ruta alterna:». Si trae un correo o un teléfono, no se copia."""
+    hallado = re.search(rf"{titulo}\s*:\s*([^\n]+)", texto, re.IGNORECASE)
+    dicho = " ".join(hallado[1].replace("–", "-").split()).split(", Sector")[0].rstrip(" ,.;")[:120] if hallado else ""
+    return "" if "@" in dicho or re.search(r"\d{7}", dicho) else dicho
+
+
 def _limite(ocurrencia: str) -> str:
     """Por qué una vía restringida se pasa con límites serios, o vacío si el reporte no nombra ninguno."""
     texto = " ".join(fold(ocurrencia).split())
@@ -124,7 +134,8 @@ def _hecho(fila: list) -> dict:
     codigo, lugar = _lugar(_texto(fila, 3))
     return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
             "libro": dia and dia.isoformat(), "familia": CERRADA if cerrada else LIMITADA if limite else DEMORA, "limite": limite,
-            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha"}
+            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha",
+            "tramo": _tras("tramo", _texto(fila, 4)), "alterna": _tras("ruta alterna", _texto(fila, 7))}
 
 
 def _hechos(filas: list[list]) -> list[dict]:
@@ -170,7 +181,7 @@ def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date) -> None:
 def _reporte(ctx: Contexto) -> dict:
     dia, url = ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace"))
     guardado = ctx.estado.get("mtc")
-    if guardado and guardado["url"] == url and "hechos" in guardado:
+    if guardado and guardado["url"] == url and all("alterna" in h for h in guardado.get("hechos", [{}])):
         return guardado
     if dia > ctx.ahora.astimezone(LIMA).date():
         raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia.isoformat()}")
@@ -196,20 +207,22 @@ def vias(ctx: Contexto) -> Lectura:
         out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos afectados", MTC,
                              dict(PERU) if codigo == "PE" else ambito(codigo), cerradas, hasta,
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
-    if not tarde:
+    if horas(ctx.ahora, hasta) <= HORAS_LISTA:
         ctx.capas["mtc"] = r, hasta
     detalle = f"Reporte de la mañana del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
     return Lectura(out, hasta, None, tarde or detalle)
 
 
-def _tramo(id_: str, h: dict, url: str, hasta: datetime) -> dict:
+def _tramo(id_: str, h: dict, url: str, hasta: datetime, tarde: Optional[str]) -> dict:
     """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
     desde = datetime.combine(date.fromisoformat(h["dia"]), time(0), LIMA).astimezone(UTC) if h["dia"] else hasta
     estado = "cerrada" if h["familia"] == CERRADA else "paso restringido"
     notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + ("" if h["dia"] else " (sin fecha del hecho)")
-    nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower()}{notas}"
+    nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower().rstrip('.')}{notas}"
+    if h["familia"] != DEMORA:  # las que solo demoran son muchas y no caben con todo su texto
+        nombre += "".join(f". {titulo}: {h[k]}" for titulo, k in (("Tramo", "tramo"), ("Ruta alterna", "alterna")) if h[k])
     return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]}, None, min(desde, hasta),
-                     enlace=url if h["familia"] == CERRADA else None)
+                     enlace=url if h["familia"] == CERRADA else None, atrasado=tarde)
 
 
 def _se_lista(h: dict, reporte: date) -> bool:
@@ -222,12 +235,12 @@ def uno_por_uno(ctx: Contexto) -> Lectura:
     """Un mismo número puede traer dos filas (una cerrada y otra no, o dos sectores): la segunda lleva «-2»."""
     r, hasta = de_esta_corrida(ctx, "mtc", "el reporte de vías")
     veces: dict[str, int] = {}
-    out = []
+    out, tarde = [], _atraso(ctx, hasta, date.fromisoformat(r["dia"]))
     for h in (h for h in r["hechos"] if _se_lista(h, date.fromisoformat(r["dia"]))):
         id_ = f"{h['familia']}:{h['id']}"
         veces[id_] = n = veces.get(id_, 0) + 1
-        out.append(_tramo(id_ if n == 1 else f"{id_}-{n}", h, r["url"], hasta))
-    return Lectura(out, hasta, detalle="La fecha es la del hecho o la del último cambio de estado")
+        out.append(_tramo(id_ if n == 1 else f"{id_}-{n}", h, r["url"], hasta, tarde))
+    return Lectura(out, hasta, None, tarde or "La fecha es la del hecho o la del último cambio de estado")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(MTC, vias), (TRAMOS, uno_por_uno)]

@@ -323,10 +323,18 @@ function sinNivel(lista, sueltos) {
   return mano && (!suyo || suyo.calma || mano.hora >= suyo.hora) ? mano : suyo;
 }
 
+/** El último reporte de vías cuando el de hoy no salió: no lleva color, pero dice qué estaba cerrado. Una vía no se abre porque
+ * falte un reporte. */
+function viasDeAntes(sueltos) {
+  const cerradas = sueltos.filter((i) => i.familia === 'tramo' && i.estado === 'atrasado').sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
+  if (!cerradas.length) return null;
+  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: vías cerradas en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === 'vias').datosHasta, estaba: 3, ocurre: true };
+}
+
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
 function deFuentes({ lista, antiguos, sueltos }, ahora) {
   const caida = lista.some((i) => !vivo(i) && daNivel(i));
-  return conNivel(lista) || (!caida && sinNivel(lista, sueltos)) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
+  return conNivel(lista) || (!caida && sinNivel(lista, sueltos)) || viasDeAntes(sueltos) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
 }
 
 /** El nivel oficial que el rojo propio dejaría sin decir: «; naranja en Tumbes», «; estaba en rojo en Tumbes». */
@@ -411,7 +419,7 @@ function resumenPropio(f) {
   return [{ tema: f.id, titulo: f.titulo, texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
 }
 
-const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre}`, hora: i.datosHasta });
+const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre.replace(/\. (?:Tramo|Ruta alterna): .*$/, '')}`, hora: i.datosHasta });
 
 /** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos o de más de 8 horas, las vías nacionales cortadas y las
  * emergencias de suministro de combustible o gas. */

@@ -390,6 +390,42 @@ def test_el_detalle_de_agua_tiene_resumen_y_mapa(abre, ancho, alto):
     assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def _vias() -> dict:
+    """Dos cierres vecinos en Arequipa, uno en Puno y dos restringidas, con el reporte de ayer."""
+    docs = copy.deepcopy(EJEMPLOS)
+    otros = [i for i in docs["externo"]["indicadores"] if i["dimension"] != "transporte"]
+    base = {**otros[0], "dimension": "transporte", "nivel": None, "denominador": None, "anterior": None, "enlace": None, "valor": None, "estado": "atrasado",
+            "motivo": "El último reporte es el del 26/12", "unidad": "tramo"}
+    hechos = [("tramo:1", "040206", "Ocoña (Arequipa)", "Panamericana Sur, km 780+050 a 780+100, cerrada por erosión de plataforma. Tramo: Atico - Ocoña"),
+              ("tramo:2", "040303", "Atico (Arequipa)", "Panamericana Sur, km 722+800 a 735+000, cerrada por derrumbe. Tramo: Atico - Ocoña"),
+              ("tramo:3", "210307", "Ollachea (Puno)", "Corredor Vial Interoceánico Sur, km 251+520 a 253+700, cerrada por huaico. Ruta alterna: Puerto Maldonado - Puente Inambari - Urcos - Juliaca"),
+              ("via-limitada:4", "150728", "San Mateo (Lima)", "Carretera Central, km 95+800 a 99+000, paso restringido por huaico; un solo carril"),
+              ("via-demora:5", "230101", "Tacna (Tacna)", "PE-38, km 1+200 a 1+400, paso restringido por vandalismo / daño por negligencia a terceros")]
+    total = {**base, "id": "vias:PE", "nombre": "Vías nacionales interrumpidas", "unidad": "tramos afectados", "valor": 3, "denominador": 9,
+             "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}}
+    docs["externo"]["indicadores"] = [*otros, total, *({**base, "id": i, "nombre": n, "ambito": {"nivel": "distrito", "codigo": c, "nombre": d}} for i, c, d, n in hechos)]
+    return docs
+
+
+#: Nombres del mapa que tapan el punto rojo de otro distrito.
+TAPADOS = """() => { const caja = (e) => e.getBoundingClientRect(), textos = [...document.querySelectorAll('.tb-vias svg text')].map(caja);
+  return [...document.querySelectorAll('.tb-vias circle.tb-z3')].map(caja).filter((c) => { const x = c.left + c.width / 2, y = c.top + c.height / 2;
+    return textos.some((t) => x > t.left && x < t.right && y > t.top && y < t.bottom); }).length; }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_detalle_de_vias_tiene_resumen_por_ruta_y_mapa(abre, ancho, alto):
+    page, _ = abre(_vias(), "#/detalle/transporte", ancho=ancho, alto=alto)
+    assert page.locator(".tb-zona h3").first.inner_text().startswith("Panamericana Sur") and page.evaluate(CORTADO) == []
+    page.click("[data-transporte=mapa]")
+    page.wait_for_selector(".tb-vias .tb-pais")
+    cuantos = {x: page.locator(x).count() for x in (".tb-vias circle.tb-z3", ".tb-con-cierre", ".tb-vias-tabla tbody tr")}
+    assert list(cuantos.values()) == [3, 2, 5] and page.evaluate(TAPADOS) == 0
+    assert page.evaluate("document.activeElement.dataset.transporte") == "mapa"
+    assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 @pytest.mark.browser
 def test_en_la_ventana_de_agua_tambien_se_cambia_de_pestana(abre):
     page, _ = abre(_cortes())

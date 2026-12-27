@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { afuera, alertasRojas } from '../../../public/assets/js/tablero/modelo1.js';
+import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+import { puntos, tramoDe, viasDe } from '../../../public/assets/js/tablero/vias.js';
+
+// Tramos del reporte del MTC del 26 de diciembre de 2026.
+const AHORA = Date.parse('2026-12-26T21:00:00Z');
+const TARDE = Date.parse('2026-12-27T21:49:00Z');
+const base = { dimension: 'transporte', unidad: 'tramo', fuente: 'f', denominador: null, valor: null, nivel: null, estado: 'vigente', motivo: null, anterior: null, enlace: null };
+const distrito = (codigo, nombre) => ({ nivel: 'distrito', codigo, nombre });
+const hecho = (id, codigo, nombre, dia, texto) => ({ ...base, id, ambito: distrito(codigo, nombre), datosHasta: `2026-${dia}T05:00:00Z`, nombre: texto });
+const total = (valor, denominador) => ({ ...base, id: 'vias:PE', nombre: 'Vías nacionales interrumpidas', unidad: 'tramos afectados', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor, denominador, datosHasta: '2026-12-26T05:00:00Z', enlace: 'https://x.pe/r.xlsx' });
+const OCONA = hecho('tramo:7133', '040206', 'Ocoña (Arequipa)', '12-25', 'Panamericana Sur, km 780+050 a 780+100, cerrada por erosión de plataforma. Tramo: Atico - Ocoña');
+const OLLACHEA = hecho('tramo:7110', '210307', 'Ollachea (Puno)', '12-21', 'Corredor Víal Interoceánico Sur, km 251+520 a 253+700, cerrada por huaico. Tramo: San Gabán - Ollachea. Ruta alterna: Puerto Maldonado - Puente Inambari - Urcos - Juliaca');
+const SUYO = hecho('tramo:7033', '200210', 'Suyo (Piura)', '12-08', 'PE-1NL, km 104+473 a 104+781, cerrada por colapso de puente. Tramo: Tambo Grande - Puente Macará');
+const MATEO = hecho('via-limitada:7132', '150728', 'San Mateo (Lima)', '12-24', 'Carretera Central, km 95+800 a 99+000, paso restringido por huaico; un solo carril. Tramo: Pte. Ricardo Palma - La Oroya');
+const TAMBO = hecho('via-limitada:6223', '120608', 'Río Tambo (Junín)', '06-04', 'PE-5SB, km 49+600 a 49+633, paso restringido por socavación de puente. Tramo: Dv. Bajo Kimiriki - Dv. Ocopa');
+const TODOS = [total(3, 124), OCONA, OLLACHEA, SUYO, MATEO, TAMBO];
+const MOTIVO = 'El último reporte es el del 26/12';
+const ATRASADOS = TODOS.map((i) => ({ ...i, estado: 'atrasado', motivo: MOTIVO }));
+const docs = (...indicadores) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-26T20:59:00Z', fuentes: [{ id: 'f', clase: 'reporte', institucion: 'MTC', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores } });
+const fila = (l, ahora = AHORA) => afuera(docs(...l), ahora).find((f) => f.id === 'transporte');
+const familia = (i) => ({ ...i, familia: i.id.split(':')[0] });
+const vista = (l, ahora = AHORA) => viasDe(l.map(familia), ahora);
+
+test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qué lugares va y la ruta alterna', () => {
+  const o = tramoDe(familia(OLLACHEA));
+  assert.deepEqual([o.via, o.km, o.que, o.entre, o.alterna, o.rango], ['Interoceánica Sur', 'km 251+520 a 253+700', 'huaico', 'San Gabán - Ollachea', 'Puerto Maldonado - Puente Inambari - Urcos - Juliaca', 3]);
+  assert.deepEqual([tramoDe(familia(MATEO)).que, tramoDe(familia(MATEO)).rango], ['huaico, un solo carril', 2]);
+  const sin = tramoDe(familia({ ...SUYO, nombre: 'PE-08, sin kilómetro en el reporte, cerrada por derrumbe (sin fecha del hecho)' }));
+  assert.deepEqual([sin.km, sin.que, sin.desde], ['sin kilómetro en el reporte', 'derrumbe', null]);
+  assert.equal(tramoDe(familia({ ...SUYO, nombre: 'Vía cortada' })), null);
+});
+
+test('el texto que escribe el robot es el que se lee aquí', () => {
+  const py = readFileSync(new URL('../../enso/tablero/ext_mtc.py', import.meta.url), 'utf8');
+  for (const trozo of ['{estado} por {', '("Tramo", "tramo")', '("Ruta alterna", "alterna")', '(sin fecha del hecho)', '"sin kilómetro en el reporte"']) assert.ok(py.includes(trozo), trozo);
+});
+
+test('cada ruta principal lleva sus tramos, con más cierres antes; las demás cerradas van juntas y las limitadas, contadas', () => {
+  const v = vista(TODOS);
+  assert.deepEqual(v.rutas.map((r) => [r.nombre, r.cerrados, r.limitados]), [['Panamericana Sur', 1, 0], ['Interoceánica Sur', 1, 0], ['Carretera Central', 0, 1], ['Otras vías cerradas', 1, 0]]);
+  assert.deepEqual([v.cerrados.length, v.limitados.length, v.conAlterna, v.nuevos, v.demoran], [3, 2, 1, 2, 119]);
+  assert.deepEqual(v.otros, { cuantos: 1, donde: [['Junín', 1]] });
+});
+
+test('una vía limitada desde junio sigue en el detalle, y no se repite como agravante', () => {
+  const f = fila(TODOS), dice = detalleDimension(f, AHORA, { pestana: 'mapa', geo: {} }).toString();
+  assert.deepEqual(f.antiguos.map((i) => i.id), ['via-limitada:6223']);
+  assert.equal(dice.split('data-id="via-limitada:6223"').length, 2);
+  assert.doesNotMatch(dice, /Agravantes|Perú/);
+});
+
+test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Afuera» ni en la cinta', () => {
+  const f = fila(ATRASADOS, TARDE);
+  assert.deepEqual([f.chip, f.grupo, f.texto], ['atrasado', 'crisis', `${MOTIVO}: vías cerradas en Ocoña (Arequipa), Ollachea (Puno) y 1 más`]);
+  assert.equal(alertasRojas(afuera(docs(...ATRASADOS), TARDE)).length, 0);
+  assert.match(detalleDimension(f, TARDE).toString(), /El último reporte es el del 26\/12: el paso pudo cambiar/);
+  assert.doesNotMatch(detalleDimension(fila(TODOS), AHORA).toString(), /pudo cambiar/);
+});
+
+test('la cinta dice el lugar y la causa, no el tramo ni la ruta alterna', () => {
+  const textos = alertasRojas(afuera(docs(...TODOS), AHORA)).map((a) => a.texto);
+  assert.ok(textos.includes('Ollachea (Puno): Corredor Víal Interoceánico Sur, km 251+520 a 253+700, cerrada por huaico'));
+});
+
+test('si no llegó la lista o un nombre no se entiende, queda la tabla común sin los departamentos en cero', () => {
+  assert.equal(vista([total(3, 124)]), null);
+  assert.equal(vista([...TODOS, { ...SUYO, nombre: 'Vía cortada' }]), null);
+  const cero = { ...total(0, 0), id: 'vias:15', ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } };
+  const dice = detalleDimension(fila([total(3, 124), cero]), AHORA).toString();
+  assert.match(dice, /Todo el país/);
+  assert.doesNotMatch(dice, />Lima</);
+  assert.match(detalleDimension(fila([total(0, 0)]), AHORA).toString(), /Ningún tramo cerrado/);
+});
+
+test('el punto va en su distrito; dos tramos del mismo distrito comparten uno, con el peor color', () => {
+  const pais = JSON.parse(readFileSync(new URL('../../../public/assets/peru-map.json', import.meta.url), 'utf8'));
+  const otros = [{ ...MATEO, id: 'via-limitada:9', ambito: OCONA.ambito }, { ...OCONA, id: 'tramo:9' }];
+  const l = puntos(pais, vista([...TODOS, ...otros]).tramos), ocona = l.find((p) => p.lugar === 'Ocoña');
+  assert.equal(l.length, 5);
+  assert.deepEqual([ocona.rango, ocona.cuantos], [3, 2]);
+  // Ocoña está en 16,43° S y 73,11° O; la proyección es la de peru-map.json.
+  const { lon0, lat1, k, cos } = pais.lonLat;
+  assert.ok(Math.hypot(ocona.x - (-73.11 - lon0) * cos * k, ocona.y - (lat1 + 16.43) * k) < 12);
+});

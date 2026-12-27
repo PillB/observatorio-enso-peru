@@ -4,6 +4,8 @@ import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { PALABRA, cifra, delGrupo } from './modelo1.js';
 import { ademas, conAlgo, cortesDeAgua } from './cortes.js';
+import { sinVias, viasDe } from './vias.js';
+import { vistaVias } from './vias-vista.js';
 import { vistaCortes } from './cortes-vista.js';
 import { mirar } from './mirar.js';
 import { colorPropio, esEvento, ordena } from './reciente.js';
@@ -148,8 +150,17 @@ function detalleAgua(fila, ahora, vista) {
   return html`${vistaCortes(cortes, ahora, vista)}${otros.length ? html`<h3>Además</h3>` : ''}${otros.length || fila.antiguos?.length ? comun({ ...fila, lista: otros }, ahora) : mirar(fila.id)}`;
 }
 
-/** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa de cortes. */
-export const detalleDimension = (fila, ahora, vista) => (fila.id === 'agua' ? detalleAgua(fila, ahora, vista) : comun(fila, ahora));
+/** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
+function detalleVias(fila, ahora, vista) {
+  const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
+  if (!vias) return comun({ ...fila, lista: conAlgo(fila.lista) }, ahora);
+  const otros = conAlgo(sinVias(fila.lista)), antiguos = sinVias(antes);
+  return html`${vistaVias(vias, ahora, vista)}${otros.length || antiguos.length ? html`<h3>Además</h3>${comun({ ...fila, lista: otros, antiguos }, ahora)}` : mirar(fila.id)}`;
+}
+
+const PROPIOS = { agua: detalleAgua, transporte: detalleVias };
+/** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
+export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] || comun)(fila, ahora, vista);
 
 function comun(fila, ahora) {
   const { antiguos = [] } = fila;

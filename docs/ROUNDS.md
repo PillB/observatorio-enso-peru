@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Las vías cerradas por ruta, con mapa
+
+Encargo del equipo: después del agua, las vías bloqueadas. El detalle de «Transporte» era una lista de departamentos, casi todos en cero. El equipo
+eligió, entre tres maquetas con datos reales, el resumen por ruta y el mapa en otra pestaña.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el silencio leído como mejora: el 27 el MTC no publicó y la lista de vías desapareció entera | `test_un_reporte_atrasado_sigue_listando_sus_vias_hasta_tres_dias` |
+| R1 | Meta: qué ruta está cortada, dónde, desde cuándo y por dónde se rodea | «cada ruta principal lleva sus tramos…» en `tablero-vias.test.mjs` |
+| R2 | El reporte del 26 trae 124 tramos: 6 cerrados y 16 con un límite; de los cerrados, 2 dan una ruta alterna. La prensa va por delante: el 27 informó una reapertura que el reporte no trae | Las frases y los tramos de las pruebas son de ese reporte |
+| R3 | La ruta alterna y el tramo viajan en el nombre, como la causa de un corte de agua. Las coordenadas del reporte no caben en el contrato: el punto va al centro del distrito | T127 y T130 |
+| R4 | Objeción a mostrar un reporte viejo: el paso pudo reabrirse. Se dice su fecha, y no va en rojo en «Afuera» ni entra en la cinta | T129 y «con el reporte atrasado…» en `tablero-vias.test.mjs` |
+| R5 | `ext_mtc.py`, `vias.js`, `vias-vista.js` | `test_el_detalle_de_vias_tiene_resumen_por_ruta_y_mapa` en Chromium |
+| R6 | Se comparó con el reporte: el libro escribe «Víal» y «Vial», y una vez pone el sector en la línea del tramo | `test_el_tramo_no_arrastra_el_sector` |
+| R7 | Con los nombres encima del punto, el de Ocoña tapaba el de Atico, y 39 filas dejaban el mapa fuera de la vista: los nombres van a la izquierda y solo se ven 12 filas | `TAPADOS` en la prueba de pantalla |
+| R8 | Falta leer qué vías reabrieron según la prensa: sigue siendo un registro a mano | No aplica: no es un cambio de código |
+
 ## 2026-12-27 · Los cortes de agua por distrito, con mapa y horario
 
 Encargo del equipo: el detalle de «Agua» era una lista de departamentos, casi todos en cero, y no decía nada. Se pidió un resumen por

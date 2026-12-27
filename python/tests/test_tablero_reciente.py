@@ -6,7 +6,7 @@ Las respuestas son las reales del 24 de diciembre de 2026; los valores esperados
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from enso.tablero import ext_mtc, ext_protestas, ext_sunass
@@ -88,8 +88,38 @@ def test_cada_via_cortada_dice_cual_donde_y_desde_cuando():
     assert len(cerrados) == pais["valor"] == 7
     quiroz = next(t for t in cerrados if t["ambito"]["nombre"] == "Suyo (Piura)")
     assert (quiroz["nombre"], quiroz["ambito"]["codigo"], quiroz["datosHasta"]) == (
-        "PE-1NL, km 104+473 a 104+781, cerrada por colapso de puente", "200210", "2026-12-08T05:00:00Z")
+        "PE-1NL, km 104+473 a 104+781, cerrada por colapso de puente. Tramo: Tambo Grande - Puente Macará", "200210", "2026-12-08T05:00:00Z")
     assert not any("@" in t["nombre"] or "Ing." in t["nombre"] for t in tramos)
+
+
+@pytest.mark.parametrize("dias, hechos", [(1, 0), (2, 7), (3, None)])
+def test_un_reporte_atrasado_sigue_listando_sus_vias_hasta_tres_dias(dias, hechos):
+    """El 27 de diciembre el MTC no publicó: la lista entera desaparecía. Se cuentan las que llevan la advertencia."""
+    ctx = contexto(AHORA)
+    ctx.ahora = datetime(2026, 12, 24, 12, tzinfo=timezone.utc) + timedelta(days=dias)
+    ext_mtc.vias(ctx)
+    if hechos is None:
+        with pytest.raises(FuenteCaida):
+            ext_mtc.uno_por_uno(ctx)
+        return
+    lectura = ext_mtc.uno_por_uno(ctx)
+    tarde = [i for i in lectura.indicadores if i["id"].startswith("tramo:") and i["estado"] == "atrasado"]
+    assert len(tarde) == hechos and all(i["motivo"] == "El último reporte es el del 24/12" for i in tarde)
+
+
+@pytest.mark.parametrize("texto, alterna", [
+    ("Lluvia - Huaico\n26.12.26 Sigue.\n\nRuta alterna: Puerto Maldonado – Puente Inambari – Urcos.", "Puerto Maldonado - Puente Inambari - Urcos"),
+    ("Lluvia - Huaico\nRuta Alterna: Puerto Naranjitos - Jamalca.", "Puerto Naranjitos - Jamalca"),
+    ("Lluvia - Huaico\nfue activada la vía alterna AR-534", ""),
+    ("Lluvia - Huaico\nRuta alterna: llamar al 999888777", "")])
+def test_la_ruta_alterna_es_la_que_escribe_el_reporte(texto, alterna):
+    assert _hecho(ocurrencia=texto)["alterna"] == alterna
+
+
+def test_el_tramo_no_arrastra_el_sector():
+    fila = _fila()
+    fila[4] = "Red Vial Nacional: PE-12A,\nTramo: San Pedro de Chonta - Uchiza, Sector: Crisnejas Km 305+270 - Km 305+330"
+    assert ext_mtc._hechos([TITULOS, fila])[0]["tramo"] == "San Pedro de Chonta - Uchiza"
 
 
 def _tras(antes: list[dict], hechos: list[dict], dia: int = 26) -> list:
