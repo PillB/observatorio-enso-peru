@@ -15,6 +15,8 @@ const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
 const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado']);
 const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
 export const colorPropio = (i) => deCorte(i) ?? COLOR[i.familia] ?? 0;
+/** Un corte programado del que no se sabe cuánto dura en un distrito denso: ni verde ni rojo. */
+export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible ni para medicinas: llegan como

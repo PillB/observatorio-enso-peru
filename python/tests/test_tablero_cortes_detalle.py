@@ -44,7 +44,21 @@ def test_un_corte_que_todavia_no_esta_en_la_tabla_queda_con_su_departamento():
     cortes = {k: i for k, i in _lee()[0].items() if k.startswith(("corte-imprevisto", "corte-programado"))}
     assert Counter(i["ambito"]["nivel"] for i in cortes.values()) == {"distrito": 22, "departamento": 1}
     (sin,) = [k for k, i in cortes.items() if i["ambito"]["nivel"] == "departamento"]
-    assert sin.endswith(":079546") and cortes[sin]["nivel"] is None and cortes[sin]["valor"] is None
+    assert sin.endswith(":079546") and cortes[sin]["valor"] is None
+
+
+@pytest.mark.parametrize("fin, color", [("2026-12-24T21:00:01Z", "rojo"), ("2026-12-24T21:00:00Z", None)])
+def test_sin_ficha_solo_se_sabe_si_pasa_de_8_horas(fin, color):
+    """Desde las 13:00 UTC. Con 8 horas o menos falta la densidad: el color no se decide."""
+    nivel = detalle.agrega({"id": "corte-programado:1"}, {"inicio": "2026-12-24T13:00:00Z", "fin": fin}, None)["nivel"]
+    assert (nivel and nivel["original"]) == color
+
+
+def test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso():
+    anunciado = _anunciadas()[0]["codigo"]
+    ids, lectura = _lee(_cambia(anunciado, inicio="29/12/26"))
+    assert sum(k.startswith(("corte-imprevisto", "corte-programado")) for k in ids) == 23
+    assert not any("anunciado" in k for k in ids) and "anunciados" in lectura.avisos[0][1]
 
 
 def test_el_color_coincide_con_el_de_la_tabla_en_todas_sus_filas():

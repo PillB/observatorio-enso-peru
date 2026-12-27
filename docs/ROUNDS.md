@@ -17,6 +17,7 @@ zonas y, en otra pestaña, el mapa con el horario. El equipo eligió entre tres 
 | R4 | Objeciones a leer un texto y a depender de una tabla que se escribe una vez al día | T127 y T128 |
 | R5 | `ext_sunass_detalle.py`, `cortes.js`, `cortes-geo.js`, `cortes-vista.js` | `test_el_detalle_de_agua_tiene_resumen_y_mapa` en Chromium |
 | R6 | El corte 079643 de Socabaya decía volver el 28/12/26 en una columna y el 28/01/27 en la otra: salía con 770 horas. Vale la más temprana si distan más de tres días | `test_una_hora_prevista_con_el_mes_mal_escrito_no_alarga_el_corte` |
+| R6, otra vez | Una revisión independiente halló que un programado sin ficha salía en verde aunque durara 30 horas, que una zona sin cifra decía «0 conexiones», que un programado de más de 8 horas no llegaba a «Afuera» ni a la cinta, y que una hora ilegible de un anunciado borraba los cortes en curso | `test_sin_ficha_solo_se_sabe_si_pasa_de_8_horas`, `test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso` y las de «Sin nivel», «sin cifra» y «en rojo también» de `tablero-cortes.test.mjs` |
 | R7 | En el teléfono las cifras quedaban cortadas por la barra: ahí no se dibuja | `test_el_detalle_de_agua_tiene_resumen_y_mapa`, a 390 px |
 | R8 | El color cambió de regla: antes todo imprevisto iba en rojo; ahora manda la duración seguida y la densidad, y el imprevisto solo si no se conocen sus horas | «la fila de «Afuera» lleva el color…» en `tablero-cortes.test.mjs` |
 

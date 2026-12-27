@@ -267,19 +267,30 @@ function porVias(lista) {
     hora: suyas[0].datosHasta, de: cerradas.length ? pais : undefined, propio: true };
 }
 
-/** El color de los cortes imprevistos es el del más grave; sin sus horas, rojo. */
-const rangoDeCortes = (lista) => Math.max(1, ...eventosDe(lista, 'corte-imprevisto').map(colorPropio));
-const hayCortes = (lista) => eventosDe(lista, 'corte-imprevisto').length > 0;
+const juntas = (...frases) => frases.filter(Boolean).map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join('; ');
+
+/** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo) y el programado cuenta si pasa
+ * de 8 horas seguidas. */
+function porCortes(lista) {
+  const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
+  const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
+  const rango = pais ? (imprevistos.length ? Math.max(1, ...imprevistos.map(colorPropio)) : 3) : 0;
+  const donde = conCuenta(lista, 'agua-imprevistos').map((i) => i.ambito.nombre), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
+  const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
+  if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), hora: largos[0].datosHasta, propio: true };
+  return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true } : null;
+}
 
 function rojoPropio(id, lista) {
   if (id === 'combustible') return emergencias(lista);
+  if (id === 'agua') return porCortes(lista);
   const vias = id === 'transporte' && porVias(lista);
   if (vias) return vias;
   const [familia, frase] = PROPIO[id] || [];
   const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   if (!pais) return null;
-  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre), rango = id === 'agua' && hayCortes(lista) ? rangoDeCortes(lista) : 3;
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
+  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre);
+  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
 }
 
 /** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
@@ -402,12 +413,12 @@ function resumenPropio(f) {
 
 const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre}`, hora: i.datosHasta });
 
-/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos, las vías nacionales cortadas y las
+/** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos o de más de 8 horas, las vías nacionales cortadas y las
  * emergencias de suministro de combustible o gas. */
 export function alertasRojas(filas) {
   const oficiales = filas.filter((f) => f.chip === 'r3' && !f.propio).map((f) => ({ tema: f.id, titulo: f.titulo, texto: [f.texto, f.modelo && 'según un modelo', f.cifra].filter(Boolean).join(' · '), hora: f.hora }));
   const resumen = filas.flatMap(resumenPropio);
-  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
+  const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
   return [...oficiales, ...resumen, ...sueltos];
 }
 

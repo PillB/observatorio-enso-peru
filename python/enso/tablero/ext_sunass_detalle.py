@@ -62,9 +62,18 @@ def _nivel(fila: dict, corte: Optional[dict]) -> Optional[dict]:
         return None
     if corte:
         seguidas = max(seguidas, horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"])))
-    dicho = f"{seguidas:.1f}".removesuffix(".0").replace(".", ",")
-    return {"rango": None, "texto": f"{dicho} horas seguidas", "escala": ESCALA,
-            "original": color(seguidas, _numero(fila["densidad"]) or 0)}
+    return _dicho(seguidas, color(seguidas, _numero(fila["densidad"]) or 0))
+
+
+def _dicho(seguidas: float, tono: str) -> dict:
+    texto = f"{seguidas:.1f}".removesuffix(".0").replace(".", ",")
+    return {"rango": None, "texto": f"{texto} horas seguidas", "escala": ESCALA, "original": tono}
+
+
+def _sin_ficha(corte: dict) -> Optional[dict]:
+    """Más de 8 horas es rojo en cualquier distrito. Con menos falta la densidad, y el color no se decide."""
+    duran = horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"]))
+    return _dicho(duran, "rojo") if duran > 8 else None
 
 
 def conexiones(fila: dict) -> Optional[int]:
@@ -94,10 +103,10 @@ def _direccion(fila: dict) -> str:
 
 
 def agrega(uno: dict, corte: dict, fila: Optional[dict]) -> dict:
-    """Un corte en curso con lo que dice su ficha. Sin ficha, queda como estaba."""
+    """Un corte en curso con lo que dice su ficha. Sin ficha, solo se sabe si pasa de 8 horas."""
     donde = lugar(fila) if fila else None
     if not donde:
-        return uno
+        return {**uno, "nivel": _sin_ficha(corte)}
     direccion = _direccion(fila)
     nombre = uno["nombre"].replace(f"Motivo: {corte['motivo']}.", f"Motivo: {causa(fila)}.") if causa(fila) else uno["nombre"]
     return {**uno, "ambito": donde, "valor": conexiones(fila), "unidad": "conexiones", "nivel": _nivel(fila, corte),

@@ -199,7 +199,7 @@
 .tb-horario th .tb-linea { font-weight: 400; }
 .tb-dialogo:has(.tb-agua) { width: min(84rem, calc(100vw - 2rem)); }
 .tb-barra { width: 100%; height: 8px; }
-.tb-z { fill: var(--amap-base); } .tb-z0 { fill: var(--ok); } .tb-z1 { fill: var(--amap-r1); } .tb-z2 { fill: var(--amap-r2); } .tb-z3 { fill: var(--amap-r3); }
+.tb-z { fill: var(--amap-base); } .tb-zn { fill: var(--na); } .tb-z0 { fill: var(--ok); } .tb-z1 { fill: var(--amap-r1); } .tb-z2 { fill: var(--amap-r2); } .tb-z3 { fill: var(--amap-r3); }
 .tb-mapa-hora { display: grid; grid-template-columns: minmax(0, 32rem) minmax(0, 1fr); gap: 1rem; margin-top: 0.6rem; align-items: start; }
 .tb-mapas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .tb-mapas figure { margin: 0; }

@@ -3,13 +3,15 @@
 // El contrato no tiene campos para la causa ni para la hora de reposición: el robot las escribe siempre igual en el nombre
 // (``_uno`` en ext_sunass.py, ``agrega`` y ``_anunciado`` en ext_sunass_detalle.py) y aquí se leen. Un nombre que no se
 // entiende no se adivina: ese corte queda en la tabla común.
-import { colorPropio } from './reciente.js';
+import { colorPropio, sinColor } from './reciente.js';
 import { DIA, diaLima, diaSemana, fechaCorta, ms, reloj, sumaDias } from './tiempo.js';
 
 const FAMILIAS = new Set(['corte-imprevisto', 'corte-programado']);
 /** Los conteos que la vista de cortes ya resume. */
 const RESUMIDOS = new Set([...FAMILIAS, 'corte-anunciado', 'cortes-anunciados', 'agua-cortes', 'agua-imprevistos']);
 export const COLORES = ['Verde', 'Amarillo', 'Naranja', 'Rojo'];
+/** El rango de un corte del que falta un dato para decidir su color. */
+export const SIN_COLOR = -1;
 
 const TEXTO = /^Tipo: (\S+)\. Servicio: ([^.]+)\. Motivo: (.+?)\. (.+?)\. (?:Empieza: (\d\d\/\d\d \d\d:\d\d)\. )?Reposición prevista: (\d\d\/\d\d \d\d:\d\d)(?:\. Dirección: (.*))?$/;
 
@@ -33,11 +35,15 @@ export function corteDe(i) {
   const leido = ms(i.datosHasta), inicio = m[5] ? instante(m[5], leido) : leido;
   return {
     ...donde(i.ambito), id: i.id, tipo: m[1], servicio: m[2], causa: m[3], empresa: m[4], direccion: m[7] || '', conexiones: i.valor, inicio, fin: instante(m[6], inicio),
-    rango: colorPropio(i), horas: i.nivel?.texto || '', seguidas: Number.parseFloat((i.nivel?.texto || '').replace(',', '.')) || 0, enlace: i.enlace,
+    rango: sinColor(i) ? SIN_COLOR : colorPropio(i), horas: i.nivel?.texto || '', seguidas: Number.parseFloat((i.nivel?.texto || '').replace(',', '.')) || 0, enlace: i.enlace,
   };
 }
 
-const suma = (l) => l.reduce((a, c) => a + (c.conexiones || 0), 0);
+/** Las conexiones de una lista: ``null`` si ninguna trae cifra, y ``parcial`` si a alguna le falta. Un hueco no es un cero. */
+function suma(l) {
+  const con = l.filter((c) => c.conexiones !== null);
+  return { conexiones: con.length ? con.reduce((a, c) => a + c.conexiones, 0) : null, parcial: con.length > 0 && con.length < l.length };
+}
 const primero = (l, campo) => l.reduce((a, c) => (c[campo] && (!a || c[campo] > a[campo]) ? c : a), null);
 
 /** Lima junta 171 distritos: su provincia capital va aparte de las demás. Los otros departamentos van enteros. */
@@ -53,7 +59,7 @@ const gravedad = (a, b) => b.rango - a.rango || b.conexiones - a.conexiones;
 
 /** Los cortes de un mismo distrito en una línea: el peor color, las conexiones sumadas y la última hora de retorno. */
 const lineas = (cortes) => agrupa(cortes, (c) => `${c.codigo}:${c.distrito}`).map(([, l]) => ({
-  distrito: l[0].distrito, cuantos: l.length, rango: peor(l), conexiones: suma(l), causas: [...new Set(l.map((c) => c.causa))], fin: Math.max(...l.map((c) => c.fin)),
+  distrito: l[0].distrito, cuantos: l.length, rango: peor(l), ...suma(l), causas: [...new Set(l.map((c) => c.causa))], fin: Math.max(...l.map((c) => c.fin)),
 })).sort(gravedad);
 
 /** Lo más grave primero y, en un mismo color, lo más reciente. */
@@ -68,9 +74,9 @@ export function cortesDeAgua(lista, ahora) {
   const anunciados = vivos.filter((i) => i.familia === 'corte-anunciado').map(corteDe).filter((c) => c && c.inicio > ahora).sort((a, b) => b.conexiones - a.conexiones);
   return {
     curso, anunciados, cuantosAnunciados: vivos.find((i) => i.familia === 'cortes-anunciados')?.valor ?? null, hora: total.datosHasta,
-    rojos: curso.filter((c) => c.rango === 3).length, conexiones: suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
+    rojos: curso.filter((c) => c.rango === 3).length, ...suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
     imprevistos: curso.filter((c) => c.tipo === 'imprevista').length, mayor: primero(curso, 'conexiones'), largo: primero(curso, 'seguidas'),
-    zonas: agrupa(curso, zonaDe).map(([nombre, l]) => ({ nombre, cortes: l.length, conexiones: suma(l), lineas: lineas(l) })).sort((a, b) => b.conexiones - a.conexiones || b.cortes - a.cortes),
+    zonas: agrupa(curso, zonaDe).map(([nombre, l]) => ({ nombre, cortes: l.length, ...suma(l), lineas: lineas(l) })).sort((a, b) => b.conexiones - a.conexiones || b.cortes - a.cortes),
   };
 }
 

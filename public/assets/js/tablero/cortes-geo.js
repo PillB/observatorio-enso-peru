@@ -29,7 +29,7 @@ export function caja(trazos) {
   return { x, y, ancho: Math.max(...xs) - x, alto: Math.max(...ys) - y };
 }
 
-const peorPor = (cortes, clave) => cortes.reduce((m, c) => m.set(clave(c), Math.max(m.get(clave(c)) ?? 0, c.rango)), new Map());
+const peorPor = (cortes, clave) => cortes.reduce((m, c) => m.set(clave(c), Math.max(m.get(clave(c)) ?? c.rango, c.rango)), new Map());
 const entre = (v, min, max) => Math.max(min, Math.min(max, v));
 
 /** Ningún nombre tapa a otro ni se sale: de arriba abajo, cada uno al menos una línea después del anterior. */

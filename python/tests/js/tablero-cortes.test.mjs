@@ -43,7 +43,8 @@ test('el texto que escribe el robot es el que se lee aquí', () => {
 test('las cifras suman por zona, y dos cortes de un distrito van en una línea con la última hora de retorno', () => {
   const v = cortesDeAgua(agua(...TODOS).lista, AHORA);
   assert.deepEqual([v.curso.length, v.rojos, v.conexiones, v.sinCifra], [5, 4, 31823 + 671 + 546 + 3865, 1]);
-  assert.deepEqual(v.zonas.map((z) => [z.nombre, z.cortes, z.conexiones]), [['Lima Metropolitana', 2, 35688], ['Cañete, Lima', 2, 1217], ['Tumbes', 1, 0]]);
+  assert.equal(v.parcial, true);
+  assert.deepEqual(v.zonas.map((z) => [z.nombre, z.cortes, z.conexiones]), [['Lima Metropolitana', 2, 35688], ['Cañete, Lima', 2, 1217], ['Tumbes', 1, null]]);
   const [mala] = v.zonas[1].lineas;
   assert.deepEqual([mala.cuantos, mala.conexiones, mala.causas, momento(mala.fin, AHORA)], [2, 1217, ['falla de bomba o pozo'], 'mié 30 18:00']);
 });
@@ -63,7 +64,7 @@ test('la vista no repite «Perú» ni lista departamentos en cero', () => {
   for (const pestana of ['resumen', 'mapa']) {
     const dice = detalleDimension(agua(...TODOS), AHORA, { pestana, geo: {} }).toString();
     assert.doesNotMatch(dice, /Perú|Piura/);
-    assert.match(dice, /5 cortes en curso dejan 36[.\s\u00a0\u202f]?905 conexiones/);
+    assert.match(dice, /5 cortes en curso dejan 36[.\s\u00a0\u202f]?905 conexiones o más/);
   }
 });
 
@@ -88,6 +89,34 @@ test('la fila de «Afuera» lleva el color del corte imprevisto más grave, y la
   assert.deepEqual(alertasRojas(afuera(docs(cuenta('PE', 1), imprevistos('PE', 1), suave), AHORA)), []);
   const rojo = alertasRojas(afuera(docs(...TODOS, { ...ATE, nombre: `${ATE.nombre}. Dirección: CALLE 5` }), AHORA));
   assert.ok(rojo.some((a) => a.texto.startsWith('Ate (Lima): Servicio: agua potable')) && rojo.every((a) => !a.texto.includes('CALLE') && !a.texto.includes('La Molina')));
+});
+
+test('sin cifra de conexiones se dice que falta: ni cero ni una suma que parezca completa', () => {
+  const dice = (...l) => detalleDimension(agua(cuenta('PE', l.length), ...l), AHORA).toString();
+  assert.match(dice(CRUZ), /1 corte · conexiones sin dato/);
+  assert.doesNotMatch(dice(CRUZ), /\b0 conexiones/);
+  assert.match(dice(CRUZ, corte('8', distrito('240101', 'Tumbes'), 40, 'rojo')), /2 cortes · 40 conexiones o más/);
+  assert.doesNotMatch(dice(ATE), /o más/);
+});
+
+const LARGO = corte('10', distrito('080101', 'Cusco'), 16000, 'rojo', { tipo: 'programada' });
+
+test('un programado sin ficha no sale en verde: «Sin nivel»', () => {
+  const sin = corte('11', { nivel: 'departamento', codigo: '08', nombre: 'Cusco' }, null, null, { tipo: 'programada' });
+  const dice = detalleDimension(agua(cuenta('PE', 1), sin), AHORA, { pestana: 'mapa', geo: {} }).toString().split('<table')[1];
+  assert.match(dice, /Sin nivel/);
+  assert.doesNotMatch(dice, /Verde/);
+});
+
+test('un programado de más de 8 horas va en rojo también en «Afuera» y en la cinta', () => {
+  const solo = agua(cuenta('PE', 1), imprevistos('PE', 0), LARGO);
+  assert.deepEqual([solo.chip, solo.texto, solo.grupo], ['r3', 'Cortes programados de más de 8 horas en Cusco', 'crisis']);
+  const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja');
+  const juntos = [cuenta('PE', 2), imprevistos('PE', 1), imprevistos('15', 1, 'Lima'), suave, LARGO];
+  assert.deepEqual([agua(...juntos).chip, agua(...juntos).texto], ['r3', 'Cortes programados de más de 8 horas en Cusco; cortes imprevistos en Lima']);
+  const cinta = alertasRojas(afuera(docs(...juntos), AHORA)).map((a) => a.texto);
+  assert.ok(cinta.some((t) => t.startsWith('Cusco: Tipo: programada')) && !cinta.some((t) => t.startsWith('La Molina')));
+  assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 0), { ...LARGO, nivel: nivel('naranja') }).chip === 'r3', false);
 });
 
 test('los anunciados van aparte, del mayor al menor, y no cuentan como en curso', () => {
