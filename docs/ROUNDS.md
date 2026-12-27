@@ -19,6 +19,8 @@ Sin fusionar ni publicar: combinar las puertas del tablero sobre #260 → #292 �
 | R7 | Sin datos reales nuevos; un grupo futuro desconocido permanece visible en «Además» | Prueba de integración, preferencias y ejemplos sintéticos |
 | R8 | Mapa regenerado desde su fuente; conserva capturas existentes de #293, todavía sin las nuevas preferencias. `--check` pasa; el navegador local no está disponible | CI de integración pendiente; no se afirma captura nueva |
 
+La [primera corrida de recorridos](https://github.com/PillB/observatorio-enso-peru/actions/runs/52056517355/job/160959487037) midió 771 px de alto en una ventana de 1366 × 768 cuando se atrasan los reportes. Se ajustó el margen interior vertical de los tres paneles de «Cómo amaneció» en escritorios de hasta 800 px de alto. La misma prueba mide el desborde en Chromium, Chromium con letra ancha, Firefox y WebKit.
+
 ## 2026-12-27 · Vías cerradas y restringidas, con su kilómetro, distrito y departamento
 
 Encargo del equipo: clasificar cada vía bloqueada por tipo de interrupción, decir el lugar exacto y llevar el distrito y el departamento junto a cada alerta.

@@ -254,6 +254,10 @@
   .tb-afuera > header, .tb-centro > header { flex-wrap: wrap; gap: 0.35rem; }
   .tb-afuera > header .tb-nota, .tb-centro > header .tb-nota { flex: 1; min-width: 0; }
 }
+/* En un escritorio bajo, la cinta y las cabeceras con controles comparten el alto con las filas. */
+@media screen and (min-width: 1100px) and (min-height: 640px) and (max-height: 800px) {
+  .tb-p1 > .tb-panel { padding-block: 0.35rem; }
+}
 @media screen and (min-width: 1100px) and (min-height: 640px) {
   .tb-p1-plegada { grid-template-columns: minmax(0, 2.17fr) 7.4rem minmax(0, 1fr); }
   .tb-p1-plegada > .tb-centro { padding-inline: 0.45rem; }
