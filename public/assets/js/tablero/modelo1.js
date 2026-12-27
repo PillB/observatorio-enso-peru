@@ -2,7 +2,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
-import { esAntiguo, esCorte, esRojoPropio, eventosDe, temaDe } from './reciente.js';
+import { colorPropio, esAntiguo, esCorte, esRojoPropio, eventosDe, temaDe } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
@@ -257,8 +257,20 @@ const PROPIO = { agua: ['agua-imprevistos', 'Cortes imprevistos'], transporte: [
 const conCuenta = (lista, familia) => lista.filter((i) => i.familia === familia && vivo(i) && i.valor > 0 && i.ambito.nivel === 'departamento')
   .sort((a, b) => b.valor - a.valor);
 
+/** Las vías con su distrito: las cerradas y, si no hay ninguna, las restringidas de la última semana. */
+function porVias(lista) {
+  const cerradas = eventosDe(lista, 'tramo'), limitadas = eventosDe(lista, 'via-limitada');
+  const suyas = [cerradas, limitadas, eventosDe(lista, 'via-demora')].find((l) => l.length);
+  if (!suyas) return null;
+  const rango = colorPropio(suyas[0]), pais = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && vivo(i));
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: `${rango === 3 ? 'Vías cerradas' : 'Paso restringido'} en ${enumera(suyas.map((i) => i.ambito.nombre))}`,
+    hora: suyas[0].datosHasta, de: cerradas.length ? pais : undefined, propio: true };
+}
+
 function rojoPropio(id, lista) {
   if (id === 'combustible') return emergencias(lista);
+  const vias = id === 'transporte' && porVias(lista);
+  if (vias) return vias;
   const [familia, frase] = PROPIO[id] || [];
   const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   if (!pais) return null;
@@ -308,12 +320,12 @@ function nivelTapado(oficial, antes) {
   return antes ? `; ${estabaEn(antes)}` : '';
 }
 
-/** Un rojo oficial va antes que el propio, y entonces el propio se dice aparte. El propio va antes que un nivel menor, pero lo
+/** Un nivel oficial igual o más alto va antes que el propio, y entonces el propio se dice aparte. El propio va antes que un nivel menor, pero lo
  * nombra y guarda la fila de las fuentes en ``oficial``. */
 function conPropio(id, { lista, sueltos }, oficial, ahora) {
   const propio = rojoPropio(id, sueltos);
   if (!propio) return oficial;
-  if (oficial.chip === 'r3' && !oficial.modelo) return { ...oficial, tambien: propio.texto };
+  if (rangoDe(oficial) >= rangoDe(propio) && !oficial.modelo) return { ...oficial, tambien: propio.texto };
   return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
 }
 
@@ -340,7 +352,7 @@ const sinNoticia = (f) => f.calma || ['r0', 'sin_dato'].includes(f.chip) || (f.c
 /** «crisis»: ya ocurre y corta un servicio, un paso o la calma. «riesgo»: puede agravarse. «calma»: nada nuevo o sin dato. */
 export function grupoDe(f) {
   if (sinNoticia(f)) return 'calma';
-  return f.propio || f.ocurre || aMano(f) || conVictimas(f) || (f.chip === 'r3' && yaPaso(f)) ? 'crisis' : 'riesgo';
+  return (f.propio && f.chip === 'r3') || f.ocurre || aMano(f) || conVictimas(f) || (f.chip === 'r3' && yaPaso(f)) ? 'crisis' : 'riesgo';
 }
 
 /** Qué tan grave es una fila: su color; un conteo pesa entre amarillo y naranja; lo que calla, lo último que se supo, y el
@@ -376,7 +388,7 @@ const conSuCuenta = (l) => l.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor)
 
 function resumenPropio(f) {
   const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
-  if (!r) return [];
+  if (r?.chip !== 'r3') return [];
   if (!r.de) return [{ tema: f.id, titulo: f.titulo, texto: r.texto, hora: r.hora }];
   const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
   const uno = r.de.valor === 1;
@@ -384,7 +396,7 @@ function resumenPropio(f) {
   return [{ tema: f.id, titulo: f.titulo, texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
 }
 
-const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.nombre} (${i.ambito.nombre})`, hora: i.datosHasta });
+const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.ambito.nombre}: ${i.nombre}`, hora: i.datosHasta });
 
 /** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos, las vías nacionales cortadas y las
  * emergencias de suministro de combustible o gas. */

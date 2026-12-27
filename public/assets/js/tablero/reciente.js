@@ -2,14 +2,16 @@
 // viene» y al final de cada «Detalle». Funciones puras, sin HTML.
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
-/** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cortado, una protesta. Su hora es la del hecho. */
-const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'tramo', 'protesta', 'emergencia-suministro', 'medicina-falta']);
+/** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
+const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta']);
 export const esEvento = (i) => EVENTOS.has(i.familia);
 /** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
 export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
-/** Los que se pintan de rojo por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». */
-const ROJOS = new Set(['corte-imprevisto', 'tramo', 'emergencia-suministro']);
-export const esRojoPropio = (i) => ROJOS.has(i.familia);
+/** Los que llevan color por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». Una vía cerrada va
+ * en rojo; si se pasa por un carril, por horas o por un puente dañado, en naranja; si solo demora, en amarillo. */
+const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'via-demora': 1 };
+export const colorPropio = (i) => COLOR[i.familia] || 0;
+export const esRojoPropio = (i) => colorPropio(i) === 3;
 
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible ni para medicinas: llegan como
  * transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
@@ -30,8 +32,8 @@ export function temaDe(i) {
 /** Días en que un dato todavía es nuevo. Las cifras de salud salen por semana cerrada, varios días después: con siete no
  * quedaría ninguna, y el INEI publica los precios por ciudad una vez al mes. El estado del ENFEN rige hasta su próximo
  * comunicado y lo anotado a mano trae su propio término. Una emergencia de suministro que lleva más de un mes abierta ya no
- * es la crisis de hoy: es el fondo sobre el que ocurre. */
-const DIAS = { salud: 14, 'precios-anual': 36, 'emergencia-suministro': 30 }, DIAS_COMUN = 7;
+ * es la crisis de hoy: es el fondo sobre el que ocurre. Lo mismo una vía restringida hace más de una semana; una cerrada, no. */
+const DIAS = { salud: 14, 'precios-anual': 36, 'emergencia-suministro': 30, 'via-limitada': 7, 'via-demora': 7 }, DIAS_COMUN = 7;
 const dias = (i) => DIAS[i.familia] ?? (esEvento(i) ? Infinity : DIAS[i.dimension] ?? DIAS_COMUN);
 const conPlazoPropio = (i) => i.clase === 'manual' || i.dimension === 'enfen' || i.rango !== null;
 
@@ -41,11 +43,14 @@ export const esAntiguo = (i, ahora) => i.estado === 'vigente' && !conPlazoPropio
 const porHora = (a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || '');
 export const eventosDe = (lista, ...familias) => lista.filter((i) => i.estado === 'vigente' && familias.includes(i.familia)).sort(porHora);
 
+/** Entre las vías, la cerrada va antes que la restringida aunque sea de otro día. En los demás temas manda la fecha. */
+const cierre = (i) => (i.dimension === 'transporte' && i.familia !== 'emergencia-suministro' ? colorPropio(i) : 0);
+
 /** El orden del detalle: primero los hechos y después las cifras, siempre del día más nuevo al más antiguo; en un mismo
  * día manda ``peso``. Lo que no tiene fecha (falta el dato) va al final. */
 export function ordena(lista, peso) {
   const dia = (i) => (i.datosHasta ? diaLima(ms(i.datosHasta)) : '');
-  return [...lista].sort((a, b) => esEvento(b) - esEvento(a) || (esEvento(a) ? porHora(a, b) : dia(b).localeCompare(dia(a)) || peso(a, b)));
+  return [...lista].sort((a, b) => esEvento(b) - esEvento(a) || (esEvento(a) ? cierre(b) - cierre(a) || porHora(a, b) : dia(b).localeCompare(dia(a)) || peso(a, b)));
 }
 
 /** Un antecedente por línea: de cada tema, su total del país. Primero uno de cada tema; el cambio semanal no cuenta. */

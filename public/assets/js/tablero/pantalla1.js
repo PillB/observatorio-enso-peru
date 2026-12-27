@@ -1,9 +1,10 @@
 // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { PALABRA, cifra, delGrupo } from './modelo1.js';
 import { mirar } from './mirar.js';
-import { esEvento, esRojoPropio, ordena } from './reciente.js';
+import { colorPropio, esEvento, ordena } from './reciente.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
@@ -90,15 +91,21 @@ const HECHO = { protesta: 'Protesta', 'corte-programado': 'Programado', 'medicin
 
 function etiqueta(i) {
   if (i.estado !== 'vigente') return chip(i.estado, ESTADO[i.estado]);
-  if (esRojoPropio(i)) return chip('r3', PALABRA[3]);
+  if (colorPropio(i)) return chip(`r${colorPropio(i)}`, PALABRA[colorPropio(i)]);
   return i.rango === null ? chip('conteo', HECHO[i.familia] || 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
+}
+
+/** «Talara (Piura)»: un distrito o una provincia siempre va con su departamento. */
+function conDepartamento({ nombre, nivel, codigo }) {
+  const depto = CLASE[nivel] && DEP_NAMES[codigo.slice(0, 2)];
+  return depto && !nombre.endsWith(')') ? `${nombre} (${depto})` : nombre;
 }
 
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -119,7 +126,7 @@ const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><
 
 /** Qué hay en lo plegado, por nivel: «20 en rojo, 5 sin dato». Sin esto, un rojo escondido se lee como «lo demás no importa». */
 function plegado(resto) {
-  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
+  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null && !colorPropio(i) ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango ?? colorPropio(i)].toLowerCase()}`);
   const cuenta = new Map();
   for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
   const estaban = resto.filter((i) => i.estado === 'atrasado' && i.rango === 3).length;
@@ -130,7 +137,7 @@ function plegado(resto) {
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional interrumpida', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
 
 /** De una dimensión a sus lugares, su fuente y su enlace. */
 export function detalleDimension(fila, ahora) {
@@ -138,7 +145,7 @@ export function detalleDimension(fila, ahora) {
   if (!fila.lista.length && !antiguos.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
   const lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some(esRojoPropio) ? html`<p class="tb-nota">En rojo por acuerdo del equipo, no por un nivel oficial: ${ACUERDO[fila.id]}.</p>` : ''}
+  return html`${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}${mirar(fila.id)}`;

@@ -76,6 +76,41 @@ for (const [tema, propios] of [['transporte', VIAS], ['agua', AGUA]]) {
   });
 }
 
+const enDistrito = (codigo, nombre) => ({ nivel: 'distrito', codigo, nombre });
+const via = (familia, n, donde, hora) => i(`${familia}:${n}`, 'transporte', donde, null, hora, { nombre: `Vía ${n}, km ${n}, cerrada por huaico` });
+const CERRADAS = [via('tramo', 1, enDistrito('040206', 'Ocoña (Arequipa)'), '2026-12-10T05:00:00Z'), via('tramo', 2, enDistrito('150728', 'San Mateo (Lima)'), '2026-12-24T05:00:00Z')];
+const LIMITADA = via('via-limitada', 3, enDistrito('200115', 'Castilla (Piura)'), '2026-12-25T05:00:00Z');
+const DEMORA = via('via-demora', 4, enDistrito('230101', 'Tacna (Tacna)'), '2026-12-25T06:00:00Z');
+const SIN_CERRADAS = i('vias:PE', 'transporte', PE, 0, '2026-12-25T05:00:00Z', { denominador: 2 });
+
+test('una vía cerrada va en rojo con su distrito y departamento, y en la cinta con su kilómetro', () => {
+  const d = docs(...VIAS, ...CERRADAS, LIMITADA, DEMORA), f = fila(d, 'transporte');
+  assert.deepEqual([f.chip, f.texto, f.grupo], ['r3', 'Vías cerradas en San Mateo (Lima) y Ocoña (Arequipa)', 'crisis']);
+  const textos = alertasRojas(afuera(d, AHORA)).map((x) => x.texto);
+  assert.ok(textos.includes('Ocoña (Arequipa): Vía 1, km 1, cerrada por huaico'));
+  assert.equal(textos.some((x) => /Castilla|Tacna/.test(x)), false);
+});
+
+test('sin ninguna cerrada, la restringida da naranja o amarillo, va en riesgo y no entra en la cinta', () => {
+  for (const [l, chip, texto] of [[[LIMITADA, DEMORA], 'r2', /Castilla \(Piura\)$/], [[DEMORA], 'r1', /Tacna \(Tacna\)$/]]) {
+    const d = docs(SIN_CERRADAS, ...l), f = fila(d, 'transporte');
+    assert.deepEqual([f.chip, f.grupo, alertasRojas(afuera(d, AHORA)).length], [chip, 'riesgo', 0]);
+    assert.match(f.texto, texto);
+    assert.doesNotMatch(elTitular(SIN_CERRADAS, ...l), /Naranja|Amarillo/);
+  }
+});
+
+test('un nivel oficial más alto que una vía restringida llena la fila, y la vía se dice aparte', () => {
+  const f = fila(docs(SIN_CERRADAS, LIMITADA, nivelEn('transporte', 3)), 'transporte');
+  assert.deepEqual([f.chip, f.texto, f.tambien], ['r3', 'Tumbes', 'Paso restringido en Castilla (Piura)']);
+});
+
+test('en el detalle la cerrada va antes que la restringida; y la restringida de hace más de una semana es agravante', () => {
+  const vieja = via('via-demora', 5, LIMA, '2026-12-17T05:00:00Z'), f = fila(docs(...VIAS, DEMORA, LIMITADA, ...CERRADAS, vieja), 'transporte');
+  assert.deepEqual(ordena(f.lista, () => 0).slice(0, 4).map((x) => x.id), ['tramo:2', 'tramo:1', 'via-limitada:3', 'via-demora:4']);
+  assert.deepEqual(f.antiguos.map((x) => x.id), ['via-demora:5']);
+});
+
 test('un nivel anotado a mano también se nombra junto al rojo propio', () => {
   const d = docs(...VIAS);
   d.interno = { registros: [{ tipo: 'registro_externo', id: 'm', dimension: 'transporte', hecho: 'Puente dañado', ambito: TUMBES, valor: null, rango: 2, corte: '2026-12-25T20:00:00Z', vigenteHasta: '2026-12-26T20:00:00Z', fuente: 'MTC', enlace: null }] };

@@ -3,6 +3,22 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Vías cerradas y restringidas, con su kilómetro, distrito y departamento
+
+Encargo del equipo: clasificar cada vía bloqueada por tipo de interrupción, decir el lugar exacto y llevar el distrito y el departamento junto a cada alerta.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el dato viejo que parece de hoy, y al revés: el libro fecha un cierre de anoche con el primer derrumbe de hace semanas | `test_una_via_que_cambia_de_estado_lleva_el_dia_en_que_cambio` |
+| R1 | Meta: cada vía con color, kilómetro, distrito y departamento, sin que el tablero se desplace | `test_tablero_reciente.py`, `tablero-reciente.test.mjs` y `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado` |
+| R2 | Reportes del MTC del 25 y del 26 de diciembre, leídos enteros: 124 tramos afectados cada uno; el 26, 6 cerrados. La lista de la SUTRAN del 25 a las 14:00, que publicó TVPerú, tenía nueve cierres por lluvias: cuatro no figuraban cerrados en el del MTC de esa mañana | Sin prueba: la SUTRAN no se lee sola |
+| R3 | Usar los dos colores de la SUTRAN, leer el texto entero del reporte o buscar solo unas frases: se eligió lo último, y el estado oficial decide el rojo | T125 |
+| R4 | Objeciones a separar las restringidas por su texto y a no listarlas todas | T125 y T126 |
+| R5 | `ext_mtc.py`, `reciente.js`, `modelo1.js` y `pantalla1.js` | Pruebas del tablero en Chromium |
+| R6 | «Se habilitó ambos carriles» y «el carril derecho» no son un solo carril; un distrito mal escrito conserva su nombre y no toma el código de otro; una fila con dos kilometrajes no los mezcla | `test_el_estado_oficial_manda_y_el_texto_solo_separa_las_restringidas`, `test_un_distrito_que_no_figura_conserva_su_nombre_y_su_departamento` y `test_el_kilometro_se_lee_como_lo_escribe_el_reporte` |
+| R7 | El archivo de prueba del 24 no trae el detalle de las restringidas: sus frases se copiaron del reporte del 26 a las pruebas | Las mismas |
+| R8 | Los cortes de agua siguen solo con su departamento: el registro de la SUNASS no da el distrito en su lista | Sin prueba: es un informe |
+
 ## 2026-12-26 · «Afuera» separa crisis activa, riesgo y agravantes
 
 Encargo del equipo: que el tablero sirva en una crisis activa. Ordenar por gravedad y por fecha reciente, y separar lo que ya

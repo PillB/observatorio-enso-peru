@@ -100,8 +100,9 @@ def test_un_tramo_que_volvio_a_la_normalidad_no_cuenta():
         t = t.replace("TRÁNSITO INTERRUMPIDO", "TRÁNSITO NORMAL")
         return re.sub(r'(<c r="G\d+" s="\d+">(?:<f>.*?</f>)?)<v>7</v>', r"\1<v>0</v>", t) if "sheet1" in nombre else t
     libro = _libro(cambia)
-    tramos, cortados = ext_mtc.lee_libro(libro)
-    assert (tramos["PE"], tramos["15"], cortados) == ([0, 119], [0, 2], [])
+    tramos, hechos = ext_mtc.lee_libro(libro)
+    assert (tramos["PE"], tramos["15"], len(hechos)) == ([0, 119], [0, 2], 119)
+    assert not any(h["familia"] == "tramo" for h in hechos)
 
 
 @pytest.mark.parametrize("pagina, ahora, porque", [(b"<html>", AHORA, "ya no enlaza"), (PAGINA, "2026-12-24T04:00:00Z", "futura")])
