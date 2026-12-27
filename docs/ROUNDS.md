@@ -3,6 +3,30 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Propuesta: cortes de agua de la Sunass con n8n
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `ext_sunass.py` ya cuenta los cortes en curso por departamento. Falta el distrito, la dirección, la causa y la alerta. No hay otro flujo de n8n que lea la Sunass | Sin prueba: revisión de lo que existe |
+| R1 | Dejar el flujo que hoy corre en un equipo local, con su nota, para que se revise y pase al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/cortes-agua.test.mjs` |
+| R2 | [Registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html) y la ficha PDF de cada corte | Resultado publicado en la rama `data-cortes-agua` |
+| R3 | Partirlo ya en `n8n/lib` y `n8n/nodes` (mucho código que revisar antes de saber si se acepta); dejar solo un enlace (no se puede revisar ni probar aquí); elegido: el JSON que se importa y una nota, fuera de `n8n/dist` | `node n8n/build.mjs --check` sigue al día |
+| R4 | Cinco objeciones abajo | Las pruebas de cada una |
+| R5 | `n8n/cortes-agua/` y su prueba | `n8n/test/cortes-agua.test.mjs` |
+| R6 | Mutaciones: otra credencial, formulario activo, rama `main`, conexión rota, umbral de lugar en 0 y orden de códigos invertido. Cada una hace fallar una prueba | Las cuatro pruebas del archivo. Además, el JSON corrió completo en n8n 2.44.4 con GitHub y el modelo falsos |
+| R7 | Si el modelo falla, el CSV sale igual y la causa queda `pendiente`. Si la Sunass no responde, la corrida falla y no publica | Prueba de punta a punta, fuera de este repositorio |
+| R8 | Sin verificar: que la Sunass responda desde AWS, n8n 1.123 y otro modelo que no sea Gemini. Sin revisión de ningún rol todavía | Sin prueba: informe |
+
+### Decision red team
+
+Alternativas: integrarlo completo en `n8n/build.mjs`, o abrir una incidencia con un enlace.
+
+1. El archivo podía llevar una clave o un correo a un repositorio público. Fixed: `cortes de agua: el flujo no trae claves ni correos`.
+2. Al publicar el flujo en un servidor, el formulario quedaba abierto a cualquiera. Fixed: viene desactivado, `cortes de agua: se importa apagado, sin formulario abierto a internet, y escribe solo en su rama de datos`.
+3. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
+4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
+5. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo en `n8n/lib` y `n8n/nodes`, si se acepta la propuesta.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
