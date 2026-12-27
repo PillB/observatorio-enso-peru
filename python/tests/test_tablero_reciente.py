@@ -111,7 +111,14 @@ def test_un_reporte_atrasado_sigue_listando_sus_vias_hasta_tres_dias(dias, hecho
     ("Lluvia - Huaico\n26.12.26 Sigue.\n\nRuta alterna: Puerto Maldonado – Puente Inambari – Urcos.", "Puerto Maldonado - Puente Inambari - Urcos"),
     ("Lluvia - Huaico\nRuta Alterna: Puerto Naranjitos - Jamalca.", "Puerto Naranjitos - Jamalca"),
     ("Lluvia - Huaico\nfue activada la vía alterna AR-534", ""),
-    ("Lluvia - Huaico\nRuta alterna: llamar al 999888777", "")])
+    ("Lluvia - Huaico\nRuta alterna: por Jambur, cel. 999888777", ""),
+    ("Lluvia - Huaico\nRuta alterna: por Jambur, cel. 987 654 321", ""),
+    ("Lluvia - Huaico\nRuta alterna: por Jambur, 987-654-321", ""),
+    ("Lluvia - Huaico\nRuta alterna: por Jambur, (01) 555.0100", ""),
+    ("Lluvia - Huaico\nRuta alterna: por Jambur, obra@ejemplo.pe", ""),
+    ("Lluvia - Huaico\nRuta alterna: " + "Urcos " * 19 + "987654321", ""),
+    ("Lluvia - Huaico\nRuta alterna: PE-34B, Km 136+780 al Km 140+000", "PE-34B, Km 136+780 al Km 140+000"),
+    ("Lluvia - Huaico\nRuta alterna: " + "x" * 130, "x" * 120)])
 def test_la_ruta_alterna_es_la_que_escribe_el_reporte(texto, alterna):
     assert _hecho(ocurrencia=texto)["alterna"] == alterna
 

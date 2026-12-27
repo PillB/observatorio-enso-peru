@@ -61,6 +61,12 @@ test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Af
   assert.doesNotMatch(detalleDimension(fila(TODOS), AHORA).toString(), /pudo cambiar/);
 });
 
+test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Afuera» se arma igual', () => {
+  const f = fila(ATRASADOS.slice(1), TARDE);
+  assert.deepEqual([f.chip, f.hora], ['atrasado', null]);
+  assert.match(detalleDimension(f, TARDE).toString(), /Ocoña/);
+});
+
 test('la cinta dice el lugar y la causa, no el tramo ni la ruta alterna', () => {
   const textos = alertasRojas(afuera(docs(...TODOS), AHORA)).map((a) => a.texto);
   assert.ok(textos.includes('Ollachea (Puno): Corredor Víal Interoceánico Sur, km 251+520 a 253+700, cerrada por huaico'));

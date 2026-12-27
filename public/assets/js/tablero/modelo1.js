@@ -328,7 +328,7 @@ function sinNivel(lista, sueltos) {
 function viasDeAntes(sueltos) {
   const cerradas = sueltos.filter((i) => i.familia === 'tramo' && i.estado === 'atrasado').sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
   if (!cerradas.length) return null;
-  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: vías cerradas en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === 'vias').datosHasta, estaba: 3, ocurre: true };
+  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: vías cerradas en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === 'vias')?.datosHasta ?? null, estaba: 3, ocurre: true };
 }
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */

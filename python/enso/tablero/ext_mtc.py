@@ -38,6 +38,8 @@ DIAS_DEMORA = 7
 #: Con el reporte atrasado, sus tramos se siguen listando hasta tres días, con esa advertencia: una vía cerrada no se abre
 #: porque falte un reporte. Después ya no dicen nada de hoy.
 HORAS_LISTA = 72
+#: Siete cifras o más, juntas o separadas por espacios, puntos, guiones o paréntesis. Los kilometrajes se quitan antes.
+_TELEFONO = re.compile(r"\d(?:[ ().-]{0,3}\d){6}")
 _KM = re.compile(r"(\d+)\+ ?(\d{3})\b")
 #: Lo que el reporte escribe cuando una vía restringida deja pasar solo a una parte del tránsito.
 _LIMITES = (
@@ -105,8 +107,8 @@ def _kilometros(afectacion: str) -> str:
 def _tras(titulo: str, texto: str) -> str:
     """Lo que el libro escribe en la línea de «Tramo:» o de «Ruta alterna:». Si trae un correo o un teléfono, no se copia."""
     hallado = re.search(rf"{titulo}\s*:\s*([^\n]+)", texto, re.IGNORECASE)
-    dicho = " ".join(hallado[1].replace("–", "-").split()).split(", Sector")[0].rstrip(" ,.;")[:120] if hallado else ""
-    return "" if "@" in dicho or re.search(r"\d{7}", dicho) else dicho
+    dicho = " ".join(hallado[1].replace("–", "-").split()).split(", Sector")[0].rstrip(" ,.;") if hallado else ""
+    return "" if "@" in dicho or _TELEFONO.search(_KM.sub(" km ", dicho)) else dicho[:120].rstrip(" ,.;-")
 
 
 def _limite(ocurrencia: str) -> str:
