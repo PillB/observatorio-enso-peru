@@ -2,6 +2,7 @@
 //
 // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
 // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
+import { esEvento } from './reciente.js';
 import { horasDesde, ms } from './tiempo.js';
 
 /** Dimensiones cuyo nivel puede cerrar una agencia o su acceso. ENFEN es un estado del clima del país, no del lugar. */
@@ -19,17 +20,20 @@ export function distanciaKm(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-function estadoAhora(i, fuente, ahora) {
+/** Un hecho sigue en curso mientras el robot lo siga listando: su plazo corre desde el documento, no desde el hecho. */
+const HORAS_SIN_ROBOT = 24;
+function estadoAhora(i, fuente, ahora, generadoEn) {
   if (i.estado !== 'vigente') return i.estado;
+  if (esEvento(i)) return horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'vigente' : 'atrasado';
   return fuente && horasDesde(i.datosHasta, ahora) <= fuente.maxAtrasoHoras ? 'vigente' : 'atrasado';
 }
 
-function delRobot(i, fuentes, ahora) {
-  const fuente = fuentes.get(i.fuente);
-  const estado = estadoAhora(i, fuente, ahora);
+function delRobot(i, fuentes, ahora, generadoEn) {
+  const fuente = fuentes.get(i.fuente), familia = i.id.split(':')[0];
+  const estado = estadoAhora({ ...i, familia }, fuente, ahora, generadoEn);
   const motivo = i.motivo || (estado === 'atrasado' ? 'No llegó un dato más nuevo' : null);
   return {
-    ...i, estado, motivo, familia: i.id.split(':')[0], rango: i.nivel ? i.nivel.rango : null,
+    ...i, estado, motivo, familia, rango: i.nivel ? i.nivel.rango : null,
     institucion: fuente ? fuente.institucion : i.fuente, producto: fuente ? fuente.producto : '',
     clase: fuente ? fuente.clase : 'reporte', enlace: i.enlace || (fuente ? fuente.url : null),
   };
@@ -50,7 +54,7 @@ function aMano(r, ahora) {
 export function indicadores({ externo, interno }, ahora) {
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------
@@ -88,14 +92,27 @@ function porCaudal(sede, i) {
   return { ...i, rango: propio, nivel: { rango: propio, texto: 'Sobre el umbral de la sede (cálculo propio)' } };
 }
 
-/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. */
-const daNivel = (i) => i.clase === 'aviso' || i.dimension === 'rios';
+/** Un aviso que llegó a su término no es una fuente que calla: se dice que venció. El motivo lo pone el robot. */
+export const termino = (i) => /ya venció$/.test(i.motivo || '');
 
-/** Lo de afuera para una sede: el indicador más alto y si falta alguno de los que dan nivel. Un modelo no enciende nada. */
+/** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. Lo
+ * escrito a mano que venció no falta: tenía su propio término. */
+const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
+
+/** Si no se pudo leer ningún aviso de quebradas, no se sabe en qué distritos rige: le falta a toda sede, no solo a las del aviso
+ * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin peligro». */
+const sinQuebradas = (lista) => lista.filter((i) => i.familia === 'quebradas-distritos' && i.ambito.codigo === 'PE' && i.estado === 'sin_dato')
+  .map((i) => ({ ...i, nombre: 'Aviso de quebradas' }));
+
+/** Primero lo que calla y no se sabe por qué; después lo que se sabe que venció. */
+const queFalta = (a, b) => termino(a) - termino(b) || (b.rango ?? -1) - (a.rango ?? -1);
+
+/** Lo de afuera para una sede: el indicador más alto y, si falta alguno de los que dan nivel, el que estaba más alto. Un
+ * modelo no enciende nada. */
 export function afueraDe(sede, lista, opciones) {
   const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
   const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
-  const falta = suyos.find((i) => i.estado !== 'vigente' && daNivel(i)) || null;
+  const [falta = null] = [...suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)), ...sinQuebradas(lista)].sort(queFalta);
   return { peor: vivos[0] || null, falta };
 }
 
