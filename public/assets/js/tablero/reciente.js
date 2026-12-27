@@ -3,14 +3,18 @@
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
 /** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
-const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta']);
+const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta']);
 export const esEvento = (i) => EVENTOS.has(i.familia);
 /** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
 export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
 /** Los que llevan color por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». Una vía cerrada va
  * en rojo; si se pasa por un carril, por horas o por un puente dañado, en naranja; si solo demora, en amarillo. */
 const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'via-demora': 1 };
-export const colorPropio = (i) => COLOR[i.familia] || 0;
+/** Un corte de agua lleva el color de sus horas seguidas. Mientras no se conozcan, uno imprevisto va en rojo. */
+const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
+const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado']);
+const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
+export const colorPropio = (i) => deCorte(i) ?? COLOR[i.familia] ?? 0;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
 /** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible ni para medicinas: llegan como

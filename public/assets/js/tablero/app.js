@@ -7,6 +7,8 @@ import { avances } from './avances.js';
 import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
+import { cortesDeAgua } from './cortes.js';
+import { geografia } from './cortes-geo.js';
 import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
@@ -35,7 +37,7 @@ const c = consultor({
   pide: (etag) => fetch(`${API}estado`, { headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
-  avisa: dibuja,
+  avisa: (e) => { dibuja(e); pideMapa(); },
 });
 const ayer = deAyer({
   pide: () => fetch(`${API}ayer`, { credentials: 'same-origin' }),
@@ -47,6 +49,9 @@ const propios = avances({
   avisa: () => dibuja(c.estado()),
 });
 const banda = cinta({ raiz: $('#cinta') });
+/** El detalle de «Agua»: qué pestaña se mira y los límites de su mapa. */
+const limites = geografia({ avisa: () => repinta('agua') });
+let pestanaAgua = 'resumen';
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const ahora = () => Date.now() + c.estado().desfase;
 
@@ -185,7 +190,7 @@ const LISTAS = {
 /** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo}. */
 function tema(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanaAgua, geo: limites.datos }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -202,6 +207,29 @@ function detalleBloque(id, b) {
 }
 
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo); };
+
+/** Vuelve a dibujar un tema donde se esté mirando, la ventana o su subpestaña, sin mover el foco de su botón. */
+function repinta(id) {
+  if (!vista) return;
+  const ventana = $('#detalle');
+  if (!ventana.open) { dibuja(c.estado()); return; }
+  if (!ventana.querySelector(`[data-${id}]`)) return;
+  const marca = document.activeElement?.dataset[id];
+  abreTema(id);
+  if (marca) ventana.querySelector(`[data-${id}="${marca}"]`)?.focus();
+}
+
+/** Los límites del mapa se piden al abrir su pestaña y, si no llegaron, otra vez en cada vuelta. */
+function pideMapa() {
+  const agua = vista?.filas.find((f) => f.id === 'agua'), cortes = pestanaAgua === 'mapa' && agua && cortesDeAgua(agua.lista, vista.t);
+  if (cortes) limites.para(cortes.curso);
+}
+
+function cambiaAgua(pestana) {
+  pestanaAgua = pestana;
+  repinta('agua');
+  pideMapa();
+}
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
@@ -223,6 +251,7 @@ async function salir() {
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   dimension: abreTema,
+  agua: cambiaAgua,
   alerta: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),

@@ -1,0 +1,131 @@
+// Los cortes de agua uno por uno: leer su texto, sumarlos por zona, y dibujar el mapa y el horario.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { ademas, conAlgo, corteDe, cortesDeAgua, momento } from '../../../public/assets/js/tablero/cortes.js';
+import { caja, geografia, mapas, provincias, separa } from '../../../public/assets/js/tablero/cortes-geo.js';
+import { afuera, alertasRojas } from '../../../public/assets/js/tablero/modelo1.js';
+import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+
+const AHORA = Date.parse('2026-12-27T21:49:00Z'); // 16:49 en Lima
+const CON_HORAS = { rojo: '42 horas seguidas', naranja: '7,5 horas seguidas', amarillo: '7 horas seguidas', verde: '3 horas seguidas' };
+const nivel = (color, texto = CON_HORAS[color]) => (color ? { rango: null, texto, escala: 'equipo', original: color } : null);
+const distrito = (codigo, nombre) => ({ nivel: 'distrito', codigo, nombre });
+const base = { dimension: 'agua', unidad: 'conexiones', fuente: 'f', denominador: null, estado: 'vigente', motivo: null, anterior: null, enlace: null };
+const corte = (id, ambito, valor, color, { desde = '2026-12-27T14:00:00Z', vuelve = '27/12 22:00', tipo = 'imprevista', causa = 'fuga en conexión', calle = '' } = {}) => ({
+  ...base, id: `corte-${tipo === 'imprevista' ? 'imprevisto' : 'programado'}:${id}`, ambito, valor, nivel: nivel(color), datosHasta: desde,
+  nombre: `Tipo: ${tipo}. Servicio: agua potable. Motivo: ${causa}. SEDAPAL, Comas. Reposición prevista: ${vuelve}${calle ? `. Dirección: ${calle}` : ''}`,
+});
+const cuenta = (codigo, valor, nombre = 'Perú') => ({ ...base, id: `agua-cortes:${codigo}`, unidad: 'cortes', nombre: 'Cortes de agua en curso', ambito: { nivel: codigo === 'PE' ? 'nacional' : 'departamento', codigo, nombre }, valor, nivel: null, datosHasta: '2026-12-27T21:01:00Z' });
+const imprevistos = (codigo, valor, nombre = 'Perú') => ({ ...cuenta(codigo, valor, nombre), id: `agua-imprevistos:${codigo}` });
+const docs = (...indicadores) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-27T21:48:00Z', fuentes: [{ id: 'f', clase: 'reporte', institucion: 'SUNASS', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores } });
+const agua = (...l) => afuera(docs(...l), AHORA).find((f) => f.id === 'agua');
+
+const ATE = corte('1', distrito('150103', 'Ate (Lima)'), 31823, 'rojo');
+const MALA1 = corte('2', distrito('150509', 'Mala (Cañete, Lima)'), 671, 'rojo', { vuelve: '30/12 18:00', causa: 'falla de bomba o pozo' });
+const MALA2 = corte('3', distrito('150509', 'Mala (Cañete, Lima)'), 546, 'rojo', { vuelve: '27/12 19:00', causa: 'falla de bomba o pozo' });
+const MOLINA = corte('4', distrito('150114', 'La Molina (Lima)'), 3865, 'naranja');
+const CRUZ = corte('5', distrito('240103', 'La Cruz (Tumbes)'), null, 'rojo');
+const TODOS = [cuenta('PE', 5), cuenta('15', 4, 'Lima'), cuenta('20', 0, 'Piura'), imprevistos('PE', 5), imprevistos('15', 4, 'Lima'), ATE, MALA1, MALA2, MOLINA, CRUZ];
+
+test('de un corte se leen causa, empresa, dirección y horas; el año se deduce, también al pasar a enero', () => {
+  const c = corteDe({ ...corte('9', distrito('150504', 'Cerro Azul (Cañete, Lima)'), 301, 'rojo', { desde: '2026-12-11T17:00:00Z', vuelve: '11/01 18:00', causa: 'trabajos de mejoramiento/rehabilitación', calle: 'AV. X. 3. MZ B' }), familia: 'corte-imprevisto' });
+  assert.deepEqual([c.distrito, c.dentro, c.causa, c.empresa, c.direccion, c.rango, c.seguidas], ['Cerro Azul', 'Cañete, Lima', 'trabajos de mejoramiento/rehabilitación', 'SEDAPAL, Comas', 'AV. X. 3. MZ B', 3, 42]);
+  assert.equal(new Date(c.fin).toISOString(), '2027-01-11T23:00:00.000Z');
+  assert.equal(corteDe({ ...ATE, familia: 'corte-imprevisto', nombre: 'Corte en Ate' }), null);
+});
+
+test('el texto que escribe el robot es el que se lee aquí', () => {
+  const py = ['ext_sunass.py', 'ext_sunass_detalle.py'].map((f) => readFileSync(new URL(`../../enso/tablero/${f}`, import.meta.url), 'utf8')).join('');
+  for (const trozo of ['Tipo: {', '. Servicio: ', '. Motivo: {', 'Empieza: {empieza:%d/%m %H:%M}. Reposición prevista: {vuelve:%d/%m %H:%M}', 'Reposición prevista: {fin:%d/%m %H:%M}', '. Dirección: {']) assert.ok(py.includes(trozo), trozo);
+});
+
+test('las cifras suman por zona, y dos cortes de un distrito van en una línea con la última hora de retorno', () => {
+  const v = cortesDeAgua(agua(...TODOS).lista, AHORA);
+  assert.deepEqual([v.curso.length, v.rojos, v.conexiones, v.sinCifra], [5, 4, 31823 + 671 + 546 + 3865, 1]);
+  assert.deepEqual(v.zonas.map((z) => [z.nombre, z.cortes, z.conexiones]), [['Lima Metropolitana', 2, 35688], ['Cañete, Lima', 2, 1217], ['Tumbes', 1, 0]]);
+  const [mala] = v.zonas[1].lineas;
+  assert.deepEqual([mala.cuantos, mala.conexiones, mala.causas, momento(mala.fin, AHORA)], [2, 1217, ['falla de bomba o pozo'], 'mié 30 18:00']);
+});
+
+test('un corte que pasó su hora prevista ya no se muestra en curso', () => {
+  assert.deepEqual(cortesDeAgua(agua(...TODOS).lista, Date.parse('2026-12-28T00:30:00Z')).curso.map((c) => c.id).includes('corte-imprevisto:3'), false);
+});
+
+test('un corte sin distrito se cuenta y se dice', () => {
+  const sin = corte('6', { nivel: 'departamento', codigo: '08', nombre: 'Cusco' }, null, null);
+  const dice = detalleDimension(agua(...TODOS, sin), AHORA).toString();
+  assert.match(dice, /1 todavía no tiene su distrito/);
+  assert.match(dice, /Distrito por confirmar/);
+});
+
+test('la vista no repite «Perú» ni lista departamentos en cero', () => {
+  for (const pestana of ['resumen', 'mapa']) {
+    const dice = detalleDimension(agua(...TODOS), AHORA, { pestana, geo: {} }).toString();
+    assert.doesNotMatch(dice, /Perú|Piura/);
+    assert.match(dice, /5 cortes en curso dejan 36[.\s\u00a0\u202f]?905 conexiones/);
+  }
+});
+
+test('sin el detalle de los cortes queda la tabla, también sin ceros ni «Perú»', () => {
+  const dice = detalleDimension(agua(cuenta('PE', 4), cuenta('15', 4, 'Lima'), cuenta('20', 0, 'Piura')), AHORA).toString();
+  assert.match(dice, /tb-tabla/);
+  assert.match(dice, /Todo el país/);
+  assert.doesNotMatch(dice, /Perú|Piura/);
+});
+
+test('sin cortes se dice, no se deja vacío; y lo anotado a mano no se pierde', () => {
+  assert.match(detalleDimension(agua(cuenta('PE', 0)), AHORA).toString(), /Ningún corte de agua en curso/);
+  const mano = { ...cuenta('20', 3, 'Piura'), id: 'otro:20', familia: 'otro' };
+  assert.deepEqual(ademas([...TODOS.map((i) => ({ ...i, familia: i.id.split(':')[0] })), mano]).map((i) => i.id), ['otro:20']);
+  assert.equal(conAlgo([cuenta('20', 0, 'Piura')]).length, 0);
+});
+
+test('la fila de «Afuera» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {
+  const suave = corte('7', distrito('150114', 'La Molina (Lima)'), 10, 'naranja', { calle: 'CALLE 5' });
+  assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), suave).chip, 'r2');
+  assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 1), { ...suave, nivel: null }).chip, 'r3', 'sin sus horas, rojo');
+  assert.deepEqual(alertasRojas(afuera(docs(cuenta('PE', 1), imprevistos('PE', 1), suave), AHORA)), []);
+  const rojo = alertasRojas(afuera(docs(...TODOS, { ...ATE, nombre: `${ATE.nombre}. Dirección: CALLE 5` }), AHORA));
+  assert.ok(rojo.some((a) => a.texto.startsWith('Ate (Lima): Servicio: agua potable')) && rojo.every((a) => !a.texto.includes('CALLE') && !a.texto.includes('La Molina')));
+});
+
+test('los anunciados van aparte, del mayor al menor, y no cuentan como en curso', () => {
+  const an = (id, valor) => ({ ...corte(id, distrito('080101', 'Cusco (Cusco)'), valor, 'rojo'), id: `corte-anunciado:${id}`, datosHasta: '2026-12-27T21:01:00Z', nombre: 'Tipo: programada. Servicio: agua potable. Motivo: ejecución de empalme. SEDACUSCO. Empieza: 28/12 09:00. Reposición prevista: 28/12 20:00' });
+  const v = cortesDeAgua(agua(...TODOS, an('8', 100), an('9', 16000), { ...cuenta('PE', 41), id: 'cortes-anunciados:PE' }).lista, AHORA);
+  assert.deepEqual([v.curso.length, v.cuantosAnunciados, v.anunciados.map((c) => c.conexiones), momento(v.anunciados[0].inicio, AHORA)], [5, 41, [16000, 100], 'mañana 09:00']);
+});
+
+// --- El mapa ------------------------------------------------------------------------------------------------------
+
+const lee = (ruta) => JSON.parse(readFileSync(new URL(`../../../public/${ruta}`, import.meta.url), 'utf8'));
+
+test('la caja de un trazo relativo suma sus pasos', () => {
+  assert.deepEqual(caja(['M10 20l5 0 0 5 -10 0zM100 100l1 1z']), { x: 5, y: 20, ancho: 96, alto: 81 });
+});
+
+test('cada distrito con corte se pinta con su color, y solo se acerca donde hay más de uno', () => {
+  const { curso } = cortesDeAgua(agua(...TODOS).lista, AHORA);
+  assert.deepEqual(provincias(curso).map(([c]) => c), ['1501']);
+  const [pais, lima] = mapas({ pais: lee('assets/peru-map.json'), distritos: { 15: lee('assets/distritos/15.json').districts } }, curso);
+  assert.deepEqual(pais.nombres.map((x) => x.texto).sort(), ['Lima: 4', 'Tumbes: 1']);
+  assert.deepEqual(lima.zonas.filter((z) => z.rango !== undefined).map((z) => z.rango).sort(), [2, 3]);
+  for (const x of lima.nombres) assert.ok(x.x > lima.marco.x && x.x < lima.marco.x + lima.marco.ancho && x.y > lima.marco.y && x.y < lima.marco.y + lima.marco.alto, x.texto);
+});
+
+test('dos nombres en el mismo punto se separan una línea', () => {
+  const [a, b] = separa([{ texto: 'Ate', x: 5, y: 5 }, { texto: 'Lima', x: 5, y: 5 }], 10, { x: 0, ancho: 100 });
+  assert.ok(b.y - a.y >= 10);
+});
+
+test('los límites se piden una vez; si no llegan se dice y se vuelven a pedir', async () => {
+  const { curso } = cortesDeAgua(agua(...TODOS).lista, AHORA), pedidos = [];
+  let falla = true;
+  const g = geografia({ avisa: () => {}, pide: async (r) => { pedidos.push(r); if (falla) throw new Error('x'); return r.includes('peru') ? { a: 1 } : { districts: {} }; } });
+  await g.para(curso);
+  assert.equal(g.datos.falla, true);
+  falla = false;
+  await g.para(curso);
+  await g.para(curso);
+  assert.deepEqual([g.datos.falla, pedidos.length], [false, 4]);
+});

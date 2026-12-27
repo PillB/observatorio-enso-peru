@@ -1,0 +1,95 @@
+// El detalle de «Agua», en dos pestañas: el resumen por zonas, y el mapa con el horario. Solo dibuja; qué dice lo decide
+// cortes.js y el mapa lo calcula cortes-geo.js.
+import { html } from '../lib/dom.js';
+import { fmtNumber } from '../lib/format.js';
+import { COLORES, momento } from './cortes.js';
+import { mapas } from './cortes-geo.js';
+import { chip, hora } from './piezas.js';
+import { DIA, diaLima, diaSemana, ms } from './tiempo.js';
+
+const color = (rango) => chip(`r${rango}`, COLORES[rango]);
+const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
+const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
+
+// --- Resumen ------------------------------------------------------------------------------------------------------
+
+const dato = (grande, texto, nota) => html`<li class="tb-dato"><b>${grande}</b> <strong>${texto}</strong> <span>${nota}</span></li>`;
+
+const datos = (v, ahora) => html`<ul class="tb-datos">
+  ${dato(fmtNumber(v.rojos), v.rojos === 1 ? 'corte en rojo' : 'cortes en rojo', 'más de 8 horas seguidas')}
+  ${v.mayor ? dato(fmtNumber(v.mayor.conexiones), `conexiones en ${v.mayor.distrito}`, `el corte más grande; vuelve ${momento(v.mayor.fin, ahora)}`) : ''}
+  ${v.largo ? dato(v.largo.seguidas >= 48 ? `${Math.round(v.largo.seguidas / 24)} días` : `${fmtNumber(v.largo.seguidas, 1)} h`, `en ${v.largo.distrito}`, `el más largo, con lo anunciado; vuelve ${momento(v.largo.fin, ahora)}`) : ''}
+  ${v.cuantosAnunciados === null ? '' : dato(fmtNumber(v.cuantosAnunciados), 'cortes anunciados', 'empiezan en los próximos 4 días')}</ul>`;
+
+const barra = (valor, mayor, rango) => html`<svg class="tb-barra" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="tb-z${rango}" width="${Math.max(2, Math.round(100 * valor / mayor))}" height="8"/></svg>`;
+
+const linea = (mayor, ahora) => (l) => html`<li>${color(l.rango)}<span><strong>${l.distrito}</strong>${l.cuantos > 1 ? ` (${l.cuantos} cortes)` : ''}<span class="tb-linea">${mayuscula(l.causas.join('; '))}. <span class="tb-junto">Vuelve ${momento(l.fin, ahora)}</span></span></span>${barra(l.conexiones, mayor, l.rango)}<b>${l.conexiones ? fmtNumber(l.conexiones) : 'sin dato'}</b></li>`;
+
+const zona = (mayor, ahora) => (z) => html`<section class="tb-zona"><h3>${z.nombre} <span class="tb-nota">${n(z.cortes, 'corte', 'cortes')} · ${n(z.conexiones, 'conexión', 'conexiones')}</span></h3><ul>${z.lineas.map(linea(mayor, ahora))}</ul></section>`;
+
+const anunciado = (ahora) => (c) => html`<li>${color(c.rango)}<span><strong>${c.distrito}</strong>${c.dentro && c.dentro !== c.distrito ? html` <span class="tb-fuente">${c.dentro}</span>` : ''}<span class="tb-linea">${mayuscula(momento(c.inicio, ahora))} a ${momento(c.fin, ahora)}. ${mayuscula(c.causa)}</span></span><b>${cifra(c.conexiones)}</b></li>`;
+
+function resumen(v, ahora) {
+  const mayor = Math.max(1, ...v.zonas.flatMap((z) => z.lineas.map((l) => l.conexiones)));
+  return html`${datos(v, ahora)}<div class="tb-zonas-agua">${v.zonas.map(zona(mayor, ahora))}
+    ${v.anunciados.length ? html`<section class="tb-zona tb-vienen"><h3>Lo que viene <span class="tb-nota">los anunciados más grandes, en conexiones</span></h3><ul>${v.anunciados.map(anunciado(ahora))}</ul></section>` : ''}</div>`;
+}
+
+// --- Mapa y horario -----------------------------------------------------------------------------------------------
+
+const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}">${m.titulo ? html`<figcaption>${m.titulo}</figcaption>` : ''}
+  <svg viewBox="${m.marco.x} ${m.marco.y} ${m.marco.ancho} ${m.marco.alto}" role="img" aria-label="${m.titulo || 'Departamentos'}: ${m.nombres.map((x) => x.texto).join(', ')}">
+  ${m.zonas.map((z) => html`<path d="${z.d}" class="${z.rango === undefined ? 'tb-z' : `tb-z${z.rango}`}"/>`)}
+  ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
+
+const LEYENDA = [[3, 'más de 8 horas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso']];
+
+/** Días que abarca el horario, desde las 00:00 de hoy. */
+const DIAS = 3;
+const VENTANA = DIAS * DIA;
+const pct = (x) => `${Math.round(1000 * x) / 10}%`;
+
+function franja(c, desde, ahora) {
+  const a = Math.max(0, (c.inicio - desde) / VENTANA), b = Math.min(1, (c.fin - desde) / VENTANA), aqui = pct((ahora - desde) / VENTANA);
+  return html`<svg class="tb-franja-hora" aria-hidden="true"><line x1="${aqui}" x2="${aqui}" y1="0" y2="100%"/><rect class="tb-z${c.rango}" x="${pct(a)}" width="${pct(Math.max(0.005, b - a))}" y="4" height="12" rx="4"/>
+    ${c.inicio < desde ? html`<text x="0.5%" y="14">◂</text>` : ''}${c.fin > desde + VENTANA ? html`<text x="99.5%" y="14" text-anchor="end">▸</text>` : ''}</svg>`;
+}
+
+const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}` : ''}</span></td><td><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
+
+function horario(v, ahora) {
+  const desde = ms(`${diaLima(ahora)}T00:00:00-05:00`);
+  const dias = Array.from({ length: DIAS }, (_, k) => html`<text x="${pct(k / DIAS)}" y="13">${['hoy', 'mañana'][k] || diaSemana(diaLima(desde + k * DIA))}</text>`);
+  return html`<table class="tb-tabla tb-horario"><thead><tr><th scope="col">Nivel</th><th scope="col">Distrito</th><th scope="col"><span class="visually-hidden">Horario</span><svg class="tb-franja-hora" aria-hidden="true">${dias}</svg></th><th scope="col">Conexiones</th><th scope="col">Vuelve</th></tr></thead><tbody>${v.curso.map(fila(desde, ahora))}</tbody></table>`;
+}
+
+function conMapa(v, geo, ahora) {
+  const hechos = mapas(geo, v.curso);
+  return html`<div class="tb-mapa-hora"><div class="tb-mapas">${hechos.length ? hechos.map(mapa) : html`<p>${geo.falla ? 'El mapa no llegó. Se vuelve a pedir en un minuto; el horario no depende de él.' : 'Cargando el mapa…'}</p>`}
+    <ul class="tb-leyenda">${LEYENDA.map(([r, texto]) => html`<li>${color(r)} ${texto}</li>`)}</ul></div>${horario(v, ahora)}</div>`;
+}
+
+// --- Las dos pestañas ---------------------------------------------------------------------------------------------
+
+export const PESTANAS = [['resumen', 'Resumen'], ['mapa', 'Mapa y horario']];
+
+function frase(v) {
+  if (!v.curso.length) return 'Ningún corte de agua en curso en el registro';
+  const total = v.conexiones ? (v.curso.length === 1 ? ` deja ${n(v.conexiones, 'conexión', 'conexiones')} sin servicio` : ` dejan ${n(v.conexiones, 'conexión', 'conexiones')} sin servicio`) : '';
+  return `${n(v.curso.length, 'corte en curso', 'cortes en curso')}${total}`;
+}
+
+const cuantosImprevistos = ({ curso, imprevistos }) => (imprevistos === curso.length ? 'Todos son imprevistos' : `${fmtNumber(imprevistos)} de ${fmtNumber(curso.length)} son imprevistos`);
+
+function notas(v) {
+  const sin = v.curso.filter((c) => !c.preciso).length;
+  return [v.curso.length ? cuantosImprevistos(v) : '', sin ? `${n(sin, 'todavía no tiene', 'todavía no tienen')} su distrito` : '', v.sinCifra ? `${n(v.sinCifra, 'no tiene', 'no tienen')} una cifra de conexiones confiable` : ''].filter(Boolean).join('; ');
+}
+
+export function vistaCortes(v, ahora, { pestana = 'resumen', geo = {} } = {}) {
+  return html`<div class="tb-agua"><div class="tb-agua-cab"><p><strong>${frase(v)}</strong>${notas(v) ? html` <span class="tb-linea">${notas(v)}.</span>` : ''}</p>
+    <div class="tb-pestanas" role="group" aria-label="Vista de los cortes">${PESTANAS.map(([id, texto]) => html`<button type="button" class="tb-btn" data-agua="${id}" aria-pressed="${String(id === pestana)}">${texto}</button>`)}</div></div>
+    ${pestana === 'mapa' ? conMapa(v, geo, ahora) : resumen(v, ahora)}
+    <p class="tb-nota">Fuente: registro de interrupciones de la SUNASS, ${hora(v.hora, ahora)}. El retorno es el que anuncia la empresa: no confirma que el agua volvió. Una conexión no es una persona. El color es un acuerdo del equipo, no un nivel oficial. El registro cuenta al Callao dentro de Lima.</p></div>`;
+}

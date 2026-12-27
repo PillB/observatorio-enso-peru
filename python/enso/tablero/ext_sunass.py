@@ -4,7 +4,8 @@ Cada empresa de agua anota ahí sus cortes, programados e imprevistos, con la ho
 corte cuenta como «en curso» entre su inicio y esa hora **prevista**: el registro no confirma que el agua haya vuelto.
 
 De cada corte en curso se dice su tipo de interrupción y el servicio afectado, que es lo que decide qué hacer: uno
-programado se avisó antes y uno imprevisto no. El registro no trae la provincia: da la oficina, la empresa y su zonal.
+programado se avisó antes y uno imprevisto no. El registro no trae la provincia: da la oficina, la empresa y su zonal. El
+distrito, las conexiones y las horas seguidas los agrega ``ext_sunass_detalle``.
 
 La búsqueda es un formulario público, sin sesión ni verificación. El último mes pesa 12 MB y tarda 21 s, así que solo se
 pide entero una vez al día; en las demás corridas se piden los tres últimos días (1 MB) y se conservan los cortes más
@@ -19,6 +20,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Optional
 
 from ..textnorm import fold
+from . import ext_sunass_detalle as detalle
 from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
                        HORAS_HECHO, de_esta_corrida, desde_iso, enviar, horas, hueco, indicador, iso)
 
@@ -86,6 +88,17 @@ def _empresa(eps: str, zonal: str) -> str:
     return eps if not zonal or zonal == eps else f"{eps}, {zonal if len(zonal) < 4 else zonal.title()}"
 
 
+#: Las dos horas previstas difieren en una o dos horas. Más que esto es un mes o un día mal escrito: el corte 079643 decía
+#: 28/12/26 en una y 28/01/27 en la otra.
+DISTAN = timedelta(days=3)
+
+
+def _fin(inicio: datetime, *previstas: datetime) -> datetime:
+    """La más tardía de las dos horas previstas o, si una está mal escrita, la más temprana que siga al inicio."""
+    posibles = [p for p in previstas if p > inicio] or list(previstas)
+    return min(posibles) if max(posibles) - min(posibles) > DISTAN else max(posibles)
+
+
 def _corte(celdas: list[str]) -> Optional[dict]:
     """Un corte, o ``None`` si está anulado."""
     if len(celdas) != 18:
@@ -95,9 +108,9 @@ def _corte(celdas: list[str]) -> Optional[dict]:
         raise FuenteCaida(f"un corte trae un estado o servicio desconocido, o un tipo de interrupción desconocido: {[celdas[i][:20] for i in (6, 12, 13)]}")
     if estado == "anulado":
         return None
-    # Las dos horas previstas no siempre coinciden: vale la más tardía.
-    return {"dep": _departamento(celdas[3]), "inicio": iso(_hora(celdas[9])),
-            "fin": iso(max(_hora(celdas[10]), _hora(celdas[11]))), "anotado": iso(_hora(celdas[7], "%d/%m/%y %H:%M:%S")),
+    inicio = _hora(celdas[9])
+    return {"dep": _departamento(celdas[3]), "inicio": iso(inicio),
+            "fin": iso(_fin(inicio, _hora(celdas[10]), _hora(celdas[11]))), "anotado": iso(_hora(celdas[7], "%d/%m/%y %H:%M:%S")),
             "tipo": tipo, "servicio": servicio, "motivo": celdas[14].lower(), "empresa": _empresa(celdas[4], celdas[5])}
 
 
@@ -204,9 +217,20 @@ def cortes_de_agua(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or "Según la hora de reposición que prevé cada empresa, sin confirmar", dichos)
 
 
+def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
+    """La tabla con el distrito de cada corte. Si no llega, los cortes se listan igual, solo con su departamento."""
+    try:
+        return detalle.tabla(ctx.pedir(detalle.CLAVE, detalle.CSV)), []
+    except FuenteCaida as exc:
+        return {}, [("tablero-fuente-caida", f"no llegó el detalle por distrito de los cortes: {exc}")]
+
+
 def uno_por_uno(ctx: Contexto) -> Lectura:
     en_curso, hasta = de_esta_corrida(ctx, "sunass", "el registro de cortes")
-    return Lectura([_uno(k, c) for k, c in sorted(en_curso.items())], hasta, detalle="La hora es la de inicio del corte")
+    fichas, dichos = _fichas(ctx)
+    cortes = [detalle.agrega(_uno(k, c), c, fichas.get(k)) for k, c in sorted(en_curso.items())]
+    futuros = detalle.anunciados(fichas, DETALLE, ctx.ahora, hasta) if fichas else []
+    return Lectura([*cortes, *futuros], hasta, detalle="La hora es la de inicio del corte", avisos=dichos)
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(SUNASS, cortes_de_agua), (DETALLE, uno_por_uno)]

@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Los cortes de agua por distrito, con mapa y horario
+
+Encargo del equipo: el detalle de «Agua» era una lista de departamentos, casi todos en cero, y no decía nada. Se pidió un resumen por
+zonas y, en otra pestaña, el mapa con el horario. El equipo eligió entre tres maquetas con datos reales.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el hueco leído como cero: un corte sin ficha no tiene cero conexiones | `test_un_corte_que_todavia_no_esta_en_la_tabla_queda_con_su_departamento` |
+| R1 | Meta: de cada corte, dónde, qué pasó, a cuántas conexiones toca y cuándo vuelve, sin filas en cero | «la vista no repite «Perú» ni lista departamentos en cero» en `tablero-cortes.test.mjs` |
+| R2 | La lista de la SUNASS no da el distrito; las fichas sí, y ya están en la rama `data-cortes-agua`. El 27 a las 17:10 los 13 cortes en curso figuraban en ella | `test_tablero_cortes_detalle.py`, con la tabla real del 24 |
+| R3 | Agregar campos al contrato obligaba a cambiar la ingesta: la causa y la hora de retorno se leen del nombre | T127 |
+| R4 | Objeciones a leer un texto y a depender de una tabla que se escribe una vez al día | T127 y T128 |
+| R5 | `ext_sunass_detalle.py`, `cortes.js`, `cortes-geo.js`, `cortes-vista.js` | `test_el_detalle_de_agua_tiene_resumen_y_mapa` en Chromium |
+| R6 | El corte 079643 de Socabaya decía volver el 28/12/26 en una columna y el 28/01/27 en la otra: salía con 770 horas. Vale la más temprana si distan más de tres días | `test_una_hora_prevista_con_el_mes_mal_escrito_no_alarga_el_corte` |
+| R7 | En el teléfono las cifras quedaban cortadas por la barra: ahí no se dibuja | `test_el_detalle_de_agua_tiene_resumen_y_mapa`, a 390 px |
+| R8 | El color cambió de regla: antes todo imprevisto iba en rojo; ahora manda la duración seguida y la densidad, y el imprevisto solo si no se conocen sus horas | «la fila de «Afuera» lleva el color…» en `tablero-cortes.test.mjs` |
+
 ## 2026-12-27 · Vías cerradas y restringidas, con su kilómetro, distrito y departamento
 
 Encargo del equipo: clasificar cada vía bloqueada por tipo de interrupción, decir el lugar exacto y llevar el distrito y el departamento junto a cada alerta.

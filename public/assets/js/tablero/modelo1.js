@@ -267,6 +267,10 @@ function porVias(lista) {
     hora: suyas[0].datosHasta, de: cerradas.length ? pais : undefined, propio: true };
 }
 
+/** El color de los cortes imprevistos es el del más grave; sin sus horas, rojo. */
+const rangoDeCortes = (lista) => Math.max(1, ...eventosDe(lista, 'corte-imprevisto').map(colorPropio));
+const hayCortes = (lista) => eventosDe(lista, 'corte-imprevisto').length > 0;
+
 function rojoPropio(id, lista) {
   if (id === 'combustible') return emergencias(lista);
   const vias = id === 'transporte' && porVias(lista);
@@ -274,8 +278,8 @@ function rojoPropio(id, lista) {
   const [familia, frase] = PROPIO[id] || [];
   const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   if (!pais) return null;
-  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre);
-  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
+  const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre), rango = id === 'agua' && hayCortes(lista) ? rangoDeCortes(lista) : 3;
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
 }
 
 /** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
@@ -396,7 +400,7 @@ function resumenPropio(f) {
   return [{ tema: f.id, titulo: f.titulo, texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
 }
 
-const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.ambito.nombre}: ${i.nombre}`, hora: i.datosHasta });
+const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '').replace(/\. Dirección: .*$/, '')}` : `${i.ambito.nombre}: ${i.nombre}`, hora: i.datosHasta });
 
 /** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos, las vías nacionales cortadas y las
  * emergencias de suministro de combustible o gas. */

@@ -21,6 +21,8 @@ def _ctx(respuestas: dict, ahora: str = AHORA, estado: dict | None = None):
     ctx = contexto(ahora, estado={} if estado is None else estado)
 
     def pedir(clave, _url):
+        if clave not in respuestas:
+            raise FuenteCaida(f"sin respuesta archivada para {clave}")
         r = respuestas[clave]
         return r if isinstance(r, bytes) else r.encode()
     ctx.pedir = pedir

@@ -3,6 +3,8 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { PALABRA, cifra, delGrupo } from './modelo1.js';
+import { ademas, conAlgo, cortesDeAgua } from './cortes.js';
+import { vistaCortes } from './cortes-vista.js';
 import { mirar } from './mirar.js';
 import { colorPropio, esEvento, ordena } from './reciente.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
@@ -137,10 +139,19 @@ function plegado(resto) {
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
 
-const ACUERDO = { agua: 'todo corte imprevisto', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
+const ACUERDO = { agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
 
-/** De una dimensión a sus lugares, su fuente y su enlace. */
-export function detalleDimension(fila, ahora) {
+/** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común, sin los que están en cero. */
+function detalleAgua(fila, ahora, vista) {
+  const cortes = cortesDeAgua(fila.lista, ahora), otros = cortes ? ademas(fila.lista) : conAlgo(fila.lista);
+  if (!cortes) return comun({ ...fila, lista: otros }, ahora);
+  return html`${vistaCortes(cortes, ahora, vista)}${otros.length ? html`<h3>Además</h3>` : ''}${otros.length || fila.antiguos?.length ? comun({ ...fila, lista: otros }, ahora) : mirar(fila.id)}`;
+}
+
+/** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa de cortes. */
+export const detalleDimension = (fila, ahora, vista) => (fila.id === 'agua' ? detalleAgua(fila, ahora, vista) : comun(fila, ahora));
+
+function comun(fila, ahora) {
   const { antiguos = [] } = fila;
   if (!fila.lista.length && !antiguos.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
   const lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';

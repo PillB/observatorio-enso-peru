@@ -37,7 +37,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
-| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones, la dirección y las horas seguidas salen de `cortes_sunass.csv`, en la rama `data-cortes-agua` |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días) |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
@@ -97,7 +97,10 @@ Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
 un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
-responde, no se muestra ninguno. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
+responde, no se muestra ninguno. La lista de la SUNASS da departamento, empresa y oficina zonal, **no provincia**: el
+distrito está en la ficha de cada corte, y lo agrega `ext_sunass_detalle` desde la rama `data-cortes-agua`. Esa tabla se escribe una vez al día si el
+equipo que la hace está encendido; un corte que aún no está en ella sale con su departamento y la pantalla lo dice. Las dos horas de reposición que
+trae el registro difieren poco y vale la más tardía; si distan más de tres días, una está mal escrita y vale la más temprana.
 Los cortes del último mes (al 25 de diciembre de 2026) fueron imprevistos en 7 de cada 10 casos: 969 de 1 374.
 
 El reporte mensual de conflictos sale con uno o dos meses de atraso, así que un conflicto nuevo no se ve en él. Las notas diarias

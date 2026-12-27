@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 from enso.tablero import externo
-from enso.tablero.ext_base import Contexto, desde_iso, pedir_de
+from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
 from test_geo_console import _need_node
 from tools import tablero_mapa_ejemplo
 
@@ -353,6 +353,52 @@ def test_un_aviso_nacional_muestra_primero_lo_peor_y_guarda_el_resto(abre):
     assert visibles.first.get_attribute("data-id") == "aviso-lluvia:20"
     page.click("[data-pantalla='3'] summary")
     assert visibles.count() == 101
+
+
+def _cortes() -> dict:
+    """Tres cortes con su ficha y uno sin ella, sobre el documento de ejemplo."""
+    docs = copy.deepcopy(EJEMPLOS)
+    otros = [i for i in docs["externo"]["indicadores"] if i["dimension"] != "agua"]
+    base = {**otros[0], "dimension": "agua", "nivel": None, "denominador": None, "anterior": None, "enlace": None, "motivo": None, "estado": "vigente", "unidad": "conexiones"}
+    dia = f"{AHORA.astimezone(LIMA):%d/%m}"
+    texto = f"Tipo: imprevista. Servicio: agua potable. Motivo: rotura de tubería de agua potable. SEDAPAL, Comas. Reposición prevista: {dia} 23:55. Dirección: AV. DE EJEMPLO 123"
+    rojo = {"rango": None, "texto": "15,9 horas seguidas", "escala": "equipo", "original": "rojo"}
+    lugares = [("150103", "Ate (Lima)", 31823), ("150114", "La Molina (Lima)", 3865), ("240103", "La Cruz (Tumbes)", 4515)]
+    cortes = [{**base, "id": f"corte-imprevisto:{c}", "nombre": texto, "valor": v, "nivel": rojo, "ambito": {"nivel": "distrito", "codigo": c, "nombre": n}} for c, n, v in lugares]
+    sin = {**cortes[0], "id": "corte-imprevisto:9", "valor": None, "nivel": None, "ambito": {"nivel": "departamento", "codigo": "08", "nombre": "Cusco"}}
+    cuenta = {**base, "id": "agua-cortes:PE", "nombre": "Cortes de agua en curso", "unidad": "cortes", "valor": 4, "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}}
+    docs["externo"]["indicadores"] = [*otros, *cortes, sin, cuenta]
+    return docs
+
+
+#: Texto que se sale de la caja del detalle o que otra caja recorta.
+CORTADO = """() => { const caja = document.querySelector('.tb-agua').getBoundingClientRect();
+  return [...document.querySelectorAll('.tb-agua *:not(.visually-hidden):not(svg *)')].filter((e) => e.getBoundingClientRect().right > caja.right + 1).map((e) => e.className || e.tagName).slice(0, 5); }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_el_detalle_de_agua_tiene_resumen_y_mapa(abre, ancho, alto):
+    page, _ = abre(_cortes(), "#/detalle/agua", ancho=ancho, alto=alto)
+    assert page.locator(".tb-zona h3").all_inner_texts()[0].startswith("Lima Metropolitana")
+    assert page.evaluate(CORTADO) == []
+    page.click("[data-agua=mapa]")
+    page.wait_for_selector(".tb-recuadro")
+    assert page.locator(".tb-recuadro path.tb-z3").count() == 2 and page.locator(".tb-pais path.tb-z3").count() == 3
+    assert page.locator(".tb-horario tbody tr").count() == 4
+    assert page.evaluate("document.activeElement.dataset.agua") == "mapa"
+    assert page.evaluate(CORTADO) == [] and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.browser
+def test_en_la_ventana_de_agua_tambien_se_cambia_de_pestana(abre):
+    page, _ = abre(_cortes())
+    page.click(".tb-hoja:not([hidden]) [data-dimension=agua]")
+    page.click("dialog [data-agua=mapa]")
+    page.wait_for_selector("dialog .tb-recuadro")
+    assert page.evaluate(CORTADO) == []
+    page.click("dialog [data-agua=resumen]")
+    assert page.locator("dialog .tb-zona").count() == 3 and page.locator("dialog .tb-recuadro").count() == 0
 
 
 # --- Todo en una vista ----------------------------------------------------------------------------------------------
