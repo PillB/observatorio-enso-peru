@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 (Lima) · CI #307: copia de pruebas autocontenida y arranque verificable
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `b69e4bbaea192`: tres workflows verdes; [recorridos](https://github.com/PillB/observatorio-enso-peru/actions/runs/52118783163/job/161158555751) 643 aprobados, uno falló, diez omitidos; kit macOS cancelado, sin registro de ejecución disponible. | La API en la copia de prueba termina por `ERR_MODULE_NOT_FOUND` del esquema de tormentas, luego Playwright ve conexión rechazada. |
+| R1 | Conservar el mismo servidor, contrato y prueba de navegador; completar solo la dependencia que la copia aislada omite. | El servidor real de pruebas debe dar HTTP 200 después de copiar los archivos. |
+| R2 | El contrato importado es un archivo del repositorio, no una fuente externa. Las otras pruebas con servidor apuntan al árbol completo; la copia aislada de `test_tablero_carga.py` necesita el archivo. | Importación ESM de `functions/_lib/tablero-tormentas-forma.js` y diagnóstico exacto de Node. |
+| R3 | Copiar el esquema (un solo archivo) frente a duplicar la definición o silenciar la prueba: se preserva la fuente única y el recorrido original. | Prototipo con la copia original: proceso sale 1. Copia corregida: HTTP 200. |
+| R4 | Falta de dependencia, programa ausente y puerto que nunca escucha: no se entrega dirección a Playwright. Un arranque normal sí responde. No se tocan cuentas, datos o configuración. | Prueba de programa ausente; ensayo local de proceso muerto y de timeout; stderr queda disponible. |
+| R5 | Cambio exclusivo de la copia de prueba y de su helper de arranque; no se altera lógica, prueba de campo nuevo ni CSS. | Diff y compilación Python. |
+| R6 | Prueba de copia rojo→verde, 72/72 Node de las cuatro suites de API/tormentas. Local sin Playwright/pytest, por lo que no se afirma que se ejecutó el navegador ni toda la suite. | Nuevo CI por SHA; la prueba existente mantiene sus aserciones. |
+| R7 | La nueva prueba de programa ausente comprueba el error explícito; no se añade un reintento ciego, ni un skip. | `test_servidor_no_entrega_direccion_si_no_puede_arrancar`. |
+| R8 | Pendiente CI completo y las revisiones de las puertas. No demuestra visto bueno humano ni autoriza publicación. | Expediente #307. |
+
 ## 2026-12-27 (Lima) · Ronda de revisión técnica y contrato de entrada de tormentas (#307)
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

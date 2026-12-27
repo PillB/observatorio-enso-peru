@@ -56,18 +56,29 @@ def servidor(raiz: Path, sitio: Path, cuentas: str):
     """La API y la consola de ``raiz`` sobre una base vacía. Da la dirección de la consola."""
     puerto = _free_port()
     proc = subprocess.Popen([_need_node(), str(raiz / "python" / "tests" / "js" / "dev-server.mjs"), "--site", str(sitio), "--port", str(puerto)],
-                            env=dict(os.environ, TABLERO_USERS=cuentas), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            env=dict(os.environ, TABLERO_USERS=cuentas), stdout=subprocess.DEVNULL)
     try:
         for _ in range(100):
+            if proc.poll() is not None:
+                raise RuntimeError(f"El servidor de prueba terminó antes de escuchar: código {proc.returncode}")
             try:
                 socket.create_connection(("127.0.0.1", puerto), 0.2).close()
                 break
             except OSError:
                 time.sleep(0.1)
+        else:
+            raise RuntimeError(f"El servidor de prueba no escuchó en el puerto {puerto}")
         yield f"http://localhost:{puerto}/admin/tablero.html"
     finally:
         proc.terminate()
         proc.wait(10)
+
+
+def test_servidor_no_entrega_direccion_si_no_puede_arrancar(tmp_path):
+    # Un servidor sin programa termina antes de escuchar. No esperar a que falle Playwright.
+    with pytest.raises(RuntimeError, match="terminó antes de escuchar"):
+        with servidor(tmp_path, tmp_path, "{}"):
+            pytest.fail("el servidor muerto entregó una dirección")
 
 
 @pytest.fixture
@@ -624,6 +635,10 @@ def test_un_campo_nuevo_en_la_tabla_se_ve_se_valida_y_se_guarda_sin_tocar_nada_m
     shutil.copytree(sitio, raiz / "public")
     shutil.copytree(ROOT / "functions", raiz / "functions")
     shutil.copytree(ROOT / "python" / "tests" / "js", raiz / "python" / "tests" / "js")
+    # La API importa el contrato público al arrancar; la copia aislada también lo necesita.
+    esquema = Path("docs/tablero/contrato/tormentas.schema.json")
+    (raiz / esquema).parent.mkdir(parents=True)
+    shutil.copy2(ROOT / esquema, raiz / esquema)
     campos = raiz / "public" / "admin" / "tablero-campos.js"
     antes = campos.read_text(encoding="utf-8")
     marca = "      entero('pendientes', 'Necesidades abiertas',"
