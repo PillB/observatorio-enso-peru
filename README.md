@@ -1,0 +1,21 @@
+# Cortes de agua potable (rama solo de datos)
+
+`cortes_sunass.csv` reúne los cortes de agua potable que publica la Sunass en su [registro de interrupciones](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html), con el lugar y la razón que da la ficha de cada corte. Lo escribe un flujo de n8n que corre solo cuando alguien lo pide. No está unido a `main` y no lleva código.
+
+Dirección para leerlo: `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-agua/cortes_sunass.csv`
+
+| Columna | Qué es |
+| --- | --- |
+| `codigo` | Código del corte en la Sunass. No se repite |
+| `ubigeo`, `departamento`, `provincia`, `distrito` | Lugar. Si el corte toca varios distritos, `ubigeo` es el de la provincia. Leer `ubigeo` como texto: puede empezar con cero |
+| `direccion` | Dirección que escribió la empresa; si no la puso, la localidad |
+| `inicio`, `retorno_previsto` | Hora de Lima. El retorno es el anunciado: no confirma que el agua volvió |
+| `tipo` | `imprevista` o `programada` |
+| `causa` | Razón del corte, en palabras uniformes |
+| `motivo` | Razón que marcó la empresa |
+| `causa_origen` | De dónde salió `causa`: `ficha`, `regla`, `modelo`, `agente` o `pendiente` (sin precisar todavía) |
+| `conexiones`, `cifra_dudosa` | Conexiones afectadas; no sumar las que llevan `si` en `cifra_dudosa` |
+| `horario_dudoso` | `si` cuando el inicio y el retorno son iguales |
+| `empresa`, `estado_registro` | Empresa de agua y estado del registro |
+
+Una celda vacía significa que no hay dato, no que sea cero.
