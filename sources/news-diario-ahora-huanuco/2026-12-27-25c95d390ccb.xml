@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Sun, 27 Dec 2026 21:33:48 GMT</lastBuildDate>
+    <pubDate>Sun, 27 Dec 2026 12:00:10 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Río Rímac supera el umbral amarillo tras lluvias en Lima</title>
+    <link>https://ahora.com.pe/nacional/rio-rimac-supera-umbral-amarillo-lluvias-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/rio-rimac-supera-umbral-amarillo-lluvias-lima</guid>
+    <pubDate>Sun, 27 Dec 2026 12:00:10 GMT</pubDate>
+    <description><![CDATA[El caudal del río Rímac alcanzó 82,67 m³/s en la estación hidrológica Chosica, superando el umbral amarillo de nivel moderado, según el Senamhi. Las lluvias de moderada a extrema intensidad seguirán en la costa centro y sur hasta el lunes 28 de diciembre. En Lurigancho-Chosica, dos equipos de maquinaria pesada fueron afectados por la corriente.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[umbral amarillo]]></category>
+    <category><![CDATA[Lurigancho-Chosica]]></category>
+    <category><![CDATA[lluvias en Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/711ca3773a64.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/711ca3773a64.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/711ca3773a64.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>PSG contacta a la Juventus por Kenan Yildiz y valora ofrecer 80 millones</title>
+    <link>https://ahora.com.pe/mundo/psg-contacta-juventus-kenan-yildiz</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/psg-contacta-juventus-kenan-yildiz</guid>
+    <pubDate>Sun, 27 Dec 2026 21:20:05 GMT</pubDate>
+    <description><![CDATA[El PSG habría dado el primer paso para fichar a Kenan Yildiz, mediapunta turco de 21 años de la Juventus. El club parisino ofrecería 80 millones, pero la Juventus pide al menos 100 millones.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Kenan Yildiz]]></category>
+    <category><![CDATA[PSG]]></category>
+    <category><![CDATA[Juventus]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <category><![CDATA[Luis Campos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d9466fbf426e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d9466fbf426e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d9466fbf426e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Ministro Arnillas: limpieza de Quebrada Honda demorará al menos cuatro días más</title>
+    <link>https://ahora.com.pe/politica/arnillas-limpieza-quebrada-honda-cuatro-dias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/arnillas-limpieza-quebrada-honda-cuatro-dias</guid>
+    <pubDate>Sun, 27 Dec 2026 20:50:05 GMT</pubDate>
+    <description><![CDATA[El ministro de Vivienda, Mauricio Arnillas, estimó que la limpieza de Quebrada Honda podría extenderse al menos cuatro días más si no llueve. La Panamericana Sur continúa interrumpida entre Ocoña y Ático por 47 huaicos y derrumbes registrados el 23 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Mauricio Arnillas]]></category>
+    <category><![CDATA[Quebrada Honda]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Ocoña Ático]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0afb73d10c42.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0afb73d10c42.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0afb73d10c42.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Universitario renueva a Domínguez, Campoverde y Gherson para la Liga Femenina 2027</title>
+    <link>https://ahora.com.pe/deportes/universitario-renueva-dominguez-campoverde-gherson-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/universitario-renueva-dominguez-campoverde-gherson-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 20:40:06 GMT</pubDate>
+    <description><![CDATA[Universitario de Deportes confirmó las renovaciones de Claudia Domínguez, Luz Campoverde y Valerie Gherson para la Liga Femenina 2027, torneo en el que también jugará la Copa Libertadores Femenina.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Liga Femenina 2027]]></category>
+    <category><![CDATA[Copa Libertadores Femenina]]></category>
+    <category><![CDATA[Claudia Domínguez]]></category>
+    <category><![CDATA[Luz Campoverde]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cfd2499bb7fa.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cfd2499bb7fa.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cfd2499bb7fa.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sporting Cristal presentó a sus 4 refuerzos para el 2027 y confirmó posibles salidas juveniles</title>
+    <link>https://ahora.com.pe/deportes/sporting-cristal-refuerzos-2027-uribe-salidas</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sporting-cristal-refuerzos-2027-uribe-salidas</guid>
+    <pubDate>Sun, 27 Dec 2026 20:20:06 GMT</pubDate>
+    <description><![CDATA[Sporting Cristal inició su pretemporada en La Florida con cuatro fichajes y la conferencia de Julio César Uribe, quien confirmó que dos jóvenes del plantel podrían salir en las próximas semanas.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Julio César Uribe]]></category>
+    <category><![CDATA[refuerzos 2027]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[Maxloren Castro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d32a88b8808b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d32a88b8808b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d32a88b8808b.jpg"/>
+    <media:description type="plain"><![CDATA[El director general de fútbol de Sporting Cristal habló sobre el proyecto deportivo que plantea para la Liga 1 2027 y para la Copa Sudamericana. Además, confirmó un par de salidas de los más jóvenes del plantel. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>PNP auxilia a familias y pasajeros varados por huaicos en Arequipa</title>
+    <link>https://ahora.com.pe/nacional/pnp-auxilia-familias-pasajeros-huaicos-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/pnp-auxilia-familias-pasajeros-huaicos-arequipa</guid>
+    <pubDate>Sun, 27 Dec 2026 19:50:06 GMT</pubDate>
+    <description><![CDATA[La Policía Nacional del Perú despliega acciones de auxilio y apoyo humanitario en Arequipa ante la activación de quebradas, huaicos y deslizamientos. En Camaná asiste a familias afectadas y en Caravelí evacúa a pasajeros varados en la Panamericana Sur.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Policía Nacional del Perú]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <category><![CDATA[Caravelí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/863b099f762e.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/863b099f762e.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/863b099f762e.webp"/>
+    <media:description type="plain"><![CDATA[La Policía Nacional del Perú (PNP) despliega acciones de auxilio y apoyo humanitario a la población afectada por las intensas lluvias en la región Arequipa, que han provocado la activación de quebradas, huaicos y deslizamientos en diferentes sectores, informó el Ministerio del Interior (Mininter). — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Brighton golea 0-4 al Fulham de Arbeloa en el Boxing Day</title>
+    <link>https://ahora.com.pe/deportes/brighton-golea-fulham-arbeloa-boxing-day</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/brighton-golea-fulham-arbeloa-boxing-day</guid>
+    <pubDate>Sun, 27 Dec 2026 19:00:09 GMT</pubDate>
+    <description><![CDATA[El Brighton venció 0-4 al Fulham de Álvaro Arbeloa en la jornada del Boxing Day, con doblete de Jack Hinshelwood. El equipo de Hürzeler se ubicó segundo provisional en la Premier League, a cuatro puntos del Arsenal.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Brighton]]></category>
+    <category><![CDATA[Fulham]]></category>
+    <category><![CDATA[Álvaro Arbeloa]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Boxing Day]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8b66823eb59a.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8b66823eb59a.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8b66823eb59a.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Joao Pedro anota un hat-trick y Chelsea vence 3-1 al Coventry</title>
+    <link>https://ahora.com.pe/deportes/joao-pedro-hat-trick-chelsea-coventry</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/joao-pedro-hat-trick-chelsea-coventry</guid>
+    <pubDate>Sun, 27 Dec 2026 17:20:06 GMT</pubDate>
+    <description><![CDATA[Joao Pedro firmó un hat-trick en la victoria del Chelsea por 3-1 sobre el Coventry, en su regreso a la titularidad después de más de dos meses. El brasileño salió por una aparente lesión tras marcar los tres goles.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Joao Pedro]]></category>
+    <category><![CDATA[Chelsea]]></category>
+    <category><![CDATA[Coventry]]></category>
+    <category><![CDATA[Xabi Alonso]]></category>
+    <category><![CDATA[hat-trick]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a246c4529756.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a246c4529756.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a246c4529756.webp"/>
+    <media:description type="plain"><![CDATA[Xabi Alonso necesita a Joao Pedro y Joao Pedro a Xabi Alonso. La demostración fue que la idea del preparador español triunfa con un futbolista de sus características y él saca su mejor versión, volviendo a la titularidad tras más de dos meses y anotando un maravilloso hat-trick para acabar con el Co — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Solano: Cristal sufre por distancia económica con Alianza y la &apos;U&apos;</title>
+    <link>https://ahora.com.pe/deportes/solano-cristal-brecha-economica-alianza-u</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/solano-cristal-brecha-economica-alianza-u</guid>
+    <pubDate>Sun, 27 Dec 2026 17:00:11 GMT</pubDate>
+    <description><![CDATA[Nolberto Solano opinó que Sporting Cristal está por debajo de Alianza Lima y Universitario por el poderío económico y llamó a reforzar el equipo para competir en la Liga 1 y la Copa Sudamericana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Nolberto Solano]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[Liga 1 2026]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f8ca32c9a823.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f8ca32c9a823.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f8ca32c9a823.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>MTC habilita mapa interactivo para consultar estado de carreteras por huaicos y derrumbes</title>
+    <link>https://ahora.com.pe/policiales/mtc-mapa-interactivo-estado-carreteras-huaicos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/mtc-mapa-interactivo-estado-carreteras-huaicos</guid>
+    <pubDate>Sun, 27 Dec 2026 16:20:06 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Transportes y Comunicaciones habilitó un visor interactivo para verificar el estado de la red vial nacional tras las emergencias por lluvias, huaicos y deslizamientos. La herramienta permite identificar tramos interrumpidos, con restricciones o con tránsito normal.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[mapa interactivo]]></category>
+    <category><![CDATA[carreteras]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5001814bb19b.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5001814bb19b.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5001814bb19b.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Juan Pablo II College confirma renovaciones de Nilton Ramírez, Héctor Bazán y Josué Canova para 2027</title>
+    <link>https://ahora.com.pe/deportes/juan-pablo-ii-renovaciones-ramirez-bazan-canova-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/juan-pablo-ii-renovaciones-ramirez-bazan-canova-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 15:20:05 GMT</pubDate>
+    <description><![CDATA[Juan Pablo II College anunció las renovaciones de Nilton Ramírez, Héctor Bazán y Josué Canova para la temporada 2027 de la Liga 1. El mediocampista huanuqueño tiene contrato hasta 2028.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Juan Pablo II College]]></category>
+    <category><![CDATA[Nilton Ramírez]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[renovaciones]]></category>
+    <category><![CDATA[Héctor Bazán]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/01f2c951e66d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/01f2c951e66d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/01f2c951e66d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Calor nocturno en Lima y Callao afecta el sueño: EsSalud explica por qué y da pautas para dormir</title>
+    <link>https://ahora.com.pe/sociedad/calor-nocturno-lima-callao-sueno-pautas-essalud</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/calor-nocturno-lima-callao-sueno-pautas-essalud</guid>
+    <pubDate>Sun, 27 Dec 2026 14:50:04 GMT</pubDate>
+    <description><![CDATA[El calor nocturno en Lima y Callao, asociado a El Niño Costero, dificulta el sueño profundo y causa insomnio, según EsSalud, que recomienda pautas para dormir y refrescar el dormitorio.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[calor nocturno]]></category>
+    <category><![CDATA[insomnio]]></category>
+    <category><![CDATA[EsSalud]]></category>
+    <category><![CDATA[sueño]]></category>
+    <category><![CDATA[Lima y Callao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/280350e90795.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/280350e90795.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/280350e90795.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>LaLiga FC Futures arranca en Gran Canaria con Sevilla, Espanyol e Inter-Villarreal</title>
+    <link>https://ahora.com.pe/deportes/laliga-fc-futures-gran-canaria-fase-grupos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/laliga-fc-futures-gran-canaria-fase-grupos</guid>
+    <pubDate>Sun, 27 Dec 2026 14:00:11 GMT</pubDate>
+    <description><![CDATA[La XXX edición de LaLiga FC Futures Internacional empezó este domingo en el Estadio de Gran Canaria con la fase de grupos. Sevilla y Espanyol ganaron en la jornada de mañana y el Villarreal se impuso al Inter; la final será el martes 29.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LaLiga FC Futures]]></category>
+    <category><![CDATA[fútbol formativo]]></category>
+    <category><![CDATA[Gran Canaria]]></category>
+    <category><![CDATA[Sevilla FC]]></category>
+    <category><![CDATA[Espanyol]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/85f26bd1493f.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/85f26bd1493f.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/85f26bd1493f.webp"/>
+    <media:description type="plain"><![CDATA[<b>DOMINGO 27 DE DICIEMBRE – FASE DE GRUPOS</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Dos excavadoras quedan atrapadas en el río Rímac tras crecida en Lurigancho-Chosica</title>
+    <link>https://ahora.com.pe/policiales/excavadoras-atrapadas-rio-rimac-lurigancho-chosica</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/excavadoras-atrapadas-rio-rimac-lurigancho-chosica</guid>
+    <pubDate>Sun, 27 Dec 2026 13:50:05 GMT</pubDate>
+    <description><![CDATA[Dos excavadoras quedaron atrapadas en el cauce del río Rímac en Lurigancho-Chosica tras el aumento repentino del caudal por lluvias. Una fue arrastrada más de 1,5 kilómetros. Vecinos rechazan el uso de una grúa cerca de un muro de contención dañado por un huaico en 2019.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <category><![CDATA[Lurigancho-Chosica]]></category>
+    <category><![CDATA[huaico]]></category>
+    <category><![CDATA[excavadoras]]></category>
+    <category><![CDATA[carretera Central]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/25a7093dd7b4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/25a7093dd7b4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/25a7093dd7b4.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>San Martín ficha a Tomás Martínez, campeón de la Sudamericana con River Plate</title>
+    <link>https://ahora.com.pe/deportes/san-martin-ficha-tomas-martinez-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/san-martin-ficha-tomas-martinez-liga-1-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 13:40:06 GMT</pubDate>
+    <description><![CDATA[Universidad San Martín incorporó a Tomás Martínez, mediocampista argentino campeón de la Copa Sudamericana 2014 con River Plate, para la temporada 2027 de la Liga 1, según la información del periodista César Luis Merlo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[San Martín]]></category>
+    <category><![CDATA[Tomás Martínez]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/7d43bdf167a0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/7d43bdf167a0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/7d43bdf167a0.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Minsa vacuna contra el dengue este domingo 27 en Lima y Callao</title>
+    <link>https://ahora.com.pe/sociedad/minsa-vacunacion-dengue-lima-callao-27-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/minsa-vacunacion-dengue-lima-callao-27-diciembre</guid>
+    <pubDate>Sun, 27 Dec 2026 13:20:05 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Salud (Minsa) realiza este domingo 27 de diciembre una jornada de vacunación contra el dengue en Lima Metropolitana y el Callao. El titular del sector, Luis Dyer, anunció la medida durante la presentación del &quot;Batallón de la salud contra el dengue&quot; y detalló la llegada de nuevos lotes de vacunas.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[vacunación]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[Lima]]></category>
+    <category><![CDATA[Callao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1b9515974843.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1b9515974843.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1b9515974843.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Salud (Minsa) continuará hoy domingo 27 de diciembre con su extensa jornada de vacunación contra el dengue en Lima Metropolitana y el Callao con el fin de reforzar la protección de niños y adolescentes ante el incremento de casos previsto durante los primeros meses del próximo año. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Movistar Plus confirma su cartel de enero: 19 películas, cinco series y 13 documentales</title>
+    <link>https://ahora.com.pe/entretenimiento/movistar-plus-estrenos-enero</link>
+    <guid isPermaLink="true">https://ahora.com.pe/entretenimiento/movistar-plus-estrenos-enero</guid>
+    <pubDate>Sun, 27 Dec 2026 12:20:09 GMT</pubDate>
+    <description><![CDATA[Movistar Plus ya confirmó todos los estrenos de cine, series y documentales que llegarán a la plataforma en enero. &apos;La bola negra&apos; abre el calendario el 1 de enero, mientras que &apos;Honey&apos; y &apos;Patagonia&apos; figuran entre las series destacadas del mes.]]></description>
+    <dc:creator><![CDATA[Ahora Entretenimiento]]></dc:creator>
+    <category><![CDATA[Entretenimiento]]></category>
+    <category><![CDATA[Movistar Plus]]></category>
+    <category><![CDATA[estrenos enero]]></category>
+    <category><![CDATA[La bola negra]]></category>
+    <category><![CDATA[Honey]]></category>
+    <category><![CDATA[Patagonia]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/39ce778dee80.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/39ce778dee80.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/39ce778dee80.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Maldini pide a Haaland como &apos;regalo imposible&apos; para el Atlético en 2027</title>
+    <link>https://ahora.com.pe/deportes/maldini-pide-haaland-regalo-atletico-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/maldini-pide-haaland-regalo-atletico-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 12:20:08 GMT</pubDate>
+    <description><![CDATA[Julio Maldonado &apos;Maldini&apos; pidió en El Partidazo de COPE a Erling Haaland como regalo para el Atlético de Madrid en 2027. El analista admitió que la operación es imposible y la vinculó a la falta de gol de los delanteros colchoneros.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[Erling Haaland]]></category>
+    <category><![CDATA[Maldini]]></category>
+    <category><![CDATA[COPE]]></category>
+    <category><![CDATA[LaLiga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b201adb20360.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b201adb20360.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b201adb20360.webp"/>
+    <media:description type="plain"><![CDATA[El <b>Atlético de Madrid </b>entró en una nueva dimensión con la adquisición por parte del club, del fondo estadounidense <b>Apollo Sports</b>. Se supone que, en el futuro, tendrá un pulmón económico adicional, cuando todo cuadre en la normativa de <b>LaLiga</b>. Algo que se perfilará con la constru — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Minsa vacuna contra el dengue este domingo 27 en Lima y Callao</title>
+    <link>https://ahora.com.pe/sociedad/dengue-vacunacion-domingo-27-lima-callao</link>
+    <guid isPermaLink="true">https://ahora.com.pe/sociedad/dengue-vacunacion-domingo-27-lima-callao</guid>
+    <pubDate>Sun, 27 Dec 2026 12:20:08 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Salud (Minsa) realiza este domingo 27 de diciembre una jornada de vacunación contra el dengue en Lima Metropolitana y el Callao. La inmunización se aplica de 7:00 a. m. a 7:00 p. m. y se extenderá de lunes a sábado desde el 28 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Sociedad]]></dc:creator>
+    <category><![CDATA[Sociedad]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[vacunación]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[Lima y Callao]]></category>
+    <category><![CDATA[Luis Dyer]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6dca09e77360.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6dca09e77360.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6dca09e77360.webp"/>
+    <media:description type="plain"><![CDATA[El Ministerio de Salud (Minsa) desarrollará este domingo 27 de diciembre una extensa jornada de vacunación contra el dengue en Lima Metropolitana y el Callao con el fin de reforzar la protección de niños y adolescentes ante el incremento de casos previsto durante los primeros meses del próximo año. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Santiago Gonzáles promete &quot;salir campeón&quot; con Sporting Cristal en 2027</title>
+    <link>https://ahora.com.pe/deportes/santiago-gonzales-promete-salir-campeon-sporting-cristal-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/santiago-gonzales-promete-salir-campeon-sporting-cristal-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 12:00:13 GMT</pubDate>
+    <description><![CDATA[Santiago Gonzáles arribó a Lima para sumarse a la pretemporada de Sporting Cristal y prometió salir campeón en 2027. El club rimense acumula seis temporadas sin títulos nacionales y busca evitar igualar su racha histórica más larga de sequía.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Santiago Gonzáles]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <category><![CDATA[pretemporada]]></category>
+    <category><![CDATA[Roberto Mosquera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/37ecb5237f79.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/37ecb5237f79.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/37ecb5237f79.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>OMS pide compartir datos genéticos del MERS tras tres casos en China, uno mortal</title>
+    <link>https://ahora.com.pe/mundo/oms-datos-geneticos-mers-china-urumqi</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/oms-datos-geneticos-mers-china-urumqi</guid>
+    <pubDate>Sun, 27 Dec 2026 12:00:12 GMT</pubDate>
+    <description><![CDATA[La OMS instó a los países a compartir datos genómicos del coronavirus MERS tras tres casos confirmados en Urumqi, China, uno mortal. Se identificaron 367 contactos sin casos secundarios detectados.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[MERS]]></category>
+    <category><![CDATA[OMS]]></category>
+    <category><![CDATA[coronavirus]]></category>
+    <category><![CDATA[China]]></category>
+    <category><![CDATA[Urumqi]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cc7ac577cf93.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cc7ac577cf93.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cc7ac577cf93.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Río Rímac supera el umbral amarillo tras aumento de caudal por lluvias en Lima</title>
+    <link>https://ahora.com.pe/policiales/rio-rimac-umbral-amarillo-lluvias-lima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/rio-rimac-umbral-amarillo-lluvias-lima</guid>
+    <pubDate>Sun, 27 Dec 2026 11:20:05 GMT</pubDate>
+    <description><![CDATA[El caudal del río Rímac superó el umbral amarillo luego de alcanzar 82,67 m³/s en la estación Chosica, según el Senamhi. El organismo recomendó alejarse del cauce y advirtió que las lluvias continuarán hasta el lunes 28 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[río Rímac]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[umbral amarillo]]></category>
+    <category><![CDATA[Lurigancho-Chosica]]></category>
+    <category><![CDATA[lluvias en Lima]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/64cb302f2afe.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/64cb302f2afe.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/64cb302f2afe.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Martín Cauteruccio, ex Sporting Cristal, firma por Quilmes para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/martin-cauteruccio-firma-quilmes-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/martin-cauteruccio-firma-quilmes-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 10:20:05 GMT</pubDate>
+    <description><![CDATA[Martín Cauteruccio, recordado por sus 49 goles en 49 partidos con Sporting Cristal, fue anunciado como nuevo jugador de Quilmes para la temporada 2027. El atacante uruguayo de 39 años inicia su segundo ciclo en el club argentino.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Martín Cauteruccio]]></category>
+    <category><![CDATA[Quilmes]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[fichajes 2027]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f906466a85f0.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f906466a85f0.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f906466a85f0.jpg"/>
+    <media:description type="plain"><![CDATA[El atacante de 39 años, recordado por su paso por Sporting Cristal, sorprendió al firmar por un histórico club argentino para la temporada 2027. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Sunderland venció 0-2 al Everton y lo deja en siete jornadas sin ganar</title>
+    <link>https://ahora.com.pe/deportes/sunderland-0-2-everton-crisis-moyes-premier</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/sunderland-0-2-everton-crisis-moyes-premier</guid>
+    <pubDate>Sun, 27 Dec 2026 09:00:08 GMT</pubDate>
+    <description><![CDATA[Sunderland ganó 0-2 al Everton en el Boxing Day con goles de Nilson Angulo y Sadiki, sumó su cuarto partido sin perder en la Premier League y agravó la crisis del cuadro de David Moyes, que acumula siete jornadas sin ganar.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Sunderland]]></category>
+    <category><![CDATA[Everton]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[David Moyes]]></category>
+    <category><![CDATA[Nilson Angulo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc05fe2972.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc05fe2972.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ebdc05fe2972.jpg"/>
+    <media:description type="plain"><![CDATA[Composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Ricardo Adé, fichaje de Universitario: dos periodistas ecuatorianos analizan su llegada</title>
+    <link>https://ahora.com.pe/deportes/ricardo-ade-universitario-analisis-ecuador</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/ricardo-ade-universitario-analisis-ecuador</guid>
+    <pubDate>Sun, 27 Dec 2026 07:00:08 GMT</pubDate>
+    <description><![CDATA[Universitario fichó a Ricardo Adé, defensor haitiano de 36 años y mundialista con Haití, para reemplazar a Caín Fara. Dos periodistas ecuatorianos coinciden en que aporta experiencia, pero asume un riesgo por su edad y su salida anticipada de LDU.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Ricardo Adé]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[LDU de Quito]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Caín Fara]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6ac1ba90d241.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6ac1ba90d241.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6ac1ba90d241.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El Comercio cuestiona mensaje navideño de Fujimori: &quot;Hablar de esperanza no da esperanza&quot;</title>
+    <link>https://ahora.com.pe/politica/el-comercio-cuestiona-mensaje-navideno-fujimori</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/el-comercio-cuestiona-mensaje-navideno-fujimori</guid>
+    <pubDate>Sun, 27 Dec 2026 06:20:06 GMT</pubDate>
+    <description><![CDATA[El Comercio criticó el mensaje navideño de la presidenta Fujimori por enfocarse en la esperanza y la unidad sin anunciar medidas concretas ante la emergencia por lluvias, huaicos y dengue. El diario pide al Gobierno dar cuenta de tareas y objetivos.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Fujimori]]></category>
+    <category><![CDATA[mensaje navideño]]></category>
+    <category><![CDATA[El Comercio]]></category>
+    <category><![CDATA[emergencia por lluvias]]></category>
+    <category><![CDATA[dengue]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bb64902fedff.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bb64902fedff.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bb64902fedff.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Fiscalía pide diez años de prisión para Jorge Nieto por presunto lavado de activos</title>
+    <link>https://ahora.com.pe/policiales/fiscalia-diez-anos-jorge-nieto-lavado-activos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/fiscalia-diez-anos-jorge-nieto-lavado-activos</guid>
+    <pubDate>Sun, 27 Dec 2026 05:40:06 GMT</pubDate>
+    <description><![CDATA[La Fiscalía solicitó diez años de prisión para el líder de El Buen Gobierno, Jorge Nieto Montesinos, por el presunto delito de lavado de activos. Se le atribuye el manejo de 120 mil dólares para financiar la campaña de Susana Villarán.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Jorge Nieto Montesinos]]></category>
+    <category><![CDATA[El Buen Gobierno]]></category>
+    <category><![CDATA[lavado de activos]]></category>
+    <category><![CDATA[Fiscalía]]></category>
+    <category><![CDATA[Susana Villarán]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2e5c791f6aba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2e5c791f6aba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2e5c791f6aba.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Rocasolano, tío abuelo de Letizia, marcó al Barça en 1932</title>
+    <link>https://ahora.com.pe/deportes/rocasolano-tio-abuelo-letizia-gol-betis-barca-navidad-1932</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/rocasolano-tio-abuelo-letizia-gol-betis-barca-navidad-1932</guid>
+    <pubDate>Sun, 27 Dec 2026 05:40:05 GMT</pubDate>
+    <description><![CDATA[El 25 de diciembre de 1932 el Betis venció 2-1 al Barcelona en Navidad con gol de Blas Rocasolano, tío abuelo de la reina Letizia y jugador de un solo partido oficial con el club. El 26 de diciembre se cumplen 61 años del último partido oficial del Betis en esa fecha.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Betis]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Blas Rocasolano]]></category>
+    <category><![CDATA[Navidad]]></category>
+    <category><![CDATA[fútbol español]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f56e48297a5c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f56e48297a5c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f56e48297a5c.webp"/>
+    <media:description type="plain"><![CDATA[La tradición del<b> Boxing Day</b> que perdura en el fútbol inglés también tuvo su particular versión en <b>España </b>durante buena parte del siglo pasado. Este 26 de diciembre se cumplen 61 años de la última vez que el<b> Real Betis</b> disputó un partido oficial en esa fecha: el conjunto verdibla — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Reanudan viajes a la sierra central tras rehabilitar tránsito en km 95 de Carretera Central</title>
+    <link>https://ahora.com.pe/nacional/reanudan-viajes-sierra-central-carretera-central</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/reanudan-viajes-sierra-central-carretera-central</guid>
+    <pubDate>Sun, 27 Dec 2026 05:30:07 GMT</pubDate>
+    <description><![CDATA[Tras casi 22 horas de bloqueo por un huaico en el kilómetro 95 de la Carretera Central, en San Mateo de Huarochirí, se reanudaron los viajes interprovinciales hacia la sierra central desde el terminal de Yerbateros, en San Luis. Cerca del 80 % de empresas había cancelado sus salidas hacia La Oroya, Jauja y Huancayo.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[huaico San Mateo de Huarochirí]]></category>
+    <category><![CDATA[terminal Yerbateros]]></category>
+    <category><![CDATA[viajes sierra central]]></category>
+    <category><![CDATA[bloqueo vial]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/4629353cc8ae.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/4629353cc8ae.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/4629353cc8ae.jpg"/>
+    <media:description type="plain"><![CDATA[El bloqueo vial, que duró casi 22 horas, ocasionó que cerca del 80 % de empresas de transporte cancelaran sus salidas hacia la sierra central. “El pase está normal y nosotros ya con esa confianza estamos viajando”, comentó un pasajero. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Erick Noriega lidera a los peruanos que más subieron de valor en 2026</title>
+    <link>https://ahora.com.pe/deportes/erick-noriega-lidera-peruanos-mas-valorizados-2026</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/erick-noriega-lidera-peruanos-mas-valorizados-2026</guid>
+    <pubDate>Sun, 27 Dec 2026 05:20:05 GMT</pubDate>
+    <description><![CDATA[Erick Noriega encabeza la lista de los futbolistas peruanos que más elevaron su valor de mercado en 2026, con un aumento de 4,5 millones de euros hasta los 8 millones, según Transfermarkt.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Erick Noriega]]></category>
+    <category><![CDATA[Transfermarkt]]></category>
+    <category><![CDATA[futbolistas peruanos]]></category>
+    <category><![CDATA[valor de mercado]]></category>
+    <category><![CDATA[Gremio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/555e2b628007.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/555e2b628007.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/555e2b628007.jpg"/>
+    <media:description type="plain"><![CDATA[El volante de Gremio protagonizó el mayor salto del año, mientras Felipe Chávez y Fabio Gruber también registraron importantes incrementos en sus cotizaciones. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Ministro Tangherlini exhorta a informarse sobre vías afectadas antes de viajar por Año Nuevo</title>
+    <link>https://ahora.com.pe/politica/tangherlini-informarse-vias-afectadas-viajar-ano-nuevo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/tangherlini-informarse-vias-afectadas-viajar-ano-nuevo</guid>
+    <pubDate>Sun, 27 Dec 2026 05:10:10 GMT</pubDate>
+    <description><![CDATA[El ministro de Transportes y Comunicaciones, Ángelo Tangherlini, exhortó a la población a revisar el mapa interactivo de Sutran antes de viajar por carretera y a desplazarse solo si es necesario durante las fiestas de Año Nuevo. También informó sobre la ayuda humanitaria enviada a Arequipa y la habilitación de una vía alterna.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Ángelo Tangherlini]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[vías afectadas]]></category>
+    <category><![CDATA[Año Nuevo]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b4e11d109271.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b4e11d109271.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b4e11d109271.webp"/>
+    <media:description type="plain"><![CDATA[El ministro de Transportes y Comunicaciones, Ángelo Tangherlini, exhortó hoy a la población a informarse sobre las vías afectadas por deslizamientos y huaicos antes de iniciar un viaje por carretera, así como realizar un desplazamiento terrestre solo si es necesario en estas fiestas de Año Nuevo. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Junín: bus y camión colisionan en Carhuamayo y conductor queda atrapado</title>
+    <link>https://ahora.com.pe/policiales/colision-bus-camion-carhuamayo-junin</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/colision-bus-camion-carhuamayo-junin</guid>
+    <pubDate>Sun, 27 Dec 2026 05:10:09 GMT</pubDate>
+    <description><![CDATA[Una colisión entre un ómnibus de la empresa Transportes y Turismo Raraz S.A.C. y un camión de carga pesada se registró en el kilómetro 87+750 de la Carretera Central, en Carhuamayo, Junín. El conductor del bus quedó atrapado y fue hospitalizado en observación.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[accidente de tránsito]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[Carhuamayo]]></category>
+    <category><![CDATA[Junín]]></category>
+    <category><![CDATA[colisión bus camión]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/3e0e5709ce3e.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/3e0e5709ce3e.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/3e0e5709ce3e.webp"/>
+    <media:description type="plain"><![CDATA[Un chofer de ómnibus quedó atrapado entre fierros retorcidos de su vehículo tras la colisión con un camión de carga pesada, ocurrido esta madrugada a la altura del kilómetro 87+750 de la Carretera Central, en el distrito de Carhuamayo, región Junín. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>ONP publica cronograma de pagos de pensiones para todo el 2027</title>
+    <link>https://ahora.com.pe/economia/onp-cronograma-pagos-pensiones-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/onp-cronograma-pagos-pensiones-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 05:10:06 GMT</pubDate>
+    <description><![CDATA[La ONP publicó el cronograma anual de pagos de pensiones para el 2027, con fechas de abono en cuenta por apellido paterno y de pago a domicilio. La entidad recomienda consultar las fechas con anticipación y proteger las claves personales.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[ONP]]></category>
+    <category><![CDATA[cronograma de pagos 2027]]></category>
+    <category><![CDATA[pensionistas]]></category>
+    <category><![CDATA[régimen 19990]]></category>
+    <category><![CDATA[pago a domicilio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/556417f4ab33.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/556417f4ab33.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/556417f4ab33.webp"/>
+    <media:description type="plain"><![CDATA[La Oficina de Normalización Previsional (ONP) publicó el cronograma anual de pago de pensiones correspondiente al 2027 para los asegurados del Sistema Nacional de Pensiones (SNP), con las fechas de abono en cuenta bancaria y entrega a domicilio, informó la entidad. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Minsa: embarazo agrava el dengue y exige atención médica inmediata en temporada de lluvias</title>
+    <link>https://ahora.com.pe/regional/dengue-embarazo-temporada-lluvias-minsa-signos-alarma</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/dengue-embarazo-temporada-lluvias-minsa-signos-alarma</guid>
+    <pubDate>Sun, 27 Dec 2026 04:10:04 GMT</pubDate>
+    <description><![CDATA[El Minsa reforzó la orientación para gestantes ante el aumento del dengue en temporada de lluvias. Advierte que el embarazo puede acelerar el agravamiento de la enfermedad y pide evaluación médica inmediata ante cualquier cuadro febril.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[dengue]]></category>
+    <category><![CDATA[embarazo]]></category>
+    <category><![CDATA[Minsa]]></category>
+    <category><![CDATA[temporada de lluvias]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2bdcdefaf694.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2bdcdefaf694.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2bdcdefaf694.jpg"/>
+    <media:description type="plain"><![CDATA[Límites: OCHA/IGN Perú · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Louzán: &quot;El Mundial 2030 pertenece al continente europeo&quot;</title>
+    <link>https://ahora.com.pe/deportes/louzan-mundial-2030-continente-europeo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/louzan-mundial-2030-continente-europeo</guid>
+    <pubDate>Sun, 27 Dec 2026 04:00:13 GMT</pubDate>
+    <description><![CDATA[Rafael Louzán, presidente de la RFEF, reiteró que el Mundial 2030 pertenece al continente europeo y pidió cautela sobre la decisión de la FIFA en 2027 sobre las sedes españolas, entre ellas el Estadio de Gran Canaria.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Mundial 2030]]></category>
+    <category><![CDATA[Rafael Louzán]]></category>
+    <category><![CDATA[RFEF]]></category>
+    <category><![CDATA[Estadio de Gran Canaria]]></category>
+    <category><![CDATA[FIFA]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/21b4f538fb72.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/21b4f538fb72.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/21b4f538fb72.webp"/>
+    <media:description type="plain"><![CDATA[El presidente de la Real Federación Española de Fútbol (RFEF), <b>Rafael Louzán,</b> ha manifestado este sábado que hay que mantener la cautela sobre la decisión que tomará la FIFA en 2027 acerca de las<b> sedes españolas del Mundial 2030, entre ellas el Estadio de Gran Canaria.</b> — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Ministro de Vivienda coordina traslado de pasajeros varados y limpieza en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/ministro-vivienda-pasajeros-varados-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/ministro-vivienda-pasajeros-varados-panamericana-sur</guid>
+    <pubDate>Sun, 27 Dec 2026 03:50:07 GMT</pubDate>
+    <description><![CDATA[El ministro de Vivienda, Mauricio Arnillas, coordina en La Planchada el traslado de pasajeros varados y la limpieza de la Panamericana Sur tras los huaicos en Camaná. Se habilitaron dos puentes marítimos y un puente terrestre con apoyo del Ejército.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[La Planchada]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Mauricio Arnillas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/49fe316acb30.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/49fe316acb30.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/49fe316acb30.webp"/>
+    <media:description type="plain"><![CDATA[El ministro de Vivienda, Construcción y Saneamiento, Mauricio Arnillas, llegó ayer por la tarde a la localidad de La Planchada, para coordinar el traslado de pasajeros varados y los trabajos de limpieza en la Panamericana Sur, tras los huaicos ocasionados por las intensas lluvias en la provincia de — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Leandro Sosa se reincorpora a Sporting Cristal con la meta de campeonar en 2027</title>
+    <link>https://ahora.com.pe/deportes/leandro-sosa-sporting-cristal-meta-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/leandro-sosa-sporting-cristal-meta-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 03:40:05 GMT</pubDate>
+    <description><![CDATA[Leandro Sosa regresó a Lima para sumarse a la pretemporada de Sporting Cristal, que arranca este domingo en La Florida, con la misión de cortar seis años sin títulos de Primera División y afrontar la fase previa de la Copa Sudamericana ante Cienciano.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Leandro Sosa]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[Copa Sudamericana]]></category>
+    <category><![CDATA[Roberto Mosquera]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1f10e0cb4a3d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1f10e0cb4a3d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1f10e0cb4a3d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sutran reporta 13 tramos interrumpidos y 13 restringidos por lluvias y huaicos en Perú</title>
+    <link>https://ahora.com.pe/nacional/sutran-13-tramos-interrumpidos-13-restringidos-lluvias-huaicos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/sutran-13-tramos-interrumpidos-13-restringidos-lluvias-huaicos</guid>
+    <pubDate>Sun, 27 Dec 2026 03:20:05 GMT</pubDate>
+    <description><![CDATA[La Sutran informó 13 puntos con tránsito interrumpido y 13 con circulación restringida en carreteras nacionales por lluvias, huaicos y derrumbes. El mapa interactivo permite revisar los tramos afectados y las acciones desplegadas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[mapa interactivo de alertas]]></category>
+    <category><![CDATA[carreteras bloqueadas]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Viaje Seguro]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e85fb0fbd662.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e85fb0fbd662.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e85fb0fbd662.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Serbia vota este domingo en presidenciales marcadas por el impulso estudiantil</title>
+    <link>https://ahora.com.pe/mundo/serbia-vota-presidenciales-impulso-estudiantil</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/serbia-vota-presidenciales-impulso-estudiantil</guid>
+    <pubDate>Sun, 27 Dec 2026 02:20:09 GMT</pubDate>
+    <description><![CDATA[Serbia celebra elecciones presidenciales el 27 de diciembre con más de seis millones de votantes. El candidato de la Lista de Estudiantes, Radomir Saičić, es el favorito y propone mayor integración con la Unión Europea. La votación ocurre tras la victoria estudiantil en las parlamentarias de octubre y en medio de la investigación por la explosión en una fábrica de armas.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Serbia]]></category>
+    <category><![CDATA[elecciones presidenciales]]></category>
+    <category><![CDATA[Radomir Saičić]]></category>
+    <category><![CDATA[Lista de Estudiantes]]></category>
+    <category><![CDATA[Unión Europea]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e4a0ea5b9f9d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e4a0ea5b9f9d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e4a0ea5b9f9d.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Solano cuestiona la altura y el recambio en la selección peruana</title>
+    <link>https://ahora.com.pe/deportes/solano-cuestiona-altura-reemplazo-seleccion-peruana</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/solano-cuestiona-altura-reemplazo-seleccion-peruana</guid>
+    <pubDate>Sun, 27 Dec 2026 02:20:09 GMT</pubDate>
+    <description><![CDATA[Nolberto Solano expresó sus reparos a que Perú dispute partidos en la altura durante las Eliminatorias al Mundial 2030 y advirtió sobre la falta de recambio ofensivo en la selección.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Nolberto Solano]]></category>
+    <category><![CDATA[selección peruana]]></category>
+    <category><![CDATA[Eliminatorias 2030]]></category>
+    <category><![CDATA[altura]]></category>
+    <category><![CDATA[recambio generacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0f0f4567cc41.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0f0f4567cc41.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0f0f4567cc41.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Derrumbes entre Ocoña y Atico frenan traslado de ayuda humanitaria en Arequipa</title>
+    <link>https://ahora.com.pe/politica/derrumbe-ocona-atico-ayuda-humanitaria-arequipa</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/derrumbe-ocona-atico-ayuda-humanitaria-arequipa</guid>
+    <pubDate>Sun, 27 Dec 2026 02:20:08 GMT</pubDate>
+    <description><![CDATA[Los derrumbes en la ruta Ocoña-Atico impiden entregar ayuda humanitaria a los afectados por las lluvias en Caravelí. Indeci, MTC y Hombro a Hombro coordinan el traslado, mientras unas 700 personas permanecen varadas en la Panamericana Sur.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <category><![CDATA[Caravelí]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/76e9ee041787.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/76e9ee041787.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/76e9ee041787.webp"/>
+    <media:description type="plain"><![CDATA[Asistencia humanitaria y apoyo logístico despliega el gobierno regional de Arequipa, a través de la gerencia de Gestión del Riesgo de Desastres, a los diferentes sectores de la región, donde las lluvias intensas han afectado a la población e infraestructura vial. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>LeBron y Bronny James se enfrentan por primera vez en la NBA en Navidad</title>
+    <link>https://ahora.com.pe/deportes/lebron-bronny-james-enfrentan-primera-vez-nba-navidad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/lebron-bronny-james-enfrentan-primera-vez-nba-navidad</guid>
+    <pubDate>Sun, 27 Dec 2026 02:00:10 GMT</pubDate>
+    <description><![CDATA[LeBron James y su hijo Bronny se enfrentaron por primera vez como rivales en la NBA durante el duelo de Navidad entre Philadelphia 76ers y Los Angeles Lakers, que terminó 126-104 para los Sixers. LeBron sumó 24 puntos, 12 rebotes y 6 asistencias; Bronny anotó 7 puntos.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[LeBron James]]></category>
+    <category><![CDATA[Bronny James]]></category>
+    <category><![CDATA[NBA]]></category>
+    <category><![CDATA[Philadelphia 76ers]]></category>
+    <category><![CDATA[Los Angeles Lakers]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9132231de4e5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9132231de4e5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9132231de4e5.jpg"/>
+    <media:description type="plain"><![CDATA[La leyenda del baloncesto y su hijo protagonizaron un momento inédito en la NBA durante el duelo entre Philadelphia 76ers y Los Angeles Lakers por Navidad. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Fernando Gaibor renovó con Alianza Lima hasta 2027</title>
+    <link>https://ahora.com.pe/deportes/fernando-gaibor-renueva-alianza-lima-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/fernando-gaibor-renueva-alianza-lima-2027</guid>
+    <pubDate>Sun, 27 Dec 2026 00:20:06 GMT</pubDate>
+    <description><![CDATA[Alianza Lima hizo oficial la renovación de Fernando Gaibor hasta 2027. El club también confirmó las continuidades de Eryc Castillo, Esteban Pavez y el técnico Pablo Guede.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Fernando Gaibor]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[renovación]]></category>
+    <category><![CDATA[Liga1]]></category>
+    <category><![CDATA[Copa Libertadores 2027]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d4476edd1353.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d4476edd1353.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d4476edd1353.jpg"/>
+    <media:description type="plain"><![CDATA[El mediocampista ecuatoriano recibió el respaldo de la institución blanquiazul, que aseguró su continuidad de cara a una nueva temporada donde buscarán el bicampeonato. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>MTC traslada puente modular a Ático–Ocoña para recuperar tránsito en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/mtc-puente-modular-atico-ocona-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/mtc-puente-modular-atico-ocona-panamericana-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 23:50:07 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Transportes y Comunicaciones dispuso el traslado de un puente modular de doble vía hacia Ático–Ocoña, en Arequipa, para restablecer la conectividad en la Panamericana Sur afectada por huaicos. Un puente aéreo evacuó a 62 personas y se organiza el envío de cinco toneladas de ayuda humanitaria.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Ático–Ocoña]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a0cf3e6e395c.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a0cf3e6e395c.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a0cf3e6e395c.webp"/>
+    <media:description type="plain"><![CDATA[El Gobierno, a través del Ministerio de Transportes y Comunicaciones (MTC), dispuso el traslado de un puente modular de doble vía hacia la zona de Ático–Ocoña, en la región Arequipa, con el objetivo de recuperar la conectividad en este tramo de la carretera Panamericana Sur, afectado por los huaicos — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Aeropuerto Jorge Chávez: LAP atribuye corte de luz a fallas en subestaciones del sur del país</title>
+    <link>https://ahora.com.pe/nacional/aeropuerto-jorge-chavez-corte-luz-fallas-subestaciones-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/aeropuerto-jorge-chavez-corte-luz-fallas-subestaciones-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 23:30:11 GMT</pubDate>
+    <description><![CDATA[LAP informó que el corte de luz en el Aeropuerto Internacional Jorge Chávez se originó por fallas en subestaciones del sur del país y que los sistemas de seguridad aérea operaron con respaldo.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Aeropuerto Jorge Chávez]]></category>
+    <category><![CDATA[LAP]]></category>
+    <category><![CDATA[corte de luz]]></category>
+    <category><![CDATA[red eléctrica nacional]]></category>
+    <category><![CDATA[Callao]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/387eee51674e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/387eee51674e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/387eee51674e.jpg"/>
+    <media:description type="plain"><![CDATA[Los pasajeros informaron en redes sociales que el corte eléctrico registrado durante la madrugada afectó la entrega de equipajes, los controles migratorios y el acceso al estacionamiento. El terminal aéreo señaló que tuvieron generadores de respaldo que ayudaron a solucionar el problema. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Newcastle y Manchester City: error de Donnarumma y gol de Doku en Boxing Day</title>
+    <link>https://ahora.com.pe/deportes/newcastle-manchester-city-donnarumma-premier</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/newcastle-manchester-city-donnarumma-premier</guid>
+    <pubDate>Sat, 26 Dec 2026 22:40:05 GMT</pubDate>
+    <description><![CDATA[Newcastle y Manchester City disputaron la fecha 17 de la Premier League en Boxing Day. Donnarumma falló en el empate de Jacob Murphy y Doku marcó para el City a los 44&apos;; el marcador final no fue consignado en la fuente.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Newcastle]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Donnarumma]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Jacob Murphy]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fcaca5dc5fbe.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fcaca5dc5fbe.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fcaca5dc5fbe.jpg"/>
+    <media:description type="plain"><![CDATA[Gianluigi Donnarumma falló de manera clamorosa en el 1-1 de Newcastle frente al Manchester City por la Premier League. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Liverpool empata 1-1 en Hull y corta su racha de ocho triunfos en Boxing Day</title>
+    <link>https://ahora.com.pe/deportes/liverpool-empata-hull-boxing-day-premier-league</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/liverpool-empata-hull-boxing-day-premier-league</guid>
+    <pubDate>Sat, 26 Dec 2026 21:30:10 GMT</pubDate>
+    <description><![CDATA[El Liverpool empató 1-1 con el Hull City en el MKM Stadium por la jornada 17 de la Premier League. Mac Allister abrió el marcador y Egan empató; los &apos;reds&apos; cortaron una racha de ocho victorias en Boxing Day.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Liverpool]]></category>
+    <category><![CDATA[Hull City]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <category><![CDATA[Boxing Day]]></category>
+    <category><![CDATA[Alexis Mac Allister]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/33100c723a75.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/33100c723a75.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/33100c723a75.webp"/>
+    <media:description type="plain"><![CDATA[El <b>Liverpool </b>era infalible en el Boxing Day. Llevaba ocho triunfos seguidos en esta tradicional fecha del fútbol inglés, pero hoy vio truncada la racha en su visita al meritorio <b>Hull,&nbsp;</b>invicto esta temporada en su estadio. El 1-1 confirma la irregularidad de los 'reds', que se mant — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Ministro Tangherlini coordina en Arequipa ayuda para afectados por huaicos en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/nacional/tangherlini-arequipa-ayuda-huaicos-panamericana-sur</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/tangherlini-arequipa-ayuda-huaicos-panamericana-sur</guid>
+    <pubDate>Sat, 26 Dec 2026 21:20:07 GMT</pubDate>
+    <description><![CDATA[El ministro de Transportes y Comunicaciones, Angello Tangherlini, viajó a Arequipa para coordinar la entrega de ayuda humanitaria a los afectados por los huaicos en la Panamericana Sur. Provías Nacional continúa las labores de limpieza para restablecer la transitabilidad.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Angello Tangherlini]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[huaicos Arequipa]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Indeci]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/23b2dff8fbf2.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/23b2dff8fbf2.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/23b2dff8fbf2.webp"/>
+    <media:description type="plain"><![CDATA[El ministro de Transportes y Comunicaciones, Angello Tangherlini, llegó hoy a la región Arequipa para coordinar las acciones de atención a los transportistas y pasajeros afectados por los huaicos registrados en la carretera Panamericana Sur, a consecuencia de las intensas lluvias. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>San Martín acuerda con Alianza Lima el préstamo de Josué Estrada para la Liga 1 2027</title>
+    <link>https://ahora.com.pe/deportes/josue-estrada-prestamo-universidad-san-martin-liga-1-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/josue-estrada-prestamo-universidad-san-martin-liga-1-2027</guid>
+    <pubDate>Sat, 26 Dec 2026 20:00:11 GMT</pubDate>
+    <description><![CDATA[Universidad San Martín llegó a un acuerdo con Alianza Lima para incorporar a préstamo al lateral Josué Estrada de cara a la Liga 1 2027. El defensor, campeón nacional con el cuadro blanquiazul, busca recuperar continuidad en el equipo recién ascendido.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Josué Estrada]]></category>
+    <category><![CDATA[Universidad San Martín]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Liga 1 2027]]></category>
+    <category><![CDATA[préstamo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a72b5782e8ba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a72b5782e8ba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a72b5782e8ba.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Santiago Arias se suma a Sporting Cristal para la pretemporada 2027</title>
+    <link>https://ahora.com.pe/deportes/santiago-arias-sporting-cristal-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/santiago-arias-sporting-cristal-2027</guid>
+    <pubDate>Sat, 26 Dec 2026 19:20:07 GMT</pubDate>
+    <description><![CDATA[Santiago Arias, volante uruguayo nacionalizado peruano, llegó a Lima para integrarse a Sporting Cristal, que inicia pretemporada el domingo 27 de diciembre en La Florida.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Santiago Arias]]></category>
+    <category><![CDATA[Sporting Cristal]]></category>
+    <category><![CDATA[refuerzo 2027]]></category>
+    <category><![CDATA[pretemporada]]></category>
+    <category><![CDATA[Liga 1]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1b006d310479.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1b006d310479.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1b006d310479.jpg"/>
+    <media:description type="plain"><![CDATA[Jugador internacional llegó a la capital limeña para sumarse a Sporting Cristal y no dudó en expresar su felicidad por vestir la camiseta celeste en el 2027. — Foto: Líbero]]></media:description>
+  </item>
+  </channel>
+</rss>
