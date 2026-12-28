@@ -159,3 +159,14 @@ it('la cuenta de cada fuente dice «1 registro», no «1 registros»', async () 
   assert.equal(cuentaFuente({ tipo: 'prevencion', registros: 2 }), ' · 2 elementos');
   assert.equal(cuentaFuente({}), '');
 });
+
+it('cada fuente de la Memoria lleva a su página o, si no se conoce, a lo que se descarga', async (t) => {
+  globalThis.document = { baseURI: 'https://enso-peru.pages.dev/' };
+  t.after(() => { delete globalThis.document; });
+  const { srcList } = await import('../../../public/assets/js/historico.js');
+  const lista = (f) => String(srcList({ fuentes: [{ nombre: 'Fuente', ...f }] }, 'eventos'));
+  assert.match(lista({ pagina: 'https://a.pe/pagina', url: 'https://a.pe/datos.csv' }), /href="https:\/\/a\.pe\/pagina"[^>]*>Fuente</);
+  assert.match(lista({ pagina: 'https://a.pe/pagina' }), /href="https:\/\/a\.pe\/pagina"/);
+  assert.match(lista({ url: 'https://a.pe/datos.csv' }), /href="https:\/\/a\.pe\/datos\.csv"/);
+  assert.doesNotMatch(lista({}), /<a /);
+});

@@ -1232,7 +1232,8 @@ export function cuentaFuente(f) {
   return n + (f.corroboran ? ` · corrobora ${n0(f.corroboran)}` : '');
 }
 
-function srcList(S, k) {
+/** Las fuentes de un tipo, con el enlace a su página o, si no se conoce, a lo que se descarga. */
+export function srcList(S, k) {
   return html`<ul class="link-list">${S.fuentes.filter((f) => (f.tipo || 'eventos') === k).map((f) => html`<li>${f.pagina || f.url ? html`<a href="${safeUrl(f.pagina || f.url)}" rel="noopener" target="_blank">${f.nombre}</a>` : f.nombre} <span class="muted small">${f.cobertura || ''}${cuentaFuente(f)}${f.parcial ? ' · descarga en curso' : ''}${f.obtenido ? ` · copia del ${F.fmtDate(f.obtenido)}` : ''} · ${f.licencia || ''}</span>${f.nota ? html`<br><span class="muted small">${f.nota}</span>` : ''}</li>`)}</ul>`;
 }
 
