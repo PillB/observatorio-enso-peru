@@ -1451,8 +1451,8 @@ disponible», nunca como vigente.
   [analitica-uso](analitica-uso.md)); la vista `#variantes` muestra los
   resultados.
 - Boletín (`assets/js/boletin.js`): presenta `data/boletin.json` en tres
-  formas y ofrece la suscripción por correo cuando `/api/boletin/estado` dice
-  que está habilitada ([boletin](boletin.md)).
+  formas y ofrece la suscripción por correo, salvo que `/api/boletin/estado`
+  diga que está apagada ([boletin](boletin.md)).
 - Mi zona (`assets/js/zona.js`): los avisos, el escenario del CENEPRED y la
   memoria de un lugar; un aviso difundido por el SENAMHI y por el INDECI sale
   una vez ([mi-zona](mi-zona.md)).

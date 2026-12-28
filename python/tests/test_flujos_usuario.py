@@ -511,7 +511,7 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
         expect(erase).to_be_enabled()
         pg.route("**/api/boletin/baja", held.append)
         for answer, tells in (({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, "Error del servidor."),
-                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "No se pudo")):
+                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "No se pudo"), *CAIDAS):
             erase.click()
             expect(save).to_be_disabled()
             expect(erase).to_be_disabled()
@@ -521,6 +521,74 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
             expect(erase).to_be_enabled()
             expect(save).to_be_enabled()
         assert "iris@example.pe" in _listed(pg, backend)
+    finally:
+        ctx.close()
+
+
+# Lo que llega cuando el servicio no contesta o está apagado (sus palabras de verdad, functions/_lib/boletin-subs.js):
+# qué se contesta y qué tiene que leer la persona.
+CAIDAS = [({"status": 502, "body": "<p>Bad gateway</p>"}, "no contestó"),
+          ({"status": 404, "body": "<p>Página no encontrada</p>"}, "no está en esta copia del sitio"),
+          ({"status": 503, "body": '{"ok":false,"error":"La suscripción por correo todavía no está habilitada."}'}, "no funciona en este momento")]
+
+
+def test_preferences_that_did_not_load_are_asked_again_and_the_person_can_leave(backend, browser):
+    """Un corte al abrir «Cambiar preferencias» decía «No se encontró la suscripción» y dejaba el botón apagado: quien iba a
+    darse de baja creía que ya no estaba en la lista. Solo el servicio puede decir que no hay suscripción."""
+    ctx = _ctx(browser, base_url=backend)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        mine = _subscribed(pg, backend, "olga@example.pe")
+        go, said, held = pg.locator("#bol-token-go"), pg.locator("#bol-token-st"), []
+        pg.route("**/api/boletin/preferencias?*", held.append)
+        pg.goto(mine["preferencias"])
+        for answer, tells in CAIDAS:
+            _take(pg, held).fulfill(**answer)
+            expect(said).to_contain_text(tells)
+            expect(said).not_to_contain_text("No se encontró")
+            expect(go).to_have_text("Reintentar")
+            pg.wait_for_timeout(300)
+            assert not held, "la página volvió a preguntar sola"
+            go.click()
+        _take(pg, held).continue_()
+        expect(go).to_have_text("Guardar")
+        expect(said).to_have_text("")
+        pg.locator("#bol-token-del").click()
+        expect(said).to_contain_text("se borró su correo")
+        assert "olga@example.pe" not in _listed(pg, backend)
+        # Ahora sí lo dice el servicio, y no hay nada que reintentar.
+        pg.goto(mine["preferencias"])
+        _take(pg, held).continue_()
+        expect(said).to_contain_text("No se encontró una suscripción activa")
+        expect(go).to_be_disabled()
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_an_unsubscribe_link_never_says_done_or_impossible_when_the_service_fails(backend, browser):
+    """Con el servicio caído o apagado, «Darme de baja» no dice que se hizo ni que no se puede: el enlace sigue sirviendo."""
+    ctx = _ctx(browser, base_url=backend)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg = _page(ctx)
+        mine = _subscribed(pg, backend, "raul@example.pe")
+        go, said, held = pg.locator("#bol-token-go"), pg.locator("#bol-token-st"), []
+        pg.route("**/api/boletin/baja", held.append)
+        pg.goto(mine["baja"])
+        for answer, tells in CAIDAS:
+            go.click()
+            _take(pg, held).fulfill(**answer)
+            expect(said).to_contain_text(tells)
+            expect(said).not_to_contain_text(re.compile("se borró|habilitada|ya no tiene"))
+            expect(go).to_be_enabled()
+            assert "baja=" in pg.url
+        assert "raul@example.pe" in _listed(pg, backend)
+        go.click()
+        _take(pg, held).continue_()
+        expect(said).to_contain_text("se borró su correo")
+        assert "raul@example.pe" not in _listed(pg, backend)
     finally:
         ctx.close()
 

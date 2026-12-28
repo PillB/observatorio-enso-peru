@@ -283,10 +283,18 @@ suscripción anterior dice que no tiene nada que borrar y manda a usar el del ú
    - **Con Resend:** `RESEND_API_KEY` y `BOLETIN_FROM` (una dirección de un dominio verificado en Resend).
 3. En el flujo del boletín: crear una credencial **Header Auth** `Lista del boletín ENSO` con nombre `Authorization`
    y valor `Bearer <BOLETIN_LIST_TOKEN>`, elegirla en **Leer suscripciones** y poner `use_list = true`.
-4. Volver a publicar el sitio. La pestaña muestra el formulario solo cuando `/api/boletin/estado` dice que está
-   habilitada; si falta algo, ofrece el canal Atom y el correo de ejemplo.
+4. Volver a publicar el sitio. La pestaña pregunta a `/api/boletin/estado` y el formulario depende de la respuesta:
 
-Sin backend (por ejemplo, en GitHub Pages) el formulario no aparece y nada se rompe.
+| Respuesta | Formulario | Se vuelve a preguntar |
+| --- | --- | --- |
+| `enabled: true` | Abierto | No |
+| `enabled: false` (falta algo en este despliegue) | Cerrado: «La suscripción por correo está apagada por ahora», con el canal Atom y WhatsApp | No |
+| 404, o una copia del sitio sin backend (por ejemplo, GitHub Pages) | Cerrado: «La suscripción funciona en el sitio publicado», con el canal Atom y WhatsApp | No |
+| Sin respuesta en 20 segundos, un error o una página que no es del servicio | Abierto, y dice que el servicio no contestó: «Suscribirme» es el nuevo intento y lo escrito no se borra | Al volver a entrar a la pestaña |
+
+La hoja del Boletín no espera esa respuesta. Mientras no se sabe por dónde sale el correo de confirmación, «Sus datos» dice
+que puede ser Resend. Los enlaces del correo siguen la misma regla: solo el servicio puede decir que algo se hizo o que no
+hay suscripción. Si no contesta, la página lo dice y deja intentar otra vez, también cuando no cargan las preferencias.
 
 ### «No se pudo mandar el correo de confirmación»
 
