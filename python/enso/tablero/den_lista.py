@@ -16,7 +16,7 @@ from typing import NamedTuple, Optional
 
 from ..geo import gazetteer
 from . import den_modelo as dm
-from .den_sala import aviso
+from .den_sala import CASILLAS, aviso, nombra, por_lugar
 from .ext_base import FuenteCaida
 from .ext_salud import fechas_se, previa, se_de
 
@@ -95,9 +95,25 @@ def tapa(n: Optional[int]) -> Optional[int]:
     return None if n is None or 0 < n < PRIVADO else n
 
 
+def rara(a: Anio, s: int) -> Optional[str]:
+    """Por qué esa semana no puede ser, aunque la fuente la traiga. Desde 2018, la que menos tuvo trae 21 casos en 12 distritos, y ninguna fue
+    igual a la anterior."""
+    esta, anterior = ([tapa(v[i - 1]) for v in a.casos.values()] for i in (s, max(s - 1, 1)))
+    con_casos = sum(n != 0 for n in esta)
+    if not con_casos:
+        return "no trae ningún caso en el país"
+    repetida = s > 1 and con_casos >= CASILLAS and (esta, a.pais[s - 1]) == (anterior, a.pais[s - 2])
+    return "trae los mismos casos que la anterior en todos los distritos" if repetida else None
+
+
+def _falla(semana: tuple[int, int], anios: dict[int, Anio]) -> Optional[str]:
+    """Por qué no se usa esa semana, si no se usa."""
+    return rara(anios[semana[0]], semana[1]) if _sirve(semana, anios) else "no se pudo leer cerrada"
+
+
 def _columna(semana: tuple[int, int], anios: dict[int, Anio], codigos: list[str]) -> Optional[list[Optional[int]]]:
     """Los casos de una semana, ya tapados: de aquí en adelante nadie ve un número de 1 a 4."""
-    if not _sirve(semana, anios):
+    if _falla(semana, anios):
         return None
     casos = anios[semana[0]].casos
     return [tapa(casos[c][semana[1] - 1]) if c in casos else 0 for c in codigos]
@@ -111,7 +127,7 @@ def _completada(columna: Optional[list], semana: tuple[int, int], anios: dict[in
 
 
 def _estimada(columnas: list, i: int) -> list[float]:
-    """Una semana que no se pudo leer: el promedio de la anterior y la siguiente que sí."""
+    """Una semana que no se usa: el promedio de la anterior y la siguiente que sí."""
     antes = next((c for c in reversed(columnas[:i]) if c), None)
     despues = next((c for c in columnas[i + 1:] if c), None)
     lados = [c for c in (antes, despues) if c]
@@ -137,22 +153,24 @@ def _por_distrito(codigos: list[str], columnas: list[list]) -> dict[str, list]:
     return dict(zip(codigos, map(list, zip(*columnas))))
 
 
-def _alcanza(huecos: list[tuple[int, int]]) -> None:
-    """Hasta dos semanas se estiman con las de los lados; con más, no hay lista. Son siempre del año anterior: las de este año hasta
-    la última cerrada vienen todas en la lectura."""
+def _alcanza(huecos: dict[tuple[int, int], str], este: int) -> None:
+    """Hasta dos semanas se estiman con las de los lados; con más, no hay lista. Las que no se pudieron leer son del año anterior: las de este
+    vienen todas en la lectura, y si alguna no se usa es porque no puede ser."""
     if len(huecos) > 2:
-        raise SinAnioAnterior("faltan semanas anteriores: " + ", ".join(map(_se, huecos)))
+        cuales = ", ".join(map(_se, huecos))
+        raise FuenteCaida(f"más de dos de las doce últimas semanas no sirven: {cuales}") if any(a == este for a, _ in huecos) else SinAnioAnterior(
+            f"faltan semanas anteriores: {cuales}")
 
 
 def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
     semanas = _doce(ultima(anios))
     vistas = [_columna(s, anios, codigos) for s in semanas]
-    huecos = [s for s, v in zip(semanas, vistas) if v is None]
-    _alcanza(huecos)
+    huecos = {s: por for s in semanas if (por := _falla(s, anios))}
+    _alcanza(huecos, semanas[-1][0])
     completas = _sin_huecos([_completada(v, s, anios) for s, v in zip(semanas, vistas)])
     tapadas = [v or [None] * len(codigos) for v in vistas]
     pais = [anios[s[0]].pais[s[1] - 1] if v else None for s, v in zip(semanas, vistas)]
-    avisos = [aviso("den-semana-hueco", f"La {_se(s)} no se pudo leer cerrada: se estimó con las de los lados.") for s in huecos]
+    avisos = [aviso("den-semana-hueco", f"La {_se(s)} {por}: se estimó con las de los lados.") for s, por in huecos.items()]
     return Ventana(semanas[-1], _por_distrito(codigos, completas), _por_distrito(codigos, tapadas), pais, avisos)
 
 
@@ -163,7 +181,8 @@ CALLA = 0.5
 #: O que tenía 40 casos o más en cuatro semanas y pasa a no tener ninguno: pasó cinco veces desde 2018.
 VACIO_DESDE = 40
 #: Cuántas veces puede crecer (o caer) el país entre dos semanas seguidas, con una en medio que no se leyó y con dos. Desde 2018 lo más que
-#: cambió fue 1,7, 2,3 y 3,3 veces (``tools.deriva_dengue --umbrales``).
+#: cambió fue 1,7, 2,3 y 3,3 veces. Con un límite sacado de los demás años, cada uno habría avisado sin motivo 1, 0 y 2 veces en unas 440 semanas
+#: (``tools.deriva_dengue --umbrales``).
 SALTA_PAIS = (1.8, 2.4, 3.5)
 
 
@@ -190,8 +209,8 @@ def _cae(casos: list[float], leidas: list[int]) -> Optional[int]:
 
 def _se_vacia(casos: list[float], leidas: list[int]) -> Optional[int]:
     """Desde qué semana no trae ninguno, si en las cuatro de antes venía trayendo."""
-    return next((b for i, b in enumerate(leidas) if i >= len(leidas) - 4 and not any(casos[x] for x in leidas[i:])
-                 and sum(casos[x] for x in leidas[max(0, i - 4):i]) >= VACIO_DESDE), None)
+    i = next((i for i in range(len(leidas)) if not any(casos[x] for x in leidas[i:])), 0)
+    return leidas[i] if i >= len(leidas) - 4 and sum(casos[x] for x in leidas[max(0, i - 4):i]) >= VACIO_DESDE else None
 
 
 def _y(nombres: list[str]) -> str:
@@ -201,15 +220,12 @@ def _y(nombres: list[str]) -> str:
 def silencios(v: Ventana) -> list[dict]:
     """Un departamento que deja de notificar parece una mejora: se avisa mientras siga así, hasta cuatro semanas. Mirando solo la última,
     el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó. Los que callan a la vez van en un solo aviso."""
-    por_dep: dict[str, list[list[float]]] = {}
-    for codigo, casos in v.casos.items():
-        por_dep.setdefault(codigo[:2], []).append(casos)
     callan: dict[int, list[str]] = {}
-    for d, filas in sorted(por_dep.items()):
+    for d, filas in por_lugar(v.casos, 2).items():
         casos = [sum(c) for c in zip(*filas)]
         desde = [i for f in (_cae, _se_vacia) if (i := f(casos, _leidas(v))) is not None]
         if desde:
-            callan.setdefault(min(desde), []).append(gazetteer().deps[d]["name"])
+            callan.setdefault(min(desde), []).append(nombra(d))
     return [aviso("den-silencio", f"{_y(deps)}: desde la semana que terminó el {_termina(v, i)} la fuente trae menos de la mitad de los casos que venía "
                   "trayendo. No lo tome como una mejora: puede faltar notificación.") for i, deps in sorted(callan.items())]
 

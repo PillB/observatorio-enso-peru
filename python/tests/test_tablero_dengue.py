@@ -126,6 +126,15 @@ def test_una_tabla_que_cambio_de_forma_se_rechaza(sala, dano, motivo):
         den_sala.matriz(crudo(sala))
 
 
+def test_el_error_de_una_casilla_no_repite_el_nombre_como_vino(sala):
+    """Va al registro público de la corrida. Falla si un nombre de la fuente lleva un enlace, una orden o tres mil letras."""
+    d = sala["tablas"]["PIURA"]["datos"]
+    d["Distrito"][0], d["50"][0] = "\x1b[31m http://a.b " + "Y" * 3000, "215"
+    with pytest.raises(FuenteCaida) as e:
+        den_sala.matriz(crudo(sala))
+    assert len(str(e.value)) < 120 and not {"\x1b", "/", "["} & set(str(e.value))
+
+
 def _de_semanas(sala: dict, corte: str, anio: int, semanas: int) -> dict:
     """La sala con ese corte, ese año en los títulos y solo sus primeras semanas (o más: las que falten repiten la 49, con un caso más)."""
     def deja(d):
@@ -187,17 +196,31 @@ def _multiplica(sala: dict, n: int, menos: int = 0) -> bytes:
 def test_los_casos_contados_varias_veces_se_rechazan(sala, veces):
     """Todas las sumas cuadran. Falla si un cruce que repite cada fila publica el doble de casos, o si basta con que casi todas las casillas
     sean pares."""
-    with pytest.raises(FuenteCaida, match=f"son múltiplos de {veces}"):
+    with pytest.raises(FuenteCaida, match="son múltiplos de un mismo número"):
         den_sala.matriz(_multiplica(copy.deepcopy(sala), veces))
     assert den_sala.matriz(_multiplica(sala, veces, menos=1)).anio == 2026
 
 
-@pytest.mark.parametrize("semanas, veces", [([4, 6] * 4, 2), ([4, 6] * 3 + [4, 0], 1), ([4, 6] * 3 + [4, 5], 1), ([4] * 8, 1), ([9, 6] * 4, 3)])
-def test_un_departamento_contado_varias_veces_se_avisa(semanas, veces):
-    """Desde ocho casillas con casos. Falla si se mueve el límite, si un número repetido pasa por múltiplo o si se miran juntos dos departamentos:
-    el otro tiene un distrito con un caso."""
-    textos = [a["texto"] for a in den_sala._avisa_dobles({"150101": [1] * 8, "200101": semanas[:4], "200601": semanas[4:]})]
-    assert [t[:t.index(".")] for t in textos] == [f"Piura: los casos de todos sus distritos son múltiplos de {veces}"] * (veces > 1)
+@pytest.mark.parametrize("piura, sullana, dobles", [
+    ([4, 6] * 2, [4, 6] * 2, ["Piura"]), ([4, 6] * 2, [4, 6, 4, 0], []), ([4, 6] * 2, [4, 6, 4, 5], []), ([4] * 4, [4] * 4, []), ([9, 6] * 2, [9, 6] * 2, ["Piura"]),
+    ([1] * 8, [4, 6] * 4, ["Provincia de Sullana, Piura"]), ([4, 6] * 4, [4, 6] * 4, ["Piura"])])
+def test_un_departamento_o_una_provincia_que_se_cuenta_varias_veces_se_avisa(piura, sullana, dobles):
+    """Desde ocho casillas con casos. Falla si se mueve el límite, si un número repetido pasa por múltiplo, si una provincia sola no se nota o si sale
+    además de su departamento. El aviso no dice por cuánto: con eso se sabría lo que hay en una casilla tapada."""
+    avisos = den_sala._avisa_dobles({"150101": [1] * 8, "200101": piura, "200601": sullana})
+    assert [a["texto"].partition(":")[0] for a in avisos] == dobles and not any(c.isdigit() for a in avisos for c in a["texto"])
+
+
+def test_un_caso_con_la_fecha_mal_escrita_no_tapa_que_el_departamento_viene_doble(sala):
+    """Falla si se mira la tabla con las semanas que no cuentan."""
+    d = {t: sala["tablas"][t]["datos"] for t in ("TODOS", "TUMBES")}
+    for k in filter(str.isdigit, d["TODOS"]):
+        d["TODOS"][k][d["TODOS"]["Departamento"].index("TUMBES")] *= 2
+        d["TUMBES"].update({k: [2 * n for n in d["TUMBES"].get(k, [])]} if k in d["TUMBES"] else {})
+    for t, columna in (("TODOS", "Departamento"), ("TUMBES", "Distrito")):
+        d[t]["52"] = [int(n == "TUMBES") for n in d[t][columna]]
+    avisos = {a["codigo"]: a["texto"].partition(":")[0] for a in den_sala.matriz(crudo(sala)).avisos}
+    assert avisos.keys() == {"den-doble", "den-semana-futura"} and avisos["den-doble"] == "Tumbes"
 
 
 def test_el_departamento_doble_llega_a_los_avisos(sala):
@@ -212,34 +235,10 @@ def test_el_departamento_doble_llega_a_los_avisos(sala):
 
 
 @pytest.mark.parametrize("distritos, sirve", [(11, True), (12, False)])
-def test_con_pocas_casillas_no_se_juzga_si_la_tabla_esta_copiada(distritos, sirve):
-    """La semana con menos distritos con casos, desde 2018, tuvo 12. Falla si se mueve el límite, de los múltiplos o de las semanas iguales."""
-    pares, iguales = {str(i): [2 + 2 * (i % 2), 0] for i in range(distritos)}, {str(i): [i + 1, i + 1] for i in range(distritos)}
-    for casos in (pares, iguales):
-        if sirve:
-            den_sala._no_copiada(casos, 2)
-        else:
-            with pytest.raises(FuenteCaida):
-                den_sala._no_copiada(casos, 2)
-
-
-@pytest.mark.parametrize("hasta, sirve", [(37, True), (38, False)])
-def test_una_copia_de_hace_meses_no_detiene_la_lista(hasta, sirve):
-    """El modelo usa doce semanas, y con la de antes de la primera se compara. Falla si se deja de publicar por una que ya no entra."""
-    casos = {str(i): [s * (i + 1) for s in range(1, 51)] for i in range(12)}
-    for v in casos.values():
-        v[hasta - 1] = v[hasta - 2]
-    with contextlib.nullcontext() if sirve else pytest.raises(FuenteCaida, match=f"la semana {hasta} trae"):
-        den_sala._no_copiada({**casos, "x": [1] * 50}, 50)
-
-
-def test_una_semana_copiada_en_la_siguiente_se_rechaza(sala):
-    """Falla si la última semana sale con los casos de la anterior, o si no se dice cuál es."""
-    for t in sala["tablas"].values():
-        t["datos"].pop("50", None)
-        t["datos"].update({"50": t["datos"]["49"]} if "49" in t["datos"] else {})
-    with pytest.raises(FuenteCaida, match="la semana 50 trae los mismos casos que la anterior"):
-        den_sala.matriz(crudo(sala))
+def test_con_pocas_casillas_no_se_juzga_si_la_tabla_se_conto_varias_veces(distritos, sirve):
+    """La semana con menos distritos con casos, desde 2018, tuvo 12. Falla si se mueve el límite."""
+    with contextlib.nullcontext() if sirve else pytest.raises(FuenteCaida):
+        den_sala._contada_una_vez({str(i): [2 + 2 * (i % 2), 0] for i in range(distritos)})
 
 
 # --- La sala: el diálogo --------------------------------------------------------------------------------------------------

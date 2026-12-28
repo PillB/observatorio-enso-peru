@@ -15,6 +15,7 @@ import pytest
 from dengue_muestra import AHORA, CODIGOS, CONTRATO, anio, ejemplos, leida, validar
 from enso.tablero import den_lista, den_modelo as dm, den_sala, dengue
 from enso.tablero.den_lista import periodo, ultima, ventana
+from enso.tablero.ext_base import FuenteCaida
 
 
 @pytest.fixture(scope="module")
@@ -175,13 +176,46 @@ def test_con_el_anio_anterior_a_medias_se_estiman_dos_semanas_y_no_tres():
         con(49)
 
 
+def _con(malas: dict[int, int]) -> dict:
+    """2026 hasta la semana 50 en catorce distritos, con 100 casos más cada semana; ``malas``: semana → de cuál trae los casos (0, ninguno)."""
+    def casos(s: int) -> int:
+        return 100 * malas.get(s, s)
+    return {2026: anio(date(2026, 12, 23), 50, {c: [casos(s) for s in range(1, 51)] for c in CODIGOS[:14]}, [14 * casos(s) for s in range(1, 51)])}
+
+
+@pytest.mark.parametrize("malas, dice", [({45: 0}, ["no trae ningún caso en el país"]), ({45: 44}, ["trae los mismos casos que la anterior en todos los distritos"]),
+                                         ({45: 0, 47: 46}, ["no trae ningún caso en el país", "trae los mismos casos que la anterior en todos los distritos"]), ({45: 43}, [])])
+def test_una_semana_que_no_puede_ser_se_estima_y_se_dice(malas, dice):
+    """Falla si un cero de la fuente pasa por una semana sin dengue, si la copia de la anterior entra como buena o si no se dice cuál fue."""
+    v = ventana(_con(malas), CODIGOS[:14])
+    assert [a["texto"] for a in v.avisos] == [f"La SE {s} de 2026 {x}: se estimó con las de los lados." for s, x in zip(malas, dice)]
+    assert (v.casos[CODIGOS[0]][6], v.pais[6]) == ((4500, None) if dice else (4300, 14 * 4300))
+
+
+def test_con_tres_semanas_que_no_pueden_ser_no_hay_lista():
+    """No le falta el año anterior: la fuente está mal. Falla si se inventan tres, o si el motivo manda a buscar el archivo de diciembre."""
+    with pytest.raises(FuenteCaida, match="no sirven: SE 41 de 2026, SE 43 de 2026, SE 45 de 2026") as e:
+        ventana(_con({41: 0, 43: 0, 45: 0}), CODIGOS[:14])
+    assert not isinstance(e.value, den_lista.SinAnioAnterior)
+
+
+@pytest.mark.parametrize("distritos, pais, repetida", [(12, 24, True), (11, 24, False), (12, 25, False)])
+def test_cuando_dos_semanas_son_la_misma(distritos, pais, repetida):
+    """Con las casillas tapadas, dos semanas con pocos casos se parecen: el total del país las distingue. Falla si se mueve el límite de doce o si no
+    se mira el total."""
+    a = anio(date(2026, 12, 23), 2, {str(i): [2, 2] for i in range(distritos)}, [24, pais])
+    assert bool(den_lista.rara(a, 2)) == repetida and den_lista.rara(a, 1) is None
+
+
 def _doce(ultimas: list, relleno: int = 0) -> list:
     return [relleno] * (12 - len(ultimas)) + ultimas
 
 
 @pytest.mark.parametrize("ultimas, desde", [
     ([100, 49], "19/12/2026"), ([100, 50], None), ([99, 9], None),
-    ([40, 0], "19/12/2026"), ([39, 0], None), ([10, 10, 10, 10, 0], "19/12/2026"), ([20, 20, 0, 0], "12/12/2026"), ([20, 20, 0, 1], None),  # ya ninguno
+    ([40, 0], "19/12/2026"), ([39, 0], None), ([10, 10, 10, 10, 0], "19/12/2026"), ([40, 1, 1, 1, 0], "19/12/2026"), ([40, 1, 1, 1, 1, 0], None),
+    ([20, 20, 0, 0], "12/12/2026"), ([20, 20, 0, 1], None),  # ya ninguno
+    ([40, 0, 0, 0, 0], "28/11/2026"), ([40, 0, 0, 0, 0, 0], None),              # y se avisa también cuatro semanas
     ([200, 90, 0], "12/12/2026"),                                              # primero cayó y después nada: desde que cayó
     ([100, 49, 49, 49, 49], "28/11/2026"), ([100, 49, 49, 49, 49, 49], None),  # sigue callado: se avisa cuatro semanas
     ([100, 49, 50], None), ([100, 60, 40], None),                              # se recuperó; bajó de a poco

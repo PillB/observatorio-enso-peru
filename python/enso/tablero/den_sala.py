@@ -32,7 +32,7 @@ import httpx
 from ..geo import gazetteer
 from ..textnorm import fold
 from . import ext_cdc
-from .den_modelo import SEMANAS, al_codigo_de_la_serie
+from .den_modelo import al_codigo_de_la_serie
 from .ext_base import FuenteCaida
 from .ext_salud import previa, se_de
 
@@ -47,8 +47,8 @@ TOPE_S, ESPERA_INICIO_S, ESPERA_S = 240, 60, 25
 TOLERANCIA = 0.01
 #: Desde cuántas casillas con casos se mira si la tabla está copiada. Desde 2018, la semana con menos tuvo 12.
 CASILLAS = 12
-#: Y en un solo departamento: desde 2018, con seis o más casillas con casos nunca fueron todas múltiplos de un mismo número.
-CASILLAS_DEP = 8
+#: Y en un solo departamento o provincia: desde 2018, con seis o más casillas con casos nunca fueron todas múltiplos de un mismo número.
+CASILLAS_LUGAR = 8
 _CORTE = re.compile(r"Corte diario:\s*(\d{2})-(\d{2})-(\d{4})")
 _TITULO = re.compile(r"Casos de dengue según semana epidemiológica - (?P<lugar>.+?), (?P<anio>\d{4})")
 
@@ -208,7 +208,7 @@ def _filas(tabla: dict, columna: str, semanas: int) -> list[tuple[str, list[int]
     for i, nombre in enumerate(d[columna]):
         casos = [d[str(s)][i] if str(s) in d else 0 for s in range(1, semanas + 1)]
         if any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in casos):
-            raise FuenteCaida(f"{nombre}: una semana no trae un número de casos")
+            raise FuenteCaida(f"{_legible(str(nombre))}: una semana no trae un número de casos")
         filas.append((str(nombre), casos))
     return filas
 
@@ -304,29 +304,43 @@ def _en_fecha(anio: int, pais: list[int], corte: date) -> tuple[int, list[dict]]
 
 def _veces(casillas: Iterable[int], desde: int) -> int:
     """Por cuánto está multiplicado todo: 1 si nada, o si hay muy pocas casillas para saberlo. Desde 2018, con seis o más nunca fueron todas múltiplos
-    de un mismo número, ni en el país ni en un departamento: casi siempre hay distritos con un caso."""
+    de un mismo número, ni en el país ni en un departamento o una provincia (``tools.deriva_dengue --umbrales``)."""
     con = [n for n in casillas if n]
     return math.gcd(*con) if len(con) >= desde and len(set(con)) > 1 else 1
 
 
-def _no_copiada(casos: dict[str, list[int]], semanas: int) -> None:
-    """Lo que un error al armar la tabla deja cuadrando: filas repetidas, y cada casilla sale por dos, o una semana copiada en la siguiente. Las
-    semanas se miran solo en las que usa el modelo: por una más vieja no se deja de publicar."""
-    if (veces := _veces((n for v in casos.values() for n in v), CASILLAS)) > 1:
-        raise FuenteCaida(f"los casos de todos los distritos son múltiplos de {veces}: la fuente los está contando varias veces")
-    columnas = list(zip(*casos.values()))
-    iguales = [s for s in range(max(2, semanas - SEMANAS), semanas + 1) if columnas[s - 1] == columnas[s - 2] and sum(map(bool, columnas[s - 1])) >= CASILLAS]
-    if iguales:
-        raise FuenteCaida(f"la semana {iguales[-1]} trae los mismos casos que la anterior en todos los distritos")
+def _contada_una_vez(casos: dict[str, list[int]]) -> None:
+    """Un cruce que repite cada fila al armar la tabla deja todas las sumas cuadrando, y cada casilla sale por dos."""
+    if _veces((n for v in casos.values() for n in v), CASILLAS) > 1:
+        raise FuenteCaida("los casos de todos los distritos son múltiplos de un mismo número: la fuente los está contando varias veces")
+
+
+def por_lugar(casos: dict[str, list], largo: int) -> dict[str, list]:
+    """Las series de cada departamento (``largo`` 2) o de cada provincia (4)."""
+    out: dict[str, list] = {}
+    for codigo, v in sorted(casos.items()):
+        out.setdefault(codigo[:largo], []).append(v)
+    return out
+
+
+def nombra(codigo: str) -> str:
+    """El departamento, o la provincia con el suyo."""
+    dep = gazetteer().deps[codigo[:2]]["name"]
+    return dep if len(codigo) == 2 else f"Provincia de {gazetteer().provs[codigo]['name']}, {dep}"
+
+
+def sin_repetir(lugares: Iterable[str]) -> list[str]:
+    """Si sale el departamento entero, sus provincias ya no se dicen."""
+    todos = set(lugares)
+    return sorted(c for c in todos if len(c) == 2 or c[:2] not in todos)
 
 
 def _avisa_dobles(casos: dict[str, list[int]]) -> list[dict]:
-    """La sala se pide departamento por departamento: uno solo puede venir repetido."""
-    por_dep: dict[str, list[int]] = {}
-    for codigo, v in casos.items():
-        por_dep.setdefault(codigo[:2], []).extend(v)
-    return [aviso("den-doble", f"{gazetteer().deps[d]['name']}: los casos de todos sus distritos son múltiplos de {n}. La fuente puede estar "
-                  "contándolos varias veces: compruébelo antes de usar su lugar en la lista.") for d, v in sorted(por_dep.items()) if (n := _veces(v, CASILLAS_DEP)) > 1]
+    """La sala se pide departamento por departamento: uno solo puede venir repetido, o una de sus provincias. El aviso no dice por cuánto: con eso,
+    una casilla tapada dejaría de estarlo."""
+    dobles = [c for largo in (2, 4) for c, filas in por_lugar(casos, largo).items() if _veces((n for v in filas for n in v), CASILLAS_LUGAR) > 1]
+    return [aviso("den-doble", f"{nombra(c)}: los casos de todos sus distritos son múltiplos de un mismo número. La fuente puede estar contándolos "
+                  "varias veces: compruébelo antes de usar su lugar en la lista.") for c in sin_repetir(dobles)]
 
 
 def matriz(crudo: bytes) -> Lectura:
@@ -345,7 +359,7 @@ def matriz(crudo: bytes) -> Lectura:
     avisos = _avisa_sumas(malas, sum(pais)) + _avisa_perdidos(armado.perdidos, sum(pais))
     valen, sobran = _en_fecha(anio, pais, corte)
     casos = {c: v[:valen] for c, v in armado.casos.items()}
-    _no_copiada(casos, valen)
+    _contada_una_vez(casos)
     return Lectura(corte, anio, casos, pais[:valen], avisos + sobran + _avisa_dobles(casos))
 
 

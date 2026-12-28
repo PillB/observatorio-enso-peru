@@ -9,16 +9,16 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable, Iterable, NamedTuple, Optional
 
-from ..geo import gazetteer
-from .den_lista import DIAS_MINIMOS, TAPADO, Anio, completa, dias, lugar, tapa
+from .den_lista import DIAS_MINIMOS, TAPADO, Anio, completa, dias, lugar, rara, tapa
 from .den_modelo import SEMANAS
-from .den_sala import Lectura, aviso
+from .den_sala import Lectura, aviso, nombra, por_lugar, sin_repetir
 from .ext_base import FuenteCaida
 from .ext_salud import _domingo_1, fechas_se
 
@@ -38,13 +38,18 @@ DURA_DIAS = 7
 REPITEN, IGUAL = 3, 0.05
 #: Días después de su última semana en que un año ya casi no cambia.
 CIERRE_DIAS = 14
-#: Qué parte de los casos puede cambiar de distrito o de semana entre dos lecturas de las mismas semanas. Entre la sala y el Observatorio
-#: del CDC, con diez días de diferencia, cambió entre el 0,2 y el 14 % en 44 tramos de 2026; con los nombres corridos un lugar, el 131 %.
+#: Qué parte de los casos puede cambiar de distrito o de semana entre dos lecturas de las mismas semanas. En la única pareja que hay, la sala y el
+#: Observatorio del CDC con diez días de diferencia, cambió el 14 % en las doce últimas; con los nombres corridos un lugar, el 131 %.
 MUEVE = 0.3
-#: Un departamento con 40 casos o más en el tramo que queda en menos de la cuarta parte, o con 10 en el año que se queda sin ninguno.
-FALTA_DESDE, FALTA, VACIO_DESDE = 40, 0.25, 10
-#: Y cuánto pueden diferir por distrito dos cortes que dicen lo mismo. Con todo corrido una semana, lo menos que cambió desde 2018 fue 24 %.
-IGUAL_DISTRITO = 0.1
+#: Un departamento o una provincia con 40 casos o más en el tramo que queda en menos de la cuarta parte, o un departamento con 10 en el año
+#: que se queda sin ninguno. Se dice mientras no vuelvan, hasta doce semanas: lo guardado ya tampoco los trae.
+FALTA_DESDE, FALTA, VACIO_DESDE, FALTA_DIAS = 40, 0.25, 10, 84
+#: En enero la tabla empieza de cero: falta el que no trae ningún caso si, al paso de las cuatro últimas semanas del año anterior, tocaban 20 o
+#: más. En los ocho cambios de año desde 2019 no le habría pasado a ningún departamento ni provincia.
+FALTA_ENERO = 20
+#: Dos cortes dudosos dicen lo mismo si comparten siete de cada diez de sus 50 distritos con más casos. Desde 2018, una tabla con los nombres
+#: cambiados de dos formas comparte 67 de cada 100 o menos; la misma con 5 % más de casos, 75 o más.
+PRIMEROS, MISMOS = 50, 0.7
 
 
 class Rechazada(FuenteCaida):
@@ -86,7 +91,7 @@ def cambio(m: Lectura, corte: str, d: dict) -> tuple[Optional[str], float]:
     """(qué cambió más de lo creíble, razón entre los totales) en las semanas que el corte anterior ya tenía cerradas."""
     semanas = {int(s): n for s, n in d["semanas"].items()}
     ahora, dia = m.pais[:max(semanas, default=0)], date.fromisoformat(corte)
-    saltan = [s for s, n in semanas.items() if ahora[s - 1] > _techo(n, (m.anio, s), dia)]
+    saltan = [s for s, n in semanas.items() if n and ahora[s - 1] > _techo(n, (m.anio, s), dia)]  # una en cero se aceptó sabiendo que faltaba
     viejas, viejas_ahora = d["total"] - sum(semanas.values()), sum(ahora[:min(semanas, default=1) - 1])
     razon = sum(ahora) / d["total"] if d["total"] else 1.0
     if saltan:
@@ -162,40 +167,66 @@ def desencaja(par: _Par) -> Optional[str]:
     return f"los casos por distrito y semana cambiaron en un {round(100 * aparta)} %"
 
 
-def _por_departamento(par: _Par) -> dict[str, tuple[float, float]]:
-    """Los casos de cada departamento en esas semanas, antes y ahora."""
-    antes, ahora = par.tramos()
-    return {d: tuple(_suma({c: v for c, v in x.items() if c[:2] == d}) for x in (antes, ahora)) for d in sorted({c[:2] for c in antes})}
+def _por_lugar(par: _Par, largo: int) -> dict[str, tuple[float, float]]:
+    """Los casos de cada departamento o provincia en esas semanas, antes y ahora."""
+    antes, ahora = (por_lugar(x, largo) for x in par.tramos())
+    return {c: tuple(sum(map(sum, x.get(c, []))) for x in (antes, ahora)) for c in antes}
 
 
 def faltan(par: _Par) -> list[str]:
-    """Los códigos de los departamentos que en esas semanas tenían casos y ya no traen ni la cuarta parte, o que perdieron todos los del año."""
-    casi = {d for d, (a, b) in _por_departamento(par).items() if a >= FALTA_DESDE and b < FALTA * a}
-    del_anio = _por_departamento(par._replace(semanas=range(1, par.semanas.stop)))
-    return sorted(casi | {d for d, (a, b) in del_anio.items() if a >= VACIO_DESDE and not b})
+    """Los departamentos y provincias que en esas semanas tenían casos y ya no traen ni la cuarta parte, y los departamentos que perdieron todos
+    los del año."""
+    casi = [c for largo in (2, 4) for c, (a, b) in _por_lugar(par, largo).items() if a >= FALTA_DESDE and b < FALTA * a]
+    del_anio = _por_lugar(par._replace(semanas=range(1, par.semanas.stop)), 2)
+    return sin_repetir([*casi, *(d for d, (a, b) in del_anio.items() if a >= VACIO_DESDE and not b)])
 
 
-def _departamento(d: str) -> str:
-    return gazetteer().deps[d]["name"]
+def _huella(m: Lectura) -> str:
+    """Un resumen de toda la tabla, para saber si otro corte trae la misma sin guardarla: ni las casillas de una lectura que se rechazó, ni las de
+    la semana que corre. Sale de la tabla ya tapada."""
+    return hashlib.sha256(json.dumps({c: [tapa(n) for n in v] for c, v in sorted(m.casos.items())}).encode()).hexdigest()[:16]
 
 
-def _se_repite(p: dict, mia: dict) -> bool:
-    """Las dos dudosas dicen lo mismo en sus semanas viejas: 5 % de diferencia o menos en el total de cada una, y los mismos distritos. Los
-    totales solos no bastan: tres tablas con los distritos cambiados de tres formas distintas suman igual."""
-    a, b = p["semanas"], mia["semanas"]
-    comunes = sorted(set(a) & set(b), key=int)[:-2] or sorted(set(a) & set(b))
-    por_distrito = [{c: [_contado(v[list(x["semanas"]).index(s)]) for s in comunes] for c, v in x["casos"].items()} for x in (p, mia)]
-    return bool(comunes) and all(abs(a[s] - b[s]) <= IGUAL * max(a[s], b[s]) + MARGEN / 10 for s in comunes) and _aparta(*por_distrito) <= IGUAL_DISTRITO
+def _con_mas_casos(m: Lectura, semanas: Iterable[int]) -> list[str]:
+    """Los distritos que más tienen en esas semanas, desde 10 casos. Solo cuáles son: sus casillas por semana, de una lectura equivocada, dejarían
+    sacar por resta las que están tapadas en la buena."""
+    suma = {c: sum(v) for c, v in _tramo(m.casos, semanas).items()}
+    return sorted(sorted((c for c, n in suma.items() if n >= 10), key=lambda c: (-suma[c], c))[:PRIMEROS])
+
+
+def _viejas(semanas: Iterable[str]) -> list[str]:
+    """Todas menos las dos últimas, a las que les siguen llegando casos; en enero, con una o dos, la primera."""
+    todas = sorted(semanas, key=int)
+    return todas[:-2] or todas[:1]
+
+
+def _dudosa(m: Lectura) -> dict:
+    mia = _resumida(m)
+    return {**mia, "primeros": _con_mas_casos(m, map(int, _viejas(mia["semanas"]))), "huella": _huella(m)}
+
+
+def _se_repite(p: dict, mia: dict, corte: str) -> bool:
+    """Las dos dudosas dicen lo mismo: en sus semanas viejas, 5 % de diferencia o menos en el total de cada una, con lo que faltaba por llegar en cada
+    corte, y casi los mismos distritos con más casos. Los totales solos no bastan: tres tablas con los nombres cambiados de tres formas suman igual."""
+    def totales(d: dict, cuando: str) -> dict[str, float]:
+        return {s: n / completa(max(dias((d["anio"], int(s)), date.fromisoformat(cuando)), DIAS_MINIMOS)) for s, n in d["semanas"].items()}
+    a, b, son, eran = totales(p, p["cortes"][-1]), totales(mia, corte), set(mia["primeros"]), set(p["primeros"])
+    comunes = _viejas(set(a) & set(b))
+    return (bool(comunes) and all(abs(a[s] - b[s]) <= IGUAL * max(a[s], b[s]) + MARGEN / 10 for s in comunes)
+            and len(son & eran) >= MISMOS * max(len(son), len(eran)))
+
+
+def _confirman(antes: Optional[dict], mia: dict, corte: str) -> list[str]:
+    """Los cortes que ya dijeron lo mismo que este. La misma tabla con otra fecha no confirma nada: no se cuenta otra vez."""
+    if not antes or antes["anio"] != mia["anio"] or "huella" not in antes or not _se_repite(antes, mia, corte):
+        return [corte]
+    return antes["cortes"] if antes["huella"] == mia["huella"] else sorted({*antes["cortes"], corte})
 
 
 def _espera(carpeta: Path, m: Lectura, que: str) -> list[dict]:
     """Anota la lectura dudosa. Si ya son tres cortes que la repiten, se acepta y se dice; si no, se rechaza."""
-    ruta, mia, corte = carpeta / "pendiente.json", _resumida(m), m.corte.isoformat()
-    ultimas = slice(len(cerradas(m)) - len(mia["semanas"]), len(cerradas(m)))
-    mia = {**mia, "casos": {c: [tapa(n) for n in v[ultimas]] for c, v in sorted(m.casos.items()) if any(v[ultimas])}}
-    antes = lee(ruta, None)
-    cortes = antes["cortes"] if antes and antes["anio"] == m.anio and "casos" in antes and _se_repite(antes, mia) else []
-    cortes = sorted({*cortes, corte})
+    ruta, mia = carpeta / "pendiente.json", _dudosa(m)
+    cortes = _confirman(lee(ruta, None), mia, m.corte.isoformat())
     if len(cortes) >= REPITEN:
         return [aviso("den-cambio-grande", f"El CDC cambió mucho sus cifras: {que}. Tres cortes seguidos lo repiten y se usa.")]
     escribe(ruta, {**mia, "cortes": cortes})
@@ -215,13 +246,56 @@ def _diferencia(antes: float, ahora: float, semanas: int) -> float:
     return d if (d >= gana or -d >= pierde) and max(antes, ahora) >= VECES * min(antes, ahora) else 0.0
 
 
-def por_lugar(m: Lectura, antes: dict) -> list[dict]:
-    """Los departamentos que ya casi no traen casos y, de los demás, los distritos que cambiaron demasiado."""
-    deps, viejo = faltan(_par(m.anio, _anio(antes), _leida(m))), date.fromisoformat(antes["corte"])
-    otros = {**antes, "casos": {c: v for c, v in antes["casos"].items() if c[:2] not in deps}}
-    return [aviso("den-borrado", f"{_departamento(d)}: en las mismas semanas, el corte del {m.corte:%d/%m/%Y} trajo menos de la cuarta parte de los casos "
-                  f"de todo el departamento que tenía el del {viejo:%d/%m/%Y}. Puede faltar en la fuente: compruébelo, no lo tome como una mejora.")
-            for d in deps] + por_distrito(m._replace(casos={c: v for c, v in m.casos.items() if c[:2] not in deps}), otros)
+def _promedio(casos: dict, semanas: range) -> Callable[[str], float]:
+    """Los casos por semana de un departamento o una provincia, con 2 por cada casilla tapada."""
+    tramo = _tramo(casos, semanas)
+    return lambda lugar_: _suma({c: v for c, v in tramo.items() if c.startswith(lugar_)}) / len(semanas)
+
+
+def _siguen(m: Lectura, antes: dict[str, dict]) -> dict[str, dict]:
+    """De los que ya faltaban, los que no han vuelto. Con el año recién empezado y ninguna semana cerrada todavía no se sabe: siguen."""
+    n = usables(m.anio, len(m.pais), m.corte)
+    trae = _promedio(m.casos, range(max(1, n - SEMANAS + 1), n + 1)) if n else lambda _: 0.0
+    return {c: x for c, x in antes.items() if trae(c) < FALTA * x["porSemana"] and (m.corte - date.fromisoformat(x["desde"])).days < FALTA_DIAS}
+
+
+def _dejan(m: Lectura, guardado: Optional[dict]) -> dict[str, dict]:
+    """Los que faltan frente al corte anterior del mismo año."""
+    if not guardado:
+        return {}
+    par = _par(m.anio, _anio(guardado), _leida(m))
+    tenia = _promedio(guardado["casos"], range(1, par.semanas.stop))
+    return {c: {"desde": m.corte.isoformat(), "antes": guardado["corte"], "porSemana": round(tenia(c), 2)} for c in faltan(par)}
+
+
+def _no_empiezan(m: Lectura, viejo: Optional[dict]) -> dict[str, dict]:
+    """Los que en las tres primeras semanas del año no traen ningún caso y terminaron el anterior con muchos. No hay corte del mismo año con qué verlo."""
+    n = usables(m.anio, len(m.pais), m.corte)
+    if not viejo or not 0 < n < POCAS:
+        return {}
+    ultima = usables(m.anio - 1, viejo["semanas"], date.fromisoformat(viejo["corte"]))
+    tenia, trae = _promedio(viejo["casos"], range(max(1, ultima - 3), ultima + 1)), _promedio(m.casos, range(1, n + 1))
+    lugares = sorted({c[:largo] for c in viejo["casos"] for largo in (2, 4)})
+    return {c: {"desde": m.corte.isoformat(), "antes": viejo["corte"], "porSemana": round(tenia(c), 2)} for c in lugares
+            if n * tenia(c) >= FALTA_ENERO and not trae(c)}
+
+
+def ausentes(m: Lectura, cortes: dict, carpeta: Path) -> dict[str, dict]:
+    """Los departamentos y provincias que dejaron de traer casos: desde qué corte, cuál fue el último que los trajo y cuántos tenían por semana. El
+    aviso sale mientras no vuelvan: si solo se comparara con lo guardado, al segundo día ya nadie lo notaría."""
+    este, anterior = (lee(carpeta / "casos" / f"{a}.json", None) for a in (m.anio, m.anio - 1))
+    todos = {**_no_empiezan(m, anterior), **_dejan(m, este), **_siguen(m, max(cortes.items())[1].get("faltan", {}) if cortes else {})}
+    return {c: todos[c] for c in sin_repetir(todos)}
+
+
+def avisa_ausentes(faltan_: dict[str, dict]) -> list[dict]:
+    return [aviso("den-borrado", f"{nombra(c)}: desde el corte del {date.fromisoformat(x['desde']):%d/%m/%Y} trae menos de la cuarta parte de los casos por "
+                  f"semana que tenía en el del {date.fromisoformat(x['antes']):%d/%m/%Y}. Puede faltar en la fuente: compruébelo, no lo tome como una "
+                  "mejora.") for c, x in sorted(faltan_.items())]
+
+
+def _sin(casos: dict, lugares: Iterable[str]) -> dict:
+    return {c: v for c, v in casos.items() if not c.startswith(tuple(lugares))}
 
 
 def por_distrito(m: Lectura, antes: dict) -> list[dict]:
@@ -259,31 +333,43 @@ def _no_retrocede(m: Lectura, corte: str, semanas: int) -> None:
         raise Rechazada(f"trae {trae} semanas terminadas de {m.anio} y el corte del {corte} ya tenía {semanas}")
 
 
-def _sin_ceros(quien: str, anio: int, pais: list[int], ultimas: int = 53) -> None:
-    """Desde 2018, la semana con menos casos en el país tuvo 21: un cero es una semana que la fuente no llenó."""
-    vacias = [s for s, n in enumerate(pais, 1) if not n and s > len(pais) - ultimas]
-    if vacias:
-        raise Rechazada(f"{quien} trae cero casos en el país en la semana {vacias[0]} de {anio}")
+def _ultima_rara(m: Lectura) -> None:
+    """La última semana que se usa no se puede estimar con las de los lados, y es la que más pesa: sin ella, queda la lista anterior."""
+    n = usables(m.anio, len(m.pais), m.corte)
+    if n and (por := rara(_leida(m), n)):
+        raise Rechazada(f"la semana {n} de {m.anio}, la última que se usa, {por}")
 
 
-def sin_novedad(m: Lectura, carpeta: Path) -> tuple[Lectura, list[dict]]:
+def _otra_rara(m: Lectura, guardado: dict) -> Optional[str]:
+    """Una de las demás que no puede ser, y que el corte anterior sí traía bien. ``den_lista`` la estima; aquí se espera por si la corrigen."""
+    n, viejo = usables(m.anio, len(m.pais), m.corte), _anio(guardado)
+    nuevas = {s: por for s in range(max(1, n - SEMANAS + 1), min(n, viejo.semanas + 1)) if (por := rara(_leida(m), s)) and not rara(viejo, s)}
+    return next((f"la semana {s} de {m.anio} {por}" for s, por in nuevas.items()), None)
+
+
+def sin_novedad(m: Lectura, cortes: dict) -> tuple[Lectura, list[dict]]:
     """Otra fecha sobre la misma tabla: vale la fecha anterior. Con la nueva, el modelo daría por llegados unos casos que siguen faltando, y la
     lista bajaría sin que nada haya cambiado."""
-    g = lee(carpeta / "casos" / f"{m.anio}.json", None)
-    if not g or not g["semanas"] or m.corte.isoformat() <= g["corte"]:
+    viejos = [(date.fromisoformat(c), d.get("huella")) for c, d in cortes.items() if d["anio"] == m.anio]
+    viejo, huella = max(viejos, default=(m.corte, None))
+    if viejo >= m.corte or _huella(m) != huella:
         return m, []
-    n = g["semanas"]
-    if (m.pais[:n], _anio_tapado(m.corte, n, m.casos)["casos"]) != (g["pais"], g["casos"]):
-        return m, []
-    viejo = date.fromisoformat(g["corte"])
     return m._replace(corte=viejo), [aviso("den-corte-repetido", f"La sala dice que su corte es del {m.corte:%d/%m/%Y}, pero trae los mismos casos que el del "
                                            f"{viejo:%d/%m/%Y}, distrito por distrito: esta lista usa la fecha de antes.")]
 
 
-def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
+def _que_cambio(m: Lectura, corte: str, d: dict, guardado: Optional[dict]) -> tuple[Optional[str], float]:
+    """Lo que no es creíble frente al corte anterior, si hay algo, y la razón entre los totales."""
+    que, razon = cambio(m, corte, d)
+    if guardado:
+        que = que or _otra_rara(m, guardado) or desencaja(_par(m.anio, _anio(guardado), _leida(m)))
+    return que, razon
+
+
+def compara(m: Lectura, cortes: dict, carpeta: Path, faltan_: Iterable[str] = ()) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
-    suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
-    _sin_ceros("la sala", m.anio, m.pais[:usables(m.anio, len(m.pais), m.corte)], SEMANAS)
+    suben; más que eso es una falla de la fuente, o una carga que hay que mirar. ``faltan_``: los lugares de ``ausentes``, que ya tienen su aviso."""
+    _ultima_rara(m)
     guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
     if guardado:  # el Observatorio también lo completa, y entonces va por delante de los cortes de la sala
         _no_retrocede(m, guardado["corte"], guardado["semanas"])
@@ -292,9 +378,8 @@ def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
         return []
     corte, d = max(antes.items())
     _no_retrocede(m, corte, max(map(int, d["semanas"]), default=0))
-    distritos = por_lugar(m, guardado) if guardado else []
-    que, razon = cambio(m, corte, d)
-    que = que or (desencaja(_par(m.anio, _anio(guardado), _leida(m))) if guardado else None)
+    distritos = por_distrito(m._replace(casos=_sin(m.casos, faltan_)), {**guardado, "casos": _sin(guardado["casos"], faltan_)}) if guardado else []
+    que, razon = _que_cambio(m, corte, d, guardado)
     if que:
         return _espera(carpeta, m, que) + distritos
     if razon < 0.97:
@@ -314,13 +399,13 @@ def _anio_tapado(corte: date, n: int, casos: dict[str, list[int]]) -> dict:
     return {"corte": corte.isoformat(), "semanas": n, "casos": {c: [tapa(x) for x in v[:n]] for c, v in sorted(casos.items()) if sum(v[:n])}}
 
 
-def archiva(carpeta: Path, m: Lectura, cortes: dict, nuevos: list[dict]) -> None:
+def archiva(carpeta: Path, m: Lectura, cortes: dict, nuevos: list[dict], faltan_: Optional[dict] = None) -> None:
     """La lectura con sus casillas de 1 a 4 tapadas, y las doce últimas semanas del país, las que mira el modelo: con ellas se mide el
-    atraso y se compara la lectura siguiente. ``nuevos``: los avisos de ``compara``, que se suman a los que ese corte ya tenía."""
+    atraso y se compara la lectura siguiente. ``nuevos``: los avisos de ``compara``, que se suman a los que ese corte ya tenía. ``faltan_``: lo de ``ausentes``."""
     pais = cerradas(m)
     escribe(carpeta / "casos" / f"{m.anio}.json", {**_anio_tapado(m.corte, len(pais), m.casos), "pais": pais})
     propios = cortes.get(m.corte.isoformat(), {}).get("avisos", []) + nuevos
-    cortes[m.corte.isoformat()] = {**_resumida(m), **({"avisos": propios} if propios else {})}
+    cortes[m.corte.isoformat()] = {**_resumida(m), "huella": _huella(m), **({"avisos": propios} if propios else {}), **({"faltan": faltan_} if faltan_ else {})}
     escribe(carpeta / "cortes.json", dict(sorted(cortes.items())))
     (carpeta / "pendiente.json").unlink(missing_ok=True)
 
@@ -367,7 +452,7 @@ def _cuadra(anio: int, antes: Anio, ahora: Anio) -> None:
     if que := desencaja(par):
         raise Rechazada(f"en el Observatorio, {que}")
     if deps := faltan(par):
-        raise Rechazada(f"al Observatorio le faltan casi todos los casos de {', '.join(map(_departamento, deps))}")
+        raise Rechazada(f"al Observatorio le faltan casi todos los casos de {', '.join(map(nombra, deps))}")
 
 
 def cierra(carpeta: Path, anio: int, corte: date, casos: dict[str, list[int]]) -> bool:
@@ -380,7 +465,8 @@ def cierra(carpeta: Path, anio: int, corte: date, casos: dict[str, list[int]]) -
     if n == 0 or (antes and antes["corte"] >= corte.isoformat()):
         return False
     pais = [sum(v[s] for v in casos.values()) for s in range(n)]
-    _sin_ceros("el Observatorio", anio, pais)
+    if 0 in pais:  # desde 2018, la semana con menos casos en el país tuvo 21: un cero es una que no se llenó
+        raise Rechazada(f"el Observatorio trae cero casos en el país en la semana {pais.index(0) + 1} de {anio}")
     if antes:
         _cuadra(anio, _anio(antes), Anio(corte, n, casos, pais))
     escribe(carpeta / "casos" / f"{anio}.json", {**_anio_tapado(corte, n, casos), "pais": pais})
