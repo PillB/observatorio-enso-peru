@@ -1,0 +1,135 @@
+{
+ "_": "Los mismos casos para joinEs (public/assets/js/lib/lista.js) y join_es (python/enso/boletin.py): [lista, tope (0: sin tope), texto].",
+ "casos": [
+  [
+   [],
+   3,
+   ""
+  ],
+  [
+   [
+    "A"
+   ],
+   1,
+   "A"
+  ],
+  [
+   [
+    "A",
+    "",
+    "B"
+   ],
+   1,
+   "A y B"
+  ],
+  [
+   [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   4,
+   "A, B, C, D y E"
+  ],
+  [
+   [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   4,
+   "A, B, C, D y 2 más"
+  ],
+  [
+   [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   0,
+   "A, B, C, D, E y F"
+  ],
+  [
+   [
+    "Arequipa",
+    "Ica"
+   ],
+   0,
+   "Arequipa e Ica"
+  ],
+  [
+   [
+    "lluvias",
+    "inundaciones"
+   ],
+   3,
+   "lluvias e inundaciones"
+  ],
+  [
+   [
+    "SENAMHI",
+    "INDECI"
+   ],
+   0,
+   "SENAMHI e INDECI"
+  ],
+  [
+   [
+    "vientos",
+    "Íllimo"
+   ],
+   0,
+   "vientos e Íllimo"
+  ],
+  [
+   [
+    "Piura",
+    "Huánuco"
+   ],
+   0,
+   "Piura y Huánuco"
+  ],
+  [
+   [
+    "calor",
+    "hielo"
+   ],
+   0,
+   "calor y hielo"
+  ],
+  [
+   [
+    "ríos",
+    "hidrología"
+   ],
+   0,
+   "ríos e hidrología"
+  ],
+  [
+   [
+    "Ica",
+    "Lima"
+   ],
+   0,
+   "Ica y Lima"
+  ],
+  [
+   [
+    "A",
+    "B",
+    "Ica",
+    "Ilo"
+   ],
+   2,
+   "A, B y 2 más"
+  ]
+ ]
+}
