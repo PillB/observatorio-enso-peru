@@ -30,10 +30,10 @@ import json
 import re
 import unicodedata
 from datetime import datetime, timezone
-from typing import Iterator, NamedTuple, Optional
+from typing import Iterator, NamedTuple, Optional, Sequence
 
 from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
-from .textnorm import fit_text, level_number, lookup
+from .textnorm import fit_text, fold, level_number, lookup
 
 COMPASS = {"N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE", "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
            "S": "S", "SSW": "SSO", "SW": "SO", "WSW": "OSO", "W": "O", "WNW": "ONO", "NW": "NO", "NNW": "NNO"}
@@ -207,8 +207,17 @@ _DHN_AV_ANOMALO_RE = re.compile(r"\boleajes?\s+an[oó]malos?\b(?!\s+(?:de\s+)?(?
 #: tras un punto, «hasta el sábado. / 2. Estos…»), la leyenda, la nota o la firma.
 _DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b(?!\s*\.))\w+\W*(?=\n2\s?\.[\s-])"
                             r"|(?=\n(?:[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d))", re.I)
-_DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
-                             r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
+#: Cada viento que da un aviso («brisa fresca a brisa fuerte (hasta 22 nudos)»; hasta 2023, «(20 a 23 nudos)») y cada velocidad,
+#: escrita como sea («ráfagas de veinte nudos»): si no son tantos como velocidades, falta leer uno.
+_DHN_AV_WIND_RE = re.compile(r"\b(?P<what>(?:brisa|viento)s?(?: [a-záéíóú]+){1,4} "
+                             r"\((?:vientos )?(?:de |hasta )?(?:\d+ a )?(?P<kt>\d+) nudos\))", re.I)
+_DHN_AV_KT_RE = re.compile(r"nudos?\b|\b(?:kt|kn|km/h)\b", re.I)
+#: Dónde termina lo que un aviso de viento pronostica.
+_DHN_AV_WIND_FIN_RE = re.compile(r"\bSe (?:recomienda|exhorta)\b|\bEsta Direcci[oó]n\b|\bCallao, ?\d", re.I)
+#: Dónde sopla: «en el litoral centro y sur, principalmente entre las localidades de…», «entre las localidades de…».
+_DHN_AV_WIND_AT_RE = re.compile(r"\b(?:en el litoral|a lo largo|entre)\b(?:.*?\ben mar abierto\b|.*)", re.I)
+_DHN_AV_LITORAL_DE_RE = re.compile(r"\blitoral((?:(?:,| y)? (?:norte|centro|sur)\b)+)", re.I)
+MAR_ABIERTO = "en mar abierto"
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
 _DHN_AV_LEAD_RE = re.compile(r"^La Marina de Guerra del Per[uú],? a trav[eé]s de la Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n,?\s*"
                              r"(?:informa|pone en conocimiento|comunica)\s*(?:a la opini[oó]n p[uú]blica)?,?\s*(?:que,?\s*)?", re.I)
@@ -225,6 +234,13 @@ _SWELL_RE = re.compile(r"\b(muy\s+fuerte|fuerte|moderad[oa]|liger[oa])s?\b", re.
 DHN_LITORAL = {"norte": ("Tumbes", "Piura", "Lambayeque", "La Libertad"),
                "centro": ("La Libertad", "Áncash", "Lima", "Callao", "Ica"),
                "sur": ("Ica", "Arequipa", "Moquegua", "Tacna")}
+#: La costa de norte a sur, con las localidades y los puertos que nombra la DHN: un viento «entre Cerro Azul y Ático» también pasa
+#: por Ica, que el aviso no escribe. Lima va dos veces porque el Callao queda en medio de su costa.
+DHN_COSTA = (("Tumbes", ("zorritos",)), ("Piura", ("mancora", "talara", "paita", "bayovar")), ("Lambayeque", ("pimentel", "eten")),
+             ("La Libertad", ("pacasmayo", "chicama", "salaverry")), ("Áncash", ("chimbote", "casma", "huarmey")),
+             ("Lima", ("supe", "huacho", "chancay", "ancon")), ("Callao", ("callao",)), ("Lima", ("pucusana", "cerro azul")),
+             ("Ica", ("pisco", "paracas", "san nicolas", "san juan de marcona", "marcona")),
+             ("Arequipa", ("chala", "atico", "camana", "matarani", "mollendo")), ("Moquegua", ("ilo",)), ("Tacna", ("vila vila",)))
 
 
 def _es_date(day: str, month: str, year: str) -> Optional[datetime]:
@@ -290,40 +306,117 @@ def _dhn_levels(lines: list[str]) -> Optional[dict[str, int]]:
     return level if sorted(seen) == ["centro", "norte", "sur"] else None
 
 
-def _dhn_oleaje(level: Optional[dict[str, int]]) -> tuple[str, list[str]]:
-    """Qué dice un aviso de oleaje (el nivel más alto y en qué tramos del litoral) y los departamentos que toca. Si no se leyó
-    entero, ningún nivel y toda la costa: con los que nombra el texto cortado quedaban uno o dos, casi siempre Tumbes."""
-    if not level:
-        return ("", _litoral(DHN_LITORAL)) if level is None else (DHN_NORMAL, [])
-    top = max(level.values())
-    where = [k for k in ("norte", "centro", "sur") if level.get(k) == top]
-    return f"oleaje {_SWELL[top]} en el litoral {_join(where)}", _litoral(level)
+class _DhnDice(NamedTuple):
+    what: str = ""             # lo que va en el título: lo más fuerte y dónde
+    geo: Sequence[str] = ()    # los departamentos que toca
+    lead: str = ""             # la primera frase del texto, con todos los lugares
+    missing: str = ""          # lo que no se pudo leer
+
+
+def _dhn_oleaje(level: Optional[dict[str, int]]) -> _DhnDice:
+    """Qué dice un aviso de oleaje. Si no se leyó entero, ningún nivel y toda la costa: con los departamentos que nombra el texto
+    cortado quedaban uno o dos, casi siempre Tumbes."""
+    if level is None:
+        return _DhnDice(geo=_litoral(DHN_LITORAL), missing="sin el nivel de cada tramo")
+    parts = [f"{_SWELL[n]} en el litoral {_join([k for k in ('norte', 'centro', 'sur') if level.get(k) == n])}"
+             for n in sorted(set(level.values()), reverse=True)]
+    if not parts:
+        return _DhnDice(DHN_NORMAL)
+    return _DhnDice(f"oleaje {parts[0]}", _litoral(level), f"Nivel más alto del oleaje: {'; '.join(parts)}. ")
 
 
 def _litoral(tramos) -> list[str]:
     return [f"departamento de {d}" for d in dict.fromkeys(x for k in tramos for x in DHN_LITORAL[k])]
 
 
-def _dhn_summary(lines: list[str], level: Optional[dict[str, int]]) -> str:
+def _dhn_summary(lines: list[str], lead: str = "") -> str:
     """El texto del aviso sin fórmulas. Uno de oleaje empieza por el nivel de cada tramo: es lo que el lector busca, y el
     41-26 se cortaba antes de decir que el sur llegaba a moderado."""
-    lead, text = "", _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not _DHN_AV_SKIP_RE.match(x)))
-    if level:
-        parts = [f"{_SWELL[n]} en el litoral {_join([k for k in ('norte', 'centro', 'sur') if level.get(k) == n])}"
-                 for n in sorted(set(level.values()), reverse=True)]
-        lead, text = f"Nivel más alto del oleaje: {'; '.join(parts)}. ", _DHN_AV_ARRIBO_RE.sub("", text)
+    text = _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not _DHN_AV_SKIP_RE.match(x)))
+    if lead:
+        text = _DHN_AV_ARRIBO_RE.sub("", text)
     return clean_summary(lead + re.sub(r"^\w(?![).])", lambda m: m.group().upper(), text))  # «a) Litoral Norte» queda igual
 
 
-def _dhn_viento(body_txt: str) -> str:
-    """Qué dice un aviso de vientos: el viento, hasta cuántos nudos y entre qué lugares; "" si no se reconoce."""
-    wm = _DHN_AV_WIND_RE.search(body_txt)
-    if not wm:
-        return ""
-    what = f"{wm.group('what').lower()} (hasta {wm.group('kt')} nudos)"
-    if wm.group("a"):
-        what += f" entre {wm.group('a').strip()} y {wm.group('b').strip()}"
-    return what
+def _dhn_entre(names: str) -> str:
+    """«Zorritos a Cerro Azul, y Atico a Ilo» → «entre Zorritos y Cerro Azul y entre Atico e Ilo». Lo que no son dos localidades
+    queda como lo escribió la DHN."""
+    pairs = [re.fullmatch(r"(.+?) (?:a|y|e|hasta) (.+)", p.strip()) for p in re.split(r",\s*(?:y\s+)?", names)]
+    if not all(pairs):
+        return f"entre {names}"
+    return " y ".join(f"entre {m.group(1)} {'e' if re.match('h?i', m.group(2), re.I) else 'y'} {m.group(2)}" for m in pairs)
+
+
+def _dhn_donde(says: str, last: bool) -> str:
+    """Dónde sopla un viento, según lo que el aviso escribe tras su velocidad y hasta el que sigue; "" si no lo dice."""
+    clause, *rest = re.split(r"[.;]", says)
+    if clause.lower().strip().startswith(MAR_ABIERTO):
+        return MAR_ABIERTO
+    if not (rest or last):  # «… y Atico y en mar abierto brisa fuerte (…)»: el mar abierto es del viento que sigue
+        clause = re.split(rf",?(?: y)?(?: {MAR_ABIERTO}|\s*$)", clause)[0]
+    m = _DHN_AV_WIND_AT_RE.search(clause)
+    return re.sub(r"\bentre las localidades de (.+)", lambda x: _dhn_entre(x.group(1)), m.group()).strip() if m else ""
+
+
+def _dhn_vientos(body_txt: str) -> Optional[list[tuple[int, str, str]]]:
+    """(nudos, viento, dónde), («21», «brisa fresca (hasta 21 nudos)», «entre Cerro Azul y Ático»), de cada lugar que nombra un aviso de viento, del más fuerte al más débil. None si falta leer alguno:
+    con los demás, el aviso diría menos viento que la DHN.
+
+    Hasta diciembre de 2026 se decía solo el primero que se reconociera: 17 nudos en el 27-26, que daba 21 en esa costa y 23 en
+    mar abierto."""
+    text = _DHN_AV_WIND_FIN_RE.split(body_txt, maxsplit=1)[0]
+    found = list(_DHN_AV_WIND_RE.finditer(text))
+    if not found or len(found) != len(_DHN_AV_KT_RE.findall(text)):
+        return None
+    top: dict[str, tuple[int, str]] = {}
+    for m, start, end in zip(found, [0, *(x.end() for x in found)], [*(x.start() for x in found[1:]), len(text)]):
+        before = re.split(r"[.;]", text[start:m.start()])[-1].lower()
+        where = MAR_ABIERTO if MAR_ABIERTO in before else _dhn_donde(text[m.end():end], m is found[-1])
+        top[where] = max(top.get(where, (0, "")), (int(m.group("kt")), m.group("what").lower()))
+    return sorted(((kt, what, where) for where, (kt, what) in top.items()), key=lambda v: (-v[0], v[2] == MAR_ABIERTO))
+
+
+def _dhn_punto(name: str) -> Optional[int]:
+    """En qué parte de ``DHN_COSTA`` queda una localidad, o None si no está."""
+    return next((i for i, (_, names) in enumerate(DHN_COSTA) if fold(name).startswith(names)), None)
+
+
+def _dhn_costa(where: str) -> Optional[list[str]]:
+    """Los departamentos de «entre Cerro Azul y Ático», con los que quedan en medio, o de «en el litoral centro y sur». None si no
+    se reconoce el lugar."""
+    tramos = " ".join(_DHN_AV_LITORAL_DE_RE.findall(where)).lower()
+    out = [d for k in ("norte", "centro", "sur") if k in tramos for d in DHN_LITORAL[k]]
+    ends = [_dhn_punto(x) for pair in re.findall(r"\bentre (.+?) (?:y|e) (.+?)(?= y entre |$)", where) for x in pair]
+    if None not in ends:
+        out += [d for a, b in zip(ends[::2], ends[1::2]) for d, _ in DHN_COSTA[min(a, b): max(a, b) + 1]]
+    return out or None
+
+
+def _dhn_costas(places: list[str]) -> Optional[list[str]]:
+    """Los departamentos de todos los lugares, de norte a sur. None si uno no se reconoce."""
+    found = [_dhn_costa(where) for where in places]
+    if None in found:
+        return None
+    seen = {d for deps in found for d in deps}
+    return [f"departamento de {d}" for d in dict.fromkeys(d for d, _ in DHN_COSTA) if d in seen]
+
+
+def _dhn_dicen(winds: list[tuple[int, str, str]]) -> str:
+    return "; ".join(f"{what} {where}".strip() for _, what, where in winds)
+
+
+def _dhn_viento(body_txt: str) -> _DhnDice:
+    """Qué dice un aviso de viento: en el título, el más fuerte del mar abierto y el más fuerte de la costa. Si falta algo, toda la
+    costa: con los lugares sueltos del texto, el 22-26 (de Zorritos a Ilo) quedaba solo en Moquegua."""
+    winds = _dhn_vientos(body_txt)
+    if winds is None:
+        return _DhnDice(geo=_litoral(DHN_LITORAL), missing="sin decir cuánto viento")
+    coast = [w for w in winds if w[2] != MAR_ABIERTO]
+    title = [w for w in winds if w not in coast[1:]]
+    geo = _dhn_costas([where for _, _, where in coast])
+    return _DhnDice(_dhn_dicen(title), _litoral(DHN_LITORAL) if geo is None else geo,
+                    f"Viento más fuerte: {_dhn_dicen(winds)}. " if title != winds else "",
+                    "sin reconocer todos sus lugares" if geo is None else "")
 
 
 #: Avisos sin fecha que se toleran en el listado de la DHN. El listado completo (585 avisos desde 2015, leído el
@@ -386,6 +479,12 @@ def _dhn_aviso_parts(chunk: str) -> Optional[_DhnAviso]:
     return _DhnAviso("?", _dhn_kind(title, " ".join(lines)), valid, _DHN_AV_TAG_RE.sub("", title) or "aviso especial", lines)
 
 
+def _dhn_dice(a: _DhnAviso) -> _DhnDice:
+    if "oleaje" in a.kind:
+        return _dhn_oleaje(_dhn_levels(a.lines))
+    return _dhn_viento(" ".join(a.lines)) if "viento" in a.kind else _DhnDice()
+
+
 def _dhn_aviso(chunk: str, base_url: str) -> Optional[tuple[Optional[dict], str, str]]:
     """(aviso, número, muestra) de un bloque del listado de la DHN. El aviso es None si no tiene una fecha legible (la muestra
     dice qué se leyó en su lugar); con aviso, la muestra dice qué no se pudo leer de él. None si el bloque no es un aviso."""
@@ -397,23 +496,23 @@ def _dhn_aviso(chunk: str, base_url: str) -> Optional[tuple[Optional[dict], str,
     when = _dhn_aviso_when(im, _DHN_AV_VALID_RE.search(a.valid))
     if when is None:
         return None, a.num, (im.group(0) if im else a.valid or body_txt[:60])[:80]
-    level = _dhn_levels(a.lines) if "oleaje" in a.kind else {}
-    item = _dhn_aviso_item(chunk, base_url, a, when, level)
-    return item, a.num, f"{item['title'][:140]}{' (sin el nivel de cada tramo)' if level is None else ''}" if a.written or level is None else ""
+    says = _dhn_dice(a)
+    item = _dhn_aviso_item(chunk, base_url, a, when, says)
+    return item, a.num, f"{item['title'][:140]}{f' ({says.missing})' if says.missing else ''}" if a.written or says.missing else ""
 
 
-def _dhn_aviso_item(chunk: str, base_url: str, a: _DhnAviso, when: datetime, level: Optional[dict[str, int]]) -> dict:
+def _dhn_aviso_item(chunk: str, base_url: str, a: _DhnAviso, when: datetime, says: _DhnDice) -> dict:
     """El aviso de la DHN ya fechado: título con lo que dice y su vigencia, resumen, enlace y departamentos."""
-    what, geo = _dhn_oleaje(level) if "oleaje" in a.kind else (_dhn_viento(" ".join(a.lines)), [])
     period = f"válido {a.valid.split(' ', 1)[1]}" if a.valid.lower().startswith("válido ") else a.valid.lower()
-    says = f": {what}" if what else ""
-    title = f"DHN · {a.written}{says}" if a.written else f"DHN · aviso especial de {a.kind} N° {a.num}{says}" + (f" ({period})" if period else "")
+    what = f": {says.what}" if says.what else ""
+    title = f"DHN · {a.written}{what}" if a.written else f"DHN · aviso especial de {a.kind} N° {a.num}{what}" + (f" ({period})" if period else "")
     aid = _DHN_AV_ID_RE.search(chunk)
-    item = {"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{aid.group(1) if aid else a.num}",
-            "published": _iso(when), "summary": _dhn_summary(a.lines, level),
+    # 290 letras tiene el más largo de los guardados: con 300, uno algo mayor perdía el final de sus fechas.
+    item = {"title": clean_text(title, 500), "link": f"{base_url.split('#')[0]}#{aid.group(1) if aid else a.num}",
+            "published": _iso(when), "summary": _dhn_summary(a.lines, says.lead),
             "categories": [a.kind, "aviso especial" if a.written else f"aviso especial {a.num}"]}
-    if geo:
-        item["geo"] = [", ".join(geo)]
+    if says.geo:
+        item["geo"] = [", ".join(says.geo)]
     return item
 
 

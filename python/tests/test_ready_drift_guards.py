@@ -152,26 +152,37 @@ def test_a_press_note_is_not_an_aviso():
     assert len(p.items) == len(DATED) and not p.unread
 
 
-def test_a_recent_aviso_that_is_not_fully_read_reaches_the_feed_status_and_opens_an_issue():
-    """Sin el rótulo del sur no hay nivel: sale para toda la costa, y quien mantiene el sitio se entera."""
+def _avisa(body: bytes) -> tuple[dict, list[str]]:
+    """El estado del feed con esa página, y lo que dicen sus ``feed-titles-unread``."""
     from enso import observatory as O
 
     f, now = N.FEED_BY_ID["dhn-avisos"], datetime(2026, 11, 19, 17, tzinfo=timezone.utc)
+    st, _, _ = N._read_feed(f, lambda u: (200, body, "text/html", None), now, {})
+    log = O.EventLog()
+    O._feed_status_events(st, f, {}, now, log)
+    return st, [e.message for e in log.events if e.code == "feed-titles-unread"]
 
-    def avisa(body):
-        st, _, _ = N._read_feed(f, lambda u: (200, body, "text/html", None), now, {})
-        log = type("L", (), {"events": [], "add": lambda self, *a: self.events.append(a)})()
-        log.events = []
-        O._feed_status_events(st, f, {}, now, log)
-        return st, [e for e in log.events if e[3] == "feed-titles-unread"]
 
+def test_a_recent_aviso_that_is_not_fully_read_reaches_the_feed_status_and_opens_an_issue():
+    """Sin el rótulo del sur no hay nivel: sale para toda la costa, y quien mantiene el sitio se entera."""
     sin_sur = OLEAJE.replace(b"Litoral Sur", b"Costa Sur")
-    st, [aviso] = avisa(_join(HEAD, [sin_sur, *DATED]))
+    st, [aviso] = _avisa(_join(HEAD, [sin_sur, *DATED]))
     assert st["ok"] and st["unreadTitles"] == 1
-    assert "N° 41-26" in aviso[4] and "(sin el nivel de cada tramo)" in aviso[4] and "parse_dhn_avisos" in aviso[4]
-    assert avisa(_join(HEAD, DATED))[1] == []
+    assert "N° 41-26" in aviso and "(sin el nivel de cada tramo)" in aviso and "parse_dhn_avisos" in aviso
+    assert _avisa(_join(HEAD, DATED))[1] == []
     # El mismo, en el puesto 11: los antiguos no avisan (21 de los guardados no traen la lista de tramos).
-    assert avisa(_join(HEAD, [*DATED[:10], sin_sur, *DATED[10:]]))[1] == []
+    assert _avisa(_join(HEAD, [*DATED[:10], sin_sur, *DATED[10:]]))[1] == []
+
+
+@pytest.mark.parametrize("de, a, dice", [
+    (b"(hasta 26 nudos)", b"de 50 km/h", "N° 24-26 (válido del 19 al 21 de noviembre del 2026) (sin decir cuánto viento)"),
+    (b"Zorritos", b"Punta Capones", "(sin reconocer todos sus lugares)")])
+def test_a_recent_wind_aviso_that_is_not_fully_read_opens_an_issue_too(de, a, dice):
+    """Una velocidad escrita de otra forma, o un lugar que no está en ``DHN_COSTA``."""
+    viento = CARDS[0]  # el N° 24-26
+    assert viento.count(de) == 1
+    [aviso] = _avisa(_join(HEAD, [viento.replace(de, a), *DATED[1:]]))[1]
+    assert "N° 24-26" in aviso and dice in aviso and "DHN_COSTA" in aviso
 
 
 # La proporción de avisos sin fecha (más de 1 de cada 20) se prueba con la página real completa en

@@ -2896,8 +2896,9 @@ _UNREAD_SAYS = {
                    "ni el lugar leídos, y un peligro inducido por el hombre podría no filtrarse. Revisar la forma del titular en "
                    "enso/hazardparse.py (parse_coen).",
     "dhn-avisos": "aviso(s) recientes que el lector no entendió del todo ({sample}). Se publican: sin un título legible, con el que "
-                  "escribió la DHN; sin el nivel de cada tramo, para toda la costa y sin decir ningún nivel. Revisar el formato en "
-                  "enso/hazardparse.py (parse_dhn_avisos).",
+                  "escribió la DHN; sin el nivel de cada tramo o la velocidad de cada viento, para toda la costa y sin decir ninguno; sin "
+                  "reconocer un lugar, para toda la costa. Revisar el formato en enso/hazardparse.py (parse_dhn_avisos) o agregar la "
+                  "localidad a DHN_COSTA.",
 }
 
 

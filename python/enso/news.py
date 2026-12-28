@@ -1015,13 +1015,14 @@ def new_lines(history: list[dict], fresh: list[dict], skipped: Optional[list] = 
 
 
 def todays_texts(items: list[dict], found: list[dict]) -> int:
-    """Pone en memoria el resumen y los peligros que un feed trae hoy en la misma entrada (``id``) del histórico, que guarda
-    los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados a media palabra
-    hasta vencer. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
-    today = {f["id"]: f for f in found if f.get("summary")}
-    old = [i for i in items if i["id"] in today and i.get("summary") != today[i["id"]]["summary"]]
+    """Pone en memoria el resumen, los peligros y las pistas de lugar que un feed trae hoy en la misma entrada (``id``) del
+    histórico, que guarda los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados
+    a media palabra, o sin un departamento que el lector ya reconoce, hasta vencer. Va antes de ``geo_overrides.apply_all``,
+    que ubica cada nota con esas pistas. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
+    today = {f["id"]: {k: f[k] for k in ("summary", "hazards", "geoHint") if k in f} for f in found if f.get("summary")}
+    old = [i for i in items if i["id"] in today and any(i.get(k) != today[i["id"]].get(k, i.get(k)) for k in ("summary", "geoHint"))]
     for i in old:
-        i.update({k: today[i["id"]][k] for k in ("summary", "hazards") if k in today[i["id"]]})
+        i.update(today[i["id"]])
     return len(old)
 
 
