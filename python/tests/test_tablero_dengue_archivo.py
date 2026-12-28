@@ -824,10 +824,10 @@ def test_un_observatorio_con_los_casos_en_otro_lugar_no_cierra_el_anio(lectura, 
     assert foto(tmp_path) == antes
 
 
-@pytest.mark.parametrize("piura, tacna, faltan", [(30, 5, []), (29, 5, ["20"]), (30, 0, ["23"])])
-def test_desde_cuanto_falta_un_departamento(piura, tacna, faltan):
-    """Falla si se mueve el límite, si se mide la caída de uno con pocos casos o si se miran semanas de hace más de tres meses."""
-    antes = {"200101": [900] * 38 + [10] * 12, "230101": [0] * 45 + [13] * 3 + [0] * 2}  # Piura, 120 casos en doce semanas; Tacna, 39 en todo el año
+@pytest.mark.parametrize("piura, tacna, tenia_tacna, faltan", [(30, 5, 39, []), (29, 5, 39, ["20"]), (30, 0, 39, ["23"]), (30, 5, 40, ["23"])])
+def test_desde_cuanto_falta_un_departamento(piura, tacna, tenia_tacna, faltan):
+    """Falla si se mueve uno de los dos límites, si se mide la caída de uno con pocos casos o si se miran semanas de hace más de tres meses."""
+    antes = {"200101": [900] * 38 + [10] * 12, "230101": [0] * 45 + [tenia_tacna] + [0] * 4}  # Piura, 120 casos en doce semanas; Tacna, uno solo
     ahora = {"200104": [0] * 40 + [piura] + [0] * 9, "230101": [0] * 45 + [tacna] + [0] * 4}
     assert den_archivo.faltan(par(antes, ahora, (date(2027, 2, 1),) * 2, (50, 50))) == faltan
 

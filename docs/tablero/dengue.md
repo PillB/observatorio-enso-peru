@@ -276,7 +276,7 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-semana-futura` | La fuente trae unos pocos casos, hasta el 1 %, en semanas que no habían empezado. No se cuentan | No |
 | `den-corte-repetido` | La sala cambió la fecha de su corte y sus casos son los mismos, distrito por distrito. La lista sigue con la fecha de antes: con la nueva daría por llegados los casos que faltan, y bajaría sin que nada haya cambiado | Tras 7 días |
 | `den-pais-salta` | El total del país cambió entre dos semanas seguidas más de 1,8 veces, hacia arriba o hacia abajo (2,4 si en medio hay una que no se leyó; 3,5 si hay dos). Desde 2018 lo más que cambió fue 1,7, 2,3 y 3,3 veces. Sirve sobre todo en enero, cuando no hay un corte del mismo año con qué comparar. Se mide con los casos que se estiman, y si los feriados atrasan la notificación más que de costumbre puede salir sin que la fuente esté mal. La lista sale igual, con el aviso | Sí |
-| `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra y no se ha recuperado, o tenía 40 o más en cuatro semanas y ya no trae ninguno. Se avisa hasta cuatro semanas. Puede faltar notificación o puede ser un brote que termina: la historia no los distingue. De 2018 a 2026 habría salido en 43 de 456 semanas | No |
+| `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra, aunque en medio haya una que no se leyó, y no se ha recuperado, o tenía 40 o más en cuatro semanas y ya no trae ninguno. Se avisa hasta cuatro semanas. Puede faltar notificación o puede ser un brote que termina: la historia no los distingue. De 2018 a 2026 habría salido en 43 de 456 semanas | No |
 | `den-suma` | Los distritos de un departamento no suman lo que dice la tabla nacional | No |
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
 | `den-semana-hueco` | Una o dos semanas de las doce que mira el modelo no se pudieron leer cerradas o no pueden ser, y se estimaron con las de al lado. Con más de dos no sale lista | No |
@@ -311,10 +311,11 @@ Eso es lo que se probó, no todo lo que puede pasar. Lo que se sabe que se ve a 
 
 | Pasa sin aviso | Diciembre | 14 de enero | 22 de enero | 28 de enero, sin leer desde diciembre |
 |---|---|---|---|---|
-| Un departamento que trae un tercio de sus casos | 5 de 23, 3 distritos | **21 de 23, 22 distritos** | 10 de 23, 11 distritos | **22 de 23, 24 distritos** |
+| Un departamento que trae un tercio de sus casos | 5 de 23, 3 distritos | 12 de 23, **22 distritos** | 8 de 23, 11 distritos | 11 de 23, **24 distritos** |
 | Uno que cuenta doble, menos en una casilla | 6 de 23, 7 distritos | 12 de 23, 7 distritos | 9 de 23, 7 distritos | 9 de 23, 8 distritos |
 
-Con la primera lectura de enero solo se nota si baja a menos de la cuarta parte: un límite más corto avisaría sin motivo cada vez que un brote termina.
+En enero no se nota si el brote viene creciendo: un tercio de los casos de esta semana puede ser más de la mitad de los de hace dos. En la muestra pasa hasta
+con **Lima**, y es la que mueve a 22 y 24 distritos. Tampoco se nota si el departamento tiene pocos casos.
 Tampoco se avisa de un distrito suelto que falta y tenía menos de 100 casos en las doce semanas, ni de uno de cualquier tamaño que falta desde el primer
 día del año.
 

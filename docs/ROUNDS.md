@@ -40,7 +40,7 @@ simulador del tablero no incluía este lector. Con enero cerca, además, la sala
 7. La prueba tarda. Fixed: cada escena corre por su cuenta, unos ocho segundos; los cambios de forma repetidos por tabla se prueban en una, y los vecinos de cada distrito se calculan una vez.
 8. Un Observatorio bueno se rechaza porque el errado es el archivo. Gap: hay que aceptarlo a mano (T146), y los pasos están probados, `test_si_el_errado_es_el_archivo_se_acepta_al_observatorio_a_mano`.
 9. Falta o cuenta doble un departamento con pocos casos. Gap: 14 de los 16 cambios que pasan callados son eso, en Ayacucho, Puno, Apurímac y Huancavelica.
-10. Un departamento trae solo una parte de sus casos. Gap: con la primera lectura de enero, 21 de 23 pueden bajar a un tercio sin que nadie se entere. `--a-medias` lo mide, y un límite más corto avisaría cada vez que un brote termina.
+10. Un departamento trae solo una parte de sus casos. Fixed en parte: en enero, con una semana sin leer en medio, `den-silencio` pedía que bajara a la cuarta parte y ahora pide la mitad, que no pasó en ninguno de los ocho cambios de año desde 2019. Antes, 21 de 23 podían bajar a un tercio sin que nadie se enterara. Gap: quedan 12, y uno es Lima: con el brote creciendo, un tercio de sus casos sigue siendo más de la mitad de los de diciembre. `--a-medias` lo mide.
 11. El aviso de que un lugar falta se queda pegado cuando de verdad ya no hay casos. Gap: dura hasta 84 días; se quita a mano, con los pasos de [operaciones](operaciones.md#dengue-por-distrito).
 
 **Revisión de R7**

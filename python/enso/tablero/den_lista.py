@@ -176,7 +176,8 @@ def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
 
 #: Desde cuántos casos en una semana se comparan un departamento, o el país, con su semana siguiente.
 COMPARA_DESDE = 100
-#: Un departamento que queda en menos de la mitad de una semana a la siguiente: puede faltar notificación.
+#: Un departamento que queda en menos de la mitad de una semana a la siguiente, o a la otra si la de en medio no se leyó: puede faltar notificación.
+#: Eso último pasa en enero, y en los ocho cambios de año desde 2019 ninguno bajó tanto.
 CALLA = 0.5
 #: O que tenía 40 casos o más en cuatro semanas y pasa a no tener ninguno: pasó cinco veces desde 2018.
 VACIO_DESDE = 40
@@ -204,7 +205,7 @@ def _termina(v: Ventana, i: int) -> str:
 def _cae(casos: list[float], leidas: list[int]) -> Optional[int]:
     """Desde qué semana trae menos de la mitad de lo que venía trayendo, si no se ha recuperado."""
     return next((b for a, b in _pasos(leidas)
-                 if casos[a] >= COMPARA_DESDE and casos[b] < CALLA ** (b - a) * casos[a] and casos[-1] < CALLA * casos[a]), None)
+                 if casos[a] >= COMPARA_DESDE and casos[b] < CALLA * casos[a] and casos[-1] < CALLA * casos[a]), None)
 
 
 def _se_vacia(casos: list[float], leidas: list[int]) -> Optional[int]:

@@ -219,7 +219,7 @@ def _doce(ultimas: list, relleno: int = 0) -> list:
     ([200, 90, 0], "12/12/2026"),                                              # primero cayó y después nada: desde que cayó
     ([100, 49, 49, 49, 49], "28/11/2026"), ([100, 49, 49, 49, 49, 49], None),  # sigue callado: se avisa cuatro semanas
     ([100, 49, 50], None), ([100, 60, 40], None),                              # se recuperó; bajó de a poco
-    ([100, None, 24], "19/12/2026"), ([100, None, 25], None)])                 # con una semana sin leer en medio, la mitad de la mitad
+    ([100, None, 49], "19/12/2026"), ([100, None, 50], None)])                 # con una semana sin leer en medio, también la mitad
 def test_un_departamento_que_se_calla_se_avisa_mientras_siga_asi(ultimas, desde):
     """Falla si una caída a menos de la mitad pasa por mejora, si se avisa con pocos casos, si el aviso dura una sola semana, si sigue
     cuando ya se recuperó, o si la semana estimada con las de los lados parte la caída en dos."""
