@@ -388,7 +388,7 @@ def kind_of(feed_id: str, title: str) -> str:
     if is_coen(feed_id):
         # Avisos del SENAMHI que el COEN difunde (``hazardparse.parse_coen`` los titula «Aviso meteorológico N° …
         # del SENAMHI»): el meteorológico es un pronóstico; el hidrológico, el estado de un río.
-        if re.match(r"aviso (meteorol|hidrol)\w+ n° \d+ del senamhi", low):
+        if re.match(r"aviso (?:(meteorol|hidrol)\w+ n° \d+ del senamhi|hidrológico difundido por el coen)", low):
             return "pronostico" if low.startswith("aviso meteorol") else "en-curso"
         if re.match(r"aviso (especial de oleaje|de corto plazo)\b", low):
             return "pronostico"  # boletines de oleaje (DHN) y de corto plazo (SENAMHI) del COEN
