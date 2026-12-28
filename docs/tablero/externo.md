@@ -253,7 +253,9 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
-Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
+Si pasa de 1000 kB (la ingesta acepta 1024 × 1024 bytes), se quitan esos distritos de a una provincia, la de aviso más bajo
+primero y solo las que hagan falta. Si no alcanza, sigue con los del aviso de quebradas y deja una fila por provincia; se dice en la fuente y se registra `tablero-recortado`. El 28 de diciembre pesó unos 960 kB: el
+tope anterior, de 900, quitó de golpe los 650 distritos.
 
 ## Memoria entre corridas
 
@@ -277,14 +279,51 @@ GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
 
+Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
+con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo
+con permiso para pedir corridas.
+
+### Fuentes atrasadas
+
+Un plazo (`max_horas`) dice hasta cuándo vale un dato. El ritmo (`RITMOS`, en `ext_ritmo.py`) dice cuándo debía llegar el
+siguiente. Ampliar un plazo para que una fuente parezca al día está prohibido: escondería el atraso. Cada atraso tiene una causa,
+que la pantalla dice debajo del nombre de la fuente:
+
+| Causa | Cómo se sabe | Qué hacer |
+|---|---|---|
+| Un paso nuestro | La página ya enlaza una edición que no se bajó, o falta lo que trae nuestro equipo | Revisar esa corrida |
+| No se pudo leer | La fuente falló, cambió de dirección o de formato, o publicó a medias | Abrir el enlace y ver «Cambios de formato». Un bloqueo no se evade |
+| La institución | Su página respondió, se leyó y no trae nada más nuevo | Esperar. Abrir el enlace por si publica en otra página, que el lector no puede ver |
+| Venció después de leerla | La pantalla lo calcula con la hora de mirar | Nada si el robot corre; si lleva más de 3 horas callado, la ventana lo dice |
+
+| Fuente | El siguiente debía estar | De dónde sale |
+|---|---|---|
+| Quebradas y sus cuatro capas | A la 1 de la tarde del día siguiente | El aviso rige 24 horas desde la 1 de la tarde |
+| MTC | Después del reporte de la noche, a las 8:00; después del de la mañana, a medianoche | El de la mañana subió del 23 al 26 de diciembre entre las 7:05 y las 7:35, y el del 27, a las 20:09; el de la noche del 27 llegó a la tabla del equipo a las 22:37 |
+| INEI, precios | 35 días después de cerrar el mes anterior | Sale el primer día de cada mes; el margen es por los feriados. No se midió con ediciones anteriores |
+| CDC, tres boletines | 19 días después de cerrar la semana anterior | Las semanas 44 a 46 tardaron 10 u 11 días y la 48, 12. La 47 de diarreas nunca salió |
+| CDC, dengue | 12 días después de cerrar la semana anterior | La semana 49 cerró el 12 de diciembre y salió el 22 |
+| MIDAGRI | Dos días hábiles después del día hábil siguiente, sin contar feriados nacionales | Sale de lunes a viernes |
+| Defensoría | 62 días después de cerrar el mes anterior | Sale durante el mes siguiente |
+| Defunciones | Dos noches | Lo cuenta nuestro equipo cada noche |
+
+Las demás se consultan en cada corrida o anuncian su propia fecha: solo tienen plazo. Una lista de hechos (protestas, tramos, cortes) puede
+pasar días sin ninguno nuevo y eso no es un atraso. Los días no laborables que el Gobierno agrega cada
+año no están en el calendario, así que en ellos el aviso puede adelantarse un día.
+
+`.github/scripts/tablero-fuentes.cjs` mantiene **una** incidencia con todas las que faltan, por causa. Entra una fuente cuando pasa
+su hora más un cuarto de su periodo (3 horas como mínimo), cuando falla 3 horas seguidas, o a las 30 horas si espera la bajada
+diaria de `tablero-lento.yml`. Solo comenta cuando se suma una, y se cierra cuando no queda ninguna.
+
 ## Eventos
 
-Cada corrida los deja en su resumen y no abren issues: una fuente que falla una hora y vuelve a la siguiente abriría y
+Cada corrida los deja en su resumen y ninguno abre un issue por sí solo (lo hace un atraso, arriba): una fuente que falla una hora y vuelve a la siguiente abriría y
 cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 
 | Código | Significado | Qué hacer |
 |---|---|---|
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
+| `tablero-edicion-pendiente` | La página ya enlaza una edición que `tablero-lento.yml` todavía no bajó | Nada el primer día; si sigue, mirar esa corrida |
 | `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
@@ -292,7 +331,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
-| `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
+| `tablero-recortado` | El documento pasaba de 1000 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato
 

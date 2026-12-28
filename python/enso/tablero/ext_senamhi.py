@@ -598,10 +598,15 @@ def _cifra(x: float) -> float:
     return round(x, 1) if isinstance(x, float) and round(x, 1) % 1 else round(x)
 
 
+def _producto(nombre: str) -> str:
+    que = nombre.split(" en aviso")[0]
+    return f"{que} {'expuesta' if que.startswith('Vía') else 'expuestos'} al aviso de quebradas"
+
+
 def _expuestos(spec: tuple) -> tuple[Fuente, Callable[[Contexto], Lectura]]:
     id_, nombre, unidad, capa, campos, dep, medida, escala = spec
     url = _capa(f"g_acti_quebrada:{capa}", campos)
-    fuente = _fuente(f"senamhi-{id_}", nombre.split(",")[0].split(" en aviso")[0] + " expuestos al aviso de quebradas", url,
+    fuente = _fuente(f"senamhi-{id_}", _producto(nombre), url,
                      "aviso", HORAS_QUEBRADAS, "quebradas")
 
     def _uno(filas: list[dict]) -> tuple[float, float]:
