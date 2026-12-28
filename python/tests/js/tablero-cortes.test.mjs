@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ademas, conAlgo, corteDe, cortesDeAgua, momento } from '../../../public/assets/js/tablero/cortes.js';
+import { ademas, corteDe, cortesDeAgua, momento } from '../../../public/assets/js/tablero/cortes.js';
 import { caja, geografia, mapas, provincias, separa } from '../../../public/assets/js/tablero/cortes-geo.js';
 import { afuera, alertasRojas } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
@@ -26,6 +26,8 @@ const MALA1 = corte('2', distrito('150509', 'Mala (Cañete, Lima)'), 671, 'rojo'
 const MALA2 = corte('3', distrito('150509', 'Mala (Cañete, Lima)'), 546, 'rojo', { vuelve: '27/12 19:00', causa: 'falla de bomba o pozo' });
 const MOLINA = corte('4', distrito('150114', 'La Molina (Lima)'), 3865, 'naranja');
 const CRUZ = corte('5', distrito('240103', 'La Cruz (Tumbes)'), null, 'rojo');
+/** Lo que está dentro del pliegue de los lugares en calma. */
+const plegado = (dice) => /<details class="tb-resto tb-calma">.*?<\/details>/s.exec(dice)?.[0] ?? '';
 const TODOS = [cuenta('PE', 5), cuenta('15', 4, 'Lima'), cuenta('20', 0, 'Piura'), imprevistos('PE', 5), imprevistos('15', 4, 'Lima'), ATE, MALA1, MALA2, MOLINA, CRUZ];
 
 test('de un corte se leen causa, empresa, dirección y horas; el año se deduce, también al pasar a enero', () => {
@@ -60,10 +62,10 @@ test('un corte sin distrito se cuenta y se dice', () => {
   assert.match(dice, /Distrito por confirmar/);
 });
 
-test('la vista no repite «Perú» ni lista departamentos en cero', () => {
+test('la vista no repite «Perú» y pliega los departamentos en cero', () => {
   for (const pestana of ['resumen', 'mapa']) {
     const dice = detalleDimension(agua(...TODOS), AHORA, { pestana, geo: {} }).toString();
-    assert.doesNotMatch(dice, /Perú|Piura/);
+    assert.doesNotMatch(dice.replace(plegado(dice), ''), /Perú|Piura/);
     assert.match(dice, /5 cortes en curso dejan 36[.\s\u00a0\u202f]?905 conexiones o más/);
   }
 });
@@ -72,14 +74,20 @@ test('sin el detalle de los cortes queda la tabla, también sin ceros ni «Perú
   const dice = detalleDimension(agua(cuenta('PE', 4), cuenta('15', 4, 'Lima'), cuenta('20', 0, 'Piura')), AHORA).toString();
   assert.match(dice, /tb-tabla/);
   assert.match(dice, /Todo el país/);
-  assert.doesNotMatch(dice, /Perú|Piura/);
+  assert.doesNotMatch(dice, /Perú/);
+  assert.match(plegado(dice), /<summary>1 lugar sin cortes ni alertas<.*Piura/s);
+});
+
+test('con la vista por zonas, los departamentos sin cortes van plegados debajo', () => {
+  const dice = detalleDimension(agua(...TODOS, cuenta('01', 0, 'Amazonas')), AHORA).toString();
+  assert.match(plegado(dice), /<summary>2 lugares sin cortes ni alertas<.*Amazonas.*Piura/s);
+  assert.doesNotMatch(dice.replace(plegado(dice), ''), /Amazonas|Piura|<h3>Además/);
 });
 
 test('sin cortes se dice, no se deja vacío; y lo anotado a mano no se pierde', () => {
   assert.match(detalleDimension(agua(cuenta('PE', 0)), AHORA).toString(), /Ningún corte de agua en curso/);
   const mano = { ...cuenta('20', 3, 'Piura'), id: 'otro:20', familia: 'otro' };
-  assert.deepEqual(ademas([...TODOS.map((i) => ({ ...i, familia: i.id.split(':')[0] })), mano]).map((i) => i.id), ['otro:20']);
-  assert.equal(conAlgo([cuenta('20', 0, 'Piura')]).length, 0);
+  assert.deepEqual(ademas([...TODOS.map((i) => ({ ...i, familia: i.id.split(':')[0] })), mano]).filter((i) => i.valor).map((i) => i.id), ['otro:20']);
 });
 
 test('la fila de «Afuera» lleva el color del corte imprevisto más grave, y la cinta solo los rojos', () => {

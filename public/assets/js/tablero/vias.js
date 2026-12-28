@@ -70,6 +70,8 @@ export function viasDe(lista, ahora) {
 const RESUMIDAS = new Set([...FAMILIAS, 'vias']);
 /** Lo que esta vista no resume: lo anotado a mano, lo que prevé un modelo. */
 export const sinVias = (lista) => lista.filter((i) => !RESUMIDAS.has(i.familia));
+/** Los departamentos sin ninguna vía cerrada. */
+export const sinCierres = (lista) => lista.filter((i) => i.familia === 'vias' && i.valor === 0 && i.ambito.nivel !== 'nacional');
 
 // --- El mapa ------------------------------------------------------------------------------------------------------
 

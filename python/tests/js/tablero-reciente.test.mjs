@@ -23,8 +23,35 @@ const PROTESTA = i('protesta:1', 'social', dep('16', 'Loreto'), null, '2026-12-2
 
 test('los conflictos de octubre no salen en «Afuera»: sale la protesta nueva, y octubre queda como agravante', () => {
   const f = fila(docs(OCTUBRE, cuenta(1), PROTESTA), 'social');
-  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta de docentes', PROTESTA.datosHasta]);
+  assert.deepEqual([f.palabra, f.texto, f.hora], ['Otro motivo', 'Protesta de docentes', PROTESTA.datosHasta]);
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['conflictos:PE']);
+});
+
+// Los cuatro primeros son títulos de la Defensoría de noviembre y diciembre de 2026; los demás prueban los bordes.
+for (const [grupo, nombre] of [['calma', 'Protesta de docentes por falta de pago en Mariscal Ramón Castilla y Alto Amazonas'], ['calma', 'Supervisa atención de personas heridas y situación de detenidos tras disturbios en Oxapampa'],
+  ['calma', 'Supervisa el desarrollo de huelga nacional indefinida convocada por el SINTRAP INPE'], ['calma', 'Se despliega en Huánuco para acompañar la protesta'],
+  ['crisis', 'Protesta por falta de agua en Talara'], ['crisis', 'Bloqueo de la Panamericana Norte en Chala'], ['crisis', 'Protesta de damnificados por lluvias en Tumbes'], ['crisis', 'Protesta por escasez de gas en Tacna'],
+  ['crisis', 'Saqueo de un mercado en Piura'], ['crisis', 'Protesta por falta de medicinas en Loreto'], ['calma', 'Protesta de comerciantes en Agua Blanca'], ['calma', 'Protesta de vecinos de Puente Piedra por inseguridad']]) {
+  test(`«${nombre}» va en ${grupo}`, () => assert.equal(fila(docs(cuenta(1), { ...PROTESTA, nombre }), 'social').grupo, grupo));
+}
+
+test('una protesta ligada a la emergencia va antes que otra más nueva de otro motivo', () => {
+  const otra = { ...PROTESTA, id: 'protesta:2', nombre: 'Protesta por falta de agua en Talara', datosHasta: '2026-12-21T22:00:00Z' };
+  const f = fila(docs(cuenta(2), PROTESTA, otra), 'social');
+  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta por falta de agua en Talara; y 1 más en 7 días', otra.datosHasta]);
+});
+
+test('en cada detalle se pliega lo que está en cero o sin aviso, y no lo que falta, lo anotado a mano ni un total del país', () => {
+  const lluvia = (codigo, nombre, mas) => i(`aviso-lluvia:${codigo}`, 'lluvia', dep(codigo, nombre), null, '2026-12-25T05:00:00Z', { fuente: 'a', ...mas });
+  const nivel = (rango) => ({ nivel: { rango, texto: '', escala: '', original: rango } });
+  const dice = (d, id) => detalleDimension(fila(d, id), AHORA).toString().split('<details class="tb-resto tb-calma">');
+  const [arriba, debajo] = dice(docs(lluvia('20', 'Piura', nivel(2)), lluvia('08', 'Cusco', nivel(0)), lluvia('16', 'Loreto', { estado: 'sin_dato', datosHasta: null, motivo: 'no llegó' })), 'lluvia');
+  assert.ok(/Piura/.test(arriba) && /Loreto/.test(arriba) && !/Cusco/.test(arriba));
+  assert.match(debajo, /<summary>1 lugar sin alertas ni casos<.*Cusco/s);
+  const dengue = (codigo, nombre, valor, unidad = 'casos') => i(`dengue-${unidad}:${codigo}`, 'salud', codigo === 'PE' ? PE : dep(codigo, nombre), valor, '2026-12-25T05:00:00Z', { unidad });
+  const [ve, plegado] = dice(docs(dengue('PE', '', 0), dengue('21', 'Puno', 0), dengue('20', 'Piura', 5), dengue('20', 'Piura', 0, '%')), 'salud');
+  assert.deepEqual([/Perú/.test(ve), ve.split('Piura').length - 1, /Puno/.test(ve), /Puno/.test(plegado)], [true, 2, false, true]);
+  assert.match(dice(docs(lluvia('08', 'Cusco', nivel(0))), 'lluvia')[0], /Ningún lugar con alertas/);
 });
 
 test('sin protestas nuevas se dice eso, y no el número de octubre', () => {
@@ -256,7 +283,7 @@ const lluvia = (rango, clase = 'a') => i('aviso-lluvia:20', 'lluvia', dep('20', 
 const grupo = (d, g) => delGrupo(afuera(d, AHORA), g).map((f) => f.id);
 
 test('lo que ya ocurre va en crisis, lo que puede agravarse en riesgo, y sin dato no es ninguna de las dos', () => {
-  const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), PROTESTA, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
+  const d = docs(...AGUA, ...VIAS, ...GAS, cuenta(1), { ...PROTESTA, nombre: 'Protesta por falta de agua' }, ...DENGUE, notas(1), FALTA, ...PRECIOS, lluvia(3));
   assert.deepEqual(grupo(d, 'crisis'), ['agua', 'transporte', 'combustible', 'social']);
   assert.deepEqual(grupo(d, 'riesgo'), ['lluvia', 'salud', 'medicinas', 'alimentos']);
   assert.deepEqual(grupo(d, 'calma').sort(), ['enfen', 'impacto', 'quebradas', 'rios']);

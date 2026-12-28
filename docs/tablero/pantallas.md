@@ -24,12 +24,17 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
   dengue, precios, medicinas). Por eso un aviso rojo del SENAMHI va en riesgo, el primero, y sigue en la cinta y en el titular. En cada
   parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen nueve filas enteras; lo menos grave, lo que no tiene
   novedad y lo que no tiene dato van en una línea, «Además». Las funciones son `grupoDe` y `delGrupo`.
+* **Protestas.** Van en crisis solo las ligadas a la emergencia: su título nombra el agua, las lluvias, una vía o un bloqueo, el
+  combustible, los alimentos, un saqueo o las medicinas (`ligada`). Las demás van en «Además», y todas siguen en el detalle. Lo pidió el
+  equipo el 28 de diciembre de 2026.
 * **Combustible y medicinas.** El contrato no tiene esas dimensiones: llegan como transporte y salud, y `temaDe` las separa por su
   familia, o por su texto si se registraron a mano: el de combustible tiene que decir que falta, porque una cisterna volcada es de transporte. Una emergencia de suministro de más de 30 días pasa a agravante.
 * **Lo que solo cuenta la prensa** (un grifo sin gasolina) se registra a mano en la consola, con su fuente y su vencimiento, y
   llena la fila si es más reciente que lo automático; si no, la fila suma su lugar. En agua, transporte, combustible, social e
   impacto lo registrado ya ocurrió y va en crisis, con cualquier nivel o sin él. En salud, medicinas y alimentos va en riesgo, salvo que sea rojo.
 * **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. En transporte, las cerradas van antes que las restringidas. Un total del país que falta se ve de entrada.
+* **Lugares en calma.** En el detalle de cada tema, los lugares en cero o sin aviso van plegados en una línea que dice cuántos son («18
+  lugares sin cortes ni alertas»). No se pliega lo que falta, un total del país, lo escrito a mano ni un cambio de 0 % (`enCalma`).
 * **Rojo propio.** Van en rojo por acuerdo del equipo, no por un nivel oficial: un corte de agua de más de 8 horas seguidas, toda vía
   nacional interrumpida y toda emergencia de suministro de los últimos 30 días. El detalle lo dice.
 * **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y

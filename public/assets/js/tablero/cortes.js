@@ -84,12 +84,11 @@ export function cortesDeAgua(lista, ahora) {
   };
 }
 
-/** Si no se puede armar la vista, la tabla común sin los departamentos en cero y sin llamar «Perú» al total: ya se sabe de qué país es. */
-export const conAlgo = (lista) => lista.filter((i) => i.valor !== 0 || i.ambito.nivel === 'nacional')
-  .map((i) => (i.ambito.nivel === 'nacional' ? { ...i, ambito: { ...i.ambito, nombre: 'Todo el país' } } : i));
+/** El total no se llama «Perú»: ya se sabe de qué país es. */
+export const sinPeru = (lista) => lista.map((i) => (i.ambito.nivel === 'nacional' ? { ...i, ambito: { ...i.ambito, nombre: 'Todo el país' } } : i));
 
-/** Lo que la vista de cortes no resume: lo anotado a mano, por ejemplo. */
-export const ademas = (lista) => conAlgo(lista.filter((i) => !RESUMIDOS.has(i.familia)));
+/** Lo que la vista de cortes no resume: lo anotado a mano, por ejemplo, y los departamentos sin ningún corte. */
+export const ademas = (lista) => sinPeru(lista.filter((i) => !RESUMIDOS.has(i.familia) || (i.familia === 'agua-cortes' && i.valor === 0 && i.ambito.nivel !== 'nacional')));
 
 /** «hoy 22:00», «mañana 15:00», «mié 30 18:00» o «11 ene 18:00». */
 export function momento(t, ahora) {

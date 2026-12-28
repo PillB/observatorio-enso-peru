@@ -96,13 +96,14 @@ test('la cinta dice el lugar y la causa, no el tramo ni la ruta alterna', () => 
   assert.ok(textos.includes('Ollachea (Puno): Corredor Víal Interoceánico Sur, km 251+520 a 253+700, cerrada por huaico'));
 });
 
-test('si no llegó la lista o un nombre no se entiende, queda la tabla común sin los departamentos en cero', () => {
+test('si no llegó la lista o un nombre no se entiende, queda la tabla común, con los departamentos en cero plegados', () => {
   assert.equal(vista([total(3, 124)]), null);
   assert.equal(vista([...TODOS, { ...SUYO, nombre: 'Vía cortada' }]), null);
   const cero = { ...total(0, 0), id: 'vias:15', ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' } };
   const dice = detalleDimension(fila([total(3, 124), cero]), AHORA).toString();
   assert.match(dice, /Todo el país/);
-  assert.doesNotMatch(dice, />Lima</);
+  assert.match(dice.split('tb-calma')[1], /<summary>1 lugar sin vías cerradas ni alertas<.*>Lima</s);
+  assert.doesNotMatch(dice.split('tb-calma')[0], />Lima</);
   assert.match(detalleDimension(fila([total(0, 0)]), AHORA).toString(), /Ningún tramo cerrado/);
 });
 

@@ -3,8 +3,8 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { PALABRA, cifra, delGrupo } from './modelo1.js';
-import { ademas, conAlgo, cortesDeAgua } from './cortes.js';
-import { sinVias, viasDe } from './vias.js';
+import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
+import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
 import { vistaCortes } from './cortes-vista.js';
 import { mirar } from './mirar.js';
@@ -46,7 +46,7 @@ function partes(filas, viejos, ahora) {
   resto.push(...delGrupo(filas, 'calma'));
   return html`${cuerpo}
     ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3><ul class="tb-cortas">${resto.map(corta)}</ul>` : ''}
-    ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">ya venían de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
+    ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
 }
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
@@ -143,34 +143,55 @@ const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango
 
 const ACUERDO = { agua: 'todo corte de más de 8 horas seguidas, y todo imprevisto del que no se sepan las horas', transporte: 'toda vía nacional cerrada. En naranja, si se pasa por un carril, por horas o por un puente dañado; en amarillo, las demás restringidas', combustible: 'toda emergencia de suministro que declaró el MINEM. No quiere decir que ya no haya: el suministro está en riesgo y se prioriza a los hogares' };
 
-/** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común, sin los que están en cero. */
+/** «Agua» se lee por corte y no por departamento. Si hoy no se puede, la tabla común. */
 function detalleAgua(fila, ahora, vista) {
-  const cortes = cortesDeAgua(fila.lista, ahora), otros = cortes ? ademas(fila.lista) : conAlgo(fila.lista);
+  const cortes = cortesDeAgua(fila.lista, ahora), otros = (cortes ? ademas : sinPeru)(fila.lista);
   if (!cortes) return comun({ ...fila, lista: otros }, ahora);
-  return html`${vistaCortes(cortes, ahora, vista)}${otros.length ? html`<h3>Además</h3>` : ''}${otros.length || fila.antiguos?.length ? comun({ ...fila, lista: otros }, ahora) : mirar(fila.id)}`;
+  return html`${vistaCortes(cortes, ahora, vista)}${comun({ ...fila, lista: otros }, ahora, true)}`;
 }
 
 /** «Transporte» se lee por ruta. Una vía limitada hace meses es un agravante en «Lo que viene», pero hoy sigue limitada: aquí va. */
 function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
-  if (!vias) return comun({ ...fila, lista: conAlgo(fila.lista) }, ahora);
-  const otros = conAlgo(sinVias(fila.lista)), antiguos = sinVias(antes);
-  return html`${vistaVias(vias, ahora, vista)}${otros.length || antiguos.length ? html`<h3>Además</h3>${comun({ ...fila, lista: otros, antiguos }, ahora)}` : mirar(fila.id)}`;
+  if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
+  const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
+  return html`${vistaVias(vias, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
 
 const PROPIOS = { agua: detalleAgua, transporte: detalleVias };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] || comun)(fila, ahora, vista);
 
-function comun(fila, ahora) {
-  const { antiguos = [] } = fila;
-  if (!fila.lista.length && !antiguos.length) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
-  const lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
+/** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
+ * ven siempre; un cambio de 0 % no es un cero. */
+const enCalma = (i) => i.estado === 'vigente' && i.ambito.nivel !== 'nacional' && i.clase !== 'manual' && !colorPropio(i)
+  && (i.rango === 0 || (i.rango === null && i.valor === 0 && !i.unidad.includes('%')));
+const CALMA = { agua: 'sin cortes ni alertas', transporte: 'sin vías cerradas ni alertas' };
+
+/** Los que están en calma, plegados en una línea que dice cuántos son. */
+function calmados(id, lista, visibles, ahora) {
+  if (!lista.length) return '';
+  const arriba = new Set(visibles.map((i) => i.ambito.codigo)), n = new Set(lista.map((i) => i.ambito.codigo).filter((c) => !arriba.has(c))).size;
+  const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${CALMA[id] || 'sin alertas ni casos'}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
+  return html`<details class="tb-resto tb-calma"><summary>${dice}</summary>${tablaLugares(ordena(lista, enElDia), ahora)}</details>`;
+}
+
+/** La tabla de un tema. ``debajo``: va después de una vista propia, y entonces solo agrega lo que esa vista no dice. */
+function comun(fila, ahora, debajo = false) {
+  const todos = [...fila.lista, ...(fila.antiguos || [])], calma = todos.filter(enCalma), visibles = todos.filter((i) => !enCalma(i));
+  const suyos = (l = []) => l.filter((i) => !enCalma(i));
+  if (!todos.length && !debajo) return html`<p>${fila.texto}. Se puede registrar a mano en la consola de carga.</p>${mirar(fila.id)}`;
+  return html`${debajo && visibles.length ? html`<h3>Además</h3>` : ''}${visibles.length ? lugares({ ...fila, lista: suyos(fila.lista), antiguos: suyos(fila.antiguos) }, ahora) : ''}
+    ${visibles.length || debajo ? '' : html`<p>Ningún lugar con alertas ni casos.</p>`}${calmados(fila.id, calma, visibles, ahora)}${mirar(fila.id)}`;
+}
+
+function lugares(fila, ahora) {
+  const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
   return html`${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
-    ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}${mirar(fila.id)}`;
+    ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;
 }
 
 export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;

@@ -41,6 +41,14 @@ export function temaDe(i) {
   return hallado && DE_ESCRITO[i.dimension] === hallado ? hallado : i.dimension;
 }
 
+/** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las
+ * medicinas. «Agua Blanca» y «Puente Piedra» son lugares. Las demás se dicen aparte, no en «Crisis activa». */
+const LIGADA = [/\bagua\b(?! (?:blanca|dulce|salada|buena|verde))|desag[uü]e|alcantarillado/i,
+  /\blluvias?\b|huaicos?|inundaci|desborde|damnificad|fen[oó]meno (?:de )?el ni[nñ]o/i,
+  /bloque(?:o|an|ad)|carreteras?\b|\bv[ií]as?\b|panamericana|interoce[aá]nic|transportistas/i,
+  /combustible|gasolina|di[eé]sel|\bGLP\b|\bgas\b/i, /aliment|v[ií]veres|ollas? comun|canasta|saqueo/i, /medicina|medicamento/i];
+export const ligada = (i) => LIGADA.some((dice) => dice.test(i.nombre));
+
 /** Días en que un dato todavía es nuevo. Las cifras de salud salen por semana cerrada, varios días después: con siete no
  * quedaría ninguna, y el INEI publica los precios por ciudad una vez al mes. El estado del ENFEN rige hasta su próximo
  * comunicado y lo anotado a mano trae su propio término. Una emergencia de suministro que lleva más de un mes abierta ya no

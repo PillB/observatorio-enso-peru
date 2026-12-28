@@ -2,7 +2,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
-import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe } from './reciente.js';
+import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
@@ -298,12 +298,15 @@ function rojoPropio(id, lista) {
 /** Sin ninguna nota a la vista: que no hubo, o que se contaron y no llegó cuáles son. */
 const sinNotas = (n) => (n ? `La Defensoría publicó ${n === 1 ? 'una nota' : `${fmtNumber(n)} notas`} sobre protestas en 7 días; no llegó el detalle` : 'La Defensoría no informó protestas nuevas en 7 días');
 
-/** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
+/** Problemas sociales: la última protesta ligada a la emergencia. Si solo hay de otro motivo, la última va en «Además»; y si no
+ * hubo ninguna, se dice. */
 function protestas(lista) {
-  const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), [ultima] = eventosDe(lista, 'protesta');
+  const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), todas = eventosDe(lista, 'protesta');
+  const suya = todas.find(ligada), ultima = suya || todas[0];
   if (!cuenta) return null;
   if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: sinNotas(cuenta.valor), hora: cuenta.datosHasta, calma: !cuenta.valor };
-  return { chip: 'conteo', palabra: 'Nuevo', texto: `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`, hora: ultima.datosHasta, ocurre: true };
+  const texto = `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`;
+  return { chip: 'conteo', palabra: suya ? 'Nuevo' : 'Otro motivo', texto, hora: ultima.datosHasta, ocurre: Boolean(suya), calma: !suya };
 }
 
 /** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
