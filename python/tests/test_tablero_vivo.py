@@ -74,12 +74,12 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
         f["maxAtrasoHoras"] = 3
     page, api = abre(docs)
     lluvia = page.locator("[data-dimension='lluvia']")
-    assert lluvia.locator(".tb-chip").inner_text() == "Rojo" and lluvia.locator(".tb-hora").inner_text() == "07:00"
+    assert lluvia.locator(".tb-chip").all_inner_texts() == ["Rojo", "Naranja"] and lluvia.locator(".tb-hora").inner_text() == "07:00"
     api.sesion = False
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
     page.clock.fast_forward("18:02:00")  # el servidor de mentira da siempre la misma hora: el equipo queda un minuto adelantado
-    expect(lluvia.locator(".tb-chip")).to_have_text("Atrasado")
+    expect(lluvia.locator(".tb-chip")).to_have_text(["Atrasado"])  # tampoco queda el naranja de ayer en lo que se agrega al costado
     expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")
     expect(page.locator(".tb-avisos")).to_contain_text("No llega nada nuevo desde hace 18 h")
     expect(page.locator(".tb-franja")).to_contain_text("ayer 07:00")
@@ -235,16 +235,18 @@ def test_ver_todo_lista_tambien_lo_que_ya_estaba_a_la_vista(abre):  # noqa: F811
     sede = next(r for r in docs["interno"]["registros"] if r["id"] == "sede:DEMO-03")
     docs["interno"]["registros"] += [{**sede, "id": f"sede:DEMO-{k}", "sede": f"DEMO-{k}", "nombre": f"Agencia de ejemplo {k}", "ubigeo": f"{k}0101"} for k in range(10, 16)]
     page, _ = abre(docs)
-    a_la_vista = page.locator(".tb-centro .tb-tarjeta").count()
+    page.click("[data-pliega='nocuadra']")
+    a_la_vista = page.locator("[data-seccion='nocuadra'] .tb-tarjeta").count()
     boton = page.locator("[data-todas]")
     total = int(boton.inner_text().split("(")[1].rstrip(")"))
     boton.click()
     assert page.locator("#detalle .tb-tarjeta").count() == total > a_la_vista
-    assert page.locator("#detalle .tb-tarjeta h3").first.inner_text() == page.locator(".tb-centro .tb-tarjeta h3").first.inner_text()
+    assert page.locator("#detalle .tb-tarjeta h3").first.inner_text() == page.locator("[data-seccion='nocuadra'] .tb-tarjeta h3").first.inner_text()
 
 
 def test_lo_que_hay_que_hacer_no_parece_un_enlace(abre):  # noqa: F811
     page, _ = abre()
+    page.click("[data-pliega='nocuadra']")
     color = "e => getComputedStyle(e).color"
     assert page.locator(".tb-accion span").first.evaluate(color) == page.locator(".tb-tarjeta h3").first.evaluate(color)
 

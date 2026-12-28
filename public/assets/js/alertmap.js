@@ -26,13 +26,15 @@ const H = 36e5;
 const PHASE = {
   vigente: ['Vigente', 0], 'en-curso': ['En curso', 0], proxima: ['Próximo', 1],
   reciente: ['Reciente', 2], ocurrido: ['Reporte de daños', 2], vencida: ['Vencido', 3],
+  terminado: ['Terminado', 3], // lo reemplazó otro o su institución lo sacó de la lista antes de su plazo
 };
 export const FASES = [['', 'Todas'], ['ahora', 'Vigentes ahora'], ['proxima', 'Próximas'], ['pasado', 'Reportes y pasadas']];
-const FASE_OF = { vigente: 'ahora', 'en-curso': 'ahora', proxima: 'proxima', reciente: 'pasado', ocurrido: 'pasado', vencida: 'pasado' };
+const FASE_OF = { vigente: 'ahora', 'en-curso': 'ahora', proxima: 'proxima', reciente: 'pasado', ocurrido: 'pasado', vencida: 'pasado', terminado: 'pasado' };
 export const NIVELES = [['', 'Todos'], ['3', 'Rojo'], ['2', 'Naranja'], ['1', 'Amarillo'], ['0', 'Verde'], ['sin', 'Sin nivel']];
 export const EDADES = [['', '7 días'], ['72', '72 h'], ['24', '24 h'], ['6', '6 h']];
 const RANK_NAME = { 1: 'amarillo', 2: 'naranja', 3: 'rojo' };
 const ACTIVE = new Set(['vigente', 'en-curso', 'proxima']);
+const PASADAS = Object.keys(PHASE).filter((k) => !ACTIVE.has(k));
 
 // ---------------------------------------------------------------------------
 // Modelo
@@ -40,17 +42,20 @@ const ACTIVE = new Set(['vigente', 'en-curso', 'proxima']);
 /** El SENAMHI canceló el aviso o lo reemplazó por otro: ya no rige, aunque no haya llegado su fin. */
 const isClosed = ({ aviso }) => Boolean(aviso && (aviso.cancelled || aviso.replaced));
 
-export function phaseOf(it, now = Date.now()) {
-  const t = Date.parse(it.date), lasts = (it.currentHours || 24) * H;
-  if (it.kind === 'pronostico') {
-    if (isClosed(it)) return 'vencida';
-    if (it.valid?.from && it.valid?.until) {
-      const a = Date.parse(it.valid.from), b = Date.parse(it.valid.until);
-      return now < a ? 'proxima' : now <= b ? 'vigente' : 'vencida';
-    }
-    return now - t <= lasts ? 'vigente' : 'vencida';
+function phaseOfForecast(it, now) {
+  if (isClosed(it)) return 'vencida';
+  if (it.valid?.from && it.valid?.until) {
+    const a = Date.parse(it.valid.from), b = Date.parse(it.valid.until);
+    return now < a ? 'proxima' : now <= b ? 'vigente' : 'vencida';
   }
-  if (it.kind === 'en-curso' || it.kind === 'deteccion') return now - t <= lasts ? 'en-curso' : 'reciente';
+  return now - Date.parse(it.date) <= (it.currentHours || 24) * H ? 'vigente' : 'vencida';
+}
+
+export function phaseOf(it, now = Date.now()) {
+  if (it.ended) return 'terminado';
+  if (it.kind === 'pronostico') return phaseOfForecast(it, now);
+  const t = Date.parse(it.date);
+  if (it.kind === 'en-curso' || it.kind === 'deteccion') return now - t <= (it.currentHours || 24) * H ? 'en-curso' : 'reciente';
   if (it.kind === 'reporte') return 'ocurrido';
   return now - t <= 24 * H ? 'en-curso' : 'reciente'; // publicación anterior al mapa: sin vigencia conocida
 }
@@ -218,6 +223,7 @@ export function scopeNote(generatedAt, now = Date.now()) {
 const closed = (a) => (a.it?.aviso?.replaced ? ['Reemplazado', 'reemplazado por otro aviso del SENAMHI']
   : a.it?.aviso?.cancelled ? ['Cancelado', 'cancelado por el SENAMHI'] : null);
 const phaseTag = (a) => html`<span class="tag tag-phase ph-${closed(a) ? 'cancelado' : a.phase}">${(closed(a) || PHASE[a.phase])[0]}</span>`;
+const happened = (a) => (a.occurred ? `ocurrió ${when(a.occurred)}` : `reportado ${ago(a.date)}`);
 
 /** Desde cuándo o hasta cuándo rige una alerta con su ``phase``, en palabras. */
 export const phaseText = (a) => closed(a)?.[1] || phaseWhen(a);
@@ -226,7 +232,8 @@ function phaseWhen(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
   if (a.phase === 'vencida' && a.valid?.until) return `venció ${when(a.valid.until)}`;
-  if (a.phase === 'ocurrido') return a.occurred ? `ocurrió ${when(a.occurred)}` : `reportado ${ago(a.date)}`;
+  if (a.phase === 'terminado') return `terminado · aviso del ${when(a.date)}`;
+  if (a.phase === 'ocurrido') return happened(a);
   return `${PHASE[a.phase][0].toLowerCase()} · ${ago(a.date)}`;
 }
 
@@ -353,7 +360,7 @@ function stateText(list, code = '') {
   const n = (ph) => list.filter((a) => ph.includes(a.phase)).length;
   const lvl = st.rank > 0 ? `nivel ${RANK_NAME[st.rank]}${st.soon ? ' próximo' : ' hoy'}` : st.rank === 0 ? 'avisos sin nivel' : list.length ? 'solo reportes' : 'sin avisos';
   const up = st.later ? `, ${RANK_NAME[st.later]} en los próximos días` : '';
-  return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(['ocurrido', 'reciente', 'vencida'])} reportes o pasados.`;
+  return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(PASADAS)} reportes o pasados.`;
 }
 /** Con un filtro puesto, un departamento sin nada que lo cumpla no está «sin avisos»: puede estar en naranja. */
 const depLabel = (code, list, f = {}) => `${DEP_NAMES[code]}: ${!list.length && isFiltered(f) ? 'sin avisos con este filtro' : stateText(list, code)}`;
@@ -422,7 +429,7 @@ export function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y no
   const n = (ph) => items.filter((a) => ph.includes(a.phase)).length;
   const approx = (a) => !a.it.geo?.reviewed && a.places.some(isApprox);
   return html`${title ? html`<div class="amap-tip-h"><strong>${title}</strong></div>` : ''}
-    <div class="amap-tip-n"><span><b>${n(['vigente', 'en-curso'])}</b> vigentes</span><span><b>${n(['proxima'])}</b> próximos</span><span><b>${n(['ocurrido', 'reciente', 'vencida'])}</b> reportes y pasados</span></div>
+    <div class="amap-tip-n"><span><b>${n(['vigente', 'en-curso'])}</b> vigentes</span><span><b>${n(['proxima'])}</b> próximos</span><span><b>${n(PASADAS)}</b> reportes y pasados</span></div>
     ${code && !Array.isArray(code) ? zoneBreakdown(items, code, { open }) : ''}
     ${items.length ? html`<ul>${items.slice(0, 3).map((a) => html`<li>${levelChip(a, { small: true })}${code && a.zones?.size ? html` <span class="muted small">aquí: ${hereText(a, code)}</span>` : ''} <span class="amap-tip-t">${shortTitle(a.title, 110)}</span>
       <span class="muted">${a.inst} · ${phaseText(a)}${approx(a) ? ' · ≈ lugar aproximado' : a.it.geo?.reviewed ? ' · lugar revisado' : ''}</span></li>`)}</ul>${items.length > 3 ? html`<p class="muted">y ${items.length - 3} más</p>` : ''}` : html`<p class="muted">Sin avisos ni reportes con este filtro.</p>`}

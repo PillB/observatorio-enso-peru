@@ -1,0 +1,206 @@
+// La pestaña «Indicadores», el aviso oficial de la cabecera y los documentos del sitio, sin navegador.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
+const { lee } = await import(new URL('avisos-oficiales.js', JS));
+const { detalleOficiales, enCabecera, SIN_LEER } = await import(new URL('oficiales.js', JS));
+const { franja } = await import(new URL('fuentes.js', JS));
+const { reune } = await import(new URL('indicadores.js', JS));
+const { lecturas } = await import(new URL('lecturas.js', JS));
+const { afuera, adentro } = await import(new URL('modelo1.js', JS));
+const { contrastar } = await import(new URL('contraste.js', JS));
+
+const AHORA = Date.parse('2027-01-04T12:10:00Z'), H = 3600e3;
+const iso = (horas) => new Date(AHORA + horas * H).toISOString();
+const nivel = (rank) => ({ rank, label: ['Verde', 'Amarillo', 'Naranja', 'Rojo'][rank] });
+const aviso = (id, hazard, rank, mas = {}) => ({
+  id, title: `Aviso de ${hazard}`, hazards: [hazard], institution: 'SENAMHI', kind: 'pronostico', date: iso(-5), url: 'https://www.senamhi.gob.pe/', severity: nivel(rank),
+  valid: { from: iso(-3), until: iso(20) }, geo: { places: [{ code: '15', name: 'Lima' }] }, ...mas,
+});
+const feed = (items, { hace = 1, sources = [{ id: 'senamhi', ok: true }] } = {}) => ({ generatedAt: iso(-hace), groups: [{ id: 'alertas', items, sources }] });
+const FILA = (id, chip) => ({ id, chip });
+
+// --- El aviso de la cabecera ---------------------------------------------------------------------------------------
+
+test('la cabecera nombra el nivel más alto que ninguna fila dice; a igual nivel, primero el tsunami', () => {
+  const o = lee(feed([aviso('c', 'calor', 3), aviso('l', 'lluvias', 3), aviso('v', 'viento', 1), aviso('t', 'sismo', 3, { title: 'Alerta de tsunami' })]), AHORA);
+  const dice = (filas) => { const { que, cuanto } = enCabecera(o, filas); return `${que} ${cuanto}`; };
+  assert.equal(dice([]), 'Aviso rojo Tsunami y 2 más');
+  assert.equal(dice([FILA('lluvia', 'r3')]), 'Aviso rojo Tsunami y 1 más', 'la lluvia ya la dice su fila');
+  assert.equal(dice([FILA('lluvia', 'r2')]), 'Aviso rojo Tsunami y 2 más', 'la fila dice menos que el aviso');
+  assert.equal(dice([FILA('lluvia', 'atrasado')]), 'Aviso rojo Tsunami y 2 más');
+});
+
+test('un aviso que ya venció, uno que aún no empieza y un foco de calor no son un aviso que rige', () => {
+  const o = lee(feed([aviso('a', 'calor', 3, { valid: { from: iso(-30), until: iso(-2) } }), aviso('b', 'viento', 3, { valid: { from: iso(5), until: iso(30) } }), aviso('c', 'incendio', 3, { kind: 'deteccion' })]), AHORA);
+  assert.deepEqual([o.filas.length, o.proximos.map((x) => x.id)], [0, ['b']]);
+  assert.equal(enCabecera(o, []), null);
+});
+
+test('sin documento, viejo o sin fuentes la cabecera dice «sin dato»; mientras se lee, nada; con uno al día y sin nivel alto, el corte', () => {
+  const dice = (o) => enCabecera(o, [])?.cuanto ?? null;
+  assert.equal(dice(SIN_LEER), 'sin dato');
+  assert.equal(dice(lee(null, AHORA)), 'sin dato');
+  assert.equal(dice(lee(feed([], { hace: 13 }), AHORA)), 'sin dato');
+  assert.equal(dice(lee(feed([], { sources: [{ id: 'senamhi', ok: false }] }), AHORA)), 'sin dato');
+  assert.equal(dice(null), null);
+  assert.equal(dice(lee(feed([aviso('v', 'viento', 1)]), AHORA)), null);
+});
+
+test('una lectura vieja no borra el rojo que sigue vigente', () => {
+  const o = lee(feed([aviso('c', 'calor', 3)], { hace: 13 }), AHORA);
+  assert.deepEqual([o.estado, enCabecera(o, []).cuanto], ['viejo', 'Calor']);
+});
+
+test('en pantalla el aviso ocupa el lugar del corte; en papel van los dos; una fila de ejemplo no tapa un aviso', () => {
+  const oficiales = lee(feed([aviso('l', 'lluvias', 3)]), AHORA), v = { docs: { externo: null }, bloques: null, t: AHORA, oficiales, filas: [FILA('lluvia', 'r3')] };
+  const que = (x, papel) => franja(x, papel).map((d) => d.que);
+  assert.equal(que({ ...v, demo: { externo: false } })[0], 'Corte de afuera');
+  assert.deepEqual(que({ ...v, demo: { externo: true } }), ['Aviso rojo', 'Fuentes al día', 'Datos internos vencidos']);
+  assert.deepEqual(que({ ...v, demo: { externo: true } }, true).slice(0, 2), ['Aviso rojo', 'Corte de afuera']);
+});
+
+test('la ventana de un peligro lista solo los suyos, y sin lectura no dice que no hay avisos', () => {
+  const o = lee(feed([aviso('c', 'calor', 3), aviso('v', 'viento', 2)]), AHORA);
+  const texto = String(detalleOficiales(o, AHORA, 'Calor'));
+  assert.ok(texto.includes('Aviso de calor') && !texto.includes('Aviso de viento'));
+  assert.match(String(detalleOficiales(SIN_LEER, AHORA)), /no sabe si hay alguno/);
+  assert.match(String(detalleOficiales(lee(feed([]), AHORA), AHORA)), /no quiere decir que no haya peligro/);
+});
+
+// --- La lista ------------------------------------------------------------------------------------------------------
+
+const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
+function vista({ externo = ejemplo('externo'), interno = ejemplo('interno'), oficiales = null } = {}) {
+  const docs = { externo, interno, prospectiva: null };
+  return { t: AHORA, docs, filas: afuera(docs, AHORA), bloques: adentro(interno, AHORA), contraste: contrastar(docs, AHORA), medidas: [], avances: [{ id: 'dengue', titulo: 'Dengue', texto: 'Más casos', hay: true, enlace: '#/publico/dengue' }], proximo: null, comprobado: false, demo: {}, hayInterno: Boolean(interno), oficiales };
+}
+const NADA = { boletin: null, series: null, memoria: null };
+
+test('cada tema, bloque y familia de lectores tiene su fila, con id propio, clase conocida y algo que abrir', () => {
+  const v = vista(), filas = reune(v, NADA), ids = filas.map((f) => f.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids repetidos');
+  for (const id of [...v.filas.map((f) => `tema-${f.id}`), ...v.bloques.map((b) => `bloque-${b.id}`), ...v.docs.externo.indicadores.map((i) => `familia-${i.id.split(':')[0]}`), 'avance-dengue']) assert.ok(ids.includes(id), id);
+  for (const f of filas) {
+    assert.ok(['ciudad', 'alerta', 'riesgo', 'desempeno', 'metrica'].includes(f.clase), f.id);
+    if (f.abre[0] === 'indicador') assert.ok(String(f.cuerpo()).length > 20, f.id);
+  }
+});
+
+test('el indicador de un lector nuevo aparece sin tocar el código', () => {
+  const externo = ejemplo('externo');
+  externo.indicadores.push({ ...externo.indicadores[0], id: 'peajes-cerrados:PE', dimension: 'transporte', nombre: 'Peajes cerrados', nivel: null });
+  const f = reune(vista({ externo }), NADA).find((x) => x.id === 'familia-peajes-cerrados');
+  assert.deepEqual([f.titulo, f.grupo, f.clase], ['Peajes cerrados', 'Transporte', 'metrica']);
+});
+
+test('lo que no llegó queda en su lugar como «Sin dato», y lo interno no sale sin sesión', () => {
+  const filas = reune(vista({ interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
+  for (const id of ['oficiales', 'noaa', 'escenario', 'emergencias', 'series', 'memoria', 'interno', 'contraste']) assert.equal(de(id).chip[1], 'Sin dato', id);
+  assert.equal(filas.filter((f) => f.id.startsWith('bloque-')).length, 0);
+});
+
+const SERIES = {
+  generatedAt: iso(-1), sources: { a: { institution: 'NOAA' } }, spark: { nino12: [['2026-10', 4.27], ['2026-11', 4.71]] },
+  official: { noaa: { institution: 'NOAA', statusEs: 'Advertencia de El Niño', issued: '2026-12-10', nextIssue: '2027-01-14', stale: false, url: 'https://www.cpc.ncep.noaa.gov/' } },
+  series: { nino12: { id: 'nino12', label: 'Niño 1+2', units: 'degC', scope: 'coastal', source: 'a', periodKind: 'month', description: 'Anomalía.', latest: { period: '2026-11', value: 4.71, stale: false, previous: { value: 4.27 } } } },
+  grd: { disclaimer: 'En borrador.', signals: [{ name: 'TSM', region: 'Costa', value: 5.68, units: 'degC', period: '2026-11', level: 'alert', label: 'Señal operativa roja', basis: 'rojo > 2,1' }, { name: 'Vientos', region: 'Costa', value: 3, units: 'm/s', period: '2026-11', level: 'unclassified', label: 'Sin color', basis: '' }] },
+};
+const conSeries = (mas = {}) => reune(vista(), { ...NADA, series: { ...SERIES, ...mas } });
+
+test('las señales en borrador no llevan el color de un nivel oficial y dicen cuántas no tienen regla', () => {
+  const f = conSeries().find((x) => x.id === 'senales-grd');
+  assert.deepEqual([f.chip, f.clase], [['conteo', 'Borrador'], 'riesgo']);
+  assert.match(f.texto, /1 de 2 en rojo .*; 1 sin regla/);
+});
+
+test('una serie y el estado de la NOAA salen «Atrasado» si el sitio dejó de actualizarse o si su dato es viejo', () => {
+  const chip = (filas, id) => filas.find((f) => f.id === id).chip[0];
+  assert.deepEqual(['noaa', 'serie-nino12', 'senales-grd'].map((id) => chip(conSeries(), id)), ['conteo', 'conteo', 'conteo']);
+  assert.deepEqual(['noaa', 'serie-nino12', 'senales-grd'].map((id) => chip(conSeries({ generatedAt: iso(-37) }), id)), ['atrasado', 'atrasado', 'atrasado']);
+  const s = structuredClone(SERIES.series);
+  s.nino12.latest.stale = true;
+  assert.equal(chip(conSeries({ series: s }), 'serie-nino12'), 'atrasado');
+});
+
+const BOLETIN = { generatedAt: iso(-1), sources: { ok: 14, total: 15, failed: ['indeci'] }, scenario: { from: '2026-12', until: '2027-02', prepared: '2026-11', muyAlto: 915, alto: 750, districts: 1893, top: [{ name: 'Cajamarca', muyAlto: 103 }], url: 'https://sigrid.cenepred.gob.pe/' },
+  reports: [{ title: 'Huaico en Chala', date: iso(-10), deps: ['04'], url: 'https://portal.indeci.gob.pe/' }, { title: 'Lluvia vieja', date: iso(-80), deps: ['04'], url: 'https://portal.indeci.gob.pe/' }] };
+
+test('las emergencias se cuentan en 72 horas desde ahora, no desde que se armó el boletín', () => {
+  const f = reune(vista(), { ...NADA, boletin: BOLETIN }).find((x) => x.id === 'emergencias');
+  assert.match(f.texto, /^1 reporte\. El último: Huaico en Chala/);
+  assert.ok(!String(f.cuerpo()).includes('Lluvia vieja'));
+});
+
+test('el escenario de una temporada que pasó sale «Atrasado»', () => {
+  const chip = (until) => reune(vista(), { ...NADA, boletin: { ...BOLETIN, scenario: { ...BOLETIN.scenario, until } } }).find((x) => x.id === 'escenario').chip[1];
+  assert.deepEqual([chip('2027-02'), chip('2027-01'), chip('2026-12')], ['Escenario', 'Escenario', 'Atrasado']);
+});
+
+test('un documento con otra forma cuesta sus filas, no la pestaña', (t) => {
+  t.mock.method(console, 'error', () => {});
+  const filas = reune(vista(), { boletin: { generatedAt: iso(-1) }, series: { generatedAt: iso(-1) }, memoria: {} });
+  for (const id of ['escenario', 'series', 'memoria']) assert.equal(filas.find((f) => f.id === id).chip[1], 'Sin dato', id);
+});
+
+// --- Piura y Lima --------------------------------------------------------------------------------------------------
+
+/** Un documento de tormentas de verdad en su forma, sin el rótulo de ejemplo. */
+const TORMENTAS = { ...ejemplo('tormentas'), demo: false };
+const ciudad = (doc, id, t = AHORA) => reune({ ...vista(), tormentas: doc, t }, NADA).find((f) => f.id === `ciudad-${id}`);
+
+test('Piura y Lima tienen cada una su línea de satélite y su línea de radar', () => {
+  const ids = reune(vista(), NADA).filter((f) => f.clase === 'ciudad').map((f) => `${f.ciudad}:${f.id}`);
+  assert.deepEqual(ids, ['Piura:ciudad-piura-satelite', 'Piura:ciudad-piura-radar', 'Lima:ciudad-lima-satelite', 'Lima:ciudad-lima-radar']);
+});
+
+test('la línea del radar no toma nunca el número del satélite', () => {
+  assert.match(ciudad(TORMENTAS, 'piura-satelite').texto, /^\d+ % de probabilidad de lluvia fuerte/);
+  for (const id of ['piura-radar', 'lima-radar']) {
+    const f = ciudad(TORMENTAS, id);
+    assert.equal(f.texto, 'Todavía no hay predicción con radar');
+    assert.ok(!/%/.test(f.texto + f.cuerpo()), id);
+  }
+});
+
+test('sin documento, vencido o de ejemplo, la línea del satélite dice que no se sabe', () => {
+  for (const [doc, t] of [[null, AHORA], [TORMENTAS, AHORA + 3 * H], [ejemplo('tormentas'), AHORA]]) {
+    const f = ciudad(doc, 'piura-satelite', t);
+    assert.equal(f.chip[1], 'Sin dato');
+    assert.ok(!/%/.test(f.texto), f.texto);
+  }
+});
+
+// --- Leer los documentos -------------------------------------------------------------------------------------------
+
+test('sin sesión no se pide nada; si una lectura falla queda la anterior y se reintenta a los cinco minutos', async () => {
+  let t = 0, bien = true, pedidos = 0;
+  const l = lecturas({ lista: [{ id: 'x', documento: 'x.json', minutos: 10 }], ahora: () => t, avisa: () => {}, registra: () => {}, pide: async () => { pedidos++; return bien ? new Response('{"n":1}') : new Response('', { status: 500 }); } });
+  await l.sigue(false);
+  assert.deepEqual([pedidos, l.doc('x')], [0, undefined]);
+  await l.sigue(true);
+  t = 9 * 60e3; await l.sigue(true);
+  assert.equal(pedidos, 1);
+  bien = false; t = 10 * 60e3; await l.sigue(true);
+  t += 4 * 60e3; await l.sigue(true);
+  assert.deepEqual([pedidos, l.doc('x')], [2, { n: 1 }]);
+  t += 60e3; await l.sigue(true);
+  assert.equal(pedidos, 3);
+});
+
+test('un documento que nunca llegó es null, no «leyendo»', async () => {
+  const l = lecturas({ lista: [{ id: 'x', documento: 'x.json', minutos: 10 }], avisa: () => {}, registra: () => {}, pide: async () => { throw new Error('red'); } });
+  await l.sigue(true);
+  assert.equal(l.doc('x'), null);
+});
+
+test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad lo reemplaza igual', () => {
+  const t = Date.parse('2027-01-05T06:00:00Z'), externo = (corte) => ({ corte, fuentes: [], indicadores: [] });
+  const primero = (corte, oficiales) => franja({ docs: { externo: externo(corte) }, bloques: [], t, oficiales, filas: [] })[0].que;
+  const rojo = { ...SIN_LEER, estado: 'viejo', motivos: [{ motivo: 'Calor', rango: 3 }] };
+  assert.equal(primero('2027-01-04T12:00:00Z', SIN_LEER), 'Corte de afuera');
+  assert.equal(primero('2027-01-05T05:00:00Z', SIN_LEER), 'Avisos oficiales');
+  assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
+});

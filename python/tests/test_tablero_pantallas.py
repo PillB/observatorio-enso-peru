@@ -33,7 +33,7 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -110,9 +110,11 @@ def abre(browser, sitio, request):
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
+        page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
         return page, api
 
     yield _abre
@@ -185,7 +187,7 @@ def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sit
         page.evaluate("(h) => { location.hash = h; }", ruta or "#/")
         page.locator(f"#{next(iter(paneles))}").wait_for()
         for panel, dice in paneles.items():
-            rotulos = page.locator(f"header:has(> #{panel}) .tb-ejemplo:visible")
+            rotulos = page.locator(f":is(header:has(> #{panel}), .tb-plegada:has(#{panel})) .tb-ejemplo:visible")  # plegada, va al pie de la tira
             assert rotulos.all_inner_texts() == dice, (ruta, panel)
         assert page.locator(".tb-cab .tb-ejemplo:visible").all_inner_texts() == [ROTULO], ruta
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), ruta
@@ -547,7 +549,7 @@ def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, reques
 
 @pytest.mark.browser
 @pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
-@pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad"])
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad", "#/indicadores"])
 def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, request, motor, ruta):
     page, _ = abre(_lleno(), ruta, ancho=390, alto=844, nav=request.getfixturevalue(motor))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
@@ -568,6 +570,91 @@ def test_en_firefox_y_safari_se_ingresa_se_recorre_y_se_sale(abre, request, moto
     page.get_by_role("button", name="Salir").click()
     page.locator("#ingreso").wait_for()
     assert page.locator("#pantallas").inner_html() == ""
+
+
+# --- Indicadores ------------------------------------------------------------------------------------------------------
+
+def _avisos(*avisos) -> dict:
+    """Lo que publica el sitio en ``data/feed.json``, con un aviso por (peligro, título, nivel)."""
+    hora = lambda h: (AHORA + timedelta(hours=h)).isoformat()  # noqa: E731
+    items = [{"id": f"a{k}", "title": titulo, "hazards": [peligro], "institution": "DHN", "kind": "en-curso", "date": hora(-1), "url": "https://www.dhn.mil.pe/",
+              "severity": {"rank": rango, "label": "Rojo"}, "valid": {"from": hora(-1), "until": hora(9)}, "geo": {"places": [{"code": "20", "name": "Piura"}]}}
+             for k, (peligro, titulo, rango) in enumerate(avisos)]
+    return {"generatedAt": hora(-1), "groups": [{"id": "alertas", "items": items, "sources": [{"id": "dhn", "ok": True}]}]}
+
+
+def _con_avisos(page, *avisos):
+    page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos(*avisos)))
+    page.reload()
+    page.locator(".tb-franja", has_text="Aviso rojo").wait_for()
+
+
+@pytest.mark.browser
+def test_cada_indicador_abre_su_ventana_y_lleva_a_una_pagina_que_existe(abre):
+    page, _ = abre(ruta="#/indicadores")
+    _con_avisos(page, ("calor", "Aviso de calor", 3))
+    filas = page.locator(".tb-p4 .tb-fila")
+    assert filas.count() > 30
+    for k in range(filas.count()):
+        titulo = filas.nth(k).locator("strong").inner_text()
+        filas.nth(k).click()
+        assert page.locator("#detalle").is_visible(), titulo
+        assert len(page.locator("#detalle .tb-dialogo-cuerpo").inner_text().strip()) > 10, titulo
+        page.locator("#detalle [data-cerrar]").click()
+    enlaces = set(page.locator(".tb-ir").evaluate_all("l => l.map((a) => a.getAttribute('href'))"))
+    secciones = re.findall(r"^VIEWS\.(\w+) =", (ROOT / "public/assets/js/app.js").read_text(encoding="utf-8"), re.M)
+    for e in enlaces:
+        if e.startswith("../#/"):
+            assert e.removeprefix("../#/") in secciones, e
+        else:
+            page.evaluate("h => { location.hash = h; }", e)
+            page.locator("h1:visible").first.wait_for()
+            assert page.locator("text=No existe la subpestaña").count() == 0, e
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbordar(abre, ruta):
+    page, _ = abre(ruta=ruta)
+    _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
+    aviso = page.get_by_role("button", name="Tsunami y 1 más")
+    assert page.evaluate("document.documentElement.scrollHeight") <= 768
+    assert page.evaluate("new Set([...document.querySelectorAll('.tb-franja li')].map((e) => e.offsetTop)).size") == 1, "la franja pasó a dos renglones"
+    aviso.click()
+    assert "Alarma de tsunami" in page.locator("#detalle").inner_text()
+    page.locator("#detalle [data-cerrar]").click()
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    page.locator("[data-sala]").click()
+    assert aviso.is_visible()
+    assert page.evaluate("document.documentElement.scrollHeight") <= 1080
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/indicadores"])
+def test_la_cabecera_cabe_en_un_renglon_con_letras_anchas(abre, browser_letras_anchas, ruta):
+    """La CI y muchos Linux dibujan con una letra más ancha que la de este equipo: la franja pasaba a dos renglones."""
+    page, _ = abre(ruta=ruta, nav=browser_letras_anchas)
+    _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
+    renglones = "s => new Set([...document.querySelectorAll(s)].map((e) => e.offsetTop)).size"
+    assert [page.evaluate(renglones, s) for s in (".tb-franja li", ".tb-nav a", ".tb-botones button")] == [1, 1, 1]
+
+
+@pytest.mark.browser
+def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(abre):
+    page, _ = abre()
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=404, body=""))
+    page.reload()
+    expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
+    page.locator("[data-oficiales]").click()
+    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert page.locator(".tb-filas .tb-fila").count() == 10
+
+
+@pytest.mark.browser
+def test_desde_indicadores_se_imprime_solo_indicadores(abre):
+    page, _ = abre(ruta="#/indicadores")
+    page.emulate_media(media="print")
+    assert page.locator(".tb-hoja:visible").evaluate_all("l => l.map((h) => h.dataset.pantalla)") == ["4"]
 
 
 # --- En papel -------------------------------------------------------------------------------------------------------
@@ -632,7 +719,7 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
     page.emulate_media(color_scheme=tema)
     page.evaluate(fuente)
     malas = {}
-    for ruta in ["#/", "#/viene", *(f"#/detalle/{x}" for x in ("lluvia", "impacto", "continuidad", "salud_personal", "inspeccion", "peligros", "medida"))]:
+    for ruta in ["#/", "#/viene", "#/indicadores", *(f"#/detalle/{x}" for x in ("lluvia", "impacto", "continuidad", "salud_personal", "inspeccion", "peligros", "medida"))]:
         page.evaluate("r => { location.hash = r; }", ruta)
         page.locator(f".tb-nav a[aria-current=page][href='{'#/detalle' if 'detalle' in ruta else ruta}']").wait_for()
         malas[ruta] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

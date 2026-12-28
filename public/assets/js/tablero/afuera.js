@@ -100,7 +100,7 @@ export const termino = (i) => /ya venció$/.test(i.motivo || '');
 
 /** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. Lo
  * escrito a mano que venció no falta: tenía su propio término. */
-const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
+export const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
 
 /** Si no se pudo leer ningún aviso de quebradas, no se sabe en qué distritos rige: le falta a toda sede, no solo a las del aviso
  * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin peligro». */

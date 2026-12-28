@@ -412,6 +412,12 @@ test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»
   assert.deepEqual([fila.chip, fila.palabra, fila.texto, fila.cifra], ['conteo', 'Estado', 'Alerta de El Niño costero', '']);
 });
 
+test('un estado oficial sin color que dejó de llegar dice cuál era, y no solo que está atrasado', () => {
+  const e = { ...structuredClone(PLANTILLA), id: 'enfen-estado:PE', dimension: 'enfen', nombre: 'Alerta de El Niño Costero (comunicado N.° 22-2026)', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: null, denominador: null, unidad: 'estado', anterior: null, estado: 'atrasado', motivo: 'El último comunicado leído tiene más de 20 días', nivel: { rango: null, texto: 'Alerta de El Niño Costero', escala: 'ENFEN', original: 'Alerta de El Niño Costero' } };
+  const fila = afuera(conDocs((d) => { d.externo.indicadores = [e]; }), AHORA).find((f) => f.id === 'enfen');
+  assert.deepEqual([fila.chip, fila.texto, fila.hora], ['atrasado', 'Decía: Alerta de El Niño Costero', e.datosHasta]);
+});
+
 test('una medida vence al terminar su día en Lima', () => {
   const m = DOCS.interno.registros.find((r) => r.tipo === 'medida');
   const con = (t) => medidas({ registros: [{ ...m, vence: '2027-01-04', estado: 'pendiente' }] }, Date.parse(t))[0].vencida;
@@ -427,7 +433,7 @@ test('señales: el embalse más vacío, con su porcentaje; el de un modelo no se
   };
   const cortes = ['agua-cortes:PE', 'Cortes de agua en curso', 'Perú', 5, 'cortes'];
   const lagunas = ['embalse:L', 'Llenado del embalse', 'Lagunas (Lima)', 50.1], poechos = ['embalse:P', 'Llenado del embalse', 'Poechos (Piura)', 12.22];
-  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12 %');
+  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12,2 %');
   assert.equal(con('observado', cortes), 'Cortes de agua en curso: 5 cortes (Perú)');
   assert.equal(con('observado', poechos, ['aviso-x:1', 'Aviso de agua', 'Tumbes', 2, 'nivel', 2]), 'Aviso de agua (Tumbes)');
   assert.doesNotMatch(con('modelo', ['sequia:1', '% de sequía', 'Tumbes', 40]), /%|40/);
@@ -841,4 +847,25 @@ test('el titular cuenta lo que no cuadra entre dos datos de verdad, y no lo de a
   d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
   assert.ok(contrastar(d, AHORA).noCuadran > 1, 'hay otras, con agencias inventadas');
   assert.match(dice(d), /; un dato no cuadra$/);
+});
+
+test('un aviso de quebradas en muchos distritos nombra departamentos, también si llegó resumido por provincia', () => {
+  const aviso = DOCS.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  const dice = (lugares, mas = []) => {
+    const d = copia();
+    d.interno.demo = false; d.externo.demo = false;
+    d.interno.registros = [...d.interno.registros.filter((r) => r.tipo !== 'registro_externo'), ...mas];
+    d.externo.indicadores = lugares.map(([codigo, rango]) => ({
+      ...aviso, id: `aviso-quebradas:${codigo}`, dimension: 'quebradas', nivel: { ...aviso.nivel, rango },
+      ambito: { nivel: codigo.length === 4 ? 'provincia' : 'distrito', codigo, nombre: `Lugar ${codigo}` },
+    }));
+    return afuera(d, AHORA).find((f) => f.id === 'quebradas').texto;
+  };
+  const distritos = ['040101', '040102', '040501', '060101', '060201', '200101'].map((c) => [c, 3]);
+  assert.equal(dice(distritos), 'Piura, Arequipa y 1 más', 'primero donde hay sedes propias');
+  assert.equal(dice([['0401', 3], ['0405', 3], ['0406', 1], ['060101', 3]]), 'Arequipa y Cajamarca');
+  assert.equal(dice([['0401', 3], ['040501', 3]]), 'Arequipa', 'no «Lugar 0401 (Arequipa)»: hay otra provincia en ese nivel');
+  const huaico = { ...DOCS.interno.registros.find((r) => r.tipo === 'registro_externo'), id: 'registro_externo:h', dimension: 'quebradas', hecho: 'Huaico', rango: 3,
+    vigenteHasta: '2027-01-09T00:00:00Z', ambito: { nivel: 'distrito', codigo: '150118', nombre: 'Lurigancho' } };
+  assert.equal(dice([['040101', 1]], [huaico]), 'Lurigancho (Lima)');
 });

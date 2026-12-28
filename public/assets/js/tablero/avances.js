@@ -60,6 +60,8 @@ export function avances({ lista, pide, avisa, ahora = Date.now, registra = conso
     sigue(sesion) {
       return sesion ? Promise.all(lista.filter((t) => ahora() >= estado.get(t.id).proxima).map(trae)) : undefined;
     },
+    /** El documento tal como llegó: undefined si no se pidió todavía o esa tarjeta no existe; null si nunca llegó. */
+    doc: (id) => (estado.get(id)?.listo ? estado.get(id).doc : undefined),
     lineas: (interno, cuando) => lista.map((t) => linea(t, interno ? sedesActivas(interno) : [], cuando)),
   };
 }
