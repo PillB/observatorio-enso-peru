@@ -296,7 +296,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 20 and len(set(titulos.values())) == 20
+    assert len(titulos) == 21 and len(set(titulos.values())) == 21
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -530,12 +530,12 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
 
 @pytest.mark.browser
 def test_las_filas_que_no_caben_siguen_a_la_vista_con_su_nivel(abre):
-    """Los doce temas están una vez cada uno: en crisis, en riesgo o en la línea de abajo, que también abre su detalle."""
+    """Los trece temas están una vez cada uno: en crisis, en riesgo o en la línea de abajo, que también abre su detalle."""
     page, _ = abre(_lleno())
     afuera = page.locator("[aria-labelledby=t-afuera]")
     temas = afuera.locator("[data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)")
-    assert sorted(temas) == sorted({*DIMENSIONES, "combustible", "medicinas"}) and afuera.locator(".tb-fila").count() == 9
-    assert all(afuera.locator(".tb-cortas .tb-chip").all_inner_texts()) and afuera.locator(".tb-cortas li").count() == 3
+    assert sorted(temas) == sorted({*DIMENSIONES, "combustible", "luz", "medicinas"}) and afuera.locator(".tb-fila").count() == 9
+    assert all(afuera.locator(".tb-cortas .tb-chip").all_inner_texts()) and afuera.locator(".tb-cortas li").count() == 4
     assert afuera.locator("[data-grupo-afuera=crisis] [data-dimension=combustible]").count() == 1
     afuera.locator(".tb-corta").first.click()
     assert page.locator("#detalle").is_visible()

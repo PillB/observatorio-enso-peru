@@ -3,16 +3,16 @@
 import { diaLima, horasDesde, ms } from './tiempo.js';
 
 /** Hechos sueltos que el robot lista uno por uno: un corte de agua, un tramo cerrado o restringido, una protesta. Su hora es la del hecho. */
-const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta']);
+const EVENTOS = new Set(['corte-imprevisto', 'corte-programado', 'corte-desague', 'corte-anunciado', 'cortes-anunciados', 'tramo', 'via-limitada', 'via-demora', 'protesta', 'emergencia-suministro', 'medicina-falta', 'luz-sin-retorno', 'luz-otro']);
 export const esEvento = (i) => EVENTOS.has(i.familia);
 /** Un hecho suelto que ya resume su conteo: todos menos las protestas. */
 export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
 /** Los que llevan color por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». Una vía cerrada va
  * en rojo; si se pasa por un carril, por horas o por un puente dañado, en naranja; si solo demora, en amarillo. */
-const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'via-demora': 1 };
-/** Un corte de agua lleva el color de sus horas seguidas. Mientras no se conozcan, uno imprevisto va en rojo. */
+const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'via-limitada': 2, 'luz-sin-retorno': 2, 'via-demora': 1 };
+/** Un corte de agua lleva el color de sus horas seguidas, y uno de luz sin hora de retorno, el que le da el robot (``ext_luz.color``). Mientras no se conozcan, uno imprevisto va en rojo. */
 const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
-const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado']);
+const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado', 'luz-sin-retorno']);
 const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
 /** Se saben sus horas, que no pasan de 8, y falta la densidad de su distrito: el robot lo da «sin densidad», y no lleva color. */
 const conHoras = (i) => CORTES.has(i.familia) && Boolean(i.nivel);
@@ -21,11 +21,12 @@ export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.famil
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
-/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible ni para medicinas: llegan como
- * transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
+/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz ni medicinas: llegan como
+ * transporte, transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
 const TEMA = {
   combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
+  'luz-cortes': 'luz', 'luz-abiertos': 'luz', 'luz-sin-retorno': 'luz', 'luz-otro': 'luz', 'osinergmin-luz': 'luz', 'osinergmin-cortes': 'luz',
 };
 /** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
  * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
@@ -35,13 +36,14 @@ const PUENTE = '(?:de|del|el|la|los|en|por|para|comprar|stock|suministro|abastec
 const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no (?:llega|alcanza)n?)';
 const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+(?:se\\s+)?${SE_ACABA}`, 'i');
 const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
-  ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i]];
-const DE_ESCRITO = { transporte: 'combustible', alimentos: 'combustible', salud: 'medicinas' };
+  ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i],
+  ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i]];
+const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas'] };
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || i.dimension;
   const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
   const hallado = ESCRITO.find(([, dice]) => dice.test(texto))?.[0];
-  return hallado && DE_ESCRITO[i.dimension] === hallado ? hallado : i.dimension;
+  return DE_ESCRITO[i.dimension]?.includes(hallado) ? hallado : i.dimension;
 }
 
 /** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las

@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_inei, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_salud,
+from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_inei, ext_luz, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_salud,
                ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, desde_iso, hueco, iso, no_futura, pedir_de,
                        pedir_en_vivo)
@@ -37,9 +37,9 @@ TOPE_BYTES = 900_000
 #: En el orden en que se piden: el dengue al final, porque su aplicación puede gastar sola el tiempo de las demás.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
-    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES, *ext_manual.LECTORES]
+    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 

@@ -38,6 +38,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
+| `osinergmin-luz`, `osinergmin-cortes` | reporte | 24 h sin un corte nuevo; cada uno, 72 h | `cortes_luz.csv` de la rama `data-cortes-luz`, que escribe el flujo `n8n/cortes-luz` (PR 319). Mientras esa rama no exista, sale «sin dato» |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
@@ -108,6 +109,19 @@ sí lo traen. `es_protesta` exige que el título nombre una protesta, huelga, bl
 dicen que terminó o hablan de años anteriores. Se leyeron a mano los 476 títulos del 20 de setiembre al 25
 de diciembre: diez nombraban una protesta y en los diez la regla decidió bien si contarla. Se ajustó con esos mismos títulos y no se midió con otros.
 Cuenta lo que la Defensoría informa, no todas las protestas del país.
+
+## Electricidad
+
+OSINERGMIN muestra los cortes que reportan las empresas en los últimos 30 días. Se cuentan los que empezaron en las últimas 24 horas,
+sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez por departamento. Los usuarios son del corte entero: no se suman.
+
+* **«Sin hora de retorno» no prueba que siga cortado.** En los 30 días hasta el 28 de diciembre de 2026, 116 de 485 fallas nunca la
+  recibieron. Por eso el color dura 24 horas; hasta las 72 se lista sin color y lo dice.
+* **Color, por acuerdo del equipo.** Solo un corte imprevisto sin hora de retorno: rojo si lleva más de 8 horas o afecta a 50 000 usuarios
+  o más, y naranja si no. Uno terminado o programado no lleva color.
+* **Las empresas registran tarde.** La mitad de los cortes se anotó en menos de 4,6 horas y uno de cada diez tardó más de 25. Sin ninguno, la
+  fila dice que no se registraron, no que no hubo.
+* El detalle que escribe la empresa es texto libre y no se muestra.
 
 ## Combustible, medicinas y precios por ciudad
 
