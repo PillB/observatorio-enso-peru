@@ -25,13 +25,15 @@ export function pedidos(cargas, listo) {
   const fallos = {}, enCamino = {};
   const pide = (k) => {
     enCamino[k] = true;
-    cargas[k]().catch((e) => { console.error(e); return false; }).then((ok) => {
+    return cargas[k]().catch((e) => { console.error(e); return false; }).then((ok) => {
       enCamino[k] = false;
       fallos[k] = ok ? 0 : (fallos[k] || 0) + 1;
       listo(k);
     });
   };
   return {
+    /** Pide ``k`` y espera a saber si llegó. */
+    trae: pide,
     /** Se dibuja sin los datos de ``k``: la primera vez los pide; después espera a «Reintentar» o a que se elija la vista. */
     falta(k) { if (!enCamino[k] && !fallos[k]) pide(k); },
     /** La persona eligió la vista ``k``: si no había llegado, se pide otra vez. */

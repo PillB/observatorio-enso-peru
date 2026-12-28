@@ -199,7 +199,7 @@ Arriba del mapa, junto al título, un selector cambia lo que dibuja el mismo map
 (`#/noticias?vista=cuencas`), también con «Resumen» (`vista=resumen`): quien recibe el enlace abre la misma vista. La
 versión A–D de «Resumen» no va en el enlace: cada quien ve la suya, salvo con `?version=`. Si no llegan los datos de un
 detalle, la vista sigue elegida y el lugar del mapa lo dice, con «Reintentar»; si en «Resumen» no llega el contorno de los
-distritos que hay que pintar, también.
+distritos, también, pero solo cuando algún aviso de los que se ven los pinta (`paintsShapes`).
 
 - **Por cuenca**: las 231 unidades hidrográficas de la ANA (`assets/cuencas-mapa.json`), coloreadas con el nivel más
   alto de los avisos que las tocan; rayado si ese nivel es solo de un aviso próximo. Un aviso toca una cuenca por

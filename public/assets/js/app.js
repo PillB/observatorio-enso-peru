@@ -36,6 +36,8 @@ export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted
  * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
 const ANSWER_MS = 20000;
 const RETRY_MS = 600;
+/** Lo que Noticias espera al mapa antes de mostrar la lista de avisos sin él. */
+const MAP_WAIT_MS = 4000;
 async function fetchJSON(name, bust) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
@@ -1110,7 +1112,8 @@ VIEWS.noticias = {
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
-    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
+    // La pestaña por defecto no se anota: no es un filtro.
+    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
@@ -1175,7 +1178,8 @@ VIEWS.noticias = {
       show(n);
     }));
     if (feed) {
-      map = await AM.mountAlertMap($('#alert-map'), {
+      const slot = $('#alert-map');
+      const mounted = AM.mountAlertMap(slot, {
         feed,
         getFilter: () => cur,
         onFilter: (partial) => {
@@ -1184,7 +1188,10 @@ VIEWS.noticias = {
           setUrl(n);
           show(n);
         },
-      });
+      }).then((m) => { map = m; if (!m) slot.innerHTML = ''; }, (e) => { console.error(e); slot.innerHTML = String(AM.NO_MAP); });
+      // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
+      const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
+      if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
     show(newsParams());
     const box = $('#feeds-status .feeds-table');

@@ -48,6 +48,8 @@ export const EXPERIMENTS = {
   },
 };
 export const VARIANTS = EXPERIMENTS.mapa.variants;
+/** Los experimentos de vistas: su pestaña escribe siempre en la dirección la que se ve (``vista=``). */
+export const VIEW_EXPS = ['noticias', 'memoria'];
 /** Parte de las primeras visitas que recibe la versión ganadora; el resto, otra al azar. */
 export const EXPLOIT = 0.8;
 const ENDPOINT = 'api/ab/e';
@@ -168,7 +170,7 @@ export const assign = (exp, winner = null, rnd = Math.random) => assignment(exp,
  * quien llega con un enlace copiado dejaba de contar en los del sitio y del mapa.
  */
 const linkHasQuery = (exp) => (location.search || '').length > 1
-  || [...new URLSearchParams((location.hash || '').split('?')[1] || '')].some(([k, v]) => k !== 'vista' || v !== 'resumen' || ['noticias', 'memoria'].includes(exp));
+  || [...new URLSearchParams((location.hash || '').split('?')[1] || '')].some(([k, v]) => k !== 'vista' || v !== 'resumen' || VIEW_EXPS.includes(exp));
 /** Eventos de una visita que cuentan como uso para la decisión. */
 const USE = new Set(['select', 'detail', 'use']);
 

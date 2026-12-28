@@ -322,9 +322,14 @@ departamento; filtrar en el mapa lleva a «oficial».
 `vista` está siempre que haya mapa, también con «Resumen» o con la vista propia: el mapa la anota al montarse, con
 `replaceState` (no suma un paso a «Atrás») y con el dueño de la dirección de la página (`noteInRoute`, lib/dom.js; E26). Sin
 ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue. Tocar en el
-menú la pestaña en la que ya se está la abre de nuevo sin sumar un paso (`sameTab`, sitio.js), salvo que haya otros filtros
-puestos: ahí «Atrás» los devuelve. La vista que deja el tutorial queda en la dirección y sigue al recargar; el selector de
-versión dice que es la de la dirección y cuál es la propia.
+menú la pestaña en la que ya se está la abre de nuevo sin sumar un paso (`sameTab`, sitio.js), salvo que haya filtros
+puestos o la vista sea la de un enlace y no la propia: ahí «Atrás» los devuelve. La vista que deja el tutorial queda en la
+dirección y sigue al recargar; el selector de versión dice que es la de la dirección y cuál es la propia. `tab=oficial`, la
+pestaña por defecto, no se anota.
+
+La lista de avisos oficiales no depende del mapa: si sus contornos no llegan, o llegan con otra forma, el lugar del mapa lo
+dice y la lista sale igual; si a los 4 segundos (`MAP_WAIT_MS`) no han llegado ni fallado, la lista sale primero y el mapa
+aparece cuando llega.
 
 ### 12. Memoria de desastres
 
@@ -346,7 +351,10 @@ stateDiagram-v2
 Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
 mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
 lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
-también mientras reintenta. Al llegar los datos, el foco se queda donde estaba, con lo que la persona llevaba escrito.
+también mientras reintenta. Al llegar los datos se aplica lo que la persona estaba escribiendo, las guías que abrió siguen
+abiertas y el foco vuelve al mismo control (`keepingPlace`); si ese control ya no está, a la vista elegida. Un archivo que
+llega con otra forma cuenta como uno que no llegó y «Reintentar» lo pide de nuevo; si es uno de los de base (`loadAll`),
+sale el aviso de que no se pudo cargar el catálogo.
 
 ### 13. Animación del mapa
 
