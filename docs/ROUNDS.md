@@ -27,7 +27,7 @@ Alternativas: ponerlo ya en `n8n/dist`, o abrir una incidencia con un enlace.
 4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
 5. Las fichas se pedían de ocho en ocho, contra la regla de 1 segundo entre peticiones a un servidor público del Perú. Fixed: `cortes de agua: la Sunass recibe una ficha por segundo`. Lo halló la revisión.
 6. Una corrección del motivo o de la empresa no se volvía a leer. Fixed: `solo se piden las fichas nuevas o cambiadas y las que comparten empresa y horario con ellas`. Lo halló el dueño.
-7. El PDF puede corregirse sin que cambie el registro. Trade-off T132: se relee lo de los últimos dos días.
+7. El PDF puede corregirse sin que cambie el registro. Trade-off T140: se relee lo de los últimos dos días.
 8. Una ficha caída quedaba solo en un resumen que n8n no guarda. Fixed: `estado.json` en la rama de datos, `el estado se guarda aunque el CSV no cambie, nombra las fichas que faltan y un 409 termina en error`. Lo halló el dueño.
 9. El texto libre podía llevar un nombre al proveedor del modelo. Fixed: el modelo viene apagado, `con usar_modelo en «no», ningún texto de las fichas llega al modelo ni al agente`. Lo halló el dueño.
 10. Las pruebas corrían cada nodo sin sus bibliotecas y no vieron un nombre declarado dos veces. Fixed: lo detuvo la prueba con n8n real, y ahora `cada nodo Code compila con sus bibliotecas, tal como lo recibe n8n`.

@@ -115,6 +115,21 @@ function correrNodo(archivo, salidas, entrada = [], nombres = []) {
   return new Function('$', '$input', ...nombres, leer(`nodes/cortes-${archivo}`))($, $input, ...nombres.map((n) => L[n]))[0].json;
 }
 
+test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir respeta usar_modelo', () => {
+  const nombres = ['conservarCausa', 'comprobarCobertura'];
+  const previa = { ...filaDe('078367'), causa: 'Cambio de válvula', causa_origen: 'modelo' };
+  const leida = { fila: { ...previa, causa: L.SIN_PRECISAR, causa_origen: 'pendiente' } };
+  const { filas, pendientes } = correrNodo('juntar-fichas.js', { 'Elegir fichas': { previas: [previa] } }, [leida], nombres);
+  assert.deepEqual([filas[0].causa, pendientes], ['Cambio de válvula', 0]);
+
+  const previas = L.escribirCsv(['079192', '078838', '078367'].map((c) => ({ ...filaDe(c), causa_origen: c === '078367' ? 'pendiente' : 'ficha' })));
+  const pide = (usar_modelo, revisar_dias = '2') => correrNodo('elegir-fichas.js', { 'Configuración': { archivo: 'c.csv', archivo_estado: 'estado.json', usar_modelo, revisar_dias },
+    'Listar rama': { statusCode: 200, body: [{ path: 'c.csv', sha: 'a' }, { path: 'estado.json', sha: 'b' }] }, 'Leer CSV publicado': { statusCode: 200, data: previas },
+    'Comprobar pedido': DICIEMBRE }, [{ data: REGISTRO }], ['leerCsv', 'leerRegistro', 'fichasPorLeer', 'diaDeRevision']);
+  assert.deepEqual([pide('si').fichas.map((f) => f.codigo), pide('no').fichas.length, pide('no').sha_estado], [['078367'], 0, 'b']);
+  assert.equal(pide('no', '100000').fichas.length, 3, 'revisar_dias sale de la configuración');
+});
+
 test('una ficha caída no detiene la corrida; más de una de cada cinco, o todas, sí', () => {
   const juntar = (bien, mal) => correrNodo('juntar-fichas.js', { 'Elegir fichas': { previas: [] } },
     [...Array(bien).fill({ fila: { codigo: '1', causa_origen: 'ficha' } }), ...Array(mal).fill({ falla: { codigo: '079999', motivo: 'tiempo agotado' } })], ['conservarCausa', 'comprobarCobertura']);

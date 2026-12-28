@@ -386,7 +386,6 @@
   "python/tests/test_cenepred_escenario.py::test_reads_the_list_and_the_zip_of_todays_scenario_with_provenance": 15,
   "python/tests/test_cenepred_escenario.py::test_the_publication_carries_the_scenario_its_archived_zip_and_the_freshness_row": 15,
   "python/tests/test_cenepred_escenario.py::test_the_scenario_is_also_published_as_a_csv_with_district_names": 12,
-  "python/tests/test_channels.py::_probe_commit": 11,
   "python/tests/test_channels.py::test_a_failed_read_that_is_not_carried_does_not_cut_the_retries": 12,
   "python/tests/test_channels.py::test_a_previous_site_that_does_not_answer_is_asked_once_per_file": 20,
   "python/tests/test_channels.py::test_a_reader_feed_that_failed_is_not_asked_again_within_a_day": 13,
