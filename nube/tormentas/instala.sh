@@ -83,8 +83,11 @@ alarma() {
 # Al llegar aquí Google detiene Cloud Run en este proyecto hasta el mes siguiente. Cuenta a precio de lista, sin descontar lo gratis: un mes normal son
 # 4 dólares así, aunque se cobre cero, y a la mitad del tope manda un correo. gcloud todavía no lo sabe pedir, por eso va directo a su API.
 tope() {
-  ya_puesto "Tope $PROYECTO" || curl --silent --show-error --fail-with-body --max-time 60 --header "x-goog-user-project: $PROYECTO" --header 'Content-Type: application/json' \
-    --config <(printf 'header = "Authorization: Bearer %s"\n' "$(gcloud auth print-access-token)") --data @- \
+  local pase
+  if ya_puesto "Tope $PROYECTO"; then return 0; fi
+  pase="$(gcloud auth print-access-token)" || return 1
+  curl --silent --show-error --fail-with-body --max-time 60 --header "x-goog-user-project: $PROYECTO" --header 'Content-Type: application/json' \
+    --config <(printf 'header = "Authorization: Bearer %s"\n' "$pase") --data @- \
     "https://billingbudgets.googleapis.com/v1/billingAccounts/$CUENTA/budgets" <<FIN
 {"displayName": "Tope $PROYECTO", "amount": {"specifiedAmount": {"units": "$1"}}, "spendCap": {"inputState": "CONFIGURED"},
  "budgetFilter": {"projects": ["projects/$PROYECTO"], "services": ["services/152E-C115-5142"], "creditTypesTreatment": "EXCLUDE_ALL_CREDITS",
