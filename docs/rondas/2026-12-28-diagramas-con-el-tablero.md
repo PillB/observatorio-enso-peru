@@ -13,6 +13,15 @@
 | R7, la CI | Al sumar cajas por #257 y #318 fallaron dos pruebas: una buscaba una caja de A2 por su posición, y el reloj de n8n no tenía lugar en el simplificado. Ahora la busca por su nombre, y el reloj va en «Tablero» | `test_architecture_counts_come_from_the_code`, que falla si se cambia la cifra, y `test_architecture_diagrams_are_drawn_from_the_model` |
 | R8 | Quedan fuera los errores de código que se encontraron al leer; van en el PR | Sin prueba: informe |
 
+## Compensaciones de antes que cambiaron
+
+Las filas de [TRADEOFFS.md](../TRADEOFFS.md) ya no se editan. Al leer el código, dos dicen algo que ya no es así:
+
+- T39: la página de tormentas pide el cálculo cada 14 minutos si está al día, y cada 2 a 11 si no llega uno nuevo. Con el cálculo
+  detenido, el cupo gratis de Cloudflare alcanza para unas 1 500 pestañas abiertas 12 horas, no 2 000.
+- T41: `tablero-dengue.yml` también instala desde la memoria de Actions con permiso de escribir. `tablero-tormentas.yml` la usa,
+  pero solo corre pruebas, sin token ni permiso de escribir.
+
 ## Decision red team
 
 Nueve cajas y tres anexos para el Tablero, en los mismos diagramas del observatorio.
