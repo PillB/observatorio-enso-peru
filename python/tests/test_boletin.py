@@ -336,6 +336,70 @@ def test_csv_cells_never_start_a_formula():
             assert not any(re.match(r"^[=+\-@\t\r]", c) for c in row if not re.match(r"^-?\d", c)), row
 
 
+def _en(codes, **kw):
+    ub = json.loads((ROOT / "python" / "enso" / "data" / "ubigeo.json").read_text(encoding="utf-8"))
+    name = {p["ubigeo"]: p["name"] for p in ub["provinces"]}
+    return _item(geo={"places": [{"code": c, "level": "provincia", "name": name[c], "confidence": 0.9} for c in codes]}, **kw)
+
+
+def _segmento(d: dict, code: str) -> dict:
+    return next(s for s in d["segments"] if s["code"] == code)
+
+
+def test_a_department_keeps_every_province_and_the_mail_says_how_many_it_leaves_out():
+    """Áncash tiene 20 provincias (INEI). El 28-12-2026 las 20 tenían el mismo nivel y el boletín guardaba 6: la tabla
+    nombraba 4, unidas con «y», como si las otras 16 estuvieran fuera del aviso."""
+    veinte = [f"02{n:02d}" for n in range(1, 21)]
+    d = B.build(_en(veinte), {}, None, NOW)
+    seg = _segmento(d, "02")
+    assert len(seg["places"]) == len(d["events"][0]["places"]) == 20 and {"Aija", "Santa", "Yungay"} <= set(seg["places"])
+    assert "Huaraz, Aija, Antonio Raymondi, Asunción y 16 más" in d["email"]["html"]
+    filas = {r["ubigeo"]: r for r in csv.DictReader(io.StringIO(B.csv_segments(d)))}
+    assert len(filas["02"]["lugares"].split("; ")) == 20
+    # Por mapas y no por nombres, el mismo caso: ninguna provincia se pierde antes de llegar a la fila.
+    assert len(B.top_provinces({"zoneProvinces": dict.fromkeys(veinte, 1)}, "02", 1)) == 20
+
+
+@pytest.mark.parametrize("lista, tope, texto", json.loads((Path(__file__).parent / "fixtures/listas.json").read_text(encoding="utf-8"))["casos"])
+def test_a_cut_list_says_how_many_are_missing(lista, tope, texto):
+    """Los mismos casos que ``js/lista.test.mjs``: el correo y la página escriben la lista igual."""
+    assert B.join_es(lista, tope) == texto
+
+
+def test_un_aviso_de_dos_departamentos_nombra_en_cada_fila_solo_sus_lugares():
+    """La fila de Tumbes decía «Ayabaca, Huancabamba, Morropón, Piura y 3 más»: provincias de Piura, y una cuenta que no era la suya."""
+    d = B.build(_en(["2001", "2002", "2003", "2401", "2403"]), {}, None, NOW)
+    assert _segmento(d, "20")["places"] == ["Piura", "Ayabaca", "Huancabamba"]
+    assert _segmento(d, "24")["places"] == ["Tumbes", "Zarumilla"]
+    assert len(d["events"][0]["places"]) == 5 and not [k for k in d["events"][0] if k.startswith("_")]
+
+
+def test_el_mismo_aviso_por_dos_vias_junta_los_lugares_de_cada_departamento():
+    uno, otro = (_en(c)["groups"][0]["items"][0] for c in (["2001", "2401"], ["2002", "2001"]))
+    feed = _en(["2001"])
+    feed["groups"][0]["items"] = [uno, otro]  # el mismo ``id``
+    d = B.build(feed, {}, None, NOW)
+    assert len(d["events"]) == 1
+    assert sorted(_segmento(d, "20")["places"]) == ["Ayabaca", "Piura"] and _segmento(d, "24")["places"] == ["Tumbes"]
+
+
+def test_las_fuentes_que_no_respondieron_se_nombran_todas():
+    feed = _en(["2001"])
+    feed["groups"][0]["sources"] = [{"id": f"f{i:02d}", "name": f"Fuente {i:02d}", "ok": i == 0} for i in range(15)]
+    assert B.build(feed, {}, None, NOW)["sources"] == {"ok": 1, "total": 15, "failed": [f"Fuente {i:02d}" for i in range(1, 15)]}
+
+
+def test_every_damage_report_of_the_last_72_hours_reaches_the_page():
+    """Con más de 30 reportes en el país, un departamento con reportes podía decir «Sin reportes de daños»."""
+    feed = _en(["2001"])
+    base = feed["groups"][0]["items"][0]
+    feed["groups"][0]["items"] += [{**base, "id": f"r{i}", "kind": "reporte", "title": f"Lluvias intensas afectan viviendas, reporte {i}",
+                                    "date": (NOW - timedelta(hours=i)).isoformat()} for i in range(35)]
+    d = B.build(feed, {}, None, NOW)
+    seg = next(s for s in d["segments"] if s["code"] == "20")
+    assert seg["reports"] == 35 == sum("20" in r["deps"] for r in d["reports"])
+
+
 def test_quick_reading_fields(doc):
     assert doc["summary"].startswith("19 departamentos en rojo") and "ENFEN" in doc["summary"]
     assert [w["id"] for w in doc["timeline"]] == ["ahora", "24h", "72h", "despues"]
@@ -344,7 +408,7 @@ def test_quick_reading_fields(doc):
     assert p["other"] == round(sum(x["pct"] for x in p["all"]) - sum(x["pct"] for x in p["summer"]), 1)
     assert doc["enso"]["enfen"]["step"] == 2 and doc["enso"]["enfen"]["phase"] == "nino"
     # «… y Tumbes y otros» era un error de redacción.
-    assert not re.search(r" y [A-ZÁÉÍÓÚ][a-záéíóú]+ y otros", " ".join(h["text"] for h in doc["headline"]))
+    assert not re.search(r" y [A-ZÁÉÍÓÚ][a-záéíóú]+ y (otros|\d+ más)", " ".join(h["text"] for h in doc["headline"]))
     seg = next(s for s in doc["segments"] if s["code"] == "15")
     assert set(seg["institutions"]) <= set(seg["institutionsAll"])
 
@@ -591,3 +655,47 @@ def test_the_privacy_text_mentions_every_stored_column():
     text = _privacy_text()
     assert not [c for c, w in said.items() if w not in text]
     assert "no muestra su dirección IP" in text
+
+
+def _cambios(n: int) -> list[dict]:
+    return [{"rule": "nuevo", "tier": "media", "text": f"Cambio {i} de la edición de ejemplo."} for i in range(1, n + 1)]
+
+
+@pytest.mark.parametrize("salida", [B.email_text, B.email_html])
+@pytest.mark.parametrize("n, faltan", [(8, []), (9, []), (10, ["Y 2 cambios más en el boletín"]), (12, ["Y 4 cambios más en el boletín"])])
+def test_los_cambios_que_no_caben_se_cuentan_en_el_correo(doc, salida, n, faltan):
+    """Con doce cambios, el correo listaba ocho y nada decía que hubiera más."""
+    texto = salida(copy.deepcopy(doc) | {"changes": _cambios(n)}, "https://sitio.example")
+    assert re.findall(r"Cambio (\d+) de", texto) == [str(i) for i in range(1, (n if n < 10 else 8) + 1)]
+    assert re.findall(r"Y \d+ cambios? más en el boletín", texto) == faltan
+
+
+def _imagen(n: int, renglones: int) -> tuple[list[str], int, int]:
+    """Los renglones de la imagen con ``n`` cambios, cuántos dibuja y cuántos dice que faltan."""
+    from enso import boletin_img
+
+    lineas = boletin_img.change_lines(_cambios(n), renglones)
+    return lineas, sum(x.startswith("- ") for x in lineas), sum(int(x.split()[1]) for x in lineas if x.startswith("Y "))
+
+
+@pytest.mark.parametrize("renglones", range(1, 12))
+@pytest.mark.parametrize("n", [1, 3, 4, 12])
+def test_la_imagen_dibuja_cambios_enteros_y_cuenta_los_demas(renglones, n):
+    """La imagen para compartir dibujaba tres cambios y callaba el resto. Quepan los que quepan, entre dibujados y contados
+    salen todos."""
+    lineas, dibujados, contados = _imagen(n, renglones)
+    assert len(lineas) <= renglones and dibujados <= max(3, n * (n == 4))
+    assert dibujados + contados == n, lineas
+
+
+@pytest.mark.parametrize("n, dibuja, cuenta", [(3, 3, 0), (4, 4, 0), (5, 3, 2)])
+def test_la_imagen_no_dice_que_falta_un_cambio_si_ese_cambio_cabe(n, dibuja, cuenta):
+    assert _imagen(n, 20)[1:] == (dibuja, cuenta)
+
+
+def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
+    segs = [{"rank": 3, "hazards": ["lluvias", "huaicos", "oleaje", "caudal"], "now": True}]
+    cuenta = {"rojo": 1, "naranja": 0, "amarillo": 0, "sinNivel": 0}
+    assert "por lluvias, huaicos, oleaje y caudal" in B._levels_text(segs, cuenta)
+    segs[0]["hazards"] += ["viento"]
+    assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
