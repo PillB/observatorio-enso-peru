@@ -574,6 +574,16 @@ def test_a_wildfire_of_months_later_is_another_one(T, cal, why, report, other, j
     assert enlace.link(rows, [c]) == [] and [r["IdFuente"] for r in rows if r["Corroboracion"]] == [joined], why
 
 
+def test_the_code_of_an_earlier_fire_does_not_go_before_the_reports_of_its_own_days(T, cal):
+    # Un incendio de octubre que solo está en dos reportes del COEN, y el segundo trae el código de uno de julio.
+    july = _row(T, cal, "sinpad", "266933", "2026-07-09", "Incendio forestal", "080306")
+    first, second = (_row(T, cal, "coen", sid, day, "Incendio forestal", "080306", FechaTipo="evento", _fecha_firme=True,
+                          _sinpad=code, HectareasCultivo=ha, ImpactoReportado="si")
+                     for sid, day, code, ha in (("c1-2026", "2026-10-12", None, 30), ("c2-2026", "2026-10-13", "266933", 200)))
+    assert enlace.link([july], [first, second]) == [first] and (july["HectareasCultivo"], july["Corroboracion"]) == (None, 0)
+    assert first["Corroboracion"] == 1
+
+
 @pytest.mark.parametrize("day, number, sure", [("14/10/2026", "16-10-2026", True), ("6/10/2026", "16-10-2026", True), ("5/10/2026", "16-10-2026", False),
                                                ("17/10/2026", "16-10-2026", False), ("", "16-10-2026", False)])
 def test_the_date_of_a_report_is_sure_if_its_first_report_came_out_within_ten_days(T, cal, day, number, sure):
@@ -597,6 +607,12 @@ def _located_report(T, cal, title: str, *places: str, sinpad: str, table: str = 
 @pytest.mark.parametrize("title, code", [
     ("BAÑOS DEL INCA – CAJAMARCA", "060108"), ("CAJA ESPÍRITU – HUANCAVELICA", "090204"), ("ASCENCIÓN – HUANCAVELICA", "090118"),
     ("KICHKI – HUÁNUCO", "100106"), ("SAN MARTIN DE ALAO – SAN MARTÍN", "220303"), ("VON HUMBOLDT – UCAYALI", "250305"),
+    ("CAJA DE ESPÍRITU – HUANCAVELICA", "090204"), ("FUNDICIÓN DE TINYAHUARCO – PASCO", "190111"),
+    ("TOMAYQUICHUA – HUÁNUCO", "100208"), ("AMARILLIS – HUÁNUCO", "100102"), ("SAN AGUSTÍN DE CAJAS – JUNÍN", "120129"),
+    ("QUILCAPUNCO – PUNO", "211004"), ("SAN FRANCISCO DE YARUSYACÁN – PASCO", "190108"),
+    ("LA BANDA DEL SHILCAYO – SAN MARTÍN", "220909"), ("TINTAY PUNCO – HUANCAVELICA", "090718"),
+    ("PAMPAS DEL HOSPITAL – TUMBES", "240104"), ("PINTO DE RECODO – SAN MARTÍN", "220506"),
+    ("SAN ANTONIO DE CUMBAZA – SAN MARTÍN", "220912"), ("SAN LUIS DE LA LUCMA – CAJAMARCA", "060610"),
     # Pampas (Áncash) puede ser el de Pallasca o el de Huaraz: queda en el departamento.
     ("PAMPAS – ÁNCASH", "02")])
 def test_a_misspelled_district_goes_to_its_place_if_there_is_only_one(T, cal, title, code):

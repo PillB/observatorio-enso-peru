@@ -270,10 +270,12 @@ def _without_code(idx: _Index, c: dict, d: int, coded: int) -> str:
 def _turn(idx: _Index, c: dict) -> int:
     """En qué orden se une un candidato: primero los reportes del COEN con el código de su fila, porque valen las cifras del
     primero (Chumpi, octubre de 2026: 200 hectáreas en el reporte con el código y 4 en uno anterior, sin código); después los
-    demás del COEN, y al final el resto."""
+    demás del COEN, y al final el resto. El que trae el código de un incendio anterior espera al segundo turno: el suyo puede
+    ser uno que solo contó otro reporte."""
     if c["Origen"] != "coen":
         return 2
-    return int(_coen_row(idx, c, _ord(c["Date"]))[1] != OWN_CODE)
+    hit, how = _coen_row(idx, c, _ord(c["Date"]))
+    return int(how != OWN_CODE or _earlier_fire(idx.rows[hit], c))
 
 
 def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counter] = None) -> list[dict]:

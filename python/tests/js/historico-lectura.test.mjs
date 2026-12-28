@@ -25,7 +25,12 @@ it('la ficha corta el relato, pero no la corrección ni lo que cuenta otro repor
   assert.deepEqual(L.resumen(`${other} ${story} fin.`), { texto: `${other} ${story}`.slice(0, 420) + '…', notas: [] }); // ya se ve entera
   assert.deepEqual(L.resumen(`Huaico. ${fix}`), { texto: `Huaico. ${fix}`, notas: [] });
   assert.deepEqual(L.resumen('b'.repeat(420)), { texto: 'b'.repeat(420), notas: [] });
-  assert.equal(L.resumen(`${story} [Revisión del observatorio: ${'c'.repeat(900)}]`).notas[0].length, 261);
+  assert.equal(L.resumen(`${story} [Revisión del observatorio: ${'c'.repeat(900)}]`).notas[0].length, 421);
+  // Termina justo en el corte: ya se ve entera. Un carácter después, va aparte.
+  assert.deepEqual([0, 1].map((n) => L.resumen(`${'d'.repeat(420 - other.length - 1 + n)} ${other}`).notas), [[], [other]]);
+  const unread = 'Además, nuestro programa no pudo leer el cuadro de daños de un reporte del COEN: esas cifras no están en esta fila.';
+  const marked = 'Un reporte del COEN dice que hubo daños, pero no cuántos.';
+  assert.deepEqual(L.resumen(`${story} ${marked} ${unread}`), { texto: story, notas: [marked, unread] });
   assert.deepEqual(L.resumen(''), { texto: '', notas: [] });
 });
 

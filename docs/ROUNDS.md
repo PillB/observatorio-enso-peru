@@ -14,12 +14,12 @@ contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian la
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | El defecto es cierto y más grande que el reporte: 148 fallecidos y 24 871 viviendas destruidas de más en 2025-2026. El catálogo reconstruido con el lector anterior y la misma cosecha sale idéntico al publicado, así que todo cambio viene de este arreglo | `test_each_figure_lands_in_its_column` falla con el lector anterior |
-| R1 | Meta: que ninguna cifra salga en una columna que no es la suya, y que lo que no se entiende quede en blanco y contado. Puertas: G0, G1, G5 (cambian las sumas de daños), G6 y G7. G1b se revisó también, aunque la fuente y su uso son los mismos. Roles: DOM y DSV, QRE, ARC, SEC (cambia una fila de `AGENT.md` y la lista de complejidad) y UXA (dos frases de la página) | `test_no_published_coen_record_has_more_destroyed_homes_than_people`, sobre el catálogo publicado |
+| R1 | Meta: que ninguna cifra salga en una columna que no es la suya, y que lo que no se entiende quede en blanco y contado. Puertas: G0, G1, G4 (cambian las fichas de la página), G5 (cambian las sumas de daños), G6 y G7. G1b se revisó también, aunque la fuente y su uso son los mismos. Roles: DOM y DSV, QRE, ARC, SEC (cambia una fila de `AGENT.md` y la lista de complejidad) y UXA (dos frases de la página) | `test_no_published_coen_record_has_more_destroyed_homes_than_people`, sobre el catálogo publicado |
 | R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
 | R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito (menos los fallecidos, desaparecidos y heridos: siguen en el de la ficha, y hoy no hay ninguna así); catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 154 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 152 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron diez cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R6 | 155 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 153 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron catorce cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -106,8 +106,21 @@ porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
 - La objeción más fuerte de dos sesiones: el error de la unión no estaba medido. Ahora se mide en cada construcción, escondiendo el
   código de los reportes que lo traen.
 
+**Lo que halló la quinta revisión** (las mismas cuatro partes, solo sobre lo anterior; todas aprueban) y se corrigió:
+
+- La ficha cortaba cada nota a los 260 caracteres. En Carapo (1997) quedaba «sería el desastre climático más mortal del Perú» sin que
+  ninguna otra fuente lo cuenta, y en Celendín no se leía que los 350 metros están sin confirmar. Ahora se corta a los 420, y también
+  van aparte las notas de un reporte que no se pudo leer o que no dice cuánto.
+- Un reporte con el código de un incendio que ya terminó iba primero y podía quitarle el lugar al de su propia fecha. Va en el segundo
+  turno. No pasa en ninguna fila publicada.
+- Entre dos reportes con el código de la fila no estaba escrito cuál vale (T166), ni que la medida de la unión no ve las emergencias
+  que no tienen fila, ni cuántas hectáreas faltarían en los totales (T163).
+- El corte de la ficha y 13 alias no tenían prueba.
+
 **Queda pendiente:**
 
+- En la próxima construcción: que la revisión de Carapo empiece por «sus cifras no se suman», y que las notas digan «km de vías 350 →
+  0,35» y no «KmVias 350 → 0.35».
 - Que una persona mire dos reportes cuyo código es de una ficha de otra fecha, y que tienen otra ficha en la suya: p0717-2025
   (Congalla, 0,22 km de vías) y c3728-2026 (Pallasca, 0,04 km).
 - Cuatro cifras de menos de un metro o de 70 metros cuadrados se redondean a cero sin que la fila lo diga (c11010-2025, c12421-2025,

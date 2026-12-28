@@ -236,17 +236,21 @@ incendio, y si el código lleva a uno de semanas antes y hay otro en la fecha de
 un distrito que el nomenclátor no reconoce, el reporte queda en su provincia y no se une por lugar y fecha a la ficha de otro
 distrito.
 
-**Dos reportes de la misma emergencia.** Valen las cifras del que trae el código de la fila y, si ninguno lo trae, las del primero
-por su fecha. Del otro pasan solo las que ese no trae de ninguna forma («Otro reporte del COEN cuenta además: …»): nadie se cuenta
-una vez como damnificado y otra como afectado, ni una vivienda como destruida y como inhabitable. Las que no pasan se dicen en la
-descripción («Otro reporte del COEN da otras cifras: …»). Un segundo reporte que trae el código de otra emergencia no agrega nada:
-sus cifras solo se dicen, con su código. Si después llega la evaluación oficial (EDAN), sus cifras reemplazan a todas; las frases
-quedan. Si la emergencia está también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
+**Dos reportes de la misma emergencia.** Valen las cifras del que trae el código de la fila. Si lo traen los dos o ninguno, valen
+las del primero por la fecha de la emergencia y, el mismo día, las del complementario antes que las del preliminar (T166). Del
+otro pasan solo las que ese no trae de ninguna forma («Otro reporte del COEN cuenta además: …»): nadie se cuenta una vez como
+damnificado y otra como afectado, ni una vivienda como destruida y como inhabitable. Las que no pasan se dicen en la descripción
+(«Otro reporte del COEN da otras cifras: …»). Un segundo reporte que trae el código de otra emergencia no agrega nada: sus cifras
+solo se dicen, con su código. Si después llega la evaluación oficial (EDAN), sus cifras reemplazan a todas; las frases quedan. Si
+la emergencia está también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
 
-**Cuánto acierta la unión por lugar y fecha.** Se puede medir con los 5 679 reportes que traen el código de su fila: si se esconde el
-código, el lugar y la fecha llevan a la misma fila en 5 365 (94,5 %), a otra en 247 (4,3 %; intervalo del 95 %, 3,8 a 4,9 %) y a
-ninguna en 67. En algunos de los que van a otra fila, el equivocado es el código o el año del reporte. Los que no traen código
+**Cuánto acierta la unión por lugar y fecha.** Se puede medir con los 5 679 reportes que traen el código de su fila: si se esconde
+el código, el lugar y la fecha llevan a la misma fila en 5 365 (94,5 %), a otra en 247 (4,3 %; intervalo del 95 %, 3,8 a 4,9 %) y
+a ninguna en 67. En algunos de los que van a otra fila, el equivocado es el código o el año del reporte. Los que no traen código
 pueden ser más difíciles que estos, y su error no se conoce. Cada construcción lo vuelve a medir (`enlace` de `fuentes.json`).
+Esta medida no ve otro error: una emergencia que no tiene fila y cuyo reporte queda en la de una vecina. De los 113 reportes con
+un código que no está en el catálogo, 84 quedaron en una fila por su lugar y su fecha; en 17 el código es casi el de esa fila (una
+cifra cambiada, o las mismas en otro orden), y en los demás no se sabe si es la misma emergencia.
 
 **Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
 mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
@@ -922,9 +926,11 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   en Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. De
   las 17 filas que suman lo que cuenta un segundo reporte, en 11 los dos reportes dan días distintos, con 3 días de diferencia
   como máximo, y en 15 nombran localidades distintas. Las cifras son del distrito correcto, pero lo que los dos cuentan (dos
-  incendios de 15 y 35 hectáreas en Cangallo) entra una sola vez, así que los totales pueden quedar cortos. Tampoco están en
-  ningún total las cifras de 13 segundos reportes con el código de una emergencia que no está en el catálogo (61 damnificados, 14
-  afectados, 2 heridos, 13 viviendas, 88,7 hectáreas, 0,14 km de vías y 2 colegios): la descripción de la fila las dice.
+  incendios de 15 y 35 hectáreas en Cangallo) entra una sola vez, así que los totales pueden quedar cortos. En otras 93 filas el
+  segundo reporte da otras cifras y no se suma: si todos fueran de otra emergencia, faltarían 1 565 hectáreas, 801 de ellas en las
+  56 filas cuyos reportes dan días distintos. Tampoco están en ningún total las cifras de 13 segundos reportes con el código de
+  una emergencia que no está en el catálogo (61 damnificados, 14 afectados, 2 heridos, 13 viviendas, 88,7 hectáreas, 0,14 km de
+  vías y 2 colegios): la descripción de la fila las dice.
 - **Reportes del COEN sin su PDF.** Solo se conoce el título del listado. Si nombra otro distrito, la fila queda en ese: entre los
   reportes de 2025 y 2026, que sí tienen el PDF, le pasa a 39 de 7 511.
 - **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las
