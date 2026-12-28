@@ -7,3 +7,5 @@ ceiling of 10. If `AGENT.md` is missing, recreate it from git history before doi
 
 Also in `AGENT.md`: the source-drift playbook, the retrospective of past failures, the diagnostics rules and the domain
 rules. Everything in it applies to Claude.
+
+[`AGENTS.md`](AGENTS.md) points to the same file for the tools that look for that name.
