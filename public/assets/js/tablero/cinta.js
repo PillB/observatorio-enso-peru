@@ -4,6 +4,7 @@
 // desplaza a mano. Cada rojo dice quién lo puso: una fuente oficial, un modelo, una persona o el criterio del tablero.
 import { html } from '../lib/dom.js';
 import { hora } from './piezas.js';
+import { diaLima } from './tiempo.js';
 
 const PX_POR_SEGUNDO = 60;
 
@@ -17,7 +18,7 @@ const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">A
   <div class="tb-cinta-via" ${corre ? '' : html`tabindex="0" role="region" aria-label="Lista de avisos y eventos en rojo"`}><div class="tb-cinta-tren">${lista(alertas, false, ahora)}${corre ? lista(alertas, true, ahora) : ''}</div></div>
   ${corre ? html`<button type="button" class="tb-btn" data-detiene aria-pressed="false">Detener</button>` : ''}`;
 
-const VACIA = html`<strong class="tb-cinta-rotulo tb-cinta-nada">Sin avisos ni eventos en rojo</strong><span>Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.</span>`;
+const nada = ({ rotulo, texto }) => html`<strong class="tb-cinta-rotulo tb-cinta-nada">${rotulo}</strong><span>${texto}</span>`;
 
 /** En qué lugar de la lista ``despues`` está la alerta ``a`` de la lista ``antes``, o -1. Si no está idéntica, la de su tema y
  * origen, pero solo cuando es la única en las dos listas: entre varias no se puede saber cuál es. */
@@ -42,10 +43,10 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     if (marcha) marcha[detenida || encima ? 'pause' : 'play']();
   }
 
-  function dibuja(alertas, ahora) {
+  function dibuja({ alertas, ahora, vacia }) {
     marcha?.cancel();
     marcha = null;
-    raiz.innerHTML = (alertas.length ? cuerpo(alertas, !quieto.matches, ahora) : VACIA).toString();
+    raiz.innerHTML = (alertas.length ? cuerpo(alertas, !quieto.matches, ahora) : nada(vacia)).toString();
     if (alertas.length && !quieto.matches) arranca();
     rotula();
   }
@@ -68,7 +69,7 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
   quieto.addEventListener('change', () => {
     if (!puesto) return;
     const devuelve = enfocado();
-    dibuja(puesto.alertas, puesto.ahora);
+    dibuja(puesto);
     devuelve();
     ajusta();
   });
@@ -76,16 +77,17 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
   for (const suceso of ['mouseover', 'mouseout', 'focusin', 'focusout']) raiz.addEventListener(suceso, () => queueMicrotask(ajusta));
 
   return {
-    /** ``null`` la esconde y la vacía: sin sesión no queda nada de lo que mostró. */
-    pone(alertas, ahora) {
-      const nueva = alertas && JSON.stringify(alertas);
+    /** ``null`` la esconde y la vacía: sin sesión no queda nada de lo que mostró. ``vacia`` es lo que dice si no hay ningún rojo.
+     * Se redibuja también al cambiar el día: «20:00» pasa a ser «ayer 20:00». */
+    pone(alertas, ahora, vacia) {
+      const nueva = alertas && JSON.stringify([alertas, diaLima(ahora), alertas.length ? null : vacia]);
       raiz.hidden = !alertas;
       const devuelve = alertas && puesto && nueva !== clave ? enfocado(alertas) : () => {};
-      puesto = alertas && { alertas, ahora };
+      puesto = alertas && { alertas, ahora, vacia };
       if (nueva === clave) return;
       clave = nueva;
       if (!alertas) { raiz.replaceChildren(); return; }
-      dibuja(alertas, ahora);
+      dibuja(puesto);
       devuelve();
       ajusta();
     },

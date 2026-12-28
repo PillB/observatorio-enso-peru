@@ -212,18 +212,21 @@ function rojoPropio(id, lista) {
   return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
 }
 
+/** Sin ninguna nota a la vista: que no hubo, o que se contaron y no llegó cuáles son. */
+const sinNotas = (n) => (n ? `La Defensoría publicó ${n === 1 ? 'una nota' : `${fmtNumber(n)} notas`} sobre protestas en 7 días; no llegó el detalle` : 'La Defensoría no informó protestas nuevas en 7 días');
+
 /** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
 function protestas(lista) {
   const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), [ultima] = eventosDe(lista, 'protesta');
   if (!cuenta) return null;
-  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Defensoría no informó protestas nuevas en 7 días', hora: cuenta.datosHasta };
+  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: sinNotas(cuenta.valor), hora: cuenta.datosHasta };
   return { chip: 'conteo', palabra: 'Nuevo', texto: `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`, hora: ultima.datosHasta };
 }
 
 /** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
 function soloAntiguo(lista, antiguos) {
   if (!antiguos.length || lista.some((i) => i.estado === 'atrasado')) return null;
-  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en «Lo que viene» como agravante', hora: masNuevo(antiguos) };
+  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en su detalle, como agravante', hora: masNuevo(antiguos) };
 }
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
@@ -299,6 +302,18 @@ export function alertasRojas(filas) {
   const resumen = filas.flatMap(resumenPropio);
   const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
   return [...avisos, ...resumen, ...sueltos];
+}
+
+/** ¿Lo último que se supo de un tema era un rojo, y dejó de llegar? */
+const rojoCallado = (ahora) => (f) => f.antes?.rango === 3
+  || f.lista.some((i) => i.estado === 'atrasado' && i.familia === PROPIO[f.id]?.[0] && i.valor > 0 && horasDesde(i.datosHasta, ahora) <= HORAS_MUDA);
+
+/** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si no falta lo que estaba en rojo. */
+export function sinRojos(filas, externo, ahora) {
+  if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo);
+  if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
+  return { rotulo: 'Sin avisos ni eventos en rojo', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
 // --- Adentro ------------------------------------------------------------------------------------------------------

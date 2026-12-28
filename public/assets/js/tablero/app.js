@@ -8,7 +8,7 @@ import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { registros, tablaMedidas, tablaPeligros } from './detalle.js';
-import { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, titular, vencidos } from './modelo1.js';
+import { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, sinRojos, titular, vencidos } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { CABEN, detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
@@ -159,7 +159,7 @@ function dibuja(e) {
   if (!e.sesion) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
-  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t);
+  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   const marca = marcaDe(document.activeElement);
   $('#pantallas').innerHTML = html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(vista, vista.t), e)}${hoja(2, pantalla2(vista, vista.t), e)}

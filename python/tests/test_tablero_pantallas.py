@@ -531,6 +531,24 @@ def test_el_foco_sigue_en_la_unica_alerta_de_su_tema_aunque_cambie_su_texto(abre
 
 
 @pytest.mark.browser
+def test_al_cambiar_el_dia_la_cinta_vuelve_a_escribir_las_horas(abre, monkeypatch):
+    """Con las mismas alertas, la hora de un hecho del 4 de enero se escribe con su fecha el día 3 y sin ella el día 4."""
+    monkeypatch.setitem(CABECERAS, "Date", "Mon, 04 Jan 2027 04:58:30 GMT")
+    page, _ = abre(_lleno())
+    hora = page.locator(".tb-cinta ul").first.locator("[data-alerta=rios] time")
+    expect(hora).to_have_text("4 ene")
+    monkeypatch.setitem(CABECERAS, "Date", "Mon, 04 Jan 2027 05:01:00 GMT")
+    page.clock.run_for(61_000)
+    expect(hora).to_have_text("07:00")
+
+
+@pytest.mark.browser
+def test_sin_los_indicadores_de_afuera_la_cinta_no_dice_que_no_hay_rojos(abre):
+    page, _ = abre({**copy.deepcopy(EJEMPLOS), "externo": None})
+    expect(page.locator("#cinta")).to_contain_text("Sin dato de avisos ni eventos")
+
+
+@pytest.mark.browser
 def test_cada_alerta_de_la_cinta_dice_su_origen(abre):
     page, _ = abre(_lleno())
     textos = page.locator(".tb-cinta ul").first.locator("button").all_inner_texts()

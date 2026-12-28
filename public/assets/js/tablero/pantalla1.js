@@ -92,7 +92,8 @@ const tablaLugares = (lista, ahora) => html`<table class="tb-tabla"><thead><tr><
 
 /** Qué hay en lo plegado, por nivel: «20 en rojo, 5 sin dato». Sin esto, un rojo escondido se lee como «lo demás no importa». */
 function plegado(resto) {
-  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : `en ${PALABRA[i.rango].toLowerCase()}`);
+  const enNivel = (r) => `en ${PALABRA[r].toLowerCase()}`;
+  const palabra = (i) => (i.estado === 'sin_dato' ? 'sin dato' : i.estado === 'atrasado' ? 'atrasados' : esRojoPropio(i) ? enNivel(3) : i.rango === null ? 'sin nivel' : i.rango === 0 ? 'sin peligro' : enNivel(i.rango));
   const cuenta = new Map();
   for (const p of resto.map(palabra)) cuenta.set(p, (cuenta.get(p) || 0) + 1);
   const estaban = resto.filter((i) => i.estado === 'atrasado' && i.rango === 3).length;

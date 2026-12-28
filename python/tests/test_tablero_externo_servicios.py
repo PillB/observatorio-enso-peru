@@ -94,6 +94,13 @@ def test_un_libro_que_cambio_no_da_cifras(de, a, porque):
         ext_mtc.lee_libro(_libro(lambda _, texto: texto.replace(de, a)))
 
 
+@pytest.mark.parametrize("titulo", ["VER MAPA", "FECHA DEL EVENTO", "AFECTACIÓN", "EVENTO - OCURRENCIA"])
+def test_si_se_mueve_una_columna_del_libro_no_se_publica_nada(titulo):
+    """A su lado están las de nombres y teléfonos: los totales podrían cuadrar igual y el texto ser el de otra columna."""
+    with pytest.raises(FuenteCaida, match="cambió de columnas"):
+        ext_mtc.lee_libro(_libro(lambda _, texto: texto.replace(titulo, "RESPONSABLE")))
+
+
 def test_un_tramo_que_volvio_a_la_normalidad_no_cuenta():
     """Los libros del 20 al 22 de diciembre traían tramos en «TRÁNSITO NORMAL», fuera de su propio total."""
     def cambia(nombre: str, t: str) -> str:

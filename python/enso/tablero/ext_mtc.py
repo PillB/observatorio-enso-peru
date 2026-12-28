@@ -27,8 +27,9 @@ MTC = Fuente("mtc-vias", "MTC, centro de emergencias", "Reporte diario de vías 
 TRAMOS = Fuente("mtc-tramos", MTC.institucion, "Vías nacionales interrumpidas, una por una", PAGINA, MTC.licencia, "reporte",
                 HORAS_HECHO, "transporte")
 _ENLACE = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]*?-(\d\d)-(\d\d)-(\d\d)-[\w-]*\.xlsx")
-#: Columnas de ``Transportes`` que se leen: (posición, cómo empieza su título).
-_COLUMNAS = ((0, "n°"), (3, "departamento"), (5, "estado"))
+#: Todas las columnas de ``Transportes`` que se leen: (posición, cómo empieza su título). Si el MTC mueve una, no se publica nada
+#: del libro: a su lado están las de nombres y teléfonos.
+_COLUMNAS = ((0, "n°"), (1, "ver mapa"), (2, "fecha"), (3, "departamento"), (4, "afectacion"), (5, "estado"), (7, "evento"))
 #: El 22 de diciembre el resumen decía 5 interrumpidas y la lista, 6: una fila de diferencia es un descuido del día.
 TOLERA = 1
 INTERRUMPIDO, RESTRINGIDO, NORMAL = "transito interrumpido", "transito restringido", "transito normal"
@@ -80,13 +81,18 @@ def _dia(serial: str) -> Optional[date]:
     return date(1899, 12, 30) + timedelta(days=int(float(serial)))
 
 
+def _codigo(fila: list) -> str:
+    """El código del tramo, solo con lo que el contrato admite en un ``id``: uno raro haría rechazar el documento entero."""
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", _texto(fila, 1) or _texto(fila, 0)).strip("-") or "sin-codigo"
+
+
 def _cortado(fila: list) -> dict:
     """Un tramo interrumpido: qué vía, dónde, desde cuándo y por qué. Lo que falte se dice; no tumba el conteo."""
     dep, _, resto = _texto(fila, 3).partition("\n")
     via = re.search(r"PE-\w+(?: \(([^)]+)\))?", _texto(fila, 4))
     que = _texto(fila, 7).split("\n")[0].split(" - ")[-1].strip()
     dia = _dia(_texto(fila, 2))
-    return {"id": _texto(fila, 1) or _texto(fila, 0), "dep": codigo_dep(dep.strip()), "lugar": re.sub(r"\s*/\s*", ", ", resto.strip()),
+    return {"id": _codigo(fila), "dep": codigo_dep(dep.strip()), "lugar": re.sub(r"\s*/\s*", ", ", resto.strip()),
             "dia": dia.isoformat() if dia else None, "via": (via[1] or via[0]) if via else "Vía nacional", "que": que[:80] or "no dice qué ocurrió"}
 
 
@@ -150,16 +156,22 @@ def vias(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or detalle)
 
 
-def _tramo(c: dict, url: str, hasta: datetime) -> dict:
+def _tramo(id_: str, c: dict, url: str, hasta: datetime) -> dict:
     """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
     desde = datetime.combine(date.fromisoformat(c["dia"]), time(0), LIMA).astimezone(UTC) if c["dia"] else hasta
     nombre = f"{c['via']}, interrumpida en {c['lugar']}: {c['que'].lower()}{'' if c['dia'] else ' (sin fecha del hecho)'}"
-    return indicador(f"tramo:{c['id']}", "transporte", nombre, "tramo", TRAMOS, ambito(c["dep"]), None, min(desde, hasta), enlace=url)
+    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(c["dep"]), None, min(desde, hasta), enlace=url)
 
 
 def uno_por_uno(ctx: Contexto) -> Lectura:
+    """Si el libro repite un código, el segundo tramo lleva «-2»: el contrato pide que cada ``id`` sea único."""
     r, hasta = de_esta_corrida(ctx, "mtc", "el reporte de vías")
-    return Lectura([_tramo(c, r["url"], hasta) for c in r["cortados"]], hasta, detalle="La fecha es la del hecho")
+    veces: dict[str, int] = {}
+    out = []
+    for c in r["cortados"]:
+        veces[c["id"]] = n = veces.get(c["id"], 0) + 1
+        out.append(_tramo(f"tramo:{c['id']}{f'-{n}' if n > 1 else ''}", c, r["url"], hasta))
+    return Lectura(out, hasta, detalle="La fecha es la del hecho")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(MTC, vias), (TRAMOS, uno_por_uno)]

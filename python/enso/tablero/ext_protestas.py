@@ -30,8 +30,9 @@ UNA = Fuente("defensoria-protestas", NOTAS.institucion, "Notas sobre protestas, 
 DIAS, TOPE = 7, 100
 _HECHO = re.compile(r"\b(?:protestas?|paro|paralizacion|huelga|bloqueos?|bloquean|disturbios?|enfrentamientos?|manifestantes"
                     r"|toma de (?:local|carretera|via|instalaciones)|saqueos?)\b")
-#: Reuniones para prevenir, lo que ya terminó, el balance del mes y los casos de otros años.
-_NO = re.compile(r"\b(?:preven\w+|desbloqueo|restablec\w+|levantamiento|registr\w+|victimas|a[nñ]os? 20\d\d|aniversario)\b")
+#: Reuniones para prevenir, lo que ya terminó, el balance del mes («se registraron 192») y los casos de otros años. Una protesta
+#: «registrada en Puno» o los heridos de un enfrentamiento de hoy sí cuentan.
+_NO = re.compile(r"\b(?:preven\w+|desbloqueo|restablec\w+|levantamiento|registr\w+ (?:mas de |cerca de )?\d+|victimas (?:en|de) (?:las )?protestas|a[nñ]os? 20\d\d|aniversario)\b")
 
 
 def es_protesta(titulo: str) -> bool:
