@@ -250,15 +250,18 @@ def _copied(official: dict) -> set[str]:
 def _is_copy(row: dict, official: dict) -> bool:
     """``row`` repite un aviso si la tabla le dio su número (``Table.find``). Sin la lista no se lo da: ya iba dentro en la
     publicación anterior, o es un boletín del COEN que lo dice en su titular y cabe en él."""
-    from .senamhi_avisos import days_of, repeats
-
     n = _number(official)
     if n is None or _number(row) is not None:
         return n is not None and _number(row) == n
+    return row["id"] in _copied(official) or (row.get("kind") == "pronostico" and _cites(row, official) and fits(official, row))
+
+
+def fits(official: dict, row: dict) -> bool:
+    """Todo lo que dice una entrada cabe en un aviso del SENAMHI (``senamhi_avisos.repeats``)."""
+    from .senamhi_avisos import days_of, repeats, whole_valid
+
     level = (official.get("severity") or {}).get("label") or ""
-    return row["id"] in _copied(official) or (
-        row.get("kind") == "pronostico" and _cites(row, official)
-        and repeats(official["title"], days_of(official.get("valid")), row["title"], row.get("valid"), level))
+    return repeats(official["title"], days_of(whole_valid(official)), row["title"], row.get("valid"), level)
 
 
 def _cites(row: dict, official: dict) -> bool:
@@ -282,12 +285,28 @@ def _listed_rows(feed: Optional[dict]) -> list[dict]:
     """Las entradas de un ``feed.json`` que salieron de la lista de avisos del SENAMHI. De sus mensajes (``copies``) quedan los
     que se pueden leer: uno roto no quita el aviso."""
     group = next((g for g in (feed or {}).get("groups") or [] if g.get("id") == "alertas"), {})
-    return [{**r, "copies": _readable(r.get("copies"))} for r in group.get("items") or []
+    return [{**_restorable(r), "copies": _readable(r.get("copies"))} for r in group.get("items") or []
             if r.get("source") == DIRECT and _usable(r)]
 
 
 def _readable(copies) -> list[dict]:
-    return [c for c in copies or [] if isinstance(c, dict) and c.get("id")]
+    return [c for c in (copies if isinstance(copies, list) else []) if isinstance(c, dict) and c.get("id") and _legible(c)]
+
+
+def _legible(copy: dict) -> bool:
+    """Textos, y en ``hazards`` una lista de textos."""
+    hazards = copy.get("hazards", [])
+    return isinstance(hazards, list) and all(isinstance(v, str) for v in [*hazards, *(v for k, v in copy.items() if k != "hazards")])
+
+
+def _restorable(row: dict) -> dict:
+    """La entrada, sin lo que dio el SENAMHI antes de cerrarle días (``avisos_cerrados``) si no se puede volver a poner."""
+    from .senamhi_avisos import days_of
+
+    was, parts = row.get("original"), (("text", str), ("valid", dict), ("aviso", dict), ("closed", list))
+    if isinstance(was, dict) and all(isinstance(was.get(k), t) for k, t in parts) and _usable(was) and days_of(was["valid"]):
+        return row
+    return {k: v for k, v in row.items() if k != "original"}
 
 
 def _usable(row: dict) -> bool:
@@ -298,12 +317,14 @@ def carried_avisos(before: Optional[dict], now: datetime, table=None) -> list[di
     """Una corrida que no pudo leer la lista del SENAMHI, o no entera (``table``), conserva los avisos que la publicación
     anterior (``before``) tomó de ella, que siguen vigentes o por empezar y que ahora no están. Sin esto desaparecían, y el
     boletín decía «baja de rojo a sin avisos»."""
+    from .senamhi_avisos import whole_valid
     from .severity import phase
 
     shown = {(a.year, a.num) for a in (table.avisos if table is not None else [])}
-    out = [{**r, "phaseAtPublication": phase("pronostico", r["valid"], r.get("date"), now)} for r in _listed_rows(before)
-           if (r["aviso"]["year"], r["aviso"]["num"]) not in shown]
-    return [r for r in out if r["phaseAtPublication"] in IN_FORCE]
+    state = lambda r, valid: phase("pronostico", valid, r.get("date"), now)  # noqa: E731
+    # Con todos los días que dio el SENAMHI: el que perdió los últimos sigue siendo de quien repiten los mensajes.
+    return [{**r, "phaseAtPublication": state(r, r["valid"])} for r in _listed_rows(before)
+            if (r["aviso"]["year"], r["aviso"]["num"]) not in shown and state(r, whole_valid(r)) in IN_FORCE]
 
 
 def _read_from(table) -> dict:
