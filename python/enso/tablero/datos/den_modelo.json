@@ -1,0 +1,556 @@
+{
+ "id": "dengue-distrito-2026-49",
+ "ajustadoCon": "SE 13 de 2018 a SE 49 de 2026",
+ "ajustadoEl": "2026-12-25",
+ "coeficientes": {
+  "pesos": {
+   "ult2": -8.8492,
+   "ult4": -0.1139,
+   "ult12": -1.1837,
+   "vecinos": -3.1601,
+   "provincia": -2.9396,
+   "fondo": 1.5778
+  },
+  "propio": {
+   "ritmo": 0.9606,
+   "ritmoVecinos": 0.2741,
+   "ritmoDepartamento": 0.3784,
+   "ritmoPais": 0.1629,
+   "epoca": 0.205,
+   "nivel": 0.5475
+  },
+  "entra": {
+   "ritmoVecinos": 0.4315,
+   "epoca": 0.2864,
+   "poblacion": -0.3738,
+   "calor": 1.5869,
+   "distritosConCasos": 0.1946
+  },
+  "dispersion": {
+   "constante": -1.9552,
+   "pendiente": 0.6361
+  }
+ },
+ "retroprueba": {
+  "desde": 2021,
+  "hasta": 2026,
+  "origenes": 76,
+  "casos": 789698,
+  "inicios": 505,
+  "alto": {
+   "20": {
+    "modelo": 0.469,
+    "mapa": 0.443,
+    "mapaDos": 0.461,
+    "tope": 0.512
+   },
+   "50": {
+    "modelo": 0.681,
+    "mapa": 0.659,
+    "mapaDos": 0.673,
+    "tope": 0.731
+   },
+   "100": {
+    "modelo": 0.819,
+    "mapa": 0.804,
+    "mapaDos": 0.812,
+    "tope": 0.867
+   }
+  },
+  "entra": {
+   "20": {
+    "modelo": 0.39,
+    "mapa": 0.291,
+    "mapaDos": 0.323
+   },
+   "50": {
+    "modelo": 0.63,
+    "mapa": 0.493,
+    "mapaDos": 0.533
+   },
+   "100": {
+    "modelo": 0.78,
+    "mapa": 0.711,
+    "mapaDos": 0.711
+   }
+  },
+  "porAnio": {
+   "2021": {
+    "origenes": 13,
+    "casos": 43882,
+    "inicios": 64,
+    "alto": {
+     "20": {
+      "modelo": 0.472,
+      "mapa": 0.457,
+      "mapaDos": 0.468,
+      "tope": 0.565
+     },
+     "50": {
+      "modelo": 0.687,
+      "mapa": 0.683,
+      "mapaDos": 0.686,
+      "tope": 0.793
+     },
+     "100": {
+      "modelo": 0.752,
+      "mapa": 0.757,
+      "mapaDos": 0.759,
+      "tope": 0.863
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.5,
+      "mapa": 0.375,
+      "mapaDos": 0.422
+     },
+     "50": {
+      "modelo": 0.656,
+      "mapa": 0.609,
+      "mapaDos": 0.625
+     },
+     "100": {
+      "modelo": 0.812,
+      "mapa": 0.828,
+      "mapaDos": 0.797
+     }
+    },
+    "publicada": {
+     "marcados": 250,
+     "modelo": 0.438,
+     "mapa": 0.391,
+     "mapaDos": 0.453
+    }
+   },
+   "2022": {
+    "origenes": 13,
+    "casos": 64708,
+    "inicios": 72,
+    "alto": {
+     "20": {
+      "modelo": 0.496,
+      "mapa": 0.471,
+      "mapaDos": 0.476,
+      "tope": 0.54
+     },
+     "50": {
+      "modelo": 0.694,
+      "mapa": 0.687,
+      "mapaDos": 0.693,
+      "tope": 0.764
+     },
+     "100": {
+      "modelo": 0.8,
+      "mapa": 0.8,
+      "mapaDos": 0.803,
+      "tope": 0.872
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.403,
+      "mapa": 0.389,
+      "mapaDos": 0.417
+     },
+     "50": {
+      "modelo": 0.556,
+      "mapa": 0.528,
+      "mapaDos": 0.542
+     },
+     "100": {
+      "modelo": 0.722,
+      "mapa": 0.722,
+      "mapaDos": 0.681
+     }
+    },
+    "publicada": {
+     "marcados": 270,
+     "modelo": 0.444,
+     "mapa": 0.417,
+     "mapaDos": 0.431
+    }
+   },
+   "2023": {
+    "origenes": 13,
+    "casos": 256600,
+    "inicios": 158,
+    "alto": {
+     "20": {
+      "modelo": 0.461,
+      "mapa": 0.441,
+      "mapaDos": 0.459,
+      "tope": 0.513
+     },
+     "50": {
+      "modelo": 0.675,
+      "mapa": 0.651,
+      "mapaDos": 0.664,
+      "tope": 0.731
+     },
+     "100": {
+      "modelo": 0.825,
+      "mapa": 0.804,
+      "mapaDos": 0.82,
+      "tope": 0.878
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.38,
+      "mapa": 0.196,
+      "mapaDos": 0.285
+     },
+     "50": {
+      "modelo": 0.627,
+      "mapa": 0.386,
+      "mapaDos": 0.468
+     },
+     "100": {
+      "modelo": 0.728,
+      "mapa": 0.62,
+      "mapaDos": 0.658
+     }
+    },
+    "publicada": {
+     "marcados": 371,
+     "modelo": 0.525,
+     "mapa": 0.278,
+     "mapaDos": 0.392
+    }
+   },
+   "2024": {
+    "origenes": 13,
+    "casos": 268332,
+    "inicios": 114,
+    "alto": {
+     "20": {
+      "modelo": 0.459,
+      "mapa": 0.414,
+      "mapaDos": 0.444,
+      "tope": 0.488
+     },
+     "50": {
+      "modelo": 0.678,
+      "mapa": 0.644,
+      "mapaDos": 0.67,
+      "tope": 0.712
+     },
+     "100": {
+      "modelo": 0.835,
+      "mapa": 0.815,
+      "mapaDos": 0.82,
+      "tope": 0.865
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.289,
+      "mapa": 0.211,
+      "mapaDos": 0.237
+     },
+     "50": {
+      "modelo": 0.553,
+      "mapa": 0.412,
+      "mapaDos": 0.404
+     },
+     "100": {
+      "modelo": 0.763,
+      "mapa": 0.632,
+      "mapaDos": 0.623
+     }
+    },
+    "publicada": {
+     "marcados": 471,
+     "modelo": 0.684,
+     "mapa": 0.544,
+     "mapaDos": 0.526
+    }
+   },
+   "2025": {
+    "origenes": 13,
+    "casos": 33221,
+    "inicios": 16,
+    "alto": {
+     "20": {
+      "modelo": 0.563,
+      "mapa": 0.564,
+      "mapaDos": 0.56,
+      "tope": 0.608
+     },
+     "50": {
+      "modelo": 0.707,
+      "mapa": 0.71,
+      "mapaDos": 0.703,
+      "tope": 0.765
+     },
+     "100": {
+      "modelo": 0.746,
+      "mapa": 0.751,
+      "mapaDos": 0.75,
+      "tope": 0.812
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.438,
+      "mapa": 0.438,
+      "mapaDos": 0.375
+     },
+     "50": {
+      "modelo": 0.688,
+      "mapa": 0.688,
+      "mapaDos": 0.75
+     },
+     "100": {
+      "modelo": 0.875,
+      "mapa": 0.812,
+      "mapaDos": 0.812
+     }
+    },
+    "publicada": {
+     "marcados": 383,
+     "modelo": 0.625,
+     "mapa": 0.688,
+     "mapaDos": 0.75
+    }
+   },
+   "2026": {
+    "origenes": 11,
+    "casos": 122955,
+    "inicios": 81,
+    "alto": {
+     "20": {
+      "modelo": 0.47,
+      "mapa": 0.459,
+      "mapaDos": 0.464,
+      "tope": 0.501
+     },
+     "50": {
+      "modelo": 0.683,
+      "mapa": 0.673,
+      "mapaDos": 0.676,
+      "tope": 0.721
+     },
+     "100": {
+      "modelo": 0.826,
+      "mapa": 0.815,
+      "mapaDos": 0.816,
+      "tope": 0.86
+     }
+    },
+    "entra": {
+     "20": {
+      "modelo": 0.444,
+      "mapa": 0.407,
+      "mapaDos": 0.346
+     },
+     "50": {
+      "modelo": 0.778,
+      "mapa": 0.654,
+      "mapaDos": 0.716
+     },
+     "100": {
+      "modelo": 0.914,
+      "mapa": 0.877,
+      "mapaDos": 0.877
+     }
+    },
+    "publicada": {
+     "marcados": 292,
+     "modelo": 0.617,
+     "mapa": 0.519,
+     "mapaDos": 0.568
+    }
+   }
+  },
+  "diferencia": {
+   "alto50": {
+    "mapa": [
+     0.021,
+     0.006,
+     0.031
+    ],
+    "mapaDos": [
+     0.008,
+     0.001,
+     0.012
+    ]
+   },
+   "entra50": {
+    "mapa": [
+     0.137,
+     0.053,
+     0.195
+    ],
+    "mapaDos": [
+     0.097,
+     0.026,
+     0.138
+    ]
+   }
+  },
+  "alto50PorFecha": {
+   "menos": 19,
+   "mediana": 50,
+   "mas": 50
+  },
+  "publicada": {
+   "desdeP": 0.1,
+   "marcados": 2037,
+   "porFecha": {
+    "menos": 0,
+    "mediana": 24,
+    "mas": 111
+   },
+   "hallados": 281,
+   "parte": [
+    0.556,
+    0.478,
+    0.625
+   ],
+   "mapa": [
+    0.424,
+    0.341,
+    0.51
+   ],
+   "mapaDos": [
+    0.475,
+    0.424,
+    0.537
+   ],
+   "ventaja": {
+    "mapa": [
+     0.133,
+     0.042,
+     0.194
+    ],
+    "mapaDos": [
+     0.081,
+     0.006,
+     0.127
+    ]
+   },
+   "empezaron": [
+    0.138,
+    0.075,
+    0.206
+   ]
+  },
+  "probabilidad": [
+   {
+    "desde": 0.05,
+    "hasta": 0.1,
+    "marcados": 2393,
+    "empezaron": 88,
+    "intervalo": [
+     0.022,
+     0.055
+    ]
+   },
+   {
+    "desde": 0.1,
+    "hasta": 0.2,
+    "marcados": 1479,
+    "empezaron": 143,
+    "intervalo": [
+     0.051,
+     0.15
+    ]
+   },
+   {
+    "desde": 0.2,
+    "hasta": 0.3,
+    "marcados": 387,
+    "empezaron": 89,
+    "intervalo": [
+     0.133,
+     0.334
+    ]
+   },
+   {
+    "desde": 0.3,
+    "hasta": 1,
+    "marcados": 171,
+    "empezaron": 49,
+    "intervalo": [
+     0.106,
+     0.431
+    ]
+   }
+  ],
+  "rango": [
+   {
+    "desde": 0,
+    "n": 663,
+    "p10": 0.0,
+    "p90": 2.46,
+    "cobertura": [
+     0.867,
+     0.815,
+     0.911
+    ]
+   },
+   {
+    "desde": 10,
+    "n": 2632,
+    "p10": 0.19,
+    "p90": 2.28,
+    "cobertura": [
+     0.793,
+     0.766,
+     0.821
+    ]
+   },
+   {
+    "desde": 30,
+    "n": 2599,
+    "p10": 0.29,
+    "p90": 2.11,
+    "cobertura": [
+     0.787,
+     0.747,
+     0.829
+    ]
+   },
+   {
+    "desde": 100,
+    "n": 966,
+    "p10": 0.37,
+    "p90": 2.38,
+    "cobertura": [
+     0.774,
+     0.719,
+     0.838
+    ]
+   },
+   {
+    "desde": 300,
+    "n": 342,
+    "p10": 0.5,
+    "p90": 2.25,
+    "cobertura": [
+     0.757,
+     0.641,
+     0.831
+    ]
+   }
+  ],
+  "error": {
+   "n": 7202,
+   "contraRepetir": [
+    0.768,
+    0.684,
+    0.864
+   ],
+   "porAnio": {
+    "2021": 0.883,
+    "2022": 0.811,
+    "2023": 0.791,
+    "2024": 0.607,
+    "2025": 0.86,
+    "2026": 0.915
+   }
+  }
+ }
+}

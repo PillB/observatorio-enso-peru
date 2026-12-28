@@ -485,8 +485,12 @@ def test_the_last_alerts_keep_their_place_corrections(pub, tmp_path, monkeypatch
                  if g["id"] == "alertas")["items"][0]
     fix = tmp_path / "fix"
     shutil.copytree(FIX, fix)
-    (fix / "geo-overrides.json").write_text(json.dumps({"overrides": [
-        {"id": alert["id"].removeprefix("alert-"), "action": "set", "places": ["200101"], "rev": 1}]}), encoding="utf-8")
+
+    def correct(**who):
+        (fix / "geo-overrides.json").write_text(json.dumps({"overrides": [
+            {"id": alert["id"].removeprefix("alert-"), "action": "set", "places": ["200101"], "rev": 1, **who}]}), encoding="utf-8")
+
+    correct(admin=True)
     out = tmp_path / "data"
     obs.run(out, str(prev), fixtures=fix)
 
@@ -495,6 +499,14 @@ def test_the_last_alerts_keep_their_place_corrections(pub, tmp_path, monkeypatch
         return next(i for i in g["items"] if i["id"] == alert["id"])["where"]
 
     assert where(out) == ["Piura (Piura)"] != alert["where"]
+    # La misma corrección de una cuenta que solo revisa no mueve un aviso oficial, y la corrida lo dice.
+    correct()
+    held = tmp_path / "retenida"
+    obs.run(held, str(prev), fixtures=fix)
+    assert where(held) == alert["where"]
+    codes = [e.get("code") for e in json.loads((held / "run-report.json").read_text(encoding="utf-8"))["events"]]
+    assert "override-held-warning" in codes
+    correct(admin=True)
 
     def boom(*a, **kw):
         raise RuntimeError("simulado")

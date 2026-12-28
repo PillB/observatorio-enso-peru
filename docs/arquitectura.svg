@@ -663,7 +663,7 @@
     <text class="ar-t" x="1344" y="2571.8" font-size="10.5" text-anchor="middle">87</text>
   </g>
   <g class="ar-edge" id="af-e-88" data-edge="88" data-from="maintainers" data-to="dev-tools" tabindex="0">
-    <title>88. Mantenedores y propietario → Herramientas de desarrollo: PR, ramas claude/** o a mano. ci.yml corre en cada PR y en cada push a claude/** sin PR abierto (con PR, la corrida del push se salta y queda la del PR); n8n.yml, cuando cambia n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.</title>
+    <title>88. Mantenedores y propietario → Herramientas de desarrollo: PR, ramas claude/** o a mano. ci.yml corre en cada PR, también en borrador, y no en un push sin PR; n8n.yml, en los PR que cambian n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.</title>
     <path class="ar-e ar-e-trigger" d="M1089 2778 L1014 2778 Q1008 2778 1008 2784 L1008 2898 Q1008 2904 1002 2904 L174 2904 Q168 2904 168 2898 L168 2609.4" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="588" cy="2904" r="9"/>
     <text class="ar-t" x="588" y="2907.8" font-size="10.5" text-anchor="middle">88</text>
@@ -2273,208 +2273,207 @@
   <text class="ar-t" x="1168.7" y="3706.3" font-size="10.5" text-anchor="middle">88</text>
   <text class="ar-t" x="1188.7" y="3706.5" font-size="11.5">PR, ramas claude/** o a mano</text>
   <text class="ar-m" x="1188.7" y="3720.5" font-size="10.5">Mantenedores y propietario → Herramientas de desarrollo</text>
-  <text class="ar-s" x="1188.7" y="3735.5" font-size="11">ci.yml corre en cada PR y en cada push a claude/** sin PR abierto (con PR, la corrida del</text>
-  <text class="ar-s" x="1188.7" y="3750.5" font-size="11">push se salta y queda la del PR); n8n.yml, cuando cambia n8n/. Sondeos y capturas: a</text>
-  <text class="ar-s" x="1188.7" y="3765.5" font-size="11">mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las</text>
-  <text class="ar-s" x="1188.7" y="3780.5" font-size="11">ramas bot/.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="3803.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="3807.3" font-size="10.5" text-anchor="middle">89</text>
-  <text class="ar-t" x="1188.7" y="3807.5" font-size="11.5">documentos pendientes</text>
-  <text class="ar-m" x="1188.7" y="3821.5" font-size="10.5">Archivos publicados (data/) → Consola de documentos (/admin/documentos.html) · al abrir la</text>
-  <text class="ar-m" x="1188.7" y="3835.5" font-size="10.5">consola</text>
-  <text class="ar-s" x="1188.7" y="3850.5" font-size="11">La consola muestra data/manual-needed.json: cada documento que la corrida no pudo</text>
-  <text class="ar-s" x="1188.7" y="3865.5" font-size="11">bajar, con los enlaces para abrirlo en un navegador, el motivo y, si una copia subida no</text>
-  <text class="ar-s" x="1188.7" y="3880.5" font-size="11">sirvió, por qué.</text>
-  <circle class="ar-badge ar-e-human" cx="1168.7" cy="3903.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="3907.3" font-size="10.5" text-anchor="middle">90</text>
-  <text class="ar-t" x="1188.7" y="3907.5" font-size="11.5">bajan y suben el PDF</text>
-  <text class="ar-m" x="1188.7" y="3921.5" font-size="10.5">Mantenedores y propietario → Consola de documentos (/admin/documentos.html)</text>
-  <text class="ar-s" x="1188.7" y="3936.5" font-size="11">Con el issue manual-download-needed, un administrador abre el documento en su</text>
-  <text class="ar-s" x="1188.7" y="3951.5" font-size="11">navegador, pasa la verificación humana él mismo (el sistema nunca la evade), guarda el</text>
-  <text class="ar-s" x="1188.7" y="3966.5" font-size="11">PDF y lo sube.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="3989.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="3993.3" font-size="10.5" text-anchor="middle">91</text>
-  <text class="ar-t" x="1188.7" y="3993.5" font-size="11.5">commit con el PDF</text>
-  <text class="ar-m" x="1188.7" y="4007.5" font-size="10.5">Consola de documentos (/admin/documentos.html) → Rama data-manual · en cada subida</text>
-  <text class="ar-s" x="1188.7" y="4022.5" font-size="11">Blob del PDF en flujo, árbol con index.json nuevo, commit y avance de la rama sin forzar; si</text>
-  <text class="ar-s" x="1188.7" y="4037.5" font-size="11">otra subida la movió, se rehace una vez.</text>
-  <circle class="ar-badge ar-e-control" cx="1168.7" cy="4060.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4064.3" font-size="10.5" text-anchor="middle">92</text>
-  <text class="ar-t" x="1188.7" y="4064.5" font-size="11.5">pide actualizar (enso-refresh)</text>
-  <text class="ar-m" x="1188.7" y="4078.5" font-size="10.5">Consola de documentos (/admin/documentos.html) → Actualización diaria (observatory.yml) · en</text>
-  <text class="ar-m" x="1188.7" y="4092.5" font-size="10.5">cada subida</text>
-  <text class="ar-s" x="1188.7" y="4107.5" font-size="11">Tras guardar el PDF, la API manda repository_dispatch enso-refresh: la actualización</text>
-  <text class="ar-s" x="1188.7" y="4122.5" font-size="11">empieza al momento en vez de esperar a las 23:37.</text>
-  <circle class="ar-badge ar-e-fallback" cx="1168.7" cy="4145.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4149.3" font-size="10.5" text-anchor="middle">93</text>
-  <text class="ar-t" x="1188.7" y="4149.5" font-size="11.5">copia subida (relay-manual)</text>
-  <text class="ar-m" x="1188.7" y="4163.5" font-size="10.5">Rama data-manual → Descarga en GitHub Actions (Fetcher) · cada corrida de observatory.yml</text>
-  <text class="ar-s" x="1188.7" y="4178.5" font-size="11">El pipeline la busca con la misma URL que el documento (o manual://enfen-informe/&lt;id&gt; si</text>
-  <text class="ar-s" x="1188.7" y="4193.5" font-size="11">no se conoce). Se valida como cualquier otra copia: otro número u otro periodo no se</text>
-  <text class="ar-s" x="1188.7" y="4208.5" font-size="11">publica y el documento sigue pendiente con el motivo.</text>
-  <circle class="ar-badge ar-e-fallback" cx="1168.7" cy="4231.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4235.3" font-size="10.5" text-anchor="middle">94</text>
-  <text class="ar-t" x="1188.7" y="4235.5" font-size="11.5">texto sin leer (opcional)</text>
-  <text class="ar-m" x="1188.7" y="4249.5" font-size="10.5">Lectura de fuentes oficiales → Extractor de informes n8n (opcional) · solo cuando el lector fijo</text>
-  <text class="ar-m" x="1188.7" y="4263.5" font-size="10.5">falla</text>
-  <text class="ar-s" x="1188.7" y="4278.5" font-size="11">Solo si el lector fijo falla (el informe técnico cambió de formato o la perspectiva del</text>
-  <text class="ar-s" x="1188.7" y="4293.5" font-size="11">comunicado no se pudo leer) y está el secreto ENSO_LLM_EXTRACT_URL: el pipeline manda</text>
-  <text class="ar-s" x="1188.7" y="4308.5" font-size="11">kind, el esquema y el texto (hasta 120 000 caracteres) con el token</text>
-  <text class="ar-s" x="1188.7" y="4323.5" font-size="11">ENSO_LLM_EXTRACT_TOKEN. Del informe, el mismo PDF no se vuelve a consultar si el</text>
-  <text class="ar-s" x="1188.7" y="4338.5" font-size="11">modelo ya respondió.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4361.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4365.3" font-size="10.5" text-anchor="middle">95</text>
-  <text class="ar-t" x="1188.7" y="4365.5" font-size="11.5">propuesta para revisión</text>
-  <text class="ar-m" x="1188.7" y="4379.5" font-size="10.5">Extractor de informes n8n (opcional) → Lectura de fuentes oficiales</text>
-  <text class="ar-s" x="1188.7" y="4394.5" font-size="11">La respuesta se vuelve a validar con el esquema y queda como propuesta, con sus errores</text>
-  <text class="ar-s" x="1188.7" y="4409.5" font-size="11">de esquema, en informe.review u outlookReview de dashboard.json. Nunca reemplaza un</text>
-  <text class="ar-s" x="1188.7" y="4424.5" font-size="11">dato ni se publica como tal, y el sitio no la muestra. Si el flujo no responde, se anota</text>
-  <text class="ar-s" x="1188.7" y="4439.5" font-size="11">llm-extract-unavailable.</text>
-  <circle class="ar-badge ar-e-human" cx="1168.7" cy="4462.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4466.3" font-size="10.5" text-anchor="middle">96</text>
-  <text class="ar-t" x="1188.7" y="4466.5" font-size="11.5">importa y crea credenciales</text>
-  <text class="ar-m" x="1188.7" y="4480.5" font-size="10.5">Colega que opera n8n → Extractor de informes n8n (opcional)</text>
-  <text class="ar-s" x="1188.7" y="4495.5" font-size="11">Si se usa, la persona importa n8n/dist/enso-n8n-extractor.json, crea las credenciales «Token</text>
-  <text class="ar-s" x="1188.7" y="4510.5" font-size="11">del extractor ENSO» y «OpenAI ENSO (n8n)» y lo activa; su Production URL y el token van a</text>
-  <text class="ar-s" x="1188.7" y="4525.5" font-size="11">los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN del repositorio.</text>
-  <circle class="ar-badge ar-e-control" cx="1168.7" cy="4548.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4552.3" font-size="10.5" text-anchor="middle">97</text>
-  <text class="ar-t" x="1188.7" y="4552.5" font-size="11.5">salud de la copia subida</text>
-  <text class="ar-m" x="1188.7" y="4566.5" font-size="10.5">Rama data-manual → Registro de incidencias · cada corrida de observatory.yml</text>
-  <text class="ar-s" x="1188.7" y="4581.5" font-size="11">Al empezar, el pipeline abre la rama data-manual: si existe y no se pudo bajar o leer, anota</text>
-  <text class="ar-s" x="1188.7" y="4596.5" font-size="11">manual-unreadable (advertencia) y las subidas no se usan en esta corrida; si la leyó,</text>
-  <text class="ar-s" x="1188.7" y="4611.5" font-size="11">manual-ok (info). Que la rama no exista no se anota.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4634.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4638.3" font-size="10.5" text-anchor="middle">98</text>
-  <text class="ar-t" x="1188.7" y="4638.5" font-size="11.5">nivel de los avisos del SENAMHI</text>
-  <text class="ar-m" x="1188.7" y="4652.5" font-size="10.5">Rama data-peru → Noticias y alertas: lectura y filtro · cada corrida de observatory.yml</text>
-  <text class="ar-s" x="1188.7" y="4667.5" font-size="11">La tabla de avisos del SENAMHI de la copia del Perú daba el nivel (amarillo, naranja o rojo) y</text>
-  <text class="ar-s" x="1188.7" y="4682.5" font-size="11">el inicio y fin a los avisos que llegan por Telegram y por el COEN; desde el 17-12-2026 la</text>
-  <text class="ar-s" x="1188.7" y="4697.5" font-size="11">página no trae filas y es un respaldo del GeoServer (anexo A12). También llegan aquí las</text>
-  <text class="ar-s" x="1188.7" y="4712.5" font-size="11">copias del Perú de los feeds que no responden a Actions. El sitio publica esa copia y cada</text>
-  <text class="ar-s" x="1188.7" y="4727.5" font-size="11">nivel la enlaza.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4750.5" r="9"/>
-  <text class="ar-t" x="1168.7" y="4754.3" font-size="10.5" text-anchor="middle">99</text>
-  <text class="ar-t" x="1188.7" y="4754.5" font-size="11.5">descargas largas, con pausa</text>
-  <text class="ar-m" x="1188.7" y="4768.5" font-size="10.5">Archivos de desastres pasados (66 fuentes) → Cosecha del catálogo histórico</text>
-  <text class="ar-m" x="1188.7" y="4782.5" font-size="10.5">(memoria-cosecha.yml)</text>
-  <text class="ar-s" x="1188.7" y="4797.5" font-size="11">Con al menos 5 s entre pedidos a cada servidor (o su Crawl-delay, si es mayor) y</text>
-  <text class="ar-s" x="1188.7" y="4812.5" font-size="11">respetando su robots.txt, salvo los Disallow de las instituciones públicas peruanas, que</text>
-  <text class="ar-s" x="1188.7" y="4827.5" font-size="11">autorizaron la descarga. Nunca se salta una verificación antirobots, un muro de pago ni un</text>
-  <text class="ar-s" x="1188.7" y="4842.5" font-size="11">inicio de sesión.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4865.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="4869.3" font-size="10.5" text-anchor="middle">100</text>
-  <text class="ar-t" x="1188.7" y="4869.5" font-size="11.5">lo bajado, desde la caché</text>
-  <text class="ar-m" x="1188.7" y="4883.5" font-size="10.5">Cosecha del catálogo histórico (memoria-cosecha.yml) → Catálogo histórico e indicadores</text>
-  <text class="ar-m" x="1188.7" y="4897.5" font-size="10.5">(build_historico)</text>
-  <text class="ar-s" x="1188.7" y="4912.5" font-size="11">Cuando no falta ninguna fuente, build_historico --sin-red --parcial lee los archivos de la</text>
-  <text class="ar-s" x="1188.7" y="4927.5" font-size="11">caché, compara su SHA-256 con el manifiesto y anota en el PR qué cambió en cada fuente.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4950.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="4954.3" font-size="10.5" text-anchor="middle">101</text>
-  <text class="ar-t" x="1188.7" y="4954.5" font-size="11.5">catálogo por PR a main</text>
-  <text class="ar-m" x="1188.7" y="4968.5" font-size="10.5">Catálogo histórico e indicadores (build_historico) → Despliegue y verificación</text>
-  <text class="ar-s" x="1188.7" y="4983.5" font-size="11">El PR de la cosecha cambia public/assets/historico/ y data/historico/; al fusionarlo, el</text>
-  <text class="ar-s" x="1188.7" y="4998.5" font-size="11">despliegue lo publica y la vista Memoria de desastres lo lee (historico.js).</text>
-  <circle class="ar-badge ar-e-human" cx="1168.7" cy="5021.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5025.3" font-size="10.5" text-anchor="middle">102</text>
-  <text class="ar-t" x="1188.7" y="5025.5" font-size="11.5">revisan y fusionan el PR del catálogo</text>
-  <text class="ar-m" x="1188.7" y="5039.5" font-size="10.5">Mantenedores y propietario → Cosecha del catálogo histórico (memoria-cosecha.yml)</text>
-  <text class="ar-s" x="1188.7" y="5054.5" font-size="11">Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También</text>
-  <text class="ar-s" x="1188.7" y="5069.5" font-size="11">puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha</text>
-  <text class="ar-s" x="1188.7" y="5084.5" font-size="11">nueva desde cero).</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5107.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5111.3" font-size="10.5" text-anchor="middle">103</text>
-  <text class="ar-t" x="1188.7" y="5111.5" font-size="11.5">avisos de 7 días</text>
-  <text class="ar-m" x="1188.7" y="5125.5" font-size="10.5">Noticias y alertas: lectura y filtro → Nivel y zonas de los avisos</text>
-  <text class="ar-s" x="1188.7" y="5140.5" font-size="11">Los avisos de peligro ya leídos, filtrados y ubicados, con su vigencia; los del SENAMHI que</text>
-  <text class="ar-s" x="1188.7" y="5155.5" font-size="11">llegan por Telegram y por el COEN, sin nivel propio, esperan aquí el suyo.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5178.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5182.3" font-size="10.5" text-anchor="middle">104</text>
-  <text class="ar-t" x="1188.7" y="5182.5" font-size="11.5">mapas diarios del aviso (IDESEP)</text>
-  <text class="ar-m" x="1188.7" y="5196.5" font-size="10.5">Alertas oficiales de peligros (15 fuentes) → Nivel y zonas de los avisos · en la corrida diaria,</text>
-  <text class="ar-m" x="1188.7" y="5210.5" font-size="10.5">después de las noticias</text>
-  <text class="ar-s" x="1188.7" y="5225.5" font-size="11">Por cada aviso que cita su número, la corrida pide en vivo al GeoServer del SENAMHI sus</text>
-  <text class="ar-s" x="1188.7" y="5240.5" font-size="11">mapas diarios (g_aviso:view_aviso): primero sin geometría, para saber sus días y niveles, y</text>
-  <text class="ar-s" x="1188.7" y="5255.5" font-size="11">luego los polígonos de los niveles 2 a 4 de cada día.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5278.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5282.3" font-size="10.5" text-anchor="middle">105</text>
-  <text class="ar-t" x="1188.7" y="5282.5" font-size="11.5">límites distritales</text>
-  <text class="ar-m" x="1188.7" y="5296.5" font-size="10.5">Datos de referencia: lugares y umbrales → Nivel y zonas de los avisos</text>
-  <text class="ar-s" x="1188.7" y="5311.5" font-size="11">Los polígonos de los 1891 distritos del INDECI, pasados a una grilla de 0,02°, para medir</text>
-  <text class="ar-s" x="1188.7" y="5326.5" font-size="11">qué parte de cada distrito cubre cada nivel.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5349.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5353.3" font-size="10.5" text-anchor="middle">106</text>
-  <text class="ar-t" x="1188.7" y="5353.5" font-size="11.5">nivel, zonas y su base</text>
-  <text class="ar-m" x="1188.7" y="5367.5" font-size="10.5">Nivel y zonas de los avisos → Escritura y validación de la publicación</text>
-  <text class="ar-s" x="1188.7" y="5382.5" font-size="11">Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y</text>
-  <text class="ar-s" x="1188.7" y="5397.5" font-size="11">número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde</text>
-  <text class="ar-s" x="1188.7" y="5412.5" font-size="11">salieron (zonesFrom).</text>
-  <circle class="ar-badge ar-e-control" cx="1168.7" cy="5435.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5439.3" font-size="10.5" text-anchor="middle">107</text>
-  <text class="ar-t" x="1188.7" y="5439.5" font-size="11.5">mapa gris y mapas ilegibles</text>
-  <text class="ar-m" x="1188.7" y="5453.5" font-size="10.5">Nivel y zonas de los avisos → Registro de incidencias</text>
-  <text class="ar-s" x="1188.7" y="5468.5" font-size="11">Anota idesep-unread (mapas que no se leyeron o no son del aviso), idesep-level-vocab (un</text>
-  <text class="ar-s" x="1188.7" y="5483.5" font-size="11">nivel fuera de la escala) y alert-map-grey (lo que ve quien abre el sitio: la mitad o más de</text>
-  <text class="ar-s" x="1188.7" y="5498.5" font-size="11">los avisos sin color).</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5521.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5525.3" font-size="10.5" text-anchor="middle">108</text>
-  <text class="ar-t" x="1188.7" y="5525.5" font-size="11.5">lo publicado de hoy</text>
-  <text class="ar-m" x="1188.7" y="5539.5" font-size="10.5">Escritura y validación de la publicación → Boletín de eventos El Niño</text>
-  <text class="ar-s" x="1188.7" y="5554.5" font-size="11">feed.json, el estado oficial del ENFEN y el escenario del CENEPRED, y el boletín anterior de</text>
-  <text class="ar-s" x="1188.7" y="5569.5" font-size="11">la publicación en vivo para comparar.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5592.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5596.3" font-size="10.5" text-anchor="middle">109</text>
-  <text class="ar-t" x="1188.7" y="5596.5" font-size="11.5">boletín, correo, imagen y Atom</text>
-  <text class="ar-m" x="1188.7" y="5610.5" font-size="10.5">Boletín de eventos El Niño → Archivos publicados (data/)</text>
-  <text class="ar-s" x="1188.7" y="5625.5" font-size="11">boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml y</text>
-  <text class="ar-s" x="1188.7" y="5640.5" font-size="11">csv/boletin-*.csv entran en la misma carpeta, con el mismo publicationId.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5663.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5667.3" font-size="10.5" text-anchor="middle">110</text>
-  <text class="ar-t" x="1188.7" y="5667.5" font-size="11.5">boletin.json del sitio</text>
-  <text class="ar-m" x="1188.7" y="5681.5" font-size="10.5">Archivos publicados (data/) → Correo del boletín (n8n y Gmail) · cada hora; resumen a las 07:00</text>
-  <text class="ar-m" x="1188.7" y="5695.5" font-size="10.5">Lima</text>
-  <text class="ar-s" x="1188.7" y="5710.5" font-size="11">n8n no lee ninguna fuente: solo el boletín ya publicado, así no depende de los geobloqueos.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5733.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5737.3" font-size="10.5" text-anchor="middle">111</text>
-  <text class="ar-t" x="1188.7" y="5737.5" font-size="11.5">lista y pedido de confirmación</text>
-  <text class="ar-m" x="1188.7" y="5751.5" font-size="10.5">Suscripción al boletín (/api/boletin/*) → Correo del boletín (n8n y Gmail)</text>
-  <text class="ar-s" x="1188.7" y="5766.5" font-size="11">El flujo del boletín pide /api/boletin/lista con su token y recibe las suscripciones confirmadas</text>
-  <text class="ar-s" x="1188.7" y="5781.5" font-size="11">con su frecuencia, sus departamentos y su enlace de baja; para una suscripción nueva, el</text>
-  <text class="ar-s" x="1188.7" y="5796.5" font-size="11">sitio llama al webhook del flujo de confirmación.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5819.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5823.3" font-size="10.5" text-anchor="middle">112</text>
-  <text class="ar-t" x="1188.7" y="5823.5" font-size="11.5">correo por Gmail</text>
-  <text class="ar-m" x="1188.7" y="5837.5" font-size="10.5">Correo del boletín (n8n y Gmail) → Público</text>
-  <text class="ar-s" x="1188.7" y="5852.5" font-size="11">Cada suscriptor recibe solo lo que pidió (todo, importantes, diario o semanal, y sus</text>
-  <text class="ar-s" x="1188.7" y="5867.5" font-size="11">departamentos), sin repetir lo que ya le llegó.</text>
-  <circle class="ar-badge ar-e-human" cx="1168.7" cy="5890.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5894.3" font-size="10.5" text-anchor="middle">113</text>
-  <text class="ar-t" x="1188.7" y="5894.5" font-size="11.5">se suscribe o se da de baja</text>
-  <text class="ar-m" x="1188.7" y="5908.5" font-size="10.5">Público → Suscripción al boletín (/api/boletin/*)</text>
-  <text class="ar-s" x="1188.7" y="5923.5" font-size="11">Desde la pestaña Boletín: correo, frecuencia y departamentos; nada se activa hasta pulsar</text>
-  <text class="ar-s" x="1188.7" y="5938.5" font-size="11">Confirmar en el correo.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5961.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="5965.3" font-size="10.5" text-anchor="middle">114</text>
-  <text class="ar-t" x="1188.7" y="5965.5" font-size="11.5">avisos anónimos al salir</text>
-  <text class="ar-m" x="1188.7" y="5979.5" font-size="10.5">Sitio web (13 vistas) → Analítica anónima (/api/ab y /api/uso)</text>
-  <text class="ar-s" x="1188.7" y="5994.5" font-size="11">Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la</text>
-  <text class="ar-s" x="1188.7" y="6009.5" font-size="11">página; contadores por día, sin IP ni identificadores.</text>
-  <circle class="ar-badge ar-e-control" cx="1168.7" cy="6032.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="6036.3" font-size="10.5" text-anchor="middle">115</text>
-  <text class="ar-t" x="1188.7" y="6036.5" font-size="11.5">versión por omisión</text>
-  <text class="ar-m" x="1188.7" y="6050.5" font-size="10.5">Analítica anónima (/api/ab y /api/uso) → Sitio web (13 vistas)</text>
-  <text class="ar-s" x="1188.7" y="6065.5" font-size="11">/api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el</text>
-  <text class="ar-s" x="1188.7" y="6080.5" font-size="11">navegador la pide una vez al día y nunca espera más de 1,2 s.</text>
-  <circle class="ar-badge ar-e-data" cx="1168.7" cy="6103.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="6107.3" font-size="10.5" text-anchor="middle">116</text>
-  <text class="ar-t" x="1188.7" y="6107.5" font-size="11.5">copias crudas de la semana</text>
-  <text class="ar-m" x="1188.7" y="6121.5" font-size="10.5">Rama data-archive → Auditoría semanal de deriva (drift-audit.yml) · lunes 05:43 Lima</text>
-  <text class="ar-s" x="1188.7" y="6136.5" font-size="11">La auditoría baja data-archive con la historia de 12 días y relee cada copia con el código de</text>
-  <text class="ar-s" x="1188.7" y="6151.5" font-size="11">hoy, ordenada por la hora del commit que la agregó.</text>
-  <circle class="ar-badge ar-e-trigger" cx="1168.7" cy="6174.5" r="11"/>
-  <text class="ar-t" x="1168.7" y="6178.3" font-size="10.5" text-anchor="middle">117</text>
-  <text class="ar-t" x="1188.7" y="6178.5" font-size="11.5">hallazgos nuevos</text>
-  <text class="ar-m" x="1188.7" y="6192.5" font-size="10.5">Auditoría semanal de deriva (drift-audit.yml) → Issues de incidencias (incidente-datos)</text>
-  <text class="ar-s" x="1188.7" y="6207.5" font-size="11">Abre o comenta «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos)</text>
-  <text class="ar-s" x="1188.7" y="6222.5" font-size="11">con la lista; lo revisado se agrega a drift_audit_known.json.</text>
+  <text class="ar-s" x="1188.7" y="3735.5" font-size="11">ci.yml corre en cada PR, también en borrador, y no en un push sin PR; n8n.yml, en los PR</text>
+  <text class="ar-s" x="1188.7" y="3750.5" font-size="11">que cambian n8n/. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**.</text>
+  <text class="ar-s" x="1188.7" y="3765.5" font-size="11">Sus resultados se traen a mano de las ramas bot/.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="3788.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="3792.3" font-size="10.5" text-anchor="middle">89</text>
+  <text class="ar-t" x="1188.7" y="3792.5" font-size="11.5">documentos pendientes</text>
+  <text class="ar-m" x="1188.7" y="3806.5" font-size="10.5">Archivos publicados (data/) → Consola de documentos (/admin/documentos.html) · al abrir la</text>
+  <text class="ar-m" x="1188.7" y="3820.5" font-size="10.5">consola</text>
+  <text class="ar-s" x="1188.7" y="3835.5" font-size="11">La consola muestra data/manual-needed.json: cada documento que la corrida no pudo</text>
+  <text class="ar-s" x="1188.7" y="3850.5" font-size="11">bajar, con los enlaces para abrirlo en un navegador, el motivo y, si una copia subida no</text>
+  <text class="ar-s" x="1188.7" y="3865.5" font-size="11">sirvió, por qué.</text>
+  <circle class="ar-badge ar-e-human" cx="1168.7" cy="3888.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="3892.3" font-size="10.5" text-anchor="middle">90</text>
+  <text class="ar-t" x="1188.7" y="3892.5" font-size="11.5">bajan y suben el PDF</text>
+  <text class="ar-m" x="1188.7" y="3906.5" font-size="10.5">Mantenedores y propietario → Consola de documentos (/admin/documentos.html)</text>
+  <text class="ar-s" x="1188.7" y="3921.5" font-size="11">Con el issue manual-download-needed, un administrador abre el documento en su</text>
+  <text class="ar-s" x="1188.7" y="3936.5" font-size="11">navegador, pasa la verificación humana él mismo (el sistema nunca la evade), guarda el</text>
+  <text class="ar-s" x="1188.7" y="3951.5" font-size="11">PDF y lo sube.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="3974.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="3978.3" font-size="10.5" text-anchor="middle">91</text>
+  <text class="ar-t" x="1188.7" y="3978.5" font-size="11.5">commit con el PDF</text>
+  <text class="ar-m" x="1188.7" y="3992.5" font-size="10.5">Consola de documentos (/admin/documentos.html) → Rama data-manual · en cada subida</text>
+  <text class="ar-s" x="1188.7" y="4007.5" font-size="11">Blob del PDF en flujo, árbol con index.json nuevo, commit y avance de la rama sin forzar; si</text>
+  <text class="ar-s" x="1188.7" y="4022.5" font-size="11">otra subida la movió, se rehace una vez.</text>
+  <circle class="ar-badge ar-e-control" cx="1168.7" cy="4045.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4049.3" font-size="10.5" text-anchor="middle">92</text>
+  <text class="ar-t" x="1188.7" y="4049.5" font-size="11.5">pide actualizar (enso-refresh)</text>
+  <text class="ar-m" x="1188.7" y="4063.5" font-size="10.5">Consola de documentos (/admin/documentos.html) → Actualización diaria (observatory.yml) · en</text>
+  <text class="ar-m" x="1188.7" y="4077.5" font-size="10.5">cada subida</text>
+  <text class="ar-s" x="1188.7" y="4092.5" font-size="11">Tras guardar el PDF, la API manda repository_dispatch enso-refresh: la actualización</text>
+  <text class="ar-s" x="1188.7" y="4107.5" font-size="11">empieza al momento en vez de esperar a las 23:37.</text>
+  <circle class="ar-badge ar-e-fallback" cx="1168.7" cy="4130.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4134.3" font-size="10.5" text-anchor="middle">93</text>
+  <text class="ar-t" x="1188.7" y="4134.5" font-size="11.5">copia subida (relay-manual)</text>
+  <text class="ar-m" x="1188.7" y="4148.5" font-size="10.5">Rama data-manual → Descarga en GitHub Actions (Fetcher) · cada corrida de observatory.yml</text>
+  <text class="ar-s" x="1188.7" y="4163.5" font-size="11">El pipeline la busca con la misma URL que el documento (o manual://enfen-informe/&lt;id&gt; si</text>
+  <text class="ar-s" x="1188.7" y="4178.5" font-size="11">no se conoce). Se valida como cualquier otra copia: otro número u otro periodo no se</text>
+  <text class="ar-s" x="1188.7" y="4193.5" font-size="11">publica y el documento sigue pendiente con el motivo.</text>
+  <circle class="ar-badge ar-e-fallback" cx="1168.7" cy="4216.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4220.3" font-size="10.5" text-anchor="middle">94</text>
+  <text class="ar-t" x="1188.7" y="4220.5" font-size="11.5">texto sin leer (opcional)</text>
+  <text class="ar-m" x="1188.7" y="4234.5" font-size="10.5">Lectura de fuentes oficiales → Extractor de informes n8n (opcional) · solo cuando el lector fijo</text>
+  <text class="ar-m" x="1188.7" y="4248.5" font-size="10.5">falla</text>
+  <text class="ar-s" x="1188.7" y="4263.5" font-size="11">Solo si el lector fijo falla (el informe técnico cambió de formato o la perspectiva del</text>
+  <text class="ar-s" x="1188.7" y="4278.5" font-size="11">comunicado no se pudo leer) y está el secreto ENSO_LLM_EXTRACT_URL: el pipeline manda</text>
+  <text class="ar-s" x="1188.7" y="4293.5" font-size="11">kind, el esquema y el texto (hasta 120 000 caracteres) con el token</text>
+  <text class="ar-s" x="1188.7" y="4308.5" font-size="11">ENSO_LLM_EXTRACT_TOKEN. Del informe, el mismo PDF no se vuelve a consultar si el</text>
+  <text class="ar-s" x="1188.7" y="4323.5" font-size="11">modelo ya respondió.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4346.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4350.3" font-size="10.5" text-anchor="middle">95</text>
+  <text class="ar-t" x="1188.7" y="4350.5" font-size="11.5">propuesta para revisión</text>
+  <text class="ar-m" x="1188.7" y="4364.5" font-size="10.5">Extractor de informes n8n (opcional) → Lectura de fuentes oficiales</text>
+  <text class="ar-s" x="1188.7" y="4379.5" font-size="11">La respuesta se vuelve a validar con el esquema y queda como propuesta, con sus errores</text>
+  <text class="ar-s" x="1188.7" y="4394.5" font-size="11">de esquema, en informe.review u outlookReview de dashboard.json. Nunca reemplaza un</text>
+  <text class="ar-s" x="1188.7" y="4409.5" font-size="11">dato ni se publica como tal, y el sitio no la muestra. Si el flujo no responde, se anota</text>
+  <text class="ar-s" x="1188.7" y="4424.5" font-size="11">llm-extract-unavailable.</text>
+  <circle class="ar-badge ar-e-human" cx="1168.7" cy="4447.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4451.3" font-size="10.5" text-anchor="middle">96</text>
+  <text class="ar-t" x="1188.7" y="4451.5" font-size="11.5">importa y crea credenciales</text>
+  <text class="ar-m" x="1188.7" y="4465.5" font-size="10.5">Colega que opera n8n → Extractor de informes n8n (opcional)</text>
+  <text class="ar-s" x="1188.7" y="4480.5" font-size="11">Si se usa, la persona importa n8n/dist/enso-n8n-extractor.json, crea las credenciales «Token</text>
+  <text class="ar-s" x="1188.7" y="4495.5" font-size="11">del extractor ENSO» y «OpenAI ENSO (n8n)» y lo activa; su Production URL y el token van a</text>
+  <text class="ar-s" x="1188.7" y="4510.5" font-size="11">los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN del repositorio.</text>
+  <circle class="ar-badge ar-e-control" cx="1168.7" cy="4533.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4537.3" font-size="10.5" text-anchor="middle">97</text>
+  <text class="ar-t" x="1188.7" y="4537.5" font-size="11.5">salud de la copia subida</text>
+  <text class="ar-m" x="1188.7" y="4551.5" font-size="10.5">Rama data-manual → Registro de incidencias · cada corrida de observatory.yml</text>
+  <text class="ar-s" x="1188.7" y="4566.5" font-size="11">Al empezar, el pipeline abre la rama data-manual: si existe y no se pudo bajar o leer, anota</text>
+  <text class="ar-s" x="1188.7" y="4581.5" font-size="11">manual-unreadable (advertencia) y las subidas no se usan en esta corrida; si la leyó,</text>
+  <text class="ar-s" x="1188.7" y="4596.5" font-size="11">manual-ok (info). Que la rama no exista no se anota.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4619.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4623.3" font-size="10.5" text-anchor="middle">98</text>
+  <text class="ar-t" x="1188.7" y="4623.5" font-size="11.5">nivel de los avisos del SENAMHI</text>
+  <text class="ar-m" x="1188.7" y="4637.5" font-size="10.5">Rama data-peru → Noticias y alertas: lectura y filtro · cada corrida de observatory.yml</text>
+  <text class="ar-s" x="1188.7" y="4652.5" font-size="11">La tabla de avisos del SENAMHI de la copia del Perú daba el nivel (amarillo, naranja o rojo) y</text>
+  <text class="ar-s" x="1188.7" y="4667.5" font-size="11">el inicio y fin a los avisos que llegan por Telegram y por el COEN; desde el 17-12-2026 la</text>
+  <text class="ar-s" x="1188.7" y="4682.5" font-size="11">página no trae filas y es un respaldo del GeoServer (anexo A12). También llegan aquí las</text>
+  <text class="ar-s" x="1188.7" y="4697.5" font-size="11">copias del Perú de los feeds que no responden a Actions. El sitio publica esa copia y cada</text>
+  <text class="ar-s" x="1188.7" y="4712.5" font-size="11">nivel la enlaza.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4735.5" r="9"/>
+  <text class="ar-t" x="1168.7" y="4739.3" font-size="10.5" text-anchor="middle">99</text>
+  <text class="ar-t" x="1188.7" y="4739.5" font-size="11.5">descargas largas, con pausa</text>
+  <text class="ar-m" x="1188.7" y="4753.5" font-size="10.5">Archivos de desastres pasados (66 fuentes) → Cosecha del catálogo histórico</text>
+  <text class="ar-m" x="1188.7" y="4767.5" font-size="10.5">(memoria-cosecha.yml)</text>
+  <text class="ar-s" x="1188.7" y="4782.5" font-size="11">Con al menos 5 s entre pedidos a cada servidor (o su Crawl-delay, si es mayor) y</text>
+  <text class="ar-s" x="1188.7" y="4797.5" font-size="11">respetando su robots.txt, salvo los Disallow de las instituciones públicas peruanas, que</text>
+  <text class="ar-s" x="1188.7" y="4812.5" font-size="11">autorizaron la descarga. Nunca se salta una verificación antirobots, un muro de pago ni un</text>
+  <text class="ar-s" x="1188.7" y="4827.5" font-size="11">inicio de sesión.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4850.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="4854.3" font-size="10.5" text-anchor="middle">100</text>
+  <text class="ar-t" x="1188.7" y="4854.5" font-size="11.5">lo bajado, desde la caché</text>
+  <text class="ar-m" x="1188.7" y="4868.5" font-size="10.5">Cosecha del catálogo histórico (memoria-cosecha.yml) → Catálogo histórico e indicadores</text>
+  <text class="ar-m" x="1188.7" y="4882.5" font-size="10.5">(build_historico)</text>
+  <text class="ar-s" x="1188.7" y="4897.5" font-size="11">Cuando no falta ninguna fuente, build_historico --sin-red --parcial lee los archivos de la</text>
+  <text class="ar-s" x="1188.7" y="4912.5" font-size="11">caché, compara su SHA-256 con el manifiesto y anota en el PR qué cambió en cada fuente.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="4935.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="4939.3" font-size="10.5" text-anchor="middle">101</text>
+  <text class="ar-t" x="1188.7" y="4939.5" font-size="11.5">catálogo por PR a main</text>
+  <text class="ar-m" x="1188.7" y="4953.5" font-size="10.5">Catálogo histórico e indicadores (build_historico) → Despliegue y verificación</text>
+  <text class="ar-s" x="1188.7" y="4968.5" font-size="11">El PR de la cosecha cambia public/assets/historico/ y data/historico/; al fusionarlo, el</text>
+  <text class="ar-s" x="1188.7" y="4983.5" font-size="11">despliegue lo publica y la vista Memoria de desastres lo lee (historico.js).</text>
+  <circle class="ar-badge ar-e-human" cx="1168.7" cy="5006.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5010.3" font-size="10.5" text-anchor="middle">102</text>
+  <text class="ar-t" x="1188.7" y="5010.5" font-size="11.5">revisan y fusionan el PR del catálogo</text>
+  <text class="ar-m" x="1188.7" y="5024.5" font-size="10.5">Mantenedores y propietario → Cosecha del catálogo histórico (memoria-cosecha.yml)</text>
+  <text class="ar-s" x="1188.7" y="5039.5" font-size="11">Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También</text>
+  <text class="ar-s" x="1188.7" y="5054.5" font-size="11">puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha</text>
+  <text class="ar-s" x="1188.7" y="5069.5" font-size="11">nueva desde cero).</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5092.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5096.3" font-size="10.5" text-anchor="middle">103</text>
+  <text class="ar-t" x="1188.7" y="5096.5" font-size="11.5">avisos de 7 días</text>
+  <text class="ar-m" x="1188.7" y="5110.5" font-size="10.5">Noticias y alertas: lectura y filtro → Nivel y zonas de los avisos</text>
+  <text class="ar-s" x="1188.7" y="5125.5" font-size="11">Los avisos de peligro ya leídos, filtrados y ubicados, con su vigencia; los del SENAMHI que</text>
+  <text class="ar-s" x="1188.7" y="5140.5" font-size="11">llegan por Telegram y por el COEN, sin nivel propio, esperan aquí el suyo.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5163.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5167.3" font-size="10.5" text-anchor="middle">104</text>
+  <text class="ar-t" x="1188.7" y="5167.5" font-size="11.5">mapas diarios del aviso (IDESEP)</text>
+  <text class="ar-m" x="1188.7" y="5181.5" font-size="10.5">Alertas oficiales de peligros (15 fuentes) → Nivel y zonas de los avisos · en la corrida diaria,</text>
+  <text class="ar-m" x="1188.7" y="5195.5" font-size="10.5">después de las noticias</text>
+  <text class="ar-s" x="1188.7" y="5210.5" font-size="11">Por cada aviso que cita su número, la corrida pide en vivo al GeoServer del SENAMHI sus</text>
+  <text class="ar-s" x="1188.7" y="5225.5" font-size="11">mapas diarios (g_aviso:view_aviso): primero sin geometría, para saber sus días y niveles, y</text>
+  <text class="ar-s" x="1188.7" y="5240.5" font-size="11">luego los polígonos de los niveles 2 a 4 de cada día.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5263.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5267.3" font-size="10.5" text-anchor="middle">105</text>
+  <text class="ar-t" x="1188.7" y="5267.5" font-size="11.5">límites distritales</text>
+  <text class="ar-m" x="1188.7" y="5281.5" font-size="10.5">Datos de referencia: lugares y umbrales → Nivel y zonas de los avisos</text>
+  <text class="ar-s" x="1188.7" y="5296.5" font-size="11">Los polígonos de los 1891 distritos del INDECI, pasados a una grilla de 0,02°, para medir</text>
+  <text class="ar-s" x="1188.7" y="5311.5" font-size="11">qué parte de cada distrito cubre cada nivel.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5334.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5338.3" font-size="10.5" text-anchor="middle">106</text>
+  <text class="ar-t" x="1188.7" y="5338.5" font-size="11.5">nivel, zonas y su base</text>
+  <text class="ar-m" x="1188.7" y="5352.5" font-size="10.5">Nivel y zonas de los avisos → Escritura y validación de la publicación</text>
+  <text class="ar-s" x="1188.7" y="5367.5" font-size="11">Cada aviso sale en feed.json con el nivel de la institución, la base que lo justifica (capa y</text>
+  <text class="ar-s" x="1188.7" y="5382.5" font-size="11">número del aviso), las zonas por distrito y día (detail.zones) y, en el grupo, de dónde</text>
+  <text class="ar-s" x="1188.7" y="5397.5" font-size="11">salieron (zonesFrom).</text>
+  <circle class="ar-badge ar-e-control" cx="1168.7" cy="5420.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5424.3" font-size="10.5" text-anchor="middle">107</text>
+  <text class="ar-t" x="1188.7" y="5424.5" font-size="11.5">mapa gris y mapas ilegibles</text>
+  <text class="ar-m" x="1188.7" y="5438.5" font-size="10.5">Nivel y zonas de los avisos → Registro de incidencias</text>
+  <text class="ar-s" x="1188.7" y="5453.5" font-size="11">Anota idesep-unread (mapas que no se leyeron o no son del aviso), idesep-level-vocab (un</text>
+  <text class="ar-s" x="1188.7" y="5468.5" font-size="11">nivel fuera de la escala) y alert-map-grey (lo que ve quien abre el sitio: la mitad o más de</text>
+  <text class="ar-s" x="1188.7" y="5483.5" font-size="11">los avisos sin color).</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5506.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5510.3" font-size="10.5" text-anchor="middle">108</text>
+  <text class="ar-t" x="1188.7" y="5510.5" font-size="11.5">lo publicado de hoy</text>
+  <text class="ar-m" x="1188.7" y="5524.5" font-size="10.5">Escritura y validación de la publicación → Boletín de eventos El Niño</text>
+  <text class="ar-s" x="1188.7" y="5539.5" font-size="11">feed.json, el estado oficial del ENFEN y el escenario del CENEPRED, y el boletín anterior de</text>
+  <text class="ar-s" x="1188.7" y="5554.5" font-size="11">la publicación en vivo para comparar.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5577.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5581.3" font-size="10.5" text-anchor="middle">109</text>
+  <text class="ar-t" x="1188.7" y="5581.5" font-size="11.5">boletín, correo, imagen y Atom</text>
+  <text class="ar-m" x="1188.7" y="5595.5" font-size="10.5">Boletín de eventos El Niño → Archivos publicados (data/)</text>
+  <text class="ar-s" x="1188.7" y="5610.5" font-size="11">boletin.json, boletin-correo.html, boletin.png, boletin-compartir.html, boletin.xml y</text>
+  <text class="ar-s" x="1188.7" y="5625.5" font-size="11">csv/boletin-*.csv entran en la misma carpeta, con el mismo publicationId.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5648.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5652.3" font-size="10.5" text-anchor="middle">110</text>
+  <text class="ar-t" x="1188.7" y="5652.5" font-size="11.5">boletin.json del sitio</text>
+  <text class="ar-m" x="1188.7" y="5666.5" font-size="10.5">Archivos publicados (data/) → Correo del boletín (n8n y Gmail) · cada hora; resumen a las 07:00</text>
+  <text class="ar-m" x="1188.7" y="5680.5" font-size="10.5">Lima</text>
+  <text class="ar-s" x="1188.7" y="5695.5" font-size="11">n8n no lee ninguna fuente: solo el boletín ya publicado, así no depende de los geobloqueos.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5718.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5722.3" font-size="10.5" text-anchor="middle">111</text>
+  <text class="ar-t" x="1188.7" y="5722.5" font-size="11.5">lista y pedido de confirmación</text>
+  <text class="ar-m" x="1188.7" y="5736.5" font-size="10.5">Suscripción al boletín (/api/boletin/*) → Correo del boletín (n8n y Gmail)</text>
+  <text class="ar-s" x="1188.7" y="5751.5" font-size="11">El flujo del boletín pide /api/boletin/lista con su token y recibe las suscripciones confirmadas</text>
+  <text class="ar-s" x="1188.7" y="5766.5" font-size="11">con su frecuencia, sus departamentos y su enlace de baja; para una suscripción nueva, el</text>
+  <text class="ar-s" x="1188.7" y="5781.5" font-size="11">sitio llama al webhook del flujo de confirmación.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5804.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5808.3" font-size="10.5" text-anchor="middle">112</text>
+  <text class="ar-t" x="1188.7" y="5808.5" font-size="11.5">correo por Gmail</text>
+  <text class="ar-m" x="1188.7" y="5822.5" font-size="10.5">Correo del boletín (n8n y Gmail) → Público</text>
+  <text class="ar-s" x="1188.7" y="5837.5" font-size="11">Cada suscriptor recibe solo lo que pidió (todo, importantes, diario o semanal, y sus</text>
+  <text class="ar-s" x="1188.7" y="5852.5" font-size="11">departamentos), sin repetir lo que ya le llegó.</text>
+  <circle class="ar-badge ar-e-human" cx="1168.7" cy="5875.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5879.3" font-size="10.5" text-anchor="middle">113</text>
+  <text class="ar-t" x="1188.7" y="5879.5" font-size="11.5">se suscribe o se da de baja</text>
+  <text class="ar-m" x="1188.7" y="5893.5" font-size="10.5">Público → Suscripción al boletín (/api/boletin/*)</text>
+  <text class="ar-s" x="1188.7" y="5908.5" font-size="11">Desde la pestaña Boletín: correo, frecuencia y departamentos; nada se activa hasta pulsar</text>
+  <text class="ar-s" x="1188.7" y="5923.5" font-size="11">Confirmar en el correo.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="5946.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="5950.3" font-size="10.5" text-anchor="middle">114</text>
+  <text class="ar-t" x="1188.7" y="5950.5" font-size="11.5">avisos anónimos al salir</text>
+  <text class="ar-m" x="1188.7" y="5964.5" font-size="10.5">Sitio web (13 vistas) → Analítica anónima (/api/ab y /api/uso)</text>
+  <text class="ar-s" x="1188.7" y="5979.5" font-size="11">Un aviso por experimento (/api/ab/e) y un resumen de la visita (/api/uso/e) al ocultarse la</text>
+  <text class="ar-s" x="1188.7" y="5994.5" font-size="11">página; contadores por día, sin IP ni identificadores.</text>
+  <circle class="ar-badge ar-e-control" cx="1168.7" cy="6017.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="6021.3" font-size="10.5" text-anchor="middle">115</text>
+  <text class="ar-t" x="1188.7" y="6021.5" font-size="11.5">versión por omisión</text>
+  <text class="ar-m" x="1188.7" y="6035.5" font-size="10.5">Analítica anónima (/api/ab y /api/uso) → Sitio web (13 vistas)</text>
+  <text class="ar-s" x="1188.7" y="6050.5" font-size="11">/api/ab/defaults (una hora en el borde) da la ganadora de cada experimento o ninguna; el</text>
+  <text class="ar-s" x="1188.7" y="6065.5" font-size="11">navegador la pide una vez al día y nunca espera más de 1,2 s.</text>
+  <circle class="ar-badge ar-e-data" cx="1168.7" cy="6088.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="6092.3" font-size="10.5" text-anchor="middle">116</text>
+  <text class="ar-t" x="1188.7" y="6092.5" font-size="11.5">copias crudas de la semana</text>
+  <text class="ar-m" x="1188.7" y="6106.5" font-size="10.5">Rama data-archive → Auditoría semanal de deriva (drift-audit.yml) · lunes 05:43 Lima</text>
+  <text class="ar-s" x="1188.7" y="6121.5" font-size="11">La auditoría baja data-archive con la historia de 12 días y relee cada copia con el código de</text>
+  <text class="ar-s" x="1188.7" y="6136.5" font-size="11">hoy, ordenada por la hora del commit que la agregó.</text>
+  <circle class="ar-badge ar-e-trigger" cx="1168.7" cy="6159.5" r="11"/>
+  <text class="ar-t" x="1168.7" y="6163.3" font-size="10.5" text-anchor="middle">117</text>
+  <text class="ar-t" x="1188.7" y="6163.5" font-size="11.5">hallazgos nuevos</text>
+  <text class="ar-m" x="1188.7" y="6177.5" font-size="10.5">Auditoría semanal de deriva (drift-audit.yml) → Issues de incidencias (incidente-datos)</text>
+  <text class="ar-s" x="1188.7" y="6192.5" font-size="11">Abre o comenta «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos)</text>
+  <text class="ar-s" x="1188.7" y="6207.5" font-size="11">con la lista; lo revisado se agrega a drift_audit_known.json.</text>
 </svg>

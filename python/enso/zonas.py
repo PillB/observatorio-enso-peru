@@ -168,13 +168,39 @@ def grid() -> Grid:
     return Grid(data["districts"], data["scale"])
 
 
-def district_levels(polygons: Iterable[tuple[int, dict]]) -> dict[str, int]:
-    """Distrito → nivel más alto, de los polígonos ``(rango, geometría GeoJSON)`` de un aviso (rango 1 a 3)."""
+def covered(rings: list[Ring]) -> set[int]:
+    """Las celdas de un dibujo cuyos anillos llegan sueltos (``geopoly.cap_rings``), sin decir cuál es hueco de cuál. Uno que
+    cae entero dentro de otro es su hueco; dentro de dos, una isla del hueco o una parte que otra zona también cubre, y se
+    pinta. Con la regla par-impar sobre todos juntos, dos zonas del mismo nivel que se pisan se borraban donde coinciden."""
+    cells = [raster([r]) for r in rings]
+    around = [{j for j, b in enumerate(cells) if a < b} for a in cells]
+    out: set[int] = set()
+    for i, c in enumerate(cells):
+        if len(around[i]) % 2 == 0:
+            out |= c.difference(*(h for j, h in enumerate(cells) if around[j] == around[i] | {i}))
+    return out
+
+
+def _geometry_cells(geom: dict) -> set[int]:
+    return raster(geometry_rings(geom))
+
+
+def district_levels(polygons: Iterable[tuple[int, dict]], cover=_geometry_cells) -> dict[str, int]:
+    """Distrito → nivel más alto, de los polígonos ``(rango, geometría GeoJSON)`` de un aviso (rango 1 a 3). ``cover``: las
+    celdas de una geometría (``covered`` si son anillos sueltos)."""
     by_level: dict[int, set[int]] = {}
     for rank, geom in polygons:
         if rank and rank > 0:
-            by_level.setdefault(rank, set()).update(raster(geometry_rings(geom)))
+            by_level.setdefault(rank, set()).update(cover(geom))
     return grid().levels(by_level) if by_level else {}
+
+
+def districts_under(shapes: Iterable[list[Ring]], dep: str) -> list[str]:
+    """Los distritos de un departamento en que un dibujo cubre al menos una celda, aunque no llegue a ``MIN_SHARE``; si no
+    toca ninguna, todos. Para un departamento que el aviso nombra y que con la regla del 5 % quedaría sin color."""
+    cells = set().union(*(covered(rings) for rings in shapes))
+    mine = {code: own for code, own in grid().cells.items() if code.startswith(dep)}
+    return sorted(code for code, own in mine.items() if not cells.isdisjoint(own)) or sorted(mine)
 
 
 def pack(levels: dict[str, int]) -> dict[str, list[str]]:
@@ -207,7 +233,7 @@ def _zone_live(z: dict, now) -> bool:
     return until is None or until >= now
 
 
-def _zone_ranks(levels: dict):
+def zone_ranks(levels: dict):
     """(distrito, nivel) de ``levels`` ({"3": [distritos], …}), sin rangos fuera de 1 a 3 ni códigos que no son de
     distrito."""
     for key, codes in levels.items():
@@ -223,7 +249,7 @@ def active_levels(item: dict, now) -> dict[str, int]:
     for z in (item.get("detail") or {}).get("zones") or []:
         if not isinstance(z, dict) or not _zone_live(z, now):
             continue
-        for c, rank in _zone_ranks(z.get("levels") or {}):
+        for c, rank in zone_ranks(z.get("levels") or {}):
             if out.get(c, 0) < rank:
                 out[c] = rank
     return out
@@ -254,7 +280,7 @@ def split_levels(item: dict, now) -> tuple[dict[str, int], dict[str, int]]:
         if not isinstance(z, dict) or not _zone_live(z, now):
             continue
         out = today if _started(z, now) else later
-        for c, rank in _zone_ranks(z.get("levels") or {}):
+        for c, rank in zone_ranks(z.get("levels") or {}):
             if out.get(c, 0) < rank:
                 out[c] = rank
     return today, later
@@ -273,6 +299,6 @@ def later_starts(item: dict, now) -> dict[str, str]:
 
 def _keep_first(out: dict[str, str], z: dict) -> None:
     start = _when(z.get("from"))
-    for dep in {c[:2] for c, _rank in _zone_ranks(z.get("levels") or {})}:
+    for dep in {c[:2] for c, _rank in zone_ranks(z.get("levels") or {})}:
         if start and (dep not in out or start < _when(out[dep])):
             out[dep] = z["from"]

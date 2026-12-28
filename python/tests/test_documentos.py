@@ -497,3 +497,16 @@ def test_the_unread_pdf_warning_counts_what_earlier_runs_already_read(read_befor
     obs._log_coen_documents(stats, D.recent_read(items, cache, FEED_BY_ID, NOW), D.MAX_TRIES, log)
     assert stats["read"] == 0 and stats["waiting"] == waiting
     assert bool([e for e in log.events if e.code == "coen-documents-failed"]) is warns
+
+
+def test_a_report_already_placed_by_its_title_waits_without_counting_as_missing():
+    """25-12-2026: al recuperar cinco días faltaban 31 PDF de reportes cuyo titular ya da el distrito, y eso reabría
+    ``coen-documents-failed``, que dice que los avisos quedan sin lugar."""
+    when = (NOW - timedelta(hours=5)).isoformat()
+    place = {"places": [{"code": "030217"}]}
+    placed = [_coen_item(id=f"r{n}", link=f"{PAGE}r{n}/", published=when, geo=place, feed="indeci-coen",
+                         title="Granizada en el distrito de Tumay Huaraca (Apurímac)") for n in range(9)]
+    report = _coen_item(id="s", link=f"{PAGE}s/", published=when, feed="indeci-coen", title="Huaico en la zona alta")
+    aviso = _coen_item(id="b", link=f"{PAGE}b/", published=when, geo=place)  # sin vigencia hasta leer su PDF
+    stats = D.follow([*placed, report, aviso], lambda u: (None, b"", "", D.NO_COPY), {}, FEED_BY_ID, NOW)
+    assert stats == {"read": 0, "failed": 0, "pending": 9, "waiting": 2}

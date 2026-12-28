@@ -592,15 +592,15 @@ class Gazetteer:
         return False
 
     def tag(self, texts: Iterable[str], peru_context: bool, default_dep: Optional[str] = None,
-            prior: float = 0.5, outlet: str = "") -> Optional[dict]:
-        """Lugares del texto. ``default_dep`` es el departamento del medio regional, que se usa (con confianza
+            prior: float = 0.5, outlet: str = "", peru_only: bool = False) -> Optional[dict]:
+        """Lugares del texto. ``peru_only``: la fuente solo publica hechos del Perú (``PERU_ONLY_ADAPTERS``). ``default_dep`` es el departamento del medio regional, que se usa (con confianza
         ``prior``) cuando el texto no nombra ninguno. Devuelve ``None`` si no hay lugar o el texto no es del Perú."""
         texts = [t for t in texts if t]
         joined = " ".join(texts)
         found = [m for t in texts for m in self._matches(t)]
         for i, m in enumerate(found):
             m.pos = i
-        named_peru = bool(PERU_RE.search(joined))
+        named_peru = any((peru_only, PERU_RE.search(joined)))
         if not (peru_context or named_peru):
             return None
         if outlet and not named_peru and (FOREIGN_OUTLETS_RE.match(outlet.strip()) or FOREIGN_RE.search(outlet)
@@ -884,6 +884,11 @@ def _finish(gz: Gazetteer, places: list[dict], suggested: list[dict], country: O
 _NAMES_PERU_RE = re.compile(r"\bPer[uú]\b")
 
 
+#: Fuentes que solo publican hechos del Perú, aunque su texto traiga un nombre de otro país: el COEN sitúa un oleaje en
+#: «la localidad Buenos Aires, distrito de Víctor Larco Herrera» (Trujillo) y el reporte se descartaba (23-12-2026).
+PERU_ONLY_ADAPTERS = ("indeci-coen",)
+
+
 def locate_item(entry: dict, feed=None, region: str = "peru") -> Optional[dict]:
     """Ubica una entrada de feed o una nota ya guardada. Devuelve el objeto ``geo`` (ver arquitectura) o ``None``.
 
@@ -932,7 +937,8 @@ def locate_item(entry: dict, feed=None, region: str = "peru") -> Optional[dict]:
             return _finish(gz, [_place(gz, c, 0.95, "campo", ev) for c, ev in admin], [], "PE", None)
         texts = list(entry["geo"])
     tag = gz.tag(texts, peru_context=region == "peru", default_dep=dep,
-                 prior=PRIOR.get(kind or "", PRIOR_DEFAULT), outlet=entry.get("outlet") or "")
+                 prior=PRIOR.get(kind or "", PRIOR_DEFAULT), outlet=entry.get("outlet") or "",
+                 peru_only=getattr(feed, "adapter", None) in PERU_ONLY_ADAPTERS)
     if not tag:
         joined = " ".join(t for t in texts if t)
         if region != "peru" and not PERU_RE.search(joined):

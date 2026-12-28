@@ -23,8 +23,10 @@ HIST = FIX / "history"
 @pytest.fixture(autouse=True)
 def _no_live_console(monkeypatch):
     """En Actions, el paso que resuelve la dirección pública deja GEO_OVERRIDES_URL en el entorno de los pasos
-    siguientes, también el de las pruebas: ninguna prueba debe pedirle nada a la consola de producción."""
+    siguientes, también el de las pruebas: ninguna prueba debe pedirle nada a la consola de producción. Con un
+    GITHUB_TOKEN en el equipo, dos pruebas del kit del Perú leían la copia publicada y fallaban según lo que trajera."""
     monkeypatch.delenv("GEO_OVERRIDES_URL", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
 
 @pytest.fixture

@@ -247,8 +247,9 @@ function interact(el, series, spec, { sx, sy, pw, m, state }) {
     tip.hidden = false;
     const box = svg.getBoundingClientRect();
     const scale = box.width / (pw + m.l + m.r);
-    const left = x * scale;
-    tip.style.left = `${Math.min(Math.max(left, 70), box.width - 70)}px`;
+    // Con la mitad de su ancho real: con 70 px fijos, un nombre largo sacaba el valor de la pantalla del teléfono.
+    const half = tip.offsetWidth / 2;
+    tip.style.left = `${Math.max(Math.min(x * scale, box.width - half), half)}px`;
   };
   const idxAt = (clientX) => {
     const box = svg.getBoundingClientRect();
@@ -263,6 +264,8 @@ function interact(el, series, spec, { sx, sy, pw, m, state }) {
     return best;
   };
   svg.addEventListener('pointermove', (e) => show(idxAt(e.clientX)));
+  // Un toque no manda «pointermove»: sin esto, tocar cualquier punto del gráfico en un teléfono mostraba el último mes.
+  svg.addEventListener('pointerdown', (e) => show(idxAt(e.clientX)));
   svg.addEventListener('pointerleave', () => { if (document.activeElement !== svg) show(null); });
   svg.addEventListener('blur', () => show(null));
   svg.addEventListener('focus', () => show(state.idx ?? lastIndex(main)));

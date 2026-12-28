@@ -1229,7 +1229,7 @@ def parse_firms(body: bytes, base_url: str = "") -> Parsed:
 # «N.º», «Nº» y también «EN EL DISTRITO JESÚS», sin el «DE» (23-12-2026). Sin leer esa forma, el titular salía tal
 # cual y un incendio urbano (que no es un peligro natural) llegaba al mapa de alertas.
 _COEN_TITLE_RE = re.compile(
-    r"^(?P<tipo>REPORTE\s+(?:COMPLEMENTARIO|PRELIMINAR)|INFORME\s+DE\s+EMERGENCIA)\s*N[\s.°º]*(?P<num>\d+)"
+    r"^(?P<tipo>REPORTE\s+(?:COMPLEMENTARIO|PRELIMINAR|DE\s+PELIGRO\s+INMINENTE)|INFORME\s+DE\s+EMERGENCIA)\s*N[\s.°º]*(?P<num>\d+)"
     r"(?:-\d{4}-INDECI/COEN)?\s*[–-]?\s*"
     r"(?:(?P<compacta>\d{1,2}[A-ZÁÉÍÓÚ]{3,4}\d{4})\s*[–-]\s*|"
     r"(?P<fecha>\d{1,2}/\d{1,2}/\d{4})?\s*/?\s*COEN\s*[–-]?\s*INDECI\s*/?\s*"
@@ -1256,9 +1256,10 @@ _COEN_OLEAJE_TXT_RE = re.compile(r"AVISO\s+ESPECIAL\s+DE\s+OLEAJE\s*N[\s.°º]*(
 _COEN_AVISO_RE = re.compile(r"AVISO\s*N[\s.°º]*(?P<num>\d+)\s*:\s*(?P<what>.+?)\s*(?:VIGENCIA\s*:\s*(?P<when>.+?))?\s*$", re.I | re.S)
 _COEN_FACTS_RE = re.compile(r"HECHOS:\s*Fecha y hora de la ocurrencia\s+Descripci[óo]n\s+(?P<d>\d{1,2}/\d{1,2}/\d{4})\s+"
                             r"(?P<h>\d{1,2}:\d{2})\s*horas\s*(?P<txt>.*)$", re.I | re.S)
-#: Peligros inducidos por la acción humana, según la clasificación del INDECI.
+#: Peligros inducidos por la acción humana, según la clasificación del INDECI («COLAPSO DE ESTRUCTURA POR AGENTE
+#: CLIMÁTICO», por lluvias intensas, no lo es: 22-12-2026).
 COEN_HUMAN_RE = re.compile(r"^(?:INCENDIO\s+(?:URBANO|INDUSTRIAL|VEHICULAR|EN\s+VIVIENDA)|ACCIDENTE|DERRAME|FUGA|EXPLOSI[ÓO]N|"
-                           r"CONTAMINACI[ÓO]N|INTOXICACI[ÓO]N|COLAPSO\s+DE\s+(?:ESTRUCTURA|EDIFICACI[ÓO]N)|"
+                           r"CONTAMINACI[ÓO]N|INTOXICACI[ÓO]N|COLAPSO\s+DE\s+(?:ESTRUCTURA|EDIFICACI[ÓO]N)(?!\s+POR\s+AGENTE\s+CLIM[ÁA]TICO)|"
                            r"MATERIALES\s+PELIGROSOS|CONFLICTO|INCENDIO\s+EN\s+(?:MERCADO|ESTABLECIMIENTO))", re.I)
 _LOWER = {"de", "del", "la", "las", "los", "y", "e", "el", "en"}
 
@@ -1308,11 +1309,20 @@ def _coen_place(donde: str) -> str:
     return f"{lvl} {names}" + (f" ({dep})" if dep else "")
 
 
+def _coen_evento(m: re.Match) -> str:
+    """Qué pasó, según el titular; vacío si es un peligro inducido por el hombre. «REPORTE DE PELIGRO INMINENTE … POR
+    INUNDACIÓN …» se dice como peligro, no como algo que ya ocurrió."""
+    evento = re.sub(r"^POR\s+", "", re.sub(r"\s+", " ", m.group("evento")).strip(), flags=re.I)
+    if COEN_HUMAN_RE.match(evento):
+        return ""
+    return ("Peligro inminente por " if "INMINENTE" in m.group("tipo").upper() else "") + evento
+
+
 def _coen_report(e: dict, m: re.Match, summary: str) -> Optional[dict]:
     """La entrada de un reporte de emergencia con su titular reescrito («Granizada en el distrito de Tumay Huaraca
     (Apurímac)») y el rótulo en el resumen; None si es un peligro inducido por el hombre (no es del alcance)."""
-    evento = re.sub(r"\s+", " ", m.group("evento")).strip()
-    if COEN_HUMAN_RE.match(evento):
+    evento = _coen_evento(m)
+    if not evento:
         return None
     w = _COEN_WHERE_RE.match(evento)
     new = f"{_cap(w.group('que'))} en {_coen_place(w.group('donde'))}" if w else _cap(evento)
