@@ -28,7 +28,7 @@ from enso import senamhi_idesep as I
 from enso import sourcefeed as SF
 from enso.senamhi_avisos import Aviso, Shape, Table, repeats
 from enso.severity import assess, severity
-from test_idesep import PROV, SENAMHI_528_M1, _get, _map
+from test_idesep import PROV, SENAMHI_528_M1, _get, _map, _meta_server
 from test_nivel_del_lugar import AVISOS, _at, _expected, _rated, _sitio, _utc
 
 SENAMHI = FIX.parent / "senamhi"
@@ -382,6 +382,25 @@ def test_a_message_about_what_is_happening_is_not_a_copy_of_the_warning_it_cites
     live = {"kind": "en-curso", "phaseAtPublication": "en-curso", "aviso": {"num": 537, "year": 2026}, "id": "x"}
     official = SF.direct_avisos(_table(), NOW)
     assert SF.fold_copies(official, [live]) == [live] and "copies" not in _direct(official)[537]
+    live |= {"title": "SENAMHI, en este momento: lluvia en Loreto", "hazards": ["lluvias"], "date": "2026-12-25T03:00:00Z",
+             "geo": {"places": [{"code": "16", "name": "Loreto", "level": "departamento"}]}}
+    evs = {e["key"]: e for e in B.events(_alerts(*official, live), NOW)[0]}
+    assert evs["x"]["deps"] == ["16"] and "16" not in evs["senamhi-aviso-2026-537"]["deps"]  # el 537 es de la costa
+
+
+@pytest.mark.parametrize("listed", [True, False])
+@pytest.mark.parametrize("what,same", [("se esperan lluvias en la costa sur", True), ("se esperan lluvias en la selva", False)])
+def test_a_message_recognised_only_by_the_map_is_the_same_warning_in_the_bulletin_if_it_fits(listed, what, same):
+    """Sin enlace y con otras palabras que la lista, o sin la lista: su número sale del mapa del 537, y su clave también
+    (``avisoKey`` hace lo mismo en el mapa del sitio)."""
+    days = [(f"2026-12-{d}T05:00:00Z", f"2026-12-{d + 1}T04:59:59Z", "Nivel 4") for d in (26, 27, 28)]
+    msg = {**_message(what=what), "summary": ""}
+    only = Table([a for a in _table().avisos if a.num == 537], _table().copy_at)
+    rows = SF.alerts([msg], NOW, *((only, None) if listed else (None, _feed(avisos=only))))
+    I.apply(rows, _meta_server({537: ("2", days)}))
+    evs = B.events(_alerts(*rows), NOW)[0]
+    assert len(rows) == 2 and [(e["key"], e["level"]) for e in evs] == [
+        ("senamhi-aviso-2026-537", "Rojo"), *([] if same else [("alert-m1", "Nivel pendiente")])]
 
 
 @pytest.mark.parametrize("listed,said,same", [
@@ -480,13 +499,21 @@ def test_a_message_with_the_number_of_another_warning_or_year_is_never_a_copy():
     assert B.also_by({"institution": "SENAMHI", "copies": [{"id": "x"}, {"institution": "INDECI"}]}) == ["INDECI"]
 
 
-@pytest.mark.parametrize("copies", ["x", [None], [{}], [{"institution": "INDECI"}]])
+@pytest.mark.parametrize("copies", ["x", 5, True, {"id": "a"}, [None], [{}], [{"institution": "INDECI"}], [{"id": ["a"]}],
+                                    [{"id": "a", "institution": ["INDECI"]}], [{"id": "a", "hazards": "lluvias"}],
+                                    [{"id": "a", "hazards": [["lluvias"]]}]])
 def test_a_broken_entry_of_the_previous_publication_never_stops_the_run(copies):
     before = _feed(avisos=_table())
     _direct(O._alert_items(before))[537]["copies"] = copies
     after = _feed(unlisted=before)
     assert set(_direct(O._alert_items(after))) == set(OFFICIAL) and B.build(after, None, None, NOW)["events"]
     assert _direct(O._alert_items(after))[537]["copies"] == []
+
+
+def test_a_good_message_of_the_previous_publication_is_kept_whole():
+    before = _feed(avisos=_table())
+    kept = [r.get("copies") for r in (_direct(O._alert_items(f))[533] for f in (before, _feed(unlisted=before)))]
+    assert kept[0] == kept[1] and len(kept[0]) == 2 and all(c["hazards"] for c in kept[0])
 
 
 def test_a_previous_entry_without_dates_is_not_kept_because_nobody_knows_when_it_ends():
@@ -660,6 +687,12 @@ def test_a_warning_with_impossible_dates_stays_whatever_a_message_says(coen):
     news = [{**_message(), "feed": "indeci-coen", "title": f"Aviso meteorológico N° 537 del SENAMHI: {coen}"}] if coen else []
     red = _direct(SF.alerts(news, NOW, broken))[537]
     assert (red["valid"], red["phaseAtPublication"], "copies" in red) == (None, "vigente", False)
+    # Mientras la lista lo tenga por vigente, lo está: el boletín y el mapa lo leen con las mismas horas.
+    later = NOW + timedelta(days=3)
+    red = _direct(SF.alerts(news, later, broken))[537]
+    assert [red["phaseAtPublication"], B.phase(red, later), B.phase(red, later + timedelta(hours=26))] == ["vigente", "vigente", "vencida"]
+    gone = Table([replace(broken.avisos[0], current=None)])  # la página no dice si sigue vigente: un día desde que se emitió
+    assert 537 not in _direct(SF.alerts(news, later, gone))
 
 
 def test_an_entry_without_a_number_never_takes_in_other_messages():

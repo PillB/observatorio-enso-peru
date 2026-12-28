@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.location ||= { hash: '', pathname: '/', origin: 'http://x' };
-const { alMomento, faltaParaCambio, segWhen, segExpired, evLevel, emptyText, expiredNote, tieNote, joinEs } = await import('../../../public/assets/js/boletin.js');
+const { expiredSince, alMomento, faltaParaCambio, segWhen, segExpired, evLevel, emptyText, expiredNote, tieNote, joinEs } = await import('../../../public/assets/js/boletin.js');
 
 const T = (h) => Date.parse(`2026-12-${h}Z`);
 const seg = (code, rank, position, more = {}) => ({ code, rank, position, now: true, until: null, ...more });
@@ -98,4 +98,9 @@ test('«e» ante el sonido i', () => {
   assert.equal(joinEs(['agua', 'hielo']), 'agua y hielo');
   assert.equal(joinEs(['Ica', 'Lima']), 'Ica y Lima');
   assert.equal(joinEs(['Ica']), 'Ica');
+});
+
+test('un aviso cancelado o reemplazado no cuenta como vencido', () => {
+  const events = ['vigente', 'cancelado', 'reemplazado'].map((phase) => ({ phase, until: '2026-12-26T04:59:59Z' }));
+  assert.deepEqual(expiredSince({ events }, T('27T00:00:00')).map((e) => e.phase), ['vigente']);
 });
