@@ -164,6 +164,16 @@ def test_la_regla_de_medicinas_acierta_en_lo_etiquetado_a_mano():
     assert len(buenas) == sum(e["falta"] for e in ETIQUETAS)
 
 
+@pytest.mark.parametrize("titulo", [
+    "Pacientes sin atención por falta de medicamentos en hospital de Loreto",
+    "Hospital sin insumos por problemas de abastecimiento de medicamentos",
+    "Hospital no presenta atención completa por falta de medicamentos",
+    "Hospital de Puno sin medicamentos ante problemas de abastecimiento de medicamentos",
+])
+def test_negar_la_atencion_no_es_negar_el_faltante(titulo):
+    assert ext_contraloria.falta_medicina(titulo, "")
+
+
 @pytest.mark.parametrize("frase, falta", [
     ("verificó el adecuado abastecimiento de medicamentos", False),
     ("destacó el abastecimiento oportuno de medicinas", False),

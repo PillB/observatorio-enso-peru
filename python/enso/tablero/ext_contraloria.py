@@ -30,9 +30,10 @@ _QUE = r"(?:medicamentos?|medicinas?|vacunas?|farmaceuticos|pruebas rapidas|reac
 #: «Abastecimiento» solo dice que falta algo si lo acompaña un problema: una visita también puede hallarlo adecuado.
 _MAL = r"(?:problemas?|deficiencias?|deficiente|dificultades|restricciones|limitaciones|limitado|insuficiente|inadecuado|retrasos?|demoras?|sin|no)"
 _FALTA = re.compile(rf"\b(?:desabastecimiento|{_MAL}(?: \w+){{0,4}} abastecimiento|falta|carecen?|stock insuficiente)\b[^.;]{{0,60}}\b{_QUE}\b")
-#: Lo que la visita no encontró: «sin problemas de abastecimiento», «no halló deficiencias en el abastecimiento».
+#: Lo que la visita no encontró: «sin problemas de abastecimiento», «no halló deficiencias en el abastecimiento». «Sin atención por falta de
+#: medicamentos» niega la atención, no la falta.
 _NIEGA = re.compile(r"\b(?:sin|no (?:se )?(?:encontr|hall|advirti|identific|detect|evidenci|registr|report|present|hay|hubo|exist)\w*)"
-                    r"(?: \w+){0,2}? (?:problemas?|deficiencias?|dificultades|restricciones|limitaciones|retrasos?|demoras?|desabastecimiento|falta)\b"
+                    r"(?: (?!(?:por|ante|debido|causa|tras|y|e|pero)\b)\w+){0,2}? (?:problemas?|deficiencias?|dificultades|restricciones|limitaciones|retrasos?|demoras?|desabastecimiento|falta)\b"
                     r"(?:(?: \w+){0,4} abastecimiento)?")
 _SALUD = re.compile(r"\b(?:hospital\w*|centros? de salud|puestos? de salud|establecimientos? de salud|essalud|red de salud)\b")
 _LUGAR = re.compile(r"^\s*([^.–-]{3,30}?)\s*\.?\s*[–-]")

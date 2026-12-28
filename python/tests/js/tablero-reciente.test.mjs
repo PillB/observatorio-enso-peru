@@ -139,6 +139,19 @@ test('si solo queda información antigua, la fila lo dice y no la muestra como d
   assert.match(f.texto, /en su detalle/); // «Lo que viene» solo muestra algunos
 });
 
+test('si además no respondió la fuente de hoy, la fila dice la falla y no «Antiguo»', () => {
+  const caida = i('defensoria-notas:PE', 'social', PE, null, null, { fuente: 'a', estado: 'sin_dato', motivo: 'Defensoría: no respondió' });
+  const f = fila(docs(OCTUBRE, caida), 'social');
+  assert.notEqual(f.palabra, 'Antiguo');
+  assert.match(f.texto, /no respondió/);
+});
+
+test('dos rojos juntos llevan la hora del leído hace más tiempo, en la fila y en la cinta', () => {
+  const rio = (id, donde, hora) => i(`rio:${id}`, 'rios', donde, 5, hora, { fuente: 'a', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const d = docs(rio('20', dep('20', 'Piura'), '2026-12-25T01:00:00Z'), rio('24', TUMBES, '2026-12-25T20:00:00Z'));
+  assert.deepEqual([fila(d, 'rios').hora, alertasRojas(afuera(d, AHORA))[0].hora], ['2026-12-25T01:00:00Z', '2026-12-25T01:00:00Z']);
+});
+
 test('salud tiene 21 días, como su boletín, y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
   const hace = (dias) => new Date(AHORA - dias * 86400e3).toISOString();
   const antiguo = (dimension, dias) => fila(docs(i('x:PE', dimension, PE, 5, hace(dias))), dimension).antiguos.length === 1;

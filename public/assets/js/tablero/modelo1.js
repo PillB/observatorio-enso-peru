@@ -121,7 +121,7 @@ function conNivel(lista) {
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const texto = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista);
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masNuevo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masViejo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
 }
 
 /** Un reporte oficial antes que un recuento de notas de prensa, y lo que ya pasó antes que lo que un modelo prevé: 7 vías
@@ -323,9 +323,10 @@ function protestas(lista) {
   return { chip: 'conteo', palabra: suya ? 'Nuevo' : 'Otro motivo', texto, hora: ultima.datosHasta, ocurre: Boolean(suya), calma: !suya };
 }
 
-/** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
+/** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. Si además falta una fuente de hoy, la
+ * fila dice eso: «Antiguo» se leería como que no pasó nada. */
 function soloAntiguo(lista, antiguos) {
-  if (!antiguos.length || lista.some((i) => i.estado === 'atrasado')) return null;
+  if (!antiguos.length || lista.some((i) => !vivo(i))) return null;
   return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en su detalle, como agravante', hora: masNuevo(antiguos) };
 }
 
@@ -452,7 +453,7 @@ function avisosDe(f) {
     grupos.set(clave, { ...o, peores: [...(grupos.get(clave)?.peores || []), i] });
   }
   return [...grupos.values()].map(({ peores, ...o }) => ({ tema: f.id, titulo: f.titulo, ...o,
-    texto: [lugares(peores, f.lista), numero({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masNuevo(peores) }));
+    texto: [lugares(peores, f.lista), numero({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masViejo(peores) }));
 }
 
 /** Los cortes imprevistos en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
