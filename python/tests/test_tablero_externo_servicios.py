@@ -106,6 +106,30 @@ def test_un_tramo_que_volvio_a_la_normalidad_no_cuenta():
     assert not any(h["familia"] == "tramo" for h in hechos)
 
 
+def _con_totales(cerradas: int, restringidas: int) -> bytes:
+    """El libro con esos totales en su resumen y todos sus tramos ya en «TRÁNSITO NORMAL»."""
+    def cambia(nombre: str, t: str) -> str:
+        t = t.replace("TRÁNSITO RESTRINGIDO", "TRÁNSITO NORMAL").replace("TRÁNSITO INTERRUMPIDO", "TRÁNSITO NORMAL")
+        for de, a in ((7, cerradas), (119, restringidas)):
+            t = re.sub(rf'(<c r="[GH]\d+" s="\d+">(?:<f>.*?</f>)?)<v>{de}</v>', rf"\g<1><v>{a}</v>", t) if "sheet1" in nombre else t
+        return t
+    return _libro(cambia)
+
+
+def test_un_libro_sin_tramos_exige_un_resumen_en_cero():
+    """La fila de diferencia que se tolera entre dos conteos no vale para decir que no hay ninguna vía afectada."""
+    assert ext_mtc.lee_libro(_con_totales(0, 0))[0]["PE"] == [0, 0]
+    for cerradas, restringidas in ((1, 0), (0, 1)):
+        with pytest.raises(FuenteCaida, match="no coinciden con su resumen"):
+            ext_mtc.lee_libro(_con_totales(cerradas, restringidas))
+
+
+@pytest.mark.parametrize("pais, resumen, cuadra", [
+    ([1, 0], [0, 0], False), ([0, 0], [0, 1], False), ([0, 0], [0, 0], True), ([1, 0], [1, 1], True), ([1, 0], [1, 2], False), ([1, 0], [1], False)])
+def test_cuando_cuadra_un_conteo_con_el_resumen_del_mtc(pais, resumen, cuadra):
+    assert ext_mtc._cuadra(pais, resumen, 1) is cuadra
+
+
 @pytest.mark.parametrize("pagina, ahora, porque", [(b"<html>", AHORA, "ya no enlaza"), (PAGINA, "2026-12-24T04:00:00Z", "futura")])
 def test_una_pagina_del_mtc_que_no_sirve(pagina, ahora, porque):
     with pytest.raises(FuenteCaida, match=porque):

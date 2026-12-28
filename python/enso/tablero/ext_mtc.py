@@ -176,6 +176,12 @@ def _resumen_de(cuerpo: bytes) -> list[int]:
         raise FuenteCaida(f"el libro del reporte cambió de forma ({str(exc)[:80]})") from exc
 
 
+def _cuadra(pais: list[int], resumen: list[int], tolera: int) -> bool:
+    """¿Los tramos contados son los del resumen, con ``tolera`` de diferencia? «Ningún tramo» tienen que decirlo los dos."""
+    margen = tolera if any(pais) and any(resumen) else 0
+    return len(resumen) == 2 and abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) <= margen
+
+
 def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
     """(tramos por departamento, hechos uno por uno)."""
     try:
@@ -185,7 +191,7 @@ def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
     except (FormatChanged, KeyError) as exc:
         raise FuenteCaida(f"el libro del reporte cambió de forma ({str(exc)[:80]})") from exc
     pais = [sum(t[n] for t in tramos.values()) for n in (0, 1)]
-    if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > TOLERA:
+    if not _cuadra(pais, resumen, TOLERA):
         raise FuenteCaida(f"los tramos ({pais[0]} interrumpidos, {pais[1]} restringidos) no coinciden con su resumen {resumen}")
     return tramos | {"PE": pais}, hechos
 
@@ -256,8 +262,7 @@ def _comprobada(ctx: Contexto, suyo: dict, guardado: Optional[dict]) -> dict:
     mismo = guardado and (guardado["url"], _cuando(guardado)) == (suyo["url"], _cuando(suyo)) and "resumen" in guardado
     resumen = guardado["resumen"] if mismo else _resumen_de(ctx.pedir("mtc-resumen.xlsx", suyo["url"]))
     pais = suyo["tramos"]["PE"]
-    tolera = TOLERA_TABLA if any(pais) and any(resumen) else 0  # «ningún tramo» tienen que decirlo los dos
-    if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > tolera:
+    if not _cuadra(pais, resumen, TOLERA_TABLA):
         raise FuenteCaida(f"trae {pais[0]} interrumpidos y {pais[1]} restringidos, y el resumen del MTC dice {resumen}")
     if guardado:
         _desde_que_cambio(suyo["hechos"], guardado["hechos"], date.fromisoformat(suyo["dia"]), propia=True)
