@@ -221,7 +221,7 @@ se piden solo al abrir un detalle. Funciones: `alertDistricts`, `alertUnits` y `
 |---|---|
 | A · Semáforo por departamento | Departamentos coloreados por el nivel más alto; número de avisos activos |
 | B · Pulsos por lugar | Un círculo por distrito, provincia o departamento con avisos; late solo un aviso rojo vigente |
-| C · Panel | Mapa, matriz nivel × momento (cada celda filtra) y ranking de departamentos |
+| C · Panel | Mapa, matriz nivel × momento (cada celda filtra) y los diez primeros departamentos por su nivel más alto, con cuántos hay en total y dónde están los demás |
 | D · Cronología | Mapa y línea de tiempo de la vigencia de cada aviso, de ayer a cuatro días adelante |
 
 La versión (y la vista: resumen o detalle) de una primera visita se sortea: al azar mientras no haya una ganadora y,

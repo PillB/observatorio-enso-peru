@@ -118,6 +118,14 @@ def test_collect_status_and_clusters():
     assert [l["url"] for l in g["links"]] == ["https://otro.pe/x", "https://medio.pe/a"]
 
 
+def test_una_noticia_de_muchos_lugares_los_lleva_todos():
+    """Llevaba seis, y la tarjeta contaba sobre esos seis: «y 3 más» en un aviso de oleaje para once puertos."""
+    found, _, _ = _collect({"gestion": ATOM})
+    found[0]["places"] = [{"code": f"20{i:02d}", "name": f"Lugar {i}", "level": "provincia"} for i in range(11)]
+    (g,) = N.cluster(found, NOW)
+    assert [p["code"] for p in g["places"]] == [p["code"] for p in found[0]["places"]]
+
+
 def test_collect_isolates_bad_feeds_and_slow_hosts():
     """Un feed que explota no tumba a los demás; un servidor caído no se reintenta feed por feed."""
     feeds = [N.Feed("a1", "A1", "peru", "https://a.pe/1"), N.Feed("a2", "A2", "peru", "https://a.pe/2"),

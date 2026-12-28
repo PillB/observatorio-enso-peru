@@ -153,15 +153,15 @@
   </g>
   <g class="ar-edge" id="a3-e-2" data-edge="2" data-from="build" data-to="colleague" tabindex="0">
     <title>2. build.mjs → dist/ → n8n operator (colleague): dist/ workflows. Nodes are regenerated with build.mjs: a change is re-imported, not edited in n8n.</title>
-    <path class="ar-e ar-e-human" d="M186 545.4 L186 575.4" stroke-dasharray="8 3 2 3" marker-end="url(#a3-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="186" cy="560.4" r="9"/>
-    <text class="ar-t" x="186" y="564.2" font-size="10.5" text-anchor="middle">2</text>
+    <path class="ar-e ar-e-human" d="M186 575.8 L186 605.8" stroke-dasharray="8 3 2 3" marker-end="url(#a3-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="186" cy="590.8" r="9"/>
+    <text class="ar-t" x="186" y="594.6" font-size="10.5" text-anchor="middle">2</text>
   </g>
   <g class="ar-edge" id="a3-e-3" data-edge="3" data-from="colleague" data-to="schedule" tabindex="0">
     <title>3. n8n operator (colleague) → Trigger and settings: imports, credential and activates. Picks the “GitHub ENSO (n8n)” credential on each node that talks to GitHub and activates the workflow.</title>
-    <path class="ar-e ar-e-human" d="M326 642 L372 642 Q378 642 378 636 L378 294 Q378 288 384 288 L402 288" stroke-dasharray="8 3 2 3" marker-end="url(#a3-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="378" cy="465" r="9"/>
-    <text class="ar-t" x="378" y="468.8" font-size="10.5" text-anchor="middle">3</text>
+    <path class="ar-e ar-e-human" d="M326 672 L372 672 Q378 672 378 666 L378 294 Q378 288 384 288 L402 288" stroke-dasharray="8 3 2 3" marker-end="url(#a3-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="378" cy="480" r="9"/>
+    <text class="ar-t" x="378" y="483.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="a3-e-4" data-edge="4" data-from="schedule" data-to="read" tabindex="0">
     <title>4. Trigger and settings → Read registry and previous copy: 22:50 Lima. Runs every night, whether Actions failed or not: the copy is ready when the 23:37 run looks for it.</title>
@@ -248,33 +248,35 @@
     <text class="ar-chip-t" x="131.1" y="354.7" font-size="10">Node 22</text>
   </g>
   <g class="ar-node-g" id="a3-n-build" data-node="build">
-    <title>build.mjs → dist/. Builds the 7 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API. Technology: node --test, n8n en Docker.</title>
-    <rect class="ar-node ar-g-operations" x="46" y="400.7" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-operations" x="46" y="408.7" width="4" height="128.7" rx="2"/>
+    <title>build.mjs → dist/. Builds the 7 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API. Separately it builds a proposal that is not active: Osinergmin&#x27;s power cuts. Technology: node --test, n8n en Docker.</title>
+    <rect class="ar-node ar-g-operations" x="46" y="400.7" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-operations" x="46" y="408.7" width="4" height="159.1" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="58" y="410.7" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(61 413.7)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
     <text class="ar-t" x="96" y="430.2" font-size="12.5">build.mjs → dist/</text>
     <text class="ar-s" x="58" y="462.2" font-size="11">Builds the 7 importable workflows and</text>
     <text class="ar-s" x="58" y="477.3" font-size="11">embeds a registry copy. n8n.yml checks that</text>
     <text class="ar-s" x="58" y="492.5" font-size="11">dist/ matches the code and tests them on real</text>
-    <text class="ar-s" x="58" y="507.7" font-size="11">n8n with a fake GitHub API.</text>
-    <rect class="ar-chip" x="58" y="517.4" width="66.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="64" y="529.4" font-size="10">node --test</text>
-    <rect class="ar-chip" x="129.6" y="517.4" width="85.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="135.6" y="529.4" font-size="10">n8n en Docker</text>
+    <text class="ar-s" x="58" y="507.7" font-size="11">n8n with a fake GitHub API. Separately it</text>
+    <text class="ar-s" x="58" y="522.9" font-size="11">builds a proposal that is not active:</text>
+    <text class="ar-s" x="58" y="538" font-size="11">Osinergmin&#x27;s power cuts.</text>
+    <rect class="ar-chip" x="58" y="547.8" width="66.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="559.8" font-size="10">node --test</text>
+    <rect class="ar-chip" x="129.6" y="547.8" width="85.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="135.6" y="559.8" font-size="10">n8n en Docker</text>
   </g>
   <g class="ar-node-g" id="a3-n-colleague" data-node="colleague">
     <title>n8n operator (colleague). Imports the dist/ workflows, picks the GitHub credential (fine-grained token, Contents read and write, 1 year) and activates the scheduled ones; may give them an Error workflow that sends an email.</title>
-    <rect class="ar-node ar-g-people" x="46" y="575.4" width="280" height="135.9" rx="8"/>
-    <rect class="ar-f-people" x="46" y="583.4" width="4" height="119.9" rx="2"/>
-    <rect class="ar-tile ar-f-people" x="58" y="585.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-people" transform="translate(61 588.4)"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
-    <text class="ar-t" x="96" y="604.9" font-size="12.5">n8n operator (colleague)</text>
-    <text class="ar-s" x="58" y="636.9" font-size="11">Imports the dist/ workflows, picks the GitHub</text>
-    <text class="ar-s" x="58" y="652" font-size="11">credential (fine-grained token, Contents read</text>
-    <text class="ar-s" x="58" y="667.2" font-size="11">and write, 1 year) and activates the</text>
-    <text class="ar-s" x="58" y="682.4" font-size="11">scheduled ones; may give them an Error</text>
-    <text class="ar-s" x="58" y="697.6" font-size="11">workflow that sends an email.</text>
+    <rect class="ar-node ar-g-people" x="46" y="605.8" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-people" x="46" y="613.8" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="58" y="615.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(61 618.8)"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
+    <text class="ar-t" x="96" y="635.3" font-size="12.5">n8n operator (colleague)</text>
+    <text class="ar-s" x="58" y="667.2" font-size="11">Imports the dist/ workflows, picks the GitHub</text>
+    <text class="ar-s" x="58" y="682.4" font-size="11">credential (fine-grained token, Contents read</text>
+    <text class="ar-s" x="58" y="697.6" font-size="11">and write, 1 year) and activates the</text>
+    <text class="ar-s" x="58" y="712.8" font-size="11">scheduled ones; may give them an Error</text>
+    <text class="ar-s" x="58" y="727.9" font-size="11">workflow that sends an email.</text>
   </g>
   <g class="ar-node-g" id="a3-n-schedule" data-node="schedule">
     <title>Trigger and settings. cron 50 22 * * * in the America/Lima zone, or “Run by hand”. Settings: repository, data-n8n branch, 72 h carry and 8 MB per file. Technology: Schedule Trigger, Set.</title>

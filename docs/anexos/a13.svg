@@ -156,9 +156,9 @@
   </g>
   <g class="ar-edge" id="a13-e-3" data-edge="3" data-from="ediciones" data-to="json" tabindex="0">
     <title>3. Ediciones y reglas de aviso → boletin.json: edición nueva o sin cambios. Sin cambios, la edición sigue igual («sin cambios desde …»); sin el anterior legible, serie nueva N° 1 (boletin-sin-anterior).</title>
-    <path class="ar-e ar-e-data" d="M326 690 L372 690 Q378 690 378 684 L378 276 Q378 270 384 270 L402 270" marker-end="url(#a13-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="480" r="9"/>
-    <text class="ar-t" x="378" y="483.8" font-size="10.5" text-anchor="middle">3</text>
+    <path class="ar-e ar-e-data" d="M326 702 L372 702 Q378 702 378 696 L378 276 Q378 270 384 270 L402 270" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="486" r="9"/>
+    <text class="ar-t" x="378" y="489.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="a13-e-4" data-edge="4" data-from="json" data-to="derivados" tabindex="0">
     <title>4. boletin.json → Correo, imagen, Atom y CSV: mismo contenido.</title>
@@ -168,9 +168,9 @@
   </g>
   <g class="ar-edge" id="a13-e-5" data-edge="5" data-from="json" data-to="pestana" tabindex="0">
     <title>5. boletin.json → Pestaña Boletín: lo presenta.</title>
-    <path class="ar-e ar-e-data" d="M682 306 L702 306 Q708 306 708 312 L708 648 Q708 654 702 654 L682 654" marker-end="url(#a13-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="480" r="9"/>
-    <text class="ar-t" x="708" y="483.8" font-size="10.5" text-anchor="middle">5</text>
+    <path class="ar-e ar-e-data" d="M682 306 L702 306 Q708 306 708 312 L708 660 Q708 666 702 666 L682 666" marker-end="url(#a13-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="486" r="9"/>
+    <text class="ar-t" x="708" y="489.8" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a13-e-6" data-edge="6" data-from="form" data-to="api" tabindex="0">
     <title>6. Quien se suscribe → /api/boletin/*: pide suscribirse.</title>
@@ -261,9 +261,9 @@
     <text class="ar-chip-t" x="182.9" y="550.3" font-size="10">plazos.py</text>
   </g>
   <g class="ar-node-g" id="a13-n-ediciones" data-node="ediciones">
-    <title>Ediciones y reglas de aviso. Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments). Tecnología: diff, RULES.</title>
-    <rect class="ar-node ar-g-pipeline" x="46" y="596.3" width="280" height="190.3" rx="8"/>
-    <rect class="ar-f-pipeline" x="46" y="604.3" width="4" height="174.3" rx="2"/>
+    <title>Ediciones y reglas de aviso. Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Cada aviso nuevo dice por qué canal se supo. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments). Tecnología: diff, RULES.</title>
+    <rect class="ar-node ar-g-pipeline" x="46" y="596.3" width="280" height="205.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="46" y="604.3" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="58" y="606.3" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(61 609.3)"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 8v4.5l3 2"/></g>
     <text class="ar-t" x="96" y="625.8" font-size="12.5">Ediciones y reglas de aviso</text>
@@ -271,13 +271,14 @@
     <text class="ar-s" x="58" y="672.9" font-size="11">departamento-sube, aviso-sube,</text>
     <text class="ar-s" x="58" y="688.1" font-size="11">aviso-empieza, enfen-estado y</text>
     <text class="ar-s" x="58" y="703.3" font-size="11">aviso-cancelado son inmediatos; lo demás va</text>
-    <text class="ar-s" x="58" y="718.5" font-size="11">al resumen; duplicado, nada. Guarda las</text>
-    <text class="ar-s" x="58" y="733.7" font-size="11">últimas 14 ediciones y una línea por aviso</text>
-    <text class="ar-s" x="58" y="748.8" font-size="11">(fold_departments).</text>
-    <rect class="ar-chip" x="58" y="758.6" width="28.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="64" y="770.6" font-size="10">diff</text>
-    <rect class="ar-chip" x="91.2" y="758.6" width="44.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="97.2" y="770.6" font-size="10">RULES</text>
+    <text class="ar-s" x="58" y="718.5" font-size="11">al resumen; duplicado, nada. Cada aviso</text>
+    <text class="ar-s" x="58" y="733.7" font-size="11">nuevo dice por qué canal se supo. Guarda las</text>
+    <text class="ar-s" x="58" y="748.8" font-size="11">últimas 14 ediciones y una línea por aviso</text>
+    <text class="ar-s" x="58" y="764" font-size="11">(fold_departments).</text>
+    <rect class="ar-chip" x="58" y="773.8" width="28.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="785.8" font-size="10">diff</text>
+    <rect class="ar-chip" x="91.2" y="773.8" width="44.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="97.2" y="785.8" font-size="10">RULES</text>
   </g>
   <g class="ar-node-g" id="a13-n-json" data-node="json">
     <title>boletin.json. Segmentos por departamento, eventos, ENFEN, cambios con su regla, ediciones recientes, el correo y el texto para WhatsApp, y los momentos: cómo queda el boletín en cada instante de las próximas 72 h en que cambia un nivel. Esquema enso-boletin/1.</title>
@@ -294,9 +295,9 @@
     <text class="ar-s" x="414" y="332.3" font-size="11">cambia un nivel. Esquema enso-boletin/1.</text>
   </g>
   <g class="ar-node-g" id="a13-n-derivados" data-node="derivados">
-    <title>Correo, imagen, Atom y CSV. boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV. Tecnología: boletin_img.py.</title>
-    <rect class="ar-node ar-g-publication" x="402" y="376.1" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-publication" x="402" y="384.1" width="4" height="143.9" rx="2"/>
+    <title>Correo, imagen, Atom y CSV. boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV. Lo que no cabe se cuenta: «y 16 más». Tecnología: boletin_img.py.</title>
+    <rect class="ar-node ar-g-publication" x="402" y="376.1" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-publication" x="402" y="384.1" width="4" height="159.1" rx="2"/>
     <rect class="ar-tile ar-f-publication" x="414" y="386.1" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-publication" transform="translate(417 389.1)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/></g>
     <text class="ar-t" x="452" y="405.6" font-size="12.5">Correo, imagen, Atom y CSV</text>
@@ -304,26 +305,27 @@
     <text class="ar-s" x="414" y="452.7" font-size="11">modo oscuro, muy por debajo de los 102 KB</text>
     <text class="ar-s" x="414" y="467.9" font-size="11">que Gmail corta), boletin.png 1200 × 630 y</text>
     <text class="ar-s" x="414" y="483.1" font-size="11">boletin-compartir.html con Open Graph,</text>
-    <text class="ar-s" x="414" y="498.2" font-size="11">boletin.xml (Atom) y dos CSV.</text>
-    <rect class="ar-chip" x="414" y="508" width="85.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="520" font-size="10">boletin_img.py</text>
+    <text class="ar-s" x="414" y="498.2" font-size="11">boletin.xml (Atom) y dos CSV. Lo que no cabe</text>
+    <text class="ar-s" x="414" y="513.4" font-size="11">se cuenta: «y 16 más».</text>
+    <rect class="ar-chip" x="414" y="523.2" width="85.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="535.2" font-size="10">boletin_img.py</text>
   </g>
   <g class="ar-node-g" id="a13-n-pestana" data-node="pestana">
     <title>Pestaña Boletín. #/boletin: tres formas (mapa, mosaico y ficha) sorteadas (experimento boletin), una hoja A4 al imprimir y compartir por WhatsApp. No calcula nada: presenta el JSON, con el último momento que ya pasó (alMomento). Tecnología: boletin.js.</title>
-    <rect class="ar-node ar-g-site" x="402" y="566" width="280" height="175.1" rx="8"/>
-    <rect class="ar-f-site" x="402" y="574" width="4" height="159.1" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="414" y="576" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(417 579)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
-    <text class="ar-t" x="452" y="595.5" font-size="12.5">Pestaña Boletín</text>
-    <text class="ar-s" x="414" y="627.4" font-size="11">#/boletin: tres formas (mapa, mosaico y</text>
-    <text class="ar-s" x="414" y="642.6" font-size="11">ficha) sorteadas (experimento boletin), una</text>
-    <text class="ar-s" x="414" y="657.8" font-size="11">hoja A4 al imprimir y compartir por</text>
-    <text class="ar-s" x="414" y="672.9" font-size="11">WhatsApp. No calcula nada: presenta el JSON,</text>
-    <text class="ar-s" x="414" y="688.1" font-size="11">con el último momento que ya pasó</text>
-    <text class="ar-s" x="414" y="703.3" font-size="11">(alMomento).</text>
-    <rect class="ar-chip" x="414" y="713.1" width="57.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="725.1" font-size="10">boletin.js</text>
-    <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="646.6" y="573" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="585.5" font-size="10.5" text-anchor="middle">A9</text></a>
+    <rect class="ar-node ar-g-site" x="402" y="581.2" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="402" y="589.2" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="414" y="591.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(417 594.2)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
+    <text class="ar-t" x="452" y="610.7" font-size="12.5">Pestaña Boletín</text>
+    <text class="ar-s" x="414" y="642.6" font-size="11">#/boletin: tres formas (mapa, mosaico y</text>
+    <text class="ar-s" x="414" y="657.8" font-size="11">ficha) sorteadas (experimento boletin), una</text>
+    <text class="ar-s" x="414" y="672.9" font-size="11">hoja A4 al imprimir y compartir por</text>
+    <text class="ar-s" x="414" y="688.1" font-size="11">WhatsApp. No calcula nada: presenta el JSON,</text>
+    <text class="ar-s" x="414" y="703.3" font-size="11">con el último momento que ya pasó</text>
+    <text class="ar-s" x="414" y="718.5" font-size="11">(alMomento).</text>
+    <rect class="ar-chip" x="414" y="728.2" width="57.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="740.2" font-size="10">boletin.js</text>
+    <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="646.6" y="588.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="600.7" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="a13-n-form" data-node="form">
     <title>Quien se suscribe. Correo, frecuencia (todo, importantes, diario o semanal) y, si quiere, departamentos; acepta el aviso de privacidad (Ley 29733).</title>

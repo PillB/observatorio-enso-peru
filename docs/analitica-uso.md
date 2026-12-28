@@ -77,7 +77,20 @@ El Tablero estratégico (`/tablero/`) es otra página y no manda esta medición.
 - No se usa ningún servicio de terceros: la página solo puede conectarse a
   su propio origen (`connect-src 'self'`).
 - Con «No rastrear», Global Privacy Control o la casilla **No participar en
-  la medición** del selector no se manda nada.
+  la medición** del selector no se manda nada. Al desmarcarla se vuelve a medir
+  desde la siguiente carga de la página: lo que se hizo mientras valía el «no»,
+  también en otra pestaña abierta, no se manda, y esas visitas no entran en la
+  cuenta de cuántas van. La versión que se eligió entonces sí se cuenta
+  después, como la de cualquiera que la usa.
+- Un navegador que no deja guardar (los datos de sitios bloqueados, o sin
+  espacio) tampoco se mide: quien dijera que no tendría que repetirlo en cada
+  visita, y cada visita contaría como la primera de otra persona. Por eso los
+  números de abajo son solo de navegadores que sí guardan. El selector lo dice
+  bajo la casilla, y ahí se ve siempre la primera versión, sin sorteo.
+- Una ventana privada, o un navegador que borra los datos al cerrarse, sí
+  guarda mientras está abierto: se mide, cada visita cuenta como la primera de
+  alguien y el «no» se olvida al cerrar. Desde la página no se distingue de
+  una primera visita.
 - El servidor solo acepta envíos del propio sitio, valida cada campo contra
   listas cerradas (un texto que no está en la lista no se guarda), limita los
   segundos por pestaña y envío a 1800 y las filas por día a 30 000.

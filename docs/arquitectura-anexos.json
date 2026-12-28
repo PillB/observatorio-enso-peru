@@ -1077,12 +1077,13 @@
      "group": "operations",
      "name_es": "build.mjs → dist/",
      "name_en": "build.mjs → dist/",
-     "what_es": "Arma los 7 flujos importables e incluye una copia del registro. n8n.yml comprueba que dist/ coincide con el código y los prueba en n8n real con una API de GitHub falsa.",
-     "what_en": "Builds the 7 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API.",
+     "what_es": "Arma los 7 flujos importables e incluye una copia del registro. n8n.yml comprueba que dist/ coincide con el código y los prueba en n8n real con una API de GitHub falsa. Aparte arma una propuesta que no está activa: los cortes de luz de Osinergmin.",
+     "what_en": "Builds the 7 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API. Separately it builds a proposal that is not active: Osinergmin's power cuts.",
      "tech": [
       "node --test",
       "n8n en Docker"
-     ]
+     ],
+     "evidence": "n8n/build.mjs (WORKFLOWS, PROPOSALS); n8n/cortes-luz/README.md"
     },
     {
      "id": "colleague",
@@ -5633,8 +5634,8 @@
      "group": "pipeline",
      "name_es": "Ediciones y reglas de aviso",
      "name_en": "Editions and alert rules",
-     "what_es": "Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments).",
-     "what_en": "Compares with the previous bulletin: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado and aviso-cancelado are immediate; the rest go to the digest; duplicates, nothing. It keeps the last 14 editions and one line per warning (fold_departments).",
+     "what_es": "Compara con el boletín anterior: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado y aviso-cancelado son inmediatos; lo demás va al resumen; duplicado, nada. Cada aviso nuevo dice por qué canal se supo. Guarda las últimas 14 ediciones y una línea por aviso (fold_departments).",
+     "what_en": "Compares with the previous bulletin: aviso-nuevo, departamento-sube, aviso-sube, aviso-empieza, enfen-estado and aviso-cancelado are immediate; the rest go to the digest; duplicates, nothing. Each new warning says through which channel it was learned. It keeps the last 14 editions and one line per warning (fold_departments).",
      "tech": [
       "diff",
       "RULES"
@@ -5657,8 +5658,8 @@
      "group": "publication",
      "name_es": "Correo, imagen, Atom y CSV",
      "name_en": "Email, image, Atom and CSV",
-     "what_es": "boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV.",
-     "what_en": "boletin-correo.html (one 600 px column, dark mode, well under the 102 KB Gmail clips), boletin.png 1200 × 630 and boletin-compartir.html with Open Graph, boletin.xml (Atom) and two CSVs.",
+     "what_es": "boletin-correo.html (una columna de 600 px, modo oscuro, muy por debajo de los 102 KB que Gmail corta), boletin.png 1200 × 630 y boletin-compartir.html con Open Graph, boletin.xml (Atom) y dos CSV. Lo que no cabe se cuenta: «y 16 más».",
+     "what_en": "boletin-correo.html (one 600 px column, dark mode, well under the 102 KB Gmail clips), boletin.png 1200 × 630 and boletin-compartir.html with Open Graph, boletin.xml (Atom) and two CSVs. What does not fit is counted: «y 16 más» (and 16 more).",
      "tech": [
       "boletin_img.py"
      ]

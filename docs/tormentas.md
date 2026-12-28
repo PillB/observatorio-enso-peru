@@ -273,8 +273,11 @@ Alternativas: una cuenta con la lista en el servidor; o un correo con cada alert
 1. Quien cierra la página no recibe nada. Trade-off T35.
 2. Un nombre copiado de OpenStreetMap podría traer código o una fórmula. Fixed: se escribe como texto y se le quitan los signos con que empieza una fórmula.
 3. Buscar en un servicio ajeno diría qué lugares le importan a cada quien. Fixed: la búsqueda ocurre en el navegador.
-4. En una computadora compartida otro vería la lista. Fixed: «Borrar todos» y descargar en CSV.
-5. OpenStreetMap no tiene todos los negocios. Fixed: se puede tocar el mapa o cargar un CSV.
+4. En una computadora compartida otro vería la lista. Fixed: «Borrar todos» y descargar en CSV. «Borrar todos» deja el porcentaje y los minutos que la persona eligió: son de la página, no de un lugar.
+5. OpenStreetMap no tiene todos los negocios. Fixed: se puede tocar el mapa o cargar un CSV. Si el archivo trae filas repetidas, sin coordenadas o más de 500 lugares, la página dice cuántas quedaron fuera y cuáles.
+6. Con dos pestañas abiertas, la segunda borraba los lugares que la primera acababa de guardar. Fixed: cada cambio se suma a lo guardado antes de escribir, también si esta pestaña tiene algo que no pudo guardar, y la otra se actualiza sola (`junta`; `test_tormentas_pagina.py`).
+7. Con los datos de sitios bloqueados o sin espacio, un lugar parecía guardado y se perdía al cerrar. Fixed: la página lo comprueba leyendo de vuelta, dice que no quedó guardado y ofrece descargarlo. «Borrar todos» también lo comprueba.
+8. Al quitar un lugar, el foco del teclado caía en el desplegable del porcentaje, y la flecha para bajar por la página cambiaba el umbral de los avisos. Fixed: pasa al «Quitar» siguiente, o a «Deshacer» si no queda ninguno.
 
 ### D5. El reloj: una Mac personal, cada 15 minutos
 
