@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from . import rios
+from .pronosticos import just_ended
 
 GROUPS = [
     ("alertas", "Alertas y reportes de peligros (últimos 7 días)"),
@@ -139,16 +140,25 @@ def _recent(news_items: list[dict], now: datetime, rivers=None) -> list[tuple[di
     return out
 
 
-def _fit(rows: list[tuple[tuple, dict]]) -> list[tuple[tuple, dict]]:
+def _awaits_next(row: tuple[tuple, dict], now: Optional[datetime]) -> bool:
+    """Un pronóstico de 24 horas recién terminado: hasta que llega el siguiente, el Boletín dice que falta (``boletin.lapsed``)."""
+    if now is None:
+        return False
+    (i, f, _), level = row
+    return just_ended(f"news-{f.id}", i["title"], level.get("valid"), now)
+
+
+def _fit(rows: list[tuple[tuple, dict]], now: Optional[datetime] = None) -> list[tuple[tuple, dict]]:
     """Las que caben (``ALERTS_MAX``): todo lo vigente, próximo o en curso y, en los lugares que queden, lo pasado más
     nuevo. Hasta el 25-12-2026 el límite contaba solo por fecha: los reportes de daños de dos días sacaron del mapa tres
     avisos rojos del SENAMHI que seguían vigentes (530, 531 y 532). También caben los que nadie pudo volver a leer
-    (``unread``, ``rios``): sin ellos, el Boletín decía que su departamento «baja a sin avisos»."""
-    keep = lambda level: level["phaseAtPublication"] in IN_FORCE or level.get("unread")  # noqa: E731
-    room = max(PAST_MIN, ALERTS_MAX - sum(1 for _, level in rows if keep(level)))
+    (``unread``, ``rios``) y los pronósticos de 24 horas que esperan el siguiente: sin ellos, el Boletín decía que su
+    departamento «baja a sin avisos»."""
+    keep = lambda r: r[1]["phaseAtPublication"] in IN_FORCE or r[1].get("unread") or _awaits_next(r, now)  # noqa: E731
+    room = max(PAST_MIN, ALERTS_MAX - sum(1 for r in rows if keep(r)))
     out = []
     for r in rows:
-        if not keep(r[1]):
+        if not keep(r):
             if room <= 0:
                 continue
             room -= 1
@@ -205,7 +215,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     rivers = rios.lecturas(feed_status)
     rows = [((i, f, when), assess(f.id, i["title"], i.get("summary") or "", when, now, avisos))
             for i, f, when in _recent(news_items, now, rivers)]
-    rows = _fit(rios.rige(rows, rivers, now))
+    rows = _fit(rios.rige(rows, rivers, now), now)
     out = [{**_alert_row(*entry, level, deps), **_other_aviso(avisos, *entry, level)} for entry, level in rows]
     hidro = hidro_levels(news_items)
     for a in out:
