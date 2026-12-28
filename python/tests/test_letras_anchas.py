@@ -43,6 +43,8 @@ def test_the_wide_font_browser_really_draws_with_dejavu(browser_letras_anchas, s
         ctx.close()
     # La letra del sitio (system-ui, y Arial más atrás en la pila) se dibuja con DejaVu Sans…
     assert ancho["system-ui"] == ancho["'DejaVu Sans'"] == ancho["sans-serif"] == ancho["Arial"], ancho
+    # …con las reglas de letra del sistema: sin ellas cada letra ocupa píxeles enteros y los altos no son los de GitHub…
+    assert ancho["'DejaVu Sans'"] % 1, ancho
     # …y las letras se leen de verdad de sus archivos: otra de la misma carpeta (de ancho fijo) mide distinto.
     assert ancho["'DejaVu Sans Mono'"] != ancho["'DejaVu Sans'"], ancho
 
