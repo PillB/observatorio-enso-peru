@@ -1,0 +1,10 @@
+# Solo lo que el Dockerfile copia: nada más del repositorio viaja a la nube.
+*
+!python/enso
+!python/tools/__init__.py
+!python/tools/equipo.py
+!python/tools/tormentas_equipo.py
+!python/tools/tormentas_nube.py
+!python/requirements*.txt
+!docs/tablero/contrato
+**/__pycache__
