@@ -7,7 +7,8 @@ ni la conexión, y el error que se publica es el mismo que el de un nombre que n
 
 Lo que no puede reconocer (T108): la dirección de internet del router de la casa, que el equipo no conoce; en una red con
 IPv4 de internet, los equipos vecinos; y, con un proxy, a dónde lleva un nombre, porque lo resuelve el proxy y aquí solo se ve
-lo que dice la URL (``_check_name``).
+lo que dice la URL (``_check_name``). Los pedidos a la API de GitHub y los de ``git`` no pasan por aquí: van siempre al mismo
+servidor, por HTTPS.
 """
 
 from __future__ import annotations
@@ -23,21 +24,27 @@ import httpx
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 #: Todas las direcciones IPv6 de internet que se reparten.
 _IPV6 = ipaddress.ip_network("2000::/3")
-#: Lo más que un proveedor suele dar a una casa (RIPE-690): cada red de adentro es un /64 de ese bloque.
-_HOME_PREFIX = 56
+#: Lo más que RIPE-690 recomienda dar a una casa (de un /56 a un /48): cada red de adentro es un /64 de ese bloque.
+_HOME_PREFIX = 48
 #: ``reach.classify`` lo cuenta como «dns».
 _NO_ADDRESS = "el nombre no tiene una dirección de internet (getaddrinfo)"
-_LOCAL_NAMES = (".localhost", ".local", ".localdomain", ".internal", ".lan", ".home.arpa")
+_LOCAL_NAMES = (".localhost", ".local", ".localdomain", ".internal", ".lan", ".home", ".home.arpa")
+
+
+def _reached(address: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
+    """A dónde lleva una dirección: de una IPv6 que lleva una IPv4 dentro, la IPv4."""
+    ip = ipaddress.ip_address(str(address).split("%", 1)[0])
+    if ip.version == 4:
+        return ip
+    return ip.ipv4_mapped or ip.sixtofour or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else ip)
 
 
 def is_public(address: str) -> bool:
     """¿Es una dirección de internet? Lo que no se entiende, no."""
     try:
-        ip = ipaddress.ip_address(str(address).split("%", 1)[0])
+        ip = _reached(address)
     except ValueError:
         return False
-    if ip.version == 6:
-        ip = ip.ipv4_mapped or ip.sixtofour or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in _NAT64 else ip)
     return ip.is_global and not ip.is_multicast and (ip.version == 4 or ip in _IPV6)
 
 
@@ -53,10 +60,11 @@ def _own_address(address: str) -> str:
 
 def _is_near(address: str) -> bool:
     """Una dirección de internet que es de este equipo o, en IPv6, de su misma casa."""
-    own = _own_address(address).split("%", 1)[0]
+    ip = _reached(address)
+    own = _own_address(str(ip)).split("%", 1)[0]
     if not own or ":" not in own:
-        return own == address
-    return ipaddress.ip_address(address) in ipaddress.ip_network(f"{own}/{_HOME_PREFIX}", strict=False)
+        return own == str(ip)
+    return ip in ipaddress.ip_network(f"{own}/{_HOME_PREFIX}", strict=False)
 
 
 def _refuse(where: str) -> str:
@@ -115,13 +123,23 @@ def _written_address(host: str) -> str:
         return ""
 
 
+def names_local(host: str) -> bool:
+    """¿Se ve ya en la URL que es de la red local? Un «%» que no es de una IPv6 esconde lo que otro programa sí leería."""
+    host = host.lower().rstrip(".")
+    address = _written_address(host)
+    if address:
+        return not is_public(address)
+    return "." not in host or "%" in host or host.endswith(_LOCAL_NAMES)
+
+
 def _check_name(request: httpx.Request) -> None:
     """Lo que ya se ve en la URL, también cuando sale por un proxy (que es quien resuelve el nombre)."""
-    host = request.url.host.lower().rstrip(".")
-    address = _written_address(host)
-    local = not is_public(address) if address else "." not in host or host.endswith(_LOCAL_NAMES)
-    if local:
+    host = request.url.host
+    if names_local(host):
         raise httpx.ConnectError(_refuse(host), request=request)
+    address = _written_address(host)
+    if address and _is_near(address):
+        raise httpx.ConnectError(str(_no_address(host, _refuse(host))), request=request)
 
 
 def only_public(client: httpx.Client) -> httpx.Client:

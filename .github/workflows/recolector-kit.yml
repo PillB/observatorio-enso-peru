@@ -75,7 +75,7 @@ jobs:
       - name: Lint the PowerShell installer
         shell: pwsh
         run: |
-          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
           $issues = Invoke-ScriptAnalyzer -Path collector/instalar.ps1 -Severity Warning,Error `
             -ExcludeRule PSAvoidUsingWriteHost,PSAvoidUsingPositionalParameters
           $issues | Format-Table -AutoSize | Out-String -Width 200
@@ -118,8 +118,9 @@ jobs:
           path: web/
           retention-days: 3
       # La comprobación la hace el kit ya instalado: si cambia lo que exige, los equipos quedan sin poder actualizar.
-      # Antes de correr su programa se comprueba que el kit publicado sea de main, con el de este commit: quien pudiera cambiar
-      # el .zip publicado correría aquí el suyo.
+      # El kit publicado se comprueba con el programa que git tiene en su commit, si ese commit está en main, y nunca con el que
+      # trae el .zip: quien pudiera cambiarlo correría aquí el suyo. Con el de este commit, un cambio de reglas parecería un kit
+      # adulterado. Un kit adulterado no detiene la corrida: el que ella publica lo reemplaza.
       - name: Would the published kit accept this one?
         env:
           GH_TOKEN: ${{ github.token }}
@@ -128,13 +129,15 @@ jobs:
           curl -fsSL -o publicado/kit.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/recolector-kit/recolector-peru.zip" ||
             { echo "::warning::No se pudo bajar el kit publicado: no se sabe si aceptaría este."; exit 0; }
           unzip -l publicado/kit.zip recolector-peru/python/tools/kit_origin.py > /dev/null ||
-            { echo "El kit publicado no trae la comprobación: nada que comparar."; exit 0; }
-          commit="$(python python/tools/kit_origin.py commit publicado/kit.zip)"
-          gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" > publicado/compare.json
-          gh api "repos/$GITHUB_REPOSITORY/git/trees/$commit?recursive=1" > publicado/tree.json
-          python python/tools/kit_origin.py comprobar publicado/kit.zip publicado/compare.json publicado/tree.json publicado/kit publicado/nada ||
-            { echo "::error::El kit publicado no es el de un commit de main: revisar quién cambió la publicación recolector-kit."; exit 1; }
-          python -I publicado/kit/python/tools/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json ||
+            { echo "::warning::El kit publicado no trae la comprobación: es de antes de que existiera, o alguien lo cambió."; exit 0; }
+          bad() { echo "::error::No se pudo comprobar que el kit publicado sea el de un commit de main. Si GitHub respondió, alguien cambió la publicación recolector-kit: revisar quién."; exit 0; }
+          commit="$(python python/tools/kit_origin.py commit publicado/kit.zip)" || bad
+          gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" > publicado/compare.json || bad
+          jq -e --arg c "$commit" '(.status == "ahead" or .status == "identical") and .base_commit.sha == $c' publicado/compare.json > /dev/null || bad
+          gh api "repos/$GITHUB_REPOSITORY/git/trees/$commit?recursive=1" > publicado/tree.json || bad
+          gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/python/tools/kit_origin.py?ref=$commit" > publicado/kit_origin.py || bad
+          python -I publicado/kit_origin.py comprobar publicado/kit.zip publicado/compare.json publicado/tree.json publicado/kit publicado/nada || bad
+          python -I publicado/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json publicado/nuevo publicado/nada ||
             echo "::warning::El kit publicado no aceptaría este: esos equipos tendrían que instalar con el .zip (docs/servidor-peru.md, Mantenimiento)."
 
   # Las pruebas en macOS van al final del trabajo «install (macos-latest)»: GitHub da pocos equipos macOS (35 trabajos

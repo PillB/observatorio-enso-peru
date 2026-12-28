@@ -403,7 +403,7 @@ function Invoke-Check([string[]]$Extra) {
 # El kit nuevo tiene que ser, archivo por archivo, el de un commit de la rama principal. Lo comprueba el programa de la
 # instalación que ya está, no el del kit que se acaba de bajar.
 function Test-KitOrigin([string]$Folder, [string]$Zip) {
-    $hint = 'Repetir más tarde. Si vuelve a pasar, avisar a quien mantiene el sitio. El recolector sigue como estaba.'
+    $hint = 'Si GitHub no respondió, repetir más tarde. Si no, ver «Mantenimiento» en docs/servidor-peru.md o avisar a quien mantiene el sitio. El recolector sigue como estaba.'
     $tool = Join-Path $KitRoot 'python\tools\kit_origin.py'
     if (-not (Test-Path -LiteralPath $tool)) { Exit-WithError "Falta ${tool}: no se puede comprobar el kit descargado." 'Instalar con el .zip de la página del recolector.' }
     if (-not (Test-Path -LiteralPath $VenvPy)) { Exit-WithError 'No hay una instalación que actualizar en esta carpeta.' 'Instalar con el .zip de la página del recolector.' }
@@ -428,7 +428,7 @@ function Test-KitOrigin([string]$Folder, [string]$Zip) {
     }
     # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
     & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json') (Join-Path $Folder 'recolector-peru') $Destino
-    if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada.' $hint }
+    if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no pasó la comprobación, por lo que dice arriba: no se instaló nada.' $hint }
 }
 
 function Invoke-Update {

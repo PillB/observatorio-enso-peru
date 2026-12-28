@@ -11,7 +11,8 @@ versión y la fecha de ``kit.json``, que tienen que ser las que GitHub da de ese
 
 Los dos JSON los baja el instalador (``/compare/<commit>...main`` y ``/git/trees/<commit>?recursive=1`` de la API de GitHub) con la
 herramienta de su sistema. Con ``carpeta nueva``, escribe ahí los archivos que comprobó: otro programa podría leer del mismo .zip
-algo distinto. Solo usa la biblioteca estándar: corre también sin el entorno.
+algo distinto. Lo ya escrito pasa después la comprobación que trae él mismo: la instalada no conoce un programa que se agregó al
+kit después de ella, y no diría que falta. Solo usa la biblioteca estándar: corre también sin el entorno.
 """
 
 from __future__ import annotations
@@ -19,8 +20,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import zipfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = "recolector-peru/"
@@ -32,6 +35,8 @@ GENERATED = {"kit.json", "registry/sources.json"}
 REQUIRED = {"collector/instalar.sh", "collector/instalar.ps1", "python/requirements.txt", "python/tools/peru_collector.py",
             "python/tools/kit_origin.py"}
 DATE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+#: La dirección del sitio va en una cabecera de cada pedido: con una letra que no es ASCII, el recolector no pide nada.
+CONTACT = re.compile(r"https://[!-~]{1,200}")
 #: Los archivos del repositorio que van al kit, como los elige ``collector_kit.kit_files`` (``test_kit_origin.py`` las compara).
 SHIPPED = re.compile(r"python/enso/.+|python/requirements\.txt|config/.+\.yaml|docs/servidor-peru\.md|LICENSE"
                      r"|collector/lanzadores/.+|collector/(?!\.gitignore$|\.env$)[^/]+"
@@ -72,10 +77,10 @@ def shipped_form(data: bytes, rel: str) -> bytes:
 
 def same_content(data: bytes, rel: str, sha: str) -> bool:
     """¿Es el archivo de git en la forma en que va en el kit? Con otros finales de línea, un programa no arranca."""
-    bare = data[len(BOM):] if data.startswith(BOM) else data
-    unix = (data.replace(b"\r\n", b"\n"), bare.replace(b"\r\n", b"\n"))
-    in_git = {blob_sha(d) for d in (data, bare, *unix, *(u.replace(b"\n", b"\r\n") for u in unix))}
-    return data == shipped_form(data, rel) and sha in in_git
+    bare = data.removeprefix(BOM)
+    unix = [d.replace(b"\r\n", b"\n") for d in (data, bare)]
+    in_git = [data, bare, *unix, *(u.replace(b"\n", b"\r\n") for u in unix)]
+    return any(blob_sha(d) == sha and shipped_form(d, rel) == data for d in in_git)
 
 
 def manifest_of(files: dict[str, bytes]) -> dict:
@@ -128,11 +133,14 @@ def problems(files: dict[str, bytes], compare: dict, tree: dict) -> list[str]:
 
 
 def commit_date(compare: dict) -> str:
-    """La fecha del commit del kit nuevo, que da GitHub: «2026-12-25T10:00:00Z»."""
+    """La fecha del commit del kit nuevo, que da GitHub: «2026-12-25T10:00:00Z». La escribe el equipo de quien hizo el commit: con
+    una por venir, los kits siguientes parecerían más viejos."""
     commit = (compare.get("base_commit") or {}).get("commit") or {}
     date = str((commit.get("committer") or {}).get("date"))
     if not DATE.fullmatch(date):
         raise ValueError("GitHub no dio la fecha de su versión")
+    if date > (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"):
+        raise ValueError(f"su versión es de una fecha que no ha llegado ({date})")
     return date
 
 
@@ -143,6 +151,12 @@ def misdated(manifest: dict, date: str) -> list[str]:
     if (manifest.get("version"), manifest.get("commit_date")) == (version, date):
         return []
     return ["su versión o su fecha no son las de su commit"]
+
+
+def no_contact(manifest: dict) -> list[str]:
+    """``contact_url`` es lo otro de ``kit.json`` que el recolector usa."""
+    said = manifest.get("contact_url")
+    return [] if not said or CONTACT.fullmatch(str(said)) else ["la dirección del sitio que trae no se puede usar"]
 
 
 def older(date: str, installed: dict) -> list[str]:
@@ -172,6 +186,12 @@ def write(files: dict[str, bytes], folder: Path) -> None:
         target.write_bytes(data)
 
 
+def own_check(folder: Path, argv: list[str]) -> list[str]:
+    """El kit nuevo, ya comprobado y escrito, contra su propia lista de lo que no puede faltar. ``argv``: el .zip y los dos JSON."""
+    r = subprocess.run([sys.executable, "-I", str(folder / "python/tools/kit_origin.py"), "comprobar", *argv], check=False)
+    return ["no pasa la comprobación que trae"] if r.returncode else []
+
+
 def check(files: dict[str, bytes], argv: list[str]) -> list[str]:
     """``argv``: compare.json, tree.json, la carpeta nueva y la instalada."""
     compare, tree = (json.loads(Path(p).read_text(encoding="utf-8-sig")) for p in argv[:2])
@@ -179,7 +199,7 @@ def check(files: dict[str, bytes], argv: list[str]) -> list[str]:
     bad = problems(files, compare, tree)
     if not bad:
         date = commit_date(compare)
-        bad = misdated(manifest_of(files), date) or older(date, installed_manifest(installed))
+        bad = misdated(manifest_of(files), date) + no_contact(manifest_of(files)) or older(date, installed_manifest(installed))
     if not bad and len(argv) > 2:
         write(files, Path(argv[2]))
     return bad
@@ -192,7 +212,7 @@ def main(argv: list[str]) -> int:
         if argv[0] == "commit":
             print(kit_commit(files))
             return 0
-        bad = check(files, argv[2:])
+        bad = check(files, argv[2:]) or (own_check(Path(argv[4]), argv[1:4]) if len(argv) > 4 else [])
     except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, zipfile.BadZipFile) as exc:
         print(f"No se pudo comprobar el origen del kit: {exc}", file=sys.stderr)
         return 2

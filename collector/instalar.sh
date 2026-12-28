@@ -402,6 +402,9 @@ require_free_dest() {
     "Elegir una carpeta nueva o vacía con --destino: DESINSTALAR borra la carpeta entera."
 }
 
+# curl lee de aquí la cabecera (-H @-): como argumento, el token se vería en la lista de procesos.
+auth_header() { printf 'Authorization: Bearer %s\n' "$1"; }
+
 # Con el repositorio privado la descarga pública da 404: se pide con el token, por la API.
 download_with_token() {  # carpeta
   local token api name url py=python3
@@ -409,11 +412,11 @@ download_with_token() {  # carpeta
   token="$(sed -n 's/^[[:space:]]*GITHUB_TOKEN[[:space:]]*=[[:space:]]*//p' "$ENV_FILE" 2>/dev/null | head -1 | tr -d '"'"'"'\r')"
   [ -n "$token" ] || return 1
   say "Descarga pública no disponible; se usa el token."
-  api="$(curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/vnd.github+json" \
+  api="$(auth_header "$token" | curl -fsSL -H @- -H "Accept: application/vnd.github+json" \
     "https://api.github.com/repos/$REPO/releases/tags/recolector-kit")" || return 1
   for name in recolector-peru.zip recolector-peru.zip.sha256; do
     url="$(printf '%s' "$api" | "$py" -c 'import json,sys; n=sys.argv[1]; print(next(a["url"] for a in json.load(sys.stdin)["assets"] if a["name"]==n))' "$name" 2>/dev/null)" || return 1
-    curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/octet-stream" -o "$1/$name" "$url" || return 1
+    auth_header "$token" | curl -fsSL -H @- -H "Accept: application/octet-stream" -o "$1/$name" "$url" || return 1
   done
 }
 
@@ -427,7 +430,7 @@ check_origin() {  # carpeta python
   for name in compare tree; do
     path="compare/$commit...main"; [ "$name" = tree ] && path="git/trees/$commit?recursive=1"
     curl -fsSL -H "Accept: application/vnd.github+json" -o "$1/$name.json" "$API_URL/$path" ||
-      { [ -n "$token" ] && curl -fsSL -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $token" -o "$1/$name.json" "$API_URL/$path"; } ||
+      { [ -n "$token" ] && auth_header "$token" | curl -fsSL -H @- -H "Accept: application/vnd.github+json" -o "$1/$name.json" "$API_URL/$path"; } ||
       { say "GitHub no respondió a la comprobación del kit."; return 1; }
   done
   # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
@@ -445,7 +448,7 @@ do_update() {
   sha256_check "$tmp" recolector-peru.zip.sha256 || { rm -rf "$tmp"; die "El kit descargado no coincide con su sha256."; }
   local py="$VPY"
   [ -x "$py" ] || py="$(command -v python3)"
-  check_origin "$tmp" "$py" || { rm -rf "$tmp"; die "El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada." "Repetir más tarde. Si vuelve a pasar, avisar a quien mantiene el sitio. El recolector sigue como estaba."; }
+  check_origin "$tmp" "$py" || { rm -rf "$tmp"; die "El kit descargado no pasó la comprobación, por lo que dice arriba: no se instaló nada." "Si GitHub no respondió, repetir más tarde. Si no, ver «Mantenimiento» en docs/servidor-peru.md o avisar a quien mantiene el sitio. El recolector sigue como estaba."; }
   bash "$tmp/recolector-peru/collector/instalar.sh" --destino "$DEST" --no-interactivo; code=$?
   rm -rf "$tmp"
   return $code

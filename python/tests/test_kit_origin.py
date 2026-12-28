@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -117,7 +118,7 @@ def test_only_the_line_endings_of_each_system_are_accepted(rel, in_git, good):
     if rel != "python/tools/x.py":  # git no guarda así un .py: si lo guardara, el kit lo arregla y no coincide
         assert ko.shipped_form(in_git, rel) == good and ko.same_content(good, rel, ko.blob_sha(in_git))
     one_more = good.replace(b"a", b"a\r", 1) if rel.endswith((".cmd", ".ps1")) else good.replace(b"a\n", b"a\r\n", 1)
-    for other in {one_more, good.replace(b"\r\n", b"\n"), good.removeprefix(ko.BOM), ko.BOM * 2 + good} - {good}:
+    for other in {one_more, good.replace(b"\r\n", b"\n"), good.removeprefix(ko.BOM), ko.BOM + good, ko.BOM * 2 + good} - {good}:
         assert not ko.same_content(other, rel, ko.blob_sha(in_git))
 
 
@@ -208,7 +209,16 @@ def test_the_date_that_a_kit_says_is_the_one_github_gives(lie):
     assert ko.misdated(_manifest(), DATE) == [] and ko.misdated({**_manifest(), **lie}, DATE)
 
 
-@pytest.mark.parametrize("compare", [{"status": "ahead", "base_commit": {"sha": COMMIT}}, _compare(date="ayer"), {}])
+@pytest.mark.parametrize("url,good", [
+    (None, True), ("", True), ("https://enso-peru.pages.dev/", True), ("https://ñ.pe", False), ("https://x.pe/\r\nX: 1", False),
+    ("http://x.pe", False), ("https://x .pe", False), (["https://x.pe"], False), ("https://" + "x" * 201, False)])
+def test_the_address_of_the_site_that_a_kit_brings_can_go_in_a_header(url, good):
+    """El recolector la manda en cada pedido: con una «ñ» no puede crear el cliente y no recolecta nada."""
+    assert (ko.no_contact(_manifest(contact_url=url)) == []) is good
+
+
+@pytest.mark.parametrize("compare", [{"status": "ahead", "base_commit": {"sha": COMMIT}}, _compare(date="ayer"), {},
+                                     _compare(date="2099-01-01T00:00:00Z")])
 def test_without_the_date_of_github_nothing_is_installed(compare):
     with pytest.raises(ValueError, match="fecha"):
         ko.commit_date(compare)
@@ -246,7 +256,10 @@ def test_the_commit_goes_into_an_address_only_if_it_is_one(commit):
 
 # --- ACTUALIZAR en Mac y Linux, con un curl de mentira ---------------------------------------------------
 
+KO = "python/tools/kit_origin.py"
 NEWER = _manifest("c" * 40, "2026-12-25T10:30:00Z")
+#: La comprobación de un kit posterior, que exige un programa que la instalada no conoce.
+DEMANDS = (REPO / KO).read_bytes().replace(b'REQUIRED = {', b'REQUIRED = {"python/tools/collector_nuevo.py", ', 1)
 INSTALLER = b'#!/bin/bash\necho "$@" > "$ENSO_PRUEBA/instalado"\n'
 
 
@@ -297,7 +310,9 @@ def test_update_installs_a_kit_of_the_repository(tmp_path):
     {"files": {"python/tools/peru_collector.py": b"# otro\n"}}, {"compare": _compare("diverged")}, {"down": ("tree",)}, {"down": ("compare",)},
     {"installed": NEWER}, {"files": {"kit.json": json.dumps(_manifest(version="2099.01.01-aaaaaaa")).encode()}},
     {"files": {"collector/instalar.sh": INSTALLER.replace(b"\n", b"\r\n")}},
-    {"installed": NEWER, "run_from": _manifest("d" * 40, "2026-12-01T10:00:00Z")}])
+    {"installed": NEWER, "run_from": _manifest("d" * 40, "2026-12-01T10:00:00Z")},
+    {"files": {"kit.json": json.dumps(_manifest(contact_url="https://ñ.pe")).encode()}},
+    {"files": {KO: DEMANDS}, "tree": _tree({**CODE, "collector/instalar.sh": INSTALLER, KO: DEMANDS})}])
 def test_update_installs_nothing_that_it_could_not_check(tmp_path, case):
     """El sha256 descargado coincide en todos: no alcanza."""
     code, out, installed = _update(tmp_path, **case)
@@ -305,19 +320,34 @@ def test_update_installs_nothing_that_it_could_not_check(tmp_path, case):
     assert "no se instaló nada" in out and "sigue como estaba" in out
 
 
-def _published_step(tmp_path, published) -> subprocess.CompletedProcess:
-    """El paso del flujo que prueba el kit nuevo con la comprobación del publicado, con un curl y un gh de mentira."""
+@pytestmark_bash
+def test_the_token_is_not_in_the_list_of_processes(tmp_path):
+    """Con el repositorio privado, el token va por la entrada de curl: sus argumentos los ve cualquier programa del equipo."""
+    script = (REPO / "collector/instalar.sh").read_text(encoding="utf-8")
+    calls = [line for line in script.splitlines() if "curl" in line and "token" in line and not line.lstrip().startswith("#")]
+    assert len(calls) == 3 and all('auth_header "$token" | curl -fsSL -H @-' in line for line in calls)
+    assert script.count("Authorization") == 1 and "auth_header() { printf " in script  # printf es de bash: no abre un proceso
+
+
+#: Lo que git tiene en el commit del kit publicado: la comprobación de verdad, que además dice que corrió.
+RUNS = {KO: (REPO / KO).read_bytes().replace(b"import sys\n", b"import sys\nprint('CORRE')\n", 1)}
+
+
+def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict | None = None) -> subprocess.CompletedProcess:
+    """El paso del flujo que prueba el kit nuevo con la comprobación del publicado, con un curl y un gh de mentira. ``rules``: la
+    comprobación de este commit; ``new``: lo que el kit nuevo trae de más."""
     steps = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
     script = next(s["run"] for s in steps if s.get("name") == "Would the published kit accept this one?")
-    web, commands = tmp_path / "web", tmp_path / "bin"
-    web.mkdir(), commands.mkdir(), (tmp_path / "python/tools").mkdir(parents=True)
-    shutil.copy(REPO / "python/tools/kit_origin.py", tmp_path / "python/tools")
-    (web / "kit.zip").write_bytes(_bytes(published or {}))
-    (web / "compare").write_text(json.dumps(AHEAD))
-    (web / "tree").write_text(json.dumps(_tree({**CODE, **RUNS})))
+    web, commands, good = tmp_path / "web/bueno", tmp_path / "bin", {**CODE, **RUNS}
+    web.mkdir(parents=True), commands.mkdir(), (tmp_path / "python/tools").mkdir(parents=True)
+    (tmp_path / KO).write_bytes(rules)
+    for name, data in {"kit.zip": _bytes(published or {}), "recolector-peru.zip": _bytes({**good, **(new or {})}), "compare.json": json.dumps(AHEAD).encode(),
+                       "tree.json": json.dumps(_tree(good)).encode(), "said.json": json.dumps(compare).encode(), "git.py": RUNS[KO]}.items():
+        (web / name).write_bytes(data)
     says = {"curl": f'cp "{web}/kit.zip" "$3"' if published else "exit 22", "python": f'exec "{sys.executable}" "$@"',
-            "gh": f'case "$2" in "repos/x/y/compare/{COMMIT}...main") cat "{web}/compare";; '
-                  f'"repos/x/y/git/trees/{COMMIT}?recursive=1") cat "{web}/tree";; *) exit 1;; esac'}
+            "gh": f'case "${{@: -1}}" in "repos/x/y/compare/{COMMIT}...main") cat "{web}/said.json";; '
+                  f'"repos/x/y/git/trees/{COMMIT}?recursive=1") cat "{web}/tree.json";; '
+                  f'"repos/x/y/contents/{KO}?ref={COMMIT}") cat "{web}/git.py";; *) exit 1;; esac'}
     for name, what in says.items():
         (commands / name).write_text(f"#!/bin/bash\n{what}\n")
         (commands / name).chmod(0o755)
@@ -325,17 +355,32 @@ def _published_step(tmp_path, published) -> subprocess.CompletedProcess:
     return subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
 
 
-RUNS = {"python/tools/kit_origin.py": b"print('CORRE')\n"}
+def _notices(r: subprocess.CompletedProcess) -> list[str]:
+    """Los avisos que la corrida deja en GitHub, hasta la primera coma o el primer signo de dos puntos."""
+    return [re.split(r"[:,] ", line)[0] for line in r.stdout.splitlines() if line.startswith("::")]
+
+
+OLD = "::warning::El kit publicado no trae la comprobación"
+BAD = "::error::No se pudo comprobar que el kit publicado sea el de un commit de main. Si GitHub respondió"
 
 
 @pytestmark_bash
-@pytest.mark.skipif(not shutil.which("unzip"), reason="requiere unzip")
-@pytest.mark.parametrize("published,code,said", [
-    (None, 0, "::warning::No se pudo bajar"), ({"python/tools/otro.py": b""}, 0, "nada que comparar"), ({**CODE, **RUNS}, 0, "CORRE"),
-    ({**CODE, **RUNS, "python/enso/de_mas.py": b""}, 1, "::error::El kit publicado no es"),
-    ({**CODE, "python/tools/kit_origin.py": b"print('OTRO')\n"}, 1, "::error::El kit publicado no es")])
-def test_the_published_kit_is_checked_before_its_program_runs(tmp_path, published, code, said):
-    """Quien cambiara el .zip publicado correría su programa en la CI. Y que no se pudiera bajar no es que no haya nada que comparar."""
-    r = _published_step(tmp_path, published)
-    assert r.returncode == code and said in r.stdout, r.stdout + r.stderr
-    assert "OTRO" not in r.stdout and ("::warning::" in r.stdout) == (published is None)
+@pytest.mark.skipif(not shutil.which("unzip") or not shutil.which("jq"), reason="requiere unzip y jq")
+@pytest.mark.parametrize("published,compare,said,runs", [
+    (None, AHEAD, ["::warning::No se pudo bajar el kit publicado"], False), ({"python/tools/otro.py": b""}, AHEAD, [OLD], False),
+    ({**CODE, **RUNS}, AHEAD, [], True), ({**CODE, **RUNS, "python/enso/de_mas.py": b""}, AHEAD, [BAD], True),
+    ({**CODE, KO: b"print('OTRO')\n"}, AHEAD, [BAD], True), ({**CODE, **RUNS}, _compare("diverged"), [BAD], False),
+    ({**CODE, **RUNS}, _compare(commit="b" * 40), [BAD], False)])
+def test_the_published_kit_is_checked_and_its_program_never_runs(tmp_path, published, compare, said, runs):
+    """Quien cambiara el .zip publicado correría su programa en la CI: corre el que git tiene en ese commit, y solo si está en main.
+    Las reglas de este commit pueden pedir más, y no por eso el publicado es falso. La corrida sigue: publica el bueno encima."""
+    r = _published_step(tmp_path, published, compare, DEMANDS)
+    assert (r.returncode, _notices(r)) == (0, said), r.stdout + r.stderr
+    assert ("CORRE" in r.stdout, "OTRO" in r.stdout) == (runs, False)
+
+
+@pytestmark_bash
+@pytest.mark.skipif(not shutil.which("unzip") or not shutil.which("jq"), reason="requiere unzip y jq")
+def test_the_run_says_when_the_published_kit_would_not_accept_the_new_one(tmp_path):
+    r = _published_step(tmp_path, {**CODE, **RUNS}, AHEAD, DEMANDS, new={"registry/armado_al_publicar.json": b"{}"})
+    assert (r.returncode, _notices(r)) == (0, ["::warning::El kit publicado no aceptaría este"]), r.stdout + r.stderr

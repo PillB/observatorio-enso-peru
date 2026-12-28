@@ -112,9 +112,10 @@ def test_the_answer_does_not_say_which_names_the_local_network_knows(monkeypatch
             _resolve(monkeypatch, "192.168.1.1")
         else:
             monkeypatch.setattr(socket, "getaddrinfo", _fails(socket.gaierror("Name or service not known")))
+            monkeypatch.setattr(peru_collector.time, "monotonic", iter(range(100)).__next__)  # y tarda más en contestar
         with only_public(httpx.Client()) as client:
             r = peru_collector.fetch(client, f"http://{name}/")
-        got.append((r["class"], r["error"]))
+        got.append((r["class"], r["error"], r["elapsed_s"]))
     assert got[0] == got[1] and got[0][0] == "dns"
     said = capsys.readouterr().err
     assert "router-de-marca.example.pe es de una red local" in said and "Name or service not known" in said
@@ -161,13 +162,15 @@ def test_the_next_address_is_tried_when_the_first_does_not_answer(outside, monke
 
 @pytest.mark.parametrize("address,own,reached", [
     ("190.40.1.2", "190.40.1.2", False), ("190.40.1.3", "190.40.1.2", True),
-    ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:3::1", "2800:200:1:2::50", False),
-    ("2800:200:1:100::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True)])
+    ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:fe00::1", "2800:200:1:2::50", False),
+    ("2800:200:2:2::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True),
+    ("64:ff9b::be28:102", "190.40.1.2", False), ("2002:be28:102::1", "190.40.1.2", False), ("2002:be28:103::1", "190.40.1.2", True)])
 def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside, monkeypatch, address, own, reached):
-    """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma si comparten los primeros 56 bits, aunque
-    estén en otra de sus redes. Un vecino en una IPv4 de internet no se reconoce (T108)."""
+    """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma si comparten los primeros 48 bits, aunque
+    estén en otra de sus redes. La suya, escrita dentro de una IPv6, también es la suya. Un vecino en una IPv4 de internet no se
+    reconoce (T108)."""
     asked, known = outside
-    known[address] = own
+    known.update(dict.fromkeys((address, "190.40.1.2", "190.40.1.3"), own))
     _resolve(monkeypatch, address)
     if reached:
         with only_public(httpx.Client()) as client:
@@ -199,8 +202,8 @@ def test_a_client_that_cannot_be_protected_is_refused():
         only_public(client)
 
 
-@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "LOCALHOST.", "impresora.local", "[::1]", "192.168.1.1", "router", "router.",
-                                  "0xc0a80101", "0xc0.0xa8.1.1", "192.168.257"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "LOCALHOST.", "impresora.local", "[::1]", "192.168.1.1", "router", "router.", "modem.home",
+                                  "0xc0a80101", "0xc0.0xa8.1.1", "192.168.257", "%31%39%32.168.1.1", "[fe80::1%25en0]"])
 def test_a_local_address_in_the_url_is_refused_also_through_a_proxy(host):
     """Con un proxy el nombre lo resuelve otro: lo que ya dice la URL se mira antes."""
     asked = []
@@ -210,6 +213,27 @@ def test_a_local_address_in_the_url_is_refused_also_through_a_proxy(host):
             client.get(f"http://{host}/")
         assert client.get("https://www.senamhi.gob.pe/").status_code == 200
     assert [u.host for u in asked] == ["www.senamhi.gob.pe"]
+
+
+def test_the_own_address_written_in_the_url_is_refused_also_through_a_proxy(monkeypatch):
+    monkeypatch.setattr(red_publica, "_own_address", lambda address: "2800:200:1:2::50")
+    transport = httpx.MockTransport(lambda r: httpx.Response(200))
+    with only_public(httpx.Client(transport=transport)) as client:
+        with pytest.raises(httpx.ConnectError) as got:
+            client.get("http://[2800:200:1:3::1]/")
+        assert str(got.value) == red_publica._NO_ADDRESS
+        assert client.get("http://[2800:200:2:3::1]/").status_code == 200
+
+
+def test_a_redirect_of_the_router_does_not_publish_its_name(capsys):
+    """Un router que bloquea una página redirige a su propio nombre, que dice de qué marca es."""
+    from tools import peru_collector
+
+    got = peru_collector._stopped_at("http://avisos.example.pe/", "http://router-de-marca.local/bloqueado", "su robots.txt no respondió (dns)")
+    assert got == {"error": "redirige a una dirección de la red local y no se pide"}
+    assert "router-de-marca.local/bloqueado" in capsys.readouterr().err
+    far = peru_collector._stopped_at("http://avisos.example.pe/", "https://otro.example.pe/x", "robots.txt no lo permite")
+    assert far == {"hop": "https://otro.example.pe/x", "error": "redirige a https://otro.example.pe/x y no se pide: robots.txt no lo permite"}
 
 
 def test_a_redirect_to_the_local_network_is_not_followed():

@@ -444,10 +444,11 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   instalado, no instala nada y el recolector sigue como estaba. También
   se puede descargar el .zip nuevo y ejecutar `INSTALAR`, que no hace esa
   comprobación. Es el camino de vuelta a una versión anterior, y el que
-  queda en tres casos: si una versión publicada retira `kit_origin.py` (la
-  instalada la exige y rechaza la nueva), si trae otro archivo armado al
-  publicar (la instalada no lo conoce) y si una instalación se cortó a la
-  mitad y `ACTUALIZAR` dice que falta ese archivo. Cada kit anota
+  queda si una instalación se cortó a la mitad o si el kit cambió de
+  composición y la instalada no lo sabe: un programa que deja de ir en el
+  kit y sigue en el repositorio, otro archivo armado al publicar, otra
+  carpeta. La corrida que publica el kit avisa cuando pasa
+  («El kit publicado no aceptaría este»). Cada kit anota
   en `index.json` y en el latido lo que sabe recolectar (`contract`, un
   número); cuando el sitio pasa a necesitar algo que solo baja un kit
   nuevo, sube el mínimo (`MIN_COLLECTOR_CONTRACT` en

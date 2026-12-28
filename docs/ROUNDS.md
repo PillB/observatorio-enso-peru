@@ -6,15 +6,15 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 ## 2026-12-28 · El recolector no toca la red de la casa, y ACTUALIZAR comprueba de dónde sale el kit
 
 Encargo del propietario: revisar a dónde pide y cómo se actualiza el recolector del Perú. Puertas:
-G0, G1, G2, G3a, G3b, G6, G7, G8 y G9.
+G0, G1, G1b, G2, G3a, G3b, G6, G7, G8 y G9.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. Se revisó a dónde puede pedir y cómo se actualiza | Lectura de `peru_collector.py` e `instalar.sh` |
 | R1 | Metas: ningún pedido ni conexión llega a la red local; no se instala un kit que no sea el de un commit de `main`, al que le falte un programa o más viejo que el instalado | Escritas antes; con un cliente sin la protección, el servidor local recibe el pedido |
-| R2 | No cambia ningún dato. Las reglas de direcciones salen de [IANA](https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml) (las que se reparten son 2000::/3) y de [RIPE-690](https://www.ripe.net/publications/docs/ripe-690/) (a una casa se le da hasta un /56, y cada red de adentro es un /64); el riesgo, de [NCC Group](https://www.nccgroup.com/research/state-of-dns-rebinding-in-2023/) | Leídas el 28 de diciembre |
+| R2 | No cambia ningún dato. Las reglas de direcciones salen de [IANA](https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml) (las que se reparten son 2000::/3) y de [RIPE-690](https://www.ripe.net/publications/docs/ripe-690/) (recomienda dar a una casa de un /56 a un /48, y cada red de adentro es un /64); el riesgo, de [NCC Group](https://www.nccgroup.com/research/state-of-dns-rebinding-in-2023/) | Leídas el 28 de diciembre. Ese día, de los 92 servidores del registro, 87 respondían a la consulta de su nombre y ninguno se rechazó; cuatro páginas dieron lo mismo con la protección y sin ella |
 | R3 | Tres decisiones con sus alternativas, abajo | Las de cada una |
-| R4 | Quince dudas, abajo. Dos rondas de revisiones independientes hallaron catorce faltas y después otras doce; las que cambiaban un resultado tienen prueba | Las de cada fila |
+| R4 | Quince dudas, abajo. Tres rondas de revisiones independientes hallaron faltas; las que cambiaban un resultado tienen prueba, y las otras están en T107 y T108 | Las de cada fila |
 | R5 | `enso/red_publica.py`, `tools/kit_origin.py`, `instalar.sh` e `instalar.ps1` | Las mismas |
 | R6 | El kit armado con este repositorio pasa; uno con un archivo cambiado, de más o de menos, otra versión, otra fecha o sin respuesta de GitHub no se instala | `test_kit_origin.py`, que corre `instalar.sh --actualizar` |
 | R7 | Una instalación anterior no tiene la comprobación: la estrena después de su próximo ACTUALIZAR | Sin prueba: es del orden de los pasos |
@@ -30,7 +30,12 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
   permitidos cambiaría con el registro, sin reinstalar.
 - Comparar cada archivo con git, contra firmar el kit (habría que guardar una clave) o la atestación de GitHub (pide instalar `gh` en ese equipo).
 - La edad del kit la da GitHub (la fecha de su commit), contra creerle la que trae escrita. La que trae tiene que ser la misma, porque queda
-  en la instalación y con ella se mira el kit siguiente. La primera versión miraba también los commits posteriores, pero GitHub da solo 250.
+  en la instalación y con ella se mira el kit siguiente. Tampoco puede ser de un día que no ha llegado: la escribe el equipo de quien hizo el
+  commit. Preguntar a GitHub si el commit instalado está en el historial del nuevo sería más exacto; pide otra respuesta en cada
+  actualización, y no se hizo (T107).
+- La comprobación instalada no conoce un programa agregado al kit después de ella y no diría que falta: lo ya comprobado corre después su
+  propia comprobación. Contra eso, armar el kit en el equipo con `git`, sin .zip que comparar: baja mucho más y no trae el registro armado
+  al publicar.
 
 1. ¿Y si el equipo sale por un proxy de su institución? Se sigue usando; el nombre lo resuelve el proxy, y la URL se mira antes. Fixed:
    `test_a_local_address_in_the_url_is_refused_also_through_a_proxy`. Lo que ahí no se ve es la T108.
@@ -43,27 +48,34 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
 6. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio, y su versión es exacta (T24).
 7. ¿Y si el kit publicado no pasa su propia comprobación? Fixed: se corre también antes de publicarlo.
 8. ¿Y si al kit le falta un programa? Todo lo demás es del repositorio y el recolector no arrancaría. Fixed:
-   `test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update`, y la lista se compara con la que arma el kit.
+   `test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update`, y la lista se compara con la que arma el kit. Uno que la instalada no
+   conoce lo exige la comprobación del kit nuevo (`test_update_installs_nothing_that_it_could_not_check`).
 9. ¿Y si ofrecen un kit viejo, que también es del repositorio, o uno bueno con la fecha de 2099, que dejaría a ese equipo sin
    actualizaciones? Fixed: `test_an_older_kit_does_not_replace_a_newer_one` y `test_the_date_that_a_kit_says_is_the_one_github_gives`.
+   Lo mismo si trae una dirección del sitio con una letra que no cabe en una cabecera: `test_the_address_of_the_site_that_a_kit_brings_can_go_in_a_header`.
 10. ¿Y si ACTUALIZAR se corre desde otra carpeta? Fixed: se compara con la instalación, no con la carpeta del programa
     (`test_update_installs_nothing_that_it_could_not_check`).
 11. ¿Y si la comprobación cambia y los equipos ya instalados rechazan el kit nuevo? Fixed: el flujo prueba el kit nuevo con el programa del
     publicado y avisa; si no lo pudo bajar, también lo dice (`test_a_kit_that_could_not_be_downloaded_is_not_nothing_to_compare`).
 12. ¿Y quien puede escribir en `main`? Trade-off T107.
-13. ¿Y si un programa del kit es el de git con otros finales de línea? No arranca, o corta la dirección del kit siguiente. Fixed:
+13. ¿Y si un programa del kit es el de git con otros finales de línea o una marca de más? No arranca, o corta la dirección del kit siguiente. Fixed:
     `test_only_the_line_endings_of_each_system_are_accepted`.
-14. ¿Y si el error publicado dice que un nombre existe en la red de la casa? Diría, por ejemplo, de qué marca es el router. Fixed:
-    `test_the_answer_does_not_say_which_names_the_local_network_knows`.
-15. ¿Y si alguien cambia el .zip publicado, cuyo programa corre en la CI? Fixed: antes se comprueba con el de este commit
-    (`test_the_published_kit_is_checked_before_its_program_runs`).
+14. ¿Y si el error publicado dice que un nombre existe en la red de la casa? Diría, por ejemplo, de qué marca es el router. Fixed para los
+    nombres que solo existen ahí, con el mismo error y sin lo que tardó (`test_the_answer_does_not_say_which_names_the_local_network_knows`),
+    y para una redirección a uno de ellos (`test_a_redirect_of_the_router_does_not_publish_its_name`). Los que también existen en internet:
+    Trade-off T108.
+15. ¿Y si alguien cambia el .zip publicado, cuyo programa corre en la CI? Fixed: corre el que git tiene en su commit, y solo si está en
+    `main`. La primera versión usaba las reglas del commit nuevo: un cambio de reglas parecía un kit adulterado y detenía la publicación
+    (`test_the_published_kit_is_checked_and_its_program_never_runs`).
+16. ¿Y si otro programa del equipo mira los argumentos de `curl` y ve el token? Fixed: va por la entrada
+    (`test_the_token_is_not_in_the_list_of_processes`).
 
 ## 2026-12-28 · Corridas: versiones exactas de lo que se instala, y cómo avisar de una falla de seguridad
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | El PR #282 fijó las acciones, pero no lo que ellas y `pip` instalan. En la publicación del 28 de diciembre (corrida 52207076531) el registro dice `npm i wrangler@4`: el último del día, en el paso que tiene el token de Cloudflare. `requirements.txt` aceptaba cualquier httpx por debajo del 1 | `test_the_tool_that_publishes_the_site_has_a_version` y `test_every_python_package_has_an_exact_version`, que fallan con los archivos anteriores |
-| R1 | Que lo que corre al publicar sea lo que probó el PR. Sin cambiar qué se publica ni cómo | Las mismas |
+| R1 | Que lo que corre al publicar sea lo que probó el PR. Sin cambiar qué se publica ni cómo. Puertas: G1, G2, G3b, G6, G7 y G9. Roles: ARC, SEC y QRE | Las mismas |
 | R2 | El registro de las dos últimas publicaciones: Wrangler 4.177.0. Los paquetes que pide van con versión exacta en npm; los que piden esos, no todos (`sharp` y `youch` aceptan rangos) | Sin prueba: lectura del registro |
 | R3 | 1: instalar Wrangler con un `package-lock.json` propio, que fija también el contenido, y cambiar la orden de despliegue; ninguna prueba despliega, y un error ahí deja el sitio sin publicar. 2: `pip` con `--require-hashes`; el recolector instala en tres sistemas, y cada subida reescribe todos los hashes. Elegida, 3: la versión exacta, en el mismo paso de siempre (T24) | Sin prueba: decisión |
 | R4 | Cinco objeciones, abajo | Las pruebas que nombran |
