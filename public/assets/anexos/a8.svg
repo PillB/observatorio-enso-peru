@@ -181,27 +181,27 @@
   </g>
   <g class="ar-edge" id="a8-e-7" data-edge="7" data-from="browser" data-to="artifacts" tabindex="0">
     <title>7. Pruebas en Chromium → Artefactos de la corrida: si pasa. Una prueba que falla detiene el despliegue: sigue en línea la publicación anterior.</title>
-    <path class="ar-e ar-e-data" d="M540 528.4 L540 558.4" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="543.4" r="9"/>
-    <text class="ar-t" x="540" y="547.2" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-data" d="M540 558.8 L540 588.8" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="573.8" r="9"/>
+    <text class="ar-t" x="540" y="577.6" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a8-e-8" data-edge="8" data-from="raw" data-to="artifacts" tabindex="0">
     <title>8. Respuestas originales → Artefactos de la corrida: raw-sources.</title>
-    <path class="ar-e ar-e-data" d="M326 960 L372 960 Q378 960 378 954 L378 630 Q378 624 384 624 L402 624" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="792" r="9"/>
-    <text class="ar-t" x="378" y="795.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M326 960 L372 960 Q378 960 378 954 L378 660 Q378 654 384 654 L402 654" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="807" r="9"/>
+    <text class="ar-t" x="378" y="810.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a8-e-9" data-edge="9" data-from="artifacts" data-to="gh-pages" tabindex="0">
     <title>9. Artefactos de la corrida → GitHub Pages (por omisión): github-pages.</title>
-    <path class="ar-e ar-e-data" d="M682 588 L720 588 Q726 588 726 582 L726 270 Q726 264 732 264 L758 264" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="426" r="9"/>
-    <text class="ar-t" x="726" y="429.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M682 618 L720 618 Q726 618 726 612 L726 270 Q726 264 732 264 L758 264" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="441" r="9"/>
+    <text class="ar-t" x="726" y="444.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a8-e-10" data-edge="10" data-from="artifacts" data-to="cf" tabindex="0">
     <title>10. Artefactos de la corrida → Cloudflare Pages: site.</title>
-    <path class="ar-e ar-e-data" d="M682 660 L726 660 Q732 660 732 654 L732 432 Q732 426 738 426 L758 426" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="543" r="9"/>
-    <text class="ar-t" x="732" y="546.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M682 690 L726 690 Q732 690 732 684 L732 432 Q732 426 738 426 L758 426" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="558" r="9"/>
+    <text class="ar-t" x="732" y="561.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a8-e-11" data-edge="11" data-from="gh-pages" data-to="live" tabindex="0">
     <title>11. GitHub Pages (por omisión) → Sitio en vivo (SITE_URL): publica.</title>
@@ -223,7 +223,7 @@
   </g>
   <g class="ar-edge" id="a8-e-14" data-edge="14" data-from="artifacts" data-to="get-raw" tabindex="0">
     <title>14. Artefactos de la corrida → Bajar raw-sources: raw-sources.</title>
-    <path class="ar-e ar-e-data" d="M682 624 L732 624 Q738 624 738 630 L738 792 Q738 798 744 798 L1086 798 Q1092 798 1092 792 L1092 282 Q1092 276 1098 276 L1114 276" marker-end="url(#a8-m-data)"/>
+    <path class="ar-e ar-e-data" d="M682 654 L732 654 Q738 654 738 660 L738 792 Q738 798 744 798 L1086 798 Q1092 798 1092 792 L1092 282 Q1092 276 1098 276 L1114 276" marker-end="url(#a8-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1092" cy="537" r="9"/>
     <text class="ar-t" x="1092" y="540.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
@@ -335,33 +335,35 @@
     <text class="ar-chip-t" x="420" y="337.7" font-size="10">tools.prepare_site</text>
   </g>
   <g class="ar-node-g" id="a8-n-browser" data-node="browser">
-    <title>Pruebas en Chromium. pytest -m browser contra el sitio ya armado: vistas, accesibilidad y datos. WebKit y Firefox se prueban en ci.yml para no frenar los datos oficiales. Tecnología: Playwright, pytest.</title>
-    <rect class="ar-node ar-g-publication" x="402" y="383.7" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-publication" x="402" y="391.7" width="4" height="128.7" rx="2"/>
+    <title>Pruebas en Chromium. Revisión corta del sitio ya armado (test_nucleo.py): el nivel de cada lugar en el mapa, la portada, el Boletín y Mi zona. Si falla, no se publica. Las demás vistas y la accesibilidad se prueban en cada PR y después de publicar. Tecnología: Playwright, pytest.</title>
+    <rect class="ar-node ar-g-publication" x="402" y="383.7" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-publication" x="402" y="391.7" width="4" height="159.1" rx="2"/>
     <rect class="ar-tile ar-f-publication" x="414" y="393.7" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-publication" transform="translate(417 396.7)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
     <text class="ar-t" x="452" y="413.2" font-size="12.5">Pruebas en Chromium</text>
-    <text class="ar-s" x="414" y="445.2" font-size="11">pytest -m browser contra el sitio ya armado:</text>
-    <text class="ar-s" x="414" y="460.3" font-size="11">vistas, accesibilidad y datos. WebKit y Firefox</text>
-    <text class="ar-s" x="414" y="475.5" font-size="11">se prueban en ci.yml para no frenar los datos</text>
-    <text class="ar-s" x="414" y="490.7" font-size="11">oficiales.</text>
-    <rect class="ar-chip" x="414" y="500.4" width="64.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="512.4" font-size="10">Playwright</text>
-    <rect class="ar-chip" x="483.5" y="500.4" width="43.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="489.5" y="512.4" font-size="10">pytest</text>
+    <text class="ar-s" x="414" y="445.2" font-size="11">Revisión corta del sitio ya armado</text>
+    <text class="ar-s" x="414" y="460.3" font-size="11">(test_nucleo.py): el nivel de cada lugar en el</text>
+    <text class="ar-s" x="414" y="475.5" font-size="11">mapa, la portada, el Boletín y Mi zona. Si</text>
+    <text class="ar-s" x="414" y="490.7" font-size="11">falla, no se publica. Las demás vistas y la</text>
+    <text class="ar-s" x="414" y="505.9" font-size="11">accesibilidad se prueban en cada PR y</text>
+    <text class="ar-s" x="414" y="521.1" font-size="11">después de publicar.</text>
+    <rect class="ar-chip" x="414" y="530.8" width="64.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="542.8" font-size="10">Playwright</text>
+    <rect class="ar-chip" x="483.5" y="530.8" width="43.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="489.5" y="542.8" font-size="10">pytest</text>
   </g>
   <g class="ar-node-g" id="a8-n-artifacts" data-node="artifacts">
     <title>Artefactos de la corrida. run-report (siempre), raw-sources (7 días) y el sitio: github-pages o «site» para Cloudflare (3 días). Tecnología: upload-artifact.</title>
-    <rect class="ar-node ar-g-publication" x="402" y="558.4" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-publication" x="402" y="566.4" width="4" height="113.5" rx="2"/>
-    <rect class="ar-tile ar-f-publication" x="414" y="568.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-publication" transform="translate(417 571.4)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
-    <text class="ar-t" x="452" y="587.9" font-size="12.5">Artefactos de la corrida</text>
-    <text class="ar-s" x="414" y="619.9" font-size="11">run-report (siempre), raw-sources (7 días) y el</text>
-    <text class="ar-s" x="414" y="635" font-size="11">sitio: github-pages o «site» para Cloudflare (3</text>
-    <text class="ar-s" x="414" y="650.2" font-size="11">días).</text>
-    <rect class="ar-chip" x="414" y="660" width="85.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="672" font-size="10">upload-artifact</text>
+    <rect class="ar-node ar-g-publication" x="402" y="588.8" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-publication" x="402" y="596.8" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="414" y="598.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(417 601.8)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
+    <text class="ar-t" x="452" y="618.3" font-size="12.5">Artefactos de la corrida</text>
+    <text class="ar-s" x="414" y="650.2" font-size="11">run-report (siempre), raw-sources (7 días) y el</text>
+    <text class="ar-s" x="414" y="665.4" font-size="11">sitio: github-pages o «site» para Cloudflare (3</text>
+    <text class="ar-s" x="414" y="680.6" font-size="11">días).</text>
+    <rect class="ar-chip" x="414" y="690.3" width="85.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="702.3" font-size="10">upload-artifact</text>
   </g>
   <g class="ar-node-g" id="a8-n-gh-pages" data-node="gh-pages">
     <title>GitHub Pages (por omisión). actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Tecnología: deploy-pages.</title>
@@ -550,8 +552,8 @@
   <text class="ar-h" x="20" y="1423.3" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
   <g class="ar-warn" transform="translate(20 1440.3) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="50" y="1455.3" font-size="11.5">La validación de la publicación falla</text>
-  <text class="ar-s" x="50" y="1470.3" font-size="11">No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y el</text>
-  <text class="ar-s" x="50" y="1485.3" font-size="11">job incidents abre un issue.</text>
+  <text class="ar-s" x="50" y="1470.3" font-size="11">No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y</text>
+  <text class="ar-s" x="50" y="1485.3" font-size="11">despues-de-publicar.yml abre un issue.</text>
   <g class="ar-warn" transform="translate(20 1497.3) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="50" y="1512.3" font-size="11.5">Una prueba en Chromium falla</text>
   <text class="ar-s" x="50" y="1527.3" font-size="11">No se despliega; queda en línea lo último bueno y la corrida queda</text>
