@@ -5,9 +5,12 @@ import { enumera } from './modelo1.js';
 import { ejemplo } from './piezas.js';
 import { DE_SIEMPRE, renglones, SE_PLIEGAN, SECCION } from './preferencias.js';
 
+/** Cuántas filas de «Afuera» se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
+export const FILAS_AFUERA = 9;
+
 /** Las secciones como van en papel y en la sala, que no siguen la vista de nadie: ahí un título que pliega no haría nada a la vista
  * y le cambiaría la suya a quien mire después. ``pliega``: si se puede plegar. */
-export const DISPOSICION = { amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), plegadas: [], holgada: false, pliega: false };
+export const DISPOSICION = { completas: FILAS_AFUERA, amanecio: renglones(DE_SIEMPRE, 'amanecio'), viene: renglones(DE_SIEMPRE, 'viene'), plegadas: [], holgada: false, pliega: false };
 
 /** El título es el botón que pliega: su nombre no cambia y el lector de pantalla dice si está abierto. */
 const titulo = (id, abierta, pliega = true) => html`<h2 id="t-${id}">${pliega && SE_PLIEGAN.includes(id) ? html`<button type="button" class="tb-pliega" data-pliega="${id}" aria-expanded="${String(abierta)}" title="${abierta ? 'Plegar a un lado' : 'Abrir'}">${SECCION[id]}</button>` : SECCION[id]}</h2>`;

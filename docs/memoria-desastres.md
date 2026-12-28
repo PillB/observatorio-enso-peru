@@ -209,6 +209,56 @@ el IDMC corroboraban) y ninguna de 2016-2018; ahora, 46 322 y 9 442. Es un compl
 capa, el catálogo se construye sin ella (con `--desde-catalogo`, con las cifras que ya tenía) y la fuente queda como
 pendiente.
 
+**Cifras de daños del COEN.** La copia de esa capa termina en mayo de 2026 y no trae todas las emergencias. Donde falta, las
+cifras salen del cuadro de daños del PDF del COEN (`enso/historico/coen_cuadro.py`), que casi siempre se titula «3.1 Reporte
+de daños». El PDF llega como texto, sin decir qué encabezado va sobre qué cifra. El programa que lo lee (en esta página, «el
+lector») cuenta las columnas por su palabra de estado («AFECTADA», «DESTRUIDA», «FALLECIDA») o por su unidad, y las reparte
+entre los rubros del encabezado («VIDA Y SALUD», «VIVIENDA», «COBERTURA NATURAL»…) de la forma en que cada rubro queda
+centrado sobre las suyas. Lo que el catálogo no guarda (ganado, tuberías, canales, puentes, aulas) ocupa su columna y no se
+publica. Una cifra de cultivos, cobertura natural o vías que no dice su unidad tampoco se publica, y la fila lo dice.
+Si algo no calza, el reporte entero queda **sin cifras** y se cuenta en `cuadrosSinLeer` de `fuentes.json`, junto a los
+reportes con texto que se leyeron (`reportesLeidos`). Si la fila no tiene cifras de otra fuente, su `ImpactoReportado` dice
+«sin leer» y su descripción empieza por ahí. Un «no» en `ImpactoReportado` tampoco es «sin daños»: el reporte puede traer solo daños
+que el catálogo no guarda, o no haberse descargado todavía. Hay reportes que solo marcan «SI» o «NO» para cada tipo de daño, o que
+los nombran en una lista; su fila dice «Un reporte del COEN dice que hubo daños, pero no cuántos».
+
+**De qué lugar es un reporte.** Del que nombra su título en el listado del portal, salvo que el cuadro de ubicación y el relato del
+PDF coincidan en otro distrito: entonces vale ese. El listado trae títulos de otro lugar (un incendio de Piscobamba salía como
+«DISTRITO DE CARAZ»), con otro departamento («CHUQUIBAMBILLA – CUSCO») o mal escritos («CAYALLUC» por Callayuc): son 39 de los
+reportes de 2025 y 2026, y siete no entraban al catálogo. Cuando el título está bien y el equivocado es el cuadro (Machupicchu),
+vale el título. Al Callao, el COEN lo escribe como Lima.
+
+**A qué emergencia pertenece un reporte.** El reporte del COEN trae el código que su emergencia tiene en el SINPAD, pero 60 traen
+el de otra, casi siempre por una cifra cambiada (245717 por 245417). Por eso el código solo vale si la ficha es del mismo lugar
+(el del título del reporte o, si el reporte es de un solo lugar, el de su cuadro de ubicación) y, además, del mismo peligro o de los
+mismos días. Si no, el reporte se une por su lugar y su fecha, o queda como fila propia. Un incendio forestal solo se une a otro
+incendio, y si el código lleva a uno de semanas antes y hay otro en la fecha del reporte, vale el de la fecha. Si el título nombra
+un distrito que el nomenclátor no reconoce, el reporte queda en su provincia y no se une por lugar y fecha a la ficha de otro
+distrito.
+
+**Dos reportes de la misma emergencia.** Valen las cifras del que trae el código de la fila. Si lo traen los dos o ninguno, valen
+las del primero por la fecha de la emergencia y, el mismo día, las del complementario antes que las del preliminar (T166). Del
+otro pasan solo las que ese no trae de ninguna forma («Otro reporte del COEN cuenta además: …»): nadie se cuenta una vez como
+damnificado y otra como afectado, ni una vivienda como destruida y como inhabitable. Las que no pasan se dicen en la descripción
+(«Otro reporte del COEN da otras cifras: …»). Un segundo reporte que trae el código de otra emergencia no agrega nada: sus cifras
+solo se dicen, con su código. Si después llega la evaluación oficial (EDAN), sus cifras reemplazan a todas; las frases quedan. Si
+la emergencia está también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mismas.
+
+**Cuánto acierta la unión por lugar y fecha.** Se puede medir con los 5 679 reportes que traen el código de su fila: si se esconde
+el código, el lugar y la fecha llevan a la misma fila en 5 365 (94,5 %), a otra en 247 (4,3 %; intervalo del 95 %, 3,8 a 4,9 %) y
+a ninguna en 67. En algunos de los que van a otra fila, el equivocado es el código o el año del reporte. Los que no traen código
+pueden ser más difíciles que estos, y su error no se conoce. Cada construcción lo vuelve a medir (`enlace` de `fuentes.json`).
+Esta medida no ve otro error: una emergencia que no tiene fila y cuyo reporte queda en la de una vecina. De los 113 reportes con
+un código que no está en el catálogo, 84 quedaron en una fila: 46 por su lugar y su fecha, y 38 en la ficha del SINPAD más cercana
+a 30 días, una regla que esta medida no cubre. En 17 el código es casi el de esa fila (una cifra cambiada, o las mismas en otro
+orden), y en los demás no se sabe si es la misma emergencia.
+
+**Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
+mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
+infecciones respiratorias. De los 67 311 heridos de 2025 y 2026, 63 205 son de heladas, friajes, granizadas y nevadas, y al
+menos 35 149 de ellos están en filas cuyo reporte del COEN menciona esas infecciones. Se dejan en `Heridos`, como los publica la
+fuente, y la descripción de esas filas lo dice.
+
 **Cómo se comprobó** (`tests/test_lugares.py`, `tests/test_aguas.py`, `tests/test_sinpad_edan.py`): con las filas
 cuyo punto de la fuente es bueno y que nombran un centro poblado, el punto del nomenclátor queda a una mediana de 0,34
 km del de la fuente (81 % a menos de 2 km, 93 % a menos de 5 km); con las que nombran un río o una quebrada de tramo
@@ -224,7 +274,8 @@ se usó el de la fuente si era uno por defecto, y su cuenca; el mapa dibuja los 
 distrito al elegir un área (punto lleno: el de la fuente; anillo: el centro poblado; círculo punteado: el tramo del
 río) y, con el botón «Cuencas (ANA)», los límites de las cuencas.
 
-Un impacto vacío significa «la fuente no lo reporta», no cero. `ImpactoEnTotales` es «no» solo cuando otra fila del
+Un impacto vacío no es cero: la fuente no lo reporta, o es un reporte del COEN que no se ha descargado o no se pudo leer
+(`ImpactoReportado`). `ImpactoEnTotales` es «no» solo cuando otra fila del
 mismo evento ya cuenta esas cifras (un registro curado que resume un área, o la misma ficha registrada dos veces: ver
 [Conciliación de cifras](#conciliación-de-cifras)); la fila conserva sus cifras y el resto suma a los totales. Los km
 de vías de DesInventar se publican en km: la fuente los guarda en metros aunque el campo se llame «kmvias» («Routes
@@ -302,7 +353,7 @@ lluvias causan: inundaciones, huaycos, deslizamientos) y de una fecha compatible
 
 | Quién | Con qué fila se une |
 |---|---|
-| COEN con código SINPAD (del PDF) | La emergencia del SINPAD con ese código |
+| COEN con código SINPAD (del PDF) | La emergencia del SINPAD con ese código, si es del mismo lugar y del mismo peligro o los mismos días |
 | COEN con fecha de ocurrencia (del PDF) | ±3 días |
 | COEN solo con la fecha del primer reporte | Un evento de hasta 10 días antes (o del día siguiente) |
 | COEN sin nada de lo anterior | Una emergencia del SINPAD del mismo distrito y grupo hasta 30 días alrededor |
@@ -312,8 +363,9 @@ lluvias causan: inundaciones, huaycos, deslizamientos) y de una fecha compatible
 | Página de periódico antiguo | Un evento de hasta 45 días antes de la publicación (un cable o la carta de un cónsul tardaban semanas en llegar y los semanarios los reproducían después); si no, una fila de ese mes o ese año que solo tiene el mes o el año (los archivos curados). Una página que solo nombra el departamento vale para cualquier lugar del departamento |
 
 Si la encuentra, la fila suma uno a `Corroboracion`, el enlace en `FuentesAdicionales` y el origen en
-`OrigenesCorroboran`; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna (las de la base de
-GLOF y de la prensa no pasan: quedan en su enlace). Si no la
+`OrigenesCorroboran`; las cifras de daños del COEN pasan a la fila solo si la fila no trae ninguna y su cuadro se entendió
+(ver [Viviendas y fallecidos que no hubo](#viviendas-y-fallecidos-que-no-hubo)); las de la base de
+GLOF y de la prensa no pasan, quedan en su enlace. Si no la
 encuentra, el reporte o la nota queda como **fila propia**: un evento que ninguna otra fuente registró (el COEN marca
 algunos como «no registrada en el SINPAD»), y las notas siguientes del mismo evento se suman a esa fila. El orden es
 COEN, GLOF, prensa y periódicos antiguos. Cuántos se unieron por cada regla queda en `enlace` de `fuentes.json`.
@@ -363,6 +415,79 @@ antiguos o mal escritos (Raimondi, El Arenal, Ccapacmarca, San Miguel del Faique
 solo dan una ventana de satélite (el año si la ventana cae en un año; el mes del medio si dura menos de un año), la
 duración de un día de las filas del IDMC y más palabras para descartar notas de prensa que no son un evento.
 
+### Viviendas y fallecidos que no hubo
+
+Hasta el 26 de diciembre de 2026 el catálogo publicaba viviendas destruidas y fallecidos que ningún reporte dice, casi todos en
+incendios forestales de 2025 y 2026. En el de Puno del 30 de agosto de 2026 ponía 119 fallecidos y 3 175 viviendas destruidas:
+el reporte del COEN dice 1 fallecido, 119 afectados, 3 viviendas destruidas y 3 000 hectáreas de pastos y otra cobertura
+natural.
+
+**Por qué.** El lector anterior ponía cada cifra bajo el encabezado más cercano, y ese no siempre es el suyo:
+
+- no conocía «COBERTURA NATURAL (ha)», el ganado ni las tuberías, y sus cifras iban a la columna vecina, «VIVIENDA»;
+- leía «AFECTADA FALLECIDA», dos columnas separadas por un espacio, como una sola: los afectados salían como fallecidos;
+- en un reporte con varios cuadros usaba solo el primer encabezado;
+- no leía los que escriben «3.1.» con punto (unos 1 300), y perdía la primera cifra si el nombre del distrito estaba a dos
+  espacios de ella;
+- leía «7.176 ha» como 7 176;
+- no leía unos 70 que titulan la sección de otra forma («4.1», «Evaluación de daños»).
+
+**Qué cambió.** El lector nuevo se publicó el 26 de diciembre. El 28 se corrigió además a qué fila va cada reporte: 206 filas
+tenían daños de un reporte de otro distrito, los de toda una provincia, viviendas contadas dos veces (en el COEN y en el IDMC) o
+les faltaba lo que solo dice un segundo reporte. Una, en Celendín, tenía 350 km de vías dañadas que son casi seguro 350 metros.
+Entre la primera versión y esta cambiaron las cifras de 2 683 filas, 1 423 de ellas de incendios forestales:
+
+| Suma de todo el catálogo | Antes | Ahora | De eso, 2025 y 2026 |
+|---|---|---|---|
+| Fallecidos | 8 423 | 8 311 | 353 → 241 |
+| Viviendas destruidas | 206 107 | 181 267 | 37 813 → 12 973 |
+| Hectáreas | 6 733 958 | 6 807 955 | 264 599 → 338 589 |
+| Heridos (con las infecciones respiratorias) | 253 951 | 262 370 | 58 892 → 67 311 |
+| Locales educativos | 15 199 | 9 619 | 5 839 → 259 |
+| Establecimientos de salud | 7 225 | 4 737 | 3 382 → 894 |
+
+Sobraban 148 fallecidos en 6 emergencias y 24 871 viviendas destruidas en 94. En los incendios forestales de 2025 y 2026, los
+fallecidos pasan de 172 a 28, las viviendas destruidas de 24 421 a 125 y las hectáreas de 40 682 a 109 370.
+
+También aparecen daños que faltaban: 36 fallecidos en 24 emergencias, entre ellos los 3 del derrumbe sobre un bus en
+Huariaca (marzo de 2026), y el de Ayna (Ayacucho), que solo cuenta el segundo reporte. Los heridos suben sobre todo por las
+infecciones respiratorias de las heladas de Puno y Cusco. Ninguna conclusión de la [validación](#validación) ni de los
+indicadores de frecuencia cambia, porque usan DesInventar o cuentan registros, no daños; en la prueba con el INGEMMET los
+intervalos se mueven 0,002 como máximo. Las sumas de daños de los CSV por área sí cambian: ningún registro de 2025 o 2026
+llega ya al umbral de los registros intensivos (antes, 10).
+
+**Cómo se comprobó** (`tests/test_coen_cuadro.py`, con cuadros reales):
+
+- **Casi todos los cuadros se leen.** De los 7 662 textos descargados de 2025 y 2026, 126 quedan sin cifras (1,6 %); de los
+  7 488 que entran al catálogo, 116. El lector anterior publicaba más viviendas destruidas que personas en más de 90 reportes;
+  ahora eso se rechaza.
+- **Lo que se lee es lo que dice el texto.** El lector coincide en las 723 cifras de 360 reportes al azar que copiaron a ojo cuatro
+  sesiones de IA. No habían visto el lector ni sus resultados, y nadie había mirado antes esos reportes. El lector anterior daba
+  otras cifras en 174 de los 315 que tienen alguna. Aun sin ninguna diferencia, los mal leídos pueden ser hasta el 1,3 % (límite
+  superior de una cola, con 95 % de confianza y el peso de cada grupo). Ese límite vale para los 7 277 reportes de los que salió
+  la muestra: quedaron fuera los que no se leen y los que ya se habían mirado para corregir el lector. Los 360 son 200 cuadros
+  simples, 90 difíciles (cinco columnas o más, o varios cuadros), 25 que antes no se leían y 45 reportes sin cifras; 80 se copiaron
+  dos veces y salieron iguales. Las copias salieron del texto y no de la imagen del PDF, porque el portal del INDECI no respondió
+  ese día. Después de la muestra el lector cambió solo en los reportes con cifras sin unidad: 11 quedaron sin leer y 8 llevan una
+  nota.
+- **Se parece más a la evaluación oficial (EDAN), aunque no siempre es igual,** porque la EDAN puede ser de otro día. Se compararon
+  las 1 389 emergencias de 2025 y 2026 de un solo lugar que tienen las dos: 1 224 cuyo reporte trae el código del SINPAD y 165 que se
+  unieron por lugar y fecha, que coinciden menos:
+
+  | Mismo número en el COEN y en la EDAN, de las que tienen alguno | Con el código | Por lugar y fecha | Todas | Con el lector anterior |
+  |---|---|---|---|---|
+  | Viviendas destruidas | 113 de 213 | 8 de 43 | 121 de 256 | 64 de 269 |
+  | Fallecidos | 29 de 36 | 6 de 12 | 35 de 48 | 22 de 46 |
+
+  De las 135 en que las viviendas destruidas no coinciden, en 103 solo las trae la EDAN (con el lector anterior, en 141 de 205).
+- **No queda ningún cuadro de daños sin mirar.** Más abajo de la sección que se lee hay cuadros con cifras en nueve de los 7 662
+  textos: seis son de maquinaria o ayuda entregada y tres, de personas atendidas en hospitales.
+- **Las siete emergencias que levantaron la sospecha** se compararon con su PDF original.
+- **Otra muestra anterior, de 140 cuadros,** queda como prueba para no volver atrás. Ya no mide el error: varios se miraron después
+  para corregir el lector.
+
+Falta que una persona compare una muestra con el PDF original: varias sesiones de IA pueden equivocarse en lo mismo. Los
+fallecidos no tienen una comprobación propia dentro del cuadro, como la que tienen las viviendas (nunca más que personas).
 
 ## Conciliación de cifras
 
@@ -392,7 +517,7 @@ por una las 128 filas de prensa que pasaban la población de su área, con su te
 | `homonimo` | La fuente nombró un departamento o una provincia y se ubicó en el distrito del mismo nombre | La fila pasa a esa área, con su capital | «Ola de frío en Junín» en el distrito de Junín |
 | `duplicado` | La cifra repite la de otra fila que la consolida | Se quita de esta fila (`CifrasFuente` la guarda) | Los 852 000 damnificados de la sequía de Puno de 1983 en Pilcuyo |
 | `consolidado` | La fila es el total de un área cuyas partes tienen filas | Cuenta el resto | El total de Puno menos sus siete provincias |
-| `transcripcion` | La cifra contradice la propia fila | Se corrige con ella | 200 800 afectados por 200 viviendas en Caleta Cruz: 800 |
+| `transcripcion` | La cifra contradice la propia fila, o es imposible por algo que se puede comprobar (350 km dañados de una vía de unos 20) | Se corrige con ella, y la nota dice qué leyó el observatorio | 200 800 afectados por 200 viviendas en Caleta Cruz: 800 |
 | `tope-poblacion` | Una ficha investigada pasa la población | Se cuenta toda la población | Recta (Bongará), 3 509 desplazados del IDMC para 215 habitantes |
 
 Las pérdidas en US$ de DesInventar se revisaron con el tipo de cambio de cada mes que usa la propia fuente (pérdida en
@@ -408,8 +533,10 @@ pasaban lo posible (la sequía de Puno de 1983 tenía 43 961 millones de dólare
    2017: fichas 82062 y 83459, 2 147 afectados cada una) y DesInventar repite el total de una nota en cada lugar que
    nombra. Cuenta la primera que registró la fuente; las demás quedan con `ImpactoEnTotales` = «no» y sus cifras. Dos
    fichas del SINPAD con una vivienda y cuatro personas son dos familias: se cuentan las dos.
-2. `cifra-de-area`: más hectáreas que la superficie del área («valles de Lambayeque» en Monsefú): se suman en la menor
-   área que la contiene y puede tenerlas.
+2. `cifra-de-area`: las cifras salen de un reporte del COEN de toda una provincia («HELADAS EN LA PROVINCIA DE AMBO») y la
+   ficha del SINPAD es de un solo distrito: se suman en la provincia, salvo los fallecidos, desaparecidos y heridos, que siguen
+   contando en el distrito de la ficha. O hay más hectáreas que la superficie del área («valles
+   de Lambayeque» en Monsefú): se suman en la menor área que la contiene y puede tenerlas.
 3. `tope-poblacion`: una ficha con más personas que habitantes se lleva a toda la población del área (primero los
    damnificados, luego los afectados; los evacuados, reubicados y desplazados, cada uno). Son casi todas fichas del
    SINPAD de un distrito: el INDECI registra cada emergencia en uno.
@@ -511,7 +638,7 @@ prueba con datos que el método no vio (`enso/historico/validacion.py`). Los res
 | Pregunta | Método | Resultado (catálogo de octubre de 2026) |
 |---|---|---|
 | ¿La frecuencia del pasado ordena bien las áreas? | AUC (área bajo la curva ROC; Hanley y McNeil, 1982): la probabilidad de que un área-temporada con emergencias en 2016-2025 tenga más frecuencia histórica que una sin emergencias. Intervalo al 95 % por remuestreo de áreas (bootstrap por conglomerados, 500 réplicas). Solo el orden es comparable: el SINPAD registra muchas más emergencias por año que DesInventar | Provincias: 0,75 (0,62–0,86) con todos los peligros; heladas y friaje 0,81, huaycos y deslizamientos 0,72, inundaciones 0,64. Distritos: 0,55 (0,53–0,56), casi como el azar; heladas 0,63 |
-| ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) la de la frecuencia y la de ordenar los distritos solo por su superficie, con las mismas temporadas, y sus diferencias. Entran los 1 870 distritos con superficie en `distritos.csv`; los 21 creados después no, y los distritos de donde salieron conservan ahí su superficie anterior. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,61 frente a 0,54 (diferencia 0,08; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,03 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,06 a 0,01). Y en ningún caso le ganan a la sola superficie, que da 0,61, 0,59, 0,65 y 0,60; en los dos cortes con fallecidos, la superficie ordena mejor |
+| ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) la de la frecuencia y la de ordenar los distritos solo por su superficie, con las mismas temporadas, y sus diferencias. Entran los 1 870 distritos con superficie en `distritos.csv`; los 21 creados después no, y los distritos de donde salieron conservan ahí su superficie anterior. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,61 frente a 0,54 (diferencia 0,08; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,04 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,07 a 0,01). Y en ningún caso le ganan a la sola superficie, que da 0,61, 0,59, 0,65 y 0,60; en los dos cortes con fallecidos, la superficie ordena mejor |
 | ¿Se repitió el efecto de El Niño? | Razón de El Niño de 2016-2025 (temporadas con Niño costero: 2016-17, 2018-19, 2022-23 y 2023-24) en las áreas donde la de 1970-2015 fue claramente mayor que 1 y en las demás; correlación de Spearman entre el orden de las áreas en los dos periodos | Departamentos: 1,21 (0,92–1,61) donde la histórica era mayor que 1, frente a 1,01 (0,85–1,19); Spearman 0,73. Provincias: 1,28 (0,93–1,76) frente a 1,02 (0,86–1,22); Spearman 0,43. Va en la dirección esperada; con solo cuatro temporadas de Niño, los intervalos incluyen 1 |
 | ¿Acierta la probabilidad de daños? | Con la misma fuente: la frecuencia de DesInventar 1970-1999 como probabilidad de daños en cada bloque de cinco años de 2000-2014 (1 891 distritos). Puntaje de Brier y su habilidad frente a decir siempre la tasa base (Wilks, 2011), diagrama de confiabilidad y la misma frecuencia suavizada por Bayes empírico (beta-binomial por momentos) | Habilidad 0,05 sin suavizar y 0,10 suavizada: mejora poco sobre la tasa base (31 %). Exagera en los extremos: donde da 0 %, el 17 % de los distritos tuvo daños; donde da más de 80 %, el 76 % |
 | ¿Vuelven los grandes Niños a los mismos lugares? | Frecuencia condicional: de los distritos golpeados en 1982-83 y 1997-98, en uno de los dos o en ninguno, cuántos tuvieron registros en 2017 | Costa norte (Tumbes, Piura, Lambayeque y La Libertad): 98 % de los golpeados en los dos, frente a 82 % en uno y 81 % en ninguno (90 % en total). 13 departamentos del Plan de Reconstrucción: 91 % frente a 75 % y 76 % |
@@ -555,7 +682,7 @@ La pestaña lo resume en «Cómo usar esta pestaña», abierto al entrar.
 | Elegir provincias que mirar primero | «Años con daños» o «Años con daños, como mínimo», por peligro | Que el orden por distrito es confiable: casi como el azar (AUC 0,55) |
 | Prepararse para un Niño fuerte | La razón de El Niño donde su intervalo queda sobre 1, los mapas de los grandes Niños y «Si se repite un gran Niño» en cada ficha | Que la razón mide la magnitud del daño: cuenta lugares con registros. Tampoco compare grandes Niños en cantidad: cada uno viene de fuentes con densidad distinta |
 | Saber qué se conocía antes de cada emergencia | «¿Se sabía antes?», comparado con el azar | Que «documentado» quiere decir «evitable»: el inventario marca puntos de peligro, no obras |
-| Cifras de daños | Los totales que reportó cada fuente | Que un vacío es cero: es «no reportado» |
+| Cifras de daños | Los totales que reportó cada fuente | Que un vacío es cero: es «no reportado», o un reporte del COEN que no se ha descargado o no se pudo leer |
 
 Una frecuencia de 0 de 45 años tiene intervalo 0–8 %: quiere decir «sin registros en DesInventar», no «sin peligro»;
 uno de cada seis distritos así tuvo daños en los cinco años siguientes. La «alerta según la historia» del aviso del
@@ -584,10 +711,10 @@ fecha del evento (SINPAD, DesInventar y COEN, desde 2003) se mira qué se sabía
   los 365 días anteriores. Una declaratoria de toda una provincia o un departamento cuenta para cada uno de sus
   distritos.
 
-Resultados (`prevencion.json` del catálogo publicado, noviembre de 2026):
+Resultados (`prevencion.json` del catálogo publicado, diciembre de 2026):
 
-- **El 72 % de las emergencias oficiales desde 2016** (90 941 de 127 033) ocurrió en un distrito donde el peligro ya
-  estaba documentado; casi todas (82 770) por el inventario del INGEMMET. En 2017 fue el 85 %; en 2025, el 75 %.
+- **El 72 % de las emergencias oficiales desde 2016** (90 944 de 127 047) ocurrió en un distrito donde el peligro ya
+  estaba documentado; casi todas (82 773) por el inventario del INGEMMET. En 2017 fue el 85 %; en 2025, el 75 %.
 - **1 698 de los 1 819 distritos** con emergencias en cinco o más temporadas desde 2003 tenían el peligro inventariado
   o evaluado.
 - **Declaratorias**: hasta ahora hay muchas más por impacto (respuesta) y prórrogas que por peligro inminente
@@ -793,6 +920,29 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   validación compara el orden de las áreas y no los conteos.
 - **La copia del SINPAD 2015-2018 no es oficial** (la subió una cuenta de terceros a ArcGIS Online). Si el INDECI
   publica la serie, debe reemplazarla.
+- **Cuadros del COEN que no se entienden.** 116 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
+  `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
+  equivocada (T215 en [la ronda del 28 de diciembre](rondas/2026-12-28-danos-del-coen.md)). 64 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
+  un tercio son fichas rápidas con «SI/NO» y cantidades, que no son un cuadro.
+- **Reportes del COEN en la fila de otra emergencia** (T163). Un reporte que se une por lugar y fecha puede ser de otro evento del
+  mismo distrito en esos días. En Tambo (La Mar, Ayacucho) hubo un incendio el 11 de octubre de 2026 en Santanhuaylla y otro el 13
+  en Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. De
+  las 17 filas que suman lo que cuenta un segundo reporte, en 11 los dos reportes dan días distintos, con 3 días de diferencia
+  como máximo, y en 15 nombran localidades distintas. Las cifras son del distrito correcto, pero lo que los dos cuentan (dos
+  incendios de 15 y 35 hectáreas en Cangallo) entra una sola vez, así que los totales pueden quedar cortos. En otras 93 filas el
+  segundo reporte da otras cifras y no se suma: son 1 565 hectáreas, 801 de ellas en las 56 filas cuyos reportes dan días
+  distintos. En 22 de las 93 los dos traen el código de la fila, así que son la misma emergencia (422 hectáreas). Si el segundo da
+  la misma cifra que el primero, la fila no lo dice y aquí no está contado. Tampoco están en ningún total las cifras de 13
+  segundos reportes con el código de una emergencia que no está en el catálogo (61 damnificados, 14 afectados, 2 heridos, 13
+  viviendas, 88,7 hectáreas, 0,14 km de vías y 2 colegios): la descripción de la fila las dice.
+- **Reportes del COEN sin su PDF.** Solo se conoce el título del listado. Si nombra otro distrito, la fila queda en ese: entre los
+  reportes de 2025 y 2026, que sí tienen el PDF, le pasa a 39 de 7 511.
+- **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las
+  heladas en cuatro provincias de Huánuco (Huamalíes, Huánuco, Ambo y Marañón), y ocho fichas de sus distritos traen su propia
+  evaluación. Una parte de esas hectáreas está contada dos veces; los reportes no permiten saber cuánta (T164).
+- **Fallecidos que cuenta el COEN y no la evaluación oficial** (T165). En 10 emergencias de 2025 y 2026 el reporte del COEN cuenta 20
+  fallecidos y la EDAN del SINPAD, ninguno (6 en Anco, 4 en Cachachi). Manda la EDAN, como en las demás cifras, así que no están
+  en los totales; el enlace al reporte sí está en la fila.
 - **Prensa.** Hay más notas de las ciudades con medios en línea y de los últimos años (los archivos en línea de la
   mayoría de medios regionales empiezan después de 2010). Una nota que el ubicador no pudo ubicar o que no pasó los
   filtros no entra. Los filtros tampoco son perfectos: en muestras de 40 filas propias de prensa revisadas a mano,
@@ -807,7 +957,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
 - **Descargas a medias.** Los PDF del COEN, los decretos de El Peruano, los informes del INGEMMET y algunos medios se
   descargan despacio (5 s o más entre pedidos) y siguen en curso, en GitHub Actions
   ([Cosecha en GitHub Actions](#cosecha-en-github-actions)). `fuentes.json` marca esas fuentes con `parcial` y la
-  pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar.
+  pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar. Mientras un reporte del COEN no se descarga, su
+  fila no tiene cifras y dice `ImpactoReportado` = «no», aunque el reporte las traiga: son 3 509 filas propias del COEN, casi
+  todas de 2019 a 2024.
 - **Frecuencia no es pronóstico.** Suponer que el pasado se repite ignora el cambio climático y el crecimiento de la
   exposición (más gente en riberas y quebradas), que empujan el riesgo hacia arriba.
 

@@ -179,3 +179,17 @@ export function prob5Prueba(v, area, p) {
   const here = p >= 0.995 ? 'más del 99 %' : pct(p);
   return own ? `${base}, y donde daba ${own.rango} (aquí da ${here}, sin contar el intervalo), hubo daños en el ${pct(own.observada)} de ${own.n.toLocaleString('es')} casos (un distrito en un periodo de 5 años).` : `${base}.`;
 }
+
+/** Lo que el observatorio agrega al final de la descripción: una cifra corregida o de un área mayor, lo que cuenta otro
+ * reporte del COEN, y que uno no se pudo leer o no dice cuánto. Un punto entre dos cifras («0.13») no termina la frase. */
+const OWN_NOTES = new RegExp('\\[(?:Conciliación|Revisión) del observatorio[^\\]]*\\]|(?:Otro reporte del COEN|También da otras cifras'
+  + '|Además, nuestro programa no pudo leer|Un reporte del COEN dice que hubo daños).*?\\.(?= |$)', 'g');
+const cut = (text, n) => (text.length > n ? `${text.slice(0, n)}…` : text);
+
+/** La descripción para una ficha: ``texto``, el relato hasta 420 caracteres, y ``notas``, las del observatorio que quedarían
+ * fuera del corte, cada una hasta 420. Con 260, la de Carapo (1997) perdía que ninguna otra fuente cuenta esos fallecidos. Celendín, octubre de 2026: la ficha decía 350 km de vías, y que son 0,35 solo se leía en el CSV. */
+export function resumen(desc) {
+  const notas = [...desc.matchAll(OWN_NOTES)].filter((m) => m.index + m[0].length > 420).map((m) => m[0]);
+  const texto = notas.reduce((t, n) => t.replace(n, ''), desc).replace(/\s+/g, ' ').trim();
+  return { texto: cut(texto, 420), notas: notas.map((n) => cut(n.replace(/^\[|\]$/g, ''), 420)) };
+}
