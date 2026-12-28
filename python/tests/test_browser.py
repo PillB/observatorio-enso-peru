@@ -1299,6 +1299,8 @@ class _Red:
 
 #: Pestaña -> (clave de la vista propia, el dibujo de un detalle)
 CON_VISTAS = {"noticias": ("enso-vista-noticias", ".amap-mapbox > svg.amap-det"), "memoria": ("enso-vista-memoria", ".hz-mapbox > svg.hz-det")}
+#: Cuántas veces se pide un archivo antes de decir que no llegó: Noticias insiste una vez sola (lib/archivo.js).
+INTENTOS = {"noticias": 2, "memoria": 1}
 
 
 def _sin_avisos(root) -> bool:
@@ -1362,12 +1364,12 @@ def test_while_it_retries_it_says_so_and_a_second_press_does_not_ask_again(site,
     pg = ctx.new_page()
     pedidos = []
 
-    def la_primera_no_y_la_segunda_queda_abierta(r):
+    def la_primera_carga_no_y_la_segunda_queda_abierta(r):
         pedidos.append(r)
-        if len(pedidos) == 1:
+        if len(pedidos) != INTENTOS[ruta] + 1:
             r.abort()
 
-    pg.route(re.compile(r"assets/cuencas-mapa\.json"), la_primera_no_y_la_segunda_queda_abierta)
+    pg.route(re.compile(r"assets/cuencas-mapa\.json"), la_primera_carga_no_y_la_segunda_queda_abierta)
     try:
         pg.goto(f"{base}#/{ruta}?vista=cuencas")
         otra, aviso = pg.get_by_role("button", name="Reintentar"), pg.get_by_role("alert")
@@ -1377,8 +1379,8 @@ def test_while_it_retries_it_says_so_and_a_second_press_does_not_ask_again(site,
         expect(otra).to_be_focused()
         pg.keyboard.press("Enter")
         pg.wait_for_timeout(500)
-        assert len(pedidos) == 2
-        pedidos[1].abort()
+        assert len(pedidos) == INTENTOS[ruta] + 1
+        pedidos[-1].abort()
         expect(aviso).to_contain_text("El último intento tampoco funcionó")
         expect(otra).to_be_focused()
     finally:
@@ -1418,7 +1420,7 @@ def test_a_shared_detail_that_fails_keeps_the_link_and_the_readers_own_view(site
         assert len(red.pedidos) == antes
         pg.locator("[data-vista='cuencas']").click()  # elegirla otra vez también la pide
         expect(alerta).to_contain_text("El último intento tampoco funcionó")
-        assert len(red.pedidos) == antes + 1
+        assert len(red.pedidos) == antes + INTENTOS[ruta]
 
         pg.locator("[data-vista='resumen']").click()
         expect(otra).to_have_count(0)
