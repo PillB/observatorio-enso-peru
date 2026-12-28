@@ -846,3 +846,82 @@ def test_un_aviso_que_no_es_de_un_rio_conserva_su_emergencia():
     """«Emergencia» se quita solo del titular de un aviso de río; en otro aviso puede ser lo único que se leyó."""
     assert sourcefeed._alert_hazards({"title": "Declaran en emergencia el distrito de Yauca", "hazards": ["emergencia"]}) == ["emergencia"]
     assert sourcefeed._alert_hazards({"title": "Aviso hidrológico N° 2017 del SENAMHI: situación actual del caudal del río Chira", "hazards": ["emergencia"]}) == []
+
+
+@pytest.mark.parametrize("dias, duda", [(0, ""), (9, ""), (11, "no trae ningún aviso posterior al 25-12: puede haberse quedado sin actualizar"),
+                                        (20, "no trae ningún aviso posterior al 25-12: puede haberse quedado sin actualizar")])
+def test_una_lista_que_responde_siempre_lo_mismo_no_cuenta_como_leida(dias, duda):
+    """La lectura real del 25-12, repetida días después: el N° 1964 sigue en rojo, porque nada dice que terminó, y el sitio
+    decía además que la fuente estaba bien."""
+    now, capa, notas, antes = _corrida("2026-12-25T11:31")
+    luego = now + timedelta(days=dias)
+    estados = _estado(_lee(capa, luego)[1], antes)
+    fuente = _fuente(estados, luego)
+    assert (fuente["ok"], fuente["error"]) == (not duda, duda)
+    assert _en_curso(notas, estados, luego)[1964] == {3}
+
+
+def test_una_copia_del_indeci_que_no_cambia_no_mantiene_un_rojo_sin_fin():
+    """Sintético: la capa del 4-12, el SENAMHI deja de responder y la copia del INDECI trae los mismos cuatro meses enteros."""
+    now = _hora("2026-12-04T12:00:00+00:00")
+    notas, _ = _lee(None, now, espejo=CUATRO["capa"])
+    antes = [_anotada(_numeros(CUATRO["capa"]), now.isoformat())]
+    rojo = {d: 1781 in _en_curso(notas, _estado(_lee(None, now + timedelta(days=d), espejo=CUATRO["capa"])[1], antes), now + timedelta(days=d))
+            for d in (1.5, 6.9, 7.5, 30, 100)}
+    assert rojo == {1.5: True, 6.9: True, 7.5: False, 30: False, 100: False}
+
+
+@pytest.mark.parametrize("copia, capa", [(2, 3), (3, 2)])
+def test_dos_niveles_del_mismo_numero_se_ven_los_dos(copia, capa):
+    """Sintético: la copia del INDECI trajo el N° 1781 con un nivel y el SENAMHI lo da con otro. Uno guardaba al otro, y un
+    naranja podía esconder un rojo."""
+    def alerta(clave, rango, fuente=rios.CAPA):
+        return {"id": clave, "source": f"news-{fuente}", "title": "Aviso hidrológico N° 1781", "phaseAtPublication": "en-curso",
+                "severity": {"rank": rango}}
+    los_dos = rios.junta_copias([alerta("copia", copia), alerta("capa", capa)], dict)
+    assert {a["id"]: a["severity"]["rank"] for a in los_dos} == {"copia": copia, "capa": capa}
+    # Con el mismo nivel es una repetición, y el boletín del COEN va dentro del más alto.
+    juntos = rios.junta_copias([alerta("copia", capa), alerta("capa", capa), alerta("coen", capa, "indeci-coen")], dict)
+    assert len(juntos) == 1 and len(juntos[0]["copies"]) == 2
+
+
+def test_la_vigencia_impresa_que_ya_paso_se_dice_junto_a_que_sigue_en_la_lista():
+    """En la lectura del 28-12 a las 02:33 UTC, cuatro avisos seguían en la lista después de la vigencia que imprimió el INDECI:
+    dos frases sueltas se leían como que el aviso ya no valía."""
+    now, _, notas, estados = _corrida("2026-12-28T02:33")
+    dice = {n: t[1] for n, t in _notas_de(notas, estados, now).items()}
+    assert ("El INDECI le dio vigencia hasta el 27-12 a las 13:00 h; después de esa hora seguía en la lista del SENAMHI."
+            in dice[1987])
+    assert not [t for t in dice.values() if t.endswith("seguía en la lista del SENAMHI..")]
+
+
+def _edicion(notas, estados, t, previa=None) -> dict:
+    return boletin.build(sourcefeed.build({}, {}, None, {}, news_items=notas, now=t, feed_status=estados), None, None, t, previa)
+
+
+def _bajan(doc) -> list[str]:
+    return [c["text"] for c in doc["changes"] if c["rule"] == "departamento-baja"]
+
+
+SIN_CONFIRMAR = "no se pudo confirmar si el aviso sigue"
+FALTA = "No se pudo leer SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI): puede faltar algún aviso."
+
+
+def test_un_nivel_que_nadie_pudo_volver_a_leer_no_baja_en_el_boletin():
+    """La lectura real del 28-12 a las 02:33 UTC y 25 horas sin que respondan el SENAMHI ni la copia del INDECI: el correo decía
+    «baja de … a sin avisos» de departamentos cuyo aviso nadie terminó, y no decía qué fuente faltó."""
+    now, _, notas, antes = _corrida("2026-12-28T02:33")
+    luego = now + timedelta(hours=25)
+    ayer = _edicion(notas, antes, now)
+    hoy = _edicion(notas, _estado(_lee(None, luego)[1], antes), luego, ayer)
+    assert len(_bajan(hoy)) == 5 and [t for t in _bajan(hoy) if SIN_CONFIRMAR not in t] == []
+    assert [FALTA in t for t in (hoy["whatsapp"], hoy["email"]["html"], hoy["email"]["text"])] == [True] * 3
+
+
+def test_un_aviso_que_termino_si_baja_en_el_boletin():
+    now, _, notas, antes = _corrida("2026-12-28T02:33")
+    luego = now + timedelta(hours=25)
+    leida = {**_anotada([1995], luego.isoformat()), "ok": True, "items": 1, "latest": luego.isoformat()}
+    hoy = _edicion(notas, [leida], luego, _edicion(notas, antes, now))
+    assert "Loreto baja de amarillo a sin avisos." in _bajan(hoy) and [t for t in _bajan(hoy) if SIN_CONFIRMAR in t] == []
+    assert "No se pudo leer" not in hoy["whatsapp"]
