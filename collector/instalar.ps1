@@ -427,7 +427,7 @@ function Test-KitOrigin([string]$Folder, [string]$Zip) {
         }
     }
     # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
-    & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json') (Join-Path $Folder 'recolector-peru')
+    & $VenvPy $tool comprobar $Zip (Join-Path $Folder 'compare.json') (Join-Path $Folder 'tree.json') (Join-Path $Folder 'recolector-peru') $Destino
     if ($LASTEXITCODE -ne 0) { Exit-WithError 'El kit descargado no se pudo comprobar contra el repositorio: no se instaló nada.' $hint }
 }
 

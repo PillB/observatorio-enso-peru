@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import http.server
+import socket
 import threading
 
 import httpx
 import pytest
 
+from enso import red_publica
 from enso.red_publica import is_public, only_public
 
 
@@ -15,7 +17,7 @@ from enso.red_publica import is_public, only_public
     ("200.48.225.130", True), ("8.8.8.8", True), ("2606:4700::1111", True), ("64:ff9b::808:808", True), ("::ffff:8.8.8.8", True),
     ("127.0.0.1", False), ("10.0.0.5", False), ("192.168.1.1", False), ("172.16.0.1", False), ("169.254.169.254", False),
     ("100.64.0.1", False), ("0.0.0.0", False), ("224.0.0.1", False), ("::1", False), ("fe80::1%en0", False), ("fd00::1", False),
-    ("::ffff:192.168.1.1", False), ("fec0::1", False), ("2002:c0a8:101::1", False), ("64:ff9b::a00:5", False), ("", False), ("router", False)])
+    ("::ffff:192.168.1.1", False), ("::192.168.1.1", False), ("::ffff:0:192.168.1.1", False), ("4000::1", False), ("fec0::1", False), ("2002:c0a8:101::1", False), ("2002:808:808::1", True), ("64:ff9b::a00:5", False), ("", False), ("router", False)])
 def test_what_counts_as_the_internet(address, public):
     assert is_public(address) is public
 
@@ -48,23 +50,121 @@ def _no_proxy(monkeypatch):
         monkeypatch.delenv(name, raising=False)
 
 
-def test_a_public_name_that_points_to_the_local_network_gets_nothing(local_server, monkeypatch):
-    """El nombre parece de internet; la dirección, no. Se corta antes de mandar el pedido."""
-    import socket
-
-    port, seen = local_server
+def _resolve(monkeypatch, *addresses):
+    """Todo nombre lleva a estas direcciones; una dirección escrita se queda como está."""
     real = socket.getaddrinfo
-    monkeypatch.setattr(socket, "getaddrinfo", lambda host, *a, **kw: real("127.0.0.1" if host == "avisos.example.pe" else host, *a, **kw))
+
+    def found(host, port, *a, **kw):
+        if not host.endswith(".example.pe"):
+            return real(host, port, *a, **kw)
+        return [(socket.AF_INET6 if ":" in x else socket.AF_INET, socket.SOCK_STREAM, 6, "", (x, port)) for x in addresses]
+
+    monkeypatch.setattr(socket, "getaddrinfo", found)
+
+
+def test_a_public_name_that_points_to_the_local_network_gets_nothing(local_server, monkeypatch):
+    """El nombre parece de internet; la dirección, no. No se abre ni la conexión."""
+    port, seen = local_server
+    _resolve(monkeypatch, "127.0.0.1")
     url = f"http://avisos.example.pe:{port}/admin"
+    opened, real = [], socket.create_connection
+    monkeypatch.setattr(socket, "create_connection", lambda *a, **kw: opened.append(a[0]) or real(("127.0.0.1", port), *a[1:], **kw))
     with httpx.Client() as plain:
-        assert plain.get(url).text == "router"  # sin la protección, llega
-    seen.clear()
+        assert plain.get(url).text == "router" and len(opened) == 1  # sin la protección, llega
+    seen.clear(), opened.clear()
     with only_public(httpx.Client()) as client, pytest.raises(httpx.ConnectError, match="red local"):
         client.get(url)
-    assert seen == []
+    assert seen == opened == []
 
 
-@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "LOCALHOST.", "impresora.local", "[::1]", "192.168.1.1"])
+def _error(url: str) -> str:
+    with only_public(httpx.Client(timeout=5)) as client, pytest.raises(httpx.ConnectError) as got:
+        client.get(url)
+    return str(got.value)
+
+
+def test_the_answer_does_not_say_which_ports_of_the_local_network_are_open(local_server, monkeypatch):
+    """Los errores se publican con los datos: uno distinto para cada caso dibujaría la red de esa persona."""
+    port, _ = local_server
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        closed = free.getsockname()[1]
+        _resolve(monkeypatch, "127.0.0.1")
+        assert _error(f"http://avisos.example.pe:{port}/") == _error(f"http://avisos.example.pe:{closed}/")
+
+
+@pytest.fixture
+def outside(local_server, monkeypatch):
+    """Toda conexión a internet la contesta el servidor de prueba, y el equipo sale con las direcciones de ``own``."""
+    port, asked, own = local_server[0], [], {"8.8.8.8": "10.0.0.2"}
+    real = socket.create_connection
+    monkeypatch.setattr(socket, "create_connection", lambda address, *a, **kw: asked.append(address[0]) or real(("127.0.0.1", port), *a, **kw))
+    monkeypatch.setattr(red_publica, "_own_address", lambda address: own.get(address, ""))
+    return asked, own
+
+
+def test_the_connection_goes_to_the_address_that_was_checked(outside, monkeypatch):
+    """El nombre se consulta una vez: si se consultara otra al conectar, podría contestar distinto."""
+    asked, _ = outside
+    _resolve(monkeypatch, "192.168.1.1", "8.8.8.8")
+    with only_public(httpx.Client()) as client:
+        assert client.get("http://avisos.example.pe/").text == "router"
+    assert asked == ["8.8.8.8"]
+
+
+@pytest.mark.parametrize("why", [OSError("sin ruta"), TimeoutError("sin respuesta")])
+def test_the_next_address_is_tried_when_the_first_does_not_answer(outside, monkeypatch, why):
+    asked, _ = outside
+    answer = socket.create_connection
+    _resolve(monkeypatch, "2606:4700::1111", "8.8.8.8")
+
+    def flaky(address, *a, **kw):
+        if ":" in address[0]:
+            raise why
+        return answer(address, *a, **kw)
+
+    monkeypatch.setattr(socket, "create_connection", flaky)
+    with only_public(httpx.Client()) as client:
+        assert client.get("http://avisos.example.pe/").status_code == 200
+    assert asked == ["8.8.8.8"]
+    _resolve(monkeypatch, "2606:4700::1111")
+    with only_public(httpx.Client()) as client, pytest.raises(httpx.TransportError, match=str(why)):
+        client.get("http://avisos.example.pe/")
+
+
+@pytest.mark.parametrize("address,own,reached", [
+    ("190.40.1.2", "190.40.1.2", False), ("190.40.1.3", "190.40.1.2", True),
+    ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:3::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True)])
+def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside, monkeypatch, address, own, reached):
+    """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma red si comparten la primera mitad."""
+    asked, known = outside
+    known[address] = own
+    _resolve(monkeypatch, address)
+    if reached:
+        with only_public(httpx.Client()) as client:
+            assert client.get("http://avisos.example.pe/").status_code == 200
+    else:
+        assert "red local" in _error("http://avisos.example.pe/")
+    assert asked == ([address] if reached else [])
+
+
+def test_the_own_address_is_known_without_sending_anything():
+    assert red_publica._own_address("127.0.0.1") == "127.0.0.1"
+    assert red_publica._own_address("no es una dirección") == ""
+
+
+@pytest.mark.parametrize("why", [socket.gaierror("no existe"), UnicodeError("label too long")])
+def test_a_name_that_does_not_resolve_is_a_connection_error(monkeypatch, why):
+    """Quien llama espera los errores de httpx: otro pararía la recolección entera."""
+    def fail(*a, **kw):
+        raise why
+
+    monkeypatch.setattr(socket, "getaddrinfo", fail)
+    assert str(why) in _error("http://avisos.example.pe/")
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "LOCALHOST.", "impresora.local", "[::1]", "192.168.1.1", "router", "router.",
+                                  "0xc0a80101", "0xc0.0xa8.1.1", "192.168.257"])
 def test_a_local_address_in_the_url_is_refused_also_through_a_proxy(host):
     """Con un proxy el nombre lo resuelve otro: lo que ya dice la URL se mira antes."""
     asked = []

@@ -100,7 +100,7 @@ jobs:
           mkdir -p web/bueno web/cambiado
           git -c core.quotePath=false ls-tree -r --format='{"path":"%(path)","type":"%(objecttype)","sha":"%(objectname)"}' HEAD \
             | jq -s '{truncated: false, tree: .}' > web/bueno/tree.json
-          echo '{"status": "ahead", "commits": []}' > web/bueno/compare.json
+          TZ=UTC git log -1 --date='format-local:%Y-%m-%dT%H:%M:%SZ' --format='{"status": "ahead", "commits": [], "base_commit": {"sha": "%H", "commit": {"committer": {"date": "%cd"}}}}' > web/bueno/compare.json
           cp dist/* web/bueno/ && cp web/bueno/*.json web/cambiado/
           python - <<'PY'
           import hashlib, zipfile
@@ -122,8 +122,9 @@ jobs:
       - name: Would the published kit accept this one?
         run: |
           mkdir publicado
-          curl -fsSL -o publicado/kit.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/recolector-kit/recolector-peru.zip" &&
-            unzip -p publicado/kit.zip recolector-peru/python/tools/kit_origin.py > publicado/kit_origin.py ||
+          curl -fsSL -o publicado/kit.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/recolector-kit/recolector-peru.zip" ||
+            { echo "::warning::No se pudo bajar el kit publicado: no se sabe si aceptaría este."; exit 0; }
+          unzip -p publicado/kit.zip recolector-peru/python/tools/kit_origin.py > publicado/kit_origin.py ||
             { echo "El kit publicado no trae la comprobación: nada que comparar."; exit 0; }
           python -I publicado/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json ||
             echo "::warning::El kit publicado no aceptaría este: esos equipos tendrían que instalar con el .zip (docs/servidor-peru.md, Mantenimiento)."

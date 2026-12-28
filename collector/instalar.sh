@@ -431,7 +431,7 @@ check_origin() {  # carpeta python
       { say "GitHub no respondió a la comprobación del kit."; return 1; }
   done
   # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
-  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json" "$1/recolector-peru"
+  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json" "$1/recolector-peru" "$DEST"
 }
 
 do_update() {
