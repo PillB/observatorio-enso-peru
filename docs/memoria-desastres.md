@@ -929,7 +929,7 @@ horas `python -m tools.cosecha_historico`, que:
 
 A mano (Actions → memoria-cosecha → Run workflow): `solo` (ids de fuentes), `minutos`, `reconstruir` (construye y abre
 o actualiza el PR con lo bajado hasta ahora, con lo que falta como «a medias») y `renovar` (vacía la caché y empieza
-una cosecha nueva). En una rama `claude/**`, al cambiar la herramienta o el flujo, corre 12 minutos sin PR: muestra qué
+una cosecha nueva). En una rama `claude/**`, al cambiar la herramienta o el flujo con «[medir]» en el mensaje del commit, corre 12 minutos sin PR: muestra qué
 servidores responden desde Actions. Los que solo responden desde el Perú fallan ahí y quedan para el recolector del
 Perú.
 

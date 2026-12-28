@@ -49,7 +49,10 @@ consola va aparte, como «Hecho externo a mano» ([interno](interno.md)): quien 
 
 ## Rutas comparadas
 
-Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repetirlo otros dos días.
+Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. El dengue y el impacto humano se midieron otra vez el 28, con
+el mismo resultado: la sala del CDC respondió en 9 s (total del país y un departamento) y seguía en la SE 50; el PDF seguía en la
+SE 49, a 14 kB/s. En las 20 noticias que lista el INDECI ese día, los fallecidos y damnificados son de un solo hecho. Falta una
+tercera medición del dengue.
 
 | Dato | Ruta | Resultado | Decisión |
 |---|---|---|---|
@@ -57,7 +60,7 @@ Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. Falta repet
 | Dengue | Sala interactiva del CDC | 60 s para los 25 departamentos, 66 kB, SE 50; los departamentos suman el total nacional | **Sí**, solo cuando cambia su fecha de corte |
 | Impacto humano | Portal del INDECI | No responde fuera del Perú | No |
 | Impacto humano | Copia del recolector del Perú | Trae 6 reportes de hechos sueltos de los cerca de 40 diarios: sumarlos contaría de menos | No |
-| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | Falta medir desde el Perú si está al día |
+| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | El 28 de diciembre respondió al recolector del Perú; falta bajar sus cifras para saber si está al día |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
@@ -224,10 +227,11 @@ una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` d
 `watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr. El mismo programa vigila aparte las tormentas
 ([cuándo avisa](../tormentas.md#el-reloj)).
 
-GitHub no garantiza la hora de una corrida programada. Con un turno por hora, entre las 22:33 UTC del 24 de diciembre y las 05:00
-UTC del 25 llegó una corrida de seis. Por eso `tablero.yml` pide cuatro turnos por hora y `.github/scripts/tablero-turno.cjs` se
-salta el que llega con un envío de hace menos de 45 minutos. Falta medir si alcanza; si no, tendrá que lanzarlo algo fuera de
-GitHub.
+GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
+`.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las
+06:44 UTC del 25 de diciembre y las 14:00 del 28 llegaron 13 corridas en 79 horas, una cada 6. Por eso la pide también el reloj
+de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
+datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
 
 ## Eventos
 

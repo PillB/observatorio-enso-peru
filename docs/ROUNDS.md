@@ -1,31 +1,11 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
-
-## 2026-12-28 · Diagramas de arquitectura y documentos al día, con el Tablero
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | La última puesta al día completa fue #209 (22 de diciembre). Desde entonces entraron unas 50 fusiones, y los diagramas no tenían ninguna caja del Tablero, que ya estaba en producción. #260 y #318 también cambian `docs/arquitectura.json` | Sin prueba: `--check` no puede avisar de algo que nadie dibujó |
-| R1 | Describir solo lo fusionado en `main`: primero hasta `e35ce1b`, ya publicado (`20261228T0220Z-90a8ff08`), y después #260, #322 y #257, que entraron mientras este PR esperaba. No tocar código, flujos, `AGENT.md` ni `CLAUDE.md`. Sin revisar por QRE, SEC, DOM ni UXA | `python -m tools.architecture --check` |
-| R2 | Cada afirmación se comparó con el código, los flujos, las corridas de GitHub Actions y los archivos publicados. El campo `evidence` de cada caja dice de dónde sale | `--check` comprueba que los archivos y los símbolos citados existan |
-| R3 | Alternativas para el Tablero: una sola caja en el diagrama completo (esconde sus robots, su base y sus fallas), un diagrama aparte (deja de estar unido a lo demás) u ocho cajas y dos anexos. Se eligió la tercera. Las tormentas de #260 van en caja y anexo propios (A17), porque se calculan en otra máquina y fallan de otro modo | `test_architecture_annexes_detail_every_box_and_stay_in_sync` |
-| R4 | Cinco objeciones abajo | Las que se citan |
-| R5 | Completo: 66 cajas y 135 conexiones (antes 57 y 117). Simplificado: 12 cajas. Anexos nuevos A15, A16 y A17, y correcciones en los otros 14. Se corrigieron 34 documentos | Pruebas de cuentas, códigos, infraestructura, registro y arquitectura |
-| R6 | Una segunda lectura, hecha por sesiones que no escribieron los cambios, encontró 47 cosas que corregir en el repositorio, unas nuevas y otras de antes. La más repetida: más de diez lugares decían que el portal del ENFEN no responde desde GitHub Actions, y responde desde el 30 de noviembre, como tarde. Lo de #260 tuvo su propia segunda lectura, con 22 observaciones: 21 corregidas y una fuera de alcance, un comentario viejo en `ambiente.py` | Las mismas pruebas, otra vez tras corregir |
-| R7 | Lo que puede envejecer lleva su fecha: cada cuánto corre de verdad `tablero.yml` y desde dónde responde el portal del ENFEN | Sin prueba: son mediciones fechadas |
-| R8 | Quedan fuera los errores de código que se encontraron al leer; van en el PR | Sin prueba: informe |
-
-### Decision red team
-
-Nueve cajas y tres anexos para el Tablero, en los mismos diagramas del observatorio.
-
-1. Prometer «cada hora» cuando no pasa. `tablero.yml` pide cuatro turnos por hora, pero del 25 al 28 de diciembre pasaron de 3,5 a 8 horas entre envíos. Fixed: la caja, el recorrido y A15 dicen lo programado y lo medido.
-2. Dar por funcionando lo que todavía no calcula. La página de tormentas está en `main`, pero sin el programa instalado en la Mac y su clave en Cloudflare no llega ningún cálculo. Fixed: lo dicen la caja, A16 y A17, y qué muestra la página mientras tanto.
-3. Contar por el diagrama algo de la organización que usa la mitad interna. Fixed: solo se describe lo que ya está en el código público, sin nombres, cuentas ni datos.
-4. El diagrama completo queda más denso. Fixed: ninguna línea cruza una caja y ningún texto se sale (medido en los 38 dibujos, en claro y en oscuro). Gap: en cerca de la mitad de los números pasa otra línea por encima; ya pasaba en 58 de 117. Se arregla en `edge_svg`, dibujando los números al final.
-5. Una evidencia que cita un nombre dentro de un archivo que no es Python no se comprueba: solo que el archivo exista. Gap: ampliar `check_evidence` a JavaScript.
 
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 

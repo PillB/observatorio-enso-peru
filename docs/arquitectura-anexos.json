@@ -1007,14 +1007,15 @@
    "id": "a3",
    "title_es": "n8n en la nube (AWS): segunda copia y flujos auxiliares",
    "title_en": "n8n in the cloud (AWS): second copy and helper workflows",
-   "subtitle_es": "Seis flujos de n8n corren fuera de GitHub, en el n8n de un colega en AWS (EE. UU.). El recolector deja cada noche una segunda copia de todo lo que no está bloqueado ni prohibido, falle o no Actions; los otros vigilan el sitio, miden el alcance a pedido, ayudan a leer informes con un modelo de lenguaje y envían el boletín por correo (dos flujos, anexo A13). El código de cada nodo vive en el repositorio (n8n/) y se arma con build.mjs.",
-   "subtitle_en": "Six n8n workflows run outside GitHub, on a colleague's n8n on AWS (US). The collector leaves a second copy every night of everything that is neither blocked nor forbidden, whether Actions fails or not; the others watch the site, measure reachability on demand, help read reports with a language model and send the email bulletin (two workflows, annex A13). Each node's code lives in the repository (n8n/) and is built with build.mjs.",
-   "desc_es": "El recolector de n8n nodo por nodo (registro, dos pasadas, copia, commit sin padre en data-n8n) y los flujos de vigilancia, validación y extracción, con su construcción y prueba desde el repositorio.",
-   "desc_en": "The n8n collector node by node (registry, two passes, copy, parentless commit to data-n8n) and the watchdog, validation and extraction workflows, built and tested from the repository.",
+   "subtitle_es": "Siete flujos de n8n corren fuera de GitHub, en el n8n de un colega en AWS (EE. UU.). El recolector deja cada noche una segunda copia de todo lo que no está bloqueado ni prohibido, falle o no Actions; los otros vigilan el sitio, piden a su hora las corridas del Tablero, miden el alcance a pedido, ayudan a leer informes con un modelo de lenguaje y envían el boletín por correo (dos flujos, anexo A13). El código de cada nodo vive en el repositorio (n8n/) y se arma con build.mjs.",
+   "subtitle_en": "Seven n8n workflows run outside GitHub, on a colleague's n8n on AWS (US). The collector leaves a second copy every night of everything that is neither blocked nor forbidden, whether Actions fails or not; the others watch the site, ask for the Tablero's runs on time, measure reachability on demand, help read reports with a language model and send the email bulletin (two workflows, annex A13). Each node's code lives in the repository (n8n/) and is built with build.mjs.",
+   "desc_es": "El recolector de n8n nodo por nodo (registro, dos pasadas, copia, commit sin padre en data-n8n) y los flujos de vigilancia, reloj del Tablero, validación y extracción, con su construcción y prueba desde el repositorio.",
+   "desc_en": "The n8n collector node by node (registry, two passes, copy, parentless commit to data-n8n) and the watchdog, Tablero clock, validation and extraction workflows, built and tested from the repository.",
    "covers": [
     "n8n-collector",
     "data-n8n-branch",
     "n8n-extractor",
+    "n8n-clock",
     "n8n-colleague"
    ],
    "simple": [
@@ -1050,8 +1051,8 @@
      "w": 300,
      "title_es": "Otros flujos",
      "title_en": "Other workflows",
-     "sub_es": "vigilante · validación · extractor",
-     "sub_en": "watchdog · validation · extractor"
+     "sub_es": "vigilante · reloj · validación · extractor",
+     "sub_en": "watchdog · clock · validation · extractor"
     }
    ],
    "nodes": [
@@ -1076,8 +1077,8 @@
      "group": "operations",
      "name_es": "build.mjs → dist/",
      "name_en": "build.mjs → dist/",
-     "what_es": "Arma los 6 flujos importables e incluye una copia del registro. n8n.yml comprueba que dist/ coincide con el código y los prueba en n8n real con una API de GitHub falsa.",
-     "what_en": "Builds the 6 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API.",
+     "what_es": "Arma los 7 flujos importables e incluye una copia del registro. n8n.yml comprueba que dist/ coincide con el código y los prueba en n8n real con una API de GitHub falsa.",
+     "what_en": "Builds the 7 importable workflows and embeds a registry copy. n8n.yml checks that dist/ matches the code and tests them on real n8n with a fake GitHub API.",
      "tech": [
       "node --test",
       "n8n en Docker"
@@ -1231,8 +1232,8 @@
      "group": "pipeline",
      "name_es": "Avisar al sitio (apagado)",
      "name_en": "Notify the site (off)",
-     "what_es": "Puede mandar repository_dispatch enso-refresh al terminar; viene desactivado porque el token necesitaría ese permiso.",
-     "what_en": "Can send repository_dispatch enso-refresh at the end; it ships disabled because the token would need that permission.",
+     "what_es": "Puede mandar repository_dispatch enso-refresh al terminar; viene desactivado. El permiso de escritura del token (Contents) ya alcanza para activarlo.",
+     "what_en": "Can send repository_dispatch enso-refresh at the end; it ships disabled. The token's write permission (Contents) is already enough to enable it.",
      "see": [
       "a5"
      ]
@@ -1252,6 +1253,23 @@
      ],
      "see": [
       "a10"
+     ]
+    },
+    {
+     "id": "clock",
+     "col": "c4",
+     "icon": "clock",
+     "group": "channels",
+     "name_es": "Reloj del Tablero",
+     "name_en": "Tablero clock",
+     "what_es": "Pide a GitHub las corridas del Tablero: lo de hoy en el minuto 7 de cada hora, y lo que viene a las 04:40, 06:25, 16:40 y 18:25 de Lima. Los turnos de GitHub llegan horas tarde y quedan como respaldo. Usa la credencial del recolector; no pide nada hasta que se activa.",
+     "what_en": "Asks GitHub for the Tablero's runs: today's at minute 7 of every hour, and what is coming at 04:40, 06:25, 16:40 and 18:25 Lima. GitHub's own turns arrive hours late and stay as fallback. It uses the collector's credential; it asks for nothing until it is activated.",
+     "tech": [
+      "Schedule Trigger",
+      "repository_dispatch"
+     ],
+     "see": [
+      "a15"
      ]
     },
     {
@@ -4304,8 +4322,8 @@
      "group": "operations",
      "name_es": "Revisión de cada cambio",
      "name_en": "Review of every change",
-     "what_es": "ci.yml corre en cada PR, también en borrador: complejidad, pruebas sin navegador, recorridos y accesibilidad, en paralelo. revision-ia.yml comenta con Claude los PR de los colaboradores de su lista: es un consejo y nunca bloquea. Quién revisa y quién puede vetar está en docs/process/REVIEW_ROLES.md. Las acciones van fijadas por commit y Dependabot propone las nuevas cada mes.",
-     "what_en": "ci.yml runs on every PR, drafts too: complexity, non-browser tests, user journeys and accessibility, in parallel. revision-ia.yml comments with Claude on the PRs of the collaborators on its list: it is advice and never blocks. Who reviews and who can veto is in docs/process/REVIEW_ROLES.md. Actions are pinned by commit and Dependabot proposes new ones every month.",
+     "what_es": "ci.yml corre en cada PR, también en borrador: complejidad, pruebas sin navegador, y recorridos con accesibilidad, en paralelo. revision-ia.yml comenta con Claude los PR de los colaboradores de su lista: es un consejo y nunca bloquea. Quién revisa y quién puede vetar está en docs/process/REVIEW_ROLES.md. Las acciones van fijadas por commit y Dependabot propone las nuevas cada mes.",
+     "what_en": "ci.yml runs on every PR, drafts too: complexity, non-browser tests, and user journeys with accessibility, in parallel. revision-ia.yml comments with Claude on the PRs of the collaborators on its list: it is advice and never blocks. Who reviews and who can veto is in docs/process/REVIEW_ROLES.md. Actions are pinned by commit and Dependabot proposes new ones every month.",
      "tech": [
       "ci.yml",
       "revision-ia.yml",
@@ -6359,14 +6377,17 @@
      "group": "operations",
      "name_es": "¿Toca enviar?",
      "name_en": "Is it time to send?",
-     "what_es": "tablero.yml pide cuatro turnos por hora porque GitHub atrasa u omite muchos. Si el Tablero recibió un documento hace menos de 45 minutos, el turno termina sin leer ninguna fuente.",
-     "what_en": "tablero.yml asks for four turns an hour because GitHub delays or skips many. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source.",
-     "meta_es": "minutos 4, 19, 34 y 49",
-     "meta_en": "minutes 4, 19, 34 and 49",
+     "what_es": "GitHub atrasa u omite muchos turnos: por eso tablero.yml pide cuatro por hora y, cuando esté activo, el reloj de n8n pide otro. Si el Tablero recibió un documento hace menos de 45 minutos, el turno termina sin leer ninguna fuente.",
+     "what_en": "GitHub delays or skips many turns: that is why tablero.yml asks for four an hour and, once active, the n8n clock asks for another. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source.",
+     "meta_es": "minutos 4, 19, 34 y 49; el reloj, el 7",
+     "meta_en": "minutes 4, 19, 34 and 49; the clock, 7",
      "tech": [
       "tablero-turno.cjs"
      ],
-     "evidence": ".github/workflows/tablero.yml; .github/scripts/tablero-turno.cjs"
+     "evidence": ".github/workflows/tablero.yml; .github/scripts/tablero-turno.cjs; n8n/dist/enso-n8n-reloj.json",
+     "see": [
+      "a3"
+     ]
     },
     {
      "id": "externo",
@@ -6408,12 +6429,15 @@
      "name_en": "What is coming (tablero-prospectiva.yml)",
      "what_es": "Baja las corridas del ECMWF que falten, lee los dos modelos del SENAMHI y arma los próximos 14 días. Todavía no mide cuánto acierta, y el documento lo dice.",
      "what_en": "Downloads the missing ECMWF runs, reads SENAMHI's two models and builds the next 14 days. It does not measure its accuracy yet, and the document says so.",
-     "meta_es": "programado a las 04:40, 06:25, 16:40 y 18:25 de Lima",
-     "meta_en": "scheduled at 04:40, 06:25, 16:40 and 18:25 in Lima",
+     "meta_es": "04:40, 06:25, 16:40 y 18:25 de Lima, por GitHub y por el reloj de n8n",
+     "meta_en": "04:40, 06:25, 16:40 and 18:25 in Lima, by GitHub and by the n8n clock",
      "tech": [
       "prospectiva.py"
      ],
-     "evidence": "python/enso/tablero/prospectiva.py#documento; .github/workflows/tablero-prospectiva.yml"
+     "evidence": "python/enso/tablero/prospectiva.py#documento; .github/workflows/tablero-prospectiva.yml",
+     "see": [
+      "a3"
+     ]
     },
     {
      "id": "dengue",
@@ -6756,9 +6780,9 @@
     },
     {
      "if_es": "GitHub atrasa u omite los turnos",
-     "then_es": "Pasa: del 25 al 28 de diciembre de 2026 llegaron 13 corridas en 79 horas, una cada 6. La pantalla dice la hora de cada dato. El vigilante está programado cada 6 horas: si ve más de 3 sin un documento, abre la incidencia.",
+     "then_es": "Pasa: del 25 al 28 de diciembre de 2026 llegaron 13 corridas en 79 horas, una cada 6. El reloj de n8n las pide a su hora cuando está activo. La pantalla dice la hora de cada dato. El vigilante está programado cada 6 horas: si ve más de 3 sin un documento, abre la incidencia.",
      "if_en": "GitHub delays or skips the turns",
-     "then_en": "It happens: from 25 to 28 December 2026, 13 runs arrived in 79 hours, one every 6. The screen shows each figure's time. The watchdog is scheduled every 6 hours: if it finds more than 3 without a document, it opens the incident.",
+     "then_en": "It happens: from 25 to 28 December 2026, 13 runs arrived in 79 hours, one every 6. The n8n clock asks for them on time once it is active. The screen shows each figure's time. The watchdog is scheduled every 6 hours: if it finds more than 3 without a document, it opens the incident.",
      "evidence": ".github/scripts/tablero-vigila.cjs"
     },
     {

@@ -495,7 +495,7 @@
     <text class="ar-s" x="1146" y="451.5" font-size="11">crean las cuentas de la consola.</text>
   </g>
   <g class="ar-node-g" id="a10-n-changes" data-node="changes">
-    <title>Revisión de cada cambio. ci.yml corre en cada PR, también en borrador: complejidad, pruebas sin navegador, recorridos y accesibilidad, en paralelo. revision-ia.yml comenta con Claude los PR de los colaboradores de su lista: es un consejo y nunca bloquea. Quién revisa y quién puede vetar está en docs/process/REVIEW_ROLES.md. Las acciones van fijadas por commit y Dependabot propone las nuevas cada mes. Tecnología: ci.yml, revision-ia.yml, pytest-xdist, Playwright.</title>
+    <title>Revisión de cada cambio. ci.yml corre en cada PR, también en borrador: complejidad, pruebas sin navegador, y recorridos con accesibilidad, en paralelo. revision-ia.yml comenta con Claude los PR de los colaboradores de su lista: es un consejo y nunca bloquea. Quién revisa y quién puede vetar está en docs/process/REVIEW_ROLES.md. Las acciones van fijadas por commit y Dependabot propone las nuevas cada mes. Tecnología: ci.yml, revision-ia.yml, pytest-xdist, Playwright.</title>
     <rect class="ar-node ar-g-operations" x="1134" y="495.3" width="260" height="273" rx="8"/>
     <rect class="ar-f-operations" x="1134" y="503.3" width="4" height="257" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="1146" y="505.3" width="30" height="30" rx="7"/>
@@ -503,8 +503,8 @@
     <text class="ar-t" x="1184" y="524.8" font-size="12.5">Revisión de cada cambio</text>
     <text class="ar-s" x="1146" y="556.7" font-size="11">ci.yml corre en cada PR, también en</text>
     <text class="ar-s" x="1146" y="571.9" font-size="11">borrador: complejidad, pruebas sin</text>
-    <text class="ar-s" x="1146" y="587" font-size="11">navegador, recorridos y accesibilidad, en</text>
-    <text class="ar-s" x="1146" y="602.2" font-size="11">paralelo. revision-ia.yml comenta con</text>
+    <text class="ar-s" x="1146" y="587" font-size="11">navegador, y recorridos con accesibilidad,</text>
+    <text class="ar-s" x="1146" y="602.2" font-size="11">en paralelo. revision-ia.yml comenta con</text>
     <text class="ar-s" x="1146" y="617.4" font-size="11">Claude los PR de los colaboradores de su</text>
     <text class="ar-s" x="1146" y="632.6" font-size="11">lista: es un consejo y nunca bloquea.</text>
     <text class="ar-s" x="1146" y="647.8" font-size="11">Quién revisa y quién puede vetar está en</text>

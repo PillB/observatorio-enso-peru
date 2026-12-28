@@ -144,79 +144,79 @@
   <!-- conexiones -->
   <g class="ar-edge" id="a15-e-1" data-edge="1" data-from="turno" data-to="externo" tabindex="0">
     <title>1. Is it time to send? → External data (tablero.yml): due: the last delivery is 45 min old or more. If the API does not answer, it is also due. Started by hand, it always runs.</title>
-    <path class="ar-e ar-e-trigger" d="M540 373.4 L540 403.4" stroke-dasharray="2 3" marker-end="url(#a15-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="540" cy="388.4" r="9"/>
-    <text class="ar-t" x="540" y="392.2" font-size="10.5" text-anchor="middle">1</text>
+    <path class="ar-e ar-e-trigger" d="M540 388.6 L540 418.6" stroke-dasharray="2 3" marker-end="url(#a15-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="540" cy="403.6" r="9"/>
+    <text class="ar-t" x="540" y="407.4" font-size="10.5" text-anchor="middle">1</text>
   </g>
   <g class="ar-edge" id="a15-e-2" data-edge="2" data-from="senamhi" data-to="externo" tabindex="0">
     <title>2. SENAMHI: rain, rivers and ravines → External data (tablero.yml): ten GeoServer reads. Today&#x27;s colour comes from today&#x27;s map; tomorrow&#x27;s does not change it until 00:00 in Lima.</title>
-    <path class="ar-e ar-e-data" d="M326 276 L372 276 Q378 276 378 282 L378 426 Q378 432 384 432 L402 432" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="354" r="9"/>
-    <text class="ar-t" x="378" y="357.8" font-size="10.5" text-anchor="middle">2</text>
+    <path class="ar-e ar-e-data" d="M326 276 L372 276 Q378 276 378 282 L378 438 Q378 444 384 444 L402 444" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="360" r="9"/>
+    <text class="ar-t" x="378" y="363.8" font-size="10.5" text-anchor="middle">2</text>
   </g>
   <g class="ar-edge" id="a15-e-3" data-edge="3" data-from="reportes" data-to="externo" tabindex="0">
     <title>3. MTC, SUNASS, MIDAGRI and Defensoría → External data (tablero.yml): reports and registers. A report already read is not downloaded again. From SUNASS, the month is requested once a day and the last 3 days on every run.</title>
-    <path class="ar-e ar-e-data" d="M326 456 L372 456 Q378 456 378 462 L378 462 Q378 468 384 468 L402 468" marker-end="url(#a15-m-data)"/>
+    <path class="ar-e ar-e-data" d="M326 456 L372 456 Q378 456 378 462 L378 474 Q378 480 384 480 L402 480" marker-end="url(#a15-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="352" cy="456" r="9"/>
     <text class="ar-t" x="352" y="459.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="a15-e-4" data-edge="4" data-from="propias" data-to="externo" tabindex="0">
     <title>4. What the observatory already has → External data (tablero.yml): ENFEN, headlines and deaths. Deaths are compared by closed month with the same month a year earlier, with no level or colour: they are not deaths from rain. If the new count is not credible, it is not published.</title>
-    <path class="ar-e ar-e-data" d="M326 642 L372 642 Q378 642 378 636 L378 504 Q378 498 384 498 L402 498" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="570" r="9"/>
-    <text class="ar-t" x="378" y="573.8" font-size="10.5" text-anchor="middle">4</text>
+    <path class="ar-e ar-e-data" d="M326 642 L372 642 Q378 642 378 636 L378 522 Q378 516 384 516 L402 516" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="579" r="9"/>
+    <text class="ar-t" x="378" y="582.8" font-size="10.5" text-anchor="middle">4</text>
   </g>
   <g class="ar-edge" id="a15-e-5" data-edge="5" data-from="cdc" data-to="externo" tabindex="0">
     <title>5. CDC Perú (MINSA): bulletins → External data (tablero.yml): dengue page and two bulletins. The dengue page goes nearly last because it can use up the others&#x27; time; if it arrives incomplete, the next run asks only for what is missing.</title>
-    <path class="ar-e ar-e-data" d="M326 798 L366 798 Q372 798 372 792 L372 540 Q372 534 378 534 L402 534" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="666" r="9"/>
-    <text class="ar-t" x="372" y="669.8" font-size="10.5" text-anchor="middle">5</text>
+    <path class="ar-e ar-e-data" d="M326 798 L366 798 Q372 798 372 792 L372 558 Q372 552 378 552 L402 552" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="675" r="9"/>
+    <text class="ar-t" x="372" y="678.8" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a15-e-6" data-edge="6" data-from="cdc" data-to="lento" tabindex="0">
     <title>6. CDC Perú (MINSA): bulletins → Slow bulletin (tablero-lento.yml): leptospirosis bulletin.</title>
-    <path class="ar-e ar-e-data" d="M326 858 L372 858 Q378 858 378 852 L378 690 Q378 684 384 684 L402 684" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="771" r="9"/>
-    <text class="ar-t" x="378" y="774.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-data" d="M326 858 L372 858 Q378 858 378 852 L378 702 Q378 696 384 696 L402 696" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="777" r="9"/>
+    <text class="ar-t" x="378" y="780.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a15-e-7" data-edge="7" data-from="lento" data-to="externo" tabindex="0">
     <title>7. Slow bulletin (tablero-lento.yml) → External data (tablero.yml): its figures, through the cache.</title>
-    <path class="ar-e ar-e-data" d="M540 593.3 L540 563.3" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="578.3" r="9"/>
-    <text class="ar-t" x="540" y="582.1" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-data" d="M540 608.5 L540 578.5" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="593.5" r="9"/>
+    <text class="ar-t" x="540" y="597.3" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a15-e-8" data-edge="8" data-from="externo" data-to="contratos" tabindex="0">
     <title>8. External data (tablero.yml) → Each document&#x27;s contract: tablero-externo/1.</title>
-    <path class="ar-e ar-e-data" d="M682 486 L726 486 Q732 486 732 480 L732 234 Q732 228 738 228 L758 228" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="357" r="9"/>
-    <text class="ar-t" x="732" y="360.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M682 498 L726 498 Q732 498 732 492 L732 234 Q732 228 738 228 L758 228" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="363" r="9"/>
+    <text class="ar-t" x="732" y="366.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a15-e-9" data-edge="9" data-from="modelos" data-to="prospectiva" tabindex="0">
     <title>9. ECMWF, SONICS and SILVIA → What is coming (tablero-prospectiva.yml): new runs and layers.</title>
-    <path class="ar-e ar-e-data" d="M326 1002 L372 1002 Q378 1002 378 996 L378 894 Q378 888 384 888 L402 888" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="945" r="9"/>
-    <text class="ar-t" x="378" y="948.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M326 1002 L372 1002 Q378 1002 378 996 L378 912 Q378 906 384 906 L402 906" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="954" r="9"/>
+    <text class="ar-t" x="378" y="957.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a15-e-10" data-edge="10" data-from="prospectiva" data-to="ecmwf-b" tabindex="0">
     <title>10. What is coming (tablero-prospectiva.yml) → data-ecmwf branch: run cropped to Peru. It is stored even if the document fails. If the new run did not arrive, the previous one comes from here.</title>
-    <path class="ar-e ar-e-data" d="M682 930 L720 930 Q726 930 726 924 L726 468 Q726 462 732 462 L758 462" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="696" r="9"/>
-    <text class="ar-t" x="726" y="699.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M682 948 L720 948 Q726 948 726 942 L726 468 Q726 462 732 462 L758 462" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="705" r="9"/>
+    <text class="ar-t" x="726" y="708.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a15-e-11" data-edge="11" data-from="prospectiva" data-to="contratos" tabindex="0">
     <title>11. What is coming (tablero-prospectiva.yml) → Each document&#x27;s contract: tablero-prospectiva/1.</title>
-    <path class="ar-e ar-e-data" d="M682 852 L714 852 Q720 852 720 846 L720 282 Q720 276 726 276 L758 276" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="720" cy="564" r="9"/>
-    <text class="ar-t" x="720" y="567.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M682 864 L714 864 Q720 864 720 858 L720 282 Q720 276 726 276 L758 276" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="720" cy="570" r="9"/>
+    <text class="ar-t" x="720" y="573.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a15-e-12" data-edge="12" data-from="sala" data-to="dengue" tabindex="0">
     <title>12. CDC Perú: dengue by district → Dengue (tablero-dengue.yml): cases by district and week.</title>
-    <path class="ar-e ar-e-data" d="M326 1176 L372 1176 Q378 1176 378 1170 L378 1104 Q378 1098 384 1098 L402 1098" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1137" r="9"/>
-    <text class="ar-t" x="378" y="1140.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M326 1176 L372 1176 Q378 1176 378 1170 L378 1122 Q378 1116 384 1116 L402 1116" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1146" r="9"/>
+    <text class="ar-t" x="378" y="1149.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a15-e-13" data-edge="13" data-from="dengue" data-to="contratos" tabindex="0">
     <title>13. Dengue (tablero-dengue.yml) → Each document&#x27;s contract: new lists and their summary.</title>
-    <path class="ar-e ar-e-data" d="M682 1098 L708 1098 Q714 1098 714 1092 L714 330 Q714 324 720 324 L758 324" marker-end="url(#a15-m-data)"/>
+    <path class="ar-e ar-e-data" d="M682 1116 L708 1116 Q714 1116 714 1110 L714 330 Q714 324 720 324 L758 324" marker-end="url(#a15-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="736" cy="324" r="9"/>
     <text class="ar-t" x="736" y="327.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
@@ -364,89 +364,92 @@
     <text class="ar-chip-t" x="108.7" y="1233.6" font-size="10">Excel</text>
   </g>
   <g class="ar-node-g" id="a15-n-turno" data-node="turno">
-    <title>Is it time to send?. tablero.yml asks for four turns an hour because GitHub delays or skips many. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source. minutes 4, 19, 34 and 49. Technology: tablero-turno.cjs.</title>
-    <rect class="ar-node ar-g-operations" x="402" y="195" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-operations" x="402" y="203" width="4" height="162.4" rx="2"/>
+    <title>Is it time to send?. GitHub delays or skips many turns: that is why tablero.yml asks for four an hour and, once active, the n8n clock asks for another. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source. minutes 4, 19, 34 and 49; the clock, 7. Technology: tablero-turno.cjs.</title>
+    <rect class="ar-node ar-g-operations" x="402" y="195" width="280" height="193.6" rx="8"/>
+    <rect class="ar-f-operations" x="402" y="203" width="4" height="177.6" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="414" y="205" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(417 208)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
     <text class="ar-t" x="452" y="224.5" font-size="12.5">Is it time to send?</text>
-    <text class="ar-s" x="414" y="256.4" font-size="11">tablero.yml asks for four turns an hour</text>
-    <text class="ar-s" x="414" y="271.6" font-size="11">because GitHub delays or skips many. If the</text>
-    <text class="ar-s" x="414" y="286.8" font-size="11">Tablero received a document less than 45</text>
-    <text class="ar-s" x="414" y="302" font-size="11">minutes ago, the turn ends without reading</text>
-    <text class="ar-s" x="414" y="317.2" font-size="11">any source.</text>
-    <text class="ar-m" x="414" y="336.3" font-size="10.5">minutes 4, 19, 34 and 49</text>
-    <rect class="ar-chip" x="414" y="345.4" width="94.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="357.4" font-size="10">tablero-turno.cjs</text>
+    <text class="ar-s" x="414" y="256.4" font-size="11">GitHub delays or skips many turns: that is</text>
+    <text class="ar-s" x="414" y="271.6" font-size="11">why tablero.yml asks for four an hour and,</text>
+    <text class="ar-s" x="414" y="286.8" font-size="11">once active, the n8n clock asks for another. If</text>
+    <text class="ar-s" x="414" y="302" font-size="11">the Tablero received a document less than 45</text>
+    <text class="ar-s" x="414" y="317.2" font-size="11">minutes ago, the turn ends without reading</text>
+    <text class="ar-s" x="414" y="332.3" font-size="11">any source.</text>
+    <text class="ar-m" x="414" y="351.5" font-size="10.5">minutes 4, 19, 34 and 49; the clock, 7</text>
+    <rect class="ar-chip" x="414" y="360.6" width="94.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="372.6" font-size="10">tablero-turno.cjs</text>
+    <a class="ar-annex" href="a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="646.6" y="202" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="214.5" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-externo" data-node="externo">
     <title>External data (tablero.yml). Reads 21 sources, each on its own; 2 more (INDECI&#x27;s damage and SUSALUD&#x27;s beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”. Technology: externo.py, actions/cache.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="403.4" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="411.4" width="4" height="143.9" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="413.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 416.4)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
-    <text class="ar-t" x="452" y="432.9" font-size="12.5">External data (tablero.yml)</text>
-    <text class="ar-s" x="414" y="464.8" font-size="11">Reads 21 sources, each on its own; 2 more</text>
-    <text class="ar-s" x="414" y="480" font-size="11">(INDECI&#x27;s damage and SUSALUD&#x27;s beds) come</text>
-    <text class="ar-s" x="414" y="495.2" font-size="11">out as “no data” and are entered by hand. It</text>
-    <text class="ar-s" x="414" y="510.4" font-size="11">builds one document and remembers the</text>
-    <text class="ar-s" x="414" y="525.5" font-size="11">07:00 cut, to say “since yesterday”.</text>
-    <rect class="ar-chip" x="414" y="535.3" width="66.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="547.3" font-size="10">externo.py</text>
-    <rect class="ar-chip" x="485.2" y="535.3" width="81" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="491.2" y="547.3" font-size="10">actions/cache</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="418.6" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="426.6" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="428.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 431.6)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="452" y="448.1" font-size="12.5">External data (tablero.yml)</text>
+    <text class="ar-s" x="414" y="480" font-size="11">Reads 21 sources, each on its own; 2 more</text>
+    <text class="ar-s" x="414" y="495.2" font-size="11">(INDECI&#x27;s damage and SUSALUD&#x27;s beds) come</text>
+    <text class="ar-s" x="414" y="510.4" font-size="11">out as “no data” and are entered by hand. It</text>
+    <text class="ar-s" x="414" y="525.5" font-size="11">builds one document and remembers the</text>
+    <text class="ar-s" x="414" y="540.7" font-size="11">07:00 cut, to say “since yesterday”.</text>
+    <rect class="ar-chip" x="414" y="550.5" width="66.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="562.5" font-size="10">externo.py</text>
+    <rect class="ar-chip" x="485.2" y="550.5" width="81" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="491.2" y="562.5" font-size="10">actions/cache</text>
   </g>
   <g class="ar-node-g" id="a15-n-lento" data-node="lento">
     <title>Slow bulletin (tablero-lento.yml). Once a day it looks for a new edition of the leptospirosis bulletin, which takes over 7 minutes to download, and leaves its figures in the cache. If there is no new edition, it ends in under a minute. It sends nothing. scheduled at 04:34 in Lima. Technology: ext_lento.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="593.3" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="601.3" width="4" height="162.4" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="603.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 606.3)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
-    <text class="ar-t" x="452" y="617.8" font-size="12.5">Slow bulletin</text>
-    <text class="ar-t" x="452" y="634" font-size="12.5">(tablero-lento.yml)</text>
-    <text class="ar-s" x="414" y="654.7" font-size="11">Once a day it looks for a new edition of the</text>
-    <text class="ar-s" x="414" y="669.9" font-size="11">leptospirosis bulletin, which takes over 7</text>
-    <text class="ar-s" x="414" y="685.1" font-size="11">minutes to download, and leaves its figures in</text>
-    <text class="ar-s" x="414" y="700.3" font-size="11">the cache. If there is no new edition, it ends</text>
-    <text class="ar-s" x="414" y="715.4" font-size="11">in under a minute. It sends nothing.</text>
-    <text class="ar-m" x="414" y="734.6" font-size="10.5">scheduled at 04:34 in Lima</text>
-    <rect class="ar-chip" x="414" y="743.7" width="73.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="755.7" font-size="10">ext_lento.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="608.5" width="280" height="178.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="616.5" width="4" height="162.4" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="618.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 621.5)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
+    <text class="ar-t" x="452" y="633" font-size="12.5">Slow bulletin</text>
+    <text class="ar-t" x="452" y="649.2" font-size="12.5">(tablero-lento.yml)</text>
+    <text class="ar-s" x="414" y="669.9" font-size="11">Once a day it looks for a new edition of the</text>
+    <text class="ar-s" x="414" y="685.1" font-size="11">leptospirosis bulletin, which takes over 7</text>
+    <text class="ar-s" x="414" y="700.3" font-size="11">minutes to download, and leaves its figures in</text>
+    <text class="ar-s" x="414" y="715.4" font-size="11">the cache. If there is no new edition, it ends</text>
+    <text class="ar-s" x="414" y="730.6" font-size="11">in under a minute. It sends nothing.</text>
+    <text class="ar-m" x="414" y="749.8" font-size="10.5">scheduled at 04:34 in Lima</text>
+    <rect class="ar-chip" x="414" y="758.9" width="73.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="770.9" font-size="10">ext_lento.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-prospectiva" data-node="prospectiva">
-    <title>What is coming (tablero-prospectiva.yml). Downloads the missing ECMWF runs, reads SENAMHI&#x27;s two models and builds the next 14 days. It does not measure its accuracy yet, and the document says so. scheduled at 04:40, 06:25, 16:40 and 18:25 in Lima. Technology: prospectiva.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="801.7" width="280" height="177.7" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="809.7" width="4" height="161.7" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="811.7" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 814.7)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
-    <text class="ar-t" x="452" y="826.2" font-size="12.5">What is coming</text>
-    <text class="ar-t" x="452" y="842.4" font-size="12.5">(tablero-prospectiva.yml)</text>
-    <text class="ar-s" x="414" y="863.1" font-size="11">Downloads the missing ECMWF runs, reads</text>
-    <text class="ar-s" x="414" y="878.3" font-size="11">SENAMHI&#x27;s two models and builds the next 14</text>
-    <text class="ar-s" x="414" y="893.5" font-size="11">days. It does not measure its accuracy yet,</text>
-    <text class="ar-s" x="414" y="908.6" font-size="11">and the document says so.</text>
-    <text class="ar-m" x="414" y="927.8" font-size="10.5">scheduled at 04:40, 06:25, 16:40 and 18:25 in</text>
-    <text class="ar-m" x="414" y="942.3" font-size="10.5">Lima</text>
-    <rect class="ar-chip" x="414" y="951.4" width="86" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="963.4" font-size="10">prospectiva.py</text>
+    <title>What is coming (tablero-prospectiva.yml). Downloads the missing ECMWF runs, reads SENAMHI&#x27;s two models and builds the next 14 days. It does not measure its accuracy yet, and the document says so. 04:40, 06:25, 16:40 and 18:25 in Lima, by GitHub and by the n8n clock. Technology: prospectiva.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="816.9" width="280" height="177.7" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="824.9" width="4" height="161.7" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="826.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 829.9)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="452" y="841.4" font-size="12.5">What is coming</text>
+    <text class="ar-t" x="452" y="857.6" font-size="12.5">(tablero-prospectiva.yml)</text>
+    <text class="ar-s" x="414" y="878.3" font-size="11">Downloads the missing ECMWF runs, reads</text>
+    <text class="ar-s" x="414" y="893.5" font-size="11">SENAMHI&#x27;s two models and builds the next 14</text>
+    <text class="ar-s" x="414" y="908.6" font-size="11">days. It does not measure its accuracy yet,</text>
+    <text class="ar-s" x="414" y="923.8" font-size="11">and the document says so.</text>
+    <text class="ar-m" x="414" y="943" font-size="10.5">04:40, 06:25, 16:40 and 18:25 in Lima, by</text>
+    <text class="ar-m" x="414" y="957.5" font-size="10.5">GitHub and by the n8n clock</text>
+    <rect class="ar-chip" x="414" y="966.6" width="86" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="978.6" font-size="10">prospectiva.py</text>
+    <a class="ar-annex" href="a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="646.6" y="823.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="836.4" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-dengue" data-node="dengue">
     <title>Dengue (tablero-dengue.yml). Checks that districts add up to the national total and computes two lists for four weeks: where more cases are expected and where an outbreak may start. It is our own forecast, not an official list. scheduled at 14:20 and 20:40 in Lima. Technology: dengue.py, den_modelo.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="1009.4" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="1017.4" width="4" height="162.4" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="1019.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 1022.4)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
-    <text class="ar-t" x="452" y="1038.9" font-size="12.5">Dengue (tablero-dengue.yml)</text>
-    <text class="ar-s" x="414" y="1070.8" font-size="11">Checks that districts add up to the national</text>
-    <text class="ar-s" x="414" y="1086" font-size="11">total and computes two lists for four weeks:</text>
-    <text class="ar-s" x="414" y="1101.2" font-size="11">where more cases are expected and where an</text>
-    <text class="ar-s" x="414" y="1116.4" font-size="11">outbreak may start. It is our own forecast, not</text>
-    <text class="ar-s" x="414" y="1131.5" font-size="11">an official list.</text>
-    <text class="ar-m" x="414" y="1150.7" font-size="10.5">scheduled at 14:20 and 20:40 in Lima</text>
-    <rect class="ar-chip" x="414" y="1159.8" width="65.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1171.8" font-size="10">dengue.py</text>
-    <rect class="ar-chip" x="484.1" y="1159.8" width="88.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="490.1" y="1171.8" font-size="10">den_modelo.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="1024.6" width="280" height="178.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="1032.6" width="4" height="162.4" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="1034.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 1037.6)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
+    <text class="ar-t" x="452" y="1054.1" font-size="12.5">Dengue (tablero-dengue.yml)</text>
+    <text class="ar-s" x="414" y="1086" font-size="11">Checks that districts add up to the national</text>
+    <text class="ar-s" x="414" y="1101.2" font-size="11">total and computes two lists for four weeks:</text>
+    <text class="ar-s" x="414" y="1116.4" font-size="11">where more cases are expected and where an</text>
+    <text class="ar-s" x="414" y="1131.5" font-size="11">outbreak may start. It is our own forecast, not</text>
+    <text class="ar-s" x="414" y="1146.7" font-size="11">an official list.</text>
+    <text class="ar-m" x="414" y="1165.9" font-size="10.5">scheduled at 14:20 and 20:40 in Lima</text>
+    <rect class="ar-chip" x="414" y="1175" width="65.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1187" font-size="10">dengue.py</text>
+    <rect class="ar-chip" x="484.1" y="1175" width="88.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="490.1" y="1187" font-size="10">den_modelo.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-contratos" data-node="contratos">
     <title>Each document&#x27;s contract. A JSON schema and sense rules: a gap states its reason and carries no number, no time is in the future, nothing is “current” with old data. What does not comply is neither sent nor stored. Technology: validar.py, JSON Schema.</title>
@@ -710,9 +713,9 @@
   <g class="ar-warn" transform="translate(496 1830.6) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="526" y="1845.6" font-size="11.5">GitHub delays or skips the turns</text>
   <text class="ar-s" x="526" y="1860.6" font-size="11">It happens: from 25 to 28 December 2026, 13 runs arrived in 79 hours, one</text>
-  <text class="ar-s" x="526" y="1875.6" font-size="11">every 6. The screen shows each figure&#x27;s time. The watchdog is scheduled</text>
-  <text class="ar-s" x="526" y="1890.6" font-size="11">every 6 hours: if it finds more than 3 without a document, it opens the</text>
-  <text class="ar-s" x="526" y="1905.6" font-size="11">incident.</text>
+  <text class="ar-s" x="526" y="1875.6" font-size="11">every 6. The n8n clock asks for them on time once it is active. The screen</text>
+  <text class="ar-s" x="526" y="1890.6" font-size="11">shows each figure&#x27;s time. The watchdog is scheduled every 6 hours: if it</text>
+  <text class="ar-s" x="526" y="1905.6" font-size="11">finds more than 3 without a document, it opens the incident.</text>
   <g class="ar-warn" transform="translate(496 1917.6) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="526" y="1932.6" font-size="11.5">ECMWF&#x27;s new run does not arrive</text>
   <text class="ar-s" x="526" y="1947.6" font-size="11">The previous one is used, labelled, for up to 48 hours; after that rain</text>

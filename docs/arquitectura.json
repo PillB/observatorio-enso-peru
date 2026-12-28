@@ -253,7 +253,7 @@
     "meta_en": "only when the pipeline calls it",
     "details_es": "Webhook POST /webhook/enso-extraer con autenticación por cabecera (credencial «Token del extractor ENSO»: Bearer ENSO_LLM_EXTRACT_TOKEN). Valida kind (enfen-informe o enfen-perspectiva), schema y text; si falta algo responde 400. Pide chat/completions con temperatura 0 y respuesta JSON (credencial «OpenAI ENSO (n8n)»; el modelo se elige en el nodo Configuración), con 3 intentos, y responde {data, model, evidence} o 502. El pipeline manda hasta 120 000 caracteres y espera hasta 120 s.",
     "details_en": "POST webhook /webhook/enso-extraer with header auth (credential «Token del extractor ENSO»: Bearer ENSO_LLM_EXTRACT_TOKEN). It checks kind (enfen-informe or enfen-perspectiva), schema and text; if anything is missing it answers 400. It calls chat/completions with temperature 0 and a JSON response (credential «OpenAI ENSO (n8n)»; the model is chosen in the Configuración node), with 3 tries, and answers {data, model, evidence} or 502. The pipeline sends up to 120,000 characters and waits up to 120 s.",
-    "evidence": "n8n/dist/enso-n8n-extractor.json; n8n/build.mjs:299-348; n8n/nodes/extraer-pedido.js; n8n/nodes/extraer-respuesta.js; python/enso/reports.py#llm_extract, #llm_unavailable, #reusable_review"
+    "evidence": "n8n/dist/enso-n8n-extractor.json; n8n/build.mjs:321-370; n8n/nodes/extraer-pedido.js; n8n/nodes/extraer-respuesta.js; python/enso/reports.py#llm_extract, #llm_unavailable, #reusable_review"
    },
    {
     "id": "memoria-harvest",
@@ -270,6 +270,20 @@
     "evidence": ".github/workflows/memoria-cosecha.yml; python/tools/cosecha_historico.py#harvest; python/tools/cosecha_historico.py#needed"
    },
    {
+    "id": "n8n-clock",
+    "group": "channels",
+    "col": "collect",
+    "name_es": "Reloj del Tablero (n8n)",
+    "name_en": "Tablero clock (n8n)",
+    "what_es": "Flujo de n8n que pide a GitHub, a su hora, las corridas del Tablero, porque los turnos programados de GitHub llegan horas tarde. Empieza a pedir cuando quien opera n8n lo importa y lo activa; mientras tanto solo están los turnos de GitHub.",
+    "what_en": "n8n flow that asks GitHub, on time, for the Tablero's runs, because GitHub's scheduled turns arrive hours late. It starts asking once the n8n operator imports and activates it; until then there are only GitHub's turns.",
+    "meta_es": "lo de hoy, cada hora; lo que viene, 4 veces al día",
+    "meta_en": "today, every hour; what is coming, 4 times a day",
+    "details_es": "Flujo «ENSO · Reloj del Tablero» (enso-n8n-reloj.json). En el minuto 7 de cada hora manda repository_dispatch enso-tablero; a las 04:40, 06:25, 16:40 y 18:25 de Lima, enso-prospectiva. Usa la credencial de GitHub del recolector de n8n. Pedir de más no hace daño: tablero.yml termina sin leer nada si hubo un envío hace menos de 45 minutos, y tablero-prospectiva.yml baja solo lo que falta. Si GitHub rechaza el pedido, la ejecución falla y avisa el Error workflow. No pide las corridas del dengue.",
+    "details_en": "Flow «ENSO · Reloj del Tablero» (enso-n8n-reloj.json). At minute 7 of every hour it sends repository_dispatch enso-tablero; at 04:40, 06:25, 16:40 and 18:25 Lima, enso-prospectiva. It uses the n8n collector's GitHub credential. Asking too often does no harm: tablero.yml ends without reading anything if something was sent less than 45 minutes ago, and tablero-prospectiva.yml downloads only what is missing. If GitHub rejects the request, the execution fails and the Error workflow alerts. It does not ask for the dengue runs.",
+    "evidence": "n8n/dist/enso-n8n-reloj.json; n8n/build.mjs:299-319; .github/workflows/tablero.yml; .github/workflows/tablero-prospectiva.yml; .github/scripts/tablero-turno.cjs; docs/n8n.md:202-215"
+   },
+   {
     "id": "tablero-robot",
     "group": "channels",
     "col": "collect",
@@ -277,10 +291,10 @@
     "name_en": "Tablero robot: today",
     "what_es": "Arma en GitHub Actions un documento con lo que dicen hoy las instituciones en diez temas, comprueba su contrato y lo envía al Tablero. No pasa por la publicación diaria. Una fuente que falla queda «sin dato», con el motivo, y no toca a las demás.",
     "what_en": "On GitHub Actions it builds one document with what the institutions say today on ten topics, checks its contract and sends it to the Tablero. It does not go through the daily publication. A failed source stays 'no data', with the reason, and leaves the rest alone.",
-    "meta_es": "se pide 4 veces por hora; GitHub la corre cada 3,5 a 8 h",
-    "meta_en": "asked 4 times an hour; GitHub runs it every 3.5 to 8 h",
-    "details_es": "tablero.yml (minutos 4, 19, 34 y 49): tablero-turno.cjs se salta el turno si hay un envío de hace menos de 45 minutos, porque GitHub atrasa u omite corridas: del 25 al 28 de diciembre de 2026 pasaron de 3,5 a 8 horas entre un envío y otro. enso.tablero.externo tiene 240 s para todas las fuentes y guarda su memoria en la caché de Actions. tablero-lento.yml (04:34 Lima) baja aparte el boletín que no cabe en esa corrida. El envío lleva un token y el sha256 del documento.",
-    "details_en": "tablero.yml (minutes 4, 19, 34 and 49): tablero-turno.cjs skips the turn if something was sent less than 45 minutes ago, because GitHub delays or drops runs: from 25 to 28 December 2026 there were 3.5 to 8 hours between deliveries. enso.tablero.externo has 240 s for all sources and keeps its memory in the Actions cache. tablero-lento.yml (04:34 Lima) separately downloads the bulletin that does not fit in that run. The delivery carries a token and the document's sha256.",
+    "meta_es": "GitHub la corre cada 3,5 a 8 h; el reloj de n8n, activo, la pide cada hora",
+    "meta_en": "GitHub runs it every 3.5 to 8 h; the n8n clock, once active, asks every hour",
+    "details_es": "tablero.yml (minutos 4, 19, 34 y 49): tablero-turno.cjs se salta el turno si hay un envío de hace menos de 45 minutos, porque GitHub atrasa u omite corridas: del 25 al 28 de diciembre de 2026 pasaron de 3,5 a 8 horas entre un envío y otro. Por eso también la pide el reloj de n8n (repository_dispatch enso-tablero), con la misma regla de los 45 minutos. enso.tablero.externo tiene 240 s para todas las fuentes y guarda su memoria en la caché de Actions. tablero-lento.yml (04:34 Lima) baja aparte el boletín que no cabe en esa corrida. El envío lleva un token y el sha256 del documento.",
+    "details_en": "tablero.yml (minutes 4, 19, 34 and 49): tablero-turno.cjs skips the turn if something was sent less than 45 minutes ago, because GitHub delays or drops runs: from 25 to 28 December 2026 there were 3.5 to 8 hours between deliveries. That is why the n8n clock asks for it too (repository_dispatch enso-tablero), under the same 45-minute rule. enso.tablero.externo has 240 s for all sources and keeps its memory in the Actions cache. tablero-lento.yml (04:34 Lima) separately downloads the bulletin that does not fit in that run. The delivery carries a token and the document's sha256.",
     "evidence": ".github/workflows/tablero.yml; .github/workflows/tablero-lento.yml; .github/scripts/tablero-turno.cjs; python/enso/tablero/externo.py#PRESUPUESTO_S, #documento, #corre; python/enso/tablero/ext_envio.py#envia; docs/tablero/contrato/externo.schema.json"
    },
    {
@@ -527,8 +541,8 @@
     "what_en": "It builds two forecasts, neither of them an official warning: 14-day rain in 35 cities with rivers and landslides by department, which goes to the Tablero; and two lists of districts to watch for dengue over the next four weeks, which anyone can see, with a map and how often they are right, on the public dengue page.",
     "meta_es": "lluvia 4 veces al día y dengue 2; GitHub suele atrasarlas horas",
     "meta_en": "rain 4 times a day and dengue twice; GitHub often runs them hours late",
-    "details_es": "tablero-prospectiva.yml (programado a las 04:40, 06:25, 16:40 y 18:25 de Lima): enso.tablero.prospectiva junta el ECMWF (51 pronósticos), SONICS y SILVIA. tablero-dengue.yml (14:20 y 20:40): enso.tablero.dengue lee la sala diaria del CDC, arma las listas «más casos» y «puede empezar» y abre una incidencia si la lista envejece o acierta menos que el mapa de casos.",
-    "details_en": "tablero-prospectiva.yml (scheduled at 04:40, 06:25, 16:40 and 18:25 Lima): enso.tablero.prospectiva joins ECMWF (51 forecasts), SONICS and SILVIA. tablero-dengue.yml (14:20 and 20:40): enso.tablero.dengue reads the CDC's daily dengue page, builds the 'more cases' and 'may start' lists and opens an incident if the list gets old or does worse than the case map.",
+    "details_es": "tablero-prospectiva.yml (programado a las 04:40, 06:25, 16:40 y 18:25 de Lima, y a esas horas también por el reloj de n8n): enso.tablero.prospectiva junta el ECMWF (51 pronósticos), SONICS y SILVIA. tablero-dengue.yml (14:20 y 20:40): enso.tablero.dengue lee la sala diaria del CDC, arma las listas «más casos» y «puede empezar» y abre una incidencia si la lista envejece o acierta menos que el mapa de casos.",
+    "details_en": "tablero-prospectiva.yml (scheduled at 04:40, 06:25, 16:40 and 18:25 Lima, and at those times also by the n8n clock): enso.tablero.prospectiva joins ECMWF (51 forecasts), SONICS and SILVIA. tablero-dengue.yml (14:20 and 20:40): enso.tablero.dengue reads the CDC's daily dengue page, builds the 'more cases' and 'may start' lists and opens an incident if the list gets old or does worse than the case map.",
     "evidence": ".github/workflows/tablero-prospectiva.yml; .github/workflows/tablero-dengue.yml; .github/scripts/dengue-vigila.cjs; python/enso/tablero/prospectiva.py#documento; python/enso/tablero/dengue.py#documento, #resumen; docs/tablero/prospectiva.md; docs/tablero/dengue.md"
    },
    {
@@ -705,8 +719,8 @@
     "what_en": "probe-sources.yml measures from Actions which registry URLs answer, with the same criteria n8n and Peru use, adds what they measured and rebuilds the registry and the n8n flows that bundle it.",
     "meta_es": "lunes 04:17 Lima",
     "meta_en": "Mondays 04:17 Lima",
-    "details_es": "Lunes 04:17 Lima (cron 17 9 * * 1), a mano, a pedido del vigilante o al cambiar el medidor en ramas claude/**. Lee robots.txt antes de medir y antes de cada redirección (un destino que no se sigue queda en hop). Juzga cada respuesta como n8n (enso.reach.judge sigue a n8n/lib/classify.js y tests/fixtures/reach-parity.json lo comprueba en los dos) y contra lo que el registro espera de la URL: otro formato, un feed sin entradas o un JSON ilegible cuentan como empty. Clases: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; una verificación antirobots se anota y nunca se evade. Las mediciones del flujo «ENSO · Validación de fuentes desde n8n» (su CSV, o el JSON que deja n8n.yml los lunes) entran a mano con --import. Olvida las URL que ya no están en el registro cuando su última medición tiene más de 30 días. Antes del commit corre con el registro nuevo las pruebas sin navegador y las de n8n, otra vez si la rama principal cambió mientras medía; si fallan, el registro va a bot/registry/<rama>, la corrida falla y en la rama principal abre «El registro medido no pasa las pruebas», que se cierra con el próximo que pasa. Lo que la medición restringe por robots.txt llega igual a la rama principal, solo eso (tools/registry_restrict.py). En la rama principal (también en la corrida programada) hace commit de registry/ y n8n/dist; si está protegida, los deja en bot/registry-pr/<rama> y un issue trae el enlace para abrir el PR (.github/scripts/registry-pr.cjs). En otras ramas va a bot/registry/<rama>.",
-    "details_en": "Mondays 04:17 Lima (cron 17 9 * * 1), by hand, when the watchdog asks or when the probe changes on claude/** branches. Reads robots.txt before measuring and before each redirect (a target it does not follow goes in hop). Judges each answer like n8n (enso.reach.judge follows n8n/lib/classify.js and tests/fixtures/reach-parity.json checks it in both) and against what the registry expects of the URL: another format, a feed with no entries or unreadable JSON count as empty. Classes: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; an anti-bot check is recorded and never evaded. Measurements from the «ENSO · Validación de fuentes desde n8n» flow (its CSV, or the JSON n8n.yml leaves on Mondays) come in by hand with --import. It forgets URLs no longer in the registry once their latest measurement is over 30 days old. Before committing it runs the non-browser tests and the n8n tests on the new registry, again if the default branch moved while it measured; if they fail, the registry goes to bot/registry/<branch>, the run fails and on the default branch it opens «El registro medido no pasa las pruebas», closed by the next registry that passes. What the measurement restricts by robots.txt still reaches the default branch, and only that (tools/registry_restrict.py). On the default branch (the scheduled run too) it commits registry/ and n8n/dist; if that branch is protected, it leaves them in bot/registry-pr/<branch> and an issue carries the link that opens the PR (.github/scripts/registry-pr.cjs). On other branches it goes to bot/registry/<branch>.",
+    "details_es": "Lunes 04:17 Lima (cron 17 9 * * 1), a mano, a pedido del vigilante o al cambiar el medidor en ramas claude/** con «[medir]» en el mensaje del commit. Lee robots.txt antes de medir y antes de cada redirección (un destino que no se sigue queda en hop). Juzga cada respuesta como n8n (enso.reach.judge sigue a n8n/lib/classify.js y tests/fixtures/reach-parity.json lo comprueba en los dos) y contra lo que el registro espera de la URL: otro formato, un feed sin entradas o un JSON ilegible cuentan como empty. Clases: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; una verificación antirobots se anota y nunca se evade. Las mediciones del flujo «ENSO · Validación de fuentes desde n8n» (su CSV, o el JSON que deja n8n.yml los lunes) entran a mano con --import. Olvida las URL que ya no están en el registro cuando su última medición tiene más de 30 días. Antes del commit corre con el registro nuevo las pruebas sin navegador y las de n8n, otra vez si la rama principal cambió mientras medía; si fallan, el registro va a bot/registry/<rama>, la corrida falla y en la rama principal abre «El registro medido no pasa las pruebas», que se cierra con el próximo que pasa. Lo que la medición restringe por robots.txt llega igual a la rama principal, solo eso (tools/registry_restrict.py). En la rama principal (también en la corrida programada) hace commit de registry/ y n8n/dist; si está protegida, los deja en bot/registry-pr/<rama> y un issue trae el enlace para abrir el PR (.github/scripts/registry-pr.cjs). En otras ramas va a bot/registry/<rama>.",
+    "details_en": "Mondays 04:17 Lima (cron 17 9 * * 1), by hand, when the watchdog asks or when the probe changes on claude/** branches with «[medir]» in the commit message. Reads robots.txt before measuring and before each redirect (a target it does not follow goes in hop). Judges each answer like n8n (enso.reach.judge follows n8n/lib/classify.js and tests/fixtures/reach-parity.json checks it in both) and against what the registry expects of the URL: another format, a feed with no entries or unreadable JSON count as empty. Classes: ok, empty, http-403, http-4xx, http-5xx, timeout, connect, dns, tls, challenge, robots; an anti-bot check is recorded and never evaded. Measurements from the «ENSO · Validación de fuentes desde n8n» flow (its CSV, or the JSON n8n.yml leaves on Mondays) come in by hand with --import. It forgets URLs no longer in the registry once their latest measurement is over 30 days old. Before committing it runs the non-browser tests and the n8n tests on the new registry, again if the default branch moved while it measured; if they fail, the registry goes to bot/registry/<branch>, the run fails and on the default branch it opens «El registro medido no pasa las pruebas», closed by the next registry that passes. What the measurement restricts by robots.txt still reaches the default branch, and only that (tools/registry_restrict.py). On the default branch (the scheduled run too) it commits registry/ and n8n/dist; if that branch is protected, it leaves them in bot/registry-pr/<branch> and an issue carries the link that opens the PR (.github/scripts/registry-pr.cjs). On other branches it goes to bot/registry/<branch>.",
     "evidence": ".github/workflows/probe-sources.yml; python/tools/probe_sources.py#probe, #from_peru_index, #from_n8n_index, #prune, #PRUNE_DAYS, #_expects, #main; python/enso/reach.py#judge, #classify, #block_mark, #CHALLENGE_RE; python/tests/fixtures/reach-parity.json; n8n/lib/classify.js:271-288; n8n/build.mjs:210-224"
    },
    {
@@ -779,8 +793,8 @@
     "name_en": "Development tools",
     "what_es": "Flujos que no publican: pruebas de cada PR (ci.yml, n8n.yml), revisión automática con Claude (revision-ia.yml), sondeo de feeds candidatos, escalera de extracción, captura de fixtures y capturas por dispositivo. Dejan resultados en ramas bot/ y artefactos.",
     "what_en": "Workflows that do not publish: tests on every PR (ci.yml, n8n.yml), automatic review with Claude (revision-ia.yml), candidate feed probe, scrape ladder, fixture capture and device screenshots. They leave results on bot/ branches and artifacts.",
-    "details_es": "probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie, pero el vigilante avisa si deja de correr. ci.yml corre en cada PR, también en borrador, cuatro trabajos en paralelo: lint (techo de complejidad v(G) ≤ 10, tools.complexity), pruebas sin navegador, recorridos y accesibilidad; con las pruebas van el simulador de deriva y la prueba de estrés de los lectores (anexo A14). revision-ia.yml comenta los PR de los colaboradores de su lista: es un consejo, nunca bloquea, y no baja ni ejecuta el PR (docs/revision-ia.md). Quién revisa y quién puede vetar cada cambio está en docs/process/REVIEW_ROLES.md. Las acciones de todos los flujos van fijadas por commit; Dependabot propone las versiones nuevas cada mes. Ningún paso del pipeline diario los llama.",
-    "details_en": "probe-feeds: 170 candidates. scrape-ladder: 50 candidates with no feed; tries robots.txt, a plain GET, browser headers, Chromium and Firecrawl (with a key, and only after a Chromium run that touched no forbidden path); it checks robots.txt on every redirect and on what the page loads (requesting no images) and stops at any anti-bot check. device-screens: 16 devices. n8n.yml tests the flows on a real n8n and runs the source validation on Mondays 08:17 Lima; nobody re-enables that cron, but the watchdog reports if it stops running. ci.yml runs on every PR, drafts too, four jobs in parallel: lint (complexity ceiling v(G) ≤ 10, tools.complexity), non-browser tests, user journeys and accessibility; with the tests go the drift simulator and the reader stress test (annex A14). revision-ia.yml comments on the PRs of the collaborators on its list: it is advice, never blocks, and does not check out or run the PR (docs/revision-ia.md). Who reviews and who can veto each change is in docs/process/REVIEW_ROLES.md. The actions in every workflow are pinned by commit; Dependabot proposes new versions every month. No step of the daily pipeline calls them.",
+    "details_es": "probe-feeds: 170 candidatos. scrape-ladder: 50 candidatos sin feed; prueba robots.txt, GET simple, cabeceras de navegador, Chromium y Firecrawl (si hay clave, y solo tras un Chromium que no tocó rutas prohibidas); consulta robots.txt también en cada redirección y en lo que carga la página (sin pedir imágenes) y se detiene ante cualquier verificación antirobots. device-screens: 16 dispositivos. n8n.yml prueba los flujos en n8n real y corre la validación de fuentes los lunes 08:17 Lima; ese cron no lo reactiva nadie, pero el vigilante avisa si deja de correr. ci.yml corre en cada PR, también en borrador, tres trabajos en paralelo: lint (techo de complejidad v(G) ≤ 10, tools.complexity), pruebas sin navegador, y recorridos con accesibilidad en el mismo equipo; con las pruebas van el simulador de deriva y la prueba de estrés de los lectores (anexo A14). revision-ia.yml comenta los PR de los colaboradores de su lista: es un consejo, nunca bloquea, y no baja ni ejecuta el PR (docs/revision-ia.md). Quién revisa y quién puede vetar cada cambio está en docs/process/REVIEW_ROLES.md. Las acciones de todos los flujos van fijadas por commit; Dependabot propone las versiones nuevas cada mes. Ningún paso del pipeline diario los llama.",
+    "details_en": "probe-feeds: 170 candidates. scrape-ladder: 50 candidates with no feed; tries robots.txt, a plain GET, browser headers, Chromium and Firecrawl (with a key, and only after a Chromium run that touched no forbidden path); it checks robots.txt on every redirect and on what the page loads (requesting no images) and stops at any anti-bot check. device-screens: 16 devices. n8n.yml tests the flows on a real n8n and runs the source validation on Mondays 08:17 Lima; nobody re-enables that cron, but the watchdog reports if it stops running. ci.yml runs on every PR, drafts too, three jobs in parallel: lint (complexity ceiling v(G) ≤ 10, tools.complexity), non-browser tests, and user journeys with accessibility on one machine; with the tests go the drift simulator and the reader stress test (annex A14). revision-ia.yml comments on the PRs of the collaborators on its list: it is advice, never blocks, and does not check out or run the PR (docs/revision-ia.md). Who reviews and who can veto each change is in docs/process/REVIEW_ROLES.md. The actions in every workflow are pinned by commit; Dependabot proposes new versions every month. No step of the daily pipeline calls them.",
     "evidence": ".github/workflows/ci.yml; .github/workflows/n8n.yml; .github/workflows/revision-ia.yml; .github/dependabot.yml; .github/workflows/probe-feeds.yml; .github/workflows/scrape-ladder.yml; .github/workflows/capture-fixtures.yml; .github/workflows/device-screens.yml; python/tools/scrape_ladder.py; python/tools/complexity.py#main"
    },
    {
@@ -803,9 +817,9 @@
     "row": 1,
     "name_es": "Colega que opera n8n",
     "name_en": "n8n operator (colleague)",
-    "what_es": "Importa los 6 flujos de n8n/dist (recolector, vigilante, validación, el extractor opcional de informes, «ENSO · Boletín de eventos El Niño por correo (Gmail)» y «ENSO · Boletín: correo de confirmación de la suscripción») en su n8n de AWS, elige las credenciales de GitHub y de Gmail y activa los programados; asignarles un Error workflow es opcional.",
-    "what_en": "Imports the 6 n8n/dist flows (collector, watchdog, validation, the optional report extractor, «ENSO · Boletín de eventos El Niño por correo (Gmail)» and «ENSO · Boletín: correo de confirmación de la suscripción») into their AWS n8n, picks the GitHub and Gmail credentials and activates the scheduled ones; assigning an Error workflow is optional.",
-    "evidence": "n8n/README.md; n8n/build.mjs:1-8, 453-460; docs/n8n.md; docs/boletin.md"
+    "what_es": "Importa los 7 flujos de n8n/dist (recolector, vigilante, «ENSO · Reloj del Tablero», validación, el extractor opcional de informes, «ENSO · Boletín de eventos El Niño por correo (Gmail)» y «ENSO · Boletín: correo de confirmación de la suscripción») en su n8n de AWS, elige las credenciales de GitHub y de Gmail y activa los programados; asignarles un Error workflow es opcional.",
+    "what_en": "Imports the 7 n8n/dist flows (collector, watchdog, «ENSO · Reloj del Tablero», validation, the optional report extractor, «ENSO · Boletín de eventos El Niño por correo (Gmail)» and «ENSO · Boletín: correo de confirmación de la suscripción») into their AWS n8n, picks the GitHub and Gmail credentials and activates the scheduled ones; assigning an Error workflow is optional.",
+    "evidence": "n8n/README.md; n8n/build.mjs:1-8, 475-483; docs/n8n.md; docs/boletin.md"
    },
    {
     "id": "github-issues",
@@ -835,7 +849,7 @@
     "meta_en": "every 6 h",
     "details_es": "Flujo «ENSO · Vigilante del sitio publicado» (enso-n8n-vigilante.json). Revisa la dirección de su nodo Configuración: por omisión https://enso-peru.pages.dev/; otra se fija con N8N_SITE_URL al construir o cambiando ese campo tras importarlo. No relanza nada en GitHub.",
     "details_en": "Flow «ENSO · Vigilante del sitio publicado» (enso-n8n-vigilante.json). It checks the address in its Configuración node: by default https://enso-peru.pages.dev/; another is set with N8N_SITE_URL at build time or by editing that field after import. It relaunches nothing on GitHub.",
-    "evidence": "n8n/nodes/vigilante.js; n8n/build.mjs:271-297; docs/n8n.md:187-200"
+    "evidence": "n8n/nodes/vigilante.js; n8n/build.mjs:271-297; docs/n8n.md:188-201"
    },
    {
     "id": "maintainers",
@@ -861,7 +875,7 @@
     "what_en": "Every hour, the «ENSO · Boletín de eventos El Niño por correo (Gmail)» flow reads the site's boletin.json and the subscription list and sends each one what it asked for: first bulletin, an immediate [Aviso] or a daily or weekly [Resumen].",
     "details_es": "Compara con la última edición que ese n8n mandó y junta los cambios netos de todas las nuevas (consolidate en n8n/lib/boletin.js). Falla si el boletín tiene más de 36 h (la actualización diaria no corrió) y lo ve el Error workflow. Un correo por suscriptor con su enlace de baja; bandeja de salida por id: si Gmail falla con unos, solo esos se reintentan la hora siguiente y, tras 3 revisiones, quedan en dead. Los punteros (dailyEdition, weeklyEdition, welcomed) avanzan solo con la respuesta de Gmail. Viene con send = false (simulacro). El flujo «ENSO · Boletín: correo de confirmación de la suscripción» es el webhook que el sitio llama para la doble confirmación.",
     "details_en": "It compares with the last edition that n8n sent and joins the net changes of every new one (consolidate in n8n/lib/boletin.js). It fails if the bulletin is over 36 h old (the daily update did not run) and the Error workflow sees it. One email per subscriber with its unsubscribe link; outbox keyed by id: if Gmail fails for some, only those are retried the next hour and, after 3 checks, they go to dead. The pointers (dailyEdition, weeklyEdition, welcomed) only advance with Gmail's answer. It ships with send = false (dry run). The «ENSO · Boletín: correo de confirmación de la suscripción» flow is the webhook the site calls for double opt-in.",
-    "evidence": "n8n/lib/boletin.js; n8n/build.mjs:350-450; n8n/nodes/boletin.js; n8n/nodes/boletin-repartir.js; n8n/nodes/boletin-guardar.js; n8n/nodes/boletin-confirmar.js; n8n/dist/enso-n8n-boletin.json; n8n/dist/enso-n8n-boletin-confirmar.json"
+    "evidence": "n8n/lib/boletin.js; n8n/build.mjs:372-472; n8n/nodes/boletin.js; n8n/nodes/boletin-repartir.js; n8n/nodes/boletin-guardar.js; n8n/nodes/boletin-confirmar.js; n8n/dist/enso-n8n-boletin.json; n8n/dist/enso-n8n-boletin-confirmar.json"
    },
    {
     "id": "data-quality",
@@ -1305,7 +1319,7 @@
     "label_en": "imports and activates",
     "explain_es": "La persona importa n8n/dist/enso-n8n-recolector.json en su n8n, elige la credencial de GitHub y lo activa. Los nodos se regeneran con build.mjs, no se editan en n8n.",
     "explain_en": "The person imports n8n/dist/enso-n8n-recolector.json into their n8n, picks the GitHub credential and activates it. Nodes are regenerated with build.mjs, not edited in n8n.",
-    "evidence": "n8n/README.md; n8n/build.mjs:1-8, 453-460"
+    "evidence": "n8n/README.md; n8n/build.mjs:1-8, 475-483"
    },
    {
     "from": "maintainers",
@@ -1315,7 +1329,7 @@
     "label_en": "GitHub token",
     "explain_es": "Le dan un token de grano fino (solo este repositorio, Contents de lectura y escritura, 1 año) para la credencial de n8n. n8n anota cuándo vence y la actualización diaria avisa desde 21 días antes (relay-token-expiring); si vence, la copia deja de subir y sale relay-n8n-stale.",
     "explain_en": "They hand over a fine-grained token (this repository only, Contents read and write, 1 year) for the n8n credential. n8n records when it expires and the daily update warns from 21 days before (relay-token-expiring); if it expires, the copy stops uploading and relay-n8n-stale appears.",
-    "evidence": "docs/n8n.md:129-148, 298; n8n/nodes/preparar.js; python/enso/observatory.py#load_n8n_relay, #_warn_token_expiring, #RELAY_TOKEN_WARN_DAYS"
+    "evidence": "docs/n8n.md:130-149, 313; n8n/nodes/preparar.js; python/enso/observatory.py#load_n8n_relay, #_warn_token_expiring, #RELAY_TOKEN_WARN_DAYS"
    },
    {
     "from": "observatory-workflow",
@@ -1883,8 +1897,8 @@
     "kind": "trigger",
     "label_es": "PR, ramas claude/** o a mano",
     "label_en": "PRs, claude/** branches, manual",
-    "explain_es": "ci.yml corre en cada PR, también en borrador, y no en un push sin PR; n8n.yml, en los PR que cambian n8n/; revision-ia.yml comenta los PR de los colaboradores de su lista. Sondeos y capturas: a mano o al cambiar su herramienta en claude/**. Sus resultados se traen a mano de las ramas bot/.",
-    "explain_en": "ci.yml runs on every PR, drafts included, and not on a push without a PR; n8n.yml on PRs that change n8n/; revision-ia.yml comments on the PRs of the collaborators on its list. Probes and captures: by hand or when their tool changes on claude/**. Their results are pulled by hand from the bot/ branches.",
+    "explain_es": "ci.yml corre en cada PR, también en borrador, y no en un push sin PR; n8n.yml, en los PR que cambian n8n/; revision-ia.yml comenta los PR de los colaboradores de su lista. Sondeos y capturas: a mano o al cambiar su herramienta en claude/** con «[medir]» en el mensaje del commit. Sus resultados se traen a mano de las ramas bot/.",
+    "explain_en": "ci.yml runs on every PR, drafts included, and not on a push without a PR; n8n.yml on PRs that change n8n/; revision-ia.yml comments on the PRs of the collaborators on its list. Probes and captures: by hand or when their tool changes on claude/** with «[medir]» in the commit message. Their results are pulled by hand from the bot/ branches.",
     "evidence": ".github/workflows/ci.yml:12-14; .github/workflows/n8n.yml; .github/workflows/probe-feeds.yml:7-14; .github/workflows/capture-fixtures.yml:57-71"
    },
    {
@@ -1975,7 +1989,7 @@
     "label_en": "imports, sets credentials",
     "explain_es": "Si se usa, la persona importa n8n/dist/enso-n8n-extractor.json, crea las credenciales «Token del extractor ENSO» y «OpenAI ENSO (n8n)» y lo activa; su Production URL y el token van a los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN del repositorio.",
     "explain_en": "If used, the person imports n8n/dist/enso-n8n-extractor.json, creates the «Token del extractor ENSO» and «OpenAI ENSO (n8n)» credentials and activates it; its Production URL and the token go into the repository secrets ENSO_LLM_EXTRACT_URL and ENSO_LLM_EXTRACT_TOKEN.",
-    "evidence": "docs/n8n.md:201-248; n8n/build.mjs:299-310"
+    "evidence": "docs/n8n.md:216-263; n8n/build.mjs:321-332"
    },
    {
     "from": "data-manual-branch",
@@ -2196,6 +2210,40 @@
     "explain_es": "Abre o comenta «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos) con la lista; lo revisado se agrega a drift_audit_known.json.",
     "explain_en": "Opens or comments «[datos] La auditoría semanal de deriva encontró algo» (incidente-datos) with the list; what is reviewed is added to drift_audit_known.json.",
     "evidence": ".github/workflows/drift-audit.yml:50-67"
+   },
+   {
+    "from": "n8n-colleague",
+    "to": "n8n-clock",
+    "kind": "human",
+    "label_es": "importa y activa el reloj",
+    "label_en": "imports and activates the clock",
+    "explain_es": "La persona importa n8n/dist/enso-n8n-reloj.json, elige la misma credencial de GitHub del recolector, lo prueba una vez y lo activa.",
+    "explain_en": "The person imports n8n/dist/enso-n8n-reloj.json, picks the same GitHub credential as the collector, tests it once and activates it.",
+    "evidence": "docs/n8n.md:202-215"
+   },
+   {
+    "from": "n8n-clock",
+    "to": "tablero-robot",
+    "kind": "trigger",
+    "label_es": "pide lo de hoy",
+    "label_en": "asks for today",
+    "explain_es": "Manda repository_dispatch enso-tablero. Si el Tablero recibió un documento hace menos de 45 minutos, la corrida termina sin leer ninguna fuente.",
+    "explain_en": "It sends repository_dispatch enso-tablero. If the Tablero received a document less than 45 minutes ago, the run ends without reading any source.",
+    "when_es": "minuto 7 de cada hora",
+    "when_en": "minute 7 of every hour",
+    "evidence": "n8n/build.mjs:299-319; .github/workflows/tablero.yml"
+   },
+   {
+    "from": "n8n-clock",
+    "to": "tablero-models",
+    "kind": "trigger",
+    "label_es": "pide lo que viene",
+    "label_en": "asks for what is coming",
+    "explain_es": "Manda repository_dispatch enso-prospectiva cuando el ECMWF termina de publicar cada corrida. El dengue sigue solo con los turnos de GitHub.",
+    "explain_en": "It sends repository_dispatch enso-prospectiva when ECMWF finishes publishing each run. Dengue still relies on GitHub's turns alone.",
+    "when_es": "04:40, 06:25, 16:40 y 18:25 Lima",
+    "when_en": "04:40, 06:25, 16:40 and 18:25 Lima",
+    "evidence": "n8n/build.mjs:299-319; .github/workflows/tablero-prospectiva.yml"
    },
    {
     "from": "tablero-sources",

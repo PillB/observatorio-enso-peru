@@ -499,15 +499,15 @@
     <text class="ar-s" x="1146" y="451.5" font-size="11">target and create the console accounts.</text>
   </g>
   <g class="ar-node-g" id="a10-n-changes" data-node="changes">
-    <title>Review of every change. ci.yml runs on every PR, drafts too: complexity, non-browser tests, user journeys and accessibility, in parallel. revision-ia.yml comments with Claude on the PRs of the collaborators on its list: it is advice and never blocks. Who reviews and who can veto is in docs/process/REVIEW_ROLES.md. Actions are pinned by commit and Dependabot proposes new ones every month. Technology: ci.yml, revision-ia.yml, pytest-xdist, Playwright.</title>
+    <title>Review of every change. ci.yml runs on every PR, drafts too: complexity, non-browser tests, and user journeys with accessibility, in parallel. revision-ia.yml comments with Claude on the PRs of the collaborators on its list: it is advice and never blocks. Who reviews and who can veto is in docs/process/REVIEW_ROLES.md. Actions are pinned by commit and Dependabot proposes new ones every month. Technology: ci.yml, revision-ia.yml, pytest-xdist, Playwright.</title>
     <rect class="ar-node ar-g-operations" x="1134" y="495.3" width="260" height="257.8" rx="8"/>
     <rect class="ar-f-operations" x="1134" y="503.3" width="4" height="241.8" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="1146" y="505.3" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(1149 508.3)"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></g>
     <text class="ar-t" x="1184" y="524.8" font-size="12.5">Review of every change</text>
     <text class="ar-s" x="1146" y="556.7" font-size="11">ci.yml runs on every PR, drafts too:</text>
-    <text class="ar-s" x="1146" y="571.9" font-size="11">complexity, non-browser tests, user</text>
-    <text class="ar-s" x="1146" y="587" font-size="11">journeys and accessibility, in parallel.</text>
+    <text class="ar-s" x="1146" y="571.9" font-size="11">complexity, non-browser tests, and user</text>
+    <text class="ar-s" x="1146" y="587" font-size="11">journeys with accessibility, in parallel.</text>
     <text class="ar-s" x="1146" y="602.2" font-size="11">revision-ia.yml comments with Claude on</text>
     <text class="ar-s" x="1146" y="617.4" font-size="11">the PRs of the collaborators on its list: it is</text>
     <text class="ar-s" x="1146" y="632.6" font-size="11">advice and never blocks. Who reviews and</text>
