@@ -498,6 +498,14 @@ def test_a_second_report_with_a_known_code_or_none_completes_the_row(T, cal, fir
     assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, 2)
 
 
+def test_a_report_without_a_code_does_not_erase_the_one_the_row_already_took(T, cal):
+    # Vías con el código 250351, heridos sin código y, con el 250351 otra vez, un fallecido: es la misma emergencia.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", "250351", KmVias=1), _puno(T, cal, "c2-2026", None, Heridos=2),
+               _puno(T, cal, "c3-2026", "250351", Fallecidos=1)]
+    assert enlace.link([row], reports) == [] and [row[k] for k in ("KmVias", "Heridos", "Fallecidos")] == [1, 2, 1]
+
+
 def test_without_a_code_to_compare_the_second_report_completes_the_row(T, cal):
     # Ni la fila ni el primer reporte tienen código: no hay con qué decir que el del segundo es de otra emergencia.
     own, second = _puno(T, cal, "c1-2026", None, KmVias=1), _puno(T, cal, "c2-2026", "255839", Heridos=2)

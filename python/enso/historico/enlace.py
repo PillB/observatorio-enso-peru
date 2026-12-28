@@ -174,7 +174,7 @@ def _take(target: dict, cand: dict) -> dict:
         target["Desaparecidos"] = None  # a quien un reporte daba por desaparecido, el otro lo da por fallecido
     new = _new_figures(target, cand)
     if new:
-        target.update(new, ImpactoReportado="si", _coen=cand.get("_sinpad"))
+        target.update(new, ImpactoReportado="si", _coen=cand.get("_sinpad") or target.get("_coen"))
         target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
     return new
 

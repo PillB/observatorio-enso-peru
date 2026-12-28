@@ -19,7 +19,7 @@ contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian la
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
 | R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito (menos los fallecidos, desaparecidos y heridos: siguen en el de la ficha, y hoy no hay ninguna así); catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 155 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 153 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron catorce cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R6 | 156 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 154 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron catorce cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -118,7 +118,9 @@ porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
   que no tienen fila, ni cuántas hectáreas faltarían en los totales (T163).
 - El corte de la ficha y 13 alias no tenían prueba.
 
-Una sexta, corta, confirmó esos arreglos y pidió tres precisiones en T163, T166 y la página de la metodología.
+Una sexta, corta, confirmó esos arreglos y pidió tres precisiones en T163, T166 y la página de la metodología. El revisor automático
+del PR halló otra falla: un reporte sin código borraba el que la fila ya había tomado, y el siguiente con ese mismo código se
+descartaba como de otra emergencia, con sus fallecidos. Corregido; no pasa en ninguna fila publicada.
 
 **Queda pendiente:**
 
