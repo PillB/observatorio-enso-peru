@@ -58,9 +58,11 @@ correo puede llegar otro día.
 con lo que se sabe, «lluvias intensas (los mapas no dicen dónde ni con qué nivel)», y el asunto dice «un aviso sin nivel ni lugar conocidos»:
 `test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_place`.
 
+**Un nivel que no se leyó.** 11. El asunto decía «sin avisos rojos ni naranjas» con un aviso cuyo nivel el observatorio no pudo leer, o
+que reúne varios. Fixed: «un aviso de nivel desconocido en Tumbes»: `test_the_subject_is_not_calm_with_a_warning_whose_level_was_not_read`.
+
 **Lo que queda.** El nomenclátor lee «Canta, sierra de Lima» como la provincia de Lima y no como la de Canta. Ya sin color, el mensaje
-sigue marcando la provincia equivocada. Y un aviso con lugar cuyo nivel no se leyó sale en el resumen, pero no en el asunto. Cuando
-los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.
+sigue marcando la provincia equivocada. Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.
 
 ## Compensaciones
 

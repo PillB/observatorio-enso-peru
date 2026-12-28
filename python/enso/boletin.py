@@ -1604,11 +1604,22 @@ CALM = "sin avisos rojos ni naranjas"
 UNKNOWN = (LEVELS[0][1], "Nivel no leído", "Varios niveles")
 
 
-def _calm_head(segs: list[dict]) -> str:
-    """El asunto sin rojos ni naranjas hoy: si alguno llega en los próximos días, eso es lo que hay que decir."""
+def _level_unknown(evs: list[dict]) -> str:
+    """«un aviso de nivel desconocido en Piura»: con él, «sin avisos rojos ni naranjas» afirma lo que nadie leyó. Uno con el nivel
+    de cada departamento en sus mapas no cuenta, y uno sin departamentos lo dice ``_with_unplaced``."""
+    lost = [e for e in evs if e["phase"] in ACTIVE and e["deps"] and not _reach(e) and e["level"] in UNKNOWN]
+    if not lost:
+        return ""
+    names = dict.fromkeys(DEP_NAMES[d] for e in lost for d in e["deps"])
+    return f"{'un aviso' if len(lost) == 1 else 'avisos'} de nivel desconocido en {join_es(list(names), 3)}"
+
+
+def _calm_head(segs: list[dict], evs: list[dict]) -> str:
+    """El asunto sin rojos ni naranjas hoy: si alguno llega en los próximos días, eso es lo que hay que decir; si no, si algún
+    aviso puede serlo."""
     top = max((s.get("rankLater") or 0 for s in segs), default=0)
     if top < 2:
-        return CALM
+        return _level_unknown(evs) or CALM
     n = sum(1 for s in segs if s.get("rankLater") == top)
     return f"{n} {'llega' if n == 1 else 'llegan'} a {LEVELS[top][1].lower()} en los próximos días"
 
@@ -1642,7 +1653,7 @@ def subject(doc: dict) -> str:
     c = doc["counts"]
     worst = next((s for s in doc["segments"] if s["rank"] >= 1), None)
     segs = doc["segments"]
-    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs)
+    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs, doc["events"])
     head = _with_unplaced(head, doc["events"])
     out = (f"Boletín El Niño N° {doc['edition']}: {head}{_unconfirmed_tail(c)}"
            + (f" · {worst['name']} {worst['label'].lower()}{'' if worst.get('now', True) else _from_when(worst)}" if worst and worst["rank"] >= 2 else ""))

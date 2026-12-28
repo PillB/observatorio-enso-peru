@@ -657,6 +657,26 @@ def test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_pla
     assert "Sin avisos relacionados con El Niño" not in doc["email"]["html"]
 
 
+@pytest.mark.parametrize("label,rows,said", [
+    ("Nivel no leído", 1, "un aviso de nivel desconocido en Tumbes"), ("Varios niveles", 1, "un aviso de nivel desconocido en Tumbes"),
+    ("Nivel no leído", 2, "avisos de nivel desconocido en Tumbes y Piura"), ("Sin escala de niveles", 1, B.CALM)])
+def test_the_subject_is_not_calm_with_a_warning_whose_level_was_not_read(label, rows, said):
+    """«Sin avisos rojos ni naranjas» lo afirmaba de un aviso que podía ser rojo."""
+    row = {**_read("senamhi-avisos", "tabla", num=542), "severity": None, "levelStatus": {"label": label}}
+    other = {**copy.deepcopy(row), "id": "otro", "aviso": {"num": 543, "year": 2026}, "title": "Aviso meteorológico N° 543 del SENAMHI: lluvias en Piura"}
+    other["geo"]["places"] = [{"code": "20", "name": "Piura"}]
+    doc = _edition(None, *[row, other][:rows])
+    assert doc["email"]["subject"].endswith(f": {said}")
+    assert doc["counts"]["sinNivel"] == rows
+
+
+def test_a_level_that_the_maps_give_place_by_place_is_known():
+    """Un boletín con «Varios niveles» y mapas dice el de cada departamento: hoy, amarillo en Tumbes."""
+    row = _with_days({**_read("indeci-coen-boletines", rank=1, **COEN)}, "1", "1")
+    row["severity"] = {**row["severity"], "rank": 0, "label": "Varios niveles"}
+    assert _edition(None, row)["email"]["subject"].endswith(f": {B.CALM}")
+
+
 def test_a_day_without_warnings_names_the_departments_in_calm():
     assert "Sin avisos relacionados con El Niño: Amazonas" in _edition(None)["email"]["html"]
 
