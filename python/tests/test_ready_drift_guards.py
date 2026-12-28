@@ -2,7 +2,7 @@
 
 Se pasó cada copia archivada (8995 de feeds de ``data-archive`` y 129 del relevo n8n, más las 60 de series) por
 ``news._read_feed`` y ``observatory.acquire`` del commit anterior a las guardias y de 4c6f977e. Lo único que cambió
-de bien a mal fueron **las nueve copias de los avisos especiales de la DHN**, todas: el listado real trae 583 avisos y
+de bien a mal fueron **las nueve copias de los avisos especiales de la DHN**, todas: el listado real trae 585 avisos y
 siete de 2023 (de viento, N° 04 a 19 y 63, numerados sin «-AA») no dicen ni el año; ``parse_dhn_avisos`` lanzaba
 ``FeedError`` por el primero y el feed entero quedaba «ilegible» (escala a issue a los 2 días y el sitio perdía los
 avisos de oleaje). La copia de las pruebas estaba recortada a 30 avisos, todos con fecha, y no lo mostraba.
@@ -53,11 +53,19 @@ HEAD, CARDS = _cards(FULL)
 # lector bajo prueba.
 LEGACY = CARDS[12:19]
 DATED = CARDS[:12] + CARDS[19:]
+OLEAJE = CARDS[11]  # el N° 41-26: fuerte en el norte, moderado en el centro y el sur
+
+
+def _titulado(titulo: str) -> bytes:
+    """El 41-26 con otro título y otro enlace: la vigencia, la marca «[Oleaje]» y el texto quedan igual."""
+    card, n = re.subn(rb"AVISO ESPECIAL DE OLEAJE NRO\. 41-26", titulo.encode(), OLEAJE, count=1)
+    assert n == 1
+    return re.sub(rb"(pdf-aviso-especial/)\d+", rb"\g<1>99999", card)
 
 
 @pytest.fixture
 def share_off(monkeypatch):
-    """La copia recortada tiene 7 avisos viejos sin fecha en 20 (en la página real son 7 de 583): la regla de la
+    """La copia recortada tiene 7 avisos viejos sin fecha en 20 (en la página real son 7 de 585): la regla de la
     proporción (``DHN_UNDATED_SHARE``, probada con la página completa en ``test_ready_prod_dryrun.py``) la haría
     fallar. Estas pruebas miran las otras reglas, así que la apagan."""
     monkeypatch.setattr(H, "DHN_UNDATED_SHARE", 1)
@@ -115,27 +123,59 @@ def test_current_numbering_without_a_date_is_loud_even_when_old():
         H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
 
 
-@pytest.mark.parametrize("pos, titulo, lee", [
-    (0, b"AVISO ESPECIAL DE VIENTRO NRO 24-26", True),   # un error de tipeo, como «OLEAJENRO» en 2023
-    (0, b"AVISO ESPECIAL PARA LA NAVEGACI\xc3\x93N", False),  # el más nuevo, con un título que no se reconoce
-    (11, b"AVISO ESPECIAL PARA LA NAVEGACI\xc3\x93N", True),  # el mismo, entre los viejos: se omite y se anota
+@pytest.mark.parametrize("escrito", ["DE OLEAJE N 50-26", "DE OLEAJE N.° 50-26", "DE OLEAJE NRO: 50-26", "DE OLEAJENRO. 50-26", "NRO. 50-26",
+                                     "DE OLEAJE NRO. 50 - 26"])
+def test_the_number_of_an_aviso_is_read_however_it_is_written(escrito):
+    p = H.parse(_join(HEAD, [_titulado(f"AVISO ESPECIAL {escrito}"), *DATED]), DHN_URL, "dhn-avisos")
+    assert p.items[0]["title"].startswith("DHN · aviso especial de oleaje N° 50-26: oleaje fuerte en el litoral norte (válido ")
+    assert not p.unread
+
+
+@pytest.mark.parametrize("escrito, sale", [
+    ("AVISO ESPCIAL DE OLEAJE NRO. 50-26", "DHN · AVISO ESPCIAL DE OLEAJE NRO. 50-26 (Válido del 18 al 22 de octubre del 2026): oleaje fuerte"),
+    ("AVISO DE OLEAJE NRO. 50-26", "DHN · AVISO DE OLEAJE NRO. 50-26 (Válido"),
+    ("AVISO ESPECIAL PARA LA NAVEGACIÓN", "DHN · AVISO ESPECIAL PARA LA NAVEGACIÓN (Válido"),
+    ("AVISO ESPECIAL DE OLEAJE Y VIENTO NRO. 50-26", "DHN · aviso especial de oleaje y viento N° 50-26: oleaje fuerte en el litoral norte (válido"),
 ])
-def test_a_title_that_is_not_recognised_is_read_or_said(pos, titulo, lee, share_off):
-    """Un aviso con el título mal escrito desaparecía sin contar como falta: la fuente decía que todo estaba bien."""
-    cards = DATED[:]
-    cards[pos], n = re.subn(rb"AVISO ESPECIAL DE \w+\s*NRO\.? ?\d+-\d\d", titulo, cards[pos], count=1)
-    assert n == 1
-    if not lee:
-        with pytest.raises(FeedError, match=r"N° \? \(el 1\.° del listado\) no tiene un título"):
-            H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
-        return
-    p = H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
-    assert len(p.items) == (13 if pos == 0 else 12)
-    assert p.repairs == ([] if pos == 0 else ["1 avisos especiales antiguos sin fecha o título legible omitidos (N° ?)"])
+def test_an_aviso_with_a_title_that_is_not_recognised_is_published_as_written(escrito, sale):
+    """Se saltaba sin decirlo. Fallar tampoco sirve: se dejaban de leer todos los demás, y la DHN no corrige sus erratas."""
+    p = H.parse(_join(HEAD, [_titulado(escrito), *DATED]), DHN_URL, "dhn-avisos")
+    [nuevo, *otros] = p.items
+    assert nuevo["title"].startswith(sale) and "oleaje fuerte en el litoral norte" in nuevo["title"]
+    assert nuevo["published"].startswith("2026-10-1") and nuevo["summary"].startswith("Nivel más alto del oleaje: fuerte en el litoral norte; ")
+    assert len(otros) == len(DATED)
+    assert bool(p.unread) is ("Y VIENTO" not in escrito)
+
+
+def test_a_press_note_is_not_an_aviso():
+    p = H.parse(_join(HEAD, [_titulado("NOTA DE PRENSA N° 002 - 2026"), *DATED]), DHN_URL, "dhn-avisos")
+    assert len(p.items) == len(DATED) and not p.unread
+
+
+def test_a_recent_aviso_that_is_not_fully_read_reaches_the_feed_status_and_opens_an_issue():
+    """Sin el rótulo del sur no hay nivel: sale para toda la costa, y quien mantiene el sitio se entera."""
+    from enso import observatory as O
+
+    f, now = N.FEED_BY_ID["dhn-avisos"], datetime(2026, 11, 19, 17, tzinfo=timezone.utc)
+
+    def avisa(body):
+        st, _, _ = N._read_feed(f, lambda u: (200, body, "text/html", None), now, {})
+        log = type("L", (), {"events": [], "add": lambda self, *a: self.events.append(a)})()
+        log.events = []
+        O._feed_status_events(st, f, {}, now, log)
+        return st, [e for e in log.events if e[3] == "feed-titles-unread"]
+
+    sin_sur = OLEAJE.replace(b"Litoral Sur", b"Costa Sur")
+    st, [aviso] = avisa(_join(HEAD, [sin_sur, *DATED]))
+    assert st["ok"] and st["unreadTitles"] == 1
+    assert "N° 41-26" in aviso[4] and "(sin el nivel de cada tramo)" in aviso[4] and "parse_dhn_avisos" in aviso[4]
+    assert avisa(_join(HEAD, DATED))[1] == []
+    # El mismo, en el puesto 11: los antiguos no avisan (21 de los guardados no traen la lista de tramos).
+    assert avisa(_join(HEAD, [*DATED[:10], sin_sur, *DATED[10:]]))[1] == []
 
 
 # La proporción de avisos sin fecha (más de 1 de cada 20) se prueba con la página real completa en
-# ``test_ready_prod_dryrun.py`` (29 de 583 pasan, 30 no).
+# ``test_ready_prod_dryrun.py`` (29 de 585 pasan, 30 no).
 
 
 # --- truncated(): la raíz como elemento entero --------------------------------------------------------------------

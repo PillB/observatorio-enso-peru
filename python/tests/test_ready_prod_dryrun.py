@@ -3,7 +3,7 @@
 Se corrió ``python -m enso.observatory`` contra las fuentes en vivo, con ``--previous`` en la publicación en vivo
 (https://enso-peru.pages.dev/data) y las copias de data-peru y data-n8n, una vez con la rama y otra con main, sobre las
 mismas respuestas (el listado de la DHN llegó idéntico a las dos: sha256 d247487d…). La única diferencia que abriría
-issues era de la rama: el listado completo de avisos especiales de la DHN (583 avisos desde 2015) trae 7 avisos de
+issues era de la rama: el listado completo de avisos especiales de la DHN (585 avisos desde 2015) trae 7 avisos de
 viento antiguos que nunca tuvieron fecha, y el parser nuevo convertía cada uno en ``FeedError``. El feed oficial de
 oleaje y vientos caía entero (main publica sus 576 avisos con fecha), el sitio mostraba «Alertas: atrasado», la
 corrida de las 04:37 UTC abría ``hazard-feed-down`` (más de 6 h después de la de la fusión) y a los dos días

@@ -2888,15 +2888,24 @@ def _log_feed_inactive(st: dict, log: EventLog) -> None:
                                  "avisos vacía es normal si no hay avisos vigentes)." + since + check))
 
 
+#: Qué se publicó de una entrada que su lector no pudo leer entera, y dónde corregirlo (``feed-titles-unread``).
+_UNREAD_SAYS = {
+    "indeci-coen": "entrada(s) con un titular que el lector no reconoce ({sample}). Se publican con el titular tal cual, sin el peligro "
+                   "ni el lugar leídos, y un peligro inducido por el hombre podría no filtrarse. Revisar la forma del titular en "
+                   "enso/hazardparse.py (parse_coen).",
+    "dhn-avisos": "aviso(s) recientes que el lector no entendió del todo ({sample}). Se publican: sin un título legible, con el que "
+                  "escribió la DHN; sin el nivel de cada tramo, para toda la costa y sin decir ningún nivel. Revisar el formato en "
+                  "enso/hazardparse.py (parse_dhn_avisos).",
+}
+
+
 def _log_titles_unread(st: dict, log: EventLog) -> None:
-    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN) no
-    se pudieron leer: salen con el titular sin reescribir y sin saber si son un peligro natural. Desde el 20 de
-    diciembre de 2026 el COEN titulaba con el nombre del archivo y eso no avisaba nada."""
+    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN, un aviso de
+    la DHN) no se pudieron leer enteras: salen como vinieron y se avisa. Desde el 20 de diciembre de 2026 el COEN titulaba con
+    el nombre del archivo y eso no avisaba nada."""
     sample = "; ".join(f"«{t}»" for t in st.get("unreadSample") or [])
-    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread",
-            f"{st['name']}: {st['unreadTitles']} entrada(s) con un titular que el lector no reconoce ({sample}). Se "
-            "publican con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre "
-            "podría no filtrarse. Revisar la forma del titular en enso/hazardparse.py (parse_coen).")
+    says = _UNREAD_SAYS.get(st["id"], _UNREAD_SAYS["indeci-coen"]).format(sample=sample)
+    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread", f"{st['name']}: {st['unreadTitles']} {says}")
 
 
 def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventLog) -> None:
