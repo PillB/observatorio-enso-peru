@@ -79,6 +79,14 @@ def test_territory_resolves_codes_names_and_legacy(T):
     assert T.names("200105") == ("Piura", "Piura", "Catacaos")
 
 
+@pytest.mark.parametrize("place, code", [
+    # El COEN escribe «EN EL DISTRITO DE VENTANILLA – LIMA»: los 170 lesionados del reporte 8406 de 2025 quedaban en Lima.
+    (("LIMA", "", "VENTANILLA"), "070106"), (("LIMA", "CONSTITUCIONAL DEL CALLAO"), "0701"),
+    (("LIMA", "LIMA", "MIRAFLORES"), "150122"), (("LIMA",), "15"), (("SAN MARTÍN", "BELLAVISTA", "BELLAVISTA"), "220201")])
+def test_callao_written_as_lima_is_callao(T, place, code):
+    assert T.resolve(*place) == code
+
+
 def test_territory_disambiguates_by_province_and_spelling(T):
     # Un nombre repetido en el departamento se decide por la provincia.
     assert T.resolve("PUNO", "MELGAR", "SANTA ROSA") == "210808"
@@ -447,6 +455,23 @@ def test_quality_rules_fix_known_defects_and_are_idempotent(cal):
     # Sobre un catálogo ya limpio no cambia nada: por eso --desde-catalogo suma los recuentos guardados en el manifiesto.
     again = Counter()
     assert B.tidy([dict(r) for r in out], cal, again) == out and not again
+
+
+@pytest.mark.parametrize("known, homes", [
+    ({"ViviendasDestruidas": 1.0, "Descripción": "Daños según el COEN: viviendas destruidas o colapsadas 1."}, (1.0, None)),
+    ({"ViviendasAfectadas": 5.0}, (None, 5.0)),  # la vivienda inhabitable del IDMC ya está entre las 5 del COEN
+    ({"Afectados": 7.0}, (3, 1)),                # el COEN no dice nada de viviendas: valen las del IDMC, sumadas entre sí
+    ({"Fallecidos": 1, "Descripción": F.EDAN_NOTE + ": fallecidos 1."}, (None, None)),
+])
+def test_homes_of_the_same_emergency_are_not_added_to_those_of_the_coen(known, homes):
+    def row(origin, n, **kw):
+        return {"Origen": origin, "Id": f"{origin}-{n}", "Date": "2026-05-30", "PrecisionFecha": "dia", "Ubigeo": "210101",
+                "GrupoPeligro": "hidrometeorologico", "Fuente": f"https://ejemplo.pe/{origin}/{n}", "FuenteCita": "", **kw}
+    # Dos filas del IDMC de la misma emergencia, como el 30 de mayo de 2026 en Alto Inambari (SINPAD 265298).
+    recs = [row("sinpad", 1, **known), row("idmc", 1, Desplazados=3, ViviendasDestruidas=1),
+            row("idmc", 2, Desplazados=4, ViviendasDestruidas=2, ViviendasAfectadas=1)]
+    (got,) = B.merge_idmc_twins(recs, Counter())
+    assert (got.get("ViviendasDestruidas"), got.get("ViviendasAfectadas")) == homes and got["Desplazados"] == 7
 
 
 def test_frequency_uses_only_the_homogeneous_source():

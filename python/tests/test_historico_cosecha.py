@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from conftest import FIX
-from enso.historico import cosecha as C, enlace
+from enso.historico import cosecha as C, enlace, esquema as E
 from enso.historico.enso import EnsoCalendar
 from enso.historico.registro import make
 from enso.historico.territorio import territory
@@ -396,9 +396,388 @@ def test_link_corroborates_or_adds(T, cal):
     assert (h["Corroboracion"], h["OrigenesCorroboran"]) == (2, "glof,prensa")
     assert h["FuentesAdicionales"] == "https://prensa.example/p1 | https://glof.example/g1"
     assert added[0]["Corroboracion"] == 1  # la segunda nota del mismo huaico se suma a la primera
-    assert stats == {"coen: corrobora (código SINPAD)": 1, "prensa: corrobora (lugar y fecha)": 2,
+    assert stats == {"coen: corrobora (código SINPAD)": 1, "coen: sin su código llegaría a su fila": 1, "prensa: corrobora (lugar y fecha)": 2,
                      "glof: corrobora (lugar y fecha)": 1, "prensa: fila propia": 1}
     assert not enlace.compatible("Granizada", "Huayco/Alud") and enlace.compatible("Lluvias intensas", "Huayco/Alud")
+
+
+def test_each_build_says_how_often_place_and_date_find_the_row_of_the_code(T, cal):
+    # Congalla, marzo de 2025: el código es el de una ficha de febrero, y por la fecha el reporte iría a otra.
+    rows = [_row(T, cal, "sinpad", sid, day, "Lluvias intensas", code) for sid, day, code in (
+        ("223664", "2025-02-20", "090303"), ("227390", "2025-03-06", "090303"), ("230000", "2025-05-01", "090304"))]
+    reports = [_row(T, cal, "coen", f"c{n}-2025", day, "Lluvias intensas", code, _sinpad=sid) for n, (sid, day, code) in enumerate((
+        ("223664", "2025-03-06", "090303"), ("227390", "2025-03-07", "090303"), ("230000", "2025-05-05", "090304"),
+        ("999999", "2025-05-01", "090304")))]
+    stats = Counter()
+    assert enlace.link(rows, reports, stats) == []
+    assert {k.removeprefix("coen: sin su código llegaría a "): v for k, v in stats.items() if "llegaría" in k} == {
+        "otra fila": 1, "su fila": 1, "ninguna fila": 1}
+
+
+def _coen_rows(T, cal, *reports: dict, row: dict | None = None) -> dict:
+    """La fila del SINPAD después de unirle varios reportes del COEN de la misma emergencia."""
+    target = _row(T, cal, "sinpad", "272958", "2026-10-11", "Incendio forestal", "050508", **(row or {}))
+    cands = [_row(T, cal, "coen", f"c{n}-2026", "2026-10-11", "Incendio forestal", "050508", _sinpad="272958",
+                  **{"ImpactoReportado": "si", **imp}) for n, imp in enumerate(reports)]
+    assert enlace.link([target], cands) == []
+    return target
+
+
+def test_a_second_coen_report_adds_only_what_the_first_does_not_count(T, cal):
+    # Tambo, octubre de 2026: el primer reporte trae 8 ha; el segundo, 0,1 ha y una persona fallecida.
+    r = _coen_rows(T, cal, {"HectareasCultivo": 8}, {"HectareasCultivo": 0.1, "Fallecidos": 1})
+    assert (r["HectareasCultivo"], r["Fallecidos"], r["Corroboracion"]) == (8, 1, 2)
+    assert "Daños según el COEN: hectáreas de cultivo o cobertura natural 8." in r["Descripción"]
+    assert "Otro reporte del COEN cuenta además: fallecidos 1." in r["Descripción"]
+    # Callería, septiembre de 2026: 43 damnificados en un reporte y 43 afectados en el otro son las mismas 43 personas.
+    r = _coen_rows(T, cal, {"Damnificados": 43, "ViviendasAfectadas": 11}, {"Afectados": 43, "ViviendasDestruidas": 11, "KmVias": 1})
+    assert [r[c] for c in ("Damnificados", "Afectados", "ViviendasAfectadas", "ViviendasDestruidas", "KmVias")] == [
+        43, None, 11, None, 1]
+    # Si las cifras de la fila son de otra fuente, el COEN no las completa.
+    r = _coen_rows(T, cal, {"Fallecidos": 1}, row={"Afectados": 5, "ImpactoReportado": "si"})
+    assert (r["Afectados"], r["Fallecidos"]) == (5, None) and "COEN" not in r["Descripción"]
+
+
+def test_two_reports_do_not_count_the_same_person_twice(T, cal):
+    # Ascensión, julio de 2025: 186 lesionados en un reporte y 78 afectados por IRAS en el otro, de las mismas comunidades.
+    ill = {"_nota": E.ILLNESS_NOTE}
+    for second in (ill, {}):  # aunque solo el primero hable de las IRAS
+        r = _coen_rows(T, cal, {"Heridos": 186, **ill}, {"Afectados": 78, **second})
+        assert (r["Heridos"], r["Afectados"]) == (186, None) and "da otras cifras: personas afectadas 78." in r["Descripción"]
+    # Heridos y afectados que no están enfermos sí son personas distintas.
+    assert _coen_rows(T, cal, {"Heridos": 4}, {"Afectados": 78})["Afectados"] == 78
+    # Tres desaparecidos y, en el otro reporte, tres fallecidos: son los mismos, en cualquier orden.
+    lost, dead = {"Desaparecidos": 3}, {"Fallecidos": 3}
+    for reports in ((lost, dead), (dead, lost)):
+        r = _coen_rows(T, cal, *reports)
+        assert (r["Fallecidos"], r["Desaparecidos"]) == (3, None)
+    r = _coen_rows(T, cal, lost, {"Fallecidos": 1, "Desaparecidos": 2})
+    assert (r["Fallecidos"], r["Desaparecidos"]) == (1, 2)
+
+
+def test_what_another_report_counts_differently_is_told_and_changes_nothing(T, cal):
+    r = _coen_rows(T, cal, {"HectareasCultivo": 8, "Heridos": 2}, {"HectareasCultivo": 350, "Heridos": 2, "Fallecidos": 1})
+    assert (r["HectareasCultivo"], r["Heridos"], r["Fallecidos"]) == (8, 2, 1)
+    # No dice cuáles están en la fila: la EDAN puede reemplazarlas después.
+    assert r["Descripción"].endswith("Otro reporte del COEN cuenta además: fallecidos 1. También da otras cifras: hectáreas de "
+                                     "cultivo o cobertura natural 350.")
+    r = _coen_rows(T, cal, {"HectareasCultivo": 8}, {"HectareasCultivo": 8})
+    assert "tro reporte" not in r["Descripción"]
+    # Una fila que ya es de un reporte del COEN (la emergencia no está en el SINPAD) se completa igual.
+    own = _row(T, cal, "coen", "c13614-2026", "2026-10-06", "Incendio forestal", "120707", HectareasCultivo=1,
+               ImpactoReportado="si")
+    other = _row(T, cal, "coen", "c13700-2026", "2026-10-06", "Incendio forestal", "120707", Afectados=3, ImpactoReportado="si")
+    assert enlace.link([], [own, other]) == [own] and (own["HectareasCultivo"], own["Afectados"]) == (1, 3)
+
+
+def _puno(T, cal, sid, code, day="2026-02-24", danger="Vientos fuertes", **kw):
+    """Un reporte del COEN de Pomata (Puno) con el código que trae."""
+    return _row(T, cal, "coen", sid, day, danger, "210409", _sinpad=code, ImpactoReportado="si", **kw)
+
+
+def test_a_second_report_with_another_code_adds_nothing_to_the_row(T, cal):
+    # Pomata, febrero de 2026: una granizada (255691) y, al día siguiente, unos vientos (255839). Ninguna está en el SINPAD.
+    hail = _puno(T, cal, "c2503-2026", "255691", "2026-02-23", "Granizada", HectareasCultivo=20)
+    wind = _puno(T, cal, "c3055-2026", "255839", Fallecidos=1, ViviendasAfectadas=1)
+    assert enlace.link([], [hail, wind]) == [hail]
+    assert (hail["HectareasCultivo"], hail["Fallecidos"], hail["ViviendasAfectadas"]) == (20, None, None)
+    assert hail["Descripción"].endswith("Otro reporte del COEN, con el código SINPAD 255839, da otras cifras: fallecidos 1, "
+                                        "viviendas afectadas o inhabitables 1.")
+    # Tampoco si la fila es una ficha del SINPAD y el primer reporte no trae ningún código.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", None, KmVias=1), _puno(T, cal, "c2-2026", "255839", Heridos=2)]
+    assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, None)
+    assert row["Descripción"].endswith("con el código SINPAD 255839, da otras cifras: heridos 2.")
+
+
+@pytest.mark.parametrize("first, second", [("250351", "250351"), ("250601", None), (None, "250601"), ("250351", None), (None, None)])
+def test_a_second_report_with_a_known_code_or_none_completes_the_row(T, cal, first, second):
+    # Con el código del primer reporte (Namballe, 250351), con el de la fila o sin código.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", first, KmVias=1), _puno(T, cal, "c2-2026", second, Heridos=2)]
+    assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, 2)
+
+
+def test_a_report_without_a_code_does_not_erase_the_one_the_row_already_took(T, cal):
+    # Vías con el código 250351, heridos sin código y, con el 250351 otra vez, un fallecido: es la misma emergencia.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", "250351", KmVias=1), _puno(T, cal, "c2-2026", None, Heridos=2),
+               _puno(T, cal, "c3-2026", "250351", Fallecidos=1)]
+    assert enlace.link([row], reports) == [] and [row[k] for k in ("KmVias", "Heridos", "Fallecidos")] == [1, 2, 1]
+
+
+def test_without_a_code_to_compare_the_second_report_completes_the_row(T, cal):
+    # Ni la fila ni el primer reporte tienen código: no hay con qué decir que el del segundo es de otra emergencia.
+    own, second = _puno(T, cal, "c1-2026", None, KmVias=1), _puno(T, cal, "c2-2026", "255839", Heridos=2)
+    assert enlace.link([], [own, second]) == [own] and (own["KmVias"], own["Heridos"]) == (1, 2)
+
+
+@pytest.mark.parametrize("code", [None, "272250"])
+def test_the_report_with_the_code_of_the_row_goes_first(T, cal, code):
+    # Chumpi, octubre de 2026: 4 ha en un reporte del día 1, sin código, y 200 en el del día 3, con el de la ficha. Con el código
+    # de otra emergencia, el que llega antes por su fecha tampoco le gana (Caja, marzo de 2025).
+    row = _row(T, cal, "sinpad", "272279", "2026-10-03", "Incendio forestal", "050702")
+    early = _row(T, cal, "coen", "p0965-2026", "2026-10-01", "Incendio forestal", "050702", _sinpad=code, HectareasCultivo=4,
+                 ImpactoReportado="si")
+    own = _row(T, cal, "coen", "c13419-2026", "2026-10-03", "Incendio forestal", "050702", _sinpad="272279", HectareasCultivo=200,
+               ImpactoReportado="si")
+    note = _row(T, cal, "prensa", "p1", "2026-10-04", "Incendio forestal", "050702", FechaTipo="publicacion")
+    assert enlace.link([row], [note, early, own]) == [] and (row["HectareasCultivo"], row["Corroboracion"]) == (200, 3)
+    assert row["Descripción"].endswith("da otras cifras: hectáreas de cultivo o cobertura natural 4.")
+    # Un reporte del COEN va antes que la prensa, aunque no traiga el código.
+    assert row["FuentesAdicionales"].split(" | ") == [own["Fuente"], early["Fuente"], note["Fuente"]]
+
+
+def test_a_report_with_the_code_of_another_emergency_does_not_give_it_its_damages(T, cal):
+    # El reporte 11728 (incendio en Azángaro, Puno) trae el código 248494, de una sequía en Huayllay Grande (Huancavelica); el
+    # 11082 (vientos en Ocuviri, Puno), el 244373, de un incendio en Vinchos (Ayacucho): el suyo es el 244323.
+    drought = _row(T, cal, "sinpad", "248494", "2025-12-27", "Sequias", "090307")
+    fire = _row(T, cal, "sinpad", "244373", "2025-10-18", "Incendio forestal", "050115")
+    wind = _row(T, cal, "sinpad", "244323", "2025-10-17", "Vientos fuertes", "210706")
+    reports = [_row(T, cal, "coen", "c11728-2026", "2026-08-30", "Incendio forestal", "210201", _sinpad="248494", Heridos=1,
+                    ViviendasAfectadas=2, ImpactoReportado="si"),
+               _row(T, cal, "coen", "c11082-2025", "2025-10-17", "Vientos fuertes", "210706", _sinpad="244373", Afectados=4,
+                    ViviendasAfectadas=2, ImpactoReportado="si")]
+    # Sin un código que valga, un incendio de tres semanas antes en Azángaro no es el del reporte.
+    before = _row(T, cal, "sinpad", "269000", "2026-08-09", "Incendio forestal", "210201")
+    stats = Counter()
+    assert enlace.link([drought, fire, wind, before], reports, stats) == [reports[0]]  # sin fila suya, queda como propia
+    for r in (drought, fire, before):
+        assert (r["ImpactoReportado"], r["Corroboracion"], r["Descripción"]) == ("no", 0, "")
+    assert (wind["Afectados"], wind["ViviendasAfectadas"], wind["Corroboracion"]) == (4, 2, 1)
+    assert stats == {"coen: fila propia": 1, "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 1}
+
+
+@pytest.mark.parametrize("why, report, joined", [
+    ("mismo distrito, 97 días después", {}, True),
+    ("la provincia que lo contiene", {"code": "0803"}, True),
+    ("el título dice otro distrito y el cuadro de ubicación, el de la fila", {"code": "211201", "_lugares": ["211201", "080306"]}, True),
+    ("otro distrito de la provincia", {"code": "080301"}, False),
+    ("mismo distrito, otro peligro y otra fecha", {"danger": "Helada/Friaje"}, False),
+    ("mismo distrito y tres días, con otro nombre del peligro", {"danger": "Vientos fuertes", "day": "2026-07-12"}, True),
+    ("mismo distrito y cuatro días, otro peligro", {"danger": "Vientos fuertes", "day": "2026-07-13"}, False)])
+def test_when_the_code_of_a_report_is_trusted(T, cal, why, report, joined):
+    row = _row(T, cal, "sinpad", "266933", "2026-07-09", "Incendio forestal", "080306")
+    c = _row(T, cal, "coen", "c1-2026", report.get("day", "2026-10-14"), report.get("danger", "Incendio forestal"),
+             report.get("code", "080306"), _sinpad="266933", _lugares=report.get("_lugares"))
+    assert (enlace.link([row], [c]) == []) is joined, why
+
+
+@pytest.mark.parametrize("why, report, other, joined", [
+    # Langui, octubre de 2026: el reporte 14292 (64 ha) trae el código de un incendio de julio, y hay una ficha de ese día.
+    ("otro incendio, 97 días después", {}, "2026-10-14", "273230"),
+    ("no hay otra ficha en su fecha", {}, "2026-10-20", "266933"),
+    ("la fecha del reporte no es segura", {"_fecha_firme": False}, "2026-10-14", "266933"),
+    ("el reporte se equivoca de año", {"day": "2025-07-09"}, "2025-07-09", "266933"),
+    ("el mismo incendio, diez días después", {"day": "2026-07-19"}, "2026-07-19", "266933"),
+    ("otro incendio, once días después", {"day": "2026-07-20"}, "2026-07-20", "273230"),
+    ("otro incendio, 299 días después", {"day": "2027-05-04"}, "2027-05-04", "273230"),
+    ("a los 300 días ya puede ser una errata del año", {"day": "2027-05-05"}, "2027-05-05", "266933"),
+    ("unas lluvias sí duran meses", {"danger": "Lluvias intensas"}, "2026-10-14", "266933")])
+def test_a_wildfire_of_months_later_is_another_one(T, cal, why, report, other, joined):
+    danger = report.pop("danger", "Incendio forestal")
+    rows = [_row(T, cal, "sinpad", sid, day, danger, "080306") for sid, day in (("266933", "2026-07-09"), ("273230", other))]
+    c = _row(T, cal, "coen", "c14292-2026", report.pop("day", "2026-10-14"), danger, "080306", FechaTipo="evento",
+             **{"_sinpad": "266933", "_fecha_firme": True, **report})
+    assert enlace.link(rows, [c]) == [] and [r["IdFuente"] for r in rows if r["Corroboracion"]] == [joined], why
+
+
+def test_the_code_of_an_earlier_fire_does_not_go_before_the_reports_of_its_own_days(T, cal):
+    # Un incendio de octubre que solo está en dos reportes del COEN, y el segundo trae el código de uno de julio.
+    july = _row(T, cal, "sinpad", "266933", "2026-07-09", "Incendio forestal", "080306")
+    first, second = (_row(T, cal, "coen", sid, day, "Incendio forestal", "080306", FechaTipo="evento", _fecha_firme=True,
+                          _sinpad=code, HectareasCultivo=ha, ImpactoReportado="si")
+                     for sid, day, code, ha in (("c1-2026", "2026-10-12", None, 30), ("c2-2026", "2026-10-13", "266933", 200)))
+    assert enlace.link([july], [first, second]) == [first] and (july["HectareasCultivo"], july["Corroboracion"]) == (None, 0)
+    assert first["Corroboracion"] == 1
+
+
+@pytest.mark.parametrize("day, number, sure", [("14/10/2026", "16-10-2026", True), ("6/10/2026", "16-10-2026", True), ("5/10/2026", "16-10-2026", False),
+                                               ("17/10/2026", "16-10-2026", False), ("", "16-10-2026", False)])
+def test_the_date_of_a_report_is_sure_if_its_first_report_came_out_within_ten_days(T, cal, day, number, sure):
+    told = f"   Fecha y hora de la ocurrencia     Descripción\n   {day}     Se registró un incendio forestal en el distrito de Langui.\n"
+    entry = {"url": f"https://portal.indeci.gob.pe/emergencias/reporte-complementario-n-14292-{number}-coen-indeci/",
+             "texto": f"1. HECHOS:\n{told if day else ''}2. UBICACIÓN:\n", "titulo": "REPORTE COMPLEMENTARIO N.° 14292 – 16/10/2026 / "
+             "COEN – INDECI / 15:40 HORAS (Reporte N.º 1) INCENDIO FORESTAL EN EL DISTRITO DE LANGUI – CUSCO"}
+    (r,) = C.coen({"entradas": [entry]}, T, cal)
+    assert r["_fecha_firme"] is sure
+
+
+def _located_report(T, cal, title: str, *places: str, sinpad: str, table: str = "") -> list[dict]:
+    """Los registros de un reporte del COEN con su cuadro de ubicación («CUSCO     URUBAMBA     MACHUPICHU») y su código."""
+    rows = "\n".join(f"   {place}     {sinpad}" for place in places)
+    text = (f"2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO     SINPAD\n{rows}\n\nDistribución: A los tres niveles\n"
+            f"3. EVALUACIÓN DE DAÑOS:\n 3.1 Reporte de daños\n{table}\n 3.2 Información contextual\n")
+    title = f"REPORTE COMPLEMENTARIO N.º 5989 – 23/4/2026 / COEN-INDECI / 22:40 HORAS (Reporte N.º 1) LLUVIAS INTENSAS EN {title}"
+    return list(C.coen({"entradas": [{"url": "https://portal.indeci.gob.pe/emergencias/1/", "titulo": title, "texto": text}]}, T, cal))
+
+
+@pytest.mark.parametrize("title, code", [
+    ("BAÑOS DEL INCA – CAJAMARCA", "060108"), ("CAJA ESPÍRITU – HUANCAVELICA", "090204"), ("ASCENCIÓN – HUANCAVELICA", "090118"),
+    ("KICHKI – HUÁNUCO", "100106"), ("SAN MARTIN DE ALAO – SAN MARTÍN", "220303"), ("VON HUMBOLDT – UCAYALI", "250305"),
+    ("CAJA DE ESPÍRITU – HUANCAVELICA", "090204"), ("FUNDICIÓN DE TINYAHUARCO – PASCO", "190111"),
+    ("TOMAYQUICHUA – HUÁNUCO", "100208"), ("AMARILLIS – HUÁNUCO", "100102"), ("SAN AGUSTÍN DE CAJAS – JUNÍN", "120129"),
+    ("QUILCAPUNCO – PUNO", "211004"), ("SAN FRANCISCO DE YARUSYACÁN – PASCO", "190108"),
+    ("LA BANDA DEL SHILCAYO – SAN MARTÍN", "220909"), ("TINTAY PUNCO – HUANCAVELICA", "090718"),
+    ("PAMPAS DEL HOSPITAL – TUMBES", "240104"), ("PINTO DE RECODO – SAN MARTÍN", "220506"),
+    ("SAN ANTONIO DE CUMBAZA – SAN MARTÍN", "220912"), ("SAN LUIS DE LA LUCMA – CAJAMARCA", "060610"),
+    # Pampas (Áncash) puede ser el de Pallasca o el de Huaraz: queda en el departamento.
+    ("PAMPAS – ÁNCASH", "02")])
+def test_a_misspelled_district_goes_to_its_place_if_there_is_only_one(T, cal, title, code):
+    assert [r["Ubigeo"] for r in _located_report(T, cal, f"EL DISTRITO DE {title}", sinpad="1")] == [code]
+
+
+def test_the_location_table_says_where_the_code_of_a_report_is_valid(T, cal):
+    # Reporte 5989: el listado dice «INKAWASI» y su cuadro, «MACHUPICHU». Su código es el de la fila de Machupicchu.
+    row = lambda sid, code: _row(T, cal, "sinpad", sid, "2026-04-23", "Lluvias intensas", code)  # noqa: E731
+    reports = _located_report(T, cal, "EL DISTRITO DE INKAWASI – CUSCO", "CUSCO     URUBAMBA     MACHUPICHU", sinpad="263000")
+    assert reports[0]["Ubigeo"] == "080911" and enlace.link([row("263000", "081304")], reports) == []
+    # Longar, en Amazonas: si el cuadro solo se reconoce hasta la provincia, no vale para otro distrito de ella.
+    reports = _located_report(T, cal, "EL DISTRITO DE LONGAR – AMAZONAS", "AMAZONAS     RODRÍGUEZ DE MENDOZA     LOMGARR", sinpad="74729")
+    assert reports[0]["Distrito"] == "Longar" and reports[0]["_lugares"] == [reports[0]["Ubigeo"]]
+
+
+def test_the_code_of_a_report_of_two_districts_does_not_give_one_the_damages_of_the_other(T, cal):
+    # «EN LOS DISTRITOS DE YAULI Y PAUCARÁ», con el código de Yauli: las viviendas de Paucará iban a la fila de Yauli.
+    table = ("                       VIDA Y SALUD      VIVIENDA\n  UBICACIÓN            PERSONAS          VIVIENDAS\n"
+             "                       AFECTADAS         AFECTADAS\n DPTO. HUANCAVELICA\n PROV. HUANCAVELICA\n  DIST. YAULI               12\n"
+             " PROV. ACOBAMBA\n  DIST. PAUCARÁ                               9\n")
+    reports = _located_report(T, cal, "LOS DISTRITOS DE YAULI Y PAUCARÁ – HUANCAVELICA", "HUANCAVELICA     HUANCAVELICA     YAULI",
+                              "HUANCAVELICA     ACOBAMBA     PAUCARÁ", sinpad="263000", table=table)
+    row = _row(T, cal, "sinpad", "263000", "2026-04-23", "Lluvias intensas", "090117")
+    (other,) = enlace.link([row], reports)
+    assert (row["Distrito"], row["Afectados"], row["ViviendasAfectadas"]) == ("Yauli", 12, None)
+    assert (other["Distrito"], other["Afectados"], other["ViviendasAfectadas"]) == ("Paucara", None, 9)
+
+
+def test_a_district_with_the_same_name_in_the_department_is_the_same_place(T, cal):
+    # Huallanca (Bolognesi) y Huallanca (Huaylas): dos reportes de la emergencia 260746 dicen una provincia cada uno.
+    row = _row(T, cal, "sinpad", "260746", "2026-03-25", "Lluvias intensas", "020508")
+    c = _row(T, cal, "coen", "c5910-2026", "2026-03-25", "Lluvias intensas", "021202", _sinpad="260746")
+    assert row["Distrito"] == c["Distrito"] and enlace.link([row], [c]) == []
+    # Pampas (Áncash) y Pampas (Huancavelica) no lo son.
+    row = _row(T, cal, "sinpad", "265096", "2025-05-14", "Lluvias intensas", "090701")
+    c = _row(T, cal, "coen", "c5817-2025", "2025-05-14", "Lluvias intensas", "021509", _sinpad="265096")
+    assert row["Distrito"] == c["Distrito"] and enlace.link([row], [c]) == [c]
+
+
+def test_a_report_that_names_an_unknown_district_does_not_join_another_of_its_province(T, cal):
+    # Reporte de San Francisco de Mosca (Ambo): sus tres viviendas destruidas iban a la fila de Cayna, otro distrito de Ambo.
+    text = ("2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO     COMUNIDAD\n"
+            "   HUÁNUCO     AMBO     {}     ACOCHAN\n\nDistribución: A los tres niveles\n")
+    title = "REPORTE COMPLEMENTARIO N.° 4600 – 28/3/2025 / COEN – INDECI / 23:44 HORAS (Reporte N.º 2) LLUVIAS INTENSAS EN {} – HUÁNUCO"
+    read = lambda where, dist: next(C.coen({"entradas": [{"url": "https://portal.indeci.gob.pe/emergencias/1/",  # noqa: E731
+                                                          "titulo": title.format(where), "texto": text.format(dist)}]}, T, cal))
+    cayna = lambda: _row(T, cal, "sinpad", "230204", "2025-03-28", "Lluvias intensas", "100203")  # noqa: E731
+    assert read("EL DISTRITO DE SAN FRANCISCO DE MOSCA", "SAN FRANCISCO DE MOSCA")["Ubigeo"] == "100206"
+    unknown = read("EL DISTRITO DE VILLA INEXISTENTE", "VILLA INEXISTENTE")
+    assert unknown["Ubigeo"] == "1002" and enlace.link([cayna()], [unknown]) == [unknown]
+    # Con el código del SINPAD de esa fila, o si el reporte es de toda la provincia, sí se unen.
+    coded, whole = read("EL DISTRITO DE VILLA INEXISTENTE", "VILLA INEXISTENTE"), read("LA PROVINCIA DE AMBO", "CAYNA")
+    coded["_sinpad"] = "230204"
+    assert enlace.link([cayna()], [coded]) == [] and enlace.link([cayna()], [whole]) == []
+
+
+@pytest.mark.parametrize("title, place, told, code", [
+    # El listado del portal nombra otro distrito, uno de otro departamento o ninguno que exista: el PDF dice el lugar.
+    ("CARAZ – ÁNCASH", "ÁNCASH     MARISCAL LUZURIAGA     PISCOBAMBA", "distrito de Piscobamba, provincia de Mariscal Luzuriaga", "021301"),
+    ("CHUQUIBAMBILLA – CUSCO", "APURÍMAC     GRAU     CHUQUIBAMBILLA", "distrito de Chuquibambilla, provincia de Grau", "030701"),
+    ("CAYALLUC – CAJAMARCA", "CAJAMARCA     CUTERVO     CALLAYUC", "distrito de Callayuc, provincia de Cutervo", "060602"),
+    ("RECUAY – ÁNCASH", "ÁNCASH     YUNGAY     YUNGAY", "sector Loma, distrito y provincia de Yungay", "022001"),
+    # Si solo el cuadro dice otro distrito, el equivocado es el cuadro: el relato repite el del título.
+    ("MACHUPICCHU – CUSCO", "CUSCO     URUBAMBA     CHINCHERO", "distrito de Machupicchu, provincia de Urubamba", "081304"),
+    # Un distrito que solo nombra el relato no es el del reporte.
+    ("PUNO – PUNO", "PUNO     PUNO     PUNO", "la vía que va del distrito de Acora al distrito de Puno", "210101"),
+    # Si el título es de una provincia, el distrito del PDF es solo uno de los suyos.
+    ("PROVINCIA DE AMBO – HUÁNUCO", "HUÁNUCO     AMBO     CAYNA", "distrito de Cayna, provincia de Ambo", "1002")])
+def test_the_report_itself_corrects_the_place_of_its_title(T, cal, title, place, told, code):
+    text = (f"1. HECHOS:\n   Fecha y hora de la ocurrencia     Descripción\n   4/9/2025     Se registró un incendio forestal en el {told}.\n"
+            f"2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO\n   {place}\n\nDistribución: A los tres niveles\n")
+    where = f"LA {title}" if title.startswith("PROVINCIA") else f"EL DISTRITO DE {title}"
+    entry = {"url": "https://portal.indeci.gob.pe/emergencias/1/", "texto": text, "titulo":
+             f"REPORTE COMPLEMENTARIO N.° 9251 – 5/9/2025 / COEN – INDECI / 13:40 HORAS (Reporte N.º 1) INCENDIO FORESTAL EN {where}"}
+    rows = list(C.coen({"entradas": [entry]}, T, cal))
+    assert [(r["Ubigeo"], r["_sin_distrito"]) for r in rows] == [(code, False)]
+
+
+def test_the_code_of_the_location_table_goes_before_any_other_in_the_text():
+    # Reporte 6369 (Locroja): su código es el 235023; más adelante nombra otra emergencia, y sus daños iban a esa fila.
+    table = ("2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO     COMUNIDAD     SINPAD\n"
+             "   HUANCAVELICA     CHURCAMPA     LOCROJA      MARCAYLLO     235023\n\nDistribución: A los tres niveles\n")
+    later = "\n4. ACCIONES:\n Se registró la emergencia SINPAD N.° 237576\n"
+    assert C.coen_pdf(table + later)["sinpad"] == "235023"
+    assert C.coen_pdf(table.replace("235023", "") + later)["sinpad"] == "237576"
+
+
+def test_a_wildfire_is_only_the_same_event_as_another_wildfire(T, cal):
+    # Estique (Tacna), agosto de 2026: las 3 ha de un incendio salían en la fila de la helada de esos días.
+    cold = _row(T, cal, "sinpad", "269183", "2026-08-17", "Helada/Friaje", "230404")
+    fire = _row(T, cal, "coen", "c11085-2026", "2026-08-16", "Incendio forestal", "230404", HectareasCultivo=3,
+                ImpactoReportado="si")
+    assert enlace.link([cold], [fire]) == [fire] and cold["HectareasCultivo"] is None
+    assert enlace.compatible("Incendio forestal", "Incendio forestal") and enlace.compatible("Helada/Friaje", "Sequias")
+    # Para la prevención, una declaratoria por sequía sí cuenta para un incendio de los meses que siguen.
+    p = enlace.prevention([_row(T, cal, "sinpad", "1", "2024-09-10", "Incendio forestal", "230404")],
+                          [{"fecha": "2024-06-01", "numero": "060-2024-PCM", "tipo": "inminente", "peligro": "Sequias",
+                            "grupo": "climatologico", "ubigeos": ["23"]}], [], [], districts={"230404": 1.0})
+    d = dict(zip(p["columnas"], p["distritos"]["230404"]))
+    y = dict(zip(p["columnasAnual"], next(row for row in p["anual"] if row[0] == 2024)))
+    assert (d["eventosTrasInminente"], y["eventosConAvisoAzar"]) == (1, 1)
+
+
+def test_a_row_says_that_the_table_of_its_report_was_not_read(T, cal):
+    unread = {"ImpactoReportado": "sin leer", "_nota": E.UNREAD_NOTE}
+    r = _coen_rows(T, cal, unread, unread)
+    assert r["ImpactoReportado"] == "sin leer" and r["Descripción"].count(E.UNREAD_NOTE) == 1
+    # Si otro reporte sí se leyó, valen sus cifras; con cifras, un cuadro sin leer no las borra.
+    r = _coen_rows(T, cal, unread, {"Heridos": 30, "_nota": E.ILLNESS_NOTE})
+    assert (r["ImpactoReportado"], r["Heridos"]) == ("si", 30) and "heridos 30. El reporte habla de inf" in r["Descripción"]
+    r = _coen_rows(T, cal, {"Heridos": 30}, unread)
+    assert (r["ImpactoReportado"], r["Heridos"]) == ("si", 30)
+
+
+def test_a_row_without_figures_says_first_that_its_table_was_not_read(T, cal):
+    unread = {"ImpactoReportado": "sin leer", "_nota": E.UNREAD_NOTE}
+    # Con todas las fuentes unidas: lo dice al comienzo (la tabla corta la descripción) y, si hay cifras de otra, al final y
+    # de otra manera: «sus cifras no están en esta fila» se contradiría con las que sí están.
+    told = "Emergencia por incendios forestales registrada en el SINPAD."
+    alone, other = (_coen_rows(T, cal, unread, row={"Descripción": told}) for _ in range(2))
+    other.update(ImpactoReportado="si", Damnificados=550)
+    assert alone["Descripción"] == f"{told} {E.UNREAD_NOTE}"
+    for _ in range(2):
+        enlace.settle_unread([alone, other])
+        assert (alone["Descripción"], other["Descripción"]) == (
+            f"{E.UNREAD_NOTE} {told}", f"{told} {E.UNREAD_TOO}")
+
+
+def test_a_report_that_marks_damages_without_counting_them_is_not_an_unread_one(T, cal):
+    # Un reporte leído y sin cifras no es un reporte sin leer; si marca daños sin decir cuántos, la fila lo dice una vez.
+    form = {"ImpactoReportado": "no", "_nota": E.MARKED_NOTE}
+    r = _coen_rows(T, cal, form, form)
+    assert (r["ImpactoReportado"], r["Descripción"]) == ("no", E.MARKED_NOTE)
+
+
+def test_people_ill_with_the_cold_are_not_presented_as_wounded(T, cal):
+    text = (HF / "coen-helada-yauli-2026.txt").read_text(encoding="utf-8")
+    url, title = YAULI_URL, YAULI_TITLE
+    (r,) = C.coen({"entradas": [{"url": url, "titulo": title, "texto": text}]}, T, cal)
+    assert r["Afectados"] == 190 and r["Descripción"].endswith(E.ILLNESS_NOTE)
+    # La nota es del lector: no va entre las comillas de lo que dice el COEN.
+    target = _row(T, cal, "sinpad", "266584", r["Date"], r["DangerType"], r["Ubigeo"])
+    assert enlace.link([target], [r]) == [] and E.ILLNESS_NOTE in target["Descripción"]
+    assert "El reporte habla" not in target["Descripción"].split("Según el COEN: «")[1]
+    other = text.replace("IRAS", "    ").replace("respiratoria", "            ")
+    (r,) = C.coen({"entradas": [{"url": url, "titulo": title, "texto": other}]}, T, cal)
+    assert r["Afectados"] == 190 and "IRAS" not in r["Descripción"]
+
+
+def test_the_note_about_illness_goes_only_where_the_figures_go(T, cal):
+    # Un reporte de dos distritos: el que no está en el cuadro no lleva la nota sobre las cifras del otro.
+    text = (HF / "coen-helada-yauli-2026.txt").read_text(encoding="utf-8")
+    both = YAULI_TITLE.replace("EN EL DISTRITO DE YAULI", "EN LOS DISTRITOS DE YAULI Y PAUCARÁ")
+    a, b = C.coen({"entradas": [{"url": YAULI_URL, "titulo": both, "texto": text}]}, T, cal)
+    assert (a["Afectados"], b["Afectados"]) == (190, None) and E.ILLNESS_NOTE in a["Descripción"]
+    assert E.ILLNESS_NOTE not in b["Descripción"]
 
 
 def test_link_joins_reprints_of_an_old_cable(T, cal):

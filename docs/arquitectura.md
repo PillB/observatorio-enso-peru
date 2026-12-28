@@ -1003,7 +1003,7 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 | 12 | Indicadores por área → PR del catálogo | **archivos nuevos.** El PR muestra qué cambió por fuente; una persona lo revisa y lo fusiona. |
 | 13 | PR del catálogo → Archivos publicados | **al fusionar en main.** El despliegue de main publica public/assets/historico/ (anexo A8). |
 | 14 | Archivos publicados → Pestaña Memoria de desastres | **lee y recalcula.** La pestaña carga el resumen y, al abrir un departamento, su detalle. |
-| 15 | Archivos publicados → Equipo de prevención y público | **eventos.csv y CSV.** UTF-8 con BOM para que Excel lea las tildes; un impacto vacío es «no reportado», no cero. |
+| 15 | Archivos publicados → Equipo de prevención y público | **eventos.csv y CSV.** UTF-8 con BOM para que Excel lea las tildes; un impacto vacío no es cero: no se reportó, o no se pudo leer (ImpactoReportado). |
 | 16 | Pestaña Memoria de desastres → Equipo de prevención y público | **consulta.** Cada cifra con su fuente, su intervalo y lo que no dice. |
 
 **Si algo falla:**
