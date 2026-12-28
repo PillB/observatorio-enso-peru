@@ -3,7 +3,7 @@
 
     <python de la instalación> tormentas_aguante.py [--congela SEGUNDOS]
 
-Usa la NOAA de verdad y una carpeta de paso: no toca lo instalado ni envía nada al tablero. Baja unos 80 MB y tarda unos 10 minutos; con
+Usa la NOAA de verdad y una carpeta de paso: no toca lo instalado ni envía nada al tablero. Baja unos 170 MB y tarda unos 10 minutos; con
 ``--congela 960`` prueba además despertar después de un cuarto de hora. Termina en 1 si algo no aguantó.
 
 Las pruebas de siempre (``tests/test_tormentas_apagada.py``) matan el programa en cada paso, con una red de mentira. Esto es lo que ellas no
@@ -31,6 +31,7 @@ from tools import equipo  # noqa: E402
 PROGRAMA = Path(__file__).with_name("tormentas_equipo.py")
 NADIE = "http://127.0.0.1:9"  # ahí no contesta nadie: ni el tablero ni, puesto como proxy, internet
 CORTES = 8
+SIN_ESTADO = "no dejó estado"
 
 
 def _empieza(raiz: Path, **entorno: str) -> subprocess.Popen:
@@ -47,7 +48,7 @@ def _vuelta(raiz: Path, **entorno: str) -> tuple[float, str]:
 
 def _fallas(raiz: Path) -> list[str]:
     """Las que no son por no haber tablero."""
-    return [f for f in equipo.lee_estado(raiz).get("fallas", ["no dejó estado"]) if not f.startswith("no se pudo enviar")]
+    return [f for f in equipo.lee_estado(raiz).get("fallas", [SIN_ESTADO]) if not f.startswith("no se pudo enviar")]
 
 
 def _sano(raiz: Path) -> list[str]:
@@ -68,24 +69,24 @@ def cortes(raiz: Path, tarda: float) -> list[str]:
         time.sleep(tarda * (n + 0.5) / CORTES)
         p.kill()
         p.communicate()
-    _vuelta(raiz)
-    return _sano(raiz)
+    _, dijo = _vuelta(raiz)
+    return _sano(raiz) + dijo.splitlines()
 
 
 def sin_internet(raiz: Path, _tarda: float) -> list[str]:
-    _vuelta(raiz, HTTPS_PROXY=NADIE, https_proxy=NADIE, NO_PROXY="", no_proxy="")
-    dijo = _fallas(raiz)
-    _vuelta(raiz)
-    return ([] if dijo else ["sin internet no dijo nada"]) + _sano(raiz)
+    _, sin = _vuelta(raiz, HTTPS_PROXY=NADIE, https_proxy=NADIE, NO_PROXY="", no_proxy="")
+    avisa = [f for f in _fallas(raiz) if f != SIN_ESTADO]
+    _, con = _vuelta(raiz)
+    return ([] if avisa else ["sin internet no dijo nada"]) + _sano(raiz) + sin.splitlines() + con.splitlines()
 
 
 def dos_a_la_vez(raiz: Path, tarda: float) -> list[str]:
     primera = _empieza(raiz)
     time.sleep(tarda / 2)
-    segunda, _ = _vuelta(raiz)
+    segunda, dijo = _vuelta(raiz)
     sigue = primera.poll() is None
-    primera.communicate(timeout=900)
-    return ([] if sigue and segunda < tarda else [f"la segunda tardó {segunda:.0f} s: ¿esperó o calculó?"]) + _sano(raiz)
+    dijo += primera.communicate(timeout=900)[1]
+    return ([] if sigue and segunda < tarda else [f"la segunda tardó {segunda:.0f} s: ¿esperó o calculó?"]) + _sano(raiz) + dijo.splitlines()
 
 
 def congelada(segundos: float) -> Callable[[Path, float], list[str]]:
@@ -96,8 +97,8 @@ def congelada(segundos: float) -> Callable[[Path, float], list[str]]:
         os.kill(p.pid, signal.SIGSTOP)
         time.sleep(segundos)
         os.kill(p.pid, signal.SIGCONT)
-        p.communicate(timeout=900)
-        return _sano(raiz)
+        dijo = p.communicate(timeout=900)[1]
+        return _sano(raiz) + dijo.splitlines()
     return hace
 
 

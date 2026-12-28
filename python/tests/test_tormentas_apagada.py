@@ -8,6 +8,7 @@ import os
 import signal
 import subprocess
 import sys
+import types
 import time
 import zipfile
 from collections import Counter
@@ -359,6 +360,24 @@ def test_la_prueba_de_aguante_ve_lo_que_quedo_mal(tmp_path, rompe, dice):
     rompe(tmp_path)
     vio = tormentas_aguante._sano(tmp_path)
     assert len(vio) == len(dice) and all(d in v for d, v in zip(dice, vio)), vio
+
+
+@pytest.mark.parametrize("prueba", ["cortes", "sin_internet", "dos_a_la_vez", "congelada"])
+@pytest.mark.parametrize("falla, dice", [(None, []), ("se rompió", ["se rompió"]), ("sin estado", ["no dejó estado", "sin estado"])])
+def test_la_prueba_de_aguante_oye_lo_que_dice_cada_vuelta(tmp_path, monkeypatch, prueba, falla, dice):
+    """Una vuelta que se rompe puede dejar la carpeta sana: revisar solo la carpeta la dejaba pasar por buena."""
+    def empieza(raiz, **entorno):
+        if falla != "sin estado":
+            equipo.cambia_estado(raiz, fallas=["no se pudo leer la NOAA"] if entorno else [])
+        return types.SimpleNamespace(pid=0, kill=lambda: None, poll=lambda: None, communicate=lambda timeout=None: (None, f"{falla}\n" if falla else ""))
+    monkeypatch.setattr(tormentas_aguante, "_empieza", empieza)
+    monkeypatch.setattr(tormentas_aguante.time, "sleep", lambda _: None)
+    monkeypatch.setattr(tormentas_aguante.os, "kill", lambda *_: None)
+    archivo.guardar(tmp_path / "datos", pronostico(AHORA))
+    una = tormentas_aguante.congelada(1) if prueba == "congelada" else getattr(tormentas_aguante, prueba)
+    vio = una(tmp_path, 9)
+    assert all(d in vio for d in dice) and bool(vio) == bool(dice), vio
+    assert "sin internet no dijo nada" in vio if (prueba, falla) == ("sin_internet", "sin estado") else True
 
 
 def test_un_pronostico_que_cambio_despues_de_guardarse_no_se_cuenta(tmp_path):
