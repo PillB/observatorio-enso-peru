@@ -37,8 +37,9 @@ HAZARD_DANGER = {
     "viento": "Vientos fuertes",
     "incendio": "Incendio forestal",
 }
-#: Orden de prioridad cuando una nota trae varios (el más dañino primero).
-PRIORITY = ("huaico", "inundacion", "lluvias", "oleaje", "viento", "frio", "calor", "sequia", "incendio")
+#: Orden de prioridad cuando una nota trae varios (el más dañino primero). El incendio va antes que la sequía: en «incendio
+#: forestal por la falta de lluvias» el hecho es el incendio.
+PRIORITY = ("huaico", "inundacion", "lluvias", "oleaje", "viento", "frio", "calor", "incendio", "sequia")
 LICENSE = "Titular y resumen citados con enlace a la nota; los derechos son del medio"
 
 
@@ -47,7 +48,8 @@ _FROST_RE = re.compile(r"helada|friaje|bajas temperaturas|ola de frio|descenso d
 _HAIL_RE = re.compile(r"granizo|granizada|aguanieve")
 _SNOW_RE = re.compile(r"nevada|nieve")
 _DEBRIS_RE = re.compile(r"huaico|huayco|aluvi|lloclla|flujo de (?:lodo|detritos)|quebrada")
-_SLIDE_RE = re.compile(r"deslizamiento|derrumbe|landslide|mudslide")
+_SLIDE_RE = re.compile(r"deslizamiento|deslave|derrumbe|landslide|mudslide|"
+                       r"(?:caida|desprendimiento|desplazamiento|corrimiento)s? de (?:piedra|roca|tierra)s?")
 
 
 def _specific(h: str, text: str) -> Optional[str]:

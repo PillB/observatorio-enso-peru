@@ -3,7 +3,10 @@
 import csv
 import io
 
+import pytest
+
 from conftest import FIX
+from enso import news as N
 from enso import news_equipo as NE
 from enso.historico import esquema as E
 from enso.historico.enso import EnsoCalendar
@@ -74,6 +77,20 @@ def test_specific_dangers_come_from_the_text_not_the_broad_tag():
     assert _danger(hazards=["frio"], title="Granizada en Puno", summary="") == "Granizada"
     assert _danger(hazards=["frio"], title="Nevada cubre Tacna", summary="") == "Nevada"
     assert _danger(hazards=["frio"], title="Heladas en Cusco", summary="") == "Helada/Friaje"
+
+
+@pytest.mark.parametrize("title, danger", [
+    ("Carretera Central bloqueada por caída de rocas en Huarochirí tras lluvias", "Deslizamiento"),  # titular real
+    ("Desprendimiento de piedras en la Costa Verde", "Deslizamiento"), ("Corrimiento de tierras en Puno", "Deslizamiento"),
+    ("Desplazamiento de tierras en Puno", "Deslizamiento"), ("Deslave sepulta casas en Puno", "Deslizamiento"),
+    ("Alud deja 61 muertos en San Gabán", "Huayco/Alud"), ("Caída de rocas y huaico en Matucana", "Huayco/Alud"),
+    ("Incendio forestal en Cusco por la falta de lluvias", "Incendio forestal"),
+    ("Falta de lluvias en Puno", "Sequias"),
+])
+def test_the_type_follows_what_the_note_says(title, danger):
+    """Una roca que cae es un deslizamiento, no un huaico, como en el catálogo histórico; y en un incendio por falta de
+    lluvias el hecho es el incendio."""
+    assert _danger(hazards=N.hazards(title), title=title, summary="") == danger
 
 
 def test_only_forest_fires_enter():

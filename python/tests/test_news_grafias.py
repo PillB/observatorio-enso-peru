@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,17 @@ def test_a_neighbourhood_name_does_not_hide_a_real_hazard():
     ("Más de 100 mil en riesgo junto al río Huaycoloro", "huaico"),
     ("Descargas eléctricas matan a dos obreros en Ate", "lluvias"),
     ("Artesanías dan vida al santuario del Huayco", "huaico"),
+    ("Avalancha en el estadio deja tres heridos", "huaico"),
+    ("Avalancha de Hinchas de Alianza en Matute", "huaico"),
+    ("Avalancha en un concierto deja tres heridos", "huaico"),
+    ("Avalancha y estampida en una discoteca", "huaico"),
+    ("Aumenta el caudal electoral de la oposición", "inundacion"),
+    ("Aumento de caudal electoral en las encuestas", "inundacion"),
+    ("Aumento de la temperatura mundial bate marcas", "calor"),
+    ("Aumento de temperatura corporal: cuándo ir al médico", "calor"),
+    ("Aumento de la temperatura en el mar de Piura", "calor"),
+    ("Aumento de la temperatura superficial del océano", "calor"),
+    ("Incremento de la temperatura marina en Paita", "calor"),
 ])
 def test_words_that_look_like_a_hazard_and_are_not(title, hazard):
     assert hazard not in N.hazards(title)
@@ -66,6 +78,11 @@ def test_words_that_look_like_a_hazard_and_are_not(title, hazard):
     ("Cierre de puertos en el litoral norte", "Cierre de 87 puertos en el litoral norte"),
     ("Puertos cerrados en el litoral norte", "Olas anómalas en el litoral norte"),
     ("Escasez de agua en Ica", "Escasez hídrica en Ica"),
+    ("Quema de rastrojos en Puno", "Quema de rastrojo en Puno"),
+    ("Reactivación de quebradas en Chosica", "Se reactivan las quebradas en Chosica"),
+    ("Viento huracanado en Ica", "Vientos huracanados en Ica"),
+    ("Incremento de la temperatura media en la costa", "Aumento de la temperatura promedio en la costa"),
+    ("Alud en los Andes", "Avalancha en los Andes"),
 ])
 def test_two_spellings_of_the_same_news_have_the_same_hazards(one, other):
     found = N.hazards(one)
@@ -88,3 +105,47 @@ def test_i_and_y_are_the_same_word_in_every_archived_headline():
 ])
 def test_a_grass_fire_is_a_wildfire_and_a_warehouse_fire_is_not(title, forest):
     assert (N.relevance(GENERAL, title, "") == "impacto") is forest
+
+
+@pytest.mark.parametrize("place", [
+    "barrio Huayco", "sector Huayco", "localidad de Huayco", "anexo Huayco", "caserío Huayco", "centro poblado Huayco",
+    "asentamiento humano Huayco", "A.H. Huayco", "AA.HH. Huayco", "urbanización Huayco", "Urb. Huayco", "comunidad de Huayco",
+    "santuario del Huayco", "mercado Huayco", "parque Huayco", "plaza Huayco", "puente Huayco", "calle Huayco", "avenida Huayco",
+    "Av. Huayco", "jirón Huayco", "Jr. Huayco", "sector de Huerta huayco", "El Huayco Bajo",
+])
+def test_a_place_called_huayco_is_not_an_event(place):
+    assert N.hazards(f"Inauguran obra en {place}, en San Martín") == []
+
+
+def test_the_official_fire_report_of_a_hamlet_called_huayco_is_only_a_fire():
+    """Reporte del COEN N.° 15370: el sector se llama Huerta huayco, y el boletín lo contaba como quebrada activada."""
+    assert N.hazards("Incendio forestal en el distrito de Limatambo (Cusco)",
+                     "Se produjo un incendio forestal en el sector de Huerta huayco, comunidad de Pampaconga") == ["incendio"]
+
+
+@pytest.mark.parametrize("title, summary", [  # frases inventadas: la palabra que va antes no es parte de un nombre
+    ("Destruye puente huaico en Chosica", ""), ("Bloquea avenida huaico en Chosica", ""),
+    ("Once Muertos Por El Huaico En Chosica", ""), ("Limpian la calle del huaico en Chosica", ""),
+    ("Emergencia en Chosica, El Huaico sepultó viviendas", ""),
+    ("Se cae el puente", "Huaico arrastró la estructura en Matucana"),
+    ("Aíslan sector Matucana huaico y lluvias", ""),
+])
+def test_a_real_huaico_next_to_a_place_word_is_still_a_huaico(title, summary):
+    assert "huaico" in N.hazards(title, summary)
+
+
+def test_a_flooded_market_is_a_flood():
+    assert "inundacion" in N.hazards("Lluvias inundan el mercado de Piura")
+
+
+def test_a_warmer_sea_is_el_nino_and_not_a_heat_wave():
+    assert N.hazards("Incremento de la temperatura del mar en Paita") == ["enso"]
+    assert N.hazards("Aumento de temperaturas del agua del mar en Paita") == ["enso"]
+
+
+@pytest.mark.parametrize("piece", ["quebrada ", "río a ", "aviso del senamhi: ", "sector de Aa ", "alud a ", "avalancha ", "aumento de "])
+def test_a_hostile_text_does_not_stall_the_reader(piece):
+    """Un canal roto o ajeno no puede atascar la lectura: 100 000 letras, muy por debajo de lo que tardaría un patrón que retrocede."""
+    start = time.perf_counter()
+    N.hazards(piece * (100_000 // len(piece)))
+    assert time.perf_counter() - start < 5

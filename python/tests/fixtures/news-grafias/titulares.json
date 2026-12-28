@@ -228,6 +228,22 @@
    "titular": "Lima: Movimiento telúrico de magnitud 3.9 en oeste de Ancón",
    "medio": "Gaceta Perú TV",
    "fecha": "23 Dec 2026"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Avalancha en Perú ya suma 54 muertos y 60 desaparecidos"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Perú vive una Navidad de luto tras una avalancha mortal en Puno"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Avalancha en el nevado Tocllaraju deja dos muertos"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Carretera Central bloqueada por caída de rocas en Huarochirí tras lluvias"
   }
  ],
  "no_trae": [
@@ -271,6 +287,30 @@
   {
    "peligro": "calor",
    "titular": "Informe IPCC: ¿qué le espera a América Latina con el aumento de la temperatura global?"
+  },
+  {
+   "peligro": "inundacion",
+   "titular": "Perú bloquea a China en su intento por inundar el mercado con tubos de acero 20% por debajo del valor nacional",
+   "medio": "Infobae",
+   "fecha": "16 Jul 2026"
+  },
+  {
+   "peligro": "inundacion",
+   "titular": "Trump alista nuevos aranceles a China por inundar mercado con productos baratos",
+   "medio": "Gestión",
+   "fecha": "25 Aug 2026"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Más de 30 muertos en la India por un alud humano"
+  },
+  {
+   "peligro": "huaico",
+   "titular": "Avalancha de hombres que piden el cambio de sexo"
+  },
+  {
+   "peligro": "calor",
+   "titular": "Aumento de temperatura del mar favoreció pesca de bonito"
   }
  ]
 }
