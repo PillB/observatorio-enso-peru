@@ -10,6 +10,9 @@ name: tablero-prospectiva
 
 on:
   workflow_dispatch:
+  # El reloj de n8n (n8n/dist/enso-n8n-reloj.json) lo pide a la hora: los turnos de GitHub llegan de 4 a 6 horas tarde.
+  repository_dispatch:
+    types: [enso-prospectiva]
   schedule:
     - cron: '40 9 * * *'
     - cron: '25 11 * * *'
@@ -26,6 +29,11 @@ on:
 
 permissions:
   contents: read
+
+# En un PR, un commit nuevo cancela la corrida del anterior. Las programadas no se cancelan: cada una es su propio grupo.
+concurrency:
+  group: tablero-prospectiva-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   pruebas:
@@ -76,14 +84,11 @@ jobs:
       - name: Bajar lo que falte y armar el documento
         id: arma
         working-directory: python
-        env:
-          MODO: ${{ vars.TABLERO_MODO }}
         run: |
-          if [ "$MODO" = real ]; then demo=(); else demo=(--demo); fi
           # Salida 1: el documento está completo, pero dice que la lluvia no tiene dato. Se envía igual: ríos y
           # deslizamientos siguen al día y la pantalla deja de mostrar una lluvia vieja.
           salida=0
-          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --salida "$RUNNER_TEMP/prospectiva.json" "${demo[@]}" || salida=$?
+          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --salida "$RUNNER_TEMP/prospectiva.json" || salida=$?
           [ "$salida" -le 1 ] || exit "$salida"
           [ "$salida" -eq 0 ] || echo "::warning::Sin corrida del ECMWF de las últimas 48 horas: la lluvia va sin dato."
           python ../docs/tablero/contrato/validar.py prospectiva "$RUNNER_TEMP/prospectiva.json"

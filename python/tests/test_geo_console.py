@@ -38,12 +38,13 @@ def _need_node() -> str:
     return node
 
 
-def test_api_with_node():
+@pytest.mark.parametrize("archivo", ["geo_console.test.mjs", "geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
+def test_con_node(archivo):
     node = _need_node()
     env = dict(os.environ, GEO_TEST_PY_HASH=geo_users.hash_password("clave-de-prueba"))
-    r = subprocess.run([node, "--test", str(JS / "geo_console.test.mjs")], capture_output=True, text=True, env=env, timeout=300)
+    r = subprocess.run([node, "--test", str(JS / archivo)], capture_output=True, text=True, env=env, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
-    assert re.search(r"# fail 0", r.stdout) and not re.search(r"# skipped [1-9]", r.stdout), r.stdout[-2000:]
+    assert re.search(r"# pass [1-9]", r.stdout) and re.search(r"# fail 0", r.stdout) and not re.search(r"# skipped [1-9]", r.stdout), r.stdout[-2000:]
 
 
 def test_accounts_hash_only_and_stay_out_of_the_repo(tmp_path):
@@ -215,6 +216,36 @@ def test_salir_only_says_signed_out_when_the_server_confirms(console, browser, p
 
 
 @pytest.mark.browser
+def test_enter_en_la_busqueda_agrega_el_lugar_y_no_envia(console, browser):
+    """Enter en un campo de texto envía el formulario: así se grababan los lugares de antes como corregidos."""
+    pw = pytest.importorskip("playwright.sync_api")
+    ctx = browser.new_context(viewport={"width": 320, "height": 800}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        enviados = []
+        page.on("request", lambda r: enviados.append(r.url) if r.method == "POST" and r.url.endswith("/corrections") else None)
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        salir = page.get_by_role("button", name="Salir").bounding_box()
+        assert salir["x"] >= 0 and salir["x"] + salir["width"] <= 320, "a 320 px «Salir» queda cortado"
+        nota = page.locator(".gc-item", has=page.get_by_role("button", name="Corregir…")).first  # no un aviso oficial
+        nota.get_by_role("button", name="Corregir…").click()
+        busca = nota.locator(".find")
+        busca.fill("Miraflores — distrito de Lima, Lima")
+        busca.press("Enter")
+        pw.expect(nota.locator(".gc-chosen")).to_contain_text("Miraflores (Lima, Lima)")
+        busca.fill("miraflores")
+        busca.press("Enter")
+        pw.expect(nota.locator(".gc-editor .gc-error")).to_contain_text("lugares. ¿Cuál?")
+        assert enviados == []
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
 def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console, browser):
     """La red se corta después de que la API guardó la corrección y antes de que llegue la respuesta. La consola no
     sabe si llegó: repite el envío una vez y la API lo reconoce como el mismo (200, sin otra revisión), en vez de
@@ -296,7 +327,7 @@ def test_show_more_adds_cards_without_redrawing_the_ones_already_there(console, 
         page.get_by_role("button", name="Ver más").click()
         assert page.locator(".gc-item").count() == min(total, 100)
         assert page.evaluate("document.querySelector('.gc-item').marca") == 1
-        assert page.locator("#list-info").inner_text() == f"{min(total, 100)} de {total} notas"
+        assert page.locator("#list-info").inner_text() == f"{min(total, 100)} de {total} notas."
     finally:
         ctx.close()
 
@@ -326,7 +357,7 @@ def test_search_finds_the_official_warning_in_a_large_history(console, browser):
         card = page.locator(f'.gc-item[data-id="{target}"]')
         _show(page, card, title)
         expect(page.locator(".gc-item")).to_have_count(53)
-        expect(page.locator("#list-info")).to_have_text("53 de 53 notas")
+        expect(page.locator("#list-info")).to_have_text("53 de 53 notas.")
         expect(page.get_by_role("button", name="Ver más")).to_be_hidden()
         assert card.get_by_role("button").all_inner_texts() == ["Historial"]
     finally:
@@ -440,12 +471,12 @@ def test_review_pagination_keeps_every_pending_item_after_corrections(console, b
         more = page.get_by_role("button", name="Ver más")
         more.click()
         expect(cards.locator("h2")).to_have_text([it["title"] for it in items[:100]])
-        expect(page.locator("#list-info")).to_have_text("98 de 101 notas")
+        expect(page.locator("#list-info")).to_have_text("98 de 101 notas.")
         cards.first.get_by_role("button", name="Deshacer corrección").click()
-        expect(page.locator("#list-info")).to_have_text("99 de 102 notas")
+        expect(page.locator("#list-info")).to_have_text("99 de 102 notas.")
         more.click()
         expect(cards.locator("h2")).to_have_text([it["title"] for it in items])
-        expect(page.locator("#list-info")).to_have_text("102 de 102 notas")
+        expect(page.locator("#list-info")).to_have_text("102 de 102 notas.")
         expect(more).to_be_hidden()
     finally:
         ctx.close()

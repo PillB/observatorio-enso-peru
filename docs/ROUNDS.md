@@ -1,120 +1,160 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-28 · Dengue: qué pasa con la lista si la fuente cambia
+## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
-El propietario pidió simular cómo pueden cambiar las fuentes y corregir lo que aparezca. La revisión de la página del dengue había dejado anotado que el
-simulador del tablero no incluía este lector. Con enero cerca, además, la sala del CDC empieza de cero y no hay un corte del mismo año con qué compararla.
+Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | Falla pasada que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio. Dos avisos que ya estaban tenían el mismo hueco: solo miraban la última semana, o solo un corte del mismo año | `test_deriva_dengue.py` |
-| R1 | Meta: que ningún cambio de la fuente publique otra lista sin que nadie se entere. Puertas: G1 y G2 (lo que se cree de la fuente), G5 y G6; no cambia la pantalla ni el contrato. Roles: QRE, DOM, DSV y SEC | `test_ningun_cambio_pasa_callado` |
-| R2 | La historia de 2018 a 2026 del Observatorio, para saber cuánto cambia el país de una semana a otra sin que haya nada malo, y una lectura de la sala contra el Observatorio en las mismas semanas: se apartan entre el 0,2 y el 14 % de los casos, según el tramo. Es una sola pareja de lecturas | `python -m tools.deriva_dengue --umbrales` |
-| R3 | Cuatro rutas, abajo | Las mismas |
-| R4 | Quince formas de fallar, abajo | Abajo |
-| R5 | El simulador; guardas en la lectura, en la comparación y en el cierre del año; cuatro avisos nuevos (`den-pais-salta`, `den-doble`, `den-semana-futura`, `den-corte-repetido`), y `den-silencio` mientras dure | Las del PR |
-| R6 | 339 errores puestos a propósito en las guardas nuevas y en el simulador, en cuatro vueltas. Al principio 12, 14, 16 y 3 pasaron sin que nada fallara; cada uno tiene ahora su prueba, menos tres que no cambiaban nada. Al escribir una apareció una falla: el aviso de un departamento sin casos duraba más de cuatro semanas y decía mal desde cuándo | Las mismas |
-| R7 | Cinco vueltas con tres revisores aparte (QRE, DOM con DSV, ARC con SEC), abajo. Las dos primeras, sin veto y con cambios; en la tercera **los tres vetaron, por la misma falla**, y se cambió la forma de decidir si un lugar volvió; en la cuarta levantaron el veto y hallaron otras dos. La quinta, corta, miró solo lo que cambió. Después: de 324 cambios, 164 pasaban callados con el código anterior; quedan 23, escritos en `ALLOWLIST` con su motivo y con cuántos distritos pueden mover | `test_ningun_cambio_pasa_callado` |
-| R8 | Informe en el PR. Sin verificar: una lectura de enero de verdad, que recién llega en la primera semana de 2027 | Sin prueba: es un informe |
-
-**Rutas de R3**
-
-| Ruta | Qué dio |
-|---|---|
-| Comparar el país de una semana a la siguiente, con el límite en lo más que cambió desde 2018 | Elegida. No habría avisado en ninguna de 456 semanas, que son las mismas con que se escogió; con el límite sacado de los demás años, cada año habría avisado en 1 de 439 semanas seguidas, 0 de 438 con una sin leer en medio y 2 de 437 con dos. Entre dos semanas seguidas ve el triple 438 de 439 veces; los acumulados, 392; el doble, 284. Si en medio hay una semana que no se leyó, como se espera a mediados de enero, el triple 342 de 438 y el doble 102 |
-| Comparar cada semana con el promedio de las cuatro anteriores | Peor: para no avisar sin motivo hay que subir el límite, y entonces casi no ve el doble |
-| Para el doble, ver si todas las casillas son múltiplos de un mismo número | Elegida, para el país, cada departamento y cada provincia. Con ocho casillas o más de 5 casos, desde 2018 ninguna tabla lo cumple, y el doble y el triple lo cumplen siempre |
-| Para saber si volvió un lugar que faltaba, el promedio del año por semana | Era la primera versión, y falló (tercera vuelta de R7): con el brote creciendo, la quinta parte de los casos de hoy le gana al promedio del año, y pasado el brote no lo alcanzan ni todos |
-| El promedio de las mismas doce semanas que el corte anterior | Corrige esas dos, y era el arreglo más corto. No sirve si entre un corte y otro cambia el año, ni para el departamento que perdió los casos de comienzos de año |
-| Lo que ese lugar traía en cada una de esas semanas, en el último corte que lo tenía | Elegida. Se compara la misma semana con la misma semana, con lo que a cada una le faltaba por llegar; si cambió el año, con el paso de las cuatro últimas |
-| Si cambió el año, la parte del país que le tocaba a ese lugar | Descartada, con números. En los ocho cambios de año desde 2019 y con una, dos, cuatro y ocho semanas de enero, de 104 departamentos seguirían saliendo completos 16, 11, 12 y 16; con el paso de las cuatro últimas, 10, 6, 7 y 7. Pierde menos de los que traen un quinto: 6, 4, 4 y 11, en vez de 6, 6, 6 y 23 |
-| Para quitar un aviso ya comprobado, borrar el lugar de lo guardado, y no volver a decir el que no estuviera | Era la cuarta versión, y falló: que un lugar no esté dicho también pasa cuando nadie lo miró. Lo que alguien decide se escribe aparte, en `comprobados.json`, y no se adivina |
-| Para las semanas corridas, un límite a cuánto cambian los casos | No alcanza sola: correr una semana mueve entre el 24 y el 111 % de los casos, y la diferencia normal entre las dos fuentes llega al 14 %, sin contar los casos que faltan por llegar. Se compara si los casos encajan mejor un lugar al lado |
+| R0 | «Otros 5 temas: ninguno en aviso» salía con cinco temas sin dato o con uno que estaba en rojo y calló: lo contrario de «lo que deja de llegar no mejora nada». `paraSala` cortaba zonas y medidas antes de dibujar, así que nadie podía decir de cuántas eran | «lo que quedó fuera de la sala no pasa por tranquilo…», «en la sala, «Lo que viene» dice de cuántas…» |
+| R1 | Meta: en el televisor, todo recorte dice su total, y la pantalla vuelve a girar sin que nadie la toque | Las de abajo |
+| R2 | El navegador da la pantalla completa solo tras un toque: al recargar se vuelve a la sala, pero en ventana | «un televisor que se recarga vuelve a la sala y gira…» |
+| R3 | Recorte: que `sala.js` mande listas cortas más su total (dos cifras que pueden separarse) o que mande cuántas caben y corte quien dibuja (elegida) | |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `sala.js`, `pantalla2.js` (`CABEN`) y la regla de `tablero.css` que escondía «1 vencido» y la clave de los dos porcentajes de lluvia | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
+| R6 | Quince mutaciones; todas hacen fallar una prueba | `tablero-vivo.test.mjs` |
+| R7 | Con el almacenamiento bloqueado, la sala funciona sin recuerdo | La misma del televisor que se recarga |
+| R8 | Visto en Chromium a 1920 × 1080 con todos los niveles y la pausa puesta: nada se corta | Sin prueba: es un informe |
 
 ### Decision red team
 
-1. El aviso del país sale sin motivo en enero, por los feriados. Gap: el límite se midió con semanas completas, y no hay lecturas de enero guardadas. Si llegara la mitad de lo que se supone, habría salido en 3 de 8 cambios de año. Por eso avisa, dice que puede ser eso y no detiene la lista (T145).
-2. Una corrección de verdad del CDC se rechaza para siempre. Fixed: la que corre las semanas o mueve los casos espera a tres cortes, como las demás, `test_una_correccion_grande_del_cdc_se_acepta_cuando_tres_cortes_la_repiten`. Lo que no se acepta nunca es lo que no puede ser, y solo si no se puede estimar.
-3. Un descarte de casos con el brote creciendo se parece a la semana de antes, y se rechaza por corrido. Fixed: tiene que encajar el doble de bien, `test_que_suban_o_bajen_todos_no_es_estar_en_otra_semana`.
-4. Un brote que termina de golpe se lee como silencio cuatro semanas. Gap: con la historia, `den-silencio` habría salido en 43 de 456 semanas, no en 16. No abre incidencia, y su texto dice que puede faltar notificación, sin asegurarlo.
-5. El simulador prueba lo que a su autor se le ocurrió. Gap: se tomaron los cambios del simulador del tablero y los errores comunes al armar una tabla (filas repetidas, acumulados, un año a medias). Uno que nadie imaginó puede pasar.
-6. En enero, las semanas corridas un lugar y sin la última pasan sin aviso, y de «puede empezar» sale la mitad de los distritos. Gap: está en `ALLOWLIST` y en [dengue](tablero/dengue.md#si-la-fuente-cambia-y-sigue-cuadrando).
-7. La prueba tarda. Fixed: cada escena corre por su cuenta, unos ocho segundos; los cambios de forma repetidos por tabla se prueban en una, y los vecinos de cada distrito se calculan una vez.
-8. Un Observatorio bueno se rechaza porque el errado es el archivo. Gap: hay que aceptarlo a mano (T146), y los pasos están probados, `test_si_el_errado_es_el_archivo_se_acepta_al_observatorio_a_mano`.
-9. Falta o cuenta doble un departamento con pocos casos. Gap: 21 de los 23 cambios que pasan callados son eso, en siete departamentos. Siete se veían mirando las casillas de 1 a 4; se dejaron de ver a propósito (punto 12).
-10. Un departamento trae solo una parte de sus casos. Fixed en parte: en enero, con una semana sin leer en medio, `den-silencio` pedía que bajara a la cuarta parte y ahora pide la mitad, que no pasó en ninguno de los ocho cambios de año desde 2019. Antes, 21 de 23 podían bajar a un tercio sin que nadie se enterara. Gap: quedan 12, y uno es Lima: con el brote creciendo, un tercio de sus casos sigue siendo más de la mitad de los de diciembre. `--a-medias` lo mide.
-11. El aviso de que un lugar falta se queda pegado cuando de verdad ya no hay casos. Gap: dura hasta 84 días; se calla anotándolo en `comprobados.json`, con los pasos de [operaciones](operaciones.md#dengue-por-distrito), y lo que falta se sigue guardando, `test_el_que_alguien_ya_comprobo_no_se_dice_y_se_sigue_sabiendo`.
-12. El aviso de que un departamento viene contado varias veces dice cuánto vale cada casilla tapada: si todas son múltiplos de 3, la de 1 a 4 es un 3. Fixed: solo se miran las de 5 casos o más, que ya se publican, `test_un_departamento_o_una_provincia_que_se_cuenta_varias_veces_se_avisa`.
-13. Un aviso que sale en la primera corrida del día se pierde en la segunda, que ya compara con lo que guardó la primera. Fixed: el simulador corre las dos y se queda con la que menos avisa, `test_de_las_dos_corridas_del_dia_cuenta_la_que_menos_avisa`.
-14. Cada revisión halla otra secuencia de días que nadie había escrito. Fixed: se sortean, y se exigen reglas en vez de casos: el que falta se dice, el que volvió no, el texto no cambia entre tanto, y nada que no sea un rechazo detiene la corrida, `test_ninguna_secuencia_de_dias_pierde_pega_o_cambia_el_aviso`. Gap: la fuente es inventada y los departamentos pierden todo o cuatro quintas partes, no otra cosa.
-15. Alguien anota un lugar como comprobado y se olvida, y meses después falta de verdad. Gap: la marca vence a los 84 días, y entre tanto ese lugar no se avisa. Si está mal escrita no se usa, y la corrida dice por qué.
+**Soltar la pausa y cerrar la ventana de detalle a los 15 minutos sin uso.** Alternativas: solo avisar (de noche no hay quien lea
+el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
 
-**Revisión de R7**
+1. En una reunión larga la pantalla cambia sola. Trade-off T140; la cabecera lo avisa con su plazo.
+2. El movimiento de la propia rotación cuenta como uso. Fixed: solo cuenta el mouse que cambia de lugar, «los controles se guardan a los 4 segundos…».
+3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
+4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
+5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
 
-| Hallazgo | Qué se hizo |
-|---|---|
-| Tres tablas revueltas de tres formas se confirmaban entre sí: se comparaba solo el total del país | Se comparan por distrito, `test_tres_tablas_revueltas_de_tres_formas_no_se_confirman` |
-| 87 de los 140 cambios del simulador no cambiaban nada, y solo se quitaba Piura | Los que no cambian la lectura no se cuentan; se quita y se duplica cada departamento, y se agregó un 22 de enero con un corte del año ya guardado |
-| Un departamento contado dos veces, una tabla repetida con otra fecha y un caso en la semana siguiente pasaban callados o detenían la lista | `den-doble`, `den-corte-repetido` y `den-semana-futura` |
-| Límites sin prueba en el borde | Una prueba por límite, y los errores de R6 |
-| Porcentajes de detección más altos que los reales: se multiplicaba después de tapar las casillas | `--umbrales` los calcula antes de tapar y los da con su total |
-| «Lo más probable es que falte notificación», sin sustento: de 15 caídas desde 2018, 8 se recuperaron en cuatro semanas y 7 no | Se quitó |
-| La diferencia entre la sala y el Observatorio se midió con la lectura de muestra, que lleva un 5 en cada casilla de 1 a 4 | Se midió con la lectura tal como llegó; de ahí el límite de 30 % en vez de 50 % |
-| Una guarda detenía la lista por una semana de hace meses | Solo miran las doce que usa el modelo |
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
 
-La segunda vuelta miró la versión ya corregida:
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
 
-| Hallazgo | Qué se hizo |
-|---|---|
-| `pendiente.json` guardaba las semanas de cada distrito de una lectura dudosa. Si la fuente publicara acumulados, restarlas daría las casillas de 1 a 4 que se tapan, y la historia de la rama no se borra | Guarda solo los totales del país, cuáles son los 50 distritos con más casos y un resumen de la tabla, `test_lo_que_espera_no_trae_ningun_numero_por_distrito` |
-| Una semana vacía o repetida de hace dos meses detenía la lista hasta que saliera de las doce | Solo la última la detiene; las otras esperan a tres cortes y se estiman |
-| La misma tabla mala con tres fechas distintas se confirmaba sola | El resumen de la tabla dice que es la misma, `test_la_misma_tabla_con_tres_fechas_no_se_confirma_sola` |
-| En los primeros días de enero, sin semanas cerradas, no se notaba que la tabla era la de antes | Se compara el resumen de toda la tabla, `test_a_comienzos_de_enero_tambien_se_nota_la_misma_tabla_con_otra_fecha` |
-| El aviso de un departamento que falta se callaba a los siete días, con el departamento todavía en blanco | Sigue hasta que vuelve, también si cambia el año |
-| Una provincia entera que falta o cuenta doble no se notaba, ni un departamento que falta desde el primer corte de enero | Se miran las dos cosas. En enero se compara con las cuatro últimas semanas del año anterior: en los ocho cambios de año desde 2019 no habría avisado sin motivo |
-| La excepción de las semanas corridas movía a la mitad de «puede empezar», y no estaba escrito | Está escrito, y cada excepción tiene un tope de distritos |
-| «0 avisos en 456 semanas» y «44 tramos» parecían más prueba de la que hay | Se dice que son las mismas semanas con que se escogió el límite, y que es una sola pareja de lecturas |
-| Cinco límites sin prueba en el borde | Una prueba para cada uno |
-
-En la tercera, los tres revisores vetaron:
-
-| Hallazgo | Quién | Qué se hizo |
+| Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| **Veto.** Un departamento que perdía cuatro quintas partes de sus casos se avisaba en la primera corrida, y en la segunda del mismo día ya no | QRE, DSV y SEC | Se compara con lo que traía en las mismas semanas, `test_un_departamento_que_trae_la_quinta_parte_se_avisa_todas_las_corridas` |
-| El mismo aviso seguía hasta 84 días con el lugar ya completo, si su brote había pasado | DSV | Lo mismo, `test_un_lugar_que_vuelve_completo_despues_del_brote_deja_de_decirse` |
-| Ninguna prueba corría dos veces el mismo día, que es lo que hace el robot | QRE | Una prueba, y el simulador entero |
-| `den-doble` dejaba deducir las casillas de 1 a 4 | SEC | Punto 12, arriba |
-| Si volvía el departamento sin una de sus provincias, ya nadie la recordaba | QRE | Se guardan las dos cosas y se dice una |
-| Quitado a mano en enero, el aviso volvía en la corrida siguiente | ARC | Lo que ya se vio en el corte anterior no se decía otra vez; en la cuarta vuelta se cambió |
-| `den-silencio` con una semana sin leer se midió solo con semanas completas, y no se decía | DSV | Está escrito, y `--umbrales` lo cuenta: con el 80 % de los casos de enero saldría en 3 de 21 |
-| Una cifra de T147 pedía una condición que no se decía | DSV | Se quitó: no medía esta regla, y para medirla faltan cortes |
-| Dos avisos para lo mismo, y dos que se contradecían | DSV y ARC | Uno solo, y se corrigió el texto |
-| Veinte mil nombres que no existen, o un archivo anidado mil veces, llegaban al aviso o tumbaban la corrida sin decir por qué | SEC | Se nombran diez, y es una lectura con otra forma |
-| Cuatro límites sin prueba en el borde, y una falla sin su fila en operaciones | QRE y ARC | Una prueba para cada uno, y la fila |
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
 
-El simulador no lo vio porque miraba una sola corrida, y el texto lo decía sin que nadie sacara la conclusión. Lo que se aprende: si una guarda depende de lo guardado, su
-prueba tiene que pasar por lo guardado dos veces.
+## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
 
-En la cuarta, los tres levantaron el veto, con cambios:
+Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
 
-| Hallazgo | Quién | Qué se hizo |
+| Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| Con un lugar en falta, si la sala retrocedía unos días la corrida se caía con un `KeyError`, sin decir qué pasó | Los tres | Se rechaza por vieja, `test_si_la_sala_retrocede_con_un_lugar_en_falta_se_rechaza_y_no_tropieza` |
-| En enero, un lugar que nunca se dijo se tomaba por «alguien lo quitó»: si el Observatorio cerraba el año entre dos cortes, o si el primero lo guardó la versión de `main`, no salía nunca | QRE y ARC | Se dejó de adivinar: lo que alguien quita se escribe en `comprobados.json`, `test_en_enero_se_dice_aunque_el_primer_corte_no_lo_dijera` |
-| Un solo día de la tabla de 2026 en enero borraba lo que faltaba en 2027 | QRE | Se lee el último corte de cada año, `test_un_dia_de_la_tabla_vieja_en_enero_no_borra_lo_que_falta` |
-| Se decía que no había con qué medir cuándo se da por vuelto un lugar; al cambiar el año, sí hay | DSV | Medido en ocho cambios de año, con sus dos errores escritos en [dengue](tablero/dengue.md#si-la-fuente-cambia-y-sigue-cuadrando) y en T147 |
-| Quitar un aviso a mano pedía hacerlo dos veces en enero, y `den-silencio` quedaba | ARC | Una marca, una vez |
-| Qué tramo manda si un departamento pierde el año y también las doce últimas no tenía prueba | QRE | `test_el_que_pierde_todo_el_anio_no_vuelve_sin_sus_doce_ultimas` |
-| Las pruebas eran casos sueltos, y las fallas, secuencias | QRE | Punto 14, arriba |
+| R0 | Tres causas detrás de casi todo. La vista se reemplazaba sin mirar si había algo escrito ni si la nueva había llegado (C7, C8, C12, C22). Un 409 se leía siempre como «otra persona» (C6). Y lo que la persona dejó a medio hacer se descartaba en silencio: en la consola de lugares eso grababa los lugares equivocados con su nombre (C4) | Los recorridos de abajo: 27 de 31 y 14 de 15 fallan con el código anterior; los que pasan cuidan lo que ya andaba |
+| R1 | Meta: nada escrito se borra sin preguntar, ningún envío propio aparece como ajeno, y nada se guarda con lo que la persona no eligió | Los mismos |
+| R2 | El servidor ya reconoce un envío repetido (misma revisión siguiente, cuenta, valores y hora): bastaba con no cambiar la hora. HTML: `beforeunload` solo mientras hace falta, porque impide guardar la página para volver rápido | `tablero_envio.test.mjs` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `tablero-guardia.js` (lo escrito y «Atrás»), `tablero-envio.js` (reenvío, choques y valores raros), `lugares.js` y `comun.js` (consola de lugares y las otras dos). En el servidor, solo el título de las columnas de hora del CSV | |
+| R6 | 67 mutaciones: ocho sobrevivieron, siete recibieron su prueba y la otra es equivalente (la misma fecha con otra hora del día) | `tablero_recorridos.test.mjs`, `geo_recorridos.test.mjs`, `geo_lugares.test.mjs` |
+| R7 | Un reloj adelantado hasta 5 minutos: el servidor guarda su hora y el reenvío ya no es idéntico; se reconoce por cuenta, valores y cercanía. Una lista que llega después de «Salir» se dibujaba en la página ya vacía: ya no | «con el reloj del equipo adelantado, también…», «una lista que llega después de salir…» |
+| R8 | Lo que solo ve un navegador (anchos a 320 y 390 px, foco, axe) está escrito en `test_tablero_carga.py` y `test_geo_console.py` y corre en GitHub | Sin prueba: es un informe |
 
-Al escribir la prueba de las secuencias, y antes de otra revisión, salió una más: la sala muestra un corte de 2026 cuando 2027 aún no tiene una semana que mirar, ahí se ve que
-falta un lugar, y al día siguiente se olvidaba. Pasó en 6 de 600 secuencias. La prueba falla con las dos versiones anteriores. Es lo que pide `AGENT.md` tras tres vueltas fallidas:
-no otro arreglo, sino otra forma de buscar.
+### Decision red team
 
-Al escribir a mano la cuenta de lo que ve el salto del país apareció otro error, de esta misma ronda: con menos de cinco semanas leídas, cada una se comparaba consigo misma y nunca avisaba. `test_con_menos_de_cinco_semanas_leidas_tambien_se_compara`.
+**Reconocer el envío propio en la consola, sin tocar el servidor.** Alternativas: una clave de idempotencia por envío (cambia
+el contrato y la base) o que el servidor acepte cualquier fila igual a la vigente (renovaría la hora de un dato que otra
+persona confirmó).
+
+1. Otra cuenta guardó justo lo mismo. Fixed: sigue siendo un choque, y dice «Las dos dicen lo mismo»: «con los mismos valores guardados por otra cuenta…».
+2. La misma cuenta en dos equipos. Trade-off T111.
+3. La persona corrige antes de reenviar. Fixed: se recuerda lo enviado sin respuesta y la corrección va encima, «si se corrige antes de reenviar…».
+4. El reenvío lleva una hora vieja. Trade-off T110.
+5. En un lote, otra persona cambia una fila entre los dos envíos. Fixed: se pregunta solo por esa y las demás no se guardan dos veces.
+
+**«Llenar las N que vencieron» con el mismo formulario.** Alternativas: partir de los valores de ayer (un «Guardar» sin leer
+renueva todo, que es lo que evita el límite de tres) o solo la confirmación (no sirve el día en que casi todas cambian).
+
+1. Una agencia cerrada pasa a «Abierta» sin que nadie la vea. Fixed: la que estaba distinto de la mayoría empieza sin marcar, con su último valor al lado.
+2. La mayoría estaba cerrada, o hay empate, y se elige «Abierta» para todas. Fixed: antes de guardar nombra las que cambian, «La última vez decía «Cerrada» y ahora «Abierta»».
+3. Con doscientas, la excepción no se encuentra. Fixed: búsqueda dentro de la lista, que no cuenta como escribir en el formulario.
+4. Una sola marca revisa doscientas filas. Trade-off T112.
+5. Una inspección no se repite de una sede a otra. Fixed: no se ofrece llenarlas juntas.
+
+**Al guardar con un lugar elegido y sin agregar, sumarlo y preguntar por el que queda.** Alternativas: reemplazar los de antes
+(borra uno correcto) o rechazar siempre (un paso más para quien tiene la lista vacía).
+
+1. El lugar elegido precisa el que había. Fixed: lo reemplaza y guarda.
+2. El departamento quedó en la lista tras buscar el distrito por nombre. Fixed: no reemplaza al distrito.
+3. El nombre es de varios lugares. Fixed: salen como botones; no se elige por la persona.
+4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
+5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
+
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
 
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 
@@ -390,6 +430,10 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+| R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
+| R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
+| R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
 ### Decision red team
 

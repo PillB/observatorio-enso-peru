@@ -6,7 +6,8 @@ Uso:
 
 ``--estado`` es la memoria entre corridas (cortes de la mañana, último número de aviso, lecturas de cada estación).
 ``--fixtures`` lee respuestas archivadas y no usa la red; sin ``--ahora``, la hora es la del corte.
-``--modo demo`` marca el documento con ``demo: true``: la ingesta solo acepta el modo en que está el tablero.
+``--modo demo`` marca el documento con ``demo: true``: sus datos son inventados. El robot lee fuentes de verdad y envía
+siempre ``--modo real``, aunque los datos internos del tablero sigan siendo de ejemplo.
 
 Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe igual y lo dice); 2, no pudo correr.
 """
