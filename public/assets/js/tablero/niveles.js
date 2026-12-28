@@ -44,6 +44,8 @@ export const SENTIDO = {
     pasa: 'Sí: la declaratoria está vigente. No quiere decir que ya no haya.', probable: `${MEDIDO} ${ACUERDO}`,
   },
   dengue: { titulo: 'Dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados. El boletín llega con una a dos semanas de atraso.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  leptospirosis: { titulo: 'Leptospirosis', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados, confirmados y probables. Sube después de las inundaciones.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  muertes: { titulo: 'Fallecidos por dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son muertes notificadas en el año, con las que todavía se investigan.', probable: MEDIDO },
   diarreas: { titulo: 'Diarreas', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son episodios ya atendidos en lo que va del año, no solo esta semana.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
 };

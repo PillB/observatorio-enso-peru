@@ -31,8 +31,8 @@ const llevaMarca = (capa, v) => Boolean(v) && (capa.niveles === 'temas' ? v.tram
 
 const marco = ({ width, height }, capa, que, cuerpo) => html`<svg class="tb-mapa-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mapa del Perú por ${que}. ${capa.titulo}. La lista de al lado dice lo mismo.">${TRAMA}${cuerpo}</svg>`;
 
-export const mapaPais = (capa, pais) => marco(pais, capa, 'departamento', html`${pais.departments.map((x) => tocable(x, capa.deptos.get(x.code), tinta(capa.deptos.get(x.code))))}
-  ${pais.departments.filter((x) => llevaMarca(capa, capa.deptos.get(x.code))).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
+export const mapaPais = (capa, pais, pines = '') => marco(pais, capa, 'departamento', html`${pais.departments.map((x) => tocable(x, capa.deptos.get(x.code), tinta(capa.deptos.get(x.code))))}
+  ${pines || pais.departments.filter((x) => llevaMarca(capa, capa.deptos.get(x.code))).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 
 /** Con el departamento leído, un distrito que no figura está sin aviso; si no se leyó, no se sabe. */
 const sinNombrar = (capa, depto) => (capa.deptos.has(depto) && capa.niveles !== 'temas' ? { rango: 0 } : null);
@@ -42,18 +42,18 @@ const enMapa = (capa, codigo) => enDistrito(capa, codigo) || sinNombrar(capa, co
 const porRio = (capa) => (x) => capa.id === 'grave' && capa.deptos.get(x.code)?.rango >= 2 && capa.deptos.get(x.code).por.includes('rios');
 
 /** El país por provincia o distrito. Los trazos del mismo color van en uno solo: son 1 891 distritos, y un televisor los redibuja. */
-export function mapaDetalle(capa, pais, distritos) {
+export function mapaDetalle(capa, pais, distritos, pines = '') {
   const juntos = new Map();
   for (const suyos of Object.values(distritos)) for (const [codigo, d] of Object.entries(suyos)) {
     const v = enMapa(capa, codigo), t = tinta(v);
     juntos.set(t, { v, d: [...(juntos.get(t)?.d || []), d] });
   }
   return marco(pais, capa, capa.corte, html`${[...juntos.values()].map(({ v, d }) => trazo(d.join(''), v, ' tb-junto-z'))}${pais.departments.map((x) => tocable(x, capa.deptos.get(x.code), 'tb-borde'))}
-    ${pais.departments.filter(porRio(capa)).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
+    ${pines || pais.departments.filter(porRio(capa)).map((x) => marca(x.label, capa.deptos.get(x.code), 22))}`);
 }
 
 /** Un departamento de cerca. ``distritos``: {ubigeo: trazo}. */
-export function mapaDepto(capa, depto, distritos) {
+export function mapaDepto(capa, depto, distritos, pines = '') {
   const c = caja(Object.values(distritos)), borde = 0.06 * Math.max(c.ancho, c.alto), visto = { x: c.x - borde, y: c.y - borde, ancho: c.ancho + 2 * borde, alto: c.alto + 2 * borde };
   const letra = 0.036 * Math.max(visto.ancho, visto.alto), porProvincia = new Map();
   for (const [k, d] of Object.entries(distritos)) porProvincia.set(k.slice(0, 4), [...(porProvincia.get(k.slice(0, 4)) || []), [k, d]]);
@@ -61,7 +61,17 @@ export function mapaDepto(capa, depto, distritos) {
   const nombres = separa([...porProvincia].map(([p, l]) => { const z = caja(l.map(([, d]) => d)); return { texto: PROVINCIA[p] || p, x: z.x + z.ancho / 2, y: z.y + z.alto / 2 }; }), letra, visto);
   return html`<svg class="tb-mapa-svg" viewBox="${visto.x} ${visto.y} ${visto.ancho} ${visto.alto}" role="img" aria-label="Mapa de ${DEP_NAMES[depto]} por ${capa.corte}. ${capa.titulo}. La lista de al lado dice lo mismo.">${TRAMA}
     ${[...porProvincia.values()].flat().map(([k, d]) => trazo(d, fino(capa, k)))}
-    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}">${n.texto}</text>`)}</svg>`;
+    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}">${n.texto}</text>`)}${pines}</svg>`;
+}
+
+// --- Los pines de un número ---------------------------------------------------------------------------------------------
+
+/** Un pin por lugar, con cuántos hay si es más de uno. ``ancho``: lo que mide el dibujo que se ve, para que no crezcan al acercarse. */
+export function dibujaPines(pines, id, ancho, conValor) {
+  const r = ancho * 0.02, mayor = Math.max(1, ...pines.map((p) => p.valor));
+  return html`<g class="tb-pines">${pines.map(({ xy: [x, y], depto, nombre, valor }) => {
+    const radio = conValor ? r * (0.6 + 1.9 * Math.sqrt(valor / mayor)) : r * (valor > 1 ? 1.5 : 1);
+    return html`<g data-lista="${id}:${depto}"><title>${nombre}: ${fmtNumber(valor)}</title><circle cx="${x}" cy="${y}" r="${radio}"/>${valor > 1 ? html`<text x="${x}" y="${conValor ? y - radio - r * 0.9 : y}" font-size="${r * 2}" class="${conValor ? 'tb-pin-v' : 'tb-pin-n'}">${fmtNumber(valor)}</text>` : ''}</g>`; })}</g>`;
 }
 
 // --- Leyenda ------------------------------------------------------------------------------------------------------------
@@ -74,8 +84,9 @@ const FILAS = {
   nota: () => [muestra('tb-m-t3', 'Con nota')],
 };
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
-export function leyendaMapa(capa) {
+export function leyendaMapa(capa, numero = null) {
   const { niveles } = capa, unidad = niveles === 'temas' ? 'En alerta:' : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles) : (FILAS[niveles] || enNiveles)(capa);
-  return html`<ul class="tb-leyenda-m" aria-label="Qué dice cada color">${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.id}:sd`)}</ul>`;
+  const pin = numero ? html`<li><span><i class="tb-m-pin"></i>${numero.que}</span></li>` : '';
+  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${pin}${numero ? html`<li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}:</li>` : ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.id}:sd`)}</ul>`;
 }

@@ -40,12 +40,13 @@ function porVerificar(contraste) {
 /** Con los departamentos de cada número, el mapa es más angosto y su lista, más corta. */
 const LUGARES_ANGOSTO = 4;
 
-export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques, contraste, proximo, demo, desglose = null, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+export function pantalla1({ temas, sueltas = [], agravantes = [], mapa: suyo, bloques, contraste, proximo, demo, desglose = null, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+  const numero = suyo.kpi ? temas.flatMap((t) => t.numeros).find((x) => x.id === suyo.kpi) : null, mapa = { ...suyo, numero };
   const son = {
     afuera: { junto: html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>`, demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, desglose))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
-    mapa: { junto: html`<span class="tb-nota tb-clave">${mapa.capa.titulo}${mapa.depto ? `, ${DEP_NAMES[mapa.depto]}` : ''}</span>`, demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa), ahora, desglose ? LUGARES_ANGOSTO : caben.lugares) },
+      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, desglose, mapa.kpi))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
+    mapa: { junto: html`<span class="tb-nota tb-clave">${numero ? numero.que : mapa.capa.titulo}${mapa.depto ? `, ${DEP_NAMES[mapa.depto]}` : ''}</span>`, demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, numero), ahora, desglose ? LUGARES_ANGOSTO : caben.lugares) },
     adentro: {
       junto: '', demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]),
       cuerpo: bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera.bloques, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`,

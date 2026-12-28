@@ -11,6 +11,7 @@ import { contrastar } from './contraste.js';
 import { cortesDeAgua } from './cortes.js';
 import { geografia } from './cortes-geo.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { reune } from './indicadores.js';
@@ -35,7 +36,7 @@ import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
 import { cincoTemas, contexto, TEMAS } from './temas.js';
-import { detalleLugar, detalleTema, tablaLugares } from './temas-vista.js';
+import { detalleLugar, detalleTema, listaDe, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -80,7 +81,7 @@ const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pe
 let conDesglose = false;
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
-const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia() });
+const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia(), estaciones: () => estaciones });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
@@ -251,7 +252,21 @@ function detalleBloque(id, b) {
 /** Uno de los cinco temas: sus números, qué significan y dónde. */
 function abreUnTema(id) {
   const t = vista.temas.find((x) => x.id === id);
-  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t), partes('externo'));
+  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
+}
+const numeroDe = (id) => vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+/** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
+function abreLista(clave) {
+  const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, listaDe(x, vista.filas, vista.t, depto), partes('externo'));
+}
+/** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
+function llevaAlMapa(id) {
+  if (!dondeDe(id, vista.filas).lugares.length || !$('#pantallas .tb-mapa-caja')) { abreLista(id); return; }
+  if ($('#detalle').open) cierraDetalle($('#detalle'));
+  mapa.acciones.kpi(id);
+  const caja = $('#pantallas .tb-mapa-caja'), { top, bottom } = caja.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) caja.scrollIntoView({ block: 'center' }); // en un teléfono el mapa queda más abajo
 }
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
@@ -323,6 +338,8 @@ function salir() {
 const ACCIONES = {
   ...mapa.acciones,
   tema: abreUnTema,
+  lista: abreLista,
+  kpi: llevaAlMapa,
   desglose: () => { conDesglose = !conDesglose; alDia(); },
   lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
   lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
@@ -354,7 +371,7 @@ const ACCIONES = {
 const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 
 function alTocar(ev) {
-  const el = ev.target.closest('button, path[data-depto]');
+  const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }

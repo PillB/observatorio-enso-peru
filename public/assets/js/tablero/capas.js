@@ -92,8 +92,15 @@ function medicinas(lista) {
   return { deptos, finos: new Map(), corte: 'departamento', de: cuenta.length ? cuenta : notas, nota: 'La trama no es «sin faltantes»: la Contraloría no visitó todo.' };
 }
 
-const DENGUE = [1, 10, 50, 100], DIARREAS = [25, 40, 55, 70];
-/** ``niveles``: 'oficial' (lo puso una institución), 'propio' (acuerdo del Tablero) o la lista de tramos de una tasa. */
+/** Un conteo por departamento, sin dividir: para fallecidos, cada uno cuenta. */
+const conteo = (familia, cortes, uno, varios) => (lista) => {
+  const suyos = enDeptos(lista, familia).filter((i) => i.valor !== null);
+  return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { tramo: tramoDe(cortes, i.valor), valor: i.valor, dice: n(i.valor, uno, varios) }])), finos: new Map(), corte: 'departamento', de: suyos };
+};
+
+const DENGUE = [1, 10, 50, 100], LEPTO = [0.1, 1, 5, 10], MUERTES = [1, 10, 30, 100], DIARREAS = [25, 40, 55, 70];
+/** ``suma``: es lo acumulado del año, y no dice cómo está hoy: no entra en la tabla de todos los temas.
+ * ``niveles``: 'oficial' (lo puso una institución), 'propio' (acuerdo del Tablero) o la lista de tramos de una tasa. */
 export const CAPAS = {
   lluvia: { tema: 'inundacion', titulo: 'Aviso de lluvia', lee: lluvia, niveles: 'oficial' },
   rios: { tema: 'inundacion', titulo: 'Ríos', lee: rios, niveles: 'oficial' },
@@ -102,18 +109,20 @@ export const CAPAS = {
   transporte: { tema: 'servicios', titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'tramo de vía', 'tramos de vía'), niveles: 'propio' },
   combustible: { tema: 'servicios', titulo: 'Combustible', lee: combustible, niveles: 'propio' },
   dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
+  leptospirosis: { tema: 'enfermedades', titulo: 'Leptospirosis', lee: tasa('leptospirosis-se', 1e5, LEPTO, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: LEPTO, unidad: 'Casos de la semana por 100 000 habitantes' },
+  muertes: { tema: 'enfermedades', titulo: 'Fallecidos por dengue', lee: conteo('dengue-muertes', MUERTES, 'fallecido', 'fallecidos'), suma: true, niveles: MUERTES, unidad: 'Fallecidos en el año, con los que se investigan' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
-  diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-casos', 1e3, DIARREAS, 'episodios por 1 000 habitantes en el año'), niveles: DIARREAS, unidad: 'Episodios del año por 1 000 habitantes' },
+  diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-casos', 1e3, DIARREAS, 'episodios por 1 000 habitantes en el año'), suma: true, niveles: DIARREAS, unidad: 'Episodios del año por 1 000 habitantes' },
 };
-/** De qué fila de modelo1.js lee cada capa. */
-const FILA = { dengue: 'salud', diarreas: 'enfermedades' };
+/** De qué filas de modelo1.js lee cada capa. */
+const DE_SALUD = ['salud', 'enfermedades'], FILAS = { dengue: DE_SALUD, leptospirosis: DE_SALUD, muertes: DE_SALUD, diarreas: DE_SALUD };
 
 function lee(id, filas) {
-  const { lee: lector, ...capa } = CAPAS[id], fila = filas.find((f) => f.id === (FILA[id] || id));
-  const { de, ...dado } = lector(fila?.lista || []);
+  const { lee: lector, ...capa } = CAPAS[id], lista = filas.filter((f) => (FILAS[id] || [id]).includes(f.id)).flatMap((f) => f.lista);
+  const { de, ...dado } = lector(lista);
   const falta = !dado.deptos.size;
   return { id, ...capa, ...dado, falta, atrasada: de.length > 0 && de.every((i) => !vivo(i)), hora: masViejo(de), quien: de[0]?.institucion || '',
-    motivo: falta ? fila?.lista.find((i) => !vivo(i) && i.motivo)?.motivo || 'No llegó su fuente' : '' };
+    motivo: falta ? lista.find((i) => !vivo(i) && i.motivo)?.motivo || 'No llegó su fuente' : '' };
 }
 
 /** «Lo más grave»: el nivel oficial más alto de cada departamento y de qué peligro es. Los colores que el Tablero pone por acuerdo no

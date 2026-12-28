@@ -185,7 +185,33 @@ button.tb-chip { cursor: help; }
   .tb-con-desglose .tb-num-sd > b { font-size: 1.2rem; }
 }
 .tb-sala .tb-desglose, .tb-sala .tb-desglosa { display: none; } /* de lejos no se leen, y quitarían sitio a los números */
-.tb-num[data-explica] { position: relative; z-index: 1; pointer-events: auto; cursor: pointer; }
+.tb-kpi { position: relative; z-index: 1; display: flex; align-items: center; min-width: 0; }
+.tb-num { flex: 1; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.tb-num:hover { background: var(--bg-elev); }
+.tb-num[aria-pressed='true'] { outline: 2px solid var(--pin); outline-offset: 1px; }
+.tb-i { flex: none; align-self: flex-start; width: 24px; height: 24px; padding: 0; border: 1px solid var(--fg-3); border-radius: 50%; background: var(--bg-elev); color: var(--brand); font: italic 700 0.86rem/1 Georgia, serif; cursor: pointer; }
+.tb-i:hover { background: var(--brand); color: var(--brand-ink); }
+.tb-muertes { display: block; } .tb-muertes b { font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-kpi-f .tb-num { flex-direction: column; align-items: flex-start; gap: 0; }
+.tb-frase::first-letter { text-transform: uppercase; }
+.tb-sala .tb-i { display: none; }
+/* Los pines de un número: un color que no es de ningún nivel. */
+.tb-dash, .tb-main, .tb-dialogo { --pin: #6b2fa0; --pin-ink: #ffffff; }
+:root[data-theme='dark'] :is(.tb-main, .tb-dialogo) { --pin: #d3a6ff; --pin-ink: #1a0b2b; }
+.tb-pines g { cursor: pointer; }
+.tb-pines circle { fill: var(--pin); fill-opacity: 0.88; stroke: var(--bg-elev); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.tb-pines g:hover circle { stroke: var(--focus); stroke-width: 3px; }
+.tb-mapa-svg .tb-pines .tb-pin-n { fill: var(--pin-ink); stroke: none; }
+.tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
+.tb-donde th[scope='row'] { white-space: nowrap; }
+.tb-corre-x { overflow-x: auto; }
+@media screen and (max-width: 700px) { /* en un teléfono cada renglón es una ficha: con seis columnas, lo que pasa queda fuera de la vista */
+  .tb-donde, .tb-donde tbody, .tb-donde tr { display: block; } .tb-donde thead, .tb-donde .tb-nada { display: none; }
+  .tb-donde tr { padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
+  .tb-donde th[scope='row'], .tb-donde td.tb-lugar { display: inline; padding: 0; border: 0; font-weight: 700; } .tb-donde td.tb-lugar::before { content: ' · '; }
+  .tb-donde td:not(.tb-lugar) { display: block; padding: 0.1rem 0 0; border: 0; }
+}
+.tb-en-deptos { border-top: 1px solid var(--line-2); } .tb-en-deptos { padding: 0.4rem 0; } .tb-tema-solo .tb-en-deptos .tb-num > b { font-size: 2rem; } .tb-tema-solo .tb-muertes b { font-size: 1.5rem; }
 .tb-num > .tb-ancho { font-size: 1.75rem; }
 .tb-num-sd > b { font-size: 1.5rem; color: var(--fg-3); }
 .tb-num-viejo > b { color: var(--fg-2); text-decoration: underline dashed 1px; text-underline-offset: 0.2em; }
