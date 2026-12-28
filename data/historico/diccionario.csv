@@ -35,24 +35,24 @@ Cuenca,adicional,texto,"Unidad hidrográfica de la ANA (cuenca o intercuenca, Pf
 CuencaCodigo,adicional,texto,Código Pfafstetter de la ANA de la Cuenca,Léalo como texto,84.2,86.8,70.8,77.6,62.5,1.0,40.5,100.0,100.0
 Region,adicional,texto,Macrorregión del INEI,"Norte, Centro, Sur, Oriente, Lima Metropolitana",100.0,100.0,100.0,99.9,99.9,100.0,100.0,100.0,100.0
 AltitudCapital,adicional,entero (m s. n. m.),Altitud de la capital del distrito,,96.5,99.1,83.9,90.0,79.1,1.1,100.0,96.4,86.4
-FaseENSO,adicional,texto,Fase costera del mes según el ICEN,"El Niño costero, La Niña costera, Neutro",98.8,98.8,100.0,98.3,99.3,100.0,12.7,60.7,100.0
-EventoENSO,adicional,texto,Evento del ICEN en curso ese mes,«El Niño costero 1997-98 (extraordinario)»,47.6,47.3,46.0,61.1,50.9,56.8,12.7,30.4,86.4
-ICEN,adicional,decimal (°C),Índice Costero El Niño del mes (ENFEN/IGP),Vacío si solo se sabe el año,98.8,98.8,100.0,98.3,99.3,100.0,12.7,60.7,100.0
-ONI,adicional,decimal (°C),Índice Oceánico El Niño del mes (NOAA/CPC),Vacío si solo se sabe el año,98.8,98.8,100.0,98.3,99.3,100.0,12.7,60.7,100.0
+FaseENSO,adicional,texto,Fase costera del mes según el ICEN,"El Niño costero, La Niña costera, Neutro",99.9,100.0,100.0,100.0,100.0,100.0,12.7,60.7,100.0
+EventoENSO,adicional,texto,Evento del ICEN en curso ese mes,«El Niño costero 1997-98 (extraordinario)»,48.7,48.5,46.0,62.8,51.6,56.8,12.7,30.4,86.4
+ICEN,adicional,decimal (°C),Índice Costero El Niño del mes (ENFEN/IGP),Vacío si solo se sabe el año,99.9,100.0,100.0,100.0,100.0,100.0,12.7,60.7,100.0
+ONI,adicional,decimal (°C),Índice Oceánico El Niño del mes (NOAA/CPC),Vacío si solo se sabe el año,99.9,100.0,100.0,100.0,100.0,100.0,12.7,60.7,100.0
 AtribucionENSO,adicional,texto,De dónde sale TipoEvento,"fuente, curado, ventana-icen (la fecha cae en un evento del ICEN), pendiente (el ICEN del mes aún no se publica) o ninguna; que un registro caiga en un Niño no prueba que el Niño lo causó",100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
-Fallecidos,adicional,entero,Fallecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.2,0.4,8.5,0.3,0.0,0.0,0.0,0.0,27.3
+Fallecidos,adicional,entero,Fallecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.2,0.4,8.5,0.5,0.0,0.0,0.0,0.0,27.3
 Desaparecidos,adicional,entero,Desaparecidos según la fuente,Vacío = la fuente no lo reporta (no es cero),0.2,0.1,1.6,0.0,0.0,0.0,0.0,0.0,0.0
-Heridos,adicional,entero,Heridos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.0,1.1,1.4,0.2,0.0,0.0,0.0,0.0,13.6
-Afectados,adicional,entero,Afectados según la fuente,Vacío = la fuente no lo reporta (no es cero),27.1,30.7,8.2,0.6,0.0,0.0,0.0,0.0,0.0
+Heridos,adicional,entero,Heridos según la fuente,Vacío = la fuente no lo reporta (no es cero),1.1,1.1,1.4,0.4,0.0,0.0,0.0,0.0,13.6
+Afectados,adicional,entero,Afectados según la fuente,Vacío = la fuente no lo reporta (no es cero),27.3,30.8,8.2,0.7,0.0,0.0,0.0,0.0,0.0
 Damnificados,adicional,entero,Damnificados según la fuente,Vacío = la fuente no lo reporta (no es cero),14.6,15.3,15.0,0.2,0.0,0.0,0.0,0.0,0.0
 Evacuados,adicional,entero,Evacuados según la fuente,Vacío = la fuente no lo reporta (no es cero),0.1,0.0,0.5,0.0,0.0,0.0,0.0,0.0,0.0
 Reubicados,adicional,entero,Reubicados según la fuente,Vacío = la fuente no lo reporta (no es cero),0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0
 Desplazados,adicional,entero,Personas desplazadas según el IDMC (calculadas de las viviendas inhabitables del INDECI),Vacío = la fuente no lo reporta,4.0,3.9,0.0,0.0,0.0,100.0,0.0,0.0,0.0
-ViviendasDestruidas,adicional,entero,ViviendasDestruidas según la fuente,Vacío = la fuente no lo reporta (no es cero),6.8,6.7,10.4,0.0,0.0,0.0,0.0,0.0,0.0
-ViviendasAfectadas,adicional,entero,ViviendasAfectadas según la fuente,Vacío = la fuente no lo reporta (no es cero),27.0,30.1,11.9,0.6,0.0,0.8,12.7,0.0,0.0
-HectareasCultivo,adicional,decimal,Hectáreas de cultivo o cobertura natural dañadas,Vacío = la fuente no lo reporta,12.4,13.0,11.1,5.2,0.0,0.0,0.0,0.0,0.0
-KmVias,adicional,decimal,Kilómetros de vías dañadas,Vacío = la fuente no lo reporta,1.3,0.8,5.8,1.6,0.0,0.0,0.0,0.0,0.0
-CentrosEducativos,adicional,entero,CentrosEducativos según la fuente,Vacío = la fuente no lo reporta (no es cero),2.6,2.7,2.7,0.1,0.0,0.0,0.0,0.0,0.0
+ViviendasDestruidas,adicional,entero,ViviendasDestruidas según la fuente,Vacío = la fuente no lo reporta (no es cero),6.7,6.7,10.4,0.0,0.0,0.0,0.0,0.0,0.0
+ViviendasAfectadas,adicional,entero,ViviendasAfectadas según la fuente,Vacío = la fuente no lo reporta (no es cero),27.1,30.2,11.9,0.8,0.0,0.8,12.7,0.0,0.0
+HectareasCultivo,adicional,decimal,Hectáreas de cultivo o cobertura natural dañadas,Vacío = la fuente no lo reporta,13.4,14.0,11.1,10.7,0.0,0.0,0.0,0.0,0.0
+KmVias,adicional,decimal,Kilómetros de vías dañadas,Vacío = la fuente no lo reporta,1.7,1.2,5.8,2.9,0.0,0.0,0.0,0.0,0.0
+CentrosEducativos,adicional,entero,CentrosEducativos según la fuente,Vacío = la fuente no lo reporta (no es cero),2.6,2.8,2.7,0.1,0.0,0.0,0.0,0.0,0.0
 CentrosSalud,adicional,entero,CentrosSalud según la fuente,Vacío = la fuente no lo reporta (no es cero),1.8,2.1,0.6,0.0,0.0,0.0,0.0,0.0,0.0
 PerdidasUSD,adicional,decimal,Pérdidas en dólares según la fuente,Vacío = la fuente no lo reporta,0.6,0.0,6.7,0.0,0.0,0.0,0.0,0.0,0.0
 ImpactoReportado,adicional,texto,Si la fuente reporta algún impacto,si o no,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0
