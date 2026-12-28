@@ -226,6 +226,9 @@ def test_a_report_of_a_whole_province_does_not_count_in_one_district(T, cal, tmp
     at = lambda level, k="HectareasCultivo": summarize([r], range(2020, 2027), set(), level=level)["impactos"].get(k, 0)  # noqa: E731
     assert (at(6), at(4), at(None), at(6, "Fallecidos")) == (0, 110, 110, 1)  # el fallecido es del lugar
     assert CO.provinces([r, own], T) == 0  # una sola vez
+    whole = rec(T, cal, "0812", "2025-07-16", "c7497-2025", origin="coen", danger="Incendio forestal", HectareasCultivo=110,
+                cite=cite.format("LA PROVINCIA DE QUISPICANCHI"))
+    assert CO.provinces([whole], T) == 0 and whole["AreaCifras"] == ""  # ya es de la provincia
     CO.restore([r], T)
     assert (r["AreaCifras"], r["Descripción"]) == ("", own["Descripción"])
 

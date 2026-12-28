@@ -56,13 +56,17 @@ def _ord(day: str) -> int:
     return date.fromisoformat(day[:10]).toordinal()
 
 
+def related(a: str, b: str) -> bool:
+    """Si dos DangerType son del mismo grupo de peligro, o de las lluvias y lo que causan. Es la regla de la prevención: una
+    declaratoria por sequía cuenta para un incendio forestal."""
+    ga, gb = E.danger_group(a), E.danger_group(b)
+    return ga == gb or (("Lluvias intensas" in (a, b)) and ga in RAIN_GROUPS and gb in RAIN_GROUPS)
+
+
 def compatible(a: str, b: str) -> bool:
     """Si dos DangerType pueden ser el mismo evento. Un incendio forestal solo lo es de otro: el frío y la sequía son de su
     mismo grupo, pero sus daños no son los del fuego."""
-    ga, gb = E.danger_group(a), E.danger_group(b)
-    if a == b or ga == gb:
-        return a == b or "Incendio forestal" not in (a, b)
-    return ("Lluvias intensas" in (a, b)) and ga in RAIN_GROUPS and gb in RAIN_GROUPS
+    return a == b or (related(a, b) and "Incendio forestal" not in (a, b))
 
 
 class _Index:
@@ -131,36 +135,59 @@ def attach(target: dict, cand: dict) -> None:
             target["Descripción"] = f"{target['Descripción']} Según el COEN: «{story[:300]}»".strip()
 
 
+def _same_things(target: dict, cand: dict) -> list[tuple]:
+    """Las columnas que pueden contar lo mismo en dos reportes; si uno habla de enfermos, también los heridos y los afectados."""
+    ill = any(E.ILLNESS_NOTE in (told or "") for told in (cand.get("_nota"), target.get("Descripción")))
+    return E.SAME_THING + [E.SAME_SICK] * ill
+
+
 def _new_figures(target: dict, cand: dict) -> dict:
     """Las cifras de un reporte que la fila no trae, ni cuentan de otra manera lo que ya trae (``esquema.SAME_THING``)."""
-    groups = E.SAME_THING + [E.SAME_SICK] * (E.ILLNESS_NOTE in (cand.get("_nota") or ""))
+    groups = _same_things(target, cand)
     taken = {k for same in groups if any(target.get(x) for x in same) for k in same}
     return {k: cand[k] for k in E.IMPACT_COLUMNS if k not in taken and cand.get(k) and not target.get(k)}
 
 
-def _told(again: bool, new: dict, other: dict) -> list[str]:
-    """Lo que dice la fila de las cifras de un reporte: las que tomó, y las que ese reporte cuenta de otra manera."""
-    who = "Otro reporte del COEN"
+def _told(again: bool, new: dict, other: dict, foreign: str) -> list[str]:
+    """Lo que dice la fila de las cifras de un reporte: las que tomó, y las que ese reporte cuenta de otra manera. No dice
+    cuáles están en la fila: la EDAN puede reemplazarlas después (``fuentes.sinpad_edan``)."""
+    who = "Otro reporte del COEN" + (f", con el código SINPAD {foreign}," if foreign else "")
     return [f"{lead}: {', '.join(f'{E.IMPACT_LABELS.get(k, k)} {_fmt(v)}' for k, v in figures.items())}."
-            for lead, figures in ((f"{who} agrega" if again else "Daños según el COEN", new),
-                                  (f"{'También' if new else who} da otras cifras, que no están en esta fila", other)) if figures]
+            for lead, figures in ((f"{who} cuenta además" if again else "Daños según el COEN", new),
+                                  (f"{'También' if new else who} da otras cifras", other)) if figures]
+
+
+def _foreign_code(target: dict, cand: dict) -> str:
+    """El código del SINPAD de un segundo reporte, si no es el de la fila ni el del reporte que ya le dio sus cifras: se une
+    por lugar y fecha, pero lo que cuenta de más puede ser de otra emergencia."""
+    code = str(cand.get("_sinpad") or "")
+    known = {str(x) for x in (target["IdFuente"] if target["Origen"] == "sinpad" else target.get("_sinpad"),
+                              target.get("_coen")) if x}
+    return code if known and code not in known else ""
+
+
+def _take(target: dict, cand: dict) -> dict:
+    """Pasa a la fila las cifras del reporte que le faltan, con su cita, y las devuelve."""
+    if cand.get("Fallecidos") and not target.get("Fallecidos"):
+        target["Desaparecidos"] = None  # a quien un reporte daba por desaparecido, el otro lo da por fallecido
+    new = _new_figures(target, cand)
+    if new:
+        target.update(new, ImpactoReportado="si", _coen=cand.get("_sinpad"))
+        target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
+    return new
 
 
 def _figures_from(target: dict, cand: dict) -> list[str]:
     """Pasa a la fila las cifras de un reporte del COEN que le faltan, y devuelve lo que la fila dice de ellas. De un segundo
     reporte pasa solo lo que el primero no trae: un fallecido que cuenta el segundo no se pierde (Tambo, octubre de 2026), y
-    nadie se cuenta dos veces porque un reporte lo dé como damnificado y el otro como afectado. Lo que cuenta distinto se dice,
-    y no cambia la fila."""
-    again = bool(target.get("_coen")) or target["Origen"] == "coen"
+    nadie se cuenta dos veces porque un reporte lo dé como damnificado y el otro como afectado. Lo que cuenta distinto, o con
+    el código de otra emergencia, se dice y no cambia la fila."""
+    again = "_coen" in target or target["Origen"] == "coen"
     if target.get("ImpactoReportado") == "si" and not again:
         return []
-    if cand.get("Fallecidos") and not target.get("Fallecidos"):
-        target["Desaparecidos"] = None  # a quien un reporte daba por desaparecido, el otro lo da por fallecido
-    new = _new_figures(target, cand)
-    if new:
-        target.update(new, ImpactoReportado="si", _coen=True)
-        target["FuenteCita"] = f"{target['FuenteCita']}; cifras de daños: {cand['FuenteCita']}"
-    return _told(again, new, {k: cand[k] for k in E.IMPACT_COLUMNS if cand.get(k) and cand[k] != target.get(k)})
+    foreign = _foreign_code(target, cand) if again else ""
+    new = {} if foreign else _take(target, cand)
+    return _told(again, new, {k: cand[k] for k in E.IMPACT_COLUMNS if cand.get(k) and cand[k] != target.get(k)}, foreign)
 
 
 def _coen_damages(target: dict, cand: dict) -> None:
@@ -201,19 +228,34 @@ def _same_emergency(row: dict, cand: dict) -> bool:
     return here and (compatible(row["DangerType"], cand["DangerType"]) or abs(_ord(row["Date"]) - _ord(cand["Date"])) <= 3)
 
 
-def _coen_row(idx: _Index, c: dict, d: int) -> tuple[Optional[int], str]:
-    """La fila de la emergencia de un reporte del COEN, y cómo se encontró. Si el código es de otra emergencia, se busca por
-    lugar y fecha, como en un reporte sin código."""
-    coded = idx.sinpad.get(str(c.get("_sinpad") or ""))
-    if coded is not None and _same_emergency(idx.rows[coded], c):
-        return coded, "código SINPAD"
+def _earlier_fire(row: dict, cand: dict) -> bool:
+    """Si la fila del código es de un incendio que ya había terminado: un incendio forestal no dura semanas. El reporte tiene
+    que dar bien su fecha (``_fecha_firme``); casi un año de diferencia es una errata del año, no otro incendio."""
+    return cand["DangerType"] == "Incendio forestal" and bool(cand.get("_fecha_firme")) and \
+        10 < abs(_ord(cand["Date"]) - _ord(row["Date"])) < 300
+
+
+def _by_place(idx: _Index, c: dict, d: int, monthly: bool) -> tuple[Optional[int], str]:
+    """La fila del lugar y la fecha de un reporte del COEN; con ``monthly``, si no hay, la del SINPAD más cercana a 30 días."""
     if c.get("_sin_distrito"):  # nombra un distrito que el nomenclátor no tiene: el de otra fila de su provincia no es el suyo
         return None, ""
     lo, hi = (3, 3) if c.get("FechaTipo") == "evento" else (10, 1)
     hit, how = idx.find(c["Ubigeo"], d - lo, d + hi, c["DangerType"], d), "lugar y fecha"
-    if hit is None and coded is None and c.get("_sinpad") is not None:
+    if hit is None and monthly:
         hit, how = idx.find(c["Ubigeo"], d - 30, d + 30, c["DangerType"], d, origins={"sinpad"}), "lugar y mes"
-    return hit, how + (" (su código SINPAD es de otra emergencia)" if coded is not None else "")
+    return hit, how
+
+
+def _coen_row(idx: _Index, c: dict, d: int) -> tuple[Optional[int], str]:
+    """La fila de la emergencia de un reporte del COEN, y cómo se encontró. Si el código es de otra emergencia, se busca por
+    lugar y fecha, como en un reporte sin código. También si es de un incendio anterior y hay otro en la fecha del reporte."""
+    coded = idx.sinpad.get(str(c.get("_sinpad") or ""))
+    hit, how = _by_place(idx, c, d, monthly=coded is None and c.get("_sinpad") is not None)
+    if coded is None:
+        return hit, how
+    if _same_emergency(idx.rows[coded], c) and (hit is None or not _earlier_fire(idx.rows[coded], c)):
+        return coded, "código SINPAD"
+    return hit, f"{how} (su código SINPAD es de otra emergencia)"
 
 
 def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counter] = None) -> list[dict]:
@@ -360,7 +402,7 @@ def prevention(records: list[dict], decrees: list[dict], evaluations: list[dict]
     def declared(d: int, dt: str) -> set:
         if (d, dt) not in windows:
             lo, hi = bisect.bisect_left(stamps, d - IMMINENT_DAYS), bisect.bisect_right(stamps, d)
-            areas = {a for _, dp, a in timeline[lo:hi] if not dp or compatible(dp, dt)}
+            areas = {a for _, dp, a in timeline[lo:hi] if not dp or related(dp, dt)}
             windows[(d, dt)] = {c for c in weights if c in areas or c[:4] in areas or c[:2] in areas} if areas else set()
         return windows[(d, dt)]
 
@@ -378,7 +420,7 @@ def prevention(records: list[dict], decrees: list[dict], evaluations: list[dict]
         flags = {
             "eventosTrasEvaluacion": any(ey < y and covers(eg, g, dt) for ey, eg in reports.get(code, [])),
             "eventosTrasInventario": any(ey < y and covers(eg, g, dt) for ey, eg in inventory.get(code, [])),
-            "eventosTrasInminente": any(0 <= d - dd <= IMMINENT_DAYS and (not dp or compatible(dp, dt))
+            "eventosTrasInminente": any(0 <= d - dd <= IMMINENT_DAYS and (not dp or related(dp, dt))
                                         for area in (code, code[:4], code[:2]) for dd, dp in imminent.get(area, []))
             or any(x.get("inminente") for x in r.get("_decretos") or []),
         }

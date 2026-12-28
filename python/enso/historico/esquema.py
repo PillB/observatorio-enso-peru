@@ -74,10 +74,10 @@ UNREAD = "sin leer"
 UNREAD_NOTE = "Nuestro programa no pudo leer el cuadro de daños del reporte del COEN: sus cifras no están en esta fila."
 #: Y si la fila ya tiene las cifras de otra fuente o de otro reporte.
 UNREAD_TOO = "Además, nuestro programa no pudo leer el cuadro de daños de un reporte del COEN: esas cifras no están en esta fila."
-#: Un reporte con la ficha «SI/NO» marcada y sin cantidades: la fuente no da cifras, pero tampoco dice que no hubo daños.
-MARKED_NOTE = "El reporte del COEN marca daños, pero no dice cuántos."
+#: Un reporte con la ficha «SI/NO» o con una lista («• Viviendas») y sin cantidades: no da cifras, pero sí hubo daños.
+MARKED_NOTE = "Un reporte del COEN dice que hubo daños, pero no cuántos."
 #: Una cifra de cultivos, cobertura natural o vías que el cuadro da sin su unidad.
-NO_UNIT_NOTE = "El cuadro del COEN trae otra cifra sin decir si son hectáreas, metros o unidades: no está en esta fila."
+NO_UNIT_NOTE = "Un cuadro del COEN trae otra cifra sin decir si son hectáreas, metros o unidades: no se publica."
 #: El INDECI anota a quienes enferman por el frío como lesionados («han sufrido afectación a la salud», manual EDAN de 2018)
 #: o como afectados: la fila lo dice, para que no se lean como heridos por un golpe.
 ILLNESS_NOTE = ("El reporte habla de infecciones respiratorias (IRAS): el INDECI cuenta a quienes enferman como lesionados o "

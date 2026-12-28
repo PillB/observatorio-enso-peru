@@ -50,7 +50,8 @@ NAME_ALIASES = {"nasca": "nazca", "kimbiri": "quimbiri", "daniel alomia robles":
                 "seclla": "secclla", "gollarisquizga": "goyllarisquizga", "huanuquite": "huanoquite",
                 "codo de pozuzo": "codo del pozuzo", "santa maria de nieva": "nieva", "villa de arma": "arma",
                 "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal",
-                "constitucional del callao": "callao", "puerto eten": "eten puerto"}
+                "constitucional del callao": "callao", "puerto eten": "eten puerto",
+                "machu pichu": "machupicchu", "machupichu": "machupicchu"}
 
 
 def _name(s: str) -> str:
@@ -117,7 +118,7 @@ class Territory:
         """La clave del departamento. El INDECI escribe «Lima» en lugares del Callao («DISTRITO DE VENTANILLA – LIMA»,
         «PROVINCIA CONSTITUCIONAL DEL CALLAO – LIMA»)."""
         dk = DEP_ALIASES.get(dk, dk)
-        chalaco = "callao" in pk or (("dist", "callao", sk) in self._by_name and ("dist", "lima", sk) not in self._by_name)
+        chalaco = "callao" in pk or ("dist", "callao", sk) in self._by_name  # ningún distrito de Lima se llama igual
         return "callao" if dk == "lima" and chalaco else dk
 
     def resolve(self, dep: str = "", prov: str = "", dist: str = "", code: str = "") -> Optional[str]:

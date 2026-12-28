@@ -212,10 +212,13 @@ function areaName(D, code) {
   return `${N.distrito[code] || code} (${N.provincia[code.slice(0, 4)]}, ${N.departamento[code.slice(0, 2)]})`;
 }
 /** Los daños de un registro; los de personas y viviendas de un área mayor (AreaCifras) dicen de cuál son, no los
- * fallecidos, que son del lugar del registro. */
+ * fallecidos, que son del lugar del registro. Si los de un área mayor son otros (hectáreas, vías), que solo están en la
+ * descripción, también: ella lo explica al final, y la ficha la corta. */
 function damages(D, r) {
   const area = [r.afect ? `${n0(r.afect)} afectados o damnificados` : '', r.viv ? `${n0(r.viv)} viviendas destruidas` : ''].filter(Boolean).join(' · ');
-  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', area && r.ap ? `${area} (cifras de ${areaName(D, r.ap)})` : area].filter(Boolean).join(' · ');
+  const wider = r.ap ? areaName(D, r.ap) : '';
+  const theirs = area ? `${area} (cifras de ${wider})` : `Cifras de daños de un área mayor: ${wider}`;
+  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', wider ? theirs : area].filter(Boolean).join(' · ');
 }
 const shortName = (D, code) => (code.length === 2 ? D.sum.nombres.departamento[code] : code.length === 4 ? D.sum.nombres.provincia[code] : D.sum.nombres.distrito[code]) || code;
 
@@ -804,12 +807,12 @@ async function fillDetail(root, D, s) {
     const d = det[String(r.i)] || [];
     const [desc, , cite, url, dur] = d;
     const more = d[10] || 0, links = d[11] || [], kind = DATE_KIND[d[12]];
-    const place = fine(r, d[13]);
+    const place = fine(r, d[13]), harm = damages(D, r);
     return html`<li class="hz-ev"><div class="hz-ev-top"><span class="hz-ev-d">${when(r.d)}</span>${kind ? html`<span class="muted small">(${kind})</span>` : ''}<span class="tag">${dl(r.t)}</span>${r.e && !/^(Sin asociación|Temporada)/.test(r.e) ? html`<span class="tag tag-warm">${r.e}</span>` : ''}${r.o === 'curado' ? html`<span class="tag">curado</span>` : ''}${r.e === D.ongoing ? html`<span class="tag tag-warm">en curso</span>` : ''}</div>
       <p class="hz-ev-where">${areaName(D, r.u)}${dur ? ` · ${dur} día${dur > 1 ? 's' : ''}` : ''}</p>
       ${place ? html`<p class="small hz-ev-fine">${raw(ICON.pin)}<span>${place}</span></p>` : ''}
       ${desc ? html`<p class="hz-ev-t">${desc.length > 420 ? `${desc.slice(0, 420)}…` : desc}</p>` : ''}
-      ${r.muertos || r.afect || r.viv ? html`<p class="small">${damages(D, r)}</p>` : ''}
+      ${harm ? html`<p class="small">${harm}</p>` : ''}
       <p class="muted small">Fuente: ${cite || 'ver enlace'} ${url ? html`· <a href="${safeUrl(url)}" rel="noopener" target="_blank">${SOURCE_LINK[r.o] || 'documento'}</a>` : ''}</p>
       ${more ? html`<p class="small hz-corr">${raw(ICON.check)}<span>También lo ${more > 1 ? `cuentan ${n0(more)} reportes o notas` : 'cuenta otro reporte o nota'}${links.length ? ': ' : '.'}${corrLinks(links)}</span></p>` : ''}</li>`;
   };

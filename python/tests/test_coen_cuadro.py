@@ -204,9 +204,19 @@ def test_a_table_that_is_not_understood_is_left_blank_and_says_why(report, why):
 
 def test_a_report_without_figures_is_read_as_such():
     # «No se reportan daños» y la lista de lo dañado mientras se evalúa: no hay cifra que perder.
-    for told in ("No se reportan daños", "• Viviendas\n • Cobertura natural destruida"):
-        assert C.coen_pdf(f"3. EVALUACIÓN DE DAÑOS:\n 3.1 Reporte de daños\n Actualizado al 5 de mayo de 2026\n {told}\n"
-                          " Fuente: REPORTE N.º 12\n 3.2 Información contextual\n 40 personas\n")["danos"] == {}
+    for told, note in (("No se reportan daños", ""), ("• Ganadería perdida\n • Energía eléctrica", ""),
+                       ("• Ganadería perdida\n • Cobertura natural destruida", E.MARKED_NOTE), ("• Viviendas", E.MARKED_NOTE)):
+        pdf = C.coen_pdf(f"3. EVALUACIÓN DE DAÑOS:\n 3.1 Reporte de daños\n Actualizado al 5 de mayo de 2026\n {told}\n"
+                         " Fuente: REPORTE N.º 12\n 3.2 Información contextual\n 40 personas\n")
+        assert (pdf["danos"], pdf["nota"]) == ({}, note), told
+
+
+@pytest.mark.parametrize("crops", ["Agricultura                            SI", "Otro Cobertura Natural                 SI"])
+def test_crops_marked_in_the_right_half_of_the_form_are_said_in_the_row(crops):
+    # Curpahuasi y Yucay: están a la derecha de otro renglón («Fallecidos  NO  Agricultura  SI»).
+    calm = TABLES["frio-paucarcolla-2025"].replace("SI  ", "NO  ")
+    form = re.sub(r"(Fallecidos +NO +)Agricultura +NO", rf"\1{crops}", calm)
+    assert (C.coen_pdf(calm)["nota"], C.coen_pdf(form)["nota"]) == ("", E.MARKED_NOTE)
 
 
 def test_what_a_report_tells_without_a_figure_or_a_unit_is_said_in_the_row():

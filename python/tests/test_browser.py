@@ -1091,6 +1091,23 @@ def test_memory_area_figures_count_in_their_area_not_in_the_district(site, brows
         ctx.close()
 
 
+def test_memory_hectares_of_a_whole_province_say_so_in_the_record(site, browser):
+    """Quiquijana, julio de 2025: 110 hectáreas de toda la provincia de Quispicanchi. La descripción lo explica al final,
+    después de donde la ficha la corta: lo dice también la línea de los daños."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 360, "height": 800}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        pg.goto(f"{base}#/memoria?nivel=distrito&area=081212")
+        expect(pg.locator(".hz-ev").first).to_contain_text("Quiquijana")
+        record = pg.locator(".hz-ev", has_text="cobertura natural 110")
+        while not record.count():  # la lista empieza por las fichas con más víctimas; al final ya no hay botón y falla
+            pg.locator("#hz-more").click(timeout=5000)
+        expect(record).to_contain_text("Cifras de daños de un área mayor: Quispicanchi (Cusco)")
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("w", [320, 1366])
 def test_news_detail_views_show_alerts_by_basin_and_district_with_their_history(site, browser, w):
     """Mapa de Noticias, vistas de detalle: avisos por cuenca y distritos en aviso con su memoria de desastres. Se

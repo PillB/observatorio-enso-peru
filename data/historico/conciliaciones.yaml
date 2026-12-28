@@ -641,6 +641,17 @@ conciliaciones:
     evidencia: >-
       100 millones de soles a 2 320 por dólar (enero de 1984) son 43 103 dólares; la ficha tiene 1 000 veces más
       (43 103 448) y las otras dos fichas de la nota, 100 veces más (4 303 448).
+  - id: sinpad-272890
+    ruta: transcripcion
+    cifras: {KmVias: 0.35}
+    motivo: >-
+      Huaico en Los Carrizos, en el tramo Celendín – Llanguat de la vía CA-109 (reporte complementario 14022 del COEN, del
+      12 de octubre de 2026): «VÍA DEPARTAMENTAL AFECTADA (km) 350».
+    evidencia: >-
+      Llanguat está a unos 20 km de Celendín por carretera (https://tierrahermoza.blogspot.com/2020/10/celendin-y-las-aguas-termales-de.html):
+      un huaico en un sector de esa vía no pudo dañar 350 km, que serían la quinta parte de las vías dañadas en todo el país
+      en 2025 y 2026. Se leen como 350 metros, la unidad de otros cuadros del COEN. El propio reporte dice que sigue en
+      evaluación.
   - id: desinventar-42468
     ruta: duplicado
     de: desinventar-42470

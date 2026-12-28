@@ -258,6 +258,19 @@ def _located(pdf: dict, territory) -> list[str]:
     return [code for code in (territory.resolve(*place) for place in pdf.get("ubicacion", [])) if code]
 
 
+def _all_places(codes: list[str], code: str, pdf: dict, territory) -> list[str]:
+    """Los lugares en que el código del SINPAD de un reporte puede valer: el suyo y, si es de un solo lugar, los de su cuadro
+    de ubicación. De varios distritos, el código es de uno: el cuadro los nombra a todos y le daría los daños de los demás. Y
+    si el título dice un distrito, una fila del cuadro que solo se reconoce hasta la provincia no lo cambia por otro."""
+    table = _located(pdf, territory) if len(codes) == 1 else []
+    return [code, *(c for c in table if len(c) >= len(code))]
+
+
+def _sure_date(day: str, kind: str, reported: str) -> bool:
+    """Si la fecha de ocurrencia de un reporte es creíble: su primer reporte salió ese día o en los diez siguientes."""
+    return kind == "evento" and 0 <= (date.fromisoformat(reported) - date.fromisoformat(day)).days <= 10
+
+
 def _title_places(t: dict, pdf: dict, territory) -> list[str]:
     """Los lugares del título de un reporte; la provincia de cada distrito sale del cuadro de ubicación."""
     provinces = {E.key(d): p for _, p, d in pdf.get("ubicacion", [])}
@@ -346,7 +359,8 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
                        icen=False)
             rec["FechaTipo"] = fecha_tipo
             rec["_pdf"] = e.get("pdf") or ""
-            rec["_lugares"] = [code, *_located(pdf, territory)]
+            rec["_lugares"] = _all_places(codes, code, pdf, territory)
+            rec["_fecha_firme"] = _sure_date(day, fecha_tipo, rep["fecha"])
             rec["_sin_distrito"] = _unknown_district(t["nivel"], code)
             yield _from_report(rec, pdf)
 
