@@ -46,6 +46,8 @@ Primera corrida real, el 27 de diciembre de 2026 a las 18:45 de Lima, en la rama
 
 La limpieza de esa carga la hizo el respaldo en JavaScript, porque el n8n de Windows no trae ejecutor de Python. Las dos versiones dan lo mismo con esos Excel fuera de n8n; el nodo de Python dentro de n8n todavía no se probó.
 
+La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que faltaban: 169 tramos y 1780 filas, con 6 interrumpidos y 126 restringidos en el nocturno del 27.
+
 ## Para que corra en la nube
 
 1. **Importar** `enso-n8n-vias-mtc.json`. Está probado en n8n 2.47.7.
@@ -63,7 +65,7 @@ La limpieza de esa carga la hizo el respaldo en JavaScript, porque el n8n de Win
 - No todo se debe a las lluvias: el 26 de diciembre eran 120 de 124.
 - El histórico empieza el 20 de diciembre: `estado_desde` no puede ir más atrás.
 - Las páginas ofrecen los últimos cinco reportes de cada turno. Si el flujo no corre en más tiempo, los anteriores se pierden.
-- El agente no actuó con datos reales, porque ningún texto contradijo al MTC. Solo se probó con un modelo falso.
+- El agente actuó una sola vez con datos reales, el 27 de diciembre a las 22:00: un texto decía «restricción» en un tramo que el MTC marca interrumpido, y la fila quedó con `revisar` = `si`.
 - La columna del Excel con nombres, correos y teléfonos no se usa ni se publica, pero n8n guarda el Excel completo en su historial cuando una corrida termina en error. Del texto libre se quitan correos, celulares y nombres con título, pero podría escaparse uno.
 - `python/enso/tablero/ext_mtc.py` ya lee el diurno para contar tramos por departamento. Este flujo agrega kilómetro, texto, coordenadas, turno nocturno e historia. Que el sitio lea estos CSV sería otro cambio.
 
