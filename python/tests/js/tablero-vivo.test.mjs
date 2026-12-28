@@ -11,7 +11,7 @@ const { deAyer } = await import(new URL('ayer.js', JS));
 const { avances } = await import(new URL('avances.js', JS));
 const { avisos } = await import(new URL('avisos.js', JS));
 const { pantalla2 } = await import(new URL('pantalla2.js', JS));
-const { A_LA_VISTA, ABANDONO, ENTRAN, otros, paraSala, RECUERDO, sala } = await import(new URL('sala.js', JS));
+const { A_LA_VISTA, ABANDONO, ENTRAN, paraSala, RECUERDO, sala } = await import(new URL('sala.js', JS));
 const { salida } = await import(new URL('salida.js', JS));
 const { pintor } = await import(new URL('redibujo.js', JS));
 const { afuera } = await import(new URL('modelo1.js', JS));
@@ -325,37 +325,10 @@ test('los controles se guardan a los 4 segundos y vuelven solo si el mouse cambi
   assert.equal(clases.size, 0, 'al salir no queda nada escondido');
 });
 
-test('en la sala van menos filas, primero las de más nivel, y se dice qué quedó fuera', () => {
-  const f = (id, chip, antes = null) => ({ id, chip, antes, lista: [] });
-  const v = { filas: [f('impacto', 'sin_dato'), f('lluvia', 'r1'), f('agua', 'conteo'), f('rios', 'atrasado', { rango: 3 }), f('quebradas', 'r2'), f('transporte', 'r3'), f('salud', 'conteo'), f('social', 'conteo')], contraste: { lineas: [1, 2, 3], noCuadran: 3 }, tabla: Array(8).fill(0), zonas: Array(8).fill(0), medidas: [1, 2, 3] };
-  const p = paraSala(v);
-  assert.deepEqual(p.filas.map((x) => x.id), ['transporte', 'quebradas', 'lluvia', 'rios', 'agua']);
-  assert.equal(p.otros, 'Otros 3 temas: 1 sin dato');
-  assert.deepEqual([p.contraste.caben, p.caben, p.contraste.lineas.length, v.filas[1].id], [ENTRAN.tarjetas, { tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas }, 3, 'lluvia']);
-  const rojo = paraSala({ ...v, filas: ['a', 'b', 'c', 'd', 'e', 'g', 'h', 'i'].map((id, k) => f(id, k === 7 ? 'r2' : 'r3')) });
-  assert.equal(rojo.otros, 'Otros 3 temas: 2 en rojo, 1 en naranja');
-  assert.equal(paraSala({ ...v, filas: v.filas.slice(0, 5) }).otros, '');
-});
-
-test('lo que quedó fuera de la sala no pasa por tranquilo si calla o no tiene dato', () => {
-  const f = (chip, antes = null) => ({ chip, antes, lista: [] });
-  assert.equal(otros([f('r1'), f('atrasado', { rango: 3 }), f('atrasado'), f('sin_dato'), f('sin_dato')]), 'Otros 5 temas: 1 en amarillo, 1 sin actualizar desde rojo, 1 sin actualizar, 2 sin dato');
-  assert.equal(otros([f('r0'), f('conteo')]), 'Otros 2 temas: ninguno en aviso');
-  assert.equal(otros([f('sin_dato')]), 'Otro tema: 1 sin dato');
-});
-
-test('un estado oficial sin color que no entró en la sala se nombra: ninguna cuenta de niveles lo ve', () => {
-  const f = (chip, antes = null) => ({ titulo: 'Otra', chip, antes, lista: [] });
-  const enfen = (estado, cambios) => ({ titulo: 'ENFEN', chip: estado === 'vigente' ? 'conteo' : 'atrasado', antes: null, lista: [{ estado, rango: null, nivel: { rango: null, texto: 'Alerta de El Niño Costero' } }], ...cambios });
-  assert.equal(otros([f('conteo'), enfen('vigente'), f('sin_dato'), f('sin_dato')]), 'ENFEN: Alerta de El Niño Costero. Otros 3 temas: 2 sin dato');
-  assert.equal(otros([f('sin_dato'), enfen('atrasado')]), 'ENFEN: Alerta de El Niño Costero, sin actualizar. Otro tema: 1 sin dato', 'viejo se dice, y no se cuenta otra vez entre los que callan');
-  assert.equal(otros([enfen('vigente')]), 'ENFEN: Alerta de El Niño Costero');
-  assert.equal(otros([{ ...enfen('vigente'), lista: ['vigente', 'atrasado'].flatMap((x) => enfen(x).lista) }]), 'ENFEN: Alerta de El Niño Costero. ENFEN: Alerta de El Niño Costero, sin actualizar', 'de un tema con dos estados se dicen los dos');
-  // Si a ese tema otra fuente le da un nivel, o le falta una, eso se cuenta además de nombrar el estado.
-  for (const [cambios, dice] of [[{ chip: 'r2' }, '1 en naranja'], [{ chip: 'atrasado', antes: { rango: 3 } }, '1 sin actualizar desde rojo'], [{ chip: 'sin_dato' }, '1 sin dato']])
-    assert.equal(otros([enfen('vigente', cambios)]), `ENFEN: Alerta de El Niño Costero. Otro tema: ${dice}`);
-  // Un nivel con su color o un número sin nivel no son estados sin color.
-  assert.equal(otros([{ ...f('r1'), lista: [{ estado: 'vigente', rango: 1, nivel: { rango: 1, texto: 'Aviso amarillo' } }, { estado: 'vigente', rango: null, nivel: null }] }]), 'Otro tema: 1 en amarillo');
+test('en la sala están siempre los cinco temas, y de los lugares van menos y se dice cuántos hay', () => {
+  const v = { temas: ['a', 'b', 'c', 'd', 'e'], sueltas: [1], tabla: Array(8).fill(0) }, p = paraSala(v);
+  assert.deepEqual([p.temas, p.sueltas, p.tabla.length], [v.temas, v.sueltas, 8]);
+  assert.deepEqual(p.caben, { lugares: ENTRAN.lugares, tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas });
 });
 
 test('en la sala, «Lo que viene» dice de cuántas zonas y medidas son las que muestra', () => {

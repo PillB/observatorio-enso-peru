@@ -568,6 +568,7 @@ const sinRespuesta = (externo, ahora) => {
  * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
+  if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
   const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };

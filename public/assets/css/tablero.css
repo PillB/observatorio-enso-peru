@@ -180,6 +180,7 @@ button.tb-chip { cursor: help; }
 [data-seccion='adentro'] > header { flex-wrap: wrap; row-gap: 0; }
 .tb-p1 .tb-bloque-num { flex-wrap: wrap; row-gap: 0; line-height: 1.15; }
 .tb-contexto .tb-agravan { margin: 0; }
+.tb-contexto .tb-corta, .tb-num, .tb-tema-mas { min-width: 0; overflow-wrap: anywhere; }
 
 /* El mapa: el dibujo llena lo que queda y no empuja la página. */
 .tb-capas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; padding-top: 0.3rem; }

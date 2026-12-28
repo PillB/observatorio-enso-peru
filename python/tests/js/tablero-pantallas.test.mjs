@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deDocs } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
 const { deAyer } = await import(new URL('ayer.js', JS));
@@ -12,7 +14,7 @@ const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas 
 const { contrastar } = await import(new URL('contraste.js', JS));
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
-const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { detalleDimension, detalleGrupo, pantalla1 } = await import(new URL('pantalla1.js', JS));
 const { detalleVerificacion } = await import(new URL('pantalla2.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
@@ -231,16 +233,10 @@ test('salud: suprimido se lee «menos de 5» y desconocido, «sin dato»', () =>
   assert.equal(personas([r(0, false)], 'enfermos'), '0');
 });
 
-const frase = (d, c = { noCuadran: 0, cuadran: 3, faltan: 0 }) => titular(afuera(d, AHORA), c);
+const frase = (d) => titular(afuera(d, AHORA));
 test('el titular dice qué parte está en rojo y no afirma calma sin datos', () => {
-  assert.equal(frase({ ...conAvisos(PIURA, TALARA), interno: null }), 'Rojo en Talara (Piura) por lluvia; nada se contradice');
+  assert.equal(frase({ ...conAvisos(PIURA, TALARA), interno: null }), 'Rojo en Talara (Piura) por lluvia');
   assert.match(frase({ externo: null, interno: null, prospectiva: null }), /^Faltan datos para decir/);
-});
-
-test('«nada se contradice» solo si se pudo comparar todo', () => {
-  const fin = (noCuadran, cuadran, faltan) => frase(DOCS, { noCuadran, cuadran, faltan }).split('; ').at(-1);
-  assert.deepEqual([fin(0, 2, 0), fin(0, 2, 3), fin(0, 0, 1), fin(0, 0, 0), fin(1, 0, 3)],
-    ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
 });
 
 test('un total del país que falta se ve de entrada, aunque haya más lugares de los que se muestran', () => {
@@ -272,7 +268,7 @@ test('las notas y nombres con código adentro salen escapados', () => {
   for (const s of d.interno.registros) if (s.tipo === 'sede') s.nombre = X;
   for (const i of d.externo.indicadores) i.ambito.nombre = X;
   const linea = { resultado: 'no_cuadra', titulo: X, accion: X, incluye: [1], evidencias: [{ lado: 'Adentro', texto: X, fuente: X, hora: null }] };
-  const html = pantalla1({ filas: afuera(d, AHORA), bloques: adentro(d.interno, AHORA), contraste: { lineas: [linea], cuadran: 0, faltan: 0 }, proximo: null, demo: {} }, AHORA).toString();
+  const html = [pantalla1(deDocs(d, AHORA), AHORA), detalleGrupo([linea], AHORA)].join('');
   assert.ok(html.includes('&lt;img') && !html.includes('<img'));
 });
 
@@ -846,12 +842,7 @@ test('las agencias inventadas no ordenan los avisos ni las zonas, y su configura
   assert.ok(resaltadas(todoReal()) > resaltadas(mixtos()));
 });
 
-test('el titular cuenta lo que no cuadra entre dos datos de verdad, y no lo de agencias inventadas', () => {
-  const dice = (d) => titular(afuera(d, AHORA), contrastar(d, AHORA));
-  assert.doesNotMatch(dice(mixtos()), /cuadra|compar/);
-  assert.match(dice(todoReal()), /cuadra/);
-  const d = mixtos(), aviso = d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
-  d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
-  assert.ok(contrastar(d, AHORA).noCuadran > 1, 'hay otras, con agencias inventadas');
-  assert.match(dice(d), /; un dato no cuadra$/);
+test('el titular habla de lo de afuera y no de lo que no cuadra, que va en «Por verificar»', () => {
+  assert.ok(contrastar(todoReal(), AHORA).noCuadran > 0);
+  assert.doesNotMatch(titular(afuera(todoReal(), AHORA)), /cuadra|compar|contradice/);
 });

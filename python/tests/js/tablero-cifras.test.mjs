@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deFilas } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { cambio, cambioNivel, cifra, nombreDe, semanaDe } = await import(new URL('cifras.js', JS));
 const { afuera, titular } = await import(new URL('modelo1.js', JS));
 const { contrastar } = await import(new URL('contraste.js', JS));
+const { detalleTema } = await import(new URL('temas-vista.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
 
 const externo = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/ejemplos/externo.json', import.meta.url), 'utf8'));
@@ -88,8 +91,8 @@ for (const [caso, lista, texto, nuevo] of [
 test('el titular marca lo nuevo y la fila lo dice', () => {
   const lista = [conNivel('aviso-lluvia:20', 3, 4, 1), conNivel('aviso-lluvia:2007', 3, 4, null), conNivel('aviso-lluvia:2001', 1, 2, 1)];
   assert.equal(TITULO(lista), 'Nuevo: rojo en Talara (Piura) por lluvia');
-  const html = String(pantalla1({ filas: filas(lista), bloques: null, contraste: { sinInterno: true, lineas: [] }, proximo: null, demo: {} }, AHORA));
-  assert.match(html, /data-dimension="lluvia"[\s\S]*?Rojo[\s\S]*?tb-cifra">▲ ayer: sin aviso</);
+  const { temas, mapa } = deFilas(filas(lista));
+  assert.match(String(detalleTema(temas.find((t) => t.id === 'inundacion'), mapa.capas, AHORA)), /data-dimension="lluvia"[\s\S]*?▲ ayer: sin aviso/);
   assert.match(String(detalleDimension(fila('lluvia', lista), AHORA)), /Nivel 4 \(rojo\)\. ▲ ayer: sin aviso/);
 });
 
@@ -115,8 +118,8 @@ test('dengue: dice de qué semana son los casos y que la fecha es la del corte',
   const de = (id, nombre, valor) => ind(id, { dimension: 'salud', fuente: 'boletin', nombre, valor, unidad: id.startsWith('dengue-cambio') ? '%' : 'personas', datosHasta: '2026-12-20T04:59:59Z' });
   const f = fila('salud', [de('dengue-se:PE', 'Casos de dengue de la SE 49, del 06/12 al 12/12', 849), de('dengue-cambio:PE', 'Dengue: SE 49 frente a la SE 48', 8)], { boletin: 'reporte' });
   assert.equal(f.texto, 'Dengue: 849 casos del 6 al 12 dic, 8 % más que la semana anterior');
-  const html = String(pantalla1({ filas: [f], bloques: null, contraste: { sinInterno: true, lineas: [] }, proximo: null, demo: {} }, AHORA));
-  assert.match(html, /<small>corte<\/small> 19 dic</);
+  const html = String(pantalla1(deFilas([f]), AHORA));
+  assert.match(html, /<b>849<\/b>[\s\S]*?casos de dengue en una semana[\s\S]*?<small>8 % más que la anterior[\s\S]*?corte<\/small> 19 dic</);
   assert.match(String(detalleDimension(f, AHORA)), /semana epidemiológica/);
 });
 

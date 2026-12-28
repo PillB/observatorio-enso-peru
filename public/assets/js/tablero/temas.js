@@ -189,6 +189,7 @@ export function cincoTemas(todas) {
     return {
       id, titulo, capas, filas: suyas, nivel, numeros, mas: [...otrosAltos(suyas, numeros), ...ausentes(id, todas)],
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
+      texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: suyas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),
     };
   });

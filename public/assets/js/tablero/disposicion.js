@@ -16,8 +16,9 @@ export const esFijo = (id) => FIJOS.includes(id);
 /** Los grupos en que «Afuera» puede venir partido y que sí admiten quitar temas. Uno que no se conoce no lo admite. */
 const SIN_URGENCIA = ['riesgo', 'calma'];
 
+const enCrisis = (f) => Boolean(f.grupo && !SIN_URGENCIA.includes(f.grupo));
 /** Naranja o rojo hoy, o lo último que se supo, o una crisis en curso. */
-export const esAlta = (f) => ultimoRango(f) >= 2 || Boolean(f.grupo && !SIN_URGENCIA.includes(f.grupo));
+export const esAlta = (f) => ultimoRango(f) >= 2 || enCrisis(f);
 
 const sinSaber = (x) => ['sin_dato', 'atrasado'].includes(x.chip) || Boolean(x.falta) || Boolean(x.vencidos);
 /** Cuánto pesa un tema o un bloque que se puede quitar: 2 en amarillo, 1 si le falta un dato, 0 lo demás. */
@@ -43,7 +44,7 @@ export function aligera(pref, { temas, bloques }, altos) {
 /** Por qué se ve aunque la persona lo haya quitado cuando pesaba ``peso``; vacío si queda fuera. */
 export function porQueSigue(f, altos, peso = 0) {
   if (esFijo(f.id)) return 'se ve siempre';
-  if (esAlta(f)) return rangoDe(f) >= 2 || f.grupo ? 'en alerta' : 'lo último que se supo era una alerta';
+  if (esAlta(f)) return rangoDe(f) >= 2 || enCrisis(f) ? 'en alerta' : 'lo último que se supo era una alerta';
   if (altos.has(f.id)) return 'estuvo en alerta y no se sabe si bajó';
   if (FISICOS.includes(f.id) && sinSaber(f)) return 'falta su dato';
   return gravedad(f) > peso ? 'empeoró desde que lo quitó' : '';

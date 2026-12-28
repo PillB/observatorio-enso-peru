@@ -20,7 +20,7 @@ const claveDe = (x) => (EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango
 
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
 const numero = (x, ahora) => html`<div class="tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>
-  <span><em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> <span class="tb-que">${x.que}</span><span class="tb-lejos">${DE_LEJOS[x.id] || x.que}</span> <small>${x.extra}${x.hora ? html` · ${hora(x.hora, ahora, x.boletin)}` : ''}</small></span></div>`;
+  <span>${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}<span class="tb-que">${x.que}</span><span class="tb-lejos">${DE_LEJOS[x.id] || x.que}</span> <small>${x.extra}${x.hora ? html` · ${hora(x.hora, ahora, x.boletin)}` : ''}</small></span></div>`;
 
 const aparte = (x) => html`<span class="${x.falta ? 'tb-falta' : ''}">${x.rango ? html`${chip(`r${x.rango}`, x.palabra)} ` : ''}<strong>${x.titulo}</strong>: ${x.texto}</span>`;
 /** La etiqueta explica el nivel de la capa que lo dio. */
@@ -86,12 +86,17 @@ export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${te
     <div class="tb-mapa-l">${m.depto ? listaDepto(m) : listaPais(m, caben)}</div></div>${leyenda}`;
 
 /** Lo que dice el mapa plegado. */
-export const tiraMapa = (m) => ranking(m.capas.coinciden).slice(0, 3).map((x) => [x.nombre, x.dice, x.tramo > 2]);
+export function tiraMapa({ capas: { coinciden } }) {
+  if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
+  const peores = ranking(coinciden).filter((x) => x.tramo).slice(0, 3);
+  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.tramo > 2]) : [['0', 'departamentos con un tema en alerta']];
+}
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------
 
 const GRUPOS = [['crisis', 'Ya ocurre'], ['riesgo', 'Puede agravarse'], ['calma', 'Sin novedad o sin dato']];
-const filaDe = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">${chip(f.chip, f.palabra)}<span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${f.texto}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>${f.cifra ? html`<span class="tb-linea tb-cifra">${[f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio].filter(Boolean).join(' · ')}</span>` : ''}</span>${hora(f.hora, ahora, f.boletin)}</button></li>`;
+const cifrasDe = (f) => [f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio].filter(Boolean).join(' · ');
+const filaDe = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">${chip(f.chip, f.palabra)}<span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${f.texto}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>${cifrasDe(f) ? html`<span class="tb-linea tb-cifra">${cifrasDe(f)}</span>` : ''}</span>${hora(f.hora, ahora, f.boletin)}</button></li>`;
 
 const PALABRAS = { propio: 'criterio del Tablero' };
 /** Los departamentos de una capa, con sus provincias al abrirlos: del tema, al departamento y a la provincia. */
@@ -121,10 +126,15 @@ function celda(t, capas, codigo) {
   if (x.v.rango === undefined) return html`<td class="tb-m-t${x.v.tramo}">${x.capa.niveles === 'nota' ? x.v.dice : fmtNumber(x.v.valor, x.v.valor < 10 ? 1 : 0)}<span class="visually-hidden"> ${x.capa.unidad || ''}</span></td>`;
   return x.v.rango ? html`<td class="tb-r${x.v.rango}">${PALABRA[x.v.rango]}</td>` : html`<td>—</td>`;
 }
+/** Todos los departamentos con algún dato, en el mismo orden que «Lo más crítico»; al final, los que no tienen ninguno en alerta. */
+function todosEnOrden(coinciden) {
+  const con = ranking(coinciden), ya = new Set(con.map((x) => x.codigo));
+  return [...con, ...[...coinciden.deptos].filter(([c]) => !ya.has(c)).map(([codigo, v]) => ({ codigo, ...v })).sort((a, b) => DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es'))];
+}
 /** Los departamentos por tema, los que más temas juntan primero. */
 export const tablaLugares = (capas) => html`<p class="tb-nota">En color, el nivel más alto de cada tema. En azul, casos por habitantes: ${CAPAS.diarreas.unidad.toLowerCase()} y ${CAPAS.dengue.unidad.toLowerCase()}. Toque un departamento para ver sus provincias.</p>
   <table class="tb-tabla tb-cruce"><thead><tr><th scope="col">Departamento</th><th scope="col">Temas en alerta</th>${TEMAS.map((t) => html`<th scope="col">${t.titulo}</th>`)}</tr></thead>
-  <tbody>${[...capas.coinciden.deptos].map(([codigo, v]) => ({ codigo, ...v })).sort((a, b) => b.tramo - a.tramo || DEP_NAMES[a.codigo].localeCompare(DEP_NAMES[b.codigo], 'es')).map((x) => html`<tr><th scope="row"><button type="button" class="tb-link" data-lugar="${x.codigo}">${DEP_NAMES[x.codigo]}</button></th><td><b>${x.tramo}</b></td>${TEMAS.map((t) => celda(t, capas, x.codigo))}</tr>`)}</tbody></table>`;
+  <tbody>${todosEnOrden(capas.coinciden).map((x) => html`<tr><th scope="row"><button type="button" class="tb-link" data-lugar="${x.codigo}">${DEP_NAMES[x.codigo]}</button></th><td><b>${x.tramo}</b></td>${TEMAS.map((t) => celda(t, capas, x.codigo))}</tr>`)}</tbody></table>`;
 
 /** Un departamento: qué pasa en cada tema y en qué provincias. */
 export function detalleLugar(codigo, capas) {
@@ -133,5 +143,5 @@ export function detalleLugar(codigo, capas) {
     return html`<p>${v ? nivel(capa, v) : chip('sin_dato', 'Sin dato')} <strong>${capa.titulo}</strong> <span class="tb-linea">${v ? v.dice || 'Sin aviso' : capa.motivo}</span></p>${suyas.length ? html`<ul class="tb-provincias">${suyas.map((p) => html`<li>${nivel(capa, p)} ${p.nombre}</li>`)}</ul>` : ''}`;
   })}</section>`;
   const v = capas.coinciden.deptos.get(codigo);
-  return html`${v ? html`<p><b>${v.dice}</b>. ${cuales(v)}</p>` : ''}<div class="tb-de-capas">${TEMAS.map(deTema)}</div>`;
+  return html`${v ? html`<p><b>${v.dice}</b>${v.temas.length ? html`: ${v.temas.map((t) => CORTO[t]).join(', ')}` : ''}.</p>` : ''}<div class="tb-de-capas">${TEMAS.map(deTema)}</div>`;
 }
