@@ -92,10 +92,12 @@ def test_reported_misplacements(title, codes):
     # La provincia de la referencia se conserva si lo más preciso queda en otra…
     ("Temblor en Lima: IGP reporta sismo de 4.5 a 25 km al oeste de Mala, Cañete", ["1501", "1505"]),
     ("Sismo de 5 a 40 km al oeste de Atico, Caravelí. Se sintió en Camaná", ["0403", "0402"]),
+    ("Sismo de 5 a 25 km al oeste de Mala, Cañete. Se sintió en Sullana", ["2006", "15"]),
     # La distancia pasa a la provincia y al departamento del primer nombre, y no a otro lugar que va después de la coma.
     ("A 35 km al este de Lima, Chosica amanece bajo el lodo tras un huaico", ["150118"]),
     ("Al sur de Ica, Nasca reporta huaicos", ["1103"]),
     ("Lluvias al norte de Lima, Huaral y Barranca", ["1506", "1502"]),
+    ("Mar frente a Talara y Paita supera en 10 °C su temperatura habitual", ["20"]),
     # … y no si solo da la distancia.
     ("Choque en Huaral, a 80 km de Lima", ["1506"]),
     ("Temblor en Camaná: sismo de 4.5 a 71 km al sur de Camaná, Arequipa", ["0402"]),
@@ -115,6 +117,12 @@ def test_reported_misplacements(title, codes):
     ("Incendio en Surco, Lima", ["150140"]),
     ("Serenos de San Isidro, Miraflores y San Borja, Lima", ["150122", "150130"]),
     ("Aprueban una obra en el distrito de Miraflores, provincia y departamento de Lima", ["150122"]),
+    # En los demás departamentos, el nombre repetido sigue diciendo el departamento o el distrito.
+    ("Lluvias intensas en los distritos Piura, Veintiséis de Octubre y Catacaos, de la provincia y departamento de Piura",
+     ["200101", "200115", "200105"]),
+    ("Lluvias en el departamento de Tumbes. Daños en el cabildo, en el distrito, provincia y departamento Tumbes", ["24"]),
+    ("Lluvias en Huancayo, Lima", ["1201", "1501"]),
+    ("Huaico en Canta, Lima. Garúa en Lima", ["1504", "1501"]),
     ("Serranías de Lima: lluvias", ["15"]),
     ("Huaicos en la sierra norte de Lima", ["15"]),
     # Si la nota dice el departamento, el «Lima» a secas del resto es el mismo lugar.

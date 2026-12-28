@@ -134,10 +134,12 @@ WITHIN_RE = re.compile(r"\bdistritos\s+(?:(?:ubicados|situados)\s+)?al\s+\w+\s+d
 LEVEL_RE = re.compile(
     r"\b(?:(?P<dep>regi[oó]n(?:es)?|departamentos?|gobierno regional|gobernador(?:es|as?)? regional(?:es)?|gore|diresa|geresa|coer|"
     r"(?:sierra|serran[ií]as?)(?:\s+(?:norte|sur|centro|central))?)|"
-    r"(?P<prov>provincias?(?:\s+y\s+departamento)?|municipalidad provincial|mpp?)|"
+    r"(?P<prov>provincias?|municipalidad provincial|mpp?)|"
     r"(?P<dist>distritos?|municipalidad distrital|municipalidades distritales)|"
     r"(?P<city>ciudad(?:es)?|localidad(?:es)?|municipalidad|alcald[ií]a))"
     r"\s+(?:(?:de|del|de la|de los|de las)\s+)?$", re.I)
+#: «Distrito de Miraflores, provincia y departamento de Lima», como escribe El Peruano: la provincia, que lo distingue del de Yauyos.
+LIMA_PROVINCE_RE = re.compile(r"\b(?P<prov>provincia\s+y\s+departamento)\s+(?:de\s+)?$", re.I)
 #: «21 distritos de», «cinco provincias del», «sus distritos de»: el nombre siguiente es el que los contiene.
 CONTAINER_RE = re.compile(
     r"\b(?:\d+|un|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|"
@@ -473,7 +475,7 @@ class Gazetteer:
             if informative and self._part_of_longer_name(folded, start, end, codes):
                 continue
             cue, hint, container = None, None, False
-            lv = LEVEL_RE.search(before)
+            lv = self._level(before, codes)
             if lv and CONTAINER_RE.search(before):
                 cue, container = "prep", True
             elif lv:
@@ -523,7 +525,7 @@ class Gazetteer:
                        plural=bool(lv and re.search(r"(?:distritos|provincias)\s+(?:de|del)?\s*$", lv.group(0), re.I)))
             if chained and prev is not None and not mm.plural:
                 mm.plural = prev.plural
-            mm.relative_km = self._distance(before, codes, prev if chained else None)
+            mm.relative_km = self._distance(before, codes, prev if chained else None, gap)
             out.append(mm)
             prev, prev_end, prev_state = mm, end, None
             # «Pampas y Caja (Huancavelica)»: el departamento entre paréntesis respalda a toda la enumeración.
@@ -560,6 +562,10 @@ class Gazetteer:
                 yield f"rio {key(name)}", m.start(), m.end()
 
     @staticmethod
+    def _level(before: str, codes: set[str]) -> Optional[re.Match]:
+        return (codes == ALIASES["lima"] and LIMA_PROVINCE_RE.search(before)) or LEVEL_RE.search(before)
+
+    @staticmethod
     def _bounds(codes: set[str], prev: Match) -> Optional[str]:
         """El departamento que acota el nombre anterior («Atico, Arequipa», «Canta, Lima»). En «Chorrillos, Lima» es la provincia."""
         if codes == ALIASES["lima"] and any(c.startswith("1501") for c in prev.codes):
@@ -568,14 +574,17 @@ class Gazetteer:
         return min(dep) if dep and dep == {c[:2] for c in prev.codes if len(c) > 2} else None
 
     @staticmethod
-    def _distance(before: str, codes: set[str], prev: Optional[Match]) -> Optional[float]:
+    def _distance(before: str, codes: set[str], prev: Optional[Match], gap: Optional[str]) -> Optional[float]:
         """Los kilómetros de «a 71 km al S de Camaná». En «a 72 km al O de Chimbote, Santa – Áncash» valen para los tres, porque
-        cada uno contiene al anterior; en «a 35 km al este de Lima, Chosica amanece…» Chosica es el lugar."""
+        cada uno contiene al anterior, y en «frente a Talara y Paita», para los dos; en «a 35 km al este de Lima, Chosica
+        amanece…» Chosica es el lugar."""
         rel = None if WITHIN_RE.search(before) else RELATIVE_RE.search(before)
         if rel:
             return float(rel.group("km").replace(",", ".")) if rel.group("km") else 30.0
-        contains = prev and any(p != c and p.startswith(c) for c in codes for p in prev.codes)
-        return prev.relative_km if contains else None
+        if prev is None:
+            return None
+        contains = any(p != c and p.startswith(c) for c in codes for p in prev.codes)
+        return prev.relative_km if contains or gap.strip().lower() in ("y", "e") else None
 
     @staticmethod
     def _part_of_longer_name(folded: str, start: int, end: int, codes: set[str]) -> bool:
@@ -625,9 +634,8 @@ class Gazetteer:
         """«Temblor en Lima: … a 25 km al oeste de Mala, Cañete». Con Lima Metropolitana, el departamento sobra al final, y Cañete
         se quedaría sin la nota: entonces vale la provincia de la referencia."""
         for code, place in away.items():
-            near = [c for c in picked if len(c) > 2 and c[:2] == code[:2]]
-            if near and not any(c.startswith(code) for c in near):
-                picked[code] = place
+            if any(len(c) > 2 and c[:2] == code[:2] for c in picked):
+                picked.setdefault(code, place)
 
     @staticmethod
     def _in_order(found: list[Match]) -> list[Match]:
