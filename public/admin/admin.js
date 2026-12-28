@@ -73,6 +73,7 @@ function fillNames() {
 // --- Estado de cada nota -------------------------------------------------------------
 
 const latestFix = (it) => state.latest.get(it.id);
+const revDe = (it) => latestFix(it)?.rev ?? 0;
 const hasFix = (it) => {
   const c = latestFix(it);
   return Boolean(c && c.action !== 'clear');
@@ -266,6 +267,8 @@ async function trasChoque(it, li, e) {
   if (cur) state.latest.set(it.id, cur);
   else if ('current' in e.data) state.latest.delete(it.id);
   else await loadLatest();
+  const form = state.editores.get(it.id);
+  if (form) form.rev = revDe(it); // el cambio queda a la vista: guardar otra vez ya es a sabiendas
   avisa(rehace(it, li), e.message);
 }
 
@@ -280,10 +283,11 @@ async function alFallar(it, li, e) {
   return avisa(viva(it, li), e.message);
 }
 
-async function save(it, change, li) {
+/** ``rev``: la revisión que la persona tenía a la vista. La de un formulario es la de cuando se abrió, aunque la lista se haya
+ * vuelto a pedir al ingresar otra vez: si no, pisaría sin aviso lo que otra persona guardó en el medio. */
+async function save(it, change, li, rev = revDe(it)) {
   li.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-  const prev = latestFix(it);
-  const body = { item: it.id, expectedRev: prev ? prev.rev : 0, before: snapshot(it), ...change };
+  const body = { item: it.id, expectedRev: rev, before: snapshot(it), ...change };
   try {
     const res = await postOnceMore(() => api('corrections', { method: 'POST', body }));
     state.latest.set(it.id, { ...res, item: it.id });
@@ -381,8 +385,9 @@ function openEditor(it, li) {
     if (!r.elegidos.length) { err.textContent = 'Agregue al menos un lugar, o use «Nacional / sin lugar».'; return; }
     if (r.elegidos.join() !== elegidos.join()) { find.value = ''; pon(r.elegidos); }
     if (r.quedan.length) { err.textContent = `Se agregó lo que eligió, y la lista todavía tiene ${r.quedan.map(placeName).join('; ')}. Quítelo con × si está mal, y guarde otra vez.`; return; }
-    await save(it, { action: 'set', places: elegidos, note: form.querySelector('.note').value }, form.closest('.gc-item'));
+    await save(it, { action: 'set', places: elegidos, note: form.querySelector('.note').value }, form.closest('.gc-item'), form.rev);
   });
+  form.rev = revDe(it);
   state.editores.set(it.id, form);
   dibuja();
   li.append(form);
