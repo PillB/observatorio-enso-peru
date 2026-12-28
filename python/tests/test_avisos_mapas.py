@@ -69,7 +69,7 @@ class _Prev:
 
 def _run(table, get, messages=(), prev=None, now=NOW, before=None):
     rows, log = SF.alerts(list(messages), now, table, before), O.EventLog()
-    I.apply(rows, get, O._new_on_maps(table, now, prev or _Prev(), log))
+    I.apply(rows, get, O._new_on_maps(table, now, prev or _Prev(), log), now)
     return rows, log
 
 
@@ -219,7 +219,7 @@ def _unreadable(part: str, *served):
     return lambda url: b"<ServiceExceptionReport/>" if part in url else good(url)
 
 
-@pytest.mark.parametrize("part", ["qry:535_2", "propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,geom"])
+@pytest.mark.parametrize("part", ["qry:535_2", "propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,pub,geom"])
 def test_a_map_or_a_drawing_that_cannot_be_read_does_not_take_the_warning_or_its_places_away(part):
     maps = _maps(535, 26, 3)
     first, _ = _run(_last_night(), _server(maps))
@@ -278,7 +278,7 @@ def test_the_listed_warnings_are_read_before_looking_for_new_ones():
 def test_a_warning_that_rose_to_red_is_red_even_if_a_drawing_fails():
     yellow, _ = _run(_last_night(), _server(_maps(535, 26, 3, like=528)))
     SF.places_from_zones(yellow, NOW)
-    rows, _ = _run(_last_night(), _unreadable("qry:535_2_2026&propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,geom",
+    rows, _ = _run(_last_night(), _unreadable("qry:535_2_2026&propertyName=nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen,pub,geom",
                                               _maps(535, 26, 3)), prev=_Prev(_feed(*yellow)))
     red = _new(rows)[535]
     assert red["severity"]["label"] == "Rojo" and "levelConflict" not in red
@@ -379,7 +379,7 @@ def test_the_run_adds_them_to_the_feed_before_giving_places_and_levels():
     O.zone_levels(feed, fetcher, log, O._new_on_maps(_last_night(), NOW, _Prev(), log))
     assert set(_new(feed["groups"][0]["items"])) == {535}
     run = inspect.getsource(O)
-    assert "zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log))" in run
+    assert "zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log), feed_now)" in run
 
 
 def test_in_january_the_numbers_start_again():
