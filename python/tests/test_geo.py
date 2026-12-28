@@ -79,16 +79,43 @@ def test_reported_misplacements(title, codes):
      ["1504", "150701"]),
     ("En Lima ya se limpiaron los ríos Chillón, Rímac y Lurín", ["1501"]),
     ("Defensa Civil inspeccionó puentes sobre los ríos Chamán, Jequetepeque, Chicama, Moche, Virú y Chao", ["13"]),
+    # El Santa baja por Áncash y desemboca en el límite con La Libertad: vale por los dos.
+    ("Inspeccionan puentes de La Libertad sobre los ríos Moche, Virú, Chao y Santa", ["13", "02"]),
     # … y ubican la nota en su departamento, como «el río Piura».
     ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
+    ("DESBORDE DE LOS RÍOS RÍMAC Y LURÍN", ["15"]),
     ("Ríos Chira y Tumbes superan umbrales rojos de caudal", ["20", "24"]),
     ("Los ríos Chillón, Rímac y Lurín superaron los valores normales", ["15"]),
     # «a 72 km al O de Chimbote, Santa – Áncash»: todos son la referencia, y no el lugar del sismo.
     ("Sismo de magnitud 3.6: referencia 72 km al O de Chimbote, Santa - Áncash", ["02"]),
     ("Epicentro(Mar) Referencia72 km al O de Chimbote, Santa – ÁncashProfundidad 41 km", ["02"]),
+    # La provincia de la referencia se conserva si lo más preciso queda en otra…
+    ("Temblor en Lima: IGP reporta sismo de 4.5 a 25 km al oeste de Mala, Cañete", ["1501", "1505"]),
+    ("Sismo de 5 a 40 km al oeste de Atico, Caravelí. Se sintió en Camaná", ["0403", "0402"]),
+    # … y no si solo da la distancia.
+    ("Choque en Huaral, a 80 km de Lima", ["1506"]),
+    ("Temblor en Camaná: sismo de 4.5 a 71 km al sur de Camaná, Arequipa", ["0402"]),
+    # «Los distritos al norte de Lima Metropolitana» están en ella: no es una distancia.
+    ("En Canta, sierra de Lima, se registran lluvias. Es probable que se desplacen hacia los distritos ubicados al norte de"
+     " Lima Metropolitana.", ["1504", "1501"]),
     # El distrito Villa El Salvador no es el país.
     ("Presentan puntos críticos en Lima Metropolitana, como Ate y Villa El Salvador", ["150103", "150142"]),
     ("Terremoto en El Salvador deja daños en San Miguel", []),
+    # La distancia vale para toda la lista, y «Lima» no estaba entre los lugares ya elegidos.
+    ("Mar caliente frente a Piura, Lima e Ica", ["20", "15", "11"]),
+    ("Sismo de 5.2 a 40 km al oeste del Callao, Lima. Se sintió en Ica y Áncash", ["15", "11", "02", "07"]),
+    ("Sismo de 5.2 a 40 km al oeste de Lima. Se sintió en Ica y Áncash", ["15", "11", "02"]),
+    # Tras un distrito de la capital, «Lima» sigue siendo su provincia, y apoya a los otros.
+    ("Accidente en Chorrillos, Lima: hay heridos de Miraflores", ["150108", "150122"]),
+    ("Garúa en Chaclacayo, Lima. Las lluvias llegaron a Miraflores, San Luis y Surco", ["150107", "150122", "150134", "150140"]),
+    ("Incendio en Surco, Lima", ["150140"]),
+    # Si la nota dice el departamento, el «Lima» a secas del resto es el mismo lugar.
+    ("Entregan ropa en la sierra de Lima. La subprefectura de Lima acompañó la entrega", ["15"]),
+    ("La gobernadora regional de Lima inauguró una obra en Huaral", ["1506"]),
+    # «Grau» puede ser una persona, aunque después se nombre Apurímac.
+    ("Libro sobre Grau se presenta en Apurímac", ["03"]),
+    ("Piden la carretera hacia Grau y Cotabambas", ["0307", "0305"]),
+    ("Lluvias en Rioja, región San Martín", ["2208"]),
     # La provincia, como antes.
     ("Lluvia ligera en Lima", ["1501"]),
     ("Lluvia ligera en Lima metropolitana", ["1501"]),

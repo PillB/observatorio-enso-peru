@@ -214,7 +214,7 @@
   "python/enso/freshness.py::build": 81,
   "python/enso/freshness.py::log_late": 15,
   "python/enso/geo.py::Gazetteer.__init__": 20,
-  "python/enso/geo.py::Gazetteer._matches": 95,
+  "python/enso/geo.py::Gazetteer._matches": 87,
   "python/enso/geo.py::Gazetteer._part_of_longer_name": 13,
   "python/enso/geo.py::Gazetteer._resolve": 12,
   "python/enso/geo.py::Gazetteer.find": 11,
