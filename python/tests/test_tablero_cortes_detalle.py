@@ -98,6 +98,47 @@ def test_las_horas_seguidas_son_las_que_calculo_el_flujo_que_escribe_la_tabla():
     assert any(float(f["horas_seguidas"]) > float(f["horas"]) for f in filas.values() if f["horas"]), "la tabla trae tramos unidos"
 
 
+def _zona(ahora: str, registro: dict[str, tuple[str, str]], *tramos: tuple) -> dict[str, float]:
+    """Las horas seguidas de unos tramos (código, desde, hasta, cambios) del 28 de diciembre, hora de Lima."""
+    base = {"empresa": "E", "ubigeo": "180303", "distrito": "Pacocha", "motivo": "x", "conexiones": "", "direccion": "CALLE 1"}
+    filas = {k: {**base, "codigo": k, "inicio": f"2026-12-28 {a}", "retorno_previsto": b if " " in b else f"2026-12-28 {b}", **mas} for k, a, b, mas in tramos}
+    hora = {k: {"inicio": f"2026-12-28T{a}:00-05:00", "fin": f"2026-12-28T{b}:00-05:00"} for k, (a, b) in registro.items()}
+    return detalle.seguidas(filas, hora, desde_iso(f"2026-12-28T{ahora}:00-05:00"))
+
+
+LARGO, SIGUE = ("A", "05:00", "2027-01-04 12:00", {}), ("B", "13:00", "18:00", {})
+
+
+def test_un_corte_que_termino_antes_no_se_une_al_que_empieza_despues():
+    """La tabla da A hasta el 4 de enero; terminó a las 8:00, según el registro, o ya no figura en él. B dura 5 horas, no 13."""
+    assert _zona("14:00", {"A": ("05:00", "08:00"), "B": ("13:00", "18:00")}, LARGO, SIGUE) == {"A": 3, "B": 5}
+    assert _zona("14:00", {"B": ("13:00", "18:00")}, LARGO, SIGUE)["B"] == 5
+
+
+@pytest.mark.parametrize("empieza, seguidas", [("09:00", 9), ("09:01", 4)])
+def test_una_hora_con_agua_no_corta_el_corte_y_mas_de_una_si(empieza, seguidas):
+    dura = _zona("04:00", {}, ("A", "04:00", "08:00", {}), ("B", empieza, "13:00", {}))
+    assert dura["A"] == seguidas
+
+
+@pytest.mark.parametrize("otra", [{"empresa": "F"}, {"distrito": "Ilo"}, {"ubigeo": "180301"}, {"direccion": "CALLE 2"}])
+def test_dos_tramos_de_otra_empresa_u_otro_lugar_no_se_unen(otra):
+    assert _zona("04:00", {}, ("A", "04:00", "08:00", {}), ("B", "08:00", "13:00", otra)) == {"A": 4, "B": 5}
+
+
+def test_el_registro_recuerda_a_que_hora_termino_un_corte_viejo():
+    """El 079178 empezó el 15: si termina el 24 a las 10:30, la corrida siguiente todavía lo sabe; pasados tres días, ya no."""
+    estado = {}
+    ctx = _ctx(AGUA, estado=estado)
+    ext_sunass.cortes_de_agua(ctx)
+    estado["sunass"]["cortes"]["079178"]["fin"] = "2026-12-24T15:30:00Z"
+    for ahora, sabe in (("2026-12-24T16:00:00Z", True), ("2026-12-27T16:00:00Z", False)):
+        ctx = _ctx(AGUA, ahora, estado=estado)
+        ctx.estado["sunass"]["completa"] = ahora
+        ext_sunass.cortes_de_agua(ctx)
+        assert ("079178" in estado["sunass"]["cortes"]) is sabe
+
+
 def _pacocha(**registro):
     """Los dos cortes de Pacocha (Ilo) del 28 de diciembre de 2026, tal como estaban en la tabla, con lo que da el registro."""
     base = {"empresa": "EPS ILO", "ubigeo": "180303", "distrito": "Pacocha", "motivo": "Fuga en conexión", "conexiones": "500",

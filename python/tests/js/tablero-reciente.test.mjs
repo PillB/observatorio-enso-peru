@@ -61,6 +61,13 @@ test('la cinta vacía solo dice «sin rojos» si no falta lo que estaba en rojo'
   assert.match(dice({ interno: null, prospectiva: null, externo: null }).rotulo, /^Sin dato/);
 });
 
+test('un hecho en rojo que dejó de llegar también cuenta, aunque su conteo sea cero o no esté; uno que no era rojo, no', () => {
+  const calla = (x) => { const d = docs({ ...x, estado: 'atrasado', motivo: 'x' }); return sinRojos(afuera(d, AHORA), d.externo, AHORA).rotulo; };
+  assert.match(calla(gas('04', 'Arequipa', '2026-12-24T05:00:00Z')), /^Sin dato nuevo/);
+  assert.match(calla(i('tramo:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin dato nuevo/);
+  assert.match(calla(i('via-demora:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin avisos ni eventos en rojo/);
+});
+
 test('si solo queda información antigua, la fila lo dice y no la muestra como de hoy', () => {
   const f = fila(docs(OCTUBRE), 'social');
   assert.deepEqual([f.chip, f.palabra, f.lista.length], ['atrasado', 'Antiguo', 0]);

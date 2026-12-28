@@ -24,7 +24,7 @@ from .ext_base import LIMA, PERU, UTC, Fuente, FuenteCaida, ambito, desde_iso, h
 
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-agua/cortes_sunass.csv"
 CLAVE = "cortes-agua.csv"
-_COLUMNAS = {"codigo", "ubigeo", "distrito", "direccion", "inicio", "retorno_previsto", "tipo", "causa", "conexiones",
+_COLUMNAS = {"codigo", "ubigeo", "distrito", "direccion", "inicio", "retorno_previsto", "tipo", "causa", "motivo", "conexiones",
              "cifra_dudosa", "horario_dudoso", "empresa", "causa_origen", "horas_seguidas", "densidad"}
 #: Habitantes por km² desde los que un distrito es denso.
 DENSO = 1500
@@ -63,10 +63,10 @@ def color(horas_seguidas: float, densidad: float) -> str:
 
 def _tramo(fila: dict, corte: Optional[dict], ahora: datetime) -> dict:
     """Desde y hasta cuándo falta el agua según el registro o, si el corte ya no está en él, según la tabla. Uno que la tabla
-    da por abierto y el registro no trae ya terminó."""
+    da por abierto y el registro no trae se anuló o terminó hace días: dura cero y no se une a otro."""
     desde, hasta = (desde_iso(corte[k]) for k in ("inicio", "fin")) if corte else (_hora(fila[k]) for k in ("inicio", "retorno_previsto"))
     if not corte and desde < ahora < hasta:
-        hasta = ahora
+        hasta = desde
     return {"desde": desde, "hasta": hasta, "lugar": re.sub(r"[^a-z0-9]", "", fold(fila["direccion"]).lower()),
             "igual": fila["conexiones"] and (fila["conexiones"], fila["motivo"])}
 
@@ -99,12 +99,12 @@ def _creible(t: dict) -> bool:
     return t["hasta"] > t["desde"]
 
 
-def seguidas(filas: dict[str, dict], en_curso: dict[str, dict], ahora: datetime) -> dict[str, float]:
-    """Código → horas seguidas sin agua en su zona. Una hora de la tabla que no se lee deja sin color a ese corte, no a los demás."""
+def seguidas(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime) -> dict[str, float]:
+    """Código → horas seguidas sin agua en su zona. ``registro``: todos sus cortes, también los que ya terminaron. Una hora de la tabla que no se lee deja sin color a ese corte, no a los demás."""
     zonas: dict[tuple, dict[str, dict]] = {}
     for codigo, f in filas.items():
         try:
-            t = _tramo(f, en_curso.get(codigo), ahora)
+            t = _tramo(f, registro.get(codigo), ahora)
         except FuenteCaida:
             continue
         if _creible(t):

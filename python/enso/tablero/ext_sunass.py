@@ -163,8 +163,9 @@ def _cortes(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     desde = iso(ctx.ahora - timedelta(days=DIAS_CORTOS))
     # Uno reciente que ya no figura fue anulado; uno viejo se conserva hasta la hora en que prevé terminar.
     todos = {k: c for k, c in guardado["cortes"].items() if c["inicio"] < desde} | recientes
-    abiertos = {k: c for k, c in todos.items() if c["fin"] > iso(ctx.ahora)}
-    ctx.estado["sunass"] = {"completa": guardado["completa"], "cortes": abiertos}
+    # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa.
+    vigentes = {k: c for k, c in todos.items() if c["fin"] > desde}
+    ctx.estado["sunass"] = {"completa": guardado["completa"], "cortes": vigentes}
     return todos, dichos
 
 
@@ -213,7 +214,7 @@ def cortes_de_agua(ctx: Contexto) -> Lectura:
     for d in departamentos():
         out += _de_departamento(d, cortes, hasta, tarde)
     if not tarde:
-        ctx.capas["sunass"] = en_curso, hasta
+        ctx.capas["sunass"] = en_curso, hasta, todos
     return Lectura(out, hasta, None, tarde or "Según la hora de reposición que prevé cada empresa, sin confirmar", dichos)
 
 
@@ -234,9 +235,9 @@ def _anunciados(ctx: Contexto, fichas: dict[str, dict], hasta: datetime, duran: 
 
 
 def uno_por_uno(ctx: Contexto) -> Lectura:
-    en_curso, hasta = de_esta_corrida(ctx, "sunass", "el registro de cortes")
+    en_curso, hasta, todos = de_esta_corrida(ctx, "sunass", "el registro de cortes")
     fichas, dichos = _fichas(ctx)
-    duran = detalle.seguidas(fichas, en_curso, ctx.ahora)
+    duran = detalle.seguidas(fichas, todos, ctx.ahora)
     cortes = [detalle.agrega(_uno(k, c), c, fichas.get(k), duran) for k, c in sorted(en_curso.items())]
     futuros, fallas = _anunciados(ctx, fichas, hasta, duran)
     return Lectura([*cortes, *futuros], hasta, detalle="La hora es la de inicio del corte", avisos=[*dichos, *fallas])
