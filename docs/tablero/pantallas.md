@@ -9,6 +9,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 | Cómo amaneció | `#/amanecio` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
 | Detalle | `#/detalle/<tema>` | Una subpestaña por tema: diez de afuera, seis de adentro y dos para decidir |
+| Indicadores | `#/indicadores` | Todo lo que se lee, por clase: alertas, riesgos, desempeño y métricas. Cada fila abre su ventana y enlaza su página |
 | Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
 
 Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
@@ -39,6 +40,16 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 * **En el teléfono** cada casilla de la tabla de lluvia lleva su día, cuatro por renglón: arriba, hoy a día 3; abajo, días 4 a 7. «No cuadra» va antes que «Afuera», también para el teclado y el lector de pantalla. En «Detalle», los temas van en tres renglones que se desplazan a los lados y, al elegir uno, la página baja hasta su título.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
 
+## Indicadores
+
+Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (`lecturas.js`); no calcula ningún nivel.
+
+* **Clase.** *Alerta*: un aviso o estado de una institución. *Riesgo (KRI)*: un conteo, un modelo o un criterio propio que puede empeorar. *Desempeño (KPI)*: lo propio y qué tan al día llegan los datos. *Métrica*: cada medida, sin juzgarla.
+* **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene una línea para la proyección con satélite y otra para la del radar. La del radar dice «Todavía no hay predicción con radar» hasta que exista: el número del satélite no se muestra ahí.
+* **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
+* **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
+* **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte de afuera», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
+
 ## Modo sala
 
 Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera, también lo que no tiene dato o dejó de actualizarse («Otros 5 temas: 1 en rojo, 4 sin dato»). Un estado oficial sin color, como el del ENFEN, se nombra ahí con su texto y, si es viejo, se dice («ENFEN: Alerta de El Niño Costero, sin actualizar»). Además van dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`; «Ver las 24 zonas» dice de cuántas. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
@@ -53,7 +64,7 @@ Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «D
 
 ## En papel
 
-«Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» sale solo ese detalle. Van todos los temas en su orden de siempre, aunque la persona haya acomodado su pantalla. Cada hoja lleva su frase, la fecha completa, el corte y las fuentes al día, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.
+«Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» o «Indicadores» sale solo esa página. Van todos los temas en su orden de siempre, aunque la persona haya acomodado su pantalla. Cada hoja lleva su frase, la fecha completa, el corte y las fuentes al día, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.
 
 ## Accesibilidad
 
