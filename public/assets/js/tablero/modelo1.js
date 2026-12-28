@@ -148,6 +148,9 @@ function soloConteo(lista) {
   return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${nombreDe(i)}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, boletin: deBoletin(i), modelo: i.clase === 'modelo', de: i };
 }
 
+/** Los estados que una institución nombra sin darles color, como el del ENFEN: ninguna cuenta de niveles los ve. */
+export const sinColor = (lista) => lista.filter((i) => i.nivel?.texto && i.rango === null);
+
 const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** El indicador de un nivel que ya no llega, si es de un solo lugar: solo entonces su cifra es la de ese nivel. */
@@ -160,7 +163,7 @@ function sinVigente(todos, ahora) {
   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
   const antes = ultimoNivel(todos, ahora);
   if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores) };
-  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
+  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: sinColor([i]).length ? `Decía: ${i.nivel.texto}` : i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
 }
 

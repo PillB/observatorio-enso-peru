@@ -26,6 +26,7 @@ from test_tablero_pantallas import (  # noqa: F401
     abre,
     sitio,
 )
+from test_tablero_vivo import CHICAS, _en_sala
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -523,6 +524,26 @@ def test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre(abre):  # noqa: F
     expect(page.locator("[data-seccion='afuera'] .tb-otros")).to_contain_text("Otros 5 temas")
     page.click("[data-sala]")
     assert page.locator(".tb-plegada").count() == 2
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("estado", ["vigente", "atrasado"])
+def test_en_un_dia_real_la_sala_nombra_el_estado_del_enfen_aunque_no_entre_su_fila(abre, request, dia_real, letra, estado):  # noqa: F811
+    """El 24-12-2026 el televisor decía «Otros 5 temas: 2 sin dato» con una «Alerta de El Niño Costero» vigente: no tiene color y
+    ninguna cuenta la veía."""
+    dia = copy.deepcopy(dia_real)
+    enfen = next(i for i in dia["externo"]["indicadores"] if i["dimension"] == "enfen")
+    enfen["estado"] = estado
+    page, _ = abre(dia, ancho=1920, alto=1080, nav=request.getfixturevalue(letra))
+    _pon(page, _vista(orden={"amanecio": ["adentro", "nocuadra", "afuera"], "temas": ["enfen", "agua"]}, plegadas=["nocuadra"], ocultos={"temas": {"salud": 2, "social": 2}}))
+    _en_sala(page)
+    assert "enfen" not in page.evaluate(FILAS), "si su fila entra, esta prueba no mide la línea"
+    linea = page.locator("[data-seccion='afuera'] .tb-otros")
+    expect(linea).to_contain_text(f"ENFEN: {enfen['nivel']['texto']}{', sin actualizar' if estado == 'atrasado' else ''}. Otros 4 temas: ")
+    assert page.evaluate(CHICAS) == []
+    page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
+    assert page.evaluate(DESBORDES) == []
 
 
 @pytest.mark.browser

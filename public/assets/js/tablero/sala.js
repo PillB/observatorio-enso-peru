@@ -3,7 +3,7 @@
 // avisa 15 minutos antes de que venza la sesión para que alguien ingrese de nuevo antes de la reunión. Como nadie lo toca,
 // vuelve solo: tras un corte de luz, si quedó en pausa o si alguien dejó una ventana abierta.
 import { PALABRA } from './cifras.js';
-import { rangoDe } from './modelo1.js';
+import { rangoDe, sinColor } from './modelo1.js';
 import { reloj as horaDe } from './tiempo.js';
 
 export const CADA_PANTALLA = 30e3;
@@ -33,14 +33,22 @@ function advierte(f) {
   return f.antes?.rango ? `sin actualizar desde ${enNivel(f.antes.rango)}` : 'sin actualizar';
 }
 
-/** Lo que no entró, sin esconder un nivel ni un hueco: «Otros 5 temas: 1 en rojo, 4 sin dato». `filas` viene ordenada. */
-export function otros(filas) {
-  if (!filas.length) return '';
+/** «ENFEN: Alerta de El Niño Costero». No tiene color, así que ninguna cuenta de niveles lo diría. */
+const estados = (f) => sinColor(f.lista).map((i) => `${f.titulo}: ${i.nivel.texto}${i.estado === 'vigente' ? '' : ', sin actualizar'}`);
+/** ¿De la fila no hay nada más que decir que su estado? Si otra fuente le da un nivel o le falta, también se cuenta. */
+const soloEstado = (f) => sinColor(f.lista).length > 0 && !rangoDe(f) && !f.antes?.rango && f.chip !== 'sin_dato';
+
+function cuentan(filas) {
+  if (!filas.length) return [];
   const cuenta = new Map();
   for (const dice of filas.map(advierte).filter(Boolean)) cuenta.set(dice, (cuenta.get(dice) || 0) + 1);
   const quienes = filas.length === 1 ? 'Otro tema' : `Otros ${filas.length} temas`;
-  return `${quienes}: ${[...cuenta].map(([dice, n]) => `${n} ${dice}`).join(', ') || 'ninguno en aviso'}`;
+  return [`${quienes}: ${[...cuenta].map(([dice, n]) => `${n} ${dice}`).join(', ') || 'ninguno en aviso'}`];
 }
+
+/** Lo que no entró, sin esconder un estado, un nivel ni un hueco: «ENFEN: Alerta de El Niño Costero. Otros 4 temas: 1 en rojo, 2
+ * sin dato». `filas` viene ordenada. */
+export const otros = (filas) => [...filas.flatMap(estados), ...cuentan(filas.filter((f) => !soloEstado(f)))].join('. ');
 
 /** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. */
 export function paraSala(v) {

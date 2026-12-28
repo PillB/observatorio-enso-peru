@@ -358,6 +358,12 @@ test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»
   assert.deepEqual([fila.chip, fila.palabra, fila.texto, fila.cifra], ['conteo', 'Estado', 'Alerta de El Niño costero', '']);
 });
 
+test('un estado oficial sin color que dejó de llegar dice cuál era, y no solo que está atrasado', () => {
+  const e = { ...structuredClone(PLANTILLA), id: 'enfen-estado:PE', dimension: 'enfen', nombre: 'Alerta de El Niño Costero (comunicado N.° 22-2026)', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: null, denominador: null, unidad: 'estado', anterior: null, estado: 'atrasado', motivo: 'El último comunicado leído tiene más de 20 días', nivel: { rango: null, texto: 'Alerta de El Niño Costero', escala: 'ENFEN', original: 'Alerta de El Niño Costero' } };
+  const fila = afuera(conDocs((d) => { d.externo.indicadores = [e]; }), AHORA).find((f) => f.id === 'enfen');
+  assert.deepEqual([fila.chip, fila.texto, fila.hora], ['atrasado', 'Decía: Alerta de El Niño Costero', e.datosHasta]);
+});
+
 test('una medida vence al terminar su día en Lima', () => {
   const m = DOCS.interno.registros.find((r) => r.tipo === 'medida');
   const con = (t) => medidas({ registros: [{ ...m, vence: '2027-01-04', estado: 'pendiente' }] }, Date.parse(t))[0].vencida;
