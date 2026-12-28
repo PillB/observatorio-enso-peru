@@ -272,8 +272,13 @@ def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remo
                            check=True).stdout.split()
     assert pc.HEARTBEAT in files and ("index.json" in files) is answers
     # Todo lo que se ve en GitHub: cada archivo de la rama y el autor, la fecha y el mensaje de cada commit.
-    seen = subprocess.run([*git, "log", "-p", "--text", "--format=fuller", pc.BRANCH], capture_output=True,
-                          check=True).stdout.decode("utf-8", "replace")
+    # Sin «--no-textconv», Git para Windows pasa cada PDF por pdftotext, que a veces no termina (dos corridas del
+    # 28-12-2026) y no muestra los bytes. Aquí todo equipo tiene un conversor, y falla si se usa.
+    attrs = home / "conversor.attrs"
+    attrs.write_text("*.pdf diff=conversor\n", encoding="utf-8")
+    git += ["-c", f"core.attributesFile={attrs.as_posix()}", "-c", "diff.conversor.textconv=no-se-usa"]
+    seen = subprocess.run([*git, "log", "-p", "--text", "--no-textconv", "--format=fuller", pc.BRANCH],
+                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
     # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
     assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
         "tz", "contract", "runner", "kit", "os", "python", "git", "consecutive_failures", "token_expires_at"}
