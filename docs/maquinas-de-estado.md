@@ -600,7 +600,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
 - **Al cambiar de versión, el orden de la vista puede cambiar.** Desde el 28 de diciembre de 2026 la página ya no sube
-  al principio: la persona sigue delante del mismo título, aunque la versión B lo ponga a otra altura (T218).
+  al principio: la persona sigue delante del mismo título, aunque la versión B lo ponga a otra altura (T268).
 
 ## Cuatro revisiones adversarias
 
