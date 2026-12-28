@@ -735,3 +735,30 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
 });
+
+// --- Lo de afuera de verdad con lo interno de ejemplo ---------------------------------------------------------------
+
+test('un hecho inventado no entra entre los avisos de verdad, y las agencias inventadas no los ordenan', () => {
+  const d = copia();
+  d.externo.demo = false;
+  const hecho = d.interno.registros.find((r) => r.tipo === 'registro_externo');
+  const esta = (docs) => afuera(docs, AHORA).some((f) => f.lista.some((i) => i.id === hecho.id));
+  assert.equal(esta(d), false);
+  assert.equal(esta(copia()), true, 'si todo es de ejemplo, sí');
+  assert.equal(esta({ ...d, interno: { ...d.interno, demo: false } }), true, 'si todo es de verdad, también');
+
+  const orden = (docs) => afuera(docs, AHORA).map((f) => f.lista.map((i) => i.id));
+  const provincia = (codigo) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${codigo}`, ambito: { nivel: 'provincia', codigo, nombre: codigo } });
+  d.externo.indicadores = [provincia('0401'), provincia('2001')]; // Piura (20) tiene agencias de ejemplo; Arequipa (04), no
+  assert.deepEqual(orden(d), orden({ ...d, interno: null }));
+  assert.notDeepEqual(orden(d), orden({ ...d, interno: { ...d.interno, demo: false } }));
+});
+
+test('la pantalla marca lo inventado y no lo de verdad', () => {
+  const d = copia();
+  const arma = (demo) => String(pantalla1({ filas: afuera(d, AHORA), bloques: adentro(d.interno, AHORA), contraste: { lineas: [], cuadran: 0, faltan: 0 }, proximo: null, demo }, AHORA));
+  const marcados = (demo) => arma(demo).split('<section').slice(1).filter((x) => x.includes('Datos de ejemplo')).map((x) => /<h2[^>]*>([^<]+)/.exec(x)[1]);
+  assert.deepEqual(marcados({ externo: false, interno: true }), ['No cuadra', 'Adentro']);
+  assert.deepEqual(marcados({ externo: false, interno: false }), []);
+  assert.deepEqual(marcados({ externo: true, interno: false }), ['Afuera', 'No cuadra']);
+});

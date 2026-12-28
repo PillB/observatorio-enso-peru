@@ -3,7 +3,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { PALABRA, cifra } from './modelo1.js';
 import { mirar } from './mirar.js';
-import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { chip, chipResultado, ejemplo, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
@@ -38,13 +38,11 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
-const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
-
 export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
       <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
-    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
+    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span>${ejemplo(demo.interno || demo.externo)}</header>${centro(contraste, ahora)}</section>
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
     <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>

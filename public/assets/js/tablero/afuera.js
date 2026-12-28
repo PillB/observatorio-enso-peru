@@ -46,10 +46,14 @@ function aMano(r, ahora) {
   };
 }
 
-/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. */
-export function indicadores({ externo, interno }, ahora) {
+/** ¿Lo interno es de ejemplo y lo de afuera es de verdad? Entonces no se mezclan sin decirlo. */
+export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.demo && externo && !externo.demo);
+
+/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Un hecho inventado no entra entre los de verdad. */
+export function indicadores(docs, ahora) {
+  const { externo, interno } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
-  const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
+  const manuales = (soloInternoDeEjemplo(docs) ? [] : interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
   return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
 }
 

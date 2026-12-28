@@ -243,7 +243,7 @@ def prospectiva(_los_tres_tracks, tmp_path_factory) -> dict:
         corrida.p[1, pro.pro_ecmwf.UMBRALES.index(umbral), fila, columna] = p
     carpeta = tmp_path_factory.mktemp("ecmwf")
     pro.pro_archivo.guardar(carpeta, corrida)
-    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro._senamhi(), True, [])
+    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro._senamhi(), False, [])
 
 
 @pytest.fixture(scope="module")
@@ -252,12 +252,12 @@ def externo_con_caida(_los_tres_tracks, tmp_path_factory) -> dict:
     carpeta = tmp_path_factory.mktemp("capturas") / "externo"
     shutil.copytree(CAPTURAS, carpeta)
     (carpeta / "quebradas.json.gz").unlink()
-    return _arma_externo(carpeta, carpeta.parent / "externo.json", "--modo", "demo")
+    return _arma_externo(carpeta, carpeta.parent / "externo.json")
 
 
 @pytest.fixture
 def tablero_b(externo_con_caida, prospectiva, pagina):
-    """El servidor en modo de ejemplo con todo cargado, y la jefatura mirando."""
+    """Lo interno de ejemplo y lo de los robots de verdad, como está el sitio, y la jefatura mirando."""
     reloj = _z(max(externo_con_caida["generadoEn"], prospectiva["generadoEn"]), minutes=5)
     for base in _con_servidor(reloj, "demo"):
         _carga(pagina.context, base, _z(reloj, minutes=-5))
@@ -279,8 +279,14 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
     # El registro de hace 13 horas sigue a la vista, como vencido.
     page.click("[data-bloque='continuidad']")
     assert "DEMO-03: último hace 13 h; el plazo es de 12 h" in page.locator("#detalle").inner_text()
-    page.keyboard.press("Escape")
-    assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Datos de ejemplo"
+
+
+def test_solo_lo_interno_dice_que_es_de_ejemplo(tablero_b):
+    page = tablero_b
+    assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Lo interno es de ejemplo"
+    marcados = page.locator("[data-pantalla='1'] .tb-panel", has=page.locator(".tb-ejemplo")).locator("h2").all_inner_texts()
+    assert marcados == ["No cuadra", "Adentro"], "«Afuera» es de verdad y no lleva la marca"
+    assert "cuadra" not in page.locator(".tb-cab h1").inner_text(), "el titular no anuncia lo que se comparó con agencias inventadas"
 
 
 def test_lo_que_viene_llega_con_su_corrida_su_ventana_y_su_capacidad(tablero_b):

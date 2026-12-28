@@ -81,12 +81,10 @@ jobs:
         id: externo
         working-directory: python
         timeout-minutes: 6
-        env:
-          MODO: ${{ vars.TABLERO_MODO || 'demo' }}
         run: |
           set +e
           python -m enso.tablero.externo --out "$RUNNER_TEMP/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" \
-            --lento "$RUNNER_TEMP/tablero-lento.json" --modo "$MODO" | tee -a "$GITHUB_STEP_SUMMARY"
+            --lento "$RUNNER_TEMP/tablero-lento.json" | tee -a "$GITHUB_STEP_SUMMARY"
           salida=${PIPESTATUS[0]}
           echo "salida=$salida" >> "$GITHUB_OUTPUT"
           [ "$salida" -le 1 ]

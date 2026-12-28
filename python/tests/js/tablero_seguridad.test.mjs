@@ -8,7 +8,7 @@ import { validarDocumento } from '../../../functions/_lib/tablero-documento.js';
 import { columnas } from '../../../functions/_lib/tablero-registros.js';
 import { handle } from '../../../functions/_lib/tablero.js';
 import { FakeD1 } from './fake-d1.mjs';
-import { conSedes, deTipo, editable, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, lote, ORIGEN, pedir } from './tablero_ayuda.mjs';
+import { conSedes, deTipo, editable, deRobot, entorno, entrar, filas, guardar, hace, ingestar, lote, ORIGEN, pedir } from './tablero_ayuda.mjs';
 
 let env;
 beforeEach(async () => { env = await entorno(); });
@@ -163,7 +163,7 @@ describe('Cloudflare Access', () => {
   });
 
   it('el robot y la salud no pasan por Access: tienen su propia puerta', async () => {
-    assert.equal((await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(1) })).status, 201);
+    assert.equal((await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: hace(1) })).status, 201);
     assert.equal((await con('', 'salud')).status, 200);
   });
 
@@ -210,7 +210,7 @@ describe('borrado de salud, respaldo y mudanza', () => {
     await salud('15', '2027-04-09T12:00:00Z');
     const g = await conSedes(env);
     await guardar(env, g, 'continuidad', editable(deTipo('continuidad')[0], '2027-01-01T12:00:00Z'));
-    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: '2027-04-10T12:00:00Z' });
+    await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: '2027-04-10T12:00:00Z' });
     for (const t of ['registros_salud', 'vigentes']) {
       assert.deepEqual(filas(env, `SELECT id FROM ${t} WHERE tipo = 'salud_personal' ORDER BY id`).map((f) => f.id), ['salud_personal:14', 'salud_personal:15'], t);
     }

@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import { ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
+import { deRobot, ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
 
 let env;
 beforeEach(async () => { env = await entorno(); });
 afterEach(() => mock.timers.reset());
 
-const doc = (generadoEn, extra = {}) => ({ ...ejemplo('externo'), generadoEn, ...extra });
+const doc = (generadoEn, extra = {}) => ({ ...deRobot('externo'), generadoEn, ...extra });
 const cuantos = () => filas(env, 'SELECT COUNT(*) AS n FROM publicaciones')[0].n;
 
 describe('ingesta', () => {
@@ -28,7 +28,7 @@ describe('ingesta', () => {
 
   it('cada documento lleva su propia cuenta: una prospectiva vieja entra aunque el externo sea nuevo', async () => {
     await ingestar(env, 'externo', doc(hace(0)));
-    assert.equal((await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: hace(6) })).status, 201);
+    assert.equal((await ingestar(env, 'prospectiva', { ...deRobot('prospectiva'), generadoEn: hace(6) })).status, 201);
   });
 
   it('token errado, ausente o a medias: 401 igual para todos, sin tocar la base', async () => {
@@ -63,7 +63,7 @@ describe('ingesta', () => {
     assert.equal((await ingestar(env, 'externo', bueno, { hash: '' })).status, 400);
     assert.equal((await ingestar(env, 'externo', null, { texto: '{"schema":' })).status, 400);
     assert.equal((await ingestar(env, 'externo', null, { texto: 'null' })).status, 400);
-    assert.equal((await ingestar(env, 'externo', ejemplo('prospectiva'))).status, 400);
+    assert.equal((await ingestar(env, 'externo', deRobot('prospectiva'))).status, 400);
     assert.equal((await ingestar(env, 'externo', ejemplo('interno'))).status, 400);
     for (const g of ['2026-13-01T00:00:00Z', '2026-12-24', null, '2026-12-24T10:00:00-05:00']) {
       assert.equal((await ingestar(env, 'externo', doc(g))).status, 400, String(g));
@@ -94,7 +94,7 @@ describe('ingesta', () => {
   });
 
   it('una prospectiva sin corridas no entra; una con todos los modelos caídos sí', async () => {
-    const p = { ...ejemplo('prospectiva'), generadoEn: hace(1) };
+    const p = { ...deRobot('prospectiva'), generadoEn: hace(1) };
     assert.equal((await ingestar(env, 'prospectiva', { ...p, corridas: [] })).status, 400);
     assert.equal((await ingestar(env, 'prospectiva', { ...p, pronosticos: [{ ...p.pronosticos[0], nivel: { rango: 4 } }] })).status, 400);
     const caidas = p.corridas.map((c) => ({ ...c, estado: 'error' }));
@@ -108,11 +108,15 @@ describe('ingesta', () => {
     assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024) })).status, 201);
   });
 
-  it('lo que dice demo distinto del modo, 409', async () => {
-    for (const demo of [false, undefined, 'true']) assert.equal((await ingestar(env, 'externo', doc(hace(1), { demo }))).status, 409, String(demo));
-    const real = { ...env, TABLERO_MODO: 'real' };
-    assert.equal((await ingestar(real, 'externo', doc(hace(1)))).status, 409);
-    assert.equal((await ingestar(real, 'externo', doc(hace(1), { demo: false }))).status, 201);
+  it('un documento de ejemplo no entra en ningún modo, y uno de verdad entra en los dos', async () => {
+    for (const modo of ['demo', 'real']) {
+      const sitio = await entorno({}, { TABLERO_MODO: modo });
+      for (const tipo of ['externo', 'prospectiva']) {
+        const con = (demo) => ingestar(sitio, tipo, { ...deRobot(tipo), generadoEn: hace(1), demo });
+        for (const demo of [true, undefined, 'false', 0]) assert.equal((await con(demo)).status, 409, `${modo} ${tipo} ${demo}`);
+        assert.equal((await con(false)).status, 201, `${modo} ${tipo}`);
+      }
+    }
   });
 
   it('dos envíos distintos con la misma hora a la vez dejan uno', async () => {
@@ -161,7 +165,7 @@ describe('limpieza', () => {
 
   it('limpiar el externo no toca la prospectiva', async () => {
     mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T05:23:00Z') });
-    for (const g of ['2027-01-01T05:20:00Z', '2027-01-01T05:21:00Z']) await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: g });
+    for (const g of ['2027-01-01T05:20:00Z', '2027-01-01T05:21:00Z']) await ingestar(env, 'prospectiva', { ...deRobot('prospectiva'), generadoEn: g });
     mock.timers.tick(9 * 24 * 3600e3);
     await ingestar(env, 'externo', doc('2027-01-10T05:00:00Z'));
     assert.equal(filas(env, "SELECT COUNT(*) AS n FROM publicaciones WHERE tipo = 'prospectiva'")[0].n, 2);

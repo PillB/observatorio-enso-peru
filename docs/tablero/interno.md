@@ -22,7 +22,7 @@ y nunca repiten lo enviado.
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
-| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros llevan el `demo` del modo del sitio; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
+| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres llevan siempre `demo: false`: son datos públicos y de verdad en cualquier modo. Al guardar el de tormentas se borra el anterior |
 | `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
 | `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 
@@ -47,7 +47,7 @@ Authorization: Bearer <TABLERO_INGESTA_TOKEN>
 X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
 ```
 
-El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no corresponde al modo (409),
+El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no es `false` (409),
 si `generadoEn` no es más nuevo que el último (409), si está más de 2 minutos en el futuro (un reloj adelantado frenaría a
 los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`, o `corridas`, con algo adentro, estados
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
@@ -156,7 +156,7 @@ El margen se acaba si los documentos promedian más de 420 KB. En filas son unas
 ## Puesta en marcha
 
 La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de Seguridad de la Información,
-`TABLERO_MODO` queda en `demo`.
+`TABLERO_MODO` queda en `demo`. El modo es solo de lo interno: lo de afuera y la proyección se muestran como lo que son.
 
 1. **Base.** *Storage & Databases → D1 → Create*, nombre `enso-tablero`. Las tablas se crean solas al primer uso.
 2. **Vínculo.** *Workers & Pages → el proyecto → Settings → Bindings → Add → D1*: nombre `TABLERO_DB`, base `enso-tablero`.

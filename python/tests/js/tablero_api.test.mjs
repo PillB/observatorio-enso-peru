@@ -7,7 +7,7 @@ import { COOKIE as COOKIE_LUGARES, handle as lugares } from '../../../functions/
 import { COOKIE, handle } from '../../../functions/_lib/tablero.js';
 import { FakeD1 } from './fake-d1.mjs';
 import {
-  conSedes, deTipo, editable, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, lote, ORIGEN, pedir, ROLES,
+  conSedes, deTipo, editable, deRobot, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, lote, ORIGEN, pedir, ROLES,
 } from './tablero_ayuda.mjs';
 
 const LIB = new URL('../../../functions/_lib/', import.meta.url);
@@ -204,11 +204,13 @@ describe('modo demostración', () => {
 
   it('lo inventado no aparece cuando el tablero pasa a datos reales, ni al revés', async () => {
     await conSedes(env);
-    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(1) });
+    const enviado = hace(1);
+    await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: enviado });
     const real = { ...env, TABLERO_MODO: 'real' };
     const cookie = await entrar(real, 'lectura');
     const d = await (await pedir(real, 'estado', { cookie })).json();
-    assert.deepEqual([d.externo, d.interno.demo, d.interno.registros], [null, false, []]);
+    assert.deepEqual([d.interno.demo, d.interno.registros], [false, []]);
+    assert.deepEqual([d.externo.demo, d.externo.generadoEn], [false, enviado], 'lo de afuera es de verdad en los dos modos');
     const g = await entrar(real, 'gestion_riesgo');
     const sede = { ...editable(deTipo('sede')[2]), sede: 'X-1' };
     assert.equal((await guardar(real, g, 'sede', sede)).status, 409, 'demo: true en modo real');
@@ -223,7 +225,7 @@ describe('nada sin sesión', () => {
 
   async function sembrar() {
     await conSedes(env);
-    await ingestar(env, 'externo', { ...ejemplo('externo'), generadoEn: hace(2), CANARIO: 'CANARIO' });
+    await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: hace(2), CANARIO: 'CANARIO' });
     const cookie = await entrar(env, 'lectura');
     const db = env.TABLERO_DB.sqlite;
     db.exec(`INSERT INTO registros (demo, tipo, id, rev, corte, autor, confirmaciones, cuerpo, guardado_en)
@@ -339,7 +341,7 @@ describe('sesión', () => {
 describe('estado', () => {
   it('trae los tres documentos y responde 304 mientras nada cambie', async () => {
     const g = await conSedes(env);
-    const externo = { ...ejemplo('externo'), generadoEn: hace(1) };
+    const externo = { ...deRobot('externo'), generadoEn: hace(1) };
     await ingestar(env, 'externo', externo);
     const cookie = await entrar(env, 'lectura');
     const r = await pedir(env, 'estado', { cookie });
@@ -352,8 +354,25 @@ describe('estado', () => {
     await guardar(env, g, 'continuidad', continuidad());
     const nuevo = await otra(r.headers.get('ETag'));
     assert.equal(nuevo.status, 200);
-    await ingestar(env, 'prospectiva', { ...ejemplo('prospectiva'), generadoEn: hace(0.5) });
+    await ingestar(env, 'prospectiva', { ...deRobot('prospectiva'), generadoEn: hace(0.5) });
     assert.equal((await otra(nuevo.headers.get('ETag'))).status, 200);
+  });
+
+  it('lo guardado antes con la marca de ejemplo se ve hasta que llega uno sin ella, y nunca en modo real', async () => {
+    const siembra = (hora) => env.TABLERO_DB.sqlite.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
+      VALUES (1, 'externo', ?1, '2027-01-01', '07:00:00', ?1, ?2, ?1)`).run(hora, JSON.stringify({ ...ejemplo('externo'), generadoEn: hora }));
+    const cookie = await entrar(env, 'lectura');
+    const ve = async (sitio) => { const { externo } = await (await pedir(sitio, 'estado', { cookie })).json(); return externo && [externo.demo, externo.generadoEn]; };
+    const horas = async () => (await (await pedir(env, 'salud')).json()).horasDesdeExterno;
+    const vieja = hace(5), nueva = hace(3);
+    siembra(vieja);
+    assert.deepEqual(await ve(env), [true, vieja]);
+    assert.equal(await horas(), 5);
+    assert.equal(await ve({ ...env, TABLERO_MODO: 'real' }), null);
+    await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: nueva });
+    siembra(hace(1)); // una corrida en camino al publicar: más nueva, pero con la marca
+    assert.deepEqual(await ve(env), [false, nueva]);
+    assert.equal(await horas(), 3);
   });
 
   it('con la base vacía responde, y dice que no hay nada', async () => {

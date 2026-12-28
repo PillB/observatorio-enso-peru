@@ -2,6 +2,7 @@
 import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { soloInternoDeEjemplo } from './afuera.js';
 import { deAyer } from './ayer.js';
 import { avances } from './avances.js';
 import { CADA, consultor } from './consulta.js';
@@ -49,7 +50,16 @@ const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
 
-const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)]));
+const esDemo = (docs) => ({ ...Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)])), soloInterno: soloInternoDeEjemplo(docs) && !docs.prospectiva?.demo });
+
+/** La etiqueta de toda la hoja: dice qué es de ejemplo, para que nadie dude de un aviso de verdad ni crea una agencia inventada. */
+const deEjemplo = (demo) => {
+  if (demo.soloInterno) return 'Lo interno es de ejemplo';
+  return Object.values(demo).some(Boolean) ? 'Datos de ejemplo' : '';
+};
+
+/** El titular no cuenta como hallazgo lo que se comparó con agencias inventadas. */
+const frase = (v) => titular(v.filas, soloInternoDeEjemplo(v.docs) ? { sinInterno: true } : v.contraste);
 
 function calcula(e) {
   const t = ahora(), { docs } = e;
@@ -95,16 +105,16 @@ function franja(v) {
 }
 
 const FRASE = {
-  1: (v) => titular(v.filas, v.contraste),
+  1: frase,
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
-  3: (v) => titular(v.filas, v.contraste),
+  3: frase,
 };
 
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  const demo = Object.values(v.demo).some(Boolean);
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+  const demo = deEjemplo(v.demo);
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">${demo}</span>` : ''}</div>
     <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
@@ -134,7 +144,7 @@ const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${Object.values(v.demo).some(Boolean) ? ' · DATOS DE EJEMPLO' : ''}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${deEjemplo(v.demo) ? ` · ${deEjemplo(v.demo).toUpperCase()}` : ''}</span>
     ${avisos(e, v).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 

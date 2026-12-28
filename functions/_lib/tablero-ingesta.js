@@ -5,7 +5,7 @@
 // agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay dos, y cada uno abre solo lo suyo:
 // las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más.
 
-import { demoDe, enLima, horaValida, horaZ, modo } from './tablero-base.js';
+import { enLima, horaValida, horaZ, PUBLICADO } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
@@ -45,7 +45,7 @@ async function leerHasta(request, max) {
 }
 
 /** El documento leído, o la respuesta de error. */
-function abrir(bytes, tipo, env) {
+function abrir(bytes, tipo) {
   let doc;
   try {
     doc = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
@@ -56,7 +56,7 @@ function abrir(bytes, tipo, env) {
   if (!horaValida(doc.generadoEn)) return { no: fail(400, 'generadoEn debe ser una hora UTC con segundos y Z.') };
   // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
   if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };
-  if (doc.demo !== Boolean(demoDe(env, tipo))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento ${tipo} dice demo: ${JSON.stringify(doc.demo === true)}.`) };
+  if (doc.demo !== false) return { no: fail(409, `El documento ${tipo} tiene que decir demo: false. Lo que escribe un robot nunca es un ejemplo.`) };
   const falla = fallaDeForma(tipo, doc);
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
@@ -108,11 +108,11 @@ export async function recibir(request, env, tipo) {
   if (!bytes) return { no: fail(413, 'El documento pasa de 1 MB.') };
   const hash = await sha256(bytes);
   if ((request.headers.get('X-Tablero-Sha256') || '').toLowerCase() !== hash) return { no: fail(400, 'El sha256 no coincide con el cuerpo.') };
-  return { tipo, hash, texto: bytes, ...abrir(bytes, tipo, env) };
+  return { tipo, hash, texto: bytes, ...abrir(bytes, tipo) };
 }
 
-export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
-  const demo = demoDe(env, tipo);
+export async function guardarDocumento(db, { tipo, doc, hash, texto }) {
+  const demo = PUBLICADO;
   const antes = yaGuardado(await ultima(db, demo, tipo), doc, hash);
   if (antes) return antes;
   const { dia, hora } = enLima(doc.generadoEn);
