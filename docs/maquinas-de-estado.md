@@ -30,7 +30,7 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 11 | [Pestañas y filtros de Noticias](#11-pestañas-y-filtros-de-noticias) | `app.js` `VIEWS.noticias` | oficial · Perú · mundo, con tipo, departamento y peligro | el enlace (`replaceState`) | la persona, el mapa |
 | 12 | [Memoria de desastres](#12-memoria-de-desastres) | `public/assets/js/historico.js` `mount` | vista (resumen, cuencas, puntos, riesgo), área, filtros; datos de detalle sin pedir → cargando → listos · fallaron | el enlace (`#/memoria?…`), `ab('memoria')` | la persona, el tutorial |
 | 13 | [Animación del mapa](#13-animación-del-mapa) | `public/assets/js/map.js` | en pausa · reproduciendo | el temporizador | la persona, la ruta, el fin de la serie |
-| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` (y su nombre, que lee la tarjeta del Resumen) | la persona, el GPS, el tutorial (no guarda) |
+| 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` (y su nombre, que lee la tarjeta del Resumen) | la persona, el GPS, el tutorial (su ejemplo no se guarda) |
 | 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico; departamento elegido | `ab('boletin')`, memoria | la persona |
 | 16 | [Tema](#16-tema) | `app.js` `shell` | sistema · claro · oscuro | `localStorage` `enso-theme`, `data-theme` | el botón |
 | 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js`, `public/admin/salida.js` | sin API · sin sesión → ingresando → en la consola → cerrando → sin sesión · salida pendiente; pestaña; filtros | cookie `HttpOnly`, memoria, `localStorage` `salida-pendiente-tablero` y `salida-pendiente-lugares` | la persona, el vencimiento de la sesión |
@@ -268,6 +268,8 @@ Cada paso nuevo sube un contador (`gen`); lo que quedó esperando de un paso ant
 detiene. Lo que pulsa el tutorial lleva `data-tour-demo` en `<html>` mientras dura el clic, y `ab.js` lo trata como
 vista previa.
 
+Con dos pestañas, los recorridos completados se suman (`sync`); el que está a medias es uno solo, el último que avanzó.
+
 Antes: la dirección («Anterior») no se reiniciaba al empezar otro recorrido, y saltar un paso opcional hacia atrás
 desde el primero no iba a ningún lado: la ventana quedaba «cargando» para siempre. Pasaba en el recorrido de la
 Memoria, cuyo primer paso solo existe con un Niño en curso (E1). Y mientras navegaba, el tutorial ignoraba que la
@@ -353,7 +355,7 @@ stateDiagram-v2
   SinLugar --> Lugar: buscador, listas, enlace, ubicación o «Volver a…» (el último lugar guardado)
   Lugar --> Lugar: otro lugar (cambia la ruta y la página se arma de nuevo)
   Lugar --> SinLugar: «Elija…» (no vuelve solo al lugar guardado: ofrece «Volver a…» y «Olvidarlo»)
-  note right of Lugar: al mostrarse se guarda como «su último lugar», salvo durante el tutorial
+  note right of Lugar: al mostrarse se guarda como «su último lugar», salvo el de ejemplo del tutorial (ejemplo=1)
   [*] --> CodigoInexistente: ?area= que no está en el catálogo
   state "Ubicación" as G {
     [*] --> Libre
@@ -371,7 +373,8 @@ El aviso «esta edición es del …» aparece cuando la actualización diaria no
 ### 16. Tema
 
 `sistema` (sin nada guardado, sigue `prefers-color-scheme`) → `claro` · `oscuro` con el botón; una vez elegido ya no
-sigue al sistema.
+sigue al sistema. En un navegador que no deja guardar, el tema elegido vale hasta cerrar o recargar la página: se dice junto
+al botón la primera vez (`sayThemeNotKept`).
 
 ### 17. Consola: sesión y vista
 
@@ -622,7 +625,8 @@ Se dejan así, con su costo dicho:
 1. **Estados nuevos que crea el arreglo.** ✔ El reemplazo que puso `onError: continueRegularOutput` en el Gmail del
    boletín lo puso también en el del correo de confirmación: si Gmail fallaba, el flujo seguía hasta «Responder» y el
    sitio decía «le llegó un correo» sin que saliera nada. Se quitó, y una prueba lo cuida. ✔ «Mi zona» guardaba como
-   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto. Sin otro hallazgo en
+   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto (desde el 28 de diciembre de 2026,
+   la regla es la marca `ejemplo=1` de la dirección: con el tutorial ya cerrado se guardaba igual). Sin otro hallazgo en
    `dropToken` (las preferencias conservan su clave a propósito) ni en `checkPublication` (con la pestaña oculta no
    pregunta; la franja de antigüedad se calla cuando hay una publicación nueva, que es la que importa).
 2. **Carreras y orden de eventos.** ✔ La primera versión de «Guardar estado» lanzaba el error después de anotar la

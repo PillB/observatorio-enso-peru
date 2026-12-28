@@ -1339,10 +1339,22 @@ function shell() {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    storage('enso-theme', next);
+    if (!storage('enso-theme', next)) sayThemeNotKept();
     syncThemeBtn();
     document.dispatchEvent(new Event('theme:change'));
   });
+}
+
+/** El tema cambia, pero no quedará para otra visita: se dice junto al botón, una vez por visita, hasta el toque o la tecla siguiente. */
+let themeNote = null;
+function sayThemeNotKept() {
+  if (themeNote) return;
+  themeNote = document.createElement('p');
+  themeNote.className = 'ver-pop small';
+  themeNote.setAttribute('role', 'status');
+  themeNote.textContent = 'Este navegador no deja guardar el tema: vale hasta que cierre o recargue la página.';
+  $('.header-actions').append(themeNote);
+  for (const e of ['click', 'keydown']) document.addEventListener(e, () => themeNote.remove(), { capture: true, once: true });
 }
 
 function syncThemeBtn() {

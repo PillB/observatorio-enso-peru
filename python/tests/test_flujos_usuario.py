@@ -390,12 +390,11 @@ def test_the_daily_visitor_returns_to_their_place_in_one_click(site, browser):
         assert "area=" not in pg.url  # no se abre solo
         last.click()
         expect(pg.locator("#zn-msg")).to_contain_text("Piura · departamento", timeout=20000)
-        # El tutorial pasa por Lima (150110): no cambia el lugar guardado.
-        pg.evaluate("document.documentElement.classList.add('tour-on')")
-        pg.evaluate("location.hash = '#/zona?area=150110'")
+        # El lugar de ejemplo del tutorial (el recorrido de verdad, en test_recuerda.py) no cambia el lugar guardado.
+        pg.evaluate("location.hash = '#/zona?area=150110&ejemplo=1'")
         expect(pg.locator("#zn-msg")).to_contain_text("distrito", timeout=20000)
         assert pg.evaluate("localStorage.getItem('enso-mi-zona')") == "20"
-        pg.evaluate("document.documentElement.classList.remove('tour-on'); location.hash = '#/zona'")
+        pg.evaluate("location.hash = '#/zona'")
         pg.locator("#zn-forget").click()
         expect(pg.locator("#zn-last")).to_have_count(0)
         assert pg.evaluate("localStorage.getItem('enso-mi-zona')") is None
