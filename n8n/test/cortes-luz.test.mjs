@@ -45,6 +45,12 @@ test('cortes de luz: el registro doble se señala y no se cuenta dos veces', () 
   assert.equal(uno(filas, '20266061').repetido_de, '20266060');
   assert.equal(uno(filas, '20266060').repetido_de, '');
   assert.equal(uno(filas, '20265990').repetido_de, '20265989');
+  const conFin = (registro) => {
+    const par = cortes().map((c) => (['20266060', '20266061'].includes(c.registro) ? { ...c, fin: c.registro === registro ? '2026-12-26 23:00:00' : '' } : c));
+    return unir([], par).filter((f) => f.repetido_de).map((f) => f.registro).filter((r) => r.startsWith('2026606'));
+  };
+  assert.deepEqual(conFin('20266061'), ['20266060'], 'se cuenta el que trae la hora de fin');
+  assert.deepEqual(conFin('20266060'), ['20266061']);
   const otra = cortes().map((c) => (c.registro === '20266061' ? { ...c, lugares: 'OTRO' } : c));
   assert.equal(uno(unir([], otra), '20266061').repetido_de, '', 'con otro lugar es otro corte');
 });
@@ -93,6 +99,9 @@ test('cortes de luz: el resumen cuenta las últimas 24 horas', () => {
   // Del extracto, desde el 27 a las 08:29 solo empezaron 20266264 (20:41, lluvias, sin fin) y 20266258 (16:07, lluvias).
   const filas = unir([], cortes());
   assert.deepEqual(luz.resumir(filas, [], AHORA).ultimas_24_horas, { cortes: 2, por_fenomenos_naturales: 2, sin_hora_de_fin: ['20266264'] });
+  const futuro = filas.map((f) => (f.registro === '20266264' ? { ...f, inicio: '2027-12-27 20:41:00' } : f));
+  assert.deepEqual(luz.resumir(futuro, [], AHORA).ultimas_24_horas, { cortes: 1, por_fenomenos_naturales: 1, sin_hora_de_fin: [] }, 'un inicio en el futuro no cuenta');
+  assert.equal(luz.resumir(filas, [], Date.parse(`${uno(filas, '20266264').inicio.replace(' ', 'T')}-05:00`)).ultimas_24_horas.sin_hora_de_fin.includes('20266264'), true, 'al empezar ya cuenta');
   const limite = Date.parse('2026-12-28T16:07:00-05:00');
   assert.equal(luz.resumir(filas, [], limite).ultimas_24_horas.cortes, 2, 'a las 24 horas exactas todavía cuenta');
   assert.equal(luz.resumir(filas, [], limite + 1000).ultimas_24_horas.cortes, 1);
@@ -141,7 +150,7 @@ test('cortes de luz: una respuesta vacía, vieja o con otro formato detiene la c
 
 test('cortes de luz: el detalle sale sin correos, celulares ni DNI, y conserva los códigos de equipos', () => {
   assert.equal(luz.sinContacto('Llamar al 987 654 321 o +51987654321, a@b.pe, DNI: 12345678'), 'Llamar al [teléfono] o [teléfono], [correo] [documento]');
-  for (const t of ['D.N.I. 12345678', 'DNI Nro. 12345678', 'DNI N° 12345678', '987.654.321', '+51.987.654.321']) assert.doesNotMatch(luz.sinContacto(t), /\d/, t);
+  for (const t of ['DNI12345678', 'D.N.I. 12345678', 'DNI Nro. 12345678', 'DNI N° 12345678', '987.654.321', '+51.987.654.321']) assert.doesNotMatch(luz.sinContacto(t), /\d/, t);
   for (const t of ['estructura EMT 2117721', 'recloser I404199', 'línea L-6168 de 60 kV', 'NMT011250', 'medidor 12987654321']) assert.equal(luz.sinContacto(t), t);
   const [c] = cortes({ d: [{ ...real().d[0], Mot_detalle: '=HYPERLINK("x")' }] });
   assert.equal(c.detalle, 'HYPERLINK("x")');

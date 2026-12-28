@@ -16,7 +16,7 @@ const NOMBRES = { FALLA: 'Falla', OPERACION: 'Operación', PROGRAMADO: 'Programa
 
 const texto = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 /** El detalle lo escribe la empresa a mano: se quitan correos, celulares y DNI antes de publicarlo. */
-const sinContacto = (t) => t.replace(/\S+@\S+/g, '[correo]').replace(/\bD\.? ?N\.? ?I\b\D{0,15}\d{8}\b/gi, '[documento]').replace(/(?<!\d)(?:\+?51[ .-]?)?9\d{2}[ .-]?\d{3}[ .-]?\d{3}(?!\d)/g, '[teléfono]');
+const sinContacto = (t) => t.replace(/\S+@\S+/g, '[correo]').replace(/\bD\.? ?N\.? ?I(?![A-Z])\D{0,15}\d{8}\b/gi, '[documento]').replace(/(?<!\d)(?:\+?51[ .-]?)?9\d{2}[ .-]?\d{3}[ .-]?\d{3}(?!\d)/g, '[teléfono]');
 /** Una celda que empieza como fórmula no debe ejecutarse al abrir el CSV en una hoja de cálculo. */
 const sinFormula = (t) => t.replace(/^[=+@\-\s]+/, '');
 /** Motivo, causa y origen salen de listas cerradas. Con una palabra nueva los conteos saldrían mal sin avisar: se detiene. */
@@ -101,10 +101,10 @@ function leerCsv(csv) {
   return resto.map((f) => Object.fromEntries(COLUMNAS.map((c, i) => [c, f[i]])));
 }
 
-/** Dos registros con la misma empresa, inicio, usuarios y lugares son el mismo corte anotado dos veces: se señalan, no se borran. */
+/** Dos registros con la misma empresa, inicio, usuarios y lugares son el mismo corte anotado dos veces: se señalan, no se borran. Se cuenta el que trae la hora de fin y, si no decide, el de código menor. */
 function marcarRepetidos(filas) {
   const vistos = new Map();
-  return [...filas].sort((a, b) => Number(a.registro) - Number(b.registro)).map((f) => {
+  return [...filas].sort((a, b) => Number(!a.fin) - Number(!b.fin) || Number(a.registro) - Number(b.registro)).map((f) => {
     if (f.retirado === 'si') return { ...f, repetido_de: '' };
     const clave = JSON.stringify([f.empresa, f.inicio, f.usuarios, f.lugares, f.ubigeos]);
     if (!vistos.has(clave)) vistos.set(clave, f.registro);
@@ -134,7 +134,8 @@ function unir(previas, actuales, ahora) {
 function resumir(filas, previas, ahora) {
   const antes = new Map(previas.map((f) => [f.registro, escribirCsv([f])]));
   const validas = filas.filter((f) => !f.repetido_de && f.retirado === 'no');
-  const dia = validas.filter((f) => ahora - instante(f.inicio) <= 24 * HORA);
+  const edad = (f) => ahora - instante(f.inicio);
+  const dia = validas.filter((f) => edad(f) >= 0 && edad(f) <= 24 * HORA);
   const cuenta = (causa) => dia.filter((f) => f.causa === causa).length;
   return {
     total: filas.length, nuevos: filas.filter((f) => !antes.has(f.registro)).length,

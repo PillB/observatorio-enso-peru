@@ -6,9 +6,9 @@
 | R1 | Dejar el flujo y su nota para que se revisen y pasen al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/cortes-luz.test.mjs` |
 | R2 | [Monitoreo de Interrupciones](https://gisem.osinergmin.gob.pe/InterrupcionesxSE/), respuesta del 28 de diciembre a las 8:29: 1230 filas, 662 cortes | Extracto real en `n8n/test/fixtures/cortes-luz/` |
 | R3 | Una fila por lugar, como la fuente (invita a sumar varias veces los mismos usuarios); solo la foto de 30 días (pierde la historia); elegido: una fila por corte, unida a lo ya publicado | `un corte con varios lugares es una sola fila y sus usuarios no se suman` |
-| R4 | Diez objeciones abajo | Las pruebas de cada una |
+| R4 | Trece objeciones abajo | Las pruebas de cada una |
 | R5 | `n8n/cortes-luz.mjs`, `n8n/lib/luz*`, `n8n/nodes/luz-*` y la nota | `node n8n/build.mjs --check` |
-| R6 | Diecinueve mutaciones de `n8n/lib/luz.js`. Tres sobrevivieron al inicio (el límite de los números de teléfono, contar los repetidos y un departamento que no existe) y tienen ahora su prueba | `n8n/test/cortes-luz.test.mjs` |
+| R6 | Veintitrés mutaciones de `n8n/lib/luz.js`. Tres sobrevivieron al inicio (el límite de los números de teléfono, contar los repetidos y un departamento que no existe) y tienen ahora su prueba | `n8n/test/cortes-luz.test.mjs` |
 | R7 | Si cambian las columnas, las fechas o el tamaño de la respuesta, la corrida falla y lo publicado queda como estaba | `una respuesta vacía, vieja o con otro formato detiene la corrida` |
 | R8 | Corrió dos veces con datos reales el 28 de diciembre y publicó en `data-cortes-luz`. Sin verificar: que Osinergmin responda desde AWS. Sin revisión de otros roles: la hace el dueño en el PR | Sin prueba: informe |
 
@@ -26,6 +26,9 @@ Alternativas: sumarlo a `ext_*.py` (no está medido que Osinergmin responda fuer
 8. Los 30 días se deducían de la respuesta: una fecha mal escrita los alargaba y una respuesta recortada los encogía. Fixed: `una fecha mal escrita no alarga los 30 días y una respuesta recortada no los encoge`. Lo halló la revisión automática.
 9. «D.N.I.», «DNI Nro.» y un celular con puntos pasaban el filtro. Fixed: `el detalle sale sin correos, celulares ni DNI, y conserva los códigos de equipos`. Ninguno de los 702 detalles publicados cambia con el filtro nuevo. Lo halló la revisión automática.
 10. Un número de usuarios, un ubigeo o una causa con otro formato se publicaba vacío o en cero. Fixed: `una respuesta vacía, vieja o con otro formato detiene la corrida`. Una palabra nueva de Osinergmin también detiene el flujo hasta que alguien la agregue. Lo halló la revisión automática.
+11. «DNI12345678», pegado, pasaba el filtro. Fixed: `el detalle sale sin correos, celulares ni DNI, y conserva los códigos de equipos`. Lo halló la revisión automática.
+12. De dos registros repetidos se contaba el de código menor aunque solo el otro trajera la hora de fin. Fixed: `el registro doble se señala y no se cuenta dos veces`. Lo halló la revisión automática.
+13. Un inicio en el futuro contaba como de las últimas 24 horas. Fixed: `el resumen cuenta las últimas 24 horas`. Lo halló la revisión automática.
 
 ## Compensaciones
 

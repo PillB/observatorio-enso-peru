@@ -15,5 +15,5 @@ Fuente: [Monitoreo de Interrupciones de Osinergmin](https://gisem.osinergmin.gob
 | `empresa`, `motivo`, `causa`, `detalle`, `origen` | Lo que informó la empresa. Al detalle se le quitan correos, celulares y DNI |
 | `usuarios` | Usuarios afectados por el corte entero, no por cada lugar |
 | `registrado` | Cuándo lo registró la empresa, a veces más de un día después |
-| `repetido_de` | Otro registro con la misma empresa, inicio, usuarios y lugares. No contarlo dos veces |
+| `repetido_de` | Otro registro con la misma empresa, inicio, usuarios y lugares. No contarlo dos veces. Se cuenta el que trae la hora de fin |
 | `retirado` | `si`: la fuente dejó de mostrarlo antes de cumplir 30 días |
