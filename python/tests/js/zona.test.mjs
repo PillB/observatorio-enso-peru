@@ -759,3 +759,17 @@ it('la línea que se anuncia no dice menos que la tarjeta: el rojo que viene, el
   const yaRige = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [{ ...avisoDe(1, 3), geo: hoy.geo }], sources: RESPONDEN }] }, DIA18, '200101')).replace(/<[^>]+>/g, '');
   assert.doesNotMatch(yaRige, /Qué pide el nivel rojo, desde/);
 });
+
+it('el «desde» del cuadro solo sale si todos los de ese nivel empiezan a la vez, y el rojo no pierde su borde', async () => {
+  const { hoyEnBreve, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const feed = (items) => ({ ...LEIDO, groups: [{ id: 'alertas', items, sources: RESPONDEN }] });
+  const aqui = { places: [{ code: '200101', name: 'Piura' }] };
+  const sube = { ...avisoDe(2, 3), detail: { zones: [{ from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
+  const enDep = { ...avisoDe(3, 3), geo: { places: [{ code: '20', name: 'Piura' }] } };
+  const card = String(alertsCard(feed([enDep, sube]), DIA18, '200101')).replace(/<[^>]+>/g, '');
+  assert.match(card, /Qué pide el nivel rojo(?!, desde)/);
+  const soloDep = hoyEnBreve(feed([enDep]), '200101', DIA18, () => []);
+  assert.match(soloDep.texto, /El más alto, que no dice si llega aquí: Rojo\./);
+  const rojo = { ...avisoDe(1, 3), geo: aqui }, sinLeer = { ...avisoDe(4, 'no-leido'), geo: aqui };
+  assert.equal(hoyEnBreve(feed([rojo, sinLeer]), '200101', DIA18, () => []).rank, 3);
+});

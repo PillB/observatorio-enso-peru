@@ -384,7 +384,9 @@ const nombreDe = (a, code, now) => etiqueta(a, code, now, true)?.label.replace(/
  * algo más: si en un nivel hay de los dos, va esa. */
 /** Desde cuándo rige aquí el nivel ``rank``, o '' si alguno de los avisos ya lo tiene hoy. ``hoy``: el nivel más alto de hoy. */
 const desdeCuandoRige = (list, rank, hoy, code, now) => (rank === POR_SABER || rank <= hoy ? ''
-  : list.filter((a) => reach(a, code, now) === rank).map((a) => desdeCuando(a, code, now)).find(Boolean) || '');
+  : unica(list.filter((a) => reach(a, code, now) === rank).map((a) => desdeCuando(a, code, now))));
+/** La fecha si es una sola; con varias, o con alguno que ya rige, ninguna: «desde el lunes» decía que hoy no había rojo. */
+const unica = (fechas) => (new Set(fechas).size === 1 ? fechas[0] : '');
 function pautas(list, code, now, hoy) {
   const by = new Map();
   for (const a of list) {
@@ -992,10 +994,11 @@ function fraseLuego(a, hoy, luego, code, now) {
 const porSaber = ({ unread, sinLugar }) => [unread ? 'Hay avisos con un nivel que no se pudo leer: puede ser más alto.' : '',
   sinLugar.length ? 'Hay avisos que no dicen en qué lugares.' : ''];
 
-/** El color del borde: el del nivel más alto, y ninguno si queda algo sin saber. */
+/** El color del borde: el del nivel más alto. Si queda algo sin saber, solo el rojo, que ya no puede subir. */
 function colorDe(dudas, niveles) {
   const rangos = niveles.filter(Boolean).map((l) => l.rank);
-  return dudas.some(Boolean) || !rangos.length ? '' : Math.max(...rangos);
+  const alto = rangos.length ? Math.max(...rangos) : '';
+  return alto === ROJO || !dudas.some(Boolean) ? alto : '';
 }
 
 /** El nivel de hoy y todo lo que puede ser más alto: el que viene, el que no dice si llega, el que no se pudo leer y el que
@@ -1007,7 +1010,7 @@ function enBreveCon(s, duda, code, now) {
   const quiza = nivelEn(s.quiza, code, now);
   const dudas = porSaber(s);
   const partes = [s.text, hoy && `Nivel más alto hoy: ${hoy.label}.`, fraseLuego(s.luego, hoy, sube, code, now),
-    quiza && `Otro, que no dice si llega aquí: ${quiza.label}.`, ...dudas];
+    quiza && `${hoy || luego ? 'Otro' : 'El más alto'}, que no dice si llega aquí: ${quiza.label}.`, ...dudas];
   return { texto: `${partes.filter(Boolean).join(' ')}${duda}`, rank: colorDe(dudas, [hoy, sube, quiza]) };
 }
 

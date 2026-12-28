@@ -36,13 +36,18 @@ async function getJSON(path) {
 }
 
 // El catálogo pasa por lib/archivo.js: plazo, segundo intento y, si no llega, la franja de arriba con «Reintentar». Un mapa
-// que llega con otra forma cuenta como que no llegó.
+// que llega con otra forma cuenta como que no llegó. Se piden en cada llamada (``archivo`` no los baja dos veces): así la
+// franja sale en la vista que los espera ahora, aunque la descarga la haya empezado otra que ya se fue.
 const conForma = (clave) => (m) => { if (!m[clave]) throw new Error('Memoria: un mapa llegó con otra forma'); return m; };
 const mapaConDistritos = conForma('districts'), peruConDepartamentos = conForma('departments');
+const eventosConFilas = conForma('rows'), resumenConAtributos = conForma('atributos');
 
 export async function loadAll() {
+  const partes = Promise.all([archivo(`${BASE}eventos.json`, eventosConFilas), archivo(`${BASE}resumen.json`, resumenConAtributos),
+    archivo(`${BASE}mapa.json`, mapaConDistritos), archivo('assets/peru-map.json', peruConDepartamentos)]);
+  partes.catch(() => {}); // lo dice quien espera ``CACHE``
   if (!CACHE) {
-    CACHE = Promise.all([archivo(`${BASE}eventos.json`), archivo(`${BASE}resumen.json`), archivo(`${BASE}mapa.json`, mapaConDistritos), archivo('assets/peru-map.json', peruConDepartamentos)])
+    CACHE = partes
       .then(([ev, sum, map, peru]) => {
         const recs = M.decode(ev);
         const attrs = new Map(Object.entries(sum.atributos.distritos));
