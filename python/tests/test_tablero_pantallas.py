@@ -161,6 +161,8 @@ def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
 def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     page, _ = abre()
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
+    page.evaluate("() => { location.hash = '#/viene'; }")
+    assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
 
 
 ROTULO = "Adentro: datos de ejemplo"
@@ -197,6 +199,8 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
         assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
         page.locator("#detalle [data-cerrar]").click()
     page.evaluate("() => { location.hash = '#/viene'; }")
+    nota = page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+    assert "Orden provisional" in nota and "capacidad" not in nota, "una capacidad inventada no ordena las zonas"
     page.locator("[data-zona]").first.click()
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
