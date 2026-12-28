@@ -63,6 +63,21 @@ test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Af
   assert.doesNotMatch(detalleDimension(fila(TODOS), AHORA).toString(), /pudo cambiar/);
 });
 
+test('unas notas de prensa o un modelo vigentes no reemplazan a las vías cerradas del último reporte', () => {
+  const vigente = (id, nombre) => ({ ...total(13, null), id, nombre, datosHasta: '2026-12-27T21:00:00Z' });
+  const l = [...ATRASADOS, vigente('titulares-transporte:PE', 'Notas de prensa'), vigente('vias-crecida:PE', 'Vía nacional en ríos con crecida')];
+  assert.match(fila(l, TARDE).texto, /^El último reporte es el del 26\/12: vías cerradas en Ocoña/);
+});
+
+for (const [rango, dice] of [[0, /^El último/], [2, /^Tumbes; el último reporte es el del 26\/12: vías cerradas en Ocoña/]]) {
+  test(`un nivel ${rango} registrado a mano no calla las vías cerradas del último reporte`, () => {
+    const mano = { tipo: 'registro_externo', id: 'm', dimension: 'transporte', hecho: 'Puente', ambito: { nivel: 'departamento', codigo: '24', nombre: 'Tumbes' }, valor: null, rango, corte: '2026-12-27T20:00:00Z', vigenteHasta: '2026-12-28T20:00:00Z', fuente: 'MTC', enlace: null };
+    const f = afuera({ ...docs(...ATRASADOS), interno: { registros: [mano] } }, TARDE).find((x) => x.id === 'transporte');
+    assert.match(f.texto, dice);
+    assert.equal(f.grupo, 'crisis');
+  });
+}
+
 test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Afuera» se arma igual', () => {
   const f = fila(ATRASADOS.slice(1), TARDE);
   assert.deepEqual([f.chip, f.hora], ['atrasado', null]);

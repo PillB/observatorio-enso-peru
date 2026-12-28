@@ -62,6 +62,26 @@ def test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso():
     assert not any("anunciado" in k for k in ids) and "anunciados" in lectura.avisos[0][1]
 
 
+@pytest.mark.parametrize("retorno, color", [("2026-12-28T17:00:00Z", None), ("2026-12-28T19:00:00Z", "rojo")])
+def test_sin_densidad_el_color_solo_se_sabe_si_pasa_de_8_horas(retorno, color):
+    """Desde las 10:00 UTC: 7 horas y 9 horas. Una densidad vacía no es un distrito despoblado."""
+    fila = {"codigo": "1", "horario_dudoso": "no", "densidad": ""}
+    nivel = detalle._nivel(fila, {"1": detalle.horas(desde_iso(retorno), desde_iso("2026-12-28T10:00:00Z"))})
+    assert (nivel and nivel["original"]) == color
+
+
+def test_una_tabla_vieja_no_dice_que_no_viene_ningun_corte():
+    """La tabla con lo anotado hasta el 20 y un corte que sigue en curso el 24: no cuenta los que vienen, y lo avisa."""
+    filas = list(csv.DictReader(io.StringIO(CUERPO.decode())))
+    vieja = io.StringIO()
+    salida = csv.DictWriter(vieja, filas[0].keys())
+    salida.writeheader()
+    salida.writerows(f for f in filas if f["inicio"] < "2026-12-20" or f["codigo"] == "079440")
+    ids, lectura = _lee({**AGUA, detalle.CLAVE: vieja.getvalue().encode()})
+    assert not any("anunciado" in k for k in ids) and "36 horas" in lectura.avisos[0][1]
+    assert ids["corte-imprevisto:079440"]["ambito"]["nivel"] == "distrito", "los que están en curso conservan su ficha"
+
+
 def test_el_color_coincide_con_el_de_la_tabla_en_todas_sus_filas():
     filas = [f for f in csv.DictReader(io.StringIO(CUERPO.decode())) if f["horas_seguidas"]]
     assert {f["alerta"] for f in filas} == {"rojo", "naranja", "amarillo", "verde"}

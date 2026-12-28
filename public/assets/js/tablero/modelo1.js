@@ -329,7 +329,7 @@ function sinNivel(lista, sueltos) {
 }
 
 /** El último reporte de vías cuando el de hoy no salió: no lleva color, pero dice qué estaba cerrado. Una vía no se abre porque
- * falte un reporte. */
+ * falte un reporte: ni las notas de prensa ni un modelo la reemplazan, y un nivel registrado a mano la acompaña. */
 function viasDeAntes(sueltos) {
   const cerradas = sueltos.filter((i) => i.familia === 'tramo' && i.estado === 'atrasado').sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
   if (!cerradas.length) return null;
@@ -338,8 +338,9 @@ function viasDeAntes(sueltos) {
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
 function deFuentes({ lista, antiguos, sueltos }, ahora) {
-  const caida = lista.some((i) => !vivo(i) && daNivel(i));
-  return conNivel(lista) || (!caida && sinNivel(lista, sueltos)) || viasDeAntes(sueltos) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
+  const caida = lista.some((i) => !vivo(i) && daNivel(i)), nivel = conNivel(lista), vias = viasDeAntes(sueltos);
+  if (vias) return nivel && rangoDe(nivel) ? { ...nivel, texto: juntas(nivel.texto, vias.texto) } : vias;
+  return nivel || (!caida && sinNivel(lista, sueltos)) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
 }
 
 /** El nivel oficial que el rojo propio dejaría sin decir: «; naranja en Tumbes», «; estaba en rojo en Tumbes». */

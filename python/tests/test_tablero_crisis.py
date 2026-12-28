@@ -53,10 +53,48 @@ TERMINA = "Disponer la terminación de la declaratoria de emergencia del suminis
     ([_norma(10, f"{DECLARA} por diez (10) días")], 0),
     ([_norma(10, f"{DECLARA}, hasta el 25 de diciembre de 2026")], 1),
     ([_norma(10, f"{DECLARA}, hasta el 24 de diciembre de 2026")], 1),
+    ([_norma(10, f"{DECLARA}, hasta el 23 de diciembre de 2026")], 0),
     ([_norma(10, "Modificar la declaratoria de emergencia del suministro de GLP en Piura")], 0),
 ])
 def test_una_emergencia_se_cierra_con_su_norma_o_con_su_plazo(normas, abiertas):
     assert len(ext_minem.abiertas(normas, desde_iso("2026-12-25T00:00:00Z"))) == abiertas
+
+
+AMPLIA = "Ampliar por treinta (30) días la declaratoria de emergencia del suministro de GLP"
+
+
+@pytest.mark.parametrize("ampliacion, vence", [
+    (f"{AMPLIA} en Piura", "2027-01-19T05:00:00Z"),
+    (AMPLIA, "2027-01-19T05:00:00Z"),
+    ("Prorrogar la emergencia del suministro de GLP en Piura hasta el 31 de diciembre de 2026", "2027-01-01T05:00:00Z"),
+])
+def test_una_ampliacion_mueve_el_plazo_y_conserva_la_fecha_de_la_declaratoria(ampliacion, vence):
+    """Declarada el 10 por diez días, vencía el 20: treinta más llegan al 19 de enero."""
+    (una,) = ext_minem.abiertas([_norma(18, ampliacion), _norma(10, f"{DECLARA} por diez (10) días")], desde_iso("2026-12-25T00:00:00Z"))
+    assert (una["vence"], una["titulo"], una["hora"].day) == (desde_iso(vence), "N10", 10)
+
+
+def test_una_ampliacion_sin_su_declaratoria_a_la_vista_abre_la_emergencia():
+    (una,) = ext_minem.abiertas([_norma(18, f"{AMPLIA} en Piura")], desde_iso("2026-12-25T00:00:00Z"))
+    assert una["titulo"] == "N18"
+
+
+@pytest.mark.parametrize("texto, avisa", [
+    (AMPLIA, True),  # hay dos abiertas de GLP y no dice cuál
+    ("Modificar la declaratoria de emergencia del suministro de GLP en Piura", True),
+    ("Declarar en emergencia el abastecimiento de un producto nuevo", True),
+    ("Declarar en emergencia el suministro eléctrico de Tumbes", False),
+    ("Activar el mecanismo de racionamiento durante la declaratoria de emergencia", False),
+    ("Ampliar el plazo de una concesión", False),
+])
+def test_una_norma_de_emergencia_que_no_se_entiende_se_avisa_unos_dias(texto, avisa):
+    normas = [_norma(18, texto), _norma(10, DECLARA), _norma(9, DECLARA.replace("Piura", "Ica"))]
+    assert [("N18" in m) for _, m in ext_minem.avisos(normas, desde_iso("2026-12-20T00:00:00Z"))] == [True] * avisa
+    assert ext_minem.avisos(normas, desde_iso("2026-12-27T00:00:00Z")) == []
+
+
+def test_las_normas_reales_no_dejan_ninguna_sin_entender():
+    assert ext_minem.emergencias(_ctx()).avisos == []
 
 
 def test_del_mismo_dia_vale_la_norma_mas_nueva():

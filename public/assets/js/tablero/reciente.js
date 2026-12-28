@@ -25,10 +25,16 @@ const TEMA = {
   combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
 };
-/** Lo registrado a mano no trae familia: lo dice su texto. */
-const ESCRITO = [['combustible', /\b(?:combustibles?|gasolina|di[eé]sel|petr[oó]leo|GLP|gas natural|bal[oó]n(?:es)? de gas)\b/i],
+/** Lo registrado a mano no trae familia: lo dice su texto. Nombrar el combustible no basta: «Cisterna de combustible volcada
+ * bloquea la Panamericana» es de transporte. Tiene que decir que falta, y entre la falta y el producto solo caben PUENTE. */
+const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GLP|GNV|gas)';
+const FALTA = '(?:sin|faltan?|escas\\w*|desabastec\\w*|agot\\w*|racion\\w*|colas?|cort\\w*|no (?:hay|llegan?|queda|tienen?|venden?))';
+const PUENTE = '(?:de|del|el|la|los|en|por|para|comprar|stock|suministro|abastecimiento|venta|reservas?|reparto|balon(?:es)?|bal[oó]n)';
+const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no (?:llega|alcanza)n?)';
+const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+${SE_ACABA}`, 'i');
+const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i]];
-const DE_ESCRITO = { transporte: 'combustible', alimentos: 'combustible', impacto: 'combustible', salud: 'medicinas' };
+const DE_ESCRITO = { transporte: 'combustible', alimentos: 'combustible', salud: 'medicinas' };
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || i.dimension;
   const hallado = ESCRITO.find(([, dice]) => dice.test(i.nombre))?.[0];

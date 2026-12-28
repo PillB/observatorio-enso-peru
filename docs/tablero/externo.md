@@ -37,7 +37,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
-| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura |
+| `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
@@ -112,7 +112,8 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 ## Combustible, medicinas y precios por ciudad
 
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
-producto y lugar, y respeta el plazo que la norma diga. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
+producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Una norma que parece cambiar una
+emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
 
 **Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí

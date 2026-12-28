@@ -226,10 +226,13 @@ def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
         return {}, [("tablero-fuente-caida", f"no llegó el detalle por distrito de los cortes: {exc}")]
 
 
-def _anunciados(ctx: Contexto, fichas: dict[str, dict], hasta: datetime, duran: dict[str, float]) -> tuple[list[dict], list[tuple[str, str]]]:
-    """Los cortes que vienen. Si una hora de la tabla no se lee faltan ellos, no los que ya están en curso."""
+def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], hasta: datetime, duran: dict[str, float]) -> tuple[list[dict], list[tuple[str, str]]]:
+    """Los cortes que vienen. Si la tabla es vieja o una de sus horas no se lee faltan ellos, no los que ya están en curso."""
+    if not fichas:
+        return [], []
     try:
-        return (detalle.anunciados(fichas, DETALLE, ctx.ahora, hasta, duran) if fichas else []), []
+        detalle.al_dia(fichas, todos, ctx.ahora)
+        return detalle.anunciados(fichas, DETALLE, ctx.ahora, hasta, duran), []
     except FuenteCaida as exc:
         return [], [("tablero-fila-ilegible", f"no se listan los cortes anunciados: {exc}")]
 
@@ -239,7 +242,7 @@ def uno_por_uno(ctx: Contexto) -> Lectura:
     fichas, dichos = _fichas(ctx)
     duran = detalle.seguidas(fichas, todos, ctx.ahora)
     cortes = [detalle.agrega(_uno(k, c), c, fichas.get(k), duran) for k, c in sorted(en_curso.items())]
-    futuros, fallas = _anunciados(ctx, fichas, hasta, duran)
+    futuros, fallas = _anunciados(ctx, fichas, todos, hasta, duran)
     return Lectura([*cortes, *futuros], hasta, detalle="La hora es la de inicio del corte", avisos=[*dichos, *fallas])
 
 

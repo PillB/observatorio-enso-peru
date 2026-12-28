@@ -32,6 +32,8 @@ ESCALA = "Acuerdo del equipo: horas seguidas sin agua y densidad del distrito"
 #: Los anunciados que se cuentan (días hacia adelante) y cuántos se nombran, del que afecta más conexiones al que menos.
 DIAS_ANUNCIADOS, ANUNCIADOS = 4, 3
 LARGO_DIRECCION = 90
+#: La tabla se lee una vez al día. Con más horas que estas, se perdió una lectura.
+HORAS_TABLA = 36
 #: Con una hora o menos de agua entre dos tramos, la zona los vive como un solo corte.
 PAUSA = timedelta(hours=1)
 
@@ -117,7 +119,8 @@ def _nivel(fila: dict, duran: dict[str, float]) -> Optional[dict]:
     seguidas = duran.get(fila["codigo"])
     if seguidas is None or fila["horario_dudoso"] == "si":
         return None
-    return _dicho(seguidas, color(seguidas, _numero(fila["densidad"]) or 0))
+    densidad = _numero(fila["densidad"])
+    return _sin_densidad(seguidas) if densidad is None else _dicho(seguidas, color(seguidas, densidad))
 
 
 def _dicho(seguidas: float, tono: str) -> dict:
@@ -125,10 +128,13 @@ def _dicho(seguidas: float, tono: str) -> dict:
     return {"rango": None, "texto": f"{texto} horas seguidas", "escala": ESCALA, "original": tono}
 
 
-def _sin_ficha(corte: dict) -> Optional[dict]:
-    """Más de 8 horas es rojo en cualquier distrito. Con menos falta la densidad, y el color no se decide."""
-    duran = horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"]))
+def _sin_densidad(duran: float) -> Optional[dict]:
+    """Más de 8 horas es rojo en cualquier distrito. Con menos, el color depende de la densidad y no se decide."""
     return _dicho(duran, "rojo") if duran > 8 else None
+
+
+def _sin_ficha(corte: dict) -> Optional[dict]:
+    return _sin_densidad(horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"])))
 
 
 def conexiones(fila: dict) -> Optional[int]:
@@ -183,6 +189,14 @@ def _anunciado(fila: dict, fuente: Fuente, hasta: datetime, duran: dict[str, flo
               f"Empieza: {empieza:%d/%m %H:%M}. Reposición prevista: {vuelve:%d/%m %H:%M}")
     return indicador(f"corte-anunciado:{fila['codigo']}", "agua", nombre, "conexiones", fuente, lugar(fila), conexiones(fila),
                      hasta, nivel_=_nivel(fila, duran))
+
+
+def al_dia(filas: dict[str, dict], registro: dict[str, dict], ahora: datetime) -> None:
+    """La tabla no dice cuándo se leyó. Se sabe por su corte anotado más tarde en el registro, que recibe varios cada día. Una
+    vieja no sirve para contar lo que viene: le faltarían los últimos anunciados y daría un cero falso."""
+    ultimo = max((desde_iso(registro[k]["anotado"]) for k in filas if k in registro), default=None)
+    if ultimo is None or horas(ahora, ultimo) > HORAS_TABLA:
+        raise FuenteCaida(f"la tabla de cortes no tiene ninguno anotado en las últimas {HORAS_TABLA} horas")
 
 
 def anunciados(filas: dict[str, dict], fuente: Fuente, ahora: datetime, hasta: datetime, duran: dict[str, float]) -> list[dict]:

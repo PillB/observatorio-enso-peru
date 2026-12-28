@@ -25,19 +25,23 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
   parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen nueve filas enteras; lo menos grave, lo que no tiene
   novedad y lo que no tiene dato van en una línea, «Además». Las funciones son `grupoDe` y `delGrupo`.
 * **Combustible y medicinas.** El contrato no tiene esas dimensiones: llegan como transporte y salud, y `temaDe` las separa por su
-  familia, o por su texto si se registraron a mano. Una emergencia de suministro de más de 30 días pasa a agravante.
+  familia, o por su texto si se registraron a mano: el de combustible tiene que decir que falta, porque una cisterna volcada es de transporte. Una emergencia de suministro de más de 30 días pasa a agravante.
 * **Lo que solo cuenta la prensa** (un grifo sin gasolina) se registra a mano en la consola, con su fuente y su vencimiento, y
   llena la fila si es más reciente que lo automático; si no, la fila suma su lugar. En agua, transporte, combustible, social e
   impacto lo registrado ya ocurrió y va en crisis, con cualquier nivel o sin él. En salud, medicinas y alimentos va en riesgo, salvo que sea rojo.
 * **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. En transporte, las cerradas van antes que las restringidas. Un total del país que falta se ve de entrada.
-* **Rojo propio.** Todo corte de agua imprevisto, toda vía nacional interrumpida y toda emergencia de suministro de los últimos 30 días van en rojo por acuerdo del equipo, no por un nivel
-  oficial, y el detalle lo dice. No cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
+* **Rojo propio.** Van en rojo por acuerdo del equipo, no por un nivel oficial: un corte de agua de más de 8 horas seguidas, toda vía
+  nacional interrumpida y toda emergencia de suministro de los últimos 30 días. El detalle lo dice.
+* **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y
+  amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si no se conocen sus horas o la densidad y no se sabe
+  que pasa de 8, no hay color: uno imprevisto se muestra en rojo hasta conocerlo, y uno programado, sin color. El color propio
+  no cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
   el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
 * **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por
   un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
   cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
-* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
+* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
   su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, tampoco si se activa con la página abierta, y sin sesión no se muestra.
 * **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos; las demás siguen en «Ver las N zonas».

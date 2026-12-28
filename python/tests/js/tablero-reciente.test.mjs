@@ -309,6 +309,18 @@ test('un hecho a mano que no habla de combustible ni de medicinas se queda en su
   assert.deepEqual(['combustible', 'medicinas'].map((id) => fila(d, id).lista.length), [0, 0]);
 });
 
+for (const [dimension, hecho] of [['impacto', 'Explosión de balón de gas deja 3 muertos'], ['transporte', 'Cisterna de combustible volcada bloquea la Panamericana'],
+  ['transporte', 'Camión sin frenos vuelca combustible en la vía'], ['transporte', 'Fuga de gas natural cierra la carretera'], ['impacto', 'Mueren 2 en una cola por gasolina']]) {
+  test(`«${hecho}» nombra un combustible y no es desabastecimiento`, () => {
+    const d = conMano(docs(), aMano(dimension, hecho));
+    assert.deepEqual([fila(d, 'combustible').lista.length, fila(d, dimension).lista.length], [0, 1]);
+  });
+}
+
+for (const hecho of ['Desabastecimiento de combustible en Iñapari', 'Escasez de balones de gas', 'Largas colas para comprar GLP', 'No hay diésel', 'Falta gasolina', 'Gas natural restringido a la industria', 'Se quedó sin stock de combustible']) {
+  test(`«${hecho}» es de combustible`, () => assert.equal(fila(conMano(docs(), aMano('transporte', hecho)), 'combustible').lista.length, 1));
+}
+
 for (const rango of [1, 2, 3]) {
   test(`un nivel ${rango} anotado a mano no borra una emergencia abierta: siguen el rojo, su lugar y la cinta`, () => {
     const d = conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', undefined, rango)), f = fila(d, 'combustible');
