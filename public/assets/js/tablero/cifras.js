@@ -1,0 +1,96 @@
+// Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
+import { fmtNumber } from '../lib/format.js';
+import { DIA, diaLima, MES, ms } from './tiempo.js';
+
+/** La palabra que acompaña siempre al color. */
+export const PALABRA = ['Sin peligro', 'Amarillo', 'Naranja', 'Rojo'];
+
+const UNO = {
+  estaciones: 'estación', distritos: 'distrito', cortes: 'corte', conflictos: 'conflicto', personas: 'persona', casos: 'caso', episodios: 'episodio', notas: 'nota', tramos: 'tramo',
+  'tramos afectados': 'tramo afectado', establecimientos: 'establecimiento', servicios: 'servicio', 'centros poblados': 'centro poblado', camas: 'cama', toneladas: 'tonelada',
+};
+function conUnidad(v, unidad) {
+  if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);
+  return `${fmtNumber(v, 1)} ${unidad === 'm3/s' ? 'm³/s' : (v === 1 && UNO[unidad]) || unidad}`;
+}
+
+// --- Una comparación en % ------------------------------------------------------------------------------------------
+
+/** Las familias «…-cambio» traen un porcentaje contra otro periodo: «Ingreso de papa frente a los cuatro lunes anteriores». */
+const esCambio = (i) => Boolean(i.familia?.endsWith('-cambio')) && i.unidad === '%';
+const contra = (i) => /^(.+?),? frente a(l)? (.+)$/.exec(i.nombre) || [];
+
+/** «38 % más que los cuatro lunes anteriores», «7,9 % menos que…» o «igual que…»: el signo solo no se lee. */
+export function frenteA(v, con) {
+  const que = con ? ` que ${con}` : '';
+  return v === 0 ? `igual${que}` : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'}${que}`;
+}
+
+/** El nombre de un indicador, sin la comparación que ya dice su cifra. */
+export const nombreDe = (i) => (esCambio(i) && i.valor !== null && contra(i)[1]) || i.nombre;
+
+/** «6 de 24 estaciones», «1 180 m³/s» o «38 % más que…»; vacío si no hay número o el número es el propio nivel. */
+export function cifra(i) {
+  if (i.valor === null || i.unidad === 'nivel') return '';
+  if (esCambio(i)) { const [, , al, con] = contra(i); return frenteA(i.valor, con && `${al ? 'el ' : ''}${con}`); }
+  return i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`;
+}
+
+// --- Contra lo de antes --------------------------------------------------------------------------------------------
+
+/** De cuándo es el dato anterior, contado en días de Lima. Vacío si es la misma lectura: ahí no hubo cambio que contar.
+ * «Ayer» solo si el dato es de hoy: junto a uno del martes, «desde ayer» diría el miércoles. */
+function antesDe(i, ahora) {
+  const dia = diaLima(ms(i.datosHasta)), dias = Math.round((ms(`${dia}T00:00:00Z`) - ms(`${diaLima(ms(i.anterior.datosHasta))}T00:00:00Z`)) / DIA);
+  if (dias <= 0) return '';
+  if (dias === 7) return 'la semana anterior';
+  if (dia === diaLima(ahora)) return dias === 1 ? 'ayer' : `hace ${dias} días`;
+  return dias === 1 ? 'el día anterior' : `${dias} días antes`;
+}
+
+/** El cambio de una cifra contra el corte anterior, con la palabra que corresponde a su fecha. */
+export function cambio(i, ahora) {
+  if (!i.anterior || i.valor === null || i.unidad === 'nivel' || esCambio(i)) return '';
+  const d = i.valor - i.anterior.valor, antes = antesDe(i, ahora);
+  if (!antes) return '';
+  return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
+}
+
+/** Cuentan lugares en aviso y llevan el nivel del peor: con cero lugares, ese día no había nivel; con más, no se sabe cuál. */
+const CUENTAN = ['quebradas-distritos', 'rio-umbral'];
+
+/** El nivel que tenía en el corte anterior, o null si no se sabe. Los avisos del SENAMHI van de 1 a 4 y las estaciones, de
+ * −1 a 3 (docs/tablero/externo.md). */
+function rangoAntes(i) {
+  if (!i.anterior || i.rango === null) return null;
+  if (i.unidad === 'nivel') return Math.min(3, Math.max(0, i.anterior.valor - (i.clase === 'aviso' ? 1 : 0)));
+  return CUENTAN.includes(i.familia) && i.anterior.valor === 0 ? 0 : null;
+}
+
+const nivelDicho = (rango, i) => (rango ? PALABRA[rango].toLowerCase() : i.clase === 'aviso' ? 'sin aviso' : 'bajo su umbral');
+
+/** Cómo estaban antes estos lugares, que hoy comparten nivel: {texto, nuevo}. ``nuevo``: todos los que se sabe estaban más
+ * bajo. Si solo subieron algunos, dice cuáles; ``nombra`` da sus nombres. */
+export function cambioNivel(lista, ahora, nombra) {
+  const antes = lista.map((i) => ({ i, a: rangoAntes(i) })).filter((x) => x.a !== null && antesDe(x.i, ahora));
+  const suben = antes.filter((x) => x.a < x.i.rango), bajan = antes.filter((x) => x.a > x.i.rango);
+  const son = suben.length ? suben : bajan;
+  if (!son.length) return { texto: '', nuevo: false };
+  const todos = son.length === antes.length;
+  if (suben.length && !todos) return { texto: `▲ nuevo en ${nombra(suben.map((x) => x.i))}`, nuevo: false };
+  const [alto] = [...son].sort((x, y) => y.a - x.a);
+  return { texto: `${suben.length ? '▲' : '▼'} ${antesDe(alto.i, ahora)}: ${nivelDicho(alto.a, alto.i)}${todos ? '' : ` en ${nombra(son.map((x) => x.i))}`}`, nuevo: suben.length > 0 };
+}
+
+// --- El periodo de un reporte --------------------------------------------------------------------------------------
+
+/** La semana que dice un nombre, «… del 29/11 al 05/12» → «del 29 nov al 5 dic»; vacío si no la dice. */
+export function semanaDe(nombre) {
+  const m = /del (\d\d)\/(\d\d) al (\d\d)\/(\d\d)/.exec(nombre);
+  if (!m) return '';
+  const [d1, m1, d2, m2] = m.slice(1).map(Number);
+  return `del ${d1}${m1 === m2 ? '' : ` ${MES[m1 - 1]}`} al ${d2} ${MES[m2 - 1]}`;
+}
+
+/** Un boletín por semana o por mes: su hora no es la de lo que cuenta, sino hasta dónde llega la edición. */
+export const deBoletin = (i) => i.clase === 'reporte' && ['salud', 'social'].includes(i.dimension);

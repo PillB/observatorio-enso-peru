@@ -1,145 +1,160 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-28 · Viviendas destruidas y fallecidos que no hubo, y a qué lugar va cada reporte del COEN
+## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
-Encargo del propietario: corregir las debilidades abiertas. Esta entrada cubre el catálogo de «Memoria de desastres», que
-publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal con 1 fallecido y 3 viviendas destruidas.
-El lector de esta rama y sus muestras se publicaron antes, el 26 de diciembre (#298 y #303, entrada propia más abajo). Lo que esta
-entrega agrega a ese catálogo: a qué lugar y a qué emergencia va cada reporte, lo que solo cuenta un segundo reporte, las viviendas
-contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 206 filas.
+Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | El defecto es cierto y más grande que el reporte: 148 fallecidos y 24 871 viviendas destruidas de más en 2025-2026. El catálogo reconstruido con el lector anterior y la misma cosecha sale idéntico al publicado, así que todo cambio viene de este arreglo | `test_each_figure_lands_in_its_column` falla con el lector anterior |
-| R1 | Meta: que ninguna cifra salga en una columna que no es la suya, y que lo que no se entiende quede en blanco y contado. Puertas: G0, G1, G4 (cambian las fichas de la página), G5 (cambian las sumas de daños), G6 y G7. G1b se revisó también, aunque la fuente y su uso son los mismos. Roles: DOM y DSV, QRE, ARC, SEC (cambia una fila de `AGENT.md` y la lista de complejidad) y UXA (dos frases de la página) | `test_no_published_coen_record_has_more_destroyed_homes_than_people`, sobre el catálogo publicado |
-| R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
-| R3 | Cuatro rutas, abajo | Abajo |
-| R4 | Ocho objeciones, abajo | Abajo |
-| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito (menos los fallecidos, desaparecidos y heridos: siguen en el de la ficha, y hoy no hay ninguna así); catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 156 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 154 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron catorce cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
-| R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
-| R8 | Informe en el PR | Sin prueba: es un informe |
-
-**El mismo patrón en otras partes.** Ningún otro lector de `python/enso` ni de `python/tools` asigna cifras por el encabezado más cercano. Al
-comparar el catálogo antes y después salieron dos cuentas dobles, que se corrigieron: las viviendas de una emergencia que está en el
-COEN y en el IDMC se sumaban (70 filas), y dos fichas del SINPAD con la misma evaluación contaban como dos emergencias si
-solo una traía las vías (2 pares). Y tres de los topes automáticos de población ocultaban el defecto: «no puede haber más
-personas que habitantes» bajaba a 750 los 1 950 afectados de Yunga, que en el reporte son 50.
+| R0 | «Otros 5 temas: ninguno en aviso» salía con cinco temas sin dato o con uno que estaba en rojo y calló: lo contrario de «lo que deja de llegar no mejora nada». `paraSala` cortaba zonas y medidas antes de dibujar, así que nadie podía decir de cuántas eran | «lo que quedó fuera de la sala no pasa por tranquilo…», «en la sala, «Lo que viene» dice de cuántas…» |
+| R1 | Meta: en el televisor, todo recorte dice su total, y la pantalla vuelve a girar sin que nadie la toque | Las de abajo |
+| R2 | El navegador da la pantalla completa solo tras un toque: al recargar se vuelve a la sala, pero en ventana | «un televisor que se recarga vuelve a la sala y gira…» |
+| R3 | Recorte: que `sala.js` mande listas cortas más su total (dos cifras que pueden separarse) o que mande cuántas caben y corte quien dibuja (elegida) | |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `sala.js`, `pantalla2.js` (`CABEN`) y la regla de `tablero.css` que escondía «1 vencido» y la clave de los dos porcentajes de lluvia | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
+| R6 | Quince mutaciones; todas hacen fallar una prueba | `tablero-vivo.test.mjs` |
+| R7 | Con el almacenamiento bloqueado, la sala funciona sin recuerdo | La misma del televisor que se recarga |
+| R8 | Visto en Chromium a 1920 × 1080 con todos los niveles y la pausa puesta: nada se corta | Sin prueba: es un informe |
 
 ### Decision red team
 
-**Rutas comparadas**
+**Soltar la pausa y cerrar la ventana de detalle a los 15 minutos sin uso.** Alternativas: solo avisar (de noche no hay quien lea
+el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
 
-| Ruta | Por qué se descarta o se elige |
-|---|---|
-| Agregar al lector anterior los rubros que faltan | Es lo mínimo, pero sigue adivinando por cercanía: el próximo rubro desconocido vuelve a caer en «VIVIENDA», y nadie se entera |
-| No publicar daños del COEN | Quita también los ciertos: 36 fallecidos que no estaban en ninguna fila, y casi todos los daños desde junio de 2026, cuando termina la copia de la EDAN |
-| Leer el PDF con la posición de cada palabra (`pdftotext -bbox`) | Da coordenadas exactas, pero la cosecha guarda solo el texto: habría que volver a bajar los 7 662 PDF, unas 11 horas a uno cada 5 s. El texto con columnas basta para el 98,5 %. Trade-off T162 |
-| **Contar las columnas, repartirlas entre los rubros y dejar en blanco lo que no calza** | Elegida: lo desconocido ocupa su columna en vez de prestársela a la vecina |
+1. En una reunión larga la pantalla cambia sola. Trade-off T140; la cabecera lo avisa con su plazo.
+2. El movimiento de la propia rotación cuenta como uso. Fixed: solo cuenta el mouse que cambia de lugar, «los controles se guardan a los 4 segundos…».
+3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
+4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
+5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
 
-1. Un cuadro con otro orden o un rubro nuevo se lee mal con seguridad. Fixed: una palabra desconocida es un rubro que no se publica;
-   si dos lecturas que dan cifras distintas quedan casi igual de centradas, no vale ninguna; y nunca se publican más viviendas destruidas que personas.
-2. Los fallecidos no tienen una comprobación como la de las viviendas. Trade-off T161.
-3. Un reporte sin cifras se lee como «no hubo daños». Fixed: la fila dice «sin leer» en `ImpactoReportado` y en su descripción, la
-   página lo explica, y se cuenta en `cuadrosSinLeer` y en el informe de la cosecha. Trade-off T160.
-4. El lector se ajustó mirando los mismos cuadros con que se prueba. Fixed: la muestra de 360 se sacó después del último cambio del
-   lector y sin los reportes ya mirados; sin ninguna diferencia, los mal leídos pueden ser todavía hasta el 1,3 % (límite
-   superior de una cola, 95 % de confianza, con el peso de cada grupo), de los 7 277 reportes que se leen y nadie había mirado. La primera muestra, de 140, tenía ese defecto. Las coincidencias exactas con la EDAN
-   también suben en todas las columnas que esa evaluación trae.
-5. Al quitar viviendas falsas, las cifras publicadas bajan y alguien puede leerlo como que se borraron daños. Fixed: la página de la
-   metodología tiene la tabla de antes y ahora, con la causa.
-6. Lo publicado antes ya lo copió alguien. Gap: no se sabe quién bajó los CSV; se cuenta en la página de la metodología.
-7. Dos reportes de una emergencia dicen cosas distintas y se suman. Fixed: del segundo solo pasa lo que el primero no trae, un
-   damnificado no se vuelve a contar como afectado (`test_a_second_coen_report_adds_only_what_the_first_does_not_count`), y la fila
-   dice las cifras que no se usaron.
-8. Un cuadro muy ancho deja al lector buscando sin fin. Fixed: ya no prueba todas las combinaciones de columnas;
-   `test_a_table_wider_than_any_real_one_is_answered_in_time` lo mide.
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
 
-**Lo que hallaron las revisiones de la primera versión** (seis sesiones; una la vetó) y se corrigió: 116 reportes con otro título
-o que no son un cuadro ni se leían ni se contaban (70 se leen ahora); una fila sin leer se veía igual que una sin daños; el
-fallecido de Tambo se perdía porque solo lo cuenta el segundo reporte, y esta entrada lo contaba entre los que no hubo; las
-infecciones respiratorias salían como heridos sin decirlo; la muestra de 140 no medía el error; el porcentaje sin leer se
-calculaba sobre reportes que aún no tienen texto; el lector podía tardar sin límite con un cuadro muy ancho; de dos filas
-repetidas se quedaba la que no trae las vías; y las coincidencias con la EDAN no decían de cuántas. El detalle, en el PR.
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
 
-**Lo que halló la segunda revisión** (cinco sesiones nuevas; una vetó) y se corrigió: al agregar lo que solo cuenta el segundo
-reporte, ocho filas tomaron daños de otro distrito, porque el reporte traía el código del SINPAD de otra emergencia; una helada
-sumaba a las mismas personas como lesionadas y como afectadas; las cifras sin unidad se perdían sin decirlo; las fichas «SI/NO»
-marcadas se veían igual que un reporte sin daños; un cuadro que pasara a la sección 3.2 no se contaba; una línea enorme tardaba
-minutos; y la comparación con la EDAN decía solo la mitad que mejor coincide. La unión por el código sin mirar el lugar venía de
-antes de este cambio: la agregación solo la hizo visible.
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
 
-**Lo que se halló al comparar el catálogo reconstruido fila por fila** y se corrigió: cuatro reportes que nombran un distrito
-desconocido para el nomenclátor se unieron a la ficha de otro distrito de su provincia (Cayna tenía las tres viviendas destruidas
-de San Francisco de Mosca); quince filas tenían en un distrito las cifras de toda su provincia; el Callao, que el COEN escribe como
-Lima, quedaba en el departamento de Lima; y 39 títulos del listado nombran un distrito que su propio PDF desmiente. Son el mismo
-defecto que el del código: tomar una sola señal del lugar sin compararla con las otras que trae el reporte. Ninguna prueba lo veía,
-porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
-`test_no_published_row_takes_its_damages_from_a_report_of_another_place` recorre el catálogo entero.
+## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
 
-**Lo que halló la tercera revisión** (cuatro sesiones nuevas; ninguna vetó) y se corrigió:
+Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
 
-- La regla de que un incendio solo se une a otro incendio cambiaba también, sin decirlo, los indicadores de prevención, que usan la
-  misma función: 1 581 emergencias menos con el peligro ya documentado, y 648 menos tras una declaratoria en 2024. Ahora cada uso
-  tiene la suya y esos indicadores se cuentan como antes.
-- Un reporte de dos distritos daba a uno las viviendas del otro, por su cuadro de ubicación.
-- Un segundo reporte con el código de otra emergencia sumaba sus cifras a la fila. Ahora solo se dicen.
-- Un incendio de octubre en Langui iba a la fila de uno de julio porque el reporte repite el código. Lo mismo en Huancavelica, San
-  Pedro y Omate.
-- La fila decía que otro reporte «agrega» una cifra que la EDAN reemplazó después, o que una cifra «no está» cuando sí está. Las
-  frases dicen ahora solo qué cuenta el otro reporte.
-- Los reportes que marcan daños en cultivos o en una lista se veían igual que uno sin daños, y las hectáreas de toda una provincia
-  salían en la ficha de un distrito sin que se viera la explicación.
-- Los 350 km de vías dañadas en Celendín se publican como 350 metros: el camino entero tiene unos 20 km.
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Tres causas detrás de casi todo. La vista se reemplazaba sin mirar si había algo escrito ni si la nueva había llegado (C7, C8, C12, C22). Un 409 se leía siempre como «otra persona» (C6). Y lo que la persona dejó a medio hacer se descartaba en silencio: en la consola de lugares eso grababa los lugares equivocados con su nombre (C4) | Los recorridos de abajo: 27 de 31 y 14 de 15 fallan con el código anterior; los que pasan cuidan lo que ya andaba |
+| R1 | Meta: nada escrito se borra sin preguntar, ningún envío propio aparece como ajeno, y nada se guarda con lo que la persona no eligió | Los mismos |
+| R2 | El servidor ya reconoce un envío repetido (misma revisión siguiente, cuenta, valores y hora): bastaba con no cambiar la hora. HTML: `beforeunload` solo mientras hace falta, porque impide guardar la página para volver rápido | `tablero_envio.test.mjs` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `tablero-guardia.js` (lo escrito y «Atrás»), `tablero-envio.js` (reenvío, choques y valores raros), `lugares.js` y `comun.js` (consola de lugares y las otras dos). En el servidor, solo el título de las columnas de hora del CSV | |
+| R6 | 67 mutaciones: ocho sobrevivieron, siete recibieron su prueba y la otra es equivalente (la misma fecha con otra hora del día) | `tablero_recorridos.test.mjs`, `geo_recorridos.test.mjs`, `geo_lugares.test.mjs` |
+| R7 | Un reloj adelantado hasta 5 minutos: el servidor guarda su hora y el reenvío ya no es idéntico; se reconoce por cuenta, valores y cercanía. Una lista que llega después de «Salir» se dibujaba en la página ya vacía: ya no | «con el reloj del equipo adelantado, también…», «una lista que llega después de salir…» |
+| R8 | Lo que solo ve un navegador (anchos a 320 y 390 px, foco, axe) está escrito en `test_tablero_carga.py` y `test_geo_console.py` y corre en GitHub | Sin prueba: es un informe |
 
-**Lo que halló la cuarta revisión** (las mismas cuatro partes, otras sesiones; todas aprueban) y se corrigió:
+### Decision red team
 
-- Entre dos reportes ganaba el de fecha anterior, aunque el otro trajera el código de la fila: Chumpi tenía 4 hectáreas y su reporte
-  dice 200. Ahora va primero el del código. Cambian las cifras de 19 filas.
-- La ficha del sitio cortaba la descripción antes de la corrección del observatorio y de lo que cuenta otro reporte. Ahora los muestra
-  aparte, también en 442 fichas con una corrección que ya salía cortada.
-- Tres reglas nuevas no tenían prueba en su borde, y la tabla de alias dejaba en la provincia distritos con una sola lectura posible
-  (Baños del Inca, Ascención, Kichki).
-- La objeción más fuerte de dos sesiones: el error de la unión no estaba medido. Ahora se mide en cada construcción, escondiendo el
-  código de los reportes que lo traen.
+**Reconocer el envío propio en la consola, sin tocar el servidor.** Alternativas: una clave de idempotencia por envío (cambia
+el contrato y la base) o que el servidor acepte cualquier fila igual a la vigente (renovaría la hora de un dato que otra
+persona confirmó).
 
-**Lo que halló la quinta revisión** (las mismas cuatro partes, solo sobre lo anterior; todas aprueban) y se corrigió:
+1. Otra cuenta guardó justo lo mismo. Fixed: sigue siendo un choque, y dice «Las dos dicen lo mismo»: «con los mismos valores guardados por otra cuenta…».
+2. La misma cuenta en dos equipos. Trade-off T111.
+3. La persona corrige antes de reenviar. Fixed: se recuerda lo enviado sin respuesta y la corrección va encima, «si se corrige antes de reenviar…».
+4. El reenvío lleva una hora vieja. Trade-off T110.
+5. En un lote, otra persona cambia una fila entre los dos envíos. Fixed: se pregunta solo por esa y las demás no se guardan dos veces.
 
-- La ficha cortaba cada nota a los 260 caracteres. En Carapo (1997) quedaba «sería el desastre climático más mortal del Perú» y se
-  perdía que ninguna otra fuente lo cuenta; en Celendín no se leía que los 350 metros están sin confirmar. Ahora se corta a los
-  420 (43 de 631 notas siguen cortadas, casi todas solo en la cita de la población), y también van aparte las notas de un reporte
-  que no se pudo leer o que no dice cuánto.
-- Un reporte con el código de un incendio que ya terminó iba primero y podía quitarle el lugar al de su propia fecha. Va en el segundo
-  turno. No pasa en ninguna fila publicada.
-- Entre dos reportes con el código de la fila no estaba escrito cuál vale (T166), ni que la medida de la unión no ve las emergencias
-  que no tienen fila, ni cuántas hectáreas faltarían en los totales (T163).
-- El corte de la ficha y 13 alias no tenían prueba.
+**«Llenar las N que vencieron» con el mismo formulario.** Alternativas: partir de los valores de ayer (un «Guardar» sin leer
+renueva todo, que es lo que evita el límite de tres) o solo la confirmación (no sirve el día en que casi todas cambian).
 
-Una sexta, corta, confirmó esos arreglos y pidió tres precisiones en T163, T166 y la página de la metodología. El revisor automático
-del PR halló otra falla: un reporte sin código borraba el que la fila ya había tomado, y el siguiente con ese mismo código se
-descartaba como de otra emergencia, con sus fallecidos. Corregido; no pasa en ninguna fila publicada.
+1. Una agencia cerrada pasa a «Abierta» sin que nadie la vea. Fixed: la que estaba distinto de la mayoría empieza sin marcar, con su último valor al lado.
+2. La mayoría estaba cerrada, o hay empate, y se elige «Abierta» para todas. Fixed: antes de guardar nombra las que cambian, «La última vez decía «Cerrada» y ahora «Abierta»».
+3. Con doscientas, la excepción no se encuentra. Fixed: búsqueda dentro de la lista, que no cuenta como escribir en el formulario.
+4. Una sola marca revisa doscientas filas. Trade-off T112.
+5. Una inspección no se repite de una sede a otra. Fixed: no se ofrece llenarlas juntas.
 
-**Queda pendiente:**
+**Al guardar con un lugar elegido y sin agregar, sumarlo y preguntar por el que queda.** Alternativas: reemplazar los de antes
+(borra uno correcto) o rechazar siempre (un paso más para quien tiene la lista vacía).
 
-- En la próxima construcción: que la revisión de Carapo empiece por «sus cifras no se suman», y que las notas digan «km de vías 350 →
-  0,35» y no «KmVias 350 → 0.35».
-- Que el reporte con el código de un incendio anterior espere también a los demás del COEN. Si llega antes que otro de sus mismos
-  días y sin código, le da sus cifras al incendio viejo. Ya pasaba antes, y no pasa en ninguna fila publicada.
-- Que una persona mire dos reportes cuyo código es de una ficha de otra fecha, y que tienen otra ficha en la suya: p0717-2025
-  (Congalla, 0,22 km de vías) y c3728-2026 (Pallasca, 0,04 km).
-- Cuatro cifras de menos de un metro o de 70 metros cuadrados se redondean a cero sin que la fila lo diga (c11010-2025, c12421-2025,
-  sinpad-273417 y sinpad-261946).
-- Que una persona compare una muestra de cuadros con el PDF (las sesiones copiaron del texto; de los PDF solo se abrieron siete,
-  porque el portal del INDECI no respondió el 25 ni el 28 de diciembre) y diga si las cifras son las mismas (sección 7 de
-  [REVIEW_ROLES.md](process/REVIEW_ROLES.md): la lectura de una IA no cierra del todo G5).
-- 273 filas propias del COEN, casi todas de antes de 2025, nombran un distrito mal escrito o con un nombre que se repite en su
-  departamento (Huachocolpa, Pampas), y quedan en la provincia o el departamento.
-- Una copia más nueva de la capa del GEOSINPAD: la que se usa termina en mayo de 2026.
-- `obtenido` de una fuente a medias dice la fecha en que se armó el catálogo y no la de la descarga
-  (`snapshot` en `build_historico.py`). Aquí se dejó a mano la fecha verdadera, 12 de noviembre.
+1. El lugar elegido precisa el que había. Fixed: lo reemplaza y guarda.
+2. El departamento quedó en la lista tras buscar el distrito por nombre. Fixed: no reemplaza al distrito.
+3. El nombre es de varios lugares. Fixed: salen como botones; no se elige por la persona.
+4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
+5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
+
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
 
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 
@@ -415,6 +430,10 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+| R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
+| R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
+| R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
 ### Decision red team
 
@@ -1114,6 +1133,7 @@ día, y no habría avisado nunca; y solo se comparaban diez de las doce semanas 
 8. Con los datos publicados se descubre un número de 1 a 4 casos. Fixed: las casillas se tapan antes del cálculo, así que con los archivos de este programa ni una resta ni lo pronosticado las descubren (la página del CDC sí las da), y no se guarda la semana que corre, cuando el total del país podría deberse a pocos distritos (`test_restar_no_revela_lo_que_se_tapo`, `test_el_archivo_no_guarda_la_semana_que_corre`).
 9. La forma del modelo se eligió con los mismos años que se muestran, así que su ventaja está inflada. Gap: la página lo dice, y solo lo resuelve el registro de lo pronosticado, desde febrero de 2027.
 10. Quien ya mira un mapa de dos semanas gana poco: fuera de 2023 y 2024 no hay una diferencia clara. Gap: se dice con sus cifras por año. Si con las listas de verdad encuentra menos brotes que un mapa, una incidencia lo dice; en «más casos» esa alarma casi no puede sonar, y también se dice.
+
 ## 2026-12-25 · Los avisos del SENAMHI que el sitio no mostraba
 
 Encargo del coordinador, urgente: faltaba el aviso rojo 537 (lluvias en Arequipa, Moquegua y Tacna desde el 26). Al medirlo
