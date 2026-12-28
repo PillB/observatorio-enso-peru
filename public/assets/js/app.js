@@ -1011,6 +1011,8 @@ function placeTags(places, deps, dep) {
   return AM.tagList([...places.filter(suyos), ...places.filter((p) => !suyos(p))].map((p) => placeTag(p, deps)));
 }
 
+const hazardTags = (hazards) => AM.tagList((hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`));
+
 function feedValue(it) {
   if (it.value === undefined || it.value === null) return '';
   const per = it.periodKind === 'season' ? seasonLabel(it.period) : it.periodKind === 'date' ? `semana del ${F.fmtDate(it.period)}` : F.fmtMonth(it.period);
@@ -1032,7 +1034,7 @@ function officialItem(it, dep) {
     ${feedValue(it)}
     ${feedText(it)}${AM.copiesNote(it)}
     <div class="feed-tags">
-      ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? placeTags(it.geo.places, {}, dep) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
+      ${hazardTags(it.hazards)} ${it.geo && (it.geo.places || []).length ? placeTags(it.geo.places, {}, dep) : AM.tagList((it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span>`))}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
       ${it.stale ? html`<span class="tag tag-prelim">vencido</span>` : ''}
       ${it.newerListed ? html`<span class="tag tag-prelim">hay un comunicado más reciente (${it.newerListed}) sin leer</span>` : ''}
@@ -1079,7 +1081,7 @@ function clusterItem(c, deps = {}, dep = '') {
     <div class="feed-meta"><time datetime="${c.first}">${F.fmtDateTime(c.first).replace(' (hora de Lima)', '')}</time> · <span class="feed-inst">${c.outlets.slice(0, 3).join(', ')}${c.outlets.length > 3 ? ` y ${c.outlets.length - 3} más` : ''}</span></div>
     <h3 class="feed-title"><a href="${safeUrl(c.links[0].url)}" rel="noopener" target="_blank">${c.title}</a></h3>
     ${c.summary ? html`<p class="feed-text">${c.summary}</p>` : ''}
-    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span> ${AM.tagList((c.hazards || []).filter((h) => h !== 'enso' && HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`))}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)} ${placeTags(c.places || [], deps, dep)}</div>
+    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span> ${hazardTags((c.hazards || []).filter((h) => h !== 'enso'))}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)} ${placeTags(c.places || [], deps, dep)}</div>
     ${sourceLinks(c.links[0].url, c.links[0].archive, { liveLabel: 'Nota original', snapshot: c.links[0].snapshot })}
     ${clusterLinks(c)}
   </li>`;

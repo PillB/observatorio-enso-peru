@@ -43,7 +43,7 @@ from typing import Any, Optional
 
 from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
-from .sourcefeed import DIRECT
+from .sourcefeed import DIRECT, REPORT_HOURS
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
@@ -69,7 +69,6 @@ ORDER = ["el nivel más alto de un aviso oficial vigente o próximo", "si ese ni
          "cuántos avisos tienen ese nivel", "cuántos avisos relacionados con El Niño tiene en total",
          "cuántos reportes de daños del INDECI hubo en 72 horas",
          "qué parte de sus distritos el CENEPRED pone en riesgo muy alto"]
-REPORT_HOURS = 72
 #: Las reglas de aviso, en el orden de la propuesta: qué situación, qué regla del código y qué se hace.
 RULES = [
     {"rule": "aviso-nuevo", "when": "Un aviso oficial nuevo, rojo o naranja", "tier": "inmediata"},
