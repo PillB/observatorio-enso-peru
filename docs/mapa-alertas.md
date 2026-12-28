@@ -191,7 +191,8 @@ de cada aviso. Resultados (272 publicaciones de agosto a octubre de 2026): `docs
 
 Arriba del mapa, junto al título, un selector cambia lo que dibuja el mismo mapa (no agrega tableros debajo):
 **Resumen** (la versión A–D de abajo) o uno de dos **detalles**. El estado queda en la dirección
-(`#/noticias?vista=cuencas`).
+(`#/noticias?vista=cuencas`), también con «Resumen» (`vista=resumen`): quien recibe el enlace ve lo mismo que quien lo
+copió. Si no llegan los datos de un detalle, la vista sigue elegida y el lugar del mapa lo dice, con «Reintentar».
 
 - **Por cuenca**: las 231 unidades hidrográficas de la ANA (`assets/cuencas-mapa.json`), coloreadas con el nivel más
   alto de los avisos que las tocan; rayado si ese nivel es solo de un aviso próximo. Un aviso toca una cuenca por

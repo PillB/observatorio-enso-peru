@@ -284,14 +284,18 @@ stateDiagram-v2
     [*] --> SinPedir
     SinPedir --> Cargando: primer dibujo
     Cargando --> ConDatos: llegaron distritos, cuencas e historia
-    Cargando --> Fallo: falta alguno
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta alguno (la vista elegida sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o volver a elegir una vista de detalle
   }
   Resumen --> Resumen: versión A–D, filtros (dep, fase, nivel, edad), reloj cada 5 min
 ```
 
 `det` era `null` tanto «sin pedir» como «cargando»: cada dibujo durante la carga (un filtro, el reloj) encadenaba otra
 espera y otro dibujo al llegar los datos (E8). Ahora hay un estado «cargando» propio.
+
+Antes, `Fallo` pasaba a «Resumen» sin decirlo, y como el archivo que faltó quedaba recordado como «nada», el segundo
+intento no salía de «Cargando…». Ahora el aviso (`lib/reintento.js`) ocupa el lugar del mapa: alerta una vez, no se repite
+con cada redibujo, y al reintentar se pide solo lo que faltó. La vista elegida y la del enlace no cambian.
 
 ### 10. Fase de cada aviso
 
@@ -313,6 +317,10 @@ Todo vive en el enlace (`#/noticias?tab=&tipo=&dep=&peligro=&fase=&nivel=&edad=&
 valor desconocido vuelve al de por defecto en vez de dejar la lista vacía sin explicación. «Mundo» no tiene
 departamento; filtrar en el mapa lleva a «oficial».
 
+`vista` está siempre que haya mapa, también con «Resumen» o con la vista propia: el mapa la anota al montarse, con
+`replaceState` (no suma un paso a «Atrás») y con el dueño de la dirección de la página (`noteInRoute`, lib/dom.js; E26). Sin
+ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue.
+
 ### 12. Memoria de desastres
 
 ```mermaid
@@ -325,12 +333,14 @@ stateDiagram-v2
   state Detalle {
     [*] --> Cargando: primer dibujo sin datos de detalle
     Cargando --> Lista: llegaron (un solo redibujo)
-    Cargando --> Fallo
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta un archivo que la vista usa (sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o elegir otra vista de detalle
   }
 ```
 
-Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto). El mismo arreglo de E8.
+Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
+mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`): «Daños y pobreza» no espera los de los ríos, y si
+le faltan las manzanas se dibuja sin ellas y lo dice.
 
 ### 13. Animación del mapa
 
@@ -539,9 +549,9 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **Vista previa del tutorial en las sesiones de `ab.js`.** Tras un recorrido, el mapa sigue en la vista que dejó el
   tutorial y no se cuenta como uso de la persona hasta que vuelve a montar la pestaña (lee el enlace o su vista).
   Es lo que la persona acaba de ver; con E2 puede adoptarla. Cambiarlo haría saltar la vista al terminar el paso.
-- **Archivos geográficos que fallan una vez (`geometry`, `districtShapes`, …).** Se guardan como `null` hasta
-  recargar, como hacía `load`. Son archivos del propio sitio (no de la publicación del día) y su fallo deja un aviso
-  claro; se deja anotado para hacerlo igual que `load` si aparece en los registros.
+- **El mapa base que falla una vez (`geometry`, `peru-map.json`).** Se guarda como `null` hasta recargar, y Noticias queda
+  sin el mapa y sin decirlo. Los demás archivos geográficos (`districtShapes`, `basinShapes`, `historyRows`) ya se vuelven a
+  pedir, como hace `load`.
 - **Una nota deshecha sigue fuera de «Por revisar» hasta la próxima actualización.** La publicación todavía trae la
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
