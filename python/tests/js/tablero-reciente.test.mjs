@@ -38,7 +38,7 @@ for (const [grupo, nombre] of [['calma', 'Protesta de docentes por falta de pago
 test('una protesta ligada a la emergencia va antes que otra más nueva de otro motivo', () => {
   const otra = { ...PROTESTA, id: 'protesta:2', nombre: 'Protesta por falta de agua en Talara', datosHasta: '2026-12-21T22:00:00Z' };
   const f = fila(docs(cuenta(2), PROTESTA, otra), 'social');
-  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta por falta de agua en Talara; y 1 más en 7 días', otra.datosHasta]);
+  assert.deepEqual([f.palabra, f.texto, f.hora], ['Nuevo', 'Protesta por falta de agua en Talara; y 1 nota más en 7 días', otra.datosHasta]);
 });
 
 test('en cada detalle se pliega lo que está en cero o sin aviso, y no lo que falta, lo anotado a mano ni un total del país', () => {
@@ -450,7 +450,7 @@ test('un hecho a mano sin nivel no se pierde detrás de un nivel ni de «sin avi
 
 test('dos emergencias a la vez se nombran las dos, en la fila y en la cinta', () => {
   const glp = [['20', 'Piura'], ['24', 'Tumbes'], ['14', 'Lambayeque']].map(([c, n]) => i(`emergencia-suministro:2-${c}`, 'transporte', dep(c, n), null, '2026-12-21T05:00:00Z', { nombre: 'Suministro de GLP en emergencia, 031', enlace: 'https://x.pe/2' }));
-  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 más\)/;
+  const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 lugar más\)/;
   assert.match(fila(d, 'combustible').texto, dice);
   assert.match(alertasRojas(afuera(d, AHORA)).find((x) => x.tema === 'combustible').texto, dice);
 });

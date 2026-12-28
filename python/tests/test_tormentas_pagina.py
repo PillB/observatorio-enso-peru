@@ -59,6 +59,7 @@ def abre(browser, sitio):  # noqa: F811
         page.route("**/api/tablero/**", api.atiende)
         page.goto(f"{sitio}/tablero/#/publico/tormentas")
         page.locator("[data-clase]").wait_for()
+        page.wait_for_load_state("networkidle")  # el lector de avisos oficiales baja aparte: si llega tarde, sus archivos no son pedidos de la prueba
         return page, api
 
     yield _abre

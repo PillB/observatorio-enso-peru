@@ -3,6 +3,8 @@
 from datetime import date
 from types import SimpleNamespace
 
+import pytest
+
 from enso import archive
 
 
@@ -31,6 +33,7 @@ def test_carry_accepts_only_archive_paths(tmp_path):
     assert w.files[rel]["carried"] is True
 
 
+@pytest.mark.nucleo
 def test_news_day_page_escapes_feed_text(tmp_path):
     w = archive.Writer(tmp_path)
     feeds = {"f1": SimpleNamespace(url="https://medio.pe/feed", name="Medio <b>")}
