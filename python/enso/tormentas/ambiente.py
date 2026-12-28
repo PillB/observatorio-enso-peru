@@ -15,8 +15,9 @@ from typing import Callable, Optional
 
 import numpy as np
 
-from ..tablero.pro_red import FuenteError
-from . import archivo, ecmwf, gfs
+from .. import disco
+from . import ecmwf, gfs
+from .intentos import Basta, motivo
 
 CADA = timedelta(hours=6)
 #: Corridas de cada modelo que se conservan.
@@ -61,7 +62,7 @@ def guardado(carpeta: Path, red: gfs.TraeRango) -> Trae:
         a = FUENTES[nombre].bajar(corrida, red)
         buf = io.BytesIO()
         np.savez_compressed(buf, **a.campos)
-        archivo.escribe(destino, buf.getvalue())
+        disco.escribe(destino, buf.getvalue())
         for vieja in sorted(destino.parent.glob("*.npz"))[:-CONSERVA]:
             vieja.unlink()
         return a
@@ -75,8 +76,10 @@ def reciente(nombre: str, emision: datetime, trae: Trae, avisa: Callable[[str], 
     while emision - corrida <= fuente.maximo:
         try:
             return trae(nombre, corrida)
-        except FuenteError as e:
-            avisa(f"{fuente.texto}, corrida {corrida:%d/%m %HZ}, no sirve: {e}")
+        except Basta:
+            raise
+        except Exception as e:  # noqa: BLE001 — un índice que llega como página o un GRIB cortado fallan cada uno a su modo
+            avisa(f"{fuente.texto}, corrida {corrida:%d/%m %HZ}, no sirve: {motivo(e)}")
         corrida -= CADA
     return None
 
