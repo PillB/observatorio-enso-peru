@@ -33,6 +33,8 @@ URL = "https://www.dhn.mil.pe/portal/avisos-especiales"
 #: Avisos de viento del listado sin «Callao, <fecha>» ni vigencia (leídos a mano en la página): N° 19 (2023), 05, 04,
 #: 12, 11, 07 y 63 (2015–2022).
 SIN_FECHA = {"4900", "3843", "2841", "1674", "1673", "1666", "1631"}
+#: Los dos avisos de oleaje de 2023 con una errata en el título.
+CON_ERRATA = {"4929", "1816"}
 DATE_RE = re.compile(r"Callao,?\s*\d{1,2} de \w+(?: del?)? \d{4}")
 VALID_RE = re.compile(r"\(V[ÁA]LIDO[^)]*\)", re.I)
 
@@ -59,9 +61,12 @@ def test_listado_real_completo_publica_los_avisos_con_fecha_y_omite_los_7_antigu
     every = set(re.findall(rb"pdf-aviso-especial/(\d+)", body))
     p = H.parse(body, URL, "dhn-avisos")
     got = _ids(p.items)
-    # 587 enlaces en la página; 4 bloques no son avisos (sin «AVISO ESPECIAL … N°» y tipo): 583 avisos, 7 sin fecha.
+    # 587 enlaces en la página; 2 bloques son notas de prensa, no avisos: 585 avisos, 7 sin fecha. Hasta diciembre de 2026 se
+    # leían 583: los de las erratas «DE OLEAJENº 55» (15 de noviembre de 2023) y «Nª 02» (8 de enero de 2023) se saltaban sin decirlo.
     assert len(every) == 587
-    assert len(got) == 576 == 583 - len(SIN_FECHA)
+    assert len(got) == 578 == 585 - len(SIN_FECHA)
+    assert [i["title"].split(":")[0] for i in p.items if i["link"].rpartition("#")[2] in CON_ERRATA] == [
+        "DHN · aviso especial de oleaje N° 55", "DHN · aviso especial de oleaje N° 02"]
     assert SIN_FECHA <= {x.decode() for x in every}
     assert not SIN_FECHA & set(got)
 
@@ -93,16 +98,16 @@ def test_aviso_reciente_sin_fecha_sigue_siendo_cambio_de_formato(pos):
 
 @pytest.mark.parametrize("extra, loud", [(22, False), (23, True)])
 def test_muchos_avisos_antiguos_sin_fecha_son_cambio_de_formato(extra, loud):
-    """Más de 1 de cada 20 avisos sin fecha es un cambio de formato aunque los recientes tengan fecha. Con 583 avisos:
-    7 + 22 = 29 sin fecha (29 × 20 = 580 ≤ 583) se toleran; 7 + 23 = 30 (600 > 583) no."""
+    """Más de 1 de cada 20 avisos sin fecha es un cambio de formato aunque los recientes tengan fecha. Con 585 avisos:
+    7 + 22 = 29 sin fecha (29 × 20 = 580 ≤ 585) se toleran; 7 + 23 = 30 (600 > 585) no."""
     text = _body().decode("utf-8")
     ids = _ids(H.parse(text.encode(), URL, "dhn-avisos").items)
     mutated = _sin_fecha(text, set(ids[-extra:])).encode()  # los más antiguos con fecha
     if loud:
-        with pytest.raises(FeedError, match="30 de 583 avisos sin fecha"):
+        with pytest.raises(FeedError, match="30 de 585 avisos sin fecha"):
             H.parse(mutated, URL, "dhn-avisos")
     else:
-        assert len(H.parse(mutated, URL, "dhn-avisos").items) == 576 - extra
+        assert len(H.parse(mutated, URL, "dhn-avisos").items) == 578 - extra
 
 
 def test_listado_real_en_ingles_es_cambio_de_formato():
@@ -124,7 +129,7 @@ def test_feed_real_no_cuenta_como_caido_ni_degradado():
     now = datetime(2026, 11, 21, 17, 21, tzinfo=timezone.utc)
     st, _, _ = N._read_feed(feed, lambda url: (200, body, "text/html; charset=utf-8", ""), now)
     assert st["ok"]
-    assert st["items"] == 576
+    assert st["items"] == 578
     assert not st.get("formatError")
     assert st["latest"].startswith("2026-11-17")
     assert obs.official_alerts(feed)
@@ -142,18 +147,18 @@ def test_feed_real_no_tiene_estado_de_degradacion():
 
 
 def test_borde_exacto_de_la_proporcion_es_tolerado():
-    """Borde exacto de ``DHN_UNDATED_SHARE`` (1 de cada 20 se tolera, más no): con 583 avisos el borde no es entero, así
-    que se quitan los 3 más antiguos con fecha (580 avisos) y quedan 7 + 22 = 29 sin fecha: 29 × 20 = 580, tolerado.
-    Con 30 (600 > 580) es cambio de formato. Mata el mutante ``>`` → ``>=`` que el listado de 583 no distingue."""
+    """Borde exacto de ``DHN_UNDATED_SHARE`` (1 de cada 20 se tolera, más no): con 585 avisos el borde no es entero, así
+    que se quitan los 5 más antiguos con fecha (580 avisos) y quedan 7 + 22 = 29 sin fecha: 29 × 20 = 580, tolerado.
+    Con 30 (600 > 580) es cambio de formato. Mata el mutante ``>`` → ``>=`` que el listado de 585 no distingue."""
     text = _body().decode("utf-8")
     ids = _ids(H.parse(text.encode(), URL, "dhn-avisos").items)
     sep = 'class="position-relative"'
-    drop = set(ids[-3:])
+    drop = set(ids[-5:])
     chunks = [c for c in text.split(sep) if not set(re.findall(r"pdf-aviso-especial/(\d+)", c)) & drop]
-    assert len(chunks) == len(text.split(sep)) - 3
+    assert len(chunks) == len(text.split(sep)) - 5
     trimmed = sep.join(chunks)
-    p = H.parse(_sin_fecha(trimmed, set(ids[-25:-3])).encode(), URL, "dhn-avisos")
+    p = H.parse(_sin_fecha(trimmed, set(ids[-27:-5])).encode(), URL, "dhn-avisos")
     assert len(p.items) == 580 - 29
     assert p.repairs[0].startswith("29 avisos especiales antiguos sin fecha legible omitidos")
     with pytest.raises(FeedError, match="30 de 580 avisos sin fecha"):
-        H.parse(_sin_fecha(trimmed, set(ids[-26:-3])).encode(), URL, "dhn-avisos")
+        H.parse(_sin_fecha(trimmed, set(ids[-28:-5])).encode(), URL, "dhn-avisos")

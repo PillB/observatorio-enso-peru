@@ -197,27 +197,68 @@ def test_un_aviso_antiguo_no_calla_un_tramo_ni_le_da_un_nivel_menor(num, fecha, 
 
 def test_si_no_se_reconoce_el_rotulo_de_un_tramo_no_se_dice_ningun_nivel():
     """El nivel del tramo sin rótulo quedaría a nombre del anterior: «fuerte en el litoral norte», que no lo tiene."""
-    lineas = ["a) Litoral Norte (Zona de Tumbes): oleaje ligero.", "b) Litoral Centro (Zona de Lima): oleaje fuerte.", "2. Se recomienda cuidado."]
-    assert H._dhn_levels(lineas) == {"norte": 0, "centro": 2}
-    assert H._dhn_levels([lineas[0], lineas[1].replace("):", ") -"), lineas[2]]) == {}
-    assert H._dhn_levels([lineas[0], lineas[1].replace("):", ")").removeprefix("b) "), lineas[2]]) == {}
+    norte, centro, fin = "a) Litoral Norte (Zona de Tumbes): oleaje ligero.", "b) Litoral Centro (Zona de Lima): oleaje fuerte.", "2. Se recomienda cuidado."
+    assert H._dhn_levels([norte, centro, fin]) == {"norte": 0, "centro": 2}
+    for otro in ("b) Litoral Centro (Zona de Lima) - oleaje fuerte.", "Litoral Centro (Zona de Lima) oleaje fuerte.", "Litoral Centro - oleaje fuerte.",
+                 "Zona Centro: oleaje fuerte.", "b) Costa de Lima: oleaje fuerte."):
+        assert H._dhn_levels([norte, otro, fin]) == {}, otro
+        assert H._dhn_levels([otro, norte.replace("a)", "b)"), fin]) == {}, otro
+    # Dos tramos en un rótulo que se reconoce a medias.
+    for otro in ("a) Litoral Norte (Zona de Tumbes) y Centro (Zona de Lima): oleaje fuerte.", "a) Litoral Norte/Centro (Zona de Tumbes): oleaje fuerte."):
+        assert H._dhn_levels([otro, fin]) == {}, otro
+    # Un tramo después de lo que parece el final, o un aviso del que no se ve el final.
+    assert H._dhn_levels([norte, fin, centro]) == H._dhn_levels([norte, centro]) == {}
+    # Un punto de la lista que no es un tramo ni da un nivel (N° 03 de 2025) no estorba.
+    assert H._dhn_levels([norte, centro, "c. El horizonte predictivo de este aviso llega hasta el jueves 16.", fin]) == {"norte": 0, "centro": 2}
 
 
-def test_una_fecha_que_termina_en_2_no_es_el_final_del_pronostico():
-    """El 11-2024 dice «… desde la noche del jueves 14. Luego…» en el norte y siguen el centro y el sur. Con un «sábado 2.» en ese
-    lugar, el lector tomaba la fecha por el punto 2 del aviso y callaba los otros dos tramos."""
-    pagina = _bytes(DHN_TODOS).decode("utf-8", "replace")
-    assert pagina.count("jueves 14.") >= 1
-    def niveles(texto):
-        [i] = [i for i in _leer("", "dhn-avisos", texto.encode()) if "de oleaje N° 11:" in i["title"] and i["published"].startswith("2024")]
-        return _niveles_dichos(i["summary"])
-    assert niveles(pagina.replace("jueves 14.", "sábado 2.")) == niveles(pagina) == {"norte": "ligero", "centro": "moderado", "sur": "moderado"}
+_SALTO = re.compile(r"<br\s*/?>")
+#: Cambio de formato -> (cómo queda un aviso de la página, si el lector lo sigue entendiendo).
+FORMATOS = {
+    "en párrafos": (lambda c: _SALTO.sub("</p><p>", c), True),
+    "en una lista": (lambda c: _SALTO.sub("</li><li>", c), True),
+    "en mayúsculas": (lambda c: c.upper().replace('CLASS="ACCORDION-CONTENT">', 'class="accordion-content">'), True),
+    "«muy fuerte» en dos líneas": (lambda c: c.replace("muy fuerte", "muy<br />\nfuerte"), True),
+    "«oleaje normal» por «condiciones normales»": (lambda c: re.sub("condiciones normales", "oleaje normal", c, flags=re.I), True),
+    "«de ligera intensidad»": (lambda c: re.sub(r"oleaje (liger|moderad)o", r"oleaje de \1a intensidad", c), True),
+    "en plural": (lambda c: re.sub(r"oleaje (ligero|moderado|fuerte)", r"oleajes \1s", c), True),
+    # «hasta el sábado / 2. Luego…» no es el punto 2 del aviso.
+    "una fecha partida": (lambda c: re.sub(r"(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d+", r"\1<br />\n2.", c), True),
+    "una fecha que termina en 2": (lambda c: re.sub(r"(lunes|martes|miércoles|jueves|viernes|sábado|domingo) \d+", r"\1 2.", c), True),
+    "todo seguido": (lambda c: _SALTO.sub(" ", c), False),
+    "sin los dos puntos": (lambda c: c.replace("):", ") -"), False),
+    "sin los dos puntos del primero": (lambda c: c.replace("):", ") -", 1), False),
+    "sin los dos puntos del último": (lambda c: ") -".join(c.rsplit("):", 1)), False),
+    "«Zona Sur» por «Litoral Sur»": (lambda c: c.replace("Litoral Sur", "Zona Sur"), False),
+}
+
+
+@pytest.mark.parametrize("cambio", FORMATOS)
+def test_si_la_dhn_cambia_el_formato_el_nivel_sale_igual_o_no_sale(cambio):
+    """Los 84 avisos «NN-AA» con cada cambio: nunca un tramo con un nivel menor ni uno que falta como si no tuviera oleaje."""
+    cambia, se_entiende = FORMATOS[cambio]
+    sep = 'class="position-relative"'
+    bloques = _bytes(DHN_TODOS).decode("utf-8").split(sep)
+
+    def niveles(partes):
+        return {i["link"]: _niveles_dichos(i["summary"]) if i["summary"].startswith("Nivel más alto") else None
+                for i in _leer("", "dhn-avisos", sep.join(partes).encode()) if re.search(r"oleaje N° \d+-\d+", i["title"])}
+
+    def uno(c):
+        antes, marca, texto = c.partition('class="accordion-content">')
+        return antes + marca + cambia(texto)
+
+    eran, son = niveles(bloques), niveles([bloques[0], *map(uno, bloques[1:])])
+    assert len(eran) == len(son) == 84 and None not in eran.values()
+    distintos = {k: (eran[k], v) for k, v in son.items() if v not in (eran[k], None)}
+    assert not distintos
+    assert (None in son.values()) is not se_entiende
 
 
 def test_una_lista_de_tramos_muy_larga_no_detiene_la_lectura():
     """El rótulo admitía cualquier cantidad de tramos y buscarlo costaba el cuadrado del texto: 60 kB, 11 segundos."""
     antes = time.process_time()
-    H._dhn_levels(["Litoral Norte, " * 4000])
+    H._dhn_levels(["Litoral Norte, " * 4000, "2. Se recomienda cuidado."])
     assert time.process_time() - antes < 2
 
 
