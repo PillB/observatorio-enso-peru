@@ -373,21 +373,49 @@ test('un televisor que se recarga vuelve a la sala y gira; quien salió de ella 
   const almacen = almacenDePrueba();
   televisor(almacen).s.cambia();
   const otra = televisor(almacen);
-  otra.s.empieza();
+  otra.s.sigue(true);
   assert.deepEqual([otra.s.activo(), otra.clases.has('tb-sala'), otra.doc.fullscreenElement], [true, true, null]);
   await otra.reloj.avanza(MIN / 2);
   assert.equal(otra.loc.hash, '#/viene');
   otra.s.cambia();
   assert.equal(almacen.getItem(RECUERDO), null);
   const tercera = televisor(almacen);
-  tercera.s.empieza();
+  tercera.s.sigue(true);
   assert.equal(tercera.s.activo(), false);
   const falla = () => { throw new Error('bloqueado'); };
   const rota = televisor({ getItem: falla, setItem: falla, removeItem: falla });
-  rota.s.empieza();
+  rota.s.sigue(true);
   assert.equal(rota.s.activo(), false);
   rota.s.cambia();
   assert.equal(rota.s.activo(), true);
+});
+
+test('en el ingreso y en lo público la sala espera: no cambia de página, no esconde nada y sigue al volver', async () => {
+  const almacen = almacenDePrueba();
+  almacen.setItem(RECUERDO, '1');
+  const { s, reloj, loc, clases } = televisor(almacen);
+  loc.hash = '#/publico/tormentas';
+  s.sigue(false);
+  await reloj.avanza(MIN);
+  assert.deepEqual([loc.hash, [...clases], s.activo()], ['#/publico/tormentas', [], false]);
+  loc.hash = '#/';
+  s.sigue(true); // ingresó
+  await reloj.avanza(A_LA_VISTA);
+  assert.deepEqual([s.activo(), [...clases]], [true, ['tb-sala', 'tb-quieta']]);
+  s.pausa();
+  s.sigue(true); // cada dibujo lo repite
+  assert.equal(s.pausado(), true);
+  s.pausa();
+  s.sigue(false); // salió, o venció la sesión
+  await reloj.avanza(MIN / 2); // un solo turno: con dos, volvería a la misma
+  assert.deepEqual([loc.hash, [...clases]], ['#/', []]);
+  s.sigue(true);
+  await reloj.avanza(MIN / 2);
+  assert.deepEqual([loc.hash, clases.has('tb-sala')], ['#/viene', true]);
+  s.cambia();
+  s.sigue(false);
+  s.sigue(true);
+  assert.equal(s.activo(), false, 'quien salió de la sala no vuelve a ella');
 });
 
 // --- T7: redibujar -------------------------------------------------------------------------------------------------

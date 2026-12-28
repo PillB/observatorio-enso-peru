@@ -130,6 +130,7 @@ function reparte(nadie) {
   $('#publica').hidden = !abierta;
   $('#ingreso').hidden = abierta || !nadie;
   $('#pantallas').hidden = abierta || nadie;
+  modo.sigue(!abierta && !nadie);
 }
 
 function dibuja(e) {
@@ -374,7 +375,6 @@ function siTarda() {
 async function empieza() {
   usaTema();
   escucha();
-  modo.empieza();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
   if (cierre.pendiente()) dibuja(c.estado());

@@ -56,6 +56,7 @@ export function paraSala(v) {
 
 export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = () => localStorage, loc = location, doc = document, reloj = globalThis }) {
   let activo = false, pausa = null, uso = 0, turno = null, quieto = null, completa = false, donde = ''; // `pausa`: desde qué hora
+  let seVe = true, recordo = false; // `seVe`: si están las pantallas, y no el ingreso o una página pública
   const raiz = doc.documentElement;
   const usa = (f) => { try { return f(almacen()); } catch { return null; } }; // almacenamiento bloqueado: funciona sin recuerdo
 
@@ -68,6 +69,7 @@ export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = ()
   }
 
   function gira() {
+    if (!seVe) return;
     if (hora() - uso >= ABANDONO) suelta();
     if (pausa !== null || doc.querySelector('dialog[open]')) return;
     loc.hash = pantalla() === 1 ? '#/viene' : '#/';
@@ -75,7 +77,7 @@ export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = ()
 
   /** Alguien está ahí: los controles vuelven y se guardan solos. */
   function despierta() {
-    if (!activo) return;
+    if (!activo || !seVe) return;
     uso = hora();
     raiz.classList.toggle('tb-quieta', false);
     reloj.clearTimeout(quieto);
@@ -94,11 +96,16 @@ export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = ()
     activo = si;
     pausa = null;
     completa = false;
-    raiz.classList.toggle('tb-sala', activo);
-    raiz.classList.toggle('tb-quieta', false);
     reloj.clearInterval(turno);
-    reloj.clearTimeout(quieto);
     turno = activo ? reloj.setInterval(gira, CADA_PANTALLA) : null;
+    viste();
+  }
+
+  /** Letra de televisor y controles que se guardan, solo donde está el botón para salir de la sala. */
+  function viste() {
+    raiz.classList.toggle('tb-sala', activo && seVe);
+    raiz.classList.toggle('tb-quieta', false);
+    reloj.clearTimeout(quieto);
     despierta();
   }
 
@@ -131,8 +138,14 @@ export function sala({ redibuja, expira, pantalla, hora = Date.now, almacen = ()
   return {
     activo: () => activo, pausado: () => pausa !== null, cambia, avisos,
     pausa() { pausa = pausa === null ? hora() : null; redibuja(); },
-    /** Al abrir la página: un televisor que se recargó o al que se le cortó la luz sigue en la sala. La pantalla completa
-     * no vuelve: el navegador la da solo a quien toca algo. */
-    empieza() { if (usa((a) => a.getItem(RECUERDO)) === '1') pone(true); },
+    /** Se ven las pantallas, o el ingreso o una página pública, donde la sala espera: ahí no hay con qué salir de ella. La
+     * primera vez que se ven, un televisor que se recargó o al que se le cortó la luz vuelve a la sala, sin pantalla
+     * completa: el navegador la da solo a quien toca algo. */
+    sigue(ve) {
+      if (ve !== seVe) { seVe = ve; viste(); }
+      if (!ve || recordo) return;
+      recordo = true;
+      if (usa((a) => a.getItem(RECUERDO)) === '1') pone(true);
+    },
   };
 }

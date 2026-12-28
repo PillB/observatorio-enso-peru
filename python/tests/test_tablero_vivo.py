@@ -282,6 +282,16 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
     assert page.evaluate(DESBORDES) == []
 
 
+def test_la_sala_recordada_no_saca_a_nadie_de_lo_publico(abre, sitio):  # noqa: F811
+    page, _ = abre(sesion=False)
+    page.evaluate("localStorage.setItem('tablero-sala', '1')")
+    page.goto(f"{sitio}/tablero/?otra#/publico/tormentas")
+    page.locator("#publica h1, #publica h2").first.wait_for()
+    page.clock.run_for(65_000)
+    assert page.url.endswith("#/publico/tormentas")
+    assert page.evaluate("document.documentElement.className") == ""
+
+
 def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F811
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)

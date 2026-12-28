@@ -29,6 +29,7 @@ el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
 3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
 4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
 5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
 
 ## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
 
