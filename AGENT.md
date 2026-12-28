@@ -316,17 +316,13 @@ Every upstream here has already changed silently at least once (section 6). Rule
   `tests/test_datos_internos.py` fails on a tracked internal document without it. If one slips in, treat it as
   leaked: tell the owner, because deleting the file does not remove it from the history.
 - **`robots.txt` does not decide on Peruvian government servers** (`.gob.pe`, `.mil.pe`): the owner's rule of 26 October
-  2026, repeated on 25 December because an agent had added a stricter check to a one-off script. Do not add such a
-  check anywhere, scripts handed to a person included, and do not ask the owner about it again. Code asks through
-  `enso.reach.Robots.allowed`, unchanged; `tests/test_robots_gobierno.py` fails if a program stops at a government
-  `robots.txt`, or if a new function starts to read one. Still in force there: the `Crawl-delay`, our own User-Agent,
-  and a 403 or an anti-robot check, which is a no and is never evaded.
+  2026, repeated on 25 December because new code kept adding its own check. Do not revert it, tighten it or ask about it
+  again. It also holds for one-off scripts and commands sent to someone to paste. Any code that asks one of those servers
+  for a page uses `enso.reach.Robots.allowed`, unchanged. `tests/test_robots_gobierno.py` runs on every pull request and
+  fails if a program stops at a government `robots.txt`, or if any code file in the repository starts to treat one: do not
+  relax it without the owner's word. Still in force there: the `Crawl-delay` (a pause, never a refusal), our own
+  User-Agent, and a refusal of the page itself (a 403 or an anti-robot check), which is never evaded (section 5).
 - Every trade-off goes in the PR description (section 1.4).
-- **A `robots.txt` never stops a request to a Peruvian public body** (`.gob.pe`, `.mil.pe`). The owner decided it in October
-  2026 and has had to repeat it, because new code kept adding its own check. Ask only `enso.reach.Robots.allowed`, which
-  already applies it, also in one-off scripts and commands sent to someone to paste. `tests/test_robots_gobierno.py` fails on
-  a new place that reads a `robots.txt`: do not relax it without the owner's word. Its `Crawl-delay` still counts, and a
-  refusal (403, a challenge) is still never bypassed (section 5).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a
 public subtab as agreed, and it was our guess). Before building or moving anything visible in the Tablero that is theirs

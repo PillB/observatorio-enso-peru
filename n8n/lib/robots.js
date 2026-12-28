@@ -77,6 +77,17 @@ function robotsAllowed(rules, url) {
   return allow;
 }
 
+/** Si un 401, 403 o 407 en lugar del robots.txt es una verificación. El 403 de fábrica de Apache no lo es
+ * (reach._APACHE_403): Akamai usa la misma frase, pero con una referencia. */
+function challenge403(r, status) {
+  let body = r.body;
+  if (status === 403 && body) {
+    const text = latin1(body, 65536).replace(/you don't have permission to access/gi, '');
+    body = Uint8Array.from(text, (c) => c.charCodeAt(0));
+  }
+  return classify({ url: '', expect: 'any', status: 403, headers: r.headers || {}, body }).reach === 'challenge';
+}
+
 /**
  * Qué dice el robots.txt descargado de cada URL de ``urls``.
  * @param {object} r  {status, headers (en minúsculas), body: Uint8Array|null, error, cls}
@@ -89,17 +100,13 @@ function robotsVerdicts(r, urls) {
   const cls = r.cls || {};
   const status = r.status == null ? null : Number(r.status);
   const mitigated = String((r.headers || {})['cf-mitigated'] || '').toLowerCase();
-  // El 403 de fábrica de Apache no es una verificación (reach._APACHE_403): Akamai usa la misma frase, con una referencia.
-  const body = status === 403 && r.body
-    ? Uint8Array.from(latin1(r.body, 65536).replace(/you don't have permission to access/gi, ''), (c) => c.charCodeAt(0)) : r.body;
-  const as403 = () => classify({ url: '', expect: 'any', status: 403, headers: r.headers || {}, body }).reach === 'challenge';
   // Sin respuesta, 429, 5xx o una verificación antirobots: no se sabe, y no se pide nada (§2.3.1.4).
   if (mitigated.includes('challenge')) return all('unreachable', true);
   if (r.error || status == null) return all('unreachable');
   // Una página de verificación con cualquier código (también 429 o 503): se anota como tal.
   if (status !== 403 && cls.reach === 'challenge') return all('unreachable', true);
   // 401, 403 o 407: una página de verificación no dice nada; otra, como un 4xx cualquiera.
-  if ((status === 401 || status === 403 || status === 407) && as403()) return all('unreachable', true);
+  if ([401, 403, 407].includes(status) && challenge403(r, status)) return all('unreachable', true);
   if (status === 429 || status >= 500) return all('unreachable');
   // Otro 3xx o 4xx: no hay reglas, se permite todo (§2.3.1.3).
   if (status >= 300) return all('absent');

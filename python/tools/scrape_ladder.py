@@ -74,8 +74,7 @@ DELAY_S = 1.0
 SUB_ROBOTS_TIMEOUT_S = 5.0
 SUB_ROBOTS_BUDGET_S = 20.0
 #: Plazo para cargar una página, y el de una cuyo servidor pide una pausa entre pedidos (``Crawl-delay``).
-PAGE_TIMEOUT_MS = 60_000
-PACED_PAGE_TIMEOUT_MS = 240_000
+PAGE_TIMEOUT_MS = {False: 60_000, True: 240_000}
 #: Recursos que no traen datos (tipos del protocolo de Chromium): no se piden, menos carga para servidores con
 #: pocos recursos.
 SKIP_TYPES = ("Image", "Media", "Font")
@@ -198,10 +197,13 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
         finally:
             budget[0] -= time.monotonic() - started
 
-    def paced(u: str) -> Optional[Robots]:
+    def paced(u: str) -> list[Robots]:
         """Quien lleva la cuenta de los pedidos a un servidor público del Perú con ``Crawl-delay`` (``Robots.pace``)."""
-        read = next((r for r in (robots, sub_robots) if r is not None and r.known(u)), None)
-        return read if read is not None and public_peru(u) and read.crawl_delay(u) else None
+        return [r for r in (robots, sub_robots) if r is not None and public_peru(u) and r.known(u) and r.crawl_delay(u)][:1]
+
+    def wait_turn(u: str) -> None:
+        for turns in paced(u):
+            turns.pace(u)
 
     cdp = browser.new_browser_cdp_session()
 
@@ -236,9 +238,7 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
                 except Exception:  # noqa: BLE001 — sin veredicto no se pide
                     verdict = None
             if verdict is True:
-                turns = paced(req_url)
-                if turns is not None:
-                    turns.pace(req_url)
+                wait_turn(req_url)
                 cdp.send("Fetch.continueRequest", {"requestId": rid})
                 return
             cdp.send("Fetch.failRequest", {"requestId": rid, "errorReason": "BlockedByClient"})
@@ -278,7 +278,7 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
     page = ctx.new_page()
     out: dict = {}
     try:
-        resp = page.goto(url, wait_until="load", timeout=PACED_PAGE_TIMEOUT_MS if paced(url) else PAGE_TIMEOUT_MS)
+        resp = page.goto(url, wait_until="load", timeout=PAGE_TIMEOUT_MS[bool(paced(url))])
         try:
             # Una página que nunca queda quieta (sondeo periódico, un worker compartido) no debe costar el paso.
             page.wait_for_load_state("networkidle", timeout=15_000)

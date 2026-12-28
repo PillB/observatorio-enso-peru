@@ -372,6 +372,9 @@ def test_el_recolector_pide_todo_lo_que_el_registro_le_deja_del_estado():
     suyas = {u for u, r in _por_url(reg).items() if _estado(u) and "peru-server" in r["channels"] and "{" not in u}
     plan = {u for urls in peru_collector.plan(reg)[0].values() for u in urls}
     assert len(suyas) > 5 and suyas - plan == set()
+
+
+def test_el_recolector_pide_una_fuente_del_estado_que_no_estaba_en_el_registro():
     por_url = {u: {"status": "open", "robots": "allowed", "channels": ["peru-server"]} for u in (GOB, MIL)}
     otra = {"sources": [{"id": "x", "group": "x", "url": GOB, "alt_urls": [MIL], "channels": ["peru-server"], "by_url": por_url}]}
     assert peru_collector.plan(otra)[0]["x"] == [GOB, MIL]
@@ -421,13 +424,11 @@ LEEN_ROBOTS = {
     "enso/fetch.py": "-:3 Fetcher.__init__:9 Fetcher._archive_skip:1 Fetcher._get:3 Fetcher._may_save:3 "
                      "Fetcher._request:5 Fetcher._robots_rule:7 Fetcher._robots_skip:3 Fetcher.get:2",
     "enso/observatory.py": "_fetch_godas:4 acquire_news:10 run:4",
-    "enso/reach.py": "-:1 RobotRules.__init__:1 RobotRules.allowed:1 Robots:1 Robots.__init__:1 Robots._read:1 "
-                     "RobotsHop:1 get_checked:6",
+    "enso/reach.py": "-:1 RobotRules.__init__:1 RobotRules.allowed:1 Robots:1 Robots.__init__:1 Robots._read:2 "
+                     "RobotsHop:1 _robots_challenge:1 get_checked:6",
     "enso/registry.py": "-:3 _counted.exempt:1 _hop:1 _published.rec:1 _recent:1 build:7 channels_for:1 "
                         "geoblock:2 restrictions:6 robots_verdict:9 robots_verdict.read_before:3 url_robots:4 "
                         "validate:9",
-    "enso/tablero/ext_lento.py": "_pedidor:1",
-    "enso/tablero/externo.py": "_pedidor:1",
     "tools/build_aguas.py": "-:1 download:5",
     "tools/build_capas_mapa.py": "-:1 download_blocks:4",
     "tools/build_escenario_distritos.py": "-:1 download:2 download.get:2",
@@ -475,14 +476,21 @@ def _nombres(n: ast.AST) -> list[str]:
     return [str(getattr(n, k)) for k in ("id", "attr", "arg", "name", "module") if getattr(n, k, None)]
 
 
+def _no_cuenta(padre: ast.AST, n: ast.AST) -> bool:
+    """La documentación de una función, y ``Fetcher(robots=True)``, que pide con la regla tal cual."""
+    if isinstance(n, ast.keyword):
+        return n.arg == "robots" and getattr(n.value, "value", None) is True
+    return isinstance(padre, ast.Expr) and isinstance(n, ast.Constant)
+
+
 def _quien_trata(codigo: str) -> Counter:
     """Cuántas veces nombra a ``robots.txt`` cada función de ``codigo``; ``-`` es lo que está fuera de una función."""
     out: Counter = Counter()
 
     def baja(n: ast.AST, dentro: str) -> None:
         for h in ast.iter_child_nodes(n):
-            if isinstance(n, ast.Expr) and isinstance(h, ast.Constant):
-                continue  # la documentación de una función
+            if _no_cuenta(n, h):
+                continue
             es_def = isinstance(h, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
             aqui = f"{dentro}.{h.name}".lstrip(".") if es_def else dentro
             if any(map(_TRATA.search, _nombres(h))) or getattr(h, "attr", "") == "overridden":
@@ -561,6 +569,7 @@ def test_la_lista_mira_todo_el_repositorio(tmp_path, ruta):
     assert list(hay) == [ruta] and _lineas_que_tratan(hay[ruta]) == 1 and _quien_trata(hay[ruta])
 
 
-def test_la_lista_no_cuenta_comentarios_ni_mensajes():
+def test_la_lista_no_cuenta_comentarios_mensajes_ni_quien_pide_con_la_regla():
+    assert not _quien_trata("f = Fetcher(timeout=30, robots=True)") and _quien_trata("f = Fetcher(robots=mio)")
     assert not _quien_trata('"""robots.txt"""\n# robots.txt\ndef f():\n    """robots.txt"""\n    return "su robots.txt no deja"')
     assert not _lineas_que_tratan("# robots.txt\n  // Disallow: /\n")

@@ -429,6 +429,21 @@ def get_checked(client, url: str, robots: Optional["Robots"], headers: Optional[
     raise httpx.TooManyRedirects(f"más de {MAX_HOPS} redirecciones", request=r.request)
 
 
+def _robots_challenge(status: int, body: bytes, headers) -> bool:
+    """Si en lugar del robots.txt llegó una verificación antirobots. Un archivo de reglas que nombra «hcaptcha» o
+    «turnstile», aunque llegue como text/html, no lo es: en un 2xx solo cuenta un cuerpo HTML, salvo el 202 de AWS WAF
+    (vacío, con la cabecera x-amzn-waf-action), que no trae reglas. Con otro código, lo que ``classify`` llama
+    verificación (el 405 del CAPTCHA de AWS WAF, por ejemplo), como en n8n/lib/robots.js."""
+    if "challenge" in header(headers, "cf-mitigated").lower():
+        return True
+    if status == 403:
+        body = _APACHE_403.sub(b"", body[:SCAN_BYTES])
+    if status in (401, 403, 407) and block_mark(body, headers):
+        return True
+    return classify(status, body, headers=headers) == "challenge" and (
+        not 200 <= status < 300 or status == 202 or detect(body[:SCAN_BYTES]) == "html")
+
+
 class Robots:
     """robots.txt de cada servidor, leído una vez por corrida y respetado (RFC 9309).
 
@@ -493,15 +508,7 @@ class Robots:
                 kw["timeout"] = self.timeout
             r = self.client.get(f"{base}/robots.txt", **kw)
             status, head, headers = r.status_code, r.content[:SCAN_BYTES], r.headers
-            body = _APACHE_403.sub(b"", head) if status == 403 else r.content
-            # Un archivo de reglas que nombra «hcaptcha» o «turnstile», aunque llegue como text/html, no es una
-            # verificación: en un 2xx solo cuenta un cuerpo HTML, salvo el 202 de AWS WAF (vacío, con la cabecera
-            # x-amzn-waf-action), que no trae reglas. Con otro código, lo que ``classify`` llama verificación (el
-            # 405 del CAPTCHA de AWS WAF, por ejemplo), como en n8n/lib/robots.js.
-            cls = classify(status, body, headers=headers)
-            if "challenge" in header(headers, "cf-mitigated").lower() or (
-                    status in (401, 403, 407) and block_mark(body, headers)) or (
-                    cls == "challenge" and (not 200 <= status < 300 or status == 202 or detect(head) == "html")):
+            if _robots_challenge(status, r.content, headers):
                 fail = "challenge"
             elif status == 429 or status >= 500:
                 fail, error = classify(status, head, headers=headers), f"HTTP {status}"
