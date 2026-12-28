@@ -45,6 +45,10 @@ Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar u
 
 Como nadie lo toca, vuelve solo. Si se recarga o se corta la luz, abre otra vez en la sala, pero sin pantalla completa: el navegador la da solo cuando alguien toca algo. Una pausa se dice en la cabecera con su hora. Una pausa o una ventana abierta se sueltan a los 15 minutos sin mouse ni teclado.
 
+## Datos de ejemplo
+
+Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «Datos de ejemplo»; si no, nombra la parte: «Adentro: datos de ejemplo». Va en la cabecera, en cada panel, ventana y subpestaña que use esa parte, en la sala y en papel; lo que viene solo de instituciones no lo lleva. Un hecho escrito a mano en demostración sale en «Afuera» con «(ejemplo)» y sin color.
+
 ## En papel
 
 «Imprimir» saca dos hojas A4 apaisadas, una por pantalla, sin importar cuál se mire; desde «Detalle» sale solo ese detalle. Cada hoja lleva su frase, la fecha completa, el corte y las fuentes al día, los avisos de falla y «DATOS DE EJEMPLO» si corresponde: un papel de ayer sin fecha pasaría por el de hoy. Siempre va el tema claro. En blanco y negro el nivel se lee por su palabra.

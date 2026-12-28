@@ -19,9 +19,22 @@ export function cierraDetalle(dialogo) {
   dialogo.replaceChildren();
 }
 
-export const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
+const PARTE = { externo: 'Afuera', interno: 'Adentro', prospectiva: 'Lluvia prevista' };
 
-/** Una ventana de detalle: título, contenido y cerrar. ``demo``: si algo de lo que muestra es inventado. Devuelve el foco a donde estaba (``dialog`` modal del navegador). */
+/** Qué es de ejemplo entre las partes que se muestran, con su nombre: un «Datos de ejemplo» a secas al lado de un aviso de
+ * verdad haría dudar del aviso. Si lo son todas, no hace falta nombrarlas; si ninguna, ''. */
+export function dichoEjemplo(demo) {
+  const son = Object.keys(PARTE).filter((k) => demo[k]);
+  if (!son.length) return '';
+  return Object.values(demo).every(Boolean) ? 'Datos de ejemplo' : `${son.map((k) => PARTE[k]).join(' y ')}: datos de ejemplo`;
+}
+
+export function ejemplo(demo, clase = '') {
+  const dice = dichoEjemplo(demo);
+  return dice ? html`<span class="tb-ejemplo ${clase}">${dice}</span>` : '';
+}
+
+/** Una ventana de detalle: título, contenido y cerrar. ``demo``: qué partes de lo que muestra son inventadas. Devuelve el foco a donde estaba (``dialog`` modal del navegador). */
 export function abrirDetalle(dialogo, titulo, cuerpo, demo) {
   dialogo.innerHTML = html`
     <header class="tb-dialogo-cab"><h2 id="detalle-titulo" tabindex="-1">${titulo}</h2>${ejemplo(demo)}<button type="button" class="tb-btn" data-cerrar>Cerrar</button></header>

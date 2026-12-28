@@ -187,10 +187,10 @@ test('«Ver todo» cuenta todos los casos, no solo los que no cupieron', () => {
   assert.doesNotMatch(pie(...Array.from({ length: CABEN }, () => linea(1))), /Ver todo/);
 });
 
-test('una ventana con datos inventados lo dice', () => {
+test('una ventana con datos inventados dice cuáles', () => {
   const d = { open: true, querySelector: () => ({ focus() {} }) };
-  abrirDetalle(d, 'Lluvia', '', true);
-  assert.match(texto(d.innerHTML), /Lluvia Datos de ejemplo Cerrar/);
-  abrirDetalle(d, 'Lluvia', '', false);
+  abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
+  assert.match(texto(d.innerHTML), /Lluvia Adentro: datos de ejemplo Cerrar/);
+  abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });
   assert.doesNotMatch(d.innerHTML, /ejemplo/);
 });

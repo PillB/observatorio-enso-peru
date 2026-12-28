@@ -188,3 +188,17 @@ test('cada mensaje trae dos evidencias con su fuente, y qué hacer; ninguno culp
   const textos = JSON.stringify([ACCION, vistas]);
   assert.doesNotMatch(textos, /culpa|incumpl|no cumpli|olvid|descuid|negligen|responsable|error de/i);
 });
+
+test('un hecho de ejemplo entre avisos de verdad lo dice y no da color; si todo es de ejemplo, queda igual', () => {
+  const r = { tipo: 'registro_externo', id: 'registro_externo:x', dimension: 'agua', hecho: 'Corte de agua', valor: null, unidad: null, rango: 3, fuente: 'EPS', enlace: null,
+    corte: '2027-01-04T12:00:00Z', vigenteHasta: '2027-01-06T12:00:00Z', ambito: { nivel: 'distrito', codigo: '200101', nombre: 'Piura' } };
+  const ve = (externo, interno, hecho = r.hecho) => {
+    const [i] = indicadores({ externo: externo && { demo: externo === 'ejemplo', fuentes: [], indicadores: [] }, interno: { demo: interno === 'ejemplo', registros: [{ ...r, hecho }] } }, Date.parse('2027-01-04T13:00:00Z'));
+    return [i.nombre, i.rango, i.nivel?.rango ?? null];
+  };
+  assert.deepEqual(ve('real', 'ejemplo'), ['Corte de agua (ejemplo)', null, null]);
+  assert.deepEqual(ve('real', 'ejemplo', 'Corte (ejemplo)'), ['Corte (ejemplo)', null, null]);
+  assert.deepEqual(ve(null, 'ejemplo'), ['Corte de agua (ejemplo)', null, null], 'sin lo de afuera, el ejemplo tampoco pasa por aviso');
+  assert.deepEqual(ve('ejemplo', 'ejemplo'), ['Corte de agua', 3, 3]);
+  assert.deepEqual(ve('real', 'real'), ['Corte de agua', 3, 3]);
+});

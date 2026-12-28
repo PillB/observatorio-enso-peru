@@ -5,7 +5,7 @@
 // agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay dos, y cada uno abre solo lo suyo:
 // las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más.
 
-import { demoDe, enLima, horaValida, horaZ, modo } from './tablero-base.js';
+import { admiteEjemplo, enLima, horaValida, horaZ, modo, ultimoDocumento } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
@@ -56,7 +56,8 @@ function abrir(bytes, tipo, env) {
   if (!horaValida(doc.generadoEn)) return { no: fail(400, 'generadoEn debe ser una hora UTC con segundos y Z.') };
   // Sin este tope, un reloj adelantado (o quien robe el token) bloquearía todos los documentos siguientes.
   if (Date.parse(doc.generadoEn) - Date.now() > ADELANTO_MS) return { no: fail(400, 'generadoEn está en el futuro.') };
-  if (doc.demo !== Boolean(demoDe(env, tipo))) return { no: fail(409, `El tablero está en modo ${modo(env)} y el documento ${tipo} dice demo: ${JSON.stringify(doc.demo === true)}.`) };
+  if (typeof doc.demo !== 'boolean') return { no: fail(400, 'El documento debe decir demo: true o demo: false.') };
+  if (doc.demo && !admiteEjemplo(env, tipo)) return { no: fail(409, `El tablero está en modo ${modo(env)}: no acepta un documento ${tipo} de ejemplo.`) };
   const falla = fallaDeForma(tipo, doc);
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
@@ -90,7 +91,7 @@ async function autorizado(request, token) {
   return sameSecret(m ? m[1] : '', token);
 }
 
-const ultima = (db, demo, tipo) => db.prepare('SELECT generado_en, sha256 FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1').bind(demo, tipo).first();
+const ultima = (db, env, tipo) => ultimoDocumento(db, env, tipo, 'generado_en, sha256');
 
 /** Respuesta según lo ya guardado: null si el documento es más nuevo. */
 function yaGuardado(u, doc, hash) {
@@ -112,8 +113,8 @@ export async function recibir(request, env, tipo) {
 }
 
 export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
-  const demo = demoDe(env, tipo);
-  const antes = yaGuardado(await ultima(db, demo, tipo), doc, hash);
+  const demo = Number(doc.demo);
+  const antes = yaGuardado(await ultima(db, env, tipo), doc, hash);
   if (antes) return antes;
   const { dia, hora } = enLima(doc.generadoEn);
   try {
@@ -121,11 +122,11 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
       ...(tipo === 'tormentas' ? [soloLaUltima(db, demo, doc)]
-        : [limpiarPublicaciones(db, demo, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
+        : [limpiarPublicaciones(db, 0, tipo), limpiarPublicaciones(db, 1, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
     ]);
   } catch (e) {
     if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e;
-    return yaGuardado(await ultima(db, demo, tipo), doc, hash);
+    return yaGuardado(await ultima(db, env, tipo), doc, hash);
   }
   return json({ ok: true, generadoEn: doc.generadoEn }, 201);
 }

@@ -22,7 +22,7 @@ y nunca repiten lo enviado.
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
-| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros llevan el `demo` del modo del sitio; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
+| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
 | `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
 | `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 
@@ -47,7 +47,8 @@ Authorization: Bearer <TABLERO_INGESTA_TOKEN>
 X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
 ```
 
-El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no corresponde al modo (409),
+El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. `demo` dice solo si los datos de ese
+documento son inventados: en modo `demo` entran los dos y se lee el más nuevo; en modo `real`, un ejemplo se rechaza (409). También se rechaza
 si `generadoEn` no es más nuevo que el último (409), si está más de 2 minutos en el futuro (un reloj adelantado frenaría a
 los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`, o `corridas`, con algo adentro, estados
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
@@ -170,7 +171,7 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 
 Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,

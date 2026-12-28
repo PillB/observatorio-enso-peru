@@ -1,7 +1,7 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
 import { AREA, comprobada, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
-import { chip } from './piezas.js';
+import { chip, ejemplo } from './piezas.js';
 import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 
 /** Cuántas zonas y medidas caben sin desplazarse. En la sala caben menos: ``v.caben``. */
@@ -54,14 +54,14 @@ const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.ma
 
 export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corrida, comprobado, demo, hayInterno, caben = CABEN }, ahora) {
   return html`<div class="tb-p2">
-    <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${demo.prospectiva ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
+    <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${ejemplo({ prospectiva: demo.prospectiva })}</header>
       ${tabla.length ? tablaLluvia(tabla.slice(0, caben.tabla), dias) : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > caben.tabla ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
-    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span></header>
+    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span>${ejemplo({ interno: demo.interno, prospectiva: demo.prospectiva })}</header>
       ${zonas.length ? tablaZonas(zonas.slice(0, caben.zonas)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > caben.zonas ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
       ${propias(avances)}</section>
-    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas, caben.medidas)}${demo.interno ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : ''}</header>
+    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${abreMedidas(medidas, caben.medidas)}${ejemplo({ externo: demo.externo, interno: demo.interno })}</header>
       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben.medidas).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl></section>
   </div>`;

@@ -15,7 +15,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
-import { abrirDetalle, cierraDetalle } from './piezas.js';
+import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { pintor } from './redibujo.js';
 import { paraSala, sala } from './sala.js';
@@ -81,8 +81,6 @@ function nombreZona(docs, codigo) {
 
 const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
-const hayDemo = (v) => Object.values(v.demo).some(Boolean);
-
 const FRASE = {
   1: (v) => titular(v.filas, v.contraste),
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
@@ -92,7 +90,7 @@ const FRASE = {
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${hayDemo(v) ? html`<span class="tb-ejemplo tb-ejemplo-g">Datos de ejemplo</span>` : ''}</div>
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
     <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
@@ -118,7 +116,7 @@ const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${hayDemo(v) ? ' · DATOS DE EJEMPLO' : ''} · ${franja(v).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
     ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -149,7 +147,9 @@ function dibuja(e) {
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo) => abrirDetalle($('#detalle'), titulo, cuerpo, hayDemo(vista));
+const abre = (titulo, cuerpo, demo = vista.demo) => abrirDetalle($('#detalle'), titulo, cuerpo, demo);
+/** Solo las partes que se nombran, para rotular lo que las muestra. */
+const partes = (...ids) => Object.fromEntries(ids.map((k) => [k, vista.demo[k]]));
 const zona = (codigo) => nombreZona(vista.docs, codigo);
 
 const BLOQUE = {
@@ -163,8 +163,13 @@ const LISTAS = {
   inspeccion: () => ({ titulo: 'Inspecciones y pendientes', cuerpo: detalleBloque('inspeccion') }),
 };
 
-/** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo}. */
+/** El detalle de un tema, para la ventana y para su subpestaña: {titulo, cuerpo, demo}. */
 function tema(id) {
+  const afuera = vista.filas.some((x) => x.id === id);
+  return { ...cuerpoDe(id), demo: afuera ? partes('externo') : partes('externo', 'interno') };
+}
+
+function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
   if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
@@ -181,14 +186,14 @@ function detalleBloque(id, b) {
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
-const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo); };
+const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
 function detalleDeZona(codigo) {
   const z = zonaDe(codigo);
-  if (z) abre(z.nombre, detalleZona(z, vista.dias));
-  else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`);
+  if (z) abre(z.nombre, detalleZona(z, vista.dias), partes('prospectiva'));
+  else abre('Sin proyección de lluvia', html`<p>El modelo de lluvia no trae esta zona hoy.</p>`, partes('prospectiva'));
 }
 
 const ACCESO = 'Acceso solo para personas autorizadas.';
@@ -225,11 +230,11 @@ const ACCIONES = {
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,
   zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
-  tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias)),
-  medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
-  verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
-  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t)),
-  vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona))),
+  tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
+  medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
+  verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || []), partes('prospectiva')),
+  fuentes: () => abre('Fuentes de afuera', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
+  vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   imprimir: () => window.print(),

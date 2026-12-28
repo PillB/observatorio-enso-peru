@@ -147,11 +147,61 @@ def _solo_demo(cual: str | None) -> dict:
     return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
 
 
+NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia prevista"}
+
+
 @pytest.mark.browser
-@pytest.mark.parametrize("cual", ["externo", "interno", "prospectiva", None])
-def test_dice_datos_de_ejemplo_si_lo_es_cualquiera_de_los_tres(abre, cual):
+@pytest.mark.parametrize("cual", [*NOMBRE_DE, None])
+def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
     page, _ = abre(_solo_demo(cual))
-    assert page.locator(".tb-cab .tb-ejemplo").count() == (1 if cual else 0)
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ([f"{NOMBRE_DE[cual]}: datos de ejemplo"] if cual else [])
+
+
+@pytest.mark.browser
+def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
+    page, _ = abre()
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
+
+
+ROTULO = "Adentro: datos de ejemplo"
+PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
+    "": {"t-afuera": [], "t-nocuadra": [ROTULO], "t-adentro": ["Datos de ejemplo"]},
+    "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
+    "#/detalle/lluvia": {"t-detalle": []},
+    **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
+}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (390, 844, False), (1920, 1080, True)])
+def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, ancho, alto, sala):
+    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto)
+    if sala:
+        page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")
+        page.get_by_role("button", name="Modo sala").click()
+    for ruta, paneles in PANELES.items():
+        page.evaluate("(h) => { location.hash = h; }", ruta or "#/")
+        page.locator(f"#{next(iter(paneles))}").wait_for()
+        for panel, dice in paneles.items():
+            rotulos = page.locator(f"header:has(> #{panel}) .tb-ejemplo:visible")
+            assert rotulos.all_inner_texts() == dice, (ruta, panel)
+        assert page.locator(".tb-cab .tb-ejemplo:visible").all_inner_texts() == [ROTULO], ruta
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), ruta
+
+
+@pytest.mark.browser
+def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
+    page, _ = abre(_solo_demo("interno"))
+    for boton, dice in (('[data-dimension="lluvia"]', []), ('[data-bloque="continuidad"]', [ROTULO]), ("[data-vencidos]", ["Datos de ejemplo"]), ("[data-fuentes]", [])):
+        page.locator(boton).first.click()
+        assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
+        page.locator("#detalle [data-cerrar]").click()
+    page.evaluate("() => { location.hash = '#/viene'; }")
+    page.locator("[data-zona]").first.click()
+    assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
+    page.locator("#detalle [data-cerrar]").click()
+    page.emulate_media(media="print")
+    assert "ADENTRO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
 
 
 def _valores(nodo) -> set[str]:

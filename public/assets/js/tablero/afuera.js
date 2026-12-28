@@ -35,6 +35,9 @@ function delRobot(i, fuentes, ahora) {
   };
 }
 
+/** Un hecho escrito como ejemplo entre avisos de verdad: lo dice en su nombre y no da color, que lo de afuera es real. */
+const deEjemplo = (r) => ({ ...r, rango: null, hecho: /\(ejemplo\)/i.test(r.hecho) ? r.hecho : `${r.hecho} (ejemplo)` });
+
 /** Un hecho registrado a mano (``registro_externo``) con la misma forma que un indicador del robot. */
 function aMano(r, ahora) {
   const vivo = ms(r.vigenteHasta) >= ahora;
@@ -50,7 +53,7 @@ function aMano(r, ahora) {
 export function indicadores({ externo, interno }, ahora) {
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(interno.demo && !externo?.demo ? deEjemplo(r) : r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------
