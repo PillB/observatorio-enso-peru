@@ -110,7 +110,7 @@
 .tb-main .tb-grupo { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.3rem 0 0.1rem; line-height: 1.25; font-size: 0.92rem; }
 /* El alto que sobra se reparte por fila, no por grupo. */
 .tb-filas[data-filas] { flex: 1 0 auto; }
-.tb-filas[data-filas] .tb-fila { padding-block: 0.12rem; }
+.tb-filas[data-filas] .tb-fila { padding-block: 0.05rem; }
 .tb-filas[data-filas="2"] { flex-grow: 2; } .tb-filas[data-filas="3"] { flex-grow: 3; } .tb-filas[data-filas="4"] { flex-grow: 4; } .tb-filas[data-filas="5"] { flex-grow: 5; } .tb-filas[data-filas="6"] { flex-grow: 6; } .tb-filas[data-filas="7"] { flex-grow: 7; } .tb-filas[data-filas="8"] { flex-grow: 8; } .tb-filas[data-filas="9"] { flex-grow: 9; }
 .tb-g-crisis { color: var(--amap-r3-ink); }
 .tb-cortas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
