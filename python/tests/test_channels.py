@@ -1069,9 +1069,9 @@ def _copy_n8n(seed):
     """Lo que ``n8n/build.mjs`` lee y escribe."""
     import shutil
 
-    for d in ("lib", "nodes", "dist", "cortes-agua"):
+    for d in ("lib", "nodes", "dist", "cortes-agua", "cortes-luz"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    for f in ("build.mjs", "cortes-agua.mjs"):
+    for f in ("build.mjs", "cortes-agua.mjs", "cortes-luz.mjs"):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 

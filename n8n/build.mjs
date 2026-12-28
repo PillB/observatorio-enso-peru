@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cortesAgua } from './cortes-agua.mjs';
+import { cortesLuz } from './cortes-luz.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -484,13 +485,13 @@ export const WORKFLOWS = {
 };
 
 /** Flujos en revisión: se construyen y comprueban igual, pero no están en dist/ porque nadie los activó todavía. */
-export const PROPOSALS = { 'enso-n8n-cortes-agua.json': cortesAgua };
+export const PROPOSALS = { 'cortes-agua/enso-n8n-cortes-agua.json': cortesAgua, 'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz };
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check');
   mkdirSync(join(HERE, 'dist'), { recursive: true });
   let stale = 0;
-  const all = [...Object.entries(WORKFLOWS).map(([f, wf]) => [`dist/${f}`, wf]), ...Object.entries(PROPOSALS).map(([f, wf]) => [`cortes-agua/${f}`, wf])];
+  const all = [...Object.entries(WORKFLOWS).map(([f, wf]) => [`dist/${f}`, wf]), ...Object.entries(PROPOSALS)];
   for (const [file, wf] of all) {
     const text = JSON.stringify(wf, null, 2) + '\n';
     const path = join(HERE, file);
