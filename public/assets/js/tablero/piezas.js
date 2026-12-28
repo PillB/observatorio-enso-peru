@@ -5,6 +5,9 @@ import { cuando } from './tiempo.js';
 /** La etiqueta de estado: color o trama, y siempre su palabra. ``tipo``: r0 a r3, conteo, atrasado, sin_dato o vencido. */
 export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${palabra}</span>`;
 
+/** Junto al título de lo que es inventado. */
+export const ejemplo = (si, texto = 'Datos de ejemplo') => (si ? html`<span class="tb-ejemplo">${texto}</span>` : '');
+
 /** El color solo dice el nivel de una institución. «No cuadra» no es un nivel: va en tinta, no en naranja. */
 export const chipResultado = (r) => (r === 'no_cuadra' ? chip('nocuadra', 'No cuadra') : chip('sin_dato', 'Falta dato'));
 

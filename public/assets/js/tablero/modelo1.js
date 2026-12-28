@@ -1,6 +1,6 @@
 // Pantalla 1, «Cómo amaneció»: qué dice cada fila. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
-import { indicadores, termino } from './afuera.js';
+import { indicadores, internoQueCuenta, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
@@ -196,11 +196,11 @@ function silencio(lista, ahora) {
   return antes?.reciente ? { ...antes, cuando: cuando(antes.hora, ahora) } : null;
 }
 
-/** Las diez filas de «Afuera». */
+/** Las diez filas de «Afuera». Las sedes inventadas no ordenan los avisos de verdad. */
 export function afuera(docs, ahora) {
-  const todos = indicadores(docs, ahora);
+  const todos = indicadores(docs, ahora), interno = internoQueCuenta(docs);
   return DIMENSIONES.map(([id, titulo]) => {
-    const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
+    const lista = porExtension(todos.filter((i) => i.dimension === id), interno);
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
     const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), ...fila, ...numero(fila, lista) };
@@ -396,10 +396,11 @@ function dondeEstaPeor(filas) {
   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
 }
 
-/** Una frase: dónde está peor y cuánto no cuadra. */
+/** Una frase: dónde está peor y cuánto no cuadra. No cuenta lo que se comparó con agencias inventadas. */
 export function titular(filas, contraste) {
   const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)));
   if (contraste.sinInterno) return donde;
+  if (contraste.inventado) return contraste.noCuadranAfuera ? `${donde}; ${comparado({ noCuadran: contraste.noCuadranAfuera })}` : donde;
   return `${donde}; ${comparado(contraste)}`;
 }
 

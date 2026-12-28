@@ -149,7 +149,10 @@ def _solo_demo(cual: str | None) -> dict:
 @pytest.mark.parametrize("cual", ["externo", "interno", "prospectiva", None])
 def test_dice_datos_de_ejemplo_si_lo_es_cualquiera_de_los_tres(abre, cual):
     page, _ = abre(_solo_demo(cual))
-    assert page.locator(".tb-cab .tb-ejemplo").count() == (1 if cual else 0)
+    dice = {None: [], "interno": ["Lo interno es de ejemplo"]}.get(cual, ["Datos de ejemplo"])
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == dice
+    papel = page.locator(".tb-hoja:not([hidden]) .tb-papel").text_content()
+    assert ("DE EJEMPLO" in papel) is bool(cual)
 
 
 def _valores(nodo) -> set[str]:

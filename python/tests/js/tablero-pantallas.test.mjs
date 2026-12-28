@@ -12,7 +12,10 @@ const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas 
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { detalleVerificacion } = await import(new URL('pantalla2.js', JS));
+const { detalleVerificacion, pantalla2, tablaZonas } = await import(new URL('pantalla2.js', JS));
+const { contrastar } = await import(new URL('contraste.js', JS));
+const { pantalla3 } = await import(new URL('pantalla3.js', JS));
+const { etiqueta } = await import(new URL('afuera.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const DOCS = { externo: ejemplo('externo'), interno: ejemplo('interno'), prospectiva: ejemplo('prospectiva') };
@@ -734,4 +737,91 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   };
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
+});
+
+// --- Lo de afuera de verdad con lo interno de ejemplo ---------------------------------------------------------------
+
+test('un hecho inventado no entra entre los avisos de verdad, y las agencias inventadas no los ordenan', () => {
+  const d = copia();
+  d.externo.demo = false;
+  const hecho = d.interno.registros.find((r) => r.tipo === 'registro_externo');
+  const esta = (docs) => afuera(docs, AHORA).some((f) => f.lista.some((i) => i.id === hecho.id));
+  assert.equal(esta(d), false);
+  assert.equal(esta(copia()), true, 'si todo es de ejemplo, sí');
+  assert.equal(esta({ ...d, interno: { ...d.interno, demo: false } }), true, 'si todo es de verdad, también');
+
+  const orden = (docs) => afuera(docs, AHORA).map((f) => f.lista.map((i) => i.id));
+  const provincia = (codigo) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${codigo}`, ambito: { nivel: 'provincia', codigo, nombre: codigo } });
+  d.externo.indicadores = [provincia('0401'), provincia('2001')]; // Piura (20) tiene agencias de ejemplo; Arequipa (04), no
+  assert.deepEqual(orden(d), orden({ ...d, interno: null }));
+  assert.notDeepEqual(orden(d), orden({ ...d, interno: { ...d.interno, demo: false } }));
+});
+
+/** Los tres documentos con lo de los robots de verdad y lo interno inventado, como está el sitio. */
+const mixtos = () => { const d = copia(); d.externo.demo = false; d.prospectiva.demo = false; return d; };
+const demoDe = (d) => Object.fromEntries(Object.entries(d).map(([k, x]) => [k, Boolean(x?.demo)]));
+
+test('sin nada de afuera, un hecho inventado tampoco llena el hueco', () => {
+  const d = { ...copia(), externo: null };
+  assert.equal(afuera(d, AHORA).flatMap((f) => f.lista).length, 0);
+  assert.equal(etiqueta({ ...mixtos(), externo: null }), 'Lo interno es de ejemplo');
+});
+
+test('la etiqueta de la hoja dice qué es de ejemplo', () => {
+  assert.equal(etiqueta(mixtos()), 'Lo interno es de ejemplo');
+  assert.equal(etiqueta(copia()), 'Datos de ejemplo');
+  assert.equal(etiqueta({ ...mixtos(), prospectiva: copia().prospectiva }), 'Datos de ejemplo');
+  assert.equal(etiqueta({ ...mixtos(), interno: { ...copia().interno, demo: false } }), '');
+  assert.equal(etiqueta({ externo: null, interno: null, prospectiva: null }), '');
+});
+
+test('la pantalla 1 marca lo inventado y no lo de verdad', () => {
+  const arma = (d) => {
+    const contraste = contrastar(d, AHORA);
+    for (const x of contraste.lineas) x.zona = 'zona';
+    return String(pantalla1({ filas: afuera(d, AHORA), bloques: adentro(d.interno, AHORA), contraste, proximo: null, demo: demoDe(d) }, AHORA));
+  };
+  const marcados = (d) => arma(d).split('<section').slice(1).filter((x) => /<header>.*Datos de ejemplo.*<\/header>/s.test(x)).map((x) => /<h2[^>]*>([^<]+)/.exec(x)[1]);
+  assert.deepEqual(marcados(mixtos()), ['Adentro']);
+  assert.deepEqual(marcados(copia()), ['Afuera', 'Adentro']);
+  const tarjetas = arma(mixtos()).split('<li class="tb-tarjeta').slice(1);
+  assert.ok(tarjetas.length && tarjetas.every((x) => x.includes('De ejemplo')), 'cada comparación con una agencia inventada lo dice');
+});
+
+/** Mixto, con un aviso amarillo y muchas estaciones sobre su umbral en el mismo departamento: los dos son de verdad (R8). */
+function conR8() {
+  const d = mixtos(), aviso = d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', dimension: 'lluvia', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
+  return d;
+}
+
+test('una comparación entre dos datos de verdad cuenta en el titular y no lleva la marca; las de agencias inventadas, al revés', () => {
+  const d = conR8(), c = contrastar(d, AHORA), r8 = c.lineas.filter((x) => x.regla === 'R8' && x.resultado === 'no_cuadra');
+  assert.deepEqual(r8.map((x) => x.deEjemplo), [false]);
+  assert.ok(c.noCuadran > 1, 'hay otras, con agencias inventadas');
+  assert.match(titular(afuera(d, AHORA), c), /; un dato no cuadra$/);
+  const sin = mixtos();
+  assert.doesNotMatch(titular(afuera(sin, AHORA), contrastar(sin, AHORA)), /cuadra|compar/);
+});
+
+test('la pantalla 2 marca solo la capacidad y las medidas inventadas, y la configuración inventada no resalta lluvia', () => {
+  const arma = (d) => String(pantalla2({ tabla: lluvia(d, AHORA), dias: [], zonas: zonas(d, AHORA), medidas: medidas(d.interno, AHORA), senales: senales(d, AHORA), avances: [], corrida: null, comprobado: false, demo: demoDe(d), hayInterno: true }, AHORA));
+  const marcas = (d) => arma(d).match(/Datos de ejemplo|Medidas de ejemplo|Capacidad y recuperación son datos de ejemplo/g) || [];
+  assert.deepEqual(marcas(mixtos()), ['Capacidad y recuperación son datos de ejemplo', 'Medidas de ejemplo']);
+  assert.equal((String(tablaZonas(zonas(mixtos(), AHORA), true)).match(/\(de ejemplo\)/g) || []).length, 2, 'en la ventana con todas las zonas, en su columna');
+  const real = mixtos();
+  real.interno.demo = false;
+  assert.deepEqual(marcas(real), []);
+
+  const d = mixtos();
+  d.interno.configuracion.reglas['P.accion'] = 0.0001;
+  const resaltadas = (x) => lluvia(x, AHORA).flatMap((z) => z.dias).filter((c) => c?.actua).length;
+  assert.equal(resaltadas(d), resaltadas(mixtos()));
+  assert.ok(resaltadas({ ...d, interno: { ...d.interno, demo: false } }) > resaltadas(d));
+});
+
+test('en «Detalle» llevan la marca los temas de adentro, no los de afuera', () => {
+  const marca = (id) => String(pantalla3(id, { titulo: 't', cuerpo: '' }, true)).includes('Datos de ejemplo');
+  assert.deepEqual(['rios', 'salud', 'continuidad', 'peligros', 'medida'].map(marca), [false, false, true, true, true]);
+  assert.equal(String(pantalla3('continuidad', { titulo: 't', cuerpo: '' }, false)).includes('Datos de ejemplo'), false);
 });

@@ -1,7 +1,7 @@
 // Pantalla 2, «Lo que viene»: probabilidad por zona, exposición, capacidad de hoy, recuperación, medidas y señales.
 // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
 import { fmtNumber } from '../lib/format.js';
-import { indicadores } from './afuera.js';
+import { indicadores, internoQueCuenta } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { cifra, enumera, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
@@ -43,8 +43,8 @@ function celda(x, accion) {
 }
 
 /** La tabla de lluvia: una fila por zona, de la más a la menos probable en los próximos siete días. */
-export function lluvia({ prospectiva, interno }, ahora) {
-  const accion = interno?.configuracion.reglas['P.accion'] ?? 0.2;
+export function lluvia(docs, ahora) {
+  const { prospectiva } = docs, accion = internoQueCuenta(docs)?.configuracion.reglas['P.accion'] ?? 0.2;
   const zonas = new Map();
   for (const x of pronosticos(prospectiva, ahora).filter((q) => q.peligro === 'lluvia')) {
     const z = zonas.get(x.ambito.codigo) || { codigo: x.ambito.codigo, nombre: x.ambito.nombre, dias: Array(8).fill(null), lejos: [] };

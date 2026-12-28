@@ -12,6 +12,8 @@ export const TOKEN_TORMENTAS = 'token-de-prueba-para-tormentas-0123456789';
 export const ROLES = ['lectura', 'canales', 'mantenimiento', 'personas', 'seguridad', 'gestion_riesgo', 'seguimiento', 'admin'];
 const CONTRATO = new URL('../../../docs/tablero/contrato/ejemplos/', import.meta.url);
 export const ejemplo = (nombre) => JSON.parse(readFileSync(new URL(`${nombre}.json`, CONTRATO), 'utf8'));
+/** Lo que manda un robot: el ejemplo del contrato sin la marca de ejemplo. */
+export const deRobot = (nombre) => ({ ...ejemplo(nombre), demo: false });
 const DISTRITOS = { districts: { 200101: 'Piura', 200601: 'Sullana', 140101: 'Chiclayo' } };
 
 let hash = null;

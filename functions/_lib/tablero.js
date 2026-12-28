@@ -17,7 +17,7 @@
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
 
 import { exigirAccess } from './tablero-access.js';
-import { crearTablas, demoDe, esDemo, horaZ, leerAlCorte, leerVigentes, aRegistro, modo } from './tablero-base.js';
+import { crearTablas, esDemo, horaZ, leerAlCorte, leerVigentes, aRegistro, modo, PUBLICADO } from './tablero-base.js';
 import { guardarConfig, leerConfig, verConfig } from './tablero-config.js';
 import { documentoInterno } from './tablero-documento.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
@@ -50,7 +50,12 @@ const consola = createConsole({
 
 // --- Rutas propias ----------------------------------------------------------------------------------------------------
 
-const ULTIMO = 'SELECT generado_en, sha256, cuerpo FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1';
+/** El último de un robot. Mientras no llega el primero sin la marca de ejemplo, sirve el que ya estaba, con su etiqueta; en modo
+ * real, no. Al llegar uno, los marcados dejan de verse aunque sean más nuevos. */
+const SU_ULTIMO = (demo) => `(SELECT n FROM publicaciones WHERE demo = ${demo} AND tipo = ?3 ORDER BY generado_en DESC LIMIT 1)`;
+/** Cada mitad entra por el índice y lee una fila: ordenar las dos juntas recorría todo lo guardado en cada consulta. */
+export const ULTIMO = (campos) => `SELECT ${campos} FROM publicaciones WHERE n = COALESCE(${SU_ULTIMO('?1')}, ${SU_ULTIMO('?2')})`;
+const ultimoDe = (env, tipo, campos = 'generado_en, sha256, cuerpo') => env.TABLERO_DB.prepare(ULTIMO(campos)).bind(PUBLICADO, esDemo(env), tipo).first();
 
 /** Responde `cuerpo`, o 304 si quien pregunta ya lo tiene. */
 function conEtiqueta(request, cuerpo, etag) {
@@ -82,7 +87,7 @@ async function ayer({ db, env, request }) {
 async function estado({ db, env, request }) {
   const demo = esDemo(env);
   const [externo, prospectiva, filas, { config }] = await Promise.all([
-    db.prepare(ULTIMO).bind(demo, 'externo').first(), db.prepare(ULTIMO).bind(demo, 'prospectiva').first(),
+    ultimoDe(env, 'externo'), ultimoDe(env, 'prospectiva'),
     leerVigentes(db, demo), leerConfig(db, demo),
   ]);
   const interno = documentoInterno({ registros: filas.map(aRegistro), config, demo, ahora: Date.now() });
@@ -98,8 +103,7 @@ const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f
 async function salud(env) {
   const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdeTormentas: null };
   if (!env.TABLERO_DB || !Object.keys(cuentas(env)).length || !tokenListo(env)) return json(nada);
-  const q = 'SELECT generado_en FROM publicaciones WHERE demo = ? AND tipo = ? ORDER BY generado_en DESC LIMIT 1';
-  const [e, p, t] = await Promise.all(['externo', 'prospectiva', 'tormentas'].map((tipo) => env.TABLERO_DB.prepare(q).bind(demoDe(env, tipo), tipo).first()));
+  const [e, p, t] = await Promise.all(['externo', 'prospectiva', 'tormentas'].map((tipo) => ultimoDe(env, tipo, 'generado_en')));
   return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdeTormentas: horasDesde(t) });
 }
 
@@ -134,7 +138,7 @@ async function ingesta(request, env, tipo) {
   const envio = await recibir(request, env, tipo);
   if (envio.no) return envio.no;
   if (!env.TABLERO_DB) return sinBase();
-  const r = await conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, env, envio));
+  const r = await conTablas(env.TABLERO_DB, () => guardarDocumento(env.TABLERO_DB, envio));
   await consola.purge(env); // el robot de cada hora es el reloj de la limpieza del registro
   return r;
 }

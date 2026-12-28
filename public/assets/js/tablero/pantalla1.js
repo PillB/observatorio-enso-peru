@@ -3,7 +3,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { PALABRA, cifra } from './modelo1.js';
 import { mirar } from './mirar.js';
-import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { chip, chipResultado, ejemplo, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
@@ -20,7 +20,7 @@ export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.
 
 const nombre = (x) => (x.incluye.length > 1 ? `${x.titulo} en ${x.zona}` : x.titulo);
 
-const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${nombre(x)}</span></h3>
+const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${nombre(x)}</span> ${ejemplo(x.deEjemplo, 'De ejemplo')}</h3>
   ${evidencias(x, ahora)}
   <p class="tb-accion"><span>${x.accion}</span>${x.incluye.length > 1 ? html` <button type="button" class="tb-link" data-grupo="${k}">Ver los ${x.incluye.length}</button>` : ''}</p></li>`;
 
@@ -37,8 +37,6 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
-
-const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
 
 export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
@@ -100,4 +98,4 @@ export function detalleDimension(fila, ahora) {
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}${mirar(fila.id)}`;
 }
 
-export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
+export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span> ${ejemplo(x.deEjemplo, 'De ejemplo')}</h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
