@@ -45,6 +45,14 @@ export function esDe(iso, ahora) {
   return dicho.startsWith('ayer') ? `de ayer a las ${reloj(iso)}` : `del ${dicho}`;
 }
 
+/** Igual, para un dato del que solo se sabe el día: el robot lo guarda como las 00:00 de Lima, y esa hora nadie la informó. */
+export function cuandoFue(iso, ahora) {
+  if (!iso || reloj(iso) !== '00:00') return cuando(iso, ahora);
+  const dia = diaLima(ms(iso));
+  if (dia === diaLima(ahora)) return 'hoy';
+  return dia === diaLima(ahora - DIA) ? 'ayer' : fechaCorta(dia);
+}
+
 /** «hace 40 min», «hace 7 h», «hace 3 días». Se trunca: 12 h 59 min no son 13. */
 export function hace(horas) {
   if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;
