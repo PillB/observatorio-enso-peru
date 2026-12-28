@@ -921,7 +921,7 @@
       "id": "1bdedbe2-b176-4c38-89f5-d60203463855",
       "name": "Agente verificador",
       "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
+      "typeVersion": 3,
       "position": [
         4520,
         -540
