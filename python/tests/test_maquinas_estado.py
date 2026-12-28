@@ -119,7 +119,8 @@ def test_the_panel_says_where_a_borrowed_version_comes_from(site, browser):
     """La versión A–D del mapa se queda aunque la dirección ya no la diga (un filtro la quita): el panel no puede afirmar que es
     la de la dirección."""
     base, _ = site
-    ctx, pg = _ctx(browser)
+    # La suya, fija: se sortea en la primera visita, y si le tocaba la C no había nada prestado (fallaba 1 de cada 4 veces).
+    ctx, pg = _ctx(browser, script="localStorage.setItem('enso-mapa-version', JSON.stringify({v: 'A', chosen: false, at: '2000-01-01'}));")
     try:
         pg.goto(f"{base}#/noticias?version=C&vista=resumen")
         expect(pg.locator("#amap-ver")).to_have_value("C", timeout=20000)
