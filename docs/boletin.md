@@ -68,7 +68,19 @@ y `corta`, que pasan los mismos casos de `python/tests/fixtures/listas.json`).
 termina en cada uno (`where_when`): «Nuevo aviso rojo del SENAMHI: lluvias intensas en Cajamarca y La Libertad, hasta jue 24
 dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59; en Piura y Tumbes, hasta sáb 26 dic, 23:59». Antes nombraba los tres
 primeros departamentos del aviso por orden, que podían estar en amarillo, con el fin del aviso entero. Si la institución dice un
-nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja»). El fin de un nivel dice qué sigue
+nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja»). A un boletín del COEN que no trae un nivel
+propio lo pintan los mapas del SENAMHI, y se dice así («en los mapas del SENAMHI, rojo»).
+
+Un aviso naranja o rojo sale al momento aunque lo traiga un solo canal, así que la línea de cada aviso nuevo, que sube o que
+empieza dice por dónde se supo (`_through`): «del SENAMHI en Telegram», «del SENAMHI, difundido por el INDECI». La lectura rápida
+del aviso más alto, también. Sin esa aclaración, un aviso del SENAMHI se leyó en su lista de avisos o en sus mapas. Si el nivel
+salió de otro lado que el aviso, lo dice al final (`_level_from`): «Nuevo aviso rojo del SENAMHI en Telegram: lluvias intensas
+en Tumbes (nivel según la lista del SENAMHI)». Un mensaje de «en este momento» suele no traer nivel y toma, de la lista, el del
+aviso que cita: «(nivel según el aviso que cita)». Va al final porque esa línea suele ser el asunto del correo, que n8n corta a los 90 caracteres, y el peligro y
+el lugar importan más. El canal es el del feed que trajo la entrada, y el del nivel, el que anota su `basis`: no se compara lo que
+dice cada canal ni se cuenta cuántos lo traen. Las líneas que no lo dicen, y por qué, están en [T18](rondas/2026-12-28-por-que-canal-se-supo.md).
+
+El fin de un nivel dice qué sigue
 («hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,
 así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen avisos sin nivel. La frase de resumen y el texto
 para compartir dicen además qué departamentos llegan a rojo en los
