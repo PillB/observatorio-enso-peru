@@ -533,6 +533,7 @@ def test_one_tables_period_does_not_withhold_the_provisional_icen():
 # --- Segunda revisión de PR #11 ----------------------------------------------------------------------------
 
 
+@pytest.mark.nucleo
 def test_llm_error_never_publishes_the_secret_webhook_url(monkeypatch):
     secret = "https://n8n.example/webhook/s3cr3t-token-path"
     monkeypatch.setenv(R.LLM_URL_ENV, secret)

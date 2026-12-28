@@ -38,8 +38,18 @@ def _need_node() -> str:
     return node
 
 
-@pytest.mark.parametrize("archivo", ["geo_console.test.mjs", "geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
+@pytest.mark.nucleo
+def test_api_with_node():
+    """Quién puede corregir un lugar: frena una publicación (docs/operaciones.md). Los recorridos de la consola, no."""
+    _con_node("geo_console.test.mjs")
+
+
+@pytest.mark.parametrize("archivo", ["geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
 def test_con_node(archivo):
+    _con_node(archivo)
+
+
+def _con_node(archivo: str) -> None:
     node = _need_node()
     env = dict(os.environ, GEO_TEST_PY_HASH=geo_users.hash_password("clave-de-prueba"))
     r = subprocess.run([node, "--test", str(JS / archivo)], capture_output=True, text=True, env=env, timeout=300)
