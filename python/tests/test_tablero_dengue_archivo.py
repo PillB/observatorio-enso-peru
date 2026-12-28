@@ -759,13 +759,12 @@ def test_el_que_ya_faltaba_no_empieza_a_faltar_otra_vez(tmp_path):
 
 
 def test_el_que_alguien_ya_comprobo_no_se_dice_y_se_sigue_sabiendo(lectura, tmp_path):
-    """Faltan Piura y Tumbes, y alguien marca Piura en ``comprobados.json`` un día después del corte. Falla si se dice igual, porque esa fecha se mide con la
-    del corte; si salen en su lugar sus provincias o la semana en silencio, si se calla Tumbes, o si se olvida que faltaba: el día en que vuelva, sus once
+    """Faltan Piura y Tumbes, y alguien marca Piura en ``comprobados.json`` con la fecha del aviso. Falla si se dice igual; si salen en su lugar sus provincias o la semana en silencio, si se calla Tumbes, o si se olvida que faltaba: el día en que vuelva, sus once
     distritos saldrían como si hubieran crecido al doble."""
     dengue.arma(lectura, tmp_path, AHORA)
     dias = [sin_lugar(sin_lugar(otra(lectura, d), "20"), "24") for d in (28, 29)]
     assert ausentes_de(dias[0], tmp_path) == ["Piura", "Tumbes"]
-    (tmp_path / "comprobados.json").write_text('{"20": "2026-12-30"}')
+    (tmp_path / "comprobados.json").write_text('{"20": "2026-12-28"}')
     doc = dengue.arma(dias[1], tmp_path, ese_dia(dias[1]) + timedelta(days=1))
     assert [(a["codigo"], a["texto"].partition(":")[0]) for a in doc["avisos"]] == [("den-borrado", "Tumbes")]
     assert {"20", "2006", "24"} <= set(json.loads((tmp_path / "cortes.json").read_text())["2026-12-29"]["faltan"])
@@ -773,22 +772,33 @@ def test_el_que_alguien_ya_comprobo_no_se_dice_y_se_sigue_sabiendo(lectura, tmp_
     assert not {"den-salto", "den-borrado"} & {a["codigo"] for a in vuelven["avisos"]}
 
 
+JUEVES = den_sala.Lectura(date(2027, 1, 14), 2027, {}, [990], [])
 FALTAN = {"20": {"desde": "2027-01-08"}, "2001": {"desde": "2027-01-08"}, "2006": {"desde": "2027-01-12"}, "24": {"desde": "2027-01-08"}}
 
 
 @pytest.mark.parametrize("marcas, dice", [
-    ({"20": "2027-01-08"}, ["Tumbes"]), ({"20": "2027-01-07"}, ["Piura", "Tumbes"]), ({"2006": "2027-01-14"}, ["Piura", "Tumbes"]), ({"2001": "2027-01-14", "2006": "2027-01-14"}, ["Piura", "Tumbes"]),
-    ({"24": "2027-01-14", "21": "2027-01-14"}, ["Piura"]), ({"20": "2027-01-14", "24": "2027-01-14"}, [])])
+    ({"20": "2027-01-08"}, ["Tumbes"]), ({"20": "2027-01-07"}, ["Piura", "Tumbes"]), ({"20": "2027-01-09"}, ["Piura", "Tumbes"]), ({"2006": "2027-01-12"}, ["Piura", "Tumbes"]),
+    ({"2001": "2027-01-08", "2006": "2027-01-12"}, ["Piura", "Tumbes"]),
+    ({"24": "2027-01-08", "21": "2027-01-08"}, ["Piura"]), ({"20": "2027-01-08", "24": "2027-01-08"}, [])])
 def test_la_marca_calla_solo_lo_que_faltaba_cuando_se_anoto(tmp_path, capsys, marcas, dice):
     """Piura y Tumbes faltan desde el 8, y Sullana, que es de Piura, se notó recién el 12. Falla si la marca de una provincia calla a su departamento, si la del
-    departamento no cubre a la que se notó después, o si vale para una falta que empezó más tarde. Y en la corrida se lee qué hace cada una."""
+    departamento no cubre a la que se notó después, o si vale con otra fecha que la del aviso: con una posterior, si vuelve y se pierde otra vez antes de ese día, nadie lo sabría."""
     (tmp_path / "comprobados.json").write_text(json.dumps(marcas))
     callados = den_archivo.comprobados(tmp_path, date(2027, 1, 14), FALTAN)
-    avisos = den_archivo.avisa_ausentes({c: {**x, "antes": "2027-01-01", "anio": 2027} for c, x in FALTAN.items()}, 2027, callados)
+    avisos = den_archivo.avisa_ausentes(JUEVES, {c: {**x, "antes": "2027-01-01", "anio": 2027} for c, x in FALTAN.items()}, callados)
     assert [a["texto"].partition(":")[0] for a in avisos] == dice
     lineas = capsys.readouterr().out.splitlines()
     assert [linea.partition(", anotado con")[0] for linea in lineas] == [f"::notice::den-comprobado: {den_sala.nombra(c)}" for c in marcas]
     assert [linea.endswith("no se avisa que falta") for linea in lineas] == [c in callados for c in marcas]
+
+
+def test_la_corrida_dice_por_que_una_marca_no_calla_nada(tmp_path, capsys):
+    """Falla si quien puso la fecha de hoy en vez de la del aviso no encuentra cuál era, o si no se distingue del que no falta."""
+    (tmp_path / "comprobados.json").write_text('{"20": "2027-01-14", "21": "2027-01-08"}')
+    assert den_archivo.comprobados(tmp_path, date(2027, 1, 14), FALTAN) == set()
+    assert capsys.readouterr().out.splitlines() == [
+        "::notice::den-comprobado: Piura, anotado con el corte del 14/01/2027: no calla nada: falta desde otro corte, el del 08/01/2027",
+        "::notice::den-comprobado: Puno, anotado con el corte del 08/01/2027: no calla nada: ese lugar no falta"]
 
 
 def test_si_volvio_y_se_pierde_otra_vez_se_dice_aunque_este_comprobado(lectura, tmp_path):
@@ -800,7 +810,7 @@ def test_si_volvio_y_se_pierde_otra_vez_se_dice_aunque_este_comprobado(lectura, 
 
 
 @pytest.mark.parametrize("escrito, vale", [
-    ('{"20": "2027-01-14"}', ["20", "2001", "2006"]), ('{"2006": "2027-01-14"}', ["2006"]), ("{}", []), (None, []), ('{"a":' * 90_000, None),
+    ('{"20": "2027-01-08"}', ["20", "2001", "2006"]), ('{"2006": "2027-01-12"}', ["2006"]), ("{}", []), (None, []), ('{"a":' * 90_000, None),
     ('{"20": "2027-01-15"}', None), ('{"20": "14/01/2027"}', None), ('{"99": "2027-01-14"}', None), ('{"200601": "2027-01-14"}', None), ('{"20": 14}', None),
     ('["20"]', None), ('{"20": "2027-01-14"', None), ('{"": "2027-01-14"}', None)])
 def test_si_la_marca_esta_mal_escrita_no_se_usa_y_se_dice(tmp_path, capsys, escrito, vale):
@@ -939,13 +949,22 @@ def test_un_departamento_con_pocos_casos_no_dice_cuanto_cambiaron_los_demas(tacn
     assert den_archivo._los_demas(m, TRAIA, guardado, ["20"]) == sale
 
 
-def test_el_que_se_perdio_en_enero_tampoco_sirve_para_comparar_a_otro(tmp_path):
-    """Lima y Piura faltan desde la primera lectura de enero, cuando ya van cinco semanas, y Piura trae un quinto. Áncash baja a tres cuartos. Falla si cuentan los
-    que ya se dicen, o si Piura se compara consigo misma: su quinta parte sería lo normal."""
+@pytest.mark.parametrize("lima", ["15", "1501"])
+def test_el_que_se_perdio_en_enero_tampoco_sirve_para_comparar_a_otro(tmp_path, lima):
+    """Lima, o solo su provincia, y Piura faltan desde la primera lectura de enero, cuando ya van cinco semanas, y Piura trae un quinto. Áncash baja a tres
+    cuartos. Falla si cuentan los que ya se dicen, o si Piura se compara consigo misma: su quinta parte sería lo normal."""
     den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 20), 2026, {"150101": [900] * 52, "020101": [88] * 52, "200101": [90] * 52}, [1078] * 52, []), {}, [])
-    cortes = {"2027-02-10": {"anio": 2027, "faltan": {"15": {**TRAIA, "desde": "2027-01-14"}, "20": {**TRAIA, "desde": "2027-01-14"}}}}
+    cortes = {"2027-02-10": {"anio": 2027, "faltan": {lima: {**TRAIA, "desde": "2027-01-14"}, "20": {**TRAIA, "desde": "2027-01-14"}}}}
     m = den_sala.Lectura(date(2027, 2, 11), 2027, {"200101": [18] * 5, "020101": [66] * 5}, [84] * 5, [])
-    assert list(den_archivo.ausentes(m, cortes, tmp_path)) == ["15", "20"]
+    assert list(den_archivo.ausentes(m, cortes, tmp_path)) == [lima, "20"]
+
+
+def test_si_en_los_demas_no_hay_ningun_caso_se_mira_solo_a_ese_lugar(tmp_path):
+    """Tres departamentos con 12 casos por semana no traen ninguno en la primera de enero, y eso no se nota. Falla si a Piura, que trae 5 de 65, se le pide la
+    mitad de nada: se daría por vuelta."""
+    pocos = ("020101", "110101", "230101")
+    enero = {"200101": 5, **dict.fromkeys(pocos, 0)}
+    assert "20" in _en_enero_2027(tmp_path, {"200101": 90, **dict.fromkeys(pocos, 12)}, enero, {"20": {**TRAIA, "antes": "2027-01-20"}})
 
 
 def test_un_departamento_con_muchas_provincias_cuenta_una_vez():
@@ -956,14 +975,17 @@ def test_un_departamento_con_muchas_provincias_cuenta_una_vez():
     assert den_archivo._los_demas(m, TRAIA, guardado, ["20"]) == 2
 
 
-def test_en_enero_el_aviso_dice_con_que_se_compara(tmp_path):
+@pytest.mark.parametrize("corte, anio, dice", [
+    (date(2027, 1, 14), 2027, "trae menos de la mitad de los casos que se esperaban. Lo esperado sale de los que traía hasta el corte del 27/12/2026 y de cuánto subieron o "
+                              "bajaron desde entonces los casos en los demás departamentos."),
+    (date(2027, 1, 12), 2027, "no trae los casos que traía hasta el del 27/12/2026, y todavía no hay una semana de 2027 con que saber si volvieron."),
+    (date(2027, 1, 12), 2026, "trae menos de la mitad de los casos que traía hasta el del 27/12/2026.")])
+def test_en_enero_el_aviso_dice_con_que_se_compara(tmp_path, corte, anio, dice):
     """Piura trae lo mismo que en diciembre, y en los demás departamentos los casos se triplicaron. Falla si el aviso dice que trae menos de la mitad de los que
-    traía: quien lo compruebe en la página verá que no es verdad."""
+    traía: quien lo compruebe en la página verá que no es verdad. Y sin una semana cerrada, si dice que se comparó."""
     faltan_ = _en_enero_2027(tmp_path, {"150101": 900, "020101": 90, "200101": 90}, {"150101": 1944, "020101": 194, "200101": 65}, {"20": {**TRAIA, "antes": "2026-12-27"}})
-    [enero], [diciembre] = (den_archivo.avisa_ausentes(faltan_, anio) for anio in (2027, 2026))
-    assert enero["texto"] == ("Piura: desde el corte del 28/12/2026 trae menos de la mitad de los casos que se esperaban por lo que traía hasta el del 27/12/2026 y por cómo "
-                              "cambiaron desde entonces los demás departamentos. Puede faltar en la fuente: compruébelo, no lo tome como una mejora.")
-    assert "trae menos de la mitad de los casos que traía hasta el del 27/12/2026. Puede faltar" in diciembre["texto"]
+    [enero] = den_archivo.avisa_ausentes(den_sala.Lectura(corte, anio, {}, [0], []), faltan_)
+    assert enero["texto"] == f"Piura: desde el corte del 28/12/2026 {dice} Puede faltar en la fuente: compruébelo, no lo tome como una mejora."
 
 
 def test_en_enero_se_dice_el_ultimo_corte_que_lo_traia(tmp_path):

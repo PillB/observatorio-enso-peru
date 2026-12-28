@@ -93,9 +93,9 @@ def _dura(texto: str, corte: date) -> bool:
 
 
 def _de_mas(w: Mundo, avisos: dict[str, str]) -> list[str]:
-    """Los que se dicen sin que a ese lugar, ni a su departamento, se le haya quitado nada."""
-    quitados = {NOMBRES[d[:2]] for d, x in w.trae.items() if x != "entero"} | set(NOMBRES.values())
-    return [f"nadie quitó {nombre}, y se dice que falta" for nombre in avisos if not {nombre, nombre.rpartition(", ")[2]} & quitados]
+    """Las provincias que se dicen sin que a su departamento se le haya quitado nada, y Ucayali. Los de ``NOMBRES`` los mira ``Memoria``."""
+    quitados = {NOMBRES[d[:2]] for d, x in w.trae.items() if x != "entero"}
+    return [f"nadie quitó {nombre}, y se dice que falta" for nombre in avisos if nombre not in NOMBRES.values() and nombre.rpartition(", ")[2] not in quitados]
 
 
 class Memoria:
@@ -103,7 +103,7 @@ class Memoria:
     de la cuarta parte de eso, y vuelve con la mitad."""
 
     def __init__(self) -> None:
-        self.dicho: dict[str, tuple[int, str]] = {}  # lugar → de qué año era la lectura, y lo que se dice de él
+        self.dicho: dict[str, tuple[tuple[int, bool], str]] = {}  # lugar → de qué año era la lectura, si tenía una semana cerrada, y lo que se dice de él
         self.tenia: dict[str, tuple[float, float]] = {}  # lo que traía cada uno de los que faltan, mientras no vuelva: este año y al terminar el otro
         self.traia: dict[tuple[int, str], float] = {}  # de cada año, lo que traían los demás en la última lectura aceptada con una semana cerrada
         self.comprobados: dict[str, str] = {}  # lugar → la fecha con que alguien lo anotó, hasta que vuelve
@@ -131,18 +131,18 @@ class Memoria:
             return f"{d} está comprobado y se dice"
         if cerradas and w.parte(d) >= den_archivo.VUELVE * max(self.tenia[d]):
             return f"{d} volvió, con {w.parte(d):.0%}, y se sigue diciendo"
-        return self._otro_texto(d, w.anio, texto, corte)
+        return self._otro_texto(d, (w.anio, bool(cerradas)), texto, corte)
 
-    def _otro_texto(self, d: str, anio: int, texto: str, corte: date) -> Optional[str]:
-        """La incidencia sumaría un comentario. Al cambiar el año cambia una vez, porque se compara con otra cosa."""
-        (de, antes), self.dicho[d] = self.dicho[d], (anio, texto)
-        return f"{d} cambió de texto: {antes} / {texto}" if antes != texto and anio == de and _dura(antes, corte) else None
+    def _otro_texto(self, d: str, cuando: tuple[int, bool], texto: str, corte: date) -> Optional[str]:
+        """La incidencia sumaría un comentario. Cambia al empezar el año y al cerrar su primera semana, porque se compara con otra cosa."""
+        (de, antes), self.dicho[d] = self.dicho[d], (cuando, texto)
+        return f"{d} cambió de texto: {antes} / {texto}" if antes != texto and cuando == de and _dura(antes, corte) else None
 
     def _se_dice(self, d: str, w: Mundo, _: date, texto: str, cerradas: int) -> Optional[str]:
         """Uno que no faltaba. Con el año recién empezado puede ser uno de 2026 del que todavía no se sabe si volvió; y si en enero llegó a medias sin que se
         notara, el programa puede compararlo con eso o con diciembre."""
         parte, antes = w.parte(d), self.traia.get((w.anio - 1, d), 1.0)
-        self.dicho[d], self.tenia[d] = (w.anio, texto), (self.traia.get((w.anio, d)) or antes, antes)
+        self.dicho[d], self.tenia[d] = ((w.anio, bool(cerradas)), texto), (self.traia.get((w.anio, d)) or antes, antes)
         traia = max(self.tenia[d])
         return f"{d} trae {parte:.0%}, traía {traia:.0%}, y se dice que falta" if cerradas and parte >= den_archivo.FALTA * traia else None
 

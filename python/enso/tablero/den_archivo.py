@@ -369,25 +369,35 @@ def comprobados(carpeta: Path, hoy: date, faltan_: dict[str, dict]) -> set[str]:
               'código del departamento o de la provincia y la fecha del corte desde el que falta, la que da el aviso: {"20": "2027-01-14"}', file=sys.stderr)
         return set()
     for c, dia in marcas.items():
-        que = "no se avisa que falta" if c in faltan_ and _calla(c, faltan_, marcas) else "no calla nada: ese lugar no falta, o falta desde un corte posterior"
+        que = ("no calla nada: ese lugar no falta" if c not in faltan_ else "no se avisa que falta" if _calla(c, faltan_, marcas) else
+               f"no calla nada: falta desde otro corte, el del {date.fromisoformat(faltan_[c]['desde']):%d/%m/%Y}")
         print(f"::notice::den-comprobado: {nombra(c)}, anotado con el corte del {dia:%d/%m/%Y}: {que}")
     return {c for c in faltan_ if _calla(c, faltan_, marcas)}
 
 
 def _calla(c: str, faltan_: dict[str, dict], marcas: dict[str, date]) -> bool:
-    """Si la marca de ese lugar, o la de su departamento, lleva la fecha del corte desde el que falta, o una posterior. Si volvió y se perdió otra vez, es otra
-    falta, con otra fecha, y se dice."""
-    return any(k in marcas and date.fromisoformat(faltan_.get(k, faltan_[c])["desde"]) <= marcas[k] for k in (c[:2], c))
+    """Si la marca de ese lugar, o la de su departamento, lleva la fecha del corte desde el que falta. Si volvió y se perdió otra vez, es otra falta, con otra
+    fecha, y se dice."""
+    return any(k in marcas and date.fromisoformat(faltan_.get(k, faltan_[c])["desde"]) == marcas[k] for k in (c[:2], c))
 
 
-def avisa_ausentes(faltan_: dict[str, dict], anio: int, comprobados_: Iterable[str] = ()) -> list[dict]:
-    """Si falta el departamento entero, sus provincias no se dicen, pero se guardan: puede volver sin una de ellas. Tampoco se dicen los comprobados. En el
-    ``anio`` siguiente lo que toca depende también de los demás: con los casos de diciembre, y el doble en todo el país, a ese lugar le falta la mitad."""
-    def dice(x: dict) -> str:
-        antes = f"traía hasta el del {date.fromisoformat(x['antes']):%d/%m/%Y}"
-        que = f"los casos que {antes}" if x["anio"] == anio else f"los casos que se esperaban por lo que {antes} y por cómo cambiaron desde entonces los demás departamentos"
-        return f"desde el corte del {date.fromisoformat(x['desde']):%d/%m/%Y} trae menos de la mitad de {que}. Puede faltar en la fuente: compruébelo, no lo tome como una mejora."
-    return [aviso("den-borrado", f"{nombra(c)}: {dice(faltan_[c])}") for c in sin_repetir(set(faltan_).difference(comprobados_))]
+def _que_trae(m: Lectura, x: dict) -> str:
+    """Con qué se compara ese lugar. En el año siguiente lo que toca depende también de los demás: con los casos de diciembre, y el triple en todo el país, a ese
+    lugar le faltan muchos, y no trae menos de la mitad de los que traía."""
+    antes = f"{date.fromisoformat(x['antes']):%d/%m/%Y}"
+    if x["anio"] == m.anio:
+        return f"trae menos de la mitad de los casos que traía hasta el del {antes}."
+    if not usables(m.anio, len(m.pais), m.corte):
+        return f"no trae los casos que traía hasta el del {antes}, y todavía no hay una semana de {m.anio} con que saber si volvieron."
+    return (f"trae menos de la mitad de los casos que se esperaban. Lo esperado sale de los que traía hasta el corte del {antes} y de cuánto subieron o bajaron "
+            "desde entonces los casos en los demás departamentos.")
+
+
+def avisa_ausentes(m: Lectura, faltan_: dict[str, dict], comprobados_: Iterable[str] = ()) -> list[dict]:
+    """Si falta el departamento entero, sus provincias no se dicen, pero se guardan: puede volver sin una de ellas. Tampoco se dicen los comprobados."""
+    return [aviso("den-borrado", f"{nombra(c)}: desde el corte del {date.fromisoformat(faltan_[c]['desde']):%d/%m/%Y} {_que_trae(m, faltan_[c])} "
+                  "Puede faltar en la fuente: compruébelo, no lo tome como una mejora.")
+            for c in sin_repetir(set(faltan_).difference(comprobados_))]
 
 
 def _sin(casos: dict, lugares: Iterable[str]) -> dict:
