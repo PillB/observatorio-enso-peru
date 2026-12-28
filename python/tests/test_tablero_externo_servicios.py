@@ -46,7 +46,7 @@ def con(lector, respuestas: dict, ahora: str = AHORA, estado: dict | None = None
 
 # --- Carreteras ----------------------------------------------------------------------------------------------------------
 
-SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla")}
+SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla"), "vias-mtc-reportes.csv": FuenteCaida("HTTP 404")}
 MTC = {**SIN_TABLA, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
 
 

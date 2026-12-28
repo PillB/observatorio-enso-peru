@@ -17,6 +17,9 @@ from .ext_base import FuenteCaida, ambito, codigo_dep, distritos
 
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc.csv"
 CLAVE = "vias-mtc.csv"
+#: El manifiesto: una fila por reporte leído, con el Excel del que salió y los totales de su hoja «Resumen», también si son cero.
+REPORTES, CLAVE_REPORTES = CSV.replace("vias_mtc.csv", "vias_mtc_reportes.csv"), "vias-mtc-reportes.csv"
+_DE_REPORTES = {"reporte", "fuente", "interrumpidos", "restringidos"}
 _COLUMNAS = {"codigo", "vigente", "estado", "estado_desde", "estado_anterior", "ubigeo", "departamento", "provincia", "distrito", "ruta",
              "tramo", "sector", "km_inicio", "km_fin", "evento", "origen", "fecha_evento", "ocurrencia", "novedad", "ruta_alterna", "ultimo_reporte", "fuente"}
 _REPORTE = re.compile(r"(\d{4}-\d\d-\d\d) (dia|noche)")
@@ -27,9 +30,9 @@ NOMBRES = {"PE-1N": "Panamericana Norte", "PE-1S": "Panamericana Sur", "PE-22": 
            **dict.fromkeys(("PE-30A", "PE-30C", "PE-34B", "PE-36A"), _INTEROCEANICA)}
 
 
-def _filas(cuerpo: bytes) -> list[dict]:
+def _filas(cuerpo: bytes, columnas: set[str]) -> list[dict]:
     lector = csv.DictReader(io.StringIO(cuerpo.decode("utf-8-sig", errors="replace")))
-    faltan = _COLUMNAS - set(lector.fieldnames or [])
+    faltan = columnas - set(lector.fieldnames or [])
     if faltan:
         raise FuenteCaida(f"la tabla de vías ya no trae {sorted(faltan)[:3]}")
     return [{k: (v or "").strip() for k, v in f.items() if k} for f in lector]
@@ -37,6 +40,33 @@ def _filas(cuerpo: bytes) -> list[dict]:
 
 def _del_ultimo(fila: dict, ultimo: str) -> bool:
     return fila["ultimo_reporte"] == ultimo and fila["estado"] in ("interrumpido", "restringido")
+
+
+def _ultimo_leido(cuerpo: bytes) -> dict:
+    """La fila del último reporte del manifiesto."""
+    filas = _filas(cuerpo, _DE_REPORTES)
+    if not filas or not all(_REPORTE.fullmatch(f["reporte"]) and f["interrumpidos"].isdigit() and f["restringidos"].isdigit() for f in filas):
+        raise FuenteCaida("la lista de reportes de vías no se lee")
+    return max(filas, key=lambda f: f["reporte"])
+
+
+def _enlace(suyas: list[dict]) -> str:
+    """El Excel del que salieron los tramos vigentes: uno solo para todos."""
+    enlaces = {f["fuente"] for f in suyas}
+    if len(enlaces) != 1 or not _LIBRO.fullmatch(min(enlaces)):
+        raise FuenteCaida("los tramos vigentes de la tabla de vías no enlazan un mismo reporte del MTC")
+    return enlaces.pop()
+
+
+def _segun_manifiesto(filas: list[dict], leido: dict) -> tuple[str, str, list[dict]]:
+    """(reporte, su Excel, tramos afectados). Solo un reporte que el MTC resumió en cero puede quedar sin tramos."""
+    suyas = [f for f in filas if f["vigente"] == "si"]
+    if not suyas and int(leido["interrumpidos"]) + int(leido["restringidos"]) == 0 and _LIBRO.fullmatch(leido["fuente"]):
+        return leido["reporte"], leido["fuente"], []
+    ultimo, suyas = _vigentes(filas)
+    if (ultimo, _enlace(suyas)) != (leido["reporte"], leido["fuente"]):
+        raise FuenteCaida("la tabla de vías quedó a medias: no es del último reporte de su lista")
+    return ultimo, leido["fuente"], suyas
 
 
 def _vigentes(filas: list[dict]) -> tuple[str, list[dict]]:
@@ -100,11 +130,13 @@ def _cuenta(suyas: list[dict]) -> dict[str, list[int]]:
     return out
 
 
-def lee(cuerpo: bytes, clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
-    """El reporte más nuevo de la tabla: ``{dia, turno, url, tramos, hechos}``."""
-    ultimo, suyas = _vigentes(_filas(cuerpo))
+def lee(cuerpo: bytes, reportes: Optional[bytes], clasifica: Callable, limpia: Callable, del_texto: Callable) -> dict:
+    """El reporte más nuevo de la tabla: ``{dia, turno, url, tramos, hechos}``. ``reportes``: el manifiesto, si existe."""
+    filas = _filas(cuerpo, _COLUMNAS)
+    if reportes is None:
+        ultimo, suyas = _vigentes(filas)
+        url = _enlace(suyas)
+    else:
+        ultimo, url, suyas = _segun_manifiesto(filas, _ultimo_leido(reportes))
     dia, turno = _REPORTE.fullmatch(ultimo).groups()
-    url = next((f["fuente"] for f in suyas if _LIBRO.fullmatch(f["fuente"])), None)
-    if not url:
-        raise FuenteCaida("la tabla de vías no enlaza el reporte del MTC del que salió")
     return {"dia": dia, "turno": turno, "url": url, "tramos": _cuenta(suyas), "hechos": [_hecho(f, clasifica, limpia, del_texto) for f in suyas]}

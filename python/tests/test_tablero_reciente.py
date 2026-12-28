@@ -144,9 +144,35 @@ def test_si_el_mtc_corrige_o_completa_la_fecha_vale_la_del_libro():
     assert _tras([_del_libro(None)], [completa]) == ["2026-12-25"]
 
 
-def test_dos_filas_del_mismo_numero_conservan_cada_una_su_fecha():
-    dos = [_del_libro("2026-12-10"), _del_libro("2026-12-20")]
-    assert _tras([dict(h) for h in dos], dos) == ["2026-12-10", "2026-12-20"]
+CERRADA = {"estado": "TRÁNSITO INTERRUMPIDO", "km": "Km 1+000"}
+
+
+@pytest.mark.parametrize("al_reves", [False, True])
+def test_dos_tramos_del_mismo_numero_conservan_cada_uno_su_fecha_en_cualquier_orden(al_reves):
+    def dos():
+        return [_del_libro("2026-12-01", **CERRADA) | {"dia": "2026-12-10"}, _del_libro("2026-12-05", km="Km 2+000")]
+    hechos = dos()[::-1] if al_reves else dos()
+    assert sorted(_tras(dos(), hechos)) == ["2026-12-05", "2026-12-10"] and not any(h["indeterminado"] for h in hechos)
+
+
+def test_si_desaparece_el_tramo_cerrado_el_otro_del_mismo_numero_no_cambia_de_fecha():
+    queda = _del_libro("2026-12-05", km="Km 2+000")
+    assert _tras([_del_libro("2026-12-01", **CERRADA), dict(queda)], [queda], 27) == ["2026-12-05"]
+
+
+def test_pasar_de_demora_a_limitada_o_al_reves_tambien_es_un_cambio():
+    carril = {"ocurrencia": "Lluvia - Huaico\nSe habilitó un carril"}
+    assert _tras([_del_libro("2026-12-05")], [_del_libro("2026-12-05", **carril)], 27) == ["2026-12-27"]
+    assert _tras([_del_libro("2026-12-05", **carril)], [_del_libro("2026-12-05")], 27) == ["2026-12-27"]
+
+
+@pytest.mark.parametrize("antes, ahora", [
+    ([CERRADA, CERRADA], [CERRADA]), ([CERRADA], [CERRADA, CERRADA]), ([{"km": "Km 1+000"}], [{**CERRADA, "km": "Km 1+500"}])])
+def test_un_tramo_que_no_se_reconoce_queda_con_la_fecha_del_dano_y_lo_dice(antes, ahora):
+    hechos = [_del_libro("2026-12-05", **x) for x in ahora]
+    assert set(_tras([_del_libro("2026-12-05", **x) for x in antes], hechos, 27)) == {"2026-12-05"}
+    nombre = ext_mtc._tramo("tramo:1", hechos[0], "https://x.pe/", datetime(2026, 12, 27, tzinfo=timezone.utc), None)["nombre"]
+    assert "(fecha del daño; no se sabe si cambió después)" in nombre
 
 
 def test_el_dia_del_cambio_se_conserva_en_los_reportes_siguientes():

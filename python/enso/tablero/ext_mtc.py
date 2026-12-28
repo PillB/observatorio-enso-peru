@@ -12,6 +12,7 @@ teléfonos del personal de cada obra: esas columnas no se leen.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from datetime import date, datetime, time, timedelta
 from typing import Callable, Optional
 
@@ -189,17 +190,32 @@ def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
     return tramos | {"PE": pais}, hechos
 
 
-def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date) -> None:
+def _clave(h: dict) -> tuple[str, str, str]:
+    """Qué tramo es: su número, su departamento y su kilómetro. El número solo no basta: un reporte puede repetirlo en dos sitios."""
+    return h["id"], h["codigo"][:2], h["km"]
+
+
+def _de_antes(h: dict, previo: Optional[dict], dia: date, propia: bool) -> tuple[Optional[str], bool]:
+    """(desde cuándo está así un tramo, si no se pudo saber). ``propia``: la fecha de ``h`` ya cuenta sus cierres y reaperturas."""
+    if previo is None:
+        return h["dia"], not propia
+    if previo["familia"] != h["familia"]:
+        return h["dia"] if propia and CERRADA in (previo["familia"], h["familia"]) else dia.isoformat(), False
+    if previo["libro"] != h["libro"]:
+        return h["dia"], False
+    return max(filter(None, (h["dia"], previo["dia"])), default=None), bool(previo.get("indeterminado"))
+
+
+def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date, propia: bool = False) -> None:
     """El libro guarda la fecha del primer daño: un tramo de hace semanas que se cerró anoche parecería viejo. Si en el reporte
-    anterior estaba en otro estado, rige el día en que cambió, mientras el libro no corrija su propia fecha (``libro``)."""
-    fechas = {(h["id"], h["familia"] == CERRADA, h["libro"]): h["dia"] for h in antes}
-    conocidos, cerradas = {h["id"] for h in antes}, {h["id"] for h in antes if h["familia"] == CERRADA}
-    ahora = {h["id"] for h in hechos if h["familia"] == CERRADA}
+    anterior estaba en otra familia (cerrada, limitada o con demora), rige el día en que cambió, mientras el libro no corrija su
+    propia fecha (``libro``). Un número conocido cuyo tramo no se reconoce, o se repite, queda con la fecha del daño y lo dice."""
+    repetidas = {k for lista in (hechos, antes) for k, n in Counter(map(_clave, lista)).items() if n > 1}
+    conocidos, previos = {h["id"] for h in antes}, {_clave(h): h for h in antes if _clave(h) not in repetidas}
     for h in hechos:
-        if h["id"] not in conocidos:
-            continue
-        cambio = (h["id"] in cerradas) != (h["id"] in ahora)
-        h["dia"] = dia.isoformat() if cambio else fechas.get((h["id"], h["familia"] == CERRADA, h["libro"]), h["libro"])
+        if h["id"] in conocidos:
+            previo = None if _clave(h) in repetidas else previos.get(_clave(h))
+            h["dia"], h["indeterminado"] = _de_antes(h, previo, dia, propia)
 
 
 def _cuando(r: dict) -> str:
@@ -212,9 +228,19 @@ def _de_hoy(ctx: Contexto, dia: str) -> None:
         raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia}")
 
 
+def _manifiesto(ctx: Contexto) -> Optional[bytes]:
+    """La lista de reportes leídos por el equipo. Si todavía no existe, vale la tabla sola; cualquier otra falla es de la tabla."""
+    try:
+        return ctx.pedir(tabla.CLAVE_REPORTES, tabla.REPORTES)
+    except FuenteCaida as exc:
+        if "HTTP 404" in str(exc):
+            return None
+        raise
+
+
 def _de_tabla(ctx: Contexto) -> dict:
     """El reporte según la tabla del equipo, todavía sin comprobar sus totales."""
-    r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _clasifica, _limpia, _kilometros)
+    r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _manifiesto(ctx), _clasifica, _limpia, _kilometros)
     _de_hoy(ctx, r["dia"])
     return r
 
@@ -227,20 +253,30 @@ def _guardado(ctx: Contexto) -> Optional[dict]:
 
 def _comprobada(ctx: Contexto, suyo: dict, guardado: Optional[dict]) -> dict:
     """La tabla, si sus totales son los que el MTC puso en el resumen del libro que ella misma enlaza. Ese libro se baja una vez."""
-    conocido = guardado["resumen"] if guardado and guardado["url"] == suyo["url"] and "resumen" in guardado else None
-    resumen = conocido or _resumen_de(ctx.pedir("mtc-resumen.xlsx", suyo["url"]))
+    mismo = guardado and (guardado["url"], _cuando(guardado)) == (suyo["url"], _cuando(suyo)) and "resumen" in guardado
+    resumen = guardado["resumen"] if mismo else _resumen_de(ctx.pedir("mtc-resumen.xlsx", suyo["url"]))
     pais = suyo["tramos"]["PE"]
     if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > TOLERA_TABLA:
         raise FuenteCaida(f"trae {pais[0]} interrumpidos y {pais[1]} restringidos, y el resumen del MTC dice {resumen}")
+    if guardado:
+        _desde_que_cambio(suyo["hechos"], guardado["hechos"], date.fromisoformat(suyo["dia"]), propia=True)
     return suyo | {"resumen": resumen}
 
 
-def _del_libro(ctx: Contexto, dia: date, url: str, antes: list[Optional[dict]]) -> dict:
-    """El libro de la mañana. Solo un reporte que no sea posterior dice qué tramos cambiaron de estado."""
+def _anterior(ctx: Contexto, suyo: Optional[dict], guardado: Optional[dict], dia: date, avisos: list) -> list[dict]:
+    """Los tramos del último reporte anterior al libro. Los de la tabla solo sirven si sus totales se comprobaron: una tabla
+    rechazada no puede fechar nada."""
+    previo = guardado if guardado and _cuando(guardado) <= f"{dia.isoformat()} dia" else None
+    if suyo and (_cuando(previo) if previo else "") < _cuando(suyo) < f"{dia.isoformat()} dia":
+        previo = _intenta(lambda: _comprobada(ctx, suyo, previo), "no se usa la tabla de vías", avisos) or previo
+    return previo["hechos"] if previo else []
+
+
+def _del_libro(ctx: Contexto, dia: date, url: str, antes: Callable[[date], list[dict]]) -> dict:
+    """El libro de la mañana. ``antes`` da los tramos del reporte anterior, que dicen cuáles cambiaron de estado."""
     _de_hoy(ctx, dia.isoformat())
     tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
-    previos = [r for r in antes if r and _cuando(r) <= f"{dia.isoformat()} dia"]
-    _desde_que_cambio(hechos, max(previos, key=_cuando, default={"hechos": []})["hechos"], dia)
+    _desde_que_cambio(hechos, antes(dia), dia)
     return {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
 
 
@@ -253,7 +289,7 @@ def _intenta(lee: Callable[[], object], porque: str, avisos: list[tuple[str, str
         return None
 
 
-def _candidatos(ctx: Contexto, suyo: Optional[dict], enlace: Optional[tuple[date, str]]) -> list[tuple]:
+def _candidatos(ctx: Contexto, suyo: Optional[dict], enlace: Optional[tuple[date, str]], avisos: list) -> list[tuple]:
     """Los reportes a mano, del más nuevo al más viejo: (cuándo, preferencia si empatan, cómo leerlo, qué decir si falla)."""
     guardado, out = _guardado(ctx), []
     if suyo:
@@ -261,7 +297,7 @@ def _candidatos(ctx: Contexto, suyo: Optional[dict], enlace: Optional[tuple[date
     if guardado:
         out.append((_cuando(guardado), 2 if enlace and guardado["url"] == enlace[1] else 0, lambda: guardado, ""))
     if enlace:
-        out.append((f"{enlace[0].isoformat()} dia", 1, lambda: _del_libro(ctx, *enlace, [guardado, suyo]), "no se usa el libro de la mañana"))
+        out.append((f"{enlace[0].isoformat()} dia", 1, lambda: _del_libro(ctx, *enlace, lambda dia: _anterior(ctx, suyo, guardado, dia, avisos)), "no se usa el libro de la mañana"))
     return sorted(out, key=lambda c: c[:2], reverse=True)
 
 
@@ -272,7 +308,7 @@ def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     enlace = _intenta(lambda: ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace")), "no llegó la página del MTC", avisos)
     if not suyo and not enlace:
         raise FuenteCaida(avisos[-1][1])
-    for _, _, lee, porque in _candidatos(ctx, suyo, enlace):
+    for _, _, lee, porque in _candidatos(ctx, suyo, enlace, avisos):
         r = _intenta(lee, porque, avisos)
         if r:
             ctx.estado["mtc"] = r
@@ -306,11 +342,15 @@ def vias(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or detalle, avisos)
 
 
+#: El reporte repite el número o movió el kilómetro: no se sabe si el tramo cambió de estado después de la fecha del daño.
+SIN_CAMBIO = " (fecha del daño; no se sabe si cambió después)"
+
+
 def _tramo(id_: str, h: dict, url: str, hasta: datetime, tarde: Optional[str]) -> dict:
     """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
     desde = datetime.combine(date.fromisoformat(h["dia"]), time(0), LIMA).astimezone(UTC) if h["dia"] else hasta
     estado = "cerrada" if h["familia"] == CERRADA else "paso restringido"
-    notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + ("" if h["dia"] else " (sin fecha del hecho)")
+    notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + ("" if h["dia"] else " (sin fecha del hecho)") + SIN_CAMBIO * bool(h.get("indeterminado"))
     nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower().rstrip('.')}{notas}"
     if h["familia"] != DEMORA:  # las que solo demoran son muchas y no caben con todo su texto
         nombre += "".join(f". {titulo}: {h[k]}" for titulo, k in (("Tramo", "tramo"), ("Ruta alterna", "alterna")) if h[k])

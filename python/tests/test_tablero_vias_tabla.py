@@ -23,6 +23,7 @@ CUERPO = gzip.decompress((FIXTURES / "vias-mtc-2026-12-26.csv.gz").read_bytes())
 AHORA = "2026-12-27T01:00:00Z"
 ENLACE = "https://cdn.www.gob.pe/uploads/document/file/1/1-reporte-del-coe-mtc-{}-manana.xlsx"
 CAIDO = FuenteCaida("se cortó la conexión")
+SIN_LISTA = FuenteCaida("no respondió (HTTP 404)")
 LIBRO = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
 
 
@@ -55,8 +56,8 @@ def _de_noche(f: dict) -> dict:
     return f | {"ultimo_reporte": f["ultimo_reporte"].replace("26 dia", "26 noche")}
 
 
-def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None, resumen=RESUMEN):
-    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": resumen, "mtc-reporte.xlsx": LIBRO}, ahora, {} if estado is None else estado)
+def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None, resumen=RESUMEN, reportes=SIN_LISTA):
+    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, ext_mtc_tabla.CLAVE_REPORTES: reportes, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": resumen, "mtc-reporte.xlsx": LIBRO}, ahora, {} if estado is None else estado)
 
 
 def _hechos(cuerpo=CUERPO) -> dict[str, dict]:
@@ -69,7 +70,7 @@ def test_la_tabla_cuadra_con_el_resumen_del_mtc_y_el_libro_no_se_baja():
     ids, lectura, pedidos = _vias()
     assert (ids["vias:PE"]["valor"], ids["vias:PE"]["denominador"], lectura.avisos) == (6, 124, [])
     assert [ids[f"vias:{c}"]["valor"] for c in ("04", "21", "14", "20", "15")] == [2, 2, 1, 1, 0]
-    assert pedidos == ["vias-mtc.csv", "mtc-pagina.html", "mtc-resumen.xlsx"]
+    assert pedidos == ["vias-mtc.csv", "vias-mtc-reportes.csv", "mtc-pagina.html", "mtc-resumen.xlsx"]
     assert Counter(h["familia"] for h in _hechos().values()) == {"tramo": 6, "via-limitada": 16, "via-demora": 102}
 
 
@@ -110,7 +111,7 @@ def test_vale_la_tabla_si_su_reporte_es_igual_o_mas_nuevo(cuerpo, libro, hasta):
 
 def test_si_el_libro_es_mas_nuevo_vale_el_libro():
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: _tabla(_de_noche), "mtc-pagina.html": ENLACE.format("27-12-26"), "mtc-reporte.xlsx": libro},
+    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: _tabla(_de_noche), "mtc-pagina.html": ENLACE.format("27-12-26"), "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro},
                           "2026-12-27T14:00:00Z", {})
     assert (ids["vias:PE"]["valor"], ids["vias:PE"]["datosHasta"], lectura.avisos) == (7, "2026-12-27T05:00:00Z", [])
 
@@ -120,7 +121,7 @@ def test_el_libro_toma_de_la_tabla_desde_cuando_esta_cerrada_una_via():
     estado: dict = {}
     pagina = ENLACE.format("27-12-26")
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: CUERPO, "mtc-pagina.html": pagina, "mtc-reporte.xlsx": libro}, "2026-12-27T14:00:00Z", estado)
+    con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: CUERPO, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": RESUMEN, "mtc-reporte.xlsx": libro}, "2026-12-27T14:00:00Z", estado)
     assert next(h for h in estado["mtc"]["hechos"] if h["id"] == "VIALES-006971")["dia"] == "2026-12-26"
 
 
@@ -186,6 +187,51 @@ def test_el_libro_no_se_compara_con_un_reporte_posterior():
     assert "turno" not in estado["mtc"] and _atico(estado) == "2026-12-01"
 
 
+@pytest.mark.parametrize("con_memoria", [True, False])
+def test_una_tabla_rechazada_no_cambia_ninguna_fecha_del_libro(con_memoria):
+    """La tabla del 26 no cuadra con su resumen y el libro del 27 es válido: queda lo mismo que si la tabla no hubiera llegado."""
+    def hechos(cuerpo) -> list[dict]:
+        estado: dict = {}
+        if con_memoria:
+            _vias(_con_atico("2026-12-25 noche", "interrumpido"), CAIDO, estado=estado, resumen=_resumen(5, 119))
+        _, lectura, _ = _vias(cuerpo, ENLACE.format("27-12-26"), "2026-12-27T14:00:00Z", estado, _resumen(1, 11))
+        assert lectura.avisos and estado["mtc"]["dia"] == "2026-12-27"
+        return estado["mtc"]["hechos"]
+    assert hechos(_con_atico("2026-12-26 noche", "restringido")) == hechos(CAIDO)
+
+
+def _reportes(ultimo="2026-12-26 dia", fuente=None, totales=(6, 118)) -> bytes:
+    fuente = fuente or next(f["fuente"] for f in csv.DictReader(io.StringIO(CUERPO.decode("utf-8-sig"))) if f["vigente"] == "si")
+    return f"reporte,fuente,interrumpidos,restringidos\n2026-12-25 noche,https://x.pe/,5,119\n{ultimo},{fuente},{totales[0]},{totales[1]}\n".encode()
+
+
+def _sin_vigentes(f: dict) -> dict:
+    return f | {"vigente": "no"}
+
+
+def test_con_su_lista_de_reportes_la_tabla_da_lo_mismo():
+    assert _vias(reportes=_reportes())[0] == _vias()[0]
+
+
+def test_un_reporte_sin_ningun_tramo_deja_todo_en_cero():
+    """Solo lo dice la lista de reportes, y su libro lo confirma."""
+    cero = _reportes("2026-12-26 noche", ENLACE.format("26-12-26").replace("manana", "noche"), (0, 0))
+    ids, lectura, _ = _vias(_tabla(_sin_vigentes), resumen=_resumen(0, 0), reportes=cero)
+    assert (ids["vias:PE"]["valor"], ids["vias:PE"]["denominador"], ids["vias:PE"]["datosHasta"], lectura.avisos) == (0, 0, "2026-12-26T17:00:00Z", [])
+    ids, lectura, _ = _vias(_tabla(_sin_vigentes), reportes=cero)  # el libro dice 6 y 118
+    assert ids["vias:PE"]["denominador"] == 126 and "resumen del MTC" in lectura.avisos[0][1]
+
+
+@pytest.mark.parametrize("cuerpo, reportes, porque", [
+    (_tabla(_sin_vigentes), _reportes(), "a medias"), (CUERPO, _reportes("2026-12-26 noche"), "a medias"),
+    (CUERPO, _reportes(totales=(0, 0), ultimo="2026-12-26 noche"), "a medias"), (CUERPO, _reportes(fuente=ENLACE.format("26-12-26")), "a medias"),
+    (CUERPO, b"reporte,fuente\n", "ya no trae"), (CUERPO, _reportes(totales=("", 118)), "no se lee"), (CUERPO, CAIDO, "se cortó"),
+    (_tabla(lambda f: f | ({"fuente": ENLACE.format("25-12-26")} if f["codigo"] == "VIALES-007136" else {})), SIN_LISTA, "un mismo reporte")])
+def test_una_tabla_que_no_es_del_ultimo_reporte_de_su_lista_no_se_usa(cuerpo, reportes, porque):
+    ids, lectura, _ = _vias(cuerpo, reportes=reportes)
+    assert ids["vias:PE"]["denominador"] == 126 and porque in lectura.avisos[0][1]
+
+
 def test_un_telefono_en_la_causa_no_se_publica():
     cuerpo = _tabla(lambda f: f | {"evento": "Derrumbe, llamar al 987 654 321"})
     assert {h["que"] for h in _hechos(cuerpo).values()} == {"causa no dicha"}
@@ -199,11 +245,11 @@ def _sin(columna: str) -> bytes:
     (CAIDO, "se cortó"), (_sin("estado_desde"), "ya no trae"), (_tabla(lambda f: f | {"ultimo_reporte": "ayer"}), "de qué reporte"),
     (_tabla(lambda f: f | ({"ultimo_reporte": "2026-12-26 noche"} if f["codigo"] == "VIALES-007136" else {})), "a medias"),
     (_tabla(lambda f: f | {"vigente": "no"}), "a medias"), (_tabla(lambda f: f | {"estado": "normal"}), "a medias"),
-    (_tabla(lambda f: f | {"fuente": "https://otro.pe/x.xlsx"}), "no enlaza"), (_tabla(lambda f: f | {"departamento": "Atlántida"}), "desconocido"),
+    (_tabla(lambda f: f | {"fuente": "https://otro.pe/x.xlsx"}), "no enlazan"), (_tabla(lambda f: f | {"departamento": "Atlántida"}), "desconocido"),
     (_tabla(lambda f: f | {"ultimo_reporte": "2026-12-30 dia"}), "futura")])
 def test_una_tabla_que_no_sirve_deja_el_libro_y_lo_avisa(cuerpo, porque):
     libro = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
-    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": libro}, "2026-12-24T14:00:00Z", {})
+    ids, lectura, _ = con(ext_mtc.vias, {ext_mtc_tabla.CLAVE_REPORTES: SIN_LISTA, ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": libro}, "2026-12-24T14:00:00Z", {})
     assert ids["vias:PE"]["valor"] == 7 and porque in lectura.avisos[0][1]
 
 

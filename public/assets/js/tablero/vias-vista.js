@@ -16,7 +16,7 @@ function dia(t, ahora) {
   const d = diaLima(t), hoy = diaLima(ahora);
   return { [hoy]: 'hoy', [sumaDias(hoy, -1)]: 'ayer' }[d] || fechaCorta(d);
 }
-const desde = (x, ahora) => (x.desde === null ? 'sin fecha en el reporte' : `desde ${/^\d/.test(dia(x.desde, ahora)) ? 'el ' : ''}${dia(x.desde, ahora)}`);
+const desde = (x, ahora) => (x.desde === null ? 'sin fecha en el reporte' : x.incierta ? `con daño del ${dia(x.desde, ahora)} (no se sabe si cambió después)` : `desde ${/^\d/.test(dia(x.desde, ahora)) ? 'el ' : ''}${dia(x.desde, ahora)}`);
 const alterna = (x) => (x.alterna ? `Ruta alterna: ${x.alterna}` : x.rango === 3 ? 'El reporte no da ruta alterna' : '');
 
 // --- Resumen ------------------------------------------------------------------------------------------------------
@@ -55,7 +55,7 @@ function mapa(pais, v) {
     ${nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${LETRA}" stroke-width="${LETRA / 5}">${x.texto}</text>`)}</svg></figure>`;
 }
 
-const fila = (ahora) => (x) => html`<tr data-id="${x.id}"><td>${paso(x.rango)}</td><th scope="row">${x.nombre}<span class="tb-linea">${x.via}, ${x.km}</span></th><td>${mayuscula(x.que)}${x.alterna ? html`<span class="tb-linea">${alterna(x)}</span>` : ''}</td><td>${dia(x.desde, ahora)}</td></tr>`;
+const fila = (ahora) => (x) => html`<tr data-id="${x.id}"><td>${paso(x.rango)}</td><th scope="row">${x.nombre}<span class="tb-linea">${x.via}, ${x.km}</span></th><td>${mayuscula(x.que)}${x.alterna ? html`<span class="tb-linea">${alterna(x)}</span>` : ''}</td><td>${dia(x.desde, ahora)}${x.incierta ? html`<span class="tb-linea">fecha del daño</span>` : ''}</td></tr>`;
 
 const tabla = (l, ahora) => html`<table class="tb-tabla tb-vias-tabla"><thead><tr><th scope="col">Paso</th><th scope="col">Lugar</th><th scope="col">Qué pasó</th><th scope="col">Desde</th></tr></thead><tbody>${l.map(fila(ahora))}</tbody></table>`;
 

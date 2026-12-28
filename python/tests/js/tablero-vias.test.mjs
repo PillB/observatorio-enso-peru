@@ -31,12 +31,14 @@ test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qu
   assert.deepEqual([tramoDe(familia(MATEO)).que, tramoDe(familia(MATEO)).rango], ['huaico, un solo carril', 2]);
   const sin = tramoDe(familia({ ...SUYO, nombre: 'PE-08, sin kilómetro en el reporte, cerrada por derrumbe (sin fecha del hecho)' }));
   assert.deepEqual([sin.km, sin.que, sin.desde], ['sin kilómetro en el reporte', 'derrumbe', null]);
+  const duda = tramoDe(familia({ ...MATEO, nombre: 'PE-22, km 1+000, paso restringido por huaico; un solo carril (fecha del daño; no se sabe si cambió después). Tramo: A - B' }));
+  assert.deepEqual([duda.que, duda.incierta, duda.entre, o.incierta], ['huaico, un solo carril', true, 'A - B', false]);
   assert.equal(tramoDe(familia({ ...SUYO, nombre: 'Vía cortada' })), null);
 });
 
 test('el texto que escribe el robot es el que se lee aquí', () => {
   const py = readFileSync(new URL('../../enso/tablero/ext_mtc.py', import.meta.url), 'utf8');
-  for (const trozo of ['{estado} por {', '("Tramo", "tramo")', '("Ruta alterna", "alterna")', '(sin fecha del hecho)', '"sin kilómetro en el reporte"']) assert.ok(py.includes(trozo), trozo);
+  for (const trozo of ['{estado} por {', '("Tramo", "tramo")', '("Ruta alterna", "alterna")', '(sin fecha del hecho)', '(fecha del daño; no se sabe si cambió después)', '"sin kilómetro en el reporte"']) assert.ok(py.includes(trozo), trozo);
 });
 
 test('cada ruta principal lleva sus tramos, con más cierres antes; las demás cerradas van juntas y las limitadas, contadas', () => {

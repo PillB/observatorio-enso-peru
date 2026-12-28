@@ -8,7 +8,7 @@ import { DIA, ms } from './tiempo.js';
 const FAMILIAS = new Set(['tramo', 'via-limitada', 'via-demora']);
 export const PASO = { 3: 'Cerrada', 2: 'Con límite', 1: 'Con demora' };
 
-const TEXTO = /^(.+?), (km .+?|sin kilómetro en el reporte), (?:cerrada|paso restringido) por (.+?)(?:; ([^;.]+?))?( \(sin fecha del hecho\))?(?:\. Tramo: (.+?))?(?:\. Ruta alterna: (.+))?$/;
+const TEXTO = /^(.+?), (km .+?|sin kilómetro en el reporte), (?:cerrada|paso restringido) por (.+?)(?:; ([^;.]+?))?( \(sin fecha del hecho\))?( \(fecha del daño; no se sabe si cambió después\))?(?:\. Tramo: (.+?))?(?:\. Ruta alterna: (.+))?$/;
 
 /** Las rutas que unen regiones van con su nombre y lo que unen; el libro escribe «Interoceánico» de dos maneras. */
 const RUTAS = [[/^Panamericana Sur$/, 'Panamericana Sur', 'Une Lima con Arequipa, Moquegua y Tacna'], [/^Panamericana Norte$/, 'Panamericana Norte', 'Une Lima con la costa norte, hasta Tumbes'],
@@ -21,7 +21,7 @@ export function tramoDe(i) {
   if (!m) return null;
   const [, lugar, departamento = i.ambito.nombre] = /^(.*?)(?: \((.*)\))?$/.exec(i.ambito.nombre), ruta = rutaDe(m[1]);
   return { id: i.id, codigo: i.ambito.codigo, nombre: i.ambito.nombre, lugar, departamento, via: ruta?.[1] || m[1], km: m[2], que: [m[3], m[4]].filter(Boolean).join(', '),
-    desde: m[5] ? null : ms(i.datosHasta), entre: m[6] || '', alterna: m[7] || '', rango: colorPropio(i), principal: Boolean(ruta) };
+    desde: m[5] ? null : ms(i.datosHasta), incierta: Boolean(m[6]), entre: m[7] || '', alterna: m[8] || '', rango: colorPropio(i), principal: Boolean(ruta) };
 }
 
 /** Lo cerrado primero y, en un mismo estado, lo más reciente. */
