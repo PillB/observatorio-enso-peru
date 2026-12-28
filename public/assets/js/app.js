@@ -1143,6 +1143,7 @@ VIEWS.noticias = {
       if (!shown || !body.isConnected || cur.tab === 'oficial') return;
       const hold = holdBelow(body);
       paint(cur);
+      viewReady(); // la versión B recorta la lista: después de medir, lo que se lee se movía media pantalla
       hold();
     });
     const status = hasNews ? load('news/feeds.json') : null; // solo para la tabla del final: la lista no lo espera

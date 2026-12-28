@@ -1649,7 +1649,8 @@ def test_the_press_arriving_late_leaves_the_map_as_it_was(site, browser):
         ctx.close()
 
 
-def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browser):
+@pytest.mark.parametrize("sitio", ["A", "B"])
+def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browser, sitio):
     """La lista de «Perú» mide muchas pantallas: al llegar, quien leía «Descargas» quedaba en medio de las noticias en un navegador
     que no compensa. Y no espera al estado de los feeds, que es la tabla del final."""
     base, root = site
@@ -1661,7 +1662,7 @@ def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browse
     pg.route(re.compile(r"data/news/clusters\.json"), abiertas.append)
     pg.route(re.compile(r"data/news/feeds\.json"), estado.append)
     try:
-        pg.goto(f"{base}#/noticias?tab=peru")
+        pg.goto(f"{base}?sitio={sitio}#/noticias?tab=peru")
         expect(pg.locator("#alert-map path.dep").first).to_be_visible()
         expect(pg.locator("#news-body")).to_contain_text("Cargando las noticias de los medios…")
         pg.evaluate("() => { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; }")

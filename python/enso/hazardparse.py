@@ -32,6 +32,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Iterator, NamedTuple, Optional, Sequence
 
+from . import dhn_viento
 from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
 from .textnorm import fit_text, fold, level_number, lookup
 
@@ -207,17 +208,6 @@ _DHN_AV_ANOMALO_RE = re.compile(r"\boleajes?\s+an[oó]malos?\b(?!\s+(?:de\s+)?(?
 #: tras un punto, «hasta el sábado. / 2. Estos…»), la leyenda, la nota o la firma.
 _DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b(?!\s*\.))\w+\W*(?=\n2\s?\.[\s-])"
                             r"|(?=\n(?:[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d))", re.I)
-#: Cada viento que da un aviso («brisa fresca a brisa fuerte (hasta 22 nudos)»; hasta 2023, «(20 a 23 nudos)») y cada velocidad,
-#: escrita como sea («ráfagas de veinte nudos»): si no son tantos como velocidades, falta leer uno.
-_DHN_AV_WIND_RE = re.compile(r"\b(?P<what>(?:brisa|viento)s?(?: [a-záéíóú]+){1,4} "
-                             r"\((?:vientos )?(?:de |hasta )?(?:\d+ a )?(?P<kt>\d+) nudos\))", re.I)
-_DHN_AV_KT_RE = re.compile(r"nudos?\b|\b(?:kt|kn|km/h)\b", re.I)
-#: Dónde termina lo que un aviso de viento pronostica.
-_DHN_AV_WIND_FIN_RE = re.compile(r"\bSe (?:recomienda|exhorta)\b|\bEsta Direcci[oó]n\b|\bCallao, ?\d", re.I)
-#: Dónde sopla: «en el litoral centro y sur, principalmente entre las localidades de…», «entre las localidades de…».
-_DHN_AV_WIND_AT_RE = re.compile(r"\b(?:en el litoral|a lo largo|entre)\b(?:.*?\ben mar abierto\b|.*)", re.I)
-_DHN_AV_LITORAL_DE_RE = re.compile(r"\blitoral((?:(?:,| y)? (?:norte|centro|sur)\b)+)", re.I)
-MAR_ABIERTO = "en mar abierto"
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
 _DHN_AV_LEAD_RE = re.compile(r"^La Marina de Guerra del Per[uú],? a trav[eé]s de la Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n,?\s*"
                              r"(?:informa|pone en conocimiento|comunica)\s*(?:a la opini[oó]n p[uú]blica)?,?\s*(?:que,?\s*)?", re.I)
@@ -229,18 +219,8 @@ _DHN_AV_SKIP_RE = re.compile(r"(?:[a-d]\s?[).]\s*Oleaje|Atentamente|DIRECCI|dihi
 _SWELL = ["ligero", "moderado", "fuerte", "muy fuerte"]
 #: La DHN dice «oleaje moderado» y también «oleaje de moderada intensidad».
 _SWELL_RE = re.compile(r"\b(muy\s+fuerte|fuerte|moderad[oa]|liger[oa])s?\b", re.I)
-#: Departamentos de cada tramo del litoral en los avisos de oleaje de la DHN
-#: (norte: Tumbes a Salaverry; centro: hasta San Juan de Marcona; sur: hasta Tacna).
-DHN_LITORAL = {"norte": ("Tumbes", "Piura", "Lambayeque", "La Libertad"),
-               "centro": ("La Libertad", "Áncash", "Lima", "Callao", "Ica"),
-               "sur": ("Ica", "Arequipa", "Moquegua", "Tacna")}
-#: La costa de norte a sur, con las localidades y los puertos que nombra la DHN: un viento «entre Cerro Azul y Ático» también pasa
-#: por Ica, que el aviso no escribe. Lima va dos veces porque el Callao queda en medio de su costa.
-DHN_COSTA = (("Tumbes", ("zorritos",)), ("Piura", ("mancora", "talara", "paita", "bayovar")), ("Lambayeque", ("pimentel", "eten")),
-             ("La Libertad", ("pacasmayo", "chicama", "salaverry")), ("Áncash", ("chimbote", "casma", "huarmey")),
-             ("Lima", ("supe", "huacho", "chancay", "ancon")), ("Callao", ("callao",)), ("Lima", ("pucusana", "cerro azul")),
-             ("Ica", ("pisco", "paracas", "san nicolas", "san juan de marcona", "marcona")),
-             ("Arequipa", ("chala", "atico", "camana", "matarani", "mollendo")), ("Moquegua", ("ilo",)), ("Tacna", ("vila vila",)))
+#: Departamentos de cada tramo del litoral en los avisos de la DHN.
+DHN_LITORAL = dhn_viento.LITORAL
 
 
 def _es_date(day: str, month: str, year: str) -> Optional[datetime]:
@@ -338,85 +318,9 @@ def _dhn_summary(lines: list[str], lead: str = "") -> str:
     return clean_summary(lead + re.sub(r"^\w(?![).])", lambda m: m.group().upper(), text))  # «a) Litoral Norte» queda igual
 
 
-def _dhn_entre(names: str) -> str:
-    """«Zorritos a Cerro Azul, y Atico a Ilo» → «entre Zorritos y Cerro Azul y entre Atico e Ilo». Lo que no son dos localidades
-    queda como lo escribió la DHN."""
-    pairs = [re.fullmatch(r"(.+?) (?:a|y|e|hasta) (.+)", p.strip()) for p in re.split(r",\s*(?:y\s+)?", names)]
-    if not all(pairs):
-        return f"entre {names}"
-    return " y ".join(f"entre {m.group(1)} {'e' if re.match('h?i', m.group(2), re.I) else 'y'} {m.group(2)}" for m in pairs)
-
-
-def _dhn_donde(says: str, last: bool) -> str:
-    """Dónde sopla un viento, según lo que el aviso escribe tras su velocidad y hasta el que sigue; "" si no lo dice."""
-    clause, *rest = re.split(r"[.;]", says)
-    if clause.lower().strip().startswith(MAR_ABIERTO):
-        return MAR_ABIERTO
-    if not (rest or last):  # «… y Atico y en mar abierto brisa fuerte (…)»: el mar abierto es del viento que sigue
-        clause = re.split(rf",?(?: y)?(?: {MAR_ABIERTO}|\s*$)", clause)[0]
-    m = _DHN_AV_WIND_AT_RE.search(clause)
-    return re.sub(r"\bentre las localidades de (.+)", lambda x: _dhn_entre(x.group(1)), m.group()).strip() if m else ""
-
-
-def _dhn_vientos(body_txt: str) -> Optional[list[tuple[int, str, str]]]:
-    """(nudos, viento, dónde), («21», «brisa fresca (hasta 21 nudos)», «entre Cerro Azul y Ático»), de cada lugar que nombra un aviso de viento, del más fuerte al más débil. None si falta leer alguno:
-    con los demás, el aviso diría menos viento que la DHN.
-
-    Hasta diciembre de 2026 se decía solo el primero que se reconociera: 17 nudos en el 27-26, que daba 21 en esa costa y 23 en
-    mar abierto."""
-    text = _DHN_AV_WIND_FIN_RE.split(body_txt, maxsplit=1)[0]
-    found = list(_DHN_AV_WIND_RE.finditer(text))
-    if not found or len(found) != len(_DHN_AV_KT_RE.findall(text)):
-        return None
-    top: dict[str, tuple[int, str]] = {}
-    for m, start, end in zip(found, [0, *(x.end() for x in found)], [*(x.start() for x in found[1:]), len(text)]):
-        before = re.split(r"[.;]", text[start:m.start()])[-1].lower()
-        where = MAR_ABIERTO if MAR_ABIERTO in before else _dhn_donde(text[m.end():end], m is found[-1])
-        top[where] = max(top.get(where, (0, "")), (int(m.group("kt")), m.group("what").lower()))
-    return sorted(((kt, what, where) for where, (kt, what) in top.items()), key=lambda v: (-v[0], v[2] == MAR_ABIERTO))
-
-
-def _dhn_punto(name: str) -> Optional[int]:
-    """En qué parte de ``DHN_COSTA`` queda una localidad, o None si no está."""
-    return next((i for i, (_, names) in enumerate(DHN_COSTA) if fold(name).startswith(names)), None)
-
-
-def _dhn_costa(where: str) -> Optional[list[str]]:
-    """Los departamentos de «entre Cerro Azul y Ático», con los que quedan en medio, o de «en el litoral centro y sur». None si no
-    se reconoce el lugar."""
-    tramos = " ".join(_DHN_AV_LITORAL_DE_RE.findall(where)).lower()
-    out = [d for k in ("norte", "centro", "sur") if k in tramos for d in DHN_LITORAL[k]]
-    ends = [_dhn_punto(x) for pair in re.findall(r"\bentre (.+?) (?:y|e) (.+?)(?= y entre |$)", where) for x in pair]
-    if None not in ends:
-        out += [d for a, b in zip(ends[::2], ends[1::2]) for d, _ in DHN_COSTA[min(a, b): max(a, b) + 1]]
-    return out or None
-
-
-def _dhn_costas(places: list[str]) -> Optional[list[str]]:
-    """Los departamentos de todos los lugares, de norte a sur. None si uno no se reconoce."""
-    found = [_dhn_costa(where) for where in places]
-    if None in found:
-        return None
-    seen = {d for deps in found for d in deps}
-    return [f"departamento de {d}" for d in dict.fromkeys(d for d, _ in DHN_COSTA) if d in seen]
-
-
-def _dhn_dicen(winds: list[tuple[int, str, str]]) -> str:
-    return "; ".join(f"{what} {where}".strip() for _, what, where in winds)
-
-
 def _dhn_viento(body_txt: str) -> _DhnDice:
-    """Qué dice un aviso de viento: en el título, el más fuerte del mar abierto y el más fuerte de la costa. Si falta algo, toda la
-    costa: con los lugares sueltos del texto, el 22-26 (de Zorritos a Ilo) quedaba solo en Moquegua."""
-    winds = _dhn_vientos(body_txt)
-    if winds is None:
-        return _DhnDice(geo=_litoral(DHN_LITORAL), missing="sin decir cuánto viento")
-    coast = [w for w in winds if w[2] != MAR_ABIERTO]
-    title = [w for w in winds if w not in coast[1:]]
-    geo = _dhn_costas([where for _, _, where in coast])
-    return _DhnDice(_dhn_dicen(title), _litoral(DHN_LITORAL) if geo is None else geo,
-                    f"Viento más fuerte: {_dhn_dicen(winds)}. " if title != winds else "",
-                    "sin reconocer todos sus lugares" if geo is None else "")
+    says = dhn_viento.leer(body_txt)
+    return _DhnDice(says.what, [f"departamento de {d}" for d in says.deps], says.lead, says.missing)
 
 
 #: Avisos sin fecha que se toleran en el listado de la DHN. El listado completo (585 avisos desde 2015, leído el

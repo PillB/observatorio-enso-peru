@@ -2897,8 +2897,8 @@ _UNREAD_SAYS = {
                    "enso/hazardparse.py (parse_coen).",
     "dhn-avisos": "aviso(s) recientes que el lector no entendió del todo ({sample}). Se publican: sin un título legible, con el que "
                   "escribió la DHN; sin el nivel de cada tramo o la velocidad de cada viento, para toda la costa y sin decir ninguno; sin "
-                  "reconocer un lugar, para toda la costa. Revisar el formato en enso/hazardparse.py (parse_dhn_avisos) o agregar la "
-                  "localidad a DHN_COSTA.",
+                  "reconocer todos los lugares de un viento, con el más fuerte para toda la costa. Revisar el formato en "
+                  "enso/hazardparse.py (parse_dhn_avisos) o, si es de viento, agregar la localidad o la palabra en enso/dhn_viento.py.",
 }
 
 

@@ -352,28 +352,33 @@ def test_una_lista_de_tramos_muy_larga_no_detiene_la_lectura():
     """El rótulo admitía cualquier cantidad de tramos y buscarlo costaba el cuadrado del texto: 60 kB, 11 segundos."""
     antes = time.process_time()
     H._dhn_levels(["Litoral Norte, " * 4000, "2. Se recomienda cuidado."])
+    # Un aviso de viento con muchos paréntesis, muchos lugares o muchos vientos.
+    for largo in ("(hasta " * 9000, "brisa fuerte (hasta 24 nudos) en el litoral norte" + " y en el litoral norte" * 3000 + " y",
+                  "brisa fuerte (hasta 24 nudos) en mar abierto, " * 1500):
+        H._dhn_viento(largo)
     assert time.process_time() - antes < 2
 
 
 CENTRO_Y_SUR = "La Libertad, Áncash, Lima, Callao, Ica, Arequipa, Moquegua, Tacna"
 DE_ZORRITOS_A_ILO = "Tumbes, Piura, Lambayeque, La Libertad, Áncash, Lima, Callao, Ica, Arequipa, Moquegua"
-#: Leído a mano en la página: (N°, fecha) -> el titular, la primera frase si el titular no lo dice todo, y los departamentos.
+#: Leído a mano en la página: (N°, fecha) -> el titular (el viento más fuerte de la costa y el de mar abierto), la primera frase si hay
+#: otros, y los departamentos.
 VIENTOS = [
     # Decía 24 nudos, y quedaba solo en Moquegua.
-    ("22-26", "2026-10-20", "brisa fuerte (hasta 27 nudos) en mar abierto; brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático",
-     "; brisa fresca (hasta 19 nudos) entre Zorritos y Cerro Azul y entre Atico e Ilo. ", DE_ZORRITOS_A_ILO),
-    ("15-26", "2026-08-16", "viento fuerte (hasta 28 nudos) en mar abierto; brisa fuerte (hasta 24 nudos) en el litoral centro y sur, principalmente "
-     "entre Cerro Azul y San Juan de Marcona en el litoral centro y a lo largo del litoral sur", "", CENTRO_Y_SUR),
-    # Decía 21, los del primer viento que nombra.
-    ("19-25", "2025-08-18", "viento fuerte (hasta 28 nudos) en mar abierto; brisa fuerte (hasta 26 nudos) en el litoral centro y sur, principalmente "
-     "entre Cerro Azul y Atico", "; brisa fresca (hasta 21 nudos). ", "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
+    ("22-26", "2026-10-20", "brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático; brisa fuerte (hasta 27 nudos) en mar abierto",
+     "brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático; brisa fresca (hasta 19 nudos) entre Zorritos y Cerro Azul y entre Atico e Ilo; "
+     "brisa fuerte (hasta 27 nudos) en mar abierto. ", DE_ZORRITOS_A_ILO),
+    ("15-26", "2026-08-16", "brisa fuerte (hasta 24 nudos) en el litoral centro y sur, principalmente entre Cerro Azul y San Juan de Marcona en el "
+     "litoral centro y a lo largo del litoral sur; viento fuerte (hasta 28 nudos) en mar abierto", "", CENTRO_Y_SUR),
+    # Decía 21, los del primer viento que nombra, y de ese no dice dónde: sale el más fuerte, sin lugar.
+    ("19-25", "2025-08-18", "viento fuerte (hasta 28 nudos)", "", "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
     ("51", "2024-07-26", "brisa fresca a fuerte (hasta 22 nudos) en el litoral centro y sur, principalmente entre Cerro Azul y Atico; "
      "brisa fresca a fuerte (hasta 22 nudos) en mar abierto", "", CENTRO_Y_SUR),
-    ("31", "2024-05-24", "brisa fuerte (hasta 22 nudos) en mar abierto; brisa fresca a brisa fuerte (hasta 20 nudos) en el litoral centro y sur, "
-     "principalmente entre Cerro Azul y Atico", "", CENTRO_Y_SUR),
+    ("31", "2024-05-24", "brisa fresca a brisa fuerte (hasta 20 nudos) en el litoral centro y sur, principalmente entre Cerro Azul y Atico; "
+     "brisa fuerte (hasta 22 nudos) en mar abierto", "", CENTRO_Y_SUR),
     # Hasta 2023 no salía ninguna velocidad.
-    ("80", "2022-09-23", "brisa fuerte a viento fuerte (21 a 24 nudos) en mar abierto; brisa fresca a fuerte (20 a 23 nudos) en el litoral centro y sur, "
-     "principalmente entre Cerro Azul y Ático", "", CENTRO_Y_SUR),
+    ("80", "2022-09-23", "brisa fresca a fuerte (20 a 23 nudos) en el litoral centro y sur, principalmente entre Cerro Azul y Ático; "
+     "brisa fuerte a viento fuerte (21 a 24 nudos) en mar abierto", "", CENTRO_Y_SUR),
     ("18", "2022-03-15", "brisa fresca a fuerte (20 a 24 nudos) en el litoral centro y sur, principalmente entre Cerro Azul e Ilo y en mar abierto", "", CENTRO_Y_SUR),
     ("39", "2020-06-02", "brisa fresca a fuerte (20 a 25 nudos) en el litoral centro y sur, principalmente entre Cerro Azul y Ático y en mar abierto", "", CENTRO_Y_SUR),
     # «(20 a 24 nudos) … con fluctuaciones de hasta 27 nudos»: decir 24 sería decir menos que la DHN.
@@ -384,11 +389,12 @@ def _departamentos(i: dict) -> str:
     return i["geo"][0].replace("departamento de ", "")
 
 
-@pytest.mark.parametrize("num, fecha, dice, y_tambien, donde", VIENTOS)
-def test_un_aviso_de_viento_dice_el_mas_fuerte_y_toda_la_costa_que_toca(num, fecha, dice, y_tambien, donde):
+@pytest.mark.parametrize("num, fecha, dice, todos, donde", VIENTOS)
+def test_un_aviso_de_viento_dice_el_mas_fuerte_y_toda_la_costa_que_toca(num, fecha, dice, todos, donde):
     [i] = [i for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"] == ["viento", f"aviso especial {num}"] and i["published"].startswith(fecha)]
     assert i["title"].split(" (válido")[0] == f"DHN · aviso especial de viento N° {num}" + (f": {dice}" if dice else "")
-    assert i["summary"].startswith(f"Viento más fuerte: {dice}{y_tambien}" if y_tambien else ("A partir de", "Actualmente persiste"))
+    assert not i["title"].endswith("…")
+    assert i["summary"].startswith(f"Viento más fuerte: {todos}" if todos else ("A partir de", "Actualmente persiste", "Persistirá brisa fresca (hasta 21 nudos); "))
     assert _departamentos(i) == donde
 
 
@@ -402,7 +408,7 @@ def test_ningun_aviso_de_viento_guardado_dice_menos_nudos_que_la_dhn():
               for m in re.finditer(r'pdf-aviso-especial/(\d+)"(.*?)(?=pdf-aviso-especial/|\Z)', _plano_con_enlaces(DHN_TODOS), re.S)}
     vientos = [i for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"][0] == "viento"]
     assert len(vientos) >= 140 and min(pagina[i["link"].rsplit("#", 1)[1]] for i in vientos) >= 19
-    otros = [i["title"] for i in vientos if _nudos(i["title"])[:1] != [pagina[i["link"].rsplit("#", 1)[1]]]]
+    otros = [i["title"] for i in vientos if max(_nudos(i["title"]), default=0) != pagina[i["link"].rsplit("#", 1)[1]]]
     assert otros == ["DHN · aviso especial de viento N° 49"]  # el de 2021, que no dice ninguno
 
 
@@ -411,8 +417,23 @@ VIENTO = ("La Marina de Guerra del Perú informa que se presentará brisa fuerte
           "brisa fresca (hasta 19 nudos) entre las localidades de Zorritos a Cerro Azul, y Atico a Ilo. Se recomienda no salir con más de 10 nudos.")
 
 
-@pytest.mark.parametrize("de, a", [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "(hasta 45 km/h)"),
-                                   ("(hasta 19 nudos)", "(hasta 19 nudos, con ráfagas de 30 nudos)"), ("nudos", "kt"), ("brisa", "aire")])
+def test_el_titular_de_un_viento_empieza_por_la_costa():
+    """El cuadro del mapa y las listas cortan el titular: con el mar abierto primero, 70 de los 71 de la página del 28 de
+    diciembre no decían ahí el de la costa."""
+    vientos = [i for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"][0] == "viento" and i["title"].count(" nudos)") > 1]
+    assert len(vientos) >= 90 and [i["title"] for i in vientos if "en mar abierto; " in i["title"]] == []
+
+
+#: Otras formas de escribir una velocidad, una racha sin su unidad y un viento sin su velocidad.
+SIN_LEER = [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "(hasta 45 km/h)"), ("nudos", "kt"), ("brisa", "aire"),
+            ("(hasta 19 nudos)", "(hasta 19 nudos, con ráfagas de 30 nudos)"), ("(hasta 19 nudos)", "(hasta 19 nudos) con ráfagas de hasta 30,"),
+            ("Asimismo,", "Asimismo, viento fuerte entre las localidades de Paita a Talara;"), ("(hasta 27 nudos)", "de hasta 27 nudos"),
+            ("(hasta 27 nudos)", "(hasta 27,5 nudos)"),
+            *(("(hasta 27 nudos)", f"(hasta {x})") for x in ("50km/h", "50 kph", "50 kms/h", "50 km / h", "50 kilómetros por hora", "27 kts", "27kt",
+                                                            "27 nds", "14 m/s", "27", "veintisiete nudos"))]
+
+
+@pytest.mark.parametrize("de, a", SIN_LEER)
 def test_si_falta_leer_un_viento_no_se_dice_ninguno_y_sale_para_toda_la_costa(de, a):
     assert H._dhn_viento(VIENTO).missing == ""
     d = H._dhn_viento(VIENTO.replace(de, a))
@@ -424,12 +445,45 @@ def test_un_aviso_de_viento_sin_ninguna_velocidad_tambien_se_avisa():
     assert (d.what, d.missing) == ("", "sin decir cuánto viento") and len(d.geo) == 11
 
 
-def test_un_lugar_que_el_lector_no_conoce_no_saca_al_aviso_de_la_costa():
-    d = H._dhn_viento(VIENTO.replace("Atico a Ilo", "Atico a Punta Coles"))
-    assert d.missing == "sin reconocer todos sus lugares" and len(d.geo) == 11
-    assert "(hasta 19 nudos) entre Zorritos y Cerro Azul y entre Atico y Punta Coles. " in d.lead  # el viento sí se leyó
-    sin_lugar = H._dhn_viento("Se presentará viento fuerte (hasta 25 nudos).")
-    assert sin_lugar.what == "viento fuerte (hasta 25 nudos)" and sin_lugar.missing and len(sin_lugar.geo) == 11
+ZORRITOS = "entre las localidades de Zorritos a Cerro Azul, y Atico a Ilo"
+ATICO = "entre las localidades de Cerro Azul a Ático"
+SUR = " con dirección predominante del sur"
+
+
+@pytest.mark.parametrize("de, a", [
+    ("Atico a Ilo", "Atico a Punta Coles"), (ZORRITOS, "en el litoral sur y frente a Paita"), (ZORRITOS, "desde Zorritos hasta Paita"),
+    (ZORRITOS, "en el litoral sur y entre las localidades de Punta Capones a Paita"), (ZORRITOS, "entre las localidades de Paita, Talara y Zorritos"),
+    (ZORRITOS, "al norte de Paita"), (ZORRITOS, ""), (f"{ATICO};", f"{ATICO}; también en Chorrillos;"), (f"{ATICO};", f"{ATICO}, y en la zona de Paita;"),
+    ("en mar abierto", "en alta mar"), ("en mar abierto se", "en mar abierto y en el litoral norte se"),
+    ("(hasta 27 nudos)", "(hasta 27 nudos) entre las localidades de Zorritos a Paita"),
+    ("se presentará brisa fuerte (hasta 24 nudos)", "entre las localidades de Zorritos a Paita se presentará brisa fuerte (hasta 24 nudos)")])
+def test_si_un_lugar_no_se_entiende_entero_sale_el_viento_mas_fuerte_para_toda_la_costa(de, a):
+    """Un lugar leído a medias se daba por leído: «frente a Paita» se perdía y nadie se enteraba."""
+    assert VIENTO.count(de) == 1
+    d = H._dhn_viento(VIENTO.replace(de, a))
+    assert (d.what, d.lead, d.missing) == ("brisa fuerte (hasta 27 nudos)", "", "sin reconocer todos sus lugares") and len(d.geo) == 11
+
+
+@pytest.mark.parametrize("de, a, dice, departamentos", [
+    (ZORRITOS, "entre las localidades de Zorritos a Paita y Atico a Ilo", "entre Zorritos y Paita y entre Atico e Ilo", "Tumbes, Piura, Lima, Ica, Arequipa, Moquegua"),
+    (ZORRITOS, "entre las localidades de Zorritos a Paita y entre las localidades de Ático a Ilo", "entre Zorritos y Paita y entre Ático e Ilo",
+     "Tumbes, Piura, Lima, Ica, Arequipa, Moquegua"),
+    (ZORRITOS, "en el litoral norte, centro, y sur", "en el litoral norte, centro, y sur", "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
+    (ZORRITOS, f"en todo el litoral, principalmente {ATICO}", "en todo el litoral, principalmente entre Cerro Azul y Ático",
+     "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
+    (ZORRITOS, "en mar abierto y en el litoral sur", "en mar abierto y en el litoral sur", "Lima, Ica, Arequipa, Moquegua, Tacna")])
+def test_un_viento_en_varios_lugares_los_dice_todos(de, a, dice, departamentos):
+    d = H._dhn_viento(VIENTO.replace(de, a))
+    assert f"brisa fresca (hasta 19 nudos) {dice}; brisa fuerte (hasta 27 nudos) en mar abierto. " in d.lead
+    assert ", ".join(d.geo).replace("departamento de ", "") == departamentos and not d.missing
+
+
+def test_el_mar_abierto_de_un_viento_no_se_queda_con_la_costa_del_siguiente():
+    """«… y en mar abierto, y viento fuerte (…) entre Zorritos a Paita» daba el viento fuerte solo en mar abierto."""
+    d = H._dhn_viento(f"Se presentará brisa fuerte (hasta 24 nudos){SUR} {ATICO} y en mar abierto, y viento fuerte (hasta 30 nudos) entre las "
+                      "localidades de Zorritos a Paita.")
+    assert d.what == "viento fuerte (hasta 30 nudos) entre Zorritos y Paita" and not d.missing
+    assert ", ".join(d.geo).replace("departamento de ", "") == "Tumbes, Piura, Lima, Ica, Arequipa"
 
 
 @pytest.mark.parametrize("donde, departamentos", [
@@ -446,8 +500,8 @@ def test_el_viento_de_mar_abierto_se_reconoce_antes_o_despues_de_su_velocidad():
     for dice in ("; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos)", " y en mar abierto brisa fuerte (hasta 27 nudos)",
                  " y brisa fuerte (hasta 27 nudos) en mar abierto"):
         d = H._dhn_viento(VIENTO.replace("; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos)", dice))
-        assert d.what == "brisa fuerte (hasta 27 nudos) en mar abierto; brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático", dice
-        assert d.lead.endswith("; brisa fresca (hasta 19 nudos) entre Zorritos y Cerro Azul y entre Atico e Ilo. "), dice
+        assert d.what == "brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático; brisa fuerte (hasta 27 nudos) en mar abierto", dice
+        assert "; brisa fresca (hasta 19 nudos) entre Zorritos y Cerro Azul y entre Atico e Ilo; " in d.lead, dice
 
 
 def test_el_boletin_de_tsunami_llega_hasta_decir_si_hay_tsunami():
@@ -594,6 +648,10 @@ def test_un_aviso_que_el_historico_guardo_en_menos_departamentos_sale_hoy_en_tod
     assert GO.relocate(viejo, N.FEED_BY_ID)["departments"] == ["24", "20"]
     assert N.new_lines([viejo], [hoy]) == [] and N.todays_texts([viejo], [hoy]) == 1
     assert len(GO.relocate(viejo, N.FEED_BY_ID)["departments"]) == 11 and N.todays_texts([viejo], [hoy]) == 0
+    # Una lectura sin ningún lugar no borra el que había (una capa del SENAMHI con el departamento vacío); el resto sí es de hoy.
+    vacia = dict(hoy, summary="Otro texto", geoHint={"categories": ["oleaje"]})
+    assert N.todays_texts([viejo], [vacia]) == 1 and viejo["geoHint"] == hoy["geoHint"] and viejo["summary"] == "Otro texto"
+    assert N.todays_texts([viejo], [vacia]) == 0
 
 
 def test_el_boletin_no_anuncia_un_cambio_porque_un_aviso_traiga_el_texto_nuevo():

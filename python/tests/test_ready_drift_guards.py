@@ -178,11 +178,11 @@ def test_a_recent_aviso_that_is_not_fully_read_reaches_the_feed_status_and_opens
     (b"(hasta 26 nudos)", b"de 50 km/h", "N° 24-26 (válido del 19 al 21 de noviembre del 2026) (sin decir cuánto viento)"),
     (b"Zorritos", b"Punta Capones", "(sin reconocer todos sus lugares)")])
 def test_a_recent_wind_aviso_that_is_not_fully_read_opens_an_issue_too(de, a, dice):
-    """Una velocidad escrita de otra forma, o un lugar que no está en ``DHN_COSTA``."""
+    """Una velocidad escrita de otra forma, o un lugar que no está en ``dhn_viento.COSTA``."""
     viento = CARDS[0]  # el N° 24-26
     assert viento.count(de) == 1
     [aviso] = _avisa(_join(HEAD, [viento.replace(de, a), *DATED[1:]]))[1]
-    assert "N° 24-26" in aviso and dice in aviso and "DHN_COSTA" in aviso
+    assert "N° 24-26" in aviso and dice in aviso and "enso/dhn_viento.py" in aviso
 
 
 # La proporción de avisos sin fecha (más de 1 de cada 20) se prueba con la página real completa en
