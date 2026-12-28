@@ -31,8 +31,11 @@ DIAS, TOPE = 7, 100
 _HECHO = re.compile(r"\b(?:protestas?|paro|paralizacion|huelga|bloqueos?|bloquean|disturbios?|enfrentamientos?|manifestantes"
                     r"|toma de (?:local|carretera|via|instalaciones)|saqueos?)\b")
 #: Reuniones para prevenir, lo que ya terminó, el balance del mes («se registraron 192») y los casos de otros años. Una protesta
-#: «registrada en Puno» o los heridos de un enfrentamiento de hoy sí cuentan.
-_NO = re.compile(r"\b(?:preven\w+|desbloqueo|restablec\w+|levantamiento|registr\w+ (?:mas de |cerca de )?\d+|victimas (?:en|de) (?:las )?protestas|a[nñ]os? 20\d\d|aniversario)\b")
+#: «registrada en Puno», los heridos de un enfrentamiento de hoy, la que pide restablecer un servicio y la que rechaza una prisión
+#: preventiva sí cuentan.
+_NO = re.compile(r"\b(?:(?<!prision )(?<!detencion )preven\w+|desbloqueo|"
+                 r"restablec\w+ (?:del? |el |la )*(?:libre |normal )?(?:transito|transitabilidad|circulacion|pase|paso|vias?|carreteras?|orden|calma|normalidad|clases)|"
+                 r"levantamiento|registr\w+ (?:mas de |cerca de )?\d+|victimas (?:en|de) (?:las )?protestas|a[nñ]os? 20\d\d|aniversario)\b")
 
 
 def es_protesta(titulo: str) -> bool:

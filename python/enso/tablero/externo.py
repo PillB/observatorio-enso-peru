@@ -24,7 +24,8 @@ from typing import Callable, Optional
 
 from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_midagri, ext_mtc, ext_protestas, ext_salud,
                ext_senamhi, ext_sitio, ext_sunass)
-from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
+from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de,
+                       pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
@@ -60,7 +61,10 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
 
 
-def _estado_de(indicadores: list[dict]) -> str:
+def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
+    """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
+    if not indicadores and fuente.max_horas == HORAS_HECHO:
+        return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
 
@@ -93,7 +97,7 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
         ctx.estado.setdefault("catalogo", {})[fuente.id] = [
             [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores
             if i["id"].split(":")[0] not in EVENTOS]
-        ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
+        ficha = _ficha(fuente, _estado_de(fuente, lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
         return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
     dicho = f"{fuente.producto}: {motivo}" + (f" [{tecnico}]" if tecnico else "")

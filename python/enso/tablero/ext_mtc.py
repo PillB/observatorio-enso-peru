@@ -156,11 +156,27 @@ def vias(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or detalle)
 
 
+#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes.
+UN_ANIO = timedelta(days=365)
+
+
+def _desde(dia: Optional[str], hasta: datetime) -> tuple[datetime, str]:
+    """(la hora del hecho, lo que hay que decir de ella). Sin fecha legible va la del reporte. Una de hace más de un año, o con el
+    año mal escrito, queda en un año y su texto da la que escribió el MTC."""
+    if not dia:
+        return hasta, " (sin fecha del hecho)"
+    escrita = date.fromisoformat(dia)
+    desde = datetime.combine(escrita, time(0), LIMA).astimezone(UTC)
+    if hasta - desde > UN_ANIO:
+        return hasta - UN_ANIO, f" (el reporte dice que desde el {escrita:%d/%m/%Y})"
+    return min(desde, hasta), ""
+
+
 def _tramo(id_: str, c: dict, url: str, hasta: datetime) -> dict:
-    """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
-    desde = datetime.combine(date.fromisoformat(c["dia"]), time(0), LIMA).astimezone(UTC) if c["dia"] else hasta
-    nombre = f"{c['via']}, interrumpida en {c['lugar']}: {c['que'].lower()}{'' if c['dia'] else ' (sin fecha del hecho)'}"
-    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(c["dep"]), None, min(desde, hasta), enlace=url)
+    """Un tramo sin fecha creíble se lista igual y lo dice: cortarlo de la lista sería peor."""
+    desde, nota = _desde(c["dia"], hasta)
+    nombre = f"{c['via']}, interrumpida en {c['lugar']}: {c['que'].lower()}{nota}"
+    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(c["dep"]), None, desde, enlace=url)
 
 
 def uno_por_uno(ctx: Contexto) -> Lectura:

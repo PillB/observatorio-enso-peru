@@ -10,8 +10,8 @@ import re
 from pathlib import Path
 
 import pytest
-from enso.tablero import ext_mtc, ext_protestas, ext_sunass
-from enso.tablero.ext_base import FuenteCaida
+from enso.tablero import ext_mtc, ext_protestas, ext_sunass, externo
+from enso.tablero.ext_base import FuenteCaida, desde_iso
 from tests.test_tablero_externo import FIXTURES, contexto
 from tests.test_tablero_externo_servicios import AGUA, AHORA, LIBRO, PAGINA, _libro
 
@@ -102,6 +102,24 @@ def test_dos_tramos_con_el_mismo_codigo_o_uno_raro_no_invalidan_el_documento():
     assert {f"tramo:{codigos[0]}", f"tramo:{codigos[0]}-2", "tramo:VIALES-7-A"} <= set(ids)
 
 
+@pytest.mark.parametrize("dia, dice", [("2024-03-05", "05/03/2024"), ("2025-12-20", "20/12/2025"), ("2026-01-10", None)])
+def test_un_tramo_con_una_fecha_de_hace_anios_no_invalida_el_documento(dia, dice):
+    """Con más de 400 días el contrato rechaza el documento entero (E4)."""
+    ctx = contexto(AHORA)
+    ext_mtc.vias(ctx)
+    ctx.capas["mtc"][0]["cortados"][0]["dia"] = dia
+    uno = ext_mtc.uno_por_uno(ctx).indicadores[0]
+    dias = (desde_iso(AHORA) - desde_iso(uno["datosHasta"])).days
+    assert dias < 370 and (f"desde el {dice})" in uno["nombre"] if dice else "desde el" not in uno["nombre"])
+    assert not dice or dias >= 365, "sigue siendo un hecho viejo"
+
+
+def test_una_fuente_de_hechos_sin_ninguno_esta_al_dia():
+    ctx = _protestas([n for n in NOTAS if "protesta" not in n["title"]["rendered"]])[1]
+    ficha, filas, _ = externo.lee_fuente(ext_protestas.UNA, ext_protestas.una_por_una, ctx)
+    assert filas == [] and ficha["estado"] == "ok" and ficha["datosHasta"]
+
+
 # --- Protestas -----------------------------------------------------------------------------------------------------------
 
 #: Los 476 títulos del 20 de setiembre al 25 de diciembre de 2026 se leyeron a mano: estos son los que nombran una protesta,
@@ -122,7 +140,12 @@ ETIQUETADOS = [
     (False, "Defensoría del Pueblo: se registraron más de 40 protestas en noviembre"),
     (True, "Defensoría del Pueblo supervisa bloqueo de carretera registrado en Puno"),
     (True, "Defensoría del Pueblo interviene ante protestas registradas en Juliaca"),
-    (True, "Defensoría del Pueblo atiende a víctimas de enfrentamiento en Pataz")]
+    (True, "Defensoría del Pueblo atiende a víctimas de enfrentamiento en Pataz"),
+    # Los siguientes no son títulos reales: prueban los bordes de la regla.
+    (True, "Defensoría del Pueblo interviene ante protesta por el restablecimiento del servicio de agua en Talara"),
+    (True, "Defensoría del Pueblo supervisa disturbios tras dictarse prisión preventiva contra dirigente"),
+    (False, "Defensoría del Pueblo: se restableció el tránsito tras bloqueo en Chala"),
+    (False, "Defensoría del Pueblo participa en acciones preventivas ante paro en Cusco")]
 
 
 @pytest.mark.parametrize("es, titulo", ETIQUETADOS)
