@@ -1097,7 +1097,7 @@ def test_memory_area_figures_count_in_their_area_not_in_the_district(site, brows
     # Andabamba, 1974: los fallecidos sí son del distrito; las demás cifras, de todo Huancavelica.
     ("090202", "300 fallecidos", "Las demás cifras de daños son de un área mayor: Huancavelica"),
     # Celendín, octubre de 2026: la corrección está después de donde la ficha corta la descripción.
-    ("060301", "km de vías 350", "error de transcripción: KmVias 350 → 0.35")])
+    ("060301", "Los Carrizos", "error de transcripción: KmVias 350 → 0.35")])
 def test_memory_record_says_what_its_figures_are(site, browser, area, has, says):
     base, _ = site
     ctx = browser.new_context(viewport={"width": 360, "height": 800}, locale="es-PE")

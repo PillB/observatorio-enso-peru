@@ -264,8 +264,8 @@
         "sin causa climática": 17,
         "sin fecha": 15
       },
-      "registros": 4225,
-      "corroboran": 18115,
+      "registros": 4173,
+      "corroboran": 18167,
       "reportesLeidos": 7488,
       "cuadrosSinLeer": {
         "los rubros no calzan con las columnas": 42,
@@ -331,7 +331,7 @@
       "nota": "Una evaluación por informe y distrito, con su año y el peligro evaluado.",
       "sha256": "705547c629ce8946df10867f0a0cf22d60d88ae0a69e1964a8a79a8e8dce34eb",
       "obtenido": "2026-10-26",
-      "registros": 543
+      "registros": 544
     },
     {
       "id": "igp-repositorio",
@@ -1841,13 +1841,16 @@
       "tipo": "referencia"
     }
   ],
-  "generado": "2026-12-28T15:44:34Z",
+  "generado": "2026-12-28T16:19:16Z",
   "enlace": {
     "coen: corrobora (código SINPAD)": 5679,
     "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 58,
-    "coen: corrobora (lugar y fecha)": 12340,
+    "coen: corrobora (lugar y fecha)": 12392,
     "coen: corrobora (lugar y mes)": 38,
-    "coen: fila propia": 4225,
+    "coen: fila propia": 4173,
+    "coen: sin su código llegaría a ninguna fila": 67,
+    "coen: sin su código llegaría a otra fila": 247,
+    "coen: sin su código llegaría a su fila": 5365,
     "glof: corrobora (lugar y fecha)": 4,
     "glof: corrobora (lugar y mes)": 2,
     "glof: fila propia": 56,
@@ -1858,11 +1861,11 @@
   },
   "calidad": {
     "DesInventar 1 de enero → precisión de mes": 197,
-    "confianza alta → media (fecha de reporte o publicación)": 3211,
-    "idmc unidas a su emergencia del SINPAD": 4940,
+    "confianza alta → media (fecha de reporte o publicación)": 3229,
+    "idmc unidas a su emergencia del SINPAD": 4942,
     "punto de la fuente fuera del área asignada: capital": 2366,
-    "punto del centro poblado que nombra la fuente": 5225,
-    "punto del río, la quebrada o la laguna que nombra la fuente": 396,
+    "punto del centro poblado que nombra la fuente": 5226,
+    "punto del río, la quebrada o la laguna que nombra la fuente": 395,
     "punto por defecto de la fuente (capital): no es el lugar del evento": 104358,
     "punto por defecto de la fuente (repetido): no es el lugar del evento": 9893
   },

@@ -470,21 +470,38 @@ def test_what_another_report_counts_differently_is_told_and_changes_nothing(T, c
     assert enlace.link([], [own, other]) == [own] and (own["HectareasCultivo"], own["Afectados"]) == (1, 3)
 
 
+def _puno(T, cal, sid, code, day="2026-02-24", danger="Vientos fuertes", **kw):
+    """Un reporte del COEN de Pomata (Puno) con el código que trae."""
+    return _row(T, cal, "coen", sid, day, danger, "210409", _sinpad=code, ImpactoReportado="si", **kw)
+
+
 def test_a_second_report_with_another_code_adds_nothing_to_the_row(T, cal):
     # Pomata, febrero de 2026: una granizada (255691) y, al día siguiente, unos vientos (255839). Ninguna está en el SINPAD.
-    day = lambda sid, code, d, danger, **kw: _row(T, cal, "coen", sid, d, danger, "210409", _sinpad=code,  # noqa: E731
-                                                  ImpactoReportado="si", **kw)
-    hail = day("c2503-2026", "255691", "2026-02-23", "Granizada", HectareasCultivo=20)
-    wind = day("c3055-2026", "255839", "2026-02-24", "Vientos fuertes", Fallecidos=1, ViviendasAfectadas=1)
+    hail = _puno(T, cal, "c2503-2026", "255691", "2026-02-23", "Granizada", HectareasCultivo=20)
+    wind = _puno(T, cal, "c3055-2026", "255839", Fallecidos=1, ViviendasAfectadas=1)
     assert enlace.link([], [hail, wind]) == [hail]
     assert (hail["HectareasCultivo"], hail["Fallecidos"], hail["ViviendasAfectadas"]) == (20, None, None)
     assert hail["Descripción"].endswith("Otro reporte del COEN, con el código SINPAD 255839, da otras cifras: fallecidos 1, "
                                         "viviendas afectadas o inhabitables 1.")
-    # Con el código del primer reporte (Namballe, 250351), con el de la fila o sin código, sí la completa.
-    for first, second in (("250351", "250351"), ("250601", None), (None, "250601"), ("250351", None), (None, None)):
-        row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
-        reports = [day("c1-2026", first, "2026-02-24", "Vientos fuertes", KmVias=1), day("c2-2026", second, "2026-02-24", "Vientos fuertes", Heridos=2)]
-        assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, 2)
+    # Tampoco si la fila es una ficha del SINPAD y el primer reporte no trae ningún código.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", None, KmVias=1), _puno(T, cal, "c2-2026", "255839", Heridos=2)]
+    assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, None)
+    assert row["Descripción"].endswith("con el código SINPAD 255839, da otras cifras: heridos 2.")
+
+
+@pytest.mark.parametrize("first, second", [("250351", "250351"), ("250601", None), (None, "250601"), ("250351", None), (None, None)])
+def test_a_second_report_with_a_known_code_or_none_completes_the_row(T, cal, first, second):
+    # Con el código del primer reporte (Namballe, 250351), con el de la fila o sin código.
+    row = _row(T, cal, "sinpad", "250601", "2026-02-24", "Vientos fuertes", "210409")
+    reports = [_puno(T, cal, "c1-2026", first, KmVias=1), _puno(T, cal, "c2-2026", second, Heridos=2)]
+    assert enlace.link([row], reports) == [] and (row["KmVias"], row["Heridos"]) == (1, 2)
+
+
+def test_without_a_code_to_compare_the_second_report_completes_the_row(T, cal):
+    # Ni la fila ni el primer reporte tienen código: no hay con qué decir que el del segundo es de otra emergencia.
+    own, second = _puno(T, cal, "c1-2026", None, KmVias=1), _puno(T, cal, "c2-2026", "255839", Heridos=2)
+    assert enlace.link([], [own, second]) == [own] and (own["KmVias"], own["Heridos"]) == (1, 2)
 
 
 @pytest.mark.parametrize("code", [None, "272250"])

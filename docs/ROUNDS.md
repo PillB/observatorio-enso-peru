@@ -9,7 +9,7 @@ Encargo del propietario: corregir las debilidades abiertas. Esta entrada cubre e
 publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal con 1 fallecido y 3 viviendas destruidas.
 El lector de esta rama y sus muestras se publicaron antes, el 26 de diciembre (#298 y #303, entrada propia más abajo). Lo que esta
 entrega agrega a ese catálogo: a qué lugar y a qué emergencia va cada reporte, lo que solo cuenta un segundo reporte, las viviendas
-contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 191 filas.
+contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 206 filas.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -19,7 +19,7 @@ contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian la
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
 | R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito (menos los fallecidos, desaparecidos y heridos: siguen en el de la ficha, y hoy no hay ninguna así); catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 143 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano, y con cada una falla una prueba. La lista no es completa: las revisiones encontraron cinco cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R6 | 154 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano. Con 152 falla una prueba y con 2 (el lector sin su memoria de cuentas ya hechas) las pruebas no terminan. La lista no es completa: las revisiones encontraron diez cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -95,13 +95,28 @@ porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
   salían en la ficha de un distrito sin que se viera la explicación.
 - Los 350 km de vías dañadas en Celendín se publican como 350 metros: el camino entero tiene unos 20 km.
 
+**Lo que halló la cuarta revisión** (las mismas cuatro partes, otras sesiones; todas aprueban) y se corrigió:
+
+- Entre dos reportes ganaba el de fecha anterior, aunque el otro trajera el código de la fila: Chumpi tenía 4 hectáreas y su reporte
+  dice 200. Ahora va primero el del código. Cambian las cifras de 19 filas.
+- La ficha del sitio cortaba la descripción antes de la corrección del observatorio y de lo que cuenta otro reporte. Ahora los muestra
+  siempre, también en 442 fichas con una corrección que ya salía cortada.
+- Tres reglas nuevas no tenían prueba en su borde, y la tabla de alias dejaba en la provincia distritos con una sola lectura posible
+  (Baños del Inca, Ascención, Kichki).
+- La objeción más fuerte de dos sesiones: el error de la unión no estaba medido. Ahora se mide en cada construcción, escondiendo el
+  código de los reportes que lo traen.
+
 **Queda pendiente:**
 
+- Que una persona mire dos reportes cuyo código es de una ficha de otra fecha, y que tienen otra ficha en la suya: p0717-2025
+  (Congalla, 0,22 km de vías) y c3728-2026 (Pallasca, 0,04 km).
+- Cuatro cifras de menos de un metro o de 70 metros cuadrados se redondean a cero sin que la fila lo diga (c11010-2025, c12421-2025,
+  sinpad-273417 y sinpad-261946).
 - Que una persona compare una muestra de cuadros con el PDF (las sesiones copiaron del texto; de los PDF solo se abrieron siete,
-  porque el 25-12 el portal del INDECI no respondía) y diga si las cifras son las mismas (sección 7 de
+  porque el portal del INDECI no respondió el 25 ni el 28 de diciembre) y diga si las cifras son las mismas (sección 7 de
   [REVIEW_ROLES.md](process/REVIEW_ROLES.md): la lectura de una IA no cierra del todo G5).
-- 343 filas propias del COEN, casi todas de antes de 2025, nombran un distrito mal escrito o con un nombre que se repite, y quedan
-  en su provincia o departamento. Falta sumar a los alias los que no dejan duda.
+- 273 filas propias del COEN, casi todas de antes de 2025, nombran un distrito mal escrito o con un nombre que se repite en su
+  departamento (Huachocolpa, Pampas), y quedan en la provincia o el departamento.
 - Una copia más nueva de la capa del GEOSINPAD: la que se usa termina en mayo de 2026.
 - `obtenido` de una fuente a medias dice la fecha en que se armó el catálogo y no la de la descarga
   (`snapshot` en `build_historico.py`). Aquí se dejó a mano la fecha verdadera, 12 de noviembre.
