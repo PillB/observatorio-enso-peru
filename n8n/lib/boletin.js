@@ -63,6 +63,12 @@ const addReason = (r, t) => (t ? (r ? `${r} ${t}` : t) : r);
 
 const LEVEL_WORD = { 3: 'rojo', 2: 'naranja', 1: 'amarillo', 0: 'sin nivel', '-1': 'sin avisos' };
 
+/** El cambio neto de un departamento. Si baja hoy y vuelve a subir en los próximos días (``later``), lo dice, como el sitio. */
+function netText(name, from, to, later) {
+  if (to < from && later) return `${name}: ${LEVEL_WORD[to]} hoy y ${LEVEL_WORD[later]} en los próximos días.`;
+  return `${name} ${to > from ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}.`;
+}
+
 /**
  * Los cambios de varias ediciones, sin lo que se repite ni lo que se deshizo antes de mandarlos: un departamento que
  * subió y volvió a su nivel, un aviso que salió y se canceló, el ENFEN que cambió y volvió, dos comunicados seguidos
@@ -92,11 +98,12 @@ function consolidate(changes, names = {}) {
       if (from === to) continue; // subió y volvió (o al revés): nada que contar
       if (g.length === 1) { out.push(last); continue; }
       const up = to > from;
-      const name = names[last.dep] || String(last.text).split(' ')[0];
-      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}.` });
+      const text = netText(names[last.dep] || String(last.text).split(' ')[0], from, to, last.rankLater);
+      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text });
     } else if (k.startsWith('aviso:')) {
-      if (g[0].rule === 'aviso-nuevo' && last.rule === 'aviso-cancelado') continue; // salió y se canceló entre dos correos
-      out.push(g[0].rule === 'aviso-nuevo' && last.rule !== 'aviso-nuevo' ? { ...last, tier: g.some((c) => c.tier === 'inmediata') && last.rule !== 'aviso-cancelado' ? 'inmediata' : last.tier } : last);
+      const ended = ['aviso-cancelado', 'aviso-reemplazado'].includes(last.rule);
+      if (g[0].rule === 'aviso-nuevo' && ended) continue; // salió y terminó entre dos correos
+      out.push(g[0].rule === 'aviso-nuevo' && last.rule !== 'aviso-nuevo' ? { ...last, tier: g.some((c) => c.tier === 'inmediata') ? 'inmediata' : last.tier } : last);
     } else if (k === 'enfen-estado' || k === 'noaa-estado') {
       if (g[0].from === last.to) continue;
       out.push(g.length === 1 ? last : { ...last, from: g[0].from, text: k === 'enfen-estado' ? `El ENFEN cambió su estado: de «${g[0].from}» a «${last.to}».` : `La NOAA pasó de «${g[0].from}» a «${last.to}».` });
