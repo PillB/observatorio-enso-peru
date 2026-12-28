@@ -31,11 +31,14 @@ MAR = "en mar abierto"
 WIND_RE = re.compile(r"\b(?P<what>(?:brisa|viento)s?(?: (?:frescas?|fuertes?|moderad[ao]s?|muy|a|brisa|viento)){1,4} "
                      r"\((?:vientos )?(?:de |hasta )?(?:\d+ a )?(?P<kt>\d+) nudos\))", re.I)
 #: Dónde termina el pronóstico.
-END_RE = re.compile(r"\bSe (?:recomienda|exhorta)\b|\bEsta Direcci[oó]n\b|\bCallao, ?\d", re.I)
+END_RE = re.compile(r"\bSe (?:recomienda|exhorta)\b|\bEsta Direcci[oó]n\b|\bCallao, ?\d{1,2} de ", re.I)
+#: Lo que no puede aparecer después, sin tildes: sería otro viento, y se perdería.
+TAIL_RE = re.compile(r"\b(?:brisa|viento|litoral|mar abierto|nudo|rafaga|racha)")
 #: Los números que no son una velocidad, sin tildes: las fechas («jueves 19», «21 de noviembre», «del 2026») y el rótulo del aviso.
+_N = r"(?:0?[1-9]|[12]\d|3[01])"
 _DAY = "(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)"
 _MONTH = "(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)"
-DATE_RE = re.compile(rf"\b(?:\d{{1,2}} al )?\d{{1,2}} de {_MONTH}\b|\b{_DAY} ?\d{{1,2}}\b|\bdel? 20\d\d\b|\b(?:{_DAY}|{_MONTH})\b|"
+DATE_RE = re.compile(rf"\b(?:{_N} al )?{_N} de {_MONTH}\b|\b{_DAY} ?{_N}\b|\bdel? 20\d\d\b|\b(?:{_DAY}|{_MONTH})\b|"
                      r"\baviso especial n(?:ro|o)?\W*\d+")
 #: Lo que habla de cuánto sopla, sin tildes. Si queda algo así, o un número, fuera de los vientos leídos y de las fechas, falta leer.
 LOOSE_RE = re.compile(r"\d|\b(?:brisa|viento|rafaga|racha|fluctua|nudo|fuerza|fuerte|moderad|intens|increment|aument|pico|maxim)")
@@ -61,6 +64,8 @@ _PLACE = rf"(?:en (?:todo )?el {_LITORAL}|en todo el litoral|a lo largo del {_LI
 #: Lo que el aviso escribe entre un viento y el que sigue: la dirección, el lugar y el resto, donde solo pueden quedar ``KNOWN`` y fechas.
 AT_RE = re.compile(rf"(?: con direcci[oó]n predominante del {_R}(?:{_AND}{_R})*)?"
                    rf"(?: (?P<at>{_PLACE}(?:(?:, principalmente |{_AND}| ){_PLACE})*))?(?P<rest>.*)", re.I)
+#: Cómo está el mar, que el N° 2 de 2023 dice antes que el viento.
+SWELL_RE = re.compile(rf"\ben todo el litoral persiste el oleaje (?:ligero|moderado|fuerte)(?: del {_R}(?:{_AND}{_R})*)?(?=\.)", re.I)
 #: «… en mar abierto se presentará », justo antes de un viento: es su lugar.
 SEA_RE = re.compile(rf"(?:^|,? y | ){MAR},?(?: (?:se )?presentar[aá])? $", re.I)
 
@@ -79,7 +84,7 @@ def _entre(m: re.Match) -> str:
 
 def _deps(at: str) -> set[str]:
     """Los departamentos de un lugar ya reconocido, con los que quedan en medio de dos localidades."""
-    said = " ".join(re.findall(rf"{_LITORAL}|todo el litoral", at, re.I)).lower()
+    said = " ".join(re.findall(rf"{_LITORAL}|todo el litoral(?! (?:norte|centro|sur)\b)", at, re.I)).lower()
     ends = [sorted((PUNTO[fold(a)], PUNTO[fold(b)])) for a, b in PAIR_RE.findall(at)]
     named = {d for k, deps in LITORAL.items() if k in said or "todo el litoral" in said for d in deps}
     return named | {d for a, b in ends for d, _ in COSTA[a: b + 1]}
@@ -128,10 +133,9 @@ def _dice(winds: list[tuple[int, str, str]]) -> Dice:
 
 
 def _forecast(body: str) -> tuple[str, bool]:
-    """(El pronóstico de viento, si se vio dónde termina.) Sin las oraciones que solo hablan del oleaje: el N° 2 de 2023 empieza con una."""
+    """(El pronóstico de viento, si de veras termina ahí): lo que sigue a la recomendación no puede hablar de otro viento."""
     text, *tail = END_RE.split(body, maxsplit=1)
-    said = [s for s in re.split(r"(?<=\.)", text) if not re.search(r"\boleaje", s, re.I) or re.search(r"\b(?:brisa|viento)", s, re.I)]
-    return "".join(said), not re.search(r"\b(?:brisa|viento|litoral)", "".join(tail), re.I)
+    return SWELL_RE.sub("", text), not TAIL_RE.search(fold("".join(tail)))
 
 
 def leer(body: str) -> Dice:

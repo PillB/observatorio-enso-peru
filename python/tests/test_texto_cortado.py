@@ -419,7 +419,7 @@ def test_los_avisos_de_viento_guardados_se_leen_enteros_salvo_dos():
 
 VIENTO = ("La Marina de Guerra del Perú informa que se presentará brisa fuerte (hasta 24 nudos) con dirección predominante del sur entre las "
           "localidades de Cerro Azul a Ático; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos). Asimismo, se presentará "
-          "brisa fresca (hasta 19 nudos) entre las localidades de Zorritos a Cerro Azul, y Atico a Ilo. Se recomienda no salir con más de 10 nudos.")
+          "brisa fresca (hasta 19 nudos) entre las localidades de Zorritos a Cerro Azul, y Atico a Ilo. Se recomienda no salir a pescar.")
 
 
 def test_el_titular_de_un_viento_empieza_por_la_costa():
@@ -434,9 +434,12 @@ SIN_LEER = [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "
             ("(hasta 19 nudos)", "(hasta 19 nudos, con ráfagas de 30 nudos)"), ("(hasta 19 nudos)", "(hasta 19 nudos) con ráfagas de hasta 30,"),
             ("(hasta 19 nudos)", "(hasta 19 nudos) (máximo 30)"),
             *(("(hasta 19 nudos)", f"(hasta 19 nudos) con {x},") for x in ("fluctuaciones de hasta 30", "picos de treinta nudos")),
-            *(("Asimismo,", f"Asimismo, {x} fuerte entre las localidades de Paita a Talara;") for x in ("viento", "brisa")),
-            *(("Atico a Ilo.", f"Atico a Ilo, {x}.") for x in ("incrementándose hasta 30 el viernes 25", "la cual se incrementará a fuerte el viernes 25",
-                                                               "con máximos de 80 k/h", "llegando a fuerza 7 en la escala Beaufort")),
+            *(("Asimismo,", f"Asimismo, {x} entre las localidades de Paita a Talara;") for x in ("vientos", "brisa fresca")),
+            *(("Atico a Ilo.", f"Atico a Ilo, {x}.") for x in ("incrementándose el viernes 25", "la cual se incrementará a fuerte el viernes 25", "y de 30 el viernes 25",
+                                                               "con máximos de 80 k/h", "llegando a fuerza 7 en la escala Beaufort", "y cuarenta nudos la noche")),
+            *(("no salir a pescar", x) for x in ("precaución ante ráfagas de hasta 40", "no salir con 40 nudos en mar abierto")),
+            ("Atico a Ilo.", "Atico a Ilo. En Callao, 35 nudos en la noche."), ("Atico a Ilo.", "Atico a Ilo y el viernes 35."),
+            *(("Atico a Ilo.", f"Atico a Ilo. {x}.") for x in ("Dicho oleaje tendrá ráfagas de 35", "Con el oleaje, llegarán a 35 el viernes 25")),
             ("Asimismo,", "Se recomienda precaución. Asimismo,"), ("brisa fuerte (hasta 27 nudos)", "brisa fuerte en Tacna (hasta 27 nudos)"),
             ("(hasta 27 nudos)", "de hasta 27 nudos"),
             ("(hasta 27 nudos)", "(hasta 27,5 nudos)"),
@@ -450,6 +453,15 @@ def test_si_falta_leer_un_viento_no_se_dice_ninguno_y_sale_para_toda_la_costa(de
     assert H._dhn_viento(VIENTO).missing == ""
     d = H._dhn_viento(VIENTO.replace(de, a))
     assert (d.what, d.lead, d.missing) == ("", "", "sin decir cuánto viento") and len(d.geo) == 11
+
+
+@pytest.mark.parametrize("de, a", [("se presentará brisa fuerte (hasta 24", "del 23 al 25 de diciembre del 2026 se presentará brisa fuerte (hasta 24"),
+                                   (" Se recomienda no salir a pescar.", " Esta Dirección continuará informando. Callao, 22 de diciembre de 2026"),
+                                   ("La Marina", "AVISO ESPECIAL N° 18. La Marina"), ("se presentará brisa fuerte (hasta 24", "desde la noche del "
+                                    "martes15 se presentará brisa fuerte (hasta 24"),
+                                   ("La Marina", "Actualmente en todo el litoral persiste el oleaje ligero. La Marina")])
+def test_una_fecha_el_rotulo_la_despedida_y_el_oleaje_no_son_un_viento_sin_leer(de, a):
+    assert VIENTO.count(de) == 1 and H._dhn_viento(VIENTO.replace(de, a)) == H._dhn_viento(VIENTO)
 
 
 def test_un_aviso_de_viento_sin_ninguna_velocidad_tambien_se_avisa():
@@ -507,7 +519,7 @@ def test_el_mar_abierto_de_un_viento_no_se_queda_con_la_costa_del_siguiente():
 @pytest.mark.parametrize("donde, departamentos", [
     ("entre las localidades de Ático a Cerro Azul", "Lima, Ica, Arequipa"),              # de sur a norte es el mismo tramo
     ("entre las localidades de Chancay y Pisco", "Lima, Callao, Ica"),                   # el Callao queda en medio de la costa de Lima
-    ("en el litoral norte", "Tumbes, Piura, Lambayeque, La Libertad"), ("en mar abierto", ""),
+    ("en el litoral norte", "Tumbes, Piura, Lambayeque, La Libertad"), ("en todo el litoral norte", "Tumbes, Piura, Lambayeque, La Libertad"), ("en mar abierto", ""),
     ("en el litoral sur, principalmente entre las localidades de Cerro Azul y Ático", "Lima, Ica, Arequipa, Moquegua, Tacna")])
 def test_un_viento_toca_los_departamentos_que_quedan_en_medio(donde, departamentos):
     d = H._dhn_viento(f"Se presentará brisa fuerte (hasta 24 nudos) {donde}.")
