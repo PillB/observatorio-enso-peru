@@ -24,9 +24,17 @@ Alternativas: integrarlo completo en `n8n/build.mjs`, o ampliar `ext_mtc.py`.
 1. El archivo podía llevar una clave o un correo a un repositorio público. Fixed: `vías del MTC: el flujo no trae claves ni correos`.
 2. Un reporte nocturno atrasado podía pisar datos más nuevos. Fixed: `vías del MTC: un tramo repetido queda una vez y un reporte atrasado no reemplaza al último`.
 3. El modelo podía cambiar la cifra de vías cerradas. Does not apply: el estado sale solo de la columna del MTC.
-4. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
+4. El equipo local y la nube podían escribir a la vez. Fixed: el commit cuelga del que se leyó y la rama no se fuerza, así que GitHub rechaza al segundo; caso «otra-corrida-publica-antes» de `n8n/test/e2e-vias-mtc.mjs`. La nota pide apagar el local.
 5. gob.pe puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
 6. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo, si se acepta la propuesta.
+
+### Después de la revisión del PR 315
+
+1. De noche el flujo se daba por al día sin buscar el reporte de esa noche. Fixed: caso «de-noche-llega-un-reporte-sin-tramos» de `n8n/test/e2e-vias-mtc.mjs`.
+2. Un reporte sin tramos se rechazaba y dejaba como cerradas vías ya reabiertas. Fixed: se acepta con 0 y 0 en su resumen y consta en `vias_mtc_reportes.csv`; `vías del MTC: un reporte sin tramos cierra los de antes y conserva su historia`.
+3. Las tablas iban en commits separados. Fixed: un solo commit; caso «github-falla-al-publicar».
+4. Las pruebas de este repositorio no corrían el flujo. Fixed: el paso «MTC roads proposal end to end» de `.github/workflows/n8n.yml`.
+5. Qué se guarda y qué recibe el modelo. Gap: está escrito en la nota; falta que el dueño confirme la retención de su n8n y la clave.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 

@@ -1,6 +1,6 @@
 # Vías interrumpidas del MTC (propuesta, en revisión)
 
-Flujo de n8n que baja los reportes del centro de emergencias del MTC, el [diurno](https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos) y el [nocturno](https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno), abre cada Excel y publica dos CSV: el último estado de cada tramo y su histórico. Hoy se prueba en un n8n local (2.47.7, Windows). La propuesta es pasarlo al n8n del proyecto.
+Flujo de n8n que baja los reportes del centro de emergencias del MTC, el [diurno](https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos) y el [nocturno](https://www.gob.pe/institucion/mtc/informes-publicaciones/3449434-reportes-diarios-nocturno), abre cada Excel y publica tres CSV en un mismo commit: el último estado de cada tramo, su histórico y la lista de reportes leídos. Hoy se prueba en un n8n local (2.47.7, Windows). La propuesta es pasarlo al n8n del proyecto.
 
 `enso-n8n-vias-mtc.json` es ese flujo. Los nodos de GitHub apuntan a la credencial `GitHub ENSO (n8n)` y el nodo «Gemini» viene sin credencial. No trae claves ni datos de personas.
 
@@ -9,7 +9,7 @@ Flujo de n8n que baja los reportes del centro de emergencias del MTC, el [diurno
 ```mermaid
 flowchart TD
   T["Cada 3 horas, de 7 a 22 · Ejecutar a mano"] --> G["Leer lo ya publicado"]
-  G --> Q{"¿Están el reporte de hoy<br/>y el de anoche?"}
+  G --> Q{"¿Están el de anoche, el de hoy<br/>y, desde las 19:00, el de esta noche?"}
   Q -- "sí" --> Z["Resumen"]
   Q -- "no" --> P["Páginas diurna y nocturna"] --> E["Elegir todos los reportes que falten"]
   E -- "nada nuevo" --> Z
@@ -17,12 +17,14 @@ flowchart TD
   X --> L["Limpiar<br/>Python; si no hay ejecutor, JavaScript"]
   L --> M["Leer novedades (modelo)<br/>solo los textos que cambiaron"]
   M --> A["Agente verificador<br/>solo lo que contradice al MTC"]
-  A --> C["Armar CSV"] --> W["Publicar vías y luego histórico"] --> Z
+  A --> C["Armar CSV"] --> W["Publicar las tres tablas<br/>en un solo commit"] --> Z
 ```
 
 | Situación | Qué hace |
 |---|---|
-| Ya están el diurno de hoy y el nocturno de ayer | Termina sin pedir nada al MTC |
+| Ya están el nocturno de ayer y el diurno de hoy (a las 19 y a las 22, también el nocturno de hoy) | Termina sin pedir nada al MTC |
+| El reporte no trae ningún tramo | Se acepta solo si su hoja «Resumen» dice 0 y 0: queda en `vias_mtc_reportes.csv`, ningún tramo sigue vigente y la historia se conserva |
+| GitHub falla al publicar, o alguien cambió la rama desde que se leyó | No cambia ninguna tabla, termina en error y la corrida siguiente lee todo de nuevo |
 | No hay reporte nuevo | Termina bien, no publica, y la corrida siguiente vuelve a mirar |
 | Las dos páginas o todos los Excel fallan | Termina en error, no publica, y la corrida siguiente lo intenta otra vez |
 | Falla un reporte y otro no, o una página cambió | Publica lo que se leyó y termina en error con el motivo |
@@ -50,9 +52,9 @@ La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que f
 
 ## Para que corra en la nube
 
-1. **Importar** `enso-n8n-vias-mtc.json`. Está probado en n8n 2.47.7.
-2. **Elegir las credenciales.** Los cinco nodos de GitHub deben mostrar `GitHub ENSO (n8n)`, y «Gemini» necesita la suya. Usa `gemini-3.5-flash-lite`; para otro modelo se reemplaza ese nodo por uno de chat que admita herramientas, conectado a «Leer novedades» y a «Agente verificador».
-3. **Probar sin tocar los datos.** Crear una rama desde `data-vias-mtc`, borrar en ella los dos CSV y poner su nombre en `rama`, en «Configuración». Con los CSV borrados, la corrida pide las páginas, baja unos 10 Excel y usa el modelo.
+1. **Importar** `enso-n8n-vias-mtc.json`. Está probado en n8n 2.47.7, y la prueba automática lo corre en 2.44.4 y 1.123.85.
+2. **Elegir las credenciales.** Los ocho nodos de GitHub deben mostrar `GitHub ENSO (n8n)`, y «Gemini» necesita la suya. Usa `gemini-3.5-flash-lite`; para otro modelo se reemplaza ese nodo por uno de chat que admita herramientas, conectado a «Leer novedades» y a «Agente verificador».
+3. **Probar sin tocar los datos.** Crear una rama desde `data-vias-mtc`, borrar en ella los tres CSV y poner su nombre en `rama`, en «Configuración». Con los CSV borrados, la corrida pide las páginas, baja unos 10 Excel y usa el modelo.
 4. **Ver si gob.pe y su cdn responden.** Si bloquean a ese servidor no se evade: habría que correrlo en el [servidor del Perú](../../docs/servidor-peru.md), que hoy no tiene n8n.
 5. **Devolver `rama`** a `data-vias-mtc`.
 6. **Poner el «Error workflow»**, como en los otros flujos. Las fallas parciales avisan por ahí.
@@ -66,9 +68,22 @@ La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que f
 - El histórico empieza el 20 de diciembre: `estado_desde` no puede ir más atrás.
 - Las páginas ofrecen los últimos cinco reportes de cada turno. Si el flujo no corre en más tiempo, los anteriores se pierden.
 - El agente actuó una sola vez con datos reales, el 27 de diciembre a las 22:00: un texto decía «restricción» en un tramo que el MTC marca interrumpido, y la fila quedó con `revisar` = `si`.
-- La columna del Excel con nombres, correos y teléfonos no se usa ni se publica, pero n8n guarda el Excel completo en su historial cuando una corrida termina en error. Del texto libre se quitan correos, celulares y nombres con título, pero podría escaparse uno.
 - `python/enso/tablero/ext_mtc.py` ya lee el diurno para contar tramos por departamento. Este flujo agrega kilómetro, texto, coordenadas, turno nocturno e historia. Que el sitio lea estos CSV sería otro cambio.
+
+## Antes de poner las credenciales: qué se guarda y qué sale
+
+La columna «Administración / Responsable» del Excel trae nombres, correos y teléfonos: no se usa, no se publica y no va al modelo. Del texto libre se quitan correos, celulares y nombres que siguen a «Ing.», «Sr.» y similares. Podría escaparse un nombre sin título; en los 10 reportes revisados no apareció ninguno.
+
+**Qué texto recibe el modelo.** Por cada tramo con novedad nueva, su código y su último párrafo fechado, ya sin esos datos. El agente, solo en los tramos dudosos, además puede ver el estado, el sector, el evento, cómo empezó y los últimos 14 estados. Nunca el Excel ni la columna de personal. Son textos que el MTC ya publica.
+
+Con la [cuota gratuita de Gemini](https://ai.google.dev/gemini-api/terms), Google puede usar lo que recibe para mejorar sus productos y personas pueden leerlo. Con facturación activa dice que no lo usa para eso, y que lo registra por un tiempo limitado para detectar abusos. Conviene una clave de un proyecto con facturación.
+
+**Qué guarda n8n.** De una corrida que termina bien, nada: el flujo trae `saveDataSuccessExecution: none`. De una que termina en error guarda todo, también el Excel completo con la columna de personal. n8n borra esas corridas a los 14 días (`EXECUTIONS_DATA_MAX_AGE`, 336 horas por defecto, con `EXECUTIONS_DATA_PRUNE` activo). Falta confirmar esos valores en el n8n del proyecto. Para no guardar tampoco las que fallan: «Save failed production executions» → «Do not save», con el «Error workflow» puesto, que recibe el motivo.
+
+## Pruebas
+
+`n8n/test/e2e-vias-mtc.sh <imagen> <carpeta>` importa este mismo JSON en n8n real, con Excel sintéticos y el MTC, el modelo y GitHub falsos. Comprueba la primera carga, el turno de noche, el reporte sin tramos, GitHub que falla al publicar y otra corrida que publica antes. En cada commit revisa que las tres tablas sean del mismo reporte.
 
 ## Si se aprueba
 
-El código de los nodos está dentro del JSON. Falta partirlo en `n8n/lib` y `n8n/nodes`, armarlo con `n8n/build.mjs` y sumarlo a la prueba con n8n real, igual que con la propuesta de cortes de agua (PR 314). Las fuentes y sus pruebas existen fuera de este repositorio y se pueden traer en ese paso.
+El código de los nodos está dentro del JSON. Falta partirlo en `n8n/lib` y `n8n/nodes` y armarlo con `n8n/build.mjs`, igual que con la propuesta de cortes de agua (PR 314). Las fuentes y sus pruebas existen fuera de este repositorio y se pueden traer en ese paso.

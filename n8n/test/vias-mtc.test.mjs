@@ -20,9 +20,10 @@ test('vías del MTC: se importa apagado, sin entradas abiertas a internet, y esc
   assert.deepEqual(flujo.nodes.filter((n) => /formTrigger|webhook|chatTrigger/i.test(n.type)).map((n) => n.name), []);
   const v = Object.fromEntries(nodo('Configuración').parameters.assignments.assignments.map((a) => [a.name, a.value]));
   assert.equal(v.api, 'https://api.github.com', 'a esa dirección se manda la credencial de GitHub');
-  assert.deepEqual([v.repo, v.rama, v.archivo, v.historico], ['PillB/observatorio-enso-peru', 'data-vias-mtc', 'vias_mtc.csv', 'vias_mtc_historico.csv']);
+  assert.deepEqual([v.repo, v.rama, v.archivo, v.historico, v.reportes], ['PillB/observatorio-enso-peru', 'data-vias-mtc', 'vias_mtc.csv', 'vias_mtc_historico.csv', 'vias_mtc_reportes.csv']);
   const escriben = flujo.nodes.filter((n) => n.type.endsWith('.httpRequest') && ['PUT', 'PATCH', 'DELETE', 'POST'].includes(n.parameters.method));
-  assert.deepEqual(escriben.map((n) => n.name), ['Publicar vías', 'Publicar histórico']);
+  assert.deepEqual(escriben.map((n) => `${n.parameters.method} ${n.parameters.url.split('/repos/')[1].replace(/\{\{.*?\}\}/g, '*')}`), ['POST */git/trees', 'POST */git/commits', 'PATCH */git/refs/heads/*']);
+  assert.match(nodo('Pedir cambio de rama').parameters.jsCode, /force: false/, 'la rama nunca se fuerza');
 });
 
 test('vías del MTC: corre cada 3 horas de 7 a 22 de Lima', () => {
@@ -54,4 +55,11 @@ test('vías del MTC: un tramo repetido queda una vez y un reporte atrasado no re
   const b = limpiar({ ...a, reportes: [{ reporte: '2026-12-24 noche', filas: [fila('1', 'restringido')] }] });
   assert.deepEqual(b.vias.map((f) => [f.estado, f.estado_desde, f.estado_anterior]), [['interrumpido', '2026-12-25 dia', 'restringido']]);
   assert.equal(b.historico.length, 2);
+});
+
+test('vías del MTC: un reporte sin tramos cierra los de antes y conserva su historia', () => {
+  const limpiar = (e) => new Function('$', nodo('Limpiar (respaldo)').parameters.jsCode)(() => ({ first: () => ({ json: e }) }))[0].json;
+  const a = limpiar({ vias: [], historico: [], reportes: [{ reporte: '2026-12-26 dia', filas: [fila('1', 'interrumpido')] }] });
+  const b = limpiar({ ...a, reportes: [{ reporte: '2026-12-26 noche', filas: [] }] });
+  assert.deepEqual([b.vias.map((f) => [f.codigo, f.vigente]), b.historico], [[['1', 'no']], a.historico]);
 });
