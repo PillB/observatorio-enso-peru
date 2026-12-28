@@ -142,7 +142,7 @@ def _corrido(doc: dict, cuanto: timedelta) -> dict:
 def test_sin_ningun_calculo_lo_dice(abre):
     page, _ = abre(None)
     assert page.locator("[data-clase]").get_attribute("data-clase") == "sin"
-    assert page.locator(".to-mapa svg").count() == 0 and "Todavía no llega ningún cálculo" in page.locator(".to-estado").inner_text()
+    assert page.locator(".to-mapa svg").count() == 0 and "Esta página todavía no da pronósticos" in page.locator(".to-estado").inner_text()
 
 
 @pytest.mark.browser
