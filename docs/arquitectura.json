@@ -2683,6 +2683,7 @@
      "tablero-api",
      "tablero-app",
      "tablero-console",
+     "n8n-clock",
      "tablero-areas"
     ]
    }

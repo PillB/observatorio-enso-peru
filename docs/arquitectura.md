@@ -119,7 +119,7 @@ muestra su explicación completa.
 - **Consola de lugares y documentos:** Consola de lugares (/admin/), Revisores de lugares, Consola de documentos (/admin/documentos.html).
 - **Memoria de desastres:** Archivos de desastres pasados (66 fuentes), Cosecha del catálogo histórico (memoria-cosecha.yml), Catálogo histórico e indicadores (build_historico).
 - **Boletín por correo:** Boletín de eventos El Niño, Suscripción al boletín (/api/boletin/*), Correo del boletín (n8n y Gmail).
-- **Tablero:** Fuentes del Tablero, Robot del Tablero: lo de hoy, Lo que viene: lluvia, ríos, deslizamientos y dengue, Tormentas: lluvia fuerte en las próximas 6 horas, Ramas data-ecmwf y data-dengue, API del Tablero (/api/tablero/*), Pantallas del Tablero (/tablero/), Consola del Tablero (/admin/tablero.html), Áreas que usan el Tablero.
+- **Tablero:** Fuentes del Tablero, Robot del Tablero: lo de hoy, Lo que viene: lluvia, ríos, deslizamientos y dengue, Tormentas: lluvia fuerte en las próximas 6 horas, Ramas data-ecmwf y data-dengue, API del Tablero (/api/tablero/*), Pantallas del Tablero (/tablero/), Consola del Tablero (/admin/tablero.html), Reloj del Tablero (n8n), Áreas que usan el Tablero.
 
 <details><summary>Las 138 conexiones del diagrama completo, en texto</summary>
 

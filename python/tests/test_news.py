@@ -307,6 +307,7 @@ def test_architecture_counts_come_from_the_code():
     simple = {n["id"]: n for n in model["simple"]["nodes"]}
     edge = {(e["from"], e["to"]): e for e in model["full"]["edges"]}
     annex = {a["id"]: a for a in annexes}
+    box = {(a["id"], n["id"]): n for a in annexes for n in a["nodes"]}  # por id: una caja nueva corre las posiciones
 
     feeds = news.FEEDS
     covers = [f for f in feeds if f.covers]
@@ -411,18 +412,18 @@ def test_architecture_counts_come_from_the_code():
         (full["peru-archive-pages"]["details_en"], r"(\d+) URLs on the Peru collector's fixed list", "pages"),
         (edge[("peru-archive-pages", "peru-collector")]["explain_es"], r"las (\d+) páginas de su lista fija", "pages"),
         (edge[("peru-archive-pages", "peru-collector")]["explain_en"], r"these (\d+) fixed-list pages", "pages"),
-        (annex["a1"]["nodes"][12]["what_es"], r"(\d+) páginas del Perú", "pages"),
-        (annex["a1"]["nodes"][12]["what_en"], r"(\d+) Peru pages", "pages"),
-        (annex["a1"]["nodes"][12]["what_es"], r"(\d+) listados de documentos", "documents"),
-        (annex["a1"]["nodes"][12]["what_en"], r"(\d+) document listings", "documents"),
+        (box[("a1", "build")]["what_es"], r"(\d+) páginas del Perú", "pages"),
+        (box[("a1", "build")]["what_en"], r"(\d+) Peru pages", "pages"),
+        (box[("a1", "build")]["what_es"], r"(\d+) listados de documentos", "documents"),
+        (box[("a1", "build")]["what_en"], r"(\d+) document listings", "documents"),
         (annex["a1"]["columns"][0]["sub_es"], r"^(\d+) fuentes ENSO", "sources"),
         (annex["a1"]["columns"][0]["sub_es"], r"(\d+) listados de documentos", "documents"),
         (annex["a1"]["columns"][0]["sub_es"], r"(\d+) páginas del Perú", "pages"),
         (annex["a1"]["columns"][0]["sub_en"], r"^(\d+) ENSO sources", "sources"),
         (annex["a1"]["columns"][0]["sub_en"], r"(\d+) document listings", "documents"),
         (annex["a1"]["columns"][0]["sub_en"], r"(\d+) Peru pages", "pages"),
-        (annex["a2"]["nodes"][14]["what_es"], r"Las (\d+) páginas de su lista fija", "pages"),
-        (annex["a2"]["nodes"][14]["what_en"], r"The (\d+) pages on its fixed list", "pages"),
+        (box[("a2", "src-pages")]["what_es"], r"Las (\d+) páginas de su lista fija", "pages"),
+        (box[("a2", "src-pages")]["what_en"], r"The (\d+) pages on its fixed list", "pages"),
         (full["peru-collector"]["details_es"], r"(\d+) URL de su lista fija", "fixed-list"),
         (full["peru-collector"]["details_en"], r"(\d+) URLs on its fixed list", "fixed-list"),
     ]

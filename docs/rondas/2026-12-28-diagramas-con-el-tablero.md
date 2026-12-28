@@ -10,6 +10,7 @@
 | R5 | Completo: 67 cajas y 138 conexiones (antes 57 y 117). Simplificado: 12 cajas. Anexos nuevos A15, A16 y A17, y correcciones en los otros 14. Se corrigieron 34 documentos | Pruebas de cuentas, códigos, infraestructura, registro y arquitectura |
 | R6 | Una segunda lectura, hecha por sesiones que no escribieron los cambios, encontró 47 cosas que corregir en el repositorio, unas nuevas y otras de antes. La más repetida: más de diez lugares decían que el portal del ENFEN no responde desde GitHub Actions, y responde desde el 30 de noviembre, como tarde. Lo de #260 tuvo su propia segunda lectura, con 22 observaciones: 21 corregidas y una fuera de alcance, un comentario viejo en `ambiente.py` | Las mismas pruebas, otra vez tras corregir |
 | R7 | Lo que puede envejecer lleva su fecha: cada cuánto corre de verdad `tablero.yml` y desde dónde responde el portal del ENFEN | Sin prueba: son mediciones fechadas |
+| R7, la CI | Al sumar cajas por #257 y #318 fallaron dos pruebas: una buscaba una caja de A2 por su posición, y el reloj de n8n no tenía lugar en el simplificado. Ahora la busca por su nombre, y el reloj va en «Tablero» | `test_architecture_counts_come_from_the_code`, que falla si se cambia la cifra, y `test_architecture_diagrams_are_drawn_from_the_model` |
 | R8 | Quedan fuera los errores de código que se encontraron al leer; van en el PR | Sin prueba: informe |
 
 ## Decision red team
