@@ -651,7 +651,7 @@ def test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_pla
     """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno. No es verde: ni el lugar ni el nivel se saben."""
     row = {**_with_days(_no_place(), "3"), "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
     doc = _edition(None, row)
-    said = "aviso del SENAMHI: lluvias intensas (los mapas no dicen dónde), hasta mié 11 nov, 23:59."
+    said = "aviso del SENAMHI: lluvias intensas (los mapas no dicen dónde ni con qué nivel), hasta mié 11 nov, 23:59."
     assert doc["events"][0]["deps"] == [] and doc["unplaced"].startswith(f"Hay un {said} Puede ser en el suyo") and _new_aviso_text(row) == f"Nuevo {said}"
     assert doc["email"]["subject"].endswith(": un aviso sin nivel ni lugar conocidos")
     assert "Sin avisos relacionados con El Niño" not in doc["email"]["html"]
@@ -661,7 +661,7 @@ def test_a_day_without_warnings_names_the_departments_in_calm():
     assert "Sin avisos relacionados con El Niño: Amazonas" in _edition(None)["email"]["html"]
 
 
-@pytest.mark.parametrize("label,said", [("Nivel no leído", "un aviso sin nivel ni lugar conocidos"), ("Sin escala de niveles", B.CALM)])
+@pytest.mark.parametrize("label,said", [("Nivel no leído", "un aviso sin nivel ni lugar conocidos"), ("Varios niveles", "un aviso sin nivel ni lugar conocidos"), ("Sin escala de niveles", B.CALM)])
 def test_the_subject_is_not_calm_with_a_warning_whose_level_and_place_were_not_read(label, said):
     row = {**_no_place(), "severity": None, "levelStatus": {"label": label}}
     assert _edition(None, row)["email"]["subject"].endswith(f": {said}")

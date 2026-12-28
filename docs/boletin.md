@@ -80,7 +80,7 @@ abre un archivo de datos.
 **Un aviso sin un departamento legible.** El SENAMHI escribe a veces «la sierra», y sin sus mapas no se sabe qué departamentos son.
 Ese aviso no está en ninguna fila ni pinta el mapa, así que el boletín lo nombra aparte (`unplaced_text`, `unplaced` en el JSON):
 «Hay un aviso rojo del SENAMHI: lluvias intensas en departamentos que no se pudieron leer, hasta mié 11 nov, 23:59. Puede ser en el
-suyo: lea «Lluvia intensa en la sierra»». Si sus mapas se leyeron y ya terminaron, dice «(los mapas no dicen dónde)». Va en la frase de resumen, en «Qué se viene», en la tabla vacía, en la ficha de un departamento sin avisos, en WhatsApp y, si es
+suyo: lea «Lluvia intensa en la sierra»». Si sus mapas se leyeron y ya terminaron, dice «(los mapas no dicen dónde ni con qué nivel)». Va en la frase de resumen, en «Qué se viene», en la tabla vacía, en la ficha de un departamento sin avisos, en WhatsApp y, si es
 naranja, rojo o de nivel desconocido, en el asunto del correo. Antes esos textos decían que no había avisos.
 
 El fin de un nivel dice qué sigue

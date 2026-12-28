@@ -513,7 +513,7 @@ def where_when(ev: dict, now: datetime) -> str:
     cuándo tiene un aviso el nivel con que se lo nombra. Con todos sus departamentos y la fecha del aviso entero, el
     texto decía «(nivel 4): lluvias en Amazonas, Áncash y Apurímac», que estaban en amarillo y naranja."""
     if not ev["deps"]:
-        why = " (los mapas no dicen dónde)" if ev["zoned"] else " en departamentos que no se pudieron leer"
+        why = " (los mapas no dicen dónde ni con qué nivel)" if ev["zoned"] else " en departamentos que no se pudieron leer"
         return f"{why}{_dates(*_span(ev, now))}"
     top, groups = _peak(ev, now)
     parts = [f" en {join_es(names, 3)}{_dates(*span)}" for span, names in groups.items()]
@@ -1599,8 +1599,9 @@ def whatsapp_text(doc: dict, site: str) -> str:
 
 
 CALM = "sin avisos rojos ni naranjas"
-#: El nivel de un aviso que el observatorio no leyó o cuyos mapas ya terminaron: no se sabe si es rojo. «Sin escala», sí: no lo es.
-UNKNOWN = (LEVELS[0][1], "Nivel no leído")
+#: El nivel de un aviso que el observatorio no leyó, cuyos mapas ya terminaron o que reúne varios: no se sabe si es rojo. Uno «sin
+#: escala» no lo es.
+UNKNOWN = (LEVELS[0][1], "Nivel no leído", "Varios niveles")
 
 
 def _calm_head(segs: list[dict]) -> str:
