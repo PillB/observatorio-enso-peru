@@ -619,7 +619,8 @@ Se dejan así, con su costo dicho:
 1. **Estados nuevos que crea el arreglo.** ✔ El reemplazo que puso `onError: continueRegularOutput` en el Gmail del
    boletín lo puso también en el del correo de confirmación: si Gmail fallaba, el flujo seguía hasta «Responder» y el
    sitio decía «le llegó un correo» sin que saliera nada. Se quitó, y una prueba lo cuida. ✔ «Mi zona» guardaba como
-   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto. Sin otro hallazgo en
+   «su lugar» el de ejemplo del tutorial (Lima): no se guarda con el tutorial abierto (desde el 28 de diciembre de 2026,
+   la regla es la marca `ejemplo=1` de la dirección: con el tutorial ya cerrado se guardaba igual). Sin otro hallazgo en
    `dropToken` (las preferencias conservan su clave a propósito) ni en `checkPublication` (con la pestaña oculta no
    pregunta; la franja de antigüedad se calla cuando hay una publicación nueva, que es la que importa).
 2. **Carreras y orden de eventos.** ✔ La primera versión de «Guardar estado» lanzaba el error después de anotar la

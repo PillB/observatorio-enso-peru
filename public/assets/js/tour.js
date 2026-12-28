@@ -32,7 +32,7 @@ const empty = () => ({ version: VERSION, completed: [], active: null });
 function readState() {
   try {
     const s = JSON.parse(storage(KEY) || 'null');
-    return s && s.version === VERSION ? s : empty();
+    return s?.version === VERSION && Array.isArray(s.completed) ? s : empty();
   } catch {
     return empty();
   }
@@ -119,7 +119,8 @@ export class Tour {
 
   save() {
     this.sync();
-    if (storage(KEY, JSON.stringify(this.state))) this.known = [...this.state.completed];
+    this.unsaved = !storage(KEY, JSON.stringify(this.state));
+    if (!this.unsaved) this.known = [...this.state.completed];
   }
 
   mode() { return TOURS.find((m) => m.id === this.state.active?.mode); }
@@ -154,7 +155,7 @@ export class Tour {
     const general = TOURS.filter((m) => !m.tab), tabs = TOURS.filter((m) => m.tab);
     dlg.querySelector('.dlg-body').innerHTML = `
       ${paused ? `<div class="notice notice-info"><p>Tiene en pausa «${esc(paused.title)}» (paso ${a.step + 1} de ${paused.steps.length}).</p><button type="button" class="btn" data-act="resume">Reanudar</button></div>` : ''}
-      <p class="muted">Cada recorrido lleva a su sección, la resalta y le muestra cómo usar los mapas y los gráficos. Puede seguir usando la página mientras tanto. Esc lo pausa; ${remembers() ? 'el progreso se guarda en este navegador' : 'este navegador no deja guardar el progreso: vale hasta que cierre o recargue la página'}.</p>
+      <p class="muted">Cada recorrido lleva a su sección, la resalta y le muestra cómo usar los mapas y los gráficos. Puede seguir usando la página mientras tanto. Esc lo pausa; ${remembers() && !this.unsaved ? 'el progreso se guarda en este navegador' : 'este navegador no deja guardar el progreso: vale hasta que cierre o recargue la página'}.</p>
       ${here ? `<h3 class="tour-menu-h">En esta pestaña</h3><div class="tour-here"><button type="button" class="btn" data-mode="${esc(here.id)}">${ICON.play || ''}<span>Recorrer «${esc(here.title)}»</span></button></div>` : ''}
       <h3 class="tour-menu-h">Recorridos generales</h3>
       <ul class="tour-menu">${general.map(item).join('')}</ul>

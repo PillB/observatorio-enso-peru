@@ -372,6 +372,12 @@ it('un lugar guardado a medias no queda con el nombre del anterior', async () =>
     localStorage.setItem = (k, v) => (k.endsWith('-nombre') ? setItem(k, v) : lleno());
     rememberPlace('150110', 'Comas');
     assert.equal(savedPlace(), null);
+    // El navegador deja de guardar: volver a abrir el lugar ya guardado no lo borra.
+    localStorage.setItem = setItem;
+    rememberPlace('2005', 'Paita, Piura');
+    localStorage.setItem = lleno;
+    rememberPlace('2005', 'Paita, Piura');
+    assert.deepEqual(savedPlace(), { code: '2005', name: 'Paita, Piura' });
   } finally { delete globalThis.localStorage; }
 });
 

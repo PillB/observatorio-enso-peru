@@ -121,13 +121,15 @@ def test_nothing_is_promised_where_it_cannot_be_saved_and_the_theme_says_it_once
     pg.keyboard.press("Escape")
     aviso = pg.get_by_role("status").filter(has_text="no deja guardar el tema")
     expect(aviso).to_have_count(0)
-    pg.locator("#theme-btn").click()
+    pg.locator("#theme-btn").press("Enter")
     assert pg.evaluate("document.documentElement.dataset.theme") == "dark"
     expect(aviso).to_have_text("Este navegador no deja guardar el tema: vale hasta que cierre o recargue la página.")
     expect(aviso).to_be_in_viewport(ratio=1)
     boton, nota = pg.locator("#theme-btn").bounding_box(), aviso.bounding_box()
     assert nota["x"] <= boton["x"] and boton["x"] + boton["width"] <= nota["x"] + nota["width"], "la nota no está bajo su botón"
     assert 0 <= nota["y"] - (boton["y"] + boton["height"]) <= 24
+    pg.keyboard.press("Tab")  # quien usa el teclado también la quita
+    expect(aviso).to_have_count(0)
     pg.locator("#theme-btn").click()
     assert pg.evaluate("document.documentElement.dataset.theme") == "light"
     expect(aviso).to_have_count(0)

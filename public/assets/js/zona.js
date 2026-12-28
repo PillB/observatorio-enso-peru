@@ -270,8 +270,13 @@ export function savedPlace() {
   const code = storage(PLACE_KEY) || '';
   return CODE_RE.test(code) ? { code, name: storage(PLACE_NAME_KEY) || '' } : null;
 }
-/** Primero olvida el anterior: si no hay espacio para los dos datos, el código nuevo no queda con el nombre del otro lugar. */
-export function rememberPlace(code, name) { forgetPlace(); storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
+/** Primero olvida el anterior: si no hay espacio para los dos datos, el código nuevo no queda con el nombre del otro lugar.
+ * El que ya está guardado no se toca: un navegador que dejó de guardar lo perdería al volver a abrirlo. */
+export function rememberPlace(code, name) {
+  const p = savedPlace();
+  if (p?.code === code && p.name === name) return;
+  forgetPlace(); storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name);
+}
 export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
 
 /** El primero de la lista con el valor más alto de ``rank`` (sin contar los que no tienen), o null. */

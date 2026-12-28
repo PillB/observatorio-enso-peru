@@ -65,7 +65,7 @@ su dirección: así ese lugar no reemplaza al de la persona, ni con el tutorial 
 
 El progreso (`localStorage` `enso-tour`): los recorridos completados y el que quedó a medias. Con el sitio abierto en dos
 pestañas, cada una suma lo que completó a lo guardado, sin borrar lo de la otra (`sync` en `tour.js`), y «Borrar progreso»
-borra lo de las dos. A medias se recuerda un solo recorrido: el último que avanzó en cualquiera de ellas. En un navegador
+borra los completados de las dos; la otra conserva el recorrido que tenía en pausa hasta que se recargue. A medias se recuerda un solo recorrido: el último que avanzó en cualquiera de ellas. En un navegador
 que no deja guardar, el menú dice que el progreso vale hasta cerrar o recargar la página.
 
 ## Accesibilidad y uso

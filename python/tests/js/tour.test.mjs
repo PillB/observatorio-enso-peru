@@ -76,6 +76,24 @@ it('el menú promete guardar el progreso solo donde se puede', () => {
   }
 });
 
+it('el menú deja de prometerlo cuando el progreso no entró en el espacio que quedaba', () => {
+  const { setItem } = localStorage;
+  localStorage.setItem = (k, v) => (v.length > 40 ? lanza() : setItem(k, v)); // la prueba corta entra; el progreso no
+  const t = pestana();
+  completa(t, 'datos');
+  assert.match(promesa(t), /no deja guardar el progreso/);
+  localStorage.setItem = setItem;
+  completa(t, 'zona');
+  assert.match(promesa(t), /el progreso se guarda en este navegador/);
+});
+
+it('un progreso guardado con otra forma no deja la página sin abrir', () => {
+  for (const s of ['{"version":3}', '{"version":3,"completed":null,"active":null}', '{"version":3,"completed":{"a":1}}', 'null', '{']) {
+    localStorage.setItem('enso-tour', s);
+    assert.deepEqual(marcados(pestana()), [], s);
+  }
+});
+
 it('el paso «Su lugar» promete recordarlo solo donde se puede', () => {
   const paso = TOURS.flatMap((t) => t.steps).find((s) => s.target === '#mine-slot');
   const dice = () => (typeof paso.text === 'function' ? paso.text(null) : paso.text);
