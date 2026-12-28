@@ -4,6 +4,7 @@
 import { TIPOS } from './tablero-campos.js';
 import { vistaConfig } from './tablero-config.js';
 import { vistaTipo } from './tablero-lista.js';
+import { salida } from './salida.js';
 import { api, h, muestraCuenta, pon } from './tablero-piezas.js';
 
 const $ = (id) => document.getElementById(id);
@@ -118,23 +119,34 @@ async function ingresar(ev) {
     $('t-ingreso-error').textContent = e.message;
     return;
   }
+  salir.entro();
   $('t-clave').value = '';
   await entra(me).catch(falla);
 }
 
-async function salir() {
-  await api('logout', {}).catch(() => {});
-  limpia();
-  di('');
-  verIngreso('Salió. Nada de lo que cargó queda en este equipo.');
-}
+let quien = null;
+const salir = salida({
+  sesion: 'tablero',
+  // La cuenta va con el pedido aunque ya no se vea: si en este navegador entró otra, esa sesión no se cierra.
+  pide: (signal) => { muestraCuenta(quien); return api('logout', {}, signal).finally(() => muestraCuenta(cx.me?.usuario ?? null)); },
+  tapa(motivo) {
+    quien = cx.me?.usuario ?? quien;
+    limpia();
+    di('');
+    verIngreso(motivo);
+    return $('t-motivo');
+  },
+});
 
 $('t-ingreso-form').addEventListener('submit', ingresar);
-$('t-salir').addEventListener('click', salir);
+$('t-salir').addEventListener('click', salir.sale);
 // El detalle de un historial no queda en la página al cerrarlo.
 $('t-dialogo').addEventListener('close', () => pon($('t-dialogo')));
 
-api('me').then(entra).catch((e) => {
-  verIngreso();
-  if (e.status !== 401) $('t-ingreso-error').textContent = e.message;
-});
+if (salir.pendiente()) salir.sale();
+else {
+  api('me').then(entra).catch((e) => {
+    verIngreso();
+    if (e.status !== 401) $('t-ingreso-error').textContent = e.message;
+  });
+}

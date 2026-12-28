@@ -5,7 +5,7 @@
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
 
 import {
-  camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
+  camposEditables, conSuprimidos, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
 } from '../../public/admin/tablero-campos.js';
 import { aRegistro, esDemo, horaValida, leerVigentes, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
@@ -68,7 +68,9 @@ function fallasDeFila(tipo, r, ctx) {
 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
-  const registro = ajustarCorte(fila?.registro);
+  // Una pestaña abierta desde antes, o un guion viejo, no manda `suprimidos`: se lee como lo ya guardado.
+  const enviado = tipo === 'salud_personal' ? conSuprimidos(fila?.registro) : fila?.registro;
+  const registro = ajustarCorte(enviado);
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));

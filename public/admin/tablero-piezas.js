@@ -28,11 +28,11 @@ function cabeceras(ruta, body) {
 }
 
 /** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
-export async function api(ruta, body) {
+export async function api(ruta, body, signal) {
   let r;
   try {
     r = await fetch(new URL(ruta, API), {
-      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
+      method: body === undefined ? 'GET' : 'POST', signal, credentials: 'same-origin', cache: 'no-store',
       headers: cabeceras(ruta, body), body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -104,7 +104,7 @@ const MUESTRA = {
 
 /** El valor como lo leería la persona. Un total suprimido dice «menos de 5», nunca vacío ni cero. */
 export function mostrar(c, v, registro = {}) {
-  if (v === null || v === undefined) return c.suprime && registro.suprimido ? 'menos de 5' : 'No se sabe';
+  if (v === null || v === undefined) return c.suprime && registro.suprimidos?.includes(c.id) ? 'menos de 5' : 'No se sabe';
   if (v === '') return '—';
   return MUESTRA[c.tipo] ? MUESTRA[c.tipo](c, v) : String(v);
 }
