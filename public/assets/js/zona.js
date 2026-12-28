@@ -29,7 +29,7 @@ import { opcional, pedido, espera } from './lib/archivo.js';
 import { sinMapaHoy } from './lib/zones.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { distritosEn } from './lib/limites.js';
-import { placeLabels, matchPlace, frase, listaOpciones } from './lib/lugares.js';
+import { placeLabels, matchPlace, frase, listaOpciones, alSalir } from './lib/lugares.js';
 import { aLaVista, sube } from './lib/a-la-vista.js';
 import { SIN_NIVEL, POR_SABER, donde, nombraA, touches, levelHere, reach, etiqueta, vigencia, finDeHoy, desdeCuando, quePide } from './lib/aviso-lugar.js';
 import { tituloYDatos } from './lib/enlaces.js';
@@ -639,7 +639,6 @@ const HISTORIA = 'assets/historico/eventos.json';
 const HOY_MS = 3000;
 /** Con el teclado, una lista cerrada cambia con cada letra: «pi» abría Pasco antes de llegar a Piura. */
 const LISTA_MS = 400;
-const PAUSA_MS = 250;
 const REPASO_MS = 60000;
 const TODOS = { dep: 'Elija…', prov: 'Todo el departamento', dist: 'Toda la provincia' };
 const GEO_ERR = { 1: 'No dio permiso para usar su ubicación. Puede escribir el nombre o elegirlo en las listas.', 2: 'Su dispositivo no pudo determinar la ubicación. Escriba el nombre o elíjalo en las listas.', 3: 'La ubicación tardó demasiado. Inténtelo de nuevo o escriba el nombre.' };
@@ -823,7 +822,7 @@ class Zona {
    * página volvía arriba y el foco se perdía. ``va``: lleva la página y el foco al lugar (el buscador, una opción); las
    * listas no, porque la persona sigue en ellas. */
   elige(code, va = true, nota = '') {
-    clearTimeout(this.tras);
+    this.noBusques?.();
     if (!pushRoute('zona', code && `area=${code}`)) return; // la persona ya se fue a otra pestaña
     Object.assign(this, { nota, aviso: '', pendiente: '', escribe: false });
     if (this.p.D === null) Object.assign(this, { p: { ...this.p, D: undefined }, bajando: null }); // no llegó: otro intento
@@ -849,7 +848,7 @@ class Zona {
   }
 
   busca(texto) {
-    clearTimeout(this.tras);
+    this.noBusques?.();
     this.escribe = false;
     if (!this.labels) { this.pendiente = texto; this.responde(`Buscando «${texto.trim().slice(0, 60)}»: la lista de lugares aún está llegando.`); return; }
     const m = matchPlace(this.labels, texto);
@@ -883,7 +882,7 @@ class Zona {
     if (k === 'dep') this.lista('prov', dep.value, '');
     if (k !== 'dist') this.lista('dist', prov.value, '');
     clearTimeout(this.reloj);
-    clearTimeout(this.tras);
+    this.noBusques?.();
     this.reloj = setTimeout(() => this.abreLista(), LISTA_MS);
   }
 
@@ -898,7 +897,7 @@ class Zona {
   /** La posición se usa aquí y se descarta; nunca se envía ni se guarda. */
   ubica() {
     if (this.geo.disabled) return;
-    clearTimeout(this.tras);
+    this.noBusques?.();
     this.geo.disabled = true;
     this.responde('Buscando su ubicación…');
     const fin = (f) => (x) => { this.geo.disabled = false; if (this.viva()) f(x); };
@@ -922,12 +921,7 @@ class Zona {
     this.q.addEventListener('input', () => { this.escribe = true; this.buscado = null; });
     // Enter busca siempre, también lo mismo otra vez; «change» sirve a quien toma una opción o pasa a otro campo.
     this.q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); busca(); } });
-    // Con una pausa y solo si no pasó a otro control: la respuesta empuja hacia abajo el botón que la persona está tocando.
-    const pasoAOtro = () => this.ficha.contains(document.activeElement) && document.activeElement !== this.q;
-    this.q.addEventListener('change', () => {
-      clearTimeout(this.tras);
-      if (this.q.value.trim() && this.q.value !== this.buscado) this.tras = setTimeout(() => { if (this.viva() && !pasoAOtro()) busca(); }, PAUSA_MS);
-    });
+    this.noBusques = alSalir(this.q, this.ficha, () => { if (this.viva() && this.q.value.trim() && this.q.value !== this.buscado) busca(); });
     for (const [k, el] of Object.entries(this.sel)) {
       el.addEventListener('change', () => this.cambioLista(k));
       el.addEventListener('blur', () => { if (this.reloj) this.abreLista(); });
