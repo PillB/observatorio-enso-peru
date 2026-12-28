@@ -201,6 +201,10 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     expect(p.locator("#zn-rie-src")).to_be_visible(timeout=20000)
     if modo == "corta":
         expect(p.locator("#zn-historia-no")).to_contain_text("No llegó la historia de desastres", timeout=20000)
+        expect(p.locator("#data-retry")).to_be_visible()  # la página manda a tocar «Reintentar»: tiene que estar
+        p.unroute(HISTORIA)
+        p.click("#data-retry")
+        expect(p.locator("#zn-historia-no")).to_have_count(0, timeout=20000)
     else:
         expect(p.locator("#zn-historia-leyendo")).to_be_visible()
     p.select_option("#zn-dep", "14")
@@ -210,6 +214,17 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     expect(p.locator("#zn-nivel")).to_be_visible()
     ocultos = p.locator("[hidden]").evaluate_all("l => l.filter(e => e.getClientRects().length).map(e => e.id || e.className)")
     assert not ocultos, f"con el atributo hidden y a la vista: {ocultos}"
+
+
+def test_sin_el_detalle_por_manzana_se_dice_y_se_puede_reintentar(abre):
+    p = abre()
+    manzanas = "**/assets/capas/manzanas-riesgo.json"
+    p.route(manzanas, lambda r: r.abort())
+    _zona(p, "200104")
+    expect(p.locator("#zn-mz-none")).to_contain_text("No llegó el detalle por manzana", timeout=20000)
+    p.unroute(manzanas)
+    p.click("#data-retry")
+    expect(p.locator("#zn-mz")).to_be_visible(timeout=20000)
 
 
 def test_un_navegador_sin_ubicacion_no_ofrece_un_boton_que_no_hace_nada(abre):

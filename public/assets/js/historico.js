@@ -20,6 +20,7 @@ import { holdBelow, keepFolds, keepingPlace } from './lib/redibujo.js';
 import { placeLabels, matchPlace, frase, listaOpciones, alSalir } from './lib/lugares.js';
 import { aLaVista } from './lib/a-la-vista.js';
 import { ab, abReady } from './ab.js';
+import { archivo } from './lib/archivo.js';
 import { SITE } from './content.js';
 
 const BASE = 'assets/historico/';
@@ -34,11 +35,15 @@ async function getJSON(path) {
   return r.json();
 }
 
+// El catálogo pasa por lib/archivo.js: plazo, segundo intento y, si no llega, la franja de arriba con «Reintentar». Un mapa
+// que llega con otra forma cuenta como que no llegó.
+const conForma = (clave) => (m) => { if (!m[clave]) throw new Error('Memoria: un mapa llegó con otra forma'); return m; };
+const mapaConDistritos = conForma('districts'), peruConDepartamentos = conForma('departments');
+
 export async function loadAll() {
   if (!CACHE) {
-    CACHE = Promise.all([getJSON(`${BASE}eventos.json`), getJSON(`${BASE}resumen.json`), getJSON(`${BASE}mapa.json`), getJSON('assets/peru-map.json')])
+    CACHE = Promise.all([archivo(`${BASE}eventos.json`), archivo(`${BASE}resumen.json`), archivo(`${BASE}mapa.json`, mapaConDistritos), archivo('assets/peru-map.json', peruConDepartamentos)])
       .then(([ev, sum, map, peru]) => {
-        if (!map.districts || !peru.departments) throw new Error('Memoria: un mapa llegó con otra forma');
         const recs = M.decode(ev);
         const attrs = new Map(Object.entries(sum.atributos.distritos));
         return {

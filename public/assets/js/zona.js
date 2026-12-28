@@ -21,7 +21,7 @@ import { PHONES } from './content.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
-import { blocks } from './historico-detalle.js';
+import { blocksOrFail } from './historico-detalle.js';
 import { phaseOf } from './alertmap.js';
 import { faltaPorLectura, motivoDe } from './avisos-hoy.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
@@ -382,7 +382,10 @@ const nombreDe = (a, code, now) => etiqueta(a, code, now, true)?.label.replace(/
 /** Lo que pide cada nivel que hay en el lugar, del más alto al más bajo, y con qué otras palabras lo dice su fuente:
  * «Nivel 4» y «Umbral rojo» no le decían a nadie qué hacer. La pauta de lluvias dice lo mismo que la de otros peligros y
  * algo más: si en un nivel hay de los dos, va esa. */
-function pautas(list, code, now) {
+/** Desde cuándo rige aquí el nivel ``rank``, o '' si alguno de los avisos ya lo tiene hoy. ``hoy``: el nivel más alto de hoy. */
+const desdeCuandoRige = (list, rank, hoy, code, now) => (rank === POR_SABER || rank <= hoy ? ''
+  : list.filter((a) => reach(a, code, now) === rank).map((a) => desdeCuando(a, code, now)).find(Boolean) || '');
+function pautas(list, code, now, hoy) {
   const by = new Map();
   for (const a of list) {
     const rank = reach(a, code, now), texto = quePide(rank, motivoDe({ ...a, title: a.title || '', hazards: a.hazards || [] }));
@@ -391,18 +394,18 @@ function pautas(list, code, now) {
     if (rank !== POR_SABER) x.nombres.add(nombreDe(a, code, now));
     by.set(rank, { ...x, texto: texto.length > x.texto.length ? texto : x.texto });
   }
-  return [...by.values()].sort((x, y) => y.rank - x.rank);
+  return [...by.values()].sort((x, y) => y.rank - x.rank).map((x) => ({ ...x, desde: desdeCuandoRige(list, x.rank, hoy, code, now) }));
 }
-function pauta({ rank, nombres, texto }) {
+function pauta({ rank, nombres, texto, desde }) {
   if (rank === POR_SABER) return html`<strong>Un aviso con el nivel sin leer:</strong> ${texto}`;
   const otros = [...nombres].filter((n) => n && n.toLowerCase() !== COLOR[rank]);
-  return html`<strong>Qué pide el nivel ${COLOR[rank]}</strong>${otros.length ? ` (aquí también dice ${joinEs(otros.map((n) => `«${n}»`))})` : ''}<strong>:</strong> ${texto}`;
+  return html`<strong>Qué pide el nivel ${COLOR[rank]}${desde ? `, desde ${desde}` : ''}</strong>${otros.length ? ` (aquí también dice ${joinEs(otros.map((n) => `«${n}»`))})` : ''}<strong>:</strong> ${texto}`;
 }
 const LLAME = html`Si hay peligro ahora, llame al ${PHONES.slice(0, 2).map(([n, quien], i) => html`${i ? ' o al ' : ''}<a href="tel:${n}">${n}</a> (${quien})`)}.`;
 /** Lo que pide el nivel más alto va antes de la lista; lo de los demás niveles, después. */
 const pideArriba = ([top]) => (top ? html`<p class="zn-pide" id="zn-pide">${pauta(top)}${top.rank === ROJO ? html` ${LLAME}` : ''}</p>` : '');
 const pideAbajo = ([top, ...mas]) => (top ? html`${mas.length ? html`<h3 class="zn-sub">Qué piden los demás niveles</h3><ul id="zn-pide-mas">${mas.map((x) => html`<li>${pauta(x)}</li>`)}</ul>` : ''}
-    <p class="muted small">Son pautas generales del INDECI ante lluvias intensas. Manda siempre lo que diga su autoridad local.</p>` : '');
+    <p class="muted small">Son pautas generales basadas en las recomendaciones del INDECI. Manda siempre lo que diga su autoridad local.</p>` : '');
 
 const lista = (titulo, list, code, now) => (list.length ? html`<h3 class="zn-sub">${titulo}</h3>${alertList(list, code, now)}` : '');
 /** Los avisos del mismo departamento que no son para este lugar: dicen por qué el mapa está en rojo y aquí no. */
@@ -418,7 +421,7 @@ export function alertsCard(feed, now, code, porLectura = faltaPorLectura) {
   if (feed === undefined) return html`<p class="muted" id="zn-avisos-leyendo">Leyendo los avisos oficiales de hoy…</p>`;
   const items = itemsDe(feed);
   if (!items) return html`<div class="notice notice-alert" id="zn-avisos-no">${raw(ICON.octagon)}<p><strong>No se pudieron leer los avisos oficiales.</strong> Puede haber avisos para este lugar que aquí no se ven: mírelos en el ${DONDE_MIRAR}, o vuelva a cargar la página.</p></div>`;
-  const falta = porLectura(feed, now), s = placeSummary(items, code, now), P = pautas(s.todos, code, now);
+  const falta = porLectura(feed, now), s = placeSummary(items, code, now), P = pautas(s.todos, code, now, s.hoy ? etiqueta(s.hoy, code, now).rank : 0);
   return html`<p id="zn-nivel">${lineaHoy(s, falta, code, now)}</p>
     ${falta.length ? html`<p id="zn-avisos-falta">${puedeFaltar(falta)}</p>` : ''}${pideArriba(P)}
     ${lista('Vigentes ahora', s.lista.now, code, now)}${lista('Próximos', s.lista.soon, code, now)}
@@ -521,7 +524,7 @@ function riskCard(S, K, area) {
 
 /** Preguntas que la página debe responder sin que nadie la explique: qué es, de cuándo es y qué no dice. */
 export const FAQ = [
-  ['¿Esto es una alerta?', 'No. El observatorio no emite alertas ni recomendaciones de emergencia. Los avisos de la sección «Hoy» son los que publican el SENAMHI, el INDECI y otras instituciones, con el nivel que dio cada una y un enlace al original.'],
+  ['¿Esto es una alerta?', 'No. El observatorio no emite alertas ni recomendaciones propias: junto a un nivel repite pautas generales basadas en las del INDECI. Los avisos de la sección «Hoy» son los que publican el SENAMHI, el INDECI y otras instituciones, con el nivel que dio cada una y un enlace al original.'],
   ['¿De cuándo son los datos?', 'Cada bloque dice su fecha. La frecuencia de daños usa las temporadas 1970-71 a 2014-15 de DesInventar; los registros llegan hasta el último que figura arriba. Los avisos son los que las instituciones habían publicado en la última actualización del sitio y siguen vigentes; lo emitido después aún no está aquí. El riesgo esperado es el escenario del CENEPRED vigente hoy, con su periodo en el título y su mes de elaboración en la fuente: el observatorio consulta el SIGRID cada día y cambia de escenario cuando el CENEPRED publica uno nuevo. El panel «¿Qué tan recientes son estos datos?» dice si está al día.'],
   ['¿Por qué hay dos niveles de riesgo?', 'Porque el CENEPRED evalúa por separado los movimientos en masa (huaycos y deslizamientos) y las inundaciones, y un distrito puede estar bajo en uno y muy alto en el otro. La página muestra siempre los dos y nombra el más alto; no los combina en un nivel propio.'],
   ['¿Qué cuenta como persona o vivienda en el riesgo esperado?', 'Las que el CENEPRED ubica en las áreas de mayor susceptibilidad del distrito, no todo el distrito. Por eso un distrito puede tener un nivel alto y cero viviendas: el nivel también pesa la vulnerabilidad. En el detalle por manzana son las personas y viviendas del censo 2017.'],
@@ -716,7 +719,7 @@ class Zona {
   /** La historia pesa 1,1 MB: se pide cuando hay un lugar elegido, y después de lo de hoy. */
   historia() {
     if (!this.area) return null;
-    this.bajando ||= this.trasHoy.then(() => (this.viva() ? this.pide({ D: loadAll, K: blocks }) : null));
+    this.bajando ||= this.trasHoy.then(() => (this.viva() ? this.pide({ D: loadAll, K: blocksOrFail }) : null));
     return this.bajando;
   }
 
@@ -960,14 +963,52 @@ class Zona {
 
 /** Lo de hoy en una frase corta, para la línea que se anuncia: la cuenta y el nivel más alto (``rank``, el color de su
  * borde), o que no se sabe. */
-function hoyEnBreve(feed, code, now, porLectura) {
+export function hoyEnBreve(feed, code, now, porLectura) {
   if (feed === undefined) return { texto: 'Leyendo los avisos oficiales de hoy…', rank: '' };
   const items = itemsDe(feed);
   if (!items) return { texto: 'No se pudieron leer los avisos oficiales.', rank: '' };
   const s = placeSummary(items, code, now), duda = porLectura(feed, now).length ? ' Puede faltar alguno.' : '';
-  if (!s.n) return { texto: duda ? 'No sabemos si hay avisos oficiales para este lugar.' : 'Ninguna fuente oficial tiene un aviso para este lugar.', rank: '' };
-  const l = [s.hoy, s.luego, s.quiza].filter(Boolean).map((a) => etiqueta(a, code, now, a !== s.hoy))[0];
-  return { texto: `${s.text}${l ? ` Nivel más alto${s.hoy ? ' hoy' : ''}: ${l.label}.` : ''}${duda}`, rank: l ? l.rank : '' };
+  return s.n ? enBreveCon(s, duda, code, now) : enBreveSin(s, duda);
+}
+
+/** Sin avisos que toquen el lugar: que no haya, que no se sepa, o que haya alguno sin lugares. */
+function enBreveSin({ sinLugar }, duda) {
+  const n = sinLugar.length;
+  if (n) return { texto: `${n === 1 ? 'Un aviso oficial no dice' : `${n} avisos oficiales no dicen`} en qué lugares: no sabemos si llega aquí.${duda}`, rank: '' };
+  return { texto: duda ? 'No sabemos si hay avisos oficiales para este lugar.' : NINGUNA, rank: '' };
+}
+
+/** El nivel que un aviso tiene en el lugar, o null si no hay aviso. */
+const nivelEn = (a, code, now, despues) => (a ? etiqueta(a, code, now, despues) : null);
+
+/** El que viene, solo si sube sobre el de hoy, con desde cuándo. */
+function fraseLuego(a, hoy, luego, code, now) {
+  if (!luego) return '';
+  const desde = desdeCuando(a, code, now);
+  return `${hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${luego.label}${desde ? `, desde ${desde}` : ''}.`;
+}
+
+/** Lo que queda sin saber: un nivel que no se leyó o un aviso que no dice lugares. */
+const porSaber = ({ unread, sinLugar }) => [unread ? 'Hay avisos con un nivel que no se pudo leer: puede ser más alto.' : '',
+  sinLugar.length ? 'Hay avisos que no dicen en qué lugares.' : ''];
+
+/** El color del borde: el del nivel más alto, y ninguno si queda algo sin saber. */
+function colorDe(dudas, niveles) {
+  const rangos = niveles.filter(Boolean).map((l) => l.rank);
+  return dudas.some(Boolean) || !rangos.length ? '' : Math.max(...rangos);
+}
+
+/** El nivel de hoy y todo lo que puede ser más alto: el que viene, el que no dice si llega, el que no se pudo leer y el que
+ * no dice lugares. */
+function enBreveCon(s, duda, code, now) {
+  const hoy = nivelEn(s.hoy, code, now);
+  const luego = nivelEn(s.luego, code, now, true);
+  const sube = luego && luego.rank > (hoy?.rank ?? 0) ? luego : null;
+  const quiza = nivelEn(s.quiza, code, now);
+  const dudas = porSaber(s);
+  const partes = [s.text, hoy && `Nivel más alto hoy: ${hoy.label}.`, fraseLuego(s.luego, hoy, sube, code, now),
+    quiza && `Otro, que no dice si llega aquí: ${quiza.label}.`, ...dudas];
+  return { texto: `${partes.filter(Boolean).join(' ')}${duda}`, rank: colorDe(dudas, [hoy, sube, quiza]) };
 }
 
 let ACTUAL = null; // la página montada
