@@ -109,9 +109,9 @@ class Camara:
     def copia(self, pantalla: dict) -> dict:
         por_vista = {v: self.una(v, pantalla) for v in VISTAS}
         una, otra = por_vista.values()
-        if una["html"] != otra["html"]:
-            raise SystemExit(f"{pantalla['id']}: el HTML cambia con el ancho; hacen falta dos copias y el mapa guarda una.")
-        return {"html": una["html"], "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
+        # Casi todas cambian solo de estilo con el ancho. «Cómo amaneció» también cambia de orden: ahí va una copia por ancho.
+        propia = {} if una["html"] == otra["html"] else {"telefono": otra["html"]}
+        return {"html": una["html"], **propia, "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
 
     def temas(self) -> dict:
         """Los temas de «Detalle» y las vistas públicas, como los declara el código: el mapa no lleva una lista aparte."""

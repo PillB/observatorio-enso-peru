@@ -1,0 +1,152 @@
+# La vista de cada persona
+
+Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Afuera» tenga más
+información, y que cada persona elija los temas y el orden de las secciones.
+
+## Qué se puede hacer
+
+| Dónde | Qué | Cómo |
+|---|---|---|
+| Las dos pantallas | Plegar una sección a un lado: «No cuadra», «Adentro», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
+| Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
+| «Cómo amaneció» | Ordenar y quitar temas de «Afuera» y bloques de «Adentro» | «Personalizar» |
+
+Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
+ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
+
+**Lo que se gana al plegar.** Con «No cuadra» plegada, a 1366 × 768 «Afuera» pasa de 467 a 790 px. En ese ancho cada fila
+agrega lo que antes pedía abrir su detalle: los otros niveles y sus lugares, dónde es más alta la cifra, las otras cifras del
+tema y, si no son los de la fila, quién lo dice y de cuándo es. La tira de «No cuadra» sigue diciendo cuántos casos hay y de
+quién son. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la de «Riesgo» lleva una línea por
+cada peligro con nivel, venga del modelo que venga, y dice si a un modelo le faltan días o no llegó. En «Lo que viene» se gana ancho, no filas (T184).
+
+**Lo que no se puede perder de vista.** Un tema en rojo o naranja, uno que lo estaba cuando su fuente calló, un peligro sin
+dato, los muertos y desaparecidos, el estado de El Niño, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
+nivel; el que solo trae un conteo, no (T180). Al pie de la sección
+se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
+
+**Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
+completa. Ningún dato se pide, se borra ni se envía.
+
+## Cómo está hecho
+
+| Archivo | Qué decide |
+|---|---|
+| `preferencias.js` | Qué se guarda, cómo se revisa al leerlo y cómo se mueve algo de lugar |
+| `disposicion.js` | Qué no se puede quitar, qué vuelve, y en qué orden queda |
+| `masdatos.js` | Qué agrega una fila cuando sobra ancho |
+| `paneles.js` | Los paneles, las tiras y la línea de lo quitado |
+| `personalizar.js` | La ventana y el estado de la vista durante la visita |
+
+En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"temas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"temas":{"salud":0}}}`.
+El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
+empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra todo
+y se dice.
+
+**Para agregar un tema** no hay que tocar estas reglas: entra detrás de su vecino. Si trae un estado oficial sin color, va en
+`FIJOS`; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
+puede plegar, también en `SE_PLIEGAN`, con su resumen: lo que no se puede dejar de saber con ella cerrada, y qué dice sin datos.
+
+**Si «Afuera» pasa a venir por grupos** (crisis, riesgo, lo demás), como propone el PR 293: se probó con esa versión, a
+1366 × 768. Plegar, quitar y ordenar secciones funcionan igual, y una crisis no se puede quitar aunque sea un conteo. El orden
+propio de los temas vale dentro de cada grupo y nivel, pero `delGrupo` vuelve a ordenar por hora al dibujar: al unirlas, ese
+último orden va antes de `personaliza` y no después.
+
+## Qué dicen las normas y cómo lo hacen otros
+
+| Fuente | Qué dice | Qué se hizo |
+|---|---|---|
+| [NUREG-0700, rev. 3](https://www.nrc.gov/docs/ML2016/ML20162A214.pdf), de la NRC, para salas de control nucleares: 2.5.5 | Lo que se suprime por un rato se rotula, se avisa si cambia algo importante en ello y se devuelve rápido | «Fuera de su vista», con la cifra de hoy, y «Mostrar todo». Que vuelva solo es una regla nuestra, más estricta |
+| La misma, 2.8-3 y 2.8-6 a 2.8-8 | Acomodar la pantalla ayuda, con opciones contadas, regreso fácil a la de fábrica y sin tocar colores ni rótulos | Plegar, ordenar y quitar, nada más; «Volver a la vista original» |
+| La misma, 4.2.8-1 y 4.2.8-2; en contra, 4.2.7-1 | En una lista, la mayor prioridad va primero. Pero lo que está siempre en el mismo sitio se halla más rápido | Lo rojo y lo naranja arriba; lo demás no cambia de lugar solo. T172 |
+| [FAA HF-STD-001B](https://hf.tc.faa.gov/publications/2016-12-human-factors-design-standard/full_text.pdf), 5.3.2.2.7 a 5.3.2.2.9 | En una pantalla de grupo no se borra lo crítico, y lo que interesa a una sola persona va en otra | El Modo sala y el papel no siguen la vista de nadie. T173 |
+| [WCAG 2.2, movimientos de arrastre](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements) y [mensajes de estado](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) | Nada puede pedir arrastrar, y un cambio se anuncia sin mover el foco | Flechas, y un aviso hablado cuando la persona deja de tocar |
+| [CSS Flexbox](https://www.w3.org/TR/css-flexbox-1/) | `order` cambia lo que se ve y no lo que lee el teclado ni el lector de pantalla | El orden va en la página |
+| [Guía de Chrome para arrastrar y ordenar](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/drag-and-drop) | Botones para subir y bajar, y medio segundo antes de anunciar | Así se hizo |
+| [Findlater y McGrenere, 2004](https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf) | En una prueba con 27 personas no convino que el menú se reordenara solo según el uso | La página no aprende del uso ni mueve nada por eso |
+| [NN/g, personalización](https://www.nngroup.com/articles/customization/) | Pocos personalizan: la vista de fábrica tiene que servir sola | La de siempre no cambió |
+| [WebKit](https://webkit.org/tracking-prevention/) | Safari borra lo guardado por la página si pasan 7 días de uso sin tocarla | T170 |
+
+No se halló una norma peruana sobre pantallas que cada persona acomoda. Las de arriba son de salas de control, no de tableros
+web: se usan por analogía.
+
+## Decision red team
+
+Las compensaciones (`T170` a `T184`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
+
+**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
+callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
+una columna más en cada fila, que entró en los 44 casos medidos con días inventados. Con los datos del 24 de diciembre no entró
+(849 de 768 px): se le puso un tope de letras, y ahora entra.
+
+1. Repite lo que la fila ya dice, o le pone al lado una cifra de otra cosa. Fixed: la fila dice qué cifra dio y de ahí salen los
+   lugares, «si hay más lugares de los que la fila nombra…», ««Donde más» es de la misma cifra que da la fila…».
+2. En un mal día no entra. Fixed: seis órdenes, cuatro pliegues, dos tamaños y dos letras, `test_un_mal_dia_cabe_en_los_seis_ordenes_y_con_cada_pliegue`,
+   y el día archivado, `test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado` y
+   `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene`. En ventanas de menos de 720 px de alto, Trade-off T175.
+3. En la ventana real de una portátil no había tres columnas. Fixed: `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas`.
+4. La cifra de un modelo o de otra institución se lee como un aviso de la fila. Fixed: se rotula, nunca pinta y lleva su fuente y
+   su fecha, `test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente`.
+5. Quien no pliega no sabe que esa información existe. Trade-off T177.
+6. Plegar «Riesgo» esconde un río o un deslizamiento en rojo, o que a su modelo le falta algo. Fixed: la tira sale de lo que llegó y
+   no de una lista, «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla`
+   y «con días que el modelo no trajo…». De las señales queda el nombre: Trade-off T183.
+
+**2. Qué se puede quitar.** Alternativas: todo, con una advertencia (nadie lee la misma advertencia cada mañana) o nada en
+amarillo o más (con lluvias casi todo está en amarillo, y no se podría quitar nada). Elegida: se quita lo que hoy no es alerta, y
+vuelve si empeora.
+
+1. Sube a naranja y nadie lo ve. Fixed: `test_un_tema_quitado_vuelve_solo_cuando_sube_a_naranja_y_no_se_va_si_la_fuente_calla`.
+2. La fuente calla justo entonces. Fixed: la misma prueba. Al recargar esa memoria se pierde: Trade-off T176.
+3. Un aviso que ya terminó lo mantiene a la vista para siempre. Fixed: «un aviso rojo que llegó a su término ya no es una alerta».
+   Al revés, un estado oficial sin color empeora y no vuelve. Fixed: `test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar`.
+4. Se quitó hace un mes y ya nadie se acuerda. Trade-off T171; la línea del pie lo dice cada día con su cifra.
+5. Alguien manda una captura y quien la recibe cree que es todo. Fixed: la cabecera dice «Vista personal: 1 quitado».
+6. Un grupo o nivel que este código no conoce. Fixed: no se puede quitar, «un grupo que este código no conoce».
+
+**3. El orden propio frente al rojo.** Alternativas: el orden de la persona siempre (un rojo podía quedar décimo) o solo la
+gravedad (el orden no serviría). Elegida: rojo, naranja y después el orden de la persona.
+
+1. En un día normal, la pantalla de siempre cambia sin que nadie lo pida. Fixed: sin orden guardado no se mueve nada, «lo guardado vuelve igual…».
+2. Un tema cambia de lugar solo. Trade-off T172: solo al subir o bajar de naranja o rojo.
+3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Afuera» viene por grupos…».
+4. Una combinación que nadie pensó pierde un tema. Fixed: 3 000 días y vistas al azar, «con 3 000 días y vistas al azar…».
+5. Lo que se ve y lo que lee el teclado van en distinto orden. Fixed: `test_apiladas_se_leen_en_el_orden_en_que_se_ven`.
+
+**4. Dónde se guarda.** Alternativas: en la cuenta (necesita una tabla y un permiso nuevos en el servidor; es el mejor segundo
+paso) o en la dirección de la página (se copia sin querer al compartirla). Elegida: en el navegador.
+
+1. En otro equipo no está. Trade-off T170.
+2. En un equipo compartido la encuentra otra persona. Trade-off T170; la cabecera lo dice y se borra con un botón.
+3. El navegador no deja guardar. Fixed: funciona durante la visita y se dice, `test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice`.
+4. Dos pestañas se pisan. Fixed: `test_un_cambio_parte_de_lo_guardado_aunque_el_aviso_de_la_otra_pestana_no_haya_llegado` y, para lo que
+   el tablero anota solo, `test_cuando_un_dato_se_calma_no_se_pisa_lo_que_cambio_otra_pestana`. Una que quedó atrás no deshace con
+   su dato viejo lo que se quitó en otra: «una pestaña que quedó atrás, con un verde de hace horas…».
+5. Alguien escribe ahí código o basura. Fixed: solo pasan identificadores cortos, «lo guardado no se entiende…».
+6. Al salir queda algo interno. Fixed: lo guardado no lleva cifras, nombres ni lugares, la ventana se vacía al cerrarla,
+   `test_al_terminar_la_sesion_la_ventana_no_deja_nada_de_adentro`, y en la memoria no queda nada, «al salir no queda en la memoria…».
+
+**5. Con qué se ordena.** Alternativas: arrastrar (no sirve con teclado ni con un dedo que tiembla, y pide una biblioteca) o
+escribir un número de lugar. Elegida: flechas, con «Llevar al inicio» en las listas largas.
+
+1. Cinco toques son cinco avisos hablados. Fixed: solo se dice el último, `test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar`.
+2. Al llegar al borde el botón se apaga y se pierde el foco. Fixed: la misma prueba.
+3. El cambio de cada minuto borra lo que se está haciendo. Fixed: `test_con_la_ventana_abierta_el_cambio_de_cada_minuto_no_la_molesta`.
+4. En un teléfono los botones quedan chicos. Fixed: 44 px, `test_apiladas_se_leen_en_el_orden_en_que_se_ven`.
+5. El motivo por el que algo sigue a la vista tapa su nombre y su casilla. Fixed: `test_en_la_ventana_el_motivo_no_tapa_ni_el_nombre_ni_la_casilla`.
+6. Con un lector de pantalla real no se probó. Gap: axe pasa y los nombres se revisaron a mano; falta una persona que lo use.
+
+## Qué pediría un equipo exigente, y qué falta
+
+| Qué | Cómo está |
+|---|---|
+| Que la regla de seguridad se cumpla siempre y no solo en los ejemplos | Hecho: 3 000 días y vistas al azar, con semilla fija |
+| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban y la tercera, 13 más; ya tienen la suya |
+| Que se pruebe con datos de verdad | Hecho con un día, el 24 de diciembre, y los modelos del SENAMHI de esa semana, con ríos y deslizamientos en rojo. Falta un día tranquilo |
+| Que lo revise alguien que no lo escribió | Hecho tres veces, con cinco sesiones separadas cada una: tres vetos, después dos y después ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
+| Que se mire el error y no solo el promedio | Hecho: se buscó el mismo error en el resto del sitio y aparecieron 15 |
+| La menor cantidad de piezas | Hecho: sin servidor, sin bibliotecas y sin pedidos nuevos |
+| Que lo prueben quienes lo van a usar | Falta. Con cinco personas una mañana basta para saber si encuentran «Personalizar» y qué pliegan |
+| Saber si se usa | Falta, y a propósito: no se mide a nadie sin que el propietario lo decida |
+| Que la vista siga a la persona | Falta: guardarla en la cuenta, T170 |

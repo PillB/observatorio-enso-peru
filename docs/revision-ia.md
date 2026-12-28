@@ -112,7 +112,8 @@ un solo autor, desde una rama o desde un fork.
 el 24 de diciembre revisó 50 de los 104 PR de PillB y su límite de uso lo detuvo en otros 48, la última vez el 14 de
 diciembre. No revisó el primer PR de Mirloct. Su política de repositorio *All PRs* debería incluirlo; no deja elegir
 autores, así que también revisa los de Dependabot. Escribe casi siempre en inglés, revisa al abrir el PR y lee
-`AGENTS.md`, que este repositorio no tiene.
+`AGENTS.md`. Ese archivo existe desde el 28 de diciembre y solo manda a leer `AGENT.md`: por qué, en
+[las rondas](ROUNDS.md) de ese día.
 
 Ningún estudio independiente señala un mejor revisor: los resultados cambian según quién mide. Lo que sigue se midió en
 este repositorio.

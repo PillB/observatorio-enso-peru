@@ -210,6 +210,15 @@ def test_todo_lugar_se_puede_tocar_en_su_pantalla(abre):
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ancho, primera", [(1366, "afuera"), (390, "nocuadra")])
+def test_cada_copia_lleva_el_orden_de_su_ancho(abre, ancho, primera):
+    """En el teléfono «No cuadra» va antes que «Afuera» en la página, no solo a la vista."""
+    p = abre("#/lugar/amanecio", viewport={"width": ancho, "height": 844})
+    _listo(p, "amanecio")
+    assert p.evaluate("document.querySelector('.lienzo iframe').contentDocument.querySelector('[data-seccion]').dataset.seccion") == primera
+
+
+@pytest.mark.browser
 def test_lo_que_dejaste_a_medias_sigue_ahi_y_el_archivo_nuevo_manda(abre, copia):
     p = abre("#/lugar/viene/riesgo")
     p.get_by_role("button", name="Quitar esto").click()
