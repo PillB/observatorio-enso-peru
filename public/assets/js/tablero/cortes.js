@@ -78,7 +78,7 @@ export function cortesDeAgua(lista, ahora) {
   const anunciados = vivos.filter((i) => i.familia === 'corte-anunciado').map(corteDe).filter((c) => c && c.inicio > ahora).sort((a, b) => b.conexiones - a.conexiones);
   return {
     curso, anunciados, cuantosAnunciados: vivos.find((i) => i.familia === 'cortes-anunciados')?.valor ?? null, hora: total.datosHasta,
-    rojos: curso.filter((c) => c.rango === 3).length, ...suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
+    rojos: curso.filter((c) => c.rango === 3).length, sinHoras: curso.filter((c) => c.rango === 3 && !c.horas).length, ...suma(curso), sinCifra: curso.filter((c) => c.conexiones === null).length,
     imprevistos: curso.filter((c) => c.tipo === 'imprevista').length, mayor: primero(curso, 'conexiones'), largo: primero(curso, 'seguidas'),
     zonas: agrupa(curso, zonaDe).map(([nombre, l]) => ({ nombre, cortes: l.length, ...suma(l), lineas: lineas(l) })).sort((a, b) => b.conexiones - a.conexiones || b.cortes - a.cortes),
   };

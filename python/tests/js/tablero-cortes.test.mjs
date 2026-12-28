@@ -122,6 +122,13 @@ test('la cinta cuenta solo los cortes imprevistos en rojo, no los naranjas ni lo
   const moquegua = corte('12', distrito('180303', 'Pacocha (Ilo, Moquegua)'), 500, 'amarillo');
   const l = [cuenta('PE', 6), imprevistos('PE', 6), imprevistos('15', 4, 'Lima'), imprevistos('24', 1, 'Tumbes'), imprevistos('18', 1, 'Moquegua'), ATE, MALA1, MALA2, MOLINA, CRUZ, moquegua];
   assert.equal(alertasRojas(afuera(docs(...l), AHORA))[0].texto, '4 cortes imprevistos en rojo: Lima 3, Tumbes 1');
+  assert.equal(agua(...l).texto, 'Cortes imprevistos en Lima y Tumbes', 'la fila en rojo no nombra Moquegua, que está en amarillo');
+});
+
+test('un rojo del que no se saben las horas no se cuenta como de más de 8', () => {
+  const dice = (...l) => detalleDimension(agua(cuenta('PE', l.length), ...l), AHORA).toString();
+  assert.match(dice(ATE, { ...CRUZ, nivel: null }), /más de 8 horas seguidas, o sin horas conocidas \(1\)/);
+  assert.doesNotMatch(dice(ATE, CRUZ), /horas conocidas/);
 });
 
 test('un programado sin ficha no sale en verde: «Sin nivel»', () => {

@@ -93,6 +93,33 @@ def test_una_norma_de_emergencia_que_no_se_entiende_se_avisa_unos_dias(texto, av
     assert ext_minem.avisos(normas, desde_iso("2026-12-27T00:00:00Z")) == []
 
 
+SIN_LUGAR = "Disponer la terminación de la declaratoria de emergencia del suministro de GLP, declarada por la Resolución 10"
+
+
+@pytest.mark.parametrize("lugares, quedan, avisa", [(["Piura"], 0, False), (["Piura", "Ica"], 2, True), ([], 0, False)])
+def test_una_terminacion_sin_lugar_cierra_la_unica_abierta_o_se_avisa(lugares, quedan, avisa):
+    normas = [_norma(18, SIN_LUGAR), *(_norma(10 - k, DECLARA.replace("Piura", x)) for k, x in enumerate(lugares))]
+    ahora = desde_iso("2026-12-20T00:00:00Z")
+    assert len(ext_minem.abiertas(normas, ahora)) == quedan and bool(ext_minem.avisos(normas, ahora)) is avisa
+
+
+def test_si_la_busqueda_no_responde_la_emergencia_sigue_con_la_fecha_de_su_ultima_lectura():
+    estado: dict = {}
+
+    def lee(ahora: str, cambios=None):
+        ctx = _ctx(cambios, ahora)
+        ctx.estado = estado
+        return ext_minem.emergencias(ctx), ext_minem.una_por_una(ctx).indicadores
+    antes = lee(AHORA)[1]
+    json.dumps(estado)  # la memoria se guarda como JSON
+    caida = {"minem-emergencias.xml": "<html>Un momento</html>"}
+    conteo, despues = lee("2026-12-27T00:30:00Z", caida)
+    assert [i["id"] for i in despues] == [i["id"] for i in antes] and {i["estado"] for i in despues} == {"atrasado"}
+    assert conteo.indicadores[0]["datosHasta"] == AHORA and conteo.avisos and "25/12" in conteo.indicadores[0]["motivo"]
+    with pytest.raises(FuenteCaida):
+        lee("2026-12-29T01:30:00Z", caida)
+
+
 def test_las_normas_reales_no_dejan_ninguna_sin_entender():
     assert ext_minem.emergencias(_ctx()).avisos == []
 

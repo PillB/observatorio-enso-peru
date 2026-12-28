@@ -272,13 +272,26 @@ function porVias(lista) {
 
 const juntas = (...frases) => frases.filter(Boolean).map((x, k) => (k ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join('; ');
 
+/** Cuántos cortes hay en cada departamento, de más a menos. */
+function porDepto(cortes) {
+  const m = new Map();
+  for (const { ambito: { codigo } } of cortes) m.set(codigo.slice(0, 2), (m.get(codigo.slice(0, 2)) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1]).map(([codigo, n]) => [DEP_NAMES[codigo], n]);
+}
+
+/** Dónde están los imprevistos que dan su color a la fila. Los de otro color no se nombran: se leerían como del mismo. */
+function dondeImprevistos(lista, imprevistos) {
+  const peor = Math.max(...imprevistos.map(colorPropio));
+  return imprevistos.length ? porDepto(imprevistos.filter((i) => colorPropio(i) === peor)).map(([nombre]) => nombre) : conCuenta(lista, 'agua-imprevistos').map((i) => i.ambito.nombre);
+}
+
 /** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo) y el programado cuenta si pasa
  * de 8 horas seguidas. */
 function porCortes(lista) {
   const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
   const rango = pais ? (imprevistos.length ? Math.max(1, ...imprevistos.map(colorPropio)) : 3) : 0;
-  const donde = conCuenta(lista, 'agua-imprevistos').map((i) => i.ambito.nombre), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
+  const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
   const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
   if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), hora: largos[0].datosHasta, propio: true };
   return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true } : null;
@@ -332,17 +345,20 @@ function sinNivel(lista, sueltos) {
   return mano && (!suyo || suyo.calma || mano.hora >= suyo.hora) ? mano : suyo;
 }
 
+/** Los hechos que siguen abiertos aunque hoy no llegue su fuente, y hasta cuántos días después de ocurridos se dicen. */
+const ANTES = { tramo: { que: 'vías cerradas', conteo: 'vias', dias: Infinity }, 'emergencia-suministro': { que: 'suministro en emergencia', conteo: 'combustible', dias: 30 } };
+
 /** El último reporte de vías cuando el de hoy no salió: no lleva color, pero dice qué estaba cerrado. Una vía no se abre porque
  * falte un reporte: ni las notas de prensa ni un modelo la reemplazan, y un nivel registrado a mano la acompaña. */
-function viasDeAntes(sueltos) {
-  const cerradas = sueltos.filter((i) => i.familia === 'tramo' && i.estado === 'atrasado').sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
+function deAntes(sueltos, ahora) {
+  const cerradas = sueltos.filter((i) => ANTES[i.familia] && i.estado === 'atrasado' && horasDesde(i.datosHasta, ahora) <= ANTES[i.familia].dias * 24).sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
   if (!cerradas.length) return null;
-  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: vías cerradas en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === 'vias')?.datosHasta ?? null, estaba: 3, ocurre: true };
+  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: ${ANTES[cerradas[0].familia].que} en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === ANTES[cerradas[0].familia].conteo)?.datosHasta ?? null, estaba: 3, ocurre: true };
 }
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
 function deFuentes({ lista, antiguos, sueltos }, ahora) {
-  const caida = lista.some((i) => !vivo(i) && daNivel(i)), nivel = conNivel(lista), vias = viasDeAntes(sueltos);
+  const caida = lista.some((i) => !vivo(i) && daNivel(i)), nivel = conNivel(lista), vias = deAntes(sueltos, ahora);
   if (vias) return nivel && rangoDe(nivel) ? { ...nivel, texto: juntas(nivel.texto, vias.texto) } : vias;
   return nivel || (!caida && sinNivel(lista, sueltos)) || soloAntiguo(lista, antiguos) || sinVigente(lista, ahora);
 }
@@ -367,6 +383,7 @@ function filaDe(id, datos, ahora) {
   const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
   if (!mano || fila.de === mano.de || fila.texto.includes(mano.de.ambito.nombre)) return fila;
   if (fila.chip === 'r0') return { ...mano, oficial: fila };
+  if (sinNoticia(fila)) return { ...mano, texto: `${mano.texto}. ${fila.texto}` }; // falta la fuente: el hecho va entero, y se dice qué falta
   return { ...fila, texto: `${fila.texto}; además, ${mano.de.ambito.nombre}` };
 }
 
@@ -439,11 +456,9 @@ function avisosDe(f) {
 
 /** Los cortes imprevistos en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
 function cortesEnRojo(f) {
-  const cortes = f.id === 'agua' ? eventosDe(f.lista, 'corte-imprevisto') : [], rojos = cortes.filter(esRojoPropio), porDep = new Map();
+  const cortes = f.id === 'agua' ? eventosDe(f.lista, 'corte-imprevisto') : [], rojos = cortes.filter(esRojoPropio);
   if (!cortes.length) return null;
-  for (const i of rojos) porDep.set(i.ambito.codigo.slice(0, 2), (porDep.get(i.ambito.codigo.slice(0, 2)) || 0) + 1);
-  const donde = [...porDep].sort((a, b) => b[1] - a[1]).map(([codigo, n]) => `${DEP_NAMES[codigo]} ${fmtNumber(n)}`).join(', ');
-  return `${fmtNumber(rojos.length)} ${rojos.length === 1 ? 'corte imprevisto' : 'cortes imprevistos'} en rojo: ${donde}`;
+  return `${fmtNumber(rojos.length)} ${rojos.length === 1 ? 'corte imprevisto' : 'cortes imprevistos'} en rojo: ${porDepto(rojos).map(([nombre, n]) => `${nombre} ${fmtNumber(n)}`).join(', ')}`;
 }
 
 function resumenPropio(f) {

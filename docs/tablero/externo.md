@@ -112,7 +112,8 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 ## Combustible, medicinas y precios por ciudad
 
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
-producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Una norma que parece cambiar una
+producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
+listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
 

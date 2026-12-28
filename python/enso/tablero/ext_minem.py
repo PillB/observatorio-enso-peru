@@ -15,8 +15,8 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Optional
 
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, Lectura, ambito, de_esta_corrida, departamentos,
-                       indicador)
+from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, departamentos,
+                       desde_iso, horas, indicador, iso)
 from .ext_gobpe import busqueda, entradas, identificador
 
 URL = busqueda("normas", "minem", "emergencia suministro")
@@ -32,6 +32,8 @@ _TERMINA = re.compile(r"^disponer la terminacion de la declaratoria de emergenci
 _AMPLIA = re.compile(r"^(?:ampliar|prorrogar|extender|disponer la (?:ampliacion|prorroga|extension))\b.*\bemergencia\b")
 #: Una norma que parece cambiar una emergencia. Las que solo la citan (activar el racionamiento, calificar un hecho) no.
 _CAMBIA = re.compile(r"^(?:declarar en|disponer|modificar|ampliar|prorrogar|extender|precisar|rectificar|suspender|levantar|dejar sin efecto)\b.*\bemergencia\b")
+#: Cuántas horas se siguen listando las emergencias si la búsqueda no responde.
+HORAS_LISTA = 72
 #: Durante cuántos días se avisa de una norma que no se entendió.
 DIAS_AVISO = 7
 #: Dónde rige una concesión que la norma nombra sin decir sus departamentos. Sur Oeste: D. S. N° 019-2023-EM.
@@ -78,13 +80,30 @@ def _ampliada(out: dict[tuple, dict], clave: tuple, t: str, hora: datetime) -> O
     return suyas[0]
 
 
+def _pudo_ser(k: tuple, producto: Optional[str], donde: tuple) -> bool:
+    """¿La norma puede hablar de la emergencia ``k``? Lo que una de las dos no dice no las separa."""
+    return producto in (k[0], None) and (not donde or not k[1] or bool(set(donde) & set(k[1])))
+
+
+def _termina(out: dict[tuple, dict], clave: tuple, hora: datetime) -> bool:
+    """Cierra la emergencia que la norma termina: la de su producto y lugar o, si no dice el lugar, la única abierta de ese
+    producto. ``False`` si pudo ser una de las abiertas y no se sabe cuál. Si no queda ninguna, terminó una anterior."""
+    if out.pop(clave, None):
+        return True
+    siguen = [k for k, n in out.items() if not n["vence"] or n["vence"] > hora]
+    pueden = [k for k in siguen if _pudo_ser(k, *clave)]
+    if len(pueden) == 1 and clave[0] and not clave[1]:
+        out.pop(pueden[0])
+        return True
+    return not pueden
+
+
 def _aplica(out: dict[tuple, dict], n: dict) -> bool:
     """Lo que la norma cambia en las emergencias abiertas. ``False`` si parece cambiar una y no se entendió cuál."""
     t = fold(n["texto"]).lower()
     clave = (_producto(t), _donde(t))
     if _TERMINA.search(t):
-        out.pop(clave, None)
-        return True
+        return _termina(out, clave, n["hora"])
     if _AMPLIA.search(t) and _ampliada(out, clave, t, n["hora"]):
         return True
     if clave[0] and (_DECLARA.search(t) or _AMPLIA.search(t) and clave[1]):  # la que amplía puede ser más vieja que la búsqueda
@@ -111,25 +130,51 @@ def avisos(normas: list[dict], ahora: datetime) -> list[tuple[str, str]]:
             for n in _recorre(normas)[1] if ahora - n["hora"] <= timedelta(days=DIAS_AVISO)]
 
 
+def _guarda(ctx: Contexto, suyas: list[dict]) -> None:
+    ctx.estado["minem"] = {"leido": iso(ctx.ahora), "abiertas": [
+        {**n, "hora": iso(n["hora"]), "vence": n["vence"] and iso(n["vence"]), "donde": list(n["donde"])} for n in suyas]}
+
+
+def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
+    """Si hoy la búsqueda no responde, las que seguían abiertas en la última lectura, con esa fecha: una emergencia no termina
+    porque falte una lectura. Pasados tres días ya no se listan."""
+    guardado = ctx.estado.get("minem")
+    if not guardado or horas(ctx.ahora, desde_iso(guardado["leido"])) > HORAS_LISTA:
+        raise exc
+    leido = desde_iso(guardado["leido"])
+    todas = [{**n, "hora": desde_iso(n["hora"]), "vence": n["vence"] and desde_iso(n["vence"])} for n in guardado["abiertas"]]
+    suyas = [n for n in todas if not n["vence"] or n["vence"] > ctx.ahora]
+    tarde = f"La última lectura de sus normas es del {leido.astimezone(LIMA):%d/%m}"
+    ctx.capas["minem"] = suyas, tarde, leido
+    return Lectura([_conteo(len(suyas), leido, tarde)], leido, None, tarde, [("tablero-fuente-caida", f"no llegaron las normas del MINEM: {exc}")])
+
+
+def _conteo(n: int, hasta: datetime, tarde: Optional[str] = None) -> dict:
+    return indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles o gas", "declaratorias", MINEM,
+                     dict(PERU), n, hasta, atrasado=tarde)
+
+
 def emergencias(ctx: Contexto) -> Lectura:
-    normas = entradas(ctx, "minem-emergencias.xml", URL, "minem")
+    try:
+        normas = entradas(ctx, "minem-emergencias.xml", URL, "minem")
+    except FuenteCaida as exc:
+        return _de_antes(ctx, exc)
     suyas = abiertas(normas, ctx.ahora)
-    ctx.capas["minem"] = (suyas,)
-    fila = indicador("combustible:PE", "transporte", "Emergencias abiertas de suministro de combustibles o gas", "declaratorias", MINEM,
-                     dict(PERU), len(suyas), ctx.ahora)
-    return Lectura([fila], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
+    _guarda(ctx, suyas)
+    ctx.capas["minem"] = suyas, None, ctx.ahora
+    return Lectura([_conteo(len(suyas), ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
 
 
-def _filas(n: dict, ahora: datetime) -> list[dict]:
+def _filas(n: dict, ahora: datetime, tarde: Optional[str]) -> list[dict]:
     nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}"
     lugares = [ambito(c) for c in n["donde"]] or [dict(PERU)]
     return [indicador(f"emergencia-suministro:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
-                      min(n["hora"], ahora), enlace=n["enlace"]) for d in lugares]
+                      min(n["hora"], ahora), enlace=n["enlace"], atrasado=tarde) for d in lugares]
 
 
 def una_por_una(ctx: Contexto) -> Lectura:
-    (suyas,) = de_esta_corrida(ctx, "minem", "las normas del MINEM")
-    return Lectura([f for n in suyas for f in _filas(n, ctx.ahora)], ctx.ahora, detalle="La hora es la de la norma")
+    suyas, tarde, leido = de_esta_corrida(ctx, "minem", "las normas del MINEM")
+    return Lectura([f for n in suyas for f in _filas(n, ctx.ahora, tarde)], leido, detalle=tarde or "La hora es la de la norma")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(MINEM, emergencias), (UNA, una_por_una)]

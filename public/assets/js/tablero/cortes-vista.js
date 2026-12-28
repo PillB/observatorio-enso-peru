@@ -20,7 +20,7 @@ const cifra = (v) => (v === null ? 'sin dato' : fmtNumber(v));
 const dato = (grande, texto, nota) => html`<li class="tb-dato"><b>${grande}</b> <strong>${texto}</strong> <span>${nota}</span></li>`;
 
 const datos = (v, ahora) => html`<ul class="tb-datos">
-  ${dato(fmtNumber(v.rojos), v.rojos === 1 ? 'corte en rojo' : 'cortes en rojo', 'más de 8 horas seguidas')}
+  ${dato(fmtNumber(v.rojos), v.rojos === 1 ? 'corte en rojo' : 'cortes en rojo', v.sinHoras ? `más de 8 horas seguidas, o sin horas conocidas (${fmtNumber(v.sinHoras)})` : 'más de 8 horas seguidas')}
   ${v.mayor ? dato(fmtNumber(v.mayor.conexiones), `conexiones en ${v.mayor.distrito}`, `el corte más grande; vuelve ${momento(v.mayor.fin, ahora)}`) : ''}
   ${v.largo ? dato(v.largo.seguidas >= 48 ? `${Math.round(v.largo.seguidas / 24)} días` : `${fmtNumber(v.largo.seguidas, 1)} h`, `en ${v.largo.distrito}`, `el más largo, con lo anunciado; vuelve ${momento(v.largo.fin, ahora)}`) : ''}
   ${v.cuantosAnunciados === null ? '' : dato(fmtNumber(v.cuantosAnunciados), 'cortes anunciados', 'empiezan en los próximos 4 días')}</ul>`;
@@ -46,7 +46,7 @@ const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}"
   ${m.zonas.map((z) => html`<path d="${z.d}" class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"/>`)}
   ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
 
-const LEYENDA = [[3, 'más de 8 horas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso']];
+const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso']];
 
 /** Días que abarca el horario, desde las 00:00 de hoy. */
 const DIAS = 3;

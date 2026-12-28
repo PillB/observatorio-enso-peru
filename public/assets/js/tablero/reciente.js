@@ -33,13 +33,14 @@ const PRODUCTO = '(?:combustibles?|gasolinas?|gasohol|di[eé]sel|petr[oó]leo|GL
 const FALTA = '(?:sin|faltan?|escas\\w*|desabastec\\w*|agot\\w*|racion\\w*|colas?|cort\\w*|no (?:hay|llegan?|queda|tienen?|venden?))';
 const PUENTE = '(?:de|del|el|la|los|en|por|para|comprar|stock|suministro|abastecimiento|venta|reservas?|reparto|balon(?:es)?|bal[oó]n)';
 const SE_ACABA = '(?:agot\\w*|escas\\w*|racion\\w*|restring\\w*|interrump\\w*|no (?:llega|alcanza)n?)';
-const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+${SE_ACABA}`, 'i');
+const SIN_COMBUSTIBLE = new RegExp(`\\b${FALTA}\\s+(?:${PUENTE}\\s+)*${PRODUCTO}\\b|\\b${PRODUCTO}(?:\\s+natural)?\\s+(?:se\\s+)?${SE_ACABA}`, 'i');
 const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i]];
 const DE_ESCRITO = { transporte: 'combustible', alimentos: 'combustible', salud: 'medicinas' };
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || i.dimension;
-  const hallado = ESCRITO.find(([, dice]) => dice.test(i.nombre))?.[0];
+  const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
+  const hallado = ESCRITO.find(([, dice]) => dice.test(texto))?.[0];
   return hallado && DE_ESCRITO[i.dimension] === hallado ? hallado : i.dimension;
 }
 

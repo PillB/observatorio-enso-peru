@@ -69,7 +69,7 @@ test('si se contaron protestas y no llegó cuáles son, no se dice que no hubo',
 test('si se contaron faltantes o emergencias y no llegó cuáles son, no se dice que no hubo', () => {
   assert.match(fila(docs(notas(2)), 'medicinas').texto, /faltantes en 2 notas en 30 días; no llegó el detalle/);
   assert.match(fila(docs(notas(0)), 'medicinas').texto, /no informó faltantes/);
-  assert.match(fila(docs(...GAS), 'combustible', AHORA + 25 * 3600e3).texto, /1 emergencia de suministro abierta del MINEM; no llegó el detalle/);
+  assert.match(fila(docs(...GAS), 'combustible', AHORA + 25 * 3600e3).texto, /^No llegó un dato más nuevo: suministro en emergencia en Arequipa y Tacna/);
 });
 
 test('un dato del que solo se sabe el día no lleva hora', () => {
@@ -364,7 +364,7 @@ for (const [dimension, hecho] of [['impacto', 'Explosión de balón de gas deja 
   });
 }
 
-for (const hecho of ['Desabastecimiento de combustible en Iñapari', 'Escasez de balones de gas', 'Largas colas para comprar GLP', 'No hay diésel', 'Falta gasolina', 'Gas natural restringido a la industria', 'Se quedó sin stock de combustible']) {
+for (const hecho of ['Desabastecimiento de combustible en Iñapari', 'Escasez de balones de gas', 'Largas colas para comprar GLP', 'No hay diésel', 'Falta gasolina', 'Gas natural restringido a la industria', 'Se quedó sin stock de combustible', 'Se agotó la gasolina en Tarapoto', 'El combustible se agotó']) {
   test(`«${hecho}» es de combustible`, () => assert.equal(fila(conMano(docs(), aMano('transporte', hecho)), 'combustible').lista.length, 1));
 }
 
@@ -384,6 +384,20 @@ test('lo registrado a mano que ya ocurre es crisis con cualquier nivel o sin él
     assert.deepEqual([null, 1, 2, 3, 0].map((r) => parte(dimension, tema, r)), ['crisis', 'crisis', 'crisis', 'crisis', 'calma'], tema);
   }
   for (const tema of ['salud', 'alimentos']) assert.deepEqual([null, 2, 3].map((r) => parte(tema, tema, r)), ['riesgo', 'riesgo', 'crisis'], tema);
+});
+
+test('si la fuente del tema no responde, el hecho anotado a mano va en una fila entera y dice qué falta', () => {
+  const caida = i('aviso-quebradas:PE', 'quebradas', PE, null, null, { fuente: 'a', estado: 'sin_dato', motivo: 'SENAMHI: no respondió' });
+  const f = fila(conMano(docs(caida), aMano('quebradas', 'Huaico en Chosica', dep('15', 'Lima'))), 'quebradas');
+  assert.deepEqual([f.palabra, f.grupo], ['Registrado', 'riesgo']);
+  assert.match(f.texto, /^Huaico en Chosica, Lima\. SENAMHI: no respondió/);
+});
+
+test('una emergencia de suministro que hoy no se pudo leer sigue en crisis, con la fecha de su lectura', () => {
+  const tarde = { estado: 'atrasado', motivo: 'La última lectura de sus normas es del 25/12' };
+  const f = fila(docs(...GAS.map((x) => ({ ...x, ...tarde }))), 'combustible');
+  assert.deepEqual([f.chip, f.grupo], ['atrasado', 'crisis']);
+  assert.match(f.texto, /del 25\/12: suministro en emergencia en Arequipa y Tacna/);
 });
 
 test('un hecho a mano sin nivel no se pierde detrás de un nivel ni de «sin aviso»', () => {
