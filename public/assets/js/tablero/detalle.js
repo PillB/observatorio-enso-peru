@@ -2,7 +2,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { ACCESO, CAUSA, DANO, ESTADO, INSPECCION, sedesActivas } from './contraste.js';
-import { FUNCION, PALABRA, personas, SISTEMA } from './modelo1.js';
+import { FUNCION, personas, SISTEMA } from './modelo1.js';
 import { AREA, PLAZO } from './modelo2.js';
 import { chip, hora } from './piezas.js';
 import { fechaCorta, finDelDia, horasDesde } from './tiempo.js';
@@ -21,10 +21,7 @@ const MEDIDA = { propuesta: 'Propuesta', aprobada: 'Aprobada', en_curso: 'En cur
 
 // --- Agencias -----------------------------------------------------------------------------------------------------
 
-function nivelDe(x) {
-  if (x.rango !== null) return html`${chip(`r${x.rango}`, PALABRA[x.rango])} ${x.peor.nombre}${x.falta ? `; sin dato: ${x.falta.nombre.toLowerCase()}` : ''}`;
-  return chip('sin_dato', 'Sin dato');
-}
+const nivelDe = ({ afuera }) => html`${chip(afuera.chip, afuera.palabra)} ${afuera.texto}`;
 
 const estadoDe = (x) => (x.estado ? `${ESTADO[x.estado]}${x.causas.length ? ` por ${palabras(x.causas, CAUSA)}` : ''}` : chip('vencido', x.corte ? 'Vencido' : 'Sin reporte'));
 
