@@ -356,9 +356,10 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
 - **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
   - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
-  - One thread draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its change in its
-    text and does not regenerate them. The one exception: if it renames, moves or removes something the diagrams cite,
-    `python -m tools.architecture --check` fails; correct only that citation in the JSON and regenerate.
+  - One thread at a time draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its
+    change in its text and does not redraw or extend them. If `python -m tools.architecture --check` or a test fails because
+    a citation, a count or a listed name no longer matches the code (a file renamed, a feed added), correct only that, in
+    the JSON or in `docs/arquitectura.md`, and regenerate.
   - Join `main` into your branch only when GitHub reports a conflict or whoever merges asks for it: each join repeats every
     check. In exchange, whoever merges tests the pull requests together first.
 - Dev tools are pinned in `python/requirements-dev.txt`; CI runs Python 3.12 and Node 22.
