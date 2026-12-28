@@ -108,8 +108,8 @@ _FWI_RE = re.compile(r"\bpeligro\s+((?:muy\s+)?\w+)\s+de\s+incendios\b")
 #: Umbral de la estación en el PDF del COEN de un aviso hidrológico («ubicándose en el umbral amarillo»), como lo
 #: deja ``documentos.summary``: «Umbral de la estación según el PDF del COEN: amarillo.»
 _UMBRAL_RE = re.compile(r"\bumbral de la estacion segun el pdf del coen:\s+(\w+)")
-#: Un color del SENAMHI citado en el texto de un aviso («aviso naranja», «nivel rojo», «alertas amarillas»).
-_TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:de\s+(?:color\s+)?)?(\w+)")
+#: Un color del SENAMHI citado en el texto de un aviso («aviso naranja», «nivel rojo», «alertas amarillas», «aviso de nivel rojo»).
+_TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:de\s+(?:(?:color|nivel)\s+)?)?(\w+)")
 #: «baja de alerta roja a alerta naranja», «sube de nivel amarillo a rojo», sobre el texto plegado: el color vigente es el segundo.
 _COLOR_WORDS = r"(?:(?:la|el|aviso|nivel|color|alerta) )*"
 _FROM_TO_RE = re.compile(rf"\bdel? {_COLOR_WORDS}(?:verde|amarill[oa]|naranja|roj[oa]) al? {_COLOR_WORDS}(?=(?:verde|amarill[oa]|naranja|roj[oa])\b)")

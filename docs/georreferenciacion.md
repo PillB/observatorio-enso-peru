@@ -61,6 +61,12 @@ medio, o noticias de impactos sin lugar.
 
 - **Nivel explícito**: «distrito de», «provincia de», «región» deciden
   el nivel cuando un nombre existe en varios (Lampa, Pisco, Lima).
+- **Lima**: a secas es la provincia, Lima Metropolitana. Es el departamento cuando el
+  texto lo dice («región Lima», «departamento de Lima», «Lima provincias»), en «sierra de
+  Lima», que está fuera de la provincia, y cuando acota otro lugar («Canta, Lima»).
+- **Nombres que también son palabras** (Canta, Grau, Requena): cuentan tras una preposición
+  si el texto nombra su departamento, antes o después, o si están en una enumeración con
+  otro lugar de ese departamento («en las zonas de Canta y Matucana»).
 - **Enumeraciones**: «Pampas, Colcabamba y Huachocolpa (Huancavelica)»:
   el departamento entre paréntesis o tras guion respalda a toda la
   lista, aunque el último nombre no esté en el nomenclátor; si el nombre
@@ -69,15 +75,17 @@ medio, o noticias de impactos sin lugar.
   Huancavelica y Cusco» nombran departamentos, no sus capitales.
 - **Referencias, no lugares**: «a 71 km al S de Camaná», «frente a las
   costas de Pisco», «al suroeste de Zorritos»: se afirma el departamento
-  (o la provincia si está a 10 km o menos) con menos confianza.
+  (o la provincia si está a 10 km o menos) con menos confianza. En «a 72 km al O de
+  Chimbote, Santa – Áncash» los tres nombres son la referencia.
 - **No son lugares**: ríos, quebradas, calles, clubes, instituciones,
   personas («río Piura», «Alianza Lima», «Hospital Loayza»), y
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de
-  Ica» sí ubican.
+  Ica» sí ubican. En «los ríos Chillón, Rímac y Lurín» ninguno es el distrito del mismo
+  nombre; los que están en `LANDMARKS` dan su departamento (Lima).
 - **Homónimos extranjeros**: Jaén (España), Loreto (Hidalgo), Junín
   (Ecuador y Argentina), Cañete (Chile)… Se descartan por la lista de
   países y ciudades, por «Loreto, Hidalgo», por el nombre o el dominio
-  del medio.
+  del medio. «Villa El Salvador» es un distrito de Lima y no el país.
 - **Alcance nacional**: si el texto habla del país, de «regiones» o de
   instituciones nacionales sin nombrar lugar, no se usa el departamento
   del medio.

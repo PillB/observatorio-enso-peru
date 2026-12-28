@@ -353,6 +353,8 @@ def test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat(said, fits)
 @pytest.mark.parametrize("said,label,fits", [
     ("sube de nivel amarillo a nivel rojo", "Rojo", False), ("baja de alerta roja a alerta naranja", "Naranja", True),
     ("del nivel rojo al naranja", "Naranja", True), ("aviso rojo", "Rojo", False), ("baja de nivel naranja a verde", "Verde", True),
+    # «El SENAMHI mantiene un aviso de nivel rojo para Tumbes» (canal, 4-12-2026) quedaba sin nivel.
+    ("aviso de nivel rojo", "Rojo", False), ("aviso de nivel naranja", "Naranja", True),
 ])
 def test_a_message_that_changes_the_color_counts_the_new_one(said, label, fits):
     """«Baja de alerta roja a alerta naranja» se leía rojo: salía una segunda entrada, roja, del mismo aviso naranja."""

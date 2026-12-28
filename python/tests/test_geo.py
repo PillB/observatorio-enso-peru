@@ -59,6 +59,51 @@ def test_reported_misplacements(title, codes):
     assert [p["code"] for p in g.get("places") or []] == codes
 
 
+@pytest.mark.parametrize("title,codes", [
+    # Mensajes del canal del SENAMHI del 9 y del 27-11-2026.
+    ("SENAMHI, en este momento: en Canta, sierra de Lima, se registran lluvias que persistirán durante las próximas horas.", ["1504"]),
+    ("Estas precipitaciones se presentan en las zonas de Canta y Matucana.", ["1504", "150701"]),
+    # El departamento de Lima, y no la provincia, que es Lima Metropolitana.
+    ("IGP instala radar en la sierra de Lima para anticipar El Niño", ["15"]),
+    ("Lluvias en la región Lima dejan 57 quebradas activas", ["15"]),
+    ("Los ríos Rímac, Mala y Cañete, en el departamento de Lima, crecen", ["15"]),
+    ("Hay 93 puntos críticos en Lima provincias", ["15"]),
+    ("Temblor en Mala, provincia de Cañete, región Lima", ["1505"]),
+    ("Lluvias en la región Lima: llovizna anega calles de Huacho y Barranca", ["150801", "1502"]),
+    ("Huaico en Canta, Lima", ["1504"]),
+    ("Incendio en un almacén de Huaral, Lima", ["1506"]),
+    ("Las lluvias afectaron a Iquitos, Putumayo y Requena, en Loreto", ["160101", "1608", "1605"]),
+    ("Las lluvias afectaron a Iquitos, Putumayo y Requena", ["160101", "1608", "1605"]),
+    # Los ríos de una enumeración no son los distritos del mismo nombre, aunque el primero no esté en el nomenclátor.
+    ("Se registran lluvias intensas en las cuencas medias y altas de los ríos Chillón, Rímac y Lurín, en las zonas de Canta y Matucana.",
+     ["1504", "150701"]),
+    ("En Lima ya se limpiaron los ríos Chillón, Rímac y Lurín", ["1501"]),
+    ("Defensa Civil inspeccionó puentes sobre los ríos Chamán, Jequetepeque, Chicama, Moche, Virú y Chao", ["13"]),
+    # … y ubican la nota en su departamento, como «el río Piura».
+    ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
+    ("Ríos Chira y Tumbes superan umbrales rojos de caudal", ["20", "24"]),
+    ("Los ríos Chillón, Rímac y Lurín superaron los valores normales", ["15"]),
+    # «a 72 km al O de Chimbote, Santa – Áncash»: todos son la referencia, y no el lugar del sismo.
+    ("Sismo de magnitud 3.6: referencia 72 km al O de Chimbote, Santa - Áncash", ["02"]),
+    ("Epicentro(Mar) Referencia72 km al O de Chimbote, Santa – ÁncashProfundidad 41 km", ["02"]),
+    # El distrito Villa El Salvador no es el país.
+    ("Presentan puntos críticos en Lima Metropolitana, como Ate y Villa El Salvador", ["150103", "150142"]),
+    ("Terremoto en El Salvador deja daños en San Miguel", []),
+    # La provincia, como antes.
+    ("Lluvia ligera en Lima", ["1501"]),
+    ("Lluvia ligera en Lima metropolitana", ["1501"]),
+    ("Obras en el distrito de Pachacámac, provincia de Lima", ["150123"]),
+    ("Lluvias en Huaral, Lima y Callao", ["1506", "1501", "0701"]),
+    ("Lluvias en la región Lima Metropolitana", ["1501"]),
+    # Un nombre que también es una palabra no basta con un vecino cualquiera.
+    ("La cantante presenta «Canta y Baila» en Cusco", ["08"]),
+    ("Choque en la avenida Canta Callao, en Los Olivos", ["150117"]),
+])
+def test_the_department_of_lima_is_not_its_province_and_canta_is_a_place(title, codes):
+    g = locate_item({"title": title}) or {}
+    assert [p["code"] for p in g.get("places") or []] == codes
+
+
 def test_item_carries_confidence_method_and_evidence():
     g = locate_item({"title": "Huaico afecta viviendas en el distrito de Chaclacayo"})
     p = g["places"][0]
