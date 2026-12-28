@@ -1450,6 +1450,10 @@ def test_a_late_failure_of_one_detail_is_not_blamed_on_the_one_in_view(site, bro
         ctx.close()
 
 
+def _OTRA_FORMA(r):
+    r.fulfill(status=200, content_type="application/json", body="{}")
+
+
 @pytest.mark.parametrize("ruta,vista,archivo", [("noticias", "cuencas", "assets/cuencas-mapa.json"), ("noticias", "distritos", "historico/mapa.json"),
                                                 ("memoria", "cuencas", "assets/cuencas-mapa.json"), ("memoria", "riesgo", "capas/manzanas-riesgo.json")])
 def test_a_file_that_arrives_with_another_shape_is_said_and_not_waited_for(site, browser, ruta, vista, archivo):
@@ -1461,12 +1465,82 @@ def test_a_file_that_arrives_with_another_shape_is_said_and_not_waited_for(site,
     pg = ctx.new_page()
     errors = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
-    pg.route(re.compile(re.escape(archivo)), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+    pg.route(re.compile(re.escape(archivo)), _OTRA_FORMA)
     try:
         pg.goto(f"{base}#/{ruta}?vista={vista}")
-        expect(pg.get_by_role("alert")).to_contain_text("No llegaron l")
-        expect(pg.get_by_role("button", name="Reintentar")).to_be_visible()
+        expect(pg.locator(".notice-warn", has_text="No llegaron l")).to_be_visible()
+        otra = pg.get_by_role("button", name="Reintentar")
+        expect(otra).to_be_visible()
+        # El archivo ya sale bien: «Reintentar» lo pide de verdad, no usa el que llegó mal.
+        pg.unroute(re.compile(re.escape(archivo)))
+        otra.click()
+        expect(otra).to_have_count(0)
+        expect(pg.locator(".hz-mapbox .hz-mz" if vista == "riesgo" else CON_VISTAS[ruta][1])).to_have_count(1)
         assert not errors, errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("archivo", ["assets/historico/mapa.json", "assets/peru-map.json"])
+def test_the_memoria_says_that_a_base_map_arrived_with_another_shape(site, browser, archivo):
+    """Con ``{}`` en uno de los mapas de base la Memoria se quedaba en «Cargando el catálogo histórico…» sin decir nada."""
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    pg.route(re.compile(re.escape(archivo)), _OTRA_FORMA)
+    try:
+        pg.goto(f"{site[0]}#/memoria")
+        expect(pg.locator(".notice-warn", has_text="No se pudo cargar el catálogo histórico")).to_be_visible()
+        # Al volver a la pestaña se pide otra vez.
+        pg.unroute(re.compile(re.escape(archivo)))
+        pg.goto(f"{site[0]}#/datos")
+        pg.goto(f"{site[0]}#/memoria")
+        expect(pg.locator(".hz-mapbox svg.hz-svg")).to_be_visible()
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("responde", ["{}", None])
+def test_the_official_list_does_not_depend_on_the_map(site, browser, responde):
+    """Sin los contornos de los departamentos (otra forma, o sin red) Noticias quedaba con el esqueleto para siempre, o sin mapa
+    y sin decirlo. La lista de avisos oficiales sale igual."""
+    base, root = site
+    if _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    pg.route(re.compile(r"assets/peru-map\.json"), _OTRA_FORMA if responde else lambda r: r.abort())
+    try:
+        pg.goto(f"{base}#/noticias")
+        expect(pg.locator("#news-body .feed li").first).to_be_visible()
+        expect(pg.locator("#alert-map")).to_contain_text("No llegó el mapa de alertas")
+        # Al volver a la pestaña se pide otra vez.
+        pg.unroute(re.compile(r"assets/peru-map\.json"))
+        pg.goto(f"{base}#/datos")
+        pg.goto(f"{base}#/noticias")
+        expect(pg.locator("#alert-map path.dep").first).to_be_visible()
+    finally:
+        ctx.close()
+
+
+def test_the_official_list_does_not_wait_for_a_map_that_hangs(site, browser):
+    """Una petición que ni llega ni falla (un proxy, una red que se corta a medias) dejaba la página sin mapa y sin avisos."""
+    base, root = site
+    if _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/peru-map\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/noticias")
+        expect(pg.locator("#news-body .feed li").first).to_be_visible(timeout=10000)
+        expect(pg.locator("#alert-map")).to_have_text("Cargando el mapa de alertas…")
+        abiertas.pop().continue_()
+        expect(pg.locator("#alert-map path.dep").first).to_be_visible()
+        # El mapa llegó tarde y queda conectado con la lista.
+        pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
+        expect(pg.locator("#news-body")).to_contain_text("según el filtro del mapa")
+        expect(pg.locator(".amap-filters [data-f='nivel'][data-v='3']")).to_have_attribute("aria-pressed", "true")
     finally:
         ctx.close()
 
@@ -1489,9 +1563,20 @@ def test_the_summary_of_noticias_says_that_the_districts_did_not_arrive(site, br
         piura, aviso = pg.locator(".amap-mapbox path.dep[data-dep='20']"), pg.locator(".amap .notice-warn")
         expect(piura).to_be_visible()
         expect(aviso).to_have_count(0)  # el país entero no pinta distritos: no le falta nada
+        # Ni a un departamento sin zonas del aviso (Arequipa), ni a Piura cuando el filtro esconde el aviso.
+        pg.goto(f"{base}#/noticias?dep=04")
+        expect(pg.locator(".amap-mapbox path.dep[data-dep='04']")).to_have_attribute("aria-pressed", "true")
+        expect(aviso).to_have_count(0)
+        pg.goto(f"{base}#/noticias?dep=20&nivel=0")
+        expect(piura).to_have_attribute("aria-pressed", "true")
+        expect(aviso).to_have_count(0)
+        pg.goto(f"{base}#/noticias")
+        expect(piura).to_be_visible()
+        antes = len(red.pedidos)
         piura.click()
         expect(aviso).to_contain_text("No llegó el contorno de los distritos")
         expect(distritos).to_have_count(0)
+        assert len(red.pedidos) == antes, "ya se sabía que no llegó: se dice sin pedirlo otra vez a escondidas"
         otra.click()
         expect(aviso).to_contain_text("El último intento tampoco funcionó")
         # Vuelve la red: al elegir de nuevo «Resumen» queda completo sin otro «Reintentar».
@@ -1501,6 +1586,73 @@ def test_the_summary_of_noticias_says_that_the_districts_did_not_arrive(site, br
         pg.locator("[data-vista='resumen']").click()
         expect(distritos.first).to_be_visible()
         expect(otra).to_have_count(0)
+    finally:
+        ctx.close()
+
+
+def test_finished_alerts_are_not_missing_their_districts(site, browser):
+    """Un aviso de quebradas ya terminado no pinta distritos: sin ``mapa.json`` no falta nada, y no se dice que falta."""
+    base, root = site
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    item = {"group": "alertas", "id": "a1", "kind": "pronostico", "source": "senamhi", "institution": "SENAMHI", "title": "Quebradas", "date": "2026-12-18T05:00:00Z",
+            "url": "https://example.org/a1", "hazards": ["quebrada"], "geo": {"places": [{"code": "20", "level": "departamento", "name": "Piura"}]},
+            "severity": {"rank": 2, "label": "Naranja"}, "valid": {"from": "2026-12-18T05:00:00Z", "until": "2026-12-21T04:59:00Z"},
+            "detail": {"areas": [{"kind": "quebradas", "code": "200101", "name": "Piura", "n": 3, "rank": 2}]}}
+    feed["groups"] = [{"id": "alertas", "label": "Avisos", "items": [item], "sources": [{"ok": True}]}, *[g for g in feed["groups"] if g["id"] != "alertas"]]
+    for hora, dice in (("2026-12-19T12:00:00Z", 1), ("2026-12-22T12:00:00Z", 0)):
+        ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+        pg = ctx.new_page()
+        pg.clock.set_fixed_time(hora)
+        pg.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed)))
+        _Red(pg, "historico/mapa.json")
+        try:
+            pg.goto(f"{base}#/noticias")
+            expect(pg.locator(".amap-mapbox path.dep[data-dep='20']")).to_be_visible()
+            expect(pg.locator(".amap .notice-warn", has_text="No llegó el contorno")).to_have_count(dice)
+        finally:
+            ctx.close()
+
+
+def test_a_late_answer_applies_the_year_being_typed_and_keeps_what_was_open(site, browser):
+    """Al llegar los datos de «Cuencas», el año a medio escribir quedaba en el campo y en la dirección pero no en el mapa ni en la
+    cuenta; una guía abierta se cerraba, y el foco de un control sin nombre saltaba al botón de la vista."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/cuencas-mapa\.json|capas/manzanas-riesgo\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/memoria?desde=1990&vista=resumen")
+        cuenta = pg.locator("text=/^[\\d.\\s]+ de [\\d.\\s]+ registros$/")
+        expect(cuenta).to_be_visible()
+        con_1990 = cuenta.inner_text()
+        pg.goto(f"{base}#/memoria?vista=resumen")
+        expect(cuenta).not_to_have_text(con_1990)
+        with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        guia = pg.locator("details", has=pg.locator("summary", has_text="Cómo usar esta pestaña"))
+        guia.locator("summary").first.click()
+        expect(guia).to_have_attribute("open", "")
+        desde = pg.locator("#hz-filters [name='desde']")
+        desde.click()
+        desde.press_sequentially("1990")
+        abiertas.pop().continue_()
+        expect(pg.locator(CON_VISTAS["memoria"][1])).to_be_visible()
+        expect(desde).to_have_value("1990")
+        expect(desde).to_be_focused()
+        expect(cuenta).to_have_text(con_1990)
+        expect(guia).to_have_attribute("open", "")
+        # Un control sin nombre: una casilla de la leyenda de «Daños y pobreza».
+        with pg.expect_request(re.compile(r"manzanas-riesgo\.json")):
+            pg.locator("[data-vista='riesgo']").click()
+        abiertas.pop().abort()
+        with pg.expect_request(re.compile(r"manzanas-riesgo\.json")):
+            pg.get_by_role("button", name="Reintentar").click()
+        casilla = pg.locator("[data-celda='22']")
+        casilla.focus()
+        abiertas.pop().continue_()
+        expect(pg.locator(".hz-mapbox .hz-mz")).to_have_count(1)
+        expect(casilla).to_be_focused()
     finally:
         ctx.close()
 
@@ -1631,6 +1783,11 @@ def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, br
         pg.goto(f"{base}#/noticias?vista=otra")
         _puesta(pg, "resumen")
         expect(pg).to_have_url(re.compile("vista=resumen$"))
+        # Ir a un detalle y volver no deja un filtro en la dirección.
+        pg.locator("[data-vista='cuencas']").click()
+        _puesta(pg, "cuencas")
+        pg.locator("[data-vista='resumen']").click()
+        expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         # Tocar en el menú la pestaña en la que ya se está no suma pasos; con un filtro puesto, «Atrás» lo devuelve.
         pasos, menu = pg.evaluate("history.length"), pg.locator("#nav a[data-route='noticias']")
         for _ in range(3):
@@ -1644,6 +1801,26 @@ def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, br
         expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
         pg.go_back()
         expect(pg).to_have_url(re.compile("nivel=3"))
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("ruta", ["memoria", "noticias"])
+def test_back_returns_the_view_of_a_link_after_touching_the_same_tab(site, browser, ruta):
+    """Tocar en el menú la pestaña en la que ya se está pasa a la vista propia: la que traía el enlace vuelve con «Atrás»."""
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    ctx, pg = _lector(browser, "resumen")
+    try:
+        go(pg, base, "costero")
+        pg.goto(f"{base}#/{ruta}?vista=cuencas")
+        _puesta(pg, "cuencas")
+        pg.locator(f"#nav a[data-route='{ruta}']").click()
+        _puesta(pg, "resumen")
+        pg.go_back()
+        expect(pg).to_have_url(re.compile(rf"#/{ruta}\?vista=cuencas$"))
+        _puesta(pg, "cuencas")
     finally:
         ctx.close()
 

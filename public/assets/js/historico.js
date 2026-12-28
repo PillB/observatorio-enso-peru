@@ -34,6 +34,7 @@ export async function loadAll() {
   if (!CACHE) {
     CACHE = Promise.all([getJSON(`${BASE}eventos.json`), getJSON(`${BASE}resumen.json`), getJSON(`${BASE}mapa.json`), getJSON('assets/peru-map.json')])
       .then(([ev, sum, map, peru]) => {
+        if (!map.districts || !peru.departments) throw new Error('Memoria: un mapa llegó con otra forma');
         const recs = M.decode(ev);
         const attrs = new Map(Object.entries(sum.atributos.distritos));
         return {
@@ -470,17 +471,27 @@ const lacks = (vista) => (USES[vista] || []).some((k) => !DETAIL_DATA[k]);
 const detailData = (vista) => Promise.all(USES[vista].map(async (k) => { DETAIL_DATA[k] ??= await SOURCES[k](); }));
 const MISSING = (vista) => (vista === 'riesgo' ? 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' : 'No llegaron los datos de esta vista.');
 
+/** Con qué reconocer un control en la página redibujada: su id, su nombre o, si no tiene, sus datos y su texto. */
+const keyOf = (el) => el.id || el.name || `${el.tagName} ${JSON.stringify(el.dataset)} ${el.textContent}`;
+const alike = (root, key) => $$('a, button, input, select, summary, [tabindex]', root).filter((x) => keyOf(x) === key);
+
 /**
- * Llegó (o no) lo que faltaba, y se redibuja sin que la persona haya tocado nada: el foco vuelve al mismo control, con lo que
- * llevaba escrito; si ese control ya no está, a su vista. Fuera del mapa, el foco no se toca.
+ * Llegó (o no) lo que faltaba, y se redibuja sin que la persona haya tocado nada: lo que abrió sigue abierto y el foco vuelve
+ * al mismo control, con lo que llevaba escrito; si ese control ya no está, a su vista.
  */
-function keepingFocus(root, vista, redraw) {
+function keepingPlace(root, vista, redraw) {
+  const folds = new Map($$('details > summary', root).map((x) => [x.textContent, x.parentElement.open]));
   const at = root.contains(document.activeElement) ? document.activeElement : null;
+  const key = at && keyOf(at), nth = at ? alike(root, key).indexOf(at) : 0;
+  // Quitar de la página un campo a medio escribir lo aplica en mitad del dibujo, y el mapa salía sin ese filtro: se aplica antes.
+  if (at?.matches('input')) at.blur();
   redraw();
+  $$('details > summary', root).forEach((x) => { x.parentElement.open = folds.get(x.textContent) ?? x.parentElement.open; });
   if (!at) return;
-  const same = $(at.id ? `#${at.id}` : at.name ? `#hz-filters [name="${at.name}"]` : `[data-vista="${vista}"]`, root);
-  if (same?.matches('input')) same.value = at.value;
-  (same || $(`[data-vista="${vista}"]`, root)).focus({ preventScroll: true });
+  const same = alike(root, key);
+  const to = same[nth] || same[0] || $(`[data-vista="${vista}"]`, root);
+  if (to.matches('input')) to.value = at.value;
+  to.focus({ preventScroll: true });
 }
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
@@ -510,7 +521,7 @@ async function mount(root, D, here) {
   // Lo de cada detalle. La vista elegida no cambia porque sus datos no lleguen, y si la persona ya pasó a otra, lo de la
   // anterior no la redibuja.
   const P = pedidos(Object.fromEntries(Object.keys(USES).map((v) => [v, () => detailData(v)])),
-    (v) => { if (v === s.vista) keepingFocus(root, v, () => draw('', true)); });
+    (v) => { if (v === s.vista) keepingPlace(root, v, () => draw('', true)); });
   const missing = (nuevo) => {
     if (!lacks(s.vista)) return '';
     P.falta(s.vista);
