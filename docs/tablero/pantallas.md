@@ -8,7 +8,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 |---|---|---|
 | Cómo amaneció | `#/` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas. Dos líneas resumen los pronósticos propios: «Próximas 6 horas» (tormentas) y «Dengue, próx. 4 semanas» |
-| Detalle | `#/detalle/<tema>` | Una subpestaña por tema: diez de afuera, seis de adentro y dos para decidir |
+| Detalle | `#/detalle/<tema>` | Una subpestaña por tema: doce de afuera, seis de adentro y dos para decidir |
 | Indicadores | `#/indicadores` | Todo lo que se lee, por clase: alertas, riesgos, desempeño y métricas. Cada fila abre su ventana y enlaza su página |
 | Datos públicos | `#/publico/<id>` | Dos subpestañas sin cuenta: [Tormentas](../tormentas.md) (`tormentas`, la que se abre primero) y [Dengue por distrito](dengue.md#la-página) (`dengue`) |
 
@@ -19,6 +19,43 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 ## Reglas que no se ven en el código de una sola función
 
 * **Orden de los lugares.** Primero los departamentos con sedes propias; después, los que tienen más provincias en el peor nivel. En orden alfabético, el departamento más afectado podía quedar escondido detrás de «y 3 más».
+* **Solo lo reciente en «Afuera».** Un indicador cuya información tiene más de 7 días (21 en salud, cuyo boletín semanal se ve con hasta 19; 36 en los precios por ciudad, que salen una vez al mes) no
+  llena la fila: pasa a «Agravantes», en «Lo que viene» (hasta tres) y al final del detalle del tema. No aplica a lo que tiene nivel, al ENFEN, a lo
+  anotado a mano ni a un corte o una vía cerrada que siguen así. Una vía restringida hace más de 7 días sí pasa a agravante. La regla está en `reciente.js`.
+* **Crisis, riesgo y agravantes.** «Afuera» separa lo que **ya ocurre** (cortes de agua imprevistos, vías cortadas, emergencia de
+  suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos, pronósticos,
+  dengue, precios, medicinas). Por eso un aviso rojo del SENAMHI va en riesgo, el primero, y sigue en la cinta y en el titular. En cada
+  parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen hasta nueve filas enteras: una menos con
+  «No cuadra» abierta, otra si se quitó algo y dos si la ventana mide 680 px o menos de alto (`completas`). Lo menos grave, lo que no
+  tiene novedad y lo que no tiene dato van en una línea, «Además», con su nivel. Las funciones son `grupoDe` y `delGrupo`.
+* **Protestas.** Van en crisis solo las ligadas a la emergencia: su título nombra el agua, las lluvias, una vía o un bloqueo, el
+  combustible, los alimentos, un saqueo o las medicinas (`ligada`). Las demás van en «Además», y todas siguen en el detalle. Lo pidió el
+  equipo el 28 de diciembre de 2026.
+* **Combustible y medicinas.** El contrato no tiene esas dimensiones: llegan como transporte y salud, y `temaDe` las separa por su
+  familia, o por su texto si se registraron a mano: el de combustible tiene que decir que falta, porque una cisterna volcada es de transporte. Una emergencia de suministro de más de 30 días pasa a agravante.
+* **Lo que solo cuenta la prensa** (un grifo sin gasolina) se registra a mano en la consola, con su fuente y su vencimiento, y
+  llena la fila si es más reciente que lo automático; si no, la fila suma su lugar. En agua, transporte, combustible, social e
+  impacto lo registrado ya ocurrió y va en crisis, con cualquier nivel o sin él. En salud, medicinas y alimentos va en riesgo, salvo que sea rojo.
+* **Orden del detalle.** De lo más reciente a lo más antiguo, por día; dentro de un día, el nivel más alto. En transporte, las cerradas van antes que las restringidas. Un total del país que falta se ve de entrada.
+* **Lugares en calma.** En el detalle de cada tema, los lugares en cero o sin aviso van plegados en una línea que dice cuántos son («18
+  lugares sin cortes ni alertas»). No se pliega lo que falta, un total del país, lo escrito a mano ni un cambio de 0 % (`enCalma`).
+* **Rojo propio.** Van en rojo por acuerdo del equipo, no por un nivel oficial: un corte de agua de más de 8 horas seguidas, toda vía
+  nacional interrumpida y toda emergencia de suministro de los últimos 30 días. El detalle lo dice.
+* **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y
+  amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si falta la densidad y no pasa de 8,
+  se dicen las horas, sin color; en el mapa, gris. Si todos los de la fila están en verde o sin color, la fila no lleva nivel y sigue en crisis. Uno imprevisto del que no se conocen las horas va en rojo hasta conocerlas. La cinta cuenta solo los
+  que están en rojo. El color propio
+  no cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
+  el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
+* **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por
+  un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
+  cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
+* **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
+* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
+  y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
+  su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, tampoco si se activa con la página abierta, y sin sesión no se muestra.
+  Si dejó de llegar un rojo o una fuente que puede darlo, dice al costado «Puede faltar algún rojo» y de qué tema, aunque lleve otros.
+* **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos, salvo con «Riesgo» y «Medidas» plegadas; en una ventana baja, «No cuadra» muestra tres casos y no cuatro; las demás siguen en «Ver las N zonas».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.
 * **Lo que subió desde ayer.** Cada fila compara el nivel de sus lugares con el del corte de las 07:00 de ayer: «▲ ayer: sin aviso», o «▲ nuevo en Tumbes» si subieron solo algunos. Si subieron todos, el titular empieza con «Nuevo:». Donde no se sabe cómo estaban, no se dice nada. El ENFEN queda fuera: su estado llega sin el anterior.
 * **«Ayer» es ayer.** «Desde ayer» solo acompaña a un dato de hoy; junto a uno más viejo se dice «el día anterior». Una misma lectura repetida no es un cambio.
@@ -54,9 +91,9 @@ Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (
 
 ## Modo sala
 
-Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera, también lo que no tiene dato o dejó de actualizarse («Otros 5 temas: 1 en rojo, 4 sin dato»). Un estado oficial sin color, como el del ENFEN, se nombra ahí con su texto y, si es viejo, se dice («ENFEN: Alerta de El Niño Costero, sin actualizar»). Además van dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`; «Ver las 24 zonas» dice de cuántas. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
+Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera, también lo que no tiene dato o dejó de actualizarse («Otros 7 temas: 1 en rojo, 6 sin dato»). Un estado oficial sin color, como el del ENFEN, se nombra ahí con su texto y, si es viejo, se dice («ENFEN: Alerta de El Niño Costero, sin actualizar»). Además van dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`; «Ver las 24 zonas» dice de cuántas. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
 
-Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todas las filas.
+Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todos los temas. Los agravantes no salen en «Afuera» de la sala: van en «Lo que viene», a donde pasa sola.
 
 Como nadie lo toca, vuelve solo. Si se recarga o se corta la luz, abre otra vez en la sala, pero sin pantalla completa: el navegador la da solo cuando alguien toca algo. Una pausa se dice en la cabecera con su hora. Una pausa o una ventana abierta se sueltan a los 15 minutos sin mouse ni teclado.
 

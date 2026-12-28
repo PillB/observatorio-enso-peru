@@ -33,8 +33,12 @@
 | Minsa, SINADEF | Muertes por toda causa, por mes y departamento (tablero): totales contados por el observatorio sobre el archivo de datos abiertos, que no se vuelve a publicar | Contiene información del SINADEF (Minsa), disponible con la licencia [Open Data Commons Attribution, ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/), la que declara su copia en Zenodo |
 | MIDAGRI | Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos y de papa (tablero) | Información pública (Ley N° 27806); los datos son de EMMSA, y se dice |
 | Defensoría del Pueblo | Reporte mensual de conflictos sociales: total y activos por departamento (tablero) | Información pública (Ley N° 27806); se cita con el número de reporte |
+| Defensoría del Pueblo | Notas diarias de sus intervenciones: título y enlace de las que informan una protesta (tablero) | Información pública (Ley N° 27806) |
+| MINEM | Normas que declaran o terminan una emergencia de suministro de combustible o gas (tablero) | Información pública (Ley N° 27806) |
+| Contraloría General de la República | Notas de sus visitas a establecimientos de salud: medicinas que faltan (tablero) | Información pública (Ley N° 27806) |
+| INEI | Informe mensual de precios: alza anual en 26 ciudades (tablero) | Información pública (Ley N° 27806) |
 | MTC | Reporte diario del centro de emergencias: tramos de vía nacional interrumpidos y restringidos (tablero) | Información pública (Ley N° 27806); no se copian los nombres ni los teléfonos que trae |
-| SUNASS | Registro de interrupciones: cortes de agua en curso por departamento (tablero) | Información pública (Ley N° 27806) |
+| SUNASS | Registro de interrupciones: cortes de agua en curso, uno por uno y por departamento (tablero) | Información pública (Ley N° 27806) |
 | Global Volcanism Program, Smithsonian Institution | Coordenadas de la cumbre de 14 volcanes del sur del Perú (`python/enso/hazardparse.py`, `VOLCANO_POINTS`) | Se cita «Global Volcanism Program, Volcanoes of the World (Smithsonian Institution)» con el enlace a la ficha de cada volcán |
 | Sunass, ANA, MTC, CDC-MINSA, GERESA Lambayeque, DIRESA Tumbes y Piura, Defensoría del Pueblo, INEI, MIDAGRI, PCM, CENEPRED e INDECI | Foto del 24 de diciembre de 2026 para el tablero (`data/tablero/fen-2026-12-24/`, [detalle](tablero/datos-fen-2026-12.md)): cortes de agua, ríos, vías, dengue, conflictos, precios y cultivos | Información pública (Ley N° 27806); cada tabla cita su institución y su enlace. Los hechos tomados de prensa van resumidos con palabras propias y enlazan la nota (cita, D. Leg. 822, art. 44) |
 

@@ -66,6 +66,8 @@ código:
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
 | `data-dengue` | `tablero-dengue.yml` (se crea en su primera corrida) | La lectura diaria de casos por distrito (de 1 a 4 casos, sin número), las listas publicadas y cada lista sellada, para compararla con lo que pasó |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
+| `data-cortes-agua` | Un flujo de n8n del equipo, una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
+| `data-vias-mtc` | Un flujo de n8n del equipo, con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
 | `data-cortes-luz` | Un n8n local, a mano: el flujo es una [propuesta](../n8n/cortes-luz/README.md) sin activar | Los cortes de luz de Osinergmin, uno por fila. Nada del sitio la lee todavía |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |

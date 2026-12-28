@@ -24,9 +24,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_defunciones, ext_manual, ext_midagri, ext_mtc, ext_salud,
-               ext_senamhi, ext_sitio, ext_sunass)
-from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
+from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas,
+               ext_salud, ext_senamhi, ext_sitio, ext_sunass)
+from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, desde_iso, hueco, iso, no_futura, pedir_de,
+                       pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
@@ -39,8 +40,11 @@ MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_defensoria.LECTORES, *ext_midagri.LECTORES, *ext_sunass.LECTORES,
-    *ext_boletines.LECTORES, *ext_salud.LECTORES, *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES,
+    *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+#: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 
@@ -69,7 +73,10 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
 
 
-def _estado_de(indicadores: list[dict]) -> str:
+def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
+    """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
+    if not indicadores and fuente.max_horas == HORAS_HECHO:
+        return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
 
@@ -100,14 +107,18 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     """(ficha, indicadores, eventos) de una fuente. Una fuente que falla no toca a las demás."""
     try:
         lectura = _sin_futuro(lector(ctx), ctx.ahora)
+    except ListaAtrasada as exc:
+        return _ficha(fuente, "atrasado", ctx.ahora, Lectura([], exc.hasta), str(exc)), [], [
+            _evento(fuente, "tablero-lista-atrasada", f"{fuente.producto}: {str(exc)}; no se listan sus hechos")]
     except FuenteCaida as exc:
         motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
         motivo, tecnico, codigo = "respondió algo que el tablero no sabe leer", f"{type(exc).__name__}: {str(exc)[:120]}", "tablero-lector-roto"
     else:
         ctx.estado.setdefault("catalogo", {})[fuente.id] = [
-            [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores]
-        ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
+            [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores
+            if i["id"].split(":")[0] not in EVENTOS]
+        ficha = _ficha(fuente, _estado_de(fuente, lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
         return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
     motivo = _corto(motivo)
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")

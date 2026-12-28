@@ -6349,16 +6349,47 @@
      "col": "c1",
      "icon": "list",
      "group": "sources",
-     "name_es": "MTC, SUNASS, MIDAGRI y Defensoría",
-     "name_en": "MTC, SUNASS, MIDAGRI and Defensoría",
-     "what_es": "MTC: vías nacionales interrumpidas, cada mañana. SUNASS: cortes de agua en curso. MIDAGRI: ingreso de alimentos al mercado mayorista de Lima. Defensoría: conflictos sociales del mes.",
-     "what_en": "MTC: blocked national roads, every morning. SUNASS: water cuts under way. MIDAGRI: food arriving at Lima's wholesale market. Defensoría: the month's social conflicts.",
+     "name_es": "MTC, SUNASS y Defensoría",
+     "name_en": "MTC, SUNASS and Defensoría",
+     "what_es": "Vías nacionales cerradas o con paso limitado, cortes de agua en curso, y protestas y conflictos sociales. Además de contarlos, cada vía, corte y protesta va por separado, con su lugar y su hora.",
+     "what_en": "National roads closed or with limited passage, water cuts under way, and protests and social conflicts. Besides being counted, each road, cut and protest goes separately, with its place and time.",
      "tech": [
       "Excel",
       "HTML",
+      "PDF",
+      "JSON"
+     ],
+     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES; python/enso/tablero/ext_protestas.py#LECTORES"
+    },
+    {
+     "id": "tablas",
+     "col": "c1",
+     "icon": "branch",
+     "group": "stores",
+     "name_es": "Tablas del equipo: agua y vías",
+     "name_en": "The team's tables: water and roads",
+     "what_es": "Las deja un flujo de n8n del equipo en dos ramas. data-cortes-agua: distrito, conexiones y horas de cada corte de agua. data-vias-mtc: los reportes de vías de la mañana y de la noche. El flujo corre en una computadora que puede estar apagada.",
+     "what_en": "A team n8n workflow leaves them in two branches. data-cortes-agua: district, connections and hours of each water cut. data-vias-mtc: the morning and evening road reports. The workflow runs on a computer that may be switched off.",
+     "tech": [
+      "data-cortes-agua",
+      "data-vias-mtc"
+     ],
+     "evidence": "python/enso/tablero/ext_sunass_detalle.py#CSV, #tabla; python/enso/tablero/ext_mtc_tabla.py#CSV, #lee; docs/tablero/externo.md"
+    },
+    {
+     "id": "abasto",
+     "col": "c1",
+     "icon": "list",
+     "group": "sources",
+     "name_es": "MINEM, Contraloría, INEI y MIDAGRI",
+     "name_en": "MINEM, Contraloría, INEI and MIDAGRI",
+     "what_es": "Emergencias de suministro de combustible y gas (MINEM); medicinas que faltan en los pocos establecimientos que visita la Contraloría; alza anual de precios en 26 ciudades (INEI); ingreso de alimentos al mercado mayorista de Lima (MIDAGRI).",
+     "what_en": "Fuel and gas supply emergencies (MINEM); medicines missing at the few facilities the Contraloría visits; yearly price rise in 26 cities (INEI); food arriving at Lima's wholesale market (MIDAGRI).",
+     "tech": [
+      "RSS de gob.pe",
       "PDF"
      ],
-     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_midagri.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES"
+     "evidence": "python/enso/tablero/ext_minem.py#LECTORES; python/enso/tablero/ext_contraloria.py#LECTORES; python/enso/tablero/ext_inei.py#LECTORES; python/enso/tablero/ext_midagri.py#LECTORES; python/enso/tablero/ext_gobpe.py#busqueda"
     },
     {
      "id": "propias",
@@ -6447,8 +6478,8 @@
      "group": "pipeline",
      "name_es": "Datos externos (tablero.yml)",
      "name_en": "External data (tablero.yml)",
-     "what_es": "Lee 21 fuentes, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
-     "what_en": "Reads 21 sources, each on its own; 2 more (INDECI's damage and SUSALUD's beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
+     "what_es": "Hace 30 lecturas, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
+     "what_en": "Makes 30 reads, each on its own; 2 more (INDECI's damage and SUSALUD's beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
      "tech": [
       "externo.py",
       "actions/cache"
@@ -6580,8 +6611,8 @@
      "group": "site",
      "name_es": "Pantallas del Tablero",
      "name_en": "Tablero screens",
-     "what_es": "«Afuera», en «Cómo amaneció», y «Lo que viene». Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta. Si una fuente que da nivel calla, no cuenta como mejora: su último nivel queda en el detalle, con su hora.",
-     "what_en": "“Afuera”, in “Cómo amaneció”, and “Lo que viene”. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time.",
+     "what_es": "«Afuera», en «Cómo amaneció», «Lo que viene» y la cinta de avisos en rojo. Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta. Si una fuente que da nivel calla, no cuenta como mejora: su último nivel queda en el detalle, con su hora.",
+     "what_en": "“Afuera”, in “Cómo amaneció”, “Lo que viene” and the strip of red alerts. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time.",
      "tech": [
       "/tablero/"
      ],
@@ -6661,9 +6692,9 @@
      "kind": "data",
      "label_es": "diez lecturas del GeoServer",
      "label_en": "ten GeoServer reads",
-     "explain_es": "El color de hoy sale del mapa de hoy; el de mañana no lo cambia hasta las 00:00 de Lima.",
-     "explain_en": "Today's colour comes from today's map; tomorrow's does not change it until 00:00 in Lima.",
-     "evidence": "python/enso/tablero/ext_senamhi.py#mapa_de_hoy"
+     "explain_es": "El color de hoy sale del mapa de hoy; el de mañana no lo cambia hasta las 00:00 de Lima. Un aviso que el SENAMHI canceló o reemplazó ya no cuenta, con la misma regla del sitio.",
+     "explain_en": "Today's colour comes from today's map; tomorrow's does not change it until 00:00 in Lima. A warning SENAMHI cancelled or replaced no longer counts, under the same rule as the site.",
+     "evidence": "python/enso/tablero/ext_senamhi.py#mapa_de_hoy, #_cerrado, #_rigen; python/enso/avisos_cerrados.py#SHARE"
     },
     {
      "from": "reportes",
@@ -6671,9 +6702,29 @@
      "kind": "data",
      "label_es": "reportes y registros",
      "label_en": "reports and registers",
-     "explain_es": "Un reporte ya leído no se baja otra vez. De la SUNASS se pide el mes una vez al día y los 3 últimos días en cada corrida.",
-     "explain_en": "A report already read is not downloaded again. From SUNASS, the month is requested once a day and the last 3 days on every run.",
-     "evidence": "python/enso/tablero/ext_sunass.py#busca, #cortes_de_agua"
+     "explain_es": "Un reporte ya leído no se baja otra vez. Si un reporte se atrasa, sus hechos no se listan como de hoy. De la SUNASS se pide el mes una vez al día y los 3 últimos días en cada corrida.",
+     "explain_en": "A report already read is not downloaded again. If a report is late, its events are not listed as today's. From SUNASS, the month is requested once a day and the last 3 days on every run.",
+     "evidence": "python/enso/tablero/ext_sunass.py#busca, #cortes_de_agua; python/enso/tablero/ext_base.py#ListaAtrasada"
+    },
+    {
+     "from": "tablas",
+     "to": "externo",
+     "kind": "data",
+     "label_es": "detalle de cada corte y vía",
+     "label_en": "detail of each cut and road",
+     "explain_es": "Qué cortes siguen lo decide siempre el registro de la SUNASS; la tabla agrega el detalle. En las vías vale el reporte más nuevo entre la tabla y el libro de Excel del MTC, y la tabla se usa solo si sus totales coinciden con el resumen del MTC.",
+     "explain_en": "Which cuts are still under way is always decided by SUNASS's register; the table adds the detail. For roads, the newest report between the table and MTC's Excel file counts, and the table is used only if its totals match MTC's summary.",
+     "evidence": "python/enso/tablero/ext_mtc.py#_reporte; python/enso/tablero/ext_mtc_tabla.py#lee; python/enso/tablero/ext_sunass_detalle.py#agrega"
+    },
+    {
+     "from": "abasto",
+     "to": "externo",
+     "kind": "data",
+     "label_es": "normas, notas y boletines",
+     "label_en": "rulings, notes and bulletins",
+     "explain_es": "Una emergencia de suministro se cierra con otra norma o al vencer su plazo. Donde la Contraloría no visitó, no se sabe si faltan medicinas, y no se dice que haya.",
+     "explain_en": "A supply emergency closes with another ruling or when its term ends. Where the Contraloría did not visit, it is not known whether medicines are missing, and nothing says they are available.",
+     "evidence": "python/enso/tablero/ext_minem.py; python/enso/tablero/ext_contraloria.py"
     },
     {
      "from": "propias",
@@ -6821,6 +6872,20 @@
      "if_en": "A source does not answer, blocks the request or changes format",
      "then_en": "Its indicators become “no data” with the reason and the others do not change. A 403 is not worked around. Bulletins, market, conflicts and dengue go on with the previous edition and its date.",
      "evidence": "python/enso/tablero/externo.py#lee_fuente; python/enso/tablero/ext_boletines.py#_edicion"
+    },
+    {
+     "if_es": "Falta la tabla de cortes o de vías, está incompleta o es vieja",
+     "then_es": "Un corte de agua sale solo con su departamento, y la pantalla lo dice. Las vías salen del libro de Excel que el MTC sube cada mañana. Si la tabla de cortes tiene más de 36 horas, no se publican los cortes anunciados y el robot avisa.",
+     "if_en": "The table of cuts or roads is missing, incomplete or old",
+     "then_en": "A water cut comes out with only its department, and the screen says so. Roads come from the Excel file MTC uploads every morning. If the table of cuts is over 36 hours old, announced cuts are not published and the robot raises a warning.",
+     "evidence": "python/enso/tablero/ext_sunass_detalle.py#HORAS_TABLA, #al_dia; python/enso/tablero/ext_mtc.py#_reporte"
+    },
+    {
+     "if_es": "El SENAMHI reemplaza un aviso de lluvia y el nuevo no se ve",
+     "then_es": "El viejo sigue contando y la corrida lo anota (tablero-reemplazo-sin-ver): mientras tanto puede haber un nivel de más.",
+     "if_en": "SENAMHI replaces a rain warning and the new one cannot be seen",
+     "then_en": "The old one keeps counting and the run notes it (tablero-reemplazo-sin-ver): meanwhile a level may be too high.",
+     "evidence": "python/enso/tablero/ext_senamhi.py#_cerrado; docs/tablero/externo.md"
     },
     {
      "if_es": "Ninguna fuente responde",
@@ -7168,20 +7233,35 @@
      "evidence": "public/assets/js/tablero/preferencias.js; public/assets/js/tablero/disposicion.js (FIJOS); public/assets/js/tablero/personalizar.js; docs/tablero/preferencias.md"
     },
     {
+     "id": "cinta",
+     "col": "c4",
+     "icon": "alert",
+     "group": "site",
+     "name_es": "La cinta de avisos y eventos en rojo",
+     "name_en": "The strip of red warnings and events",
+     "what_es": "Corre arriba de las pantallas, solo con lo rojo y vigente. Cada rojo dice quién lo puso: una fuente oficial, un modelo, un registro a mano o el criterio del equipo (cortes de más de 8 horas, vías cerradas, emergencias de suministro). Se detiene con un botón. Si una fuente calló, dice qué rojo puede faltar.",
+     "what_en": "It runs above the screens, with only what is red and current. Each red says who set it: an official source, a model, a manual entry or the team's own rule (cuts over 8 hours, closed roads, supply emergencies). A button stops it. If a source went silent, it says which red may be missing.",
+     "tech": [
+      "cinta.js"
+     ],
+     "evidence": "public/assets/js/tablero/cinta.js; public/assets/js/tablero/modelo1.js (alertasRojas, sinRojos); public/assets/js/tablero/reciente.js (colorPropio); docs/tablero/pantallas.md"
+    },
+    {
      "id": "amanecio",
      "col": "c4",
      "icon": "layers",
      "group": "site",
      "name_es": "«Cómo amaneció»",
      "name_en": "«Cómo amaneció» (this morning)",
-     "what_es": "Afuera: diez temas con lo que dicen las instituciones y qué subió desde ayer. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra», que empieza plegada: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
-     "what_en": "Outside: ten topics with what the institutions say and what went up since yesterday. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match), which starts folded: eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
+     "what_es": "Afuera: doce temas en dos partes, «Crisis activa» (lo que ya ocurre) y «En riesgo» (lo que puede agravarse), lo más grave primero; lo demás va en una línea, «Además». Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra», que empieza plegada: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
+     "what_en": "Outside: twelve topics in two parts, «Crisis activa» (what is already happening) and «En riesgo» (what may get worse), the most serious first; the rest goes on one line, «Además». Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match), which starts folded: eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
      "tech": [
       "modelo1.js",
+      "reciente.js",
       "contraste.js",
       "reglas.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo1.js (DIMENSIONES, adentro, conAyer, ultimoNivel, callado); public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
+     "evidence": "public/assets/js/tablero/modelo1.js (DIMENSIONES, grupoDe, delGrupo, adentro, conAyer, ultimoNivel, callado); public/assets/js/tablero/reciente.js (esAntiguo, temaDe, ligada); public/assets/js/tablero/disposicion.js (completas); public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
     },
     {
      "id": "viene",
@@ -7190,13 +7270,13 @@
      "group": "site",
      "name_es": "«Lo que viene»",
      "name_en": "«Lo que viene» (what is coming)",
-     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas sedes atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue.",
-     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many sites are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue.",
+     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas sedes atienden y qué falta reparar. También las medidas abiertas, las señales y hasta tres agravantes: lo que ya venía de antes. Dos líneas resumen las páginas públicas: tormentas y dengue.",
+     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many sites are open and what is left to repair. Also the open measures, the signals and up to three aggravating factors: what was already there before. Two lines sum up the public pages: storms and dengue.",
      "tech": [
       "modelo2.js",
       "pantalla2.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/pantalla2.js; public/assets/js/tablero/tarjetas.js (TARJETAS); public/assets/js/tablero/avances.js",
+     "evidence": "public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/pantalla2.js (AGRAVANTES); public/assets/js/tablero/reciente.js (agravantes); public/assets/js/tablero/tarjetas.js (TARJETAS); public/assets/js/tablero/avances.js",
      "see": [
       "a15"
      ]
@@ -7208,14 +7288,14 @@
      "group": "site",
      "name_es": "«Detalle»",
      "name_en": "«Detalle» (detail)",
-     "what_es": "Una subpestaña con dirección propia por tema: diez de afuera, seis de adentro y dos para decidir, peligros y medidas. Lo de afuera va lugar por lugar con su hora, su fuente y su enlace; lo que el robot no puede leer queda como enlace en «Para mirar».",
-     "what_en": "One sub-tab with its own address per topic: ten outside, six inside and two for deciding, hazards and measures. The outside part goes place by place with its time, source and link; what the robot cannot read stays as a link under «Para mirar».",
+     "what_es": "Una subpestaña con dirección propia por tema: doce de afuera, seis de adentro y dos para decidir, peligros y medidas. Lo de afuera va lugar por lugar con su hora, su fuente y su enlace; los lugares en calma, plegados. «Agua» y «Transporte» tienen además un mapa, con cada corte y cada vía; lo que el robot no puede leer queda como enlace en «Para mirar».",
+     "what_en": "One sub-tab with its own address per topic: twelve outside, six inside and two for deciding, hazards and measures. The outside part goes place by place with its time, source and link; calm places are folded. «Agua» (water) and «Transporte» (roads) also have a map, with every cut and every road; what the robot cannot read stays as a link under «Para mirar».",
      "tech": [
       "pantalla3.js",
       "detalle.js",
       "mirar.js"
      ],
-     "evidence": "public/assets/js/tablero/pantalla3.js (BLOQUES, DECIDIR); public/assets/js/tablero/pantalla1.js (detalleDimension); public/assets/js/tablero/detalle.js; public/assets/js/tablero/mirar.js"
+     "evidence": "public/assets/js/tablero/pantalla3.js (BLOQUES, DECIDIR); public/assets/js/tablero/pantalla1.js (detalleDimension); public/assets/js/tablero/detalle.js; public/assets/js/tablero/mirar.js; public/assets/js/tablero/cortes-vista.js; public/assets/js/tablero/cortes-geo.js; public/assets/js/tablero/vias-vista.js"
     },
     {
      "id": "indicadores",
@@ -7385,6 +7465,15 @@
      "explain_en": "The page sends the ETag of what it already has: no change, 304.",
      "when_es": "cada minuto y cada 30 minutos",
      "when_en": "every minute and every 30 minutes"
+    },
+    {
+     "from": "app",
+     "to": "cinta",
+     "kind": "data",
+     "label_es": "lo rojo y vigente",
+     "label_en": "what is red and current",
+     "explain_es": "Sin sesión no se muestra. El color propio del equipo no cambia el titular ni las reglas de «No cuadra».",
+     "explain_en": "Without a session it is not shown. The team's own colour does not change the headline or the «No cuadra» rules."
     },
     {
      "from": "app",

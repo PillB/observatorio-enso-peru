@@ -250,13 +250,13 @@
   </g>
   <g class="ar-edge" id="af-e-19" data-edge="19" data-from="probe-sources" data-to="registry-builder" tabindex="0">
     <title>19. Sondeo semanal de alcance → Armado del registro: mide y regenera. El sondeo escribe reachability.json con lo medido desde Actions, el Perú y n8n, y enseguida corre build_registry para que los canales sigan las mediciones nuevas.</title>
-    <path class="ar-e ar-e-trigger" d="M144 3166.3 L144 3150 Q144 3144 138 3144 L30 3144 Q24 3144 24 3138 L24 2478 Q24 2472 30 2472 L114 2472 Q120 2472 120 2466 L120 2450.2" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="24" cy="2808" r="9"/>
-    <text class="ar-t" x="24" y="2811.8" font-size="10.5" text-anchor="middle">19</text>
+    <path class="ar-e ar-e-trigger" d="M144 3166.3 L144 3150 Q144 3144 138 3144 L30 3144 Q24 3144 24 3138 L24 2526 Q24 2520 30 2520 L114 2520 Q120 2520 120 2514 L120 2495.8" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="24" cy="2832" r="9"/>
+    <text class="ar-t" x="24" y="2835.8" font-size="10.5" text-anchor="middle">19</text>
   </g>
   <g class="ar-edge" id="af-e-20" data-edge="20" data-from="registry-builder" data-to="registry" tabindex="0">
     <title>20. Armado del registro → Registro de fuentes (registry/): genera y valida. Escribe sources.json con estado, canales y robots por URL, y en el mismo paso se rehacen los flujos de n8n/dist, que llevan una copia del registro (n8n.yml falla si no coinciden). En la rama principal, también en la corrida programada, el sondeo hace commit de los dos (si está protegida, esperan un PR); en otras ramas el resultado va a bot/registry/&lt;rama&gt;.</title>
-    <path class="ar-e ar-e-data" d="M286 2364 L306 2364 Q312 2364 312 2358 L312 1611 Q312 1608 309 1608 L309 1608 Q306 1608 306 1605 L306 246 Q306 240 312 240 L399 240" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M286 2412 L306 2412 Q312 2412 312 2406 L312 1611 Q312 1608 309 1608 L309 1608 Q306 1608 306 1605 L306 246 Q306 240 312 240 L399 240" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="306" cy="924" r="9"/>
     <text class="ar-t" x="306" y="927.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
@@ -292,9 +292,9 @@
   </g>
   <g class="ar-edge" id="af-e-26" data-edge="26" data-from="dev-tools" data-to="registry-builder" tabindex="0">
     <title>26. Herramientas de desarrollo → Armado del registro: fuentes verificadas al catálogo. Una persona revisa los informes de los sondeos y agrega al código los feeds y lectores que funcionan; desde ahí entran al registro. Así se armó el catálogo del 21-10-2026.</title>
-    <path class="ar-e ar-e-human" d="M168 3404.8 L168 3360 Q168 3354 162 3354 L24 3354 Q18 3354 18 3348 L18 2484 Q18 2478 24 2478 L216 2478 Q222 2478 222 2472 L222 2450.2" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="18" cy="2916" r="9"/>
-    <text class="ar-t" x="18" y="2919.8" font-size="10.5" text-anchor="middle">26</text>
+    <path class="ar-e ar-e-human" d="M168 3404.8 L168 3360 Q168 3354 162 3354 L24 3354 Q18 3354 18 3348 L18 2532 Q18 2526 24 2526 L216 2526 Q222 2526 222 2520 L222 2495.8" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="18" cy="2940" r="9"/>
+    <text class="ar-t" x="18" y="2943.8" font-size="10.5" text-anchor="middle">26</text>
   </g>
   <g class="ar-edge" id="af-e-27" data-edge="27" data-from="peru-collector" data-to="data-peru-branch" tabindex="0">
     <title>27. Recolector en el Perú → Rama data-peru: copias, latido y mediciones. Al terminar sube index.json, los archivos, heartbeat.json y sus mediciones a data-peru. Si nada respondió, solo sube el latido y deja intacta la última copia buena.</title>
@@ -748,9 +748,9 @@
   </g>
   <g class="ar-edge" id="af-e-102" data-edge="102" data-from="maintainers" data-to="memoria-harvest" tabindex="0">
     <title>102. Mantenedores y propietario → Cosecha del catálogo histórico (memoria-cosecha.yml): revisan y fusionan el PR del catálogo. Una persona revisa la tabla de cambios por fuente del PR antes de fusionarlo. También puede pedir a mano «reconstruir» (PR con lo bajado hasta ahora) o «renovar» (cosecha nueva desde cero).</title>
-    <path class="ar-e ar-e-human" d="M1122 3657.7 L1122 3612 Q1122 3606 1116 3606 L1002 3606 Q996 3606 996 3600 L996 2436 Q996 2430 990 2430 L672 2430 Q666 2430 666 2424 L666 1386 Q666 1380 660 1380 L631 1380" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="996" cy="3018" r="11"/>
-    <text class="ar-t" x="996" y="3021.8" font-size="10.5" text-anchor="middle">102</text>
+    <path class="ar-e ar-e-human" d="M1122 3657.7 L1122 3612 Q1122 3606 1116 3606 L1002 3606 Q996 3606 996 3600 L996 2094 Q996 2088 990 2088 L672 2088 Q666 2088 666 2082 L666 1386 Q666 1380 660 1380 L631 1380" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="996" cy="2847" r="11"/>
+    <text class="ar-t" x="996" y="2850.8" font-size="10.5" text-anchor="middle">102</text>
   </g>
   <g class="ar-edge" id="af-e-103" data-edge="103" data-from="news-collect" data-to="alert-levels" tabindex="0">
     <title>103. Noticias y alertas: lectura y filtro → Nivel y zonas de los avisos: avisos de 7 días. Los avisos de peligro ya leídos, filtrados y ubicados, con su vigencia. Los mensajes de Telegram y los boletines del COEN que repiten un aviso de la lista del SENAMHI se pliegan aquí dentro de ese aviso.</title>
@@ -862,15 +862,15 @@
   </g>
   <g class="ar-edge" id="af-e-121" data-edge="121" data-from="tablero-sources" data-to="tablero-robot" tabindex="0">
     <title>121. Fuentes del Tablero → Robot del Tablero: lo de hoy: lo que dicen hoy. El robot pide cada fuente con su propio lector. Un nivel que no está en la escala conocida no se adivina: ese dato queda sin mostrar y se dice por qué.</title>
-    <path class="ar-e ar-e-data" d="M286 2100 L366 2100 Q372 2100 372 2094 L372 1806 Q372 1800 378 1800 L399 1800" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1950" r="11"/>
-    <text class="ar-t" x="372" y="1953.8" font-size="10.5" text-anchor="middle">121</text>
+    <path class="ar-e ar-e-data" d="M286 2118 L366 2118 Q372 2118 372 2112 L372 1806 Q372 1800 378 1800 L399 1800" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1959" r="11"/>
+    <text class="ar-t" x="372" y="1962.8" font-size="10.5" text-anchor="middle">121</text>
   </g>
   <g class="ar-edge" id="af-e-122" data-edge="122" data-from="tablero-sources" data-to="peru-collector" tabindex="0">
     <title>122. Fuentes del Tablero → Recolector en el Perú: archivo del SINADEF. El Minsa no responde fuera del Perú. El equipo cuenta las muertes por mes y departamento mientras baja el archivo y no guarda ninguna línea: cada una es de una persona.</title>
-    <path class="ar-e ar-e-data" d="M286 2046 L372 2046 Q378 2046 378 2040 L378 507 Q378 504 375 504 L375 504 Q372 504 372 501 L372 501 Q372 498 375 498 L399 498" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1275" r="11"/>
-    <text class="ar-t" x="378" y="1278.8" font-size="10.5" text-anchor="middle">122</text>
+    <path class="ar-e ar-e-data" d="M286 2052 L372 2052 Q378 2052 378 2046 L378 507 Q378 504 375 504 L375 504 Q372 504 372 501 L372 501 Q372 498 375 498 L399 498" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1278" r="11"/>
+    <text class="ar-t" x="378" y="1281.8" font-size="10.5" text-anchor="middle">122</text>
   </g>
   <g class="ar-edge" id="af-e-123" data-edge="123" data-from="data-peru-branch" data-to="tablero-robot" tabindex="0">
     <title>123. Rama data-peru → Robot del Tablero: lo de hoy: totales de muertes. El robot lee de la rama los totales del SINADEF y compara el último mes cerrado con el mismo mes del año anterior. Son muertes por cualquier causa: van sin nivel ni color, y una cuenta que no es creíble no se publica.</title>
@@ -886,9 +886,9 @@
   </g>
   <g class="ar-edge" id="af-e-125" data-edge="125" data-from="tablero-sources" data-to="tablero-models" tabindex="0">
     <title>125. Fuentes del Tablero → Lo que viene: lluvia, ríos, deslizamientos y dengue: ECMWF, SONICS, SILVIA y sala del CDC. Las corridas nuevas del ECMWF y los modelos del SENAMHI cuatro veces al día, y la sala diaria de dengue dos veces al día.</title>
-    <path class="ar-e ar-e-data" d="M286 2154 L990 2154 Q996 2154 996 2160 L996 2226 Q996 2232 1002 2232 L1089 2232" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="641" cy="2154" r="11"/>
-    <text class="ar-t" x="641" y="2157.8" font-size="10.5" text-anchor="middle">125</text>
+    <path class="ar-e ar-e-data" d="M286 2184 L1062 2184 Q1068 2184 1068 2190 L1068 2226 Q1068 2232 1074 2232 L1089 2232" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="677" cy="2184" r="11"/>
+    <text class="ar-t" x="677" y="2187.8" font-size="10.5" text-anchor="middle">125</text>
   </g>
   <g class="ar-edge" id="af-e-126" data-edge="126" data-from="tablero-models" data-to="tablero-branches" tabindex="0">
     <title>126. Lo que viene: lluvia, ríos, deslizamientos y dengue → Ramas data-ecmwf y data-dengue: corridas y listas selladas. Cada corrida y cada lista se guarda como salió, para medir después cuánto acertó. La corrida siguiente lee de ahí lo anterior.</title>
@@ -958,9 +958,9 @@
   </g>
   <g class="ar-edge" id="af-e-137" data-edge="137" data-from="tablero-sources" data-to="tablero-storms" tabindex="0">
     <title>137. Fuentes del Tablero → Tormentas: lluvia fuerte en las próximas 6 horas: GOES-19, GFS e IFS. Las imágenes de lluvia de la última hora y la corrida más nueva que sirva de cada modelo del tiempo. Lo que ya está en el disco no se baja otra vez.</title>
-    <path class="ar-e ar-e-data" d="M286 2208 L984 2208 Q990 2208 990 2214 L990 2418 Q990 2424 996 2424 L1089 2424" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="638" cy="2208" r="11"/>
-    <text class="ar-t" x="638" y="2211.8" font-size="10.5" text-anchor="middle">137</text>
+    <path class="ar-e ar-e-data" d="M286 2250 L1062 2250 Q1068 2250 1068 2256 L1068 2418 Q1068 2424 1074 2424 L1089 2424" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1068" cy="2337" r="11"/>
+    <text class="ar-t" x="1068" y="2340.8" font-size="10.5" text-anchor="middle">137</text>
   </g>
   <g class="ar-edge" id="af-e-138" data-edge="138" data-from="tablero-storms" data-to="tablero-api" tabindex="0">
     <title>138. Tormentas: lluvia fuerte en las próximas 6 horas → API del Tablero (/api/tablero/*): tormentas, con su propio token. Ese token solo abre la entrada de las tormentas. La API guarda únicamente el último documento, y es el que la página #/publico/tormentas muestra sin pedir cuenta.</title>
@@ -1109,39 +1109,42 @@
     <a class="ar-annex" href="anexos/a11.svg" data-annex="a11"><title>Anexo A11: Memoria de desastres: catálogo histórico, indicadores y pestaña</title><rect class="ar-tag" x="243.3" y="1813.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="260.6" y="1826.2" font-size="10.5" text-anchor="middle">A11</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-sources" data-node="tablero-sources">
-    <title>Fuentes del Tablero. Lo que el Tablero lee por su cuenta: avisos, umbrales de lluvia, ríos, embalses y quebradas del SENAMHI; vías del MTC; cortes de agua de la SUNASS; dengue y boletines de salud del CDC; mercado del MIDAGRI; conflictos de la Defensoría; muertes por toda causa del SINADEF (Minsa); los modelos del ECMWF y del SENAMHI (SONICS y SILVIA); y, para las tormentas, la lluvia del satélite GOES-19 y el modelo GFS, de la NOAA, y el modelo IFS del ECMWF.</title>
-    <rect class="ar-node ar-g-sources" x="54" y="2005.4" width="232" height="243.3" rx="8"/>
-    <rect class="ar-f-sources" x="54" y="2013.4" width="4" height="227.3" rx="2"/>
+    <title>Fuentes del Tablero. Lo que el Tablero lee por su cuenta: avisos, umbrales de lluvia, ríos, embalses y quebradas del SENAMHI; vías del MTC; cortes de agua de la SUNASS; combustible del MINEM; medicinas de la Contraloría; precios del INEI; dengue y boletines de salud del CDC; mercado del MIDAGRI; conflictos y protestas de la Defensoría; muertes por toda causa del SINADEF (Minsa); los modelos del ECMWF y del SENAMHI (SONICS y SILVIA); y, para las tormentas, la lluvia del satélite GOES-19 y el modelo GFS, de la NOAA, y el modelo IFS del ECMWF.</title>
+    <rect class="ar-node ar-g-sources" x="54" y="2005.4" width="232" height="288.9" rx="8"/>
+    <rect class="ar-f-sources" x="54" y="2013.4" width="4" height="272.9" rx="2"/>
     <text class="ar-t" x="66" y="2029.9" font-size="12.5">Fuentes del Tablero</text>
     <text class="ar-s" x="66" y="2052.9" font-size="11">Lo que el Tablero lee por su cuenta:</text>
     <text class="ar-s" x="66" y="2068" font-size="11">avisos, umbrales de lluvia, ríos,</text>
     <text class="ar-s" x="66" y="2083.2" font-size="11">embalses y quebradas del SENAMHI;</text>
     <text class="ar-s" x="66" y="2098.4" font-size="11">vías del MTC; cortes de agua de la</text>
-    <text class="ar-s" x="66" y="2113.6" font-size="11">SUNASS; dengue y boletines de salud</text>
-    <text class="ar-s" x="66" y="2128.8" font-size="11">del CDC; mercado del MIDAGRI;</text>
-    <text class="ar-s" x="66" y="2143.9" font-size="11">conflictos de la Defensoría; muertes</text>
-    <text class="ar-s" x="66" y="2159.1" font-size="11">por toda causa del SINADEF (Minsa);</text>
-    <text class="ar-s" x="66" y="2174.3" font-size="11">los modelos del ECMWF y del</text>
-    <text class="ar-s" x="66" y="2189.5" font-size="11">SENAMHI (SONICS y SILVIA); y, para</text>
-    <text class="ar-s" x="66" y="2204.7" font-size="11">las tormentas, la lluvia del satélite</text>
-    <text class="ar-s" x="66" y="2219.8" font-size="11">GOES-19 y el modelo GFS, de la</text>
-    <text class="ar-s" x="66" y="2235" font-size="11">NOAA, y el modelo IFS del ECMWF.</text>
+    <text class="ar-s" x="66" y="2113.6" font-size="11">SUNASS; combustible del MINEM;</text>
+    <text class="ar-s" x="66" y="2128.8" font-size="11">medicinas de la Contraloría; precios</text>
+    <text class="ar-s" x="66" y="2143.9" font-size="11">del INEI; dengue y boletines de salud</text>
+    <text class="ar-s" x="66" y="2159.1" font-size="11">del CDC; mercado del MIDAGRI;</text>
+    <text class="ar-s" x="66" y="2174.3" font-size="11">conflictos y protestas de la</text>
+    <text class="ar-s" x="66" y="2189.5" font-size="11">Defensoría; muertes por toda causa</text>
+    <text class="ar-s" x="66" y="2204.7" font-size="11">del SINADEF (Minsa); los modelos del</text>
+    <text class="ar-s" x="66" y="2219.8" font-size="11">ECMWF y del SENAMHI (SONICS y</text>
+    <text class="ar-s" x="66" y="2235" font-size="11">SILVIA); y, para las tormentas, la</text>
+    <text class="ar-s" x="66" y="2250.2" font-size="11">lluvia del satélite GOES-19 y el</text>
+    <text class="ar-s" x="66" y="2265.4" font-size="11">modelo GFS, de la NOAA, y el modelo</text>
+    <text class="ar-s" x="66" y="2280.6" font-size="11">IFS del ECMWF.</text>
     <a class="ar-annex" href="anexos/a15.svg" data-annex="a15"><title>Anexo A15: Tablero: datos externos, lo que viene y dengue</title><rect class="ar-tag" x="243.3" y="2012.4" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="260.6" y="2024.9" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="af-n-registry-builder" data-node="registry-builder">
     <title>Armado del registro. Junta los catálogos del código (168 feeds, 19 fuentes ENSO, 4 listados de documentos, el escenario del CENEPRED, los daños del SINPAD, 17 servidores con archivos de desastres y 14 páginas del Perú: 224 fuentes) con las mediciones y decide el estado y los canales de cada URL.</title>
-    <rect class="ar-node ar-g-pipeline" x="54" y="2282.8" width="232" height="167.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="54" y="2290.8" width="4" height="151.4" rx="2"/>
-    <text class="ar-t" x="66" y="2307.3" font-size="12.5">Armado del registro</text>
-    <text class="ar-s" x="66" y="2330.2" font-size="11">Junta los catálogos del código (168</text>
-    <text class="ar-s" x="66" y="2345.4" font-size="11">feeds, 19 fuentes ENSO, 4 listados de</text>
-    <text class="ar-s" x="66" y="2360.6" font-size="11">documentos, el escenario del</text>
-    <text class="ar-s" x="66" y="2375.7" font-size="11">CENEPRED, los daños del SINPAD, 17</text>
-    <text class="ar-s" x="66" y="2390.9" font-size="11">servidores con archivos de desastres</text>
-    <text class="ar-s" x="66" y="2406.1" font-size="11">y 14 páginas del Perú: 224 fuentes)</text>
-    <text class="ar-s" x="66" y="2421.3" font-size="11">con las mediciones y decide el</text>
-    <text class="ar-s" x="66" y="2436.5" font-size="11">estado y los canales de cada URL.</text>
-    <a class="ar-annex" href="anexos/a1.svg" data-annex="a1"><title>Anexo A1: Fuentes, alcance y registro</title><rect class="ar-tag" x="250.6" y="2289.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="264.3" y="2302.3" font-size="10.5" text-anchor="middle">A1</text></a>
+    <rect class="ar-node ar-g-pipeline" x="54" y="2328.3" width="232" height="167.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="54" y="2336.3" width="4" height="151.4" rx="2"/>
+    <text class="ar-t" x="66" y="2352.8" font-size="12.5">Armado del registro</text>
+    <text class="ar-s" x="66" y="2375.8" font-size="11">Junta los catálogos del código (168</text>
+    <text class="ar-s" x="66" y="2390.9" font-size="11">feeds, 19 fuentes ENSO, 4 listados de</text>
+    <text class="ar-s" x="66" y="2406.1" font-size="11">documentos, el escenario del</text>
+    <text class="ar-s" x="66" y="2421.3" font-size="11">CENEPRED, los daños del SINPAD, 17</text>
+    <text class="ar-s" x="66" y="2436.5" font-size="11">servidores con archivos de desastres</text>
+    <text class="ar-s" x="66" y="2451.6" font-size="11">y 14 páginas del Perú: 224 fuentes)</text>
+    <text class="ar-s" x="66" y="2466.8" font-size="11">con las mediciones y decide el</text>
+    <text class="ar-s" x="66" y="2482" font-size="11">estado y los canales de cada URL.</text>
+    <a class="ar-annex" href="anexos/a1.svg" data-annex="a1"><title>Anexo A1: Fuentes, alcance y registro</title><rect class="ar-tag" x="250.6" y="2335.3" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="264.3" y="2347.8" font-size="10.5" text-anchor="middle">A1</text></a>
   </g>
   <g class="ar-node-g" id="af-n-registry" data-node="registry">
     <title>Registro de fuentes (registry/). Lista única de qué se descarga y quién lo pide: sources.json da el canal de cada URL (Actions, n8n o Perú) y reachability.json guarda las mediciones de alcance. lo regenera el sondeo de cada lunes.</title>
@@ -1256,14 +1259,14 @@
     <a class="ar-annex" href="anexos/a3.svg" data-annex="a3"><title>Anexo A3: n8n en la nube (AWS): segunda copia y flujos auxiliares</title><rect class="ar-tag" x="595.6" y="1478.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="1491.1" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-robot" data-node="tablero-robot">
-    <title>Robot del Tablero: lo de hoy. Arma en GitHub Actions un documento con lo que dicen hoy las instituciones en diez temas, comprueba su contrato y lo envía al Tablero. No pasa por la publicación diaria. Una fuente que falla queda «sin dato», con el motivo, y no toca a las demás. GitHub la corre cada 3,5 a 8 h; el reloj de n8n, activo, la pide cada hora.</title>
+    <title>Robot del Tablero: lo de hoy. Arma en GitHub Actions un documento con lo que dicen hoy las instituciones en doce temas, comprueba su contrato y lo envía al Tablero. No pasa por la publicación diaria. Una fuente que falla queda «sin dato», con el motivo, y no toca a las demás. GitHub la corre cada 3,5 a 8 h; el reloj de n8n, activo, la pide cada hora.</title>
     <rect class="ar-node ar-g-channels" x="399" y="1690.9" width="232" height="212.9" rx="8"/>
     <rect class="ar-f-channels" x="399" y="1698.9" width="4" height="196.9" rx="2"/>
     <text class="ar-t" x="411" y="1715.4" font-size="12.5">Robot del Tablero: lo</text>
     <text class="ar-t" x="411" y="1731.6" font-size="12.5">de hoy</text>
     <text class="ar-s" x="411" y="1750.8" font-size="11">Arma en GitHub Actions un</text>
     <text class="ar-s" x="411" y="1766" font-size="11">documento con lo que dicen hoy las</text>
-    <text class="ar-s" x="411" y="1781.2" font-size="11">instituciones en diez temas,</text>
+    <text class="ar-s" x="411" y="1781.2" font-size="11">instituciones en doce temas,</text>
     <text class="ar-s" x="411" y="1796.3" font-size="11">comprueba su contrato y lo envía al</text>
     <text class="ar-s" x="411" y="1811.5" font-size="11">Tablero. No pasa por la publicación</text>
     <text class="ar-s" x="411" y="1826.7" font-size="11">diaria. Una fuente que falla queda</text>

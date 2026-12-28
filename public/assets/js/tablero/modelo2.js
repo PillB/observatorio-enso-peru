@@ -2,6 +2,7 @@
 // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, internoQueCuenta } from './afuera.js';
+import { esAntiguo, esCorte, esEvento } from './reciente.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { deBoletin } from './cifras.js';
 import { cifra, enumera, esEmbalse, masVacio, mayuscula, nombreDe, PALABRA } from './modelo1.js';
@@ -202,10 +203,14 @@ function dichoSenal(i) {
 
 /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad. */
 export function senales(docs, ahora) {
-  const todos = indicadores(docs, ahora);
+  const todos = indicadores(docs, ahora).filter((i) => !esAntiguo(i, ahora) && !esCorte(i));
+  // Un aviso oficial, aunque sea amarillo, va antes que el rojo del tablero: los cortes imprevistos los hay casi todos los días.
+  const propio = (i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && i.valor > 0;
+  const orden = (i) => (i.rango ? i.rango + 1 : propio(i) ? 1 : 0);
+  const antes = (i) => orden(i) * 2 + esEvento(i);
   return SENALES.map(([titulo, dimensiones]) => {
     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
-    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort(primeroSenal);
+    const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || primeroSenal(a, b) || b.datosHasta.localeCompare(a.datosHasta));
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
     return { titulo, texto: dichoSenal(i), hay: true, quien: i.institucion, hora: i.datosHasta, boletin: deBoletin(i) };
   });

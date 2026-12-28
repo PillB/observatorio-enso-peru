@@ -419,7 +419,10 @@ Evaluadas y pendientes:
 
 El tablero lee cada hora varias capas del SENAMHI, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
 reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletín del mercado mayorista del MIDAGRI,
-el reporte de conflictos de la Defensoría y las muertes por toda causa del SINADEF (Minsa), que llegan por el recolector del Perú.
+el reporte de conflictos y las notas diarias de la Defensoría, las emergencias de suministro de combustible y gas del MINEM, las
+notas de la Contraloría sobre medicinas, el informe mensual de precios del INEI y las muertes por toda causa del SINADEF (Minsa), que
+llegan por el recolector del Perú. El detalle de cada corte de agua y el reporte de vías de la noche salen de dos tablas que el equipo
+deja en las ramas `data-cortes-agua` y `data-vias-mtc`.
 Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).
 
 ## Memoria de desastres (catálogo histórico)

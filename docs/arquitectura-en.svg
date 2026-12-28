@@ -250,13 +250,13 @@
   </g>
   <g class="ar-edge" id="af-e-19" data-edge="19" data-from="probe-sources" data-to="registry-builder" tabindex="0">
     <title>19. Weekly reachability probe → Registry builder: measures and rebuilds. The probe writes reachability.json with what Actions, Peru and n8n measured, then runs build_registry right away so the channels follow the new measurements.</title>
-    <path class="ar-e ar-e-trigger" d="M144 3083.3 L144 3066 Q144 3060 138 3060 L30 3060 Q24 3060 24 3054 L24 2436 Q24 2430 30 2430 L114 2430 Q120 2430 120 2424 L120 2406.3" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="24" cy="2745" r="9"/>
-    <text class="ar-t" x="24" y="2748.8" font-size="10.5" text-anchor="middle">19</text>
+    <path class="ar-e ar-e-trigger" d="M144 3083.3 L144 3066 Q144 3060 138 3060 L30 3060 Q24 3060 24 3054 L24 2466 Q24 2460 30 2460 L114 2460 Q120 2460 120 2454 L120 2436.6" stroke-dasharray="2 3" marker-end="url(#af-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="24" cy="2760" r="9"/>
+    <text class="ar-t" x="24" y="2763.8" font-size="10.5" text-anchor="middle">19</text>
   </g>
   <g class="ar-edge" id="af-e-20" data-edge="20" data-from="registry-builder" data-to="registry" tabindex="0">
     <title>20. Registry builder → Source registry (registry/): generates and validates. Writes sources.json with status, channels and robots per URL, and in the same step the n8n/dist flows, which bundle a copy of the registry, are rebuilt (n8n.yml fails if they do not match). On the default branch, the scheduled run included, the probe commits both (if it is protected, they wait for a PR); on other branches the result goes to bot/registry/&lt;branch&gt;.</title>
-    <path class="ar-e ar-e-data" d="M286 2316 L306 2316 Q312 2316 312 2310 L312 1593 Q312 1590 309 1590 L309 1590 Q306 1590 306 1587 L306 246 Q306 240 312 240 L399 240" marker-end="url(#af-m-data)"/>
+    <path class="ar-e ar-e-data" d="M286 2346 L306 2346 Q312 2346 312 2340 L312 1593 Q312 1590 309 1590 L309 1590 Q306 1590 306 1587 L306 246 Q306 240 312 240 L399 240" marker-end="url(#af-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="306" cy="915" r="9"/>
     <text class="ar-t" x="306" y="918.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
@@ -292,9 +292,9 @@
   </g>
   <g class="ar-edge" id="af-e-26" data-edge="26" data-from="dev-tools" data-to="registry-builder" tabindex="0">
     <title>26. Development tools → Registry builder: verified sources into catalogue. A person reviews the probe reports and adds the working feeds and parsers to the code; from there they enter the registry. That is how the 2026-10-21 catalogue was built.</title>
-    <path class="ar-e ar-e-human" d="M168 3321.7 L168 3276 Q168 3270 162 3270 L24 3270 Q18 3270 18 3264 L18 2442 Q18 2436 24 2436 L216 2436 Q222 2436 222 2430 L222 2406.3" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="18" cy="2853" r="9"/>
-    <text class="ar-t" x="18" y="2856.8" font-size="10.5" text-anchor="middle">26</text>
+    <path class="ar-e ar-e-human" d="M168 3321.7 L168 3276 Q168 3270 162 3270 L24 3270 Q18 3270 18 3264 L18 2472 Q18 2466 24 2466 L216 2466 Q222 2466 222 2460 L222 2436.6" stroke-dasharray="8 3 2 3" marker-end="url(#af-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="18" cy="2868" r="9"/>
+    <text class="ar-t" x="18" y="2871.8" font-size="10.5" text-anchor="middle">26</text>
   </g>
   <g class="ar-edge" id="af-e-27" data-edge="27" data-from="peru-collector" data-to="data-peru-branch" tabindex="0">
     <title>27. Peru collector → data-peru branch: copies, heartbeat, probes. When done it pushes index.json, the files, heartbeat.json and its measurements to data-peru. If nothing answered, it pushes only the heartbeat and leaves the last good copy untouched.</title>
@@ -862,15 +862,15 @@
   </g>
   <g class="ar-edge" id="af-e-121" data-edge="121" data-from="tablero-sources" data-to="tablero-robot" tabindex="0">
     <title>121. Tablero sources → Tablero robot: today: what they say today. The robot reads each source with its own reader. A level outside the known scale is not guessed: that value is not shown and the reason is given.</title>
-    <path class="ar-e ar-e-data" d="M286 2052 L366 2052 Q372 2052 372 2046 L372 1782 Q372 1776 378 1776 L399 1776" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="1914" r="11"/>
-    <text class="ar-t" x="372" y="1917.8" font-size="10.5" text-anchor="middle">121</text>
+    <path class="ar-e ar-e-data" d="M286 2058 L366 2058 Q372 2058 372 2052 L372 1782 Q372 1776 378 1776 L399 1776" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1917" r="11"/>
+    <text class="ar-t" x="372" y="1920.8" font-size="10.5" text-anchor="middle">121</text>
   </g>
   <g class="ar-edge" id="af-e-122" data-edge="122" data-from="tablero-sources" data-to="peru-collector" tabindex="0">
     <title>122. Tablero sources → Peru collector: SINADEF file. The Minsa does not answer outside Peru. The machine counts deaths by month and department while the file downloads and keeps no line: each one is a person.</title>
-    <path class="ar-e ar-e-data" d="M286 1998 L372 1998 Q378 1998 378 1992 L378 507 Q378 504 375 504 L375 504 Q372 504 372 501 L372 501 Q372 498 375 498 L399 498" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1251" r="11"/>
-    <text class="ar-t" x="378" y="1254.8" font-size="10.5" text-anchor="middle">122</text>
+    <path class="ar-e ar-e-data" d="M286 2004 L372 2004 Q378 2004 378 1998 L378 507 Q378 504 375 504 L375 504 Q372 504 372 501 L372 501 Q372 498 375 498 L399 498" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1254" r="11"/>
+    <text class="ar-t" x="378" y="1257.8" font-size="10.5" text-anchor="middle">122</text>
   </g>
   <g class="ar-edge" id="af-e-123" data-edge="123" data-from="data-peru-branch" data-to="tablero-robot" tabindex="0">
     <title>123. data-peru branch → Tablero robot: today: death totals. The robot reads the SINADEF totals from the branch and compares the last closed month with the same month a year earlier. They are deaths of any cause: they carry no level or colour, and a count that is not credible is not published.</title>
@@ -886,9 +886,9 @@
   </g>
   <g class="ar-edge" id="af-e-125" data-edge="125" data-from="tablero-sources" data-to="tablero-models" tabindex="0">
     <title>125. Tablero sources → What is coming: rain, rivers, landslides and dengue: ECMWF, SONICS, SILVIA and CDC dengue page. The new ECMWF runs and SENAMHI&#x27;s models four times a day, and the CDC&#x27;s daily dengue page twice a day.</title>
-    <path class="ar-e ar-e-data" d="M286 2100 L990 2100 Q996 2100 996 2106 L996 2202 Q996 2208 1002 2208 L1089 2208" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="641" cy="2100" r="11"/>
-    <text class="ar-t" x="641" y="2103.8" font-size="10.5" text-anchor="middle">125</text>
+    <path class="ar-e ar-e-data" d="M286 2118 L990 2118 Q996 2118 996 2124 L996 2202 Q996 2208 1002 2208 L1089 2208" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="641" cy="2118" r="11"/>
+    <text class="ar-t" x="641" y="2121.8" font-size="10.5" text-anchor="middle">125</text>
   </g>
   <g class="ar-edge" id="af-e-126" data-edge="126" data-from="tablero-models" data-to="tablero-branches" tabindex="0">
     <title>126. What is coming: rain, rivers, landslides and dengue → data-ecmwf and data-dengue branches: runs and sealed lists. Every run and every list is stored as it came out, to measure later how often it was right. The next run reads the earlier ones from there.</title>
@@ -958,9 +958,9 @@
   </g>
   <g class="ar-edge" id="af-e-137" data-edge="137" data-from="tablero-sources" data-to="tablero-storms" tabindex="0">
     <title>137. Tablero sources → Storms: heavy rain in the next 6 hours: GOES-19, GFS and IFS. The rain images of the last hour and the newest usable run of each weather model. What is already on the disk is not downloaded again.</title>
-    <path class="ar-e ar-e-data" d="M286 2154 L984 2154 Q990 2154 990 2160 L990 2382 Q990 2388 996 2388 L1089 2388" marker-end="url(#af-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="638" cy="2154" r="11"/>
-    <text class="ar-t" x="638" y="2157.8" font-size="10.5" text-anchor="middle">137</text>
+    <path class="ar-e ar-e-data" d="M286 2178 L984 2178 Q990 2178 990 2184 L990 2382 Q990 2388 996 2388 L1089 2388" marker-end="url(#af-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="990" cy="2283" r="11"/>
+    <text class="ar-t" x="990" y="2286.8" font-size="10.5" text-anchor="middle">137</text>
   </g>
   <g class="ar-edge" id="af-e-138" data-edge="138" data-from="tablero-storms" data-to="tablero-api" tabindex="0">
     <title>138. Storms: heavy rain in the next 6 hours → Tablero API (/api/tablero/*): storms, with their own token. That token only opens the storms entry. The API keeps only the latest document, the one the #/publico/tormentas page shows without asking for an account.</title>
@@ -1106,39 +1106,41 @@
     <a class="ar-annex" href="anexos/a11-en.svg" data-annex="a11"><title>Annex A11: Disaster memory: historical catalogue, indicators and tab</title><rect class="ar-tag" x="243.3" y="1784.9" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="260.6" y="1797.4" font-size="10.5" text-anchor="middle">A11</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-sources" data-node="tablero-sources">
-    <title>Tablero sources. What the Tablero reads on its own: SENAMHI warnings, rain thresholds, rivers, reservoirs and ravines; MTC roads; SUNASS water cuts; CDC dengue and health bulletins; MIDAGRI market; Defensoría conflicts; all-cause deaths from SINADEF (Minsa); the ECMWF and SENAMHI models (SONICS and SILVIA); and, for storms, rain from NOAA&#x27;s GOES-19 satellite, NOAA&#x27;s GFS model and ECMWF&#x27;s IFS model.</title>
-    <rect class="ar-node ar-g-sources" x="54" y="1961.5" width="232" height="228.2" rx="8"/>
-    <rect class="ar-f-sources" x="54" y="1969.5" width="4" height="212.2" rx="2"/>
+    <title>Tablero sources. What the Tablero reads on its own: SENAMHI warnings, rain thresholds, rivers, reservoirs and ravines; MTC roads; SUNASS water cuts; MINEM fuel; Contraloría medicines; INEI prices; CDC dengue and health bulletins; MIDAGRI market; Defensoría conflicts and protests; all-cause deaths from SINADEF (Minsa); the ECMWF and SENAMHI models (SONICS and SILVIA); and, for storms, rain from NOAA&#x27;s GOES-19 satellite, NOAA&#x27;s GFS model and ECMWF&#x27;s IFS model.</title>
+    <rect class="ar-node ar-g-sources" x="54" y="1961.5" width="232" height="258.5" rx="8"/>
+    <rect class="ar-f-sources" x="54" y="1969.5" width="4" height="242.5" rx="2"/>
     <text class="ar-t" x="66" y="1986" font-size="12.5">Tablero sources</text>
     <text class="ar-s" x="66" y="2008.9" font-size="11">What the Tablero reads on its own:</text>
     <text class="ar-s" x="66" y="2024.1" font-size="11">SENAMHI warnings, rain thresholds,</text>
     <text class="ar-s" x="66" y="2039.3" font-size="11">rivers, reservoirs and ravines; MTC</text>
-    <text class="ar-s" x="66" y="2054.5" font-size="11">roads; SUNASS water cuts; CDC</text>
-    <text class="ar-s" x="66" y="2069.7" font-size="11">dengue and health bulletins;</text>
-    <text class="ar-s" x="66" y="2084.8" font-size="11">MIDAGRI market; Defensoría</text>
-    <text class="ar-s" x="66" y="2100" font-size="11">conflicts; all-cause deaths from</text>
-    <text class="ar-s" x="66" y="2115.2" font-size="11">SINADEF (Minsa); the ECMWF and</text>
-    <text class="ar-s" x="66" y="2130.4" font-size="11">SENAMHI models (SONICS and</text>
-    <text class="ar-s" x="66" y="2145.6" font-size="11">SILVIA); and, for storms, rain from</text>
-    <text class="ar-s" x="66" y="2160.7" font-size="11">NOAA&#x27;s GOES-19 satellite, NOAA&#x27;s</text>
-    <text class="ar-s" x="66" y="2175.9" font-size="11">GFS model and ECMWF&#x27;s IFS model.</text>
+    <text class="ar-s" x="66" y="2054.5" font-size="11">roads; SUNASS water cuts; MINEM</text>
+    <text class="ar-s" x="66" y="2069.7" font-size="11">fuel; Contraloría medicines; INEI</text>
+    <text class="ar-s" x="66" y="2084.8" font-size="11">prices; CDC dengue and health</text>
+    <text class="ar-s" x="66" y="2100" font-size="11">bulletins; MIDAGRI market;</text>
+    <text class="ar-s" x="66" y="2115.2" font-size="11">Defensoría conflicts and protests;</text>
+    <text class="ar-s" x="66" y="2130.4" font-size="11">all-cause deaths from SINADEF</text>
+    <text class="ar-s" x="66" y="2145.6" font-size="11">(Minsa); the ECMWF and SENAMHI</text>
+    <text class="ar-s" x="66" y="2160.7" font-size="11">models (SONICS and SILVIA); and, for</text>
+    <text class="ar-s" x="66" y="2175.9" font-size="11">storms, rain from NOAA&#x27;s GOES-19</text>
+    <text class="ar-s" x="66" y="2191.1" font-size="11">satellite, NOAA&#x27;s GFS model and</text>
+    <text class="ar-s" x="66" y="2206.3" font-size="11">ECMWF&#x27;s IFS model.</text>
     <a class="ar-annex" href="anexos/a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="243.3" y="1968.5" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="260.6" y="1981" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="af-n-registry-builder" data-node="registry-builder">
     <title>Registry builder. Joins the in-code catalogues (168 feeds, 19 ENSO sources, 4 ENFEN, IMARPE and gob.pe document listings, CENEPRED&#x27;s scenario, SINPAD&#x27;s damage layer, 17 servers with disaster archives and 14 Peru pages: 224 sources) with the measurements and decides each URL&#x27;s status and channels.</title>
-    <rect class="ar-node ar-g-pipeline" x="54" y="2223.7" width="232" height="182.6" rx="8"/>
-    <rect class="ar-f-pipeline" x="54" y="2231.7" width="4" height="166.6" rx="2"/>
-    <text class="ar-t" x="66" y="2248.2" font-size="12.5">Registry builder</text>
-    <text class="ar-s" x="66" y="2271.1" font-size="11">Joins the in-code catalogues (168</text>
-    <text class="ar-s" x="66" y="2286.3" font-size="11">feeds, 19 ENSO sources, 4 ENFEN,</text>
-    <text class="ar-s" x="66" y="2301.5" font-size="11">IMARPE and gob.pe document</text>
-    <text class="ar-s" x="66" y="2316.6" font-size="11">listings, CENEPRED&#x27;s scenario,</text>
-    <text class="ar-s" x="66" y="2331.8" font-size="11">SINPAD&#x27;s damage layer, 17 servers</text>
-    <text class="ar-s" x="66" y="2347" font-size="11">with disaster archives and 14 Peru</text>
-    <text class="ar-s" x="66" y="2362.2" font-size="11">pages: 224 sources) with the</text>
-    <text class="ar-s" x="66" y="2377.4" font-size="11">measurements and decides each</text>
-    <text class="ar-s" x="66" y="2392.5" font-size="11">URL&#x27;s status and channels.</text>
-    <a class="ar-annex" href="anexos/a1-en.svg" data-annex="a1"><title>Annex A1: Sources, reachability and registry</title><rect class="ar-tag" x="250.6" y="2230.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="264.3" y="2243.2" font-size="10.5" text-anchor="middle">A1</text></a>
+    <rect class="ar-node ar-g-pipeline" x="54" y="2254" width="232" height="182.6" rx="8"/>
+    <rect class="ar-f-pipeline" x="54" y="2262" width="4" height="166.6" rx="2"/>
+    <text class="ar-t" x="66" y="2278.5" font-size="12.5">Registry builder</text>
+    <text class="ar-s" x="66" y="2301.5" font-size="11">Joins the in-code catalogues (168</text>
+    <text class="ar-s" x="66" y="2316.6" font-size="11">feeds, 19 ENSO sources, 4 ENFEN,</text>
+    <text class="ar-s" x="66" y="2331.8" font-size="11">IMARPE and gob.pe document</text>
+    <text class="ar-s" x="66" y="2347" font-size="11">listings, CENEPRED&#x27;s scenario,</text>
+    <text class="ar-s" x="66" y="2362.2" font-size="11">SINPAD&#x27;s damage layer, 17 servers</text>
+    <text class="ar-s" x="66" y="2377.4" font-size="11">with disaster archives and 14 Peru</text>
+    <text class="ar-s" x="66" y="2392.5" font-size="11">pages: 224 sources) with the</text>
+    <text class="ar-s" x="66" y="2407.7" font-size="11">measurements and decides each</text>
+    <text class="ar-s" x="66" y="2422.9" font-size="11">URL&#x27;s status and channels.</text>
+    <a class="ar-annex" href="anexos/a1-en.svg" data-annex="a1"><title>Annex A1: Sources, reachability and registry</title><rect class="ar-tag" x="250.6" y="2261" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="264.3" y="2273.5" font-size="10.5" text-anchor="middle">A1</text></a>
   </g>
   <g class="ar-node-g" id="af-n-registry" data-node="registry">
     <title>Source registry (registry/). Single list of what is downloaded and who fetches it: sources.json gives each URL&#x27;s channel (Actions, n8n or Peru) and reachability.json keeps the reachability measurements. rebuilt by the Monday probe.</title>
@@ -1252,18 +1254,18 @@
     <a class="ar-annex" href="anexos/a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="595.6" y="1463.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="609.3" y="1475.9" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="af-n-tablero-robot" data-node="tablero-robot">
-    <title>Tablero robot: today. On GitHub Actions it builds one document with what the institutions say today on ten topics, checks its contract and sends it to the Tablero. It does not go through the daily publication. A failed source stays &#x27;no data&#x27;, with the reason, and leaves the rest alone. GitHub runs it every 3.5 to 8 h; the n8n clock, once active, asks every hour.</title>
+    <title>Tablero robot: today. On GitHub Actions it builds one document with what the institutions say today on twelve topics, checks its contract and sends it to the Tablero. It does not go through the daily publication. A failed source stays &#x27;no data&#x27;, with the reason, and leaves the rest alone. GitHub runs it every 3.5 to 8 h; the n8n clock, once active, asks every hour.</title>
     <rect class="ar-node ar-g-channels" x="399" y="1675.7" width="232" height="200.4" rx="8"/>
     <rect class="ar-f-channels" x="399" y="1683.7" width="4" height="184.4" rx="2"/>
     <text class="ar-t" x="411" y="1700.2" font-size="12.5">Tablero robot: today</text>
     <text class="ar-s" x="411" y="1723.1" font-size="11">On GitHub Actions it builds one</text>
     <text class="ar-s" x="411" y="1738.3" font-size="11">document with what the institutions</text>
-    <text class="ar-s" x="411" y="1753.5" font-size="11">say today on ten topics, checks its</text>
-    <text class="ar-s" x="411" y="1768.7" font-size="11">contract and sends it to the Tablero.</text>
-    <text class="ar-s" x="411" y="1783.8" font-size="11">It does not go through the daily</text>
-    <text class="ar-s" x="411" y="1799" font-size="11">publication. A failed source stays &#x27;no</text>
-    <text class="ar-s" x="411" y="1814.2" font-size="11">data&#x27;, with the reason, and leaves</text>
-    <text class="ar-s" x="411" y="1829.4" font-size="11">the rest alone.</text>
+    <text class="ar-s" x="411" y="1753.5" font-size="11">say today on twelve topics, checks</text>
+    <text class="ar-s" x="411" y="1768.7" font-size="11">its contract and sends it to the</text>
+    <text class="ar-s" x="411" y="1783.8" font-size="11">Tablero. It does not go through the</text>
+    <text class="ar-s" x="411" y="1799" font-size="11">daily publication. A failed source</text>
+    <text class="ar-s" x="411" y="1814.2" font-size="11">stays &#x27;no data&#x27;, with the reason, and</text>
+    <text class="ar-s" x="411" y="1829.4" font-size="11">leaves the rest alone.</text>
     <text class="ar-m" x="411" y="1848.6" font-size="10.5">GitHub runs it every 3.5 to 8 h; the n8n</text>
     <text class="ar-m" x="411" y="1863.1" font-size="10.5">clock, once active, asks every hour</text>
     <a class="ar-annex" href="anexos/a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="588.3" y="1682.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="605.6" y="1695.2" font-size="10.5" text-anchor="middle">A15</text></a>
