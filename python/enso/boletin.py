@@ -38,10 +38,12 @@ import urllib.parse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from itertools import filterfalse
 from typing import Any, Optional
 
+from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
-from .sourcefeed import DIRECT
+from .sourcefeed import DIRECT, REPORT_HOURS
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
 SCHEMA = "enso-boletin/1"
@@ -67,7 +69,6 @@ ORDER = ["el nivel más alto de un aviso oficial vigente o próximo", "si ese ni
          "cuántos avisos tienen ese nivel", "cuántos avisos relacionados con El Niño tiene en total",
          "cuántos reportes de daños del INDECI hubo en 72 horas",
          "qué parte de sus distritos el CENEPRED pone en riesgo muy alto"]
-REPORT_HOURS = 72
 #: Las reglas de aviso, en el orden de la propuesta: qué situación, qué regla del código y qué se hace.
 RULES = [
     {"rule": "aviso-nuevo", "when": "Un aviso oficial nuevo, rojo o naranja", "tier": "inmediata"},
@@ -196,6 +197,11 @@ def is_fen(it: dict) -> bool:
     if hz & set(FEN_HAZARDS):
         return True
     return not hz and bool(FEN_TITLE_RE.search(it.get("title") or ""))
+
+
+def _closes_swell(it: dict) -> bool:
+    """El aviso con que la DHN cierra un oleaje. Contaba como uno más: «Nuevo aviso de la DHN: oleaje anómalo.»"""
+    return it.get("source") == "news-dhn-avisos" and DHN_NORMAL in (it.get("title") or "")
 
 
 def precedence(it: dict) -> int:
@@ -543,7 +549,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
     reports, others = [], 0
-    for it in group.get("items") or []:
+    for it in filterfalse(_closes_swell, group.get("items") or []):
         ph = phase(it, now)
         deps, fine, approx = _places(it)
         if it.get("kind") == "reporte":
@@ -745,7 +751,7 @@ def enso_block(official: Optional[dict], freshness: Optional[dict]) -> dict:
                         "step": 2 if str(code or "").startswith("alerta") else 1 if str(code or "").startswith("vigilancia")
                         else 0 if code == "no_activo" else None,
                         "phase": "nina" if str(code or "").endswith("_nina") else "nino" if code and code != "no_activo" else None,
-                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0][:300] or None}
+                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0] or None}
         if not e.get("stale"):
             out["outlook"] = [{"region": o.get("region"), "phase": o.get("phase"), "magnitude": o.get("magnitude"),
                                "until": o.get("until"), "quote": o.get("quote")} for o in e.get("outlook") or []]

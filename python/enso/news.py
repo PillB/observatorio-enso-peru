@@ -37,6 +37,7 @@ from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_ONLY_ADAPTERS, PERU_RE as PERU_WORD_RE
+from .textnorm import MORE, fit_text
 
 
 @dataclass(frozen=True)
@@ -814,7 +815,7 @@ def _similar(a: set[str], b: set[str]) -> bool:
 
 def _first_sentence(text: str) -> str:
     m = re.match(r"(.{40,320}?[.!?])(\s|$)", text)
-    return (m.group(1) if m else text[:280]).strip()
+    return m.group(1).strip() if m else fit_text(text, 281 + len(MORE))
 
 
 def _outlet(i: dict) -> str:
@@ -1011,6 +1012,17 @@ def new_lines(history: list[dict], fresh: list[dict], skipped: Optional[list] = 
         titles.setdefault(k, set()).add(t)
         out.append(f)
     return out
+
+
+def todays_texts(items: list[dict], found: list[dict]) -> int:
+    """Pone en memoria el resumen y los peligros que un feed trae hoy en la misma entrada (``id``) del histórico, que guarda
+    los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados a media palabra
+    hasta vencer. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
+    today = {f["id"]: f for f in found if f.get("summary")}
+    old = [i for i in items if i["id"] in today and i.get("summary") != today[i["id"]]["summary"]]
+    for i in old:
+        i.update({k: today[i["id"]][k] for k in ("summary", "hazards") if k in today[i["id"]]})
+    return len(old)
 
 
 def latest_versions(items: list[dict], current: Iterable[dict] = ()) -> list[dict]:

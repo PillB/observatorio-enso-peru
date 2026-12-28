@@ -5585,15 +5585,15 @@
     },
     {
      "if_es": "Faltan secretos en Cloudflare",
-     "then_es": "/api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.",
+     "then_es": "/api/boletin/estado responde enabled: false, el formulario aparece cerrado y dice por qué, y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.",
      "if_en": "Secrets are missing on Cloudflare",
-     "then_en": "/api/boletin/estado answers enabled: false, the form does not appear and the list answers 503 naming what is missing; #/boletin?diagnostico checks it without showing values."
+     "then_en": "/api/boletin/estado answers enabled: false, the form appears closed and says why, and the list answers 503 naming what is missing; #/boletin?diagnostico checks it without showing values."
     },
     {
      "if_es": "El sitio está en GitHub Pages",
-     "then_es": "No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.",
+     "then_es": "No hay backend: el formulario aparece cerrado, dice por qué y se ofrecen el canal Atom y el correo de ejemplo.",
      "if_en": "The site is on GitHub Pages",
-     "then_en": "There is no backend: the form does not appear and the Atom feed and the sample email are offered."
+     "then_en": "There is no backend: the form appears closed, says why, and the Atom feed and the sample email are offered."
     }
    ]
   },

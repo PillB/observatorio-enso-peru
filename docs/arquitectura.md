@@ -1127,8 +1127,8 @@ _In English: [anexos/a13-en.svg](anexos/a13-en.svg)._
 - **No se pudo leer el boletín anterior.** La serie vuelve al N° 1 (boletin-sin-anterior); n8n la reconoce por su fecha (editionAt) y la manda completa.
 - **El boletín publicado tiene más de 36 h.** La ejecución de n8n falla y lo ve el Error workflow: la actualización diaria no corrió.
 - **Gmail manda unos correos y falla otros.** Se anotan los que salieron; la hora siguiente solo se reintentan los que faltan, y tras 3 revisiones quedan en dead para no detener a los demás.
-- **Faltan secretos en Cloudflare.** /api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.
-- **El sitio está en GitHub Pages.** No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.
+- **Faltan secretos en Cloudflare.** /api/boletin/estado responde enabled: false, el formulario aparece cerrado y dice por qué, y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.
+- **El sitio está en GitHub Pages.** No hay backend: el formulario aparece cerrado, dice por qué y se ofrecen el canal Atom y el correo de ejemplo.
 
 </details>
 
@@ -1259,7 +1259,7 @@ _In English: [anexos/a14-en.svg](anexos/a14-en.svg)._
 | `sourcefeed.py` | Alertas y reportes de peligros de los últimos 7 días (con las fuentes de alertas que no respondieron) y la última novedad de cada fuente oficial, agrupada por tipo. Vigila los niveles: `audit_levels` (`alert-level-unread`, `-norule`, `-conflict`, `-approx`) y `audit_grey_map` (`alert-map-grey`: la mitad o más, y al menos 4, de los avisos de pronóstico vigentes o próximos sin nivel ni zonas, sin contar los que no tienen escala por diseño) |
 | `rios.py` | Hasta cuándo rige un aviso hidrológico: rige mientras el SENAMHI lo tenga en su lista; fuera de ella, hasta que lo reemplaza otro posterior de su estación o vence la vigencia que imprime el INDECI. Guarda en `news/feeds.json` qué avisos traía la última lista leída |
 | `severity.py` | Nivel, vigencia y tipo de cada aviso de peligro para el mapa de alertas: el nivel es el que dio la institución en su escala (un aviso sin nivel queda «sin nivel»), nunca uno calculado; el sitio solo compara la vigencia con la hora |
-| `textnorm.py` | Forma del texto antes de leer un nivel: plegado (tildes, mayúsculas, guiones de corte del PDF), raíz de flexión del español, números romanos y en palabras, y lectura aproximada marcada de una errata; nunca traduce ni adivina (docs/niveles-de-aviso.md) |
+| `textnorm.py` | Forma del texto antes de leer un nivel: plegado (tildes, mayúsculas, guiones de corte del PDF), raíz de flexión del español, números romanos y en palabras, y lectura aproximada marcada de una errata; nunca traduce ni adivina (docs/niveles-de-aviso.md). También el largo de un texto que lee una persona (`fit_text`): si no entra, termina en una oración o en una palabra entera y dice «… (sigue en la fuente)» |
 | `sinadef.py`, `zip_corrido.py` | Lo que corre el recolector del Perú sobre el archivo del SINADEF (Minsa, 690 MB, una línea por persona fallecida): cuenta las muertes por mes y departamento mientras llega y descarta las líneas. `zip_corrido.py` lee un ZIP por partes, sin tenerlo entero, y comprueba la suma de cada archivo de adentro. Los totales los lee `tablero/ext_defunciones.py` |
 | `senamhi_avisos.py` | Tabla de avisos meteorológicos del SENAMHI (`?p=aviso-meteorologico`), leída de la copia de `data-peru` en sus dos formas (filas `<tr>` hasta el 28-11-2026; `AVMET_FILAS` con la escala de `AVMET_NIVELES` del 29-11 al 16-12): número, emisión, inicio, fin y nivel de cada aviso, para los que llegan por Telegram y por el COEN. Desde el 17-12-2026 la página es la aplicación `observatorio.senamhi.gob.pe`, sin filas en el HTML (su API solo responde desde el Perú): la tabla queda como respaldo y el nivel sale de `senamhi_idesep.py` |
 | `senamhi_api.py` | Avisos meteorológicos del SENAMHI con su nivel desde su API: la de interoperabilidad (`interoperabilidad.senamhi.gob.pe/api`, con la clave opcional `SENAMHI_API_KEY`) o, sin clave, la copia del Perú del servicio de la aplicación (`servicios.senamhi.gob.pe/api/risks/weather-warnings`); la tabla de la página (`senamhi_avisos.py`) queda de respaldo |
@@ -1454,8 +1454,8 @@ disponible», nunca como vigente.
   [analitica-uso](analitica-uso.md)); la vista `#variantes` muestra los
   resultados.
 - Boletín (`assets/js/boletin.js`): presenta `data/boletin.json` en tres
-  formas y ofrece la suscripción por correo cuando `/api/boletin/estado` dice
-  que está habilitada ([boletin](boletin.md)).
+  formas y ofrece la suscripción por correo, salvo que `/api/boletin/estado`
+  diga que está apagada ([boletin](boletin.md)).
 - Mi zona (`assets/js/zona.js`): los avisos, el escenario del CENEPRED y la
   memoria de un lugar; un aviso difundido por el SENAMHI y por el INDECI sale
   una vez ([mi-zona](mi-zona.md)).
@@ -1531,6 +1531,9 @@ disponible», nunca como vigente.
   cada fuente por su forma y no por su grafía, las razones de «sin nivel» y
   la regla del color de hoy con rayas de lo que viene, cruzando la medianoche
   de Lima al segundo.
+- `test_texto_cortado.py`: ningún texto oficial termina a media palabra ni calla
+  que sigue en la fuente, sobre las respuestas guardadas de la DHN, el COEN, el
+  ENFEN, gob.pe y Telegram; y un aviso ya publicado no sale como nuevo por eso.
 - `test_boletin.py` (y `tests/js/boletin-subs.test.mjs`,
   `n8n/test/boletin.test.mjs`): el boletín con la publicación real del 10 de
   noviembre de 2026, sus reglas de aviso, el correo a cinco anchos en claro y
