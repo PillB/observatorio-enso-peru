@@ -14,7 +14,8 @@ async function turno(respuesta, eventName = 'schedule') {
 }
 const salud = (horas) => Response.json({ configurado: true, horasDesdeExterno: horas });
 
-test('un turno programado se salta con un envío de hace menos de 45 minutos', async () => {
+test('un turno de GitHub o del reloj de n8n se salta con un envío de hace menos de 45 minutos', async () => {
+  assert.deepEqual([await turno(salud(0.74), 'repository_dispatch'), await turno(salud(0.75), 'repository_dispatch')], ['false', 'true']);
   assert.deepEqual([await turno(salud(0)), await turno(salud(0.74)), await turno(salud(0.75)), await turno(salud(4))],
     ['false', 'false', 'true', 'true']);
 });

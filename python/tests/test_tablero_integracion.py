@@ -243,7 +243,7 @@ def prospectiva(_los_tres_tracks, tmp_path_factory) -> dict:
         corrida.p[1, pro.pro_ecmwf.UMBRALES.index(umbral), fila, columna] = p
     carpeta = tmp_path_factory.mktemp("ecmwf")
     pro.pro_archivo.guardar(carpeta, corrida)
-    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro._senamhi(), True, [])
+    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro.senamhi(), True, [])
 
 
 @pytest.fixture(scope="module")

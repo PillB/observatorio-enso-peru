@@ -121,6 +121,8 @@
 .tb-fila-txt .tb-linea:not(.tb-cifra) { display: inline; }
 .tb-fila-txt strong::after { content: ' ·'; color: var(--fg-3); }
 .tb-holgada .tb-fila { grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) minmax(4.6rem, auto); }
+/* Sin nada que agregar queda la fuente en lo que ocupe, y el ancho es del texto. */
+.tb-holgada .tb-fila:has(.tb-solo) { grid-template-columns: auto minmax(0, 1fr) auto minmax(4.6rem, auto); }
 /* Corrido, no en renglones: con letra ancha, la fuente en su propio renglón pasaba un mal día de la pantalla. */
 .tb-mas { font-size: 0.88rem; line-height: 1.25; padding-left: 0.75rem; border-left: 1px solid var(--line); }
 .tb-mas > span:not(:last-child) { margin-right: 0.55rem; }

@@ -132,13 +132,39 @@ export const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titular
 const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional')
   || esEmbalse(a) - esEmbalse(b) || (esEmbalse(a) ? a.valor - b.valor : (b.valor ?? 0) - (a.valor ?? 0)); // de los embalses, el más vacío, y después de lo que se cuenta
 
-/** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
-function dengue(lista) {
-  const de = (familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
-  const cambia = de('dengue-cambio'), semana = de('dengue-se');
-  if (!cambia || !semana) return null;
-  const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}, ${frenteA(cambia.valor, 'la semana anterior')}`;
-  return { chip: 'conteo', palabra: 'Conteo', texto, hora: semana.datosHasta, boletin: true, dichos: [semana, cambia] };
+const delPais = (lista, familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
+
+/** El total del año, si no hay semana que mostrar: solo crece y no dice si hoy está peor. El período sale de su nombre. */
+function dengueDelAnio(lista) {
+  const i = delPais(lista, 'dengue-casos');
+  const que = i && /^Casos de dengue de (.+)$/.exec(i.nombre);
+  return que ? { texto: `Dengue: ${fmtNumber(i.valor)} casos en ${que[1]}`, hora: i.datosHasta, dichos: [i] } : null;
+}
+
+/** Dengue: los casos de la última semana cerrada y, si se puede comparar, cuánto cambió. */
+function dengue(lista, corto) {
+  const cambia = delPais(lista, 'dengue-cambio'), semana = delPais(lista, 'dengue-se');
+  if (!semana) return dengueDelAnio(lista);
+  const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}`;
+  if (!cambia) return { texto, hora: semana.datosHasta, dichos: [semana] };
+  const contra = frenteA(cambia.valor, !corto ? 'la semana anterior' : cambia.valor === 0 && 'la anterior');
+  return { texto: `${texto}, ${contra}`, hora: semana.datosHasta, dichos: [semana, cambia] };
+}
+
+/** Muertes por toda causa del último mes cerrado, contra el mismo mes del año anterior. «Por toda causa» va siempre: no son
+ * muertes por lluvias ni por dengue. El mes sale del nombre que arma ``ext_defunciones.py``. */
+function muertes(lista) {
+  const i = delPais(lista, 'defunciones-cambio');
+  const mes = i && /^Muertes por toda causa en (\p{L}+) frente a /u.exec(i.nombre);
+  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frenteA(i.valor, 'hace un año')}`, hora: i.datosHasta, dichos: [i] } : null;
+}
+
+/** Salud: dengue y, si hay, muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */
+function deSalud(lista) {
+  const m = muertes(lista), d = dengue(lista, Boolean(m));
+  if (!m && !d) return null;
+  const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
+  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, dichos: [...(d?.dichos || []), ...(m?.dichos || [])] };
 }
 
 function soloConteo(lista) {
@@ -210,7 +236,7 @@ export function afuera(docs, ahora) {
     const lista = porExtension(todos.filter((i) => i.dimension === id), internoQueCuenta(docs));
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
     const nivel = conNivel(lista), antes = cambioNivel(nivel?.peores || [], ahora, (l) => lugares(l, lista));
-    const fila = nivel || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
+    const fila = nivel || (!caida && (deSalud(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
     const { da, ...num } = numero(fila, lista, ahora);
     return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...fila, ...num, dichos: fila.dichos || (da ? [da] : []) };
   });

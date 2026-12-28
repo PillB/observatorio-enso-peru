@@ -73,6 +73,8 @@ web: se usan por analogía.
 
 ## Decision red team
 
+Las compensaciones (`T170` a `T184`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
+
 **1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
 callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
 una columna más en cada fila, que entró en los 44 casos medidos con días inventados. Con los datos del 24 de diciembre no entró
@@ -140,9 +142,9 @@ escribir un número de lugar. Elegida: flechas, con «Llevar al inicio» en las 
 | Qué | Cómo está |
 |---|---|
 | Que la regla de seguridad se cumpla siempre y no solo en los ejemplos | Hecho: 3 000 días y vistas al azar, con semilla fija |
-| Que cada prueba pueda fallar | Hecho con 207 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban y la tercera, 13 más; ya tienen la suya |
+| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban y la tercera, 13 más; ya tienen la suya |
 | Que se pruebe con datos de verdad | Hecho con un día, el 24 de diciembre, y los modelos del SENAMHI de esa semana, con ríos y deslizamientos en rojo. Falta un día tranquilo |
-| Que lo revise alguien que no lo escribió | Hecho tres veces, con cinco sesiones separadas cada una: tres vetos, después dos y después ninguno. [Qué hallaron](../ROUNDS.md) |
+| Que lo revise alguien que no lo escribió | Hecho tres veces, con cinco sesiones separadas cada una: tres vetos, después dos y después ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
 | Que se mire el error y no solo el promedio | Hecho: se buscó el mismo error en el resto del sitio y aparecieron 15 |
 | La menor cantidad de piezas | Hecho: sin servidor, sin bibliotecas y sin pedidos nuevos |
 | Que lo prueben quienes lo van a usar | Falta. Con cinco personas una mañana basta para saber si encuentran «Personalizar» y qué pliegan |

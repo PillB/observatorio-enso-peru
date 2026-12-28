@@ -42,6 +42,8 @@ from enso.reach import classify  # noqa: E402
 #: Frases de una página «no encontrada» en el título o el primer encabezado (minúsculas, sin tildes).
 NOT_FOUND_RE = re.compile(r"page not found|not found|\b404\b|pagina no encontrada|no se encuentra disponible|"
                           r"no existe|algo anda mal|error 404|no encontrad[oa]", re.I)
+#: La página que solo dice que su contenido se mudó, con HTTP 200 (el ONI del CPC, visto el 28-12-2026).
+MOVED_RE = re.compile(r"\b(?:this page has moved|esta pagina se (?:mudo|traslado|ha movido))\b", re.I)
 _TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 _H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.I | re.S)
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -101,6 +103,8 @@ def judge(url: str, status, body: bytes, error: str = "", headers=None) -> tuple
     seen = soft_404(text)
     if seen:
         return "soft-404", f"HTTP {status} con la página «{seen}»"
+    if MOVED_RE.search(_plain(text)):
+        return "soft-404", f"HTTP {status} con una página que solo dice que se mudó"
     need = MENTIONS.get(url)
     if need and need not in text:
         return "soft-404", f"la página no nombra {need}, el archivo que documenta"

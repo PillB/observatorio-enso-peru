@@ -74,9 +74,10 @@ def dia_con_modelos(dia_real) -> dict:
     hoy, iso = date(2027, 1, 4), "2027-01-04T12:00:00Z"
     modelos = [lee(senamhi(hoy=hoy), hoy, iso) for lee in (pro_senamhi.sonics, pro_senamhi.silvia)]
     antes = dia_real["prospectiva"]
+    lluvia, su_corrida = ([x for x in antes[lista] if x["fuente"] == "ecmwf-ens"] for lista in ("pronosticos", "corridas"))
     return {**dia_real, "prospectiva": {
-        **antes, "pronosticos": [x for x in antes["pronosticos"] if x["peligro"] == "lluvia"] + [x for m in modelos for x in m.pronosticos],
-        "expuestos": [e for m in modelos for e in m.expuestos], "corridas": [c for c in antes["corridas"] if c["fuente"] == "ecmwf-ens"] + [m.ficha for m in modelos]}}
+        **antes, "pronosticos": lluvia + sum((m.pronosticos for m in modelos), []), "expuestos": sum((m.expuestos for m in modelos), []),
+        "corridas": su_corrida + [m.ficha for m in modelos]}}
 
 
 def test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar(dia_real):
@@ -205,7 +206,7 @@ def test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente(abre, dia_real
         "lluvia": "Rojo además, Lambayeque, Tumbes y partes de La Libertad Naranja Arequipa, partes de Áncash y Lima, y 5 más Amarillo Apurímac, partes de Puno y Cusco, y 4 más SENAMHI",  # «La Libertad» a secas serían sus doce provincias
         "rios": "Amarillo Santa María De Nanay (Loreto) y Requena (Loreto) (03:10) Donde más: Loreto 2 y Piura 1 (03:10) SENAMHI",  # por su estación, y no otra vez por su departamento
         "transporte": "Donde más: Arequipa 2, Lambayeque 2, Lima 1 y 2 más MTC, centro de emergencias",
-        "salud": "Donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú",  # los casos de la semana, no las muertes del año
+        "salud": "Donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",  # los casos de la semana, no las muertes del año
     }
     expect(page.locator(".tb-mas > .tb-fuente:last-child").filter(visible=True)).to_have_count(10)
 
@@ -295,13 +296,14 @@ def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia,
 def test_en_una_tira_resalta_lo_que_preocupa_y_un_nombre_largo_no_va_en_letra_de_cifra(abre):  # noqa: F811
     page, _ = abre()
     _pon(page, _vista(plegadas=["nocuadra"]))
-    estilo = page.evaluate("""() => [...document.querySelectorAll("[data-seccion='nocuadra'] .tb-resumen li")].map((l) => {
-      const [b, que] = [l.querySelector('b'), l.querySelector('span')].map((e) => getComputedStyle(e));
-      return { ojo: l.matches('.tb-ojo'), largo: l.querySelector('b').textContent.length > 14, cifra: parseFloat(b.fontSize), peso: Number(que.fontWeight) };
-    })""")
-    assert {x["peso"] for x in estilo if x["ojo"]} == {600} != {x["peso"] for x in estilo if not x["ojo"]}
-    assert {x["largo"] for x in estilo} == {True, False}, "si no hay un nombre largo y una cifra, no se compara nada"
-    assert max(x["cifra"] for x in estilo if x["largo"]) < min(x["cifra"] for x in estilo if not x["largo"])
+    peso, letra = page.evaluate("""() => {
+      const lineas = [...document.querySelectorAll("[data-seccion='nocuadra'] .tb-resumen li")];
+      const de = (que, cual, si) => lineas.filter((l) => cual(l) === si).map((l) => parseFloat(getComputedStyle(l.querySelector(que === 'fontSize' ? 'b' : 'span'))[que]));
+      const ojo = (l) => l.matches('.tb-ojo'), largo = (l) => l.querySelector('b').textContent.length > 14;
+      return [[de('fontWeight', ojo, true), de('fontWeight', ojo, false)], [de('fontSize', largo, true), de('fontSize', largo, false)]];
+    }""")
+    assert min(peso[0]) > max(peso[1])  # si faltara una de las dos clases de línea, ``min`` o ``max`` de nada falla
+    assert max(letra[0]) < min(letra[1])
 
 
 @pytest.mark.browser

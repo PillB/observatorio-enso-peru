@@ -496,6 +496,19 @@ test('de los embalses se dice el más vacío y entre cuántos', () => {
   assert.deepEqual(masDatos(conFila('agua', 'conteo', [cortes, ...peor], { dichos: [cortes] }), AHORA).hechos.map((h) => [h.que, h.dice]), [['camas, Tumbes', '9 camas, el valor más alto de 2']], 'sin «de 2», Tumbes parecería el único');
 });
 
+test('las muertes que ya dice la fila de Salud no se repiten al lado, y la fuente nombra a las dos instituciones', () => {
+  const uno = (id, valor, mas) => ({ ...DOCS.externo.indicadores[0], id: `${id}:PE`, dimension: 'salud', nombre: id, valor, nivel: null, unidad: 'casos', estado: 'vigente', datosHasta: HORA, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, ...mas });
+  const [base] = DOCS.externo.fuentes, fuentes = [...DOCS.externo.fuentes, { ...base, id: 'minsa', institucion: 'MINSA', clase: 'reporte', maxAtrasoHoras: 72 }];
+  const f = (...indicadores) => afuera({ ...DOCS, externo: { ...DOCS.externo, fuentes, indicadores }, interno: null }, AHORA).find((x) => x.id === 'salud');
+  const muertes = uno('defunciones-cambio', 20, { fuente: 'minsa', unidad: '%', nombre: 'Muertes por toda causa en noviembre frente a noviembre de 2025' });
+  const una = f(uno('dengue-se', 20849), uno('dengue-cambio', 6), muertes, uno('iras-casos', 3, { nombre: 'Infecciones respiratorias' }));
+  assert.match(una.texto, /muertes por toda causa/);
+  const { hechos, fuente } = masDatos(una, AHORA);
+  assert.deepEqual([hechos.map((h) => h.que), fuente.split(' y ').length], [['Infecciones respiratorias'], 2], fuente);
+  assert.deepEqual(f(muertes).dichos.map((i) => i.familia), ['defunciones-cambio'], 'sin dengue, la fila sigue diciendo de dónde sale lo que dice');
+  assert.deepEqual(f(uno('dengue-casos', 9, { nombre: 'Casos de dengue de 2026, hasta la SE 50' })).dichos.map((i) => i.familia), ['dengue-casos']);
+});
+
 test('lo del mismo asunto que la fila va antes que lo de otro', () => {
   const de = ind('dengue-se', 'PE', 'Perú', { valor: 7, unidad: 'casos' }), lista = [ind('iras-casos', 'PE', 'Perú', { valor: 3, unidad: 'episodios' }), ind('dengue-camas', 'PE', 'Perú', { valor: 5, unidad: 'camas' })];
   assert.deepEqual(masDatos(conFila('salud', 'conteo', [de, ...lista], { dichos: [de] }), AHORA).hechos.map((h) => h.dice), ['5 camas', '3 episodios']);

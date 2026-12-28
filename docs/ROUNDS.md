@@ -1,105 +1,11 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
-
-## 2026-12-28 · La vista de cada persona, tercera revisión: lo que calla una tira, dicho por el que lo sabe
-
-Otras cinco sesiones, sobre los arreglos de abajo. Ningún veto: SEC con PRL aprobó, y ARC, QRE, DOM con DSV y ADV con UXA aprobaron con
-cambios. Todo lo que hallaron se corrigió aquí, también lo que ya fallaba antes.
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | «Riesgo» plegada callaba los deslizamientos, en rojo en doce departamentos el 4 de enero; la línea de ríos no decía que al modelo le faltaban días; una pestaña que quedó atrás deshacía lo que en otra se acababa de quitar; en la ventana, el motivo tapaba el nombre y la casilla. El Modo sala no nombraba «Alerta de El Niño Costero» | Una por hallazgo, abajo |
-| R1 | Meta: plegada, la tira nombra todo peligro con nivel que la sección abierta nombra, y lo que falta de una corrida se dice donde se lea su resultado | «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla` |
-| R2 | Tres revisiones seguidas hallaron algo que esa tira callaba: primero la crecida, después si faltaba su modelo, ahora los deslizamientos. Cada arreglo agregaba una línea para un peligro. La causa es la lista escrita a mano | La primera de R1 recorre todos los peligros del contrato |
-| R3 | Reconsider: en vez de otra línea, la tira sale de lo que llegó en `prospectiva`. Para la pestaña de atrás: que no guarde si está oculta (dos ventanas lado a lado siguen fallando), no guardar nunca al dibujar (el peso viejo vuelve al recargar) o anotar solo con un dato que llegó después del cambio (elegida) | «una pestaña que quedó atrás, con un verde de hace horas…» |
-| R4 | Objeciones nuevas en las decisiones 1, 4 y 5 del [documento](tablero/preferencias.md); T175 lleva los píxeles medidos también con los modelos y con la letra ancha; T184 es nueva | En el documento |
-| R5 | `modelos` y `reparo` en `modelo2.js`; `calma`, `muestra` y lo quitado, que ahora son solo identificadores, en `personalizar.js`; `estados` en `sala.js`; `deModelo` en `cifras.js`, que estaba escrito dos veces | `tablero-personal.test.mjs`, `tablero-vivo.test.mjs` |
-| R6 | 207 mutaciones, con las de QRE; todas hacen fallar una prueba. En la primera pasada quedaron siete: tres eran reglas de estilo que no cambiaban nada, medidas con tres tamaños y dos letras, y se borraron; las otras cuatro mostraron pruebas que no podían fallar | `test_tablero_personal.py` |
-| R7 | Se simuló: un modelo con días que faltan, uno atrasado, uno nuevo con cualquier peligro del contrato; dos pestañas con datos de distinta hora y el aviso entre ellas perdido; la memoria de la página después de salir | «con días que el modelo no trajo no se dice que no hay nivel…», «al salir no queda en la memoria de la página ningún dato de adentro» |
-| R8 | Errores parecidos corregidos: «0 no cuadran» cuando no se pudo comparar nada; las señales no decían quién ni cuándo; la fila de ríos daba la hora de la estación más nueva y no la de la más vieja; «Nada junto a ríos con crecida» con días que faltan; qué daba «Agua» dependía del orden en que llegaban los datos | «qué da «Agua» no depende del orden…», «de varias estaciones en el mismo nivel…» |
-
-## 2026-12-28 · La vista de cada persona, segunda revisión: «Ninguna» dicho sin dato
-
-Otras cinco sesiones revisaron los arreglos de abajo. Lo de la primera quedó bien, salvo tres cosas a medias. DOM con DSV y ADV con UXA
-vetaron por un defecto que la primera ronda no vio y que los arreglos no tocaron.
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | «Riesgo» plegada decía «Ninguna con lluvia fuerte o crecida probable» también cuando el modelo de ríos no había llegado o ya había vencido, y un río en rojo fuera de la primera zona no se veía. En un teléfono, «Mostrar todo» subía la página 1146 px. Al calmarse un dato, el tablero guardaba lo que tenía en memoria y borraba lo que otra pestaña acababa de cambiar | Una por hallazgo, abajo |
-| R1 | Meta: una versión corta solo niega lo que leyó, y plegar no deja la página más alta que no plegar en los tamaños que se prueban | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
-| R2 | Causa común: una cuenta en cero salía de `zonas`, donde «no llegó» y «no hay» valen lo mismo. `peorModelo` ya los distinguía y nadie lo usaba en esa pantalla | `test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe` |
-| R3 | Para los ríos: callar la palabra «crecida» (la falta seguiría sin verse) o una línea propia que va siempre (elegida). Para «Medidas»: ensanchar la tira otra vez, que le quita sitio a la vecina, o dejar solo qué señales tienen dato (elegida, T183) | Las mismas |
-| R4 | Objeciones nuevas en las decisiones 1 y 4 del [documento](tablero/preferencias.md); T181 a T183 son nuevas, y T171 y T176 dicen un costo que callaban | En el documento |
-| R5 | `tiraZonas` y `cualesSenales` en `pantalla2.js`; `relee` y `calma` en `personalizar.js`; `corta` y `lugaresDe` en `modelo1.js`. Cada tira se calcula solo si se dibuja | `tablero-personal.test.mjs` |
-| R6 | 138 mutaciones. QRE halló 19 que pasaban; aquí se probaron ocho y se escribió «seis, y todas tienen su prueba», que no era cierto: las otras once, arriba. Las 25 pruebas nuevas o cambiadas para corregir algo fallan con el código anterior | `test_tablero_personal.py` |
-| R7 | Se simuló: sin modelo de lluvia, sin modelo de ríos, con el de ríos vencido, el navegador que deja de guardar y vuelve, y la ventana que se abre apenas se cierra | `test_el_aviso_de_que_no_se_guarda_se_va_cuando_vuelve_a_guardar`, `test_abrir_la_ventana_apenas_se_cierra_no_la_deja_vacia` |
-| R8 | Errores parecidos que ya estaban en el Tablero y se corrigieron aquí: un desborde escrito a mano desaparecía si una estación tenía el mismo nivel; sin el dato de cortes, «Agua» daba el embalse más lleno; «lleno al 0 %» por 0,4 %; y «partes de» dicho de Tumbes, que estaba entero en rojo, también en el titular | «un desborde escrito a mano no desaparece…», «el titular y la columna nombran primero los departamentos enteros…» |
-
-## 2026-12-28 · La vista de cada persona, revisada: tres vetos y un día real
-
-Cinco revisiones separadas del cambio de abajo, cada una en una sesión que no lo escribió. ARC y SEC con PRL pidieron cambios; DOM con
-DSV, ADV con UXA y QRE vetaron. Los tres vetos eran ciertos.
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | Lo que hallaron: el ENFEN quitado en «No activo» seguía oculto en «Alerta»; una tira plegada decía «0 medidas vencidas» sin sesión; la fila de dengue sumaba muertes del año como si fueran casos de la semana; cifras del MTC bajo el nombre del SENAMHI; y el 24 de diciembre de verdad no entraba en la pantalla (849 de 768 px) | Una por hallazgo, abajo |
-| R1 | Meta: que ningún estado oficial pueda quedar oculto al empeorar, que cada cifra lleve su fuente y su fecha, y que un día archivado entre con cada pliegue | `test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar` |
-| R2 | Causa común: las versiones cortas (tira, columna agregada, pie) volvían a sacar la cifra de la lista cruda o la buscaban por sus dígitos en la frase, en vez de recibirla de quien ya la calculó | «una tira dice que no hay dato: nunca cero ni vacía», ««Donde más» es de la misma cifra que da la fila…» |
-| R3 | Para la cifra de la fila: buscarla mejor en el texto (vuelve a fallar con otra frase) o que `modelo1.js` diga qué indicadores ya usó, en `dichos` (elegida). Para el día real se midieron cuatro repartos de ancho y dos topes de letras | `test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado` |
-| R4 | Las objeciones que se daban por resueltas y no lo estaban se corrigieron en el documento; T172 y T175 cambiaron, y T178 a T180 son nuevas | En [el documento](tablero/preferencias.md) |
-| R5 | `ultimoRango`, `lugaresDe`, `rangoDe` y `respaldo` salen de `modelo1.js` y los usan todos; `masdatos.js` se escribió de nuevo; la memoria de la visita se anota en cada dibujo, también en la sala | `tablero-personal.test.mjs` |
-| R6 | 102 mutaciones, con las nueve que halló QRE. Seis sobrevivieron: cinco recibieron su prueba y la sexta mostró una regla de estilo que ya no hacía falta, y se borró. Faltaban otras: arriba | `test_tablero_personal.py` |
-| R7 | Se simuló: la sesión que vence con cada tira plegada, amarillo, verde y otra vez amarillo, una alerta que calla durante la sala, y `localStorage` borrado desde otra pestaña | Las de arriba |
-| R8 | Al volver a medir, la tira de «Medidas y señales» con sus tres señales estiraba la página a 813 px. Se hizo más ancha y corrida | `test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan` |
-
-Una prueba de este cambio falló una vez de cada treinta. No esperaba a que el dato nuevo estuviera dibujado; otras dos tenían el mismo
-defecto y pasaban sin haber visto el cambio. Ahora las cinco que mandan un dato nuevo esperan a ver su hora en la cabecera (`_llega`).
-
-### Decision red team
-
-**`AGENTS.md`, un archivo que solo manda a leer `AGENT.md`.** Codex y otras herramientas buscan ese nombre. Alternativas: cambiarle el nombre
-a `AGENT.md` (el propietario lo pidió así y hay unas setenta menciones) o un enlace simbólico (en Windows, git lo baja como un texto de una
-palabra). Elegida: ocho líneas sin ninguna regla.
-
-1. Las dos copias se separan. Fixed: no hay copia, y el archivo dice que las reglas van en `AGENT.md`.
-2. Cambia lo que Codex lee al revisar. Does not apply: es lo que se busca, porque hasta ahora revisaba sin las reglas, y no le da ningún
-   permiso nuevo.
-3. Codex no abre el segundo archivo. Gap: no se comprobó en un PR; se verá en la próxima revisión que haga.
-4. Un PR de afuera lo cambia para dar órdenes al revisor. Fixed en nuestro flujo, que baja `main` y no el PR. Gap en Codex: no se
-   comprobó de dónde lo lee; solo comenta, no aprueba ni fusiona.
-5. Alguien lo borra por parecer repetido. Fixed: dice por qué existe.
-
-**Una sección nueva en `AGENT.md` sobre vistas que cada persona acomoda.** Alternativas: dejarlo solo en el documento del Tablero (el PR 304
-y este se escribieron en la misma semana sin saber uno del otro) o solo en pruebas (una prueba no le dice a nadie que mire antes si ya
-existe). Elegida: nueve reglas, cada una con su prueba en el Tablero.
-
-1. `AGENT.md` crece y se lee menos. Trade-off T181.
-2. Una regla no describe lo que el código hace. Fixed: decía «solo identificadores» y se guarda también un peso; SEC lo halló.
-3. Vale solo para el Tablero. Does not apply: están escritas para cualquier vista del sitio.
-4. Nadie las aplica. Fixed: cada una tiene una prueba que falla sin ella.
-5. Envejecen. Trade-off T182.
-
-## 2026-12-28 · Tablero: plegar, ordenar y elegir, sin perder un aviso
-
-Pedido del propietario del 26 de diciembre. Decisiones, fuentes y objeciones: [la vista de cada persona](tablero/preferencias.md).
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | El PR 304 ya plegaba «No cuadra» y quitaba temas de «Afuera», escrito mientras este hilo estaba en pausa. Faltaban las otras secciones, el orden y qué poner en el ancho ganado. Este cambio lo reemplaza y conserva sus reglas: guardar lo quitado y no lo visible, y papel completo | «lo guardado no se entiende…», `test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre` |
-| R1 | Meta: «Afuera» gana ancho **y** datos; cada persona pliega, ordena y quita en las dos pantallas; ningún rojo o naranja se pierde, y nada se sale de la pantalla | `test_plegar_no_cuadra_le_da_su_ancho_a_afuera_y_mas_informacion` |
-| R2 | Normas de salas de control, WCAG, y cómo lo hacen otros productos. Un segundo lector abrió las citas y corrigió cinco conclusiones que decían más que su fuente | Las direcciones están en el documento |
-| R3 | Se midieron dos rutas para el ancho ganado en 44 combinaciones de pliegue, tamaño, letra y día: dos columnas de filas se pasaba en un mal día con una fuente callada (779 de 768 px); una columna más en cada fila entró en todas | `test_un_mal_dia_cabe_en_los_seis_ordenes_y_con_cada_pliegue` |
-| R4 | Veintisiete objeciones en cinco decisiones | En el documento, cada una con la suya |
-| R5 | `preferencias.js`, `disposicion.js`, `masdatos.js`, `paneles.js` y `personalizar.js`; `pantalla1.js` y `pantalla2.js` pasan a armar sus paneles con ellos | `tablero-personal.test.mjs` |
-| R6 | 56 mutaciones. Cinco sobrevivieron y cada una recibió su prueba: la memoria de la visita, leer antes de escribir, las líneas de otros equipos, girar la pantalla y el tamaño de los botones | `test_tablero_personal.py` |
-| R7 | Se simuló: una fuente que calla justo tras un naranja, un tema y un grupo nuevos, lo guardado en otra versión, el navegador que no guarda, dos pestañas, y la versión de «Afuera» por grupos del PR 293 | Las de arriba |
-| R8 | Al medir se halló que en la ventana que deja una portátil de 1366 × 768 no había tres columnas, y se corrigió. Se buscaron errores parecidos en todo el sitio: 15; seis ya se arreglaron en «Modo sala», uno aquí y ocho quedaron avisados | `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas` |
-
-**Tres rondas fallidas y un cambio de idea.** Con letra ancha, un mal día se pasaba 10 a 30 px. Se probó otra proporción de columnas, menos
-nombres por fila y menos datos: ninguna alcanzó. Las tres suponían que sobraba texto; lo que sobraba eran renglones, porque la fuente iba
-siempre en el suyo. Se cambió a texto corrido y entró, con los mismos datos.
 
 ## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
@@ -396,6 +302,36 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 
 Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
 
+## 2026-12-25 · Muertes por toda causa en el tablero
+
+Encargo del propietario: agregar muertes al tablero, después de analizar qué cifras sirven y cómo se adaptan a lo que pide
+quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se pueda comparar.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cuatro fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero, un dato viejo que pasa por actual y una fuente que solo responde desde el Perú. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
+| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa ni publicar nada de una persona. Puertas: G1, G1b, G2, G3a (la rama es pública), G4 (una frase en pantalla), G5 (la cuenta de los departamentos que suben), G6, G7 y G8 (cambia el programa del equipo del Perú; para volver atrás se revierte el commit, que publica el kit anterior, y se ejecuta `ACTUALIZAR`). Roles: ARC, QRE, DOM, DSV, SEC, PRL, ADV y UXA. El mapa del Tablero no cambia: es una frase en una fila que ya existe, y `tablero_mapa --check` lo da al día | Las de `test_tablero_externo_defunciones.py` y `test_sinadef.py`, que fallaban sin el lector y sin la cuenta |
+| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | Las respuestas de prueba son la cuenta del archivo oficial hecha desde el Perú el 25 de diciembre: 1 628 318 muertes. Antes salían de un sitio independiente que cuenta el mismo archivo; de 2024 a 2026 no cambió ningún número |
+| R3 | Cinco rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
+| R4 | Las cinco formas de fallar están en la descripción del PR | `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
+| R5 | `sinadef.py` (la cuenta, en el equipo del Perú), `ext_defunciones.py` (la lectura) y una frase en la fila de Salud (`modelo1.js`). La primera versión leía el sitio independiente; dos revisiones hallaron, entre otras cosas, que un archivo incompleto se publicaba a la segunda lectura. La tercera, ya con el archivo oficial, halló que la celda del departamento salía tal cual a la rama pública, que un ZIP dañado podía costar la copia de todas las fuentes de esa noche y que nadie se enteraba si el equipo dejaba de contar. Al releer esos arreglos hallaron que los límites nuevos rechazaban un diciembre como el que va: se habían probado solo con los meses con que se ajustaron. Y una última lectura, que simuló cuatro meses de noches, halló que si la descarga no cabía en la memoria se perdía la copia de todas las fuentes: la prueba llamaba a la cuenta y no a la recolección entera. Medido el archivo oficial, pesaba 690 MB, más que el tope de 500 que se había supuesto: esa versión lo habría rechazado todas las noches. Ahora se cuenta mientras baja y no se baja si no cambió. Dos revisores de esa versión hallaron que un retorno de carro suelto en una celda costaba la cuenta de todas las noches y que un error de la conexión podía repetir la línea de una persona en el índice público | `test_si_no_cabe_en_la_memoria_la_noche_se_guarda_igual`, `test_un_diciembre_como_va_se_acepta_en_enero_aunque_no_haya_una_lectura_anterior`, `test_ninguna_linea_sale_de_la_cuenta`, `test_la_memoria_no_crece_con_el_archivo`, `test_el_archivo_del_minsa_se_cuenta_mientras_baja`, `test_si_el_archivo_no_cambio_no_se_baja`, `test_un_salto_raro_en_la_celda_de_una_persona_no_detiene_la_cuenta`, `test_el_error_de_la_conexion_no_repite_una_linea_del_archivo`, `test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_incidencia` y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | Cambios de formato simulados con `tools.deriva_tablero`: cada uno avisa o no cambia nada | `test_deriva_tablero.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas.** Desde fuera del Perú, el portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa
+también (403): no se rodean. La copia de Zenodo acaba en mayo de 2024. El sitio independiente respondía, pero no dice quién lo
+opera. El propietario pidió medir el archivo oficial desde el equipo del Perú,
+con el nombre propio del robot: respondió, y es el que se usa (T50).
+
+**Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
+los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
+los certificados, porque ya se muestran las del CDC.
+
+**Queda pendiente:** medir cuánto cambia un mes después de cerrado, para confirmar o corregir los siete días y los límites de T53; y ejecutar
+`ACTUALIZAR` en el equipo del Perú cuando esto se fusione. Y algo anterior a este cambio: las demás fuentes del tablero
+no abren una incidencia si llevan más de un día caídas (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
+
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
 Encargo del propietario: seguir las tormentas como se sigue un huracán, con radar del SENAMHI y de la UDEP, y avisar
@@ -495,6 +431,7 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
 | R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
 | R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
 | R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
@@ -1673,3 +1610,14 @@ todas fallan, y esa fila nombra una prueba en vez de contarlas. La comprobación
 - Una herramienta de mutación: hoy cada prueba nombra a mano la mutación que atrapa.
 - Un contador de complejidad para los scripts de Shell, PowerShell y `cmd` (T8).
 - Publicar desde una etiqueta o rama de versión en todas las corridas, para que fusionar no sea publicar (T2).
+
+## 28 de diciembre de 2026 · Metodología al día
+
+- **R0.** `docs/metodologia.md`, `docs/limitaciones.md` y los diagramas los corrige el PR 320; aquí solo la página del sitio y su lista de fuentes. Fallas ya vistas que toca: enlaces que responden 200 sin contenido, y frases escritas a mano que envejecen.
+- **R1.** Cada frase de la página comparada con el código, con lo publicado hoy y con la fuente oficial. Pruebas de aceptación en `tests/test_catalogo.py`.
+- **R2.** Las categorías del ICEN coinciden con la Tabla 2 de la [Nota Técnica ENFEN 01-2024](https://enfen.imarpe.gob.pe/download/nota-tecnica-enfen-01-2024-definicion-operacional-de-los-eventos-el-nino-costero-y-la-nina-costera-en-el-peru/). El CPC sí publica [intensidades oficiales](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/index.php) cada 0,5 °C, medidas con el RONI: la página decía que no eran oficiales.
+- **R3.** Para el Tablero: un filtro propio o solo el texto «en el tablero estratégico» en cada fuente. Con el texto, la persona no puede pedir la lista. Se eligió el filtro.
+- **R4.** Cinco formas en que podía estar mal: (1) enlazar el Tablero donde no existe: los enlaces solo salen si la copia del sitio lo tiene; (2) dar por fijas las horas de GitHub: se dice que suele empezar tarde; (3) que el portal del ENFEN vuelva a cortarse: el texto vale en los dos casos; (4) que los pronósticos propios parezcan avisos: se dice que no lo son, y sus límites; (5) que el filtro del Tablero traiga los medios de Noticias: no los trae, y la guía lo dice.
+- **R5 y R6.** Con el código anterior fallan las pruebas del filtro del Tablero, la de las horas y la del enlace que se mudó.
+- **R7.** Las horas de la página se comparan con los `cron` de `observatory.yml`, y `tools.check_links` reconoce una página que solo dice que se mudó.
+- **R8.** Sin revisar por DOM, QRE ni UXA.

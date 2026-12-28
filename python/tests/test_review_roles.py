@@ -21,7 +21,8 @@ pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 DOC = (REPO / "docs/process/REVIEW_ROLES.md").read_text(encoding="utf-8")
-LEDGER = (REPO / "docs/TRADEOFFS.md").read_text(encoding="utf-8")
+#: Las compensaciones hasta el 28-12-2026 y, desde ahí, las de cada ronda en su archivo.
+LEDGER = "\n".join(p.read_text(encoding="utf-8") for p in [REPO / "docs/TRADEOFFS.md", *sorted((REPO / "docs/rondas").glob("*.md"))])
 FIELDS = ["Mandate", "Activates on", "Input level", "Veto scope", "Escalation"]
 LEVELS = set("DVASCP-")
 AUTHOR = "DEV"
@@ -455,6 +456,6 @@ def test_every_decision_red_team_in_docs_process_is_complete():
 def test_every_trade_off_cited_is_in_the_ledger_once():
     ids = ledger_ids(LEDGER)
     assert ledger_ids("| T1 | x |\n|---|\n| T12 | y |\nT3") == ["T1", "T12"]
-    assert len(ids) == len(set(ids)), f"números repetidos en docs/TRADEOFFS.md: {ids}"
+    assert len(ids) == len(set(ids)), f"números de compensación repetidos: {sorted(i for i in set(ids) if ids.count(i) > 1)}"
     cited = set(re.findall(r"\bT\d+\b", DOC))
-    assert cited and cited <= set(ids), f"compensaciones citadas que no están en docs/TRADEOFFS.md: {cited - set(ids)}"
+    assert cited and cited <= set(ids), f"compensaciones citadas que no están en docs/TRADEOFFS.md ni en docs/rondas: {cited - set(ids)}"

@@ -142,6 +142,14 @@ describe('lo elegido sin «Agregar»', () => {
   });
 });
 
+/** Otra persona, desde su equipo, marca la nota como que no es del Perú. */
+async function corrigeOtra(n) {
+  const manda = (ruta, body, cabeceras) => handle(new Request(`${ORIGEN}/api/geo/${ruta}`, { method: 'POST', headers: { Origin: ORIGEN, 'Content-Type': 'application/json', ...cabeceras }, body: JSON.stringify(body) }), env);
+  const entra = await manda('login', { username: 'revisor02', password: 'clave-1' }, { 'CF-Connecting-IP': '203.0.113.8' });
+  const r = await manda('corrections', { item: nota(n, '15').id, expectedRev: 0, before: {}, action: 'foreign' }, { Cookie: entra.headers.get('Set-Cookie').split(';')[0] });
+  assert.equal(r.status, 201);
+}
+
 describe('la corrección abierta', () => {
   beforeEach(async () => { await carga(); await ingresa(); });
 
@@ -182,12 +190,30 @@ describe('la corrección abierta', () => {
   it('si otra persona la corrige antes, se ve su cambio y no se pierde lo escrito', async () => {
     const e = await corrige(1);
     escribe(e.querySelector('.note'), 'lo mío');
-    const otra = (await (await handle(new Request(`${ORIGEN}/api/geo/login`, { method: 'POST', headers: { Origin: ORIGEN, 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.8' }, body: JSON.stringify({ username: 'revisor02', password: 'clave-1' }) }), env)).headers.get('Set-Cookie')).split(';')[0];
-    const r = await handle(new Request(`${ORIGEN}/api/geo/corrections`, { method: 'POST', headers: { Origin: ORIGEN, Cookie: otra, 'Content-Type': 'application/json' }, body: JSON.stringify({ item: nota(1, '15').id, expectedRev: 0, before: {}, action: 'foreign' }) }), env);
-    assert.equal(r.status, 201);
+    await corrigeOtra(1);
     enviar(e);
     await hasta(() => seVe(tarjeta(1)).includes('no es del Perú por revisor02'), 'el cambio de la otra persona');
     assert.equal(tarjeta(1).querySelector('.note').value, 'lo mío');
+  });
+
+  it('si otra persona la corrigió mientras la sesión estaba vencida, al guardar se avisa y no se pisa', async () => {
+    const e = await corrige(1);
+    escribe(e.querySelector('.note'), 'lo mío');
+    jarra.cookie = '';
+    enviar(e);
+    await hastaVer('Su sesión venció.');
+    await corrigeOtra(1);
+    await ingresa();
+    await hasta(() => !document.getElementById('app-view').hidden, 'la lista');
+    document.getElementById('tab-done').click(); // la nota ya está corregida: su tarjeta pasó de vista, con lo escrito
+    enviar(tarjeta(1).querySelector('.gc-editor'));
+    await hastaVer('Otra persona');
+    assert.doesNotMatch(enPagina(), /Guardado:/);
+    assert.equal(enBase().length, 1, 'sigue solo la de la otra persona');
+    assert.equal(tarjeta(1).querySelector('.note').value, 'lo mío');
+    enviar(tarjeta(1).querySelector('.gc-editor')); // ya lo vio: guardar otra vez sí guarda lo suyo
+    await hastaVer('Guardado: «Nota 1»');
+    assert.equal(enBase().length, 2);
   });
 
   it('deshacer una corrección la saca de «Corregidas»', async () => {
