@@ -32,8 +32,8 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Iterator, Optional
 
-from .feedparse import LIMA, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
-from .textnorm import level_number, lookup
+from .feedparse import LIMA, SUMMARY_FULL, SUMMARY_MAX, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
+from .textnorm import fit_text, level_number, lookup
 
 COMPASS = {"N": "N", "NNE": "NNE", "NE": "NE", "ENE": "ENE", "E": "E", "ESE": "ESE", "SE": "SE", "SSE": "SSE",
            "S": "S", "SSW": "SSO", "SW": "SO", "WSW": "OSO", "W": "O", "WNW": "ONO", "NW": "NO", "NNW": "NNO"}
@@ -89,7 +89,7 @@ def parse_geojson(data: dict, base_url: str = "") -> Parsed:
             items.append({
                 "title": clean_text(f"Sismo de magnitud {mag} {_place_es(p.get('place', ''))}", 300),
                 "link": p.get("url") or "", "published": _iso(when) if when else None,
-                "summary": clean_text(". ".join(x for x in facts if x) + ".", 600),
+                "summary": clean_summary(". ".join(x for x in facts if x) + "."),
                 "categories": ["sismo"] + (["tsunami"] if p.get("tsunami") else []),
                 # [lat, lon, incertidumbre en km]: el epicentro preliminar puede moverse unos 10 km
                 **({"coords": [[coords[1], coords[0], 5 if p.get("status") == "reviewed" else 10]],
@@ -120,10 +120,18 @@ def parse_geojson(data: dict, base_url: str = "") -> Parsed:
 
 _DHN_BLOCK_RE = re.compile(
     r'class="accordion-title">\s*(?P<title>BOLET[ÍI]N[^<]*?N[°º]\s*(?P<num>[\w-]+))\s*</div>'
-    r'(?P<body>.*?)(?=class="accordion-title"|</section>)', re.S | re.I)
+    r'(?P<body>.*?)(?=<[^<>]*class="(?:position-relative|accordion-title)"|</section>)', re.S | re.I)
 _DHN_WHEN_RE = re.compile(r"El d[ií]a (\d{1,2}) (\w+) (\d{4}), a (\d{1,2}:\d{2}(?::\d{2})?) hora local", re.I)
 _DHN_EVENT_RE = re.compile(r"localizado\s+(?P<where>.+?),\s*con una magnitud de\s*(?P<mag>\d+(?:[.,]\d+)?)\s*(?P<type>\w+)?"
                            r"(?:,\s*a una profundidad de\s*(?P<depth>\d+(?:[.,]\d+)?)\s*km)?", re.I | re.S)
+#: Rótulo y fórmula con que empieza cada boletín, y lo que queda de ellos: completos, el resumen se acababa justo antes de «este
+#: evento no genera tsunami». «Perú» se queda: sin esa palabra, el boletín de un sismo de otro país no sería del Perú.
+_DHN_LEAD = r"\1La Marina de Guerra del Perú informa: "
+_DHN_LEAD_RE = re.compile(r"(?:CARACTER[IÍ]STICAS DE EVENTO S[IÍ]SMICO (.{0,200}?))?La Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n"
+                          r"[^:]{0,160}informa a la poblaci[oó]n lo siguiente:\s*", re.I)
+#: Cierre de casi todos los boletines. Se quita: como estado («se comunica que este evento se mantendrá en constante
+#: vigilancia») dice que la DHN aún evalúa (``severity``), y como cierre taparía un estado escrito con palabras nuevas.
+_DHN_CLOSE_RE = re.compile(r"(?<=\.)\s*Se mantendr[aá] en constante vigilancia dicho evento\.?", re.I)
 # «…se comunica que este evento no genera tsunami en el litoral peruano.» y, cuando aún evalúa (el sismo de
 # Panamá del 9 de octubre de 2026), «…se emite BOLETIN DE INFORMACIÓN - SE INTENSIFICA VIGILANCIA.»: sin esta
 # segunda forma el boletín quedaba sin estado y el mapa decía «sin nivel» (docs/niveles-de-aviso.md).
@@ -158,8 +166,9 @@ def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boleti
             title = clean_text(m.group("title"), 200)
         if status:
             title += f": {status[:1].upper()}{status[1:].lower()}"
+        said = _DHN_CLOSE_RE.sub("", _DHN_LEAD_RE.sub(_DHN_LEAD, body_txt, count=1))
         items.append({"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{m.group('num')}",
-                      "published": published, "summary": clean_text(body_txt, 600),
+                      "published": published, "summary": clean_summary(said),
                       "categories": ["sismo", "tsunami", clean_text(m.group("title"), 80)]})
     if not items and not drills:
         raise FeedError("el listado de la DHN no tiene boletines con el formato esperado")
@@ -187,6 +196,12 @@ _DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
 _DHN_AV_LEAD_RE = re.compile(r"^La Marina de Guerra del Per[uú],? a trav[eé]s de la Direcci[oó]n de Hidrograf[ií]a y Navegaci[oó]n,?\s*"
                              r"(?:informa|pone en conocimiento|comunica)\s*(?:a la opini[oó]n p[uú]blica)?,?\s*(?:que,?\s*)?", re.I)
+#: Lo que esa fórmula anuncia («la persistencia de oleajes anómalos.»), que ya dice el nivel de cada tramo.
+_DHN_AV_ARRIBO_RE = re.compile(r"^(?:sobre\s+)?(?:el|la)?\s*(?:arribo|persistencia|ocurrencia) (?:de )?oleajes an[oó]malos\.?\s+", re.I)
+#: Líneas que no dicen nada del aviso: la leyenda del final («a. Oleaje Ligero: …»; no «a. Litoral Norte …»), la firma y el
+#: rótulo de la lista de tramos.
+_DHN_AV_SKIP_RE = re.compile(r"(?:[a-d]\.(?!\s*Litoral)|Atentamente|DIRECCI|dihidronav|"
+                             r"(?:\d\.\s*)?El estado del mar en nuestro litoral presentar[aá])")
 _SWELL = ["ligero", "moderado", "fuerte", "muy fuerte"]
 _SWELL_RE = re.compile(r"\b(muy fuerte|fuerte|moderado|ligero)\b", re.I)
 #: Departamentos de cada tramo del litoral en los avisos de oleaje de la DHN
@@ -238,6 +253,17 @@ def _dhn_oleaje(level: dict[str, int]) -> tuple[str, list[str]]:
     where = [k for k in ("norte", "centro", "sur") if level.get(k) == top]
     geo = [f"departamento de {d}" for d in dict.fromkeys(x for k in level for x in DHN_LITORAL[k])]
     return f"oleaje {_SWELL[top]} en el litoral {_join(where)}", geo
+
+
+def _dhn_summary(lines: list[str], level: dict[str, int]) -> str:
+    """El texto del aviso sin fórmulas. Uno de oleaje empieza por el nivel de cada tramo: es lo que el lector busca, y el
+    41-26 se cortaba antes de decir que el sur llegaba a moderado."""
+    lead, text = "", _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not _DHN_AV_SKIP_RE.match(x)))
+    if level:
+        parts = [f"{_SWELL[n]} en el litoral {_join([k for k in ('norte', 'centro', 'sur') if level.get(k) == n])}"
+                 for n in sorted(set(level.values()), reverse=True)]
+        lead, text = f"Nivel más alto del oleaje: {'; '.join(parts)}. ", _DHN_AV_ARRIBO_RE.sub("", text)
+    return clean_summary(lead + re.sub(r"^\w(?![).])", lambda m: m.group().upper(), text))  # «a) Litoral Norte» queda igual
 
 
 def _dhn_viento(body_txt: str) -> str:
@@ -297,12 +323,12 @@ def _dhn_aviso_item(chunk: str, base_url: str, meta: tuple, lines: list[str]) ->
     num, kind, valid, when = meta
     body_txt = " ".join(lines)
     period = f"válido {valid.split(' ', 1)[1]}" if valid.lower().startswith("válido ") else valid.lower()
-    what, geo = _dhn_oleaje(_dhn_levels(lines)) if kind == "oleaje" else (_dhn_viento(body_txt), [])
+    level = _dhn_levels(lines) if kind == "oleaje" else {}
+    what, geo = _dhn_oleaje(level) if kind == "oleaje" else (_dhn_viento(body_txt), [])
     title = f"DHN · aviso especial de {kind} N° {num}" + (f": {what}" if what else "") + (f" ({period})" if period else "")
-    summary = _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not re.match(r"^(?:[a-d]\.|Atentamente|DIRECCI|dihidronav)", x)))
     aid = _DHN_AV_ID_RE.search(chunk)
     item = {"title": clean_text(title, 300), "link": f"{base_url.split('#')[0]}#{aid.group(1) if aid else num}",
-            "published": _iso(when), "summary": clean_text(summary[:1].upper() + summary[1:], 600),
+            "published": _iso(when), "summary": _dhn_summary(lines, level),
             "categories": [kind, f"aviso especial {num}"]}
     if geo:
         item["geo"] = [", ".join(geo)]
@@ -334,7 +360,7 @@ def parse_dhn_avisos(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal
     if "avisos-especiales" not in text or "AVISO ESPECIAL" not in text.upper():
         raise FeedError("no es el listado de avisos especiales de la DHN")
     items, undated, total = [], [], 0
-    for chunk in text.split('class="position-relative"')[1:]:
+    for chunk in re.split(r'<[^<>]*class="position-relative"', text)[1:]:
         got = _dhn_aviso(chunk, base_url)
         if got is None:
             continue
@@ -397,8 +423,8 @@ def parse_ptwc_text(body: bytes, base_url: str = "") -> Parsed:
     peru = " Menciona al Perú." if re.search(r"\bPERU\b", text) else ""
     items = [{"title": clean_text(title, 300), "link": f"{base_url}#{(published or '')[:16]}-{num.group(1) if num else ''}",
               "published": published,
-              "summary": clean_text(f"Mensaje N° {num.group(1) if num else '?'} del PTWC, en inglés y dirigido a las "
-                                    f"autoridades nacionales.{peru} {threat_txt}", 600),
+              "summary": clean_summary(f"Mensaje N° {num.group(1) if num else '?'} del PTWC, en inglés y dirigido a las "
+                                       f"autoridades nacionales.{peru} {threat_txt}"),
               "categories": ["tsunami"]}]
     return Parsed("ptwc-text", items)
 
@@ -624,7 +650,7 @@ def parse_telegram(body: bytes, base_url: str = "") -> Parsed:
             rest += "."
         items.append({"title": clean_text(title, 300), "link": f"https://t.me/{m.group('post')}",
                       "published": _iso(datetime.fromisoformat(when.group(1))) if when else None,
-                      "summary": clean_text((rest or body_txt) + (f" {_tg_more(links[0])}" if links else ""), 600),
+                      "summary": clean_summary(rest or body_txt, tail=_tg_more(links[0]) if links else ""),
                       "categories": tags[:12]})
     if not items:
         raise FeedError("el canal de Telegram no tiene mensajes con texto")
@@ -948,14 +974,14 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                      f"departamento de {_dep_name(r.get('NOMBDEP'))}" for r in rs if r.get("NOMBDEP")]
             places = sorted({f"{_proper(str(r.get('NOM_ESTACI') or ''))} ({w})" for r, w in zip([r for r in rs if r.get("NOMBDEP")], where)})
             facts = [f"Estación {'; '.join(places)}." if places else "",
-                     clean_text(str(r0.get("PELIGRO_NI") or ""), 300), clean_text(str(r0.get("RECOMENDAC") or ""), 300)]
+                     clean_summary(str(r0.get("PELIGRO_NI") or ""), 300), clean_summary(str(r0.get("RECOMENDAC") or ""), 300)]
             points = [p for p in (_station_point(r) for r in rs) if p]
             items.append({"title": clean_text(f"SENAMHI · aviso hidrológico N° {num}"
                                               + (f" (nivel {color})" if color else "")
                                               + f": {_river_title(str(r0.get('TITULO') or 'situación de los ríos'))}", 300),
                           "link": _layer_link(base_url, f"NUM_AVISO={int(num)}" if str(num).isdigit() else f"NUM_AVISO='{num}'"),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(" ".join(x for x in facts if x), 600),
+                          "summary": clean_summary(" ".join(x for x in facts if x)),
                           "categories": [f"aviso hidrológico {num}"], "geo": list(dict.fromkeys(where)),
                           **({"points": points} if points else {})})
     elif "NIVEL" in keys and "NOMBDEP" in keys:  # activación de quebradas: cuántas por distrito (o por departamento)
@@ -990,9 +1016,9 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                                               f"{total} quebrada{'s' if total != 1 else ''}{in_dists} de {_join(deps[:6])}"
                                               + (f" y {len(deps) - 6} departamentos más" if len(deps) > 6 else ""), 300),
                           "link": _layer_link(base_url, where), "published": _iso(when) if when else None,
-                          "summary": clean_text("Quebradas con probable activación en las próximas 24 horas, según el SENAMHI, "
-                                                "por departamento: " + ", ".join(f"{d} ({n})" for d, n in per) + "."
-                                                + (f" Distritos con más quebradas: {top}." if top else ""), 600),
+                          "summary": clean_summary("Quebradas con probable activación en las próximas 24 horas, según el SENAMHI, "
+                                                   "por departamento: " + ", ".join(f"{d} ({n})" for d, n in per) + "."
+                                                   + (f" Distritos con más quebradas: {top}." if top else "")),
                           "categories": ["huaico", shown], "geo": [", ".join(f"departamento de {d}" for d in deps)],
                           **({"areas": [{"code": c, "name": gz.label(c)["name"], "n": n} for c, n in dists]} if dists else {})})
     elif "INTENSIDAD" in keys and "RANGO" in keys:  # peligro de incendios forestales (FWI): polígonos sin lugares
@@ -1025,10 +1051,10 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                           "link": _layer_link(base_url, _value_filter("INTENSIDAD", raws[(fecha, intensidad, rango)])
                                               + (f" AND FECHA=DATE '{when.date().isoformat()}'" if when else "")),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(f"Zonas donde el índice meteorológico de peligro de incendios forestales (FWI) "
-                                                f"está {_range_es(rango)}, nivel {level}, según el aviso de 24 horas del SENAMHI. "
-                                                + (f"Departamentos, de mayor a menor área: {', '.join(deps)}. " if deps else "")
-                                                + "No es un incendio: son condiciones en que un fuego se inicia y propaga con facilidad.", 600),
+                          "summary": clean_summary(f"Zonas donde el índice meteorológico de peligro de incendios forestales (FWI) "
+                                                   f"está {_range_es(rango)}, nivel {level}, según el aviso de 24 horas del SENAMHI. "
+                                                   + (f"Departamentos, de mayor a menor área: {', '.join(deps)}. " if deps else "")
+                                                   + "No es un incendio: son condiciones en que un fuego se inicia y propaga con facilidad."),
                           "categories": ["incendio", "FWI", canon],
                           "ubigeo": codes, "geo": [", ".join(f"departamento de {d}" for d in deps)] if deps else [],
                           **({"shapes": [{"rings": rings}]} if rings else {})})
@@ -1066,9 +1092,9 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
                           "link": _layer_link(base_url, _value_filter("NIVEL", raws[(fecha, nivel)])
                                               + (f" AND FECHA=DATE '{when.date().isoformat()}'" if when else "")),
                           "published": _iso(when) if when else None,
-                          "summary": clean_text(f"Zonas con aviso de precipitaciones de {shown.lower()} para las próximas "
-                                                f"24 horas, según la capa del SENAMHI en {_server_name(base_url)}. "
-                                                + (f"Departamentos, de mayor a menor área: {', '.join(deps)}." if deps else ""), 600),
+                          "summary": clean_summary(f"Zonas con aviso de precipitaciones de {shown.lower()} para las próximas "
+                                                   f"24 horas, según la capa del SENAMHI en {_server_name(base_url)}. "
+                                                   + (f"Departamentos, de mayor a menor área: {', '.join(deps)}." if deps else "")),
                           "categories": ["lluvias", shown], "ubigeo": codes,
                           "geo": [", ".join(f"departamento de {d}" for d in deps)] if deps else [],
                           **({"shapes": [{"rings": rings}]} if (rings := cap_rings(shapes.get((fecha, nivel)) or [])) else {})})
@@ -1222,7 +1248,7 @@ def parse_firms(body: bytes, base_url: str = "") -> Parsed:
     # Dónde están los focos: celdas de 0,1° (~11 km) con cuántos caen en cada una (un foco es un píxel de 375 m).
     cells = [{**c, "kind": "focos"} for c in grid_points(spots)]
     item = {"title": clean_text(title, 300), "link": FIRMS_MAP, "published": _iso(max(times)) if times else None,
-            "summary": clean_text(summary, 600), "categories": ["incendio", "focos de calor"],
+            "summary": clean_summary(summary), "categories": ["incendio", "focos de calor"],
             "ubigeo": [c for c, _ in per], "geo": [", ".join(f"departamento de {names.get(c, c)}" for c, _ in per)],
             "points": cells}
     return Parsed("firms-csv", [item], repairs)
@@ -1347,7 +1373,7 @@ def _coen_report(e: dict, m: re.Match, summary: str) -> Optional[dict]:
     label += f" (actualización N° {m.group('seq')})" if m.group("seq") else ""
     f = _COEN_FACTS_RE.match(re.sub(r"\s+", " ", summary))
     facts = f"Ocurrió el {f.group('d')} a las {f.group('h')}. {f.group('txt')}" if f else summary
-    return dict(e, title=clean_text(new, 300), summary=clean_text(f"{label}. {facts}", 600),
+    return dict(e, title=clean_text(new, 300), summary=clean_summary(f"{label}. {facts}"),
                 categories=[_cap(w.group("que") if w else evento)])
 
 
@@ -1362,10 +1388,15 @@ def _coen_notice_head(kind: str, num: str, explicit: bool) -> str:
     return f"Aviso {kind} N° {num} del SENAMHI"
 
 
+def _coen_spread(title: str) -> str:
+    """Quién difunde el aviso, al final de su resumen (``documentos.apply`` lo busca ahí)."""
+    return f"Difundido por el COEN del INDECI en su {title.split(' N')[0].lower()}."
+
+
 def parse_coen(body: bytes, base_url: str) -> Parsed:
     from .feedparse import parse as parse_feed
 
-    p = parse_feed(body, base_url=base_url, default_tz=LIMA)
+    p = parse_feed(body, base_url=base_url, default_tz=LIMA, summary_max=SUMMARY_FULL)  # se recorta después de leerlo
     items, human, drills, other, unread = [], 0, 0, 0, []
     for e in p.items:
         title = re.sub(r"\s+", " ", e["title"]).strip()
@@ -1393,8 +1424,7 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                 new = f"Aviso de corto plazo ante {_cap(cp.group('what')).lower()} (boletín N° {cp.group('num')} del COEN)"
                 cats = ["aviso de corto plazo"]
             e = dict(e, title=clean_text(new, 300),
-                     summary=clean_text(f"{flat if not flat.upper().startswith('BOLET') else ''} Difundido por el COEN del "
-                                        f"INDECI en su {title.split(' N')[0].lower()}.", 600),
+                     summary=clean_summary(flat if not flat.upper().startswith('BOLET') else '', tail=_coen_spread(title)),
                      categories=cats)
             items.append(e)
             continue
@@ -1408,10 +1438,9 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
             when = f" (vigencia: {a.group('when').strip().lower()})" if a and a.group("when") else ""
             num = a.group("num") if a else b.group("num")
             e = dict(e, title=clean_text(_coen_notice_head(kind, num, bool(a)) + (f": {what}{when}" if what else ""), 300),
-                     summary=clean_text((f"Aviso {kind} N° {num}: {what}. "
-                                         + (f"Vigencia: {a.group('when').strip().lower()}. " if a.group("when") else "")
-                                         if what else f"{summary} ")
-                                        + f"Difundido por el COEN del INDECI en su {title.split(' N')[0].lower()}.", 600),
+                     summary=clean_summary(f"Aviso {kind} N° {num}: {what}. "
+                                           + (f"Vigencia: {a.group('when').strip().lower()}. " if a.group("when") else "")
+                                           if what else summary, tail=_coen_spread(title)),
                      categories=["aviso " + kind])
         elif m and (m.group("compacta") is None or _coen_compact_date(m.group("compacta"))):
             e = _coen_report(e, m, summary)
@@ -1426,7 +1455,7 @@ def parse_coen(body: bytes, base_url: str) -> Parsed:
                 continue
             unread.append(title[:160])
             e = dict(e, title=clean_text(_cap(title), 300))
-        items.append(e)
+        items.append(dict(e, summary=fit_text(e["summary"], SUMMARY_MAX)))
     out = _finish(Parsed(p.format, items, list(p.repairs), unread=unread,
                          dates=_dates(p.items)))
     if human:

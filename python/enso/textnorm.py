@@ -139,3 +139,44 @@ def level_number(text: str) -> Optional[int]:
     """El nivel (1 a 4) que nombra el texto («Nivel IV» → 4), o ``None``."""
     m = NIVEL_RE.search(fold(text))
     return _NUMBERS[m.group(1)] if m else None
+
+
+# ---------------------------------------------------------------------------
+# Un texto que lee una persona y no entra completo
+# ---------------------------------------------------------------------------
+#: Con qué termina un texto recortado. Quien lo publica pone el enlace a la fuente al lado.
+MORE = "… (sigue en la fuente)"
+#: Un punto que quizá cierra una oración: lo que sigue no empieza en minúscula. Un «?» suelto es una viñeta de la DHN.
+_END_RE = re.compile(r"(?<!\s)[.!?][)\]»”\"']*(?=\s+[^\sa-záéíóúüñ]|\s*$)")
+#: Un punto que no la cierra: tras una letra sola («a. m.», «m s. n. m.», «J. Pérez»), dos iguales («EE. UU.»), una
+#: abreviatura o el número de un punto de la lista («… oleajes anómalos. 2. Estos oleajes …»).
+_NOT_END_RE = re.compile(r"""(?:[\s.(«“"'][^\W\d_] | \b([A-Z])\1 | [.:;!?]\s\d{1,2} | \bS/ |
+    \b(?:srt?a?|sres|dra?|ing|lic|arq|prof|gral|crnl|cmdte|cap|tte|av|avda|jr|urb|mz|lt|km|nro|núm|no|arts?|inc|prov|dist|
+    dpto|dptos|depto|págs?|figs?|ref|tel[ef]*|aprox|máx|mín|prom|hrs?|vs|etc|uds?|st[ao]?|mrs?))\.$""", re.I | re.X)
+
+
+def _sentence_end(text: str, room: int) -> int:
+    """Dónde termina la última oración que cabe entera en ``room`` caracteres (0 si ninguna)."""
+    for m in reversed(list(_END_RE.finditer(text, 0, room + 2))):
+        if m.end() <= room and not _NOT_END_RE.search(" " + text[max(0, m.start() - 12): m.start() + 1]):
+            return m.end()
+    return 0
+
+
+def fit_text(text: str, limit: int, tail: str = "") -> str:
+    """``text`` en ``limit`` caracteres. Si no entra, termina al final de una oración o, si para eso se perdería más del 15 %,
+    en una palabra entera, y dice que sigue (``MORE``). ``tail`` va después y nunca se recorta: quién difunde el aviso, su
+    página, sus lugares. Solo para lo que lee una persona: un campo que otro lector vuelve a leer no lleva ``MORE``.
+
+    El 15 % se midió con 173 respuestas guardadas: el mismo texto da los peligros y los lugares, y con la mitad se perdían 9
+    noticias, 8 peligros y los lugares de 9 más."""
+    tail = f" {tail}" if tail else ""
+    text = text.strip()
+    if len(text) + len(tail) <= limit:
+        return (text + tail).strip()
+    room = max(1, limit - len(tail) - len(MORE) - 1)
+    end = _sentence_end(text, room)
+    if end >= room * 0.85:
+        return f"{text[:end]} {MORE}{tail}"
+    end = text.rfind(" ", 0, room + 1)
+    return text[:end if end > 0 else room].rstrip(" ,;:-–—(«“¿¡") + MORE + tail

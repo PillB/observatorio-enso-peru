@@ -157,6 +157,11 @@ publicación) y lee:
 | Aviso de oleaje | Tramos del litoral (norte, centro, sur) | Departamentos costeros de esos tramos |
 | Reporte de emergencia | Tabla «UBICACIÓN» (departamento, provincia, distrito); si la tabla es una imagen, la descripción («…distrito Challhuahuacho, provincia de Cotabambas.») | Distritos |
 
+El resumen que se publica pone primero el tema, la vigencia, el umbral de la estación y los lugares, y al final el párrafo
+del aviso: si no entra en 1200 caracteres, se recorta el párrafo y se dice «… (sigue en la fuente)»
+(`textnorm.fit_text`). Hasta diciembre de 2026 el orden era el inverso, con 600 caracteres: el boletín 432 no nombraba
+ninguno de sus 20 departamentos.
+
 En los boletines de corto plazo, pypdf corta la celda de cada departamento en líneas, a veces en medio de un
 nombre («Carlos / Fermin Fitzcarrald», «San / Pablo», «Santiago de / Chuco»): se une la celda antes de separar
 por comas («*Callao» en la fila de Lima es la Provincia Constitucional). Antes se perdían de 1 a 3 provincias por
