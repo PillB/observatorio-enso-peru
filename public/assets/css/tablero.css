@@ -112,13 +112,13 @@
 .tb-banda span:last-child { margin-left: auto; color: var(--brand); font-weight: 600; }
 
 /* Pantalla 2 */
-.tb-p2 { display: grid; grid-template: auto 1fr / 1.75fr 1fr; gap: 0.6rem; }
+.tb-p2 { display: grid; grid-template: auto 1fr / 1.9fr 1fr; gap: 0.6rem; }
 .tb-ancho { grid-column: 1 / -1; }
 .tb-lluvia { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; font-size: 0.95rem; }
 .tb-lluvia th, .tb-tabla th { background: none; }
 .tb-lluvia th { font-weight: 600; padding: 0.1rem 0.2rem; font-size: 0.88rem; }
 .tb-lluvia tr > :first-child { width: 11%; text-align: left; }
-.tb-lluvia tr > :last-child { width: 25%; }
+.tb-lluvia tr > :last-child { width: 27%; }
 .tb-lluvia thead tr:first-child th { color: var(--fg-2); font-weight: 500; border-bottom: 2px solid var(--fg-3); }
 .tb-prob, .tb-semana { vertical-align: middle; }
 .tb-prob { text-align: center; border-radius: 5px; padding: 0.12rem 0; line-height: 1.12; }
@@ -220,6 +220,7 @@
   .tb-quieta, .tb-quieta * { cursor: none; }
   .tb-quieta .tb-nav, .tb-quieta .tb-botones { opacity: 0; pointer-events: none; }
   .tb-sala .tb-panel > header { flex-wrap: wrap; row-gap: 0.2rem; }
+  .tb-sala .tb-p2 { grid-template-columns: 2.5fr 1fr; }
   .tb-sala .tb-nota:not(.tb-clave), .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-linea { display: none; }
   .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
   .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }

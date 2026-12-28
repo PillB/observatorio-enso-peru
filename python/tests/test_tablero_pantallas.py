@@ -439,6 +439,30 @@ def _lleno() -> dict:
     return docs
 
 
+def _textos_reales() -> dict:
+    """Los textos más largos del 28 de diciembre de 2026: la corrida atrasada, la semana con dos cifras, y por zona la ciudad con más lluvia,
+    los deslizamientos en rojo, los centros de salud y las vías. Lambayeque y Piura, las de textos más largos, van primero."""
+    docs = _lleno()
+    pro = docs["prospectiva"]
+    pro["corridas"][0].update(modelo="ECMWF, 51 pronósticos, celdas de 28 km", corrida="2027-01-03T00:00:00Z", estado="atrasado")
+    ciudad = {"20": ("200401", "Chulucanas"), "14": ("140101", "Chiclayo")}
+    lluvia = [x for x in pro["pronosticos"] if x["peligro"] == "lluvia"]
+    for x in lluvia:
+        codigo, nombre = ciudad.get(x["ambito"]["codigo"], (x["ambito"]["codigo"] + "0101", x["ambito"]["nombre"]))
+        x["ambito"] = {"nivel": "distrito", "codigo": codigo, "nombre": nombre}
+        x["probabilidades"][0]["p"] += 0.05 * (codigo[:2] in ciudad)
+    lejos = [x for x in lluvia if x["tramo"] == "8-14"]
+    for x in lejos:
+        otro = {**copy.deepcopy(x), "id": f"{x['id']}:b", "dia": "2027-01-13"}
+        otro["probabilidades"][0]["p"] = 0.55
+        pro["pronosticos"].append(otro)
+    rio = next(x for x in pro["pronosticos"] if x["peligro"] == "inundacion_fluvial")
+    pro["pronosticos"] += _en_cada_zona({**rio, "id": "masa:0", "peligro": "movimiento_masa", "dia": "2027-01-05"})
+    for que, cantidad, total in (("establecimientos_salud", 153, 709), ("km_vias", 501.2, 1783.4)):
+        pro["expuestos"] += _en_cada_zona(pro["expuestos"][0], que=que, cantidad=cantidad, total=total)
+    return docs
+
+
 #: Lo que se sale: de la ventana, de su panel o de una caja que lo recorta.
 DESBORDES = """() => {
   const malos = [], raiz = document.documentElement;
@@ -461,6 +485,13 @@ DESBORDES = """() => {
 @pytest.mark.parametrize("ruta", ["", "#/viene"])
 def test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado(abre, request, letra, ancho, alto, ruta):
     page, _ = abre(_lleno(), ruta, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.browser
+def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre):
+    page, _ = abre(_textos_reales(), "#/viene")
+    assert "km de vía" in page.locator(".tb-zonas").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
