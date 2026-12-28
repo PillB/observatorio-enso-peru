@@ -1009,14 +1009,19 @@ function feedValue(it) {
   return html`<p class="feed-value"><strong>${F.fmtValue(it.value, it.units)}</strong> <span class="muted">${per}${ch}</span> ${toneChip(it.tone, it.category)}</p>`;
 }
 
+/** El texto de la fuente; antes, por qué el aviso sigue en curso o terminó (``note``, que escribe el observatorio). */
+const feedText = (it) => html`${it.note ? html`<p class="feed-text">${it.note}</p>` : ''}${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}`;
+/** «· en-curso»: el tipo de aviso. De uno que ya terminó no se dice: su etiqueta dice «Terminado». */
+const kindText = (it) => (it.kind && !it.ended ? html` · <span class="muted">${it.kind}</span>` : '');
+
 function officialItem(it, dep) {
   const when = it.date ? html`<time datetime="${it.date}">${it.date.length > 10 ? F.fmtDateTime(it.date).replace(' (hora de Lima)', '') : F.fmtDate(it.date)}</time>` : '';
   return html`<li class="feed-item">
-    <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${it.kind ? html` · <span class="muted">${it.kind}</span>` : ''}</div>
+    <div class="feed-meta"><span class="feed-inst">${it.institution}</span>${when ? html` · ${when}` : ''}${kindText(it)}</div>
     <h3 class="feed-title">${it.url ? html`<a href="${safeUrl(it.url)}" rel="noopener" target="_blank">${it.title}</a>` : it.title}</h3>
     ${it.group === 'alertas' ? html`<p class="feed-level">${AM.itemBadges(it, Date.now(), dep)}</p>` : ''}
     ${feedValue(it)}
-    ${it.text ? html`<p class="feed-text">${it.text}</p>` : ''}${AM.copiesNote(it)}
+    ${feedText(it)}${AM.copiesNote(it)}
     <div class="feed-tags">
       ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? it.geo.places.slice(0, 3).map((p) => html`${placeTag(p, {})} `) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
