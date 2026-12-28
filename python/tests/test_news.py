@@ -293,6 +293,11 @@ def test_architecture_evidence_resolves():
     assert A.check_evidence(model, annexes) == []
 
 
+def _boxes(annexes: list[dict]) -> dict:
+    """Cada caja por anexo e id: una caja nueva corre las posiciones de las demás."""
+    return {(a["id"], n["id"]): n for a in annexes for n in a["nodes"]}
+
+
 def test_architecture_counts_come_from_the_code():
     """Los números que escribe el modelo salen del código (catálogos y listas fijas) y se cuentan aquí. Lo que sale
     de una medición (canales por URL, estados, cuántas responden) no se escribe en el modelo: cambia cada lunes y
@@ -307,7 +312,7 @@ def test_architecture_counts_come_from_the_code():
     simple = {n["id"]: n for n in model["simple"]["nodes"]}
     edge = {(e["from"], e["to"]): e for e in model["full"]["edges"]}
     annex = {a["id"]: a for a in annexes}
-    box = {(a["id"], n["id"]): n for a in annexes for n in a["nodes"]}  # por id: una caja nueva corre las posiciones
+    box = _boxes(annexes)
 
     feeds = news.FEEDS
     covers = [f for f in feeds if f.covers]
