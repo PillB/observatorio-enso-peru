@@ -3,6 +3,31 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Propuesta: vías interrumpidas del MTC con n8n
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `ext_mtc.py` ya cuenta tramos por departamento con el reporte diurno. Faltan kilómetro, texto, turno nocturno e historia. La propuesta de cortes de agua (PR 314) enseñó a traer el formulario apagado y a pausar entre pedidos | `vías del MTC: entre dos pedidos al sitio del Estado siempre hay una pausa` |
+| R1 | Dejar el flujo y su nota para que se revisen y pasen al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/vias-mtc.test.mjs` |
+| R2 | Las dos páginas del MTC y los 10 Excel que ofrecían, del 20 al 26 de diciembre | Resultado publicado en la rama `data-vias-mtc` |
+| R3 | Una corrida al día (el 27 de diciembre a las 18:20 aún no había reporte del 27); un nodo que espera 3 horas (se pierde si el servidor se reinicia); elegido: seis corridas que terminan enseguida si ya está todo | `vías del MTC: corre cada 3 horas de 7 a 22 de Lima` |
+| R4 | Seis objeciones abajo | Las pruebas de cada una |
+| R5 | `n8n/vias-mtc/` y su prueba | `n8n/test/vias-mtc.test.mjs` |
+| R6 | El flujo corrió en n8n 2.47.7 con servicios falsos, en nueve escenarios (página caída, todos los Excel dañados, uno solo dañado, reporte atrasado, modelo sin cuota) y, antes de corregir lo que halló la revisión, una vez con los reales. Un programa aparte comparó las 1261 filas del histórico con los Excel: iguales | Prueba de punta a punta, fuera de este repositorio |
+| R7 | Si el MTC cambia columnas, estados o totales, el reporte se rechaza y lo publicado queda como estaba | Pruebas de las fuentes, fuera de este repositorio |
+| R8 | Sin verificar: que gob.pe responda desde AWS, otro modelo que no sea Gemini y el agente con datos reales. Tres revisores que no escribieron el flujo compararon los datos con los Excel y probaron mutaciones; sus hallazgos están corregidos. Falta la revisión de este PR | Sin prueba: informe |
+
+### Decision red team
+
+Alternativas: integrarlo completo en `n8n/build.mjs`, o ampliar `ext_mtc.py`.
+
+1. El archivo podía llevar una clave o un correo a un repositorio público. Fixed: `vías del MTC: el flujo no trae claves ni correos`.
+2. Un reporte nocturno atrasado podía pisar datos más nuevos. Fixed: `vías del MTC: un tramo repetido queda una vez y un reporte atrasado no reemplaza al último`.
+3. El modelo podía cambiar la cifra de vías cerradas. Does not apply: el estado sale solo de la columna del MTC.
+4. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
+5. gob.pe puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
+6. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo, si se acepta la propuesta.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
