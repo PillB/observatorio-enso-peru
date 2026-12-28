@@ -73,8 +73,9 @@ medio, o noticias de impactos sin lugar.
   otro lugar de ese departamento («en las zonas de Canta y Matucana»). Los que también son
   personas (Grau, Jorge Basadre), solo si el departamento va antes.
 - **Ciudades**: una capital de provincia con nombre propio (Pucallpa, Chimbote, Tarapoto)
-  cuenta aunque la nota nombre otro departamento: «lluvias en Piura y Chimbote». Los demás
-  distritos no, porque suelen ser un homónimo.
+  cuenta aunque la nota nombre otro departamento: «lluvias en Piura y Chimbote». No si
+  también es un apellido o una palabra (Yauri, Puquio, Pausa), ni en un medio regional de
+  otro departamento. Los demás distritos no cuentan, porque suelen ser un homónimo.
 - **Enumeraciones**: «Pampas, Colcabamba y Huachocolpa (Huancavelica)»:
   el departamento entre paréntesis o tras guion respalda a toda la
   lista, aunque el último nombre no esté en el nomenclátor; si el nombre
@@ -94,8 +95,9 @@ medio, o noticias de impactos sin lugar.
   personas («río Piura», «Alianza Lima», «Hospital Loayza»), y
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de
   Ica» sí ubican. En «los ríos Chillón, Rímac y Lurín» ninguno es el distrito del mismo
-  nombre; los que están en `LANDMARKS` dan su departamento (Lima), salvo el Santa, que
-  desemboca en el límite entre Áncash y La Libertad.
+  nombre; los que están en `LANDMARKS` dan su departamento (Lima), salvo el Santa
+  junto a ríos de La Libertad: desemboca en el límite de los dos. «B.A.P. Tacna» es un
+  buque.
 - **Homónimos extranjeros**: Jaén (España), Loreto (Hidalgo), Junín
   (Ecuador y Argentina), Cañete (Chile)… Se descartan por la lista de
   países y ciudades, por «Loreto, Hidalgo», por el nombre o el dominio

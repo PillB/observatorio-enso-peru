@@ -81,6 +81,7 @@ def test_reported_misplacements(title, codes):
     ("Defensa Civil inspeccionó puentes sobre los ríos Chamán, Jequetepeque, Chicama, Moche, Virú y Chao", ["13"]),
     # … salvo el Santa, que desemboca en el límite de La Libertad con Áncash.
     ("Inspeccionan puentes de La Libertad sobre los ríos Moche, Virú, Chao y Santa", ["13"]),
+    ("Alertan por la crecida de los ríos Santa, Nepeña y Casma", ["02"]),
     ("Piura: alertan de crecidas en los ríos Chira, Piura y Tumbes", ["20", "24"]),
     # … y ubican la nota en su departamento, como «el río Piura»…
     ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
@@ -106,6 +107,7 @@ def test_reported_misplacements(title, codes):
     ("En Canta, sierra de Lima, se registran lluvias. Es probable que se desplacen hacia los distritos ubicados al norte de"
      " Lima Metropolitana.", ["1504", "1501"]),
     # En los demás lugares no se sabe si quedan dentro: se afirma el departamento.
+    ("Lluvias en distritos al norte de Lima, como Huaral y Canta", ["1506"]),
     ("Alerta en los distritos al norte de Chimbote", ["02"]),
     ("Lluvia en los distritos ubicados al norte de Chosica", ["15"]),
     # El distrito Villa El Salvador no es el país.
@@ -155,7 +157,17 @@ def test_reported_misplacements(title, codes):
     ("Chimbote: trasladan a Lima a una niña con dengue", ["021801", "1501"]),
     ("Lluvias en Arequipa: colapsa un puente en Chaglla", ["04"]),
     ("Verónika Mendoza asume en Cusco. Para Mendoza, lo primero son las lluvias", ["08"]),
+    ("Pausa por lluvias en Ica. En Pausa no hay clases", ["11"]),
+    ("Lluvias en Ica: la ayuda llega del Ejército de Salvación", ["11"]),
+    ("Huaico en Huánuco afecta a la comunidad de Puquio", ["10"]),
+    ("Verónika Yauri asume en Piura. Para Yauri, lo primero son las lluvias", ["20"]),
+    ("Inundación en Ucayali: rescatan a Nauta", ["25"]),
+    ("Huaico en Áncash: rescatan a la familia de Juli", ["02"]),
+    ("Lluvias en Puquio, Ayacucho", ["050601"]),
+    # Un buque no es el puerto cuyo nombre lleva, y lo que sigue a la coma sí es un lugar.
     ("El B.A.P. Chimbote y el BAP Talara llevan ayuda a Tumbes", ["24"]),
+    ("El BAP «Tacna» y el B. A. P. Pisco llevan ayuda a Tumbes", ["24"]),
+    ("Con el BAP Paita, Tumbes y Piura reciben ayuda", ["24", "20"]),
     # Un nombre que también es una palabra no basta con un vecino cualquiera: ni con otro igual, ni con uno de otra frase.
     ("Vecinos de Canta y Supe piden ayuda", []),
     ("Lluvias en Matucana. En Canta hay huaicos", ["150701"]),

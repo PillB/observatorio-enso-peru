@@ -110,6 +110,9 @@ WEAK_DEPARTMENTS = {"la libertad", "amazonas", "san martin"}
 WEAK_WITH_DEPARTMENT = {"requena", "padre abad", "putumayo", "rioja", "luya", "ocros", "canta", "supe", "yura", "manu",
                         "ilave", "tinta", "pampas", "caja", "pucara", "el dorado", "cuenca"}
 
+#: Capitales de provincia que también son un apellido, un nombre o una palabra: cuentan si la nota nombra su departamento.
+NOT_ONLY_CITIES = {"mendoza", "yauri", "nauta", "juli", "pausa", "salvacion", "puquio"}
+
 SMALL = {"de", "del", "la", "las", "los", "el", "y", "en"}
 #: Largo del código que pide cada palabra de nivel; una «ciudad» es la provincia de ese nombre o, si no la hay, el distrito.
 LEVEL_SIZES = {"dep": (2,), "prov": (4,), "dist": (6,), "city": (4, 6)}
@@ -151,7 +154,7 @@ _ANTI_WORDS = (
     r"r[ií]os?|quebradas?|lagunas?|lagos?|nevados?|cerros?|volc[aá]n|cordillera|cuencas?|subcuencas?|"
     r"jir[oó]n|jr|av|avenida|calle|pasaje|psje|ovalo|club|alianza|sport|"
     r"sporting|deportivo|atl[eé]tico|proyecto especial|comisi[oó]n|junta de usuarios|comit[eé]|"
-    r"b\.?a\.?p|placas?|tect[oó]nicas?|vientos?|combate|batalla|h[eé]roe|monumento|se[ñn]or|virgen|santuario|"
+    r"placas?|tect[oó]nicas?|vientos?|combate|batalla|h[eé]roe|monumento|se[ñn]or|virgen|santuario|"
     r"sectore?s?|barrio|urbanizaci[oó]n|urb|asentamiento humano|aa\.?\s?hh|anexos?|caser[ií]os?|"
     r"centros? poblados?|diario|radio|canal|revista|banco|caja|cultura|culturas|"
     r"ala|aaa|administraci[oó]n local de agua|autoridad administrativa del agua|"
@@ -164,6 +167,8 @@ ANTI_RE = re.compile(
     r"\b(?P<w>" + _ANTI_WORDS + r")"
     r"\)?\.?\s+(?:(?:de|del|la|el|los|las|a|usuarios de|campesina de|nativa de|nacional de|regional de|"
     r"de apoyo de|docente de|de salud de|de armas de)\s+){0,2}$", re.I)
+#: «B.A.P. Tacna», «BAP Chimbote y Talara»: buques, y no los puertos cuyo nombre llevan.
+SHIP_RE = re.compile(r"\b[Bb]\.?\s?[Aa]\.?\s?[Pp]\.?\s*[\"“«'‘]?(?:[A-Z]\w+[\"”»'’]?\s+[yYeE]\s+)?$")
 #: «los ríos Chillón, Rímac y Lurín»: siguen siendo ríos aunque el primero no esté en el nomenclátor.
 RIVERS_RE = re.compile(
     r"\b(?P<w>(?i:rios|quebradas|cuencas|subcuencas))\s+(?:(?i:de|del|los|las|rios)\s+){0,3}"
@@ -467,10 +472,8 @@ class Gazetteer:
             if (anti and not located) or (chained and prev_state == "anti"):
                 prev_end, prev_state = end, "anti"  # «ríos Chira y Piura»: la enumeración sigue siendo de ríos
                 continue
-            if DATELINE_RE.match(after):
-                continue  # «Lima, 20 de octubre de 2026»: lugar de emisión del comunicado
-            if NOT_PLACE_AFTER_RE.match(after) or FOREIGN_AFTER_RE.match(after):
-                continue  # «pisco sour»; «Loreto, Hidalgo»
+            if self._cancelled(before, after):
+                continue
             if FOREIGN_RE.match(folded, start) and len(FOREIGN_RE.match(folded, start).group(0)) > end - start:
                 continue  # «Santiago de Chile», «Santa Cruz de la Sierra»
             if informative and self._part_of_longer_name(folded, start, end, codes):
@@ -555,20 +558,27 @@ class Gazetteer:
         return out
 
     def _landmarks(self, folded: str) -> Iterable[tuple[str, int, int]]:
-        """«río Piura», «lago Titicaca», y cada río de «los ríos Chira, Piura y Tumbes»: su nombre y dónde está. En una
-        enumeración, el Santa no dice Áncash: desemboca en el límite con La Libertad."""
+        """«río Piura», «lago Titicaca», y cada río de «los ríos Chira, Piura y Tumbes»: su nombre y dónde está. Junto a
+        los de otro departamento, el Santa no dice Áncash: desemboca en el límite con La Libertad."""
         for m in self.landmark_re.finditer(folded):
             yield key(m.group(0)), m.start(), m.end()
         for m in RIVER_LIST_RE.finditer(folded):
-            for name in re.split(r"\s*,\s*|\s+[yeYE]\s+", m.group(1)):
-                if name.lower() != "santa":
-                    yield f"rio {key(name)}", m.start(), m.end()
+            names = [f"rio {key(x)}" for x in re.split(r"\s*,\s*|\s+[yeYE]\s+", m.group(1))]
+            if {LANDMARKS.get(x) for x in names} - {None, "02"}:
+                names = [x for x in names if x != "rio santa"]
+            yield from ((x, m.start(), m.end()) for x in names)
+
+    @staticmethod
+    def _cancelled(before: str, after: str) -> bool:
+        """«B.A.P. Tacna»; «Lima, 20 de octubre de 2026» (lugar de emisión del comunicado); «pisco sour»; «Loreto, Hidalgo»."""
+        return bool(SHIP_RE.search(before) or DATELINE_RE.match(after) or NOT_PLACE_AFTER_RE.match(after)
+                    or FOREIGN_AFTER_RE.match(after))
 
     @staticmethod
     def _single_capitals(names: dict[str, set[str]], capitals: set[str]) -> set[str]:
         """Capitales de provincia con un solo código (Pucallpa, Chimbote, Tarapoto): cuentan aunque la nota nombre otro departamento.
-        Mendoza, Pausa y Salvación también son un apellido y dos palabras."""
-        return {k for k in capitals - WEAK - {"mendoza", "pausa", "salvacion"} if len(names[k]) == 1}
+        No, las que también son un apellido, un nombre o una palabra."""
+        return {k for k in capitals - WEAK - NOT_ONLY_CITIES if len(names[k]) == 1}
 
     @staticmethod
     def _level(before: str, codes: set[str]) -> Optional[re.Match]:
@@ -589,7 +599,7 @@ class Gazetteer:
         amanece…» Chosica es el lugar."""
         rel = RELATIVE_RE.search(before)
         if rel:
-            within = codes <= ALIASES["lima"] and WITHIN_RE.search(before)
+            within = codes == {"1501"} and WITHIN_RE.search(before)
             return None if within else float((rel.group("km") or "30").replace(",", "."))
         if prev is None:
             return None
