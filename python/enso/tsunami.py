@@ -62,14 +62,15 @@ _DA = (r"(?:(?:este (?:evento|sismo)|se) )*(?:ha (?:emitido|declarado|activado)|
 _PARA = (r"(?:,? (?:en|para|de|del|el|la|los|las|todo|toda|y|litori?al|costa|region|regiones|departamento|departamentos|peru|peruan[oa]|nacional|pais|norte|centro|sur"
          r"|tumbes|piura|lambayeque|libertad|ancash|lima|callao|ica|arequipa|moquegua|tacna))*")
 #: Lo que puede seguir. No «por», «debido a» ni «ante»: traen al que la da y para quién («por el PTWC para Rusia y Japón»).
-_Y_SIGUE = r"(?:,? (?:hasta|a fin de|por lo que|se recomienda|se dispone|principalmente|especialmente) .*)?"
+_Y_SIGUE = r"(?:[,;]? (?P<sigue>(?:hasta|a fin de|por lo que|se recomienda|se dispone|principalmente|especialmente) .*))?"
 _DA_ALERTA_RE = re.compile(rf"{_QUIEN}(?:(?P<verbo>{_DA})(?:la |una )?|en )?{_CUAL}(?P<para>{_PARA}){_Y_SIGUE}")
 _SIGUE_ALERTA_RE = re.compile(rf"{_QUIEN}la {_CUAL}(?P<para>{_PARA} (?P<verbo>se mantiene|continua|sigue)(?: vigente| activa)?{_PARA}){_Y_SIGUE}")
 #: Las que cambian lo que se cree de una alerta, si no se entienden: la nombran, o dicen que algo no hay o terminó.
 _TOCA_RE = re.compile(r"\b(?:alertas?|alarmas?|sin efecto|ya no|no (?:se )?(?:gener|exist|hay|represent)\w*"
                       r"|(?:cancel|levant|descart|desactiv|termin|finaliz|culmin|conclu)\w*)\b")
 #: Del 31-2025-5: qué hacer, no si la hay.
-_CONSEJO_RE = re.compile(r"(?:la )?poblacion costera debera evacuar\b.*\bhasta la cancelacion de (?:la )?alertas? de tsunamis?")
+_HASTA_SU_FIN = r"\bhasta la cancelacion de (?:la )?alertas? de tsunamis?"
+_CONSEJO_RE = re.compile(rf"(?:la )?poblacion costera debera evacuar\b.*{_HASTA_SU_FIN}")
 #: Solo unos tramos del litoral, y nada más. «Costa peruana», «litoral nacional», los tres tramos o un departamento de más: es toda la costa.
 _TRAMOS_RE = re.compile(r"(?: (?:se mantiene|continua|sigue)(?: vigente| activa)?)?(?: (?:en|para))? el litoral "
                         r"(?P<tramos>(?:norte|centro|sur)(?: y (?:norte|centro|sur))*)(?: del (?:pais|peru)| peruano)?"
@@ -88,10 +89,17 @@ DHN_LIBRE = {"alerta": "Alerta de tsunami en el litoral", "alarma": "Alarma de t
              "no-leido": "Estado sin leer, vea el boletín"}
 
 
+def _sigue_clara(alerta: re.Match) -> bool:
+    """Si lo que sigue a una alerta no la toca: «hasta las 18:00, hora en que quedó cancelada» la termina en la misma oración."""
+    return not _TOCA_RE.search(re.sub(_HASTA_SU_FIN, "", alerta["sigue"] or ""))
+
+
 def _estado(frase: str) -> Optional[str]:
     """El estado que es, entera, una frase; ``None`` si no se conoce."""
     codigo, m = next(((c, m) for c, forma in _ESTADOS if (m := forma.fullmatch(frase))), (None, None))
-    return m["cual"] if codigo == "alerta" else codigo
+    if codigo != "alerta":
+        return codigo
+    return m["cual"] if _sigue_clara(m) else None
 
 
 def _partes(texto: str) -> list[str]:
@@ -100,7 +108,7 @@ def _partes(texto: str) -> list[str]:
 
 def _dadas(oraciones: list[str]) -> list[re.Match]:
     """Las oraciones que dan una alerta, con su verbo: «Alerta de tsunami» sola puede ser un rótulo."""
-    return [m for o in oraciones for m in [_DA_ALERTA_RE.fullmatch(o) or _SIGUE_ALERTA_RE.fullmatch(o)] if m and m["verbo"]]
+    return [m for o in oraciones for m in [_DA_ALERTA_RE.fullmatch(o) or _SIGUE_ALERTA_RE.fullmatch(o)] if m and m["verbo"] and _sigue_clara(m)]
 
 
 def _formulario(texto: str) -> Optional[re.Match]:

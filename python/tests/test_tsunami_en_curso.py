@@ -199,6 +199,8 @@ def test_otra_agencia_y_otro_lugar_siguen_siendo_el_formulario():
     ("INFORMACIÓN - SE INTENSIFICA VIGILANCIA", "en-evaluacion"),
     ("SE MANTIENE LA ALERTA DE TSUNAMI EN EL LITORAL PERUANO", ALERTA), ("SE CONTINÚA EN ALERTA DE TSUNAMI", ALERTA),
     ("GENERA ALARMA DE TSUNAMI EN EL LITORAL PERUANO", "Alarma de tsunami"),
+    ("SE MANTIENE LA ALERTA DE TSUNAMI HASTA LAS 18:00, HORA EN QUE QUEDÓ CANCELADA", NO_LEIDO),
+    ("SE MANTIENE LA ALERTA DE TSUNAMI HASTA LA CANCELACIÓN DE LA ALERTA DE TSUNAMI", ALERTA),
     ("GENERA ALERTA DE TSUNAMI EN RUSIA Y JAPÓN", NO_LEIDO), ("PODRÍA GENERAR ALERTA DE TSUNAMI", NO_LEIDO),
     ("SE EVALÚA SI GENERA ALERTA DE TSUNAMI EN EL LITORAL PERUANO", NO_LEIDO), ("TAMPOCO GENERA ALERTA DE TSUNAMI", NO_LEIDO),
 ])
@@ -246,6 +248,11 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
         ("Japón: se emite ALERTA DE TSUNAMI en la costa norte.", {"5": ALERTA, "6": NO_LEIDO}),
         ("El PTWC informa lo siguiente: se mantiene la ALERTA DE TSUNAMI para la costa.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Según el PTWC no hay cambios; se mantiene la ALERTA DE TSUNAMI para la costa.", {"5": ALERTA, "6": NO_LEIDO}),
+        # Lo que sigue en la misma oración puede terminarla.
+        *((f"Se continúa en ALERTA DE TSUNAMI hasta las 18:00 horas{fin}", {"5": ALERTA, "6": NO_LEIDO}) for fin in (
+            "; a esa hora quedó cancelada.", ", hora en que quedó cancelada.", ", por lo que ya no es necesario evacuar.")),
+        ("Se mantiene la ALERTA DE TSUNAMI en el litoral peruano; se recomienda evacuar la zona costera.", {"6": ALERTA}),
+        ("Se mantiene la ALERTA DE TSUNAMI en el litoral peruano, se recomienda evacuar hasta la cancelación de la ALERTA DE TSUNAMI.", {"6": ALERTA}),
         ("Último boletín: la DHN comunica que se mantiene la ALERTA DE TSUNAMI en el litoral peruano.", {"6": ALERTA}),
         *((f"Se continúa en ALERTA DE TSUNAMI. {fin}", {"5": ALERTA, "6": NO_LEIDO}) for fin in (
             "El peligro ya terminó.", "Se descarta el peligro.", "Se levanta la medida.", "Se desactiva el protocolo.", "La emergencia culminó.",
