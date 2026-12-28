@@ -354,6 +354,13 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 
 - Work on the branch you were given; never push to `main` or rewrite shared history.
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
+- **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
+  - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
+  - One thread draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its change in its
+    text and does not regenerate them. The one exception: if it renames, moves or removes something the diagrams cite,
+    `python -m tools.architecture --check` fails; correct only that citation in the JSON and regenerate.
+  - Join `main` into your branch only when GitHub reports a conflict or whoever merges asks for it: each join repeats every
+    check. In exchange, whoever merges tests the pull requests together first.
 - Dev tools are pinned in `python/requirements-dev.txt`; CI runs Python 3.12 and Node 22.
 - Don't put secrets or personal data in commits, fixtures or requests to outside services.
 - **This repository and its site are public.** Internal data of any organisation (sites, staff, continuity, river
