@@ -63,7 +63,7 @@ def test_las_estaciones_colgadas_no_frenan_el_primer_dibujo(abre, sitio):  # noq
     page, _ = abre()
     page.route("**/estaciones.json", lambda route: None)
     page.goto(f"{sitio}/tablero/?otra")
-    page.locator("[data-pantalla='1'] .tb-filas:visible").wait_for()
+    page.locator("[data-pantalla='1'] .tb-filas:visible").first.wait_for()
 
 
 # --- La edad de lo que se ve --------------------------------------------------------------------------------------------
@@ -310,7 +310,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
     assert page.locator(".tb-fila").count() == 5
-    assert "Otros 5 temas: " in page.locator(".tb-otros").inner_text()
+    assert "Otros 7 temas: " in page.locator(".tb-otros").inner_text()
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
     expect(botones).to_have_css("opacity", "0")
@@ -318,7 +318,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator(".tb-fila").count() == 10, "la hoja impresa lleva todas las filas"
+    assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12, "la hoja impresa lleva todos los temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
     assert page.locator(".tb-fila").count() == 5
     page.reload()
@@ -328,4 +328,4 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")
     page.get_by_role("button", name="Salir de sala").click()
     expect(page.get_by_role("button", name="Modo sala")).to_be_visible()
-    assert page.locator(".tb-fila").count() == 10
+    assert page.locator(".tb-fila").count() == 9

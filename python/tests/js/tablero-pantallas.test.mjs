@@ -243,21 +243,28 @@ test('«nada se contradice» solo si se pudo comparar todo', () => {
     ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
 });
 
-test('un total del país que falta se ve de entrada, después de los niveles y antes de los departamentos sin nivel', () => {
+test('un total del país que falta se ve de entrada, aunque haya más lugares de los que se muestran', () => {
   const base = { nombre: 'x', valor: 1, unidad: 'casos', nivel: null, rango: null, estado: 'vigente', clase: 'reporte', institucion: 'CDC', datosHasta: null };
   const lista = [
     ...Array.from({ length: 60 }, (_, n) => ({ ...base, id: `d${n}`, ambito: { nivel: 'departamento', nombre: `Dep ${n}` } })),
     { ...base, id: 'pais', valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', nombre: 'Perú' } },
     { ...base, id: 'rojo', rango: 3, nivel: { rango: 3, texto: 'Rojo' }, ambito: { nivel: 'departamento', nombre: 'Tumbes' } },
   ];
-  const ids = [...detalleDimension({ lista, texto: '' }, AHORA).toString().matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids.slice(0, 2), ['rojo', 'pais']);
+  const [deEntrada, plegado] = detalleDimension({ lista, texto: '' }, AHORA).toString().split('<details');
+  const ids = [...deEntrada.matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual([ids[0], ids.includes('pais'), ids.length < lista.length], ['rojo', true, true]);
+  assert.doesNotMatch(plegado, /data-id="pais"/);
 });
 
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
   assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
+});
+
+test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
+  const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -403,7 +410,7 @@ test('una vía cortada hoy va antes que las notas de prensa y que los kilómetro
   d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'titulares', clase: 'reporte' });
   const via = (id, clase, nombre, valor) => ({ ...structuredClone(PLANTILLA), id, fuente: `vias-${clase}`, dimension: 'transporte', nombre, valor, nivel: null, ambito: pais });
   d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), { ...via('titulares-transporte:PE', 'reporte', 'Notas de prensa', 13), fuente: 'titulares' }, via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
-  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías interrumpidas');
+  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías nacionales interrumpidas');
 });
 
 test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»', () => {
