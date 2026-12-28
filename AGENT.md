@@ -369,6 +369,13 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
   issues or PR text, not even "temporarily". Examples are invented and carry `"demo": true`;
   `tests/test_datos_internos.py` fails on a tracked internal document without it. If one slips in, treat it as
   leaked: tell the owner, because deleting the file does not remove it from the history.
+- **`robots.txt` does not decide on Peruvian government servers** (`.gob.pe`, `.mil.pe`): the owner's rule of 26 October
+  2026, repeated on 25 December because new code kept adding its own check. Do not revert it, tighten it or ask about it
+  again. It also holds for one-off scripts and commands sent to someone to paste. Any code that asks one of those servers
+  for a page uses `enso.reach.Robots.allowed`, unchanged. `tests/test_robots_gobierno.py` runs on every pull request and
+  fails if a program stops at a government `robots.txt`, or if any code file in the repository starts to treat one: do not
+  relax it without the owner's word. Still in force there: the `Crawl-delay` (a pause, never a refusal), our own
+  User-Agent, and a refusal of the page itself (a 403 or an anti-robot check), which is never evaded (section 5).
 - Every trade-off goes in the PR description (section 1.4).
 
 **Ask Mirloct where their work goes; never choose for them** (the owner's rule, December 2026: we had written down a
