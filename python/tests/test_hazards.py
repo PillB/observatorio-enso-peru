@@ -6,6 +6,7 @@ tools.probe_feeds); ver tests/fixtures/sources/index.json.
 
 from __future__ import annotations
 
+import gzip
 import json
 import re
 from dataclasses import replace
@@ -302,6 +303,29 @@ def test_dhn_swell_and_wind_warnings_read_every_title_format():
     p = H.parse(old, "https://www.dhn.mil.pe/portal/avisos-especiales", "dhn-avisos")
     assert [i["title"] for i in p.items] == ["DHN · aviso especial de viento N° 118: viento fuerte (hasta 25 nudos)"]
     assert p.items[0]["published"].startswith("2021-09-03") and p.items[0]["summary"].startswith("Se presentará")
+
+
+#: Avisos con una parte de un tramo en su propia línea («b) Litoral Centro (…):», «? Al sur de Salaverry hasta Callao: …»):
+#: qué dice la página, leído a mano. La leyenda del final («d. Oleaje Muy Fuerte: …») no es de ningún tramo.
+DHN_POR_PARTES = {
+    "47-26": ("oleaje ligero en el litoral norte, centro y sur", True),
+    "39-26": ("oleaje moderado en el litoral norte, centro y sur", True),
+    "37-26": ("oleaje ligero en el litoral centro y sur", False),  # norte: condiciones normales
+    "36-26": ("oleaje ligero en el litoral norte y centro", True),  # sur: condiciones normales
+    "29-26": ("oleaje ligero en el litoral centro y sur", False),  # la viñeta es una «o»
+    "44-25": ("oleaje fuerte en el litoral centro", True),  # «al sur de Callao … con intermitencias a fuerte intensidad»
+    "55-25": ("oleaje moderado en el litoral norte y centro", True)}  # moderado hasta Pisco y ligero al sur de Pisco
+
+
+@pytest.mark.parametrize("num", DHN_POR_PARTES)
+def test_dhn_swell_warning_reads_a_coast_described_by_parts(num):
+    page = gzip.decompress((FIX.parent / "dhn/avisos-especiales-2026-11-21.html.gz").read_bytes())
+    items = H.parse(page, "https://www.dhn.mil.pe/portal/avisos-especiales", "dhn-avisos").items
+    said, north = DHN_POR_PARTES[num]
+    item = next(i for i in items if f"de oleaje N° {num}" in i["title"])
+    assert item["title"].split(": ", 1)[1].split(" (")[0] == said
+    assert all(f"departamento de {d}" in item["geo"][0] for d in ("Áncash", "Lima", "Callao"))
+    assert ("departamento de Tumbes" in item["geo"][0]) == north
 
 
 def test_alerts_group_lists_sources_that_did_not_answer():

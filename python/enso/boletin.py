@@ -702,7 +702,7 @@ def enso_block(official: Optional[dict], freshness: Optional[dict]) -> dict:
                         "step": 2 if str(code or "").startswith("alerta") else 1 if str(code or "").startswith("vigilancia")
                         else 0 if code == "no_activo" else None,
                         "phase": "nina" if str(code or "").endswith("_nina") else "nino" if code and code != "no_activo" else None,
-                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0][:300] or None}
+                        "summary": re.split(r"(?<=\.)\s", e.get("summary") or "")[0] or None}
         if not e.get("stale"):
             out["outlook"] = [{"region": o.get("region"), "phase": o.get("phase"), "magnitude": o.get("magnitude"),
                                "until": o.get("until"), "quote": o.get("quote")} for o in e.get("outlook") or []]

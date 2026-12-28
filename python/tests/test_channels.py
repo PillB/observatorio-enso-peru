@@ -496,6 +496,10 @@ def test_history_backup_reads_the_full_copy_first(tmp_path):
     assert obs.read_history_backup(d) == ""
 
 
+#: La hora de la captura de los sismos: con la de hoy sus entradas son viejas, no entra ninguna y la prueba no prueba nada.
+SISMOS_AT = datetime(2026, 10, 18, tzinfo=timezone.utc)
+
+
 def _one_feed(monkeypatch):
     from enso import news as N
 
@@ -508,6 +512,22 @@ def _one_feed(monkeypatch):
     return Fetcher(polite_delay=0)
 
 
+def test_the_edition_shows_todays_text_of_an_entry_the_history_kept_cut(tmp_path, monkeypatch):
+    """El histórico guarda el texto de la primera vez. Al mejorar un lector, el aviso vigente seguía a media palabra."""
+    fetcher, site = _one_feed(monkeypatch), tmp_path / "site"
+    (site / "news").mkdir(parents=True)
+    first = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    rows = [json.loads(x) for x in first["jsonl"].splitlines()]
+    assert rows
+    full = {r["id"]: r["summary"] for r in rows}
+    cut = "".join(json.dumps({**r, "summary": r["summary"][:20]}) + "\n" for r in rows)
+    (site / "news" / "items.jsonl").write_text(cut, encoding="utf-8")
+    (site / "news" / "feeds.json").write_text(json.dumps(first["feeds"]), encoding="utf-8")
+    second = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), SISMOS_AT, None)
+    assert {i["id"]: i["summary"] for i in second["items"]} == full and all(len(s) > 20 for s in full.values())
+    assert second["jsonl"] == cut  # el histórico no se reescribe ni gana líneas
+
+
 def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, monkeypatch):
     """Si no se leyó ni el histórico publicado ni la copia, se publica con las notas de hoy, se marca
     «restarted» y no se pisa la copia de data-archive; la corrida siguiente lo completa con esa copia."""
@@ -518,12 +538,13 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     (site / "news").mkdir(parents=True)
     (site / "news" / "feeds.json").write_text(json.dumps({"history": {"items": 3}}), encoding="utf-8")
     raw, log = tmp_path / "raw", obs.EventLog()
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, NOW, raw)
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log, SISMOS_AT, raw)
     assert got["feeds"]["history"]["restarted"] is True
     assert any(e.code == "news-history-missing" and e.severity == "error" for e in log.events)
     # Se deja para el job «archive», que lo une a la copia de data-archive sin quitarle notas.
     assert gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode() == got["jsonl"]
     today = got["jsonl"]
+    assert today
 
     (site / "news" / "items.jsonl").write_text(today, encoding="utf-8")
     (site / "news" / "feeds.json").write_text(json.dumps(got["feeds"]), encoding="utf-8")
@@ -531,7 +552,7 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     backup.mkdir()
     (backup / "items.jsonl.gz").write_bytes(gzip.compress("".join(json.dumps(i) + "\n" for i in old).encode()))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, NOW, raw2, backup)
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), log2, SISMOS_AT, raw2, backup)
     assert got2["jsonl"].startswith(today)  # solo se agrega al final
     assert {"old0", "old1", "old2"} <= {i["id"] for i in got2["items"]}
     assert "restarted" not in got2["feeds"]["history"]
