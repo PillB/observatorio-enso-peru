@@ -17,7 +17,7 @@ import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
 import { holdBelow, keepFolds, keepingPlace } from './lib/redibujo.js';
-import { placeLabels, matchPlace, frase, listaOpciones } from './lib/lugares.js';
+import { placeLabels, matchPlace, frase, listaOpciones, alSalir } from './lib/lugares.js';
 import { aLaVista } from './lib/a-la-vista.js';
 import { ab, abReady } from './ab.js';
 
@@ -1463,7 +1463,7 @@ function buscador(root, D, s, set) {
   q.addEventListener('focus', () => { if (!list.childElementCount) list.innerHTML = [...ETIQUETAS.keys()].map((l) => `<option value="${esc(l)}"></option>`).join(''); }, { once: true });
   q.addEventListener('input', () => { buscado = null; });
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); busca(); } });
-  q.addEventListener('change', () => { if (q.value.trim() && q.value !== buscado) busca(); });
+  alSalir(q, root, () => { if (q.value.trim() && q.value !== buscado) busca(); });
   ops.addEventListener('click', (e) => {
     const code = e.target.closest('[data-lugar]')?.dataset.lugar;
     if (!code || e.ctrlKey || e.metaKey || e.shiftKey) return;
