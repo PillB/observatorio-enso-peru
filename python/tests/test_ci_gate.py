@@ -28,6 +28,28 @@ def test_the_heavy_flows_do_not_run_on_a_push(wf, events):
     assert wf["concurrency"]["cancel-in-progress"] is True
 
 
+def _corre_en_ramas(wf) -> bool:
+    """Si el flujo corre en un push a una rama que no es main."""
+    push = wf[True].get("push") or {}
+    return any(b != "main" for b in push.get("branches") or [])
+
+
+def _condiciones(wf) -> set:
+    """Las condiciones de los trabajos que no dependen de otro (el que depende, con «needs», se salta con él)."""
+    return {j.get("if") for j in wf["jobs"].values() if "needs" not in j}
+
+
+def test_a_probe_runs_on_a_push_only_when_asked():
+    """El 28-12-2026, tres ramas que unieron main pusieron 18 sondeos en la cola de GitHub, delante de la prueba que
+    destrababa la publicación."""
+    flujos = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github" / "workflows").glob("*.yml")}
+    sondeos = {n: _condiciones(wf) for n, wf in flujos.items() if _corre_en_ramas(wf)}
+    assert set(sondeos) == {"capture-fixtures", "device-screens", "memoria-cosecha", "probe-feeds", "probe-sources", "scrape-ladder"}
+    nunca = "github.event_name != 'push'"
+    pedido = f"{nunca} || contains(github.event.head_commit.message, '[medir]')"
+    assert set().union(*sondeos.values()) <= {nunca, pedido}, sondeos
+
+
 def test_every_suite_runs_on_every_pull_request_without_conditions():
     jobs = WF["jobs"]
     assert set(jobs) == {*SUITES, "test"}

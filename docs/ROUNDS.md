@@ -3,6 +3,18 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Unir main a una rama lanzaba seis sondeos que nadie pidió
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | A las 14:30 UTC había 31 corridas en cola y una en marcha, un sondeo de una rama; las pruebas del PR 317, que destraba la publicación, esperaban desde las 14:06. Desde las 14:09, cuatro ramas que unieron main habían lanzado los seis sondeos cada una, sin cambiar ninguna herramienta de sondeo | La lista de corridas de Actions |
+| R1 | Meta: un sondeo corre en una rama solo si alguien lo pide. No cambian el horario, las corridas a mano ni lo que mide cada uno. Puertas ARC y QRE | La de R5 |
+| R2 | El filtro `paths` mira los archivos del push, y una unión los trae todos: el PR 282 cambió los seis flujos | `git log` de los flujos |
+| R3 | Saltar los commits que empiezan con «Merge»: se escapa una unión seguida de otro commit. Quitar el `push`: obliga a lanzarlos a mano, y no toda sesión puede. Elegida: una marca en el mensaje | T140 |
+| R4 | ¿Y si la marca se olvida? La corrida sale saltada, sin gastar máquina, y dice por qué en el flujo. ¿Y si la unión trae un mensaje con la marca? Solo cuenta el último commit del push | T140 |
+| R5 | La condición en el trabajo de los seis flujos | `test_a_probe_runs_on_a_push_only_when_asked` |
+| R6 a R8 | La siguiente unión de main en una rama debe mostrar los seis saltados | Sin prueba: se mira en Actions |
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
