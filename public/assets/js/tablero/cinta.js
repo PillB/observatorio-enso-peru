@@ -1,22 +1,26 @@
-// La cinta de alertas rojas: una línea que corre arriba de las pantallas, como la de una bolsa. Va fuera de #pantallas,
+// La cinta de avisos y eventos en rojo: una línea que corre arriba de las pantallas, como la de una bolsa. Va fuera de #pantallas,
 // que se redibuja cada minuto: así no vuelve a empezar mientras las alertas sean las mismas. Se detiene con su botón, al
-// pasar el puntero o al enfocarla (WCAG 2.2.2); con «reducir movimiento» no corre y se desplaza a mano.
+// pasar el puntero o al enfocarla (WCAG 2.2.2); con «reducir movimiento», también si se activa después, no corre y se
+// desplaza a mano. Cada rojo dice quién lo puso: una fuente oficial, un modelo, una persona o el criterio del tablero.
 import { html } from '../lib/dom.js';
 import { hora } from './piezas.js';
 
 const PX_POR_SEGUNDO = 60;
 
-const item = (copia, ahora) => (a) => html`<li><button type="button" data-alerta="${a.tema}" ${copia ? html`tabindex="-1"` : ''}><b>${a.titulo}</b> <span>${a.texto}</span> ${hora(a.hora, ahora)}</button></li>`;
+const ORIGEN = { oficial: 'Oficial', modelo: 'Modelo', manual: 'Registro manual', propio: 'Criterio operativo del tablero' };
+const origen = (a) => html`<small>${[ORIGEN[a.tipoOrigen], a.emisor].filter(Boolean).join(' · ')}</small>`;
+
+const item = (copia, ahora) => (a) => html`<li><button type="button" data-alerta="${a.tema}" ${copia ? html`tabindex="-1"` : ''}><b>${a.titulo}</b> ${origen(a)} <span>${a.texto}</span> ${hora(a.hora, ahora)}</button></li>`;
 const lista = (alertas, copia, ahora) => html`<ul ${copia ? html`aria-hidden="true"` : ''}>${alertas.map(item(copia, ahora))}</ul>`;
 
-const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">Alertas rojas</strong>
-  <div class="tb-cinta-via" ${corre ? '' : html`tabindex="0" role="region" aria-label="Lista de alertas rojas"`}><div class="tb-cinta-tren">${lista(alertas, false, ahora)}${corre ? lista(alertas, true, ahora) : ''}</div></div>
+const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">Avisos y eventos en rojo</strong>
+  <div class="tb-cinta-via" ${corre ? '' : html`tabindex="0" role="region" aria-label="Lista de avisos y eventos en rojo"`}><div class="tb-cinta-tren">${lista(alertas, false, ahora)}${corre ? lista(alertas, true, ahora) : ''}</div></div>
   ${corre ? html`<button type="button" class="tb-btn" data-detiene aria-pressed="false">Detener</button>` : ''}`;
 
-const VACIA = html`<strong class="tb-cinta-rotulo tb-cinta-nada">Sin alertas rojas</strong><span>Ninguna en lo que se pudo leer. Lo que falta se dice en cada fila.</span>`;
+const VACIA = html`<strong class="tb-cinta-rotulo tb-cinta-nada">Sin avisos ni eventos en rojo</strong><span>Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.</span>`;
 
 export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: reduce)') }) {
-  let clave = null, marcha = null, detenida = false;
+  let clave = null, marcha = null, detenida = false, puesto = null;
 
   function arranca() {
     const tren = raiz.querySelector('.tb-cinta-tren'), largo = tren.firstElementChild.getBoundingClientRect().width;
@@ -43,6 +47,22 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     b.setAttribute('aria-pressed', String(detenida));
   }
 
+  /** Qué tenía el foco, para devolverlo después de redibujar: una alerta por su lugar en la lista, o el resto de la cinta. */
+  function enfocado() {
+    const e = document.activeElement;
+    if (!raiz.contains(e)) return () => {};
+    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e) % (puesto.alertas.length || 1);
+    return () => (raiz.querySelectorAll('[data-alerta]')[k] || raiz.querySelector('[data-detiene], .tb-cinta-via'))?.focus();
+  }
+
+  quieto.addEventListener('change', () => {
+    if (!puesto) return;
+    const devuelve = enfocado();
+    dibuja(puesto.alertas, puesto.ahora);
+    devuelve();
+    ajusta();
+  });
+
   for (const suceso of ['mouseover', 'mouseout', 'focusin', 'focusout']) raiz.addEventListener(suceso, () => queueMicrotask(ajusta));
 
   return {
@@ -50,6 +70,7 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     pone(alertas, ahora) {
       const nueva = alertas && JSON.stringify(alertas);
       raiz.hidden = !alertas;
+      puesto = alertas && { alertas, ahora };
       if (nueva === clave) return;
       clave = nueva;
       if (alertas) dibuja(alertas, ahora);

@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · La cinta dice quién puso cada rojo (revisión del PR 292)
+
+La revisión del dueño halló que la cinta juntaba avisos oficiales, modelos, registros a mano y rojos por criterio del equipo bajo
+«Alertas rojas», y que activar «reducir movimiento» con la página abierta no la detenía.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R1 | Meta: que cada rojo de la cinta se entienda sin abrir su detalle | Los casos de R5 |
+| R2 | Con un aviso oficial y un registro a mano en el mismo tema, la cinta los unía en una sola frase | `un aviso oficial, un rojo a mano y un corte propio coexisten` |
+| R3 | Los rojos de las fuentes salen de los indicadores que los dan, uno por origen y emisor, y no del texto de la fila | `avisosDe` en `modelo1.js` |
+| R5 | Rótulo «Avisos y eventos en rojo», origen y emisor en cada alerta, y la cinta atiende el cambio de preferencia sin perder el foco | `test_cada_alerta_de_la_cinta_dice_su_origen` y `test_reducir_movimiento_con_la_pagina_abierta_detiene_la_cinta_y_conserva_el_foco` |
+| R6 | Un rojo de modelo no salía en la cinta si el tema tenía además cortes propios. En un teléfono, el rótulo más largo dejaba 60 px para leer: ahora la lista va debajo | `un rojo de modelo se ve en la cinta aunque la fila muestre los cortes propios` y una captura a 390 px |
+| R8 | La prioridad de los niveles oficiales del PR 260 no cambia | Las pruebas del titular siguen iguales |
+
 ## 2026-12-27 · Las vías del reporte de la noche, desde la tabla del equipo
 
 Encargo del equipo: conectar al Tablero la tabla de vías que un flujo de n8n deja en la rama `data-vias-mtc`.
@@ -19,6 +33,9 @@ Encargo del equipo: conectar al Tablero la tabla de vías que un flujo de n8n de
 | R7 | Atico decía «desde el 1 dic», la fecha del primer daño. La tabla sabe que volvió a cerrarse el 26 | `test_de_un_tramo_salen_su_ruta_su_kilometro_y_desde_cuando_esta_asi` |
 | R6b | La revisión halló que, si la tabla fallaba una corrida, el libro de la mañana reemplazaba al reporte de la noche ya leído. Ahora queda el más nuevo de los que hay | `test_si_la_tabla_falla_no_se_vuelve_a_un_reporte_mas_viejo` |
 | R6c | La revisión halló que 40 filas de 124 pasaban como completas y dejaban departamentos en cero. Ahora los totales se cotejan con el resumen del libro que la tabla enlaza | `test_una_tabla_con_filas_de_menos_no_pasa_como_completa` |
+| R6d | La revisión del dueño halló que una tabla rechazada por sus totales todavía podía fechar tramos del libro. Ahora la tabla solo aporta fechas si se comprobó | `test_una_tabla_rechazada_no_cambia_ninguna_fecha_del_libro` |
+| R6e | También que dos tramos con el mismo número se mezclaban: al reabrirse uno, el otro cambiaba de fecha. Ahora cuentan además el departamento y el kilómetro, y las tres familias. Si no se reconoce el tramo, va la fecha del daño y se dice | `test_si_desaparece_el_tramo_cerrado_el_otro_del_mismo_numero_no_cambia_de_fecha` y `test_un_tramo_que_no_se_reconoce_queda_con_la_fecha_del_dano_y_lo_dice` |
+| R6f | Un reporte sin tramos no se distinguía de una tabla a medias. Se acordó con el PR 315 una lista de reportes leídos, `vias_mtc_reportes.csv`; mientras no exista, una tabla sin tramos no se usa | `test_un_reporte_sin_ningun_tramo_deja_todo_en_cero` |
 | R8 | Las coordenadas de la tabla siguen fuera del contrato (T130) | No aplica: no es un cambio de código |
 
 ## 2026-12-27 · Las vías cerradas por ruta, con mapa

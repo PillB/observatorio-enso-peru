@@ -37,8 +37,9 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
   un carril, por horas o de manera limitada, o si el daño es de un puente; amarillo, las demás. Solo el rojo es crisis y entra en la
   cinta. Los colores son del equipo (`COLOR` en `reciente.js`); la SUTRAN usa rojo y naranja, sin amarillo.
 * **Lugar.** Un distrito o una provincia siempre va con su departamento: «Ocoña (Arequipa)». Cada vía dice además su kilómetro.
-* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos, vías cortadas y emergencias de suministro. Un rojo de modelo se rotula. Cada alerta abre
-  su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, y sin sesión no se muestra.
+* **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes imprevistos, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
+  y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
+  su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, tampoco si se activa con la página abierta, y sin sesión no se muestra.
 * **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos; las demás siguen en «Ver las N zonas».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.
 * **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas.

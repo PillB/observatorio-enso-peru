@@ -59,6 +59,7 @@
 .tb-cinta-tren { display: flex; width: max-content; }
 .tb-cinta ul { list-style: none; display: flex; margin: 0; padding: 0; }
 .tb-cinta li button { font: inherit; color: var(--fg); background: none; border: 0; border-right: 1px solid var(--line); min-height: 24px; padding: 0 1.1rem; white-space: nowrap; cursor: pointer; }
+.tb-cinta li small { font-size: 0.8rem; padding: 0.05rem 0.4rem; border: 1px solid var(--line); border-radius: 5px; }
 .tb-cinta li button:hover span { text-decoration: underline; }
 .tb-cinta li button:focus-visible { outline-offset: -2px; }
 .tb-cinta .tb-btn { flex: none; min-height: 24px; padding-block: 0; }
@@ -249,6 +250,8 @@
   .tb-nav { margin-left: 0; width: 100%; }
   .tb-nav a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; }
   .tb-btn, .tb-cinta .tb-btn, .tb-cinta li button, .tb-sub a { min-height: 44px; }
+  .tb-main > .tb-cinta { flex-wrap: wrap; justify-content: space-between; row-gap: 0; }
+  .tb-cinta-via { order: 1; flex-basis: 100%; }
   .tb-sub a { display: grid; place-items: center; }
   .tb-subgrupo { align-items: flex-start; flex-direction: column; }
   .tb-p1, .tb-p2 { display: flex; flex-direction: column; }

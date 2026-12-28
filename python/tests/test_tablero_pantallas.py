@@ -572,6 +572,32 @@ def test_con_movimiento_reducido_la_cinta_no_corre(abre, browser):
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("foco", ["[data-alerta=agua]", "[data-detiene]"])
+def test_reducir_movimiento_con_la_pagina_abierta_detiene_la_cinta_y_conserva_el_foco(abre, foco):
+    page, _ = abre(_lleno())
+    page.locator(foco).first.focus()
+    corriendo = page.locator(".tb-cinta-tren ul").first.inner_text()
+    dice = page.evaluate("document.activeElement.textContent")
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator("[data-detiene]")).to_have_count(0)
+    assert page.evaluate("document.querySelector('.tb-cinta-tren').getAnimations().length") == 0
+    assert page.locator(".tb-cinta ul").count() == 1 and page.locator(".tb-cinta ul").inner_text() == corriendo
+    assert page.evaluate("document.activeElement.textContent") == dice or foco == "[data-detiene]" and page.evaluate("document.activeElement.className") == "tb-cinta-via"
+    page.locator("[data-alerta]").last.focus()  # con teclado, la última se desplaza hasta verse
+    assert page.evaluate("() => { const v = document.querySelector('.tb-cinta-via').getBoundingClientRect(), e = document.activeElement.getBoundingClientRect(); return e.left < v.right && e.right > v.left; }")
+    page.emulate_media(reduced_motion="no-preference")
+    expect(page.locator("[data-detiene]")).to_have_count(1)
+    assert page.evaluate("document.querySelector('.tb-cinta-tren').getAnimations()[0].playState") == "paused"  # la alerta sigue enfocada
+
+
+@pytest.mark.browser
+def test_cada_alerta_de_la_cinta_dice_su_origen(abre):
+    page, _ = abre(_lleno())
+    textos = page.locator(".tb-cinta ul").first.locator("button").all_inner_texts()
+    assert textos and all(any(o in t for o in ("Oficial", "Modelo", "Registro manual", "Criterio operativo del tablero")) for t in textos)
+
+
+@pytest.mark.browser
 def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
     page, _ = abre(sesion=False)
     assert page.locator("#cinta").is_hidden() and page.inner_html("#cinta") == ""
