@@ -507,7 +507,7 @@ export function sinRojos(filas, externo, ahora) {
   const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
   if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
   if (caidos.length) return { rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió o está atrasada una fuente que puede darlos.` };
-  return { rotulo: 'Sin avisos ni eventos en rojo', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
+  return { rotulo: 'Sin avisos ni eventos en rojo en los temas del Tablero', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
 // --- Adentro ------------------------------------------------------------------------------------------------------
