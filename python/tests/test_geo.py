@@ -92,6 +92,10 @@ def test_reported_misplacements(title, codes):
     # La provincia de la referencia se conserva si lo más preciso queda en otra…
     ("Temblor en Lima: IGP reporta sismo de 4.5 a 25 km al oeste de Mala, Cañete", ["1501", "1505"]),
     ("Sismo de 5 a 40 km al oeste de Atico, Caravelí. Se sintió en Camaná", ["0403", "0402"]),
+    # La distancia pasa a la provincia y al departamento del primer nombre, y no a otro lugar que va después de la coma.
+    ("A 35 km al este de Lima, Chosica amanece bajo el lodo tras un huaico", ["150118"]),
+    ("Al sur de Ica, Nasca reporta huaicos", ["1103"]),
+    ("Lluvias al norte de Lima, Huaral y Barranca", ["1506", "1502"]),
     # … y no si solo da la distancia.
     ("Choque en Huaral, a 80 km de Lima", ["1506"]),
     ("Temblor en Camaná: sismo de 4.5 a 71 km al sur de Camaná, Arequipa", ["0402"]),
@@ -109,6 +113,10 @@ def test_reported_misplacements(title, codes):
     ("Accidente en Chorrillos, Lima: hay heridos de Miraflores", ["150108", "150122"]),
     ("Garúa en Chaclacayo, Lima. Las lluvias llegaron a Miraflores, San Luis y Surco", ["150107", "150122", "150134", "150140"]),
     ("Incendio en Surco, Lima", ["150140"]),
+    ("Serenos de San Isidro, Miraflores y San Borja, Lima", ["150122", "150130"]),
+    ("Aprueban una obra en el distrito de Miraflores, provincia y departamento de Lima", ["150122"]),
+    ("Serranías de Lima: lluvias", ["15"]),
+    ("Huaicos en la sierra norte de Lima", ["15"]),
     # Si la nota dice el departamento, el «Lima» a secas del resto es el mismo lugar.
     ("Entregan ropa en la sierra de Lima. La subprefectura de Lima acompañó la entrega", ["15"]),
     ("La gobernadora regional de Lima inauguró una obra en Huaral", ["1506"]),
@@ -122,7 +130,12 @@ def test_reported_misplacements(title, codes):
     ("Obras en el distrito de Pachacámac, provincia de Lima", ["150123"]),
     ("Lluvias en Huaral, Lima y Callao", ["1506", "1501", "0701"]),
     ("Lluvias en la región Lima Metropolitana", ["1501"]),
-    # Un nombre que también es una palabra no basta con un vecino cualquiera.
+    # Luya Urco es un barrio de Chachapoyas, y no la provincia de Luya.
+    ("¡PELIGRO EN LUYA URCO! Vecinos de Chachapoyas, en Amazonas, alertan sobre un árbol", ["0101"]),
+    ("Obras de saneamiento en Luya, Amazonas", ["0105"]),
+    # Un nombre que también es una palabra no basta con un vecino cualquiera: ni con otro igual, ni con uno de otra frase.
+    ("Vecinos de Canta y Supe piden ayuda", []),
+    ("Lluvias en Matucana. En Canta hay huaicos", ["150701"]),
     ("La cantante presenta «Canta y Baila» en Cusco", ["08"]),
     ("Choque en la avenida Canta Callao, en Los Olivos", ["150117"]),
 ])

@@ -62,8 +62,12 @@ medio, o noticias de impactos sin lugar.
 - **Nivel explícito**: «distrito de», «provincia de», «región» deciden
   el nivel cuando un nombre existe en varios (Lampa, Pisco, Lima).
 - **Lima**: a secas es la provincia, Lima Metropolitana. Es el departamento cuando el
-  texto lo dice («región Lima», «departamento de Lima», «Lima provincias»), en «sierra de
-  Lima», que está fuera de la provincia, y cuando acota otro lugar («Canta, Lima»).
+  texto lo dice («región Lima», «departamento de Lima», «Lima provincias», «gobernadora
+  regional de Lima»), en «sierra de Lima», que está fuera de la provincia, y cuando acota
+  otro lugar («Canta, Lima»; «Chorrillos, Lima» es la provincia). La región Lima son
+  [nueve provincias, sin la de Lima](https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1521/Libro.pdf)
+  (INEI, presentación). No tiene un código propio: se usa el del departamento, que también
+  incluye a Lima Metropolitana.
 - **Nombres que también son palabras** (Canta, Grau, Requena): cuentan tras una preposición
   si el texto nombra su departamento, antes o después, o si están en una enumeración con
   otro lugar de ese departamento («en las zonas de Canta y Matucana»).
@@ -76,7 +80,11 @@ medio, o noticias de impactos sin lugar.
 - **Referencias, no lugares**: «a 71 km al S de Camaná», «frente a las
   costas de Pisco», «al suroeste de Zorritos»: se afirma el departamento
   (o la provincia si está a 10 km o menos) con menos confianza. En «a 72 km al O de
-  Chimbote, Santa – Áncash» los tres nombres son la referencia.
+  Chimbote, Santa – Áncash» los tres nombres son la referencia, porque cada uno contiene al
+  anterior; en «a 35 km al este de Lima, Chosica amanece…» Chosica es el lugar. Si la nota
+  también ubica algo en otra provincia del departamento, queda la provincia de la referencia
+  («Temblor en Lima: a 25 km al oeste de Mala, Cañete» da Lima y Cañete). «Los distritos al
+  norte de Lima Metropolitana» están en ella.
 - **No son lugares**: ríos, quebradas, calles, clubes, instituciones,
   personas («río Piura», «Alianza Lima», «Hospital Loayza»), y
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de

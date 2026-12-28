@@ -1,7 +1,8 @@
 # 2026-12-28 · «Canta, sierra de Lima» se ubicaba en la provincia de Lima
 
-Encargo del propietario: ordenar por prioridad las fallas que encontraron las revisiones y arreglarlas. Puertas: G1, G2, G4 y G6.
-Roles: DOM, ARC y QRE.
+Encargo del propietario: ordenar por prioridad las fallas que encontraron las revisiones y arreglarlas. Puertas: G1, G1b, G2,
+G3b, G4 y G6. Roles: DOM y DSV (en una sesión), ARC y QRE. ADV (`severity.py`) y SEC (la lista de complejidad, que solo baja) no lo
+revisaron en sesiones aparte.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -10,7 +11,7 @@ Roles: DOM, ARC y QRE.
 | R2 | `docs/georreferenciacion.md` ya decía que el nivel explícito decide y que «(Lima)» es el departamento; el código solo lo cumplía entre paréntesis | Lectura de `geo.py` |
 | R3 | Tres decisiones, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
-| R5 | En `geo.py`: «Lima» tiene los dos códigos y `_resolve` elige; `_weak_last` y `_beside`; `RIVERS_RE` y `_landmarks`; `_distance`. En `severity.py`, «aviso de nivel rojo» | `test_geo.py`, `test_avisos_directos.py` |
+| R5 | En `geo.py`: «Lima» tiene los dos códigos y `_resolve` elige; `_in_order`, `_bounds` y `_beside`; `RIVERS_RE` y `_landmarks`; `_distance` y `_referred_provinces`. En `severity.py`, «aviso de nivel rojo» | `test_geo.py`, `test_avisos_directos.py` |
 | R6 | 73 574 titulares con su resumen, de unos 30 días repartidos por cada fuente archivada, con las reglas de antes y con las nuevas: cambian los lugares de 252 y se leyeron todos. 124 no tenían lugar y ahora tienen, 100 de ellos de Villa El Salvador; ninguno queda sin lugar. Dos quedan con un lugar de más que no es nuevo de estas reglas (una empresa de buses «Santa Catalina» y un colegio «San Martín»). Las tres muestras etiquetadas siguen con 0 % mal ubicadas | `python -m tools.geo_eval` |
 | R7 | Una nota guardada se vuelve a ubicar en cada publicación, así que las viejas también se corrigen; `GEO_VERSION` pasa a 3 | `geo_overrides.relocate` |
 | R8 | Informe en el PR | Sin prueba: es un informe |

@@ -133,8 +133,8 @@ WITHIN_RE = re.compile(r"\bdistritos\s+(?:(?:ubicados|situados)\s+)?al\s+\w+\s+d
 #: Palabra de nivel antes del nombre; el grupo indica el nivel.
 LEVEL_RE = re.compile(
     r"\b(?:(?P<dep>regi[oó]n(?:es)?|departamentos?|gobierno regional|gobernador(?:es|as?)? regional(?:es)?|gore|diresa|geresa|coer|"
-    r"sierra|serran[ií]as?)|"
-    r"(?P<prov>provincias?|municipalidad provincial|mpp?)|"
+    r"(?:sierra|serran[ií]as?)(?:\s+(?:norte|sur|centro|central))?)|"
+    r"(?P<prov>provincias?(?:\s+y\s+departamento)?|municipalidad provincial|mpp?)|"
     r"(?P<dist>distritos?|municipalidad distrital|municipalidades distritales)|"
     r"(?P<city>ciudad(?:es)?|localidad(?:es)?|municipalidad|alcald[ií]a))"
     r"\s+(?:(?:de|del|de la|de los|de las)\s+)?$", re.I)
@@ -172,8 +172,8 @@ RIVER_LIST_RE = re.compile(r"\b(?i:rios)\s+([A-Z][\w'’]+(?:(?:\s*,\s*|\s+[yeYE
 LOCATED_RE = re.compile(
     r"^(?:plaza|parque|malec[oó]n|estadio|coliseo|mercados?|hospital|colegio|aeropuerto|terminal|universidad|"
     r"valles?|bah[ií]a|sectore?s?|comunidad(?:es)?(?: campesinas?| nativas?)?)$", re.I)
-#: Palabras que, después del nombre, lo vuelven otra cosa: «pisco sour» es un cóctel.
-NOT_PLACE_AFTER_RE = re.compile(r"^\s+(?:sour|acholado|quebranta|mosto verde)\b", re.I)
+#: Palabras que, después del nombre, lo vuelven otra cosa: «pisco sour» es un cóctel, y «Luya Urco», un barrio de Chachapoyas.
+NOT_PLACE_AFTER_RE = re.compile(r"^\s+(?:sour|acholado|quebranta|mosto verde|urco)\b", re.I)
 DATELINE_RE = re.compile(r"^\s*,\s*\d{1,2}\s+de\s+[a-z]+", re.I)
 SEP_RE = re.compile(r"^\s*(?:,|y|e|,\s*y|,\s*e|-|–|/|and|,\s*and)\s*$")
 HEAD_PREFIX_RE = re.compile(r"^(?:[A-ZÁÉÍÓÚÑ ]{2,20}\s*\|\s*|[\"“«'‘]\s*)?")
@@ -523,7 +523,7 @@ class Gazetteer:
                        plural=bool(lv and re.search(r"(?:distritos|provincias)\s+(?:de|del)?\s*$", lv.group(0), re.I)))
             if chained and prev is not None and not mm.plural:
                 mm.plural = prev.plural
-            mm.relative_km = self._distance(before, prev if chained else None)
+            mm.relative_km = self._distance(before, codes, prev if chained else None)
             out.append(mm)
             prev, prev_end, prev_state = mm, end, None
             # «Pampas y Caja (Huancavelica)»: el departamento entre paréntesis respalda a toda la enumeración.
@@ -568,12 +568,14 @@ class Gazetteer:
         return min(dep) if dep and dep == {c[:2] for c in prev.codes if len(c) > 2} else None
 
     @staticmethod
-    def _distance(before: str, prev: Optional[Match]) -> Optional[float]:
-        """Los kilómetros de «a 71 km al S de Camaná». En «a 72 km al O de Chimbote, Santa – Áncash» valen para los tres."""
+    def _distance(before: str, codes: set[str], prev: Optional[Match]) -> Optional[float]:
+        """Los kilómetros de «a 71 km al S de Camaná». En «a 72 km al O de Chimbote, Santa – Áncash» valen para los tres, porque
+        cada uno contiene al anterior; en «a 35 km al este de Lima, Chosica amanece…» Chosica es el lugar."""
         rel = None if WITHIN_RE.search(before) else RELATIVE_RE.search(before)
         if rel:
             return float(rel.group("km").replace(",", ".")) if rel.group("km") else 30.0
-        return prev.relative_km if prev else None
+        contains = prev and any(p != c and p.startswith(c) for c in codes for p in prev.codes)
+        return prev.relative_km if contains else None
 
     @staticmethod
     def _part_of_longer_name(folded: str, start: int, end: int, codes: set[str]) -> bool:
