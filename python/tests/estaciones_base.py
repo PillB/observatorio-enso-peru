@@ -40,12 +40,13 @@ def servidor(prec: dict[int, list], suma: dict[int, list], roto: dict[str, bytes
     """El servidor de mapas de mentira: contesta lo mismo que el real a la misma dirección."""
     cuerpos = {lluvia.CAPA_DIA.format(i=i): v for i, v in prec.items()}
     cuerpos |= {lluvia.CAPA_SUMA.format(i=i): v for i, v in suma.items()}
+    escrito = lru_cache(maxsize=None)(lambda nombre: json.dumps({"type": "FeatureCollection", "features": cuerpos[nombre]}).encode())
 
     def trae(url: str) -> bytes | None:
         nombre = url.removeprefix(revisa.WFS)
         if roto and nombre in roto:
             return roto[nombre]
-        return json.dumps({"type": "FeatureCollection", "features": cuerpos[nombre]}).encode()
+        return escrito(nombre)
     return trae
 
 

@@ -96,7 +96,7 @@ class _Noche:
 
     def __init__(self, carpeta: Path, hoy: date) -> None:
         self.carpeta, self.hoy, self.conocidos = carpeta, hoy, aparatos(carpeta)
-        self.sin_ver = dict(self.conocidos)
+        self.sin_ver, self.vigentes = dict(self.conocidos), vigentes(carpeta, hoy)
         self.espera = _espera(carpeta, hoy)
 
     def por_codigo(self, s: Serie) -> bool:
@@ -120,10 +120,17 @@ class _Noche:
         return repetidas
 
     def _unico(self, s: Serie, series: list[Serie], grados: float) -> Aparato | None:
-        """El aparato que falta por ver en el lugar de `s`, si es uno solo y no hay otra serie que pueda ser él."""
+        """El aparato que falta por ver en el lugar de `s`, si es uno solo y no hay otra serie que pueda ser él.
+
+        Tampoco si a su lado falta otro que no trae la suya: con las coordenadas redondeadas, los dos pudieron caer en `s`.
+        """
         ellos = [a for a in self.sin_ver.values() if estan_cerca(s.punto.sitio, _lugar(a), grados)]
         ellas = [t for t in series for a in ellos if estan_cerca(t.punto.sitio, _lugar(a), grados)]
-        return ellos[0] if len(ellas) == len(ellos) == 1 else None
+        return ellos[0] if len(ellas) == len(ellos) == 1 and not self._otro_sin_serie(ellos[0], series, grados) else None
+
+    def _otro_sin_serie(self, a: Aparato, series: list[Serie], grados: float) -> bool:
+        cerca = [b for b in self.faltan() if b is not a and estan_cerca(_lugar(a), _lugar(b), LUGAR)]
+        return any(not any(estan_cerca(t.punto.sitio, _lugar(b), grados) for t in series) for b in cerca)
 
     def por_lugar(self, series: list[Serie], grados: float) -> list[Serie]:
         """Reconoce a las que llegaron sin código y son las únicas de su lugar. Devuelve las que quedan sin dueño."""
@@ -135,7 +142,7 @@ class _Noche:
 
     def faltan(self) -> list[Aparato]:
         """Los que hace poco reportaban y esta noche nadie reconoció."""
-        return [a for k, a in vigentes(self.carpeta, self.hoy).items() if k in self.sin_ver]
+        return [a for k, a in self.vigentes.items() if k in self.sin_ver]
 
     def es_de_aqui(self, s: Serie) -> bool:
         """¿Se conoce su código, o su lugar?"""

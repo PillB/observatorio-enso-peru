@@ -277,7 +277,10 @@
    "confianza": "media",
    "nota": "La fuente no nombra la estación ni la hora. El COEN dio un pico de 3.468 m³/s. En Catacaos se rompieron diques.",
    "fuenteValor": "https://rpp.pe/peru/desastres-naturales/video-nuevo-desborde-en-piura-inunda-las-principales-calles-noticia-1039635",
-   "fuenteDesborde": "https://elcomercio.pe/peru/mes-desborde-rio-piura-inundo-ciudad-417267-noticia/"
+   "fuenteDesborde": "https://elcomercio.pe/peru/mes-desborde-rio-piura-inundo-ciudad-417267-noticia/",
+   "otras": [
+    "https://proactivo.com.pe/coen-caudales-de-los-rios-piura-y-chira-se-encuentran-en-descenso/"
+   ]
   },
   {
    "id": "ocona-2022-02-19",
@@ -2407,16 +2410,17 @@
     "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo"
    },
    "desborde": "si",
-   "salida": null,
+   "salida": "despues",
    "lugar": "Chucaripo (Samán), y Balsapata y Yanaoco (Huancané)",
    "km": 11,
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "media",
-   "nota": "504,18 es el máximo del 12 de marzo, en la estación que el SENAMHI llama Puente Carretera; las notas sobre los desbordes son del 17 y del 18, y no dan el día.",
+   "nota": "504,18 es el máximo del 12 de marzo, en la estación que el SENAMHI llama Puente Carretera. En Huancané, donde están Balsapata y Yanaoco, el agua salió tras las lluvias del 13, según el Indeci. De Chucaripo no consta el día.",
    "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo",
    "fuenteDesborde": "https://elbuho.pe/2025/03/puno-centro-poblado-de-chucaripo-bajo-el-agua-tras-desborde-del-rio-ramis/",
    "otras": [
+    "https://www.swissinfo.ch/spa/el-desborde-de-un-r%C3%ADo-deja-cientos-de-damnificados-y-afectados-en-el-sur-de-per%C3%BA/89018520",
     "https://diariocorreo.pe/edicion/puno/puno-desborde-del-ramis-se-convierte-incontrolable-y-aumentan-los-damnificados-noticia/"
    ]
   },

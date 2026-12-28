@@ -865,14 +865,16 @@
    "camels": null,
    "cuerpos": [],
    "departamentos": [],
-   "noSirve": {
-    "valor": 12.8,
-    "unidad": "m",
-    "emisor": "ANA",
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
-    "motivo": "está en metros, y las medidas de los casos, en m³/s"
-   }
+   "noSirve": [
+    {
+     "valor": 12.8,
+     "unidad": "m",
+     "emisor": "ANA",
+     "publicado": "2026-12-24",
+     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "motivo": "está en metros, y las medidas de los casos, en m³/s"
+    }
+   ]
   },
   {
    "codigo": "230931",
@@ -1161,7 +1163,17 @@
    "cauce": null,
    "camels": null,
    "cuerpos": [],
-   "departamentos": []
+   "departamentos": [],
+   "noSirve": [
+    {
+     "valor": 54.7,
+     "unidad": "m³/s",
+     "emisor": "ANA",
+     "publicado": "2026-12-24",
+     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "motivo": "está en m³/s, y las medidas de los casos, en metros"
+    }
+   ]
   },
   {
    "codigo": "270300",
@@ -1245,7 +1257,17 @@
    "cauce": null,
    "camels": null,
    "cuerpos": [],
-   "departamentos": []
+   "departamentos": [],
+   "noSirve": [
+    {
+     "valor": 1178,
+     "unidad": "m³/s",
+     "emisor": "ANA",
+     "publicado": "2026-12-24",
+     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "motivo": "está en m³/s, y las medidas de los casos, en metros"
+    }
+   ]
   },
   {
    "codigo": "230002",
@@ -1305,14 +1327,16 @@
    "camels": null,
    "cuerpos": [],
    "departamentos": [],
-   "noSirve": {
-    "valor": 9883.48,
-    "unidad": "m³/s",
-    "emisor": "ANA",
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
-    "motivo": "está en m³/s, y las medidas de los casos, en metros"
-   }
+   "noSirve": [
+    {
+     "valor": 9883.48,
+     "unidad": "m³/s",
+     "emisor": "ANA",
+     "publicado": "2026-12-24",
+     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "motivo": "está en m³/s, y las medidas de los casos, en metros"
+    }
+   ]
   },
   {
    "codigo": "230602",
@@ -1466,14 +1490,24 @@
    "camels": null,
    "cuerpos": [],
    "departamentos": [],
-   "noSirve": {
-    "valor": 115.91,
-    "unidad": "m s.n.m.",
-    "emisor": "ANA",
-    "publicado": "2026-12-24",
-    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
-    "motivo": "es menor que su propio naranja, 117,02"
-   }
+   "noSirve": [
+    {
+     "valor": 115.91,
+     "unidad": "m s.n.m.",
+     "emisor": "ANA",
+     "publicado": "2026-12-24",
+     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+     "motivo": "es menor que su propio naranja, 117,02"
+    },
+    {
+     "valor": 123.5,
+     "unidad": "m s.n.m.",
+     "emisor": "SENAMHI",
+     "publicado": "2014-03-28",
+     "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf",
+     "motivo": "el 26 de marzo de 2025 puso 125,32 en naranja (aviso 1509), así que hoy su rojo es más alto"
+    }
+   ]
   },
   {
    "codigo": "221402",

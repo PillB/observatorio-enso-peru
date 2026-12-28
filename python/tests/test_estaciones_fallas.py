@@ -275,7 +275,7 @@ def test_la_copia_cruda_es_lo_que_llego_y_no_cambia_lo_leido(tmp_path):
 
 
 def test_el_comando_guarda_la_copia_cruda_solo_de_la_lluvia(tmp_path, monkeypatch):
-    def corre(carpeta, ahora, trae, trae_satelite):
+    def corre(carpeta, ahora, trae, trae_satelite, espera):
         trae("https://s.test/x:lluvia"), trae_satelite("https://s.test/x:satelite")
         return {"hasta": "2026-12-23", "resumen": {}, "avisos": []}
     monkeypatch.setattr(revisa, "corre", corre)

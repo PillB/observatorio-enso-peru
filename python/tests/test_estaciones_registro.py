@@ -63,6 +63,10 @@ def _sin_capas(cuales: range):
     return lambda prec, suma: [suma.pop(i, None) for i in cuales]
 
 
+def _junta(*fallas):
+    return lambda prec, suma: [falla(prec, suma) for falla in fallas]
+
+
 def _redondeo_y_un_codigo_de_cada_par(prec, suma):
     """Dos fallas a la vez. Con las coordenadas redondeadas, el sitio de los dos aparatos ya no está donde se conocía."""
     for i, v in suma.items():
@@ -97,6 +101,8 @@ CASOS = {
     "días a 4 decimales": (_lugar("dias", 4), {"faltan_codigos", "sin_dueno"}, 457),
     "todo a 4 decimales": (_lugar("todo", 4), {"faltan_codigos"}, 534),
     "todo a 4 decimales y un código de cada par": (_redondeo_y_un_codigo_de_cada_par, {"faltan_codigos"}, 527),
+    "todo a 4 decimales y sin código": (_junta(_lugar("todo", 4), _codigo(lambda c: "")), {"faltan_codigos", "sin_dueno"}, 446),
+    "todo a 4 decimales y ninguna suma": (_junta(_lugar("todo", 4), _sin_capas(range(1, 17))), {"capa_sin_respuesta", "faltan_codigos", "sin_dueno"}, 446),
     "todo movido 300 metros": (_lugar("todo", 5, 0.003), {"codigos_cambiados"}, None),
     "otro inventario": (_red_nueva, {"codigos_cambiados"}, None),
 }
@@ -357,28 +363,9 @@ def test_si_las_sumas_no_cuadran_la_primera_noche_se_guarda_igual(tmp_path, con_
     """Sin archivo no hay con qué comprobar ninguna capa: rechazarlas todas dejaría la red vacía para siempre."""
     if con_archivo:
         archivo.guarda(tmp_path, _capas(_verdad(1), -20), HOY - timedelta(days=20))
-    series, avisos = _capas(_verdad(1), 0), []
-    for s in series[:90]:
-        s.cuadra = False
-    lectura = lluvia.Lectura(series, [], [])
-    revisa.archiva(lectura, tmp_path, HOY, HOY + timedelta(days=1), avisos)
+    lectura = lluvia.Lectura(_capas(_verdad(1), 0), [], [], malas=set(range(1, 10)))
+    revisa.archiva(lectura, tmp_path, HOY, HOY + timedelta(days=1), [])
     assert ((HOY, CONOCIDOS[0][0]) in archivo.lluvia(tmp_path, HOY, HOY)) is not con_archivo
-
-
-def test_si_el_senamhi_cambia_como_suma_la_semana_no_se_pierde_ningun_dia(tmp_path):
-    """Cinco noches parece una lectura a medias y no entra ningún día nuevo. La sexta entran todos: siguen en línea."""
-    verdad, ultimos = _verdad(4), []
-    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
-    for dia in range(1, 9):
-        hoy, series = HOY + timedelta(days=dia + 1), _capas(verdad, dia)
-        for s in series:
-            s.cuadra = False
-        revisa.archiva(lluvia.Lectura(series, [], []), tmp_path, hoy - timedelta(days=1), hoy, [])
-        archivo.se_repiten(tmp_path, hoy, {"sumas_no_cuadran"})
-        ultimos.append((max(archivo.ultimo_dato(tmp_path, hoy).values()) - HOY).days)
-    assert ultimos == [0] * 5 + [6, 7, 8]
-    todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=30))
-    assert todo == {(HOY + timedelta(days=d), CONOCIDOS[k][0]): v for (d, k), v in verdad.items() if -14 <= d <= 8}
 
 
 @pytest.mark.parametrize("viejas", [4, 11])
@@ -395,7 +382,14 @@ def test_con_las_sumas_de_ayer_no_se_reparte_entre_los_dos_aparatos_de_un_sitio(
     assert sorted(_valores(carpeta).items() - _valores(buenas[2]).items()) == []
 
 
-def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path):
+def _dias_malos(carpeta: Path, verdad) -> tuple[set[int], set[int]]:
+    """(los días con algún valor que no es el suyo, todos los guardados)."""
+    todo = {((d - HOY).days, c): v for (d, c), v in archivo.lluvia(carpeta, HOY - timedelta(days=30), HOY + timedelta(days=30)).items()}
+    return {d for (d, c), v in todo.items() if v != verdad[d, _fila(c)]}, {d for d, _ in todo}
+
+
+@pytest.mark.parametrize("sumas", [range(1, 10), ()], ids=["con sumas", "sin sumas"])
+def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path, sumas):
     """El malo se parece al de al lado todas las noches: se rechazaban cada vez más capas buenas, hasta correr un día todo."""
     verdad = _verdad(3)
     archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
@@ -404,12 +398,12 @@ def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path):
     for dia in range(3, 25):
         ultimo, series = archivo.fecha_por_archivo(_capas(verdad, dia), tmp_path, HOY + timedelta(days=dia + 1)), _capas(verdad, dia)
         assert ultimo == HOY + timedelta(days=dia)
-        malas = archivo.capas_corridas(series, tmp_path, ultimo)
-        assert malas == ([dia] if dia <= 15 else [])                               # solo la capa que contradice al día malo
+        malas = archivo.capas_corridas(series, tmp_path, ultimo, buenas=sumas)
+        # La capa que contradice al día malo. Sin sumas también espera la de al lado, que es la del día que se perdió.
+        assert malas == ([] if dia > 15 else [dia] if sumas else [dia - 1, dia])
         _quita(series, malas)
         archivo.guarda(tmp_path, series, ultimo)
-    todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=30))
-    assert {(d - HOY).days for (d, c), v in todo.items() if v != verdad[(d - HOY).days, _fila(c)]} == {1}
+    assert _dias_malos(tmp_path, verdad) == ({1}, set(range(-14, 25)))
 
 
 def test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer(tmp_path):
@@ -419,7 +413,7 @@ def test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer(tmp_p
     prec, suma = _hace(1)
     prec[1] = B.capas()[0][1]
     doc = revisa.corre(carpeta, B.AHORA, _servidor(prec, suma)[0], B.sin_red)
-    assert any(a.startswith("capas_a_medias: las capas [1, 15] ") for a in doc["avisos"])
+    assert any(a.startswith("capas_a_medias: las capas [1] ") for a in doc["avisos"])
     assert not {k for k in _valores(carpeta) if k[0] == B.ULTIMO - timedelta(days=1)}
 
 

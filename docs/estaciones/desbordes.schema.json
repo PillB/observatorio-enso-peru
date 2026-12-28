@@ -62,16 +62,14 @@
           ]
         },
         "noSirve": {
-          "description": "Un rojo publicado que no se puede comparar con las medidas de la estación. Solo si rojo es null.",
-          "anyOf": [
-            { "type": "null" },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["valor", "unidad", "emisor", "publicado", "fuente", "motivo"],
-              "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "unidad": { "type": "string" }, "emisor": { "$ref": "#/$defs/emisor" }, "publicado": { "$ref": "#/$defs/dia" }, "fuente": { "$ref": "#/$defs/enlace" }, "motivo": { "type": "string" } }
-            }
-          ]
+          "description": "Rojos publicados que no se comparan con las medidas de la estación, cada uno con su motivo.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["valor", "unidad", "emisor", "publicado", "fuente", "motivo"],
+            "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "unidad": { "$ref": "#/$defs/unidad" }, "emisor": { "$ref": "#/$defs/emisor" }, "publicado": { "$ref": "#/$defs/dia" }, "fuente": { "$ref": "#/$defs/enlace" }, "motivo": { "type": "string", "minLength": 1 } }
+          }
         },
         "dicho": {
           "description": "Un desborde que la autoridad afirma con su caudal, sin día ni lugar.",

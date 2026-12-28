@@ -217,7 +217,7 @@ def test_las_capas_leidas_a_medio_correr_se_apartan(tmp_path):
     guardado, avisos, corre = _a_medio_correr(tmp_path, 12)
     assert corre() == B.ULTIMO
     despues = archivo.lluvia(tmp_path, date(2026, 12, 1), B.ULTIMO)
-    assert avisos == ["capas_a_medias: las capas [13, 14] no coinciden con lo archivado y no se guardan"]
+    assert avisos == ["capas_a_medias: las capas [13, 14] no coinciden con lo archivado o con las sumas y no se guardan"]
     assert guardado.items() <= despues.items() and {d for d, _ in despues.keys() - guardado.keys()} == {B.ULTIMO}
 
 

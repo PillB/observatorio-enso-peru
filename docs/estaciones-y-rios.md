@@ -171,18 +171,27 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   (de menos, se mira solo donde el satélite vio lluvia clara), y si la quincena sale de 0,6 a 1,4 se avisa. Si llueve en
   pocos sitios, un día en ceros puede pasar: solo baja las sospechas.
 - **Códigos o coordenadas cambiados.** Es la falla más cara: la red entera se guardaría otra vez con otro nombre, y cada
-  copia, a 0 km, le daría la razón al aparato trabado. Se simularon 17 noches malas: sin códigos, en minúsculas, cortados,
-  con prefijo o corridos; coordenadas con menos decimales; capas que faltan, media red, otro inventario. En las 17, tras una
-  noche mala y una buena el archivo es el mismo que tras dos buenas. En 13 se sigue a cada aparato por su lugar, y la misma
+  copia, a 0 km, le daría la razón al aparato trabado. Se simularon 19 noches malas: sin códigos, en minúsculas, cortados,
+  con prefijo o corridos; coordenadas con menos decimales; capas que faltan, media red, otro inventario. En las 19, tras una
+  noche mala y una buena el archivo es el mismo que tras dos buenas. En 15 se sigue a cada aparato por su lugar, y la misma
   noche se guardan de 284 a 539 de los 539 valores nuevos. En las otras 4 no se guarda ninguno y la corrida falla: como cada
   día sigue 15 en línea, hay dos semanas para mirar. También se repitieron todas con la noche mala justo cuando un aparato
   aparecía por primera vez.
-- **Se lee mientras el SENAMHI corre las capas un día.** Unas son de hoy y otras de ayer. El archivo dice cuáles calzan, y las
-  demás esperan. Donde hay dos aparatos, las sumas de otro día no sirven para repartir, y esa noche no se guarda ninguno.
-- **El SENAMHI cambia para siempre su forma de sumar la semana.** Los días dejan de dar la suma y no se guardan. Tras cinco
-  corridas así, en la sexta entran todos los que esperaban: la fuente cambió, y no conviene perderlos.
-- **Una capa desaparece.** Pasó de verdad: el 28 de diciembre de 2026 el servidor contestó que no hallaba el archivo de una de
-  las 16 sumas. La revisión lo anotó con lo que dijo el servidor, y guardó 1.747 valores con las demás.
+- **Se lee mientras el SENAMHI cambia sus archivos.** Los rehace mientras uno lee: el 28 de diciembre de 2026, a las 10:56
+  de Lima, 17 de las 31 capas no existían en una lectura, y 13 segundos después 16 ya estaban, con lo mismo de antes. Y cada
+  mañana pone el día nuevo en la capa 1 y corre las demás. Por eso se lee todo dos veces, con un minuto en medio, y solo se usa si las dos lecturas dicen lo mismo. Si
+  no, se sigue leyendo, hasta ocho veces. Si nunca hay dos iguales, esa noche no se guarda nada y la corrida falla.
+- **El cambio se queda a medio camino más de un minuto.** Las dos lecturas son iguales, y unas capas son de hoy y otras de ayer.
+  Las que contradicen al archivo no se guardan. Las que el archivo no puede juzgar, como la del día nuevo, solo se guardan si las
+  sumas de 7 días dicen que se leyeron junto a otras que sí coinciden, o si no hay ninguna señal de lectura a medias. En un sitio
+  con dos aparatos, la semana que no da la suma no sirve para repartir. La misma falla, en 9 formas y 20 noches seguidas, no dejó
+  ningún valor en otro día, y tampoco meses enteros de noches así al azar
+  (`test_un_mes_de_noches_a_medias_al_azar_no_guarda_un_dia_por_otro`).
+- **El SENAMHI cambia para siempre su forma de sumar la semana.** Los días dejan de dar la suma y esperan, hasta que alguien
+  corrija el lector: no se distingue de una lectura a medias. Las capas crudas duran 90 días y se vuelven a leer, así que no se
+  pierde ninguno (T112).
+- **Una capa desaparece.** Pasó de verdad: el mismo 28 de diciembre el servidor contestó durante toda la mañana que no hallaba el
+  archivo de una de las 16 sumas. La revisión lo anotó con lo que dijo el servidor, y guardó 1.747 valores con las demás.
 - **Otra unidad.** Lo descubre el archivo: ningún día coincide con lo guardado.
 - **Nadie corre la revisión, o avisa y nadie mira.** Un vigilante abre un issue (`.github/scripts/estaciones-vigila.cjs`).
 
@@ -196,8 +205,8 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   los dos nombres. Pasa lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos
   (T110).
 - Uno que nadie conocía y llega sin código, o con el de otro, espera hasta traer el suyo, y puede perder los dos días más viejos.
-- En días secos en casi todo el país no hay lluvia con qué ver que la capa 1 es la de ayer. La noche siguiente la corrige, menos en
-  los aparatos que ese día no reportaron.
+- Si el SENAMHI se detiene más de un minuto justo a mitad de correr las capas, y ese día casi no llovió en el país, no hay con qué
+  notarlo: una semana suma lo mismo con un día seco o con otro. Ese día puede quedar con la lluvia del de al lado (T112).
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T93).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
@@ -355,8 +364,8 @@ En Ocoña no es que el rojo estuviera mal puesto ese día: era 580, y la autorid
 
 - Ya estaba afuera cuando se midió (`antes_de_la_medida`). No se puede decir que el río aguantó hasta el rojo. Pasa en 6
   estaciones: Amaru Mayu (Puerto Maldonado), Contamana, Corral Quemado, Lampa, Puchaca y Puente Unocolla.
-- Salió horas o días después (`despues_de_la_medida`), con el río todavía subiendo. Pasa en 2 estaciones: Puente Simón
-  Rodríguez y Puerto Inca.
+- Salió horas o días después (`despues_de_la_medida`), con el río todavía subiendo. Pasa en 3 estaciones: Puente Ramis,
+  Puente Simón Rodríguez y Puerto Inca.
 
 **El cauce cambia.** Donde se dragó después de los casos, se dice. En la ciudad de Piura se saca sedimento desde setiembre
   de 2026, y en el Rímac se limpió en 2025.
@@ -373,7 +382,7 @@ falsa alarma.
 - Muchos casos están muy cerca del rojo: 407 contra 400 es un empate. Un caudal no se mide, se calcula desde el nivel. En 500
   estaciones del Reino Unido, el ancho del intervalo del 95 % de ese cálculo fue de 10 a 397 % según el caudal, y lo peor es
   con el río bajo. Con caudal alto fue de menos de 40 % en más del 80 % de ellas ([Coxon y otros,
-  2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo es de menos de 10 %, el texto lo dice: pasa en 7
+  2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo es de menos de 10 %, el texto lo dice: pasa en 6
   estaciones. Ese 10 % es lo mínimo. Las diferencias de La Capilla (14 %) y Tumilaca (15 %) también caben en el error de
   muchas estaciones.
 - Un número por estación dice poco de 100 km de río. La ciudad y las chacras no se inundan con lo mismo, y una compuerta
@@ -383,9 +392,10 @@ falsa alarma.
   2024](https://cdn.www.gob.pe/uploads/document/file/5777153/5131244-informe-n-01-2024_senamhi-dma-dhi-dam.pdf), once, sí se
   comprobaron en el texto del archivo.
 - La tabla de la ANA se leyó el 24 de diciembre de 2026, y su copia está en
-  [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 38 de estas
-  estaciones, y en todas su rojo está entre los que se guardan. El de San Regis queda aparte: es menor que el naranja, y
-  parece ser de río bajo.
+  [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 47 de estas
+  estaciones, siete con el nombre escrito de otra forma. En 42 su rojo está entre los que se comparan. En las otras cinco se muestra
+  y no se usa: Corral Quemado, Tingo María, Picota y Yohoroco lo tienen en otra unidad que las medidas de los casos, y el de San
+  Regis es menor que su naranja, y parece ser de río bajo.
 - En Pucallpa hay dos estaciones. El rojo de 147 m s.n.m. es de [LPO
   Pucallpa](https://gestion.pe/peru/pucallpa-en-alerta-rio-ucayali-supera-el-umbral-rojo-y-advierten-de-posibles-inundaciones-noticia/).
   La otra, Pucallpa-COHIDRO, [estaba en naranja con
@@ -472,7 +482,7 @@ calcular. La primera deja bien el archivo, pero pierde la noche entera: 0 de 539
 no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archivo tendría que resolverla otra vez.
 
 1. Una noche sin códigos podría guardar la red dos veces. `Fixed:` a cada aparato se le sigue por su lugar
-   (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`, 17 noches malas).
+   (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`, 19 noches malas).
 2. El registro podría aprender de una noche mala. `Fixed:` si cambian muchos a la vez no entra ninguno, por más noches que pasen
    (`test_si_cambian_muchos_a_la_vez_no_entra_ninguno_aunque_pasen_las_noches`), y la primera noche no empieza un archivo sin
    códigos (`test_la_primera_noche_sin_codigos_falla_y_no_empieza_un_archivo_por_nombres`).
@@ -483,3 +493,24 @@ no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archi
    `test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos`.
 5. Uno que se muda lejos y cambia de código a la vez no se reconoce. `Trade-off T110:` haría falta una lista del SENAMHI que diga
    qué código reemplaza a cuál, y no se halló ninguna.
+
+### D5. Leer dos veces, y que lo dudoso espere
+
+Alternativas: leer una vez y descubrir después las capas de otro día, y pedirle al servidor la fecha de cada archivo. La primera
+era lo que había. Tres rondas de arreglos dejaron siempre algún caso, porque buscaba el efecto y no la causa: con los días casi
+secos, dos lecturas distintas suman lo mismo. La segunda no se puede: el servidor no dice cuándo cambió cada capa.
+
+1. El SENAMHI podría cambiar las capas entre un pedido y otro. `Fixed:` empezando en cada una de las 31 respuestas, en tres
+   órdenes y a cinco velocidades, nunca salen juntas capas de antes y de después, ni se pierde la noche
+   (`test_un_cambio_en_cualquier_momento_no_mezcla_dos_dias_ni_cuesta_la_noche`).
+2. El cambio podría detenerse a medio camino más de lo que duran las dos lecturas. `Trade-off T112:` lo atrapan las sumas y el
+   archivo, menos en días casi secos.
+3. Algo podría cambiar en cada respuesta, y nunca habría dos iguales. `Fixed:` no cuentan el orden ni el número de las filas
+   (`test_que_el_servidor_numere_u_ordene_distinto_las_filas_no_es_un_cambio`), y si aun así no paran, la corrida falla, dice
+   cuáles y abre un issue la primera noche (`test_si_no_paran_de_cambiar_no_sale_nada_y_dice_cuales`).
+4. Con el servidor lento, leer varias veces podría comerse el tiempo de la corrida. `Fixed:` pasados diez minutos, la lectura en
+   curso es la última, y a un servidor que dos veces no da nada no se le insiste
+   (`test_un_servidor_caido_o_lento_no_se_come_el_tiempo_de_la_corrida`).
+5. Lo que espera podría no entrar nunca. `Trade-off T112:` si las sumas cambian para siempre, hace falta que alguien corrija el
+   lector antes de 90 días (`test_si_el_senamhi_suma_de_otra_forma_se_espera_a_corregir_el_lector_y_no_se_pierde_ningun_dia`).
+   Antes entraban solas a la sexta noche, y si la falla era otra, entraban en el día equivocado.

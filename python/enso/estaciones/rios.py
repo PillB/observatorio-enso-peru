@@ -105,11 +105,11 @@ def revisa_estacion(e: dict[str, Any]) -> None:
 
 
 def _revisa_no_sirve(e: dict[str, Any], quien: str) -> None:
-    r = e.get("noSirve")
-    if r:
+    for r in e.get("noSirve", []):
         _sin_no(r["motivo"], quien)
-        _exige(e["rojo"] is None and r["valor"] > 0 and r["emisor"] in EMISOR and bool(r["motivo"]) and _enlace(r["fuente"]), quien,
-               "un rojo que no se usa lleva valor, emisor, motivo y fuente, y solo cabe si no hay otro")
+        _exige(r["valor"] > 0 and r["unidad"] in UNIDADES and r["emisor"] in EMISOR and bool(r["motivo"]) and _enlace(r["fuente"]), quien,
+               "un rojo que no se usa lleva valor, unidad, emisor, motivo y fuente")
+        date.fromisoformat(f"{r['publicado']}-01"[:10])
 
 
 def _revisa_rojo(rojo: dict[str, Any], quien: str) -> None:
@@ -328,23 +328,24 @@ def _frase_color(m: dict[str, Any]) -> str:
     return color + (f"Por esos días, {DECLARA[r['quien']]} usaba {_medida(r['valor'], m['unidad'])} como rojo. " if r else "")
 
 
-def _frase_no_sirve(r: dict[str, Any] | None) -> str:
-    """Un rojo publicado que no se puede comparar. Callarlo haría falso el «no se halló»."""
-    if not r:
-        return ""
-    leido = "leído el " if r["emisor"] == "ANA" else ""
-    return (f" Hay uno que no se usa: {_medida(r['valor'], r['unidad'])}, según {EMISOR[r['emisor']]} ({leido}{_fecha(r['publicado'])}); "
-            f"{r['motivo']}.")
+def _frase_no_sirve(rojos: list[dict[str, Any]]) -> str:
+    """Los rojos publicados que no se pueden comparar. Callarlos haría falso el «no se halló»."""
+    texto = ""
+    for r in rojos:
+        leido = "leído el " if r["emisor"] == "ANA" else ""
+        texto += (f"{' Tampoco se usa' if texto else ' Hay uno que no se usa:'} {_medida(r['valor'], r['unidad'])}, según "
+                  f"{EMISOR[r['emisor']]} ({leido}{_fecha(r['publicado'])}); {r['motivo']}.")
+    return texto
 
 
 def _frase_rojo(e: dict[str, Any], m: dict[str, Any] | None = None) -> str:
     """El rojo con que se compara y los otros que siguen publicados: quien lee ve que no hay uno solo."""
     rojo = e["rojo"]
     if not rojo:
-        return f"No se halló {CUANTO[e['unidad']]} empieza hoy su rojo.{_frase_no_sirve(e.get('noSirve'))}"
+        return f"No se halló {CUANTO[e['unidad']]} empieza hoy su rojo.{_frase_no_sirve(e.get('noSirve', []))}"
     otros = "; ".join(_un_rojo(r, e["unidad"]) for r in rojo["otros"])
     return (f"El rojo con que se compara es {_un_rojo(rojo, e['unidad'])}.{_frase_empate(e, m) if m else ''}"
-            + (f" También se publicó: {otros}." if otros else ""))
+            + (f" También se publicó: {otros}." if otros else "") + _frase_no_sirve(e.get("noSirve", [])))
 
 
 def _color_util(e: dict[str, Any], m: dict[str, Any]) -> bool:
@@ -461,7 +462,7 @@ def ficha(e: dict[str, Any], casos: list[dict[str, Any]], historial: dict[str, A
     m, k = minimo(casos, _rojo(e)), cruces(casos, _rojo(e))
     return {
         **{c: e[c] for c in ("codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo")},
-        "noSirve": e.get("noSirve"), "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
+        "noSirve": e.get("noSirve", []), "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
         "enRojo": k, "texto": explica(e, casos, k, historial), "respondeAlCaudal": responde(historial),
         "historial": historial if historial and historial.get("publicable") else None,
         "casos": [{c: x[c] for c in x if c != "estacion"} for x in sorted(casos, key=lambda c: c["fecha"], reverse=True)],

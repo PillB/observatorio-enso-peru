@@ -52,13 +52,15 @@ class Punto:
 class Serie:
     """Los días de un aparato. `mm[i]` es la capa `i` (1 = el último día completo); `None` es hueco.
 
-    `cuadra` dice si esos días dan las sumas que el SENAMHI publica para él.
+    `cuadra` dice si esos días dan las sumas que el SENAMHI publica para él, y `semanas_mal`, cuáles no. En un sitio con dos
+    aparatos no se sabe cuál es la que falla.
     """
 
     codigo: str
     punto: Punto
     mm: dict[int, float | None] = field(default_factory=dict)
     cuadra: bool = True
+    semanas_mal: frozenset[int] = frozenset()
 
     @property
     def clave(self) -> str:
@@ -68,18 +70,17 @@ class Serie:
 
 @dataclass
 class Lectura:
-    """`avisos` pide que alguien mire; `notas` es lo normal de esta red, dicho para que se pueda auditar."""
+    """`avisos` pide que alguien mire; `notas` es lo normal de esta red, dicho para que se pueda auditar.
+
+    `buenas` son las semanas cuya suma dan los siete días en casi toda la red, y `malas`, las que no: se leyó mientras el
+    SENAMHI corría las capas, o cambió cómo suma. La que no se pudo leer no está en ninguna de las dos.
+    """
 
     series: list[Serie]
     avisos: list[str]
     notas: list[str]
-
-    def no_cuadran(self) -> list[Serie]:
-        return [s for s in self.series if not s.cuadra]
-
-    def sumas_de_otro_dia(self) -> bool:
-        """A muchos los días no les dan la suma: se leyó mientras el SENAMHI corría las capas, o cambió cómo suma."""
-        return son_muchos(self.no_cuadran(), len(self.series))
+    buenas: set[int] = field(default_factory=set)
+    malas: set[int] = field(default_factory=set)
 
 
 def estan_cerca(uno: Sitio, otro: Sitio, grados: float) -> bool:
@@ -237,9 +238,9 @@ def _de_uno(dias: dict[int, list[Punto]], codigo: str, suma: Sumas, semanas: Col
     Dos valores iguales el mismo día son una fila repetida: pasó en 9 sitios el 22-12-2026, y la suma la cuenta una vez.
     """
     mm = {d: _unico({p.mm for p in v}) for d, v in dias.items()}
-    cuadra = suma is None or None not in mm.values() and all(
-        _cuadra([(mm.get(d), None) for d in range(i, i + VENTANA)], (suma, None), i) for i in semanas)
-    return Serie(codigo, next(iter(dias.values()))[0], mm, cuadra)
+    mal = frozenset(i for i in semanas if suma is not None
+                    and not _cuadra([(mm.get(d), None) for d in range(i, i + VENTANA)], (suma, None), i))
+    return Serie(codigo, next(iter(dias.values()))[0], mm, suma is None or None not in mm.values() and not mal, mal)
 
 
 def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: list[str],
@@ -304,30 +305,33 @@ def _les_falta_otro(dias: Collection[Sitio], totales: Mapping[Sitio, Collection[
     return faltan
 
 
-def _sin_repartir(por_sitio: dict[Sitio, list[Serie]], faltan: set[Sitio]) -> None:
-    """Las sumas dicen de cuál de los dos aparatos de un sitio es cada valor. Si son de otro día, esta noche no se sabe."""
-    for sitio, ellas in por_sitio.items():
-        if len(ellas) > 1 or sitio in faltan:
-            for s in ellas:
-                s.mm = {}
+def _semanas_malas(lectura: Lectura) -> set[int]:
+    """Las semanas en que a muchos sus días no les dan la suma."""
+    return {i for i in lectura.buenas if son_muchos([s for s in lectura.series if i in s.semanas_mal], len(lectura.series))}
 
 
 def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]],
          conocidos: Mapping[Sitio, Collection[str]] | None = None) -> Lectura:
     """Une las 15 capas diarias y las 16 de sumas en una serie por aparato.
 
-    `conocidos` son los códigos que deberían venir en cada sitio (`registro.vigentes`).
+    `conocidos` son los códigos que deberían venir en cada sitio (`registro.vigentes`). Si una semana no cuadra en casi
+    ninguna parte, se vuelve a leer sin ella: su suma es de otros días, y no dice de quién es cada valor.
     """
     avisos: list[str] = []
-    notas: list[str] = []
     semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
     dias, totales = _dias_por_sitio(capas, avisos), _al_dia(_sumas_por_sitio(sumas), semanas)
     faltan = _les_falta_otro(dias, totales, conocidos or {})
-    por_sitio = {sitio: _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)
-                 for sitio in sorted(dias)}
-    lectura = Lectura([s for ellas in por_sitio.values() for s in ellas], avisos, notas)
-    Dichos(avisos, notas).di("sumas_no_cuadran", "aparatos tienen días que no dan la suma publicada",
-                             lectura.no_cuadran(), len(lectura.series))
-    if lectura.sumas_de_otro_dia():
-        _sin_repartir(por_sitio, faltan)
+
+    def lee(cuales: set[int]) -> Lectura:
+        notas: list[str] = []
+        por_sitio = (_del_sitio(dias[x], dict(totales.get(x, {})), notas, cuales, x in faltan) for x in sorted(dias))
+        return Lectura([s for ellas in por_sitio for s in ellas], avisos, notas, cuales)
+
+    lectura = lee(semanas)
+    no_cuadran, malas = [s for s in lectura.series if not s.cuadra], _semanas_malas(lectura)
+    if malas:
+        lectura = lee(semanas - malas)
+        lectura.malas = malas
+    Dichos(avisos, lectura.notas).di("sumas_no_cuadran", "aparatos tienen días que no dan la suma publicada",
+                                     no_cuadran, len(lectura.series))
     return lectura

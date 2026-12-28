@@ -134,7 +134,7 @@ DE_UNA_ESTACION = {"cauce": lambda t: {"cauce": {"desde": "2025-06-01", "nota": 
                    "quién cita el rojo": lambda t: {"rojo": {**ROJO, "citado": t, "otros": []}},
                    "quién cita otro rojo": lambda t: {"rojo": {**ROJO, "otros": [{**ROJO, "valor": 90, "citado": t}]}},
                    "cuándo lo dijo": lambda t: {"dicho": {**DICHO, "cuando": t}},
-                   "por qué no sirve": lambda t: {"rojo": None, "noSirve": {**ROJO, "motivo": t}}}
+                   "por qué no sirve": lambda t: {"rojo": None, "noSirve": [{**ROJO, "unidad": "m", "motivo": t}]}}
 SI_VALE = "La fuente no da la hora ni el día exacto del desborde. No nombra la estación."
 
 
@@ -415,13 +415,21 @@ def test_el_otro_rio_y_las_otras_fuentes_se_revisan(cambio):
 
 
 def test_un_rojo_publicado_que_no_sirve_para_comparar_se_dice():
-    """San Regis decía «no se halló», y la ANA publica uno, menor que su naranja."""
+    """San Regis decía «no se halló», y hay dos: uno de la ANA, menor que su naranja, y otro del SENAMHI, de 2014."""
     fichas = {e["codigo"]: e["texto"] for e in rios.documento()["estaciones"]}
     assert ("empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio "
-            "naranja, 117,02.") in fichas["220105"]
+            "naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); el 26 de marzo de 2025 puso 125,32 en naranja "
+            "(aviso 1509), así que hoy su rojo es más alto.") in fichas["220105"]
     assert "12,8 m, según la ANA" in fichas["472B607A"] and "9.883 m³/s, según la ANA" in fichas["230715"]
-    with pytest.raises(rios.DatoMalo, match="no se usa"):
-        rios.revisa_estacion(_estacion(noSirve={"valor": 1, "emisor": "ANA", "motivo": "x", "fuente": "https://a.pe/n"}))
+
+
+@pytest.mark.parametrize("malo", [{"unidad": "m (con eso no pasa nada)"}, {"valor": 0}, {"emisor": "La República"}, {"motivo": ""},
+                                  {"fuente": "http://a.pe"}, {"publicado": "ayer"}])
+def test_un_rojo_que_no_se_usa_tambien_se_revisa(malo):
+    bueno = {"valor": 1, "unidad": "m", "emisor": "ANA", "publicado": "2026-12-24", "motivo": "x", "fuente": "https://a.pe/n"}
+    rios.revisa_estacion(_estacion(noSirve=[bueno]))
+    with pytest.raises(ValueError, match="no se usa|isoformat"):
+        rios.revisa_estacion(_estacion(noSirve=[bueno, {**bueno, **malo}]))
 
 
 def _tabla_ana():
@@ -429,11 +437,33 @@ def _tabla_ana():
         return list(csv.DictReader(f))
 
 
+#: Cómo llama la ANA a las que aquí llevan el nombre del SENAMHI. En las demás es el mismo.
+EN_LA_ANA = {"Yonán": "Yónan Gore", "Písac": "Pisac", "Puente Unocolla": "Puente Coata-Unocolla", "Puente Ilave": "Puente Carretera Ilave",
+             "Yohoroco": "Puente Yohoroco", "Amaru Mayu (Puerto Maldonado)": "Amaru Mayu", "Enapu Perú (Iquitos)": "Enapu Perú"}
+
+
+def _tabla_por_nombre():
+    return {f["estacion"]: (float(f["umbral_rojo"]), f["unidad"].replace("s. n. m.", "s.n.m.")) for f in _tabla_ana() if f["umbral_rojo"]}
+
+
+def _donde_esta(rojo, e) -> str:
+    """Si ese rojo, con su unidad, es de los que se comparan o se dan al lado, de los que se muestran y no se usan, o de ninguno."""
+    usados = [e["rojo"], *e["rojo"]["otros"]] if e["rojo"] else []
+    if rojo in {(r["valor"], e["unidad"]) for r in usados}:
+        return "se compara"
+    return "no se usa" if rojo in {(r["valor"], r["unidad"]) for r in e["noSirve"]} else f"{e['nombre']}: falta {rojo}"
+
+
 def test_ningun_rojo_de_la_ana_se_queda_sin_decir():
-    """Cada estación sin rojo que sí está en la tabla guardada de la ANA lo dice."""
-    tabla = {f["estacion"]: float(f["umbral_rojo"]) for f in _tabla_ana() if f["umbral_rojo"]}
-    sin = [e for e in rios.documento()["estaciones"] if e["rojo"] is None and e["nombre"] in tabla]
-    assert len(sin) == 3 and all(e["noSirve"]["valor"] == tabla[e["nombre"]] for e in sin)
+    """Cada estación que está en la tabla guardada de la ANA muestra ese rojo, se use o no. Las cuentas son las del documento."""
+    tabla = _tabla_por_nombre()
+    estan = {e["nombre"]: _donde_esta(tabla[EN_LA_ANA.get(e["nombre"], e["nombre"])], e) for e in rios.documento()["estaciones"]
+             if EN_LA_ANA.get(e["nombre"], e["nombre"]) in tabla}
+    assert set(estan.values()) == {"se compara", "no se usa"}
+    aparte = {n for n, donde in estan.items() if donde == "no se usa"}
+    texto = " ".join((Path(__file__).resolve().parents[2] / "docs/estaciones-y-rios.md").read_text(encoding="utf-8").split())
+    assert f"Tiene {len(estan)} de estas estaciones, siete con el nombre escrito de otra forma. En {len(estan) - len(aparte)} su rojo" in texto
+    assert aparte == {"Corral Quemado", "Tingo María", "Picota", "Yohoroco", "San Regis"} and set(EN_LA_ANA) <= set(estan)
 
 
 def test_huancane_nombra_la_inundacion_de_2025():
