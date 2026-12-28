@@ -12,7 +12,7 @@ export { cifra, nombreDe, PALABRA };
 
 export const DIMENSIONES = [
   ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
-  ['combustible', 'Combustible y gas'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
+  ['combustible', 'Combustible y gas'], ['enfermedades', 'Enfermedades'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
 ];
 
 /** Cuántos lugares nombra una fila. */
@@ -180,6 +180,15 @@ function deSalud(lista) {
   if (!m && !d) return null;
   const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
   return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, asunto: d ? 'Dengue' : '', dichos: [d, m].flatMap((x) => x?.dichos || []) };
+}
+
+const CONTAGIO = [['diarreas', 'Diarrea'], ['respiratorias', 'Respiratorias en menores de 5 años'], ['leptospirosis', 'Leptospirosis']];
+/** Enfermedades: cuánto más o menos que el año pasado hay de cada una. Un total que solo crece no dice si está peor. */
+function contagio(lista) {
+  const son = CONTAGIO.map(([f, nombre]) => [nombre, delPais(lista, `${f}-cambio`)]).filter(([, i]) => i);
+  if (!son.length) return null;
+  const texto = son.map(([nombre, i]) => `${nombre}: ${frenteA(i.valor)}`).join('; ');
+  return { chip: 'conteo', palabra: 'Conteo', texto: `${texto}, frente al mismo periodo del año pasado`, hora: masViejo(son.map(([, i]) => i)), boletin: true, dichos: son.map(([, i]) => i) };
 }
 
 /** Alimentos: en qué ciudades se encareció más la vida que en el resto del país, y si a Lima le está llegando comida. */
@@ -383,7 +392,7 @@ function registrado(lista) {
   return i ? { chip: 'conteo', palabra: 'Registrado', texto: `${recorta(i.nombre)}, ${i.ambito.nombre}`, hora: i.datosHasta, de: i } : null;
 }
 
-const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || medicinas(lista, sueltos) || deSalud(lista) || precios(lista) || soloConteo(lista);
+const deSuTema = (lista, sueltos) => protestas(lista) || combustible(lista, sueltos) || medicinas(lista, sueltos) || contagio(lista) || deSalud(lista) || precios(lista) || soloConteo(lista);
 
 /** Lo que dice una fila cuando ninguna fuente le pone nivel: lo de su tema o, si es más nuevo, lo registrado a mano. */
 function sinNivel(lista, sueltos) {

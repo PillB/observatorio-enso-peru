@@ -1,0 +1,70 @@
+// Qué significa cada color, para quien no es especialista: qué dice, si ya pasa o puede pasar, y qué tan probable es.
+//
+// El SENAMHI no publica una probabilidad en sus avisos. Su color mide qué tan fuerte puede ser el fenómeno, no qué tan
+// seguro es, y aquí se dice así: poner un porcentaje sería inventarlo. Definiciones leídas el 28 de diciembre de 2026:
+//   avisos: https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru
+//   quebradas: https://www.senamhi.gob.pe/main.php?dp=amazonas&p=silvia
+// Las tres preguntas son las del protocolo de alertas CAP 1.2 (severidad, urgencia, certeza), que usa la OMM.
+import { PALABRA } from './cifras.js';
+
+const SIN_PROBABILIDAD = 'No se publica. El color dice qué tan fuerte puede ser, no qué tan seguro es.';
+const MEDIDO = 'Es un hecho informado, no un pronóstico.';
+const ACUERDO = 'El color es un acuerdo del equipo del Tablero, no un nivel oficial.';
+
+/** Por capa: ``que`` dice cada rango (1 amarillo, 2 naranja, 3 rojo); ``pasa``, si ya ocurre; ``probable``, qué tan seguro es. */
+export const SENTIDO = {
+  lluvia: {
+    titulo: 'Aviso de lluvia', quien: 'SENAMHI', certeza: 'aviso',
+    que: ['', 'Pueden ocurrir lluvias peligrosas, aunque normales para la región.', 'Se esperan lluvias peligrosas.', 'Se esperan lluvias de gran magnitud: es el nivel más alto.'],
+    pasa: 'Todavía no se sabe. Es un pronóstico oficial que rige hoy; no confirma que ya llueva así.', probable: SIN_PROBABILIDAD,
+  },
+  rios: {
+    titulo: 'Nivel de los ríos', quien: 'SENAMHI', certeza: 'ocurre',
+    que: ['', 'El río creció y pasó su primer umbral: hay que vigilarlo.', 'El río pasó su segundo umbral: puede afectar zonas vulnerables.', 'El río pasó su umbral más alto: el riesgo de desborde es alto.'],
+    pasa: 'Sí: lo midió una estación. No confirma que el río se haya desbordado.', probable: MEDIDO,
+  },
+  quebradas: {
+    titulo: 'Aviso de posible huaico', quien: 'SENAMHI', certeza: 'aviso',
+    que: ['', 'Es posible que se activen quebradas, con severidad moderada.', 'Es posible que se activen quebradas, con severidad fuerte.', 'Es posible que se activen quebradas, con severidad extrema: es el nivel 4, el más alto.'],
+    pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: SIN_PROBABILIDAD,
+  },
+  agua: {
+    titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
+    que: ['', 'Hay un corte de 4 a 8 horas, según cuánta gente viva ahí.', 'Hay un corte de 6 a 8 horas en un distrito muy poblado.', 'Hay un corte de más de 8 horas seguidas, o uno imprevisto sin hora de retorno conocida.'],
+    pasa: 'Sí: la empresa de agua lo registró. La hora de retorno es la que ella anuncia.', probable: `${MEDIDO} ${ACUERDO}`,
+  },
+  transporte: {
+    titulo: 'Vías nacionales', quien: 'MTC', certeza: 'ocurre',
+    que: ['', 'Se pasa con demora.', 'Se pasa por un carril, por horas o por un puente dañado.', 'Vía cerrada: no se pasa.'],
+    pasa: 'Sí, según el último reporte. Puede haberse abierto después.', probable: `${MEDIDO} ${ACUERDO}`,
+  },
+  combustible: {
+    titulo: 'Combustible y gas', quien: 'MINEM', certeza: 'ocurre',
+    que: ['', '', '', 'Hay una emergencia de suministro declarada: puede faltar, y se prioriza a los hogares.'],
+    pasa: 'Sí: la declaratoria está vigente. No quiere decir que ya no haya.', probable: `${MEDIDO} ${ACUERDO}`,
+  },
+  dengue: { titulo: 'Dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados. El boletín llega con una a dos semanas de atraso.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  diarreas: { titulo: 'Diarreas', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son episodios ya atendidos en lo que va del año, no solo esta semana.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
+};
+
+const SIN_AVISO = 'La fuente respondió y no incluye este lugar. No garantiza que no pase nada.';
+const SIN_DATO = 'No se sabe. La fuente no respondió, está atrasada o no cubre este lugar. No es lo mismo que estar en calma.';
+
+/** La explicación de un nivel, en cuatro renglones: [[pregunta, respuesta]]. ``rango`` nulo: sin dato. */
+export function explica(capa, rango) {
+  const s = SENTIDO[capa];
+  if (!s) return { titulo: 'Sin explicación', lineas: [['Qué dice', `Esta página todavía no conoce «${capa}».`]] };
+  if (rango === null) return { titulo: `${s.titulo}: sin dato`, lineas: [['Qué dice', SIN_DATO], ['Quién lo dice', s.quien]] };
+  if (rango === 0) return { titulo: `${s.titulo}: sin aviso`, lineas: [['Qué dice', SIN_AVISO], ['Quién lo dice', s.quien]] };
+  return { titulo: `${s.titulo}: ${PALABRA[rango].toLowerCase()}`, lineas: [['Qué dice', s.que[rango]], ['¿Ya pasa?', s.pasa], ['¿Qué tan probable?', s.probable], ['Quién lo dice', s.quien]] };
+}
+
+/** Lo mismo para una cifra sin nivel. */
+export function explicaCifra(capa) {
+  const s = SENTIDO[capa];
+  return s ? { titulo: s.titulo, lineas: [['¿Ya pasa?', s.pasa], ['¿Qué tan probable?', s.probable], ['Quién lo dice', s.quien]] } : explica(capa, null);
+}
+
+/** Los niveles que una capa usa de verdad: una emergencia de suministro solo existe en rojo. */
+export const nivelesDe = (capa) => [3, 2, 1].filter((r) => SENTIDO[capa]?.que[r]);
