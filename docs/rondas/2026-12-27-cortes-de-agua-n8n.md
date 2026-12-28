@@ -22,7 +22,7 @@ Alternativas: ponerlo ya en `n8n/dist`, o abrir una incidencia con un enlace.
 4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
 5. Las fichas se pedían de ocho en ocho, contra la regla de 1 segundo entre peticiones a un servidor público del Perú. Fixed: `cortes de agua: la Sunass recibe una ficha por segundo`. Lo halló la revisión.
 6. Una corrección del motivo o de la empresa no se volvía a leer. Fixed: `solo se piden las fichas nuevas o cambiadas y las que comparten empresa y horario con ellas`. Lo halló el dueño.
-7. El PDF puede corregirse sin que cambie el registro. Trade-off T200: se relee lo de los últimos dos días.
+7. El PDF puede corregirse sin que cambie el registro. Trade-off T240: se relee lo de los últimos dos días.
 8. Una ficha caída quedaba solo en un resumen que n8n no guarda. Fixed: `estado.json` en la rama de datos, `el CSV y su estado salen en un solo commit, hijo del que se leyó, y la rama no se fuerza`. Lo halló el dueño.
 9. El texto libre podía llevar un nombre al proveedor del modelo. Fixed: el modelo viene apagado, `con usar_modelo en «no», ningún texto de las fichas llega al modelo ni al agente`. Lo halló el dueño.
 10. Las pruebas corrían cada nodo sin sus bibliotecas y no vieron un nombre declarado dos veces. Fixed: lo detuvo la prueba con n8n real, y ahora `cada nodo Code compila con sus bibliotecas, tal como lo recibe n8n`.
@@ -32,4 +32,4 @@ Alternativas: ponerlo ya en `n8n/dist`, o abrir una incidencia con un enlace.
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T200 | 2026-12-28 | El flujo de cortes de agua relee las fichas de los últimos dos días, no todas | Si la empresa corrige el PDF de un corte más antiguo sin tocar el registro, el CSV conserva lo anterior | El registro no da la versión de la ficha y releer todas serían unas 1200 peticiones al día a la Sunass. De 181 fichas comparadas tras unas 25 horas, ninguna cambió | Si se halla una corrección que el CSV no recogió, o si la Sunass publica la versión de la ficha |
+| T240 | 2026-12-28 | El flujo de cortes de agua relee las fichas de los últimos dos días, no todas | Si la empresa corrige el PDF de un corte más antiguo sin tocar el registro, el CSV conserva lo anterior | El registro no da la versión de la ficha y releer todas serían unas 1200 peticiones al día a la Sunass. De 181 fichas comparadas tras unas 25 horas, ninguna cambió | Si se halla una corrección que el CSV no recogió, o si la Sunass publica la versión de la ficha |
