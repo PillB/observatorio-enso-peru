@@ -10,6 +10,7 @@ from datetime import timedelta
 import pytest
 from test_geo_console import _need_node
 from test_tablero_pantallas import EJEMPLOS, JS, sitio  # noqa: F401
+from test_tablero_publico import AXE, _axe
 from test_tormentas_pagina import AHORA, DOC, _corrido, abre, espera_el_pedido_siguiente  # noqa: F401
 
 pw = pytest.importorskip("playwright.sync_api")
@@ -103,6 +104,18 @@ def test_un_documento_que_no_se_puede_dibujar_no_pisa_al_bueno_ni_para_la_pagina
     pw.expect(page.locator("[data-radar=PIU] .ra-estado")).to_contain_text("de las 07:05")
     pw.expect(page.locator(".ra-falla")).to_have_text("")
     assert api.pedidos.count("tormentas") > antes
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_con_lluvia_en_los_dos_radares_la_pagina_cumple_wcag_aa(con_radar, ancho):
+    page, _ = con_radar(ancho=ancho)
+    page.locator("[data-radar=LIM] .ra-svg").wait_for()
+    for abre in page.locator("[data-radar] details > summary").all():
+        abre.click()
+    page.locator('[data-de="PIU"][data-paso="2"]').click()
+    page.evaluate(_axe())
+    assert page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) == []
 
 
 @pytest.mark.browser
