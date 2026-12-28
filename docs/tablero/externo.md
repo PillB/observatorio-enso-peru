@@ -21,6 +21,8 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
 - **De 1 a 4 personas no se da el número.**
 - **El color de hoy sale del mapa de hoy.** El de mañana no lo cambia hasta las 00:00 de Lima.
+- **Un mapa que el SENAMHI canceló o reemplazó no cuenta.** El reemplazado sale cuando se ve el aviso nuevo: uno posterior, del
+  mismo fenómeno, que cubre al menos la mitad de sus distritos. Es la regla del sitio (`avisos_cerrados.py`).
 
 ## Fuentes
 
@@ -326,6 +328,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
+| `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
 | `tablero-recortado` | El documento pasaba de 1000 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
