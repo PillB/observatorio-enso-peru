@@ -10,6 +10,7 @@ import { MAX_OPCIONES, OTROS_NOMBRES, frase, listaOpciones, matchPlace, placeLab
 const N = JSON.parse(readFileSync(new URL('../../../public/assets/historico/resumen.json', import.meta.url), 'utf8')).nombres;
 const L = placeLabels(N);
 const busca = (t) => matchPlace(L, t);
+const llano = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Los lugares a los que lleva lo escrito: el que abre o los que ofrece. */
 const lleva = (t) => { const m = busca(t); return m.code ? [m.code] : (m.choices || []).map(([, c]) => c); };
 
@@ -72,7 +73,6 @@ it('con una letra de menos y su departamento, el distrito está entre los que of
 
 it('cada otro nombre está en su distrito según el nomenclátor del proyecto', () => {
   const G = JSON.parse(gunzipSync(readFileSync(new URL('../../enso/data/lugares.json.gz', import.meta.url)))).districts;
-  const llano = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const iniciales = (s) => s.split(' ').filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('');
   for (const [n, c] of Object.entries(OTROS_NOMBRES)) {
     const siglas = /^[A-Z]{3}$/.test(n) && iniciales(N.distrito[c]) === n;
@@ -95,6 +95,15 @@ it('dice lo que halló en una frase corta, y cuántos no caben', () => {
   assert.match(frase('cha', busca('cha')), /lugares que empiezan así/);
   assert.match(frase('  ', {}), /^Escriba el nombre/);
   for (const t of ['santa rosa', 'Castila', 'x'.repeat(500), 'cha']) assert.ok(frase(t, busca(t)).length <= 200, t);
+});
+
+it('cuenta los que empiezan igual y no se ofrecen, también cuando es uno solo', () => {
+  // «San Pablo» se llaman cinco lugares, y uno más, «San Pablo de Pillao», empieza igual.
+  const otros = (t) => [...new Set([...L].filter(([l]) => llano(l).startsWith(llano(t))).map(([, c]) => c))].filter((c) => !busca(t).choices.some(([, o]) => o === c)).length;
+  for (const [t, dice] of [['San Pablo', 'Hay 1 más que empieza así'], ['Bellavista', 'Hay 1 más que empieza así'], ['San Juan', `Hay ${otros('San Juan')} más que empiezan así`]]) {
+    assert.equal(busca(t).empiezan, otros(t), t);
+    assert.ok(frase(t, busca(t)).includes(dice), frase(t, busca(t)));
+  }
 });
 
 it('las opciones son enlaces, y lo escrito por la persona no entra como HTML', () => {
