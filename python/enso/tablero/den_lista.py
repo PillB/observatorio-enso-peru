@@ -12,11 +12,11 @@ la descubre. Probado hacia atrás, taparlas no le quita acierto (``docs/tablero/
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import NamedTuple, Optional
+from typing import Iterable, NamedTuple, Optional
 
 from ..geo import gazetteer
 from . import den_modelo as dm
-from .den_sala import CASILLAS, aviso, nombra, por_lugar
+from .den_sala import CASILLAS, PRIVADO, aviso, nombra, por_lugar
 from .ext_base import FuenteCaida
 from .ext_salud import fechas_se, previa, se_de
 
@@ -33,7 +33,6 @@ LISTA = 50
 P_MINIMA = 0.10
 #: Cuánto más que antes hay que tener alrededor para decirlo.
 CRECE = 1.25
-PRIVADO = 5
 
 
 class Anio(NamedTuple):
@@ -218,14 +217,15 @@ def _y(nombres: list[str]) -> str:
     return " y ".join([", ".join(nombres[:-1]), nombres[-1]] if nombres[1:] else nombres)
 
 
-def silencios(v: Ventana) -> list[dict]:
+def silencios(v: Ventana, ya_dichos: Iterable[str] = ()) -> list[dict]:
     """Un departamento que deja de notificar parece una mejora: se avisa mientras siga así, hasta cuatro semanas. Mirando solo la última,
-    el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó. Los que callan a la vez van en un solo aviso."""
+    el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó. Los que callan a la vez van en un solo aviso.
+    ``ya_dichos``: los que faltan en la fuente, que tienen el suyo."""
     callan: dict[int, list[str]] = {}
     for d, filas in por_lugar(v.casos, 2).items():
         casos = [sum(c) for c in zip(*filas)]
         desde = [i for f in (_cae, _se_vacia) if (i := f(casos, _leidas(v))) is not None]
-        if desde:
+        if desde and d not in ya_dichos:
             callan.setdefault(min(desde), []).append(nombra(d))
     return [aviso("den-silencio", f"{_y(deps)}: desde la semana que terminó el {_termina(v, i)} la fuente trae menos de la mitad de los casos que venía "
                   "trayendo. No lo tome como una mejora: puede faltar notificación.") for i, deps in sorted(callan.items())]

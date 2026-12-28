@@ -87,6 +87,23 @@ def test_un_distrito_que_no_se_reconoce_se_avisa_con_su_nombre(sala):
     assert "NUEVA JULIACA (PUNO)" in avisos[0]["texto"] and f"({casos} casos en el año)" in avisos[0]["texto"]
 
 
+def test_si_son_muchos_los_que_no_se_reconocen_se_nombran_diez():
+    """Una respuesta rota puede traer miles de nombres. Falla si el aviso no cabe en la incidencia, si se callan los que más casos tienen o si no se dice
+    cuántos faltan nombrar."""
+    avisos = den_sala._avisa_perdidos([(f"LUGAR {n}", n) for n in range(1, 13)], 10_000)
+    assert [a["texto"].partition(":")[0] for a in avisos[:10]] == [f"LUGAR {n}" for n in range(12, 2, -1)]
+    assert [a["texto"] for a in avisos[10:]] == ["Otros nombres que no están en la lista de distritos y no entran en el orden: 2."]
+    with pytest.raises(FuenteCaida) as e:
+        den_sala._avisa_perdidos([("LUGAR", 1)] * 20_000, 100)
+    assert str(e.value).count("LUGAR") == 10
+
+
+def test_en_el_borde_de_los_nombres_y_de_los_casos_que_se_dicen():
+    """Con diez nombres no falta ninguno; con once se dice que falta uno. De 1 a 4 casos no se dice cuántos. Falla si se mueve uno de los dos límites."""
+    assert [len(den_sala._avisa_perdidos([("X", 1)] * n, 10_000)) for n in (10, 11)] == [10, 11]
+    assert ["menos de 5 casos" in den_sala._avisa_perdidos([("X", n)], 10_000)[0]["texto"] for n in (4, 5)] == [True, False]
+
+
 def test_si_lo_que_no_se_reconoce_pesa_se_rechaza(sala):
     d = sala["tablas"]["LIMA"]["datos"]["Distrito"]
     d[d.index("COMAS")] = "COMAS NORTE"
@@ -202,13 +219,14 @@ def test_los_casos_contados_varias_veces_se_rechazan(sala, veces):
 
 
 @pytest.mark.parametrize("piura, sullana, dobles", [
-    ([4, 6] * 2, [4, 6] * 2, ["Piura"]), ([4, 6] * 2, [4, 6, 4, 0], []), ([4, 6] * 2, [4, 6, 4, 5], []), ([4] * 4, [4] * 4, []), ([9, 6] * 2, [9, 6] * 2, ["Piura"]),
-    ([1] * 8, [4, 6] * 4, ["Provincia de Sullana, Piura"]), ([4, 6] * 4, [4, 6] * 4, ["Piura"])])
+    ([8, 6] * 2, [8, 6] * 2, ["Piura"]), ([8, 6] * 2, [8, 6, 8, 0], []), ([8, 6] * 2, [8, 6, 8, 5], []), ([8] * 4, [8] * 4, []), ([9, 6] * 2, [9, 6] * 2, ["Piura"]),
+    ([7, 8] * 4, [8, 6] * 4, ["Provincia de Sullana, Piura"]), ([8, 6] * 4, [8, 6] * 4, ["Piura"]), ([8, 6] * 2, [8, 6, 8, 4], []), ([8, 6] * 2, [8, 6] * 2 + [3, 1], ["Piura"]),
+    ([8, 6] * 2, [8, 6] * 2 + [5], [])])
 def test_un_departamento_o_una_provincia_que_se_cuenta_varias_veces_se_avisa(piura, sullana, dobles):
-    """Desde ocho casillas con casos. Falla si se mueve el límite, si un número repetido pasa por múltiplo, si una provincia sola no se nota o si sale
-    además de su departamento. El aviso no dice por cuánto: con eso se sabría lo que hay en una casilla tapada."""
-    avisos = den_sala._avisa_dobles({"150101": [1] * 8, "200101": piura, "200601": sullana})
-    assert [a["texto"].partition(":")[0] for a in avisos] == dobles and not any(c.isdigit() for a in avisos for c in a["texto"])
+    """Desde ocho casillas de 5 casos o más. Falla si se mueve el límite, si un número repetido pasa por múltiplo, si una provincia sola no se nota, si sale
+    además de su departamento, o si se miran las de 1 a 4: entonces, con 6, 9 y 12 a la vista, el aviso diría que cada casilla tapada es un 3."""
+    avisos = den_sala._avisa_dobles({"150101": [7, 8] * 4, "200101": piura, "200601": sullana})
+    assert [a["texto"].partition(":")[0] for a in avisos] == dobles and {c for a in avisos for c in a["texto"] if c.isdigit()} <= {"5"}
 
 
 def test_un_caso_con_la_fecha_mal_escrita_no_tapa_que_el_departamento_viene_doble(sala):
@@ -238,7 +256,7 @@ def test_el_departamento_doble_llega_a_los_avisos(sala):
 def test_con_pocas_casillas_no_se_juzga_si_la_tabla_se_conto_varias_veces(distritos, sirve):
     """La semana con menos distritos con casos, desde 2018, tuvo 12. Falla si se mueve el límite."""
     with contextlib.nullcontext() if sirve else pytest.raises(FuenteCaida):
-        den_sala._contada_una_vez({str(i): [2 + 2 * (i % 2), 0] for i in range(distritos)})
+        den_sala._contada_una_vez({str(i): [6 + 2 * (i % 2), 0, 3] for i in range(distritos)})
 
 
 # --- La sala: el diálogo --------------------------------------------------------------------------------------------------
@@ -361,7 +379,9 @@ def test_una_lectura_con_otra_forma_es_una_fuente_caida_y_no_un_error_del_progra
     assert str(e.value) and len(str(e.value)) <= 300
 
 
-def test_una_lectura_que_no_es_json_es_una_fuente_caida(tmp_path):
-    (tmp_path / "sala.json").write_bytes(b"<html>")
+@pytest.mark.parametrize("cuerpo", [b"<html>", b"[" * 200_000])
+def test_una_lectura_que_no_es_json_es_una_fuente_caida(tmp_path, cuerpo):
+    """Falla si una lista dentro de otra, doscientas mil veces, sale como un error del programa."""
+    (tmp_path / "sala.json").write_bytes(cuerpo)
     with pytest.raises(FuenteCaida, match="no tiene la forma"):
         dengue._lectura(tmp_path / "sala.json")

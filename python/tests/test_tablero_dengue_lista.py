@@ -199,6 +199,14 @@ def test_con_tres_semanas_que_no_pueden_ser_no_hay_lista():
     assert not isinstance(e.value, den_lista.SinAnioAnterior)
 
 
+def test_con_huecos_en_los_dos_anios_no_se_manda_a_buscar_diciembre():
+    """Falta una semana de 2026 y dos de 2027 no pueden ser. Falla si el código es el de que falta el año anterior: bajarlo no arregla nada."""
+    huecos = {(2026, 52): "no se pudo leer cerrada", (2027, 2): "no trae ningún caso en el país", (2027, 4): "no trae ningún caso en el país"}
+    with pytest.raises(FuenteCaida, match="no sirven") as e:
+        den_lista._alcanza(huecos, 2027)
+    assert not isinstance(e.value, den_lista.SinAnioAnterior)
+
+
 @pytest.mark.parametrize("distritos, pais, repetida", [(12, 24, True), (11, 24, False), (12, 25, False)])
 def test_cuando_dos_semanas_son_la_misma(distritos, pais, repetida):
     """Con las casillas tapadas, dos semanas con pocos casos se parecen: el total del país las distingue. Falla si se mueve el límite de doce o si no
@@ -226,7 +234,9 @@ def test_un_departamento_que_se_calla_se_avisa_mientras_siga_asi(ultimas, desde)
     leidas = _doce(ultimas)
     piura = [70.0 if n is None else n for n in leidas]
     casos = {"200101": [n - n // 3 for n in piura], "200601": [n // 3 for n in piura], "150101": [500] * 12}
-    avisos = den_lista.silencios(den_lista.Ventana((2026, 50), casos, {}, [n if n is None else 1 for n in leidas], []))
+    v = den_lista.Ventana((2026, 50), casos, {}, [n if n is None else 1 for n in leidas], [])
+    avisos = den_lista.silencios(v)
+    assert den_lista.silencios(v, ["20", "1501"]) == []  # el que falta en la fuente ya tiene su aviso, con otra fecha
     assert [(a["texto"].partition(":")[0], a["texto"].partition(" el ")[2][:10]) for a in avisos] == [("Piura", desde)] * bool(desde)
 
 

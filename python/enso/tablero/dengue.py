@@ -123,7 +123,7 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     den_archivo.archiva(archivo, m, cortes, nuevos, faltan)
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
-    avisos += (v.avisos + den_lista.salto_del_pais(v) + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy, bool(repetida))
+    avisos += (v.avisos + den_lista.salto_del_pais(v) + den_lista.saltos(v) + den_lista.silencios(v, faltan) + _avisos_de_fecha(m.corte, hoy, bool(repetida))
                + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
     return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
 
@@ -146,7 +146,7 @@ def _lectura(guardada: Optional[Path]) -> Lectura:
     """Una tabla con otra forma no siempre tropieza en una comprobación: cualquier tropiezo al leerla es la misma falla."""
     try:
         return den_sala.matriz(_pide(guardada))
-    except (ValueError, LookupError, TypeError, AttributeError, OverflowError) as exc:
+    except (ValueError, LookupError, TypeError, AttributeError, OverflowError, RecursionError) as exc:
         raise FuenteCaida(f"la lectura no tiene la forma esperada ({type(exc).__name__}: {exc})"[:300]) from exc
 
 

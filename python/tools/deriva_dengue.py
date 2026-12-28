@@ -5,8 +5,8 @@ Hermano de ``tools.deriva_tablero``. Ese mira los indicadores que se envían a l
 la cambia, y arma con ella la de hoy, un día cualquiera y tres de enero. También cambia el año del Observatorio con que se cierra 2026.
 
 A los cambios de forma (una clave renombrada, el archivo cortado, una página web) se suman los de una fuente que sigue entera y
-cuadra, pero dice otra cosa: las semanas corridas un lugar, los casos acumulados, un departamento que falta. Mira la primera lista después de cada
-cambio, no lo que pasa si dura semanas: eso está en las pruebas.
+cuadra, pero dice otra cosa: las semanas corridas un lugar, los casos acumulados, un departamento que falta. Mira las dos corridas del día del cambio:
+la primera guarda lo que leyó, y un aviso que sale al compararlo con lo de antes puede perderse en la segunda.
 
 * **LOUD**: la lectura se rechaza y queda la lista anterior, o la lista trae un aviso nuevo.
 * **BENIGN**: las tres listas y los totales quedan iguales.
@@ -54,16 +54,17 @@ PROVINCIAS = ("1501", "2001")
 _ENERO = ("Las primeras semanas del año no tienen con qué compararse, y la única señal, la semana que todavía no empieza, también falta. Los números "
           "son creíbles: el país casi no cambia, pero cada semana es la de antes, y «puede empezar» sale con la mitad de otros distritos. Se vería "
           "comparándola a mano con otra fuente.")
-_CHICO = ("Tiene menos de 40 casos en cuatro semanas, menos de 20 esperados en lo que va de enero, o menos de ocho casillas con casos. Con tan pocos, que "
-          "falte o que cuente doble no se distingue de una semana tranquila o de una mala.")
+_CHICO = ("Tiene menos de 40 casos en cuatro semanas, menos de 20 esperados en lo que va de enero, o menos de ocho casillas con 5 casos o más. Con tan pocos, "
+          "que falte o que cuente doble no se distingue de una semana tranquila o de una mala.")
 _CHICOS = {"diciembre": ["doble-HUANCAVELICA"],
-           "enero": ["sin-AYACUCHO", "doble-AYACUCHO", "sin-PUNO", "doble-PUNO", "sin-APURIMAC", "doble-APURIMAC", "sin-HUANCAVELICA", "doble-HUANCAVELICA"],
-           "enero-seguido": ["doble-PUNO", "doble-HUANCAVELICA"],
-           "enero-tarde": ["sin-APURIMAC", "sin-HUANCAVELICA", "doble-HUANCAVELICA"]}
+           "enero": ["sin-AYACUCHO", "doble-AYACUCHO", "sin-PUNO", "doble-PUNO", "sin-APURIMAC", "doble-APURIMAC", "sin-HUANCAVELICA", "doble-HUANCAVELICA",
+                     "doble-MADRE DE DIOS", "doble-PASCO", "doble-AREQUIPA"],
+           "enero-seguido": ["doble-PUNO", "doble-HUANCAVELICA", "doble-AYACUCHO", "doble-APURIMAC"],
+           "enero-tarde": ["sin-APURIMAC", "doble-APURIMAC", "sin-HUANCAVELICA", "doble-HUANCAVELICA", "doble-PUNO"]}
 #: (escena, cambio) → cuántos distritos puede mover, a lo más, sin que nadie se entere, y por qué se acepta.
 ALLOWLIST: dict[tuple[str, str], tuple[int, str]] = {
     ("enero", "semanas-corridas-y-cortadas"): (90, _ENERO), ("enero-tarde", "semanas-corridas-y-cortadas"): (70, _ENERO),
-    **{(e, c): (2, _CHICO) for e, cambios_ in _CHICOS.items() for c in cambios_}}
+    **{(e, c): (3, _CHICO) for e, cambios_ in _CHICOS.items() for c in cambios_}}
 
 Datos = dict[str, list]
 Casos = dict[str, list[int]]
@@ -306,19 +307,19 @@ def cambios(e: Escena) -> list[tuple[str, bytes]]:
 
 # --- Corrida y veredicto ----------------------------------------------------------------------------------------------------
 
-def _arma(guardado: Path, hoy: datetime, cuerpo: bytes) -> dict:
-    """La lista de hoy con esa respuesta, por el mismo camino que la corrida diaria."""
+def _arma(guardado: Path, hoy: datetime, cuerpo: bytes) -> list[dict]:
+    """Las listas de hoy con esa respuesta, por el mismo camino que la corrida diaria."""
     with tempfile.TemporaryDirectory() as t:
         sala = Path(t) / "sala.json"
         sala.write_bytes(cuerpo)
         return _con_lo_guardado(guardado, hoy, dengue._lectura(sala))
 
 
-def _con_lo_guardado(guardado: Path, hoy: datetime, m: den_sala.Lectura) -> dict:
-    """Sobre una copia: lo que un cambio guarda no llega al siguiente."""
+def _con_lo_guardado(guardado: Path, hoy: datetime, m: den_sala.Lectura) -> list[dict]:
+    """Las de las dos corridas del día, sobre una copia: lo que un cambio guarda no llega al siguiente."""
     with tempfile.TemporaryDirectory() as t:
         shutil.copytree(guardado, Path(t) / "archivo")
-        return dengue.arma(m, Path(t) / "archivo", hoy)
+        return [dengue.arma(m, Path(t) / "archivo", hoy) for _ in range(2)]
 
 
 def _se_mueven(antes: dict, despues: dict) -> int:
@@ -331,6 +332,11 @@ def veredicto(antes: dict, despues: dict) -> tuple[str, str, int]:
         return LOUD, f"{len(nuevos)} avisos; {nuevos[0]}", mueve
     distinto = [k for k in DICE if antes[k] != despues[k]]
     return (SILENT, f"entran o salen {mueve} distritos; cambia {', '.join(distinto)}", mueve) if distinto else (BENIGN, "", 0)
+
+
+def el_peor(antes: list[dict], despues: list[dict]) -> tuple[str, str, int]:
+    """De las dos corridas, la que menos avisa."""
+    return max(map(veredicto, antes, despues), key=lambda v: (BENIGN, LOUD, SILENT).index(v[0]))
 
 
 def _caso(escena: str, cambio: str, corre: Callable[[], tuple]) -> Caso:
@@ -380,23 +386,23 @@ def _guardado(e: Escena) -> Iterator[Path]:
 def _escena(nombre: str, e: Escena) -> list[Caso]:
     with _guardado(e) as t:
         antes = _arma(t, e.hoy, _bytes(e.ahora))
-        return [_caso(nombre, n, lambda c=c: veredicto(antes, _arma(t, e.hoy, c))) for n, c in cambios(e)]
+        return [_caso(nombre, n, lambda c=c: el_peor(antes, _arma(t, e.hoy, c))) for n, c in cambios(e)]
 
 
 # --- Cambios que se sabe que pueden pasar callados ----------------------------------------------------------------------------
 
-def _a_un_tercio(casos: Casos) -> Casos:
-    return {c: [n // 3 for n in v] for c, v in casos.items()}
+def _entre(n: int) -> Callable[[Casos], Casos]:
+    return lambda casos: {c: [x // n for x in v] for c, v in casos.items()}
 
 
 def _doble_salvo_uno(casos: Casos) -> Casos:
-    """Basta una casilla impar para que ya no sean todas múltiplos de dos."""
+    """Basta una casilla impar para que ya no sean todas múltiplos de dos: la mayor, porque las que se tapan no se miran."""
     otros = {c: [2 * n for n in v] for c, v in casos.items()}
-    mayor = max(otros, key=lambda c: sum(otros[c]))
-    return {**otros, mayor: [otros[mayor][0] + 1, *otros[mayor][1:]]}
+    mayor, tope = max(otros, key=lambda c: max(otros[c])), max(map(max, otros.values()))
+    return {**otros, mayor: [n + (n == tope) for n in otros[mayor]]}
 
 
-A_MEDIAS: dict[str, Callable[[Casos], Casos]] = {"a-un-tercio": _a_un_tercio, "doble-salvo-uno": _doble_salvo_uno}
+A_MEDIAS: dict[str, Callable[[Casos], Casos]] = {"a-un-quinto": _entre(5), "a-un-tercio": _entre(3), "doble-salvo-uno": _doble_salvo_uno}
 
 
 def _solo_en(m: den_sala.Lectura, departamento: str, cambia: Callable[[Casos], Casos]) -> den_sala.Lectura:
@@ -405,14 +411,14 @@ def _solo_en(m: den_sala.Lectura, departamento: str, cambia: Callable[[Casos], C
 
 
 def a_medias(nombre: str) -> dict[str, dict]:
-    """En esa escena, cuántos departamentos pasan callados si traen la tercera parte de sus casos, o si cuentan doble menos en una casilla, y a cuántos
-    distritos mueve el que más. No son excepciones que se aceptan una por una: dicen hasta dónde se ve."""
+    """En esa escena, cuántos departamentos pasan callados si traen una quinta o una tercera parte de sus casos, o si cuentan doble menos en una casilla,
+    y a cuántos distritos mueve el que más. No son excepciones que se aceptan una por una: dicen hasta dónde se ve."""
     e = escenas()[nombre]
     m = den_sala.matriz(_bytes(e.ahora))
     deps = sorted({c[:2] for c, v in m.casos.items() if any(v)})
     with _guardado(e) as t:
         antes = _con_lo_guardado(t, e.hoy, m)
-        casos = {n: [_caso(nombre, d, lambda d=d, f=f: veredicto(antes, _con_lo_guardado(t, e.hoy, _solo_en(m, d, f)))) for d in deps] for n, f in A_MEDIAS.items()}
+        casos = {n: [_caso(nombre, d, lambda d=d, f=f: el_peor(antes, _con_lo_guardado(t, e.hoy, _solo_en(m, d, f)))) for d in deps] for n, f in A_MEDIAS.items()}
     callan = {n: [c for c in x if c.veredicto == SILENT] for n, x in casos.items()}
     return {n: {"callan": f"{len(x)} de {len(deps)}", "mueven": max((c.mueve for c in x), default=0)} for n, x in callan.items()}
 
@@ -467,7 +473,7 @@ def _doble_en(filas: list[list[int]], semanas: list[tuple[int, int]], anio: int)
     """(cuántas lo habrían parecido, cuántas tenían casillas para mirarlo)."""
     todas, si, hay = [], 0, 0
     for t in (t for t, (a, _) in enumerate(semanas) if a == anio):
-        todas += [f[t] for f in filas if f[t]]
+        todas += [f[t] for f in filas if f[t] >= den_sala.PRIVADO]
         hay += len(todas) >= den_sala.CASILLAS_LUGAR
         si += den_sala._veces(todas, den_sala.CASILLAS_LUGAR) > 1
     return si, hay
@@ -524,6 +530,26 @@ def con_feriados(semanas: list[tuple[int, int]], pais: list[float]) -> dict[str,
     return {str(parte): f"{sum(_lo_ve(a, parte * b, 1) for a, b in pasos)} de {len(pasos)}" for parte in (0.8, 0.7, 0.6, 0.5)}
 
 
+def calla_en_feriados(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, str]:
+    """Lo mismo con el aviso de que un departamento trae menos de la mitad, si además la última semana del año no se alcanzó a leer: cuántos lo tendrían
+    sin motivo, de los que se comparan en cada cambio de año."""
+    deps = [[sum(map(_contado, c)) for c in zip(*filas)] for filas in den_sala.por_lugar(casos, 2).values()]
+    pasos = [(d[t - 2], d[t]) for t, (_, s) in enumerate(semanas) if s == 1 and t > 1 for d in deps if d[t - 2] >= den_lista.COMPARA_DESDE]
+    return {str(parte): f"{sum(den_lista._cae([a, a, parte * b], [0, 2]) is not None for a, b in pasos)} de {len(pasos)}" for parte in (1, 0.8, 0.7, 0.6, 0.5)}
+
+
+def no_empiezan(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, str]:
+    """Cuántos departamentos y provincias habrían parecido faltar en la primera, las dos o las tres primeras semanas del año, de los que en diciembre tenían
+    bastantes casos para mirarlos."""
+    si, miran = Counter(), Counter()
+    for t in (t for t, (_, s) in enumerate(semanas) if s == 1 and 4 <= t <= len(semanas) - 3):
+        tenia = {c: x / 4 for c, x in den_archivo._cuantos(_tramo(casos, t, 4), range(1, 5)).items()}
+        for n in (1, 2, 3):
+            miran.update(len(c) for c, x in tenia.items() if n * x >= den_archivo.FALTA_ENERO)
+            si.update(map(len, den_archivo._en_enero(_tramo(casos, t + 3, 3), n, tenia)))
+    return {nombre: f"{si[largo]} de {miran[largo]}" for nombre, largo in (("departamentos", 2), ("provincias", 4))}
+
+
 def umbrales(semanas: list[tuple[int, int]], casos: Casos) -> dict:
     """Pasa por los años ya cerrados los mismos avisos que mira la lista cada día, y cuenta en cuántas semanas habría salido cada uno. Lo que
     detiene la lista se busca en dos semanas solas, como a mediados de enero."""
@@ -534,7 +560,7 @@ def umbrales(semanas: list[tuple[int, int]], casos: Casos) -> dict:
     pais = [sum(map(_contado, c)) for c in columnas]
     return {"semanas": len(semanas) - 11, **sale, "elPaisCambio": [round(_razon(pais, g), 2) for g in (1, 2, 3)], "menosCasos": min(map(sum, columnas)),
             "menosDistritos": min(sum(map(bool, c)) for c in columnas), "loVe": cuanto_ve(casos), "conFeriados": con_feriados(semanas, pais), "sinEseAnio": sin_ese_anio(semanas, pais),
-            "dobles": dobles(semanas, casos)}
+            "callaEnFeriados": calla_en_feriados(semanas, casos), "noEmpiezan": no_empiezan(semanas, casos), "dobles": dobles(semanas, casos)}
 
 
 def contra_la_sala(semanas: list[tuple[int, int]], casos: Casos, m: den_sala.Lectura) -> dict:

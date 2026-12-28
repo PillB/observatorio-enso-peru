@@ -45,10 +45,14 @@ SIN_CASOS = "No se presentan casos"
 TOPE_S, ESPERA_INICIO_S, ESPERA_S = 240, 60, 25
 #: Cuánto puede faltar sin invalidar la lectura: casos en distritos que no se reconocen, y diferencia de sumas.
 TOLERANCIA = 0.01
-#: Desde cuántas casillas con casos se mira si la tabla está copiada. Desde 2018, la semana con menos tuvo 12.
+#: Una casilla con menos casos que estos no se publica: podría señalar a una persona.
+PRIVADO = 5
+#: Desde cuántas casillas se mira si la tabla está copiada. Desde 2018, la semana con menos distritos con casos tuvo 12.
 CASILLAS = 12
-#: Y en un solo departamento o provincia: desde 2018, con seis o más casillas con casos nunca fueron todas múltiplos de un mismo número.
+#: Y en un solo departamento o provincia: desde 2018, con ocho o más nunca fueron todas múltiplos de un mismo número.
 CASILLAS_LUGAR = 8
+#: Cuántos nombres que no se reconocen se dicen; de los demás, solo cuántos son.
+NOMBRA = 10
 _CORTE = re.compile(r"Corte diario:\s*(\d{2})-(\d{2})-(\d{4})")
 _TITULO = re.compile(r"Casos de dengue según semana epidemiológica - (?P<lugar>.+?), (?P<anio>\d{4})")
 
@@ -279,10 +283,12 @@ def _legible(nombre: str) -> str:
 
 
 def _avisa_perdidos(perdidos: list[tuple[str, int]], total: int) -> list[dict]:
+    dichos, mas = sorted(perdidos, key=lambda p: -p[1])[:NOMBRA], len(perdidos) - NOMBRA
     if sum(n for _, n in perdidos) > TOLERANCIA * total:
-        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(_legible(n) for n, _ in perdidos))
+        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(_legible(n) for n, _ in dichos))
     return [aviso("den-sin-codigo", f"{_legible(n)}: no está en la lista de distritos y no entra en el orden"
-                  f" ({f'{c} casos' if c >= 5 else 'menos de 5 casos'} en el año).") for n, c in perdidos]
+                  f" ({f'{c} casos' if c >= PRIVADO else 'menos de 5 casos'} en el año).") for n, c in dichos] + (
+        [aviso("den-sin-codigo", f"Otros nombres que no están en la lista de distritos y no entran en el orden: {mas}.")] if mas > 0 else [])
 
 
 def _empezadas(anio: int, corte: date) -> int:
@@ -303,9 +309,9 @@ def _en_fecha(anio: int, pais: list[int], corte: date) -> tuple[int, list[dict]]
 
 
 def _veces(casillas: Iterable[int], desde: int) -> int:
-    """Por cuánto está multiplicado todo: 1 si nada, o si hay muy pocas casillas para saberlo. Desde 2018, con seis o más nunca fueron todas múltiplos
-    de un mismo número, ni en el país ni en un departamento o una provincia (``tools.deriva_dengue --umbrales``)."""
-    con = [n for n in casillas if n]
+    """Por cuánto está multiplicado todo: 1 si nada, o si hay muy pocas casillas para saberlo (``tools.deriva_dengue --umbrales``). Solo con las que se
+    publican: si se miraran también las de 1 a 4, decir que todas son múltiplos de 3 diría que cada una de esas es un 3."""
+    con = [n for n in casillas if n >= PRIVADO]
     return math.gcd(*con) if len(con) >= desde and len(set(con)) > 1 else 1
 
 
@@ -336,10 +342,9 @@ def sin_repetir(lugares: Iterable[str]) -> list[str]:
 
 
 def _avisa_dobles(casos: dict[str, list[int]]) -> list[dict]:
-    """La sala se pide departamento por departamento: uno solo puede venir repetido, o una de sus provincias. El aviso no dice por cuánto: con eso,
-    una casilla tapada dejaría de estarlo."""
+    """La sala se pide departamento por departamento: uno solo puede venir repetido, o una de sus provincias."""
     dobles = [c for largo in (2, 4) for c, filas in por_lugar(casos, largo).items() if _veces((n for v in filas for n in v), CASILLAS_LUGAR) > 1]
-    return [aviso("den-doble", f"{nombra(c)}: los casos de todos sus distritos son múltiplos de un mismo número. La fuente puede estar contándolos "
+    return [aviso("den-doble", f"{nombra(c)}: todas las cifras de 5 casos o más de sus distritos son múltiplos de un mismo número. La fuente puede estar contándolos "
                   "varias veces: compruébelo antes de usar su lugar en la lista.") for c in sin_repetir(dobles)]
 
 

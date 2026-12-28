@@ -59,8 +59,27 @@ def test_una_lista_que_cambia_sin_aviso_es_silenciosa():
 def test_una_excepcion_no_cubre_un_efecto_mayor_que_el_que_se_acepto():
     """Salen dos distritos y entra uno: son tres. Falla si se cuenta uno de los dos lados, o si basta con estar en la lista."""
     v = d.veredicto(DOC, {**DOC, "alto": [], "entra": [{"codigo": "150102"}]})
-    casos = [d.Caso("enero", "sin-PUNO", *v), d.Caso("enero", "sin-PUNO", SILENT, "", 2), d.Caso("enero", "otro", SILENT, "", 0), d.Caso("enero", "x", LOUD, "", 99)]
+    casos = [d.Caso("enero", "sin-PUNO", *v[:2], v[2] + 1), d.Caso("enero", "sin-PUNO", *v), d.Caso("enero", "otro", SILENT, "", 0), d.Caso("enero", "x", LOUD, "", 99)]
     assert (v[0], v[2]) == (SILENT, 3) and d.malos(casos) == [casos[0], casos[2]]
+
+
+def test_de_las_dos_corridas_del_dia_cuenta_la_que_menos_avisa():
+    """Así pasó: un departamento que perdía casi todos sus casos se avisaba en la primera corrida, y en la segunda ya no. Falla si basta con que una avise,
+    o si las dos se comparan con la primera de antes."""
+    otra = {**DOC, "alto": []}
+    avisada = {**otra, "avisos": [*DOC["avisos"], {"codigo": "b", "texto": "u"}]}
+    assert [d.el_peor([DOC, DOC], x)[0] for x in ([avisada, otra], [otra, avisada], [avisada, avisada], [avisada, DOC], [DOC, DOC])] == [SILENT, SILENT, LOUD, LOUD, BENIGN]
+    assert d.el_peor([DOC, otra], [DOC, otra])[0] == BENIGN
+
+
+def test_el_simulador_corre_dos_veces_sobre_lo_que_guardo_la_primera(tmp_path, monkeypatch):
+    """Falla si la segunda corrida parte otra vez del archivo de ayer, si se repite la respuesta de la primera, o si lo de un cambio llega al siguiente."""
+    def arma(m, carpeta, hoy):
+        (carpeta / "corridas").write_text(antes := (carpeta / "corridas").read_text() + m)
+        return antes
+    monkeypatch.setattr(d.dengue, "arma", arma)
+    (tmp_path / "corridas").write_text("ayer ")
+    assert [d._con_lo_guardado(tmp_path, None, m) for m in "ab"] == [["ayer a", "ayer aa"], ["ayer b", "ayer bb"]]
 
 
 def _por(veces: int, casos: dict) -> dict:
@@ -75,20 +94,22 @@ def test_una_provincia_falta_en_todas_las_tablas_que_la_suman():
 
 
 def test_lo_que_se_ve_a_medias_hecho_a_mano():
-    """Un tercio de cada casilla, y el doble de todas menos una. Falla si la casilla impar no queda, que lo vería la comprobación de los múltiplos, si se
+    """Un tercio de cada casilla, y el doble de todas menos una. Falla si la casilla impar no queda, o si es una de las que se tapan, que lo vería la comprobación de los múltiplos, si se
     cambia otro departamento o si el total del país se queda como estaba: el cambio se notaría por no cuadrar."""
     casos = {"150101": [7, 7, 7, 7], "200101": [10, 0, 6, 9], "200601": [4, 2, 1, 5]}
     m = den_sala.Lectura(date(2026, 12, 24), 2026, casos, [21, 9, 14, 21], [])
     tercio, casi = (d._solo_en(m, "20", d.A_MEDIAS[n]) for n in ("a-un-tercio", "doble-salvo-uno"))
     assert (tercio.casos, tercio.pais) == ({"150101": [7] * 4, "200101": [3, 0, 2, 3], "200601": [1, 0, 0, 1]}, [11, 7, 9, 11])
     assert casi.casos == {"150101": [7] * 4, "200101": [21, 0, 12, 18], "200601": [8, 4, 2, 10]} and casi.pais == [36, 11, 21, 35]
-    todos = {"200101": [10, 2, 6, 9], "200601": [4, 2, 1, 5]}
+    assert d.A_MEDIAS["doble-salvo-uno"]({"200101": [0, 1, 4], "200601": [2, 3, 1]}) == {"200101": [0, 2, 9], "200601": [4, 6, 2]}
+    todos = {"200101": [10, 3, 6, 9], "200601": [4, 3, 3, 5]}
     assert [len(d._solo_en(m._replace(casos=todos), "20", f).avisos) for f in (d.A_MEDIAS["doble-salvo-uno"], lambda c: {k: [2 * n for n in v] for k, v in c.items()})] == [0, 1]
 
 
 def test_en_diciembre_casi_todos_los_departamentos_a_medias_se_notan():
     """Son las cifras de ``docs/tablero/dengue.md``. Falla si se ve menos de lo que dice, o más y nadie lo corrige."""
-    assert d.a_medias("diciembre") == {"a-un-tercio": {"callan": "5 de 23", "mueven": 3}, "doble-salvo-uno": {"callan": "6 de 23", "mueven": 7}}
+    assert d.a_medias("diciembre") == {"a-un-quinto": {"callan": "3 de 23", "mueven": 2}, "a-un-tercio": {"callan": "5 de 23", "mueven": 3},
+                                       "doble-salvo-uno": {"callan": "6 de 23", "mueven": 7}}
 
 
 SEMANAS = [(2026, s) for s in range(1, 14)]
@@ -100,6 +121,7 @@ def test_la_cuenta_de_avisos_sobre_la_historia_hecha_a_mano():
     r = d.umbrales(SEMANAS, {"200101": [20] * 11 + [110, 0], "150101": [100 - s for s in range(11)] + [10, 60]})
     assert r.pop("loVe").keys() == d.FACTORES.keys() and r.pop("conFeriados")["0.5"] == "0 de 0"
     assert r.pop("sinEseAnio")[0].endswith(" de 12") and r.pop("dobles").keys() == {"departamentos", "provincias"}
+    assert r.pop("callaEnFeriados")["0.5"] == "0 de 0" and r.pop("noEmpiezan") == {"departamentos": "0 de 0", "provincias": "0 de 0"}
     assert r == {"semanas": 2, "den-pais-salta": 1, "den-silencio": 1, "den-salto": 2, "semana-rara": 0, "pais-doble": 0,
                  "elPaisCambio": [2.0, 1.83, 1.85], "menosCasos": 60, "menosDistritos": 1}
 
@@ -122,6 +144,22 @@ def test_cuantas_veces_los_feriados_darian_un_aviso_sin_motivo_hecho_a_mano():
     assert d.con_feriados(semanas, [500, 100, 120, 100, 90, 99, 1]) == {"0.8": "0 de 2", "0.7": "0 de 2", "0.6": "1 de 2", "0.5": "1 de 2"}
 
 
+def test_cuantos_departamentos_callarian_en_feriados_hecho_a_mano():
+    """Lima pasa de 100 casos a 70 y Piura de 200 a 90; Tumbes no se mira, con 99. Con todos los casos calla Piura, y con el 70 %, también Lima: 49. Falla
+    si se compara con la última semana del año, que no se leyó (en Piura trae 90), o con otra que no sea la primera."""
+    casos = {"150101": [5, 100, 70, 70], "200101": [5, 200, 90, 90], "240101": [5, 99, 99, 1]}
+    assert d.calla_en_feriados([(2025, 50), (2025, 51), (2025, 52), (2026, 1)], casos) == {"1": "1 de 2", "0.8": "1 de 2", "0.7": "2 de 2", "0.6": "2 de 2", "0.5": "2 de 2"}
+
+
+def test_cuantos_no_empezarian_el_anio_hecho_a_mano():
+    """Piura termina el año con 10 casos por semana en Sullana y 30 en la capital, y en enero Sullana trae el primero en la tercera. Con una semana solo
+    se mira a la capital y al departamento; con dos y con tres, también a Sullana, que falta en una de las dos. Falla si el promedio sale de otras
+    semanas o si se cuenta a las que no se miran."""
+    semanas = [(2025, 48), (2025, 49), (2025, 50), (2025, 51), (2025, 52), (2026, 1), (2026, 2), (2026, 3)]
+    casos = {"200101": [0] + [30] * 7, "200601": [900] + [10] * 4 + [0, 0, 1]}
+    assert d.no_empiezan(semanas, casos) == {"departamentos": "0 de 3", "provincias": "1 de 5"}
+
+
 def test_cuantas_veces_avisaria_el_pais_con_un_limite_que_no_lo_vio_hecho_a_mano(monkeypatch):
     """El límite de una semana es 2,2 veces y lo más que cambió fueron 2, en 2021: un margen de 1,1. Sin 2021 lo más fue 1,5, y el límite sería 1,65: ese
     año habría avisado una vez. Falla si el año se mira con un límite que ya lo contaba, que nunca avisa, o si no se guarda el margen."""
@@ -132,9 +170,10 @@ def test_cuantas_veces_avisaria_el_pais_con_un_limite_que_no_lo_vio_hecho_a_mano
 
 
 def test_cuantas_tablas_del_anio_parecerian_contadas_dos_veces_hecho_a_mano():
-    """Cuatro distritos de Piura: 2, 4, 6 y 8 casos cada semana, y en la tercera uno trae 3. Con ocho casillas o más hay una tabla de dos semanas, que
-    parecería doble, y una de tres, que ya no. En 2027 empieza otra tabla. Falla si se juntan los años o si se mira cada semana por su cuenta."""
-    casos = {"200101": [2, 2, 3, 2, 2], "200102": [4] * 5, "200103": [6] * 5, "200601": [8] * 5}
+    """Cuatro distritos de Piura: 6, 8, 10 y 12 casos cada semana, y en la tercera uno trae 7. Con ocho casillas o más hay una tabla de dos semanas, que
+    parecería doble, y una de tres, que ya no. En 2027 empieza otra tabla. Falla si se juntan los años, si se mira cada semana por su cuenta o si se
+    cuentan las casillas tapadas: con ellas, una sola semana ya tendría ocho."""
+    casos = {"200101": [6, 6, 7, 6, 6], "200102": [8] * 5, "200103": [10] * 5, "200601": [12] * 5, **{f"20060{i}": [3] * 5 for i in range(2, 6)}}
     semanas = [(2026, 1), (2026, 2), (2026, 3), (2027, 1), (2027, 2)]
     assert d.dobles(semanas, casos) == {"departamentos": "2 de 3", "provincias": "0 de 1"}
 
