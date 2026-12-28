@@ -491,16 +491,19 @@ test('Vigilante: falla si el sitio está viejo o no responde', async () => {
   await assert.rejects(runCode('vigilante', {}, cfg, [{ json: { statusCode: 404, data: '' } }]), /no responde/);
 });
 
-test('Vigilante: revisa el sitio de Cloudflare, o el de N8N_SITE_URL al construir', () => {
-  const site = (env) => {
+test('Los flujos que nombran el sitio usan el de Cloudflare, o el de N8N_SITE_URL al construir', () => {
+  const site = (file, env) => {
     const r = spawnSync(process.execPath, ['--input-type=module', '-e',
-      "const m = await import(process.argv[1]); const w = m.WORKFLOWS['enso-n8n-vigilante.json']; console.log(w.nodes.find((n) => n.name === 'Configuración').parameters.assignments.assignments.find((a) => a.name === 'site').value);",
-      new URL('../build.mjs', import.meta.url).href], { env: { ...process.env, ...env }, encoding: 'utf8' });
+      "const m = await import(process.argv[1]); const w = m.WORKFLOWS[process.argv[2]]; console.log(w.nodes.find((n) => n.name === 'Configuración').parameters.assignments.assignments.find((a) => a.name === 'site').value);",
+      new URL('../build.mjs', import.meta.url).href, file], { env: { ...process.env, ...env }, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     return r.stdout.trim();
   };
-  assert.equal(site({ N8N_SITE_URL: '' }), 'https://enso-peru.pages.dev/');
-  assert.equal(site({ N8N_SITE_URL: 'https://enso.example.pe/' }), 'https://enso.example.pe/');
+  // El de confirmación tenía la dirección escrita: con otro dominio, sus enlaces llevaban al sitio viejo.
+  for (const f of ['enso-n8n-vigilante.json', 'enso-n8n-boletin.json', 'enso-n8n-boletin-confirmar.json']) {
+    assert.equal(site(f, { N8N_SITE_URL: '' }), 'https://enso-peru.pages.dev/', f);
+    assert.equal(site(f, { N8N_SITE_URL: 'https://enso.example.pe/' }), 'https://enso.example.pe/', f);
+  }
 });
 
 test('Extractor: valida el pedido y convierte la respuesta de OpenAI', async () => {

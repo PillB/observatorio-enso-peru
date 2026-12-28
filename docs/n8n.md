@@ -22,7 +22,7 @@ Hay seis flujos, en `n8n/dist/`:
 | `enso-n8n-vigilante.json` | Cada 6 horas, revisar que el sitio publicado esté al día (`data/manifest.json`, `generatedAt` de menos de 30 h); si no, la ejecución falla y avisa | Ninguna |
 | `enso-n8n-extractor.json` | Respaldo con OpenAI para leer los informes del ENFEN cuando su formato cambia: el pipeline lo llama por un webhook con token y recibe una propuesta en JSON para revisión | OpenAI del colega y un token propio |
 | `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): al momento si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
-| `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación) | Gmail (OAuth2); «Header Auth» con el secreto compartido |
+| `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación). Recibe la dirección, el tipo de correo y la clave del enlace; el texto está en el flujo | Gmail (OAuth2); «Header Auth» con el secreto compartido |
 
 Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n8n.yml`).
 

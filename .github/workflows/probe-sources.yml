@@ -30,8 +30,7 @@ on:
       - '.github/workflows/probe-sources.yml'
 
 permissions:
-  contents: write
-  issues: write  # el issue del registro que no pasa las pruebas
+  contents: read
 
 concurrency:
   group: probe-sources-${{ github.ref }}
@@ -41,15 +40,18 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
+      issues: write  # el issue del registro que no pasa las pruebas
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: python/requirements*.txt
       - run: pip install -r python/requirements-dev.txt
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '22'
       - name: Peru relay index (optional)
@@ -211,7 +213,7 @@ jobs:
       # Solo en main: es el registro que leen el recolector del Perú y n8n.
       - name: Open an issue when the new registry fails the tests
         if: always() && (steps.gate.outcome == 'failure' || steps.commit.outputs.gate == 'failure') && github.ref_name == (github.event.repository.default_branch || 'main')
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           PR_BRANCH: ${{ steps.commit.outputs.pr }}
         with:
@@ -231,7 +233,7 @@ jobs:
             else await github.rest.issues.create({ ...context.repo, title, body, labels: ['incidente-datos'] });
       - name: Close the registry issue after a registry that passes
         if: success() && steps.gate.outcome == 'success' && github.ref_name == (github.event.repository.default_branch || 'main')
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           PR_BRANCH: ${{ steps.commit.outputs.pr }}
         with:
@@ -246,7 +248,7 @@ jobs:
       # el enlace. Se cierra al fusionarlo o cuando una corrida que pasa las pruebas vuelve a escribir en main.
       - name: Ask for the pull request when main did not take the push
         if: always() && (steps.commit.outcome == 'success' || steps.commit.outputs.pr != '') && github.ref_name == (github.event.repository.default_branch || 'main')
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         env:
           PR_BRANCH: ${{ steps.commit.outputs.pr }}
           GATE: ${{ steps.commit.outputs.gate }}
@@ -262,9 +264,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name != 'push'
+    permissions:
+      contents: read
+      issues: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -281,7 +286,7 @@ jobs:
           exit "$rc"
       - name: Open or update the broken-links issue
         if: always() && steps.links.outputs.rc == '1' && github.ref_name == (github.event.repository.default_branch || 'main')
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const fs = require('fs');
@@ -294,7 +299,7 @@ jobs:
             else await github.rest.issues.create({ ...context.repo, title: '[datos] Enlaces rotos en las fuentes', body, labels: ['incidente-datos'] });
       - name: Close the broken-links issue
         if: success() && github.ref_name == (github.event.repository.default_branch || 'main')
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             // Cerrar solo con evidencia: cada enlace que el issue reportó como ROTO tiene que no figurar como

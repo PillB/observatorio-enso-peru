@@ -28,6 +28,10 @@ class Statement {
 
   async all() {
     this.db.trips += 1;
+    return this._rows();
+  }
+
+  _rows() {
     return { results: this._stmt().all(...this.args).map((r) => ({ ...r })), success: true };
   }
 
@@ -56,7 +60,8 @@ export class FakeD1 {
     this.trips += 1;
     this.sqlite.exec('BEGIN');
     try {
-      const out = stmts.map((s) => s._run());
+      // Como D1: un SELECT dentro de un lote devuelve sus filas.
+      const out = stmts.map((s) => (/^\s*SELECT/i.test(s.sql) ? s._rows() : s._run()));
       this.sqlite.exec('COMMIT');
       return out;
     } catch (e) {

@@ -20,8 +20,19 @@ function joinPlaces(a = {}, b = {}) {
   return { ...a, places: [...(a?.places || []), ...(b?.places || []).filter((p) => !seen.has(p.code) && seen.add(p.code))] };
 }
 
-/** La vigencia que termina más tarde: si el SENAMHI alarga un aviso, el mensaje viejo no lo da por terminado. */
-const longest = (a, b) => (!a || Date.parse(b?.until) > Date.parse(a.until) ? b || a : a);
+/** De quién son los datos de un aviso que llega por varias vías: de la lista del SENAMHI, si está; si no, de un mensaje del
+ * SENAMHI, y después de quien lo difunda. La misma regla que ``boletin.precedence`` (python/enso/boletin.py). */
+const precedence = (a) => (a.source === 'news-senamhi-avisos' ? 2 : Number(a.institution === 'SENAMHI'));
+
+/** La vigencia de un aviso que llega por varias vías: la de la lista del SENAMHI (``main``), si está. Si no, la que termina más
+ * tarde: si el SENAMHI alarga un aviso, el mensaje viejo no lo da por terminado. */
+function validOf(main, copy) {
+  if (main.valid && precedence(main) === 2) return main.valid;
+  return Date.parse(copy.valid?.until) > Date.parse(main.valid?.until) ? { ...main.valid, until: copy.valid.until } : main.valid || copy.valid;
+}
+
+/** Las otras instituciones que difundieron un aviso, sin repetir. */
+const others = (names, main) => [...new Set(names)].filter((i) => i !== main);
 
 /** Un aviso una sola vez: la publicación del SENAMHI (o la primera), con ``alsoBy`` = las otras instituciones que lo
  * difundieron. Sin número de aviso, cada publicación queda como está. */
@@ -29,11 +40,11 @@ export function mergeCopies(list) {
   const out = [], byKey = new Map();
   for (const a of list) {
     const k = avisoKey(a), first = k && byKey.get(k);
-    if (!first) { const x = { ...a, alsoBy: [] }; out.push(x); if (k) byKey.set(k, x); continue; }
-    const keepNew = a.institution === 'SENAMHI' && first.institution !== 'SENAMHI';
+    if (!first) { const x = { ...a, alsoBy: others((a.copies || []).map((c) => c.institution), a.institution) }; out.push(x); if (k) byKey.set(k, x); continue; }
+    const keepNew = precedence(a) > precedence(first);
     const [main, copy] = keepNew ? [a, first] : [first, a];
-    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo), valid: longest(main.valid, copy.valid),
-      alsoBy: [...new Set([...first.alsoBy, copy.institution])].filter((i) => i !== main.institution) });
+    Object.assign(first, { ...main, geo: joinPlaces(main.geo, copy.geo), valid: validOf(main, copy),
+      alsoBy: others([...first.alsoBy, ...(a.copies || []).map((c) => c.institution), copy.institution], main.institution) });
   }
   return out;
 }

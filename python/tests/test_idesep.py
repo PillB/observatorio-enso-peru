@@ -330,15 +330,15 @@ def test_bulletin_ranks_each_department_by_its_zones_and_names_the_top_provinces
     (ev,) = evs
     assert ev["deps"] == ["12", "20"]  # Lima (del texto) no: no está en sus zonas
     assert ev["depRanks"] == {"12": 1, "20": 3}
-    _check_segments(evs)
+    _check_segments(evs, now)
     # Pasado el día de las zonas, el aviso vuelve a pintarse con su propio nivel en los lugares de su texto.
     evs2, _, _ = events(feed, datetime(2026, 12, 19, 12, tzinfo=timezone.utc))
     assert evs2[0]["deps"] == ["15"]
     assert evs2[0]["depRanks"] == {}
 
 
-def _check_segments(evs: list[dict]) -> None:
-    rows = {r["code"]: r for r in segments(evs, [], None)}
+def _check_segments(evs: list[dict], now: datetime) -> None:
+    rows = {r["code"]: r for r in segments(evs, [], None, now)}
     assert rows["20"]["rank"] == 3 and rows["12"]["rank"] == 1 and rows["15"]["rank"] == -1
     assert rows["12"]["places"] == ["Huancayo", "Concepción"]
     assert rows["20"]["places"] == ["Piura"]
@@ -354,17 +354,21 @@ def _two_day_aviso() -> dict:
                 {"from": "2026-12-19T05:00:00Z", "until": "2026-12-20T04:59:59Z", "levels": {"3": ["140101"], "1": ["200101"]}}]}}
 
 
+def _rows_at(feed: dict, now: datetime) -> list[dict]:
+    return segments(events(feed, now)[0], [], None, now)
+
+
 def test_bulletin_paints_todays_level_and_carries_a_higher_one_coming_later():
     feed = {"groups": [{"id": "alertas", "items": [_two_day_aviso()]}]}
     # Un segundo antes de la medianoche de Lima del 18 al 19: aún es el 18.
-    rows = {r["code"]: r for r in segments(events(feed, datetime(2026, 12, 19, 4, 59, 58, tzinfo=timezone.utc))[0], [], None)}
+    rows = {r["code"]: r for r in _rows_at(feed, datetime(2026, 12, 19, 4, 59, 58, tzinfo=timezone.utc))}
     lam, piu = rows["14"], rows["20"]
     assert (lam["rank"], lam["now"], lam["rankLater"], lam["labelLater"]) == (2, True, 3, "Rojo")
     assert lam["places"] == ["Chiclayo"]  # la provincia naranja hoy; Ferreñafe solo es amarilla
     # Piura: nada hoy, amarillo mañana: próximo, desde el inicio de su día en las zonas (no el del aviso, ya vigente).
     assert (piu["rank"], piu["now"], piu["rankLater"], piu["since"]) == (1, False, 0, "2026-12-19T05:00:00+00:00")
     # Al empezar el 19 Lambayeque ya es rojo, sin «luego».
-    rows = {r["code"]: r for r in segments(events(feed, datetime(2026, 12, 19, 5, tzinfo=timezone.utc))[0], [], None)}
+    rows = {r["code"]: r for r in _rows_at(feed, datetime(2026, 12, 19, 5, tzinfo=timezone.utc))}
     assert (rows["14"]["rank"], rows["14"]["now"], rows["14"]["rankLater"]) == (3, True, 0)
     assert (rows["20"]["rank"], rows["20"]["now"]) == (1, True)
 
@@ -372,7 +376,7 @@ def test_bulletin_paints_todays_level_and_carries_a_higher_one_coming_later():
 
 def test_bulletin_email_says_luego_and_marks_the_tile():
     feed = {"groups": [{"id": "alertas", "items": [_two_day_aviso()]}]}
-    segs = segments(events(feed, datetime(2026, 12, 18, 20, tzinfo=timezone.utc))[0], [], None)
+    segs = _rows_at(feed, datetime(2026, 12, 18, 20, tzinfo=timezone.utc))
     for i, r in enumerate(segs, 1):
         r["position"] = i
     tiles = tile_map(segs)

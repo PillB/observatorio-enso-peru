@@ -465,7 +465,7 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   el ZIP de los tres escenarios más recientes, que la actualización diaria
   usa si el SIGRID no le responde. Un kit anterior no los trae y no pasa
   nada más. Desde el kit 4, el equipo baja también la página y el PDF de las
-  publicaciones recientes del COEN (grupo `coen-docs`, los avisos primero, hasta 40
+  publicaciones recientes del COEN (grupo `coen-docs`, los avisos primero, hasta 80
   por noche): el portal del INDECI no responde fuera del Perú desde el 21-12-2026.
   Un PDF que la copia publicada ya tiene desde hace menos de 60 horas no se vuelve a
   bajar: se conserva. Su feed de reportes solo guarda las últimas publicaciones, unas

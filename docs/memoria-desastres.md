@@ -897,7 +897,7 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   publica la serie, debe reemplazarla.
 - **Cuadros del COEN que no se entienden.** 103 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
   `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
-  equivocada (T80 en [TRADEOFFS.md](TRADEOFFS.md)). 54 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
+  equivocada (T150 en [TRADEOFFS.md](TRADEOFFS.md)). 54 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
   un tercio son fichas rápidas con «SI/NO» y cantidades, que no son un cuadro.
 - **Reportes del COEN en la fila de otra emergencia.** Un reporte que se une por lugar y fecha puede ser de otro evento del mismo
   distrito en esos días. En Tambo (La Mar, Ayacucho) hubo un incendio el 11 de octubre de 2026 en Santanhuaylla y otro el 13 en

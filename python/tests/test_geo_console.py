@@ -94,7 +94,8 @@ def console(request):
     if not (site / "data" / "geo" / "items.json").exists():
         pytest.fail(f"{site}/data/geo/items.json no existe: genere la publicación antes")
     node = _need_node()
-    users = {"revisor01": {"hash": geo_users.hash_password("clave-revisor-1"), "role": "tester"}}
+    users = {"revisor01": {"hash": geo_users.hash_password("clave-revisor-1"), "role": "tester"},
+             "pablo": {"hash": geo_users.hash_password("clave-admin-123"), "role": "admin"}}
     port = _free_port()
     proc = subprocess.Popen([node, str(JS / "dev-server.mjs"), "--site", str(site), "--port", str(port)],
                             env=dict(os.environ, GEO_USERS=json.dumps(users)), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -139,7 +140,7 @@ def test_reviewer_logs_in_corrects_a_place_and_sees_the_history(console, browser
         expect(page.get_by_text("revisor01")).to_be_visible()
         expect(page.get_by_role("tab", name=re.compile("Por revisar"))).to_have_attribute("aria-selected", "true")
         page.get_by_role("tab", name=re.compile("^Todas")).click()
-        first = page.locator(".gc-item").first
+        first = page.locator(".gc-item", has=page.get_by_role("button", name="Corregir…")).first  # no un aviso oficial
         expect(first).to_be_visible()
         title = first.locator("h2").inner_text()
         first.get_by_role("button", name="Corregir…").click()
@@ -214,7 +215,8 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
         page.get_by_role("button", name="Ingresar").click()
         page.get_by_role("tab", name=re.compile("^Todas")).click()
         # Una nota que la otra prueba no corrigió.
-        card = page.locator(".gc-item", has_not=page.locator(".gc-fix")).first
+        card = page.locator(".gc-item", has_not=page.locator(".gc-fix")).filter(
+            has=page.get_by_role("button", name="No es del Perú")).first
         title = card.locator("h2").inner_text()
         card.get_by_role("button", name="No es del Perú").click()
         card = page.locator(".gc-item", has_text=title).first
@@ -224,5 +226,200 @@ def test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once(console
         item = sent[0]["item"]
         hist = page.request.get(console + f"api/geo/corrections?item={item}").json()
         assert len(hist["corrections"]) == 1, hist
+    finally:
+        ctx.close()
+
+
+def _show(page, card, titulo):
+    """Busca la nota por su título, como una persona: en la publicación hay miles. Si varias lo tienen, pide más hasta verla."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    query = page.locator("#q")
+    cards = page.locator(".gc-item")
+    if query.input_value() != titulo:
+        # El filtro se aplica tras 150 ms y rehace la lista. Esperar que salga una tarjeta
+        # de la vista anterior; las coincidencias también pueden venir del medio o del
+        # lugar, y el buscador ignora los acentos. No usar wait_for_function (CSP).
+        cards.first.evaluate("(el) => el.setAttribute('data-test-before-search', '')")
+        query.fill(titulo)
+        expect(page.locator("[data-test-before-search]")).to_have_count(0)
+    more = page.get_by_role("button", name=re.compile("más"))
+    while not card.count() and more.is_visible():
+        count = cards.count()
+        more.click()
+        assert cards.count() > count, "Ver más no agregó notas"
+    expect(card).to_be_visible()
+
+
+@pytest.mark.browser
+def test_show_more_adds_cards_without_redrawing_the_ones_already_there(console, browser):
+    """Con miles de notas, rehacer toda la lista en cada toque congeló la página 30 segundos y detuvo una publicación."""
+    pytest.importorskip("playwright.sync_api")
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        page.locator(".gc-item").first.wait_for()
+        total = len(page.request.get(console + "data/geo/items.json").json()["items"])
+        if total <= 50:
+            pytest.skip("esta publicación trae 50 notas o menos")
+        page.evaluate("document.querySelector('.gc-item').marca = 1")
+        page.get_by_role("button", name="Ver más").click()
+        assert page.locator(".gc-item").count() == min(total, 100)
+        assert page.evaluate("document.querySelector('.gc-item').marca") == 1
+        assert page.locator("#list-info").inner_text() == f"{min(total, 100)} de {total} notas"
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_search_finds_the_official_warning_in_a_large_history(console, browser):
+    """Historial sintético: títulos con/sin tilde, coincidencias por medio y un aviso al final."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    title = "Aviso hidrológico en Áncash"
+    items = [{"id": f"{i:016x}", "title": f"Nota {i}", "region": "peru", "demo": True} for i in range(2500)]
+    for item in items[:51]:
+        item["title"] = "Aviso hidrologico en Ancash"
+    items[51]["outlet"] = title
+    items[-1].update(title=title, official=True)
+    target = items[-1]["id"]
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.route("**/data/geo/items.json", lambda r: r.fulfill(json={"items": items}))
+        page.route("**/api/geo/corrections*", lambda r: r.fulfill(json={"corrections": []}))
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        card = page.locator(f'.gc-item[data-id="{target}"]')
+        _show(page, card, title)
+        expect(page.locator(".gc-item")).to_have_count(53)
+        expect(page.locator("#list-info")).to_have_text("53 de 53 notas")
+        expect(page.get_by_role("button", name="Ver más")).to_be_hidden()
+        assert card.get_by_role("button").all_inner_texts() == ["Historial"]
+    finally:
+        ctx.close()
+
+
+def _official_console_item(ids, items):
+    """El índice de protección puede incluir avisos fuera de la lista visible."""
+    protected = set(ids)
+    for item in items:
+        if item["id"] in protected and item.get("official"):
+            return item["id"], item["title"]
+    pytest.fail("La publicación no tiene un aviso oficial en común entre official.json e items.json")
+
+
+def test_official_console_item_uses_the_intersection():
+    ids = ["solo-en-el-indice", "sin-marca-oficial", "aviso-visible"]
+    items = [{"id": "sin-marca-oficial", "title": "Otra nota"},
+             {"id": "solo-en-la-lista", "title": "Otro aviso", "official": True},
+             {"id": "aviso-visible", "title": "Aviso de prueba", "official": True}]
+    assert _official_console_item(ids, items) == ("aviso-visible", "Aviso de prueba")
+    with pytest.raises(pytest.fail.Exception, match="no tiene un aviso oficial en común"):
+        _official_console_item(ids[:-1], items)
+
+
+@pytest.mark.browser
+def test_only_the_admin_gets_buttons_on_an_official_warning(console, browser):
+    """Una cuenta revisora ve el aviso oficial y por qué no puede tocarlo; no le quedan pendientes que no puede resolver.
+    Si manda la corrección por fuera de la página, la API la rechaza. La cuenta que administra sí tiene los botones."""
+    pw = pytest.importorskip("playwright.sync_api")
+    expect = pw.expect
+
+    def enter(user, password):
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+        page = ctx.new_page()
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill(user)
+        page.get_by_label("Contraseña").fill(password)
+        page.get_by_role("button", name="Ingresar").click()
+        page.get_by_role("tab", name=re.compile("^Todas")).click()
+        return ctx, page
+
+    ctx, page = enter("revisor01", "clave-revisor-1")
+    try:
+        ids = page.request.get(console + "data/geo/official.json").json()["ids"]
+        items = page.request.get(console + "data/geo/items.json").json()["items"]
+        item_id, titulo = _official_console_item(ids, items)
+        card = page.locator(f'.gc-item[data-id="{item_id}"]')
+        _show(page, card, titulo)
+        expect(card).to_contain_text("solo la cuenta que administra")
+        assert card.get_by_role("button").all_inner_texts() == ["Historial"]
+        sent = page.evaluate("""(item) => fetch('/api/geo/corrections', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item, action: 'none', expectedRev: 0 }) }).then((r) => r.status)""", item_id)
+        assert sent == 403
+        page.locator("#q").fill("")
+        page.wait_for_timeout(400)                      # la búsqueda espera 150 ms a que se deje de escribir
+        page.get_by_role("tab", name=re.compile("Por revisar")).click()
+        assert page.locator(".gc-item", has_text="solo la cuenta que administra").count() == 0
+    finally:
+        ctx.close()
+    ctx, page = enter("pablo", "clave-admin-123")
+    try:
+        card = page.locator(f'.gc-item[data-id="{item_id}"]')
+        _show(page, card, titulo)
+        expect(card.get_by_role("button", name="Corregir…")).to_be_visible()
+        card.get_by_role("button", name="Nacional / sin lugar").click()
+        expect(card.locator(".gc-fix")).to_contain_text("Se aplicará en la próxima actualización")
+        # Una corrección vieja de una cuenta revisora sobre un aviso: no se aplica, se dice, y le queda pendiente a ella.
+        def reviewers(route):
+            got = route.fetch().json()
+            for c in got["corrections"]:
+                c.update(username="revisor01", admin=False)
+            route.fulfill(json=got)
+
+        page.route("**/api/geo/corrections*", reviewers)
+        page.reload()
+        expect(page.get_by_role("tab", name=re.compile("Por revisar"))).to_have_attribute("aria-selected", "true")
+        expect(page.locator(".gc-item").first).to_be_visible()
+        _show(page, card, titulo)
+        expect(card.locator(".gc-fix")).to_contain_text("No se aplica")
+        expect(card.get_by_role("button", name="Deshacer corrección")).to_be_visible()
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_review_pagination_keeps_every_pending_item_after_corrections(console, browser):
+    """Las correcciones cambian la lista de pendientes mientras las tarjetas siguen ahí para deshacerlas."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    items = [{"id": f"{i:016x}", "title": f"Nota {i}", "region": "peru", "demo": True} for i in range(1, 104)]
+
+    def corrections(route):
+        if route.request.method == "GET":
+            return route.fulfill(json={"corrections": []})
+        return route.fulfill(json={**route.request.post_data_json, "rev": 1, "username": "demo"})
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.route("**/data/geo/items.json", lambda r: r.fulfill(json={"items": items}))
+        page.route("**/api/geo/corrections*", corrections)
+        page.goto(console + "admin/")
+        page.get_by_label("Usuario").fill("revisor01")
+        page.get_by_label("Contraseña").fill("clave-revisor-1")
+        page.get_by_role("button", name="Ingresar").click()
+        cards = page.locator(".gc-item")
+        expect(cards).to_have_count(50)
+        for i in (0, 49):
+            cards.nth(i).get_by_role("button", name="No es del Perú").click()
+            expect(cards.nth(i).locator(".gc-fix")).to_be_visible()
+        more = page.get_by_role("button", name="Ver más")
+        more.click()
+        expect(cards.locator("h2")).to_have_text([it["title"] for it in items[:100]])
+        expect(page.locator("#list-info")).to_have_text("98 de 101 notas")
+        cards.first.get_by_role("button", name="Deshacer corrección").click()
+        expect(page.locator("#list-info")).to_have_text("99 de 102 notas")
+        more.click()
+        expect(cards.locator("h2")).to_have_text([it["title"] for it in items])
+        expect(page.locator("#list-info")).to_have_text("102 de 102 notas")
+        expect(more).to_be_hidden()
     finally:
         ctx.close()

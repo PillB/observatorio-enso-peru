@@ -12,7 +12,7 @@ const LEVEL = { departamento: 'departamento', provincia: 'provincia', distrito: 
 const ACTION = { set: 'corregida', confirm: 'confirmada', none: 'sin lugar / nacional', foreign: 'no es del Perú', clear: 'corrección deshecha' };
 
 const $ = (id) => document.getElementById(id);
-const state = { me: null, items: [], gaz: null, latest: new Map(), tab: 'review', shown: PAGE, q: '', dep: '' };
+const state = { me: null, items: [], gaz: null, latest: new Map(), tab: 'review', q: '', dep: '' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -88,13 +88,20 @@ function fillNames() {
 // --- Estado de cada nota -------------------------------------------------------------
 
 const latestFix = (it) => state.latest.get(it.id);
-const isFixed = (it) => {
+const hasFix = (it) => {
   const c = latestFix(it);
   return Boolean(c && c.action !== 'clear');
 };
 
+/** Una corrección de una cuenta revisora sobre un aviso oficial: está guardada, pero el sitio no la aplica. La lista
+ * dice de quién es cada una (``admin``); la que se acaba de guardar en esta página no, y sobre un aviso solo pudo ser de quien administra. */
+const heldFix = (it) => Boolean(it.official) && hasFix(it) && latestFix(it).admin === false;
+
+/** Nada que revisar para esta cuenta: ya está corregida o es un aviso oficial que no puede cambiar. */
+const settled = (it) => hasFix(it) || locked(it);
+
 function needsReview(it) {
-  if (isFixed(it)) return false;
+  if (settled(it)) return false;
   const g = it.geo;
   if (!g) return it.region === 'peru';
   if (g.review) return false;
@@ -104,6 +111,9 @@ function needsReview(it) {
   if (!(g.places || []).length) return g.scope !== 'nacional' && it.relevance === 'impacto';
   return (g.confidence ?? 1) < REVIEW_BELOW || (g.places || []).some((p) => p.method === 'medio');
 }
+
+/** Lo pendiente de esta cuenta. Una corrección retenida solo la resuelve quien administra. */
+const toReview = (it) => (heldFix(it) && !locked(it)) || needsReview(it);
 
 function matches(it) {
   const g = it.geo || {};
@@ -116,7 +126,7 @@ function matches(it) {
 }
 
 function visible() {
-  const base = state.tab === 'review' ? state.items.filter(needsReview) : state.tab === 'done' ? state.items.filter((it) => latestFix(it)) : state.items;
+  const base = state.tab === 'review' ? state.items.filter(toReview) : state.tab === 'done' ? state.items.filter((it) => latestFix(it)) : state.items;
   return base.filter(matches);
 }
 
@@ -130,14 +140,22 @@ function placeChip(p, cls = '') {
     p.evidence ? h('small', {}, `«${p.evidence}»${p.rule ? ` (${p.rule})` : ''}`) : null);
 }
 
+/** Qué pasa en el sitio con la corrección vigente de una nota. */
+function fixState(it, c) {
+  if (heldFix(it)) return { text: 'No se aplica: en un aviso oficial solo vale lo que corrige la cuenta que administra.' };
+  const review = it.geo && it.geo.review;
+  const applied = c.action === 'clear' ? !review : Boolean(review && review.rev === c.rev);
+  return { applied, text: applied ? 'Ya aplicada en el sitio.' : 'Se aplicará en la próxima actualización del sitio.' };
+}
+
 function fixBanner(it) {
   const c = latestFix(it);
   if (!c) return null;
-  const applied = c.action === 'clear' ? !(it.geo && it.geo.review) : Boolean(it.geo && it.geo.review && it.geo.review.rev === c.rev);
+  const { applied, text } = fixState(it, c);
   const what = c.action === 'set' ? `: ${c.places.map(placeName).join('; ')}` : '';
   return h('p', { class: `gc-fix ${applied ? '' : 'pending'}` },
     `${c.action === 'clear' ? 'Corrección deshecha' : `Marcada como ${ACTION[c.action]}`}${what} por ${c.username}, ${fmt(c.at)}. `,
-    applied ? 'Ya aplicada en el sitio.' : 'Se aplicará en la próxima actualización del sitio.',
+    text,
     c.note ? h('span', { class: 'muted' }, ` Nota: ${c.note}`) : null);
 }
 
@@ -150,13 +168,32 @@ function fmt(iso) {
   }
 }
 
+/** Un aviso oficial solo lo corrige la cuenta que administra (la API también lo rechaza). */
+const locked = (it) => Boolean(it.official) && state.me.role !== 'admin';
+
+function actions(it, li) {
+  const btn = (label, onclick) => h('button', { type: 'button', class: 'btn btn-small', onclick }, label);
+  const past = btn('Historial', () => history(it, li));
+  if (locked(it)) {
+    return h('div', { class: 'gc-actions' },
+      h('p', { class: 'muted' }, 'Aviso o boletín oficial: solo la cuenta que administra puede cambiar su lugar. Si está mal, avísele.'), past);
+  }
+  const seen = ((it.geo || {}).places || []).map((p) => p.code);
+  return h('div', { class: 'gc-actions' },
+    seen.length ? btn('Confirmar', () => save(it, { action: 'confirm', places: seen }, li)) : null,
+    btn('Corregir…', () => openEditor(it, li)),
+    btn('Nacional / sin lugar', () => save(it, { action: 'none' }, li)),
+    btn('No es del Perú', () => save(it, { action: 'foreign' }, li)),
+    hasFix(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
+    past);
+}
+
 function itemCard(it) {
   const g = it.geo || {};
   const li = h('li', { class: 'gc-item', 'data-id': it.id });
   const places = (g.places || []).map((p) => placeChip(p));
   const sugg = (g.suggested || []).map((p) => placeChip(p, 'sugg'));
   const scope = !places.length ? (g.country === 'PE' ? (g.scope === 'nacional' ? 'Alcance nacional (sin lugar específico)' : 'Sin lugar identificado') : g.scope === 'internacional' ? 'Fuera del Perú' : 'Sin lugar identificado') : null;
-  const btn = (label, onclick, extra = {}) => h('button', { type: 'button', class: 'btn btn-small', onclick, ...extra }, label);
   li.append(...[
     h('div', { class: 'gc-meta' }, [it.outlet, fmt(it.published), it.kind].filter(Boolean).join(' · ')),
     h('h2', {}, it.link ? h('a', { href: it.link, target: '_blank', rel: 'noopener noreferrer' }, it.title) : it.title),
@@ -164,22 +201,33 @@ function itemCard(it) {
     h('div', { class: 'gc-places' }, h('span', { class: 'gc-label' }, 'Ubicación'), places.length ? places : h('span', { class: 'muted' }, scope)),
     sugg.length ? h('div', { class: 'gc-places' }, h('span', { class: 'gc-label' }, 'Sugerido'), sugg) : null,
     fixBanner(it),
-    h('div', { class: 'gc-actions' },
-      places.length ? btn('Confirmar', () => save(it, { action: 'confirm', places: (g.places || []).map((p) => p.code) }, li)) : null,
-      btn('Corregir…', () => openEditor(it, li)),
-      btn('Nacional / sin lugar', () => save(it, { action: 'none' }, li)),
-      btn('No es del Perú', () => save(it, { action: 'foreign' }, li)),
-      isFixed(it) ? btn('Deshacer corrección', () => save(it, { action: 'clear' }, li)) : null,
-      btn('Historial', () => history(it, li))),
+    actions(it, li),
   ].filter(Boolean));
   return li;
 }
 
-function render() {
+/** Al corregir, la tarjeta sigue en pantalla para poder deshacer, aunque ya no esté pendiente.
+ * Para paginar cuentan solo las notas de esta vista que todavía no tienen tarjeta. */
+function updatePage(limit) {
   const all = visible();
-  $('count-review').textContent = `(${state.items.filter(needsReview).length})`;
+  const list = $('list');
+  const displayed = new Set(Array.from(list.children, (li) => li.dataset.id));
+  const missing = all.filter((it) => !displayed.has(it.id));
+  const next = missing.slice(0, limit);
+  if (next.length) list.append(...next.map(itemCard));
+  const shown = all.length - missing.length + next.length;
+  $('list-info').textContent = all.length ? `${shown} de ${all.length} notas` : 'No hay notas en esta vista.';
+  $('more').hidden = shown === all.length;
+}
+
+function updateCounts() {
+  $('count-review').textContent = `(${state.items.filter(toReview).length})`;
   $('count-all').textContent = `(${state.items.length})`;
   $('count-done').textContent = `(${state.items.filter((it) => latestFix(it)).length})`;
+}
+
+function render() {
+  updateCounts();
   const audit = state.tab === 'audit';
   $('list').hidden = audit;
   $('filters').hidden = audit;
@@ -190,9 +238,8 @@ function render() {
     loadAudit();
     return;
   }
-  $('list-info').textContent = all.length ? `${Math.min(all.length, state.shown)} de ${all.length} notas` : 'No hay notas en esta vista.';
-  $('list').replaceChildren(...all.slice(0, state.shown).map(itemCard));
-  $('more').hidden = all.length <= state.shown;
+  $('list').replaceChildren();
+  updatePage(PAGE);
 }
 
 // --- Acciones ------------------------------------------------------------------------
@@ -200,6 +247,12 @@ function render() {
 function snapshot(it) {
   const g = it.geo || {};
   return { places: (g.places || []).map((p) => ({ code: p.code, method: p.method, confidence: p.confidence })), scope: g.scope || null, country: g.country || null };
+}
+
+function refreshCard(it, li) {
+  li.replaceWith(itemCard(it));
+  updateCounts();
+  if (state.tab !== 'audit') updatePage(0);
 }
 
 async function save(it, change, li) {
@@ -211,9 +264,7 @@ async function save(it, change, li) {
     const res = await postOnceMore(() => api('corrections', { method: 'POST', body }));
     state.latest.set(it.id, { ...res, item: it.id });
     say(`Guardado: «${it.title.slice(0, 60)}» ${ACTION[res.action]}.`);
-    li.replaceWith(itemCard(it));
-    $('count-review').textContent = `(${state.items.filter(needsReview).length})`;
-    $('count-done').textContent = `(${state.items.filter((x) => latestFix(x)).length})`;
+    refreshCard(it, li);
   } catch (e) {
     if (e.status === 401) return showLogin('Su sesión venció. Vuelva a ingresar.');
     say(e.message);
@@ -225,7 +276,7 @@ async function save(it, change, li) {
         if (cur) state.latest.set(it.id, cur);
         else if (e.data && 'current' in e.data) state.latest.delete(it.id);
         else await loadLatest();
-        li.replaceWith(itemCard(it));
+        refreshCard(it, li);
         return null;
       } catch { /* abajo */ }
     }
@@ -319,7 +370,7 @@ async function loadLatest() {
 
 /** Lo que veía la persona anterior no pasa a la siguiente que ingrese en esta pestaña (pestaña, filtros, registro). */
 function resetView() {
-  Object.assign(state, { tab: 'review', shown: PAGE, q: '', dep: '', latest: new Map() });
+  Object.assign(state, { tab: 'review', q: '', dep: '', latest: new Map() });
   $('q').value = '';
   $('dep-filter').value = '';
   $('list').replaceChildren();
@@ -398,7 +449,6 @@ $('logout').addEventListener('click', async () => {
 
 document.querySelectorAll('.gc-tabs [role=tab]').forEach((b) => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
-  state.shown = PAGE;
   document.querySelectorAll('.gc-tabs [role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
   render();
 }));
@@ -408,18 +458,13 @@ $('q').addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(() => {
     state.q = $('q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    state.shown = PAGE;
     render();
   }, 150);
 });
 $('dep-filter').addEventListener('change', () => {
   state.dep = $('dep-filter').value;
-  state.shown = PAGE;
   render();
 });
-$('more').addEventListener('click', () => {
-  state.shown += PAGE;
-  render();
-});
+$('more').addEventListener('click', () => updatePage(PAGE));
 
 boot();

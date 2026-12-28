@@ -36,8 +36,40 @@ Código:
 
 Un aviso del SENAMHI por zonas (nivel 2, 3 y 4 el mismo día, leído del GeoServer del SENAMHI) da a cada departamento
 el nivel más alto que le toca en el mapa del día, no el nivel del aviso: la misma regla del mapa de alertas
-([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`). Un mismo aviso del
-SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»). El mapa de alertas del sitio cuenta los
+([mapa-alertas](mapa-alertas.md#zonas-por-distrito-un-aviso-varios-niveles), `zonas.active_levels`).
+
+**El nivel es del lugar y del día, en todas las partes del boletín.** `enso/plazos.py` parte cada aviso en tramos (desde,
+hasta, nivel) por departamento. De esos tramos salen el color, la lista de avisos de cada departamento con el nivel que
+cada uno tiene allí (`eventRanks`), «hasta cuándo» (el fin de **ese** nivel **allí**, no el del aviso) y los cuatro plazos
+de «Cuándo». Si uno de los avisos que dan el nivel no dice cuándo termina, no se escribe ninguna fecha. Un aviso baja de
+nivel cuando termina el día en que sus mapas lo tenían más alto; si la institución dice «rojo» y sus mapas no lo dan
+ningún día, queda la palabra de la institución. Un aviso vigente cuyos días de mapa ya terminaron todos no da nivel a
+ningún departamento (sale «sin nivel», no verde).
+
+**Los momentos.** El SENAMHI cambia los niveles a las 00:00 y la actualización de la noche corre a las 23:37. La edición trae
+hechos los cambios de las 72 horas siguientes (`moments`: niveles, contadores, plazos, frase, «qué se viene» y texto para
+compartir, solo con lo que cambia) y la página usa el último que ya pasó (`alMomento`, `boletin.js`), también con la
+pestaña abierta. El encabezado dice desde qué hora son los niveles. No se agrega nada que las fuentes no hayan dicho en el
+corte. Un departamento cuyo último aviso vence sin que haya una edición nueva no pasa a verde: conserva lo último,
+atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actualización»). Los correos no usan los
+momentos: llevan los niveles del corte de su edición.
+
+**Los textos.** Una frase que nombra un aviso con su nivel dice solo los departamentos que lo tienen, con el día en que
+termina en cada uno (`where_when`): «Nuevo aviso rojo del SENAMHI: lluvias intensas en Cajamarca y La Libertad, hasta jue 24
+dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59; en Piura y Tumbes, hasta sáb 26 dic, 23:59». Antes nombraba los tres
+primeros departamentos del aviso por orden, que podían estar en amarillo, con el fin del aviso entero. Si la institución dice un
+nivel y ninguno de sus mapas lo da, la frase lo aclara («en sus mapas, naranja»). El fin de un nivel dice qué sigue
+(«hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,
+así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen avisos sin nivel. La frase de resumen y el texto
+para compartir dicen además qué departamentos llegan a rojo en los
+próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). De un nivel
+que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
+baja y vuelve a subir en los próximos días no se anuncia como «baja». El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
+texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
+
+Un mismo aviso del
+SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI; si solo uno de los dos trae los mapas, el nivel
+es el de ese. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.
@@ -213,16 +245,18 @@ estado no se guarda si Gmail falla): `n8n/test/e2e-boletin.sh n8nio/n8n:2.44.4 /
 Cualquiera puede suscribirse desde la pestaña (**Recibir por correo**): pone su correo, elige frecuencia y,
 si quiere, departamentos, y acepta el aviso de privacidad. Nada se activa hasta que pulsa **Confirmar** en el correo
 que le llega (doble confirmación). Cada correo trae **Cambiar preferencias** y **Darse de baja**; la baja borra la
-fila al momento.
+fila al momento, igual que «Borrar mis datos» en la página de preferencias. Un enlace dañado, ya usado o de una
+suscripción anterior dice que no tiene nada que borrar y manda a usar el del último correo.
 
 | Riesgo | Qué lo evita |
 | --- | --- |
 | Suscribir a otro | Doble confirmación; una dirección recibe como máximo 3 correos de confirmación por día |
 | Averiguar quién está suscrito | La respuesta es la misma para una dirección nueva y una ya suscrita (a esta le llega «ya está suscrito» con su enlace de preferencias) |
-| Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos por conexión al día y un tope diario total |
-| Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve |
+| Programas que llenan formularios | Campo trampa invisible, tiempo mínimo de llenado, 5 pedidos al día por conexión (en IPv6, el /64 de la casa o el celular) y 20 por red (/24 o /48; el mensaje dice que la red se comparte y ofrece el canal Atom), y un tope de 200 correos al día. La segunda mitad de ese tope es solo para el primer correo de cada conexión: aunque unas pocas pidan muchos, quien llega después todavía puede suscribirse. Al llegar al tope, la función lo anota en su registro |
+| Usar el flujo de confirmación para mandar otra cosa | El sitio pide el correo por su tipo (`confirmar`, `activa`, `prueba`) y la clave del enlace; el asunto, el texto y la dirección del enlace están escritos en el flujo (`functions/_lib/correo-corto.js`, el mismo archivo para el sitio y para n8n). El flujo tiene además su propio tope de unos 250 al día (`max_dia`), porque Gmail deja mandar unos 500 y con ellos salen los avisos. Es aproximado: n8n guarda la cuenta al terminar cada corrida, y varias a la vez pueden pasarse un poco. Si se sube `BOLETIN_DAILY_CAP` del sitio por encima de 250, hay que subir también `max_dia` (T106 en [TRADEOFFS.md](TRADEOFFS.md)) |
+| Enlaces falsificados | Cada enlace lleva una firma (HMAC) con su uso (confirmar, baja, preferencias); uno alterado o de otro uso no sirve. El de preferencias, además de cambiarlas, puede borrar esa misma suscripción desde la página (T100 en [TRADEOFFS.md](TRADEOFFS.md)) |
 | Pedidos desde otra web | Confirmar y cambiar preferencias exigen el mismo origen; la baja en un clic no (así funciona en Gmail) |
-| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Solo se guarda el correo, las preferencias y las fechas; se usan solo para el boletín; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
+| Datos personales (Ley 29733 y su reglamento, DS 016-2024-JUS) | Se guarda el correo, las preferencias, el texto que se aceptó con su versión (`v2` desde el 25 de diciembre de 2026: la v1 iba junto a un aviso que decía que el correo no se compartía), las fechas y cuántos correos de confirmación se mandaron, en la base D1 de Cloudflare; se usan solo para el boletín. **Salen de esa base al mandar un correo:** pasan por el n8n de un colaborador (AWS, Estados Unidos) y por Gmail; el correo enviado queda en esa cuenta de Gmail y en el registro de ejecuciones de n8n hasta que se poda, también después de la baja. El sitio lo dice en «Sus datos» (junto al formulario), y nombra también a Resend si `/api/boletin/estado` dice que es la vía que se usa; una prueba compara ese texto con las tablas y los nodos de verdad; las pendientes se borran a los 7 días (al suscribirse alguien y cada vez que n8n lee la lista, cada hora; un enlace de confirmación vencido ya no confirma aunque la fila siga); pedir de nuevo el correo renueva el plazo; el aviso de privacidad está junto al formulario |
 
 ### Puesta en marcha (una vez)
 
@@ -233,7 +267,8 @@ fila al momento.
    - **Con n8n y la misma cuenta de Gmail (recomendado, sin costo):** importar
      `n8n/dist/enso-n8n-boletin-confirmar.json`; crear una credencial **Header Auth** llamada
      `Boletín: secreto del sitio` con nombre `X-Enso-Secret` y un valor al azar; elegirla en **Pedido del sitio** y la
-     de Gmail en **Enviar por Gmail**; activar el flujo. En Cloudflare: `BOLETIN_MAIL_WEBHOOK` = la *Production URL*
+     de Gmail en **Enviar por Gmail**; activar el flujo. Si el sitio tiene otra dirección, cambiar `site` en
+     **Configuración** o construir los flujos con `N8N_SITE_URL=https://<dirección>/ node n8n/build.mjs`. En Cloudflare: `BOLETIN_MAIL_WEBHOOK` = la *Production URL*
      del disparador y `BOLETIN_MAIL_WEBHOOK_SECRET` = el mismo valor.
    - **Con Resend:** `RESEND_API_KEY` y `BOLETIN_FROM` (una dirección de un dominio verificado en Resend).
 3. En el flujo del boletín: crear una credencial **Header Auth** `Lista del boletín ENSO` con nombre `Authorization`
@@ -255,7 +290,8 @@ una línea que empieza con `boletin:`:
 | El panel de Cloudflare muestra el secreto pero el sitio dice que falta | Cada despliegue escribe en el registro de GitHub Actions (paso *Make sure the Cloudflare Pages project exists*) un aviso «Boletín» con lo que falta en **Production** según la API de Cloudflare (o si solo está en Preview), y el paso *Check the newsletter subscription is on* avisa si quedó apagada. Alternativa al panel: crear los secretos `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK` y `BOLETIN_MAIL_WEBHOOK_SECRET` como secretos del repositorio en GitHub (Settings → Secrets and variables → Actions): el despliegue los copia a Production de Cloudflare (sin espacios de más) antes de subir el sitio |
 | `HTTP 404` | El flujo «correo de confirmación» de n8n no está publicado (activo). Publicarlo. Revisar que `BOLETIN_MAIL_WEBHOOK` termine en `/webhook/enso-boletin-confirmar` |
 | `webhook-test` | `BOLETIN_MAIL_WEBHOOK` tiene la *Test URL*: cambiarla por la *Production URL* y volver a desplegar |
-| `HTTP 403` con una página HTML («403 Forbidden», de nginx) | Un servidor delante de n8n corta el pedido antes de que llegue a n8n (reglas contra robots, por país o por IP). Por eso cada pedido lleva `User-Agent: EnsoPeru-Boletin/1`: un fetch de Cloudflare no lo manda y ese nginx corta los pedidos sin él. Ese mismo cortafuegos corta los cuerpos con HTML (`<!doctype>`, `<meta>`, `<style>`), y los de más de 8 KB, así que el sitio manda solo asunto y HTML, en base64 (`subject_b64`, `html_b64`, con `enc: "base64"`; unos 3,6 KB) y «Armar correo» los decodifica. Si el diagnóstico pasa pero el correo de prueba da este 403, el flujo de n8n importado es anterior a ese cambio: volver a importar `enso-n8n-boletin-confirmar.json` |
+| `HTTP 403` con una página HTML («403 Forbidden», de nginx) | Un servidor delante de n8n corta el pedido antes de que llegue a n8n (reglas contra robots, por país o por IP). Por eso cada pedido lleva `User-Agent: EnsoPeru-Boletin/1`: un fetch de Cloudflare no lo manda y ese nginx corta los pedidos sin él. Ese mismo cortafuegos corta los cuerpos con HTML (`<!doctype>`, `<meta>`, `<style>`), y los de más de 8 KB, así que el asunto y el HTML que todavía necesita un flujo importado antes del 25 de diciembre de 2026 van en base64 (`subject_b64`, `html_b64`). El flujo actual no los usa: escribe el correo con `tipo` y `clave` |
+| `HTTP 500` y en la ejecución de n8n «tipo o clave ausentes» | El flujo de n8n es más nuevo que el sitio publicado. Publicar el sitio (Actions → `observatory`). El orden al actualizar es: primero el sitio, después volver a importar `enso-n8n-boletin-confirmar.json` |
 | `HTTP 401` o `403` («Authorization data is wrong!», de n8n) | El valor de `BOLETIN_MAIL_WEBHOOK_SECRET` no es el de la credencial `X-Enso-Secret` del disparador |
 | «Leer suscripciones» (n8n) da `HTTP 401: No autorizado.` | El nodo no usa la credencial «Lista del boletín ENSO», o su valor no es `Bearer ` + `BOLETIN_LIST_TOKEN` (exacto, sin espacios ni saltos de línea de más). «Boletín: secreto del sitio» va solo en «Pedido del sitio» del flujo de confirmación |
 | `HTTP 503`: «La suscripción está apagada en este despliegue: falta …» (en «Leer suscripciones» o en el diagnóstico) | Falta o es corto el secreto que nombra, en el entorno **Producción** de Cloudflare. Un secreto nuevo o cambiado vale desde el despliegue siguiente: volver a desplegar (Actions → workflow principal → *Run workflow* en `main`). La página `/api/boletin/estado` responde `"enabled": false` mientras tanto |

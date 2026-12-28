@@ -1,6 +1,7 @@
 # La publicación de datos la genera el flujo diario en GitHub Actions;
 # no se versiona en main (ver docs/operaciones.md).
 /public/data/
+/public/tablero/dengue/
 
 # Python
 __pycache__/

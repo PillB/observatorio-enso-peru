@@ -34,7 +34,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
-from .geo import FOREIGN_RE, PERU_RE as PERU_WORD_RE
+from .geo import FOREIGN_RE, PERU_ONLY_ADAPTERS, PERU_RE as PERU_WORD_RE
 
 
 @dataclass(frozen=True)
@@ -580,7 +580,7 @@ HAZARDS: dict[str, tuple[str, re.Pattern]] = {
     "sismo": ("Sismos y tsunamis", _rx(r"sismos?|terremotos?|temblor(?:es)?|r[eé]plicas? s[ií]smicas?|tsunamis?|maremotos?|earthquakes?")),
     "volcan": ("Volcanes", _rx(r"volc[aá]n(?:es)?|erupci[oó]n(?:es)?|ceniza volc[aá]nica|ubinas|sabancaya|volcano(?:es)?")),
     "incendio": ("Incendios", _rx(r"incen[dc]ios?|quemas? agr[ií]colas?|focos? de calor|wildfires?|forest fires?")),
-    "emergencia": ("Emergencias", _rx(r"estado de emergencia|damnificad[oa]s?|alerta (?:roja|naranja)|aviso meteorol[oó]gico|"
+    "emergencia": ("Emergencias", _rx(r"estado de emergencia|damnificad[oa]s?|alerta (?:roja|naranja)|aviso (?:meteorol|hidrol)[oó]gico|"
                                       r"peligro inminente|zona de desastre|declaratoria de emergencia|evacuad[oa]s?|evacuaci[oó]n")),
     "salud": ("Salud", _rx(r"dengue|leptospirosis|zancudos?|fiebre amarilla|infecciones respiratorias|neumon[ií]as?")),
 }
@@ -1304,7 +1304,7 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
         return None
     outlet, title, summary, why = text
     joined = f"{title} {summary}"
-    named_peru = bool(PERU_WORD_RE.search(joined))
+    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined)))
     if _foreign_outlet(f, e, named_peru):
         return None
     hint = _geo_hint(f, e)

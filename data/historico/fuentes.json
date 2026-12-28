@@ -253,7 +253,7 @@
       "archivo": "coen-reportes.json",
       "nota": "Cada emergencia con el título de su último reporte; de las de origen climático se lee el PDF (fecha de ocurrencia, código SINPAD, cuadro de daños, decreto vigente). Se une a la emergencia del SINPAD con el mismo código o del mismo distrito, peligro y fecha; las que el SINPAD no registra quedan como filas propias.",
       "parcial": true,
-      "obtenido": "2026-11-12",
+      "obtenido": "2026-12-26",
       "sha256": "3d8f8bfe17405c9ffde99d82c718bd7e33965f1a908880619fdc47c3653d85b0",
       "candidatos": 22333,
       "descartados": {
@@ -265,16 +265,7 @@
         "sin fecha": 15
       },
       "registros": 4183,
-      "corroboran": 18150,
-      "cuadrosSinLeer": {
-        "los rubros no calzan con las columnas": 41,
-        "cifras fuera de un cuadro": 33,
-        "el número de cifras no cuadra con el de columnas": 23,
-        "una cifra que no se entiende": 3,
-        "cifras que no caen bajo una columna": 2,
-        "sin la sección de daños": 1
-      },
-      "reportesLeidos": 7481
+      "corroboran": 18150
     },
     {
       "id": "elperuano-emergencias",
@@ -447,7 +438,7 @@
       "archivo": "prensa/idl-reporteros.json",
       "nota": "Búsqueda de la API pública de WordPress del medio con 27 términos de peligro; quedan las notas cuyo titular dice que un peligro climático causó algo en un distrito o provincia.",
       "sha256": "55258582141b60ea5ce849f1f87260c4b8cd15b24bc8339e0e7f3a7667e3c7e4",
-      "obtenido": "2026-11-12",
+      "obtenido": "2026-12-26",
       "candidatos": 0,
       "registros": 0,
       "corroboran": 0,
@@ -1839,7 +1830,7 @@
       "tipo": "referencia"
     }
   ],
-  "generado": "2026-12-25T05:59:15Z",
+  "generado": "2026-12-26T17:32:10Z",
   "enlace": {
     "coen: corrobora (código SINPAD)": 5733,
     "coen: corrobora (lugar y fecha)": 12379,
