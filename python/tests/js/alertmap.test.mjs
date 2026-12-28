@@ -55,7 +55,7 @@ it('un aviso que terminó antes de su plazo dice «terminado», no cuenta como v
   const { alerts } = prepare({ groups: [{ id: 'alertas', items }] }, NOW);
   assert.deepEqual(Object.fromEntries(alerts.map((a) => [a.id, a.phase])), { a: 'en-curso', b: 'terminado', c: 'ocurrido' });
   const b = alerts.find((a) => a.id === 'b');
-  assert.match(phaseText(b), /^terminado · emitido el .*21 oct/);
+  assert.match(phaseText(b), /^terminado · aviso del .*21 oct/);
   assert.deepEqual([matches(b, { ...SIN_FILTRO, fase: 'pasado' }), matches(b, { ...SIN_FILTRO, fase: 'ahora' })], [true, false]);
   assert.equal(depState([b], '20').rank, -1); // no pinta el departamento de rojo
   const tip = String(tipHtml('Piura', alerts, { code: '20' }));
