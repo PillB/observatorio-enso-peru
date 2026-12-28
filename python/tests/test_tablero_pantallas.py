@@ -590,7 +590,8 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
-    assert page.locator(".tb-fila").count() == 9
+    filas, cortas = page.locator(".tb-fila").count(), page.locator(".tb-cortas li").count()
+    assert filas in (8, 9) and filas + cortas == 13, "con letra ancha una fila pasa a la línea de abajo; ningún tema se pierde"
     assert page.evaluate(DESBORDES) == []
 
 
@@ -958,7 +959,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
     assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
-    assert page.locator("[aria-labelledby=t-afuera] [data-dimension]").count() == 12
+    assert page.locator("[aria-labelledby=t-afuera] [data-dimension]").count() == 13
 
 
 @pytest.mark.browser

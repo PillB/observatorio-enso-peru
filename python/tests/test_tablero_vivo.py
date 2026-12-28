@@ -298,7 +298,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
     assert page.locator(".tb-fila").count() == 5
-    assert "Otros 7 temas: " in page.locator(".tb-otros").inner_text()
+    assert "Otros 8 temas: " in page.locator(".tb-otros").inner_text()
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
     expect(botones).to_have_css("opacity", "0")
@@ -306,7 +306,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12, "la hoja impresa lleva todos los temas"
+    assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 13, "la hoja impresa lleva todos los temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
     assert page.locator(".tb-fila").count() == 5
     page.reload()

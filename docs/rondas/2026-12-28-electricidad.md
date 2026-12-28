@@ -4,6 +4,7 @@
 |---|---|---|
 | R0 a R5 | El equipo pidió sumar la electricidad. Con los datos del 28 de diciembre, 2 de 8 cortes del día no tenían hora de retorno. Objeción: una de cada cuatro fallas nunca la recibe, y el rojo quedaría encendido un mes. El color dura 24 horas, y sin hora de retorno las horas solas no dan rojo (T134) | `test_tablero_luz.py`, `tablero-luz.test.mjs` |
 | R6 | En la revisión se propuso que un corte sin hora de retorno y con menos de 50 000 usuarios no pase de naranja ni entre en la cinta. De 147 sin esa hora el 27 a las 21:20, ninguno la había recibido el 28 a las 13:36. Se aceptó | `test_las_horas_dan_rojo_solo_con_un_retorno_previsto_que_no_llega` |
+| R3, unión con #293 y #337 | Con trece temas, un día real con letra ancha deja ocho filas completas en vez de nueve: la menos grave pasa a la línea de abajo, con su nivel. OSINERGMIN entra en la lista de fuentes de Metodología | `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado`, `test_catalogo.py` |
 
 ## Compensaciones
 
