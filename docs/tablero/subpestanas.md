@@ -87,6 +87,14 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 
 Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
 
+## Las páginas por tema
+
+Agua, vías, combustible, medicinas, precios y protestas comparten un módulo, `publico/temas.js`. Cada una muestra el resumen del tema, el mismo
+detalle que abre «Cómo amaneció» y de cuándo es cada fuente. Al usar las mismas piezas, no pueden decir otra cosa que las pantallas.
+
+Los datos salen de `GET /api/tablero/publico`: el último documento externo, con solo las fuentes de `functions/_lib/tablero-publico.js`. Para
+mostrar una fuente más hay que agregarla ahí y en `TEMAS`; una prueba falla si queda sin página, si no existe o si la llena una persona.
+
 ## Lo que hace el anfitrión
 
 * Escribe el título (`h1`), el menú de subpestañas y los avisos. El módulo empieza en `h2`.

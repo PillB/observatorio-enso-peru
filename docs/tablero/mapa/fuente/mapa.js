@@ -75,7 +75,7 @@ const fichaDe = (p) => html`<li><a class="ficha" href="${hrefDe(p.id)}">${p.nomb
 const grupo = (seccion) => html`<div data-nodo="detalle:${seccion}"><h3>${seccion}</h3><ul class="fichas">${pantallas.filter((p) => p.seccion === seccion).map(fichaDe)}</ul></div>`;
 const publicas = () => {
   const hay = pantallas.filter((p) => p.grupo === 'publico' && !p.maqueta);
-  return hay.length ? hay.map((p) => caja(p.id)) : html`<a class="caja por-hacer" href="${hrefDe('publico')}"><b>Datos públicos</b><small>Una vista aparte, sin cuenta. Todavía no hay ninguna.</small>${numero('publico')}</a>`;
+  return hay.length ? html`<ul class="fichas publicas">${hay.map(fichaDe)}</ul>` : html`<a class="caja por-hacer" href="${hrefDe('publico')}"><b>Datos públicos</b><small>Una vista aparte, sin cuenta. Todavía no hay ninguna.</small>${numero('publico')}</a>`;
 };
 
 function bandeja() {

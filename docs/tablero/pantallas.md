@@ -9,7 +9,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 | Cómo amaneció | `#/amanecio` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
 | Detalle | `#/detalle/<tema>` | Una subpestaña por tema: doce de afuera, seis de adentro y dos para decidir |
-| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
+| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta: tormentas, dengue, agua, vías, combustible, medicinas, precios y protestas. Ver [subpestañas](subpestanas.md) |
 
 Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 

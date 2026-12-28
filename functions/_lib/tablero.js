@@ -12,6 +12,7 @@
 //   POST ingesta/tormentas                    la computadora que las calcula, con TABLERO_TORMENTAS_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas                            pública: el último documento de tormentas, o null (tablero-tormentas.js)
+//   GET  publico                              pública: agua, vías y otros cuatro temas del último externo (tablero-publico.js)
 //
 // Ninguna respuesta sin sesión lleva un dato interno, y ningún error repite lo que se envió. Lo que se escribe en los
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
@@ -23,6 +24,7 @@ import { documentoInterno } from './tablero-documento.js';
 import { guardarDocumento, recibir, tokenListo } from './tablero-ingesta.js';
 import { ROLES, tiposQuePuede, veTodo } from './tablero-permisos.js';
 import { exportar, guardarLote, guardarRegistro, listarRegistros, verHistorial } from './tablero-registros.js';
+import { publico } from './tablero-publico.js';
 import { tormentas } from './tablero-tormentas.js';
 import {
   checkWrite, clientIp, createConsole, fail, json, noTable, readJson, readUsers, sha256,
@@ -179,8 +181,8 @@ async function conSesion(request, env, url, ruta) {
   return metodos[request.method](c);
 }
 
-/** Lo que se lee sin cuenta. Ninguna de las dos rutas recibe parámetros: qué documento devuelven está escrito aquí. */
-const PUBLICAS = { salud, tormentas };
+/** Lo que se lee sin cuenta. Ninguna de estas rutas recibe parámetros: qué documento devuelven está escrito aquí. */
+const PUBLICAS = { salud, publico, tormentas };
 
 async function atender(request, env, url, ruta) {
   if (request.method === 'GET' && Object.hasOwn(PUBLICAS, ruta)) {
