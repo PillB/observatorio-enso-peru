@@ -14,6 +14,7 @@ from test_tablero_pantallas import (  # noqa: F401
     DESBORDES,
     EJEMPLOS,
     _lleno,
+    _textos_reales,
     abre,
     sitio,
 )
@@ -284,6 +285,17 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
         expect(page.get_by_text("Arriba, de pasar de 20 mm; abajo, de 50 mm.")).to_be_visible()  # si no, «62 %» y «18 %» no dicen de qué son
     else:
         assert page.locator(".tb-bloque .tb-vencido:visible").count() == page.locator(".tb-bloque .tb-vencido").count() > 0
+    assert page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080), (3840, 2160)])
+def test_lo_que_viene_entra_en_la_sala_con_los_textos_mas_largos(abre, request, letra, ancho, alto):  # noqa: F811
+    page, _ = abre(_textos_reales(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    _en_sala(page)
+    page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")
+    assert "hay una más nueva que no llegó" in page.locator("[aria-labelledby='t-lluvia'] .tb-pie").inner_text()
+    assert "km de vía" in page.locator(".tb-zonas").inner_text() and "deslizamientos en rojo" in page.locator(".tb-zonas").inner_text()
     assert page.evaluate(DESBORDES) == []
 
 
