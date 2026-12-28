@@ -243,7 +243,7 @@ def prospectiva(_los_tres_tracks, tmp_path_factory) -> dict:
         corrida.p[1, pro.pro_ecmwf.UMBRALES.index(umbral), fila, columna] = p
     carpeta = tmp_path_factory.mktemp("ecmwf")
     pro.pro_archivo.guardar(carpeta, corrida)
-    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro._senamhi(), True, [])
+    return pro.prospectiva.documento(carpeta, datetime.fromisoformat(CORTE), pro.senamhi(), True, [])
 
 
 @pytest.fixture(scope="module")
@@ -270,7 +270,9 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
     page = tablero_b
     provincia = _indicador(externo_con_caida, "aviso-lluvia:2001")["nivel"]
     assert provincia["rango"] >= 2, "la captura ya no sirve para esta prueba: Piura no estaba en naranja ni en rojo"
-    # DEMO-01 dice «abierta» y seguridad la encontró aislada: es lo primero que hay que verificar.
+    # DEMO-01 dice «abierta» y seguridad la encontró aislada: es lo primero que hay que verificar. La tira plegada ya la nombra.
+    assert "Agencia de ejemplo 1" in page.locator("[data-seccion='nocuadra'] .tb-resumen").inner_text()
+    page.click("[data-pliega='nocuadra']")
     primera = page.locator(".tb-tarjeta").first.inner_text()
     assert [x for x in ("No cuadra", "Agencia de ejemplo 1", "Isla: no se puede llegar", "Abierta", "Confirmar cómo entran y salen") if x not in primera] == []
     # La fuente caída no se ve verde ni desaparece.
