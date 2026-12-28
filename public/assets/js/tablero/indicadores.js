@@ -10,6 +10,7 @@ import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
 import { detalleOficiales } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
+import { temaDe } from './reciente.js';
 
 export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
@@ -50,7 +51,7 @@ function deAvisos(o, t) {
 const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
 
 const deTema = (demo) => (f) => ({
-  id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo, origen: `Fila de «Cómo amaneció»${f.modelo ? ' (modelo, no aviso)' : ''}`,
+  id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo, origen: `Fila de «Cómo amaneció»${f.modelo ? ' (modelo, no aviso)' : f.propio ? ' (criterio del tablero, no aviso)' : ''}`,
   texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: { href: `#/detalle/${f.id}`, texto: 'Detalle' }, abre: ['dimension', f.id],
 });
 
@@ -67,7 +68,7 @@ function deFamilia(lista, grupo, demo, t) {
   const [i] = [...lista].sort(mejor), modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo, origen: i.institucion,
-    texto: [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${i.dimension}`, texto: 'Detalle' },
+    texto: [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
   };
 }
@@ -75,9 +76,9 @@ function deFamilia(lista, grupo, demo, t) {
 /** Una métrica por cada cosa que mide un lector: la de un lector nuevo aparece sola, sin tocar este archivo. */
 function familias({ docs, filas, demo, t }) {
   const por = new Map();
-  for (const i of indicadores(docs, t)) por.set(`${i.dimension}:${i.familia}`, [...(por.get(`${i.dimension}:${i.familia}`) || []), i]);
+  for (const i of indicadores(docs, t)) por.set(`${temaDe(i)}:${i.familia}`, [...(por.get(`${temaDe(i)}:${i.familia}`) || []), i]);
   const orden = new Map(filas.map((f, k) => [f.id, [k, f.titulo]]));
-  const lugar = (l) => orden.get(l[0].dimension) || [orden.size, 'Otros temas'];
+  const lugar = (l) => orden.get(temaDe(l[0])) || [orden.size, 'Otros temas'];
   return [...por.values()].sort((a, b) => lugar(a)[0] - lugar(b)[0]).map((l) => deFamilia(l, lugar(l)[1], demo, t));
 }
 

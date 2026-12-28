@@ -16,6 +16,7 @@ import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
 import { ab, abReady } from './ab.js';
+import { SITE } from './content.js';
 
 const BASE = 'assets/historico/';
 let CACHE = null;
@@ -212,10 +213,13 @@ function areaName(D, code) {
   return `${N.distrito[code] || code} (${N.provincia[code.slice(0, 4)]}, ${N.departamento[code.slice(0, 2)]})`;
 }
 /** Los daños de un registro; los de personas y viviendas de un área mayor (AreaCifras) dicen de cuál son, no los
- * fallecidos, que son del lugar del registro. */
+ * fallecidos, que son del lugar del registro. Si los de un área mayor son otros (hectáreas, vías), que solo están en la
+ * descripción, también. */
 function damages(D, r) {
   const area = [r.afect ? `${n0(r.afect)} afectados o damnificados` : '', r.viv ? `${n0(r.viv)} viviendas destruidas` : ''].filter(Boolean).join(' · ');
-  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', area && r.ap ? `${area} (cifras de ${areaName(D, r.ap)})` : area].filter(Boolean).join(' · ');
+  const wider = r.ap ? areaName(D, r.ap) : '';
+  const theirs = area ? `${area} (cifras de ${wider})` : `${r.muertos ? 'Las demás cifras de daños son' : 'Cifras de daños'} de un área mayor: ${wider}`;
+  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', wider ? theirs : area].filter(Boolean).join(' · ');
 }
 const shortName = (D, code) => (code.length === 2 ? D.sum.nombres.departamento[code] : code.length === 4 ? D.sum.nombres.provincia[code] : D.sum.nombres.distrito[code]) || code;
 
@@ -684,7 +688,7 @@ function howToSection(D) {
           <li><strong>Un distrito sin registros no es un distrito sin peligro.</strong> DesInventar se armó con prensa e informes: hay más registros donde hay más gente y acceso.</li>
           <li><strong>«1 de cada X años» y «probabilidad en 5 años» no son pronósticos.</strong> Son frecuencias del pasado con su intervalo. Por distrito anticipan poco (AUC ${auc(dist)}) y exageran en los extremos: donde marcan 0 %, uno de cada seis distritos tuvo daños en los 5 años siguientes.</li>
           <li><strong>La razón de El Niño cuenta lugares con registros, no la magnitud del daño.</strong> Y no compara grandes Niños entre sí: cada uno viene de fuentes con densidad distinta.</li>
-          <li><strong>Las cifras de impacto son las reportadas.</strong> Un vacío es «no reportado», no cero.</li>
+          <li><strong>Las cifras de impacto son las reportadas.</strong> Un vacío no es cero: casi siempre es «no reportado». En algunas fichas del SINPAD y del COEN es un cuadro de daños que nuestro programa no pudo leer; la ficha lo dice.</li>
           <li><strong>Las alertas oficiales son del ENFEN, el SENAMHI y el INDECI.</strong> Esta pestaña da contexto histórico.</li>
         </ul>
       </div>
@@ -803,12 +807,12 @@ async function fillDetail(root, D, s) {
     const d = det[String(r.i)] || [];
     const [desc, , cite, url, dur] = d;
     const more = d[10] || 0, links = d[11] || [], kind = DATE_KIND[d[12]];
-    const place = fine(r, d[13]);
+    const place = fine(r, d[13]), harm = damages(D, r), told = LEC.resumen(desc || '');
     return html`<li class="hz-ev"><div class="hz-ev-top"><span class="hz-ev-d">${when(r.d)}</span>${kind ? html`<span class="muted small">(${kind})</span>` : ''}<span class="tag">${dl(r.t)}</span>${r.e && !/^(Sin asociación|Temporada)/.test(r.e) ? html`<span class="tag tag-warm">${r.e}</span>` : ''}${r.o === 'curado' ? html`<span class="tag">curado</span>` : ''}${r.e === D.ongoing ? html`<span class="tag tag-warm">en curso</span>` : ''}</div>
       <p class="hz-ev-where">${areaName(D, r.u)}${dur ? ` · ${dur} día${dur > 1 ? 's' : ''}` : ''}</p>
       ${place ? html`<p class="small hz-ev-fine">${raw(ICON.pin)}<span>${place}</span></p>` : ''}
-      ${desc ? html`<p class="hz-ev-t">${desc.length > 420 ? `${desc.slice(0, 420)}…` : desc}</p>` : ''}
-      ${r.muertos || r.afect || r.viv ? html`<p class="small">${damages(D, r)}</p>` : ''}
+      ${[told.texto, ...told.notas].map((t) => (t ? html`<p class="hz-ev-t">${t}</p>` : ''))}
+      ${harm ? html`<p class="small">${harm}</p>` : ''}
       <p class="muted small">Fuente: ${cite || 'ver enlace'} ${url ? html`· <a href="${safeUrl(url)}" rel="noopener" target="_blank">${SOURCE_LINK[r.o] || 'documento'}</a>` : ''}</p>
       ${more ? html`<p class="small hz-corr">${raw(ICON.check)}<span>También lo ${more > 1 ? `cuentan ${n0(more)} reportes o notas` : 'cuenta otro reporte o nota'}${links.length ? ': ' : '.'}${corrLinks(links)}</span></p>` : ''}</li>`;
   };
@@ -1227,7 +1231,7 @@ function methodSection(D) {
         <ul class="hz-method">
           <li>${S.cobertura.nota}</li>
           <li>DesInventar se arma con prensa nacional e informes del INDECI: hay más registros de ciudades y lugares accesibles, y menos antes de los años 90. Una zona sin registros no es una zona sin peligro.</li>
-          <li>Las cifras de impacto son las que publicó cada fuente; un vacío significa «no reportado», no cero. Las fuentes discrepan entre sí (Huggel et al., 2015).</li>
+          <li>Las cifras de impacto son las que publicó cada fuente. Un vacío no es cero: casi siempre es «no reportado». También queda vacío si el reporte del COEN todavía no se ha descargado (casi todos los anteriores a 2025) o si nuestro programa no pudo leer su cuadro de daños (la ficha lo dice). Los heridos de heladas, friajes, granizadas y nevadas incluyen a las personas con infecciones respiratorias, que el INDECI cuenta como lesionadas. Las fuentes discrepan entre sí (Huggel et al., 2015).</li>
           <li>Los distritos se ubican con su UBIGEO o, si el nombre de la fuente está abreviado, con el punto de la fuente dentro de los límites vigentes del INDECI; las coordenadas son las de la fuente si caen en el distrito asignado y no son un punto por defecto (la capital, o el mismo punto para todo el distrito); si no, las del centro poblado oficial que nombra el registro (INEI, IGN o SDOT, con su incertidumbre en km); si no, las del río, la quebrada o la laguna que nombra, si su tramo en el distrito es corto (Carta Nacional del IGN, con su tramo en km); y si no, las de la capital del distrito (o un punto dentro del distrito si no se conoce su capital). La cuenca es la unidad hidrográfica de la ANA del punto, la del río que nombra el registro o la del distrito si el 80 % o más de él está en una. Solo 1 de cada 17 registros tiene un punto más fino que el distrito.</li>
           <li>Desde 2019 el SINPAD se lee del portal público del INDECI, que da el peligro, el distrito, la fecha, el nivel y el estado de cada emergencia, pero no su descripción ni sus daños. Las cifras de daños (la evaluación EDAN de cada emergencia, también las de 2016-2018) y un punto vienen de la capa de emergencias del GEOSINPAD, unida por el código SINPAD; casi todos esos puntos son la capital o un mismo punto para todo el distrito, así que la mayoría de esas fichas sigue en la capital del distrito. El IDMC recopila las mismas emergencias: cuando una fila del IDMC coincide con una del SINPAD (mismo distrito, ±1 día), sus personas desplazadas y viviendas pasan a la fila del SINPAD y el IDMC queda como corroboración; las filas del IDMC por departamento son resúmenes de desplazamiento, no eventos aparte.</li>
           <li>Las filas ubicadas solo por provincia o departamento llevan las coordenadas de su capital (columna PrecisionGeo): en un mapa de puntos parecen agrupadas en las capitales.</li>
@@ -1267,8 +1271,9 @@ function tableSection(D, s) {
       <a class="btn ghost" href="${BASE}eventos.zip" download>${all ? 'Descargar todo el catálogo' : 'Catálogo completo'} (ZIP, ${n0(D.sum.registros)} registros)</a>
       <a href="${BASE}diccionario.csv">Diccionario de datos</a>
     </div>
+    <p class="small"><strong>Corrección.</strong> Los catálogos hechos antes del 28 de diciembre de 2026 tienen daños puestos en otro distrito. Los de antes del 26 tienen, además, fallecidos y viviendas destruidas que ningún reporte dice, sobre todo en incendios forestales de 2025 y 2026. Si descargó uno, descárguelo de nuevo. <a href="${SITE.repo}/blob/main/docs/memoria-desastres.md#viviendas-y-fallecidos-que-no-hubo" rel="noopener" target="_blank">Qué cambió</a>.</p>
     <details class="more"><summary>Qué trae la tabla y cada descarga</summary><ul class="hz-method">
-      <li>La tabla sigue los filtros de arriba; las casillas y las fichas de las vistas de detalle no la filtran. Fecha: solo lo que se sabe (año, mes o día). Daños: fallecidos y desaparecidos, afectados y damnificados (o desplazados) y viviendas destruidas que reporta la fuente; vacío es «no reportado». Latitud y longitud: ver PrecisionGeo en el diccionario (la mayoría es la capital del distrito).</li>
+      <li>La tabla sigue los filtros de arriba; las casillas y las fichas de las vistas de detalle no la filtran. Fecha: solo lo que se sabe (año, mes o día). Daños: fallecidos y desaparecidos, afectados y damnificados (o desplazados) y viviendas destruidas que reporta la fuente; vacío no es cero: es «no reportado», o un reporte del COEN que no se ha descargado o no se pudo leer. Latitud y longitud: ver PrecisionGeo en el diccionario (la mayoría es la capital del distrito).</li>
       <li>El CSV del filtro trae las 13 columnas del tablero del equipo de prevención (Date, DangerType, Ubicacion, Distrito, Provincia, Departamento, Descripción, DuraciónEvento, Ubigeo, TipoEvento, Fuente, Latitud, Longitud) y ${TB.EXTRA.length} de la Memoria (Id, Origen, precisión de fecha y lugar, fase ENSO, cifras de impacto por tipo, cita de la fuente, confianza y corroboración), con los mismos valores que el catálogo completo y en el orden de la tabla. Se arma en su navegador con las fichas de los departamentos del filtro (de 50 a 800 KB cada una).</li>
       <li>El ZIP es el catálogo entero con todas sus columnas. En los dos, lea Ubigeo como texto (lleva ceros a la izquierda).</li></ul></details>
     <p class="small" id="hz-tbl-st" role="status" aria-live="polite"></p>
