@@ -92,7 +92,8 @@ SCALES = {
                                "extremo": (3, "Peligro extremo", "morado")}},
     "ptwc": {"label": "PTWC, amenaza de tsunami",
              "levels": {"none": (0, "Sin amenaza de tsunami", "verde"), "over": (0, "Fin de la amenaza de tsunami", "verde"),
-                        "mostly": (0, "La amenaza de tsunami pasó en su mayor parte", "verde"), "threat": (3, "Amenaza de tsunami", "rojo")}},
+                        "mostly": (0, "La amenaza de tsunami pasó en su mayor parte", "verde"),
+                        "low": (0, "Para el Perú, olas de menos de 0,3 m", "verde"), "threat": (3, "Amenaza de tsunami", "rojo")}},
 }
 
 _MONTHS = {m: i for i, m in enumerate(["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -541,7 +542,8 @@ def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Option
 _TSUNAMI_NOTES = {"Alerta de tsunami": "La DHN la da para el litoral, no para todo el departamento.",
                   "Alarma de tsunami": "La DHN la da para el litoral, no para todo el departamento.",
                   "Fin de la amenaza de tsunami": "Para el Perú decide la DHN, y su boletín manda.",
-                  "La amenaza de tsunami pasó en su mayor parte": "Para el Perú decide la DHN, y su boletín manda."}
+                  "La amenaza de tsunami pasó en su mayor parte": "Para el Perú decide la DHN, y su boletín manda.",
+                  "Para el Perú, olas de menos de 0,3 m": "El PTWC llama amenaza a las olas de 0,3 m o más. Para el Perú decide la DHN, y su boletín manda."}
 
 
 def _tsunami_note(sev: Optional[dict]) -> dict:

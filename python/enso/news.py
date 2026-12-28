@@ -32,7 +32,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from . import rios
+from . import rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
@@ -1238,12 +1238,10 @@ def _empty_layer_moved(f: Feed, parsed, fetch, st: dict, listings: Optional[dict
 
 
 def _followed(f: Feed, summary: str) -> bool:
-    return any(x in summary for x in f.follow)
-
-
-def _leaves_peru_out(f: Feed, text: str) -> str:
-    """Un mensaje de un sismo que ya amenazó al Perú y que no lo nombra: se publica, y lo dice."""
-    return " El mensaje ya no nombra al Perú." if _followed(f, text) and not PERU_WORD_RE.search(text) else ""
+    """El final de un sismo que ya se publicó, aunque no nombre al Perú. Uno que sigue la amenaza y no lo nombra no se publica: no
+    dice nada del Perú («FOR OTHER AREAS… A FORECAST HAS NOT YET BEEN COMPUTED»), y vale el último que sí lo nombró. Entre 2016 y
+    2026 pasó en tres sismos, los tres con olas de menos de 0,3 m para el Perú: salían en rojo."""
+    return any(x in summary for x in f.follow) and tsunami.ptwc_estado("", summary) != "threat"
 
 
 def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, str]]:
@@ -1258,7 +1256,7 @@ def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, 
     why = "impacto" if _followed(f, summary) else relevance(f, title, summary)
     if not why:
         return None
-    return outlet, title, summary + _leaves_peru_out(f, f"{title} {summary}"), why
+    return outlet, title, summary, why
 
 
 def _foreign_outlet(f: Feed, e: dict, named_peru: bool) -> bool:

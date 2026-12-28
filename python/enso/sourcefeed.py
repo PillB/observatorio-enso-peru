@@ -167,10 +167,12 @@ def _bulletin(feed_id: str, i: dict) -> Optional[tuple[str, int]]:
     return (event[1], int(num[1])) if event and num else None
 
 
-def _over(level: dict, last: int, by: dict) -> dict:
-    """Lo que un boletín más nuevo reemplazó. Terminado, no ``reporte``: ese tipo es un reporte de daños (``rios``)."""
-    keeps = (by["severity"] or {}).get("rank", 0) >= 2
-    note = f"Lo reemplazó el boletín N° {last}, del mismo sismo, que mantiene la alerta." if keeps else f"Terminó: lo reemplazó el boletín N° {last}, del mismo sismo."
+def _over(level: dict, by: dict, name: str) -> dict:
+    """Lo que un boletín más nuevo reemplazó. Terminado, no ``reporte``: ese tipo es un reporte de daños (``rios``). La nota dice
+    con la palabra de ese boletín qué cambió: «mantiene la alerta» no era cierto cuando pasaba a alarma."""
+    says = (by["severity"] or by.get("levelStatus") or {}).get("label", "")
+    ended = by["severity"] and by["severity"]["rank"] < 2
+    note = f"{'Terminó' if ended else 'Reemplazado'}: {name}, del mismo sismo, dice «{says}»."
     return {**level, "currentHours": rios.YA_NO, "phaseAtPublication": "terminado", "ended": True, "note": note}
 
 
@@ -204,8 +206,8 @@ def end_replaced_bulletins(rows: list[tuple[tuple, dict]]) -> list[tuple[tuple, 
         in_force = b and level["phaseAtPublication"] in IN_FORCE
         return (read if _status_code(level) == EVALUATING else firm).get(b[0], 0) if in_force else 0
 
-    levels = {b: level for b, (_, level) in zip(of, rows) if b}
-    return [(entry, _over(level, last(b, level), levels[b[0], last(b, level)])) if b and b[1] < last(b, level) else (entry, level)
+    levels = {b: (level, f"el {'mensaje' if entry[1].id == PTWC else 'boletín'} N° {b[1]}") for b, (entry, level) in zip(of, rows) if b}
+    return [(entry, _over(level, *levels[b[0], last(b, level)])) if b and b[1] < last(b, level) else (entry, level)
             for (entry, level), b in zip(rows, of)]
 
 

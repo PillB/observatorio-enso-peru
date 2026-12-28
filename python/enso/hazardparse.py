@@ -32,7 +32,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Iterator, Optional
 
-from .feedparse import LIMA, FeedError, Parsed, clean_summary, clean_text, _finish, text_of
+from .feedparse import LIMA, FeedError, Parsed, clean_summary, clean_text, _finish, text_of, truncated
 from . import tsunami
 from .textnorm import fold, level_number, lookup
 
@@ -135,17 +135,9 @@ _ES_MONTHS = {m: i for i, m in enumerate(["enero", "febrero", "marzo", "abril", 
                                           "septiembre", "octubre", "noviembre", "diciembre"], 1)} | {"setiembre": 9}
 
 
-#: La oración que da la alerta, hasta el punto; un tramo que se nombra después («hora de arribo al litoral sur») no la acorta.
-_DHN_ALERT_CLAUSE_RE = re.compile(r"\b(?:alertas?|alarmas?) de tsunamis?\b[^.;]*", re.I)
-_DHN_STRETCH_RE = re.compile(r"\blitoral ((?:norte|centro|sur)(?:(?:\s*,\s*|\s+y\s+)(?:norte|centro|sur))*)\b", re.I)
-
-
 def _dhn_stretches(text: str) -> list[str]:
-    """Los tramos del litoral que nombra la oración de la alerta; los tres si no nombra ninguno o dice «litoral peruano»."""
-    clauses = _DHN_ALERT_CLAUSE_RE.findall(text)
-    named = {t.lower() for c in clauses for m in _DHN_STRETCH_RE.findall(c) for t in re.findall(r"norte|centro|sur", m, re.I)}
-    whole = not named or any(re.search(r"\blitoral peruano\b", c, re.I) for c in clauses)
-    return [t for t in DHN_LITORAL if whole or t in named]
+    named = tsunami.dhn_tramos(fold(text))
+    return [t for t in DHN_LITORAL if not named or t in named]
 
 
 def _dhn_alert_coast(text: str, says: str) -> list[str]:
@@ -164,6 +156,15 @@ def _dhn_any_stretch(text: str) -> list[str]:
 def _dhn_alert_geo(text: str, says: str) -> dict:
     coast = _dhn_alert_coast(text, says)
     return {"geo": [", ".join(f"departamento de {d}" for d in coast)]} if coast else {}
+
+
+def _cancels_another(items: list[dict]) -> None:
+    """Una cancelación de la «alarma» cuando el boletín anterior de su sismo daba una «alerta» no se sabe qué termina: queda sin
+    leer, y la alerta sigue (``tsunami.otra_cancelacion``)."""
+    of = {(quake, int(n)): i for i in items for quake, n in [i["link"].rsplit("#", 1)[1].rsplit("-", 1)] if n.isdigit()}
+    for (quake, n), i in of.items():
+        if tsunami.otra_cancelacion(i["title"], [of[quake, k]["title"] for k in range(n - 1, 0, -1) if (quake, k) in of]):
+            i.update(_dhn_alert_geo(i["title"], "no-leido"), title=f"{i['title'].rpartition(': ')[0]}: {tsunami.DHN_LIBRE['no-leido']}")
 
 
 def _date_by_its_quake(items: list[dict]) -> None:
@@ -205,6 +206,7 @@ def parse_dhn(body: bytes, base_url: str = "https://www.dhn.mil.pe/portal/boleti
     if not items and not drills:
         raise FeedError("el listado de la DHN no tiene boletines con el formato esperado")
     _date_by_its_quake(items)
+    _cancels_another(items)
     out = _finish(Parsed("dhn-html", items))
     if drills:
         out.repairs.append(f"{drills} boletines de simulacro omitidos")
@@ -418,10 +420,13 @@ def _ptwc_body(text: str, params: dict, head: str) -> str:
     """De qué sismo es el mensaje, si nombra al Perú y qué dice de la amenaza. Con la hora del sismo, el mensaje final
     termina los anteriores (``sourcefeed.end_replaced_bulletins``)."""
     forecast = _ptwc_section(text, "TSUNAMI THREAT FORECAST")
-    says = tsunami.PTWC_DICE[tsunami.ptwc_mensaje(head, _ptwc_section(text, "EVALUATION"), forecast)]
+    says = tsunami.ptwc_mensaje(head, _ptwc_section(text, "EVALUATION"), forecast)
+    cut = f" {tsunami.PTWC_CORTADO}" if truncated(text.encode(), "ptwc-text") else ""
+    if cut:  # lo que falta puede ser la amenaza para el Perú
+        says = "threat" if says in ("threat", "low") else None
     origin = f" Sismo de las {params['ORIGIN TIME']}." if params.get("ORIGIN TIME") else ""
     peru = " Menciona al Perú." if re.search(r"\bPERU\b", text) else ""
-    return f"{origin}{peru} {says} " + re.sub(r"\s+", " ", forecast).strip(" *")
+    return f"{origin}{peru}{cut} {tsunami.PTWC_DICE[says]} " + re.sub(r"\s+", " ", forecast).strip(" *")
 
 
 def parse_ptwc_text(body: bytes, base_url: str = "") -> Parsed:

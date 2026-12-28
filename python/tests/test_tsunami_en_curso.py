@@ -6,6 +6,7 @@ Kamchatka (8,8 Mw, 29 de julio de 2025), en la copia de la página de la DHN: de
 31-2025-6 (cancelación).
 """
 
+import gzip
 import json
 import re
 from collections import Counter
@@ -16,7 +17,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from enso import boletin, geo, hazardparse as H, news as N, observatory as O, severity as SV, sourcefeed
+from enso import boletin, geo, hazardparse as H, news as N, observatory as O, severity as SV, sourcefeed, tsunami
 from enso.fetch import Fetcher
 from enso.news import FEED_BY_ID
 
@@ -69,8 +70,9 @@ def test_el_navegador_recibe_las_mismas_horas():
     assert (leido(5, "5")["kind"], leido(5, "5")["currentHours"]) == ("en-curso", 48)
     assert (leido(3, "3")["kind"], leido(3, "3")["currentHours"]) == ("en-curso", 30)
     vieja = leido(5, "4")
-    assert vieja["note"] == "Lo reemplazó el boletín N° 5, del mismo sismo, que mantiene la alerta."
-    assert leido(6, "5")["note"] == "Terminó: lo reemplazó el boletín N° 6, del mismo sismo."
+    assert vieja["note"] == "Reemplazado: el boletín N° 5, del mismo sismo, dice «Alerta de tsunami»."
+    assert leido(6, "5")["note"] == "Terminó: el boletín N° 6, del mismo sismo, dice «Cancelación de la alerta de tsunami»."
+    assert leido(3, "2")["note"] == "Reemplazado: el boletín N° 3, del mismo sismo, dice «En evaluación»."
     assert vieja["phaseAtPublication"] == boletin.phase(vieja, SISMO + timedelta(hours=1)) == "terminado"
     # Un «reporte» es un reporte de daños, y el Boletín lo contaría como una emergencia que informó el INDECI.
     assert vieja["ended"] is True and vieja["kind"] != "reporte" and vieja["currentHours"] < 0.1
@@ -101,9 +103,9 @@ def test_un_sismo_no_termina_la_alerta_de_otro():
 
 
 # --- La página real, con un boletín cambiado (sintético) --------------------------------------------------------
-def _pagina(num: str, estado=None, datos="", antes="", despues="", suelto=None) -> bytes:
+def _pagina(num: str, estado=None, datos="", antes="", despues="", pdf="", suelto=None) -> bytes:
     """La copia de la página de la DHN con otro texto en un boletín: su ``estado``; una frase después de los ``datos`` del sismo,
-    justo ``antes`` del estado o ``despues``; o todo lo que dice después de la presentación (``suelto``), como el 31-2025-5."""
+    justo ``antes`` del estado, ``despues`` o tras el enlace al ``pdf``; o todo lo que dice después de la presentación (``suelto``), como el 31-2025-5."""
     pagina = PAGINA.read_text(encoding="utf-8")
     i = pagina.index(f"{num}<") if f"{num}<" in pagina else pagina.index(num)
     luego = pagina.index("Luego de un an", i)
@@ -112,7 +114,12 @@ def _pagina(num: str, estado=None, datos="", antes="", despues="", suelto=None) 
         return (pagina[:pagina.index("El día", i)] + suelto + pagina[pagina.index("PDF", i):]).encode()
     a, b = dice.span("estado")
     return (pagina[:luego] + datos + pagina[luego:pagina.index("se comunica", luego)] + antes + pagina[pagina.index("se comunica", luego):a]
-            + (estado or pagina[a:b]) + ". " + despues + pagina[b + 1:]).encode()
+            + (estado or pagina[a:b]) + ". " + despues + _tras_el_pdf(pagina[b + 1:], pdf)).encode()
+
+
+def _tras_el_pdf(resto: str, frase: str) -> str:
+    fin = resto.index("PDF") + 3
+    return resto[:fin] + (" " + frase if frase else "") + resto[fin:]
 
 
 def _con(num: str, viejo: str, nuevo: str) -> bytes:
@@ -128,15 +135,19 @@ def _dice(num: str, pagina: bytes = b"", **cambios) -> dict:
     items = [i for i in H.parse_dhn(pagina or _pagina(num, **cambios)).items if i["link"].endswith(tuple(hasta))]
     got = {a["url"][-1]: a for a in sourcefeed.alerts([_nota(i) for i in items], SISMO + timedelta(hours=6))}
     suyo = got[num[-1]]
-    return {"dice": _que_dice(suyo), "costa": {p["code"][:2] for p in (suyo["geo"] or {}).get("places", [])},
+    return {"dice": _que_dice(suyo), "costa": _costa(suyo),
             "sigue": {n: _que_dice(a) for n, a in got.items() if a["phaseAtPublication"] == "en-curso"}, "titulo": suyo["title"]}
+
+
+def _costa(a: dict) -> set:
+    return {p["code"][:2] for p in (a["geo"] or {}).get("places", [])}
 
 
 def _que_dice(a: dict) -> str:
     return (a["severity"] or {}).get("label") or a["levelStatus"]["code"]
 
 
-ALERTA, NO_LEIDO = "Alerta de tsunami", "no-leido"
+ALERTA, NO_LEIDO, LEVES = "Alerta de tsunami", "no-leido", "Para el Perú, olas de menos de 0,3 m"
 
 
 def test_la_pagina_sin_cambios_dice_lo_de_siempre():
@@ -150,7 +161,7 @@ FRASES = ["Tacna y Moquegua siguen en ALERTA DE TSUNAMI. ", "Continúa vigente e
           "Salvo para Tacna, ", "No se requiere evacuar. ", "La alarma continúa en el sur. "]
 
 
-@pytest.mark.parametrize("donde", ["datos", "antes", "despues"])
+@pytest.mark.parametrize("donde", ["datos", "antes", "despues", "pdf"])
 @pytest.mark.parametrize("frase", FRASES)
 def test_un_formulario_con_una_frase_de_mas_no_termina_la_alerta_ni_la_inventa(donde, frase):
     """El estado empieza después de los 600 caracteres que se guardan del boletín: una frase puesta justo antes no se veía, y «Tacna
@@ -212,6 +223,12 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
         ("Se continúa en ALERTA DE TSUNAMI. " + "Se recibió el pronóstico de olas del PTWC. " * 15 + "Se cancela la ALERTA DE TSUNAMI en el litoral peruano.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Este evento no genera tsunami en el litoral peruano.", {"5": ALERTA, "6": NO_LEIDO}),
         ("El PTWC emitió ALERTA DE TSUNAMI para Rusia y Japón.", {"5": ALERTA, "6": NO_LEIDO}),
+        # En voz pasiva, quién la da y para dónde vienen después: «por…», «debido a…» y «ante…» aceptaban lo que fuera.
+        ("Se ha emitido ALERTA DE TSUNAMI por el PTWC para las costas de Rusia y Japón.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se generó ALERTA DE TSUNAMI debido al sismo en las costas de Kamchatka.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se emite ALERTA DE TSUNAMI ante el pronóstico del PTWC para Chile.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se emite ALERTA DE TSUNAMI en el litoral peruano, por lo que la población costera debe evacuar.", {"6": ALERTA}),
+        ("Se emite ALERTA DE TSUNAMI en el litoral norte, centro y sur.", {"6": ALERTA}),
         ("Se emite ALARMA DE TSUNAMI en el litoral sur. Se emite ALERTA DE TSUNAMI en el litoral norte.", {"6": "Alarma de tsunami"}),
         ("Se intensifica la vigilancia del evento.", {"5": ALERTA, "6": "en-evaluacion"}),
         # Habla de una alerta que no se entiende: «en evaluación» diría que todavía no la hay.
@@ -228,12 +245,46 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
     ("Se continúa en ALERTA DE TSUNAMI. Se espera la primera ola en el litoral sur.", COSTA),
     # Con «principalmente el litoral sur» quedaban fuera del aviso ocho departamentos.
     ("Se emite ALERTA DE TSUNAMI en el litoral peruano, principalmente en el litoral sur.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en todo el litoral, principalmente en el litoral sur.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en la costa peruana, especialmente en el litoral sur.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en el litoral nacional, principalmente en el litoral norte y centro.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en el litoral norte y Arequipa.", COSTA), ("Se emite ALERTA DE TSUNAMI en el litoral norte, centro y sur.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en el litoral norte y en toda la costa.", COSTA),
+    ("Se emite ALERTA DE TSUNAMI en el litoral norte y centro, a fin de que la población costera evacúe.", {"24", "20", "14", "13", "02", "15", "07", "11"}),
+    ("Se emite ALERTA DE TSUNAMI en el litoral norte. Se emite ALERTA DE TSUNAMI en el litoral peruano.", COSTA),
+    ("Se emite ALARMA DE TSUNAMI en el litoral sur. Se emite ALERTA DE TSUNAMI en el litoral centro.", {"13", "02", "15", "07", "11", "04", "18", "23"}),
+    ("La ALERTA DE TSUNAMI para el litoral sur se mantiene vigente.", {"11", "04", "18", "23"}),
     # No se sabe qué dice de la alerta, y puede ser para cualquier puerto.
     ("Este evento no representa ALERTA DE TSUNAMI en el litoral peruano.", COSTA),
     ("Se activa el protocolo por tsunami en el litoral.", set()),
 ])
 def test_a_que_costa_alcanza(texto, espera):
     assert _dice("31-2025-6", suelto=texto)["costa"] == espera
+
+
+@pytest.mark.parametrize("estado, costa", [("GENERA ALERTA DE TSUNAMI EN EL LITORAL SUR", {"11", "04", "18", "23"}), ("GENERA ALERTA DE TSUNAMI", COSTA),
+                                           ("GENERA ALERTA DE TSUNAMI EN EL LITORAL PERUANO", COSTA)])
+def test_a_que_costa_alcanza_el_formulario(estado, costa):
+    assert _dice("31-2025-6", estado=estado)["costa"] == costa
+
+
+@pytest.mark.parametrize("cinco, seis, sigue", [
+    ("GENERA ALERTA DE TSUNAMI", "CANCELACIÓN DE ALARMA DE TSUNAMI", {"5": ALERTA, "6": NO_LEIDO}),
+    ("INFORMACIÓN - SE INTENSIFICA VIGILANCIA", "CANCELACIÓN DE ALARMA DE TSUNAMI", {"4": ALERTA, "6": NO_LEIDO}),
+    ("GENERA ALARMA DE TSUNAMI", "CANCELACIÓN DE ALARMA DE TSUNAMI", {}), ("GENERA ALARMA DE TSUNAMI", "CANCELACIÓN DE ALERTA DE TSUNAMI", {}),
+])
+def test_cancelar_la_alarma_no_termina_una_alerta(cinco, seis, sigue):
+    """La alarma es más que la alerta. Si lo dado era una alerta, cancelar una «alarma» no dice qué pasa con ella."""
+    def bloque(pagina, num):
+        return next(m[0] for m in H._DHN_BLOCK_RE.finditer(pagina) if m["num"] == num)
+
+    pagina = PAGINA.read_text(encoding="utf-8")
+    for n, estado in (("5", cinco), ("6", seis)):  # el quinto real no usa el formulario: se pone el del primero, con su número
+        nuevo = bloque(_pagina("31-2025-1", estado=estado).decode(), "31-2025-1").replace("31-2025-1", f"31-2025-{n}")
+        pagina = pagina.replace(bloque(pagina, f"31-2025-{n}"), nuevo)
+    got = _dice("31-2025-6", pagina.encode())
+    vivos = {n: d for n, d in got["sigue"].items() if d != "en-evaluacion"}
+    assert vivos == sigue and got["costa"] == (COSTA if sigue else set())
 
 
 def test_lo_que_no_es_una_alerta_no_lleva_lugar():
@@ -301,6 +352,8 @@ def test_el_mensaje_final_del_ptwc_no_es_una_amenaza_y_termina_la_anterior():
     assert _vigentes([_ptwc(3, AMENAZA)]) == [(3, "3")]
     assert _vigentes([_ptwc(4, MENSAJE)]) == [(0, "4")]
     assert _vigentes([_ptwc(3, AMENAZA), _ptwc(4, MENSAJE)]) == [(0, "4")]
+    notas = {a["url"][-1]: a["note"] for a in sourcefeed.alerts([_ptwc(3, AMENAZA), _ptwc(4, MENSAJE)], EMITIDO + timedelta(hours=1))}
+    assert notas["3"] == "Terminó: el mensaje N° 4, del mismo sismo, dice «Fin de la amenaza de tsunami»."
 
 
 def _lee_wepa40(texto: str, sigue: tuple = ()) -> list[dict]:
@@ -320,9 +373,77 @@ def test_el_mensaje_final_de_un_sismo_lejano_termina_la_amenaza_aunque_no_nombre
     assert _lee_wepa40(lejos[1]) == [], "un sismo lejano que nunca amenazó al Perú no interesa"
     final = _lee_wepa40(lejos[1], sourcefeed.open_quakes(publicado))
     assert _vigentes(tres + final) == [(0, "4")]
-    # Un mensaje que sigue la amenaza y ya no trae al Perú en su lista no se publica como si lo nombrara.
-    otro, = _lee_wepa40(re.sub("PERU", "ECUADOR", lejos[0]), sourcefeed.open_quakes(publicado))
-    assert otro["summary"].endswith("El mensaje ya no nombra al Perú.") and "ya no nombra" not in tres[0]["summary"]
+    # Uno que sigue la amenaza y ya no nombra al Perú no dice nada de él: no se publica, y vale el último que lo nombró.
+    assert _lee_wepa40(re.sub("PERU", "ECUADOR", lejos[0]), sourcefeed.open_quakes(publicado)) == []
+
+
+# --- Los 356 mensajes reales para el Pacífico, del 1-1-2016 al 28-12-2026 ----------------------------------------
+#: Archivo de productos del servicio meteorológico de los Estados Unidos que guarda la Universidad Estatal de Iowa
+#: (mesonet.agron.iastate.edu, producto TSUPAC), sin los simulacros. Son de dominio público.
+REALES = gzip.decompress((PAGINA.parents[1] / "ptwc" / "wepa40-2016-2026.txt.gz").read_bytes()).decode().split("\x03\n")
+
+
+def _sismo_de(texto: str) -> str:
+    return " ".join(re.search(r"ORIGIN TIME +(.+)", texto)[1].split()) if "ORIGIN TIME" in texto else ""
+
+
+def _para_el_peru(texto: str) -> str:
+    """Contado aparte, sin las formas de ``tsunami``: en qué viñeta del pronóstico está el Perú."""
+    pronostico = texto.partition("TSUNAMI THREAT FORECAST")[2].split("RECOMMENDED ACTIONS")[0]
+    en = [" ".join(v.split()) for v in pronostico.split("  * ") if "PERU" in v]
+    return "" if not en else "leves" if all("LESS THAN 0.3 METERS" in v for v in en) else "olas"
+
+
+def _nivel(texto: str) -> str:
+    i = H.parse_ptwc_text(texto.encode()).items[0]
+    return (SV.severity("ptwc-wepa40", i["title"], i["summary"]) or {}).get("label", NO_LEIDO)
+
+
+DICE_QUE_SIGUE = re.compile(r"EXCEPT\s+FOR\s+THE\s+IMMEDIATE|STILL\s+UNDER\s+A\s+TSUNAMI|REMAINS\s+IN\s+EFFECT")
+
+
+def test_los_mensajes_reales_del_ptwc():
+    """Ninguna amenaza se lee como su fin, y 82 de los 91 finales se leen. Los otros nueve dicen algo que hay que leer («EXCEPT FOR
+    THE IMMEDIATE EPICENTRAL AREA», «SOME COASTS… ARE STILL UNDER A TSUNAMI WARNING») o llegaron mal: con ellos la amenaza sigue."""
+    amenazas = [t for t in REALES if "...PTWC TSUNAMI THREAT MESSAGE..." in t]
+    finales = [t for t in REALES if "...PTWC FINAL TSUNAMI" in t]
+    assert (len(REALES), len(amenazas), len(finales)) == (356, 263, 91)
+    assert Counter(map(_nivel, amenazas)) == {AMENAZA_DICE: 232, LEVES: 31}
+    assert Counter(map(_nivel, finales)) == {FIN: 55, CASI: 25, SIN: 2, NO_LEIDO: 9}
+    sigue = list(map(_nivel, filter(DICE_QUE_SIGUE.search, finales)))
+    assert sigue == [NO_LEIDO] * 4
+
+
+def test_el_peru_con_olas_de_menos_de_30_centimetros_no_es_una_amenaza():
+    """El PTWC lista las costas por altura, y llama amenaza a 0,3 m o más. El sitio miraba solo si el mensaje nombraba al Perú: 31 de
+    los 80 que lo traen en su pronóstico salían en rojo con olas menores (el sismo de Panamá, el 9-10-2026)."""
+    con_peru = [t for t in REALES if "...PTWC TSUNAMI THREAT MESSAGE..." in t and _para_el_peru(t)]
+    assert Counter(map(_para_el_peru, con_peru)) == {"olas": 48, "leves": 32}
+    for t in con_peru:
+        # Uno de Alaska (29-7-2021) agrega «WE ARE CONTINUING TO EVALUATE BASED ON STILL ARRIVING DATA»: ese sigue en rojo.
+        leves = _para_el_peru(t) == "leves" and "CONTINUING TO EVALUATE" not in " ".join(t.split())
+        assert _nivel(t) == (LEVES if leves else AMENAZA_DICE), " ".join(t.split())[:200]
+
+
+@pytest.mark.parametrize("sismo, niveles", [
+    ("1756 UTC OCT 9 2026", [3, 0, 0, 0]),               # Panamá: «possible within the next three hours», y luego menos de 0,3 m
+    ("1805 UTC SEP 19 2022", [None, 0, 0, 0, 0, 0, 0]),    # Michoacán: los tres que siguen al N° 3 ya no nombran al Perú
+    ("0919 UTC JAN 14 2018", [3, 3, 0]),                  # Lomas, Arequipa: una amenaza de verdad, y su final
+    ("2325 UTC JUL 29 2025", [None, None] + [3] * 21 + [0]),  # Kamchatka
+])
+def test_un_sismo_real_mensaje_por_mensaje(sismo, niveles):
+    """Lo que el sitio mostraría para el Perú después de cada mensaje, como llegaron: el nivel del que está vigente."""
+    guardados, publicado, vistos = [], None, []
+    for texto in [t for t in REALES if _sismo_de(t) == sismo]:
+        emitido = datetime.fromisoformat(H._ptwc_issued(texto).replace("Z", "+00:00"))
+        f = replace(FEED_BY_ID["ptwc-wepa40"], follow=sourcefeed.open_quakes(publicado))
+        guardados += N.collect(lambda url: (200, texto.encode(), "text/plain", ""), emitido, feeds=[f])[0]
+        alertas = sourcefeed.alerts(guardados, emitido)
+        publicado = {"groups": [{"id": "alertas", "items": alertas}]}
+        vigentes = [a["severity"]["rank"] for a in alertas if a["phaseAtPublication"] == "vigente"]
+        assert len(vigentes) <= 1, "un mensaje reemplazado sigue vigente"
+        vistos += vigentes or [None]
+    assert vistos == niveles
 
 
 def test_la_corrida_sigue_los_sismos_que_ya_mostro_el_sitio(tmp_path, monkeypatch):
@@ -396,9 +517,42 @@ def test_lo_que_dice_el_pronostico_del_ptwc(texto, dice):
 def test_la_evaluacion_del_ptwc_tambien_cuenta():
     """El pronóstico del N° 24 de Kamchatka es una sola oración: una amenaza dicha en la evaluación no se veía, y salía en verde."""
     assert _pronostico(FINAL, "HAZARDOUS TSUNAMI WAVES ARE STILL POSSIBLE FOR COASTS OF PERU.") == AMENAZA_DICE
-    assert _pronostico(FINAL, "SOME THREAT REMAINS FOR THE COASTS OF PERU.") == NO_LEIDO
-    # Lo que no habla de olas no hace falta conocerlo.
-    assert _pronostico(FINAL, "THE EARTHQUAKE WAS WIDELY FELT.") == FIN
+    # Una oración que no se conoce puede ser una amenaza sin decir «THREAT» ni «WAVES»: esas dos salían en verde.
+    for otra in ("SOME THREAT REMAINS FOR THE COASTS OF PERU.", "STRONG SURGES OF 1 TO 2 METERS ARE STILL ARRIVING ALONG COASTS OF PERU.",
+                 "A TSUNAMI OF 1 TO 3 METERS IS STILL EXPECTED ALONG COASTS OF PERU.", "THE EARTHQUAKE WAS WIDELY FELT.",
+                 "AN EARTHQUAKE WITH A PRELIMINARY MAGNITUDE OF 7.6 OCCURRED IN PANAMA AND TSUNAMI WAVES ARE ARRIVING IN PERU AT 1756 UTC ON FRIDAY OCTOBER 9 2026."):
+        assert _pronostico(FINAL, otra) == NO_LEIDO, otra
+
+
+def test_cada_oracion_de_evaluacion_de_los_mensajes_reales_se_conoce():
+    """Las de los tres mensajes reales, menos las que dan una amenaza (N° 23). Una que falte deja la amenaza anterior en rojo."""
+    for texto in (MENSAJE, KAMCHATKA[24]):
+        oraciones = tsunami._oraciones_ptwc(H._ptwc_section(texto, "EVALUATION"))
+        assert len(oraciones) >= 2 and None not in tsunami._frases_ptwc(oraciones), oraciones
+
+
+@pytest.mark.parametrize("cambio", [
+    ("PERU", "PERU EXCEPT TACNA WHERE STRONG SURGES ARE EXPECTED"), ("PERU", "PERU EXCEPT TACNA"), ("PERU", "PERU BUT TACNA"),
+    ("LESS THAN 0.3 METERS", "LESS THAN 3 METERS"),
+    ("FOR OTHER AREAS", "SOME COASTS OF PERU ARE AT RISK. FOR OTHER AREAS"), ("$$", ""), ("ECUADOR.", "ECUADOR... AND PERU."),
+])
+def test_las_olas_leves_se_creen_solo_si_se_conoce_todo_el_mensaje(cambio):
+    """Sintético: el N° 2 real del sismo de Panamá, que pone al Perú con olas de menos de 0,3 m, con otras palabras o cortado."""
+    segundo = [t for t in REALES if _sismo_de(t) == "1756 UTC OCT 9 2026"][1]
+    assert _nivel(segundo) == LEVES and cambio[0] in segundo
+    assert _nivel(segundo.replace(*cambio)) == AMENAZA_DICE
+
+
+@pytest.mark.parametrize("hasta", ["REMAIN OBSERVANT", "THERE IS NO LONGER A TSUNAMI THREAT", "$$"])
+def test_un_mensaje_cortado_del_ptwc_no_termina_nada(hasta):
+    """Sintético: el mensaje final real, cortado. Lo que falta puede ser la amenaza para otras costas."""
+    cortado = MENSAJE[:MENSAJE.index(hasta) + len("THERE IS NO LONGER A TSUNAMI THREAT") * (hasta[0] == "T")]
+    i = H.parse_ptwc_text(cortado.encode()).items[0]
+    assert SV.severity("ptwc-wepa40", i["title"], i["summary"]) is None and "llegó cortado" in i["summary"]
+    assert "llegó cortado" not in H.parse_ptwc_text(MENSAJE.encode()).items[0]["summary"]
+    cuarto = {**_ptwc(4, MENSAJE), "title": i["title"], "summary": i["summary"]}
+    quedan = [a["url"][-1] for a in sourcefeed.alerts([_ptwc(3, AMENAZA), cuarto], EMITIDO + timedelta(hours=1)) if a["phaseAtPublication"] == "vigente"]
+    assert "3" in quedan, "el mensaje cortado terminó la amenaza"
 
 
 def test_el_titular_del_ptwc_anuncia_una_amenaza_aunque_el_pronostico_no_se_entienda():

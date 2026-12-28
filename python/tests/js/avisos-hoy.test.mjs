@@ -113,6 +113,8 @@ it('un rojo que su fuente publicó sin departamento sale en la franja: una amena
   // Sintético, con la forma en que quedan los mensajes del PTWC: nivel 3 y ningún lugar.
   const tsunami = { ...rojo('ptwc', ['sismo'], []), title: 'Amenaza de tsunami', institution: 'PTWC', severity: { rank: 3, label: 'Amenaza de tsunami' } };
   const solo = texto(franjaHoy(feed([tsunami]), NOCHE));
+  // El PTWC sigue su aviso y al Perú le pronostica olas de menos de 0,3 m (``tsunami._amenaza_o_leve``): no es un rojo.
+  assert.equal(motivos([{ ...tsunami, severity: { rank: 0, label: 'Para el Perú, olas de menos de 0,3 m' } }]).Tsunami, undefined);
   assert.match(solo, /^Avisos oficiales en rojo ahora: Tsunami: su fuente no indica el departamento\. .*Tsunami , PTWC \(Amenaza de tsunami\): su fuente no indica el departamento, hasta el/);
   assert.match(solo, /El nivel de un tsunami para el Perú lo da la Dirección de Hidrografía y Navegación \(DHN\)/);
   const con = texto(franjaHoy(feed([tsunami, INCENDIO]), NOCHE));

@@ -30,10 +30,16 @@ de alertas y preguntó si de verdad no tenían nivel o si era un problema de lec
 **El último mensaje del PTWC.** Su mensaje final no trae un nivel: dice «THERE IS NO LONGER A TSUNAMI THREAT» o «THE TSUNAMI
 THREAT HAS NOW LARGELY PASSED», y pide a cada país que decida cuándo es seguro volver a la costa. El sitio lo muestra en
 verde («Fin de la amenaza de tsunami» o «La amenaza de tsunami pasó en su mayor parte») y termina los mensajes anteriores de ese
-sismo. Vale solo si se conoce cada oración del pronóstico, y cada una de la evaluación que hable de olas o de una amenaza. Con
-olas por llegar en cualquiera de las dos, sigue la amenaza; con una oración que no se conoce, el nivel queda «no leído» y los
-mensajes anteriores siguen. Cuando un mensaje posterior del mismo sismo ya no nombra al Perú, el sitio lo dice. Para el Perú
-decide la DHN, y su boletín manda.
+sismo. Vale solo si el mensaje llegó entero y se conoce cada oración de su evaluación y de su pronóstico. Con olas por llegar en
+cualquiera de las dos, sigue la amenaza; con una oración que no se conoce, el nivel queda «no leído» y los mensajes anteriores
+siguen. Para el Perú decide la DHN, y su boletín manda.
+
+**Un mensaje del PTWC que nombra al Perú no siempre es una amenaza para el Perú.** El pronóstico lista las costas por la altura de
+las olas, y las de menos de 0,3 metros no son una amenaza (el 8 de septiembre de 2017 lo escribió: «NO TSUNAMI THREAT»). De los 80
+mensajes de 2016 a 2026 que traen al Perú en su pronóstico, 32 lo traen solo ahí, y el sitio los ponía en rojo. Ahora esos salen en
+verde («Para el Perú, olas de menos de 0,3 m»), si se conoce cada oración. Uno que sigue la amenaza para otros y ya no nombra al
+Perú no se publica: dice que para las costas que no lista aún no calculó, así que vale el último que sí lo nombró
+(`test_tsunami_en_curso.py`, con los 356 mensajes reales).
 
 ## 29–30 de noviembre de 2026: la tabla del SENAMHI cambió de forma y los avisos del COEN quedaron «no leídos»
 
