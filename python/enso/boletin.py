@@ -851,6 +851,14 @@ def _dep_change(s: dict, a: int, b: int) -> str:
     return f"{s['name']} {'sube' if b > a else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}{why}."
 
 
+def dep_change(s: dict, before: int) -> dict:
+    """El cambio de nivel de un departamento. ``ahead``: baja hoy y en los próximos días vuelve a subir."""
+    now, up = s["rank"], s["rank"] > before
+    return {"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": before,
+            "tier": "inmediata" if up and now >= 2 else "resumen", "rank": now, "text": _dep_change(s, before, now),
+            **({"ahead": True} if s.get("rankLater") and not up else {})}
+
+
 def _closed_change(e: dict, old: Optional[dict]) -> list[dict]:
     """El SENAMHI canceló un aviso ya comunicado (se dice al momento si era naranja o rojo) o lo reemplazó por otro, que
     tiene su propia línea."""
@@ -893,14 +901,8 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
                     "text": f"Nuevo escenario de riesgo del CENEPRED (N° {cur['escenario']}, {month(sc.get('from'))} a {month(sc.get('until'))})."})
     pd = prev.get("deps") or {}
     for s in doc.get("segments") or []:
-        a, b = pd.get(s["code"], -1), s["rank"]
-        if a == b:
-            continue
-        up = b > a
-        txt = _dep_change(s, a, b)
-        out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
-                    "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt,
-                    "rankLater": s.get("rankLater")})
+        if pd.get(s["code"], -1) != s["rank"]:
+            out.append(dep_change(s, pd.get(s["code"], -1)))
     pev = prev.get("events") or {}
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
@@ -928,7 +930,7 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
 def _falls(d: dict) -> str:
     """Un «departamento baja» dentro de la línea del aviso que terminó. Si en los próximos días vuelve a subir, lo dice como
     ``_dep_change``: «amarillo hoy y rojo en los próximos días»."""
-    return d["text"].rstrip(".") if d.get("rankLater") else f"{DEP_NAMES[d['dep']]} baja a {LEVELS[d['rank']][1].lower()}"
+    return d["text"].rstrip(".") if d.get("ahead") else f"{DEP_NAMES[d['dep']]} baja a {LEVELS[d['rank']][1].lower()}"
 
 
 def fold_departments(changes: list[dict]) -> list[dict]:

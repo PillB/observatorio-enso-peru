@@ -303,10 +303,27 @@ def test_a_replaced_day_that_is_over_or_has_no_zones_waits_for_nobody(states, no
     assert _unseen(log) == [] and _direct(rows)[540]["text"].startswith("El SENAMHI reemplazó")
 
 
+def test_a_day_whose_level_was_not_understood_is_not_a_day_without_zones():
+    """Un nivel que no está en la escala no se pinta, pero es un aviso: el SENAMHI no lo canceló entero."""
+    rows, log = _run(_table(538, 540), _server(_days(540, 27, [(4, 4), (3, 9)])), now=SUNDAY)
+    assert _seen(rows, SUNDAY)["540"] == "proxima"
+    _, log = _run(_table(538, 540), _server(_days(540, 27, [(3, 4), (5, 9)])), now=SUNDAY)
+    assert _unseen(log) != []
+
+
+@pytest.mark.parametrize("states,phase", [((3, 5, 5), "vigente"), ((4, 3, 3), "proxima")])
+def test_the_entry_says_its_phase_without_the_closed_days(states, phase):
+    rows = _run(_table(538, 540), _server(_540(*states), NEW), now=SUNDAY)[0]
+    assert _direct(rows)[540]["phaseAtPublication"] == phase
+
+
 def test_the_two_ways_of_closing_a_day_are_told_apart():
     rows = _run(_table(538, 540), _server(_540(4, 3, 5), NEW), now=SUNDAY)[0]
     assert _painted(_direct(rows)[540]) == [28] and _direct(rows)[540]["text"].startswith(
         "El SENAMHI reemplazó este aviso por otro para el 29 de diciembre. El SENAMHI canceló este aviso para el 27 de diciembre. Leído")
+    rows = _run(_table(538, 540), _server(_540(4, 5, 5), NEW), now=SUNDAY)[0]  # cerrado entero, de las dos maneras
+    assert _painted(_direct(rows)[540]) == [27, 28, 29] and _direct(rows)[540]["text"].startswith(
+        "El SENAMHI reemplazó este aviso por otro para el 28 de diciembre y el 29 de diciembre. El SENAMHI canceló este aviso para el 27 de")
 
 
 @pytest.mark.parametrize("states,now,phase", [

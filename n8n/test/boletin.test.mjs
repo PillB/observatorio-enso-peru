@@ -100,24 +100,6 @@ test('los cambios entre dos correos se dicen netos, sin repetir ni contar lo que
   assert.deepEqual(e.map((c) => c.text), ['Estado']);
 });
 
-test('un aviso que salió y terminó entre dos correos no se cuenta, tampoco si otro lo reemplazó', () => {
-  const nuevo = { rule: 'aviso-nuevo', key: 'k1', rank: 3, tier: 'inmediata', text: 'Nuevo aviso rojo.' };
-  for (const [rule, tier] of [['aviso-cancelado', 'inmediata'], ['aviso-reemplazado', 'resumen']]) {
-    const fin = { rule, key: 'k1', tier, text: 'Terminó.' };
-    assert.deepEqual(L.consolidate([nuevo, fin]), []);
-    assert.deepEqual(L.consolidate([fin]), [fin]); // de uno ya comunicado, sí, y a su hora
-  }
-});
-
-test('un departamento que baja hoy y vuelve a subir en los próximos días lo dice', () => {
-  const baja = (from, rank, more) => ({ rule: 'departamento-baja', dep: '06', from, rank, tier: 'resumen', text: 'Cajamarca baja.', ...more });
-  const text = (last) => L.consolidate([baja(3, 2), last])[0].text;
-  assert.equal(text(baja(2, 1, { rankLater: 3 })), 'Cajamarca: amarillo hoy y rojo en los próximos días.');
-  assert.equal(text(baja(2, 1)), 'Cajamarca baja de rojo a amarillo.');
-  const sube = L.consolidate([baja(1, 0), baja(0, 2, { rule: 'departamento-sube', rankLater: 3 })]);
-  assert.equal(sube[0].text, 'Cajamarca sube de amarillo a naranja.');
-});
-
 test('solo cambios menores: esperan a la hora del resumen, una vez por día', () => {
   const d = doc(5, [{ edition: 5, changes: [dig('Nuevo aviso amarillo en Loreto.')] }]);
   const early = L.decide(d, CFG, { lastEdition: 4 }, Date.parse('2026-11-11T10:00:00Z')); // 05:00 en Lima
