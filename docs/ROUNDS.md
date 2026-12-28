@@ -17,6 +17,8 @@ Encargo del equipo: conectar al Tablero la tabla de vías que un flujo de n8n de
 | R5 | `ext_mtc_tabla.py` y `_reporte` en `ext_mtc.py`. La pantalla no cambia | `test_tablero_vias_tabla.py` |
 | R6 | Al comparar tramo por tramo, seis traían un kilómetro inicial y uno final de dos kilometrajes distintos: «41+700 a 1074+320». El kilómetro se lee del sector | `test_dos_kilometrajes_del_mismo_punto_no_se_mezclan` |
 | R7 | Atico decía «desde el 1 dic», la fecha del primer daño. La tabla sabe que volvió a cerrarse el 26 | `test_de_un_tramo_salen_su_ruta_su_kilometro_y_desde_cuando_esta_asi` |
+| R6b | La revisión halló que, si la tabla fallaba una corrida, el libro de la mañana reemplazaba al reporte de la noche ya leído. Ahora queda el más nuevo de los que hay | `test_si_la_tabla_falla_no_se_vuelve_a_un_reporte_mas_viejo` |
+| R6c | La revisión halló que 40 filas de 124 pasaban como completas y dejaban departamentos en cero. Ahora los totales se cotejan con el resumen del libro que la tabla enlaza | `test_una_tabla_con_filas_de_menos_no_pasa_como_completa` |
 | R8 | Las coordenadas de la tabla siguen fuera del contrato (T130) | No aplica: no es un cambio de código |
 
 ## 2026-12-27 · Las vías cerradas por ruta, con mapa

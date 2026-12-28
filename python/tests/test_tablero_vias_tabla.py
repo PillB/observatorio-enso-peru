@@ -9,6 +9,8 @@ from __future__ import annotations
 import csv
 import gzip
 import io
+import re
+import zipfile
 from collections import Counter
 
 import pytest
@@ -21,6 +23,23 @@ CUERPO = gzip.decompress((FIXTURES / "vias-mtc-2026-12-26.csv.gz").read_bytes())
 AHORA = "2026-12-27T01:00:00Z"
 ENLACE = "https://cdn.www.gob.pe/uploads/document/file/1/1-reporte-del-coe-mtc-{}-manana.xlsx"
 CAIDO = FuenteCaida("se cortó la conexión")
+LIBRO = (FIXTURES / "mtc-reporte.xlsx").read_bytes()
+
+
+def _resumen(cerradas: int, restringidas: int) -> bytes:
+    """El libro archivado (7 y 119) con otros totales en su hoja de resumen."""
+    fuera = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(LIBRO)) as z, zipfile.ZipFile(fuera, "w") as nuevo:
+        for n in z.namelist():
+            texto = z.read(n).decode()
+            if "sheet1" in n:
+                for de, a in ((7, cerradas), (119, restringidas)):
+                    texto = re.sub(rf'(<c r="[GH]\d+" s="\d+">(?:<f>.*?</f>)?)<v>{de}</v>', rf"\g<1><v>{a}</v>", texto)
+            nuevo.writestr(n, texto)
+    return fuera.getvalue()
+
+
+RESUMEN = _resumen(6, 118)
 
 
 def _tabla(cambia=lambda f: f) -> bytes:
@@ -36,8 +55,8 @@ def _de_noche(f: dict) -> dict:
     return f | {"ultimo_reporte": f["ultimo_reporte"].replace("26 dia", "26 noche")}
 
 
-def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None):
-    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": pagina}, ahora, {} if estado is None else estado)
+def _vias(cuerpo=CUERPO, pagina=ENLACE.format("26-12-26"), ahora=AHORA, estado=None, resumen=RESUMEN):
+    return con(ext_mtc.vias, {ext_mtc_tabla.CLAVE: cuerpo, "mtc-pagina.html": pagina, "mtc-resumen.xlsx": resumen, "mtc-reporte.xlsx": LIBRO}, ahora, {} if estado is None else estado)
 
 
 def _hechos(cuerpo=CUERPO) -> dict[str, dict]:
@@ -50,7 +69,7 @@ def test_la_tabla_cuadra_con_el_resumen_del_mtc_y_el_libro_no_se_baja():
     ids, lectura, pedidos = _vias()
     assert (ids["vias:PE"]["valor"], ids["vias:PE"]["denominador"], lectura.avisos) == (6, 124, [])
     assert [ids[f"vias:{c}"]["valor"] for c in ("04", "21", "14", "20", "15")] == [2, 2, 1, 1, 0]
-    assert pedidos == ["vias-mtc.csv", "mtc-pagina.html"]
+    assert pedidos == ["vias-mtc.csv", "mtc-pagina.html", "mtc-resumen.xlsx"]
     assert Counter(h["familia"] for h in _hechos().values()) == {"tramo": 6, "via-limitada": 16, "via-demora": 102}
 
 
@@ -105,6 +124,73 @@ def test_el_libro_toma_de_la_tabla_desde_cuando_esta_cerrada_una_via():
     assert next(h for h in estado["mtc"]["hechos"] if h["id"] == "VIALES-006971")["dia"] == "2026-12-26"
 
 
+@pytest.mark.parametrize("cuerpo, libro", [(CAIDO, "26-12-26"), (CUERPO, "26-12-26"), (CAIDO, "25-12-26")])
+def test_si_la_tabla_falla_no_se_vuelve_a_un_reporte_mas_viejo(cuerpo, libro):
+    """Se había leído el de la noche; la corrida siguiente solo ofrece el de la mañana."""
+    estado: dict = {}
+    _vias(_tabla(_de_noche), estado=estado)
+    antes = [dict(h) for h in estado["mtc"]["hechos"]]
+    ids, lectura, pedidos = _vias(cuerpo, ENLACE.format(libro), estado=estado)
+    assert ids["vias:PE"]["datosHasta"] == "2026-12-26T17:00:00Z" and "mtc-reporte.xlsx" not in pedidos
+    assert estado["mtc"]["hechos"] == antes and bool(lectura.avisos) == (cuerpo is CAIDO)
+    assert _vias(CAIDO, ahora="2026-12-28T05:00:01Z", estado=estado)[0]["vias:PE"]["estado"] == "atrasado"
+
+
+@pytest.mark.parametrize("quedan, vale", [(122, True), (121, False), (40, False)])
+def test_una_tabla_con_filas_de_menos_no_pasa_como_completa(quedan, vale):
+    """El resumen del MTC dice 124. Con 40 filas, Áncash, Callao e Ica salían en cero."""
+    vistas = [f["codigo"] for f in csv.DictReader(io.StringIO(CUERPO.decode("utf-8-sig"))) if f["vigente"] == "si"][:quedan]
+    ids, lectura, _ = _vias(_tabla(lambda f: f if f["codigo"] in vistas else None))
+    assert ids["vias:PE"]["denominador"] == (quedan if vale else 126)
+    assert vale or "el resumen del MTC dice [6, 118]" in lectura.avisos[0][1]
+
+
+def test_si_no_se_puede_comprobar_la_tabla_vale_el_libro():
+    ids, lectura, _ = _vias(resumen=CAIDO)
+    assert ids["vias:PE"]["denominador"] == 126 and "se cortó" in lectura.avisos[0][1]
+    ids, lectura, _ = _vias(resumen=b"no es un libro")
+    assert ids["vias:PE"]["denominador"] == 126 and "cambió de forma" in lectura.avisos[0][1]
+
+
+def test_el_resumen_de_un_mismo_reporte_se_baja_una_vez_y_sigue_mandando():
+    estado: dict = {}
+    _vias(estado=estado)
+    assert "mtc-resumen.xlsx" not in _vias(estado=estado)[2]
+    ids, lectura, _ = _vias(_tabla(lambda f: f if f["departamento"] != "Puno" else None), estado["mtc"]["url"], estado=estado)
+    assert ids["vias:PE"]["denominador"] == 124 and lectura.avisos
+
+
+def _con_atico(reporte: str, estado: str) -> bytes:
+    """La tabla a ese reporte, con Atico en ese estado desde el 20."""
+    atico = {"estado": estado, "estado_desde": "2026-12-20 dia", "estado_anterior": "restringido"}
+    return _tabla(lambda f: f | {"ultimo_reporte": reporte if f["vigente"] == "si" else "2026-12-24 dia"} | (atico if f["codigo"] == "VIALES-006971" else {}))
+
+
+def _atico(estado: dict) -> str:
+    return next(h for h in estado["mtc"]["hechos"] if h["id"] == "VIALES-006971")["dia"]
+
+
+@pytest.mark.parametrize("guardada, ofrecida", [("2026-12-25 noche", "2026-12-26 dia"), ("2026-12-26 dia", "2026-12-25 noche")])
+def test_el_libro_compara_con_el_mas_nuevo_entre_lo_guardado_y_la_tabla(guardada, ofrecida):
+    """En el más nuevo de los dos Atico estaba restringida, y el libro del 27 la da por cerrada: se cerró el 27."""
+    estado: dict = {}
+    for reporte, pagina, ahora in ((guardada, CAIDO, AHORA), (ofrecida, ENLACE.format("27-12-26"), "2026-12-27T14:00:00Z")):
+        _vias(_con_atico(reporte, "restringido" if reporte == "2026-12-26 dia" else "interrumpido"), pagina, ahora, estado, _resumen(5, 119))
+    assert estado["mtc"]["dia"] == "2026-12-27" and _atico(estado) == "2026-12-27"
+
+
+def test_el_libro_no_se_compara_con_un_reporte_posterior():
+    """La tabla de la noche no cuadra y queda el libro de esa mañana: lo que pasó después no le cambia la fecha."""
+    estado: dict = {}
+    _vias(_con_atico("2026-12-26 noche", "restringido"), estado=estado, resumen=_resumen(1, 11))
+    assert "turno" not in estado["mtc"] and _atico(estado) == "2026-12-01"
+
+
+def test_un_telefono_en_la_causa_no_se_publica():
+    cuerpo = _tabla(lambda f: f | {"evento": "Derrumbe, llamar al 987 654 321"})
+    assert {h["que"] for h in _hechos(cuerpo).values()} == {"causa no dicha"}
+
+
 def _sin(columna: str) -> bytes:
     return CUERPO.replace(columna.encode(), b"otra", 1)
 
@@ -123,7 +209,7 @@ def test_una_tabla_que_no_sirve_deja_el_libro_y_lo_avisa(cuerpo, porque):
 
 def test_si_falla_la_pagina_del_mtc_basta_con_la_tabla():
     ids, lectura, _ = _vias(pagina=CAIDO)
-    assert ids["vias:PE"]["valor"] == 6 and "vale la tabla" in lectura.avisos[0][1]
+    assert ids["vias:PE"]["valor"] == 6 and "no llegó la página" in lectura.avisos[0][1]
     with pytest.raises(FuenteCaida, match="se cortó"):
         _vias(CAIDO, CAIDO)
 

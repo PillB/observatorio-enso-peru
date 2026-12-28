@@ -33,6 +33,8 @@ _ENLACE = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]
 _COLUMNAS = ((0, "n°"), (3, "departamento"), (5, "estado"))
 #: El 22 de diciembre el resumen decía 5 interrumpidas y la lista, 6: una fila de diferencia es un descuido del día.
 TOLERA = 1
+#: La tabla junta en una las filas repetidas de un tramo: entre el 24 y el 26 de diciembre se apartó del resumen en uno, a lo más.
+TOLERA_TABLA = 2
 INTERRUMPIDO, RESTRINGIDO, NORMAL = "transito interrumpido", "transito restringido", "transito normal"
 #: Familias de los hechos sueltos. La pantalla las pinta de rojo, naranja y amarillo por acuerdo del equipo (T125).
 CERRADA, LIMITADA, DEMORA = "tramo", "via-limitada", "via-demora"
@@ -149,7 +151,7 @@ def _hecho(fila: list) -> dict:
     codigo, lugar = _lugar(_texto(fila, 3))
     return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
             "libro": dia and dia.isoformat(), "familia": familia, "limite": limite,
-            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha",
+            "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": _limpia(que)[:80] or "causa no dicha",
             "tramo": _tras("tramo", _texto(fila, 4)), "alterna": _tras("ruta alterna", _texto(fila, 7))}
 
 
@@ -164,6 +166,13 @@ def _resumen(filas: list[list]) -> list[int]:
         if i is not None:
             return [n for n in fila[i + 1:i + 3] if isinstance(n, int)]
     raise FuenteCaida("la hoja «Resumen» ya no trae el total de vías terrestres")
+
+
+def _resumen_de(cuerpo: bytes) -> list[int]:
+    try:
+        return _resumen(sheets(cuerpo)["Resumen"])
+    except (FormatChanged, KeyError) as exc:
+        raise FuenteCaida(f"el libro del reporte cambió de forma ({str(exc)[:80]})") from exc
 
 
 def lee_libro(cuerpo: bytes) -> tuple[dict[str, list[int]], list[dict]]:
@@ -203,42 +212,72 @@ def _de_hoy(ctx: Contexto, dia: str) -> None:
         raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia}")
 
 
-def _de_tabla(ctx: Contexto) -> tuple[Optional[dict], list[tuple[str, str]]]:
-    """El reporte según la tabla del equipo, o por qué no se pudo usar."""
-    try:
-        r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _clasifica, _limpia, _kilometros)
-        _de_hoy(ctx, r["dia"])
-    except FuenteCaida as exc:
-        return None, [("tablero-fuente-caida", f"no se usa la tabla de vías, solo el libro de la mañana: {exc}")]
-    return r, []
+def _de_tabla(ctx: Contexto) -> dict:
+    """El reporte según la tabla del equipo, todavía sin comprobar sus totales."""
+    r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _clasifica, _limpia, _kilometros)
+    _de_hoy(ctx, r["dia"])
+    return r
 
 
-def _de_libro(ctx: Contexto, suyo: Optional[dict]) -> dict:
-    """El reporte de la mañana. Si ``suyo``, el de la tabla, es igual o más nuevo, el libro no se baja."""
-    dia, url = ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace"))
-    if suyo and _cuando(suyo) >= f"{dia.isoformat()} dia":
-        return suyo
-    guardado = ctx.estado.get("mtc")
-    if guardado and guardado["url"] == url and all("alterna" in h for h in guardado.get("hechos", [{}])):
-        return guardado
+def _guardado(ctx: Contexto) -> Optional[dict]:
+    """El reporte de la corrida anterior, si trae todo lo que hoy se muestra."""
+    r = ctx.estado.get("mtc")
+    return r if r and "hechos" in r and all("alterna" in h for h in r["hechos"]) else None
+
+
+def _comprobada(ctx: Contexto, suyo: dict, guardado: Optional[dict]) -> dict:
+    """La tabla, si sus totales son los que el MTC puso en el resumen del libro que ella misma enlaza. Ese libro se baja una vez."""
+    conocido = guardado["resumen"] if guardado and guardado["url"] == suyo["url"] and "resumen" in guardado else None
+    resumen = conocido or _resumen_de(ctx.pedir("mtc-resumen.xlsx", suyo["url"]))
+    pais = suyo["tramos"]["PE"]
+    if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > TOLERA_TABLA:
+        raise FuenteCaida(f"trae {pais[0]} interrumpidos y {pais[1]} restringidos, y el resumen del MTC dice {resumen}")
+    return suyo | {"resumen": resumen}
+
+
+def _del_libro(ctx: Contexto, dia: date, url: str, antes: list[Optional[dict]]) -> dict:
+    """El libro de la mañana. Solo un reporte que no sea posterior dice qué tramos cambiaron de estado."""
     _de_hoy(ctx, dia.isoformat())
     tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
-    antes = max((r for r in (guardado, suyo) if r and "hechos" in r), key=_cuando, default={"hechos": []})
-    _desde_que_cambio(hechos, antes["hechos"], dia)
+    previos = [r for r in antes if r and _cuando(r) <= f"{dia.isoformat()} dia"]
+    _desde_que_cambio(hechos, max(previos, key=_cuando, default={"hechos": []})["hechos"], dia)
     return {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
 
 
-def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
-    """(el reporte más nuevo que se pudo leer, avisos). Basta con que llegue la tabla o el libro."""
-    suyo, avisos = _de_tabla(ctx)
+def _intenta(lee: Callable[[], object], porque: str, avisos: list[tuple[str, str]]):
+    """Lo que devuelva ``lee``, o ``None`` y el aviso de por qué no se pudo."""
     try:
-        ctx.estado["mtc"] = _de_libro(ctx, suyo)
+        return lee()
     except FuenteCaida as exc:
-        if not suyo:
-            raise
-        ctx.estado["mtc"] = suyo
-        avisos = [("tablero-fuente-caida", f"no llegó el libro de la mañana, vale la tabla de vías: {exc}")]
-    return ctx.estado["mtc"], avisos
+        avisos.append(("tablero-fuente-caida", f"{porque}: {exc}"))
+        return None
+
+
+def _candidatos(ctx: Contexto, suyo: Optional[dict], enlace: Optional[tuple[date, str]]) -> list[tuple]:
+    """Los reportes a mano, del más nuevo al más viejo: (cuándo, preferencia si empatan, cómo leerlo, qué decir si falla)."""
+    guardado, out = _guardado(ctx), []
+    if suyo:
+        out.append((_cuando(suyo), 3, lambda: _comprobada(ctx, suyo, guardado), "no se usa la tabla de vías"))
+    if guardado:
+        out.append((_cuando(guardado), 2 if enlace and guardado["url"] == enlace[1] else 0, lambda: guardado, ""))
+    if enlace:
+        out.append((f"{enlace[0].isoformat()} dia", 1, lambda: _del_libro(ctx, *enlace, [guardado, suyo]), "no se usa el libro de la mañana"))
+    return sorted(out, key=lambda c: c[:2], reverse=True)
+
+
+def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
+    """(el reporte más nuevo que se pudo leer, avisos). Nunca se vuelve a uno más viejo que el de la corrida anterior."""
+    avisos: list[tuple[str, str]] = []
+    suyo = _intenta(lambda: _de_tabla(ctx), "no se usa la tabla de vías", avisos)
+    enlace = _intenta(lambda: ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace")), "no llegó la página del MTC", avisos)
+    if not suyo and not enlace:
+        raise FuenteCaida(avisos[-1][1])
+    for _, _, lee, porque in _candidatos(ctx, suyo, enlace):
+        r = _intenta(lee, porque, avisos)
+        if r:
+            ctx.estado["mtc"] = r
+            return r, avisos
+    raise FuenteCaida(avisos[-1][1])
 
 
 def _hasta(r: dict) -> datetime:

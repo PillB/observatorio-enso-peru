@@ -88,7 +88,7 @@ def _hecho(fila: dict, clasifica: Callable, limpia: Callable, del_texto: Callabl
     codigo = _codigo(fila)
     lugar = fila["distrito"] or fila["provincia"] or "lugar sin precisar"
     return {"id": fila["codigo"], "codigo": codigo, "lugar": f"{lugar} ({ambito(codigo[:2])['nombre']})", "dia": dia, "libro": libro, "familia": familia,
-            "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": fila["evento"][:80] or "causa no dicha",
+            "limite": limite, "via": NOMBRES.get(fila["ruta"], fila["ruta"]) or "Vía nacional", "km": _kilometros(fila, del_texto), "que": limpia(fila["evento"])[:80] or "causa no dicha",
             "tramo": limpia(fila["tramo"]), "alterna": limpia(fila["ruta_alterna"])}
 
 
