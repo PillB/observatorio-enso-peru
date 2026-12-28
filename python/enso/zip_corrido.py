@@ -3,7 +3,7 @@
 ``zipfile`` empieza por el índice, que va al final, y por eso necesita el archivo entero. Aquí cada archivo de adentro sale por
 pedazos, en el orden en que viene, y al terminar se comprueba su suma (CRC-32): si algo se perdió o cambió en el camino, falla. Lee
 lo que escriben los programas comunes: sin comprimir o con «deflate», y con el peso antes del contenido o después (así lo manda un
-servidor que arma el ZIP al vuelo, como el del Minsa).
+servidor que arma el ZIP al vuelo, como el Nextcloud del Minsa).
 """
 
 from __future__ import annotations
@@ -13,6 +13,8 @@ import zlib
 from typing import Iterable, Iterator
 
 ARCHIVO, INDICE, VACIO, CIERRE = b"PK\x03\x04", b"PK\x01\x02", b"PK\x05\x06", b"PK\x07\x08"
+#: En lugar de un peso, dice que el de verdad está en el campo de 64 bits, aunque sea 0: así escribe Nextcloud cada carpeta.
+EN_EL_CAMPO = 2**32 - 1
 #: Lo más que se infla de una vez: un ZIP de 1 MB puede traer 1 GB.
 TROZO = 1 << 16
 
@@ -71,6 +73,18 @@ def _hasta_su_cierre(cinta: _Cinta) -> Iterator[bytes]:
         yield parte
 
 
+def _peso(pesa: int, extra: bytes) -> int:
+    """Cuánto pesa el contenido: lo dice la cabecera, o el campo de 64 bits (el 1), que lo trae primero."""
+    while pesa == EN_EL_CAMPO:
+        if len(extra) < 12:
+            raise _roto()
+        campo, largo, peso = struct.unpack("<2HQ", extra[:12])
+        if campo == 1 and largo >= 8:
+            return peso
+        extra = extra[4 + largo:]
+    return pesa
+
+
 def _medido(cinta: _Cinta, suma: int, pesa: int) -> Iterator[bytes]:
     va = 0
     while pesa:
@@ -107,12 +121,12 @@ def entradas(partes: Iterable[bytes]) -> Iterator[tuple[str, Iterator[bytes]]]:
     while (firma := cinta.toma(4)) == ARCHIVO:
         _, marcas, metodo, _, _, suma, _, pesa, nombre, extra = struct.unpack("<5H3L2H", cinta.toma(26))
         titulo = cinta.toma(nombre).decode("utf-8", "replace")
-        cinta.toma(extra)
+        campos = cinta.toma(extra)
         if marcas & 1 or metodo not in (0, 8):
             raise ZipMalo("el ZIP usa una compresión o una clave que no se sabe leer")
         despues = bool(marcas & 8)
         contenido = (_inflado(cinta, None if despues else suma) if metodo else
-                     _hasta_su_cierre(cinta) if despues else _medido(cinta, suma, pesa))
+                     _hasta_su_cierre(cinta) if despues else _medido(cinta, suma, _peso(pesa, campos)))
         yield titulo, contenido
         for _ in contenido:
             pass

@@ -127,7 +127,7 @@ def _copia(ctx: Contexto) -> dict:
     if suya is None:
         raise FuenteCaida("el equipo en el Perú todavía no cuenta las muertes: falta actualizar su programa")
     if not suya.get("file"):
-        raise FuenteCaida("el equipo en el Perú no pudo traer el archivo del Minsa", sinadef.motivo(suya))
+        raise FuenteCaida("el equipo en el Perú no pudo traer o contar el archivo del Minsa", sinadef.motivo(suya))
     return suya
 
 
