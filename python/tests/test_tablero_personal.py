@@ -269,7 +269,7 @@ def test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan(abre, r
         if desborda := page.evaluate(DESBORDES):
             malos[f"{'-'.join(orden)} plegadas {plegadas}"] = desborda
         expect(page.locator("[data-tabla]")).to_have_text("Ver las 14 zonas")
-        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 6 if plegadas == ["zonas"] else 5), "con los agravantes a la vista cabe una zona menos"
+        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 5), "con los agravantes a la vista cabe una zona menos"
         assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 2)
     assert malos == {}
 

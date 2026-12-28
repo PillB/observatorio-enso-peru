@@ -104,10 +104,11 @@ const cuerpoZonas = ({ zonas, agravantes = [] }, caben, ahora) => html`${zonas.l
 const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;
 
-/** Con agravantes que mostrar cabe una zona menos en cada tabla; las demás siguen en «Ver las N zonas». */
+/** Con agravantes que mostrar cabe una zona menos en cada tabla, también si «Riesgo» está plegada: van en su tira, que es angosta. Las
+ * demás siguen en «Ver las N zonas». Con las dos de abajo plegadas sobra alto. */
 function cuantasCaben({ caben, agravantes = [], disposicion: { plegadas } = DISPOSICION }) {
   const son = { ...CABEN, ...caben };
-  return agravantes.length && !plegadas.includes('zonas') ? { ...son, tabla: son.tabla - 1, zonas: Math.max(1, son.zonas - 1) } : son;
+  return agravantes.length && !['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { ...son, tabla: son.tabla - 1, zonas: Math.max(1, son.zonas - 1) } : son;
 }
 
 export function pantalla2(v, ahora) {

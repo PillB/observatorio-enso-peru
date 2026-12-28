@@ -94,6 +94,10 @@ const deMas = (plegadas) => (['zonas', 'medidas'].every((id) => plegadas.include
  * página: van todas las de siempre. */
 const completas = ({ ancha, quitados, apilada, baja }) => (apilada ? FILAS_AFUERA : FILAS_AFUERA - (ancha ? 0 : 1) - (quitados ? 1 : 0) - (baja ? 2 : 0));
 
+/** Los casos de «No cuadra» que entran en una ventana baja, con la cinta arriba; los demás siguen en «Ver todo». */
+const CASOS_BAJA = 3;
+const casos = (contraste, menos) => (menos && contraste ? { contraste: { ...contraste, caben: CASOS_BAJA } } : {});
+
 /** La vista que se dibuja en pantalla. ``quitado`` lleva lo que la persona quitó, para decirlo donde estaba. */
 export function personaliza(v, pref, { altos, ids, apilada = false, baja = false }) {
   const temas = separa(enOrdenPropio(v.filas, ids, pref.orden.temas, altos), pref.ocultos.temas, (f, peso) => porQueSigue(f, altos, peso));
@@ -101,7 +105,7 @@ export function personaliza(v, pref, { altos, ids, apilada = false, baja = false
   const bloques = separa(pos.map((id) => suyos.find((b) => b.id === id)), pref.ocultos.bloques, porQueSigueBloque);
   const { plegadas } = pref, holgada = !apilada && ['nocuadra', 'adentro'].some((id) => plegadas.includes(id));
   return {
-    ...v, filas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques }, caben: apilada ? {} : deMas(plegadas),
+    ...v, ...casos(v.contraste, baja && !apilada), filas: temas.quedan, bloques: v.bloques && bloques.quedan, quitado: { temas, bloques }, caben: apilada ? {} : deMas(plegadas),
     disposicion: { completas: completas({ ancha: plegadas.includes('nocuadra'), quitados: temas.fuera.length + temas.siguen.length, apilada, baja }), amanecio: renglones(pref, 'amanecio', apilada), viene: renglones(pref, 'viene'), plegadas, holgada, pliega: true, temas: pref.orden.temas?.length ? enOrden(ids, pref.orden.temas) : [] },
   };
 }

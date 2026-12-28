@@ -724,3 +724,11 @@ test('una fila en una línea dice si su color es de un modelo o del tablero, y q
   const dice = Object.fromEntries([...texto.matchAll(/class="tb-corta" data-dimension="(\w+)"[^>]*>(.*?)<\/button>/g)].map(([, id, x]) => [id, x.replace(/<[^>]+>/g, '')]));
   assert.deepEqual(dice, { agua: 'r1 agua criterio del tablero', rios: 'r1 rios (modelo); sin dato: Callao', lluvia: 'r1 lluvia' });
 });
+
+test('en una ventana baja «No cuadra» muestra un caso menos y dice cuántos hay; apiladas, los de siempre', () => {
+  const [uno] = hoy().contraste.lineas, contraste = { ...hoy().contraste, sinInterno: false, lineas: Array.from({ length: 5 }, (_, k) => ({ ...uno, id: `caso-${k}`, incluye: [uno] })) };
+  const van = (mas) => String(pantalla1({ ...hoy(), ...personaliza({ ...hoy(), contraste }, { ...P.DE_SIEMPRE, plegadas: [] }, { altos: new Map(), ids: IDS, ...mas }) }, AHORA));
+  const casos = (texto) => [...texto.matchAll(/class="tb-tarjeta /g)].length;
+  assert.deepEqual([{}, { baja: true }, { baja: true, apilada: true }].map((x) => casos(van(x))), [4, 3, 4]);
+  assert.match(van({ baja: true }), /Ver todo \(5\)/);
+});
