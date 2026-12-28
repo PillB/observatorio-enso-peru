@@ -17,15 +17,15 @@ pasaba: colores que no eran los de la leyenda, dos cuentas distintas del mismo f
 
 ## Decision red team
 
-1. Con 20 filas, quien busca con Ctrl+F no halla la noticia. Trade-off T214: la página tiene su propio buscador, que mira todas.
+1. Con 20 filas, quien busca con Ctrl+F no halla la noticia. Trade-off T264: la página tiene su propio buscador, que mira todas.
 2. Sin relleno, las zonas de un aviso casi no se ven. Fixed: borde de rayitas y puntitos, con el mismo contraste en los dos temas, `test_los_colores_del_mapa_son_los_de_la_leyenda`.
 3. Ordenar por nivel esconde lo más nuevo. Fixed: dentro de cada nivel va primero lo más nuevo, y cada tarjeta dice su fecha, `test_la_lista_pone_lo_rojo_primero_y_dice_lo_que_falta`.
-4. La página de la institución no dice nada de ese aviso. Trade-off T215: se ofrece con su nombre, y al lado el archivo que se leyó.
+4. La página de la institución no dice nada de ese aviso. Trade-off T265: se ofrece con su nombre, y al lado el archivo que se leyó.
 5. Una regla de enlaces escrita dos veces (Python y JavaScript) se separa con el tiempo. Gap: la de JavaScript solo sirve a las ediciones anteriores al 28 de diciembre; cuando no quede ninguna en línea, se borra.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T214 | 2026-12-28 | Noticias crea 20 filas, dice cuántas faltan y de qué nivel, y deja pedir más | Ctrl+F e imprimir solo ven lo que ya se pidió | Con todas, un teléfono cargaba 59 826 elementos y la página medía 747 799 px | Si alguien pide imprimir la lista entera |
-| T215 | 2026-12-28 | Un aviso sin página propia no enlaza su título; ofrece la página de su institución y, aparte, el «archivo de datos» | Un toque menos directo a la fuente | El título abría una respuesta de datos que nadie entiende | Si el SENAMHI publica una página por aviso |
+| T264 | 2026-12-28 | Noticias crea 20 filas, dice cuántas faltan y de qué nivel, y deja pedir más | Ctrl+F e imprimir solo ven lo que ya se pidió | Con todas, un teléfono cargaba 59 826 elementos y la página medía 747 799 px | Si alguien pide imprimir la lista entera |
+| T265 | 2026-12-28 | Un aviso sin página propia no enlaza su título; ofrece la página de su institución y, aparte, el «archivo de datos» | Un toque menos directo a la fuente | El título abría una respuesta de datos que nadie entiende | Si el SENAMHI publica una página por aviso |
