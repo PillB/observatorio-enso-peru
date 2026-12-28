@@ -97,10 +97,13 @@ RED = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA CENTRO Y SUR"
 CAMANA = "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa."
 
 
-def _color_named(table, title: str = CAMANA, feed: str = "senamhi-telegram", published: str = "2026-12-25T19:15:32Z") -> Optional[str]:
+REMINDER = "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur."
+
+
+def _color_named(table, title: str = CAMANA, feed: str = "senamhi-telegram", published: str = "2026-12-25T19:15:32Z",
+                 summary: str = REMINDER) -> Optional[str]:
     """El nivel del mensaje del 25-12-2026, que nombra el color de un aviso de toda la costa sur y no enlaza ninguno."""
-    a = SV.assess(feed, title, "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur.",
-                  published, NOW, table)
+    a = SV.assess(feed, title, summary, published, NOW, table)
     assert a.get("aviso") is None
     return (a["severity"] or {}).get("label")
 
@@ -113,6 +116,11 @@ def test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_l
     """Si ese aviso no está en la lista, no sale por su lado, y ese color es lo único que avisa del peligro."""
     assert _color_named(SA.Table([replace(RED, **changes)])) == label
     assert _color_named(None) == _color_named(SA.Table([])) == "Rojo"
+
+
+def test_the_hazard_of_a_current_report_can_be_named_only_in_its_title():
+    heat = replace(RED, title="INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA CENTRO Y SUR")
+    assert _color_named(SA.Table([heat]), summary="Está vigente el aviso, nivel rojo para la costa sur.") == "Rojo"
 
 
 def test_the_real_list_of_that_day_has_the_warning_the_message_names():

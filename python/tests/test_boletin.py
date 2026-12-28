@@ -670,6 +670,13 @@ def test_the_subject_is_not_calm_with_a_warning_whose_level_was_not_read(label, 
     assert doc["counts"]["sinNivel"] == rows
 
 
+def test_a_cancelled_warning_whose_level_was_not_read_leaves_the_subject_calm():
+    row = _read("senamhi-avisos", "tabla", num=542)
+    gone = {**row, "aviso": {**row["aviso"], "cancelled": True}, "severity": None, "levelStatus": {"label": "Nivel no leído"}}
+    doc = _edition(None, gone)
+    assert [e["phase"] for e in doc["events"]] == ["cancelado"] and doc["email"]["subject"].endswith(f": {B.CALM}")
+
+
 def test_a_level_that_the_maps_give_place_by_place_is_known():
     """Un boletín con «Varios niveles» y mapas dice el de cada departamento: hoy, amarillo en Tumbes."""
     row = _with_days({**_read("indeci-coen-boletines", rank=1, **COEN)}, "1", "1")
