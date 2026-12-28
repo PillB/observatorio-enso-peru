@@ -91,7 +91,7 @@ texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la im
 
 Un mismo aviso del
 SENAMHI difundido también por el INDECI cuenta una vez («también INDECI»), con los datos de la lista del SENAMHI; si solo uno de los dos trae los mapas, el nivel
-es el de ese. El mapa de alertas del sitio cuenta los
+es el de ese; si ninguno los trae y no dicen lo mismo, el más alto, con quién lo dijo. El mapa de alertas del sitio cuenta los
 avisos de todos los peligros; el boletín, solo los de El Niño: por eso un departamento puede tener color en el sitio y
 verde en el boletín (el pie del mapa de alertas lo aclara). Los avisos que no son de
 El Niño (heladas, friaje, calor en la selva, volcanes) se cuentan aparte y no pintan el mapa.
