@@ -3,4 +3,7 @@
 //
 //   { id: 'ejemplo', titulo: 'Ejemplo, 4 semanas', documento: 'ejemplo/resumen.json', minutos: 60, carga: () => import('./publico/ejemplo-tarjeta.js') },
 
-export const TARJETAS = [];
+export const TARJETAS = [
+  { id: 'tormentas', titulo: 'Próximas 6 horas', documento: '/api/tablero/tormentas', minutos: 10, carga: () => import('./publico/tormentas-tarjeta.js') },
+  { id: 'dengue', titulo: 'Dengue, próx. 4 semanas', documento: 'dengue/resumen.json', minutos: 60, carga: () => import('./publico/dengue-tarjeta.js') },
+];
