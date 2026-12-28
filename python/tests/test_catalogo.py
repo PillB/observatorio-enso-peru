@@ -31,6 +31,7 @@ NOT_SOURCES = {
     "rssnamespace.org": "espacio de nombres XML", "schemas.openxmlformats.org": "espacio de nombres XML",
     "jsonfeed": "expresión regular de un formato", "cdn": "expresión regular del servidor de documentos de gob.pe",
     "wa.me": "botón para compartir", "medio.pe": "ejemplo", "cdn.www.gob.pe": "los PDF de gob.pe, cuya página sí está en la lista",
+    "files.minsa.gob.pe": "el archivo del SINADEF, cuya ficha en datos abiertos sí está en la lista",
 }
 
 

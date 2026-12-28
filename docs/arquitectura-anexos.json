@@ -599,6 +599,23 @@
      "what_en": "From ENFEN, the PDFs of the communiqués and the two latest technical reports (up to 20 MB), also from IMARPE's repository, with the BS-OBP bulletins. From COEN, the page and PDF of up to 80 posts per night, warnings first and without repeating those the copy already has. From CENEPRED, the ZIP of 3 scenarios."
     },
     {
+     "id": "cuenta",
+     "col": "c2",
+     "icon": "shield",
+     "group": "channels",
+     "name_es": "Cuenta de muertes del SINADEF",
+     "name_en": "SINADEF death count",
+     "what_es": "Cuenta las muertes por mes y departamento mientras baja el archivo, en 10 minutos como máximo. No guarda ni sube ninguna línea: a la rama van solo los totales. Si el archivo no cambió, vale la cuenta publicada, hasta 72 h.",
+     "what_en": "Counts deaths by month and department while the file downloads, in 10 minutes at most. It neither keeps nor pushes any line: only the totals go to the branch. If the file has not changed, the published count holds, for up to 72 h.",
+     "tech": [
+      "sinadef.py",
+      "zip_corrido.py"
+     ],
+     "see": [
+      "a15"
+     ]
+    },
+    {
      "id": "probes",
      "col": "c2",
      "icon": "search",
@@ -682,6 +699,20 @@
      ],
      "see": [
       "a6"
+     ]
+    },
+    {
+     "id": "src-sinadef",
+     "col": "c3",
+     "icon": "archive",
+     "group": "sources",
+     "name_es": "Archivo del SINADEF (Minsa)",
+     "name_en": "SINADEF file (Minsa)",
+     "what_es": "Datos abiertos: una línea por persona fallecida, por cualquier causa. Pesa 690 MB y solo responde desde el Perú. Lo usa el Tablero, no el sitio.",
+     "what_en": "Open data: one line per person who died, of any cause. It weighs 690 MB and only answers from Peru. The Tablero uses it, not the site.",
+     "tech": [
+      "ZIP",
+      "CSV"
      ]
     },
     {
@@ -831,6 +862,15 @@
      "explain_en": "COEN posts about 40 times a day and there is one run per night: that is why the feed's earlier pages are requested too. ENSO_COEN_BACK_HOURS extends the 72 h in a manual run."
     },
     {
+     "from": "src-sinadef",
+     "to": "cuenta",
+     "kind": "data",
+     "label_es": "690 MB, sin guardarlos",
+     "label_en": "690 MB, not kept",
+     "explain_es": "Se lee por partes. El servidor dice al empezar si el archivo cambió desde la última cuenta.",
+     "explain_en": "It is read in parts. The server says at the start whether the file changed since the last count."
+    },
+    {
      "from": "collect",
      "to": "pdfs",
      "kind": "data",
@@ -841,6 +881,15 @@
     },
     {
      "from": "pdfs",
+     "to": "cuenta",
+     "kind": "data",
+     "label_es": "después, el archivo grande",
+     "label_en": "then, the large file",
+     "explain_es": "Va después de las demás fuentes: si tarda o falla, la copia de esas ya está hecha.",
+     "explain_en": "It goes after the other sources: if it is slow or fails, their copies are already made."
+    },
+    {
+     "from": "cuenta",
      "to": "probes",
      "kind": "data",
      "label_es": "URL sin medir",
@@ -945,6 +994,12 @@
      "then_es": "Se bajan 80 publicaciones, los avisos primero, y el resto queda para la noche siguiente. Si una publicación no llega en ninguna copia, la actualización anota coen-feed-gap.",
      "if_en": "COEN posted more than fits in one night",
      "then_en": "80 posts are fetched, warnings first, and the rest wait for the next night. If a post arrives in no copy, the update logs coen-feed-gap."
+    },
+    {
+     "if_es": "El Minsa cambia su archivo o la cuenta no termina",
+     "then_es": "Las demás fuentes suben igual. El Tablero sigue con la cuenta anterior y su fecha; a las 36 h se abre relay-sinadef-missing. Si cambiaron las columnas, se corrige sinadef.py y el equipo necesita un kit nuevo.",
+     "if_en": "The Minsa changes its file or the count does not finish",
+     "then_en": "The other sources are pushed all the same. The Tablero keeps the previous count and its date; relay-sinadef-missing opens at 36 h. If the columns changed, sinadef.py is fixed and the machine needs a new kit."
     }
    ]
   },
@@ -6241,15 +6296,16 @@
      "col": "c1",
      "icon": "monitor",
      "group": "sources",
-     "name_es": "Lo que ya publica el observatorio",
-     "name_en": "What the observatory already publishes",
-     "what_es": "No se vuelve a pedir a la fuente: se leen del sitio el estado del ENFEN y los titulares de 24 horas sobre carreteras. Los titulares son notas de prensa, sin nivel.",
-     "what_en": "The source is not asked again: ENFEN's status and the last 24 hours of headlines about roads are read from the site. Headlines are press notes, with no level.",
+     "name_es": "Lo que ya tiene el observatorio",
+     "name_en": "What the observatory already has",
+     "what_es": "No se vuelve a pedir a la fuente. Del sitio: el estado del ENFEN y los titulares de 24 horas sobre carreteras, que son notas de prensa, sin nivel. De la rama data-peru: las muertes por toda causa que contó el equipo del Perú (SINADEF, Minsa).",
+     "what_en": "The source is not asked again. From the site: ENFEN's status and the last 24 hours of headlines about roads, which are press notes, with no level. From the data-peru branch: the all-cause deaths counted by the machine in Peru (SINADEF, Minsa).",
      "see": [
+      "a2",
       "a5",
       "a6"
      ],
-     "evidence": "python/enso/tablero/ext_sitio.py#LECTORES"
+     "evidence": "python/enso/tablero/ext_sitio.py#LECTORES; python/enso/tablero/ext_defunciones.py#LECTORES, #RAMA"
     },
     {
      "id": "cdc",
@@ -6319,8 +6375,8 @@
      "group": "pipeline",
      "name_es": "Datos externos (tablero.yml)",
      "name_en": "External data (tablero.yml)",
-     "what_es": "Lee 20 fuentes, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
-     "what_en": "Reads 20 sources, each on its own; 2 more (INDECI's damage and SUSALUD's beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
+     "what_es": "Lee 21 fuentes, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
+     "what_en": "Reads 21 sources, each on its own; 2 more (INDECI's damage and SUSALUD's beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
      "tech": [
       "externo.py",
       "actions/cache"
@@ -6548,8 +6604,10 @@
      "from": "propias",
      "to": "externo",
      "kind": "data",
-     "label_es": "ENFEN y titulares",
-     "label_en": "ENFEN and headlines"
+     "label_es": "ENFEN, titulares y muertes",
+     "label_en": "ENFEN, headlines and deaths",
+     "explain_es": "Las muertes se comparan por mes cerrado con el mismo mes del año anterior, sin nivel ni color: no son muertes por lluvias. Si la cuenta nueva no es creíble, no se publica.",
+     "explain_en": "Deaths are compared by closed month with the same month a year earlier, with no level or colour: they are not deaths from rain. If the new count is not credible, it is not published."
     },
     {
      "from": "cdc",
@@ -6557,8 +6615,8 @@
      "kind": "data",
      "label_es": "sala de dengue y dos boletines",
      "label_en": "dengue page and two bulletins",
-     "explain_es": "La sala va al final porque puede gastar el tiempo de las demás; si llega a medias, la corrida siguiente pide solo lo que falta.",
-     "explain_en": "The dengue page goes last because it can use up the others' time; if it arrives incomplete, the next run asks only for what is missing.",
+     "explain_es": "La sala va casi al final porque puede gastar el tiempo de las demás; si llega a medias, la corrida siguiente pide solo lo que falta.",
+     "explain_en": "The dengue page goes nearly last because it can use up the others' time; if it arrives incomplete, the next run asks only for what is missing.",
      "evidence": "python/enso/tablero/ext_salud.py#dengue"
     },
     {

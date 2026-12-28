@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2043.7" role="group" aria-labelledby="a15-t a15-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2074" role="group" aria-labelledby="a15-t a15-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a15-t">Anexo A15 · Tablero: datos externos, lo que viene y dengue</title>
   <desc id="a15-d">La mitad externa del Tablero: fuentes que se leen, los cuatro robots, el contrato de cada documento, las ramas data-ecmwf y data-dengue, el envío a la API, la página pública del dengue y qué pasa cuando algo falla.</desc>
   <style>
@@ -113,7 +113,7 @@
     <marker id="a15-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a15-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="2043.7" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="2074" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Anexo A15 · Tablero: datos externos, lo que viene y dengue</text>
   <a class="ar-annex" href="../arquitectura.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Volver al diagrama completo</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos</text>
@@ -129,16 +129,16 @@
   <text class="ar-s" x="330" y="138" font-size="11.5">disparo o control</text>
   <path class="ar-e ar-e-human" d="M449.1 134 L483.1 134" stroke-dasharray="8 3 2 3" marker-end="url(#a15-m-human)"/>
   <text class="ar-s" x="491.1" y="138" font-size="11.5">paso manual</text>
-  <rect class="ar-col" x="36" y="158" width="300" height="1092.7" rx="10"/>
+  <rect class="ar-col" x="36" y="158" width="300" height="1123" rx="10"/>
   <text class="ar-h" x="48" y="183" font-size="15">Fuentes</text>
   <text class="ar-m" x="48" y="200" font-size="10.5">Públicas; se leen sin cuenta ni clave</text>
-  <rect class="ar-col" x="392" y="158" width="300" height="1092.7" rx="10"/>
+  <rect class="ar-col" x="392" y="158" width="300" height="1123" rx="10"/>
   <text class="ar-h" x="404" y="183" font-size="15">Robots</text>
   <text class="ar-m" x="404" y="200" font-size="10.5">GitHub Actions · cuatro flujos</text>
-  <rect class="ar-col" x="748" y="158" width="300" height="1092.7" rx="10"/>
+  <rect class="ar-col" x="748" y="158" width="300" height="1123" rx="10"/>
   <text class="ar-h" x="760" y="183" font-size="15">Comprobar y guardar</text>
   <text class="ar-m" x="760" y="200" font-size="10.5">Contratos · ramas de datos</text>
-  <rect class="ar-col" x="1104" y="158" width="300" height="1092.7" rx="10"/>
+  <rect class="ar-col" x="1104" y="158" width="300" height="1123" rx="10"/>
   <text class="ar-h" x="1116" y="183" font-size="15">Tablero</text>
   <text class="ar-m" x="1116" y="200" font-size="10.5">Cloudflare · API, pantallas y vigilancia</text>
   
@@ -162,22 +162,22 @@
     <text class="ar-t" x="364" y="483.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="a15-e-4" data-edge="4" data-from="propias" data-to="externo" tabindex="0">
-    <title>4. Lo que ya publica el observatorio → Datos externos (tablero.yml): ENFEN y titulares.</title>
-    <path class="ar-e ar-e-data" d="M326 654 L372 654 Q378 654 378 648 L378 522 Q378 516 384 516 L402 516" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="585" r="9"/>
-    <text class="ar-t" x="378" y="588.8" font-size="10.5" text-anchor="middle">4</text>
+    <title>4. Lo que ya tiene el observatorio → Datos externos (tablero.yml): ENFEN, titulares y muertes. Las muertes se comparan por mes cerrado con el mismo mes del año anterior, sin nivel ni color: no son muertes por lluvias. Si la cuenta nueva no es creíble, no se publica.</title>
+    <path class="ar-e ar-e-data" d="M326 666 L372 666 Q378 666 378 660 L378 522 Q378 516 384 516 L402 516" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="591" r="9"/>
+    <text class="ar-t" x="378" y="594.8" font-size="10.5" text-anchor="middle">4</text>
   </g>
   <g class="ar-edge" id="a15-e-5" data-edge="5" data-from="cdc" data-to="externo" tabindex="0">
-    <title>5. CDC Perú (MINSA): boletines → Datos externos (tablero.yml): sala de dengue y dos boletines. La sala va al final porque puede gastar el tiempo de las demás; si llega a medias, la corrida siguiente pide solo lo que falta.</title>
-    <path class="ar-e ar-e-data" d="M326 786 L366 786 Q372 786 372 780 L372 558 Q372 552 378 552 L402 552" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="669" r="9"/>
-    <text class="ar-t" x="372" y="672.8" font-size="10.5" text-anchor="middle">5</text>
+    <title>5. CDC Perú (MINSA): boletines → Datos externos (tablero.yml): sala de dengue y dos boletines. La sala va casi al final porque puede gastar el tiempo de las demás; si llega a medias, la corrida siguiente pide solo lo que falta.</title>
+    <path class="ar-e ar-e-data" d="M326 816 L366 816 Q372 816 372 810 L372 558 Q372 552 378 552 L402 552" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="684" r="9"/>
+    <text class="ar-t" x="372" y="687.8" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a15-e-6" data-edge="6" data-from="cdc" data-to="lento" tabindex="0">
     <title>6. CDC Perú (MINSA): boletines → Boletín lento (tablero-lento.yml): boletín de leptospirosis.</title>
-    <path class="ar-e ar-e-data" d="M326 846 L372 846 Q378 846 378 840 L378 708 Q378 702 384 702 L402 702" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="774" r="9"/>
-    <text class="ar-t" x="378" y="777.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-data" d="M326 876 L372 876 Q378 876 378 870 L378 708 Q378 702 384 702 L402 702" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="789" r="9"/>
+    <text class="ar-t" x="378" y="792.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a15-e-7" data-edge="7" data-from="lento" data-to="externo" tabindex="0">
     <title>7. Boletín lento (tablero-lento.yml) → Datos externos (tablero.yml): sus cifras, por la caché.</title>
@@ -193,9 +193,9 @@
   </g>
   <g class="ar-edge" id="a15-e-9" data-edge="9" data-from="modelos" data-to="prospectiva" tabindex="0">
     <title>9. ECMWF, SONICS y SILVIA → Lo que viene (tablero-prospectiva.yml): corridas y capas nuevas.</title>
-    <path class="ar-e ar-e-data" d="M326 996 L372 996 Q378 996 378 990 L378 912 Q378 906 384 906 L402 906" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="951" r="9"/>
-    <text class="ar-t" x="378" y="954.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M326 1026 L372 1026 Q378 1026 378 1020 L378 912 Q378 906 384 906 L402 906" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="966" r="9"/>
+    <text class="ar-t" x="378" y="969.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a15-e-10" data-edge="10" data-from="prospectiva" data-to="ecmwf-b" tabindex="0">
     <title>10. Lo que viene (tablero-prospectiva.yml) → Rama data-ecmwf: corrida recortada al Perú. Se guarda aunque el documento no salga. Si la corrida nueva no llegó, de aquí sale la anterior.</title>
@@ -211,9 +211,9 @@
   </g>
   <g class="ar-edge" id="a15-e-12" data-edge="12" data-from="sala" data-to="dengue" tabindex="0">
     <title>12. CDC Perú: dengue por distrito → Dengue (tablero-dengue.yml): casos por distrito y semana.</title>
-    <path class="ar-e ar-e-data" d="M326 1170 L372 1170 Q378 1170 378 1164 L378 1122 Q378 1116 384 1116 L402 1116" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1143" r="9"/>
-    <text class="ar-t" x="378" y="1146.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M326 1200 L372 1200 Q378 1200 378 1194 L378 1122 Q378 1116 384 1116 L402 1116" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1158" r="9"/>
+    <text class="ar-t" x="378" y="1161.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a15-e-13" data-edge="13" data-from="dengue" data-to="contratos" tabindex="0">
     <title>13. Dengue (tablero-dengue.yml) → Contrato de cada documento: listas nuevas y su resumen.</title>
@@ -299,67 +299,70 @@
     <text class="ar-chip-t" x="152.5" y="545.8" font-size="10">PDF</text>
   </g>
   <g class="ar-node-g" id="a15-n-propias" data-node="propias">
-    <title>Lo que ya publica el observatorio. No se vuelve a pedir a la fuente: se leen del sitio el estado del ENFEN y los titulares de 24 horas sobre carreteras. Los titulares son notas de prensa, sin nivel.</title>
-    <rect class="ar-node ar-g-sources" x="46" y="591.8" width="280" height="120.7" rx="8"/>
-    <rect class="ar-f-sources" x="46" y="599.8" width="4" height="104.7" rx="2"/>
+    <title>Lo que ya tiene el observatorio. No se vuelve a pedir a la fuente. Del sitio: el estado del ENFEN y los titulares de 24 horas sobre carreteras, que son notas de prensa, sin nivel. De la rama data-peru: las muertes por toda causa que contó el equipo del Perú (SINADEF, Minsa).</title>
+    <rect class="ar-node ar-g-sources" x="46" y="591.8" width="280" height="151.1" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="599.8" width="4" height="135.1" rx="2"/>
     <rect class="ar-tile ar-f-sources" x="58" y="601.8" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-sources" transform="translate(61 604.8)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
-    <text class="ar-t" x="96" y="616.3" font-size="12.5">Lo que ya publica el</text>
-    <text class="ar-t" x="96" y="632.5" font-size="12.5">observatorio</text>
-    <text class="ar-s" x="58" y="653.2" font-size="11">No se vuelve a pedir a la fuente: se leen del</text>
-    <text class="ar-s" x="58" y="668.4" font-size="11">sitio el estado del ENFEN y los titulares de 24</text>
-    <text class="ar-s" x="58" y="683.6" font-size="11">horas sobre carreteras. Los titulares son</text>
-    <text class="ar-s" x="58" y="698.8" font-size="11">notas de prensa, sin nivel.</text>
+    <text class="ar-t" x="96" y="616.3" font-size="12.5">Lo que ya tiene</text>
+    <text class="ar-t" x="96" y="632.5" font-size="12.5">el observatorio</text>
+    <text class="ar-s" x="58" y="653.2" font-size="11">No se vuelve a pedir a la fuente. Del sitio: el</text>
+    <text class="ar-s" x="58" y="668.4" font-size="11">estado del ENFEN y los titulares de 24 horas</text>
+    <text class="ar-s" x="58" y="683.6" font-size="11">sobre carreteras, que son notas de prensa,</text>
+    <text class="ar-s" x="58" y="698.8" font-size="11">sin nivel. De la rama data-peru: las muertes</text>
+    <text class="ar-s" x="58" y="713.9" font-size="11">por toda causa que contó el equipo del Perú</text>
+    <text class="ar-s" x="58" y="729.1" font-size="11">(SINADEF, Minsa).</text>
     <a class="ar-annex" href="a6.svg" data-annex="a6"><title>Anexo A6: Noticias y alertas: lectura, filtro, histórico y lugar</title><rect class="ar-tag" x="290.6" y="598.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="304.3" y="611.3" font-size="10.5" text-anchor="middle">A6</text></a>
     <a class="ar-annex" href="a5.svg" data-annex="a5"><title>Anexo A5: Actualización diaria: fuentes oficiales, series y señales</title><rect class="ar-tag" x="259.1" y="598.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="272.8" y="611.3" font-size="10.5" text-anchor="middle">A5</text></a>
+    <a class="ar-annex" href="a2.svg" data-annex="a2"><title>Anexo A2: Recolector en el Perú: el servidor local</title><rect class="ar-tag" x="227.7" y="598.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="241.4" y="611.3" font-size="10.5" text-anchor="middle">A2</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-cdc" data-node="cdc">
     <title>CDC Perú (MINSA): boletines. Dengue por departamento, de su sala interactiva, y los boletines de diarreas, infecciones respiratorias y leptospirosis. De 1 a 4 personas no se da el número. Tecnología: Shiny, PDF.</title>
-    <rect class="ar-node ar-g-sources" x="46" y="742.5" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-sources" x="46" y="750.5" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="58" y="752.5" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(61 755.5)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
-    <text class="ar-t" x="96" y="772" font-size="12.5">CDC Perú (MINSA): boletines</text>
-    <text class="ar-s" x="58" y="803.9" font-size="11">Dengue por departamento, de su sala</text>
-    <text class="ar-s" x="58" y="819.1" font-size="11">interactiva, y los boletines de diarreas,</text>
-    <text class="ar-s" x="58" y="834.3" font-size="11">infecciones respiratorias y leptospirosis. De 1</text>
-    <text class="ar-s" x="58" y="849.5" font-size="11">a 4 personas no se da el número.</text>
-    <rect class="ar-chip" x="58" y="859.2" width="39.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="64" y="871.2" font-size="10">Shiny</text>
-    <rect class="ar-chip" x="102.7" y="859.2" width="31.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="108.7" y="871.2" font-size="10">PDF</text>
+    <rect class="ar-node ar-g-sources" x="46" y="772.9" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="780.9" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="782.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 785.9)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
+    <text class="ar-t" x="96" y="802.4" font-size="12.5">CDC Perú (MINSA): boletines</text>
+    <text class="ar-s" x="58" y="834.3" font-size="11">Dengue por departamento, de su sala</text>
+    <text class="ar-s" x="58" y="849.5" font-size="11">interactiva, y los boletines de diarreas,</text>
+    <text class="ar-s" x="58" y="864.7" font-size="11">infecciones respiratorias y leptospirosis. De 1</text>
+    <text class="ar-s" x="58" y="879.8" font-size="11">a 4 personas no se da el número.</text>
+    <rect class="ar-chip" x="58" y="889.6" width="39.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="901.6" font-size="10">Shiny</text>
+    <rect class="ar-chip" x="102.7" y="889.6" width="31.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="108.7" y="901.6" font-size="10">PDF</text>
   </g>
   <g class="ar-node-g" id="a15-n-modelos" data-node="modelos">
     <title>ECMWF, SONICS y SILVIA. ECMWF: probabilidad de lluvia en 35 ciudades hasta el día 14, con 51 pronósticos. SENAMHI: crecidas de ríos (SONICS, 7 días) y deslizamientos (SILVIA, 3 días). Son modelos, no avisos. Tecnología: GRIB2, GeoServer.</title>
-    <rect class="ar-node ar-g-sources" x="46" y="917.2" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-sources" x="46" y="925.2" width="4" height="143.9" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="58" y="927.2" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(61 930.2)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
-    <text class="ar-t" x="96" y="946.7" font-size="12.5">ECMWF, SONICS y SILVIA</text>
-    <text class="ar-s" x="58" y="978.7" font-size="11">ECMWF: probabilidad de lluvia en 35 ciudades</text>
-    <text class="ar-s" x="58" y="993.8" font-size="11">hasta el día 14, con 51 pronósticos. SENAMHI:</text>
-    <text class="ar-s" x="58" y="1009" font-size="11">crecidas de ríos (SONICS, 7 días) y</text>
-    <text class="ar-s" x="58" y="1024.2" font-size="11">deslizamientos (SILVIA, 3 días). Son modelos,</text>
-    <text class="ar-s" x="58" y="1039.4" font-size="11">no avisos.</text>
-    <rect class="ar-chip" x="58" y="1049.1" width="42.9" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="64" y="1061.1" font-size="10">GRIB2</text>
-    <rect class="ar-chip" x="105.9" y="1049.1" width="64.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="111.9" y="1061.1" font-size="10">GeoServer</text>
+    <rect class="ar-node ar-g-sources" x="46" y="947.6" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="955.6" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="957.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 960.6)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
+    <text class="ar-t" x="96" y="977.1" font-size="12.5">ECMWF, SONICS y SILVIA</text>
+    <text class="ar-s" x="58" y="1009" font-size="11">ECMWF: probabilidad de lluvia en 35 ciudades</text>
+    <text class="ar-s" x="58" y="1024.2" font-size="11">hasta el día 14, con 51 pronósticos. SENAMHI:</text>
+    <text class="ar-s" x="58" y="1039.4" font-size="11">crecidas de ríos (SONICS, 7 días) y</text>
+    <text class="ar-s" x="58" y="1054.6" font-size="11">deslizamientos (SILVIA, 3 días). Son modelos,</text>
+    <text class="ar-s" x="58" y="1069.8" font-size="11">no avisos.</text>
+    <rect class="ar-chip" x="58" y="1079.5" width="42.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="1091.5" font-size="10">GRIB2</text>
+    <rect class="ar-chip" x="105.9" y="1079.5" width="64.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="111.9" y="1091.5" font-size="10">GeoServer</text>
   </g>
   <g class="ar-node-g" id="a15-n-sala" data-node="sala">
     <title>CDC Perú: dengue por distrito. La sala diaria: casos por distrito y semana del año en curso. En enero, su Observatorio de Clima y Salud completa el año que terminó. Tecnología: Shiny, Excel.</title>
-    <rect class="ar-node ar-g-sources" x="46" y="1107.1" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-sources" x="46" y="1115.1" width="4" height="113.5" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="58" y="1117.1" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(61 1120.1)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
-    <text class="ar-t" x="96" y="1136.6" font-size="12.5">CDC Perú: dengue por distrito</text>
-    <text class="ar-s" x="58" y="1168.6" font-size="11">La sala diaria: casos por distrito y semana del</text>
-    <text class="ar-s" x="58" y="1183.8" font-size="11">año en curso. En enero, su Observatorio de</text>
-    <text class="ar-s" x="58" y="1198.9" font-size="11">Clima y Salud completa el año que terminó.</text>
-    <rect class="ar-chip" x="58" y="1208.7" width="39.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="64" y="1220.7" font-size="10">Shiny</text>
-    <rect class="ar-chip" x="102.7" y="1208.7" width="38.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="108.7" y="1220.7" font-size="10">Excel</text>
+    <rect class="ar-node ar-g-sources" x="46" y="1137.5" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="1145.5" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="1147.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 1150.5)"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
+    <text class="ar-t" x="96" y="1167" font-size="12.5">CDC Perú: dengue por distrito</text>
+    <text class="ar-s" x="58" y="1198.9" font-size="11">La sala diaria: casos por distrito y semana del</text>
+    <text class="ar-s" x="58" y="1214.1" font-size="11">año en curso. En enero, su Observatorio de</text>
+    <text class="ar-s" x="58" y="1229.3" font-size="11">Clima y Salud completa el año que terminó.</text>
+    <rect class="ar-chip" x="58" y="1239" width="39.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="1251" font-size="10">Shiny</text>
+    <rect class="ar-chip" x="102.7" y="1239" width="38.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="108.7" y="1251" font-size="10">Excel</text>
   </g>
   <g class="ar-node-g" id="a15-n-turno" data-node="turno">
     <title>¿Toca enviar?. tablero.yml pide cuatro turnos por hora porque GitHub atrasa u omite muchos. Si el Tablero recibió un documento hace menos de 45 minutos, el turno termina sin leer ninguna fuente. minutos 4, 19, 34 y 49. Tecnología: tablero-turno.cjs.</title>
@@ -378,13 +381,13 @@
     <text class="ar-chip-t" x="420" y="374.4" font-size="10">tablero-turno.cjs</text>
   </g>
   <g class="ar-node-g" id="a15-n-externo" data-node="externo">
-    <title>Datos externos (tablero.yml). Lee 20 fuentes, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer». Tecnología: externo.py, actions/cache.</title>
+    <title>Datos externos (tablero.yml). Lee 21 fuentes, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer». Tecnología: externo.py, actions/cache.</title>
     <rect class="ar-node ar-g-pipeline" x="402" y="420.4" width="280" height="159.9" rx="8"/>
     <rect class="ar-f-pipeline" x="402" y="428.4" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="414" y="430.4" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(417 433.4)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
     <text class="ar-t" x="452" y="449.9" font-size="12.5">Datos externos (tablero.yml)</text>
-    <text class="ar-s" x="414" y="481.8" font-size="11">Lee 20 fuentes, cada una por su cuenta; otras</text>
+    <text class="ar-s" x="414" y="481.8" font-size="11">Lee 21 fuentes, cada una por su cuenta; otras</text>
     <text class="ar-s" x="414" y="497" font-size="11">2 (daños del INDECI y camas de SUSALUD)</text>
     <text class="ar-s" x="414" y="512.2" font-size="11">salen «sin dato» y se anotan a mano. Arma</text>
     <text class="ar-s" x="414" y="527.4" font-size="11">un documento y recuerda el corte de las</text>
@@ -592,142 +595,145 @@
     <text class="ar-chip-t" x="1238" y="1198.2" font-size="10">dengue.js</text>
     <a class="ar-annex" href="a16.svg" data-annex="a16"><title>Anexo A16: Tablero: datos internos, consola y pantallas</title><rect class="ar-tag" x="1351.3" y="1046.1" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1058.6" font-size="10.5" text-anchor="middle">A16</text></a>
   </g>
-  <line class="ar-rule" x1="20" y1="1290.7" x2="1420" y2="1290.7"/>
-  <text class="ar-h" x="20" y="1320.7" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1348.7" r="9"/>
-  <text class="ar-t" x="30" y="1352.5" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1352.7" font-size="11.5">toca: el último envío tiene 45 min o más</text>
-  <text class="ar-m" x="50" y="1366.7" font-size="10.5">¿Toca enviar? → Datos externos (tablero.yml)</text>
-  <text class="ar-s" x="50" y="1381.7" font-size="11">Si la API no responde, también toca. A mano corre siempre.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1404.7" r="9"/>
-  <text class="ar-t" x="30" y="1408.5" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1408.7" font-size="11.5">diez lecturas del GeoServer</text>
-  <text class="ar-m" x="50" y="1422.7" font-size="10.5">SENAMHI: lluvia, ríos y quebradas → Datos externos (tablero.yml)</text>
-  <text class="ar-s" x="50" y="1437.7" font-size="11">El color de hoy sale del mapa de hoy; el de mañana no lo cambia hasta las</text>
-  <text class="ar-s" x="50" y="1452.7" font-size="11">00:00 de Lima.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1475.7" r="9"/>
-  <text class="ar-t" x="30" y="1479.5" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1479.7" font-size="11.5">reportes y registros</text>
-  <text class="ar-m" x="50" y="1493.7" font-size="10.5">MTC, SUNASS, MIDAGRI y Defensoría → Datos externos (tablero.yml)</text>
-  <text class="ar-s" x="50" y="1508.7" font-size="11">Un reporte ya leído no se baja otra vez. De la SUNASS se pide el mes una</text>
-  <text class="ar-s" x="50" y="1523.7" font-size="11">vez al día y los 3 últimos días en cada corrida.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1546.7" r="9"/>
-  <text class="ar-t" x="30" y="1550.5" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1550.7" font-size="11.5">ENFEN y titulares</text>
-  <text class="ar-m" x="50" y="1564.7" font-size="10.5">Lo que ya publica el observatorio → Datos externos (tablero.yml)</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1587.7" r="9"/>
-  <text class="ar-t" x="30" y="1591.5" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="1591.7" font-size="11.5">sala de dengue y dos boletines</text>
-  <text class="ar-m" x="50" y="1605.7" font-size="10.5">CDC Perú (MINSA): boletines → Datos externos (tablero.yml)</text>
-  <text class="ar-s" x="50" y="1620.7" font-size="11">La sala va al final porque puede gastar el tiempo de las demás; si llega a</text>
-  <text class="ar-s" x="50" y="1635.7" font-size="11">medias, la corrida siguiente pide solo lo que falta.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1658.7" r="9"/>
-  <text class="ar-t" x="30" y="1662.5" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="50" y="1662.7" font-size="11.5">boletín de leptospirosis</text>
-  <text class="ar-m" x="50" y="1676.7" font-size="10.5">CDC Perú (MINSA): boletines → Boletín lento (tablero-lento.yml)</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1348.7" r="9"/>
-  <text class="ar-t" x="506" y="1352.5" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="526" y="1352.7" font-size="11.5">sus cifras, por la caché</text>
-  <text class="ar-m" x="526" y="1366.7" font-size="10.5">Boletín lento (tablero-lento.yml) → Datos externos (tablero.yml)</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1389.7" r="9"/>
-  <text class="ar-t" x="506" y="1393.5" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="526" y="1393.7" font-size="11.5">tablero-externo/1</text>
-  <text class="ar-m" x="526" y="1407.7" font-size="10.5">Datos externos (tablero.yml) → Contrato de cada documento</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1430.7" r="9"/>
-  <text class="ar-t" x="506" y="1434.5" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="526" y="1434.7" font-size="11.5">corridas y capas nuevas</text>
-  <text class="ar-m" x="526" y="1448.7" font-size="10.5">ECMWF, SONICS y SILVIA → Lo que viene (tablero-prospectiva.yml)</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1471.7" r="9"/>
-  <text class="ar-t" x="506" y="1475.5" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="526" y="1475.7" font-size="11.5">corrida recortada al Perú</text>
-  <text class="ar-m" x="526" y="1489.7" font-size="10.5">Lo que viene (tablero-prospectiva.yml) → Rama data-ecmwf</text>
-  <text class="ar-s" x="526" y="1504.7" font-size="11">Se guarda aunque el documento no salga. Si la corrida nueva no llegó, de</text>
-  <text class="ar-s" x="526" y="1519.7" font-size="11">aquí sale la anterior.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1542.7" r="9"/>
-  <text class="ar-t" x="506" y="1546.5" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="526" y="1546.7" font-size="11.5">tablero-prospectiva/1</text>
-  <text class="ar-m" x="526" y="1560.7" font-size="10.5">Lo que viene (tablero-prospectiva.yml) → Contrato de cada documento</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1583.7" r="9"/>
-  <text class="ar-t" x="506" y="1587.5" font-size="10.5" text-anchor="middle">12</text>
-  <text class="ar-t" x="526" y="1587.7" font-size="11.5">casos por distrito y semana</text>
-  <text class="ar-m" x="526" y="1601.7" font-size="10.5">CDC Perú: dengue por distrito → Dengue (tablero-dengue.yml)</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1624.7" r="9"/>
-  <text class="ar-t" x="506" y="1628.5" font-size="10.5" text-anchor="middle">13</text>
-  <text class="ar-t" x="526" y="1628.7" font-size="11.5">listas nuevas y su resumen</text>
-  <text class="ar-m" x="526" y="1642.7" font-size="10.5">Dengue (tablero-dengue.yml) → Contrato de cada documento</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1348.7" r="9"/>
-  <text class="ar-t" x="982" y="1352.5" font-size="10.5" text-anchor="middle">14</text>
-  <text class="ar-t" x="1002" y="1352.7" font-size="11.5">POST con la clave y el SHA-256</text>
-  <text class="ar-m" x="1002" y="1366.7" font-size="10.5">Contrato de cada documento → /api/tablero/ingesta/*</text>
-  <text class="ar-s" x="1002" y="1381.7" font-size="11">Lo externo y lo que viene, cada uno a su ruta. No es una firma: la clave</text>
-  <text class="ar-s" x="1002" y="1396.7" font-size="11">dice quién envía y el SHA-256, que llegó entero. Sin el secreto</text>
-  <text class="ar-s" x="1002" y="1411.7" font-size="11">TABLERO_INGESTA_TOKEN no se envía nada.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1434.7" r="9"/>
-  <text class="ar-t" x="982" y="1438.5" font-size="10.5" text-anchor="middle">15</text>
-  <text class="ar-t" x="1002" y="1438.7" font-size="11.5">el último documento</text>
-  <text class="ar-m" x="1002" y="1452.7" font-size="10.5">/api/tablero/ingesta/* → Pantallas del Tablero</text>
-  <text class="ar-s" x="1002" y="1467.7" font-size="11">La pantalla pregunta cada minuto, con la sesión abierta.</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1490.7" r="9"/>
-  <text class="ar-t" x="982" y="1494.5" font-size="10.5" text-anchor="middle">16</text>
-  <text class="ar-t" x="1002" y="1494.7" font-size="11.5">horas sin un documento nuevo</text>
-  <text class="ar-m" x="1002" y="1508.7" font-size="10.5">/api/tablero/ingesta/* → Vigilancia</text>
-  <text class="ar-s" x="1002" y="1523.7" font-size="11">La cuenta sale de /api/tablero/salud, que es pública y no da ningún dato</text>
-  <text class="ar-s" x="1002" y="1538.7" font-size="11">del Tablero.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1561.7" r="9"/>
-  <text class="ar-t" x="982" y="1565.5" font-size="10.5" text-anchor="middle">17</text>
-  <text class="ar-t" x="1002" y="1565.7" font-size="11.5">lectura y listas que cumplen</text>
-  <text class="ar-m" x="1002" y="1579.7" font-size="10.5">Contrato de cada documento → Rama data-dengue</text>
-  <text class="ar-s" x="1002" y="1594.7" font-size="11">Si no cumplen, se deshace todo lo de esa lectura.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1617.7" r="9"/>
-  <text class="ar-t" x="982" y="1621.5" font-size="10.5" text-anchor="middle">18</text>
-  <text class="ar-t" x="1002" y="1621.7" font-size="11.5">lista.json y resumen.json</text>
-  <text class="ar-m" x="1002" y="1635.7" font-size="10.5">Rama data-dengue → Listas de dengue publicadas · en cada publicación</text>
-  <text class="ar-s" x="1002" y="1650.7" font-size="11">Se copian los dos o ninguno.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1673.7" r="9"/>
-  <text class="ar-t" x="982" y="1677.5" font-size="10.5" text-anchor="middle">19</text>
-  <text class="ar-t" x="1002" y="1677.7" font-size="11.5">lista.json</text>
-  <text class="ar-m" x="1002" y="1691.7" font-size="10.5">Listas de dengue publicadas → Dengue por distrito, sin cuenta · al abrir la</text>
-  <text class="ar-m" x="1002" y="1705.7" font-size="10.5">página</text>
-  <text class="ar-s" x="1002" y="1720.7" font-size="11">La lee del sitio, sin pasar por la API. El mapa se pide aparte: si no llega, la</text>
-  <text class="ar-s" x="1002" y="1735.7" font-size="11">tabla sale igual.</text>
-  <line class="ar-rule" x1="20" y1="1770.7" x2="1420" y2="1770.7"/>
-  <text class="ar-h" x="20" y="1800.7" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
-  <g class="ar-warn" transform="translate(20 1817.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1832.7" font-size="11.5">Una fuente no responde, bloquea el pedido o cambia de</text>
-  <text class="ar-t" x="50" y="1847.7" font-size="11.5">formato</text>
-  <text class="ar-s" x="50" y="1862.7" font-size="11">Sus indicadores quedan «sin dato» con el motivo y las demás no cambian.</text>
-  <text class="ar-s" x="50" y="1877.7" font-size="11">Un 403 no se rodea. Los boletines, el mercado, los conflictos y el dengue</text>
-  <text class="ar-s" x="50" y="1892.7" font-size="11">siguen con la edición anterior y su fecha.</text>
-  <g class="ar-warn" transform="translate(20 1904.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1919.7" font-size="11.5">Ninguna fuente responde</text>
-  <text class="ar-s" x="50" y="1934.7" font-size="11">El documento se envía igual, con todo «sin dato», para que la pantalla lo</text>
-  <text class="ar-s" x="50" y="1949.7" font-size="11">diga; después la corrida falla.</text>
-  <g class="ar-warn" transform="translate(496 1817.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1832.7" font-size="11.5">GitHub atrasa u omite los turnos</text>
-  <text class="ar-s" x="526" y="1847.7" font-size="11">Pasa: del 25 al 28 de diciembre de 2026 llegaron 13 corridas en 79 horas,</text>
-  <text class="ar-s" x="526" y="1862.7" font-size="11">una cada 6. La pantalla dice la hora de cada dato. El vigilante está</text>
-  <text class="ar-s" x="526" y="1877.7" font-size="11">programado cada 6 horas: si ve más de 3 sin un documento, abre la</text>
-  <text class="ar-s" x="526" y="1892.7" font-size="11">incidencia.</text>
-  <g class="ar-warn" transform="translate(496 1904.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1919.7" font-size="11.5">No llega la corrida nueva del ECMWF</text>
-  <text class="ar-s" x="526" y="1934.7" font-size="11">Se usa la anterior, rotulada, hasta las 48 horas; después la lluvia queda</text>
-  <text class="ar-s" x="526" y="1949.7" font-size="11">«sin dato». Ríos y deslizamientos siguen.</text>
-  <g class="ar-warn" transform="translate(496 1961.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1976.7" font-size="11.5">El documento no cumple el contrato o la API lo rechaza</text>
-  <text class="ar-s" x="526" y="1991.7" font-size="11">No se guarda y la corrida falla. La pantalla sigue con el anterior, y cada</text>
-  <text class="ar-s" x="526" y="2006.7" font-size="11">dato vence a su hora.</text>
-  <g class="ar-warn" transform="translate(972 1817.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1832.7" font-size="11.5">El documento externo pasa de 900 kB</text>
-  <text class="ar-s" x="1002" y="1847.7" font-size="11">Se quitan los distritos del aviso de lluvia y queda el nivel de su provincia,</text>
-  <text class="ar-s" x="1002" y="1862.7" font-size="11">que es el más alto de los suyos (tablero-recortado).</text>
-  <g class="ar-warn" transform="translate(972 1874.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1889.7" font-size="11.5">La sala diaria de dengue no responde o no es creíble</text>
-  <text class="ar-s" x="1002" y="1904.7" font-size="11">No se toca la lista: queda la anterior con su fecha. Un cambio grande se</text>
-  <text class="ar-s" x="1002" y="1919.7" font-size="11">acepta cuando tres cortes distintos lo repiten. Con más de 10 días desde el</text>
-  <text class="ar-s" x="1002" y="1934.7" font-size="11">corte, o con sus cuatro semanas ya pasadas, la página dice primero que no</text>
-  <text class="ar-s" x="1002" y="1949.7" font-size="11">sirve para decidir hoy.</text>
-  <g class="ar-warn" transform="translate(972 1961.7) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1976.7" font-size="11.5">Se pierde la caché entre corridas</text>
-  <text class="ar-s" x="1002" y="1991.7" font-size="11">La corrida siguiente tarda uno o dos minutos más, no hay «desde ayer»</text>
-  <text class="ar-s" x="1002" y="2006.7" font-size="11">hasta el otro día y la leptospirosis espera al boletín lento.</text>
+  <line class="ar-rule" x1="20" y1="1321" x2="1420" y2="1321"/>
+  <text class="ar-h" x="20" y="1351" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1379" r="9"/>
+  <text class="ar-t" x="30" y="1382.8" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1383" font-size="11.5">toca: el último envío tiene 45 min o más</text>
+  <text class="ar-m" x="50" y="1397" font-size="10.5">¿Toca enviar? → Datos externos (tablero.yml)</text>
+  <text class="ar-s" x="50" y="1412" font-size="11">Si la API no responde, también toca. A mano corre siempre.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1435" r="9"/>
+  <text class="ar-t" x="30" y="1438.8" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1439" font-size="11.5">diez lecturas del GeoServer</text>
+  <text class="ar-m" x="50" y="1453" font-size="10.5">SENAMHI: lluvia, ríos y quebradas → Datos externos (tablero.yml)</text>
+  <text class="ar-s" x="50" y="1468" font-size="11">El color de hoy sale del mapa de hoy; el de mañana no lo cambia hasta las</text>
+  <text class="ar-s" x="50" y="1483" font-size="11">00:00 de Lima.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1506" r="9"/>
+  <text class="ar-t" x="30" y="1509.8" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1510" font-size="11.5">reportes y registros</text>
+  <text class="ar-m" x="50" y="1524" font-size="10.5">MTC, SUNASS, MIDAGRI y Defensoría → Datos externos (tablero.yml)</text>
+  <text class="ar-s" x="50" y="1539" font-size="11">Un reporte ya leído no se baja otra vez. De la SUNASS se pide el mes una</text>
+  <text class="ar-s" x="50" y="1554" font-size="11">vez al día y los 3 últimos días en cada corrida.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1577" r="9"/>
+  <text class="ar-t" x="30" y="1580.8" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1581" font-size="11.5">ENFEN, titulares y muertes</text>
+  <text class="ar-m" x="50" y="1595" font-size="10.5">Lo que ya tiene el observatorio → Datos externos (tablero.yml)</text>
+  <text class="ar-s" x="50" y="1610" font-size="11">Las muertes se comparan por mes cerrado con el mismo mes del año</text>
+  <text class="ar-s" x="50" y="1625" font-size="11">anterior, sin nivel ni color: no son muertes por lluvias. Si la cuenta nueva</text>
+  <text class="ar-s" x="50" y="1640" font-size="11">no es creíble, no se publica.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1663" r="9"/>
+  <text class="ar-t" x="30" y="1666.8" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1667" font-size="11.5">sala de dengue y dos boletines</text>
+  <text class="ar-m" x="50" y="1681" font-size="10.5">CDC Perú (MINSA): boletines → Datos externos (tablero.yml)</text>
+  <text class="ar-s" x="50" y="1696" font-size="11">La sala va casi al final porque puede gastar el tiempo de las demás; si</text>
+  <text class="ar-s" x="50" y="1711" font-size="11">llega a medias, la corrida siguiente pide solo lo que falta.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1379" r="9"/>
+  <text class="ar-t" x="506" y="1382.8" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="526" y="1383" font-size="11.5">boletín de leptospirosis</text>
+  <text class="ar-m" x="526" y="1397" font-size="10.5">CDC Perú (MINSA): boletines → Boletín lento (tablero-lento.yml)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1420" r="9"/>
+  <text class="ar-t" x="506" y="1423.8" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1424" font-size="11.5">sus cifras, por la caché</text>
+  <text class="ar-m" x="526" y="1438" font-size="10.5">Boletín lento (tablero-lento.yml) → Datos externos (tablero.yml)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1461" r="9"/>
+  <text class="ar-t" x="506" y="1464.8" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1465" font-size="11.5">tablero-externo/1</text>
+  <text class="ar-m" x="526" y="1479" font-size="10.5">Datos externos (tablero.yml) → Contrato de cada documento</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1502" r="9"/>
+  <text class="ar-t" x="506" y="1505.8" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="1506" font-size="11.5">corridas y capas nuevas</text>
+  <text class="ar-m" x="526" y="1520" font-size="10.5">ECMWF, SONICS y SILVIA → Lo que viene (tablero-prospectiva.yml)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1543" r="9"/>
+  <text class="ar-t" x="506" y="1546.8" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1547" font-size="11.5">corrida recortada al Perú</text>
+  <text class="ar-m" x="526" y="1561" font-size="10.5">Lo que viene (tablero-prospectiva.yml) → Rama data-ecmwf</text>
+  <text class="ar-s" x="526" y="1576" font-size="11">Se guarda aunque el documento no salga. Si la corrida nueva no llegó, de</text>
+  <text class="ar-s" x="526" y="1591" font-size="11">aquí sale la anterior.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1614" r="9"/>
+  <text class="ar-t" x="506" y="1617.8" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1618" font-size="11.5">tablero-prospectiva/1</text>
+  <text class="ar-m" x="526" y="1632" font-size="10.5">Lo que viene (tablero-prospectiva.yml) → Contrato de cada documento</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1655" r="9"/>
+  <text class="ar-t" x="506" y="1658.8" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="1659" font-size="11.5">casos por distrito y semana</text>
+  <text class="ar-m" x="526" y="1673" font-size="10.5">CDC Perú: dengue por distrito → Dengue (tablero-dengue.yml)</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1696" r="9"/>
+  <text class="ar-t" x="506" y="1699.8" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="1700" font-size="11.5">listas nuevas y su resumen</text>
+  <text class="ar-m" x="526" y="1714" font-size="10.5">Dengue (tablero-dengue.yml) → Contrato de cada documento</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1379" r="9"/>
+  <text class="ar-t" x="982" y="1382.8" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="1002" y="1383" font-size="11.5">POST con la clave y el SHA-256</text>
+  <text class="ar-m" x="1002" y="1397" font-size="10.5">Contrato de cada documento → /api/tablero/ingesta/*</text>
+  <text class="ar-s" x="1002" y="1412" font-size="11">Lo externo y lo que viene, cada uno a su ruta. No es una firma: la clave</text>
+  <text class="ar-s" x="1002" y="1427" font-size="11">dice quién envía y el SHA-256, que llegó entero. Sin el secreto</text>
+  <text class="ar-s" x="1002" y="1442" font-size="11">TABLERO_INGESTA_TOKEN no se envía nada.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1465" r="9"/>
+  <text class="ar-t" x="982" y="1468.8" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="1002" y="1469" font-size="11.5">el último documento</text>
+  <text class="ar-m" x="1002" y="1483" font-size="10.5">/api/tablero/ingesta/* → Pantallas del Tablero</text>
+  <text class="ar-s" x="1002" y="1498" font-size="11">La pantalla pregunta cada minuto, con la sesión abierta.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1521" r="9"/>
+  <text class="ar-t" x="982" y="1524.8" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="1002" y="1525" font-size="11.5">horas sin un documento nuevo</text>
+  <text class="ar-m" x="1002" y="1539" font-size="10.5">/api/tablero/ingesta/* → Vigilancia</text>
+  <text class="ar-s" x="1002" y="1554" font-size="11">La cuenta sale de /api/tablero/salud, que es pública y no da ningún dato</text>
+  <text class="ar-s" x="1002" y="1569" font-size="11">del Tablero.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1592" r="9"/>
+  <text class="ar-t" x="982" y="1595.8" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="1002" y="1596" font-size="11.5">lectura y listas que cumplen</text>
+  <text class="ar-m" x="1002" y="1610" font-size="10.5">Contrato de cada documento → Rama data-dengue</text>
+  <text class="ar-s" x="1002" y="1625" font-size="11">Si no cumplen, se deshace todo lo de esa lectura.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1648" r="9"/>
+  <text class="ar-t" x="982" y="1651.8" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="1652" font-size="11.5">lista.json y resumen.json</text>
+  <text class="ar-m" x="1002" y="1666" font-size="10.5">Rama data-dengue → Listas de dengue publicadas · en cada publicación</text>
+  <text class="ar-s" x="1002" y="1681" font-size="11">Se copian los dos o ninguno.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1704" r="9"/>
+  <text class="ar-t" x="982" y="1707.8" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="1708" font-size="11.5">lista.json</text>
+  <text class="ar-m" x="1002" y="1722" font-size="10.5">Listas de dengue publicadas → Dengue por distrito, sin cuenta · al abrir la</text>
+  <text class="ar-m" x="1002" y="1736" font-size="10.5">página</text>
+  <text class="ar-s" x="1002" y="1751" font-size="11">La lee del sitio, sin pasar por la API. El mapa se pide aparte: si no llega, la</text>
+  <text class="ar-s" x="1002" y="1766" font-size="11">tabla sale igual.</text>
+  <line class="ar-rule" x1="20" y1="1801" x2="1420" y2="1801"/>
+  <text class="ar-h" x="20" y="1831" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
+  <g class="ar-warn" transform="translate(20 1848) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1863" font-size="11.5">Una fuente no responde, bloquea el pedido o cambia de</text>
+  <text class="ar-t" x="50" y="1878" font-size="11.5">formato</text>
+  <text class="ar-s" x="50" y="1893" font-size="11">Sus indicadores quedan «sin dato» con el motivo y las demás no cambian.</text>
+  <text class="ar-s" x="50" y="1908" font-size="11">Un 403 no se rodea. Los boletines, el mercado, los conflictos y el dengue</text>
+  <text class="ar-s" x="50" y="1923" font-size="11">siguen con la edición anterior y su fecha.</text>
+  <g class="ar-warn" transform="translate(20 1935) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1950" font-size="11.5">Ninguna fuente responde</text>
+  <text class="ar-s" x="50" y="1965" font-size="11">El documento se envía igual, con todo «sin dato», para que la pantalla lo</text>
+  <text class="ar-s" x="50" y="1980" font-size="11">diga; después la corrida falla.</text>
+  <g class="ar-warn" transform="translate(496 1848) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1863" font-size="11.5">GitHub atrasa u omite los turnos</text>
+  <text class="ar-s" x="526" y="1878" font-size="11">Pasa: del 25 al 28 de diciembre de 2026 llegaron 13 corridas en 79 horas,</text>
+  <text class="ar-s" x="526" y="1893" font-size="11">una cada 6. La pantalla dice la hora de cada dato. El vigilante está</text>
+  <text class="ar-s" x="526" y="1908" font-size="11">programado cada 6 horas: si ve más de 3 sin un documento, abre la</text>
+  <text class="ar-s" x="526" y="1923" font-size="11">incidencia.</text>
+  <g class="ar-warn" transform="translate(496 1935) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1950" font-size="11.5">No llega la corrida nueva del ECMWF</text>
+  <text class="ar-s" x="526" y="1965" font-size="11">Se usa la anterior, rotulada, hasta las 48 horas; después la lluvia queda</text>
+  <text class="ar-s" x="526" y="1980" font-size="11">«sin dato». Ríos y deslizamientos siguen.</text>
+  <g class="ar-warn" transform="translate(496 1992) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2007" font-size="11.5">El documento no cumple el contrato o la API lo rechaza</text>
+  <text class="ar-s" x="526" y="2022" font-size="11">No se guarda y la corrida falla. La pantalla sigue con el anterior, y cada</text>
+  <text class="ar-s" x="526" y="2037" font-size="11">dato vence a su hora.</text>
+  <g class="ar-warn" transform="translate(972 1848) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1863" font-size="11.5">El documento externo pasa de 900 kB</text>
+  <text class="ar-s" x="1002" y="1878" font-size="11">Se quitan los distritos del aviso de lluvia y queda el nivel de su provincia,</text>
+  <text class="ar-s" x="1002" y="1893" font-size="11">que es el más alto de los suyos (tablero-recortado).</text>
+  <g class="ar-warn" transform="translate(972 1905) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1920" font-size="11.5">La sala diaria de dengue no responde o no es creíble</text>
+  <text class="ar-s" x="1002" y="1935" font-size="11">No se toca la lista: queda la anterior con su fecha. Un cambio grande se</text>
+  <text class="ar-s" x="1002" y="1950" font-size="11">acepta cuando tres cortes distintos lo repiten. Con más de 10 días desde el</text>
+  <text class="ar-s" x="1002" y="1965" font-size="11">corte, o con sus cuatro semanas ya pasadas, la página dice primero que no</text>
+  <text class="ar-s" x="1002" y="1980" font-size="11">sirve para decidir hoy.</text>
+  <g class="ar-warn" transform="translate(972 1992) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2007" font-size="11.5">Se pierde la caché entre corridas</text>
+  <text class="ar-s" x="1002" y="2022" font-size="11">La corrida siguiente tarda uno o dos minutos más, no hay «desde ayer»</text>
+  <text class="ar-s" x="1002" y="2037" font-size="11">hasta el otro día y la leptospirosis espera al boletín lento.</text>
 </svg>
