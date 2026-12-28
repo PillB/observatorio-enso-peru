@@ -206,8 +206,8 @@ def _a_ratos(semilla: int) -> Callable[[int], float]:
     return lambda n: partes[n]
 
 
-#: Qué meses inventados. La prueba larga: `MESES=200:240 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
-#: Con los que van del 0 al 199 se eligió la regla. Los del 200 en adelante no se miraron hasta tenerla.
+#: Qué meses inventados. La prueba larga: `MESES=500:540 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
+#: Con los de antes del 500 se eligió la regla. Los del 500 en adelante no se miraron hasta tenerla.
 MESES = range(*map(int, os.environ.get("MESES", "0:2").split(":")))
 
 
@@ -215,7 +215,7 @@ MESES = range(*map(int, os.environ.get("MESES", "0:2").split(":")))
 @pytest.mark.parametrize("semilla", MESES)
 def test_un_mes_seco_de_noches_a_medias_no_deja_un_dia_por_otro(red_comun, tmp_path, monkeypatch, clima, semilla):
     """En seco casi todo es cero, también lo del día de al lado. Al terminar, y no cada noche: una mala puede costar un dato
-    mientras dura (T249), pero dos noches buenas tienen que dejar el archivo como si no hubiera pasado."""
+    mientras dura (T309), pero dos noches buenas tienen que dejar el archivo como si no hubiera pasado."""
     m, azar = Mundo(red_comun), np.random.default_rng(semilla)
     m.llueve(_a_ratos(semilla) if clima == "seco a ratos" else lambda n: 0.02, semilla)
     m, carpeta = _empieza(m, tmp_path, monkeypatch)
@@ -328,6 +328,61 @@ def test_un_dia_que_quedo_mal_se_corrige_en_la_primera_noche_buena(red_comun, tm
     assert m.guardado(carpeta)[:2] == ([], _dia(2))
 
 
+@pytest.mark.parametrize("sumas, entra", [(range(0), True), (range(1, 17), False)], ids=["con sumas", "sin sumas"])
+def test_si_el_archivo_contradice_a_tantas_como_confirma_deciden_las_sumas(red_comun, tmp_path, monkeypatch, sumas, entra):
+    """El día 1 quedó en cero y no se corrió en doce noches: de lo guardado solo siguen en línea el 0, que coincide, y el 1 ya corregido.
+    Se rechazaba todo, y a la noche siguiente el día 1 ya no se podía corregir."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    bien, m.mm = m.mm, {**m.mm, _dia(1): np.zeros(len(m.red))}
+    _corre(carpeta, _dia(1), _buena(m, 1))
+    m.mm = bien
+    antes = archivo.lluvia(carpeta, INICIO, _dia(20))
+    _corre(carpeta, _dia(14), _sin_sumas(sumas)(m, 14))
+    assert m.guardado(carpeta) == ([], _dia(14), set()) if entra else archivo.lluvia(carpeta, INICIO, _dia(20)) == antes
+
+
+@pytest.mark.parametrize("sumas", ["faltan las de esas capas", "sin sumas"])
+@pytest.mark.parametrize("viejas", [1, 2, 3])
+@pytest.mark.parametrize("paro, noche", [(1, 3), (2, 4), (1, 5)])
+def test_una_capa_vieja_se_reconoce_en_la_misma_lectura(red_comun, tmp_path, monkeypatch, paro, noche, viejas, sumas):
+    """Dos noches sin guardar, y las primeras capas siguen siendo las de antes. Ese día no está en el archivo, sí más atrás en la
+    misma lectura: bastaba que faltara la suma más reciente para que entrara con otra fecha, aun con mucha lluvia."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    (hoy, suma), (antes, _) = _buena(m, noche), _buena(m, paro)
+    faltan = range(1, viejas + 1) if sumas != "sin sumas" else range(1, 17)
+    capas = {i: (antes if i <= viejas else hoy)[i] for i in hoy}, {i: v for i, v in suma.items() if i not in faltan}
+    assert "capas_a_medias" in _corre(carpeta, _dia(noche), capas)
+    assert m.guardado(carpeta)[0] == []
+    _corre(carpeta, _dia(noche + 1), _buena(m, noche + 1))
+    assert m.guardado(carpeta) == ([], _dia(noche + 1), set())
+
+
+def test_una_capa_casi_seca_no_corrige_a_un_dia_con_lluvia_por_una_sola_semana(red_comun, tmp_path, monkeypatch):
+    """Las sumas ya son de hoy, y de los días solo el de la capa 15. Llovió en siete aparatos el día viejo, y en uno o ninguno
+    los otros que cambian: tan pocos no alcanzan a descuadrar la semana, y los siete quedaban en cero para siempre. Salió del mes 437."""
+    m, azar = Mundo(red_comun), np.random.default_rng(1)
+    for n in range(-20, 3):
+        mojados = {-6: 0, -12: 1}.get(n, 7)
+        m.mm[_dia(n)] = np.zeros(len(m.red))
+        m.mm[_dia(n)][azar.choice(len(m.red), mojados, replace=False)] = azar.uniform(1, 60, mojados).round(1)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    _corre(carpeta, _dia(1), _buena(m, 1))
+    (hoy, suma), (ayer, _) = _buena(m, 2), _buena(m, 1)
+    _corre(carpeta, _dia(2), ({**ayer, 15: hoy[15]}, suma))
+    assert m.guardado(carpeta)[0] == []
+
+
+def test_un_dia_subido_en_cero_no_entra_como_el_siguiente(red_comun, tmp_path, monkeypatch):
+    """El SENAMHI subió el día 1 en cero, lo corrigió al otro día y dejó la capa 1 sin correr. Falta la suma más reciente."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    prec, suma = _sin_sumas(range(1, 2))(m, 2)
+    en_cero = [{**f, "properties": {**f["properties"], "prec": 0.0}} for f in prec[1]]
+    assert "capas_a_medias" in _corre(carpeta, _dia(2), ({**prec, 1: en_cero}, suma))
+    assert m.guardado(carpeta)[0] == []
+    _corre(carpeta, _dia(3), _buena(m, 3))
+    assert m.guardado(carpeta) == ([], _dia(3), set())
+
+
 def test_la_correccion_entra_aunque_el_senamhi_se_haya_detenido(red_comun, tmp_path, monkeypatch):
     """La capa 1 no es de ayer, pero cuadran todas las sumas y las demás coinciden: es una sola lectura. Se apartaba cada noche, y a
     los 15 días la corrección ya no estaba en línea."""
@@ -379,7 +434,7 @@ def test_si_el_senamhi_para_dos_dias_y_al_volver_se_queda_a_medio_camino(red_com
         with suppress(archivo.FechaDudosa):
             _corre(copia, _dia(3), _sin_sumas(sumas, lambda *_, k=k: ({i: (hoy if i > k else viejas)[i] for i in hoy}, suma))(m, 3))
         mal = m.guardado(copia)[0]
-        assert mal == [] or clima == "seco a ratos" and sumas, "en seco y sin ninguna suma puede quedar mal una noche (T249)"
+        assert mal == [] or clima == "seco a ratos" and sumas, "en seco y sin ninguna suma puede quedar mal una noche (T309)"
         _corre(copia, _dia(4), _buena(m, 4))
         assert m.guardado(copia) == ([], _dia(4), set()), k
 

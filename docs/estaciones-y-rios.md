@@ -119,7 +119,7 @@ ve.
 **Los cortes se eligieron mirando estos mismos tramos.** Para saber cuánto ayuda eso, se eligió el corte con cuatro tramos y
 se probó en el quinto, cinco veces, con la meta de no pasar de 2 % en la primera tabla. Salieron cortes de 11,5 a 13, y en
 el tramo que no se había usado señalaron 2 % (1,2 a 2,9). El de 14 es más exigente que todos ellos. La probabilidad mínima
-de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T240).
+de 0,5 también se eligió con estos datos, y esta prueba no mide cuánto ayudó: la tasa real puede ser algo mayor (T300).
 
 **Con fallas reales, sin inyectar nada.** Hubo 282 rachas de 147 aparatos que pasaron de 14 y en las que después se esperaba
 lluvia; otras 7 no se pueden juzgar. En los 14 días siguientes debieron registrarla 2.352 veces y lo hicieron 410. El 7,8 %
@@ -188,14 +188,14 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   1. Trae lo mismo que el archivo.
   2. Las sumas de 7 días dicen que se leyó junto a otras que en su mayoría traen lo mismo que el archivo. Si cuadran las de todas
      las semanas, entran todas.
-  3. Se ve que ya no es la de ayer. Es distinta de la del día de detrás y de todos los días guardados, y ninguna suma lo
-     contradice.
+  3. Se ve que ya no es la de ayer. Es distinta de la del día de detrás y de todos los más viejos, guardados o de esa misma
+     lectura, y ninguna suma lo contradice.
 
   Por las dos últimas entra también el día que el SENAMHI corrigió, así que uno que quedó mal se arregla solo. Si la capa casi no
-  trae lluvia y contradice al archivo, solo vale la segunda: un día seco se parece a cualquier otro, y borraría uno con lluvia.
+  trae lluvia, la tercera no vale: un día seco se parece a cualquier otro, y borraría uno con lluvia.
 
-  Las demás esperan a la noche siguiente. Si el archivo contradice a tantas como confirma, la fecha no es de fiar y no entra
-  ninguna. Para comparar cuentan los pluviómetros con lluvia en la capa o en el archivo, no solo en los dos: en días secos casi
+  Las demás esperan a la noche siguiente. Si el archivo contradice a más capas de las que confirma, la fecha no es de fiar y no
+  entra ninguna. Si son tantas unas como otras, entran solo si cuadran todas las sumas. Para comparar cuentan los pluviómetros con lluvia en la capa o en el archivo, no solo en los dos: en días secos casi
   no hay con lluvia en los dos, y lo guardado se podía borrar. En un sitio con dos aparatos, la semana que no da la suma no
   sirve para repartir. La misma falla, en 9 formas, 20 noches seguidas y con lluvia en la mitad de los pluviómetros, no dejó
   ningún valor en otro día.
@@ -213,38 +213,40 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   | Todo a la vez, siempre secos | 13 de 20 | 13 de 20 | 0 de 40 |
   | Todo a la vez, secos a ratos | 3 de 20 | 10 de 20 | 0 de 40 |
 
-  Las dos primeras columnas son de los meses 100 a 119. La última es de los meses 200 a 239, que nadie miró hasta tener la regla
-  escrita: con los anteriores se eligió, y en ellos aparecieron cinco casos nuevos, cada uno ya con su prueba. En el mes 224
-  faltan dos días que nadie pudo leer: el SENAMHI pasa más de dos semanas sin publicar, y al volver esos dos ya no están en
-  línea. No se cuentan como error de la revisión.
-  Se repite con `MESES=200:240 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
+  Las dos primeras columnas son de los meses 100 a 119. La última es de los meses 500 a 539, que nadie miró hasta tener la regla
+  escrita: con los anteriores se eligió, y en ellos aparecieron siete casos nuevos, cada uno ya con su prueba. Son meses
+  inventados, y cero no es nunca: 0 de 40 admite hasta 8,8 %, y 0 de los 200 juntos, hasta 1,8 % (intervalo exacto del 95 %).
+  No se cuentan los días que nadie pudo leer, porque el SENAMHI pasa más de dos semanas sin publicar y al volver ya no están.
+  Se repite con `MESES=500:540 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
 - **El SENAMHI cambia para siempre su forma de sumar la semana.** Los días dejan de dar la suma y esperan, hasta que alguien
   corrija el lector: no se distingue de una lectura a medias. Las capas crudas duran 90 días y se vuelven a leer, así que no se
-  pierde ninguno (T249).
-- **Una capa desaparece.** Pasó de verdad: el mismo 28 de diciembre el servidor contestó durante toda la mañana que no hallaba el
+  pierde ninguno (T309).
+- **Una capa desaparece.** Pasó de verdad: el mismo 28 de diciembre el servidor contestó durante todo el día, al menos hasta las 17:53, que no hallaba el
   archivo de una de las 16 sumas. La revisión lo anotó con lo que dijo el servidor, y guardó 1.747 valores con las demás.
 - **Otra unidad.** Lo descubre el archivo: ningún día coincide con lo guardado.
 - **Nadie corre la revisión, o avisa y nadie mira.** Un vigilante abre un issue (`.github/scripts/estaciones-vigila.cjs`).
 
 ### Límites de los pluviómetros
 
-- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T243).
+- No ve a un aparato que mide de menos, ni a uno que marca 0,1 mm cada tanto: solo al que marca cero (T303).
 - En la costa seca casi todos quedan en `sin_prueba`. Es la respuesta correcta: no hay con qué juzgarlos.
 - Las 38 estaciones automáticas por hora sin estación diaria a menos de 1 km no se juzgan.
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
 - Si un aparato cambia a la vez de código y de lugar, a más de 2 km, entra como uno nuevo, y los días que ya tenía quedan con
   los dos nombres. Pasa lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos
-  (T247).
+  (T307).
 - Uno que nadie conocía y llega sin código, o con el de otro, espera hasta traer el suyo, y puede perder los dos días más viejos.
 - Si llovió en menos de 5 pluviómetros del país y falta la suma más reciente, el día nuevo espera, casi siempre una noche. Si no
-  llega ninguna suma, espera a que llueva: 14 días como mucho en la prueba más seca, con lluvia en 5 de cada 1.000 (T249).
-- Si el SENAMHI para dos días o más, al volver se queda a medio camino, no llega ninguna suma y además casi no llovió, un día
-  puede quedar con la lluvia de otro hasta la noche siguiente. Pasó en 8 de 252 noches así, y en ninguna de las 1.008 con sumas
-  (T249).
-- Un día que el SENAMHI corrige se arregla la primera noche que llega completo. Si en los 15 días que sigue en línea no llega así
-  ninguna, queda lo primero que publicó. Del 24 al 28 de diciembre de 2026 no corrigió ninguno de los 5.301 valores que
+  llega ninguna suma, espera a que llueva: 14 días como mucho en la prueba más seca, con lluvia en 5 de cada 1.000 (T309).
+- Un día puede quedar una noche con la lluvia de otro si fallan varias cosas a la vez y casi no llovió. Con la regla de hoy no se
+  halló ningún caso en 1.260 noches con el SENAMHI detenido de 2 a 4 días y a medio camino al volver, 252 de ellas sin ninguna
+  suma; con la anterior, 8. No prueba que no exista: los revisores hallaron otro cada vez que buscaron (T309).
+- Un día que el SENAMHI corrige se arregla la primera noche que llega completo. Hay tres excepciones, y en ellas queda lo primero
+  que publicó: que en los 15 días que sigue en línea ninguna noche llegue completa; que llueva tan poco que ningún otro día
+  confirme la fecha; o que corrija el día y no la suma de la semana. En esta última los días nuevos también esperan, unas 14
+  noches, y el aviso `sumas_no_cuadran` lo dice. En los meses inventados las sumas siempre se rehacen con el día. Del 24 al 28 de diciembre de 2026 no corrigió ninguno de los 5.301 valores que
   seguían en línea, así que esto solo se ha visto en pruebas.
-- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T240).
+- Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T300).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
@@ -363,7 +365,7 @@ Reglas:
   día ni lugar.
   El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
   dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
-  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T248).
+  escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T308).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
   otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda, que
   se atribuye a otro río, o que el dato es dudoso. También dice si se midió antes o después de que saliera el agua. Sin eso,
@@ -440,7 +442,7 @@ falsa alarma.
   La otra, Pucallpa-COHIDRO, [estaba en naranja con
   147,58](https://cdn.www.gob.pe/uploads/document/file/9424210/7721015-02feb2026_aviso_hidro331.pdf): su escala parece otra,
   y sus medidas no se comparan con ese rojo.
-- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T246).
+- El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T306).
 - La capa en vivo del SENAMHI no tiene Sánchez Cerro ni Tambogrande, donde vive más gente.
 - Las distancias son aproximadas, con los lugares de OpenStreetMap (ODbL).
 
@@ -470,13 +472,13 @@ sin lugar ni fuente. `rios.py` rechaza lo que no cumpla y las pruebas corren en 
 
 Alternativas: una regla publicada (De Vos o GSDR-QC) y una cadena de Markov oculta. Arriba está lo que se midió.
 
-1. Los cortes podrían valer solo en Colombia. `Trade-off T240:` se rehacen con un año de archivo peruano.
+1. Los cortes podrían valer solo en Colombia. `Trade-off T300:` se rehacen con un año de archivo peruano.
 2. La prueba podría elegir a los sanos con el mismo método que evalúa. `Fixed:` pasó en la primera versión; ahora los elige
    un criterio que no mira la suma (`tools.prueba_estaciones.sanas`), y se publican tres.
 3. La fuente podría publicar ceros en todo el país. `Fixed:` `test_si_la_fuente_publica_ceros_en_todo_el_pais_se_dice`
    falló antes de comparar la red con el satélite.
 4. Una temporada seca podría sumar sorpresas pequeñas hasta parecer una avería. `Fixed:` solo cuentan los días de
-   probabilidad 0,5 o más. `Trade-off T244:` se tarda más en hallar una avería.
+   probabilidad 0,5 o más. `Trade-off T304:` se tarda más en hallar una avería.
 5. Podría señalar a quien opera la estación. `Fixed:` el texto duda del cero y muestra sus pruebas
    (`test_los_textos_dudan_del_cero_y_no_acusan`). `Gap:` falta saber qué sitios son estaciones de río sin pluviómetro.
 
@@ -491,10 +493,10 @@ Alternativas: publicar una curva de probabilidad por estación, y publicar un «
 3. La medida de un desborde podría ser de otro tramo, o de horas después de que el agua salió. `Fixed:` placebo en el estudio,
    distancia en los casos y `test_una_medida_de_otro_momento_no_dice_con_cuanta_agua_se_desbordo`.
 4. El rojo que se muestra podría ser viejo o de otra autoridad. `Fixed:` cada uno lleva quién y cuándo, el que se compara es
-   de una autoridad (`test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra`), y se muestran los otros. `Trade-off T246:` nadie avisa cuando el
+   de una autoridad (`test_un_rojo_que_no_dice_de_quien_es_no_se_usa_para_comparar_pero_se_muestra`), y se muestran los otros. `Trade-off T306:` nadie avisa cuando el
    SENAMHI cambia uno, ni comprueba que un enlace sea del medio que se cita: se revisan a mano. La media del día del estudio
-   queda por debajo del pico: `Trade-off T241`.
-5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T242:` se cargan a mano, y el documento dice
+   queda por debajo del pico: `Trade-off T301`.
+5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T302:` se cargan a mano, y el documento dice
    hasta qué fecha llegan.
 
 ### D3. Guardar la lluvia en su propia rama, y las capas crudas 90 días
@@ -508,7 +510,7 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
    vigilante.
 2. Las capas crudas pesan unos 400 kB al día y nadie las lee. `Fixed:` van en un artefacto, no en git, y `--capas` las vuelve
    a leer (`test_volver_a_leer_la_copia_cruda_rehace_el_mismo_archivo`).
-3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T245:` comparar con lo ya guardado
+3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T305:` comparar con lo ya guardado
    descubre un cambio de fecha o de unidad en la fuente, pero no un error del lector, que se repite igual cada noche.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
    los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce (D4).
@@ -526,12 +528,12 @@ no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archi
    (`test_si_cambian_muchos_a_la_vez_no_entra_ninguno_aunque_pasen_las_noches`), y la primera noche no empieza un archivo sin
    códigos (`test_la_primera_noche_sin_codigos_falla_y_no_empieza_un_archivo_por_nombres`).
 3. Un aparato que cambia de código de verdad podría quedar fuera o repetir días. `Fixed:` entra a la tercera noche, solo con los
-   días que faltaban (`test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_estaban`). `Trade-off T247:` se
+   días que faltaban (`test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_estaban`). `Trade-off T307:` se
    ve tres días tarde, y su racha de ceros
    empieza otra vez: el código viejo puede seguir señalado hasta 15 días, y el nuevo no.
 4. Un código repetido por error podría juntar la lluvia de dos aparatos. `Fixed:`
    `test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos`.
-5. Uno que se muda lejos y cambia de código a la vez no se reconoce. `Trade-off T247:` haría falta una lista del SENAMHI que diga
+5. Uno que se muda lejos y cambia de código a la vez no se reconoce. `Trade-off T307:` haría falta una lista del SENAMHI que diga
    qué código reemplaza a cuál, y no se halló ninguna.
 
 ### D5. Leer dos veces, y que lo dudoso espere
@@ -546,7 +548,7 @@ habría llegado ninguna suma. Preguntarle la fecha de cada archivo no se puede: 
    órdenes y a cinco velocidades, nunca salen juntas capas de antes y de después, ni se pierde la noche
    (`test_un_cambio_en_cualquier_momento_no_mezcla_dos_dias_ni_cuesta_la_noche`).
 2. El cambio podría detenerse a medio camino más de lo que duran las dos lecturas. `Fixed:` una capa entra solo con prueba de
-   su día (`test_un_mes_con_todo_lo_que_puede_fallar_no_deja_nada_mal`). `Trade-off T249:` si casi no llovió y faltan sumas, el
+   su día (`test_un_mes_con_todo_lo_que_puede_fallar_no_deja_nada_mal`). `Trade-off T309:` si casi no llovió y faltan sumas, el
    día nuevo espera.
 3. Algo podría cambiar en cada respuesta, y nunca habría dos iguales. `Fixed:` no cuentan el orden ni el número de las filas
    (`test_que_el_servidor_numere_u_ordene_distinto_las_filas_no_es_un_cambio`), y si aun así no paran, la corrida falla, dice
@@ -557,7 +559,7 @@ habría llegado ninguna suma. Preguntarle la fecha de cada archivo no se puede: 
 5. Lo que espera, o la copia de una noche que falló, podría entrar después sin cuidado, o no entrar nunca. `Fixed:` la copia de
    una noche sin dos lecturas iguales lleva una marca y no se vuelve a leer
    (`test_la_copia_de_una_noche_en_que_no_paraban_de_cambiar_no_se_puede_leer`), y lo que espera entra con su prueba, también
-   si corrige un día que quedó mal (`test_un_dia_que_quedo_mal_se_corrige_en_la_primera_noche_buena`). `Trade-off T249:` si las
+   si corrige un día que quedó mal (`test_un_dia_que_quedo_mal_se_corrige_en_la_primera_noche_buena`). `Trade-off T309:` si las
    sumas cambian para siempre, hace falta que alguien corrija el lector antes de 90 días
    (`test_si_el_senamhi_suma_de_otra_forma_se_espera_a_corregir_el_lector_y_no_se_pierde_ningun_dia`).
    Antes entraban solas a la sexta noche, y si la falla era otra, entraban en el día equivocado.

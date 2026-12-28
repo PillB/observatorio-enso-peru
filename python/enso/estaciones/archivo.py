@@ -174,14 +174,22 @@ def _ya_corrida(c: int, leido: Leido, detras_es_suya: bool, ultimo: date, guarda
     return bool(_compara(esta, ultimo, detras or guardado)[1])
 
 
-def _puede_ser_vieja(leido: Leido, mal: set[int], ultimo: date, guardado: Guardado) -> set[int]:
-    """Las capas que traen lo mismo que un día guardado más viejo que el suyo: el SENAMHI se detuvo unos días y no las ha corrido.
-    También las que contradicen al archivo casi sin lluvia: se parecen a cualquier día seco, y borrarían uno guardado."""
+def _casi_secas(leido: Leido) -> set[int]:
+    """Las capas con lluvia en tan pocos aparatos que se parecen a cualquier día seco."""
+    mojados = Counter(c for (c, _), mm in leido.items() if mm > 0)
+    return {c for c, _ in leido if mojados[c] < MIN_POR_CAPA}
+
+
+def _puede_ser_vieja(leido: Leido, ultimo: date, guardado: Guardado) -> set[int]:
+    """Las capas que traen lo mismo que un día más viejo que el suyo, guardado o de esta lectura: el SENAMHI se detuvo unos días y no
+    las ha corrido. También las que casi no traen lluvia: se parecen a cualquier día seco, o a uno que subió en cero."""
+    esta_noche = {(ultimo - timedelta(days=i - 1), k): mm for (i, k), mm in leido.items()}
+
     def es_vieja(c: int) -> bool:
         capa = {(1, k): mm for (i, k), mm in leido.items() if i == c}
-        return c in mal and sum(mm > 0 for mm in capa.values()) < MIN_POR_CAPA or any(
-            _compara(capa, ultimo - timedelta(days=c - 1 + atras), guardado)[0] for atras in range(1, DIAS))
-    return {c for c in {i for i, _ in leido} if es_vieja(c)}
+        return any(
+            _compara(capa, ultimo - timedelta(days=c - 1 + atras), dias)[0] for atras in range(1, DIAS) for dias in (guardado, esta_noche))
+    return _casi_secas(leido) | {c for c in {i for i, _ in leido} if es_vieja(c)}
 
 
 def _las_ya_corridas(leido: Leido, suyas: set[int], fuera: set[int], ultimo: date, guardado: Guardado) -> set[int]:
@@ -210,21 +218,23 @@ def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, firmes: 
     - las sumas de la semana la atan a otras que en su mayoría traen lo mismo que el archivo;
     - la más nueva es la de ayer, se ve que esta ya no es la de ayer ni la de un día más viejo, y ninguna suma dice otra cosa.
 
-    Por las dos últimas entra también la que el SENAMHI corrigió, o la que una noche mala dejó mal guardada.
+    Por las dos últimas entra también la que el SENAMHI corrigió, o la que una noche mala dejó mal guardada. Pero una casi seca no
+    corrige a un día con lluvia si alguna semana no cuadra: el cambio quedó a medias, y tan pocos aparatos no descuadran la suya.
 
-    Si cuadran las sumas de todas las semanas, se leyeron juntas y entran todas. Si el archivo contradice a tantas como confirma,
-    la fecha `ultimo` no es de fiar y no entra ninguna. Las que no entran siguen en línea mañana.
+    Si cuadran las sumas de todas las semanas, se leyeron juntas y entran todas. Si el archivo contradice a más de las que confirma,
+    la fecha `ultimo` no es de fiar y no entra ninguna; con un empate, solo si cuadran todas. Las que no entran siguen en línea mañana.
     """
     guardado = lluvia(carpeta, ultimo - timedelta(days=2 * DIAS), ultimo)
     leido = _en_tabla(series)
     coinciden, mal = _compara(leido, ultimo, guardado)
-    if mal and len(mal) >= len(coinciden):
+    cuadran_todas = TODAS <= set(firmes)
+    if mal and len(mal) >= len(coinciden) + cuadran_todas:
         return sorted({c for c, _ in leido})
-    if TODAS <= set(firmes):
+    if cuadran_todas:
         return []
-    suyas = coinciden | _atadas(_tramos(firmes, malas), coinciden, mal)
+    suyas = coinciden | _atadas(_tramos(firmes, malas), coinciden, mal) - (mal & _casi_secas(leido) if malas else set())
     if es_ayer:
-        fuera = _puede_ser_vieja(leido, mal, ultimo, guardado).union(*map(_semana, malas))
+        fuera = _puede_ser_vieja(leido, ultimo, guardado).union(*map(_semana, malas))
         suyas = _las_ya_corridas(leido, suyas, fuera, ultimo, guardado)
     return sorted({c for c, _ in leido} - suyas)
 
