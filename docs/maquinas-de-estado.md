@@ -299,6 +299,10 @@ Antes, `Fallo` pasaba a «Resumen» sin decirlo, y como el archivo que faltó qu
 intento no salía de «Cargando…». Ahora el aviso (`lib/reintento.js`) ocupa el lugar del mapa: alerta una vez, no se repite
 con cada redibujo, y al reintentar se pide solo lo que faltó. La vista elegida y la del enlace no cambian.
 
+Nada espera sin límite: la lista de avisos sale a los 4 segundos sin el mapa (`MAP_WAIT_MS`), y «Resumen», a los 2 segundos
+sin el contorno ni los nombres de los distritos (`DETAIL_WAIT_MS`), que se agregan al llegar. Lo que se dibuja tarde no mueve
+lo que la persona lee más abajo (`holdBelow`). Sin `peru-map.json` no hay mapa: se dice, y al volver a la pestaña se pide de nuevo.
+
 ### 10. Fase de cada aviso
 
 ```mermaid
@@ -351,8 +355,9 @@ stateDiagram-v2
 Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
 mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
 lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
-también mientras reintenta. Al llegar los datos se aplica lo que la persona estaba escribiendo, las guías que abrió siguen
-abiertas y el foco vuelve al mismo control (`keepingPlace`); si ese control ya no está, a la vista elegida. Un archivo que
+también mientras reintenta. Al llegar los datos se aplica lo que la persona estaba escribiendo, siguen abiertas las guías, las
+tablas y las descripciones que abrió, y el foco vuelve al mismo control (`keepingPlace`); si ese control ya no está, a la vista
+elegida. En la versión B, las secciones que abrió las recuerda sitio.js (`OPENED`) hasta recargar la página. Un archivo que
 llega con otra forma cuenta como uno que no llegó y «Reintentar» lo pide de nuevo; si es uno de los de base (`loadAll`),
 sale el aviso de que no se pudo cargar el catálogo.
 
@@ -570,9 +575,6 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **Vista previa del tutorial en las sesiones de `ab.js`.** Tras un recorrido, el mapa sigue en la vista que dejó el
   tutorial y no se cuenta como uso de la persona hasta que vuelve a montar la pestaña (lee el enlace o su vista).
   Es lo que la persona acaba de ver; con E2 puede adoptarla. Cambiarlo haría saltar la vista al terminar el paso.
-- **El mapa base que falla una vez (`geometry`, `peru-map.json`).** Se guarda como `null` hasta recargar, y Noticias queda
-  sin el mapa y sin decirlo. Los demás archivos geográficos (`districtShapes`, `basinShapes`, `historyRows`) ya se vuelven a
-  pedir, como hace `load`.
 - **Una nota deshecha sigue fuera de «Por revisar» hasta la próxima actualización.** La publicación todavía trae la
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.

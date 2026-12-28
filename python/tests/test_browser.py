@@ -1798,7 +1798,10 @@ def test_a_late_answer_keeps_open_every_kind_of_box(site, browser, sitio):
         expect(por_anio).to_have_attribute("open", "")
         assert guias.evaluate_all("els => els.filter((e) => e.open).map((e) => e.dataset.leer)") == [clave]
         expect(pg.locator(f"details[data-leer='{clave}'] > summary")).to_be_focused()
-        expect(pg.locator("#hz-tbl-body details[open] summary", has_text=texto[:60]).first).to_be_attached()
+        # La tabla vuelve a dibujarse cuando está por verse (pide las coordenadas): la descripción sigue abierta.
+        pg.locator("#hz-tbl").scroll_into_view_if_needed()
+        pg.wait_for_timeout(400)
+        expect(pg.locator("#hz-tbl-body details[open] summary", has_text=texto[:60]).first).to_be_visible()
         if sitio == "B":
             expect(seccion).to_have_class(re.compile("foldable"))
             expect(seccion).not_to_have_class(re.compile("folded"))
