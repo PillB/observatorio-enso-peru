@@ -75,7 +75,7 @@ export const GUIDES = {
     que: 'Los dos índices de NOAA para el Pacífico central: el RONI (el oficial desde 2026, relativo al resto del trópico) y el ONI.',
     colores: [WARM, COOL],
     valores: ['Las líneas de ±0,5 °C son el umbral: sobre +0,5, condiciones de El Niño; bajo −0,5, de La Niña; entre ambas, neutro.', 'NOAA habla de episodio cuando se mantiene cinco trimestres móviles seguidos.', 'Cada punto es un trimestre móvil (por ejemplo «ASO» es agosto a octubre).', HOVER],
-    ojo: 'Mide el Pacífico central, no la costa del Perú. «Débil, moderado, fuerte» (cada 0,5 °C) es una convención de uso, no una categoría oficial.',
+    ojo: 'Mide el Pacífico central, no la costa del Perú. «Débil, moderado, fuerte y muy fuerte» (cada 0,5 °C) son las intensidades de NOAA: no miden el efecto en el Perú.',
   },
   'ch-regions-h': {
     que: 'La anomalía mensual de la temperatura del mar en cada región Niño, de la costa (1+2) al oeste (4).',
@@ -188,7 +188,7 @@ export const GUIDES = {
   'src-h': {
     que: 'Todas las fuentes del sitio: de dónde sale cada dato, aviso, noticia, registro y mapa.',
     colores: [['ok', 'Verde: la fuente respondió en la última actualización.'], ['watch', 'Ámbar: se usó una copia de respaldo o el último dato válido.'], ['alert', 'Rojo: no respondió.'], ['na', 'Gris: no se pidió esta vez (se muestra su lectura anterior si la hay), no publica nada nuevo hace tiempo o su sitio no permite pedirla.']],
-    valores: ['Abra un grupo para ver sus fuentes, o use el buscador. «Pestaña» deja solo las que alimentan esa pestaña.', '«Leído» es el último documento que se leyó; «No se mide por separado», que no hay un estado propio de esa fuente: mapas, registros históricos, estudios y algunas direcciones de respaldo.'],
+    valores: ['Abra un grupo para ver sus fuentes, o use el buscador. «Pestaña» deja solo las que alimentan esa pestaña; los titulares sobre carreteras del Tablero salen de las de Noticias.', '«Leído» es el último documento que se leyó; «No se mide por separado», que no hay un estado propio de esa fuente: mapas, registros históricos, estudios y algunas direcciones de respaldo.'],
     ojo: 'Un canal, una sección de un medio o una búsqueda cuenta como una fuente: el total es mayor que el número de instituciones.',
   },
   'sh-h': {
