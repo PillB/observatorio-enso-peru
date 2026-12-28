@@ -34,7 +34,7 @@ import tempfile
 import zlib
 from collections import Counter
 from datetime import date, datetime
-from itertools import accumulate, takewhile
+from itertools import accumulate, product, takewhile
 from pathlib import Path
 from typing import Callable, Iterator, NamedTuple, Optional
 
@@ -64,7 +64,7 @@ _CHICOS = {"diciembre": ["doble-HUANCAVELICA"],
            "enero-tarde": ["sin-APURIMAC", "doble-APURIMAC", "sin-HUANCAVELICA", "doble-HUANCAVELICA", "doble-PUNO"]}
 #: (escena, cambio) → cuántos distritos puede mover, a lo más, sin que nadie se entere, y por qué se acepta.
 ALLOWLIST: dict[tuple[str, str], tuple[int, str]] = {
-    ("enero", "semanas-corridas-y-cortadas"): (90, _ENERO), ("enero-tarde", "semanas-corridas-y-cortadas"): (70, _ENERO),
+    ("enero", "semanas-corridas-y-cortadas"): (90, _ENERO),
     **{(e, c): (3, _CHICO) for e, cambios_ in _CHICOS.items() for c in cambios_}}
 
 Datos = dict[str, list]
@@ -551,6 +551,29 @@ def no_empiezan(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, str]:
     return {nombre: f"{si[largo]} de {miran[largo]}" for nombre, largo in (("departamentos", 2), ("provincias", 4))}
 
 
+def traen_poco(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, dict[str, dict[str, str]]]:
+    """Cuántos departamentos y provincias parecerían traer pocos casos en la primera semana del año, con todos los suyos y con una parte, de los que tenían
+    bastantes para mirarlos: si se leyó la última semana de diciembre, y si no se alcanzó a leer."""
+    si, miran = Counter(), Counter()
+    for (t, _), g in product(_cambios_de_anio(semanas, 4, 3), (1, 2)):
+        antes, enero = den_archivo._cuantos(_tramo(casos, t + 1 - g, 1), [1]), _tramo(casos, t + 1, 1)
+        for c in antes:
+            miran[len(c), g] += _parece_poco(c, antes, enero, 0, 1)
+            si.update((len(c), g, nombre) for nombre, parte in PARTES.items() if _parece_poco(c, antes, enero, *parte))
+    return {leida: {nombre: {parte: f"{si[largo, g, parte]} de {miran[largo, g]}" for parte in PARTES} for nombre, largo in (("departamentos", 2), ("provincias", 4))}
+            for leida, g in (("seguidas", 1), ("con una sin leer", 2))}
+
+
+#: Lo que trae el lugar en ``traen_poco``.
+PARTES = {"entero": (1, 1), "un tercio": (1, 3), "un quinto": (1, 5)}
+
+
+def _parece_poco(lugar: str, antes: dict[str, float], enero: Casos, num: int, den: int) -> bool:
+    """Si a ese lugar, y a nadie más, le llega esa parte de sus casos. Se le compara solo con los departamentos."""
+    ahora = {**den_archivo._cuantos(enero, [1]), **{lugar: den_archivo._cuantos(_parte(_suyos(enero, lugar), num, den), [1]).get(lugar, 0.0)}}
+    return lugar in den_archivo._traen_poco({c: n for c, n in antes.items() if len(c) == 2 or c == lugar}, ahora, ())
+
+
 #: Con cuántas semanas del año nuevo se mira si volvió un lugar que faltaba en diciembre.
 EN_ENERO = (1, 2, 4, 8)
 #: Lo que trae en enero un lugar, lo que traen los demás, lo que trae el mayor de los demás, y con cuántas semanas se mira: todo; la quinta parte; la quinta
@@ -627,7 +650,8 @@ def umbrales(semanas: list[tuple[int, int]], casos: Casos) -> dict:
     pais = [sum(map(_contado, c)) for c in columnas]
     return {"semanas": len(semanas) - 11, **sale, "elPaisCambio": [round(_razon(pais, g), 2) for g in (1, 2, 3)], "menosCasos": min(map(sum, columnas)),
             "menosDistritos": min(sum(map(bool, c)) for c in columnas), "loVe": cuanto_ve(casos), "conFeriados": con_feriados(semanas, pais), "sinEseAnio": sin_ese_anio(semanas, pais),
-            "callaEnFeriados": calla_en_feriados(semanas, casos), "noEmpiezan": no_empiezan(semanas, casos), "cruzaElAnio": cruza_el_anio(semanas, casos),
+            "callaEnFeriados": calla_en_feriados(semanas, casos), "noEmpiezan": no_empiezan(semanas, casos),
+            "traenPoco": traen_poco(semanas, casos), "cruzaElAnio": cruza_el_anio(semanas, casos),
             "dobles": dobles(semanas, casos)}
 
 

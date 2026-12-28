@@ -106,10 +106,11 @@ def test_lo_que_se_ve_a_medias_hecho_a_mano():
     assert [len(d._solo_en(m._replace(casos=todos), "20", f).avisos) for f in (d.A_MEDIAS["doble-salvo-uno"], lambda c: {k: [2 * n for n in v] for k, v in c.items()})] == [0, 1]
 
 
-def test_en_diciembre_casi_todos_los_departamentos_a_medias_se_notan():
+@pytest.mark.parametrize("escena, quinto, tercio, doble", [("diciembre", (5, 3), (5, 3), (6, 7)), ("enero", (5, 5), (7, 6), (15, 12))])
+def test_hasta_donde_se_nota_un_departamento_a_medias(escena, quinto, tercio, doble):
     """Son las cifras de ``docs/tablero/dengue.md``. Falla si se ve menos de lo que dice, o más y nadie lo corrige."""
-    assert d.a_medias("diciembre") == {"a-un-quinto": {"callan": "5 de 23", "mueven": 3}, "a-un-tercio": {"callan": "5 de 23", "mueven": 3},
-                                       "doble-salvo-uno": {"callan": "6 de 23", "mueven": 7}}
+    son = zip(("a-un-quinto", "a-un-tercio", "doble-salvo-uno"), (quinto, tercio, doble))
+    assert d.a_medias(escena) == {n: {"callan": f"{callan} de 23", "mueven": mueven} for n, (callan, mueven) in son}
 
 
 SEMANAS = [(2026, s) for s in range(1, 14)]
@@ -122,7 +123,8 @@ def test_la_cuenta_de_avisos_sobre_la_historia_hecha_a_mano():
     assert r.pop("loVe").keys() == d.FACTORES.keys() and r.pop("conFeriados")["0.5"] == "0 de 0"
     assert r.pop("sinEseAnio")[0].endswith(" de 12") and r.pop("dobles").keys() == {"departamentos", "provincias"}
     assert r.pop("cruzaElAnio")["provincias"]["entero"] == ["0 de 0"] * 4
-    assert r.pop("callaEnFeriados")["0.5"] == "0 de 0" and r.pop("noEmpiezan") == {"departamentos": "0 de 0", "provincias": "0 de 0"}
+    enero = r.pop("callaEnFeriados")["0.5"], *r.pop("noEmpiezan").values(), r.pop("traenPoco")["seguidas"]["provincias"]["entero"]
+    assert enero == ("0 de 0",) * 4
     assert r == {"semanas": 2, "den-pais-salta": 1, "den-silencio": 1, "den-salto": 2, "semana-rara": 0, "pais-doble": 0,
                  "elPaisCambio": [2.0, 1.83, 1.85], "menosCasos": 60, "menosDistritos": 1}
 
@@ -159,6 +161,19 @@ def test_cuantos_no_empezarian_el_anio_hecho_a_mano():
     semanas = [(2025, 48), (2025, 49), (2025, 50), (2025, 51), (2025, 52), (2026, 1), (2026, 2), (2026, 3)]
     casos = {"200101": [0] + [30] * 7, "200601": [900] + [10] * 4 + [0, 0, 1]}
     assert d.no_empiezan(semanas, casos) == {"departamentos": "0 de 3", "provincias": "1 de 5"}
+
+
+def test_cuantos_traerian_poco_en_enero_hecho_a_mano():
+    """Lima y Áncash traen 100 cada semana; Tacna, 9, y no se mira. Piura sube de 100 a 200 en la última de diciembre y baja a 155: un tercio son 50, con la
+    casilla que se tapa contada como 2, menos de la mitad de 200 y justo la mitad de 100. Sullana trae 40, 30 y 10: con la última no se mira, y con la de antes parece que faltan casos. Falla si se compara con
+    otra semana, si la parte se le quita a todos o si se cuenta a los que no se miran."""
+    semanas = [(2025, 49), (2025, 50), (2025, 51), (2025, 52), (2026, 1), (2026, 2), (2026, 3)]
+    casos = {"150101": [100] * 7, "020101": [100] * 7, "230101": [9] * 7, "200101": [7, 7, 60, 170, 145, 7, 7], "200601": [7, 7, 40, 30, 10, 7, 7]}
+    assert d.traen_poco(semanas, casos) == {
+        "seguidas": {"departamentos": {"entero": "0 de 3", "un tercio": "3 de 3", "un quinto": "3 de 3"},
+                     "provincias": {"entero": "0 de 3", "un tercio": "3 de 3", "un quinto": "3 de 3"}},
+        "con una sin leer": {"departamentos": {"entero": "0 de 3", "un tercio": "2 de 3", "un quinto": "3 de 3"},
+                             "provincias": {"entero": "1 de 4", "un tercio": "3 de 4", "un quinto": "4 de 4"}}}
 
 
 def test_cuantos_lugares_que_faltaban_se_seguirian_diciendo_hecho_a_mano():

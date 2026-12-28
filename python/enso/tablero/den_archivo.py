@@ -48,8 +48,11 @@ MUEVE = 0.3
 #: que se queda sin ninguno. Se dice hasta que vuelva a traer la mitad, doce semanas a lo más: lo guardado ya tampoco los trae.
 FALTA_DESDE, FALTA, VUELVE, VACIO_DESDE, FALTA_DIAS = 40, 0.25, 0.5, 10, 84
 #: En enero la tabla empieza de cero: falta el que no trae ningún caso si, al paso de las cuatro últimas semanas del año anterior, tocaban 20 o
-#: más. En los ocho cambios de año desde 2019 no le habría pasado a ningún departamento ni provincia.
+#: más. En los ocho cambios de año desde 2019 no le habría pasado a ningún departamento ni provincia. Al que trae algunos se le compara con los demás:
+#: ``_traen_poco``.
 FALTA_ENERO = 20
+#: Con cuántos casos por semana cuenta un departamento para saber cuánto cambiaron los demás. Con menos, un cambio dice poco.
+DEMAS_DESDE = 10
 #: Dos cortes dudosos dicen lo mismo si comparten siete de cada diez de sus 50 distritos con más casos. Desde 2018, una tabla con los nombres
 #: cambiados de dos formas comparte 67 de cada 100 o menos; la misma con 5 % más de casos, 75 o más.
 PRIMEROS, MISMOS = 50, 0.7
@@ -284,15 +287,19 @@ def _los_demas(m: Lectura, x: dict, anterior: Optional[dict], fuera: Iterable[st
         return 1.0
     viejo = _anio(anterior)
     ultimas = [s for s in map(int, list(x["semanas"])[-4:]) if s <= usables(x["anio"], viejo.semanas, viejo.corte)]
-    antes, ahora = _paso(viejo, x["anio"], ultimas), _paso(_leida(m), m.anio, range(1, usables(m.anio, len(m.pais), m.corte) + 1))
-    cambio = [ahora.get(d, 0.0) / n for d, n in antes.items() if d not in fuera and n * len(ultimas) >= FALTA_DESDE]
+    return _del_medio(_paso(viejo, x["anio"], ultimas), _paso(_leida(m), m.anio, range(1, usables(m.anio, len(m.pais), m.corte) + 1)), fuera)
+
+
+def _del_medio(antes: dict[str, float], ahora: dict[str, float], fuera: Collection[str]) -> float:
+    """Cuánto cambió el departamento del medio, sin contar los de ``fuera``; 1 si no hay con quién comparar."""
+    cambio = [ahora.get(d, 0.0) / n for d, n in antes.items() if len(d) == 2 and d not in fuera and n >= DEMAS_DESDE]
     return (median(cambio) if cambio else 0.0) or 1.0
 
 
 def _paso(a: Anio, anio: int, semanas: Collection[int]) -> dict[str, float]:
-    """Los casos por semana de cada departamento, con los que faltaban por llegar."""
+    """Los casos por semana de cada departamento y provincia, con los que faltaban por llegar."""
     cuantos = _cuantos(a.casos, semanas, lambda s: completa(dias((anio, s), a.corte)))
-    return {d: n / max(1, len(semanas)) for d, n in cuantos.items() if len(d) == 2}
+    return {c: n / max(1, len(semanas)) for c, n in cuantos.items()}
 
 
 def _sigue(m: Lectura, c: str, x: dict, demas: float = 1.0) -> bool:
@@ -316,16 +323,28 @@ def _en_enero(casos: dict, n: int, tenia: dict[str, float]) -> set[str]:
     return {c for c, promedio in tenia.items() if n * promedio >= FALTA_ENERO and not trae.get(c)}
 
 
-def _no_empiezan(m: Lectura, viejo: Optional[dict]) -> dict[str, dict]:
-    """Los que en las tres primeras semanas del año no traen ningún caso y terminaron el anterior con muchos: no hay corte del mismo año con qué verlo."""
+def _traen_poco(antes: dict[str, float], ahora: dict[str, float], fuera: Collection[str]) -> set[str]:
+    """Los que en la primera semana del año traen menos de la mitad de lo que tocaba, si tocaban 40 casos o más: lo de la última que se leyó del anterior,
+    multiplicado por lo que cambió desde entonces el departamento del medio de los demás. Mirando solo a ese lugar, con el brote creciendo un tercio de
+    sus casos pasa por todos. La primera semana dice más que el promedio de las que haya: es la que está más cerca de diciembre."""
+    tocan = {c: n * _del_medio(antes, ahora, {*fuera, c[:2]}) for c, n in antes.items()}
+    return {c for c, toca in tocan.items() if toca >= FALTA_DESDE and ahora.get(c, 0.0) < VUELVE * toca}
+
+
+def _no_empiezan(m: Lectura, viejo: Optional[dict], fuera: Collection[str] = ()) -> dict[str, dict]:
+    """Los que en las tres primeras semanas del año no traen ningún caso, o en la primera traen muy pocos, y terminaron el anterior con muchos: no hay corte
+    del mismo año con qué verlo. Una primera semana sin casos en todo el país no dice nada de un lugar."""
     n = usables(m.anio, len(m.pais), m.corte)
-    if not viejo or n >= POCAS:
+    if not viejo or not 0 < n < POCAS:
         return {}
     diciembre = _anio(viejo)
     ultima = usables(m.anio - 1, diciembre.semanas, diciembre.corte)
     cuatro = range(max(1, ultima - 3), ultima + 1)
     tenia = {c: x / len(cuatro) for c, x in _cuantos(diciembre.casos, cuatro).items()}
-    return {c: _traia(m, c, diciembre, m.anio - 1, cuatro) for c in _en_enero(m.casos, n, tenia)}
+    faltan_ = _en_enero(m.casos, n, tenia)
+    if not rara(_leida(m), 1):
+        faltan_ |= _traen_poco(_paso(diciembre, m.anio - 1, [ultima]), _paso(_leida(m), m.anio, [1]), {*fuera, *(c[:2] for c in faltan_)})
+    return {c: _traia(m, c, diciembre, m.anio - 1, cuatro) for c in faltan_}
 
 
 def _ultimo(cortes: dict, anio: int) -> tuple[Optional[str], dict[str, dict]]:
@@ -345,10 +364,12 @@ def ausentes(m: Lectura, cortes: dict, carpeta: Path) -> dict[str, dict]:
     """Los departamentos y provincias que dejaron de traer casos, y lo que traían. El aviso sale mientras no vuelvan: si solo se comparara con lo
     guardado, en la segunda corrida ya nadie lo notaría. Un departamento al que le falta algo, ahora o al terminar el año, no sirve para comparar."""
     este, anterior = (lee(carpeta / "casos" / f"{a}.json", None) for a in (m.anio, m.anio - 1))
-    dichos, nuevos = _faltaban(m, cortes), {**_no_empiezan(m, anterior), **_dejan(m, este)}
-    fuera = {c[:2] for c in (*dichos, *nuevos, *_ultimo(cortes, m.anio - 1)[1])}
-    ya = {c: x for c, x in dichos.items() if _sigue(m, c, x, _los_demas(m, x, anterior, fuera))}
-    return dict(sorted({**nuevos, **ya}.items()))
+    dichos, dejan = _faltaban(m, cortes), _dejan(m, este)
+    fuera = {c[:2] for c in (*dichos, *dejan, *_ultimo(cortes, m.anio - 1)[1])}
+    no_empiezan = _no_empiezan(m, anterior, fuera)
+    fuera |= {c[:2] for c in no_empiezan}
+    ya = {c: x for c, x in dichos.items() if c in no_empiezan or _sigue(m, c, x, _los_demas(m, x, anterior, fuera))}
+    return dict(sorted({**no_empiezan, **dejan, **ya}.items()))
 
 
 def _anotado(codigo: str, dia: str, hoy: date) -> date:

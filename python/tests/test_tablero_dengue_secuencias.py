@@ -25,7 +25,7 @@ PARTEN = {"150132": 900, "150110": 700, "150143": 500, "070101": 90, "070106": 1
           "110101": 60, "110201": 80, "200101": 420, "200601": 180, "200602": 90, "240101": 110, "240102": 40, "250101": 100}
 #: Lo que puede faltar: los departamentos, menos Ucayali, y Sullana, que es de Piura.
 NOMBRES = {"02": "Áncash", "07": "Callao", "11": "Ica", "13": "La Libertad", "15": "Lima", "20": "Piura", "24": "Tumbes", "2006": "Provincia de Sullana, Piura"}
-PARTES = {"entero": 1.0, "nada": 0.0, "un quinto": 0.2}
+PARTES = {"entero": 1.0, "nada": 0.0, "un quinto": 0.2, "un tercio": 0.33}
 
 
 class Mundo(NamedTuple):
@@ -74,12 +74,12 @@ def _corre(w: Mundo, corte: date, carpeta) -> Optional[dict[str, str]]:
     return {a["texto"].partition(":")[0]: a["texto"] for a in doc["avisos"] if "desde el corte del" in a["texto"]}
 
 
-def _cierra_2026(w: Mundo, carpeta) -> None:
+def _cierra_2026(w: Mundo, carpeta) -> bool:
     libros = {c: [_hubo(c, 2026, s, w.crece) for s in range(1, den_archivo.semanas_del(2026) + 1)] for c in PARTEN}
     try:
-        den_archivo.cierra(carpeta, 2026, w.hoy, libros)
+        return den_archivo.cierra(carpeta, 2026, w.hoy, libros)
     except FuenteCaida:
-        pass
+        return False
 
 
 def _desde(texto: str) -> date:
@@ -100,16 +100,19 @@ def _de_mas(w: Mundo, avisos: dict[str, str]) -> list[str]:
 
 class Memoria:
     """Lo que tendría que decir la lista, sin mirar cómo lo decide el programa: de cada lugar, qué parte de sus casos traía cuando estaba bien. Falta si baja
-    de la cuarta parte de eso, y vuelve con la mitad."""
+    de la cuarta parte de eso, o de la mitad de lo de diciembre en las tres primeras semanas del año, y vuelve con la mitad."""
 
     def __init__(self) -> None:
         self.dicho: dict[str, tuple[tuple[int, bool], str]] = {}  # lugar → de qué año era la lectura, si tenía una semana cerrada, y lo que se dice de él
         self.tenia: dict[str, tuple[float, float]] = {}  # lo que traía cada uno de los que faltan, mientras no vuelva: este año y al terminar el otro
         self.traia: dict[tuple[int, str], float] = {}  # de cada año, lo que traían los demás en la última lectura aceptada con una semana cerrada
+        self.diciembre: dict[str, float] = {}  # lo que trae cada lugar en la tabla de 2026 que quedó guardada, con la que se compara enero
         self.comprobados: dict[str, str] = {}  # lugar → la fecha con que alguien lo anotó, hasta que vuelve
 
     def exige(self, w: Mundo, corte: date, avisos: dict[str, str]) -> list[str]:
         cerradas, fallas = den_archivo.usables(w.anio, 52, corte), _de_mas(w, avisos)
+        if w.anio == 2026:
+            self.se_guarda(w)
         for lugar, nombre in NOMBRES.items():
             if len(lugar) == 2 or NOMBRES[lugar[:2]] not in avisos:  # si se dice el departamento, no se dice su provincia
                 mira = self._faltaba if lugar in self.tenia else self._se_dice if nombre in avisos else self._no_se_dice
@@ -138,25 +141,41 @@ class Memoria:
         (de, antes), self.dicho[d] = self.dicho[d], (cuando, texto)
         return f"{d} cambió de texto: {antes} / {texto}" if antes != texto and cuando == de and _dura(antes, corte) else None
 
-    def _se_dice(self, d: str, w: Mundo, _: date, texto: str, cerradas: int) -> Optional[str]:
+    def se_guarda(self, w: Mundo) -> None:
+        """Una tabla de 2026: la de un día, la de un corte viejo que la sala volvió a mostrar, o el año cerrado. Lo que falta sin que nadie lo note pasa a ser lo
+        que traía."""
+        self.diciembre = {d: w.parte(d) for d in NOMBRES}
+        self.traia.update({(2026, d): p for d, p in self.diciembre.items() if p >= den_archivo.FALTA * self.traia.get((2026, d), 1.0) and d not in self.tenia})
+        self.tenia = {d: (este, max(antes, self.diciembre[d])) for d, (este, antes) in self.tenia.items()}
+
+    def rotos(self, trae: dict[str, str]) -> list[str]:
+        """Los lugares a los que hoy les falta algo, y los que no estaban enteros en la tabla de 2026 que quedó guardada."""
+        return sorted({d for d, x in trae.items() if x != "entero"} | {d for d, p in self.diciembre.items() if p < 1 and len(d) == 2})
+
+    def _se_dice(self, d: str, w: Mundo, corte: date, texto: str, cerradas: int) -> Optional[str]:
         """Uno que no faltaba. Con el año recién empezado puede ser uno de 2026 del que todavía no se sabe si volvió; y si en enero llegó a medias sin que se
         notara, el programa puede compararlo con eso o con diciembre."""
         parte, antes = w.parte(d), self.traia.get((w.anio - 1, d), 1.0)
-        self.dicho[d], self.tenia[d] = ((w.anio, bool(cerradas)), texto), (self.traia.get((w.anio, d)) or antes, antes)
+        ya, limite = _desde(texto) < corte, self._limite(w, cerradas)  # uno que ya se había dicho falta hasta que vuelva la mitad
+        de_antes = ya and _desde(texto).year < w.anio or limite > den_archivo.FALTA and parte < limite * antes
+        este = antes if de_antes else self.traia.get((w.anio, d)) or antes
+        self.dicho[d], self.tenia[d] = ((w.anio, bool(cerradas)), texto), (este, antes)
         traia = max(self.tenia[d])
-        return f"{d} trae {parte:.0%}, traía {traia:.0%}, y se dice que falta" if cerradas and parte >= den_archivo.FALTA * traia else None
+        return f"{d} trae {parte:.0%}, traía {traia:.0%}, y se dice que falta" if cerradas and parte >= (den_archivo.VUELVE if ya else limite) * traia else None
 
     def _no_se_dice(self, d: str, w: Mundo, _: date, __: None, cerradas: int) -> Optional[str]:
         """De un lugar que ya traía menos de la mitad, y nadie lo notó, pueden quedar muy pocos casos para ver que perdió el resto."""
         if not cerradas:
             return None
-        parte, traia = w.parte(d), self.traia.get((w.anio, d)) or self._en_enero(d, w, cerradas)
-        self.traia[w.anio, d] = parte
-        return f"{d} trae {parte:.0%}, traía {traia:.0%}, y no se dice" if traia > 0.5 and parte < den_archivo.FALTA * traia else None
+        parte, antes = w.parte(d), self.diciembre[d] if self._limite(w, cerradas) > den_archivo.FALTA else 0.0
+        traia, self.traia[w.anio, d] = self.traia.get((w.anio, d)) or 0.0, parte
+        falta = parte < den_archivo.FALTA * traia if traia > 0.5 else parte < den_archivo.VUELVE * antes if antes > 0.5 else False
+        return f"{d} trae {parte:.0%}, traía {traia:.0%}, en 2026 {antes:.0%}, y no se dice" if falta else None
 
-    def _en_enero(self, d: str, w: Mundo, cerradas: int) -> float:
-        """Lo que traía al terminar 2026, si es del que se puede ver que falta: en las tres primeras semanas, el que no trae ninguno."""
-        return self.traia.get((2026, d), 1.0) if not w.parte(d) and w.anio == 2027 and cerradas <= 3 else 0.0
+    @staticmethod
+    def _limite(w: Mundo, cerradas: int) -> float:
+        """En las tres primeras semanas del año se compara también con diciembre, y basta con que falte más de la mitad."""
+        return den_archivo.VUELVE if w.anio == 2027 and cerradas <= 3 else den_archivo.FALTA
 
     def _deja(self, d: str, w: Mundo) -> None:
         """Volvió, o pasaron las doce semanas: desde ahí se compara con lo que trae."""
@@ -165,13 +184,19 @@ class Memoria:
         self.traia[w.anio, d] = w.parte(d)
 
 
+def _retrocede(azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> None:
+    """La sala muestra un corte viejo. Se rechaza, o es de 2026 y se acepta: no cambia nada de lo que se sabe del año en curso."""
+    otro = w.hoy - timedelta(days=azar.randint(2, 20))
+    if _corre(w._replace(anio=_del_anio(otro)), otro, carpeta) is not None and _del_anio(otro) < w.anio:
+        memoria.se_guarda(w)
+
+
 def _antes_de_leer(que: str, azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> list[str]:
     """Lo que pasa ese día antes de la lectura buena: el año se cierra, la sala muestra un corte viejo, o vuelve a la tabla entera de 2026."""
-    if que == "cierra" and w.hoy >= date(2027, 1, 18):
-        _cierra_2026(w, carpeta)
-    if que == "retrocede":  # se rechaza, o es de 2026 y se acepta: no cambia nada de lo que se sabe del año en curso
-        otro = w.hoy - timedelta(days=azar.randint(2, 20))
-        _corre(w._replace(anio=_del_anio(otro)), otro, carpeta)
+    if que == "cierra" and w.hoy >= date(2027, 1, 18) and _cierra_2026(w, carpeta):
+        memoria.se_guarda(w._replace(trae={}))
+    if que == "retrocede":
+        _retrocede(azar, w, carpeta, memoria)
     if que == "anio viejo" and w.anio == 2027 and not memoria.comprobados:  # si volvió un día en la tabla vieja, la marca puede valer o no
         viejo = w._replace(anio=2026, trae={})
         return memoria.exige(viejo, w.hoy, avisos) if (avisos := _corre(viejo, w.hoy, carpeta)) is not None else []
@@ -179,7 +204,8 @@ def _antes_de_leer(que: str, azar: random.Random, w: Mundo, carpeta, memoria: Me
 
 
 def _comprueba(azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> None:
-    """Alguien anota uno de los que se dicen, con la fecha que da el aviso. Las marcas viejas se quedan en el archivo. A Piura no: callaría también a Sullana, y ``Memoria`` no lo sigue."""
+    """Alguien anota uno de los que se dicen, con la fecha que da el aviso. Las marcas viejas se quedan en el archivo. A Piura no: callaría también a
+    Sullana, y ``Memoria`` no lo sigue."""
     if dichos := sorted(d for d in memoria.dicho if d != "20" and d not in memoria.comprobados):
         ruta, lugar = carpeta / "comprobados.json", azar.choice(dichos)
         marcas = json.loads(ruta.read_text()) if ruta.exists() else {}
@@ -188,10 +214,10 @@ def _comprueba(azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> None
         memoria.comprobados[lugar] = fecha
 
 
-def _cambia(azar: random.Random, faltan: list[str]) -> dict[str, str]:
-    """Otra parte de los casos de un lugar. Faltan tres a la vez, a lo más: en enero se compara con el departamento del medio, y si a la mitad de los demás les
-    falta algo que nadie notó, no hay con quién."""
-    return {azar.choice(sorted(faltan)): "entero"} if len(faltan) > 2 else {azar.choice(sorted(NOMBRES)): azar.choice(sorted(PARTES))}
+def _cambia(azar: random.Random, rotos: list[str]) -> dict[str, str]:
+    """Otra parte de los casos de un lugar. Son tres a la vez, a lo más, contando a los que no estaban enteros en diciembre: en enero se compara con el
+    departamento del medio, y si a la mitad de los demás les falta, o les faltaba, algo que nadie notó, no hay con quién."""
+    return {azar.choice(rotos): "entero"} if len(rotos) > 2 else {azar.choice(sorted(NOMBRES)): azar.choice(sorted(PARTES))}
 
 
 def _corte(azar: random.Random, hoy: date, mostraba: int) -> date:
@@ -205,7 +231,7 @@ def _un_dia(azar: random.Random, w: Mundo, carpeta, memoria: Memoria) -> tuple[M
     hoy, trae = w.hoy + timedelta(days=azar.randint(1, 4)), dict(w.trae)
     que = azar.choices(["igual", "cambia", "retrocede", "anio viejo", "cierra", "comprueba"], [5, 5, 2, 1, 1, 1])[0]
     if que == "cambia":
-        trae.update(_cambia(azar, [d for d, x in trae.items() if x != "entero"]))
+        trae.update(_cambia(azar, memoria.rotos(trae)))
     if que == "comprueba":
         _comprueba(azar, w, carpeta, memoria)
     corte = _corte(azar, hoy, w.anio)

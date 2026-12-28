@@ -271,7 +271,7 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 | `den-cambio-grande` | Tres cortes repitieron un cambio grande y se aceptó | Sí |
 | `den-total-baja` | Las semanas ya cerradas bajaron entre 3 y 20 %. Se usa, y se dice | No |
 | `den-salto` | Un distrito tiene 100 casos o más en una de las dos últimas semanas, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas doce semanas o en las cuatro últimas, con 100 o más de diferencia, o en las dos últimas, con 500 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 500 en todas. Puede ser una carga de casos atrasados. Cuántas veces avisará sin motivo no se sabe hasta tener meses de cortes: entre dos lecturas del CDC de diciembre, a ocho días, no avisó ninguna, pero los límites de 200 y 500 se eligieron con esas mismas dos lecturas, y el mayor aumento sin aviso fue de 492 | Sí |
-| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas o en las cuatro últimas, y son 100 o más, o en las dos últimas, y son 200 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 200 en todas. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó. También si un departamento o una provincia, con 40 casos o más en esas doce semanas, queda en menos de la cuarta parte; si un departamento tenía 10 o más en el año y ya no trae ninguno; o si, en las tres primeras semanas del año, no trae ninguno un lugar del que se esperaban 20 o más, al paso de las cuatro últimas del año anterior. Ese aviso sale hasta que el lugar traiga la mitad o más de lo que traía en esas mismas semanas el último corte que lo tenía completo, 84 días a lo más. Si cambió el año, se le pide la mitad del paso de sus cuatro últimas semanas, multiplicado por lo que cambió desde entonces el departamento del medio entre los demás; el aviso dice con qué se compara, o que todavía no hay una semana cerrada con que saberlo. No se dice de un lugar que alguien ya comprobó (`comprobados.json`), hasta que vuelva y falte otra vez | Sí |
+| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas o en las cuatro últimas, y son 100 o más, o en las dos últimas, y son 200 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 200 en todas. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó. También si un departamento o una provincia, con 40 casos o más en esas doce semanas, queda en menos de la cuarta parte; si un departamento tenía 10 o más en el año y ya no trae ninguno; o si, en las tres primeras semanas del año, no trae ninguno un lugar del que se esperaban 20 o más, al paso de las cuatro últimas del año anterior, o si en la primera trae menos de la mitad de los que se esperaban, y eran 40 o más: los de la última semana de diciembre que se leyó, multiplicados por lo que cambió desde entonces el departamento del medio entre los demás. Ese aviso sale hasta que el lugar traiga la mitad o más de lo que traía en esas mismas semanas el último corte que lo tenía completo, 84 días a lo más. Si cambió el año, se le pide la mitad del paso de sus cuatro últimas semanas, multiplicado por lo que cambió desde entonces el departamento del medio entre los demás; el aviso dice con qué se compara, o que todavía no hay una semana cerrada con que saberlo. No se dice de un lugar que alguien ya comprobó (`comprobados.json`), hasta que vuelva y falte otra vez | Sí |
 | `den-doble` | Todas las cifras de 5 casos o más de un departamento o una provincia son múltiplos de un mismo número, en ocho casillas o más. La sala se pide departamento por departamento, y uno solo puede venir contado varias veces. Las casillas de 1 a 4, que no se publican, no se miran: el aviso diría cuánto vale cada una. Desde 2018 no pasó nunca | Sí |
 | `den-semana-futura` | La fuente trae unos pocos casos, hasta el 1 %, en semanas que no habían empezado. No se cuentan | No |
 | `den-corte-repetido` | La sala cambió la fecha de su corte y sus casos son los mismos, distrito por distrito. La lista sigue con la fecha de antes: con la nueva daría por llegados los casos que faltan, y bajaría sin que nada haya cambiado | Tras 7 días |
@@ -301,11 +301,12 @@ el cambio dura semanas está en las pruebas, no aquí. Corre con las demás prue
 excepciones, si una excepción sobra, o si mueve más distritos de los que se aceptaron.
 
 Antes de estas comprobaciones, 164 de los 324 cambiaban la lista sin aviso: 144 eran un departamento o una provincia que falta o que cuenta doble.
-Quedan 23:
+Quedan 22:
 
-* **Dos son el mismo**: en enero la fuente numera las semanas corridas un lugar **y** le falta la última. Los números son creíbles y no hay con qué
-  compararlos: el país casi no cambia y en «más casos» cambian 4 o 5 de los 50 primeros, pero **de «puede empezar» sale la mitad de los distritos** (54 de
-  106 el 14 de enero, 28 de 51 el 28) y entran otros 27 y 26. Se vería comparándola a mano con otra fuente.
+* **Uno mueve muchos distritos**: el 14 de enero, la fuente numera las semanas corridas un lugar **y** le falta la última. Los números son creíbles y no hay
+  con qué compararlos: el país casi no cambia y en «más casos» cambian 4 o 5 de los 50 primeros, pero **de «puede empezar» sale la mitad de los distritos**
+  (54 de 106) y entran otros 27. Se vería comparándola a mano con otra fuente. El 28 de enero el mismo cambio ya no pasa callado, pero casi: salen tres avisos
+  de provincias a las que les faltan casos, y ninguno dice lo que de verdad pasa.
 * **21 son departamentos con pocos casos** que faltan (6) o cuentan doble (15): Ayacucho, Puno, Apurímac y Huancavelica, casi siempre en enero, y Madre de
   Dios, Pasco y Arequipa, que el 14 de enero cuentan doble sin que se note. Eso no se distingue de una semana tranquila o de una mala. En cada uno entran o
   salen de la lista tres distritos o menos. Siete de los 21 se veían mirando también las casillas de 1 a 4, y se dejaron de ver para no descubrirlas.
@@ -315,12 +316,13 @@ Eso es lo que se probó, no todo lo que puede pasar. Lo que se sabe que se ve a 
 
 | Pasa sin aviso | Diciembre | 14 de enero | 22 de enero | 28 de enero, sin leer desde diciembre |
 |---|---|---|---|---|
-| Un departamento que trae un quinto de sus casos | 5 de 23, 3 distritos | 8 de 23, 13 distritos | 3 de 23, 3 distritos | 7 de 23, 8 distritos |
-| Uno que trae un tercio | 5 de 23, 3 distritos | 12 de 23, **20 distritos** | 8 de 23, 11 distritos | 11 de 23, **24 distritos** |
+| Un departamento que trae un quinto de sus casos | 5 de 23, 3 distritos | 5 de 23, 5 distritos | 3 de 23, 3 distritos | 4 de 23, 2 distritos |
+| Uno que trae un tercio | 5 de 23, 3 distritos | 7 de 23, 6 distritos | 3 de 23, 3 distritos | 4 de 23, 2 distritos |
 | Uno que cuenta doble, menos en una casilla | 6 de 23, 7 distritos | 15 de 23, 12 distritos | 10 de 23, 12 distritos | 9 de 23, 8 distritos |
 
-Con un quinto solo pasan los que tienen pocos casos; en enero también Cajamarca, Cusco y Pasco. Un tercio no se nota en enero si el brote viene creciendo: los de esta semana pueden ser más de la mitad de los de hace dos. En la muestra pasa hasta
-con **Lima**, y es la que mueve a 20 y 24 distritos. Tampoco se nota si el departamento tiene pocos casos.
+Con un quinto solo pasan los que tienen pocos casos. Con un tercio pasan además Ica y Cusco el 14 de enero: ahí los casos crecieron casi el doble que en el
+departamento del medio, y un tercio de los suyos parece más de la mitad de lo que tocaba. **El que cuenta doble no se puede ver mejor en enero**: en esa misma lectura,
+sin que nada esté mal, tres departamentos traen entre 1,7 y 1,9 veces lo que tocaba.
 Tampoco se avisa de un distrito suelto que falta y tenía menos de 100 casos en las doce semanas, ni de uno de cualquier tamaño que falta desde el primer
 día del año.
 
@@ -346,8 +348,24 @@ semanas de 2018 a 2026 los mismos avisos de cada día, cuenta cuántas veces hab
   habría avisado sin motivo en 1 de 8 cambios de año; con la mitad, en 3. Nadie ha medido cuánto llega de verdad, y por eso avisa y no detiene la lista.
 * **Con `den-silencio` pasa lo mismo.** Si además la última semana del año no se alcanzó a leer, no habría salido en ninguno de los 21 departamentos con 100
   casos o más en un cambio de año. Con el 80 % de lo que se supone, en 3 de esos 21; con el 70 %, en 6; con la mitad, en 10.
-* **Que un lugar falte desde enero** no habría parecido nunca: 0 de 230 veces en los departamentos y 0 de 426 en las provincias, con una, dos o tres
+* **Que un lugar no traiga ningún caso desde enero** no habría parecido nunca: 0 de 230 veces en los departamentos y 0 de 426 en las provincias, con una, dos o tres
   semanas de cada año desde 2019.
+* **A quién le faltan casos en la primera semana del año.** Se compara con lo que traía la última de diciembre que se leyó, multiplicado por lo que cambió desde
+  entonces el departamento del medio entre los demás. En los ocho cambios de año desde 2019, de los que esperaban 40 casos o más:
+
+  | | Con la última semana de diciembre leída | Si no se alcanzó a leer, como se espera en 2027 |
+  |---|---|---|
+  | Departamentos que traen un tercio, y se nota | 41 de 48 | 37 de 48 |
+  | Que traen un quinto, y se nota | 46 de 48 | 45 de 48 |
+  | **Completos, y se dice que les faltan casos** | 1 de 48 | 5 de 48 |
+  | Provincias que traen un tercio, y se nota | 52 de 53 | 48 de 53 |
+  | Que traen un quinto, y se nota | 53 de 53 | 52 de 53 |
+  | **Completas, y se dice que les faltan casos** | 4 de 53 | 6 de 53 |
+
+  Son semanas que ya tenían todos sus casos. **Las de verdad llegan a medias, y no en todas partes igual**: en la lectura de muestra, puesta como la primera de enero,
+  La Libertad y Lambayeque traen el 60 y el 53 % de lo que tocaría, y la semana siguiente el 97 y el 84 %. Por eso el límite no puede ser más alto, y en esa primera lectura
+  salen sin motivo dos provincias, Lambayeque y Ucayali (Loreto), que a la semana ya no salen. Un aviso sin motivo se va cuando el lugar trae la mitad de lo que se espera; si sus
+  casos de verdad bajaron, sigue hasta 84 días o hasta que alguien lo anote.
 * `den-doble` no habría salido en ninguna de 6 083 tablas de un departamento ni de 14 727 de una provincia con ocho casillas o más de 5 casos.
 * **Cuándo se da por vuelto un lugar que faltaba**, la mitad: en el mismo año no se midió, porque harían falta meses de cortes guardados, y hay uno. Al
   cambiar el año ya no están esas semanas, y se le pide la mitad de lo que traía por semana en las cuatro últimas, **multiplicado por lo que cambiaron los
