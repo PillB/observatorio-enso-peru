@@ -157,6 +157,13 @@ test('un corte que ya ocurre va en «Crisis activa» aunque no sea rojo', () => 
   }
 });
 
+test('con muchos imprevistos en rojo, la cinta no pierde el programado de más de 8 horas', () => {
+  const lima = Array.from({ length: 6 }, (_, k) => ({ ...ATE, id: `corte-imprevisto:9${k}`, datosHasta: '2026-12-27T20:00:00Z' }));
+  const ayer = { ...LARGO, datosHasta: '2026-12-26T14:00:00Z' };
+  const cinta = alertasRojas(afuera(docs(cuenta('PE', 7), imprevistos('PE', 6), imprevistos('15', 6, 'Lima'), ...lima, ayer), AHORA));
+  assert.equal(cinta[0].texto, '6 cortes imprevistos en rojo: Lima 6; cortes programados de más de 8 horas en Cusco');
+});
+
 test('un imprevisto en verde o sin densidad sigue en «Crisis activa», sin ponerle un color que no tiene', () => {
   const sinDensidad = { rango: null, texto: '5 horas seguidas', escala: 'equipo', original: 'sin densidad' };
   for (const n of [nivel('verde'), sinDensidad]) {

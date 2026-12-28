@@ -179,13 +179,16 @@ function combustible(lista, sueltos) {
   return { chip: 'conteo', palabra: 'Conteo', texto: `El MINEM no declaró emergencias de suministro nuevas${siguen}`, hora: cuenta.datosHasta, calma: true };
 }
 
+/** El lugar de una emergencia. Si su norma no lo dice, tampoco se dice que sea todo el Perú. */
+const dondeRige = (i) => (i.nombre.includes('(lugar no precisado)') ? 'lugar no precisado' : i.ambito.nombre);
+
 /** Las emergencias de suministro abiertas en el último mes, una por producto: dos a la vez se nombran las dos. */
 function emergencias(lista) {
   const abiertas = eventosDe(lista, 'emergencia-suministro'), lugaresDe = new Map();
   if (!abiertas.length) return null;
   for (const i of abiertas) {
     const producto = i.nombre.match(/^Suministro de (.+?) en emergencia/)?.[1] || 'combustible';
-    lugaresDe.set(producto, (lugaresDe.get(producto) || new Set()).add(i.ambito.nombre));
+    lugaresDe.set(producto, (lugaresDe.get(producto) || new Set()).add(dondeRige(i)));
   }
   const l = [...lugaresDe].map(([producto, donde]) => [producto, [...donde]]);
   const texto = l.length === 1 ? `Suministro de ${l[0][0]} en emergencia: ${enumera(l[0][1], 3)}`
@@ -286,7 +289,7 @@ function dondeImprevistos(lista, imprevistos) {
 }
 
 /** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo; en verde o
- * sin densidad, ninguno, y sigue en «Crisis activa») y el programado cuenta si pasa de 8 horas seguidas. ``cinta`` es solo lo rojo. */
+ * sin densidad, ninguno, y sigue en «Crisis activa») y el programado cuenta si pasa de 8 horas seguidas. ``cinta`` son solo los programados en rojo. */
 function porCortes(lista) {
   const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
@@ -294,7 +297,7 @@ function porCortes(lista) {
   const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
   const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
   if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), cinta: deLargos, hora: largos[0].datosHasta, propio: true };
-  return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
+  return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), cinta: deLargos, hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
 
 function rojoPropio(id, lista) {
@@ -354,7 +357,7 @@ const ANTES = { tramo: { que: 'vías cerradas', conteo: 'vias', dias: Infinity }
 function deAntes(sueltos, ahora) {
   const cerradas = sueltos.filter((i) => ANTES[i.familia] && i.estado === 'atrasado' && horasDesde(i.datosHasta, ahora) <= ANTES[i.familia].dias * 24).sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
   if (!cerradas.length) return null;
-  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: ${ANTES[cerradas[0].familia].que} en ${enumera([...new Set(cerradas.map((i) => i.ambito.nombre))])}`, hora: sueltos.find((i) => i.familia === ANTES[cerradas[0].familia].conteo)?.datosHasta ?? null, estaba: 3, ocurre: true };
+  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: ${ANTES[cerradas[0].familia].que} en ${enumera([...new Set(cerradas.map(dondeRige))])}`, hora: sueltos.find((i) => i.familia === ANTES[cerradas[0].familia].conteo)?.datosHasta ?? null, estaba: 3, ocurre: true };
 }
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
@@ -471,7 +474,7 @@ function resumenPropio(f) {
   if (r?.chip !== 'r3') return [];
   if (!r.de) return [{ tema: f.id, titulo: f.titulo, ...propioDe(f.lista.find((i) => vivo(i) && esRojoPropio(i))), texto: soloRojo(r), hora: r.hora }];
   const enRojo = cortesEnRojo(f);
-  if (enRojo) return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: enRojo, hora: r.hora }];
+  if (enRojo) return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: juntas(enRojo, r.cinta), hora: r.hora }];
   const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
   const uno = r.de.valor === 1;
   const que = f.id === 'agua' ? (uno ? 'corte imprevisto en curso' : 'cortes imprevistos en curso') : (uno ? 'vía nacional interrumpida' : 'vías nacionales interrumpidas');

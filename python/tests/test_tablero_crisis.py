@@ -49,6 +49,15 @@ def test_una_declaratoria_de_un_solo_combustible_se_muestra(producto, nombre):
     assert fila["nombre"].startswith(f"Suministro de {nombre} en emergencia") and fila["ambito"]["nombre"] == "Loreto"
 
 
+@pytest.mark.parametrize("donde, lugar, avisa", [
+    ("en Iquitos", "Loreto", False), ("de la Concesión Norte", "Perú", True), ("a nivel nacional", "Perú", False), ("en Piura", "Piura", False)])
+def test_una_emergencia_de_lugar_desconocido_no_se_da_por_nacional(donde, lugar, avisa):
+    normas, ahora = [_norma(18, f"Declarar en emergencia el suministro de gas natural {donde}")], desde_iso("2026-12-20T00:00:00Z")
+    (fila,) = ext_minem._filas(ext_minem.abiertas(normas, ahora)[0], ahora, None)
+    assert fila["ambito"]["nombre"] == lugar and ("(lugar no precisado)" in fila["nombre"]) is avisa
+    assert bool(ext_minem.avisos(normas, ahora)) is avisa
+
+
 DECLARA = "Declarar en emergencia el suministro de GLP en Piura"
 TERMINA = "Disponer la terminación de la declaratoria de emergencia del suministro de GLP en Piura"
 

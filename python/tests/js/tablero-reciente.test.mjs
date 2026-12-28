@@ -387,6 +387,11 @@ test('un hecho a mano en un lugar que la fila ya nombra por otro motivo se dice 
   assert.match(f.texto, /emergencia: Arequipa y Tacna; además, Grifos sin gasolina, Arequipa$/);
 });
 
+test('una emergencia cuya norma no dice el lugar no se da por nacional', () => {
+  const sin = { ...gas('PE', 'Perú', '2026-12-24T05:00:00Z'), ambito: PE, nombre: 'Suministro de gas natural en emergencia, 041 (lugar no precisado)' };
+  assert.equal(fila(docs(declaratorias(1), sin), 'combustible').texto, 'Suministro de gas natural en emergencia: lugar no precisado');
+});
+
 test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {
   const d = conMano(docs(), aMano('transporte', 'Puente caído'), aMano('salud', 'Hospital inundado'), aMano('agua', 'Corte por falta de petróleo en la bomba'));
   assert.deepEqual(['combustible', 'medicinas'].map((id) => fila(d, id).lista.length), [0, 0]);
