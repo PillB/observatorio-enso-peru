@@ -289,12 +289,13 @@ suscripción anterior dice que no tiene nada que borrar y manda a usar el del ú
 | --- | --- | --- |
 | `enabled: true` | Abierto | No |
 | `enabled: false` (falta algo en este despliegue) | Cerrado: «La suscripción por correo está apagada por ahora», con el canal Atom y WhatsApp | No |
-| 404, o una copia del sitio sin backend (por ejemplo, GitHub Pages) | Cerrado: «La suscripción funciona en el sitio publicado», con el canal Atom y WhatsApp | No |
-| Sin respuesta en 20 segundos, un error o una página que no es del servicio | Abierto, y dice que el servicio no contestó: «Suscribirme» es el nuevo intento y lo escrito no se borra | Al volver a entrar a la pestaña |
+| Una copia del sitio sin backend (por ejemplo, GitHub Pages): no se pregunta | Cerrado: «La suscripción funciona en el sitio publicado», con el canal Atom y WhatsApp | No |
+| Sin respuesta en 20 segundos, un error o una página que no es del servicio, también con 404 (el sitio publicado la da si Cloudflare no atiende la API) | Abierto, y dice que el servicio no contestó: «Suscribirme» es el nuevo intento y lo escrito no se borra | Al volver a entrar a la pestaña |
 
 La hoja del Boletín no espera esa respuesta. Mientras no se sabe por dónde sale el correo de confirmación, «Sus datos» dice
 que puede ser Resend. Los enlaces del correo siguen la misma regla: solo el servicio puede decir que algo se hizo o que no
-hay suscripción. Si no contesta, la página lo dice y deja intentar otra vez, también cuando no cargan las preferencias.
+hay suscripción. Si no contesta, la página lo dice y deja intentar otra vez, también cuando no cargan las preferencias. El
+panel del enlace no espera los datos del Boletín: quien viene a darse de baja puede hacerlo aunque la hoja no cargue.
 
 ### «No se pudo mandar el correo de confirmación»
 

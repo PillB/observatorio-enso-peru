@@ -412,8 +412,9 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def backend(request):
+    """Uno por prueba: el servicio acepta cinco suscripciones al día por conexión, y aquí todas salen de la misma."""
     d = request.config.getoption("--site-dir")
     if not d:
         pytest.skip("requiere --site-dir")
@@ -511,7 +512,7 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
         expect(erase).to_be_enabled()
         pg.route("**/api/boletin/baja", held.append)
         for answer, tells in (({"status": 500, "body": '{"ok":false,"error":"Error del servidor."}'}, "Error del servidor."),
-                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "No se pudo"), *CAIDAS):
+                              ({"status": 200, "body": "<p>Aviso de otro programa</p>"}, "no se sabe si el pedido se hizo"), *CAIDAS):
             erase.click()
             expect(save).to_be_disabled()
             expect(erase).to_be_disabled()
@@ -528,7 +529,7 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
 # Lo que llega cuando el servicio no contesta o está apagado (sus palabras de verdad, functions/_lib/boletin-subs.js):
 # qué se contesta y qué tiene que leer la persona.
 CAIDAS = [({"status": 502, "body": "<p>Bad gateway</p>"}, "no contestó"),
-          ({"status": 404, "body": "<p>Página no encontrada</p>"}, "no está en esta copia del sitio"),
+          ({"status": 404, "body": "<p>Página no encontrada</p>"}, "no hay servicio de suscripción en esta dirección"),
           ({"status": 503, "body": '{"ok":false,"error":"La suscripción por correo todavía no está habilitada."}'}, "no funciona en este momento")]
 
 
@@ -563,6 +564,32 @@ def test_preferences_that_did_not_load_are_asked_again_and_the_person_can_leave(
         expect(said).to_contain_text("No se encontró una suscripción activa")
         expect(go).to_be_disabled()
         assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_a_confirm_link_never_says_done_when_the_service_fails(backend, browser):
+    """«Confirmar» con el servicio caído no dice que quedó confirmada, y el mismo enlace sirve después."""
+    ctx = _ctx(browser, base_url=backend)
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true;")
+    try:
+        pg, mail = _page(ctx), "ines@example.pe"
+        said = pg.request.post(f"{backend}api/boletin/suscribir", headers={"Origin": backend.rstrip("/")}, data={"email": mail, "acepto": True, "ms": 4000})
+        assert said.status == 202, said.text()
+        go, told, held = pg.locator("#bol-token-go"), pg.locator("#bol-token-st"), []
+        pg.route("**/api/boletin/confirmar", held.append)
+        pg.goto(re.search(r"https?://[^\"'<> ]*confirmar=[A-Za-z0-9_-]+", _mails(pg, backend, mail)[-1]["html"]).group(0))
+        for answer, tells in CAIDAS:
+            go.click()
+            _take(pg, held).fulfill(**answer)
+            expect(told).to_contain_text(tells)
+            expect(told).not_to_contain_text(re.compile("confirmada|habilitada"))
+            expect(go).to_be_enabled()
+        assert mail not in _listed(pg, backend)
+        go.click()
+        _take(pg, held).continue_()
+        expect(told).to_contain_text("Suscripción confirmada")
+        assert mail in _listed(pg, backend)
     finally:
         ctx.close()
 

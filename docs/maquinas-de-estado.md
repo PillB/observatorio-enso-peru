@@ -449,8 +449,8 @@ En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlac
 quedan, porque se pueden volver a cambiar. Antes de «listo», las preferencias se piden (`askPrefs`): pidiendo → listo · no
 hay suscripción (solo un 404 del propio servicio) · no contestó → «Reintentar» → pidiendo.
 
-El formulario (`subState`, `showSub`) tiene cuatro: abierta · apagada (`enabled: false`) · sin servicio (404, GitHub Pages,
-local) · sin respuesta. Las tres primeras se guardan toda la visita. «Sin respuesta» no cierra el formulario ni se guarda: se
+El formulario (`subState`, `showSub`) tiene cuatro: abierta · apagada (`enabled: false`) · sin servicio (GitHub Pages, local) ·
+sin respuesta (también un 404 que no es del servicio). Las tres primeras se guardan toda la visita. «Sin respuesta» no cierra el formulario ni se guarda: se
 vuelve a preguntar al entrar otra vez, y «Suscribirme» no espera a saberlo. Antes era un solo «no», y un corte de un segundo lo
 dejaba apagado hasta recargar (la misma causa de E5).
 

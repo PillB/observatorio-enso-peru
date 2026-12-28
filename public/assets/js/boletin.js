@@ -19,6 +19,7 @@
 import { html, raw, safeUrl, $, $$, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { corta, joinEs } from './lib/lista.js';
+import { DEP_NAMES } from './lib/departamentos.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
 
@@ -442,6 +443,7 @@ function subForm(doc) {
   return html`<form id="bol-sub" class="bol-sub" novalidate data-t0="${Date.now()}">
     <h3 id="bol-sub-h">Recibir el boletín por correo</h3>
     <p class="small">Gratis. Le mandamos un correo para confirmar (doble confirmación): sin ese clic no recibe nada. Cada correo trae un enlace para darse de baja con un clic.</p>
+    <div id="bol-sub-note" role="status" tabindex="-1"></div>
     <label class="bol-field"><span>Correo electrónico</span><input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="nombre@ejemplo.pe"></label>
     <fieldset class="bol-freq"><legend>¿Cuándo quiere recibirlo?</legend>${FREQ.map(([v, l, t], i) => html`<label><input type="radio" name="frecuencia" value="${v}" ${i === 0 ? 'checked' : ''}><span><strong>${l}</strong><br><span class="small muted">${t}</span></span></label>`)}</fieldset>
     <details class="bol-deps"><summary>Solo me interesan algunos departamentos (opcional)</summary><p class="small muted">Sin marcar ninguno, recibe los cambios de todo el país. Los cambios del ENFEN llegan siempre.</p>
@@ -473,26 +475,30 @@ function deliveryCard(doc) {
 
 // ------------------------------------------------------------------------------------- confirmación, baja, prefs
 const API = 'api/boletin/';
-const NO_ANSWER = 'No se pudo: el servicio de suscripción no contestó. Inténtelo de nuevo en un momento.';
+/** Sin respuesta no se sabe si un pedido (``body``) se hizo: decir «no se pudo» era falso cuando solo se perdió la respuesta. */
+const noAnswer = (body) => `El servicio de suscripción no contestó${body ? ' y no se sabe si el pedido se hizo' : ''}. Inténtelo de nuevo en un momento.`;
 /** Un pedido al servicio de suscripción. Lo que contesta otro (una página de aviso, un proxy, el 404 del sitio) no dice
- * nada de la suscripción: ni un 200 ajeno es «hecho», ni un 404 ajeno es «no existe». ``absent``: en esta copia del
- * sitio no hay servicio. Sin respuesta en ``ms``, se deja de esperar (un teléfono de antes de 2022 espera lo que tarde). */
+ * nada de la suscripción: ni un 200 ajeno es «hecho», ni un 404 ajeno es «no existe» (``absent``: ahora no hay servicio en
+ * esta dirección). Sin respuesta en ``ms``, se deja de esperar (un teléfono de antes de 2022 espera lo que tarde). */
 async function api(path, body, ms = 20000) {
   let r, j;
   try {
     r = await fetch(API + path, { signal: AbortSignal.timeout?.(ms), ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }) });
     j = await r.json().catch(() => null);
   } catch (e) {
-    return { ok: false, status: 0, error: e.name === 'TimeoutError' ? NO_ANSWER : 'No hay conexión con el servidor. Inténtelo de nuevo en un momento.' };
+    return { ok: false, status: 0, error: e.name === 'TimeoutError' ? noAnswer(body) : 'No hay conexión con el servidor. Inténtelo de nuevo en un momento.' };
   }
-  if (typeof j?.ok === 'boolean') return { error: NO_ANSWER, ...j, status: r.status, ok: r.ok && j.ok };
+  if (typeof j?.ok === 'boolean') return { error: noAnswer(body), ...j, status: r.status, ok: r.ok && j.ok };
   const absent = [404, 405].includes(r.status);
-  return { ok: false, status: r.status, absent, error: absent ? 'El servicio de suscripción no está en esta copia del sitio. Use el sitio publicado o inténtelo más tarde.' : NO_ANSWER };
+  return { ok: false, status: r.status, absent, error: absent ? 'Ahora no hay servicio de suscripción en esta dirección. Inténtelo más tarde.' : noAnswer(body) };
 }
 
 /** Por qué no sirvió el enlace de un correo. Apagado, el servicio contesta a quien quiere suscribirse («todavía no está
  * habilitada»); a quien ya recibe el boletín y quiere darse de baja, eso le diría que no se puede. */
 const whyNot = (r) => (r.status === 503 ? 'El servicio de suscripción no funciona en este momento. Inténtelo de nuevo más tarde.' : r.error);
+
+/** Apagar un botón mientras se pide le quita el foco, y el teclado quedaba en ninguna parte: si nadie lo movió, vuelve a ``el``. */
+const giveBack = (had, el) => { if (had && document.activeElement === document.body) el?.focus({ preventScroll: true }); };
 
 /** El panel de un enlace del correo: confirmar, darse de baja o cambiar preferencias. Siempre con un botón: los
  * filtros de correo abren los enlaces solos y un GET no puede confirmar ni dar de baja a nadie. */
@@ -526,6 +532,7 @@ function dropToken(kind) {
 function wireErase({ token, go, st, body }) {
   const del = $('#bol-token-del', body);
   del.addEventListener('click', async () => {
+    const had = document.activeElement === del;
     del.disabled = go.disabled = true;
     st.textContent = 'Un momento…';
     const r = await api('baja', { t: token });
@@ -533,6 +540,7 @@ function wireErase({ token, go, st, body }) {
       dropToken('preferencias');
       body.innerHTML = '';
     } else del.disabled = go.disabled = false;
+    giveBack(had, del);
     st.textContent = r.ok ? 'Listo: se borró su correo de la lista. No recibirá más boletines.' : whyNot(r);
   });
 }
@@ -554,10 +562,10 @@ function watchPrefs({ st, body }) {
 
 /** Las preferencias de este enlace, o null si el servicio dice que no hay una suscripción activa. Cualquier otra falla se
  * puede reintentar con el mismo botón: un corte de un momento decía «No se encontró la suscripción» y dejaba a la persona
- * sin forma de cambiar nada ni de darse de baja. */
+ * sin forma de cambiar nada ni de darse de baja. ``had``: la persona estaba en «Reintentar». */
 async function askPrefs({ token, go, st }) {
   const label = go.textContent;
-  for (;;) {
+  for (let had = false; ;) {
     go.disabled = true;
     st.textContent = 'Un momento…';
     const r = await api(`preferencias?t=${encodeURIComponent(token)}`);
@@ -565,12 +573,14 @@ async function askPrefs({ token, go, st }) {
     st.textContent = r.ok ? '' : whyNot(r);
     go.textContent = again ? 'Reintentar' : label;
     go.disabled = !r.ok && !again;
-    if (!again) return r.ok ? r : null;
+    if (!again) return r.ok ? { ...r, had } : null;
+    giveBack(had, go);
     await new Promise((res) => { go.addEventListener('click', res, { once: true }); });
+    had = document.activeElement === go;
   }
 }
 
-async function wireToken(kind, token, doc) {
+async function wireToken(kind, token) {
   const go = $('#bol-token-go');
   const st = $('#bol-token-st');
   const body = $('#bol-token-body');
@@ -580,15 +590,17 @@ async function wireToken(kind, token, doc) {
   if (kind === 'preferencias') {
     const prefs = await askPrefs({ token, go, st });
     if (!prefs) return;
-    const deps = doc.segments.slice().sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    const deps = Object.entries(DEP_NAMES).sort(([, a], [, b]) => a.localeCompare(b, 'es'));
     body.innerHTML = String(html`<p class="small">Correo: <strong>${prefs.email}</strong> · suscrito desde ${F.fmtDate(prefs.since)}</p>
       <fieldset class="bol-freq"><legend>¿Cuándo?</legend>${FREQ.map(([v, l]) => html`<label><input type="radio" name="frecuencia" value="${v}" ${prefs.frecuencia === v ? 'checked' : ''}> ${l}</label>`)}</fieldset>
-      <fieldset class="bol-deps-grid"><legend>Departamentos (ninguno = todo el país)</legend>${deps.map((s) => html`<label><input type="checkbox" name="deps" value="${s.code}" ${(prefs.deps || []).includes(s.code) ? 'checked' : ''}> ${s.name}</label>`)}</fieldset>
+      <fieldset class="bol-deps-grid"><legend>Departamentos (ninguno = todo el país)</legend>${deps.map(([code, name]) => html`<label><input type="checkbox" name="deps" value="${code}" ${(prefs.deps || []).includes(code) ? 'checked' : ''}> ${name}</label>`)}</fieldset>
       <p class="small"><button type="button" class="linkish" id="bol-token-del">Borrar mis datos y darme de baja</button></p>`);
+    giveBack(prefs.had, $('input:checked', body));
     wireErase({ token, go, st, body });
     saved = watchPrefs({ st, body });
   }
   go.addEventListener('click', async () => {
+    const had = document.activeElement === go;
     go.disabled = true;
     st.textContent = 'Un momento…';
     const erase = $$('#bol-token-del', body);
@@ -598,8 +610,20 @@ async function wireToken(kind, token, doc) {
     if (r.ok && kind !== 'preferencias') dropToken(kind);
     st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: saved?.(mine) })[kind] : whyNot(r);
     go.disabled = r.ok && kind !== 'preferencias';
+    giveBack(had, go);
     erase.forEach((b) => { b.disabled = false; });
   });
+}
+
+/** El enlace de un correo se atiende antes que la hoja y aparte de ella: si no llegaban los datos del Boletín, quien venía a
+ * darse de baja no tenía ni el botón. Devuelve si había un enlace. */
+function openLink(q) {
+  const kind = ['confirmar', 'baja', 'preferencias'].find((k) => q.get(k));
+  if (!kind) return false;
+  $('#bol-link').innerHTML = String(tokenPanel(kind));
+  wireToken(kind, q.get(kind));
+  $('#bol-token').scrollIntoView({ block: 'start' });
+  return true;
 }
 
 /** Diagnóstico para quien administra (#/boletin?diagnostico): huellas de los secretos y prueba del webhook de n8n. */
@@ -661,18 +685,25 @@ const SHUT = {
   apagada: 'La suscripción por correo está apagada por ahora. Mientras tanto,',
 };
 
+const NO_STATE = 'El servicio de suscripción no contestó. Llene el formulario y pulse «Suscribirme» para intentar de nuevo: lo que escriba no se borra.';
+
 /** Cierra el formulario solo si se sabe que aquí no hay suscripción. Si el servicio no contestó, se dice y queda abierto:
- * «Suscribirme» es el nuevo intento, y lo escrito no se pierde. */
+ * «Suscribirme» es el nuevo intento, y lo escrito no se pierde. Llega tarde, quizá con la persona ya escribiendo: el aviso va
+ * arriba del formulario, donde se ve antes de llenarlo, o junto al botón si ya está en él, para no moverle el campo. */
 function showSub(f, st, state) {
+  const note = $('#bol-sub-note'), here = f.contains(document.activeElement);
   if (state === 'sin-respuesta') {
-    // Quien ya pulsó «Suscribirme» tiene ahí la respuesta a su pedido, que vale más que esta.
-    if (!st.textContent) st.textContent = 'El servicio de suscripción no contestó. Llene el formulario y pulse «Suscribirme» para intentar de nuevo: lo que escriba no se borra.';
+    if (st.textContent) return; // la respuesta a su pedido vale más que esta
+    if (here) st.textContent = NO_STATE;
+    else note.innerHTML = String(html`<p class="notice notice-info small">${raw(ICON.info)}<span>${NO_STATE}</span></p>`);
     return;
   }
   $('#bol-via').textContent = MAIL_VIA === 'resend' ? ' El correo para confirmar sale por Resend, otra empresa de Estados Unidos.' : '';
   if (!SHUT[state]) return;
-  $('p', f).insertAdjacentHTML('afterend', String(html`<p class="notice notice-info small">${raw(ICON.info)}<span>${SHUT[state]} puede usar el <a href="data/boletin.xml">canal Atom</a> o compartir por WhatsApp.</span></p>`));
+  note.innerHTML = String(html`<p class="notice notice-info small">${raw(ICON.info)}<span>${SHUT[state]} puede usar el <a href="data/boletin.xml">canal Atom</a> o compartir por WhatsApp.</span></p>`);
+  f.dataset.shut = '1';
   $$('input, button[type="submit"]', f).forEach((i) => { i.disabled = true; });
+  if (here) note.focus();
 }
 
 async function wireSub() {
@@ -683,16 +714,19 @@ async function wireSub() {
     const email = f.email.value.trim();
     if (!/^[^@\s<>"]+@[^@\s<>"]+\.[A-Za-z]{2,}$/.test(email) || email.length > 254) { st.textContent = 'Revise el correo: debe tener la forma nombre@dominio.pe.'; f.email.focus(); return; }
     if (!f.acepto.checked) { st.textContent = 'Para suscribirse, marque la casilla de aceptación.'; f.acepto.focus(); return; }
-    const btn = $('button[type="submit"]', f);
+    const btn = $('button[type="submit"]', f), had = document.activeElement === btn;
     btn.disabled = true;
     st.textContent = 'Enviando…';
     const r = await api('suscribir', {
       email, frecuencia: $('input[name="frecuencia"]:checked', f)?.value || 'todo', deps: $$('input[name="deps"]:checked', f).map((i) => i.value),
       acepto: true, aviso: 'v2', sitio_web: f.sitio_web.value, ms: Date.now() - Number(f.dataset.t0 || Date.now()),
     });
-    btn.disabled = false;
+    btn.disabled = Boolean(f.dataset.shut);
+    giveBack(had, btn);
     st.textContent = r.ok ? `Listo. Revise ${email} en unos minutos (y la carpeta de spam): ahí le llega un correo con el paso que sigue. Si lo pide varias veces, salen como máximo tres al día.` : r.error;
-    if (r.ok) f.reset();
+    if (!r.ok) return;
+    f.reset();
+    if (!f.dataset.shut) $('#bol-sub-note').textContent = ''; // «no contestó» ya no es cierto
   });
   const state = await subState();
   if (f.isConnected) showSub(f, st, state);
@@ -716,13 +750,14 @@ function shareLink(doc) {
 let SUB = null;
 let MAIL_VIA = '';
 /** ¿Se puede suscribir alguien aquí? «abierta»; «apagada», si a este despliegue le falta algo; «sin-servicio», en una copia
- * del sitio sin su API (GitHub Pages, local), o «sin-respuesta». Solo esta última se vuelve a preguntar, una vez por
- * entrada al Boletín: un corte de un segundo apagaba el formulario toda la visita y le echaba la culpa a la copia. */
+ * del sitio que no lo tiene (GitHub Pages, local), o «sin-respuesta», también si contesta otro con un 404: el sitio publicado
+ * lo da cuando Cloudflare no atiende la API. Solo esta última se vuelve a preguntar, una vez por entrada al Boletín: un corte
+ * de un segundo apagaba el formulario toda la visita y le echaba la culpa a la copia. */
 export async function subState() {
   if (SUB) return SUB;
   if (!hasBackend()) return (SUB = 'sin-servicio');
   const r = await api('estado');
-  if (!r.ok) return r.absent ? (SUB = 'sin-servicio') : 'sin-respuesta';
+  if (!r.ok) return 'sin-respuesta';
   MAIL_VIA = r.via || '';
   return (SUB = r.enabled ? 'abierta' : 'apagada');
 }
@@ -747,11 +782,13 @@ export const boletinView = {
           <a class="btn ghost" href="data/boletin.xml">Canal Atom</a></div></details>
         <span class="small muted" id="bol-st" role="status" aria-live="polite"></span>
       </div></div>
-      <div id="bol-root" data-tour-id="boletin"><div class="skeleton"></div></div>`;
+      <div id="bol-link" class="no-print"></div><div id="bol-root" data-tour-id="boletin"><div class="skeleton"></div></div>`;
   },
   async after(load) {
     OWNER = routeOwner('boletin');
     const root = $('#bol-root');
+    const q = params();
+    const linked = openLink(q);
     const edition = await load('boletin.json');
     if (!root.isConnected) return;
     if (!edition || !Array.isArray(edition.segments)) {
@@ -759,7 +796,6 @@ export const boletinView = {
       $$('.bol-actions a, .bol-actions button, .bol-actions details').forEach((b) => { b.hidden = true; });
       return;
     }
-    const q = params();
     const [geo] = await Promise.all([
       fetch('assets/peru-map.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
       abReady(),
@@ -771,7 +807,6 @@ export const boletinView = {
     const codes = new Set(doc.segments.map((s) => s.code));
     const variant = VARIANTS.some(([v]) => v === exp.variant) ? exp.variant : 'mapa';
     const st = { variant, sel: codes.has(q.get('dep')) ? q.get('dep') : '', all: false, level: null };
-    const tokenKind = ['confirmar', 'baja', 'preferencias'].find((k) => q.get(k));
     let viewed = false;
     /** Foco antes de redibujar: el mismo control vuelve a tenerlo (el teclado no se pierde al elegir). */
     const focusKey = () => {
@@ -847,14 +882,14 @@ export const boletinView = {
     });
     // La analítica de «pasó el cursor» cuenta solo el mapa o el mosaico, no la tabla ni las tarjetas.
     root.addEventListener('mouseover', (ev) => { if (pointerMoved(ev) && ev.target.closest?.('.bol-svg [data-dep], .bol-tiles [data-dep]')) exp.mark('hover'); }, { passive: true });
-    // Tres partes: el enlace del correo (si lo hay), la hoja (se redibuja al elegir) y la suscripción, que no se
-    // redibuja para no borrar lo que la persona está escribiendo.
-    root.innerHTML = String(html`${q.has('diagnostico') ? diagPanel() : ''}${tokenKind ? tokenPanel(tokenKind) : ''}<div id="bol-main"></div>${deliveryCard(doc)}`);
+    // Dos partes: la hoja (se redibuja al elegir) y la suscripción, que no se redibuja para no borrar lo que la persona está
+    // escribiendo. El enlace del correo va aparte, en #bol-link.
+    root.innerHTML = String(html`${q.has('diagnostico') ? diagPanel() : ''}<div id="bol-main"></div>${deliveryCard(doc)}`);
     const main = $('#bol-main');
     draw();
     wireSub();
     if (q.has('diagnostico')) { wireDiag(); $('#bol-diag')?.scrollIntoView({ block: 'start' }); }
-    if (tokenKind) { wireToken(tokenKind, q.get(tokenKind), doc); $('#bol-token')?.scrollIntoView({ block: 'start' }); }
+    if (linked) { if (!$('#bol-link').contains(document.activeElement)) $('#bol-token').scrollIntoView({ block: 'start' }); }
     else if (q.has('suscribir')) $('#bol-sub')?.scrollIntoView({ block: 'start' });
     else if (st.sel) $('#bol-dep')?.scrollIntoView({ block: 'nearest' });
     $('#bol-subscribe')?.addEventListener('click', (ev) => { ev.preventDefault(); const f = $('#bol-sub'); f?.scrollIntoView({ block: 'start', behavior: 'smooth' }); f?.email?.focus({ preventScroll: true }); });

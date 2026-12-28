@@ -1127,8 +1127,8 @@ _In English: [anexos/a13-en.svg](anexos/a13-en.svg)._
 - **No se pudo leer el boletín anterior.** La serie vuelve al N° 1 (boletin-sin-anterior); n8n la reconoce por su fecha (editionAt) y la manda completa.
 - **El boletín publicado tiene más de 36 h.** La ejecución de n8n falla y lo ve el Error workflow: la actualización diaria no corrió.
 - **Gmail manda unos correos y falla otros.** Se anotan los que salieron; la hora siguiente solo se reintentan los que faltan, y tras 3 revisiones quedan en dead para no detener a los demás.
-- **Faltan secretos en Cloudflare.** /api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.
-- **El sitio está en GitHub Pages.** No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.
+- **Faltan secretos en Cloudflare.** /api/boletin/estado responde enabled: false, el formulario aparece cerrado y dice por qué, y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.
+- **El sitio está en GitHub Pages.** No hay backend: el formulario aparece cerrado, dice por qué y se ofrecen el canal Atom y el correo de ejemplo.
 
 </details>
 
