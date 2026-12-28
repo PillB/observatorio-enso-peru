@@ -46,8 +46,8 @@ def corre(tmp_path):
     (bin_ / "git").write_text(GIT_LENTO)
     (bin_ / "git").chmod(0o755)
 
-    def paso(nombre, *, existe=True, orden="fetch", cuelga=0):
-        rama, carpeta = PASOS[nombre]
+    def paso(nombre, *, existe=True, orden="fetch", cuelga=0, falla=False):
+        rama, carpeta = PASOS.get(nombre, ("data-dengue", "dengue"))
         if existe:
             g(origen, "checkout", "-q", "--orphan", rama)
             (origen / "heartbeat.json").write_text("{}")
@@ -59,10 +59,11 @@ def corre(tmp_path):
         r = subprocess.run(
             ["bash", "-e", "-c", next(p["run"] for p in pasos if p.get("name") == nombre)], cwd=repo, capture_output=True, text=True,
             timeout=40, env={**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "GIT": git, "ORDEN": orden, "CUELGA": str(cuelga),
-                             "CUENTA": str(tmp_path / "cuenta"), "RUNNER_TEMP": str(tmp_path), "GITHUB_OUTPUT": str(tmp_path / "salida"),
+                             "CUENTA": str(tmp_path / "cuenta"), "RUNNER_TEMP": str(tmp_path), "GITHUB_OUTPUT": str(tmp_path / "salida"), "GITHUB_REPOSITORY": "o/r",
                              "TRAE_RAMA_PLAZO": "1", "TRAE_RAMA_PAUSA": "0"})
-        assert r.returncode == 0, r.stderr
-        return (tmp_path / carpeta / "heartbeat.json").exists(), (tmp_path / "salida").read_text(), r.stdout
+        assert (r.returncode != 0) is falla, r.stderr
+        salida = tmp_path / "salida"
+        return (tmp_path / carpeta / "heartbeat.json").exists(), salida.read_text() if salida.exists() else "", r.stdout
 
     return paso
 
@@ -83,3 +84,18 @@ def test_si_nunca_responde_la_publicacion_sigue_y_lo_dice(corre):
 def test_no_poder_preguntar_por_los_documentos_no_es_que_nadie_subio_nada(corre, cuelga, ausente):
     _, salida, _ = corre("Fetch the manually uploaded documents", existe=False, orden="ls-remote", cuelga=cuelga)
     assert ("absent=true" in salida) is ausente
+
+
+def test_dengue_que_nunca_responde_no_copia_nada_y_lo_dice(corre, tmp_path):
+    """Falla si el paso sigue esperando, o si toma por listas lo que otra rama dejó en FETCH_HEAD."""
+    _, _, dicho = corre("Fetch the dengue lists", cuelga=9, falla=True)
+    assert "::warning::den-sin-copia" in dicho and not (tmp_path / "repo/public/tablero/dengue").exists()
+
+
+def test_el_historico_cortado_a_la_mitad_no_deja_medio_archivo(corre, tmp_path):
+    """Falla si la descarga se corta sin borrar lo que alcanzó a llegar: el pipeline lo leería como la copia entera."""
+    (tmp_path / "bin/gh").write_text("#!/bin/bash\nprintf medio\nexec sleep 60\n")
+    (tmp_path / "bin/gh").chmod(0o755)
+    _, salida, dicho = corre("News history backup")
+    assert "::warning::No se pudo bajar la copia del histórico" in dicho and "absent" not in salida
+    assert list((tmp_path / "history").iterdir()) == []

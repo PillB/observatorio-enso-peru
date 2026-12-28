@@ -160,9 +160,10 @@ jobs:
         continue-on-error: true
         run: |
           trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
-          rc=0; timeout 90 git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
+          plazo=${TRAE_RAMA_PLAZO:-50}
+          rc=0; timeout "$plazo" git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
           if [ "$rc" = 2 ]; then echo "::notice::La rama data-dengue no existe todavía."; exit 0; fi
-          for i in 1 2 3; do timeout 90 git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * 5)); done
+          for i in 1 2 3; do timeout "$plazo" git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * ${TRAE_RAMA_PAUSA:-5})); done
           for d in lista resumen; do
             git show "FETCH_HEAD:publico/$d.json" > "$RUNNER_TEMP/dengue-$d.json"
             python -m json.tool "$RUNNER_TEMP/dengue-$d.json" > /dev/null
@@ -180,7 +181,6 @@ jobs:
       - name: News history backup
         id: history
         continue-on-error: true
-        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -188,7 +188,8 @@ jobs:
           echo "dir=$RUNNER_TEMP/history" >> "$GITHUB_OUTPUT"
           f="$RUNNER_TEMP/history/items.jsonl.gz"
           # «raw», no «raw+json»: con este gh lo trata como JSON y daña cualquier archivo binario.
-          if gh api -H "Accept: application/vnd.github.raw" \
+          # Con plazo aquí y no solo en el paso: una descarga cortada entra en el «else» y no deja medio archivo.
+          if timeout "${TRAE_RAMA_PLAZO:-150}" gh api -H "Accept: application/vnd.github.raw" \
               "repos/$GITHUB_REPOSITORY/contents/sources/news/items.jsonl.gz?ref=data-archive" \
               > "$f" 2> "$RUNNER_TEMP/history.err"; then
             if gzip -t "$f"; then
