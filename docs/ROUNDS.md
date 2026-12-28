@@ -16,7 +16,7 @@ simulador del tablero no incluía este lector. Con enero cerca, además, la sala
 | R3 | Cuatro rutas, abajo | Las mismas |
 | R4 | Once formas de fallar, abajo | Abajo |
 | R5 | El simulador; guardas en la lectura, en la comparación y en el cierre del año; cuatro avisos nuevos (`den-pais-salta`, `den-doble`, `den-semana-futura`, `den-corte-repetido`), y `den-silencio` mientras dure | Las del PR |
-| R6 | 207 errores puestos a propósito en las guardas nuevas y en el simulador, en dos vueltas. Al principio 12 y MM pasaron sin que nada fallara; cada uno tiene ahora su prueba. Al escribir una apareció una falla: el aviso de un departamento sin casos duraba más de cuatro semanas y decía mal desde cuándo | Las mismas |
+| R6 | 207 errores puestos a propósito en las guardas nuevas y en el simulador, en dos vueltas. Al principio 12 y 14 pasaron sin que nada fallara; cada uno tiene ahora su prueba. Al escribir una apareció una falla: el aviso de un departamento sin casos duraba más de cuatro semanas y decía mal desde cuándo | Las mismas |
 | R7 | Dos vueltas con tres revisores aparte (QRE, DOM con DSV, ARC con SEC), sin veto y con cambios, abajo. Después de ellos: de 324 cambios, 164 pasaban callados con el código anterior; quedan 16, escritos en `ALLOWLIST` con su motivo y con cuántos distritos pueden mover | `test_ningun_cambio_pasa_callado` |
 | R8 | Informe en el PR. Sin verificar: una lectura de enero de verdad, que recién llega en la primera semana de 2027 | Sin prueba: es un informe |
 

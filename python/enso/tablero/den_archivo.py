@@ -271,7 +271,7 @@ def _dejan(m: Lectura, guardado: Optional[dict]) -> dict[str, dict]:
 def _no_empiezan(m: Lectura, viejo: Optional[dict]) -> dict[str, dict]:
     """Los que en las tres primeras semanas del año no traen ningún caso y terminaron el anterior con muchos. No hay corte del mismo año con qué verlo."""
     n = usables(m.anio, len(m.pais), m.corte)
-    if not viejo or not 0 < n < POCAS:
+    if not viejo or n >= POCAS:
         return {}
     ultima = usables(m.anio - 1, viejo["semanas"], date.fromisoformat(viejo["corte"]))
     tenia, trae = _promedio(viejo["casos"], range(max(1, ultima - 3), ultima + 1)), _promedio(m.casos, range(1, n + 1))

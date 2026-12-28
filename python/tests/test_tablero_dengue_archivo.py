@@ -499,6 +499,13 @@ def test_con_pocas_semanas_o_pocos_casos_no_se_duda_de_los_distritos(semanas, ca
     assert (den_archivo.desencaja(p) is not None) == duda
 
 
+@pytest.mark.parametrize("cuarta, corridas", [(900, True), (2700, False)])
+def test_corridas_son_mas_de_la_mitad_de_las_semanas(cuarta, corridas):
+    """Cuatro semanas tienen otra al lado, y tres o dos de ellas encajan ahí. Falla si basta con la mitad: una carga mal hecha en dos semanas no las corre todas."""
+    p = par({"150101": [100, 300, 900, 2700, 500]}, {"150101": [40, 100, 300, cuarta, 500]}, semanas=(5, 5))
+    assert p.corridas(1) == corridas and not p.corridas(-1)
+
+
 @pytest.mark.parametrize("casos, duda", [(100, True), (99, False)])
 def test_con_pocos_casos_no_se_dice_que_vienen_corridas(casos, duda):
     """Los de la segunda semana aparecen en la primera. Falla si con una semana y unos pocos casos, que se pueden parecer por azar, se rechaza."""
@@ -719,6 +726,28 @@ def test_la_ultima_semana_que_se_usa_no_puede_venir_vacia_ni_repetida(lectura, t
         with pytest.raises(den_archivo.Rechazada, match=f"la semana 50 de 2026, la última que se usa, {dice}"):
             dengue.arma(con_semana(lectura, 50, de), tmp_path, AHORA)
     assert dengue.arma(con_semana(lectura, 51, de and 50), tmp_path, AHORA)["corte"] == "2026-12-24"
+
+
+def test_una_semana_vacia_que_nunca_se_leyo_bien_se_estima_desde_el_primer_dia(lectura, tmp_path):
+    """La sala estuvo un mes sin responder y volvió con la 48 vacía. Falla si se busca esa semana en el corte guardado, que no la tenía: sería un error
+    del programa y no habría lista."""
+    noviembre = lectura._replace(corte=date(2026, 11, 26), casos={c: v[:46] for c, v in lectura.casos.items()}, pais=lectura.pais[:46])
+    dengue.arma(noviembre, tmp_path, ese_dia(noviembre))
+    avisos = dengue.arma(con_semana(lectura, 48, None), tmp_path, AHORA)["avisos"]
+    assert "La SE 48 de 2026 no trae ningún caso en el país: se estimó con las de los lados." in [a["texto"] for a in avisos]
+
+
+@pytest.mark.parametrize("cual, espera", [(50, True), (40, True), (39, False)])
+def test_que_semanas_vacias_se_esperan(cual, espera):
+    """Entre la última que el corte guardado tenía y la primera de las doce que usa el modelo. Falla si una de hace cuatro meses detiene la lista tres
+    cortes, o si la última guardada no se mira."""
+    m, guardado = (_plano(date(2027, 1, 4), 51, cual), den_archivo._anio_tapado(date(2026, 12, 27), 50, _plano(date(2026, 12, 27), 50).casos))
+    assert den_archivo._otra_rara(m, {**guardado, "pais": [900] * 50}) == (f"la semana {cual} de 2026 no trae ningún caso en el país" if espera else None)
+
+
+def _plano(corte: date, semanas: int, vacia: int = 0) -> den_sala.Lectura:
+    casos = [900 * (s != vacia) for s in range(1, semanas + 1)]
+    return den_sala.Lectura(corte, 2026, {"150101": casos}, casos, [])
 
 
 def test_si_la_ultima_semana_se_queda_vacia_la_lista_vuelve_a_los_diez_dias(lectura, tmp_path):
