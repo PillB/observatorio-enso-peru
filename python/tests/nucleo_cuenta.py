@@ -43,14 +43,29 @@ def _numero(aviso: dict) -> str | None:
     return m[1] if m else None
 
 
+def _publicados(feed: dict) -> list[dict]:
+    return next((g.get("items") or [] for g in feed["groups"] if g["id"] == "alertas"), [])
+
+
 def avisos(feed: dict) -> list[dict]:
     """Los avisos del archivo. De uno que llega por dos vías, solo la copia que trae sus mapas, que dicen dónde y qué día; si
-    ninguna los trae, la de la lista del SENAMHI, que es quien lo cambia o lo anula."""
-    quedan = next((g.get("items") or [] for g in feed["groups"] if g["id"] == "alertas"), [])
+    ninguna los trae, la de la lista del SENAMHI, que es quien lo cambia o lo anula, en los lugares que nombra cualquiera."""
+    todos = quedan = _publicados(feed)
     for mejor in (_con_mapas, lambda a: a.get("source") == DEL_SENAMHI):
         elegidos = {_numero(a) for a in quedan if mejor(a)} - {None}
         quedan = [a for a in quedan if mejor(a) or _numero(a) not in elegidos]
-    return quedan
+    return [_con_los_lugares_de(a, todos) for a in quedan]
+
+
+def _con_los_lugares_de(aviso: dict, todos: list[dict]) -> dict:
+    numero = _numero(aviso)
+    if _con_mapas(aviso) or not numero:
+        return aviso
+    return {**aviso, "geo": {"places": [p for a in todos if _numero(a) == numero for p in _lugares(a)]}}
+
+
+def _lugares(aviso: dict) -> list[dict]:
+    return (aviso.get("geo") or {}).get("places") or []
 
 
 def es_del_boletin(aviso: dict) -> bool:
@@ -93,7 +108,7 @@ def _de_las_zonas(zonas: list[dict], ahora: datetime) -> list[tuple[str, int]]:
 
 def _de_los_lugares(aviso: dict) -> list[tuple[str, int]]:
     n = (aviso.get("severity") or {}).get("rank") or 0
-    return [(p["code"], n) for p in (aviso.get("geo") or {}).get("places") or [] if p.get("code")]
+    return [(p["code"], n) for p in _lugares(aviso) if p.get("code")]
 
 
 def niveles_de(aviso: dict, ahora: datetime) -> dict[str, int]:
@@ -142,9 +157,16 @@ def un_distrito_por_nivel(feed: dict, ahora: datetime) -> dict[int, str]:
     return salida
 
 
+def _inicios(aviso: dict) -> list[datetime]:
+    """Cuándo empieza un aviso y cuándo empieza cada una de sus zonas."""
+    plazos = [aviso.get("valid") or {}, *((aviso.get("detail") or {}).get("zones") or [])]
+    return [t for t in (hora(p.get("from")) for p in plazos) if t]
+
+
 def rojos_que_vienen(feed: dict, ahora: datetime) -> set[str]:
-    """Los departamentos donde un aviso ya publicado llega a rojo más adelante."""
-    futuros = {ahora + timedelta(hours=h) for h in range(1, 24 * 8)}
+    """Los departamentos donde un aviso ya publicado llega a rojo más adelante. Un rojo solo empieza cuando empieza un aviso o
+    una de sus zonas: se mira en cada uno de esos momentos, por lejos que estén."""
+    futuros = {t for a in avisos(feed) for t in _inicios(a) if t > ahora}
     return {d for t in futuros for d, n in por_departamento(feed, t).items() if n == 3}
 
 

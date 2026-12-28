@@ -62,7 +62,21 @@ def _dias(en, *niveles) -> list[dict]:
     return [{"from": en(24 * k - 2), "until": en(24 * k + 22), "levels": n} for k, n in enumerate(niveles)]
 
 
-#: Ediciones correctas que una revisión mal hecha detendría. Las cuatro las halló la revisión independiente del 28-12-2026.
+COSTA = ("02", "04", "07", "11", "13", "14", "15", "18", "20", "23", "24")
+
+
+def _dhn(en, **cambios) -> dict:
+    """El boletín 31-2025-4 de la DHN («Genera alerta de tsunami en el litoral peruano»), real, con su sismo hace 3 horas."""
+    boletines = json.loads((GUARDADAS / "boletines-dhn-tsunami.json").read_text(encoding="utf-8"))
+    suyo = next(b for b in boletines if b["url"].endswith("#31-2025-4"))
+    return {**suyo, "date": en(-3), "source": "dhn-tsunamis", "geo": {"places": []}, **cambios}
+
+
+def _alarma(en, **cambios) -> dict:
+    return _dhn(en, severity={"rank": 3, "label": "Alarma de tsunami", "scale": "dhn-tsunami"}, **cambios)
+
+
+#: Ediciones correctas que una revisión mal hecha detendría. Las hallaron las revisiones independientes del 28-12-2026.
 SINTETICAS = {
     "sin-avisos": lambda p: _vacia(p),
     "tsunami-sin-lugar": lambda p: _solo(p, lambda en: {**_rojo(), "hazards": ["sismo"], "title": "Amenaza de tsunami",
@@ -76,6 +90,14 @@ SINTETICAS = {
     "sin-peligro-y-sin-nivel": lambda p: _solo(p, lambda en: {**_rojo(deps=["20"]), "hazards": [], "title":
                                                               "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura"},
                                                lambda en: {**_rojo(deps=["08"]), "severity": None, "title": "Lluvias en Cusco"}),
+    # La portada pone delante lo de la DHN, y el rojo de las lluvias, después.
+    "tsunami-de-la-dhn-y-un-rojo": lambda p: _solo(p, _dhn, lambda en: _rojo(deps=["20"])),
+    "alarma-de-la-dhn": lambda p: _solo(p, _alarma),
+    "alarma-de-la-dhn-en-la-costa-y-un-rojo": lambda p: _solo(
+        p, lambda en: _alarma(en, kind="en-curso", currentHours=48, geo=_rojo(deps=COSTA)["geo"]), lambda en: _rojo(deps=["08"])),
+    "copia-que-nombra-mas-lugares": lambda p: _solo(p, lambda en: {**_rojo(990, None, ["20"]), "source": cuenta.DEL_SENAMHI},
+                                                    lambda en: {**_rojo(990, None, ["20", "24"]), "institution": "INDECI"}),
+    "rojo-en-nueve-dias": lambda p: _solo(p, lambda en: {**_rojo(deps=["20"]), "valid": {"from": en(220), "until": en(240)}}),
     "mapas-sin-distritos": lambda p: _solo(p, lambda en: _rojo(990, _dias(en, {}), ["20"])),
 }
 
@@ -232,7 +254,7 @@ def test_lo_que_se_manda_cuenta_los_departamentos_en_rojo(edicion):
 
 
 #: Cómo lo afirma la portada, completa o con fuentes que faltan. «No sabemos si hay avisos oficiales en rojo ahora» no afirma.
-DICE_ROJO = re.compile(r"(^Avisos oficiales|Hay avisos|hay otros avisos) en rojo ahora")
+DICE_ROJO = re.compile(r"(Avisos oficiales|Hay avisos|hay otros avisos) en rojo ahora")
 
 
 def _departamentos_en(lista) -> set[str]:

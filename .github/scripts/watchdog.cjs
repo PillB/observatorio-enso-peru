@@ -26,7 +26,7 @@ const REMIND_HOURS = 24;
 const PROBE = 'probe-sources.yml';
 const PROBE_MAX_DAYS = 8;
 // ``days``: el plazo (GitHub puede retrasar horas o saltarse una corrida); ``own``: el issue que el propio flujo abre al hallar algo
-// y ``ownJob``, el único trabajo cuya falla cuenta ese issue.
+// y ``ownJob``, el único trabajo cuya falla cuenta ese issue (y el que tiene que haber corrido para dar el flujo por bueno).
 const SCHEDULED = {
   'n8n.yml': { name: 'La prueba semanal de los flujos de n8n', days: 8, doc: 'docs/n8n.md' },
   'drift-audit.yml': { name: 'La auditoría semanal de deriva', days: 8, doc: 'docs/auditoria-deriva-fuentes.md', own: 'enso-fp:drift-audit' },
@@ -175,24 +175,58 @@ function scheduledTrouble(check, last, told, now) {
   return `falló el ${last.created_at} (${last.html_url || 'ver la pestaña Actions'})`;
 }
 
-// ¿El propio flujo abrió o comentó su issue desde que empezó esa corrida, y no falló nada más que lo que ese issue cuenta?
-async function toldBy(github, context, open, check, last) {
-  const told = Boolean(check.own && last)
+// ¿El propio flujo abrió o comentó su issue desde que empezó esa corrida?
+function toldBy(open, check, last) {
+  return Boolean(check.own && last)
     && open.some((i) => (i.body || '').includes(`<!-- ${check.own} -->`) && Date.parse(i.updated_at) >= Date.parse(last.created_at));
-  if (!told || !check.ownJob) return told;
-  const { data } = await github.rest.actions.listJobsForWorkflowRun({ ...context.repo, run_id: last.id, filter: 'latest', per_page: 100 });
-  return data.jobs.every((j) => j.name === check.ownJob || ['success', 'skipped'].includes(j.conclusion));
+}
+
+// Uno que se canceló antes de su primer paso esperaba en la cola y otra corrida lo reemplazó. Uno que se canceló después pasó su
+// límite de tiempo: es una falla.
+const ran = (job) => job.conclusion !== 'skipped' && !(job.conclusion === 'cancelled' && !job.steps?.length);
+
+/** Cada trabajo del flujo, en la última corrida en la que de veras corrió: ``Map(nombre → { run, conclusion })``. Una publicación
+ * que otra reemplazó termina «bien» sin haber probado nada, y no debe tapar la suite que falló antes. */
+async function lastByJob(github, context, runs) {
+  const seen = new Map();
+  for (const run of runs) {
+    const { data } = await github.rest.actions.listJobsForWorkflowRun({ ...context.repo, run_id: run.id, filter: 'latest', per_page: 100 });
+    // Un flujo mal escrito falla sin llegar a tener trabajos: cuenta si es lo último que pasó.
+    if (!data.jobs.length && !seen.size) return seen.set('el flujo', { run, conclusion: run.conclusion });
+    for (const j of data.jobs) if (ran(j) && !seen.has(j.name)) seen.set(j.name, { run, conclusion: j.conclusion });
+    if (data.jobs.length && data.jobs.every((j) => seen.has(j.name))) break;
+  }
+  return seen;
+}
+
+// La corrida que dice cómo está un flujo con ``ownJob``: la última en que ese trabajo corrió o, si otro falló y no se ha
+// repuesto, la de esa falla. ``told``: la falla es solo la de ``ownJob`` y su issue ya la cuenta.
+async function lastOfJobs(github, context, open, check, runs) {
+  const seen = await lastByJob(github, context, runs), own = seen.get(check.ownJob);
+  const other = [...seen].find(([name, x]) => name !== check.ownJob && x.conclusion !== 'success');
+  if (other) return { last: { ...other[1].run, conclusion: other[1].conclusion }, told: false };
+  const last = own && { ...own.run, conclusion: own.conclusion };
+  return { last, told: toldBy(open, check, last) };
+}
+
+// La de los demás flujos: la última que terminó. Una corrida a mano que sale bien también cuenta; una cancelada no dice nada.
+function lastOf(open, check, done) {
+  const last = done.find((r) => !['cancelled', 'skipped'].includes(r.conclusion));
+  return { last, told: toldBy(open, check, last) };
+}
+
+async function doneRuns(github, context, file) {
+  const branch = context.payload.repository?.default_branch || 'main';
+  const { data } = await github.rest.actions.listWorkflowRuns({ ...context.repo, workflow_id: file, branch, per_page: 20 });
+  return data.workflow_runs.filter((r) => r.head_branch === branch && r.event !== 'pull_request' && r.status === 'completed');
 }
 
 async function checkScheduled({ github, context, core, now }) {
-  const branch = context.payload.repository?.default_branch || 'main';
   const open = await openIssues(github, context);
   for (const [file, check] of Object.entries(SCHEDULED)) {
-    const { data } = await github.rest.actions.listWorkflowRuns({ ...context.repo, workflow_id: file, branch, per_page: 20 });
-    // Una corrida a mano que sale bien también cuenta; una cancelada no dice nada.
-    const last = data.workflow_runs.find((r) => r.head_branch === branch && r.event !== 'pull_request'
-      && r.status === 'completed' && !['cancelled', 'skipped'].includes(r.conclusion));
-    const trouble = scheduledTrouble(check, last, await toldBy(github, context, open, check, last), now);
+    const done = await doneRuns(github, context, file);
+    const { last, told } = check.ownJob ? await lastOfJobs(github, context, open, check, done) : lastOf(open, check, done);
+    const trouble = scheduledTrouble(check, last, told, now);
     core.info(`${file}: ${trouble || 'bien'}`);
     const fp = `<!-- enso-fp:scheduled-${file} -->`;
     const prev = open.find((i) => (i.body || '').includes(fp));

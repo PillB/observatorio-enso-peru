@@ -26,7 +26,10 @@ const probeRun = (hours, extra = {}) => ({
 
 // GitHub de mentira: `branches` da el latido de cada rama (un objeto, un Error o nada → 404); `runs`, las corridas
 // de cada flujo (por omisión, una sonda semanal buena de hace 2 días).
-function fake({ branches = {}, issues = [], runs = {}, jobs = [] } = {}) {
+// ``jobs``: cómo terminó cada trabajo de una corrida, por su ``id``; por omisión, los cuatro bien.
+const trabajos = (de) => Object.entries({ corrida: 'success', incidencias: 'success', pruebas: 'success', aviso: 'success', ...de })
+  .map(([name, c]) => ({ name, conclusion: c === 'en cola' ? 'cancelled' : c, steps: c === 'en cola' || c === 'skipped' ? [] : [{}] }));
+function fake({ branches = {}, issues = [], runs = {}, jobs = {} } = {}) {
   const byWorkflow = { 'probe-sources.yml': [probeRun(48)], ...Object.fromEntries(Object.keys(SCHEDULED).map((k) => [k, [probeRun(20)]])), ...runs };
   const calls = [];
   const all = issues.map((i) => ({ state: 'open', updated_at: ago(1), ...i }));
@@ -35,7 +38,7 @@ function fake({ branches = {}, issues = [], runs = {}, jobs = [] } = {}) {
       actions: {
         enableWorkflow: async () => {},
         listWorkflowRuns: async (p) => ({ data: { workflow_runs: byWorkflow[p.workflow_id] || [] } }),
-        listJobsForWorkflowRun: async (p) => { assert.equal(p.run_id, 77); return { data: { jobs } }; },
+        listJobsForWorkflowRun: async (p) => ({ data: { jobs: jobs[p.run_id] || trabajos() } }),
         createWorkflowDispatch: async (p) => { calls.push(['dispatch', p.ref, p.workflow_id]); },
       },
       issues: {
@@ -237,13 +240,39 @@ describe('vigilante: los demás flujos programados', () => {
   it('el issue de las pruebas no tapa la falla del trabajo que escribe las incidencias', async () => {
     const own = { number: 6, body: 'fallan dos\n\n<!-- enso-fp:pruebas-tras-publicar -->', updated_at: ago(2) };
     const runs = { 'despues-de-publicar.yml': [probeRun(3, { id: 77, conclusion: 'failure' })] };
-    const jobs = (incidencias, aviso = 'success') => Object.entries({ corrida: 'success', incidencias, pruebas: 'failure', aviso })
-      .map(([name, conclusion]) => ({ name, conclusion }));
-    for (const [trabajos, abre] of [[jobs('success'), 0], [jobs('skipped'), 0], [jobs('failure'), 1], [jobs('success', 'failure'), 1]]) {
-      const f = fake({ runs, issues: [own], jobs: trabajos });
+    for (const [de, abre] of [[{}, 0], [{ incidencias: 'skipped' }, 0], [{ incidencias: 'failure' }, 1], [{ aviso: 'failure' }, 1]]) {
+      const f = fake({ runs, issues: [own], jobs: { 77: trabajos({ pruebas: 'failure', ...de }) } });
       await go(f);
-      assert.equal(said(f).length, abre, JSON.stringify(trabajos));
+      assert.equal(said(f).length, abre, JSON.stringify(de));
     }
+  });
+
+  // Una publicación que otra reemplazó en la cola, o que no salió, deja una corrida que termina bien sin haber probado nada.
+  const nada = trabajos({ incidencias: 'skipped', pruebas: 'skipped', aviso: 'skipped' });
+  const tras = (...conclusiones) => ({ 'despues-de-publicar.yml': conclusiones.map((conclusion, i) => probeRun(3 + i, { id: i + 1, conclusion })) });
+  for (const [que, corridas, jobs, abre] of [
+    ['una suite que falló y no se contó', ['success', 'failure'], { 1: nada, 2: trabajos({ pruebas: 'failure', aviso: 'failure' }) }, /falló el 2026-10-22T08/],
+    ['una suite que pasó su límite de tiempo', ['success', 'cancelled'], { 1: nada, 2: trabajos({ pruebas: 'cancelled', aviso: 'skipped' }) }, /falló el 2026-10-22T08/],
+    ['una suite que otra reemplazó en la espera', ['cancelled', 'success'], { 1: trabajos({ pruebas: 'en cola', aviso: 'skipped' }) }, null],
+    ['unas incidencias que fallaron y ya se repusieron', ['success', 'success', 'failure'],
+      { 1: nada, 2: trabajos({ pruebas: 'skipped', aviso: 'skipped' }), 3: trabajos({ incidencias: 'failure' }) }, null],
+    ['unas incidencias que fallaron y no se han repuesto', ['success', 'failure', 'success'],
+      { 1: nada, 2: trabajos({ incidencias: 'failure', pruebas: 'skipped', aviso: 'skipped' }) }, /falló el 2026-10-22T08/],
+    ['un flujo mal escrito, que no llega a tener trabajos', ['startup_failure', 'success'], { 1: [] }, /falló el 2026-10-22T09/],
+    ['el mismo flujo, ya corregido', ['success', 'startup_failure', 'success'], { 1: nada, 2: [] }, null],
+  ]) {
+    it(`la revisión de después de publicar: ${que}`, async () => {
+      const f = fake({ runs: tras(...corridas), jobs });
+      await go(f);
+      if (abre) assert.match(said(f)[0]?.[3] || 'no abrió nada', abre);
+      else assert.deepEqual(said(f), []);
+    });
+  }
+
+  it('avisa si en dos días hubo corridas y ninguna llegó a probar el sitio', async () => {
+    const f = fake({ runs: { 'despues-de-publicar.yml': [probeRun(3, { id: 1 }), probeRun(49, { id: 2 })] }, jobs: { 1: nada } });
+    await go(f);
+    assert.match(said(f)[0]?.[3] || 'no abrió nada', /no corre desde el 2026-10-20/);
   });
 
   it('cuando vuelve, lo cierra y dice la verdad: «salir bien» o solo «correr»', async () => {

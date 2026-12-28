@@ -446,12 +446,19 @@ def test_share_image_and_page():
     # Los colores de los niveles están en la imagen (rojo del mosaico y de los contadores).
     raw = zlib.decompress(png[i + 4:i + 4 + n])
     assert bytes.fromhex(B.LEVELS[3][2][1:]) in raw
-    evil = dict(d, summary='"><script>alert(1)</script>')
-    page = I.share_page(evil, "https://x.pe/")
-    assert "<script>" not in page and 'property="og:image" content="https://x.pe/data/boletin.png?n=' in page
+    page = I.share_page(d, "https://x.pe/")
+    assert 'property="og:image" content="https://x.pe/data/boletin.png?n=' in page
     assert f'og:url" content="https://x.pe/data/boletin-compartir.html?n={d["edition"]}"' in page
     assert 'http-equiv="refresh"' in page and "#/boletin" in page
     assert I._plain("Ñuñoa «Alerta» · N°") == "NUNOA ALERTA · N°"
+
+
+@pytest.mark.nucleo
+def test_the_share_page_escapes_hostile_text():
+    from enso import boletin_img as I
+
+    page = I.share_page(dict(B.build(*_inputs_for_share(), NOW), summary='"><script>alert(1)</script>'), "https://x.pe/")
+    assert "<script>" not in page and "&lt;script&gt;alert(1)" in page
 
 
 def _inputs_for_share():

@@ -154,6 +154,10 @@ edición anterior? Si no lo es, la prueba no lleva la marca: corre en el PR y ot
 | `test_boletin.py::test_email_escapes_hostile_text` | Un correo que lleva código de un titular |
 | `test_boletin.py::test_links_from_sources_are_http_only_and_dates_are_iso` | Un enlace de una fuente que ejecuta código |
 | `test_boletin.py::test_csv_cells_never_start_a_formula` | Un archivo CSV que ejecuta una fórmula al abrirlo |
+| `test_news.py::test_history_is_append_only_and_csv_is_safe` | Lo mismo en el CSV del histórico de noticias |
+| `test_boletin.py::test_the_share_page_escapes_hostile_text` | Una vista previa del Boletín que lleva código de un titular |
+| `test_archive.py::test_news_day_page_escapes_feed_text` | Una página del archivo de noticias que lleva código de un titular |
+| `test_reports.py::test_llm_error_never_publishes_the_secret_webhook_url` | Una dirección secreta en el informe de la corrida, que es público |
 | `test_datos_internos.py::test_no_hay_datos_internos_en_los_archivos_que_sigue_git` | Datos internos de una institución |
 | `test_prepare_site.py::test_rewrites_address_and_hides_repo` | Direcciones equivocadas en el sitio publicado |
 | `test_prepare_site.py::test_private_pages_are_not_indexed_cached_or_framed` | Las páginas privadas en los buscadores o dentro de otra página |

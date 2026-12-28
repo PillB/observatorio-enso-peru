@@ -47,6 +47,25 @@ def test_cada_prueba_que_frena_una_publicacion_esta_explicada():
     assert set(re.findall(r"`(test_\w+\.py::test_\w+)`", tabla)) == _del_nucleo()
 
 
+#: Quién entra, qué datos salen y qué código de otra parte corre. Quitar una de aquí es una decisión de seguridad: la revisa SEC.
+DE_ACCESO = {
+    "test_alert_map.py::test_ab_api_with_node", "test_archive.py::test_news_day_page_escapes_feed_text",
+    "test_boletin.py::test_csv_cells_never_start_a_formula", "test_boletin.py::test_email_escapes_hostile_text",
+    "test_boletin.py::test_links_from_sources_are_http_only_and_dates_are_iso", "test_boletin.py::test_subscription_api_with_node",
+    "test_boletin.py::test_the_share_page_escapes_hostile_text", "test_browser.py::test_no_inline_scripts_and_strict_csp",
+    "test_datos_internos.py::test_no_hay_datos_internos_en_los_archivos_que_sigue_git",
+    "test_doc_uploads.py::test_documents_page_is_private_and_reuses_the_console_session", "test_doc_uploads.py::test_upload_api_with_node",
+    "test_geo_console.py::test_api_with_node", "test_news.py::test_history_is_append_only_and_csv_is_safe",
+    "test_prepare_site.py::test_private_pages_are_not_indexed_cached_or_framed",
+    "test_reports.py::test_llm_error_never_publishes_the_secret_webhook_url", "test_tablero_consola.py::test_api_con_node",
+    "test_tablero_consola.py::test_las_contrasenas_no_se_escriben_en_el_repositorio", "test_uso.py::test_usage_api_with_node"}
+
+
+def test_las_pruebas_de_acceso_siguen_frenando_una_publicacion():
+    """Quitarle la marca y su fila a la de la consola dejaba pasar todas las demás pruebas."""
+    assert DE_ACCESO - _del_nucleo() == set()
+
+
 def _pytest_de(flujo: dict, trabajo: str) -> list[str]:
     return [s["run"] for s in flujo["jobs"][trabajo]["steps"] if re.search(r"pytest|browser-checks\.sh", s.get("run", ""))]
 
