@@ -122,15 +122,20 @@ def test_varios_turnos_por_hora_fuera_del_minuto_cero_y_con_limite():
     assert f["concurrency"]["cancel-in-progress"] is False
 
 
-@pytest.mark.parametrize("flujo, modulo", [("tablero.yml", "enso.tablero.externo"), ("tablero-prospectiva.yml", "enso.tablero.prospectiva")])
-def test_lo_de_afuera_se_envia_como_dato_real_aunque_lo_interno_sea_de_ejemplo(flujo, modulo):
-    trabajos = _flujo(flujo)["jobs"].values()
-    ordenes = [p["run"] for t in trabajos for p in t["steps"] if f"-m {modulo} " in p.get("run", "")]
-    assert len(ordenes) == 1
-    opciones = ordenes[0].split(f"-m {modulo} ")[1].split("|")[0].split()
-    assert "--demo" not in opciones and not any("demo" in o for o in opciones)
-    # externo.py ya usa «real» si no se le dice nada; el flujo lo dice, para que un cambio de ese valor no lo rotule de ejemplo
-    assert modulo.endswith("prospectiva") or opciones[opciones.index("--modo") + 1] == "real"
+def _opciones(flujo: str, modulo: str) -> list[str]:
+    """Las opciones con que el flujo corre el módulo, que debe aparecer una sola vez."""
+    pasos = [p.get("run", "") for t in _flujo(flujo)["jobs"].values() for p in t["steps"]]
+    (orden,) = [r for r in pasos if f"-m {modulo} " in r]
+    return orden.split(f"-m {modulo} ")[1].split("|")[0].split()
+
+
+@pytest.mark.parametrize("flujo, modulo, modo", [
+    ("tablero.yml", "enso.tablero.externo", ["--modo", "real"]),  # escrito, por si cambia el valor por omisión
+    ("tablero-prospectiva.yml", "enso.tablero.prospectiva", [])])
+def test_lo_de_afuera_se_envia_como_dato_real_aunque_lo_interno_sea_de_ejemplo(flujo, modulo, modo):
+    opciones = _opciones(flujo, modulo)
+    assert "demo" not in " ".join(opciones)
+    assert [o for o in opciones if o in ("--modo", "real")] == modo
     assert "TABLERO_MODO" not in (ROOT / ".github/workflows" / flujo).read_text(encoding="utf-8")
 
 
