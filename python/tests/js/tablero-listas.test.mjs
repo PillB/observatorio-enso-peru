@@ -192,6 +192,12 @@ test('fuentes: la que vence con la pantalla abierta lo dice, y un robot callado 
   assert.match(dice(3), /nuestro robot no trajo datos nuevos/); // el documento es de las 07:06 y AHORA son las 07:10
 });
 
+test('fuentes: la que llega sin ninguna fecha dice «Sin dato», no que venció', () => {
+  const d = quebradas((x) => Object.assign(x.fuentes.find((f) => f.id === 'q3'), { estado: 'ok', datosHasta: null, detalle: null }));
+  const f = estadoFuentes(d, AHORA).find((x) => x.id === 'q3');
+  assert.deepEqual([f.alDia, f.porque], [false, '']);
+});
+
 test('vencidos: un reporte que está vencido y además figura como faltante cuenta una vez, con su nombre', () => {
   const d = con((x) => {
     de(x, 'equipo_seguridad:20:brigada:dia').corte = '2027-01-03T12:00:00Z';

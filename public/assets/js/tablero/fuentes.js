@@ -19,7 +19,7 @@ const ROBOT_CALLADO = 3;
 const frase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Por qué una fuente no está al día. La que venció con el tablero ya leído no trae motivo: se dice a la hora de mirar. */
-const porque = (f, externo, ahora) => (f.estado === 'ok' ? `Venció después de nuestra última lectura, ${cuando(externo.generadoEn, ahora)}` : frase(f.detalle ?? ''));
+const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venció después de nuestra última lectura, ${cuando(externo.generadoEn, ahora)}` : frase(f.detalle ?? ''));
 
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
