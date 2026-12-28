@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import datetime as dt
 import os
-from collections.abc import Callable
+import shutil
+from collections.abc import Callable, Iterator
 from contextlib import suppress
 from pathlib import Path
 
@@ -70,7 +71,7 @@ class Mundo:
     def satelite(self, lectura: lluvia.Lectura, hoy: dt.date) -> dt.date:
         """La fecha de la capa 1 con la que más capas se parecen a lo que llovió: eso hace el satélite de verdad."""
         def parecido(ultimo: dt.date) -> int:
-            return sum(v == self.mm[ultimo - dt.timedelta(days=i - 1)][k] for k, s in list(enumerate(self.red))[200:] for i, v in de[s.clave].items())
+            return sum(v == self.mm[ultimo - dt.timedelta(days=i - 1)][k] for k, s in list(enumerate(self.red))[200:] for i, v in de.get(s.clave, {}).items())
         de = {s.clave: s.mm for s in lectura.series}
         return max((hoy - dt.timedelta(days=k) for k in range(1, 7)), key=parecido)
 
@@ -205,16 +206,16 @@ def _a_ratos(semilla: int) -> Callable[[int], float]:
     return lambda n: partes[n]
 
 
-#: Con más semillas es la prueba larga: `SEMILLAS_SECAS=60 python -m pytest tests/test_estaciones_noches.py -k mes_seco`.
-#: De esos 120 meses falla uno, el 32 «seco a ratos», por un valor.
-SEMILLAS = range(int(os.environ.get("SEMILLAS_SECAS", 2)))
+#: Qué meses inventados. La prueba larga: `MESES=200:240 python -m pytest tests/test_estaciones_noches.py -k "mes_seco or mes_con_todo"`.
+#: Con los que van del 0 al 199 se eligió la regla. Los del 200 en adelante no se miraron hasta tenerla.
+MESES = range(*map(int, os.environ.get("MESES", "0:2").split(":")))
 
 
 @pytest.mark.parametrize("clima", ["siempre seco", "seco a ratos"])
-@pytest.mark.parametrize("semilla", SEMILLAS)
+@pytest.mark.parametrize("semilla", MESES)
 def test_un_mes_seco_de_noches_a_medias_no_deja_un_dia_por_otro(red_comun, tmp_path, monkeypatch, clima, semilla):
     """En seco casi todo es cero, también lo del día de al lado. Al terminar, y no cada noche: una mala puede costar un dato
-    mientras dura (T179), pero dos noches buenas tienen que dejar el archivo como si no hubiera pasado."""
+    mientras dura (T249), pero dos noches buenas tienen que dejar el archivo como si no hubiera pasado."""
     m, azar = Mundo(red_comun), np.random.default_rng(semilla)
     m.llueve(_a_ratos(semilla) if clima == "seco a ratos" else lambda n: 0.02, semilla)
     m, carpeta = _empieza(m, tmp_path, monkeypatch)
@@ -224,6 +225,73 @@ def test_un_mes_seco_de_noches_a_medias_no_deja_un_dia_por_otro(red_comun, tmp_p
     for n in (31, 32):
         _corre(carpeta, _dia(n), _buena(m, n))
     assert m.guardado(carpeta) == ([], _dia(32), set())
+
+
+def _en_linea(dia: int) -> set[dt.date]:
+    return {_dia(d) for d in range(dia - archivo.DIAS + 1, dia + 1)}
+
+
+class MesConTodo:
+    """Un SENAMHI que falla de todas las formas en un mes: sube un día en cero y lo corrige, publica dos iguales, se detiene unos días y
+    los corre de golpe, se queda a medio camino, y le faltan archivos o todas las sumas."""
+
+    def __init__(self, m: Mundo, azar: np.random.Generator) -> None:
+        repetido = int(azar.integers(1, 28))
+        m.mm[_dia(repetido)] = m.mm[_dia(repetido - 1)]
+        self.m, self.azar, self.verdad = m, azar, m.mm
+        self.en_linea: set[dt.date] = set()
+        self.en_cero = {d: (self._en_cero(d), d + int(azar.integers(1, 4))) for d in range(1, 31) if azar.random() < 0.08}
+
+    def _en_cero(self, d: int) -> np.ndarray:
+        return np.where(self.azar.random(len(self.m.red)) < self.azar.choice([1, 0.3, 0.1]), 0.0, self.verdad[_dia(d)])
+
+    def publica(self, noche: int, dia: int) -> Capas:
+        """Lo que esa noche habría si la capa 1 es `dia`: un día en cero sigue así hasta que lo corrige."""
+        self.m.mm = {**self.verdad, **{_dia(d): mm for d, (mm, hasta) in self.en_cero.items() if noche < hasta}}
+        capas = self.m.publica(_dia(dia))
+        self.m.mm = self.verdad
+        return capas
+
+    def _a_medias(self, nuevas: dict[int, list], viejas: dict[int, list]) -> dict[int, list]:
+        ya = _ya_cambiadas(int(self.azar.integers(0, len(nuevas) + 1)), len(nuevas), self.azar.random() < 0.5)
+        return {i: (nuevas if i in ya else viejas)[i] for i in nuevas}
+
+    def _con_huecos(self, capas: dict[int, list]) -> dict[int, list]:
+        fuera = self.azar.choice(sorted(capas), self.azar.integers(1, 4), replace=False) if self.azar.random() < 0.2 else ()
+        return {i: v for i, v in capas.items() if i not in fuera}
+
+    def noches(self) -> Iterator[tuple[int, Capas]]:
+        """Las noches en que se corre la revisión, con lo que encuentra. Una de cada doce no se corre."""
+        antes, dia, vuelve = self.publica(0, 0), 0, 0
+        for n in range(1, 31):
+            if n > vuelve and self.azar.random() < 0.1:
+                vuelve = n + int(self.azar.integers(1, 5))
+            corrio, dia = n > vuelve, n if n > vuelve else dia
+            ahora = self.publica(n, dia)
+            capas = [self._a_medias(*c) for c in zip(ahora, antes)] if corrio and self.azar.random() < 0.5 else ahora
+            antes, (prec, suma) = ahora, map(self._con_huecos, capas)
+            if self.azar.random() >= 1 / 12:
+                self.en_linea |= _en_linea(dia)
+                yield n, (prec, suma if self.azar.random() >= 0.1 else {})
+
+
+@pytest.mark.parametrize("clima", ["lluvioso", "siempre seco", "seco a ratos"])
+@pytest.mark.parametrize("semilla", MESES)
+def test_un_mes_con_todo_lo_que_puede_fallar_no_deja_nada_mal(red_comun, tmp_path, monkeypatch, clima, semilla):
+    """Cada falla tiene su prueba. Aquí van juntas y al azar, que es como se hallan las que nadie pensó. Solo se perdona el día que
+    no estuvo en línea ninguna noche: en el mes 224 el SENAMHI pasa del 16 al 33 sin publicar, y al volver ya no están dos."""
+    m = Mundo(red_comun, semilla)
+    if clima != "lluvioso":
+        m.llueve(_a_ratos(semilla) if clima == "seco a ratos" else lambda n: 0.02, semilla)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    senamhi = MesConTodo(m, np.random.default_rng(semilla))
+    for n, capas in senamhi.noches():
+        with suppress(archivo.FechaDudosa):
+            _corre(carpeta, _dia(n), capas)
+    for n in (33, 34):
+        _corre(carpeta, _dia(n), senamhi.publica(n, n))
+    mal, ultimo, a_medias = m.guardado(carpeta)
+    assert (mal, ultimo, a_medias & (senamhi.en_linea | _en_linea(33) | _en_linea(34))) == ([], _dia(34), set())
 
 
 @pytest.mark.parametrize("sumas", [range(0), range(1, 17)], ids=["con sumas", "sin sumas"])
@@ -237,6 +305,131 @@ def test_lo_guardado_de_un_dia_seco_no_se_cambia_por_la_lluvia_del_de_al_lado(re
     assert m.guardado(carpeta)[0] == []
     _corre(carpeta, _dia(2), _buena(m, 2))
     assert m.guardado(carpeta) == ([], _dia(2), set())
+
+
+def _en_cero(parte: float) -> Callable[[Mundo], np.ndarray]:
+    return lambda m: np.where(np.random.default_rng(1).random(len(m.red)) < parte, 0.0, m.mm[_dia(1)])
+
+
+@pytest.mark.parametrize("sumas", [range(0), range(1, 2)], ids=["con sumas", "sin la más reciente"])
+@pytest.mark.parametrize("llovio, guardado", [(0.4, _en_cero(1)), (0.4, _en_cero(0.3)), (0.4, _en_cero(0.1)), (0.0, lambda m: m.mm[INICIO])],
+                         ids=["todo en cero", "3 de cada 10 en cero", "1 de cada 10 en cero", "fue seco y quedó la lluvia de al lado"])
+def test_un_dia_que_quedo_mal_se_corrige_en_la_primera_noche_buena(red_comun, tmp_path, monkeypatch, sumas, llovio, guardado):
+    """El SENAMHI sube un día a medias y lo corrige después, o una noche mala dejó la lluvia del de al lado. Como la capa ya no
+    decía lo mismo que el archivo, se apartaba todas las noches y el día quedaba mal para siempre."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: llovio if n == 1 else 0.4)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    _corre(carpeta, _dia(1), _buena(m, 1))
+    malo = guardado(m)
+    archivo.guarda(carpeta, [lluvia.Serie(s.clave, s.punto, {1: float(malo[k])}) for k, s in enumerate(m.red)], _dia(1))
+    assert m.guardado(carpeta)[0] != []
+    assert "capas_a_medias" not in _corre(carpeta, _dia(2), _sin_sumas(sumas)(m, 2))
+    assert m.guardado(carpeta)[:2] == ([], _dia(2))
+
+
+def test_la_correccion_entra_aunque_el_senamhi_se_haya_detenido(red_comun, tmp_path, monkeypatch):
+    """La capa 1 no es de ayer, pero cuadran todas las sumas y las demás coinciden: es una sola lectura. Se apartaba cada noche, y a
+    los 15 días la corrección ya no estaba en línea."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    m.mm = {**m.mm, _dia(-3): _en_cero(0.3)(m)}
+    corregida = _buena(m, 0)
+    assert "capas_a_medias" not in _corre(carpeta, INICIO, corregida, atraso=4)
+    assert m.guardado(carpeta) == ([], INICIO, set())
+
+
+@pytest.mark.parametrize("sumas", [range(1, 2), range(1, 17)], ids=["sin la suma más reciente", "sin sumas"])
+def test_la_capa_de_ayer_no_entra_como_de_hoy_aunque_ayer_casi_no_llovio(red_comun, tmp_path, monkeypatch, sumas):
+    """Con tres aparatos mojados no se veía que la capa 1 repite a la 2, y sin la suma más reciente nada más la mira."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: 0.0 if n == 0 else 0.4)
+    m.mm[INICIO][:3] = 5.0
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    _corre(carpeta, _dia(1), _sin_sumas(sumas, _mezcla(lambda i: i > 1, True))(m, 1))
+    assert m.guardado(carpeta)[:2] == ([], INICIO)
+    _corre(carpeta, _dia(2), _buena(m, 2))
+    assert m.guardado(carpeta) == ([], _dia(2), set())
+
+
+@pytest.mark.parametrize("sumas_nuevas", [lambda i, b: True, lambda i, b: i > b], ids=["sumas de hoy", "sumas a la par"])
+@pytest.mark.parametrize("b", [1, 4])
+def test_si_falta_el_dia_de_detras_y_no_esta_guardado_la_capa_nueva_espera(red_comun, tmp_path, monkeypatch, b, sumas_nuevas):
+    """El SENAMHI corre las capas de la última a la primera y se detuvo al rehacer una, que falta. La noche anterior no corrió."""
+    m, carpeta = _empieza(Mundo(red_comun), tmp_path, monkeypatch)
+    (hoy, suma), (ayer, suma_ayer) = _buena(m, 2), _buena(m, 1)
+    prec = {i: (ayer if i <= b else hoy)[i] for i in hoy if i != b + 1}
+    _corre(carpeta, _dia(2), (prec, {i: (suma if sumas_nuevas(i, b) else suma_ayer)[i] for i in suma}))
+    assert m.guardado(carpeta)[0] == []
+    _corre(carpeta, _dia(3), _buena(m, 3))
+    assert m.guardado(carpeta) == ([], _dia(3), set())
+
+
+@pytest.mark.parametrize("clima", ["lluvioso", "seco a ratos"])
+@pytest.mark.parametrize("sumas", [range(0), range(1, 17)], ids=["con sumas", "sin sumas"])
+def test_si_el_senamhi_para_dos_dias_y_al_volver_se_queda_a_medio_camino(red_comun, tmp_path, monkeypatch, clima, sumas):
+    """Lo que queda sin correr es de hace tres días, no de ayer. Sin sumas, cada capa se distinguía de la de detrás y entraba con la
+    fecha de otro día: quedaba tanto mal que la noche siguiente ya no se reconocía el archivo."""
+    m = Mundo(red_comun)
+    if clima == "seco a ratos":
+        m.llueve(_a_ratos(3), 3)
+    m, carpeta = _empieza(m, tmp_path / "a", monkeypatch)
+    (hoy, suma), (viejas, _) = _buena(m, 3), _buena(m, 0)
+    for k in range(1, 15):
+        copia = shutil.copytree(carpeta, tmp_path / str(k))
+        with suppress(archivo.FechaDudosa):
+            _corre(copia, _dia(3), _sin_sumas(sumas, lambda *_, k=k: ({i: (hoy if i > k else viejas)[i] for i in hoy}, suma))(m, 3))
+        mal = m.guardado(copia)[0]
+        assert mal == [] or clima == "seco a ratos" and sumas, "en seco y sin ninguna suma puede quedar mal una noche (T249)"
+        _corre(copia, _dia(4), _buena(m, 4))
+        assert m.guardado(copia) == ([], _dia(4), set()), k
+
+
+@pytest.mark.parametrize("sumas", [range(0), range(1, 8), range(1, 17)], ids=["con sumas", "faltan siete sumas", "sin sumas"])
+def test_si_lo_guardado_contradice_la_fecha_no_entra_ninguna_capa(red_comun, tmp_path, monkeypatch, sumas):
+    """En seco, y con el SENAMHI detenido nueve días, el archivo no alcanza para poner la fecha. Si el satélite se equivoca, la capa más
+    vieja entraba sin mirar que lo guardado decía otra cosa."""
+    m, azar = Mundo(red_comun), np.random.default_rng(1)
+    m.llueve(lambda n: 0.0)
+    for n in range(-13, 1):                                          # seis mojados al día; la capa más vieja, la del -14, viene en cero
+        m.mm[_dia(n)][azar.choice(len(m.red), 6, replace=False)] = azar.uniform(1, 60, 6).round(1)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "satelite", lambda lectura, hoy: hoy - dt.timedelta(days=1))
+    _corre(carpeta, _dia(9), _sin_sumas(sumas)(m, 0))
+    assert m.guardado(carpeta)[:2] == ([], INICIO)
+
+
+def test_un_dia_repetido_justo_donde_se_detuvo_el_cambio_no_une_las_dos_partes(red_comun, tmp_path, monkeypatch):
+    """Las capas 1 a 8 son de hoy y las demás de ayer. Los dos días del borde llovió igual, así que la semana que los junta cuadra y
+    unía las nuevas con las viejas: siete días nuevos entraban con un día de menos. Las semanas de al lado no cuadran."""
+    m = Mundo(red_comun)
+    m.mm[INICIO] = m.mm[_dia(-1)]
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    hoy, ayer = _buena(m, 8), _buena(m, 7)                           # tras siete noches sin corrida
+    _corre(carpeta, _dia(8), tuple({i: (h if i <= 8 else a)[i] for i in h} for h, a in zip(hoy, ayer)))
+    assert m.guardado(carpeta)[0] == []
+
+
+def test_una_capa_seca_de_hace_dias_no_borra_la_mas_vieja_de_las_guardadas(red_comun, tmp_path, monkeypatch):
+    """El SENAMHI paró cuatro días y le quedó la capa 15 sin correr; ese día viejo fue seco. Mañana ese día ya no está en línea, así
+    que los ceros quedaban para siempre."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: 0.0 if n == -14 else 0.4)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    (hoy, _), (viejas, _) = _buena(m, 5), _buena(m, 0)
+    _corre(carpeta, _dia(5), ({**hoy, 15: viejas[15]}, {}))
+    assert m.guardado(carpeta)[0] == []
+
+
+@pytest.mark.parametrize("sumas, atraso", [(range(0), 0), (range(1, 2), 1), (range(1, 17), 9)], ids=["con sumas", "sin la más reciente", "sin sumas"])
+def test_en_seco_el_archivo_sigue_con_un_dia_de_atraso_a_lo_mas(red_comun, tmp_path, monkeypatch, sumas, atraso):
+    """Lo que cuesta pedir una prueba de la fecha: con casi todo en cero, la capa 1 espera a la noche siguiente."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: 0.5 if n < -5 else 0.005)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    for n in range(1, 9):
+        _corre(carpeta, _dia(n), _sin_sumas(sumas)(m, n))
+        mal, ultimo, _ = m.guardado(carpeta)
+        assert mal == [] and (_dia(n) - ultimo).days <= atraso, n
 
 
 def test_sin_ninguna_suma_solo_esperan_los_sitios_con_dos_aparatos(mundo):

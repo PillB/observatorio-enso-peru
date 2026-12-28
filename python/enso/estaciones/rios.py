@@ -62,7 +62,7 @@ MEDIDOS = {None: "", "antes": ", medidos cuando el agua ya había salido", "desp
 OTRO_MOMENTO = {"antes": ANTES, "despues": DESPUES}          # la medida no es de cuando salió el agua
 CUANTO = {"m³/s": "con cuántos m³/s", "m": "con cuántos metros", "m s.n.m.": "a cuántos metros sobre el nivel del mar"}
 #: Un «no» en un texto contradice la primera regla, lo diga quien lo diga: «no se registraron desbordes», «evitaron que el
-#: agua se saliera». «La fuente no da la hora del desborde» sí vale. Otras formas de calmar solo las ve una persona (T178).
+#: agua se saliera». «La fuente no da la hora del desborde» sí vale. Otras formas de calmar solo las ve una persona (T248).
 _RELLENO = (r"(?:(?:se|le|lo|hubo|hay|hubiera|ha|han|había|habían|a|al|el|la|los|las|un|una|que|ningún|ninguna|nuevos|más|río|agua|lleg\w+|"
             r"alcanz\w+|registr\w+|report\w+|ocurr\w+|produ\w+|present\w+|exist\w+|provoc\w+|caus\w+|gener\w+)\s+){0,6}")
 DICE_NO = re.compile(rf"\b(?:no|nunca|tampoco|sin|ningún|ninguna|evit\w+|imp[ie]d\w+|descart\w+)\s+{_RELLENO}(?:desb[oó]rd|inund|sal(?:ió|ido|ir|iera|ía)\b)"
@@ -173,7 +173,8 @@ def _revisa_color(d: dict[str, Any] | None, quien: str) -> None:
 def _revisa_rojo_entonces(r: dict[str, Any] | None, quien: str) -> None:
     """El rojo que la autoridad usaba en esa fecha, si consta y no es el de hoy."""
     if r:
-        _exige(r["valor"] > 0 and r["quien"] in DECLARA and _enlace(r["fuente"]), quien, "el rojo de entonces necesita valor, quién y fuente")
+        _exige(r["valor"] > 0 and r["quien"] in DECLARA and _oficial(r["fuente"]), quien,
+               "el rojo de entonces necesita valor, quién y un enlace oficial")
 
 
 def lee(carpeta: Path = DATOS) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, dict[str, Any]]]:

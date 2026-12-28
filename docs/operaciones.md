@@ -368,6 +368,7 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 | Código | Qué pasó | Qué hacer |
 |---|---|---|
 | `capa_sin_respuesta`, `capa_ilegible`, `capa_corta` | El SENAMHI no dio una de las 31 capas en tres lecturas seguidas, o la dio rota o con menos de 200 estaciones | Nada si es un día: la corrida siguiente vuelve a leer los 15. Si sigue, el aviso trae lo que contestó el servidor |
+| `filas_vacias` | Una capa trae estaciones sin datos o sin lugar. Esas filas no se usan; las demás sí | Nada si es una noche. Si se repite, abrir la capa que nombra el aviso y ver qué estación es |
 | `capas_en_movimiento` | Se leyó hasta ocho veces, con un minuto en medio, y nunca hubo dos lecturas seguidas iguales. No se guardó nada. La copia de esa noche en el artefacto lleva la marca `no-quietas.txt`, y `--capas` no la acepta | Nada si es una noche: las capas duran 15 días en línea. Si se repite, abrir dos veces una de las que nombra el aviso y ver qué cambia. Si es la hora en que el SENAMHI las corre, mover la de la corrida; si cambia algo que no es lluvia, sacarlo de `_dicen_lo_mismo` en `revisa.py` |
 | `faltan_codigos` | Muchos pluviómetros llegaron sin su código, o con uno que traen dos series. Se siguen por el lugar, porque ya se conocían | Nada si es un día; si sigue, ver si el SENAMHI cambió las capas de sumas, que son las que traen el código |
 | `sin_dueno` | Muchos valores sin código en lugares con dos pluviómetros: no se sabe de cuál son y esa noche no se guardan | Lo mismo. A los 15 días esos valores ya no se pueden recuperar |
@@ -377,7 +378,7 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 | `se_repite` | Uno de los avisos que se arreglan solos salió en 3 de las últimas 5 noches | Mirar ese aviso en esta tabla: ya no se está arreglando solo |
 | `fuera_del_pais` | Una estación con coordenadas fuera del Perú. No se usa | Nada; si son muchas, ver si el SENAMHI cambió las coordenadas |
 | `valor_imposible` | Una lluvia negativa, de más de 700 mm o que no es un número. Queda como hueco | Mirar si se repite en la misma estación |
-| `capas_a_medias` | Unas capas eran de hoy y otras de ayer, aunque las dos lecturas salieran iguales. Las que contradicen al archivo no se guardan, y las que no puede juzgar esperan | Nada; si se repite, cambiar la hora de la corrida |
+| `capas_a_medias` | Unas capas eran de hoy y otras de ayer, aunque las dos lecturas salieran iguales. Una capa sin prueba de su día no se guarda y espera a la noche siguiente | Nada si es una noche. Si se repite con las mismas capas y casi no llueve, esperan a que llueva. Si se repite a la misma hora, mover la de la corrida. Si dura más de una semana, rehacer el archivo desde las copias de `capas-senamhi`, como dice arriba |
 | `capas_sin_renovar` | El último día publicado tiene más de 3 días | Abrir el mapa del SENAMHI y ver si está detenido |
 | `satelite_ilegible`, `satelite_incompleto` | Falta el satélite de un día. Se juzga solo con las vecinas. La segunda noche ya queda en `notas` | Nada; si son varios seguidos, ver si CMORPH2 cambió de dirección |
 | `dia_contra_satelite` | Toda la red contradice al satélite un día. Ese día no cuenta | Mirar la capa de ese día: suele ser una carga en ceros |

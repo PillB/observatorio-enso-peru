@@ -389,8 +389,9 @@ def _dias_malos(carpeta: Path, verdad) -> tuple[set[int], set[int]]:
 
 
 @pytest.mark.parametrize("sumas", [range(1, 10), ()], ids=["con sumas", "sin sumas"])
-def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path, sumas):
-    """El malo se parece al de al lado todas las noches: se rechazaban cada vez más capas buenas, hasta correr un día todo."""
+def test_un_dia_mal_guardado_se_corrige_y_no_corre_el_archivo_entero(tmp_path, sumas):
+    """El malo se parece al de al lado todas las noches: se rechazaban cada vez más capas buenas, hasta correr un día todo. Luego
+    esperaba solo la capa que lo contradecía, y el día quedaba mal para siempre."""
     verdad = _verdad(3)
     archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
     corrida = [lluvia.Serie(s.clave, s.punto, {1: verdad[2, k]}) for k, s in enumerate(_capas(verdad, 0))]
@@ -398,12 +399,12 @@ def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path, sumas):
     for dia in range(3, 25):
         ultimo, series = archivo.fecha_por_archivo(_capas(verdad, dia), tmp_path, HOY + timedelta(days=dia + 1)), _capas(verdad, dia)
         assert ultimo == HOY + timedelta(days=dia)
+        # Sin sumas, la primera noche el día 2 es igual al que está mal guardado, que es más viejo. Ese se corrige, y a la otra entra.
         malas = archivo.capas_corridas(series, tmp_path, ultimo, firmes=sumas)
-        # La capa que contradice al día malo. Sin sumas también espera la de al lado, que es la del día que se perdió.
-        assert malas == ([] if dia > 15 else [dia] if sumas else [dia - 1, dia])
+        assert malas == ([1, 2] if dia == 3 and not sumas else [])
         _quita(series, malas)
         archivo.guarda(tmp_path, series, ultimo)
-    assert _dias_malos(tmp_path, verdad) == ({1}, set(range(-14, 25)))
+        assert _dias_malos(tmp_path, verdad) == (set(), set(range(-14, dia + 1 - len(malas))))
 
 
 def test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer(tmp_path):

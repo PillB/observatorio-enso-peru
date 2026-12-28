@@ -46,7 +46,7 @@ class Servidor:
 
 
 def _fila(dato: Any, **mas: Any) -> list[dict[str, Any]]:
-    return [{"geometry": None, "properties": dato, **mas}]
+    return [{"geometry": {"coordinates": [-75.0, -10.0]}, "properties": dato, **mas}]
 
 
 @pytest.fixture(autouse=True)
@@ -107,15 +107,30 @@ def test_si_en_una_lectura_no_habia_ningun_archivo_se_espera_a_que_vuelvan(vez):
     assert s.lee() == ({c: c for c in TODAS}, [])
 
 
-def test_la_capa_que_solo_llego_en_la_ultima_lectura_no_se_usa_y_se_dice():
-    """Las otras faltan por turnos, así que nunca son las mismas tres veces seguidas."""
+def _que_nace_al_final() -> Servidor:
+    """Una capa solo llega en la última lectura. Las otras faltan por turnos, así que nunca son las mismas tres veces seguidas."""
     def dice(capa: str, seg: float) -> Any:
         vez = (s.pedidos - 1) // len(TODAS)
         return None if vez < revisa.LECTURAS - 1 and capa in (DIARIAS[4], SUMAS[vez]) else _fila(capa)
     s = Servidor(dice)
+    return s
+
+
+def test_la_capa_que_solo_llego_en_la_ultima_lectura_no_se_usa_y_se_dice():
+    s = _que_nace_al_final()
     capas, avisos = s.lee()
     assert set(TODAS) - set(capas) == {DIARIAS[4], SUMAS[revisa.LECTURAS - 2]}
     assert set(avisos) == {f"capa_sin_respuesta: {c} llegó una sola vez" for c in set(TODAS) - set(capas)}
+
+
+def test_la_copia_de_la_noche_da_las_mismas_capas_que_se_usaron(tmp_path, monkeypatch):
+    """La que llegó una sola vez quedaba en la copia sin marca: al leerla otra noche entraba, y puede ser de otro día."""
+    usadas, _ = _que_nace_al_final().lee()
+    monkeypatch.setattr(revisa.time, "sleep", lambda s: None)
+    monkeypatch.setattr(revisa, "red", lambda cliente, s=_que_nace_al_final(): s.trae)
+    assert revisa.main(["--archivo", str(tmp_path / "a"), "--salida", str(tmp_path / "p.json"), "--crudo", str(tmp_path / "crudo")]) == 2
+    copia = revisa.de_copia(tmp_path / "crudo")
+    assert {c for c in TODAS if copia(revisa.WFS + c)} == set(usadas) < set(TODAS)
 
 
 def test_si_no_paran_de_cambiar_no_sale_nada_y_dice_cuales():
@@ -186,17 +201,25 @@ def test_la_copia_de_una_noche_en_que_no_paraban_de_cambiar_no_se_puede_leer(tmp
     assert revisa.main([*argv, "--capas", str(crudo)]) == 2
     dicho = capsys.readouterr().err
     assert "la copia crudo no se puede usar" in dicho and "31 capas todavía cambian" in dicho and not (tmp_path / "a").exists()
+    assert revisa.main([*argv, "--capas", str(crudo), "--crudo", str(tmp_path / "otra")]) == 2, "terminaba en 1: «el documento salió»"
+    capsys.readouterr()
     monkeypatch.setattr(revisa, "red", lambda cliente: lambda url: json.dumps({"features": _fila("x")}).encode())
     revisa.main([*argv, "--crudo", str(crudo)])
     revisa.main([*argv, "--capas", str(crudo)])
     assert "no se puede usar" not in capsys.readouterr().err, "la marca es de aquella noche, no de la carpeta"
 
 
-def test_una_fila_vacia_en_una_sola_lectura_se_dice_y_no_tumba_el_programa():
-    """Terminaba en 1, que quiere decir «el documento salió»."""
-    s = Servidor(lambda capa, seg: [None] if capa == SUMAS[2] and s.pedidos > len(TODAS) else _fila(capa))
-    with pytest.raises(revisa.SinDatos, match="las capas del SENAMHI cambiaron de forma: AttributeError"):
-        revisa.baja_capas(s.trae, [], {}, s.espera)
+@pytest.mark.parametrize("vacia", [None, 7, {}, {"geometry": None, "properties": {"prec": 1}}, {"geometry": {"coordinates": [0, 0]}}])
+def test_una_fila_vacia_cuesta_esa_fila_y_se_dice_en_que_capa(vacia):
+    """Por una estación sin lugar se perdía la noche de las otras 900, y no se decía qué capa la traía."""
+    s = Servidor(lambda capa, seg: ([vacia] if capa == SUMAS[2] else []) + _fila(capa))
+    capas, avisos = s.lee()
+    assert capas == {c: c for c in TODAS} and avisos == [f"filas_vacias: {SUMAS[2]} trae 1 de 2 filas sin datos o sin lugar"]
+
+
+def test_la_fila_que_solo_viene_vacia_en_una_lectura_es_un_cambio_y_se_vuelve_a_leer():
+    s = Servidor(lambda capa, seg: _fila(capa) + ([None] if s.pedidos <= len(TODAS) else _fila("otra")))
+    assert s.lee()[1] == [] and s.pedidos == 3 * len(TODAS)
 
 
 @pytest.mark.parametrize("cuerpo", [b'{"features": null}', b'{"features": 7}', b"[]", b"7", b"{}"])

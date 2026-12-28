@@ -34,11 +34,14 @@ CAMPOS_NOCHE = ("noche", "avisos")
 CAMPOS_ESPERA = ("clave", "desde", "noches")
 NOCHES, SE_REPITE = 5, 3  # un aviso en tres de las últimas cinco noches ya no es pasajero
 MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
-MIN_POR_CAPA = 5         # aparatos con lluvia: con menos no se juzga una capa suelta. Con 15, un mes seco de 40 quedaba con 7 valores mal
+MIN_POR_CAPA = 5         # aparatos con lluvia: con menos no se juzga una capa suelta
 ARCHIVO_VIEJO = 10       # días: con el último día guardado más atrás, decide el satélite
 CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
 MIN_SATELITE = 8         # días con satélite para confirmar la fecha con él
 VENTAJA = 0.08           # la fecha correcta dio 0,56 y la siguiente 0,37
+TODAS = set(range(1, DIAS - VENTANA + 2))     # las semanas que se pueden comprobar con los 15 días
+Leido = dict[tuple[int, str], float]        # (capa, aparato): mm
+Guardado = dict[tuple[date, str], float]    # (día, aparato): mm
 
 
 class FechaDudosa(Exception):
@@ -113,58 +116,85 @@ def _concordancia(series: list[Serie], ultimo: date, guardado: dict[tuple[date, 
     return salida
 
 
-def _compara(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> tuple[set[int], set[int]]:
-    """Qué capas traen lo mismo que el archivo si la 1 es `ultimo`, y cuáles otra cosa. La que casi no tiene lluvia no está.
+def _en_tabla(series: list[Serie]) -> Leido:
+    return {(c, s.clave): mm for s in series for c, mm in s.mm.items() if mm is not None}
 
-    Se miran los aparatos con lluvia en la capa **o** en el archivo. Si se pide en los dos, un día seco leído con la lluvia del
-    de al lado no tiene con qué contradecirse, y borraba un día ya guardado. Se puede pedir eso porque el SENAMHI casi no
-    corrige: del 24 al 28 de diciembre de 2026 no cambió ninguno de los 5.301 valores que seguían en línea.
+
+def _compara(leido: Leido, ultimo: date, guardado: Guardado) -> tuple[set[int], set[int]]:
+    """Qué capas traen lo mismo que lo guardado si la 1 es `ultimo`, y cuáles otra cosa. La que casi no tiene lluvia no está.
+
+    Se miran los aparatos con lluvia en la capa **o** en lo guardado. Si se pide en los dos, un día seco leído con la lluvia del
+    de al lado no tiene con qué contradecirse, y borraba un día ya guardado.
     """
     cuentas: dict[int, list[int]] = defaultdict(lambda: [0, 0])
-    for s in series:
-        for capa, mm in s.mm.items():
-            antes = guardado.get((ultimo - timedelta(days=capa - 1), s.clave))
-            if None not in (mm, antes) and (mm or antes):
-                cuentas[capa][0] += mm == antes
-                cuentas[capa][1] += 1
+    for (capa, clave), mm in leido.items():
+        antes = guardado.get((ultimo - timedelta(days=capa - 1), clave))
+        if antes is not None and (mm or antes):
+            cuentas[capa][0] += mm == antes
+            cuentas[capa][1] += 1
     juzgadas = {c for c, (_, n) in cuentas.items() if n >= MIN_POR_CAPA}
     coinciden = {c for c in juzgadas if cuentas[c][0] >= CONCUERDA * cuentas[c][1]}
     return coinciden, juzgadas - coinciden
 
 
-def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
-    """¿Alguna capa trae el día de al lado, según el archivo?
+def _semana(i: int) -> set[int]:
+    return set(range(i, i + VENTANA))
 
-    Con el día anterior solo se compara la capa 1. Un día mal guardado se parece al de al lado todas las noches, y comparar las
-    demás hacía rechazar cada vez más capas buenas hasta correr un día el archivo entero.
+
+def _tramos(semanas: Collection[int], malas: Collection[int] = ()) -> list[set[int]]:
+    """Las capas que se leyeron juntas: si la suma de una semana cuadra, sus siete días son de la misma lectura.
+
+    Dos semanas que comparten un día son un solo tramo, salvo que en medio haya una que no cuadra: ahí se detuvo el cambio.
     """
-    buenas, antes, despues = (_compara(series, ultimo + timedelta(days=k), guardado)[0] for k in (0, -1, 1))
-    return bool(({1} & antes | despues) - buenas)
-
-
-def _tramos(semanas: Collection[int]) -> list[set[int]]:
-    """Las capas que se leyeron juntas: si la suma de una semana cuadra, sus siete días son de la misma lectura."""
     tramos: list[set[int]] = []
     for i in sorted(semanas):
-        dias = set(range(i, i + VENTANA))
-        if tramos and tramos[-1] & dias:
+        dias = _semana(i)
+        if tramos and tramos[-1] & dias and not any(_semana(m) <= tramos[-1] | dias for m in malas):
             tramos[-1] |= dias
         else:
             tramos.append(dias)
     return tramos
 
 
-def _dudosas(mal: set[int], a_medias: bool) -> set[int]:
-    """De qué capas se duda. De todas, si algo dice que se leyó a medias. Si no, desde la que contradice al archivo: se leyeron en
-    orden, y las más nuevas son de la misma lectura que dio la fecha."""
-    return set(range(1 if a_medias else min(mal, default=DIAS + 2) - 1, DIAS + 1))
-
-
-def _seguras(tramos: list[set[int]], coinciden: set[int], mal: set[int]) -> set[int]:
+def _atadas(tramos: list[set[int]], coinciden: set[int], mal: set[int]) -> set[int]:
     """Las capas que se leyeron junto a otras cuya fecha se sabe. Si el archivo no juzga ninguna, la fecha la puso el satélite con
     todas, y es la del tramo que tiene más de la mitad."""
     sin_archivo = not coinciden | mal
     return {c for t in tramos if len(t & coinciden) > len(t & mal) or sin_archivo and len(t) > DIAS // 2 for c in t}
+
+
+def _ya_corrida(c: int, leido: Leido, detras_es_suya: bool, ultimo: date, guardado: Guardado) -> bool:
+    """¿Se ve que la capa `c` no sigue siendo la de ayer? Entonces traería el día de detrás: el de la capa siguiente, o si esa no
+    llegó, el del archivo. Si en los dos días casi no llovió, o el de detrás no se conoce, no se ve."""
+    dia = ultimo - timedelta(days=c)
+    detras = {(dia, k): mm for (i, k), mm in leido.items() if i == c + 1}
+    if detras and not detras_es_suya:
+        return False
+    esta = {(c + 1, k): mm for (i, k), mm in leido.items() if i == c}
+    return bool(_compara(esta, ultimo, detras or guardado)[1])
+
+
+def _puede_ser_vieja(leido: Leido, mal: set[int], ultimo: date, guardado: Guardado) -> set[int]:
+    """Las capas que traen lo mismo que un día guardado más viejo que el suyo: el SENAMHI se detuvo unos días y no las ha corrido.
+    También las que contradicen al archivo casi sin lluvia: se parecen a cualquier día seco, y borrarían uno guardado."""
+    def es_vieja(c: int) -> bool:
+        capa = {(1, k): mm for (i, k), mm in leido.items() if i == c}
+        return c in mal and sum(mm > 0 for mm in capa.values()) < MIN_POR_CAPA or any(
+            _compara(capa, ultimo - timedelta(days=c - 1 + atras), guardado)[0] for atras in range(1, DIAS))
+    return {c for c in {i for i, _ in leido} if es_vieja(c)}
+
+
+def _las_ya_corridas(leido: Leido, suyas: set[int], fuera: set[int], ultimo: date, guardado: Guardado) -> set[int]:
+    """Las `suyas` y las que se ve que ya no son las de ayer, de la más vieja a la más nueva: cada una se compara con la de detrás.
+
+    Sin ninguna suya, el archivo no juzga ninguna, no hay sumas y la fecha la puso el satélite: la más vieja que llegó es la primera.
+    """
+    presentes = {c for c, _ in leido}
+    vistas = set(suyas) or {max(presentes, default=0)} - fuera
+    for c in sorted(presentes - vistas - fuera, reverse=True):
+        if _ya_corrida(c, leido, c + 1 in vistas, ultimo, guardado):
+            vistas.add(c)
+    return vistas
 
 
 def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, firmes: Collection[int] = (), malas: Collection[int] = (),
@@ -172,19 +202,31 @@ def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, firmes: 
     """Capas que no se guardan esta noche, porque pueden traer el día de al lado.
 
     Pasa si se lee mientras el SENAMHI las corre. `revisa.lee_quietas` lo evita leyendo dos veces; esto es para el cambio que
-    se queda a medio camino más tiempo del que hay entre las dos lecturas.
+    se queda a medio camino más tiempo del que hay entre las dos lecturas: cada capa trae su día o todavía el de detrás.
 
-    Las que contradicen al archivo, siempre. Las que el archivo no puede juzgar, como la del día nuevo, se guardan si las sumas
-    dicen que se leyeron junto a otras que sí coinciden. Si no lo dicen, esperan cuando hay alguna señal de lectura a medias: una
-    semana que no cuadra, una capa con el día de al lado, o que la más nueva no sea la de ayer. Mañana siguen en línea; si entrara
-    una con la fecha de otra, la buena la contradiría desde entonces y no entraría nunca.
+    Una capa entra solo si algo dice cuál es su día:
+
+    - trae lo mismo que el archivo;
+    - las sumas de la semana la atan a otras que en su mayoría traen lo mismo que el archivo;
+    - la más nueva es la de ayer, se ve que esta ya no es la de ayer ni la de un día más viejo, y ninguna suma dice otra cosa.
+
+    Por las dos últimas entra también la que el SENAMHI corrigió, o la que una noche mala dejó mal guardada.
+
+    Si cuadran las sumas de todas las semanas, se leyeron juntas y entran todas. Si el archivo contradice a tantas como confirma,
+    la fecha `ultimo` no es de fiar y no entra ninguna. Las que no entran siguen en línea mañana.
     """
-    guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS + 1), ultimo + timedelta(days=1))
-    coinciden, mal = _compara(series, ultimo, guardado)
-    presentes = {c for s in series for c, mm in s.mm.items() if mm is not None}
-    dudosas = _dudosas(mal, bool(malas) or not es_ayer or _leidas_a_medias(series, ultimo, guardado))
-    dudosas -= _seguras(_tramos(firmes), coinciden, mal)
-    return sorted(mal | dudosas & presentes - coinciden)
+    guardado = lluvia(carpeta, ultimo - timedelta(days=2 * DIAS), ultimo)
+    leido = _en_tabla(series)
+    coinciden, mal = _compara(leido, ultimo, guardado)
+    if mal and len(mal) >= len(coinciden):
+        return sorted({c for c, _ in leido})
+    if TODAS <= set(firmes):
+        return []
+    suyas = coinciden | _atadas(_tramos(firmes, malas), coinciden, mal)
+    if es_ayer:
+        fuera = _puede_ser_vieja(leido, mal, ultimo, guardado).union(*map(_semana, malas))
+        suyas = _las_ya_corridas(leido, suyas, fuera, ultimo, guardado)
+    return sorted({c for c, _ in leido} - suyas)
 
 
 def capas_repetidas(series: list[Serie], firmes: Collection[int] = ()) -> list[int]:

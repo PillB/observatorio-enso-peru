@@ -320,7 +320,8 @@ Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pr
 
 Encargo del propietario: hallar las estaciones que marcan cero mientras llueve a su lado, y comparar el umbral rojo de cada
 río con el caudal en que de verdad se desbordó. Método, cifras y red team en
-[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en T170 a T178. No abre G4: no cambia nada en el sitio.
+[estaciones-y-rios.md](estaciones-y-rios.md); lo que se pierde, en
+[T240 a T248](rondas/2026-12-28-pluviometros-dos-versiones-en-una.md#compensaciones). No abre G4: no cambia nada en el sitio.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -379,7 +380,7 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 - *Un día que el satélite nunca completa abría un issue.* Se avisaba tres noches, que es justo el límite. Ahora se avisa
   una.
 - *Un «no se desbordó» entraba escrito de otra forma.* La lista de formas creció, y queda dicho que no las cubre todas
-  (T178).
+  (T248).
 
 **Lo que halló la lectura contra las fuentes, y cómo quedó:**
 
@@ -449,8 +450,8 @@ río con el caudal en que de verdad se desbordó. Método, cifras y red team en
 
 **Queda pendiente:**
 
-- Los cortes se rehacen con un año de archivo peruano (T170). Los casos y los rojos se revisan a mano al cierre de cada
-  temporada (T172 y T176).
+- Los cortes se rehacen con un año de archivo peruano (T240). Los casos y los rojos se revisan a mano al cierre de cada
+  temporada (T242 y T246).
 - Saber qué sitios son estaciones de río sin pluviómetro.
 - Mostrarlo en el sitio: es de otra tarea, y ahí se abre G4.
 

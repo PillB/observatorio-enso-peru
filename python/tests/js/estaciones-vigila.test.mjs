@@ -61,7 +61,7 @@ test('no poder leer la rama no se toma por silencio', async () => {
 
 test('un aviso que se arregla solo no molesta y uno desconocido sí', async () => {
   const unaNoche = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'sumas_no_cuadran',
-    'faltan_codigos', 'sin_dueno'];
+    'faltan_codigos', 'sin_dueno', 'filas_vacias'];
   const pasajero = mundo(doc(1, unaNoche.map((c) => `${c}: 2027-01-08 trae 30 de 48`)));
   const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira ##[error]y', 'otro: enso-fp:site-stale']));
   await pasajero.mira();

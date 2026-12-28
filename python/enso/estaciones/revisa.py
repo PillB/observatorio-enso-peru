@@ -61,6 +61,7 @@ MODELO = Path(__file__).with_name("datos") / "modelo_lluvia.json"
 LIMA = ZoneInfo("America/Lima")
 Trae = Callable[[str], "bytes | None"]
 Capas = dict[tuple[str, int], list[dict[str, Any]]]
+Descarta = Callable[[str], None]
 
 
 NO_QUIETAS = "no-quietas.txt"      # en la copia de una noche en que no hubo dos lecturas iguales
@@ -90,14 +91,16 @@ def _capa(nombre: str, trae: Trae, avisos: list[str], minimo: int) -> list[dict[
         return None
     try:
         rasgos = json.loads(cuerpo)["features"]
-        trae_filas = len(rasgos)
+        llenos = [r for r in rasgos if isinstance(r, dict) and r.get("geometry") and r.get("properties")]
     except (ValueError, KeyError, TypeError):
         avisos.append(f"capa_ilegible: {nombre} no es GeoJSON; {_que_dice(cuerpo)}")
         return None
-    if trae_filas < minimo:
-        avisos.append(f"capa_corta: {nombre} trae {trae_filas} estaciones y se esperaban al menos {minimo}")
+    if len(llenos) < len(rasgos):
+        avisos.append(f"filas_vacias: {nombre} trae {len(rasgos) - len(llenos)} de {len(rasgos)} filas sin datos o sin lugar")
+    if len(llenos) < minimo:
+        avisos.append(f"capa_corta: {nombre} trae {len(llenos)} estaciones y se esperaban al menos {minimo}")
         return None
-    return rasgos
+    return llenos
 
 
 def _lee_todo(trae: Trae) -> tuple[Capas, list[str]]:
@@ -117,42 +120,43 @@ def _dicen_lo_mismo(una: list[dict[str, Any]], otra: list[dict[str, Any]]) -> bo
 
 
 def _compara(antes: Capas, ahora: Capas) -> tuple[list[str], list[str], bool]:
-    """Las capas que cambiaron entre dos lecturas, un aviso por cada una que solo llegó en la segunda, y si todo sigue igual,
-    también lo que falta."""
+    """Las capas que cambiaron entre dos lecturas, las que solo llegaron en la segunda, y si todo sigue igual, también lo que falta."""
     cambian = [m.format(i=i) for m, i in sorted(ahora.keys() & antes.keys()) if not _dicen_lo_mismo(antes[m, i], ahora[m, i])]
-    solas = [f"capa_sin_respuesta: {m.format(i=i)} llegó una sola vez" for m, i in sorted(ahora.keys() - antes.keys())]
-    return cambian, solas, not cambian and ahora.keys() == antes.keys()
+    return cambian, [m.format(i=i) for m, i in sorted(ahora.keys() - antes.keys())], not cambian and ahora.keys() == antes.keys()
 
 
-def lee_quietas(trae: Trae, espera: Callable[[float], None], reloj: Callable[[], float] = time.monotonic) -> tuple[Capas, list[str]]:
+def lee_quietas(trae: Trae, espera: Callable[[float], None], reloj: Callable[[], float] = time.monotonic,
+                descarta: Descarta = lambda capa: None) -> tuple[Capas, list[str]]:
     """Lee todo hasta que dos lecturas seguidas digan lo mismo, para no juntar capas de antes y de después de un cambio.
 
     La primera lectura termina antes de que empiece la segunda. Entonces, todo lo que salió igual en las dos estaba a la vez
     en el servidor en ese momento. Si falta alguna capa también se vuelve a leer, porque suele ser un archivo que se está
     rehaciendo; si faltan las mismas tres veces seguidas, se sigue sin ellas. Si no llega ninguna dos veces, el servidor no
-    contesta y no se insiste más.
+    contesta y no se insiste más. La que solo llegó en la última lectura no se usa, y se le dice a `descarta`.
     """
     empezo, (ahora, _), iguales = reloj(), _lee_todo(trae), 1
     for vez in range(2, LECTURAS + 1):
         espera(ENTRE_LECTURAS_S)
         antes, (ahora, avisos) = ahora, _lee_todo(trae)
         cambian, solas, igual = _compara(antes, ahora)
-        avisos += solas
-        iguales = iguales + 1 if igual else 1
+        avisos += [f"capa_sin_respuesta: {capa} llegó una sola vez" for capa in solas]
+        iguales = iguales * igual + 1            # vuelve a 1 si no salió igual
         no_mas = any((vez == LECTURAS, reloj() - empezo > PLAZO_S, not {**antes, **ahora}))
         if no_mas or not cambian and (not avisos or iguales == MISMO_HUECO):
             break
     if cambian:
         raise EnMovimiento(f"capas_en_movimiento: tras {vez} lecturas, {len(cambian)} capas todavía cambian de una a otra: "
                            f"{', '.join(cambian[:4])}. No se guarda nada; mañana siguen en línea")
+    for capa in solas:
+        descarta(capa)
     return {c: ahora[c] for c in sorted(ahora.keys() & antes.keys())}, avisos
 
 
 def baja_capas(trae: Trae, avisos: list[str], conocidos: dict[lluvia.Sitio, set[str]],
-               espera: Callable[[float], None]) -> lluvia.Lectura:
+               espera: Callable[[float], None], descarta: Descarta = lambda capa: None) -> lluvia.Lectura:
     """Las 15 capas diarias y las 16 de sumas. Una capa que falla deja un hueco, no tumba a las demás."""
     try:
-        llegaron, dichos = lee_quietas(trae, espera)
+        llegaron, dichos = lee_quietas(trae, espera, descarta=descarta)
         avisos.extend(dichos)
         capas, sumas = ({i: r for (m, i), r in llegaron.items() if m == molde} for molde in (lluvia.CAPA_DIA, lluvia.CAPA_SUMA))
         if not capas:
@@ -219,13 +223,13 @@ def aparta(lectura: lluvia.Lectura, capas: list[int], porque: str, avisos: list[
 
 
 def archiva(lectura: lluvia.Lectura, carpeta: Path, ultimo: date, hoy: date, avisos: list[str]) -> None:
-    """Aparta las capas que no cuadran con lo archivado y guarda el resto."""
+    """Aparta las capas de las que no se sabe el día y guarda el resto."""
     primera, todas = not (carpeta / "aparatos.csv").exists(), {c for s in lectura.series for c in s.mm}
     corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo, firmes=lectura.firmes, malas=lectura.malas,
                                       es_ayer=(hoy - ultimo).days == 1)
     if primera and set(corridas) == todas:                     # sin archivo, esperar dejaría la red vacía si nunca cuadran
         corridas = []
-    aparta(lectura, corridas, "no coinciden con lo archivado o con las sumas", avisos)
+    aparta(lectura, corridas, "no tienen prueba de ser del día que les toca", avisos)
     if (hoy - ultimo).days > ATRASO_DIAS:
         avisos.append(f"capas_sin_renovar: el último día publicado es {ultimo}, hace {(hoy - ultimo).days} días")
     nuevos, corregidos = archivo.guarda(carpeta, lectura.series, ultimo)
@@ -368,14 +372,15 @@ def documento(carpeta: Path, hasta: date, ahora: datetime, avisos: list[str], no
 
 
 def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae,
-          espera: Callable[[float], None] = lambda s: None) -> dict[str, Any]:
-    """Una corrida completa. Las dos funciones de red, y la espera entre lecturas, se pasan para poder probarla sin red."""
+          espera: Callable[[float], None] = lambda s: None, descarta: Descarta = lambda capa: None) -> dict[str, Any]:
+    """Una corrida completa. Las dos funciones de red, y la espera entre lecturas, se pasan para poder probarla sin red. A
+    `descarta` se le dice cada capa que llegó y no se usó."""
     avisos: list[str] = []
     hoy = ahora.astimezone(LIMA).date()
     conocidos: dict[lluvia.Sitio, set[str]] = defaultdict(set)
     for a in registro.vigentes(carpeta, hoy).values():
         conocidos[a.lat, a.lon].add(a.codigo)
-    lectura = baja_capas(trae, avisos, conocidos, espera)
+    lectura = baja_capas(trae, avisos, conocidos, espera, descarta)
     reconoce(lectura, carpeta, hoy, avisos)
     aparta(lectura, archivo.capas_repetidas(lectura.series, lectura.firmes), "son todavía de ayer", avisos)
     vacio = not (carpeta / "aparatos.csv").exists()
@@ -423,13 +428,17 @@ def red(cliente: Any, espera: Callable[[float], None] = time.sleep, reloj: Calla
     return trae
 
 
+def _copia(carpeta: Path, capa: str) -> Path:
+    return carpeta / f"{capa.rsplit(':', 1)[-1]}.json.gz"
+
+
 def con_copia(trae: Trae, carpeta: Path) -> Trae:
     """Lo mismo que `trae`, y deja la última respuesta de cada capa, tal como llegó, en `carpeta`."""
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / NO_QUIETAS).unlink(missing_ok=True)
 
     def f(url: str) -> bytes | None:
-        cuerpo, p = trae(url), carpeta / f"{url.rsplit(':', 1)[-1]}.json.gz"
+        cuerpo, p = trae(url), _copia(carpeta, url)
         if cuerpo is None:
             p.unlink(missing_ok=True)            # no se deja la de una lectura anterior entre las de esta
         else:
@@ -449,7 +458,7 @@ def de_copia(carpeta: Path) -> Trae:
                            f"{marca.read_text(encoding='utf-8')}")
 
     def f(url: str) -> bytes | None:
-        p = carpeta / f"{url.rsplit(':', 1)[-1]}.json.gz"
+        p = _copia(carpeta, url)
         return gzip.decompress(p.read_bytes()) if p.exists() else None
     return f
 
@@ -462,9 +471,17 @@ def _hora(texto: str) -> datetime:
     return h
 
 
-def _de_donde(a: argparse.Namespace, cliente: Any) -> Trae:
+def _corre_pedido(a: argparse.Namespace, cliente: Any) -> dict[str, Any]:
     trae = de_copia(a.capas) if a.capas else red(cliente)
-    return con_copia(trae, a.crudo) if a.crudo else trae
+    espera = (lambda s: None) if a.capas else time.sleep
+    if not a.crudo:
+        return corre(a.archivo, a.ahora, trae, red(cliente), espera)
+    try:                                         # la copia queda con lo mismo que se usó: si no, al leerla otra vez saldría otra cosa
+        return corre(a.archivo, a.ahora, con_copia(trae, a.crudo), red(cliente), espera,
+                     lambda capa: _copia(a.crudo, capa).unlink(missing_ok=True))
+    except EnMovimiento as e:
+        (a.crudo / NO_QUIETAS).write_text(str(e), encoding="utf-8")
+        raise
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -480,11 +497,9 @@ def main(argv: list[str] | None = None) -> int:
 
     with cliente_http() as cliente:
         try:
-            doc = corre(a.archivo, a.ahora, _de_donde(a, cliente), red(cliente), (lambda s: None) if a.capas else time.sleep)
+            doc = _corre_pedido(a, cliente)
             escribe(a.salida, doc)
         except (SinDatos, FechaDudosa, registro.CodigosPerdidos, ValueError) as e:
-            if a.crudo and isinstance(e, EnMovimiento):
-                (a.crudo / NO_QUIETAS).write_text(str(e), encoding="utf-8")
             anota("error", f"pluviómetros: {type(e).__name__}: {e}")
             return 2
     print(f"{doc['hasta']}: {doc['resumen']}")

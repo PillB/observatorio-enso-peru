@@ -108,9 +108,10 @@ def test_los_rojos_que_se_dejaron_si_estaban_contradichos(codigo, valor):
     ({"km": 51}, "a 51 km no es el mismo tramo"), ({"km": -1}, "falta la distancia"), ({"km": None}, "falta la distancia"), ({"declarado": _color("rosado")}, "color declarado"), ({"declarado": _color("rojo", "un diario")}, "color declarado"),
     ({"declarado": {**_color("rojo"), "fuente": None}}, "color declarado"),
     ({"salida": "después"}, "salida fuera de lista"), ({"desborde": "sin_dato", **NADA, "salida": "antes"}, "lo que no se sabe"),
-    ({"rojoEntonces": {"valor": 0, "quien": "COEN", "fuente": "https://a.pe/r"}}, "rojo de entonces"),
-    ({"rojoEntonces": {"valor": 90, "quien": "un diario", "fuente": "https://a.pe/r"}}, "rojo de entonces"),
+    ({"rojoEntonces": {"valor": 0, "quien": "COEN", "fuente": "https://a.gob.pe/r"}}, "rojo de entonces"),
+    ({"rojoEntonces": {"valor": 90, "quien": "un diario", "fuente": "https://a.gob.pe/r"}}, "rojo de entonces"),
     ({"rojoEntonces": {"valor": 90, "quien": "COEN", "fuente": None}}, "rojo de entonces"),
+    ({"rojoEntonces": {"valor": 90, "quien": "COEN", "fuente": "https://a.pe/r"}}, "enlace oficial"),
     ({"fuenteValor": "https://otro.pe\\@senamhi.gob.pe/x"}, "valor y fuente"),
     ({"fuenteValor": "https://otro.pe\\senamhi.gob.pe/x"}, "valor y fuente"), ({"fuenteValor": "https://otro.pe/x y"}, "valor y fuente"), ({"fuenteDesborde": "https://a.gob.pe@otro.pe/x"}, "falta la fuente"),
     ({"desborde": "sin_dato", **NADA, "fuenteDesborde": "https://a.pe/d"}, "lo que no se sabe"),
@@ -420,7 +421,7 @@ def test_un_rojo_publicado_que_no_sirve_para_comparar_se_dice():
     fichas = {e["codigo"]: e["texto"] for e in rios.documento()["estaciones"]}
     assert ("empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio "
             "naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); en 2025 puso 125,32 en naranja (aviso 1509) y "
-            "125,77 en rojo (aviso 1773), así que su rojo ya estaba entre los dos.") in fichas["220105"]
+            "125,77 en rojo (aviso 1773), según los boletines del MIMP que los repiten, así que su rojo ya estaba entre los dos.") in fichas["220105"]
     assert "12,8 m, según la ANA" in fichas["472B607A"] and "9.883 m³/s, según la ANA" in fichas["230715"]
 
 

@@ -20,7 +20,7 @@ const MAX_HORAS = 36;
  * `se_repite`, que sí avisa. Uno nuevo que nadie clasificó también.
  */
 const PASAJEROS = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'sumas_no_cuadran',
-  'faltan_codigos', 'sin_dueno'];
+  'faltan_codigos', 'sin_dueno', 'filas_vacias'];
 
 /** El documento publicado; `null` si la rama o el archivo todavía no existen. */
 async function publicado(github, context) {
