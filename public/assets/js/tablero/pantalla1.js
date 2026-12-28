@@ -37,18 +37,21 @@ function porVerificar(contraste) {
   return n ? html`<button type="button" class="tb-verificar" data-todas title="Lo de afuera contra lo de adentro">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
 }
 
-export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques, contraste, proximo, demo, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+/** Con los departamentos de cada número, el mapa es más angosto y su lista, más corta. */
+const LUGARES_ANGOSTO = 4;
+
+export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques, contraste, proximo, demo, desglose = null, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
   const son = {
-    afuera: { junto: html`<span class="tb-nota">Los cinco temas</span>`, demo: { externo: demo.externo },
-      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
+    afuera: { junto: html`<button type="button" class="tb-link tb-desglosa" data-desglose aria-pressed="${String(Boolean(desglose))}">${desglose ? 'Quitar departamentos' : 'Ver departamentos'}</button>`, demo: { externo: demo.externo },
+      cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, desglose))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: html`<span class="tb-nota tb-clave">${mapa.capa.titulo}${mapa.depto ? `, ${DEP_NAMES[mapa.depto]}` : ''}</span>`, demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
-      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa), ahora, caben.lugares) },
+      cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa), ahora, desglose ? LUGARES_ANGOSTO : caben.lugares) },
     adentro: {
       junto: '', demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]),
       cuerpo: bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera.bloques, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`,
     },
   };
-  return html`<div class="tb-p1">${paneles(son, disposicion, 'amanecio')}
+  return html`<div class="tb-p1${desglose ? ' tb-con-desglose' : ''}">${paneles(son, disposicion, 'amanecio')}
     <div class="tb-abajo"><a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>${porVerificar(contraste)}</div>
   </div>`;
 }

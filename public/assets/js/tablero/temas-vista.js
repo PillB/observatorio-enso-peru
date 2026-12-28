@@ -5,6 +5,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, provinciasDe, ranking } from './capas.js';
 import { PALABRA } from './cifras.js';
+import { desglosa } from './desglose.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
 import { chip, hora } from './piezas.js';
@@ -22,6 +23,18 @@ const claveDe = (x) => (EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango
 const numero = (x, ahora) => html`<div class="tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>
   <span>${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}<span class="tb-que">${x.que}</span><span class="tb-lejos">${deLejos(x)}</span> <small>${x.extra}${x.hora && !x.deSemana ? html` · ${hora(x.hora, ahora, x.boletin)}` : ''}</small></span></div>`;
 
+/** Cuántos departamentos nombra cada número en la versión con desglose. */
+const TOPES = 3;
+/** Debajo de un número, los departamentos que más pesan en él; si no hay reparto, lo dice. */
+function subfila(x, filas) {
+  if (!filas) return '';
+  const { hay, que, lugares } = desglosa(x, filas), quedan = lugares.length - TOPES;
+  if (!hay) return html`<p class="tb-desglose tb-falta">Por departamento: sin dato</p>`;
+  if (!lugares.length) return x.hay ? html`<p class="tb-desglose">Ningún departamento</p>` : '';
+  return html`<p class="tb-desglose">${que ? html`<span>${que}:</span> ` : ''}${lugares.slice(0, TOPES).map((l) => html`<button type="button" data-lugar="${l.codigo}">${l.nombre} <b>${fmtNumber(l.valor)}</b></button> `)}${quedan > 0 ? html`<span>y ${fmtNumber(quedan)} más</span>` : ''}</p>`;
+}
+const conSubfila = (x, ahora, filas) => (filas ? html`<div class="tb-con-sub">${numero(x, ahora)}${subfila(x, filas)}</div>` : numero(x, ahora));
+
 const aparte = (x) => html`<span class="${x.falta ? 'tb-falta' : ''}"><span class="tb-junto">${x.rango ? html`${chip(`r${x.rango}`, x.palabra)} ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto}</span></span> `;
 /** La etiqueta explica el nivel de la capa que lo dio. */
 function etiqueta(t) {
@@ -29,8 +42,9 @@ function etiqueta(t) {
   return rango && CAPAS[peor?.id] ? html`<button type="button" class="tb-chip tb-${tipo}" data-explica="${peor.id}:${rango}">${palabra}<span class="visually-hidden">: qué significa</span></button>` : chip(tipo, palabra);
 }
 
-export const tarjeta = (t, ahora) => html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
-  <div class="tb-nums${t.numeros.length > 2 ? ' tb-nums-3' : ''}">${t.numeros.map((x) => numero(x, ahora))}</div>${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</li>`;
+/** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. */
+export const tarjeta = (t, ahora, filas = null) => html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
+  <div class="tb-nums${t.numeros.length > 2 ? ' tb-nums-3' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas))}</div>${t.mas.length ? html`<p class="tb-tema-mas">${t.mas.map(aparte)}</p>` : ''}</li>`;
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
 

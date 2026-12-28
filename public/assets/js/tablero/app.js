@@ -76,6 +76,8 @@ const banda = cinta({ raiz: $('#cinta') });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
+/** ¿Cada número lleva debajo sus departamentos? Se elige en cada visita: el diseño de siempre es sin ellos. */
+let conDesglose = false;
 /** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
 const bordes = geografia({ avisa: () => alDia() });
 const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia() });
@@ -97,7 +99,7 @@ function calcula(e) {
   const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
-    t, docs, contraste, filas, temas: cincoTemas(filas), sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, temas: cincoTemas(filas), desglose: conDesglose ? filas : null, sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
@@ -321,6 +323,7 @@ function salir() {
 const ACCIONES = {
   ...mapa.acciones,
   tema: abreUnTema,
+  desglose: () => { conDesglose = !conDesglose; alDia(); },
   lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
   lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
   dimension: abreTema,

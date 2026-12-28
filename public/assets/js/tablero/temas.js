@@ -55,7 +55,7 @@ function cambioAnual(id, { lista }) {
   const base = { id, que: CAMBIO[id], certeza: 'ocurre', boletin: true }, i = dePais(lista, `${id}-cambio`) || lista.find((x) => x.familia === `cdc-${id}`);
   if (!i || i.valor === null) return falta(base, i);
   const contra = 'frente a hace un año';
-  if (!vivo(i)) return { ...viejo(base, conSigno(i.valor), i), extra: `${contra}; dato atrasado` };
+  if (!vivo(i)) return { ...viejo(base, conSigno(i.valor), i), extra: contra };
   return dado(base, conSigno(i.valor), contra, i);
 }
 

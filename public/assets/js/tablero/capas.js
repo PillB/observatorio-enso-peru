@@ -178,7 +178,7 @@ function coinciden(capas, activos) {
   const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina)]).filter(([, v]) => v.faltan.length < solas.length));
   const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = Object.values(capas).filter((c) => c.atrasada && activos.includes(c.tema));
   return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos,
-    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: viejas.map((c) => `${c.titulo}: dato atrasado, del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`).join(' ') };
+    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`).join(' ') };
 }
 
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
