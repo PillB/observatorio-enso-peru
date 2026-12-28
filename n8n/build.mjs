@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cortesLuz } from './cortes-luz.mjs';
+import { probarFuentes } from './probar-fuentes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -483,8 +484,11 @@ export const WORKFLOWS = {
   'enso-n8n-boletin-confirmar.json': confirmFlow,
 };
 
-/** Flujos en revisión: se construyen y comprueban igual, pero no están en dist/ porque nadie los activó todavía. */
-export const PROPOSALS = { 'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz };
+/** Flujos que se construyen y comprueban igual, pero no están en dist/ porque no se activan: uno en revisión y uno de una sola vez. */
+export const PROPOSALS = {
+  'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz,
+  'probar-fuentes/enso-n8n-probar-fuentes.json': probarFuentes,
+};
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check');

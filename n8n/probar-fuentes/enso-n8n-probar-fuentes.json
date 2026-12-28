@@ -1,0 +1,269 @@
+{
+  "id": "EnsoProbarFuent1",
+  "name": "ENSO · Probar fuentes (una sola vez, no activar)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Probar las fuentes (una sola vez)\n1. Pulsar **Execute workflow** y esperar: hace un solo pedido a cada fuente, uno tras otro.\n2. Abrir **Resultado** y copiar sus cuatro líneas en el comentario del PR 234, también las que dicen NO SIRVE.\n3. No activarlo ni ponerle horario. Después se puede borrar.\n\nSi una fuente no responde o bloquea, no se busca otro camino: ese flujo correrá en el equipo del Perú.",
+        "height": 280,
+        "width": 620
+      },
+      "id": "c52e8045-2a1f-4e84-8a3e-9e7685ea5e9d",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -340
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "dd0e4ff8-123e-4dce-8ca4-bf0cf4aa6151",
+      "name": "Ejecutar a mano",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://aplicaciones.sunass.gob.pe/Interrupciones/buscarInterrupcion.html",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "pagina",
+              "value": "1"
+            },
+            {
+              "name": "limite",
+              "value": "5"
+            },
+            {
+              "name": "txtFilter",
+              "value": ""
+            },
+            {
+              "name": "odBusqueda",
+              "value": "-1"
+            },
+            {
+              "name": "epsBusqueda",
+              "value": "-1"
+            },
+            {
+              "name": "sedeBusqueda",
+              "value": "-1"
+            },
+            {
+              "name": "estadoBusqueda",
+              "value": "-1"
+            },
+            {
+              "name": "tipoInterrupcionBusqueda",
+              "value": "-1"
+            },
+            {
+              "name": "tipoServicioBusqueda",
+              "value": "1"
+            },
+            {
+              "name": "fechaRegistroDesde",
+              "value": ""
+            },
+            {
+              "name": "fechaRegistroHasta",
+              "value": ""
+            },
+            {
+              "name": "fechaInicioDesde",
+              "value": "={{ $now.setZone('America/Lima').minus({ days: 3 }).toFormat('dd/MM/yyyy') }}"
+            },
+            {
+              "name": "fechaInicioHasta",
+              "value": "={{ $now.setZone('America/Lima').minus({ days: 0 }).toFormat('dd/MM/yyyy') }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "e0bd2332-6beb-48b3-8821-7806630804db",
+      "name": "Sunass",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "26dab170-ee73-4b8a-882f-30944a4fa15e",
+      "name": "Página del MTC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ (String($json.data ?? $json.body ?? '').match(/https:\\/\\/cdn\\.www\\.gob\\.pe\\/[^\"\\s]+\\.xlsx/) || [''])[0] }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "424e8443-922b-4d7b-80a8-ab66d4b8e13c",
+      "name": "Excel del MTC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://gisem.osinergmin.gob.pe/InterrupcionesxSE/ServicioVisorInterrupciones.asmx/ConsultaAlerta",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"numRegistros\":30,\"pIDEmpresa\":\"000\"}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "9630ad54-2c5d-426b-8077-aaee3aa07eec",
+      "name": "Osinergmin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Una línea por pedido, lista para copiar en el PR 234. Que responda 200 no basta: una página de bloqueo también puede hacerlo.\n// Por eso cada fuente tiene su seña, algo que solo está en la respuesta buena.\nconst SENAS = [\n  ['Sunass, cortes de agua', 'Sunass', /generaReporte\\(/],\n  ['MTC, página de reportes', 'Página del MTC', /https:\\/\\/cdn\\.www\\.gob\\.pe\\/[^\"\\s]+\\.xlsx/],\n  ['MTC, un Excel', 'Excel del MTC', /^PK/],\n  ['Osinergmin, cortes de luz', 'Osinergmin', /\"Reg_cod\"/],\n];\n\nfunction motivo(r) {\n  const e = r.error || {};\n  const dice = String(e.message || e.description || e.code || (typeof e === 'string' ? e : '')).slice(0, 120);\n  return `sin respuesta${dice ? ` (${dice})` : ''}`;\n}\n\nfunction linea([fuente, nodo, sena]) {\n  const r = $(nodo).first().json;\n  if (!r.statusCode) return `${fuente}: NO SIRVE, ${motivo(r)}`;\n  const texto = String(r.data ?? r.body ?? '');\n  const sirve = r.statusCode === 200 && sena.test(texto);\n  return `${fuente}: ${sirve ? 'SIRVE' : 'NO SIRVE'}, HTTP ${r.statusCode}${r.statusCode === 200 && !sirve ? ', pero no trae los datos esperados' : ''}`;\n}\n\nreturn [{ json: { copiar: SENAS.map(linea).join('\\n') } }];\n"
+      },
+      "id": "6cb635f6-6afb-4ee5-8d4e-9cc32aa3859c",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Ejecutar a mano": {
+      "main": [
+        [
+          {
+            "node": "Sunass",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sunass": {
+      "main": [
+        [
+          {
+            "node": "Página del MTC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Página del MTC": {
+      "main": [
+        [
+          {
+            "node": "Excel del MTC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excel del MTC": {
+      "main": [
+        [
+          {
+            "node": "Osinergmin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Osinergmin": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Lima",
+    "executionTimeout": 600
+  },
+  "tags": []
+}
