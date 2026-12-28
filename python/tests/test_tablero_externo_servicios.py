@@ -46,7 +46,8 @@ def con(lector, respuestas: dict, ahora: str = AHORA, estado: dict | None = None
 
 # --- Carreteras ----------------------------------------------------------------------------------------------------------
 
-MTC = {"mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
+SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla")}
+MTC = {**SIN_TABLA, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
 
 
 def _libro(cambia) -> bytes:
@@ -75,8 +76,8 @@ def test_se_lee_el_reporte_mas_nuevo_aunque_no_sea_el_primero():
 def test_el_mismo_reporte_no_se_baja_dos_veces():
     estado: dict = {}
     con(ext_mtc.vias, MTC, estado=estado)
-    ids, _, pedidos = con(ext_mtc.vias, {"mtc-pagina.html": PAGINA}, "2026-12-24T16:00:00Z", estado)
-    assert (pedidos, ids["vias:PE"]["valor"]) == (["mtc-pagina.html"], 7)
+    ids, _, pedidos = con(ext_mtc.vias, {**SIN_TABLA, "mtc-pagina.html": PAGINA}, "2026-12-24T16:00:00Z", estado)
+    assert (pedidos, ids["vias:PE"]["valor"]) == (["vias-mtc.csv", "mtc-pagina.html"], 7)
 
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-25T17:00:00Z", "vigente"), ("2026-12-25T17:00:01Z", "atrasado")])

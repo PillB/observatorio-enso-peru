@@ -3,6 +3,22 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Las vías del reporte de la noche, desde la tabla del equipo
+
+Encargo del equipo: conectar al Tablero la tabla de vías que un flujo de n8n deja en la rama `data-vias-mtc`.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí una fuente a medias leída como completa | `test_una_tabla_que_no_sirve_deja_el_libro_y_lo_avisa` |
+| R1 | Meta: el reporte más nuevo de los dos del día, y desde cuándo está cerrada cada vía | `test_vale_la_tabla_si_su_reporte_es_igual_o_mas_nuevo` |
+| R2 | Con el mismo reporte, el del 26 por la mañana, la tabla y el libro dan los mismos 124 tramos, 6 cerrados y 16 con límite | `test_la_tabla_cuadra_con_el_resumen_del_mtc_y_el_libro_no_se_baja` |
+| R3 | La tabla va primero y el libro queda de respaldo; lo que entendió un modelo no se usa | T131 y `test_lo_que_entendio_el_modelo_no_cambia_nada` |
+| R4 | Objeción: la tabla se escribe en un equipo que puede estar apagado. Si el libro es más nuevo, vale el libro | `test_si_el_libro_es_mas_nuevo_vale_el_libro` |
+| R5 | `ext_mtc_tabla.py` y `_reporte` en `ext_mtc.py`. La pantalla no cambia | `test_tablero_vias_tabla.py` |
+| R6 | Al comparar tramo por tramo, seis traían un kilómetro inicial y uno final de dos kilometrajes distintos: «41+700 a 1074+320». El kilómetro se lee del sector | `test_dos_kilometrajes_del_mismo_punto_no_se_mezclan` |
+| R7 | Atico decía «desde el 1 dic», la fecha del primer daño. La tabla sabe que volvió a cerrarse el 26 | `test_de_un_tramo_salen_su_ruta_su_kilometro_y_desde_cuando_esta_asi` |
+| R8 | Las coordenadas de la tabla siguen fuera del contrato (T130) | No aplica: no es un cambio de código |
+
 ## 2026-12-27 · Las vías cerradas por ruta, con mapa
 
 Encargo del equipo: después del agua, las vías bloqueadas. El detalle de «Transporte» era una lista de departamentos, casi todos en cero. El equipo

@@ -1,7 +1,8 @@
 """Carreteras nacionales interrumpidas o restringidas: el reporte de cada mañana del centro de emergencias del MTC.
 
 El MTC sube un libro de Excel al día. La hoja ``Transportes`` trae una fila por tramo afectado y la hoja ``Resumen``, los
-totales: solo se publica si las dos coinciden. Cubre la red vial nacional: una vía regional o vecinal cortada no figura.
+totales: solo se publica si las dos coinciden. Si la tabla del equipo (``ext_mtc_tabla``) trae un reporte igual o más nuevo, por
+ejemplo el de la noche, vale ella; el libro es el respaldo. Cubre la red vial nacional: una vía regional o vecinal cortada no figura.
 Reemplazó al registro a mano: la SUTRAN responde 403 a la lectura automática (``docs/tablero/externo.md``).
 
 De cada tramo afectado se dicen además la fecha del hecho, el distrito, la vía, el kilómetro, qué pasó y si se puede pasar. El libro trae nombres y
@@ -17,6 +18,7 @@ from typing import Callable, Optional
 from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
+from . import ext_mtc_tabla as tabla
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
                        codigo_distrito, de_esta_corrida, horas, indicador)
 
@@ -104,11 +106,16 @@ def _kilometros(afectacion: str) -> str:
     return f"km {dichos[0]}" + (f" a {dichos[-1]}" if len(dichos) > 1 else "") if dichos else "sin kilómetro en el reporte"
 
 
-def _tras(titulo: str, texto: str) -> str:
-    """Lo que el libro escribe en la línea de «Tramo:» o de «Ruta alterna:». Si trae un correo o un teléfono, no se copia."""
-    hallado = re.search(rf"{titulo}\s*:\s*([^\n]+)", texto, re.IGNORECASE)
-    dicho = " ".join(hallado[1].replace("–", "-").split()).split(", Sector")[0].rstrip(" ,.;") if hallado else ""
+def _limpia(texto: str) -> str:
+    """Un tramo o una ruta alterna, en una línea. Si trae un correo o un teléfono, no se copia."""
+    dicho = " ".join(texto.replace("–", "-").split()).split(", Sector")[0].rstrip(" ,.;")
     return "" if "@" in dicho or _TELEFONO.search(_KM.sub(" km ", dicho)) else dicho[:120].rstrip(" ,.;-")
+
+
+def _tras(titulo: str, texto: str) -> str:
+    """Lo que el libro escribe en la línea de «Tramo:» o de «Ruta alterna:»."""
+    hallado = re.search(rf"{titulo}\s*:\s*([^\n]+)", texto, re.IGNORECASE)
+    return _limpia(hallado[1]) if hallado else ""
 
 
 def _limite(ocurrencia: str) -> str:
@@ -117,6 +124,12 @@ def _limite(ocurrencia: str) -> str:
     if "puente" in fold(ocurrencia.split("\n")[0]):
         return "puente dañado"
     return next((dicho for regla, dicho in _LIMITES if regla.search(texto)), "")
+
+
+def _clasifica(cerrada: bool, ocurrencia: str) -> tuple[str, str]:
+    """(familia, límite). El estado oficial manda; el texto solo separa las restringidas."""
+    limite = "" if cerrada else _limite(ocurrencia)
+    return CERRADA if cerrada else LIMITADA if limite else DEMORA, limite
 
 
 def _lugar(celda: str) -> tuple[str, str]:
@@ -131,11 +144,11 @@ def _hecho(fila: list) -> dict:
     """Un tramo afectado: qué vía, en qué kilómetro, dónde, desde cuándo y por qué. Lo que falte se dice; no tumba el conteo."""
     via = re.search(r"PE-\w+(?:,? ?\(([^)]+)\))?", _texto(fila, 4))
     que = _texto(fila, 7).split("\n")[0].split(" - ")[-1].strip()
-    dia, cerrada = _dia(_texto(fila, 2)), _celda(fila, 5) == INTERRUMPIDO
-    limite = "" if cerrada else _limite(_texto(fila, 7))
+    dia = _dia(_texto(fila, 2))
+    familia, limite = _clasifica(_celda(fila, 5) == INTERRUMPIDO, _texto(fila, 7))
     codigo, lugar = _lugar(_texto(fila, 3))
     return {"id": _texto(fila, 1) or _texto(fila, 0), "codigo": codigo, "lugar": lugar, "dia": dia and dia.isoformat(),
-            "libro": dia and dia.isoformat(), "familia": CERRADA if cerrada else LIMITADA if limite else DEMORA, "limite": limite,
+            "libro": dia and dia.isoformat(), "familia": familia, "limite": limite,
             "via": (via[1] or via[0]) if via else "Vía nacional", "km": _kilometros(_texto(fila, 4)), "que": que[:80] or "causa no dicha",
             "tramo": _tras("tramo", _texto(fila, 4)), "alterna": _tras("ruta alterna", _texto(fila, 7))}
 
@@ -180,17 +193,57 @@ def _desde_que_cambio(hechos: list[dict], antes: list[dict], dia: date) -> None:
         h["dia"] = dia.isoformat() if cambio else fechas.get((h["id"], h["familia"] == CERRADA, h["libro"]), h["libro"])
 
 
-def _reporte(ctx: Contexto) -> dict:
+def _cuando(r: dict) -> str:
+    """«2026-12-27 dia» va antes que «2026-12-27 noche», también como texto."""
+    return f"{r['dia']} {r.get('turno', 'dia')}"
+
+
+def _de_hoy(ctx: Contexto, dia: str) -> None:
+    if dia > ctx.ahora.astimezone(LIMA).date().isoformat():
+        raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia}")
+
+
+def _de_tabla(ctx: Contexto) -> tuple[Optional[dict], list[tuple[str, str]]]:
+    """El reporte según la tabla del equipo, o por qué no se pudo usar."""
+    try:
+        r = tabla.lee(ctx.pedir(tabla.CLAVE, tabla.CSV), _clasifica, _limpia, _kilometros)
+        _de_hoy(ctx, r["dia"])
+    except FuenteCaida as exc:
+        return None, [("tablero-fuente-caida", f"no se usa la tabla de vías, solo el libro de la mañana: {exc}")]
+    return r, []
+
+
+def _de_libro(ctx: Contexto, suyo: Optional[dict]) -> dict:
+    """El reporte de la mañana. Si ``suyo``, el de la tabla, es igual o más nuevo, el libro no se baja."""
     dia, url = ultimo_enlace(ctx.pedir("mtc-pagina.html", PAGINA).decode("utf-8", errors="replace"))
+    if suyo and _cuando(suyo) >= f"{dia.isoformat()} dia":
+        return suyo
     guardado = ctx.estado.get("mtc")
     if guardado and guardado["url"] == url and all("alterna" in h for h in guardado.get("hechos", [{}])):
         return guardado
-    if dia > ctx.ahora.astimezone(LIMA).date():
-        raise FuenteCaida(f"el último reporte tiene una fecha futura: {dia.isoformat()}")
+    _de_hoy(ctx, dia.isoformat())
     tramos, hechos = lee_libro(ctx.pedir("mtc-reporte.xlsx", url))
-    _desde_que_cambio(hechos, (guardado or {}).get("hechos", []), dia)
-    ctx.estado["mtc"] = {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
-    return ctx.estado["mtc"]
+    antes = max((r for r in (guardado, suyo) if r and "hechos" in r), key=_cuando, default={"hechos": []})
+    _desde_que_cambio(hechos, antes["hechos"], dia)
+    return {"dia": dia.isoformat(), "url": url, "tramos": tramos, "hechos": hechos}
+
+
+def _reporte(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
+    """(el reporte más nuevo que se pudo leer, avisos). Basta con que llegue la tabla o el libro."""
+    suyo, avisos = _de_tabla(ctx)
+    try:
+        ctx.estado["mtc"] = _de_libro(ctx, suyo)
+    except FuenteCaida as exc:
+        if not suyo:
+            raise
+        ctx.estado["mtc"] = suyo
+        avisos = [("tablero-fuente-caida", f"no llegó el libro de la mañana, vale la tabla de vías: {exc}")]
+    return ctx.estado["mtc"], avisos
+
+
+def _hasta(r: dict) -> datetime:
+    """El reporte da su día y su turno, no su hora: el de la mañana cuenta desde las 00:00 y el de la noche, desde el mediodía."""
+    return datetime.combine(date.fromisoformat(r["dia"]), time(12 if r.get("turno") == "noche" else 0), LIMA).astimezone(UTC)
 
 
 def _atraso(ctx: Contexto, hasta: datetime, dia: date) -> Optional[str]:
@@ -200,9 +253,8 @@ def _atraso(ctx: Contexto, hasta: datetime, dia: date) -> Optional[str]:
 def vias(ctx: Contexto) -> Lectura:
     """``vias:<dep>``: tramos interrumpidos, de todos los afectados. Un departamento que el reporte no nombra tiene cero:
     el reporte es de todo el país y sus totales cuadran."""
-    r = _reporte(ctx)
-    dia = date.fromisoformat(r["dia"])
-    hasta = datetime.combine(dia, time(0), LIMA).astimezone(UTC)
+    r, avisos = _reporte(ctx)
+    dia, hasta = date.fromisoformat(r["dia"]), _hasta(r)
     tarde, out = _atraso(ctx, hasta, dia), []
     for codigo in ["PE", *departamentos()]:
         cerradas, a_medias = r["tramos"].get(codigo, [0, 0])
@@ -211,8 +263,8 @@ def vias(ctx: Contexto) -> Lectura:
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
     if horas(ctx.ahora, hasta) <= HORAS_LISTA:
         ctx.capas["mtc"] = r, hasta
-    detalle = f"Reporte de la mañana del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
-    return Lectura(out, hasta, None, tarde or detalle)
+    detalle = f"Reporte de la {'noche' if r.get('turno') == 'noche' else 'mañana'} del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
+    return Lectura(out, hasta, None, tarde or detalle, avisos)
 
 
 def _tramo(id_: str, h: dict, url: str, hasta: datetime, tarde: Optional[str]) -> dict:
