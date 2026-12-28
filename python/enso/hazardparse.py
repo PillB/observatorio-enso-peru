@@ -330,8 +330,8 @@ def _dhn_untitled(chunk: str) -> Optional[tuple[None, str, str]]:
     title = _dhn_title(chunk)
     if "AVISO ESPECIAL" not in title.upper():
         return None
-    num = re.search(r"\d+(?:-\d+)?", title)
-    return None, num.group() if num else "?", f"un título que se pueda leer («{title[:80]}»"
+    num = re.search(r"\bN\D{0,4}(\d+(?:-\d+)?)", title)  # no el día de «válido del 18 al 22»
+    return None, num.group(1) if num else "?", f"un título que se pueda leer («{title[:80]}»"
 
 
 def _dhn_aviso_parts(chunk: str) -> Optional[tuple]:

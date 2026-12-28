@@ -16,6 +16,7 @@ import * as LEC from './historico-lectura.js';
 import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
+import { applyGuides } from './leer.js';
 import { ab, abReady } from './ab.js';
 
 const BASE = 'assets/historico/';
@@ -471,27 +472,41 @@ const lacks = (vista) => (USES[vista] || []).some((k) => !DETAIL_DATA[k]);
 const detailData = (vista) => Promise.all(USES[vista].map(async (k) => { DETAIL_DATA[k] ??= await SOURCES[k](); }));
 const MISSING = (vista) => (vista === 'riesgo' ? 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' : 'No llegaron los datos de esta vista.');
 
-/** Con qué reconocer un control en la página redibujada: su id, su nombre o, si no tiene, sus datos y su texto. */
-const keyOf = (el) => el.id || el.name || `${el.tagName} ${JSON.stringify(el.dataset)} ${el.textContent}`;
+/** Con qué reconocer un control en la página redibujada: su id, su nombre o, si no tiene, sus datos, los del recuadro en
+ * que está (las guías «Cómo leer esto» se llaman todas igual) y su texto. */
+const keyOf = (el) => el.id || el.name || `${el.tagName} ${JSON.stringify([el.dataset, el.parentElement.dataset])} ${el.textContent}`;
 const alike = (root, key) => $$('a, button, input, select, summary, [tabindex]', root).filter((x) => keyOf(x) === key);
+
+/** Recuerda qué recuadros están abiertos y cuáles cerrados; devuelve la función que los deja igual después de redibujar. */
+function keepFolds(root) {
+  const summaries = () => $$('details > summary', root);
+  const folds = new Map(summaries().map((x) => [keyOf(x), x.parentElement.open]));
+  return () => summaries().forEach((x) => { x.parentElement.open = folds.get(keyOf(x)) ?? x.parentElement.open; });
+}
 
 /**
  * Llegó (o no) lo que faltaba, y se redibuja sin que la persona haya tocado nada: lo que abrió sigue abierto y el foco vuelve
- * al mismo control, con lo que llevaba escrito; si ese control ya no está, a su vista.
+ * al mismo control, con lo que llevaba escrito; si ese control ya no está, a su vista. Las secciones plegadas de la
+ * versión B las recuerda sitio.js.
  */
 function keepingPlace(root, vista, redraw) {
-  const folds = new Map($$('details > summary', root).map((x) => [x.textContent, x.parentElement.open]));
+  const reopen = keepFolds(root);
   const at = root.contains(document.activeElement) ? document.activeElement : null;
   const key = at && keyOf(at), nth = at ? alike(root, key).indexOf(at) : 0;
+  const same = () => { const all = at ? alike(root, key) : []; return all[nth] || all[0]; };
+  const focus = (to) => { if (to.matches('input')) to.value = at.value; to.focus({ preventScroll: true }); };
   // Quitar de la página un campo a medio escribir lo aplica en mitad del dibujo, y el mapa salía sin ese filtro: se aplica antes.
   if (at?.matches('input')) at.blur();
   redraw();
-  $$('details > summary', root).forEach((x) => { x.parentElement.open = folds.get(x.textContent) ?? x.parentElement.open; });
-  if (!at) return;
-  const same = alike(root, key);
-  const to = same[nth] || same[0] || $(`[data-vista="${vista}"]`, root);
-  if (to.matches('input')) to.value = at.value;
-  to.focus({ preventScroll: true });
+  applyGuides(root); // sin esperar a que el sitio las ponga (sitio.js)
+  reopen();
+  const button = $(`[data-vista="${vista}"]`, root);
+  if (at) focus(same() || button);
+  // «¿Se sabía antes?» y las fichas se llenan después del dibujo, con archivos que ya llegaron.
+  setTimeout(() => {
+    reopen();
+    if (document.activeElement === button && same()) focus(same());
+  });
 }
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
@@ -1351,8 +1366,10 @@ function fillTable(root, D, s) {
     }
     const deps = visibleDeps();
     const lacking = deps.filter((d) => !FICHAS.has(d));
+    const reopen = keepFolds(body); // las descripciones largas que abrió
     body.innerHTML = String(html`${TB.tableHtml(rows(), TBL, { caption, placeName, label: dl, sourceName: (o) => SOURCE_LINK[o] || o, fichas: FICHAS, C, wantDetail: wantDetail() })}
       ${!wantDetail() && lacking.length ? html`<p class="small hz-tbl-load"><button type="button" class="btn ghost" data-tbl-detail>Cargar descripción, ubicación, duración y fuente</button> <span class="muted">Las filas visibles son de ${lacking.length} departamentos: se piden sus fichas (de 50 a 800 KB cada una).</span></p>` : ''}`);
+    reopen();
     if (typeof focusSel === 'number') {
       const row = $$('tbody tr', body)[focusSel];
       if (row) { row.tabIndex = -1; row.focus({ preventScroll: false }); }

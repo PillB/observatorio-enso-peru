@@ -11,7 +11,7 @@
 // del resumen, dos vistas de detalle (botones en la cabecera del mapa) cruzan los avisos con la memoria de desastres:
 // los avisos por cuenca de la ANA y los distritos en aviso con su historia (assets/historico/historia.json).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour, noteInRoute, pointerMoved } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, holdBelow, noteInRoute, pointerMoved } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
@@ -20,6 +20,7 @@ import { mergeCopies } from './lib/avisos.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { corta, joinEs } from './lib/lista.js';
 import { pedidos } from './lib/reintento.js';
+import { applyGuides } from './leer.js';
 
 export { DEP_NAMES };
 
@@ -580,13 +581,13 @@ export function detailMarkup(geo, alerts, f, { districts = null, unit = 1 } = {}
   return `<g class="amap-detail" aria-hidden="true">${shapes.join('')}${areas.join('')}${points.join('')}</g>`;
 }
 
+/** Las provincias que nombra un boletín del COEN no traen nivel: si el aviso tiene zonas, el color ya sale de ellas, y un
+ * trazo gris encima tapaba el rojo y contestaba al cursor «expuesta», sin decir el nivel. */
+const ownStroke = (ar, a) => ar.kind !== 'provincia' || !a.zones.size;
+
 /** Los lugares que el aviso nombra con su trazo: distritos con quebradas y provincias. */
 function namedAreas(area, a, dim, districts) {
-  for (const ar of a.detail.areas || []) {
-    // Las provincias que nombra un boletín del COEN no traen nivel: si el aviso tiene zonas, el color ya sale de
-    // ellas, y un trazo gris encima tapaba el rojo y contestaba al cursor «expuesta», sin decir el nivel.
-    if (districts[ar.code] && !(ar.kind === 'provincia' && a.zones.size)) namedArea(area, a, ar, dim);
-  }
+  for (const ar of a.detail.areas || []) if (districts[ar.code] && ownStroke(ar, a)) namedArea(area, a, ar, dim);
 }
 
 function namedArea(area, a, ar, dim) {
@@ -1005,15 +1006,20 @@ function selZonesHtml(list, dep) {
 }
 
 /** Lo que se ve en lugar del mapa si no llegan los contornos de los departamentos o el mapa falla. */
-export const NO_MAP = html`<p class="notice notice-warn">${raw(ICON.triangle)}<span>No llegó el mapa de alertas; los avisos oficiales están en la lista de abajo. Para verlo, revise su conexión y recargue la página.</span></p>`;
+export const NO_MAP = html`<p class="notice notice-warn" role="alert">${raw(ICON.triangle)}<span>No llegó el mapa de alertas. Los avisos están más abajo, en «Fuentes oficiales». Para ver el mapa, revise su conexión y recargue la página.</span></p>`;
 /** Lo que dice el mapa cuando no llegó algo suyo: el contorno de los distritos en «Resumen», o los datos de un detalle. */
 const FALTA = {
   mapa: 'No llegó el contorno de los distritos: este mapa no muestra cuáles abarca cada aviso, solo su departamento.',
   detalle: 'No llegaron los datos de esta vista; los avisos por departamento siguen en «Resumen».',
 };
+const SHAPES_COMING = html`<p class="muted small" role="status">Cargando el contorno de los distritos…</p>`;
 /** Algún aviso de los que se ven pinta provincias o distritos: los que nombra, y los de sus zonas en el departamento ``dep``. */
 const paintsShapes = (alerts, dep) => alerts.some((a) => ACTIVE.has(a.phase)
-  && (a.detail?.areas?.length || (dep && [...a.zones.keys()].some((c) => c.startsWith(dep)))));
+  && (a.detail?.areas?.some((ar) => ownStroke(ar, a)) || (dep && [...a.zones.keys()].some((c) => c.startsWith(dep)))));
+
+/** El mapa por departamento no espera más que esto lo que solo le agrega detalle; cuando llega, se redibuja. */
+const DETAIL_WAIT_MS = 2000;
+const soon = (loads) => Promise.race([Promise.all(loads), new Promise((r) => { setTimeout(r, DETAIL_WAIT_MS); })]);
 
 export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   if (!el) return null;
@@ -1030,12 +1036,16 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   const P = pedidos({
     mapa: () => districtShapes().then((d) => (districts ||= d)),
     detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => d && B && H && (det = { districts: d, B, H })),
-  }, () => {
+  }, () => again(true));
+  // Lo que se dibuja sin que la persona lo pida (el mapa, o algo que le faltaba): lo que ella lee más abajo no se mueve. Las
+  // guías van en el mismo paso; el sitio las ponía un momento después y volvían a mover la página.
+  const settle = (nuevo) => holdBelow(el, () => { draw(nuevo); applyGuides(el); });
+  const again = (nuevo) => {
     if (!drawn) return;
     const had = el.contains(document.activeElement);
-    draw(true);
+    settle(nuevo);
     if (had && !el.contains(document.activeElement)) $('[data-vista][aria-pressed="true"]', el)?.focus({ preventScroll: true });
-  });
+  };
   let drawn = false, need = ''; // lo que le falta a lo que se ve: «mapa», «detalle» o nada
   const lack = (vis, dep) => {
     if (vista !== 'resumen') return det ? '' : 'detalle';
@@ -1045,7 +1055,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     need = lack(vis, dep);
     if (!need) return '';
     P.falta(need);
-    return P.aviso(need, FALTA[need], nuevo);
+    return P.aviso(need, FALTA[need], nuevo) || (need === 'mapa' ? SHAPES_COMING : '');
   };
   let model = prepare(feed);
   if (!model.alerts.length && !model.sources.total) return null;
@@ -1054,9 +1064,11 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   const layers = { detalle: true, cuencas: false };
   const zoned = model.alerts.some((a) => a.zones.size);
   let districts = null;
-  if (zoned || model.alerts.some((a) => a.detail?.areas?.length)) await P.trae('mapa');
-  // Los nombres de las provincias y los distritos del desglose por zonas (sin ellos, el código de ubigeo).
-  if (zoned && !NAMES) NAMES = await historyRows();
+  await soon([
+    (zoned || model.alerts.some((a) => a.detail?.areas?.length)) && P.trae('mapa'),
+    // Los nombres de las provincias y los distritos del desglose por zonas (sin ellos, el código de ubigeo).
+    zoned && !NAMES && historyRows().then((rows) => (NAMES = rows) && again()),
+  ]);
   let basinsGeo = null;
   const tick = setInterval(() => { model = prepare(feed); draw(); }, 5 * 60 * 1000);  // las fases avanzan con el reloj
   const draw = (nuevo) => {
@@ -1248,7 +1260,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   }
 
   drawn = true;
-  draw();
+  settle();
   // El enlace dice la vista que se ve, también «Resumen»: sin ella, quien lo recibe ve la suya.
   noteInRoute(el, 'vista', vista);
   return { update: draw, markDetail: () => mark('detail') };

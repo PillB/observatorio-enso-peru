@@ -574,7 +574,10 @@ async function askPrefs({ token, go, st }) {
     st.textContent = r.ok ? '' : whyNot(r);
     go.textContent = again ? 'Reintentar' : label;
     go.disabled = !r.ok && !again;
-    if (!again) return r.ok ? { ...r, had } : null;
+    if (!again) {
+      if (!r.ok) giveBack(had, st);
+      return r.ok ? { ...r, had } : null;
+    }
     giveBack(had, go);
     await new Promise((res) => { go.addEventListener('click', res, { once: true }); });
     had = document.activeElement === go;

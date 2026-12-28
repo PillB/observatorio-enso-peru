@@ -6,7 +6,7 @@
 // de una publicación no coinciden entre sí (publicationId distinto), se
 // muestra un aviso y no se mezclan.
 
-import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, holdBelow, storage, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
@@ -1191,7 +1191,11 @@ VIEWS.noticias = {
           setUrl(n);
           show(n);
         },
-      }).then((m) => { map = m; if (!m) slot.innerHTML = ''; }, (e) => { console.error(e); slot.innerHTML = String(AM.NO_MAP); });
+      }).then((m) => {
+        map = m;
+        if (!m) slot.innerHTML = '';
+        cur = { ...cur, vista: newsParams().vista }; // la que anotó el mapa: sin ella, el primer filtro la quitaba de la dirección
+      }, (e) => { console.error(e); holdBelow(slot, () => { slot.innerHTML = String(AM.NO_MAP); }); });
       // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
       const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
       if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';

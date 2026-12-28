@@ -251,8 +251,10 @@ export function syncNav(route) {
 // Secciones plegadas y listas cortadas (versión B)
 // ---------------------------------------------------------------------------
 let currentRoute = '';
+const OPENED = new Set(); // las secciones que la persona abrió: un redibujo de la vista las vuelve a crear, y siguen abiertas
 
 function setFold(sec, folded) {
+  OPENED[folded ? 'delete' : 'add'](sec.dataset.fold);
   sec.classList.toggle('folded', folded);
   const b = $(':scope > .fold-btn', sec);
   if (b) {
@@ -266,7 +268,7 @@ function foldSections(main) {
     const h = document.getElementById(id);
     const sec = h?.closest('section');
     if (!sec || sec.dataset.fold || !main.contains(sec)) continue;
-    sec.dataset.fold = '1';
+    sec.dataset.fold = id;
     sec.classList.add('foldable');
     const b = document.createElement('button');
     b.type = 'button';
@@ -278,7 +280,7 @@ function foldSections(main) {
       if (opening) usage.unfold(); else sec.scrollIntoView({ block: 'nearest' });
     });
     sec.append(b);
-    setFold(sec, true);
+    setFold(sec, !OPENED.has(id));
     // Quien llega con el teclado o el lector a algo que está en la parte plegada la ve completa.
     sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && e.target !== b) setFold(sec, false); });
   }

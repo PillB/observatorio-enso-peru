@@ -559,11 +559,16 @@ def test_preferences_that_did_not_load_are_asked_again_and_the_person_can_leave(
         pg.locator("#bol-token-del").click()
         expect(said).to_contain_text("se borró su correo")
         assert "olga@example.pe" not in _listed(pg, backend)
-        # Ahora sí lo dice el servicio, y no hay nada que reintentar.
+        # Ahora sí lo dice el servicio, y no hay nada que reintentar: quien pulsó «Reintentar» con el teclado queda en el mensaje.
         pg.goto(mine["preferencias"])
+        _take(pg, held).fulfill(**CAIDAS[0][0])
+        expect(go).to_have_text("Reintentar")
+        go.focus()
+        pg.keyboard.press("Enter")
         _take(pg, held).continue_()
         expect(said).to_contain_text("No se encontró una suscripción activa")
         expect(go).to_be_disabled()
+        expect(said).to_be_focused()
         assert not pg.errors, pg.errors
     finally:
         ctx.close()

@@ -46,6 +46,19 @@ export function safeUrl(u) {
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+/**
+ * Redibuja ``el`` (``redraw``) sin que la persona lo haya pedido: si ya bajó y lee lo que viene después, eso no se mueve de
+ * su lugar en la pantalla. No todos los navegadores lo compensan solos, ni siempre (CSS «scroll anchoring»).
+ */
+export function holdBelow(el, redraw) {
+  const below = el.nextElementSibling;
+  const top = below?.getBoundingClientRect().top;
+  const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
+  const passed = el.getBoundingClientRect().bottom <= Math.max(0, header);
+  redraw();
+  if (below && passed) scrollBy({ top: below.getBoundingClientRect().top - top, behavior: 'instant' });
+}
+
 /** La pestaña de una dirección: «#/memoria?area=20» → «memoria», «#/» y «» → «». */
 export const routeOf = (hash) => String(hash || '').replace(/^#\/?/, '').split('?')[0];
 

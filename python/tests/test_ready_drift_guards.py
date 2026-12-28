@@ -115,6 +115,25 @@ def test_current_numbering_without_a_date_is_loud_even_when_old():
         H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
 
 
+@pytest.mark.parametrize("pos, titulo, lee", [
+    (0, b"AVISO ESPECIAL DE VIENTRO NRO 24-26", True),   # un error de tipeo, como «OLEAJENRO» en 2023
+    (0, b"AVISO ESPECIAL PARA LA NAVEGACI\xc3\x93N", False),  # el más nuevo, con un título que no se reconoce
+    (11, b"AVISO ESPECIAL PARA LA NAVEGACI\xc3\x93N", True),  # el mismo, entre los viejos: se omite y se anota
+])
+def test_a_title_that_is_not_recognised_is_read_or_said(pos, titulo, lee, share_off):
+    """Un aviso con el título mal escrito desaparecía sin contar como falta: la fuente decía que todo estaba bien."""
+    cards = DATED[:]
+    cards[pos], n = re.subn(rb"AVISO ESPECIAL DE \w+\s*NRO\.? ?\d+-\d\d", titulo, cards[pos], count=1)
+    assert n == 1
+    if not lee:
+        with pytest.raises(FeedError, match=r"N° \? \(el 1\.° del listado\) no tiene un título"):
+            H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
+        return
+    p = H.parse(_join(HEAD, cards), DHN_URL, "dhn-avisos")
+    assert len(p.items) == (13 if pos == 0 else 12)
+    assert p.repairs == ([] if pos == 0 else ["1 avisos especiales antiguos sin fecha o título legible omitidos (N° ?)"])
+
+
 # La proporción de avisos sin fecha (más de 1 de cada 20) se prueba con la página real completa en
 # ``test_ready_prod_dryrun.py`` (29 de 583 pasan, 30 no).
 
