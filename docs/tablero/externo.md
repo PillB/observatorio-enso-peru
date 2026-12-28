@@ -6,7 +6,7 @@ envía a `/api/tablero/ingesta/externo`.
 
 ```
 cd python
-python -m enso.tablero.externo --out /tmp/externo.json --estado /tmp/estado.json --modo demo
+python -m enso.tablero.externo --out /tmp/externo.json --estado /tmp/estado.json --modo real
 python ../docs/tablero/contrato/validar.py externo /tmp/externo.json
 ```
 
