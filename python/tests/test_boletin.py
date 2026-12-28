@@ -632,10 +632,38 @@ def test_the_highest_warning_without_a_place_is_named_and_the_rest_are_counted()
 
 def test_a_warning_with_places_or_already_over_leaves_no_note():
     over = {**_no_place(), "valid": {"from": "2026-11-08T05:00:00Z", "until": "2026-11-09T04:59:00Z"}}
-    for rows in ([_read("senamhi-avisos", num=542)], [over], []):
+    cancelled = {**_no_place(), "aviso": {"num": 545, "year": 2026, "cancelled": True}}
+    for rows in ([_read("senamhi-avisos", num=542)], [over], [cancelled], []):
         doc = _edition(None, *rows)
         assert doc["unplaced"] == "" and "no se pudieron leer" not in " ".join(_all_texts(doc).values())
     assert "Ningún departamento tiene avisos" in doc["summary"] and "sin avisos rojos ni naranjas" in doc["email"]["subject"]
+
+
+def test_a_warning_without_a_place_that_has_not_started_says_from_when():
+    soon = {**_no_place(), "valid": {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
+    assert "que no se pudieron leer, desde mié 11 nov, 00:00. Puede" in _edition(None, soon)["unplaced"]
+
+
+@pytest.mark.parametrize("rows,said", [
+    ([_no_place(1)], "sin avisos rojos ni naranjas"),  # el asunto habla de naranjas y rojos, y no hay
+    ([_no_place(3), _read("senamhi-telegram", num=7, rank=2)], "0 en rojo, 1 en naranja y un aviso rojo sin departamento legible · Tumbes naranja")])
+def test_the_subject_adds_the_warning_without_a_place_to_the_rest(rows, said):
+    assert _edition(None, *rows)["email"]["subject"].endswith(f": {said}")
+
+
+def test_the_note_stays_when_all_the_others_are_over():
+    """El de Tumbes termina el 11 y el que no tiene lugar sigue hasta el 12: la nota y «ya vencieron» se dicen las dos."""
+    longer = {**_no_place(), "valid": {"from": "2026-11-10T05:00:00Z", "until": "2026-11-13T04:59:00Z"}}
+    doc = _edition(None, longer, _read("senamhi-telegram", num=7, rank=2))
+    text = next(x["text"] for x in doc["moments"][0]["headline"] if x["id"] == "avisos")
+    assert "que no se pudieron leer, hasta jue 12 nov, 23:59" in text and "ya vencieron" in text
+
+
+def test_a_warning_that_comes_back_after_being_cancelled_is_not_new():
+    row = _read("senamhi-avisos", "tabla", num=542)
+    gone = {**row, "aviso": {**row["aviso"], "cancelled": True}}
+    (line,) = [c for c in _edition(_edition(_edition(None, row), gone), row)["changes"] if c["rule"] == "aviso-nuevo"]
+    assert line["text"].startswith("Vuelve a regir el aviso rojo del SENAMHI: lluvias intensas en Tumbes")
 
 
 def test_the_note_leaves_when_the_warning_ends():
@@ -746,9 +774,19 @@ def test_each_change_links_what_the_institution_published():
     assert not [u for u in links.values() if u in doc["whatsapp"]]  # el primer enlace se llevaría la vista previa del mapa
 
 
+def test_a_department_links_the_highest_of_its_warnings_that_has_a_link():
+    rows = [{**_read("senamhi-avisos", "tabla", num=542), "url": None}, {**_read("senamhi-telegram", num=7, rank=2), "url": "https://x.pe/7"}]
+    before = _edition(None, *rows)
+    before["state"]["deps"]["24"] = 1
+    (c,) = _edition(before, *rows)["changes"]
+    assert (c["rule"], c.get("url")) == ("departamento-sube", "https://x.pe/7")
+
+
 def test_a_change_without_a_safe_link_goes_without_it():
     doc = _edition(_edition(None), {**_read("senamhi-avisos", "tabla", num=542), "url": "javascript:alert(1)"})
     assert "url" not in doc["changes"][0] and "javascript" not in json.dumps(doc)
+    new = {"rule": "escenario-nuevo"}
+    assert B._official_link(new, {**doc, "scenario": {"url": "javascript:alert(1)"}}) is None is B._official_link({"rule": "otra"}, doc)
     doc["recent"][0]["changes"][0]["url"] = 'https://x.pe/" onclick="x'  # una edición anterior ya publicada
     assert "onclick" not in B.atom_feed(doc, "https://o.pe")
 

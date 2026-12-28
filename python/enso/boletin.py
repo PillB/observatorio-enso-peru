@@ -1040,7 +1040,7 @@ def _official_link(c: dict, doc: dict) -> Optional[str]:
         here = next(s["events"] for s in doc["segments"] if s["code"] == c["dep"])
         return next(filter(None, map(urls.get, here)), None)
     if "key" in c:
-        return urls[c["key"]]
+        return urls.get(c["key"])
     block = {"enfen": doc["enso"]["enfen"], "noaa": doc["enso"]["noaa"], "escenario": doc["scenario"]}.get(c["rule"].split("-")[0])
     return safe_url((block or {}).get("url"))
 
