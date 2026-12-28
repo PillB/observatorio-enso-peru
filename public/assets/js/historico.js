@@ -9,7 +9,7 @@
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { corta, joinEs } from './lib/lista.js';
-import { noLlego, reintentando } from './lib/reintento.js';
+import { pedidos } from './lib/reintento.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
@@ -73,7 +73,12 @@ function coords() {
 /** Unidades hidrográficas de la ANA con su trazo y la cuenca de cada distrito (python -m tools.build_cuencas_mapa). */
 let BASINS = null;
 function basinMap() {
-  if (!BASINS) BASINS = getJSON('assets/cuencas-mapa.json').catch((e) => { BASINS = null; throw e; });
+  if (!BASINS) {
+    BASINS = getJSON('assets/cuencas-mapa.json').then((b) => {
+      if (!b.units || !b.districts) throw new Error('cuencas-mapa.json: llegó con otra forma');
+      return b;
+    }).catch((e) => { BASINS = null; throw e; });
+  }
   return BASINS;
 }
 /** Para las fichas, que sin ese archivo salen sin el nombre de la cuenca. */
@@ -463,7 +468,20 @@ const SOURCES = { X: DT.fine, R: DT.rivers, B: basinMap, K: blocks };
 const DETAIL_DATA = {};
 const lacks = (vista) => (USES[vista] || []).some((k) => !DETAIL_DATA[k]);
 const detailData = (vista) => Promise.all(USES[vista].map(async (k) => { DETAIL_DATA[k] ??= await SOURCES[k](); }));
-const MISSING = { riesgo: 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' };
+const MISSING = (vista) => (vista === 'riesgo' ? 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' : 'No llegaron los datos de esta vista.');
+
+/**
+ * Llegó (o no) lo que faltaba, y se redibuja sin que la persona haya tocado nada: el foco vuelve al mismo control, con lo que
+ * llevaba escrito; si ese control ya no está, a su vista. Fuera del mapa, el foco no se toca.
+ */
+function keepingFocus(root, vista, redraw) {
+  const at = root.contains(document.activeElement) ? document.activeElement : null;
+  redraw();
+  if (!at) return;
+  const same = $(at.id ? `#${at.id}` : at.name ? `#hz-filters [name="${at.name}"]` : `[data-vista="${vista}"]`, root);
+  if (same?.matches('input')) same.value = at.value;
+  (same || $(`[data-vista="${vista}"]`, root)).focus({ preventScroll: true });
+}
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
 
@@ -489,26 +507,18 @@ async function mount(root, D, here) {
   if (!q.has('vista')) s.vista = [...q.keys()].length ? 'resumen' : session.own;
   session.show(s.vista);
   const set = (partial, sel) => { s = { ...s, ...partial }; draw(sel); };
-  // Lo de un detalle: si está en camino, y cuántas veces seguidas no llegó (con 0, se pide al dibujar; después, con
-  // «Reintentar» o al elegir una vista). La vista elegida no cambia porque sus datos no lleguen.
-  let asking = false, misses = 0;
-  const ask = () => {
-    const vista = s.vista;
-    asking = true;
-    detailData(vista).then(() => 0, (e) => { console.error(e); return misses + 1; }).then((n) => {
-      asking = false;
-      misses = vista === s.vista ? n : 0; // si ya pasó a otra vista, no es la suya la que falló
-      const at = document.activeElement;
-      // Un solo redibujo cuando llegan los datos, aunque la persona cambie filtros mientras tanto. El foco vuelve al mapa
-      // solo si estaba en él.
-      draw(root.contains(at) && (n && at.id === 'reintentar' ? '#reintentar' : `[data-vista="${s.vista}"]`), true);
-    });
+  // Lo de cada detalle. La vista elegida no cambia porque sus datos no lleguen, y si la persona ya pasó a otra, lo de la
+  // anterior no la redibuja.
+  const P = pedidos(Object.fromEntries(Object.keys(USES).map((v) => [v, () => detailData(v)])),
+    (v) => { if (v === s.vista) keepingFocus(root, v, () => draw('', true)); });
+  const missing = (nuevo) => {
+    if (!lacks(s.vista)) return '';
+    P.falta(s.vista);
+    return P.aviso(s.vista, MISSING(s.vista), nuevo);
   };
-  const missing = (nuevo) => (misses && !asking && lacks(s.vista) ? noLlego(MISSING[s.vista] || 'No llegaron los datos de esta vista.', misses, nuevo) : '');
   const draw = (focusSel, nuevo) => {
     if (!here()) return; // un redibujo tardío (datos de detalle) con otra vista en pantalla (E25, E26)
     writeState(s);
-    if (lacks(s.vista) && !asking && !misses) ask();
     root.innerHTML = String(page(D, s, missing(nuevo)));
     wire(root, D, s, set);
     if (focusSel) $(focusSel, root)?.focus({ preventScroll: true });
@@ -527,7 +537,7 @@ async function mount(root, D, here) {
       const vista = v.dataset.vista;
       if (vista === s.vista) return;
       session.choose(vista);
-      misses = 0;
+      P.elegida(vista);
       // Lo elegido pasa a la vista que también lo muestra (un río, de cuencas a ríos y lugares); si no, se suelta.
       set({ vista, celda: '', foco: vista === 'cuencas' || vista === 'puntos' ? s.foco : '', cuenca: vista === 'cuencas' ? s.cuenca : '' }, `[data-vista="${vista}"]`);
       return;
@@ -556,10 +566,9 @@ async function mount(root, D, here) {
     if (area) toMap();
   });
   root.addEventListener('click', (e) => {
-    const b = e.target.closest('#reintentar');
-    if (!b || asking) return;
-    reintentando(b);
-    ask();
+    // Elegir otra vez la vista cuyos datos no llegaron también los pide.
+    const b = e.target.closest(`#reintentar, [data-vista="${s.vista}"]`) && $('#reintentar', root);
+    if (b) P.reintenta(s.vista, b);
   });
   draw();
 }

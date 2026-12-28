@@ -19,7 +19,7 @@ import { zoneLevels, zoneSplit, sinMapaHoy, byUnit, rankAt, breakdown } from './
 import { mergeCopies } from './lib/avisos.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { corta, joinEs } from './lib/lista.js';
-import { noLlego, reintentando } from './lib/reintento.js';
+import { pedidos } from './lib/reintento.js';
 
 export { DEP_NAMES };
 
@@ -960,12 +960,12 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
  * expuestas de un aviso de corto plazo; se piden solo si hacen falta. */
 let DISTRICTS = null;
 function districtShapes() {
-  if (!DISTRICTS) DISTRICTS = fetch('assets/historico/mapa.json').then((r) => (r.ok ? r.json() : null)).then((m) => (m ? { ...(m.provinces || {}), ...(m.districts || {}) } : null)).catch(() => null).then((m) => m || (DISTRICTS = null));
+  if (!DISTRICTS) DISTRICTS = fetch('assets/historico/mapa.json').then((r) => (r.ok ? r.json() : null)).then((m) => (m?.districts ? { ...(m.provinces || {}), ...m.districts } : null)).catch(() => null).then((m) => m || (DISTRICTS = null));
   return DISTRICTS;
 }
 let BASINS = null;
 function basinShapes() {
-  if (!BASINS) BASINS = fetch('assets/cuencas-mapa.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((b) => b || (BASINS = null));
+  if (!BASINS) BASINS = fetch('assets/cuencas-mapa.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((b) => (b?.units && b.districts ? b : (BASINS = null)));
   return BASINS;
 }
 
@@ -991,6 +991,14 @@ function selZonesHtml(list, dep) {
   return z ? html`<div class="amap-sel"><h3 class="amap-h3">${DEP_NAMES[dep]}</h3>${z}</div>` : '';
 }
 
+/** Lo que dice el mapa cuando no llegó algo suyo: el contorno de los distritos en «Resumen», o los datos de un detalle. */
+const FALTA = {
+  mapa: 'No llegó el contorno de los distritos: este mapa no muestra cuáles abarca cada aviso, solo su departamento.',
+  detalle: 'No llegaron los datos de esta vista; los avisos por departamento siguen en «Resumen».',
+};
+/** «Resumen» pinta provincias o distritos: los que nombra un aviso, y los de las zonas de un aviso en el departamento ``dep``. */
+const wantsShapes = (alerts, dep) => alerts.some((a) => (dep && a.zones.size) || a.detail?.areas?.length);
+
 export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   if (!el) return null;
   const [geo] = await Promise.all([geometry(), abReady()]);
@@ -1002,18 +1010,30 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   vsession.show(vista);
   let sel = '';
   let det = null;  // {districts, B, H} de las vistas de detalle cuando llegan
-  let misses = 0;  // cuántas veces seguidas no llegaron: con 0, se piden al dibujar; después, con «Reintentar» o al elegir vista
-  // Una sola espera: cada redibujo mientras llegan (un filtro, el reloj) ya no encadena otra carga y otro redibujo.
-  let detLoading = null;
-  const loadDet = () => (detLoading ||= Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([districts, B, H]) => {
-    detLoading = null;
-    if (districts && B && H) det = { districts, B, H }; else misses++;
+  // Cada redibujo mientras llegan (un filtro, el reloj) no encadena otra carga. Los contornos sirven a las dos: «Resumen»
+  // se completa también cuando los trajo un detalle.
+  const P = pedidos({
+    mapa: () => districtShapes().then((d) => (districts ||= d)),
+    detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => {
+      districts ||= d;
+      return d && B && H && (det = { districts: d, B, H });
+    }),
+  }, () => {
     const had = el.contains(document.activeElement);
     draw(true);
     if (had && !el.contains(document.activeElement)) $('[data-vista][aria-pressed="true"]', el)?.focus({ preventScroll: true });
-  }));
-  const noDet = (nuevo) => (misses && !detLoading ? noLlego('No llegaron los datos de esta vista; los avisos siguen en «Resumen».', misses, nuevo)
-    : html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando las cuencas, los distritos y la memoria de desastres…</p>`);
+  });
+  /** Lo que le falta a la vista de ahora («mapa», «detalle» o nada). */
+  const lack = () => {
+    if (vista !== 'resumen') return det ? '' : 'detalle';
+    return !districts && layers.detalle && wantsShapes(model.alerts, getFilter().dep) ? 'mapa' : '';
+  };
+  const missing = (nuevo) => {
+    const k = lack();
+    if (!k) return '';
+    P.falta(k);
+    return P.aviso(k, FALTA[k], nuevo);
+  };
   let model = prepare(feed);
   if (!geo || !model.alerts.length && !model.sources.total) {
     el.innerHTML = '';
@@ -1022,7 +1042,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   // Capas: el detalle de cada aviso (formas, distritos con quebradas, puntos) y las cuencas de la ANA.
   const layers = { detalle: true, cuencas: false };
   const zoned = model.alerts.some((a) => a.zones.size);
-  let districts = zoned || model.alerts.some((a) => a.detail?.areas?.length) ? await districtShapes() : null;
+  let districts = wantsShapes(model.alerts, true) ? await districtShapes() : null;
   // Los nombres de las provincias y los distritos del desglose por zonas (sin ellos, el código de ubigeo).
   if (zoned && !NAMES) NAMES = await historyRows();
   let basinsGeo = null;
@@ -1053,10 +1073,10 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
       body = html`<div class="amap-grid amap-grid-a"><div class="amap-mapbox">${svgMap(geo, depShapes(geo, by, f, { badges: true, overlay }), label)}${tipBox}</div>
         <div class="amap-side">${legend('A')}${depSel ? html`<div class="amap-sel"><h3 class="amap-h3">${DEP_NAMES[f.dep]}</h3>${tipHtml('', depSel, { foot: 'Sus avisos y noticias están en la lista de abajo.', code: f.dep, open: true })}</div>` : html`<p class="muted small">Pase el cursor o toque un departamento para ver sus avisos; haga clic para filtrar las noticias.</p>`}</div></div>`;
     }
+    const aviso = missing(nuevo);
     if (vista !== 'resumen') {
-      if (!det && !misses) loadDet();
       const D = det ? detailView(vista, geo, vis, f, det, sel) : null;
-      body = html`<div class="amap-grid amap-grid-det"><div class="amap-mapbox">${D ? D.svg : noDet(nuevo)}<div class="amap-tip" role="tooltip" hidden></div>${D ? D.legend : ''}</div>
+      body = html`<div class="amap-grid amap-grid-det"><div class="amap-mapbox">${D ? D.svg : aviso || html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando las cuencas, los distritos y la memoria de desastres…</p>`}<div class="amap-tip" role="tooltip" hidden></div>${D ? D.legend : ''}</div>
         <div class="amap-side">${D ? D.side : ''}</div></div>`;
     }
     const pubAge = model.generatedAt ? (Date.now() - Date.parse(model.generatedAt)) / H : 0;
@@ -1072,7 +1092,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
         ${vista === 'resumen' ? html`<label class="amap-ver"><span>Versión del mapa</span><select id="amap-ver">${VARIANTS.map(([k, l]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>Versión ${k}: ${l}</option>`)}</select></label>` : ''}</div></div>
       ${model.sources.total && !model.sources.ok ? html`<p class="notice notice-alert">${raw(ICON.octagon)}<span>Ninguna fuente de alertas respondió en la última actualización: el mapa muestra los últimos avisos conocidos y puede faltar lo más reciente. Consulte directamente al SENAMHI y al INDECI.</span></p>` : ''}
       ${!model.hasLevels && model.alerts.length ? html`<p class="notice notice-info">${raw(ICON.info)}<span>Esta publicación es anterior al mapa: los niveles y la vigencia de cada aviso aparecerán con la próxima actualización diaria.</span></p>` : ''}
-      ${body}
+      ${vista === 'resumen' ? aviso : ''}${body}
       ${filtersHtml(f, model.alerts)}
       ${national(model.alerts, f)}
       ${depList(geo, by)}
@@ -1185,11 +1205,11 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     $$('[data-memoria]', root).forEach((a) => a.addEventListener('click', () => mark('detail')));
     $$('[data-vista]', root).forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.vista;
-      if (k === vista) return;
+      if (k === vista) { $('#reintentar', el)?.click(); return; } // sus datos no llegaron: elegirla otra vez los pide
       vsession.choose(k);
       vista = k;
       sel = '';
-      misses = 0;
+      P.elegida(lack());
       onFilter({ vista: k });
       $(`[data-vista="${k}"]`, el)?.focus();
     }));
@@ -1204,11 +1224,10 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
       const k = b.dataset.layer;
       layers[k] = !layers[k];
       if (k === 'cuencas' && layers.cuencas && !basinsGeo) basinsGeo = await basinShapes();
-      if (k === 'detalle' && layers.detalle && !districts && model.alerts.some((a) => a.zones.size || a.detail?.areas?.length)) districts = await districtShapes();
       draw();
       $(`[data-layer="${k}"]`, el)?.focus();
     }));
-    $('#reintentar', root)?.addEventListener('click', (e) => { if (!detLoading) { reintentando(e.currentTarget); loadDet(); } });
+    $('#reintentar', root)?.addEventListener('click', (e) => P.reintenta(lack(), e.currentTarget));
     $('#amap-ver', root)?.addEventListener('change', (e) => {
       session.choose(e.target.value);
       draw();

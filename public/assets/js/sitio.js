@@ -17,7 +17,7 @@
 // en este navegador y el servidor suma números por día. Con «No rastrear», Global Privacy Control o la casilla del
 // selector no se manda nada.
 
-import { html, raw, esc, $, $$, storage } from './lib/dom.js';
+import { html, raw, esc, $, $$, routeOf, storage } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, EXPERIMENTS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
 import { applyGuides } from './leer.js';
@@ -207,6 +207,20 @@ function watchRow(row) {
   row.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) keepInView(row, e.target.closest('a')); });
 }
 
+/**
+ * Tocar en el menú la pestaña en la que ya se está. La dirección dice la vista («#/memoria?vista=resumen») y la del menú no:
+ * sin esto, cada toque sumaba un paso a «Atrás». Con otros filtros puestos es un enlace más: «Atrás» los devuelve.
+ */
+function sameTab(e) {
+  const a = e.target.closest?.('#nav a[data-route], #subnav a[data-route]');
+  if (a?.dataset.route !== routeOf(location.hash) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const q = new URLSearchParams(location.hash.split('?')[1] || '');
+  q.delete('vista');
+  if (String(q)) return;
+  e.preventDefault();
+  location.replace(a.getAttribute('href'));
+}
+
 /** Marca la pestaña actual (las dos versiones) y, en la B, su sección y la barra de sus pestañas. */
 export function syncNav(route) {
   $$('#nav a[data-route]').forEach((a) => a.setAttribute('aria-current', a.dataset.route === route ? 'page' : 'false'));
@@ -393,7 +407,7 @@ function panelHtml() {
     <fieldset class="ver-set"><legend>Todo el sitio</legend>
       ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
     ${exps.length ? html`<fieldset class="ver-set"><legend>Esta pestaña: ${NAME[currentRoute]}</legend>
-      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista viene de un enlace o del tutorial; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
+      ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista es la que dice la dirección de la página; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
     <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión y, en tramos, cuántas veces vino este navegador y hace cuánto. No usa cookies ni guarda quién es.</span></span></label>
     <p class="muted small" id="ver-optout-st" role="status">${optOutState()}</p>`;
 }
@@ -659,6 +673,7 @@ export function initSite(opts = {}) {
   site().mark('view');
   usage.start();
   document.addEventListener('fold:reveal', (e) => reveal(e.detail));
+  document.addEventListener('click', sameTab);
   new MutationObserver(compact).observe($('#main'), { childList: true, subtree: true });
   addEventListener('resize', compact);
 }

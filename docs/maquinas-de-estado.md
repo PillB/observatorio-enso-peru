@@ -319,7 +319,10 @@ departamento; filtrar en el mapa lleva a «oficial».
 
 `vista` está siempre que haya mapa, también con «Resumen» o con la vista propia: el mapa la anota al montarse, con
 `replaceState` (no suma un paso a «Atrás») y con el dueño de la dirección de la página (`noteInRoute`, lib/dom.js; E26). Sin
-ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue.
+ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue. Tocar en el
+menú la pestaña en la que ya se está la abre de nuevo sin sumar un paso (`sameTab`, sitio.js), salvo que haya otros filtros
+puestos: ahí «Atrás» los devuelve. La vista que deja el tutorial queda en la dirección y sigue al recargar; el selector de
+versión dice que es la de la dirección y cuál es la propia.
 
 ### 12. Memoria de desastres
 
@@ -334,13 +337,14 @@ stateDiagram-v2
     [*] --> Cargando: primer dibujo sin datos de detalle
     Cargando --> Lista: llegaron (un solo redibujo)
     Cargando --> Fallo: falta un archivo que la vista usa (sigue elegida y se dice)
-    Fallo --> Cargando: «Reintentar», o elegir otra vista de detalle
+    Fallo --> Cargando: «Reintentar», o elegir esa vista otra vez
   }
 ```
 
 Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
-mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`): «Daños y pobreza» no espera los de los ríos, y si
-le faltan las manzanas se dibuja sin ellas y lo dice.
+mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
+lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
+también mientras reintenta. Al llegar los datos, el foco se queda donde estaba, con lo que la persona llevaba escrito.
 
 ### 13. Animación del mapa
 
@@ -524,7 +528,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E5 | 1 Publicación | Un archivo queda «no disponible» hasta recargar | El caché de `load` guardaba `null` también por un fallo de red; no había estado «pidiendo» | Un corte de un segundo dejaba Noticias, los gráficos o el mapa sin datos toda la visita | Promesa compartida mientras se pide; un fallo de red no se guarda; el nombre de otra publicación se avisa una vez | `test_a_network_blip_does_not_leave_a_file_unavailable_until_reload` |
 | E6 | 17 Consola | La persona siguiente hereda la vista de la anterior; departamentos repetidos | `start()` agregaba opciones en cada ingreso; `showLogin` no reiniciaba la vista; un 409 dejaba la tarjeta vieja | Filtro con 50, 75… departamentos; registro de cambios de otra sesión visible | `fillNames` rehace la lista; `resetView` al salir; tras un 409 la tarjeta se rehace con la revisión nueva | `test_geo_console.py::test_reviewer_logs_in_corrects_a_place_and_sees_the_history` |
 | E7 | 18 Correcciones | Deshacer una nota ya deshecha | La regla solo miraba si había revisiones, no la acción vigente | Revisiones vacías en el historial, escrituras gastadas | 400 si la acción vigente ya es `clear` | `js/geo_console.test.mjs` |
-| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`detLoading`, `detailPending`) | recorridos existentes de los mapas |
+| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`pedidos`, lib/reintento.js) | recorridos existentes de los mapas |
 | E9 | 3 Vigencia | «Al día: los 0 datos de esta vista…» | El peor de una lista vacía es «al día» | Panel contradictorio | No se muestra el panel sin datos que cuenten | revisión de código |
 | E10 | 18 Correcciones | Escritura a ciegas que pisa la de otro revisor | `expectedRev` era opcional en la API: sin ella no se comparaba la revisión | Un cliente que no la mandara (script, n8n) perdía cambios ajenos sin aviso | 428 sin `expectedRev` | `js/geo_console.test.mjs` |
 | E11 | 18 Correcciones | 409 falso «otra persona corrigió esta nota» tras un corte de red | Repetir un envío que ya se había guardado chocaba con su propia revisión | La persona recargaba y dudaba de si su cambio estaba | El mismo cambio de la misma persona, una revisión arriba, es una repetición: 200 con lo guardado; la consola repite una vez si la red falló | `js/geo_console.test.mjs`, `test_geo_console.py::test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once` |
