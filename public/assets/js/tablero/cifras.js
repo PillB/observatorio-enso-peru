@@ -56,6 +56,9 @@ export function cambio(i, ahora) {
   return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
+/** Lo que sale de un modelo lo dice, salvo que la frase ya lo diga. */
+export const deModelo = (dice, es) => (es && !dice.includes('modelo') ? `${dice} (modelo)` : dice);
+
 /** Cuentan lugares en aviso y llevan el nivel del peor: con cero lugares, ese día no había nivel; con más, no se sabe cuál. */
 const CUENTAN = ['quebradas-distritos', 'rio-umbral'];
 

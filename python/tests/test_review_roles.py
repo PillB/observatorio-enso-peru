@@ -284,6 +284,8 @@ def test_doc_matrix_and_roles():
     (".github/workflows/observatory.yml", {"SEC", "QRE"}),
     ("scripts/review/verdict.mjs", {"SEC", "QRE", "ARC"}),
     ("AGENT.md", {"SEC", "QRE", "ARC"}),
+    ("AGENTS.md", {"SEC", "QRE", "ARC"}),
+    ("CLAUDE.md", {"SEC", "QRE", "ARC"}),
     ("docs/process/REVIEW_ROLES.md", {"SEC", "QRE", "ARC"}),
 ])
 def test_doc_critical_files_call_the_roles_that_can_stop_them(path, needed):

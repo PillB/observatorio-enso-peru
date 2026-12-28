@@ -3,6 +3,7 @@
 // avisa 15 minutos antes de que venza la sesión para que alguien ingrese de nuevo antes de la reunión. Como nadie lo toca,
 // vuelve solo: tras un corte de luz, si quedó en pausa o si alguien dejó una ventana abierta.
 import { PALABRA } from './cifras.js';
+import { rangoDe, sinColor } from './modelo1.js';
 import { reloj as horaDe } from './tiempo.js';
 
 export const CADA_PANTALLA = 30e3;
@@ -19,28 +20,35 @@ export const RECUERDO = 'tablero-sala';
 /** Cuántas líneas de cada lista entran a 1920 × 1080 con ninguna letra menor de 24 px. */
 export const ENTRAN = { filas: 5, tarjetas: 2, lluvia: 3, zonas: 2, medidas: 2 };
 
-const rango = (f) => (/^r[1-3]$/.test(f.chip) ? Number(f.chip[1]) : 0);
 /** Primero el nivel confirmado; después, lo que calló estando alto; después lo que tiene algo que decir, y al final los
  * huecos. A igual peso, el orden de siempre. */
-const peso = (f) => rango(f) * 10 + (f.antes?.rango || 0) + (f.chip === 'sin_dato' ? 0 : 0.5);
+const peso = (f) => rangoDe(f) * 10 + (f.antes?.rango || 0) + (f.chip === 'sin_dato' ? 0 : 0.5);
 
 const enNivel = (r) => PALABRA[r].toLowerCase();
 /** Qué se dice de una fila que no entró; '' si no hay nada que advertir. Lo que no se sabe también se dice. */
 function advierte(f) {
-  if (rango(f)) return `en ${enNivel(rango(f))}`;
+  if (rangoDe(f)) return `en ${enNivel(rangoDe(f))}`;
   if (f.chip === 'sin_dato') return 'sin dato';
   if (f.chip !== 'atrasado') return '';
   return f.antes?.rango ? `sin actualizar desde ${enNivel(f.antes.rango)}` : 'sin actualizar';
 }
 
-/** Lo que no entró, sin esconder un nivel ni un hueco: «Otros 5 temas: 1 en rojo, 4 sin dato». `filas` viene ordenada. */
-export function otros(filas) {
-  if (!filas.length) return '';
+/** «ENFEN: Alerta de El Niño Costero». No tiene color, así que ninguna cuenta de niveles lo diría. */
+const estados = (f) => sinColor(f.lista).map((i) => `${f.titulo}: ${i.nivel.texto}${i.estado === 'vigente' ? '' : ', sin actualizar'}`);
+/** ¿De la fila no hay nada más que decir que su estado? Si otra fuente le da un nivel o le falta, también se cuenta. */
+const soloEstado = (f) => sinColor(f.lista).length > 0 && !rangoDe(f) && !f.antes?.rango && f.chip !== 'sin_dato';
+
+function cuentan(filas) {
+  if (!filas.length) return [];
   const cuenta = new Map();
   for (const dice of filas.map(advierte).filter(Boolean)) cuenta.set(dice, (cuenta.get(dice) || 0) + 1);
   const quienes = filas.length === 1 ? 'Otro tema' : `Otros ${filas.length} temas`;
-  return `${quienes}: ${[...cuenta].map(([dice, n]) => `${n} ${dice}`).join(', ') || 'ninguno en aviso'}`;
+  return [`${quienes}: ${[...cuenta].map(([dice, n]) => `${n} ${dice}`).join(', ') || 'ninguno en aviso'}`];
 }
+
+/** Lo que no entró, sin esconder un estado, un nivel ni un hueco: «ENFEN: Alerta de El Niño Costero. Otros 4 temas: 1 en rojo, 2
+ * sin dato». `filas` viene ordenada. */
+export const otros = (filas) => [...filas.flatMap(estados), ...cuentan(filas.filter((f) => !soloEstado(f)))].join('. ');
 
 /** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. */
 export function paraSala(v) {
