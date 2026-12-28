@@ -48,6 +48,19 @@ export const SENTIDO = {
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
 };
 
+/** Las dos capas que juntan otras. */
+const JUNTAS = {
+  coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
+    ['Qué dice', 'En cuántos de los cinco temas hay alerta en cada lugar. Donde coinciden más, hay más frentes abiertos a la vez.'],
+    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo. Dengue, desde 50 casos por 100 000 habitantes en la semana; diarreas, desde 55 episodios por 1 000 habitantes en el año.'],
+    ['En qué orden', 'Primero, donde hay más temas en alerta; si empatan, donde más están en rojo; luego, donde abarcan más provincias; y al final, donde vive más gente.'],
+    ['Qué no dice', 'No suma niveles ni mide el daño: cuatro temas en naranja no son peores que uno en rojo.'],
+    ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
+  grave: { titulo: 'Lo más grave', lineas: [
+    ['Qué dice', 'El nivel más alto que el SENAMHI puso hoy en cada lugar, entre lluvia, posible huaico y ríos.'],
+    ['¿Ya pasa?', 'Los ríos, sí: los mide una estación. La lluvia y los huaicos son avisos de lo que puede pasar.'],
+    ['¿Qué tan probable?', SIN_PROBABILIDAD]] },
+};
 const SIN_AVISO = 'La fuente respondió y no incluye este lugar. No garantiza que no pase nada.';
 const SIN_DATO = 'No se sabe. La fuente no respondió, está atrasada o no cubre este lugar. No es lo mismo que estar en calma.';
 
@@ -63,8 +76,9 @@ export function explica(capa, rango) {
 /** Lo mismo para una cifra sin nivel. */
 export function explicaCifra(capa) {
   const s = SENTIDO[capa];
+  if (JUNTAS[capa]) return JUNTAS[capa];
   return s ? { titulo: s.titulo, lineas: [['¿Ya pasa?', s.pasa], ['¿Qué tan probable?', s.probable], ['Quién lo dice', s.quien]] } : explica(capa, null);
 }
 
 /** Los niveles que una capa usa de verdad: una emergencia de suministro solo existe en rojo. */
-export const nivelesDe = (capa) => [3, 2, 1].filter((r) => SENTIDO[capa]?.que[r]);
+export const nivelesDe = (capa) => [3, 2, 1].filter((r) => SENTIDO[capa === 'grave' ? 'quebradas' : capa]?.que[r]);

@@ -2,8 +2,9 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { POBLACION } from './lugares-peru.js';
+import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { colorPropio, eventosDe } from './reciente.js';
+import { diaLima, fechaCorta } from './tiempo.js';
 
 const vivo = (i) => i.estado === 'vigente';
 const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
@@ -88,8 +89,8 @@ export const CAPAS = {
   agua: { tema: 'servicios', titulo: 'Agua', lee: deHechos(['corte-imprevisto', 'corte-programado'], 'agua-cortes', 'corte', 'cortes'), niveles: 'propio' },
   transporte: { tema: 'servicios', titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'vía', 'vías'), niveles: 'propio' },
   combustible: { tema: 'servicios', titulo: 'Combustible', lee: combustible, niveles: 'propio' },
-  dengue: { tema: 'salud', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
-  medicinas: { tema: 'salud', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
+  dengue: { tema: 'sanitario', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
+  medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
   diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-casos', 1e3, DIARREAS, 'episodios por 1 000 habitantes en el año'), niveles: DIARREAS, unidad: 'Episodios del año por 1 000 habitantes' },
 };
 /** De qué fila de modelo1.js lee cada capa. */
@@ -120,35 +121,95 @@ function grave(capas) {
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: 'SENAMHI', motivo: deptos.size ? '' : 'No llegó ningún aviso', nota: faltan.length ? `Falta: ${faltan.join(' y ')}.` : '' };
 }
 
-/** El peor nivel por provincia de varias capas, para acercarse con «Lo más grave». */
+/** Lo de varias capas junto: un distrito lleva lo suyo y lo de su provincia, y ``enDistrito`` se queda con lo peor. */
 function finosDe(capas) {
   const m = new Map();
-  for (const c of capas) for (const [codigo, { rango }] of c.finos) { const p = codigo.slice(0, 4); m.set(p, { rango: Math.max(m.get(p)?.rango ?? 0, rango) }); }
+  for (const c of capas) for (const [codigo, { rango }] of c.finos) m.set(codigo, { rango: Math.max(m.get(codigo)?.rango ?? 0, rango) });
   return m;
 }
 
-/** Todas las capas, ya leídas, por su id. */
-export function leeCapas(filas) {
-  const capas = Object.fromEntries(Object.keys(CAPAS).map((id) => [id, lee(id, filas)]));
-  return { grave: grave(capas), ...capas };
+// --- Dónde coinciden más temas -------------------------------------------------------------------------------------------
+
+const alto = (v) => v.rango >= 2, tramoAlto = (v) => v.tramo >= 3;
+/** Cuándo cuenta un tema en un lugar: naranja o rojo; o, sin nivel oficial, una tasa en los dos tramos más altos. ``provincia``: si su
+ * dato sirve por provincia. Ríos y combustible solo se saben por departamento, y no se
+ * reparten a sus provincias. Una nota de faltantes de medicinas no cuenta: es de un establecimiento, no de un departamento. */
+const CUENTAN = [
+  ['enfermedades', [['diarreas', tramoAlto, true]]], ['inundacion', [['lluvia', alto, true], ['rios', alto, false]]], ['huaicos', [['quebradas', alto, true]]],
+  ['servicios', [['agua', alto, true], ['transporte', alto, true], ['combustible', alto, false]]], ['sanitario', [['dengue', tramoAlto, true]]],
+];
+
+/** Por provincia: el peor valor de sus distritos o, si la capa no es más fina, el de su departamento. */
+function porProvincia(capa) {
+  if (!capa.finos.size) return new Map(Object.keys(PROVINCIA).filter((p) => capa.deptos.has(p.slice(0, 2))).map((p) => [p, capa.deptos.get(p.slice(0, 2))]));
+  const m = new Map(Object.keys(PROVINCIA).filter((p) => capa.deptos.has(p.slice(0, 2))).map((p) => [p, { rango: 0 }]));
+  for (const [codigo, v] of capa.finos) { const p = codigo.slice(0, 4); if ((v.rango ?? 0) >= (m.get(p)?.rango ?? 0)) m.set(p, v); }
+  return m;
 }
 
-/** Lo que dice una capa de un lugar: su nivel, su tramo o ``null`` si no hay dato. */
+/** Los temas en alerta de un lugar y los que no se pudieron leer. ``mira(id)``: el mapa de valores de una capa. */
+function juntaTemas(codigo, cuentan, mira) {
+  const temas = [], faltan = [];
+  let rojos = 0;
+  for (const [tema, capas] of cuentan) {
+    const con = capas.map(([id, es]) => [mira(id).get(codigo), es]).filter(([v]) => v);
+    if (con.some(([v]) => v.rango === 3)) rojos += 1;
+    if (con.some(([v, es]) => es(v))) temas.push(tema);
+    else if (!con.length) faltan.push(tema);
+  }
+  return { tramo: temas.length, valor: temas.length, rojos, temas, faltan, dice: `${n(temas.length, 'tema', 'temas')} en alerta${rojos ? `, ${fmtNumber(rojos)} en rojo` : ''}${faltan.length ? `, ${fmtNumber(faltan.length)} sin dato` : ''}` };
+}
+
+/** Cuántos de los cinco temas están en alerta en cada lugar. Se cuentan temas y no se suman niveles: un corte de agua y un aviso de
+ * lluvia no se miden igual. ``activos``: los que la persona dejó encendidos. */
+function coinciden(capas, activos) {
+  const cuentan = CUENTAN.filter(([t]) => activos.includes(t)), finas = new Map();
+  const fina = (id) => finas.get(id) || finas.set(id, porProvincia(capas[id])).get(id);
+  const deptos = new Map(TODOS.map((c) => [c, juntaTemas(c, cuentan, (id) => capas[id].deptos)]).filter(([, v]) => v.faltan.length < cuentan.length));
+  const solas = cuentan.map(([t, l]) => [t, l.filter(([, , sirve]) => sirve)]);
+  const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina)]).filter(([, v]) => v.faltan.length < cuentan.length));
+  const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = Object.values(capas).filter((c) => c.atrasada && activos.includes(c.tema));
+  return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos,
+    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No llegó ninguna capa', nota: viejas.map((c) => `${c.titulo}: dato atrasado, del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`).join(' ') };
+}
+
+export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
+/** Todas las capas, ya leídas, por su id. */
+export function leeCapas(filas, activos = TEMAS_CUENTAN) {
+  const capas = Object.fromEntries(Object.keys(CAPAS).map((id) => [id, lee(id, filas)]));
+  return { coinciden: coinciden(capas, activos), grave: grave(capas), ...capas };
+}
+
+/** Lo que dice una capa de un departamento, o ``null`` si no hay dato. */
 export const enLugar = (capa, codigo) => capa.deptos.get(codigo) || null;
 const altura = (v) => v.rango ?? v.tramo;
 const cuenta = (v) => v.valor ?? 0;
+/** Lo que se sabe de un distrito: lo peor entre lo suyo y lo de su provincia. */
+export function enDistrito(capa, codigo) {
+  const con = [capa.finos.get(codigo), capa.finos.get(codigo.slice(0, 4))].filter(Boolean);
+  return con.sort((a, b) => altura(b) - altura(a))[0] || null;
+}
+/** Las provincias de un departamento en esa capa, de la peor a la menos grave: [{codigo, nombre, rango…}]. */
+export function provinciasDe(capa, depto) {
+  const m = new Map();
+  for (const [codigo, v] of capa.finos) { const p = codigo.slice(0, 4); if (codigo.startsWith(depto) && (!m.has(p) || altura(v) > altura(m.get(p)))) m.set(p, v); }
+  return [...m].map(([codigo, v]) => ({ codigo, nombre: PROVINCIA[codigo] || codigo, ...v })).sort((a, b) => altura(b) - altura(a) || a.nombre.localeCompare(b.nombre, 'es'));
+}
+
+const peorDe = (capa, codigo) => { const v = capa.deptos.get(codigo.slice(0, 2)); return v ? altura(v) : -1; };
 /** Cuántas de sus provincias o distritos comparten el peor nivel del departamento: Cusco, en rojo por 3 de sus distritos, no va antes
  * que Tacna, con casi la mitad. */
 function conEseNivel(capa) {
   const m = new Map();
-  for (const [codigo, v] of capa.finos) if (v.rango && v.rango === capa.deptos.get(codigo.slice(0, 2))?.rango) m.set(codigo.slice(0, 2), (m.get(codigo.slice(0, 2)) || 0) + 1);
+  for (const [codigo, v] of capa.finos) if (altura(v) && altura(v) === peorDe(capa, codigo)) m.set(codigo.slice(0, 2), (m.get(codigo.slice(0, 2)) || 0) + 1);
   return m;
 }
 
-/** Los departamentos con algo que decir, del peor al menos grave; a igual nivel, donde abarca más lugares y, si no se sabe, donde
+/** Los departamentos con algo que decir, del peor al menos grave; a igual número de temas, donde
+ * más están en rojo; a igual nivel, donde abarca más lugares y, si no se sabe, donde
  * vive más gente. */
 export function ranking(capa) {
   const abarca = conEseNivel(capa), lugares = (x) => abarca.get(x.codigo) || 0;
   return [...capa.deptos].filter(([, v]) => altura(v) > 0 || cuenta(v) > 0).map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))
-    .sort((a, b) => altura(b) - altura(a) || cuenta(b) - cuenta(a) || lugares(b) - lugares(a) || POBLACION[b.codigo] - POBLACION[a.codigo]);
+    .sort((a, b) => altura(b) - altura(a) || cuenta(b) - cuenta(a) || (b.rojos || 0) - (a.rojos || 0) || lugares(b) - lugares(a) || POBLACION[b.codigo] - POBLACION[a.codigo]);
 }

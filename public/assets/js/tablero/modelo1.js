@@ -773,20 +773,8 @@ function dondeEstaPeor(filas) {
   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
 }
 
-/** Una frase: dónde está peor y cuánto no cuadra. El rojo propio no cuenta, y tampoco lo que se comparó con agencias inventadas. */
-export function titular(filas, contraste) {
-  const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)).map((f) => ({ ...f, ...f.oficial })));
-  if (contraste.sinInterno) return donde;
-  if (contraste.inventado) return contraste.noCuadranAfuera ? `${donde}; ${comparado({ noCuadran: contraste.noCuadranAfuera })}` : donde;
-  return `${donde}; ${comparado(contraste)}`;
-}
-
-/** «Nada se contradice» solo si se pudo comparar todo: lo que no se comparó no tranquiliza a nadie. */
-function comparado({ noCuadran, cuadran, faltan }) {
-  if (noCuadran) return noCuadran === 1 ? 'un dato no cuadra' : `${fmtNumber(noCuadran)} datos no cuadran`;
-  if (faltan) return faltan === 1 ? 'una comparación sin dato' : `${fmtNumber(faltan)} comparaciones sin dato`;
-  return cuadran ? 'nada se contradice' : 'nada que comparar todavía';
-}
+/** Una frase: dónde está peor. El rojo propio no cuenta. Lo que no cuadra se dice en la franja, con su enlace. */
+export const titular = (filas) => dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)).map((f) => ({ ...f, ...f.oficial })));
 
 export const vencidos = (bloques) => (bloques ? suma(bloques, (b) => b.vencidos) : null);
 export const esHoy = (iso, ahora) => Boolean(iso) && diaLima(ms(iso)) === diaLima(ahora);

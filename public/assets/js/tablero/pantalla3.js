@@ -6,7 +6,7 @@ import { DIMENSIONES } from './modelo1.js';
 import { ejemplo } from './piezas.js';
 
 export const BLOQUES = [['continuidad', 'Agencias'], ['infraestructura', 'Infraestructura'], ['salud_personal', 'Personal'], ['equipo_seguridad', 'Equipo'], ['entorno', 'Entorno'], ['inspeccion', 'Inspecciones']];
-export const DECIDIR = [['peligros', 'Peligros'], ['medida', 'Medidas']];
+export const DECIDIR = [['peligros', 'Peligros'], ['medida', 'Medidas'], ['verificar', 'Por verificar']];
 const IDS = new Set([...DIMENSIONES, ...BLOQUES, ...DECIDIR].map(([id]) => id));
 
 /** La subpestaña que nombra la dirección: «#/detalle/rios» da «rios»; una que no existe, la primera. */

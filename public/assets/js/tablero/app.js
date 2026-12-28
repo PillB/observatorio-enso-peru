@@ -15,10 +15,12 @@ import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
-import { adentro, afuera, alertasRojas, conAyer, DIMENSIONES, sinRojos, titular } from './modelo1.js';
+import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
+import { explicador } from './explica.js';
+import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
@@ -32,6 +34,8 @@ import { paraSala, sala } from './sala.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
+import { cincoTemas, contexto, TEMAS } from './temas.js';
+import { detalleLugar, detalleTema, tablaLugares } from './temas-vista.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
@@ -52,7 +56,7 @@ const c = consultor({
   pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
-  avisa: (e) => { dibuja(e); pideMapa(); },
+  avisa: (e) => { dibuja(e); pideMapa(); if (vista) mapa.pide(); },
 });
 const ayer = deAyer({
   pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
@@ -72,12 +76,14 @@ const banda = cinta({ raiz: $('#cinta') });
 /** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
 const pestanas = { agua: 'resumen', transporte: 'resumen' };
 const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
+/** El mapa de «Cómo amaneció». Sus límites van aparte de los de las ventanas: aquí se piden al entrar y son los de todo el país. */
+const bordes = geografia({ avisa: () => alDia() });
+const mapa = mapaVivo({ raiz: () => $('#pantallas .tb-mapa-caja'), limites: bordes, avisa: () => alDia() });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const bajas = window.matchMedia('(max-height: 680px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, baja: () => bajas.matches, ids: DIMENSIONES.map(([id]) => id) });
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id) });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -91,7 +97,7 @@ function calcula(e) {
   const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
-    t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, temas: cincoTemas(filas), sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
@@ -120,10 +126,10 @@ function nombreZona(docs, codigo) {
 const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
 const FRASE = {
-  1: (v) => titular(v.filas, v.contraste),
+  1: (v) => titular(v.filas),
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
-  3: (v) => titular(v.filas, v.contraste),
-  4: (v) => titular(v.filas, v.contraste),
+  3: (v) => titular(v.filas),
+  4: (v) => titular(v.filas),
 };
 
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
@@ -195,6 +201,7 @@ function dibuja(e) {
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
+  mapa.pinta();
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
@@ -210,6 +217,7 @@ const BLOQUE = {
 
 /** Lo que se lista entero y no resume ningún bloque de la primera pantalla. */
 const LISTAS = {
+  verificar: () => ({ titulo: 'Por verificar: afuera contra adentro', cuerpo: detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t) }),
   peligros: () => ({ titulo: 'Peligros, en orden de prioridad', cuerpo: tablaPeligros(peligros(vista)) }),
   medida: () => ({ titulo: 'Medidas de corto, mediano y largo plazo', cuerpo: tablaMedidas(vista) }),
   inspeccion: () => ({ titulo: 'Inspecciones y pendientes', cuerpo: detalleBloque('inspeccion') }),
@@ -238,6 +246,11 @@ function detalleBloque(id, b) {
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
+/** Uno de los cinco temas: sus números, qué significan y dónde. */
+function abreUnTema(id) {
+  const t = vista.temas.find((x) => x.id === id);
+  abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t), partes('externo'));
+}
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
 function abreIndicador(id) {
@@ -306,6 +319,10 @@ function salir() {
 
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
+  ...mapa.acciones,
+  tema: abreUnTema,
+  lugares: () => abre('Los departamentos, por tema', tablaLugares(vista.mapa.capas), partes('externo')),
+  lugar: (codigo) => abre(nombreDepto(codigo), detalleLugar(codigo, vista.mapa.capas), partes('externo')),
   dimension: abreTema,
   agua: cambia('agua'),
   transporte: cambia('transporte'),
@@ -331,8 +348,10 @@ const ACCIONES = {
   cerrar: () => cierraDetalle($('#detalle')),
 };
 
+const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
+
 function alTocar(ev) {
-  const el = ev.target.closest('button');
+  const el = ev.target.closest('button, path[data-depto]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
   if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
@@ -422,7 +441,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  for (const m of [apiladas, bajas]) m.addEventListener('change', alDia);
+  apiladas.addEventListener('change', alDia);
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -481,6 +500,7 @@ function siTarda() {
 }
 
 async function empieza() {
+  explicador();
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
