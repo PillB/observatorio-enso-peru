@@ -276,6 +276,34 @@ describe('lugares propios', () => {
       assert.deepEqual(L.lee(caja(malo)), { umbral: 20, minutos: 180, lugares: [] }, malo);
     }
     assert.equal(L.guarda(estado, { setItem() { throw new Error('lleno'); } }), false);
+    assert.equal(L.guarda(estado, { setItem() {}, getItem: () => null }), false, 'hay navegadores que aceptan y no guardan');
+  });
+
+  it('una lista vacía que no se pudo escribir borra la que había; lo demás se queda como estaba', () => {
+    const con = JSON.stringify({ umbral: 40, minutos: 60, lugares: [{ nombre: 'Bodega', lat: -5.2, lon: -80.6 }] });
+    const lleno = () => { throw new Error('lleno'); }, vacia = { umbral: 40, minutos: 60, lugares: [] };
+    for (const setItem of [lleno, () => {}]) {
+      const c = caja(con);
+      assert.equal(L.guarda(vacia, { ...c, setItem }), false);
+      assert.deepEqual(L.lee(c).lugares, []);
+      const d = caja(con);
+      assert.equal(L.guarda({ ...vacia, lugares: [{ nombre: 'Otra', lat: -5, lon: -80 }] }, { ...d, setItem }), false);
+      assert.equal(L.lee(d).lugares[0].nombre, 'Bodega');
+    }
+    const sin = caja(JSON.stringify({ ...vacia, minutos: 120 }));
+    L.guarda(vacia, { ...sin, setItem: lleno });
+    assert.equal(L.lee(sin).umbral, 40, 'sin lugares que borrar, el porcentaje guardado no se pierde');
+    const terco = caja(con);
+    assert.equal(L.guarda(vacia, { ...terco, setItem: lleno, removeItem: lleno }), false);
+    assert.equal(L.lee(terco).lugares.length, 1);
+  });
+
+  it('dos pestañas: vale lo que hizo cada una, se haya podido guardar o no', () => {
+    const [a, b, c, d] = ['A', 'B', 'C', 'D'].map((nombre) => ({ nombre, lat: -5, lon: -80 })), con = (umbral, minutos, ...lugares) => ({ umbral, minutos, lugares });
+    // Esta leyó A y B, quitó B y agregó C sin poder guardar; la otra, mientras tanto, quitó A y agregó D.
+    assert.deepEqual(L.junta(con(20, 180, a, b), con(20, 180, a, c), con(20, 180, b, d)), con(20, 180, d, c));
+    assert.deepEqual(L.junta(con(20, 180), con(30, 180), con(20, 60)), con(30, 60), 'el porcentaje de esta y los minutos de la otra');
+    assert.deepEqual(L.junta(con(20, 180, a), con(20, 180, a, c), con(20, 180, a, c)), con(20, 180, a, c), 'las dos agregaron el mismo: queda una vez');
   });
 
   it('un CSV sale y entra igual, con comas, comillas y punto y coma', () => {
@@ -288,6 +316,9 @@ describe('lugares propios', () => {
     assert.equal(L.lugar({ nombre: '=HYPERLINK("http://x")', lat: -5, lon: -80 }).nombre, 'HYPERLINK("http://x")');
     assert.equal(L.lugar({ nombre: ' =+-@ ', lat: -5, lon: -80 }), null);
     assert.equal(L.lugar({ nombre: '\r=1+1\u202Eabc\n', lat: -5, lon: -80 }).nombre, '1+1 abc', 'ni escondida detrás de un signo que no se ve');
+    // El corte a 80 letras puede caer en un espacio: el lugar releído se llamaba distinto y «Quitar» decía «Se quitó» sin quitarlo.
+    const largo = L.lugar({ nombre: `${'x'.repeat(79)} y más`, lat: -5, lon: -80 });
+    assert.deepEqual(L.lugar(largo), largo);
   });
 
   it('las coordenadas se pegan como las copia un mapa', () => {
@@ -304,11 +335,22 @@ describe('lugares propios', () => {
     for (const zona of ['costa', 'peru']) assert.deepEqual(ejemplo.modelo.conTiempo[zona].map((x) => x.desdePct), L.UMBRALES);
   });
 
-  it('no repite ni pasa del máximo', () => {
-    const uno = L.lugar({ nombre: 'A', lat: -5, lon: -80 });
-    assert.deepEqual([L.agrega([uno], [uno]).entraron, L.agrega([uno], [{ ...uno, lat: -5.1 }]).entraron], [0, 1]);
-    const muchos = Array.from({ length: L.MAXIMO + 5 }, (_, i) => ({ nombre: `L${i}`, lat: -5, lon: -80 }));
-    assert.equal(L.agrega([uno], muchos).lugares.length, L.MAXIMO);
+  it('cada lugar que se quiso agregar entró, ya estaba, venía repetido o no cupo, y el mensaje cuenta los cuatro', () => {
+    const agencia = (i) => ({ nombre: `Agencia ${i}`, lat: -5, lon: -80 });
+    const uno = agencia(1), archivo = Array.from({ length: 800 }, (_, i) => agencia(i + 1));
+    const dice_ = (lista, nuevos) => { const r = L.agrega(lista, nuevos); return [r.lugares.length, L.resumen(r)]; };
+    assert.deepEqual(dice_([], [uno]), [1, 'Agregado a sus lugares.']);
+    assert.deepEqual(dice_([], archivo.slice(0, 3)), [3, 'Agregados 3 lugares a sus lugares.']);
+    assert.deepEqual(dice_([uno], [uno]), [1, 'No se agregó: ya estaba en su lista.']);
+    assert.deepEqual(dice_([uno], [uno, { ...uno, lat: -5.1 }]), [2, 'Entraron 1 de 2. 1 ya estaba en su lista.']);
+    assert.deepEqual(dice_([], archivo), [500, 'Entraron 500 de 800. Su lista llegó a 500 lugares, el máximo: 300 no se vigilan, desde «Agencia 501».']);
+    assert.deepEqual(dice_(archivo.slice(0, 499), archivo.slice(490, 501)), [500, 'Entraron 1 de 11. 9 ya estaban en su lista. Su lista llegó a 500 lugares, el máximo: no se vigila «Agencia 501».']);
+    assert.deepEqual(dice_(archivo.slice(0, 500), [agencia(501)]), [500, 'No se agregó: su lista llegó a 500 lugares, el máximo. Quite alguno para agregar otro.']);
+    assert.deepEqual(dice_(archivo.slice(0, 500), [uno]), [500, 'No se agregó: ya estaba en su lista.'], 'con la lista llena, lo que ya estaba no es una falta de sitio');
+    assert.deepEqual(dice_([uno], []), [1, 'No se agregó ningún lugar.']);
+    // Una fila repetida en el archivo no «ya estaba en su lista»: si no cupo la primera, ese lugar no se vigila.
+    assert.deepEqual(dice_(archivo.slice(0, 500), [agencia(501), agencia(501)]), [500, 'Entraron 0 de 2. 1 venía repetido. Su lista llegó a 500 lugares, el máximo: no se vigila «Agencia 501».']);
+    assert.deepEqual(dice_([], [uno, uno, uno]), [1, 'Entraron 1 de 3. 2 venían repetidos.']);
   });
 
   it('busca sin tildes, por varias palabras y primero lo que empieza así', () => {
