@@ -60,6 +60,19 @@ it('«Borrar progreso» borra lo de las dos, y la otra pestaña no lo devuelve a
   assert.deepEqual(marcados(pestana()), ['costero', 'datos']);
 });
 
+it('un recorrido en pausa en un paso que ya no existe no se ofrece, y lo completado sigue', () => {
+  const guarda = (step, mode = 'inicio') => localStorage.setItem('enso-tour', JSON.stringify({ version: 3, completed: ['zona'], active: { mode, step, status: 'paused' } }));
+  const menu = () => { pestana().openMenu(); return cuerpo.innerHTML; };
+  const pasos = TOURS.find((m) => m.id === 'inicio').steps.length;
+  guarda(pasos - 1);
+  assert.match(menu(), new RegExp(`paso ${pasos} de ${pasos}`));
+  for (const mal of [() => guarda(pasos), () => guarda(0, 'uno-que-se-quito')]) {
+    mal();
+    assert.doesNotMatch(menu(), /en pausa/);
+    assert.deepEqual(marcados(pestana()), ['zona']);
+  }
+});
+
 it('sin poder guardar, lo completado sigue marcado mientras la página está abierta', () => {
   globalThis.localStorage = BLOQUEADO;
   const a = pestana();

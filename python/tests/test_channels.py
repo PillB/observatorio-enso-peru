@@ -593,7 +593,7 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     raw, log = tmp_path / "raw", obs.EventLog()
     unavailable = tmp_path / "history"
     unavailable.mkdir()  # el flujo deja la carpeta vacía si la descarga falló
-    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, NOW, raw,
+    got = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", down), log, SISMOS_AT, raw,
                            unavailable)
     assert got["feeds"]["history"]["restarted"] is True
     err = next(e for e in log.events if e.code == "news-history-missing")
@@ -602,11 +602,11 @@ def test_a_site_that_does_not_answer_is_not_a_first_publication(tmp_path, monkey
     gone = Fetcher(polite_delay=0)
     gone.client = real(transport=httpx.MockTransport(lambda req: httpx.Response(404)))
     raw2, log2 = tmp_path / "raw2", obs.EventLog()
-    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, NOW,
+    got2 = obs.acquire_news(fetcher, None, obs.PreviousPublication("https://sitio.example/data", gone), log2, SISMOS_AT,
                             raw2, tmp_path / "vacia", history_absent=True)
     assert "restarted" not in got2["feeds"]["history"]
     assert not any(e.code.startswith("news-history") for e in log2.events)
-    assert gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode() == got2["jsonl"]
+    assert "" != got2["jsonl"] == gzip.decompress((raw2 / "news" / "items.jsonl.gz").read_bytes()).decode()
 
 
 def test_history_takes_the_notes_of_a_run_that_did_not_publish(tmp_path, monkeypatch):

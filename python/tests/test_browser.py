@@ -2673,8 +2673,10 @@ def test_boletin_email_links_need_a_click(site, browser, bol, kind, done):
     expect(pg.locator("#bol-token")).to_be_visible(timeout=15000)
     pg.wait_for_timeout(300)
     assert not calls, "abrir el enlace no debe confirmar ni dar de baja: lo abren los filtros de correo"
-    pg.locator("#bol-token-go").click()
+    pg.locator("#bol-token-go").focus()
+    pg.keyboard.press("Enter")
     expect(pg.locator("#bol-token-st")).to_contain_text(done)
+    expect(pg.locator("#bol-token-st")).to_be_focused()  # el botón ya no se usa: el foco no se pierde, va a lo que pasó
     assert calls == [("POST", {"t": tok})]
     ctx.close()
 

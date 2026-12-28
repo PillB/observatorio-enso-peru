@@ -29,10 +29,14 @@ export const routeName = (h) => (h || '').replace(/^#\/?/, '').split('?')[0];
 
 const empty = () => ({ version: VERSION, completed: [], active: null });
 
+const stepOf = (active) => TOURS.find((m) => m.id === active?.mode)?.steps[active.step];
+
 function readState() {
   try {
     const s = JSON.parse(storage(KEY) || 'null');
-    return s?.version === VERSION && Array.isArray(s.completed) ? s : empty();
+    if (s?.version !== VERSION || !Array.isArray(s.completed)) return empty();
+    // Un recorrido que cambió desde que quedó en pausa: «paso 100 de 3», y «Reanudar» no abría nada.
+    return stepOf(s.active) ? s : { ...s, active: null };
   } catch {
     return empty();
   }
@@ -124,7 +128,7 @@ export class Tour {
   }
 
   mode() { return TOURS.find((m) => m.id === this.state.active?.mode); }
-  step() { const m = this.mode(); return m?.steps[this.state.active.step]; }
+  step() { return stepOf(this.state.active); }
 
   // -------------------------------------------------------------------------
   // Menú y botón de cada pestaña

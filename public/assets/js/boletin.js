@@ -497,7 +497,8 @@ async function api(path, body, ms = 20000) {
  * habilitada»); a quien ya recibe el boletín y quiere darse de baja, eso le diría que no se puede. */
 const whyNot = (r) => (r.status === 503 ? 'El servicio de suscripción no funciona en este momento. Inténtelo de nuevo más tarde.' : r.error);
 
-/** Apagar un botón mientras se pide le quita el foco, y el teclado quedaba en ninguna parte: si nadie lo movió, vuelve a ``el``. */
+/** Apagar un botón mientras se pide le quita el foco, y el teclado quedaba en ninguna parte: si nadie lo movió, vuelve a ``el``
+ * (el botón o, si ya no se usa, el mensaje de lo que pasó). */
 const giveBack = (had, el) => { if (had && document.activeElement === document.body) el?.focus({ preventScroll: true }); };
 
 /** El panel de un enlace del correo: confirmar, darse de baja o cambiar preferencias. Siempre con un botón: los
@@ -510,7 +511,7 @@ function tokenPanel(kind) {
   }[kind];
   return html`<section class="card bol-token" id="bol-token" aria-labelledby="bol-token-h"><h2 id="bol-token-h">${T[0]}</h2><p>${T[1]}</p>
     <div id="bol-token-body"></div>
-    <div class="bol-sub-row"><button type="button" class="btn" id="bol-token-go">${T[2]}</button><span class="small" id="bol-token-st" role="status" aria-live="polite"></span></div></section>`;
+    <div class="bol-sub-row"><button type="button" class="btn" id="bol-token-go">${T[2]}</button><span class="small" id="bol-token-st" role="status" aria-live="polite" tabindex="-1"></span></div></section>`;
 }
 
 /** Quita el enlace del correo de la dirección cuando ya se usó (confirmar, dar de baja). Sin esto, al recargar volvía
@@ -540,8 +541,8 @@ function wireErase({ token, go, st, body }) {
       dropToken('preferencias');
       body.innerHTML = '';
     } else del.disabled = go.disabled = false;
-    giveBack(had, del);
     st.textContent = r.ok ? 'Listo: se borró su correo de la lista. No recibirá más boletines.' : whyNot(r);
+    giveBack(had, r.ok ? st : del);
   });
 }
 
@@ -610,7 +611,7 @@ async function wireToken(kind, token) {
     if (r.ok && kind !== 'preferencias') dropToken(kind);
     st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: saved?.(mine) })[kind] : whyNot(r);
     go.disabled = r.ok && kind !== 'preferencias';
-    giveBack(had, go);
+    giveBack(had, go.disabled ? st : go);
     erase.forEach((b) => { b.disabled = false; });
   });
 }

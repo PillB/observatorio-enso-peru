@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -151,7 +152,7 @@ NIVELES = ["ligero", "moderado", "fuerte", "muy fuerte"]
 def _niveles_de_la_pagina(aviso: str) -> dict[str, str]:
     """El nivel más alto que nombra el texto entre «a) Litoral Norte», «b) Litoral Centro», «c) Litoral Sur» y «2. Estos»."""
     partes = re.search(r"a[).] Litoral Norte (.+?) b[).] Litoral Centro (.+?) c[).] Litoral Sur (.+?) 2\. ", aviso).groups()
-    dichos = {k: [n for n in NIVELES if re.search(rf"\b{n}\b", v)] for k, v in zip(("norte", "centro", "sur"), partes)}
+    dichos = {k: [n for n in NIVELES if re.search(rf"\b{n}\b|\b{n[:-1]}a intensidad", v)] for k, v in zip(("norte", "centro", "sur"), partes)}
     return {k: v[-1] for k, v in dichos.items() if v}
 
 
@@ -184,6 +185,9 @@ def test_cada_aviso_de_oleaje_de_2026_da_el_nivel_de_cada_tramo_en_el_titulo_y_e
     ("29", "2021-06-14", "fuerte en el litoral centro; moderado en el litoral norte y sur"),
     # Los tres tramos en un rótulo, o en una línea.
     ("59", "2020-08-21", "ligero en el litoral norte, centro y sur"), ("20", "2021-05-06", "ligero en el litoral norte, centro y sur"),
+    # «de moderada intensidad», «de ligera intensidad»: el 24-25 y el 39-25 decían «ligero»; el 45-25 callaba el sur y el 40-25, el norte.
+    ("24-25", "2025-05-28", "moderado en el litoral norte, centro y sur"), ("39-25", "2025-08-25", "moderado en el litoral norte, centro y sur"),
+    ("45-25", "2025-09-29", "ligero en el litoral norte, centro y sur"), ("40-25", "2025-08-29", "moderado en el litoral centro y sur; ligero en el litoral norte"),
     # «b. Litoral Sur: condiciones normales.»: no se le da un nivel.
     ("83", "2020-12-07", "ligero en el litoral norte y centro")])
 def test_un_aviso_antiguo_no_calla_un_tramo_ni_le_da_un_nivel_menor(num, fecha, dice):
@@ -196,6 +200,25 @@ def test_si_no_se_reconoce_el_rotulo_de_un_tramo_no_se_dice_ningun_nivel():
     lineas = ["a) Litoral Norte (Zona de Tumbes): oleaje ligero.", "b) Litoral Centro (Zona de Lima): oleaje fuerte.", "2. Se recomienda cuidado."]
     assert H._dhn_levels(lineas) == {"norte": 0, "centro": 2}
     assert H._dhn_levels([lineas[0], lineas[1].replace("):", ") -"), lineas[2]]) == {}
+    assert H._dhn_levels([lineas[0], lineas[1].replace("):", ")").removeprefix("b) "), lineas[2]]) == {}
+
+
+def test_una_fecha_que_termina_en_2_no_es_el_final_del_pronostico():
+    """El 11-2024 dice «… desde la noche del jueves 14. Luego…» en el norte y siguen el centro y el sur. Con un «sábado 2.» en ese
+    lugar, el lector tomaba la fecha por el punto 2 del aviso y callaba los otros dos tramos."""
+    pagina = _bytes(DHN_TODOS).decode("utf-8", "replace")
+    assert pagina.count("jueves 14.") >= 1
+    def niveles(texto):
+        [i] = [i for i in _leer("", "dhn-avisos", texto.encode()) if "de oleaje N° 11:" in i["title"] and i["published"].startswith("2024")]
+        return _niveles_dichos(i["summary"])
+    assert niveles(pagina.replace("jueves 14.", "sábado 2.")) == niveles(pagina) == {"norte": "ligero", "centro": "moderado", "sur": "moderado"}
+
+
+def test_una_lista_de_tramos_muy_larga_no_detiene_la_lectura():
+    """El rótulo admitía cualquier cantidad de tramos y buscarlo costaba el cuadrado del texto: 60 kB, 11 segundos."""
+    antes = time.process_time()
+    H._dhn_levels(["Litoral Norte, " * 4000])
+    assert time.process_time() - antes < 2
 
 
 def test_el_boletin_de_tsunami_llega_hasta_decir_si_hay_tsunami():

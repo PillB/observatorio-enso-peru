@@ -190,11 +190,12 @@ _DHN_AV_ISSUED_RE = re.compile(r"Callao,?\s*(\d{1,2}) de (\w+)(?: del?)? (\d{4})
 #: El rótulo de uno o varios tramos: «b) Litoral Centro (Zona de Salaverry hasta San Juan de Marcona):», «Litoral Norte, Centro
 #: y Sur:». Lo que sigue es de esos tramos hasta el próximo rótulo, en las líneas que ocupe: leído línea por línea, 105 de los
 #: 429 avisos de oleaje guardados (33 de los 49 de 2026) callaban un tramo o le daban un nivel menor que la DHN.
-_DHN_AV_LITORAL_RE = re.compile(r"\bLitoral ((?:Norte|Centro|Sur)\b(?:\s*(?:,|y)\s*(?:Litoral )?(?:Norte|Centro|Sur)\b)*)[^:.;]{0,120}:", re.I)
-#: Un tramo de la lista, con su letra o sin rótulo legible: si hay más que rótulos, el formato cambió.
-_DHN_AV_LETRA_RE = re.compile(r"\b[a-d]\s?[).]\s*Litoral\b", re.I)
-#: Dónde termina el pronóstico: el punto 2, la leyenda, la nota o la firma.
-_DHN_AV_FIN_RE = re.compile(r"\s(?:2\s?\.\s|[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d)", re.I)
+_DHN_AV_LITORAL_RE = re.compile(r"\bLitoral\s((?:Norte|Centro|Sur)\b(?:\s*(?:,|y)\s*(?:Litoral\s)?(?:Norte|Centro|Sur)\b){0,2})[^:.;]{0,120}:", re.I)
+#: Un tramo de la lista, con su letra o con su zona entre paréntesis: si hay más que rótulos, el formato cambió.
+_DHN_AV_LETRA_RE = re.compile(r"\b[a-d]\s?[).]\s*Litoral\b|\bLitoral\s(?:Norte|Centro|Sur)\s*\(", re.I)
+#: Dónde termina el pronóstico: el punto 2 (al empezar una línea: «hasta el sábado 2. Luego…» no lo es), la leyenda, la nota o
+#: la firma.
+_DHN_AV_FIN_RE = re.compile(r"\n2\s?\.\s|\s(?:[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d)", re.I)
 _DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
                              r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
@@ -207,7 +208,8 @@ _DHN_AV_ARRIBO_RE = re.compile(r"^(?:sobre\s+)?(?:el|la)?\s*(?:arribo|persistenc
 _DHN_AV_SKIP_RE = re.compile(r"(?:[a-d]\.(?!\s*Litoral)|Atentamente|DIRECCI|dihidronav|"
                              r"(?:\d\.\s*)?El estado del mar en nuestro litoral presentar[aá])")
 _SWELL = ["ligero", "moderado", "fuerte", "muy fuerte"]
-_SWELL_RE = re.compile(r"\b(muy fuerte|fuerte|moderado|ligero)\b", re.I)
+#: La DHN dice «oleaje moderado» y también «oleaje de moderada intensidad».
+_SWELL_RE = re.compile(r"\b(muy fuerte|fuerte|moderad[oa]|liger[oa])s?\b", re.I)
 #: Departamentos de cada tramo del litoral en los avisos de oleaje de la DHN
 #: (norte: Tumbes a Salaverry; centro: hasta San Juan de Marcona; sur: hasta Tacna).
 DHN_LITORAL = {"norte": ("Tumbes", "Piura", "Lambayeque", "La Libertad"),
@@ -236,7 +238,7 @@ def _dhn_aviso_when(im, vm) -> Optional[datetime]:
 def _dhn_levels(lines: list[str]) -> dict[str, int]:
     """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``). Vacío si no se reconoce el
     rótulo de todos los tramos: el nivel del que falta quedaría a nombre del anterior."""
-    text = " ".join(lines)
+    text = "\n".join(lines)
     first = _DHN_AV_LITORAL_RE.search(text)
     if not first:
         return {}
@@ -247,7 +249,7 @@ def _dhn_levels(lines: list[str]) -> dict[str, int]:
         return {}
     level: dict[str, int] = {}
     for lm, after in zip(labels, [m.start() for m in labels[1:]] + [len(text)]):
-        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(text[lm.end(): after])]
+        found = [_SWELL.index(re.sub("a$", "o", x.lower())) for x in _SWELL_RE.findall(text[lm.end(): after])]
         for tramo in re.findall(r"norte|centro|sur", lm.group(1).lower()) if found else ():
             level[tramo] = max(found + [level.get(tramo, 0)])
     return level

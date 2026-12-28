@@ -466,8 +466,9 @@ def test_erasing_from_preferences_erases_and_an_old_link_says_it_did_not(backend
         asked = []
         pg.on("request", lambda r: asked.append(r.url) if r.url.endswith("/api/boletin/baja") else None)
         pg.goto(old["preferencias"])
-        pg.locator("#bol-token-del").evaluate("b => { b.click(); b.click(); }")
+        pg.locator("#bol-token-del").evaluate("b => { b.focus(); b.click(); b.click(); }")
         expect(pg.locator("#bol-token-st")).to_contain_text("se borró su correo")
+        expect(pg.locator("#bol-token-st")).to_be_focused()
         assert len(asked) == 1, asked
         assert "preferencias=" not in pg.url, pg.url
         assert "eva@example.pe" not in _listed(pg, base)
