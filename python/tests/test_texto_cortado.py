@@ -412,6 +412,12 @@ def test_ningun_aviso_de_viento_guardado_dice_menos_nudos_que_la_dhn():
     assert otros == ["DHN · aviso especial de viento N° 49"]  # el de 2021, que no dice ninguno
 
 
+def test_los_avisos_de_viento_guardados_se_leen_enteros_salvo_dos():
+    titulos = [i["title"] for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"][0] == "viento"]
+    assert [t.split(":")[0][-5:] for t in titulos if not re.search(r"nudos\) (?:en|entre|a lo largo) ", t)] == ["19-25", "N° 49"]
+    assert "…" not in "".join(titulos)
+
+
 VIENTO = ("La Marina de Guerra del Perú informa que se presentará brisa fuerte (hasta 24 nudos) con dirección predominante del sur entre las "
           "localidades de Cerro Azul a Ático; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos). Asimismo, se presentará "
           "brisa fresca (hasta 19 nudos) entre las localidades de Zorritos a Cerro Azul, y Atico a Ilo. Se recomienda no salir con más de 10 nudos.")
@@ -427,7 +433,10 @@ def test_el_titular_de_un_viento_empieza_por_la_costa():
 #: Otras formas de escribir una velocidad, una racha sin su unidad y un viento sin su velocidad.
 SIN_LEER = [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "(hasta 45 km/h)"), ("nudos", "kt"), ("brisa", "aire"),
             ("(hasta 19 nudos)", "(hasta 19 nudos, con ráfagas de 30 nudos)"), ("(hasta 19 nudos)", "(hasta 19 nudos) con ráfagas de hasta 30,"),
-            ("Asimismo,", "Asimismo, viento fuerte entre las localidades de Paita a Talara;"), ("(hasta 27 nudos)", "de hasta 27 nudos"),
+            ("(hasta 19 nudos)", "(hasta 19 nudos) (máximo 30)"),
+            *(("(hasta 19 nudos)", f"(hasta 19 nudos) con {x},") for x in ("fluctuaciones de hasta 30", "picos de treinta nudos", "picos de 55 km/h")),
+            *(("Asimismo,", f"Asimismo, {x} fuerte entre las localidades de Paita a Talara;") for x in ("viento", "brisa")),
+            ("(hasta 27 nudos)", "de hasta 27 nudos"),
             ("(hasta 27 nudos)", "(hasta 27,5 nudos)"),
             *(("(hasta 27 nudos)", f"(hasta {x})") for x in ("50km/h", "50 kph", "50 kms/h", "50 km / h", "50 kilómetros por hora", "27 kts", "27kt",
                                                             "27 nds", "14 m/s", "27", "veintisiete nudos"))]
@@ -453,7 +462,8 @@ SUR = " con dirección predominante del sur"
 @pytest.mark.parametrize("de, a", [
     ("Atico a Ilo", "Atico a Punta Coles"), (ZORRITOS, "en el litoral sur y frente a Paita"), (ZORRITOS, "desde Zorritos hasta Paita"),
     (ZORRITOS, "en el litoral sur y entre las localidades de Punta Capones a Paita"), (ZORRITOS, "entre las localidades de Paita, Talara y Zorritos"),
-    (ZORRITOS, "al norte de Paita"), (ZORRITOS, ""), (f"{ATICO};", f"{ATICO}; también en Chorrillos;"), (f"{ATICO};", f"{ATICO}, y en la zona de Paita;"),
+    (ZORRITOS, "al norte de Paita"), (ZORRITOS, ""), (f"{ATICO};", f"{ATICO}; también en Chorrillos;"), (f"{ATICO};", f"{ATICO}, y en las zonas expuestas;"),
+    (f"{ATICO};", f"{ATICO}, y mar adentro;"), ("informa que", "informa que en el litoral norte continúa la alerta;"),
     ("en mar abierto", "en alta mar"), ("en mar abierto se", "en mar abierto y en el litoral norte se"),
     ("(hasta 27 nudos)", "(hasta 27 nudos) entre las localidades de Zorritos a Paita"),
     ("se presentará brisa fuerte (hasta 24 nudos)", "entre las localidades de Zorritos a Paita se presentará brisa fuerte (hasta 24 nudos)")])

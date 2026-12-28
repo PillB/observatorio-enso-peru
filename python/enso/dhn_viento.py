@@ -91,7 +91,7 @@ def _places(text: str, found: list[re.Match]) -> list[str]:
     """El lugar de cada viento. Vacío si uno no se entiende, o si el aviso nombra un lugar antes del primero."""
     cuts = [0, *(x for m in found for x in m.span()), len(text)]
     head, *after = [text[a:b] for a, b in zip(cuts[::2], cuts[1::2])]
-    head = re.split(r"[.;]", head)[-1]
+    head = head.split(".")[-1]  # el N° 2 de 2023 habla antes, en otra oración, del oleaje «en todo el litoral»
     at_sea = [bool(SEA_RE.search(x)) for x in (head, *after[:-1])]
     after[:-1] = [LEAD_RE.sub("", SEA_RE.sub(" ", x)) for x in after[:-1]]
     places = [_at(says, sea) for says, sea in zip(after, at_sea)]
