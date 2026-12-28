@@ -112,8 +112,9 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     hoy, cortes = ahora.astimezone(LIMA).date(), den_archivo.lee(archivo / "cortes.json", {})
     if m.corte > hoy:  # guardado, haría rechazar por viejas todas las lecturas hasta ese día
         raise den_archivo.Rechazada(f"trae el corte del {m.corte}, que todavía no llega")
+    m, repetida = den_archivo.sin_novedad(m, archivo)
     nuevos = den_archivo.compara(m, cortes, archivo)
-    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + m.avisos
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + m.avisos + repetida
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
     filas = den_lista.pronostico(v)
@@ -143,7 +144,7 @@ def _lectura(guardada: Optional[Path]) -> Lectura:
     """Una tabla con otra forma no siempre tropieza en una comprobación: cualquier tropiezo al leerla es la misma falla."""
     try:
         return den_sala.matriz(_pide(guardada))
-    except (ValueError, LookupError, TypeError, AttributeError) as exc:
+    except (ValueError, LookupError, TypeError, AttributeError, OverflowError) as exc:
         raise FuenteCaida(f"la lectura no tiene la forma esperada ({type(exc).__name__}: {exc})"[:300]) from exc
 
 

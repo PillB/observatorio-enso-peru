@@ -158,47 +158,72 @@ def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
 
 #: Desde cuántos casos en una semana se comparan un departamento, o el país, con su semana siguiente.
 COMPARA_DESDE = 100
-#: Un departamento que queda en menos de la mitad de una semana a la siguiente. Cuando pasa, lo más probable es que falte notificación.
+#: Un departamento que queda en menos de la mitad de una semana a la siguiente: puede faltar notificación.
 CALLA = 0.5
+#: O que tenía 40 casos o más en cuatro semanas y pasa a no tener ninguno: pasó cinco veces desde 2018.
+VACIO_DESDE = 40
 #: Cuántas veces puede crecer (o caer) el país entre dos semanas seguidas, con una en medio que no se leyó y con dos. Desde 2018 lo más que
 #: cambió fue 1,7, 2,3 y 3,3 veces (``tools.deriva_dengue --umbrales``).
 SALTA_PAIS = (1.8, 2.4, 3.5)
 
 
-def _pares(v: Ventana) -> list[tuple[int, int]]:
-    """Las cinco últimas semanas leídas, de dos en dos. Las que se estimaron con las de los lados no: esconden la mitad de un salto."""
-    leidas = [i for i, n in enumerate(v.pais) if n is not None][-5:]
-    return list(zip(leidas, leidas[1:]))
+def _leidas(v: Ventana) -> list[int]:
+    """Las semanas leídas. Las que se estimaron con las de los lados no cuentan: esconden la mitad de un salto."""
+    return [i for i, n in enumerate(v.pais) if n is not None]
+
+
+def _pasos(leidas: list[int]) -> list[tuple[int, int]]:
+    """Cada una de las cuatro últimas con la leída antes."""
+    ultimas = leidas[-5:]
+    return list(zip(ultimas, ultimas[1:]))
 
 
 def _termina(v: Ventana, i: int) -> str:
     return f"{fechas_se(*v.semana)[1] - timedelta(weeks=len(v.pais) - 1 - i):%d/%m/%Y}"
 
 
-def _callado(casos: list[float], pares: list[tuple[int, int]]) -> Optional[int]:
-    """Desde qué semana notifica menos de la mitad de lo que venía notificando, si no se ha recuperado."""
-    return next((b for a, b in pares if casos[a] >= COMPARA_DESDE and casos[b] < CALLA ** (b - a) * casos[a] and casos[-1] < CALLA * casos[a]), None)
+def _cae(casos: list[float], leidas: list[int]) -> Optional[int]:
+    """Desde qué semana trae menos de la mitad de lo que venía trayendo, si no se ha recuperado."""
+    return next((b for a, b in _pasos(leidas)
+                 if casos[a] >= COMPARA_DESDE and casos[b] < CALLA ** (b - a) * casos[a] and casos[-1] < CALLA * casos[a]), None)
+
+
+def _se_vacia(casos: list[float], leidas: list[int]) -> Optional[int]:
+    """Desde qué semana no trae ninguno, si en las cuatro de antes venía trayendo."""
+    return next((b for i, b in enumerate(leidas) if i >= len(leidas) - 4 and not any(casos[x] for x in leidas[i:])
+                 and sum(casos[x] for x in leidas[max(0, i - 4):i]) >= VACIO_DESDE), None)
+
+
+def _y(nombres: list[str]) -> str:
+    return " y ".join([", ".join(nombres[:-1]), nombres[-1]] if nombres[1:] else nombres)
 
 
 def silencios(v: Ventana) -> list[dict]:
     """Un departamento que deja de notificar parece una mejora: se avisa mientras siga así, hasta cuatro semanas. Mirando solo la última,
-    el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó."""
+    el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó. Los que callan a la vez van en un solo aviso."""
     por_dep: dict[str, list[list[float]]] = {}
     for codigo, casos in v.casos.items():
         por_dep.setdefault(codigo[:2], []).append(casos)
-    callan = [(d, i) for d, filas in sorted(por_dep.items()) if (i := _callado([sum(c) for c in zip(*filas)], _pares(v))) is not None]
-    return [aviso("den-silencio", f"{gazetteer().deps[d]['name']}: desde la semana que terminó el {_termina(v, i)} trae menos de la mitad de los "
-                  "casos que venía trayendo. Puede faltar notificación: no lo tome como una mejora.") for d, i in callan]
+    callan: dict[int, list[str]] = {}
+    for d, filas in sorted(por_dep.items()):
+        casos = [sum(c) for c in zip(*filas)]
+        desde = [i for f in (_cae, _se_vacia) if (i := f(casos, _leidas(v))) is not None]
+        if desde:
+            callan.setdefault(min(desde), []).append(gazetteer().deps[d]["name"])
+    return [aviso("den-silencio", f"{_y(deps)}: desde la semana que terminó el {_termina(v, i)} la fuente trae menos de la mitad de los casos que venía "
+                  "trayendo. No lo tome como una mejora: puede faltar notificación.") for i, deps in sorted(callan.items())]
 
 
 def salto_del_pais(v: Ventana) -> list[dict]:
     """El total del país cambia de una semana a otra más de lo que cambió nunca. Dentro del año lo ve ``den_archivo.compara``, porque el corte
     anterior ya tenía esas semanas; en enero no hay un corte del año con qué comparar, y las semanas nuevas se ponen al lado de las de
     diciembre."""
-    casos = [sum(c) for c in zip(*v.casos.values())]
-    saltan = [(a, b) for a, b in _pares(v) if casos[a] >= COMPARA_DESDE and not 1 / SALTA_PAIS[b - a - 1] <= casos[b] / casos[a] <= SALTA_PAIS[b - a - 1]]
-    return [aviso("den-pais-salta", f"El total del país cambió entre la semana que terminó el {_termina(v, a)} y la que terminó el {_termina(v, b)} más "
-                  "que en cualquier momento desde 2018. Puede ser un cambio en cómo cuenta la fuente: compruébelo antes de usar la lista.") for a, b in saltan]
+    casos, leidas = [sum(c) for c in zip(*v.casos.values())], _leidas(v)
+    saltan = [(a, b) for a, b in _pasos(leidas)
+              if casos[a] >= COMPARA_DESDE and not 1 / SALTA_PAIS[b - a - 1] <= casos[b] / casos[a] <= SALTA_PAIS[b - a - 1]]
+    return [aviso("den-pais-salta", f"El total que se estima para el país cambió entre la semana que terminó el {_termina(v, a)} y la que terminó el "
+                  f"{_termina(v, b)} más de lo que cambió nunca desde 2018. Puede que falten por llegar más casos que de costumbre, como después de un "
+                  "feriado, o que la fuente cuente de otra forma: compruébelo antes de usar la lista.") for a, b in saltan]
 
 
 #: Un distrito con 100 casos o más en una semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas
@@ -231,7 +256,7 @@ class Fila(NamedTuple):
 
 def pronostico(v: Ventana, modelo: Optional[dm.Modelo] = None) -> list[Fila]:
     lugares, m = dm.distritos(), modelo or dm.modelo()
-    r = dm.rasgos([v.casos[d.codigo] for d in lugares], v.semana[1], lugares, dm.vecinos(lugares))
+    r = dm.rasgos([v.casos[d.codigo] for d in lugares], v.semana[1], lugares, dm.cercanos())
     return [Fila(d, x, m.espera(x)) for d, x in zip(lugares, r)]
 
 
@@ -292,7 +317,7 @@ def alrededor(v: Ventana) -> dict[str, Alrededor]:
     u4 = [sum(v.casos[d.codigo][-4:]) for d in lugares]
     a4 = [sum(v.casos[d.codigo][-8:-4]) for d in lugares]
     return {d.codigo: Alrededor(redondo(sum(u4[j] for j, _ in c)), redondo(sum(a4[j] for j, _ in c)))
-            for d, c in zip(lugares, dm.vecinos(lugares))}
+            for d, c in zip(lugares, dm.cercanos())}
 
 
 def _razon_vecinos(a: Alrededor) -> Optional[str]:

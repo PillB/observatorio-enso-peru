@@ -98,6 +98,14 @@ def _sin_semana(s):
     del s["tablas"]["TODOS"]["datos"]["20"]
 
 
+def _sin_ninguna(s):
+    s["tablas"]["TODOS"]["datos"] = {"Departamento": s["tablas"]["TODOS"]["datos"]["Departamento"]}
+
+
+def _semana_54(s):
+    s["tablas"]["TODOS"]["datos"]["54"] = s["tablas"]["TODOS"]["datos"]["1"]
+
+
 def _otro_anio(s):
     s["tablas"]["PIURA"]["titulo"] = s["tablas"]["PIURA"]["titulo"].replace("2026", "2025")
 
@@ -110,7 +118,7 @@ def _vacia(s):
     s["tablas"]["TODOS"]["datos"]["Departamento"] = []
 
 
-@pytest.mark.parametrize("dano, motivo", [(_sin_semana, "no son seguidas"), (_otro_anio, "años distintos"),
+@pytest.mark.parametrize("dano, motivo", [(_sin_semana, "no son seguidas"), (_sin_ninguna, "no son seguidas"), (_semana_54, "no son seguidas"), (_otro_anio, "años distintos"),
                                           (_texto, "no trae un número"), (_vacia, "llegó vacía")])
 def test_una_tabla_que_cambio_de_forma_se_rechaza(sala, dano, motivo):
     dano(sala)
@@ -146,6 +154,24 @@ def test_una_semana_53_en_un_anio_de_52_se_rechaza(sala):
         den_sala.matriz(crudo(_de_semanas(sala, "2027-01-05", 2026, 53)))
 
 
+@pytest.mark.parametrize("semana", ["52", "53"])
+def test_un_caso_con_la_fecha_mal_escrita_no_cuenta_ni_detiene_la_lista(sala, semana):
+    """El corte es de la 51; la 53 deja además un hueco. Falla si un solo caso de más deja a todos sin lista, si entra al cálculo como una semana
+    casi vacía o si no se dice."""
+    for tabla, columna in (("TODOS", "Departamento"), ("TUMBES", "Distrito")):
+        d = sala["tablas"][tabla]["datos"]
+        d[semana] = [int(n == "TUMBES") for n in d[columna]]
+    m = den_sala.matriz(crudo(sala))
+    assert [a["codigo"] for a in m.avisos] == ["den-semana-futura"] and {len(m.pais), *map(len, m.casos.values())} == {51}
+
+
+@pytest.mark.parametrize("pais, dia, sirve", [([99, 1], 3, True), ([98, 1], 3, False), ([0, 0, 99], 3, False), ([0], 2, False)])
+def test_cuantos_casos_de_mas_se_dejan_pasar(pais, dia, sirve):
+    """Hasta el 1 % del total. La primera semana de 2027 empieza el 3. Falla si se mueve el límite, o si el día antes entra un año sin semanas."""
+    with contextlib.nullcontext() if sirve else pytest.raises(FuenteCaida, match="trae hasta la semana"):
+        assert den_sala._en_fecha(2027, pais, date(2027, 1, dia))[0] == 1
+
+
 def _multiplica(sala: dict, n: int, menos: int = 0) -> bytes:
     """Todas las casillas por ``n``; ``menos``: un caso que se quita en Tumbes, en la tabla nacional y en la suya."""
     for nombre, t in sala["tablas"].items():
@@ -166,16 +192,45 @@ def test_los_casos_contados_varias_veces_se_rechazan(sala, veces):
     assert den_sala.matriz(_multiplica(sala, veces, menos=1)).anio == 2026
 
 
+@pytest.mark.parametrize("semanas, veces", [([4, 6] * 4, 2), ([4, 6] * 3 + [4, 0], 1), ([4, 6] * 3 + [4, 5], 1), ([4] * 8, 1), ([9, 6] * 4, 3)])
+def test_un_departamento_contado_varias_veces_se_avisa(semanas, veces):
+    """Desde ocho casillas con casos. Falla si se mueve el límite, si un número repetido pasa por múltiplo o si se miran juntos dos departamentos:
+    el otro tiene un distrito con un caso."""
+    textos = [a["texto"] for a in den_sala._avisa_dobles({"150101": [1] * 8, "200101": semanas[:4], "200601": semanas[4:]})]
+    assert [t[:t.index(".")] for t in textos] == [f"Piura: los casos de todos sus distritos son múltiplos de {veces}"] * (veces > 1)
+
+
+def test_el_departamento_doble_llega_a_los_avisos(sala):
+    """Cuadra con la tabla nacional. Falla si se calcula y no se dice."""
+    d = sala["tablas"]
+    for tabla in ("LORETO", *(n for n in d if n.startswith("LORETO - "))):
+        d[tabla]["datos"].update({k: [2 * n for n in v] for k, v in d[tabla]["datos"].items() if k.isdigit()})
+    i = d["TODOS"]["datos"]["Departamento"].index("LORETO")
+    for k in filter(str.isdigit, d["TODOS"]["datos"]):
+        d["TODOS"]["datos"][k][i] *= 2
+    assert [(a["codigo"], a["texto"][:6]) for a in den_sala.matriz(crudo(sala)).avisos] == [("den-doble", "Loreto")]
+
+
 @pytest.mark.parametrize("distritos, sirve", [(11, True), (12, False)])
 def test_con_pocas_casillas_no_se_juzga_si_la_tabla_esta_copiada(distritos, sirve):
     """La semana con menos distritos con casos, desde 2018, tuvo 12. Falla si se mueve el límite, de los múltiplos o de las semanas iguales."""
-    pares, iguales = {str(i): [2, 0] for i in range(distritos)}, {str(i): [i + 1, i + 1] for i in range(distritos)}
+    pares, iguales = {str(i): [2 + 2 * (i % 2), 0] for i in range(distritos)}, {str(i): [i + 1, i + 1] for i in range(distritos)}
     for casos in (pares, iguales):
         if sirve:
             den_sala._no_copiada(casos, 2)
         else:
             with pytest.raises(FuenteCaida):
                 den_sala._no_copiada(casos, 2)
+
+
+@pytest.mark.parametrize("hasta, sirve", [(37, True), (38, False)])
+def test_una_copia_de_hace_meses_no_detiene_la_lista(hasta, sirve):
+    """El modelo usa doce semanas, y con la de antes de la primera se compara. Falla si se deja de publicar por una que ya no entra."""
+    casos = {str(i): [s * (i + 1) for s in range(1, 51)] for i in range(12)}
+    for v in casos.values():
+        v[hasta - 1] = v[hasta - 2]
+    with contextlib.nullcontext() if sirve else pytest.raises(FuenteCaida, match=f"la semana {hasta} trae"):
+        den_sala._no_copiada({**casos, "x": [1] * 50}, 50)
 
 
 def test_una_semana_copiada_en_la_siguiente_se_rechaza(sala):
@@ -295,7 +350,9 @@ def test_un_nombre_raro_no_llega_entero_a_los_avisos(sala):
 
 @pytest.mark.parametrize("dano", [
     lambda s: s.pop("tablas"), lambda s: s.update(tablas=[]), lambda s: s["tablas"]["TODOS"].update(datos=None),
-    lambda s: s["tablas"]["PIURA"]["datos"]["50"].pop(), lambda s: s["tablas"]["PIURA"].update(titulo=None), lambda s: s.update(corte="24/12/2026")])
+    lambda s: s["tablas"]["PIURA"]["datos"]["50"].pop(), lambda s: s["tablas"]["PIURA"].update(titulo=None), lambda s: s.update(corte="24/12/2026"),
+    lambda s: [t.update(titulo=t["titulo"].replace("2026", "0000")) for t in s["tablas"].values()],
+    lambda s: [t.update(titulo=t["titulo"].replace("2026", "9999")) for t in s["tablas"].values()]])
 def test_una_lectura_con_otra_forma_es_una_fuente_caida_y_no_un_error_del_programa(sala, tmp_path, dano):
     """Falla si un cambio de forma sale como ``KeyError`` o ``TypeError``: la corrida acabaría sin código y sin explicación."""
     dano(sala)

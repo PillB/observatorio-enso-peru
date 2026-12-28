@@ -8,12 +8,12 @@ from __future__ import annotations
 import itertools
 import json
 import math
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
 from dengue_muestra import AHORA, CODIGOS, CONTRATO, anio, ejemplos, leida, validar
-from enso.tablero import den_lista, den_modelo as dm, dengue
+from enso.tablero import den_lista, den_modelo as dm, den_sala, dengue
 from enso.tablero.den_lista import periodo, ultima, ventana
 
 
@@ -180,7 +180,9 @@ def _doce(ultimas: list, relleno: int = 0) -> list:
 
 
 @pytest.mark.parametrize("ultimas, desde", [
-    ([100, 49], "19/12/2026"), ([100, 50], None), ([99, 0], None),
+    ([100, 49], "19/12/2026"), ([100, 50], None), ([99, 9], None),
+    ([40, 0], "19/12/2026"), ([39, 0], None), ([10, 10, 10, 10, 0], "19/12/2026"), ([20, 20, 0, 0], "12/12/2026"), ([20, 20, 0, 1], None),  # ya ninguno
+    ([200, 90, 0], "12/12/2026"),                                              # primero cayó y después nada: desde que cayó
     ([100, 49, 49, 49, 49], "28/11/2026"), ([100, 49, 49, 49, 49, 49], None),  # sigue callado: se avisa cuatro semanas
     ([100, 49, 50], None), ([100, 60, 40], None),                              # se recuperó; bajó de a poco
     ([100, None, 24], "19/12/2026"), ([100, None, 25], None)])                 # con una semana sin leer en medio, la mitad de la mitad
@@ -207,10 +209,27 @@ def test_un_salto_del_total_del_pais_se_avisa(ultimas, avisa):
     assert [a["codigo"] for a in avisos] == ["den-pais-salta"] * avisa
 
 
+def test_con_menos_de_cinco_semanas_leidas_tambien_se_compara():
+    """La sala volvió después de meses sin leerse. Falla si con pocas semanas cada una se compara consigo misma y nunca avisa."""
+    def con(*ultimas):
+        return den_lista.Ventana((2026, 50), {"200101": [150.0] * 10 + [*ultimas]}, {}, [None] * 10 + [1, 1], [])
+    assert [a["codigo"] for f in (den_lista.salto_del_pais, den_lista.silencios) for a in f(con(100, 40))] == ["den-pais-salta", "den-silencio"]
+
+
 def test_el_salto_del_pais_dice_entre_que_semanas(lectura):
     """La semana estimada no se nombra. Falla si se corren las fechas del aviso: quien lo lee iría a mirar otra semana."""
     v = den_lista.Ventana((2027, 1), {"150101": [130.0] * 9 + [100, 170, 900]}, {}, [1] * 10 + [None, 1], [])
     assert "entre la semana que terminó el 26/12/2026 y la que terminó el 09/01/2027" in den_lista.salto_del_pais(v)[0]["texto"]
+
+
+@pytest.mark.parametrize("veces, avisa", [(1, False), (4, True)])
+def test_el_salto_del_pais_llega_al_documento(lectura, tmp_path, veces, avisa):
+    """La primera semana de 2027 trae los casos de la 50, o cuatro veces más; la 51 y la 52 no se leyeron cerradas. Falla si el aviso se
+    calcula y no se publica, o si se compara con las dos que se estimaron."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    enero = den_sala.Lectura(date(2027, 1, 14), 2027, {c: [veces * v[49]] * 2 for c, v in lectura.casos.items()}, [veces * lectura.pais[49]] * 2, [])
+    codigos = [a["codigo"] for a in dengue.arma(enero, tmp_path, datetime(2027, 1, 15, 3, tzinfo=timezone.utc))["avisos"]]
+    assert codigos.count("den-semana-hueco") == 2 and codigos.count("den-pais-salta") == avisa
 
 
 def test_el_silencio_de_un_departamento_llega_al_documento(lectura, tmp_path):

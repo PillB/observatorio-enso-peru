@@ -265,15 +265,18 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 
 | Código | Qué pasó | ¿Incidencia? |
 |---|---|---|
-| `den-sala-caida` | La sala no respondió, cambió o llegó incompleta. También si cuadra y no puede ser: trae una semana que no había empezado el día de su corte, todas las casillas son múltiplos de un mismo número, o una semana es igual a la anterior en todos los distritos. No se escribe nada | Tras 7 días |
-| `den-lectura-rechazada` | Llegó entera, pero no es creíble. No se escribe nada. Una semana ya cerrada que creció más de lo que explica el atraso, un total que bajó más de 20 %, las semanas corridas un lugar o más de la mitad de los casos en otro distrito o semana se aceptan si tres cortes distintos lo repiten. Un corte más viejo que el ya guardado, uno con fecha futura, uno con menos semanas o uno con cero casos en el país en una semana cerrada no se acepta nunca | Tras 7 días |
+| `den-sala-caida` | La sala no respondió, cambió o llegó incompleta. También si cuadra y no puede ser: tiene más del 1 % de sus casos en semanas que no habían empezado el día de su corte, todas las casillas son múltiplos de un mismo número, o una de las doce últimas semanas es igual a la anterior en todos los distritos. No se escribe nada | Tras 7 días |
+| `den-lectura-rechazada` | Llegó entera, pero no es creíble. No se escribe nada. Una semana ya cerrada que creció más de lo que explica el atraso, un total que bajó más de 20 %, las semanas corridas un lugar o más del 30 % de los casos en otro distrito o semana se aceptan si tres cortes distintos lo repiten, también distrito por distrito. Un corte más viejo que el ya guardado, uno con fecha futura, uno con menos semanas o uno con cero casos en el país en una de las doce últimas semanas cerradas no se acepta nunca | Tras 7 días |
 | `den-sin-anio-anterior` | Es enero y faltan más de dos semanas de diciembre: el archivo del año anterior no está o quedó corto. No se escribe nada hasta que el Observatorio lo complete | Tras 7 días |
 | `den-cambio-grande` | Tres cortes repitieron un cambio grande y se aceptó | Sí |
 | `den-total-baja` | Las semanas ya cerradas bajaron entre 3 y 20 %. Se usa, y se dice | No |
 | `den-salto` | Un distrito tiene 100 casos o más en una de las dos últimas semanas, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas desde 2018. O de un corte al siguiente tiene el doble o más de casos en las mismas doce semanas o en las cuatro últimas, con 100 o más de diferencia, o en las dos últimas, con 500 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 500 en todas. Puede ser una carga de casos atrasados. Cuántas veces avisará sin motivo no se sabe hasta tener meses de cortes: entre dos lecturas del CDC de diciembre, a ocho días, no avisó ninguna, pero los límites de 200 y 500 se eligieron con esas mismas dos lecturas, y el mayor aumento sin aviso fue de 492 | Sí |
-| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas o en las cuatro últimas, y son 100 o más, o en las dos últimas, y son 200 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 200 en todas. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó | Sí |
-| `den-pais-salta` | El total del país cambió entre dos semanas seguidas más de 1,8 veces, hacia arriba o hacia abajo (2,4 si en medio hay una que no se leyó; 3,5 si hay dos). Desde 2018 lo más que cambió fue 1,7, 2,3 y 3,3 veces. Sirve sobre todo en enero, cuando no hay un corte del mismo año con qué comparar. La lista sale igual, con el aviso | Sí |
-| `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra y no se ha recuperado. Se avisa hasta cuatro semanas. Lo más probable es que falte notificación; también sale cuando un brote termina de golpe. Con la historia de 2018 a 2026 habría salido en 37 de 456 semanas | No |
+| `den-borrado` | De un corte al siguiente, un distrito quedó con la mitad o menos de sus casos en las mismas doce semanas o en las cuatro últimas, y son 100 o más, o en las dos últimas, y son 200 o más. En enero, mientras el año tenga menos de cuatro semanas, se piden 200 en todas. Puede ser una corrección o un error: que salga de la lista no quiere decir que el brote terminó. También si un departamento entero, con 40 casos o más en esas doce semanas, queda en menos de la cuarta parte, o si tenía 10 o más en el año y ya no trae ninguno | Sí |
+| `den-doble` | Los casos de todos los distritos de un departamento son múltiplos de un mismo número, en ocho casillas o más. La sala se pide departamento por departamento, y uno solo puede venir contado dos veces. Desde 2018, con seis casillas o más no pasó nunca | Sí |
+| `den-semana-futura` | La fuente trae unos pocos casos, hasta el 1 %, en semanas que no habían empezado. No se cuentan | No |
+| `den-corte-repetido` | La sala cambió la fecha de su corte y sus casos son los mismos, distrito por distrito. La lista sigue con la fecha de antes: con la nueva daría por llegados los casos que faltan, y bajaría sin que nada haya cambiado | No |
+| `den-pais-salta` | El total del país cambió entre dos semanas seguidas más de 1,8 veces, hacia arriba o hacia abajo (2,4 si en medio hay una que no se leyó; 3,5 si hay dos). Desde 2018 lo más que cambió fue 1,7, 2,3 y 3,3 veces. Sirve sobre todo en enero, cuando no hay un corte del mismo año con qué comparar. Se mide con los casos que se estiman, y si los feriados atrasan la notificación más que de costumbre puede salir sin que la fuente esté mal. La lista sale igual, con el aviso | Sí |
+| `den-silencio` | Un departamento con 100 casos o más bajó a menos de la mitad de una semana a otra y no se ha recuperado, o tenía 40 o más en cuatro semanas y ya no trae ninguno. Se avisa hasta cuatro semanas. Puede faltar notificación o puede ser un brote que termina: la historia no los distingue. De 2018 a 2026 habría salido en 43 de 456 semanas | No |
 | `den-suma` | Los distritos de un departamento no suman lo que dice la tabla nacional | No |
 | `den-sin-codigo` | Un distrito de la sala no está en la lista de distritos. Sus casos no se cuentan | Sí |
 | `den-semana-hueco` | Faltan una o dos semanas de las doce que mira el modelo y se estimaron con las de al lado | No |
@@ -288,20 +291,36 @@ lo comenta. La cierra la siguiente corrida que termina bien y sin motivos. Los a
 
 ### Si la fuente cambia y sigue cuadrando
 
-`python -m tools.deriva_dengue --show` toma la lectura de muestra, la cambia de 140 maneras y dice qué pasa con la lista: se rechaza o avisa, queda
-igual, o cambia sin que nadie se entere. Prueba un día de diciembre, el 14 de enero (la primera semana del año entra al cálculo), el 28 de enero (la
-sala estuvo dos semanas sin leerse) y el cierre del año con el Observatorio. Corre con las demás pruebas y falla si algo cambia en silencio.
+`python -m tools.deriva_dengue --show` toma la lectura de muestra, la cambia de 308 maneras y dice qué pasa con la lista: se rechaza o avisa, queda
+igual, o cambia sin que nadie se entere. Prueba un día de diciembre, tres de enero (el 14, cuando la primera semana del año entra al cálculo; el 22,
+con un corte del año ya guardado; y el 28, si la sala no se pudo leer desde diciembre) y el cierre del año con el Observatorio. Corre con las demás
+pruebas y falla si algo cambia en silencio y no está en su lista de excepciones, o si una excepción sobra.
 
-La primera vez, 16 cambios pasaban callados: uno en diciembre, once en enero y cuatro en el cierre. Quedan dos, que son el mismo: que en enero la fuente
-numere las semanas corridas un lugar **y** le falte la última. Los números son creíbles y no hay con qué compararlos; la lista saldría con una semana de
-atraso. Se vería comparándola a mano con otra fuente.
+Antes de estas comprobaciones, 152 de los 308 cambiaban la lista sin aviso: 132 eran un departamento que falta o que cuenta doble. Quedan 18:
 
-Eso es lo que se probó, no todo lo que puede pasar. El salto del país ve siempre que la fuente cuente el triple o un tercio de una semana a otra, pero
-a mediados de enero, con una semana sin leer en medio, lo ve 83 de cada 100 veces; que cuente la mitad, 22, y la mitad más, casi nunca.
+* **Dos son el mismo**: en enero la fuente numera las semanas corridas un lugar **y** le falta la última. Los números son creíbles y no hay con qué
+  compararlos; la lista saldría con una semana de atraso. Se vería comparándola a mano con otra fuente.
+* **16 son departamentos con pocos casos** que faltan o cuentan doble: Ayacucho, Puno, Apurímac y Huancavelica, casi siempre en enero. Con menos de 40
+  casos en cuatro semanas, o menos de ocho casillas con casos en el año, eso no se distingue de una semana tranquila o de una mala.
+
+Eso es lo que se probó, no todo lo que puede pasar. Lo que ve el salto del país, si la fuente cambia de una semana a otra, en las semanas de 2018 a 2026
+con 100 casos o más:
+
+| La fuente cuenta | En dos semanas seguidas | Con una sin leer en medio, como a mediados de enero |
+|---|---|---|
+| El triple | 438 de 439 | 342 de 438 |
+| Un tercio | 439 de 439 | 391 de 438 |
+| El doble | 284 de 439 | 102 de 438 |
+| La mitad | 384 de 439 | 160 de 438 |
+| Los casos acumulados desde la anterior | 392 de 439 | 88 de 438 |
+
+El doble y el triple los ve además la comprobación de los múltiplos, si toda la tabla viene así.
 
 Los límites se midieron con la historia: `python -m tools.deriva_dengue --umbrales /tmp/dengue` (con los libros del Observatorio, abajo) pasa por las
-semanas de 2018 a 2026 los mismos avisos de cada día y cuenta cuántas veces habrían salido. Esa historia tiene todos sus casos: una lectura de enero, con
-la notificación atrasada por los feriados, varía más, y nadie ha medido cuánto. Por eso el salto del país avisa y no detiene la lista.
+semanas de 2018 a 2026 los mismos avisos de cada día, cuenta cuántas veces habrían salido y da la tabla de arriba. Con `--sala` y una lectura guardada
+mide también cuánto se aparta la sala de esos libros: entre el 0,2 y el 14 % de los casos en 44 tramos de 2026. Esa historia tiene todos sus casos. Si a
+la primera semana de enero, por los feriados, le llegara el 70 % de lo que se supone, el salto del país habría avisado sin motivo en 1 de 8 cambios de
+año; con la mitad, en 3. Nadie ha medido cuánto llega de verdad, y por eso avisa y no detiene la lista.
 
 ## Reajustar el modelo
 
@@ -329,7 +348,7 @@ herramienta del repositorio lo calcula.
 | `publico/resumen.json` | `tablero-dengue-resumen/1`: lo mínimo para la línea de «Lo que viene» ([contrato](contrato/dengue-resumen.schema.json)) |
 | `casos/AAAA.json` | La última lectura de cada año, con las casillas de 1 a 4 tapadas (`null`) y el total del país por semana |
 | `cortes.json` | El total del país en las doce últimas semanas, en cada corte, y los avisos que salieron al compararlo con el anterior |
-| `pendiente.json` | Una lectura que cambió demasiado y espera a que otros cortes la repitan. Solo está mientras espera |
+| `pendiente.json` | Una lectura que cambió demasiado y espera a que otros cortes la repitan: sus doce últimas semanas por distrito, con las casillas de 1 a 4 tapadas. Solo está mientras espera |
 | `cierre-rechazado.json` | De qué fecha era el Observatorio que no sirvió para cerrar el año, para no bajarlo otra vez. Solo está hasta que uno sirva |
 | `emitidos/AAAA-SS.json` | La lista sellada de cada semana |
 
