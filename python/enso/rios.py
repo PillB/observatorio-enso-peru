@@ -197,7 +197,7 @@ def sin_leer(st: dict, now: datetime) -> str:
 def _congelada(st: dict, now: datetime) -> str:
     ultimo = _hora(st["latest"]) if st.get("latest") else now
     return "" if now - ultimo <= timedelta(days=CONGELADA_DIAS) else \
-        f"no trae ningún aviso posterior al {ultimo:%d-%m}: puede haberse quedado sin actualizar"
+        f"no trae ningún aviso posterior al {_hora_de_lima(ultimo)}: puede haberse quedado sin actualizar"
 
 
 def en_lista(feed: str, titulo: str, cuando: str, leidas: Optional[Lecturas]) -> bool:

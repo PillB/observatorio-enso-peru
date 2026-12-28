@@ -494,16 +494,17 @@ def _peak(ev: dict, now: datetime) -> tuple[int, dict[tuple, list[str]]]:
 
 
 def _starts(e: dict, cutoff: Optional[datetime]) -> str:
-    """La línea de un aviso que empieza. Si su nivel más alto llega después, primero va el de hoy: «Empieza el aviso del
-    SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.» El de cada día lo dan los mapas."""
+    """La línea de un aviso que empieza. Si su nivel más alto llega después, primero va el de ese día: «Empieza el aviso del
+    SENAMHI: lluvias intensas, el mar 10 nov naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.» El de cada día lo dan los
+    mapas. Va la fecha y no «hoy», porque el correo puede salir otro día."""
     today = {d: rank_now_in(e, d) for d in e["deps"]}
     top, peak = max(today.values(), default=0), _reach(e)
     if top in (0, peak):
         return aviso_line(e, "Empieza el aviso", cutoff)
     here = join_es([DEP_NAMES[d] for d, r in today.items() if r == top], 3)
     then = e["level"] if e["rank"] == peak else LEVELS[peak][1]  # un boletín con «Varios niveles» no trae uno propio
-    ahead = {**e, "rank": peak, "levelIn": SENAMHI_MAPS}
-    return (f"Empieza el aviso {issued_by(e)}: {e['what']}, hoy {LEVELS[top][1].lower()} en {here}; "
+    ahead, day = {**e, "rank": peak, "levelIn": SENAMHI_MAPS}, when(cutoff.isoformat()).split(",")[0]
+    return (f"Empieza el aviso {issued_by(e)}: {e['what']}, el {day} {LEVELS[top][1].lower()} en {here}; "
             f"{lower_first(then)}{where_when(ahead, cutoff)}{_level_from(ahead)}.")
 
 
@@ -512,7 +513,8 @@ def where_when(ev: dict, now: datetime) -> str:
     cuándo tiene un aviso el nivel con que se lo nombra. Con todos sus departamentos y la fecha del aviso entero, el
     texto decía «(nivel 4): lluvias en Amazonas, Áncash y Apurímac», que estaban en amarillo y naranja."""
     if not ev["deps"]:
-        return f"{' en departamentos que no se pudieron leer' if _place_unread(ev) else ''}{_dates(*_span(ev, now))}"
+        why = " (los mapas no dicen dónde)" if ev["zoned"] else " en departamentos que no se pudieron leer"
+        return f"{why}{_dates(*_span(ev, now))}"
     top, groups = _peak(ev, now)
     parts = [f" en {join_es(names, 3)}{_dates(*span)}" for span, names in groups.items()]
     more = f"; y en otros {n}" if (n := sum(len(v) for v in list(groups.values())[3:])) else ""
@@ -528,15 +530,10 @@ def _span(ev: dict, now: datetime) -> tuple[Optional[datetime], Optional[datetim
     return (start if start and start > now else None), _dt(ev["until"])
 
 
-def _place_unread(ev: dict) -> bool:
-    """No tiene departamentos ni mapas. Si sus mapas se leyeron y hoy no pintan ninguno, no hay un lugar que falte."""
-    return not ev["deps"] and not ev["zoned"]
-
-
 def unplaced(evs: list[dict]) -> list[dict]:
-    """Los avisos vigentes o próximos sin un departamento legible, del nivel más alto al más bajo. No están en ninguna fila ni
-    en el mapa: si nadie los nombra, el boletín dice que no hay avisos."""
-    return [e for e in evs if e["phase"] in ACTIVE and _place_unread(e)]
+    """Los avisos vigentes o próximos sin un departamento, del nivel más alto al más bajo: no se pudo leer cuál, o los días de sus
+    mapas ya terminaron. No están en ninguna fila ni en el mapa: si nadie los nombra, el boletín dice que no hay avisos."""
+    return [e for e in evs if e["phase"] in ACTIVE and not e["deps"]]
 
 
 def unplaced_text(evs: list[dict], now: datetime) -> str:
@@ -581,19 +578,32 @@ def alerts_group(feed: Optional[dict]) -> dict:
     return next((g for g in (feed or {}).get("groups") or [] if isinstance(g, dict) and g.get("id") == "alertas"), {}) or {}
 
 
-def unconfirmed(feed: Optional[dict]) -> dict[str, int]:
-    """Por departamento, el nivel más alto de los avisos que dejaron de contarse porque nadie pudo leer su fuente (``unread``,
-    ``rios``), no porque terminaran."""
+def unconfirmed(feed: Optional[dict]) -> list[dict]:
+    """Los avisos que dejaron de contarse porque nadie pudo leer su fuente (``unread``, ``rios``), no porque terminaran."""
+    return [{"key": _event_key(it), "rank": rank_of(it), "deps": _places(it)[0]}
+            for it in alerts_group(feed).get("items") or [] if it.get("unread") and is_fen(it)]
+
+
+def unconfirmed_deps(avisos: list[dict], known=None) -> dict[str, int]:
+    """Por departamento, el nivel más alto de los de ``unconfirmed``. ``known``: solo los que contaban en la edición anterior; uno
+    que se dejó de leer hace días no explica lo que baja hoy."""
     out: dict[str, int] = {}
-    for it in alerts_group(feed).get("items") or []:
-        for d in _places(it)[0] if it.get("unread") and is_fen(it) else []:
-            out[d] = max(out.get(d, 0), rank_of(it))
+    for a in (a for a in avisos if known is None or a["key"] in known):
+        for d in a["deps"]:
+            out[d] = max(out.get(d, 0), a["rank"])
     return out
 
 
+def _unconfirmed_count(avisos: list[dict], segs: list[dict]) -> int:
+    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó."""
+    lost = unconfirmed_deps(avisos)
+    return sum(1 for s in segs if lost.get(s["code"], -1) > s["rank"])
+
+
 def unread_text(failed: list[str]) -> list[str]:
-    """Un departamento sin avisos con una fuente sin leer no está en calma: el correo y el mensaje para compartir no lo decían."""
-    return [f"No se pudo leer {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
+    """Un departamento sin avisos con una fuente que falta no está en calma: el correo y el mensaje para compartir no lo decían.
+    La lista pudo responder y llegar vacía, incompleta o repetida (``rios.sin_leer``)."""
+    return [f"No hay una lectura completa y al día de {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
 
 
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
@@ -848,7 +858,7 @@ def scenario_block(esc: Optional[dict], segs: list[dict]) -> Optional[dict]:
 # Resumen: qué se viene, en cuatro líneas
 # ---------------------------------------------------------------------------------------------------------------
 def _unread_line(failed: list[str]) -> list[dict]:
-    return [{"id": "sin-leer", "title": "Fuentes sin leer", "text": t} for t in unread_text(failed)]
+    return [{"id": "sin-leer", "title": "Fuentes que faltan", "text": t} for t in unread_text(failed)]
 
 
 def _without_departments(lost: str) -> str:
@@ -960,12 +970,23 @@ def _from_when(s: dict) -> str:
     return f" desde {when(s['since'])}" if s.get("since") else " en los próximos días"
 
 
-def _dep_change(s: dict, a: int, b: int, unread: bool) -> str:
+def _unread_change(s: dict, before: int, unread: int) -> dict:
+    """Un departamento con menos nivel que antes y con un aviso más alto que nadie pudo volver a leer (``unconfirmed``): decir
+    «baja» sería decir que terminó. Va en su propia línea, no dentro de la de un aviso cancelado."""
+    was, lost = LEVELS[before][1].lower(), LEVELS[unread][1].lower()
+    text = [f"{s['name']}: estaba en {was} y no se pudo confirmar si el aviso sigue." if unread >= before else
+            f"{s['name']} estaba en {was}, y no se pudo confirmar si sigue su aviso {lost}."]
+    if s["rank"] >= 0:
+        text.append(f"Con lo que sí se leyó, {LEVELS[s['rank']][1].lower()}.")
+    if s.get("rankLater"):
+        text.append(f"En los próximos días, {s['labelLater'].lower()}.")
+    return {"rule": "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": before, "tier": "resumen",
+            "rank": s["rank"], "unread": True, "text": " ".join(text)}
+
+
+def _dep_change(s: dict, a: int, b: int) -> str:
     """«Lima sube de amarillo a rojo: lluvias.» Si baja hoy y en los próximos días vuelve a subir, no se dice «baja»: un
-    rojo anunciado para pasado mañana salía como «baja de rojo a amarillo» la víspera. Tampoco si baja porque no se pudo
-    leer la fuente del aviso (``unread``)."""
-    if unread:
-        return f"{s['name']}: estaba en {LEVELS[a][1].lower()} y no se pudo confirmar si el aviso sigue."
+    rojo anunciado para pasado mañana salía como «baja de rojo a amarillo» la víspera."""
     if b < a and s.get("rankLater"):
         return f"{s['name']}: {LEVELS[b][1].lower()} hoy y {s['labelLater'].lower()} en los próximos días."
     why = f": {join_es(s['hazards'][:3])}" if b > a and s["hazards"] else ""
@@ -977,12 +998,13 @@ def _dep_change(s: dict, a: int, b: int, unread: bool) -> str:
 
 def dep_change(s: dict, before: int, unread: int = -1) -> dict:
     """El cambio de nivel de un departamento. ``ahead``: baja hoy y en los próximos días vuelve a subir. ``unread``: el nivel
-    de allí que nadie pudo volver a leer (``unconfirmed``)."""
+    de allí que nadie pudo volver a leer."""
     now, up = s["rank"], s["rank"] > before
-    lost = not up and unread >= before
+    if not up and unread > now:
+        return _unread_change(s, before, unread)
     return {"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": before,
-            "tier": "inmediata" if up and now >= 2 else "resumen", "rank": now, "text": _dep_change(s, before, now, lost),
-            **({"ahead": True} if lost or s.get("rankLater") and not up else {})}
+            "tier": "inmediata" if up and now >= 2 else "resumen", "rank": now, "text": _dep_change(s, before, now),
+            **({"ahead": True} if s.get("rankLater") and not up else {})}
 
 
 def _closed_change(e: dict, old: Optional[dict]) -> list[dict]:
@@ -1025,10 +1047,11 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
         out.append({"rule": "escenario-nuevo", "tier": "resumen", "deps": [],
                     "text": f"Nuevo escenario de riesgo del CENEPRED (N° {cur['escenario']}, {month(sc.get('from'))} a {month(sc.get('until'))})."})
     pd = prev.get("deps") or {}
+    pev = prev.get("events") or {}
+    lost = unconfirmed_deps(doc.get("unconfirmed", []), pev)
     for s in doc.get("segments") or []:
         if pd.get(s["code"], -1) != s["rank"]:
-            out.append(dep_change(s, pd.get(s["code"], -1), doc.get("unconfirmed", {}).get(s["code"], -1)))
-    pev = prev.get("events") or {}
+            out.append(dep_change(s, pd.get(s["code"], -1), lost.get(s["code"], -1)))
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
         if e["phase"] in CLOSED.values():
@@ -1054,7 +1077,8 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
 def _page(e: dict) -> Optional[str]:
     """La página de un aviso, si es para leer. Los de ríos, quebradas y lluvias de 24 horas salen del GeoServer del SENAMHI, y
     su dirección abre un JSON, a veces vacío."""
-    return None if "outputformat=application/json" in (e["url"] or "").lower() else e["url"]
+    url = e.get("url") or ""
+    return None if "outputformat=application/json" in url.lower() else url or None
 
 
 def _behind(c: dict, evs: list[dict]) -> list[dict]:
@@ -1067,7 +1091,7 @@ def _behind(c: dict, evs: list[dict]) -> list[dict]:
 
 def _official_link(c: dict, doc: dict) -> Optional[str]:
     """Lo que publicó la institución y explica un cambio: el aviso, el comunicado, el escenario."""
-    block = {"enfen": doc["enso"]["enfen"], "noaa": doc["enso"]["noaa"], "escenario": doc["scenario"]}.get(c["rule"].split("-")[0])
+    block = {**(doc.get("enso") or {}), "escenario": doc.get("scenario")}.get(c["rule"].split("-")[0])
     if block:
         return safe_url(block.get("url"))
     return next(filter(None, map(_page, _behind(c, doc["events"]))), None)
@@ -1084,11 +1108,15 @@ def _falls(d: dict) -> str:
     return d["text"].rstrip(".") if d.get("ahead") else f"{DEP_NAMES[d['dep']]} baja a {LEVELS[d['rank']][1].lower()}"
 
 
+def _foldable(c: dict) -> bool:
+    return c["rule"] in ("departamento-sube", "departamento-baja") and not c.get("unread")
+
+
 def fold_departments(changes: list[dict]) -> list[dict]:
     """Un aviso nuevo del SENAMHI para quince departamentos subía a esos quince a naranja: eran dieciséis líneas para
     una noticia. Cada «departamento sube» que explica un aviso nuevo o que sube (mismo departamento, mismo nivel) se
     dice dentro de esa línea; lo mismo con «departamento baja» y el aviso cancelado. Las demás quedan como estaban."""
-    deps = [c for c in changes if c["rule"] in ("departamento-sube", "departamento-baja")]
+    deps = [c for c in changes if _foldable(c)]
     if not deps:
         return changes
     used: set[int] = set()
@@ -1216,12 +1244,18 @@ def _not_yet(segs: list[dict]) -> str:
     return f" ({n} todavía {'no empieza' if n == 1 else 'no empiezan'})" if n else ""
 
 
+def _unconfirmed_text(counts: dict) -> str:
+    n = counts.get("sinConfirmar") or 0
+    return f" En {_departments(n)} había un aviso que no se pudo confirmar, porque falta la lectura de una fuente." if n else ""
+
+
 def summary_line(enso: dict, segs: list[dict], counts: dict, lost: str = "") -> str:
     """El boletín en una frase: cuántos departamentos en cada color, por qué y en qué estado está el ENFEN.
     ``lost``: los avisos sin un departamento legible (``unplaced_text``)."""
     txt = " ".join(filter(None, (_levels_text(segs, counts), lost, expired_text(counts))))
     if not txt:
         txt = "Ningún departamento tiene avisos oficiales de lluvias, huaicos, inundaciones u oleaje."
+    txt += _unconfirmed_text(counts)
     e = enso.get("enfen")
     if e:
         txt += f" El ENFEN {'mantenía' if e['stale'] else 'mantiene'} el estado «{e['status']}»."
@@ -1549,7 +1583,7 @@ def whatsapp_text(doc: dict, site: str) -> str:
     if doc.get("momentAt"):
         lines.append(f"*Niveles desde el {when(doc['momentAt'])}:*")
     lines.append(f"Departamentos: {c['rojo']} en rojo, {c['naranja']} en naranja, {c['amarillo']} en amarillo"
-                 f"{_unrated(c)}{_not_yet(rated)}.{_rising(doc['segments'])} {expired_text(c)}".strip())
+                 f"{_unrated(c)}{_not_yet(rated)}.{_rising(doc['segments'])}{_unconfirmed_text(c)} {expired_text(c)}".strip())
     if doc.get("unplaced"):
         lines.append(doc["unplaced"])
     for s in rated[:5]:
@@ -1565,6 +1599,8 @@ def whatsapp_text(doc: dict, site: str) -> str:
 
 
 CALM = "sin avisos rojos ni naranjas"
+#: El nivel de un aviso que el observatorio no leyó o cuyos mapas ya terminaron: no se sabe si es rojo. «Sin escala», sí: no lo es.
+UNKNOWN = (LEVELS[0][1], "Nivel no leído")
 
 
 def _calm_head(segs: list[dict]) -> str:
@@ -1578,17 +1614,27 @@ def _calm_head(segs: list[dict]) -> str:
 
 def _with_unplaced(head: str, evs: list[dict]) -> str:
     """El asunto con el aviso naranja o rojo que no está en ningún departamento: sin él decía «sin avisos rojos»."""
-    lost = next((e for e in unplaced(evs) if e["rank"] >= 2), None)
-    if lost is None:
+    said = _unplaced_words(unplaced(evs))
+    if not said:
         return head
-    level, wait = LEVELS[lost["rank"]][1].lower(), ", que todavía no empieza" if lost["phase"] == "proxima" else ""
-    said = f"un aviso {level} sin departamento legible{wait}"
     return said if head == CALM else f"{head} y {said}"
+
+
+def _unplaced_words(lost: list[dict]) -> str:
+    top = next((e for e in lost if e["rank"] >= 2), None)
+    if top:
+        wait = ", que todavía no empieza" if top["phase"] == "proxima" else ""
+        return f"un aviso {LEVELS[top['rank']][1].lower()} sin departamento legible{wait}"
+    return "un aviso sin nivel ni lugar conocidos" if any(e["level"] in UNKNOWN for e in lost) else ""
 
 
 def _red_coming(segs: list[dict]) -> str:
     n = sum(1 for s in segs if s.get("rankLater") == 3)
     return f"; {n} {'llega' if n == 1 else 'llegan'} a rojo en los próximos días" if n else ""
+
+
+def _unconfirmed_tail(counts: dict) -> str:
+    return f"; {counts['sinConfirmar']} sin confirmar" if counts.get("sinConfirmar") else ""
 
 
 def subject(doc: dict) -> str:
@@ -1597,7 +1643,7 @@ def subject(doc: dict) -> str:
     segs = doc["segments"]
     head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs)
     head = _with_unplaced(head, doc["events"])
-    out = (f"Boletín El Niño N° {doc['edition']}: {head}"
+    out = (f"Boletín El Niño N° {doc['edition']}: {head}{_unconfirmed_tail(c)}"
            + (f" · {worst['name']} {worst['label'].lower()}{'' if worst.get('now', True) else _from_when(worst)}" if worst and worst["rank"] >= 2 else ""))
     return re.sub(r"[\r\n]+", " ", out)  # una cabecera nunca lleva saltos de línea
 
@@ -1734,7 +1780,9 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
     segs = segments(evs, reports, escenario, now)
     enso = enso_block(official, freshness)
     scen = scenario_block(escenario, segs)
-    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others}
+    lost = unconfirmed(feed)
+    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others,
+              "sinConfirmar": _unconfirmed_count(lost, segs)}
     group = alerts_group(feed)
     src = [x for x in group.get("sources") or [] if isinstance(x, dict)]
     doc: dict[str, Any] = {
@@ -1744,7 +1792,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
         "enso": enso, "scenario": scen, "counts": counts, "segments": segs, "events": evs, "reports": reports[:30],
         "top": TOP, "legend": [{"rank": r, "color": LEVELS[r][0], "label": LEVELS[r][1], "text": t} for r, t in LEGEND],
         "order": ORDER, "rules": RULES, "guidance": GUIDANCE, "guidanceSource": GUIDANCE_SOURCE,
-        "timeline": timeline(evs, now), "unplaced": unplaced_text(evs, now), "unconfirmed": unconfirmed(feed),
+        "timeline": timeline(evs, now), "unplaced": unplaced_text(evs, now), "unconfirmed": lost,
     }
     doc["summary"] = summary_line(enso, segs, counts, doc["unplaced"])
     doc["headline"] = headline(enso, segs, evs, reports, scen, now, doc["sources"]["failed"])

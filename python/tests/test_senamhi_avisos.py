@@ -17,6 +17,7 @@ import pytest
 
 from enso import archive
 from enso import observatory as obs
+from enso import senamhi_api as API
 from enso import senamhi_avisos as SA
 from enso import severity as SV
 from enso import sourcefeed
@@ -91,7 +92,7 @@ def test_a_current_report_does_not_take_the_level_of_the_aviso_it_cites(table, t
     assert a["valid"] is None  # la vigencia del aviso no es la del mensaje
 
 
-RED = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
+RED = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA CENTRO Y SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
                end=date(2026, 12, 26), level="rojo")
 CAMANA = "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa."
 
@@ -106,11 +107,24 @@ def _color_named(table, title: str = CAMANA, feed: str = "senamhi-telegram", pub
 
 @pytest.mark.parametrize("changes,label", [
     ({}, None), ({"level": "naranja"}, "Rojo"), ({"current": False}, "Rojo"), ({"cancelled": True}, "Rojo"),
-    ({"end": date(2026, 12, 24)}, "Rojo"), ({"issued": date(2026, 12, 26)}, "Rojo")])
+    ({"end": date(2026, 12, 24)}, "Rojo"), ({"start": date(2026, 12, 26)}, "Rojo"),
+    ({"title": "INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA CENTRO Y SUR"}, "Rojo"), ({"title": "LLUVIA EN LA SELVA NORTE"}, "Rojo")])
 def test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_listed(changes, label):
     """Si ese aviso no está en la lista, no sale por su lado, y ese color es lo único que avisa del peligro."""
     assert _color_named(SA.Table([replace(RED, **changes)])) == label
     assert _color_named(None) == _color_named(SA.Table([])) == "Rojo"
+
+
+def test_the_real_list_of_that_day_has_the_warning_the_message_names():
+    """Ese día había cuatro avisos rojos en curso; el mensaje habla del 532, precipitaciones en la costa centro y sur."""
+    rows = SA.Table(API.parse([(Path(__file__).parent / "fixtures" / "senamhi" / "servicio-avisos-20261225.json").read_bytes()]))
+    assert _color_named(rows) is None
+    assert _color_named(SA.Table([a for a in rows.avisos if a.num != 532])) == "Rojo"
+
+
+def test_a_current_report_with_an_unreadable_date_is_read_as_of_today():
+    today = replace(RED, start=date(2026, 10, 20), end=date(2026, 10, 21))
+    assert _color_named(SA.Table([today]), published="sin fecha") is None
 
 
 def test_the_day_of_a_current_report_is_the_one_in_lima():

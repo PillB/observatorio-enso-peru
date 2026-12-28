@@ -495,13 +495,13 @@ def _level_of(feed_id: str, kind: str, title: str, summary: str, day: date, avis
 
     Un mensaje «en este momento…» que cita un aviso no tiene nivel. El del aviso es el más alto de todo su mapa, y el
     mensaje habla de un lugar: el 9-11-2026 una lluvia en Canta pintó de rojo la provincia de Lima. El aviso, mientras rige,
-    sale aparte con el nivel de cada lugar. Si el mensaje no lo enlaza y solo nombra su color, basta que la tabla tenga uno
-    de ese color en curso (``in_force``); si no lo tiene, el color queda, porque es lo único que avisa del peligro."""
+    sale aparte con el nivel de cada lugar. Si el mensaje no lo enlaza y solo nombra su color, basta que la tabla tenga en
+    curso uno de ese color, ese peligro y esa región (``in_force``); si no, el color queda: es lo único que avisa del peligro."""
     now_happening = kind == "en-curso" and feed_id == "senamhi-telegram"
     if aviso is not None:
         return None if now_happening else _table_level(aviso)
     sev = severity(feed_id, title, summary)
-    if sev and now_happening and avisos is not None and avisos.in_force(sev["color"], day):
+    if sev and now_happening and avisos is not None and avisos.in_force(sev["color"], day, f"{title} {summary}"):
         return None
     return sev
 
@@ -564,7 +564,7 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
     if aviso is not None and kind == "pronostico":
         valid = _best_validity(valid, aviso)
-    day = (datetime.fromisoformat(published) if published else now).astimezone(LIMA).date()
+    day = (_parse_when(published) or now).astimezone(LIMA).date()
     sev = _level_of(feed_id, kind, title, summary, day, avisos, aviso)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))

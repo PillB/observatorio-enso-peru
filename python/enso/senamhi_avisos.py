@@ -298,9 +298,11 @@ class Table:
         when = _when(self.copy_at)
         return None if when is None else ((now or datetime.now(timezone.utc)) - when).total_seconds() / 3600
 
-    def in_force(self, level: str, day: date) -> bool:
-        """Hay un aviso de ese nivel, ya emitido y sin terminar ese día: sale en el sitio por su cuenta."""
-        return any(a.level == level and a.issued <= day <= a.end and not a.cancelled and a.current is not False for a in self.avisos)
+    def in_force(self, level: str, day: date, text: str) -> bool:
+        """Hay un aviso de ese nivel que rige ese día, por el peligro y en la región que el texto nombra: sale en el sitio por
+        su cuenta."""
+        return any(a.level == level and a.start <= day <= a.end and not a.cancelled and a.current is not False
+                   and _rain(a.title) == _rain(text) and _same_subject(a.headline, text) for a in self.avisos)
 
     def find(self, feed_id: str, title: str, summary: str, published: Optional[str],
              valid: Optional[dict] = None) -> Optional[Aviso]:
@@ -374,6 +376,11 @@ def repeats(headline: str, days: Optional[tuple[date, date]], title: str, valid:
     # Solo el titular: el resto del texto trae la fecha de emisión, otros avisos, consejos y los departamentos del PDF.
     return (_same_subject(headline, title) and _days_fit(days, valid) and _dates_fit(days, title)
             and not _says_higher(level, title))
+
+
+def _rain(text: str) -> bool:
+    """El texto habla de lluvia. ``news.hazards`` pide «intensas» o «fuertes», y «se registran lluvias» no le dice nada."""
+    return bool(re.search("precipitaci|lluvi", _fold(text)))
 
 
 def _same_subject(headline: str, title: str) -> bool:

@@ -848,8 +848,8 @@ def test_un_aviso_que_no_es_de_un_rio_conserva_su_emergencia():
     assert sourcefeed._alert_hazards({"title": "Aviso hidrológico N° 2017 del SENAMHI: situación actual del caudal del río Chira", "hazards": ["emergencia"]}) == []
 
 
-@pytest.mark.parametrize("dias, duda", [(0, ""), (9, ""), (11, "no trae ningún aviso posterior al 25-12: puede haberse quedado sin actualizar"),
-                                        (20, "no trae ningún aviso posterior al 25-12: puede haberse quedado sin actualizar")])
+@pytest.mark.parametrize("dias, duda", [(0, ""), (9, ""), (11, "no trae ningún aviso posterior al 25-12 a las 05:00 h: puede haberse quedado sin actualizar"),
+                                        (20, "no trae ningún aviso posterior al 25-12 a las 05:00 h: puede haberse quedado sin actualizar")])
 def test_una_lista_que_responde_siempre_lo_mismo_no_cuenta_como_leida(dias, duda):
     """La lectura real del 25-12, repetida días después: el N° 1964 sigue en rojo, porque nada dice que terminó, y el sitio
     decía además que la fuente estaba bien."""
@@ -904,7 +904,7 @@ def _bajan(doc) -> list[str]:
 
 
 SIN_CONFIRMAR = "no se pudo confirmar si el aviso sigue"
-FALTA = "No se pudo leer SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI): puede faltar algún aviso."
+FALTA = "No hay una lectura completa y al día de SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI): puede faltar algún aviso."
 
 
 def test_un_nivel_que_nadie_pudo_volver_a_leer_no_baja_en_el_boletin():
@@ -924,4 +924,57 @@ def test_un_aviso_que_termino_si_baja_en_el_boletin():
     leida = {**_anotada([1995], luego.isoformat()), "ok": True, "items": 1, "latest": luego.isoformat()}
     hoy = _edicion(notas, [leida], luego, _edicion(notas, antes, now))
     assert "Loreto baja de amarillo a sin avisos." in _bajan(hoy) and [t for t in _bajan(hoy) if SIN_CONFIRMAR in t] == []
-    assert "No se pudo leer" not in hoy["whatsapp"]
+    assert "No hay una lectura" not in hoy["whatsapp"] and "confirmar" not in hoy["email"]["subject"] + hoy["summary"]
+
+
+def test_con_un_aviso_sin_confirmar_ni_el_asunto_ni_el_resumen_dicen_que_no_hay_avisos():
+    now, _, notas, antes = _corrida("2026-12-28T02:33")
+    luego = now + timedelta(hours=25)
+    hoy = _edicion(notas, _estado(_lee(None, luego)[1], antes), luego, _edicion(notas, antes, now))
+    assert hoy["email"]["subject"].endswith(": sin avisos rojos ni naranjas; 5 sin confirmar")
+    assert "En 5 departamentos había un aviso que no se pudo confirmar" in hoy["summary"]
+    assert "En 5 departamentos había un aviso que no se pudo confirmar" in hoy["whatsapp"]
+
+
+PIURA = {"code": "20", "name": "Piura", "rank": -1, "hazards": [], "now": True}
+
+
+def _cambios(antes: int, segmento: dict, visto: dict, *cerrados) -> list[str]:
+    """Sintético: Piura pasa de ``antes`` a ``segmento`` con el N° 1964 (naranja, río Chira) sin leer; ``visto``: los avisos de
+    la edición anterior."""
+    doc = {"cutoff": "2026-12-28T12:00:00+00:00", "segments": [segmento], "events": list(cerrados),
+           "unconfirmed": [{"key": "chira", "rank": 2, "deps": ["20"]}]}
+    previo = {"enfen": {}, "deps": {"20": antes}, "events": visto}
+    return [c["text"] for c in boletin.diff(previo, {"enfen": {}}, doc)]
+
+
+RIO = {"chira": {"rank": 2, "phase": "en-curso", "title": "Río Chira"}}
+LLUVIA = {"530": {"rank": 3, "phase": "vigente", "title": "Lluvias"}}
+
+
+@pytest.mark.parametrize("antes, ahora, visto, dice", [
+    (2, {}, RIO, "Piura: estaba en naranja y no se pudo confirmar si el aviso sigue."),
+    # Un río que se dejó de leer hace días no explica la lluvia que terminó hoy.
+    (1, {}, LLUVIA, "Piura baja de amarillo a sin avisos."),
+    # Terminó el rojo de la lluvia; el naranja del río nadie lo leyó.
+    (3, {}, {**RIO, **LLUVIA}, "Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja."),
+    # Lo que sí se leyó, y un rojo que llega en los próximos días, no se callan.
+    (2, {"rank": 1, "rankLater": 3, "labelLater": "Rojo"}, RIO,
+     "Piura: estaba en naranja y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, amarillo. En los próximos días, rojo."),
+    (3, {"rank": 2}, {**RIO, **LLUVIA}, "Piura baja de rojo a naranja.")])
+def test_lo_que_se_dice_de_un_departamento_con_un_aviso_sin_confirmar(antes, ahora, visto, dice):
+    assert _cambios(antes, {**PIURA, **ahora}, visto) == [dice]
+
+
+def test_un_departamento_sin_confirmar_no_va_dentro_del_aviso_cancelado():
+    cancelado = {"key": "530", "phase": "cancelado", "rank": 3, "deps": ["20"], "title": "Aviso N° 530", "institution": "SENAMHI"}
+    dicen = _cambios(3, PIURA, {**RIO, **LLUVIA}, cancelado)
+    assert len(dicen) == 2 and "Piura estaba en rojo, y no se pudo confirmar si sigue su aviso naranja." in dicen
+
+
+def test_un_aviso_sin_leer_que_no_es_de_el_nino_no_deja_nada_sin_confirmar():
+    aviso = {"id": "x", "title": "Aviso de heladas", "hazards": ["helada"], "unread": True, "severity": {"rank": 2},
+             "geo": {"places": [{"code": "20"}]}}
+    grupo = lambda *items: {"groups": [{"id": "alertas", "items": list(items)}]}  # noqa: E731
+    rio = {**aviso, "id": "y", "title": "Aviso de lluvias", "hazards": ["lluvias"]}
+    assert [a["key"] for a in boletin.unconfirmed(grupo(aviso, rio, {**rio, "id": "z", "unread": False}))] == ["y"]

@@ -647,12 +647,24 @@ def test_a_warning_without_a_place_that_has_not_started_says_from_when():
     assert doc["email"]["subject"].endswith(": un aviso rojo sin departamento legible, que todavía no empieza")
 
 
-def test_a_warning_whose_maps_are_over_is_not_one_without_a_place():
-    """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno."""
+def test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_place():
+    """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno. No es verde: ni el lugar ni el nivel se saben."""
     row = {**_with_days(_no_place(), "3"), "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
     doc = _edition(None, row)
-    assert "Sin avisos relacionados con El Niño: Amazonas" in doc["email"]["html"]
-    assert doc["events"][0]["deps"] == [] and doc["unplaced"] == "" and "no se pudieron leer" not in _new_aviso_text(row)
+    said = "aviso del SENAMHI: lluvias intensas (los mapas no dicen dónde), hasta mié 11 nov, 23:59."
+    assert doc["events"][0]["deps"] == [] and doc["unplaced"].startswith(f"Hay un {said} Puede ser en el suyo") and _new_aviso_text(row) == f"Nuevo {said}"
+    assert doc["email"]["subject"].endswith(": un aviso sin nivel ni lugar conocidos")
+    assert "Sin avisos relacionados con El Niño" not in doc["email"]["html"]
+
+
+def test_a_day_without_warnings_names_the_departments_in_calm():
+    assert "Sin avisos relacionados con El Niño: Amazonas" in _edition(None)["email"]["html"]
+
+
+@pytest.mark.parametrize("label,said", [("Nivel no leído", "un aviso sin nivel ni lugar conocidos"), ("Sin escala de niveles", B.CALM)])
+def test_the_subject_is_not_calm_with_a_warning_whose_level_and_place_were_not_read(label, said):
+    row = {**_no_place(), "severity": None, "levelStatus": {"label": label}}
+    assert _edition(None, row)["email"]["subject"].endswith(f": {said}")
 
 
 @pytest.mark.parametrize("rows,said", [
@@ -756,7 +768,7 @@ def test_a_warning_that_starts_below_its_highest_level_says_todays_first():
     row["valid"]["until"] = "2026-11-12T04:59:00Z"
     ahead = {**row, "valid": {**row["valid"], "from": "2026-11-11T05:00:00Z"}, "detail": {"zones": row["detail"]["zones"][2:]}}
     (line,) = [c for c in _edition(_edition(None, ahead), row)["changes"] if c["rule"] == "aviso-empieza"]
-    assert line["text"].startswith("Empieza el aviso del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00")
+    assert line["text"].startswith("Empieza el aviso del SENAMHI: lluvias intensas, el mar 10 nov naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00")
     assert line["tier"] == "inmediata"
 
 
@@ -767,7 +779,7 @@ def test_a_warning_that_starts_lower_says_who_gave_todays_level(row):
         row["severity"] = {**row["severity"], "rank": 0, "label": "Varios niveles"}
     row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
     line = B._starts(_edition(None, row)["events"][0], NOW)
-    assert "hoy naranja en Tumbes; rojo en Piura" in line and line.endswith(f"{BY_MAPS}."), line
+    assert "el mar 10 nov naranja en Tumbes; rojo en Piura" in line and line.endswith(f"{BY_MAPS}."), line
 
 
 OFFICIAL = {"aviso-nuevo": "https://x.pe/aviso?a=1&b=2", "enfen-estado": "https://enfen.pe/22", "noaa-estado": "https://noaa.gov/x",
