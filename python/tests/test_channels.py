@@ -542,9 +542,8 @@ def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, mo
     assert got["feeds"]["history"]["restarted"] is True
     assert any(e.code == "news-history-missing" and e.severity == "error" for e in log.events)
     # Se deja para el job «archive», que lo une a la copia de data-archive sin quitarle notas.
-    assert gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode() == got["jsonl"]
     today = got["jsonl"]
-    assert today
+    assert "" != today == gzip.decompress((raw / "news" / "items.jsonl.gz").read_bytes()).decode()
 
     (site / "news" / "items.jsonl").write_text(today, encoding="utf-8")
     (site / "news" / "feeds.json").write_text(json.dumps(got["feeds"]), encoding="utf-8")

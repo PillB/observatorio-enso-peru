@@ -37,6 +37,15 @@ def lima(*args) -> datetime:
     return datetime(*args, tzinfo=LIMA)
 
 
+@pytest.fixture(autouse=True)
+def _own_certificates():
+    """``use_system_certificates`` cambia el ``ssl`` de todo el proceso: sin deshacerlo, con ``truststore`` instalado
+    fallaban las pruebas de otros archivos que miran los certificados que trae el sitio."""
+    yield
+    if truststore := sys.modules.get("truststore"):
+        truststore.extract_from_ssl()
+
+
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     """Una instalación vacía en una carpeta temporal, sin variables del equipo."""
