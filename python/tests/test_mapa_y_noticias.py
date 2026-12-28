@@ -729,3 +729,108 @@ def test_un_doble_toque_en_ver_mas_no_abre_una_noticia(site, browser, dia, notic
         # Pasado ese instante, el enlace vuelve a funcionar.
         pg.wait_for_timeout(600)
         assert pg.evaluate("(() => { const a = document.activeElement; a.addEventListener('click', (e) => { window.va = !e.defaultPrevented; e.preventDefault(); }); a.click(); return window.va; })()")
+
+
+@pytest.mark.browser
+def test_el_panel_del_departamento_nombra_sus_tres_avisos_mas_altos(site, browser, dia, noticias):  # noqa: F811
+    """Un corte mal hecho dejaba fuera justo el primero, el rojo."""
+    with abre(browser, site[0], dia, noticias, ruta="#/noticias?dep=08") as pg:
+        filas = pg.locator(".amap-side .amap-sel > ul > li")
+        expect(filas).to_have_count(3)
+        expect(filas.first.locator(".lvl").first).to_have_class(re.compile(r"\blvl-r3\b"))
+
+
+@pytest.mark.browser
+def test_la_direccion_filtra_por_peligro_y_por_tipo_y_los_controles_lo_dicen(site, browser, dia, noticias):  # noqa: F811
+    with abre(browser, site[0], dia, noticias, ruta="#/noticias?tab=peru&peligro=lluvias&tipo=radiotv", espera="#news-body .feed li") as pg:
+        expect(pg.locator("#news-haz")).to_have_value("lluvias")
+        expect(pg.locator("#news-dep")).to_have_count(1)
+        assert pg.locator(".kind-chip[data-kind]").evaluate_all("l => l.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.kind)") == ["radiotv"]
+        # Las notas con lluvias son las impares y las de radio, las que no son múltiplo de 3.
+        numeros = [int(n) for n in re.findall(r"Noticia peru (\d+)", pg.locator("#news-body .feed").inner_text())]
+        assert numeros and all(n % 2 and n % 3 for n in numeros), numeros
+    with abre(browser, site[0], dia, noticias, ruta="#/noticias?tab=mundo", espera="#news-body .feed li") as pg:
+        expect(pg.locator("#news-haz")).to_have_count(1)
+        expect(pg.locator("#news-dep")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_cada_aviso_dice_su_clase_y_cada_feed_de_donde_es(site, browser, dia, noticias):  # noqa: F811
+    with abre(browser, site[0], dia, noticias, espera="#news-body .feed li") as pg:
+        expect(pg.locator("#news-body .feed").first).to_contain_text("· pronóstico")
+        pg.locator("#feeds-status summary").click()
+        expect(pg.locator("#feeds-status tr", has_text="Gobierno Regional de Amazonas").first).to_contain_text("Amazonas ·")
+        expect(pg.locator("#feeds-status tr", has_text="Gobierno Regional de Amazonas").first).not_to_contain_text("Perú ·")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["#/noticias?dep=22", "#/noticias?tab=peru&dep=22"])
+def test_al_volver_a_la_pestana_el_aviso_que_ya_empezo_deja_de_ser_proximo(site, browser, dia, noticias, ruta):  # noqa: F811
+    """El aviso de prueba N° 90 empieza a medianoche: con la pestaña abierta de antes, al volver ya está en curso, sin
+    esperar los cinco minutos del reloj."""
+    with abre(browser, site[0], dia, noticias, ruta=ruta) as pg:
+        noventa = pg.locator(".amap-side .amap-sel li", has_text="N° 90")
+        expect(noventa).not_to_contain_text("vigente hasta")
+        pg.clock.set_system_time(AHORA + timedelta(hours=10))
+        pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        expect(noventa).to_contain_text("vigente hasta")
+
+
+#: Monta el cuadro del mapa sobre dos formas de mentira.
+CUADRO_SUELTO = """async () => {
+  const { montarCuadro } = await import('./assets/js/lib/cuadro.js');
+  const el = document.createElement('div');
+  el.innerHTML = '<button id="f1">Uno</button><button id="f2">Dos</button><div id="tip" role="tooltip" hidden style="position:fixed;z-index:999;width:200px;overflow:hidden"></div>';
+  document.body.prepend(el);
+  window.cuadro = montarCuadro(el, { caja: () => el.querySelector('#tip'), forma: (t) => (t.tagName === 'BUTTON' ? t : null),
+    texto: (f, corto) => (corto ? 'corto' : '<div style="height:600px">largo</div>') });
+}"""
+
+
+@pytest.mark.browser
+def test_el_cuadro_se_quita_solo_con_escape_vuelve_despues_de_callar_y_cabe_en_la_ventana(site, browser, dia, noticias):  # noqa: F811
+    with abre(browser, site[0], dia, noticias, tam=(683, 384)) as pg:
+        pg.evaluate(CUADRO_SUELTO)
+        tip = pg.locator("#tip")
+        pg.locator("#f1").hover()
+        expect(tip).to_have_text("corto")  # el largo no cabe en 384 px de alto
+        pg.mouse.move(600, 300)
+        pg.evaluate("window.cuadro.callado(() => document.querySelector('#f2').focus())")
+        expect(tip).to_be_hidden()
+        pg.keyboard.press("Shift+Tab")
+        expect(tip).to_be_visible()
+        pg.keyboard.press("a")
+        expect(tip).to_be_visible()
+        pg.keyboard.press("Escape")
+        expect(tip).to_be_hidden()
+
+
+#: Una lista de 30 filas, con las 20 primeras puestas.
+LISTA_SUELTA = """async () => {
+  const { ponerLista } = await import('./assets/js/lib/lista-larga.js');
+  const { html } = await import('./assets/js/lib/dom.js');
+  const el = document.createElement('div');
+  document.body.append(el);
+  const l = ponerLista(el, { items: [...Array(30).keys()], fila: (i) => html`<li>fila ${i}</li>`, nombre: ['fila', 'filas'], primeras: 20 });
+  return [l.verHasta(20)?.textContent, l.vistas()];
+}"""
+
+
+@pytest.mark.browser
+def test_pedir_la_primera_fila_que_no_se_ve_la_pone(site, browser, dia, noticias):  # noqa: F811
+    with abre(browser, site[0], dia, noticias) as pg:
+        texto, vistas = pg.evaluate(LISTA_SUELTA)
+        assert texto == "fila 20" and vistas > 20, (texto, vistas)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("vista, dato", [("distritos", "dist"), ("cuencas", "basin")])
+def test_tocar_un_distrito_o_una_cuenca_abre_su_ficha_y_tocarlo_otra_vez_la_cierra(site, browser, dia, noticias, vista, dato):  # noqa: F811
+    with abre(browser, site[0], dia, noticias, ruta=f"#/noticias?dep=20&vista={vista}", espera=f".amap-det-{vista}") as pg:
+        primero = pg.locator(f"#alert-map .rank-row[data-{dato}]").first.get_attribute(f"data-{dato}")
+        forma = pg.locator(f".amap-det-{vista} path[data-{dato}='{primero}']")
+        ficha = pg.locator("#alert-map .amap-sel-top")
+        forma.dispatch_event("click")
+        expect(ficha).to_be_visible()
+        forma.dispatch_event("click")
+        expect(ficha).to_have_count(0)
