@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
-const { run } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
+const { run, salud: lee } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
 const context = { repo: { owner: 'o', repo: 'r' } };
 
 function mundo(respuesta, issues = []) {
@@ -64,4 +64,12 @@ test('una API caída o una página que no es la API avisan', async () => {
     await m.mira();
     assert.deepEqual(m.hechos, ['abre']);
   }
+});
+
+test('un sitio que no responde es un error, no una espera sin fin', { timeout: 5000 }, async () => {
+  const mudo = (_url, { signal }) => new Promise((_, falla) => {
+    const vivo = setTimeout(() => {}, 4000);
+    signal.addEventListener('abort', () => { clearTimeout(vivo); falla(signal.reason); });
+  });
+  assert.match((await lee(mudo, 'https://t.test', 20)).error, /timeout/i);
 });

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Prueba de punta a punta del flujo «correo de confirmación» con n8n de verdad (Docker): importa el flujo con un
 # secreto de prueba y una credencial de Gmail falsa, lo publica, arranca n8n y le manda lo mismo que manda el sitio
-# (functions/_lib/boletin-subs.js): asunto y HTML en base64, con tildes. Comprueba que el secreto se exige y que
-# «Armar correo» decodifica el pedido y llega a «Enviar por Gmail» (que falla con la credencial falsa: no se manda
-# nada). Un pedido mal formado sí debe quedar en «Armar correo».
+# (functions/_lib/boletin-subs.js). Comprueba que el secreto se exige, que «Armar correo» escribe el correo con su propio
+# texto (no con el del pedido) y llega a «Enviar por Gmail» (que falla con la credencial falsa: no se manda nada). Un
+# pedido sin tipo ni clave debe quedar en «Armar correo».
 #
 #   n8n/test/e2e-confirmar.sh <imagen de n8n> <carpeta de trabajo>
 set -euo pipefail
@@ -40,15 +40,13 @@ for _ in $(seq 1 90); do
 done
 [ -n "$ready" ] || { echo "el webhook no llegó a exigir el secreto (último código: $code)"; exit 1; }
 
-# El mismo cuerpo que arma el sitio, con el código del sitio.
-node --input-type=module -e "
-import { shortMail } from '$ROOT/functions/_lib/boletin-subs.js';
-const m = shortMail({ title: 'Confirme su suscripción', lead: 'Recibimos un pedido: añádase al boletín de El Niño.', button: 'Confirmar mi suscripción', href: 'https://enso-peru.pages.dev/#/boletin?confirmar=x', note: 'Si no lo pidió, ignórelo.' });
-const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
-process.stdout.write(JSON.stringify({ to: 'prueba@example.com', enc: 'base64', subject_b64: b64('Confirme su suscripción al Boletín El Niño · Perú'), html_b64: b64(m.html) }));
-" > "$WORK/pedido.json"
+# El mismo cuerpo que manda el sitio (functions/_lib/boletin-subs.js): el flujo solo usa la dirección, el tipo y la clave.
+CLAVE=0123456789abcdef0123456789abcdefAb_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-xyz
+b64() { printf %s "$1" | base64 -w0; }
+echo "{\"to\":\"prueba@example.com\",\"tipo\":\"confirmar\",\"clave\":\"$CLAVE\",\"enc\":\"base64\",\"subject_b64\":\"$(b64 'Otro asunto')\",\"html_b64\":\"$(b64 '<p>otro texto</p>')\"}" > "$WORK/pedido.json"
 post() { curl -s -o "$WORK/$1.out" -w '%{http_code}' -X POST "$URL" -H 'content-type: application/json' ${2:+-H "X-Enso-Secret: $2"} --data-binary "@$WORK/$3"; }
-echo '{"to":"prueba@example.com","subject_b64":"<b>","html_b64":"x"}' > "$WORK/malo.json"
+# Con el secreto bueno pero sin tipo ni clave, un asunto y un HTML propios no se mandan.
+echo "{\"to\":\"prueba@example.com\",\"enc\":\"base64\",\"subject_b64\":\"$(b64 'Otro asunto')\",\"html_b64\":\"$(b64 '<p>otro texto</p>')\"}" > "$WORK/malo.json"
 
 c=$(post sin-secreto "" pedido.json); echo "sin secreto: $c"; [ "$c" = 403 ] || [ "$c" = 401 ]
 c=$(post falso "otro" pedido.json); echo "secreto falso: $c"; [ "$c" = 403 ] || [ "$c" = 401 ]
@@ -102,9 +100,9 @@ for (data,) in db.execute("SELECT d.data FROM execution_data d JOIN execution_en
     print(runs[-1])
 assert len(runs) == 2, f"se esperaban 2 ejecuciones guardadas (hay {len(runs)})"
 bueno, malo = runs
-assert bueno["asunto"] == "Confirme su suscripción al Boletín El Niño · Perú", "«Armar correo» no decodificó el pedido del sitio"
+assert bueno["asunto"] == "Confirme su suscripción al Boletín El Niño · Perú", "«Armar correo» no usó su propio asunto"
 assert "Enviar por Gmail" in bueno["nodos"], "el pedido del sitio debe llegar a «Enviar por Gmail»"
 assert malo["error"] and "inválido" in malo["error"] and malo["ultimo"] == "Armar correo", "el pedido mal formado debe quedar en «Armar correo»"
-print("✓ «Armar correo» decodifica el pedido del sitio y llega a Gmail; el mal formado se rechaza")
+print("✓ «Armar correo» escribe su propio correo y llega a Gmail; el pedido sin tipo se rechaza")
 PY
 touch "$WORK/ok"

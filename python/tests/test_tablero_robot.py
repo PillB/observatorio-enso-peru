@@ -114,12 +114,21 @@ def _paso(pasos: list[dict], texto: str) -> int:
     return next(i for i, p in enumerate(pasos) if texto in json.dumps(p))
 
 
-def test_cada_hora_fuera_del_minuto_cero_y_con_limite():
+def test_varios_turnos_por_hora_fuera_del_minuto_cero_y_con_limite():
     f = _flujo("tablero.yml")
-    minuto, hora = f[True]["schedule"][0]["cron"].split()[:2]
-    assert (minuto != "0", hora) == (True, "*/1")
+    minutos, hora = f[True]["schedule"][0]["cron"].split()[:2]
+    assert "0" not in minutos.split(",") and len(minutos.split(",")) == 4 and hora == "*"
     assert f["jobs"]["externo"]["timeout-minutes"] <= 10
     assert f["concurrency"]["cancel-in-progress"] is False
+
+
+def test_el_turno_que_sobra_no_lee_y_uno_que_falla_no_frena_el_envio():
+    trabajos = _flujo("tablero.yml")["jobs"]
+    turno, externo_ = trabajos["turno"], trabajos["externo"]
+    assert "tablero-turno.cjs" in json.dumps(turno["steps"]) and turno["outputs"]["toca"] == "${{ steps.turno.outputs.toca }}"
+    assert externo_["needs"] == "turno"
+    # con !cancelled() y != 'false', un turno que falla (sin salida) deja pasar la lectura
+    assert externo_["if"] == "${{ !cancelled() && needs.turno.outputs.toca != 'false' }}"
 
 
 def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
@@ -158,13 +167,14 @@ def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     assert "SITE_URL" in p["env"]
 
 
-def test_vigilancia_con_node():
+@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno"])
+def test_vigilancia_y_turno_con_node(cual):
     node = shutil.which("node")
     if not node:
         if os.environ.get("CI"):
             pytest.fail("la prueba de la vigilancia necesita Node")
         pytest.skip("requiere Node")
-    r = subprocess.run([node, "--test", "--test-reporter=tap", str(Path(__file__).parent / "js/tablero-vigila.test.mjs")],
+    r = subprocess.run([node, "--test", "--test-reporter=tap", str(Path(__file__).parent / f"js/{cual}.test.mjs")],
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stdout[-4000:]
     assert "# fail 0" in r.stdout

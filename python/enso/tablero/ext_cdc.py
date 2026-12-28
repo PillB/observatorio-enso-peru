@@ -66,12 +66,15 @@ def _mensajes(cuerpo: str) -> Iterator[dict]:
 
 
 class Sesion:
-    """Una sesión con la aplicación. ``fetcher`` es el cliente del observatorio: mismo nombre de agente y mismos plazos."""
+    """Una sesión con la aplicación. ``fetcher`` es el cliente del observatorio: mismo nombre de agente y mismos plazos.
 
-    def __init__(self, fetcher, reloj: Callable[[], float] = time.monotonic):
+    Otra aplicación del CDC pasa su ``pagina`` y su ``tope_s`` (``den_sala``, la sala diaria)."""
+
+    def __init__(self, fetcher, reloj: Callable[[], float] = time.monotonic, pagina: Optional[str] = None,
+                 tope_s: Optional[float] = None):
         self.fetcher, self.reloj = fetcher, reloj
-        self.base = f"{PAGINA}__sockjs__/{secrets.randbelow(1000):03d}/{secrets.token_hex(4)}"
-        self.clics, self.tope = 0, reloj() + TOPE_S
+        self.base = f"{pagina or PAGINA}__sockjs__/{secrets.randbelow(1000):03d}/{secrets.token_hex(4)}"
+        self.clics, self.tope = 0, reloj() + (tope_s or TOPE_S)
         self._post("/xhr")
         self._envia("0|o|")
 

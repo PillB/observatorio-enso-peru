@@ -12,6 +12,9 @@
 //   (GitHub puede retrasar horas o saltarse una corrida programada; la del 26 de octubre de 2026 empezó 7 h tarde),
 //   la relanza, como mucho una vez al día. Sin ella, las URL nuevas del registro quedan sin medir (robots «unknown»)
 //   y los canales no siguen a los servidores que dejan de responder.
+// * Otros flujos programados (SCHEDULED): si la última corrida falló o no hay ninguna en su plazo, abre el issue
+//   enso-fp:scheduled-<flujo>, y lo cierra cuando vuelve a salir bien. GitHub solo avisa de una corrida programada que falla
+//   a quien escribió su horario. Lo que la auditoría de deriva encuentra abre su propio issue: si está, no se abre otro.
 //
 // Las pruebas (python/tests/js/watchdog.test.mjs) le pasan un `github` de mentira.
 'use strict';
@@ -22,6 +25,14 @@ const HEARTBEAT_MAX_HOURS = 36;
 const REMIND_HOURS = 24;
 const PROBE = 'probe-sources.yml';
 const PROBE_MAX_DAYS = 8;
+// ``days``: el plazo (GitHub puede retrasar horas o saltarse una corrida); ``own``: el issue que el propio flujo abre al hallar algo.
+const SCHEDULED = {
+  'n8n.yml': { name: 'La prueba semanal de los flujos de n8n', days: 8, doc: 'docs/n8n.md' },
+  'drift-audit.yml': { name: 'La auditoría semanal de deriva', days: 8, doc: 'docs/auditoria-deriva-fuentes.md', own: 'enso-fp:drift-audit' },
+  'memoria-cosecha.yml': { name: 'La cosecha de Memoria de desastres', days: 2, doc: 'docs/memoria-desastres.md' },
+  'tablero-lento.yml': { name: 'La lectura diaria de las fuentes lentas del tablero', days: 3, doc: 'docs/tablero/externo.md' },
+  'tablero-prospectiva.yml': { name: 'La prospectiva diaria del tablero', days: 3, doc: 'docs/tablero/prospectiva.md' },
+};
 const BUSY = ['queued', 'in_progress', 'waiting', 'pending', 'requested'];
 const COLLECTORS = {
   'data-peru': { title: 'El recolector del Perú', name: 'el recolector del Perú', doc: 'docs/servidor-peru.md' },
@@ -154,13 +165,45 @@ async function checkProbe({ github, context, core, now }) {
   core.warning(`${PROBE}: sin sonda buena en ${branch} en ${PROBE_MAX_DAYS} días; se relanzó`);
 }
 
-// Revisa el sitio, los recolectores y la sonda; un error en uno no impide revisar los demás.
+// Qué le pasa a un flujo programado: '' si está bien, o la frase para el issue. ``told``: su propio issue ya cuenta esa falla.
+function scheduledTrouble(check, last, told, now) {
+  if (!last) return 'no tiene ninguna corrida terminada';
+  if (hours(now, last.created_at) > check.days * 24) return `no corre desde el ${last.created_at}`;
+  if (last.conclusion === 'success' || told) return '';
+  return `falló el ${last.created_at} (${last.html_url || 'ver la pestaña Actions'})`;
+}
+
+// ¿El propio flujo abrió o comentó su issue desde que empezó esa corrida?
+const toldBy = (open, check, last) => Boolean(check.own && last)
+  && open.some((i) => (i.body || '').includes(`<!-- ${check.own} -->`) && Date.parse(i.updated_at) >= Date.parse(last.created_at));
+
+async function checkScheduled({ github, context, core, now }) {
+  const branch = context.payload.repository?.default_branch || 'main';
+  const open = await openIssues(github, context);
+  for (const [file, check] of Object.entries(SCHEDULED)) {
+    const { data } = await github.rest.actions.listWorkflowRuns({ ...context.repo, workflow_id: file, branch, per_page: 20 });
+    // Una corrida a mano que sale bien también cuenta; una cancelada no dice nada.
+    const last = data.workflow_runs.find((r) => r.head_branch === branch && r.event !== 'pull_request'
+      && r.status === 'completed' && !['cancelled', 'skipped'].includes(r.conclusion));
+    const trouble = scheduledTrouble(check, last, toldBy(open, check, last), now);
+    core.info(`${file}: ${trouble || 'bien'}`);
+    const fp = `<!-- enso-fp:scheduled-${file} -->`;
+    const prev = open.find((i) => (i.body || '').includes(fp));
+    if (!trouble && prev) await closeIssue(github, context, prev, `${check.name} volvió a ${last.conclusion === 'success' ? 'salir bien' : 'correr'} (${last.created_at}). Se cierra automáticamente.`);
+    if (trouble && !prev) {
+      await github.rest.issues.create({ ...context.repo, title: `[datos] ${check.name} necesita revisión`, labels: [LABEL],
+        body: `${check.name} (\`${file}\`) ${trouble}. El sitio sigue publicando. Ver ${check.doc}.\n\n${fp}` });
+    }
+  }
+}
+
+// Revisa el sitio, los recolectores, la sonda y los demás flujos programados; un error en uno no impide revisar los demás.
 async function run({ github, context, core, fetch = globalThis.fetch, env = process.env, now = Date.now() }) {
   let error = null;
-  for (const check of [checkSite, checkCollectors, checkProbe]) {
+  for (const check of [checkSite, checkCollectors, checkProbe, checkScheduled]) {
     try { await check({ github, context, core, fetch, env, now }); } catch (e) { error = error || e; }
   }
   if (error) throw error;
 }
 
-module.exports = { run, checkSite, checkCollectors, checkProbe, HEARTBEAT_MAX_HOURS, PROBE_MAX_DAYS };
+module.exports = { run, checkSite, checkCollectors, checkProbe, checkScheduled, HEARTBEAT_MAX_HOURS, PROBE_MAX_DAYS, SCHEDULED };

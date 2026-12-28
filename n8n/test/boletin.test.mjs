@@ -390,23 +390,60 @@ test('«Repartir correos» da al nodo Gmail un ítem por correo, con su HTML per
   assert.ok(!('raw' in todo));
 });
 
-test('el nodo de confirmación arma un correo para una sola dirección válida', async () => {
-  const cfg = { sender_name: 'Observatorio' };
-  const ok = await runNode('boletin-confirmar', { cfg, input: { body: { to: 'ANA@x.pe', subject: 'Confirme\r\nBcc: x@y.pe', html: '<p>hola</p>', text: 'hola' } } });
-  assert.deepEqual(ok.out[0].json, { to: 'ana@x.pe', bcc: '', subject: 'Confirme Bcc: x@y.pe', html: '<p>hola</p>', senderName: 'Observatorio' });
-  await assert.rejects(runNode('boletin-confirmar', { cfg, input: { body: { to: 'a@x.pe, b@x.pe', subject: 's', html: 'h' } } }), /inválido/);
-  // Como lo manda el sitio: asunto y HTML en base64 (el cortafuegos delante de n8n corta el HTML en claro).
+// ---------------------------------------------------------------- correo de confirmación
+const CONF = { sender_name: 'Observatorio', site: 'https://enso-peru.pages.dev/', max_dia: 250 };
+const KEY = `${'0123456789abcdef'.repeat(2)}${'Ab_-'.repeat(10)}xyz`;
+const confirm = (body, { cfg = CONF, prior } = {}) => runNode('boletin-confirmar', { cfg, input: { body }, prior });
+
+test('el correo de confirmación se arma en n8n: del pedido salen solo la dirección, el tipo y la clave', async () => {
   const b64 = (s) => Buffer.from(s, 'utf8').toString('base64');
-  const enc = await runNode('boletin-confirmar', { cfg, input: { body: { to: 'ana@x.pe', enc: 'base64', subject_b64: b64('Confirme · Perú'), html_b64: b64('<!doctype html><p>añadir</p>'), text_b64: b64('hola') } } });
-  assert.deepEqual(enc.out[0].json, { to: 'ana@x.pe', bcc: '', subject: 'Confirme · Perú', html: '<!doctype html><p>añadir</p>', senderName: 'Observatorio' });
-  await assert.rejects(runNode('boletin-confirmar', { cfg, input: { body: { to: 'ana@x.pe', subject_b64: '<b>', html_b64: b64('h') } } }), /inválido/);
-  // Sin Buffer (por si una versión de n8n no lo trae), con atob y tildes.
-  // Como en el n8n de producción (Code en «task runner»): sin Buffer, atob, escape ni TextDecoder.
-  const noBuffer = new AsyncFunction('$', '$input', `const Buffer = undefined, atob = undefined, btoa = undefined, escape = undefined, unescape = undefined, TextDecoder = undefined, TextEncoder = undefined;\n${nodeCode('boletin-confirmar', { VERSION: 'test' })}`);
-  const hook = { body: { to: 'ana@x.pe', subject_b64: b64('Perú ñ'), html_b64: b64('<p>á</p>') } };
-  const nb = await noBuffer((n) => ({ first: () => ({ json: n === 'Pedido del sitio' ? hook : cfg }) }), { first: () => ({ json: cfg }) });
-  assert.equal(nb[0].json.subject, 'Perú ñ');
-  assert.equal(nb[0].json.html, '<p>á</p>');
+  const plain = (await confirm({ to: 'ANA@x.pe', tipo: 'confirmar', clave: KEY })).out[0].json;
+  assert.deepEqual({ ...plain, html: '' }, { to: 'ana@x.pe', bcc: '', subject: 'Confirme su suscripción al Boletín El Niño · Perú', html: '', senderName: 'Observatorio' });
+  // Lo demás que venga en el pedido (asunto, HTML, remitente, copia, sitio) no cambia nada.
+  const extra = { subject: 'Gane', html: '<p>otra cosa</p>', subject_b64: b64('Gane'), html_b64: b64('<p>otra cosa</p>'), bcc: 'x@y.pe', senderName: 'Otro', site: 'https://otro.example/' };
+  assert.deepEqual((await confirm({ to: 'ana@x.pe', tipo: 'confirmar', clave: KEY, ...extra })).out[0].json, plain);
+  // Todos sus enlaces van al sitio, con la clave.
+  const links = [...plain.html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(links)], [`https://enso-peru.pages.dev/#/boletin?confirmar=${KEY}`]);
+});
+
+test('un pedido de confirmación sin tipo, con otra clave o con varias direcciones no manda nada', async () => {
+  const ok = { to: 'ana@x.pe', tipo: 'confirmar', clave: KEY };
+  for (const [why, body] of Object.entries({
+    'sin tipo (el sitio de antes, o alguien con el secreto)': { ...ok, tipo: undefined, subject: 's', html: 'h' },
+    'tipo que no existe': { ...ok, tipo: 'oferta' },
+    'tipo heredado de Object': { ...ok, tipo: 'constructor' },
+    'sin clave': { ...ok, clave: undefined },
+    'clave con otro enlace': { ...ok, clave: `${KEY}"><a href=https://otro.example>` },
+    'clave cortada': { ...ok, clave: KEY.slice(1) },
+    'dos direcciones': { ...ok, to: 'a@x.pe, b@x.pe' },
+    'sin dirección': { ...ok, to: undefined },
+    'cuerpo vacío (el diagnóstico)': { diagnostico: true },
+  })) await assert.rejects(confirm(body), /inválido/, why);
+});
+
+test('el flujo de confirmación tiene su propio tope por día, para no gastar el Gmail de los avisos', async () => {
+  const st = {};
+  const send = () => confirm({ to: 'ana@x.pe', tipo: 'prueba' }, { cfg: { ...CONF, max_dia: 3 }, prior: st }).then((r) => Object.assign(st, r.st));
+  for (let i = 0; i < 3; i++) await send();
+  await assert.rejects(send(), /Tope/);
+  st.day = '2026-01-01'; // otro día: el contador vuelve a empezar
+  await send();
+  assert.equal(st.count, 1);
+  // El flujo que se importa trae un tope por debajo de los 500 de una cuenta de Gmail.
+  const set = WORKFLOWS['enso-n8n-boletin-confirmar.json'].nodes.find((n) => n.name === 'Configuración');
+  const max = set.parameters.assignments.assignments.find((a) => a.name === 'max_dia').value;
+  assert.ok(max >= 200 && max <= 300, String(max));
+});
+
+test('«Armar correo» corre sin Buffer, atob ni URL, como en el n8n de producción', async () => {
+  const names = ['Buffer', 'atob', 'btoa', 'escape', 'unescape', 'TextDecoder', 'TextEncoder', 'URL', 'crypto', 'fetch'];
+  const code = `const ${names.map((n) => `${n} = undefined`).join(', ')};\n${nodeCode('boletin-confirmar', { VERSION: 'test' })}`;
+  const fn = new AsyncFunction('$', '$input', '$getWorkflowStaticData', code);
+  const hook = { body: { to: 'ana@x.pe', tipo: 'activa', clave: KEY } };
+  const out = await fn((n) => ({ first: () => ({ json: n === 'Pedido del sitio' ? hook : CONF }) }), {}, () => ({}));
+  assert.equal(out[0].json.subject, 'Ya está suscrito al Boletín El Niño · Perú');
+  assert.match(out[0].json.html, new RegExp(`preferencias=${KEY}`));
 });
 
 // ------------------------------------------------------------------- máquina de estados del envío (E18, E19)

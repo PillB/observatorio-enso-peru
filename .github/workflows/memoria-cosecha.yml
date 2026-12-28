@@ -40,10 +40,7 @@ on:
       - '.github/workflows/memoria-cosecha.yml'
 
 permissions:
-  contents: write       # la rama del PR
-  pull-requests: write  # el PR
-  issues: write         # el aviso si Actions no puede abrir el PR
-  actions: write        # borrar las cachés viejas y lanzar ci.yml en el PR
+  contents: read
 
 concurrency:
   group: memoria-cosecha-${{ github.ref }}
@@ -55,9 +52,14 @@ jobs:
     # El máximo de Actions es 360: la descarga para a los 300 (o antes, si termina) y deja tiempo para construir,
     # abrir el PR y guardar la caché.
     timeout-minutes: 355
+    permissions:
+      contents: write       # la rama del PR
+      pull-requests: write  # el PR
+      issues: write         # el aviso si Actions no puede abrir el PR
+      actions: write        # borrar las cachés viejas y lanzar ci.yml en el PR
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -67,7 +69,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Restore the harvest
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.cache/enso-historico
           key: memoria-cosecha-${{ github.run_id }}-${{ github.run_attempt }}
@@ -153,7 +155,7 @@ jobs:
       - name: Save the harvest
         id: save
         if: always() && steps.cosecha.outputs.estado != 'hecha'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.cache/enso-historico
           key: memoria-cosecha-${{ github.run_id }}-${{ github.run_attempt }}

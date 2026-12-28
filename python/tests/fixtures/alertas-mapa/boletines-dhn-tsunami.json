@@ -1,0 +1,159 @@
+[
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#28-2026-1",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 7.6 Mw a 59 km WSW OF LAS TABLAS, PANAMA, en tierra: Boletin de información - se intensifica vigilancia",
+  "date": "2026-10-09T18:05:03Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#28-2026-1",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": null,
+  "valid": null,
+  "levelStatus": {
+   "code": "en-evaluacion",
+   "label": "En evaluación",
+   "why": "la DHN informó que intensifica la vigilancia y aún no dice si el sismo genera tsunami en el litoral peruano; el boletín siguiente lo dirá",
+   "loud": false
+  }
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#28-2026-2",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 7.6 Mw a 59 km WSW OF LAS TABLAS, PANAMA: Información - no genera tsunami en litoral peruano",
+  "date": "2026-10-09T17:56:00Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#28-2026-2",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": {
+   "rank": 0,
+   "label": "No genera tsunami",
+   "color": "verde",
+   "scale": "dhn-tsunami",
+   "scaleLabel": "DHN, boletín de sismo y tsunami",
+   "basis": "estado del boletín de la DHN"
+  },
+  "valid": null
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-1",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 8.0 Mw a 133 km SE of Petropavlovsk-Kamchatsky, Russia con latitud 52.20 y longitud 160.00: Información - no genera tsunami en litoral peruano",
+  "date": "2025-07-29T23:24:56Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-1",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": {
+   "rank": 0,
+   "label": "No genera tsunami",
+   "color": "verde",
+   "scale": "dhn-tsunami",
+   "scaleLabel": "DHN, boletín de sismo y tsunami",
+   "basis": "estado del boletín de la DHN"
+  },
+  "valid": null
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-2",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 8.0 Mw a 133 km SE of Petropavlovsk-Kamchatsky, Russia con latitud 52.20 y longitud 160.00: Información - se intensifica vigilancia",
+  "date": "2025-07-29T23:24:56Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-2",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": null,
+  "valid": null,
+  "levelStatus": {
+   "code": "en-evaluacion",
+   "label": "En evaluación",
+   "why": "la DHN informó que intensifica la vigilancia y aún no dice si el sismo genera tsunami en el litoral peruano; el boletín siguiente lo dirá",
+   "loud": false
+  }
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-3",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 8.7 Mw a 133 km SE of Petropavlovsk-Kamchatsky, Russia con latitud 52.20 y longitud 160.00: Información - se intensifica vigilancia",
+  "date": "2025-07-29T23:24:56Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-3",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": null,
+  "valid": null,
+  "levelStatus": {
+   "code": "en-evaluacion",
+   "label": "En evaluación",
+   "why": "la DHN informó que intensifica la vigilancia y aún no dice si el sismo genera tsunami en el litoral peruano; el boletín siguiente lo dirá",
+   "loud": false
+  }
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-4",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 8.7 Mw a 133 km SE of Petropavlovsk-Kamchatsky, Russia con latitud 52.20 y longitud 160.00: Genera alerta de tsunami en el litoral peruano",
+  "date": "2025-07-29T23:24:56Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-4",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": {
+   "rank": 2,
+   "label": "Alerta de tsunami",
+   "color": "naranja",
+   "scale": "dhn-tsunami",
+   "scaleLabel": "DHN, boletín de sismo y tsunami",
+   "basis": "estado del boletín de la DHN"
+  },
+  "valid": null
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-5",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "BOLETÍN DE SISMO TSUNAMI N° 31-2025-5",
+  "date": "2025-07-30T06:00:00+00:00",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-5",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": {
+   "rank": 2,
+   "label": "Alerta de tsunami",
+   "color": "naranja",
+   "scale": "dhn-tsunami",
+   "scaleLabel": "DHN, boletín de sismo y tsunami",
+   "basis": "estado del boletín de la DHN"
+  },
+  "valid": null
+ },
+ {
+  "id": "alert-https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-6",
+  "institution": "DHN",
+  "kind": "reporte",
+  "title": "Sismo de magnitud 8.8 Mw a 133 km SE of Petropavlovsk-Kamchatsky, Russia con latitud 52.20 y longitud 160.00: Cancelación de alerta de tsunami en el litoral peruano",
+  "date": "2025-07-29T23:24:56Z",
+  "url": "https://www.dhn.mil.pe/portal/boletin-sismo-tsunami#31-2025-6",
+  "hazards": [
+   "sismo"
+  ],
+  "severity": {
+   "rank": 0,
+   "label": "Cancelación de la alerta de tsunami",
+   "color": "verde",
+   "scale": "dhn-tsunami",
+   "scaleLabel": "DHN, boletín de sismo y tsunami",
+   "basis": "estado del boletín de la DHN"
+  },
+  "valid": null
+ }
+]

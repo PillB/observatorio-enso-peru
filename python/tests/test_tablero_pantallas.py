@@ -22,6 +22,8 @@ from pathlib import Path
 import pytest
 from test_geo_console import _need_node
 
+expect = pytest.importorskip("playwright.sync_api").expect
+
 ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).parent / "js"
 CONTRATO = ROOT / "docs" / "tablero" / "contrato"
@@ -272,7 +274,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
     titulos = {}
     for enlace in panel.locator(".tb-sub a").all_inner_texts():
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
-        page.wait_for_function("t => document.querySelector('.tb-sub [aria-current]').textContent === t", arg=enlace)
+        expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
     assert len(titulos) == 18 and len(set(titulos.values())) == 18
     assert titulos["Agencias"] == "Agencias que atienden"

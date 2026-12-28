@@ -455,6 +455,9 @@ la corrida: una copia o la lectura de otra corrida nunca salen como «Respondió
 | ECMWF, `…-enfo-ep` | Probabilidad de pasar de 20, 50 y 100 mm en 24 h, de 07:00 a 07:00 de Lima, 14 días | Dos corridas al día | [prospectiva](tablero/prospectiva.md) |
 | SENAMHI, SONICS | Centros de salud y km de vía nacional junto a ríos con crecida prevista, 7 días | Una vez al día | Escala 1 a 3; 3 es rojo |
 | SENAMHI, SILVIA | Cuencas con peligro de movimientos en masa, 3 días | Una vez al día | Escala 1 a 4; 1 es normal |
+| CDC Perú, sala situacional diaria | Casos de dengue por distrito probable de infección y semana de este año | Dos veces al día | [dengue](tablero/dengue.md) |
+| CDC Perú, Observatorio de Clima y Salud | Casos de dengue por distrito y semana desde 2018, y temperatura habitual (ERA5-Land) | Una vez al año, para ajustar el modelo, y en enero, para cerrar el año anterior | Una sesión como la de su página, un libro por departamento |
+| INEI, Censos Nacionales 2025 (REDATAM) | Población, viviendas y servicio de agua por distrito | Al ajustar el modelo, una vez al año | Cuatro consultas públicas |
 
 ## Fuentes evaluadas y no usadas
 

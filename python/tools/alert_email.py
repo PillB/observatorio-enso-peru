@@ -1,7 +1,7 @@
 """Avisa por correo, a las direcciones configuradas, de las incidencias que se abrieron o cerraron en esta corrida.
 
 Los issues de incidencias (etiqueta ``incidente-datos``) ya le llegan por correo a quien sigue el repositorio en
-GitHub. Este aviso es para otras personas: las direcciones de la variable del repositorio ``ALERT_EMAILS``
+GitHub. Este aviso es para otras personas: las direcciones del secreto del repositorio ``ALERT_EMAILS``
 (separadas por comas, punto y coma o espacios), sin cuenta de GitHub.
 
 Se manda un solo correo por corrida, y solo si algo cambió desde ``--since`` (el inicio del job):
@@ -107,7 +107,7 @@ def compose(ch: dict, repo: str, run_url: str) -> Optional[tuple[str, str]]:
     if run_url:
         lines += [f"Corrida: {run_url}", ""]
     lines.append("Este correo lo envía la actualización automática del observatorio. Las direcciones se configuran en "
-                 "la variable ALERT_EMAILS del repositorio (Settings → Secrets and variables → Actions → Variables).")
+                 "el secreto ALERT_EMAILS del repositorio (Settings → Secrets and variables → Actions).")
     return subject, "\n".join(lines)
 
 
@@ -150,6 +150,18 @@ def fetch_issues(repo: str, token: str, since: str) -> list[dict]:
             page += 1
 
 
+def _hide(addresses: list[str], env: dict) -> None:
+    """GitHub tapa un secreto cuando sale entero: cada dirección de la lista se tapa aparte."""
+    if env.get("GITHUB_ACTIONS"):
+        for address in addresses:
+            print(f"::add-mask::{address}", flush=True)
+
+
+def _cause(e: Exception) -> str:
+    code = getattr(e, "smtp_code", None) or getattr(e, "errno", None)
+    return type(e).__name__ + (f" ({code})" if code else "")
+
+
 def main(argv=None, env=None) -> int:
     env = dict(os.environ) if env is None else env
     ap = argparse.ArgumentParser()
@@ -158,6 +170,7 @@ def main(argv=None, env=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="muestra el correo sin enviarlo")
     a = ap.parse_args(argv)
     to = recipients(env.get("ALERT_EMAILS"))
+    _hide(to, env)
     if not to:
         print("ALERT_EMAILS vacía: no se envía correo.")
         return 0
@@ -182,7 +195,8 @@ def main(argv=None, env=None) -> int:
     try:
         send(*mail, to, env)
     except (OSError, smtplib.SMTPException) as e:
-        print(f"::warning::No se pudo enviar el correo de alertas a {len(to)} direcciones: {type(e).__name__}: {e}")
+        # Solo el tipo y el código: el texto del error puede traer una dirección.
+        print(f"::warning::No se pudo enviar el correo de alertas a {len(to)} direcciones: {_cause(e)}")
         return 0
     print(f"Correo enviado a {len(to)} direcciones: {mail[0]}")
     return 0

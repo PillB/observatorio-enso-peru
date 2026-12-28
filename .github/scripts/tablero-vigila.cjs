@@ -2,7 +2,7 @@
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
 // corrida. Con más de MAX_HORAS abre el issue enso-fp:tablero-callado; lo cierra cuando vuelve a llegar uno. Lo corren
-// tablero.yml al final de cada hora (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
+// tablero.yml al final de cada envío (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
 // Un tablero sin configurar no se vigila.
 //
 // Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
@@ -12,10 +12,15 @@ const LABEL = 'incidente-datos';
 const MARCA = '<!-- enso-fp:tablero-callado -->';
 const MAX_HORAS = 3;
 
+/** Un sitio que acepta la conexión y no responde cuenta como error, no como espera sin fin. */
+const LIMITE_MS = 20_000;
+
 /** {configurado, horas} o {error}. */
-async function salud(fetch, sitio) {
+async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
-    const r = await fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/salud`, { headers: { 'Cache-Control': 'no-cache' } });
+    const r = await fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/salud`, {
+      headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
+    });
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
@@ -55,4 +60,4 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   if (!porque && previo) await cerrar(github, context, previo);
 }
 
-module.exports = { run, MAX_HORAS };
+module.exports = { run, salud, MAX_HORAS };
