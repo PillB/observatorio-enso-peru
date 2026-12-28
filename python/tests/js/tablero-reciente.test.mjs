@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { afuera, alertasRojas, delGrupo, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
+import { lugarDe } from '../../../public/assets/js/tablero/cinta.js';
 import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
 
 const AHORA = Date.parse('2026-12-25T23:00:00Z');
@@ -300,4 +301,15 @@ test('dos emergencias a la vez se nombran las dos, en la fila y en la cinta', ()
   const d = docs(...GAS, ...glp), dice = /gas natural \(Arequipa y Tacna\); GLP \(.+ y 1 más\)/;
   assert.match(fila(d, 'combustible').texto, dice);
   assert.match(alertasRojas(afuera(d, AHORA)).find((x) => x.tema === 'combustible').texto, dice);
+});
+
+test('el foco de la cinta sigue a su alerta, o a la única de su tema y origen; entre varias no adivina', () => {
+  const corte = (texto, emisor = 'SUNASS') => ({ tema: 'agua', titulo: 'Agua', tipoOrigen: 'propio', emisor, texto, hora: '2026-12-25T20:00:00Z' });
+  const [a, b, c] = ['a', 'b', 'c'].map((t) => corte(t)), otro = corte('a', 'MTC');
+  assert.equal(lugarDe(b, [a, b, c], [c, b, a]), 1, 'la misma, aunque haya varias y cambie el orden');
+  assert.equal(lugarDe(a, [a, otro], [otro, b]), 1, 'la única de su emisor, con otro texto');
+  assert.equal(lugarDe(b, [a, b, c], [a, c]), -1, 'terminó y quedan varias');
+  assert.equal(lugarDe(b, [a, b], [a]), -1, 'terminó y queda una, que ya estaba');
+  assert.equal(lugarDe(a, [a], [b, c]), -1, 'era la única y ahora hay varias');
+  assert.equal(lugarDe(a, [a], [otro]), -1, 'ya no está');
 });

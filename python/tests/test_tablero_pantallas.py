@@ -626,6 +626,33 @@ def test_si_la_lista_cambia_de_orden_el_foco_sigue_en_la_misma_alerta(abre):
 
 
 @pytest.mark.browser
+def test_el_foco_no_pasa_a_otro_corte_cuando_el_enfocado_termina(abre):
+    docs = _lleno()
+    cortes = [i for i in docs["externo"]["indicadores"] if i["id"].startswith("corte-imprevisto:")][:3]
+    for n, corte in enumerate(cortes):
+        corte["nombre"] = f"Tipo: imprevista. Corte número {n}"
+    page, api = abre(docs)
+    page.locator(".tb-cinta ul").first.locator("button", has_text="Corte número 1").focus()
+    api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if i["id"] != cortes[1]["id"]]
+    page.clock.run_for(61_000)
+    expect(page.locator(".tb-cinta ul").first.locator("button", has_text="Corte número 1")).to_have_count(0)
+    assert page.locator(".tb-cinta ul").first.locator("button", has_text="Corte número").count() == 2
+    expect(page.locator("[data-detiene]")).to_be_focused()
+
+
+@pytest.mark.browser
+def test_el_foco_sigue_en_la_unica_alerta_de_su_tema_aunque_cambie_su_texto(abre):
+    page, api = abre(_lleno())
+    enfocada = page.locator(".tb-cinta ul").first.locator("[data-alerta=rios]")
+    enfocada.focus()
+    dice = enfocada.inner_text()
+    api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] != "rios" or i["ambito"]["nombre"] != "Piura"]
+    page.clock.run_for(61_000)
+    expect(enfocada).not_to_have_text(dice)
+    expect(enfocada).to_be_focused()
+
+
+@pytest.mark.browser
 def test_cada_alerta_de_la_cinta_dice_su_origen(abre):
     page, _ = abre(_lleno())
     textos = page.locator(".tb-cinta ul").first.locator("button").all_inner_texts()
