@@ -980,17 +980,8 @@ def test_history_backup_is_fetched_every_run():
     main = "github.ref == 'refs/heads/main'"
     assert main in steps[restore]["if"] and main in steps[save]["if"] and main in pipeline["env"]["READER_STATE"]
     assert '${READER_STATE:+--reader-state "$READER_STATE"}' in pipeline["run"]
-    # Si falla el archivo, se abre la incidencia de corrida fallida (el sitio pudo quedar por delante de la copia).
-    inc = wf["jobs"]["incidents"]
-    assert "archive" in inc["needs"]
-    opener = next(st for st in inc["steps"] if st.get("name") == "Open an issue when the run itself failed")
-    # «cancelled» también: así termina un job que pasa su límite de tiempo.
-    assert "needs.archive.result" in opener["if"] and '["failure","cancelled"]' in opener["if"]
     # Solo en main (también al fusionar): la copia del histórico vuelve al sitio publicado.
     assert wf["jobs"]["archive"]["if"] == "success() && github.ref == 'refs/heads/main'"
-    # Aunque falle la sincronización de incidencias, la falla de la corrida se avisa (y se cierra).
-    for name in ("Open an issue when the run itself failed", "Close the run-failure issue after a good run"):
-        assert next(st for st in inc["steps"] if st.get("name") == name)["if"].startswith("always() && ")
     # El pipeline tiene su propio límite, por debajo del del job: si se pasa, el estado de los feeds «reader» se
     # guarda igual. Las subidas auxiliares no detienen el despliegue.
     assert pipeline["timeout-minutes"] <= wf["jobs"]["build"]["timeout-minutes"] - 10
@@ -1009,12 +1000,12 @@ def test_the_publishing_run_checks_only_what_it_installs_and_reports_every_failu
     contenedor, que la cortaba."""
     import yaml
 
-    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
-    run = next(s for s in wf["jobs"]["build"]["steps"] if s.get("name") == "Browser checks against the built site")["run"]
-    # La imagen de Playwright trae los tres motores; la publicación solo corre Chromium.
+    wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "despues-de-publicar.yml").read_text(encoding="utf-8"))
+    run = next(s for s in wf["jobs"]["pruebas"]["steps"] if s.get("name") == "Browser checks against the published site")["run"]
+    # La imagen de Playwright trae los tres motores; sobre lo publicado solo corre Chromium.
     for engine in ("webkit", "firefox"):
         assert f"not {engine}" in run, engine
-    assert "event_name" not in wf["jobs"]["incidents"]["if"]
+    assert "event" not in wf["jobs"]["incidencias"]["if"].replace("github.event.workflow_run.head_", "")
     for path in (obs.REPO / "n8n" / "test" / "e2e.sh", obs.REPO / ".github" / "workflows" / "n8n.yml"):
         lines = [line for line in path.read_text(encoding="utf-8").splitlines() if "--rawOutput" in line]
         assert lines and all("--rawOutput > /w/" in line for line in lines), path.name
@@ -1029,20 +1020,32 @@ def test_only_main_deploys_and_touches_the_incident_issues():
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
     main = "github.ref == 'refs/heads/main'"
     assert wf["jobs"]["deploy"]["if"] == main
-    inc = wf["jobs"]["incidents"]
-    steps = {st.get("name"): st for st in inc["steps"]}
-    for name in ("Sync incidents with issues", "Open an issue when the run itself failed",
-                 "Close the run-failure issue after a good run", "Email the configured addresses"):
-        assert main in steps[name]["if"], name
-    plan = steps["Show what the incident sync would do (branches other than main)"]
-    assert plan["if"] == "github.ref != 'refs/heads/main'" and plan["continue-on-error"] is True
-    assert "python -m tools.sync_issues" in plan["run"] and "--dry-run" in plan["run"]
-    assert "--dry-run" not in steps["Sync incidents with issues"]["run"]
-    # El correo sigue al final, después de cerrar el issue de la corrida fallida.
-    assert inc["steps"][-1]["name"] == "Email the configured addresses"
+    plan = wf["jobs"]["incidents-plan"]
+    assert "github.ref != 'refs/heads/main'" in plan["if"] and plan["permissions"]["issues"] == "read"
+    paso = plan["steps"][-1]
+    assert "python -m tools.sync_issues" in paso["run"] and "--dry-run" in paso["run"] and paso["continue-on-error"] is True
     # Los disparos de producción siguen corriendo en main: programado, push a main y el pedido de los recolectores.
     on = wf[True] if True in wf else wf["on"]
     assert on["push"]["branches"] == ["main"] and "schedule" in on and "repository_dispatch" in on
+
+
+def test_the_incident_issues_are_written_after_a_run_of_main():
+    import yaml
+
+    despues = yaml.safe_load((obs.REPO / ".github" / "workflows" / "despues-de-publicar.yml").read_text(encoding="utf-8"))
+    assert despues[True]["workflow_run"] == {"workflows": ["observatory"], "types": ["completed"], "branches": ["main"]}
+    corrida, inc = despues["jobs"]["corrida"], despues["jobs"]["incidencias"]
+    assert corrida["if"] == ("github.event.workflow_run.head_branch == 'main' && "
+                             "github.event.workflow_run.head_repository.full_name == github.repository")
+    # Los demás dependen de ese trabajo: una corrida de otra rama o de una copia del repositorio se los salta a todos.
+    assert {n: j.get("needs") for n, j in despues["jobs"].items()} == {
+        "corrida": None, "incidencias": "corrida", "pruebas": "corrida", "aviso": "pruebas"}
+    steps = {st.get("name"): st for st in inc["steps"]}
+    assert "--dry-run" not in steps["Sync incidents with issues"]["run"]
+    # Aunque falle la sincronización de incidencias, la falla de la corrida se avisa; salvo que ya terminara otra más nueva.
+    assert steps["Open or close the run-failure issue"]["if"] == "always() && steps.turno.outputs.vale != 'no'"
+    # El correo sigue al final, después de cerrar el issue de la corrida fallida.
+    assert inc["steps"][-1]["name"] == "Email the configured addresses"
 
 
 def test_the_weekly_probe_rebuilds_the_n8n_flows_with_the_registry():
@@ -1069,9 +1072,9 @@ def _copy_n8n(seed):
     """Lo que ``n8n/build.mjs`` lee y escribe."""
     import shutil
 
-    for d in ("lib", "nodes", "dist", "cortes-luz"):
+    for d in ("lib", "nodes", "dist", "cortes-luz", "probar-fuentes"):
         shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    for f in ("build.mjs", "cortes-luz.mjs"):
+    for f in ("build.mjs", "cortes-luz.mjs", "probar-fuentes.mjs"):
         shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
 
 
@@ -1937,9 +1940,10 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     """RCA de la corrida 47033467026 (docs/rca-build-47033467026.md): el PR #153 pasó sus pruebas de navegador en la
     imagen de Playwright y la publicación las repitió en el runner de Ubuntu, con otra letra del sistema; tres pruebas
     de diseño detuvieron la publicación tres días. Los dos flujos llaman al mismo guion, ninguno instala navegadores
-    por su cuenta, y el guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
+    por su cuenta (la prueba siguiente mira el guion)."""
     base = "-m browser --site-dir=../public"
-    assert _args_navegador("observatory.yml") == base
+    assert _args_navegador("observatory.yml") == '-m "nucleo and browser" --site-dir=../public'
+    assert _args_navegador("despues-de-publicar.yml") == f"{base} --junitxml=test-results/navegador.xml"
     # El PR parte la suite en dos trabajos (recorridos y accesibilidad) y pide diagnóstico por prueba: lo que agrega
     # solo elige pruebas o informa, nunca cambia el entorno (ni navegadores, ni imagen, ni letras).
     pr = _args_navegador("ci.yml")
@@ -1947,6 +1951,10 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
     extra = [t for t in pr[len(base):].split() if t != "\\"]
     assert set(extra) <= {"-vv", "--durations=30", "-o", "faulthandler_timeout=120",
                           "--junitxml=test-results/browser.xml", '"${selection[@]}"'}, extra
+
+
+def test_the_browser_script_brings_the_wide_letter():
+    """El guion asegura la letra ancha que necesitan las pruebas de tests/test_letras_anchas.py."""
     guion = obs.REPO / GUION_NAVEGADOR
     texto = guion.read_text(encoding="utf-8")
     assert "mcr.microsoft.com/playwright/python:v$pw-noble" in texto and "fonts-dejavu-core" in texto
@@ -1955,8 +1963,8 @@ def test_the_pr_and_the_publishing_run_check_the_browser_in_the_same_environment
 
 
 def test_the_browser_checks_run_in_parallel():
-    """En serie, este paso usaba 34 de los 40 minutos que le da observatory.yml (24-12-2026): unas pocas pruebas más y
-    la publicación se habría cortado. Va en el guion compartido para que el PR y la publicación corran igual."""
+    """En serie, la suite usaba 34 de los 40 minutos que tenía en la publicación (24-12-2026): unas pocas pruebas más y se
+    habría cortado. Va en el guion compartido para que el PR y lo publicado corran igual."""
     guion = (obs.REPO / GUION_NAVEGADOR).read_text(encoding="utf-8")
     assert "pytest -q -n auto --dist worksteal $args" in guion
     assert "pytest-xdist==" in (obs.REPO / "python" / "requirements-dev.txt").read_text(encoding="utf-8")
@@ -1964,7 +1972,7 @@ def test_the_browser_checks_run_in_parallel():
 
 def test_the_offline_suite_runs_in_parallel_everywhere():
     """En serie tardaba 8,5 min en cada PR, en cada publicación y en la sonda semanal; con los 4 núcleos, unos 3."""
-    commands = [r for name in ("ci.yml", "observatory.yml") for r in _corridas(name) if '-m "not browser' in r]
+    commands = [r for name in ("ci.yml", "despues-de-publicar.yml") for r in _corridas(name) if '-m "not browser' in r]
     commands += [line for line in (obs.REPO / ".github" / "scripts" / "registry-gate.sh").read_text(encoding="utf-8").splitlines()
                  if '-m "not browser' in line]
     assert len(commands) == 3

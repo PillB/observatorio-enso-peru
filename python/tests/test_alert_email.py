@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tools import alert_email as A
+from tools import alert_email as A, aviso_pruebas
 
 SINCE = "2026-10-22T06:00:00Z"
 
@@ -32,6 +32,14 @@ def test_only_changes_in_this_run_are_mailed():
     assert [i["number"] for i in ch["new"]] == [40]
     assert [i["number"] for i in ch["resolved"]] == [31]
     assert [i["number"] for i in ch["again"]] == [5]  # una incidencia común que sigue igual no se repite
+
+
+def test_the_issue_of_the_checks_after_publishing_is_not_mailed():
+    """Lo escribe otro trabajo a la misma hora (docs/operaciones.md): es para quien corrige el código, no para quien vigila avisos."""
+    suyo = [_issue(n, "[pruebas] El sitio se actualizó, pero hay pruebas que fallan", creado, body=f"Dos.\n\n{aviso_pruebas.FP}", **mas)
+            for n, creado, mas in ((41, "2026-10-22T06:05:00Z", {}),
+                                   (42, "2026-10-20T06:05:00Z", {"state": "closed", "closed": "2026-10-22T06:07:00Z"}))]
+    assert A.changes([*suyo, NEW], SINCE) == {"new": [NEW], "resolved": [], "again": []}
 
 
 def test_compose_names_each_issue_with_its_detail_and_link():

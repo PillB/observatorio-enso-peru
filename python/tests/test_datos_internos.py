@@ -42,6 +42,7 @@ def _fugas(contenido: bytes) -> int:
     return sum(doc.get("demo") is not True for doc in _documentos(valor))
 
 
+@pytest.mark.nucleo
 def test_no_hay_datos_internos_en_los_archivos_que_sigue_git():
     salida = subprocess.run(["git", "ls-files", "-z", "--", "*.json"], cwd=REPO, capture_output=True, check=True)
     archivos = [REPO / nombre for nombre in salida.stdout.decode("utf-8").split("\0") if nombre]
