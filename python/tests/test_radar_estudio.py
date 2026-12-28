@@ -2,6 +2,7 @@
 que sí cuando el radar sabe algo, que no cuando no sabe nada y «no concluye» con pocos días."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -218,6 +219,7 @@ def test_si_el_mapa_no_cae_donde_debe_no_se_juzga():
 def test_lee_las_imagenes_del_archivo_sueltas_y_empacadas(tmp_path, monkeypatch):
     mentira.achica(monkeypatch)
     monkeypatch.setitem(rm.SITIOS, "PIU", rm.Sitio(-5.1671, -80.6892, 24, 14, 10, (10, 200)))
+    monkeypatch.setattr(re_, "ProcessPoolExecutor", ThreadPoolExecutor)  # en macOS un proceso nuevo no hereda el radar achicado
     rm._donde_cae.cache_clear()
     a = radar_archivo.Archivo(tmp_path)
     r = plan.RADARES["PIU"]

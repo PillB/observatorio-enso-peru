@@ -421,16 +421,17 @@ def test_lo_leido_con_el_reloj_adelantado_se_lee_otra_vez(archivo, relecturas):
 
 # --- Que llegue al disco de verdad, y en qué orden ----------------------------------------------------------------------------
 
-@pytest.fixture
-def pasos(monkeypatch):
-    """Lo que se hizo con los archivos, en orden: ``guarda``, ``nombra`` o ``borra`` y el nombre."""
+@pytest.fixture(params=["macOS", "los demás"])
+def pasos(monkeypatch, request):
+    """Lo que se hizo con los archivos, en orden: ``guarda``, ``nombra`` o ``borra`` y el nombre. Los dos caminos se prueban en cualquier sistema."""
     hechos, sincroniza, nombra, borra = [], os.fsync, os.replace, Path.unlink
 
-    def fsync(f):
+    def fsync(f, *_):
         carpeta = stat.S_ISDIR(os.fstat(f).st_mode)
         hechos.append("guarda " + ("la carpeta" if carpeta else "el archivo"))
         sincroniza(f)
     monkeypatch.setattr(os, "fsync", fsync)
+    monkeypatch.setattr(disco, "fcntl", types.SimpleNamespace(F_FULLFSYNC=51, fcntl=fsync) if request.param == "macOS" else types.SimpleNamespace())
     monkeypatch.setattr(os, "replace", lambda a, b: hechos.append(f"nombra {Path(b).name}") or nombra(a, b))
     monkeypatch.setattr(Path, "unlink", lambda p, **k: hechos.append(f"borra {p.name}") if p.exists() else None or borra(p, **k))
     return hechos
