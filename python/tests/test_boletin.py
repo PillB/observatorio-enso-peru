@@ -691,6 +691,7 @@ def test_the_site_and_the_bulletin_agree_on_what_has_no_level():
     ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20")], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Piura · Tumbes naranja"),
     ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20"), _no_place(3)],
      "0 en rojo, 1 en naranja, un aviso de nivel desconocido en Piura y un aviso rojo sin departamento legible · Tumbes naranja"),
+    ([_read("senamhi-telegram", num=7, rank=2), _unread()], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Tumbes · Tumbes naranja"),
     # Tumbes ya está en rojo: ese nivel no puede subirlo.
     ([_read("senamhi-telegram", num=7), _unread()], "1 en rojo, 0 en naranja · Tumbes rojo")])
 def test_the_subject_names_where_the_level_is_not_known(rows, said):
@@ -704,11 +705,14 @@ def test_a_cancelled_warning_whose_level_was_not_read_leaves_the_subject_calm():
     assert [e["phase"] for e in doc["events"]] == ["cancelado"] and doc["email"]["subject"].endswith(f": {B.CALM}")
 
 
-def test_a_level_that_the_maps_give_place_by_place_is_known():
+@pytest.mark.parametrize("label,levels,said", [
+    ("Varios niveles, hasta amarillo", ("1", "1"), B.CALM), ("Varios niveles", ("1", "1"), B.CALM),
+    ("Varios niveles, hasta naranja", ("1", "1", "2"), "1 llega a naranja en los próximos días")])
+def test_a_level_that_the_maps_give_place_by_place_is_known(label, levels, said):
     """Un boletín del COEN con mapas (``senamhi_idesep``) dice el nivel de cada departamento: hoy, amarillo en Tumbes."""
-    row = _with_days(_unread(code="multinivel"), "1", "1")
-    row["levelStatus"]["label"] = "Varios niveles, hasta amarillo"
-    assert _edition(None, row)["email"]["subject"].endswith(f": {B.CALM}")
+    row = _with_days(_unread(code="multinivel"), *levels)
+    row["levelStatus"]["label"] = label
+    assert _edition(None, row)["email"]["subject"].endswith(f": {said}")
 
 
 def test_a_day_without_warnings_names_the_departments_in_calm():
