@@ -478,8 +478,9 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   Desde el kit 5, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
   (grupo `minsa-defunciones`). Son 690 MB, porque el Minsa los manda en un ZIP sin comprimir: se cuentan
   mientras bajan, sin guardarlos en la memoria ni en el disco, con un plazo de 10 minutos y un tope de
-  2 GB. Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), la descarga
-  se cierra al empezar y vale esa cuenta, hasta 72 horas. A la rama suben unos 25 kB, 6 comprimidos.
+  2 GB: hacen falta unos 10 Mbit/s sostenidos. Si la descarga se corta, empieza de nuevo dentro del mismo
+  plazo. Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), se cierra
+  al empezar y vale esa cuenta, hasta 72 horas, salvo que el programa que cuenta sea otro. A la rama suben unos 25 kB, 6 comprimidos.
   El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 5):
   el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
   su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.

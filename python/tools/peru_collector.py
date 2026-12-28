@@ -53,7 +53,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from enso import sinadef  # noqa: E402
+from enso import sinadef, zip_corrido  # noqa: E402
 from enso.feeds import FormatChanged, peru  # noqa: E402
 from enso.fetch import UA, Relay, ssl_context  # noqa: E402
 from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_wpdm,  # noqa: E402
@@ -547,7 +547,7 @@ def coen_held(entries: list[dict], now: datetime | None = None) -> set[str]:
 
 def _sinadef_entry(entries: list[dict], now: datetime) -> dict | None:
     for e in entries:
-        if e.get("url") == sinadef.TOTALES and e.get("file") and e.get("last_modified"):
+        if e.get("url") == sinadef.TOTALES and e.get("file") and e.get("last_modified") and e.get("counter") == CONTADOR:
             age = _hours_since(e.get("counted_at"), now)
             return e if age is not None and age < CARRY_HOURS else None
     return None
@@ -561,11 +561,12 @@ def sinadef_held(entries: list[dict], token: str, now: datetime | None = None) -
         return {}
     try:
         body = _published(token, e["file"]).content
-        same = hashlib.sha256(body).hexdigest() == e.get("sha256") and json.loads(body).get("esquema") == sinadef.ESQUEMA
-    except (httpx.HTTPError, ValueError) as exc:
+    except httpx.HTTPError as exc:
         log(f"AVISO no se leyó la cuenta publicada del SINADEF ({type(exc).__name__}): se baja el archivo entero")
         return {}
-    return {"body": body, "last_modified": e["last_modified"], "counted_at": e["counted_at"]} if same else {}
+    if hashlib.sha256(body).hexdigest() != e.get("sha256"):
+        return {}
+    return {"body": body, "last_modified": e["last_modified"], "counted_at": e["counted_at"]}
 
 
 def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], held: set[str] = frozenset()) -> list[dict]:
@@ -585,6 +586,20 @@ def coen_documents(client: httpx.Client | Session, fetched: dict[str, dict], hel
     return out
 
 
+def _contador() -> str:
+    """Con qué programa se hizo una cuenta. Si cambia, la que ya está publicada no vale, aunque el archivo sea el mismo."""
+    return hashlib.sha256(b"".join(Path(m.__file__).read_bytes() for m in (sinadef, zip_corrido))).hexdigest()[:16]
+
+
+CONTADOR = _contador()
+
+
+def _se_corto(r: httpx.Response) -> Iterator[bytes]:
+    """Va después de lo último que llegó: solo se llega aquí si al ZIP le falta una parte, y ``fetch`` lo pide otra vez."""
+    raise httpx.RemoteProtocolError("la descarga se cortó antes de terminar", request=r.request)
+    yield
+
+
 class _Contador:
     """El cliente de siempre, para el archivo del SINADEF: cuenta las muertes mientras baja (``hecho``) y devuelve solo el principio
     de la respuesta, que basta para saber si es un ZIP o una página de error. El archivo pesa 690 MB. ``timeout`` vale por lectura:
@@ -594,26 +609,28 @@ class _Contador:
         self.client, self.left, self.before, self.hecho = client, left, before, {}
 
     def _partes(self, r: httpx.Response) -> Iterator[bytes]:
-        for parte in r.iter_bytes():
+        for parte in r.iter_raw():
+            self.hecho["downloaded"] = r.num_bytes_downloaded
             if self.left() < 0:
-                raise httpx.ReadTimeout("la descarga pasó su plazo", request=r.request)
+                raise sinadef.NoSeCuenta(f"se acabó el plazo con {r.num_bytes_downloaded // 1_000_000} MB bajados")
             if r.num_bytes_downloaded > sinadef.MAX_BYTES:
                 raise sinadef.NoSeCuenta(f"la descarga pasa de {sinadef.MAX_BYTES // 1_000_000} MB")
             yield parte
 
-    def get(self, url: str, **kw) -> httpx.Response:
-        with self.client.stream("GET", url, **kw) as r:
+    def get(self, url: str, headers: dict | None = None, **kw) -> httpx.Response:
+        # Sin comprimir: descomprimido por ``httpx``, un pedazo chico puede volverse enorme antes de que se mire el plazo.
+        with self.client.stream("GET", url, headers={**(headers or {}), "Accept-Encoding": "identity"}, **kw) as r:
+            self.hecho = {"status": r.status_code}
             partes, inicio = self._partes(r), b""
             while len(inicio) < 65_536 and (parte := next(partes, b"")):
                 inicio += parte
             if r.status_code == 200 and detect(inicio) == "zip":
-                self.hecho = {"status": 200, "last_modified": r.headers.get("last-modified", "")}
-                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes)))
-                self.hecho["downloaded"] = r.num_bytes_downloaded
+                self.hecho["last_modified"] = r.headers.get("last-modified", "")
+                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes, _se_corto(r))))
                 inicio = inicio[:4]  # la firma: lo demás ya son líneas de personas
-            headers = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
-                                                                            b"transfer-encoding")]
-        return httpx.Response(r.status_code, headers=headers, content=inicio, request=r.request)
+            suyas = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
+                                                                          b"transfer-encoding")]
+        return httpx.Response(r.status_code, headers=suyas, content=inicio, request=r.request)
 
     def _igual(self) -> dict:
         """La cuenta ya publicada, si es del mismo archivo: el servidor dice cuándo lo cambió antes de mandarlo."""
@@ -636,11 +653,14 @@ def sinadef_totals(session: Session, before: dict | None = None) -> list[dict]:
     try:
         r = fetch(mine, sinadef.URL, "zip")
         if counter.hecho.get("body"):
-            r.update(counter.hecho, detected="json", bytes=len(counter.hecho["body"]))
+            r.update(counter.hecho, detected="json", bytes=len(counter.hecho["body"]), counter=CONTADOR)
     except Exception as exc:  # noqa: BLE001 — un archivo que cambió o que no cabe no puede costar la copia de las demás fuentes
-        # El texto de un error ajeno puede repetir lo que trae el archivo, como el nombre de lo que va dentro del ZIP.
         why = exc if isinstance(exc, sinadef.NoSeCuenta) else type(exc).__name__
         r.update(counter.hecho, body=b"", **{"class": "empty", "error": f"no se pudo contar: {why}"[:200]})
+    if r.get("error"):  # el texto de un error ajeno puede repetir lo que trae el archivo: hasta una línea entera
+        r["error"] = sinadef.motivo(r)
+    if r["status"] is None and "last_modified" in counter.hecho:  # ya estaba llegando el ZIP
+        r["error"] = f"la descarga se cortó con {counter.hecho['downloaded'] // 1_000_000} MB bajados ({r['error']})"
     return [{**r, "url": sinadef.TOTALES}]
 
 

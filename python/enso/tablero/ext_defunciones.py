@@ -45,8 +45,8 @@ MARGEN_DIAS = 7
 MIN_MUERTES = 50
 #: Muertes del país en un mes. En noviembre de 2017 fueron 8599; en abril de 2021, el peor de la pandemia, unas 37 000.
 CREIBLE = (8_000, 60_000)
-#: El archivo solo crece, unos 180 000 registros al año. Una cuenta de otros dio 1 628 318 el 24 de diciembre de 2026, sin decir si
-#: eran personas o líneas de texto (hay celdas con varias): por eso el piso va más abajo, hasta contar el archivo una vez.
+#: El archivo solo crece, unos 170 000 registros al año. El oficial del 24 de diciembre de 2026 trae 1 628 318, uno por persona. El
+#: piso deja un margen de 8 % para la primera lectura, por si el Minsa retira registros; después manda la última lectura buena.
 REGISTROS, PARTE_QUE_QUEDA = (1_500_000, 10_000_000), 0.99
 #: Líneas sin una fecha que se lea: esta parte del archivo en la primera lectura, y de las nuevas después (``_ilegibles``). En la
 #: última copia oficial que se puede abrir desde fuera del Perú (mayo de 2024) no hay ninguna entre 1 110 168.

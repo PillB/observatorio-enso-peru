@@ -130,15 +130,16 @@ def cuenta(lineas: Iterable[str]) -> dict:
 
 
 def _lineas(contenido: Iterable[bytes]) -> Iterator[str]:
-    """El texto, línea por línea. Una que no acaba sale cortada al llegar a ``MAX_FILA``: ahí la detiene ``_con_tope``."""
+    """El texto, línea por línea. Una que no acaba sale cortada al llegar a ``MAX_FILA``: ahí la detiene ``_con_tope``. Un retorno de
+    carro suelto en la celda de una persona no es una línea nueva, y ``csv`` se niega a leerlo: vale como un espacio."""
     resto = ""
     for texto in codecs.iterdecode(contenido, "utf-8-sig", "replace"):
         *enteras, resto = (resto + texto).split("\n")
-        yield from (f"{linea}\n" for linea in enteras)
+        yield from (linea.removesuffix("\r").replace("\r", " ") + "\n" for linea in enteras)
         if len(resto) >= MAX_FILA:
             yield resto
     if resto:
-        yield resto
+        yield resto.removesuffix("\r").replace("\r", " ")
 
 
 def totales(partes: Iterable[bytes]) -> dict:

@@ -10,12 +10,14 @@ import hashlib
 import io
 import itertools
 import json
+import socket
 import threading
 import time
 import tracemalloc
 import zipfile
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import httpx
 import pytest
@@ -71,8 +73,9 @@ def test_cuenta_por_mes_y_departamento():
 
 def test_ninguna_linea_sale_de_la_cuenta():
     """Ni siquiera la celda del departamento: en una línea corrida trae otra cosa, y la rama ``data-peru`` es pública."""
-    c = sinadef.totales([comprimido([*MUERTES, ("2026-12-23", f"{SECRETO}, DNI 01234567"), ("2026-12-23", f"LIMA {SECRETO}")])])
-    assert c["series"]["OTRO LUGAR"] == {"2026-12": 2} and (c["filas"], c["ilegibles"]) == (10, 0)
+    c = sinadef.totales([comprimido([*MUERTES, ("2026-12-23", f"{SECRETO}, DNI 01234567"), ("2026-12-23", f"LIMA {SECRETO}"),
+                                     (f"2026-12-23 {SECRETO}", "LIMA")])])
+    assert c["series"]["OTRO LUGAR"] == {"2026-12": 2} and (c["filas"], c["ilegibles"], c["hasta"]) == (11, 1, "2026-12-23")
     assert SECRETO not in json.dumps(c) and set(c["series"]) <= {*sinadef.LUGARES, "OTRO LUGAR"}
 
 
@@ -154,6 +157,22 @@ def test_una_letra_mal_escrita_no_detiene_la_cuenta():
     with zipfile.ZipFile(zip_, "w") as z:
         z.writestr("a.csv", tabla(MUERTES).getvalue().encode().replace(SECRETO.encode(), b"NEUMON\xcdA"))
     assert sinadef.totales([zip_.getvalue()])["filas"] == 8
+
+
+@pytest.mark.parametrize("celda", ["NEUMONIA\rGRAVE", "NEUMONIA\r", '"NEUMONIA\r\nGRAVE"', '"NEUMONIA\rGRAVE"', "NEUMONIA\0GRAVE"])
+@pytest.mark.parametrize("de_a", [1, 2, 3, 10**6])
+def test_un_salto_raro_en_la_celda_de_una_persona_no_detiene_la_cuenta(celda, de_a):
+    """``csv`` se niega a leer un retorno de carro suelto fuera de comillas, y una celda costaba la cuenta de todas las noches."""
+    texto = f"FECHA,CAUSA,DEPARTAMENTO_FALLECIMIENTO\r\n2026-12-23,x,LIMA\r\n2026-12-23,{celda},PUNO\r\n2026-12-23,x,ICA\r\n".encode()
+    c = sinadef.cuenta(sinadef._lineas(texto[i:i + de_a] for i in range(0, len(texto), de_a)))
+    assert (c["filas"], c["ilegibles"], list(c["series"])) == (3, 0, ["ICA", "LIMA", "PUNO"])
+
+
+@pytest.mark.parametrize("fin", ["x\ry,ICA", "x,ICA\r"])
+def test_un_salto_raro_en_la_ultima_linea_tampoco(fin):
+    """La última línea puede no acabar en un salto."""
+    c = sinadef.cuenta(sinadef._lineas([f"FECHA,CAUSA,DEPARTAMENTO_FALLECIMIENTO\r\n2026-12-23,{fin}".encode()]))
+    assert (c["filas"], c["ilegibles"], list(c["series"])) == (1, 0, ["ICA"])
 
 
 def test_un_zip_con_otra_cosa_no_da_cuentas():
@@ -276,8 +295,8 @@ def test_el_recolector_deja_los_totales_y_no_el_archivo(minsa):
 
 
 @pytest.mark.parametrize("responde, dice", [
-    ((200, b"PK\x03\x04 cortado a la mitad", 0), "no se pudo contar"),
-    ((200, comprimido(MUERTES)[:-110], 0), "no se pudo contar: el ZIP está dañado o incompleto"),
+    ((200, b"PK\x03\x04" + bytes(4) + b"\x09" + bytes(60), 0), "no se pudo contar: el ZIP usa una compresión o una clave"),
+    ((200, b"PK\x03\x04" + bytes(60), 0), "no se pudo contar: el ZIP está dañado o incompleto"),
     ((200, comprimido([("23/12/2026", SECRETO)]), 0), "ninguna de sus 1 líneas"),
     ((200, b"<html>" + b"x" * 600 + b"</html>", 0), "se esperaba un ZIP"), ((403, b"", 0), "")])
 def test_si_no_se_puede_contar_no_queda_nada_del_archivo(minsa, responde, dice):
@@ -343,8 +362,8 @@ def test_una_descarga_que_gotea_se_corta(minsa, monkeypatch):
     minsa.responde = (200, comprimido(MUERTES * 9000), 0.05)
     antes = time.monotonic()
     r = pide()
-    assert time.monotonic() - antes < 3 and not r["body"] and r["error"] == "ReadTimeout: la descarga pasó su plazo"
-    assert minsa.pedidos == ["/robots.txt", "/descarga"]
+    assert time.monotonic() - antes < 3 and not r["body"] and r["error"] == "no se pudo contar: se acabó el plazo con 0 MB bajados"
+    assert minsa.pedidos == ["/robots.txt", "/descarga"] and 0 < r["downloaded"] < len(minsa.responde[1]) and r["status"] == 200
 
 
 def test_si_a_la_noche_le_queda_poco_tiempo_el_plazo_es_ese(minsa):
@@ -397,23 +416,56 @@ def test_el_principio_puede_llegar_en_pedacitos():
 
 
 def test_un_zip_con_otro_codigo_no_se_cuenta():
-    r = pide(**del_minsa(*[httpx.Response(500, content=comprimido(MUERTES))] * 3))
+    r = pide(**del_minsa(httpx.Response(500, content=iter([comprimido(MUERTES)]))))
     assert not r["body"] and r["status"] == 500 and r["class"] != "ok"
 
 
-def test_si_el_servidor_lo_manda_comprimido_se_cuenta_igual(grande):
-    chico = gzip.compress(grande)
-    r = pide(**del_minsa(httpx.Response(200, content=_de_a_poco(chico, []), headers={"content-encoding": "gzip"})))
-    assert json.loads(r["body"])["filas"] == 12_000 and r["downloaded"] == len(chico) < len(grande) / 10
+def test_se_pide_sin_comprimir_y_no_se_abre_si_llega_comprimido(grande):
+    """``httpx`` lo descomprime antes de que se pueda mirar el plazo: 64 kB pueden volverse 60 MB de una vez."""
+    pedidos = []
+
+    def servidor(pedido):
+        pedidos.append(pedido)
+        return httpx.Response(404) if pedido.url.path == "/robots.txt" else httpx.Response(200, content=iter([gzip.compress(grande)]),
+                                                                                          headers={"content-encoding": "gzip"})
+    r = pide(transport=httpx.MockTransport(servidor))
+    assert pedidos[-1].headers["accept-encoding"] == "identity" and not r["body"] and "se esperaba un ZIP" in r["error"]
 
 
-def test_si_se_corta_a_la_mitad_se_baja_otra_vez_desde_el_principio(grande, monkeypatch):
+@pytest.mark.parametrize("corta", [lambda zip_: _de_a_poco(zip_, [], falla_en=20), lambda zip_: _de_a_poco(zip_[:1_300_000], [])])
+def test_si_se_corta_a_la_mitad_se_baja_otra_vez_desde_el_principio(grande, monkeypatch, corta):
+    """Con un error de conexión, o acabando antes de tiempo como si hubiera terminado: el servidor no dice cuánto pesa."""
     monkeypatch.setattr(pc.time, "sleep", lambda s: None)
-    corta = lambda: httpx.Response(200, content=_de_a_poco(grande, [], falla_en=20))
-    r = pide(**del_minsa(corta(), httpx.Response(200, content=_de_a_poco(grande, []))))
+    r = pide(**del_minsa(httpx.Response(200, content=corta(grande)), httpx.Response(200, content=_de_a_poco(grande, []))))
     assert json.loads(r["body"])["filas"] == 12_000 and "error" not in r
-    r = pide(**del_minsa(corta(), corta(), corta()))
-    assert not r["body"] and r["error"] == "ReadError: se cortó" and r["class"] != "ok"
+    r = pide(**del_minsa(*[httpx.Response(200, content=corta(grande)) for _ in range(3)]))
+    assert not r["body"] and r["class"] != "ok"
+    assert sinadef.motivo(r) == r["error"] and r["error"].startswith("la descarga se cortó con 1 MB bajados (R")
+
+
+def test_el_error_de_la_conexion_no_repite_una_linea_del_archivo(monkeypatch):
+    """Si el servidor cuenta mal un pedazo, ``httpx`` cita en su error lo que encontró: ahí iba la línea de una persona, y de ahí
+    pasaba al índice, que es público."""
+    monkeypatch.setattr(pc.time, "sleep", lambda s: None)
+    enchufe = socket.create_server(("127.0.0.1", 0))
+    monkeypatch.setattr(sinadef, "URL", f"http://127.0.0.1:{enchufe.getsockname()[1]}/descarga")
+    zip_ = como_el_del_minsa({"a.csv": tabla(MUERTES * 1500).getvalue().encode()})
+    corte = zip_.index(SECRETO.encode(), 200_000)
+
+    def atiende():
+        with contextlib.suppress(OSError):
+            while True:
+                c, _ = enchufe.accept()
+                with c, contextlib.suppress(OSError):
+                    robots = c.recv(4096).startswith(b"GET /robots.txt")
+                    c.sendall(b"HTTP/1.1 404 No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" if robots else
+                              b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n%x\r\n" % (corte - 2) + zip_)
+    threading.Thread(target=atiende, daemon=True).start()
+    try:
+        r = pide()
+    finally:
+        enchufe.close()
+    assert not r["body"] and r["error"] == "la descarga se cortó con 0 MB bajados (RemoteProtocolError)" and SECRETO not in repr(r)
 
 
 ANTES = {"body": b'{"filas": 1}', "last_modified": "ayer", "counted_at": "2026-12-24T02:00:00+00:00"}
@@ -434,7 +486,7 @@ def test_sin_fecha_de_cambio_ni_antes_ni_ahora_se_cuenta(grande):
 
 
 def test_una_pagina_de_error_con_la_misma_fecha_no_vale_como_el_archivo():
-    r = pide(antes=ANTES, **del_minsa(httpx.Response(200, html="<html>" + "x" * 600, headers={"last-modified": "ayer"})))
+    r = pide(antes=ANTES, **del_minsa(httpx.Response(200, content=iter([b"<html>" + b"x" * 600]), headers={"last-modified": "ayer"})))
     assert not r["body"] and "se esperaba un ZIP" in r["error"]
 
 
@@ -446,9 +498,9 @@ def test_de_una_pagina_interminable_solo_se_lee_el_principio():
 
 def _publicada(monkeypatch, **cambia) -> list[dict]:
     """El índice de la rama data-peru con una cuenta de hace un día, y su archivo."""
-    cuerpo = json.dumps({"esquema": cambia.pop("esquema", sinadef.ESQUEMA)}).encode()
+    cuerpo = b"{}"
     e = {"url": sinadef.TOTALES, "file": "files/a.json", "sha256": hashlib.sha256(cuerpo).hexdigest(), "last_modified": "ayer",
-         "counted_at": "2026-12-24T02:00:00+00:00", **cambia}
+         "counted_at": "2026-12-24T02:00:00+00:00", "counter": pc.CONTADOR, **cambia}
     monkeypatch.setattr(pc, "_published", lambda token, path: {"files/a.json": httpx.Response(200, content=cuerpo)}[path])
     return [{"url": "https://otra.example"}, {k: v for k, v in e.items() if v is not None}]
 
@@ -458,16 +510,24 @@ AHORA = datetime(2026, 12, 25, 2, tzinfo=timezone.utc)
 
 def test_la_cuenta_publicada_se_vuelve_a_usar_tres_dias(monkeypatch):
     publicado = _publicada(monkeypatch)
-    cuerpo = json.dumps({"esquema": sinadef.ESQUEMA}).encode()
-    assert pc.sinadef_held(publicado, "t", AHORA) == {"body": cuerpo, "last_modified": "ayer", "counted_at": "2026-12-24T02:00:00+00:00"}
+    assert pc.sinadef_held(publicado, "t", AHORA) == {"body": b"{}", "last_modified": "ayer", "counted_at": "2026-12-24T02:00:00+00:00"}
     assert pc.sinadef_held(publicado, "t", AHORA + timedelta(hours=47, minutes=59))
     assert not pc.sinadef_held(publicado, "t", AHORA + timedelta(hours=48))
 
 
-@pytest.mark.parametrize("cambia", [{"file": None}, {"sha256": "0"}, {"sha256": None}, {"esquema": "otro"}, {"counted_at": None},
+@pytest.mark.parametrize("cambia", [{"file": None}, {"sha256": "0"}, {"sha256": None}, {"counter": "otro"}, {"counter": None}, {"counted_at": None},
                                     {"counted_at": "ayer"}, {"last_modified": None}, {"url": "https://otra.example"}])
 def test_una_cuenta_publicada_que_no_se_puede_comprobar_no_se_usa(monkeypatch, cambia):
+    """Tampoco una hecha con otra versión del programa: después de corregirlo, volvería a salir la cuenta mala."""
     assert pc.sinadef_held(_publicada(monkeypatch, **cambia), "t", AHORA) == {}
+
+
+@pytest.mark.parametrize("modulo", [sinadef, pc.zip_corrido])
+def test_corregir_cualquiera_de_los_dos_programas_cambia_la_huella(monkeypatch, tmp_path, modulo):
+    corregido = tmp_path / "corregido.py"
+    corregido.write_bytes(Path(modulo.__file__).read_bytes() + b"# corregido")
+    monkeypatch.setattr(modulo, "__file__", str(corregido))
+    assert pc._contador() != pc.CONTADOR
 
 
 def test_si_github_no_responde_se_baja_el_archivo(monkeypatch, capsys):
@@ -506,6 +566,17 @@ def test_si_no_cabe_en_la_memoria_la_noche_se_guarda_igual(solo_minsa, tmp_path,
     pc.collect(tmp_path / "copia")
     [e] = json.loads((tmp_path / "copia" / "index.json").read_text(encoding="utf-8"))["entries"]
     assert (e["url"], e["class"], e["error"]) == (sinadef.TOTALES, "empty", "no se pudo contar: MemoryError")
+
+
+def test_si_el_sistema_pide_terminar_no_se_toma_por_una_falla_del_archivo(minsa, monkeypatch):
+    """Al apagar o cerrar la sesión en plena descarga, la corrida seguía y se anotaba como buena."""
+    from tools.collector_service import Stopped
+
+    def apagan(*_):
+        raise Stopped("señal 15")
+    monkeypatch.setattr(sinadef, "totales", apagan)
+    with pytest.raises(Stopped):
+        pide()
 
 
 def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(solo_minsa, tmp_path):

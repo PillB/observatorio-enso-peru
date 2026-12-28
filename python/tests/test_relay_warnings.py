@@ -100,7 +100,7 @@ def test_la_incidencia_dice_que_el_minsa_se_nego_con_lo_que_de_verdad_escribe_el
 
     from tools import peru_collector as pc
 
-    niega = httpx.MockTransport(lambda req: httpx.Response(404 if req.url.path == "/robots.txt" else 403, text="Forbidden"))
+    niega = httpx.MockTransport(lambda req: httpx.Response(404 if req.url.path == "/robots.txt" else 403, content=iter([b"Forbidden"])))
     with httpx.Client(transport=niega) as cliente:
         [r] = pc.sinadef_totals(pc.Session(cliente, 60))
     assert not r.pop("body")
