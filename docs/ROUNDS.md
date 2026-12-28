@@ -3,6 +3,20 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · La cinta dice quién puso cada rojo (revisión del PR 292)
+
+La revisión del dueño halló que la cinta juntaba avisos oficiales, modelos, registros a mano y rojos por criterio del equipo bajo
+«Alertas rojas», y que activar «reducir movimiento» con la página abierta no la detenía.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R1 | Meta: que cada rojo de la cinta se entienda sin abrir su detalle | Los casos de R5 |
+| R2 | Con un aviso oficial y un registro a mano en el mismo tema, la cinta los unía en una sola frase | `un aviso oficial, un rojo a mano y un corte propio coexisten` |
+| R3 | Los rojos de las fuentes salen de los indicadores que los dan, uno por origen y emisor, y no del texto de la fila | `avisosDe` en `modelo1.js` |
+| R5 | Rótulo «Avisos y eventos en rojo», origen y emisor en cada alerta, y la cinta atiende el cambio de preferencia sin perder el foco | `test_cada_alerta_de_la_cinta_dice_su_origen` y `test_reducir_movimiento_con_la_pagina_abierta_detiene_la_cinta_y_conserva_el_foco` |
+| R6 | Un rojo de modelo no salía en la cinta si el tema tenía además cortes propios. En un teléfono, el rótulo más largo dejaba 60 px para leer: ahora la lista va debajo | `un rojo de modelo se ve en la cinta aunque la fila muestre los cortes propios` y una captura a 390 px |
+| R8 | La prioridad de los niveles oficiales del PR 260 no cambia | Las pruebas del titular siguen iguales |
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

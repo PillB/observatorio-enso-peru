@@ -83,10 +83,30 @@ test('un nivel anotado a mano también se nombra junto al rojo propio', () => {
   assert.match(fila(d, 'transporte').texto, /^Vías nacionales interrumpidas en Lima; naranja en Tumbes$/);
 });
 
+const origenes = (d) => alertasRojas(afuera(d, AHORA)).map((x) => `${x.tipoOrigen} ${x.emisor}`);
+
+test('un aviso oficial, un rojo a mano y un corte propio coexisten, cada uno con su origen y sus lugares', () => {
+  const rojo = (id, fuente, donde, nombre) => i(id, 'agua', donde, null, '2026-12-25T05:00:00Z', { fuente, nombre, nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const d = docs(rojo('aviso:20', 'a', dep('20', 'Piura'), 'Aviso'), rojo('mano:24', 'h', TUMBES, 'Planta de agua inundada'), ...AGUA);
+  d.externo.fuentes.push(fuente('h', 'manual'));
+  const l = alertasRojas(afuera(d, AHORA)), de = (o) => l.filter((x) => x.tipoOrigen === o);
+  assert.deepEqual([de('oficial').length, de('manual').length, de('propio').length], [1, 1, 4]);
+  assert.deepEqual([de('oficial')[0].emisor, de('manual')[0].emisor, de('propio')[0].emisor], ['a', 'h', 'f']);
+  assert.match(de('oficial')[0].texto, /Piura/);
+  assert.doesNotMatch(de('oficial')[0].texto, /Tumbes|inundada/);
+  assert.match(de('manual')[0].texto, /Tumbes · Planta de agua inundada/);
+});
+
+test('un rojo de modelo se ve en la cinta aunque la fila muestre los cortes propios', () => {
+  const d = docs(...AGUA, i('m:20', 'agua', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'm', nivel: { rango: 3, texto: '', escala: '', original: 3 } }));
+  d.externo.fuentes.push(fuente('m', 'modelo'));
+  assert.deepEqual(origenes(d), ['modelo m', 'propio f', 'propio f', 'propio f', 'propio f']);
+});
+
 test('un rojo que solo prevé un modelo entra en la cinta y se dice que es un modelo', () => {
   const d = docs(nivelEn('rios', 3, { fuente: 'm' }));
   d.externo.fuentes.push(fuente('m', 'modelo'));
-  assert.match(alertasRojas(afuera(d, AHORA))[0].texto, /según un modelo/);
+  assert.deepEqual(origenes(d), ['modelo m']);
 });
 
 test('la cinta trae solo lo rojo: el resumen, cada corte imprevisto de más nuevo a más antiguo, y nunca el programado', () => {

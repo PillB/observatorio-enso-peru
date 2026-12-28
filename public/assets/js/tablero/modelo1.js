@@ -258,11 +258,29 @@ export function afuera(docs, ahora) {
   });
 }
 
-// --- La cinta de alertas rojas ------------------------------------------------------------------------------------
+// --- La cinta de avisos y eventos en rojo ------------------------------------------------------------------------------------
 
 /** Cuántos hechos sueltos de un tema entran en la cinta; el total siempre se dice. */
 const EN_CINTA = 5;
 const conSuCuenta = (l) => l.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor)}`).join(', ');
+
+/** De dónde sale un rojo: lo puso una fuente oficial, un modelo o una persona. Lo que pinta el tablero por su cuenta es «propio». */
+const ORIGENES = { modelo: 'modelo', manual: 'manual' };
+const origenDe = (i) => ({ tipoOrigen: ORIGENES[i.clase] || 'oficial', emisor: i.institucion });
+const propioDe = (i) => ({ tipoOrigen: 'propio', emisor: i.institucion });
+
+/** Los rojos que dan las fuentes de un tema, uno por cada origen: un aviso oficial y un registro a mano no van en la misma frase. */
+function avisosDe(f) {
+  const fila = f.oficial || f;
+  if (fila.chip !== 'r3' || fila.propio) return [];
+  const grupos = new Map();
+  for (const i of fila.peores) {
+    const o = origenDe(i), clave = `${o.tipoOrigen}:${o.emisor}`;
+    grupos.set(clave, { ...o, peores: [...(grupos.get(clave)?.peores || []), i] });
+  }
+  return [...grupos.values()].map(({ peores, ...o }) => ({ tema: f.id, titulo: f.titulo, ...o,
+    texto: [lugares(peores, f.lista), numero({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masNuevo(peores) }));
+}
 
 function resumenPropio(f) {
   const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
@@ -270,17 +288,17 @@ function resumenPropio(f) {
   const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
   const uno = r.de.valor === 1;
   const que = f.id === 'agua' ? (uno ? 'corte imprevisto en curso' : 'cortes imprevistos en curso') : (uno ? 'vía nacional interrumpida' : 'vías nacionales interrumpidas');
-  return [{ tema: f.id, titulo: f.titulo, texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
+  return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: donde ? `${total} ${que}: ${donde}` : `${total} ${que}`, hora: r.hora }];
 }
 
-const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.nombre} (${i.ambito.nombre})`, hora: i.datosHasta });
+const suceso = (f) => (i) => ({ tema: f.id, titulo: f.titulo, ...propioDe(i), texto: f.id === 'agua' ? `${i.ambito.nombre}: ${i.nombre.replace(/^Tipo: imprevista\. /, '')}` : `${i.nombre} (${i.ambito.nombre})`, hora: i.datosHasta });
 
 /** Solo lo rojo y vigente: los avisos y umbrales oficiales, los cortes de agua imprevistos y las vías nacionales cortadas. */
 export function alertasRojas(filas) {
-  const oficiales = filas.filter((f) => f.chip === 'r3' && !f.propio).map((f) => ({ tema: f.id, titulo: f.titulo, texto: [f.texto, f.modelo && 'según un modelo', f.cifra].filter(Boolean).join(' · '), hora: f.hora }));
+  const avisos = filas.flatMap(avisosDe);
   const resumen = filas.flatMap(resumenPropio);
   const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
-  return [...oficiales, ...resumen, ...sueltos];
+  return [...avisos, ...resumen, ...sueltos];
 }
 
 // --- Adentro ------------------------------------------------------------------------------------------------------
