@@ -264,6 +264,7 @@ def _solo_navegador(urls: list[str]) -> list[dict]:
             browser.close()
 
 
+@pytest.mark.browser
 def test_a_preload_rule_in_a_shadow_never_reaches_the_server(monkeypatch):
     """El guion de la página no ve una sombra que llega después de su elemento: la regla se quita antes, del HTML."""
     pytest.importorskip("playwright.sync_api")
