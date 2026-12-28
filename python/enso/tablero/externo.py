@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
+from . import (ext_autodema, ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
                ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -46,7 +46,7 @@ LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS}
 
 
 def _sin_cifras(nombre: str) -> str:
