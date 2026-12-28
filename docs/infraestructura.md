@@ -43,11 +43,11 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
 | `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
-| `capture-fixtures.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Captura respuestas reales de las fuentes para las pruebas |
-| `device-screens.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Capturas de Noticias en los dispositivos de referencia |
-| `probe-feeds.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Sondea feeds candidatos (medios regionales, radios, entidades) |
+| `capture-fixtures.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Captura respuestas reales de las fuentes para las pruebas |
+| `device-screens.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Capturas de Noticias en los dispositivos de referencia |
+| `probe-feeds.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Sondea feeds candidatos (medios regionales, radios, entidades) |
 | `recolector-kit.yml` | Al subir a `main` cambios del recolector, del pipeline o del registro | — | Arma y prueba el kit del recolector del Perú en Windows, macOS y Linux |
-| `scrape-ladder.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Prueba la escalera de extracción para fuentes sin lector |
+| `scrape-ladder.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Prueba la escalera de extracción para fuentes sin lector |
 
 Además, cada noche el recolector del Perú corre a las 21:00 de Lima (fuera de GitHub) y n8n a las 22:50 de Lima
 (fuera de GitHub).
