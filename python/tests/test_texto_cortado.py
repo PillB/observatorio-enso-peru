@@ -143,6 +143,9 @@ def test_un_tramo_que_empieza_con_a_punto_no_es_la_leyenda_del_final():
     # El 01-26 dice «a. Litoral Norte …»; la leyenda, «a. Oleaje Ligero: …». Antes se quitaban las dos (357 de los 429 avisos).
     s = _aviso("01-26")["summary"]
     assert "a. Litoral Norte (Zona de Tumbes hasta Salaverry): Arribo de oleaje ligero del noroeste" in s
+    # Escrito de otra forma tampoco: es el tramo que no se pudo leer.
+    lineas = ["a. Zona Norte: oleaje fuerte.", "b.- Litoral Sur: normal.", "a. Oleaje Ligero: hasta 1 m.", "b) Oleaje Moderado: hasta 2 m."]
+    assert H._dhn_summary(lineas, None) == "a. Zona Norte: oleaje fuerte. b.- Litoral Sur: normal."
     assert not [i["title"] for i in _leer(DHN_TODOS, "dhn-avisos") if re.search(r"<|a\. Oleaje Ligero", i["summary"])]
 
 

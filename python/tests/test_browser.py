@@ -1872,8 +1872,8 @@ def test_a_late_answer_keeps_open_every_kind_of_box(site, browser, sitio):
         ctx.close()
 
 
-@pytest.mark.parametrize("sitio, w", [("A", 390), ("B", 1280)])
-def test_in_the_memoria_a_late_map_does_not_move_what_the_person_is_reading(site, browser, sitio, w):
+@pytest.mark.parametrize("sitio, w, lee", [("A", 390, "#hz-past-h"), ("B", 1280, "#hz-prev-h")])  # la primera, debajo de lo que se llena al final
+def test_in_the_memoria_a_late_map_does_not_move_what_the_person_is_reading(site, browser, sitio, w, lee):
     """La vista entera se redibuja, y el navegador no puede compensarlo: en un teléfono la persona quedaba dos pantallas más allá.
     Con la versión B, además, el foco pasaba del botón de la sección al de la vista."""
     base, _ = site
@@ -1885,7 +1885,8 @@ def test_in_the_memoria_a_late_map_does_not_move_what_the_person_is_reading(site
         pg.goto(f"{base}?sitio={sitio}#/memoria?vista=resumen&area=20")
         with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
             pg.locator("[data-vista='cuencas']").click()
-        titulo, plegar = pg.locator("#hz-prev-h"), pg.locator("#hz-prev .fold-btn")
+        expect(pg.locator("#hz-prev summary", has_text="Tabla por año")).to_be_attached()
+        titulo, plegar = pg.locator(lee), pg.locator("#hz-prev .fold-btn")
         if sitio == "B":
             plegar.focus()
             pg.keyboard.press("Enter")
@@ -1901,6 +1902,27 @@ def test_in_the_memoria_a_late_map_does_not_move_what_the_person_is_reading(site
         if sitio == "B":
             expect(plegar).to_be_focused()
             expect(plegar).to_have_text("Plegar la sección")
+    finally:
+        ctx.close()
+
+
+def test_a_redraw_restores_what_was_open_and_the_focus_before_the_page_is_painted(site, browser):
+    """En el mismo paso, no un momento después: el lector de pantalla y la vista no pasan por la página cerrada."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        pg.goto(f"{base}#/datos")
+        assert pg.evaluate("""async (src) => {
+          const { keepingPlace } = await import(src);
+          const root = document.querySelector('#main').appendChild(document.createElement('div'));
+          const paint = () => { root.innerHTML = '<details><summary>Uno</summary><button data-x="1">Ir</button></details><button data-vista="a">Vista</button>'; };
+          paint();
+          root.querySelector('details').open = true;
+          root.querySelector('[data-x]').focus();
+          keepingPlace(root, '[data-vista]', () => {}, paint);
+          return [root.querySelector('details').open, document.activeElement.dataset.x];
+        }""", f"{base}assets/js/lib/redibujo.js") == [True, "1"]
     finally:
         ctx.close()
 
