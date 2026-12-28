@@ -341,9 +341,9 @@ def test_the_token_is_not_in_the_list_of_processes(tmp_path):
 RUNS = {KO: (REPO / KO).read_bytes().replace(b"import sys\n", b"import sys\nprint('CORRE')\n", 1)}
 
 
-def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict | None = None) -> subprocess.CompletedProcess:
+def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict | None = None, before: str = "") -> subprocess.CompletedProcess:
     """El paso del flujo que prueba el kit nuevo con la comprobación del publicado, con un curl y un gh de mentira. ``rules``: la
-    comprobación de este commit; ``new``: lo que el kit nuevo trae de más."""
+    comprobación de este commit; ``new``: lo que el kit nuevo trae de más; ``before``: el commit de main anterior a este."""
     steps = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
     script = next(s["run"] for s in steps if s.get("name") == "Would the published kit accept this one?")
     web, commands, good = tmp_path / "web/bueno", tmp_path / "bin", {**CODE, **RUNS}
@@ -355,11 +355,11 @@ def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict 
     says = {"curl": f'cp "{web}/kit.zip" "$3"' if published else "exit 22", "python": f'exec "{sys.executable}" "$@"',
             "gh": f'case "${{@: -1}}" in "repos/x/y/compare/{COMMIT}...main") cat "{web}/said.json";; '
                   f'"repos/x/y/git/trees/{COMMIT}?recursive=1") cat "{web}/tree.json";; '
-                  f'"repos/x/y/contents/{KO}?ref={COMMIT}") cat "{web}/git.py";; *) exit 1;; esac'}
+                  f'"repos/x/y/contents/{KO}?ref={COMMIT}"|"repos/x/y/contents/{KO}?ref=con-comprobacion") cat "{web}/git.py";; *) exit 1;; esac'}
     for name, what in says.items():
         (commands / name).write_text(f"#!/bin/bash\n{what}\n")
         (commands / name).chmod(0o755)
-    env = {**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "x/y", "GITHUB_OUTPUT": str(tmp_path / "output")}
+    env = {**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "x/y", "GITHUB_OUTPUT": str(tmp_path / "output"), "BEFORE": before}
     (tmp_path / "output").write_text("")
     return subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
 
@@ -389,16 +389,40 @@ def test_the_published_kit_is_checked_and_its_program_never_runs(tmp_path, publi
     assert (tmp_path / "output").read_text() == ("alterado=si\n" if said == [BAD] else "")
 
 
-def test_a_published_kit_that_did_not_pass_is_kept_and_someone_hears_of_it():
-    """El kit bueno se publica encima del alterado: sin la copia se perdería la prueba, y sin una corrida fallida nadie se enteraría."""
+@pytestmark_bash
+@pytest.mark.skipif(not shutil.which("unzip") or not shutil.which("jq"), reason="requiere unzip y jq")
+@pytest.mark.parametrize("before,said", [("sin-comprobacion", [OLD]), ("", [OLD]), ("con-comprobacion", [BAD])])
+def test_taking_the_check_out_of_the_kit_does_not_avoid_the_alarm(tmp_path, before, said):
+    """Un kit sin la comprobación es de antes de que existiera solo mientras main no la tenga."""
+    r = _published_step(tmp_path, {"python/tools/otro.py": b""}, AHEAD, DEMANDS, before=before)
+    assert (r.returncode, _notices(r)) == (0, said), r.stdout + r.stderr
+    assert (tmp_path / "output").read_text() == ("alterado=si\n" if said == [BAD] else "")
+
+
+def _kit_run() -> tuple[dict, dict, dict]:
+    """Los trabajos del flujo, el paso que comprueba el kit publicado y el que sigue."""
     jobs = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]
-    build, last = jobs["build"]["steps"], jobs["release"]["steps"][-1]
-    at = next(i for i, s in enumerate(build) if s.get("name") == "Would the published kit accept this one?")
-    step = f"steps.{build[at]['id']}.outputs.alterado"
-    assert build[at + 1]["if"] == f"{step} == 'si'" and build[at + 1]["uses"].startswith("actions/upload-artifact@")
-    assert build[at + 1]["with"]["path"] == "publicado/kit.zip"
-    assert jobs["build"]["outputs"] == {"alterado": f"${{{{ {step} }}}}"} and last["if"] == "needs.build.outputs.alterado == 'si'"
-    assert last["run"].rstrip().endswith("exit 1") and "gh release upload" in jobs["release"]["steps"][-2]["run"]
+    build = jobs["build"]["steps"]
+    at = [s.get("name") for s in build].index("Would the published kit accept this one?")
+    return jobs, build[at], build[at + 1]
+
+
+def test_a_published_kit_that_did_not_pass_is_kept():
+    """El kit bueno se publica encima del alterado: sin la copia se perdería la prueba. Si no se puede guardar, se publica igual."""
+    _, check, keep = _kit_run()
+    assert keep["if"] == f"steps.{check['id']}.outputs.alterado == 'si'" and keep["uses"].startswith("actions/upload-artifact@")
+    assert keep["with"]["path"] == "publicado/kit.zip" and keep["continue-on-error"] is True
+    # En un PR, «before» es el commit anterior de la rama, que puede ser la que agrega la comprobación.
+    assert check["env"]["BEFORE"] == "${{ github.event.pull_request.base.sha || github.event.before }}"
+
+
+def test_someone_hears_of_a_published_kit_that_did_not_pass():
+    """La corrida termina en rojo, y solo después de publicar el bueno."""
+    jobs, check, _ = _kit_run()
+    *_, publish, last = jobs["release"]["steps"]
+    assert jobs["build"]["outputs"] == {"alterado": f"${{{{ steps.{check['id']}.outputs.alterado }}}}"}
+    assert last["if"] == "needs.build.outputs.alterado == 'si'" and last["run"].rstrip().endswith("exit 1")
+    assert "gh release upload" in publish["run"]
 
 
 @pytestmark_bash

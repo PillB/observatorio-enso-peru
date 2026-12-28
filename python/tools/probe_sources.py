@@ -52,9 +52,10 @@ def _took(cls: str, started: float) -> int:
     return 0 if cls == "dns" else int((time.monotonic() - started) * 1000)
 
 
-def _stopped(url: str, hop: str, verdict: bool | None, cls: str) -> dict:
-    """Lo que se publica de una redirección que no se siguió: el recolector mide el registro desde la casa de alguien."""
-    shown = public_hop(url, hop, cls)
+def _stopped(url: str, hop: str, verdict: bool | None, cls: str, vantage: str) -> dict:
+    """Lo que se publica de una redirección que no se siguió. El recolector mide el registro desde la casa de alguien, y de ahí no
+    sale a dónde llevó el router. Desde otra red va entera: el registro lee el robots.txt de ese destino (``registry._hop``)."""
+    shown = public_hop(url, hop, cls) if vantage == "peru-server" else hop
     why = "no permite la ruta" if verdict is False else "sin respuesta"
     return {"detail": f"redirige a {shown}: robots.txt {why}", "hop": shown} if shown else {"detail": HIDDEN}
 
@@ -102,7 +103,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
         if hop:
             cls = "robots" if verdict is False else (robots.failure(hop) or "connect")
             return url, {"class": cls, "http": status, "bytes": 0, "ms": _took(cls, started),
-                         "robots": "disallowed" if verdict is False else "unreachable", **_stopped(url, hop, verdict, cls),
+                         "robots": "disallowed" if verdict is False else "unreachable", **_stopped(url, hop, verdict, cls, vantage),
                          "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "vantage": vantage}
         cls, _, why = judge(status, body, headers.get("content-type", "") if headers else "",
                             (expect or {}).get(url), err, headers)

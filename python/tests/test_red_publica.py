@@ -229,7 +229,7 @@ def test_the_own_address_written_in_the_url_is_refused_also_through_a_proxy(monk
 REAL = httpx.Client
 
 
-def _asked(how, monkeypatch, target, robots=404):
+def _asked(how, monkeypatch, target, robots=404, vantage="peru-server"):
     """Lo que se publicaría de una fuente que redirige a ``target``, pedida por el recolector (``fetch``) o medida por la sonda del
     registro. La red es de mentira: ``routerlogin.net`` solo lo conoce el router, y ``no-existe.example.pe`` tarda en no contestar."""
     from tools import peru_collector, probe_sources
@@ -252,7 +252,7 @@ def _asked(how, monkeypatch, target, robots=404):
         with only_public(REAL(transport=httpx.MockTransport(reply))) as client:
             return peru_collector.fetch(peru_collector.Session(client), url)
     monkeypatch.setattr(httpx, "Client", lambda **kw: REAL(**{**kw, "transport": httpx.MockTransport(reply)}))
-    return probe_sources.probe([url], "peru-server", expect={})[url]
+    return probe_sources.probe([url], vantage, expect={})[url]
 
 
 @pytest.mark.parametrize("how", ["fetch", "probe"])
@@ -271,6 +271,30 @@ def test_a_redirect_of_the_router_does_not_publish_where_it_went(how, host, monk
 def test_a_redirect_does_not_say_which_names_the_local_network_knows(how, took, monkeypatch):
     known, missing = (_asked(how, monkeypatch, f"http://{h}/") for h in ("routerlogin.net", "no-existe.example.pe"))
     assert known[took] == missing[took] == 0 and known["class"] == missing["class"] == "dns"
+
+
+@pytest.mark.parametrize("target", ["http://no-existe.example.pe/ver?id=3", "http://portal.example.pe/ver?id=3"])
+def test_outside_a_house_the_registry_keeps_the_whole_address(target, monkeypatch):
+    """Con ``hop`` el registro sabe de qué servidor leer el robots.txt, y n8n mira esa ruta con su «?». Sin él, la lectura anterior
+    de la URL volvía a valer. En los equipos de GitHub no hay un router que esconder."""
+    got = _asked("probe", monkeypatch, target, robots=200, vantage="github-actions")
+    assert got["hop"] == target and target in got["detail"]
+
+
+def test_a_page_whose_name_has_no_address_does_not_say_how_long_it_took(monkeypatch):
+    from tools import probe_sources
+
+    def reply(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        clock[0] += 5
+        raise httpx.ConnectError(red_publica._NO_ADDRESS)
+
+    clock, url = [1000.0], "http://avisos.example.pe/"
+    monkeypatch.setattr(probe_sources.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(httpx, "Client", lambda **kw: REAL(**{**kw, "transport": httpx.MockTransport(reply)}))
+    got = probe_sources.probe([url], "peru-server", expect={})[url]
+    assert (got["class"], got["ms"]) == ("dns", 0)
 
 
 @pytest.mark.parametrize("how", ["fetch", "probe"])
