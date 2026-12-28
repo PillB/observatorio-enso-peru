@@ -48,20 +48,35 @@ def _publicados(feed: dict) -> list[dict]:
 
 
 def avisos(feed: dict) -> list[dict]:
-    """Los avisos del archivo. De uno que llega por dos vías, solo la copia que trae sus mapas, que dicen dónde y qué día; si
-    ninguna los trae, la de la lista del SENAMHI, que es quien lo cambia o lo anula, en los lugares que nombra cualquiera."""
-    todos = quedan = _publicados(feed)
-    for mejor in (_con_mapas, lambda a: a.get("source") == DEL_SENAMHI):
-        elegidos = {_numero(a) for a in quedan if mejor(a)} - {None}
-        quedan = [a for a in quedan if mejor(a) or _numero(a) not in elegidos]
-    return [_con_los_lugares_de(a, todos) for a in quedan]
+    """Los avisos del archivo. Uno que llega por varias vías es uno solo: quién manda lo dice ``_autoridad``; sus mapas dicen
+    dónde y qué día; si ninguna copia los trae, vale en los lugares que nombra cualquiera."""
+    juntos: dict = {}
+    for n, a in enumerate(_publicados(feed)):
+        juntos.setdefault(_numero(a) or n, []).append(a)
+    return [_uno(copias) if len(copias) > 1 else copias[0] for copias in juntos.values()]
 
 
-def _con_los_lugares_de(aviso: dict, todos: list[dict]) -> dict:
-    numero = _numero(aviso)
-    if _con_mapas(aviso) or not numero:
-        return aviso
-    return {**aviso, "geo": {"places": [p for a in todos if _numero(a) == numero for p in _lugares(a)]}}
+def _autoridad(aviso: dict) -> int:
+    """La lista del SENAMHI, que es donde lo cambia o lo anula; si falta, su mensaje; al final, quien lo difunde."""
+    return 2 if aviso.get("source") == DEL_SENAMHI else int(aviso.get("institution") == "SENAMHI")
+
+
+def _uno(copias: list[dict]) -> dict:
+    manda = max(copias, key=_autoridad)
+    con_mapas = [a for a in copias if _con_mapas(a)]
+    con_nivel = [a for a in copias if a.get("severity")] or [manda]
+    aviso = {**manda, "valid": _plazo(manda, copias), "severity": max(con_nivel, key=_autoridad).get("severity")}
+    if con_mapas:
+        return {**aviso, "detail": max(con_mapas, key=_autoridad)["detail"]}
+    return {**aviso, "geo": {"places": [p for a in copias for p in _lugares(a)]}}
+
+
+def _plazo(manda: dict, copias: list[dict]) -> dict | None:
+    """El de la lista o, si nadie la tiene, el que termina más tarde: un mensaje viejo no da por terminado un aviso alargado."""
+    con_fin = [a["valid"] for a in copias if hora((a.get("valid") or {}).get("until"))]
+    if not con_fin or _autoridad(manda) == 2:
+        return manda.get("valid")
+    return {**(manda.get("valid") or con_fin[0]), "until": max((v["until"] for v in con_fin), key=hora)}
 
 
 def _lugares(aviso: dict) -> list[dict]:

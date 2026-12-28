@@ -527,6 +527,17 @@ def test_a_copy_without_maps_does_not_bring_yesterdays_red_back():
         assert [e["rank"] for e in evs] == [1], [e["key"] for e in evs]
 
 
+@pytest.mark.parametrize("suyo, esperado", [({"rank": 2, "label": "Nivel naranja"}, (2, "Nivel naranja")), (None, (3, "Nivel rojo"))])
+def test_without_maps_the_level_is_the_one_senamhi_gives(suyo, esperado):
+    """Sin la lista ni los mapas, el SENAMHI ya bajó el aviso a naranja y la copia del INDECI sigue en rojo: el mapa decía
+    naranja y el Boletín, rojo. Si su mensaje no trae nivel, vale el de la copia."""
+    mine = {**AVISOS[0], "detail": {}, "severity": suyo}
+    copy_ = {**AVISOS[1], "detail": {}, "aviso": mine["aviso"], "valid": mine["valid"], "institution": "INDECI",
+             "severity": {"rank": 3, "label": "Nivel rojo"}}
+    for items in ([mine, copy_], [copy_, mine]):
+        assert [(e["rank"], e["level"]) for e in B.events(_feed(items), CORTE)[0]] == [esperado]
+
+
 def test_a_warning_whose_level_is_only_in_its_maps_goes_by_its_maps():
     """Un boletín del COEN con «Varios niveles» no trae uno propio: con zonas en rojo iba detrás de un amarillo, y su
     llegada se avisaba en el resumen del día siguiente."""

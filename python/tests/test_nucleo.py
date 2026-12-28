@@ -62,6 +62,17 @@ def _dias(en, *niveles) -> list[dict]:
     return [{"from": en(24 * k - 2), "until": en(24 * k + 22), "levels": n} for k, n in enumerate(niveles)]
 
 
+def _cambia(en, antes: str, despues: str) -> list[dict]:
+    """El nivel de Piura cambia diez segundos después de armada la edición."""
+    return [{"from": en(-2), "until": en(9 / 3600), "levels": {antes: ["200101"]}},
+            {"from": en(10 / 3600), "until": en(40), "levels": {despues: ["200101"]}}]
+
+
+def _copia() -> dict:
+    """La copia del INDECI, en rojo, del aviso 990."""
+    return {**_rojo(990, None, ["20"]), "institution": "INDECI"}
+
+
 COSTA = ("02", "04", "07", "11", "13", "14", "15", "18", "20", "23", "24")
 
 
@@ -90,6 +101,7 @@ SINTETICAS = {
     "sin-peligro-y-sin-nivel": lambda p: _solo(p, lambda en: {**_rojo(deps=["20"]), "hazards": [], "title":
                                                               "SENAMHI · aviso de precipitaciones para 24 horas, nivel 4: Piura"},
                                                lambda en: {**_rojo(deps=["08"]), "severity": None, "title": "Lluvias en Cusco"}),
+    "rio-sin-tilde-y-sin-peligro": lambda p: _solo(p, lambda en: {**_rojo(deps=["24"]), "hazards": [], "title": "Nivel rojo en el rio Tumbes"}),
     # La portada pone delante lo de la DHN, y el rojo de las lluvias, después.
     "tsunami-de-la-dhn-y-un-rojo": lambda p: _solo(p, _dhn, lambda en: _rojo(deps=["20"])),
     "alarma-de-la-dhn": lambda p: _solo(p, _alarma),
@@ -98,6 +110,17 @@ SINTETICAS = {
     "copia-que-nombra-mas-lugares": lambda p: _solo(p, lambda en: {**_rojo(990, None, ["20"]), "source": cuenta.DEL_SENAMHI},
                                                     lambda en: {**_rojo(990, None, ["20", "24"]), "institution": "INDECI"}),
     "rojo-en-nueve-dias": lambda p: _solo(p, lambda en: {**_rojo(deps=["20"]), "valid": {"from": en(220), "until": en(240)}}),
+    # Sin la lista del SENAMHI, la copia del INDECI va suelta y puede decir otra cosa que el mensaje del SENAMHI, que manda.
+    "mensaje-naranja-copia-roja": lambda p: _solo(p, lambda en: _copia(), lambda en: {**_rojo(990, None, ["20"]), "severity": {
+        "rank": 2, "label": "Nivel naranja"}}),
+    "mensaje-sin-nivel-copia-roja": lambda p: _solo(p, lambda en: {**_rojo(990, None, ["20"]), "severity": None}, lambda en: _copia()),
+    "mensaje-anulado-copia-roja": lambda p: _solo(p, lambda en: _copia(), lambda en: {**_rojo(990, None, ["20"]), "aviso": {
+        "num": 990, "year": 2026, "cancelled": True}}),
+    "mensaje-vencido-copia-alargada": lambda p: _solo(p, lambda en: _copia(), lambda en: {
+        **_rojo(990, None, ["20"]), "valid": {"from": en(-2), "until": en(-1)}}),
+    # Los niveles del SENAMHI cambian a medianoche, y la publicación de la noche puede salir segundos antes.
+    "rojo-que-termina-en-segundos": lambda p: _solo(p, lambda en: _rojo(990, _cambia(en, "3", "1"), ["20"])),
+    "rojo-que-empieza-en-segundos": lambda p: _solo(p, lambda en: _rojo(990, _cambia(en, "1", "3"), ["20"])),
     "mapas-sin-distritos": lambda p: _solo(p, lambda en: _rojo(990, _dias(en, {}), ["20"])),
 }
 
@@ -120,10 +143,11 @@ class Edicion:
         publicado = leer("feed")
         dia, _, despues = cual.partition("+")  # «2026-12-28+80»: esa edición, 80 horas más tarde
         self.base, self.id, self.feed = base, leer("dashboard")["publicationId"], _feed_de(dia, publicado)
-        self.ahora = cuenta.hora(self.feed["generatedAt"]) + timedelta(hours=int(despues or 0), seconds=30)
+        self.armada = cuenta.hora(self.feed["generatedAt"])
+        self.ahora = self.armada + timedelta(hours=int(despues or 0), seconds=30)
         self.ctx = navegador.new_context(viewport={"width": 390, "height": 844}, locale="es-PE", timezone_id="America/Lima")
         self.ctx.add_init_script(FIJO)
-        self.boletin = leer("boletin") if dia == "publicada" else _boletin_de(self.feed, self.ahora, publicado)
+        self.boletin = leer("boletin") if dia == "publicada" else _boletin_de(self.feed, self.armada, publicado)
         if dia != "publicada":
             self._sirve("feed", json.dumps(self.feed, ensure_ascii=False))
             self._sirve("boletin", json.dumps(self.boletin, ensure_ascii=False))
@@ -244,10 +268,11 @@ def _de_la_palabra(m) -> int:
 
 @pytest.mark.browser
 def test_lo_que_se_manda_cuenta_los_departamentos_en_rojo(edicion):
-    """El correo que envía n8n y el texto para WhatsApp salen de ``boletin.json`` sin pasar por la página."""
-    rojos = lambda *cuales: {d for d, n in cuenta.por_departamento(edicion.feed, edicion.ahora, *cuales).items() if n == 3}  # noqa: E731
+    """El correo que envía n8n y el texto para WhatsApp salen de ``boletin.json`` sin pasar por la página: dicen lo de la hora
+    en que se armó, no lo de la hora en que se mira."""
+    rojos = lambda *cuales: {d for d, n in cuenta.por_departamento(edicion.feed, edicion.armada, *cuales).items() if n == 3}  # noqa: E731
     al_menos = len(rojos(cuenta.es_del_boletin))
-    a_lo_mas = len(rojos() | cuenta.rojos_que_vienen(edicion.feed, edicion.ahora))  # cuenta también los que aún no empiezan
+    a_lo_mas = len(rojos() | cuenta.rojos_que_vienen(edicion.feed, edicion.armada))  # cuenta también los que aún no empiezan
     correo = edicion.boletin["email"]["text"].split("En una frase:", 1)[1].split("\n", 1)[0]
     dicho = [int(n) for n in re.findall(r"(?:Departamentos: |^ )(\d+)(?: departamentos?)? en rojo", edicion.boletin["whatsapp"] + "\n" + correo, re.M)]
     assert dicho and all(al_menos <= n <= a_lo_mas for n in dicho), (al_menos, dicho, a_lo_mas, correo)

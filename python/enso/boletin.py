@@ -59,7 +59,7 @@ FEN_HAZARDS = {
     "lluvias": "lluvias intensas", "huaico": "huaicos y activación de quebradas", "inundacion": "inundaciones",
     "oleaje": "oleaje anómalo", "sequia": "caudal de ríos", "emergencia": "lluvias en curso",
 }
-FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\brío\b|crecida|hidrol[óo]gic", re.I)
+FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\br[íi]o\b|crecida|hidrol[óo]gic", re.I)
 LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 1: ("amarillo", "Amarillo", "#f5d046"),
           0: ("sin-nivel", "Sin nivel", "#8fa0b4"), -1: ("verde", "Sin avisos", "#1f7a4c")}
 TOP = 10
@@ -288,16 +288,17 @@ def _merge(a: Optional[dict], b: Optional[dict], pick) -> dict:
 
 
 def _merge_level(main: dict, other: dict) -> None:
-    """El nivel del mismo aviso por dos fuentes: el de la que trae los mapas, que dicen dónde y qué día; si las dos o
-    ninguna, el más alto. Con el más alto siempre, la copia del INDECI sin mapas devolvía el rojo de ayer a todos los
-    lugares que nombra."""
+    """El nivel del mismo aviso por dos fuentes: el de la que trae los mapas, que dicen dónde y qué día. Si ninguna los trae, el
+    de quien manda (``precedence``), como en el mapa de alertas, y el de la otra solo si él no lo dice: con el más alto, la
+    copia del INDECI dejaba en rojo el aviso que el SENAMHI ya había bajado a naranja."""
     if main["zoned"] != other["zoned"]:
         src = main if main["zoned"] else other
         main.update({k: src[k] for k in ("rank", "level", "scale")}, zoned=True)
         return
-    main["rank"] = max(main["rank"], other["rank"])
-    if not main["level"] and other["level"]:
-        main["level"], main["scale"] = other["level"], other["scale"]
+    if main["zoned"]:
+        main["rank"] = max(main["rank"], other["rank"])
+    if not main["rank"] and (other["rank"] or not main["level"]):
+        main.update({k: other[k] for k in ("rank", "level", "scale")})
 
 
 def merge_zone_ranks(main: dict, other: dict) -> None:
@@ -355,7 +356,7 @@ def hazard_words(hz: list[str], title: str = "") -> list[str]:
         t = title.lower()
         words = ["lluvias intensas" if re.search(r"precipitaci|lluvi", t) else
                  "huaicos y activación de quebradas" if re.search(r"quebrad|huai?co", t) else
-                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\brío\b|caudal|crecida|hidrol[óo]gic", t)
+                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\br[íi]o\b|caudal|crecida|hidrol[óo]gic", t)
                  else "inundaciones"]
     return list(dict.fromkeys(words))
 
