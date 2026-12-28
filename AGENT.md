@@ -59,6 +59,8 @@ Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Nev
 
 **The log: R0 to R8 in `docs/ROUNDS.md`.** The five rounds above say how to work. R0 to R8 are the same work cut into
 steps short enough to log, one line each, so the next task can start from them. They are not a second process.
+A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
+and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
