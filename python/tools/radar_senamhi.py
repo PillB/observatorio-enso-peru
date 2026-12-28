@@ -1,100 +1,97 @@
 #!/usr/bin/env python3
-"""Guarda las imágenes de los radares del SENAMHI (Piura, Ica y Lima), una cada 5 minutos, desde un equipo en el Perú.
+"""Guarda las imágenes de los radares del SENAMHI (Piura, Ica y Lima) desde un equipo en el Perú.
 
-Para qué: el SENAMHI lista solo las últimas 36 imágenes de cada radar (3 horas) y su servidor corta los pedidos de GitHub.
-Sin un archivo propio no se puede medir si el radar mejora el pronóstico de tormentas (docs/tormentas.md, T30).
+Para qué: medir si el radar mejora el pronóstico de tormentas (docs/tormentas.md, T30 y T42). El servidor del SENAMHI corta los
+pedidos de GitHub, lista solo las últimas 3 horas y guarda las anteriores un tiempo que no anuncia.
 
-    python3 radar_senamhi.py              una vuelta: pide las tres listas y baja lo que falta
+    python3 radar_senamhi.py              una vuelta: mira cada radar, baja lo que falta y ordena el archivo
     python3 radar_senamhi.py --instalar   deja una copia en su carpeta y la programa cada 5 minutos (macOS)
     python3 radar_senamhi.py --estado     qué hay guardado, de cuándo es y qué falló (termina en 1 si algo anda mal)
+    python3 radar_senamhi.py --disco /Volumes/NOMBRE       desde ahora, los paquetes pasan a ese disco cuando esté conectado
+    python3 radar_senamhi.py --sacar PIU 2026-12-22        las imágenes de un día, como PNG
     python3 radar_senamhi.py --reanudar   vuelve a pedir después de una pausa
     python3 radar_senamhi.py --quitar     deja de correr; las imágenes no se borran
 
-No necesita instalar nada: solo Python 3.9 o más nuevo. Vive en su propia carpeta, fuera de la del recolector, porque
-actualizar el recolector reemplaza su código.
+No necesita instalar nada: solo Python 3.9 o más nuevo. Qué se pide, en ``radar_plan.py``; cómo se guarda, en
+``radar_archivo.py``; cómo se lee el dibujo, en ``radar_dibujo.py``.
 
-Trato con el servidor: un pedido a la vez con una pausa entre uno y otro, y solo lo que falta. Si responde que no (403, 418
-o 429) o pone una página en vez de los datos, no se insiste: se espera cada vez más, hasta un día. Si no contesta, también se
-espacia. Fuente: SENAMHI, que hay que citar."""
+Trato con el servidor: un pedido a la vez con una pausa entre uno y otro, solo lo que falta y no más de 500 MB al día, contando
+lo que llegó mal. Si responde que no (403, 418 o 429) o pone una página en vez de los datos, no se insiste: se espera cada vez
+más, hasta un día. Si no contesta, también se espacia. Fuente: SENAMHI, que hay que citar."""
 from __future__ import annotations
 
 import argparse
 import contextlib
-import hashlib
+import email.utils
 import http.client
 import json
-import os
-import plistlib
 import re
 import shutil
+import sqlite3
 import ssl
-import struct
-import subprocess
 import sys
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
-import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterator, NamedTuple, Optional
 
-try:
-    import fcntl
-except ImportError:  # Windows
-    fcntl = None
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from enso import disco  # noqa: E402
+from tools import equipo, radar_archivo, radar_dibujo as dibujo, radar_plan as plan  # noqa: E402
+from tools.radar_plan import RADARES  # noqa: E402
 
 SERVIDOR = "servicios.senamhi.gob.pe"
 LISTA = f"https://{SERVIDOR}/api/meteorology/radars/images?station={{radar}}&product={{producto}}&level={{nivel}}"
 RUTA_IMAGEN = "/api/remote-sensing/sat/radar/"
 # Dice qué es y no de quién: corre en la computadora de una persona, y nadie le preguntó si quiere dar su nombre.
-UA = "archivo-radar/1.0 (programa automatico; un pedido a la vez, cada 5 minutos)"
+UA = "archivo-radar/2.0 (programa automatico; un pedido a la vez, cada 5 minutos)"
 ETIQUETA = "io.github.pillb.observatorio-enso.radar"
 CADA_S = 300
-
-
-class Radar(NamedTuple):
-    nombre: str
-    producto: str
-    nivel: str
-    medidas: tuple[int, int]
-
-
-#: Piura e Ica publican la lluvia estimada en mm/h; Lima, solo la fuerza del eco. Medidas vistas el 24 de diciembre de 2026:
-#: si cambian, la imagen se guarda igual y se avisa, porque quien la lea después tiene que volver a ubicar el mapa.
-RADARES = {"PIU": Radar("Piura", "R05m_QC_QPE01", "E00p5", (1204, 1296)),
-           "ICA": Radar("Ica", "R05m_QC_QPE01", "E00p5", (1237, 1296)),
-           "LIM": Radar("Lima", "HRef", "E00p0", (1226, 1296))}
+PARTES = ("enso/__init__.py", "enso/disco.py", "tools/__init__.py", "tools/equipo.py", "tools/radar_archivo.py", "tools/radar_dibujo.py",
+          "tools/radar_plan.py", "tools/radar_senamhi.py")
 
 PAUSA_S = 1.5  # entre un pedido y el siguiente
-POR_VUELTA = 12  # imágenes; al volver de una noche apagado se pone al día en una hora, sin ráfagas
-DURA_S = 240  # una vuelta termina antes de que toque la siguiente
-INTENTOS = 3  # por imagen: una que llega mal o ya no está no se pide las 36 veces que sale en la lista
+POR_VUELTA = 12  # imágenes nuevas, y otros tantos pedidos para recuperar las viejas: sin ráfagas
+DURA_S = 200  # una vuelta no empieza nada más pasado esto, y la siguiente es a los 300
+INTENTOS = 3  # veces que el SENAMHI tiene que decir que no tiene una imagen que él mismo lista
 MAXIMO_LISTA, MAXIMO_IMAGEN = 2_000_000, 5_000_000
-TOPE_BYTES = 10_000_000_000  # unos 20 días de los tres radares
+#: En 24 horas. Recuperar lo viejo se detiene primero, después las de lluvia, y al final queda una por media hora.
+TOPE_RECUPERA, TOPE_LLUVIA, TOPE_DIA = 350_000_000, 450_000_000, 500_000_000
+RECUPERA = 30  # días hacia atrás, si el SENAMHI todavía los tiene
+PISTA = 7  # por dónde se empieza a buscar cuántos guarda; no por ayer, que pudo estar apagado el radar
 LIBRE_BYTES = 15_000_000_000  # con menos espacio libre que esto en el disco, no se baja nada
-VIEJO = timedelta(minutes=40)  # sin imagen nueva por más de esto, --estado lo dice
+VIEJO = timedelta(minutes=70)  # sin imagen nueva por más de esto, --estado lo dice
+AVISA_DESDE = 0.8  # del tope de espacio
 RECHAZOS = frozenset({401, 403, 418, 429, 451})
-FIRMA = b"\x89PNG\r\n\x1a\n"
 
 
 class Respuesta(NamedTuple):
     codigo: int
     cuerpo: bytes
     espera_s: int = 0  # lo que el servidor pidió esperar (Retry-After)
+    tipo: str = "image/png"  # con HEAD no viene el cuerpo, y esto dice si era una imagen o una página
+    corte: str = ""  # por qué no llegó entera
 
 
 class NoQuiere(Exception):
-    """El servidor dijo que no. No se vuelve a intentar en esta vuelta."""
+    """El servidor dijo que no. No se vuelve a intentar en esta vuelta. ``ocupado``: solo pidió esperar un momento."""
 
-    def __init__(self, motivo: str, espera_s: int = 0):
+    def __init__(self, motivo: str, espera_s: int = 0, ocupado: bool = False):
         super().__init__(motivo)
-        self.espera_s = espera_s
+        self.espera_s, self.ocupado = espera_s, ocupado
 
 
 class Cambio(Exception):
     """La fuente respondió algo que no es lo que este programa conoce."""
+
+
+class SinTiempo(Exception):
+    """Se acabó el tiempo de la vuelta: lo que falta sigue en la próxima."""
 
 
 class Imagen(NamedTuple):
@@ -125,35 +122,62 @@ def _tls() -> ssl.SSLContext:
 
 
 def _segundos(texto: Optional[str]) -> int:
-    return int(texto) if texto and texto.strip().isdigit() else 0
+    """``Retry-After``: segundos, o la fecha en que se puede volver."""
+    if not texto or texto.strip().isdigit():
+        return int(texto or 0)
+    try:
+        return max(0, int(email.utils.parsedate_to_datetime(texto).timestamp() - time.time()))
+    except (TypeError, ValueError):
+        return 0
 
 
-def pide(url: str, maximo: int) -> Respuesta:
+def _lee(r, maximo: int) -> tuple[bytes, str]:
+    """Lo que llegó, y qué lo cortó. Cortado o demasiado largo ya se bajó, y tiene que contar para el tope del día."""
+    cuerpo = b""
+    try:
+        while len(cuerpo) <= maximo:
+            parte = r.read(min(1 << 16, maximo + 1 - len(cuerpo)))
+            if not parte:
+                break
+            cuerpo += parte
+    except (OSError, http.client.HTTPException) as e:
+        return cuerpo + getattr(e, "partial", b""), type(e).__name__
+    return cuerpo, f"faltaron {r.length} bytes" if r.length else ""
+
+
+def pide(url: str, maximo: int, metodo: str = "GET") -> Respuesta:
     abre = urllib.request.build_opener(_SinDesvios, urllib.request.HTTPSHandler(context=_tls()))
-    pedido = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, image/png"})
+    pedido = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json, image/png"}, method=metodo)
     try:
         with abre.open(pedido, timeout=30) as r:
-            cuerpo = r.read(maximo + 1)
-            if len(cuerpo) > maximo:
-                raise Cambio(f"respuesta de más de {maximo // 1_000_000} MB: {url}")
-            if r.length:  # faltó parte de lo que el servidor dijo que mandaba
-                raise OSError(f"{SERVIDOR} cortó la respuesta: faltaron {r.length} bytes")
-            return Respuesta(r.status, cuerpo)
+            cuerpo, corte = _lee(r, maximo)
+            return Respuesta(r.status, cuerpo, tipo=r.headers.get("Content-Type", ""), corte=corte)
     except http.client.HTTPException as e:  # una respuesta cortada no es un OSError
         raise OSError(f"{SERVIDOR} cortó la respuesta ({type(e).__name__})") from e
     except urllib.error.HTTPError as e:
-        return Respuesta(e.code, e.read(20_000), _segundos(e.headers.get("Retry-After")))
+        return Respuesta(e.code, _lee(e, 20_000)[0], _segundos(e.headers.get("Retry-After")))
 
 
-def _acepta(r: Respuesta, que: str) -> Respuesta:
+def _dice_que_no(r: Respuesta, que: str) -> None:
+    motivo = f"{SERVIDOR} respondió {r.codigo} a {que}"
     if r.codigo in RECHAZOS:
-        raise NoQuiere(f"{SERVIDOR} respondió {r.codigo} a {que}", r.espera_s)
+        raise NoQuiere(motivo, r.espera_s)
+    if r.codigo == 503 and r.espera_s:
+        raise NoQuiere(motivo, r.espera_s, ocupado=True)
     if r.codigo >= 500:
-        raise OSError(f"{SERVIDOR} respondió {r.codigo} a {que}")
+        raise OSError(motivo)
+
+
+def _acepta(r: Respuesta, que: str, maximo: int) -> Respuesta:
+    _dice_que_no(r, que)
     if r.codigo == 404:  # lo que ya no está también llega como página, y no es un «no»
         return r
-    if r.cuerpo.lstrip()[:1] == b"<":
+    if r.cuerpo.lstrip()[:1] == b"<" or r.tipo.startswith("text/html"):
         raise NoQuiere(f"{SERVIDOR} respondió una página en vez de {que}; empieza así: {r.cuerpo.lstrip()[:120]!r}")
+    if len(r.cuerpo) > maximo:
+        raise Cambio(f"{que} pesa más de {maximo / 1e6:g} MB")
+    if r.corte:
+        raise OSError(f"{SERVIDOR} cortó {que}: {r.corte}")
     return r
 
 
@@ -171,7 +195,7 @@ def _imagen(radar: str, dato: dict) -> Imagen:
     if partes.scheme != "https" or partes.hostname != SERVIDOR or not partes.path.startswith(RUTA_IMAGEN):
         raise Cambio(f"la imagen está en otro lugar: {url[:160]}")
     nombre = re.fullmatch(r"Radar[A-Za-z]+_(\d{8}-\d{4})_[A-Za-z0-9_]+\.png", partes.path.rsplit("/", 1)[-1])
-    if not nombre or nombre[1] != f"{hora:%Y%m%d-%H%M}":
+    if not nombre or nombre[1] != radar_archivo.texto(hora):
         raise Cambio(f"el nombre no dice la misma hora que la lista ({dato['validAt']}): {url[:160]}")
     return Imagen(radar, hora, url)
 
@@ -194,198 +218,258 @@ def lee_lista(radar: str, r: Respuesta, ahora: datetime) -> list[Imagen]:
     return imagenes
 
 
-# --- la imagen -----------------------------------------------------------------
-
-def revisa_png(cuerpo: bytes) -> tuple[int, int]:
-    """Ancho y alto, si el archivo está entero. Cada parte de un PNG trae su suma: así se ve una bajada cortada o alterada."""
-    if not cuerpo.startswith(FIRMA):
-        raise Cambio(f"no es un PNG; empieza así: {cuerpo[:60]!r}")
-    lugar, medidas = len(FIRMA), (0, 0)
-    while lugar + 12 <= len(cuerpo):
-        largo, tipo = struct.unpack(">I4s", cuerpo[lugar:lugar + 8])
-        fin = lugar + 8 + largo
-        if fin + 4 > len(cuerpo) or zlib.crc32(cuerpo[lugar + 4:fin]) != struct.unpack(">I", cuerpo[fin:fin + 4])[0]:
-            raise Cambio(f"el PNG llegó cortado o dañado ({len(cuerpo)} bytes)")
-        if tipo == b"IHDR":
-            medidas = struct.unpack(">II", cuerpo[lugar + 8:lugar + 16])
-        if tipo == b"IEND":
-            return medidas
-        lugar = fin + 4
-    raise Cambio(f"el PNG llegó cortado ({len(cuerpo)} bytes)")
-
-
-# --- la carpeta ----------------------------------------------------------------
-
-def carpeta(cual: str = "radar") -> Path:
-    fija = os.environ.get(f"ENSO_{cual.upper()}")
-    if fija:
-        return Path(fija)
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "ObservatorioENSO" / cual
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "observatorio-enso" / cual
-
-
-def destino(raiz: Path, i: Imagen) -> Path:
-    return raiz / "imagenes" / i.radar / f"{i.hora:%Y-%m-%d}" / f"{i.hora:%H%M}.png"
-
-
-def guardadas(raiz: Path) -> list[Path]:
-    """Solo lo que este programa guardó, de lo más viejo a lo más nuevo."""
-    suyas = (p for radar in RADARES for p in (raiz / "imagenes" / radar).glob("[0-9]*-[0-9]*-[0-9]*/[0-9][0-9][0-9][0-9].png"))
-    return sorted(suyas, key=lambda p: (p.parent.name, p.name, p.parent.parent.name))
-
-
-def escribe(donde: Path, cuerpo: bytes) -> None:
-    """Entero o nada: un corte de luz a mitad no deja una imagen a medias con nombre de buena."""
-    donde.parent.mkdir(parents=True, exist_ok=True)
-    borrador = donde.with_suffix(".parcial")
-    try:
-        borrador.write_bytes(cuerpo)
-        os.replace(borrador, donde)
-    finally:
-        borrador.unlink(missing_ok=True)
-
-
-def anota(raiz: Path, ahora: datetime, **datos) -> None:
-    registro = raiz / "registro" / f"{ahora:%Y-%m-%d}.jsonl"
-    registro.parent.mkdir(parents=True, exist_ok=True)
-    with registro.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"cuando": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", **datos}, ensure_ascii=False) + "\n")
-
-
-def lee_estado(raiz: Path) -> dict:
-    try:
-        estado = json.loads((raiz / "estado.json").read_text(encoding="utf-8"))
-        return estado if isinstance(estado, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def guarda_estado(raiz: Path, estado: dict) -> None:
-    escribe(raiz / "estado.json", json.dumps(estado, ensure_ascii=False, indent=1).encode())
-
-
-@contextlib.contextmanager
-def turno(raiz: Path) -> Iterator[bool]:
-    """Falso si otra vuelta está en marcha: dos a la vez pedirían lo mismo dos veces."""
-    raiz.mkdir(parents=True, exist_ok=True)
-    with (raiz / "turno").open("w") as f:
-        try:
-            if fcntl:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            yield False
-            return
-        yield True
-
-
-def hace_lugar(raiz: Path, tope: int = TOPE_BYTES) -> int:
-    """Borra las imágenes más viejas hasta entrar en el tope. Devuelve cuántas borró."""
-    todas = [(p, p.stat().st_size) for p in guardadas(raiz)]
-    sobra, borradas = sum(b for _, b in todas) - tope, 0
-    for p, pesa in todas:
-        if sobra <= 0:
-            break
-        p.unlink()
-        sobra, borradas = sobra - pesa, borradas + 1
-        if not any(p.parent.iterdir()):
-            p.parent.rmdir()
-    return borradas
-
-
 # --- una vuelta ----------------------------------------------------------------
 
-class Vuelta:
-    """Una vuelta por los tres radares. Lo que falla en uno no frena a los otros; un «no» del servidor frena todo."""
+def _un_rato(seguidas: int) -> timedelta:
+    """Dos vueltas seguidas sin suerte no se esperan. Después se prueba cada 10, 20 y al final 30 minutos: el SENAMHI lista 3 horas, así
+    que esperar eso no pierde ninguna imagen."""
+    return timedelta(minutes=min(30, 10 * (seguidas - 2)), seconds=-CADA_S // 2)
 
-    def __init__(self, raiz: Path, pide: Callable[[str, int], Respuesta] = pide, reloj: Callable[[], float] = time.time,
-                 duerme: Callable[[float], None] = time.sleep, intentos: Optional[dict] = None):
-        self.raiz, self._pide, self.reloj, self.duerme = raiz, pide, reloj, duerme
+
+def _un_dia_como_mucho(veces: int) -> timedelta:
+    """Para una imagen sola: 1, 2, 4, 8, 16 y 24 horas."""
+    return timedelta(hours=min(24, 2 ** min(veces - 1, 5)))
+
+
+class Vuelta:
+    """Los pedidos de una vuelta. Un «no» del servidor frena todo. Lo demás que falla frena solo a ese radar, hasta la vuelta
+    siguiente, y a esa imagen por un tiempo más largo: así ni un radar traba a los otros ni una imagen a las demás."""
+
+    def __init__(self, archivo: radar_archivo.Archivo, estado: dict, pide: Callable[..., Respuesta] = pide,
+                 reloj: Callable[[], float] = time.time, duerme: Callable[[float], None] = time.sleep):
+        self.archivo, self._pide, self.reloj, self.duerme = archivo, pide, reloj, duerme
         self.empezo, self.pedidos = reloj(), 0
         self.fallas: list[str] = []
-        self.avisos: list[str] = []
-        self.nuevas = 0
+        self.avisos = archivo.avisos
+        self.rastros: list[str] = []
+        self.nuevas = self.recuperadas = 0
         self.respondio = False
-        self.intentos: dict[str, int] = dict(intentos or {})
+        self.moldes: dict[str, str] = dict(estado.get("moldes") or {})
+        self.contesto: dict[str, bool] = dict(estado.get("contesto") or {})  # hoy, a cuánto guarda, si no alcanzó una vuelta
+        ahora = self.ahora()
+        self.visto = {k: plan.Visto(archivo.conocidas(k, ahora - timedelta(days=RECUPERA + 1), ahora), r.moja) for k, r in RADARES.items()}
+        self.gastado = archivo.llegado(ahora)
+        self.fuera: set[str] = set()  # radares a los que no se les pide más en esta vuelta
+        self._saltea(archivo.esperas(ahora))
 
     def ahora(self) -> datetime:
         return datetime.fromtimestamp(self.reloj(), timezone.utc)
 
-    def pide(self, url: str, maximo: int, que: str) -> Respuesta:
+    def queda(self) -> bool:
+        return self.reloj() - self.empezo < DURA_S
+
+    def cabe(self, tope: int) -> bool:
+        """Contando la que se va a pedir, que puede ser tan grande como se acepta."""
+        return self.gastado + MAXIMO_IMAGEN <= tope
+
+    def _saltea(self, esperas: dict[str, tuple[int, datetime]]) -> None:
+        """``esperas``: lo que falló hace poco, por radar («PIU»), por lista («lista PIU») o por imagen («PIU20261225-0415»)."""
+        for que, (veces, hasta) in esperas.items():
+            clave = que[-3:]
+            if clave in RADARES:
+                self.fuera.add(clave)
+                self.avisos.append(f"{RADARES[clave].nombre}: {veces} vueltas seguidas con fallas; se vuelve a probar a las {hasta:%H:%M} UTC")
+            else:
+                self.visto[que[:3]].no.add(radar_archivo.momento(que[3:16]))
+
+    def pide(self, url: str, maximo: int, que: str, **con) -> Respuesta:
         if self.pedidos:
             self.duerme(PAUSA_S)
         self.pedidos += 1
-        return _acepta(self._pide(url, maximo), que)
+        r = self._pide(url, maximo, **con)
+        self.gastado += len(r.cuerpo)
+        self.archivo.llego(self.ahora(), len(r.cuerpo))
+        self.respondio = self.respondio or r.codigo < 500
+        return _acepta(r, que, maximo)
 
-    def listas(self) -> dict[str, list[Imagen]]:
-        """Lo que falta de cada radar, sin lo que ya se pidió ``INTENTOS`` veces."""
-        faltan = {}
-        for clave, radar in RADARES.items():
-            try:
-                r = self.pide(LISTA.format(radar=clave, producto=radar.producto, nivel=radar.nivel), MAXIMO_LISTA, f"la lista de {radar.nombre}")
-                hay = lee_lista(clave, r, self.ahora())
-                self.respondio = True
-                if not hay:
-                    self.avisos.append(f"{radar.nombre}: el SENAMHI no ofrece imágenes ahora")
-                faltan[clave] = [i for i in hay if not destino(self.raiz, i).exists() and self.intentos.get(i.url, 0) < INTENTOS]
-            except (Cambio, OSError) as e:
-                self.fallas.append(str(e) or type(e).__name__)
-        return faltan
+    def paso(self, hace: Callable, *con):
+        """Lo que falla queda dicho y no detiene lo demás; si nadie lo previó, con su rastro. Devuelve ``None`` si falló."""
+        try:
+            return hace(*con)
+        except (NoQuiere, SinTiempo):
+            raise
+        except (Cambio, OSError) as e:
+            self.fallas.append(str(e) or type(e).__name__)
+        except Exception as e:  # noqa: BLE001
+            self.fallas.append(f"{type(e).__name__}: {e}")
+            self.rastros.append(traceback.format_exc(limit=-6))
+        return None
 
-    def baja(self, i: Imagen) -> None:
-        radar = RADARES[i.radar]
-        self.intentos[i.url] = self.intentos.get(i.url, 0) + 1
-        r = self.pide(i.url, MAXIMO_IMAGEN, f"una imagen de {radar.nombre}")
-        base = {"radar": i.radar, "hora": f"{i.hora:%Y-%m-%dT%H:%M:%SZ}", "url": i.url}
+    # --- lo que el SENAMHI lista
+
+    def lista(self, clave: str) -> dict[datetime, str]:
+        radar = RADARES[clave]
+        r = self.pide(LISTA.format(radar=clave, producto=radar.producto, nivel=radar.nivel), MAXIMO_LISTA, f"la lista de {radar.nombre}")
+        hay = lee_lista(clave, r, self.ahora())
+        if hay:
+            self.moldes[clave] = hay[-1].url.replace(radar_archivo.texto(hay[-1].hora), "{hora}")
+        else:
+            self.avisos.append(f"{radar.nombre}: el SENAMHI no ofrece imágenes ahora")
+        return {i.hora: i.url for i in hay}
+
+    def listas(self) -> dict[str, dict[datetime, str]]:
+        """Que la lista falle no frena, en la misma vuelta, lo que se pide por su nombre: si un día deja de servir, las imágenes siguen
+        llegando con unas horas de atraso."""
+        hay = {}
+        for clave in [k for k in RADARES if k not in self.fuera and plan.conviene_lista(self.visto[k], self.ahora())]:
+            lista = self.paso(self.lista, clave) if self.cabe(TOPE_DIA) else {}
+            if lista is None:
+                self.archivo.fallo(f"lista {clave}", self.ahora(), _un_rato)
+            else:
+                self.archivo.salio(f"lista {clave}")
+                hay[clave] = lista
+        return hay
+
+    def baja_nuevas(self) -> None:
+        listas = self.listas()
+        for _ in range(POR_VUELTA):
+            faltan = {k: plan.de_la_lista(self.visto[k], sorted(urls), self.ahora(), self.cabe(TOPE_LLUVIA))
+                      for k, urls in listas.items() if k not in self.fuera}
+            clave = plan.mas_nueva(faltan)
+            if clave is None or not self.cabe(TOPE_DIA) or not self.queda():
+                break
+            self.nuevas += self.baja(clave, faltan[clave], listas[clave][faltan[clave]], True)
+
+    # --- una imagen
+
+    def baja(self, clave: str, hora: datetime, url: str, listada: bool) -> bool:
+        """Si se guardó. Una que llega mal, o por la que el servidor falla, se pide otra vez más tarde, cada vez más espaciado: nada de
+        eso quiere decir que el SENAMHI no la tenga."""
+        cual = f"{clave}{radar_archivo.texto(hora)}"
+        llego = self.paso(self._baja, clave, hora, url)
+        if llego:
+            self.archivo.salio(cual)
+        else:
+            self.visto[clave].no.add(hora)
+        if llego is None:
+            self.archivo.fallo(cual, self.ahora(), _un_dia_como_mucho)
+            self.archivo.fallo(clave, self.ahora(), _un_rato)
+            self.fuera.add(clave)
+        else:
+            self.archivo.salio(clave)
+        if llego is False:
+            self._no_la_tiene(clave, hora, listada)
+        return bool(llego)
+
+    def _no_la_tiene(self, clave: str, hora: datetime, listada: bool) -> None:
+        """Un nombre que se adivinó y da 404 no existe. Una imagen que el SENAMHI lista, o listó, puede tardar en aparecer: se le
+        pregunta tres veces, con una hora entre una y otra."""
+        que = f"{clave}{radar_archivo.texto(hora)} 404"
+        if (listada or self.archivo.fallas(que)) and self.archivo.fallo(que, self.ahora(), lambda _: timedelta(hours=1)) < INTENTOS:
+            self.avisos.append(f"{RADARES[clave].nombre}: el SENAMHI lista la imagen de las {hora:%H:%M} UTC y todavía no la tiene")
+        else:
+            self.archivo.no_esta(clave, hora, self.ahora())
+
+    def _baja(self, clave: str, hora: datetime, url: str) -> bool:
+        """Falso si el SENAMHI dice que no la tiene."""
+        radar = RADARES[clave]
+        r = self.pide(url, MAXIMO_IMAGEN, f"una imagen de {radar.nombre}")
         if r.codigo == 404:
-            anota(self.raiz, self.ahora(), **base, falta="el SENAMHI la listó y ya no la tiene")
-            return
+            return False
         if r.codigo != 200:
             raise Cambio(f"{radar.nombre}: una imagen respondió {r.codigo}")
-        ancho, alto = revisa_png(r.cuerpo)
+        try:
+            ancho, alto = dibujo.medidas(r.cuerpo)
+        except dibujo.Roto as e:
+            raise Cambio(f"{radar.nombre}: {e}") from e
         if (ancho, alto) != radar.medidas:
             self.avisos.append(f"{radar.nombre}: la imagen mide {ancho}×{alto} y antes {radar.medidas[0]}×{radar.medidas[1]}: cambió el dibujo")
-        escribe(destino(self.raiz, i), r.cuerpo)
-        anota(self.raiz, self.ahora(), **base, bytes=len(r.cuerpo), sha256=hashlib.sha256(r.cuerpo).hexdigest(), medidas=[ancho, alto])
-        self.nuevas += 1
-        del self.intentos[i.url]
+        self.guarda(clave, hora, r.cuerpo, self.ahora())
+        return True
+
+    def guarda(self, clave: str, hora: datetime, cuerpo: bytes, bajada: datetime) -> None:
+        radar = RADARES[clave]
+        leida = self.archivo.pone(clave, hora, cuerpo, bajada, radar.escala, radar.ancho_mapa)
+        if leida.aviso:
+            self.avisos.append(f"{radar.nombre}: se guardó una imagen que no se pudo leer: {leida.aviso}")
+        self.visto[clave].anota(hora, leida.mueve)
+
+    # --- lo que ya no lista
+
+    def url(self, clave: str, hora: datetime) -> str:
+        return self.moldes[clave].replace("{hora}", radar_archivo.texto(hora))
+
+    def recupera(self) -> None:
+        """Lo que falta de los últimos días: por haber estado apagada, o porque recién se instaló."""
+        dias = {k: min(RECUPERA, self._guarda(k)) for k in RADARES if k in self.moldes}
+        for _ in range(POR_VUELTA):
+            faltan = {k: plan.por_nombre(self.visto[k], RADARES[k].cada, self.ahora(), n) for k, n in dias.items() if k not in self.fuera}
+            clave = plan.mas_nueva(faltan)
+            if clave is None or not self.cabe(TOPE_RECUPERA) or not self.queda():
+                break
+            self.recuperadas += self.baja(clave, faltan[clave], self.url(clave, faltan[clave]), False)
+
+    # --- cuánto guarda
+
+    def _guarda(self, clave: str) -> int:
+        """Lo último que se midió. Mientras no se pueda medir, ``PISTA``: suponer que no guarda nada sería no recuperar nada."""
+        serie = self.archivo.retencion(clave, self.ahora())
+        return serie[-1][1] if serie else PISTA
+
+    def _esta(self, clave: str, hora: datetime) -> bool:
+        """Pregunta sin bajar nada (HEAD). Solo un 404 dice que no está; lo que no se entiende no concluye nada."""
+        if not self.queda():
+            raise SinTiempo
+        r = self.pide(self.url(clave, hora), 0, f"si guarda una imagen de {RADARES[clave].nombre}", metodo="HEAD")
+        if r.codigo not in (200, 404):
+            raise Cambio(f"{RADARES[clave].nombre}: preguntar por una imagen vieja respondió {r.codigo}")
+        return r.codigo == 200
+
+    def _de_hace(self, clave: str, dias: int) -> list[datetime]:
+        """Imágenes de ese día por las que preguntar: las que ya se bajaron, o nombres posibles a dos horas distintas."""
+        dia = self.ahora().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=dias)
+        tuyas = sorted(h for h in self.visto[clave].hay if h.date() == dia.date())
+        if tuyas:
+            return tuyas[::max(1, len(tuyas) // 3)][:3]
+        return [dia + timedelta(hours=h, minutes=m) for h in (5, 17) for m in range(0, 6, RADARES[clave].cada)]
+
+    def _tiene_de_hace(self, hoy: str, clave: str, dias: int) -> bool:
+        que = f"{hoy} {clave} {dias}"
+        if que not in self.contesto:
+            self.contesto[que] = any(self._esta(clave, h) for h in self._de_hace(clave, dias))
+        return self.contesto[que]
+
+    def _averigua(self, hoy: str, clave: str) -> int:
+        return plan.mas_vieja(lambda n: self._tiene_de_hace(hoy, clave, n), self._guarda(clave))
+
+    def mira_retencion(self) -> None:
+        """Una vez al día y por radar, hasta qué día llega lo que guarda el SENAMHI. Con eso se sabe cuánto se puede recuperar. Si el
+        tiempo no alcanza sigue en la vuelta siguiente desde donde quedó; si falla, se prueba mañana."""
+        hoy = f"{self.ahora():%Y-%m-%d}"
+        self.contesto = {que: hay for que, hay in self.contesto.items() if que.startswith(hoy)}
+        with contextlib.suppress(SinTiempo):
+            for clave in [k for k in self.moldes if k not in self.fuera and not self.archivo.miro_retencion(hoy, k)]:
+                self.archivo.anota_retencion(hoy, clave, self.paso(self._averigua, hoy, clave))
 
     def corre(self) -> None:
-        for i in en_orden(self.listas())[:POR_VUELTA]:
-            if self.reloj() - self.empezo > DURA_S:
-                break
-            try:
-                self.baja(i)
-            except (Cambio, OSError) as e:
-                self.fallas.append(str(e) or type(e).__name__)
+        self.baja_nuevas()
+        if self.pedidos and not self.respondio:
+            return  # el servidor no contesta: no se le pide nada más
+        self.mira_retencion()
+        self.recupera()
+
+    def recuerda(self) -> dict:
+        """Lo que la vuelta siguiente necesita saber de esta."""
+        return {"moldes": self.moldes, "contesto": self.contesto}
 
 
-def en_orden(faltan: dict[str, list[Imagen]]) -> list[Imagen]:
-    """Primero la más nueva de cada radar y después las más viejas, que son las que el SENAMHI está por dejar de listar."""
-    nuevas = [f[-1] for f in faltan.values() if f]
-    return nuevas + sorted((i for f in faltan.values() for i in f[:-1]), key=lambda i: i.hora)
+def _espera(estado: dict, ahora: datetime, cuanto: timedelta, motivo: str) -> dict:
+    return {**estado, "pausaDesde": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", "pausaHasta": f"{ahora + cuanto:%Y-%m-%dT%H:%M:%SZ}", "motivo": motivo}
 
 
-def pausa(estado: dict, ahora: datetime, motivo: str, espera_s: int = 0) -> dict:
-    """Después de un «no»: 1 hora, 4 horas y un día, o lo que el servidor pida si es más."""
+def pausa(estado: dict, ahora: datetime, no: NoQuiere) -> dict:
+    """Después de un «no»: 1 hora, 4 horas y un día, o lo que el servidor pida si es más. Si solo dijo que está ocupado, lo que pida."""
+    pedido = timedelta(seconds=min(no.espera_s, 7 * 86400))
+    if no.ocupado:
+        return _espera(estado, ahora, pedido, str(no))
     veces = int(estado.get("rechazos", 0)) + 1
-    horas = min(24, 4 ** (veces - 1))
-    hasta = ahora + max(timedelta(hours=horas), timedelta(seconds=min(espera_s, 7 * 86400)))
-    return {**estado, "rechazos": veces, "pausaHasta": f"{hasta:%Y-%m-%dT%H:%M:%SZ}", "motivo": motivo}
-
-
-def espacia(estado: dict, ahora: datetime, seguidas: int) -> dict:
-    """Si el servidor no contesta (o no hay internet) tres vueltas seguidas, se prueba cada 10, 20 y al final 30 minutos: el SENAMHI
-    lista 3 horas, así que esperar eso no pierde ninguna imagen."""
-    if seguidas < 3:
-        return estado
-    hasta = ahora + timedelta(minutes=min(30, 10 * (seguidas - 2)), seconds=-CADA_S // 2)
-    return {**estado, "pausaHasta": f"{hasta:%Y-%m-%dT%H:%M:%SZ}", "motivo": f"{SERVIDOR} no contesta o no hay internet"}
+    return {**_espera(estado, ahora, max(timedelta(hours=min(24, 4 ** (veces - 1))), pedido), str(no)), "rechazos": veces}
 
 
 def en_pausa(estado: dict, ahora: datetime) -> bool:
+    """Una pausa que empieza después de ahora es de cuando el reloj estaba adelantado, y no vale."""
     try:
-        return ahora < _hora(estado["pausaHasta"])
+        return _hora(estado.get("pausaDesde") or estado["pausaHasta"]) <= ahora < _hora(estado["pausaHasta"])
     except (KeyError, TypeError, ValueError):  # sin pausa, o un estado escrito a mano
         return False
 
@@ -396,38 +480,114 @@ def sin_espacio(raiz: Path) -> str:
 
 
 def _pide_todo(vuelta: Vuelta, estado: dict, ahora: datetime) -> dict:
-    """Corre la vuelta y devuelve el estado con lo que se aprendió del servidor: si dijo que no, si no contestó o si anda bien."""
+    """Corre los pedidos y devuelve el estado con lo que se aprendió del servidor: si dijo que no, si no contestó o si anda bien."""
     try:
         vuelta.corre()
     except NoQuiere as e:
         vuelta.fallas.append(str(e))
-        return pausa(estado, ahora, str(e), e.espera_s)
+        return pausa(estado, ahora, e)
+    if not vuelta.pedidos:
+        return {**estado, "pausaHasta": None, "motivo": None}
     if vuelta.respondio:
-        limpio = {"rechazos": 0} if vuelta.nuevas else {}
+        limpio = {"rechazos": 0} if vuelta.nuevas + vuelta.recuperadas else {}
         return {**estado, **limpio, "sinRespuesta": 0, "pausaHasta": None, "motivo": None}
     seguidas = int(estado.get("sinRespuesta", 0)) + 1
-    return espacia({**estado, "sinRespuesta": seguidas}, ahora, seguidas)
+    return _espera({**estado, "sinRespuesta": seguidas}, ahora, _un_rato(seguidas), f"{SERVIDOR} no contesta o no hay internet")
+
+
+# --- el archivo ------------------------------------------------------------------
+
+def _anota_suelta(vuelta: Vuelta, clave: str, hora: datetime, p: Path) -> None:
+    cuerpo, bajada = p.read_bytes(), datetime.fromtimestamp(p.stat().st_mtime, timezone.utc)
+    vuelta.archivo.llego(bajada, len(cuerpo))
+    vuelta.guarda(clave, hora, cuerpo, bajada)
+
+
+def _anota_sueltas(vuelta: Vuelta) -> None:
+    for clave, hora, p in vuelta.archivo.sueltas_sin_anotar():
+        if not vuelta.queda():
+            break
+        if clave in RADARES:
+            vuelta.paso(_anota_suelta, vuelta, clave, hora, p)
+    vuelta.gastado = vuelta.archivo.llegado(vuelta.ahora())
+
+
+def revisa(vuelta: Vuelta, raiz: Path) -> None:
+    """Antes de pedir: lo que un corte dejó a medias, y lo que está en la carpeta y no en el índice, que no hay que bajar otra vez."""
+    for carpeta in ("imagenes", "paquetes"):
+        vuelta.paso(disco.barre, raiz / carpeta)
+    vuelta.paso(vuelta.archivo.rehace, vuelta.queda)
+    vuelta.paso(_anota_sueltas, vuelta)
+
+
+def _empaca(vuelta: Vuelta) -> int:
+    hechos = 0
+    while vuelta.queda() and vuelta.archivo.empaca(vuelta.ahora()):
+        hechos += 1
+    return hechos
+
+
+def ordena(vuelta: Vuelta, estado: dict) -> dict:
+    """Lo que se hace con lo guardado, también en pausa o sin internet: empacar, pasar al disco externo y no pasar del tope. Que uno
+    falle no detiene a los otros, sobre todo al tope."""
+    archivo = vuelta.archivo
+    return {"paquetes": vuelta.paso(_empaca, vuelta) or 0, "alDisco": vuelta.paso(archivo.muda, estado.get("disco"), vuelta.queda) or 0,
+            "borradas": vuelta.paso(archivo.hace_lugar) or 0}
+
+
+def _avisa(vuelta: Vuelta, estado: dict, hecho: dict, ahora: datetime) -> dict:
+    """Lo que necesita a la persona: que ya puede sacar el disco, o que el espacio se está por acabar (una vez por semana)."""
+    if hecho["alDisco"] and not vuelta.archivo.paquetes("aquí", "copiado"):
+        equipo.avisa_en_pantalla("Las imágenes de radar ya están en el disco externo. Se puede expulsar.")
+    ocupa, semana = vuelta.archivo.ocupa(), f"{ahora:%G-%V}"
+    if ocupa < AVISA_DESDE * radar_archivo.TOPE_BYTES or estado.get("avisoEspacio") == semana:
+        return estado
+    que = "Conviene conectar el disco externo" if estado.get("disco") else "Pronto se borrarán las más viejas"
+    equipo.avisa_en_pantalla(f"Las imágenes de radar ocupan {ocupa / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f}. {que}.")
+    return {**estado, "avisoEspacio": semana}
+
+
+def _hace_todo(vuelta: Vuelta, raiz: Path, estado: dict, ahora: datetime) -> dict:
+    falta = sin_espacio(raiz)
+    if falta:
+        vuelta.fallas.append(falta)
+    revisa(vuelta, raiz)
+    if not falta and not en_pausa(estado, ahora):
+        estado = {**(vuelta.paso(_pide_todo, vuelta, estado, ahora) or estado), **vuelta.recuerda()}
+        equipo.guarda_estado(raiz, estado)  # ya: si algo se corta después, el «no» del servidor tiene que quedar
+    hecho = ordena(vuelta, estado)
+    estado = vuelta.paso(_avisa, vuelta, estado, hecho, ahora) or estado
+    return {**estado, "nuevas": vuelta.nuevas, "recuperadas": vuelta.recuperadas, "pedidos": vuelta.pedidos, **hecho,
+            "fallas": vuelta.fallas, "avisos": vuelta.avisos, "rastros": vuelta.rastros}
+
+
+DICHO = ("nuevas", "recuperadas", "pedidos", "paquetes", "alDisco", "borradas", "fallas", "avisos", "rastros")
+
+
+def _corre(raiz: Path, estado: dict, con: dict) -> dict:
+    archivo = radar_archivo.abre(raiz)
+    try:
+        vuelta = Vuelta(archivo, estado, **con)
+        return _hace_todo(vuelta, raiz, estado, vuelta.ahora())
+    finally:
+        archivo.cierra()
 
 
 def una_vuelta(raiz: Path, **con) -> int:
-    with turno(raiz) as es_mio:
-        estado = lee_estado(raiz)
-        vuelta = Vuelta(raiz, intentos=estado.get("intentos"), **con)
-        ahora = vuelta.ahora()
-        if not es_mio or en_pausa(estado, ahora):
+    with equipo.turno(raiz) as es_mio:
+        if not es_mio:
             return 0
-        falta = sin_espacio(raiz)
-        if falta:
-            vuelta.fallas.append(falta)
-        else:
-            estado = _pide_todo(vuelta, estado, ahora)
-        dicho = {"nuevas": vuelta.nuevas, "fallas": vuelta.fallas, "avisos": vuelta.avisos}
-        anota(raiz, ahora, vuelta=True, **dicho)  # para saber después si un hueco fue del radar, del servidor o de este equipo
-        recientes = dict(list(vuelta.intentos.items())[-200:])
-        guarda_estado(raiz, {**estado, **dicho, "ultimaVuelta": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", "intentos": recientes, "borradas": hace_lugar(raiz)})
+        ahora = datetime.fromtimestamp(con.get("reloj", time.time)(), timezone.utc)
+        try:
+            estado = _corre(raiz, equipo.lee_estado(raiz), con)
+        except Exception as e:  # noqa: BLE001 — ni siquiera pudo empezar: que --estado lo diga
+            estado = {**equipo.lee_estado(raiz), "nuevas": 0, "recuperadas": 0, "fallas": [f"{type(e).__name__}: {e}"], "avisos": [],
+                      "rastros": [traceback.format_exc(limit=-6)]}
+        equipo.guarda_estado(raiz, {**estado, "ultimaVuelta": f"{ahora:%Y-%m-%dT%H:%M:%SZ}"})
+        equipo.anota(raiz, ahora, **{k: estado[k] for k in DICHO if k in estado})  # para saber después de quién fue un hueco
     if sys.stderr.isatty():  # programada, todo esto queda en el registro; el .log es solo para lo inesperado
-        print("\n".join([f"{vuelta.nuevas} imágenes nuevas", *vuelta.fallas, *vuelta.avisos]), file=sys.stderr)
-    return 1 if vuelta.fallas else 0
+        print("\n".join([f"{estado['nuevas']} imágenes nuevas y {estado['recuperadas']} recuperadas", *estado["fallas"], *estado["avisos"]]), file=sys.stderr)
+    return 1 if estado["fallas"] else 0
 
 
 # --- lo que se le dice a una persona --------------------------------------------
@@ -437,89 +597,112 @@ def _hace(ahora: datetime, hora: datetime) -> str:
     return f"hace {minutos} min" if minutos < 120 else f"hace {minutos // 60} h"
 
 
-def _ultima(raiz: Path, radar: str) -> Optional[datetime]:
-    suyas = [p for p in guardadas(raiz) if p.parent.parent.name == radar]
-    return datetime.strptime(suyas[-1].parent.name + suyas[-1].stem, "%Y-%m-%d%H%M").replace(tzinfo=timezone.utc) if suyas else None
-
-
-def _de_radar(raiz: Path, clave: str, ahora: datetime) -> tuple[str, bool]:
-    ultima = _ultima(raiz, clave)
+def _de_radar(archivo: radar_archivo.Archivo, clave: str, ahora: datetime) -> tuple[str, bool]:
+    ultima = archivo.ultima(clave)
     al_dia = ultima is not None and ahora - ultima <= VIEJO
     dice = f"última imagen {_hace(ahora, ultima)}" if ultima else "ninguna imagen"
-    return f"{'bien ' if al_dia else 'FALTA'}  {RADARES[clave].nombre}: {dice}", al_dia
+    return f"{'bien ' if al_dia else 'FALTA'}  {RADARES[clave].nombre}: {dice}; {plan.dias_de_mirar(archivo.retencion(clave, ahora))}", al_dia
+
+
+def _de_discos(archivo: radar_archivo.Archivo, elegido: Optional[dict]) -> tuple[list[str], bool]:
+    """Qué hay en cada disco externo, y si está todo lo que tendría que estar."""
+    en, bien = archivo.en_discos(), True
+    mio = (elegido or {}).get("id")
+    lineas = [equipo.del_disco(elegido, len(archivo.paquetes("aquí", "copiado")), len(en.get(mio, ("", []))[1]))]
+    lineas += [f"en otro disco externo, {ruta}: {len(nombres)} paquetes" for cual, (ruta, nombres) in en.items() if cual != mio]
+    for cual, (ruta, nombres) in en.items():
+        with contextlib.suppress(OSError):  # si no se deja leer, ya lo dijo del_disco
+            donde = disco.puesto({"id": cual, "ruta": ruta})
+            no_estan = [n for n in nombres if donde and not (donde / n).exists()]
+            bien = bien and not no_estan
+            lineas += [f"FALTA  {len(no_estan)} paquetes que ya no están en {ruta}: {', '.join(no_estan[:3])}"] if no_estan else []
+    return lineas, bien
+
+
+def _de_vuelta(estado: dict, ahora: datetime) -> tuple[list[str], bool]:
+    """Cómo terminó la última vuelta."""
+    detenido, fallas = en_pausa(estado, ahora), estado.get("fallas", [])
+    lineas = [f"EN PAUSA hasta {_hora(estado['pausaHasta']) - timedelta(hours=5):%d/%m %H:%M} (hora del Perú): {estado.get('motivo')}. "
+              "No conviene insistir; para volver antes: --reanudar"] if detenido else []
+    return lineas + [f"falló: {f}" for f in fallas] + [f"aviso: {a}" for a in estado.get("avisos", [])], not (detenido or fallas)
 
 
 def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
     """Las líneas de ``--estado`` y si todo anda bien."""
-    estado, radares, todas = lee_estado(raiz), [_de_radar(raiz, clave, ahora) for clave in RADARES], guardadas(raiz)
-    lineas = [texto for texto, _ in radares]
-    lineas.append(f"{len(todas)} imágenes, {sum(p.stat().st_size for p in todas) / 1e9:.1f} GB de {TOPE_BYTES / 1e9:.0f} GB, en {raiz}")
-    detenido, fallas, avisos = en_pausa(estado, ahora), estado.get("fallas", []), estado.get("avisos", [])
-    if detenido:
-        lineas.append(f"EN PAUSA hasta {_hora(estado['pausaHasta']) - timedelta(hours=5):%d/%m %H:%M} (hora del Perú): {estado.get('motivo')}. "
-                      "No conviene insistir; para volver antes: --reanudar")
-    lineas += [f"falló: {f}" for f in fallas] + [f"aviso: {a}" for a in avisos]
-    return lineas, not (detenido or fallas) and all(al_dia for _, al_dia in radares)
+    estado = equipo.lee_estado(raiz)
+    try:
+        archivo = radar_archivo.Archivo(raiz)
+    except sqlite3.DatabaseError as e:
+        return [f"FALTA  no se puede leer el índice ({e}): si está dañado, la próxima vuelta lo rehace"], False
+    try:
+        radares = [_de_radar(archivo, clave, ahora) for clave in RADARES]
+        discos, bien = _de_discos(archivo, estado.get("disco"))
+        lineas = [texto for texto, _ in radares] + [
+            f"{archivo.cuantas()} imágenes en esta computadora, {archivo.ocupa() / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f} GB, en {raiz}",
+            f"bajado en 24 horas: {archivo.llegado(ahora) / 1e6:.0f} MB de {TOPE_DIA / 1e6:.0f}", *discos]
+    finally:
+        archivo.cierra()
+    dicho, sin_fallas = _de_vuelta(estado, ahora)
+    return lineas + dicho, bien and sin_fallas and all(al_dia for _, al_dia in radares)
 
 
-# --- macOS ---------------------------------------------------------------------
-
-def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dict[str, str]) -> bytes:
-    return plistlib.dumps({
-        "Label": etiqueta, "ProgramArguments": orden, "RunAtLoad": True,
-        # Con horas fijas, macOS corre al despertar la que se perdió dormida; con StartInterval se la salta.
-        "StartCalendarInterval": [{"Minute": m} for m in range(0, 60, cada_s // 60)],
-        "ProcessType": "Background", "LowPriorityIO": True, "StandardOutPath": "/dev/null",
-        "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", **entorno}})
-
-
-def ruta_plist(etiqueta: str = ETIQUETA) -> Path:
-    return Path.home() / "Library" / "LaunchAgents" / f"{etiqueta}.plist"
-
-
-def _launchctl(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["launchctl", *args], capture_output=True, text=True, timeout=60)
-
-
-def programa_tarea(etiqueta: str, tarea: bytes) -> None:
-    """La deja corriendo desde ya y cada vez que la persona inicia sesión. Reemplaza a la anterior."""
-    ruta_plist(etiqueta).parent.mkdir(parents=True, exist_ok=True)
-    ruta_plist(etiqueta).write_bytes(tarea)
-    dominio = f"gui/{os.getuid()}"
-    _launchctl("bootout", f"{dominio}/{etiqueta}")
-    for espera in (1, 2, 4, 8, 0):  # la anterior puede estar terminando todavía
-        r = _launchctl("bootstrap", dominio, str(ruta_plist(etiqueta)))
-        if not r.returncode or not espera:
-            break
-        time.sleep(espera)
-    if r.returncode:
-        raise RuntimeError(f"launchctl no cargó la tarea: {r.stderr.strip() or r.stdout.strip()}")
-
-
-def quita_tarea(etiqueta: str) -> None:
-    lugar = f"gui/{os.getuid()}/{etiqueta}"
-    r = _launchctl("bootout", lugar)
-    existia = ruta_plist(etiqueta).exists()
-    ruta_plist(etiqueta).unlink(missing_ok=True)
-    if existia and r.returncode and _launchctl("print", lugar).returncode == 0:
-        raise RuntimeError(f"la tarea sigue cargada: {r.stderr.strip()}")
-
+# --- lo que se pide a mano -------------------------------------------------------
 
 def instala(raiz: Path) -> str:
-    programa = raiz / "programa" / "radar_senamhi.py"
-    escribe(programa, Path(__file__).read_bytes())
-    programa_tarea(ETIQUETA, plist(ETIQUETA, [sys.executable, str(programa)], CADA_S, raiz, {"ENSO_RADAR": str(raiz)}))
+    for parte in PARTES:
+        equipo.escribe(raiz / "programa" / parte, (Path(__file__).resolve().parents[1] / parte).read_bytes())
+    (raiz / "programa" / "radar_senamhi.py").unlink(missing_ok=True)  # la primera versión era un solo archivo
+    orden = [sys.executable, str(raiz / "programa" / "tools" / "radar_senamhi.py")]
+    equipo.programa_tarea(ETIQUETA, equipo.plist(ETIQUETA, orden, CADA_S, raiz, {"ENSO_RADAR": str(raiz)}))
     return f"Programada cada {CADA_S // 60} minutos con {sys.executable}. Imágenes en {raiz}"
 
 
 def quita(raiz: Path) -> str:
-    quita_tarea(ETIQUETA)
+    equipo.quita_tarea(ETIQUETA)
     return f"Ya no corre. Las imágenes siguen en {raiz}: se pueden borrar a mano"
 
 
 def reanuda(raiz: Path) -> str:
-    guarda_estado(raiz, {**lee_estado(raiz), "rechazos": 0, "sinRespuesta": 0, "pausaHasta": None, "motivo": None})
+    equipo.cambia_estado(raiz, rechazos=0, sinRespuesta=0, pausaDesde=None, pausaHasta=None, motivo=None)
+    archivo = radar_archivo.Archivo(raiz)
+    for clave in RADARES:
+        archivo.salio(clave)
+        archivo.salio(f"lista {clave}")
+    archivo.cierra()
     return "Listo: vuelve a pedir en la próxima vuelta"
+
+
+def elige_disco(raiz: Path, ruta: str) -> str:
+    elegido = disco.elige(Path(ruta).expanduser(), "Radar SENAMHI")
+    equipo.cambia_estado(raiz, disco=elegido)
+    return (f"Los paquetes pasan a {elegido['ruta']} cada vez que ese disco esté conectado, y recién cuando se comprueba la copia, en la "
+            "vuelta siguiente, se borran de aquí. La primera vez macOS pide permiso para usar el disco")
+
+
+def saca(raiz: Path, radar: str, dia: str) -> str:
+    archivo, donde, n = radar_archivo.Archivo(raiz), raiz / "sacadas" / radar / dia, 0
+    try:
+        for hora, png in archivo.saca(radar, dia):
+            equipo.escribe(donde / f"{hora:%H%M}.png", png)
+            n += 1
+    finally:
+        archivo.cierra()
+    return f"{n} imágenes en {donde}" if n else f"no hay imágenes de {radar} del {dia} (hora UTC)"
+
+
+def _estado(raiz: Path) -> int:
+    lineas, bien = informe(raiz, datetime.now(timezone.utc))
+    print("\n".join(lineas))
+    return 0 if bien else 1
+
+
+def _hace_a_mano(hace: Callable[[], str]) -> int:
+    try:
+        print(hace())
+        return 0
+    except (LookupError, OSError, RuntimeError, dibujo.Roto, sqlite3.DatabaseError) as e:
+        print(f"no se pudo: {e}", file=sys.stderr)
+        return 1
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -527,18 +710,17 @@ def main(argv: Optional[list[str]] = None) -> int:
     una = p.add_mutually_exclusive_group()
     for opcion in ("instalar", "quitar", "reanudar", "estado"):
         una.add_argument(f"--{opcion}", action="store_true")
-    a, raiz = p.parse_args(argv), carpeta()
+    una.add_argument("--disco", metavar="CARPETA")
+    una.add_argument("--sacar", nargs=2, metavar=("RADAR", "AAAA-MM-DD"))
+    a, raiz = p.parse_args(argv), equipo.carpeta("radar")
     if (a.instalar or a.quitar) and sys.platform != "darwin":
         p.error("la programación automática está hecha solo para macOS; en otro sistema, correrlo cada 5 minutos con cron")
-    if a.estado:
-        lineas, bien = informe(raiz, datetime.now(timezone.utc))
-        print("\n".join(lineas))
-        return 0 if bien else 1
-    for pedida, hace in ((a.instalar, instala), (a.quitar, quita), (a.reanudar, reanuda)):
+    pedidas = ((a.instalar, lambda: instala(raiz)), (a.quitar, lambda: quita(raiz)), (a.reanudar, lambda: reanuda(raiz)),
+               (a.disco, lambda: elige_disco(raiz, a.disco)), (a.sacar, lambda: saca(raiz, *a.sacar)))
+    for pedida, hace in pedidas:
         if pedida:
-            print(hace(raiz))
-            return 0
-    return una_vuelta(raiz)
+            return _hace_a_mano(hace)
+    return _estado(raiz) if a.estado else una_vuelta(raiz)
 
 
 if __name__ == "__main__":
