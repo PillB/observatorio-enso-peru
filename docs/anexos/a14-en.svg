@@ -173,7 +173,7 @@
     <text class="ar-t" x="540" y="563.6" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a14-e-6" data-edge="6" data-from="contraste" data-to="issues" tabindex="0">
-    <title>6. Cross-checks between sources → incidente-datos issues: the run&#x27;s warnings. Through run-report.json and the incidents job, on main only.</title>
+    <title>6. Cross-checks between sources → incidente-datos issues: the run&#x27;s warnings. Through run-report.json and despues-de-publicar.yml, on main only.</title>
     <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 762 Q738 768 744 768 L1086 768 Q1092 768 1092 762 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="915" cy="768" r="9"/>
     <text class="ar-t" x="915" y="771.8" font-size="10.5" text-anchor="middle">6</text>
@@ -440,7 +440,7 @@
   <text class="ar-t" x="506" y="1048.6" font-size="10.5" text-anchor="middle">6</text>
   <text class="ar-t" x="526" y="1048.8" font-size="11.5">the run&#x27;s warnings</text>
   <text class="ar-m" x="526" y="1062.8" font-size="10.5">Cross-checks between sources → incidente-datos issues</text>
-  <text class="ar-s" x="526" y="1077.8" font-size="11">Through run-report.json and the incidents job, on main only.</text>
+  <text class="ar-s" x="526" y="1077.8" font-size="11">Through run-report.json and despues-de-publicar.yml, on main only.</text>
   <circle class="ar-badge ar-e-human" cx="506" cy="1100.8" r="9"/>
   <text class="ar-t" x="506" y="1104.6" font-size="10.5" text-anchor="middle">7</text>
   <text class="ar-t" x="526" y="1104.8" font-size="11.5">source error</text>

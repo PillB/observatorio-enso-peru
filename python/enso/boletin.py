@@ -59,7 +59,7 @@ FEN_HAZARDS = {
     "lluvias": "lluvias intensas", "huaico": "huaicos y activación de quebradas", "inundacion": "inundaciones",
     "oleaje": "oleaje anómalo", "sequia": "caudal de ríos", "emergencia": "lluvias en curso",
 }
-FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\brío\b|crecida|hidrol[óo]gic", re.I)
+FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\br[íi]o\b|crecida|hidrol[óo]gic", re.I)
 LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 1: ("amarillo", "Amarillo", "#f5d046"),
           0: ("sin-nivel", "Sin nivel", "#8fa0b4"), -1: ("verde", "Sin avisos", "#1f7a4c")}
 TOP = 10
@@ -379,7 +379,7 @@ def hazard_words(hz: list[str], title: str = "") -> list[str]:
         t = title.lower()
         words = ["lluvias intensas" if re.search(r"precipitaci|lluvi", t) else
                  "huaicos y activación de quebradas" if re.search(r"quebrad|huai?co", t) else
-                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\brío\b|caudal|crecida|hidrol[óo]gic", t)
+                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\br[íi]o\b|caudal|crecida|hidrol[óo]gic", t)
                  else "inundaciones"]
     return list(dict.fromkeys(words))
 
@@ -570,9 +570,9 @@ def unconfirmed_deps(avisos: list[dict], known=None) -> dict[str, int]:
 
 
 def _unconfirmed_count(avisos: list[dict], segs: list[dict]) -> int:
-    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó."""
+    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó y no ha vencido."""
     lost = unconfirmed_deps(avisos)
-    return sum(1 for s in segs if lost.get(s["code"], -1) > s["rank"])
+    return sum(1 for s in segs if lost.get(s["code"], -1) > (-1 if s.get("ended") else s["rank"]))
 
 
 def unread_text(failed: list[str]) -> list[str]:
@@ -1660,7 +1660,8 @@ def _texts(doc: dict, rows: list[dict], evs: list[dict], reports: list[dict], t:
     """Los contadores, los plazos y las frases de un momento. En las frases no entran los departamentos cuyos avisos ya
     vencieron: lo que se dice en presente es lo que sigue."""
     live = [r for r in rows if not r.get("ended")]
-    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs)}
+    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs),
+              "sinConfirmar": _unconfirmed_count(doc["unconfirmed"], rows)}
     summary, lines = summary_line(doc["enso"], live, counts), headline(doc["enso"], live, evs, reports, doc["scenario"], t, doc["sources"]["failed"])
     if not any(r["rank"] >= 0 for r in live) and counts["vencidos"]:
         # «Ninguna institución tiene hoy un aviso» sería falso: nadie lo ha mirado desde el corte.
