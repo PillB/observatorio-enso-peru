@@ -247,9 +247,9 @@ def _noticias(tmp):
                              datetime(2026, 12, 25, tzinfo=timezone.utc), None)
 
 
-def _tablero(tmp):
-    externo.corre(argparse.Namespace(out=tmp / "x.json", corte=None, ahora=None, estado=None, lento=None, reporte=None,
-                                     fixtures=None, modo="real"))
+def _tablero(tmp):  # con la hora fija: la dirección de la Defensoría la lleva, y las dos corridas se comparan
+    externo.corre(argparse.Namespace(out=tmp / "x.json", corte=None, ahora="2026-12-25T00:00:00Z", estado=None, lento=None,
+                                     reporte=None, fixtures=None, modo="real"))
 
 
 PROGRAMAS = {

@@ -4721,8 +4721,8 @@
      "kind": "data",
      "label_es": "eventos.csv y CSV",
      "label_en": "eventos.csv and CSVs",
-     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío es «no reportado», no cero.",
-     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact means «not reported», not zero."
+     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío no es cero: no se reportó, o no se pudo leer (ImpactoReportado).",
+     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact is not zero: it was not reported, or could not be read (ImpactoReportado)."
     },
     {
      "from": "tab",
