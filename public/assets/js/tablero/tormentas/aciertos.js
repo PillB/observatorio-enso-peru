@@ -41,7 +41,7 @@ function enVivo(c, v) {
   const faltan = DIAS_MINIMOS - c.diasConLluvia, dias = `del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}`;
   const mejora = c.mejoraPct === null ? 'No hubo lluvia fuerte con que compararlos.'
     : `Donde no llovía al calcular, la ventana de 3 a 6 horas (como la de ${tramo(v)}) fue ${contra(c.mejoraPct)} decir lo habitual a esa hora (rango ${c.mejoraRango[0]} a ${c.mejoraRango[1]}).`;
-  return html`<p>En vivo, ${dias}: ${c.emitidos} cálculos de ${c.esperados} esperados. ${mejora}${faltan > 0 ? ` Faltan ${faltan} días con lluvia fuerte para darlo por firme.` : ''}</p>`;
+  return html`<p>En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}${faltan > 0 ? ` Faltan ${faltan} días con lluvia fuerte para darlo por firme.` : ''}</p>`;
 }
 
 const ZONAS = [['costa', 'Costa', 'la costa'], ['peru', 'Todo el Perú', 'todo el Perú']];
