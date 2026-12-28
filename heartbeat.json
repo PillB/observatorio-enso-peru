@@ -1,8 +1,8 @@
 {
  "schema": "enso-relay-heartbeat/1",
- "at": "2026-12-28T21:36:32+00:00",
+ "at": "2026-12-28T23:58:35+00:00",
  "result": "ok",
- "reachable": "250/258",
+ "reachable": "155/162",
  "summary": {
   "enfen": "3/3",
   "igp": "1/1",
@@ -18,10 +18,10 @@
   "unsa": "1/1",
   "enfen-docs": "4/11",
   "imarpe-repo": "27/27",
-  "coen-paginas": "21/21",
-  "coen-docs": "160/160",
+  "coen-paginas": "11/11",
+  "coen-docs": "74/74",
   "enlaces": "3/3",
-  "minsa-defunciones": "0/1"
+  "minsa-defunciones": "1/1"
  },
  "failures": [
   {
@@ -63,18 +63,13 @@
    "status": 200,
    "class": "empty",
    "error": "se esperaba un PDF y llegó html"
-  },
-  {
-   "url": "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download#totales-por-mes",
-   "class": "connect",
-   "error": "la descarga se cortó con 691 MB bajados (RemoteProtocolError)"
   }
  ],
  "collector": {
   "tz": "America/Lima",
-  "contract": 5,
+  "contract": 6,
   "runner": "collector_service/1",
-  "kit": "2026.12.28-b74c352",
+  "kit": "2026.12.28-8ee63bb",
   "os": "macOS-26.7.3",
   "python": "3.12.16",
   "git": "2.50.1 (Apple Git-155)",
@@ -91,8 +86,7 @@
   "dns": 5,
   "empty": 1,
   "http-403": 2,
-  "ok": 1,
-  "timeout": 1
+  "ok": 2
  },
- "carried": 181
+ "carried": 328
 }
