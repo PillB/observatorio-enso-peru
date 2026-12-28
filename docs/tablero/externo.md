@@ -31,7 +31,8 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-avisos` | aviso | 3 h | GeoServer, capa `g_aviso:view_aviso`, por número y día |
 | `senamhi-umbrales` | observado | 2 h | GeoServer, `g_umbrales:umbrales_precipitacion` |
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
-| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios` |
+| `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
+| `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
 | `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel que el centro de emergencias del MTC sube cada mañana a gob.pe. El de la noche cuenta desde las 12:00 |
@@ -97,12 +98,38 @@ tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho;
 carril, por horas o de manera limitada, y no se copia. El distrito se ubica por sus tres nombres; si uno no figura, queda el departamento.
 El libro conserva la fecha del primer daño: si un tramo cambia de estado de un reporte al siguiente, rige el día del cambio. Si a un tramo le falta uno de
 esos datos se dice; no tumba los conteos. Un corte de agua cuenta entre su inicio y la hora en que la empresa **prevé** reponerlo: el registro no
-confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao.
+confirma que haya vuelto. La oficina de Lima de la SUNASS incluye al Callao: se separan con el distrito de la ficha de cada
+corte. Si uno aún no la tiene, la zonal dice si puede ser de ahí: en los 538 cortes de Lima del 28 de noviembre al 28 de diciembre de 2026 que ya tenían
+distrito, los 37 del Callao fueron de la zonal Callao de SEDAPAL, que tuvo otros 3 en Lima. Mientras uno pueda ser del Callao, no se dice «cero».
 
 Las diarreas y las respiratorias son episodios, no personas, y las respiratorias son solo de menores de 5 años: el boletín no
 siempre lo dice, pero su razón por habitante solo sale con esa población, y se comprueba en cada edición. El ingreso de
 alimentos mide el Gran Mercado Mayorista de Lima, no el país, y se compara con el promedio de los cuatro últimos días iguales.
 Los datos son de EMMSA; el boletín, del MIDAGRI.
+
+## Embalses
+
+El SENAMHI copia a su capa lo que le dan los operadores, cada uno a su ritmo. El 28 de diciembre de 2026 cinco de 24 tenían más de
+7 días. La AUTODEMA opera ocho de ellos y publica su volumen cada día: con ella El Frayle pasó del 12 de noviembre al 28 de diciembre.
+Su `lectura` viene en metros cúbicos aunque la unidad diga «Hm3», y un número menor de 1000 se rechaza porque sería otra unidad. En las
+mismas fechas los dos porcentajes difieren hasta 2,4 puntos, porque dividen entre totales distintos. `simhei.autodema.gob.pe` no tiene
+`robots.txt` (404) y el de su API responde 401; el pedido es el mismo que hace su página pública, sin cuenta.
+
+Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
+
+| Embalse | Último dato del SENAMHI | Qué se buscó |
+|---|---|---|
+| Sistema de Lagunas (Lima) | 30 de noviembre | SEDAPAL: solo notas de prensa de otros años. COES: no lo trae |
+| Jarumas (Tacna) | 15 de diciembre | Proyecto Especial Tacna: su sistema responde con una verificación antirobots, y no se rodea. COES: no lo trae |
+| Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
+
+El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+
+## Ríos y lluvia donde no hay estación
+
+El SENAMHI no tiene estaciones de río en el Callao ni en Pasco. El Callao muestra las del Rímac y del Chillón, que desembocan en él, y
+la fila lo dice. Pasco no: ahí nacen los ríos, y una estación de Huánuco o de Junín no dice cómo están más arriba. En el Callao tampoco hay
+estación con umbral de lluvia; el aeropuerto informa si llueve, pero no cuánto ni contra qué umbral, y no se usa.
 
 ## Hechos sueltos y protestas
 

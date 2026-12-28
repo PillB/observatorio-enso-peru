@@ -511,6 +511,27 @@ test('los peligros salen en el orden votado y el que nadie mide lo dice', () => 
   assert.match(l[0].ahora.texto, /Ninguna fuente oficial/);
 });
 
+test('los derrumbes y deslizamientos salen de las vías que cortaron, y sin reporte no se dice que no haya', () => {
+  const tramo = (id, causa, familia = 'tramo') => ({ id: `${familia}:${id}`, dimension: 'transporte', nombre: `Panamericana Sur, km 10+000, ${familia === 'tramo' ? 'cerrada' : 'paso restringido'} por ${causa}`, unidad: 'tramo', fuente: 'mtc-vias',
+    ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' }, valor: null, denominador: null, nivel: null, datosHasta: '2027-01-04T12:00:00Z', estado: 'vigente', motivo: null, anterior: null, enlace: null });
+  const con = (...tramos) => {
+    const d = copia();
+    d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'mtc-vias', maxAtrasoHoras: 36 });
+    const pais = { ...tramo('PE', ''), id: 'vias:PE', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: 9 };
+    d.externo.indicadores = [...d.externo.indicadores.filter((i) => !/^(tramo|via-|vias:PE)/.test(i.id)), pais, ...tramos];
+    const l = deHoy(d);
+    return (id) => l.find((x) => x.id === id).ahora;
+  };
+  const hay = con(tramo(1, 'derrumbe'), tramo(2, 'derrumbe', 'via-limitada'), tramo(3, 'derrumbe', 'via-demora'), tramo(4, 'huaico'), tramo(5, 'vuelco'));
+  assert.deepEqual([hay('derrumbes').palabra, hay('derrumbes').texto], ['Conteo', 'Tramos de vías nacionales afectados por esta causa: 3; cerrados: 1 (MTC)']);
+  assert.match(hay('deslizamientos').texto, /^Ninguna vía nacional cerrada/);
+  assert.equal(hay('deslizamientos').palabra, 'Sin dato', 'ninguna vía cortada no es «sin peligro»');
+  assert.match(con()('derrumbes').texto, /sin la lista de tramos/, 'el total llegó y los tramos no');
+  const sin = copia();
+  sin.externo.indicadores = sin.externo.indicadores.filter((i) => !i.id.startsWith('vias:'));
+  assert.match(deHoy(sin).find((x) => x.id === 'derrumbes').ahora.texto, /^No llegó el reporte de vías/);
+});
+
 test('un entorno sin revisar no se lee como «0 sedes con inundación»', () => {
   const propio = (t) => deHoy(DOCS, t).find((x) => x.id === 'inundaciones').propio;
   assert.deepEqual([propio(AHORA), propio(AHORA + 7 * H)], ['1 de 1 sedes revisadas', 'Sin entorno revisado']);

@@ -122,6 +122,7 @@ _PERU = {
 
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
 SERVIDOR = {
+    "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
     "ecmwf-ifs-ambiente": ["storage.googleapis.com"],
 }
@@ -133,6 +134,8 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      (*_TODO_ALERTA, "tablero"), PUBLICA),
     ("senamhi-geoserver-tablero", "alertas", "Umbrales de lluvia, estaciones de ríos, embalses y quebradas con lo expuesto", "SENAMHI",
      "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("autodema-embalses", "alertas", "Volumen diario de ocho represas de las cuencas Chili y Colca (SIMHEI)", "AUTODEMA",
+     "https://simhei.autodema.gob.pe/", "Llenado de los embalses de Arequipa, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
