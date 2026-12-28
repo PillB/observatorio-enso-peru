@@ -1,0 +1,12 @@
+# 2026-12-28 · Cortes de luz en «Afuera», la cinta y el detalle
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 a R5 | El equipo pidió sumar la electricidad. Con los datos del 28 de diciembre, 2 de 8 cortes del día no tenían hora de retorno. Objeción: una de cada cuatro fallas nunca la recibe, y el rojo quedaría encendido un mes. El color dura 24 horas, y sin hora de retorno las horas solas no dan rojo (T134) | `test_tablero_luz.py`, `tablero-luz.test.mjs` |
+| R6 | En la revisión se propuso que un corte sin hora de retorno y con menos de 50 000 usuarios no pase de naranja ni entre en la cinta. De 147 sin esa hora el 27 a las 21:20, ninguno la había recibido el 28 a las 13:36. Se aceptó | `test_las_horas_dan_rojo_solo_con_un_retorno_previsto_que_no_llega` |
+
+## Compensaciones
+
+| N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
+|---|---|---|---|---|---|
+| T134 | 2026-12-28 | Un corte de luz imprevisto lleva color solo 24 horas, aunque siga sin hora de retorno; va en rojo si afecta a 50 000 usuarios o más, o si pasa de 8 horas con un retorno previsto que no llega | Un apagón real de más de un día pierde el color y queda listado hasta las 72 horas. Uno largo y sin hora de retorno se queda en naranja, fuera de la cinta | OSINERGMIN no confirma cuáles siguen: 116 de 485 fallas en 30 días nunca recibieron su hora de retorno | Si OSINERGMIN publica el estado de cada corte, o el equipo elige otros límites |
