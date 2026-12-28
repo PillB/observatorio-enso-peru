@@ -151,8 +151,9 @@ _END_RE = re.compile(r"(?<!\s)[.!?][)\]»”\"']*(?=\s+[^\sa-záéíóúüñ]|\s
 #: Un punto que no la cierra: tras una letra sola («a. m.», «m s. n. m.», «J. Pérez»), dos iguales («EE. UU.»), una
 #: abreviatura o el número de un punto de la lista («… oleajes anómalos. 2. Estos oleajes …»).
 _NOT_END_RE = re.compile(r"""(?:[\s.(«“"'][^\W\d_] | \b([A-Z])\1 | [.:;!?]\s\d{1,2} | \bS/ |
-    \b(?:srt?a?|sres|dra?|ing|lic|arq|prof|gral|crnl|cmdte|cap|tte|av|avda|jr|urb|mz|lt|km|nro|núm|no|arts?|inc|prov|dist|
-    dpto|dptos|depto|págs?|figs?|ref|tel[ef]*|aprox|máx|mín|prom|hrs?|vs|etc|uds?|st[ao]?|mrs?))\.$""", re.I | re.X)
+    \b(?:srt?a?|sres|dra?|ing|lic|arq|prof|gral|crnl|cnel|cmdte|cap|tte|tnte|mons|av|avda|jr|psje|prol|cdra|carr|panam|urb|mz|lt|
+    pto|km|nro|núm|no|arts?|inc|resol|exp|prov|dist|dpto|dptos|depto|gob|pdte|cía|ltda|hnos|págs?|figs?|ref|tel[ef]*|aprox|
+    máx|mín|prom|hrs?|vs|etc|uds?|st[ao]?|mrs?|ene|feb|abr|jun|jul|ago|set|sept?|oct|nov|dic))\.$""", re.I | re.X)
 
 
 def _sentence_end(text: str, room: int) -> int:

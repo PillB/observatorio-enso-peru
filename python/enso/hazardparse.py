@@ -187,10 +187,14 @@ _DHN_AV_TITLE_RE = re.compile(r"AVISO ESPECIAL(?: DE (?P<kind>[A-ZÁÉÍÓÚÑ]+
 _DHN_AV_ID_RE = re.compile(r"pdf-aviso-especial/(\d+)")
 _DHN_AV_VALID_RE = re.compile(r"del (\d{1,2})(?: de (\w+))?(?: del? (\d{4}))? al (\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
 _DHN_AV_ISSUED_RE = re.compile(r"Callao,?\s*(\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
-_DHN_AV_LITORAL_RE = re.compile(r"Litoral (Norte|Centro|Sur)\b[^:]*:(?P<txt>[^\n]*)", re.I)
-#: Una parte de un tramo, en su propia línea bajo el rótulo: «b) Litoral Centro (…):», «? Al sur de Salaverry hasta Callao: …».
-#: Sin leerla, 87 de los 429 avisos de oleaje guardados (33 de los 49 de 2026) no decían que el centro tenía oleaje.
-_DHN_AV_PARTE_RE = re.compile(r"\W*(?:o\s+)?(?:Arribo\s+)?Al sur de\b", re.I)
+#: El rótulo de uno o varios tramos: «b) Litoral Centro (Zona de Salaverry hasta San Juan de Marcona):», «Litoral Norte, Centro
+#: y Sur:». Lo que sigue es de esos tramos hasta el próximo rótulo, en las líneas que ocupe: leído línea por línea, 105 de los
+#: 429 avisos de oleaje guardados (33 de los 49 de 2026) callaban un tramo o le daban un nivel menor que la DHN.
+_DHN_AV_LITORAL_RE = re.compile(r"\bLitoral ((?:Norte|Centro|Sur)\b(?:\s*(?:,|y)\s*(?:Litoral )?(?:Norte|Centro|Sur)\b)*)[^:.;]{0,120}:", re.I)
+#: Un tramo de la lista, con su letra o sin rótulo legible: si hay más que rótulos, el formato cambió.
+_DHN_AV_LETRA_RE = re.compile(r"\b[a-d]\s?[).]\s*Litoral\b", re.I)
+#: Dónde termina el pronóstico: el punto 2, la leyenda, la nota o la firma.
+_DHN_AV_FIN_RE = re.compile(r"\s(?:2\s?\.\s|[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d)", re.I)
 _DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
                              r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
@@ -230,17 +234,21 @@ def _dhn_aviso_when(im, vm) -> Optional[datetime]:
 
 
 def _dhn_levels(lines: list[str]) -> dict[str, int]:
-    """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``)."""
+    """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``). Vacío si no se reconoce el
+    rótulo de todos los tramos: el nivel del que falta quedaría a nombre del anterior."""
+    text = " ".join(lines)
+    first = _DHN_AV_LITORAL_RE.search(text)
+    if not first:
+        return {}
+    end = _DHN_AV_FIN_RE.search(text, first.end())
+    text = text[:end.start() if end else None]
+    labels = list(_DHN_AV_LITORAL_RE.finditer(text))
+    if len(_DHN_AV_LETRA_RE.findall(text)) > len(labels):
+        return {}
     level: dict[str, int] = {}
-    tramo = ""
-    for line in lines:
-        lm = _DHN_AV_LITORAL_RE.search(line)
-        if lm:
-            tramo = lm.group(1).lower()
-        elif not _DHN_AV_PARTE_RE.match(line):
-            tramo = ""
-        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(lm.group("txt") if lm else line)] if tramo else []
-        if found:
+    for lm, after in zip(labels, [m.start() for m in labels[1:]] + [len(text)]):
+        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(text[lm.end(): after])]
+        for tramo in re.findall(r"norte|centro|sur", lm.group(1).lower()) if found else ():
             level[tramo] = max(found + [level.get(tramo, 0)])
     return level
 

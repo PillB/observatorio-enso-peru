@@ -158,7 +158,7 @@ publicación) y lee:
 | Reporte de emergencia | Tabla «UBICACIÓN» (departamento, provincia, distrito); si la tabla es una imagen, la descripción («…distrito Challhuahuacho, provincia de Cotabambas.») | Distritos |
 
 El resumen que se publica pone primero el tema, la vigencia, el umbral de la estación y los lugares, y al final el párrafo
-del aviso: si no entra en 1200 caracteres, se recorta el párrafo y se dice «… (sigue en la fuente)»
+del aviso: si no entra en 1300 caracteres, se recorta el párrafo y se dice «… (sigue en la fuente)»
 (`textnorm.fit_text`). Hasta diciembre de 2026 el orden era el inverso, con 600 caracteres: el boletín 432 no nombraba
 ninguno de sus 20 departamentos.
 

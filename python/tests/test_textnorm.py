@@ -239,7 +239,7 @@ def test_level_forms_keep_every_level(feed):
 @pytest.mark.parametrize("abreviado", [
     "según el aviso N.° 41 de la DHN", "según el aviso Nro. 41 de la DHN", "desde las 7 a. m. Hora de Lima", "con ayuda de EE. UU. Mañana",
     "sobre los 2800 m s. n. m. En la sierra", "con olas de 3.5 m en la costa", "dijo el Sr. Pérez en Lima", "dijo J. Pérez en Lima",
-    "en la Av. Grau de Piura", "por S/. 300 millones", "en estos puntos: 2. Estos oleajes", "en el litoral: ? Al sur de Salaverry"])
+    "en la Av. Grau de Piura", "dijo el Cnel. Pérez en Lima", "en el Psje. Grau de Piura", "de Pesquera Sur Ltda. Puerto", "del 12 dic. Hora de Lima", "por S/. 300 millones", "en estos puntos: 2. Estos oleajes", "en el litoral: ? Al sur de Salaverry"])
 def test_una_abreviatura_o_un_decimal_no_cierran_la_oracion(abreviado):
     """Cortado en cualquier punto de ``abreviado``, el texto termina en la oración de antes o en una palabra entera."""
     antes = "El aviso sigue vigente en toda la costa del norte y del centro del Perú hasta mañana. "

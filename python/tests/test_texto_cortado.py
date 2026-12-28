@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from enso import boletin, documentos as D, feedparse as F, news as N
+from enso import boletin, documentos as D, feedparse as F, hazardparse as H, news as N
 from enso.feeds import peru
 
 FIX = Path(__file__).parent / "fixtures"
@@ -86,7 +86,47 @@ def test_el_resumen_del_enfen_no_se_corta_a_media_palabra_ni_calla_que_sigue(enf
 def test_la_primera_oracion_del_enfen_que_toma_el_boletin_no_lleva_la_marca(enfen):
     for num, c in enfen.items():
         e = boletin.enso_block({"enfen": {"status": "No activo", "summary": c["summary"]}}, None)["enfen"]
-        assert e["summary"] and "sigue en la fuente" not in e["summary"], num
+        # Entera: el 05-2025 y otros dos salían cortados en 300 caracteres («manteniéndose así hast»).
+        assert e["summary"].endswith(".") and c["summary"].startswith(e["summary"]) and "sigue en la fuente" not in e["summary"], num
+
+
+@pytest.mark.parametrize("nombre, feed, viejo, tope", [
+    ("news-indeci-coen.xml", "indeci-coen", "<description><![CDATA[", 623),
+    ("news-indeci-coen-20261221.xml", "indeci-coen", "<description><![CDATA[", 623),
+    ("news-senamhi-hidrologicos.json", "senamhi-hidrologicos", '"PELIGRO_NI":"', 623),
+    ("news-senamhi-hidrologicos.json", "senamhi-hidrologicos", '"RECOMENDAC":"', 623)])
+def test_un_texto_largo_se_corta_en_palabra_entera_y_lo_dice_en_cada_lector(nombre, feed, viejo, tope):
+    """Las muestras de estos lectores son cortas: con el mismo formato y un texto largo, el corte viejo volvía sin que nada fallara."""
+    largo = "La crecida afecta viviendas y chacras del distrito " * 30
+    body = re.sub(r'("(?:PELIGRO_NI|RECOMENDAC)")\s*:\s*"', r'\1:"', _bytes(nombre).decode("utf-8"))
+    assert viejo in body
+    textos = [i["summary"] for i in _leer("", feed, body.replace(viejo, viejo + largo).encode())]
+    cortados = [t for t in textos if SIGUE in t]
+    assert len(cortados) >= len(textos) * 0.8 and max(map(len, textos)) <= tope
+    for t in cortados:
+        assert re.search(r"\b(La|crecida|afecta|viviendas|y|chacras|del|distrito)" + re.escape(SIGUE), t), t[-90:]
+
+
+def test_un_peligro_largo_de_gdacs_se_corta_en_palabra_entera_y_lo_dice():
+    largo = "The flood affects houses and farms " * 40
+    alerta = {"type": "Feature", "properties": {"eventtype": "FL", "alertlevel": "Orange", "name": "Flood in Peru", "htmldescription": largo,
+                                                "url": {"report": "https://www.gdacs.org/report.aspx?eventid=1"}, "fromdate": "2026-12-27T00:00:00"}}
+    [t] = [i["summary"] for i in F.parse(json.dumps({"type": "FeatureCollection", "features": [alerta]}).encode(), adapter="geojson", now=NOW).items]
+    assert re.search(r"\b(The|flood|affects|houses|and|farms)" + re.escape(SIGUE) + "$", t) and len(t) <= 623
+
+
+def test_el_resumen_de_un_grupo_de_noticias_tampoco_termina_a_media_palabra():
+    """La tarjeta de «Noticias › Perú» muestra la primera oración; si no la hay, cortaba en 280: «se informa sobre la ocurrenc»."""
+    cortados = 0
+    for nombre, (feed, _) in OFICIALES.items():
+        f = N.FEED_BY_ID[feed]
+        for e in _leer(nombre, feed)[:60]:
+            dicho = N._first_sentence(e["summary"])
+            assert dicho.endswith((SIGUE, ".", "!", "?", "…")) or dicho == e["summary"], (f.id, dicho[-60:])
+            if dicho.endswith(SIGUE):
+                cortados += 1
+                assert re.match(r"\W|$", e["summary"][len(dicho.removesuffix(SIGUE).rstrip()):]), (f.id, dicho[-60:])
+    assert cortados >= 10
 
 
 # ---------------------------------------------------------------------------
@@ -136,6 +176,28 @@ def test_cada_aviso_de_oleaje_de_2026_da_el_nivel_de_cada_tramo_en_el_titulo_y_e
         assert ("Lima" in i["geo"][0]) == ("centro" in esperado), num
 
 
+@pytest.mark.parametrize("num, fecha, dice", [
+    # Leído de la página: «a. Litoral Norte y Centro (…): oleaje moderado … b. Litoral Sur (…): oleaje ligero … incrementando a moderado».
+    ("03", "2025-01-11", "moderado en el litoral norte, centro y sur"),
+    # Cada tramo ocupa varias líneas; antes decía «ligero en el litoral norte y sur», y la DHN anunciaba fuerte.
+    ("23", "2023-05-13", "fuerte en el litoral centro y sur; moderado en el litoral norte"),
+    ("29", "2021-06-14", "fuerte en el litoral centro; moderado en el litoral norte y sur"),
+    # Los tres tramos en un rótulo, o en una línea.
+    ("59", "2020-08-21", "ligero en el litoral norte, centro y sur"), ("20", "2021-05-06", "ligero en el litoral norte, centro y sur"),
+    # «b. Litoral Sur: condiciones normales.»: no se le da un nivel.
+    ("83", "2020-12-07", "ligero en el litoral norte y centro")])
+def test_un_aviso_antiguo_no_calla_un_tramo_ni_le_da_un_nivel_menor(num, fecha, dice):
+    [i] = [i for i in _leer(DHN_TODOS, "dhn-avisos") if f"de oleaje N° {num}:" in i["title"] and i["published"].startswith(fecha)]
+    assert i["summary"].startswith(f"Nivel más alto del oleaje: {dice}. "), i["summary"][:160]
+
+
+def test_si_no_se_reconoce_el_rotulo_de_un_tramo_no_se_dice_ningun_nivel():
+    """El nivel del tramo sin rótulo quedaría a nombre del anterior: «fuerte en el litoral norte», que no lo tiene."""
+    lineas = ["a) Litoral Norte (Zona de Tumbes): oleaje ligero.", "b) Litoral Centro (Zona de Lima): oleaje fuerte.", "2. Se recomienda cuidado."]
+    assert H._dhn_levels(lineas) == {"norte": 0, "centro": 2}
+    assert H._dhn_levels([lineas[0], lineas[1].replace("):", ") -"), lineas[2]]) == {}
+
+
 def test_el_boletin_de_tsunami_llega_hasta_decir_si_hay_tsunami():
     """Los 213 se cortaban antes: «… se comunica que este evento INFORMACIÓN - NO GENERA TSUNAMI EN LITORAL PERUANO»."""
     items = _leer("news-dhn-tsunamis.html", "dhn-tsunamis")
@@ -174,6 +236,13 @@ def test_el_boletin_432_nombra_sus_departamentos_y_lo_mas_fuerte():
             "y 8 más.") in s
     assert ("en la costa norte se prevén lluvias de fuerte a extrema intensidad, principalmente en Tumbes y de moderada a "
             f"fuerte intensidad en la costa interior de Piura. {DIFUNDE}") in s
+
+
+@pytest.mark.parametrize("num", [432, 435, 439, 440])
+def test_los_boletines_guardados_del_coen_salen_completos(num):
+    doc = D.read((FIX / f"documentos/aviso-{num}.txt").read_text(encoding="utf-8"))
+    s = _coen(doc)["summary"]
+    assert SIGUE not in s and s.endswith(f"{doc['body']} {DIFUNDE}") and doc["body"].endswith(".")
 
 
 def test_un_parrafo_largo_del_coen_no_empuja_los_lugares_ni_quien_lo_difunde():
@@ -226,6 +295,19 @@ def test_un_aviso_ya_publicado_no_sale_como_nuevo_por_su_texto(aviso):
     nuevo = N._entry_item(f, e, N._status(f, NOW), NOW.isoformat(), NOW.isoformat(), "")
     viejo = dict(nuevo, summary=e["summary"][60:560])
     assert N.new_lines([viejo], [nuevo]) == []
+
+
+def test_un_aviso_que_el_historico_guardo_cortado_muestra_el_texto_que_el_feed_trae_hoy():
+    """Sin esto, los avisos vigentes el día del cambio seguían a media palabra hasta vencer. No es una noticia nueva."""
+    e, f = _aviso("41-26"), N.FEED_BY_ID["dhn-avisos"]
+    hoy = N._entry_item(f, e, N._status(f, NOW), NOW.isoformat(), NOW.isoformat(), "")
+    viejo = dict(hoy, summary="a) Litoral Norte (Zona de Tumbes hasta Salaverry): Arr", hazards=[], first_seen="2026-10-20T00:00:00+00:00")
+    otro = dict(viejo, id="otro", title="Otro aviso")
+    items = [viejo, otro]
+    assert N.new_lines(items, [hoy]) == [] and N.todays_texts(items, [hoy]) == 1
+    assert (items[0]["summary"], items[0]["hazards"]) == (hoy["summary"], hoy["hazards"]) and hoy["hazards"]
+    assert items[0]["first_seen"].startswith("2026-10-20") and items[1]["summary"].endswith("Arr")
+    assert N.todays_texts(items, [dict(hoy, summary="")]) == 0  # un feed que hoy no trae texto no borra el que había
 
 
 def test_el_boletin_no_anuncia_un_cambio_porque_un_aviso_traiga_el_texto_nuevo():

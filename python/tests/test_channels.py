@@ -508,6 +508,21 @@ def _one_feed(monkeypatch):
     return Fetcher(polite_delay=0)
 
 
+def test_the_edition_shows_todays_text_of_an_entry_the_history_kept_cut(tmp_path, monkeypatch):
+    """El histórico guarda el texto de la primera vez. Al mejorar un lector, el aviso vigente seguía a media palabra."""
+    fetcher, site = _one_feed(monkeypatch), tmp_path / "site"
+    (site / "news").mkdir(parents=True)
+    first = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), NOW, None)
+    rows = [json.loads(x) for x in first["jsonl"].splitlines()]
+    full = {r["id"]: r["summary"] for r in rows}
+    cut = "".join(json.dumps({**r, "summary": r["summary"][:20]}) + "\n" for r in rows)
+    (site / "news" / "items.jsonl").write_text(cut, encoding="utf-8")
+    (site / "news" / "feeds.json").write_text(json.dumps(first["feeds"]), encoding="utf-8")
+    second = obs.acquire_news(fetcher, None, obs.PreviousPublication(str(site), fetcher), obs.EventLog(), NOW, None)
+    assert {i["id"]: i["summary"] for i in second["items"]} == full and all(len(s) > 20 for s in full.values())
+    assert second["jsonl"] == cut  # el histórico no se reescribe ni gana líneas
+
+
 def test_a_restarted_history_is_flagged_and_completed_from_the_copy(tmp_path, monkeypatch):
     """Si no se leyó ni el histórico publicado ni la copia, se publica con las notas de hoy, se marca
     «restarted» y no se pisa la copia de data-archive; la corrida siguiente lo completa con esa copia."""

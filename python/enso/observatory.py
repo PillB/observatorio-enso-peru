@@ -3247,6 +3247,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         prev_text += "\n"
     jsonl = prev_text + "".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) + "\n" for i in added)
     items = history + added
+    N.todays_texts(items, found)
     # Del aviso a su documento: el PDF que enlaza cada publicación del COEN dice los departamentos, provincias o
     # distritos expuestos, la vigencia y el texto del aviso (``documentos``). Lo leído se publica y la corrida
     # siguiente no lo vuelve a pedir; se aplica en memoria, también a notas que el histórico ya tenía.

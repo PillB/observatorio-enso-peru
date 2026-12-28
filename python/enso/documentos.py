@@ -60,13 +60,14 @@ MAX_PDF_BYTES = 15 * 2**20
 MAX_PLACES = 25
 #: Largo del resumen de una publicación con su PDF leído. Más que el de un feed (600), porque suma los lugares y el párrafo:
 #: con 600, el del boletín 432 perdía sus 20 departamentos, y su párrafo termina en lo más fuerte («en la costa norte se
-#: prevén lluvias de fuerte a extrema intensidad, principalmente en Tumbes»). Con 1200 entran completos los guardados.
-SUMMARY_MAX = 1200
+#: prevén lluvias de fuerte a extrema intensidad, principalmente en Tumbes»). Con 1300 entran completos los guardados.
+SUMMARY_MAX = 1300
 #: Versión de lo que ``read`` saca de un PDF. Una lectura guardada con una versión anterior se repite una vez (lo
 #: nuevo de la 2: el umbral de la estación de los avisos hidrológicos; de la 3: el umbral leído sobre el texto
-#: plegado, con «se encuentra en el umbral de color naranja» o una palabra partida al final de la línea), en vez de
-#: dejar esos avisos sin nivel.
-READ_VERSION = 4  # identifica el aviso SENAMHI, no el número del boletín COEN
+#: plegado, con «se encuentra en el umbral de color naranja» o una palabra partida al final de la línea; de la 4: el
+#: número del aviso del SENAMHI y no el del boletín del COEN; de la 5: el párrafo entero, que se guardaba cortado en 420),
+#: en vez de dejar esos avisos sin nivel o sin lo más fuerte.
+READ_VERSION = 5
 
 _PDF_RE = re.compile(r'href="(https?://portal\.indeci\.gob\.pe/wp-content/uploads/[^"]+?\.pdf)"', re.I)
 _PAGE_RE = re.compile(r"^https?://portal\.indeci\.gob\.pe/emergencias/[^?#]+", re.I)
@@ -723,10 +724,9 @@ def _unanswered(entry: dict) -> bool:
 
 
 def _needs_read(item: dict, prev: dict) -> bool:
-    """Sin leer, con error y aún con intentos, o un aviso hidrológico leído antes de identificar el número SENAMHI."""
+    """Sin leer, con error y aún con intentos, o un aviso leído con una versión anterior del lector (``READ_VERSION``)."""
     if prev.get("status") in READ_OK:
-        stale = int(prev.get("v") or 1) < READ_VERSION and (item.get("title") or "").lower().startswith("aviso hidrol")
-        return stale and prev.get("status") == "ok"
+        return prev["status"] == "ok" and is_bulletin(item) and int(prev.get("v") or 1) < READ_VERSION
     return _unanswered(prev) or int(prev.get("tries") or 0) < MAX_TRIES
 
 
