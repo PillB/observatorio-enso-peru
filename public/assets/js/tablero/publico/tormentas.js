@@ -4,11 +4,12 @@
 // Cada parte se dibuja en su propia caja: la actualización de cada pocos minutos no borra lo que alguien está escribiendo.
 import { html, $ } from '../../lib/dom.js';
 import { DEP_NAMES } from '../../lib/departamentos.js';
+import { joinEs } from '../../lib/lista.js';
 import { reloj } from '../tiempo.js';
 import { descomprime, SIN_DATO, valorEn } from '../tormentas/malla.js';
 import { capitales, CON_TIEMPO, decide, dice, distritosDe, dura, enPunto, espera, ESPERA_MAXIMA, falta, faltantes, lluviaEn, MINUTO, titulares, tramo, ventanas, vigencia } from '../tormentas/lectura.js';
 import * as L from '../tormentas/lugares.js';
-import { acerca, describe, deshace, leyenda, mapa, mueve, recuadro } from '../tormentas/mapa.js';
+import { acerca, CON_RECORRIDO, describe, deshace, leyenda, mapa, mueve, recuadro } from '../tormentas/mapa.js';
 import { aciertos, costo } from '../tormentas/aciertos.js';
 
 const API = '/api/tablero/tormentas';
@@ -42,15 +43,16 @@ async function pide(url, que) {
   return r.json();
 }
 
-export async function montar(caja, { resto }) {
+export async function montar(caja, { resto, anota }) {
   const base = await pide(BASE, 'el mapa del Perú');
   if (!caja.isConnected) return;
   caja.innerHTML = String(PARTES);
-  const p = new Pagina(caja, base, Object.hasOwn(DEP_NAMES, resto) ? resto : '');
+  const p = new Pagina(caja, base, Object.hasOwn(DEP_NAMES, resto) ? resto : '', anota);
   await p.conecta();
 }
 
 const NO_GUARDA = 'Este navegador no deja guardar: sus lugares se perderán al cerrar la página.';
+const NO_QUITA = 'Este navegador no deja guardar el cambio: lo que quitó volverá al abrir otra vez la página.';
 /** El título de la pestaña sin lo que esta página le puso delante: al volver, la anterior puede no haberlo quitado todavía. */
 const sinPrefijo = (titulo) => titulo.replace(/^(?:\([^)]*\) )+/, '');
 
@@ -61,19 +63,29 @@ function seniaDe(nodo) {
   return dato ? `[data-${dato[0]}="${CSS.escape(dato[1])}"]` : null;
 }
 
+/** Los botones que hacen lo mismo en cada fila («Quitar»). */
+const serieDe = ({ id, dataset }) => (!id && Object.keys(dataset).length ? `[data-${Object.keys(dataset)[0]}]` : '');
+
+/** El que quedó en el puesto del que ya no está, o el último. Nunca un desplegable: con el foco ahí, las flechas con que alguien baja
+ * por la página cambian el umbral de sus avisos sin que lo vea. */
+function vecino(caja, serie, puesto) {
+  const quedan = serie ? [...caja.querySelectorAll(serie)] : [];
+  return quedan[Math.min(puesto, quedan.length - 1)] || $('button, input, summary, [tabindex]', caja);
+}
+
 /** Lo que una persona tiene a medias en una parte de la página: el foco, lo escrito y lo abierto. */
 function enUso(caja) {
-  const activo = caja.ownerDocument.activeElement, estaba = caja.contains(activo);
+  const activo = caja.ownerDocument.activeElement, estaba = caja.contains(activo), serie = estaba ? serieDe(activo) : '';
   return {
-    estaba, senia: estaba ? seniaDe(activo) : null, abiertos: [...caja.querySelectorAll('details[id][open]')].map((x) => x.id),
+    estaba, senia: estaba ? seniaDe(activo) : null, serie, puesto: serie ? [...caja.querySelectorAll(serie)].indexOf(activo) : -1, abiertos: [...caja.querySelectorAll('details[id][open]')].map((x) => x.id),
     escrito: [...caja.querySelectorAll('input[id]')].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value]),
   };
 }
 
-function repone(caja, { estaba, senia, abiertos, escrito }) {
+function repone(caja, { estaba, senia, serie, puesto, abiertos, escrito }) {
   for (const [id, valor] of escrito) { const x = $(`#${id}`, caja); if (x) x.value = valor; }
   for (const id of abiertos) $(`#${id}`, caja)?.setAttribute('open', '');
-  if (estaba) ((senia && $(senia, caja)) || $('button, select, input, summary, [tabindex]', caja))?.focus({ preventScroll: true });
+  if (estaba) ((senia && $(senia, caja)) || vecino(caja, serie, puesto))?.focus({ preventScroll: true });
 }
 
 const faltaDato = (total, sin) => (sin ? html`<p>${sin >= total ? `De ninguna de las ${total} hay dato del satélite: no se sabe.` : `De ${sin} de las ${total} falta dato del satélite.`}</p>` : '');
@@ -82,8 +94,8 @@ const tablaDistritos = (lista, vs, umbral) => html`<div class="to-tabla" id="to-
         <tbody>${lista.map((d) => html`<tr><th scope="row">${d.nombre} <span class="tb-nota">${DEP_NAMES[d.ubigeo.slice(0, 2)]}</span></th>${d.p.map((x) => html`<td class="${x >= umbral ? 'to-si' : ''}">${dice(x)}</td>`)}</tr>`)}</tbody></table></div>`;
 
 class Pagina {
-  constructor(caja, base, dep) {
-    Object.assign(this, { caja, base, doc: null, falla: '', dep, k: CON_TIEMPO - 1, propio: L.lee(), elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, antes: null });
+  constructor(caja, base, dep, anota) {
+    Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
     this.vista = recuadro(base, dep);
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
@@ -135,13 +147,20 @@ class Pagina {
         toca = Date.now() + Math.min(ESPERA_MAXIMA, cuanto); // con el reloj del equipo atrasado saldría más larga
       }
     };
+    const alGuardarOtra = (e) => { if (this.caja.isConnected && [L.CLAVE, null].includes(e.key)) this.relee(); };
     const minuto = setInterval(() => {
-      if (!this.caja.isConnected) { clearInterval(minuto); doc.removeEventListener('visibilitychange', alVolver); return; }
+      if (!this.caja.isConnected) {
+        clearInterval(minuto);
+        doc.removeEventListener('visibilitychange', alVolver);
+        doc.defaultView.removeEventListener('storage', alGuardarOtra);
+        return;
+      }
       this.dibuja();
       siToca();
     }, MINUTO);
-    const alVolver = () => { if (!doc.hidden && this.caja.isConnected) { this.dibuja(); siToca(); } };
+    const alVolver = () => { if (!doc.hidden && this.caja.isConnected) { this.relee(); siToca(); } };
     doc.addEventListener('visibilitychange', alVolver);
+    doc.defaultView.addEventListener('storage', alGuardarOtra); // solo avisa de lo que guardan las otras pestañas
     doc.defaultView.addEventListener('hashchange', () => { doc.title = this.titulo; }, { once: true }); // al irse, sin esperar al minuto
     return siToca(true);
   }
@@ -185,7 +204,8 @@ class Pagina {
   textoTormentas() {
     const { tormentas, tormentasVistas, modelo } = this.doc;
     if (!tormentas.length) return html`<p class="tb-nota">${this.lluvia.includes(SIN_DATO) ? 'El satélite no ve ninguna tormenta donde hay dato. Hay zonas sin dato: ahí no se sabe.' : 'El satélite no ve ninguna tormenta.'}</p>`;
-    return html`<p class="tb-nota">Línea azul: por dónde vino. Línea magenta: por dónde iría hasta la hora escrita si nada cambia; el círculo contuvo a 9 de cada 10 de las que siguieron. Más allá no se dibuja recorrido: una hora después solo ${Math.round(modelo.siguenPct)} de cada 100 siguen siendo la misma tormenta.</p>
+    const enMapa = tormentas.length > CON_RECORRIDO ? `El mapa marca las ${CON_RECORRIDO} con más lluvia de ${tormentasVistas}. ` : '';
+    return html`<p class="tb-nota">${enMapa}Línea azul: por dónde vino. Línea magenta: por dónde iría hasta la hora escrita si nada cambia; el círculo contuvo a 9 de cada 10 de las que siguieron. Más allá no se dibuja recorrido: una hora después solo ${Math.round(modelo.siguenPct)} de cada 100 siguen siendo la misma tormenta.</p>
       <details id="to-texto"><summary id="to-texto-abre">Las tormentas en texto (${tormentas.length} de ${tormentasVistas})</summary><ul>${tormentas.map((t) => html`<li>${describe(t)}. Está en ${t.centro.join(', ')}.</li>`)}</ul></details>`;
   }
 
@@ -206,9 +226,9 @@ class Pagina {
   dibujaLugares(antes = '') {
     const { umbral, minutos, lugares } = this.propio, ahora = Date.now();
     const opciones = (lista, v, texto) => lista.map((x) => html`<option value="${x}" ${x === v ? html`selected` : ''}>${texto(x)}</option>`);
-    const filas = lugares.map((l, i) => {
+    const filas = lugares.map((l) => {
       const p = this.vale ? enPunto(this.vs, l.lat, l.lon) : [];
-      return { l, i, p, d: this.vale ? decide(this.vs, p, this.propio, ahora) : null };
+      return { l, p, d: this.vale ? decide(this.vs, p, this.propio, ahora) : null };
     });
     const orden = { ya: 0, a_tiempo: 1, sin: 2, fuera: 3, tranquilo: 4 };
     if (this.vale) filas.sort((a, b) => orden[a.d.estado] - orden[b.d.estado] || (b.d.p ?? 0) - (a.d.p ?? 0));
@@ -220,7 +240,7 @@ class Pagina {
       ${!lugares.length ? html`<p class="tb-nota">Agregue sus locales, casas o rutas para ver cuáles pueden recibir lluvia fuerte y con cuánto tiempo. Se guardan solo en este navegador: no se envían a ninguna parte.</p>`
     : html`<p><b>${this.vale ? `${enRiesgo.length} de ${lugares.length} con ${umbral} % o más${ciegos.length ? `; de ${ciegos.length} no se sabe` : ''}${fuera ? `; ${fuera} fuera del Perú, sin cálculo` : ''}` : 'Sin dato para sus lugares'}</b></p>
       <p class="tb-nota">No envía avisos: se actualiza solo mientras esta página esté abierta.</p>
-        <ul class="to-mios">${filas.map(({ l, i, p, d }) => html`<li class="to-e-${d?.estado || 'sin'}"><b>${l.nombre}</b> <span>${d ? d.texto : 'Sin dato vigente.'}</span>${this.horas(l, p)}<button type="button" class="tb-link" data-quita="${i}" aria-label="Quitar ${l.nombre}">Quitar</button></li>`)}</ul>`}`);
+        <ul class="to-mios">${filas.map(({ l, p, d }) => html`<li class="to-e-${d?.estado || 'sin'}"><b>${l.nombre}</b> <span>${d ? d.texto : 'Sin dato vigente.'}</span>${this.horas(l, p)}<button type="button" class="tb-link" data-quita="${L.id(l)}" aria-label="Quitar ${l.nombre}">Quitar</button></li>`)}</ul>`}`);
     this.di([antes, this.novedades(enRiesgo, ciegos)].filter(Boolean).join(' '));
   }
 
@@ -232,12 +252,12 @@ class Pagina {
 
   /** Un lugar que entra en riesgo, o que deja de verse, se dice una vez: en el título de la pestaña y para el lector de pantalla. */
   novedades(enRiesgo, ciegos) {
-    const clave = (f) => `${f.l.nombre}|${f.l.lat}|${f.l.lon}`, como = (f) => String(f.d.ventana ?? 'sin'), antes = this.avisados;
+    const clave = (f) => L.id(f.l), como = (f) => String(f.d.ventana ?? 'sin'), antes = this.avisados;
     const nuevos = (filas) => filas.filter((f) => antes.get(clave(f)) !== como(f));
     const dicen = [[nuevos(enRiesgo), 'en riesgo'], [nuevos(ciegos), 'sin dato']].filter(([filas]) => filas.length);
     this.avisados = new Map([...enRiesgo, ...ciegos].map((f) => [clave(f), como(f)]));
     this.caja.ownerDocument.title = `${this.prefijo(enRiesgo.length, ciegos.length)}${this.titulo}`;
-    return dicen.map(([filas, que]) => `${filas.length} de sus lugares ${que}: ${filas.map((f) => `${f.l.nombre}, ${f.d.texto}`).slice(0, 3).join(' ')}`).join(' ');
+    return dicen.map(([filas, que]) => `${filas.length} de sus lugares ${que}: ${filas.slice(0, 3).map((f) => `${f.l.nombre}, ${f.d.texto}`).join(' ')}${filas.length > 3 ? ` Y ${filas.length - 3} más en la lista.` : ''}`).join(' ');
   }
 
   prefijo(enRiesgo, ciegos) {
@@ -267,7 +287,7 @@ class Pagina {
     const nadie = sin >= total ? '' : `Ninguna${sin ? ' de las otras' : ''} llega a 10 %. No descarta lluvia fuerte.`;
     this.pon('.to-distritos', html`<h2>Capitales de distrito${donde}, de ${tramo(this.vs[k])}</h2>
       ${faltaDato(total, sin)}
-      ${!todos.length ? html`<p>${nadie}</p>` : html`${tablaDistritos(lista, this.vs, this.propio.umbral)}
+      ${!todos.length ? html`<p>${nadie}</p>` : html`<p class="tb-nota">Llegan a 10 % o más ${todos.length} de ${total}. Las demás no están en la tabla.</p>${tablaDistritos(lista, this.vs, this.propio.umbral)}
         ${todos.length > EN_LISTA ? html`<button type="button" class="tb-link" data-todos>${this.todos ? 'Ver menos' : `Ver los ${todos.length}`}</button>` : ''}`}`);
   }
 
@@ -279,12 +299,12 @@ class Pagina {
       k: () => { this.k = Number(dataset.k); this.dibujaPasos(); this.dibujaMapa(); this.dibujaDistritos(); },
       zoom: () => { this.vista = acerca(this.vista, Number(dataset.zoom), this.base); this.dibujaMapa(); },
       mueve: () => { this.vista = mueve(this.vista, dataset.mueve.split(',').map(Number), this.base); this.dibujaMapa(); },
-      quita: () => this.quita(this.propio.lugares.toSpliced(Number(dataset.quita), 1), `Se quitó ${this.propio.lugares[Number(dataset.quita)].nombre}.`),
+      quita: () => { const l = this.propio.lugares.find((x) => L.id(x) === dataset.quita); this.quita([l], `Se quitó ${l.nombre}.`); },
       agrega: () => { const l = this.hallados[Number(dataset.agrega)]; this.suma([L.lugar({ ...l, nombre: `${l.nombre} (${l.distrito})` })]); },
       todos: () => { this.todos = !this.todos; this.dibujaDistritos(); },
       baja: () => this.baja(),
-      borra: () => { if (this.propio.lugares.length) { this.quita([], 'Se borraron todos los lugares de este navegador.'); L.borraTodo(); } },
-      deshaz: () => { this.cambiaLugares(this.antes, 'Volvieron a la lista.'); this.antes = null; },
+      borra: () => this.borraTodos(),
+      deshaz: () => this.suma(this.quitados, 'Volvieron a la lista.'),
     };
     const cual = Object.keys(dataset).find((x) => acciones[x]);
     if (cual) acciones[cual]();
@@ -302,9 +322,9 @@ class Pagina {
   cambio(e) {
     const { id, value } = e.target;
     const acciones = {
-      'to-dep': () => { this.dep = value; this.vista = recuadro(this.base, value); this.dibujaMapa(); this.dibujaDistritos(); },
-      'to-umbral': () => { this.propio.umbral = Number(value); this.guarda(); this.dibuja(); },
-      'to-minutos': () => { this.propio.minutos = Number(value); this.guarda(); this.dibujaLugares(); },
+      'to-dep': () => { this.dep = value; this.anota(value); this.vista = recuadro(this.base, value); this.dibujaMapa(); this.dibujaDistritos(); },
+      'to-umbral': () => this.cambia((p) => { p.umbral = Number(value); }),
+      'to-minutos': () => this.cambia((p) => { p.minutos = Number(value); }),
       'to-lista-dep': () => this.buscar(this.$('#to-busca').value),
       'to-csv': () => this.carga(e.target.files[0]),
     };
@@ -313,27 +333,56 @@ class Pagina {
 
   mensaje(texto) { this.dicho = texto; this.pon('.to-mensaje', texto); }
 
-  /** Quitar se puede deshacer hasta el cambio siguiente. */
-  quita(lugares, texto) {
-    const antes = this.propio.lugares;
-    this.cambiaLugares(lugares, html`${texto} <button type="button" class="tb-link" data-deshaz>Deshacer</button>`);
-    this.antes = antes;
+  /** Trae lo guardado ahora, que otra pestaña pudo cambiar, y le suma lo que esta no pudo guardar. */
+  junta() {
+    const hay = L.lee();
+    Object.assign(this, { propio: L.junta(this.leido, this.propio, hay), leido: hay });
   }
 
-  /** Si el navegador no deja guardar, se dice después de lo que ya se iba a decir: ahí puede estar el botón de deshacer. */
-  guarda() { if (!L.guarda(this.propio)) this.pon('.to-mensaje', html`${this.dicho} ${NO_GUARDA}`); }
-
-  cambiaLugares(lugares, texto) {
-    this.propio.lugares = lugares;
-    this.mensaje(texto);
-    this.guarda();
-    this.dibujaLugares();
-    this.dibujaMapa();
+  relee() {
+    this.junta();
+    this.dibuja();
   }
 
-  suma(nuevos) {
-    const { lugares, entraron } = L.agrega(this.propio.lugares, nuevos.filter(Boolean));
-    this.cambiaLugares(lugares, entraron ? `${entraron === 1 ? 'Agregado' : `Agregados ${entraron} lugares`} a sus lugares.` : `No se agregó: ya estaba o la lista llegó a ${L.MAXIMO}.`);
+  /** Cada cambio se hace sobre lo guardado ahora, no sobre lo que esta pestaña leyó al abrir: si no, la última en guardar borra lo
+   * que agregó la otra. `hace` cambia lo propio y devuelve qué decir. Si el navegador no deja guardar, se dice después: en lo ya
+   * dicho puede estar el botón de deshacer. `aviso`: qué falta decir si no quedó guardado. */
+  cambia(hace, aviso = () => NO_GUARDA) {
+    this.junta();
+    this.dicho = hace(this.propio) || this.dicho;
+    this.sinGuardar = !L.guarda(this.propio);
+    this.leido = L.lee();
+    this.pon('.to-mensaje', this.sinGuardar ? html`${this.dicho} ${aviso(this.leido.lugares)}` : this.dicho);
+    this.dibuja();
+  }
+
+  /** Quitar se puede deshacer hasta el mensaje siguiente. */
+  quita(fuera, texto) {
+    this.quitados = fuera;
+    this.cambia((p) => {
+      p.lugares = L.quita(p.lugares, fuera);
+      return html`${texto} <button type="button" class="tb-link" data-deshaz>Deshacer</button>`;
+    }, (guardados) => (L.quita(guardados, fuera).length < guardados.length ? NO_QUITA : ''));
+    // Solo si el foco se perdió: quien pulsa Enter dos veces en «Borrar todos» no debe caer en «Deshacer» y traerlos de vuelta.
+    const { body, activeElement } = this.caja.ownerDocument;
+    if (activeElement === body) this.$('[data-deshaz]')?.focus({ preventScroll: true });
+  }
+
+  borraTodos() {
+    this.relee(); // también los que otra pestaña acaba de agregar: así «Deshacer» los devuelve
+    if (!this.propio.lugares.length) return;
+    this.quita(this.propio.lugares, 'Se borraron todos los lugares de este navegador.');
+    if (this.leido.lugares.length) this.mensaje('Este navegador no deja borrar lo guardado: sus lugares volverán al abrir otra vez la página. Bórrelos desde los ajustes del navegador, en los datos de este sitio.');
+  }
+
+  /** `bien`: qué decir si entraron todos. */
+  suma(nuevos, bien = '') {
+    const van = nuevos.filter(Boolean);
+    this.cambia((p) => {
+      const r = L.agrega(p.lugares, van);
+      p.lugares = r.lugares;
+      return bien && r.entraron === van.length ? bien : L.resumen(r);
+    });
   }
 
   guardaElegido() {
@@ -371,7 +420,7 @@ class Pagina {
     if (!archivo) return;
     const { buenos, malas } = L.deCsv(await archivo.text());
     this.suma(buenos);
-    if (malas.length) this.mensaje(`${this.$('.to-mensaje').textContent} Filas sin usar (falta el nombre o el punto no cae en el Perú): ${malas.slice(0, 10).join(', ')}.`);
+    if (malas.length) this.mensaje(`${this.$('.to-mensaje').textContent} ${malas.length === 1 ? 'Una fila' : `${malas.length} filas`} sin usar (falta el nombre o el punto no cae en el Perú): ${joinEs(malas, 10)}.`);
   }
 
   baja() {
