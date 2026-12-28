@@ -10,23 +10,27 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 | R0 | `ext_sunass.py` ya cuenta los cortes en curso por departamento. Falta el distrito, la dirección, la causa y la alerta. No hay otro flujo de n8n que lea la Sunass | Sin prueba: revisión de lo que existe |
 | R1 | Dejar el flujo que hoy corre en un equipo local, con su nota, para que se revise y pase al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/cortes-agua.test.mjs` |
 | R2 | [Registro de interrupciones de la Sunass](https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html) y la ficha PDF de cada corte | Resultado publicado en la rama `data-cortes-agua` |
-| R3 | Partirlo ya en `n8n/lib` y `n8n/nodes` (mucho código que revisar antes de saber si se acepta); dejar solo un enlace (no se puede revisar ni probar aquí); elegido: el JSON que se importa y una nota, fuera de `n8n/dist` | `node n8n/build.mjs --check` sigue al día |
+| R3 | Dejar solo un enlace (no se puede revisar ni probar aquí); solo el JSON y una nota (fue la primera versión: el CI no probaba ese archivo con n8n real y el código no pasaba por el medidor de complejidad); elegido, tras la revisión del dueño: código en `n8n/lib` y `n8n/nodes`, construido por `build.mjs` a `n8n/cortes-agua/`, fuera de `n8n/dist` hasta que se active | `node n8n/build.mjs --check` sigue al día |
 | R4 | Seis objeciones abajo | Las pruebas de cada una |
-| R5 | `n8n/cortes-agua/` y su prueba | `n8n/test/cortes-agua.test.mjs` |
-| R6 | Mutaciones: otra credencial, formulario activo, rama `main`, conexión rota, umbral de lugar en 0, orden de códigos invertido, otra dirección de GitHub y pausa quitada o más corta. Cada una hace fallar una prueba | Las cinco pruebas del archivo. Además, el JSON corrió completo en n8n 2.44.4 con GitHub y el modelo falsos |
-| R7 | Si el modelo falla, el CSV sale igual y la causa queda `pendiente`. Si la Sunass no responde, la corrida falla y no publica | Prueba de punta a punta, fuera de este repositorio |
-| R8 | Sin verificar: que la Sunass responda desde AWS, n8n 1.123 y otro modelo que no sea Gemini. Sin revisión de ningún rol todavía | Sin prueba: informe |
+| R5 | `n8n/cortes-agua.mjs`, `n8n/lib/cortes*`, `n8n/nodes/cortes-*` y la nota | `n8n/test/cortes-agua.test.mjs` |
+| R6 | Mutaciones: otra credencial, formulario activo, rama `main`, conexión rota, umbral de lugar en 0, orden de códigos invertido, otra dirección de GitHub y pausa quitada o más corta. Cada una hace fallar una prueba | `n8n/test/cortes-agua.test.mjs`. Además, `n8n/test/e2e-cortes.mjs` corre el JSON en n8n real, con Sunass, GitHub y modelo falsos |
+| R7 | Si el modelo falla, el CSV sale igual y la causa queda `pendiente`. Si la Sunass no responde o faltan más de una de cada cinco fichas, la corrida falla y no publica | `n8n/test/e2e-cortes.mjs` |
+| R8 | Sin verificar: que la Sunass responda desde AWS y otro modelo que no sea Gemini. Lo revisó el dueño (primera versión); sin revisión de otros roles | Sin prueba: informe |
 
 ### Decision red team
 
-Alternativas: integrarlo completo en `n8n/build.mjs`, o abrir una incidencia con un enlace.
+Alternativas: ponerlo ya en `n8n/dist`, o abrir una incidencia con un enlace.
 
 1. El archivo podía llevar una clave o un correo a un repositorio público. Fixed: `cortes de agua: el flujo no trae claves ni correos`.
 2. Al publicar el flujo en un servidor, el formulario quedaba abierto a cualquiera. Fixed: viene desactivado, `cortes de agua: se importa apagado, sin formulario abierto a internet, y escribe solo en su rama de datos`.
 3. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
 4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
 5. Las fichas se pedían de ocho en ocho, contra la regla de 1 segundo entre peticiones a un servidor público del Perú. Fixed: `cortes de agua: la Sunass recibe una ficha por segundo`. Lo halló la revisión.
-6. El código dentro del JSON no pasa por el medidor de complejidad de este repositorio. Gap: se resuelve al partirlo en `n8n/lib` y `n8n/nodes`, si se acepta la propuesta.
+6. Una corrección del motivo o de la empresa no se volvía a leer. Fixed: `solo se piden las fichas nuevas o cambiadas y las que comparten empresa y horario con ellas`. Lo halló el dueño.
+7. El PDF puede corregirse sin que cambie el registro. Trade-off T132: se relee lo de los últimos dos días.
+8. Una ficha caída quedaba solo en un resumen que n8n no guarda. Fixed: `estado.json` en la rama de datos, `el estado se guarda aunque el CSV no cambie, nombra las fichas que faltan y un 409 termina en error`. Lo halló el dueño.
+9. El texto libre podía llevar un nombre al proveedor del modelo. Fixed: el modelo viene apagado, `con usar_modelo en «no», ningún texto de las fichas llega al modelo ni al agente`. Lo halló el dueño.
+10. Las pruebas corrían cada nodo sin sus bibliotecas y no vieron un nombre declarado dos veces. Fixed: lo detuvo la prueba con n8n real, y ahora `cada nodo Code compila con sus bibliotecas, tal como lo recibe n8n`.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
