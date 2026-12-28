@@ -978,3 +978,22 @@ def test_un_aviso_sin_leer_que_no_es_de_el_nino_no_deja_nada_sin_confirmar():
     grupo = lambda *items: {"groups": [{"id": "alertas", "items": list(items)}]}  # noqa: E731
     rio = {**aviso, "id": "y", "title": "Aviso de lluvias", "hazards": ["lluvias"]}
     assert [a["key"] for a in boletin.unconfirmed(grupo(aviso, rio, {**rio, "id": "z", "unread": False}))] == ["y"]
+
+
+def test_de_dos_avisos_sin_leer_de_un_departamento_se_dice_el_mas_alto():
+    dos = [{"key": "chira", "rank": 2, "deps": ["20"]}, {"key": "piura", "rank": 1, "deps": ["20", "14"]}]
+    assert boletin.unconfirmed_deps(dos) == boletin.unconfirmed_deps(dos[::-1]) == {"20": 2, "14": 1}
+
+
+def test_cuando_vence_lo_que_tapaba_a_un_aviso_sin_confirmar_se_cuenta():
+    """Sintético: un río naranja sin leer en Piura y, encima, una lluvia roja que vence seis horas después del corte."""
+    now = _hora("2026-12-28T12:00:00+00:00")
+    piura = {"institution": "SENAMHI", "hazards": ["lluvias"], "geo": {"places": [{"code": "20", "level": "departamento", "name": "Piura"}]}}
+    rio = {**piura, "id": "rio", "kind": "en-curso", "title": "Aviso hidrológico N° 1964", "date": "2026-12-27T10:00:00Z",
+           "currentHours": 24, "phaseAtPublication": "reciente", "unread": True, "severity": {"rank": 2}}
+    agua = {**piura, "id": "agua", "kind": "pronostico", "title": "Lluvias en la costa norte", "date": "2026-12-28T10:00:00Z", "severity": {"rank": 3},
+            "valid": {"from": "2026-12-28T11:00:00Z", "until": "2026-12-28T18:00:00Z"}}
+    doc = boletin.build({"groups": [{"id": "alertas", "items": [rio, agua], "sources": []}]}, None, None, now)
+    luego = doc["moments"][-1]
+    assert (doc["counts"]["sinConfirmar"], luego["counts"]["sinConfirmar"]) == (0, 1)
+    assert "confirmar" not in doc["summary"] and "En 1 departamento había un aviso que no se pudo confirmar" in luego["summary"]
