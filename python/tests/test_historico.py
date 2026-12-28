@@ -87,6 +87,9 @@ def test_territory_disambiguates_by_province_and_spelling(T):
     assert T.resolve("LIMA PROVINCIA", "CANTA", "CANTA") == "150401"
     assert T.resolve("LIMA METROPOLITANA", "LIMA METROPOLITANA", "LURIGANCHO-CHOSICA") == "150118"
     assert T.resolve("APURÍMAC", "CHINCHEROS", "ANCO_HUALLO") == "030602"
+    # El COEN escribe «EN EL DISTRITO DE VENTANILLA – LIMA»: los 170 lesionados del reporte 8406 de 2025 quedaban en Lima.
+    assert T.resolve("LIMA", "", "VENTANILLA") == "070106" and T.resolve("LIMA", "CONSTITUCIONAL DEL CALLAO") == "0701"
+    assert T.resolve("LIMA", "LIMA", "MIRAFLORES") == "150122" and T.resolve("LIMA") == "15"
     assert T.resolve("HUÁNUCO", "HUÁNUCO", "QUISQUI (KICHKI)") == "100106"
     assert T.resolve("CAJAMARCA", "CONTUMAZÁ", "SANTA CRUZ DE TOLED") == "060506"
     # Grafías oficiales del INDECI y de los reportes que difieren del nomenclátor (auditoría de octubre de 2026).

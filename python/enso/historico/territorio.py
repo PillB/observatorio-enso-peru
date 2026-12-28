@@ -49,7 +49,8 @@ NAME_ALIASES = {"nasca": "nazca", "kimbiri": "quimbiri", "daniel alomia robles":
                 "nahuinpuquio": "nahuimpuquio", "nahuipuquio": "nahuimpuquio", "chalhuahuacho": "challhuahuacho",
                 "seclla": "secclla", "gollarisquizga": "goyllarisquizga", "huanuquite": "huanoquite",
                 "codo de pozuzo": "codo del pozuzo", "santa maria de nieva": "nieva", "villa de arma": "arma",
-                "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal"}
+                "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal",
+                "constitucional del callao": "callao"}
 
 
 def _name(s: str) -> str:
@@ -112,6 +113,13 @@ class Territory:
             return code
         return None
 
+    def _department(self, dk: str, pk: str, sk: str) -> str:
+        """La clave del departamento. El INDECI escribe «Lima» en lugares del Callao («DISTRITO DE VENTANILLA – LIMA»,
+        «PROVINCIA CONSTITUCIONAL DEL CALLAO – LIMA»)."""
+        dk = DEP_ALIASES.get(dk, dk)
+        chalaco = "callao" in pk or (("dist", "callao", sk) in self._by_name and ("dist", "lima", sk) not in self._by_name)
+        return "callao" if dk == "lima" and chalaco else dk
+
     def resolve(self, dep: str = "", prov: str = "", dist: str = "", code: str = "") -> Optional[str]:
         """El UBIGEO más fino que respaldan el código y los nombres de la fuente.
 
@@ -120,8 +128,8 @@ class Territory:
         c = self.normalize(code)
         if c and len(c) == 6:
             return c
-        dk, pk, sk = key(dep), _name(prov), _name(dist)
-        dk = DEP_ALIASES.get(dk, dk)
+        pk, sk = _name(prov), _name(dist)
+        dk = self._department(key(dep), pk, sk)
         pc = None
         if prov and not (c and len(c) >= 4):
             hit = self._by_name.get(("prov", dk, pk))

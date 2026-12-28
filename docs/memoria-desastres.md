@@ -225,7 +225,9 @@ fila dice «El reporte del COEN marca daños, pero no dice cuántos».
 **A qué emergencia pertenece un reporte.** El reporte del COEN trae el código que su emergencia tiene en el SINPAD, pero 33 traen
 el de otra, casi siempre por una cifra cambiada (245717 por 245417). Por eso el código solo vale si la ficha es del mismo lugar
 (el del título del reporte o el de su cuadro de ubicación) y, además, del mismo peligro o de los mismos días. Si no, el reporte se
-une por su lugar y su fecha, o queda como fila propia. Un incendio forestal nunca se une a una helada.
+une por su lugar y su fecha, o queda como fila propia. Un incendio forestal nunca se une a una helada. Si el título nombra un
+distrito que el nomenclátor no reconoce, el reporte queda en su provincia y no se une por lugar y fecha a la ficha de otro
+distrito.
 
 **Dos reportes de la misma emergencia.** Valen las cifras del primero. Del otro pasan solo las que el primero no trae de ninguna
 forma: nadie se cuenta una vez como damnificado y otra como afectado, ni una vivienda como destruida y como inhabitable. Las que
@@ -509,8 +511,9 @@ pasaban lo posible (la sequía de Puno de 1983 tenía 43 961 millones de dólare
    2017: fichas 82062 y 83459, 2 147 afectados cada una) y DesInventar repite el total de una nota en cada lugar que
    nombra. Cuenta la primera que registró la fuente; las demás quedan con `ImpactoEnTotales` = «no» y sus cifras. Dos
    fichas del SINPAD con una vivienda y cuatro personas son dos familias: se cuentan las dos.
-2. `cifra-de-area`: más hectáreas que la superficie del área («valles de Lambayeque» en Monsefú): se suman en la menor
-   área que la contiene y puede tenerlas.
+2. `cifra-de-area`: las cifras salen de un reporte del COEN de toda una provincia («HELADAS EN LA PROVINCIA DE AMBO») y la
+   ficha del SINPAD es de un solo distrito: se suman en la provincia. O hay más hectáreas que la superficie del área («valles
+   de Lambayeque» en Monsefú): se suman en la menor área que la contiene y puede tenerlas.
 3. `tope-poblacion`: una ficha con más personas que habitantes se lleva a toda la población del área (primero los
    damnificados, luego los afectados; los evacuados, reubicados y desplazados, cada uno). Son casi todas fichas del
    SINPAD de un distrito: el INDECI registra cada emergencia en uno.
@@ -901,6 +904,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. Además, unos 22
   reportes nombran un lugar en el título y otro en su cuadro de ubicación. Con el código del SINPAD se unen bien; cuatro que no lo
   traen y tienen cifras quedan en el distrito del título (Caraz, Recuay, Yauli y Huacachi).
+- **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las
+  heladas en cuatro provincias de Huánuco (Huamalíes, Huánuco, Ambo y Marañón), y ocho fichas de sus distritos traen su propia
+  evaluación. Una parte de esas hectáreas está contada dos veces; los reportes no permiten saber cuánta.
 - **Fallecidos que cuenta el COEN y no la evaluación oficial.** En 10 emergencias de 2025 y 2026 el reporte del COEN cuenta 20
   fallecidos y la EDAN del SINPAD, ninguno (6 en Anco, 4 en Cachachi). Manda la EDAN, como en las demás cifras, así que no están
   en los totales; el enlace al reporte sí está en la fila.
