@@ -705,20 +705,20 @@ function entorno(interno, ahora) {
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
   const revisadas = new Set(l.filter((r) => r.acceso !== 'sin_dato').map((r) => r.sede)).size, sedes = sedesActivas(interno).length;
-  const islas = con('isla'), cuantas = n(islas, 'isla', 'islas'), parcial = revisadas < sedes;
+  const islas = con('isla'), cuantas = n(islas, 'agencia', 'agencias'), parcial = revisadas < sedes;
   return {
     id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
-    texto: parcial && !islas ? (revisadas === 1 ? 'en la única sede revisada' : `en las ${fmtNumber(revisadas)} sedes revisadas`) : 'no se puede llegar',
+    texto: parcial && !islas ? `sin poder abrir por el acceso, en ${revisadas === 1 ? 'la única sede revisada' : `las ${fmtNumber(revisadas)} sedes revisadas`}` : `no se ${islas === 1 ? 'puede' : 'pueden'} abrir por inaccesibilidad de la zona`,
     extra: `${n(con('parcial'), 'acceso parcial', 'accesos parciales')}; ${fmtNumber(sedes - revisadas)} de ${fmtNumber(sedes)} sin revisar`,
   };
 }
 
 const BLOQUES = { continuidad: agencias, infraestructura, salud_personal: salud, equipo_seguridad: equipo, entorno };
 /** Qué era el número grande de un bloque, cuando el número solo no lo dice. */
-const ERA = { continuidad: ' agencias atendían', infraestructura: ' con daño', salud_personal: ' enfermos', equipo_seguridad: ' puestos cubiertos', entorno: '' };
+const ERA = { continuidad: ' agencias atendían', infraestructura: ' con daño', salud_personal: ' enfermos', equipo_seguridad: ' puestos cubiertos', entorno: ' sin poder abrir por el acceso' };
 
 /** Un bloque del que no queda ningún reporte vigente: ni cero ni el número de antes en grande, sino «Sin dato» y, debajo,
- * lo último que se supo con su hora. «0 islas» con todo vencido se leía como «ya se puede llegar a todas». */
+ * lo último que se supo con su hora. «0 agencias» con todo vencido se leía como «ya se puede llegar a todas». */
 function sinReporte(b, v, interno, ahora, tabla) {
   const extra = b.id === 'continuidad' ? bajoAviso(tabla).trim() : '';
   if (!v.hay) return { grande: 'Sin dato', texto: 'Nadie registró este bloque', extra, nada: true };
@@ -745,7 +745,7 @@ export function conAyer(bloques, docAyer) {
 }
 
 function textoAyer(hoy, antes) {
-  if (hoy.nada) return ''; // sin dato de hoy no hay qué comparar: «Ayer: 2 islas» junto a un hueco parece una mejora
+  if (hoy.nada) return ''; // sin dato de hoy no hay qué comparar: «Ayer: 2 agencias» junto a un hueco parece una mejora
   if (antes.nada) return 'Sin dato de ayer';
   const faltaban = antes.vencidos ? `, con ${n(antes.vencidos, 'reporte vencido', 'reportes vencidos')}` : '';
   return hoy.grande === antes.grande && !faltaban ? 'Igual que ayer' : `Ayer: ${antes.grande}${faltaban}`;

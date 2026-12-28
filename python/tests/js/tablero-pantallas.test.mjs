@@ -664,16 +664,17 @@ test('un bloque vencido cuyo último número tampoco se supo no dice «Lo últim
   assert.equal(adentro(d, AHORA + 30 * H).find((b) => b.id === 'salud_personal').texto, 'Ningún reporte vigente');
 });
 
-test('entorno: con sedes sin revisar, las islas son un mínimo y «0 islas» dice en cuántas se miró', () => {
+test('entorno: con sedes sin revisar, las agencias sin acceso son un mínimo y «0 agencias» dice en cuántas se miró', () => {
   const con = (...accesos) => {
     const d = conCorte('2027-01-04T12:00:00Z'), modelo = d.registros.find((r) => r.tipo === 'entorno'), sedes = d.registros.filter((r) => r.tipo === 'sede' && r.activa);
     d.registros = d.registros.filter((r) => r.tipo !== 'entorno').concat(accesos.map((acceso, k) => ({ ...modelo, id: `entorno:${k}`, sede: sedes[k].sede, acceso })));
     return adentro(d, AHORA).find((b) => b.id === 'entorno');
   };
-  assert.equal(con('isla').grande, 'al menos 1 isla');
-  assert.equal(con('isla', 'libre', 'libre').grande, '1 isla');
-  assert.deepEqual([con('libre', 'libre').grande, con('libre', 'libre').texto], ['0 islas', 'en las 2 sedes revisadas']);
-  assert.equal(con('libre').texto, 'en la única sede revisada');
+  assert.equal(con('isla').grande, 'al menos 1 agencia');
+  assert.equal(con('isla', 'libre', 'libre').grande, '1 agencia');
+  assert.equal(con('isla').texto, 'no se puede abrir por inaccesibilidad de la zona');
+  assert.deepEqual([con('libre', 'libre').grande, con('libre', 'libre').texto], ['0 agencias', 'sin poder abrir por el acceso, en las 2 sedes revisadas']);
+  assert.equal(con('libre').texto, 'sin poder abrir por el acceso, en la única sede revisada');
   assert.equal(con('sin_dato').grande, 'Sin dato');
 });
 

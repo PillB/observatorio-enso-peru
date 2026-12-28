@@ -1,6 +1,6 @@
 // Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
 // cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
-import { leeCapas, TEMAS_CUENTAN } from './capas.js';
+import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
@@ -8,7 +8,9 @@ import { capaDe, dondeDe, pinesDe } from './donde.js';
 import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 
 const DEPTOS = Object.keys(DEP_NAMES);
-export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: false, activos: TEMAS_CUENTAN, kpi: '' });
+/** «Dónde coinciden» abre por departamento: dengue, ríos y camas solo se saben así, y por provincia la suma sale más baja que en la lista. */
+const abrePorDepto = (capa) => capa === 'coinciden';
+export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, activos: TEMAS_CUENTAN, kpi: '' });
 
 /** Cambia un tema de los que se cuentan. El último no se apaga: un mapa que no cuenta nada no dice nada. */
 export function conTema(estado, id) {
@@ -54,7 +56,7 @@ function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) 
 export function mapaVivo({ raiz, limites, avisa, estaciones = () => null }) {
   let estado = INICIAL, antes = '', filasDe = null, capas = null, activosDe = null, donde = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
-  const capa = () => capas[estado.capa];
+  const capa = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
@@ -77,9 +79,9 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null }) {
       sitio.innerHTML = dibujoDe(estado, c, limites.datos, pinesDelNumero(estado, donde, limites.datos, estaciones())).toString();
     },
     acciones: {
-      capa: (id) => pone({ ...estado, capa: id, kpi: '' }),
+      capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),
       /** Otra vez el mismo número lo quita. */
-      kpi: (id) => pone(estado.kpi === id ? { ...estado, kpi: '' } : { ...estado, kpi: id, capa: capaDe(id) || estado.capa, depto: '' }),
+      kpi: (id) => pone(estado.kpi === id ? { ...estado, kpi: '' } : { ...estado, kpi: id, capa: capaDe(id) || estado.capa, porDepto: !capaDe(id) && estado.porDepto, depto: '' }),
       cuenta: (id) => pone(conTema(estado, id)),
       depto: (codigo) => pone({ ...estado, depto: codigo }),
       pais: () => pone({ ...estado, depto: '' }),

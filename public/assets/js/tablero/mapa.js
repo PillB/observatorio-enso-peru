@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { enDistrito, n } from './capas.js';
+import { enDistrito, quinto } from './capas.js';
 import { PALABRA } from './cifras.js';
 import { caja, separa } from './cortes-geo.js';
 import { PROVINCIA } from './lugares-peru.js';
@@ -25,9 +25,9 @@ export function dicho(nombre, v) {
 const trazo = (d, v, mas = '') => html`<path d="${d}" class="${tinta(v)}${mas}" ${v ? '' : html`fill="url(#tb-trama-m)"`}/>`;
 /** El departamento encima, sin relleno si debajo va el detalle: su borde, su nombre al pasar y donde se toca para acercarse. */
 const tocable = (x, v, clase) => html`<path d="${x.d}" class="${clase}" ${v || clase !== tinta(v) ? '' : html`fill="url(#tb-trama-m)"`} data-depto="${x.code}"><title>${dicho(DEP_NAMES[x.code], v)}</title></path>`;
-const marca = ([x, y], v, letra) => html`<text x="${x}" y="${y}" font-size="${letra}" class="tb-marca">${v.rango === undefined ? v.tramo : MARCA[v.rango]}</text>`;
-/** Con niveles, la marca del naranja y el rojo; contando temas, el número. */
-const llevaMarca = (capa, v) => Boolean(v) && (capa.niveles === 'temas' ? v.tramo > 0 : v.rango >= 2);
+const marca = ([x, y], v, letra) => html`<text x="${x}" y="${y}" font-size="${letra}" class="tb-marca">${v.rango === undefined ? v.valor : MARCA[v.rango]}</text>`;
+/** Con niveles, la marca del naranja y el rojo; juntando temas, la intensidad. */
+const llevaMarca = (capa, v) => Boolean(v) && (capa.niveles === 'temas' ? v.temas.length > 0 : v.rango >= 2);
 
 const marco = ({ width, height }, capa, que, cuerpo) => html`<svg class="tb-mapa-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Mapa del Perú por ${que}. ${capa.titulo}. La lista de al lado dice lo mismo.">${TRAMA}${cuerpo}</svg>`;
 
@@ -79,14 +79,20 @@ export function dibujaPines(pines, id, ancho, conValor) {
 const muestra = (clase, texto, explica) => html`<li>${explica ? html`<button type="button" data-explica="${explica}"><i class="${clase}"></i>${texto}</button>` : html`<span><i class="${clase}"></i>${texto}</span>`}</li>`;
 const enTramos = (cortes) => [...cortes.map((c, k) => [k + 1, k === cortes.length - 1 ? `${fmtNumber(c)} o más` : `${fmtNumber(c)} a ${fmtNumber(cortes[k + 1])}`]).reverse(), [0, `menos de ${fmtNumber(cortes[0])}`]].map(([k, t]) => muestra(`tb-m-t${k}`, t));
 const enNiveles = (capa) => [...nivelesDe(capa.id).map((r) => muestra(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`, `${capa.id}:${r}`)), muestra('tb-m-0', capa.niveles === 'propio' ? 'Sin reporte' : 'Sin aviso', `${capa.id}:0`)];
+/** «13 a 15», «10 a 12»… «0»: qué sumas llevan cada tono. */
+function enSumas(capa) {
+  const son = new Map();
+  for (let p = capa.maximo; p >= 0; p -= 1) son.set(quinto(p, capa.maximo), [...(son.get(quinto(p, capa.maximo)) || []), p]);
+  return [...son].map(([t, l]) => muestra(`tb-m-t${t}`, l.length > 1 ? `${l.at(-1)} a ${l[0]}` : l[0]));
+}
 const FILAS = {
-  temas: (capa) => [...capa.pueden.map((_, k) => k + 1).reverse(), 0].map((k) => muestra(`tb-m-t${k}`, k ? n(k, 'tema', 'temas') : 'ninguno')),
+  temas: enSumas,
   nota: () => [muestra('tb-m-t3', 'Con nota')],
 };
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
 export function leyendaMapa(capa, numero = null) {
-  const { niveles } = capa, unidad = niveles === 'temas' ? 'En alerta:' : capa.unidad;
+  const { niveles } = capa, unidad = niveles === 'temas' ? `Intensidad, de ${capa.maximo}:` : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles) : (FILAS[niveles] || enNiveles)(capa);
   const pin = numero ? html`<li><span><i class="tb-m-pin"></i>${numero.que}</span></li>` : '';
-  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${pin}${numero ? html`<li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}:</li>` : ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.id}:sd`)}</ul>`;
+  return html`<ul class="tb-leyenda-m" aria-label="Leyenda del mapa"><li class="tb-unidad"><strong>Leyenda</strong></li>${pin}${numero ? html`<li class="tb-unidad">Color, ${capa.titulo.toLowerCase()}:</li>` : ''}${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.solo || capa.id}:sd`)}</ul>`;
 }

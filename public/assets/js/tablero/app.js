@@ -254,7 +254,7 @@ function abreUnTema(id) {
   const t = vista.temas.find((x) => x.id === id);
   abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
-const numeroDe = (id) => vista.temas.flatMap((t) => t.numeros).find((x) => x.id === id);
+const numeroDe = (id) => vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);

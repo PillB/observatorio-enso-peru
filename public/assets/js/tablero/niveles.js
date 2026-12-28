@@ -54,17 +54,21 @@ export const SENTIDO = {
   'quebradas-gente': { titulo: 'Gente en aviso de huaico', quien: 'SENAMHI e INEI', certeza: 'aviso', que: ['', '', '', ''], pasa: 'No se sabe: cuenta a todo el distrito, y no solo a quien vive junto a una quebrada.', probable: SIN_PROBABILIDAD },
   'agua-gente': { titulo: 'Conexiones sin agua', quien: 'SUNASS', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son las conexiones que declara cada empresa de agua. Algunos cortes no lo dicen, y el total es «al menos».', probable: MEDIDO },
   diarreas: { titulo: 'Diarreas', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones de una semana ya cerrada. Una persona puede tener más de un episodio.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  'lluvia-medida': { titulo: 'Lluvia ya medida', quien: 'SENAMHI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: en esas estaciones ya llovió tanto como su umbral de la hora o del día. Donde no hay estación, no se sabe.', probable: `${MEDIDO} El umbral es del SENAMHI; el color solo cuenta estaciones.` },
+  neumonias: { titulo: 'Neumonía, toda la población', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones de una semana ya cerrada, de todas las edades. No incluye gripes ni otras infecciones respiratorias.', probable: `${MEDIDO} El CDC solo la publica para todo el país.` },
+  respiratorias: { titulo: 'Infecciones respiratorias, menores de 5', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones ya registradas, solo de menores de 5 años. Un niño puede tener más de un episodio.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
 };
 
 /** Las dos capas que juntan otras. */
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
-    ['Qué dice', 'El número es cuántos de los cinco temas están en alerta en cada lugar. No es un nivel de gravedad: 3 son tres temas a la vez.'],
-    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo en alguna parte del lugar. Enfermedades, con 50 casos de dengue o 10 de leptospirosis por 100 000 habitantes en la semana. Sanitario, con 85 % de las camas ocupadas, en general o en las unidades solo para dengue; las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta.'],
+    ['Qué dice', 'Cuánto pesan juntos los cinco temas en cada lugar. Cada tema suma de 0 a 3 según su intensidad, y el máximo es 15. Al lado va cuántos están en alerta.'],
+    ['Cuánto suma un tema', '1 en amarillo, 2 en naranja y 3 en rojo, con su peor nivel en el lugar. Dengue: 1 desde 10 casos por 100 000 habitantes en la semana, 2 desde 50 y 3 desde 100. Leptospirosis: 1 desde 5 y 2 desde 10. Camas: 1 desde 70 % ocupadas, 2 desde 85 % y 3 desde 95 %.'],
+    ['Cuándo cuenta un tema', 'Cuando suma 2 o 3. Las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta.'],
     ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos, combustible y camas solo se saben por departamento.'],
-    ['En qué orden', 'Primero, donde hay más temas en alerta; si empatan, donde más están en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
-    ['Qué no dice', 'No suma niveles ni mide el daño. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
+    ['En qué orden', 'Primero, la intensidad más alta; si empatan, donde hay más temas en alerta y más en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
+    ['Qué no dice', 'No mide el daño. Sumar temas distintos es una simplificación para ordenar lugares: 12 no es el doble de grave que 6. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
   grave: { titulo: 'Lo más grave', lineas: [
     ['Qué dice', 'El nivel más alto que el SENAMHI puso hoy en cada lugar, entre lluvia, posible huaico y ríos.'],

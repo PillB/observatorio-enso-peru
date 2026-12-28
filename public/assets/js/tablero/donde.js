@@ -49,7 +49,8 @@ const DE = {
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, no publica el número.' },
   leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, no publica el número.' },
   diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
-  respiratorias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
+  neumonias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
+  respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: 'Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.' },
@@ -100,13 +101,15 @@ const sitioDe = (pais, estaciones) => (codigo, depto) => {
   if (e && p) return [(e[1] - p.lon0) * p.k * p.cos, (p.lat1 - e[0]) * p.k];
   return (codigo.length > 2 && pais.points?.[codigo]) || pais.departments.find((d) => d.code === depto)?.label;
 };
+const nombreDe = (x, codigo) => (codigo.length > 2 && (x.lugar || x.provincia)) || DEP_NAMES[x.depto];
 function junta(lugares, clave, sitio) {
   const m = new Map();
   for (const x of lugares) {
-    const k = clave(x), antes = m.get(k), xy = antes?.xy || sitio(k, x.depto);
-    if (xy) m.set(k, { xy, depto: x.depto, valor: (antes?.valor || 0) + x.valor, nombre: antes?.nombre || (k.length > 2 && (x.lugar || x.provincia)) || DEP_NAMES[x.depto] });
+    const k = clave(x), antes = m.get(k);
+    if (antes) antes.valor += x.valor;
+    else m.set(k, { xy: sitio(k, x.depto), depto: x.depto, valor: x.valor, nombre: nombreDe(x, k) });
   }
-  return [...m.values()];
+  return [...m.values()].filter((p) => p.xy);
 }
 /** [{xy, depto, nombre, valor}], el más grande primero para que no tape a los demás. ``estaciones``: código → [latitud, longitud]. */
 export function pinesDe({ lugares, porValor }, pais, estaciones) {

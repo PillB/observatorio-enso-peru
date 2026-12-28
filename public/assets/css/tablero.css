@@ -188,6 +188,9 @@ button.tb-chip { cursor: help; }
 .tb-num[aria-pressed='true'] { outline: 2px solid var(--pin); outline-offset: 1px; }
 .tb-i { flex: none; align-self: flex-start; width: 24px; height: 24px; padding: 0; border: 1px solid var(--fg-3); border-radius: 50%; background: var(--bg-elev); color: var(--brand); font: italic 700 0.86rem/1 Georgia, serif; cursor: pointer; }
 .tb-i:hover { background: var(--brand); color: var(--brand-ink); }
+/* Subió o bajó: debajo de la «i» y fuera del flujo, para que ningún número se mueva. */
+.tb-giro { position: absolute; right: 0; top: 26px; width: 24px; text-align: center; font: 700 0.9rem/1 system-ui, sans-serif; cursor: help; }
+.tb-giro-peor { color: var(--alert); } .tb-giro-mejor { color: var(--ok); } .tb-giro-igual { color: var(--watch); }
 .tb-muertes { display: block; } .tb-muertes b { font-size: 1.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
 /* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
    para que sus textos empiecen en la misma línea. */

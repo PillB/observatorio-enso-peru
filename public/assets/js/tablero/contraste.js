@@ -17,7 +17,7 @@ export const CAUSA = {
   agua: 'agua', energia: 'energía', comunicaciones: 'comunicaciones', acceso: 'acceso', sanitario: 'riesgo sanitario',
   seguridad: 'seguridad', personal: 'personal', estructura: 'estructura', efectivo: 'efectivo', otra: 'otra causa',
 };
-export const ACCESO = { libre: 'Acceso libre', parcial: 'Acceso parcial', isla: 'Isla: no se puede llegar', sin_dato: 'Acceso sin revisar' };
+export const ACCESO = { libre: 'Acceso libre', parcial: 'Acceso parcial', isla: 'No se puede abrir: zona inaccesible', sin_dato: 'Acceso sin revisar' };
 export const INSPECCION = { conforme: 'Inspección conforme', observada: 'Inspección con observaciones', critica: 'Inspección crítica' };
 export const DANO = { sin_dano: 'Sin daño', leve: 'Daño leve', moderado: 'Daño moderado', severo: 'Daño severo', no_evaluado: 'Daño sin evaluar' };
 

@@ -75,7 +75,7 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
         f["maxAtrasoHoras"] = 3
     page, api = abre(docs)
     tema = page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']"))
-    chip, lluvia = tema.locator(".tb-tema-cab .tb-chip"), tema.locator(".tb-num[data-explica^='lluvia']")
+    chip, lluvia = tema.locator(".tb-tema-cab .tb-chip"), tema.locator(".tb-kpi[data-explica^='lluvia']")
     expect(chip).to_contain_text("Rojo")
     assert lluvia.locator("b").inner_text() == "2" and lluvia.locator(".tb-hora").inner_text() == "07:00"
     api.sesion = False
@@ -96,7 +96,7 @@ def test_el_papel_lleva_la_hora_en_que_se_imprime(abre):  # noqa: F811
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     papel = page.locator("[data-pantalla='1'] .tb-papel").text_content()
     assert "Impreso el 5 ene de 2027 a las 03:10" in papel
-    assert page.locator(".tb-num[data-explica^='lluvia'] .tb-hora").inner_text() == "ayer 07:00"
+    assert page.locator(".tb-kpi[data-explica^='lluvia'] .tb-hora").inner_text() == "ayer 07:00"
 
 
 # --- Salir --------------------------------------------------------------------------------------------------------------

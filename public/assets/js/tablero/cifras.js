@@ -40,7 +40,7 @@ export function cifra(i) {
 
 /** De cuándo es el dato anterior, contado en días de Lima. Vacío si es la misma lectura: ahí no hubo cambio que contar.
  * «Ayer» solo si el dato es de hoy: junto a uno del martes, «desde ayer» diría el miércoles. */
-function antesDe(i, ahora) {
+export function antesDe(i, ahora) {
   const dia = diaLima(ms(i.datosHasta)), dias = Math.round((ms(`${dia}T00:00:00Z`) - ms(`${diaLima(ms(i.anterior.datosHasta))}T00:00:00Z`)) / DIA);
   if (dias <= 0) return '';
   if (dias === 7) return 'la semana anterior';
@@ -56,6 +56,16 @@ export function cambio(i, ahora) {
   return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
+/** Cuánto cambió un número grande: hacia dónde va, si eso es peor y con qué se compara. ``null`` sin una lectura anterior distinta:
+ * entonces no va ninguna marca, porque «sin cambio» sería inventarlo. */
+export function giro(c, ahora) {
+  const frente = c && (c.frente || antesDe(c.i, ahora));
+  if (!frente) return null;
+  if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio frente a ${frente}` };
+  const sube = c.delta > 0, peor = sube === c.subirEsPeor;
+  return { signo: sube ? '▲' : '▼', tono: peor ? 'peor' : 'mejor', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} frente a ${frente}: ${peor ? 'empeoró' : 'mejoró'}` };
+}
+
 /** Lo que sale de un modelo lo dice, salvo que la frase ya lo diga. */
 export const deModelo = (dice, es) => (es && !dice.includes('modelo') ? `${dice} (modelo)` : dice);
 
@@ -64,7 +74,7 @@ const CUENTAN = ['quebradas-distritos', 'rio-umbral'];
 
 /** El nivel que tenía en el corte anterior, o null si no se sabe. Los avisos del SENAMHI van de 1 a 4 y las estaciones, de
  * −1 a 3 (docs/tablero/externo.md). */
-function rangoAntes(i) {
+export function rangoAntes(i) {
   if (!i.anterior || i.rango === null) return null;
   if (i.unidad === 'nivel') return Math.min(3, Math.max(0, i.anterior.valor - (i.clase === 'aviso' ? 1 : 0)));
   return CUENTAN.includes(i.familia) && i.anterior.valor === 0 ? 0 : null;
