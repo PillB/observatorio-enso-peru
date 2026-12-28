@@ -4,13 +4,14 @@
 // interfaz de n8n: se cambia el código aquí, se vuelve a construir y se
 // vuelve a importar.
 //
-//   node n8n/build.mjs          # escribe dist/
+//   node n8n/build.mjs          # escribe dist/ y las propuestas
 //   node n8n/build.mjs --check  # falla si dist/ no está al día
 
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cortesLuz } from './cortes-luz.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -459,20 +460,24 @@ export const WORKFLOWS = {
   'enso-n8n-boletin-confirmar.json': confirmFlow,
 };
 
+/** Flujos en revisión: se construyen y comprueban igual, pero no están en dist/ porque nadie los activó todavía. */
+export const PROPOSALS = { 'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz };
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check');
   mkdirSync(join(HERE, 'dist'), { recursive: true });
   let stale = 0;
-  for (const [file, wf] of Object.entries(WORKFLOWS)) {
+  const all = [...Object.entries(WORKFLOWS).map(([f, wf]) => [`dist/${f}`, wf]), ...Object.entries(PROPOSALS)];
+  for (const [file, wf] of all) {
     const text = JSON.stringify(wf, null, 2) + '\n';
-    const path = join(HERE, 'dist', file);
+    const path = join(HERE, file);
     if (check) {
       let cur = '';
       try { cur = readFileSync(path, 'utf8'); } catch (e) { /* falta */ }
       if (cur !== text) { console.error(`${file} no está al día: correr node n8n/build.mjs`); stale++; }
     } else {
       writeFileSync(path, text);
-      console.log(`dist/${file}: ${wf.nodes.length} nodos, versión ${VERSION}`);
+      console.log(`${file}: ${wf.nodes.length} nodos${wf.meta ? `, versión ${VERSION}` : ''}`);
     }
   }
   process.exit(stale ? 1 : 0);
