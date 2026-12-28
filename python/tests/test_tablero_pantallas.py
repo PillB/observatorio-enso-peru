@@ -468,6 +468,41 @@ def test_reducir_movimiento_con_la_pagina_abierta_detiene_la_cinta_y_conserva_el
     assert page.evaluate("document.querySelector('.tb-cinta-tren').getAnimations()[0].playState") == "paused"  # la alerta sigue enfocada
 
 
+def _solo_un_rojo() -> dict:
+    """Los ejemplos con una sola alerta en la cinta."""
+    docs = copy.deepcopy(EJEMPLOS)
+    for i in docs["externo"]["indicadores"]:
+        if i["id"].partition(":")[0] in {"vias", "tramo", "emergencia-suministro"}:
+            i["valor"] = i["valor"] and 0
+    return docs
+
+
+@pytest.mark.browser
+def test_con_una_sola_alerta_el_foco_de_detener_pasa_a_la_lista(abre):
+    page, _ = abre(_solo_un_rojo())
+    assert page.locator(".tb-cinta ul").first.locator("button").count() == 1
+    page.locator("[data-detiene]").focus()
+    page.emulate_media(reduced_motion="reduce")
+    expect(page.locator(".tb-cinta-via")).to_be_focused()
+
+
+@pytest.mark.browser
+def test_si_la_lista_cambia_de_orden_el_foco_sigue_en_la_misma_alerta(abre):
+    page, api = abre(_lleno())
+    enfocada = page.locator(".tb-cinta ul").first.locator("[data-alerta=rios]")
+    enfocada.focus()
+    dice = enfocada.inner_text()
+    antes = page.locator("[data-alerta]").first.inner_text()
+    api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] != "lluvia"]
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-alerta]").first).not_to_have_text(antes)
+    assert page.evaluate("document.activeElement.innerText") == dice
+    assert page.evaluate("document.querySelector('.tb-cinta-tren').getAnimations()[0].playState") == "paused"
+    api.docs["externo"]["indicadores"] = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] != "rios"]
+    page.clock.run_for(61_000)
+    expect(page.locator("[data-detiene]")).to_be_focused()  # su alerta ya no está
+
+
 @pytest.mark.browser
 def test_cada_alerta_de_la_cinta_dice_su_origen(abre):
     page, _ = abre(_lleno())
