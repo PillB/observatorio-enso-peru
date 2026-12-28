@@ -3,6 +3,47 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Avisos a media palabra, y fallas de un momento que se quedaban toda la visita
+
+Segunda parte de la entrada de abajo: nueve de los trece errores que quedaban, y lo que halló su revisión. Cuatro grupos, cada
+uno en su rama: los textos oficiales, el formulario de suscripción, las vistas de los mapas y lo que el sitio dice que recuerda.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Las mismas dos causas, y una tercera: una falla de un instante se guardaba como si fuera un dato («aquí no hay suscripción», «este mapa no existe») y valía el resto de la visita. Lo mismo había pasado con «Salir» sin respuesta del servidor (T97) | Las de abajo |
+| R1 | Meta: ningún texto oficial termina a media palabra ni calla que sigue; una falla de red nunca se cuenta como un hecho, y siempre hay cómo volver a pedir; nada promete recordar lo que no guardó. Puertas G1, G1b, G2, G3a, G4 y G6. Roles: ADV, DOM, DSV, PRL, QRE, SEC y UXA, en cuatro sesiones que no escribieron el cambio | Una por error, que falla con el código anterior |
+| R2 | Con la página guardada de la DHN: 421 de 429 avisos de oleaje no entran en el resumen, y se cortaban donde cayera, sin decirlo. En el 41-26 no se leía que el litoral sur llega a oleaje moderado, y el boletín 432 del COEN no nombraba ninguno de sus 20 departamentos. Un solo 503 al entrar al Boletín apagaba la suscripción toda la visita, y si fallaba `boletin.json`, quien abría el enlace de baja no encontraba el botón | `test_texto_cortado.py`, `test_an_unsubscribe_link_works_without_the_boletin_data` |
+| R3 | Texto: cortar en `clean_text` para todos (la marca acabaría dentro de un titular o de una vigencia), cortar una vez a la salida (hay lectores que no pasan por ahí) o una función aparte que corta y lo dice, solo para resúmenes. **Elegida** la tercera, `fit_text`. Suscripción sin respuesta: apagar el formulario y dar un botón, reintentar sola con esperas (todos los navegadores a la vez contra un servicio caído) o dejarlo abierto y decirlo. **Elegida** la tercera. Lugar de ejemplo del tutorial: marcarlo en el historial del navegador (elegir versión borra esa marca) o en la dirección. **Elegida** la segunda, `ejemplo=1` | Las mismas |
+| R4 | Abajo | Abajo |
+| R5 | `textnorm.py` (`fit_text`), `feedparse.py`, `hazardparse.py`, `documentos.py`, `news.py`, `feeds/peru.py`; `boletin.js`; `alertmap.js`, `historico.js` y `lib/reintento.js`; `tour.js`, `tour-pasos.js`, `zona.js` y `app.js` | Las mismas |
+| R6 | Cada prueba nueva falla con el código anterior o con una mutación (tabla del PR) | Las mismas |
+| R7, revisión | **La falla más grave estaba en lo oficial y era de antes:** el lector de los avisos de oleaje leía línea por línea, y en 105 de los 429 avisos guardados callaba un tramo del litoral o le daba un nivel menor que la DHN. Ahora los lee por tramos y, si no reconoce un rótulo, no dice ningún nivel. Del cambio: las pruebas nuevas de la suscripción gastaban el cupo del día de otra prueba; un progreso del tutorial guardado con otra forma dejaba la portada en «Cargando…» para siempre; volver a abrir el lugar guardado lo borraba en un navegador que dejó de guardar; un aviso ya guardado con el texto cortado seguía cortado mientras estuviera vigente; decir la vista en la dirección sumaba un paso a «Atrás» por cada toque en el menú y sacaba de la medición a quien llegaba con un enlace; y un archivo que llegaba con otra forma dejaba «Cargando…» para siempre | `test_un_aviso_antiguo_no_calla_un_tramo_ni_le_da_un_nivel_menor`, `tour.test.mjs`, `zona.test.mjs`, `test_the_edition_shows_todays_text_of_an_entry_the_history_kept_cut`, `test_stating_the_view_keeps_the_rest_of_the_address_and_the_history`, `reintento.test.mjs` |
+| R7, una prueba que dejó de probar | La del histórico reiniciado usaba la hora de hoy con una captura de octubre: desde que esa captura envejeció no entraba ninguna nota, y pasaba comparando con un texto vacío. Lo mostró una mutación que sobrevivió. Ahora usa la hora de su captura y exige que haya notas | `test_a_restarted_history_is_flagged_and_completed_from_the_copy` |
+| R8 | De los trece quedan el 4, el 10 y el 12 (los lleva otra rama) y el 1, la cuenta de daños de 72 horas, que espera a que entre el cambio de `sourcefeed.py` de esa rama. Lo parecido que se halló y no se tocó está en la lista del PR | Sin prueba: es un informe |
+
+### Decision red team
+
+Cortar un texto oficial:
+
+1. El lector cree que la frase cortada es de la institución. Fixed: la marca dice «(sigue en la fuente)» y el enlace está al lado.
+2. Lo más importante queda después del corte. Fixed: en el oleaje va primero el nivel de cada tramo; en los boletines del COEN, la vigencia y los departamentos. Trade-off T195.
+3. Un punto de abreviatura («Psje.», «Km.») parece el fin de una oración. Fixed: `test_una_abreviatura_o_un_decimal_no_cierran_la_oracion`.
+4. Cambia el formato de la DHN y el lector acierta a medias. Fixed: si un rótulo no se reconoce, no se dice ningún nivel, y queda el texto.
+5. El texto nuevo de un aviso ya publicado sale como si fuera un aviso nuevo. Fixed para el texto; un titular corregido puede salir una vez más. Trade-off T196.
+
+Una falla que no se cuenta como un hecho:
+
+1. La persona llena todo el formulario y recién ahí falla. Trade-off T197; se le dice antes, sobre el primer campo, y no pierde lo escrito.
+2. El servicio hizo el pedido y contestó tarde. Fixed: la página no dice «no se pudo», dice que no se sabe; repetir una baja o una confirmación no hace daño.
+3. Reintentar en cadena tumba un servicio que se recupera. Fixed: nada se reintenta solo.
+4. Un 404 puede ser «aquí no hay servicio» o una falla de Cloudflare. Fixed: se dice lo que se sabe («ahora no hay servicio en esta dirección») y no se recuerda.
+5. El foco se pierde al reintentar con el teclado. Fixed: vuelve al botón o a lo que llegó.
+
+El lugar de ejemplo del tutorial:
+
+1. Quien vive en Comas no puede guardarlo. Fixed: si lo elige en el buscador o en las listas, se guarda, también con el tutorial abierto.
+2. Quien ya tiene Comas guardado por el error. Trade-off T198.
+
 ## 2026-12-28 · Listas cortadas sin decirlo y elecciones que no quedaban guardadas
 
 Una revisión del Tablero halló catorce errores con dos causas: una lista se corta y nadie escribe cuántos faltan, o una
