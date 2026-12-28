@@ -86,11 +86,20 @@ test('bajar algo y volver a subirlo deja la vista original, sin nada guardado', 
 
 test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () => {
   const a = almacen();
-  const pref = P.conPliegue(P.conOrden(P.conOculto(P.DE_SIEMPRE, 'temas', 'salud', 1), 'temas', ['salud', 'agua']), 'nocuadra', true);
+  const pref = P.conPliegue(P.conOrden(P.conOculto(P.DE_SIEMPRE, 'temas', 'salud', 1), 'temas', ['salud', 'agua']), 'adentro', true);
   assert.equal(P.guarda(a.f, pref), '');
   assert.deepEqual(P.lee(a.f), { valor: pref, aviso: '' });
-  assert.equal(P.guarda(a.f, P.conPliegue(P.conOrden(P.conTodos(pref, 'temas'), 'temas', []), 'nocuadra', false)), '');
+  assert.equal(P.guarda(a.f, P.conPliegue(P.conOrden(P.conTodos(pref, 'temas'), 'temas', []), 'adentro', false)), '');
   assert.equal(a.texto, null, 'deshacer cada cambio a mano también es volver a la vista de siempre');
+});
+
+test('«No cuadra» empieza plegada; quien la abre la encuentra abierta al volver, y volver a plegarla no deja nada escrito', () => {
+  const a = almacen();
+  assert.deepEqual(P.lee(a.f).valor.plegadas, ['nocuadra']);
+  P.guarda(a.f, P.conPliegue(P.lee(a.f).valor, 'nocuadra', false));
+  assert.deepEqual(P.lee(a.f).valor.plegadas, []);
+  P.guarda(a.f, P.conPliegue(P.lee(a.f).valor, 'nocuadra', true));
+  assert.equal(a.texto, null);
 });
 
 const BUENA = { v: 1, orden: { temas: ['agua'] }, plegadas: ['nocuadra'], ocultos: { temas: { salud: 0 } } };
@@ -113,7 +122,7 @@ test('«Afuera» no se pliega aunque lo diga lo guardado, y un tema desconocido 
   const { valor, aviso } = P.lee(a.f);
   assert.deepEqual([valor.plegadas, aviso], [['nocuadra'], '']);
   assert.deepEqual(ve(dibujada([fila('agua'), fila('salud')], valor)), ['agua', 'salud']);
-  assert.deepEqual(P.conPliegue(P.DE_SIEMPRE, 'afuera', true).plegadas, []);
+  assert.deepEqual(P.conPliegue(P.DE_SIEMPRE, 'afuera', true).plegadas, ['nocuadra']);
 });
 
 test('un navegador que no deja guardar lo dice, al leer y al escribir', () => {
@@ -235,11 +244,11 @@ test('si otra pestaña cambió la vista y su aviso no llegó, no se anota nada h
   una.llega('r1');
   n.texto = JSON.stringify(P.conPliegue(QUITADA, 'adentro', true)); // sin aviso
   una.llega('r0');
-  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [2, ['adentro']], 'ese verde pudo llegar antes de que la otra lo quitara');
+  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [2, ['nocuadra', 'adentro']], 'ese verde pudo llegar antes de que la otra lo quitara');
   una.dibuja();
   assert.equal(n.salud(), 2, 'volver a dibujar ese mismo verde no lo hace nuevo');
   una.llega('r0');
-  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [0, ['adentro']]);
+  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [0, ['nocuadra', 'adentro']]);
 });
 
 test('si se cambia algo en la pestaña atrasada antes de que le llegue el aviso, tampoco se deshace lo de la otra', () => {
@@ -342,7 +351,8 @@ const filasDe = (texto) => new Map([...String(texto).matchAll(/<li><button type=
 
 test('quien quita todo lo que se puede sigue viendo los peligros, con las mismas palabras, y lee qué quitó', () => {
   const v = hoy(), pref = v.filas.reduce((p, f) => P.conOculto(p, 'temas', f.id, gravedad(f)), P.DE_SIEMPRE);
-  const antes = filasDe(pantalla1(v, AHORA)), texto = String(pantalla1(personaliza(v, pref, { altos: new Map(), ids: IDS }), AHORA)), quedan = filasDe(texto);
+  const dibuja = (suya) => String(pantalla1(personaliza(v, suya, { altos: new Map(), ids: IDS }), AHORA));
+  const antes = filasDe(dibuja(P.DE_SIEMPRE)), texto = dibuja(pref), quedan = filasDe(texto);
   assert.equal(antes.size, IDS.length);
   assert.deepEqual([...quedan.keys()], ['lluvia', 'rios', 'quebradas', 'agua', 'transporte', 'impacto', 'enfen'], 'en el ejemplo, los cinco peligros están en alerta o sin dato');
   for (const [id, fila1] of quedan) assert.equal(fila1, antes.get(id));

@@ -166,7 +166,7 @@ function deSalud(lista) {
   const m = muertes(lista), d = dengue(lista, Boolean(m));
   if (!m && !d) return null;
   const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
-  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, asunto: d ? 'Dengue' : '', dichos: [...(d?.dichos || []), ...(m?.dichos || [])] };
+  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, asunto: d ? 'Dengue' : '', dichos: [d, m].flatMap((x) => x?.dichos || []) };
 }
 
 function soloConteo(lista) {

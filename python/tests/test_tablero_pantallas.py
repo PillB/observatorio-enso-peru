@@ -185,7 +185,7 @@ def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sit
         page.evaluate("(h) => { location.hash = h; }", ruta or "#/")
         page.locator(f"#{next(iter(paneles))}").wait_for()
         for panel, dice in paneles.items():
-            rotulos = page.locator(f"header:has(> #{panel}) .tb-ejemplo:visible")
+            rotulos = page.locator(f":is(header:has(> #{panel}), .tb-plegada:has(#{panel})) .tb-ejemplo:visible")  # plegada, va al pie de la tira
             assert rotulos.all_inner_texts() == dice, (ruta, panel)
         assert page.locator(".tb-cab .tb-ejemplo:visible").all_inner_texts() == [ROTULO], ruta
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), ruta

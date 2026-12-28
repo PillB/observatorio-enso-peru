@@ -123,9 +123,30 @@ def _abre_ventana(page):
 # --- Plegar -----------------------------------------------------------------------------------------------------------
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta(abre, ancho, alto):  # noqa: F811
+    page, _ = abre(ancho=ancho, alto=alto)
+    boton, tira = page.get_by_role("button", name="No cuadra", exact=True), page.locator("[data-seccion='nocuadra']")
+    expect(boton).to_have_attribute("aria-expanded", "false")
+    casos, quienes = tira.locator(".tb-resumen li").all_inner_texts()[:2]
+    assert _guardada(page) is None and page.locator(".tb-personal").count() == 0, "es la vista de todos: no lleva el aviso de «Vista personal»"
+    boton.click()
+    tarjetas = [t.split("\n") for t in tira.locator(".tb-tarjeta h3").all_inner_texts()]
+    chocan = [nombre for chip, nombre in tarjetas if chip == "No cuadra"]
+    assert casos.split() == [str(len(chocan)), "no", "cuadra"] and chocan[0] in quienes, (casos, quienes, tarjetas)
+    page.reload()
+    expect(boton).to_have_attribute("aria-expanded", "true")
+    page.get_by_role("button", name="Personalizar", exact=True).click()
+    page.get_by_role("button", name="Volver a la vista original").click()
+    expect(boton).to_have_attribute("aria-expanded", "false", timeout=5000)
+    assert _guardada(page) is None
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_plegar_no_cuadra_le_da_su_ancho_a_afuera_y_mas_informacion(abre, ancho, alto):  # noqa: F811
     page, _ = abre(ancho=ancho, alto=alto)
+    _pon(page, _vista())
     antes, adentro, filas = page.evaluate(ANCHO, "afuera"), page.evaluate(ANCHO, "adentro"), page.evaluate(FILAS)
     boton = page.get_by_role("button", name="No cuadra", exact=True)
     expect(boton).to_have_attribute("aria-expanded", "true")
@@ -310,6 +331,7 @@ def test_en_una_tira_resalta_lo_que_preocupa_y_un_nombre_largo_no_va_en_letra_de
 def test_la_flecha_de_plegar_no_le_quita_sitio_al_titulo(abre):  # noqa: F811
     """Con letra ancha partía en dos el título de «Medidas y señales» y «Lo que viene» no entraba."""
     page, _ = abre()
+    _pon(page, _vista())
     sangria = page.evaluate("""() => [...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => {
       const r = document.createRange(), letras = document.createTreeWalker(s.querySelector('h2'), NodeFilter.SHOW_TEXT);
       while (!letras.nextNode().data.trim());
@@ -739,8 +761,8 @@ def test_una_vista_guardada_ilegible_se_dice_y_se_puede_borrar(abre):  # noqa: F
 def test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice(abre):  # noqa: F811
     page, _ = abre()
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
-    page.get_by_role("button", name="No cuadra", exact=True).click()
-    assert page.locator(".tb-plegada").count() == 1
+    page.get_by_role("button", name="Adentro", exact=True).click()
+    assert page.locator(".tb-plegada").count() == 2
     expect(page.locator(".tb-avisos")).to_contain_text("Este navegador no deja guardar su vista")
 
 
@@ -753,12 +775,13 @@ def test_dos_pestanas_del_mismo_navegador_no_se_pisan(abre):  # noqa: F811
     otra.goto(page.url)
     otra.wait_for_selector("[data-dimension]")
     otra.get_by_role("button", name="No cuadra", exact=True).click()
-    expect(page.locator(".tb-plegada")).to_have_count(1)
-    page.get_by_role("button", name="Adentro", exact=True).click()
-    assert _guardada(page)["plegadas"] == ["nocuadra", "adentro"]
-    expect(otra.locator(".tb-plegada")).to_have_count(2)
-    otra.evaluate("localStorage.clear()")
     expect(page.locator(".tb-plegada")).to_have_count(0)
+    page.get_by_role("button", name="Adentro", exact=True).click()
+    assert _guardada(page)["plegadas"] == ["adentro"]
+    expect(otra.locator("[data-seccion='adentro']")).to_have_class("tb-panel tb-plegada")
+    otra.evaluate("localStorage.clear()")
+    expect(page.locator(".tb-plegada")).to_have_count(1)
+    expect(page.locator("[data-seccion='nocuadra']")).to_have_class("tb-panel tb-plegada")
 
 
 @pytest.mark.browser
