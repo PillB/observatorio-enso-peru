@@ -253,35 +253,55 @@ FORMATOS = {
 COSTA = {"Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash", "Lima", "Callao", "Ica", "Arequipa", "Moquegua", "Tacna"}
 
 
+SEPARA = 'class="position-relative"'
+
+
+def _oleajes(pagina: str) -> dict[str, dict]:
+    """Los avisos de oleaje «NN-AA» de una página, por su enlace."""
+    return {i["link"]: i for i in _leer("", "dhn-avisos", pagina.encode()) if re.search(r"oleaje N° \d+-\d+", i["title"])}
+
+
+def _con_otro_formato(cambia) -> str:
+    """La página con ``cambia`` aplicado al texto de cada aviso (no a su título)."""
+    cabeza, *bloques = _bytes(DHN_TODOS).decode("utf-8").split(SEPARA)
+    partes = [b.partition('class="accordion-content">') for b in bloques]
+    return SEPARA.join([cabeza, *(antes + marca + cambia(texto) for antes, marca, texto in partes)])
+
+
+def _niveles_o_nada(i: dict):
+    return _niveles_dichos(i["summary"]) if i["summary"].startswith("Nivel más alto") else None
+
+
+def _sin_nivel(son: dict[str, dict]) -> list[dict]:
+    return [i for i in son.values() if _niveles_o_nada(i) is None]
+
+
+def _niveles_distintos(niveles: dict, son: dict[str, dict]) -> list:
+    return [(k, niveles[k], _niveles_o_nada(i)) for k, i in son.items() if _niveles_o_nada(i) not in (None, niveles[k])]
+
+
+def _nombra_el_norte(i: dict) -> bool:
+    return bool(re.search(r"Norte\b.{0,60}\(", i["summary"]))
+
+
+def _toda_la_costa(i: dict) -> bool:
+    return {d.removeprefix("departamento de ") for d in i["geo"][0].split(", ")} == COSTA and not re.search("ligero|moderado|fuerte", i["title"])
+
+
 @pytest.mark.parametrize("cambio", FORMATOS)
 def test_si_la_dhn_cambia_el_formato_el_nivel_sale_igual_o_no_sale(cambio):
     """Los 84 avisos «NN-AA» con cada cambio: nunca un tramo con un nivel menor ni uno que falta como si no tuviera oleaje. Y uno sin
     nivel sale para toda la costa, con lo que dice de los tres tramos: con un nivel que no se leía quedaba solo en Tumbes."""
     cambia, se_entiende = FORMATOS[cambio]
-    sep = 'class="position-relative"'
-    bloques = _bytes(DHN_TODOS).decode("utf-8").split(sep)
-
-    sin_nivel = []
-
-    def niveles(partes):
-        items = [i for i in _leer("", "dhn-avisos", sep.join(partes).encode()) if re.search(r"oleaje N° \d+-\d+", i["title"])]
-        sin_nivel[:] = [i for i in items if not i["summary"].startswith("Nivel más alto")]
-        return {i["link"]: None if i in sin_nivel else _niveles_dichos(i["summary"]) for i in items}
-
-    def uno(c):
-        antes, marca, texto = c.partition('class="accordion-content">')
-        return antes + marca + cambia(texto)
-
-    eran, son = niveles(bloques), niveles([bloques[0], *map(uno, bloques[1:])])
-    assert len(eran) == len(son) == 84 and None not in eran.values()
-    distintos = {k: (eran[k], v) for k, v in son.items() if v not in (eran[k], None)}
-    assert not distintos
-    assert (None in son.values()) is not se_entiende
-    for i in sin_nivel:
-        assert {d.removeprefix("departamento de ") for d in i["geo"][0].split(", ")} == COSTA, i["title"]
-        assert not re.search("ligero|moderado|fuerte", i["title"])
-        # Sin líneas, un preámbulo largo no se distingue del pronóstico y puede ocupar todo el resumen.
-        assert cambio == "todo seguido" or re.search(r"Norte\b.{0,60}\(", i["summary"]), i["summary"][:200]
+    eran, son = _oleajes(_con_otro_formato(lambda c: c)), _oleajes(_con_otro_formato(cambia))
+    niveles = {k: _niveles_o_nada(i) for k, i in eran.items()}
+    assert len(niveles) == len(son) == 84 and all(niveles.values())
+    assert _niveles_distintos(niveles, son) == []
+    sin_nivel = _sin_nivel(son)
+    assert bool(sin_nivel) is not se_entiende
+    assert all(map(_toda_la_costa, sin_nivel))
+    if cambio != "todo seguido":  # sin líneas, un preámbulo largo no se distingue del pronóstico y puede ocupar todo el resumen
+        assert all(map(_nombra_el_norte, sin_nivel))
 
 
 def test_una_lista_de_tramos_muy_larga_no_detiene_la_lectura():

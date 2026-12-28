@@ -1546,6 +1546,58 @@ def test_the_official_list_does_not_wait_for_a_map_that_hangs(site, browser):
         expect(pg).to_have_url(re.compile("vista=resumen"))
         expect(pg.locator("#news-body")).to_contain_text("según el filtro del mapa")
         expect(pg.locator(".amap-filters [data-f='nivel'][data-v='3']")).to_have_attribute("aria-pressed", "true")
+        pg.locator("[data-clear-map]").click()  # un filtro de la lista, no del mapa
+        expect(pg).not_to_have_url(re.compile("nivel="))
+        expect(pg).to_have_url(re.compile("vista=resumen"))
+    finally:
+        ctx.close()
+
+
+def test_a_filter_of_a_list_painted_before_the_map_keeps_the_view_in_the_address(site, browser):
+    """La lista de los medios se pintó sin mapa: sus filtros copiaban la dirección de ese momento, todavía sin «vista=»."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/peru-map\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/noticias?tab=peru")
+        diarios = pg.locator(".kind-chip[data-kind='diario']")
+        expect(diarios).to_be_visible(timeout=10000)
+        abiertas.pop().continue_()
+        expect(pg).to_have_url(re.compile("vista=resumen"))
+        diarios.click()
+        expect(pg).to_have_url(re.compile("tipo=diario"))
+        expect(pg).to_have_url(re.compile("vista=resumen"))
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("tab", ["oficial", "peru"])
+def test_the_official_warnings_do_not_wait_for_the_press(site, browser, tab):
+    """Con las noticias de los medios colgadas, ni el mapa ni los avisos oficiales salían nunca, sin decir por qué."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"data/news/clusters\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/noticias?tab={tab}")
+        expect(pg.locator("#alert-map path.dep").first).to_be_visible()
+        cuerpo = pg.locator("#news-body")
+        if tab == "peru":
+            expect(cuerpo).to_contain_text("Cargando las noticias de los medios…")
+            pg.get_by_role("tab", name="Fuentes oficiales").click()
+        expect(cuerpo.locator(".feed li").first).to_be_visible()
+        pg.get_by_role("tab", name="Perú").click()
+        expect(cuerpo).to_contain_text("Cargando las noticias de los medios…")
+        abiertas.pop().continue_()
+        expect(cuerpo.locator(".kind-chip").first).to_be_visible()
+        expect(pg.locator("#feeds-status th[scope='row']").first).to_be_attached()
     finally:
         ctx.close()
 
@@ -1630,6 +1682,11 @@ def test_the_map_by_department_does_not_wait_for_the_districts(site, browser, cu
         zonas = pg.locator(".amap-side .amap-sel")
         mapa = "mapa" in cuelga
         expect(coming).to_have_count(1 if mapa else 0)
+        # Mientras tanto abre la lista de departamentos, una guía y una provincia, y sigue con el teclado en la lista.
+        lista, guia, provincia = pg.locator("details.amap-a11y"), pg.locator(".amap details.leer").first, pg.locator(".amap-zones details").first
+        for d in (guia, provincia, lista):
+            d.locator("summary").first.click()
+        lista.locator("[data-dep='02']").focus()
         expect(distritos).to_have_count(0) if mapa else expect(distritos.first).to_be_visible()
         (expect(zonas).not_to_contain_text if mapa else expect(zonas).to_contain_text)("ubigeo 20")
         for r in abiertas:
@@ -1638,6 +1695,11 @@ def test_the_map_by_department_does_not_wait_for_the_districts(site, browser, cu
         expect(coming).to_have_count(0)
         expect(zonas).not_to_contain_text("ubigeo 20")
         expect(pg.get_by_role("button", name="Reintentar")).to_have_count(0)
+        pg.wait_for_timeout(300)
+        for d in (guia, provincia, lista):
+            expect(d).to_have_attribute("open", "")
+        expect(pg.locator(".amap-zones details[open]")).to_have_count(1)
+        expect(lista.locator("[data-dep='02']")).to_be_focused()
     finally:
         ctx.close()
 
@@ -1806,6 +1868,88 @@ def test_a_late_answer_keeps_open_every_kind_of_box(site, browser, sitio):
             expect(seccion).to_have_class(re.compile("foldable"))
             expect(seccion).not_to_have_class(re.compile("folded"))
             expect(pg.locator("section:has(#hz-m-h)")).to_have_class(re.compile("folded"))
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("sitio, w", [("A", 390), ("B", 1280)])
+def test_in_the_memoria_a_late_map_does_not_move_what_the_person_is_reading(site, browser, sitio, w):
+    """La vista entera se redibuja, y el navegador no puede compensarlo: en un teléfono la persona quedaba dos pantallas más allá.
+    Con la versión B, además, el foco pasaba del botón de la sección al de la vista."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": w, "height": 800}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/cuencas-mapa\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}?sitio={sitio}#/memoria?vista=resumen&area=20")
+        with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        titulo, plegar = pg.locator("#hz-prev-h"), pg.locator("#hz-prev .fold-btn")
+        if sitio == "B":
+            plegar.focus()
+            pg.keyboard.press("Enter")
+            expect(plegar).to_have_text("Plegar la sección")
+        titulo.evaluate("el => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 200, behavior: 'instant' })")
+        pg.wait_for_timeout(500)
+        antes = titulo.bounding_box()["y"]
+        assert abs(antes - 200) < 2
+        abiertas.pop().continue_()
+        expect(pg.locator(CON_VISTAS["memoria"][1])).to_be_attached()
+        pg.wait_for_timeout(600)
+        assert abs(titulo.bounding_box()["y"] - antes) < 3, "lo que leía se movió"
+        if sitio == "B":
+            expect(plegar).to_be_focused()
+            expect(plegar).to_have_text("Plegar la sección")
+    finally:
+        ctx.close()
+
+
+def test_who_waits_for_the_map_of_the_memoria_sees_it_appear_in_its_place(site, browser):
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/cuencas-mapa\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/memoria?vista=resumen")
+        with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        titulo = pg.locator("#hz-map-h")
+        titulo.evaluate("el => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 90, behavior: 'instant' })")
+        pg.wait_for_timeout(300)
+        abiertas.pop().continue_()
+        expect(pg.locator(CON_VISTAS["memoria"][1])).to_be_visible()
+        pg.wait_for_timeout(400)
+        assert abs(titulo.bounding_box()["y"] - 90) < 3
+    finally:
+        ctx.close()
+
+
+def test_the_sections_that_the_tutorial_opens_are_folded_again_on_return(site, browser):
+    """Siguen abiertas las que abrió la persona, no las que abrió el recorrido para mostrarlas."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"historico/prevencion\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}?sitio=B#/memoria?vista=resumen")
+        suya, del_tutorial = pg.locator("#hz-prev"), pg.locator("section:has(#hz-m-h)")
+        expect(del_tutorial).to_have_class(re.compile("folded"))
+        # Lo que llena esta sección tarda más que plegarla: el botón se borraba y quedaba plegada, sin forma de abrirla.
+        expect(suya).to_have_class(re.compile("folded"))
+        abiertas.pop().continue_()
+        expect(suya.locator("summary", has_text="Tabla por año")).to_be_attached()
+        suya.locator(".fold-btn").click()
+        pg.evaluate("document.dispatchEvent(new CustomEvent('fold:reveal', { detail: document.querySelector('#hz-m-h') }))")
+        expect(del_tutorial).not_to_have_class(re.compile("folded"))
+        pg.goto(f"{base}?sitio=B#/noticias")
+        expect(pg.locator("#news-body")).to_be_visible()
+        pg.goto(f"{base}?sitio=B#/memoria?vista=resumen")
+        expect(del_tutorial).to_have_class(re.compile("folded"))
+        expect(suya).to_have_class(re.compile("foldable"))
+        expect(suya).not_to_have_class(re.compile("folded"))
     finally:
         ctx.close()
 

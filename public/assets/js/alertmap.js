@@ -11,7 +11,7 @@
 // del resumen, dos vistas de detalle (botones en la cabecera del mapa) cruzan los avisos con la memoria de desastres:
 // los avisos por cuenca de la ANA y los distritos en aviso con su historia (assets/historico/historia.json).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour, holdBelow, noteInRoute, pointerMoved } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, clearOfTour, noteInRoute, pointerMoved } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
@@ -20,7 +20,7 @@ import { mergeCopies } from './lib/avisos.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { corta, joinEs } from './lib/lista.js';
 import { pedidos } from './lib/reintento.js';
-import { applyGuides } from './leer.js';
+import { holdBelow, keepingPlace } from './lib/redibujo.js';
 
 export { DEP_NAMES };
 
@@ -436,7 +436,7 @@ export function zoneBreakdown(list, dep, { open = false } = {}) {
   if (!open) {
     return html`<div class="amap-zones"><p class="muted">Por provincia, el nivel más alto de sus distritos:</p><ul>${rows.slice(0, 6).map((p) => html`<li>${head(p)}</li>`)}</ul>${rows.length > 6 ? html`<p class="muted">y ${rows.length - 6} provincias más</p>` : ''}</div>`;
   }
-  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details><summary>${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${chip(d.code)} ${unitName(d.code)}</li>`)}</ul></details>`)}
+  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details><summary data-key="zona-${p.code}">${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${chip(d.code)} ${unitName(d.code)}</li>`)}</ul></details>`)}
     <p class="muted small">${ZONE_NOTE}</p></div>`;
 }
 
@@ -1037,14 +1037,8 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
     mapa: () => districtShapes().then((d) => (districts ||= d)),
     detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => d && B && H && (det = { districts: d, B, H })),
   }, () => again(true));
-  // Lo que se dibuja sin que la persona lo pida (el mapa, o algo que le faltaba): lo que ella lee más abajo no se mueve. Las
-  // guías van en el mismo paso; el sitio las ponía un momento después y volvían a mover la página.
-  const settle = (nuevo) => holdBelow(el, () => { draw(nuevo); applyGuides(el); });
   const again = (nuevo) => {
-    if (!drawn) return;
-    const had = el.contains(document.activeElement);
-    settle(nuevo);
-    if (had && !el.contains(document.activeElement)) $('[data-vista][aria-pressed="true"]', el)?.focus({ preventScroll: true });
+    if (drawn) keepingPlace(el, '[data-vista][aria-pressed="true"]', holdBelow(el), () => draw(nuevo));
   };
   let drawn = false, need = ''; // lo que le falta a lo que se ve: «mapa», «detalle» o nada
   const lack = (vis, dep) => {
@@ -1260,7 +1254,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   }
 
   drawn = true;
-  settle();
+  again();
   // El enlace dice la vista que se ve, también «Resumen»: sin ella, quien lo recibe ve la suya.
   noteInRoute(el, 'vista', vista);
   return { update: draw, markDetail: () => mark('detail') };

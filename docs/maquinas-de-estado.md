@@ -299,9 +299,10 @@ Antes, `Fallo` pasaba a «Resumen» sin decirlo, y como el archivo que faltó qu
 intento no salía de «Cargando…». Ahora el aviso (`lib/reintento.js`) ocupa el lugar del mapa: alerta una vez, no se repite
 con cada redibujo, y al reintentar se pide solo lo que faltó. La vista elegida y la del enlace no cambian.
 
-Nada espera sin límite: la lista de avisos sale a los 4 segundos sin el mapa (`MAP_WAIT_MS`), y «Resumen», a los 2 segundos
-sin el contorno ni los nombres de los distritos (`DETAIL_WAIT_MS`), que se agregan al llegar. Lo que se dibuja tarde no mueve
-lo que la persona lee más abajo (`holdBelow`). Sin `peru-map.json` no hay mapa: se dice, y al volver a la pestaña se pide de nuevo.
+La lista de avisos oficiales no espera a las noticias de los medios, y espera al mapa 4 segundos (`MAP_WAIT_MS`). «Resumen» espera 2
+segundos al contorno y a los nombres de los distritos (`DETAIL_WAIT_MS`), que se agregan al llegar sin cerrar ni mover nada
+(`keepingPlace`). Sin `peru-map.json` no hay mapa: se dice, y al volver a la pestaña se pide de nuevo. Sin límite quedan
+`feed.json`, del que sale todo lo oficial, y los datos de las vistas de detalle, que dicen «Cargando…» mientras llegan.
 
 ### 10. Fase de cada aviso
 
@@ -356,8 +357,9 @@ Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por de
 mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
 lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
 también mientras reintenta. Al llegar los datos se aplica lo que la persona estaba escribiendo, siguen abiertas las guías, las
-tablas y las descripciones que abrió, y el foco vuelve al mismo control (`keepingPlace`); si ese control ya no está, a la vista
-elegida. En la versión B, las secciones que abrió las recuerda sitio.js (`OPENED`) hasta recargar la página. Un archivo que
+tablas y las descripciones que abrió, el foco vuelve al mismo control (si ya no está, a la vista elegida) y lo que lee más abajo
+no se mueve (`keepingPlace` y `holdBelow`, lib/redibujo.js, que también usa el mapa de Noticias). En la versión B, las
+secciones que abrió las recuerda sitio.js (`OPENED`) hasta recargar la página; las que abre el tutorial, no. Un archivo que
 llega con otra forma cuenta como uno que no llegó y «Reintentar» lo pide de nuevo; si es uno de los de base (`loadAll`),
 sale el aviso de que no se pudo cargar el catálogo.
 

@@ -251,10 +251,11 @@ export function syncNav(route) {
 // Secciones plegadas y listas cortadas (versión B)
 // ---------------------------------------------------------------------------
 let currentRoute = '';
-const OPENED = new Set(); // las secciones que la persona abrió: un redibujo de la vista las vuelve a crear, y siguen abiertas
+// Las secciones que la persona abrió (no las que abre el tutorial): un redibujo de la vista las vuelve a crear, y siguen abiertas.
+const OPENED = new Set();
+const personFold = (sec, folded) => { OPENED[folded ? 'delete' : 'add'](sec.dataset.fold); setFold(sec, folded); };
 
 function setFold(sec, folded) {
-  OPENED[folded ? 'delete' : 'add'](sec.dataset.fold);
   sec.classList.toggle('folded', folded);
   const b = $(':scope > .fold-btn', sec);
   if (b) {
@@ -267,22 +268,24 @@ function foldSections(main) {
   for (const id of FOLD[currentRoute] || []) {
     const h = document.getElementById(id);
     const sec = h?.closest('section');
-    if (!sec || sec.dataset.fold || !main.contains(sec)) continue;
-    sec.dataset.fold = id;
-    sec.classList.add('foldable');
+    if (!sec || !main.contains(sec) || $(':scope > .fold-btn', sec)) continue;
+    // Una sección que se llena después («¿Se sabía antes?») borraba el botón y quedaba plegada, sin forma de abrirla.
+    const folded = sec.dataset.fold ? sec.classList.contains('folded') : !OPENED.has(id);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'fold-btn';
     b.innerHTML = `${chevron}<span></span>`;
     b.addEventListener('click', () => {
       const opening = sec.classList.contains('folded');
-      setFold(sec, !opening);
+      personFold(sec, !opening);
       if (opening) usage.unfold(); else sec.scrollIntoView({ block: 'nearest' });
     });
     sec.append(b);
-    setFold(sec, !OPENED.has(id));
     // Quien llega con el teclado o el lector a algo que está en la parte plegada la ve completa.
-    sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && e.target !== b) setFold(sec, false); });
+    if (!sec.dataset.fold) sec.addEventListener('focusin', (e) => { if (sec.classList.contains('folded') && !e.target.matches('.fold-btn')) personFold(sec, false); });
+    sec.dataset.fold = id;
+    sec.classList.add('foldable');
+    setFold(sec, folded);
   }
 }
 

@@ -6,7 +6,7 @@
 // de una publicación no coinciden entre sí (publicationId distinto), se
 // muestra un aviso y no se mezclan.
 
-import { html, raw, esc, safeUrl, $, $$, holdBelow, storage, routeOwner } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
@@ -22,6 +22,7 @@ import { franjaHoy } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady, markTab } from './sitio.js';
+import { holdBelow } from './lib/redibujo.js';
 
 const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
@@ -1079,6 +1080,17 @@ function clusterItem(c, deps = {}, dep = '') {
   </li>`;
 }
 
+/** El estado de cada feed en esta publicación (``feeds.json``). */
+const feedsTable = (feeds, deps) => html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
+  ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
+  <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
+  <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
+  <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
+  ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`;
+
+const noPress = (clusters) => (clusters === undefined ? '<p class="card" role="status">Cargando las noticias de los medios…</p>'
+  : '<p class="card">Las noticias no están disponibles en esta publicación.</p>');
+
 VIEWS.noticias = {
   title: 'Noticias',
   render() {
@@ -1110,13 +1122,19 @@ VIEWS.noticias = {
     const body = $('#news-body');
     const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
-    const [feed, clusters, feeds] = await Promise.all([load('feed.json'), hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]);
-    const deps = clusters?.departmentNames || AM.DEP_NAMES;
+    // Los avisos oficiales no esperan a las noticias de los medios (``clusters`` sin definir: están en camino).
+    let clusters, feeds, deps = AM.DEP_NAMES;
+    const press = Promise.all([hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]).then((got) => {
+      [clusters, feeds] = got;
+      deps = clusters?.departmentNames || deps;
+    });
+    const feed = await load('feed.json');
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
     // La pestaña por defecto no se anota: no es un filtro.
-    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
+    // La vista es la que anotó el mapa, que pudo llegar después de pintar la lista: con la de ``p``, un filtro la quitaba.
+    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries({ ...p, vista: newsParams().vista }).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
@@ -1143,7 +1161,7 @@ VIEWS.noticias = {
         $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
         return;
       }
-      if (!clusters) { body.innerHTML = '<p class="card">Las noticias no están disponibles en esta publicación.</p>'; return; }
+      if (!clusters) { body.innerHTML = noPress(clusters); return; }
       const region = (clusters.clusters || []).filter((c) => c.region === tab);
       const byKind = (c) => !p.tipo || (c.kinds || ['diario']).some((k) => KIND_GROUP[k] === p.tipo);
       const byDep = (c) => (!p.dep || (c.departments || []).includes(p.dep)) && (!p.edad || Date.now() - Date.parse(c.last || c.first) <= Number(p.edad) * 36e5);
@@ -1194,20 +1212,22 @@ VIEWS.noticias = {
       }).then((m) => {
         map = m;
         if (!m) slot.innerHTML = '';
-        cur = { ...cur, vista: newsParams().vista }; // la que anotó el mapa: sin ella, el primer filtro la quitaba de la dirección
-      }, (e) => { console.error(e); holdBelow(slot, () => { slot.innerHTML = String(AM.NO_MAP); }); });
+      }, (e) => {
+        console.error(e);
+        const hold = holdBelow(slot);
+        slot.innerHTML = String(AM.NO_MAP);
+        hold();
+      });
       // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
       const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
       if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
+    const early = clusters === undefined;
     show(newsParams());
-    const box = $('#feeds-status .feeds-table');
-    box.innerHTML = feeds ? String(html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
-      ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
-      <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
-      <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
-      <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
-      ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`) : 'No disponible.';
+    await press;
+    if (!body.isConnected) return; // la persona ya se fue
+    if (early && cur.tab !== 'oficial') show(cur);
+    $('#feeds-status .feeds-table').innerHTML = feeds ? String(feedsTable(feeds, deps)) : 'No disponible.';
   },
 };
 
