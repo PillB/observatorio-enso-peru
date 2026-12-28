@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { acierta, cuantosSinSaber, describe as describeMancha, enCiudad, enLugar, ningunoConLluvia, porcentajes, sinSaber, vigencia } from '../../../public/assets/js/tablero/tormentas/radar.js';
+import { acierta, cuantosSinSaber, describe as describeMancha, enCiudad, enLugar, listaDeManchas, ningunoConLluvia, porcentajes, sinSaber, vigencia } from '../../../public/assets/js/tablero/tormentas/radar.js';
 import { FUTURA, leyendaDeRadar } from '../../../public/assets/js/tablero/tormentas/radar-mapa.js';
 import { LLUVIA } from '../../../public/assets/js/tablero/tormentas/malla.js';
 
@@ -49,6 +49,17 @@ describe('lo que se dice de una ciudad', () => {
     assert.equal(enLugar(r, r.ciudad, A(44)).estado, 'nada');
     assert.equal(enLugar(r, r.ciudad, A(45)).estado, 'sin');
   });
+});
+
+describe('la lista de manchas dice lo que no trae', () => {
+  const [r] = EJEMPLO.radares, con = (n, vistas = n) => listaDeManchas({ ...r, manchas: Array(n).fill(r.manchas[0]), manchasVistas: vistas });
+  for (const [n, vistas, titulo, nota] of [
+    [3, 3, 'Las 3 manchas', ''],
+    [16, 16, 'Las 16 manchas', ''],
+    [17, 17, 'Las 17 manchas', 'En la imagen llevan flecha las 15 más intensas.'],
+    [40, 41, 'Las 40 más intensas de 41 manchas', 'En la imagen llevan flecha las 15 más intensas. La otra solo está pintada en el mapa.'],
+    [40, 50, 'Las 40 más intensas de 50 manchas', 'En la imagen llevan flecha las 15 más intensas. Las otras 10 solo están pintadas en el mapa.'],
+  ]) it(`${n} de ${vistas}`, () => assert.deepEqual(con(n, vistas), { titulo, nota }));
 });
 
 describe('con una sola imagen', () => {

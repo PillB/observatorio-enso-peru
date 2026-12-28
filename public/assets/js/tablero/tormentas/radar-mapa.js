@@ -3,7 +3,7 @@ import { html, raw } from '../../lib/dom.js';
 import { reloj } from '../tiempo.js';
 import { capa, muestra, proyecta } from './mapa.js';
 import { LLUVIA, TRAMA } from './malla.js';
-import { describe } from './radar.js';
+import { conFlecha, describe } from './radar.js';
 
 /** Los mismos escalones que la lluvia medida, en magenta: lo proyectado nunca lleva el color de lo que se vio. */
 export const FUTURA = [[1, '#f1d3e4'], [2, '#df9cc4'], [3, '#c2559a'], [4, '#94106a'], [5, '#6b0a4d'], [6, '#3d0029']];
@@ -35,7 +35,7 @@ export function mapaDeRadar(doc, base, r, paso, celdas, ancho) {
     <rect class="to-mar" x="-60" y="-60" width="${base.width + 120}" height="${base.height + 120}"/>
     ${base.departments.map((d) => html`<path class="to-tierra" d="${raw(d.d)}"/>`)}${capa(doc, base, r.malla, celdas, paso ? FUTURA : LLUVIA)}
     ${base.departments.map((d) => html`<path class="to-limite" d="${raw(d.d)}"/>`)}
-    ${paso ? '' : r.manchas.slice(0, 15).map((m) => flecha(base, r, m, u))}${REFERENCIAS[r.clave].map((c) => ciudad(base, c, u))}</svg>`;
+    ${paso ? '' : conFlecha(r).van.map((m) => flecha(base, r, m, u))}${REFERENCIAS[r.clave].map((c) => ciudad(base, c, u))}</svg>`;
 }
 
 /** De mm/h a dBZ, al revés de como se calcularon (Z = 200 R^1,6): en Lima la leyenda habla de lo que el radar midió. */

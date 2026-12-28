@@ -273,6 +273,12 @@ def _mas_que_los_vistos(r: dict) -> bool:
     return len(r["manchas"]) > r["manchasVistas"] or len(r["distritos"]) + nose[-1] > r["distritosVistos"] or nose != sorted(nose)
 
 
+def _en_desorden(r: dict) -> bool:
+    """La página dice «la más intensa» de la primera, y si hay más de 40 van solo las más intensas."""
+    mm = [m["maximoMmH"] for m in r["manchas"]]
+    return mm != sorted(mm, reverse=True)
+
+
 def _un_radar(r: dict, generado: datetime) -> list[str]:
     imagen, fallas = _t(r["imagen"]), []
     if imagen > generado or _t(r["venceEn"]) - imagen != VALE_RADAR:
@@ -283,6 +289,8 @@ def _un_radar(r: dict, generado: datetime) -> list[str]:
             fallas.append(f"R2 {r['clave']}: una malla trae {sum(celdas[1::2])} celdas")
     if _mas_que_los_vistos(r):
         fallas.append(f"R6 {r['clave']}: hay más en la lista que los que se vieron, o se sabe de más distritos cuanto más vieja es la imagen")
+    if _en_desorden(r):
+        fallas.append(f"R11 {r['clave']}: las manchas no van de la más intensa a la menos")
     return fallas + [f for x in (r["ciudad"], *r["distritos"]) for f in _lugar_de_radar(r["clave"], imagen, x, r["habla"])]
 
 
@@ -384,6 +392,7 @@ DANOS = [
     ("radar", lambda d: d["radares"][0].update(distritosVistos=1), "R6"),
     ("radar", lambda d: d["radares"][0].update(distritosSinSaber=[0, 0, 0, d["radares"][0]["distritosVistos"]]), "R6"),
     ("radar", lambda d: d["radares"][0]["distritosSinSaber"].reverse(), "R6"),
+    ("radar", lambda d: d["radares"][0]["manchas"].reverse(), "R11"),
     ("radar", lambda d: d["radares"].append(d["radares"][0]), "R7"),
     ("radar", lambda d: d["ultimas"].pop("LIM"), "R10"),
     ("radar", lambda d: d.update(venceEn=d["radares"][1]["venceEn"]), "R8"),

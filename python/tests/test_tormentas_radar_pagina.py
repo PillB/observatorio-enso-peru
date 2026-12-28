@@ -106,6 +106,19 @@ def test_un_documento_que_no_se_puede_dibujar_no_pisa_al_bueno_ni_para_la_pagina
 
 
 @pytest.mark.browser
+def test_con_mas_manchas_de_las_que_manda_el_documento_dice_cuantas_faltan(con_radar):
+    doc = copy.deepcopy(RADAR)
+    r = doc["radares"][0]
+    r.update(manchas=[{**r["manchas"][0], "id": i + 1} for i in range(40)], manchasVistas=50)
+    page, _ = con_radar(doc)
+    page.locator("#ra-m-PIU > summary").click()
+    pw.expect(page.locator("#ra-m-PIU > summary")).to_have_text("Las 40 más intensas de 50 manchas")
+    pw.expect(page.locator("#ra-m-PIU .tb-nota")).to_have_text("En la imagen llevan flecha las 15 más intensas. Las otras 10 solo están pintadas en el mapa.")
+    assert page.locator("#ra-m-PIU li").count() == 40 and page.locator("[data-radar=PIU] .to-tormenta").count() == 15
+    assert page.locator("#ra-m-LIM").count() == 0, "una sola mancha ya está dicha arriba"
+
+
+@pytest.mark.browser
 def test_si_corrigen_la_hora_del_equipo_vuelve_a_pedir(con_radar):
     page, api = con_radar()
     page.locator("[data-radar=PIU] .ra-svg").wait_for()

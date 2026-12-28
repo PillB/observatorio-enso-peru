@@ -1,5 +1,6 @@
 // Qué dice el pronóstico de radar (`tablero-radar/1`) a una hora dada. Funciones puras: reciben el documento y la hora. Lo que nunca se
 // confunde: «no se ve lluvia que llegue», «el radar no alcanza a ver de dónde viene» y «no hay imágenes».
+import { corta } from '../../lib/lista.js';
 import { ms, reloj } from '../tiempo.js';
 import { diaDe, dura, MINUTO } from './lectura.js';
 
@@ -84,6 +85,16 @@ export function describe(r, m) {
   const crece = TENDENCIA[m.tendencia], va = m.rumbo ? `iba al ${m.rumbo} a ${m.velocidadKmH} km/h` : r.imagenes > 1 ? 'casi no se movía' : '';
   const como = va ? `${va}, ${crece ?? 'todavía no se sabe si crece'}` : 'todavía no se sabe hacia dónde va ni si crece';
   return `${como}, ${cuanto(r, m.maximoMmH)} en ${m.areaKm2} km²`;
+}
+
+/** Las que llevan flecha en el mapa: con más, no se lee ninguna. */
+export const conFlecha = (r) => corta(r.manchas, 15);
+
+/** Qué lista es la de las manchas y dónde está lo que no trae: el documento manda las más intensas, el mapa pinta todas. */
+export function listaDeManchas(r) {
+  const { length } = r.manchas, faltan = r.manchasVistas - length, flechas = conFlecha(r);
+  return { titulo: faltan ? `Las ${length} más intensas de ${r.manchasVistas} manchas` : `Las ${length} manchas`,
+    nota: [flechas.faltan ? `En la imagen llevan flecha las ${flechas.van.length} más intensas.` : '', faltan ? `${faltan === 1 ? 'La otra solo está pintada' : `Las otras ${faltan} solo están pintadas`} en el mapa.` : ''].filter(Boolean).join(' ') };
 }
 
 /** De cuántas capitales de distrito no se sabe a esta hora. Cada media hora son más: el aire que llega viene cada vez de más lejos. */

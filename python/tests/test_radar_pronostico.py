@@ -92,6 +92,13 @@ def test_dice_si_crece_o_se_apaga(crece, dice):
     assert m.tendencia(HORA) == dice
 
 
+def test_primero_va_la_mancha_mas_intensa_aunque_otra_mas_ancha_junte_mas_agua():
+    """La página dice «la más intensa» de la primera, y si hay más de 40 manda solo las primeras: una celda chica y fuerte no puede quedar detrás."""
+    chica, ancha = Mancha(50, 40, -20, 0, 40, 4), Mancha(-60, -40, -20, 0, 9, 20)
+    primera, segunda = pr.manchas(pr.arrastra("PIU", cuadros("PIU", [ancha, chica])))
+    assert primera.maximo > 30 > 10 > segunda.maximo and primera.total < segunda.total
+
+
 def test_la_que_se_aleja_no_llega_y_la_que_ya_esta_se_dice():
     r = rj.REJILLAS["PIU"]
     ciudad = r.celda(*r.ciudad[1:])

@@ -184,7 +184,9 @@ def llegada(a: Arrastre, lugar: tuple[int, int], umbral: float) -> Optional[Lleg
 
 
 def manchas(a: Arrastre) -> list[celulas.Tormenta]:
-    """Las manchas de la última imagen, con su velocidad, su rumbo y si crecen."""
+    """Las manchas de la última imagen, de la más intensa a la menos, con su velocidad, su rumbo y si crecen: una chica y fuerte importa más que una
+    ancha y débil, aunque junte menos agua. Con igual intensidad, la que más llueve."""
     r = a.rejilla
     desde, km2 = r.mancha
-    return celulas.tormentas([c.hora for c in a.cuadros], [rellena(c.lluvia, r.km) for c in a.cuadros], a.v, r.km, desde, max(4, round(km2 / r.km**2)))
+    salen = celulas.tormentas([c.hora for c in a.cuadros], [rellena(c.lluvia, r.km) for c in a.cuadros], a.v, r.km, desde, max(4, round(km2 / r.km**2)))
+    return sorted(salen, key=lambda t: -t.maximo)

@@ -1,10 +1,11 @@
 // La sección «Radar» de la página de tormentas: Piura y Lima, próximas 2 horas. Pide su propio documento, aparte del de satélite: si uno falla,
 // el otro sigue. Qué se dice lo decide tormentas/radar.js.
 import { html, $ } from '../../lib/dom.js';
+import { corta } from '../../lib/lista.js';
 import { reloj } from '../tiempo.js';
 import { descomprime } from '../tormentas/malla.js';
 import { tramo } from '../tormentas/lectura.js';
-import { acierta, CIUDADES, cuantosSinSaber, describe, enLugar, ningunoConLluvia, NO_VE, porcentajes, sinSaber, vigencia } from '../tormentas/radar.js';
+import { acierta, CIUDADES, cuantosSinSaber, describe, enLugar, listaDeManchas, ningunoConLluvia, NO_VE, porcentajes, sinSaber, vigencia } from '../tormentas/radar.js';
 import { leyendaDeRadar, mapaDeRadar } from '../tormentas/radar-mapa.js';
 
 export const API_RADAR = '/api/tablero/radar';
@@ -117,15 +118,16 @@ export class Radar {
 
   manchas(r) {
     if (!r.manchas.length) return html`<p>A las ${reloj(r.imagen)} el radar no veía ninguna mancha de lluvia que se pueda seguir.</p>`;
-    return html`<p>La más intensa, a las ${reloj(r.imagen)}: ${describe(r, r.manchas[0])}.</p>${r.manchas.length > 1 ? html`<details id="ra-m-${r.clave}"><summary>Las ${r.manchasVistas} manchas</summary><ul>${r.manchas.map((m) => html`<li>${describe(r, m)}</li>`)}</ul></details>` : ''}`;
+    const { titulo, nota } = listaDeManchas(r);
+    return html`<p>La más intensa, a las ${reloj(r.imagen)}: ${describe(r, r.manchas[0])}.</p>${r.manchas.length > 1 ? html`<details id="ra-m-${r.clave}"><summary>${titulo}</summary><ul>${r.manchas.map((m) => html`<li>${describe(r, m)}</li>`)}</ul>${nota ? html`<p class="tb-nota">${nota}</p>` : ''}</details>` : ''}`;
   }
 
   distritos(r, ahora) {
     const n = cuantosSinSaber(r, this.doc.ventanas, ahora), nose = n ? html`<p>${sinSaber(r, n)}</p>` : '', ninguno = ningunoConLluvia(r, this.doc.ventanas, ahora);
     if (!r.distritos.length) return html`${ninguno ? html`<p>${ninguno}</p>` : ''}${nose}`;
-    const fila = (d) => html`<li><b>${d.nombre}</b>: ${enLugar(r, d, ahora).texto}</li>`, mas = r.distritos.slice(EN_LISTA);
-    return html`<p><b>${r.distritos.length} de ${r.distritosVistos}</b> capitales de distrito con lluvia cerca o por llegar:</p><ul class="ra-lista">${r.distritos.slice(0, EN_LISTA).map(fila)}</ul>
-      ${mas.length ? html`<details id="ra-d-${r.clave}"><summary>Ver ${mas.length} más</summary><ul class="ra-lista">${mas.map(fila)}</ul></details>` : ''}${nose}`;
+    const fila = (d) => html`<li><b>${d.nombre}</b>: ${enLugar(r, d, ahora).texto}</li>`, { van, faltan } = corta(r.distritos, EN_LISTA);
+    return html`<p><b>${r.distritos.length} de ${r.distritosVistos}</b> capitales de distrito con lluvia cerca o por llegar:</p><ul class="ra-lista">${van.map(fila)}</ul>
+      ${faltan ? html`<details id="ra-d-${r.clave}"><summary>Ver ${faltan} más</summary><ul class="ra-lista">${r.distritos.slice(van.length).map(fila)}</ul></details>` : ''}${nose}`;
   }
 
   clic(e) {
