@@ -3,6 +3,73 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-27 · Integración aislada de #304 con #293
+
+Sin fusionar ni publicar: combinar las puertas del tablero sobre #260 → #292 → #293 y las preferencias de #304, preservando las dos ramas originales.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Riesgo: al ocultar un tema se perdería una crisis, un peligro o una fila compacta; el papel quedaría incompleto | Pruebas de preferencias y cinta de ambos PR |
+| R1 | Mantener los grupos, las nueve filas completas, las vías, los agravantes, la cinta y el acceso al detalle; preferencias locales sin efecto en el modelo | `tablero-pantallas.test.mjs` |
+| R2 | Se compararon los dos SHAs y el contrato de filas; las pruebas locales usan ejemplos sintéticos ya existentes | #293 `8e5750f`, #304 `bb0e649` |
+| R3 | Elegir cualquiera de las partes descartaba funciones; se combinó el renderizado y la ocultación solo en pantalla | T127 |
+| R4 | Cinco riesgos revisados: crisis omitida, prioridad futura, papel incompleto, pérdida de foco y mapa desactualizado | Pruebas de preferencias originales; la comprobación visual queda para CI, no se afirma revisión independiente |
+| R5 | `pantalla1.js`, `app.js`, CSS, pruebas de ambas ramas y documentación, sin cambios de configuración | Se conservaron las entradas de las dos ramas |
+| R6 | 197/197 pruebas Node de pantallas, reciente, contraste, avances, público y mapa. La prueba combinada falla si se omite la clase de ocultación compacta | `node --test python/tests/js/tablero-{pantallas,reciente,contraste,avances,publico,mapa}.test.mjs` y mutación restaurada |
+| R7 | Sin datos reales nuevos; un grupo futuro desconocido permanece visible en «Además» | Prueba de integración, preferencias y ejemplos sintéticos |
+| R8 | Mapa regenerado desde su fuente; conserva capturas existentes de #293, todavía sin las nuevas preferencias. `--check` pasa; el navegador local no está disponible | CI de integración pendiente; no se afirma captura nueva |
+
+La [primera corrida de recorridos](https://github.com/PillB/observatorio-enso-peru/actions/runs/52056517355/job/160959487037) midió 771 px de alto en una ventana de 1366 × 768 cuando se atrasan los reportes. Se ajustó el margen interior vertical de los tres paneles de «Cómo amaneció» en escritorios de hasta 800 px de alto. La misma prueba mide el desborde en Chromium, Chromium con letra ancha, Firefox y WebKit.
+
+## 2026-12-27 · Vías cerradas y restringidas, con su kilómetro, distrito y departamento
+
+Encargo del equipo: clasificar cada vía bloqueada por tipo de interrupción, decir el lugar exacto y llevar el distrito y el departamento junto a cada alerta.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el dato viejo que parece de hoy, y al revés: el libro fecha un cierre de anoche con el primer derrumbe de hace semanas | `test_una_via_que_cambia_de_estado_lleva_el_dia_en_que_cambio` |
+| R1 | Meta: cada vía con color, kilómetro, distrito y departamento, sin que el tablero se desplace | `test_tablero_reciente.py`, `tablero-reciente.test.mjs` y `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado` |
+| R2 | Reportes del MTC del 25 y del 26 de diciembre, leídos enteros: 124 tramos afectados cada uno; el 26, 6 cerrados. La lista de la SUTRAN del 25 a las 14:00, que publicó TVPerú, tenía nueve cierres por lluvias: cuatro no figuraban cerrados en el del MTC de esa mañana | Sin prueba: la SUTRAN no se lee sola |
+| R3 | Usar los dos colores de la SUTRAN, leer el texto entero del reporte o buscar solo unas frases: se eligió lo último, y el estado oficial decide el rojo | T125 |
+| R4 | Objeciones a separar las restringidas por su texto y a no listarlas todas | T125 y T126 |
+| R5 | `ext_mtc.py`, `reciente.js`, `modelo1.js` y `pantalla1.js` | Pruebas del tablero en Chromium |
+| R6 | «Se habilitó ambos carriles» y «el carril derecho» no son un solo carril; un distrito mal escrito conserva su nombre y no toma el código de otro; una fila con dos kilometrajes no los mezcla | `test_el_estado_oficial_manda_y_el_texto_solo_separa_las_restringidas`, `test_un_distrito_que_no_figura_conserva_su_nombre_y_su_departamento` y `test_el_kilometro_se_lee_como_lo_escribe_el_reporte` |
+| R7 | El archivo de prueba del 24 no trae el detalle de las restringidas: sus frases se copiaron del reporte del 26 a las pruebas | Las mismas |
+| R8 | Los cortes de agua siguen solo con su departamento: el registro de la SUNASS no da el distrito en su lista | Sin prueba: es un informe |
+
+## 2026-12-26 · «Afuera» separa crisis activa, riesgo y agravantes
+
+Encargo del equipo: que el tablero sirva en una crisis activa. Ordenar por gravedad y por fecha reciente, y separar lo que ya
+ocurre (combustible, vías bloqueadas) de lo que puede agravarse (dengue, precios por zona, medicinas) y de lo que viene de antes.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el hueco leído como calma: donde la Contraloría no visita, no se sabe si hay medicinas | «sin notas no se dice que hay medicinas» en `tablero-reciente.test.mjs` |
+| R1 | Meta: cada tema en una sola parte, lo más grave primero y todo a la vista sin desplazarse | `tablero-reciente.test.mjs` y `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con los doce temas llenos |
+| R2 | Combustible: normas del MINEM. Medicinas: notas de la Contraloría, 42 leídas a mano. Precios: INEI, 26 ciudades. Lo cotejado con la prensa coincide en el gas natural del sur y en las vías; la falta de gasolina en Puerto Maldonado (16 y 17 de diciembre) no tuvo declaratoria y no se ve sin registro a mano | `test_tablero_crisis.py` |
+| R3 | Agregar dos dimensiones al contrato obligaba a cambiar la ingesta: se separan al mostrar, por familia | T114 |
+| R4 | Objeciones a poner en rojo una declaratoria y a llevar un aviso rojo a «riesgo» | T115 y T112 |
+| R5 | `ext_minem.py`, `ext_contraloria.py`, `ext_inei.py`, `ext_gobpe.py`, y cambios en los modelos y la pantalla 1 | Pruebas del tablero en Chromium |
+| R6 | Una respuesta cortada a la mitad pasaba como lista completa y podía perder una declaratoria: ahora se exige su cierre. Con declaratoria y terminación del mismo día se tomaba la más vieja. Un hecho registrado a mano quedaba tapado por «no declaró ninguna». Con los textos reales del 24 la pantalla se pasaba del alto, aunque el día lleno inventado cabía: ahora también se prueba ese día. Una lluvia roja que dejaba de llegar bajaba a «Atrasado» sin decir que estaba en rojo | `test_una_busqueda_cortada_es_una_falla`, `test_del_mismo_dia_vale_la_norma_mas_nueva`, «lo registrado a mano…», `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado`, «un rojo que dejó de llegar…» |
+| R6, otra vez | Una revisión independiente halló tres casos: un naranja anotado a mano borraba una emergencia abierta, de la fila y de la cinta; un puente cerrado anotado a mano salía como «puede agravarse»; y de dos emergencias a la vez solo se veía la más nueva, como habría pasado del 21 al 27 de agosto | «un nivel … anotado a mano no borra…», «lo registrado a mano que ya ocurre…» y «dos emergencias a la vez…» |
+| R6, en la CI | Con la letra de la imagen de Playwright (DejaVu Sans, más ancha) el día real se pasaba 26 px en los tres navegadores. Se acortó la fila del dengue y se redujo el espacio entre columnas; con esa letra sobran 22 px | `test_un_dia_real_cabe_en_una_vista_sin_texto_cortado` |
+| R7 | Los temas que no caben no desaparecen: van en «Además» con su nivel | «las filas que no caben…» en `test_tablero_pantallas.py` |
+| R8 | El SENAMHI no respondía desde la máquina de trabajo: sus filas se probaron con las respuestas del 24. Firefox y Safari quedan para la CI | Sin prueba: es un informe |
+
+## 2026-12-26 · Preferencias de la vista «Cómo amaneció»
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Retrospectiva: el mapa de avisos perdió rojos por un filtro que actuaba sobre datos; la máscara de la navegación engañó a Playwright; la actualización reemplaza elementos con foco. #292/#293 tocan Afuera, no se modifican sus ramas. | Regresión de ancho real, titular independiente, actualización y foco |
+| R1 | Plegar horizontalmente «No cuadra» en escritorio y personalizar temas de «Afuera» sin modificar modelo, niveles, contraste, detalle ni papel. Gates UXA, DOM/DSV, QRE, ARC, ADV, SEC/PRL; no autorizar merge sin CI. | Pruebas de navegador y de preferencias puras; antes no había módulo de preferencias |
+| R2 | [W3C APG Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow), [Dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) y [MDN localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). | Enter/Espacio, foco, 320 CSS px, almacenamiento bloqueado |
+| R3 | Rejilla con resumen vs proporción original (sin ganancia) vs cajón superpuesto (sin espacio real); exclusiones vs lista de inclusión y filtrado del modelo. Pruebas miden la ganancia >100 px y nuevo tema visible. Alternativas de servidor descartadas: cambian permisos y contrato. | Mutación: proporción original no gana ancho; la exclusión deja visible un tema nuevo |
+| R4 | Revisión independiente reprodujo pérdida del foco tras 61 s y ocultamiento por omisión del mismo esquema de un tema antes rojo. Se lee #293 para no confundir «crisis» con un nivel oficial. | Casos reproducidos y regresiones de ambos; detalle en [preferencias](tablero/preferencias.md) |
+| R5 | Módulo de preferencias, rejilla adaptable, botón accesible, resumen, filtro solo de presentación, diagnóstico persistencia, memoria de prioridad de visita, foco de diálogo restaurado. Se regenera el mapa y se añade AGENTS.md como entrada a AGENT.md. Se enruta AGENTS.md a ARC/QRE/SEC, igual que AGENT.md y CLAUDE.md. | Node y Playwright; pruebas de contraste y entrega del papel |
+| R6 | Gate de complejidad techo 10; pruebas de Playwright y Node; mutaciones aisladas, no se bajó ningún umbral ni se tocó baseline. | Ver resultados de la PR; arquitectura pasó al recuperar los anexos y fuentes; el CI completo sigue pendiente por checkout parcial |
+| R7 | Simulación de v2 de preferencias, JSON inválido, almacenamiento bloqueado, nuevo tema, crisis sin nivel y documento /1 que omite lluvia/alimentos tras rojo. | Pruebas de deriva y de prioridad después de refresco |
+| R8 | Trade-offs T120–T123; falta CI completa, Firefox/WebKit e integración explícita con #292/#293. Nada fusionado/publicado. La nueva ruta de revisión tiene prueba roja antes de añadirla y verde después. | Sin prueba: informe |
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
@@ -102,6 +169,26 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
 
 Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
+
+## 2026-12-25 · «Afuera» solo con lo reciente, cortes con su tipo y cinta de alertas rojas
+
+Encargo del equipo: que «Afuera» muestre lo último de cada tema (un conflicto nuevo, no el total de octubre), que lo antiguo quede como
+agravante, que el detalle vaya de lo más nuevo a lo más viejo, que un corte de agua diga tipo y servicio y sea rojo si es
+imprevisto, y una cinta que solo lleve alertas rojas.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | De la sección 6 de `AGENT.md` se podía repetir aquí el dato viejo mostrado como de ahora. Ya pasaba: los conflictos eran del 31 de octubre y seguían vigentes por su plazo de 62 días | `tablero-reciente.test.mjs` |
+| R1 | Meta: ninguna fila de «Afuera» sin nivel con información de más de 7 días (14 en salud), y las dos pantallas llenas sin desplazarse | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, ahora con agravantes, cinco cortes y una protesta |
+| R2 | El registro de la SUNASS ya traía tipo y servicio; el libro del MTC, la vía y el lugar. Para lo social, las notas diarias de la Defensoría: 476 títulos leídos | `ETIQUETADOS` en `test_tablero_reciente.py` |
+| R3 | Alargar el plazo de las fuentes habría vuelto vigente un registro caído: los hechos van en fuentes aparte y solo salen si la corrida acaba de leerlos | `test_sin_la_lectura_de_hoy_no_se_lista_ningun_hecho` |
+| R4 | Objeciones al rojo propio y a los plazos | T107 y T108 |
+| R5 | `ext_protestas.py`, `reciente.js`, `cinta.js` y cambios en los modelos y las pantallas | 846 pruebas del tablero en Chromium |
+| R6 | Con los datos del 24, exigir la vía y el hecho de cada tramo tumbaba el conteo entero: ahora un dato que falta se dice. La cinta quitó altura a «Lo que viene», que con letras anchas se pasaba 115 px. Un enlace de los agravantes era más bajo que 24 px | `test_cada_via_cortada_dice_cual_donde_y_desde_cuando` y axe |
+| R6, otra vez | Una revisión independiente halló que el rojo propio borraba del titular un nivel oficial menor: con un naranja en Tumbes y cinco vías cortadas decía «Faltan datos para decir dónde está peor». La prueba que había solo miraba que no dijera «Rojo» | «un naranja oficial sigue en el titular…» en `tablero-reciente.test.mjs`, por tema |
+| R6, en la CI | El simulador de deriva no probaba las fuentes de hechos ni las respuestas que son una lista. Al agregarlas halló que una nota repetida de la Defensoría contaba dos veces. La prueba de la cinta esperaba con `wait_for_function`, que la CSP prohíbe | `test_se_prueban_todas_las_fuentes_que_se_piden`, `test_una_nota_repetida_en_la_respuesta_cuenta_una_vez`, `test_no_browser_test_waits_with_eval` |
+| R7 | Un tipo de interrupción nuevo detiene la lectura en vez de adivinarse; una memoria guardada antes de este cambio se rehace; con movimiento reducido la cinta no corre | `test_tablero_reciente.py`, `test_la_cinta_corre_se_detiene_y_abre_el_detalle` |
+| R8 | No se comprobaron en vivo el SENAMHI ni el ENFEN, que no respondían desde la máquina de trabajo. Firefox y Safari quedan para la CI | Sin prueba: es un informe |
 
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 

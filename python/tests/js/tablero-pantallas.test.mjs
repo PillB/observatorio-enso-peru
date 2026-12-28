@@ -242,15 +242,17 @@ test('«nada se contradice» solo si se pudo comparar todo', () => {
     ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
 });
 
-test('un total del país que falta se ve de entrada, después de los niveles y antes de los departamentos sin nivel', () => {
+test('un total del país que falta se ve de entrada, aunque haya más lugares de los que se muestran', () => {
   const base = { nombre: 'x', valor: 1, unidad: 'casos', nivel: null, rango: null, estado: 'vigente', clase: 'reporte', institucion: 'CDC', datosHasta: null };
   const lista = [
     ...Array.from({ length: 60 }, (_, n) => ({ ...base, id: `d${n}`, ambito: { nivel: 'departamento', nombre: `Dep ${n}` } })),
     { ...base, id: 'pais', valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', nombre: 'Perú' } },
     { ...base, id: 'rojo', rango: 3, nivel: { rango: 3, texto: 'Rojo' }, ambito: { nivel: 'departamento', nombre: 'Tumbes' } },
   ];
-  const ids = [...detalleDimension({ lista, texto: '' }, AHORA).toString().matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids.slice(0, 2), ['rojo', 'pais']);
+  const [deEntrada, plegado] = detalleDimension({ lista, texto: '' }, AHORA).toString().split('<details');
+  const ids = [...deEntrada.matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual([ids[0], ids.includes('pais'), ids.length < lista.length], ['rojo', true, true]);
+  assert.doesNotMatch(plegado, /data-id="pais"/);
 });
 
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
@@ -348,7 +350,7 @@ test('una vía cortada hoy va antes que las notas de prensa y que los kilómetro
   d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'titulares', clase: 'reporte' });
   const via = (id, clase, nombre, valor) => ({ ...structuredClone(PLANTILLA), id, fuente: `vias-${clase}`, dimension: 'transporte', nombre, valor, nivel: null, ambito: pais });
   d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), { ...via('titulares-transporte:PE', 'reporte', 'Notas de prensa', 13), fuente: 'titulares' }, via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
-  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías interrumpidas');
+  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías nacionales interrumpidas');
 });
 
 test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»', () => {
@@ -734,4 +736,68 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   };
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
+});
+
+// Preferencias: valores literales independientes, incluida la incorporación de una dimensión futura.
+test('preferencias guardan exclusiones, no un listado cerrado de temas permitidos', async () => {
+  const { leerPreferencias, temaOculto, recuerdaPrioridades } = await import(new URL('preferencias.js', JS));
+  const { valor } = leerPreferencias(() => ({getItem: () => '{"v":1,"plegado":true,"ocultos":["alimentos","lluvia"]}'}));
+  assert.equal(valor.plegado, true);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'medicinas', chip: 'conteo', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r3', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'r2', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'atrasado', lista: [{rango: 3}]}, valor), false);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: [{rango: 2}]}, valor), false);
+  // Contrato de filas de #293: una crisis no necesariamente tiene un nivel oficial.
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'crisis', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'grupo-futuro', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'conteo', grupo: 'calma', lista: []}, valor), true);
+  assert.equal(temaOculto({id: 'lluvia', chip: 'sin_dato', lista: []}, valor), false);
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor), true);
+  const prioridades = recuerdaPrioridades([{id: 'alimentos', chip: 'r3', lista: []}], new Set());
+  assert.equal(temaOculto({id: 'alimentos', chip: 'sin_dato', lista: []}, valor, prioridades), false);
+  assert.deepEqual([...recuerdaPrioridades([{id: 'alimentos', chip: 'sin_dato', lista: []}], prioridades)], ['alimentos']);
+});
+
+test('deriva y corrupción de preferencias: se vuelve a mostrar todo, sin adivinar una versión', async () => {
+  const { leerPreferencias } = await import(new URL('preferencias.js', JS));
+  for (const texto of ['!', 'null', '{"v":2,"plegado":true,"ocultos":["lluvia"]}', '{"v":1,"plegado":"true","ocultos":[]}', '{"v":1,"plegado":true,"ocultos":[null]}']) {
+    const { valor, aviso } = leerPreferencias(() => ({getItem: () => texto}));
+    assert.deepEqual(valor, {v: 1, plegado: false, ocultos: []});
+    assert.match(aviso, /preferencias/);
+  }
+});
+
+test('almacenamiento bloqueado no rompe la pantalla ni promete guardar', async () => {
+  const { leerPreferencias, guardarPreferencias } = await import(new URL('preferencias.js', JS));
+  const bloqueado = () => { throw new Error('SecurityError'); };
+  assert.deepEqual(leerPreferencias(bloqueado).valor, {v: 1, plegado: false, ocultos: []});
+  const valor = {v: 1, plegado: true, ocultos: ['agua']};
+  assert.match(guardarPreferencias(bloqueado, valor), /esta visita/);
+  let escrito;
+  assert.equal(guardarPreferencias(() => ({setItem: (k, v) => { escrito = [k, JSON.parse(v)]; }}), valor), '');
+  assert.deepEqual(escrito, ['enso-tablero-preferencias-v1', valor]);
+});
+
+test('integración: las preferencias no quitan crisis, riesgo alto ni temas nuevos y conservan las filas para imprimir', () => {
+  const fila = (id, grupo, chip = 'conteo') => ({ id, grupo, chip, palabra: chip, titulo: id, texto: 'Ejemplo sintético', lista: [], hora: null });
+  const filas = [fila('vía', 'crisis', 'r3'), fila('crisis-sin-nivel', 'crisis'), fila('riesgo-alto', 'riesgo', 'r2'),
+    fila('riesgo-bajo', 'riesgo', 'r1'), fila('alimentos', 'calma'), fila('futuro', 'grupo-nuevo')];
+  const pref = { plegado: true, ocultos: filas.map((f) => f.id) };
+  const vista = { filas, agravantes: [], contraste: { sinInterno: true }, bloques: null, proximo: null, demo: {} };
+  const salida = pantalla1(vista, AHORA, pref).toString();
+  assert.match(salida, /Crisis activa/);
+  assert.match(salida, /En riesgo/);
+  assert.match(salida, /tb-p1-plegada/);
+  assert.match(salida, /2 de 6 temas ocultos/);
+  for (const f of filas) {
+    const filasHtml = [...salida.matchAll(/<li class="([^"]*)"><button[^>]*data-dimension="([^"]+)"/g)];
+    const partes = filasHtml.filter((m) => m[2] === f.id);
+    assert.equal(partes.length, 1, f.id);
+    assert.equal(partes[0][1], ['riesgo-bajo', 'alimentos'].includes(f.id) ? 'tb-tema-oculto' : '', f.id);
+  }
+  assert.match(salida, /class="tb-tema-oculto"><button[^>]*class="tb-corta" data-dimension="alimentos"/);
+  assert.match(salida, /data-grupo-afuera="crisis"/);
+  assert.match(salida, /data-grupo-afuera="riesgo"/);
 });

@@ -2,6 +2,7 @@
 //
 // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
 // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
+import { esEvento } from './reciente.js';
 import { horasDesde, ms } from './tiempo.js';
 
 /** Dimensiones cuyo nivel puede cerrar una agencia o su acceso. ENFEN es un estado del clima del país, no del lugar. */
@@ -19,17 +20,20 @@ export function distanciaKm(a, b) {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-function estadoAhora(i, fuente, ahora) {
+/** Un hecho sigue en curso mientras el robot lo siga listando: su plazo corre desde el documento, no desde el hecho. */
+const HORAS_SIN_ROBOT = 24;
+function estadoAhora(i, fuente, ahora, generadoEn) {
   if (i.estado !== 'vigente') return i.estado;
+  if (esEvento(i)) return horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'vigente' : 'atrasado';
   return fuente && horasDesde(i.datosHasta, ahora) <= fuente.maxAtrasoHoras ? 'vigente' : 'atrasado';
 }
 
-function delRobot(i, fuentes, ahora) {
-  const fuente = fuentes.get(i.fuente);
-  const estado = estadoAhora(i, fuente, ahora);
+function delRobot(i, fuentes, ahora, generadoEn) {
+  const fuente = fuentes.get(i.fuente), familia = i.id.split(':')[0];
+  const estado = estadoAhora({ ...i, familia }, fuente, ahora, generadoEn);
   const motivo = i.motivo || (estado === 'atrasado' ? 'No llegó un dato más nuevo' : null);
   return {
-    ...i, estado, motivo, familia: i.id.split(':')[0], rango: i.nivel ? i.nivel.rango : null,
+    ...i, estado, motivo, familia, rango: i.nivel ? i.nivel.rango : null,
     institucion: fuente ? fuente.institucion : i.fuente, producto: fuente ? fuente.producto : '',
     clase: fuente ? fuente.clase : 'reporte', enlace: i.enlace || (fuente ? fuente.url : null),
   };
@@ -50,7 +54,7 @@ function aMano(r, ahora) {
 export function indicadores({ externo, interno }, ahora) {
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

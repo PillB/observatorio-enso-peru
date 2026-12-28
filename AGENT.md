@@ -3,7 +3,7 @@
 Path: `/AGENT.md` at the repository root. `CLAUDE.md` points here. If this file is missing, recreate it from git history
 before doing any work.
 
-This file is for any agent (human or AI) that changes code, data rules or docs here.
+This file is for any agent (human or AI) that changes code, data rules or docs here. The root `AGENTS.md` and `CLAUDE.md` both point here; keep one canonical policy.
 User-facing text, docs under `docs/` and commit messages are in Spanish (Peru); this file and `docs/process/` are in
 English because they are read by tools as much as by people.
 
@@ -294,6 +294,17 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | 25 Dec 2026: the site showed 2 of SENAMHI's 9 warnings in force, six of the missing ones red. A list capped at the 60 newest entries dropped three because damage reports were newer; four more were in SENAMHI's own table, which was only used to add a level to what Telegram or the COEN had already repeated | Every check looked at the warnings that were on the site; none compared the site with the institution's own list | Never cap or window a list of warnings by date without keeping what is in force; publish from the institution's own list, not from who repeats it; compare what the site shows with that list (`tests/test_avisos_directos.py`) |
 | 25 Dec 2026: the publishing run of PR #261 failed one Tablero test (`test_tablero_avances.py`) that had passed on its pull request, and nothing was deployed | `page.wait_for_function` retries with `eval`, which the site's CSP forbids: it passes when the first look already holds and raises `EvalError` on a slow machine. Four comments in other tests already warned about it; a comment does not stop the next author | Wait with `expect(...)` or a selector. `test_no_browser_test_waits_with_eval` (`python/tests/test_ci_gate.py`) forbids `wait_for_function` in every test. To reproduce a race, delay the thing awaited (a 1.5 s module: 6 of 8 tests failed before, 0 after) |
 | 25 Dec 2026: the Boletín painted 19 departments red under «Ahora» while its own table said 5, and gave the end of the whole warning as the end of the red (Cajamarca and La Libertad, red until the 24th, read «hasta sáb 26») | Third time for one cause. The level of a SENAMHI warning belongs to a place and a day; the fixes of 17 and 18 Dec each corrected the part someone had looked at, and the timeline, the end date, the shared text, the circles of version B, the basins and the «Rojo» filter kept reading the level of the whole warning | When a rule changes what a number means, list every place that reads it and make them read one count (`enso/plazos.py`). `test_nivel_del_lugar.py` counts the real warning N° 533 from its zones with other code and asks every part of the site for the same answer at every hour something changes |
+
+### Presentation and preference drift
+
+A dashboard preference is not a data filter, a severity rule, a permission, or a source of truth. Keep the complete
+model for headline, comparisons, details, and print; prove that each remains independent of presentation choices.
+Never hide high existing or last-known hazard levels, and protect newly introduced crisis classifications before
+allowing their rows to be hidden. New topics default to visible; missing/invalid preference schemas fail open to
+the full view with a diagnostic. Persist only non-sensitive presentation IDs, not source values or internal data.
+Exercise reload, periodic redraw, blocked storage, schema drift, keyboard, narrow viewport and print; measure actual
+layout width (not just a class or DOM presence). Test every changed task and round; record the mutation that proves
+each behavioral test detects an actual defect, and run the existing `chore(lint)` complexity ratchet.
 
 ## 7. Fail verbose, with clear diagnostics
 
