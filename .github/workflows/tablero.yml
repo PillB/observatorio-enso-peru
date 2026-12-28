@@ -52,12 +52,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      # Sin `cache: pip`: esa memoria la puede escribir cualquier trabajo que lea archivos de internet, y este tiene el token.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: python/requirements*.txt
-      - run: pip install -q -r python/requirements.txt jsonschema==4.26.0
+      - run: pip install -q --no-cache-dir -r python/requirements.txt jsonschema==4.26.0
 
       # La memoria entre corridas: el corte de las 07:00, el último aviso y la sala de dengue ya leída. Si se pierde,
       # la corrida siguiente tarda un minuto más y no hay «desde ayer» hasta el otro día.
@@ -119,6 +118,8 @@ jobs:
       - name: Open or close the silent-board incident
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          TORMENTAS: ${{ vars.TORMENTAS }}
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');
