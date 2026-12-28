@@ -47,7 +47,9 @@ function porNivel(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-export const DE_LEJOS = { diarreas: 'diarreas', respiratorias: 'respiratorias', rios: 'ríos en alerta', lluvia: 'provincias con aviso', 'huaicos-vias': 'vías dañadas', quebradas: 'distritos con aviso', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'casos de dengue', 'dengue-alto': 'departamentos con dengue alto' };
+const DE_LEJOS = { diarreas: 'diarreas', respiratorias: 'respiratorias', rios: 'ríos en alerta', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'casos de dengue', 'dengue-alto': 'departamentos con dengue alto' };
+/** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
+export const deLejos = ({ id, que }) => (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 const CAMBIO = { diarreas: 'episodios de diarrea', respiratorias: 'infecciones respiratorias en menores de 5' };
 const conSigno = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtNumber(Math.abs(v), 1)} %`;
 function cambioAnual(id, { lista }) {
@@ -157,8 +159,10 @@ const AUSENTES = {
 };
 const ausentes = (id, filas) => (AUSENTES[id] || []).filter(([de, , es]) => !filas.find((f) => f.id === de)?.lista.some((i) => es(i) && vivo(i) && i.valor !== null)).map(([de, titulo, , texto]) => ({ de, titulo, texto, falta: true }));
 
-/** Los hechos altos o en crisis de un tema que ninguno de sus dos números cuenta: un rojo no puede quedar solo en el detalle. */
-const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => x.de === f.id) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
+/** ¿Ese número dice por qué la fila está alta? Uno que falta o se atrasó, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
+const explica = (x, f) => x.de === f.id && x.hay && !x.viejo && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
+/** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
+const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra }));
 
 // --- Los cinco temas ---------------------------------------------------------------------------------------------------
@@ -172,7 +176,7 @@ function peorDe(filas) {
 const sinLeer = (f) => ['sin_dato', 'atrasado'].includes(f.chip);
 /** Lo que se dice de un tema sin ningún nivel: «Sin aviso» solo si se leyó todo lo que puede darlo. */
 function sinNivel(filas, numeros) {
-  if (numeros.some((x) => x.viejo) && filas.every(sinLeer)) return { rango: null, chip: 'atrasado', palabra: 'Atrasado' };
+  if (filas.every(sinLeer) && (numeros.some((x) => x.viejo) || filas.some((f) => f.chip === 'atrasado'))) return { rango: null, chip: 'atrasado', palabra: 'Atrasado' };
   if (filas.some(sinLeer)) return { rango: null, chip: 'sin_dato', palabra: filas.every(sinLeer) ? 'Sin dato' : 'Incompleto' };
   if (filas.some((f) => f.chip === 'r0')) return { rango: 0, chip: 'r0', palabra: 'Sin aviso' };
   return { rango: null, chip: 'conteo', palabra: 'Sin escala' };

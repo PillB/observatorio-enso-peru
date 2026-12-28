@@ -30,7 +30,13 @@ const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(B
 const alPie = (sueltas, viejos, fuera) => html`<div class="tb-contexto">${sueltas.map((f) => html`<button type="button" class="tb-corta" data-dimension="${f.id}">${/^r[1-3]$/.test(f.chip) ? chip(f.chip, f.palabra) : ''} <strong>${f.titulo}</strong> ${f.texto}</button>`)}
   ${viejos.length ? html`<span class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></span>` : ''}${fuera ? html`<ul class="tb-filas tb-fuera">${fuera}</ul>` : ''}</div>`;
 
-export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques, proximo, demo, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+/** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
+function porVerificar(contraste) {
+  const n = contraste && !contraste.sinInterno ? contraste.lineas.flatMap((x) => x.incluye).length : 0;
+  return n ? html`<button type="button" class="tb-verificar" data-todas title="Lo de afuera contra lo de adentro">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
+}
+
+export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques, contraste, proximo, demo, caben = {}, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
   const son = {
     afuera: { junto: html`<span class="tb-nota">Los cinco temas</span>`, demo: { externo: demo.externo },
       cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora))}</ul>${alPie(sueltas, agravantes, quitado(fuera.temas, 'tarjetas'))}` },
@@ -42,7 +48,7 @@ export function pantalla1({ temas, sueltas = [], agravantes = [], mapa, bloques,
     },
   };
   return html`<div class="tb-p1">${paneles(son, disposicion, 'amanecio')}
-    <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>
+    <div class="tb-abajo"><a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>${porVerificar(contraste)}</div>
   </div>`;
 }
 

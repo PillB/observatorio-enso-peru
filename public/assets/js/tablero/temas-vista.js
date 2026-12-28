@@ -8,7 +8,7 @@ import { PALABRA } from './cifras.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
 import { chip, hora } from './piezas.js';
-import { CERTEZA, DE_LEJOS, TEMAS } from './temas.js';
+import { CERTEZA, deLejos, TEMAS } from './temas.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
 
@@ -20,9 +20,9 @@ const claveDe = (x) => (EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango
 
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
 const numero = (x, ahora) => html`<div class="tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>
-  <span>${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}<span class="tb-que">${x.que}</span><span class="tb-lejos">${DE_LEJOS[x.id] || x.que}</span> <small>${x.extra}${x.hora ? html` · ${hora(x.hora, ahora, x.boletin)}` : ''}</small></span></div>`;
+  <span>${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}<span class="tb-que">${x.que}</span><span class="tb-lejos">${deLejos(x)}</span> <small>${x.extra}${x.hora ? html` · ${hora(x.hora, ahora, x.boletin)}` : ''}</small></span></div>`;
 
-const aparte = (x) => html`<span class="${x.falta ? 'tb-falta' : ''}">${x.rango ? html`${chip(`r${x.rango}`, x.palabra)} ` : ''}<strong>${x.titulo}</strong>: ${x.texto}</span>`;
+const aparte = (x) => html`<span class="${x.falta ? 'tb-falta' : ''}"><span class="tb-junto">${x.rango ? html`${chip(`r${x.rango}`, x.palabra)} ` : ''}<strong>${x.titulo}</strong></span><span class="tb-mas-texto">: ${x.texto}</span></span> `;
 /** La etiqueta explica el nivel de la capa que lo dio. */
 function etiqueta(t) {
   const { rango, chip: tipo, palabra } = t.nivel, peor = t.filas.find((f) => f.chip === `r${rango}`);

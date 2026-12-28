@@ -125,7 +125,7 @@ def _entra(page, base: str) -> None:
     page.fill("#usuario", "jefatura")
     page.fill("#clave", CLAVE)
     page.press("#clave", "Enter")
-    page.wait_for_selector("[data-pantalla='1'] .tb-filas", timeout=15000)
+    page.wait_for_selector("[data-pantalla='1'] .tb-temas", timeout=15000)
 
 
 def _estado(page) -> dict:
@@ -135,7 +135,8 @@ def _estado(page) -> dict:
 
 def _en_pantalla(page, ident: str, dimension: str) -> tuple[str, str]:
     """(palabra del nivel, texto) del indicador en el detalle de su dimensión."""
-    page.click(f"[data-dimension='{dimension}']")
+    page.click("[data-tema='inundacion']")
+    page.click(f"#detalle [data-dimension='{dimension}']")
     celdas = page.locator(f"#detalle tr[data-id='{ident}'] > *").all_inner_texts()
     page.keyboard.press("Escape")
     return celdas[0].strip(), celdas[2]
@@ -168,7 +169,8 @@ def test_un_dato_recorre_de_la_fuente_a_la_pantalla(externo, servidor, pagina, d
     visto = _en_pantalla(pagina, ident, dimension)
     assert visto[0] == palabra
     assert i["nivel"]["texto"] in visto[1]
-    assert f"{nacional['valor']} de {nacional['denominador']} estaciones" in pagina.locator("[data-dimension='lluvia']").inner_text()
+    pagina.click("[data-tema='inundacion']")
+    assert f"{nacional['valor']} de {nacional['denominador']} estaciones" in pagina.locator("#detalle [data-dimension='lluvia']").inner_text()
 
 
 def _sirve_sin_sesion(pagina, base: str) -> str:
@@ -270,13 +272,13 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
     page = tablero_b
     provincia = _indicador(externo_con_caida, "aviso-lluvia:2001")["nivel"]
     assert provincia["rango"] >= 2, "la captura ya no sirve para esta prueba: Piura no estaba en naranja ni en rojo"
-    # DEMO-01 dice «abierta» y seguridad la encontró aislada: es lo primero que hay que verificar. La tira plegada ya la nombra.
-    assert "Agencia de ejemplo 1" in page.locator("[data-seccion='nocuadra'] .tb-resumen").inner_text()
-    page.click("[data-pliega='nocuadra']")
-    primera = page.locator(".tb-tarjeta").first.inner_text()
+    # DEMO-01 dice «abierta» y seguridad la encontró aislada: es lo primero que hay que verificar, a un toque desde la cabecera.
+    page.click("[data-todas]")
+    primera = page.locator("#detalle .tb-tarjeta").first.inner_text()
+    page.keyboard.press("Escape")
     assert [x for x in ("No cuadra", "Agencia de ejemplo 1", "Isla: no se puede llegar", "Abierta", "Confirmar cómo entran y salen") if x not in primera] == []
     # La fuente caída no se ve verde ni desaparece.
-    quebradas = page.locator("[data-dimension='quebradas']").inner_text()
+    quebradas = page.locator(".tb-tema", has=page.locator("[data-tema='huaicos']")).inner_text()
     assert "Sin dato" in quebradas and "Sin peligro" not in quebradas
     # El registro de hace 13 horas sigue a la vista, como vencido.
     page.click("[data-bloque='continuidad']")

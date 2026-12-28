@@ -107,7 +107,7 @@
 .tb-cols > .tb-panel { flex: 1 1 0; }
 .tb-p1 > .tb-cols { flex: 1; }
 .tb-p1 [data-seccion='afuera'] { flex-grow: 1; }
-.tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex: 0 0 calc((100% - 1.2rem) * 0.42); }
+.tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex: 0 0 calc((100% - 1.2rem) * 0.38); } /* el mapa lo limita el alto: el ancho que le sobra les sirve a los temas */
 .tb-p1 [data-seccion='adentro']:not(.tb-plegada) { flex: 0 0 calc((100% - 1.2rem) * 0.2); }
 .tb-pliega { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-align: left; }
 .tb-pliega::before { content: ''; flex: none; width: 0.42em; height: 0.42em; margin: 0 0.1em 0 0.15em; border: solid var(--brand); border-width: 0 0 2px 2px; transform: rotate(45deg); }
@@ -173,11 +173,16 @@ button.tb-chip { cursor: help; }
 /* En el televisor, pocas palabras; en lo demás, qué se cuenta con todas sus letras. */
 .tb-lejos { display: none; }
 .tb-certeza { font-style: normal; font-weight: 700; }
-.tb-c-aviso, .tb-c-modelo { border-bottom: 2px dotted var(--fg-3); }
-.tb-main .tb-tema-mas, .tb-tema-mas { font-size: 0.82rem; line-height: 1.2; color: var(--fg-2); display: flex; flex-wrap: wrap; gap: 0 0.8rem; margin-top: 0.1rem; }
+.tb-c-aviso, .tb-c-modelo { text-decoration: underline dotted 1.5px var(--fg-3); text-underline-offset: 0.15em; }
+.tb-main .tb-tema-mas, .tb-tema-mas { font-size: 0.82rem; line-height: 1.2; color: var(--fg-2); margin-top: 0.1rem; }
+.tb-junto { white-space: nowrap; }
+.tb-tema-mas > span:not(:last-child) { margin-right: 0.8rem; }
 .tb-tema-mas .tb-chip { min-width: 0; padding: 0 0.35rem; font-size: 0.76rem; }
+.tb-abajo { display: flex; flex-wrap: wrap; gap: 0.6rem; } .tb-abajo .tb-banda { flex: 1 1 20rem; }
+.tb-verificar { font: inherit; font-size: 0.92rem; color: var(--brand); background: var(--bg-elev); border: 1px solid var(--line); border-radius: 8px; padding: 0 0.9rem; min-height: 24px; cursor: pointer; }
 .tb-contexto { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.9rem; padding-top: 0.2rem; border-top: 1px solid var(--line); font-size: 0.86rem; }
 [data-seccion='adentro'] > header { flex-wrap: wrap; row-gap: 0; }
+.tb-p1 .tb-bloque-cab { flex-wrap: wrap; row-gap: 0; }
 .tb-p1 .tb-bloque-num { flex-wrap: wrap; row-gap: 0; line-height: 1.15; }
 .tb-contexto .tb-agravan { margin: 0; }
 .tb-contexto .tb-corta, .tb-num, .tb-tema-mas { min-width: 0; overflow-wrap: anywhere; }
@@ -212,7 +217,7 @@ button.tb-chip { cursor: help; }
 .tb-mapa-pie .tb-btn[aria-pressed='true'] { background: var(--brand); color: var(--brand-ink); }
 .tb-mapa-pie .tb-link { font-size: inherit; }
 .tb-mapa-l { display: flex; flex-direction: column; min-height: 0; }
-.tb-mapa-l h3 { font-size: 0.95rem; }
+.tb-mapa-l h3 { font-size: 0.95rem; } .tb-mapa-l > .tb-falta { font-size: 0.82rem; line-height: 1.2; }
 .tb-lugares { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .tb-lugares li { flex: 0 1 auto; display: flex; border-top: 1px solid var(--line-2); }
 .tb-lugares button, .tb-lugares li > span { font: inherit; font-size: 0.92rem; line-height: 1.15; color: inherit; width: 100%; min-height: 24px; padding: 0.18rem 0.1rem; background: none; border: 0; text-align: left; }
@@ -252,9 +257,15 @@ button.tb-chip { cursor: help; }
   .tb-p1 .tb-panel { padding-block: 0.35rem; }
   .tb-tema { padding-block: 0; }
   .tb-num > b { font-size: 2.1rem; }
+  .tb-num-sd > b { font-size: 1.2rem; }
+  .tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.36); }
+  .tb-tema-cab .tb-chip { min-height: 0; }
+  .tb-mapa-l .tb-lugares:not(.tb-corre) > li:nth-child(n+6) { display: none; } /* el botón de abajo dice cuántos son en total */
+  .tb-num, .tb-num small, .tb-num small .tb-hora { font-size: 0.78rem; }
+  .tb-num { line-height: 1.08; }
   .tb-bloque-num b { font-size: 1.35rem; }
 }
-.tb-filas.tb-fuera { flex: none; }
+.tb-filas.tb-fuera { flex: 1 1 100%; min-width: 0; }
 .tb-filas > .tb-otros, .tb-bloques > .tb-otros { flex: none; display: block; padding: 0.3rem 0.2rem 0; color: var(--fg-2); font-size: 0.86rem; }
 .tb-tarjetas { display: flex; flex-direction: column; gap: 0.45rem; padding-top: 0.45rem; }
 .tb-tarjeta { background: var(--bg-sunk); border: 1px solid var(--line-2); border-radius: 8px; padding: 0.4rem 0.6rem; }
@@ -517,11 +528,14 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-panel > header { flex-wrap: wrap; row-gap: 0.2rem; }
   .tb-sala .tb-nota:not(.tb-clave), .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-linea { display: none; }
   .tb-sala .tb-num > b { font-size: 2.6rem; }
+  .tb-sala .tb-num-sd > b { font-size: 1.5rem; }
+  .tb-sala .tb-tema { padding-block: 0; }
+  .tb-sala .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
   .tb-sala .tb-num > .tb-ancho { font-size: 1.9rem; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-certeza, .tb-sala .tb-num .tb-lejos { display: block; }
   .tb-sala .tb-num > span, .tb-sala .tb-bloque { line-height: 1.12; }
-  .tb-sala .tb-tema-mas > span { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-sala .tb-tema-mas .tb-mas-texto { display: none; } /* dónde, lo dicen la franja y el mapa */
   .tb-sala .tb-p1 [data-seccion='mapa'] { flex-basis: calc((100% - 1.2rem) * 0.38); }
   .tb-sala .tb-p1 [data-seccion='adentro'] { flex-basis: calc((100% - 1.2rem) * 0.23); }
   .tb-sala .tb-mapa-y { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }

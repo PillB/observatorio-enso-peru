@@ -221,9 +221,10 @@ test('la franja dice de quién es el corte y solo abre lista donde hay algo que 
 
 // --- T18 -----------------------------------------------------------------------------------------------------------
 
-test('lo que hay que verificar se cuenta en la cabecera, abre la lista entera y no sale si no hay nada', () => {
-  const con = (n) => franja({ docs: DOCS, bloques: null, t: AHORA, contraste: { lineas: Array.from({ length: n }, () => ({})) } }).filter((x) => x.que === 'Por verificar');
-  assert.deepEqual([con(12), con(0)], [[{ que: 'Por verificar', cuanto: '12', abre: 'todas' }], []]);
+test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista entera y no sale si no hay nada', () => {
+  const con = (contraste) => /<button[^>]*data-todas[^>]*>Por verificar <b>(\d+)<\/b>/.exec(String(pantalla1({ ...deDocs(DOCS, AHORA), contraste }, AHORA)))?.[1];
+  const lineas = (n) => Array.from({ length: n }, () => ({ incluye: [{}, {}] }));
+  assert.deepEqual([con({ lineas: lineas(6) }), con({ lineas: [] }), con({ lineas: lineas(6), sinInterno: true })], ['12', undefined, undefined], 'cuenta casos, no grupos');
 });
 
 test('una ventana con datos inventados dice cuáles', () => {
