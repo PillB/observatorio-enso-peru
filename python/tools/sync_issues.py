@@ -24,6 +24,9 @@ avisos), el mismo issue se reabre con un comentario que muestra el detalle nuevo
 conocido y explicado (la errata del ICEN del informe del ENFEN, #116) deja de pedir atención cada día sin
 que una incidencia distinta con el mismo código quede callada.
 
+Un informe de hace más de ``OLD_REPORT`` no se sincroniza: es el de una publicación anterior que alguien volvió a desplegar
+(docs/operaciones.md, «Volver a una publicación anterior»), y cerraría como resueltas las incidencias que se abrieron después.
+
 Con ``--dry-run`` solo lee los issues abiertos e imprime lo que haría.
 
 Uso (en GitHub Actions):
@@ -39,12 +42,14 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
 
 LABEL = "incidente-datos"
+#: Una corrida normal sincroniza su informe unos minutos después de escribirlo; con cola de máquinas, hasta un par de horas.
+OLD_REPORT = timedelta(hours=4)
 #: Incidencias esperadas que no requieren seguimiento.
 IGNORE = {"archive-channel", "carried-forward", "probe-found"}
 #: Incidencias que no se cierran solas: alguien tiene que revisar los valores publicados.
@@ -273,6 +278,13 @@ def _still_acknowledged(gh, issue: dict, evs: list[dict], pub: str, run_url: str
     return False
 
 
+def too_old(report: dict, now: datetime) -> bool:
+    try:
+        return now - datetime.fromisoformat(report["generatedAt"]) > OLD_REPORT
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", required=True)
@@ -280,6 +292,10 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
     report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    if too_old(report, datetime.now(timezone.utc)):
+        print(f"::warning::El informe es de la publicación {report.get('publicationId')} ({report['generatedAt']}), vuelta a desplegar: "
+              "las incidencias no se tocan.")
+        return 0
     token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
     if not token or not repo:
         print("GITHUB_TOKEN y GITHUB_REPOSITORY son necesarios", file=sys.stderr)

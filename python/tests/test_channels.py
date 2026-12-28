@@ -6,6 +6,7 @@ import gzip
 import json
 import os
 import re
+import shutil
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
@@ -782,14 +783,28 @@ def test_a_failed_read_that_is_not_carried_does_not_cut_the_retries(monkeypatch)
     assert prev.down  # y no lo da por vivo: eso lo dice lo arrastrado
 
 
-def _archive_news_script() -> str:
+def _merge_tool(tmp_path: Path, keys: tuple = ()) -> str:
+    """``merge_history.py`` con una lista de retiradas propia: con la del repositorio, el primer retiro de verdad rompía estas
+    pruebas, y sin ellas no se publica nada."""
+    from enso import retiradas as R
+
+    root = tmp_path / "repo"
+    for name in ("python/tools/merge_history.py", *(f"python/enso/{p.name}" for p in (obs.REPO / "python" / "enso").glob("*.py"))):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(obs.REPO / name, root / name)
+    (root / "config").mkdir(exist_ok=True)
+    check = R.digest("clave de prueba" * 3, R.CHECK_TEXT) if keys else ""
+    (root / "config" / R.PATH.name).write_text(json.dumps({"schema": R.SCHEMA, "comprobacion": check, "claves": sorted(keys)}), encoding="utf-8")
+    return str(root / "python" / "tools" / "merge_history.py")
+
+
+def _archive_news_script(tmp_path: Path) -> str:
     import yaml
 
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
     run = next(s["run"] for s in wf["jobs"]["archive"]["steps"] if "data-archive" in s.get("name", ""))
     start, end = run.index("mkdir -p ../archive/sources/news"), run.index("cp -rn raw/. ../archive/sources/")
-    tool = str(obs.REPO / "python" / "tools" / "merge_history.py")
-    return run[start:end].replace("python/tools/merge_history.py", tool) + "cp -rn raw/. ../archive/sources/\n"
+    return run[start:end].replace("python/tools/merge_history.py", _merge_tool(tmp_path)) + "cp -rn raw/. ../archive/sources/\n"
 
 
 def test_archive_adds_each_runs_notes_and_never_shrinks_the_full_copy(tmp_path):
@@ -808,7 +823,7 @@ def test_archive_adds_each_runs_notes_and_never_shrinks_the_full_copy(tmp_path):
     (work / "raw" / "news" / "items.jsonl.gz").write_bytes(gzip.compress(b'{"id":"a"}\n{"id":"b"}\n'))
     (work / "raw" / "usgs").mkdir()
     (work / "raw" / "usgs" / "x.json").write_text("nuevo", encoding="utf-8")
-    subprocess.run(["bash", "-e", "-c", _archive_news_script()], cwd=work, check=True)
+    subprocess.run(["bash", "-e", "-c", _archive_news_script(tmp_path)], cwd=work, check=True)
     assert (arch / "news" / "2026-10-21.jsonl").read_text(encoding="utf-8") == '{"id":"a"}\n{"id":"b"}\n'
     assert gzip.decompress((arch / "news" / "items.jsonl.gz").read_bytes()) == b'{"id":"a"}\n{"id":"b"}\n'
     assert (arch / "usgs" / "x.json").read_text(encoding="utf-8") == "viejo"
@@ -816,11 +831,11 @@ def test_archive_adds_each_runs_notes_and_never_shrinks_the_full_copy(tmp_path):
     # bajar la copia) solo le agrega lo que le falte.
     (work / "raw" / "news").mkdir()
     (work / "raw" / "news" / "2026-10-22.jsonl").write_text('{"id":"c"}\n', encoding="utf-8")
-    subprocess.run(["bash", "-e", "-c", _archive_news_script()], cwd=work, check=True)
+    subprocess.run(["bash", "-e", "-c", _archive_news_script(tmp_path)], cwd=work, check=True)
     assert gzip.decompress((arch / "news" / "items.jsonl.gz").read_bytes()) == b'{"id":"a"}\n{"id":"b"}\n'
     (work / "raw" / "news").mkdir()
     (work / "raw" / "news" / "items.jsonl.gz").write_bytes(gzip.compress(b'{"id":"c"}\n{"id":"b"}\n'))
-    out = subprocess.run(["bash", "-e", "-c", _archive_news_script()], cwd=work, check=True, capture_output=True,
+    out = subprocess.run(["bash", "-e", "-c", _archive_news_script(tmp_path)], cwd=work, check=True, capture_output=True,
                          text=True).stdout
     assert gzip.decompress((arch / "news" / "items.jsonl.gz").read_bytes()) == b'{"id":"a"}\n{"id":"b"}\n{"id":"c"}\n'
     assert "3 notas (1 nuevas)" in out
@@ -862,14 +877,14 @@ def _raw_name(day: str, body: bytes, ext: str) -> str:
     return f"{day}-{hashlib.sha256(body).hexdigest()[:12]}.{ext}"
 
 
-def _run_archive_step(work: Path, before_add: str = "", outcome: str = "success") -> str:
+def _run_archive_step(work: Path, before_add: str = "", outcome: str = "success", keys: tuple = ()) -> str:
     import subprocess
 
     import yaml
 
     wf = yaml.safe_load((obs.REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8"))
     run = next(s["run"] for s in wf["jobs"]["archive"]["steps"] if "data-archive" in s.get("name", ""))
-    run = run.replace("python/tools/merge_history.py", str(obs.REPO / "python" / "tools" / "merge_history.py"))
+    run = run.replace("python/tools/merge_history.py", _merge_tool(work.parent, keys))
     run = run.replace("git add --sparse sources\n", f"git add --sparse sources\n{before_add}\n")
     # Como el shell de Actions: bash -e -o pipefail.
     return subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", run], cwd=work, check=True,
@@ -884,6 +899,22 @@ def _archive_tree(work: Path) -> dict:
                            capture_output=True, text=True).stdout.split()
     return {n: subprocess.run(["git", "show", f"data-archive:{n}"], cwd=origin, check=True, capture_output=True).stdout
             for n in names}
+
+
+def test_archive_job_without_the_key_of_the_withdrawn_list_still_saves_the_official_answers(tmp_path):
+    """Con notas en la lista y sin su clave, el paso terminaba con error antes de subir nada: se perdían también las respuestas
+    oficiales de esa corrida."""
+    history = gzip.compress(b'{"id":"a"}\n')
+    work = _archive_step(tmp_path, {"sources/news/2026-10-20.jsonl": b'{"id":"a"}\n', "sources/news/items.jsonl.gz": history})
+    new = _raw_name("2026-10-21", b"nuevo", "txt")
+    (work / "raw" / "usgs").mkdir(parents=True)
+    (work / "raw" / "usgs" / new).write_bytes(b"nuevo")
+    (work / "raw" / "news").mkdir()
+    (work / "raw" / "news" / "items.jsonl.gz").write_bytes(gzip.compress(b'{"id":"b"}\n'))
+    out = _run_archive_step(work, keys=("a" * 32,))
+    tree = _archive_tree(work)
+    assert "::warning::La lista de notas retiradas" in out and tree[f"sources/usgs/{new}"] == b"nuevo"
+    assert tree["sources/news/items.jsonl.gz"] == history and tree["sources/news/2026-10-20.jsonl"] == b'{"id":"a"}\n'
 
 
 def test_archive_job_downloads_only_the_news_history_and_never_deletes(tmp_path):

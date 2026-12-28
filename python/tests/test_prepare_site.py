@@ -33,7 +33,16 @@ def test_rewrites_address_and_hides_repo(site):
     headers = (site / "_headers").read_text()
     assert "Access-Control-Allow-Origin: *" in headers
     # Las copias de páginas de terceros nunca ejecutan nada en el dominio del sitio.
-    assert "/data/archive/*\n  Content-Security-Policy: sandbox; default-src 'none'" in headers
+    archive = headers.split("\n/data/archive/*\n")[1].split("\n\n")[0]
+    assert "Content-Security-Policy: sandbox; default-src 'none'" in archive
+
+
+@pytest.mark.parametrize("folder", ["/data/archive/*", "/data/news/*"])
+def test_search_engines_do_not_keep_the_news_after_a_note_is_withdrawn(site, folder):
+    """Las notas nombran a personas: un buscador no debe seguir mostrándolas después de retirarlas de aquí."""
+    prepare(site, "https://enso-peru.pages.dev", hide_repo=True, cloudflare=True)
+    rules = {b.split("\n")[0]: b for b in (site / "_headers").read_text().split("\n\n")}
+    assert "X-Robots-Tag: noindex" in rules[folder]
 
 
 @pytest.mark.parametrize("carpeta", ["/admin/*", "/tablero/*"])

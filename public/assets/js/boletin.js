@@ -31,11 +31,11 @@ export const TILES = {
   11: [5, 1], '03': [5, 3], 21: [5, 4], '04': [6, 2], 18: [6, 3], 23: [7, 3],
 };
 export const ABBR = { '01': 'AMA', '02': 'ANC', '03': 'APU', '04': 'ARE', '05': 'AYA', '06': 'CAJ', '07': 'CAL', '08': 'CUS', '09': 'HVC', 10: 'HUC', 11: 'ICA', 12: 'JUN', 13: 'LAL', 14: 'LAM', 15: 'LIM', 16: 'LOR', 17: 'MDD', 18: 'MOQ', 19: 'PAS', 20: 'PIU', 21: 'PUN', 22: 'SAM', 23: 'TAC', 24: 'TUM', 25: 'UCA' };
-const TIER = { inmediata: ['Importante', 'r3'], resumen: ['Menor', 'r1'], ninguna: ['No se envía', 'un'], inicial: ['Primer boletín', 'un'] };
-const TIER_MAIL = { inmediata: ['Correo tras la actualización', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'] };
+const TIER = { inmediata: ['Importante', 'r3'], resumen: ['Menor', 'r1'], ninguna: ['No se envía', 'un'], inicial: ['Primer boletín', 'un'], correccion: ['Corrección', 'r2'] };
+const TIER_MAIL = { inmediata: ['Correo tras la actualización', 'r3'], resumen: ['En el resumen diario', 'r1'], ninguna: ['No se envía', 'un'], correccion: ['Correo a quien lo recibió', 'r2'] };
 export const VARIANTS = [['mapa', 'Mapa'], ['mosaico', 'Mosaico'], ['ficha', 'Ficha']];
 const FREQ = [
-  ['todo', 'Avisos importantes tras cada actualización del sitio y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
+  ['todo', 'Avisos importantes tras cada actualización del sitio (normalmente dos o más al día) y un resumen diario', 'Recomendado para equipos de gestión del riesgo.'],
   ['importantes', 'Solo avisos importantes', 'Rojo o naranja nuevo, un departamento que sube, otro estado del ENFEN.'],
   ['diario', 'Un solo correo al día', 'El resumen de las 7:00 (hora de Lima), con todo lo que cambió.'],
   ['semanal', 'Un solo correo a la semana', 'El resumen de los lunes a las 7:00 (hora de Lima), con todo lo que cambió.'],
@@ -262,11 +262,21 @@ function table(doc, st, now) {
     ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
 
+/** Las correcciones que valen hoy (python/enso/correcciones.py): quien vio el error en el sitio también se entera. En papel, solo
+ * el título, para que la hoja siga siendo una. */
+function correctionsBlock(doc) {
+  return (doc.corrections || []).map((x) => html`<div class="bol-changes bol-fix" role="note"><h3>${x.subject}</h3>
+    <div class="no-print">${x.inForce?.length ? html`<p>Avisos oficiales que rigen o se esperan ahí:</p><ul>${x.inForce.map((f) => html`<li>${f.text}</li>`)}</ul>` : ''}
+      <p>Qué dijimos y qué decía el aviso:</p><ul>${(x.rows || []).map((r) => html`<li>${r.text}</li>`)}</ul>
+      ${(x.paragraphs || []).map((t) => html`<p>${t}</p>`)}<p><a href="${safeUrl(x.url)}" rel="noopener" target="_blank">${x.linkText}</a></p></div>
+    <p class="print-only">Detalle en la pestaña Boletín del sitio.</p></div>`);
+}
+
 function changesBlock(doc) {
   const ch = (doc.changes || []).filter((c) => c.rule !== 'inicial');
   if (!ch.length) return '';
   const same = doc.editionAt && doc.editionAt !== doc.cutoff;
-  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 6 ? html`<p class="small">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 3 ? html`<p class="print-only">Y ${ch.length - 3} más, en la pestaña Boletín del sitio.</p>` : ''}${ch.length > 6 ? html`<p class="small no-print">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
 function enfenLine(doc, now) {
@@ -317,6 +327,7 @@ function sheet(doc, geo, st, now) {
   return html`<article class="bol-sheet card" id="bol-sheet" data-form="${st.variant}" aria-labelledby="bol-h">
     ${topHeader(doc, st)}
     ${enfenLine(doc, now)}
+    ${correctionsBlock(doc)}
     ${changesBlock(doc)}
     <div class="bol-half" data-tour-id="boletin-map">
       <div class="bol-map"><div class="bol-map-head"><strong>Nivel más alto de los avisos oficiales</strong>${variantSwitch(st.variant)}</div>
@@ -389,6 +400,7 @@ function ficha(doc, st, now) {
     ${topHeader(doc, st, false)}
     <div class="fc-switch">${variantSwitch(st.variant)}</div>
     ${ladder(doc)}
+    ${correctionsBlock(doc)}
     ${changesBlock(doc)}
     <div class="fc-grid" data-tour-id="boletin-map">
       ${keyMessages(doc)}

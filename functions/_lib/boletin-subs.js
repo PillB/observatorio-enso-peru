@@ -5,8 +5,9 @@
 // trae su enlace de baja en un clic (RFC 8058, el que piden Gmail y Yahoo desde 2024) y de preferencias.
 //
 // Rutas, bajo /api/boletin/:
-//   GET  estado        {enabled, via}: si la suscripción está configurada (base, secreto y una vía de correo) y por
-//                      dónde sale el correo de confirmación, que la página nombra en «Sus datos».
+//   GET  estado        {enabled, via, flujo}: si la suscripción está configurada (base, secreto y una vía de correo), por
+//                      dónde sale el correo de confirmación, que la página nombra en «Sus datos», y qué versión del
+//                      flujo de n8n leyó la lista por última vez (la compara python/enso/n8n_flujos.py).
 //   POST suscribir     {email, frecuencia, deps, acepto, sitio_web, ms}. Mismo origen. Responde igual exista o no la
 //                      dirección (no se puede averiguar quién está suscrito); manda el correo de confirmación.
 //   POST confirmar     {t}. Mismo origen: el botón de la página, nunca el GET del enlace (los filtros de correo abren
@@ -54,6 +55,7 @@ const SCHEMA = [
     freq TEXT NOT NULL DEFAULT 'todo', deps TEXT NOT NULL DEFAULT '', consent TEXT, created_at TEXT NOT NULL,
     confirmed_at TEXT, updated_at TEXT NOT NULL, mail_day TEXT, mail_n INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS boletin_limits (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, k))`,
+  'CREATE TABLE IF NOT EXISTS boletin_flujo (id INTEGER PRIMARY KEY, version TEXT NOT NULL, at TEXT NOT NULL)',
 ];
 
 const HEADERS = {
@@ -441,6 +443,17 @@ async function savePrefs(request, env, url, db) {
 
 const prefs = (request, env, url, db, method) => (method === 'GET' ? showPrefs(env, url, db) : savePrefs(request, env, url, db));
 
+/** Anota qué versión del flujo del boletín leyó la lista (n8n/build.mjs, ``sealed``). «»: un flujo de antes de que la dijera.
+ * Si no se puede anotar, la lista sale igual: de ella dependen los avisos. */
+async function noteFlow(db, version) {
+  try {
+    await db.prepare('INSERT INTO boletin_flujo (id, version, at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET version = excluded.version, at = excluded.at')
+      .bind(/^[0-9a-f]{10}$/.test(version) ? version : '', nowIso()).run();
+  } catch (e) {
+    console.warn('boletin: no se anotó la versión del flujo', e && e.message);
+  }
+}
+
 async function list(request, env, url, db) {
   // «Bearer <token>» o el token solo (en la credencial de n8n es fácil olvidar «Bearer »), sin espacios de más.
   const auth = (request.headers.get('Authorization') || '').trim().replace(/^bearer\s+/i, '');
@@ -448,6 +461,7 @@ async function list(request, env, url, db) {
   if (want.length < 24 || !same(auth, want)) return fail(401, 'No autorizado.');
   if (!enabled(env)) return fail(503, offMsg(env));
   await purge(db);
+  await noteFlow(db, request.headers.get('X-Enso-Flow') || '');
   const { results } = await db.prepare("SELECT id, email, freq, deps FROM boletin_subs WHERE status = 'activa' ORDER BY confirmed_at").all();
   const base = site(env, url);
   const api = `${url.origin}/api/boletin/baja`;
@@ -546,9 +560,11 @@ async function diagnose(request, env, url, db) {
 }
 
 /** Si la suscripción está puesta y, si lo está, por dónde sale el correo de confirmación. */
-function status(env) {
+async function status(env) {
   const on = enabled(env);
-  return json({ ok: true, enabled: on, ...(on ? { via: mailer(env) } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
+  // Sin la tabla (nadie leyó la lista todavía) o sin base, no se dice nada del flujo.
+  const flow = on ? await env.GEO_DB.prepare('SELECT version, at FROM boletin_flujo WHERE id = 1').first().catch(() => null) : null;
+  return json({ ok: true, enabled: on, ...(on ? { via: mailer(env) } : {}), ...(flow ? { flujo: { version: flow.version, visto: flow.at } } : {}) }, 200, { 'Cache-Control': 'public, max-age=300' });
 }
 
 export async function handle(request, env) {

@@ -3,6 +3,175 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-25 · Cuatro procedimientos que faltaban para cuando algo sale mal
+
+Encargo del propietario: cerrar las debilidades abiertas. Esta entrada cubre cuatro cosas que nadie sabía cómo hacer: corregir un
+aviso ya mandado por correo, volver a una publicación anterior, saber si n8n corre una versión vieja, y retirar una nota a pedido de
+la persona que nombra. Puertas: G0, G1, G1b, G2, G3a (qué datos guarda el retiro: PRL con SEC), G3b, G4, G5, G6, G7, G8 (los
+flujos se importan a mano) y G9. Roles: ARC, QRE, SEC y PRL, DOM y DSV, ADV y UXA.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cada falta se comprobó en el código. Un rojo quitado salía como «baja de rojo» y quien pidió solo los importantes no recibía nada. Volver a una publicación anterior era una frase, y el flujo del boletín tomaba la edición de número menor por una serie nueva: el boletín completo a todos. El recolector de n8n corría el código del 21 de noviembre y nada lo decía. Una nota borrada volvía desde otras tres copias | `test_the_note_would_come_back_from_every_copy_without_the_list`, `boletin.test.mjs` |
+| R1 | Meta: cada procedimiento se puede seguir sin saber cómo está hecho el código, y lo que se puede olvidar lo hace o lo avisa el código | Las de cada parte |
+| R2 | Se leyó cómo corrigen otros (la falsa alarma de Hawái de 2018), la Ley 29733 y su reglamento, y las guías de Cloudflare y de GitHub para volver atrás. Se miraron las 253 corridas de `main`: nadie había repetido nunca un despliegue | Enlaces en [operaciones.md](operaciones.md) |
+| R3 | Cuatro decisiones con sus alternativas, abajo | Las de cada una |
+| R4 | Cinco dudas por decisión, abajo | Las de cada fila |
+| R5 | La primera versión de las correcciones se rehízo después de la segunda ronda: una por aviso, con una fila por departamento. `correcciones.py`, `corregir_aviso.py`, `retiradas.py`, `retirar_nota.py`, `n8n_flujos.py`, `sync_issues.py`, `n8n/build.mjs`, `n8n/lib/boletin.js`, `boletin-subs.js`, `merge_history.py` y la pestaña Boletín | Las mismas |
+| R6 | La vuelta atrás se ensayó en una computadora con dos publicaciones reales. El retiro, con el histórico real de 29 277 notas. Las correcciones, con 5 000 secuencias al azar que no se usaron para corregir. Mutaciones y suites, en el PR | [Ensayo](operaciones.md#volver-a-una-publicación-anterior) |
+| R7 | El ensayo mostró que después de volver atrás el correo siguiente repite lo que ya salió entre las dos publicaciones (T26). Una corrección ya publicada volvía a quedar en espera si el mismo aviso subía después de verdad: corregido. Las revisiones hallaron más, abajo | `test_the_last_wrong_edition_is_remembered` |
+| R8 | Informe en el PR. Sin verificar: los botones de Cloudflare y de GitHub, el envío real por Gmail y la lectura legal del retiro | Sin prueba: es un informe |
+
+**El mismo patrón en otras partes.** «Al momento» prometía de más en el correo de bienvenida, el formulario y seis documentos: el sitio
+se actualiza normalmente dos o más veces al día y n8n lo mira cada hora. En Memoria de desastres, un filtro de evento o de temporadas dejaba textos que hablaban de todos los años («Sin registros … 1970 a 2014»):
+ahora dicen que hay un filtro puesto (`test_browser.py`).
+
+**Lo que hallaron las revisiones de la primera versión** (nueve sesiones; ocho la detuvieron) y se corrigió:
+
+- La corrección hablaba del aviso entero. Un aviso rojo en cinco departamentos y equivocado en uno se corregía en los cinco, y
+  quien vive en los otros cuatro podía creer que el suyo tampoco valía. Ahora dice en qué departamentos y con qué nivel
+  estaba mal, y que en los demás no se encontró error.
+- Después de volver atrás, los números de edición se repiten. Quien se suscribió mientras lo equivocado estaba en línea se
+  quedaba sin el siguiente aviso rojo, y una corrección podía no llegarle a nadie. Ahora las ediciones, las bienvenidas y las
+  correcciones se comparan por fecha.
+- El primer retiro habría dejado en rojo las pruebas que corren antes de publicar, y con ellas parado el sitio entero, alertas
+  incluidas. Y el commit de `data-archive` habría mostrado la nota retirada como la única línea borrada. Las pruebas usan ahora
+  su propia lista, y los archivos de cada día se vacían todos.
+- Un aviso que el sitio dio por cancelado y volvía no salía como nuevo.
+- La hoja impresa del boletín pasaba a dos páginas cuando había un cambio, con corrección o sin ella.
+- El flujo del boletín podía estar apagado días enteros sin que nada lo dijera (`n8n-bulletin-quiet`).
+
+**Lo que hallaron las segundas revisiones** (cinco sesiones) y se corrigió:
+
+- Dos correcciones del mismo aviso podían contradecirse: una decía «sin confirmar» y otra «era amarillo», y según el orden salía una
+  u otra. Ahora hay una sola por aviso y la siguiente trae la tabla completa.
+- Quien escribía la corrección redactaba la frase, y había que revisar que no pareciera «ya no hay peligro». Ahora elige entre
+  niveles y motivos fijos.
+- El retiro de una nota podía llevarse un aviso oficial de un grupo de noticias, y vaciaba los archivos de cada día aunque la copia no
+  se hubiera podido escribir.
+- El procedimiento de volver atrás no decía que una corrida programada vuelve a activar el vigilante, ni que una publicación vieja
+  trae las notas retiradas después. El del retiro no nombraba las ramas públicas que guardan lo que publican los medios.
+- Para un nivel correcto en la fecha equivocada mandaba escribir una corrección que llamaba error a un rojo verdadero.
+
+**Lo que halló la simulación.** Las pruebas escritas a mano pasaban. Al recorrer secuencias al azar aparecieron quince errores más,
+cada uno con su prueba. Los de más peso:
+
+- El mismo error dos veces se corregía una sola, porque la segunda corrección decía lo mismo que la primera.
+- Quien pidió solo los importantes recibía también cambios menores cuando otro departamento adelantaba el correo, y si uno estaba
+  mal no le llegaba su corrección. Ahora recibe solo los importantes, como dice el formulario.
+- Si fallaba el correo de una persona, otra podía recibir dos veces la misma corrección, o quedarse sin una.
+- Un nivel confirmado que la institución quitó mientras el sitio leía otro más alto seguía en el resumen semanal.
+- «Áncash baja de rojo a naranja», con el naranja mal leído, seguía en los resúmenes. Apareció al juntar este cambio con otro, y por
+  eso la simulación se repite después de cada unión.
+
+**Lo que hallaron las terceras revisiones** (cinco sesiones; cuatro la detuvieron) y se corrigió:
+
+- El nodo de n8n le pasaba a la biblioteca una lista fija de campos, y faltaba el que dice quién recibió una edición que quedó a medias:
+  esa persona se quedaba sin la segunda corrección. Las pruebas y la simulación llamaban a la biblioteca y no al nodo. Ahora el nodo
+  pasa el estado entero, y la simulación corre los nodos tal como se importan.
+- Quien pidió solo los importantes podía recibir «Nuevo aviso rojo» y no que ya había bajado, si el correo se atrasaba. Lo había
+  causado este mismo cambio.
+- Una corrección escrita antes de que el sitio dijera algo peor salía contando el nivel viejo. Ahora espera y avisa (`correccion-vieja`,
+  T31).
+- La frase «baja de rojo» de una edición intermedia seguía en los resúmenes, también para quien nunca recibió el rojo. Ahora cada baja
+  guarda qué nivel daba cada aviso, y se dice desde cuál bajó de verdad.
+- Una frase con «hoy» se guarda y se lee al día siguiente. Las de este cambio se quitaron, y «amarillo hoy y rojo en los próximos días»,
+  que ya estaba en `main`, dice ahora hasta cuándo (`test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm`).
+- El procedimiento mandaba pegar un titular entre comillas en la terminal, y 451 de las 29 288 notas tienen un apóstrofo.
+- «Cero fallas» estaba medido con las mismas secuencias que se habían usado para corregir. Con otras había una de cada mil.
+
+**Lo que halló la simulación con secuencias nuevas**, 7 000 que nadie había mirado: seis fallas, por cuatro causas.
+
+- Un correo que sale tarde decía «Tumbes baja de rojo a amarillo» con Tumbes otra vez en rojo: la segunda subida iba dentro de la línea del
+  aviso nuevo, y la frase que junta las ediciones no la veía. **Le pasa hoy al flujo que está en marcha**, sin ningún error nuestro de por
+  medio. Ahora esa frase mira el nivel del boletín que se manda (`un correo que sale tarde dice el nivel de ahora`).
+- Al revés: con la baja quitada por una corrección, el semanal decía «sube a amarillo» de un lugar que ya no tenía aviso.
+- Con una corrección escrita que todavía no había salido, el error siguiente se fechaba una edición tarde
+  (`test_an_error_said_while_another_correction_waits_counts_from_its_own_edition`).
+- Dos eran de la prueba, que exigía una corrección a quien no sigue ese departamento.
+
+La prueba le creía además a cada corrección la fecha del error. Ahora la compara con lo que el sitio mostraba y con lo que el aviso
+decía de verdad, y halló otro caso, en una de cada mil: con una duda que se publicó y se retiró mientras n8n estaba parado, quien
+recibió solo el primer nivel se quedaba sin la corrección (`test_a_doubt_that_the_site_no_longer_shows_is_answered_since_its_first_level`).
+
+La simulación comprueba ahora también que ningún correo diga un nivel que ya no es: con la frase de antes, falla en 357 de 1 000
+secuencias. Queda como prueba con 120 (`test_correcciones_simuladas.py`). Con el código final y secuencias que no se usaron para
+corregir: ninguna falla en 5 000, con 118 026 correcciones recibidas. Volviendo atrás con el correo andando, y con la corrección
+escrita después de volver, que es lo que el procedimiento pide no hacer: 36 de 4 000 (T26).
+
+**Lo que hallaron las mutaciones.** En cuatro vueltas se rompió el código a propósito en 93, 76, 91 y 11 lugares. Lo que pasó sin que nada fallara
+tiene ahora su prueba, o era una condición que sobraba y se quitó. Al escribir esas pruebas aparecieron otros dos errores:
+
+- Una corrección, una duda y otra vez la corrección, con el correo de otra persona fallando siempre: la última se repetía en cada
+  revisión (`las tres salen también si ninguna revisión termina`).
+- Al repetir la orden por otro departamento, un rojo que ya se había dado por cierto con `--decia` volvía a contar como error
+  (`test_the_level_that_was_wrong_can_be_the_lower_one`).
+
+### Decision red team
+
+**1. Una corrección la escribe una persona y la fusiona el propietario.** Alternativas: deducirla cuando un aviso desaparece (la
+institución también cancela los suyos, y se diría «error nuestro» de un aviso verdadero) o mandar el correo a mano desde Gmail
+(nadie sabe quién recibió esa edición, y el resumen pendiente lo anunciaría otra vez).
+
+1. Alguien lee la corrección como «no hay peligro». Fixed: el texto empieza por lo que sigue vigente, y todas las frases son fijas:
+   nadie escribe una a mano.
+2. El correo dice «estaba mal» con el sitio todavía en rojo. Fixed: espera a que el dato esté arreglado y lo avisa
+   (`correccion-sin-arreglo`). Trade-off T24: mientras tanto nadie la recibe.
+3. Aún no se sabe qué dice la institución, o se sabe de un departamento y de otro no. Fixed: cada fila puede ser «sin confirmar», que
+   pide tratar el aviso como vigente y no espera al arreglo.
+4. La recibe quien no recibió el error, o dos veces. Fixed: el flujo compara la fecha de lo último que mandó por cada vía y anota
+   cada corrección por departamento; la simulación lo recorre con correos que fallan. Trade-off T30: decide por fechas, y a veces la
+   recibe quien no leyó la frase equivocada. Trade-off T26: después de volver atrás con el correo andando, alguien puede perderla.
+5. Quien cambió su frecuencia después del correo equivocado. Gap: puede quedarse sin ella; el flujo no guarda cada correo. Llega
+   tarde para todos: Trade-off T28, y el correo a mano queda como salida cuando no se puede esperar.
+
+**2. Cada flujo lleva su versión, y el del boletín la dice al leer la lista.** Alternativas: preguntarle a n8n por su API (hace falta
+otra clave con permiso para ver todos los flujos) o una sola versión para todos (cada cambio del registro pediría importar los
+seis).
+
+1. La versión cambia cada noche con el registro de fuentes, y nadie hace caso. Fixed: el registro no entra en la huella; una prueba
+   lo cuida.
+2. Anotar la versión falla y con ella la lista. Fixed: la lista sale igual, con prueba.
+3. Alguien sin la clave escribe una versión. Fixed: se anota después de comprobar la clave, y solo si parece una versión.
+4. El sitio no responde y se abre una incidencia falsa. Fixed: sin respuesta no se dice nada.
+5. Los otros cuatro flujos. Gap: no dicen su versión fuera de n8n; está escrito en [n8n.md](n8n.md). El del boletín puede tener la
+   versión correcta y estar apagado. Fixed: se avisa si lleva un día sin leer la lista.
+
+**3. Volver atrás se hace desde Cloudflare, con el correo y las corridas parados.** Alternativas: revertir el commit (de 45 a 85
+minutos, y si una fuente no contesta repite el valor equivocado) o un botón propio que lo haga todo (otra pieza con permiso para
+publicar, sin ensayar).
+
+1. La corrida siguiente vuelve a publicar el error. Fixed: el paso 4 desactiva primero el vigilante, que si no la reactiva.
+2. El correo manda el boletín completo a todos. Fixed en el flujo nuevo, con prueba; el paso 1 para el envío mientras n8n tenga el
+   viejo. Trade-off T26: lo que salió entre las dos publicaciones se repite una vez.
+3. Repetir el despliegue sincroniza las incidencias de entonces y cierra las de ahora. Fixed: un informe de más de 4 horas no se
+   sincroniza. Gap: las corridas de antes de esta fusión llevan el código viejo; para esas, el paso 5 manda usar Cloudflare.
+4. Se olvida volver a activar algo. Fixed en parte: el paso 8 lo dice en orden. Gap: con los dos flujos desactivados, nada avisa.
+5. El paso falla el día que hace falta. Trade-off T27: se ensayó lo que no toca producción; los botones, no.
+
+**4. Las notas retiradas van en una lista pública con claves que no dicen cuáles son.** Alternativas: una lista privada en Cloudflare
+(si no responde, la nota vuelve) o borrarla de cada copia (vuelve desde el feed del medio).
+
+1. La lista delata a quien pidió el retiro. Fixed para la lista: guarda HMAC con una clave que solo está en un secreto; un hash
+   simple se descubre probando las notas publicadas. Gap: quien guardó el histórico de ayer y lo compara con el de hoy ve qué nota
+   falta. No se puede evitar en un sitio que publica sus datos completos.
+2. La clave se pierde o falta. Trade-off T25: esa corrida sale sin ninguna nota de prensa, con los avisos oficiales y una
+   incidencia.
+3. Se lleva un aviso oficial con el mismo titular. Fixed: los feeds de avisos nunca se filtran.
+4. Se lleva notas de otra persona. Fixed: la herramienta muestra todas y no toma un titular que se repite por más de siete días.
+   Trade-off T29: la pide alguien que no es la persona nombrada, y se retira igual.
+5. Queda en el historial de git y en los despliegues viejos. Gap: está escrito qué no se puede borrar, y hay que decírselo a la
+   persona.
+
+**Queda pendiente:**
+
+- Importar en n8n los flujos del recolector y del boletín después de publicar (G8). Hasta entonces habrá dos incidencias
+  `n8n-flow-old`, y no hay correcciones por correo.
+- Crear el secreto `RETIRADAS_CLAVE` antes del primer retiro.
+- Que un abogado lea «Retirar una nota a pedido de una persona», también el plazo de dos años del registro privado.
+- Que el propietario decida si se ensayan los botones de Cloudflare y de GitHub en el sitio en línea.
+- Una dirección donde pedir un retiro o avisar de un aviso equivocado.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
@@ -936,9 +1105,6 @@ Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa 
 - Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
   revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
   daños.
-- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
-  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
-  importarlos de nuevo.
 - Que una persona con formación legal lea la licencia del INGEMMET
   ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
   INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».

@@ -4,7 +4,7 @@
 // interfaz de n8n: se cambia el código aquí, se vuelve a construir y se
 // vuelve a importar.
 //
-//   node n8n/build.mjs          # escribe dist/
+//   node n8n/build.mjs          # escribe dist/, con versiones.txt (la versión de cada flujo)
 //   node n8n/build.mjs --check  # falla si dist/ no está al día
 
 import { createHash } from 'node:crypto';
@@ -59,11 +59,22 @@ export function nodeCode(name, vars = {}) {
 
 const registryText = readFileSync(join(ROOT, 'registry/sources.json'), 'utf8');
 const registry = JSON.parse(registryText);
-const VERSION = createHash('sha256')
-  .update(['hash', 'classify', 'enfen', 'relay', 'robots', 'boletin', 'correo-corto'].map(libSource).join(''))
-  .update(Object.keys(NODE_LIBS).map((n) => read(`nodes/${n}.js`)).join(''))
-  .update(registryText)
-  .digest('hex').slice(0, 10);
+/** El lugar de la versión de cada flujo hasta que está armado (``sealed``). */
+const VERSION = 'enso-version-por-poner';
+const SITE = process.env.N8N_SITE_URL || 'https://enso-peru.pages.dev/';
+/** El registro de fuentes tal como queda dentro del código de un nodo. */
+const EMBEDDED = JSON.stringify(JSON.stringify(registry)).slice(1, -1);
+
+/**
+ * El flujo con su versión: la huella de sus nodos y conexiones. No entran el registro de fuentes, que el recolector lee de
+ * GitHub en cada corrida, ni lo que cambia al construirlo para otro n8n (credenciales y dirección del sitio). Así cambia solo
+ * cuando hay que volver a importar ese flujo; el pipeline la compara con la que corre (python/enso/n8n_flujos.py).
+ */
+export function sealed(wf) {
+  const bare = JSON.stringify(wf, (k, v) => (k === 'credentials' ? undefined : v)).split(EMBEDDED).join('').split(SITE).join('');
+  const version = createHash('sha256').update(bare).digest('hex').slice(0, 10);
+  return JSON.parse(JSON.stringify(wf).split(VERSION).join(version));
+}
 
 const GH = '{{ $(\'Configuración\').first().json.api }}/repos/{{ $(\'Configuración\').first().json.repo }}';
 // Id de la credencial en el n8n de destino, para que al reimportar el flujo no
@@ -199,12 +210,12 @@ const PASS_CONNECTIONS = (c) => {
 };
 
 function workflow(id, name, nodes, connections, settings = {}) {
-  return {
+  return sealed({
     id, name, nodes, connections, active: false, pinData: {},
     settings: { executionOrder: 'v1', timezone: 'America/Lima', saveManualExecutions: true, ...settings },
     meta: { templateCredsSetupCompleted: false, ensoVersion: VERSION },
     tags: [],
-  };
+  });
 }
 
 // ---------------------------------------------------------------- validación
@@ -406,6 +417,9 @@ const bulletin = workflow('EnsoBoletin00001', 'ENSO · Boletín de eventos El Ni
     url: "={{ $('Configuración').first().json.list_url || ($('Configuración').first().json.site.replace(/\\/?$/, '/') + 'api/boletin/lista') }}",
     authentication: 'genericCredentialType',
     genericAuthType: 'httpHeaderAuth',
+    // Para que el sitio sepa qué versión de este flujo corre (functions/_lib/boletin-subs.js, ``lista``).
+    sendHeaders: true,
+    headerParameters: { parameters: [{ name: 'X-Enso-Flow', value: VERSION }] },
     options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } } },
   }, { credentials: LIST_CRED, onError: 'continueRegularOutput', retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 }),
   code('Decidir envío', 'boletin', {}),
@@ -459,12 +473,17 @@ export const WORKFLOWS = {
   'enso-n8n-boletin-confirmar.json': confirmFlow,
 };
 
+/** {flujo: versión}, para comparar con lo que corre en n8n. */
+export const VERSIONS = Object.fromEntries(Object.entries(WORKFLOWS).map(([file, wf]) => [file.replace('.json', ''), wf.meta.ensoVersion]));
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check');
   mkdirSync(join(HERE, 'dist'), { recursive: true });
   let stale = 0;
-  for (const [file, wf] of Object.entries(WORKFLOWS)) {
-    const text = JSON.stringify(wf, null, 2) + '\n';
+  // En dist/, para que los commits automáticos que lo regeneran la suban; sin «.json», para que no parezca otro flujo.
+  const files = { ...WORKFLOWS, 'versiones.txt': Object.entries(VERSIONS).map((v) => v.join(' ')).join('\n') };
+  for (const [file, wf] of Object.entries(files)) {
+    const text = (typeof wf === 'string' ? wf : JSON.stringify(wf, null, 2)) + '\n';
     const path = join(HERE, 'dist', file);
     if (check) {
       let cur = '';
@@ -472,7 +491,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       if (cur !== text) { console.error(`${file} no está al día: correr node n8n/build.mjs`); stale++; }
     } else {
       writeFileSync(path, text);
-      console.log(`dist/${file}: ${wf.nodes.length} nodos, versión ${VERSION}`);
+      console.log(`dist/${file}${wf.nodes ? `: ${wf.nodes.length} nodos, versión ${wf.meta.ensoVersion}` : ''}`);
     }
   }
   process.exit(stale ? 1 : 0);

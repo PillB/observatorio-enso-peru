@@ -21,7 +21,7 @@ Hay seis flujos, en `n8n/dist/`:
 | `enso-n8n-recolector.json` | Recolectar todos los días a las 22:50 (Lima) y publicar en `data-n8n` | Token de GitHub |
 | `enso-n8n-vigilante.json` | Cada 6 horas, revisar que el sitio publicado esté al día (`data/manifest.json`, `generatedAt` de menos de 30 h); si no, la ejecución falla y avisa | Ninguna |
 | `enso-n8n-extractor.json` | Respaldo con OpenAI para leer los informes del ENFEN cuando su formato cambia: el pipeline lo llama por un webhook con token y recibe una propuesta en JSON para revisión | OpenAI del colega y un token propio |
-| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): al momento si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
+| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): en la revisión siguiente si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
 | `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación). Recibe la dirección, el tipo de correo y la clave del enlace; el texto está en el flujo | Gmail (OAuth2); «Header Auth» con el secreto compartido |
 
 Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n8n.yml`).
@@ -283,6 +283,17 @@ n8n. Para cambiar algo: editar el código, `node --test n8n/test/*.test.mjs`,
 from File** → guardar (y volver a activar/publicar). La prueba de punta a
 punta con n8n real es `n8n/test/e2e.sh n8nio/n8n:2.44.4 /tmp/e2e noaa`
 (necesita Docker; usa una API de GitHub falsa).
+
+**Qué versión corre.** `n8n/dist/versiones.txt` da la versión de cada flujo. Cambia solo si cambian sus nodos, no si
+cambia el registro de fuentes, que el recolector lee de GitHub en cada corrida. La actualización del sitio compara la del
+recolector (que él anota en `data-n8n`) y la del boletín (que él dice al leer la lista, y se ve en
+`/api/boletin/estado`) con las del repositorio, y abre la incidencia `n8n-flow-old` si no son iguales. Si el del boletín
+lleva más de un día sin leer la lista, abre `n8n-bulletin-quiet`: no está corriendo. Los otros cuatro flujos no dicen su versión fuera de n8n: búsquela en el archivo que importó, en `meta.ensoVersion`.
+
+**Al volver a importar el flujo del boletín**, importe sobre el que ya existe: uno nuevo empieza sin saber qué mandó y le
+manda el boletín completo a todos. Antes de guardar, anote lo que haya en **Configuración** (`to`, `bcc`, `use_list`,
+`send`), porque la importación lo reemplaza con los valores de fábrica, con `send` en `false`. Si el cambio toca también el
+sitio, publique primero el sitio.
 
 ## Problemas frecuentes
 

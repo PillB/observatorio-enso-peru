@@ -67,6 +67,7 @@ from urllib.parse import urlsplit
 import httpx
 import yaml
 
+from enso import retiradas
 from enso.fetch import ssl_context
 from enso.historico import cosecha as C, conciliacion as CO, desinventar, enlace, esquema as E, fuentes as F
 from enso.historico.enso import GREAT, NAMED, PIRCC_2017_URL, EnsoCalendar
@@ -2275,6 +2276,7 @@ def main(argv=None) -> int:
             got = F.sinpad_edan(records, json.loads(path.read_text(encoding="utf-8")))
             src["registros"] = got["unidas"]
             src["detalle"] = {k: v for k, v in sorted(got.items()) if k != "punto nuevo (desde 2019)"}
+    records = retiradas.load().catalog(records)  # antes de conciliar: una ficha retirada no corrobora ni suma
     concil = CO.apply(records, territory)
     relocate(records, territory, quality)
     records = tidy(records, calendar, quality)

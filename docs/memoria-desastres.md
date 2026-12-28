@@ -629,7 +629,7 @@ año, los llamamientos de la Cruz Roja y estos avisos; la ficha de cada área, s
   años con daños como mínimo (el límite inferior del intervalo), grandes Niños, lugares con daños con Niño (las áreas
   cuyo intervalo incluye 1 van en gris), registros, fallecidos, afectados o viviendas destruidas. Los cortes de «años
   con daños» cambian con el nivel (un departamento casi siempre tiene daños; un distrito, rara vez). Con un filtro de
-  evento la razón de El Niño no se muestra: compararía un evento con sus propias temporadas. Con un área elegida, el
+  evento o de temporadas la razón de El Niño no se muestra: compararía un evento con sus propias temporadas, o muy pocas. Con un área elegida, el
   mapa dibuja sus registros con un punto más fino que el distrito (punto lleno: el de la fuente; anillo: el centro
   poblado que nombran; más grande cuantos más registros); el botón «Cuencas (ANA)» dibuja las 231 cuencas e
   intercuencas. Todo el estado queda en la dirección (`#/memoria?nivel=distrito&area=200105&cuencas=1`) para

@@ -180,7 +180,7 @@ escrituras a las consolas. `ASSETS` (los archivos del sitio, con el que las cons
 | `functions/_lib/doc-uploads.js` (`/api/docs/*`) | `GEO_DB`, `DOCS_GITHUB_TOKEN`, `DOCS_GITHUB_REPO`, `DOCS_UPLOAD_ROLES`, `ASSETS` |
 | `functions/_lib/ab.js` (`/api/ab/*`) | `GEO_DB` (tabla `ab_daily`) |
 | `functions/_lib/uso.js` (`/api/uso/*`) | `GEO_DB` (tabla `uso_daily`); `GEO_USERS` para la sesión que pide la lectura |
-| `functions/_lib/boletin-subs.js` (`/api/boletin/*`) | `GEO_DB` (tablas `boletin_subs` y `boletin_limits`), `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `SITE_URL`, `BOLETIN_DAILY_CAP` |
+| `functions/_lib/boletin-subs.js` (`/api/boletin/*`) | `GEO_DB` (tablas `boletin_subs`, `boletin_limits` y `boletin_flujo`), `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `SITE_URL`, `BOLETIN_DAILY_CAP` |
 | `functions/_lib/sesion.js` | Nada propio: recibe la base, la cookie y las cuentas de cada consola |
 | `functions/_lib/tablero*.js` (`/api/tablero/*`) | `TABLERO_DB`, `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD`, `ASSETS` (la lista de distritos) |
 | `python/enso/geo_overrides.py` | `GEO_OVERRIDES_URL` (lo fija el flujo diario con Cloudflare) |

@@ -17,9 +17,8 @@ const results = items.map((it, i) => {
   return { id: it.json.id, to: it.json.kind === 'lista' ? 'lista fija' : it.json.kind, ok: !err, error: err ? String(err) : '' };
 });
 const st = $getWorkflowStaticData('global');
-const r = settle(st, { edition: sent.edition, editionAt: sent.editionAt, digest: sent.digest, digestDay: sent.digestDay, mainSent: sent.mainSent, dailySent: sent.dailySent, weeklySent: sent.weeklySent, digestChecked: sent.digestChecked, digestWeek: sent.digestWeek, welcomed: sent.welcomed, at: Date.now() }, results);
-for (const k of Object.keys(st)) if (!(k in r.state)) delete st[k];
-Object.assign(st, r.state);
+const r = settle(st, { edition: sent.edition, editionAt: sent.editionAt, digest: sent.digest, digestDay: sent.digestDay, mainSent: sent.mainSent, dailySent: sent.dailySent, weeklySent: sent.weeklySent, digestChecked: sent.digestChecked, digestWeek: sent.digestWeek, welcomed: sent.welcomed, corrections: sent.corrections, at: Date.now() }, results);
+store(st, r.state);
 const fallas = r.failed.length;
 const what = r.failed.slice(0, 5).map((f) => `${f.to} (${f.id.replace(/:[^:]+:/, ':…:')}): ${f.error.slice(0, 160)}`).join(' | ');
 const then = r.gaveUp.length ? `Se dieron por perdidos tras ${MAX_TRIES} revisiones; los punteros avanzaron.` : `Salieron ${results.length - fallas}; la hora siguiente se reintentan solo los que faltan.`;

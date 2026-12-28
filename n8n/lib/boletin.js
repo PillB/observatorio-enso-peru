@@ -18,13 +18,20 @@
 //   - Cada resumen (el diario de los menores, la vía diaria y la semanal) se revisa una vez por período a su hora: si
 //     a esa hora no hay nada nuevo, el período queda revisado y lo que llegue después va en el resumen siguiente (antes,
 //     una edición de las 15:00 salía en un «resumen» a las 15:00, y la semanal, el martes si el lunes no hubo nada).
-//   - Envío parcial (bandeja de salida): cada correo lleva un id (vía, destinatario y edición). Si Gmail manda unos y
+//   - Envío parcial (bandeja de salida): cada correo lleva un id (vía, destinatario y fecha de la edición). Si Gmail manda unos y
 //     falla otros, «Guardar estado» anota los que salieron (``outbox``) sin mover los punteros, y la hora siguiente
 //     solo se reintentan los que faltan; tras MAX_TRIES revisiones fallidas, el correo se da por perdido (``dead``) y
 //     los punteros avanzan, para que un destinatario que no acepta correos no detenga a los demás.
 //   - Numeración reiniciada (la actualización no pudo leer el boletín anterior y volvió a la N° 1): una edición con
 //     número menor o igual al último enviado pero de fecha posterior (``editionAt``) es de una serie nueva y se
-//     manda completa, en vez de darla por enviada.
+//     manda completa, en vez de darla por enviada. Si el sitio volvió a una publicación anterior y siguió desde ahí
+//     (docs/operaciones.md, «Volver a una publicación anterior»), los números también retroceden, pero ``recent`` todavía
+//     trae ediciones ya enviadas: se sigue desde la última de ellas, sin mandar el boletín completo a todos. Por eso la
+//     bienvenida de cada suscripción se guarda con la fecha de su edición: con el número, quien se suscribió en la
+//     publicación retirada se quedaba sin el aviso rojo de la edición nueva que repite ese número.
+//   - Corrección (``corrections``, python/enso/correcciones.py): un aviso que ya se mandó estaba mal. Un correo propio, una
+//     vez, a quien recibió una edición equivocada, con cualquier frecuencia y a cualquier hora. Una por aviso, con una fila por
+//     departamento: si después cambia una fila, se le escribe otra vez solo a quien sigue ese departamento.
 
 /** Direcciones de una lista separada por comas, punto y coma o espacios, sin repetidas (en minúsculas). */
 function parseRecipients(text) {
@@ -46,16 +53,43 @@ function limaClock(now) {
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/** Los cambios de las ediciones posteriores a ``lastEdition``, de la más vieja a la más nueva. */
+/**
+ * Por dónde va una vía: {last, restarted}. ``ed`` y ``at``: la última edición que mandó y su fecha. Si los números no
+ * crecieron desde entonces, o la numeración volvió a empezar (0: el boletín completo), o el sitio volvió a una publicación
+ * anterior: ahí ``recent`` trae ediciones de fecha ya enviada, y se sigue desde la última de ellas.
+ */
+function pointer(doc, ed, at) {
+  const n = Number(ed) || 0, sentAt = Date.parse(at || '');
+  const rows = editionRows(doc);
+  const old = rows.filter((r) => Date.parse(r.at) <= sentAt);
+  const renumbered = rows.some((r) => Number(r.edition) <= n && Date.parse(r.at) > sentAt);
+  if (!renumbered) return { last: n, restarted: false };
+  return { last: Math.max(0, ...old.map((r) => Number(r.edition) || 0)), restarted: !old.length };
+}
+
+const editionRows = (doc) => [...(Array.isArray(doc.recent) ? doc.recent : []), { edition: doc.edition, at: doc.editionAt }];
+
+/** {suscripción: fecha de la edición de su bienvenida, en milisegundos}. Hasta el 25 de diciembre de 2026 se guardaba el
+ * número: se busca su fecha y, si el sitio volvió a una publicación anterior, no puede ser posterior a la última que sigue
+ * valiendo (``last``). Una que ya no está en ``recent`` cuenta como 0: todo es posterior, y es mejor repetir que callar. */
+function welcomeDates(doc, st, last) {
+  const at = new Map(editionRows(doc).map((r) => [Number(r.edition), Date.parse(r.at)]));
+  const cap = last < Number(st.lastEdition) ? last : Infinity;
+  const date = (v) => (typeof v === 'number' ? at.get(Math.min(v, cap)) : Date.parse(v)) || 0;
+  return Object.fromEntries(Object.entries(st.welcomed || {}).map(([k, v]) => [k, date(v)]));
+}
+
+/** Los cambios de las ediciones posteriores a ``lastEdition``, de la más vieja a la más nueva. Los marcados «correccion» no
+ * van en estos correos: la corrección tiene el suyo, y lo que estaba mal no se anuncia como nuevo a quien no lo recibió. */
 function pendingChanges(doc, lastEdition) {
-  const names = Object.fromEntries((Array.isArray(doc.segments) ? doc.segments : []).map((s) => [s.code, s.name]));
+  const segments = Object.fromEntries((Array.isArray(doc.segments) ? doc.segments : []).map((s) => [s.code, s]));
   const recent = Array.isArray(doc.recent) ? doc.recent : [];
   const eds = recent.filter((r) => Number(r.edition) > lastEdition).sort((a, b) => a.edition - b.edition);
   // Si n8n estuvo apagado más de lo que guarda ``recent``, se avisa: faltan ediciones de por medio.
   const gap = eds.length && lastEdition > 0 && Number(eds[0].edition) > lastEdition + 1;
   const changes = [];
-  for (const r of eds) for (const c of r.changes || []) changes.push({ ...c, edition: r.edition });
-  return { editions: eds.map((r) => r.edition), changes: consolidate(changes, names), gap };
+  for (const r of eds) for (const c of r.changes || []) if (c.tier !== 'correccion') changes.push({ ...c, edition: r.edition, at: r.at });
+  return { editions: eds.map((r) => r.edition), changes: consolidate(changes, segments), gap };
 }
 
 /** Junta dos frases del motivo, sin espacio de más si una falta. */
@@ -63,13 +97,52 @@ const addReason = (r, t) => (t ? (r ? `${r} ${t}` : t) : r);
 
 const LEVEL_WORD = { 3: 'rojo', 2: 'naranja', 1: 'amarillo', 0: 'sin nivel', '-1': 'sin avisos' };
 
+/** « Sin confirmar: el nivel rojo de Tumbes…», de un cambio con una corrección en duda (python/enso/correcciones.py). */
+const doubtMark = (c) => c.doubt || '';
+
+/** El nivel más alto que le dan a un departamento las frases de avisos que van en el correo (``groups``: las de cada aviso). La de uno
+ * cancelado no trae nivel. */
+function announcedIn(groups, dep) {
+  const here = groups.map((g) => g[g.length - 1]).filter((c) => (c.deps || []).includes(dep));
+  return Math.max(-1, ...here.map((c) => Number(c.depRanks?.[dep] ?? c.rank ?? 0)));
+}
+
+/** De qué nivel parte un departamento que ahora está en ``to``: el de antes de sus frases ``g`` o, si el correo anuncia un aviso
+ * más alto que ya terminó allí, ese. Sin esto, el correo decía «nuevo aviso rojo en Tumbes» y callaba que ya había bajado. */
+function startsFrom(g, to, announced) {
+  const first = Number(g[0].from);
+  const fell = Math.max(first, ...g.filter((c) => c.rule === 'departamento-baja').map((c) => Number(c.from)));
+  return fell > to && announced >= fell ? fell : first;
+}
+
+/** «Tumbes baja de rojo a amarillo.», con la duda que llevaba la última frase. */
+function netSentence(last, name, from, to) {
+  const up = to > from;
+  return { ...last, from, rank: to, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen',
+    text: `${name || String(last.text).split(' ')[0]} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}.${doubtMark(last)}` };
+}
+
+/**
+ * El cambio neto de un departamento entre dos correos, o null si no hay nada que contar. ``segment``: cómo está ahora, que puede no ser
+ * lo que dice su última frase. Si un aviso nuevo lo volvió a subir, lo cuenta la línea del aviso, y «baja de rojo a amarillo» sería
+ * falso con el departamento otra vez en rojo; si lo que lo subió fue un error nuestro, la baja está en la corrección.
+ */
+function netChange(g, segment, announced) {
+  const last = g[g.length - 1];
+  const to = Number(segment?.rank ?? last.rank);
+  const from = startsFrom(g, to, announced);
+  if (from === to || to > Math.max(from, Number(last.rank))) return null;
+  const asWritten = to === Number(last.rank) && (last.ahead || g.length === 1);
+  return asWritten ? last : netSentence(last, segment?.name, from, to);
+}
+
 /**
  * Los cambios de varias ediciones, sin lo que se repite ni lo que se deshizo antes de mandarlos: un departamento que
  * subió y volvió a su nivel, un aviso que salió y se canceló, el ENFEN que cambió y volvió, dos comunicados seguidos
  * (cuenta el último). Lo que queda dice el cambio neto desde el último correo. Los cambios de ediciones viejas, sin
  * ``key``/``from``, pasan como están (sin repetir el mismo texto).
  */
-function consolidate(changes, names = {}) {
+function consolidate(changes, segments = {}) {
   const groups = new Map();
   const order = [];
   changes.forEach((c, i) => {
@@ -82,18 +155,14 @@ function consolidate(changes, names = {}) {
     if (!groups.has(k)) { groups.set(k, []); order.push(k); }
     groups.get(k).push(c);
   });
+  const avisos = order.filter((k) => k.startsWith('aviso:')).map((k) => groups.get(k));
   const out = [];
   for (const k of order) {
     const g = groups.get(k);
     const last = g[g.length - 1];
     if (k.startsWith('dep:')) {
-      const from = Number(g[0].from);
-      const to = Number(last.rank);
-      if (from === to) continue; // subió y volvió (o al revés): nada que contar
-      if (g.length === 1) { out.push(last); continue; }
-      const up = to > from;
-      const name = names[last.dep] || String(last.text).split(' ')[0];
-      out.push({ ...last, from, rule: up ? 'departamento-sube' : 'departamento-baja', tier: up && to >= 2 ? 'inmediata' : 'resumen', text: `${name} ${up ? 'sube' : 'baja'} de ${LEVEL_WORD[from]} a ${LEVEL_WORD[to]}.` });
+      const net = netChange(g, segments[last.dep], announcedIn(avisos, last.dep));
+      if (net) out.push(net);
     } else if (k.startsWith('aviso:')) {
       if (g[0].rule === 'aviso-nuevo' && last.rule === 'aviso-cancelado') continue; // salió y se canceló entre dos correos
       out.push(g[0].rule === 'aviso-nuevo' && last.rule !== 'aviso-nuevo' ? { ...last, tier: g.some((c) => c.tier === 'inmediata') && last.rule !== 'aviso-cancelado' ? 'inmediata' : last.tier } : last);
@@ -272,10 +341,126 @@ function personalize(html, text, sub, names) {
   return { html: h, text: `${text}\n\n—\n${why}\nPreferencias: ${sub.preferencias}\nDarse de baja: ${sub.baja}` };
 }
 
+// ------------------------------------------------------------------ correcciones de un aviso ya mandado
+const LANE = { diario: 'dailyEditionAt', semanal: 'weeklyEditionAt' };
+/** De qué habla el asunto cuando la tabla trae de todo: primero un error, después una duda, después una confirmación. */
+const ROW_KINDS = ['error', 'duda', 'bien'];
+
+const isCorrection = (x) => Boolean(x) && Boolean(x.id) && Boolean(x.key) && Boolean(x.heads) && Array.isArray(x.rows) && Array.isArray(x.paragraphs);
+/** Lo que se anota como tratado de una corrección: cada departamento con lo que se dijo de él. Si otra corrección del mismo aviso
+ * repite un departamento igual, a quien solo sigue ese no se le escribe de nuevo. */
+const rowRef = (x, r) => `${x.key}|${r.ref}`;
+
+/** El aviso y el departamento de una anotación, sin lo que se dijo de él. */
+const placeOf = (ref) => String(ref).slice(0, String(ref).lastIndexOf('|') + 3);
+const byPlace = (refs) => new Map(refs.map((ref) => [placeOf(ref), String(ref)]));
+
+const corrections = (doc) => (Array.isArray(doc.corrections) ? doc.corrections : []).filter(isCorrection);
+const treated = (st) => (Array.isArray(st.corrections) ? st.corrections : []);
+
+/** El id del correo lleva los departamentos que cuenta. Así se sabe qué fue lo último que se le contó a ``key`` de cada uno, aunque
+ * la revisión no terminara porque falló el correo de otra persona. Después de esa, vale lo que ya trató el flujo. */
+const correctionId = (key, x, rows) => `correccion:${key}:${rows.map((r) => rowRef(x, r)).join(',')}`;
+function untold(st, key) {
+  const start = `correccion:${key}:`;
+  const partial = outboxOf(st).sent.map(String).filter((id) => id.startsWith(start)).flatMap((id) => id.slice(start.length).split(','));
+  const last = byPlace([...treated(st), ...partial]);
+  return (x) => x.rows.filter((r) => last.get(placeOf(rowRef(x, r))) !== rowRef(x, r));
+}
+
+/** ¿Le llegó a ``key`` una edición de esas fechas en una revisión que no terminó? Los punteros no se movieron, porque falló el
+ * correo de otra persona, pero esta ya lo tiene. La fecha va al final del id de cada correo (``mailId``). ``st.partial``: los de
+ * revisiones que después terminaron sin mandar esa edición, porque ya estaba corregida. */
+function gotPartial(st, key, first, last) {
+  return [...outboxOf(st).sent, ...(Array.isArray(st.partial) ? st.partial : [])].map((id) => String(id).split(':'))
+    .some(([kind, who, at]) => kind !== 'correccion' && who === key && Number(at) >= first && Number(at) <= last);
+}
+/** Cierra la bandeja de una revisión que terminó y deja anotado quién ya recibió qué edición. */
+function closeOutbox(st, editionAt) {
+  const partial = keptPartial(st, Date.parse(editionAt) || 0);
+  delete st.outbox;
+  delete st.partial;
+  if (partial.length) st.partial = partial;
+}
+/** Los correos de ``st.partial`` más los de la bandeja que se cierra; dos semanas, lo que dura publicada una corrección. */
+function keptPartial(st, at) {
+  const kept = [...(Array.isArray(st.partial) ? st.partial : []), ...outboxOf(st).sent.filter((id) => !String(id).startsWith('correccion:'))];
+  return [...new Set(kept)].filter((id) => Number(String(id).split(':').pop()) > at - 14 * 24 * 3600e3).slice(-5000);
+}
+const mailId = (kind, key, doc) => `${kind}:${key}:${Date.parse(doc.editionAt || doc.cutoff)}`;
+
+/** ¿Esta suscripción recibió una edición equivocada en ese departamento? En su bienvenida (``since``, su fecha), o por su vía si
+ * ya estaba suscrita. A «importantes» solo le llegan los cambios importantes (``forSub``). Se comparan fechas: al volver a una publicación
+ * anterior, los números se repiten. */
+function gotWrong(r, sub, st, since) {
+  const [first, last] = r.sent.map((t) => Date.parse(t));
+  if (since >= first && since <= last) return true;
+  if (since === undefined || since > last) return gotPartial(st, sub.key, first, last);
+  if (sub.frecuencia === 'importantes' && !r.urgent) return false;
+  return Date.parse(st[LANE[sub.frecuencia] || 'lastEditionAt']) >= first || gotPartial(st, sub.key, first, last);
+}
+
+const placeList = (rows) => (rows.length < 3 ? rows.map((r) => r.name).join(' y ') : `${rows[0].name} y ${rows.length - 1} departamentos más`);
+/** El asunto, con lo que a esta persona le toca saber (``rows``). El del sitio lo arma igual python/enso/correcciones.py. */
+function correctionSubject(x, rows) {
+  const kind = ROW_KINDS.find((k) => rows.some((r) => r.kind === k));
+  return oneLine(`${x.heads[kind]} ${placeList(rows.filter((r) => r.kind === kind))}`);
+}
+
+/** El correo de una corrección para quien sigue ``deps`` (vacío: todos): primero lo que rige ahora en sus lugares, después la
+ * tabla entera, con los suyos primero. La tabla va entera para que ningún correo contradiga a otro. */
+function correctionMail(x, deps, news) {
+  const mine = (r) => !deps.length || deps.includes(r.dep);
+  const now = (Array.isArray(x.inForce) ? x.inForce : []).filter(mine).map((f) => oneLine(f.text));
+  const rows = [...x.rows.filter(mine), ...x.rows.filter((r) => !mine(r))].map((r) => oneLine(r.text));
+  const lead = now.length ? 'Avisos oficiales que rigen o se esperan ahora en esos lugares:' : 'El boletín no tiene ahora otro aviso oficial para esos lugares. Puede faltar alguno: mire la página de la institución y las del SENAMHI y el INDECI.';
+  const url = /^https:\/\/[^\s"<>]+$/.test(String(x.url || '')) ? String(x.url) : '';
+  const subject = correctionSubject(x, news);
+  const p = (t) => `<p style="margin:0 0 10px;font:15px/1.5 Arial,sans-serif;color:#1f1f1f">${t}</p>`;
+  const ul = (ts) => (ts.length ? `<ul style="margin:0 0 12px;padding-left:20px;font:15px/1.5 Arial,sans-serif;color:#1f1f1f">${ts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
+  const foot = 'Este correo no es una alerta oficial: los niveles son los de cada institución.';
+  const html = `<!doctype html><html lang="es"><body style="margin:0;padding:16px;background:#ffffff"><div style="max-width:600px;margin:0 auto">
+<h1 style="margin:0 0 12px;font:700 20px/1.3 Arial,sans-serif;color:#0b4f71">${esc(subject.replace(/^\[[^\]]*\] /, ''))}</h1>
+${p(`<strong>${esc(lead)}</strong>`)}${ul(now)}
+${p('<strong>Qué dijimos y qué decía el aviso:</strong>')}${ul(rows)}
+${x.paragraphs.map((t) => p(esc(oneLine(t)))).join('\n')}
+${url ? p(`<a href="${esc(url)}" style="color:#0b4f71">${esc(oneLine(x.linkText) || 'Página de la institución')}</a>`) : ''}
+${p(foot)}<!--baja--><!--/baja--></div></body></html>`;
+  const list = (ts) => ts.map((t) => `- ${t}`).join('\n');
+  const text = [lead, list(now), 'Qué dijimos y qué decía el aviso:', list(rows), ...x.paragraphs.map(oneLine), url, foot].filter(Boolean).join('\n\n');
+  return { subject, html, text };
+}
+
+/** Un correo por corrección nueva y por destinatario que recibió el error. ``since``: las fechas de bienvenida. */
+function correctionMessages(doc, st, since, { to, bcc, subs, names, from, headers }) {
+  const out = [];
+  const fixed = [...to, ...bcc].join(',');
+  for (const x of corrections(doc)) {
+    const forList = untold(st, fixed)(x).filter((r) => Date.parse(st.lastEditionAt) >= Date.parse(r.sent[0]) || gotPartial(st, fixed, ...r.sent.map((t) => Date.parse(t))));
+    if (to.length && forList.length) {
+      const m = { ...correctionMail(x, [], forList), to: to.join(','), bcc: bcc.join(','), headers };
+      out.push({ ...m, id: correctionId(fixed, x, forList), kind: 'Corrección', raw: mime({ from, ...m }) });
+    }
+    for (const s of subs) {
+      const news = untold(st, s.key)(x).filter((r) => (!s.deps.length || s.deps.includes(r.dep)) && gotWrong(r, s, st, since[s.key]));
+      if (!news.length) continue;
+      const mail = correctionMail(x, s.deps, news);
+      const m = { ...mail, ...personalize(mail.html, mail.text, s, names), to: s.email, headers: { ...headers, ...unsubscribe(s) } };
+      out.push({ ...m, id: correctionId(s.key, x, news), kind: 'Corrección', frecuencia: s.frecuencia, raw: mime({ from, ...m }, s.email) });
+    }
+  }
+  return out;
+}
+
+/** Baja en un clic (RFC 8058). */
+const unsubscribe = (sub) => ({ 'List-Unsubscribe': `<${sub.bajaPost}>, <${sub.baja}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+
 const FREQS = ['todo', 'importantes', 'diario', 'semanal'];
+/** «Al momento» prometía de más: el sitio se actualiza unas veces al día y este flujo lo mira cada hora. */
+const SOON = 'en la hora siguiente a cada actualización del sitio (normalmente dos o más al día; si una falla, tardan más)';
 const FREQ_TEXT = {
-  todo: 'los cambios importantes al momento y un resumen diario de los menores',
-  importantes: 'solo los cambios importantes, al momento',
+  todo: `los cambios importantes ${SOON}, y un resumen diario de los menores`,
+  importantes: `solo los cambios importantes, ${SOON}`,
   diario: 'un resumen al día con lo que cambió',
   semanal: 'un resumen a la semana, los lunes, con lo que cambió',
 };
@@ -300,11 +485,11 @@ function digestDue(clock, digestHour, doneDay) {
 }
 
 /** Bandeja de salida: quita de ``messages`` los que ya salieron en una revisión que no terminó (``outbox.sent``) y
- * dice cuántos, o '' si ninguno. */
+ * dice cuántos, o '' si ninguno. Las correcciones ya vienen sin lo que se contó (``untold``). */
 function dropSent(messages, outbox) {
   const already = new Set(outbox && Array.isArray(outbox.sent) ? outbox.sent : []);
   const before = messages.length;
-  for (let i = messages.length - 1; i >= 0; i--) if (already.has(messages[i].id)) messages.splice(i, 1);
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i].kind !== 'Corrección' && already.has(messages[i].id)) messages.splice(i, 1);
   const n = before - messages.length;
   if (!n) return '';
   return `${n} ${n === 1 ? 'correo ya había salido' : 'correos ya habían salido'} en la revisión anterior (no se repiten).`;
@@ -316,11 +501,11 @@ function dropSent(messages, outbox) {
  * /api/boletin/lista (o nada). Devuelve {send, reason, messages, ...}: un mensaje para la lista fija de «to»/«bcc» y uno
  * por suscriptor, cada uno con su «raw» para la API de Gmail.
  *
- * Vías: la bienvenida (el boletín completo a cada suscripción nueva); la principal (avisos importantes al momento y el
+ * Vías: la bienvenida (el boletín completo a cada suscripción nueva); la principal (avisos importantes en la revisión siguiente y el
  * resumen diario de los menores) para «to», «bcc» y las suscripciones «todo» e «importantes» (estas solo los
  * importantes); la diaria y la semanal (un correo al día o a la semana con todo lo que cambió) para las suscripciones
- * «diario» y «semanal», cada una con su propio puntero de edición. ``st.welcomed``: {suscripción: edición con la que
- * se le dio la bienvenida}; a cada suscripción solo le llegan los cambios de ediciones posteriores a esa.
+ * «diario» y «semanal», cada una con su propio puntero de edición. ``st.welcomed``: {suscripción: fecha de la edición con
+ * la que se le dio la bienvenida}; a cada suscripción solo le llegan los cambios de ediciones posteriores a esa.
  */
 function decide(doc, cfg, st, now, list = null) {
   if (!doc || doc.schema !== 'enso-boletin/1' || !Array.isArray(doc.segments) || !doc.email) {
@@ -335,9 +520,7 @@ function decide(doc, cfg, st, now, list = null) {
   const to = parseRecipients(cfg.to);
   const bcc = parseRecipients(cfg.bcc).filter((a) => !to.includes(a));
   const subs = cleanSubs(list).filter((s) => !to.includes(s.email) && !bcc.includes(s.email));
-  const restartedFor = (ed, at) => Number(ed) >= doc.edition && Date.parse(doc.editionAt) > Date.parse(at || '');
-  const restarted = restartedFor(st.lastEdition, st.lastEditionAt);
-  const last = restarted ? 0 : Number(st.lastEdition) || 0;
+  const { last, restarted } = pointer(doc, st.lastEdition, st.lastEditionAt);
   const clock = limaClock(now);
   const digestHour = Number.isFinite(Number(cfg.digest_hour)) && String(cfg.digest_hour) !== '' ? Number(cfg.digest_hour) : 7;
   const names = Object.fromEntries(doc.segments.map((s) => [s.code, s.name]));
@@ -351,21 +534,18 @@ function decide(doc, cfg, st, now, list = null) {
     if (intro) Object.assign(b, { html: withBlock(b.html, intro.html), text: `${intro.text}\n\n${b.text}` });
     const subject = subjectFor(doc, changes, first ? '' : prefix, first);
     const p = personalize(b.html, b.text, sub, names);
-    const headers = { ...listHeaders, 'List-Unsubscribe': `<${sub.bajaPost}>, <${sub.baja}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
-    messages.push({ id: `${kind}:${sub.key}:${doc.edition}`, to: sub.email, kind, frecuencia: sub.frecuencia, subject, html: p.html, headers, raw: mime({ from, to: sub.email, subject, html: p.html, text: p.text, headers }, sub.email) });
+    const headers = { ...listHeaders, ...unsubscribe(sub) };
+    messages.push({ id: mailId(kind, sub.key, doc), to: sub.email, kind, frecuencia: sub.frecuencia, subject, html: p.html, headers, raw: mime({ from, to: sub.email, subject, html: p.html, text: p.text, headers }, sub.email) });
   };
 
-  // Bienvenida: sin «welcomed» (estado de antes de esta vía) nadie recibió aún el boletín completo, así que todas son
-  // nuevas. Una numeración reiniciada deja sin sentido las ediciones guardadas: cuentan como 0.
-  const prevWelcomed = st.welcomed && typeof st.welcomed === 'object' ? st.welcomed : {};
-  const welcomed = {};
-  const fresh = [];
-  for (const s of subs) {
-    if (Object.prototype.hasOwnProperty.call(prevWelcomed, s.key)) {
-      const e = Number(prevWelcomed[s.key]) || 0;
-      welcomed[s.key] = e > doc.edition ? 0 : e;
-    } else { fresh.push(s); welcomed[s.key] = doc.edition; }
-  }
+  // Primero las correcciones: con los punteros de antes de esta revisión, que dicen quién recibió la edición equivocada.
+  const since = welcomeDates(doc, st, last);
+  messages.push(...correctionMessages(doc, st, since, { to, bcc, subs, names, from, headers: listHeaders }));
+  let reason = correctionReason(messages.length);
+
+  // Bienvenida: sin «welcomed» (estado de antes de esta vía) nadie recibió aún el boletín completo, así que todas son nuevas.
+  const fresh = subs.filter((s) => !Object.prototype.hasOwnProperty.call(since, s.key));
+  const welcomed = Object.fromEntries(subs.map((s) => [s.key, new Date(since[s.key] ?? Date.parse(doc.editionAt || doc.cutoff)).toISOString()]));
   for (const s of fresh) {
     const how = FREQ_TEXT[s.frecuencia];
     personal(s, '', [], false, true, 'Bienvenida', {
@@ -375,8 +555,11 @@ function decide(doc, cfg, st, now, list = null) {
   }
   const isFresh = new Set(fresh.map((s) => s.key));
   // Lo que le toca a una suscripción: sus departamentos y solo lo posterior a su bienvenida.
-  const forSub = (s, changes) => relevantChanges(changes, s.deps).filter((c) => !(Number(c.edition) <= welcomed[s.key]));
-  let reason = fresh.length ? `Bienvenida para ${fresh.length} ${fresh.length === 1 ? 'suscripción nueva' : 'suscripciones nuevas'}.` : '';
+  const forSub = (s, changes) => {
+    const mine = relevantChanges(changes, s.deps).filter((c) => !(Date.parse(c.at) <= since[s.key]));
+    return s.frecuencia === 'importantes' ? onlyImportant(mine) : mine;
+  };
+  reason = addReason(reason, fresh.length ? `Bienvenida para ${fresh.length} ${fresh.length === 1 ? 'suscripción nueva' : 'suscripciones nuevas'}.` : '');
 
   // Vía principal.
   let main = null;
@@ -400,8 +583,9 @@ function decide(doc, cfg, st, now, list = null) {
       const prefix = first ? '' : urgent ? '[Aviso] ' : '[Resumen] ';
       main = { editions, changes, gap, first, urgent, kind, prefix, subject: subjectFor(doc, changes, prefix, first) };
       Object.assign(main, body(doc, changes, gap, first, cfg.site));
-      if (to.length) {
-        messages.push({ id: `lista:${[...to, ...bcc].join(',')}:${doc.edition}`, to: to.join(','), bcc: bcc.join(','), kind: 'lista', subject: main.subject, html: main.html, headers: listHeaders, raw: mime({ from, to: to.join(','), bcc: bcc.join(','), subject: main.subject, html: main.html, text: main.text, headers: listHeaders }) });
+      // Sin nada que contar (lo que cambió se deshizo, o era solo una corrección), la lista fija no recibe un correo vacío.
+      if (to.length && hasNews(main)) {
+        messages.push({ id: mailId('lista', [...to, ...bcc].join(','), doc), to: to.join(','), bcc: bcc.join(','), kind: 'lista', subject: main.subject, html: main.html, headers: listHeaders, raw: mime({ from, to: to.join(','), bcc: bcc.join(','), subject: main.subject, html: main.html, text: main.text, headers: listHeaders }) });
       }
       for (const s of subs) {
         if (isFresh.has(s.key) || s.frecuencia === 'diario' || s.frecuencia === 'semanal' || (s.frecuencia === 'importantes' && !urgent)) continue;
@@ -416,8 +600,7 @@ function decide(doc, cfg, st, now, list = null) {
   // Vías diaria y semanal: a la hora del resumen, una vez por día o por semana, si hubo ediciones desde la última.
   const periodic = (freq, edKey, atKey, periodKey, period, prefix, kind) => {
     const list = subs.filter((s) => s.frecuencia === freq && !isFresh.has(s.key));
-    const restart = restartedFor(st[edKey], st[atKey]);
-    const ptr = restart ? 0 : Number(st[edKey]) || 0;
+    const ptr = pointer(doc, st[edKey], st[atKey]).last;
     if (!list.length || clock.hour < digestHour || st[periodKey] === period) return null;
     // A su hora y sin nada nuevo: el período queda revisado (se guarda sin mandar nada), y lo que llegue más tarde va
     // en el resumen siguiente, el de mañana o el del lunes que viene, no en uno a deshora.
@@ -435,7 +618,7 @@ function decide(doc, cfg, st, now, list = null) {
   };
   const daily = periodic('diario', 'dailyEdition', 'dailyEditionAt', 'dailyDay', clock.day, '[Resumen diario] ', 'Resumen diario');
   const weekly = periodic('semanal', 'weeklyEdition', 'weeklyEditionAt', 'weeklyWeek', clock.week, '[Resumen semanal] ', 'Resumen semanal');
-  const sentFlags = { mainSent: Boolean(main), dailySent: Boolean(daily), weeklySent: Boolean(weekly), digestChecked, welcomed: Array.isArray(list) ? welcomed : null, digestWeek: clock.week };
+  const sentFlags = { mainSent: Boolean(main), dailySent: Boolean(daily), weeklySent: Boolean(weekly), digestChecked, welcomed: Array.isArray(list) ? welcomed : null, digestWeek: clock.week, corrections: seenCorrections(doc, st) };
   reason = addReason(reason, dropSent(messages, st.outbox));
 
   if (!messages.length) {
@@ -453,6 +636,22 @@ function decide(doc, cfg, st, now, list = null) {
   };
 }
 
+/** Para «importantes»: los cambios importantes, y las bajas de los departamentos que ellos nombran. Sin la baja, un correo que se atrasó
+ * anuncia un rojo que ya terminó. Un cambio menor de otro lugar no va, aunque uno importante adelante el correo de todos. */
+function onlyImportant(changes) {
+  const named = new Set(changes.filter((c) => c.tier === 'inmediata').flatMap((c) => c.deps || []));
+  return changes.filter((c) => c.tier === 'inmediata' || (c.rule === 'departamento-baja' && named.has(c.dep)));
+}
+
+const correctionReason = (n) => (n ? `Corrección de un aviso ya mandado: ${n} ${n === 1 ? 'correo' : 'correos'}.` : '');
+const hasNews = ({ first, gap, changes }) => first || gap || changes.length > 0;
+
+/** Las correcciones tratadas, también si no le tocaban a nadie: quien se suscribe después no recibió el error. De cada aviso y
+ * departamento, solo lo último que se contó: si pasa de «sin confirmar» a «es correcto» y vuelve a la duda, hay que decirlo. */
+function seenCorrections(doc, st) {
+  return [...byPlace([...treated(st), ...corrections(doc).flatMap((x) => x.rows.map((r) => rowRef(x, r)))]).values()].slice(-500);
+}
+
 /** El estado que se guarda después de mandar los correos. */
 function nextState(st, sent) {
   const out = { ...(st || {}) };
@@ -463,10 +662,15 @@ function nextState(st, sent) {
   if (day) out.lastDigestDay = day;
   if (sent.dailySent) Object.assign(out, { dailyEdition: sent.edition, dailyEditionAt: sent.editionAt || null, dailyDay: sent.digestDay });
   if (sent.weeklySent) Object.assign(out, { weeklyEdition: sent.edition, weeklyEditionAt: sent.editionAt || null, weeklyWeek: sent.digestWeek });
-  // Las suscripciones de esta revisión, con la edición de su bienvenida (las bajas salen de aquí solas).
-  if (sent.welcomed && typeof sent.welcomed === 'object') out.welcomed = { ...sent.welcomed };
-  delete out.outbox;
+  Object.assign(out, checkedLists(sent));
+  closeOutbox(out, sent.editionAt);
   return out;
+}
+
+/** Las suscripciones de esta revisión, con la edición de su bienvenida (las bajas salen de aquí solas), y las correcciones ya
+ * tratadas. */
+function checkedLists({ welcomed, corrections }) {
+  return { ...(welcomed && typeof welcomed === 'object' ? { welcomed: { ...welcomed } } : {}), ...(Array.isArray(corrections) ? { corrections } : {}) };
 }
 
 /** El día del resumen después de esta revisión: el de hoy si se mandó el resumen o se revisó sin novedades; el de
@@ -485,6 +689,14 @@ function quietState(cfg, st, out, now) {
   return live && !out.send ? nextState(st, { ...out, at: now }) : {};
 }
 
+/** Escribe el estado nuevo en los datos estáticos del flujo, que no se pueden reemplazar por otro objeto: también borra lo que ya no
+ * está, como la bandeja de una revisión que terminó. ``{}``: no hay nada que anotar. */
+function store(st, next) {
+  if (!Object.keys(next).length) return;
+  for (const k of Object.keys(st)) if (!(k in next)) delete st[k];
+  Object.assign(st, next);
+}
+
 /** Revisiones seguidas en que puede fallar el mismo correo antes de darlo por perdido. */
 const MAX_TRIES = 3;
 /**
@@ -499,7 +711,7 @@ function settle(st, sent, results) {
   const failed = results.filter((r) => !r.ok);
   const tries = countTries(prev.tries, failed);
   if (failed.some((f) => tries[f.id] < MAX_TRIES)) {
-    const sentIds = [...new Set([...prev.sent, ...results.filter((r) => r.ok).map((r) => r.id)])].slice(-5000);
+    const sentIds = lastOfEach([...prev.sent, ...results.filter((r) => r.ok).map((r) => r.id)]).slice(-5000);
     return { state: { ...(st || {}), outbox: { sent: sentIds, tries } }, failed, gaveUp: [] };
   }
   const state = nextState(st, sent);
@@ -507,6 +719,9 @@ function settle(st, sent, results) {
   return { state, failed, gaveUp: failed };
 }
 
+/** Sin repetidos, y cada uno donde salió por última vez: una corrección, una duda y otra vez la corrección terminan en la corrección
+ * (``untold``). */
+const lastOfEach = (ids) => [...new Set([...ids].reverse())].reverse();
 /** La bandeja guardada, con sus dos partes siempre presentes. */
 function outboxOf(st) {
   const o = (st && st.outbox) || {};
@@ -528,4 +743,4 @@ function deadLetters(st, failed, at) {
 }
 
 // @export
-if (typeof module !== 'undefined') module.exports = { parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, body, subjectFor, relevantChanges, mime, encHeader, cleanSubs, decide, nextState, quietState, settle, MAX_TRIES };
+if (typeof module !== 'undefined') module.exports = { parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, body, subjectFor, relevantChanges, mime, encHeader, cleanSubs, decide, pointer, nextState, quietState, settle, store, MAX_TRIES };

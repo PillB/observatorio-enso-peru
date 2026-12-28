@@ -372,7 +372,7 @@ export function basinView(ctx) {
   for (const e of agg.values()) e.st = M.summarize(e.recs, ctx.years, D.nino, D.great, D.hom, Infinity);
   const value = (code) => (metric === 'anios' && !ctx.years.length ? null : basinValue(agg.get(code), metric, basinArea(B, code)));
   const vals = Object.keys(B.units).map(value).filter((v) => v !== null);
-  const scale = metric === 'anios' ? H.scaleFor('anios', vals, 'provincia') : H.scaleFor(metric === 'grandes' ? 'grandes' : 'registros', vals);
+  const scale = metric === 'anios' ? H.scaleFor('anios', vals, 'provincia', H.hasFilters(s)) : H.scaleFor(metric === 'grandes' ? 'grandes' : 'registros', vals);
   const fmt = metric === 'anios' ? (v) => (v === null ? 'N/D' : `${F.fmtNumber(v * 100, 0)} %`) : metric === 'densidad' ? (v) => F.fmtNumber(v, v < 10 ? 1 : 0) : n0;
   const sel = s.cuenca && B.units[s.cuenca] ? s.cuenca : '';
   const focus = s.foco ? focusRecords(recs, X, s.foco, R) : null;

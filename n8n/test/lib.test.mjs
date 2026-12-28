@@ -722,3 +722,21 @@ test('Fuentes: las URL que solo responden desde el Perú, que agotan la espera, 
   }
   assert.deepEqual(slow, [2, 2, 2, 2]);
 });
+
+test('la versión de un flujo cambia con sus nodos, y no con el registro, las credenciales ni la dirección del sitio', async () => {
+  const { sealed, VERSIONS } = await import('../build.mjs');
+  const registro = JSON.parse(readFileSync(new URL('../../registry/sources.json', import.meta.url), 'utf8'));
+  const flow = (reg, cred, site, extra = '') => sealed({ nodes: [{ name: 'Fuentes', parameters: { jsCode: `const E = ${JSON.stringify(reg)}; // enso-version-por-poner${extra}` }, credentials: { id: cred } }, { name: 'Configuración', site }], connections: {}, meta: { ensoVersion: 'enso-version-por-poner' } });
+  const base = flow(registro, 'a', 'https://enso-peru.pages.dev/');
+  assert.match(base.meta.ensoVersion, /^[0-9a-f]{10}$/);
+  assert.ok(base.nodes[0].parameters.jsCode.endsWith(base.meta.ensoVersion), 'el código lleva la misma versión');
+  assert.equal(flow(registro, 'b', 'https://enso-peru.pages.dev/').meta.ensoVersion, base.meta.ensoVersion);
+  assert.notEqual(flow(registro, 'a', 'https://enso-peru.pages.dev/', ' // otra').meta.ensoVersion, base.meta.ensoVersion);
+  // El registro de verdad queda fuera: sin él dentro del nodo, la misma versión.
+  assert.equal(sealed(JSON.parse(JSON.stringify(flow(registro, 'a', '')).split(JSON.stringify(JSON.stringify(registro)).slice(1, -1)).join('').split(base.meta.ensoVersion).join('enso-version-por-poner'))).meta.ensoVersion, base.meta.ensoVersion);
+  assert.equal(new Set(Object.values(VERSIONS)).size, 6);
+  // El del boletín la dice al leer la lista.
+  const boletin = JSON.parse(readFileSync(join(HERE, '..', 'dist', 'enso-n8n-boletin.json'), 'utf8'));
+  const leer = boletin.nodes.find((n) => n.name === 'Leer suscripciones').parameters;
+  assert.deepEqual([leer.sendHeaders, leer.headerParameters.parameters], [true, [{ name: 'X-Enso-Flow', value: VERSIONS['enso-n8n-boletin'] }]]);
+});

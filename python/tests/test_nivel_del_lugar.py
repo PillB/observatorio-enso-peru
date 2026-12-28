@@ -468,12 +468,13 @@ def test_what_follows_the_level_of_today_is_said():
 
 def test_a_red_that_is_coming_is_never_told_as_going_down_or_as_calm():
     """Sintético: el rojo de Lima, anunciado para el 25 y el 26, tiene hoy amarillo. Decía «baja de rojo a amarillo» la
-    víspera y el asunto del correo, «sin avisos rojos ni naranjas»."""
+    víspera y el asunto del correo, «sin avisos rojos ni naranjas». Tampoco «amarillo hoy»: la edición de las 23:37 se
+    lee en el resumen de las 07:00, con el rojo ya vigente."""
     red, yellow = {"3": ["150101"]}, {"1": ["150101"]}
     before = B.build(_feed([_made(901, "15", 3, 90, [_day(25, red)])]), None, None, CORTE - timedelta(hours=12))
     doc = B.build(_feed([_made(901, "15", 3, 90, [_day(24, yellow), _day(25, red)])]), None, None, CORTE, before)
     texts = " ".join(c["text"] for c in doc["changes"])
-    assert "Lima: amarillo hoy y rojo en los próximos días." in texts and "baja" not in texts
+    assert "Lima: amarillo hasta jue 24 dic, 23:59; en los días siguientes llega a rojo." in texts and "baja" not in texts and "hoy" not in texts
     assert "1 llega a rojo en los próximos días" in B.subject(doc) and "sin avisos" not in B.subject(doc)
     assert "Llega a rojo en los próximos días: Lima." in doc["summary"]
 
