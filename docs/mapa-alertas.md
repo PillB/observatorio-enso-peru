@@ -31,9 +31,10 @@ Para colorear se usa un orden común (`rank`): 1 el nivel más bajo de aviso (am
 
 **Vigencia** (`valid`): la que declara el aviso («del 22 al 24 de octubre», «VIGENCIA: 21-10-2026 (13:00 h)
 al 22-10-2026 (13:00 h)», «próximas 24 horas»). El navegador compara la hora actual con esa vigencia para
-decir si un aviso es próximo, está vigente o venció. Los estados actuales sin fin declarado (un río, un
-volcán, «en este momento») se consideran en curso por unas horas (`CURRENT_HOURS`) y luego recientes; no
-es una vigencia de la fuente y el sitio lo dibuja distinto.
+decir si un aviso es próximo, está vigente o venció. Los estados actuales sin fin declarado (un volcán,
+«en este momento») se consideran en curso por unas horas (`CURRENT_HOURS`) y luego recientes; no
+es una vigencia de la fuente y el sitio lo dibuja distinto. Un aviso de río rige mientras esté en la lista del
+SENAMHI, con una lectura de 24 horas o menos, y no por un plazo fijo: [la regla](niveles-de-aviso.md), en `enso/rios.py`.
 
 Cuando una capa se lee de GEOSINPAD porque el GeoServer del SENAMHI no respondió, el estado de la fuente guarda el
 error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo.

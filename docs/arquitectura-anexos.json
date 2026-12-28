@@ -5203,6 +5203,21 @@
      ]
     },
     {
+     "id": "rios",
+     "col": "c3",
+     "icon": "wave",
+     "group": "pipeline",
+     "name_es": "Hasta cuándo rige un aviso de río",
+     "name_en": "How long a river warning is in force",
+     "what_es": "Rige mientras esté en la lista del SENAMHI; una lectura vale 24 horas. Fuera de ella, hasta que lo reemplaza otro posterior de la misma estación o vence la vigencia que imprime el INDECI. El que terminó dice «Terminado» y por qué, y ya no pinta. Llega al distrito de la estación y a los que nombra el INDECI. Lo que lo repite va dentro de él.",
+     "what_en": "It is in force while it is in SENAMHI's list; one reading is good for 24 hours. Outside it, until a later one from the same gauge replaces it or the validity printed by INDECI runs out. One that ended says «Terminado» and why, and no longer paints. It reaches the gauge's district and those INDECI names. What repeats it goes inside it.",
+     "tech": [
+      "rios.py",
+      "junta_copias"
+     ],
+     "evidence": "python/enso/rios.py (Lecturas, rige, _fin, junta_copias, LECTURA_HORAS); python/enso/sourcefeed.py (alerts); docs/niveles-de-aviso.md; docs/rondas/2026-12-28-avisos-de-rios.md"
+    },
+    {
      "id": "feed",
      "col": "c4",
      "icon": "database",
@@ -5396,6 +5411,22 @@
      "label_en": "same-day layer"
     },
     {
+     "from": "capas",
+     "to": "rios",
+     "kind": "data",
+     "label_es": "avisos de ríos en la lista",
+     "label_en": "river warnings in the list",
+     "explain_es": "La capa trae una fila por estación. Si llega vacía se vuelve a pedir, hasta tres veces en un minuto.",
+     "explain_en": "The layer has one row per gauge. If it comes back empty it is requested again, up to three times in a minute."
+    },
+    {
+     "from": "pdf",
+     "to": "rios",
+     "kind": "data",
+     "label_es": "vigencia impresa y lugares",
+     "label_en": "printed validity and places"
+    },
+    {
      "from": "nivel",
      "to": "feed",
      "kind": "data",
@@ -5415,6 +5446,13 @@
      "kind": "data",
      "label_es": "zonas del boletín",
      "label_en": "bulletin zones"
+    },
+    {
+     "from": "rios",
+     "to": "feed",
+     "kind": "data",
+     "label_es": "en curso o terminado",
+     "label_en": "in force or ended"
     },
     {
      "from": "feed",
@@ -5492,6 +5530,12 @@
      "then_es": "Se lee la copia en GEOSINPAD (Feed.alt) y el estado guarda primaryError. GEOSINPAD solo responde desde el Perú; si las dos fallan, la fuente figura como no leída.",
      "if_en": "The primary debris-flow, river, rain or wildfire layer does not answer",
      "then_en": "The GEOSINPAD copy is read (Feed.alt) and the status keeps primaryError. GEOSINPAD only answers from Peru; if both fail, the source shows as unread."
+    },
+    {
+     "if_es": "La lista de ríos llega vacía, cortada o atrasada, o no llega",
+     "then_es": "No apaga ningún aviso: vale la última lista entera, hasta 24 horas después de leída. «Mi zona» y el Boletín dicen qué fuente falta y que puede faltar algún aviso.",
+     "if_en": "The river list comes empty, cut or late, or does not come",
+     "then_en": "It turns no warning off: the last complete list holds, up to 24 hours after it was read. «Mi zona» and the bulletin say which source is missing and that some warning may be missing."
     },
     {
      "if_es": "Un mensaje de Telegram sin número da dos candidatos o ninguno",
@@ -5840,6 +5884,12 @@
      "then_es": "El sitio pasa solo al momento siguiente, ya calculado con los mismos avisos. Un departamento cuyo aviso venció no pasa a verde: queda marcado como vencido hasta la edición siguiente.",
      "if_en": "A level changes between two updates (SENAMHI changes at midnight)",
      "then_en": "The site moves by itself to the next moment, already computed from the same warnings. A department whose warning expired does not turn green: it stays marked as expired until the next edition."
+    },
+    {
+     "if_es": "No se pudo leer una fuente de avisos",
+     "then_es": "El boletín y el correo dicen cuál y que puede faltar algún aviso. Un departamento cuyo aviso nadie volvió a leer no baja: dice que no se pudo confirmar si sigue.",
+     "if_en": "A source of warnings could not be read",
+     "then_en": "The bulletin and the email say which one and that some warning may be missing. A department whose warning nobody read again does not go down: it says it could not be confirmed whether it still holds."
     },
     {
      "if_es": "boletin.py falla en la corrida",
@@ -7091,14 +7141,30 @@
      "group": "site",
      "name_es": "La página que consulta",
      "name_en": "The page that polls",
-     "what_es": "Pide estado cada minuto, mientras alguien mira la pestaña, y ayer cada 30 minutos. Los datos viven solo en la memoria de la página: lo último válido sigue con su hora y lo interno se oculta al vencer la sesión, aunque no haya red. Un pedido sin respuesta se corta a los 20 segundos. «Modo sala», para un televisor, alterna las dos pantallas cada 30 segundos y dice qué quedó fuera.",
-     "what_en": "It requests estado every minute, while someone is looking at the tab, and ayer every 30 minutes. The data lives only in the page's memory: the last valid value stays with its time and the internal part is hidden when the session expires, even offline. A request without an answer is cut after 20 seconds. «Modo sala» (room mode), for a TV, alternates the two screens every 30 seconds and says what was left out.",
+     "what_es": "Pide estado cada minuto, mientras alguien mira la pestaña, y ayer cada 30 minutos. Los datos viven solo en la memoria de la página: lo último válido sigue con su hora y lo interno se oculta al vencer la sesión, aunque no haya red. Un pedido sin respuesta se corta a los 20 segundos. La cabecera nombra el aviso oficial más alto, si ninguna fila lo dice. «Modo sala», para un televisor, alterna «Cómo amaneció» y «Lo que viene» cada 30 segundos.",
+     "what_en": "It requests estado every minute, while someone is looking at the tab, and ayer every 30 minutes. The data lives only in the page's memory: the last valid value stays with its time and the internal part is hidden when the session expires, even offline. A request without an answer is cut after 20 seconds. The header names the highest official warning, if no row says it. «Modo sala» (room mode), for a TV, alternates «Cómo amaneció» and «Lo que viene» every 30 seconds.",
      "tech": [
       "consulta.js",
       "ayer.js",
       "sala.js"
      ],
-     "evidence": "public/assets/js/tablero/app.js; public/assets/js/tablero/consulta.js (CADA, caduca, aceptar); public/assets/js/tablero/ayer.js (CADA_AYER); public/assets/js/tablero/espera.js; public/assets/js/tablero/sala.js (CADA_PANTALLA, ENTRAN, otros)"
+     "evidence": "public/assets/js/tablero/app.js; public/assets/js/tablero/consulta.js (CADA, caduca, aceptar); public/assets/js/tablero/ayer.js (CADA_AYER); public/assets/js/tablero/espera.js; public/assets/js/tablero/sala.js (CADA_PANTALLA, ENTRAN, otros); public/assets/js/tablero/oficiales.js (enCabecera); public/assets/js/tablero/lecturas.js"
+    },
+    {
+     "id": "vista",
+     "col": "c4",
+     "icon": "filter",
+     "group": "site",
+     "name_es": "La vista de cada persona",
+     "name_en": "Each person's view",
+     "what_es": "«Personalizar» pliega, ordena y quita secciones y temas, solo en ese navegador: guarda identificadores, nunca cifras ni lugares. Lo rojo, lo naranja, un peligro sin dato, los muertos y el ENFEN no se quitan. Lo que sube de nivel vuelve solo, y al pie se lee qué está fuera. El titular, el papel y el Modo sala no la siguen.",
+     "what_en": "«Personalizar» folds, orders and removes sections and topics, only in that browser: it stores identifiers, never figures or places. Red, orange, a hazard with no data, deaths and ENFEN cannot be removed. What goes up a level comes back by itself, and the foot says what is out. The headline, the paper and the room mode do not follow it.",
+     "tech": [
+      "preferencias.js",
+      "disposicion.js",
+      "localStorage"
+     ],
+     "evidence": "public/assets/js/tablero/preferencias.js; public/assets/js/tablero/disposicion.js (FIJOS); public/assets/js/tablero/personalizar.js; docs/tablero/preferencias.md"
     },
     {
      "id": "amanecio",
@@ -7107,8 +7173,8 @@
      "group": "site",
      "name_es": "«Cómo amaneció»",
      "name_en": "«Cómo amaneció» (this morning)",
-     "what_es": "Afuera: diez temas con lo que dicen las instituciones y qué subió desde ayer. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra»: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
-     "what_en": "Outside: ten topics with what the institutions say and what went up since yesterday. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match): eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
+     "what_es": "Afuera: diez temas con lo que dicen las instituciones y qué subió desde ayer. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra», que empieza plegada: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
+     "what_en": "Outside: ten topics with what the institutions say and what went up since yesterday. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match), which starts folded: eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
      "tech": [
       "modelo1.js",
       "contraste.js",
@@ -7151,14 +7217,29 @@
      "evidence": "public/assets/js/tablero/pantalla3.js (BLOQUES, DECIDIR); public/assets/js/tablero/pantalla1.js (detalleDimension); public/assets/js/tablero/detalle.js; public/assets/js/tablero/mirar.js"
     },
     {
+     "id": "indicadores",
+     "col": "c4",
+     "icon": "chart",
+     "group": "site",
+     "name_es": "«Indicadores»",
+     "name_en": "«Indicadores» (everything that is read)",
+     "what_es": "Todo lo que se lee, como alerta, riesgo, desempeño o métrica; cada fila abre su ventana. Suma cuatro documentos públicos del sitio: avisos, boletín, series y Memoria. No calcula niveles. Piura y Lima van arriba, con el satélite y el radar en líneas aparte: la del radar dice que aún no hay predicción.",
+     "what_en": "Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar one says there is no forecast yet.",
+     "tech": [
+      "indicadores.js",
+      "lecturas.js"
+     ],
+     "evidence": "public/assets/js/tablero/indicadores.js; public/assets/js/tablero/indicadores-sitio.js; public/assets/js/tablero/ciudades.js; public/assets/js/tablero/lecturas.js (LECTURAS); public/assets/js/tablero/pantalla4.js; docs/rondas/2026-12-28-indicadores.md"
+    },
+    {
      "id": "papel",
      "col": "c4",
      "icon": "pdf",
      "group": "site",
      "name_es": "Imprimir",
      "name_en": "Printing",
-     "what_es": "Dos hojas A4 apaisadas, una por pantalla; desde «Detalle», solo ese detalle. Cada hoja lleva su frase, el día y la hora en que se imprimió, los avisos de falla y qué parte es de ejemplo, si la hay. Siempre con el tema claro.",
-     "what_en": "Two landscape A4 sheets, one per screen; from «Detalle», only that detail. Each sheet carries its headline, the day and time it was printed, the failure notices and which part is sample data, if any. Always in the light theme.",
+     "what_es": "Dos hojas A4 apaisadas, «Cómo amaneció» y «Lo que viene»; desde «Detalle» o «Indicadores», solo eso. Cada hoja lleva su frase, el día y la hora en que se imprimió, los avisos de falla y qué parte es de ejemplo, si la hay. Siempre con el tema claro.",
+     "what_en": "Two landscape A4 sheets, «Cómo amaneció» and «Lo que viene»; from «Detalle» or «Indicadores», only that. Each sheet carries its headline, the day and time it was printed, the failure notices and which part is sample data, if any. Always in the light theme.",
      "tech": [
       "tablero.css"
      ],
@@ -7312,6 +7393,15 @@
      "label_en": "external, internal and yesterday"
     },
     {
+     "from": "vista",
+     "to": "amanecio",
+     "kind": "control",
+     "label_es": "qué se ve y en qué orden",
+     "label_en": "what is shown and in what order",
+     "explain_es": "También en «Lo que viene», donde se pliegan y se ordenan las secciones.",
+     "explain_en": "Also in «Lo que viene», where sections are folded and ordered."
+    },
+    {
      "from": "app",
      "to": "viene",
      "kind": "data",
@@ -7324,6 +7414,15 @@
      "kind": "data",
      "label_es": "los mismos datos, abiertos",
      "label_en": "the same data, opened up"
+    },
+    {
+     "from": "app",
+     "to": "indicadores",
+     "kind": "data",
+     "label_es": "lo mismo y cuatro documentos del sitio",
+     "label_en": "the same and four of the site's documents",
+     "explain_es": "feed.json cada 10 minutos, boletin.json, dashboard.json y el resumen de la Memoria. Si uno no llega, sus filas dicen «Sin dato».",
+     "explain_en": "feed.json every 10 minutes, boletin.json, dashboard.json and the Memoria summary. If one does not arrive, its rows say «Sin dato» (no data)."
     },
     {
      "from": "app",
@@ -7378,6 +7477,12 @@
      "then_es": "Si en ese tema no queda otro nivel vigente, su fila dice «Atrasado», en qué nivel estaba, dónde y a qué hora. Si queda otro, la fila muestra ese, o «Incompleto» si es «Sin peligro», y nombra el aviso que falta o la estación que estaba en naranja o rojo; el último nivel queda en el detalle. Si lo que calló estaba peor que su fila e igual o peor que lo peor confirmado, el titular lo dice primero, hasta por tres días.",
      "if_en": "A source that gives a level stops arriving",
      "then_en": "If no other current level remains in that topic, its row says «Atrasado» (late), which level it was at, where and when. If another remains, the row shows that one, or «Incompleto» (incomplete) if it is «Sin peligro» (no danger), and names the missing warning or the station that was at orange or red; the last level stays in the detail. If what went silent was worse than its row and equal to or worse than the worst confirmed level, the headline says it first, for up to three days."
+    },
+    {
+     "if_es": "El documento de avisos del sitio no llega o es viejo",
+     "then_es": "La cabecera dice «Avisos oficiales: sin dato», nunca que no hay avisos.",
+     "if_en": "The site's warnings document does not arrive or is old",
+     "then_en": "The header says «Avisos oficiales: sin dato» (official warnings: no data), never that there are none."
     },
     {
      "if_es": "Se cae la red o vence la sesión",

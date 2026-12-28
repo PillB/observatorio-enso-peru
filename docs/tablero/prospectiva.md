@@ -49,6 +49,7 @@ de diciembre GitHub empezó esas corridas entre 3 y 7 horas tarde: ninguna de la
 | No llegó la corrida nueva del ECMWF | La anterior, rotulada, hasta 48 horas; después, sin proyección |
 | Falta un umbral, cambió la grilla o el índice | Esa corrida no se guarda; queda la anterior |
 | Una capa del SENAMHI llega vacía, sin un campo o con un nivel nuevo | Ese día falta y la ficha del modelo dice por qué. Nunca «sin peligro» |
+| A la corrida del SENAMHI le faltan días | Si lo que llegó no trae ningún nivel, «Sin dato: faltan días del modelo»: el día que falta puede ser el peor. Si trae alguno, va con «(modelo; faltan días)», y si la corrida es vieja, con «(modelo atrasado)» |
 | Dos capas traen la misma fecha | No se usa ninguna: no se sabe cuál vale |
 
 ## Archivo de corridas
