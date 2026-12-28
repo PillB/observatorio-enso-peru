@@ -346,7 +346,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
 | `public/assets/js/lib/dom.js`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/distritos/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py`, `python/tools/dengue_*.py` | DSV, DOM |
-| `python/enso/tablero/**/*`, `python/tools/deriva_tablero.py`, `public/assets/**/tablero/**/*`, `public/tablero/*`, `python/enso/tormentas/**/*`, `python/tools/tormentas_*.py`, `python/tools/tormentas_dias.json`, `python/tools/lugares_osm.py` | DOM, DSV |
+| `python/enso/tablero/**/*`, `python/enso/sinadef.py`, `python/tools/deriva_tablero.py`, `public/assets/**/tablero/**/*`, `public/tablero/*`, `python/enso/tormentas/**/*`, `python/tools/tormentas_*.py`, `python/tools/tormentas_dias.json`, `python/tools/lugares_osm.py` | DOM, DSV |
 | `python/enso/estaciones/**/*`, `python/tools/ajusta_estaciones.py`, `python/tools/prueba_estaciones.py`, `python/tools/backtest_rios.py`, `data/rios/*` | DOM, DSV |
 | `python/enso/estaciones/revisa.py`, `python/enso/estaciones/satelite.py`, `python/enso/estaciones/lluvia.py`, `python/enso/estaciones/registro.py`, `python/enso/estaciones/salida.py` | SEC |
 | `docs/estaciones/*` | ARC, SEC |
@@ -361,7 +361,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
-| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_senamhi.py` | SEC, ADV, PRL |
+| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_senamhi.py`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |

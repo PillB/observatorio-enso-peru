@@ -15,6 +15,9 @@ HORA = 7
 #: Si el robot no corrió entre las 07:00 y las 10:00, ese día no tiene corte: una foto de mediodía no es el amanecer.
 TOLERANCIA_HORAS = 3
 GUARDA_DIAS = 8
+#: Lo que no se compara con ayer: las muertes de los últimos días siempre están incompletas, y al cambiar de mes el mismo
+#: indicador pasa a hablar de otro.
+SIN_AYER = "defunciones-"
 
 
 def en_punto(ahora: datetime) -> datetime:
@@ -35,7 +38,8 @@ def congela(estado: dict, indicadores: list[dict], ahora: datetime) -> bool:
     cortes, dia = estado.setdefault("cortes", {}), dia_vigente(ahora)
     if dia in cortes or ahora - _amanecer(dia) >= timedelta(hours=TOLERANCIA_HORAS):
         return False
-    cortes[dia] = {i["id"]: [i["valor"], i["datosHasta"]] for i in indicadores if i["valor"] is not None}
+    cortes[dia] = {i["id"]: [i["valor"], i["datosHasta"]] for i in indicadores
+                   if i["valor"] is not None and not i["id"].startswith(SIN_AYER)}
     for viejo in sorted(cortes)[:-GUARDA_DIAS]:
         del cortes[viejo]
     return True
