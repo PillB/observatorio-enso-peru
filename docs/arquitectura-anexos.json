@@ -6511,8 +6511,8 @@
      "group": "site",
      "name_es": "/api/tablero/ingesta/*",
      "name_en": "/api/tablero/ingesta/*",
-     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma, es de otro modo (demo o real) o no es más nuevo. Guarda 7 días completos y, de antes, un documento por día. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
-     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape, in another mode (demo or real) or not newer. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept.",
+     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma o no es más nuevo; en modo real, también lo que viene marcado como ejemplo. Guarda 7 días completos y, de antes, un documento por día. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
+     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept.",
      "tech": [
       "Pages Functions",
       "D1 TABLERO_DB"
@@ -6951,14 +6951,14 @@
      "group": "site",
      "name_es": "Carga por área",
      "name_en": "Loading by area",
-     "what_es": "Una pestaña por cada tipo que la cuenta puede escribir. «Llenar las N que faltan» guarda lo mismo en las sedes que nunca reportaron; «Sin cambios desde la última carga» enseña cada valor antes de renovar su hora. El catálogo de sedes se pega desde Excel, hasta 500 filas, todo o nada. Un total de salud de 1 a 4 sale como «menos de 5».",
-     "what_en": "One tab per type the account may write. «Llenar las N que faltan» stores the same value for the sites that never reported; «Sin cambios desde la última carga» shows every value before renewing its time. The site catalogue is pasted from Excel, up to 500 rows, all or nothing. A health total of 1 to 4 leaves as «menos de 5» (fewer than 5).",
+     "what_es": "Una pestaña por cada tipo que la cuenta puede escribir. «Llenar las N que faltan» y «Llenar las N que vencieron» guardan lo mismo en varias sedes; «Sin cambios desde la última carga» enseña cada valor antes de renovar su hora. Un valor raro se señala antes de guardar. El catálogo de sedes se pega desde Excel, hasta 500 filas, todo o nada. Un total de salud de 1 a 4 sale como «menos de 5».",
+     "what_en": "One tab per type the account may write. «Llenar las N que faltan» and «Llenar las N que vencieron» store the same value for several sites; «Sin cambios desde la última carga» shows every value before renewing its time. An odd value is pointed out before saving. The site catalogue is pasted from Excel, up to 500 rows, all or nothing. A health total of 1 to 4 leaves as «menos de 5» (fewer than 5).",
      "tech": [
       "tablero-campos.js",
       "tablero-lista.js",
       "tablero-pegar.js"
      ],
-     "evidence": "public/admin/tablero.js (prepara, abre); public/admin/tablero-lista.js (barra, abreConfirmar); public/admin/tablero-pegar.js (MAX_FILAS, revisar); public/admin/tablero-campos.js (suprimir)"
+     "evidence": "public/admin/tablero.js (prepara, abre); public/admin/tablero-lista.js (barra, abreConfirmar); public/admin/tablero-pegar.js (MAX_FILAS, revisar); public/admin/tablero-envio.js; public/admin/tablero-campos.js (suprimir)"
     },
     {
      "id": "config",
@@ -6981,12 +6981,12 @@
      "group": "operations",
      "name_es": "Modo de ejemplo o real",
      "name_en": "Sample or real mode",
-     "what_es": "La variable TABLERO_MODO. En demo, todo código de sede empieza con DEMO-, la consola avisa y las pantallas dicen «Datos de ejemplo». Solo el valor real lo cambia, en Cloudflare y en GitHub: un registro o un documento del otro modo se rechaza. Las tormentas van siempre como reales.",
-     "what_en": "The TABLERO_MODO variable. In demo, every site code starts with DEMO-, the console warns and the screens say «Datos de ejemplo» (sample data). Only the value real changes it, on Cloudflare and on GitHub: a record or a document from the other mode is rejected. Storms always go as real.",
+     "what_es": "La variable TABLERO_MODO de Cloudflare. En demo, las áreas solo cargan sedes con código DEMO- y la consola avisa. Cada documento de un robot dice si es de ejemplo: en demo entran los dos; en real, uno de ejemplo se rechaza. Las pantallas nombran la parte inventada, que nunca cuenta entre los avisos de verdad.",
+     "what_en": "Cloudflare's TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. Each robot document says whether it is a sample: demo accepts both; real rejects a sample one. The screens name the invented part, which never counts among the real warnings.",
      "tech": [
       "TABLERO_MODO"
      ],
-     "evidence": "functions/_lib/tablero-base.js (modo, esDemo, demoDe); functions/_lib/tablero-registros.js (SEDE_DEMO, modoEquivocado); functions/_lib/tablero-ingesta.js (abrir); .github/workflows/tablero.yml"
+     "evidence": "functions/_lib/tablero-base.js (modo, esDemo, admiteEjemplo, ultimoDocumento); functions/_lib/tablero-registros.js (SEDE_DEMO, modoEquivocado); functions/_lib/tablero-ingesta.js (abrir); .github/workflows/tablero.yml"
     },
     {
      "id": "login",
@@ -6995,8 +6995,8 @@
      "group": "operations",
      "name_es": "Ingreso y sesión",
      "name_en": "Login and session",
-     "what_es": "POST login comprueba el hash y entrega una cookie __Host- de 12 horas; la base guarda solo el hash del token. Tras 8 fallos por usuario o 30 por conexión en 15 minutos responde 429. La auditoría anota ingresos, intentos, cambios y descargas; la IP se borra a los 30 días. «Salir» borra la sesión; la consola dice que cerró solo si el servidor lo confirma.",
-     "what_en": "POST login checks the hash and hands out a 12-hour __Host- cookie; the database keeps only the hash of the token. After 8 failures per user or 30 per connection in 15 minutes it answers 429. The audit log records logins, attempts, changes and downloads; the IP is deleted after 30 days. «Salir» (log out) deletes the session; the console says it closed only if the server confirms it.",
+     "what_es": "POST login comprueba el hash y entrega una cookie __Host- de 12 horas; la base guarda solo el hash del token. Tras 8 fallos por usuario o 30 por conexión en 15 minutos responde 429. La auditoría anota ingresos, intentos, cambios y descargas; la IP se borra a los 30 días. «Salir» borra la sesión; la consola y las pantallas dicen que cerró solo si el servidor lo confirma.",
+     "what_en": "POST login checks the hash and hands out a 12-hour __Host- cookie; the database keeps only the hash of the token. After 8 failures per user or 30 per connection in 15 minutes it answers 429. The audit log records logins, attempts, changes and downloads; the IP is deleted after 30 days. «Salir» (log out) deletes the session; the console and the screens say it closed only if the server confirms it.",
      "tech": [
       "sesion.js",
       "salida.js"
@@ -7004,7 +7004,7 @@
      "see": [
       "a7"
      ],
-     "evidence": "functions/_lib/sesion.js (SESSION_HOURS, LOGIN_MAX_USER, LOGIN_MAX_IP, IP_KEEP_DAYS, purgeStmts); functions/_lib/tablero.js (COOKIE); public/admin/salida.js; public/admin/tablero.js (salir)"
+     "evidence": "functions/_lib/sesion.js (SESSION_HOURS, LOGIN_MAX_USER, LOGIN_MAX_IP, IP_KEEP_DAYS, purgeStmts); functions/_lib/tablero.js (COOKIE); public/admin/salida.js; public/admin/tablero.js (salir); public/assets/js/tablero/salida.js"
     },
     {
      "id": "guardar",
@@ -7091,14 +7091,14 @@
      "group": "site",
      "name_es": "La página que consulta",
      "name_en": "The page that polls",
-     "what_es": "Pide estado cada minuto, mientras alguien mira la pestaña, y ayer cada 30 minutos. Los datos viven solo en la memoria de la página: lo último válido sigue con su hora y lo interno se oculta al vencer la sesión, aunque no haya red. «Modo sala» alterna las dos pantallas cada 30 segundos.",
-     "what_en": "It requests estado every minute, while someone is looking at the tab, and ayer every 30 minutes. The data lives only in the page's memory: the last valid value stays with its time and the internal part is hidden when the session expires, even offline. «Modo sala» alternates the two screens every 30 seconds.",
+     "what_es": "Pide estado cada minuto, mientras alguien mira la pestaña, y ayer cada 30 minutos. Los datos viven solo en la memoria de la página: lo último válido sigue con su hora y lo interno se oculta al vencer la sesión, aunque no haya red. Un pedido sin respuesta se corta a los 20 segundos. «Modo sala», para un televisor, alterna las dos pantallas cada 30 segundos y dice qué quedó fuera.",
+     "what_en": "It requests estado every minute, while someone is looking at the tab, and ayer every 30 minutes. The data lives only in the page's memory: the last valid value stays with its time and the internal part is hidden when the session expires, even offline. A request without an answer is cut after 20 seconds. «Modo sala» (room mode), for a TV, alternates the two screens every 30 seconds and says what was left out.",
      "tech": [
       "consulta.js",
       "ayer.js",
       "sala.js"
      ],
-     "evidence": "public/assets/js/tablero/app.js; public/assets/js/tablero/consulta.js (CADA, caduca, aceptar); public/assets/js/tablero/ayer.js (CADA_AYER); public/assets/js/tablero/sala.js (CADA_PANTALLA)"
+     "evidence": "public/assets/js/tablero/app.js; public/assets/js/tablero/consulta.js (CADA, caduca, aceptar); public/assets/js/tablero/ayer.js (CADA_AYER); public/assets/js/tablero/espera.js; public/assets/js/tablero/sala.js (CADA_PANTALLA, ENTRAN, otros)"
     },
     {
      "id": "amanecio",
@@ -7107,8 +7107,8 @@
      "group": "site",
      "name_es": "«Cómo amaneció»",
      "name_en": "«Cómo amaneció» (this morning)",
-     "what_es": "Afuera: diez temas con lo que dicen las instituciones. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra»: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
-     "what_en": "Outside: ten topics with what the institutions say. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match): eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
+     "what_es": "Afuera: diez temas con lo que dicen las instituciones y qué subió desde ayer. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra»: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
+     "what_en": "Outside: ten topics with what the institutions say and what went up since yesterday. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match): eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
      "tech": [
       "modelo1.js",
       "contraste.js",
@@ -7157,12 +7157,12 @@
      "group": "site",
      "name_es": "Imprimir",
      "name_en": "Printing",
-     "what_es": "Dos hojas A4 apaisadas, una por pantalla; desde «Detalle», solo ese detalle. Cada hoja lleva su frase, el día y la hora en que se imprimió, los avisos de falla y «DATOS DE EJEMPLO» si corresponde. Siempre con el tema claro.",
-     "what_en": "Two landscape A4 sheets, one per screen; from «Detalle», only that detail. Each sheet carries its headline, the day and time it was printed, the failure notices and «DATOS DE EJEMPLO» when it applies. Always in the light theme.",
+     "what_es": "Dos hojas A4 apaisadas, una por pantalla; desde «Detalle», solo ese detalle. Cada hoja lleva su frase, el día y la hora en que se imprimió, los avisos de falla y qué parte es de ejemplo, si la hay. Siempre con el tema claro.",
+     "what_en": "Two landscape A4 sheets, one per screen; from «Detalle», only that detail. Each sheet carries its headline, the day and time it was printed, the failure notices and which part is sample data, if any. Always in the light theme.",
      "tech": [
       "tablero.css"
      ],
-     "evidence": "public/assets/css/tablero.css:198-212; public/assets/js/tablero/app.js (paraPapel, alImprimir)"
+     "evidence": "public/assets/css/tablero.css (@media print); public/assets/js/tablero/app.js (paraPapel, alImprimir)"
     },
     {
      "id": "publico",
@@ -7215,8 +7215,8 @@
      "kind": "data",
      "label_es": "documento, token y sha256",
      "label_en": "document, token and sha256",
-     "explain_es": "Un documento de otro modo o que no es más nuevo recibe 409; uno sin la forma mínima, 400.",
-     "explain_en": "A document from the other mode or not newer gets 409; one without the minimum shape, 400.",
+     "explain_es": "Un documento que no es más nuevo, o uno de ejemplo en modo real, recibe 409; uno sin la forma mínima, 400.",
+     "explain_en": "A document that is not newer, or a sample one in real mode, gets 409; one without the minimum shape, 400.",
      "when_es": "externo: 4 turnos por hora; prospectiva: 4 veces al día",
      "when_en": "external: 4 slots an hour; outlook: 4 times a day"
     },
@@ -7249,10 +7249,10 @@
      "from": "modo",
      "to": "ingesta",
      "kind": "control",
-     "label_es": "solo lo de ese modo",
-     "label_en": "only that mode's data",
-     "explain_es": "Al guardar un registro se comprueba lo mismo.",
-     "explain_en": "The same is checked when a record is saved."
+     "label_es": "si admite ejemplos",
+     "label_en": "whether samples are accepted",
+     "explain_es": "En modo real se rechaza un documento de ejemplo. Un registro de un área entra solo si es del modo vigente.",
+     "explain_en": "In real mode a sample document is rejected. An area's record is accepted only if it belongs to the current mode."
     },
     {
      "from": "login",
@@ -7381,21 +7381,21 @@
     },
     {
      "if_es": "Se cae la red o vence la sesión",
-     "then_es": "La pantalla dice qué falló y deja lo último con su hora; al vencer la sesión oculta lo interno. En la consola lo escrito sigue en la página; al volver a entrar con la misma cuenta hay que guardarlo de nuevo.",
+     "then_es": "La pantalla dice qué falló y deja lo último con su hora; al vencer la sesión oculta lo interno. En la consola lo escrito sigue en la página; al volver a entrar con la misma cuenta hay que guardarlo de nuevo. Si el dato ya había llegado, el servidor lo reconoce y no crea otra revisión.",
      "if_en": "The network drops or the session expires",
-     "then_en": "The screen says what failed and keeps the last values with their time; when the session expires it hides the internal part. In the console what was typed stays on the page; after logging in again with the same account it has to be saved again."
+     "then_en": "The screen says what failed and keeps the last values with their time; when the session expires it hides the internal part. In the console what was typed stays on the page; after logging in again with the same account it has to be saved again. If the value had already arrived, the server recognises it and creates no other revision."
     },
     {
-     "if_es": "El servidor no confirma la salida de la consola",
-     "then_es": "La consola vacía la página, avisa que la sesión puede seguir abierta y deja un botón para cerrarla otra vez; al recargar lo pide de nuevo. Las pantallas de /tablero/ no lo avisan.",
-     "if_en": "The server does not confirm the console logout",
-     "then_en": "The console empties the page, warns that the session may still be open and leaves a button to close it again; on reload it asks once more. The /tablero/ screens give no such warning."
+     "if_es": "El servidor no confirma la salida",
+     "then_es": "Lo interno se oculta en el acto y la página avisa que la sesión puede seguir abierta. La consola deja un botón para cerrarla otra vez; las pantallas insisten solas cada minuto. Al recargar, las dos piden el cierre de nuevo.",
+     "if_en": "The server does not confirm the logout",
+     "then_en": "The internal part is hidden at once and the page warns that the session may still be open. The console leaves a button to close it again; the screens retry on their own every minute. On reload, both ask for the logout again."
     },
     {
      "if_es": "Dos personas cambian el mismo registro",
-     "then_es": "La segunda recibe 409 y ve las dos versiones lado a lado; hasta que elige no se guarda nada.",
+     "then_es": "La segunda recibe 409 y ve los campos que no coinciden, con las dos versiones; hasta que elige no se guarda nada.",
      "if_en": "Two people change the same record",
-     "then_en": "The second gets 409 and sees both versions side by side; nothing is stored until they choose."
+     "then_en": "The second gets 409 and sees the fields that differ, with both versions; nothing is stored until they choose."
     },
     {
      "if_es": "Un robot manda un documento roto",

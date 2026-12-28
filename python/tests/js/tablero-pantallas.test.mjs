@@ -9,6 +9,7 @@ const { deAyer } = await import(new URL('ayer.js', JS));
 const { agencias, enSuZona, peligros } = await import(new URL('modelo3.js', JS));
 const { adentro, afuera, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
 const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { contrastar } = await import(new URL('contraste.js', JS));
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
@@ -25,7 +26,7 @@ const MIN = 60e3, H = 3600e3;
 /** Un consultor con reloj y servidor de mentira. ``avanza`` mueve el reloj minuto a minuto y dispara el turno. */
 function armado({ expira } = {}) {
   const s = { t: AHORA, visible: true, pedidos: [], turno: null, responde: () => bien() };
-  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; } };
+  const reloj = { setInterval: (f) => { s.turno = f; return 1; }, clearInterval: () => { s.turno = null; }, setTimeout() {}, clearTimeout() {} };
   const c = consultor({
     pide: async (etag) => { s.pedidos.push(etag); return s.responde(etag); },
     visible: () => s.visible, avisa: () => {}, expira, ahora: () => s.t, reloj,
@@ -417,10 +418,19 @@ test('una medida vence al terminar su día en Lima', () => {
   assert.deepEqual([con('2027-01-05T04:59:59Z'), con('2027-01-05T05:00:00Z')], [false, true]);
 });
 
-test('las señales sin modelo no llevan ningún porcentaje', () => {
-  const d = copia();
-  d.externo.indicadores.push({ ...structuredClone(PLANTILLA), id: 'embalse:X', dimension: 'agua', nombre: 'Llenado del embalse', unidad: '%', valor: 12.2 });
-  assert.doesNotMatch(JSON.stringify(senales(d, AHORA)), /%/);
+test('señales: el embalse más vacío, con su porcentaje; el de un modelo no se dice', () => {
+  const con = (clase, ...lista) => {
+    const d = { ...copia(), interno: null };
+    d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'prueba', clase });
+    d.externo.indicadores = lista.map(([id, nombre, lugar, valor, unidad = '%', rango = null]) => ({ ...structuredClone(PLANTILLA), id, fuente: 'prueba', dimension: 'agua', nombre, unidad, valor, nivel: rango === null ? null : { ...PLANTILLA.nivel, rango }, ambito: { nivel: 'punto', codigo: lugar, nombre: lugar } }));
+    return senales(d, AHORA).find((s) => s.titulo === 'Ambientales').texto;
+  };
+  const cortes = ['agua-cortes:PE', 'Cortes de agua en curso', 'Perú', 5, 'cortes'];
+  const lagunas = ['embalse:L', 'Llenado del embalse', 'Lagunas (Lima)', 50.1], poechos = ['embalse:P', 'Llenado del embalse', 'Poechos (Piura)', 12.22];
+  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12 %');
+  assert.equal(con('observado', cortes), 'Cortes de agua en curso: 5 cortes (Perú)');
+  assert.equal(con('observado', poechos, ['aviso-x:1', 'Aviso de agua', 'Tumbes', 2, 'nivel', 2]), 'Aviso de agua (Tumbes)');
+  assert.doesNotMatch(con('modelo', ['sequia:1', '% de sequía', 'Tumbes', 40]), /%|40/);
 });
 
 test('una corrida de hace dos días se dice vieja', () => {
@@ -436,15 +446,17 @@ test('sin proyección vigente no se inventa un próximo', () => {
 // --- Modo sala: 3.7.1 ----------------------------------------------------------------------------------------------
 
 test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el cambio', () => {
-  const doc = { querySelector: () => null, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
+  const doc = { querySelector: () => null, addEventListener() {}, documentElement: { classList: { toggle() {} } } }, loc = { hash: '#/' };
   let gira = null;
-  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {} } });
+  const s = sala({ redibuja() {}, expira: () => AHORA + 12 * H, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj: { setInterval: (f) => { gira = f; }, clearInterval() {}, setTimeout() {}, clearTimeout() {} } });
   s.cambia();
   gira();
   assert.equal(loc.hash, '#/viene');
   s.pausa();
   gira();
   assert.equal(loc.hash, '#/viene');
+  assert.match(s.avisos(AHORA)[0], /^En pausa desde las \d\d:\d\d: no cambia de pantalla/);
+  s.pausa();
   const minutos = Array.from({ length: 12 * 60 }, (_, m) => m).filter((m) => s.avisos(AHORA + m * MIN).length);
   assert.deepEqual([minutos[0], minutos.length], [12 * 60 - 15, 15]);
 });
@@ -788,4 +800,45 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   };
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
+});
+
+// --- Lo de afuera de verdad con lo interno de ejemplo ---------------------------------------------------------------
+
+/** Los tres documentos con lo de los robots de verdad y lo interno inventado, como está el sitio. */
+const mixtos = () => { const d = copia(); d.externo.demo = false; d.prospectiva.demo = false; return d; };
+const todoReal = () => { const d = mixtos(); d.interno.demo = false; return d; };
+
+test('un hecho inventado no entra entre los avisos de verdad, ni llena el hueco si no hay ninguno', () => {
+  const hecho = DOCS.interno.registros.find((r) => r.tipo === 'registro_externo');
+  const esta = (docs) => afuera(docs, AHORA).some((f) => f.lista.some((i) => i.id === hecho.id));
+  assert.deepEqual([mixtos(), { ...mixtos(), externo: null }, copia(), todoReal()].map(esta), [false, false, true, true]);
+});
+
+test('las agencias inventadas no ordenan los avisos ni las zonas, y su configuración no resalta lluvia', () => {
+  const orden = (d) => {
+    const provincia = (codigo) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${codigo}`, ambito: { nivel: 'provincia', codigo, nombre: codigo } });
+    d.externo.indicadores = [provincia('0401'), provincia('2001')]; // Piura (20) tiene agencias de ejemplo; Arequipa (04), no
+    return afuera(d, AHORA).find((f) => f.id === 'lluvia').lista.map((i) => i.ambito.codigo);
+  };
+  assert.deepEqual([orden(mixtos()), orden(todoReal())], [['0401', '2001'], ['2001', '0401']]);
+
+  const perdidas = (d) => zonas(d, AHORA).reduce((n, z) => n + z.perdida, 0);
+  assert.equal(perdidas(mixtos()), 0);
+  assert.ok(perdidas(todoReal()) > 0);
+
+  const resaltadas = (d) => {
+    d.interno.configuracion.reglas['P.accion'] = 0.0001;
+    return lluvia(d, AHORA).flatMap((z) => z.dias).filter((c) => c?.actua).length;
+  };
+  assert.ok(resaltadas(todoReal()) > resaltadas(mixtos()));
+});
+
+test('el titular cuenta lo que no cuadra entre dos datos de verdad, y no lo de agencias inventadas', () => {
+  const dice = (d) => titular(afuera(d, AHORA), contrastar(d, AHORA));
+  assert.doesNotMatch(dice(mixtos()), /cuadra|compar/);
+  assert.match(dice(todoReal()), /cuadra/);
+  const d = mixtos(), aviso = d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
+  assert.ok(contrastar(d, AHORA).noCuadran > 1, 'hay otras, con agencias inventadas');
+  assert.match(dice(d), /; un dato no cuadra$/);
 });

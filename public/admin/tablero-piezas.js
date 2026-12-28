@@ -27,6 +27,10 @@ function cabeceras(ruta, body) {
   return { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(cuenta && ruta !== 'login' && ruta !== 'me' ? { 'X-Tablero-Usuario': cuenta } : {}) };
 }
 
+const SIN_RED = 'Sin conexión. Revise la red y vuelva a intentar.';
+const SIN_RED_AL_GUARDAR = 'Sin conexión. Lo que escribió sigue aquí: vuelva a intentar.';
+const guarda = (ruta, body) => body !== undefined && /^(registros|config)/.test(ruta);
+
 /** La respuesta en JSON; si no es 2xx, un error con `status` y `data`. Sin red, `status` queda en 0. */
 export async function api(ruta, body, signal) {
   let r;
@@ -36,7 +40,7 @@ export async function api(ruta, body, signal) {
       headers: cabeceras(ruta, body), body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw Object.assign(new Error('Sin conexión. Lo que escribió sigue aquí: vuelva a intentar.'), { status: 0, data: {} });
+    throw Object.assign(new Error(guarda(ruta, body) ? SIN_RED_AL_GUARDAR : SIN_RED), { status: 0, data: {} });
   }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(data.error || `El servidor respondió ${r.status}. Vuelva a intentar.`), { status: data.otraCuenta ? 401 : r.status, data }); // con otra cuenta también hay que volver a entrar
@@ -51,18 +55,23 @@ const LIMA = 5 * 3600e3;
 export const ahoraZ = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 export const aLima = (utc) => new Date(Date.parse(utc) - LIMA).toISOString().slice(0, 16);
 export const aUtc = (local) => new Date(Date.parse(`${local}:00Z`) + LIMA).toISOString().replace(/\.\d{3}Z$/, 'Z');
-export const hoyLima = () => aLima(ahoraZ()).slice(0, 10);
+export const diaLima = (utc) => aLima(utc).slice(0, 10);
+export const hoyLima = () => diaLima(ahoraZ());
 
 const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
-export const diaTexto = (dia) => `${Number(dia.slice(8, 10))} ${MES[Number(dia.slice(5, 7)) - 1]}`;
+/** «22 dic», y con el año si no es el de `hoy`: un año mal elegido se tiene que notar. */
+export const diaTexto = (dia, hoy = hoyLima()) => `${Number(dia.slice(8, 10))} ${MES[Number(dia.slice(5, 7)) - 1]}${dia.slice(0, 4) === hoy.slice(0, 4) ? '' : ` ${dia.slice(0, 4)}`}`;
 
-/** «hoy 06:12», «ayer 18:40» o «22 dic 07:05». */
-export function cuando(utc) {
-  const l = aLima(utc), hoy = hoyLima();
-  const ayer = aLima(new Date(Date.now() - 24 * 3600e3).toISOString()).slice(0, 10);
-  const dia = l.slice(0, 10) === hoy ? 'hoy' : l.slice(0, 10) === ayer ? 'ayer' : diaTexto(l);
+/** «hoy 06:12», «ayer 18:40», «22 dic 07:05» o «22 dic 2025 07:05». */
+export function cuando(utc, ahora = ahoraZ()) {
+  const l = aLima(utc), hoy = diaLima(ahora);
+  const ayer = diaLima(new Date(Date.parse(ahora) - 24 * 3600e3).toISOString());
+  const dia = l.slice(0, 10) === hoy ? 'hoy' : l.slice(0, 10) === ayer ? 'ayer' : diaTexto(l, hoy);
   return `${dia} ${l.slice(11)}`;
 }
+
+/** Cuánto vale un dato: «12 horas», «48 horas», «30 días». */
+export const plazo = (horas) => (horas > 48 && horas % 24 === 0 ? `${horas / 24} días` : `${horas} horas`);
 
 // --- Números como los escribe la gente -------------------------------------------------------------------------------
 
@@ -90,7 +99,19 @@ export function numeroDe(texto, c = {}) {
 const conComa = (n) => String(n).replace('.', ',');
 const etiquetaDe = (c, v) => c.opciones.find((o) => o.id === v)?.etiqueta ?? String(v);
 
+let lugares = {};
+/** El nomenclátor (departments, provinces, districts), para decir el nombre de un distrito y no solo su código. */
+export const conoceLugares = (geo) => { lugares = geo; };
+/** Distrito, provincia y departamento de un UBIGEO; los que no se conocen no salen. */
+export const nombresDeUbigeo = (u) => [lugares.districts?.[u], lugares.provinces?.[u?.slice(0, 4)], lugares.departments?.[u?.slice(0, 2)]].filter(Boolean);
+
+function distrito(c, v) {
+  const n = nombresDeUbigeo(v);
+  return lugares.districts?.[v] ? `${v} ${n[0]}, ${n.at(-1)}` : v;
+}
+
 const MUESTRA = {
+  ubigeo: distrito,
   utc: (c, v) => cuando(v),
   dia: (c, v) => diaTexto(v),
   booleano: (c, v) => (v ? 'Sí' : 'No'),
@@ -107,4 +128,20 @@ export function mostrar(c, v, registro = {}) {
   if (v === null || v === undefined) return c.suprime && registro.suprimidos?.includes(c.id) ? 'menos de 5' : 'No se sabe';
   if (v === '') return '—';
   return MUESTRA[c.tipo] ? MUESTRA[c.tipo](c, v) : String(v);
+}
+
+// --- Tablas que en el teléfono se leen como bloques -------------------------------------------------------------------
+
+const PAPEL = { td: 'cell', th: 'rowheader' };
+
+/**
+ * Una tabla con `cabezas` y `filas` (cada una, sus celdas `td` o `th`). En una pantalla angosta tablero.css pone cada
+ * celda en su renglón, con el título de su columna delante. Los `role` van escritos porque, al dejar de dibujarse como
+ * tabla, algunos navegadores se los quitan.
+ */
+export function tabla(cabezas, filas) {
+  for (const f of filas) f.forEach((celda, i) => { celda.setAttribute('data-de', cabezas[i]); celda.setAttribute('role', PAPEL[celda.localName]); });
+  return h('table', { class: 'tc-tabla', role: 'table' },
+    h('thead', {}, h('tr', { role: 'row' }, cabezas.map((t) => (t ? h('th', { scope: 'col', role: 'columnheader' }, t) : h('td'))))),
+    h('tbody', {}, filas.map((f) => h('tr', { role: 'row' }, f))));
 }

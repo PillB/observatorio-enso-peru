@@ -222,21 +222,21 @@
   </g>
   <g class="ar-edge" id="a15-e-14" data-edge="14" data-from="contratos" data-to="ingesta" tabindex="0">
     <title>14. Each document&#x27;s contract → /api/tablero/ingesta/*: POST with the key and the SHA-256. External data and what is coming, each to its own route. It is not a signature: the key says who sends and the SHA-256 that it arrived whole. Without the TABLERO_INGESTA_TOKEN secret nothing is sent.</title>
-    <path class="ar-e ar-e-data" d="M1038 240 L1086 240 Q1092 240 1092 246 L1092 282 Q1092 288 1098 288 L1114 288" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1065" cy="240" r="9"/>
-    <text class="ar-t" x="1065" y="243.8" font-size="10.5" text-anchor="middle">14</text>
+    <path class="ar-e ar-e-data" d="M1038 240 L1086 240 Q1092 240 1092 246 L1092 294 Q1092 300 1098 300 L1114 300" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="270" r="9"/>
+    <text class="ar-t" x="1092" y="273.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
   <g class="ar-edge" id="a15-e-15" data-edge="15" data-from="ingesta" data-to="pantallas" tabindex="0">
     <title>15. /api/tablero/ingesta/* → Tablero screens: the latest document. The screen asks every minute, with the session open.</title>
-    <path class="ar-e ar-e-data" d="M1254 385.3 L1254 415.3" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1254" cy="400.3" r="9"/>
-    <text class="ar-t" x="1254" y="404.1" font-size="10.5" text-anchor="middle">15</text>
+    <path class="ar-e ar-e-data" d="M1254 400.4 L1254 430.4" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="415.4" r="9"/>
+    <text class="ar-t" x="1254" y="419.2" font-size="10.5" text-anchor="middle">15</text>
   </g>
   <g class="ar-edge" id="a15-e-16" data-edge="16" data-from="ingesta" data-to="vigila" tabindex="0">
     <title>16. /api/tablero/ingesta/* → Monitoring: hours without a new document. The count comes from /api/tablero/salud, which is public and gives no Tablero data.</title>
-    <path class="ar-e ar-e-control" d="M1394 288 L1410 288 Q1416 288 1416 294 L1416 726 Q1416 732 1410 732 L1394 732" stroke-dasharray="2 3" marker-end="url(#a15-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1416" cy="510" r="9"/>
-    <text class="ar-t" x="1416" y="513.8" font-size="10.5" text-anchor="middle">16</text>
+    <path class="ar-e ar-e-control" d="M1394 300 L1410 300 Q1416 300 1416 306 L1416 744 Q1416 750 1410 750 L1394 750" stroke-dasharray="2 3" marker-end="url(#a15-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1416" cy="525" r="9"/>
+    <text class="ar-t" x="1416" y="528.8" font-size="10.5" text-anchor="middle">16</text>
   </g>
   <g class="ar-edge" id="a15-e-17" data-edge="17" data-from="contratos" data-to="dengue-b" tabindex="0">
     <title>17. Each document&#x27;s contract → data-dengue branch: reading and lists that comply. If they do not comply, everything from that reading is undone.</title>
@@ -246,15 +246,15 @@
   </g>
   <g class="ar-edge" id="a15-e-18" data-edge="18" data-from="dengue-b" data-to="listas" tabindex="0">
     <title>18. data-dengue branch → Published dengue lists: lista.json and resumen.json. Both are copied or neither.</title>
-    <path class="ar-e ar-e-data" d="M1038 678 L1086 678 Q1092 678 1092 684 L1092 930 Q1092 936 1098 936 L1114 936" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1092" cy="807" r="9"/>
-    <text class="ar-t" x="1092" y="810.8" font-size="10.5" text-anchor="middle">18</text>
+    <path class="ar-e ar-e-data" d="M1038 678 L1086 678 Q1092 678 1092 684 L1092 942 Q1092 948 1098 948 L1114 948" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="813" r="9"/>
+    <text class="ar-t" x="1092" y="816.8" font-size="10.5" text-anchor="middle">18</text>
   </g>
   <g class="ar-edge" id="a15-e-19" data-edge="19" data-from="listas" data-to="pagina" tabindex="0">
     <title>19. Published dengue lists → Dengue by district, no account: lista.json. It reads it from the site, without going through the API. The map is requested separately: if it does not arrive, the table is shown anyway.</title>
-    <path class="ar-e ar-e-data" d="M1254 1007.3 L1254 1037.3" marker-end="url(#a15-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1254" cy="1022.3" r="9"/>
-    <text class="ar-t" x="1254" y="1026.1" font-size="10.5" text-anchor="middle">19</text>
+    <path class="ar-e ar-e-data" d="M1254 1022.5 L1254 1052.5" marker-end="url(#a15-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="1037.5" r="9"/>
+    <text class="ar-t" x="1254" y="1041.3" font-size="10.5" text-anchor="middle">19</text>
   </g>
   
   <!-- cajas -->
@@ -504,98 +504,99 @@
     <text class="ar-chip-t" x="869.2" y="703.5" font-size="10">den_aciertos.py</text>
   </g>
   <g class="ar-node-g" id="a15-n-ingesta" data-node="ingesta">
-    <title>/api/tablero/ingesta/*. Requires the robot&#x27;s key and the document&#x27;s SHA-256. Rejects anything over 1 MB, without the right shape, in another mode (demo or real) or not newer. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept. Technology: Pages Functions, D1 TABLERO_DB.</title>
-    <rect class="ar-node ar-g-site" x="1114" y="195" width="280" height="190.3" rx="8"/>
-    <rect class="ar-f-site" x="1114" y="203" width="4" height="174.3" rx="2"/>
+    <title>/api/tablero/ingesta/*. Requires the robot&#x27;s key and the document&#x27;s SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept. Technology: Pages Functions, D1 TABLERO_DB.</title>
+    <rect class="ar-node ar-g-site" x="1114" y="195" width="280" height="205.4" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="203" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1126" y="205" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-site" transform="translate(1129 208)"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></g>
     <text class="ar-t" x="1164" y="224.5" font-size="12.5">/api/tablero/ingesta/*</text>
     <text class="ar-s" x="1126" y="256.4" font-size="11">Requires the robot&#x27;s key and the document&#x27;s</text>
     <text class="ar-s" x="1126" y="271.6" font-size="11">SHA-256. Rejects anything over 1 MB, without</text>
-    <text class="ar-s" x="1126" y="286.8" font-size="11">the right shape, in another mode (demo or</text>
-    <text class="ar-s" x="1126" y="302" font-size="11">real) or not newer. It keeps 7 full days and,</text>
-    <text class="ar-s" x="1126" y="317.2" font-size="11">before that, one document a day. Storms</text>
-    <text class="ar-s" x="1126" y="332.3" font-size="11">come in with another key, and only their last</text>
-    <text class="ar-s" x="1126" y="347.5" font-size="11">calculation is kept.</text>
-    <rect class="ar-chip" x="1126" y="357.3" width="93.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="369.3" font-size="10">Pages Functions</text>
-    <rect class="ar-chip" x="1224.3" y="357.3" width="95.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1230.3" y="369.3" font-size="10">D1 TABLERO_DB</text>
+    <text class="ar-s" x="1126" y="286.8" font-size="11">the right shape or not newer; in real mode,</text>
+    <text class="ar-s" x="1126" y="302" font-size="11">also anything marked as sample data. It</text>
+    <text class="ar-s" x="1126" y="317.2" font-size="11">keeps 7 full days and, before that, one</text>
+    <text class="ar-s" x="1126" y="332.3" font-size="11">document a day. Storms come in with</text>
+    <text class="ar-s" x="1126" y="347.5" font-size="11">another key, and only their last calculation is</text>
+    <text class="ar-s" x="1126" y="362.7" font-size="11">kept.</text>
+    <rect class="ar-chip" x="1126" y="372.4" width="93.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="384.4" font-size="10">Pages Functions</text>
+    <rect class="ar-chip" x="1224.3" y="372.4" width="95.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1230.3" y="384.4" font-size="10">D1 TABLERO_DB</text>
     <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="202" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="214.5" font-size="10.5" text-anchor="middle">A16</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-pantallas" data-node="pantallas">
     <title>Tablero screens. “Afuera”, in “Cómo amaneció”, and “Lo que viene”. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time. Technology: /tablero/.</title>
-    <rect class="ar-node ar-g-site" x="1114" y="415.3" width="280" height="190.3" rx="8"/>
-    <rect class="ar-f-site" x="1114" y="423.3" width="4" height="174.3" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="1126" y="425.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(1129 428.3)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
-    <text class="ar-t" x="1164" y="444.8" font-size="12.5">Tablero screens</text>
-    <text class="ar-s" x="1126" y="476.7" font-size="11">“Afuera”, in “Cómo amaneció”, and “Lo</text>
-    <text class="ar-s" x="1126" y="491.9" font-size="11">que viene”. An account is needed. Each</text>
-    <text class="ar-s" x="1126" y="507.1" font-size="11">figure carries its time and source, and a gap</text>
-    <text class="ar-s" x="1126" y="522.2" font-size="11">says why it is missing. If a source that gives a</text>
-    <text class="ar-s" x="1126" y="537.4" font-size="11">level goes silent, it does not count as an</text>
-    <text class="ar-s" x="1126" y="552.6" font-size="11">improvement: its last level stays in the detail,</text>
-    <text class="ar-s" x="1126" y="567.8" font-size="11">with its time.</text>
-    <rect class="ar-chip" x="1126" y="577.5" width="54.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="589.5" font-size="10">/tablero/</text>
-    <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="422.3" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="434.8" font-size="10.5" text-anchor="middle">A16</text></a>
+    <rect class="ar-node ar-g-site" x="1114" y="430.4" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="438.4" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="440.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 443.4)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
+    <text class="ar-t" x="1164" y="459.9" font-size="12.5">Tablero screens</text>
+    <text class="ar-s" x="1126" y="491.9" font-size="11">“Afuera”, in “Cómo amaneció”, and “Lo</text>
+    <text class="ar-s" x="1126" y="507.1" font-size="11">que viene”. An account is needed. Each</text>
+    <text class="ar-s" x="1126" y="522.2" font-size="11">figure carries its time and source, and a gap</text>
+    <text class="ar-s" x="1126" y="537.4" font-size="11">says why it is missing. If a source that gives a</text>
+    <text class="ar-s" x="1126" y="552.6" font-size="11">level goes silent, it does not count as an</text>
+    <text class="ar-s" x="1126" y="567.8" font-size="11">improvement: its last level stays in the detail,</text>
+    <text class="ar-s" x="1126" y="582.9" font-size="11">with its time.</text>
+    <rect class="ar-chip" x="1126" y="592.7" width="54.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="604.7" font-size="10">/tablero/</text>
+    <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="437.4" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="449.9" font-size="10.5" text-anchor="middle">A16</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-vigila" data-node="vigila">
     <title>Monitoring. Opens an incident if the Tablero goes 3 hours without an external document, if 24 pass without a storm calculation after the first one, or if the dengue list comes from a cut over 7 days old or carries a warning that needs review. It closes it once fixed. Technology: tablero-vigila.cjs, dengue-vigila.cjs, watchdog.yml.</title>
-    <rect class="ar-node ar-g-operations" x="1114" y="635.5" width="280" height="197.1" rx="8"/>
-    <rect class="ar-f-operations" x="1114" y="643.5" width="4" height="181.1" rx="2"/>
-    <rect class="ar-tile ar-f-operations" x="1126" y="645.5" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-operations" transform="translate(1129 648.5)"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
-    <text class="ar-t" x="1164" y="665" font-size="12.5">Monitoring</text>
-    <text class="ar-s" x="1126" y="696.9" font-size="11">Opens an incident if the Tablero goes 3 hours</text>
-    <text class="ar-s" x="1126" y="712.1" font-size="11">without an external document, if 24 pass</text>
-    <text class="ar-s" x="1126" y="727.3" font-size="11">without a storm calculation after the first one,</text>
-    <text class="ar-s" x="1126" y="742.5" font-size="11">or if the dengue list comes from a cut over 7</text>
-    <text class="ar-s" x="1126" y="757.7" font-size="11">days old or carries a warning that needs</text>
-    <text class="ar-s" x="1126" y="772.8" font-size="11">review. It closes it once fixed.</text>
-    <rect class="ar-chip" x="1126" y="782.6" width="94.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="794.6" font-size="10">tablero-vigila.cjs</text>
-    <rect class="ar-chip" x="1225.6" y="782.6" width="96.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1231.6" y="794.6" font-size="10">dengue-vigila.cjs</text>
-    <rect class="ar-chip" x="1126" y="804.6" width="82.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="816.6" font-size="10">watchdog.yml</text>
-    <a class="ar-annex" href="a10-en.svg" data-annex="a10"><title>Annex A10: Monitoring, alerts and maintenance</title><rect class="ar-tag" x="1351.3" y="642.5" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="655" font-size="10.5" text-anchor="middle">A10</text></a>
+    <rect class="ar-node ar-g-operations" x="1114" y="650.7" width="280" height="197.1" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="658.7" width="4" height="181.1" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="1126" y="660.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(1129 663.7)"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+    <text class="ar-t" x="1164" y="680.2" font-size="12.5">Monitoring</text>
+    <text class="ar-s" x="1126" y="712.1" font-size="11">Opens an incident if the Tablero goes 3 hours</text>
+    <text class="ar-s" x="1126" y="727.3" font-size="11">without an external document, if 24 pass</text>
+    <text class="ar-s" x="1126" y="742.5" font-size="11">without a storm calculation after the first one,</text>
+    <text class="ar-s" x="1126" y="757.7" font-size="11">or if the dengue list comes from a cut over 7</text>
+    <text class="ar-s" x="1126" y="772.8" font-size="11">days old or carries a warning that needs</text>
+    <text class="ar-s" x="1126" y="788" font-size="11">review. It closes it once fixed.</text>
+    <rect class="ar-chip" x="1126" y="797.8" width="94.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="809.8" font-size="10">tablero-vigila.cjs</text>
+    <rect class="ar-chip" x="1225.6" y="797.8" width="96.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1231.6" y="809.8" font-size="10">dengue-vigila.cjs</text>
+    <rect class="ar-chip" x="1126" y="819.8" width="82.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="831.8" font-size="10">watchdog.yml</text>
+    <a class="ar-annex" href="a10-en.svg" data-annex="a10"><title>Annex A10: Monitoring, alerts and maintenance</title><rect class="ar-tag" x="1351.3" y="657.7" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="670.2" font-size="10.5" text-anchor="middle">A10</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-listas" data-node="listas">
     <title>Published dengue lists. Each publication copies lista.json and resumen.json to /tablero/dengue/, open to anyone. The list is for the page; the summary, for one line in “Lo que viene”. Technology: observatory.yml.</title>
-    <rect class="ar-node ar-g-publication" x="1114" y="862.6" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-publication" x="1114" y="870.6" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-publication" x="1126" y="872.6" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-publication" transform="translate(1129 875.6)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
-    <text class="ar-t" x="1164" y="892.1" font-size="12.5">Published dengue lists</text>
-    <text class="ar-s" x="1126" y="924" font-size="11">Each publication copies lista.json and</text>
-    <text class="ar-s" x="1126" y="939.2" font-size="11">resumen.json to /tablero/dengue/, open to</text>
-    <text class="ar-s" x="1126" y="954.4" font-size="11">anyone. The list is for the page; the summary,</text>
-    <text class="ar-s" x="1126" y="969.6" font-size="11">for one line in “Lo que viene”.</text>
-    <rect class="ar-chip" x="1126" y="979.3" width="93.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="991.3" font-size="10">observatory.yml</text>
-    <a class="ar-annex" href="a8-en.svg" data-annex="a8"><title>Annex A8: Publication, deployment and archive</title><rect class="ar-tag" x="1358.6" y="869.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1372.3" y="882.1" font-size="10.5" text-anchor="middle">A8</text></a>
+    <rect class="ar-node ar-g-publication" x="1114" y="877.8" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-publication" x="1114" y="885.8" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="1126" y="887.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(1129 890.8)"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></g>
+    <text class="ar-t" x="1164" y="907.3" font-size="12.5">Published dengue lists</text>
+    <text class="ar-s" x="1126" y="939.2" font-size="11">Each publication copies lista.json and</text>
+    <text class="ar-s" x="1126" y="954.4" font-size="11">resumen.json to /tablero/dengue/, open to</text>
+    <text class="ar-s" x="1126" y="969.6" font-size="11">anyone. The list is for the page; the summary,</text>
+    <text class="ar-s" x="1126" y="984.7" font-size="11">for one line in “Lo que viene”.</text>
+    <rect class="ar-chip" x="1126" y="994.5" width="93.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="1006.5" font-size="10">observatory.yml</text>
+    <a class="ar-annex" href="a8-en.svg" data-annex="a8"><title>Annex A8: Publication, deployment and archive</title><rect class="ar-tag" x="1358.6" y="884.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1372.3" y="897.3" font-size="10.5" text-anchor="middle">A8</text></a>
   </g>
   <g class="ar-node-g" id="a15-n-pagina" data-node="pagina">
     <title>Dengue by district, no account. Where more cases are expected, where an outbreak may start and how often the model is right, with a map and a table. It is our own forecast, not an official warning. In tests, an outbreak started in 14 of every 100 districts marked as a possible start. Technology: #/publico/dengue, dengue.js.</title>
-    <rect class="ar-node ar-g-site" x="1114" y="1037.3" width="280" height="175.1" rx="8"/>
-    <rect class="ar-f-site" x="1114" y="1045.3" width="4" height="159.1" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="1126" y="1047.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(1129 1050.3)"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></g>
-    <text class="ar-t" x="1164" y="1061.8" font-size="12.5">Dengue by district, no</text>
-    <text class="ar-t" x="1164" y="1078.1" font-size="12.5">account</text>
-    <text class="ar-s" x="1126" y="1098.8" font-size="11">Where more cases are expected, where an</text>
-    <text class="ar-s" x="1126" y="1113.9" font-size="11">outbreak may start and how often the model</text>
-    <text class="ar-s" x="1126" y="1129.1" font-size="11">is right, with a map and a table. It is our own</text>
-    <text class="ar-s" x="1126" y="1144.3" font-size="11">forecast, not an official warning. In tests, an</text>
-    <text class="ar-s" x="1126" y="1159.5" font-size="11">outbreak started in 14 of every 100 districts</text>
-    <text class="ar-s" x="1126" y="1174.7" font-size="11">marked as a possible start.</text>
-    <rect class="ar-chip" x="1126" y="1184.4" width="101" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="1196.4" font-size="10">#/publico/dengue</text>
-    <rect class="ar-chip" x="1232" y="1184.4" width="60.9" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1238" y="1196.4" font-size="10">dengue.js</text>
-    <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="1044.3" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1056.8" font-size="10.5" text-anchor="middle">A16</text></a>
+    <rect class="ar-node ar-g-site" x="1114" y="1052.5" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="1060.5" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="1062.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 1065.5)"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></g>
+    <text class="ar-t" x="1164" y="1077" font-size="12.5">Dengue by district, no</text>
+    <text class="ar-t" x="1164" y="1093.2" font-size="12.5">account</text>
+    <text class="ar-s" x="1126" y="1113.9" font-size="11">Where more cases are expected, where an</text>
+    <text class="ar-s" x="1126" y="1129.1" font-size="11">outbreak may start and how often the model</text>
+    <text class="ar-s" x="1126" y="1144.3" font-size="11">is right, with a map and a table. It is our own</text>
+    <text class="ar-s" x="1126" y="1159.5" font-size="11">forecast, not an official warning. In tests, an</text>
+    <text class="ar-s" x="1126" y="1174.7" font-size="11">outbreak started in 14 of every 100 districts</text>
+    <text class="ar-s" x="1126" y="1189.8" font-size="11">marked as a possible start.</text>
+    <rect class="ar-chip" x="1126" y="1199.6" width="101" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="1211.6" font-size="10">#/publico/dengue</text>
+    <rect class="ar-chip" x="1232" y="1199.6" width="60.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1238" y="1211.6" font-size="10">dengue.js</text>
+    <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="1059.5" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1072" font-size="10.5" text-anchor="middle">A16</text></a>
   </g>
   <line class="ar-rule" x1="20" y1="1303.6" x2="1420" y2="1303.6"/>
   <text class="ar-h" x="20" y="1333.6" font-size="15">Steps and connections: what travels along each line, when and why</text>
