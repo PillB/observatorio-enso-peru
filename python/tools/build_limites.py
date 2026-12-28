@@ -180,6 +180,7 @@ def _download_indeci(client: httpx.Client, keep: Path | None = None) -> dict[str
             url = _indeci_query(layer, field, offset)
             if robots.allowed(url) is not True:
                 raise SystemExit(f"El robots.txt de {httpx.URL(url).host} no permite (o no se sabe si permite) {url}")
+            robots.pace(url)
             r = client.get(url, timeout=300)
             page = r.raise_for_status().json()
             if keep:

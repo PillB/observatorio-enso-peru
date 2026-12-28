@@ -198,6 +198,17 @@ def baja_lepto(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     return _edicion(ctx, "leptospirosis", lee_lepto)
 
 
+def _otra_lepto(ctx: Contexto, edicion: dict) -> list[tuple[str, str]]:
+    """Si la página ya enlaza una edición más nueva que la bajada: sin mirar, ese atraso nuestro parecería del CDC."""
+    try:
+        _, anio, semana = _enlace(ctx, "leptospirosis")
+    except FuenteCaida as exc:
+        return [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
+    if (anio, semana) <= (edicion["anio"], edicion["semana"]):
+        return []
+    return [("tablero-edicion-pendiente", f"la edición de la SE {semana} de {anio} ya salió y se baja una vez al día")]
+
+
 def leptospirosis(ctx: Contexto) -> Lectura:
     edicion = ctx.estado.get("cdc-leptospirosis")
     if not edicion:
@@ -206,7 +217,7 @@ def leptospirosis(ctx: Contexto) -> Lectura:
     filas = [_personas(b.dato("leptospirosis-casos", f"Casos de leptospirosis de {b.periodo}, con los probables", "personas", edicion["casos"])),
              _personas(b.dato("leptospirosis-muertes", f"Muertes por leptospirosis de {b.periodo}", "personas", edicion["muertes"])),
              b.dato("leptospirosis-cambio", f"Casos de leptospirosis frente al mismo periodo de {edicion['anio'] - 1}", "%", edicion["cambio"])]
-    return Lectura(filas, b.hasta, None, b.atrasado)
+    return Lectura(filas, b.hasta, None, b.atrasado, _otra_lepto(ctx, edicion))
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(EDA, diarreas), (IRA, respiratorias), (LEPTO, leptospirosis)]

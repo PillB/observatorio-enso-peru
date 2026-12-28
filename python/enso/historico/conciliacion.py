@@ -20,14 +20,17 @@ una de estas rutas, que quedan en ``Conciliacion``:
   habitantes: se cuenta toda la población del distrito, que es lo más que pudo afectar.
 
 Las rutas se investigan fila por fila y están en ``data/historico/conciliaciones.yaml`` con su motivo y su evidencia
-(``apply``; los topes investigados, en ``cap``). Tres reglas se aplican solas a lo que queda, en este orden:
+(``apply``; los topes investigados, en ``cap``). Cuatro reglas se aplican solas a lo que queda, en este orden:
 
 - ``duplicates``: dos fichas de la misma fuente, día, distrito y peligro con las mismas cifras en todas las columnas
   de impacto, cuando eso no puede ser casualidad (la misma nota de prensa, o cifras que no se repiten por azar: tres
   columnas o más, 20 personas, 10 viviendas o 50 hectáreas). El SINPAD registró algunas emergencias dos veces con
   la misma evaluación (Colán, 20 de febrero de 2017: 2 147 afectados en las fichas 82062 y 83459) y DesInventar
-  repite el total de una nota en cada lugar que nombra. Se cuenta la primera (``duplicado``, ``ImpactoEnTotales =
-  no`` en las demás, que conservan sus cifras);
+  repite el total de una nota en cada lugar que nombra. En el SINPAD, que las vías falten en una no cuenta como
+  diferencia (``_same_figures``). Se cuenta la primera (``duplicado``, ``ImpactoEnTotales = no`` en las demás, que
+  conservan sus cifras);
+- ``provinces``: las cifras de un reporte del COEN de toda una provincia, en la ficha de un solo distrito
+  (``cifra-de-area``);
 - ``cap``: el tope en la población de las fichas que siguen pasándola;
 - ``overlaps``: fichas del mismo día, peligro y distrito que juntas pasan su población se solapan (dos evaluaciones
   de la misma emergencia): cuenta la mayor (``duplicado``).
@@ -43,7 +46,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Optional
+from typing import Iterator, Optional
 
 import yaml
 
@@ -348,8 +351,8 @@ def cap(records: list[dict], territory, path: Path = PATH, strict: bool = True, 
     return n
 
 
-def _signature(r: dict) -> tuple:
-    return tuple(_n(r.get(c)) for c in IMPACT_COLUMNS)
+def _signature(r: dict, roads: bool = True) -> tuple:
+    return tuple(_n(r.get(c)) for c in IMPACT_COLUMNS if roads or c != "KmVias")
 
 
 def _not_by_chance(r: dict, first: dict) -> bool:
@@ -378,27 +381,55 @@ def _count_once(r: dict, kept: dict, text: str) -> None:
                           "suma a los totales.")
 
 
+def _same_figures(records: list[dict]) -> Iterator[list[dict]]:
+    """Las fichas que suman, de la misma fuente, día, distrito y peligro y con las mismas cifras, de la primera registrada a la
+    última. En el SINPAD, que a una le falten las vías no la hace distinta: solo las trae el cuadro del COEN, no la
+    evaluación (Iray, 23 de enero de 2026: 192 afectados y 87 viviendas en las fichas 251197 y 251216). Esa va al final,
+    para que cuente la que trae las vías."""
+    groups: dict[tuple, dict[float, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for r in records:
+        if r.get("ImpactoEnTotales") != "no" and not r.get("Conciliacion") and any(_signature(r)):
+            key = (r["Origen"], r["Date"], r["Ubigeo"], r.get("DangerType"), _signature(r, roads=False))
+            groups[key][_n(r.get("KmVias"))].append(r)
+    for (origin, *_), by_roads in groups.items():
+        blank = by_roads.pop(0, []) if origin == "sinpad" and len(by_roads) > 1 else []
+        for rows in by_roads.values():
+            yield sorted(rows, key=_registered) + sorted(blank, key=_registered)
+            blank = []
+
+
 def duplicates(records: list[dict]) -> int:
     """``duplicado`` automático: las fichas con las mismas cifras que otra de la misma fuente, día, distrito y peligro
-    (``_not_by_chance``) no suman: se cuenta la primera que registró la fuente. Devuelve cuántas tocó."""
-    groups: dict[tuple, list[dict]] = defaultdict(list)
-    for r in records:
-        if r.get("ImpactoEnTotales") == "no" or r.get("Conciliacion"):
-            continue
-        sig = _signature(r)
-        if any(sig):
-            groups[(r["Origen"], r["Date"], r["Ubigeo"], r.get("DangerType"), sig)].append(r)
+    (``_not_by_chance``) no suman: se cuenta la primera de ``_same_figures``. Devuelve cuántas tocó."""
     n = 0
-    for rows in groups.values():
-        if len(rows) < 2:
-            continue
-        first, *rest = sorted(rows, key=_registered)
+    for first, *rest in _same_figures(records):
         for r in rest:
             if _not_by_chance(r, first):
                 same = "de la misma nota" if r.get("FuenteCita") == first.get("FuenteCita") else "de la misma fuente"
                 _count_once(r, first, f"las mismas cifras que la fila {first['Id']}, {same}, del mismo día, distrito "
                                       f"y peligro ({r.get('DangerType')}).")
                 n += 1
+    return n
+
+
+#: La cita de las cifras de una fila que salen de un reporte del COEN de toda una provincia.
+_PROVINCE_REPORT = re.compile(r"cifras de daños: COEN [^;]*\bEN LA PROVINCIA\b", re.I)
+
+
+def provinces(records: list[dict], territory) -> int:
+    """``cifra-de-area`` automática: el SINPAD registra en un solo distrito una emergencia de varios, y el reporte del COEN da
+    las cifras de toda la provincia (Quispicanchi, julio de 2025: 110 ha en la ficha de Quiquijana, 50 de ellas en
+    Cusipata). Se cuentan en la provincia y no en ese distrito. Devuelve cuántas tocó."""
+    n = 0
+    for r in records:
+        code, cols = r["Ubigeo"], [c for c in AREA_COLUMNS if r.get(c) not in (None, "")]
+        if len(code) < 6 or r.get("AreaCifras") or not cols or not _PROVINCE_REPORT.search(r.get("FuenteCita") or ""):
+            continue
+        r["AreaCifras"] = up = code[:4]
+        _mark(r, "cifra-de-area", f"el reporte del COEN da las cifras de {', '.join(IMPACT_LABELS[c] for c in cols)} de toda la "
+              f"provincia: se suman en {_place(territory, up)} y no en {_place(territory, code)}, donde el SINPAD registró la "
+              "emergencia.")
+        n += 1
     return n
 
 
@@ -536,8 +567,8 @@ def log(records: list[dict], territory, path: Path = PATH) -> list[list]:
 
 #: El motivo en ``conciliaciones.csv`` de las conciliaciones automáticas.
 AUTOMATIC = {
-    "cifra-de-area": "Automática: más hectáreas que la superficie del área; se cuentan en la menor área que la contiene "
-                     "y puede tenerlas",
+    "cifra-de-area": "Automática: el reporte del COEN da las cifras de toda la provincia, o hay más hectáreas que la "
+                     "superficie del área; se cuentan en la menor área que la contiene y puede tenerlas",
     "tope-poblacion": "Automática: ficha con más personas que habitantes en su área; se cuenta toda su población",
     "duplicado": "Automática: las mismas cifras que otra ficha del mismo día, distrito y peligro, o una ficha que con "
                  "otra del mismo día y peligro pasa la población del distrito; se cuenta una vez",

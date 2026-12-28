@@ -13,22 +13,49 @@ const CORTE_VIEJO = 3;
 /** Un plazo como se dice: «3 h», «36 h», «21 días». */
 export const plazo = (horas) => (horas <= 48 ? `${fmtNumber(horas)} h` : `${fmtNumber(Math.round(horas / 24))} días`);
 
+/** Con más horas que estas sin un documento nuevo, lo que falla es nuestro robot y no cada fuente. */
+const ROBOT_CALLADO = 3;
+
+const frase = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Por qué una fuente no está al día. La que venció con el tablero ya leído no trae motivo: se dice a la hora de mirar. */
+const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venció después de nuestra última lectura, ${cuando(externo.generadoEn, ahora)}` : frase(f.detalle ?? ''));
+
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
   const temas = new Map(DIMENSIONES);
   const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id).map((i) => temas.get(i.dimension)))];
   return externo.fuentes.filter((f) => f.clase !== 'manual').map((f) => ({ ...f, alDia: alDia(f, ahora), afecta: afecta(f.id) }))
+    .map((f) => ({ ...f, porque: f.alDia ? '' : porque(f, externo, ahora) }))
     .sort((a, b) => a.alDia - b.alDia);
+}
+
+/** Las que comparten institución, estado, fecha, plazo, tema y motivo van en una fila: cinco capas del mismo aviso son un solo
+ * atraso. Si una se queda atrás, tiene su propia fila. */
+export function agrupa(fuentes) {
+  const filas = new Map();
+  for (const f of fuentes) {
+    const clave = JSON.stringify([f.institucion, f.alDia, f.datosHasta, f.maxAtrasoHoras, f.afecta, f.porque]);
+    filas.set(clave, [...(filas.get(clave) ?? []), f]);
+  }
+  return [...filas.values()];
 }
 
 const tabla = (columnas, filas) => html`<table class="tb-tabla"><thead><tr>${columnas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${filas}</tbody></table>`;
 
-const filaFuente = (f, ahora) => html`<tr><td>${f.alDia ? chip('conteo', 'Al día') : f.datosHasta ? chip('atrasado', 'Atrasada') : chip('sin_dato', 'Sin dato')}</td><th scope="row">${enlace(f.url, f.institucion)}: ${f.producto}</th>
+const nombre = (g) => (g.length === 1 ? html`${enlace(g[0].url, g[0].institucion)}: ${g[0].producto}`
+  : html`${g[0].institucion}, ${g.length} fuentes: ${g.map((f, i) => html`${i ? '; ' : ''}${enlace(f.url, f.producto)}`)}`);
+
+const filaFuente = (g, ahora) => {
+  const [f] = g;
+  return html`<tr><td>${f.alDia ? chip('conteo', 'Al día') : f.datosHasta ? chip('atrasado', 'Atrasada') : chip('sin_dato', 'Sin dato')}</td><th scope="row">${nombre(g)}${f.porque ? html`<p class="tb-nota">${f.porque}.</p>` : ''}</th>
   <td>${hora(f.datosHasta, ahora)}</td><td>${plazo(f.maxAtrasoHoras)}</td><td>${f.afecta.join(', ') || '—'}</td></tr>`;
+};
 
 export function detalleFuentes(externo, ahora) {
   const mano = externo.fuentes.filter((f) => f.clase === 'manual').map((f) => f.institucion);
-  return html`<p>Corte de afuera: ${hora(externo.corte, ahora)}.</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], estadoFuentes(externo, ahora).map((f) => filaFuente(f, ahora)))}
+  const callado = horasDesde(externo.generadoEn, ahora) > ROBOT_CALLADO;
+  return html`<p>Corte de afuera: ${hora(externo.corte, ahora)}.${callado ? ' Desde entonces nuestro robot no trajo datos nuevos: puede haber algo más reciente en cada fuente.' : ''}</p>${tabla(['Estado', 'Fuente', 'Último dato', 'Vale por', 'Qué afecta'], agrupa(estadoFuentes(externo, ahora)).map((g) => filaFuente(g, ahora)))}
     ${mano.length ? html`<p class="tb-nota">Se anotan a mano y no cuentan aquí: ${mano.join('; ')}.</p>` : ''}`;
 }
 
