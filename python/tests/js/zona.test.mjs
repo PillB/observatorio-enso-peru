@@ -535,6 +535,10 @@ it('los datos de un aviso son los de la lista del SENAMHI, y nombra a quienes lo
   assert.deepEqual(sinFechas.valid, msg.valid);
   assert.deepEqual(mergeCopies([red])[0].alsoBy, ['INDECI']);
   assert.equal(mergeCopies([msg, { ...msg, title: 'otro' }])[0].title, msg.title); // entre iguales, el primero: el más nuevo
+  // Sin la lista, manda el nivel del mensaje del SENAMHI; si no trae ninguno, vale el que dice quien lo repite.
+  const aviso = { num: 537, year: 2026 }, rojo = { ...msg, aviso, institution: 'INDECI', severity: { rank: 3 } };
+  const nivel = (m) => [[m, rojo], [rojo, m]].map((l) => mergeCopies(l)[0].severity?.rank);
+  assert.deepEqual([nivel({ ...msg, aviso }), nivel({ ...msg, aviso, severity: null })], [[1, 1], [3, 3]]);
 });
 
 // «Inundacion fluvial» y «Desborde de rio» son los códigos del catálogo (esquema del tablero del equipo, sin tildes):

@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+import mi_zona_regla as regla
 import pytest
 
 pytestmark = pytest.mark.browser
@@ -873,10 +874,13 @@ def test_data_failure_shows_containment_text(site, page):
     page.wait_for_selector("text=Datos actuales en proceso de validación")
 
 
+@pytest.mark.nucleo
 def test_no_inline_scripts_and_strict_csp(site):
     _, root = site
     html = (root / "index.html").read_text(encoding="utf-8")
     assert "script-src 'self'" in html and "unsafe-eval" not in html
+    # «'unsafe-inline'» en script-src deja correr lo que traiga un titular; en style-src lo usan los gráficos.
+    assert "'unsafe-inline'" not in re.search(r"script-src([^;\"]*)", html)[1]
     assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), "no debe haber scripts en línea"
 
 
@@ -3500,37 +3504,14 @@ def _alerts_and_last(root):
     return alerts, (max(dated) if dated else None)
 
 
-def _map_districts(a):
-    """Los distritos de los mapas por zonas de un aviso (``detail.zones``). La estación de un río trae ahí nombres de
-    lugares, que no son mapas (``plazos._days``)."""
-    days = [z for z in (a.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
-    return [c for z in days for codes in (z.get("levels") or {}).values() for c in codes]
-
-
-def _codes(a):
-    """Los códigos de lugar de un aviso: los de su texto y los distritos de sus mapas."""
-    return [p["code"] for p in (a.get("geo") or {}).get("places", []) if p.get("code")] + _map_districts(a)
-
-
-def _touches(a, code):
-    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él. Mi zona
-    además deja fuera los días de un mapa que ya pasaron, así que puede contar menos avisos que esta, nunca más."""
-    return any(c.startswith(code) or code.startswith(c) for c in _codes(a))
-
-
 def test_a_warning_by_zones_touches_the_departments_of_its_maps():
-    """El texto nombra Cusco y el mapa también pinta un distrito de Puno: Mi zona lo lista en los dos. Esta cuenta lo
+    """El texto nombra Cusco y el mapa también pinta un distrito de Puno: Mi zona lo lista en Puno. Esta cuenta lo
     olvidaba y detuvo la publicación del 28 de diciembre de 2026."""
+    now = datetime(2026, 12, 28, 12)
     alert = {"geo": {"places": [{"code": "08"}]}, "detail": {"zones": [{"levels": {"3": ["210101"]}}]}}
-    assert [c for c in ("08", "21", "2101", "15") if _touches(alert, c)] == ["08", "21", "2101"]
+    assert [c for c in ("08", "21", "2101", "15") if regla.touches(alert, c, now)] == ["21", "2101"]
     river = {"geo": {"places": [{"code": "20"}]}, "detail": {"zones": ["Bajo Piura"]}}
-    assert _touches(river, "20") and not _touches(river, "21")
-
-
-def _busiest_department(alerts):
-    """El departamento con más avisos de la publicación, por la regla escrita aparte en esta prueba."""
-    deps = {c[:2] for a in alerts for c in _codes(a)}
-    return max(sorted(deps), key=lambda c: sum(_touches(a, c) for a in alerts))
+    assert [c for c in ("20", "21") if regla.touches(river, c, now)] == ["20"]
 
 
 def _zona_alert_count(pg):
@@ -3552,12 +3533,13 @@ def test_resumen_says_the_alerts_of_the_last_place_and_agrees_with_mi_zona(site,
     alerts, last = _alerts_and_last(root)
     if not last:
         pytest.skip("la publicación no trae avisos con fecha")
-    code = _busiest_department(alerts)
+    now = last + timedelta(minutes=90)
+    code = regla.busiest_department(alerts, now)
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
     pg = ctx.new_page()
     errors = _collect_errors(pg)
     try:
-        pg.clock.install(time=last + timedelta(minutes=90))
+        pg.clock.install(time=now)
         go(pg, base)
         # Sin lugar: una línea que lleva a Mi zona.
         expect(pg.locator(".mine-cta a[href='#/zona']")).to_have_count(1)
@@ -3573,7 +3555,9 @@ def test_resumen_says_the_alerts_of_the_last_place_and_agrees_with_mi_zona(site,
         text = card.locator("p").first.inner_text()
         n = _card_count(text)
         assert n == expected, (text, expected)
-        assert 0 < n <= sum(_touches(a, code) for a in alerts), "el lugar con más avisos debe tener alguno poco después del último"
+        # Los mismos que se cuentan aparte, ni uno más. El reloj de la página avanza: un aviso puede terminar mientras se prueba.
+        want = {regla.count(alerts, code, now + timedelta(minutes=m)) for m in (0, 10)}
+        assert n in want, f"{name}: el sitio dice {n} avisos y la cuenta de la publicación (mi_zona_regla) da {sorted(want)}"
         card.locator("a", has_text="Ver Mi zona").click()
         expect(pg).to_have_url(re.compile(rf"#/zona\?area={code}$"))
         _forget(pg, base)
