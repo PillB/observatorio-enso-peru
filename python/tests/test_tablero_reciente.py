@@ -264,7 +264,7 @@ def test_dos_tramos_con_el_mismo_codigo_o_uno_raro_no_invalidan_el_documento():
     assert {f"tramo:{cerradas[0]}", f"tramo:{cerradas[0]}-2", "tramo:VIALES-7-A"} <= set(ids)
 
 
-@pytest.mark.parametrize("dia, dice", [("2024-03-05", "05/03/2024"), ("2025-12-20", "20/12/2025"), ("2026-01-10", None), ("2027-12-08", "08/12/2027")])
+@pytest.mark.parametrize("dia, dice", [("2024-03-05", "05/03/2024"), ("2025-12-20", "20/12/2025"), ("2026-01-10", None)])
 def test_un_tramo_con_una_fecha_de_hace_anios_no_invalida_el_documento(dia, dice):
     """Con más de 400 días el contrato rechaza el documento entero (E4)."""
     ctx = contexto(AHORA)
@@ -273,7 +273,15 @@ def test_un_tramo_con_una_fecha_de_hace_anios_no_invalida_el_documento(dia, dice
     uno = next(i for i in ext_mtc.uno_por_uno(ctx).indicadores if i["id"].startswith("tramo:"))
     dias = (desde_iso(AHORA) - desde_iso(uno["datosHasta"])).days
     assert dias < 370 and (f"desde el {dice})" in uno["nombre"] if dice else "desde el" not in uno["nombre"])
-    assert dias >= 365 or not dice or dia > AHORA, "sigue siendo un hecho viejo"
+    assert not dice or dias >= 365, "sigue siendo un hecho viejo"
+
+
+def test_un_tramo_con_una_fecha_futura_lo_dice():
+    ctx = contexto(AHORA)
+    ext_mtc.vias(ctx)
+    ctx.capas["mtc"][0]["cortados"][0]["dia"] = "2027-12-08"
+    uno = ext_mtc.uno_por_uno(ctx).indicadores[0]
+    assert uno["datosHasta"] <= AHORA and "desde el 08/12/2027)" in uno["nombre"]
 
 
 def test_una_fuente_de_hechos_sin_ninguno_esta_al_dia():
