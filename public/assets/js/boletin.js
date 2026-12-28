@@ -89,7 +89,7 @@ export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boole
 
 /** Avisos de la edición que ya vencieron a la hora ``now`` (la edición es una foto del corte). */
 export function expiredSince(doc, now = Date.now()) {
-  return (doc.events || []).filter((e) => e.phase !== 'cancelado' && e.until && Date.parse(e.until) < now);
+  return (doc.events || []).filter((e) => !['cancelado', 'reemplazado'].includes(e.phase) && e.until && Date.parse(e.until) < now);
 }
 
 /** La edición se ve vieja: más de 36 h desde el corte (la actualización es diaria), o un corte que no se entiende. */

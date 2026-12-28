@@ -137,6 +137,8 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 | Un aviso naranja o rojo que se esperaba empieza a regir | `aviso-empieza` | Correo inmediato (amarillo o sin nivel: resumen) |
 | El ENFEN cambia de estado | `enfen-estado` | Correo inmediato |
 | Se cancela un aviso naranja o rojo ya comunicado | `aviso-cancelado` | Correo inmediato |
+| El SENAMHI reemplaza por otro un aviso ya comunicado | `aviso-reemplazado` | Va en el resumen diario; el aviso nuevo tiene su propia línea |
+| Un aviso que se dio por cancelado o reemplazado vuelve a regir | `aviso-nuevo` («Vuelve a regir…») | Va en el resumen diario; si sube un departamento, correo inmediato |
 | Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio de estado, un escenario nuevo del CENEPRED, otro estado de la NOAA | `resumen` | Van en el resumen diario |
 | El mismo aviso difundido por dos instituciones, o una publicación sin cambios | `duplicado` | Nada |
 

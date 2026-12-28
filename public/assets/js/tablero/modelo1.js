@@ -1,16 +1,17 @@
 // Pantalla 1, «Cómo amaneció»: qué dice cada fila. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
-import { indicadores, termino } from './afuera.js';
+import { indicadores, internoQueCuenta, termino } from './afuera.js';
+import { cambio, cambioNivel, cifra, deBoletin, frenteA, nombreDe, PALABRA, semanaDe } from './cifras.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
 import { esSuprimido } from './reglas.js';
-import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
+import { cuando, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
+
+export { cifra, nombreDe, PALABRA };
 
 export const DIMENSIONES = [
   ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
   ['salud', 'Salud'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
 ];
-/** La palabra que acompaña siempre al color. */
-export const PALABRA = ['Sin peligro', 'Amarillo', 'Naranja', 'Rojo'];
 
 /** «Piura, Tumbes y 3 más». */
 export function enumera(nombres, max = 2) {
@@ -18,24 +19,6 @@ export function enumera(nombres, max = 2) {
   const visibles = u.slice(0, max), resto = u.length - visibles.length;
   if (resto > 0) return `${visibles.join(', ')} y ${resto} más`;
   return visibles.length > 1 ? `${visibles.slice(0, -1).join(', ')} y ${visibles.at(-1)}` : visibles[0] || '';
-}
-
-const conUnidad = (v, unidad) => `${fmtNumber(v, 1)}${unidad && unidad !== 'nivel' ? ` ${unidad === 'm3/s' ? 'm³/s' : unidad}` : ''}`;
-
-/** «6 de 24 estaciones» o «1 180 m³/s»; vacío si no hay número o el número es el propio nivel. */
-export function cifra(i) {
-  if (i.valor === null || i.unidad === 'nivel') return '';
-  return i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`;
-}
-
-/** El cambio contra el corte anterior, con la palabra que corresponde a su fecha. */
-export function cambio(i) {
-  if (!i.anterior || i.valor === null) return '';
-  const d = i.valor - i.anterior.valor;
-  const dias = Math.round((ms(i.datosHasta) - ms(i.anterior.datosHasta)) / DIA);
-  const antes = dias === 1 ? 'ayer' : dias === 7 ? 'la semana anterior' : `hace ${dias} días`;
-  if (d === 0) return `igual que ${antes}`;
-  return `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
 }
 
 /** Los lugares en el orden en que importan: primero donde hay sedes propias y después donde más provincias comparten el
@@ -127,20 +110,45 @@ function conNivel(lista) {
 const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titulares' ? 1 : 0);
 const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional') || (b.valor ?? 0) - (a.valor ?? 0);
 
-/** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
-function dengue(lista) {
-  const de = (familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
-  const cambia = de('dengue-cambio'), semana = de('dengue-se');
-  if (!cambia || !semana) return null;
-  const v = cambia.valor;
-  const frente = v === 0 ? 'igual que la semana anterior' : `${fmtNumber(Math.abs(v), 1)} % ${v > 0 ? 'más' : 'menos'} que la semana anterior`;
-  return { chip: 'conteo', palabra: 'Conteo', texto: `Dengue: ${fmtNumber(semana.valor)} casos en una semana, ${frente}`, hora: semana.datosHasta };
+const delPais = (lista, familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
+
+/** El total del año, si no hay semana que mostrar: solo crece y no dice si hoy está peor. El período sale de su nombre. */
+function dengueDelAnio(lista) {
+  const i = delPais(lista, 'dengue-casos');
+  const que = i && /^Casos de dengue de (.+)$/.exec(i.nombre);
+  return que ? { texto: `Dengue: ${fmtNumber(i.valor)} casos en ${que[1]}`, hora: i.datosHasta } : null;
+}
+
+/** Dengue: los casos de la última semana cerrada y, si se puede comparar, cuánto cambió. */
+function dengue(lista, corto) {
+  const cambia = delPais(lista, 'dengue-cambio'), semana = delPais(lista, 'dengue-se');
+  if (!semana) return dengueDelAnio(lista);
+  const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}`;
+  if (!cambia) return { texto, hora: semana.datosHasta };
+  const contra = frenteA(cambia.valor, !corto ? 'la semana anterior' : cambia.valor === 0 && 'la anterior');
+  return { texto: `${texto}, ${contra}`, hora: semana.datosHasta };
+}
+
+/** Muertes por toda causa del último mes cerrado, contra el mismo mes del año anterior. «Por toda causa» va siempre: no son
+ * muertes por lluvias ni por dengue. El mes sale del nombre que arma ``ext_defunciones.py``. */
+function muertes(lista) {
+  const i = delPais(lista, 'defunciones-cambio');
+  const mes = i && /^Muertes por toda causa en (\p{L}+) frente a /u.exec(i.nombre);
+  return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frenteA(i.valor, 'hace un año')}`, hora: i.datosHasta } : null;
+}
+
+/** Salud: dengue y, si hay, muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */
+function deSalud(lista) {
+  const m = muertes(lista), d = dengue(lista, Boolean(m));
+  if (!m && !d) return null;
+  const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
+  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true };
 }
 
 function soloConteo(lista) {
   const [i] = lista.filter((x) => vivo(x)).sort(nacionalPrimero);
   if (!i) return null;
-  return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i };
+  return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${nombreDe(i)}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, boletin: deBoletin(i), modelo: i.clase === 'modelo', de: i };
 }
 
 const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -155,7 +163,7 @@ function sinVigente(todos, ahora) {
   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
   const antes = ultimoNivel(todos, ahora);
   if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores) };
-  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, de: i };
+  if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
 }
 
@@ -174,12 +182,12 @@ function deNivel(peores, lista) {
 /** ¿La cifra es de todo el país y la fila nombra un lugar? */
 const esAjeno = (i, peores) => i.ambito.nivel === 'nacional' && Boolean(peores?.some((p) => p.ambito.nivel !== 'nacional'));
 
-function numero(fila, lista) {
+function numero(fila, lista, ahora) {
   const hecho = fila.peores?.find((i) => i.clase === 'manual');
   if (hecho) return { cifra: escrito(hecho), cambio: '' };
   const i = fila.de || (fila.peores && deNivel(fila.peores, lista));
   if (!i || fila.chip === 'sin_dato') return { cifra: '', cambio: '' };
-  return { cifra: [cifra(i), CUENTA[i.familia], esAjeno(i, fila.peores) && 'en todo el Perú'].filter(Boolean).join(' '), cambio: cambio(i) };
+  return { cifra: [cifra(i), CUENTA[i.familia], esAjeno(i, fila.peores) && 'en todo el Perú'].filter(Boolean).join(' '), cambio: cambio(i, ahora) };
 }
 
 const LARGO = 90;
@@ -200,10 +208,11 @@ function silencio(lista, ahora) {
 export function afuera(docs, ahora) {
   const todos = indicadores(docs, ahora);
   return DIMENSIONES.map(([id, titulo]) => {
-    const lista = porExtension(todos.filter((i) => i.dimension === id), docs.interno);
+    const lista = porExtension(todos.filter((i) => i.dimension === id), internoQueCuenta(docs));
     const caida = lista.some((i) => !vivo(i) && daNivel(i));
-    const fila = conNivel(lista) || (!caida && (dengue(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
-    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), ...fila, ...numero(fila, lista) };
+    const nivel = conNivel(lista), antes = cambioNivel(nivel?.peores || [], ahora, (l) => lugares(l, lista));
+    const fila = nivel || (!caida && (deSalud(lista) || soloConteo(lista))) || sinVigente(lista, ahora);
+    return { id, titulo, lista, faltan: lista.filter((i) => !vivo(i)).length, antes: silencio(lista, ahora), nuevo: antes.nuevo, nivelAntes: antes.texto, ...fila, ...numero(fila, lista, ahora) };
   });
 }
 
@@ -213,12 +222,12 @@ export function afuera(docs, ahora) {
 function vigenciaDe(tipo, interno, ahora) {
   const max = interno.configuracion.maxHoras[tipo] ?? Infinity;
   const suyos = interno.registros.filter((r) => r.tipo === tipo);
-  const faltan = interno.faltantes.filter((f) => f.tipo === tipo);
-  const claves = new Set(faltan.map((f) => f.ambito));
-  for (const r of suyos) if (horasDesde(r.corte, ahora) > max) claves.add(r.sede || r.departamento || r.id);
+  // Uno vencido está en las dos listas: se une por su ámbito, que es su id sin el tipo.
+  const quienes = new Map(interno.faltantes.filter((f) => f.tipo === tipo).map((f) => [f.ambito, { ambito: f.ambito, ultimo: f.ultimoCorte, maxHoras: f.maxHoras }]));
+  for (const r of suyos) if (horasDesde(r.corte, ahora) > max) { const ambito = r.id.slice(tipo.length + 1); quienes.set(ambito, { ambito, ultimo: r.corte, maxHoras: max }); }
   const cortes = suyos.map((r) => r.corte).sort();
   const nada = suyos.every((r) => horasDesde(r.corte, ahora) > max);
-  return { vencidos: claves.size, hora: cortes[0] || null, ultimo: cortes.at(-1) || null, hay: suyos.length > 0, nada };
+  return { vencidos: quienes.size, quienes: [...quienes.values()], hora: cortes[0] || null, ultimo: cortes.at(-1) || null, hay: suyos.length > 0, nada };
 }
 
 const suma = (l, f) => l.reduce((a, x) => a + f(x), 0);
@@ -358,12 +367,14 @@ function textoAyer(hoy, antes) {
 
 // --- Franja y titular ---------------------------------------------------------------------------------------------
 
+/** Si una fuente está al día a la hora de mirar. */
+export const alDia = (f, ahora) => f.estado === 'ok' && Boolean(f.datosHasta) && horasDesde(f.datosHasta, ahora) <= f.maxAtrasoHoras;
+
 /** Cuántas fuentes están al día a la hora de mirar. Las manuales no se cuentan: no las lee el robot. */
 export function fuentesAlDia(externo, ahora) {
   if (!externo) return null;
   const leidas = externo.fuentes.filter((f) => f.clase !== 'manual');
-  const bien = leidas.filter((f) => f.estado === 'ok' && f.datosHasta && horasDesde(f.datosHasta, ahora) <= f.maxAtrasoHoras);
-  return { bien: bien.length, total: leidas.length };
+  return { bien: leidas.filter((f) => alDia(f, ahora)).length, total: leidas.length };
 }
 
 const TITULAR = ['lluvia', 'rios', 'quebradas', 'transporte', 'agua'];
@@ -389,17 +400,19 @@ function dondeEstaPeor(filas) {
   const antes = callado(filas, peor ? rangoDe(peor) : 0);
   const huecos = filas.filter((f) => TITULAR.slice(0, 3).includes(f.id) && !/^r/.test(f.chip));
   if (!peor) return antes || (huecos.length ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso');
-  const nivel = `${PALABRA[rangoDe(peor)]} en ${corta(peor.texto)} por ${peor.titulo.toLowerCase()}`;
-  if (antes) return `${antes}. Confirmado: ${nivel.charAt(0).toLowerCase()}${nivel.slice(1)}`;
+  const minuscula = `${PALABRA[rangoDe(peor)].toLowerCase()} en ${corta(peor.texto)} por ${peor.titulo.toLowerCase()}`;
+  if (antes) return `${antes}. Confirmado: ${minuscula}`;
+  const nivel = peor.nuevo ? `Nuevo: ${minuscula}` : mayuscula(minuscula); // «nuevo»: ayer esos lugares estaban más bajo
   const mudos = huecos.filter((f) => f.chip !== 'conteo').map((f) => f.titulo.toLowerCase());
   // Con un rojo confirmado, lo que falta no puede subir el titular: se dice en su fila.
   return mudos.length && rangoDe(peor) < 3 ? `${nivel}; sin dato de ${mudos.join(', ')}` : nivel;
 }
 
-/** Una frase: dónde está peor y cuánto no cuadra. */
+/** Una frase: dónde está peor y cuánto no cuadra. No cuenta lo que se comparó con agencias inventadas. */
 export function titular(filas, contraste) {
   const donde = dondeEstaPeor(filas.filter((f) => TITULAR.includes(f.id)));
   if (contraste.sinInterno) return donde;
+  if (contraste.inventado) return contraste.noCuadranAfuera ? `${donde}; ${comparado({ noCuadran: contraste.noCuadranAfuera })}` : donde;
   return `${donde}; ${comparado(contraste)}`;
 }
 

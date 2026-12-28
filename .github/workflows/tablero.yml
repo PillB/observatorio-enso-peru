@@ -10,6 +10,9 @@ on:
     # Cuatro turnos por hora porque GitHub atrasa u omite muchos; el que sobra se salta (tablero-turno.cjs).
     - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
+  # El reloj de n8n (n8n/dist/enso-n8n-reloj.json) lo pide cada hora: los turnos de GitHub llegan cada 4 a 8.
+  repository_dispatch:
+    types: [enso-tablero]
 
 permissions:
   contents: read

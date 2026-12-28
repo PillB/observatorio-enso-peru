@@ -470,6 +470,13 @@ def test_a_server_that_stops_answering_is_not_asked_again_in_the_run():
     assert res["skipped"] == 2
 
 
+def test_a_mistyped_number_does_not_ask_for_thousands_of_maps():
+    asked, server = [], _meta_server(SERVER)
+    tg = _tg("Aviso del SENAMHI: del 18 al 20 de diciembre, se prevén lloviznas en la costa sur.")
+    S.apply([_coen(524, *D19), _coen(5377, *D19), tg], lambda u: asked.append(u) or server(u))
+    assert tg["severity"]["label"] == "Nivel 3" and len(asked) < 100
+
+
 def _fetcher(answer, monkeypatch):
     """El ``Fetcher`` del sitio, sin red ni esperas: ``answer(url)`` da la respuesta o lanza el error de httpx."""
     from enso import fetch
