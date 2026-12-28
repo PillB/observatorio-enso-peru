@@ -20,7 +20,7 @@ on:
       - '.github/workflows/capture-fixtures.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: capture-fixtures-${{ github.ref }}
@@ -30,9 +30,13 @@ jobs:
   capture:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: write  # la rama bot/…, nunca la de trabajo
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # la clave para escribir no queda en .git: la recibe el paso que sube el resultado
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install -r python/requirements.txt
@@ -55,6 +59,8 @@ jobs:
             python -m enso.partes "$RUNNER_TEMP/pub/data" news/items.csv > tests/fixtures/live-run/news/items.csv
           fi
       - name: Commit fixtures
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -65,9 +71,9 @@ jobs:
           # Se publican en una rama aparte que se trae a mano cuando sirve:
           #   git fetch origin bot/fixtures/$GITHUB_REF_NAME && git checkout FETCH_HEAD -- python/tests/fixtures/sources python/tests/fixtures/live-run
           git commit -m "chore(fixtures): capture raw source snapshots"
-          git push --force origin "HEAD:refs/heads/bot/fixtures/$GITHUB_REF_NAME"
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/bot/fixtures/$GITHUB_REF_NAME"
           echo "::notice::Resultado en la rama bot/fixtures/$GITHUB_REF_NAME"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: fixtures

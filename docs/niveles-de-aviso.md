@@ -105,6 +105,27 @@ entra a la lista:
 | El mapa y Mi zona contaban dos veces los avisos 533 y 534 (Telegram y COEN) | La base del nivel que da la tabla no dice el año, y la copia se reconocía por esa frase | `avisoKey` (`lib/avisos.js`) usa el número y el año del aviso |
 | «Lluvia en la selva» no contaba como lluvia: el aviso 528 no estuvo en el boletín | 11 titulares del SENAMHI y del COEN en el histórico | `news.HAZARDS`. De las 118 entradas de los 7 días, los titulares de lluvia pasan de 19 a 20: entra el del aviso 528 y no sale ninguno. «Cesarán», «disminuirán», «sin», «no habrá» y «no se esperan» lluvias no cuentan |
 
+**Un aviso nuevo sale de sus mapas mientras la lista no lo trae.** La lista es de la noche anterior. En cada corrida
+`avisos_mapas.add` pide al GeoServer los mapas de los números que siguen al último de la lista y deja de preguntar tras tres
+seguidos sin mapas. Lo que halla es una entrada como las de la lista, con el nivel, las zonas y los días de los mapas, salvo que un
+mensaje de Telegram o del COEN ya traiga ese aviso. Cuando la lista lo trae, vale la lista.
+
+**Un día que el SENAMHI canceló o reemplazó no cuenta.** Cada mapa trae su estado (`pub`): 1 y 3, publicado; 4, cancelado; 5,
+reemplazado por el de otro aviso. Es de cada día, no del aviso entero: el 27-12-2026 el 541, «(ACTUALIZACIÓN DEL AVISO 540)»,
+reemplazó los días 28 y 29 del 540, y el día 27 del 540 siguió publicado. La lista del SENAMHI no lo dice, así que el sitio usaba
+los dos: para el 29 pintaba 274 distritos con más nivel del que el SENAMHI les daba, y el Boletín ponía Ica en amarillo.
+`avisos_cerrados.close_days` quita esos días de las zonas y de la vigencia, y la ficha dice cuáles y por qué.
+
+* Un día reemplazado se quita cuando ya se ve el aviso que lo reemplaza: uno posterior, del mismo fenómeno, que ese día cubre al
+  menos la mitad de los mismos distritos. En los seis días reemplazados de los avisos 331 a 542, el nuevo cubre del 80 al 100 % y los
+  demás, 3 % o menos. Mientras no se vea, el día sigue pintado y se anota `idesep-replaced-unseen`.
+* Si no queda por delante ningún día con zonas, el aviso está cerrado (`aviso.cancelled` o `aviso.replaced`): no pinta, lleva la etiqueta «Cancelado» o
+  «Reemplazado», y el Boletín lo dice una vez, en los departamentos que pintaba, si ya lo había comunicado (`aviso-cancelado`,
+  `aviso-reemplazado`).
+* Un estado que no se conoce cuenta como publicado. El nivel del aviso sigue siendo el de la lista, que es el de todos sus días.
+* Lo que dio el SENAMHI queda en `original`. Cada corrida decide de nuevo desde ahí, y con esos días se comparan los mensajes que
+  repiten el aviso.
+
 **La lista del SENAMHI manda.** Cada aviso de la lista, mientras no termine, tiene su propia entrada, con el título, el peligro, el nivel, las fechas y
 los lugares que da el SENAMHI. Lo que lo repite (su canal de Telegram, los boletines del COEN) no es otra entrada: va dentro
 (`copies` en `feed.json`, `sourcefeed.fold_copies`) y la ficha dice «También lo difundió…», con el enlace. Un mensaje no cambia

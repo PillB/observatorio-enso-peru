@@ -153,6 +153,25 @@ def test_minor_changes_go_to_the_digest(inputs, doc):
     assert mine and all(c["tier"] == "resumen" for c in mine)
 
 
+@pytest.mark.parametrize("mark,rule", [("cancelled", "aviso-cancelado"), ("replaced", "aviso-reemplazado")])
+def test_a_department_that_goes_down_today_and_up_tomorrow_is_not_only_going_down(mark, rule):
+    """El aviso que reemplaza a otro suele empezar al día siguiente: «Cajamarca baja a amarillo» callaba el rojo que venía."""
+    def aviso(num: int, rank: int, day: int, *places: str) -> dict:
+        return {"id": f"a{num}", "institution": "SENAMHI", "kind": "pronostico", "title": f"SENAMHI: lluvias N° {num}", "hazards": ["lluvias"],
+                "date": "2026-11-10T10:00:00Z", "severity": {"rank": rank, "label": "x"}, "aviso": {"num": num, "year": 2026},
+                "valid": {"from": f"2026-11-{day}T05:00:00Z", "until": "2026-11-14T04:59:00Z"},
+                "geo": {"places": [{"code": c, "level": "departamento"} for c in places]}}
+
+    at, old, low = datetime(2026, 11, 10, 15, tzinfo=timezone.utc), aviso(5, 3, 10, "06", "24"), aviso(4, 1, 10, "06")
+    feed = lambda *items: {"groups": [{"id": "alertas", "items": copy.deepcopy(list(items))}]}  # noqa: E731
+    first = B.build(feed(old, low), {}, None, at)
+    old["aviso"][mark] = True
+    second = B.build(feed(old, low, aviso(6, 3, 11, "06")), {}, None, at, first)
+    (line,) = [c for c in second["changes"] if c["rule"] == rule]
+    assert sorted(line["folded"]) == ["06", "24"] and not [c for c in second["changes"] if c["rule"] == "departamento-baja"]
+    assert "Cajamarca: amarillo hoy y rojo en los próximos días" in line["text"] and "Tumbes baja a" in line["text"]
+
+
 def test_cancelled_aviso_that_was_sent_is_announced():
     now = NOW
     it = {"id": "x", "institution": "SENAMHI", "kind": "pronostico", "title": "SENAMHI: lluvias, nivel 4",
@@ -492,3 +511,66 @@ def test_headline_names_the_issuer_and_never_says_nivel_varios_niveles():
     brief = next(h for h in B.build({"groups": [{"id": "alertas", "items": [it]}]}, {}, None, NOW)["headline"]
                  if h["id"] == "avisos")["brief"]
     assert brief.startswith("El aviso más alto es el rojo del SENAMHI, difundido por el INDECI: ")
+
+
+# --- «Sus datos», junto al formulario: lo que dice contra lo que hacen la base y los flujos --------------
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _privacy_text():
+    js = (ROOT / "public/assets/js/boletin.js").read_text(encoding="utf-8")
+    return re.sub(r"<[^>]+>", " ", re.search(r'<h3 id="bol-privacy"[^>]*>(.*?)</div>', js, re.S).group(1))
+
+
+def _senders(flow):
+    nodes = json.loads((ROOT / "n8n/dist" / flow).read_text(encoding="utf-8"))["nodes"]
+    return {n["type"].split(".")[-1].capitalize() for n in nodes if n["name"].startswith("Enviar por ")}
+
+
+def test_the_privacy_text_names_everyone_who_handles_the_address():
+    """Decía «No se comparte con nadie» mientras cada dirección pasaba por n8n y Gmail. Quien la maneja se saca de los
+    flujos y de la función, no de una lista escrita aquí: si mañana manda otro servicio, la prueba falla."""
+    text = _privacy_text()
+    senders = [_senders(f) for f in ("enso-n8n-boletin.json", "enso-n8n-boletin-confirmar.json")]
+    assert senders == [{"Gmail"}, {"Gmail"}]
+    # La base D1 con las suscripciones, los flujos que las leen y quien manda el correo.
+    assert not [who for who in {"Cloudflare", "n8n", "Estados Unidos"}.union(*senders) if who not in text]
+    assert not re.search(r"no se comparte|con nadie", text, re.I)
+    assert "salen del Perú" in text
+
+
+def test_the_privacy_text_names_every_way_the_function_can_send():
+    """La función puede mandar por el webhook de n8n o por otro servicio, según los secretos que tenga: cada vía que no sea
+    n8n está en el texto, que la muestra cuando ``estado`` dice que es la que se usa."""
+    src = (ROOT / "functions/_lib/boletin-subs.js").read_text(encoding="utf-8")
+    ways = set(re.findall(r"\? '(\w+)'", re.search(r"^const mailer = .*$", src, re.M).group(0)))
+    assert ways == {"resend", "webhook"}
+    js = (ROOT / "public/assets/js/boletin.js").read_text(encoding="utf-8")
+    assert not [w for w in ways - {"webhook"} if f"MAIL_VIA === '{w}'" not in js or w.capitalize() not in _privacy_text()]
+
+
+def test_the_privacy_text_says_what_stays_after_leaving():
+    """La baja borra la fila de la lista, no los correos que ya salieron ni el registro de n8n."""
+    text = " ".join(_privacy_text().split())
+    assert "no se borran con la baja" in text and "hasta que alguien los borre a mano" in text and "registro del servidor de envíos" in text
+
+
+def test_the_accepted_text_changes_version_with_the_notice():
+    """El aviso que acompaña la casilla cambió: la página nueva dice que mostró «v2», y se distingue de las demás."""
+    js = (ROOT / "public/assets/js/boletin.js").read_text(encoding="utf-8")
+    assert "acepto: true, aviso: 'v2'" in js and "copias de la lista" in _privacy_text()
+
+
+def test_the_privacy_text_mentions_every_stored_column():
+    """Cada columna con datos de la persona en ``boletin_subs`` tiene su palabra en el texto."""
+    src = (ROOT / "functions/_lib/boletin-subs.js").read_text(encoding="utf-8")
+    ddl = re.search(r"CREATE TABLE IF NOT EXISTS boletin_subs \((.*?)\)`", src, re.S).group(1)
+    cols = {c.split()[0] for c in ddl.split(",")}
+    said = {"email": "su correo", "freq": "frecuencia", "deps": "departamentos", "consent": "aceptación",
+            "created_at": "cuándo se anotó", "confirmed_at": "confirmó", "updated_at": "cambió algo",
+            "mail_day": "correos de confirmación", "mail_n": "correos de confirmación"}
+    assert cols - {"id", "status"} == set(said), "columna nueva: dígalo en «Sus datos» y aquí"
+    text = _privacy_text()
+    assert not [c for c, w in said.items() if w not in text]
+    assert "no muestra su dirección IP" in text

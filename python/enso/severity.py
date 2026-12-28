@@ -53,6 +53,7 @@ comparando la hora actual con ``valid``; aquí también se guarda cómo estaba a
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -388,7 +389,7 @@ def kind_of(feed_id: str, title: str) -> str:
     if is_coen(feed_id):
         # Avisos del SENAMHI que el COEN difunde (``hazardparse.parse_coen`` los titula «Aviso meteorológico N° …
         # del SENAMHI»): el meteorológico es un pronóstico; el hidrológico, el estado de un río.
-        if re.match(r"aviso (meteorol|hidrol)\w+ n° \d+ del senamhi", low):
+        if re.match(r"aviso (?:(meteorol|hidrol)\w+ n° \d+ del senamhi|hidrológico difundido por el coen)", low):
             return "pronostico" if low.startswith("aviso meteorol") else "en-curso"
         if re.match(r"aviso (especial de oleaje|de corto plazo)\b", low):
             return "pronostico"  # boletines de oleaje (DHN) y de corto plazo (SENAMHI) del COEN
@@ -518,8 +519,13 @@ def _aviso_field(aviso) -> dict:
 def assess_aviso(aviso, now: datetime) -> dict:
     """Lo mismo que ``assess`` para un aviso tomado directamente de la tabla del SENAMHI (``sourcefeed.direct_avisos``)."""
     valid = _table_validity(aviso)
-    return {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
-            "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
+    out = {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
+           "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
+    if valid is None and aviso.current:
+        # Con el fin antes del comienzo no se sabe cuándo termina: rige mientras la lista lo tenga, y un día más.
+        since = now - datetime.fromisoformat(aviso.issued_iso)
+        out.update(phaseAtPublication="vigente", currentHours=24 + max(0, math.ceil(since / timedelta(hours=1))))
+    return out
 
 
 def _status_field(feed_id: str, kind: str, title: str, summary: str, sev: Optional[dict]) -> dict:
