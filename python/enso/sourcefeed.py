@@ -142,11 +142,13 @@ def _recent(news_items: list[dict], now: datetime, rivers=None) -> list[tuple[di
 def _fit(rows: list[tuple[tuple, dict]]) -> list[tuple[tuple, dict]]:
     """Las que caben (``ALERTS_MAX``): todo lo vigente, próximo o en curso y, en los lugares que queden, lo pasado más
     nuevo. Hasta el 25-12-2026 el límite contaba solo por fecha: los reportes de daños de dos días sacaron del mapa tres
-    avisos rojos del SENAMHI que seguían vigentes (530, 531 y 532)."""
-    room = max(PAST_MIN, ALERTS_MAX - sum(1 for _, level in rows if level["phaseAtPublication"] in IN_FORCE))
+    avisos rojos del SENAMHI que seguían vigentes (530, 531 y 532). También caben los que nadie pudo volver a leer
+    (``unread``, ``rios``): sin ellos, el Boletín decía que su departamento «baja a sin avisos»."""
+    keep = lambda level: level["phaseAtPublication"] in IN_FORCE or level.get("unread")  # noqa: E731
+    room = max(PAST_MIN, ALERTS_MAX - sum(1 for _, level in rows if keep(level)))
     out = []
     for r in rows:
-        if r[1]["phaseAtPublication"] not in IN_FORCE:
+        if not keep(r[1]):
             if room <= 0:
                 continue
             room -= 1

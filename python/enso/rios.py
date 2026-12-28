@@ -1,8 +1,8 @@
 """Hasta cuándo rige un aviso hidrológico: el SENAMHI da el estado de cada estación, y cada aviso reemplaza al anterior.
 
 La capa de avisos hidrológicos del SENAMHI (``news-senamhi-hidrologicos``) es la lista de los que están en curso: una fila
-por estación, que sale cuando llega otra o cuando termina (en sus 73 copias del 21-10 al 28-12-2026 nunca hay dos de la
-misma estación, y ninguno que salió volvió). El histórico guarda todos los que se vieron, y hasta el 28-12-2026 cada uno
+por estación, que sale cuando llega otra o cuando termina (en 73 copias del 21-10 al 28-12-2026, 28 de la capa y 45 de la
+copia del INDECI, nunca hay dos de la misma estación, y ninguno que salió volvió). El histórico guarda todos los que se vieron, y hasta el 28-12-2026 cada uno
 seguía «en curso» 72 horas: el río Tumbes en El Tigre se veía en rojo por el aviso N° 1982 un día después de que el SENAMHI
 lo bajara a naranja (N° 1984) y a amarillo (N° 1989). Apagar un rojo pide una prueba de la fuente más nueva. Reglas, en orden:
 
@@ -48,8 +48,12 @@ VACIA_VECES, VACIA_PAUSA_S = 3, 20.0
 #: Un aviso puede seguir en la lista más de los 7 días que mira el sitio (el N° 1924, del 14 al 23-12-2026). El número vuelve a
 #: empezar cada enero: pasados 60 días, el mismo número es de otro año.
 LISTA_DIAS = 60
-#: Cuánto se recuerda uno que ya no viene: es lo que mira el sitio.
+#: Cuánto se recuerda uno que ya no viene, y cuánto lo alarga la copia del INDECI si el SENAMHI no responde: es lo que mira
+#: el sitio. Sin ese tope, una copia que dejó de actualizarse mantenía un rojo en curso sin fin.
 VISTO_DIAS = 7
+#: Días sin un aviso nuevo con los que una lista que sí responde puede ser siempre la misma: el que más duró en ella estuvo 9
+#: (el N° 1924). Sus avisos siguen en curso, porque nada dice que terminaron, y el sitio dice que puede faltar alguno.
+CONGELADA_DIAS = 10
 #: Dos números que se separan más que esto son de años distintos: el SENAMHI pasó del N° 1655 al N° 1995 en 68 días.
 VUELTA = 1000
 #: La vigencia que imprime el INDECI empieza a la hora de la medición, y su boletín sale en menos de un día y medio; dura
@@ -180,12 +184,20 @@ def sin_leer(st: dict, now: datetime) -> str:
     horas = list(_horas(st.get("seen")).values())
     ultima = max(horas, default=None)
     vale = ultima is not None and now - ultima <= timedelta(hours=LECTURA_HORAS)
+    if vale and st.get("items"):
+        return _congelada(st, now)
     if vale:
-        return "" if st.get("items") else f"llegó vacía, y el {_hora_de_lima(ultima)} tenía {horas.count(ultima)} avisos"
+        return f"llegó vacía, y el {_hora_de_lima(ultima)} tenía {horas.count(ultima)} avisos"
     if not st.get("items"):
         return ""
     # Vino en la copia de un recolector o en la del INDECI (GEOSINPAD).
     return f"lo último que se tiene del SENAMHI es del {_hora_de_lima(ultima)}" if ultima else "no se sabe de cuándo es la copia que se leyó"
+
+
+def _congelada(st: dict, now: datetime) -> str:
+    ultimo = _hora(st["latest"]) if st.get("latest") else now
+    return "" if now - ultimo <= timedelta(days=CONGELADA_DIAS) else \
+        f"no trae ningún aviso posterior al {ultimo:%d-%m}: puede haberse quedado sin actualizar"
 
 
 def en_lista(feed: str, titulo: str, cuando: str, leidas: Optional[Lecturas]) -> bool:
@@ -272,6 +284,8 @@ class _Fin:
     hasta: Optional[datetime] = None
     termino: bool = False
     nota: str = ""
+    #: Se dejó de mostrar en curso porque nadie pudo leer la lista, no porque la fuente lo terminara.
+    sin_leer: bool = False
 
 
 def _fin(n: int, avisos: dict[int, _Aviso], leidas: Lecturas, now: datetime) -> _Fin:
@@ -295,13 +309,16 @@ def _impresa(hasta: datetime) -> str:
 
 
 def _en_la_lista(visto: datetime, copia: Optional[datetime], impresa: Optional[datetime], now: datetime) -> _Fin:
-    copia = copia if copia and copia > visto else None  # la del INDECI puede ser de antes
+    copia = copia if copia and visto < copia <= visto + timedelta(days=VISTO_DIAS) else None  # la del INDECI puede ser de antes
     fin = max(filter(None, ((copia or visto) + timedelta(hours=LECTURA_HORAS), impresa)))
     luego = "; desde entonces no se pudo leer esa lista." if copia or now > fin else "."
     nota = f"El SENAMHI lo tenía en su lista pública de avisos hidrológicos el {_hora_de_lima(visto)}{luego}"
     if copia:
         nota += f" La copia del INDECI aún lo traía el {_hora_de_lima(copia)}."
-    return _Fin(fin, nota=f"{nota} El{_impresa(impresa)}" if impresa else nota)
+    if impresa:
+        nota += f" El{_impresa(impresa)}" if impresa >= visto else \
+            f" El{_impresa(impresa)[:-1]}; después de esa hora seguía en la lista del SENAMHI."
+    return _Fin(fin, nota=nota, sin_leer=now > fin)
 
 
 def _expuestos(filas: list[tuple[tuple, dict]], avisos: dict[int, _Aviso]) -> dict[str, dict[str, dict]]:
@@ -341,6 +358,7 @@ def _nivel(nivel: dict, cuando: datetime, fin: _Fin, now: datetime) -> dict:
     if fin.hasta is None:
         return nivel
     horas = max(YA_NO, round((fin.hasta - cuando).total_seconds() / 3600, 2))
+    nivel = {**nivel, "unread": True} if fin.sin_leer else nivel
     return {**nivel, "currentHours": horas, "phaseAtPublication": "en-curso" if now <= fin.hasta else "reciente"}
 
 
@@ -361,14 +379,29 @@ def rige(filas: list[tuple[tuple, dict]], leidas: Lecturas, now: datetime) -> li
     return out
 
 
+def _rango(a: dict) -> int:
+    return (a.get("severity") or {}).get("rank") or 0
+
+
+def _en_curso_en_la_capa(alertas: list[dict]) -> dict[int, dict]:
+    """Por número; de dos con el mismo, el de nivel más alto."""
+    suyas = [a for a in alertas if a["source"] == f"news-{CAPA}" and a["phaseAtPublication"] == "en-curso"]
+    return {n: a for a in sorted(suyas, key=_rango) if (n := numero(a["title"])) is not None}
+
+
+def _otro_nivel(a: dict, suyo: dict) -> bool:
+    """El boletín del COEN ya se comparó con el mapa (``sourcefeed.cross_level``); la capa y su copia, aquí."""
+    return bool(a.get("levelConflict")) or (a["source"] == suyo["source"] and _rango(a) != _rango(suyo))
+
+
 def junta_copias(alertas: list[dict], copia) -> list[dict]:
-    """El boletín del COEN que repite un aviso en curso de la capa va dentro de él (``copies``), salvo que su nivel no sea el
-    mismo (``levelConflict``): entonces se ven los dos."""
-    capa = {numero(a["title"]): a for a in alertas if a["source"] == f"news-{CAPA}" and a["phaseAtPublication"] == "en-curso"}
+    """Lo que repite un aviso en curso de la capa va dentro de él (``copies``): el boletín del COEN y la copia del INDECI. Si su
+    nivel no es el mismo se ven los dos: un naranja no puede guardarse un rojo."""
+    capa = _en_curso_en_la_capa(alertas)
     out = []
     for a in alertas:
-        suyo = capa.get(numero(a["title"])) if numero(a["title"]) is not None else None
-        if suyo is None or suyo is a or a.get("levelConflict"):
+        suyo = capa.get(numero(a["title"]))
+        if suyo is None or suyo is a or _otro_nivel(a, suyo):
             out.append(a)
         else:
             suyo["copies"] = [*(suyo.get("copies") or []), copia(a)]

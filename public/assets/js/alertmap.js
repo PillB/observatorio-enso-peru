@@ -232,7 +232,7 @@ function phaseWhen(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
   if (a.phase === 'vencida' && a.valid?.until) return `venció ${when(a.valid.until)}`;
-  if (a.phase === 'terminado') return `terminado · del ${when(a.date)}`;
+  if (a.phase === 'terminado') return `terminado · emitido el ${when(a.date)}`;
   if (a.phase === 'ocurrido') return happened(a);
   return `${PHASE[a.phase][0].toLowerCase()} · ${ago(a.date)}`;
 }
