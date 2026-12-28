@@ -61,6 +61,7 @@ it('cada distrito tiene su propio plazo, no el del aviso entero', () => {
   // Se corta y vuelve: «hasta el miércoles» diría que también rige lunes y martes.
   assert.equal(vigencia(zonas, '200501', AHORA), 'hasta hoy domingo 27, 23:59; otra vez, Naranja desde el miércoles 30, 00:00 hasta el miércoles 30, 23:59');
   assert.deepEqual(tramos(zonas, '200104', AHORA).map((t) => [t.rank, t.until]), [[2, '2026-12-28T04:59:00Z'], [3, '2026-12-30T04:59:00Z']]);
+  for (const sinZonas of [{}, { detail: {} }, { detail: { zones: [] } }]) assert.deepEqual(tramos(sinZonas, '200104', AHORA), []);
   assert.equal(finDeHoy(zonas, '200104', AHORA), 'hoy domingo 27, 23:59');
   assert.equal(desdeCuando(zonas, '200104', AHORA), 'mañana lunes 28, 00:00');
   assert.equal(desdeCuando(zonas, '200601', AHORA), 'el martes 29, 00:00'); // el naranja, no el amarillo del lunes

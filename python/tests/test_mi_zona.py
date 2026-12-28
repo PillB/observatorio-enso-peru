@@ -4,6 +4,7 @@ Cada prueba mira lo que se ve: dónde queda la respuesta en la pantalla, qué di
 (si un aviso llega a un lugar, hasta cuándo, cómo se busca un nombre) están en js/aviso-lugar.test.mjs, js/lugares.test.mjs
 y js/zona.test.mjs."""
 
+import csv
 import json
 import re
 import time
@@ -240,6 +241,29 @@ def test_un_enlace_con_un_codigo_que_no_existe_lo_dice(abre):
     _zona(p, "")
     p.evaluate("location.hash = '#/zona?area=999999'")
     expect(p.locator("#zn-msg")).to_have_text("Ese código no existe en el catálogo.")
+
+
+def test_el_csv_del_lugar_sale_una_vez_y_del_mas_reciente_al_mas_antiguo(abre):
+    p = abre()
+    _zona(p, "200104")
+    expect(p.locator("#zn-csv")).to_be_enabled(timeout=20000)
+    bajadas = []
+    p.on("download", bajadas.append)
+    p.locator("#zn-csv").evaluate("b => { b.click(); b.click(); }")  # dos toques seguidos
+    expect(p.locator("#zn-csv")).to_be_enabled(timeout=20000)
+    p.wait_for_timeout(500)
+    assert len(bajadas) == 1 and bajadas[0].suggested_filename == "mi-zona-200104.csv"
+    with open(bajadas[0].path(), encoding="utf-8-sig", newline="") as f:
+        fechas = [r["Date"] for r in csv.DictReader(f)]
+    assert len(fechas) > 5 and fechas == sorted(fechas, reverse=True), fechas[:6]
+
+
+def test_el_buscador_de_la_memoria_ofrece_los_lugares(abre):
+    p = abre()
+    p.goto(f"{p.base}#/memoria?vista=resumen")
+    p.locator("#hz-q").focus()
+    expect(p.locator("#hz-places option")).not_to_have_count(0)
+    assert p.locator("#hz-places option[value='Castilla · Piura, Piura']").count() == 1
 
 
 def test_sin_la_lista_de_lugares_se_llega_a_los_avisos_por_departamento(abre):
