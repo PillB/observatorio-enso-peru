@@ -1010,14 +1010,10 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
   vsession.show(vista);
   let sel = '';
   let det = null;  // {districts, B, H} de las vistas de detalle cuando llegan
-  // Cada redibujo mientras llegan (un filtro, el reloj) no encadena otra carga. Los contornos sirven a las dos: «Resumen»
-  // se completa también cuando los trajo un detalle.
+  // Cada redibujo mientras llegan (un filtro, el reloj) no encadena otra carga.
   const P = pedidos({
     mapa: () => districtShapes().then((d) => (districts ||= d)),
-    detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => {
-      districts ||= d;
-      return d && B && H && (det = { districts: d, B, H });
-    }),
+    detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => d && B && H && (det = { districts: d, B, H })),
   }, () => {
     const had = el.contains(document.activeElement);
     draw(true);

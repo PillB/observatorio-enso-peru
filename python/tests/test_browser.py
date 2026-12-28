@@ -1390,6 +1390,9 @@ def test_a_shared_detail_that_fails_keeps_the_link_and_the_readers_own_view(site
         expect(alerta).to_have_count(0)
         expect(pg).to_have_url(re.compile("vista=cuencas"))
         assert len(red.pedidos) == antes
+        pg.locator("[data-vista='cuencas']").click()  # elegirla otra vez también la pide
+        expect(alerta).to_contain_text("El último intento tampoco funcionó")
+        assert len(red.pedidos) == antes + 1
 
         pg.locator("[data-vista='resumen']").click()
         expect(otra).to_have_count(0)
@@ -1491,7 +1494,7 @@ def test_the_summary_of_noticias_says_that_the_districts_did_not_arrive(site, br
         expect(distritos).to_have_count(0)
         otra.click()
         expect(aviso).to_contain_text("El último intento tampoco funcionó")
-        # Los trae el detalle: «Resumen» también queda completo.
+        # Vuelve la red: al elegir de nuevo «Resumen» queda completo sin otro «Reintentar».
         red.corta.clear()
         pg.locator("[data-vista='cuencas']").click()
         expect(pg.locator(CON_VISTAS["noticias"][1])).to_be_visible()
