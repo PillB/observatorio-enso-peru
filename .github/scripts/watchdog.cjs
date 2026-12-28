@@ -25,12 +25,14 @@ const HEARTBEAT_MAX_HOURS = 36;
 const REMIND_HOURS = 24;
 const PROBE = 'probe-sources.yml';
 const PROBE_MAX_DAYS = 8;
-// ``days``: el plazo (GitHub puede retrasar horas o saltarse una corrida); ``own``: el issue que el propio flujo abre al hallar algo.
+// ``days``: el plazo (GitHub puede retrasar horas o saltarse una corrida); ``own``: el issue que el propio flujo abre al hallar algo
+// y ``ownJob``, el único trabajo cuya falla cuenta ese issue.
 const SCHEDULED = {
   'n8n.yml': { name: 'La prueba semanal de los flujos de n8n', days: 8, doc: 'docs/n8n.md' },
   'drift-audit.yml': { name: 'La auditoría semanal de deriva', days: 8, doc: 'docs/auditoria-deriva-fuentes.md', own: 'enso-fp:drift-audit' },
   'memoria-cosecha.yml': { name: 'La cosecha de Memoria de desastres', days: 2, doc: 'docs/memoria-desastres.md' },
   'tablero-lento.yml': { name: 'La lectura diaria de las fuentes lentas del tablero', days: 3, doc: 'docs/tablero/externo.md' },
+  'despues-de-publicar.yml': { name: 'La revisión de después de publicar', days: 2, doc: 'docs/operaciones.md', own: 'enso-fp:pruebas-tras-publicar', ownJob: 'pruebas' },
   'tablero-prospectiva.yml': { name: 'La prospectiva diaria del tablero', days: 3, doc: 'docs/tablero/prospectiva.md' },
 };
 const BUSY = ['queued', 'in_progress', 'waiting', 'pending', 'requested'];
@@ -173,9 +175,14 @@ function scheduledTrouble(check, last, told, now) {
   return `falló el ${last.created_at} (${last.html_url || 'ver la pestaña Actions'})`;
 }
 
-// ¿El propio flujo abrió o comentó su issue desde que empezó esa corrida?
-const toldBy = (open, check, last) => Boolean(check.own && last)
-  && open.some((i) => (i.body || '').includes(`<!-- ${check.own} -->`) && Date.parse(i.updated_at) >= Date.parse(last.created_at));
+// ¿El propio flujo abrió o comentó su issue desde que empezó esa corrida, y no falló nada más que lo que ese issue cuenta?
+async function toldBy(github, context, open, check, last) {
+  const told = Boolean(check.own && last)
+    && open.some((i) => (i.body || '').includes(`<!-- ${check.own} -->`) && Date.parse(i.updated_at) >= Date.parse(last.created_at));
+  if (!told || !check.ownJob) return told;
+  const { data } = await github.rest.actions.listJobsForWorkflowRun({ ...context.repo, run_id: last.id, filter: 'latest', per_page: 100 });
+  return data.jobs.every((j) => j.name === check.ownJob || ['success', 'skipped'].includes(j.conclusion));
+}
 
 async function checkScheduled({ github, context, core, now }) {
   const branch = context.payload.repository?.default_branch || 'main';
@@ -185,7 +192,7 @@ async function checkScheduled({ github, context, core, now }) {
     // Una corrida a mano que sale bien también cuenta; una cancelada no dice nada.
     const last = data.workflow_runs.find((r) => r.head_branch === branch && r.event !== 'pull_request'
       && r.status === 'completed' && !['cancelled', 'skipped'].includes(r.conclusion));
-    const trouble = scheduledTrouble(check, last, toldBy(open, check, last), now);
+    const trouble = scheduledTrouble(check, last, await toldBy(github, context, open, check, last), now);
     core.info(`${file}: ${trouble || 'bien'}`);
     const fp = `<!-- enso-fp:scheduled-${file} -->`;
     const prev = open.find((i) => (i.body || '').includes(fp));

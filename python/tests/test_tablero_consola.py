@@ -27,6 +27,7 @@ ESQUEMA = json.loads((CONTRATO / "interno.schema.json").read_text(encoding="utf-
 EJEMPLO = json.loads((CONTRATO / "ejemplos" / "interno.json").read_text(encoding="utf-8"))
 
 
+@pytest.mark.nucleo
 @pytest.mark.parametrize("archivo", sorted(p.name for p in JS.glob("tablero_*.test.mjs")))
 def test_api_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=300)
@@ -179,6 +180,7 @@ def test_una_cuenta_mal_pedida_no_escribe_nada(tmp_path, cuenta):
     assert not (tmp_path / "x").exists()
 
 
+@pytest.mark.nucleo
 def test_las_contrasenas_no_se_escriben_en_el_repositorio():
     assert tablero_cuentas.main(["--out", str(ROOT / "claves"), "--cuenta", "canales1=canales"]) == 2
     assert not (ROOT / "claves").exists()

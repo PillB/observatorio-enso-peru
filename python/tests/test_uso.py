@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 JS = Path(__file__).resolve().parent / "js"
 
 
+@pytest.mark.nucleo
 def test_usage_api_with_node():
     node = shutil.which("node")
     if not node:

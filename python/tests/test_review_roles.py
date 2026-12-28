@@ -360,14 +360,17 @@ def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_pa
 
 
 def test_only_the_process_documents_are_left_out_of_the_publication():
-    """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
+    """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la suite que corre sobre
+    lo publicado."""
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
     assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
 
 
 @pytest.mark.parametrize("path, command", [
     ("workflows/ci.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser" --durations=30'),
-    ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'),
+    ("workflows/observatory.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "nucleo and not browser"'),
+    ("workflows/despues-de-publicar.yml", 'run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"'
+                                          ' --junitxml=test-results/unitarias.xml'),
     ("scripts/registry-gate.sh", '(cd python && python -m tools.build_registry --check && python -m pytest -q -p no:cacheprovider'
                                  ' -n auto --dist worksteal -m "not browser and not proceso")'),
 ])

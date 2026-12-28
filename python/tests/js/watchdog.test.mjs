@@ -26,7 +26,7 @@ const probeRun = (hours, extra = {}) => ({
 
 // GitHub de mentira: `branches` da el latido de cada rama (un objeto, un Error o nada → 404); `runs`, las corridas
 // de cada flujo (por omisión, una sonda semanal buena de hace 2 días).
-function fake({ branches = {}, issues = [], runs = {} } = {}) {
+function fake({ branches = {}, issues = [], runs = {}, jobs = [] } = {}) {
   const byWorkflow = { 'probe-sources.yml': [probeRun(48)], ...Object.fromEntries(Object.keys(SCHEDULED).map((k) => [k, [probeRun(20)]])), ...runs };
   const calls = [];
   const all = issues.map((i) => ({ state: 'open', updated_at: ago(1), ...i }));
@@ -35,6 +35,7 @@ function fake({ branches = {}, issues = [], runs = {} } = {}) {
       actions: {
         enableWorkflow: async () => {},
         listWorkflowRuns: async (p) => ({ data: { workflow_runs: byWorkflow[p.workflow_id] || [] } }),
+        listJobsForWorkflowRun: async (p) => { assert.equal(p.run_id, 77); return { data: { jobs } }; },
         createWorkflowDispatch: async (p) => { calls.push(['dispatch', p.ref, p.workflow_id]); },
       },
       issues: {
@@ -230,6 +231,18 @@ describe('vigilante: los demás flujos programados', () => {
       const f = fake({ runs: run(conclusion), issues });
       await go(f);
       assert.equal(said(f).length, 1, `${conclusion} ${issues.length}`);
+    }
+  });
+
+  it('el issue de las pruebas no tapa la falla del trabajo que escribe las incidencias', async () => {
+    const own = { number: 6, body: 'fallan dos\n\n<!-- enso-fp:pruebas-tras-publicar -->', updated_at: ago(2) };
+    const runs = { 'despues-de-publicar.yml': [probeRun(3, { id: 77, conclusion: 'failure' })] };
+    const jobs = (incidencias, aviso = 'success') => Object.entries({ corrida: 'success', incidencias, pruebas: 'failure', aviso })
+      .map(([name, conclusion]) => ({ name, conclusion }));
+    for (const [trabajos, abre] of [[jobs('success'), 0], [jobs('skipped'), 0], [jobs('failure'), 1], [jobs('success', 'failure'), 1]]) {
+      const f = fake({ runs, issues: [own], jobs: trabajos });
+      await go(f);
+      assert.equal(said(f).length, abre, JSON.stringify(trabajos));
     }
   });
 

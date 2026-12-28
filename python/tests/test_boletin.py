@@ -227,18 +227,25 @@ def test_empty_feed_is_all_green_and_says_it_is_not_safety():
     assert "no quiere decir que no haya peligro" in d["headline"][0]["text"].lower()
 
 
-def test_email_is_self_contained_and_escapes_text(doc):
-    h = doc["email"]["html"]
-    assert "<script" not in h.lower() and "<svg" not in h.lower() and "<img" not in h.lower()
+def _missing(text: str, *parts: str) -> list[str]:
+    return [p for p in parts if p not in text]
+
+
+def test_email_is_self_contained(doc):
+    h, text = doc["email"]["html"], doc["email"]["text"]
+    assert _missing(h.lower(), "<script", "<svg", "<img") == ["<script", "<svg", "<img"]
     assert h.count('role="img"') == 1  # el mosaico
-    assert all(f">{a}<" in h for a in B.ABBR.values())
-    assert "<!--cambios-->" in h and "#/boletin" in h and "wa.me/?text=" in h
+    assert _missing(h, *(f">{a}<" for a in B.ABBR.values()), "<!--cambios-->", "#/boletin", "wa.me/?text=") == []
+    assert doc["email"]["subject"].startswith("Boletín El Niño N° 1: ") and "Tumbes" in text
+    assert "data/boletin-compartir.html?n=1" in doc["whatsapp"] and len(doc["whatsapp"]) < 1000
+
+
+@pytest.mark.nucleo
+def test_email_escapes_hostile_text(doc):
     evil = copy.deepcopy(doc)
-    evil["headline"][0]["text"] = '<img src=x onerror=alert(1)>'
-    assert "<img src=x" not in B.email_html(evil, "https://x/")
-    assert doc["email"]["subject"].startswith("Boletín El Niño N° 1: ")
-    assert "Tumbes" in doc["email"]["text"] and "data/boletin-compartir.html?n=1" in doc["whatsapp"]
-    assert len(doc["whatsapp"]) < 1000
+    evil["headline"][0]["brief"] = '<img src=x onerror=alert(1)>'
+    sent = B.email_html(evil, "https://x/")
+    assert "<img src=x" not in sent and "&lt;img src=x onerror=alert(1)&gt;" in sent
 
 
 def test_tile_map_has_every_department_once():
@@ -311,6 +318,7 @@ def test_broken_inputs_never_take_the_bulletin_down(feed, official, esc, prev):
     B.csv_events(d), B.csv_segments(d), B.atom_feed(d, "https://x/")
 
 
+@pytest.mark.nucleo
 def test_links_from_sources_are_http_only_and_dates_are_iso():
     d = B.build(_item(url="javascript:alert(1)", document="data:text/html,x"), {}, None, NOW)
     assert d["events"][0]["url"] is None
@@ -319,6 +327,7 @@ def test_links_from_sources_are_http_only_and_dates_are_iso():
     assert d["events"][0]["from"] == "2026-11-10T14:00:00+00:00"  # Safari no entiende la fecha con espacio
 
 
+@pytest.mark.nucleo
 def test_csv_cells_never_start_a_formula():
     d = B.build(_item(title="=HYPERLINK(\"http://x\")", institution="+SENAMHI", geo={"places": [
         {"code": "2401", "level": "provincia", "name": "@Tumbes", "confidence": 0.9}]}), {}, None, NOW)
@@ -459,6 +468,7 @@ def test_atom_feed_carries_the_map_of_the_current_edition(doc):
     assert x.count('rel="enclosure" type="image/png"') == 1 and "data/boletin.png?n=1" in x
 
 
+@pytest.mark.nucleo
 def test_subscription_api_with_node():
     import shutil
     import subprocess

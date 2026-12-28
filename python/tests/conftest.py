@@ -49,6 +49,7 @@ def pytest_addoption(parser):
 def pytest_configure(config):
     config.addinivalue_line("markers", "browser: recorridos de usuario en Chromium (requieren --site-dir)")
     config.addinivalue_line("markers", "proceso: documentos de trabajo del repositorio; corren en ci.yml y no frenan la publicación")
+    config.addinivalue_line("markers", "nucleo: decide si una edición se publica (test_nucleo.py); lo demás no frena los avisos nuevos")
 
 
 def history(prefix: str) -> list[Path]:
