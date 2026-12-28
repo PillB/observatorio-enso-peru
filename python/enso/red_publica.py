@@ -5,7 +5,7 @@ la red local, y uno que hoy apunta afuera puede cambiar entre una consulta y la 
 sola vez, se miran sus direcciones y la conexión se abre con una de las que se miraron. A las de la red local no se les abre
 ni la conexión, y el error que se publica es el mismo que el de un nombre que no existe: cuál fue queda en el registro local.
 
-Lo que no puede reconocer (T108): la dirección de internet del router de la casa, que el equipo no conoce; en una red con
+Lo que no puede reconocer (T167): la dirección de internet del router de la casa, que el equipo no conoce; en una red con
 IPv4 de internet, los equipos vecinos; y, con un proxy, a dónde lleva un nombre, porque lo resuelve el proxy y aquí solo se ve
 lo que dice la URL (``_check_name``). Los pedidos a la API de GitHub y los de ``git`` no pasan por aquí: van siempre al mismo
 servidor, por HTTPS.

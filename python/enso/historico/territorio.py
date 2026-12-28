@@ -45,7 +45,22 @@ NAME_ALIASES = {"nasca": "nazca", "kimbiri": "quimbiri", "daniel alomia robles":
                 "san francisco de asis yarusyacan": "san francisco de asis de yarusyacan", "zana": "sana",
                 "el arenal": "arenal", "raimondi": "raymondi", "antonio raimondi": "antonio raymondi",
                 "san miguel del faique": "san miguel de el faique", "ccapacmarca": "capacmarca",
-                "san pedro de laraos": "laraos"}
+                "san pedro de laraos": "laraos", "san francisco de mosca": "san francisco", "yauri": "espinar",
+                "nahuinpuquio": "nahuimpuquio", "nahuipuquio": "nahuimpuquio", "chalhuahuacho": "challhuahuacho",
+                "seclla": "secclla", "gollarisquizga": "goyllarisquizga", "huanuquite": "huanoquite",
+                "codo de pozuzo": "codo del pozuzo", "santa maria de nieva": "nieva", "villa de arma": "arma",
+                "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal",
+                "constitucional del callao": "callao", "puerto eten": "eten puerto",
+                "machu pichu": "machupicchu", "machupichu": "machupicchu",
+                # Los del COEN hasta 2024, que solo tienen un distrito posible en su departamento.
+                "banos del inca": "los banos del inca", "caja espiritu": "caja", "caja de espiritu": "caja",
+                "ascencion": "ascension", "kichki": "quisqui", "san martin de alao": "san martin",
+                "fundicion de tinyahuarco": "tinyahuarco", "tintay punco": "tintay puncu", "tomayquichua": "tomay kichwa",
+                "pampas del hospital": "pampas de hospital", "pinto de recodo": "pinto recodo",
+                "von humboldt": "alexander von humboldt", "san antonio de cumbaza": "san antonio",
+                "san agustin de cajas": "san agustin", "amarillis": "amarilis", "quilcapunco": "quilcapuncu",
+                "san francisco de yarusyacan": "san francisco de asis de yarusyacan",
+                "la banda del shilcayo": "la banda de shilcayo", "san luis de la lucma": "san luis de lucma"}
 
 
 def _name(s: str) -> str:
@@ -108,6 +123,13 @@ class Territory:
             return code
         return None
 
+    def _department(self, dk: str, pk: str, sk: str) -> str:
+        """La clave del departamento. El INDECI escribe «Lima» en lugares del Callao («DISTRITO DE VENTANILLA – LIMA»,
+        «PROVINCIA CONSTITUCIONAL DEL CALLAO – LIMA»)."""
+        dk = DEP_ALIASES.get(dk, dk)
+        chalaco = "callao" in pk or ("dist", "callao", sk) in self._by_name  # ningún distrito de Lima se llama igual
+        return "callao" if dk == "lima" and chalaco else dk
+
     def resolve(self, dep: str = "", prov: str = "", dist: str = "", code: str = "") -> Optional[str]:
         """El UBIGEO más fino que respaldan el código y los nombres de la fuente.
 
@@ -116,8 +138,8 @@ class Territory:
         c = self.normalize(code)
         if c and len(c) == 6:
             return c
-        dk, pk, sk = key(dep), _name(prov), _name(dist)
-        dk = DEP_ALIASES.get(dk, dk)
+        pk, sk = _name(prov), _name(dist)
+        dk = self._department(key(dep), pk, sk)
         pc = None
         if prov and not (c and len(c) >= 4):
             hit = self._by_name.get(("prov", dk, pk))

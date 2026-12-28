@@ -16,6 +16,7 @@ pytest.importorskip("h5py")
 
 from enso.tablero.pro_red import FuenteError  # noqa: E402
 from enso.tormentas import archivo, ciclo, comprueba, documento, goes, malla, rasgos, recalibra  # noqa: E402
+from enso.tormentas.intentos import Intentos  # noqa: E402
 from tests.test_tormentas_calculo import nube  # noqa: E402
 from tests.test_tormentas_fuentes import nc, pixel  # noqa: E402
 
@@ -135,7 +136,7 @@ def test_un_dia_se_cuenta_una_vez_y_solo_cuando_ya_termino(tmp_path):
         pedido.append((a, b))
         return imagenes(a, b)
 
-    x = comprueba.comprobar_dia(tmp_path, DIA, trae, cierre)
+    x = comprueba.comprobar_dia(tmp_path, DIA, trae)
     assert (x["emitidos"], x["esperados"], x["sinSaber"]) == (1, 96, 0)
     assert pedido[0][1] >= rasgos.limites(INICIO + timedelta(hours=23, minutes=50), 4)[1]  # alcanza la última ventana del día
     assert comprueba.pendientes(tmp_path, cierre) == []
@@ -147,30 +148,29 @@ def test_con_pocas_imagenes_el_dia_queda_pendiente_en_vez_de_perderse(tmp_path):
     todas = imagenes(INICIO, cierre)
     faltan = 186 // comprueba.UNA_DE + 1  # 31 horas de imágenes son 186 y la de las 00:00
     with pytest.raises(FuenteError, match="se pudieron leer 154 imágenes de 186"):
-        comprueba.comprobar_dia(tmp_path, DIA, lambda *_: todas[faltan + 1:], cierre)
+        comprueba.comprobar_dia(tmp_path, DIA, lambda *_: todas[faltan + 1:])
     assert comprueba.pendientes(tmp_path, cierre) == [DIA]
-    comprueba.comprobar_dia(tmp_path, DIA, lambda *_: todas[faltan:], cierre)
+    comprueba.comprobar_dia(tmp_path, DIA, lambda *_: todas[faltan:])
     assert comprueba.pendientes(tmp_path, cierre) == []
 
 
-@pytest.mark.parametrize("dias, minimo", [(5, 155), (6, 0)])
-def test_pasados_cinco_dias_se_cuenta_con_las_imagenes_que_haya(tmp_path, dias, minimo):
-    """Al octavo día sale del plazo: si nunca se anota, un día sin satélite desaparece y los aciertos parecen mejores."""
+@pytest.mark.parametrize("intentos, minimo", [(39, 155), (40, 0)])
+def test_despues_de_40_intentos_se_cuenta_con_las_imagenes_que_haya(tmp_path, intentos, minimo):
+    """Si nunca se anota, un día sin satélite desaparece y los aciertos parecen mejores."""
     archivo.guardar(tmp_path, pronostico())
     pedidos = []
 
     def ninguna(_a, _b, cuantas, _parte):
         pedidos.append(cuantas)
         return []
-    ahora = datetime(2026, 12, 20 + dias, 23, tzinfo=UTC)
+    ahora = INICIO + timedelta(days=1, hours=8)
     if minimo:
         with pytest.raises(FuenteError):
-            comprueba.comprobar_dia(tmp_path, DIA, ninguna, ahora)
+            comprueba.comprobar_dia(tmp_path, DIA, ninguna, intentos)
     else:
-        x = comprueba.comprobar_dia(tmp_path, DIA, ninguna, ahora)
+        x = comprueba.comprobar_dia(tmp_path, DIA, ninguna, intentos)
         assert (x["emitidos"], x["sinSaber"], np.sum(x["celdas"])) == (1, 4, 0)
-    assert pedidos == [minimo]
-    assert comprueba.pendientes(tmp_path, ahora)[0] == (DIA if minimo else DIA + timedelta(days=1))
+    assert pedidos == [minimo] and comprueba.pendientes(tmp_path, ahora) == ([DIA] if minimo else [])
 
 
 def _apagada_el_20(pedidos: list[str]) -> ciclo.Red:
@@ -187,43 +187,45 @@ def _apagada_el_20(pedidos: list[str]) -> ciclo.Red:
 
 @pytest.fixture
 def con_un_dia_apagado(tmp_path, monkeypatch):
-    """(la carpeta con 8 días de pronósticos, lo que se bajó, cuenta(día): una corrida de ese día a las 08:00 y qué días quedan contados)."""
-    for n in range(8):
+    """(la carpeta con 4 días de pronósticos, lo que se bajó, los intentos, cuenta(): tres horas después, una pasada y qué días quedan)."""
+    for n in range(4):
         archivo.guardar(tmp_path, pronostico(INICIO + timedelta(days=n, hours=9)))
     lluvia = np.zeros((malla.FILAS, malla.COLUMNAS), np.float32)  # leer 187 archivos por día tardaría un minuto y no se prueba aquí
     monkeypatch.setattr(goes, "leer", lambda contenido, clave: goes.Imagen(goes._hora_de(clave), lluvia))
-    pedidos = []
-    red = _apagada_el_20(pedidos)
+    pedidos, intentos = [], Intentos()
+    red, pasadas = _apagada_el_20(pedidos), iter(range(8, 24, 3))
 
-    def cuenta(dia):
-        ciclo.poner_al_dia(tmp_path, red, datetime(2026, 12, dia, 8, tzinfo=UTC))
+    def cuenta():
+        ciclo.poner_al_dia(tmp_path, red, datetime(2026, 12, 24, next(pasadas), tzinfo=UTC), print, intentos)
         return [x["dia"][-2:] for x in comprueba.leer(tmp_path)]
-    return tmp_path, pedidos, cuenta
+    return tmp_path, pedidos, intentos, cuenta
 
 
-def test_un_dia_sin_satelite_no_detiene_la_cuenta_de_los_que_siguen(con_un_dia_apagado, capsys):
-    _, pedidos, cuenta = con_un_dia_apagado
-    assert cuenta(22) == ["21"]
-    assert "la NOAA publicó 151 imágenes" in capsys.readouterr().out
+def test_un_dia_sin_satelite_no_detiene_la_cuenta_de_los_que_siguen(con_un_dia_apagado):
+    _, pedidos, intentos, cuenta = con_un_dia_apagado
+    assert cuenta() == ["21"]
+    (cual, x), = intentos.deja().items()
+    assert (cual, x["van"]) == ("contar 2026-12-20", 1) and "la NOAA publicó 151 imágenes" in x["motivo"]
     assert not [u for u in pedidos if "/2026/12/20/2" in u]  # las del 20 no se bajan si no van a alcanzar
 
 
-def test_un_dia_sin_satelite_se_anota_antes_de_que_venza_su_plazo(con_un_dia_apagado):
-    carpeta, _, cuenta = con_un_dia_apagado
-    assert [cuenta(d)[-1] for d in (22, 23, 24, 25)] == ["21", "22", "23", "24"]
-    assert cuenta(26) == ["20", "21", "22", "23", "24"]  # en orden, aunque se anotó al final
-    assert comprueba.leer(carpeta)[0]["sinSaber"] == 4
-    assert comprueba.pendientes(carpeta, datetime(2026, 12, 26, 8, tzinfo=UTC)) == [date(2026, 12, 25)]
+def test_un_dia_sin_satelite_se_termina_anotando(con_un_dia_apagado):
+    carpeta, _, intentos, cuenta = con_un_dia_apagado
+    assert [cuenta()[-1] for _ in range(4)] == ["21", "22", "23", "23"] and intentos.van("contar 2026-12-20") == 4
+    for n in range(36):
+        intentos.fallo("contar 2026-12-20", INICIO, "")
+    assert cuenta() == ["20", "21", "22", "23"] and intentos.deja() == {}  # en orden, aunque se anotó al final
+    assert comprueba.leer(carpeta)[0]["sinSaber"] == 4 and comprueba.pendientes(carpeta, datetime(2026, 12, 24, 8, tzinfo=UTC)) == []
 
 
 @pytest.fixture
 def bajan(tmp_path, monkeypatch):
-    """bajan(día, hora, falla): una corrida de ese día en que, de las 187 imágenes publicadas, una de cada ``falla`` no se puede bajar."""
+    """bajan(intentos, falla): una corrida un mes después en que, de las 187 imágenes publicadas, una de cada ``falla`` no se puede bajar."""
     archivo.guardar(tmp_path, pronostico(INICIO + timedelta(hours=9)))
     lluvia = np.zeros((malla.FILAS, malla.COLUMNAS), np.float32)
     monkeypatch.setattr(goes, "leer", lambda contenido, clave: goes.Imagen(goes._hora_de(clave), lluvia))
 
-    def corre(dia, falla):
+    def corre(intentos, falla):
         class Cortada(RedDeMentira):
             vez = 0
 
@@ -234,20 +236,22 @@ def bajan(tmp_path, monkeypatch):
                 if Cortada.vez % falla == 0:
                     raise FuenteError(f"{direccion}: HTTP 503")
                 return b""
-        ciclo.poner_al_dia(tmp_path, Cortada(ultima=INICIO + timedelta(days=20)).red(), datetime(2026, 12, dia, 8, tzinfo=UTC))
+        van = Intentos({f"contar {DIA}": {"van": intentos, "ultimo": "2026-12-21T00:00:00Z", "motivo": ""}})
+        ciclo.poner_al_dia(tmp_path, Cortada(ultima=INICIO + timedelta(days=40)).red(), INICIO + timedelta(days=30), print, van)
+        print(van.deja())
         return {x["dia"]: x["sinSaber"] for x in comprueba.leer(tmp_path)}.get(DIA.isoformat())
     return corre
 
 
-def test_una_falla_de_un_rato_no_deja_un_dia_sin_comprobar_para_siempre(bajan, capsys):
-    """Al sexto día se acepta que la NOAA no haya publicado todo; no que hoy no se pueda bajar. Lo contado ya no se cambia."""
-    assert bajan(26, falla=1) is None and "de las 187 imágenes publicadas se pudieron leer 0" in capsys.readouterr().out
-    assert bajan(26, falla=5) is None  # 150 de 187
-    assert bajan(26, falla=6) == 0     # 156 de 187
+def test_al_volver_de_un_mes_apagada_una_falla_de_un_rato_no_deja_el_dia_sin_comprobar_para_siempre(bajan, capsys):
+    """Que haya pasado un mes no es haberlo intentado un mes. Lo contado ya no se cambia."""
+    assert bajan(0, falla=1) is None and "de las 187 imágenes publicadas se pudieron leer 0" in capsys.readouterr().out
+    assert bajan(comprueba.PLAZO - 1, falla=5) is None  # 150 de 187
+    assert bajan(0, falla=6) == 0                       # 156 de 187
 
 
-def test_el_ultimo_dia_del_plazo_se_cuenta_con_lo_que_se_baje(bajan):
-    assert bajan(27, falla=1) == 4
+def test_en_el_ultimo_intento_se_cuenta_con_lo_que_se_baje(bajan):
+    assert bajan(comprueba.PLAZO, falla=1) == 4
 
 
 def test_un_dia_en_que_no_se_calculo_nada_tambien_se_anota(tmp_path):
@@ -255,9 +259,28 @@ def test_un_dia_en_que_no_se_calculo_nada_tambien_se_anota(tmp_path):
     archivo.guardar(tmp_path, pronostico())
     dos_dias = INICIO + timedelta(days=2) + comprueba.CIERRE
     assert comprueba.pendientes(tmp_path, dos_dias) == [DIA, DIA + timedelta(days=1)]  # y no los de antes del primero
-    x = comprueba.comprobar_dia(tmp_path, DIA + timedelta(days=1), lambda *_: pytest.fail("no hay nada que comparar"), dos_dias)
+    x = comprueba.comprobar_dia(tmp_path, DIA + timedelta(days=1), lambda *_: pytest.fail("no hay nada que comparar"))
     assert (x["emitidos"], x["esperados"]) == (0, 96)
     assert recalibra.puntaje([x])[0]["mejoraPct"] is None  # nada que comparar no es 0 % ni 100 %
+
+
+@pytest.mark.parametrize("danada, desde", [("", 21), ('{"v": 1, "dia"\n', 22), ('{"v":1,"dia":"2026-12-21","emi\n', 22), ("\0\n\1\n", 23)])
+def test_despues_de_dos_meses_apagada_cada_dia_queda_anotado(tmp_path, danada, desde):
+    """Lo último guardado es del día 20 y ya se contó y se borró. Los días de las líneas dañadas no estuvieron callados: los primeros que faltan."""
+    contado = json.dumps(linea_de({}, dia=DIA.isoformat()))
+    (tmp_path / comprueba.NOMBRE).write_text(f"{contado}\n{danada}")
+    for _ in range(2):  # y después de apartarlas da lo mismo
+        dias = comprueba.pendientes(tmp_path, INICIO + timedelta(days=60, hours=6))  # 6 horas: el día 59 todavía no cierra
+        assert dias == [date(2026, 12, 1) + timedelta(days=n - 1) for n in range(desde, 79)]
+        assert comprueba.sanea(tmp_path) in (0, danada.count("\n"))
+
+
+@pytest.mark.parametrize("pasaron, desde", [(5, 1), (22, 1), (23, 2)])
+def test_una_linea_danada_solo_tapa_un_dia_del_que_ya_no_se_guardan_los_pronosticos(tmp_path, pasaron, desde):
+    """De las últimas tres semanas se guardan: si no hay ninguno, no lo hubo, y la línea dañada es de otro día."""
+    (tmp_path / comprueba.NOMBRE).write_text(json.dumps(linea_de({}, dia=DIA.isoformat())) + "\n\0\n")
+    dias = comprueba.pendientes(tmp_path, INICIO + timedelta(days=pasaron, hours=8))
+    assert dias == [DIA + timedelta(days=n) for n in range(desde, pasaron)]
 
 
 def _recorta(contenido: bytes) -> bytes:
@@ -290,7 +313,7 @@ def test_un_pronostico_guardado_que_no_se_lee_se_dice_y_no_detiene(tmp_path, dan
     rota = archivo.ruta(tmp_path, INICIO + goes.CADA)
     rota.write_bytes(dana(bueno.read_bytes()))
     dicho = []
-    x = comprueba.comprobar_dia(tmp_path, DIA, lambda a, b, *_: imagenes(a, b), INICIO + timedelta(days=2), dicho.append)
+    x = comprueba.comprobar_dia(tmp_path, DIA, lambda a, b, *_: imagenes(a, b), avisa=dicho.append)
     assert x["emitidos"] == 1 and len(dicho) == 1 and rota.name in dicho[0]
     assert archivo.ultima_imagen(tmp_path, INICIO + timedelta(hours=1)) == INICIO + goes.CADA
 
@@ -299,7 +322,7 @@ def test_las_lineas_de_otra_version_se_guardan_y_no_se_suman(tmp_path):
     archivo.guardar(tmp_path, pronostico())
     vieja = '{"dia":"2026-12-19","celdas":[]}'
     (tmp_path / comprueba.NOMBRE).write_text(vieja + "\n", encoding="utf-8")
-    comprueba.comprobar_dia(tmp_path, DIA, lambda a, b, *_: imagenes(a, b), INICIO + timedelta(days=2))
+    comprueba.comprobar_dia(tmp_path, DIA, lambda a, b, *_: imagenes(a, b))
     assert [x["dia"] for x in comprueba.leer(tmp_path)] == ["2026-12-20"]
     assert (tmp_path / comprueba.NOMBRE).read_text(encoding="utf-8").startswith(vieja + "\n")
 
@@ -320,7 +343,7 @@ def linea_de(celdas: dict, version="v1", dia="2026-12-20") -> dict:
         c.celdas[:, r, ya, k] += cuantas
         c.franjas[:, r, ya, tramo] += cuantas
         c.crudas[:, r, k] += cuantas
-    return {"v": comprueba.VERSION, "dia": dia, "emitidos": 1, "esperados": 96, "sinSaber": 0, "versiones": [version], "celdas": c.celdas.tolist(),
+    return {"v": comprueba.VERSION, "dia": dia, "emitidos": 1, "recibidos": 1, "esperados": 96, "sinSaber": 0, "versiones": [version], "celdas": c.celdas.tolist(),
             "franjas": c.franjas.tolist(), "crudas": c.crudas.tolist()}
 
 
@@ -445,6 +468,14 @@ def test_el_resumen_es_de_la_ventana_con_tiempo_y_solo_de_donde_no_llovia():
     x = ciclo.resumen(lineas, datetime(2026, 12, 6, tzinfo=UTC))
     assert (x["desde"], x["hasta"], x["emitidos"], x["esperados"], x["diasConLluvia"]) == ("2026-12-01", "2026-12-04", 4, 384, 4)
     assert x["mejoraPct"] == pytest.approx(56.2, abs=0.1)
+
+
+def test_lo_publicado_dice_cuantos_llegaron_y_empieza_el_dia_en_que_llego_el_primero():
+    """Los días 1 y 2 todavía no había tablero; el 4 estuvo caído todo el día, y eso sí cuenta."""
+    lineas = [{**linea_de({(1, 0, 80, 3): (4, 16)}, dia=f"2026-12-0{d}"), "emitidos": 90, "recibidos": n} for d, n in ((1, 0), (2, 0), (3, 50), (4, 0))]
+    x = ciclo.resumen(lineas, datetime(2026, 12, 6, tzinfo=UTC))
+    assert (x["desde"], x["hasta"], x["emitidos"], x["esperados"], x["diasConLluvia"]) == ("2026-12-03", "2026-12-04", 50, 192, 2)
+    assert ciclo.resumen(lineas[:2], datetime(2026, 12, 6, tzinfo=UTC)) is None
 
 
 @pytest.mark.parametrize("dias, cuantos", [(60, 1), (61, 0)])
@@ -636,11 +667,12 @@ def test_con_una_imagen_rota_en_medio_sigue_y_con_dos_se_detiene(tmp_path):
     assert not (tmp_path / "b").exists() and not (tmp_path / "c").exists()  # lo que no se pudo calcular no se archiva
 
 
-def test_si_no_se_puede_comprobar_un_dia_se_dice_y_el_calculo_sigue(tmp_path, capsys):
+def test_si_no_se_puede_comprobar_un_dia_queda_dicho_y_sigue_pendiente(tmp_path):
     archivo.guardar(tmp_path, pronostico())
 
     def cae(direccion):
         raise FuenteError(f"{direccion}: HTTP 500")
-    ciclo.poner_al_dia(tmp_path, ciclo.Red(cae, cae), INICIO + timedelta(days=2))
-    assert "no se pudo comprobar el 2026-12-20" in capsys.readouterr().out
+    intentos = Intentos()
+    ciclo.poner_al_dia(tmp_path, ciclo.Red(cae, cae), INICIO + timedelta(days=2), print, intentos)
+    assert "HTTP 500" in intentos.deja()["contar 2026-12-20"]["motivo"]
     assert comprueba.pendientes(tmp_path, INICIO + timedelta(days=2)) == [DIA]
