@@ -141,10 +141,13 @@ class Edicion:
     def __init__(self, base, root, navegador, cual):
         leer = lambda n: json.loads((root / "data" / f"{n}.json").read_text(encoding="utf-8"))  # noqa: E731
         publicado = leer("feed")
-        dia, _, despues = cual.partition("+")  # «2026-12-28+80»: esa edición, 80 horas más tarde
+        dia, _, horas = cual.partition("+")
+        despues = timedelta(hours=int(horas or 0))
         self.base, self.id, self.feed = base, leer("dashboard")["publicationId"], _feed_de(dia, publicado)
-        self.armada = cuenta.hora(self.feed["generatedAt"])
-        self.ahora = self.armada + timedelta(hours=int(despues or 0), seconds=30)
+        del_corte = cuenta.hora(self.feed["generatedAt"])
+        # Una guardada se arma otra vez a la hora en que se mira; la que se va a publicar ya está armada.
+        self.armada = del_corte if dia == "publicada" else del_corte + despues
+        self.ahora = del_corte + despues + timedelta(seconds=30)
         self.ctx = navegador.new_context(viewport={"width": 390, "height": 844}, locale="es-PE", timezone_id="America/Lima")
         self.ctx.add_init_script(FIJO)
         self.boletin = leer("boletin") if dia == "publicada" else _boletin_de(self.feed, self.armada, publicado)
@@ -167,7 +170,8 @@ class Edicion:
 
 
 #: La edición que se va a publicar se mira a su hora y 8 horas después: la de la noche (23:37) se lee casi toda al día
-#: siguiente, y los niveles del SENAMHI cambian a medianoche. «+80»: sin ningún rojo, con naranja y amarillo.
+#: siguiente, y los niveles del SENAMHI cambian a medianoche. «2026-12-28+80»: los avisos de ese día en una edición armada
+#: 80 horas después, cuando no queda ningún rojo y sí naranja y amarillo.
 @pytest.fixture(scope="module", params=[pytest.param("publicada", marks=pytest.mark.nucleo),
                                         pytest.param("publicada+8", marks=pytest.mark.nucleo), "2026-12-25", "2026-12-28",
                                         "2026-12-28+80", *SINTETICAS])
