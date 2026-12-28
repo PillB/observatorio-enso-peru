@@ -10,6 +10,9 @@ name: tablero-prospectiva
 
 on:
   workflow_dispatch:
+  # El reloj de n8n (n8n/dist/enso-n8n-reloj.json) lo pide a la hora: los turnos de GitHub llegan de 4 a 6 horas tarde.
+  repository_dispatch:
+    types: [enso-prospectiva]
   schedule:
     - cron: '40 9 * * *'
     - cron: '25 11 * * *'
@@ -26,6 +29,11 @@ on:
 
 permissions:
   contents: read
+
+# En un PR, un commit nuevo cancela la corrida del anterior. Las programadas no se cancelan: cada una es su propio grupo.
+concurrency:
+  group: tablero-prospectiva-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   pruebas:

@@ -38,17 +38,20 @@ const ACTIVE = new Set(['vigente', 'en-curso', 'proxima']);
 // ---------------------------------------------------------------------------
 // Modelo
 // ---------------------------------------------------------------------------
+/** El SENAMHI canceló el aviso o lo reemplazó por otro: ya no rige, aunque no haya llegado su fin. */
+const isClosed = ({ aviso }) => Boolean(aviso && (aviso.cancelled || aviso.replaced));
+
 export function phaseOf(it, now = Date.now()) {
-  const t = Date.parse(it.date);
+  const t = Date.parse(it.date), lasts = (it.currentHours || 24) * H;
   if (it.kind === 'pronostico') {
-    if (it.aviso?.cancelled) return 'vencida'; // la tabla del SENAMHI lo marca «(AVISO CANCELADO)»: lo reemplazó otro
+    if (isClosed(it)) return 'vencida';
     if (it.valid?.from && it.valid?.until) {
       const a = Date.parse(it.valid.from), b = Date.parse(it.valid.until);
       return now < a ? 'proxima' : now <= b ? 'vigente' : 'vencida';
     }
-    return now - t <= 24 * H ? 'vigente' : 'vencida';
+    return now - t <= lasts ? 'vigente' : 'vencida';
   }
-  if (it.kind === 'en-curso' || it.kind === 'deteccion') return now - t <= (it.currentHours || 24) * H ? 'en-curso' : 'reciente';
+  if (it.kind === 'en-curso' || it.kind === 'deteccion') return now - t <= lasts ? 'en-curso' : 'reciente';
   if (it.kind === 'reporte') return 'ocurrido';
   return now - t <= 24 * H ? 'en-curso' : 'reciente'; // publicación anterior al mapa: sin vigencia conocida
 }
@@ -211,8 +214,16 @@ export function scopeNote(generatedAt, now = Date.now()) {
   return html`${checked}Cuenta todos los peligros que avisan las instituciones, también calor, frío, viento, incendios y sismos; el <a href="#/boletin">Boletín</a> cuenta solo lluvias, huaicos, inundaciones y oleaje, por eso puede tener menos departamentos en rojo.`;
 }
 
+/** Un aviso que el SENAMHI canceló o reemplazó no «venció»: la etiqueta y el texto lo dicen, y no se inventa la hora. Uno
+ * reemplazado no está cancelado: el peligro sigue, en otro aviso. */
+const closed = (a) => (a.it?.aviso?.replaced ? ['Reemplazado', 'reemplazado por otro aviso del SENAMHI']
+  : a.it?.aviso?.cancelled ? ['Cancelado', 'cancelado por el SENAMHI'] : null);
+const phaseTag = (a) => html`<span class="tag tag-phase ph-${closed(a) ? 'cancelado' : a.phase}">${(closed(a) || PHASE[a.phase])[0]}</span>`;
+
 /** Desde cuándo o hasta cuándo rige una alerta con su ``phase``, en palabras. */
-export function phaseText(a) {
+export const phaseText = (a) => closed(a)?.[1] || phaseWhen(a);
+
+function phaseWhen(a) {
   if (a.phase === 'proxima') return `desde ${when(a.valid.from)}`;
   if (a.phase === 'vigente' && a.valid?.until) return `vigente hasta ${when(a.valid.until)}`;
   if (a.phase === 'vencida' && a.valid?.until) return `venció ${when(a.valid.until)}`;
@@ -260,7 +271,7 @@ export function itemBadges(it, now = Date.now(), dep = '') {
   if (!it.kind) return '';
   const a = toAlert(it, now);
   const here = dep && a.zones.size && a.deps.includes(dep) ? html` <span class="muted small">en ${DEP_NAMES[dep]}: ${hereText(a, dep)}</span>` : '';
-  return html`${levelChip(a, { small: true })}${here} <span class="tag tag-phase ph-${a.phase}">${PHASE[a.phase][0]}</span> <span class="muted small">${phaseText(a)}</span>${levelSource(a.sev)}${placeSource(it)}`;
+  return html`${levelChip(a, { small: true })}${here} ${phaseTag(a)} <span class="muted small">${phaseText(a)}</span>${levelSource(a.sev)}${placeSource(it)}`;
 }
 
 /** Quién repitió un aviso del SENAMHI (``copies`` de feed.json) y dónde leerlo: el aviso sale una vez, con los datos de la
@@ -702,7 +713,8 @@ export function depRanking(alerts, f, limit = 10) {
 export function timeline(alerts, f, now) {
   const t0 = now - 24 * H, t1 = now + 96 * H;
   const pos = (t) => Math.max(0, Math.min(100, ((t - t0) / (t1 - t0)) * 100));
-  const rows = alerts.filter((a) => matches(a, f) && (ACTIVE.has(a.phase) || a.phase === 'vencida'))
+  // Uno que el SENAMHI cerró no dura hasta el fin que tenía: su barra llegaba a los días que ya no rige.
+  const rows = alerts.filter((a) => matches(a, f) && (ACTIVE.has(a.phase) || (a.phase === 'vencida' && !closed(a))))
     .map((a) => {
       const a0 = a.valid?.from ? Date.parse(a.valid.from) : Date.parse(a.date);
       const a1 = a.valid?.until ? Date.parse(a.valid.until) : Date.parse(a.date) + (a.it.currentHours || 24) * H;

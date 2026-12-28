@@ -76,6 +76,7 @@ RULES = [
     {"rule": "aviso-empieza", "when": "Un aviso naranja o rojo que se esperaba empieza a regir", "tier": "inmediata"},
     {"rule": "enfen-estado", "when": "El ENFEN cambia de estado (por ejemplo, de Vigilancia a Alerta)", "tier": "inmediata"},
     {"rule": "aviso-cancelado", "when": "Se cancela un aviso naranja o rojo que ya se había comunicado", "tier": "inmediata"},
+    {"rule": "aviso-reemplazado", "when": "El SENAMHI reemplaza por otro un aviso que ya se había comunicado", "tier": "resumen"},
     {"rule": "resumen", "when": "Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio "
                                 "de estado, un escenario nuevo del CENEPRED, otro estado de la NOAA", "tier": "resumen"},
     {"rule": "duplicado", "when": "El mismo aviso difundido por dos instituciones, o una publicación sin cambios",
@@ -83,6 +84,9 @@ RULES = [
 ]
 KEEP_RECENT = 14
 ACTIVE = ("vigente", "en-curso", "proxima")
+#: Un aviso que el SENAMHI cerró antes de su fin (``aviso`` de la entrada) → cómo se llama aquí. Uno reemplazado no está
+#: cancelado: el peligro sigue, en otro aviso.
+CLOSED = {"replaced": "reemplazado", "cancelled": "cancelado"}
 MAG_ES = {"debil": "débil", "moderada": "moderada", "fuerte": "fuerte", "muy_fuerte": "muy fuerte",
           "extraordinaria": "extraordinaria"}
 CAT_ES = {"fria_fuerte": "La Niña fuerte", "fria_moderada": "La Niña moderada", "fria_debil": "La Niña débil",
@@ -147,20 +151,24 @@ def month(ym: Optional[str]) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # Avisos
 # ---------------------------------------------------------------------------------------------------------------
+def _closed(aviso: dict) -> Optional[str]:
+    return next((name for mark, name in CLOSED.items() if aviso.get(mark)), None)
+
+
 def phase(it: dict, now: datetime) -> str:
     """La misma regla que ``phaseOf`` del mapa de alertas (alertmap.js) y ``severity.phase``."""
     t = _dt(it.get("date"))
-    kind = it.get("kind")
+    kind, lasts = it.get("kind"), timedelta(hours=it.get("currentHours") or 24)
     if kind == "pronostico":
-        if (it.get("aviso") or {}).get("cancelled"):
-            return "cancelado"
+        if closed := _closed(it.get("aviso") or {}):
+            return closed
         v = it.get("valid") or {}
         a, b = _dt(v.get("from")), end_moment(v.get("until"))
         if a and b:
             return "proxima" if now < a else "vigente" if now <= b else "vencida"
-        return "vigente" if t and now - t <= timedelta(hours=24) else "vencida"
+        return "vigente" if t and now - t <= lasts else "vencida"
     if kind in ("en-curso", "deteccion"):
-        return "en-curso" if t and now - t <= timedelta(hours=it.get("currentHours") or 24) else "reciente"
+        return "en-curso" if t and now - t <= lasts else "reciente"
     if kind == "reporte":
         return "ocurrido"
     return "en-curso" if t and now - t <= timedelta(hours=24) else "reciente"
@@ -375,7 +383,7 @@ def _event_key(it: dict) -> str:
     """La clave de un aviso: su año y número, de la tabla del SENAMHI o, si no los trae, del mapa del que salió su nivel
     (la regla de ``avisoKey``, public/assets/js/lib/avisos.js). Así su copia de Telegram y la del COEN son una."""
     av = it.get("aviso") or {}
-    if av.get("num"):
+    if av.get("num") and it.get("kind") == "pronostico":  # «en este momento…» cita un aviso y no lo es
         return f"senamhi-aviso-{av.get('year')}-{av['num']}"
     m = _MAP_AVISO_RE.search(str((it.get("severity") or {}).get("basis") or ""))
     return f"senamhi-aviso-{m[2]}-{m[1]}" if m else str(it.get("id"))
@@ -508,7 +516,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
                 reports.append({"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
                                 "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))})
             continue
-        if ph not in ACTIVE and ph != "cancelado":
+        if ph not in (*ACTIVE, *CLOSED.values()):
             continue
         if not is_fen(it):
             others += ph in ACTIVE
@@ -541,10 +549,9 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
         merge_zone_ranks(main, other)
         _merge_places(main, other)
-        if "cancelado" in (main["phase"], other["phase"]):
-            main["phase"] = "cancelado"
+        main["phase"] = next((p for p in CLOSED.values() if p in (main["phase"], other["phase"])), main["phase"])
         merged[key] = main
-    evs = sorted(merged.values(), key=lambda e: (e["phase"] == "cancelado", -_reach(e), e["phase"] == "proxima",
+    evs = sorted(merged.values(), key=lambda e: (e["phase"] in CLOSED.values(), -_reach(e), e["phase"] == "proxima",
                                                  -(_dt(e["date"]) or now).timestamp()))
     reports.sort(key=lambda r: r["date"] or "", reverse=True)
     return evs, reports, others
@@ -862,6 +869,34 @@ def _dep_change(s: dict, a: int, b: int) -> str:
     return f"{s['name']} {'sube' if b > a else 'baja'} de {LEVELS[a][1].lower()} a {LEVELS[b][1].lower()}{why}."
 
 
+def dep_change(s: dict, before: int) -> dict:
+    """El cambio de nivel de un departamento. ``ahead``: baja hoy y en los próximos días vuelve a subir."""
+    now, up = s["rank"], s["rank"] > before
+    return {"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": before,
+            "tier": "inmediata" if up and now >= 2 else "resumen", "rank": now, "text": _dep_change(s, before, now),
+            **({"ahead": True} if s.get("rankLater") and not up else {})}
+
+
+def _closed_change(e: dict, old: Optional[dict]) -> list[dict]:
+    """El SENAMHI canceló un aviso ya comunicado (se dice al momento si era naranja o rojo) o lo reemplazó por otro, que
+    tiene su propia línea."""
+    if not old or old.get("phase") in CLOSED.values():
+        return []
+    replaced = e["phase"] == "reemplazado"
+    return [{"rule": "aviso-reemplazado" if replaced else "aviso-cancelado", "deps": e["deps"], "key": e["key"],
+             "tier": "inmediata" if old.get("rank", 0) >= 2 and not replaced else "resumen",
+             "text": f"{'Reemplazado por otro aviso' if replaced else 'Cancelado'}: {e['title']} ({issuer(e)})."}]
+
+
+def _new_change(e: dict, again: bool, cutoff: Optional[datetime]) -> dict:
+    """Un aviso que no se había comunicado, o que se dio por cancelado o reemplazado y vuelve a regir (``again``). Este va al
+    resumen: puede ser que una corrida no leyera los mapas. Si sube un departamento, esa línea ya va al momento."""
+    name = new_aviso(e).replace("Nuevo aviso", "Vuelve a regir el aviso", 1) if again else new_aviso(e)
+    return {"rule": "aviso-nuevo", "tier": "inmediata" if _reach(e) >= 2 and not again else "resumen", "rank": _reach(e),
+            "deps": e["deps"], "key": e["key"],
+            "text": f"{name}: {e['what']}{where_when(e, cutoff)}."}
+
+
 def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
     """Lo que cambió entre dos estados, cada cambio con su regla: «inmediata» (se avisa al momento) o «resumen»
     (va en el resumen diario). Sin estado anterior: un solo cambio «inicial»."""
@@ -884,26 +919,16 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
                     "text": f"Nuevo escenario de riesgo del CENEPRED (N° {cur['escenario']}, {month(sc.get('from'))} a {month(sc.get('until'))})."})
     pd = prev.get("deps") or {}
     for s in doc.get("segments") or []:
-        a, b = pd.get(s["code"], -1), s["rank"]
-        if a == b:
-            continue
-        up = b > a
-        txt = _dep_change(s, a, b)
-        out.append({"rule": "departamento-sube" if up else "departamento-baja", "dep": s["code"], "deps": [s["code"]], "from": a,
-                    "tier": "inmediata" if up and b >= 2 else "resumen", "rank": b, "text": txt})
+        if pd.get(s["code"], -1) != s["rank"]:
+            out.append(dep_change(s, pd.get(s["code"], -1)))
     pev = prev.get("events") or {}
     for e in doc.get("events") or []:
         old = pev.get(e["key"])
-        if e["phase"] == "cancelado":
-            if old and old.get("phase") != "cancelado":
-                out.append({"rule": "aviso-cancelado", "tier": "inmediata" if old.get("rank", 0) >= 2 else "resumen",
-                            "deps": e["deps"], "key": e["key"],
-                            "text": f"Cancelado: {e['title']} ({issuer(e)})."})
+        if e["phase"] in CLOSED.values():
+            out += _closed_change(e, old)
             continue
-        if old is None:
-            out.append({"rule": "aviso-nuevo", "tier": "inmediata" if _reach(e) >= 2 else "resumen", "rank": _reach(e),
-                        "deps": e["deps"], "key": e["key"],
-                        "text": f"{new_aviso(e)}: {e['what']}{where_when(e, _dt(doc['cutoff']))}."})
+        if old is None or old.get("phase") in CLOSED.values():
+            out.append(_new_change(e, bool(old), _dt(doc["cutoff"])))
         elif e["rank"] > old.get("rank", 0):
             out.append({"rule": "aviso-sube", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"],
@@ -920,6 +945,12 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
     return out
 
 
+def _falls(d: dict) -> str:
+    """Un «departamento baja» dentro de la línea del aviso que terminó. Si en los próximos días vuelve a subir, lo dice como
+    ``_dep_change``: «amarillo hoy y rojo en los próximos días»."""
+    return d["text"].rstrip(".") if d.get("ahead") else f"{DEP_NAMES[d['dep']]} baja a {LEVELS[d['rank']][1].lower()}"
+
+
 def fold_departments(changes: list[dict]) -> list[dict]:
     """Un aviso nuevo del SENAMHI para quince departamentos subía a esos quince a naranja: eran dieciséis líneas para
     una noticia. Cada «departamento sube» que explica un aviso nuevo o que sube (mismo departamento, mismo nivel) se
@@ -929,11 +960,12 @@ def fold_departments(changes: list[dict]) -> list[dict]:
         return changes
     used: set[int] = set()
     out = []
-    avisos = sorted((c for c in changes if c["rule"] in ("aviso-nuevo", "aviso-sube", "aviso-cancelado")),
+    ends = ("aviso-cancelado", "aviso-reemplazado")
+    avisos = sorted((c for c in changes if c["rule"] in ("aviso-nuevo", "aviso-sube", *ends)),
                     key=lambda c: -c.get("rank", 0))
     extra: dict[int, list[dict]] = {}
     for a in avisos:
-        up = a["rule"] != "aviso-cancelado"
+        up = a["rule"] not in ends
         for i, d in enumerate(deps):
             if i in used or d["dep"] not in (a.get("deps") or []):
                 continue
@@ -949,8 +981,8 @@ def fold_departments(changes: list[dict]) -> list[dict]:
         got = extra.get(id(c))
         if got:
             names = [DEP_NAMES[d["dep"]] for d in got]
-            if c["rule"] == "aviso-cancelado":
-                tail = "; ".join(f"{DEP_NAMES[d['dep']]} baja a {LEVELS[d['rank']][1].lower()}" for d in got)
+            if c["rule"] in ends:
+                tail = "; ".join(map(_falls, got))
             else:
                 tail = f"{'sube' if len(got) == 1 else 'suben'} a {LEVELS[c['rank']][1].lower()}: {join_es(names, 6)}"
             c = {**c, "text": c["text"].rstrip(".") + f" ({tail}).",
