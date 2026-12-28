@@ -86,11 +86,20 @@ test('bajar algo y volver a subirlo deja la vista original, sin nada guardado', 
 
 test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () => {
   const a = almacen();
-  const pref = P.conPliegue(P.conOrden(P.conOculto(P.DE_SIEMPRE, 'temas', 'salud', 1), 'temas', ['salud', 'agua']), 'nocuadra', true);
+  const pref = P.conPliegue(P.conOrden(P.conOculto(P.DE_SIEMPRE, 'temas', 'salud', 1), 'temas', ['salud', 'agua']), 'adentro', true);
   assert.equal(P.guarda(a.f, pref), '');
   assert.deepEqual(P.lee(a.f), { valor: pref, aviso: '' });
-  assert.equal(P.guarda(a.f, P.conPliegue(P.conOrden(P.conTodos(pref, 'temas'), 'temas', []), 'nocuadra', false)), '');
+  assert.equal(P.guarda(a.f, P.conPliegue(P.conOrden(P.conTodos(pref, 'temas'), 'temas', []), 'adentro', false)), '');
   assert.equal(a.texto, null, 'deshacer cada cambio a mano también es volver a la vista de siempre');
+});
+
+test('«No cuadra» empieza plegada; quien la abre la encuentra abierta al volver, y volver a plegarla no deja nada escrito', () => {
+  const a = almacen();
+  assert.deepEqual(P.lee(a.f).valor.plegadas, ['nocuadra']);
+  P.guarda(a.f, P.conPliegue(P.lee(a.f).valor, 'nocuadra', false));
+  assert.deepEqual(P.lee(a.f).valor.plegadas, []);
+  P.guarda(a.f, P.conPliegue(P.lee(a.f).valor, 'nocuadra', true));
+  assert.equal(a.texto, null);
 });
 
 const BUENA = { v: 1, orden: { temas: ['agua'] }, plegadas: ['nocuadra'], ocultos: { temas: { salud: 0 } } };
@@ -113,7 +122,7 @@ test('«Afuera» no se pliega aunque lo diga lo guardado, y un tema desconocido 
   const { valor, aviso } = P.lee(a.f);
   assert.deepEqual([valor.plegadas, aviso], [['nocuadra'], '']);
   assert.deepEqual(ve(dibujada([fila('agua'), fila('salud')], valor)), ['agua', 'salud']);
-  assert.deepEqual(P.conPliegue(P.DE_SIEMPRE, 'afuera', true).plegadas, []);
+  assert.deepEqual(P.conPliegue(P.DE_SIEMPRE, 'afuera', true).plegadas, ['nocuadra']);
 });
 
 test('un navegador que no deja guardar lo dice, al leer y al escribir', () => {
@@ -235,11 +244,20 @@ test('si otra pestaña cambió la vista y su aviso no llegó, no se anota nada h
   una.llega('r1');
   n.texto = JSON.stringify(P.conPliegue(QUITADA, 'adentro', true)); // sin aviso
   una.llega('r0');
-  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [2, ['adentro']], 'ese verde pudo llegar antes de que la otra lo quitara');
+  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [2, ['nocuadra', 'adentro']], 'ese verde pudo llegar antes de que la otra lo quitara');
   una.dibuja();
   assert.equal(n.salud(), 2, 'volver a dibujar ese mismo verde no lo hace nuevo');
   una.llega('r0');
-  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [0, ['adentro']]);
+  assert.deepEqual([n.salud(), JSON.parse(n.texto).plegadas], [0, ['nocuadra', 'adentro']]);
+});
+
+test('si se cambia algo en la pestaña atrasada antes de que le llegue el aviso, tampoco se deshace lo de la otra', () => {
+  const n = navegador(P.DE_SIEMPRE), una = n.pestana();
+  una.llega('r0');
+  n.texto = JSON.stringify(QUITADA); // la otra la quitó en amarillo y el aviso no llegó
+  una.quita('lluvia');
+  una.dibuja();
+  assert.deepEqual([n.salud(), JSON.parse(n.texto).ocultos.temas.lluvia !== undefined], [2, true], 'los dos cambios quedan, y el verde viejo no cuenta');
 });
 
 test('al salir no queda en la memoria de la página ningún dato de adentro', async () => {
@@ -333,7 +351,8 @@ const filasDe = (texto) => new Map([...String(texto).matchAll(/<li><button type=
 
 test('quien quita todo lo que se puede sigue viendo los peligros, con las mismas palabras, y lee qué quitó', () => {
   const v = hoy(), pref = v.filas.reduce((p, f) => P.conOculto(p, 'temas', f.id, gravedad(f)), P.DE_SIEMPRE);
-  const antes = filasDe(pantalla1(v, AHORA)), texto = String(pantalla1(personaliza(v, pref, { altos: new Map(), ids: IDS }), AHORA)), quedan = filasDe(texto);
+  const dibuja = (suya) => String(pantalla1(personaliza(v, suya, { altos: new Map(), ids: IDS }), AHORA));
+  const antes = filasDe(dibuja(P.DE_SIEMPRE)), texto = dibuja(pref), quedan = filasDe(texto);
   assert.equal(antes.size, IDS.length);
   assert.deepEqual([...quedan.keys()], ['lluvia', 'rios', 'quebradas', 'agua', 'transporte', 'impacto', 'enfen'], 'en el ejemplo, los cinco peligros están en alerta o sin dato');
   for (const [id, fila1] of quedan) assert.equal(fila1, antes.get(id));
@@ -411,7 +430,7 @@ test('el titular y la columna nombran primero los departamentos enteros, que det
   for (const [dado, dice] of [
     ['Piura (3 de 8 provincias)', 'partes de Piura'], ['Piura (3 de 8 provincias) y Tumbes', 'Tumbes y partes de Piura'],
     ['Cajamarca (4 de 13 provincias), Áncash (2 de 20 provincias), Tumbes y 5 más', 'Tumbes, partes de Cajamarca y Áncash, y 5 más'], ['Piura (3 de 8 provincias) y 3 más', 'partes de Piura, y 3 más'],
-    ['Piura (3 de 8 provincias) y Áncash (13 de 20 provincias)', 'partes de Piura y Áncash'], ['Talara (Piura) y Lima (2 de 10 provincias)', 'Talara (Piura) y partes de Lima'], ['Tumbes y Piura', 'Tumbes y Piura'], ['Tumbes, Piura y 12 más', 'Tumbes, Piura y 12 más'],
+    ['Piura (3 de 8 provincias) y Áncash (13 de 20 provincias)', 'partes de Piura y Áncash'], ['Talara (Piura) y Lima (2 de 10 provincias)', 'Talara (Piura) y partes de Lima'], ['Tumbes y Piura', 'Tumbes y Piura'], ['Cajamarca (4 de 13 provincias), Áncash (2 de 20 provincias) y 12 más', 'partes de Cajamarca y Áncash, y 12 más'], ['Tumbes, Piura y 12 más', 'Tumbes, Piura y 12 más'],
   ]) assert.equal(corta(dado), dice);
 });
 
@@ -439,6 +458,8 @@ test('qué da «Agua» no depende del orden en que llegan los datos', () => {
   const [a, b, x] = [uno('embalse', 72.5), uno('embalse', 0.4), uno('cortes', 6)];
   const dice = [[a, b, x], [a, x, b], [b, a, x], [b, x, a], [x, a, b], [x, b, a]].map((indicadores) => afuera({ ...DOCS, externo: { ...DOCS.externo, indicadores }, interno: null }, AHORA).find((f) => f.id === 'agua').cifra);
   assert.deepEqual(dice, Array(6).fill('6 cortes'), 'lo que se cuenta va antes que un embalse');
+  const mudo = uno('embalse', null), dicho = (...indicadores) => { const d = { ...DOCS, externo: { ...DOCS.externo, indicadores }, interno: null }; return [afuera(d, AHORA).find((f) => f.id === 'agua').texto, senales(d, AHORA)[1].texto]; };
+  assert.deepEqual([dicho(mudo, b, a), dicho(a, b, mudo), dicho(b, mudo, a)], Array(3).fill(dicho(b)), 'un embalse sin cifra no es el más vacío');
 });
 
 test('un huaico escrito a mano en un distrito se dice de su distrito, no de todo el departamento', () => {
@@ -463,7 +484,7 @@ test('«Donde más» es de la misma cifra que da la fila, aunque otro total est�
   for (const muertes of [12, 27, 34, 123, 5]) {
     const f = conDengue(muertes), { hechos } = masDatos(f, AHORA);
     assert.match(f.texto, /1234 casos del 12 al 27 dic, 12 % más/);
-    assert.deepEqual(hechos.map((h) => [h.que, h.dice]), [['Donde más', 'Lambayeque 700 y Piura 400'], ['dengue-muertes', `${muertes} personas`], ['iras-casos', '1.674.222 episodios']], 'y las muertes van antes que un millón de episodios');
+    assert.deepEqual(hechos.map((h) => [h.que, h.dice]), [['Dengue, donde más', 'Lambayeque 700 y Piura 400'], ['dengue-muertes', `${muertes} personas`], ['iras-casos', '1.674.222 episodios']], 'y las muertes van antes que un millón de episodios');
   }
 });
 
@@ -506,6 +527,11 @@ test('las muertes que ya dice la fila de Salud no se repiten al lado, y la fuent
   const { hechos, fuente } = masDatos(una, AHORA);
   assert.deepEqual([hechos.map((h) => h.que), fuente.split(' y ').length], [['Infecciones respiratorias'], 2], fuente);
   assert.deepEqual(f(muertes).dichos.map((i) => i.familia), ['defunciones-cambio'], 'sin dengue, la fila sigue diciendo de dónde sale lo que dice');
+  const en = (familia, codigo, valor, mas) => uno(familia, valor, { id: `${familia}:${codigo}`, ambito: { nivel: 'departamento', codigo, nombre: `D${codigo}` }, ...mas });
+  const que = (...l) => masDatos(f(...l), AHORA).hechos.map((h) => `${h.que}: ${h.dice}`);
+  assert.deepEqual(que(uno('dengue-se', 9), muertes, en('dengue-se', '15', 5836), en('dengue-se', '13', 3469)), ['Dengue, donde más: D15 5836 y D13 3469'], 'junto a las muertes, «Donde más» se leería como muertes en Lima');
+  const cambio = { fuente: 'minsa', unidad: '%' };
+  assert.deepEqual(que(muertes, en('defunciones-cambio', '14', 72, cambio), en('defunciones-cambio', '13', 46, cambio)), [], '72 % más se leería como 72 muertes, y donde mueren pocos el doble es casi nada');
   assert.deepEqual(f(uno('dengue-casos', 9, { nombre: 'Casos de dengue de 2026, hasta la SE 50' })).dichos.map((i) => i.familia), ['dengue-casos']);
 });
 
@@ -628,11 +654,27 @@ test('todo peligro con nivel que «Riesgo» abierta nombra en alguna zona, plega
   assert.ok(vistos > 1000, `solo ${vistos}`);
 });
 
+test('un peligro que esta página no conoce se nombra y no la deja en blanco', () => {
+  const docs = { ...DOCS, prospectiva: conModelos([pronostico('helada_fuerte', '21', 'Puno', 3)]) };
+  assert.ok(tiraDe(pantalla2(viene(docs), AHORA), 'zonas').includes('Helada fuerte Rojo el mar 5 en Puno (modelo)'), 'un televisor queda abierto semanas y el contrato puede crecer');
+  assert.equal(zonas(docs, AHORA)[0].viene, 'helada fuerte en rojo el mar 5 (modelo)');
+});
+
+test('un aviso oficial no se llama modelo, ni plegada la sección ni abierta', () => {
+  const de = (clase, ...mas) => ({ ...DOCS, prospectiva: conModelos([pronostico('quebrada', '20', 'Piura', 3, { clase }), ...mas]) });
+  const dicen = (docs) => [modelos(docs.prospectiva, AHORA).at(-1).texto, zonas(docs, AHORA).find((z) => z.nombre === 'Piura').viene];
+  assert.deepEqual(dicen(de('aviso_oficial')), ['Rojo el mar 5 en Piura', 'quebradas en rojo el mar 5']);
+  assert.deepEqual(dicen(de('modelo_oficial')), ['Rojo el mar 5 en Piura (modelo)', 'quebradas en rojo el mar 5 (modelo)']);
+  assert.equal(dicen(de('aviso_oficial', pronostico('quebrada', '24', 'Tumbes', 3)))[0], 'Rojo el mar 5 en Piura y Tumbes (modelo)', 'si uno es de un modelo, el conjunto no es un aviso oficial');
+});
+
 test('con días que el modelo no trajo no se dice que no hay nivel, y lo que sí trajo avisa que faltan', () => {
   const con = (estado, rango) => modelos(conModelos([pronostico('inundacion_fluvial', '16', 'Loreto', rango)], [{ fuente: 'senamhi-inundacion_fluvial', corrida: '2027-01-04T05:00:00Z', estado }]), AHORA)[0];
   assert.deepEqual(['ok', 'error', 'atrasado'].flatMap((e) => [0, 3].map((x) => con(e, x))).map(({ texto: t, rango }) => [t, rango]), [
     ['Ninguna zona con nivel (modelo)', 0], ['Rojo el mar 5 en Loreto (modelo)', 3], ['Sin dato: faltan días del modelo', null], ['Rojo el mar 5 en Loreto (modelo; faltan días)', 3],
     ['Ninguna zona con nivel (modelo atrasado)', 0], ['Rojo el mar 5 en Loreto (modelo atrasado)', 3]]);
-  const expuesto = (estado) => zonas({ ...DOCS, prospectiva: conModelos([pronostico('inundacion_fluvial', '16', 'Loreto', 0, { fuente: 'senamhi-sonics' })], [{ fuente: 'senamhi-sonics', corrida: '2027-01-04T05:00:00Z', estado }]) }, AHORA)[0].expuesto;
-  assert.deepEqual([expuesto('ok'), expuesto('error')], ['Nada junto a ríos con crecida prevista', 'Sin dato: faltan días del modelo de ríos']);
+  const zona = (estado, rango = 0) => zonas({ ...DOCS, prospectiva: conModelos([pronostico('inundacion_fluvial', '16', 'Loreto', rango, { fuente: 'senamhi-sonics' })], [{ fuente: 'senamhi-sonics', corrida: '2027-01-04T05:00:00Z', estado }]) }, AHORA)[0];
+  const nada = 'Nada junto a ríos con crecida prevista';
+  assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e).expuesto), [nada, 'Sin dato: faltan días del modelo de ríos', nada], 'una corrida vieja trae todos sus días');
+  assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e, 3).viene), ['', '; faltan días', ' atrasado'].map((x) => `ríos en rojo el mar 5 (modelo${x})`), 'la sección abierta también lo dice');
 });

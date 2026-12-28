@@ -57,12 +57,13 @@ function niveles(f, ahora) {
 
 // --- Las cifras ------------------------------------------------------------------------------------------------------
 
-/** Los lugares con el número más alto de la cifra que da la fila; con uno solo no hay con qué comparar. */
+/** Los lugares con el número más alto de la cifra que da la fila; con uno solo no hay con qué comparar. Un cambio en porcentaje no se
+ * compara entre lugares: donde hubo pocos casos, el doble es casi nada. */
 function dondeMas(f, ahora) {
   const [dada] = f.dichos;
-  if (!dada || esLugar(dada)) return null;
+  if (!dada || esLugar(dada) || dada.unidad === '%') return null;
   const son = f.lista.filter((i) => vivo(i) && i.familia === dada.familia && esLugar(i) && i.valor > 0).sort((a, b) => b.valor - a.valor);
-  return son.length > 1 ? { que: 'Donde más', dice: enumera(son.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor, 1)}`), LUGARES), ...deQuien(son, masViejo(son), f, ahora) } : null;
+  return son.length > 1 ? { que: f.asunto ? `${f.asunto}, donde más` : 'Donde más', dice: enumera(son.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor, 1)}`), LUGARES), ...deQuien(son, masViejo(son), f, ahora) } : null;
 }
 
 /** De una familia va la cifra del país. Si solo hay lugares, uno: el embalse más vacío, que es el que puede dejar sin agua, y de

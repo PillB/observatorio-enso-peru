@@ -84,8 +84,13 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
   }
 
-  /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. */
-  const relee = () => { if (!aviso) ({ valor: pref, aviso } = lee(almacen)); };
+  /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. Si lo cambió, el dato de aquí es viejo. */
+  function relee() {
+    if (aviso) return;
+    const era = JSON.stringify(pref);
+    ({ valor: pref, aviso } = lee(almacen));
+    if (JSON.stringify(pref) !== era) vieja = llegada;
+  }
 
   /** ``como``: de la vista de ahora a la nueva. */
   function cambia(como) {
@@ -156,12 +161,12 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
    * que otra pestaña cambiara la vista: la que quedó atrás no pide datos, y con su verde de hace horas deshacía lo que en la otra se
    * acababa de quitar en amarillo. */
   function calma(v) {
-    const menos = (p) => aligera(p, v, altos), era = JSON.stringify(pref);
+    const menos = (p) => aligera(p, v, altos);
     if (llegada === vieja) return;
     antes = menos(antes);
     if (menos(pref) === pref) return;
     relee();
-    if (JSON.stringify(pref) !== era) { vieja = llegada; return; } // la cambió otra pestaña y su aviso viene en camino
+    if (llegada === vieja) return; // la cambió otra pestaña y su aviso viene en camino
     pref = menos(pref);
     aviso = guarda(almacen, pref);
   }
@@ -197,7 +202,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
     marca() {
-      const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id)).length;
+      const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id) && !DE_SIEMPRE.plegadas.includes(id)).length;
       const que = [p && `${p} ${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n} ${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
       return que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : '';
     },

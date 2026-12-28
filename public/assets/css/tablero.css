@@ -183,7 +183,7 @@
 .tb-tabla thead th { color: var(--fg-3); font-weight: 500; }
 .tb-medidas > li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.93rem; }
 .tb-senales { margin: 0.2rem 0 0; font-size: 0.88rem; }
-.tb-senales > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 0.4rem; padding: 0.05rem 0; line-height: 1.2; }
+.tb-senales > div { display: grid; grid-template-columns: minmax(6.2em, max-content) 1fr; gap: 0.4rem; padding: 0.05rem 0; line-height: 1.2; }
 .tb-avances > div { grid-template-columns: 12em 1fr; }
 .tb-senales dt { color: var(--fg-3); }
 .tb-senales dd { margin: 0; }

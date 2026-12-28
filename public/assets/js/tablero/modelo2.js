@@ -4,7 +4,7 @@ import { fmtNumber } from '../lib/format.js';
 import { indicadores, internoQueCuenta } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { deBoletin } from './cifras.js';
-import { cifra, enumera, esEmbalse, mayuscula, nombreDe, PALABRA } from './modelo1.js';
+import { cifra, enumera, esEmbalse, masVacio, mayuscula, nombreDe, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
 
 export const FUERTE = 'lluvia24h>20mm';
@@ -66,6 +66,9 @@ function reparo(doc, fuentes, ahora) {
   return Object.keys(REPARO).find((x) => estados.includes(x));
 }
 
+/** « (modelo)», con lo que le falta a su corrida. Un aviso oficial no lo lleva. */
+const deQuien = (son, como) => (son.every((x) => x.clase === 'aviso_oficial') ? '' : ` (${REPARO[como] || 'modelo'})`);
+
 /** El peor nivel que un modelo oficial prevé para un peligro: cuándo empieza y dónde. Con días que faltan no se puede decir que no hay
  * ninguno: el SENAMHI publica una capa por día, y un día que no se leyó puede ser el peor. */
 export function peorModelo(doc, peligro, ahora) {
@@ -76,17 +79,19 @@ export function peorModelo(doc, peligro, ahora) {
   if (!rango) return { texto: `Ninguna zona con nivel (${REPARO[como] || 'modelo'})`, rango };
   const enNivel = suyos.filter((x) => x.nivel.rango === rango).sort((a, b) => a.en - b.en);
   const primero = enNivel.filter((x) => x.en === enNivel[0].en);
-  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)} (${REPARO[como] || 'modelo'})`, rango };
+  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)}${deQuien(primero, como)}`, rango };
 }
 
 const QUE = { lluvia: 'lluvia', inundacion_fluvial: 'ríos', movimiento_masa: 'deslizamientos', quebrada: 'quebradas', dengue: 'dengue' };
+/** Uno que esta página no conoce va con su nombre del documento: un televisor queda abierto semanas y el contrato puede crecer. */
+const queEs = (peligro) => QUE[peligro] || peligro.replaceAll('_', ' ');
 /** Los dos modelos del SENAMHI: si uno no llegó, también se dice. */
 const SE_ESPERAN = ['inundacion_fluvial', 'movimiento_masa'];
 /** El peor nivel de cada peligro que trae alguno: [{titulo, texto, rango}]. Salen de lo que llegó y no de una lista escrita: así un modelo
  * nuevo se lee sin que nadie se acuerde de agregarlo. */
 export function modelos(doc, ahora) {
   const conNivel = pronosticos(doc, ahora).filter((x) => x.nivel?.rango).map((x) => x.peligro);
-  return [...new Set([...SE_ESPERAN, ...conNivel])].map((id) => ({ titulo: mayuscula(QUE[id]), ...peorModelo(doc, id, ahora) }));
+  return [...new Set([...SE_ESPERAN, ...conNivel])].map((id) => ({ titulo: mayuscula(queEs(id)), ...peorModelo(doc, id, ahora) }));
 }
 
 // --- Riesgo, capacidad y recuperación por zona --------------------------------------------------------------------
@@ -95,12 +100,12 @@ const depto = (codigo) => codigo.slice(0, 2);
 /** Si una fuente dejó algo utilizable: una que falló del todo no cuenta como «nada que mostrar». */
 const llego = (doc, fuente) => (doc?.corridas || []).some((c) => c.fuente === fuente && (c.estado === 'ok' || doc.pronosticos.some((x) => x.fuente === fuente)));
 
-function queViene(codigo, zona, oficiales, ahora) {
+function queViene(codigo, zona, { oficiales, doc }, ahora) {
   const partes = [];
   const mejor = zona?.dias.filter((c) => c && c.fuerte !== null).sort((a, b) => b.fuerte - a.fuerte)[0];
   if (mejor) partes.push(`${porciento(mejor.fuerte)} de más de 20 mm ${elDia(mejor.x.dia, ahora)}${zona.codigo.length > 2 ? ` en ${zona.nombre}` : ''}`);
   const [peor] = oficiales.filter((x) => depto(x.ambito.codigo) === codigo && x.nivel?.rango).sort((a, b) => b.nivel.rango - a.nivel.rango || a.en - b.en);
-  if (peor) partes.push(`${QUE[peor.peligro]} en ${PALABRA[peor.nivel.rango].toLowerCase()} ${elDia(peor.dia, ahora)}${peor.clase === 'aviso_oficial' ? '' : ' (modelo)'}`);
+  if (peor) partes.push(`${queEs(peor.peligro)} en ${PALABRA[peor.nivel.rango].toLowerCase()} ${elDia(peor.dia, ahora)}${deQuien([peor], reparo(doc, [peor.fuente], ahora))}`);
   return { texto: partes.join('; ') || 'Sin proyección para esta zona', p: mejor ? mejor.fuerte : 0, rango: peor ? peor.nivel.rango : 0 };
 }
 
@@ -156,7 +161,7 @@ export function zonas(docs, ahora) {
   const nombres = new Map([...oficiales, ...pronosticos(docs.prospectiva, ahora)].filter((x) => x.ambito.nivel === 'departamento').map((x) => [x.ambito.codigo, x.ambito.nombre]));
   for (const [codigo, z] of tabla) if (!nombres.has(codigo)) nombres.set(codigo, z.codigo.length > 2 ? `Zona de ${z.nombre}` : z.nombre);
   return [...nombres].map(([codigo, nombre]) => {
-    const viene = queViene(codigo, tabla.get(codigo), oficiales, ahora), cap = capacidad(codigo, docs.interno, ahora);
+    const viene = queViene(codigo, tabla.get(codigo), { oficiales, doc: docs.prospectiva }, ahora), cap = capacidad(codigo, docs.interno, ahora);
     return { codigo, nombre, viene: viene.texto, p: viene.p, rango: viene.rango, expuesto: expuesto(codigo, docs.prospectiva, ahora), capacidad: cap.texto, perdida: internoQueCuenta(docs) ? cap.perdida : 0, recuperar: recuperacion(codigo, docs.interno) };
   }).sort((a, b) => urgencia(b) - urgencia(a) || b.perdida - a.perdida || b.p - a.p || a.nombre.localeCompare(b.nombre, 'es'));
 }
@@ -184,7 +189,7 @@ const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']
 
 /** Qué señal va: la de más nivel; si ninguna está en aviso, el embalse más vacío, que es el que puede dejar sin agua. */
 function primeroSenal(a, b) {
-  return (b.rango || 0) - (a.rango || 0) || esEmbalse(b) - esEmbalse(a) || (esEmbalse(a) ? a.valor - b.valor : (b.rango ?? -1) - (a.rango ?? -1));
+  return (b.rango || 0) - (a.rango || 0) || esEmbalse(b) - esEmbalse(a) || (esEmbalse(a) ? masVacio(a, b) : (b.rango ?? -1) - (a.rango ?? -1));
 }
 
 /** Un porcentaje observado se dice; el de un modelo, no: aquí se leería como la probabilidad de que pase. */

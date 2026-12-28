@@ -1,6 +1,39 @@
 # 2026-12-28 · La vista de cada persona en el Tablero: plegar, ordenar y elegir, sin perder un aviso
 
-Cuatro rondas del mismo cambio, la última arriba. Qué hace, por qué así y qué falta: [la vista de cada persona](../tablero/preferencias.md).
+Seis rondas del mismo cambio, la última arriba. Qué hace, por qué así y qué falta: [la vista de cada persona](../tablero/preferencias.md).
+
+## La vista de cada persona: «No cuadra» empieza plegada
+
+Pedido del propietario del 28 de diciembre, antes de publicar lo demás.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | «Afuera» tenía su ancho solo si alguien plegaba, y quien no lo sabía no veía lo que se agrega (T177) | La de R1 |
+| R1 | Meta: al abrir por primera vez, «No cuadra» está plegada, dice cuántos casos hay y nombra los primeros; un clic la abre y así queda al volver | `test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta` |
+| R2 | «Lo de siempre» estaba escrito en dos lugares: la constante y `esDeSiempre`, que suponía que nada empieza plegado | ««No cuadra» empieza plegada; quien la abre la encuentra abierta al volver…» |
+| R3 | Plegar solo en pantallas anchas (dos vistas originales, y la guardada en un equipo no se entendería en otro) o en todas (elegida) | La de R1, a 1366 y a 390 px |
+| R4 | La objeción 7 de la decisión 1 en [el documento](../tablero/preferencias.md); T185 es nueva y T177 ya no corre para «Cómo amaneció» | En el documento |
+| R5 | `DE_SIEMPRE` y `esDeSiempre` en `preferencias.js`; la cabecera cuenta solo lo que plegó la persona. En papel y en el Modo sala sigue abierta | Las de papel y sala, sin cambios |
+| R6 | Doce pruebas esperaban la sección abierta. Diez la abren antes de mirar; dos comparan contra la vista nueva. Ninguna se quitó | Las mismas |
+| R7 | Se simuló: dos pestañas, el navegador que no guarda y `localStorage` borrado: en los tres casos vuelve plegada | `test_dos_pestanas_del_mismo_navegador_no_se_pisan`, `test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice` |
+| R8 | Falta: ver con personas si alguien toma la tira por «no pasa nada» | Con la primera prueba con personas |
+
+## La vista de cada persona, cuarta revisión: solo lo último, unido con `main`
+
+Cinco sesiones nuevas miraron nada más lo que cambió desde la tercera y la unión con `main`. Ningún veto: SEC con PRL aprobó sin hallazgos; las
+otras cuatro, con cambios. Todo lo que pidieron está corregido.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos cambios buenos por separado se leían mal juntos: `main` agregó las muertes por toda causa a la fila de «Salud», y al lado quedó «Donde más: Lima 5836», que son casos de dengue | «las muertes que ya dice la fila de Salud no se repiten al lado…» |
+| R1 | Meta: cada cifra dice de qué es, aunque la frase vecina cambie | La misma |
+| R2 | Un peligro que `QUE` no nombra dejaba sin dibujar todo el Tablero. El arreglo de la tercera quitó la salida de emergencia al hacer la tira general | «un peligro que esta página no conoce se nombra y no la deja en blanco» |
+| R3 | Para «Donde más»: buscar el asunto en el nombre del indicador (vuelve a adivinar) o que lo diga quien arma la fila, en `asunto` (elegida). Un cambio en porcentaje no se compara entre lugares: 72 % más donde mueren pocos es casi nada | La de R0 |
+| R4 | T175 lleva los máximos con el orden que cada persona ponga | `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
+| R5 | `asunto` y `masVacio` en `modelo1.js`; `queEs` y `deQuien` en `modelo2.js`; `relee` en `personalizar.js` marca como viejo el dato si otra pestaña cambió la vista | `tablero-personal.test.mjs` |
+| R6 | QRE probó 89 mutaciones nuevas y halló doce que pasaban; las que cambian lo que se lee tienen su prueba | `test_una_pestana_que_dejo_de_recibir_datos_no_deshace_lo_quitado_en_otra` |
+| R7 | Se simuló: un peligro nuevo, un aviso oficial entre los modelos, un embalse sin cifra, el texto más espaciado que permite WCAG 1.4.12 | «un aviso oficial no se llama modelo…», `test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice` |
+| R8 | La tabla abierta de «Riesgo» tampoco decía si al modelo le faltaban días; ahora lleva el mismo rótulo que la tira donde hay un nivel. Gap: si al modelo de deslizamientos le faltan días y la zona no tiene nivel, la tabla abierta todavía no lo dice; la tira sí | «con días que el modelo no trajo no se dice que no hay nivel…» |
 
 ## La vista de cada persona, tercera revisión: lo que calla una tira, dicho por el que lo sabe
 
@@ -27,7 +60,7 @@ vetaron por un defecto que la primera ronda no vio y que los arreglos no tocaron
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | «Riesgo» plegada decía «Ninguna con lluvia fuerte o crecida probable» también cuando el modelo de ríos no había llegado o ya había vencido, y un río en rojo fuera de la primera zona no se veía. En un teléfono, «Mostrar todo» subía la página 1146 px. Al calmarse un dato, el tablero guardaba lo que tenía en memoria y borraba lo que otra pestaña acababa de cambiar | Una por hallazgo, abajo |
-| R1 | Meta: una versión corta solo niega lo que leyó, y plegar no deja la página más alta que no plegar en los tamaños que se prueban | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
+| R1 | Meta: una versión corta solo niega lo que leyó, y desde 720 px de alto plegar no deja «Lo que viene» más alta que no plegar; más bajo, T175 | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
 | R2 | Causa común: una cuenta en cero salía de `zonas`, donde «no llegó» y «no hay» valen lo mismo. `peorModelo` ya los distinguía y nadie lo usaba en esa pantalla | `test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe` |
 | R3 | Para los ríos: callar la palabra «crecida» (la falta seguiría sin verse) o una línea propia que va siempre (elegida). Para «Medidas»: ensanchar la tira otra vez, que le quita sitio a la vecina, o dejar solo qué señales tienen dato (elegida, T183) | Las mismas |
 | R4 | Objeciones nuevas en las decisiones 1 y 4 del [documento](../tablero/preferencias.md); T181 a T183 son nuevas, y T171 y T176 dicen un costo que callaban | En el documento |
@@ -109,9 +142,9 @@ siempre en el suyo. Se cambió a texto corrido y entró, con los mismos datos.
 | T172 | 2026-12-28 | Lo rojo y lo naranja va arriba aunque la persona haya puesto otro orden, y «Impacto humano», «ENFEN» y «Agencias que atienden» no se quitan | Quien ordena ve cambiar de lugar un tema el día que sube de nivel | Un rojo décimo en la lista no se ve. Los muertos y desaparecidos y el estado de El Niño no llevan color, así que ninguna regla de nivel los traería de vuelta | Si alguien dice que lo confunde |
 | T173 | 2026-12-28 | La hoja impresa y el Modo sala no siguen la vista de nadie | Quien ordenó su pantalla imprime otro orden | Van a otras personas, que no saben qué se quitó | Si alguien pide su hoja con su orden |
 | T174 | 2026-12-28 | Cada cambio se guarda al momento, sin botón «Guardar» | Un toque sin querer queda guardado | Se ve en el acto, se deshace con un botón, y nadie pierde lo que ordenó por cerrar la ventana | Con la primera prueba con personas |
-| T175 | 2026-12-28 | Las tres columnas se mantienen hasta 540 px de alto (antes 640), también en el Modo sala | Entre 540 y 640 px la letra de base es de 13 px (antes 16, en una columna; en la sala sigue en 16). Con los datos del 24 de diciembre y los modelos del SENAMHI todo entra desde 1280 × 720, plegado o no. Más bajo, no: «Lo que viene» pide bajar hasta 58 px a 1366 × 625, 83 a 1366 × 600 y 117 a 1280 × 600, donde plegar puede sumar un renglón, y «Cómo amaneció», hasta 34 a 1280 × 600. Con la letra de reserva, más ancha, «Lo que viene» pide hasta 36 px a 1366 × 768, 23 a 1280 × 720 y 140 a 1280 × 600, y «Cómo amaneció», hasta 35 a 1366 × 625 y 91 a 1280 × 600 | Es el alto que deja el navegador en una portátil de 1366 × 768: ahí todo iba en una columna de 1842 px | Si alguien dice que no lee la letra |
+| T175 | 2026-12-28 | Las tres columnas se mantienen hasta 540 px de alto (antes 640), también en el Modo sala | Entre 540 y 640 px la letra de base es de 13 px (antes 16, en una columna; en la sala sigue en 16). Con los datos del 24 de diciembre y los modelos del SENAMHI todo entra desde 1280 × 720, plegado o no. Más bajo, no: «Lo que viene» pide bajar hasta 58 px a 1366 × 625, 83 a 1366 × 600 y 117 a 1280 × 600, donde plegar puede sumar un renglón, y «Cómo amaneció», 14 a 1366 × 600 y hasta 60 a 1280 × 600. Con la letra de reserva, más ancha, y según el orden que elija cada persona, «Lo que viene» pide hasta 64 px a 1366 × 768, 49 a 1280 × 720, 35 a 1920 × 1080, 92 a 1366 × 625 y 166 a 1280 × 600, y «Cómo amaneció», hasta 35 a 1366 × 625 y 91 a 1280 × 600 | Es el alto que deja el navegador en una portátil de 1366 × 768: ahí todo iba en una columna de 1842 px | Si alguien dice que no lee la letra |
 | T176 | 2026-12-28 | Que un tema quitado estuvo en alerta se recuerda durante la visita, no después de recargar | Si su fuente deja de nombrarlo y se recarga la página, puede volver a quedar fuera. Con lluvia, ríos, quebradas, agua y transporte no pasa: siguen a la vista con «Sin dato», pero en un orden propio ya no van arriba, sino en el lugar que la persona les dio | Guardarlo sería guardar datos junto a las preferencias. La línea del pie lo sigue nombrando «sin dato» | Si una fuente que no es de peligros empieza a dar nivel |
-| T177 | 2026-12-28 | La información que se agrega a «Afuera» sale solo con otra sección plegada | Quien no pliega nada no sabe que está | Sin ese ancho no entra: está en el detalle de cada fila, a un toque | Con la primera prueba con personas |
+| T177 | 2026-12-28 | La información que se agrega a «Afuera» sale solo con otra sección plegada | Quien abre «No cuadra» y no pliega «Adentro» no sabe que está | Sin ese ancho no entra: está en el detalle de cada fila, a un toque | Con la primera prueba con personas |
 | T178 | 2026-12-28 | El orden de las secciones que una persona guarda vale igual en columnas y apiladas | Quien ordena en una ventana ancha y después la angosta ya no ve primero «No cuadra», que es el orden original del teléfono | Dos órdenes guardados harían que mover algo en un lado no se vea en el otro. En otro equipo no se nota: la vista no viaja (T170) | Cuando la vista se guarde en la cuenta |
 | T179 | 2026-12-28 | `disposicion.js` ya entiende «Afuera» partido en grupos, y hoy ninguna fila trae grupo | Tres condiciones y sus pruebas que la página no usa todavía | El PR 293 los propone y se probó con él: sin esto, al entrar, un conteo podía pasar sobre un rojo y una crisis se podía quitar | Si el PR 293 se cierra sin entrar, se borran |
 | T180 | 2026-12-28 | «Salud», «Problemas sociales» y «Alimentos», cuando solo traen un conteo, no vuelven solos aunque la cifra se multiplique | El dengue puede subir diez veces y el tema seguir fuera de la vista de quien lo quitó | Ninguna institución publica un nivel para esas cifras, y poner un corte propio sería inventar una alerta. El pie dice la cifra de hoy todos los días | Si una de esas fuentes empieza a dar nivel |
@@ -119,3 +152,4 @@ siempre en el suyo. Se cambió a texto corrido y entró, con los mismos datos.
 | T182 | 2026-12-28 | Ninguna prueba compara las reglas de esa sección con el código | Una regla puede dejar de describir lo que el código hace, como ya pasó una vez | Cada regla tiene su prueba en el Tablero; comparar un texto con el código daría una prueba de palabras. Se leen en cada R0 | Si vuelve a pasar |
 | T183 | 2026-12-28 | Plegada, «Medidas y señales» dice de qué señales hay dato, no qué dicen | Para leer la señal hay que abrir la sección | Con las frases, el día real se pasaba 21 px a 1366 × 768 y plegar hacía la página más alta que no plegar | Con la primera prueba con personas |
 | T184 | 2026-12-28 | Plegar una sección de «Lo que viene» les da ancho a las otras, no más filas. Solo con las dos plegadas la tabla crece, de 6 a 9 ciudades | Quien pliega «Medidas y señales» para ver más zonas sigue viendo tres | Con una cuarta zona, el día real con los modelos del SENAMHI se pasaba de la pantalla a 1366 × 768. Todas están a un toque | Con la primera prueba con personas |
+| T185 | 2026-12-28 | «No cuadra» empieza plegada en todas las pantallas; en papel y en el Modo sala va abierta | Lo que hay que hacer con cada caso («Confirmar cómo entran y salen») y los que faltan nombrar quedan a un clic. Quien no lea la tira puede creer que no hay nada que verificar | Lo pidió el propietario: «Afuera» necesita el ancho desde que se abre la página. La tira dice la cuenta y nombra los primeros | Si en la primera prueba con personas alguien pasa por alto un caso |

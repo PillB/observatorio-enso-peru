@@ -124,9 +124,30 @@ def _abre_ventana(page):
 # --- Plegar -----------------------------------------------------------------------------------------------------------
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta(abre, ancho, alto):  # noqa: F811
+    page, _ = abre(ancho=ancho, alto=alto)
+    boton, tira = page.get_by_role("button", name="No cuadra", exact=True), page.locator("[data-seccion='nocuadra']")
+    expect(boton).to_have_attribute("aria-expanded", "false")
+    casos, quienes = tira.locator(".tb-resumen li").all_inner_texts()[:2]
+    assert _guardada(page) is None and page.locator(".tb-personal").count() == 0, "es la vista de todos: no lleva el aviso de «Vista personal»"
+    boton.click()
+    tarjetas = [t.split("\n") for t in tira.locator(".tb-tarjeta h3").all_inner_texts()]
+    chocan = [nombre for chip, nombre in tarjetas if chip == "No cuadra"]
+    assert casos.split() == [str(len(chocan)), "no", "cuadra"] and chocan[0] in quienes, (casos, quienes, tarjetas)
+    page.reload()
+    expect(boton).to_have_attribute("aria-expanded", "true")
+    page.get_by_role("button", name="Personalizar", exact=True).click()
+    page.get_by_role("button", name="Volver a la vista original").click()
+    expect(boton).to_have_attribute("aria-expanded", "false", timeout=5000)
+    assert _guardada(page) is None
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 def test_plegar_no_cuadra_le_da_su_ancho_a_afuera_y_mas_informacion(abre, ancho, alto):  # noqa: F811
     page, _ = abre(ancho=ancho, alto=alto)
+    _pon(page, _vista())
     antes, adentro, filas = page.evaluate(ANCHO, "afuera"), page.evaluate(ANCHO, "adentro"), page.evaluate(FILAS)
     boton = page.get_by_role("button", name="No cuadra", exact=True)
     expect(boton).to_have_attribute("aria-expanded", "true")
@@ -207,7 +228,7 @@ def test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente(abre, dia_real
         "lluvia": "Rojo además, Lambayeque, Tumbes y partes de La Libertad Naranja Arequipa, partes de Áncash y Lima, y 5 más Amarillo Apurímac, partes de Puno y Cusco, y 4 más SENAMHI",  # «La Libertad» a secas serían sus doce provincias
         "rios": "Amarillo Santa María De Nanay (Loreto) y Requena (Loreto) (03:10) Donde más: Loreto 2 y Piura 1 (03:10) SENAMHI",  # por su estación, y no otra vez por su departamento
         "transporte": "Donde más: Arequipa 2, Lambayeque 2, Lima 1 y 2 más MTC, centro de emergencias",
-        "salud": "Donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",  # los casos de la semana, no las muertes del año
+        "salud": "Dengue, donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",
     }
     expect(page.locator(".tb-mas > .tb-fuente:last-child").filter(visible=True)).to_have_count(10)
 
@@ -311,6 +332,7 @@ def test_en_una_tira_resalta_lo_que_preocupa_y_un_nombre_largo_no_va_en_letra_de
 def test_la_flecha_de_plegar_no_le_quita_sitio_al_titulo(abre):  # noqa: F811
     """Con letra ancha partía en dos el título de «Medidas y señales» y «Lo que viene» no entraba."""
     page, _ = abre()
+    _pon(page, _vista())
     sangria = page.evaluate("""() => [...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => {
       const r = document.createRange(), letras = document.createTreeWalker(s.querySelector('h2'), NodeFilter.SHOW_TEXT);
       while (!letras.nextNode().data.trim());
@@ -740,8 +762,8 @@ def test_una_vista_guardada_ilegible_se_dice_y_se_puede_borrar(abre):  # noqa: F
 def test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice(abre):  # noqa: F811
     page, _ = abre()
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
-    page.get_by_role("button", name="No cuadra", exact=True).click()
-    assert page.locator(".tb-plegada").count() == 1
+    page.get_by_role("button", name="Adentro", exact=True).click()
+    assert page.locator(".tb-plegada").count() == 2
     expect(page.locator(".tb-avisos")).to_contain_text("Este navegador no deja guardar su vista")
 
 
@@ -754,12 +776,47 @@ def test_dos_pestanas_del_mismo_navegador_no_se_pisan(abre):  # noqa: F811
     otra.goto(page.url)
     otra.wait_for_selector("[data-dimension]")
     otra.get_by_role("button", name="No cuadra", exact=True).click()
-    expect(page.locator(".tb-plegada")).to_have_count(1)
-    page.get_by_role("button", name="Adentro", exact=True).click()
-    assert _guardada(page)["plegadas"] == ["nocuadra", "adentro"]
-    expect(otra.locator(".tb-plegada")).to_have_count(2)
-    otra.evaluate("localStorage.clear()")
     expect(page.locator(".tb-plegada")).to_have_count(0)
+    page.get_by_role("button", name="Adentro", exact=True).click()
+    assert _guardada(page)["plegadas"] == ["adentro"]
+    expect(otra.locator("[data-seccion='adentro']")).to_have_class("tb-panel tb-plegada")
+    otra.evaluate("localStorage.clear()")
+    expect(page.locator(".tb-plegada")).to_have_count(1)
+    expect(page.locator("[data-seccion='nocuadra']")).to_have_class("tb-panel tb-plegada")
+
+
+@pytest.mark.browser
+def test_una_pestana_que_dejo_de_recibir_datos_no_deshace_lo_quitado_en_otra(abre):  # noqa: F811
+    """Se vuelve a dibujar cada minuto con lo último que tuvo: ese verde de hace horas no quiere decir que hoy esté en calma."""
+    docs = EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])}
+    page, api = abre(docs)
+    _con_salud(api, 0)
+    _llega(page, api)
+    otra = page.context.new_page()
+    otra.goto(page.url.split("/tablero/")[0] + "/favicon.svg")
+    page.route("**/api/tablero/**", lambda r: r.abort())
+    otra.evaluate(f"(x) => localStorage.setItem('{CLAVE}', x)", json.dumps(_vista(ocultos={"temas": {"salud": 2}})))
+    expect(page.locator("[data-dimension='salud']")).to_have_count(0)
+    page.clock.run_for(3 * 61_000)
+    assert _guardada(page) == _vista(ocultos={"temas": {"salud": 2}})
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice(abre, ancho):  # noqa: F811
+    """WCAG 2.2, 1.4.12: quien necesita más aire entre letras lo pone desde su navegador."""
+    page, _ = abre(ruta="#/viene", ancho=ancho, alto=844)
+    page.evaluate("""() => {
+      const hoja = new CSSStyleSheet();
+      hoja.replaceSync('* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }');
+      document.adoptedStyleSheets = [hoja];
+    }""")
+    pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-senales:not(.tb-avances) > div')].map((d) => {
+      const r = document.createRange(); r.selectNodeContents(d.querySelector('dt'));
+      return [d.querySelector('dt').textContent, d.querySelector('dd').getBoundingClientRect().left - r.getBoundingClientRect().right];
+    }).filter(([, aire]) => aire < 0)""")
+    assert page.locator(".tb-senales:not(.tb-avances) > div").count() == 4
+    assert pisan == []
 
 
 @pytest.mark.browser

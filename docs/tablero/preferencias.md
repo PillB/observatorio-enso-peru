@@ -11,6 +11,10 @@ información, y que cada persona elija los temas y el orden de las secciones.
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Afuera» y bloques de «Adentro» | «Personalizar» |
 
+**«No cuadra» empieza plegada** (pedido del propietario del 28 de diciembre; T185), para que «Afuera» tenga su ancho desde que se
+abre la página. La tira dice cuántos casos no cuadran y nombra los primeros; un clic la abre y, desde ahí, manda lo que
+eligió cada persona. En papel y en el Modo sala va abierta: ahí nadie puede abrirla.
+
 Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
 ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
 
@@ -41,8 +45,8 @@ completa. Ningún dato se pide, se borra ni se envía.
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
 `{"v":1,"orden":{"amanecio":[…],"viene":[…],"temas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"temas":{"salud":0}}}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
-empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra todo
-y se dice.
+empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
+vista original y se dice.
 
 **Para agregar un tema** no hay que tocar estas reglas: entra detrás de su vecino. Si trae un estado oficial sin color, va en
 `FIJOS`; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
@@ -73,7 +77,7 @@ web: se usan por analogía.
 
 ## Decision red team
 
-Las compensaciones (`T170` a `T184`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
+Las compensaciones (`T170` a `T185`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
 
 **1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
 callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
@@ -88,10 +92,13 @@ una columna más en cada fila, que entró en los 44 casos medidos con días inve
 3. En la ventana real de una portátil no había tres columnas. Fixed: `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas`.
 4. La cifra de un modelo o de otra institución se lee como un aviso de la fila. Fixed: se rotula, nunca pinta y lleva su fuente y
    su fecha, `test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente`.
-5. Quien no pliega no sabe que esa información existe. Trade-off T177.
+5. Quien no pliega no sabe que esa información existe. Fixed: «No cuadra» empieza plegada, así que se ve desde el primer día.
 6. Plegar «Riesgo» esconde un río o un deslizamiento en rojo, o que a su modelo le falta algo. Fixed: la tira sale de lo que llegó y
    no de una lista, «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla`
    y «con días que el modelo no trajo…». De las señales queda el nombre: Trade-off T183.
+7. Con «No cuadra» plegada desde el inicio, nadie abre lo que hay que verificar. La tira dice la cuenta, en negrita si hay alguno, y
+   los nombres: `test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta`. Lo que hay que hacer con
+   cada caso queda a un clic: Trade-off T185.
 
 **2. Qué se puede quitar.** Alternativas: todo, con una advertencia (nadie lee la misma advertencia cada mañana) o nada en
 amarillo o más (con lluvias casi todo está en amarillo, y no se podría quitar nada). Elegida: se quita lo que hoy no es alerta, y
@@ -142,9 +149,9 @@ escribir un número de lugar. Elegida: flechas, con «Llevar al inicio» en las 
 | Qué | Cómo está |
 |---|---|
 | Que la regla de seguridad se cumpla siempre y no solo en los ejemplos | Hecho: 3 000 días y vistas al azar, con semilla fija |
-| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban y la tercera, 13 más; ya tienen la suya |
+| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban, la tercera 13 y la cuarta 12; las que cambian lo que se lee ya tienen la suya |
 | Que se pruebe con datos de verdad | Hecho con un día, el 24 de diciembre, y los modelos del SENAMHI de esa semana, con ríos y deslizamientos en rojo. Falta un día tranquilo |
-| Que lo revise alguien que no lo escribió | Hecho tres veces, con cinco sesiones separadas cada una: tres vetos, después dos y después ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
+| Que lo revise alguien que no lo escribió | Hecho cuatro veces, con cinco sesiones separadas cada una: tres vetos, después dos y en las dos últimas ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
 | Que se mire el error y no solo el promedio | Hecho: se buscó el mismo error en el resto del sitio y aparecieron 15 |
 | La menor cantidad de piezas | Hecho: sin servidor, sin bibliotecas y sin pedidos nuevos |
 | Que lo prueben quienes lo van a usar | Falta. Con cinco personas una mañana basta para saber si encuentran «Personalizar» y qué pliegan |
