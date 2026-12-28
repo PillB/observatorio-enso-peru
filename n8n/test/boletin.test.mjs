@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { libSource, nodeCode, WORKFLOWS } from '../build.mjs';
 
-const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, nextState, settle, MAX_TRIES };`)();
+const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, personalize, relevantChanges, mime, encHeader, cleanSubs, decide, nextState, settle, MAX_TRIES };`)();
 const H = 3600000;
 const NOW = Date.parse('2026-11-11T15:00:00Z'); // 10:00 en Lima
 
@@ -81,6 +81,27 @@ test('cada cambio enlaza lo que publicó la institución, y un enlace que no es 
   assert.ok(r.text.includes('- Nuevo aviso rojo en Piura. Fuente oficial: https://x.pe/aviso?a=1&b=2\n'));
   assert.ok(!/javascript|onclick/.test(r.html + r.text) && r.html.split('Fuente oficial').length === 2);
   assert.ok(!r.subject.includes('http'));
+});
+
+test('un enlace con «$» sale igual, sin copiar en medio un trozo del correo', () => {
+  const odd = 'https://x.pe/$`a?b=$&c=$1';
+  const r = L.decide(doc(6, [{ edition: 6, changes: [{ ...imm('Nuevo aviso rojo en Piura.'), url: odd }] }]), CFG, { lastEdition: 5 }, NOW);
+  assert.ok(r.html.includes(`<a href="${odd.replace('&', '&amp;')}"`), r.html);
+  assert.equal(r.html.split('Qué cambió').length, 2);
+  const sub = { deps: [], preferencias: 'https://x.pe/p?t=$&', baja: 'https://x.pe/b?t=$`' };
+  for (const page of ['<p>x</p><!--baja--><!--/baja-->', '<p>x</p></body>']) {
+    const h = L.personalize(page, 't', sub, {}).html;
+    assert.ok(h.includes('href="https://x.pe/p?t=$&amp;"') && h.includes('href="https://x.pe/b?t=$`"') && h.split('<p>x</p>').length === 2, h);
+  }
+});
+
+test('el recuadro de cambios se lee también en modo oscuro', () => {
+  // La hoja del correo (email_html, boletin.py) cambia los colores por clase: el fondo de ``.warn``, y la letra de p, li y ``.tx``.
+  const block = L.changesHtml([imm('Nuevo aviso rojo en Piura.'), dig('Otro.')], true);
+  assert.match(block, /^<div class="warn" style="background-color:/);
+  const loose = [...block.matchAll(/<(div|strong|span)\b([^>]*)>/g)].slice(1).filter((m) => !/class="tx"/.test(m[2]));
+  assert.deepEqual(loose.map((m) => m[0]), [], 'una letra sin clase queda oscura sobre el fondo oscuro');
+  assert.ok(block.includes('Importante:'));
 });
 
 test('los cambios entre dos correos se dicen netos, sin repetir ni contar lo que se deshizo', () => {

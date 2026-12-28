@@ -117,11 +117,12 @@ function changesHtml(changes, gap) {
   if (!list.length && !gap) return '';
   // «Importante» solo distingue algo cuando hay de los dos tipos; si todos lo son, ya lo dice el asunto.
   const mixed = list.some((c) => c.tier === 'inmediata') && list.some((c) => c.tier !== 'inmediata');
-  const tag = (c) => (mixed && c.tier === 'inmediata' ? '<strong style="color:#a3141f">Importante:</strong> ' : '');
+  const tag = (c) => (mixed && c.tier === 'inmediata' ? '<strong class="tx" style="color:#a3141f">Importante:</strong> ' : '');
   const link = (c) => (official(c) ? ` <a href="${esc(official(c))}" style="color:#0b4f71">Fuente oficial</a>` : '');
   const items = list.slice(0, 12).map((c) => `<li style="margin:0 0 4px">${tag(c)}${esc(c.text)}${link(c)}</li>`).join('');
-  return '<div style="background:#fff8e1;border-left:4px solid #ef8a2b;padding:8px 12px;margin:0 0 12px">'
-    + '<div style="font:700 13px Arial,sans-serif;margin:0 0 4px">Qué cambió desde el último correo</div>'
+  // Con las clases de la hoja del correo (email_html, boletin.py), que en modo oscuro cambian el fondo y la letra.
+  return '<div class="warn" style="background-color:#fff8e1;border-left:4px solid #ef8a2b;padding:8px 12px;margin:0 0 12px">'
+    + '<div class="tx" style="font:700 13px Arial,sans-serif;margin:0 0 4px">Qué cambió desde el último correo</div>'
     + `<ul style="margin:0;padding-left:18px;font:13px/1.4 Arial,sans-serif">${items}</ul>`
     + (list.length > 12 ? `<p style="margin:4px 0 0;font:12px Arial,sans-serif">Y ${list.length - 12} cambios más en el sitio.</p>` : '')
     + (gap ? '<p style="margin:4px 0 0;font:12px Arial,sans-serif">Hubo ediciones que este correo no alcanzó a cubrir: vea el boletín completo en el sitio.</p>' : '')
@@ -229,7 +230,8 @@ function mime({ from, to, bcc, subject, html, text, headers = {} }, seed = '') {
   return toB64(lines.join('\r\n')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-const withBlock = (html, block) => (/<!--cambios-->[\s\S]*?<!--\/cambios-->/.test(html) ? html.replace(/<!--cambios-->[\s\S]*?<!--\/cambios-->/, `<!--cambios-->${block}<!--/cambios-->`) : html);
+// El reemplazo es una función: en uno de texto, ``$&`` o ``$` `` de un enlace copiarían ahí un trozo del correo.
+const withBlock = (html, block) => html.replace(/<!--cambios-->[\s\S]*?<!--\/cambios-->/, () => `<!--cambios-->${block}<!--/cambios-->`);
 const cut = (html, tag) => html.replace(new RegExp(`<!--${tag}-->[\\s\\S]*?<!--\\/${tag}-->`, 'g'), '');
 
 /**
@@ -272,7 +274,7 @@ function personalize(html, text, sub, names) {
   const deps = (sub.deps || []).map((d) => names[d] || d);
   const why = `Recibe este correo porque se suscribió al Boletín de eventos El Niño${deps.length ? ` (departamentos: ${deps.join(', ')})` : ''}.`;
   const foot = `<p style="margin:10px 0 0;font:12px/1.5 Arial,sans-serif;color:#4a5560">${esc(why)} <a href="${esc(sub.preferencias)}" style="color:#0b4f71">Preferencias</a> · <a href="${esc(sub.baja)}" style="color:#0b4f71">Darse de baja</a></p>`;
-  const h = /<!--baja-->[\s\S]*?<!--\/baja-->/.test(html) ? html.replace(/<!--baja-->[\s\S]*?<!--\/baja-->/, `<!--baja-->${foot}<!--/baja-->`) : html.replace(/<\/body>/i, `${foot}</body>`);
+  const h = /<!--baja-->[\s\S]*?<!--\/baja-->/.test(html) ? html.replace(/<!--baja-->[\s\S]*?<!--\/baja-->/, () => `<!--baja-->${foot}<!--/baja-->`) : html.replace(/<\/body>/i, () => `${foot}</body>`);
   return { html: h, text: `${text}\n\n—\n${why}\nPreferencias: ${sub.preferencias}\nDarse de baja: ${sub.baja}` };
 }
 

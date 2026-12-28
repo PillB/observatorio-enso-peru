@@ -259,7 +259,7 @@ function table(doc, st, now) {
     <thead><tr><th scope="col">#</th><th scope="col">Departamento</th><th scope="col">Qué podría pasar · dónde</th><th scope="col">Cuándo</th><th scope="col">Fuente oficial</th><th scope="col">Distritos en riesgo (CENEPRED)</th><th scope="col">Daños 72 h</th></tr></thead>
     <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st, doc)}</td></tr>`}</tbody></table></div>
     ${tieNote(doc, st)}
-    ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
+    ${!st.all && st.level === null && !doc.unplaced && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
 
 /** El enlace de un cambio a lo que publicó la institución (``_official_link``, boletin.py). */
@@ -419,7 +419,7 @@ function depDetail(doc, code, now) {
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
-    ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
+    ${s.rank < 0 ? html`<p class="small">${doc.unplaced || 'Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.'}</p>`
       : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places.slice(0, 5))}` : ''}</p>
         <ul class="small">${evs.slice(0, 5).map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>
         ${evs.length > 5 ? html`<p class="small muted">Y ${evs.length - 5} avisos más en la tabla.</p>` : ''}`}

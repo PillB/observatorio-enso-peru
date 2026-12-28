@@ -10,6 +10,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
@@ -620,7 +621,7 @@ def test_a_warning_whose_place_was_not_read_is_never_a_calm_day(rows):
     assert f"Nuevo aviso rojo del SENAMHI: {NO_PLACE}." in [c["text"] for c in doc["changes"]] and doc["alert"]
     for where, text in _all_texts(doc).items():
         assert NO_PLACE in text and f"Puede ser en el suyo: lea «{B.short(N542)}»." in text, where
-        assert not re.search(r"(?i)ningún departamento|ninguna institución|sin avisos rojos", text), where
+        assert not re.search(r"(?i)ningún departamento|ninguna institución|sin avisos (rojos|relacionados)", text), where
     assert "un aviso rojo sin departamento legible" in doc["email"]["subject"] and "sin avisos" not in doc["email"]["subject"]
 
 
@@ -641,7 +642,16 @@ def test_a_warning_with_places_or_already_over_leaves_no_note():
 
 def test_a_warning_without_a_place_that_has_not_started_says_from_when():
     soon = {**_no_place(), "valid": {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
-    assert "que no se pudieron leer, desde mié 11 nov, 00:00. Puede" in _edition(None, soon)["unplaced"]
+    doc = _edition(None, soon)
+    assert "que no se pudieron leer, desde mié 11 nov, 00:00. Puede" in doc["unplaced"]
+    assert doc["email"]["subject"].endswith(": un aviso rojo sin departamento legible, que todavía no empieza")
+
+
+def test_a_warning_whose_maps_are_over_is_not_one_without_a_place():
+    """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno."""
+    row = {**_with_days(_no_place(), "3"), "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
+    doc = _edition(None, row)
+    assert doc["events"][0]["deps"] == [] and doc["unplaced"] == "" and "no se pudieron leer" not in _new_aviso_text(row)
 
 
 @pytest.mark.parametrize("rows,said", [
@@ -738,6 +748,17 @@ def test_a_warning_that_starts_says_its_level_its_place_and_where_it_was_read():
     assert _starts(_no_place(2)) == f"Empieza el aviso naranja del SENAMHI: {NO_PLACE}."
 
 
+def test_a_warning_that_starts_below_its_highest_level_says_todays_first():
+    """Naranja hoy en Tumbes y rojo desde mañana en Piura: la línea nombraba solo Piura, donde todavía no empieza."""
+    row = _with_days(_read("senamhi-avisos", "mapas"), "1", "2", "3")
+    row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
+    row["valid"]["until"] = "2026-11-12T04:59:00Z"
+    ahead = {**row, "valid": {**row["valid"], "from": "2026-11-11T05:00:00Z"}, "detail": {"zones": row["detail"]["zones"][2:]}}
+    (line,) = [c for c in _edition(_edition(None, ahead), row)["changes"] if c["rule"] == "aviso-empieza"]
+    assert line["text"].startswith("Empieza el aviso del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00")
+    assert line["tier"] == "inmediata"
+
+
 OFFICIAL = {"aviso-nuevo": "https://x.pe/aviso?a=1&b=2", "enfen-estado": "https://enfen.pe/22", "noaa-estado": "https://noaa.gov/x",
             "escenario-nuevo": "https://cenepred.pe/e"}
 
@@ -775,11 +796,32 @@ def test_each_change_links_what_the_institution_published():
 
 
 def test_a_department_links_the_highest_of_its_warnings_that_has_a_link():
-    rows = [{**_read("senamhi-avisos", "tabla", num=542), "url": None}, {**_read("senamhi-telegram", num=7, rank=2), "url": "https://x.pe/7"}]
+    top = {**_read("senamhi-avisos", "tabla", num=542), "url": None}
+    same, lower = ({**_read("senamhi-telegram", num=n, rank=r), "id": f"t{n}", "url": f"https://x.pe/{n}"} for n, r in ((7, 3), (8, 2)))
+    assert _rise(top, same) == "https://x.pe/7"
+    assert _rise(top, lower) is None  # el rojo no tiene enlace, y el del naranja no explica que suba a rojo
+
+
+def _rise(*rows: dict) -> Optional[str]:
+    """El enlace de «Tumbes sube…» cuando esos avisos ya se habían comunicado."""
     before = _edition(None, *rows)
-    before["state"]["deps"]["24"] = 1
+    before["state"]["deps"]["24"] = 0
     (c,) = _edition(before, *rows)["changes"]
-    assert (c["rule"], c.get("url")) == ("departamento-sube", "https://x.pe/7")
+    assert c["rule"] == "departamento-sube"
+    return c.get("url")
+
+
+def test_a_department_that_rises_today_does_not_link_the_warning_of_tomorrow():
+    today, soon = ({**_read("senamhi-telegram", num=n, rank=r), "id": f"t{n}", "url": f"https://x.pe/{n}"} for n, r in ((7, 1), (8, 3)))
+    soon["valid"] = {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}
+    assert _rise(today, soon) == "https://x.pe/7"
+
+
+def test_a_data_query_is_not_a_link_for_a_reader():
+    """Los avisos de ríos y quebradas salen del GeoServer: su dirección abre un JSON, y a veces vacío."""
+    raw = "https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&outputFormat=application/json&cql_filter=num_aviso%3D2025"
+    doc = _edition(_edition(None), {**_read("senamhi-hidrologicos"), "url": raw})
+    assert doc["events"][0]["url"] == raw and "url" not in doc["changes"][0]
 
 
 def test_a_change_without_a_safe_link_goes_without_it():

@@ -10,8 +10,8 @@ Roles: DOM, ADV, UXA, ARC y QRE.
 | R2 | `docs/niveles-de-aviso.md` ya decía que los mensajes de «en este momento» no tienen escala; el código no lo cumplía | Lectura de `severity.assess` |
 | R3 | Dos decisiones, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
-| R5 | `severity._level_of`; en `boletin.py`, `aviso_line`, `unplaced_text`, `_with_unplaced` y `_official_link`; el enlace, también en `boletin.js` y en el correo de n8n | `test_boletin.py`, `test_senamhi_avisos.py`, `boletin.test.mjs` |
-| R6 | Hora por hora, 60 horas de dos publicaciones reales (9 de noviembre y 28 de diciembre): mismas líneas, orden y urgencia. Cambian «Ya rige: Aviso meteorológico N° 542 del SENAMHI: precipitaciones en la costa sur (SENAMHI), hasta jue 31 dic» por «Empieza el aviso rojo del SENAMHI: lluvias intensas en Arequipa, Moquegua y Tacna, hasta mar 29 dic», y «oleaje anómalo y inundaciones» por «oleaje anómalo e inundaciones» | Comparación de los textos, línea por línea |
+| R5 | `severity._level_of`; en `boletin.py`, `aviso_line`, `_starts`, `unplaced_text`, `_with_unplaced` y `_official_link`; el enlace, también en `boletin.js` y en el correo de n8n. Las líneas de cambios de ese correo no se leían en modo oscuro (contraste 1,1 a 1; ahora 7,6 o más) | `test_boletin.py`, `test_senamhi_avisos.py`, `boletin.test.mjs`, y en el navegador `test_boletin_a_warning_without_a_readable_place_is_said_where_there_would_be_nothing` |
+| R6 | Con los 462 mensajes archivados del canal y las listas guardadas: de 46 «en este momento», 15 llevaban un nivel (11 rojo) y ahora ninguno; los demás mensajes no cambian. Sin ese nivel, las 31 horas del 9 y 10 de noviembre: ningún departamento cambia de nivel, porque a Lima la cubría otro aviso; «Nuevo aviso rojo del SENAMHI en Telegram: lluvias en curso en Lima» pasa de inmediato al resumen diario y sin «rojo», y en 12 horas cambian los peligros de Lima y el orden de la tabla. Los textos, en 60 horas de dos publicaciones reales (9 de noviembre y 28 de diciembre), que ya traen el nivel guardado y no muestran ese cambio: mismas reglas y orden. Cambian «Ya rige: Aviso meteorológico N° 542 del SENAMHI: precipitaciones en la costa sur (SENAMHI), hasta jue 31 dic» por «Empieza el aviso rojo del SENAMHI: lluvias intensas en Arequipa, Moquegua y Tacna, hasta mar 29 dic», y «oleaje anómalo y inundaciones» por «oleaje anómalo e inundaciones» | Comparación mensaje por mensaje y línea por línea |
 | R7 | Una regla nueva de cambio sin institución a la que enlazar sale sin enlace, y no hace fallar la edición | `test_each_change_links_what_the_institution_published` recorre las reglas |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -21,10 +21,12 @@ Roles: DOM, ADV, UXA, ARC y QRE.
 ese día. Es más preciso y repite lo que ya dice la entrada del propio aviso, que está en la misma lista con sus mapas; a cambio pide
 buscar esa entrada, sus mapas y el lugar, y cada uno puede faltar.
 
-1. Un peligro real pierde su color. Fixed: el aviso citado sale por su cuenta, con el nivel de cada lugar. Si la lista no se pudo leer,
-   el mensaje conserva el color que nombre su texto: `test_without_the_list_a_current_report_keeps_the_color_it_names`. Trade-off T156.
+1. Un peligro real pierde su color. Fixed: el aviso citado, mientras rige, sale por su cuenta con el nivel de cada lugar. El mensaje que
+   nombra un color y no enlaza el aviso lo pierde solo si la lista trae un aviso de ese color en curso; si la lista no se leyó o no lo
+   trae, lo conserva: `test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_listed`. Trade-off T156.
 2. Un mensaje que no es del aviso, sino que lo cita, sigue contando como aviso del departamento, «sin nivel». Accepted: el SENAMHI dice
-   que ahí está lloviendo.
+   que ahí está lloviendo. El aviso citado puede haber terminado: el 456 rigió del 6 al 8 de noviembre y el mensaje de Canta es del 9.
+   Ese día a Lima la cubría otro, el 462.
 
 **Un aviso sin lugar se nombra en una frase, y no se pinta.** Alternativa: pintar todo el país o la región que diga el título. Pintar de
 rojo 25 departamentos por un aviso de la sierra es la falla 1 en grande.
@@ -34,12 +36,26 @@ rojo 25 departamentos por un aviso de la sierra es la falla 1 en grande.
    `test_the_highest_warning_without_a_place_is_named_and_the_rest_are_counted`.
 5. La frase queda cuando el aviso ya terminó y la pestaña sigue abierta. Fixed: `test_the_note_leaves_when_the_warning_ends`.
 
-**El enlace.** 6. Una fuente alterada mete un enlace que no es de una página. Fixed: solo `http` y `https`, y se mira otra vez al armar
-cada correo: `test_a_change_without_a_safe_link_goes_without_it` y su par en `n8n/test`.
+**Cada cambio enlaza el aviso que lo explica.** Alternativa: enlazar la página de avisos de cada institución. No cambia ni se rompe,
+y obliga a quien lee a buscar entre decenas de avisos cuál es el suyo.
+
+6. Una fuente alterada mete un enlace que no es de una página. Fixed: solo `http` y `https`, y se mira otra vez al armar cada correo:
+   `test_a_change_without_a_safe_link_goes_without_it` y su par en `n8n/test`.
+7. Un departamento que sube enlaza un aviso que no explica la subida. Fixed: solo uno del nivel que dice la línea, y si no tiene página,
+   ninguno: `test_a_department_links_the_highest_of_its_warnings_that_has_a_link`.
+8. El enlace abre datos y no una página. Fixed: los avisos de ríos, quebradas y lluvias de 24 horas salen del GeoServer del SENAMHI, y su
+   dirección es una consulta que devuelve un JSON; esos cambios van sin enlace: `test_a_data_query_is_not_a_link_for_a_reader`.
+
+**Un aviso que empieza por debajo de su nivel más alto dice primero el de hoy.** 9. «Empieza el aviso rojo en Piura, desde mañana» calla
+que hoy rige en Tumbes. Fixed: «Empieza el aviso del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov»:
+`test_a_warning_that_starts_below_its_highest_level_says_todays_first`.
+
+**Lo que queda.** El nomenclátor lee «Canta, sierra de Lima» como la provincia de Lima y no como la de Canta. Ya sin color, el mensaje
+sigue marcando la provincia equivocada. Y un aviso sin lugar cuyo nivel no se leyó sale en el resumen, pero no en el asunto.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T156 | 2026-12-28 | Un mensaje «en este momento» del SENAMHI no toma el nivel del aviso que cita. Los cambios enlazan su fuente en la página, en los correos y en Atom, y no en WhatsApp | Un departamento que solo aparece en ese mensaje, y no en el aviso, sale «sin nivel». Si la lista del SENAMHI no se leyó y el texto nombra el color del aviso, ese color puede ser el de otro lugar. Quien lee por WhatsApp abre el boletín para llegar al aviso. El correo que manda n8n trae el enlace solo desde que se vuelva a importar el flujo | El nivel del aviso es el más alto de todo su mapa, y el aviso está en la misma lista. Sin la lista, exagerar es mejor que callar. WhatsApp arma la vista previa con el primer enlace, y se perdería el mapa | Si el SENAMHI empieza a dar un nivel en esos mensajes |
-| T157 | 2026-12-28 | Un aviso sin un departamento legible se nombra en una frase y en el asunto si es naranja o rojo; no pinta el mapa, no entra en los contadores ni en la tabla | El mapa y el contador de «sin avisos» siguen en verde para los 25 departamentos, con la frase al lado. A quien pidió solo algunos departamentos le llega igual, porque no se sabe si es el suyo | Pintar un lugar que nadie nombró da a un sitio el nivel de otro. Pasa poco: ninguno en las publicaciones del 9 de noviembre y del 28 de diciembre | Si aparece en más de una edición al mes |
+| T156 | 2026-12-28 | Un mensaje «en este momento» del SENAMHI no toma el nivel del aviso que cita, ni el color que nombra si la lista trae un aviso de ese color en curso. Los cambios enlazan su fuente en la página, en los correos y en Atom, y no en WhatsApp | Un departamento que solo aparece en ese mensaje, y no en el aviso, sale «sin nivel». Si la lista del SENAMHI no se leyó o no trae un aviso de ese color, el color que nombra el texto queda, y puede ser el de otro lugar. Un departamento que baja, y un aviso que solo tiene una consulta de datos (ríos, quebradas y lluvias de 24 horas), van sin enlace. Quien lee por WhatsApp abre el boletín para llegar al aviso. El correo que manda n8n trae el enlace solo desde que se vuelva a importar el flujo | El nivel del aviso es el más alto de todo su mapa, y el aviso, mientras rige, está en la misma lista. Sin la lista, exagerar es mejor que callar. WhatsApp arma la vista previa con el primer enlace, y se perdería el mapa | Si el SENAMHI empieza a dar un nivel en esos mensajes |
+| T157 | 2026-12-28 | Un aviso sin un departamento legible se nombra en una frase y en el asunto si es naranja o rojo; no pinta el mapa, no entra en los contadores ni en la tabla | El mapa y el contador de «sin avisos» siguen en verde para los 25 departamentos, con la frase al lado; la leyenda y la etiqueta de un departamento verde dicen «Sin avisos». A quien pidió solo algunos departamentos le llega igual, porque no se sabe si es el suyo | Pintar un lugar que nadie nombró da a un sitio el nivel de otro. Pasa poco: ninguno en las publicaciones del 9 de noviembre y del 28 de diciembre | Si aparece en más de una edición al mes |

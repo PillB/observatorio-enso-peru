@@ -493,12 +493,24 @@ def _peak(ev: dict, now: datetime) -> tuple[int, dict[tuple, list[str]]]:
     return top, dict(sorted(by.items(), key=lambda kv: (kv[0][0] is not None, kv[0][0] or far, kv[0][1] or far)))
 
 
+def _starts(e: dict, cutoff: Optional[datetime]) -> str:
+    """La línea de un aviso que empieza. Si su nivel más alto llega después, primero va el de hoy: «Empieza el aviso del
+    SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.»"""
+    today = {d: rank_now_in(e, d) for d in e["deps"]}
+    top = max(today.values(), default=0)
+    if top in (0, _reach(e)):
+        return aviso_line(e, "Empieza el aviso", cutoff)
+    here = join_es([DEP_NAMES[d] for d, r in today.items() if r == top], 3)
+    return (f"Empieza el aviso {issued_by(e)}: {e['what']}, hoy {LEVELS[top][1].lower()} en {here}; "
+            f"{lower_first(e['level'])}{where_when(e, cutoff)}{_level_from(e)}.")
+
+
 def where_when(ev: dict, now: datetime) -> str:
     """« en Cajamarca y La Libertad, hasta jue 24 dic, 23:59; en Lambayeque, hasta vie 25 dic, 23:59»: dónde y hasta
     cuándo tiene un aviso el nivel con que se lo nombra. Con todos sus departamentos y la fecha del aviso entero, el
     texto decía «(nivel 4): lluvias en Amazonas, Áncash y Apurímac», que estaban en amarillo y naranja."""
     if not ev["deps"]:
-        return f" en departamentos que no se pudieron leer{_dates(*_span(ev, now))}"
+        return f"{' en departamentos que no se pudieron leer' if _place_unread(ev) else ''}{_dates(*_span(ev, now))}"
     top, groups = _peak(ev, now)
     parts = [f" en {join_es(names, 3)}{_dates(*span)}" for span, names in groups.items()]
     more = f"; y en otros {n}" if (n := sum(len(v) for v in list(groups.values())[3:])) else ""
@@ -514,10 +526,15 @@ def _span(ev: dict, now: datetime) -> tuple[Optional[datetime], Optional[datetim
     return (start if start and start > now else None), _dt(ev["until"])
 
 
+def _place_unread(ev: dict) -> bool:
+    """No tiene departamentos ni mapas. Si sus mapas se leyeron y hoy no pintan ninguno, no hay un lugar que falte."""
+    return not ev["deps"] and not ev["zoned"]
+
+
 def unplaced(evs: list[dict]) -> list[dict]:
     """Los avisos vigentes o próximos sin un departamento legible, del nivel más alto al más bajo. No están en ninguna fila ni
     en el mapa: si nadie los nombra, el boletín dice que no hay avisos."""
-    return [e for e in evs if e["phase"] in ACTIVE and not e["deps"]]
+    return [e for e in evs if e["phase"] in ACTIVE and _place_unread(e)]
 
 
 def unplaced_text(evs: list[dict], now: datetime) -> str:
@@ -1025,24 +1042,33 @@ def diff(prev: Optional[dict], cur: dict, doc: dict) -> list[dict]:
             # El aviso esperado ya rige: cambia el «cuándo» del departamento aunque el nivel sea el mismo.
             out.append({"rule": "aviso-empieza", "tier": "inmediata" if e["rank"] >= 2 else "resumen", "rank": e["rank"],
                         "deps": e["deps"], "key": e["key"],
-                        "text": aviso_line(e, "Empieza el aviso", _dt(doc["cutoff"]))})
+                        "text": _starts(e, _dt(doc["cutoff"]))})
     out = [_linked(c, doc) for c in fold_departments(out)]
     order = {"inmediata": 0, "resumen": 1}
     out.sort(key=lambda c: (order.get(c["tier"], 2), -c.get("rank", 0)))
     return out
 
 
-def _official_link(c: dict, doc: dict) -> Optional[str]:
-    """Lo que publicó la institución y explica un cambio: el aviso, el comunicado, el escenario. Un departamento que sube
-    enlaza su aviso de nivel más alto; uno que baja, nada: el aviso ya no está."""
-    urls = {e["key"]: e["url"] for e in doc["events"]}
+def _page(e: dict) -> Optional[str]:
+    """La página de un aviso, si es para leer. Los de ríos, quebradas y lluvias de 24 horas salen del GeoServer del SENAMHI, y
+    su dirección abre un JSON, a veces vacío."""
+    return None if "outputformat=application/json" in (e["url"] or "").lower() else e["url"]
+
+
+def _behind(c: dict, evs: list[dict]) -> list[dict]:
+    """Los avisos detrás de un cambio. Un departamento sube por los del nivel que la línea dice, y no por los más bajos ni por uno
+    que empieza mañana; si baja, por ninguno: el aviso ya no está."""
     if c["rule"] == "departamento-sube":
-        here = next(s["events"] for s in doc["segments"] if s["code"] == c["dep"])
-        return next(filter(None, map(urls.get, here)), None)
-    if "key" in c:
-        return urls.get(c["key"])
+        return _dep_level([e for e in evs if c["dep"] in e["deps"] and e["phase"] in ACTIVE], c["dep"])[1]
+    return [e for e in evs if e["key"] == c.get("key")]
+
+
+def _official_link(c: dict, doc: dict) -> Optional[str]:
+    """Lo que publicó la institución y explica un cambio: el aviso, el comunicado, el escenario."""
     block = {"enfen": doc["enso"]["enfen"], "noaa": doc["enso"]["noaa"], "escenario": doc["scenario"]}.get(c["rule"].split("-")[0])
-    return safe_url((block or {}).get("url"))
+    if block:
+        return safe_url(block.get("url"))
+    return next(filter(None, map(_page, _behind(c, doc["events"]))), None)
 
 
 def _linked(c: dict, doc: dict) -> dict:
@@ -1324,6 +1350,14 @@ def _source_html(c: dict, style: str = f' style="color:{BRAND}"') -> str:
     return f' <a href="{_e(url)}"{style}>Fuente oficial</a>' if url else ""
 
 
+def _calm_names(doc: dict) -> str:
+    """El renglón del correo con los departamentos sin avisos. Con un aviso sin lugar no va: puede ser en uno de ellos."""
+    green = [s["name"] for s in doc["segments"] if s["rank"] < 0]
+    if not green or doc.get("unplaced"):
+        return ""
+    return _p("Sin avisos relacionados con El Niño: " + _e(join_es(green)) + ".", 13, MUTED, "6px 0 0")
+
+
 def _no_cards(lost: Optional[str]) -> str:
     """La tabla del correo sin ningún departamento: un aviso sin un departamento legible se nombra aquí."""
     text = lost or "Ningún departamento tiene avisos vigentes o próximos relacionados con El Niño."
@@ -1381,7 +1415,6 @@ def email_html(doc: dict, site: str) -> str:
 
     cards = "".join(card(s) for s in top) or _no_cards(doc.get("unplaced"))
     more = len([s for s in segs if s["rank"] >= 0]) - len(top)
-    green = [s["name"] for s in segs if s["rank"] < 0]
     wa = "https://wa.me/?text=" + urllib.parse.quote(doc["whatsapp"])
     changes = doc.get("changes") or []
     ch = "".join(f'<li style="margin:0 0 4px">{_e(x["text"])}{_source_html(x)}</li>' for x in changes[:8])
@@ -1471,7 +1504,7 @@ a{{color:{BRAND}}}
 <h2 style="font:700 16px/1.3 {FONT};color:#1f1f1f;margin:18px 0 4px">Los {len(top) or ""} departamentos más críticos</h2>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">{cards}</table>
 {_p(f"Y {more} departamentos más con avisos: véalos todos en el sitio.", 13, MUTED, "6px 0 0") if more > 0 else ""}
-{_p("Sin avisos relacionados con El Niño: " + _e(join_es(green)) + ".", 13, MUTED, "6px 0 0") if green else ""}<!--/detalle-->
+{_calm_names(doc)}<!--/detalle-->
 {button}
 {_p(f'<a href="{_e(wa)}" style="color:{BRAND}">Compartir el resumen por WhatsApp</a>', 14, "#1f1f1f", "12px 0 0")}
 <p style="margin:18px 0 0;font:12px/1.5 {FONT};color:{MUTED}"><strong>Este boletín no es una alerta oficial.</strong> Los niveles son los de cada institución (SENAMHI, INDECI, DHN, IGP, ANA); las probabilidades, las del ENFEN. Ante una emergencia, siga al INDECI, al SENAMHI y a su municipalidad.<!--detalle--> Orden de la lista: {_e("; ".join(ORDER))}.<!--/detalle--></p>
@@ -1543,10 +1576,11 @@ def _calm_head(segs: list[dict]) -> str:
 
 def _with_unplaced(head: str, evs: list[dict]) -> str:
     """El asunto con el aviso naranja o rojo que no está en ningún departamento: sin él decía «sin avisos rojos»."""
-    level = next((LEVELS[e["rank"]][1].lower() for e in unplaced(evs) if e["rank"] >= 2), None)
-    if level is None:
+    lost = next((e for e in unplaced(evs) if e["rank"] >= 2), None)
+    if lost is None:
         return head
-    said = f"un aviso {level} sin departamento legible"
+    level, wait = LEVELS[lost["rank"]][1].lower(), ", que todavía no empieza" if lost["phase"] == "proxima" else ""
+    said = f"un aviso {level} sin departamento legible{wait}"
     return said if head == CALM else f"{head} y {said}"
 
 

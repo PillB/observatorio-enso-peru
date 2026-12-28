@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 import pytest
 
@@ -89,11 +91,24 @@ def test_a_current_report_does_not_take_the_level_of_the_aviso_it_cites(table, t
     assert a["valid"] is None  # la vigencia del aviso no es la del mensaje
 
 
-def test_without_the_list_a_current_report_keeps_the_color_it_names(telegram):
-    """Sin la lista el aviso citado no sale por su lado, y ese color es lo único que avisa del peligro."""
-    i = next(i for i in telegram if i["title"].startswith("SENAMHI, en este momento") and "29257" in i["summary"])
-    a = SV.assess("senamhi-telegram", i["title"], i["summary"] + " Hay aviso rojo vigente.", i["published"], NOW, None)
-    assert a["kind"] == "en-curso" and a["severity"]["label"] == "Rojo"
+def _color_named(table) -> Optional[str]:
+    """El nivel del mensaje del 25-12-2026, que nombra el color de un aviso de toda la costa sur y no enlaza ninguno."""
+    a = SV.assess("senamhi-telegram", "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa.",
+                  "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur.",
+                  "2026-12-25T19:15:32Z", NOW, table)
+    assert a["kind"] == "en-curso"
+    return (a["severity"] or {}).get("label")
+
+
+@pytest.mark.parametrize("changes,label", [
+    ({}, None), ({"level": "naranja"}, "Rojo"), ({"current": False}, "Rojo"), ({"cancelled": True}, "Rojo"),
+    ({"end": date(2026, 12, 24)}, "Rojo"), ({"issued": date(2026, 12, 26)}, "Rojo")])
+def test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_listed(changes, label):
+    """Si ese aviso no está en la lista, no sale por su lado, y ese color es lo único que avisa del peligro."""
+    aviso = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
+                     end=date(2026, 12, 26), level="rojo")
+    assert _color_named(SA.Table([replace(aviso, **changes)])) == label
+    assert _color_named(None) == _color_named(SA.Table([])) == "Rojo"
 
 
 def test_coen_repost_matches_number_and_year(table):

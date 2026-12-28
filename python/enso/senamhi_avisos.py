@@ -298,6 +298,10 @@ class Table:
         when = _when(self.copy_at)
         return None if when is None else ((now or datetime.now(timezone.utc)) - when).total_seconds() / 3600
 
+    def in_force(self, level: str, day: date) -> bool:
+        """Hay un aviso de ese nivel, ya emitido y sin terminar ese día: sale en el sitio por su cuenta."""
+        return any(a.level == level and a.issued <= day <= a.end and not a.cancelled and a.current is not False for a in self.avisos)
+
     def find(self, feed_id: str, title: str, summary: str, published: Optional[str],
              valid: Optional[dict] = None) -> Optional[Aviso]:
         """El aviso de la tabla que repite una entrada del canal de Telegram o del COEN (``repeats``), o ``None``."""
