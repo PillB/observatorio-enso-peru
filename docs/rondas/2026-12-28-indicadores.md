@@ -26,3 +26,10 @@ se sale de la pantalla) o una fila más en «Afuera» (no se ve en «Lo que vien
 4. Un pronóstico propio pasa por aviso. Fixed: van en «Riesgos», con «no aviso» y sin color, «las señales en borrador no llevan el color…».
 5. En Piura y Lima el pronóstico del satélite se toma por el del radar. Fixed: son dos líneas, «la línea del radar no toma nunca el número del satélite».
 6. Un documento del sitio con otra forma deja sin pantallas. Fixed: «un documento con otra forma cuesta sus filas, no la pestaña».
+
+## Compensaciones
+
+| N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
+|---|---|---|---|---|---|
+| T153 | 2026-12-28 | Con un aviso oficial naranja o rojo que ninguna fila dice, la cabecera del tablero lo nombra en lugar de «Corte de afuera» | La hora del corte queda a un toque, en «Fuentes al día», mientras dure el aviso | Los cuatro datos no caben en un renglón a 1366 × 768 y el segundo saca «Lo que viene» de la pantalla | Si alguien decide con un corte viejo por no haber visto su hora |
+| T154 | 2026-12-28 | El tablero pide, con la sesión abierta, cuatro documentos públicos del sitio, aunque nadie abra «Indicadores» | Unos 800 KB sin comprimir por visita; el de avisos se vuelve a pedir cada 10 minutos | El aviso de la cabecera necesita el de avisos siempre, y tener los otros evita una pestaña que empieza vacía | Si el tablero se usa con datos móviles y alguien se queja de la demora |
