@@ -97,6 +97,8 @@ class Camara:
         with self.pagina(vista, pantalla) as p:
             if pantalla.get("maqueta_html"):
                 p.evaluate("(x) => { document.body.innerHTML = x; }", pantalla["maqueta_html"])
+            for plegada in p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']").all():
+                plegada.click()  # el mapa enseña también lo que empieza plegado, como «No cuadra»
             if pantalla.get("abre"):
                 p.locator(pantalla["abre"]).first.click()
                 p.wait_for_selector("dialog[open]")

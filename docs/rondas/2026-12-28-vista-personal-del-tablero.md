@@ -18,6 +18,11 @@ Pedido del propietario del 28 de diciembre, antes de publicar lo demás.
 | R7 | Se simuló: dos pestañas, el navegador que no guarda y `localStorage` borrado: en los tres casos vuelve plegada | `test_dos_pestanas_del_mismo_navegador_no_se_pisan`, `test_si_el_navegador_no_deja_guardar_la_vista_sirve_y_se_dice` |
 | R8 | Falta: ver con personas si alguien toma la tira por «no pasa nada» | Con la primera prueba con personas |
 
+**En GitHub falló lo que aquí pasaba.** Este equipo tiene la letra Inter y la imagen de GitHub no: ahí «Lo que viene» salía hasta 23 px más
+alta que la pantalla y «Cómo amaneció», 4 a 1366 × 625. Se repitió aquí con cuatro letras de esa imagen y los renglones de «Lo que viene»
+van más juntos; los límites de las pruebas no se tocaron. Los máximos de T175 son de antes: ahora sobra menos. Falta: con IPAGothic, plegar
+«Medidas» a 1366 × 600 suma 24 px y no los 18 que se admiten; y con Liberation Sans todavía no se midió este arreglo.
+
 ## La vista de cada persona, cuarta revisión: solo lo último, unido con `main`
 
 Cinco sesiones nuevas miraron nada más lo que cambió desde la tercera y la unión con `main`. Ningún veto: SEC con PRL aprobó sin hallazgos; las
