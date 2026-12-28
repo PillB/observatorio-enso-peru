@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { PROPOSALS } from '../build.mjs';
 
 const flujo = PROPOSALS['probar-fuentes/enso-n8n-probar-fuentes.json'];
 const nodo = (n) => flujo.nodes.find((x) => x.name === n);
 const ENLACE = 'https://cdn.www.gob.pe/uploads/document/file/11177996/2826745-reporte-del-coe-mtc-24-12-26-manana.xlsx';
 const BUENAS = {
-  Sunass: { statusCode: 200, data: `<img onclick="generaReporte('fDfV8cAD4Ew=')">` },
+  Sunass: { statusCode: 200, data: '<table class="table table-bordered table-hover" id="dataTables-Interrupcion">' },
   'Página del MTC': { statusCode: 200, data: `<a href="${ENLACE}?v=1798420178">` },
   'Excel del MTC': { statusCode: 200, data: 'PK\u0003\u0004' },
   Osinergmin: { statusCode: 200, data: '{"d":[{"Reg_cod":"20266317"}]}' },
@@ -41,9 +42,18 @@ test('probar fuentes: las cuatro sirven', () => {
   assert.ok(l.every((x) => x.endsWith(': SIRVE, HTTP 200')), l.join('\n'));
 });
 
+test('probar fuentes: la tabla de la Sunass sirve aunque ninguna fila traiga su ficha todavía', () => {
+  for (const caso of ['cortos', 'largos']) {
+    const real = readFileSync(new URL(`../../python/tests/fixtures/tablero/externo/sunass-${caso}.html.gz`, import.meta.url));
+    const data = gunzipSync(real).toString('utf8');
+    assert.ok(!data.includes('generaReporte('));
+    assert.equal(resultado({ Sunass: { statusCode: 200, data } })[0], 'Sunass, cortes de agua: SIRVE, HTTP 200');
+  }
+});
+
 test('probar fuentes: un bloqueo, una página de verificación con 200 y una falla de red no pasan por buenas', () => {
   const l = resultado({
-    Sunass: { statusCode: 403, data: `generaReporte('x')` },
+    Sunass: { statusCode: 403, data: BUENAS.Sunass.data },
     'Página del MTC': { statusCode: 200, data: '<title>Just a moment...</title>' },
     'Excel del MTC': { error: { message: 'Invalid URL' } },
     Osinergmin: { error: { message: 'connect ETIMEDOUT' } },
