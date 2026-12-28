@@ -4934,8 +4934,8 @@
      "kind": "data",
      "label_es": "eventos.csv y CSV",
      "label_en": "eventos.csv and CSVs",
-     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío es «no reportado», no cero.",
-     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact means «not reported», not zero."
+     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío no es cero: no se reportó, o no se pudo leer (ImpactoReportado).",
+     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact is not zero: it was not reported, or could not be read (ImpactoReportado)."
     },
     {
      "from": "tab",
@@ -4980,9 +4980,9 @@
     },
     {
      "if_es": "La tabla de daños de un reporte del COEN no se entiende o su unidad no es la esperada",
-     "then_es": "El registro queda sin cifras («no reportado»), nunca con una adivinada: antes, hectáreas o tuberías salían como casas o personas.",
+     "then_es": "El registro queda sin cifras y dice «sin leer», nunca con una adivinada: antes, hectáreas o tuberías salían como casas o personas.",
      "if_en": "A COEN report's damage table cannot be understood or its unit is not the expected one",
-     "then_en": "The record stays without figures («not reported»), never with a guessed one: before, hectares or pipes came out as houses or people."
+     "then_en": "The record stays without figures and says «sin leer» (not read), never with a guessed one: before, hectares or pipes came out as houses or people."
     }
    ]
   },

@@ -1061,7 +1061,7 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 | 12 | Indicadores por área → PR del catálogo | **archivos nuevos.** El PR muestra qué cambió por fuente; una persona lo revisa y lo fusiona. |
 | 13 | PR del catálogo → Archivos publicados | **al fusionar en main.** El despliegue de main publica public/assets/historico/ (anexo A8). |
 | 14 | Archivos publicados → Pestaña Memoria de desastres | **lee y recalcula.** La pestaña carga el resumen y, al abrir un departamento, su detalle. |
-| 15 | Archivos publicados → Equipo de prevención y público | **eventos.csv y CSV.** UTF-8 con BOM para que Excel lea las tildes; un impacto vacío es «no reportado», no cero. |
+| 15 | Archivos publicados → Equipo de prevención y público | **eventos.csv y CSV.** UTF-8 con BOM para que Excel lea las tildes; un impacto vacío no es cero: no se reportó, o no se pudo leer (ImpactoReportado). |
 | 16 | Pestaña Memoria de desastres → Equipo de prevención y público | **consulta.** Cada cifra con su fuente, su intervalo y lo que no dice. |
 
 **Si algo falla:**
@@ -1071,7 +1071,7 @@ _In English: [anexos/a11-en.svg](anexos/a11-en.svg)._
 - **Una fuente de segunda ronda (prensa, evidencia) falla tres corridas seguidas.** Deja de esperarse y el catálogo se construye sin ella (--parcial); el PR lo indica.
 - **Lo que devuelve una fuente cambió.** Se acepta, se actualiza su SHA-256 en el manifiesto y el PR muestra la diferencia de registros de esa fuente.
 - **Un sitio pide verificación antirobots, un login o rechaza el uso por IA.** Se anota y no se evade; la fuente queda documentada como no usable, con el motivo.
-- **La tabla de daños de un reporte del COEN no se entiende o su unidad no es la esperada.** El registro queda sin cifras («no reportado»), nunca con una adivinada: antes, hectáreas o tuberías salían como casas o personas.
+- **La tabla de daños de un reporte del COEN no se entiende o su unidad no es la esperada.** El registro queda sin cifras y dice «sin leer», nunca con una adivinada: antes, hectáreas o tuberías salían como casas o personas.
 
 </details>
 
