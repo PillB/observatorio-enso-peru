@@ -5,24 +5,28 @@ import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta } from './afuera.js';
 import { deAyer } from './ayer.js';
+import { cinta } from './cinta.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
+import { cortesDeAgua } from './cortes.js';
+import { geografia } from './cortes-geo.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
-import { adentro, afuera, conAyer, DIMENSIONES, titular } from './modelo1.js';
+import { adentro, afuera, alertasRojas, conAyer, DIMENSIONES, sinRojos, titular } from './modelo1.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
-import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
+import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
 import { pantalla4 } from './pantalla4.js';
 import { personal } from './personalizar.js';
 import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
 import { anfitrion } from './publico.js';
+import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
 import { paraSala, sala } from './sala.js';
 import { salida } from './salida.js';
@@ -48,7 +52,7 @@ const c = consultor({
   pide: (etag, signal) => fetch(`${API}estado`, { signal, headers: etag ? { 'If-None-Match': etag } : {}, credentials: 'same-origin', cache: 'no-store' }),
   visible: () => !document.hidden,
   expira: () => expira,
-  avisa: dibuja,
+  avisa: (e) => { dibuja(e); pideMapa(); },
 });
 const ayer = deAyer({
   pide: (signal) => fetch(`${API}ayer`, { signal, credentials: 'same-origin' }),
@@ -64,11 +68,16 @@ const sitio = lecturas({
   avisa: () => dibuja(c.estado()),
 });
 let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
+const banda = cinta({ raiz: $('#cinta') });
+/** Los temas con dos pestañas: cuál se mira en cada uno y los límites de sus mapas. */
+const pestanas = { agua: 'resumen', transporte: 'resumen' };
+const limites = geografia({ avisa: () => Object.keys(pestanas).filter((id) => pestanas[id] === 'mapa').forEach(repinta) });
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: DIMENSIONES.map(([id]) => id) });
+const bajas = window.matchMedia('(max-height: 680px)');
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, baja: () => bajas.matches, ids: DIMENSIONES.map(([id]) => id) });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -83,7 +92,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
@@ -178,8 +187,9 @@ function dibuja(e) {
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
   if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
-  if (nadie) { dibujaIngreso(e); return; }
+  if (nadie) { dibujaIngreso(e); banda.pone(null); return; }
   vista = calcula(e);
+  banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(); // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
@@ -213,7 +223,7 @@ function tema(id) {
 
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
-  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t) };
+  if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos }) };
   if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
@@ -234,6 +244,31 @@ function abreIndicador(id) {
   const f = indicadores().find((x) => x.id === id);
   if (f) abre(f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
 }
+
+/** Vuelve a dibujar un tema donde se esté mirando, la ventana o su subpestaña, sin mover el foco de su botón. */
+function repinta(id) {
+  if (!vista) return;
+  const ventana = $('#detalle');
+  if (!ventana.open) { dibuja(c.estado()); return; }
+  if (!ventana.querySelector(`[data-${id}]`)) return;
+  const marca = document.activeElement?.dataset[id];
+  abreTema(id);
+  if (marca) ventana.querySelector(`[data-${id}="${marca}"]`)?.focus();
+}
+
+/** Los límites del mapa se piden al abrir su pestaña y, si no llegaron, otra vez en cada vuelta. */
+function pideMapa() {
+  if (!vista) return;
+  const cortes = pestanas.agua === 'mapa' && cortesDeAgua(vista.filas.find((f) => f.id === 'agua').lista, vista.t);
+  if (cortes) limites.para(cortes.curso);
+  if (pestanas.transporte === 'mapa') limites.para([]);
+}
+
+const cambia = (id) => (pestana) => {
+  pestanas[id] = pestana;
+  repinta(id);
+  pideMapa();
+};
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
@@ -272,6 +307,9 @@ function salir() {
 /** Cada botón de las pantallas, por su atributo data-. */
 const ACCIONES = {
   dimension: abreTema,
+  agua: cambia('agua'),
+  transporte: cambia('transporte'),
+  alerta: abreTema,
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
@@ -286,6 +324,7 @@ const ACCIONES = {
   vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
+  detiene: () => banda.pausa(),
   imprimir: () => window.print(),
   ...propia.acciones,
   salir,
@@ -370,6 +409,7 @@ function muestraTema() {
 }
 
 function alNavegar() {
+  cierraDetalle($('#detalle')); // un enlace del detalle lleva a otra página
   dibuja(c.estado());
   window.scrollTo(0, 0);
   muestraTema();
@@ -382,7 +422,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
-  apiladas.addEventListener('change', alDia);
+  for (const m of [apiladas, bajas]) m.addEventListener('change', alDia);
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
