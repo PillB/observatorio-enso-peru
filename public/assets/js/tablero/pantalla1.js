@@ -20,7 +20,7 @@ export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.
 
 const nombre = (x) => (x.incluye.length > 1 ? `${x.titulo} en ${x.zona}` : x.titulo);
 
-const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${nombre(x)}</span></h3>
+const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${nombre(x)}</span> ${ejemplo(x.deEjemplo, 'De ejemplo')}</h3>
   ${evidencias(x, ahora)}
   <p class="tb-accion"><span>${x.accion}</span>${x.incluye.length > 1 ? html` <button type="button" class="tb-link" data-grupo="${k}">Ver los ${x.incluye.length}</button>` : ''}</p></li>`;
 
@@ -42,7 +42,7 @@ export function pantalla1({ filas, contraste, bloques, proximo, demo }, ahora) {
   return html`<div class="tb-p1">
     <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
       <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}</ul></section>
-    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span>${ejemplo(demo.interno || demo.externo)}</header>${centro(contraste, ahora)}</section>
+    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
     <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
       ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
     <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>
@@ -98,4 +98,4 @@ export function detalleDimension(fila, ahora) {
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}${mirar(fila.id)}`;
 }
 
-export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span></h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;
+export const detalleGrupo = (lista, ahora) => html`<ol class="tb-tarjetas tb-suelta">${lista.map((x) => html`<li class="tb-tarjeta tb-t-${x.resultado}"><h3>${chipResultado(x.resultado)} <span>${x.titulo}</span> ${ejemplo(x.deEjemplo, 'De ejemplo')}</h3>${evidencias(x, ahora)}<p class="tb-accion">${x.accion}</p></li>`)}</ol>`;

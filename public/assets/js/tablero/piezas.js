@@ -6,7 +6,7 @@ import { cuando } from './tiempo.js';
 export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${palabra}</span>`;
 
 /** Junto al título de lo que es inventado. */
-export const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
+export const ejemplo = (si, texto = 'Datos de ejemplo') => (si ? html`<span class="tb-ejemplo">${texto}</span>` : '');
 
 /** El color solo dice el nivel de una institución. «No cuadra» no es un nivel: va en tinta, no en naranja. */
 export const chipResultado = (r) => (r === 'no_cuadra' ? chip('nocuadra', 'No cuadra') : chip('sin_dato', 'Falta dato'));

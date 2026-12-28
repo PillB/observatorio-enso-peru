@@ -284,9 +284,10 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
 def test_solo_lo_interno_dice_que_es_de_ejemplo(tablero_b):
     page = tablero_b
     assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Lo interno es de ejemplo"
-    marcados = page.locator("[data-pantalla='1'] .tb-panel", has=page.locator(".tb-ejemplo")).locator("h2").all_inner_texts()
-    assert marcados == ["No cuadra", "Adentro"], "«Afuera» es de verdad y no lleva la marca"
-    assert "cuadra" not in page.locator(".tb-cab h1").inner_text(), "el titular no anuncia lo que se comparó con agencias inventadas"
+    marcados = page.locator("[data-pantalla='1'] .tb-panel > header", has=page.locator(".tb-ejemplo")).locator("h2").all_inner_texts()
+    assert marcados == ["Adentro"], "«Afuera» es de verdad y no lleva la marca"
+    primera = page.locator(".tb-tarjeta", has_text="Agencia de ejemplo 1").first
+    assert primera.locator(".tb-ejemplo").inner_text() == "De ejemplo"
 
 
 def test_lo_que_viene_llega_con_su_corrida_su_ventana_y_su_capacidad(tablero_b):

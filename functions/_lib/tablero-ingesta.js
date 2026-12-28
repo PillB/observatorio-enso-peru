@@ -121,7 +121,7 @@ export async function guardarDocumento(db, { tipo, doc, hash, texto }) {
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
       ...(tipo === 'tormentas' ? [soloLaUltima(db, demo, doc)]
-        : [limpiarPublicaciones(db, demo, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
+        : [limpiarPublicaciones(db, demo, tipo), limpiarPublicaciones(db, 1, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
     ]);
   } catch (e) {
     if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e;

@@ -52,8 +52,10 @@ const consola = createConsole({
 
 /** El último de un robot. Mientras no llega el primero sin la marca de ejemplo, sirve el que ya estaba, con su etiqueta; en modo
  * real, no. Al llegar uno, los marcados dejan de verse aunque sean más nuevos. */
-const ULTIMO = 'SELECT generado_en, sha256, cuerpo FROM publicaciones WHERE demo IN (?1, ?2) AND tipo = ?3 ORDER BY demo, generado_en DESC LIMIT 1';
-const ultimoDe = (env, tipo) => env.TABLERO_DB.prepare(ULTIMO).bind(PUBLICADO, esDemo(env), tipo).first();
+const SU_ULTIMO = (demo) => `(SELECT n FROM publicaciones WHERE demo = ${demo} AND tipo = ?3 ORDER BY generado_en DESC LIMIT 1)`;
+/** Cada mitad entra por el índice y lee una fila: ordenar las dos juntas recorría todo lo guardado en cada consulta. */
+export const ULTIMO = (campos) => `SELECT ${campos} FROM publicaciones WHERE n = COALESCE(${SU_ULTIMO('?1')}, ${SU_ULTIMO('?2')})`;
+const ultimoDe = (env, tipo, campos = 'generado_en, sha256, cuerpo') => env.TABLERO_DB.prepare(ULTIMO(campos)).bind(PUBLICADO, esDemo(env), tipo).first();
 
 /** Responde `cuerpo`, o 304 si quien pregunta ya lo tiene. */
 function conEtiqueta(request, cuerpo, etag) {
@@ -101,7 +103,7 @@ const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f
 async function salud(env) {
   const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdeTormentas: null };
   if (!env.TABLERO_DB || !Object.keys(cuentas(env)).length || !tokenListo(env)) return json(nada);
-  const [e, p, t] = await Promise.all(['externo', 'prospectiva', 'tormentas'].map((tipo) => ultimoDe(env, tipo)));
+  const [e, p, t] = await Promise.all(['externo', 'prospectiva', 'tormentas'].map((tipo) => ultimoDe(env, tipo, 'generado_en')));
   return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdeTormentas: horasDesde(t) });
 }
 

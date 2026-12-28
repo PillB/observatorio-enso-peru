@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 
 import { COOKIE as COOKIE_LUGARES, handle as lugares } from '../../../functions/_lib/geo-console.js';
-import { COOKIE, handle } from '../../../functions/_lib/tablero.js';
+import { COOKIE, handle, ULTIMO } from '../../../functions/_lib/tablero.js';
 import { FakeD1 } from './fake-d1.mjs';
 import {
   conSedes, deTipo, editable, deRobot, ejemplo, entorno, entrar, filas, guardar, hace, ingestar, lote, ORIGEN, pedir, ROLES,
@@ -373,6 +373,12 @@ describe('estado', () => {
     siembra(hace(1)); // una corrida en camino al publicar: más nueva, pero con la marca
     assert.deepEqual(await ve(env), [false, nueva]);
     assert.equal(await horas(), 3);
+  });
+
+  it('pedir el último no recorre lo guardado', async () => {
+    await ingestar(env, 'externo', { ...deRobot('externo'), generadoEn: hace(1) });
+    const plan = env.TABLERO_DB.sqlite.prepare(`EXPLAIN QUERY PLAN ${ULTIMO('cuerpo')}`).all(0, 1, 'externo').map((p) => p.detail);
+    assert.ok(plan.some((p) => /SEARCH/.test(p)) && plan.every((p) => !/SCAN publicaciones|TEMP B-TREE/.test(p)), JSON.stringify(plan));
   });
 
   it('con la base vacía responde, y dice que no hay nada', async () => {

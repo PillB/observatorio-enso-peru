@@ -186,3 +186,11 @@ def test_cada_codigo_de_evento_esta_explicado():
     filas = set(re.findall(r"^\| `(tablero-[a-z-]+)` \|", (ROOT / "docs/tablero/externo.md").read_text(encoding="utf-8"), re.M))
     assert len(codigos) >= 6
     assert codigos == filas
+
+
+@pytest.mark.parametrize("nombre", ["tablero.yml", "tablero-prospectiva.yml"])
+def test_los_flujos_no_marcan_como_ejemplo_lo_que_envian(nombre):
+    """La ingesta rechaza un documento marcado: con la marca puesta en el flujo, el sitio dejaría de recibir datos."""
+    ordenes = "\n".join(p.get("run", "") for j in _flujo(nombre)["jobs"].values() for p in j["steps"])
+    assert "enso.tablero." in ordenes
+    assert not re.search(r"--(demo|modo)\b", ordenes)

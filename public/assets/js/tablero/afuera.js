@@ -46,14 +46,24 @@ function aMano(r, ahora) {
   };
 }
 
-/** ¿Lo interno es de ejemplo y lo de afuera es de verdad? Entonces no se mezclan sin decirlo. */
-export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.demo && externo && !externo.demo);
+/** ¿Solo lo interno es de ejemplo? Entonces no se mezcla con lo de afuera sin decirlo. Sin nada de afuera, también: un hecho
+ * inventado no llena ese hueco. */
+export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.demo && !externo?.demo);
+
+/** Lo interno que puede ordenar o contar algo de afuera: lo inventado, no. */
+export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
+
+/** Qué dice la etiqueta de toda la hoja, o '' si nada es de ejemplo. */
+export function etiqueta(docs) {
+  if (soloInternoDeEjemplo(docs) && !docs.prospectiva?.demo) return 'Lo interno es de ejemplo';
+  return Object.values(docs).some((d) => d?.demo) ? 'Datos de ejemplo' : '';
+}
 
 /** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Un hecho inventado no entra entre los de verdad. */
 export function indicadores(docs, ahora) {
-  const { externo, interno } = docs;
+  const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
-  const manuales = (soloInternoDeEjemplo(docs) ? [] : interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
+  const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
   return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
 }
 

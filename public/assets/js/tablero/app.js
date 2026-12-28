@@ -2,7 +2,7 @@
 import { $, html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { soloInternoDeEjemplo } from './afuera.js';
+import { etiqueta, internoQueCuenta } from './afuera.js';
 import { deAyer } from './ayer.js';
 import { avances } from './avances.js';
 import { CADA, consultor } from './consulta.js';
@@ -50,16 +50,7 @@ const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
 
-const esDemo = (docs) => ({ ...Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)])), soloInterno: soloInternoDeEjemplo(docs) && !docs.prospectiva?.demo });
-
-/** La etiqueta de toda la hoja: dice qué es de ejemplo, para que nadie dude de un aviso de verdad ni crea una agencia inventada. */
-const deEjemplo = (demo) => {
-  if (demo.soloInterno) return 'Lo interno es de ejemplo';
-  return Object.values(demo).some(Boolean) ? 'Datos de ejemplo' : '';
-};
-
-/** El titular no cuenta como hallazgo lo que se comparó con agencias inventadas. */
-const frase = (v) => titular(v.filas, soloInternoDeEjemplo(v.docs) ? { sinInterno: true } : v.contraste);
+const esDemo = (docs) => Object.fromEntries(Object.entries(docs).map(([k, d]) => [k, Boolean(d && d.demo)]));
 
 function calcula(e) {
   const t = ahora(), { docs } = e;
@@ -69,7 +60,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }
@@ -105,15 +96,15 @@ function franja(v) {
 }
 
 const FRASE = {
-  1: frase,
+  1: (v) => titular(v.filas, v.contraste),
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
-  3: frase,
+  3: (v) => titular(v.filas, v.contraste),
 };
 
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  const demo = deEjemplo(v.demo);
+  const demo = etiqueta(v.docs);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${demo ? html`<span class="tb-ejemplo tb-ejemplo-g">${demo}</span>` : ''}</div>
     <div class="tb-cab-2">${franja(v)}<nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones"><button type="button" class="tb-btn" data-sala aria-pressed="${String(modo.activo())}">Modo sala</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
@@ -123,7 +114,7 @@ function cabecera(v, e) {
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
 function hojaDetalle(e) {
   const id = subpestana(location.hash);
-  return id ? hoja(3, pantalla3(id, tema(id)), e) : '';
+  return id ? hoja(3, pantalla3(id, tema(id), vista.demo.interno), e) : '';
 }
 
 /** Qué elemento tenía el foco, para devolvérselo tras redibujar. */
@@ -144,7 +135,7 @@ const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${deEjemplo(v.demo) ? ` · ${deEjemplo(v.demo).toUpperCase()}` : ''}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${etiqueta(v.docs) ? ` · ${etiqueta(v.docs).toUpperCase()}` : ''}</span>
     ${avisos(e, v).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -233,9 +224,9 @@ const ACCIONES = {
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.slice(CABEN).flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,
-  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
+  zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas, vista.demo.interno)),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias)),
-  medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
+  medidas: () => abre(`Todas las medidas${vista.demo.interno ? ' (de ejemplo)' : ''}`, html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`),
   verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [])),
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),

@@ -11,8 +11,8 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 | R1 | Separar la marca. No se toca el modo del sitio ni lo que carga cada área | — |
 | R2 | Lo que mezclaría los dos lados: los hechos a mano (`registro_externo`) salen en «Afuera», las sedes ordenan los avisos y el titular cuenta lo que no cuadra | Lectura de `afuera.js`, `modelo1.js` y `app.js` |
 | R3 | Alternativas: poner `TABLERO_MODO` en `real` (borra lo inventado de la vista y abre la consola a datos internos sin la aprobación); quitar la marca (lo inventado pasaría por real). Elegida: el modo es solo de lo interno | `un documento de ejemplo no entra en ningún modo, y uno de verdad entra en los dos` |
-| R4 | Cuatro objeciones abajo | Las de cada una |
-| R5 | Servidor, los dos flujos que envían, la cabecera, tres paneles y la hoja impresa | — |
+| R4 | Cinco objeciones abajo | Las de cada una |
+| R5 | Servidor, los dos flujos que envían, la cabecera, las tarjetas, las columnas y los temas de adentro, y la hoja impresa. Una revisión en otra sesión (QRE, ADV+UXA y SEC) pidió cambios: la consulta recorría todo lo guardado, sin nada de afuera se colaba un hecho inventado, y la marca de un panel entero tapaba datos de verdad | `pedir el último no recorre lo guardado`, `sin nada de afuera, un hecho inventado tampoco llena el hueco` |
 | R6 | Pruebas de Node y de Python; las de navegador, en la CI | `test_solo_lo_interno_dice_que_es_de_ejemplo` |
 | R7 | Mientras no llega el primer documento sin la marca, se ve el anterior con ella; no queda un hueco | `lo guardado antes con la marca de ejemplo se ve hasta que llega uno sin ella, y nunca en modo real` |
 | R8 | Falta verlo en el sitio | Sin prueba: informe |
@@ -20,9 +20,10 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 ### Decision red team
 
 1. Un hecho inventado en la consola saldría entre avisos de verdad, sin marca. Fixed: `un hecho inventado no entra entre los avisos de verdad, y las agencias inventadas no los ordenan` (se cede T107).
-2. El titular diría «3 datos no cuadran» por agencias que no existen. Fixed: con lo interno de ejemplo, solo dice dónde está peor. `test_solo_lo_interno_dice_que_es_de_ejemplo`.
-3. «No cuadra» y «Riesgo, capacidad y recuperación» mezclan los dos lados. Fixed: llevan la marca. `la pantalla marca lo inventado y no lo de verdad`.
-4. Entre la fusión y la publicación (cerca de una hora), el sitio viejo rechaza los documentos nuevos con 409. Gap: esas corridas fallan y la pantalla sigue con el último, con su hora; la vigilancia avisa recién a las 3 horas.
+2. El titular diría «3 datos no cuadran» por agencias que no existen. Fixed: solo cuenta la regla que compara dos datos de afuera (R8). `una comparación entre dos datos de verdad cuenta en el titular y no lleva la marca; las de agencias inventadas, al revés`.
+3. «No cuadra» y «Lo que viene» mezclan los dos lados, y una marca en el panel haría dudar de lo de verdad. Fixed: la lleva cada tarjeta, columna o tema. `la pantalla 1 marca lo inventado y no lo de verdad`, `la pantalla 2 marca solo las columnas y las medidas inventadas, y la configuración inventada no resalta lluvia`.
+4. Entre la fusión y la publicación (cerca de una hora), el sitio viejo rechaza los documentos nuevos con 409. Gap: esas corridas fallan y la pantalla sigue con el último, con su hora; la vigilancia avisa recién a las 3 horas. Al publicarse hay que lanzar a mano `tablero.yml` y `tablero-prospectiva.yml`: la proyección solo sale cuatro veces al día.
+5. A igual pronóstico, las zonas de «Riesgo, capacidad y recuperación» se ordenan por una capacidad inventada. Gap: solo desempata, y las dos columnas dicen que son de ejemplo.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 

@@ -29,7 +29,7 @@ function tablaLluvia(tabla, dias, rio) {
 
 const filaZona = (z) => html`<tr><th scope="row"><button type="button" class="tb-link" data-zona="${z.codigo}">${z.nombre}</button></th><td>${z.viene}</td><td>${z.expuesto}</td><td>${z.capacidad}</td><td>${z.recuperar}</td></tr>`;
 
-export const tablaZonas = (zonas) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy</th><th scope="col">Falta recuperar</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table>`;
+export const tablaZonas = (zonas, deEjemplo) => html`<table class="tb-tabla tb-zonas"><thead><tr><th scope="col">Zona</th><th scope="col">Qué viene</th><th scope="col">Qué está expuesto</th><th scope="col">Capacidad hoy${deEjemplo ? ' (de ejemplo)' : ''}</th><th scope="col">Falta recuperar${deEjemplo ? ' (de ejemplo)' : ''}</th></tr></thead><tbody>${zonas.map(filaZona)}</tbody></table>`;
 
 export const filaMedida = (m) => html`<li>${m.vencida ? chip('vencida', 'Vencida') : chip('conteo', m.vence ? fechaCorta(m.vence) : 'Sin fecha')}
   <span><b>${m.titulo}</b> <span class="tb-linea">${PLAZO[m.plazo]} · ${AREA[m.area]}${m.vencida ? ` · venció el ${fechaCorta(m.vence)}` : ''}</span></span></li>`;
@@ -48,11 +48,11 @@ export function pantalla2({ tabla, dias, zonas, medidas, senales, avances, corri
     <section class="tb-panel tb-ancho" aria-labelledby="t-lluvia"><header><h2 id="t-lluvia">Probabilidad de lluvia fuerte</h2><span class="tb-nota">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>${ejemplo(demo.prospectiva)}</header>
       ${tabla.length ? tablaLluvia(tabla, dias, '') : html`<p class="tb-vacio">Sin proyección de lluvia vigente. Mire los avisos del SENAMHI en la pantalla «Cómo amaneció».</p>`}
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > ZONAS_TABLA ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p></section>
-    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span>${ejemplo(demo.interno || demo.prospectiva)}</header>
-      ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
+    <section class="tb-panel" aria-labelledby="t-zonas"><header><h2 id="t-zonas">Riesgo, capacidad y recuperación</h2><span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más; luego, donde falta más capacidad</span>${ejemplo(demo.prospectiva)}</header>
+      ${zonas.length ? tablaZonas(zonas.slice(0, ZONAS_RIESGO), demo.interno) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > ZONAS_RIESGO ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
       ${propias(avances)}</section>
-    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${ejemplo(demo.interno)}</header>
+    <section class="tb-panel" aria-labelledby="t-medidas"><header><h2 id="t-medidas">Medidas y señales</h2>${ejemplo(demo.interno, 'Medidas de ejemplo')}</header>
       ${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, MEDIDAS).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       ${medidas.length > MEDIDAS ? html`<p class="tb-pie"><button type="button" class="tb-link" data-medidas>Ver las ${medidas.length} medidas</button></p>` : ''}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl></section>

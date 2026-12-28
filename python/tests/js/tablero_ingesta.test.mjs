@@ -163,6 +163,14 @@ describe('limpieza', () => {
       [['login', 'lectura', false], ['login-fallido', null, false], ['login-fallido', 'canales', true]]);
   });
 
+  it('lo guardado antes con la marca de ejemplo también se reduce a uno por día', async () => {
+    await publicarPorHora('2027-01-01T05:23:00Z', 2);
+    env.TABLERO_DB.sqlite.exec('UPDATE publicaciones SET demo = 1');
+    mock.timers.tick(9 * 24 * 3600e3);
+    await ingestar(env, 'externo', doc(hace(0)));
+    assert.deepEqual(filas(env, 'SELECT demo, COUNT(*) AS n FROM publicaciones GROUP BY demo'), [{ demo: 0, n: 1 }, { demo: 1, n: 2 }]);
+  });
+
   it('limpiar el externo no toca la prospectiva', async () => {
     mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T05:23:00Z') });
     for (const g of ['2027-01-01T05:20:00Z', '2027-01-01T05:21:00Z']) await ingestar(env, 'prospectiva', { ...deRobot('prospectiva'), generadoEn: g });
