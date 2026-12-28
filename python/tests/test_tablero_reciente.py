@@ -276,6 +276,14 @@ def test_un_tramo_con_una_fecha_de_hace_anios_no_invalida_el_documento(dia, dice
     assert not dice or dias >= 365, "sigue siendo un hecho viejo"
 
 
+def test_un_tramo_con_una_fecha_futura_lo_dice():
+    ctx = contexto(AHORA)
+    ext_mtc.vias(ctx)
+    next(h for h in ctx.capas["mtc"][0]["hechos"] if h["familia"] == "tramo")["dia"] = "2027-12-08"
+    uno = next(i for i in ext_mtc.uno_por_uno(ctx).indicadores if i["id"].startswith("tramo:"))
+    assert uno["datosHasta"] <= AHORA and "desde el 08/12/2027)" in uno["nombre"]
+
+
 def test_una_fuente_de_hechos_sin_ninguno_esta_al_dia():
     ctx = _protestas([n for n in NOTAS if "protesta" not in n["title"]["rendered"]])[1]
     ficha, filas, _ = externo.lee_fuente(ext_protestas.UNA, ext_protestas.una_por_una, ctx)
@@ -309,6 +317,14 @@ ETIQUETADOS = [
     (True, "Defensoría del Pueblo exhorta a restablecer el tránsito ante bloqueo en Puno"),
     (True, "Defensoría pide el desbloqueo de la carretera ante paro"),
     (False, "Defensoría del Pueblo pide diálogo tras el desbloqueo de la carretera por paro en Cusco"),
+    (False, "Defensoría del Pueblo: comuneros levantan bloqueo en Corredor Vial Sur"),
+    (False, "Defensoría del Pueblo: docentes suspenden huelga en Puno"),
+    (False, "Defensoría del Pueblo: culmina paro de transportistas en Cusco"),
+    (True, "Defensoría del Pueblo exhorta a suspender el paro en Cusco"),
+    (False, "Alcalde solicita apoyo y se logra restablecer el tránsito tras bloqueo"),
+    (False, "Transportistas piden diésel y anuncian levantamiento de paro"),
+    (False, "Defensoría del Pueblo: levantan bloqueo en la Panamericana Sur"),
+    (True, "Defensoría del Pueblo supervisa colegios que suspenden clases por paro en Puno"),
     (False, "Defensoría del Pueblo: se restableció el tránsito tras bloqueo en Chala"),
     (False, "Defensoría del Pueblo participa en acciones preventivas ante paro en Cusco")]
 

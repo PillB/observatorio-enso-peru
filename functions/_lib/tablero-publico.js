@@ -2,7 +2,7 @@
 // El robot envía aparte la parte pública ya hecha (`tablero-publico/1`, de `python/enso/tablero/ext_publico.py`) y aquí se entrega
 // sin interpretarla: leer el documento entero en cada visita pasaba del tiempo que da Cloudflare. La lista se comprueba al
 // recibirla: si trae una fuente que no figura, algo anotado a mano o un campo fuera del contrato, se rechaza entera.
-import { demoDe } from './tablero-base.js';
+import { ultimoDocumento } from './tablero-base.js';
 import { publica } from './tablero-publica.js';
 
 /** Las fuentes que se muestran sin cuenta. python/tests/test_tablero_temas.py comprueba que existan
@@ -29,9 +29,7 @@ export function noEsPublico(doc) {
   return i < 0 ? null : `indicadores[${i}]: su fuente no viene en el documento o trae un campo fuera del contrato.`;
 }
 
-const ULTIMA = "SELECT cuerpo, sha256 FROM publicaciones WHERE demo = ? AND tipo = 'publico' ORDER BY generado_en DESC LIMIT 1";
-
 export const publico = publica('publico', async (env) => {
-  const fila = await env.TABLERO_DB.prepare(ULTIMA).bind(demoDe(env, 'publico')).first();
+  const fila = await ultimoDocumento(env.TABLERO_DB, env, 'publico');
   return fila && { cuerpo: fila.cuerpo, etiqueta: fila.sha256 };
 });

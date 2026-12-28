@@ -39,6 +39,8 @@ HORAS_LISTA = 72
 DIAS_AVISO = 7
 #: Dónde rige una concesión que la norma nombra sin decir sus departamentos. Sur Oeste: D. S. N° 019-2023-EM.
 _CONCESION = {"concesion sur oeste": ("04", "18", "23")}
+#: Lo que dice una norma que rige en todo el país. Sin esto ni un lugar reconocido, el lugar no se sabe: no es «todo el Perú».
+_NACIONAL = re.compile(r"\b(?:nivel nacional|mercado interno|todo el (?:pais|territorio))\b")
 _DIAS = re.compile(r"\((\d{1,3})\) dias")
 _HASTA = re.compile(r"\b(?:al|hasta el) (\d{1,2}) de ([a-z]+) (?:de|del) (\d{4})")
 _MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se[pt]*iembre", "octubre", "noviembre",
@@ -57,6 +59,21 @@ def _donde(t: str) -> tuple[str, ...]:
             return codigos
     nombres = {c: fold(ambito(c)["nombre"]).lower() for c in departamentos()}
     return tuple(c for c, n in nombres.items() if re.search(rf"\b{n}\b", t))
+
+
+def _lugares(texto: str) -> tuple[str, ...]:
+    """Los departamentos que nombra la norma o, si nombra solo una ciudad («en Iquitos»), los de esa ciudad."""
+    from ..geo import locate_item
+
+    t = fold(texto).lower()
+    if (donde := _donde(t)) or _NACIONAL.search(t):
+        return donde
+    lugares = (locate_item({"title": texto}) or {}).get("places", [])
+    return tuple(sorted({str(p["code"])[:2] for p in lugares if p.get("code")}))
+
+
+def _sin_lugar(n: dict) -> bool:
+    return not n["donde"] and not _NACIONAL.search(fold(n["texto"]).lower())
 
 
 def _termino(t: str, desde: datetime) -> Optional[datetime]:
@@ -107,7 +124,7 @@ def _termina(out: dict[tuple, dict], clave: tuple, hora: datetime) -> bool:
 def _aplica(out: dict[tuple, dict], n: dict) -> bool:
     """Lo que la norma cambia en las emergencias abiertas. ``False`` si parece cambiar una y no se entendió cuál."""
     t = fold(n["texto"]).lower()
-    clave = (_producto(t), _donde(t))
+    clave = (_producto(t), _lugares(n["texto"]))
     if _TERMINA.search(t):
         return _termina(out, clave, n["hora"])
     if _AMPLIA.search(t) and _ampliada(out, clave, t, n["hora"]):
@@ -132,8 +149,10 @@ def abiertas(normas: list[dict], ahora: datetime) -> list[dict]:
 
 
 def avisos(normas: list[dict], ahora: datetime) -> list[tuple[str, str]]:
-    return [("tablero-fila-ilegible", f"una norma del MINEM sobre una emergencia no se entendió: {n['titulo']}")
-            for n in _recorre(normas)[1] if ahora - n["hora"] <= timedelta(days=DIAS_AVISO)]
+    quedan, dudas = _recorre(normas)
+    casos = [(n, "no se entendió") for n in dudas] + [(n, "no dice un lugar que se reconozca") for n in quedan.values() if _sin_lugar(n)]
+    return [("tablero-fila-ilegible", f"una norma del MINEM sobre una emergencia {que}: {n['titulo']}")
+            for n, que in casos if ahora - n["hora"] <= timedelta(days=DIAS_AVISO)]
 
 
 def _guarda(ctx: Contexto, suyas: list[dict]) -> None:
@@ -181,7 +200,7 @@ def _cuando(n: dict, ahora: datetime) -> tuple[datetime, str]:
 
 def _filas(n: dict, ahora: datetime, tarde: Optional[str]) -> list[dict]:
     hora, nota = _cuando(n, ahora)
-    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{nota}"
+    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{' (lugar no precisado)' * _sin_lugar(n)}{nota}"
     lugares = [ambito(c) for c in n["donde"]] or [dict(PERU)]
     return [indicador(f"emergencia-suministro:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
                       hora, enlace=n["enlace"], atrasado=tarde) for d in lugares]

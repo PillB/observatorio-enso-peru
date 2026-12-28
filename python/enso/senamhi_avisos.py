@@ -453,6 +453,12 @@ def _says_higher(level: str, title: str) -> bool:
     return bool(said) and max(said) > _COLOR_RANK.get(_fold(level)[:2], 3)
 
 
+def whole_valid(row: dict) -> Optional[dict]:
+    """La vigencia que dio el SENAMHI, con los días que después cerró (``avisos_cerrados``): la que traen los mensajes que repiten
+    el aviso, y la de todos sus mapas."""
+    return (row.get("original") or row).get("valid")
+
+
 def days_of(valid: Optional[dict]) -> Optional[tuple[date, date]]:
     """Primer y último día de una vigencia, en Lima; ``None`` si no los dice."""
     start, end = _when((valid or {}).get("from")), _when((valid or {}).get("until"))

@@ -349,15 +349,14 @@ def vias(ctx: Contexto) -> Lectura:
 
 
 def _desde(dia: Optional[str], hasta: datetime) -> tuple[datetime, str]:
-    """(la hora del hecho, lo que hay que decir de ella). Sin fecha legible va la del reporte. Una de hace más de un año, o con el
-    año mal escrito, queda en un año y su texto da la que escribió el MTC."""
+    """(la hora del hecho, lo que hay que decir de ella). Sin fecha legible va la del reporte. Una de hace más de un año queda
+    en un año, y una futura, en la del reporte: en las dos el texto da la que escribió el MTC."""
     if not dia:
         return hasta, " (sin fecha del hecho)"
     escrita = date.fromisoformat(dia)
     desde = datetime.combine(escrita, time(0), LIMA).astimezone(UTC)
-    if hasta - desde > UN_ANIO:
-        return hasta - UN_ANIO, f" (el reporte dice que desde el {escrita:%d/%m/%Y})"
-    return min(desde, hasta), ""
+    creible = min(max(desde, hasta - UN_ANIO), hasta)
+    return creible, "" if creible == desde else f" (el reporte dice que desde el {escrita:%d/%m/%Y})"
 
 
 #: El reporte repite el número o movió el kilómetro: no se sabe si el tramo cambió de estado después de la fecha del daño.

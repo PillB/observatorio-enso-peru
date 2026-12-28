@@ -139,6 +139,19 @@ test('si solo queda información antigua, la fila lo dice y no la muestra como d
   assert.match(f.texto, /en su detalle/); // «Lo que viene» solo muestra algunos
 });
 
+test('si además no respondió la fuente de hoy, la fila dice la falla y no «Antiguo»', () => {
+  const caida = i('defensoria-notas:PE', 'social', PE, null, null, { fuente: 'a', estado: 'sin_dato', motivo: 'Defensoría: no respondió' });
+  const f = fila(docs(OCTUBRE, caida), 'social');
+  assert.notEqual(f.palabra, 'Antiguo');
+  assert.match(f.texto, /no respondió/);
+});
+
+test('dos rojos juntos llevan la hora del leído hace más tiempo, en la fila y en la cinta', () => {
+  const rio = (id, donde, hora) => i(`rio:${id}`, 'rios', donde, 5, hora, { fuente: 'a', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const d = docs(rio('20', dep('20', 'Piura'), '2026-12-25T01:00:00Z'), rio('24', TUMBES, '2026-12-25T20:00:00Z'));
+  assert.deepEqual([fila(d, 'rios').hora, alertasRojas(afuera(d, AHORA))[0].hora], ['2026-12-25T01:00:00Z', '2026-12-25T01:00:00Z']);
+});
+
 test('salud tiene 21 días, como su boletín, y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
   const hace = (dias) => new Date(AHORA - dias * 86400e3).toISOString();
   const antiguo = (dimension, dias) => fila(docs(i('x:PE', dimension, PE, 5, hace(dias))), dimension).antiguos.length === 1;
@@ -372,6 +385,11 @@ test('lo registrado a mano no le quita el rojo a una emergencia abierta: le suma
 test('un hecho a mano en un lugar que la fila ya nombra por otro motivo se dice entero', () => {
   const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', dep('04', 'Arequipa'))), 'combustible');
   assert.match(f.texto, /emergencia: Arequipa y Tacna; además, Grifos sin gasolina, Arequipa$/);
+});
+
+test('una emergencia cuya norma no dice el lugar no se da por nacional', () => {
+  const sin = { ...gas('PE', 'Perú', '2026-12-24T05:00:00Z'), ambito: PE, nombre: 'Suministro de gas natural en emergencia, 041 (lugar no precisado)' };
+  assert.equal(fila(docs(declaratorias(1), sin), 'combustible').texto, 'Suministro de gas natural en emergencia: lugar no precisado');
 });
 
 test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {

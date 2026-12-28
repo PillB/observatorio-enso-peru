@@ -2099,14 +2099,36 @@ def _alerts_and_last(root):
     return alerts, (max(dated) if dated else None)
 
 
+def _map_districts(a):
+    """Los distritos de los mapas por zonas de un aviso (``detail.zones``). La estación de un río trae ahí nombres de
+    lugares, que no son mapas (``plazos._days``)."""
+    days = [z for z in (a.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
+    return [c for z in days for codes in (z.get("levels") or {}).values() for c in codes]
+
+
+def _codes(a):
+    """Los códigos de lugar de un aviso: los de su texto y los distritos de sus mapas."""
+    return [p["code"] for p in (a.get("geo") or {}).get("places", []) if p.get("code")] + _map_districts(a)
+
+
 def _touches(a, code):
-    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él."""
-    return any(p.get("code") and (p["code"].startswith(code) or code.startswith(p["code"])) for p in (a.get("geo") or {}).get("places", []))
+    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él. Mi zona
+    además deja fuera los días de un mapa que ya pasaron, así que puede contar menos avisos que esta, nunca más."""
+    return any(c.startswith(code) or code.startswith(c) for c in _codes(a))
+
+
+def test_a_warning_by_zones_touches_the_departments_of_its_maps():
+    """El texto nombra Cusco y el mapa también pinta un distrito de Puno: Mi zona lo lista en los dos. Esta cuenta lo
+    olvidaba y detuvo la publicación del 28 de diciembre de 2026."""
+    alert = {"geo": {"places": [{"code": "08"}]}, "detail": {"zones": [{"levels": {"3": ["210101"]}}]}}
+    assert [c for c in ("08", "21", "2101", "15") if _touches(alert, c)] == ["08", "21", "2101"]
+    river = {"geo": {"places": [{"code": "20"}]}, "detail": {"zones": ["Bajo Piura"]}}
+    assert _touches(river, "20") and not _touches(river, "21")
 
 
 def _busiest_department(alerts):
     """El departamento con más avisos de la publicación, por la regla escrita aparte en esta prueba."""
-    deps = {p["code"][:2] for a in alerts for p in (a.get("geo") or {}).get("places", []) if p.get("code")}
+    deps = {c[:2] for a in alerts for c in _codes(a)}
     return max(sorted(deps), key=lambda c: sum(_touches(a, c) for a in alerts))
 
 
@@ -2358,3 +2380,9 @@ def test_metodologia_lists_every_source_with_search_and_tab_filter(site, page):
     expect(shown).to_have_count(len(want))
     assert {shown.nth(k).get_attribute("data-fuente") for k in range(len(want))} == want
     expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_visible()
+    # El párrafo del Tablero abre la lista con sus fuentes, y dice que hay dos páginas que no piden cuenta.
+    page.locator("a[href='#/metodologia?fuentes=tablero']").click()
+    expect(page.locator("#src-v")).to_have_value("tablero", timeout=10000)
+    expect(page.locator("tr[data-fuente=mtc-vias]")).to_be_visible()
+    expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_hidden()
+    assert page.locator("main a[href^='tablero/#/publico/']").count() == 2 * page.locator("#admin-link").count()

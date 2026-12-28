@@ -142,7 +142,7 @@ const vistaVer = () => html`<main class="ver">${lista()}${elige()}${escena(porId
 const copiaDe = (p) => (p.propuesta ? capturas.propuesta : capturas.pantallas[p.id]);
 function paginaCopia(p) {
   const c = copiaDe(p), estilo = p.propuesta ? c.css : capturas.css;
-  return `<!doctype html><html lang="es" data-theme="${oscuro.matches ? 'dark' : 'light'}"><head><meta charset="utf-8"><style>${estilo}\n${fuente.copia}</style></head><body class="tb${c.ventana ? ' con-ventana' : ''}" inert>${c.html}</body></html>`;
+  return `<!doctype html><html lang="es" data-theme="${oscuro.matches ? 'dark' : 'light'}"><head><meta charset="utf-8"><style>${estilo}\n${fuente.copia}</style></head><body class="tb${c.ventana ? ' con-ventana' : ''}" inert>${(e.ancho === 'telefono' && c.telefono) || c.html}</body></html>`;
 }
 
 function altoDe(doc, base) {

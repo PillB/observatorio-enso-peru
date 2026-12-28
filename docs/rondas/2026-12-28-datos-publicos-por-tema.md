@@ -11,6 +11,15 @@
 | R6 | En el teléfono las tablas se salían hasta 94 px: ahora cada fila es una ficha. El botón «Mapa» también movía las pantallas con cuenta, que estaban detrás | `test_cada_subpestana_registrada_cumple_la_vara` |
 | R7 | La revisión del PR 337 midió 10 ms al leer el documento entero la primera vez, que es todo lo que da Cloudflare por visita. Ahora el robot manda la parte pública ya hecha y la ruta la entrega sin interpretarla (T192). La lista se comprueba al recibirla | `tablero_publico.test.mjs`, `test_tablero_temas.py`, `test_tablero_robot.py` |
 
+## 2026-12-28 · Unión con #293 y lo que quedó pendiente de su revisión
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R3 | `main` ya no separa lo público por el modo del sitio. «publico» sigue la misma regla que «externo»: vale el último documento de verdad, y un ejemplo solo en demostración | Las de `tablero_ingesta.test.mjs` y `tablero_tormentas.test.mjs` |
+| R5 | La primera pantalla mide lo dibujado y se acomoda (`encaja.js`): se pasaba 15 px con los datos de esa tarde | `test_un_dia_con_textos_mas_largos_tambien_cabe_y_no_pierde_ningun_tema` |
+| R6, revisión automática de #293 | En la sala, cada corte de agua que no entraba salía como un estado oficial. La ventana de «Indicadores» decía «En rojo, .» y, en el celular, un corte sin cifra decía «sin dato conexiones» | Las tres últimas de `tablero-cortes.test.mjs` |
+| R8 | El acomodo no se probó con los datos públicos de ese día: el sitio no se lee desde la máquina de trabajo | Sin prueba: es un informe |
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |

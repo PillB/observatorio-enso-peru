@@ -15,15 +15,52 @@ it('un aviso vigente según su vigencia', () => {
 
 it('un aviso que la tabla del SENAMHI marca cancelado ya no está vigente', () => {
   assert.equal(phaseOf({ ...AVISO, aviso: { num: 425, cancelled: true } }, NOW), 'vencida');
+  assert.equal(phaseOf({ ...AVISO, aviso: { num: 515, replaced: true } }, NOW), 'vencida');
+});
+
+it('un aviso sin fechas legibles rige las horas que dice la publicación, o un día', () => {
+  const at = (days, more) => phaseOf({ ...AVISO, valid: null, date: new Date(NOW - days * 864e5).toISOString(), ...more }, NOW);
+  assert.deepEqual([at(0.9), at(2), at(2, { currentHours: 72 }), at(4, { currentHours: 72 })], ['vigente', 'vencida', 'vigente', 'vencida']);
 });
 
 // safeUrl resuelve contra la página; en node no hay documento.
 globalThis.document ??= { baseURI: 'https://observatorio.example/' };
-const { copiesNote, itemBadges, levelsNote, prepare, hasNivel, aggregate, matches, nivelKey } = await import('../../../public/assets/js/alertmap.js');
+const { copiesNote, depState, itemBadges, levelsNote, phaseText, prepare, hasNivel, aggregate, matches, nivelKey, tipHtml } = await import('../../../public/assets/js/alertmap.js');
+
+const SIN_FILTRO = { dep: '', fase: '', nivel: '', edad: '' };
+
+it('la etiqueta de un aviso cancelado dice «Cancelado», no «Vencido» ni una hora en que no venció', () => {
+  const it = { ...AVISO, title: 'x', severity: null, aviso: { num: 425, cancelled: true } };
+  const seen = (x) => String(itemBadges(x, NOW)).replace(/<[^>]*>/g, ' ');
+  assert.match(seen(it), /Cancelado\s+cancelado por el SENAMHI/);
+  assert.doesNotMatch(seen(it), /enci/);
+  assert.match(String(itemBadges(it, NOW)), /tag-phase ph-cancelado"/); // «Vencido» lleva raya encima; «Cancelado» no
+  assert.match(seen({ ...it, aviso: { num: 425, cancelled: false } }), /Vigente\s+vigente hasta/);
+  // El 515, en rojo, lo reemplazó el 519, también en rojo: «cancelado» se leería como que ya no hay peligro.
+  const other = { ...it, aviso: { num: 515, cancelled: false, replaced: true } };
+  assert.match(seen(other), /Reemplazado\s+reemplazado por otro aviso del SENAMHI/);
+  assert.doesNotMatch(seen(other), /ancelado|enci/);
+});
 
 const RATED = { ...AVISO, title: 'Aviso del SENAMHI N° 429', severity: { scale: 'senamhi-colores', rank: 3, label: 'Rojo', scaleLabel: 'SENAMHI',
   basisUrl: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a=2026&b=29296&c=00&d=SENA',
   basisArchive: 'archive/sources/senamhi-avisos/0123456789ab.txt' } };
+
+it('un aviso que terminó antes de su plazo dice «terminado», no cuenta como vigente ni como reporte de daños', () => {
+  // Sintético: el del río Chira que otro reemplazó, un reporte de daños del COEN y uno en curso, en Piura (20).
+  const geo = { places: [{ code: '20', level: 'departamento', name: 'Piura' }] };
+  const rio = { ...RATED, kind: 'en-curso', valid: null, date: '2026-10-21T15:00:00Z', currentHours: 24, geo };
+  const items = [{ ...rio, id: 'a' }, { ...rio, id: 'b', title: 'Aviso hidrológico N° 1978', ended: true, currentHours: 0.01 },
+    { ...rio, id: 'c', title: 'Huaico en Piura', kind: 'reporte', severity: null }];
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items }] }, NOW);
+  assert.deepEqual(Object.fromEntries(alerts.map((a) => [a.id, a.phase])), { a: 'en-curso', b: 'terminado', c: 'ocurrido' });
+  const b = alerts.find((a) => a.id === 'b');
+  assert.match(phaseText(b), /^terminado · aviso del .*21 oct/);
+  assert.deepEqual([matches(b, { ...SIN_FILTRO, fase: 'pasado' }), matches(b, { ...SIN_FILTRO, fase: 'ahora' })], [true, false]);
+  assert.equal(depState([b], '20').rank, -1); // no pinta el departamento de rojo
+  const tip = String(tipHtml('Piura', alerts, { code: '20' }));
+  assert.match(tip, /<b>1<\/b> vigentes.*<b>2<\/b> reportes y pasados/);
+});
 
 it('el filtro de nivel mira el del departamento, hoy o en los próximos días', () => {
   // Sintético: hoy rojo en Piura (20) y amarillo en Lima (15); mañana rojo en Tumbes (24), amarillo hoy.
@@ -36,6 +73,11 @@ it('el filtro de nivel mira el del departamento, hoy o en los próximos días', 
   const deps = (nivel) => Object.keys(aggregate(alerts, nivel)).sort();
   assert.deepEqual([deps('3'), deps('1'), deps('2'), deps('')], [['20', '24'], ['15', '24'], [], ['15', '20', '24']]);
   assert.deepEqual([hasNivel(a, '3', '15'), hasNivel(a, '3', '24'), hasNivel(a, '3')], [false, true, true]);
+  // Uno que el SENAMHI cerró conserva sus zonas (el Boletín dice en qué departamentos terminó): no pinta ninguna.
+  for (const aviso of [{ num: 429, cancelled: true }, { num: 429, replaced: true }]) {
+    const { alerts: [shut] } = prepare({ groups: [{ id: 'alertas', items: [{ ...RATED, id: 'x', aviso, geo: { places }, detail: { zones } }] }] }, NOW);
+    assert.deepEqual([shut.zones.size, shut.zonesNow.size, shut.zonesLater.size, shut.phase], [0, 0, 0, 'vencida']);
+  }
   // Con Lima elegida, «Rojo» no trae el aviso; al contar los demás departamentos (sin mirar el elegido), sí.
   const f = { dep: '15', fase: '', nivel: '3', edad: '' };
   assert.deepEqual([matches(a, f), matches(a, f, { ignore: ['dep'] }), matches(a, { ...f, nivel: '1' })], [false, true, true]);
@@ -441,7 +483,7 @@ it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; 
 // por zonas, rojo (nivel 4) solo en parte del norte y amarillo u naranja en otros 11 departamentos. Las zonas rojas del
 // 20 de diciembre (hora de Lima), leídas a mano en el archivo: 06 Cajamarca, 14 Lambayeque, 20 Piura, 24 Tumbes.
 const { sinMapaHoy } = await import('../../../public/assets/js/lib/zones.js');
-const { depShapes, peakDeps, highestText, scopeNote, tipHtml, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
+const { depShapes, peakDeps, highestText, scopeNote, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
 const fs = await import('node:fs');
 const A522 = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json', import.meta.url)));
 
@@ -495,6 +537,10 @@ it('en la línea de tiempo una barra roja nombra primero donde el aviso es rojo,
   const row = (dep) => { const h = String(timeline(alerts, { dep, fase: '', nivel: '', edad: '' }, NOW)); return [/tl-lbl">([^<]+)/.exec(h)[1].trim(), /tl-bar b-(\w+)/.exec(h)[1], /data-dep="(\d+)"/.exec(h)[1]]; };
   assert.deepEqual(row(''), ['Tumbes, Piura +1', 'r3', '24']);
   assert.deepEqual(row('01'), ['Amazonas, Tumbes +1', 'r1', '01']);
+  // Uno que el SENAMHI cerró no llega hasta el fin que tenía; uno que venció, sí.
+  const bars = (more, now = NOW) => (String(timeline(prepare({ groups: [{ id: 'alertas', items: [{ ...RISING, ...more }] }] }, now).alerts, { dep: '', fase: '', nivel: '', edad: '' }, now)).match(/tl-bar /g) || []).length;
+  assert.deepEqual([bars({}), bars({ aviso: { num: 5, replaced: true } }), bars({ aviso: { num: 5, cancelled: true } })], [1, 0, 0]);
+  assert.equal(bars({}, Date.parse(RISING.valid.until) + 36e5), 1);
 });
 
 // Sintético: amarillo hoy en Lima (15) y rojo mañana; naranja los dos días en Piura (20).

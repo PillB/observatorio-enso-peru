@@ -35,13 +35,15 @@ _HECHO = re.compile(r"\b(?:protestas?|paro|paralizacion|huelga|bloqueos?|bloquea
 #: preventiva sí cuentan.
 _NO = re.compile(r"\b(?:(?<!prision )(?<!detencion )preven\w+|desbloqueo|"
                  r"restablec\w+ (?:del? |el |la )*(?:libre |normal )?(?:transito|transitabilidad|circulacion|pase|paso|vias?|carreteras?|orden|calma|normalidad|clases)|"
+                 r"(?:levant|suspend|culmin|finaliz|conclu|depon)\w+ (?:el |la |los |las |su |sus )?(?:medidas? de )?(?:protestas?|paro|paralizacion|huelga|bloqueos?|toma)|"
+                 r"(?:protestas?|paro|huelga|bloqueos?) (?:\w+ ){0,4}(?:culmino|finalizo|concluyo)|"
                  r"levantamiento|registr\w+ (?:mas de |cerca de )?\d+|victimas (?:en|de) (?:las )?protestas|a[nñ]os? 20\d\d|aniversario)\b")
 
 
-#: Pedir que se abra una vía dice que sigue cerrada: «exhorta a restablecer el tránsito», «pide el desbloqueo». «Pide diálogo tras
+#: Pedir que se abra una vía o que termine un paro dice que sigue: «exhorta a restablecer el tránsito», «pide el desbloqueo». «Pide diálogo tras
 #: el desbloqueo», no.
 _PIDE = re.compile(r"\b(?:pid\w+|exhort\w+|insta\w*|solicit\w+|exig\w+|invoc\w+|demand\w+|llam\w+|urg\w+|recomiend\w+) "
-                   r"(?:(?!tras\b|luego\b|despues\b|por\b)[^\s.;]+ ){0,6}(?:desbloque\w+|restablec\w+|levantamiento)\b")
+                   r"(?:(?!(?:tras|luego|despues|por|y|e|pero)\b)[^\s.;]+ ){0,6}(?:desbloque\w+|restablec\w+|(?:levant|suspend|culmin|finaliz|conclu|depon)\w+)\b")
 
 
 def es_protesta(titulo: str) -> bool:
