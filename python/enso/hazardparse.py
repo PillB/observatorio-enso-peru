@@ -162,8 +162,8 @@ def _cancels_another(items: list[dict]) -> None:
     """Una cancelación de la «alarma» cuando el boletín anterior de su sismo daba una «alerta» no se sabe qué termina: queda sin
     leer, y la alerta sigue (``tsunami.otra_cancelacion``)."""
     of = {(m[1], int(m[2])): i for i in items for m in [re.search(r"#(.+)-(\d+)$", i["link"])] if m}  # «N° 33», sin guion: no es de una serie
-    for (quake, n), i in of.items():
-        if tsunami.otra_cancelacion(i["title"], [of[quake, k]["title"] for k in range(n - 1, 0, -1) if (quake, k) in of]):
+    for (quake, n), i in sorted(of.items(), key=lambda x: x[0]):  # del más viejo al más nuevo: lo que se marca en uno cuenta para el que sigue
+        if tsunami.otra_cancelacion(i["title"], [of[k]["title"] for k in sorted(of, reverse=True) if k[0] == quake and k[1] < n]):
             i.update(_dhn_alert_geo(i["title"], "no-leido"), title=f"{i['title'].rpartition(': ')[0]}: {tsunami.DHN_LIBRE['no-leido']}")
 
 
@@ -390,7 +390,7 @@ _PTWC_SECTIONS = {k: re.compile(rf"^{k}\b[^\n]*\n-+\n(?P<txt>.*?)(?:\n[A-Z][A-Z 
                   for k in ("EVALUATION", "TSUNAMI THREAT FORECAST")}
 #: El título de cada sección va sobre una línea de guiones.
 _PTWC_HEAD_RE = re.compile(r"^(\S[^\n]*)\n-{5,}$", re.M)
-_PTWC_HEADS = {"PRELIMINARY EARTHQUAKE PARAMETERS", "PRELIMINARY VOLCANO PARAMETERS", "EVALUATION", "TSUNAMI THREAT FORECAST", "TSUNAMI THREAT FORECAST...UPDATED",
+_PTWC_HEADS = {"PRELIMINARY EARTHQUAKE PARAMETERS", "PRELIMINARY EARTHQUAKE PARAMETERS - FROM JMA", "PRELIMINARY VOLCANO PARAMETERS", "EVALUATION", "TSUNAMI THREAT FORECAST", "TSUNAMI THREAT FORECAST...UPDATED",
                "RECOMMENDED ACTIONS", "ESTIMATED TIMES OF ARRIVAL", "REVISED ESTIMATED TIMES OF ARRIVAL", "POTENTIAL IMPACTS", "TSUNAMI OBSERVATIONS",
                "NEXT UPDATE AND ADDITIONAL INFORMATION"}
 #: Nota de un mensaje del PTWC que es un simulacro: sin entradas a propósito (``news._read_feed`` no lo da por vacío).
@@ -421,6 +421,13 @@ def _ptwc_section(text: str, name: str) -> str:
     return m["txt"] if m else ""
 
 
+def _ptwc_other_sections(text: str) -> str:
+    """El mensaje sin su evaluación ni su pronóstico."""
+    for section in [_ptwc_section(text, name) for name in _PTWC_SECTIONS]:
+        text = text.replace(section, "\n") if section else text
+    return text
+
+
 def _ptwc_known_sections(text: str) -> bool:
     """Si trae la evaluación y el pronóstico, y ninguna sección que no sea de las que se conocen: 352 de los 356 mensajes reales."""
     return all(_ptwc_section(text, k).strip() for k in _PTWC_SECTIONS) and set(_PTWC_HEAD_RE.findall(text)) <= _PTWC_HEADS
@@ -431,7 +438,7 @@ def _ptwc_body(text: str, params: dict, head: str) -> str:
     termina los anteriores (``sourcefeed.end_replaced_bulletins``)."""
     forecast = _ptwc_section(text, "TSUNAMI THREAT FORECAST")
     cut = f" {tsunami.PTWC_CORTADO}" if truncated(text.encode(), "ptwc-text") else ""
-    says = tsunami.ptwc_mensaje(head, _ptwc_section(text, "EVALUATION"), forecast, text)
+    says = tsunami.ptwc_mensaje(head, _ptwc_section(text, "EVALUATION"), forecast, _ptwc_other_sections(text))
     if cut or not _ptwc_known_sections(text):  # lo que falta, o lo que no se mira, puede ser la amenaza para el Perú
         says = "threat" if says in ("threat", "low") else None
     origin = f" Sismo de las {params['ORIGIN TIME']}." if params.get("ORIGIN TIME") else ""

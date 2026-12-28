@@ -45,9 +45,9 @@ _EVALUA_RE = re.compile(r"(?:(?:boletin de )?informacion - |se ha emitido el bol
 _LUGAR = r"(?:(?!\. ).){1,200}?"
 #: El boletín entero, ya plegado (``textnorm.fold``).
 _DHN_FORMA_RE = re.compile(
-    rf"caracteristicas de evento sismico {_LUGAR} la direccion de hidrografia y navegacion de la marina de guerra del peru, organismo "
+    rf"caracteristicas de evento sismico (?P<donde>{_LUGAR}) la direccion de hidrografia y navegacion de la marina de guerra del peru, organismo "
     r"responsable del sistema nacional de alerta de tsunamis, informa a la poblacion lo siguiente: el dia \d{1,2} \w+ \d{4}, a [\d:]+ hora "
-    rf"local \([\d:]+ utc\), se ha registrado un evento sismico localizado {_LUGAR}, con una magnitud de [\d.,]+ ?\w*, a una profundidad de "
+    rf"local \([\d:]+ utc\), se ha registrado un evento sismico localizado (?P<lugar>{_LUGAR}), con una magnitud de [\d.,]+ ?\w*, a una profundidad de "
     r"[\d.,]+ km\. (?:esta informacion fue recibida (?:por|del|de)(?: el| la)? (?:\w+|pacific tsunami warning center \(ptwc\))\.? )?"
     r"luego de un analisis y evaluacion a traves del centro nacional de alerta de tsunamis de esta direccion, "
     r"(?:se comunica que(?: este evento)?|se emite(?: el)?) (?P<estado>[^.]+)\."
@@ -79,7 +79,9 @@ _TRAMOS_RE = re.compile(r"(?: (?:se mantiene|continua|sigue)(?: vigente| activa)
 _ESTADOS = (("cancelacion", _FIN_RE), ("info", _NO_HAY_RE), ("evalua", _EVALUA_RE), ("alerta", _DA_ALERTA_RE))
 _NOMBRA_RE = re.compile(r"\b(?:alerta|alarma)s?\b")
 _VIGILA_RE = re.compile(r"\bintensific\w* (?:la )?vigilancia\b")
-_ORACION_RE = re.compile(r"[.;:]")
+#: «:» y «;» no empiezan otra oración, salvo que siga la DHN o termine su encabezado: en «el PTWC informa: se mantiene la alerta» no habla la DHN.
+_ORACION_RE = re.compile(r"\.|(?<=informa a la poblacion lo siguiente):|[;:](?= ?(?:(?:finalizada la evaluacion|por lo tanto|en consecuencia),? )?"
+                         r"(?:esta direccion|la (?:dhn|direccion de hidrografia y navegacion))\b)")
 
 #: Lo que el titular dice cuando el boletín no es el formulario.
 DHN_LIBRE = {"alerta": "Alerta de tsunami en el litoral", "alarma": "Alarma de tsunami en el litoral", "evalua": "Se intensifica vigilancia",
@@ -97,14 +99,20 @@ def _partes(texto: str) -> list[str]:
 
 
 def _dadas(oraciones: list[str]) -> list[re.Match]:
-    """Las oraciones que dan una alerta, con su verbo: «Alerta de tsunami: finalizada» se parte en dos y la primera no la da."""
+    """Las oraciones que dan una alerta, con su verbo: «Alerta de tsunami» sola puede ser un rótulo."""
     return [m for o in oraciones for m in [_DA_ALERTA_RE.fullmatch(o) or _SIGUE_ALERTA_RE.fullmatch(o)] if m and m["verbo"]]
+
+
+def _formulario(texto: str) -> Optional[re.Match]:
+    """El boletín, si es entero el formulario y en sus lugares no hay nada que hable de una alerta."""
+    m = _DHN_FORMA_RE.fullmatch(texto)
+    return None if m is None or _TOCA_RE.search(f"{m['donde']} {m['lugar']}") else m
 
 
 def dhn_tramos(texto: str) -> set[str]:
     """Los tramos del litoral (``norte``, ``centro``, ``sur``) para los que un boletín plegado da la alerta. Vacío: toda la costa,
     porque alguna de sus alertas no nombra solo tramos. «Principalmente el litoral sur» no la acorta, ni otra oración."""
-    forma = _DHN_FORMA_RE.fullmatch(texto)
+    forma = _formulario(texto)
     del_formulario = forma and _DA_ALERTA_RE.fullmatch(forma["estado"])
     dadas = [del_formulario] if del_formulario else _dadas(_partes(texto))
     tramos = [_TRAMOS_RE.fullmatch(m["para"]) for m in dadas]
@@ -130,7 +138,7 @@ def _libre(texto: str) -> str:
 def dhn_boletin(texto: str) -> str:
     """Lo que dice un boletín completo, plegado: ``alarma``, ``alerta``, ``cancelacion``, ``info`` (no genera tsunami), ``evalua``
     o ``no-leido``."""
-    forma = _DHN_FORMA_RE.fullmatch(texto)
+    forma = _formulario(texto)
     return forma and _estado(forma["estado"]) or _libre(texto)
 
 
@@ -228,12 +236,14 @@ def _amenaza_o_leve(oraciones: list[str]) -> str:
     return "low" if con_peru == {"leves"} and all(c for c, _ in partes) else "threat"
 
 
-def ptwc_mensaje(titular: str, evaluacion: str, pronostico: str, entero: str = "") -> Optional[str]:
+def ptwc_mensaje(titular: str, evaluacion: str, pronostico: str, lo_demas: str = "") -> Optional[str]:
     """Lo que dice un mensaje del PTWC: ``over`` o ``mostly`` (la amenaza pasó, o casi), ``none`` (no la hay), ``threat``, ``low``
     (para el Perú, solo olas leves), o ``None`` si no se sabe. ``titular`` es el suyo («PTWC FINAL TSUNAMI THREAT MESSAGE»).
-    ``entero``: el mensaje, donde una amenaza cuenta en cualquier sección. Ninguno de los 91 finales reales trae una."""
+    ``lo_demas``: las otras secciones, donde una amenaza también cuenta."""
     dice, evalua = _oraciones_ptwc(pronostico), _oraciones_ptwc(evaluacion)
-    if titular.upper().strip(" .") == "PTWC TSUNAMI THREAT MESSAGE" or any(map(_PTWC_AMENAZA_RE.search, dice + evalua + _oraciones_ptwc(entero))):
+    if any(map(_PTWC_AMENAZA_RE.search, _oraciones_ptwc(lo_demas))):
+        return "threat"
+    if titular.upper().strip(" .") == "PTWC TSUNAMI THREAT MESSAGE" or any(map(_PTWC_AMENAZA_RE.search, dice + evalua)):
         return _amenaza_o_leve(dice + evalua)
     leidas = _frases_ptwc(dice) | _frases_ptwc(evalua)
     if None in leidas or not _frases_ptwc(dice) & set(_PTWC_FIN):

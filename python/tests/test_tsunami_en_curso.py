@@ -177,6 +177,8 @@ def test_un_formulario_con_una_frase_de_mas_no_termina_la_alerta_ni_la_inventa(d
     ("Petropavlovsk-Kamchatsky, Russia con", "Petropavlovsk-Kamchatsky, Russia. Tacna sigue en alerta con"),
     ("RUSSIA<", "RUSSIA. TACNA SIGUE EN ALERTA<"),
     ("recibida por USGS.", "recibida por USGS y la alerta sigue en Tacna."),
+    ("Petropavlovsk-Kamchatsky, Russia con", "Petropavlovsk-Kamchatsky, Russia; continúa la ALERTA DE TSUNAMI en Tacna con"),
+    ("RUSSIA<", "RUSSIA (se mantiene la ALERTA DE TSUNAMI para Tacna)<"),
 ])
 def test_los_datos_del_sismo_tampoco_admiten_otra_oracion(viejo, nuevo):
     assert _dice("31-2025-6", _con("31-2025-6", viejo, nuevo))["sigue"] == {"5": ALERTA, "6": NO_LEIDO}
@@ -239,7 +241,16 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
         ("Alerta de tsunami: se espera una inundación. Alarma de tsunami: se espera una inundación en minutos.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Se emite ALERTA DE TSUNAMI en el litoral peruano. Este evento no genera tsunami.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Se emite ALERTA DE TSUNAMI en el litoral peruano. El estado anterior queda sin efecto.", {"5": ALERTA, "6": NO_LEIDO}),
-        ("Se continúa en ALERTA DE TSUNAMI. El peligro ya terminó.", {"5": ALERTA, "6": NO_LEIDO}),
+        # Después de «:» y de «;» puede hablar otro: la alerta de otra agencia o de otro país salía en toda la costa del Perú.
+        ("El PTWC informa: se mantiene la ALERTA DE TSUNAMI para la costa.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Japón: se emite ALERTA DE TSUNAMI en la costa norte.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("El PTWC informa lo siguiente: se mantiene la ALERTA DE TSUNAMI para la costa.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Según el PTWC no hay cambios; se mantiene la ALERTA DE TSUNAMI para la costa.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Último boletín: la DHN comunica que se mantiene la ALERTA DE TSUNAMI en el litoral peruano.", {"6": ALERTA}),
+        *((f"Se continúa en ALERTA DE TSUNAMI. {fin}", {"5": ALERTA, "6": NO_LEIDO}) for fin in (
+            "El peligro ya terminó.", "Se descarta el peligro.", "Se levanta la medida.", "Se desactiva el protocolo.", "La emergencia culminó.",
+            "Concluye la vigilancia.", "Finalizó el evento.", "El estado de emergencia se cancela.", "No existe peligro.", "No hay peligro.",
+            "No representa peligro.")),
         ("Se continúa en ALERTA DE TSUNAMI. Ya no es necesario evacuar.", {"5": ALERTA, "6": NO_LEIDO}),
         (real + " Población costera deberá EVACUAR hasta la cancelación de ALERTA de tsunamis, dada a las 18:00.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Se intensifica la vigilancia del evento.", {"5": ALERTA, "6": "en-evaluacion"}),
@@ -297,6 +308,23 @@ def test_cancelar_la_alarma_no_termina_una_alerta(cinco, seis, sigue):
     got = _dice("31-2025-6", pagina.encode())
     vivos = {n: d for n, d in got["sigue"].items() if d != "en-evaluacion"}
     assert vivos == sigue and got["costa"] == (COSTA if sigue else set())
+
+
+@pytest.mark.parametrize("al_reves", [False, True])
+def test_dos_cancelaciones_de_la_alarma_tampoco_terminan_la_alerta(al_reves):
+    """Sintético: la alerta en el 5 y «cancelación de ALARMA» en el 6 y en el 7. La página trae primero el más nuevo, y con ese
+    orden el 7 se comparaba con el 6 antes de marcarlo: la alerta terminaba. Con el orden contrario, no."""
+    cinco = next(i for i in H.parse_dhn(PAGINA.read_bytes()).items if i["link"].endswith("#31-2025-5"))
+    otros = [{**cinco, "link": f"{cinco['link'][:-1]}{n}", "title": f"DHN N° 31-2025-{n}: Cancelación de alarma de tsunami en el litoral peruano"} for n in "67"]
+    todos = sorted([cinco, *otros], key=lambda i: i["link"], reverse=not al_reves)
+    H._cancels_another(todos)
+    assert [i["title"].rpartition(": ")[2] for i in todos if i["link"][-1] in "67"] == [tsunami.DHN_LIBRE["no-leido"]] * 2
+
+
+def test_un_numero_de_boletin_muy_largo_no_detiene_la_lectura():
+    """Sintético: se contaba hacia atrás desde el número, uno por uno."""
+    pagina = PAGINA.read_text(encoding="utf-8").replace("31-2025-6", "31-2025-20250730232456")
+    assert len(H.parse_dhn(pagina.encode()).items) == 213
 
 
 def test_lo_que_no_es_una_alerta_no_lleva_lugar():
@@ -594,6 +622,22 @@ def test_un_final_del_ptwc_con_otras_secciones_no_termina_nada(cambio):
     assert _nivel(otra) == AMENAZA_DICE
     segundo = [t for t in REALES if _sismo_de(t) == "1756 UTC OCT 9 2026"][1]
     assert cambio[0] in segundo and (_nivel(segundo), _nivel(segundo.replace(*cambio))) == (LEVES, AMENAZA_DICE)
+
+
+@pytest.mark.parametrize("seccion", ["RECOMMENDED ACTIONS", "POTENTIAL IMPACTS", "NEXT UPDATE AND ADDITIONAL INFORMATION", "ESTIMATED TIMES OF ARRIVAL"])
+def test_una_amenaza_cuenta_en_cualquier_seccion(seccion):
+    """Sintético: el N° 2 real del sismo de Panamá pone al Perú con olas de menos de 0,3 m. Con olas peligrosas para el Perú en otra
+    sección se contradice, y el sitio se quedaba con lo leve: ponía verde y daba por terminada la amenaza del N° 1."""
+    titulo = re.compile(rf"^({seccion}\n-+\n)", re.M)
+    for real, dice in ((([t for t in REALES if _sismo_de(t) == "1756 UTC OCT 9 2026"][1]), LEVES), (MENSAJE, FIN)):
+        if titulo.search(real):
+            assert (_nivel(real), _nivel(titulo.sub(r"\1\n  * HAZARDOUS TSUNAMI WAVES ARE STILL POSSIBLE FOR COASTS OF PERU.\n", real))) == (dice, AMENAZA_DICE)
+
+
+def test_se_conocen_las_secciones_de_los_mensajes_reales():
+    """Los cuatro que no: uno con «SEVALUATION», dos sin secciones y uno sin pronóstico."""
+    textos = ["\n".join(linea.rstrip() for linea in t.split("\n")) for t in REALES]
+    assert sum(map(H._ptwc_known_sections, textos)) == 352 and len(textos) == 356
 
 
 def test_de_dos_frases_del_fin_del_ptwc_vale_la_mas_prudente():
