@@ -32,6 +32,7 @@ CAPA_SUMA = "monitoreo_meteorologico:prec_{i}_ac07d_all_points"
 TOLERANCIA_MM = 0.06     # las capas redondean a 0,1 mm
 MAX_MM = 700.0           # por encima no hay registro diario creíble en el país
 MUCHOS = 0.02            # si le pasa a más de esta parte de la red, cambió la fuente; el 24-12-2026 no traían código 2 de 669
+LUGAR = 0.001            # grados, unos 110 m: los dos aparatos de un pueblo salen a 0 a 70 m uno del otro
 Sitio = tuple[float, float]
 
 
@@ -72,6 +73,17 @@ class Lectura:
     series: list[Serie]
     avisos: list[str]
     notas: list[str]
+
+    def no_cuadran(self) -> list[Serie]:
+        return [s for s in self.series if not s.cuadra]
+
+    def sumas_de_otro_dia(self) -> bool:
+        """A muchos los días no les dan la suma: se leyó mientras el SENAMHI corría las capas, o cambió cómo suma."""
+        return son_muchos(self.no_cuadran(), len(self.series))
+
+
+def estan_cerca(uno: Sitio, otro: Sitio, grados: float) -> bool:
+    return all(abs(x - y) <= grados for x, y in zip(uno, otro))
 
 
 def son_muchos(cosas: Sized, todas: int) -> bool:
@@ -281,19 +293,41 @@ def _al_dia(totales: dict[Sitio, dict[str, dict[int, float]]], semanas: set[int]
     return {sitio: _con_dias(c) for sitio, c in totales.items()}
 
 
+def _les_falta_otro(dias: Collection[Sitio], totales: Mapping[Sitio, Collection[str]],
+                    conocidos: Mapping[Sitio, Collection[str]]) -> set[Sitio]:
+    """Los sitios de esta noche donde se conoce un código que no llegó. Si las coordenadas vienen redondeadas, los de al lado."""
+    faltan: set[Sitio] = set()
+    for sitio, codigos in conocidos.items():
+        aqui = {sitio} if sitio in dias else {s for s in dias if estan_cerca(s, sitio, LUGAR)}
+        if set(codigos) - {c for s in aqui for c in totales.get(s, ())}:
+            faltan |= aqui
+    return faltan
+
+
+def _sin_repartir(por_sitio: dict[Sitio, list[Serie]], faltan: set[Sitio]) -> None:
+    """Las sumas dicen de cuál de los dos aparatos de un sitio es cada valor. Si son de otro día, esta noche no se sabe."""
+    for sitio, ellas in por_sitio.items():
+        if len(ellas) > 1 or sitio in faltan:
+            for s in ellas:
+                s.mm = {}
+
+
 def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str, Any]]],
          conocidos: Mapping[Sitio, Collection[str]] | None = None) -> Lectura:
     """Une las 15 capas diarias y las 16 de sumas en una serie por aparato.
 
-    `conocidos` son los códigos que reportaron hace poco en cada sitio (`archivo.vivos`).
+    `conocidos` son los códigos que deberían venir en cada sitio (`registro.vigentes`).
     """
     avisos: list[str] = []
     notas: list[str] = []
     semanas = {i for i in sumas if set(range(i, i + VENTANA)) <= set(capas)}
     dias, totales = _dias_por_sitio(capas, avisos), _al_dia(_sumas_por_sitio(sumas), semanas)
-    faltan = {sitio for sitio, codigos in (conocidos or {}).items() if set(codigos) - set(totales.get(sitio, {}))}
-    series = [s for sitio in sorted(dias)
-              for s in _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)]
+    faltan = _les_falta_otro(dias, totales, conocidos or {})
+    por_sitio = {sitio: _del_sitio(dias[sitio], dict(totales.get(sitio, {})), notas, semanas, sitio in faltan)
+                 for sitio in sorted(dias)}
+    lectura = Lectura([s for ellas in por_sitio.values() for s in ellas], avisos, notas)
     Dichos(avisos, notas).di("sumas_no_cuadran", "aparatos tienen días que no dan la suma publicada",
-                             [s for s in series if not s.cuadra], len(series))
-    return Lectura(series, avisos, notas)
+                             lectura.no_cuadran(), len(lectura.series))
+    if lectura.sumas_de_otro_dia():
+        _sin_repartir(por_sitio, faltan)
+    return lectura

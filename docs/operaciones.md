@@ -362,12 +362,12 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 
 | Código | Qué pasó | Qué hacer |
 |---|---|---|
-| `capa_sin_respuesta`, `capa_ilegible`, `capa_corta` | El SENAMHI no dio una de las 31 capas, o la dio rota o con menos de 200 estaciones | Nada si es un día: la corrida siguiente vuelve a leer los 15 |
-| `faltan_codigos` | Muchos pluviómetros llegaron sin su código. Se siguen por el lugar, porque ya se conocían | Nada si es un día; si sigue, ver si el SENAMHI cambió las capas de sumas, que son las que traen el código |
+| `capa_sin_respuesta`, `capa_ilegible`, `capa_corta` | El SENAMHI no dio una de las 31 capas, o la dio rota o con menos de 200 estaciones | Nada si es un día: la corrida siguiente vuelve a leer los 15. Si sigue, el aviso trae lo que contestó el servidor |
+| `faltan_codigos` | Muchos pluviómetros llegaron sin su código, o con uno que traen dos series. Se siguen por el lugar, porque ya se conocían | Nada si es un día; si sigue, ver si el SENAMHI cambió las capas de sumas, que son las que traen el código |
 | `sin_dueno` | Muchos valores sin código en lugares con dos pluviómetros: no se sabe de cuál son y esa noche no se guardan | Lo mismo. A los 15 días esos valores ya no se pueden recuperar |
-| `codigo_repetido` | Muchos pluviómetros traen un código que esa noche está en dos lugares. No se guarda ninguno, salvo el que ya se conocía con ese código en su lugar | Ver en las capas del artefacto si el código llega cortado o copiado de otro; si cambió la forma, corregir `lee_sumas` en `lluvia.py` |
-| `codigos_cambiados` | Muchos pluviómetros traen otro código, o el mismo en otro lugar. No se guarda ninguno de esos, para no contar dos veces la misma lluvia | Comparar `aparatos.csv` con las capas del artefacto. Si cambió la forma del código (un prefijo, minúsculas), corregir `lee_sumas` en `lluvia.py`; si son otros códigos, cambiarlos en `aparatos.csv` y en `lluvia/`. Hay 15 días para hacerlo |
-| `sumas_no_cuadran` | En muchos pluviómetros los días no dan la suma publicada: se leyó mientras el SENAMHI corría las capas. Los días que el archivo no puede comprobar esperan a otra noche; la primera vez, sin archivo, se guardan | Nada; si se repite, cambiar la hora de la corrida |
+| `codigo_repetido` | La primera noche, sin registro propio, hay códigos que están en dos lugares. Esos no se guardan. Las demás noches se siguen por el lugar | Ver en las capas del artefacto si el código llega cortado o copiado de otro; si cambió la forma, corregir `lee_sumas` en `lluvia.py` |
+| `codigos_cambiados` | Muchos pluviómetros traen otro código, el mismo en otro lugar, o uno nuevo al lado de otro que falta. No se guarda ninguno de esos, para no contar dos veces la misma lluvia | Comparar `aparatos.csv` con las capas del artefacto. Si cambió la forma del código (un prefijo, minúsculas), corregir `lee_sumas` en `lluvia.py`; si son otros códigos, cambiarlos en `aparatos.csv` y en `lluvia/`. Hay 15 días para hacerlo |
+| `sumas_no_cuadran` | En muchos pluviómetros los días no dan la suma publicada: se leyó mientras el SENAMHI corría las capas. Los días que el archivo no puede comprobar esperan a otra noche, y donde hay dos aparatos no se guarda ninguno. La primera vez, sin archivo, se guardan | Nada; si se repite, cambiar la hora de la corrida. A las cinco corridas seguidas se da por cambiada la fuente y los días entran: ver cómo suma ahora la semana y corregir `lluvia.py` |
 | `se_repite` | Uno de los avisos que se arreglan solos salió en 3 de las últimas 5 noches | Mirar ese aviso en esta tabla: ya no se está arreglando solo |
 | `fuera_del_pais` | Una estación con coordenadas fuera del Perú. No se usa | Nada; si son muchas, ver si el SENAMHI cambió las coordenadas |
 | `valor_imposible` | Una lluvia negativa, de más de 700 mm o que no es un número. Queda como hueco | Mirar si se repite en la misma estación |
@@ -378,7 +378,7 @@ enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora H
 | `sin_dias_validos` | Toda la red contradice al satélite en todos los días de la quincena. No se señala ninguna estación | Ver si CMORPH2 o las capas cambiaron de unidad o de día |
 | `red_contra_satelite`, `modelo_fuera_de_rango` | La quincena entera no se parece a lo esperado | No usar los señalamientos de ese día hasta entenderlo |
 | Error `FechaDudosa` | Nada confirma a qué día corresponde cada capa, o la fuente cambió de unidad | Comparar una capa con lo archivado antes de volver a correr |
-| Error `CodigosPerdidos` | La primera noche del archivo, y las capas llegaron sin códigos | Volver a correr cuando los traigan: sin registro propio no se puede saber quién es quién |
+| Error `CodigosPerdidos` | La primera noche del archivo, y muchos llegaron sin código o con uno repetido | Volver a correr cuando los traigan: sin registro propio no se puede saber quién es quién |
 | Error `SinDatos` | No llegó ninguna capa, cambiaron de forma, o no se reconoce a casi ningún pluviómetro | Ver el mensaje: nombra el campo que falta o el código de esta tabla |
 
 `notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio),

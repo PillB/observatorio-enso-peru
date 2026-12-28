@@ -116,13 +116,21 @@ def _pico(q: np.ndarray, d: int) -> float:
     return float(np.nanmax(v)) if (~np.isnan(v)).sum() >= 2 else math.nan
 
 
+def _misma_fecha(dia: date, anio: int) -> date:
+    """Ese día y mes en otro año. El 29 de febrero, donde no lo hay, es el 28."""
+    try:
+        return dia.replace(year=anio)
+    except ValueError:
+        return dia.replace(year=anio, day=28)
+
+
 def placebo(r: Rio, vueltas: int = 4000) -> dict:
     """Percentil del caudal de cada desborde entre las mismas fechas de los otros años. Al azar daría 0,50."""
     rangos = []
     for d in r.desbordes:
         v = _pico(r.q, d)
         dia = INICIO + timedelta(days=d)
-        otros = [_pico(r.q, (dia.replace(day=min(dia.day, 28), year=y) - INICIO).days) for y in
+        otros = [_pico(r.q, (_misma_fecha(dia, y) - INICIO).days) for y in
                  range(INICIO.year, INICIO.year + len(r.q) // 365) if y != dia.year]
         otros = [x for x in otros if x == x]
         if v == v and len(otros) >= 10:

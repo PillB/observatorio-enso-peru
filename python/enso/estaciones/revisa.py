@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -58,6 +59,14 @@ class SinDatos(Exception):
     """No hay con qué hacer el documento de hoy."""
 
 
+def _que_dice(cuerpo: bytes) -> str:
+    """El error que da GeoServer, sin las carpetas de su máquina. Si no es un error suyo, cómo empieza lo que llegó."""
+    dicho = re.search(rb"<ServiceException[^>R]*>\s*([^\n<]+)", cuerpo[:4000])
+    if not dicho:
+        return f"empieza con {cuerpo[:80]!r}"
+    return "el servidor dice: " + re.sub(r"/\S*/", "", dicho[1].decode("utf-8", "replace")).strip()[:200]
+
+
 def _capa(nombre: str, trae: Trae, avisos: list[str], minimo: int) -> list[dict[str, Any]] | None:
     """Los rasgos de una capa, o `None` con un aviso que dice qué falló."""
     cuerpo = trae(WFS + nombre)
@@ -67,7 +76,7 @@ def _capa(nombre: str, trae: Trae, avisos: list[str], minimo: int) -> list[dict[
     try:
         rasgos = json.loads(cuerpo)["features"]
     except (ValueError, KeyError, TypeError):
-        avisos.append(f"capa_ilegible: {nombre} no es GeoJSON; empieza con {cuerpo[:80]!r}")
+        avisos.append(f"capa_ilegible: {nombre} no es GeoJSON; {_que_dice(cuerpo)}")
         return None
     if len(rasgos) < minimo:
         avisos.append(f"capa_corta: {nombre} trae {len(rasgos)} estaciones y se esperaban al menos {minimo}")
@@ -143,14 +152,20 @@ def fecha_por_satelite(lectura: lluvia.Lectura, carpeta: Path, hoy: date) -> dat
     return archivo.fecha_por_satelite(mm, en_punto, hoy)[0]
 
 
+def aparta(lectura: lluvia.Lectura, capas: list[int], porque: str, avisos: list[str]) -> None:
+    """Quita las capas leídas mientras el SENAMHI las corría un día. Mañana vuelven a estar."""
+    if capas:
+        avisos.append(f"capas_a_medias: las capas {capas} {porque} y no se guardan")
+        for s in lectura.series:
+            s.mm = {c: v for c, v in s.mm.items() if c not in capas}
+
+
 def archiva(lectura: lluvia.Lectura, carpeta: Path, ultimo: date, hoy: date, avisos: list[str]) -> None:
     """Aparta las capas que no cuadran con lo archivado y guarda el resto."""
-    sumas_mal = (carpeta / "aparatos.csv").exists() and any(a.startswith("sumas_no_cuadran") for a in lectura.avisos)
+    primera, siempre = not (carpeta / "aparatos.csv").exists(), archivo.viene_saliendo(carpeta, hoy, "sumas_no_cuadran")
+    sumas_mal = lectura.sumas_de_otro_dia() and not (primera or siempre)
     corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo, sumas_mal=sumas_mal)
-    if corridas:
-        avisos.append(f"capas_a_medias: las capas {corridas} no coinciden con lo archivado y no se guardan")
-        for s in lectura.series:
-            s.mm = {c: v for c, v in s.mm.items() if c not in corridas}
+    aparta(lectura, corridas, "no coinciden con lo archivado", avisos)
     if (hoy - ultimo).days > ATRASO_DIAS:
         avisos.append(f"capas_sin_renovar: el último día publicado es {ultimo}, hace {(hoy - ultimo).days} días")
     nuevos, corregidos = archivo.guarda(carpeta, lectura.series, ultimo)
@@ -297,10 +312,11 @@ def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae) -> di
     avisos: list[str] = []
     hoy = ahora.astimezone(LIMA).date()
     conocidos: dict[lluvia.Sitio, set[str]] = defaultdict(set)
-    for a in archivo.vivos(carpeta, hoy).values():
+    for a in registro.vigentes(carpeta, hoy).values():
         conocidos[a.lat, a.lon].add(a.codigo)
     lectura = baja_capas(trae, avisos, conocidos)
     reconoce(lectura, carpeta, hoy, avisos)
+    aparta(lectura, archivo.capas_repetidas(lectura.series), "son todavía de ayer", avisos)
     vacio = not (carpeta / "aparatos.csv").exists()
     dias = [hoy - timedelta(days=k) for k in range(1, lluvia.DIAS + (6 if vacio else 1))]
     ultimo = archivo.fecha_por_archivo(lectura.series, carpeta, hoy)

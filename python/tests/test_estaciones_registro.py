@@ -6,6 +6,7 @@ prueba: tras una noche mala y una buena, el archivo tiene que ser igual al de do
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import itertools
 import json
@@ -62,6 +63,14 @@ def _sin_capas(cuales: range):
     return lambda prec, suma: [suma.pop(i, None) for i in cuales]
 
 
+def _redondeo_y_un_codigo_de_cada_par(prec, suma):
+    """Dos fallas a la vez. Con las coordenadas redondeadas, el sitio de los dos aparatos ya no está donde se conocía."""
+    for i, v in suma.items():
+        veces = Counter(lluvia._sitio(r) for r in v)
+        suma[i] = [r for r in v if veces[lluvia._sitio(r)] == 1 or len(r["properties"]["codigo"]) == 7]
+    _lugar("todo", 4)(prec, suma)
+
+
 def _red_nueva(prec, suma):
     """Otro inventario: todo a 300 metros y con otros códigos. Sin mirar qué falta, son 650 pluviómetros nuevos."""
     _lugar("todo", 5, 0.003)(prec, suma)
@@ -69,13 +78,14 @@ def _red_nueva(prec, suma):
 
 
 NUEVOS = 539             # valores que trae de nuevo una noche buena
+ESTRENOS = 3             # pluviómetros que se vieron por primera vez el 22 de diciembre: OTORA, CACAO y PUENTE PEREZ
 #: Qué se rompe, qué avisa la noche mala y cuántos de los valores nuevos se guardan esa misma noche. `None`: ninguno, y la
 #: corrida falla.
 CASOS = {
     "sin código": (_codigo(lambda c: ""), {"faltan_codigos", "sin_dueno"}, 511),
     "con prefijo": (_codigo(lambda c: "#SENAMHI-" + c.lstrip("#")), {"codigos_cambiados"}, None),
-    "en minúsculas": (_codigo(str.lower), {"codigos_cambiados"}, 410),
-    "código cortado a cuatro": (_codigo(lambda c: c[:5]), {"codigo_repetido"}, None),
+    "en minúsculas": (_codigo(str.lower), {"codigos_cambiados"}, 408),
+    "código cortado a cuatro": (_codigo(lambda c: c[:5]), {"faltan_codigos", "sin_dueno"}, 284),
     "códigos corridos siete filas": (_corre_codigos, {"codigos_cambiados"}, None),
     "sumas cortadas a 300 filas": (_sumas(lambda v: v[:300]), {"faltan_codigos"}, 528),
     "sumas sin el sur": (_sumas(lambda v: [r for r in v if r["geometry"]["coordinates"][1] > -12]), {"faltan_codigos"}, 532),
@@ -84,8 +94,9 @@ CASOS = {
     "sin las sumas 1 a 6": (_sin_capas(range(1, 7)), {"capa_sin_respuesta"}, 514),
     "sin las sumas 5 a 12": (_sin_capas(range(5, 13)), {"capa_sin_respuesta"}, 539),
     "sumas a 4 decimales": (_lugar("sumas", 4), {"faltan_codigos", "sin_dueno"}, 506),
-    "días a 4 decimales": (_lugar("dias", 4), {"faltan_codigos", "sin_dueno"}, 458),
-    "todo a 4 decimales": (_lugar("todo", 4), {"faltan_codigos"}, 535),
+    "días a 4 decimales": (_lugar("dias", 4), {"faltan_codigos", "sin_dueno"}, 457),
+    "todo a 4 decimales": (_lugar("todo", 4), {"faltan_codigos"}, 534),
+    "todo a 4 decimales y un código de cada par": (_redondeo_y_un_codigo_de_cada_par, {"faltan_codigos"}, 527),
     "todo movido 300 metros": (_lugar("todo", 5, 0.003), {"codigos_cambiados"}, None),
     "otro inventario": (_red_nueva, {"codigos_cambiados"}, None),
 }
@@ -131,22 +142,20 @@ def _red(carpeta: Path) -> dict[str, tuple]:
 
 
 @pytest.fixture(scope="module")
-def dos_noches(tmp_path_factory):
-    """El archivo tras la primera noche, tras la segunda y tras la tercera, sin ningún tropiezo."""
+def buenas(tmp_path_factory) -> dict[int, Path]:
+    """El archivo tras cada noche sin tropiezos, de la de hace tres días a la de hoy. La llave es cuántos días hace."""
     raiz = tmp_path_factory.mktemp("noches")
-    una = B.con_satelite(raiz / "una")
-    assert _noche(una, 2) == set()
-    dos = shutil.copytree(una, raiz / "dos")
-    assert _noche(dos, 1) == set()
-    tres = shutil.copytree(dos, raiz / "tres")
-    assert _noche(tres, 0) == set()
-    return una, dos, tres
+    salida, antes = {}, B.con_satelite(raiz / "vacia")
+    for n in (3, 2, 1, 0):
+        antes = salida[n] = shutil.copytree(antes, raiz / str(n))
+        assert _noche(antes, n) == set()
+    return salida
 
 
 @pytest.mark.parametrize("caso", CASOS)
-def test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre(tmp_path, dos_noches, caso):
+def test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre(tmp_path, buenas, caso):
     rompe, avisos, salva = CASOS[caso]
-    una, dos, tres = dos_noches
+    una, dos, tres = buenas[2], buenas[1], buenas[0]
     carpeta = shutil.copytree(una, tmp_path / "a")
     if salva is None:
         with pytest.raises(revisa.SinDatos, match="solo se sabe de qué aparato son .*" + "".join(avisos)):
@@ -159,6 +168,32 @@ def test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre(tmp_path, d
         assert sorted(_red(carpeta).items() - _red(dos).items())[:5] == []
     _noche(carpeta, 0)
     assert _distinto(_valores(carpeta), _valores(tres)) == _distinto(_red(carpeta), _red(tres)) == []
+
+
+@pytest.mark.parametrize("caso", CASOS)
+def test_da_lo_mismo_que_la_noche_mala_sea_la_del_estreno_de_un_aparato(tmp_path, buenas, caso):
+    """El 22 llegaron tres pluviómetros que no estaban el 21. Si esa noche la fuente cambia, no entran con el código cambiado."""
+    carpeta = shutil.copytree(buenas[3], tmp_path / "a")
+    assert len(_red(buenas[2])) == len(_red(buenas[3])) + ESTRENOS
+    with contextlib.suppress(revisa.SinDatos):
+        _noche(carpeta, 2, CASOS[caso][0])
+    assert sorted(_valores(carpeta).items() - _valores(buenas[2]).items())[:5] == []
+    _noche(carpeta, 1)
+    assert _distinto(_valores(carpeta), _valores(buenas[1])) == _distinto(_red(carpeta), _red(buenas[1])) == []
+
+
+@pytest.mark.parametrize("viejas", range(1, 14))
+def test_si_las_primeras_capas_se_leyeron_antes_del_cambio_de_dia_no_se_guarda_un_dia_por_otro(tmp_path, buenas, viejas):
+    """El programa pide de la 1 a la 15. Si el SENAMHI corre las capas en medio, las primeras traen los días de ayer."""
+    carpeta = shutil.copytree(buenas[2], tmp_path / "a")
+    ayer, _ = _hace(2)
+
+    def rompe(prec, suma):
+        prec.update({i: ayer[i] for i in range(1, viejas + 1)})
+    assert "capas_a_medias" in _noche(carpeta, 1, rompe)
+    assert _distinto(_valores(carpeta), _valores(buenas[2])) == []
+    _noche(carpeta, 0)
+    assert _distinto(_valores(carpeta), _valores(buenas[0])) == []
 
 
 # --- La primera noche, sin registro ---------------------------------------------------------------------------------------
@@ -176,7 +211,7 @@ def test_la_primera_noche_sin_codigos_falla_y_no_empieza_un_archivo_por_nombres(
 # --- Lo que espera tres noches ---------------------------------------------------------------------------------------------
 
 def _serie(codigo: str, lat: float, lon: float, mm: float = 1.0) -> lluvia.Serie:
-    return lluvia.Serie(codigo, lluvia.Punto((lat, lon), f"E{codigo}", "", "", "", mm), {i: mm for i in range(1, 16)})
+    return lluvia.Serie(codigo, lluvia.Punto((float(lat), float(lon)), f"E{codigo}", "", "", "", mm), {i: mm for i in range(1, 16)})
 
 
 HOY = date(2026, 12, 24)
@@ -239,20 +274,37 @@ def test_si_el_codigo_viejo_sale_mientras_el_nuevo_espera_no_se_guarda_un_dia_do
     assert set(dias.values()) == {1} and max(dias) == HOY + timedelta(days=6)
 
 
-@pytest.mark.parametrize("quien, queda", [("1000", 1.0), ("nadie", None)])
-def test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos(tmp_path, quien, queda):
-    """A la cuarta noche la segunda serie pisaba los valores y el lugar de la verdadera."""
-    carpeta = _con_registro(tmp_path)
-    propio = [_serie("1000", -10.0, -75.0)] if queda else [_serie(quien, -1, -70)]
+def _seis_noches(carpeta: Path, series) -> list[str]:
+    """Guarda seis noches seguidas lo que reconoce de `series()`. Devuelve lo que se anotó cada una."""
+    notas = []
     for n in range(6):
-        series = [_serie(*c) for c in CONOCIDOS[1:]] + propio + [_serie(quien, -3, -72, 9.0)]
         dichos = lluvia.Dichos([], [])
-        salen = registro.identifica(series, carpeta, HOY + timedelta(days=n), dichos)
+        archivo.guarda(carpeta, registro.identifica(series(), carpeta, HOY + timedelta(days=n), dichos), HOY + timedelta(days=n - 1))
+        notas += [x.split(":")[0] for x in dichos.notas]
+    return notas
+
+
+@pytest.mark.parametrize("quien, propio, queda", [("1000", (-10.0, -75.0), {1.0}), ("nadie", (-1, -70), set())])
+def test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos(tmp_path, quien, propio, queda):
+    """A la cuarta noche la segunda serie pisaba los valores y el lugar de la verdadera. Ahora espera, y entra sin ese código."""
+    carpeta = _con_registro(tmp_path)
+    notas = _seis_noches(carpeta, lambda: [_serie(*c) for c in CONOCIDOS[1:]] + [_serie(quien, *propio), _serie(quien, -3, -72, 9.0)])
+    assert notas == ["codigos_cambiados"] * 3          # desde que entra se le sigue por su lugar, como a los que nunca traen código
+    guardado = archivo.lluvia(carpeta, HOY - timedelta(days=60), HOY + timedelta(days=9))
+    assert {v for (_, k), v in guardado.items() if k == quien} == queda
+    assert len({d for (d, _), v in guardado.items() if v == 9.0}) == 18        # los 15 días de la tercera noche y los tres que siguen
+
+
+@pytest.mark.parametrize("repetidas, quedan", [(2, 98), (3, None)])
+def test_la_primera_noche_un_codigo_en_dos_lugares_no_entra(tmp_path, repetidas, quedan):
+    """Mañana, con su código bueno, entran con sus 15 días. Si son muchas, cambió la fuente y la noche falla."""
+    series, dichos = [_serie(c if k >= repetidas else "nadie", *lugar) for k, (c, *lugar) in enumerate(CONOCIDOS)], lluvia.Dichos([], [])
+    if quedan is None:
+        with pytest.raises(registro.CodigosPerdidos, match="3 de 100 series llegaron sin código de aparato, o con uno repetido"):
+            registro.identifica(series, tmp_path, HOY, dichos)
+    else:
+        assert len(registro.identifica(series, tmp_path, HOY, dichos)) == quedan
         assert [x.split(":")[0] for x in dichos.notas] == ["codigo_repetido"]
-        archivo.guarda(carpeta, salen, HOY + timedelta(days=n - 1))
-    assert {v for (_, k), v in archivo.lluvia(carpeta, HOY - timedelta(days=60), HOY + timedelta(days=9)).items() if k == quien} == ({queda} - {None})
-    vacia = tmp_path / "primera"
-    assert len(registro.identifica(series, vacia, HOY, lluvia.Dichos([], []))) == 99
 
 
 def _verdad(semilla):
@@ -267,7 +319,7 @@ def _capas(verdad, dia, vieja=False):
                          {i: verdad[dia - i + 1 - (vieja and i == 1), k] for i in range(1, 16)}) for k, c in enumerate(CONOCIDOS)]
 
 
-def _sin_capas(series, malas):
+def _quita(series, malas):
     for s in series:
         for i in malas:
             del s.mm[i]
@@ -284,20 +336,20 @@ def test_la_capa_de_ayer_con_la_fecha_de_hoy_no_se_queda_en_el_archivo(tmp_path)
         ultimo, series = HOY + timedelta(days=dia), _capas(verdad, dia, vieja)
         malas = archivo.capas_corridas(series, tmp_path, ultimo)
         assert malas == ([1] if vieja else [])
-        _sin_capas(series, malas)
+        _quita(series, malas)
         archivo.guarda(tmp_path, series, ultimo)
     todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=5))
     assert todo == {(HOY + timedelta(days=d), CONOCIDOS[k][0]): v for (d, k), v in verdad.items() if -14 <= d <= 2}
 
 
-@pytest.mark.parametrize("dias, sin_la_2", [(2, False), (1, True)])
-def test_la_capa_1_de_ayer_se_ve_aunque_falte_una_noche_o_la_capa_2(tmp_path, dias, sin_la_2):
+def test_la_capa_1_de_ayer_se_ve_aunque_falte_una_noche_o_la_capa_2(tmp_path):
     """Sin la noche anterior solo la delata la capa 2, que es igual; sin la capa 2, solo el archivo."""
     verdad = _verdad(1)
     archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
-    series = _capas(verdad, dias, vieja=True)
-    _sin_capas(series, [2] if sin_la_2 else [])
-    assert 1 in archivo.capas_corridas(series, tmp_path, HOY + timedelta(days=dias))
+    assert archivo.capas_repetidas(_capas(verdad, 2, vieja=True)) == [1] and archivo.capas_repetidas(_capas(verdad, 2)) == []
+    series = _capas(verdad, 1, vieja=True)
+    _quita(series, [2])
+    assert archivo.capas_repetidas(series) == [] and archivo.capas_corridas(series, tmp_path, HOY + timedelta(days=1)) == [1]
 
 
 @pytest.mark.parametrize("con_archivo", [False, True])
@@ -305,9 +357,42 @@ def test_si_las_sumas_no_cuadran_la_primera_noche_se_guarda_igual(tmp_path, con_
     """Sin archivo no hay con qué comprobar ninguna capa: rechazarlas todas dejaría la red vacía para siempre."""
     if con_archivo:
         archivo.guarda(tmp_path, _capas(_verdad(1), -20), HOY - timedelta(days=20))
-    lectura, avisos = lluvia.Lectura(_capas(_verdad(1), 0), ["sumas_no_cuadran: 90 aparatos"], []), []
+    series, avisos = _capas(_verdad(1), 0), []
+    for s in series[:90]:
+        s.cuadra = False
+    lectura = lluvia.Lectura(series, [], [])
     revisa.archiva(lectura, tmp_path, HOY, HOY + timedelta(days=1), avisos)
     assert ((HOY, CONOCIDOS[0][0]) in archivo.lluvia(tmp_path, HOY, HOY)) is not con_archivo
+
+
+def test_si_el_senamhi_cambia_como_suma_la_semana_no_se_pierde_ningun_dia(tmp_path):
+    """Cinco noches parece una lectura a medias y no entra ningún día nuevo. La sexta entran todos: siguen en línea."""
+    verdad, ultimos = _verdad(4), []
+    archivo.guarda(tmp_path, _capas(verdad, 0), HOY)
+    for dia in range(1, 9):
+        hoy, series = HOY + timedelta(days=dia + 1), _capas(verdad, dia)
+        for s in series:
+            s.cuadra = False
+        revisa.archiva(lluvia.Lectura(series, [], []), tmp_path, hoy - timedelta(days=1), hoy, [])
+        archivo.se_repiten(tmp_path, hoy, {"sumas_no_cuadran"})
+        ultimos.append((max(archivo.ultimo_dato(tmp_path, hoy).values()) - HOY).days)
+    assert ultimos == [0] * 5 + [6, 7, 8]
+    todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=30))
+    assert todo == {(HOY + timedelta(days=d), CONOCIDOS[k][0]): v for (d, k), v in verdad.items() if -14 <= d <= 8}
+
+
+@pytest.mark.parametrize("viejas", [4, 11])
+def test_con_las_sumas_de_ayer_no_se_reparte_entre_los_dos_aparatos_de_un_sitio(tmp_path, buenas, viejas):
+    """Guardaba de tres a cinco ceros a nombre del aparato equivocado, y las noches buenas no los quitaban."""
+    carpeta = shutil.copytree(buenas[3], tmp_path / "a")
+    ayer, sumas = _hace(3)
+
+    def rompe(prec, suma):
+        prec.update({i: ayer[i] for i in range(1, viejas + 1)})
+        suma.clear()
+        suma.update(sumas)
+    assert {"capas_a_medias", "sumas_no_cuadran"} <= _noche(carpeta, 2, rompe)
+    assert sorted(_valores(carpeta).items() - _valores(buenas[2]).items()) == []
 
 
 def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path):
@@ -321,7 +406,7 @@ def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path):
         assert ultimo == HOY + timedelta(days=dia)
         malas = archivo.capas_corridas(series, tmp_path, ultimo)
         assert malas == ([dia] if dia <= 15 else [])                               # solo la capa que contradice al día malo
-        _sin_capas(series, malas)
+        _quita(series, malas)
         archivo.guarda(tmp_path, series, ultimo)
     todo = archivo.lluvia(tmp_path, HOY - timedelta(days=30), HOY + timedelta(days=30))
     assert {(d - HOY).days for (d, c), v in todo.items() if v != verdad[(d - HOY).days, _fila(c)]} == {1}
@@ -369,6 +454,96 @@ def test_un_codigo_viejo_que_solo_queda_en_sumas_viejas_no_deja_sin_dato_a_los_d
     assert len(limpio) == 2 and _del_sitio(prec, suma, dos) == limpio
 
 
+def _reporta(carpeta: Path) -> dict[str, list[float]]:
+    """Lo guardado de cada aparato que estaba solo en su sitio."""
+    sitios = Counter((a.lat, a.lon) for a in archivo.aparatos(carpeta).values())
+    solos = {k for k, a in archivo.aparatos(carpeta).items() if sitios[a.lat, a.lon] == 1 and a.codigo}
+    salida: dict[str, list[float]] = {}
+    for (_, k), v in _valores(carpeta).items():
+        if k in solos:
+            salida.setdefault(k, []).append(v)
+    return salida
+
+
+def _ocho(carpeta: Path) -> set[str]:
+    """Tres que solo marcaron ceros y cinco repartidos por la lista."""
+    reporta = _reporta(carpeta)
+    return {*list(reporta)[::90][:5], *[k for k, v in reporta.items() if not any(v)][:3]}
+
+
+def _pega(valores: dict[tuple[date, str], float]) -> dict[tuple[date, str], list[float]]:
+    """Los valores de cada aparato con su código nuevo y con el anterior, juntos: un día con dos quedó guardado dos veces."""
+    juntos: dict[tuple[date, str], list[float]] = {}
+    for (d, k), v in valores.items():
+        juntos.setdefault((d, k.removeprefix("Z")), []).append(v)
+    return juntos
+
+
+def test_ocho_que_cambian_de_codigo_para_siempre_no_se_guardan_dos_veces_ni_pierden_un_dia(tmp_path):
+    """Seis noches seguidas con las capas reales. Los que solo marcaron ceros tampoco se quedan sin dueño."""
+    seguida, cambiada = (B.con_satelite(tmp_path / x) for x in "ab")
+    _noche(seguida, 5)
+    _noche(cambiada, 5)
+    otros = _ocho(seguida)
+    rompe = _codigo(lambda c: "#Z" + c.lstrip("#") if c.lstrip("#") in otros else c)
+    for n in (4, 3, 2, 1, 0):
+        _noche(seguida, n)
+        assert _noche(cambiada, n, rompe) == set()
+    assert _distinto(_pega(_valores(cambiada)), {k: [v] for k, v in _valores(seguida).items()}) == []
+    assert len(otros) == 8 and set(archivo.aparatos(cambiada)) - set(archivo.aparatos(seguida)) == {f"Z{k}" for k in otros}
+
+
+def test_un_codigo_en_dos_lugares_no_pisa_al_que_ya_se_conoce(tmp_path, buenas):
+    """Cuatro noches con un pluviómetro que trae el código de otro, a cientos de kilómetros. Cada uno conserva lo suyo."""
+    uno, otro = list(_reporta(buenas[3]))[::200][:2]
+    carpeta = B.con_satelite(tmp_path / "a")
+
+    rompe = _codigo(lambda c: "#" + uno if c.lstrip("#") == otro else c)
+    _noche(carpeta, 4)
+    for n in (3, 2, 1, 0):
+        assert _noche(carpeta, n, rompe) == set()
+    seguida = B.con_satelite(tmp_path / "b")
+    for n in (4, 3, 2, 1, 0):
+        _noche(seguida, n)
+    assert _distinto(_valores(carpeta), _valores(seguida)) == _distinto(_red(carpeta), _red(seguida)) == []
+
+
+def test_el_codigo_de_uno_que_se_reconocio_por_su_lugar_no_entra_en_otra_parte(tmp_path):
+    carpeta = _con_registro(tmp_path)
+    series = [("" if c == "1000" else c, lat, lon) for c, lat, lon in CONOCIDOS] + [("1000", -3, -75)]
+    for n in range(5):
+        salen, _ = _reconoce(carpeta, [_serie(*c) for c in series], n)
+        assert salen["1000"] == 15 and len(salen) == 100 + (n >= 2)      # el otro espera, y entra sin ese código
+
+
+def test_uno_que_se_muda_con_su_codigo_no_pierde_dias_ni_los_repite(tmp_path):
+    """Se va a dos kilómetros. Tres noches espera, y a la tercera entra con los días que faltaban."""
+    seguida, mudada = (B.con_satelite(tmp_path / x) for x in "ab")
+    _noche(seguida, 5)
+    _noche(mudada, 5)
+    otros = _ocho(seguida)
+
+    def rompe(prec, suma):
+        sitios = {(a.lat, a.lon) for k, a in archivo.aparatos(seguida).items() if k in otros}
+        for r in itertools.chain(*prec.values(), *suma.values()):
+            if lluvia._sitio(r) in sitios:
+                r["geometry"]["coordinates"][1] += 0.02
+    for n in (4, 3, 2, 1, 0):
+        _noche(seguida, n)
+        assert _noche(mudada, n, rompe) == set()
+    assert _distinto(_valores(mudada), _valores(seguida)) == []
+    lugar = {k: (a.lat, archivo.aparatos(mudada)[k].lat) for k, a in archivo.aparatos(seguida).items()}
+    assert {k for k, (antes, ahora) in lugar.items() if antes != ahora} == otros
+
+
+@pytest.mark.parametrize("falta, entra", [(True, False), (False, True)])
+def test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera(tmp_path, falta, entra):
+    """Pueden haberlo mudado y cambiado de código a la vez. Si el de siempre también vino, es otro y entra."""
+    carpeta = _con_registro(tmp_path)
+    salen, _ = _reconoce(carpeta, [_serie(*c) for c in CONOCIDOS[falta:]] + [_serie("nuevo", -10.01, -75.0)])
+    assert ("nuevo" in salen) == entra
+
+
 def test_a_las_dos_semanas_se_olvida_la_noche_en_que_se_vio(tmp_path):
     carpeta, serie = _con_registro(tmp_path), [_serie(*c) for c in CONOCIDOS[1:]]
     for n in (0, 1, 17):
@@ -410,6 +585,13 @@ def test_los_que_dejaron_de_reportar_hace_semanas_no_hacen_sospechar_de_los_nuev
 def test_dos_series_sin_codigo_donde_solo_se_conoce_un_aparato_no_se_eligen(tmp_path):
     archivo.guarda(tmp_path, [_serie("a", -10, -75), _serie("c", -11, -75)], HOY - timedelta(days=1))
     salen, dichos = _reconoce(tmp_path, [_serie("", -10.0002, -75), _serie("", -10.0003, -75), _serie("c", -11, -75)])
+    assert salen == {"c": 15} and [x.split(":")[0] for x in dichos.avisos] == ["sin_dueno"]
+
+
+def test_dos_series_sin_codigo_a_los_dos_lados_de_un_aparato_no_se_eligen(tmp_path):
+    """Cada una está a 100 metros del que se conoce y a 200 de la otra: las dos podrían ser él."""
+    archivo.guarda(tmp_path, [_serie("a", -10, -75), _serie("c", -11, -75)], HOY - timedelta(days=1))
+    salen, dichos = _reconoce(tmp_path, [_serie("", -10.0009, -75), _serie("", -9.9991, -75), _serie("c", -11, -75)])
     assert salen == {"c": 15} and [x.split(":")[0] for x in dichos.avisos] == ["sin_dueno"]
 
 

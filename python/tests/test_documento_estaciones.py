@@ -174,6 +174,7 @@ def test_cuantas_noches_malas_se_simularon_y_cuanto_se_guarda_en_cada_una(texto)
     assert f"Se simularon {len(CASOS)} noches malas:" in texto and f"En las {len(CASOS)}, tras una noche mala y una buena" in texto
     assert (f"En {len(guardan)} se sigue a cada aparato por su lugar, y la misma noche se guardan de {min(guardan)} a {max(guardan)} de los "
             f"{NUEVOS} valores nuevos. En las otras {len(CASOS) - len(guardan)} no se guarda ninguno y la corrida falla") in texto
+    assert f"0 de {NUEVOS} valores nuevos en vez de {min(guardan)} a {max(guardan)}." in texto and f"{len(CASOS)} noches malas)." in texto
 
 
 def test_dos_dias_con_la_gemela_mojada_son_comunes(texto, corrida):
@@ -287,6 +288,23 @@ def test_los_rojos_que_dejaron_de_valer(texto, ficha):
         rojo = ficha[nombre]["rojo"]
         assert usa.startswith(f"{rios._medida(rojo['valor'], ficha[nombre]['unidad']).split()[0]} (" if rojo else "Ninguno"), fila
         assert not rojo or viejo.split()[0] in [rios._medida(o["valor"], "").split()[0] for o in rojo["otros"]], fila
+
+
+def _de_la_ana_con_otro_del_senamhi() -> dict[str, tuple[float, float]]:
+    """Las estaciones que se comparan con el rojo de la ANA aunque el SENAMHI publicó uno: (el de la ANA, el del SENAMHI)."""
+    rojos = {e["nombre"]: e["rojo"] for e in rios.lee()[0].values() if e["rojo"] and e["rojo"]["emisor"] == "ANA"}
+    return {n: (r["valor"], o["valor"]) for n, r in rojos.items() for o in r["otros"] if o["emisor"] == "SENAMHI"}
+
+
+def test_si_se_usa_el_de_la_ana_y_el_senamhi_publico_uno_se_dice_por_que(texto):
+    """El SENAMHI va primero. Donde no, el documento lo explica: en la tabla de los que ya no valen, o aparte con los tres números."""
+    tabla = texto.split("| Estación | Ya no vale |")[1].split("\n\n")[0]
+    aparte = texto.split("**En tres se usa el de la ANA aunque")[1].split("\n\n")[0]
+    faltan = {n: v for n, v in _de_la_ana_con_otro_del_senamhi().items() if f"| {n} |" not in tabla}
+    assert len(faltan) == 3
+    for nombre, (ana, senamhi) in faltan.items():
+        assert senamhi < ana, f"{nombre}: «uno más bajo»"
+        assert [x for x in (nombre, _coma(ana), _coma(senamhi)) if x not in aparte] == [], nombre
 
 
 def test_cuantos_casos_y_cuantos_rojos_distintos(texto):

@@ -94,6 +94,7 @@ def revisa_estacion(e: dict[str, Any]) -> None:
     if e["rojo"] is not None:
         _revisa_rojo(e["rojo"], quien)
     if e.get("dicho"):
+        _sin_no(e["dicho"]["cuando"], quien)
         _exige(date.fromisoformat(e["dicho"]["fecha"]) and e["dicho"]["valor"] > 0 and e["dicho"]["quien"] in EMISOR and _enlace(e["dicho"]["fuente"]), quien,
                "lo que dijo la autoridad necesita fecha, valor, quién y fuente")
     _revisa_no_sirve(e, quien)
@@ -106,6 +107,7 @@ def revisa_estacion(e: dict[str, Any]) -> None:
 def _revisa_no_sirve(e: dict[str, Any], quien: str) -> None:
     r = e.get("noSirve")
     if r:
+        _sin_no(r["motivo"], quien)
         _exige(e["rojo"] is None and r["valor"] > 0 and r["emisor"] in EMISOR and bool(r["motivo"]) and _enlace(r["fuente"]), quien,
                "un rojo que no se usa lleva valor, emisor, motivo y fuente, y solo cabe si no hay otro")
 
@@ -113,6 +115,7 @@ def _revisa_no_sirve(e: dict[str, Any], quien: str) -> None:
 def _revisa_rojo(rojo: dict[str, Any], quien: str) -> None:
     _exige(rojo["emisor"] in EMISOR, quien, "el rojo con que se compara tiene que ser de la autoridad; los demás van en «otros»")
     for r in (rojo, *rojo["otros"]):
+        _sin_no(r["citado"], quien)
         _exige(r["valor"] > 0 and _enlace(r["fuente"]), quien, "el rojo necesita valor y fuente")
         _exige(r["emisor"] in EMISOR or r["emisor"] is None and bool(r["citado"]), quien, f"no se sabe quién publica el rojo: {r['emisor']!r}")
         _exige(bool(r["citado"]) or (urlsplit(r["fuente"]).hostname or "").endswith(".gob.pe"), quien,
@@ -131,7 +134,7 @@ def revisa_caso(c: dict[str, Any], estaciones: dict[str, dict[str, Any]]) -> Non
     _exige(c["valor"] > 0 and _enlace(c["fuenteValor"]), quien, "el caudal o nivel necesita valor y fuente")
     _exige(c["desborde"] in DESBORDE and c["confianza"] in CONFIANZA, quien, "desborde o confianza fuera de lista")
     _exige(c["salida"] in SALIDA, quien, f"salida fuera de lista: {c['salida']!r}")
-    for texto in (c["nota"], c["lugar"]):
+    for texto in (c["nota"], c["lugar"], c.get("otroRio")):
         _sin_no(texto, quien)
     _exige(all(map(_enlace, c.get("otras", []))), quien, "una de las otras fuentes no es un enlace")
     _revisa_color(c.get("declarado"), quien)

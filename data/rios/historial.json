@@ -546,7 +546,7 @@
    "placebo": {
     "n": 5,
     "percentil": 0.46,
-    "p": 0.599
+    "p": 0.6185
    },
    "explica": false
   },
@@ -619,8 +619,8 @@
    "aniosConDato": 30,
    "placebo": {
     "n": 12,
-    "percentil": 0.76,
-    "p": 0.0005
+    "percentil": 0.77,
+    "p": 0.0003
    },
    "explica": true,
    "crecidas": 262,

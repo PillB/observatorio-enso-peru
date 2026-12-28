@@ -59,9 +59,11 @@ cosas, y el lector las resuelve sin adivinar:
 - **Solo duran 15 días.** Por eso se archivan.
 
 **Quién es cada aparato lo dice un registro propio** (`aparatos.csv`), no lo que llegó esa noche. A uno conocido se le
-reconoce por su código y su lugar; si llega sin código, por ser el único de ese lugar. Uno nuevo en un lugar nuevo entra
-enseguida. Otro código en un lugar conocido, o un código conocido en otro lugar, espera tres noches. Si pasa con muchos a la
-vez, no entra ninguno: cambió la fuente, no los aparatos.
+reconoce por su código y su lugar; si llega sin código, o con uno que traen dos series, por ser el único de ese lugar. Uno
+nuevo en un lugar nuevo entra enseguida. Esperan tres noches un código nuevo en un lugar conocido, uno nuevo a menos de 2 km
+de un aparato que esa noche falta, y uno conocido que aparece en otro lugar. Al entrar trae solo los días que no estaban
+guardados en su lugar, así ninguno se cuenta dos veces. Si pasa con muchos a la vez, no entra ninguno: cambió la fuente, no
+los aparatos.
 
 ### Los cortes
 
@@ -149,12 +151,13 @@ Dos reglas publicadas, con los mismos tramos y fallas que la primera tabla:
 
 La de De Vos es para estaciones de aficionados: usa intervalos de 5 minutos y cinco vecinas a menos de 10 km. Aquí se pasó a
 días y a 50 km, así que su resultado habla de esta adaptación, no de la original. Aun así pide tres vecinas a menos de 50 km,
-que buena parte del Perú no tiene. La de GSDR-QC también cambia en tres cosas: usa 7 vecinas y no las 10 más cercanas, llama
-mojado a un día de 1 mm y no a cualquiera con lluvia, y acepta 12 de los 15 días en vez de pedir los 15.
+que buena parte del Perú no tiene. La de GSDR-QC también es una adaptación, y su resultado habla de ella. Cambia, entre otras
+cosas, en cuatro: usa 7 vecinas y no las 10 más cercanas, no les pide tres años en común ni que se parezcan, llama mojado a
+un día de 1 mm y no a cualquiera con lluvia, y acepta 12 de los 15 días en vez de pedir los 15.
 
-Otras rutas se midieron una vez, al elegir, y su código no se guardó: sus cifras no se pueden rehacer y no se dan. Una
-cadena de Markov oculta y unos árboles potenciados no ganaron nada a la suma y son más difíciles de explicar. La lluvia del
-satélite GOES-19 pesa ocho veces más que la de CMORPH2 y no se vio que ayudara más.
+Otras rutas se probaron una vez, al elegir, y su código no se guardó, así que no se dice cuánto acertaron. Una cadena de Markov
+oculta y unos árboles potenciados se dejaron porque son más difíciles de explicar. La lluvia del satélite GOES-19, porque
+bajarla pesa ocho veces más que la de CMORPH2.
 
 ### Si la fuente cambia
 
@@ -163,16 +166,23 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 
 - **Ceros en todo el país.** Las vecinas no lo ven, porque también están en cero, y el error del modelo incluso baja. Lo
   descubre el satélite solo: compara cuántas estaciones registraron lluvia con cuántas haría esperar. En los días claros de
-  Colombia esa razón fue de 0,29 a 1,34 por día y de 0,72 a 0,97 por quincena; en los 14 del Perú, de 0,92 a 1,23 y 1,09. Un
-  día fuera de 0,25 a 2,2 no cuenta (de menos, se mira solo donde el satélite vio lluvia clara), y si la quincena sale de 0,6 a
-  1,4 se avisa. Si llueve en pocos sitios, un día en ceros
-  puede pasar: solo baja las sospechas.
+  Colombia esa razón fue de 0,29 a 1,34 por día y de 0,72 a 0,97 por quincena; en los 14 del Perú, de 0,92 a 1,23 y 1,09. Son
+  los mismos días con que se ajustó el modelo, así que con días nuevos puede variar más. Un día fuera de 0,25 a 2,2 no cuenta
+  (de menos, se mira solo donde el satélite vio lluvia clara), y si la quincena sale de 0,6 a 1,4 se avisa. Si llueve en
+  pocos sitios, un día en ceros puede pasar: solo baja las sospechas.
 - **Códigos o coordenadas cambiados.** Es la falla más cara: la red entera se guardaría otra vez con otro nombre, y cada
-  copia, a 0 km, le daría la razón al aparato trabado. Se simularon 16 noches malas: sin códigos, en minúsculas, cortados,
-  con prefijo o corridos; coordenadas con menos decimales; capas que faltan, media red, otro inventario. En las 16, tras una
-  noche mala y una buena el archivo es el mismo que tras dos buenas. En 11 se sigue a cada aparato por su lugar, y la misma
-  noche se guardan de 410 a 539 de los 539 valores nuevos. En las otras 5 no se guarda ninguno y la corrida falla: como cada
-  día sigue 15 en línea, hay dos semanas para mirar.
+  copia, a 0 km, le daría la razón al aparato trabado. Se simularon 17 noches malas: sin códigos, en minúsculas, cortados,
+  con prefijo o corridos; coordenadas con menos decimales; capas que faltan, media red, otro inventario. En las 17, tras una
+  noche mala y una buena el archivo es el mismo que tras dos buenas. En 13 se sigue a cada aparato por su lugar, y la misma
+  noche se guardan de 284 a 539 de los 539 valores nuevos. En las otras 4 no se guarda ninguno y la corrida falla: como cada
+  día sigue 15 en línea, hay dos semanas para mirar. También se repitieron todas con la noche mala justo cuando un aparato
+  aparecía por primera vez.
+- **Se lee mientras el SENAMHI corre las capas un día.** Unas son de hoy y otras de ayer. El archivo dice cuáles calzan, y las
+  demás esperan. Donde hay dos aparatos, las sumas de otro día no sirven para repartir, y esa noche no se guarda ninguno.
+- **El SENAMHI cambia para siempre su forma de sumar la semana.** Los días dejan de dar la suma y no se guardan. Tras cinco
+  corridas así, en la sexta entran todos los que esperaban: la fuente cambió, y no conviene perderlos.
+- **Una capa desaparece.** Pasó de verdad: el 28 de diciembre de 2026 el servidor contestó que no hallaba el archivo de una de
+  las 16 sumas. La revisión lo anotó con lo que dijo el servidor, y guardó 1.747 valores con las demás.
 - **Otra unidad.** Lo descubre el archivo: ningún día coincide con lo guardado.
 - **Nadie corre la revisión, o avisa y nadie mira.** Un vigilante abre un issue (`.github/scripts/estaciones-vigila.cjs`).
 
@@ -182,10 +192,10 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
 - En la costa seca casi todos quedan en `sin_prueba`. Es la respuesta correcta: no hay con qué juzgarlos.
 - Las 38 estaciones automáticas por hora sin estación diaria a menos de 1 km no se juzgan.
 - No sabe si el sitio es una estación de río sin pluviómetro. Por eso el texto dice lo que marca, no lo que tiene.
-- Si un aparato cambia de código y de lugar a la vez, entra como uno nuevo, y los días que ya tenía quedan con los dos nombres. Pasa
-  lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos (T110).
-- Uno que se muda a más de 110 metros y conserva el código puede perder dos días: mientras el lugar viejo siga en las capas, el
-  código está en dos lugares.
+- Si un aparato cambia a la vez de código y de lugar, a más de 2 km, entra como uno nuevo, y los días que ya tenía quedan con
+  los dos nombres. Pasa lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos
+  (T110).
+- Uno que nadie conocía y llega sin código, o con el de otro, espera hasta traer el suyo, y puede perder los dos días más viejos.
 - En días secos en casi todo el país no hay lluvia con qué ver que la capa 1 es la de ayer. La noche siguiente la corrige, menos en
   los aparatos que ese día no reportaron.
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T93).
@@ -225,7 +235,13 @@ vigila una prueba. También si una nota posterior le atribuye otro número. Pas�
 | Ocoña | 580 (SENAMHI, ene 2024) | El 16 de febrero de 2025 la prensa [le atribuye 950](https://diarioelpueblo.com.pe/2025/02/16/rios-ocona-y-majes-en-alerta-roja-por-incremento-de-caudal/), y ocho días después da 748 en naranja | 950 (SENAMHI, citado por El Pueblo) |
 | San Regis | 123,5 m s.n.m. (SENAMHI, 2014) | En marzo de 2025 puso en naranja 125,32 | Ninguno: solo el color de cada aviso |
 
-En 15 de las 55 estaciones con rojo se hallaron valores distintos. En Tambogrande la diferencia importa. El SENAMHI
+**En tres se usa el de la ANA aunque el SENAMHI publicó uno más bajo**, en 2013 o 2014: Contamana (131,2 m s.n.m.), Nauta
+(122,5) y Requena (128,5). En enero de 2026 el SENAMHI puso en rojo Contamana con 132,62, Nauta con 123,99 y Requena con
+129,25, según un [resumen del 4 de
+febrero](https://cdn.www.gob.pe/uploads/document/file/9423451/7720408-resumen-diario-369-del-04-feb-2026.pdf). Los rojos de
+la ANA son 132,62, 123,99 y 129,22: parece que hoy las dos usan el mismo. Los de antes se muestran al lado.
+
+En 17 de las 55 estaciones con rojo se hallaron valores distintos. En Tambogrande la diferencia importa. El SENAMHI
 publicó 1.200 m³/s el 2 de noviembre de 2026; el 9 de diciembre puso en naranja 1.274 y dijo que [el rojo es
 1.600](https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx).
 La ciudad se inundó el 14 de marzo de 2023 con 1.249. Con 1.200 eso es rojo; con 1.600 es naranja.
@@ -297,14 +313,15 @@ Reglas:
 - **Dos respuestas: sí, y no se sabe.** De las 173 crecidas que la primera lectura dejó sin desborde confirmado, 19 sí lo
   tuvieron. Quedaban tres «no se desbordó», y ninguno se sostuvo al leerlos otra vez. Hay dos declaraciones publicadas, y
   tampoco sirven como «no». La [ANA](https://andina.pe/agencia/noticia-desbordes-el-rio-rimac-ana-asegura-riesgo-disminuyo-tras-trabajos-preventivos-1062547.aspx)
-  dijo en febrero de 2026 que en 2025 el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río,
-  después de limpiarlo.
+  dijo en febrero de 2026 que en 2025 el Rímac soportó más de 128 m³/s sin que pasara nada: es una frase sobre todo el río, sin
+  día ni lugar.
   El [INDECI](https://andina.pe/agencia/noticia-alerta-ica-varias-viviendas-inundadas-deja-incremento-caudal-del-rio-ica-video-971794.aspx)
   dijo que el Ica «todavía» no se había desbordado, con la crecida en curso. Por eso `rios.py` rechaza las formas usuales de
   escribir «no se desbordó» en una nota. Otra forma de decirlo la tiene que ver una persona (T111).
 - **Solo el mismo tramo pone el número:** hasta 50 km en línea recta de la estación, río arriba o río abajo, sin que entre
-  otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda,
-  que se atribuye a otro río, o que el dato es dudoso. También dice si se midió antes o después de que saliera el agua. Sin eso, «no se sabe» se leía como «no consta ninguno».
+  otro río ni salga un canal grande. Lo demás no cuenta, y el texto lo nombra con su motivo: a cuántos kilómetros queda, que
+  se atribuye a otro río, o que el dato es dudoso. También dice si se midió antes o después de que saliera el agua. Sin eso,
+  «no se sabe» se leía como «no consta ninguno».
 - **Solo una medida de la estación.** Si la fuente da el caudal del río sin nombrarla, la confianza baja y se dice. Un número
   redondo que da un alcalde no entra.
 - **Una crecida se cuenta una vez.** Los casos con una semana o menos entre ellos son la misma. El número lo pone el desborde
@@ -354,10 +371,11 @@ falsa alarma.
 - La medida de un caso es la que se publicó, que no siempre es la de la hora en que el agua salió. Lo que se sabe de la hora, del
   día o de la estación va en la nota del caso, y la nota del que pone el número va en el texto.
 - Muchos casos están muy cerca del rojo: 407 contra 400 es un empate. Un caudal no se mide, se calcula desde el nivel. En 500
-  estaciones del Reino Unido, el ancho del intervalo del 95 % de ese cálculo fue de 10 a 397 % del caudal alto, y en más del
-  80 % de ellas, de menos de 40 % ([Coxon y otros, 2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo
-  es de menos de 10 %, el texto lo dice: pasa en 7 estaciones. Ese 10 % es lo mínimo. Las diferencias de La Capilla (14 %) y
-  Tumilaca (15 %) también caben en el error de muchas estaciones.
+  estaciones del Reino Unido, el ancho del intervalo del 95 % de ese cálculo fue de 10 a 397 % según el caudal, y lo peor es
+  con el río bajo. Con caudal alto fue de menos de 40 % en más del 80 % de ellas ([Coxon y otros,
+  2015](https://doi.org/10.1002/2014WR016532)). Si la diferencia con el rojo es de menos de 10 %, el texto lo dice: pasa en 7
+  estaciones. Ese 10 % es lo mínimo. Las diferencias de La Capilla (14 %) y Tumilaca (15 %) también caben en el error de
+  muchas estaciones.
 - Un número por estación dice poco de 100 km de río. La ciudad y las chacras no se inundan con lo mismo, y una compuerta
   abierta o un dique roto cambian todo. El texto dice el lugar, no «el río».
 - Los rojos que solo están en PDF de `www.senamhi.gob.pe` se leyeron con un lector de páginas, dos veces y por separado: ese
@@ -368,6 +386,11 @@ falsa alarma.
   [`rios.csv`](../data/tablero/fen-2026-12-24/tablas/rios.csv): el enlace no abre desde fuera del Perú. Tiene 38 de estas
   estaciones, y en todas su rojo está entre los que se guardan. El de San Regis queda aparte: es menor que el naranja, y
   parece ser de río bajo.
+- En Pucallpa hay dos estaciones. El rojo de 147 m s.n.m. es de [LPO
+  Pucallpa](https://gestion.pe/peru/pucallpa-en-alerta-rio-ucayali-supera-el-umbral-rojo-y-advierten-de-posibles-inundaciones-noticia/).
+  La otra, Pucallpa-COHIDRO, [estaba en naranja con
+  147,58](https://cdn.www.gob.pe/uploads/document/file/9424210/7721015-02feb2026_aviso_hidro331.pdf): su escala parece otra,
+  y sus medidas no se comparan con ese rojo.
 - El detalle de cada aviso hidrológico del SENAMHI trae el rojo vigente. Leerlos daría la tabla que falta (T99).
 - La capa en vivo del SENAMHI no tiene Sánchez Cerro ni Tambogrande, donde vive más gente.
 - Las distancias son aproximadas, con los lugares de OpenStreetMap (ODbL).
@@ -439,8 +462,24 @@ Alternativas: sumar las capas a `data-archive`, y no guardar nada crudo.
 3. Un error del lector que se note después de 90 días ya no se puede corregir. `Trade-off T98:` comparar con lo ya guardado
    descubre un cambio de fecha o de unidad en la fuente, pero no un error del lector, que se repite igual cada noche.
 4. Una corrida mala podría pisar lo bueno. `Fixed:` solo entra un día cuya fecha se confirmó (`test_estaciones_flujo.py` corre
-   los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce
-   (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`). La otra ruta, no guardar la noche si faltan códigos,
-   también deja bien el archivo, pero pierde la noche entera. `Trade-off T110:` un aparato que cambia de verdad tarda tres
-   noches en entrar.
+   los pasos de la rama contra un repositorio de mentira), y solo de un aparato que el registro reconoce (D4).
 5. La rama crece sin límite. `Does not apply:` unos 15 MB al año.
+
+### D4. Un registro propio dice quién es cada aparato
+
+Alternativas: no guardar la noche si faltan códigos, y guardar cada noche tal como llegó para resolver quién es quién recién al
+calcular. La primera deja bien el archivo, pero pierde la noche entera: 0 de 539 valores nuevos en vez de 284 a 539. La segunda
+no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archivo tendría que resolverla otra vez.
+
+1. Una noche sin códigos podría guardar la red dos veces. `Fixed:` a cada aparato se le sigue por su lugar
+   (`test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre`, 17 noches malas).
+2. El registro podría aprender de una noche mala. `Fixed:` si cambian muchos a la vez no entra ninguno, por más noches que pasen
+   (`test_si_cambian_muchos_a_la_vez_no_entra_ninguno_aunque_pasen_las_noches`), y la primera noche no empieza un archivo sin
+   códigos (`test_la_primera_noche_sin_codigos_falla_y_no_empieza_un_archivo_por_nombres`).
+3. Un aparato que cambia de código de verdad podría quedar fuera o repetir días. `Fixed:` entra a la tercera noche, solo con los
+   días que faltaban (`test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_estaban`). `Trade-off T110:` se
+   ve tres días tarde.
+4. Un código repetido por error podría juntar la lluvia de dos aparatos. `Fixed:`
+   `test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos`.
+5. Uno que se muda lejos y cambia de código a la vez no se reconoce. `Trade-off T110:` haría falta una lista del SENAMHI que diga
+   qué código reemplaza a cuál, y no se halló ninguna.

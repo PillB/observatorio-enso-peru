@@ -876,12 +876,9 @@
    "tramo": "mismo",
    "alcance": "vias",
    "confianza": "media",
-   "nota": "Las defensas del río estaban en obra. Río abajo, el alcalde de Santiago de Cao dijo que los daños de 2026 fueron con apenas 100 m³/s; no dijo el día ni dónde se midió.",
+   "nota": "Las defensas del río estaban en obra.",
    "fuenteValor": "https://x.com/COENPeru/status/2023796693972496782",
-   "fuenteDesborde": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-rio-chicama-se-desborda-y-deja-sin-luz-a-50-familias-noticia/",
-   "otras": [
-    "https://www.infobae.com/peru/2026/02/23/el-rio-chicama-supera-el-nivel-rojo-por-lluvias-y-pone-en-alerta-a-10-centros-poblados-de-la-libertad/"
-   ]
+   "fuenteDesborde": "https://diariocorreo.pe/edicion/la-libertad/la-libertad-rio-chicama-se-desborda-y-deja-sin-luz-a-50-familias-noticia/"
   },
   {
    "id": "chicama-salinar-2026-02-23",
@@ -2637,9 +2634,9 @@
    "fuenteDesborde": "https://elpopular.pe/actualidad-y-policiales/2017-03-16-carapongo-esta-bajo-el-agua-por-desborde-del-rio-rimac-video"
   },
   {
-   "id": "rimac-chosica-2017-04-03",
+   "id": "rimac-chosica-2017-04-04",
    "estacion": "47278214",
-   "fecha": "2017-04-03",
+   "fecha": "2017-04-04",
    "valor": 86.32,
    "unidad": "m³/s",
    "declarado": null,
@@ -2650,7 +2647,7 @@
    "tramo": "mismo",
    "alcance": "viviendas",
    "confianza": "baja",
-   "nota": "Es el pico de las 23:00 del 3 de abril. El desborde fue la noche siguiente; a las 09:00 del 4 el río había bajado a 61,11 m³/s. La fuente no nombra la estación.",
+   "nota": "La fuente no da la hora del máximo ni nombra la estación. A las 09:00 del 4 de abril el río ya había bajado a 61,11 m³/s; el desborde empezó cerca de la medianoche siguiente.",
    "fuenteValor": "https://elcomercio.pe/lima/chosica-reportan-desborde-rio-rimac-nana-412667-noticia/",
    "fuenteDesborde": "https://diariocorreo.pe/peru/chosica-reportan-desborde-del-rio-rimac-en-nana-741499/"
   },

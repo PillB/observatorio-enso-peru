@@ -478,8 +478,26 @@ def test_si_el_senamhi_renombra_un_campo_no_sale_documento(tmp_path, campo):
         revisa.corre(B.con_satelite(tmp_path), B.AHORA, B.servidor(_renombra(prec, campo, "otro"), suma), B.sin_red)
 
 
+#: Lo que contestó el SENAMHI el 28-12-2026 por la capa de sumas más reciente. Con las carpetas de su máquina acortadas.
+SIN_ARCHIVO = b"""<?xml version="1.0" ?>
+<ServiceExceptionReport
+   version="1.2.0"
+   xmlns="http://www.opengis.net/ogc">
+   <ServiceException>
+      java.lang.RuntimeException: java.io.FileNotFoundException: /opt/x/data/prec_1_ac07d_all_points.shp (No existe el fichero o el directorio)
+java.io.FileNotFoundException: /opt/x/data/prec_1_ac07d_all_points.shp (No existe el fichero o el directorio)
+</ServiceException></ServiceExceptionReport>"""
+
+
+def test_el_error_del_servidor_se_dice_con_sus_palabras_y_sin_sus_carpetas():
+    dicho = revisa._que_dice(SIN_ARCHIVO)
+    assert dicho.startswith("el servidor dice: java.lang.RuntimeException: java.io.FileNotFoundException: prec_1_ac07d_all_points.shp (No")
+    assert "/opt" not in dicho and "\n" not in dicho
+    assert revisa._que_dice(b"<html>mantenimiento</html>") == "empieza con b'<html>mantenimiento</html>'"
+
+
 @pytest.mark.parametrize("cuerpo, codigo", [(None, "capa_sin_respuesta"), (b"<html>mantenimiento</html>", "capa_ilegible"),
-                                            (b'{"features": []}', "capa_corta"), (b'{"otra": 1}', "capa_ilegible")])
+                                            (b'{"features": []}', "capa_corta"), (b'{"otra": 1}', "capa_ilegible"), (SIN_ARCHIVO, "capa_ilegible")])
 def test_una_capa_que_falla_deja_hueco_y_se_nombra(tmp_path, corrida, cuerpo, codigo):
     carpeta = shutil.copytree(corrida[0], tmp_path / "a")
     nombre = lluvia.CAPA_DIA.format(i=5)

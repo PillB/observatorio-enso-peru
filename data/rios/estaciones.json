@@ -1408,7 +1408,16 @@
     "publicado": "2026-12-24",
     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
     "critico": false,
-    "otros": []
+    "otros": [
+     {
+      "valor": 131.2,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2014-03-28",
+      "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf",
+      "critico": false
+     }
+    ]
    },
    "cauce": null,
    "camels": null,
@@ -1429,7 +1438,16 @@
     "publicado": "2026-12-24",
     "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
     "critico": false,
-    "otros": []
+    "otros": [
+     {
+      "valor": 128.5,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2013-03-12",
+      "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1154.pdf",
+      "critico": false
+     }
+    ]
    },
    "cauce": null,
    "camels": null,

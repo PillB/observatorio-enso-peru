@@ -236,7 +236,7 @@ def prueba(co: Red, pe: Red, m: dict[str, Any]) -> dict[str, Any]:
         **{c: tabla(x, CORTES) for c, x in corridas.items()}, "corteACiegas": corte_a_ciegas(corridas[QUINCENA]),
         "reglasPublicadas": {
             "adaptada de De Vos y otros (2019): días, 50 km y 3 vecinas": tabla(corre(QUINCENA, lambda mm: de_vos(mm, dist)), (3.0, 6.0)),
-            "GSDR-QC, racha seca": tabla(corre(QUINCENA, lambda mm: gsdr(mm, dist)), (1.0,))},
+            "adaptada de GSDR-QC, racha seca": tabla(corre(QUINCENA, lambda mm: gsdr(mm, dist)), (1.0,))},
         "adelante": [adelante(co, p, c) for c in (S_OBSERVACION, S_DUDOSO)], "secos": secos(co, p),
         "redContraSatelite": {"colombia": red_contra_satelite(co, m), "peru": red_contra_satelite(pe, m)},
         "traslado": traslado(co, pe),

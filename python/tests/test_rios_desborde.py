@@ -127,15 +127,30 @@ UN_NO = ("La autoridad dijo que las obras evitaron desbordes.", "No se desbordó
          "Pasó sin causar inundaciones.", "Ningún desborde ese día.", "No hay riesgo.", "Nunca se desbordó.", "Tampoco se salió el río.")
 
 
+#: Cada texto libre que se publica, con esa frase puesta en él.
+DE_UN_CASO = {"nota": lambda t: {"nota": t}, "lugar": lambda t: {"lugar": t},
+              "otro río": lambda t: {"tramo": "otro_rio", "otroRio": t, "km": None, "otras": ["https://a.pe/o"]}}
+DE_UNA_ESTACION = {"cauce": lambda t: {"cauce": {"desde": "2025-06-01", "nota": t, "fuente": "https://a.pe/c"}},
+                   "quién cita el rojo": lambda t: {"rojo": {**ROJO, "citado": t, "otros": []}},
+                   "quién cita otro rojo": lambda t: {"rojo": {**ROJO, "otros": [{**ROJO, "valor": 90, "citado": t}]}},
+                   "cuándo lo dijo": lambda t: {"dicho": {**DICHO, "cuando": t}},
+                   "por qué no sirve": lambda t: {"rojo": None, "noSirve": {**ROJO, "motivo": t}}}
+SI_VALE = "La fuente no da la hora ni el día exacto del desborde. No nombra la estación."
+
+
 @pytest.mark.parametrize("dicho", UN_NO)
 def test_ningun_texto_libre_puede_decir_que_no_se_desbordo(dicho):
-    """La nota, el lugar y el cambio de cauce se publican. «La fuente no da la hora del desborde» sí se puede escribir."""
-    cauce = {"desde": "2025-06-01", "nota": dicho, "fuente": "https://a.pe/c"}
-    for revisa in (lambda: rios.revisa_caso(_caso(120, nota=dicho), {"x": _estacion()}), lambda: rios.revisa_caso(_caso(120, lugar=dicho), {"x": _estacion()}),
-                   lambda: rios.revisa_estacion(_estacion(cauce=cauce))):
+    """«La fuente no da la hora del desborde» sí se puede escribir."""
+    for donde, pone in DE_UN_CASO.items():
+        rios.revisa_caso(_caso(120, **pone(SI_VALE)), {"x": _estacion()})
         with pytest.raises(rios.DatoMalo, match="solo hay «se desbordó» o «no se sabe»"):
-            revisa()
-    rios.revisa_caso(_caso(120, nota="La fuente no da la hora ni el día exacto del desborde. No nombra la estación."), {"x": _estacion()})
+            rios.revisa_caso(_caso(120, **pone(dicho)), {"x": _estacion()})
+            pytest.fail(donde)
+    for donde, pone in DE_UNA_ESTACION.items():
+        rios.revisa_estacion(_estacion(**pone(SI_VALE)))
+        with pytest.raises(rios.DatoMalo, match="solo hay «se desbordó» o «no se sabe»"):
+            rios.revisa_estacion(_estacion(**pone(dicho)))
+            pytest.fail(donde)
 
 
 MALOS = [({"valor": 0}, "valor y fuente"), ({"valor": -5}, "valor y fuente"), ({"fuente": "http://a.pe"}, "valor y fuente"),
@@ -613,6 +628,15 @@ def test_el_placebo_distingue_un_rio_que_manda_de_uno_que_no():
     si, no = bt.placebo(_rio(q, altos)), bt.placebo(_rio(q, al_azar))
     assert si["percentil"] > 0.9 and si["p"] < 0.001 and no["p"] > 0.05
     assert bt.estudia(_rio(q, al_azar))["explica"] is False
+
+
+def test_el_placebo_compara_con_la_misma_fecha_tambien_a_fin_de_mes():
+    """Un río que crece igual todos los 31 de marzo. Contra el 28 de los otros años, un desborde de ese día parecía único."""
+    q = np.full(365 * 30, 10.0)
+    dias = [(date(y, 3, 31) - bt.INICIO).days for y in range(1981, 2011)]
+    q[dias] = 100.0
+    assert bt.placebo(_rio(q, dias[5:11])) == {"n": 6, "percentil": 0.0, "p": 1.0}
+    assert [bt._misma_fecha(date(2004, 2, 29), y) for y in (2008, 2009)] == [date(2008, 2, 29), date(2009, 2, 28)]
 
 
 def test_dos_picos_cercanos_son_una_sola_crecida():

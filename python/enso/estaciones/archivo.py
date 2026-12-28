@@ -83,10 +83,9 @@ def aparatos(carpeta: Path) -> dict[str, Aparato]:
             for f in lee_tabla(carpeta / "aparatos.csv", CAMPOS_APARATO)}
 
 
-def vivos(carpeta: Path, hoy: date) -> dict[str, Aparato]:
-    """Los que tienen algún dato en los últimos 15 días: si uno no sale esta noche en ninguna suma, falta su código."""
-    con_dato = {k for _, k in lluvia(carpeta, hoy - timedelta(days=DIAS), hoy)}
-    return {k: a for k, a in aparatos(carpeta).items() if k in con_dato}
+def ultimo_dato(carpeta: Path, hoy: date, dias: int = DIAS) -> dict[str, date]:
+    """El último día con dato de cada aparato que tiene alguno en los últimos `dias`."""
+    return {k: d for d, k in sorted(lluvia(carpeta, hoy - timedelta(days=dias), hoy))}
 
 
 def lluvia(carpeta: Path, desde: date, hasta: date) -> dict[tuple[date, str], float]:
@@ -119,16 +118,15 @@ def _calzan(cuentas: dict[int, list[int]]) -> set[int]:
 
 
 def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
-    """¿Alguna capa trae el día de al lado, según el archivo o porque es igual a la capa siguiente de esta misma noche?
+    """¿Alguna capa trae el día de al lado, según el archivo?
 
     Con el día anterior solo se compara la capa 1. Un día mal guardado se parece al de al lado todas las noches, y comparar las
     demás hacía rechazar cada vez más capas buenas hasta correr un día el archivo entero.
     """
     dia = timedelta(days=1)
-    esta = {(ultimo - (c - 1) * dia, s.clave): v for s in series for c, v in s.mm.items() if v}
     buenas = _calzan(_concordancia(series, ultimo, guardado))
     otras = {1} & _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
-    return bool(otras - buenas or _calzan(_concordancia(series, ultimo - dia, esta)))
+    return bool(otras - buenas)
 
 
 def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, sumas_mal: bool = False) -> list[int]:
@@ -144,6 +142,19 @@ def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, sumas_ma
     if sumas_mal or _leidas_a_medias(series, ultimo, guardado):
         mal |= {c for s in series for c in s.mm if suya[c][1] < MIN_POR_CAPA}
     return sorted(mal)
+
+
+def capas_repetidas(series: list[Serie]) -> list[int]:
+    """Capas que todavía son de ayer. Si el SENAMHI corre las capas después de leer la 3, la 4 trae el mismo día que la 3.
+
+    Dos días distintos coinciden en el 2 % de los valores con lluvia. Se quitan antes de poner la fecha: con la mitad de las
+    capas corridas, ninguna fecha coincide con el archivo y se perdería la noche.
+    """
+    def igual(i: int) -> bool:
+        pares = [(s.mm.get(i), s.mm.get(i + 1)) for s in series]
+        lluvias = [(a, b) for a, b in pares if a and b]
+        return len(lluvias) >= MIN_POR_CAPA and sum(a == b for a, b in lluvias) >= CONCUERDA * len(lluvias)
+    return list(range(1, 1 + max((i for i in range(1, DIAS) if igual(i)), default=0)))
 
 
 def _utiles(series: list[Serie], guardado: dict[tuple[date, str], float], hoy: date) -> dict[date, float]:
@@ -167,7 +178,7 @@ def fecha_por_archivo(series: list[Serie], carpeta: Path, hoy: date) -> date | N
     if utiles[mejor] >= CONCUERDA:
         return mejor
     if max(d for d, _ in guardado) < hoy - timedelta(days=ARCHIVO_VIEJO):
-        return None                                           # tras tantas noches sin corrida la fecha buena casi no tiene con qué compararse
+        return None                       # tras tantas noches sin corrida, la fecha buena casi no tiene con qué compararse
     raise FechaDudosa(f"ningún corrimiento coincide con el archivo: el mejor es {mejor} con {utiles[mejor]:.0%}")
 
 
@@ -216,11 +227,6 @@ def _por_mes(series: list[Serie], ultimo: date) -> dict[str, dict[tuple[str, str
         d = (ultimo - timedelta(days=capa - 1)).isoformat()
         meses[d[:7]][d, s.clave] = f"{mm:g}"
     return meses
-
-
-def ultimo_dia(carpeta: Path, hoy: date, claves: set[str]) -> str:
-    """El último día guardado de alguno de esos aparatos en un mes, o «»."""
-    return max((d.isoformat() for d, k in lluvia(carpeta, hoy - timedelta(days=2 * DIAS), hoy) if k in claves), default="")
 
 
 def _guarda_mes(p: Path, valores: dict[tuple[str, str], str]) -> tuple[int, int]:
@@ -279,6 +285,15 @@ def se_repiten(carpeta: Path, hoy: date, codigos: set[str]) -> dict[str, int]:
     desde = (hoy - timedelta(days=NOCHES - 1)).isoformat()
     cuenta = Counter(c for noche, avisos in noches.items() if noche >= desde for c in avisos.split())
     return {c: n for c, n in sorted(cuenta.items()) if n >= SE_REPITE}
+
+
+def viene_saliendo(carpeta: Path, hoy: date, codigo: str) -> bool:
+    """¿Salió ese aviso en cada una de las cinco corridas anteriores? Entonces no es una noche leída a medias: cambió la fuente.
+
+    Sin esto, si el SENAMHI cambiara cómo suma la semana, no volvería a entrar ningún día nuevo, y se pierden a los 15.
+    """
+    antes = [f["avisos"].split() for f in lee_tabla(carpeta / "noches.csv", CAMPOS_NOCHE) if f["noche"] < hoy.isoformat()][-NOCHES:]
+    return len(antes) == NOCHES and all(codigo in avisos for avisos in antes)
 
 
 def bitacora(carpeta: Path) -> list[dict[str, str]]:
