@@ -1,96 +1,161 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-28 · El recolector no toca la red de la casa, y ACTUALIZAR comprueba de dónde sale el kit
+## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
-Encargo del propietario: revisar a dónde pide y cómo se actualiza el recolector del Perú. Puertas:
-G0, G1, G1b, G2, G3a, G3b, G6, G7, G8 y G9.
-
-| Paso | Qué se hizo y qué se concluyó | Prueba |
-|---|---|---|
-| R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. Se revisó a dónde puede pedir y cómo se actualiza | Lectura de `peru_collector.py` e `instalar.sh` |
-| R1 | Metas: ningún pedido ni conexión llega a la red local; no se instala un kit que no sea el de un commit de `main`, al que le falte un programa o más viejo que el instalado | Escritas antes; con un cliente sin la protección, el servidor local recibe el pedido |
-| R2 | No cambia ningún dato. Las reglas de direcciones salen de [IANA](https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml) (las que se reparten son 2000::/3) y de [RIPE-690](https://www.ripe.net/publications/docs/ripe-690/) (recomienda dar a una casa de un /56 a un /48, y cada red de adentro es un /64); el riesgo, de [NCC Group](https://www.nccgroup.com/research/state-of-dns-rebinding-in-2023/) | Leídas el 28 de diciembre. Ese día, de los 92 servidores del registro, 87 respondían a la consulta de su nombre y ninguno se rechazó; cuatro páginas dieron lo mismo con la protección y sin ella |
-| R3 | Tres decisiones con sus alternativas, abajo | Las de cada una |
-| R4 | Quince dudas, abajo. Tres rondas de revisiones independientes hallaron faltas; las que cambiaban un resultado tienen prueba, y las otras están en T107 y T108 | Las de cada fila |
-| R5 | `enso/red_publica.py`, `tools/kit_origin.py`, `instalar.sh` e `instalar.ps1` | Las mismas |
-| R6 | El kit armado con este repositorio pasa; uno con un archivo cambiado, de más o de menos, otra versión, otra fecha o sin respuesta de GitHub no se instala | `test_kit_origin.py`, que corre `instalar.sh --actualizar` |
-| R7 | Una instalación anterior no tiene la comprobación: la estrena después de su próximo ACTUALIZAR | Sin prueba: es del orden de los pasos |
-| R8 | Informe en el PR. Sin verificar aquí: ACTUALIZAR en un Mac de verdad | `test_it_writes_what_it_checked_and_nothing_when_it_refuses`, `test_the_probe_of_the_registry_does_not_reach_the_local_network` y el trabajo `install (windows-latest)` |
-
-**Camino de vuelta:** revertir el PR publica un kit sin `kit_origin.py`, que las instalaciones con la comprobación rechazan: en esos equipos
-se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servidor-peru.md`, Mantenimiento).
-
-**Decisiones:**
-
-- Consultar el nombre una vez y conectarse a la dirección que se miró. La primera versión miraba la dirección con la conexión ya abierta:
-  no mandaba el pedido, pero llegaba a abrirla, y el error publicado distinguía un puerto abierto de uno cerrado. Una lista de servidores
-  permitidos cambiaría con el registro, sin reinstalar.
-- Comparar cada archivo con git, contra firmar el kit (habría que guardar una clave) o la atestación de GitHub (pide instalar `gh` en ese equipo).
-- La edad del kit la da GitHub (la fecha de su commit), contra creerle la que trae escrita. La que trae tiene que ser la misma, porque queda
-  en la instalación y con ella se mira el kit siguiente. Tampoco puede ser de un día que no ha llegado: la escribe el equipo de quien hizo el
-  commit. Preguntar a GitHub si el commit instalado está en el historial del nuevo sería más exacto; pide otra respuesta en cada
-  actualización, y no se hizo (T107).
-- La comprobación instalada no conoce un programa agregado al kit después de ella y no diría que falta: lo ya comprobado corre después su
-  propia comprobación. Contra eso, armar el kit en el equipo con `git`, sin .zip que comparar: baja mucho más y no trae el registro armado
-  al publicar.
-
-1. ¿Y si el equipo sale por un proxy de su institución? Se sigue usando; el nombre lo resuelve el proxy, y la URL se mira antes. Fixed:
-   `test_a_local_address_in_the_url_is_refused_also_through_a_proxy`. Lo que ahí no se ve es la T108.
-2. ¿Y si una red usa IPv6 con traducción? Fixed: vale la IPv4 que lleva dentro (`test_what_counts_as_the_internet`).
-3. ¿Y si el nombre contesta otra dirección al conectar? Fixed: no se consulta otra vez (`test_the_connection_goes_to_the_address_that_was_checked`).
-4. ¿Y si el equipo de la casa tiene una dirección de internet, como en IPv6? Fixed:
-   `test_a_public_address_of_this_computer_or_its_network_is_also_local`. La del router y la de un vecino en una IPv4 de internet no se
-   reconocen. Trade-off T108.
-5. ¿Y si la primera dirección de una fuente no contesta? Fixed: se prueba la siguiente (`test_the_next_address_is_tried_when_the_first_does_not_answer`).
-6. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio, y su versión es exacta (T24).
-7. ¿Y si el kit publicado no pasa su propia comprobación? Fixed: se corre también antes de publicarlo.
-8. ¿Y si al kit le falta un programa? Todo lo demás es del repositorio y el recolector no arrancaría. Fixed:
-   `test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update`, y la lista se compara con la que arma el kit. Uno que la instalada no
-   conoce lo exige la comprobación del kit nuevo (`test_update_installs_nothing_that_it_could_not_check`).
-9. ¿Y si ofrecen un kit viejo, que también es del repositorio, o uno bueno con la fecha de 2099, que dejaría a ese equipo sin
-   actualizaciones? Fixed: `test_an_older_kit_does_not_replace_a_newer_one` y `test_the_date_that_a_kit_says_is_the_one_github_gives`.
-   Lo mismo si trae una dirección del sitio con una letra que no cabe en una cabecera: `test_the_address_of_the_site_that_a_kit_brings_can_go_in_a_header`.
-10. ¿Y si ACTUALIZAR se corre desde otra carpeta? Fixed: se compara con la instalación, no con la carpeta del programa
-    (`test_update_installs_nothing_that_it_could_not_check`).
-11. ¿Y si la comprobación cambia y los equipos ya instalados rechazan el kit nuevo? Fixed: el flujo prueba el kit nuevo con el programa del
-    publicado y avisa; si no lo pudo bajar, también lo dice (`test_a_kit_that_could_not_be_downloaded_is_not_nothing_to_compare`).
-12. ¿Y quien puede escribir en `main`? Trade-off T107.
-13. ¿Y si un programa del kit es el de git con otros finales de línea o una marca de más? No arranca, o corta la dirección del kit siguiente. Fixed:
-    `test_only_the_line_endings_of_each_system_are_accepted`.
-14. ¿Y si el error publicado dice que un nombre existe en la red de la casa? Diría, por ejemplo, de qué marca es el router. Fixed para los
-    nombres que solo existen ahí, con el mismo error y sin lo que tardó (`test_the_answer_does_not_say_which_names_the_local_network_knows`),
-    y para una redirección a uno de ellos (`test_a_redirect_of_the_router_does_not_publish_its_name`). Los que también existen en internet:
-    Trade-off T108.
-15. ¿Y si alguien cambia el .zip publicado, cuyo programa corre en la CI? Fixed: corre el que git tiene en su commit, y solo si está en
-    `main`. La primera versión usaba las reglas del commit nuevo: un cambio de reglas parecía un kit adulterado y detenía la publicación
-    (`test_the_published_kit_is_checked_and_its_program_never_runs`).
-16. ¿Y si otro programa del equipo mira los argumentos de `curl` y ve el token? Fixed: va por la entrada
-    (`test_the_token_is_not_in_the_list_of_processes`).
-
-## 2026-12-28 · Corridas: versiones exactas de lo que se instala, y cómo avisar de una falla de seguridad
+Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | El PR #282 fijó las acciones, pero no lo que ellas y `pip` instalan. En la publicación del 28 de diciembre (corrida 52207076531) el registro dice `npm i wrangler@4`: el último del día, en el paso que tiene el token de Cloudflare. `requirements.txt` aceptaba cualquier httpx por debajo del 1 | `test_the_tool_that_publishes_the_site_has_a_version` y `test_every_python_package_has_an_exact_version`, que fallan con los archivos anteriores |
-| R1 | Que lo que corre al publicar sea lo que probó el PR. Sin cambiar qué se publica ni cómo. Puertas: G1, G2, G3b, G6, G7 y G9. Roles: ARC, SEC y QRE | Las mismas |
-| R2 | El registro de las dos últimas publicaciones: Wrangler 4.177.0. Los paquetes que pide van con versión exacta en npm; los que piden esos, no todos (`sharp` y `youch` aceptan rangos) | Sin prueba: lectura del registro |
-| R3 | 1: instalar Wrangler con un `package-lock.json` propio, que fija también el contenido, y cambiar la orden de despliegue; ninguna prueba despliega, y un error ahí deja el sitio sin publicar. 2: `pip` con `--require-hashes`; el recolector instala en tres sistemas, y cada subida reescribe todos los hashes. Elegida, 3: la versión exacta, en el mismo paso de siempre (T24) | Sin prueba: decisión |
-| R4 | Cinco objeciones, abajo | Las pruebas que nombran |
-| R5 | `requirements*.txt`, una línea en `observatory.yml`, `browser-checks.sh`, `SECURITY.md` | `test_ci_gate.py` |
-| R6 | Los cuatro archivos se resolvieron para Linux, macOS y Windows, con Python 3.12 y 3.14, y `requirements.txt` también con 3.11: nada queda sin fijar. En Mac y Windows, `requirements-tablero.txt` no: solo lo usan las corridas | Sin prueba: informe |
-| R7 | `requirements-dengue.txt` no nombraba `et_xmlfile`, que trae openpyxl, y la prueba no lo ve si openpyxl no está instalado; sí en la corrida que lo instala. Lo mismo con los cinco que trae scikit-learn. Y ocho líneas de los flujos instalaban un paquete suelto con su versión, pero lo que él trae sin ella: tres, en trabajos con el token o la clave del correo | `test_what_a_package_brings_has_an_exact_version_too` y `test_what_a_workflow_installs_has_a_version` |
-| R8 | La primera publicación después de fusionar se mira a mano | Sin prueba: informe |
+| R0 | «Otros 5 temas: ninguno en aviso» salía con cinco temas sin dato o con uno que estaba en rojo y calló: lo contrario de «lo que deja de llegar no mejora nada». `paraSala` cortaba zonas y medidas antes de dibujar, así que nadie podía decir de cuántas eran | «lo que quedó fuera de la sala no pasa por tranquilo…», «en la sala, «Lo que viene» dice de cuántas…» |
+| R1 | Meta: en el televisor, todo recorte dice su total, y la pantalla vuelve a girar sin que nadie la toque | Las de abajo |
+| R2 | El navegador da la pantalla completa solo tras un toque: al recargar se vuelve a la sala, pero en ventana | «un televisor que se recarga vuelve a la sala y gira…» |
+| R3 | Recorte: que `sala.js` mande listas cortas más su total (dos cifras que pueden separarse) o que mande cuántas caben y corte quien dibuja (elegida) | |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `sala.js`, `pantalla2.js` (`CABEN`) y la regla de `tablero.css` que escondía «1 vencido» y la clave de los dos porcentajes de lluvia | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
+| R6 | Quince mutaciones; todas hacen fallar una prueba | `tablero-vivo.test.mjs` |
+| R7 | Con el almacenamiento bloqueado, la sala funciona sin recuerdo | La misma del televisor que se recarga |
+| R8 | Visto en Chromium a 1920 × 1080 con todos los niveles y la pausa puesta: nada se corta | Sin prueba: es un informe |
 
 ### Decision red team
 
-1. Una versión fija con una falla conocida se queda. Trade-off T24; las alertas de Dependabot las enciende quien administra.
-2. Un paquete nuevo entra sin versión, o lo trae otro. Fixed: `test_what_a_package_brings_has_an_exact_version_too`.
-3. La imagen del navegador trae otra versión de Playwright que la fijada, y `pip` rechaza las dos juntas. Fixed: `browser-checks.sh` instala la de la imagen después, en otra orden.
-4. El recolector del Perú no puede instalar una versión en su sistema. Fixed: resueltas para macOS y Windows. Gap: si aun así falla, los programas nuevos ya están copiados y los paquetes no; el instalador lo dice y hay que repetirlo.
-5. Alguien describe una falla en un issue público. Fixed: `SECURITY.md` pide avisar en privado y da la vía si el botón no está. Gap: el botón lo enciende quien administra.
+**Soltar la pausa y cerrar la ventana de detalle a los 15 minutos sin uso.** Alternativas: solo avisar (de noche no hay quien lea
+el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
+
+1. En una reunión larga la pantalla cambia sola. Trade-off T140; la cabecera lo avisa con su plazo.
+2. El movimiento de la propia rotación cuenta como uso. Fixed: solo cuenta el mouse que cambia de lugar, «los controles se guardan a los 4 segundos…».
+3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
+4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
+5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
+
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
+
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
+
+## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
+
+Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Tres causas detrás de casi todo. La vista se reemplazaba sin mirar si había algo escrito ni si la nueva había llegado (C7, C8, C12, C22). Un 409 se leía siempre como «otra persona» (C6). Y lo que la persona dejó a medio hacer se descartaba en silencio: en la consola de lugares eso grababa los lugares equivocados con su nombre (C4) | Los recorridos de abajo: 27 de 31 y 14 de 15 fallan con el código anterior; los que pasan cuidan lo que ya andaba |
+| R1 | Meta: nada escrito se borra sin preguntar, ningún envío propio aparece como ajeno, y nada se guarda con lo que la persona no eligió | Los mismos |
+| R2 | El servidor ya reconoce un envío repetido (misma revisión siguiente, cuenta, valores y hora): bastaba con no cambiar la hora. HTML: `beforeunload` solo mientras hace falta, porque impide guardar la página para volver rápido | `tablero_envio.test.mjs` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `tablero-guardia.js` (lo escrito y «Atrás»), `tablero-envio.js` (reenvío, choques y valores raros), `lugares.js` y `comun.js` (consola de lugares y las otras dos). En el servidor, solo el título de las columnas de hora del CSV | |
+| R6 | 67 mutaciones: ocho sobrevivieron, siete recibieron su prueba y la otra es equivalente (la misma fecha con otra hora del día) | `tablero_recorridos.test.mjs`, `geo_recorridos.test.mjs`, `geo_lugares.test.mjs` |
+| R7 | Un reloj adelantado hasta 5 minutos: el servidor guarda su hora y el reenvío ya no es idéntico; se reconoce por cuenta, valores y cercanía. Una lista que llega después de «Salir» se dibujaba en la página ya vacía: ya no | «con el reloj del equipo adelantado, también…», «una lista que llega después de salir…» |
+| R8 | Lo que solo ve un navegador (anchos a 320 y 390 px, foco, axe) está escrito en `test_tablero_carga.py` y `test_geo_console.py` y corre en GitHub | Sin prueba: es un informe |
+
+### Decision red team
+
+**Reconocer el envío propio en la consola, sin tocar el servidor.** Alternativas: una clave de idempotencia por envío (cambia
+el contrato y la base) o que el servidor acepte cualquier fila igual a la vigente (renovaría la hora de un dato que otra
+persona confirmó).
+
+1. Otra cuenta guardó justo lo mismo. Fixed: sigue siendo un choque, y dice «Las dos dicen lo mismo»: «con los mismos valores guardados por otra cuenta…».
+2. La misma cuenta en dos equipos. Trade-off T111.
+3. La persona corrige antes de reenviar. Fixed: se recuerda lo enviado sin respuesta y la corrección va encima, «si se corrige antes de reenviar…».
+4. El reenvío lleva una hora vieja. Trade-off T110.
+5. En un lote, otra persona cambia una fila entre los dos envíos. Fixed: se pregunta solo por esa y las demás no se guardan dos veces.
+
+**«Llenar las N que vencieron» con el mismo formulario.** Alternativas: partir de los valores de ayer (un «Guardar» sin leer
+renueva todo, que es lo que evita el límite de tres) o solo la confirmación (no sirve el día en que casi todas cambian).
+
+1. Una agencia cerrada pasa a «Abierta» sin que nadie la vea. Fixed: la que estaba distinto de la mayoría empieza sin marcar, con su último valor al lado.
+2. La mayoría estaba cerrada, o hay empate, y se elige «Abierta» para todas. Fixed: antes de guardar nombra las que cambian, «La última vez decía «Cerrada» y ahora «Abierta»».
+3. Con doscientas, la excepción no se encuentra. Fixed: búsqueda dentro de la lista, que no cuenta como escribir en el formulario.
+4. Una sola marca revisa doscientas filas. Trade-off T112.
+5. Una inspección no se repite de una sede a otra. Fixed: no se ofrece llenarlas juntas.
+
+**Al guardar con un lugar elegido y sin agregar, sumarlo y preguntar por el que queda.** Alternativas: reemplazar los de antes
+(borra uno correcto) o rechazar siempre (un paso más para quien tiene la lista vacía).
+
+1. El lugar elegido precisa el que había. Fixed: lo reemplaza y guarda.
+2. El departamento quedó en la lista tras buscar el distrito por nombre. Fixed: no reemplaza al distrito.
+3. El nombre es de varios lugares. Fixed: salen como botones; no se elige por la persona.
+4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
+5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
+
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
+
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 
 Se halló al comparar el sitio con la lista y los mapas del SENAMHI, después de publicar los avisos que faltaban.
@@ -365,6 +430,10 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+| R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
+| R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
+| R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
 ### Decision red team
 

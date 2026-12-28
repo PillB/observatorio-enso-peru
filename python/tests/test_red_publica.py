@@ -163,7 +163,7 @@ def test_the_next_address_is_tried_when_the_first_does_not_answer(outside, monke
 @pytest.mark.parametrize("address,own,reached", [
     ("190.40.1.2", "190.40.1.2", False), ("190.40.1.3", "190.40.1.2", True),
     ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:fe00::1", "2800:200:1:2::50", False),
-    ("2800:200:2:2::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True),
+    ("2800:200:2:2::1", "2800:200:1:2::50", True), ("2800:200:0:2::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True),
     ("64:ff9b::be28:102", "190.40.1.2", False), ("2002:be28:102::1", "190.40.1.2", False), ("2002:be28:103::1", "190.40.1.2", True)])
 def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside, monkeypatch, address, own, reached):
     """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma si comparten los primeros 48 bits, aunque

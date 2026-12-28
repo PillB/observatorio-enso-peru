@@ -1,7 +1,7 @@
 // ¿Le toca enviar a esta corrida de tablero.yml?
 //
-// GitHub atrasa u omite muchas corridas programadas: el 24 de diciembre de 2026, de las seis primeras de cada hora llegó
-// una. Por eso el flujo pide cuatro turnos por hora, y el que llega cuando el tablero recibió un documento hace menos de
+// GitHub atrasa u omite muchas corridas programadas: del 25 al 28 de diciembre de 2026, con cuatro turnos pedidos por hora,
+// llegó una cada 6 horas. El reloj de n8n pide otra cada hora. La que llega cuando el tablero recibió un documento hace menos de
 // MIN_HORAS termina aquí, sin leer ninguna fuente. Ante la duda (la API no responde, nunca llegó un documento), toca.
 //
 // Las pruebas (python/tests/js/tablero-turno.test.mjs) le pasan un `fetch` de mentira.
@@ -13,7 +13,7 @@ const { salud } = require('./tablero-vigila.cjs');
 const MIN_HORAS = 0.75;
 
 function toca(evento, s) {
-  return evento !== 'schedule' || typeof s.horas !== 'number' || s.horas >= MIN_HORAS;
+  return evento === 'workflow_dispatch' || typeof s.horas !== 'number' || s.horas >= MIN_HORAS;
 }
 
 async function run({ context, core, fetch = globalThis.fetch, env = process.env }) {

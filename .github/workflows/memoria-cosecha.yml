@@ -48,6 +48,8 @@ concurrency:
 
 jobs:
   cosecha:
+    # En un push solo mide si el mensaje del commit lleva «[medir]»: unir main traía este archivo y lanzaba los seis sondeos.
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[medir]')
     runs-on: ubuntu-latest
     # El máximo de Actions es 360: la descarga para a los 300 (o antes, si termina) y deja tiempo para construir,
     # abrir el PR y guardar la caché.
