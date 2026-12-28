@@ -2,6 +2,7 @@
 // «Cómo amaneció», su detalle entero y de cuándo es cada fuente. Dice lo mismo que las pantallas porque usa sus mismas piezas;
 // lo que puede mostrar lo decide el servidor (functions/_lib/tablero-publico.js), que solo entrega fuentes públicas.
 import { html } from '../../lib/dom.js';
+import { HORAS_SIN_ROBOT } from '../afuera.js';
 import { cortesDeAgua } from '../cortes.js';
 import { geografia } from '../cortes-geo.js';
 import { afuera } from '../modelo1.js';
@@ -27,12 +28,13 @@ const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
 
 /** El documento trae el estado de cuando se armó: si el robot se detiene, una fuente vence y ahí sigue «ok». Se mira otra vez con la hora de
- * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. */
-function estadoDe(f, ahora) {
+ * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. Su plazo es de 400 días, el de los
+ * hechos; por eso ninguna está al día si el documento entero es viejo. */
+function estadoDe(f, ahora, generadoEn) {
   const desde = f.datosHasta ?? f.leidoEn;
   if (f.estado !== 'ok') return ESTADO[f.estado];
   if (!desde) return ['sin_dato', 'Sin fecha'];
-  return ESTADO[horasDesde(desde, ahora) <= f.maxAtrasoHoras ? 'ok' : 'atrasado'];
+  return ESTADO[horasDesde(desde, ahora) <= f.maxAtrasoHoras && horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'ok' : 'atrasado'];
 }
 
 function deCuando(f, ahora) {
@@ -40,7 +42,7 @@ function deCuando(f, ahora) {
   return f.leidoEn ? html`Leído: ${hora(f.leidoEn, ahora)}` : 'Sin fecha';
 }
 
-const fuente = (ahora) => (f) => html`<li>${chip(...estadoDe(f, ahora))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
+const fuente = (ahora, generadoEn) => (f) => html`<li>${chip(...estadoDe(f, ahora, generadoEn))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
@@ -52,7 +54,7 @@ export function pagina(id, doc, ahora, vista = {}) {
     <h2 class="te-dice">${chip(f.chip, f.palabra)} ${f.texto}</h2>${f.propio ? html`<p class="tb-nota">El color es criterio del tablero, no un nivel oficial.</p>` : ''}
     <p class="tb-nota">${nota}</p>
     <div class="te-detalle">${detalleDimension(f, ahora, vista)}</div>
-    <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora))}</ul></section>`;
+    <section class="te-fuentes" aria-labelledby="te-h-fuentes"><h3 id="te-h-fuentes">De cuándo son los datos</h3><ul>${suyas.map(fuente(ahora, doc.generadoEn))}</ul></section>`;
 }
 
 async function pide() {
