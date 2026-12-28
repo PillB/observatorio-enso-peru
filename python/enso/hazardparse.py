@@ -179,6 +179,9 @@ _DHN_AV_ID_RE = re.compile(r"pdf-aviso-especial/(\d+)")
 _DHN_AV_VALID_RE = re.compile(r"del (\d{1,2})(?: de (\w+))?(?: del? (\d{4}))? al (\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
 _DHN_AV_ISSUED_RE = re.compile(r"Callao,?\s*(\d{1,2}) de (\w+)(?: del?)? (\d{4})", re.I)
 _DHN_AV_LITORAL_RE = re.compile(r"Litoral (Norte|Centro|Sur)\b[^:]*:(?P<txt>[^\n]*)", re.I)
+#: Una parte de un tramo, en su propia línea bajo el rótulo: «b) Litoral Centro (…):», «? Al sur de Salaverry hasta Callao: …».
+#: Sin leerla, 87 de los 429 avisos de oleaje guardados (33 de los 49 de 2026) no decían que el centro tenía oleaje.
+_DHN_AV_PARTE_RE = re.compile(r"\W*(?:o\s+)?(?:Arribo\s+)?Al sur de\b", re.I)
 _DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
                              r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
 #: Fórmula con que empieza cada aviso; se quita para que el resumen vaya al grano.
@@ -211,13 +214,24 @@ def _dhn_aviso_when(im, vm) -> Optional[datetime]:
     return when
 
 
-def _dhn_oleaje(lines: list[str]) -> tuple[str, list[str]]:
-    """Qué dice un aviso de oleaje (el nivel más alto y en qué tramos del litoral) y los departamentos que toca."""
+def _dhn_levels(lines: list[str]) -> dict[str, int]:
+    """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``)."""
     level: dict[str, int] = {}
-    for lm in _DHN_AV_LITORAL_RE.finditer("\n".join(lines)):
-        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(lm.group("txt"))]
+    tramo = ""
+    for line in lines:
+        lm = _DHN_AV_LITORAL_RE.search(line)
+        if lm:
+            tramo = lm.group(1).lower()
+        elif not _DHN_AV_PARTE_RE.match(line):
+            tramo = ""
+        found = [_SWELL.index(x.lower()) for x in _SWELL_RE.findall(lm.group("txt") if lm else line)] if tramo else []
         if found:
-            level[lm.group(1).lower()] = max(found)
+            level[tramo] = max(found + [level.get(tramo, 0)])
+    return level
+
+
+def _dhn_oleaje(level: dict[str, int]) -> tuple[str, list[str]]:
+    """Qué dice un aviso de oleaje (el nivel más alto y en qué tramos del litoral) y los departamentos que toca."""
     if not level:
         return "", []
     top = max(level.values())
@@ -283,7 +297,7 @@ def _dhn_aviso_item(chunk: str, base_url: str, meta: tuple, lines: list[str]) ->
     num, kind, valid, when = meta
     body_txt = " ".join(lines)
     period = f"válido {valid.split(' ', 1)[1]}" if valid.lower().startswith("válido ") else valid.lower()
-    what, geo = _dhn_oleaje(lines) if kind == "oleaje" else (_dhn_viento(body_txt), [])
+    what, geo = _dhn_oleaje(_dhn_levels(lines)) if kind == "oleaje" else (_dhn_viento(body_txt), [])
     title = f"DHN · aviso especial de {kind} N° {num}" + (f": {what}" if what else "") + (f" ({period})" if period else "")
     summary = _DHN_AV_LEAD_RE.sub("", " ".join(x for x in lines if not re.match(r"^(?:[a-d]\.|Atentamente|DIRECCI|dihidronav)", x)))
     aid = _DHN_AV_ID_RE.search(chunk)
