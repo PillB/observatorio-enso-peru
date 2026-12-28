@@ -204,3 +204,15 @@ test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad 
   assert.equal(primero('2027-01-05T05:00:00Z', SIN_LEER), 'Avisos oficiales');
   assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
 });
+
+test('combustible y medicinas van en su tema, y un rojo del tablero dice que no es un aviso', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const pone = (id, dimension, mas) => externo.indicadores.push({ ...base, id, dimension, nombre: id, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: null, unidad: 'emergencias', nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(-1), ...mas });
+  pone('combustible:PE', 'transporte'); pone('medicinas:PE', 'salud', { unidad: 'notas' });
+  pone('emergencia-suministro:1', 'transporte', { nombre: 'Suministro de gas natural en emergencia', valor: null, ambito: { nivel: 'departamento', codigo: '23', nombre: 'Tacna' } });
+  externo.generadoEn = iso(-1);
+  const filas = reune(vista({ externo, interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
+  assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Combustible y gas', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
+  assert.deepEqual([de('tema-combustible').clase, de('tema-combustible').chip[0]], ['riesgo', 'r3']);
+  assert.match(de('tema-combustible').origen, /criterio del tablero, no aviso/);
+});
