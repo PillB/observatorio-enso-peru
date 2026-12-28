@@ -67,6 +67,17 @@ Cortar y contar en una sola función:
 5. El PDF o el RSS pueden dar identificadores contradictorios. Fixed: no se cruzan ni se atribuye el PDF a la nota, `test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined`. Gap: se desconoce cuál documento corresponde hasta obtener nueva evidencia; no se inventa el número.
 6. La misma presunción existe en los avisos meteorológicos que solo dan número de boletín; la lógica de tabla y mapas tiene reglas propias. Gap: fuera de este cambio hidrológico; no modificar sin verificar fuentes y pruebas de dicha familia.
 
+## 2026-12-28 · Una prueba contaba de menos los avisos por zonas y detuvo la publicación
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | La corrida 52306283514 se detuvo en `test_resumen_says_the_alerts_of_the_last_place_and_agrees_with_mi_zona`: el Resumen y Mi zona contaban 25 avisos y la cuenta aparte de la prueba, 24 | El registro de la corrida |
+| R1 | Meta: la prueba aplica la misma regla que Mi zona. Puertas G0, G1 y G2 | La de R5 |
+| R2, R3 | No aplican: no cambia ningún dato ni se elige entre opciones | Sin prueba |
+| R4 | ¿Y si el error era del sitio? No: Mi zona cuenta también los distritos de los mapas por zonas (`touches`, desde el 18-12-2026), y la prueba solo los lugares del texto. Que esa sea la diferencia de hoy se dedujo del código: los datos de la corrida no se guardaron | Sin prueba: es lectura |
+| R5 | La cuenta de la prueba mira también `detail.zones` | `test_a_warning_by_zones_touches_the_departments_of_its_maps` |
+| R6 a R8 | Solo cambian pruebas; el sitio queda igual. Informe en el PR | La siguiente publicación |
+
 ## 2026-12-26 · CI de la consola de lugares: búsqueda con un histórico grande (PR 287)
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

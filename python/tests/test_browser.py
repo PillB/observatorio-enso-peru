@@ -2265,14 +2265,29 @@ def _alerts_and_last(root):
     return alerts, (max(dated) if dated else None)
 
 
+def _codes(a):
+    """Los códigos de lugar de un aviso: los de su texto y los distritos de sus mapas por zonas (``detail.zones``)."""
+    zones = (a.get("detail") or {}).get("zones") or []
+    return [p["code"] for p in (a.get("geo") or {}).get("places", []) if p.get("code")] + [
+        c for z in zones for codes in (z.get("levels") or {}).values() for c in codes]
+
+
 def _touches(a, code):
-    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él."""
-    return any(p.get("code") and (p["code"].startswith(code) or code.startswith(p["code"])) for p in (a.get("geo") or {}).get("places", []))
+    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él. Mi zona
+    además deja fuera los días de un mapa que ya pasaron, así que puede contar menos avisos que esta, nunca más."""
+    return any(c.startswith(code) or code.startswith(c) for c in _codes(a))
+
+
+def test_a_warning_by_zones_touches_the_departments_of_its_maps():
+    """El texto nombra Cusco y el mapa también pinta un distrito de Puno: Mi zona lo lista en los dos. Esta cuenta lo
+    olvidaba y detuvo la publicación del 28 de diciembre de 2026."""
+    alert = {"geo": {"places": [{"code": "08"}]}, "detail": {"zones": [{"levels": {"3": ["210101"]}}]}}
+    assert [c for c in ("08", "21", "2101", "15") if _touches(alert, c)] == ["08", "21", "2101"]
 
 
 def _busiest_department(alerts):
     """El departamento con más avisos de la publicación, por la regla escrita aparte en esta prueba."""
-    deps = {p["code"][:2] for a in alerts for p in (a.get("geo") or {}).get("places", []) if p.get("code")}
+    deps = {c[:2] for a in alerts for c in _codes(a)}
     return max(sorted(deps), key=lambda c: sum(_touches(a, c) for a in alerts))
 
 
