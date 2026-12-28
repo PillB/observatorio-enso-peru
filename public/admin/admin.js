@@ -3,6 +3,8 @@
 // correcciones en la API (../api/geo/), que solo existe en el sitio de Cloudflare.
 // Todo el texto se inserta con textContent: los títulos vienen de medios externos.
 
+import { salida } from './salida.js';
+
 const API = new URL('../api/geo/', location.href);
 const DATA = new URL('../data/geo/', location.href);
 const PAGE = 50;
@@ -12,7 +14,7 @@ const LEVEL = { departamento: 'departamento', provincia: 'provincia', distrito: 
 const ACTION = { set: 'corregida', confirm: 'confirmada', none: 'sin lugar / nacional', foreign: 'no es del Perú', clear: 'corrección deshecha' };
 
 const $ = (id) => document.getElementById(id);
-const state = { me: null, items: [], gaz: null, latest: new Map(), tab: 'review', shown: PAGE, q: '', dep: '' };
+const state = { me: null, items: [], gaz: null, latest: new Map(), tab: 'review', q: '', dep: '' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -30,9 +32,9 @@ function say(msg) {
   $('status').textContent = msg || '';
 }
 
-async function api(path, { method = 'GET', body } = {}) {
+async function api(path, { method = 'GET', body, signal } = {}) {
   const r = await fetch(new URL(path, API), {
-    method, credentials: 'same-origin', cache: 'no-store',
+    method, signal, credentials: 'same-origin', cache: 'no-store',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -206,11 +208,28 @@ function itemCard(it) {
   return li;
 }
 
-function render() {
+/** Al corregir, la tarjeta sigue en pantalla para poder deshacer, aunque ya no esté pendiente.
+ * Para paginar cuentan solo las notas de esta vista que todavía no tienen tarjeta. */
+function updatePage(limit) {
   const all = visible();
+  const list = $('list');
+  const displayed = new Set(Array.from(list.children, (li) => li.dataset.id));
+  const missing = all.filter((it) => !displayed.has(it.id));
+  const next = missing.slice(0, limit);
+  if (next.length) list.append(...next.map(itemCard));
+  const shown = all.length - missing.length + next.length;
+  $('list-info').textContent = all.length ? `${shown} de ${all.length} notas` : 'No hay notas en esta vista.';
+  $('more').hidden = shown === all.length;
+}
+
+function updateCounts() {
   $('count-review').textContent = `(${state.items.filter(toReview).length})`;
   $('count-all').textContent = `(${state.items.length})`;
   $('count-done').textContent = `(${state.items.filter((it) => latestFix(it)).length})`;
+}
+
+function render() {
+  updateCounts();
   const audit = state.tab === 'audit';
   $('list').hidden = audit;
   $('filters').hidden = audit;
@@ -221,9 +240,8 @@ function render() {
     loadAudit();
     return;
   }
-  $('list-info').textContent = all.length ? `${Math.min(all.length, state.shown)} de ${all.length} notas` : 'No hay notas en esta vista.';
-  $('list').replaceChildren(...all.slice(0, state.shown).map(itemCard));
-  $('more').hidden = all.length <= state.shown;
+  $('list').replaceChildren();
+  updatePage(PAGE);
 }
 
 // --- Acciones ------------------------------------------------------------------------
@@ -231,6 +249,12 @@ function render() {
 function snapshot(it) {
   const g = it.geo || {};
   return { places: (g.places || []).map((p) => ({ code: p.code, method: p.method, confidence: p.confidence })), scope: g.scope || null, country: g.country || null };
+}
+
+function refreshCard(it, li) {
+  li.replaceWith(itemCard(it));
+  updateCounts();
+  if (state.tab !== 'audit') updatePage(0);
 }
 
 async function save(it, change, li) {
@@ -242,9 +266,7 @@ async function save(it, change, li) {
     const res = await postOnceMore(() => api('corrections', { method: 'POST', body }));
     state.latest.set(it.id, { ...res, item: it.id });
     say(`Guardado: «${it.title.slice(0, 60)}» ${ACTION[res.action]}.`);
-    li.replaceWith(itemCard(it));
-    $('count-review').textContent = `(${state.items.filter(toReview).length})`;
-    $('count-done').textContent = `(${state.items.filter((x) => latestFix(x)).length})`;
+    refreshCard(it, li);
   } catch (e) {
     if (e.status === 401) return showLogin('Su sesión venció. Vuelva a ingresar.');
     say(e.message);
@@ -256,7 +278,7 @@ async function save(it, change, li) {
         if (cur) state.latest.set(it.id, cur);
         else if (e.data && 'current' in e.data) state.latest.delete(it.id);
         else await loadLatest();
-        li.replaceWith(itemCard(it));
+        refreshCard(it, li);
         return null;
       } catch { /* abajo */ }
     }
@@ -350,7 +372,7 @@ async function loadLatest() {
 
 /** Lo que veía la persona anterior no pasa a la siguiente que ingrese en esta pestaña (pestaña, filtros, registro). */
 function resetView() {
-  Object.assign(state, { tab: 'review', shown: PAGE, q: '', dep: '', latest: new Map() });
+  Object.assign(state, { tab: 'review', q: '', dep: '', latest: new Map() });
   $('q').value = '';
   $('dep-filter').value = '';
   $('list').replaceChildren();
@@ -393,7 +415,10 @@ async function start() {
   return null;
 }
 
+const salir = salida({ sesion: 'lugares', pide: (signal) => api('logout', { method: 'POST', body: {}, signal }), tapa: (m) => { showLogin(m); return $('login-error'); } });
+
 async function boot() {
+  if (salir.pendiente()) return salir.sale();
   try {
     state.me = await api('me');
   } catch (e) {
@@ -411,6 +436,7 @@ $('login-form').addEventListener('submit', async (ev) => {
   $('login-error').textContent = '';
   try {
     state.me = await api('login', { method: 'POST', body: { username: $('username').value, password: $('password').value } });
+    salir.entro();
     $('password').value = '';
     await start();
   } catch (e) {
@@ -420,16 +446,10 @@ $('login-form').addEventListener('submit', async (ev) => {
   }
 });
 
-$('logout').addEventListener('click', async () => {
-  try {
-    await api('logout', { method: 'POST', body: {} });
-  } catch { /* igual se sale */ }
-  showLogin('Sesión cerrada.');
-});
+$('logout').addEventListener('click', salir.sale);
 
 document.querySelectorAll('.gc-tabs [role=tab]').forEach((b) => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
-  state.shown = PAGE;
   document.querySelectorAll('.gc-tabs [role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
   render();
 }));
@@ -439,18 +459,13 @@ $('q').addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(() => {
     state.q = $('q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    state.shown = PAGE;
     render();
   }, 150);
 });
 $('dep-filter').addEventListener('change', () => {
   state.dep = $('dep-filter').value;
-  state.shown = PAGE;
   render();
 });
-$('more').addEventListener('click', () => {
-  state.shown += PAGE;
-  render();
-});
+$('more').addEventListener('click', () => updatePage(PAGE));
 
 boot();
