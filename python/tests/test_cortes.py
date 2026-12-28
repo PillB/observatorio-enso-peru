@@ -22,7 +22,7 @@ JS = REPO / "public/assets/js"
 DE_TEXTO = re.compile(r"""
     (code|codigo|ubigeo|area|[cu]) (\)?\[:|\??\.slice\(0,\ ) [24] \D
   | (start|end|period|observed|\w+[aA]t|published|latest|since|from|until|fecha|iso|'9999'|[dst]) \)? (\[:|\??\.slice\(0,\ ) (1|4|7|10|13|16|19) \D""", re.X)
-LARGO = r"([A-Za-z_][\w.]*(?:\[\w+\])?(?:\s*-\s*\d+)?|\d+)"
+LARGO = r"([A-Za-z_][\w.]*(?:\[\w+\])?(?:\s*[-+*]\s*\d+)?|\d+(?:\s*[-+*]\s*\d+)?)"
 CORTE_JS = re.compile(rf"[\w\])}}']+\s*\??\.\s*slice\(\s*0\s*,\s*{LARGO}\s*\)")
 CORTE_PY = re.compile(rf"[\w\])}}\"']+\[\s*:\s*{LARGO}\s*\]")
 
@@ -99,7 +99,7 @@ def test_el_texto_que_cuenta_los_que_faltan_sigue_en_el_archivo(nombre, corte, d
 
 @pytest.mark.parametrize("texto, patron, halla", [
     ("rows.slice(0, 14)", CORTE_JS, ["14"]), ("[...m].sort().slice(0, TOP).map(f)", CORTE_JS, ["TOP"]), ("x.slice(0, T.shown)", CORTE_JS, ["T.shown"]),
-    ("s.places?.slice(0, 5)", CORTE_JS, ["5"]), ("rows\n    .slice(0, 5)", CORTE_JS, ["5"]), ("x.slice(0, TOPE - 1)", CORTE_JS, ["TOPE - 1"]),
+    ("s.places?.slice(0, 5)", CORTE_JS, ["5"]), ("rows\n    .slice(0, 5)", CORTE_JS, ["5"]), ("x.slice(0, TOPE - 1)", CORTE_JS, ["TOPE - 1"]), ("x.slice(0, 3 * 4)", CORTE_JS, ["3 * 4"]),
     ("x.slice(1, 3)", CORTE_JS, []), ("x.slice(0, -1)", CORTE_JS, []), ('s["places"][:6]', CORTE_PY, ["6"]), ("x[1:6]", CORTE_PY, [])])
 def test_el_buscador_ve_los_cortes_y_no_otra_cosa(texto, patron, halla):
     assert [m.group(1) for m in patron.finditer(texto)] == halla
