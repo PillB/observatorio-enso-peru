@@ -827,6 +827,66 @@ def test_las_que_guardo_la_version_anterior_se_anotan_y_no_se_piden_otra_vez(tmp
 
 
 @pytest.fixture
+def con_muchas_de_antes(tmp_path, monkeypatch):
+    """Lo que se vio el 28 de diciembre al cambiar de versión: miles de imágenes sin anotar, y leer cada una tarda 3 segundos. Aquí, 12 horas de los
+    tres radares hasta una hora antes de ahora."""
+    s, pone = Senamhi(), rs.radar_archivo.Archivo.pone
+    cada_minuto = [AHORA - timedelta(hours=1, minutes=m) for m in range(720)]
+    viejas = {clave: [h for h in cada_minuto if s.existe(clave, h)] for clave in rs.RADARES}
+    assert all(len(horas) > 100 for horas in viejas.values())
+    for clave, horas in viejas.items():
+        mentira.deja(tmp_path, clave, horas)
+
+    def despacio(self, *con):
+        s.ahora += timedelta(seconds=3)
+        return pone(self, *con)
+    monkeypatch.setattr(rs.radar_archivo.Archivo, "pone", despacio)
+    return s, {f"{clave}_{h:%Y%m%d-%H%M}" for clave, horas in viejas.items() for h in horas}
+
+
+def _nombres(pedidos: list[str]) -> set[str]:
+    """«PIU_20261225-0400» de cada imagen que se bajó."""
+    return {f"{u.split(rs.RUTA_IMAGEN)[1][:3]}_{u.rsplit('/', 1)[-1].split('_')[1]}" for u in pedidos if u.startswith("https") and u.endswith(".png")}
+
+
+def test_las_nuevas_no_esperan_a_que_se_lean_las_miles_que_ya_estaban(tmp_path, con_muchas_de_antes):
+    s, viejas = con_muchas_de_antes
+    s.vuelta(tmp_path)
+    primera = _nombres(s.pedidos)
+    assert min(max(guardadas(tmp_path, clave)) for clave in rs.RADARES) >= AHORA - timedelta(minutes=30), "seco, una por media hora"
+    assert (s.ahora - AHORA).total_seconds() < rs.CADA_S, "una vuelta no pisa a la siguiente"
+    assert "leyendo lo que ya estaba guardado, faltan" in " ".join(rs.informe(tmp_path, s.ahora)[0])
+    despues = _nombres(s.pasan(tmp_path, 1))
+    assert not rs.equipo.lee_estado(tmp_path)["avisos"], "en una hora terminó de leer"
+    assert primera and not (primera | despues) & viejas, "ninguna que ya estuviera en la carpeta"
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert list(a.sueltas_sin_anotar()) == [] and a.cuantas() >= len(viejas)
+    a.cierra()
+
+
+def test_una_guardada_que_no_se_deja_leer_no_frena_a_las_demas(tmp_path):
+    (tmp_path / "imagenes/LIM/2026-12-25/0402.png").mkdir(parents=True)
+    Senamhi().vuelta(tmp_path)
+    assert guardadas(tmp_path, "PIU")[-1] == guardadas(tmp_path, "ICA")[-1] == AHORA.replace(minute=0)
+    assert rs.equipo.lee_estado(tmp_path)["fallas"], "y se dice"
+
+
+def test_mientras_lee_lo_guardado_no_recupera_y_lo_que_falta_leer_cuenta_para_el_tope(tmp_path, con_muchas_de_antes, monkeypatch):
+    s, _ = con_muchas_de_antes
+    s.vuelta(tmp_path)
+    assert rs.equipo.lee_estado(tmp_path)["recuperadas"] == 0
+    sin_leer = tmp_path / "otra"
+    mentira.deja(sin_leer, "PIU", cada_5(s.ahora - timedelta(hours=10), 9))
+    pesan = sum(p.stat().st_size for p in sin_leer.rglob("*.png"))
+    for tope in ("TOPE_RECUPERA", "TOPE_LLUVIA", "TOPE_DIA"):
+        monkeypatch.setattr(rs, tope, pesan)
+    monkeypatch.setattr(rs, "MAXIMO_IMAGEN", 1)
+    monkeypatch.setattr(rs, "REVISA_S", 10)
+    s.vuelta(sin_leer)
+    assert not s.pedidos and any("que es el tope" in a for a in rs.equipo.lee_estado(sin_leer)["avisos"])
+
+
+@pytest.fixture
 def con_disco(tmp_path, monkeypatch):
     """Tres días andando con un disco elegido que no estaba conectado: (la carpeta, el SENAMHI, conecta el disco, lo avisado)."""
     dichos, raiz, volumen, s = [], tmp_path / "radar", tmp_path / "DISCO", Senamhi(guarda=0, solo="PIU")

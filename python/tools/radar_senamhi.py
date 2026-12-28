@@ -58,6 +58,7 @@ PARTES = ("enso/__init__.py", "enso/disco.py", "tools/__init__.py", "tools/equip
 PAUSA_S = 1.5  # entre un pedido y el siguiente
 POR_VUELTA = 12  # imágenes nuevas, y otros tantos pedidos para recuperar las viejas: sin ráfagas
 DURA_S = 200  # una vuelta no empieza nada más pasado esto, y la siguiente es a los 300
+REVISA_S = 90  # de esos, los que puede llevarse leer lo que ya estaba en la carpeta antes de pedir: a 3 segundos por imagen, 2200 fueron dos horas y media sin una nueva
 INTENTOS = 3  # veces que el SENAMHI tiene que decir que no tiene una imagen que él mismo lista
 MAXIMO_LISTA, MAXIMO_IMAGEN = 2_000_000, 5_000_000
 #: En 24 horas. Recuperar lo viejo se detiene primero, después las de lluvia, y al final queda una por media hora.
@@ -249,6 +250,7 @@ class Vuelta:
         self.rastros: list[str] = []
         self.nuevas = self.recuperadas = 0
         self.completo = False  # si ya no falta ninguna de las viejas
+        self.leido, self.sin_anotar = False, 0  # si ya se leyó todo lo guardado, y cuántas imágenes sueltas faltan
         self.respondio = False
         self.moldes: dict[str, str] = dict(estado.get("moldes") or {})
         self.vivos = plan.VIVOS if estado.get("vivo") else ()
@@ -262,8 +264,8 @@ class Vuelta:
     def ahora(self) -> datetime:
         return datetime.fromtimestamp(self.reloj(), timezone.utc)
 
-    def queda(self) -> bool:
-        return self.reloj() - self.empezo < DURA_S
+    def queda(self, hasta: int = DURA_S) -> bool:
+        return self.reloj() - self.empezo < hasta
 
     def cabe(self, tope: int) -> bool:
         """Contando la que se va a pedir, que puede ser tan grande como se acepta."""
@@ -343,7 +345,17 @@ class Vuelta:
             clave = plan.mas_nueva(faltan)
             if clave is None or not self.cabe(TOPE_DIA) or not self.queda():
                 break
-            self.nuevas += self.baja(clave, faltan[clave], listas[clave][faltan[clave]], True)
+            if not self.de_la_carpeta(clave, faltan[clave]):
+                self.nuevas += self.baja(clave, faltan[clave], listas[clave][faltan[clave]], True)
+
+    def de_la_carpeta(self, clave: str, hora: datetime) -> bool:
+        """Si ya estaba guardada y solo faltaba anotarla: no se pide otra vez."""
+        p = self.archivo.png(clave, hora)
+        if not p.exists():
+            return False
+        self.visto[clave].no.add(hora)
+        self.paso(_anota_suelta, self, clave, hora, p)
+        return True
 
     # --- una imagen
 
@@ -464,7 +476,8 @@ class Vuelta:
         if self.pedidos and not self.respondio:
             return  # el servidor no contesta: no se le pide nada más
         self.mira_retencion()
-        self.recupera()
+        if self.leido:  # una vieja que falta en el índice puede estar en la carpeta, suelta o en un paquete
+            self.recupera()
 
     def recuerda(self) -> dict:
         """Lo que la vuelta siguiente necesita saber de esta."""
@@ -521,22 +534,40 @@ def _anota_suelta(vuelta: Vuelta, clave: str, hora: datetime, p: Path) -> None:
     vuelta.guarda(clave, hora, cuerpo, bajada)
 
 
-def _anota_sueltas(vuelta: Vuelta) -> None:
+def _anota_sueltas(vuelta: Vuelta, hasta: int) -> None:
+    """Las que no alcanza a leer cuentan igual en lo bajado hoy: el tope del día no espera a que estén anotadas."""
+    quedan = []
     for clave, hora, p in vuelta.archivo.sueltas_sin_anotar():
-        if not vuelta.queda():
-            break
-        if clave in RADARES:
+        if clave in RADARES and vuelta.queda(hasta):
             vuelta.paso(_anota_suelta, vuelta, clave, hora, p)
-    vuelta.gastado = vuelta.archivo.llegado(vuelta.ahora())
+        elif clave in RADARES:
+            quedan.append(p.stat())
+    ahora = vuelta.ahora()
+    vuelta.sin_anotar = len(quedan)
+    vuelta.gastado = vuelta.archivo.llegado(ahora) + sum(x.st_size for x in quedan if x.st_mtime > (ahora - timedelta(days=1)).timestamp())
+
+
+def _lee_lo_guardado(vuelta: Vuelta, hasta: int) -> None:
+    """Lo que está en la carpeta y no en el índice, que no hay que bajar otra vez."""
+    vuelta.paso(vuelta.archivo.rehace, lambda: vuelta.queda(hasta))
+    vuelta.paso(_anota_sueltas, vuelta, hasta)
+    vuelta.leido = vuelta.queda(hasta)
 
 
 def revisa(vuelta: Vuelta, raiz: Path) -> None:
-    """Antes de pedir: lo que un corte dejó a medias, y lo que está en la carpeta y no en el índice, que no hay que bajar otra vez."""
+    """Antes de pedir: lo que un corte dejó a medias, y lo guardado que falta anotar, sin que eso deje a la vuelta sin tiempo para las nuevas."""
     for carpeta in ("imagenes", "paquetes"):
         vuelta.paso(disco.barre, raiz / carpeta)
-    vuelta.paso(vuelta.archivo.rehace, vuelta.queda)
+    _lee_lo_guardado(vuelta, REVISA_S)
     vuelta.paso(vuelta.archivo.relee, vuelta.ahora())
-    vuelta.paso(_anota_sueltas, vuelta)
+
+
+def _termina_de_leer(vuelta: Vuelta) -> None:
+    """Con el tiempo que dejaron los pedidos."""
+    if not vuelta.leido:
+        _lee_lo_guardado(vuelta, DURA_S)
+    if not vuelta.leido:
+        vuelta.avisos.append(f"leyendo lo que ya estaba guardado, faltan {vuelta.sin_anotar} imágenes: sigue en la próxima vuelta, y hasta entonces no recupera las viejas")
 
 
 def _empaca(vuelta: Vuelta) -> int:
@@ -574,6 +605,7 @@ def _hace_todo(vuelta: Vuelta, raiz: Path, estado: dict, ahora: datetime) -> dic
     if not falta and not en_pausa(estado, ahora):
         estado = {**(vuelta.paso(_pide_todo, vuelta, estado, ahora) or estado), **vuelta.recuerda()}
         equipo.guarda_estado(raiz, estado)  # ya: si algo se corta después, el «no» del servidor tiene que quedar
+    _termina_de_leer(vuelta)
     hecho = ordena(vuelta, estado)
     estado = vuelta.paso(_avisa, vuelta, estado, hecho, ahora) or estado
     return {**estado, "nuevas": vuelta.nuevas, "recuperadas": vuelta.recuperadas, "completo": vuelta.completo, "pedidos": vuelta.pedidos, **hecho,
