@@ -16,7 +16,7 @@ const { quitado } = await import(new URL('paneles.js', JS));
 const { pantalla1 } = await import(new URL('pantalla1.js', JS));
 const { pantalla2 } = await import(new URL('pantalla2.js', JS));
 const { personal } = await import(new URL('personalizar.js', JS));
-const { diasTabla, lluvia, medidas, modelos, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { corridaDe, diasTabla, lluvia, medidas, modelos, senales, zonas } = await import(new URL('modelo2.js', JS));
 
 const ejemplo = (n) => JSON.parse(readFileSync(new URL(`../../../docs/tablero/contrato/ejemplos/${n}.json`, import.meta.url), 'utf8'));
 const AHORA = Date.parse('2027-01-04T12:10:00Z'); // lunes 4, 07:10 en Lima
@@ -652,6 +652,52 @@ test('todo peligro con nivel que «Riesgo» abierta nombra en alguna zona, plega
     }
   }
   assert.ok(vistos > 1000, `solo ${vistos}`);
+});
+
+test('abierta, «Riesgo» dice bajo la tabla qué modelo no llegó entero: en la fila de una zona sin nivel se leería como que no hay peligro', () => {
+  const abierta = { amanecio: [], viene: [['zonas']], plegadas: [], holgada: false, pliega: true };
+  const pie = (estado, rango, ...mas) => {
+    const p = conModelos([pronostico('movimiento_masa', '20', 'Piura', rango), ...mas], [{ fuente: 'senamhi-movimiento_masa', corrida: '2027-01-04T05:00:00Z', estado }]);
+    return texto(/<p class="tb-pie">([^]*?)<\/p>/.exec(String(pantalla2({ ...viene({ ...DOCS, prospectiva: p }), disposicion: abierta }, AHORA)))?.[1] || '').trim();
+  };
+  const rios = pronostico('inundacion_fluvial', '16', 'Loreto', 0);
+  assert.deepEqual([pie('ok', 0, rios), pie('error', 0, rios), pie('error', 3, rios)], ['', 'Deslizamientos: faltan días del modelo', 'Deslizamientos: faltan días del modelo'], 'también si otra zona sí tiene nivel');
+  assert.equal(pie('atrasado', 0, rios), 'Deslizamientos: modelo atrasado, del 4 ene', 'una corrida de ayer trae un día menos');
+  const helada = [pronostico('helada_fuerte', '21', 'Puno', 0), rios], falla = [{ fuente: 'senamhi-helada_fuerte', corrida: '2027-01-04T05:00:00Z', estado: 'error' }];
+  const deHelada = (estado) => modelos(conModelos(helada, [{ ...falla[0], estado }]), AHORA).find((m) => m.titulo === 'Helada fuerte')?.falta;
+  assert.deepEqual(['error', 'atrasado', 'ok'].map(deHelada), ['faltan días del modelo', 'modelo atrasado, del 4 ene', undefined], 'uno que la página no conoce tampoco calla');
+  assert.equal(modelos(conModelos(helada), AHORA).length, 2, 'uno que llegó entero y sin nivel no ocupa renglón');
+  const lluvia = pronostico('lluvia', '20', 'Piura', 0, { fuente: 'ecmwf-ens', nivel: null });
+  assert.equal(modelos(conModelos([rios, lluvia], [{ fuente: 'ecmwf-ens', corrida: '2027-01-04T05:00:00Z', estado: 'error' }]), AHORA).length, 2, 'la lluvia no trae niveles y tiene su propia sección');
+  assert.equal(pie('error', 0), 'Ríos: no llegó un pronóstico vigente; Deslizamientos: faltan días del modelo');
+  const enOtras = (...codigos) => codigos.map((x) => pronostico('inundacion_fluvial', x, `Zona ${x}`, 1));
+  assert.equal(pie('error', 0, ...enOtras('16', '24')), 'Deslizamientos: faltan días del modelo', 'con las tres zonas a la vista no hay más que ver');
+  assert.equal(pie('error', 0, ...enOtras('16', '24', '06')), 'Deslizamientos: faltan días del modelo. Ver las 4 zonas');
+  const sola = (p) => texto(/<p class="tb-vacio">Sin zonas([^]*?)<\/p>/.exec(String(pantalla2({ ...viene({ ...DOCS, prospectiva: p }), disposicion: abierta }, AHORA)))[1]);
+  for (const p of [null, conModelos([])]) assert.equal(sola(p), 'con proyección. Ríos y deslizamientos: no llegó un pronóstico vigente.', 'sin ninguna zona, el motivo va en la misma frase');
+  const agravantes = [{ tema: 'agua', titulo: 'Agua', i: { nombre: 'Embalse', valor: null, datosHasta: '2027-01-04T05:00:00Z' } }];
+  assert.match(String(pantalla2({ ...viene({ ...DOCS, prospectiva: null }), agravantes, disposicion: abierta }, AHORA)), /Agravantes: ya venían de antes/, 'sin proyección siguen los agravantes');
+});
+
+test('si el robot se detiene, una corrida que llegó a su hora deja de estarlo aunque el documento diga que sí', () => {
+  const corridas = [{ fuente: 'senamhi-movimiento_masa', corrida: '2027-01-02T05:00:00Z', estado: 'ok' }, { fuente: 'senamhi-inundacion_fluvial', corrida: '2027-01-02T05:00:00Z', estado: 'error' }];
+  const p = conModelos([pronostico('movimiento_masa', '20', 'Piura', 0), pronostico('inundacion_fluvial', '16', 'Loreto', 0), pronostico('quebrada', '20', 'Piura', 0, { clase: 'aviso_oficial' })], corridas);
+  const dicen = (horas) => modelos({ ...p, generadoEn: new Date(AHORA - horas * 3600e3).toISOString() }, AHORA).map((m) => [m.titulo, m.texto, m.falta]);
+  const rios = ['Ríos', 'Sin dato: faltan días del modelo', 'faltan días del modelo'];
+  const PASADA = 24 + 1 / 3600;
+  assert.deepEqual(dicen(24), [rios, ['Deslizamientos', 'Ninguna zona con nivel (modelo)', '']], 'a las 24 horas justas todavía no');
+  assert.deepEqual(dicen(PASADA), [rios, ['Deslizamientos', 'Ninguna zona con nivel (modelo atrasado)', 'modelo atrasado, del 2 ene']], 'lo que falta pesa más que el atraso, y un aviso oficial no es un modelo');
+  const lluvia = (horas) => corridaDe({ generadoEn: new Date(AHORA - horas * 3600e3).toISOString(), corridas: [{ fuente: 'ecmwf-ens', corrida: new Date(AHORA - 30 * 3600e3).toISOString(), estado: 'ok' }] }, 'ecmwf-ens', AHORA).vieja;
+  assert.deepEqual([lluvia(24), lluvia(PASADA)], [false, true], 'la lluvia lo dice a la misma hora que los otros modelos');
+  for (const generadoEn of [undefined, null, 'ayer']) assert.equal(modelos({ ...p, generadoEn }, AHORA)[1].falta, 'modelo atrasado, del 2 ene', 'sin una hora que se lea no se da por nuevo');
+  const alto = { ...conModelos([pronostico('movimiento_masa', '20', 'Piura', 3), pronostico('quebrada', '24', 'Tumbes', 3, { clase: 'aviso_oficial' })], corridas), generadoEn: new Date(AHORA - 25 * 3600e3).toISOString() };
+  assert.equal(modelos(alto, AHORA).find((m) => m.titulo === 'Quebradas').falta, '');
+  assert.deepEqual(zonas({ ...DOCS, prospectiva: alto }, AHORA).filter((z) => ['Piura', 'Tumbes'].includes(z.nombre)).map((z) => z.viene).sort(), ['deslizamientos en rojo el mar 5 (modelo atrasado)', 'quebradas en rojo el mar 5']);
+});
+
+test('un aviso oficial no reemplaza al modelo que no llegó', () => {
+  const dicen = (rango) => modelos(conModelos([pronostico('movimiento_masa', '20', 'Piura', rango, { clase: 'aviso_oficial' })]), AHORA)[1];
+  assert.deepEqual([dicen(2), dicen(0)].map((m) => [m.texto, m.falta]), [['Naranja el mar 5 en Piura', 'no llegó un pronóstico vigente'], ['Sin dato: no llegó un pronóstico vigente', 'no llegó un pronóstico vigente']]);
 });
 
 test('un peligro que esta página no conoce se nombra y no la deja en blanco', () => {

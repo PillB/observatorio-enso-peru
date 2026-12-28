@@ -11,6 +11,7 @@
 | R6 | Con un git que se cuelga dos veces, los pasos escritos en el flujo terminan con la copia puesta. Con los pasos de antes, las pruebas no terminan | `test_una_bajada_que_se_cuelga_se_corta_y_se_repite` |
 | R7 | Se cuelga la consulta y no la bajada; nunca responde; la rama no existe; no se puede preguntar por los documentos subidos a mano | `test_si_nunca_responde_la_publicacion_sigue_y_lo_dice`, `test_no_poder_preguntar_por_los_documentos_no_es_que_nadie_subio_nada` |
 | R7b | `test_los_lugares_no_salen_del_navegador` falló por azar en los PR 337, 355 y 358: contaba como pedidos suyos los últimos archivos del lector de avisos, que el Tablero trae aparte y en una máquina ocupada llegan tarde. Ahora espera a que termine esa bajada; la comparación exacta sigue igual. Con dos de esos archivos retrasados 700 ms, la prueba de antes falla y la de ahora pasa | `test_los_lugares_no_salen_del_navegador` |
+| R7c | En Firefox, `abre` (`test_tablero_pantallas.py`) agotó dos veces los 30 segundos de «networkidle» en la misma prueba, y la siguiente, con la misma página, pasó. Ahora lleva la cuenta de los pedidos: si queda alguno sin terminar falla y lo nombra; si no queda ninguno, la página ya terminó de leer y solo se perdió el aviso del navegador | `abre`, en cada prueba de pantallas |
 | R8 | Informe en el PR. Para volver atrás: revertir el PR | Sin prueba: es un informe |
 
 ## Decision red team

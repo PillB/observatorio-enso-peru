@@ -61,26 +61,39 @@ export function lluvia(docs, ahora) {
 
 /** Lo que hay que saber de la corrida de un modelo que no llegó entera o a su hora. */
 const REPARO = { error: 'modelo; faltan días', atrasado: 'modelo atrasado' };
-const SIN_DIAS = 'Sin dato: faltan días del modelo';
+const NO_LLEGO = 'no llegó un pronóstico vigente', FALTA = { error: 'faltan días del modelo', atrasado: 'modelo atrasado' };
+/** El robot arma la proyección varias veces al día. Si la última tiene más de un día se detuvo, y lo que anotó «a su hora» ya no lo está. */
+export const HORAS_SIN_ROBOT = 24;
+/** Sin una hora que se lea también cuenta como detenido. */
+const detenida = (doc, ahora) => !(horasDesde(doc?.generadoEn, ahora) <= HORAS_SIN_ROBOT);
 function reparo(doc, fuentes, ahora) {
   const estados = fuentes.map((f) => corridaDe(doc, f, ahora)?.estado);
-  return Object.keys(REPARO).find((x) => estados.includes(x));
+  return Object.keys(REPARO).find((x) => estados.includes(x)) || (fuentes.length && detenida(doc, ahora) ? 'atrasado' : undefined);
+}
+
+/** El reparo para el renglón bajo la tabla. Un modelo atrasado dice de qué día es: no pesa igual uno de ayer que uno de hace cuatro días. */
+function queLeFalta(doc, fuentes, ahora) {
+  const como = reparo(doc, fuentes, ahora), [primera] = fuentes.map((f) => corridaDe(doc, f, ahora)?.corrida).filter(Boolean).sort();
+  return `${FALTA[como] || ''}${como === 'atrasado' && primera ? `, del ${fechaCorta(diaLima(ms(primera)))}` : ''}`;
 }
 
 /** « (modelo)», con lo que le falta a su corrida. Un aviso oficial no lo lleva. */
-const deQuien = (son, como) => (son.every((x) => x.clase === 'aviso_oficial') ? '' : ` (${REPARO[como] || 'modelo'})`);
+const esModelo = (x) => x.clase !== 'aviso_oficial';
+const deQuien = (son, como) => (!son.some(esModelo) ? '' : ` (${REPARO[como] || 'modelo'})`);
 
 /** El peor nivel que un modelo oficial prevé para un peligro: cuándo empieza y dónde. Con días que faltan no se puede decir que no hay
- * ninguno: el SENAMHI publica una capa por día, y un día que no se leyó puede ser el peor. */
+ * ninguno: el SENAMHI publica una capa por día, y un día que no se leyó puede ser el peor. ``falta``: qué no trajo, aunque lo demás diga un nivel. */
 export function peorModelo(doc, peligro, ahora) {
   const suyos = pronosticos(doc, ahora).filter((x) => x.peligro === peligro && x.nivel);
-  if (!suyos.length) return { texto: 'Sin dato: no llegó un pronóstico vigente', rango: null };
-  const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0)), como = reparo(doc, suyos.map((x) => x.fuente), ahora);
-  if (!rango && como === 'error') return { texto: SIN_DIAS, rango: null };
-  if (!rango) return { texto: `Ninguna zona con nivel (${REPARO[como] || 'modelo'})`, rango };
+  if (!suyos.length) return { texto: `Sin dato: ${NO_LLEGO}`, rango: null, falta: NO_LLEGO };
+  const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0)), suyas = suyos.filter(esModelo).map((x) => x.fuente), como = reparo(doc, suyas, ahora);
+  const falta = suyas.length || !SE_ESPERAN.includes(peligro) ? queLeFalta(doc, suyas, ahora) : NO_LLEGO; // un aviso oficial no reemplaza al modelo que no llegó
+  if (!rango && !suyas.length) return { texto: `Sin dato: ${NO_LLEGO}`, rango: null, falta };
+  if (!rango && como === 'error') return { texto: `Sin dato: ${falta}`, rango: null, falta };
+  if (!rango) return { texto: `Ninguna zona con nivel (${REPARO[como] || 'modelo'})`, rango, falta };
   const enNivel = suyos.filter((x) => x.nivel.rango === rango).sort((a, b) => a.en - b.en);
   const primero = enNivel.filter((x) => x.en === enNivel[0].en);
-  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)}${deQuien(primero, como)}`, rango };
+  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)}${deQuien(primero, como)}`, rango, falta };
 }
 
 const QUE = { lluvia: 'lluvia', inundacion_fluvial: 'ríos', movimiento_masa: 'deslizamientos', quebrada: 'quebradas', dengue: 'dengue' };
@@ -88,11 +101,11 @@ const QUE = { lluvia: 'lluvia', inundacion_fluvial: 'ríos', movimiento_masa: 'd
 const queEs = (peligro) => QUE[peligro] || peligro.replaceAll('_', ' ');
 /** Los dos modelos del SENAMHI: si uno no llegó, también se dice. */
 const SE_ESPERAN = ['inundacion_fluvial', 'movimiento_masa'];
-/** El peor nivel de cada peligro que trae alguno: [{titulo, texto, rango}]. Salen de lo que llegó y no de una lista escrita: así un modelo
+/** El peor nivel de cada peligro que trae alguno, o cuyo modelo no llegó entero o a su hora: [{titulo, texto, rango, falta}]. Salen de lo que llegó y no de una lista escrita: así un modelo
  * nuevo se lee sin que nadie se acuerde de agregarlo. */
 export function modelos(doc, ahora) {
-  const conNivel = pronosticos(doc, ahora).filter((x) => x.nivel?.rango).map((x) => x.peligro);
-  return [...new Set([...SE_ESPERAN, ...conNivel])].map((id) => ({ titulo: mayuscula(queEs(id)), ...peorModelo(doc, id, ahora) }));
+  const seDicen = pronosticos(doc, ahora).filter((x) => x.nivel && (x.nivel.rango || (esModelo(x) && reparo(doc, [x.fuente], ahora)))).map((x) => x.peligro);
+  return [...new Set([...SE_ESPERAN, ...seDicen])].map((id) => ({ titulo: mayuscula(queEs(id)), ...peorModelo(doc, id, ahora) }));
 }
 
 // --- Riesgo, capacidad y recuperación por zona --------------------------------------------------------------------
@@ -221,7 +234,7 @@ export function senales(docs, ahora) {
 /** Horas desde que empezó la corrida más nueva de lluvia y si ya es vieja para confiar en los días 1 a 3. */
 export function corridaDe(doc, fuente, ahora) {
   const c = (doc?.corridas || []).filter((x) => !fuente || x.fuente === fuente).sort((a, b) => b.corrida.localeCompare(a.corrida))[0];
-  return c ? { ...c, horas: horasDesde(c.corrida, ahora), vieja: c.estado !== 'ok' || horasDesde(c.corrida, ahora) > 36 } : null;
+  return c ? { ...c, horas: horasDesde(c.corrida, ahora), vieja: c.estado !== 'ok' || horasDesde(c.corrida, ahora) > 36 || detenida(doc, ahora) } : null;
 }
 
 /** Lo más importante de los próximos tres días, para el titular y para la banda de la pantalla 1. */
