@@ -1,9 +1,9 @@
 // Vigilancia del tablero estratégico: ¿hace cuánto que no recibe un documento externo nuevo, o un cálculo de tormentas?
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
-// corrida. Con más de MAX_HORAS (o MAX_HORAS_TORMENTAS) abre un issue por cada documento que falta y lo cierra cuando vuelve. Lo corren
+// corrida. Con más de MAX_HORAS (o MAX_HORAS_TORMENTAS, también para el radar) abre un issue por cada documento que falta y lo cierra cuando vuelve. Lo corren
 // tablero.yml al final de cada envío (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
-// Un tablero sin configurar no se vigila, ni las tormentas si alguien las detuvo a propósito (variable TORMENTAS=no).
+// Un tablero sin configurar no se vigila, ni las tormentas o el radar si alguien los detuvo a propósito (variables TORMENTAS=no y RADAR=no).
 //
 // Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
 'use strict';
@@ -21,6 +21,14 @@ const TORMENTAS = { marca: '<!-- enso-fp:tormentas-calladas -->', titulo: '[dato
   revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Mientras tanto la página dice que no hay dato y no muestra ninguna proyección. Si se detuvo a propósito, la variable `TORMENTAS=no` cierra este aviso.',
   volvio: 'Volvieron a llegar cálculos de tormentas.' };
 
+const RADAR = { marca: '<!-- enso-fp:radar-callado -->', titulo: '[datos] No llega el pronóstico de radar',
+  revisar: 'En la computadora que guarda las imágenes, `radar_vivo.py --estado` y `radar_senamhi.py --estado` dicen qué pasa (docs/servidor-peru.md). Mientras tanto la página dice que no hay radar. Si se detuvo a propósito, la variable `RADAR=no` cierra este aviso.',
+  volvio: 'Volvió a llegar el pronóstico de radar.' };
+
+const CADA_RADAR = [['PIU', 'Piura'], ['LIM', 'Lima']].map(([clave, ciudad]) => ({ clave, ciudad, marca: `<!-- enso-fp:radar-callado-${clave} -->`, titulo: `[datos] No hay imágenes del radar de ${ciudad}`,
+  revisar: 'Puede ser que el SENAMHI lo tenga apagado: `radar_senamhi.py --estado`, en la computadora que guarda las imágenes, dice qué pasa (docs/servidor-peru.md). Mientras tanto la página dice que ese radar no tiene imágenes recientes, y el otro sigue.',
+  volvio: `Volvieron a llegar imágenes del radar de ${ciudad}.` }));
+
 const MODELOS = { marca: '<!-- enso-fp:tormentas-sin-modelo -->', titulo: '[datos] A las tormentas les falta un modelo del tiempo',
   revisar: 'En la computadora que las calcula, los avisos de `tormentas_equipo.py --estado` dicen por qué (docs/tormentas.md, «Si se detiene»). Se sigue calculando sin él, con más error a 3 horas o más.',
   volvio: 'El último cálculo ya usó todos los modelos del tiempo.' };
@@ -35,6 +43,7 @@ const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las to
 
 // Por qué nadie espera datos. No es lo mismo que haber vuelto, y el issue tiene que decirlo.
 const SIN_TABLERO = 'El tablero ya no está configurado en este sitio.';
+const SIN_RADAR = 'Alguien detuvo el pronóstico de radar a propósito (variable `RADAR=no`).';
 const DETENIDAS = 'Alguien detuvo el cálculo de tormentas a propósito (variable `TORMENTAS=no`).';
 
 /** Un sitio que acepta la conexión y no responde cuenta como error, no como espera sin fin. */
@@ -43,14 +52,14 @@ const pide = (fetch, sitio, ruta, limite = LIMITE_MS) => fetch(`${sitio.replace(
   headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
 });
 
-/** {configurado, horas, tormentas} o {error}. */
+/** {configurado, horas, tormentas, radar} o {error}. */
 async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
     const r = await pide(fetch, sitio, 'salud', limite);
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
-    return { configurado: d.configurado, horas: d.horasDesdeExterno, tormentas: d.horasDesdeTormentas };
+    return { configurado: d.configurado, horas: d.horasDesdeExterno, tormentas: d.horasDesdeTormentas, radar: d.horasDesdeRadar };
   } catch (e) { return { error: e.message }; }
 }
 
@@ -62,12 +71,11 @@ function motivo(s) {
   return s.horas > MAX_HORAS ? `El tablero no recibe un documento externo nuevo hace ${s.horas.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
 }
 
-/** Lo mismo para las tormentas; null si no se puede saber: ni abre ni cierra. */
-function motivoTormentas(s, detenidas) {
+/** Lo mismo para lo que calcula la computadora de una persona; null si no se puede saber: ni abre ni cierra. */
+function motivoDeCasa(s, horas, detenido, [que, cada]) {
   if (s.error) return null;
-  if (detenidas) return '';
-  if (typeof s.tormentas !== 'number' || s.tormentas <= MAX_HORAS_TORMENTAS) return ''; // sin ninguno, nadie lo instaló todavía
-  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (con la computadora encendida sale uno cada 15 minutos; el límite es ${MAX_HORAS_TORMENTAS} horas).`;
+  if (detenido || typeof horas !== 'number' || horas <= MAX_HORAS_TORMENTAS) return ''; // sin ninguno, nadie lo instaló todavía
+  return `No llega ${que} hace ${horas.toFixed(1)} horas (con la computadora encendida sale uno cada ${cada} minutos; el límite es ${MAX_HORAS_TORMENTAS} horas).`;
 }
 
 /** Los modelos del tiempo que faltaron en el último cálculo. Uno falta cuando ninguna corrida suya de las últimas 13 horas o
@@ -102,6 +110,29 @@ async function motivosDelCalculo(fetch, sitio, s, apagado, ahora) {
   } catch { return [null, null, null]; }
 }
 
+/** De cada radar, si hace más de un día que no se puede leer ninguna imagen suya: con uno solo el pronóstico sigue llegando. `ultimas` dice de cuándo es la
+    última. Si no llega ninguno, de cada uno no se sabe: null. */
+async function motivosDeCadaRadar(fetch, sitio, s, porque, ahora) {
+  const todos = (motivo) => Object.fromEntries(CADA_RADAR.map(({ clave }) => [clave, motivo]));
+  if (porque !== '') return todos(null);
+  if (typeof s.radar !== 'number') return todos('');
+  try {
+    const { ultimas } = await (await pide(fetch, sitio, 'radar')).json();
+    return Object.fromEntries(CADA_RADAR.map(({ clave, ciudad }) => {
+      const horas = (ahora - Date.parse(ultimas[clave])) / 36e5;
+      return [clave, horas > MAX_HORAS_TORMENTAS ? `Hace ${horas.toFixed(1)} horas que no se puede leer ninguna imagen del radar de ${ciudad} (el límite es ${MAX_HORAS_TORMENTAS} horas).` : ''];
+    }));
+  } catch { return todos(null); }
+}
+
+/** Una incidencia si no llega ninguno y otra por cada radar que se calla: con una sola, si uno ya faltaba, nadie se enteraría de que después faltó el otro. */
+async function atiendeRadar(github, context, previo, s, { fetch, sitio, ahora, sinRadar }) {
+  const porque = motivoDeCasa(s, s.radar, sinRadar, ['un pronóstico de radar', 10]);
+  await atiende(github, context, RADAR, porque, previo(RADAR.marca), sinRadar);
+  const cada = sinRadar ? {} : await motivosDeCadaRadar(fetch, sitio, s, porque, ahora);
+  for (const x of CADA_RADAR) await atiende(github, context, x, sinRadar ? '' : cada[x.clave], previo(x.marca), sinRadar);
+}
+
 async function abiertos(github, context) {
   const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL, per_page: 100 });
   return (marca) => data.find((i) => (i.body || '').includes(marca));
@@ -130,7 +161,9 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   const detenidas = sinTablero || (env.TORMENTAS === 'no' ? DETENIDAS : '');
   const [modelos, cuenta, acierto] = await motivosDelCalculo(fetch, env.SITE_URL, s, detenidas, ahora);
   await atiende(github, context, EXTERNO, motivo(s), previo(EXTERNO.marca), sinTablero);
-  await atiende(github, context, TORMENTAS, motivoTormentas(s, detenidas), previo(TORMENTAS.marca), detenidas);
+  await atiende(github, context, TORMENTAS, motivoDeCasa(s, s.tormentas, detenidas, ['un cálculo de tormentas', 15]), previo(TORMENTAS.marca), detenidas);
+  const sinRadar = sinTablero || (env.RADAR === 'no' ? SIN_RADAR : '');
+  await atiendeRadar(github, context, previo, s, { fetch, sitio: env.SITE_URL, ahora, sinRadar });
   await atiende(github, context, MODELOS, modelos, previo(MODELOS.marca), detenidas);
   await atiende(github, context, CUENTA, cuenta, previo(CUENTA.marca), detenidas);
   await atiende(github, context, PEOR, acierto, previo(PEOR.marca), detenidas);

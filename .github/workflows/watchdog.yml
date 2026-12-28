@@ -55,6 +55,7 @@ jobs:
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://enso-peru.pages.dev/' }}
           TORMENTAS: ${{ vars.TORMENTAS }}
+          RADAR: ${{ vars.RADAR }}
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');

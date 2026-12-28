@@ -142,6 +142,56 @@ Escrito el 25 de diciembre de 2026, antes de leer la lluvia de una sola imagen d
 Lo que una respuesta favorable no diría: que sirva en otros meses. Son 30 días de una sola temporada; si suma, entra a prueba en paralelo un mes
 antes de cambiar lo que se publica.
 
+### Radar a 2 horas: qué se dice y qué no
+
+Escrito el 28 de diciembre de 2026, antes de pasar por esta cuenta una sola imagen de radar. Es otra pregunta: la de arriba es si el radar mejora el
+aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la próxima hora o dos. Lo calcula `python/enso/radar/`, lo examina
+`python/tools/radar_examen.py`, y las críticas están en D11.
+
+- **La sección sale siempre, en Piura y en Lima.** Muestra la hora de la imagen, lo que llueve ahora, hacia dónde va cada mancha, a qué velocidad, si crece, y a
+  qué hora llegaría. Lo que deciden las pruebas es si además se dice un porcentaje, y hasta cuántos minutos.
+- **Cuándo hay porcentaje.** Por radar, por intensidad (1 y 5 mm/h) y por cada media hora, con 8 días de lluvia o más y si cumple las tres: le gana a decir siempre
+  lo que pasa en promedio, con todo su intervalo del 90 % encima de cero; no pierde por más de 1 % contra dejar la lluvia donde está; y, cuando dice 50 % o más,
+  lo que pasa no se aparta más de 10 puntos de lo que dijo. En la primera media hora en que una falla, ahí se corta. Tiene que cumplirlas en todo el alcance y
+  además cerca de la ciudad (30 km en Piura y en Ica, 15 en Lima): acertar en la sierra no autoriza a dar un porcentaje para Piura.
+- **Qué mira ese porcentaje.** La lluvia movida y también la lluvia donde está. En el ensayo con satélite, mover sola la lluvia fuerte de Piura perdía contra dejarla
+  quieta desde la primera media hora (de 2 a 10 % según la ventana), y en Lima ganaba en la primera hora: entre los cerros la lluvia nace siempre en el mismo sitio y el
+  viento la cruza. Con las dos, el ajuste elige. Se cambió por eso el 28 de diciembre, todavía sin mirar una imagen de radar.
+- **La hora se dice como un rato, y a más de una hora se dice que es poco seguro.** En Holanda, con radares mejores y lluvias cortas, mover la lluvia
+  sirvió unos [25 minutos](https://research.tudelft.nl/en/publications/spatial-and-temporal-evaluation-of-radar-rainfall-nowcasting-tech), y sobre ciudades
+  [ya no le ganaba a dejarla quieta después de 60](https://repository.tudelft.nl/file/File_e5a3f4c2-9f6f-4b7f-bbcb-a0b514c35800?preview=1). El margen, 40 % de los
+  minutos que faltan a cada lado y nunca menos de 10, sale de lo que se aparta el [seguimiento de tormentas de Estados
+  Unidos](https://ecommons.cornell.edu/server/api/core/bitstreams/5bd186cd-8008-4483-ad96-19a4af0164dc/content); el examen cuenta cuántas llegaron en ese rato.
+- **Lima, sin milímetros.** Su radar da la fuerza del eco. Según la fórmula, 40 dBZ son [de 12 a 22 mm/h](https://egusphere.copernicus.org/preprints/2026/egusphere-2026-5056/egusphere-2026-5056.pdf):
+  la página dice «eco débil», «fuerte» o «muy fuerte», y el mapa va en dBZ. Para mover la lluvia y comparar no importa cuál fórmula sea.
+- **Con menos días** se publica solo la cuenta: cuántas veces dijo que llegaba, cuántas llegó, y en cuántos días. Lima tiene imágenes desde el 25 de
+  diciembre, así que empieza así.
+- **De dónde salen los pesos.** De hacer la misma cuenta con 62 jornadas de lluvia del satélite, todas de antes de noviembre de 2026, puesta en las celdas de
+  cada radar. Así ningún día del examen ayudó a calcularlos. Las imágenes los corrigen, y se examina siempre en grupos de días que no se usaron para corregir.
+- **Qué «ocurrió».** Lo que vio el mismo radar: lluvia a menos de 10 km del lugar (5 en Lima) en esa media hora. Con más de 15 minutos entre dos imágenes no se
+  sabe, salvo que las dos estén secas: sin lluvia se guarda una por media hora, y de los días recuperados, una por hora. «Seca» es que casi no hay lluvia: donde
+  alguna de las dos marca un eco chico, tampoco se sabe.
+- **Qué lugares se examinan.** Todos los que el radar puede ver, haya llovido ahí o no. Contar solo donde alguna vez marcó lluvia escondía las falsas alarmas. De los
+  que tapa un cerro también se anuncia la lluvia que va hacia allá, pero no entra en la cuenta porque el radar no puede comprobarla, y la página lo dice.
+- **Los ratos secos cuentan todos.** De los días recuperados hay una imagen por hora si estuvo seco y todas si después llovió. Sin corregirlo, el examen se quedaba
+  solo con los ratos secos que terminaron en lluvia.
+- **Lo que tapan los cerros.** El haz sale casi horizontal y no pasa detrás de una montaña. Con el [relieve Copernicus](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
+  y la altura de cada radar, `tools/radar_tapado.py` calcula qué queda tapado: 24 % del alcance de Piura (37 de 108 capitales de distrito), 69 % del de Lima
+  (38 de 84) y 81 % del de Ica. Ahí dice «no se sabe», nunca seco; si alguna imagen marca lluvia, esa sí se dibuja. Las dos ciudades quedan a la vista. Es una
+  cuenta y no una medida: la inclinación del haz de Lima se tomó del nombre del producto, y el examen compara cuánto marca el radar dentro y fuera de lo tapado.
+- **El radar de Lima mira desde arriba.** Está a unos 2 880 metros, en los cerros del este. Sobre el centro su haz pasa a unos 3 km de altura: ve una tormenta, no la
+  garúa ni una lluvia baja. Que no marque nada no quiere decir que el suelo esté seco, y la página lo dice.
+- **Desde cuándo cuenta.** Una llegada a menos de 20 minutos de la imagen (30 en Lima) no entra: es lo que tarda en publicarse, bajarse y calcularse, y lo que ya
+  pasó no es un aviso. Los porcentajes empiezan a los 15 minutos de la imagen, y la página quita los de los ratos que ya terminaron.
+- **Las llegadas.** En las capitales de distrito donde no llovía: de las veces que dijo que llegaba, cuántas llegó en las 2 horas; de las que llegaron,
+  cuántas había dicho; por cuántos minutos se equivocó, y cuántas cayeron en el rato que dijo. La página da las cantidades y no un porcentaje suelto: «9 de 10»
+  y «90 de 100» no pesan igual.
+- **El texto habla de la imagen en pasado.** «A las 15:00 había lluvia fuerte cerca», no «llueve»: entre la imagen y quien lee pasaron de 10 a 45 minutos.
+- **Primero lo más próximo.** Si la lluvia común llega media hora o más antes que la fuerte, se dicen las dos. Donde no se ve ninguna, se dice hasta qué hora se
+  sabe: «no se ve llegar antes de las 15:45» no es «no va a llover».
+- **Cuándo se borra.** La imagen se marca como atrasada a los 45 minutos y el pronóstico vence a las 2 horas y cuarto de la última imagen. Que falte el radar nunca se dibuja como
+  seco.
+
 El intervalo sale de sortear bloques de 5 días y no celdas: dos celdas de la misma tormenta no son dos pruebas. «Empieza»
 quiere decir 3 horas sin lluvia fuerte antes: acertar que sigue lloviendo es lo fácil. Una marca es una racha de horas
 marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovió fuerte ahí.
@@ -305,6 +355,8 @@ la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla
 **Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
 horas se abre la incidencia «No se calculan las tormentas»; antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
 baja). `--estado` dice qué falla: el de `tormentas_equipo.py` en la Mac y el de `instala.sh` en Cloud Shell. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
+El pronóstico de radar tiene las suyas: «No llega el pronóstico de radar», a las 24 horas sin recibirlo, y «No hay imágenes del radar de Piura» o «de Lima» si falta uno y
+el otro sigue. Se cierran solas o con la variable `RADAR` en `no`. Si nunca llegó uno, no avisa.
 
 **Otras incidencias que se abren y se cierran solas:** falta un modelo del tiempo; la cuenta de aciertos se atrasa más de 3
 días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con todo el intervalo del 90 % bajo cero.
@@ -349,7 +401,7 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
   usarlos citándolo, sin venderlos y sin presentar una versión cambiada como oficial. Su servidor corta los pedidos de GitHub y
   la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12; las anteriores siguen en su servidor un mes o más y
   se abren por su nombre. `tools/radar_senamhi.py` las junta desde una computadora en el Perú ([servidor-peru.md](servidor-peru.md)). Falta correr
-  la cuenta de «Radar: cómo se va a decidir»; hasta entonces se enlazan. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
+  la cuenta de «Radar: cómo se va a decidir»: hasta entonces no entran en el aviso de 3 a 6 horas. El pronóstico a 2 horas es aparte y ya las usa. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
 - **Avisar con la página cerrada.** Hoy avisa solo con la página abierta: en el título de la pestaña y al lector de pantalla.
 
 ## Fuentes
@@ -469,3 +521,13 @@ solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver c
 3. Montar el depósito como si fuera un disco habría dejado el programa igual. Does not apply: Google dice que ahí no hay turnos entre dos que escriben, y serían unas 100 000 escrituras al mes. Un solo archivo, y solo encima de la versión que se leyó.
 4. Una máquina virtual tendría su disco y el programa no cambiaría. Does not apply: tiene 1 GB de memoria y el cálculo usa hasta 0,7, y alguien tendría que mantenerla al día.
 5. Con dos que calculan, la página podría mostrar una cuenta de aciertos un rato y otra después. Fixed: la de respaldo calla mientras la otra vaya al día, y si envía lleva la cuenta de la otra (`test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra`).
+
+### D11. Un pronóstico propio del radar, a 2 horas
+
+Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo el pronóstico a 2 horas que publica el SENAMHI; o una red neuronal como las de radar.
+
+1. Mover la lluvia no la hace nacer ni apagarse, y las tormentas de la costa viven menos de una hora. Fixed: el porcentaje mira también la lluvia donde está y se corta donde deja de cumplirse, y lo de 3 a 6 horas lo sigue dando el satélite con los modelos del tiempo.
+2. Lo que «ocurrió» lo dice el mismo radar, y un eco falso se acierta a sí mismo. Trade-off T46: es la única medida cada 5 minutos. Lo que está siempre en el mismo sitio se quita antes de contar.
+3. Lima tiene pocos días de imágenes y no publica lluvia, sino la fuerza del eco. Fixed: sale con la cuenta y sin porcentaje hasta que junte 8 días de lluvia, y ni el texto ni el mapa dan milímetros: `test_piura_y_lima_salen_arriba_con_su_hora_y_caben`.
+4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
+5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
