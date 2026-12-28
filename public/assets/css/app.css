@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; }
 .brand svg { flex: none; }
 .brand-name { font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; white-space: nowrap; }
 .brand-tag { display: block; font-size: 0.75rem; color: var(--fg-3); font-weight: 500; white-space: nowrap; }
-.header-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.header-actions { position: relative; margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--fg-2); cursor: pointer; font-size: 0.9rem; font-weight: 600; }
 a.icon-btn { text-decoration: none; }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }

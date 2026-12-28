@@ -157,6 +157,11 @@ publicación) y lee:
 | Aviso de oleaje | Tramos del litoral (norte, centro, sur) | Departamentos costeros de esos tramos |
 | Reporte de emergencia | Tabla «UBICACIÓN» (departamento, provincia, distrito); si la tabla es una imagen, la descripción («…distrito Challhuahuacho, provincia de Cotabambas.») | Distritos |
 
+El resumen que se publica pone primero el tema, la vigencia, el umbral de la estación y los lugares, y al final el párrafo
+del aviso: si no entra en 1300 caracteres, se recorta el párrafo y se dice «… (sigue en la fuente)»
+(`textnorm.fit_text`). Hasta diciembre de 2026 el orden era el inverso, con 600 caracteres: el boletín 432 no nombraba
+ninguno de sus 20 departamentos.
+
 En los boletines de corto plazo, pypdf corta la celda de cada departamento en líneas, a veces en medio de un
 nombre («Carlos / Fermin Fitzcarrald», «San / Pablo», «Santiago de / Chuco»): se une la celda antes de separar
 por comas («*Callao» en la fila de Lima es la Provincia Constitucional). Antes se perdían de 1 a 3 provincias por
@@ -191,7 +196,11 @@ de cada aviso. Resultados (272 publicaciones de agosto a octubre de 2026): `docs
 
 Arriba del mapa, junto al título, un selector cambia lo que dibuja el mismo mapa (no agrega tableros debajo):
 **Resumen** (la versión A–D de abajo) o uno de dos **detalles**. El estado queda en la dirección
-(`#/noticias?vista=cuencas`).
+(`#/noticias?vista=cuencas`), también con «Resumen» (`vista=resumen`): quien recibe el enlace abre la misma vista. La
+versión A–D de «Resumen» no va en el enlace: cada quien ve la suya, salvo con `?version=`. Si no llegan los datos de un
+detalle, la vista sigue elegida y el lugar del mapa lo dice, con «Reintentar»; si en «Resumen» no llega el contorno de los
+distritos, también, pero solo cuando algún aviso de los que se ven los pinta (`paintsShapes`). «Resumen» no espera a los
+distritos más de 2 segundos: sale el mapa por departamento, dice que los está cargando y los agrega al llegar.
 
 - **Por cuenca**: las 231 unidades hidrográficas de la ANA (`assets/cuencas-mapa.json`), coloreadas con el nivel más
   alto de los avisos que las tocan; rayado si ese nivel es solo de un aviso próximo. Un aviso toca una cuenca por
@@ -249,7 +258,8 @@ para no gastar las escrituras de la consola.
 
 **Qué visitas deciden.** La unidad que se sortea es el navegador (la versión queda en `localStorage`), así que la
 decisión usa **una observación por navegador**: su primera visita, si su versión salió del sorteo parejo y el enlace
-no traía parámetros (`?version=`, `?vista=`, `?sitio=`, `?nivel=`…, que pueden fijar lo que se ve) y la versión quedó
+no traía parámetros (`?version=`, `?vista=`, `?sitio=`, `?nivel=`…, que pueden fijar lo que se ve; `vista=resumen`, que
+Noticias y la Memoria escriben siempre, solo cuenta como uno en los dos experimentos de vistas) y la versión quedó
 guardada (sin `localStorage` cada carga sortea de nuevo y el mismo navegador contaría muchas veces). Esa visita manda
 además `rview` (la vio) y `ruse` (la usó) a la **versión sorteada**, aunque en esa misma visita la persona elija otra
 o vea una vista previa: es el análisis por intención de tratar, que mide justo lo que se decide (qué versión dar por

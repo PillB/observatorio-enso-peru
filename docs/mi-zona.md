@@ -31,12 +31,15 @@ lo que la plataforma ya sabe de ese lugar. No calcula nada propio.
 - **Su último lugar**: el último lugar abierto se guarda solo en este navegador (`localStorage` `enso-mi-zona`,
   nunca se manda). Al volver a «Mi zona» sin lugar en el enlace aparece «Volver a <lugar>» (un clic, en vez de
   elegir otra vez departamento, provincia y distrito) y «Olvidarlo». No se abre solo: «Elija…» y un enlace sin lugar
-  traen aquí a propósito. El lugar de ejemplo del tutorial (Lima) no reemplaza al de la persona.
+  traen aquí a propósito. El lugar de ejemplo del tutorial (Comas) no reemplaza al de la persona: su enlace lleva
+  `ejemplo=1`, y la página dice que es un ejemplo y no lo guarda, tampoco al volver con «Atrás» o al recargar con el
+  tutorial ya cerrado. El lugar que la persona elige mientras el tutorial está abierto sí se guarda.
 - **En el Resumen**, después de los estados oficiales, «Su lugar: …» dice cuántos avisos oficiales vigentes y
   próximos tocan ese último lugar hoy y el nivel más alto, con las mismas reglas que el bloque «Hoy» de esta página
   (`placeSummary` usa `touches` y `currentAlerts`: las dos cuentas no pueden diferir). Cero avisos dice que eso no
   quiere decir que no haya peligro; un `feed.json` que no se pudo leer lo dice en vez de mostrar cero. Sin lugar, una
-  línea lleva a Mi zona. El nombre se guarda junto al código (`enso-mi-zona-nombre`) porque el Resumen no carga el
+  línea lleva a Mi zona; si el navegador no deja guardar, esa línea lo dice en vez de prometer que el lugar aparecerá
+  ahí. El nombre se guarda junto al código (`enso-mi-zona-nombre`) porque el Resumen no carga el
   catálogo de lugares; uno guardado antes de eso se muestra sin nombre hasta que se vuelve a abrir.
 
 ## Preguntas frecuentes
