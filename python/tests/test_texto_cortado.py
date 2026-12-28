@@ -276,6 +276,10 @@ FORMATOS = {
     "un tramo sin nivel que volverá a lo normal": (
         lambda c: re.sub(r"(Litoral Sur[^:]*:).*?(?=<br />\s*2\.)",
                          r"\1 persiste el oleaje anómalo del suroeste, restableciéndose las condiciones normales desde la noche del jueves.", c, flags=re.S), False),
+    "un tramo sin nivel, en plural, que bajará a ligero": (
+        lambda c: re.sub(r"(Litoral Sur[^:]*:).*?(?=<br />\s*2\.)",
+                         r"\1 persistencia de oleajes anómalos del suroeste, disminuyendo a ligero en la noche del jueves.", c, flags=re.S), False),
+    "«oleaje anómalo de ligera intensidad»": (lambda c: re.sub(r"oleaje (liger|moderad)o", r"oleaje anómalo de \1a intensidad", c), True),
     "«oleaje anómalo» en vez del nivel": (lambda c: re.sub(r"oleaje (muy fuerte|ligero|moderado|fuerte)", "oleaje anómalo", c), False),
 }
 COSTA = {"Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash", "Lima", "Callao", "Ica", "Arequipa", "Moquegua", "Tacna"}
@@ -330,6 +334,14 @@ def test_si_la_dhn_cambia_el_formato_el_nivel_sale_igual_o_no_sale(cambio):
     assert all(map(_toda_la_costa, sin_nivel))
     if cambio != "todo seguido":  # sin líneas, un preámbulo largo no se distingue del pronóstico y puede ocupar todo el resumen
         assert all(map(_nombra_el_norte, sin_nivel))
+
+
+@pytest.mark.parametrize("fin", ["hasta la noche del viernes.", "durante todo el día.", "hasta el sábado 2."])
+def test_un_ultimo_tramo_normal_que_termina_en_un_dia_no_se_lleva_el_punto_2(fin):
+    """El punto 2 dice «Estos oleajes…»: leído como parte del tramo sur, el aviso perdía todos los niveles."""
+    assert H._dhn_levels(["a) Litoral Norte (Zona de Tumbes): oleaje ligero.", "b) Litoral Centro (Zona de Lima): oleaje moderado.",
+                          f"c) Litoral Sur (Zona de Tacna): condiciones normales {fin}",
+                          "2. Estos oleajes estarán presentes en las playas abiertas."]) == {"norte": 0, "centro": 1}
 
 
 def test_una_lista_de_tramos_muy_larga_no_detiene_la_lectura():

@@ -1625,6 +1625,63 @@ def test_the_press_arriving_late_leaves_the_map_as_it_was(site, browser):
         ctx.close()
 
 
+def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browser):
+    """La lista de «Perú» mide muchas pantallas: al llegar, quien leía «Descargas» quedaba en medio de las noticias en un navegador
+    que no compensa. Y no espera al estado de los feeds, que es la tabla del final."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas, estado = [], []
+    pg.route(re.compile(r"data/news/clusters\.json"), abiertas.append)
+    pg.route(re.compile(r"data/news/feeds\.json"), estado.append)
+    try:
+        pg.goto(f"{base}#/noticias?tab=peru")
+        expect(pg.locator("#alert-map path.dep").first).to_be_visible()
+        expect(pg.locator("#news-body")).to_contain_text("Cargando las noticias de los medios…")
+        pg.evaluate("() => { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; }")
+        leo = pg.locator("#nd-h")
+        leo.evaluate("el => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 120, behavior: 'instant' })")
+        pg.wait_for_timeout(300)
+        antes = leo.bounding_box()["y"]
+        assert abs(antes - 120) < 2
+        abiertas.pop().continue_()
+        expect(pg.locator("#news-body .kind-chip").first).to_be_attached()
+        assert abs(leo.bounding_box()["y"] - antes) < 3, "lo que leía se movió"
+        estado.pop().continue_()
+        expect(pg.locator("#feeds-status th[scope='row']").first).to_be_attached()
+    finally:
+        ctx.close()
+
+
+def test_leaving_and_returning_while_the_news_load_keeps_the_filters_in_the_address(site, browser):
+    """La vista que se dejó seguía al llegar sus datos y ataba sus botones a las pestañas de la nueva, que ya no podía anotar."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    feed, mapa = [], []
+    pg.route(re.compile(r"data/feed\.json"), feed.append)
+    pg.route(re.compile(r"assets/peru-map\.json"), mapa.append)
+    try:
+        pg.goto(f"{base}#/noticias")
+        expect(pg.locator("#news-body")).to_be_visible()
+        pg.goto(f"{base}#/datos")
+        expect(pg.locator("#news-body")).to_have_count(0)
+        pg.goto(f"{base}#/noticias")
+        expect(pg.locator("#news-body")).to_be_visible()
+        with pg.expect_request(re.compile(r"assets/peru-map\.json")):
+            for ruta in feed:
+                ruta.continue_()
+        pg.get_by_role("tab", name="Perú").click()
+        pg.locator("#news-dep").select_option("20")
+        expect(pg).to_have_url(re.compile("dep=20"))
+    finally:
+        ctx.close()
+
+
 def test_the_press_shows_when_it_arrives_even_if_the_map_hangs(site, browser):
     """Quien eligió «Perú» mientras el mapa cargaba leía «Cargando las noticias…» hasta que se dejaba de esperar al mapa.
     Y cuando se deja de esperar, la lista ya pintada no se vuelve a pintar: quien estaba en un filtro lo perdía."""

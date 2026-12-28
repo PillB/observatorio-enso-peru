@@ -1135,14 +1135,19 @@ VIEWS.noticias = {
     const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
     // Los avisos oficiales no esperan a las noticias de los medios (``clusters`` sin definir: están en camino).
-    let clusters, feeds, shown = false, deps = AM.DEP_NAMES;
-    const press = Promise.all([hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]).then((got) => {
-      [clusters, feeds] = got;
+    let clusters, shown = false, deps = AM.DEP_NAMES;
+    const press = Promise.resolve(hasNews ? load('news/clusters.json') : null).then((got) => {
+      clusters = got;
       deps = clusters?.departmentNames || deps;
       // Quien ya mira «Perú» o «Mundo» las ve al llegar. Solo la lista: redibujar el mapa cerraba lo abierto y quitaba el foco.
-      if (shown && body.isConnected && cur.tab !== 'oficial') paint(cur);
+      if (!shown || !body.isConnected || cur.tab === 'oficial') return;
+      const hold = holdBelow(body);
+      paint(cur);
+      hold();
     });
+    const status = hasNews ? load('news/feeds.json') : null; // solo para la tabla del final: la lista no lo espera
     const feed = await load('feed.json');
+    if (!body.isConnected) return; // la persona ya se fue: sus pestañas son las de la vista nueva, que tiene su propia dirección
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
@@ -1245,7 +1250,7 @@ VIEWS.noticias = {
       if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
     if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
-    await press;
+    const [feeds] = await Promise.all([status, press]);
     if (!body.isConnected) return; // la persona ya se fue
     $('#feeds-status .feeds-table').innerHTML = feeds ? String(feedsTable(feeds, deps)) : 'No disponible.';
   },

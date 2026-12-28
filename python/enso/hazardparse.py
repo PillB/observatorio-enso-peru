@@ -201,9 +201,11 @@ DHN_NORMAL = "condiciones normales en todo el litoral"
 #: Lo que anuncia un oleaje aunque la misma frase diga «normal»: «persiste el oleaje anómalo, restableciéndose las condiciones
 #: normales desde el jueves», «se presentan condiciones normales; sin embargo, se espera la ocurrencia de oleajes anómalos».
 _DHN_AV_OLEAJE_RE = re.compile(r"\boleajes?\b(?!\s+normal)|\bsin embargo\b", re.I)
-#: Dónde termina el pronóstico, siempre al empezar una línea: el punto 2 (no una fecha partida, «hasta el sábado / 2. Luego…»), la
-#: leyenda, la nota o la firma.
-_DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b)\w+\W*(?=\n2\s?\.[\s-])"
+#: «Oleaje anómalo» sin su nivel al lado; «oleajes anómalos de ligera y moderada intensidad» (N° 02 de 2022) sí lo dice.
+_DHN_AV_ANOMALO_RE = re.compile(r"\boleajes?\s+an[oó]malos?\b(?!\s+(?:de\s+)?(?:muy|fuerte|moderad|liger))", re.I)
+#: Dónde termina el pronóstico, siempre al empezar una línea: el punto 2 (no una fecha partida, «hasta el sábado / 2. Luego…»; sí
+#: tras un punto, «hasta el sábado. / 2. Estos…»), la leyenda, la nota o la firma.
+_DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b(?!\s*\.))\w+\W*(?=\n2\s?\.[\s-])"
                             r"|(?=\n(?:[a-d]\s?[).]\s*Oleaje|Oleaje Normal|Nota\b|Atentamente|Callao,?\s*\d))", re.I)
 _DHN_AV_WIND_RE = re.compile(r"(?P<what>(?:brisa|viento)s? [a-záéíóú]+(?: [a-záéíóú]+)?) \(hasta (?P<kt>\d+) nudos\)"
                              r"(?:[^.;]*?entre las localidades de (?P<a>[^;,.]+?) (?:a|y) (?P<b>[^;,.]+?)(?=[;,.]))?", re.I)
@@ -259,7 +261,7 @@ def _dhn_tramos(text: str) -> list[tuple[str, str]]:
 def _dhn_nivel(dice: str) -> Optional[int]:
     """El nivel más alto que se dice de un tramo (índice en ``_SWELL``) o -1 si solo se dice que está en condiciones normales. None
     si se anuncia un oleaje sin su nivel: «persiste el oleaje anómalo, disminuyendo a ligero» no es ligero."""
-    if re.search(r"\boleaje\s+an[oó]malo\b", dice, re.I):
+    if _DHN_AV_ANOMALO_RE.search(dice):
         return None
     found = [_SWELL.index(re.sub("a$", "o", " ".join(x.lower().split()))) for x in _SWELL_RE.findall(dice)]
     if found:
