@@ -92,8 +92,9 @@ Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio
 Agua, vías, combustible, medicinas, precios y protestas comparten un módulo, `publico/temas.js`. Cada una muestra el resumen del tema, el mismo
 detalle que abre «Cómo amaneció» y de cuándo es cada fuente. Al usar las mismas piezas, no pueden decir otra cosa que las pantallas.
 
-Los datos salen de `GET /api/tablero/publico`: el último documento externo, con solo las fuentes de `functions/_lib/tablero-publico.js`. Para
-mostrar una fuente más hay que agregarla ahí y en `TEMAS`; una prueba falla si queda sin página, si no existe o si la llena una persona.
+Los datos salen de `GET /api/tablero/publico`: la parte pública del documento externo, que el robot arma y envía aparte
+(`python/enso/tablero/ext_publico.py`). Para mostrar una fuente más hay que agregarla ahí, en `functions/_lib/tablero-publico.js` y en `TEMAS`;
+una prueba falla si las listas difieren, si queda sin página, si no existe o si la llena una persona.
 
 ## Lo que hace el anfitrión
 

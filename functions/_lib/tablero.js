@@ -8,11 +8,11 @@
 //   POST registros/lote                       hasta 500 filas, todo o nada
 //   GET  historial?id=     GET exportar?tipo= para el área que escribe ese tipo
 //   GET  config            POST config        administrador
-//   POST ingesta/externo, /prospectiva        robot con TABLERO_INGESTA_TOKEN
+//   POST ingesta/externo, /publico, /prospectiva   robot con TABLERO_INGESTA_TOKEN
 //   POST ingesta/tormentas                    la computadora que las calcula, con TABLERO_TORMENTAS_TOKEN
 //   GET  salud                                pública: si está configurado y hace cuántas horas llegó cada documento
 //   GET  tormentas                            pública: el último documento de tormentas, o null (tablero-tormentas.js)
-//   GET  publico                              pública: agua, vías y otros cuatro temas del último externo (tablero-publico.js)
+//   GET  publico                              pública: agua, vías y otros cuatro temas, la parte pública que manda el robot (tablero-publico.js)
 //
 // Ninguna respuesta sin sesión lleva un dato interno, y ningún error repite lo que se envió. Lo que se escribe en los
 // registros de Cloudflare es la ruta y la clase del error, nunca su texto.
@@ -189,7 +189,7 @@ async function atender(request, env, url, ruta) {
     const responde = () => PUBLICAS[ruta](env, request);
     return env.TABLERO_DB ? conTablas(env.TABLERO_DB, responde) : responde();
   }
-  const robot = ruta.match(/^ingesta\/(externo|prospectiva|tormentas)$/);
+  const robot = ruta.match(/^ingesta\/(externo|publico|prospectiva|tormentas)$/);
   if (robot) return ingesta(request, env, robot[1]);
   const no = await exigirAccess(request, env);
   if (no) return no;

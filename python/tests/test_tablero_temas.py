@@ -4,19 +4,41 @@ import json
 import re
 
 import pytest
-from enso.tablero import externo
+from enso.tablero import ext_publico, externo
 from test_tablero_pantallas import AHORA, CABECERAS, ROOT, documentos_publicos, sitio  # noqa: F401
 
 LISTA = ROOT / "functions" / "_lib" / "tablero-publico.js"
 
 
+def _lista(nombre: str) -> set[str]:
+    return set(re.findall(r"'(\w[\w-]*)'", LISTA.read_text(encoding="utf-8").split(f"const {nombre} = new Set([")[1].split("])")[0]))
+
+
 def _fuentes() -> set[str]:
-    return set(re.findall(r"'([a-z-]+)'", LISTA.read_text(encoding="utf-8").split("new Set([")[1].split("])")[0]))
+    return _lista("FUENTES")
 
 
 def test_la_lista_publica_solo_nombra_fuentes_que_existen_y_ninguna_manual():
     clases = {f.id: f.clase for f, _ in externo.LECTORES}
     assert len(_fuentes()) == 13 and {f: clases.get(f) for f in _fuentes() if clases.get(f) in (None, "manual")} == {}
+
+
+def test_el_robot_y_el_tablero_tienen_la_misma_lista_y_los_mismos_campos():
+    """Si difieren, el tablero rechaza el documento y las páginas se quedan con el anterior."""
+    suyas = ext_publico.FUENTES, ext_publico._FICHA, ext_publico._INDICADOR
+    assert [set(x) for x in suyas] == [_lista(n) for n in ("FUENTES", "FICHA", "INDICADOR")]
+
+
+def test_la_parte_publica_no_lleva_lo_interno_lo_manual_ni_un_campo_de_mas():
+    doc = _doc()
+    ficha, dato = doc["fuentes"][0], doc["indicadores"][0]
+    doc["fuentes"] += [{**ficha, "id": "banco-interno"}, {**ficha, "id": "mtc-vias", "clase": "manual"}, {**ficha, "id": "senamhi-avisos"}]
+    doc["indicadores"] += [{**dato, "fuente": f, "nombre": "SECRETO"} for f in ("banco-interno", "mtc-vias", "senamhi-avisos", "sin-ficha")]
+    doc["registros"], ficha["usuario"], dato["nota"] = "SECRETO", "SECRETO", "SECRETO"
+    parte = ext_publico.parte(doc)
+    assert [f["id"] for f in parte["fuentes"]] == ["sunass-cortes", "sunass-detalle", "contraloria-faltantes"]
+    assert len(parte["indicadores"]) == 3 and "SECRETO" not in json.dumps(parte)
+    assert set(parte) == _lista("DOCUMENTO") and parte["generadoEn"] == doc["generadoEn"]
 
 
 def _nota() -> dict:

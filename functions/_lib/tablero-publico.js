@@ -1,10 +1,12 @@
 // GET /api/tablero/publico: lo que muestran sin cuenta las páginas de agua, vías, combustible, medicinas, precios y protestas.
-// Sale del último `tablero-externo/1`, con solo las fuentes de esta lista. Una fuente nueva no aparece aquí hasta que alguien
-// la agregue; lo interno está en otra tabla y no se lee; lo de clase «manual», que anota una persona, no pasa aunque figure.
+// El robot envía aparte la parte pública ya hecha (`tablero-publico/1`, de `python/enso/tablero/ext_publico.py`) y aquí se entrega
+// sin interpretarla: leer el documento entero en cada visita pasaba del tiempo que da Cloudflare. La lista se comprueba al
+// recibirla: si trae una fuente que no figura, algo anotado a mano o un campo fuera del contrato, se rechaza entera.
 import { demoDe } from './tablero-base.js';
 import { publica } from './tablero-publica.js';
 
-/** Las fuentes que se muestran sin cuenta. python/tests/test_tablero_temas.py comprueba que existan. */
+/** Las fuentes que se muestran sin cuenta. python/tests/test_tablero_temas.py comprueba que existan
+ * y que el robot use la misma lista. */
 export const FUENTES = new Set([
   'sunass-cortes', 'sunass-detalle',
   'mtc-vias', 'mtc-tramos',
@@ -13,22 +15,23 @@ export const FUENTES = new Set([
   'midagri-mercado', 'inei-precios',
   'defensoria-conflictos', 'defensoria-notas', 'defensoria-protestas',
 ]);
-const FICHA = ['id', 'institucion', 'producto', 'url', 'licencia', 'clase', 'estado', 'leidoEn', 'datosHasta', 'maxAtrasoHoras', 'censo', 'detalle'];
-const INDICADOR = ['id', 'dimension', 'nombre', 'valor', 'unidad', 'denominador', 'nivel', 'ambito', 'fuente', 'datosHasta', 'estado', 'motivo', 'anterior', 'enlace'];
-const solo = (claves) => (x) => Object.fromEntries(claves.filter((k) => k in x).map((k) => [k, x[k]]));
+const DOCUMENTO = new Set(['schema', 'demo', 'generadoEn', 'corte', 'fuentes', 'indicadores']);
+const FICHA = new Set(['id', 'institucion', 'producto', 'url', 'licencia', 'clase', 'estado', 'leidoEn', 'datosHasta', 'maxAtrasoHoras', 'censo', 'detalle']);
+const INDICADOR = new Set(['id', 'dimension', 'nombre', 'valor', 'unidad', 'denominador', 'nivel', 'ambito', 'fuente', 'datosHasta', 'estado', 'motivo', 'anterior', 'enlace']);
+const sobra = (x, claves) => Object.keys(x).some((k) => !claves.has(k));
 
-/** La parte pública de un documento externo: fuentes de la lista, y solo los campos del contrato. */
-export function partePublica(doc) {
-  const fuentes = doc.fuentes.filter((f) => FUENTES.has(f.id) && f.clase !== 'manual'), van = new Set(fuentes.map((f) => f.id));
-  return {
-    schema: doc.schema, demo: doc.demo, generadoEn: doc.generadoEn, corte: doc.corte,
-    fuentes: fuentes.map(solo(FICHA)), indicadores: doc.indicadores.filter((i) => van.has(i.fuente)).map(solo(INDICADOR)),
-  };
+/** Qué trae el documento que no puede verse sin cuenta, o null. El mensaje nombra el lugar, no el valor: queda en registros. */
+export function noEsPublico(doc) {
+  if (sobra(doc, DOCUMENTO)) return 'el documento trae un campo fuera del contrato.';
+  const f = doc.fuentes.findIndex((x) => !FUENTES.has(x.id) || x.clase === 'manual' || sobra(x, FICHA));
+  if (f >= 0) return `fuentes[${f}]: no está en la lista pública o trae un campo fuera del contrato.`;
+  const van = new Set(doc.fuentes.map((x) => x.id)), i = doc.indicadores.findIndex((x) => !van.has(x.fuente) || sobra(x, INDICADOR));
+  return i < 0 ? null : `indicadores[${i}]: su fuente no viene en el documento o trae un campo fuera del contrato.`;
 }
 
-const ULTIMA = "SELECT cuerpo, sha256 FROM publicaciones WHERE demo = ? AND tipo = 'externo' ORDER BY generado_en DESC LIMIT 1";
+const ULTIMA = "SELECT cuerpo, sha256 FROM publicaciones WHERE demo = ? AND tipo = 'publico' ORDER BY generado_en DESC LIMIT 1";
 
 export const publico = publica('publico', async (env) => {
-  const fila = await env.TABLERO_DB.prepare(ULTIMA).bind(demoDe(env, 'externo')).first();
-  return fila && { cuerpo: JSON.stringify(partePublica(JSON.parse(fila.cuerpo))), etiqueta: `p-${fila.sha256}` };
+  const fila = await env.TABLERO_DB.prepare(ULTIMA).bind(demoDe(env, 'publico')).first();
+  return fila && { cuerpo: fila.cuerpo, etiqueta: fila.sha256 };
 });
