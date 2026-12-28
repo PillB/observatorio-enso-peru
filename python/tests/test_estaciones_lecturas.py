@@ -15,7 +15,9 @@ from typing import Any
 import httpx
 import pytest
 
-from enso.estaciones import lluvia, revisa
+pytest.importorskip("numpy")
+pytest.importorskip("h5py")
+from enso.estaciones import lluvia, revisa  # noqa: E402
 
 DIARIAS, SUMAS = ([m.format(i=i) for i in range(1, n + 1)] for m, n in
                   ((lluvia.CAPA_DIA, lluvia.DIAS), (lluvia.CAPA_SUMA, lluvia.SUMAS)))
