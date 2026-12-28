@@ -112,6 +112,7 @@ def test_the_files_that_are_made_when_publishing_cannot_be_missing_either(rel):
     ("collector/instalar.sh", b"a\nb\n", b"a\nb\n"), ("python/tools/x.py", b"a\r\nb\n", b"a\nb\n"),
     ("VERIFICAR-Mac.command", b"a\nb\n", b"a\nb\n"), ("INSTALAR-Windows.cmd", b"a\nb\n", b"a\r\nb\r\n"),
     ("collector/instalar.ps1", b"a\nb\n", ko.BOM + b"a\r\nb\r\n"), ("LEEME.txt", b"a\nb\n", ko.BOM + b"a\nb\n"),
+    ("collector/instalar.ps1", ko.BOM + b"a\nb\n", ko.BOM + b"a\r\nb\r\n"),  # git ya lo guarda con la marca
     ("python/enso/data/x.csv", b"a\r\nb\n", b"a\r\nb\n")])
 def test_only_the_line_endings_of_each_system_are_accepted(rel, in_git, good):
     """Un retorno de carro de más en ``instalar.sh`` corta la dirección del kit siguiente, o el programa no arranca."""
@@ -172,6 +173,7 @@ def _crafted(change) -> bytes:
 
 @pytest.mark.parametrize("change", [
     lambda i: setattr(i, "extra", b"\x75\x70\x04\x00abcd"),  # otra ruta en los datos extra
+    lambda i: setattr(i, "extra", b"UT\x05\x00\x01\x00\x00\x00\x00"),  # unos datos extra que Python sí acepta
     lambda i: setattr(i, "filename", ko.ROOT + "LICENSE/"), lambda i: setattr(i, "filename", ko.ROOT + "python//x.py"),
     lambda i: setattr(i, "filename", ko.ROOT + "x.py:oculto"), lambda i: setattr(i, "filename", ko.ROOT + "KIT.json")])
 def test_an_entry_that_another_program_could_read_differently_stops_the_update(change):
@@ -218,6 +220,7 @@ def test_the_address_of_the_site_that_a_kit_brings_can_go_in_a_header(url, good)
 
 
 @pytest.mark.parametrize("compare", [{"status": "ahead", "base_commit": {"sha": COMMIT}}, _compare(date="ayer"), {},
+                                     _compare(date="2026-12-25T10:00:00.5Z"), _compare(date=""),
                                      _compare(date="2099-01-01T00:00:00Z")])
 def test_without_the_date_of_github_nothing_is_installed(compare):
     with pytest.raises(ValueError, match="fecha"):
