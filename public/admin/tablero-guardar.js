@@ -54,16 +54,36 @@ function panelConflicto(tipo, conflictos, filas, { mia, otra }) {
 
 const BUSCA_DESDE = 12;
 
-/** Escribir aquí no es llenar el formulario: ni lo marca como cambiado ni lo envía con Enter. */
-function buscaDestinos(opciones, destinos) {
-  const filtra = (ev) => {
-    ev.stopPropagation();
-    opciones.forEach((o, i) => { o.hidden = !coincide(destinos[i].busca, ev.target.value); });
+/**
+ * El buscador de esa lista. Escribir aquí no es llenar el formulario: ni lo marca como cambiado ni lo envía con Enter.
+ * Buscar esconde casillas, no las quita: mientras haya marcadas que no se ven, se dice cuántas y se ofrece dejarlas fuera.
+ *   → {nodo, dice()}: `dice` vuelve a contar cuando cambia alguna casilla
+ */
+function buscaDestinos(opciones, casillas, destinos) {
+  const estado = h('span', { role: 'status' }), solo = h('button', { type: 'button', class: 'btn', hidden: true });
+  const campo = h('input', { id: 't-buscar-para', type: 'search', autocomplete: 'off' });
+  const marcadas = (oculta) => casillas.filter((x, i) => x.checked && opciones[i].hidden === oculta);
+  const dice = () => {
+    const aqui = marcadas(false).length, fuera = marcadas(true).length;
+    const nada = opciones.every((o) => o.hidden) && `Ninguna coincide con «${campo.value.trim()}».`;
+    estado.textContent = [nada, fuera && `${nada ? '' : `${aqui} ${aqui === 1 ? 'marcada' : 'marcadas'} a la vista. `}También se guardará en ${fuera} que no se ${fuera === 1 ? 've' : 'ven'}.`].filter(Boolean).join(' ');
+    solo.hidden = !fuera;
+    solo.textContent = aqui ? `Dejar solo ${aqui === 1 ? 'esta' : `estas ${aqui}`}` : `Quitar ${fuera === 1 ? 'esa' : `esas ${fuera}`}`;
   };
-  return h('p', { class: 'tc-buscar' }, h('label', { for: 't-buscar-para' }, 'Buscar en esta lista'), h('input', {
-    id: 't-buscar-para', type: 'search', autocomplete: 'off', oninput: filtra, onchange: (ev) => ev.stopPropagation(),
-    onkeydown: (ev) => { if (ev.key === 'Enter') ev.preventDefault(); },
-  }));
+  campo.addEventListener('input', (ev) => {
+    ev.stopPropagation();
+    opciones.forEach((o, i) => { o.hidden = !coincide(destinos[i].busca, campo.value); });
+    dice();
+  });
+  campo.addEventListener('change', (ev) => ev.stopPropagation());
+  campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.preventDefault(); });
+  solo.addEventListener('click', () => {
+    for (const x of marcadas(true)) x.checked = false;
+    // Lo mismo que quitarlas a mano: se vuelve a contar y el formulario queda con cambios sin guardar.
+    casillas[0].dispatchEvent(new Event('change', { bubbles: true }));
+    campo.focus(); // el botón ya no está
+  });
+  return { nodo: [h('p', { class: 'tc-buscar' }, h('label', { for: 't-buscar-para' }, 'Buscar en esta lista'), campo), h('p', { class: 'tc-ayuda' }, estado, ' ', solo)], dice };
 }
 
 /**
@@ -77,12 +97,16 @@ function paraQuien(tipo, destinos) {
   const casillas = destinos.map((d) => h('input', { type: 'checkbox', checked: comoTodas(d), value: d.ambito }));
   const opciones = destinos.map((d, i) => h('label', { class: 'tc-opcion' }, casillas[i], h('span', {}, d.titulo, d.r && h('small', {}, ` · ${mostrar(c, d.r[c.id])}, ${cuando(d.r.corte)}`))));
   const titulo = h('legend');
-  const cuenta = () => { titulo.textContent = `Se guarda lo mismo para ${casillas.filter((x) => x.checked).length} de ${destinos.length}`; };
+  const cuenta = () => {
+    titulo.textContent = `Se guarda lo mismo para ${casillas.filter((x) => x.checked).length} de ${destinos.length}`;
+    buscador?.dice();
+  };
+  const buscador = destinos.length > BUSCA_DESDE ? buscaDestinos(opciones, casillas, destinos) : null;
   cuenta();
   const nodo = h('fieldset', { class: 'tc-para', onchange: cuenta }, titulo,
     h('p', { class: 'tc-ayuda' }, 'Quite las que están distinto y llénelas después, una por una.',
       !destinos.every(comoTodas) && ` Empiezan sin marcar las que la última vez no decían «${mostrar(c, comun)}».`),
-    destinos.length > BUSCA_DESDE && buscaDestinos(opciones, destinos), h('div', { class: 'tc-opciones' }, opciones));
+    buscador?.nodo, h('div', { class: 'tc-opciones' }, opciones));
   return {
     nodo,
     elegidos: () => destinos.filter((d, i) => casillas[i].checked),

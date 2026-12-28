@@ -557,6 +557,17 @@ describe('valores raros', () => {
   });
 });
 
+/** La consola de canales con quince agencias: cinco en Chiclayo y siete en Piura, además de las tres de siempre. */
+async function quinceSedes() {
+  const env = await entorno();
+  const cookie = await conSedes(env); // DEMO-01 a 03, en otro distrito
+  const sedes = Array.from({ length: 12 }, (_, i) => ({ sede: `DEMO-${50 + i}`, nombre: `Local ${i}`, clase: 'agencia', ubigeo: i < 5 ? '140101' : '200101', lat: -5.19, lon: -80.63, clientesDia: null, respaldo: null, activa: true, umbralRio: null, nota: '', corte: hace(0) }));
+  assert.equal((await lote(env, cookie, 'sede', sedes.map((registro) => ({ expectedRev: 0, registro })))).status, 201);
+  await carga(env);
+  await ingresa('canales');
+  return env;
+}
+
 describe('listas, historial y vista previa', () => {
   it('se busca por distrito y sin acentos, y sin resultados lo dice', async () => {
     const env = await entorno();
@@ -579,6 +590,41 @@ describe('listas, historial y vista previa', () => {
     boton('Volver sin guardar').click();
     await enLista();
     assert.ok(!enPagina().includes(PREGUNTA), 'buscar no es escribir en el formulario');
+  });
+
+  it('al buscar a quién se le guarda, las marcadas que no se ven se cuentan y se pueden dejar fuera', async () => {
+    const env = await quinceSedes();
+    boton('Llenar las 15 que faltan').click();
+    await hastaVer('Se guarda lo mismo para 15 de 15');
+    assert.doesNotMatch(enPagina(), /a la vista|que no se ven/, 'sin buscar no hay nada que decir');
+    const busca = campo('Buscar en esta lista'), casillas = () => document.querySelectorAll('.tc-para label.tc-opcion');
+    const marcadas = () => casillas().map((x) => x.querySelector('input')).filter((x) => x.checked).map((x) => x.value);
+    escribe(busca, 'zzz');
+    assert.match(enPagina(), /Ninguna coincide con «zzz»\. También se guardará en 15 que no se ven\./);
+    escribe(busca, 'chiclayo local');
+    assert.match(enPagina(), /5 marcadas a la vista\. También se guardará en 10 que no se ven\./);
+    casillas().find((x) => !x.hidden).querySelector('input').click();
+    assert.match(enPagina(), /4 marcadas a la vista\. También se guardará en 10 que no se ven\./);
+    boton('Dejar solo estas 4').click();
+    assert.match(enPagina(), /Se guarda lo mismo para 4 de 15/);
+    assert.doesNotMatch(enPagina(), /que no se ven/);
+    assert.ok(!hayBoton('Dejar solo estas 4'), 'no queda nada escondido que quitar');
+    escribe(busca, '');
+    assert.deepEqual([casillas().filter((x) => x.hidden).length, marcadas()], [0, ['DEMO-51', 'DEMO-52', 'DEMO-53', 'DEMO-54']], 'al borrar la búsqueda, las otras 11 se ven sin marcar');
+    marca('Abierta');
+    boton('Guardar').click();
+    await hastaVer('4 registros');
+    assert.deepEqual((await guardados(env, 'continuidad', 'canales')).map((r) => r.sede).sort(), ['DEMO-51', 'DEMO-52', 'DEMO-53', 'DEMO-54']);
+  });
+
+  it('dejar solo las que se ven es un cambio: al irse sin guardar, pregunta', async () => {
+    await quinceSedes();
+    boton('Llenar las 15 que faltan').click();
+    await hastaVer('Se guarda lo mismo para 15 de 15');
+    escribe(campo('Buscar en esta lista'), 'chiclayo local');
+    boton('Dejar solo estas 5').click();
+    boton('Entorno de la sede').click();
+    await hastaVer(PREGUNTA);
   });
 
   it('el historial dice cuándo se guardó y qué cambió', async () => {

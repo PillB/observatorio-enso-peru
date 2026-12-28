@@ -12,6 +12,11 @@ class Evento {
   stopPropagation() { this.parado = true; }
 }
 
+/** El que crea la página: como en un navegador, no sube a los de afuera si no se pide. */
+class EventoDePagina extends Evento {
+  constructor(type, datos) { super(type, { bubbles: false, ...datos }); }
+}
+
 class Receptor {
   #oyentes = new Map();
   addEventListener(tipo, f) { this.#oyentes.set(tipo, new Set([...(this.#oyentes.get(tipo) || []), f])); }
@@ -251,7 +256,7 @@ export function pagina(archivo, { direccion, atiende, guardado = almacen(), modo
     return r;
   }
   ventana.apaga = () => { red.modo = 'sin'; };
-  Object.assign(globalThis, { document: doc, window: ventana, location: ventana.location, history: historial, localStorage: guardado, fetch, Node: Nodo, CSS: { escape: (s) => s.replace(/[^\w-]/g, '\\$&') } });
+  Object.assign(globalThis, { document: doc, window: ventana, location: ventana.location, history: historial, localStorage: guardado, fetch, Node: Nodo, Event: EventoDePagina, CSS: { escape: (s) => s.replace(/[^\w-]/g, '\\$&') } });
   globalThis.addEventListener = ventana.addEventListener.bind(ventana);
   globalThis.removeEventListener = ventana.removeEventListener.bind(ventana);
   return { doc, ventana, red, historial, guardado };
