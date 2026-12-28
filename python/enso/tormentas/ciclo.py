@@ -6,6 +6,8 @@ minutos de su imagen y la página pasa a decir «sin datos».
 
 from __future__ import annotations
 
+import contextlib
+import email.utils
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -16,6 +18,7 @@ import numpy as np
 
 from ..tablero.pro_red import FuenteError, pide
 from . import ambiente, archivo, celulas, comprueba, documento, gfs, goes, modelo, movimiento, rasgos, recalibra
+from .intentos import Basta, Intentos, motivo
 
 #: Cuánto pasado se mira (para el movimiento, media hora; para la historia de cada tormenta, una hora).
 PASADO = timedelta(minutes=60)
@@ -24,15 +27,32 @@ EDAD_MAXIMA = timedelta(minutes=45)
 MOVIMIENTO = timedelta(minutes=30)
 #: Imágenes que hacen falta en la última media hora (de 4) para medir hacia dónde se mueve la lluvia.
 MINIMO_IMAGENES = 3
+#: Con el reloj más corrido que esto no se calcula: con tres días de atraso saldría, sin que nada falle, el pronóstico de hace tres días.
+RELOJ_CORRIDO = timedelta(minutes=10)
 
 
 @dataclass(frozen=True)
 class Red:
-    """Cómo se pide cada fuente. Las pruebas ponen aquí archivos grabados."""
+    """Cómo se pide cada fuente. Las pruebas ponen aquí archivos grabados. ``adelanto``: cuánto le lleva el reloj de la NOAA al de esta
+    computadora, según su última respuesta; ``None`` si todavía no contestó."""
 
     imagen: goes.Trae
     modelo: gfs.TraeRango
     memoria: Optional[goes.Memoria] = None
+    adelanto: Callable[[], Optional[timedelta]] = lambda: None
+
+
+def reloj_corrido(red: Red) -> Optional[timedelta]:
+    """Cuánto, si es más de lo tolerable."""
+    corrido = red.adelanto()
+    return corrido if corrido is not None and abs(corrido) > RELOJ_CORRIDO else None
+
+
+def revisa_reloj(red: Red) -> None:
+    corrido = reloj_corrido(red)
+    if corrido:
+        raise FuenteError(f"el reloj de esta computadora está {'atrasado' if corrido > timedelta(0) else 'adelantado'} "
+                          f"{abs(corrido) // timedelta(minutes=1)} minutos: se corrige en Ajustes del Sistema, General, Fecha y hora")
 
 
 def elegir(hay: dict[datetime, str], ahora: datetime) -> list[str]:
@@ -87,17 +107,53 @@ def _probabilidades(usa: list[goes.Imagen], ambientes: Mapping[str, object], m: 
     return v, np.stack(crudas)
 
 
+def _de_la_pagina(lineas: list[dict], ahora: datetime) -> list[dict]:
+    """Los días de los últimos 60, desde el primero en que el tablero recibió alguno: antes no había a quién avisar, y no es una falla."""
+    desde = (ahora - timedelta(days=recalibra.DIAS)).date().isoformat()
+    primero = min((x["dia"] for x in lineas if x["recibidos"]), default="9999")
+    return [x for x in lineas if x["dia"] >= max(desde, primero)]
+
+
 def resumen(lineas: list[dict], ahora: datetime) -> Optional[dict]:
     """Lo comprobado en los últimos 60 días, para el documento: la ventana que avisa con tiempo, donde no llovía al calcular.
+    ``emitidos`` son los que el tablero recibió; en los aciertos entran también los que se calcularon a su hora y no llegaron.
     ``None`` si todavía no hay ninguno. El detalle por ventana y región queda en ``comprobacion.jsonl``."""
-    desde = (ahora - timedelta(days=recalibra.DIAS)).date().isoformat()
-    usa = [x for x in lineas if x["dia"] >= desde]
+    usa = _de_la_pagina(lineas, ahora)
     if not usa:
         return None
     con_tiempo = next(x for x in recalibra.puntaje(usa, solo_secas=True) if x["ventana"] == rasgos.CON_TIEMPO)
-    return {"desde": usa[0]["dia"], "hasta": usa[-1]["dia"], "emitidos": sum(x["emitidos"] for x in usa),
+    return {"desde": usa[0]["dia"], "hasta": usa[-1]["dia"], "emitidos": sum(x["recibidos"] for x in usa),
             "esperados": sum(x["esperados"] for x in usa),
             **{k: con_tiempo[k] for k in ("diasConLluvia", "mejoraPct", "mejoraRango")}}
+
+
+def reune(red: Red, carpeta: Path, claves: list[str], ultima: datetime, avisa: Callable[[str], None]) -> tuple[list[goes.Imagen], dict[str, object]]:
+    """Las imágenes de la última hora, con la más nueva, y los modelos del tiempo que ya estaban publicados al emitir."""
+    imagenes = goes.bajar(red.imagen, claves, avisa, memoria=red.memoria)
+    if not imagenes or imagenes[-1].hora != ultima:
+        raise FuenteError(f"no se pudo leer la imagen de las {ultima:%H:%M} UTC")
+    ambientes = ambiente.recientes(ultima + timedelta(minutes=rasgos.DEMORA_MIN), ambiente.guardado(carpeta, red.modelo), avisa)
+    if len(ambientes) < len(ambiente.FUENTES):
+        avisa(f"modelos del tiempo que llegaron: {', '.join(ambientes) or 'ninguno'}; se usa el ajuste hecho para ese caso")
+    return imagenes, ambientes
+
+
+def pronostica(imagenes: list[goes.Imagen], ambientes: Mapping[str, object], m: modelo.Modelo, lineas: list[dict],
+               emitido: datetime) -> tuple[Calculo, archivo.Pronostico]:
+    """``lineas``: los días ya contados a esa hora, de los que sale la corrección."""
+    c, ultima = calcular(imagenes, ambientes, m), imagenes[-1]
+    publicada = recalibra.publicada(recalibra.correccion(lineas, m.ficha["version"]))
+    ya = documento.en_documento(rasgos.maximo_cerca(np.nan_to_num(ultima.lluvia) >= rasgos.FUERTE)) > 0
+    return c, archivo.Pronostico(ultima.hora, emitido, m.ficha["version"], c.cruda, publicada, ya)
+
+
+def _contados(carpeta: Path, avisa: Callable[[str], None]) -> list[dict]:
+    """Si el disco no entrega la cuenta de los aciertos, el pronóstico sale igual, sin corregir y sin decir cuánto acierta."""
+    try:
+        return comprueba.leer(carpeta, avisa)
+    except OSError as e:
+        avisa(f"el disco no entregó la cuenta de los aciertos: {e}")
+        return []
 
 
 def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None] = print,
@@ -105,49 +161,62 @@ def correr(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None
     """Un cálculo. ``None`` si la última imagen ya se había usado. ``avisa`` recibe lo que faltó sin impedirlo. ``revisa`` falla si
     el documento no sirve: entonces el pronóstico no queda guardado, y la vuelta siguiente lo intenta otra vez."""
     hay = goes.disponibles(red.imagen, ahora - timedelta(hours=2), ahora)
+    revisa_reloj(red)
     claves = elegir(hay, ahora)
     if max(hay) == archivo.ultima_imagen(carpeta, ahora):
         return None
-    imagenes = goes.bajar(red.imagen, claves, avisa, memoria=red.memoria)
-    if not imagenes or imagenes[-1].hora != max(hay):
-        raise FuenteError(f"no se pudo leer la imagen de las {max(hay):%H:%M} UTC")
-    ambientes = ambiente.recientes(max(hay) + timedelta(minutes=rasgos.DEMORA_MIN), ambiente.guardado(carpeta, red.modelo), avisa)
-    if len(ambientes) < len(ambiente.FUENTES):
-        avisa(f"modelos del tiempo que llegaron: {', '.join(ambientes) or 'ninguno'}; se usa el ajuste hecho para ese caso")
-    m, lineas = modelo.cargar(), comprueba.leer(carpeta, avisa)
-    c = calcular(imagenes, ambientes, m)
-    publicada = recalibra.publicada(recalibra.correccion(lineas, m.ficha["version"]))
+    imagenes, ambientes = reune(red, carpeta, claves, max(hay), avisa)
+    m, lineas = modelo.cargar(), _contados(carpeta, avisa)
+    c, x = pronostica(imagenes, ambientes, m, lineas, ahora)
     ultima = imagenes[-1]
-    ya = documento.en_documento(rasgos.maximo_cerca(np.nan_to_num(ultima.lluvia) >= rasgos.FUERTE)) > 0
     doc = documento.documento(
         imagen=ultima.hora, lluvia=ultima.lluvia, ventanas=c.ventanas,
-        probabilidades=[documento.en_porcentaje(c.cruda[k], publicada[k]) for k in range(len(c.cruda))],
+        probabilidades=[documento.en_porcentaje(c.cruda[k], x.publicada[k]) for k in range(len(c.cruda))],
         tormentas=c.tormentas, ficha=m.ficha, comprobacion=resumen(lineas, ahora),
         ambiente={f.texto: ambientes[n].corrida if n in ambientes else None for n, f in ambiente.FUENTES.items()}, ahora=ahora, demo=False)
     revisa(doc)
-    archivo.guardar(carpeta, archivo.Pronostico(ultima.hora, ahora, m.ficha["version"], c.cruda, publicada, ya))
+    archivo.guardar(carpeta, x)
     return doc
 
 
 def de_internet(cliente: httpx.Client, memoria: Optional[goes.Memoria] = None) -> Red:
-    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo), memoria)
+    adelanto = []
+
+    def mira_la_hora(r: httpx.Response) -> None:
+        with contextlib.suppress(KeyError, ValueError, TypeError):
+            adelanto[:] = [email.utils.parsedate_to_datetime(r.headers["date"]) - datetime.now(timezone.utc)]
+    cliente.event_hooks = {"response": [mira_la_hora]}
+    return Red(lambda direccion: pide(cliente, direccion), lambda direccion, tramo: pide(cliente, direccion, tramo), memoria,
+               lambda: adelanto[0] if adelanto else None)
 
 
-def poner_al_dia(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None] = print) -> Optional[dict]:
-    """Cuenta un día, el más viejo que se pueda comprobar, y devuelve su línea. Uno sin imágenes espera su turno sin detener a los
-    que siguen."""
+def trae_del_pasado(red: Red, avisa: Callable[[str], None]) -> comprueba.TraeImagenes:
     def trae(desde: datetime, hasta: datetime, minimo: int, parte: float) -> list[goes.Imagen]:
         hay = goes.disponibles(red.imagen, desde, hasta)
         if len(hay) < minimo:  # antes de bajar 300 MB que no alcanzarían
             raise FuenteError(f"la NOAA publicó {len(hay)} imágenes entre {desde:%d/%m %H:%M} y {hasta:%d/%m %H:%M} UTC, hacen falta {minimo}")
-        leidas = goes.bajar(red.imagen, list(hay.values()), avisa, memoria=red.memoria)
+        leidas = goes.bajar(red.imagen, list(hay.values()), avisa, memoria=red.memoria, toleradas=len(hay) - int(parte * len(hay)))
         if len(leidas) < int(parte * len(hay)):
             raise FuenteError(f"de las {len(hay)} imágenes publicadas se pudieron leer {len(leidas)}: se vuelve a intentar")
         return leidas
+    return trae
 
+
+def poner_al_dia(carpeta: Path, red: Red, ahora: datetime, avisa: Callable[[str], None], intentos: Intentos) -> Optional[dict]:
+    """Cuenta un día, el más viejo que se pueda comprobar, y devuelve su línea. Uno que falla, por lo que sea, espera tres horas sin
+    detener a los que siguen. ``Basta`` detiene a todos hasta la vuelta siguiente."""
     for dia in comprueba.pendientes(carpeta, ahora):
+        cual = f"contar {dia}"
+        if not intentos.toca(cual, ahora):
+            continue
         try:
-            return comprueba.comprobar_dia(carpeta, dia, trae, ahora, avisa)
-        except FuenteError as e:
-            avisa(f"no se pudo comprobar el {dia}: {e}")
+            x = comprueba.comprobar_dia(carpeta, dia, trae_del_pasado(red, avisa), intentos.van(cual), avisa)
+        except Basta as e:
+            e.anota(intentos, cual, ahora)
+            raise
+        except Exception as e:  # noqa: BLE001 — si un solo día raro detuviera la cuenta, no se contaría ninguno más
+            intentos.fallo(cual, ahora, motivo(e))
+        else:
+            intentos.salio(cual)
+            return x
     return None

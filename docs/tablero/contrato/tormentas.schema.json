@@ -626,7 +626,7 @@
      }
     }
    ],
-   "description": "los cálculos de los últimos 60 días contra lo que pasó: ventana 4, solo donde no llovía al calcular"
+   "description": "los cálculos de los últimos 60 días contra lo que pasó: ventana 4, solo donde no llovía al calcular. emitidos: los que el tablero recibió, desde el primer día en que recibió alguno"
   },
   "capitales": {
    "type": "object",
