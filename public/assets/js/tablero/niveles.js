@@ -46,7 +46,14 @@ export const SENTIDO = {
   dengue: { titulo: 'Dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados. El boletín llega con una a dos semanas de atraso.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   leptospirosis: { titulo: 'Leptospirosis', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son casos ya notificados, confirmados y probables. Sube después de las inundaciones.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   muertes: { titulo: 'Fallecidos por dengue', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son muertes notificadas en el año, con las que todavía se investigan.', probable: MEDIDO },
-  diarreas: { titulo: 'Diarreas', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son episodios ya atendidos en lo que va del año, no solo esta semana.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
+  camas: { titulo: 'Camas ocupadas', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: lo informan los hospitales del MINSA y de los gobiernos regionales. EsSalud y las clínicas no están.', probable: `${MEDIDO} ${ACUERDO} Desde 85 % ocupado, estudios de otros países ven más riesgo de no encontrar cama.` },
+  uviclin: { titulo: 'Camas solo para dengue', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí. Son las unidades abiertas solo para dengue; un hospital también atiende dengue en otros servicios.', probable: `${MEDIDO} ${ACUERDO}` },
+  uci: { titulo: 'Cuidados intensivos', quien: 'MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son las camas UCI que informan los hospitales del MINSA y de los gobiernos regionales, para cualquier enfermedad.', probable: `${MEDIDO} ${ACUERDO}` },
+  'dengue-pico': { titulo: 'Dengue frente a su peor semana', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí. Se compara con la semana que más casos tuvo cada departamento entre 2023 y 2025. Desde 100 %, ya la superó.', probable: `${MEDIDO} ${ACUERDO}` },
+  'lluvia-gente': { titulo: 'Gente en aviso de lluvia', quien: 'SENAMHI e INEI', certeza: 'aviso', que: ['', '', '', ''], pasa: 'No se sabe: es cuánta gente vive donde hay aviso naranja o rojo, no cuánta está afectada.', probable: SIN_PROBABILIDAD },
+  'quebradas-gente': { titulo: 'Gente en aviso de huaico', quien: 'SENAMHI e INEI', certeza: 'aviso', que: ['', '', '', ''], pasa: 'No se sabe: cuenta a todo el distrito, y no solo a quien vive junto a una quebrada.', probable: SIN_PROBABILIDAD },
+  'agua-gente': { titulo: 'Conexiones sin agua', quien: 'SUNASS', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son las conexiones que declara cada empresa de agua. Algunos cortes no lo dicen, y el total es «al menos».', probable: MEDIDO },
+  diarreas: { titulo: 'Diarreas', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones de una semana ya cerrada. Una persona puede tener más de un episodio.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
 };
 
@@ -54,8 +61,8 @@ export const SENTIDO = {
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'El número es cuántos de los cinco temas están en alerta en cada lugar. No es un nivel de gravedad: 3 son tres temas a la vez.'],
-    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo en alguna parte del lugar. Enfermedades, con 50 casos de dengue o más por 100 000 habitantes en la semana; las diarreas no cuentan, porque el dato es la suma del año.'],
-    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos y combustible solo se saben por departamento. El sistema sanitario no se cuenta: nadie publica un dato por lugar.'],
+    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo en alguna parte del lugar. Enfermedades, con 50 casos de dengue o 10 de leptospirosis por 100 000 habitantes en la semana. Sanitario, con 85 % de las camas ocupadas, en general o en las unidades solo para dengue; las diarreas no cuentan: hay todo el año y nadie fija desde cuántas es una alerta.'],
+    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, ríos, combustible y camas solo se saben por departamento.'],
     ['En qué orden', 'Primero, donde hay más temas en alerta; si empatan, donde más están en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
     ['Qué no dice', 'No suma niveles ni mide el daño. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },

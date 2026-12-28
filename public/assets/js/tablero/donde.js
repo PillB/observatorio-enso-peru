@@ -18,11 +18,16 @@ const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), prov
   lugar: i.ambito.nivel === 'departamento' ? '' : i.ambito.nivel === 'provincia' ? '' : sinParentesis(i.ambito.nombre), que: i.nombre, nivel: i.nivel?.texto || '', rango: i.rango, valor: 1, hora: i.datosHasta, enlace: i.enlace, quien: i.institucion });
 const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0) || String(b.hora).localeCompare(String(a.hora)) || a.codigo.localeCompare(b.codigo));
 
+/** El CDC no da el número cuando son menos de 5 personas. Eso no es cero ni es «sin dato»: se dice tal cual. */
+const POCOS = /^Menos de 5 personas/;
+const cuantos = (i) => (i.valor === null ? POCOS.test(i.motivo) && 'menos de 5' : fmtNumber(i.valor));
+/** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
+export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
 /** Un conteo por departamento: ahí el valor es cuántos, y no hay nada más fino. ``mas``: otra familia que se dice al lado. */
 function porDepto(lista, familia, unidad, mas) {
-  const otra = new Map(mas ? lista.filter((i) => i.familia === mas[0] && i.valor !== null).map((i) => [i.ambito.codigo, i.valor]) : []);
-  return lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && i.valor > 0)
-    .map((i) => ({ ...suelto(i), valor: i.valor, que: [`${fmtNumber(i.valor)} ${unidad}`, otra.has(i.ambito.codigo) && `${fmtNumber(otra.get(i.ambito.codigo))} ${mas[1]}`].filter(Boolean).join('; ') }))
+  const otra = new Map(mas ? lista.filter((i) => i.familia === mas[0]).map((i) => [i.ambito.codigo, cuantos(i)]) : []);
+  return lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && i.valor !== 0 && cuantos(i))
+    .map((i) => ({ ...suelto(i), valor: i.valor ?? 0, que: [`${cuantos(i)} ${unidad}`, otra.get(i.ambito.codigo) && `${otra.get(i.ambito.codigo)} ${mas[1]}`].filter(Boolean).join('; ') }))
     .sort((a, b) => b.valor - a.valor);
 }
 /** Si no llegó el detalle, al menos cuántos hay en cada departamento. */
@@ -30,11 +35,20 @@ const oConteo = (suyos, lista, familia, unidad) => (suyos.length ? suyos : porDe
 const SOLO_PAIS = 'La fuente solo da el total del país: no se sabe en qué departamentos.';
 const FALLECIDOS = 'fallecidos en el año';
 
+const SIN_ESSALUD = 'Son hospitales del MINSA y de los gobiernos regionales; EsSalud y las clínicas no informan aquí.';
+/** Los hospitales con camas ocupadas por dengue. El distrito va en el identificador, y el nombre lo trae entre paréntesis. */
+function hospitales(lista) {
+  return lista.filter((i) => i.familia === 'camas-dengue-hospital' && i.valor).map((i) => {
+    const codigo = i.id.split(':')[1];
+    return { ...suelto({ ...i, ambito: { nivel: 'distrito', codigo, nombre: i.ambito.nombre } }), valor: i.valor, que: `${fmtNumber(i.valor)} camas ocupadas por dengue` };
+  }).sort((a, b) => b.valor - a.valor);
+}
+
 /** Por número: la capa que va debajo de los pines, qué se lista y qué hay que saber de esa lista. */
 const DE = {
-  dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC lo publica aquí por departamento.' },
-  leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC lo publica aquí por departamento.' },
-  diarreas: { capa: 'diarreas', prefijo: 'episodios en el año', lee: (l) => porDepto(l, 'diarreas-casos', 'episodios en el año') },
+  dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, no publica el número.' },
+  leptospirosis: { capa: 'leptospirosis', lee: (l) => porDepto(l, 'leptospirosis-se', 'casos en la semana', ['leptospirosis-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, no publica el número.' },
+  diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
   respiratorias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
@@ -42,7 +56,9 @@ const DE = {
   quebradas: { capa: 'quebradas', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-quebradas' && alta(i)) },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'vías cerradas'), nota: 'Son las vías cerradas. Las de paso restringido están en «Vías», en Detalle.' },
-  camas: { capa: null, lee: (l) => porDepto(l, 'camas-dengue-libres', 'camas libres', ['camas-dengue', 'habilitadas']), vacio: 'Todavía no se lee el panel de camas para dengue. Las camas de todo el hospital no las publica ninguna institución.' },
+  camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
+  uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
+  'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
   medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'La Contraloría visita pocos establecimientos: donde no hay nota, no se sabe.' },
 };
 export const capaDe = (id) => DE[id]?.capa || null;

@@ -3,6 +3,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
+import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
@@ -98,10 +99,63 @@ const conteo = (familia, cortes, uno, varios) => (lista) => {
   return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { tramo: tramoDe(cortes, i.valor), valor: i.valor, dice: n(i.valor, uno, varios) }])), finos: new Map(), corte: 'departamento', de: suyos };
 };
 
-const DENGUE = [1, 10, 50, 100], LEPTO = [0.1, 1, 5, 10], MUERTES = [1, 10, 30, 100], DIARREAS = [25, 40, 55, 70];
-/** ``suma``: es lo acumulado del año, y no dice cómo está hoy: no entra en la tabla de todos los temas.
+// --- Cuánta gente alcanza ---------------------------------------------------------------------------------------------
+// Un mapa de áreas pintado con totales solo muestra dónde vive más gente (CDC, «Data maps»): se pinta la parte de cada lugar, y el
+// total se dice al lado. Los cortes son fijos, y no los de cada día: así el color de hoy se compara con el de ayer.
+
+/** Qué parte de la gente vive en distritos con aviso naranja o rojo, por departamento y por provincia. ``lector``: el del aviso. */
+const enAviso = (lector, cortes) => (lista) => {
+  const { deptos, finos, de } = lector(lista), suma = new Map();
+  for (const [codigo, gente] of GENTE) {
+    const en = ((finos.get(codigo) || finos.get(codigo.slice(0, 4)))?.rango ?? 0) >= 2 ? gente : 0;
+    for (const k of [codigo.slice(0, 2), codigo.slice(0, 4)]) { const s = suma.get(k) || [0, 0]; suma.set(k, [s[0] + en, s[1] + gente]); }
+  }
+  const valor = ([en, son]) => ({ tramo: tramoDe(cortes, en / son * 100), valor: en / son * 100, personas: en, dice: en ? `${fmtNumber(en / son * 100, 0)} % de su gente, ${fmtNumber(en)} personas` : 'nadie en naranja o rojo' });
+  // Con el departamento en naranja y sin el detalle de sus distritos no se sabe cuánta gente es: queda como sin dato.
+  const sabe = ([c, v]) => v.rango < 2 || [...finos.keys()].some((k) => k.startsWith(c));
+  const van = new Map([...deptos].filter(sabe).map(([c]) => [c, valor(suma.get(c))]));
+  return { deptos: van, finos: new Map([...suma].filter(([k]) => k.length === 4 && van.has(k.slice(0, 2))).map(([k, s]) => [k, valor(s)])), corte: 'provincia', de };
+};
+
+/** Conexiones sin agua por cada mil viviendas. Hay cortes que no dicen a cuántas alcanzan: se dice, y el total es «al menos». */
+function sinAgua(lista) {
+  const leidos = enDeptos(lista, 'agua-cortes').filter((i) => vivo(i) && i.valor !== null), cortes = eventosDe(lista, 'corte-imprevisto', 'corte-programado');
+  const deptos = new Map(leidos.map(({ ambito: { codigo }, valor: cuantos }) => {
+    const suyos = cortes.filter((i) => dep(i) === codigo), son = suyos.reduce((s, i) => s + (i.valor || 0), 0), callan = suyos.filter((i) => !i.valor).length, v = son / VIVIENDAS[codigo] * 1000;
+    if (cuantos && !son) return [codigo, null];
+    return [codigo, { tramo: tramoDe(SIN_AGUA, v), valor: v, dice: son ? `${callan ? 'al menos ' : ''}${fmtNumber(son)} conexiones, ${fmtNumber(v, v < 10 ? 1 : 0)} por 1 000 viviendas` : 'ningún corte' }];
+  }).filter(([, v]) => v));
+  return { deptos, finos: new Map(), corte: 'departamento', de: leidos };
+}
+
+/** La semana frente a la peor de los tres años anteriores. «Veces lo usual» no sirve de color: en diciembre casi no hay dengue (Lima tuvo 24,
+ * 6 y 0 casos en esta semana), y toda la costa saldría igual de oscura. */
+function frenteAlPico(lista) {
+  const suyos = enDeptos(lista, 'dengue-se').filter((i) => i.valor !== null), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
+  const deptos = new Map(suyos.filter((i) => pico.has(i.ambito.codigo)).map((i) => {
+    const era = pico.get(i.ambito.codigo), v = i.valor / era * 100;
+    return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${fmtNumber(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
+  }));
+  return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
+}
+
+/** Qué parte de las camas está ocupada. La fuente da las libres y, de denominador, todas. Donde no informa ningún hospital no sale nada: es
+ * «sin dato», y no «camas libres». */
+const ocupacion = (libres) => (lista) => {
+  const suyos = enDeptos(lista, libres).filter((i) => i.valor !== null && i.denominador);
+  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, dice: `${fmtNumber(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
+};
+
+const PERSONAS = [10, 25, 50, 75], SIN_AGUA = [1, 5, 20, 50], PICO = [10, 25, 50, 100], CAMAS = [50, 70, 85, 95];
+const DENGUE = [1, 10, 50, 100], LEPTO = [0.1, 1, 5, 10], MUERTES = [1, 10, 30, 100], DIARREAS = [25, 50, 100, 200];
+/** ``aparte``: mide otra cosa que el nivel de hoy, como lo acumulado del año o cuánta gente alcanza: no entra en la tabla de todos los temas.
  * ``niveles``: 'oficial' (lo puso una institución), 'propio' (acuerdo del Tablero) o la lista de tramos de una tasa. */
 export const CAPAS = {
+  'lluvia-gente': { tema: 'inundacion', titulo: 'Gente en aviso de lluvia', lee: enAviso(lluvia, PERSONAS), aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en zona naranja o roja' },
+  'quebradas-gente': { tema: 'huaicos', titulo: 'Gente en aviso de huaico', lee: enAviso(quebradas, PERSONAS), aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en distritos en naranja o rojo' },
+  'agua-gente': { tema: 'servicios', titulo: 'Conexiones sin agua', lee: sinAgua, aparte: true, niveles: SIN_AGUA, unidad: 'Conexiones sin agua por 1 000 viviendas' },
+  'dengue-pico': { tema: 'enfermedades', titulo: 'Dengue frente a su peor semana', lee: frenteAlPico, aparte: true, niveles: PICO, unidad: '% de su peor semana de 2023 a 2025' },
   lluvia: { tema: 'inundacion', titulo: 'Aviso de lluvia', lee: lluvia, niveles: 'oficial' },
   rios: { tema: 'inundacion', titulo: 'Ríos', lee: rios, niveles: 'oficial' },
   quebradas: { tema: 'huaicos', titulo: 'Posible huaico', lee: quebradas, niveles: 'oficial' },
@@ -110,12 +164,15 @@ export const CAPAS = {
   combustible: { tema: 'servicios', titulo: 'Combustible', lee: combustible, niveles: 'propio' },
   dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
   leptospirosis: { tema: 'enfermedades', titulo: 'Leptospirosis', lee: tasa('leptospirosis-se', 1e5, LEPTO, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: LEPTO, unidad: 'Casos de la semana por 100 000 habitantes' },
-  muertes: { tema: 'enfermedades', titulo: 'Fallecidos por dengue', lee: conteo('dengue-muertes', MUERTES, 'fallecido', 'fallecidos'), suma: true, niveles: MUERTES, unidad: 'Fallecidos en el año, con los que se investigan' },
+  muertes: { tema: 'enfermedades', titulo: 'Fallecidos por dengue', lee: conteo('dengue-muertes', MUERTES, 'fallecido', 'fallecidos'), aparte: true, niveles: MUERTES, unidad: 'Fallecidos en el año, con los que se investigan' },
+  camas: { tema: 'sanitario', titulo: 'Camas ocupadas', lee: ocupacion('camas-disponibles'), niveles: CAMAS, unidad: '% de camas ocupadas, por cualquier enfermedad' },
+  uviclin: { tema: 'sanitario', titulo: 'Camas solo para dengue', lee: ocupacion('camas-uviclin-libres'), niveles: CAMAS, unidad: '% ocupado en las unidades solo para dengue' },
+  uci: { tema: 'sanitario', titulo: 'Cuidados intensivos', lee: ocupacion('camas-uci-disponibles'), niveles: CAMAS, unidad: '% de camas UCI ocupadas' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
-  diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-casos', 1e3, DIARREAS, 'episodios por 1 000 habitantes en el año'), suma: true, niveles: DIARREAS, unidad: 'Episodios del año por 1 000 habitantes' },
+  diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-se', 1e5, DIARREAS, 'episodios por 100 000 habitantes en la semana'), aparte: true, niveles: DIARREAS, unidad: 'Episodios de la semana por 100 000 habitantes' },
 };
 /** De qué filas de modelo1.js lee cada capa. */
-const DE_SALUD = ['salud', 'enfermedades'], FILAS = { dengue: DE_SALUD, leptospirosis: DE_SALUD, muertes: DE_SALUD, diarreas: DE_SALUD };
+const DE_SALUD = ['salud', 'enfermedades'], FILAS = { 'lluvia-gente': ['lluvia'], 'quebradas-gente': ['quebradas'], 'agua-gente': ['agua'], 'dengue-pico': DE_SALUD, camas: ['salud'], uviclin: ['salud'], uci: ['salud'], dengue: DE_SALUD, leptospirosis: DE_SALUD, muertes: DE_SALUD, diarreas: DE_SALUD };
 
 function lee(id, filas) {
   const { lee: lector, ...capa } = CAPAS[id], lista = filas.filter((f) => (FILAS[id] || [id]).includes(f.id)).flatMap((f) => f.lista);
@@ -152,12 +209,12 @@ function finosDe(capas) {
 
 const alto = (v) => v.rango >= 2, tramoAlto = (v) => v.tramo >= 3;
 /** Cuándo cuenta un tema en un lugar: naranja o rojo; o, sin nivel oficial, una tasa en los dos tramos más altos. ``provincia``: si su
- * dato sirve por provincia. Las diarreas no cuentan: lo publicado es la suma del año, y esa no dice si hoy hay una alerta. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
- * tasa de Piura no es la de Ayabaca. «Sanitario» no cuenta en ninguno: nadie publica cuántas camas quedan, y una
- * nota de faltantes de medicinas es de un establecimiento, no de un departamento. */
+ * dato sirve por provincia. Las diarreas no cuentan: hay todo el año, y nadie fija desde cuántas es una alerta. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
+ * tasa de Piura no es la de Ayabaca. «Sanitario» cuenta con 85 % de camas ocupadas, en
+ * general o en las unidades de dengue; una nota de faltantes de medicinas es de un establecimiento, y no cuenta. */
 const CUENTAN = [
-  ['enfermedades', [['dengue', tramoAlto, false]]], ['inundacion', [['lluvia', alto, true], ['rios', alto, false]]], ['huaicos', [['quebradas', alto, true]]],
-  ['servicios', [['agua', alto, true], ['transporte', alto, true], ['combustible', alto, false]]], ['sanitario', []],
+  ['enfermedades', [['dengue', tramoAlto, false], ['leptospirosis', (v) => v.tramo >= 4, false]]], ['inundacion', [['lluvia', alto, true], ['rios', alto, false]]], ['huaicos', [['quebradas', alto, true]]],
+  ['servicios', [['agua', alto, true], ['transporte', alto, true], ['combustible', alto, false]]], ['sanitario', [['camas', tramoAlto, false], ['uviclin', tramoAlto, false]]],
 ];
 
 /** Por provincia: el peor valor de sus distritos o, si la capa no es más fina, el de su departamento. */
@@ -190,12 +247,12 @@ function coinciden(capas, activos) {
   const solas = cuentan.map(([t, l]) => [t, l.filter(([, , sirve]) => sirve)]).filter(([, l]) => l.length);
   const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina)]).filter(([, v]) => v.faltan.length < solas.length));
   const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = cuentan.flatMap(([, l]) => l.map(([id]) => capas[id])).filter((c) => c.atrasada);
-  return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, pueden: cuentan.filter(([, l]) => l.length),
+  return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, porQue: Object.fromEntries(cuentan.map(([t, l]) => [t, l.map(([id]) => capas[id]).find((c) => c.falta)?.motivo || ''])), pueden: cuentan.filter(([, l]) => l.length),
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`).join(' ') };
 }
 
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
-/** Los que tienen con qué contarse: elegir «Sanitario» no cambiaría nada, porque nadie publica un dato por lugar. */
+/** Los que tienen con qué contarse por lugar: uno sin capas no cambiaría nada al elegirlo. */
 export const TEMAS_CON_LUGAR = CUENTAN.filter(([, l]) => l.length).map(([t]) => t);
 /** Todas las capas, ya leídas, por su id. */
 export function leeCapas(filas, activos = TEMAS_CUENTAN) {

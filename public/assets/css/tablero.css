@@ -163,10 +163,6 @@
 .tb-tema-cab .tb-chip { position: relative; z-index: 1; font-family: inherit; min-height: 24px; }
 button.tb-chip { cursor: help; }
 .tb-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 0.9rem; }
-/* Tres números en una tarjeta: el texto va debajo, y así caben en un renglón. */
-.tb-nums-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tb-nums-3 .tb-num { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
-.tb-nums-3 .tb-num > b { font-size: 1.9rem; }
 .tb-num { display: flex; align-items: center; gap: 0.5rem; line-height: 1.15; font-size: 0.86rem; }
 .tb-num > b { flex: none; font-size: 2.5rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 /* La versión con los departamentos de cada número. */
@@ -176,6 +172,7 @@ button.tb-chip { cursor: help; }
 .tb-desglose button + button::before { content: '· '; }
 .tb-desglose button:hover { text-decoration: underline; }
 .tb-desglose b { color: var(--fg); font-variant-numeric: tabular-nums; }
+@media screen and (min-width: 1100px) { .tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.335); } }
 @media screen and (min-width: 1100px) and (min-height: 540px) { /* los renglones de más salen del ancho del mapa, no de la altura */
   .tb-p1.tb-con-desglose [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.3); }
   .tb-con-desglose .tb-tema { padding-block: 0; }
@@ -191,8 +188,14 @@ button.tb-chip { cursor: help; }
 .tb-num[aria-pressed='true'] { outline: 2px solid var(--pin); outline-offset: 1px; }
 .tb-i { flex: none; align-self: flex-start; width: 24px; height: 24px; padding: 0; border: 1px solid var(--fg-3); border-radius: 50%; background: var(--bg-elev); color: var(--brand); font: italic 700 0.86rem/1 Georgia, serif; cursor: pointer; }
 .tb-i:hover { background: var(--brand); color: var(--brand-ink); }
-.tb-muertes { display: block; } .tb-muertes b { font-size: 1.35rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.tb-kpi-f .tb-num { flex-direction: column; align-items: flex-start; gap: 0; }
+.tb-muertes { display: block; } .tb-muertes b { font-size: 1.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
+   para que sus textos empiecen en la misma línea. */
+.tb-nums-4 { row-gap: 0.4rem; } .tb-nums-4 .tb-num > b { font-size: 2.1rem; }
+.tb-kpi-f .tb-num small { display: block; }
+.tb-kpi-f .tb-num > b, .tb-kpi-f .tb-num > .tb-ancho { flex: none; width: 3.55em; font-size: 1.7rem; white-space: nowrap; }
+.tb-sala .tb-nums-4 .tb-kpi-f .tb-num > b { width: 3.2em; font-size: 1.65rem; } .tb-sala .tb-kpi-f .tb-num { gap: 0.55rem; line-height: 1.1; } .tb-sala .tb-kpi-f .tb-num > span { font-size: 0.86em; }
+.tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio, .tb-nums-4 > .tb-kpi:not(.tb-kpi-f):nth-child(n+3)) { display: none; }
 .tb-frase::first-letter { text-transform: uppercase; }
 .tb-sala .tb-i { display: none; }
 /* Los pines de un número: un color que no es de ningún nivel. */
@@ -304,10 +307,11 @@ button.tb-chip { cursor: help; }
   .tb-tema { padding-block: 0; }
   .tb-num > b { font-size: 2.1rem; }
   .tb-num-sd > b { font-size: 1.2rem; }
-  .tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.36); }
+  .tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.335); }
   .tb-tema-cab .tb-chip { min-height: 0; }
   .tb-mapa-l .tb-lugares:not(.tb-corre) > li:nth-child(n+6) { display: none; } /* el botón de abajo dice cuántos son en total */
   .tb-num, .tb-num small, .tb-num small .tb-hora { font-size: 0.78rem; }
+  .tb-contexto { display: flex; gap: 0 1.2rem; } .tb-contexto > * { margin: 0; }
   .tb-num { line-height: 1.08; }
   .tb-bloque-num b { font-size: 1.35rem; }
 }
@@ -527,8 +531,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-banda { flex-wrap: wrap; }
 }
 @media screen and (max-width: 719px) {
-  .tb-nums, .tb-nums-3 { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  .tb-nums-3 .tb-num { flex-direction: row; align-items: center; gap: 0.5rem; }
+  .tb-nums { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .tb-panel h2 { white-space: normal; }
   .tb-zonas-agua { columns: auto; }
   .tb-zona li { grid-template-columns: auto minmax(0, 1fr) auto; }
