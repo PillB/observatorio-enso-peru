@@ -1,7 +1,6 @@
 // Última puerta antes de publicar. No corrige nada: si algo no cuadra, se detiene y el CSV publicado queda como estaba.
 const plan = $('Elegir fichas').first().json;
 const pedido = $('Comprobar pedido').first().json;
-const cfg = $('Configuración').first().json;
 const quitados = $input.first().json;
 // La alerta se calcula sobre toda la tabla en cada corrida: un corte nuevo puede alargar otro ya publicado.
 const r = { ...quitados, filas: conAlertas(quitados.filas, GEO, DENSIDAD) };
@@ -19,8 +18,6 @@ const resumen = {
 const cambia = csv !== plan.anterior;
 const resultado = resultadoDe({ cambio: cambia, fallidas: fallas.length });
 const faltan = fallas.length ? `; parcial, ${fallas.length} fichas sin leer` : '';
-const cuerpo = {
-  message: `datos: cortes de agua del ${resumen.rango}, ${resumen.nuevas} nuevos (${resumen.filas_total} en total${faltan})`,
-  branch: cfg.rama, content: Buffer.from(csv, 'utf8').toString('base64'), ...(plan.sha ? { sha: plan.sha } : {}),
-};
-return [{ json: { cambio: cambia, resumen: { resultado, fichas_pedidas: plan.fichas.length, ...resumen }, cuerpo } }];
+const mensaje = cambia ? `datos: cortes de agua del ${resumen.rango}, ${resumen.nuevas} nuevos (${resumen.filas_total} en total${faltan})`
+  : `estado: ${resultado}, ${fallas.length} de ${plan.fichas.length} fichas sin leer`;
+return [{ json: { cambio: cambia, csv, mensaje, resumen: { resultado, fichas_pedidas: plan.fichas.length, ...resumen } } }];

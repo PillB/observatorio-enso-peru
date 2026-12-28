@@ -69,6 +69,7 @@ let r = await corrida('una-ficha-caida');
 assert.equal(r.guardado?.resultado, 'parcial', r.texto.slice(-3000));
 assert.deepEqual(r.guardado.sin_ficha.map((f) => f.codigo), ['900003']);
 assert.deepEqual(r.codigos, TODOS.filter((c) => c !== '900003'));
+assert.equal(String(estado.archivos.get('README.md')), 'nota', 'los demás archivos de la rama se conservan');
 
 estado.caidas.clear();
 r = await corrida('se-recupera');
@@ -91,14 +92,23 @@ assert.match(r.texto, /No se pudieron leer 10 de 10 fichas/);
 assert.ok(r.igual('cortes_sunass.csv') && r.igual('estado.json'), 'no se publica nada');
 
 estado.caidas.clear();
-estado.conflicto = 'cortes_sunass.csv';
-r = await corrida('conflicto-409');
-assert.match(r.texto, /GitHub respondió 409 al publicar/);
-assert.ok(r.igual('cortes_sunass.csv') && r.igual('estado.json'));
+// Falle la escritura que falle, el CSV y su estado quedan como estaban: nunca uno nuevo con el otro viejo.
+for (const [i, pedido] of ['POST git/trees', 'POST git/commits', 'PATCH git/refs/heads/data-cortes-agua'].entries()) {
+  estado.rechaza = pedido;
+  r = await corrida(`escritura-${i + 1}-falla`);
+  assert.match(r.texto, /GitHub respondió 503 al (preparar|crear|publicar)/, pedido);
+  assert.ok(r.igual('cortes_sunass.csv') && r.igual('estado.json'), pedido);
+}
+estado.rechaza = '';
 const pausas = estado.tiempos.slice(1).map((t, i) => t - estado.tiempos[i]);
 assert.ok(pausas.length === 9 && Math.min(...pausas) > 900, `la Sunass recibe una ficha por segundo: ${pausas}`);
 
-estado.conflicto = '';
+estado.intruso = r.csv.replace(/^900010,.*\n/m, '');
+assert.notEqual(estado.intruso, r.csv);
+r = await corrida('otra-corrida-publica');
+assert.match(r.texto, /GitHub respondió 422 al publicar/);
+assert.ok(r.csv === estado.intruso && r.igual('estado.json'), 'queda lo que publicó la otra corrida');
+estado.intruso = '';
 for (const c of estado.cortes) c.motivo = 'OTROS';
 await importar('si');
 r = await corrida('con-modelo');

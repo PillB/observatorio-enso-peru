@@ -19,7 +19,7 @@ El archivo no trae claves ni datos de personas.
 ```mermaid
 flowchart TD
   T["Cada día a las 7 · Ejecutar a mano"] --> C["Configuración y Comprobar pedido<br/>14 días atrás y 14 adelante"]
-  C --> G["Listar rama y Leer CSV publicado"]
+  C --> G["Leer rama y Leer CSV publicado<br/>en el mismo commit"]
   G --> S["Buscar en la Sunass"] --> E["Elegir fichas<br/>solo cortes nuevos o cambiados"]
   E --> P["Bajar ficha y Leer ficha<br/>PDF, una por segundo"]
   P --> M["Preguntar la causa (modelo)<br/>apagado; solo si la ficha no la deja clara"]
@@ -30,8 +30,7 @@ flowchart TD
   A --> R
   R --> D["Quitar duplicados<br/>Python; si no hay ejecutor, JavaScript"]
   D --> V["Armar CSV<br/>horas seguidas, densidad y alerta"]
-  V --> W["Publicar en GitHub<br/>solo si algo cambió"] --> X["Guardar estado<br/>siempre"] --> Z["Resumen"]
-  V --> X
+  V --> W["Crear árbol y Crear commit<br/>el CSV, si cambió, y estado.json"] --> X["Avanzar rama<br/>sin forzar"] --> Z["Resumen"]
 ```
 
 | Tramo | Qué hace | Si falla |
@@ -40,8 +39,7 @@ flowchart TD
 | Sunass | Pide la lista de cortes y baja las fichas nuevas, las que cambiaron en el registro (horario, tipo, estado, motivo o empresa) y las de los últimos días | Una ficha que no abre queda nombrada en `estado.json` y se pide otra vez en la corrida siguiente. Si falla más de una de cada cinco, termina en error y no publica |
 | Causa | Primero lo que marcó la empresa y luego reglas de palabras. Con `usar_modelo` = `si`, después el modelo y al final el agente | El CSV sale igual y la causa queda `pendiente` |
 | Duplicados | Un código es una fila; los anulados salen; el mismo corte con dos códigos queda una vez | Si quedaran códigos repetidos o se perdiera un corte sin motivo, no publica |
-| Publicación | Escribe `cortes_sunass.csv` en la rama `data-cortes-agua`, que no se une a `main` | Si otro escribió antes, GitHub responde 409 y la corrida termina en error |
-| Estado | Escribe `estado.json` en la misma rama, aunque el CSV no cambie | La corrida termina en error |
+| Publicación | Escribe `cortes_sunass.csv` y `estado.json` en un solo commit de la rama `data-cortes-agua`, que no se une a `main`. Si el CSV no cambió, va solo el estado | La corrida termina en error y la rama queda como estaba. También si otro publicó mientras tanto: la rama nunca se fuerza |
 
 ## Cómo se sabe si una corrida salió bien
 
@@ -53,7 +51,9 @@ n8n no guarda las corridas de este flujo que terminan bien, porque llevan los PD
 | `completo` | Se leyó todo y se publicó un CSV nuevo |
 | `parcial` | Faltaron fichas, hasta una de cada cinco |
 
-Una corrida con error no toca ninguno de los dos archivos, salvo que el error sea al guardar `estado.json`: ahí el CSV ya se publicó. n8n la guarda y corre el «Error workflow». Si la hora de `estado.json` tiene más de un día, el flujo no corrió o falló.
+Los dos archivos se publican en el mismo commit, así que el estado siempre describe el CSV que tiene al lado. Quien lea los dos debe pedirlos en un mismo commit, no uno tras otro por el nombre de la rama. `csv_cambio` dice si esa corrida tocó el CSV.
+
+Una corrida con error no toca ninguno de los dos. n8n la guarda y corre el «Error workflow». Si la hora de `estado.json` tiene más de un día, el flujo no corrió o falló.
 
 El límite de una de cada cinco es una propuesta (`PERDIDA_MAXIMA` en `n8n/lib/cortes.js`).
 
@@ -89,7 +89,7 @@ La alerta usa las horas seguidas sin agua en la zona y la densidad del distrito:
 
 El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el responsable de los datos. El naranja, los tramos menores de 6 horas y el límite de 1500 son una propuesta y se pueden cambiar.
 
-`n8n/test/e2e-cortes.mjs` corre este mismo archivo en n8n de verdad, con Sunass, GitHub y modelo falsos, y el CI lo repite en las dos versiones. Prueba una ficha caída, su recuperación, una corrida sin novedades, un motivo corregido, todas las fichas caídas, un 409 de GitHub y el modelo encendido.
+`n8n/test/e2e-cortes.mjs` corre este mismo archivo en n8n de verdad, con Sunass, GitHub y modelo falsos, y el CI lo repite en las dos versiones. Prueba una ficha caída, su recuperación, una corrida sin novedades, un motivo corregido, todas las fichas caídas, una falla en cada una de las tres escrituras a GitHub, otra corrida que publica a la vez y el modelo encendido.
 
 **Cuánto tarda.** Con una ficha por segundo, 441 fichas tomaron 8 minutos, y la repetición, con 20 fichas, 26 segundos. A ese ritmo una carga de 31 días, con unas 1200 fichas, tomaría unos 22 minutos (cálculo, no medida). El flujo se corta a los 60. En esas pruebas el modelo y la Sunass eran locales: con los de verdad tarda algo más.
 
@@ -97,7 +97,7 @@ El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el respons
 
 1. **Probar la Sunass desde ese n8n.** Importar el flujo y ejecutar solo hasta «Buscar en la Sunass». No está medido si responde desde AWS. Si responde con un bloqueo no se evade: tendría que correr en el [servidor del Perú](../../docs/servidor-peru.md).
 2. **Decidir si se usa un modelo.** Sin él, las causas que la ficha no deja claras quedan `pendiente`; en la tabla de hoy las resolvió el modelo en 121 de 1184 cortes. Para usarlo hay que poner `usar_modelo` en `si` y aceptar que el texto libre de esas fichas sale hacia el proveedor. El flujo trae `gemini-3.5-flash-lite`, solo para la prueba. Se puede reemplazar el nodo «Gemini» por otro modelo de chat que admita herramientas, por ejemplo con la credencial `OpenAI ENSO (n8n)`, y se conecta a «Preguntar la causa» y a «Agente investigador». Con otro modelo hay que volver a medir los aciertos.
-3. **Revisar las credenciales.** Los tres nodos de GitHub deben mostrar `GitHub ENSO (n8n)`. Las claves se escriben solo en n8n.
+3. **Revisar las credenciales.** Los cinco nodos de GitHub deben mostrar `GitHub ENSO (n8n)`. Las claves se escriben solo en n8n.
 4. **Python es opcional.** Si ese n8n tiene ejecutor de Python, actúan las reglas en Python. Si no, actúa el respaldo en JavaScript, con las mismas reglas. El campo `reglas` del resumen dice cuál actuó.
 5. **Probar sin tocar los datos.** En «Configuración», cambiar `rama` por una de prueba, creada desde `data-cortes-agua`, y ejecutar a mano.
 6. **Poner el «Error workflow»**, como en los otros flujos. Sin él, una corrida con error queda guardada en n8n pero no avisa a nadie.

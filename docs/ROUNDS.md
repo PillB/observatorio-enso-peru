@@ -23,14 +23,15 @@ Alternativas: ponerlo ya en `n8n/dist`, o abrir una incidencia con un enlace.
 
 1. El archivo podía llevar una clave o un correo a un repositorio público. Fixed: `cortes de agua: el flujo no trae claves ni correos`.
 2. Al publicar el flujo en un servidor, el formulario quedaba abierto a cualquiera. Fixed: viene desactivado, `cortes de agua: se importa apagado, sin formulario abierto a internet, y escribe solo en su rama de datos`.
-3. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si el archivo cambió desde que se leyó, y la nota pide apagar el local.
+3. El equipo local y la nube podían escribir a la vez. Does not apply: GitHub rechaza la escritura si la rama cambió desde que se leyó, y la nota pide apagar el local.
 4. La Sunass puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
 5. Las fichas se pedían de ocho en ocho, contra la regla de 1 segundo entre peticiones a un servidor público del Perú. Fixed: `cortes de agua: la Sunass recibe una ficha por segundo`. Lo halló la revisión.
 6. Una corrección del motivo o de la empresa no se volvía a leer. Fixed: `solo se piden las fichas nuevas o cambiadas y las que comparten empresa y horario con ellas`. Lo halló el dueño.
 7. El PDF puede corregirse sin que cambie el registro. Trade-off T140: se relee lo de los últimos dos días.
-8. Una ficha caída quedaba solo en un resumen que n8n no guarda. Fixed: `estado.json` en la rama de datos, `el estado se guarda aunque el CSV no cambie, nombra las fichas que faltan y un 409 termina en error`. Lo halló el dueño.
+8. Una ficha caída quedaba solo en un resumen que n8n no guarda. Fixed: `estado.json` en la rama de datos, `el CSV y su estado salen en un solo commit, hijo del que se leyó, y la rama no se fuerza`. Lo halló el dueño.
 9. El texto libre podía llevar un nombre al proveedor del modelo. Fixed: el modelo viene apagado, `con usar_modelo en «no», ningún texto de las fichas llega al modelo ni al agente`. Lo halló el dueño.
 10. Las pruebas corrían cada nodo sin sus bibliotecas y no vieron un nombre declarado dos veces. Fixed: lo detuvo la prueba con n8n real, y ahora `cada nodo Code compila con sus bibliotecas, tal como lo recibe n8n`.
+11. El CSV y `estado.json` se escribían uno tras otro: si fallaba el segundo, quedaba un CSV nuevo con el estado anterior. Fixed: un solo commit con los dos, `n8n/test/e2e-cortes.mjs` hace fallar cada una de las tres escrituras. Lo halló el dueño.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 

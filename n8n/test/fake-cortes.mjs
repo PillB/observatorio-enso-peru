@@ -9,7 +9,6 @@ const FIX = new URL('fixtures/cortes-agua/', import.meta.url);
 const HTML = readFileSync(new URL('registro.html', FIX), 'utf8');
 const FICHAS = JSON.parse(readFileSync(new URL('fichas.json', FIX), 'utf8'));
 const CP1252 = { '€': 0x80, '…': 0x85, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97 };
-const gitSha = (b) => createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
 
 /** Un PDF mínimo con los mismos trozos de texto, fuentes y posiciones que la ficha. */
 function pdf(trozos) {
@@ -44,22 +43,46 @@ function gemini(cuerpo) {
   return respuesta({ text: JSON.stringify((cuerpo.tools ? codigos : codigos.slice(0, 1)).map((codigo) => ({ codigo, causa: 'Cambio de válvula' }))) });
 }
 
-/** `estado` se cambia entre corridas: `caidas` son las fichas que responden 500 y `conflicto`, un archivo que GitHub rechaza con 409. */
+/** Una rama de GitHub con sus árboles y commits. `archivos` es lo que se ve en la rama. */
+function ramaFalsa(estado) {
+  const arboles = new Map(); const commits = new Map(); let cabeza;
+  const guardar = (mapa, valor) => { const sha = createHash('sha1').update(`${mapa === arboles}${mapa.size}`).digest('hex'); mapa.set(sha, valor); return sha; };
+  const avanzar = (sha) => { cabeza = sha; estado.archivos = arboles.get(commits.get(sha).tree); };
+  avanzar(guardar(commits, { tree: guardar(arboles, new Map([['README.md', Buffer.from('nota')]])), parents: [] }));
+  const desciende = (sha) => sha === cabeza || (commits.get(sha)?.parents ?? []).some(desciende);
+  const crearArbol = ({ base_tree, tree }) => (arboles.has(base_tree)
+    ? [201, { sha: guardar(arboles, new Map([...arboles.get(base_tree), ...tree.map((a) => [a.path, Buffer.from(a.content)])])) }]
+    : [422, { message: 'base_tree is not a valid tree' }]);
+  const crearCommit = (c) => {
+    const sha = guardar(commits, c);
+    // Otra corrida publica justo entre este commit y el avance de la rama.
+    if (estado.intruso) { const [, { sha: tree }] = crearArbol({ base_tree: commits.get(cabeza).tree, tree: [{ path: 'cortes_sunass.csv', content: estado.intruso }] }); avanzar(guardar(commits, { tree, parents: [cabeza] })); }
+    return [201, { sha }];
+  };
+  const mover = ({ sha, force }) => {
+    if (!force && !desciende(sha)) return [422, { message: 'Update is not a fast forward' }];
+    avanzar(sha);
+    return [200, { object: { sha } }];
+  };
+  const leer = (ruta, ref) => {
+    const b = arboles.get(commits.get(ref)?.tree)?.get(ruta.split('contents/')[1]);
+    return b ? [200, b] : [404, { message: 'Not Found' }];
+  };
+  const rutas = { 'GET branches/data-cortes-agua': () => [200, { commit: { sha: cabeza, commit: { tree: { sha: commits.get(cabeza).tree } } } }],
+    'POST git/trees': crearArbol, 'POST git/commits': crearCommit, 'PATCH git/refs/heads/data-cortes-agua': mover };
+  return (metodo, url, crudo) => {
+    const ruta = decodeURIComponent(url.pathname).split('/observatorio-enso-peru/')[1];
+    const pedido = `${metodo} ${ruta}`;
+    if (estado.rechaza === pedido) return [503, { message: 'no disponible' }];
+    if (rutas[pedido]) return rutas[pedido](crudo ? JSON.parse(crudo) : {});
+    return metodo === 'GET' ? leer(ruta, url.searchParams.get('ref')) : [404, { message: 'Not Found' }];
+  };
+}
+
+/** `estado` se cambia entre corridas: `caidas` son las fichas que responden 500, `rechaza`, un pedido a GitHub que falla, e `intruso`, el CSV que otra corrida publica a la vez. */
 export function servidorFalso() {
-  const estado = { cortes: cortesDePrueba(), caidas: new Set(), conflicto: '', archivos: new Map(), fichas: [], modelo: [], tiempos: [] };
-  const listar = () => [200, [...estado.archivos].map(([path, b]) => ({ path, sha: gitSha(b) }))];
-  const leer = (n) => (estado.archivos.has(n) ? [200, estado.archivos.get(n)] : [404, { message: 'Not Found' }]);
-  const escribir = (nombre, c) => {
-    const actual = estado.archivos.get(nombre);
-    if (estado.conflicto === nombre || (actual && gitSha(actual)) !== c.sha) return [409, { message: 'sha does not match' }];
-    estado.archivos.set(nombre, Buffer.from(c.content, 'base64'));
-    return [actual ? 200 : 201, { commit: { html_url: 'http://falso/commit' } }];
-  };
-  const github = (metodo, ruta, crudo) => {
-    const nombre = ruta.split('/contents')[1].slice(1);
-    if (metodo === 'PUT') return escribir(nombre, JSON.parse(crudo));
-    return nombre ? leer(nombre) : listar();
-  };
+  const estado = { cortes: cortesDePrueba(), caidas: new Set(), rechaza: '', intruso: '', archivos: new Map(), fichas: [], modelo: [], tiempos: [] };
+  const github = ramaFalsa(estado);
   const ficha = (codigo) => {
     estado.fichas.push(codigo); estado.tiempos.push(Date.now());
     if (estado.caidas.has(codigo)) return [500, { message: 'caída' }];
@@ -67,16 +90,17 @@ export function servidorFalso() {
     return [200, pdf(FICHAS[c.modelo].map((t) => [...t.slice(0, 4), t[4].replaceAll(c.modelo, codigo)]))];
   };
   const sunass = (ruta, crudo) => (ruta.endsWith('/buscarInterrupcion.html') ? [200, Buffer.from(registro(estado.cortes))] : ficha(new URLSearchParams(crudo).get('format')));
-  const responder = (metodo, ruta, crudo) => {
+  const responder = (metodo, url, crudo) => {
+    const ruta = decodeURIComponent(url.pathname);
     if (ruta.startsWith('/Interrupciones/')) return sunass(ruta, crudo);
-    if (ruta.includes('/contents')) return github(metodo, ruta, crudo);
+    if (ruta.startsWith('/repos/')) return github(metodo, url, crudo);
     estado.modelo.push(crudo);
     return [200, gemini(JSON.parse(crudo))];
   };
   const servidor = createServer(async (req, res) => {
     const partes = []; for await (const p of req) partes.push(p);
     const url = new URL(req.url, 'http://x');
-    const [codigo, r] = responder(req.method, decodeURIComponent(url.pathname), Buffer.concat(partes).toString('utf8'));
+    const [codigo, r] = responder(req.method, url, Buffer.concat(partes).toString('utf8'));
     const cuerpo = Buffer.isBuffer(r) ? r : Buffer.from(JSON.stringify(r));
     const sse = url.searchParams.get('alt') === 'sse';
     res.writeHead(codigo, { 'content-type': sse ? 'text/event-stream' : Buffer.isBuffer(r) ? 'text/plain; charset=utf-8' : 'application/json' });

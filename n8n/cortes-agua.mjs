@@ -85,15 +85,16 @@ const SUNASS = 'https://aplicaciones.sunass.gob.pe/Interrupciones';
 const campos = (pares) => ({ assignments: { assignments: pares.map(([name, value]) => ({ id: huella(name).slice(0, 8), name, value, type: 'string' })) }, options: {} });
 const REINTENTA = { retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 };
 const CFG = (c) => `{{ $('Configuración').first().json.${c} }}`;
-const REPO = `=${CFG('api')}/repos/${CFG('repo')}/contents`;
+const REPO = `=${CFG('api')}/repos/${CFG('repo')}`;
 
+// Repetir una escritura no hace daño: un árbol o un commit suelto no se ve, y mover la rama dos veces al mismo commit la deja igual.
 function github(nombre, pos, method, url, { accept = 'application/vnd.github+json', formato = 'json', cuerpo } = {}) {
   return nodo(nombre, base('httpRequest'), 4.2, pos, {
     method, url, authentication: 'predefinedCredentialType', nodeCredentialType: 'githubApi', sendHeaders: true,
     headerParameters: { parameters: [{ name: 'Accept', value: accept }, { name: 'X-GitHub-Api-Version', value: '2022-11-28' }] },
     ...(cuerpo ? { sendBody: true, specifyBody: 'json', jsonBody: cuerpo } : {}),
     options: { timeout: 60000, response: { response: { fullResponse: true, neverError: true, responseFormat: formato } } },
-  }, { credentials: { githubApi: { id: process.env.N8N_GITHUB_CRED_ID || 'JFHwj9JHLMkHWCLT', name: 'GitHub ENSO (n8n)' } }, ...(cuerpo ? {} : REINTENTA) });
+  }, { credentials: { githubApi: { id: process.env.N8N_GITHUB_CRED_ID || 'JFHwj9JHLMkHWCLT', name: 'GitHub ENSO (n8n)' } }, ...REINTENTA });
 }
 
 const formulario = (pares) => ({ sendBody: true, contentType: 'form-urlencoded', bodyParameters: { parameters: pares.map(([name, value]) => ({ name, value })) } });
@@ -104,7 +105,7 @@ const NOTA = `## Cortes de agua de la Sunass
    A mano: *Execute workflow* pide lo mismo, y **Formulario** deja elegir las fechas (máximo 31 días), pero viene desactivado: activarlo solo en un n8n que no esté abierto a internet, o con contraseña.
 2. Solo se leen las fichas nuevas o cambiadas.
 3. **Quitar duplicados (Python)** aplica las reglas. Si este n8n no tiene ejecutor de Python, actúa el respaldo en JavaScript y el resumen lo dice.
-4. El CSV se publica en GitHub solo si cambió. **estado.json** dice cómo terminó cada corrida y qué fichas faltaron.
+4. El CSV y **estado.json** se publican en un mismo commit: van los dos o ninguno. El estado dice cómo terminó cada corrida y qué fichas faltaron.
 5. En **Configuración**, *usar_modelo* decide si el texto de las fichas sin causa clara va al modelo. Viene en «no»: esas causas quedan pendientes y el resto se publica igual.
 
 Para usar otro modelo, reemplaza el nodo **Gemini** por el de tu proveedor.`;
@@ -125,8 +126,8 @@ const nodos = [
     ['archivo_estado', 'estado.json'], ['usar_modelo', 'no'], ['revisar_dias', '2'],
   ])),
   codigo('Comprobar pedido', 'comprobar-pedido.js', [-180, 0]),
-  github('Listar rama', [40, 0], 'GET', `${REPO}?ref=${CFG('rama')}`),
-  github('Leer CSV publicado', [260, 0], 'GET', `${REPO}/${CFG('archivo')}?ref=${CFG('rama')}`, { accept: 'application/vnd.github.raw+json', formato: 'text' }),
+  github('Leer rama', [40, 0], 'GET', `${REPO}/branches/${CFG('rama')}`),
+  github('Leer CSV publicado', [260, 0], 'GET', `${REPO}/contents/${CFG('archivo')}?ref={{ $json.body.commit?.sha }}`, { accept: 'application/vnd.github.raw+json', formato: 'text' }),
   nodo('Buscar en la Sunass', base('httpRequest'), 4.2, [480, 0], {
     method: 'POST', url: `${SUNASS}/buscarInterrupcion.html`,
     ...formulario([['pagina', '1'], ['limite', '5000'], ['txtFilter', ''], ...TODOS, ['tipoServicioBusqueda', '1'], ['fechaRegistroDesde', ''],
@@ -159,17 +160,20 @@ const nodos = [
   si('¿Actuó Python?', "={{ $json.reglas === 'python' }}", [3920, 0]),
   codigo('Quitar duplicados (respaldo)', 'quitar-duplicados.js', [4140, 160], { lib: false }),
   codigo('Armar CSV', 'armar-csv.js', [4360, 0], { extra: 'alertas' }),
-  si('¿Cambió?', '={{ $json.cambio }}', [4580, 0]),
-  github('Publicar en GitHub', [4800, -100], 'PUT', `${REPO}/${CFG('archivo')}`, { cuerpo: '={{ JSON.stringify($json.cuerpo) }}' }),
-  codigo('Preparar estado', 'preparar-estado.js', [5020, 0], { lib: false }),
-  github('Guardar estado', [5240, 0], 'PUT', `${REPO}/${CFG('archivo_estado')}`, { cuerpo: '={{ JSON.stringify($json.cuerpo) }}' }),
-  codigo('Resumen', 'resumen.js', [5460, 0], { lib: false }),
+  // Los dos archivos van en un commit, y la rama avanza al final y sin forzar: si algo falla antes, no cambia ninguno.
+  codigo('Preparar árbol', 'preparar-arbol.js', [4580, 0], { lib: false }),
+  github('Crear árbol', [4800, 0], 'POST', `${REPO}/git/trees`, { cuerpo: '={{ JSON.stringify($json.cuerpo) }}' }),
+  codigo('Preparar commit', 'preparar-commit.js', [5020, 0], { lib: false }),
+  github('Crear commit', [5240, 0], 'POST', `${REPO}/git/commits`, { cuerpo: '={{ JSON.stringify($json) }}' }),
+  codigo('Preparar avance', 'preparar-avance.js', [5460, 0], { lib: false }),
+  github('Avanzar rama', [5680, 0], 'PATCH', `${REPO}/git/refs/heads/${CFG('rama')}`, { cuerpo: '={{ JSON.stringify($json) }}' }),
+  codigo('Resumen', 'resumen.js', [5900, 0], { lib: false }),
 ];
 
 // Cada línea: origen, destino y la salida del origen que se usa.
 const CONEXIONES = [
-  ['Formulario', 'Configuración'], ['Ejecutar a mano', 'Configuración'], ['Cada día a las 7', 'Configuración'], ['Configuración', 'Comprobar pedido'], ['Comprobar pedido', 'Listar rama'],
-  ['Listar rama', 'Leer CSV publicado'], ['Leer CSV publicado', 'Buscar en la Sunass'], ['Buscar en la Sunass', 'Elegir fichas'],
+  ['Formulario', 'Configuración'], ['Ejecutar a mano', 'Configuración'], ['Cada día a las 7', 'Configuración'], ['Configuración', 'Comprobar pedido'], ['Comprobar pedido', 'Leer rama'],
+  ['Leer rama', 'Leer CSV publicado'], ['Leer CSV publicado', 'Buscar en la Sunass'], ['Buscar en la Sunass', 'Elegir fichas'],
   ['Elegir fichas', '¿Hay fichas por leer?'], ['¿Hay fichas por leer?', 'Repartir fichas'], ['¿Hay fichas por leer?', 'Reunir filas', 1],
   ['Repartir fichas', 'De ocho en ocho'], ['De ocho en ocho', 'Juntar fichas'], ['De ocho en ocho', 'Pausa', 1], ['Pausa', 'Bajar ficha'],
   ['Bajar ficha', 'Leer ficha'], ['Leer ficha', 'De ocho en ocho'],
@@ -179,8 +183,8 @@ const CONEXIONES = [
   ['Agente investigador', 'Reunir filas'], ['Gemini', 'Preguntar la causa', 0, 'ai_languageModel'], ['Gemini', 'Agente investigador', 0, 'ai_languageModel'],
   ['leer_ficha', 'Agente investigador', 0, 'ai_tool'], ['cortes_cercanos', 'Agente investigador', 0, 'ai_tool'], ['Reunir filas', 'Quitar duplicados (Python)'],
   ['Quitar duplicados (Python)', '¿Actuó Python?'], ['¿Actuó Python?', 'Armar CSV'], ['¿Actuó Python?', 'Quitar duplicados (respaldo)', 1],
-  ['Quitar duplicados (respaldo)', 'Armar CSV'], ['Armar CSV', '¿Cambió?'], ['¿Cambió?', 'Publicar en GitHub'], ['¿Cambió?', 'Preparar estado', 1],
-  ['Publicar en GitHub', 'Preparar estado'], ['Preparar estado', 'Guardar estado'], ['Guardar estado', 'Resumen'],
+  ['Quitar duplicados (respaldo)', 'Armar CSV'], ['Armar CSV', 'Preparar árbol'], ['Preparar árbol', 'Crear árbol'], ['Crear árbol', 'Preparar commit'],
+  ['Preparar commit', 'Crear commit'], ['Crear commit', 'Preparar avance'], ['Preparar avance', 'Avanzar rama'], ['Avanzar rama', 'Resumen'],
 ];
 
 export const cortesAgua = {

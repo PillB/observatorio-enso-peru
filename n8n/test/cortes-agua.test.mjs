@@ -123,10 +123,12 @@ test('los nodos aplican las reglas: juntar conserva la causa hallada y elegir re
   assert.deepEqual([filas[0].causa, pendientes], ['Cambio de válvula', 0]);
 
   const previas = L.escribirCsv(['079192', '078838', '078367'].map((c) => ({ ...filaDe(c), causa_origen: c === '078367' ? 'pendiente' : 'ficha' })));
-  const pide = (usar_modelo, revisar_dias = '2') => correrNodo('elegir-fichas.js', { 'Configuración': { archivo: 'c.csv', archivo_estado: 'estado.json', usar_modelo, revisar_dias },
-    'Listar rama': { statusCode: 200, body: [{ path: 'c.csv', sha: 'a' }, { path: 'estado.json', sha: 'b' }] }, 'Leer CSV publicado': { statusCode: 200, data: previas },
+  const pide = (usar_modelo, revisar_dias = '2', csv = { statusCode: 200, data: previas }) => correrNodo('elegir-fichas.js', { 'Configuración': { usar_modelo, revisar_dias },
+    'Leer rama': { statusCode: 200, body: { commit: { sha: 'a', commit: { tree: { sha: 'b' } } } } }, 'Leer CSV publicado': csv,
     'Comprobar pedido': DICIEMBRE }, [{ data: REGISTRO }], ['leerCsv', 'leerRegistro', 'fichasPorLeer', 'diaDeRevision']);
-  assert.deepEqual([pide('si').fichas.map((f) => f.codigo), pide('no').fichas.length, pide('no').sha_estado], [['078367'], 0, 'b']);
+  assert.deepEqual([pide('si').fichas.map((f) => f.codigo), pide('no').fichas.length, pide('no').commit, pide('no').arbol], [['078367'], 0, 'a', 'b']);
+  assert.equal(pide('no', '2', { statusCode: 404 }).previas.length, 0, 'sin archivo todavía, empieza de cero');
+  assert.throws(() => pide('no', '2', { statusCode: 503 }), /503 al leer el CSV publicado/);
   assert.equal(pide('no', '100000').fichas.length, 3, 'revisar_dias sale de la configuración');
 });
 
@@ -144,17 +146,24 @@ test('el estado distingue sin novedades, completo y parcial', () => {
   assert.deepEqual([[false, 0], [true, 0], [true, 1], [false, 1]].map(([cambio, fallidas]) => L.resultadoDe({ cambio, fallidas })), ['sin_novedades', 'completo', 'parcial', 'parcial']);
 });
 
-test('el estado se guarda aunque el CSV no cambie, nombra las fichas que faltan y un 409 termina en error', () => {
+test('el CSV y su estado salen en un solo commit, hijo del que se leyó, y la rama no se fuerza', () => {
   const resumen = { resultado: 'parcial', fichas_pedidas: 10, sin_ficha: [{ codigo: '079999', motivo: 'tiempo agotado' }] };
-  const salidas = (cambio, github) => ({ 'Armar CSV': { cambio, resumen }, 'Configuración': { rama: 'datos' }, 'Elegir fichas': { sha_estado: 'abc' }, 'Publicar en GitHub': github });
-  const preparar = (...a) => correrNodo('preparar-estado.js', salidas(...a));
-  const { cuerpo } = preparar(false);
-  const escrito = JSON.parse(Buffer.from(cuerpo.content, 'base64'));
-  assert.deepEqual([escrito.resultado, escrito.sin_ficha[0].codigo, escrito.commit, cuerpo.sha, cuerpo.branch], ['parcial', '079999', null, 'abc', 'datos']);
-  assert.match(cuerpo.message, /parcial, 1 de 10 fichas sin leer/);
-  assert.throws(() => preparar(true, { statusCode: 409, body: {} }), /409 al publicar: otra corrida/);
-  assert.throws(() => correrNodo('resumen.js', { 'Preparar estado': { estado: {} } }, [{ statusCode: 409, body: { message: 'sha' } }]), /409 al guardar el estado/);
-  assert.equal(correrNodo('resumen.js', { 'Preparar estado': { estado: escrito } }, [{ statusCode: 200, body: {} }]).resultado, 'parcial');
+  const arbol = (cambio) => correrNodo('preparar-arbol.js', { 'Armar CSV': { cambio, csv: 'codigo\n1\n', resumen },
+    'Configuración': { archivo: 'c.csv', archivo_estado: 'estado.json' }, 'Elegir fichas': { arbol: 'arbol-leido' } });
+  const { cuerpo } = arbol(true);
+  assert.deepEqual([cuerpo.base_tree, cuerpo.tree.map((a) => a.path), cuerpo.tree[0].content], ['arbol-leido', ['c.csv', 'estado.json'], 'codigo\n1\n']);
+  const sinCambio = arbol(false).cuerpo.tree;
+  assert.deepEqual(sinCambio.map((a) => a.path), ['estado.json'], 'sin cambios en el CSV, el estado se guarda igual');
+  const escrito = JSON.parse(sinCambio[0].content);
+  assert.deepEqual([escrito.resultado, escrito.sin_ficha[0].codigo, escrito.csv_cambio], ['parcial', '079999', false]);
+
+  const salidas = { 'Armar CSV': { mensaje: 'datos' }, 'Elegir fichas': { commit: 'commit-leido' }, 'Preparar árbol': { estado: escrito } };
+  assert.deepEqual(correrNodo('preparar-commit.js', salidas, [{ statusCode: 201, body: { sha: 'a1' } }]), { message: 'datos', tree: 'a1', parents: ['commit-leido'] });
+  assert.deepEqual(correrNodo('preparar-avance.js', salidas, [{ statusCode: 201, body: { sha: 'c1' } }]), { sha: 'c1', force: false });
+  assert.equal(correrNodo('resumen.js', salidas, [{ statusCode: 200, body: { object: { sha: 'c1' } } }]).commit, 'c1');
+  for (const [nodoDe, error] of [['preparar-commit.js', /422 al preparar/], ['preparar-avance.js', /422 al crear/], ['resumen.js', /422 al publicar; la rama quedó como estaba/]]) {
+    assert.throws(() => correrNodo(nodoDe, salidas, [{ statusCode: 422, body: { message: 'no' } }]), error);
+  }
 });
 
 // ---- Modelo ----
@@ -379,8 +388,9 @@ test('cortes de agua: se importa apagado, sin formulario abierto a internet, y e
   assert.equal(valores.usar_modelo, 'no', 'el texto de las fichas no sale de n8n si nadie lo decide');
   assert.equal(valores.api, 'https://api.github.com', 'a esa dirección se manda la credencial de GitHub');
   assert.deepEqual([valores.repo, valores.rama, valores.archivo], ['PillB/observatorio-enso-peru', 'data-cortes-agua', 'cortes_sunass.csv']);
-  const escriben = flujo.nodes.filter((n) => n.type.endsWith('.httpRequest') && ['PUT', 'PATCH', 'DELETE'].includes(n.parameters.method));
-  assert.deepEqual(escriben.map((n) => n.name), ['Publicar en GitHub', 'Guardar estado']);
+  const escriben = flujo.nodes.filter((n) => n.type.endsWith('.httpRequest') && n.parameters.method !== 'GET' && n.parameters.url.includes('/repos/'));
+  assert.deepEqual(escriben.map((n) => `${n.parameters.method} ${n.parameters.url.split('}}/').pop()}`), ['POST git/trees', 'POST git/commits', "PATCH git/refs/heads/{{ $('Configuración').first().json.rama }}"]);
+  assert.match(nodo('Leer CSV publicado').parameters.url, /\?ref=\{\{ \$json\.body\.commit\?\.sha \}\}$/, 'el CSV se lee en el commit del que sale el nuevo');
 });
 
 test('cortes de agua: conexiones y referencias entre nodos existen', () => {
