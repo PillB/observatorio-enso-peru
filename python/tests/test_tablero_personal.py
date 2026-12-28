@@ -25,7 +25,9 @@ from test_tablero_pantallas import (  # noqa: F401
     _callan,
     _lleno,
     abre,
+    firefox,
     sitio,
+    webkit,
 )
 from test_tablero_vivo import CHICAS, _en_sala
 
@@ -217,6 +219,30 @@ def test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado(abre, request, dia
             if desborda := page.evaluate(DESBORDES):
                 malos[f"{nombre}, plegadas {plegadas}, {'todo quitado' if ocultos else 'nada quitado'}"] = desborda
     assert malos == {}
+
+
+def _textos_largos(dia: dict) -> dict:
+    """El día real con nombres de lugar más largos que los de ese día: ninguna cuenta de filas hecha de antemano lo prevé."""
+    dia = copy.deepcopy(dia)
+    for i in dia["externo"]["indicadores"]:
+        if i["ambito"]["nivel"] != "nacional":
+            i["ambito"]["nombre"] = f"{i['ambito']['nombre']} y sus centros poblados"
+    return dia
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("sala", [False, True])
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_un_dia_con_textos_mas_largos_tambien_cabe_y_no_pierde_ningun_tema(abre, request, dia_real, letra, ancho, alto, sala):  # noqa: F811
+    page, _ = abre(_textos_largos(dia_real), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    if sala:
+        _en_sala(page)
+    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") == 0
+    enteras = page.locator("[data-seccion='afuera'] .tb-fila").count()
+    assert 3 <= enteras < (5 if sala else 9), "se acomodó: con todas las filas no entraba"
+    if not sala:
+        assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12
 
 
 @pytest.mark.browser

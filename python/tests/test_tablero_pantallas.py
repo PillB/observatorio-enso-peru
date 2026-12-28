@@ -82,8 +82,10 @@ class Api:
             return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":  # la única que se lee sin cuenta
+        elif ruta == "tormentas":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif ruta == "publico":
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":

@@ -725,6 +725,19 @@ test('una fila en una línea dice si su color es de un modelo o del tablero, y q
   assert.deepEqual(dice, { agua: 'r1 agua criterio del tablero', rios: 'r1 rios (modelo); sin dato: Callao', lluvia: 'r1 lluvia' });
 });
 
+test('si el día no entra se quitan filas completas de a una, y vuelven cuando cambia lo que se dibuja', async () => {
+  const { encajador, TOPE } = await import(new URL('encaja.js', JS));
+  let alto = () => 0, hechas = [];
+  const encaja = encajador(() => alto(hechas.at(-1)));
+  const corre = (clave, f) => { alto = f; hechas = []; return [encaja(clave, (n) => hechas.push(n)), hechas]; };
+  assert.deepEqual(corre('a', () => 0), [0, [0]]);
+  assert.deepEqual(corre('a', (n) => 50 - 30 * n), [2, [0, 1, 2]]);
+  assert.deepEqual(corre('a', (n) => 50 - 30 * n), [2, [2]], 'al redibujar cada minuto no vuelve a probar');
+  assert.deepEqual(corre('b', () => 0), [0, [0]], 'con datos nuevos o en otra ventana vuelven todas');
+  assert.deepEqual(corre('c', () => 40), [0, [0, 1, 0]], 'si lo que sobra es de otra sección, la fila vuelve');
+  assert.equal(corre('d', (n) => 1000 - n)[0], TOPE);
+});
+
 test('en una ventana baja «No cuadra» muestra un caso menos y dice cuántos hay; apiladas, los de siempre', () => {
   const [uno] = hoy().contraste.lineas, contraste = { ...hoy().contraste, sinInterno: false, lineas: Array.from({ length: 5 }, (_, k) => ({ ...uno, id: `caso-${k}`, incluye: [uno] })) };
   const van = (mas) => String(pantalla1({ ...hoy(), ...personaliza({ ...hoy(), contraste }, { ...P.DE_SIEMPRE, plegadas: [] }, { altos: new Map(), ids: IDS, ...mas }) }, AHORA));

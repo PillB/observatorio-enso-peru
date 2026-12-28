@@ -1,4 +1,4 @@
-"""Envía el documento externo al tablero y comprueba que quedó guardado.
+"""Envía al tablero el documento externo y, aparte, lo que de él se ve sin cuenta, y comprueba que quedaron guardados.
 
 Uso:
     TABLERO_INGESTA_TOKEN=... python -m enso.tablero.ext_envio --doc DOC.json --url https://enso-peru.pages.dev
@@ -20,6 +20,8 @@ from typing import Callable, Optional
 from urllib.parse import urlsplit
 
 import httpx
+
+from .ext_publico import parte
 
 RUTA = "/api/tablero/ingesta/"
 ESPERAS_S = (2, 8)
@@ -75,6 +77,24 @@ def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Ca
     return "ya estaba guardado" if dicho.get("repetido") else "guardado"
 
 
+def envios(cuerpo: bytes) -> dict[str, bytes]:
+    """Lo que se envía: el documento tal cual y su parte pública."""
+    publico = json.dumps(parte(json.loads(cuerpo)), ensure_ascii=False, separators=(",", ":"))
+    return {"externo": cuerpo, "publico": publico.encode()}
+
+
+def envia_todo(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Callable[[float], None] = time.sleep) -> int:
+    """Que uno no se guarde no frena al otro: son dos pantallas."""
+    fallas = 0
+    for tipo, suyo in envios(cuerpo).items():
+        try:
+            print(f"{tipo}: {envia(suyo, destino(url, tipo), token, cliente, dormir)}: {len(suyo) / 1000:.0f} kB")
+        except NoGuardado as exc:
+            print(f"::error::el tablero no guardó el documento {tipo}: {exc}")
+            fallas = 1
+    return fallas
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--doc", type=Path, required=True)
@@ -85,16 +105,12 @@ def main(argv=None) -> int:
         print(f"::notice::no hay {TOKEN}: el tablero no está configurado y el documento no se envía")
         return 0
     try:
-        cuerpo, url = a.doc.read_bytes(), destino(a.url)
+        cuerpo = a.doc.read_bytes()
         with httpx.Client(timeout=30) as cliente:
-            print(f"{envia(cuerpo, url, token, cliente)}: {len(cuerpo) / 1000:.0f} kB")
-    except NoGuardado as exc:
-        print(f"::error::el tablero no guardó el documento: {exc}")
-        return 1
+            return envia_todo(cuerpo, a.url, token, cliente)
     except (OSError, ValueError, KeyError) as exc:
         print(f"no pudo correr: {exc}", file=sys.stderr)
         return 2
-    return 0
 
 
 if __name__ == "__main__":
