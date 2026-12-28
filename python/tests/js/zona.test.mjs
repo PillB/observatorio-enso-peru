@@ -489,7 +489,8 @@ it('la tabla de meses nombra todos los peligros, también los que no caben a la 
   const out = String(seasonTable(filas));
   assert.equal(out.match(/<tr><th scope="row">/g).length, 20);
   const aLaVista = out.replace(/<tbody id="zn-season-resto".*?<\/tbody>/s, '').replace(/<[^>]+>/g, ' ');
-  assert.match(aLaVista, /Otros 12 peligros con menos registros: Huayco o alud,/);
+  const nombrados = aLaVista.match(/Otros 12 peligros con menos registros: (.*?)\./)[1];
+  assert.deepEqual(nombrados.split(/, | y /), ['Huayco o alud', ...Array.from({ length: 11 }, (_, i) => `Raro ${i + 1}`)]);
   assert.match(aLaVista, /Ver sus meses/);
   // Con nueve no sobra más que uno: van todos y no hay nada que abrir.
   assert.doesNotMatch(String(seasonTable(filas.slice(0, 9))), /Otros|zn-season-resto|Ver sus/);

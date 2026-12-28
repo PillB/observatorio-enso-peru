@@ -267,8 +267,8 @@ function table(doc, st, now) {
 function changesBlock(doc) {
   const ch = (doc.changes || []).filter((c) => c.rule !== 'inicial');
   if (!ch.length) return '';
-  const same = doc.editionAt && doc.editionAt !== doc.cutoff;
-  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 6 ? html`<p class="small">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+  const same = doc.editionAt && doc.editionAt !== doc.cutoff, { van, faltan } = corta(ch, 6);
+  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${faltan ? html`<p class="small">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
 function enfenLine(doc, now) {
@@ -410,8 +410,8 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes de daños de un departamento. ``s.reports`` los cuenta todos; la lista de una edición de antes traía solo los
- * 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json (60 entradas como máximo); la lista
+ * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
 function damageReports(s, reps) {
   if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;

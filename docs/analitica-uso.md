@@ -75,12 +75,18 @@ versión del sitio en la tabla `uso_daily` de la base D1 de la consola.
 - No se usa ningún servicio de terceros: la página solo puede conectarse a
   su propio origen (`connect-src 'self'`).
 - Con «No rastrear», Global Privacy Control o la casilla **No participar en
-  la medición** del selector no se manda nada.
+  la medición** del selector no se manda nada. Al desmarcarla se vuelve a medir
+  desde la siguiente carga de la página: lo que se hizo mientras valía el «no»
+  no se manda.
 - Un navegador que no deja guardar (los datos de sitios bloqueados, o sin
   espacio) tampoco se mide: quien dijera que no tendría que repetirlo en cada
   visita, y cada visita contaría como la primera de otra persona. Por eso los
   números de abajo son solo de navegadores que sí guardan. El selector lo dice
   bajo la casilla, y ahí se ve siempre la primera versión, sin sorteo.
+- Una ventana privada, o un navegador que borra los datos al cerrarse, sí
+  guarda mientras está abierto: se mide, cada visita cuenta como la primera de
+  alguien y el «no» se olvida al cerrar. Desde la página no se distingue de
+  una primera visita.
 - El servidor solo acepta envíos del propio sitio, valida cada campo contra
   listas cerradas (un texto que no está en la lista no se guarda), limita los
   segundos por pestaña y envío a 1800 y las filas por día a 30 000.

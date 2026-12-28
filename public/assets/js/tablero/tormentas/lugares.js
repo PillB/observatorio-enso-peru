@@ -14,7 +14,7 @@ const enPeru = (lat, lon) => lat >= -19 && lat <= 1 && lon >= -83 && lon <= -67.
 /** Un lugar limpio, o null si no tiene nombre o su punto no cae en el mapa. Se quitan los signos con que una hoja de cálculo
  * empieza una fórmula: el nombre puede venir de OpenStreetMap, donde escribe cualquiera, y termina en un CSV. */
 export function lugar({ nombre, lat, lon }) {
-  const n = String(nombre ?? '').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').replace(/^[=+\-@\s]+/, '').trim().slice(0, 80), a = numero(lat), o = numero(lon);
+  const n = String(nombre ?? '').replace(/[\p{Cc}\p{Cf}]+/gu, ' ').replace(/^[=+\-@\s]+/, '').slice(0, 80).trim(), a = numero(lat), o = numero(lon);
   return n && enPeru(a, o) ? { nombre: n, lat: Math.round(a * 1e4) / 1e4, lon: Math.round(o * 1e4) / 1e4 } : null;
 }
 
@@ -26,17 +26,13 @@ export function coordenadas(texto) {
 
 export const id = (l) => `${l.nombre}|${l.lat}|${l.lon}`;
 
-/** Agrega sin repetir. Devuelve la lista nueva, cuántos entraron, cuántos ya estaban y los que no cupieron. */
+/** Agrega sin repetir. Devuelve la lista nueva, cuántos entraron, cuántos ya estaban en la lista (`repetidos`), cuántos venían
+ * más de una vez en lo que se agrega (`iguales`) y los que no cupieron (`sobran`). */
 export function agrega(lista, nuevos) {
-  const hay = new Map(lista.map((l) => [id(l), l])), sobran = new Map();
-  let entraron = 0;
-  for (const l of nuevos) {
-    if (hay.has(id(l)) || sobran.has(id(l))) continue;
-    if (hay.size >= MAXIMO) { sobran.set(id(l), l); continue; }
-    hay.set(id(l), l);
-    entraron += 1;
-  }
-  return { lugares: [...hay.values()], entraron, repetidos: nuevos.length - entraron - sobran.size, sobran: [...sobran.values()] };
+  const hay = new Map(lista.map((l) => [id(l), l])), unicos = [...new Map(nuevos.map((l) => [id(l), l])).values()];
+  const faltaban = unicos.filter((l) => !hay.has(id(l))), caben = Math.max(0, MAXIMO - hay.size);
+  const entran = faltaban.slice(0, caben), sobran = faltaban.slice(caben);
+  return { lugares: [...hay.values(), ...entran], entraron: entran.length, repetidos: unicos.length - faltaban.length, iguales: nuevos.length - unicos.length, sobran };
 }
 
 export function quita(lista, fuera) {
@@ -44,14 +40,18 @@ export function quita(lista, fuera) {
   return lista.filter((l) => !van.has(id(l)));
 }
 
+/** «1 ya estaba…» o «9 ya estaban…»; nada si son cero. */
+const cuantos = (n, uno, varios) => (n ? `${n} ${n === 1 ? uno : varios}` : '');
+
 /** Qué pasó con cada lugar que se quiso agregar: el que no entró no se vigila, y su dueño tiene que saberlo. */
-export function resumen({ entraron, repetidos, sobran }) {
-  const total = entraron + repetidos + sobran.length;
+export function resumen({ entraron, repetidos, iguales, sobran }) {
+  const total = entraron + repetidos + iguales + sobran.length;
   if (total === entraron) return ['No se agregó ningún lugar.', 'Agregado a sus lugares.'][total] ?? `Agregados ${total} lugares a sus lugares.`;
   if (total === 1) return repetidos ? 'No se agregó: ya estaba en su lista.' : `No se agregó: su lista llegó a ${MAXIMO} lugares, el máximo. Quite alguno para agregar otro.`;
   return [
     `Entraron ${entraron} de ${total}.`,
-    repetidos && (repetidos === 1 ? '1 ya estaba en su lista.' : `${repetidos} ya estaban en su lista.`),
+    cuantos(repetidos, 'ya estaba en su lista.', 'ya estaban en su lista.'),
+    cuantos(iguales, 'venía repetido.', 'venían repetidos.'),
     sobran.length && `Su lista llegó a ${MAXIMO} lugares, el máximo: ${sobran.length === 1 ? 'no se vigila' : `${sobran.length} no se vigilan, desde`} «${sobran[0].nombre}».`,
   ].filter(Boolean).join(' ');
 }
@@ -73,14 +73,29 @@ export function lee(caja = almacen()) {
   }
 }
 
-/** Devuelve si se pudo guardar: en modo privado o con el almacenamiento lleno, no. */
+/** Devuelve si quedó guardado: con los datos de sitios bloqueados o sin espacio, no; y hay navegadores que lo aceptan y no lo guardan. */
 export function guarda(estado, caja = almacen()) {
+  const texto = JSON.stringify(estado);
   try {
-    caja.setItem(CLAVE, JSON.stringify(estado));
-    return true;
+    caja.setItem(CLAVE, texto);
+    return caja.getItem(CLAVE) === texto;
   } catch {
     return false;
   }
+}
+
+/** Para borrar los lugares donde ya no se puede escribir: quitar la clave no pide espacio. Devuelve si ya no queda ninguno. */
+export function olvida(caja = almacen()) {
+  try { caja.removeItem(CLAVE); } catch { /* sin almacenamiento tampoco hay nada guardado */ }
+  return !lee(caja).lugares.length;
+}
+
+/** Une lo que cambió esta pestaña desde que leyó (`leido`) con lo que hay guardado ahora (`hay`), que otra pestaña pudo cambiar.
+ * Lo que esta agregó o quitó sin poder guardarlo sigue valiendo, y lo de la otra no se pisa. */
+export function junta(leido, mio, hay) {
+  const quitados = quita(leido.lugares, mio.lugares), agregados = quita(quita(mio.lugares, leido.lugares), hay.lugares);
+  const gana = (k) => (mio[k] === leido[k] ? hay[k] : mio[k]);
+  return { umbral: gana('umbral'), minutos: gana('minutos'), lugares: [...quita(hay.lugares, quitados), ...agregados] };
 }
 
 // --- Archivo CSV --------------------------------------------------------------------------------------------------

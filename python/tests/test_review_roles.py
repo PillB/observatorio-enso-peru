@@ -357,9 +357,10 @@ def test_doc_command_for_a_later_review_hides_nothing_of_the_pull_request(tmp_pa
 
 
 def test_only_the_process_documents_are_left_out_of_the_publication():
-    """Corren en cada PR. La lista va a mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
+    """Corren en cada PR: los documentos de trabajo y la prueba de cómo está escrito el código (``test_cortes.py``). La lista va a
+    mano: la marca puesta en una prueba de datos la sacaría de la publicación."""
     marked = {p.name for p in (REPO / "python/tests").glob("**/*.py") if re.search(r'^[^#"\n]*mark\.proceso', p.read_text(encoding="utf-8"), re.M)}
-    assert marked == {"test_agent_md.py", "test_review_roles.py", "test_review_verdict.py"}
+    assert marked == {"test_agent_md.py", "test_cortes.py", "test_review_roles.py", "test_review_verdict.py"}
 
 
 @pytest.mark.parametrize("path, command", [

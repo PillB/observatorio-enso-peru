@@ -125,6 +125,12 @@ test('la fila del boletín dice cuántas provincias y peligros no nombra, y la t
   assert.match(tarjeta, /Sin reportes de daños del INDECI en 72 h/);
 });
 
+test('la tarjeta de un departamento tiene todos sus avisos, los que pasan de cinco detrás de un botón', () => {
+  const events = Array.from({ length: 9 }, (_, i) => ({ key: `e${i + 1}`, title: `Aviso ${i + 1}.`, institution: 'SENAMHI', url: 'https://www.senamhi.gob.pe/', rank: 2, valid: PIURA.valid }));
+  const [aLaVista, detras] = texto(depDetail({ segments: [{ ...PIURA, events: events.map((e) => e.key) }], events }, '20', T('25T04:00:00'))).split('Ver 4 avisos más');
+  assert.deepEqual([aLaVista, detras].map((x) => x.match(/Aviso \d/g).join()), ['Aviso 1,Aviso 2,Aviso 3,Aviso 4,Aviso 5', 'Aviso 6,Aviso 7,Aviso 8,Aviso 9']);
+});
+
 test('los reportes de daños que no se ven se cuentan, también los que la edición no trajo', () => {
   const reps = (n) => Array.from({ length: n }, (_, i) => ({ title: `Reporte ${i + 1}`, deps: ['20'] }));
   const dice = (reports, enLaEdicion) => texto(depDetail({ segments: [{ ...PIURA, reports }], reports: reps(enLaEdicion) }, '20', T('25T04:00:00')));

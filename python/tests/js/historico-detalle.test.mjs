@@ -190,6 +190,22 @@ describe('listas cortadas de la ficha', () => {
     assert.doesNotMatch(texto(16), /Son los/);
   });
 
+  it('los más nombrados dicen de cuántos son', () => {
+    const texto = (n) => String(DT.masNombrados('Centros poblados', Array.from({ length: n }, (_, i) => ({ key: `l:${i}`, name: `Pueblo ${i}`, registros: 9 })), (w) => w.name));
+    assert.match(texto(1234), /más nombrados \(10 de 1\s?234\)<\/h4>/);
+    assert.equal(texto(1234).match(/data-foco/g).length, 10);
+    assert.match(texto(11), /más nombrados<\/h4>/);
+    assert.equal(texto(11).match(/data-foco/g).length, 11);
+  });
+
+  it('el ranking dice cuántos lugares hay, también si es uno o ninguno', async () => {
+    const { rankIntro } = await import('../../../public/assets/js/historico.js');
+    assert.match(rankIntro(1700, 40), /^Los 40 primeros de 1\s?700 con los filtros elegidos\. Para ver otro/);
+    assert.match(rankIntro(25, 25), /^Los 25 con los filtros elegidos\. Es también/);
+    assert.match(rankIntro(1, 1), /^El único con los filtros elegidos\./);
+    assert.match(rankIntro(0, 0), /^Ningún lugar tiene un valor/);
+  });
+
   it('la leyenda dice cuántos ríos no se dibujan', () => {
     const de = (min) => R.reaches.filter((r) => r.r >= min).length;
     assert.ok(de(3) < de(2) && de(2) < R.reaches.length);

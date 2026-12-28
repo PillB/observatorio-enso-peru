@@ -337,14 +337,31 @@ const namedDeps = (deps) => (deps.length ? ` en ${joinEs(deps.map((d) => DEP_NAM
 /** El nivel ``rank`` de un aviso: con las palabras de la institución si es el del aviso; si no, el color que tiene allí. */
 const chipAt = (a, rank) => (rank === rankOf(a) ? levelChip(a, { small: true }) : zoneChip(rank));
 
+/** Los avisos del nivel más alto, por etiqueta e institución, cada uno con sus departamentos. Juntarlos en una sola frase le
+ * ponía a una alarma de tsunami para todo el litoral el departamento del aviso de otra institución. */
+function quienYDonde({ avisos, rank }, at, dep) {
+  const porInst = new Map(), porLugar = new Map();
+  for (const a of avisos) {
+    const chip = chipAt(a, rank), deps = dep ? [dep] : peakDeps(a, at), k = `${chip}|${a.inst}|${deps.length > 0}`;
+    if (!porInst.has(k)) porInst.set(k, { chip, inst: a.inst, deps: new Set() });
+    deps.forEach((d) => porInst.get(k).deps.add(d));
+  }
+  for (const { chip, inst, deps } of porInst.values()) {
+    const donde = [...deps].sort(), k = `${chip}|${donde}`;
+    if (!porLugar.has(k)) porLugar.set(k, { chip, insts: [], deps: donde });
+    porLugar.get(k).insts.push(inst);
+  }
+  const alcance = ({ deps }) => deps.length || Infinity; // sin departamento puede ser para todo el país: va primero
+  return [...porLugar.values()].sort((x, y) => (alcance(x) === alcance(y) ? 0 : alcance(y) - alcance(x)));
+}
+
 /** «El nivel más alto ahora: Naranja de SENAMHI en Piura, Tumbes… En los próximos días: Nivel 4 de SENAMHI en…»: cada
  * nivel solo donde y cuando el aviso lo tiene. Con un departamento elegido (``dep``), los de ese departamento. */
 export function highestText(alerts, dep = '') {
   const now = highest(alerts, rankNow, dep), later = highest(alerts, rankLater, dep);
-  const where = ({ avisos, rank }, at) => {
-    const chips = avisos.map((a) => chipAt(a, rank)), iguales = new Set(chips.map(String)).size === 1;
-    const deps = dep ? [dep] : [...new Set(avisos.flatMap((a) => peakDeps(a, at)))].sort();
-    return html`${iguales ? chips[0] : zoneChip(rank)} de ${joinEs([...new Set(avisos.map((a) => a.inst))])}${namedDeps(deps)}`;
+  const where = (alto, at) => {
+    const partes = quienYDonde(alto, at, dep);
+    return partes.map(({ chip, insts, deps }, i) => html`${i ? '; ' : ''}${chip} de ${joinEs(insts)}${deps.length || partes.length === 1 ? namedDeps(deps) : ' (sin departamento en su fuente)'}`);
   };
   const up = later && later.rank > (now?.rank || 0);
   return html`${now ? html` El nivel más alto ahora: ${where(now, rankNow)}.` : ''}${up ? html` ${now ? 'Más alto en' : 'El nivel más alto en'} los próximos días: ${where(later, rankLater)}.` : ''}`;

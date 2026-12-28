@@ -273,7 +273,7 @@ def test_a_refusal_that_cannot_be_saved_still_stops_the_measurement_and_says_so(
         casilla = pg.get_by_label(re.compile("No participar en la medición"))
         casilla.check()
         expect(casilla).to_be_checked()
-        expect(pg.get_by_role("status").filter(has_text="no deja guardar su elección")).to_be_visible()
+        expect(pg.get_by_role("status").filter(has_text="no deja guardar su elección")).to_contain_text("Si en otra visita ve la casilla vacía, márquela otra vez.")
         go(pg, base, "datos")
         pg.evaluate(sale)
         pg.reload()  # la visita siguiente, en la que nadie vuelve a marcarla
@@ -281,6 +281,44 @@ def test_a_refusal_that_cannot_be_saved_still_stops_the_measurement_and_says_so(
         pg.evaluate(sale)
         pg.wait_for_timeout(300)
         assert sent == []
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+def test_the_box_shows_the_refusal_that_is_in_force(site, browser):
+    """La casilla dice lo que vale y no lo que se pulsó: un «no» que ya no se puede borrar sigue marcado, y al desmarcarla no se
+    manda lo que se hizo mientras valía."""
+    from playwright.sync_api import expect
+
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true; Object.defineProperty(Navigator.prototype, 'sendBeacon', {value: undefined});")
+    pg, sent = ctx.new_page(), []
+    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    sale = "window.dispatchEvent(new Event('pagehide'))"
+    casilla, dice = pg.get_by_label(re.compile("No participar en la medición")), pg.locator("#ver-optout-st")
+    try:
+        go(pg, base)
+        pg.locator("#ver-btn").click()
+        casilla.check()
+        expect(dice).to_have_text("")
+        go(pg, base, "datos")
+        pg.locator("#ver-btn").click()
+        pg.evaluate("() => { window.quita = Storage.prototype.removeItem; Storage.prototype.removeItem = () => { throw new DOMException('no', 'SecurityError'); }; }")
+        casilla.click()
+        expect(casilla).to_be_checked()
+        pg.evaluate("() => { Storage.prototype.removeItem = window.quita; }")
+        casilla.uncheck()
+        expect(casilla).not_to_be_checked()
+        expect(dice).to_have_text("Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo hasta ahora no se manda.")
+        pg.evaluate(sale)
+        pg.wait_for_timeout(300)
+        assert sent == []
+        pg.reload()
+        go(pg, base, "metodologia")
+        with pg.expect_request("**/api/uso/e"):
+            pg.evaluate(sale)
     finally:
         ctx.close()
 

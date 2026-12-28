@@ -150,7 +150,7 @@
   "python/enso/archive.py::write_sources": 22,
   "python/enso/boletin.py::_places": 16,
   "python/enso/boletin.py::atom_feed": 15,
-  "python/enso/boletin.py::build": 35,
+  "python/enso/boletin.py::build": 25,
   "python/enso/boletin.py::clean_state": 20,
   "python/enso/boletin.py::diff": 38,
   "python/enso/boletin.py::email_html": 45,

@@ -62,19 +62,29 @@ function seniaDe(nodo) {
   return dato ? `[data-${dato[0]}="${CSS.escape(dato[1])}"]` : null;
 }
 
+/** Los botones que hacen lo mismo en cada fila («Quitar»). */
+const serieDe = ({ id, dataset }) => (!id && Object.keys(dataset).length ? `[data-${Object.keys(dataset)[0]}]` : '');
+
+/** El que quedó en el puesto del que ya no está, o el último. Nunca un desplegable: con el foco ahí, las flechas con que alguien baja
+ * por la página cambian el umbral de sus avisos sin que lo vea. */
+function vecino(caja, serie, puesto) {
+  const quedan = serie ? [...caja.querySelectorAll(serie)] : [];
+  return quedan[Math.min(puesto, quedan.length - 1)] || $('button, input, summary, [tabindex]', caja);
+}
+
 /** Lo que una persona tiene a medias en una parte de la página: el foco, lo escrito y lo abierto. */
 function enUso(caja) {
-  const activo = caja.ownerDocument.activeElement, estaba = caja.contains(activo);
+  const activo = caja.ownerDocument.activeElement, estaba = caja.contains(activo), serie = estaba ? serieDe(activo) : '';
   return {
-    estaba, senia: estaba ? seniaDe(activo) : null, abiertos: [...caja.querySelectorAll('details[id][open]')].map((x) => x.id),
+    estaba, senia: estaba ? seniaDe(activo) : null, serie, puesto: serie ? [...caja.querySelectorAll(serie)].indexOf(activo) : -1, abiertos: [...caja.querySelectorAll('details[id][open]')].map((x) => x.id),
     escrito: [...caja.querySelectorAll('input[id]')].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value]),
   };
 }
 
-function repone(caja, { estaba, senia, abiertos, escrito }) {
+function repone(caja, { estaba, senia, serie, puesto, abiertos, escrito }) {
   for (const [id, valor] of escrito) { const x = $(`#${id}`, caja); if (x) x.value = valor; }
   for (const id of abiertos) $(`#${id}`, caja)?.setAttribute('open', '');
-  if (estaba) ((senia && $(senia, caja)) || $('button, select, input, summary, [tabindex]', caja))?.focus({ preventScroll: true });
+  if (estaba) ((senia && $(senia, caja)) || vecino(caja, serie, puesto))?.focus({ preventScroll: true });
 }
 
 const faltaDato = (total, sin) => (sin ? html`<p>${sin >= total ? `De ninguna de las ${total} hay dato del satélite: no se sabe.` : `De ${sin} de las ${total} falta dato del satélite.`}</p>` : '');
@@ -84,7 +94,7 @@ const tablaDistritos = (lista, vs, umbral) => html`<div class="to-tabla" id="to-
 
 class Pagina {
   constructor(caja, base, dep, anota) {
-    Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
+    Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
     this.vista = recuadro(base, dep);
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
@@ -322,9 +332,14 @@ class Pagina {
 
   mensaje(texto) { this.dicho = texto; this.pon('.to-mensaje', texto); }
 
-  /** Muestra lo guardado ahora, que otra pestaña pudo cambiar. Lo que esta no pudo guardar solo está aquí y no se pisa. */
+  /** Trae lo guardado ahora, que otra pestaña pudo cambiar, y le suma lo que esta no pudo guardar. */
+  junta() {
+    const hay = L.lee();
+    Object.assign(this, { propio: L.junta(this.leido, this.propio, hay), leido: hay });
+  }
+
   relee() {
-    if (!this.sinGuardar) this.propio = L.lee();
+    this.junta();
     this.dibuja();
   }
 
@@ -332,9 +347,10 @@ class Pagina {
    * que agregó la otra. `hace` cambia lo propio y devuelve qué decir. Si el navegador no deja guardar, se dice después: en lo ya
    * dicho puede estar el botón de deshacer. */
   cambia(hace) {
-    if (!this.sinGuardar) this.propio = L.lee();
+    this.junta();
     this.dicho = hace(this.propio) || this.dicho;
     this.sinGuardar = !L.guarda(this.propio);
+    this.leido = L.lee();
     this.pon('.to-mensaje', this.sinGuardar ? html`${this.dicho} ${NO_GUARDA}` : this.dicho);
     this.dibuja();
   }
@@ -346,11 +362,16 @@ class Pagina {
       p.lugares = L.quita(p.lugares, fuera);
       return html`${texto} <button type="button" class="tb-link" data-deshaz>Deshacer</button>`;
     });
+    if (!this.propio.lugares.length) this.$('[data-deshaz]')?.focus({ preventScroll: true }); // ya no hay otro «Quitar» donde seguir
   }
 
   borraTodos() {
     this.relee(); // también los que otra pestaña acaba de agregar: así «Deshacer» los devuelve
-    if (this.propio.lugares.length) this.quita(this.propio.lugares, 'Se borraron todos los lugares de este navegador.');
+    if (!this.propio.lugares.length) return;
+    this.quita(this.propio.lugares, 'Se borraron todos los lugares de este navegador.');
+    if (this.sinGuardar && !L.olvida()) this.mensaje('Este navegador no deja borrar lo guardado: sus lugares volverán al abrir otra vez la página. Bórrelos desde los ajustes del navegador, en los datos de este sitio.');
+    else if (this.sinGuardar) this.pon('.to-mensaje', this.dicho); // quedaron borrados: no va que «se perderán»
+    this.leido = L.lee();
   }
 
   /** `bien`: qué decir si entraron todos. */

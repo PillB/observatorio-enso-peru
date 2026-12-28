@@ -926,7 +926,7 @@ def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[
             "kinds": list(dict.fromkeys(i.get("kind") or _kind(i) for i in its)),
             "hazards": list(dict.fromkeys(h for i in its for h in (i.get("hazards") or hazards(i["title"], i.get("summary", ""))))),
             "departments": list(dict.fromkeys(d for i in its for d in (i.get("departments") or []))),
-            "places": places[:6],
+            "places": places,  # todos: la tarjeta muestra tres y dice cuántos faltan
             "links": [{"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i),
                        "published": i.get("published"), "kind": i.get("kind") or _kind(i),
                        "archive": news_page(i)}

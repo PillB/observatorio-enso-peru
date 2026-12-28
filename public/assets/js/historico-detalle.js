@@ -434,6 +434,12 @@ function focusSub(ctx, focus, reach) {
 // ---------------------------------------------------------------------------
 // Detalle por ríos y lugares
 // ---------------------------------------------------------------------------
+/** Los diez más nombrados, y de cuántos: en el Perú entero son miles y no se dibujan todos. */
+export function masNombrados(que, todos, nombre) {
+  const { van, faltan } = corta(todos, 10);
+  return html`<h4 class="hz-h4">${que} más nombrados${faltan ? ` (${van.length} de ${n0(todos.length)})` : ''}</h4>${bars(van.map((w) => ({ id: w.key, label: nombre(w), v: w.registros })), { attr: 'data-foco' })}`;
+}
+
 export function pointsView(ctx) {
   const { D, s, recs, X, R, H } = ctx;
   const focus = s.foco ? focusRecords(recs, X, s.foco, R) : null;
@@ -499,13 +505,12 @@ export function pointsView(ctx) {
       const b = w.basin && ctx.B.units[w.basin] ? ctx.B.units[w.basin].n.replace(/^(Cuenca|Intercuenca) /, '') : '';
       return b && !norm(w.name).includes(norm(b)) && !norm(b).includes(norm(w.name).replace(/^(rio|quebrada|laguna) /, '')) ? ` · ${b}` : '';
     };
-    const ws = named(recs, X, 'agua', [], R).slice(0, 10).map((w) => ({ id: w.key, label: `${w.name}${basinTag(w)}`, v: w.registros }));
-    const ls = named(recs, X, 'lugar').slice(0, 10).map((w) => ({ id: w.key, label: `${w.name} (${H.shortName(D, w.where)})`, v: w.registros }));
+    const aguas = named(recs, X, 'agua', [], R);
     side = html`<div class="hz-prof"><h3 class="hz-prof-h">Más fino que el distrito</h3>
       ${tiles([[n0(pts.length), `de ${n0(recs.length)} registros tienen un punto propio: ${n0(kinds[0])} de campo, ${n0(kinds[1])} en un centro poblado y ${n0(kinds[2])} sobre un río, una quebrada o una laguna`],
-        [n0(named(recs, X, 'agua', [], R).length), 'ríos, quebradas y lagunas nombrados (por cuenca)']])}
-      <h4 class="hz-h4">Ríos, quebradas y lagunas más nombrados</h4>${bars(ws, { attr: 'data-foco' })}
-      <h4 class="hz-h4">Centros poblados más nombrados</h4>${bars(ls, { attr: 'data-foco' })}
+        [n0(aguas.length), 'ríos, quebradas y lagunas nombrados (por cuenca)']])}
+      ${masNombrados('Ríos, quebradas y lagunas', aguas, (w) => `${w.name}${basinTag(w)}`)}
+      ${masNombrados('Centros poblados', named(recs, X, 'lugar'), (w) => `${w.name} (${H.shortName(D, w.where)})`)}
       <p class="muted small">Un punto de campo es el que trae la ficha de la fuente (SINPAD, DesInventar) cuando no es uno por defecto; un centro poblado o un río salen del texto del registro, dentro de su distrito (ver «Cómo se ubicó cada registro» en la metodología). Toque un río o un centro poblado para ver sus registros.</p></div>`;
   }
   return { svg, legend, control: '', side, extra: '', label };

@@ -124,14 +124,15 @@ def wrap(text: str, scale: int, max_w: int, lines: int) -> list[str]:
 
 
 def change_lines(changes: list[dict], room: int) -> list[str]:
-    """Hasta tres cambios enteros en ``room`` renglones; el último renglón cuenta los que no entraron. La imagen se comparte
+    """Hasta tres cambios enteros en ``room`` renglones (cuatro, si es el último y cabe); el último renglón cuenta los que no
+    entraron. La imagen se comparte
     suelta, sin el boletín al lado: un cambio a medias o tres de ocho se leían como todos."""
     from . import boletin as B
 
     out: list[str] = []
     for n, x in enumerate(changes):
         lines, after = wrap("- " + x["text"], 2, 740, 3), len(changes) - n - 1
-        if n == 3 or len(out) + len(lines) + (after > 0) > room:
+        if (n == 3 and after) or len(out) + len(lines) + (after > 0) > room:
             return out + [B.more_changes(after + 1)]
         out += lines
     return out

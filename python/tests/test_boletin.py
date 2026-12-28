@@ -332,10 +332,33 @@ def test_a_department_keeps_every_province_and_the_mail_says_how_many_it_leaves_
     assert len(B.top_provinces({"zoneProvinces": dict.fromkeys(veinte, 1)}, "02", 1)) == 20
 
 
-def test_a_cut_list_says_how_many_are_missing():
-    assert B.join_es(["A", "B", "C", "D", "E", "F"], 4) == "A, B, C, D y 2 más"
-    assert B.join_es(["A", "B", "C", "D", "E"], 4) == "A, B, C, D y E"  # uno solo de más se nombra
-    assert B.join_es(["A", "", "B"], 1) == "A y B" and B.join_es(["A"], 1) == "A" and B.join_es([], 3) == ""
+@pytest.mark.parametrize("lista, tope, texto", json.loads((Path(__file__).parent / "fixtures/listas.json").read_text(encoding="utf-8"))["casos"])
+def test_a_cut_list_says_how_many_are_missing(lista, tope, texto):
+    """Los mismos casos que ``js/lista.test.mjs``: el correo y la página escriben la lista igual."""
+    assert B.join_es(lista, tope) == texto
+
+
+def test_un_aviso_de_dos_departamentos_nombra_en_cada_fila_solo_sus_lugares():
+    """La fila de Tumbes decía «Ayabaca, Huancabamba, Morropón, Piura y 3 más»: provincias de Piura, y una cuenta que no era la suya."""
+    d = B.build(_en(["2001", "2002", "2003", "2401", "2403"]), {}, None, NOW)
+    assert _segmento(d, "20")["places"] == ["Piura", "Ayabaca", "Huancabamba"]
+    assert _segmento(d, "24")["places"] == ["Tumbes", "Zarumilla"]
+    assert len(d["events"][0]["places"]) == 5 and not [k for k in d["events"][0] if k.startswith("_")]
+
+
+def test_el_mismo_aviso_por_dos_vias_junta_los_lugares_de_cada_departamento():
+    uno, otro = (_en(c)["groups"][0]["items"][0] for c in (["2001", "2401"], ["2002", "2001"]))
+    feed = _en(["2001"])
+    feed["groups"][0]["items"] = [uno, otro]  # el mismo ``id``
+    d = B.build(feed, {}, None, NOW)
+    assert len(d["events"]) == 1
+    assert sorted(_segmento(d, "20")["places"]) == ["Ayabaca", "Piura"] and _segmento(d, "24")["places"] == ["Tumbes"]
+
+
+def test_las_fuentes_que_no_respondieron_se_nombran_todas():
+    feed = _en(["2001"])
+    feed["groups"][0]["sources"] = [{"id": f"f{i:02d}", "name": f"Fuente {i:02d}", "ok": i == 0} for i in range(15)]
+    assert B.build(feed, {}, None, NOW)["sources"] == {"ok": 1, "total": 15, "failed": [f"Fuente {i:02d}" for i in range(1, 15)]}
 
 
 def test_every_damage_report_of_the_last_72_hours_reaches_the_page():
@@ -603,12 +626,20 @@ def _cambios(n: int) -> list[dict]:
 
 
 @pytest.mark.parametrize("salida", [B.email_text, B.email_html])
-@pytest.mark.parametrize("n, faltan", [(8, []), (9, ["Y 1 cambio más en el boletín"]), (12, ["Y 4 cambios más en el boletín"])])
+@pytest.mark.parametrize("n, faltan", [(8, []), (9, []), (10, ["Y 2 cambios más en el boletín"]), (12, ["Y 4 cambios más en el boletín"])])
 def test_los_cambios_que_no_caben_se_cuentan_en_el_correo(doc, salida, n, faltan):
     """Con doce cambios, el correo listaba ocho y nada decía que hubiera más."""
     texto = salida(copy.deepcopy(doc) | {"changes": _cambios(n)}, "https://sitio.example")
-    assert re.findall(r"Cambio (\d+) de", texto) == [str(i) for i in range(1, min(n, 8) + 1)]
+    assert re.findall(r"Cambio (\d+) de", texto) == [str(i) for i in range(1, (n if n < 10 else 8) + 1)]
     assert re.findall(r"Y \d+ cambios? más en el boletín", texto) == faltan
+
+
+def _imagen(n: int, renglones: int) -> tuple[list[str], int, int]:
+    """Los renglones de la imagen con ``n`` cambios, cuántos dibuja y cuántos dice que faltan."""
+    from enso import boletin_img
+
+    lineas = boletin_img.change_lines(_cambios(n), renglones)
+    return lineas, sum(x.startswith("- ") for x in lineas), sum(int(x.split()[1]) for x in lineas if x.startswith("Y "))
 
 
 @pytest.mark.parametrize("renglones", range(1, 12))
@@ -616,13 +647,14 @@ def test_los_cambios_que_no_caben_se_cuentan_en_el_correo(doc, salida, n, faltan
 def test_la_imagen_dibuja_cambios_enteros_y_cuenta_los_demas(renglones, n):
     """La imagen para compartir dibujaba tres cambios y callaba el resto. Quepan los que quepan, entre dibujados y contados
     salen todos."""
-    from enso import boletin_img
+    lineas, dibujados, contados = _imagen(n, renglones)
+    assert len(lineas) <= renglones and dibujados <= max(3, n * (n == 4))
+    assert dibujados + contados == n, lineas
 
-    lineas = boletin_img.change_lines(_cambios(n), renglones)
-    dibujados = [x for x in lineas if x.startswith("- ")]
-    contados = [int(x.split()[1]) for x in lineas if x.startswith("Y ")]
-    assert len(lineas) <= renglones and len(dibujados) <= 3
-    assert len(dibujados) + sum(contados) == n, lineas
+
+@pytest.mark.parametrize("n, dibuja, cuenta", [(3, 3, 0), (4, 4, 0), (5, 3, 2)])
+def test_la_imagen_no_dice_que_falta_un_cambio_si_ese_cambio_cabe(n, dibuja, cuenta):
+    assert _imagen(n, 20)[1:] == (dibuja, cuenta)
 
 
 def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():

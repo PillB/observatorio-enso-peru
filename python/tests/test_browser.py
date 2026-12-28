@@ -687,6 +687,36 @@ def test_an_alert_shows_the_chosen_department_and_how_many_more(site, page):
     assert not page.errors, page.errors
 
 
+def test_a_story_with_many_notes_says_how_many_it_lists_and_where_the_rest_are(site, page):
+    """De una noticia con 17 notas se abrían 8 enlaces bajo «Ver las 17 notas»."""
+    doc = json.loads((site[1] / "data/news/clusters.json").read_text(encoding="utf-8"))
+    link = {"id": "x", "url": "https://medio.example/nota", "outlet": "Medio de ejemplo", "published": None, "kind": None, "archive": None}
+    base = {**doc["clusters"][0], "region": "peru", "summary": "", "hazards": [], "outlets": ["Medio de ejemplo"], "departments": [], "places": []}
+    doc["clusters"] = [{**base, "id": f"c{n}", "title": f"Noticia de {n} notas", "count": n, "links": [{**link, "title": f"Nota {i}"} for i in range(min(n, 8))]} for n in (17, 8, 1)]
+    page.route("**/data/news/clusters.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(doc, ensure_ascii=False)))
+    go(page, site[0], "noticias?tab=peru")
+    tarjeta = lambda n: page.locator(".feed-item", has_text=f"Noticia de {n} notas")  # noqa: E731
+    tarjeta(17).get_by_text("Ver 8 de las 17 notas").click(timeout=20000)
+    expect(tarjeta(17).get_by_role("link", name=re.compile(r"^Nota \d$"))).to_have_count(8)
+    expect(tarjeta(17)).to_contain_text("Las otras 9 están en el histórico de noticias (CSV).")
+    expect(tarjeta(17).get_by_role("link", name="histórico de noticias (CSV)")).to_have_attribute("href", re.compile(r"news/items\.csv$"))
+    tarjeta(8).get_by_text("Ver las 8 notas").click()
+    expect(tarjeta(8)).not_to_contain_text("histórico de noticias")
+    expect(tarjeta(1).locator("details")).to_have_count(0)
+
+
+def test_memoria_lists_that_do_not_fit_say_how_many_there_are(site, page):
+    base, _ = site
+    ranking = page.locator("section", has=page.locator("#hz-rank-h"))
+    go(page, base, "memoria?vista=resumen&nivel=distrito")
+    expect(ranking).to_contain_text(re.compile(r"Los 40 primeros de 1\s?\d{3} con los filtros elegidos"), timeout=20000)
+    expect(ranking.locator("tbody tr")).to_have_count(40)
+    go(page, base, "memoria?vista=puntos&nivel=distrito")
+    for que in ("Ríos, quebradas y lagunas", "Centros poblados"):
+        expect(page.locator(".hz-prof")).to_contain_text(re.compile(rf"{que} más nombrados \(10 de \d[\d\s]*\)"), timeout=20000)
+    expect(page.locator(".hz-prof [data-foco]")).to_have_count(20)
+
+
 def test_memoria_says_which_seasons_have_no_records(site, page):
     """El distrito 120207 tiene un registro de DesInventar del 16 de enero de 1970, que es de la temporada 1969: «sin registros
     1970-2015» era falso. Sin filtro, lo que falta se dice de las fuentes y no del filtro."""
@@ -1893,6 +1923,15 @@ def test_boletin_preferences_say_when_a_change_is_not_saved(site, browser, bol):
         lima.uncheck()
         expect(state).to_have_text("")
         assert [(x["frecuencia"], x["deps"]) for x in sent] == [("todo", ["20"])]
+        # Lo que se marca mientras se guarda no se mandó, y «Preferencias guardadas.» diría que sí.
+        lento = []
+        pg.route("**/api/boletin/preferencias*", lento.append)
+        lima.check()
+        with pg.expect_request("**/api/boletin/preferencias*"):
+            pg.locator("#bol-token-go").click()
+        piura.uncheck()
+        lento[0].fulfill(status=200, content_type="application/json", body='{"ok":true}')
+        expect(state).to_have_text("Se guardó lo anterior. Hay cambios sin guardar.")
     finally:
         ctx.close()
 

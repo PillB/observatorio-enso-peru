@@ -408,7 +408,7 @@ function statCard(label, value, note) {
 const seasonRow = ({ t, m, n }) => html`<tr><th scope="row">${dl(t)}</th>${m.map((v) => html`<td class="zn-h${heat(v, Math.max(...m))}">${v || ''}</td>`)}<td><strong>${F.fmtNumber(n)}</strong></td></tr>`;
 
 /** Los peligros con más registros a la vista y los demás nombrados y a un toque: un departamento tiene unos 18, y sin
- * decirlo Piura parecía no tener ni huaicos ni inundaciones. */
+ * decirlo Piura parecía no tener huaicos. */
 export function seasonTable(rows) {
   const { van, faltan } = corta(rows, 8);
   if (!rows.length) return html`<p class="muted">Ningún registro de este lugar trae el mes.</p>`;

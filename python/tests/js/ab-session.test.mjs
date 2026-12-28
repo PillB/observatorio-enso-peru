@@ -3,9 +3,16 @@
 // Se corre con `node --test` (la lanza tests/test_alert_map.py). Sin navegador: location, document y localStorage
 // son de mentira, y cada prueba importa el módulo de nuevo (las sesiones se guardan por módulo).
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { beforeEach, describe, it } from 'node:test';
 
 const MOD = new URL('../../../public/assets/js/ab.js', import.meta.url).href;
+const SITIO = new URL('../../../public/assets/js/sitio.js', import.meta.url).href;
+// «sitio.js?n=3» recibe «ab.js?n=3»: cada visita simulada es una página recién cargada, también para el uso de las pestañas.
+registerHooks({ resolve(que, contexto, sigue) {
+  const r = sigue(que, contexto), carga = contexto.parentURL?.startsWith(`${SITIO}?`) && r.url === MOD ? new URL(contexto.parentURL).search : '';
+  return { ...r, url: r.url + carga };
+} });
 let n = 0;
 let sent;
 let store;
@@ -294,14 +301,14 @@ describe('quien no quiere que lo midan', () => {
   /** Usa el sitio, sale de la página y devuelve a qué direcciones se mandó algo. */
   async function visita(antes = () => {}) {
     const { ab, setOptOut, choseOut, whyNotMeasured } = await fresh();
-    const { _usage } = await import('../../../public/assets/js/sitio.js');
-    antes(setOptOut);
+    const { _usage } = await import(`${SITIO}?n=${n}`);
     const a = [];
     navigator.sendBeacon = (u) => { a.push(u); return true; };
     const s = ab('memoria');
     s.mark('view');
-    s.flush();
     _usage.v = { resumen: 1 };
+    antes(setOptOut);
+    s.flush();
     _usage.flush();
     return { a, choseOut: choseOut(), why: whyNotMeasured() };
   }
@@ -312,11 +319,17 @@ describe('quien no quiere que lo midan', () => {
     assert.deepEqual([...store.keys()].filter((k) => k.startsWith('enso-prueba')), [], 'la prueba de guardado no deja rastro');
   });
 
-  it('el «no» se guarda y vale en la visita siguiente; desmarcarla vuelve a medir', async () => {
+  it('el «no» se guarda y vale en la visita siguiente; al desmarcarla no sale lo que se hizo mientras valía', async () => {
     env();
     assert.deepEqual(await visita((pon) => pon(true)), { a: [], choseOut: true, why: 'persona' });
     assert.deepEqual(await visita(), { a: [], choseOut: true, why: 'persona' });
-    assert.equal((await visita((pon) => pon(false))).a.length, 2);
+    assert.deepEqual(await visita((pon) => pon(false)), { a: [], choseOut: false, why: 'recargar' });
+    assert.deepEqual(await visita(), { a: ['api/ab/e', 'api/uso/e'], choseOut: false, why: '' }, 'la visita siguiente sí se mide');
+  });
+
+  it('marcarla y desmarcarla en la misma visita tampoco manda lo de antes', async () => {
+    env();
+    assert.deepEqual(await visita((pon) => { pon(true); pon(false); }), { a: [], choseOut: false, why: 'recargar' });
   });
 
   for (const [caso, roto] of [
@@ -339,6 +352,13 @@ describe('quien no quiere que lo midan', () => {
     const r = await visita((pon) => { pon(true); globalThis.localStorage = sano; });
     assert.deepEqual(r, { a: [], choseOut: true, why: 'persona' });
     assert.equal(store.get('enso-medicion-no'), '1');
+  });
+
+  it('un «no» guardado que ya no se puede borrar sigue valiendo', async () => {
+    env();
+    store.set('enso-medicion-no', '1');
+    globalThis.localStorage = { ...globalThis.localStorage, setItem: lanza, removeItem: lanza };
+    assert.deepEqual(await visita((pon) => pon(false)), { a: [], choseOut: true, why: 'persona' });
   });
 
   it('desmarcarla en otra pestaña vale: la que la marcó no la vuelve a poner', async () => {

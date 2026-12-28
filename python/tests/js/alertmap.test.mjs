@@ -1,7 +1,7 @@
 // Fase de un aviso en el mapa (public/assets/js/alertmap.js). Se corre con `node --test`
 // (la lanza tests/test_alert_map.py).
 import assert from 'node:assert/strict';
-import { it } from 'node:test';
+import { describe, it } from 'node:test';
 
 import { phaseOf } from '../../../public/assets/js/alertmap.js';
 
@@ -177,7 +177,7 @@ it('la lista de alertas nombra el centro poblado, el río y la cuenca del aviso'
   // Un aviso de seis quebradas nombra las seis: tres a la vista y tres detrás de «y 3 más».
   const seis = String(fineTags({ detail: { points: Array.from({ length: 6 }, (_, i) => ({ kind: 'cuerpo-de-agua', name: `Quebrada ${i + 1}` })) } }));
   const [aLaVista, detras] = seis.split('<details');
-  assert.deepEqual([aLaVista, detras].map((x) => x.match(/Quebrada \d/g).length), [3, 3]);
+  assert.deepEqual([aLaVista, detras].map((x) => x.match(/Quebrada \d/g).join()), ['Quebrada 1,Quebrada 2,Quebrada 3', 'Quebrada 4,Quebrada 5,Quebrada 6']);
   assert.match(detras, /<summary class="tag">y 3 más<\/summary>/);
 });
 
@@ -599,8 +599,31 @@ const ROJOS = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso
 const rojos = () => prepare({ groups: [{ id: 'alertas', items: ROJOS }] }, Date.parse('2026-12-24T18:00:00Z')).alerts;
 
 it('el nivel más alto nombra los departamentos de todos los avisos que lo tienen', () => {
-  assert.equal(text(highestText(rojos())), 'El nivel más alto ahora: Rojo de SENAMHI en Cajamarca, La Libertad, Lambayeque y 2 más.');
+  assert.equal(text(highestText(rojos())), 'El nivel más alto ahora: Rojo de SENAMHI en Cajamarca, La Libertad, Lambayeque y 2 más; Umbral rojo de SENAMHI en Piura.');
   assert.equal(text(highestText(rojos().filter((a) => a.title.includes('1956')))), 'El nivel más alto ahora: Umbral rojo de SENAMHI en Piura.');
+});
+
+// Con todo en una sola frase, una alarma de tsunami sin departamento se leía «Rojo de DHN y SENAMHI en Cusco», y cada
+// institución se quedaba con los departamentos de la otra (revisión del 28-12-2026).
+describe('en el nivel más alto, cada institución con sus departamentos', () => {
+  const rojo = (inst, deps, label = 'Rojo') => ({ inst, deps, date: '2026-12-28T00:00:00Z', phase: 'vigente', sev: { rank: 3, label, scaleLabel: label } });
+  const alarma = rojo('DHN', [], 'Alarma de tsunami');
+  const dice = (avisos, dep) => text(highestText(avisos, dep)).replace('El nivel más alto ahora: ', '');
+
+  it('la que no dice departamento va primero y no se queda con el de otra', () => {
+    assert.equal(dice([rojo('SENAMHI', ['08']), alarma]), 'Alarma de tsunami de DHN (sin departamento en su fuente); Rojo de SENAMHI en Cusco.');
+    assert.equal(dice([alarma]), 'Alarma de tsunami de DHN.');
+  });
+
+  it('dos instituciones en departamentos distintos no se mezclan, y en los mismos se nombran juntas', () => {
+    assert.equal(dice([rojo('SENAMHI', ['20']), rojo('COEN', ['08'])]), 'Rojo de SENAMHI en Piura; Rojo de COEN en Cusco.');
+    assert.equal(dice([rojo('SENAMHI', ['08', '20']), rojo('COEN', ['20', '08'])]), 'Rojo de SENAMHI y COEN en Cusco y Piura.');
+    assert.equal(dice([rojo('SENAMHI', ['08']), rojo('SENAMHI', ['20'])]), 'Rojo de SENAMHI en Cusco y Piura.');
+  });
+
+  it('con un departamento elegido, solo ese', () => {
+    assert.equal(dice([rojo('SENAMHI', ['08', '20']), rojo('COEN', ['08'])], '08'), 'Rojo de SENAMHI y COEN en Cusco.');
+  });
 });
 
 it('la lista de departamentos dice cómo está ordenada y cuántos no entraron', async () => {

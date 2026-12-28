@@ -1082,15 +1082,23 @@ function greatSection(D, s) {
   </section>`;
 }
 
+/** Cuántos lugares ordena el ranking y cuántos se ven: «Los 0 con los filtros elegidos» no decía nada. */
+export function rankIntro(total, van) {
+  if (!total) return 'Ningún lugar tiene un valor que ordenar con los filtros elegidos. Quite alguno para verlos.';
+  const cuantos = van < total ? `Los ${van} primeros de ${n0(total)} con los filtros elegidos. Para ver otro, escríbalo en «Buscar lugar» o tóquelo en el mapa.`
+    : `${total === 1 ? 'El único' : `Los ${total}`} con los filtros elegidos. Es también la versión en tabla del mapa.`;
+  return `${cuantos} «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.`;
+}
+
 function rankingSection(D, s, stats) {
   const rows = [...stats.entries()].map(([c, st]) => [c, st, metricValue(st, s.metrica)]).filter(([, , v]) => v !== null && v > 0)
     .sort((a, b) => b[2] - a[2] || b[1].registros - a[1].registros);
   const { van, faltan } = corta(rows, 40);
   return html`<section class="card hz-card" aria-labelledby="hz-rank-h">
     <div class="section-head"><h2 id="hz-rank-h">Ranking por ${LEVEL_NAMES.find(([k]) => k === s.nivel)[1].toLowerCase()}: ${METRICS.find(([k]) => k === s.metrica)[1].toLowerCase()}</h2></div>
-    <p class="muted small">${faltan ? `Los ${van.length} primeros de ${n0(rows.length)}` : `Los ${rows.length}`} con los filtros elegidos${faltan ? '. Para ver otro, escríbalo en «Buscar lugar» o tóquelo en el mapa' : '. Es también la versión en tabla del mapa'}. «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.</p>
-    <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
-    <tbody>${van.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>
+    <p class="muted small">${rankIntro(rows.length, van.length)}</p>
+    ${rows.length ? html`<div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
+    <tbody>${van.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>` : ''}
   </section>`;
 }
 

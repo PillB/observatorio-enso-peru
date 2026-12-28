@@ -258,7 +258,8 @@ def _zone_deps(levels: dict[str, int], deps: list[str]) -> list[str]:
 
 
 def _where(ev: dict, dep: str, rank: int, key: str = "zoneProvinces") -> list[str]:
-    return top_provinces(ev, dep, rank, key) or ev["places"]
+    """Los lugares del aviso en ese departamento. Con los de todos, la fila de Tumbes decía provincias de Piura."""
+    return top_provinces(ev, dep, rank, key) or ev["_placesIn"].get(dep, [])
 
 
 def zone_provinces(levels: dict[str, int]) -> dict[str, int]:
@@ -283,6 +284,13 @@ def _merge_level(main: dict, other: dict) -> None:
     main["rank"] = max(main["rank"], other["rank"])
     if not main["level"] and other["level"]:
         main["level"], main["scale"] = other["level"], other["scale"]
+
+
+def _merge_places(main: dict, other: dict) -> None:
+    """Los lugares que nombra cada copia del mismo aviso, juntos y por departamento."""
+    main["places"] = _once(main["places"], other["places"])
+    a, b = main["_placesIn"], other["_placesIn"]
+    main["_placesIn"] = {d: _once(a.get(d, []), b.get(d, [])) for d in {**a, **b}}
 
 
 def merge_zone_ranks(main: dict, other: dict) -> None:
@@ -311,21 +319,27 @@ def province_names() -> dict[str, str]:
     return {p["ubigeo"]: p["name"] for p in ub.get("provinces") or []}
 
 
-def _places(it: dict) -> tuple[list[str], list[str], bool]:
-    """Departamentos, nombres más finos (provincia o distrito) y si todos los lugares son aproximados."""
-    deps, fine, approx = [], [], True
+def _places(it: dict) -> tuple[list[str], dict[str, list[str]], bool]:
+    """Departamentos, nombres más finos (provincia o distrito) de cada uno y si todos los lugares son aproximados."""
+    deps, approx = [], True
+    fine: dict[str, list[str]] = {}
     for p in (it.get("geo") or {}).get("places") or []:
         code = str(p.get("code") or "")
         if code[:2] not in DEP_NAMES:
             continue
         if code[:2] not in deps:
             deps.append(code[:2])
-        if p.get("level") in ("provincia", "distrito") and p.get("name") and p["name"] not in fine:
-            fine.append(p["name"])
+        if p.get("level") in ("provincia", "distrito") and p.get("name") and p["name"] not in fine.setdefault(code[:2], []):
+            fine[code[:2]].append(p["name"])
         c = p.get("confidence")
         if c is None or c >= 0.8 or p.get("method") == "correccion" or (it.get("geo") or {}).get("reviewed"):
             approx = False
     return deps, fine, approx and bool(deps)
+
+
+def _once(*lists: list[str]) -> list[str]:
+    """Una lista de varias, en su orden y sin repetir."""
+    return list(dict.fromkeys(x for xs in lists for x in xs))
 
 
 def hazard_text(hz: list[str], title: str = "") -> str:
@@ -455,11 +469,14 @@ def _dates(start: Optional[datetime], end: Optional[datetime]) -> str:
 
 def join_es(xs: list[str], limit: int = 0) -> str:
     """«A, B y C»; con ``limit``, «A, B, C y 5 más»: una lista cortada sin decirlo se lee como completa. Si sobra uno solo se
-    nombra, que ocupa lo mismo. Igual que ``joinEs`` (public/assets/js/lib/lista.js)."""
+    nombra, que ocupa lo mismo. «e» ante el sonido i. Igual que ``joinEs`` (public/assets/js/lib/lista.js): las dos pasan
+    ``python/tests/fixtures/listas.json``."""
     xs = [x for x in xs if x]
     if limit and len(xs) > limit + 1:
         return f"{', '.join(xs[:limit])} y {len(xs) - limit} más"
-    return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} y {xs[-1]}" if xs else ""
+    if len(xs) < 2:
+        return "".join(xs)
+    return f"{', '.join(xs[:-1])} {'e' if re.match(r'i|í|hi(?!e)', xs[-1], re.I) else 'y'} {xs[-1]}"
 
 
 def short(t: str, n: int = 140) -> str:
@@ -509,7 +526,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
-            "places": fine, "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
+            "places": _once(*fine.values()), "_placesIn": fine, "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
             **zf, "zoned": drawn_rank(it) > 0,
         }
         old = merged.get(key)
@@ -523,7 +540,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         _merge_level(main, other)
         main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
         merge_zone_ranks(main, other)
-        main["places"] = list(dict.fromkeys(main["places"] + other["places"]))
+        _merge_places(main, other)
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
         merged[key] = main
@@ -1385,7 +1402,9 @@ def more_changes(n: int) -> str:
 
 def _mail_changes(changes: list[dict], limit: int = 8) -> list[str]:
     left = len(changes) - limit
-    return [x["text"] for x in changes[:limit]] + ([f"{more_changes(left)}."] if left > 0 else [])
+    if left < 2:  # nombrar el último ocupa lo mismo que decir que falta uno
+        return [x["text"] for x in changes]
+    return [x["text"] for x in changes[:limit]] + [f"{more_changes(left)}."]
 
 
 def _critical_text(doc: dict) -> list[str]:
@@ -1518,20 +1537,30 @@ def _distinct(rows: list[dict], doc: dict) -> list[dict]:
     return out
 
 
+def _published(evs: list[dict]) -> list[dict]:
+    """Los avisos sin los campos de trabajo: ``_placesIn`` solo hacía falta para la fila de cada departamento."""
+    return [{k: v for k, v in e.items() if not k.startswith("_")} for e in evs]
+
+
+def _sources(group: dict) -> dict:
+    """Cuántas fuentes de avisos respondieron y el nombre de todas las que no."""
+    src = [x for x in group.get("sources") or [] if isinstance(x, dict)]
+    down = {str(s.get("name") or s.get("id") or "") for s in src if not s.get("ok")}
+    return {"ok": sum(1 for s in src if s.get("ok")), "total": len(src), "failed": sorted(down - {""})}
+
+
 def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[dict], now: datetime,
           previous: Optional[dict] = None, freshness: Optional[dict] = None,
           site: str = SITE) -> dict:
     evs, reports, others = events(feed, now)
     segs = segments(evs, reports, escenario, now)
+    evs = _published(evs)
     enso = enso_block(official, freshness)
     scen = scenario_block(escenario, segs)
     counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others}
-    group = alerts_group(feed)
-    src = [x for x in group.get("sources") or [] if isinstance(x, dict)]
     doc: dict[str, Any] = {
         "schema": SCHEMA, "cutoff": now.isoformat(timespec="seconds"), "feedAt": (feed or {}).get("generatedAt"),
-        "sources": {"ok": sum(1 for s in src if s.get("ok")), "total": len(src),
-                    "failed": sorted({str(s.get("name") or s.get("id")) for s in src if not s.get("ok") and (s.get("name") or s.get("id"))})[:10]},
+        "sources": _sources(alerts_group(feed)),
         "enso": enso, "scenario": scen, "counts": counts, "segments": segs, "events": evs, "reports": reports,
         "top": TOP, "legend": [{"rank": r, "color": LEVELS[r][0], "label": LEVELS[r][1], "text": t} for r, t in LEGEND],
         "order": ORDER, "rules": RULES, "guidance": GUIDANCE, "guidanceSource": GUIDANCE_SOURCE,

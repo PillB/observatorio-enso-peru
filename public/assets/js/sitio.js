@@ -394,20 +394,20 @@ function panelHtml() {
       ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
     ${exps.length ? html`<fieldset class="ver-set"><legend>Esta pestaña: ${NAME[currentRoute]}</legend>
       ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista viene de un enlace o del tutorial; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
-    <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión, sin cookies ni datos de quien visita.</span></span></label>
+    <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión y, en tramos, cuántas veces vino este navegador y hace cuánto. No usa cookies ni guarda quién es.</span></span></label>
     <p class="muted small" id="ver-optout-st" role="status">${optOutState()}</p>`;
 }
 
-/** Lo que la casilla no dice sola: que no se manda nada por otra causa. */
+/** Lo que la casilla no dice sola: que no se manda nada por otra causa, y hasta cuándo. */
 const optOutState = () => ({
   navegador: 'Su navegador ya pide no rastrear: no se manda nada.',
-  'sin-memoria': 'Este navegador no deja guardar su elección. Mientras siga así, no se manda nada.',
+  'sin-memoria': `Este navegador no deja guardar su elección. Mientras siga así, no se manda nada.${choseOut() ? ' Si en otra visita ve la casilla vacía, márquela otra vez.' : ''}`,
+  recargar: 'Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo hasta ahora no se manda.',
 })[whyNotMeasured()] || '';
 
 function toggleOptOut(box) {
   setOptOut(box.checked);
   box.checked = choseOut(); // un «no» que no se pudo borrar sigue valiendo, y se ve
-  if (box.checked) usage.drop();
   $('#ver-optout-st').textContent = optOutState();
 }
 

@@ -71,16 +71,21 @@ const hasBackend = () => globalThis.ENSO_BACKEND === true || (location.protocol 
 /** La persona pidió no participar (selector de versiones), o su navegador pide no rastrear. */
 export const OPT_OUT_KEY = 'enso-medicion-no';
 let unsaved = false; // un «no» de esta visita que no se pudo guardar
+let refused = false; // en esta página hubo un «no»: lo que se hizo mientras valía no se manda después, aunque se desmarque
 
 /** La persona marcó «No participar en la medición», ahora o en otra visita. Un «no» sin guardar se reintenta cada vez. */
 export function choseOut() {
   if (unsaved) unsaved = !storage(OPT_OUT_KEY, '1');
-  return unsaved || storage(OPT_OUT_KEY) === '1';
+  const no = unsaved || storage(OPT_OUT_KEY) === '1';
+  refused ||= no;
+  return no;
 }
 
 /** El «no» vale desde ya, aunque no se pueda guardar. */
 export function setOptOut(no) {
+  choseOut();
   unsaved = !storage(OPT_OUT_KEY, no ? '1' : null) && no;
+  refused ||= no;
 }
 
 const PROBE_KEY = 'enso-prueba-de-guardado'; // más larga que OPT_OUT_KEY: si esta cabe, el «no» también
@@ -99,11 +104,13 @@ const asksNotToTrack = () => Boolean(navigator.globalPrivacyControl || navigator
  *   persona      marcó la casilla, y quedó guardado
  *   sin-memoria  no puede guardar la elección: quien diga que no tendría que repetirlo en cada visita, así que ahí no se
  *                mide a nadie. Además, sin memoria cada visita contaría como la primera de otra persona.
+ *   recargar     desmarcó la casilla: se vuelve a medir al cargar otra vez la página, sin lo que hizo antes
  */
 export function whyNotMeasured() {
   if (asksNotToTrack()) return 'navegador';
   if (choseOut()) return unsaved ? 'sin-memoria' : 'persona';
-  return remembers() ? '' : 'sin-memoria';
+  if (!remembers()) return 'sin-memoria';
+  return refused ? 'recargar' : '';
 }
 
 function allowed() {
