@@ -299,7 +299,8 @@ const watcher = workflow('EnsoVigilante001', 'ENSO · Vigilante del sitio public
 // ---------------------------------------------------------------- reloj del Tablero
 // GitHub atrasa u omite las corridas programadas: del 25 al 28 de diciembre de 2026 llegó una de tablero.yml cada 6 horas,
 // con cuatro turnos pedidos por hora. n8n llega a su hora, así que las pide él. Un pedido rechazado (token vencido o sin
-// permiso) hace fallar la ejecución y avisa el «Error workflow». Pedir de más no hace daño: cada flujo descarta lo que sobra.
+// permiso) hace fallar la ejecución y avisa el «Error workflow». Pedir de más no hace
+// daño: tablero.yml salta lo que sobra y tablero-prospectiva.yml baja solo lo que falta y vuelve a enviar su documento.
 const pide = (name, evento, y) => github(name, 'POST', 'https://api.github.com/repos/PillB/observatorio-enso-peru/dispatches',
   `={{ JSON.stringify({ event_type: '${evento}', client_payload: { from: 'n8n' } }) }}`, { retry: true, extra: { x: 240, y } });
 const cron = (name, expresiones, y) => node(name, 'n8n-nodes-base.scheduleTrigger', 1.2,
