@@ -211,7 +211,7 @@ def icen_category(v: Optional[float]) -> Optional[dict]:
 
 
 def oni_category(v: Optional[float]) -> Optional[dict]:
-    """Umbral ±0,5 °C de NOAA/CPC con la convención usual de intensidad."""
+    """Umbral ±0,5 °C de NOAA/CPC y sus intensidades, cada 0,5 °C (``enso/roni/strengths`` del CPC)."""
     if v is None:
         return None
     a = abs(v)
