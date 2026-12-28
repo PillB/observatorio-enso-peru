@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Diario Ahora — Noticias de Huánuco y Perú</title>
+    <link>https://ahora.com.pe</link>
+    <description>Noticias, reportajes y opinión de Huánuco y Perú. Diario Ahora liderando la información regional.</description>
+    <language>es</language>
+    <lastBuildDate>Mon, 28 Dec 2026 17:27:40 GMT</lastBuildDate>
+    <pubDate>Mon, 28 Dec 2026 16:20:08 GMT</pubDate>
+    <atom:link href="https://ahora.com.pe/feed.xml" rel="self" type="application/rss+xml"/>
+    <copyright>© 2026 Diario Ahora — Todos los derechos reservados.</copyright>
+    <managingEditor>contacto@ahora.com.pe (Diario Ahora)</managingEditor>
+    <webMaster>contacto@ahora.com.pe (Diario Ahora)</webMaster>
+    <generator>Diario Ahora — Next.js</generator>
+    <ttl>15</ttl>
+    <image>
+      <url>https://ahora.com.pe/img/logodiario.png</url>
+      <title>Diario Ahora</title>
+      <link>https://ahora.com.pe</link>
+      <width>144</width>
+      <height>50</height>
+    </image>
+  <item>
+    <title>Senamhi prevé 30 °C y lluvias en Lima este lunes 28 de diciembre</title>
+    <link>https://ahora.com.pe/nacional/senamhi-lima-30-grados-lluvias-28-diciembre</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/senamhi-lima-30-grados-lluvias-28-diciembre</guid>
+    <pubDate>Mon, 28 Dec 2026 16:20:08 GMT</pubDate>
+    <description><![CDATA[El Senamhi pronostica para este lunes 28 de diciembre una temperatura máxima de 30 °C y mínima de 26 °C en Lima, con cielo nublado y 87% de humedad. La jefa de la institución, Grinia Ávalos, señaló que la capital podría registrar lluvias de mayor magnitud que las de Navidad, cuando los acumulados en distritos del este y el sur fueron de entre 2 y 4 mm.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[clima en Lima]]></category>
+    <category><![CDATA[lluvias en Lima]]></category>
+    <category><![CDATA[verano 2027]]></category>
+    <category><![CDATA[temperaturas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/70f182a32d57.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/70f182a32d57.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/70f182a32d57.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Gobernador de Arequipa pide al MTC un puente marítimo Callao-Matarani por daños en la Panamericana Sur</title>
+    <link>https://ahora.com.pe/politica/gobernador-arequipa-puente-maritimo-callao-matarani</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/gobernador-arequipa-puente-maritimo-callao-matarani</guid>
+    <pubDate>Mon, 28 Dec 2026 16:50:07 GMT</pubDate>
+    <description><![CDATA[El gobernador regional de Arequipa, Rohel Sánchez, pidió al MTC habilitar un puente marítimo entre el Callao y Matarani ante los daños en la Panamericana Sur. La propuesta busca garantizar el abastecimiento de GLP y productos de primera necesidad en el sur del país.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Rohel Sánchez]]></category>
+    <category><![CDATA[puente marítimo]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[MTC]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/38a83cfb411e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/38a83cfb411e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/38a83cfb411e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Sutran reporta 8 puntos críticos en la Panamericana Sur de Arequipa</title>
+    <link>https://ahora.com.pe/nacional/panamericana-sur-arequipa-ocho-puntos-criticos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/panamericana-sur-arequipa-ocho-puntos-criticos</guid>
+    <pubDate>Mon, 28 Dec 2026 16:50:06 GMT</pubDate>
+    <description><![CDATA[La Sutran informó que la Panamericana Sur en Arequipa presenta ocho puntos críticos por puentes dañados, derrumbes, huaicos y erosión de la carpeta asfáltica. El Gobierno Central habilitó una ruta alterna entre Lima y el sur del país.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Panamericana Sur]]></category>
+    <category><![CDATA[Sutran]]></category>
+    <category><![CDATA[Arequipa]]></category>
+    <category><![CDATA[Caravelí]]></category>
+    <category><![CDATA[Camaná]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fdee568de252.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fdee568de252.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fdee568de252.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Real Betis ficha a Pablo García Villalba, central del CE Europa, hasta 2029</title>
+    <link>https://ahora.com.pe/deportes/betis-ficha-pablo-garcia-villalba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/betis-ficha-pablo-garcia-villalba</guid>
+    <pubDate>Mon, 28 Dec 2026 16:40:07 GMT</pubDate>
+    <description><![CDATA[El Real Betis anunció el fichaje del central Pablo García Villalba, procedente del CE Europa, con contrato hasta 2029 para el Betis Deportivo.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Real Betis]]></category>
+    <category><![CDATA[Pablo García Villalba]]></category>
+    <category><![CDATA[CE Europa]]></category>
+    <category><![CDATA[Betis Deportivo]]></category>
+    <category><![CDATA[fichaje]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1d01922ffd21.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1d01922ffd21.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1d01922ffd21.webp"/>
+    <media:description type="plain"><![CDATA[El Real Betis ha anunciado este lunes el fichaje del joven central catalán <b>Pablo García Villalba (Castelldefels, 3 de julio de 2007),</b> que llega traspasado procedente del CE Europa y ha firmado contrato hasta 2029 con la entidad verdiblanca, en principio para reforzar las filas del Betis Depor — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Día de los Inocentes: el 28 de diciembre se conmemora con bromas y recuerda a los niños asesinados por Herodes</title>
+    <link>https://ahora.com.pe/cultura/dia-de-los-inocentes-28-diciembre-origen</link>
+    <guid isPermaLink="true">https://ahora.com.pe/cultura/dia-de-los-inocentes-28-diciembre-origen</guid>
+    <pubDate>Mon, 28 Dec 2026 16:30:11 GMT</pubDate>
+    <description><![CDATA[El Día de los Santos Inocentes se conmemora cada 28 de diciembre. Su origen está en el relato bíblico de los niños asesinados por orden de Herodes en Belén. Con el tiempo derivó en una jornada de bromas y engaños inofensivos en América Latina.]]></description>
+    <dc:creator><![CDATA[Ahora Cultura]]></dc:creator>
+    <category><![CDATA[Cultura]]></category>
+    <category><![CDATA[Día de los Inocentes]]></category>
+    <category><![CDATA[28 de diciembre]]></category>
+    <category><![CDATA[Santos Inocentes]]></category>
+    <category><![CDATA[Herodes]]></category>
+    <category><![CDATA[tradición cristiana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/444f8ab634a6.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/444f8ab634a6.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/444f8ab634a6.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Tigres UANL prepara oferta de 3.5 millones de dólares por Jesús Pretell</title>
+    <link>https://ahora.com.pe/deportes/tigres-uanl-oferta-jesus-pretell-ldu-quito</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/tigres-uanl-oferta-jesus-pretell-ldu-quito</guid>
+    <pubDate>Mon, 28 Dec 2026 16:20:10 GMT</pubDate>
+    <description><![CDATA[Tigres UANL avanza por el fichaje de Jesús Pretell y prepararía una oferta de 3.5 millones de dólares a LDU de Quito. El volante peruano ya habría aceptado las condiciones personales, según la prensa mexicana.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Jesús Pretell]]></category>
+    <category><![CDATA[Tigres UANL]]></category>
+    <category><![CDATA[LDU de Quito]]></category>
+    <category><![CDATA[Tiago Nunes]]></category>
+    <category><![CDATA[Liga MX]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/036d73c5c351.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/036d73c5c351.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/036d73c5c351.jpg"/>
+    <media:description type="plain"><![CDATA[La prensa mexicana filtró el monto que estaría dispuesto a pagar Tigres UANL por el fichaje de Jesús Pretell. Se espera que el contacto con LDU de Quito se dé pronto. — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Miguel Torres pide prudencia a la ciudadanía ante huaicos por lluvias intensas</title>
+    <link>https://ahora.com.pe/politica/miguel-torres-prudencia-huaicos-lluvias</link>
+    <guid isPermaLink="true">https://ahora.com.pe/politica/miguel-torres-prudencia-huaicos-lluvias</guid>
+    <pubDate>Mon, 28 Dec 2026 16:20:07 GMT</pubDate>
+    <description><![CDATA[El presidente del Congreso, Miguel Ángel Torres Morales, pidió prudencia a la población que transita por las carreteras nacionales ante los huaicos por lluvias intensas y resaltó la atención del Gobierno a las emergencias. También exhortó a vacunar a los niños y a reducir el consumo energético.]]></description>
+    <dc:creator><![CDATA[Ahora Politica]]></dc:creator>
+    <category><![CDATA[Política]]></category>
+    <category><![CDATA[Miguel Torres Morales]]></category>
+    <category><![CDATA[Congreso]]></category>
+    <category><![CDATA[huaicos]]></category>
+    <category><![CDATA[Carretera Central]]></category>
+    <category><![CDATA[lluvias intensas]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5c7d5ffccf0b.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5c7d5ffccf0b.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5c7d5ffccf0b.webp"/>
+    <media:description type="plain"><![CDATA[El presidente del Congreso, senador Miguel Ángel Torres Morales, hizo un llamado de prudencia a la población que se traslada por las carreteras nacionales y que puede verse afectada por los huaicos provocados por las intensas lluvias que se vienen registrando en diferentes zonas del país. — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>Año escolar 2027: matrícula virtual, más semanas de clase y prevención ante El Niño</title>
+    <link>https://ahora.com.pe/educacion/ano-escolar-2027-matricula-virtual-prevencion-el-nino</link>
+    <guid isPermaLink="true">https://ahora.com.pe/educacion/ano-escolar-2027-matricula-virtual-prevencion-el-nino</guid>
+    <pubDate>Mon, 28 Dec 2026 15:50:05 GMT</pubDate>
+    <description><![CDATA[El Gobierno anunció medidas para el año escolar 2027: matrícula virtual desde el 11 de enero, mantenimiento de 411 locales, ampliación a 39 semanas lectivas y prevención ante el Fenómeno El Niño, según un editorial publicado este lunes 28 de diciembre.]]></description>
+    <dc:creator><![CDATA[Ahora Educacion]]></dc:creator>
+    <category><![CDATA[Educación]]></category>
+    <category><![CDATA[año escolar 2027]]></category>
+    <category><![CDATA[matrícula escolar]]></category>
+    <category><![CDATA[Mundo IE]]></category>
+    <category><![CDATA[Fenómeno El Niño]]></category>
+    <category><![CDATA[mantenimiento escolar]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0dd6d7a0599e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0dd6d7a0599e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0dd6d7a0599e.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Corte de Puno supera los 47,000 expedientes resueltos este año</title>
+    <link>https://ahora.com.pe/regional/corte-puno-supera-47000-expedientes-resueltos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/corte-puno-supera-47000-expedientes-resueltos</guid>
+    <pubDate>Mon, 28 Dec 2026 15:20:07 GMT</pubDate>
+    <description><![CDATA[La Corte Superior de Justicia de Puno cerrará el año con más de 47,000 expedientes resueltos, 4.8% más que en 2025, según el Poder Judicial. La ceremonia por el 194.º aniversario se realizó en Juliaca con participación virtual del titular del Poder Judicial.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Corte de Puno]]></category>
+    <category><![CDATA[expedientes resueltos]]></category>
+    <category><![CDATA[Poder Judicial]]></category>
+    <category><![CDATA[Juliaca]]></category>
+    <category><![CDATA[productividad judicial]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/35a3e9773ec7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/35a3e9773ec7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/35a3e9773ec7.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Donnarumma, bajo la lupa en el City: Italia lo busca y Maresca evalúa un descanso</title>
+    <link>https://ahora.com.pe/deportes/donnarumma-city-inter-maresca</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/donnarumma-city-inter-maresca</guid>
+    <pubDate>Mon, 28 Dec 2026 15:00:13 GMT</pubDate>
+    <description><![CDATA[Gianluigi Donnarumma cometió un nuevo error en la victoria del Manchester City sobre el Newcastle y Enzo Maresca evalúa darle un descanso. El Inter de Milán considera ficharlo para la próxima temporada.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gianluigi Donnarumma]]></category>
+    <category><![CDATA[Manchester City]]></category>
+    <category><![CDATA[Enzo Maresca]]></category>
+    <category><![CDATA[Inter de Milán]]></category>
+    <category><![CDATA[Premier League]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/141e3d2dbed9.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/141e3d2dbed9.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/141e3d2dbed9.webp"/>
+    <media:description type="plain"><![CDATA[<b>Gianluigi Donnarumma </b>volvió a cometer un error de peso el sábado en el partido de la Premier League que el<b> Manchester City</b> ganó al<b> Newcastle</b> (1-2). Otro fallo, uno más esta temporada, que ha acabado con la paciencia de<b> Enzo Maresca,</b> entrenador de los 'citizens', hasta el — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Sunafil ordenó 49 paralizaciones de obras con riesgos graves y protegió a 1 588 trabajadores en 2026</title>
+    <link>https://ahora.com.pe/regional/sunafil-49-paralizaciones-obras-1588-trabajadores</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/sunafil-49-paralizaciones-obras-1588-trabajadores</guid>
+    <pubDate>Mon, 28 Dec 2026 14:20:06 GMT</pubDate>
+    <description><![CDATA[La Sunafil informó que entre enero y el 27 de diciembre de 2026 ordenó 49 paralizaciones de obras y trabajos con riesgos graves e inminentes, con las que se protegió a 1 588 trabajadores. El 83,4 % de los trabajadores protegidos se concentró en Lima Metropolitana y Junín.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Sunafil]]></category>
+    <category><![CDATA[paralizaciones de obras]]></category>
+    <category><![CDATA[riesgos laborales]]></category>
+    <category><![CDATA[seguridad en el trabajo]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5659a35b42a5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5659a35b42a5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5659a35b42a5.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Senamhi: ríos Chira, Bigote y Alamor amanecen en umbral rojo en Piura</title>
+    <link>https://ahora.com.pe/nacional/senamhi-rios-chira-bigote-alamor-alerta-roja-piura</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/senamhi-rios-chira-bigote-alamor-alerta-roja-piura</guid>
+    <pubDate>Mon, 28 Dec 2026 14:00:14 GMT</pubDate>
+    <description><![CDATA[El Senamhi informó que los ríos Chira, Bigote y Alamor alcanzaron el umbral hidrológico rojo en la madrugada del lunes 28 de diciembre. El caudal del Chira llegó a 1 864,42 m³/s y el del Piura subió 24,5 % en cuatro horas en Chulucanas.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[río Chira]]></category>
+    <category><![CDATA[río Bigote]]></category>
+    <category><![CDATA[río Alamor]]></category>
+    <category><![CDATA[Piura]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/e81809570184.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/e81809570184.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/e81809570184.webp"/>
+    <media:description type="plain"><![CDATA[Tres ríos de la región Piura alcanzaron el umbral hidrológico rojo durante la madrugada de hoy, lunes 28 de diciembre, debido al incremento de sus caudales, situación que pone en riesgo a diversos centros poblados ubicados en las inmediaciones de sus riberas, alertó el Servicio Nacional de Meteorolo — Foto: Agencia Andina]]></media:description>
+  </item>
+  <item>
+    <title>LA COMPLICADA TAREA DEL ALCALDE ELECTO</title>
+    <link>https://ahora.com.pe/opinion/la-complicada-tarea-del-alcalde-electo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/la-complicada-tarea-del-alcalde-electo</guid>
+    <pubDate>Mon, 28 Dec 2026 13:36:40 GMT</pubDate>
+    <description><![CDATA[El alcalde de Huánuco asume el 1 de enero de 2027 con cuatro años para resolver el comercio ambulatorio, la basura y la contaminación del Huallaga.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[alcalde electo]]></category>
+    <category><![CDATA[Municipalidad Provincial de Huánuco]]></category>
+    <category><![CDATA[gestión municipal]]></category>
+    <category><![CDATA[comercio ambulatorio]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a289262a0a0f.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a289262a0a0f.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a289262a0a0f.jpg"/>
+    <media:title type="plain"><![CDATA[La complicada tarea del alcalde electo, por Arlindo Luciano Guillermo]]></media:title>
+    <media:description type="plain"><![CDATA[Columna de Arlindo Luciano Guillermo]]></media:description>
+  </item>
+  <item>
+    <title>El negocio de dar</title>
+    <link>https://ahora.com.pe/opinion/el-negocio-de-dar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/opinion/el-negocio-de-dar</guid>
+    <pubDate>Mon, 28 Dec 2026 13:27:09 GMT</pubDate>
+    <description><![CDATA[Nadie debería mostrar su pobreza ante una cámara para recibir ayuda. La solidaridad empieza por cuidar la dignidad de quien recibe.]]></description>
+    <dc:creator><![CDATA[Jimmy Trujillo]]></dc:creator>
+    <category><![CDATA[Opinión]]></category>
+    <category><![CDATA[Navidad]]></category>
+    <category><![CDATA[solidaridad]]></category>
+    <category><![CDATA[donaciones]]></category>
+    <category><![CDATA[dignidad]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/cfa689c73475.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/cfa689c73475.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/cfa689c73475.jpg"/>
+    <media:title type="plain"><![CDATA[Editorial: El negocio de dar]]></media:title>
+    <media:description type="plain"><![CDATA[Editorial de Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>Minem declara en emergencia el sistema eléctrico nacional hasta el 31 de mayo de 2027</title>
+    <link>https://ahora.com.pe/regional/minem-emergencia-sistema-electrico-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/minem-emergencia-sistema-electrico-2027</guid>
+    <pubDate>Mon, 28 Dec 2026 13:20:09 GMT</pubDate>
+    <description><![CDATA[El Ministerio de Energía y Minas declaró en emergencia el Sistema Eléctrico Nacional del 1 de enero al 31 de mayo de 2027 mediante el Decreto Supremo 034-2026-EM. La norma flexibiliza exigencias de calidad del suministro y pide ahorro en horas de mayor demanda.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Minem]]></category>
+    <category><![CDATA[sistema eléctrico]]></category>
+    <category><![CDATA[emergencia eléctrica]]></category>
+    <category><![CDATA[Decreto Supremo 034-2026-EM]]></category>
+    <category><![CDATA[Osinergmin]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d2da3903a8f9.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d2da3903a8f9.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d2da3903a8f9.jpg"/>
+    <media:description type="plain"><![CDATA[El Ejecutivo oficializó el Decreto Supremo 034-2026-EM ante las altas temperaturas previstas por el fenómeno de El Niño. Conoce cómo funcionarán las nuevas reglas de suministro y ahorro energético. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>Mercado de fichajes: Barça renueva a Brugts y el Eibar traspasa a Adu Ares</title>
+    <link>https://ahora.com.pe/deportes/mercado-fichajes-brugts-renueva-adu-ares-krasnodar</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/mercado-fichajes-brugts-renueva-adu-ares-krasnodar</guid>
+    <pubDate>Mon, 28 Dec 2026 13:20:08 GMT</pubDate>
+    <description><![CDATA[El FC Barcelona anunció la renovación de Esmee Brugts hasta 2030 y la SD Eibar confirmó el traspaso de Adu Ares al FK Krasnodar. El Valencia, cerca de fichar a Ilias Akhomach del Villarreal.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <category><![CDATA[FC Barcelona]]></category>
+    <category><![CDATA[Esmee Brugts]]></category>
+    <category><![CDATA[Adu Ares]]></category>
+    <category><![CDATA[Ilias Akhomach]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/0dc7549fbfdb.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/0dc7549fbfdb.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/0dc7549fbfdb.webp"/>
+    <media:description type="plain"><![CDATA[Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Mr. Peet: Kevin Serna seguirá en Brasil y su regreso a Alianza Lima es &quot;imposible&quot;</title>
+    <link>https://ahora.com.pe/deportes/kevin-serna-alianza-lima-fluminense-imposible</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/kevin-serna-alianza-lima-fluminense-imposible</guid>
+    <pubDate>Mon, 28 Dec 2026 13:00:12 GMT</pubDate>
+    <description><![CDATA[Kevin Serna no dejaría Fluminense para volver a Alianza Lima, según el periodista Mr. Peet, quien calificó la operación como &quot;imposible&quot; por el valor de su ficha en el mercado brasileño. Atlético Paranaense mostró interés en el atacante de 29 años.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Kevin Serna]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Fluminense]]></category>
+    <category><![CDATA[Atlético Paranaense]]></category>
+    <category><![CDATA[mercado de pases]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d6c08a362379.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d6c08a362379.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d6c08a362379.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>El recuerdo de João Félix condiciona el interés del Atlético por Varela</title>
+    <link>https://ahora.com.pe/deportes/atletico-varela-cautela-joao-felix</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/atletico-varela-cautela-joao-felix</guid>
+    <pubDate>Mon, 28 Dec 2026 11:40:07 GMT</pubDate>
+    <description><![CDATA[Gustavo Varela, delantero portugués del Monza, acumula 15 goles en 16 partidos y está en la agenda del Atlético de Madrid, según la prensa lusa. El recuerdo de los 127,2 millones pagados por João Félix aconseja prudencia.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Gustavo Varela]]></category>
+    <category><![CDATA[Atlético de Madrid]]></category>
+    <category><![CDATA[Monza]]></category>
+    <category><![CDATA[João Félix]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/138113394dae.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/138113394dae.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/138113394dae.webp"/>
+    <media:description type="plain"><![CDATA[El interés del <b>Atlético de Madrid </b>por <b>Gustavo Varela </b>tiene un condicionante que va más allá de los números del delantero portugués.&nbsp; — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>Hansell Riojas recuerda que hinchas de Sport Boys lo &apos;apretaron&apos; en 2020</title>
+    <link>https://ahora.com.pe/deportes/hansell-riojas-hinchas-sport-boys-apretaron-2020</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/hansell-riojas-hinchas-sport-boys-apretaron-2020</guid>
+    <pubDate>Mon, 28 Dec 2026 11:20:05 GMT</pubDate>
+    <description><![CDATA[Hansell Riojas reveló que en 2020, cuando defendía a Alianza Lima, hinchas de Sport Boys lo &apos;apretaron&apos; en su barrio por la campaña que peleaba el descenso. El ahora capitán rosado recordó que temía represalias en su vivienda.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Hansell Riojas]]></category>
+    <category><![CDATA[Sport Boys]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Lateando con Puchungo]]></category>
+    <category><![CDATA[descenso 2020]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2c68cd7b2465.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2c68cd7b2465.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2c68cd7b2465.jpg"/>
+    <media:description type="plain"><![CDATA[Escudos: ESPN · composición del Diario Ahora — Foto: Diario Ahora (propia)]]></media:description>
+  </item>
+  <item>
+    <title>Estadio Monumental de Universitario entra al Top 10 mundial de los mejores recintos</title>
+    <link>https://ahora.com.pe/deportes/estadio-monumental-top-10-mejores-estadios-mundo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/estadio-monumental-top-10-mejores-estadios-mundo</guid>
+    <pubDate>Mon, 28 Dec 2026 10:50:06 GMT</pubDate>
+    <description><![CDATA[El Estadio Monumental de Universitario de Deportes fue incluido en el Top 10 de los 100 mejores estadios del mundo por la revista &apos;What a Journey&apos;, ocupando la octava posición.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Estadio Monumental]]></category>
+    <category><![CDATA[Universitario de Deportes]]></category>
+    <category><![CDATA[What a Journey]]></category>
+    <category><![CDATA[mejores estadios del mundo]]></category>
+    <category><![CDATA[fútbol peruano]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/f5536172f9e3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/f5536172f9e3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/f5536172f9e3.jpg"/>
+    <media:description type="plain"><![CDATA[Reconocido portal internacional 'Worth a Journey' destacó el Estadio Monumental de Universitario de Deportes como uno de los 10 mejores recintos deportivos del mundo. — Foto: Líbero]]></media:description>
+  </item>
+  <item>
+    <title>Practicante del Senamhi crea plataforma Prismas para predecir el clima</title>
+    <link>https://ahora.com.pe/tecnologia/practicante-senamhi-crea-plataforma-prismas-clima</link>
+    <guid isPermaLink="true">https://ahora.com.pe/tecnologia/practicante-senamhi-crea-plataforma-prismas-clima</guid>
+    <pubDate>Mon, 28 Dec 2026 10:50:05 GMT</pubDate>
+    <description><![CDATA[Un practicante del Senamhi, Juan Carlos Tufino, desarrolló la Plataforma Interactiva de Salidas Multiescala Atmosféricas (Prismas), lanzada el 16 de diciembre. La herramienta permite visualizar temperatura, precipitaciones y vientos en todo el país, y se prevé ampliarla con imágenes satelitales y de radares el siguiente año.]]></description>
+    <dc:creator><![CDATA[Ahora Tecnologia]]></dc:creator>
+    <category><![CDATA[Tecnología]]></category>
+    <category><![CDATA[Senamhi]]></category>
+    <category><![CDATA[Prismas]]></category>
+    <category><![CDATA[UNALM]]></category>
+    <category><![CDATA[Juan Carlos Tufino]]></category>
+    <category><![CDATA[predicción climática]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1260a9eb34fa.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1260a9eb34fa.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1260a9eb34fa.jpg"/>
+    <media:description type="plain"><![CDATA[Imagen generada por IA · Diario Ahora]]></media:description>
+  </item>
+  <item>
+    <title>EE.UU. bombardea base militar y astillero en La Habana y advierte a Cuba</title>
+    <link>https://ahora.com.pe/regional/eeuu-ataque-precision-la-habana-advierte-cuba</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/eeuu-ataque-precision-la-habana-advierte-cuba</guid>
+    <pubDate>Mon, 28 Dec 2026 10:20:06 GMT</pubDate>
+    <description><![CDATA[Estados Unidos ejecutó un &quot;ataque de precisión&quot; contra una base militar y un astillero naval en el puerto de La Habana, confirmado por Donald Trump. Cuba rechazó la incursión y legisladores estadounidenses advirtieron que la acción militar sin autorización del Congreso sería inconstitucional.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[ataque Estados Unidos Cuba]]></category>
+    <category><![CDATA[La Habana bombardeo]]></category>
+    <category><![CDATA[Donald Trump Cuba]]></category>
+    <category><![CDATA[Comando Sur]]></category>
+    <category><![CDATA[soberanía cubana]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d74f8cbf9bf8.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d74f8cbf9bf8.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d74f8cbf9bf8.jpg"/>
+    <media:description type="plain"><![CDATA[A través de su red Truth Social, el mandatario estadounidense indicó que el ataque estuvo dirigido contra infraestructuras en las que señaló el Gobierno de Cuba ha construido, ensamblado y probado diversos drones de ataque. — Foto: RPP Noticias]]></media:description>
+  </item>
+  <item>
+    <title>La UEFA fija para el 4 de febrero el cierre del mercado europeo de fichajes</title>
+    <link>https://ahora.com.pe/deportes/uefa-mercado-fichajes-cierra-4-febrero</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/uefa-mercado-fichajes-cierra-4-febrero</guid>
+    <pubDate>Mon, 28 Dec 2026 10:00:10 GMT</pubDate>
+    <description><![CDATA[La UEFA cerrará el mercado de fichajes de sus tres competiciones de clubes el 4 de febrero de 2027 a las 23:59. Los equipos podrán sumar hasta tres nuevos futbolistas a la Lista A antes de la fase eliminatoria, con excepciones para porteros lesionados.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[UEFA]]></category>
+    <category><![CDATA[mercado de fichajes]]></category>
+    <category><![CDATA[Champions League]]></category>
+    <category><![CDATA[Lista A]]></category>
+    <category><![CDATA[fase eliminatoria]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5c39daef416a.webp" length="0" type="image/webp"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5c39daef416a.webp" medium="image" type="image/webp"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5c39daef416a.webp"/>
+    <media:description type="plain"><![CDATA[Además de las fichas de los mercados nacionales de esta primera ventana del 2027, luego están las fechas para la<b> UEFA</b> y sus tres competiciones de clubes: <b>Champions League, Europa y Conference League</b>. En este caso todos los clubes tienen hasta las 23:59 del 4 de febrero del 2027 para co — Foto: Mundo Deportivo]]></media:description>
+  </item>
+  <item>
+    <title>León suma un punto en el torneo</title>
+    <link>https://ahora.com.pe/deportes/leon-suma-un-punto-en-el-torneo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/leon-suma-un-punto-en-el-torneo</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:23 GMT</pubDate>
+    <description><![CDATA[León de Huánuco consiguió un empate sin goles ante Real Huarcos en su visita a Cañete, por la novena jornada del campeonato Tradición Copera.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[León]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2b0b5c083ba1.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2b0b5c083ba1.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2b0b5c083ba1.jpg"/>
+    <media:description type="plain"><![CDATA[León suma un punto en el torneo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Caín Fara se despide de Universitario</title>
+    <link>https://ahora.com.pe/deportes/cain-fara-se-despide-de-universitario</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/cain-fara-se-despide-de-universitario</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:20 GMT</pubDate>
+    <description><![CDATA[El defensor argentino Caín Fara se despidió de Universitario de Deportes mediante una carta difundida en sus redes sociales, luego de que la institución confirmara que no continuará formando parte]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Caín Fara]]></category>
+    <category><![CDATA[Universitario]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8f9d30a9ebf5.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8f9d30a9ebf5.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8f9d30a9ebf5.jpg"/>
+    <media:description type="plain"><![CDATA[Caín Fara se despide de Universitario — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>San Martín negocia la contratación de Castillo</title>
+    <link>https://ahora.com.pe/deportes/san-martin-negocia-la-contratacion-de-castillo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/san-martin-negocia-la-contratacion-de-castillo</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:17 GMT</pubDate>
+    <description><![CDATA[La Universidad San Martín mantiene conversaciones avanzadas con el mediocampista venezolano Edson Castillo para reforzar su plantel de cara a la temporada 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[San Martín]]></category>
+    <category><![CDATA[Castillo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/57bfa1c21017.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/57bfa1c21017.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/57bfa1c21017.jpg"/>
+    <media:description type="plain"><![CDATA[San Martín negocia la contratación de Castillo — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza Lima asegura la continuidad de Fernando Gaibor</title>
+    <link>https://ahora.com.pe/deportes/alianza-lima-asegura-la-continuidad-de-fernando-gaibor</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-lima-asegura-la-continuidad-de-fernando-gaibor</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:11 GMT</pubDate>
+    <description><![CDATA[Alianza Lima oficializó la renovación del contrato del mediocampista ecuatoriano Fernando Gaibor hasta finales de 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Alianza Lima]]></category>
+    <category><![CDATA[Fernando Gaibor]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/ad7f8f9f9d1d.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/ad7f8f9f9d1d.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/ad7f8f9f9d1d.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza Lima asegura la continuidad de Fernando Gaibor — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Suspenden inauguración de estadio en Llata</title>
+    <link>https://ahora.com.pe/regional/suspenden-inauguracion-de-estadio-en-llata</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/suspenden-inauguracion-de-estadio-en-llata</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:08 GMT</pubDate>
+    <description><![CDATA[La inauguración del estadio Colón de Llata, prevista para el 30 de diciembre, quedó suspendida tras los cuestionamientos de las autoridades locales y representantes de la Asociación de Pobladores del]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Llata]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/34cc6a3ee33e.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/34cc6a3ee33e.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/34cc6a3ee33e.jpg"/>
+    <media:description type="plain"><![CDATA[Suspenden inauguración de estadio en Llata — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Naranjillo inaugura nuevo estadio</title>
+    <link>https://ahora.com.pe/deportes/naranjillo-inaugura-nuevo-estadio</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/naranjillo-inaugura-nuevo-estadio</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:05 GMT</pubDate>
+    <description><![CDATA[La Municipalidad Distrital de Luyando inauguró el domingo 27 de diciembre el Estadio Municipal La Bombonera de Naranjillo, ubicado en la provincia de Leoncio Prado.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[Naranjillo]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/6f81eb6fa348.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/6f81eb6fa348.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/6f81eb6fa348.jpg"/>
+    <media:description type="plain"><![CDATA[Naranjillo inaugura nuevo estadio — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Alianza UDH reúne a 13 jugadores para la temporada 2027</title>
+    <link>https://ahora.com.pe/deportes/alianza-udh-reune-a-13-jugadores-para-la-temporada-2027</link>
+    <guid isPermaLink="true">https://ahora.com.pe/deportes/alianza-udh-reune-a-13-jugadores-para-la-temporada-2027</guid>
+    <pubDate>Mon, 28 Dec 2026 09:02:02 GMT</pubDate>
+    <description><![CDATA[Alianza Universidad de Huánuco avanza en la conformación de su plantel para afrontar el campeonato de la Liga 2 durante la temporada deportiva del 2027.]]></description>
+    <dc:creator><![CDATA[Ahora Deportes]]></dc:creator>
+    <category><![CDATA[Deportes]]></category>
+    <category><![CDATA[UDH]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d5af4b3992a3.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d5af4b3992a3.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d5af4b3992a3.jpg"/>
+    <media:description type="plain"><![CDATA[Alianza UDH reúne a 13 jugadores para la temporada 2027 — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Choque entre automóvil y combi deja daños materiales en Cayhuayna</title>
+    <link>https://ahora.com.pe/policiales/choque-entre-automovil-y-combi-deja-danos-materiales-en-cayhuayna</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/choque-entre-automovil-y-combi-deja-danos-materiales-en-cayhuayna</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:59 GMT</pubDate>
+    <description><![CDATA[Un accidente de tránsito entre un automóvil y una combi de transporte de pasajeros dejó daños materiales en el sector de Cayhuayna, antes de llegar al puente Huancachupa, en el distrito de Pillco]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Cayhuayna]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/16034d8b8034.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/16034d8b8034.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/16034d8b8034.jpg"/>
+    <media:description type="plain"><![CDATA[Choque entre automóvil y combi deja daños materiales en Cayhuayna — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Despiste de camión habría dejado un fallecido en carretera Canta-Huayllay</title>
+    <link>https://ahora.com.pe/policiales/despiste-de-camion-habria-dejado-un-fallecido-en-carretera-canta-huayllay</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/despiste-de-camion-habria-dejado-un-fallecido-en-carretera-canta-huayllay</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:55 GMT</pubDate>
+    <description><![CDATA[Ciudadanos denunciaron que, pese a las horas transcurridas desde el accidente, las autoridades no habrían acudido al lugar para atender la emergencia.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Canta]]></category>
+    <category><![CDATA[Huayllay]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/fad5b3b69a35.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/fad5b3b69a35.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/fad5b3b69a35.jpg"/>
+    <media:description type="plain"><![CDATA[Despiste de camión habría dejado un fallecido en carretera Canta-Huayllay — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Investigan a conductor que cayó al Huallaga tras chocar contra motocicleta</title>
+    <link>https://ahora.com.pe/policiales/investigan-a-conductor-que-cayo-al-huallaga-tras-chocar-contra-motocicleta</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/investigan-a-conductor-que-cayo-al-huallaga-tras-chocar-contra-motocicleta</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:52 GMT</pubDate>
+    <description><![CDATA[Una pareja y su hijo de cuatro años resultaron heridos en el accidente ocurrido en Pillco Marca. El conductor de la camioneta fue rescatado casi tres horas después y permanece bajo custodia policial]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Huallaga]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/5f6a9f12e6d7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/5f6a9f12e6d7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/5f6a9f12e6d7.jpg"/>
+    <media:description type="plain"><![CDATA[Investigan a conductor que cayó al Huallaga tras chocar contra motocicleta — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Hallan sin vida a soldado tras reunión con amigos en Tingo María</title>
+    <link>https://ahora.com.pe/policiales/hallan-sin-vida-a-soldado-tras-reunion-con-amigos-en-tingo-maria</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/hallan-sin-vida-a-soldado-tras-reunion-con-amigos-en-tingo-maria</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:49 GMT</pubDate>
+    <description><![CDATA[Policía intervino a cuatro personas, entre ellas dos jóvenes, para esclarecer las circunstancias del fallecimiento del militar de 22 años.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bc8181a11b28.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bc8181a11b28.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bc8181a11b28.jpg"/>
+    <media:description type="plain"><![CDATA[Hallan sin vida a soldado tras reunión con amigos en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Detienen a joven acusado de atropellar a adolescente tras discusión en Tingo María</title>
+    <link>https://ahora.com.pe/policiales/detienen-a-joven-acusado-de-atropellar-a-adolescente-tras-discusion-en-tingo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/detienen-a-joven-acusado-de-atropellar-a-adolescente-tras-discusion-en-tingo</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:45 GMT</pubDate>
+    <description><![CDATA[Menor de 17 años sufrió un traumatismo craneoencefálico y permanece internado en la Unidad de Vigilancia Intensiva del hospital de Tingo María.]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/bb6ebad89ff4.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/bb6ebad89ff4.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/bb6ebad89ff4.jpg"/>
+    <media:description type="plain"><![CDATA[Detienen a joven acusado de atropellar a adolescente tras discusión en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Desarticulan presunta red internacional de narcotráfico que operaba en Tingo María</title>
+    <link>https://ahora.com.pe/policiales/desarticulan-presunta-red-internacional-de-narcotrafico-que-operaba-en-tingo</link>
+    <guid isPermaLink="true">https://ahora.com.pe/policiales/desarticulan-presunta-red-internacional-de-narcotrafico-que-operaba-en-tingo</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:42 GMT</pubDate>
+    <description><![CDATA[Operativo simultáneo en varias ciudades del país dejó 16 adultos detenidos y un adolescente intervenido. La Policía incautó cocaína, armas de fuego, vehículos y 25 mil soles en efectivo]]></description>
+    <dc:creator><![CDATA[Ahora Policiales]]></dc:creator>
+    <category><![CDATA[Policiales]]></category>
+    <category><![CDATA[Tingo María]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/152d63e5dc42.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/152d63e5dc42.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/152d63e5dc42.jpg"/>
+    <media:description type="plain"><![CDATA[Desarticulan presunta red internacional de narcotráfico que operaba en Tingo María — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Cuba asegura que no teme una guerra ante advertencias de Estados Unidos</title>
+    <link>https://ahora.com.pe/mundo/cuba-asegura-que-no-teme-una-guerra-ante-advertencias-de-estados-unidos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/cuba-asegura-que-no-teme-una-guerra-ante-advertencias-de-estados-unidos</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:39 GMT</pubDate>
+    <description><![CDATA[Miguel Díaz-Canel afirmó que defenderá la soberanía cubana, mientras Donald Trump evalúa una posible intervención militar y países del Caribe ofrecen su mediación.]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[Cuba]]></category>
+    <category><![CDATA[Estados Unidos]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/914032a9e277.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/914032a9e277.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/914032a9e277.jpg"/>
+    <media:description type="plain"><![CDATA[Cuba asegura que no teme una guerra ante advertencias de Estados Unidos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>China presenta buque de guerra capaz de recorrer 4630 kilómetros sin tripulación</title>
+    <link>https://ahora.com.pe/mundo/china-presenta-buque-de-guerra-capaz-de-recorrer-4630-kilometros-sin-tripulacion</link>
+    <guid isPermaLink="true">https://ahora.com.pe/mundo/china-presenta-buque-de-guerra-capaz-de-recorrer-4630-kilometros-sin-tripulacion</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:36 GMT</pubDate>
+    <description><![CDATA[La embarcación de 420 toneladas incorpora sistemas de navegación autónoma, propulsión eléctrica y tecnología para realizar operaciones militares y de vigilancia marítima]]></description>
+    <dc:creator><![CDATA[Ahora Mundo]]></dc:creator>
+    <category><![CDATA[Mundo]]></category>
+    <category><![CDATA[China]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/9a6580882fb7.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/9a6580882fb7.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/9a6580882fb7.jpg"/>
+    <media:description type="plain"><![CDATA[China presenta buque de guerra capaz de recorrer 4630 kilómetros sin tripulación — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Declaran emergencia eléctrica nacional ante riesgo de apagones por intenso calor</title>
+    <link>https://ahora.com.pe/nacional/declaran-emergencia-electrica-nacional-ante-riesgo-de-apagones-por-intenso-calor</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/declaran-emergencia-electrica-nacional-ante-riesgo-de-apagones-por-intenso-calor</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:32 GMT</pubDate>
+    <description><![CDATA[La falta de inversión en las redes de distribución y el incremento del consumo de energía comprometen el suministro eléctrico en el país.]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/91eea2781885.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/91eea2781885.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/91eea2781885.jpg"/>
+    <media:description type="plain"><![CDATA[Declaran emergencia eléctrica nacional ante riesgo de apagones por intenso calor — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El Niño altera cosechas y reduce exportaciones de arándanos y espárragos</title>
+    <link>https://ahora.com.pe/economia/el-nino-altera-cosechas-y-reduce-exportaciones-de-arandanos-y-esparragos</link>
+    <guid isPermaLink="true">https://ahora.com.pe/economia/el-nino-altera-cosechas-y-reduce-exportaciones-de-arandanos-y-esparragos</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:28 GMT</pubDate>
+    <description><![CDATA[Las ventas peruanas de frutas y hortalizas crecieron 11,2 % entre enero y octubre, pese a las alteraciones climáticas que afectan la producción agrícola.]]></description>
+    <dc:creator><![CDATA[Ahora Economia]]></dc:creator>
+    <category><![CDATA[Economía]]></category>
+    <category><![CDATA[Niño]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/752fd3408e83.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/752fd3408e83.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/752fd3408e83.jpg"/>
+    <media:description type="plain"><![CDATA[El Niño altera cosechas y reduce exportaciones de arándanos y espárragos — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Huaicos afectan viviendas y dejan pasajeros varados en varias regiones del país</title>
+    <link>https://ahora.com.pe/nacional/huaicos-afectan-viviendas-y-dejan-pasajeros-varados-en-varias-regiones-del-pais</link>
+    <guid isPermaLink="true">https://ahora.com.pe/nacional/huaicos-afectan-viviendas-y-dejan-pasajeros-varados-en-varias-regiones-del-pais</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:24 GMT</pubDate>
+    <description><![CDATA[Las intensas lluvias provocaron inundaciones y deslizamientos en Lima, La Libertad, Arequipa y Huánuco, mientras el Gobierno declaró en emergencia el sistema eléctrico nacional]]></description>
+    <dc:creator><![CDATA[Ahora Nacional]]></dc:creator>
+    <category><![CDATA[Nacional]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/24ab129b828c.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/24ab129b828c.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/24ab129b828c.jpg"/>
+    <media:description type="plain"><![CDATA[Huaicos afectan viviendas y dejan pasajeros varados en varias regiones del país — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Municipalidades de Huánuco duplican gasto en eventos y celebraciones; cuatro proyectos de agua, en cero</title>
+    <link>https://ahora.com.pe/regional/municipalidades-de-huanuco-duplican-gasto-en-eventos-y-celebraciones-cuatro</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/municipalidades-de-huanuco-duplican-gasto-en-eventos-y-celebraciones-cuatro</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:20 GMT</pubDate>
+    <description><![CDATA[Pasaron de S/ 2,8 millones en 2023 a S/ 5,7 millones en 2026. Monzón, Jesús, San Miguel de Cauri y La Morada tienen S/ 17,6 millones para agua este año y no registran gasto en esos proyectos.]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/2f954a7cd3c5.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/2f954a7cd3c5.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/2f954a7cd3c5.png"/>
+    <media:description type="plain"><![CDATA[Municipalidades de Huánuco duplican gasto en eventos y celebraciones; cuatro proyectos de agua, en cero — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>El centro de salud de Monzón no atenderá 24 horas hasta recategorizarse</title>
+    <link>https://ahora.com.pe/regional/el-centro-de-salud-de-monzon-no-atendera-24-horas-hasta-recategorizarse</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/el-centro-de-salud-de-monzon-no-atendera-24-horas-hasta-recategorizarse</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:17 GMT</pubDate>
+    <description><![CDATA[La obra va en 80 %, según el consorcio constructor; espera la conformidad eléctrica de Electrocentro, y el gobernador Antonio Pulgar deja el cargo el jueves 31]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Monzón]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b56e5411fe63.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b56e5411fe63.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b56e5411fe63.png"/>
+    <media:description type="plain"><![CDATA[El centro de salud de Monzón no atenderá 24 horas hasta recategorizarse — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Paraíso suma tres crecientes y su alcalde dice que no llega ayuda</title>
+    <link>https://ahora.com.pe/regional/paraiso-suma-tres-crecientes-y-su-alcalde-dice-que-no-llega-ayuda</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/paraiso-suma-tres-crecientes-y-su-alcalde-dice-que-no-llega-ayuda</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:14 GMT</pubDate>
+    <description><![CDATA[Su alcalde cuenta más de 200 familias afectadas; el gobernador Antonio Pulgar responde que los alcaldes no suben la emergencia al sistema]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Paraíso]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/b1a678f3e3e3.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/b1a678f3e3e3.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/b1a678f3e3e3.png"/>
+    <media:description type="plain"><![CDATA[Paraíso suma tres crecientes y su alcalde dice que no llega ayuda — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Pulgar inicia el estadio de Cascay cuatro días antes de su salida</title>
+    <link>https://ahora.com.pe/regional/pulgar-inicia-el-estadio-de-cascay-cuatro-dias-antes-de-su-salida</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/pulgar-inicia-el-estadio-de-cascay-cuatro-dias-antes-de-su-salida</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:10 GMT</pubDate>
+    <description><![CDATA[El gobernador regional de Huánuco, Antonio Pulgar Lucas, dijo que deja «los cuatro millones doscientos» para la obra de Churubamba, que tiene 120 días de plazo]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Pulgar]]></category>
+    <category><![CDATA[Cascay]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1495b3394529.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1495b3394529.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1495b3394529.png"/>
+    <media:description type="plain"><![CDATA[Pulgar inicia el estadio de Cascay cuatro días antes de su salida — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Hasta el 19 de enero, 132 cofradías de negritos bailan en Huánuco</title>
+    <link>https://ahora.com.pe/regional/hasta-el-19-de-enero-132-cofradias-de-negritos-bailan-en-huanuco</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/hasta-el-19-de-enero-132-cofradias-de-negritos-bailan-en-huanuco</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:07 GMT</pubDate>
+    <description><![CDATA[La Municipalidad Provincial de Huánuco da 30 minutos a cada una en la Plaza de Armas y recomienda llevar a locales las presentaciones prolongadas]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/578402a2c2ba.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/578402a2c2ba.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/578402a2c2ba.jpg"/>
+    <media:description type="plain"><![CDATA[Hasta el 19 de enero, 132 cofradías de negritos bailan en Huánuco — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>La Unheval revisa el proyecto para crear un instituto de biotecnología</title>
+    <link>https://ahora.com.pe/regional/la-unheval-revisa-el-proyecto-para-crear-un-instituto-de-biotecnologia</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/la-unheval-revisa-el-proyecto-para-crear-un-instituto-de-biotecnologia</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:03 GMT</pubDate>
+    <description><![CDATA[El rector, la vicerrectora académica y el vicerrector de Investigación revisaron aspectos técnicos, normativos y presupuestales del proyecto, según la Unheval]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Unheval]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/a710cc7ffd26.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/a710cc7ffd26.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/a710cc7ffd26.png"/>
+    <media:description type="plain"><![CDATA[La Unheval revisa el proyecto para crear un instituto de biotecnología — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Pulgar inaugura el centro de salud de Castillo Grande sin mudar personal</title>
+    <link>https://ahora.com.pe/regional/pulgar-inaugura-el-centro-de-salud-de-castillo-grande-sin-mudar-personal</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/pulgar-inaugura-el-centro-de-salud-de-castillo-grande-sin-mudar-personal</guid>
+    <pubDate>Mon, 28 Dec 2026 09:01:00 GMT</pubDate>
+    <description><![CDATA[La obra de más de S/ 21 millones se inauguró el sábado; según el gobernador, su proyecto original no tenía planta de tratamiento]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Pulgar]]></category>
+    <category><![CDATA[Castillo Grande]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/1e77728cbf8d.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/1e77728cbf8d.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/1e77728cbf8d.png"/>
+    <media:description type="plain"><![CDATA[Pulgar inaugura el centro de salud de Castillo Grande sin mudar personal — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>La basura sin recoger se acumula en calles de Huánuco tras Navidad</title>
+    <link>https://ahora.com.pe/regional/la-basura-sin-recoger-se-acumula-en-calles-de-huanuco-tras-navidad</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/la-basura-sin-recoger-se-acumula-en-calles-de-huanuco-tras-navidad</guid>
+    <pubDate>Mon, 28 Dec 2026 09:00:56 GMT</pubDate>
+    <description><![CDATA[Vecinos de General Prado dicen que la basura lleva una semana; el viernes 25, la Municipalidad Provincial de Huánuco publicó: «Huánuco amaneció limpio»]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Huánuco]]></category>
+    <category><![CDATA[Navidad]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/d4be81e09f36.jpg" length="0" type="image/jpeg"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/d4be81e09f36.jpg" medium="image" type="image/jpeg"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/d4be81e09f36.jpg"/>
+    <media:description type="plain"><![CDATA[La basura sin recoger se acumula en calles de Huánuco tras Navidad — Licencia: propia]]></media:description>
+  </item>
+  <item>
+    <title>Las lluvias desbordan un riachuelo y afectan a tres familias en Chaulán</title>
+    <link>https://ahora.com.pe/regional/las-lluvias-desbordan-un-riachuelo-y-afectan-a-tres-familias-en-chaulan</link>
+    <guid isPermaLink="true">https://ahora.com.pe/regional/las-lluvias-desbordan-un-riachuelo-y-afectan-a-tres-familias-en-chaulan</guid>
+    <pubDate>Mon, 28 Dec 2026 09:00:51 GMT</pubDate>
+    <description><![CDATA[El agua destruyó sembríos de papa y causó la pérdida de cuatro cerdos y seis conejos en Horeb de Quepayacán; el distrito está en emergencia]]></description>
+    <dc:creator><![CDATA[Ahora Regional]]></dc:creator>
+    <category><![CDATA[Regional]]></category>
+    <category><![CDATA[Chaulán]]></category>
+    <enclosure url="https://ahora.com.pe/api/uploads/images/2026/12/8dcf48bf3899.png" length="0" type="image/png"/>
+    <media:content url="https://ahora.com.pe/api/uploads/images/2026/12/8dcf48bf3899.png" medium="image" type="image/png"/>
+    <media:thumbnail url="https://ahora.com.pe/api/uploads/images/2026/12/8dcf48bf3899.png"/>
+    <media:description type="plain"><![CDATA[Las lluvias desbordan un riachuelo y afectan a tres familias en Chaulán — Licencia: propia]]></media:description>
+  </item>
+  </channel>
+</rss>
