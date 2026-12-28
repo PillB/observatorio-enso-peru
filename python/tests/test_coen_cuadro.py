@@ -441,6 +441,12 @@ def test_a_death_that_only_a_second_report_counts_is_published(published_rows):
     assert dead == {"sinpad-272958": (1, 8), "sinpad-274113": (1, 3.5)}
 
 
+def _told(row: dict) -> bool:
+    """Si el relato del reporte, que va en la descripción, dice el distrito de la fila."""
+    plain = lambda s: re.sub(r"[^a-z0-9]+", " ", E.key(s))  # noqa: E731
+    return re.search(rf"\bdistrito (?:y provincia )?(?:del? )?{plain(row['Distrito'])}\b", plain(row["Descripción"])) is not None
+
+
 def _is_of(row: dict, title: dict) -> bool:
     """Si el lugar del título de un reporte es el de la fila, o uno que lo contiene."""
     T, dep, prov = territory(), title["departamento"], title["provincia"]
@@ -453,10 +459,11 @@ def test_no_published_row_takes_its_damages_from_a_report_of_another_place(publi
     # Con el código del SINPAD equivocado, una sequía de Huancavelica llevaba las viviendas de un incendio de Puno; y un reporte de
     # San Francisco de Mosca daba tres viviendas destruidas a Cayna.
     cited = [(r, C.coen_title(t)) for r in published_rows for t in re.findall(r"cifras de daños: (COEN[^;]*)", r["FuenteCita"])]
-    away = {r["Id"] for r, title in cited if not _is_of(r, title)}
-    # En estos cuatro el título está mal y el cuadro de ubicación dice el distrito de la fila (Chuquibambilla, Yungay,
-    # Machupicchu y San Pedro de Putina Punco).
-    assert len(cited) > 4000 and away == {"sinpad-241778", "sinpad-242351", "sinpad-263000", "sinpad-265693"}
+    # En unos pocos el equivocado es el título, y el relato del mismo reporte dice el distrito de la fila (Yungay, y no Recuay).
+    other = {r["Id"]: _told(r) for r, title in cited if not _is_of(r, title)}
+    assert len(cited) > 4000 and other["sinpad-242351"]
+    # La única sin ninguno de los dos se miró: el relato escribe «Machu Pichu».
+    assert [i for i, told in other.items() if not told] == ["sinpad-263000"]
 
 
 def test_the_damages_of_a_whole_province_do_not_count_in_one_district(published_rows):

@@ -253,19 +253,30 @@
       "archivo": "coen-reportes.json",
       "nota": "Cada emergencia con el título de su último reporte; de las de origen climático se lee el PDF (fecha de ocurrencia, código SINPAD, cuadro de daños, decreto vigente). Se une a la emergencia del SINPAD con el mismo código o del mismo distrito, peligro y fecha; las que el SINPAD no registra quedan como filas propias.",
       "parcial": true,
-      "obtenido": "2026-12-26",
+      "obtenido": "2026-11-12",
       "sha256": "3d8f8bfe17405c9ffde99d82c718bd7e33965f1a908880619fdc47c3653d85b0",
-      "candidatos": 22333,
+      "candidatos": 22340,
       "descartados": {
         "no climático": 9696,
         "sin peligro ni lugar en el título": 6309,
         "sin tipo": 116,
-        "sin lugar": 30,
+        "sin lugar": 23,
         "sin causa climática": 17,
         "sin fecha": 15
       },
-      "registros": 4183,
-      "corroboran": 18150
+      "registros": 4225,
+      "corroboran": 18115,
+      "reportesLeidos": 7488,
+      "cuadrosSinLeer": {
+        "los rubros no calzan con las columnas": 42,
+        "cifras fuera de un cuadro": 33,
+        "el número de cifras no cuadra con el de columnas": 23,
+        "la única cifra no dice su unidad": 11,
+        "una cifra que no se entiende": 3,
+        "cifras que no caen bajo una columna": 2,
+        "sin la sección de daños": 1,
+        "la sección de daños no trae el cuadro": 1
+      }
     },
     {
       "id": "elperuano-emergencias",
@@ -438,7 +449,7 @@
       "archivo": "prensa/idl-reporteros.json",
       "nota": "Búsqueda de la API pública de WordPress del medio con 27 términos de peligro; quedan las notas cuyo titular dice que un peligro climático causó algo en un distrito o provincia.",
       "sha256": "55258582141b60ea5ce849f1f87260c4b8cd15b24bc8339e0e7f3a7667e3c7e4",
-      "obtenido": "2026-12-26",
+      "obtenido": "2026-11-12",
       "candidatos": 0,
       "registros": 0,
       "corroboran": 0,
@@ -495,8 +506,8 @@
         "sin causa climática a la vista": 13,
         "recuerda un evento de otro año": 1
       },
-      "registros": 147,
-      "corroboran": 236
+      "registros": 149,
+      "corroboran": 234
     },
     {
       "id": "prensa-altavoz",
@@ -522,8 +533,8 @@
         "sin lugar (distrito o provincia)": 117,
         "sin causa climática a la vista": 11
       },
-      "registros": 5,
-      "corroboran": 34
+      "registros": 6,
+      "corroboran": 33
     },
     {
       "id": "prensa-cutivalu",
@@ -554,8 +565,8 @@
         "recuerda un evento de otro año": 2,
         "resumen del año": 1
       },
-      "registros": 76,
-      "corroboran": 234
+      "registros": 77,
+      "corroboran": 233
     },
     {
       "id": "prensa-walac",
@@ -585,8 +596,8 @@
         "sin causa climática a la vista": 24,
         "recuerda un evento de otro año": 2
       },
-      "registros": 36,
-      "corroboran": 173
+      "registros": 37,
+      "corroboran": 172
     },
     {
       "id": "prensa-eltiempo-piura",
@@ -708,8 +719,8 @@
         "sin causa climática a la vista": 22,
         "recuerda un evento de otro año": 1
       },
-      "registros": 34,
-      "corroboran": 115
+      "registros": 33,
+      "corroboran": 116
     },
     {
       "id": "prensa-sientetrujillo",
@@ -863,8 +874,8 @@
         "sin lugar (distrito o provincia)": 16,
         "sin causa climática a la vista": 4
       },
-      "registros": 2,
-      "corroboran": 86
+      "registros": 3,
+      "corroboran": 85
     },
     {
       "id": "prensa-diariohechicera",
@@ -941,8 +952,8 @@
       "departamentos": [
         "02"
       ],
-      "registros": 31,
-      "corroboran": 401,
+      "registros": 32,
+      "corroboran": 400,
       "sha256": "3410b611a91e59972f7bfe22cc993af3facb6fe7bd707eaf119fd5d552d73eb9",
       "obtenido": "2026-11-12",
       "candidatos": 432,
@@ -981,8 +992,8 @@
         "otro tema": 40,
         "sin causa climática a la vista": 2
       },
-      "registros": 7,
-      "corroboran": 55
+      "registros": 8,
+      "corroboran": 54
     },
     {
       "id": "prensa-prensahuaraz",
@@ -1104,8 +1115,8 @@
         "sin causa climática a la vista": 13,
         "recuerda un evento de otro año": 1
       },
-      "registros": 39,
-      "corroboran": 197
+      "registros": 40,
+      "corroboran": 196
     },
     {
       "id": "prensa-diarioelpueblo",
@@ -1378,8 +1389,8 @@
         "sin lugar (distrito o provincia)": 107,
         "sin causa climática a la vista": 27
       },
-      "registros": 75,
-      "corroboran": 252
+      "registros": 76,
+      "corroboran": 251
     },
     {
       "id": "prensa-pachamamaradio",
@@ -1398,8 +1409,8 @@
       "departamentos": [
         "21"
       ],
-      "registros": 49,
-      "corroboran": 221,
+      "registros": 50,
+      "corroboran": 220,
       "sha256": "738634483df1d92ff62ebfc316ad2ba194bf70480e4c4c5e7322267b8c5da9bf",
       "obtenido": "2026-10-26",
       "candidatos": 270,
@@ -1438,8 +1449,8 @@
         "sin lugar (distrito o provincia)": 35,
         "sin causa climática a la vista": 23
       },
-      "registros": 38,
-      "corroboran": 102
+      "registros": 39,
+      "corroboran": 101
     },
     {
       "id": "prensa-tudiariohuanuco",
@@ -1458,8 +1469,8 @@
       "departamentos": [
         "10"
       ],
-      "registros": 47,
-      "corroboran": 180,
+      "registros": 48,
+      "corroboran": 179,
       "sha256": "7c7fa9010c8732e98d9e1ab89c9fcfeb99630863e188e5328c6a6d18f542c15a",
       "obtenido": "2026-10-26",
       "candidatos": 227,
@@ -1550,8 +1561,8 @@
       "departamentos": [
         "22"
       ],
-      "registros": 163,
-      "corroboran": 154,
+      "registros": 164,
+      "corroboran": 153,
       "sha256": "1b590f47048b77da250ea342be5dc561c8592cde4559b85764e501dd3e16c6a0",
       "obtenido": "2026-10-26",
       "candidatos": 317,
@@ -1627,8 +1638,8 @@
         "sin causa climática a la vista": 32,
         "recuerda un evento de otro año": 2
       },
-      "registros": 72,
-      "corroboran": 326
+      "registros": 71,
+      "corroboran": 327
     },
     {
       "id": "prensa-exitosa",
@@ -1657,8 +1668,8 @@
         "sin lugar (distrito o provincia)": 727,
         "sin causa climática a la vista": 34
       },
-      "registros": 11,
-      "corroboran": 57
+      "registros": 10,
+      "corroboran": 58
     },
     {
       "id": "hemeroteca-loc",
@@ -1830,27 +1841,28 @@
       "tipo": "referencia"
     }
   ],
-  "generado": "2026-12-26T17:32:10Z",
+  "generado": "2026-12-28T14:36:12Z",
   "enlace": {
-    "coen: corrobora (código SINPAD)": 5733,
-    "coen: corrobora (lugar y fecha)": 12379,
+    "coen: corrobora (código SINPAD)": 5683,
+    "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 54,
+    "coen: corrobora (lugar y fecha)": 12340,
     "coen: corrobora (lugar y mes)": 38,
-    "coen: fila propia": 4183,
+    "coen: fila propia": 4225,
     "glof: corrobora (lugar y fecha)": 4,
     "glof: corrobora (lugar y mes)": 2,
     "glof: fila propia": 56,
     "prensa: corrobora (lugar y fecha del texto)": 406,
-    "prensa: corrobora (lugar y fecha)": 4274,
-    "prensa: corrobora (lugar y mes)": 57,
-    "prensa: fila propia": 1433
+    "prensa: corrobora (lugar y fecha)": 4262,
+    "prensa: corrobora (lugar y mes)": 58,
+    "prensa: fila propia": 1444
   },
   "calidad": {
     "DesInventar 1 de enero → precisión de mes": 197,
-    "confianza alta → media (fecha de reporte o publicación)": 3146,
+    "confianza alta → media (fecha de reporte o publicación)": 3211,
     "idmc unidas a su emergencia del SINPAD": 4940,
     "punto de la fuente fuera del área asignada: capital": 2366,
-    "punto del centro poblado que nombra la fuente": 5182,
-    "punto del río, la quebrada o la laguna que nombra la fuente": 395,
+    "punto del centro poblado que nombra la fuente": 5223,
+    "punto del río, la quebrada o la laguna que nombra la fuente": 396,
     "punto por defecto de la fuente (capital): no es el lugar del evento": 104358,
     "punto por defecto de la fuente (repetido): no es el lugar del evento": 9893
   },

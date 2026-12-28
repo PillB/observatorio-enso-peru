@@ -3,20 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-25 · Viviendas destruidas y fallecidos que no hubo
+## 2026-12-28 · Viviendas destruidas y fallecidos que no hubo, y a qué lugar va cada reporte del COEN
 
 Encargo del propietario: corregir las debilidades abiertas. Esta entrada cubre el catálogo de «Memoria de desastres», que
 publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal con 1 fallecido y 3 viviendas destruidas.
+El lector de esta rama y sus muestras se publicaron antes, el 26 de diciembre (#298 y #303, entrada propia más abajo). Lo que esta
+entrega agrega a ese catálogo: a qué lugar y a qué emergencia va cada reporte, lo que solo cuenta un segundo reporte, las viviendas
+contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 190 filas.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | El defecto es cierto y más grande que el reporte: 148 fallecidos y 24 868 viviendas destruidas de más en 2025-2026. El catálogo reconstruido con el lector anterior y la misma cosecha sale idéntico al publicado, así que todo cambio viene de este arreglo | `test_each_figure_lands_in_its_column` falla con el lector anterior |
+| R0 | El defecto es cierto y más grande que el reporte: 148 fallecidos y 24 871 viviendas destruidas de más en 2025-2026. El catálogo reconstruido con el lector anterior y la misma cosecha sale idéntico al publicado, así que todo cambio viene de este arreglo | `test_each_figure_lands_in_its_column` falla con el lector anterior |
 | R1 | Meta: que ninguna cifra salga en una columna que no es la suya, y que lo que no se entiende quede en blanco y contado. Puertas: G0, G1, G5 (cambian las sumas de daños), G6 y G7. G1b se revisó también, aunque la fuente y su uso son los mismos. Roles: DOM y DSV, QRE, ARC, SEC (cambia una fila de `AGENT.md` y la lista de complejidad) y UXA (dos frases de la página) | `test_no_published_coen_record_has_more_destroyed_homes_than_people`, sobre el catálogo publicado |
 | R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
-| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 104 mutaciones: las reglas del lector y de la unión se quitaron o se movieron por separado, y con cada una falla una prueba. Las primeras corridas dejaron vivas siete, y la segunda revisión encontró tres más; todas tienen hoy su prueba. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito; catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
+| R6 | 115 mutaciones: las reglas del lector y de la unión se quitaron o se movieron por separado, y con cada una falla una prueba. Las primeras corridas dejaron vivas siete, y la segunda revisión encontró tres más; todas tienen hoy su prueba. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -68,6 +71,14 @@ sumaba a las mismas personas como lesionadas y como afectadas; las cifras sin un
 marcadas se veían igual que un reporte sin daños; un cuadro que pasara a la sección 3.2 no se contaba; una línea enorme tardaba
 minutos; y la comparación con la EDAN decía solo la mitad que mejor coincide. La unión por el código sin mirar el lugar venía de
 antes de este cambio: la agregación solo la hizo visible.
+
+**Lo que se halló al comparar el catálogo reconstruido fila por fila** y se corrigió: cuatro reportes que nombran un distrito
+desconocido para el nomenclátor se unieron a la ficha de otro distrito de su provincia (Cayna tenía las tres viviendas destruidas
+de San Francisco de Mosca); quince filas tenían en un distrito las cifras de toda su provincia; el Callao, que el COEN escribe como
+Lima, quedaba en el departamento de Lima; y 39 títulos del listado nombran un distrito que su propio PDF desmiente. Son el mismo
+defecto que el del código: tomar una sola señal del lugar sin compararla con las otras que trae el reporte. Ninguna prueba lo veía,
+porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
+`test_no_published_row_takes_its_damages_from_a_report_of_another_place` recorre el catálogo entero.
 
 **Queda pendiente:**
 

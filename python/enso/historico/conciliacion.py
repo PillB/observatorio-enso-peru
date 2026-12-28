@@ -567,8 +567,8 @@ def log(records: list[dict], territory, path: Path = PATH) -> list[list]:
 
 #: El motivo en ``conciliaciones.csv`` de las conciliaciones automáticas.
 AUTOMATIC = {
-    "cifra-de-area": "Automática: más hectáreas que la superficie del área; se cuentan en la menor área que la contiene "
-                     "y puede tenerlas",
+    "cifra-de-area": "Automática: el reporte del COEN da las cifras de toda la provincia, o hay más hectáreas que la "
+                     "superficie del área; se cuentan en la menor área que la contiene y puede tenerlas",
     "tope-poblacion": "Automática: ficha con más personas que habitantes en su área; se cuenta toda su población",
     "duplicado": "Automática: las mismas cifras que otra ficha del mismo día, distrito y peligro, o una ficha que con "
                  "otra del mismo día y peligro pasa la población del distrito; se cuenta una vez",

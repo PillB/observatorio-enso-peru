@@ -222,7 +222,13 @@ reportes con texto que se leyeron (`reportesLeidos`). Si la fila no tiene cifras
 que el catálogo no guarda, o no haberse descargado todavía. Hay reportes que solo marcan «SI» o «NO» para cada tipo de daño; su
 fila dice «El reporte del COEN marca daños, pero no dice cuántos».
 
-**A qué emergencia pertenece un reporte.** El reporte del COEN trae el código que su emergencia tiene en el SINPAD, pero 33 traen
+**De qué lugar es un reporte.** Del que nombra su título en el listado del portal, salvo que el cuadro de ubicación y el relato del
+PDF coincidan en otro distrito: entonces vale ese. El listado trae títulos de otro lugar (un incendio de Piscobamba salía como
+«DISTRITO DE CARAZ»), con otro departamento («CHUQUIBAMBILLA – CUSCO») o mal escritos («CAYALLUC» por Callayuc): son 39 de los
+reportes de 2025 y 2026, y siete no entraban al catálogo. Cuando el título está bien y el equivocado es el cuadro (Machupicchu),
+vale el título. Al Callao, el COEN lo escribe como Lima.
+
+**A qué emergencia pertenece un reporte.** El reporte del COEN trae el código que su emergencia tiene en el SINPAD, pero 56 traen
 el de otra, casi siempre por una cifra cambiada (245717 por 245417). Por eso el código solo vale si la ficha es del mismo lugar
 (el del título del reporte o el de su cuadro de ubicación) y, además, del mismo peligro o de los mismos días. Si no, el reporte se
 une por su lugar y su fecha, o queda como fila propia. Un incendio forestal nunca se une a una helada. Si el título nombra un
@@ -236,8 +242,8 @@ también en el IDMC, sus viviendas no se suman a las del COEN, porque son las mi
 
 **Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
 mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
-infecciones respiratorias. De los 67 393 heridos de 2025 y 2026, 63 205 son de heladas, friajes, granizadas y nevadas, y al
-menos 34 979 de ellos están en filas cuyo reporte del COEN menciona esas infecciones. Se dejan en `Heridos`, como los publica la
+infecciones respiratorias. De los 67 313 heridos de 2025 y 2026, 63 205 son de heladas, friajes, granizadas y nevadas, y al
+menos 35 149 de ellos están en filas cuyo reporte del COEN menciona esas infecciones. Se dejan en `Heridos`, como los publica la
 fuente, y la descripción de esas filas lo dice.
 
 **Cómo se comprobó** (`tests/test_lugares.py`, `tests/test_aguas.py`, `tests/test_sinpad_edan.py`): con las filas
@@ -397,7 +403,7 @@ duración de un día de las filas del IDMC y más palabras para descartar notas 
 
 ### Viviendas y fallecidos que no hubo
 
-Hasta diciembre de 2026 el catálogo publicaba viviendas destruidas y fallecidos que ningún reporte dice, casi todos en
+Hasta el 26 de diciembre de 2026 el catálogo publicaba viviendas destruidas y fallecidos que ningún reporte dice, casi todos en
 incendios forestales de 2025 y 2026. En el de Puno del 30 de agosto de 2026 ponía 119 fallecidos y 3 175 viviendas destruidas:
 el reporte del COEN dice 1 fallecido, 119 afectados, 3 viviendas destruidas y 3 000 hectáreas de pastos y otra cobertura
 natural.
@@ -412,20 +418,22 @@ natural.
 - leía «7.176 ha» como 7 176;
 - no leía unos 70 que titulan la sección de otra forma («4.1», «Evaluación de daños»).
 
-**Qué cambió** (la misma cosecha, construida con el lector anterior y con este cambio; cambiaron las cifras de 2 625 filas, 1 386 de
-ellas de incendios forestales):
+**Qué cambió.** El lector nuevo se publicó el 26 de diciembre. El 28 se corrigió además a qué fila va cada reporte: 190 filas tenían
+daños de un reporte de otro distrito, los de toda una provincia, viviendas contadas dos veces (en el COEN y en el IDMC) o les
+faltaba lo que solo dice un segundo reporte. Entre la primera versión y esta cambiaron las cifras de 2 679 filas, 1 419 de ellas de
+incendios forestales:
 
 | Suma de todo el catálogo | Antes | Ahora | De eso, 2025 y 2026 |
 |---|---|---|---|
 | Fallecidos | 8 423 | 8 311 | 353 → 241 |
-| Viviendas destruidas | 206 107 | 181 271 | 37 813 → 12 977 |
-| Hectáreas | 6 733 958 | 6 806 760 | 264 599 → 337 393 |
-| Heridos (con las infecciones respiratorias) | 253 951 | 262 452 | 58 892 → 67 393 |
-| Locales educativos | 15 199 | 9 618 | 5 839 → 258 |
-| Establecimientos de salud | 7 225 | 4 741 | 3 382 → 898 |
+| Viviendas destruidas | 206 107 | 181 267 | 37 813 → 12 973 |
+| Hectáreas | 6 733 958 | 6 807 531 | 264 599 → 338 164 |
+| Heridos (con las infecciones respiratorias) | 253 951 | 262 372 | 58 892 → 67 313 |
+| Locales educativos | 15 199 | 9 619 | 5 839 → 259 |
+| Establecimientos de salud | 7 225 | 4 737 | 3 382 → 894 |
 
-Sobraban 148 fallecidos en 6 emergencias y 24 868 viviendas destruidas en 92. En los incendios forestales de 2025 y 2026, los
-fallecidos pasan de 172 a 28, las viviendas destruidas de 24 421 a 125 y las hectáreas de 40 682 a 108 237.
+Sobraban 148 fallecidos en 6 emergencias y 24 871 viviendas destruidas en 94. En los incendios forestales de 2025 y 2026, los
+fallecidos pasan de 172 a 28, las viviendas destruidas de 24 421 a 125 y las hectáreas de 40 682 a 108 945.
 
 También aparecen daños que faltaban: 36 fallecidos en 24 emergencias, entre ellos los 3 del derrumbe sobre un bus en
 Huariaca (marzo de 2026), y el de Ayna (Ayacucho), que solo cuenta el segundo reporte. Los heridos suben sobre todo por las
@@ -436,8 +444,8 @@ llega ya al umbral de los registros intensivos (antes, 10).
 
 **Cómo se comprobó** (`tests/test_coen_cuadro.py`, con cuadros reales):
 
-- **Casi todos los cuadros se leen.** De los 7 662 textos descargados de 2025 y 2026, 114 quedan sin cifras (1,5 %); de los
-  7 481 que entran al catálogo, 103. El lector anterior publicaba más viviendas destruidas que personas en más de 90 reportes;
+- **Casi todos los cuadros se leen.** De los 7 662 textos descargados de 2025 y 2026, 126 quedan sin cifras (1,6 %); de los
+  7 488 que entran al catálogo, 116. El lector anterior publicaba más viviendas destruidas que personas en más de 90 reportes;
   ahora eso se rechaza.
 - **Lo que se lee es lo que dice el texto.** El lector coincide en las 723 cifras de 360 reportes al azar que copiaron a ojo cuatro
   sesiones de IA. No habían visto el lector ni sus resultados, y nadie había mirado antes esos reportes. El lector anterior daba
@@ -449,15 +457,15 @@ llega ya al umbral de los registros intensivos (antes, 10).
   ese día. Después de la muestra el lector cambió solo en los reportes con cifras sin unidad: 11 quedaron sin leer y 8 llevan una
   nota.
 - **Se parece más a la evaluación oficial (EDAN), aunque no siempre es igual,** porque la EDAN puede ser de otro día. Se compararon
-  las 1 381 emergencias de 2025 y 2026 de un solo lugar que tienen las dos: 873 cuyo reporte trae el código del SINPAD y 508 que se
+  las 1 389 emergencias de 2025 y 2026 de un solo lugar que tienen las dos: 1 224 cuyo reporte trae el código del SINPAD y 165 que se
   unieron por lugar y fecha, que coinciden menos:
 
   | Mismo número en el COEN y en la EDAN, de las que tienen alguno | Con el código | Por lugar y fecha | Todas | Con el lector anterior |
   |---|---|---|---|---|
-  | Viviendas destruidas | 91 de 159 | 31 de 96 | 122 de 255 | 64 de 268 |
-  | Fallecidos | 19 de 26 | 16 de 22 | 35 de 48 | 22 de 46 |
+  | Viviendas destruidas | 113 de 213 | 8 de 43 | 121 de 256 | 64 de 269 |
+  | Fallecidos | 29 de 36 | 6 de 12 | 35 de 48 | 22 de 46 |
 
-  De las 133 en que las viviendas destruidas no coinciden, en 102 solo las trae la EDAN (con el lector anterior, en 140 de 204).
+  De las 135 en que las viviendas destruidas no coinciden, en 103 solo las trae la EDAN (con el lector anterior, en 141 de 205).
 - **No queda ningún cuadro de daños sin mirar.** Más abajo de la sección que se lee hay cuadros con cifras en nueve de los 7 662
   textos: seis son de maquinaria o ayuda entregada y tres, de personas atendidas en hospitales.
 - **Las siete emergencias que levantaron la sospecha** se compararon con su PDF original.
@@ -895,15 +903,15 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   validación compara el orden de las áreas y no los conteos.
 - **La copia del SINPAD 2015-2018 no es oficial** (la subió una cuenta de terceros a ArcGIS Online). Si el INDECI
   publica la serie, debe reemplazarla.
-- **Cuadros del COEN que no se entienden.** 103 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
+- **Cuadros del COEN que no se entienden.** 116 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
   `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
-  equivocada (T150 en [TRADEOFFS.md](TRADEOFFS.md)). 54 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
+  equivocada (T150 en [TRADEOFFS.md](TRADEOFFS.md)). 64 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
   un tercio son fichas rápidas con «SI/NO» y cantidades, que no son un cuadro.
 - **Reportes del COEN en la fila de otra emergencia.** Un reporte que se une por lugar y fecha puede ser de otro evento del mismo
   distrito en esos días. En Tambo (La Mar, Ayacucho) hubo un incendio el 11 de octubre de 2026 en Santanhuaylla y otro el 13 en
-  Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. Además, unos 22
-  reportes nombran un lugar en el título y otro en su cuadro de ubicación. Con el código del SINPAD se unen bien; cuatro que no lo
-  traen y tienen cifras quedan en el distrito del título (Caraz, Recuay, Yauli y Huacachi).
+  Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo.
+- **Reportes del COEN sin su PDF.** Solo se conoce el título del listado. Si nombra otro distrito, la fila queda en ese: entre los
+  reportes de 2025 y 2026, que sí tienen el PDF, le pasa a 39 de 7 511.
 - **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las
   heladas en cuatro provincias de Huánuco (Huamalíes, Huánuco, Ambo y Marañón), y ocho fichas de sus distritos traen su propia
   evaluación. Una parte de esas hectáreas está contada dos veces; los reportes no permiten saber cuánta.
@@ -925,7 +933,7 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   descargan despacio (5 s o más entre pedidos) y siguen en curso, en GitHub Actions
   ([Cosecha en GitHub Actions](#cosecha-en-github-actions)). `fuentes.json` marca esas fuentes con `parcial` y la
   pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar. Mientras un reporte del COEN no se descarga, su
-  fila no tiene cifras y dice `ImpactoReportado` = «no», aunque el reporte las traiga: son 3 522 filas propias del COEN, casi
+  fila no tiene cifras y dice `ImpactoReportado` = «no», aunque el reporte las traiga: son 3 597 filas propias del COEN, casi
   todas de 2019 a 2024.
 - **Frecuencia no es pronóstico.** Suponer que el pasado se repite ignora el cambio climático y el crecimiento de la
   exposición (más gente en riberas y quebradas), que empujan el riesgo hacia arriba.
