@@ -5,7 +5,7 @@ import { chip, enlace } from './piezas.js';
 
 /** Las definiciones del SENAMHI, sin cambiar su sentido. Leídas el 28-12-2026; las mismas del boletín 074 de marzo de 2023. */
 const DEFINE = 'https://www.senamhi.gob.pe/main.php?dp=amazonas&p=silvia';
-const SEVERIDAD = [
+export const SEVERIDAD = [
   [3, 'puede haber activación de severidad extrema, por lluvias intensas en áreas inestables'],
   [2, 'puede haber activación de severidad fuerte, por lluvias intensas en áreas inestables'],
   [1, 'puede haber activación de severidad moderada, por lluvias intensas'],

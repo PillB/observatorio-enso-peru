@@ -481,7 +481,7 @@ test('primero el departamento con más provincias en rojo, y antes que él los q
   const lib = [['13', 'La Libertad', 'departamento', 3], ['1301', 'Trujillo', 'provincia', 3], ['1302', 'Pataz', 'provincia', 3], ['1303', 'Otuzco', 'provincia', 1]];
   const piu = [['20', 'Piura', 'departamento', 3], ...['Ayabaca', 'Morropón', 'Paita'].map((x, k) => [`200${k + 2}`, x, 'provincia', 3]), ['2009', 'Sullana', 'provincia', 1]];
   const d = conAvisos(...caj, ...lib, ...piu);
-  assert.match(fila({ ...d, interno: null }, 'lluvia').texto, /^Piura \(3 de 4 provincias\), La Libertad \(2 de 3 provincias\) y 1 departamento más$/);
+  assert.match(fila({ ...d, interno: null }, 'lluvia').texto, /^Piura \(3 de 4 provincias\), La Libertad \(2 de 3 provincias\) y 1 más$/);
   d.interno.registros = d.interno.registros.filter((r) => r.tipo !== 'sede').concat({ ...DOCS.interno.registros[0], ubigeo: '060101' });
   assert.match(fila(d, 'lluvia').texto, /^Cajabamba \(Cajamarca\), Piura/);
 });
@@ -688,7 +688,7 @@ test('un hecho a mano muestra su propia cifra, nunca la cuenta de otro indicador
   const d = conAvisos(['20', 'Piura', 'departamento', 3]);
   d.externo.indicadores[0].dimension = 'quebradas';
   d.externo.indicadores.push({ ...d.externo.indicadores[0], id: 'quebradas-distritos:PE', unidad: 'distritos', valor: 42, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' } });
-  assert.equal(fila(d, 'quebradas').cifra, '42 distritos con aviso de cualquier nivel en todo el Perú', 'sin nada a mano, la cuenta del país dice que lo es');
+  assert.equal(fila(d, 'quebradas').cifra, '42 distritos con aviso en todo el Perú', 'sin nada a mano, la cuenta del país dice que lo es');
   const hecho = structuredClone(d.interno.registros.find((r) => r.tipo === 'registro_externo'));
   d.interno.registros.push({ ...hecho, dimension: 'quebradas', hecho: 'Huaico en Chosica', valor: 3, unidad: 'fallecidos', rango: 3, vigenteHasta: '2027-01-09T00:00:00Z' });
   assert.deepEqual([fila(d, 'quebradas').cifra, fila(d, 'quebradas').cambio], ['Huaico en Chosica: 3 fallecidos', '']);
@@ -868,7 +868,7 @@ test('un aviso de quebradas en muchos distritos nombra departamentos, también s
     }));
     return afuera(d, AHORA).find((f) => f.id === 'quebradas').texto;
   };
-  const AVISO = 'Aviso nivel 4 de posible activación en ';
+  const AVISO = 'Aviso de posible huaico en ';
   const distritos = ['040101', '040102', '040501', '060101', '060201', '200101'].map((c) => [c, 3]);
   assert.equal(dice(distritos), `${AVISO}Piura, Arequipa y 1 departamento más`, 'primero donde hay sedes propias');
   assert.equal(dice([['0401', 3], ['0405', 3], ['0406', 1], ['060101', 3]]), `${AVISO}Arequipa y Cajamarca`);
@@ -876,9 +876,9 @@ test('un aviso de quebradas en muchos distritos nombra departamentos, también s
   const huaico = { ...DOCS.interno.registros.find((r) => r.tipo === 'registro_externo'), id: 'registro_externo:h', dimension: 'quebradas', hecho: 'Huaico', rango: 3,
     vigenteHasta: '2027-01-09T00:00:00Z', ambito: { nivel: 'distrito', codigo: '150118', nombre: 'Lurigancho' } };
   assert.equal(dice([['040101', 1]], [huaico]), 'Lurigancho (Lima)');
-  assert.equal(dice([['040101', 3]], [huaico]), 'Registrado en Lurigancho (Lima); aviso nivel 4 de posible activación en Arequipa', 'un aviso y un huaico que ya bajó no van en la misma lista');
+  assert.equal(dice([['040101', 3]], [huaico]), 'Registrado en Lurigancho (Lima); aviso de posible huaico en Arequipa', 'un aviso y un huaico que ya bajó no van en la misma lista');
   const varios = ['150118', '150103', '150106'].map((codigo) => ({ ...huaico, id: `registro_externo:${codigo}`, ambito: { nivel: 'distrito', codigo, nombre: `D${codigo}` } }));
-  assert.match(dice([['040101', 1]], varios), / y 1 lugar más$/, 'tres distritos de Lima no son departamentos');
+  assert.match(dice([['040101', 3]], varios), /^Registrado en .+ y 1 lugar más; aviso /, 'tres distritos de Lima no son departamentos');
 });
 
 test('el aviso de quebradas no se lee como un huaico: ni en la fila, ni en la cinta, ni en su detalle; el titular sigue corto', () => {
@@ -886,7 +886,7 @@ test('el aviso de quebradas no se lee como un huaico: ni en la fila, ni en la ci
   d.interno.registros = d.interno.registros.filter((r) => r.tipo !== 'registro_externo');
   d.externo.indicadores = [{ ...aviso, id: 'aviso-quebradas:200101', dimension: 'quebradas', nivel: { ...aviso.nivel, rango: 3 } }];
   const filas = afuera(d, AHORA), f = filas.find((x) => x.id === 'quebradas');
-  assert.equal(f.texto, 'Aviso nivel 4 de posible activación en Piura');
+  assert.equal(f.texto, 'Aviso de posible huaico en Piura');
   assert.equal(f.grupo, 'riesgo');
   const tarde = structuredClone(d);
   tarde.externo.indicadores[0].estado = 'atrasado';

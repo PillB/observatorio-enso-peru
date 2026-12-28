@@ -3,7 +3,7 @@
 // lado: una cifra sin quién ni cuándo no se puede usar. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
 import { cifra, deBoletin, deModelo, nombreDe } from './cifras.js';
-import { conUbigeo, corta, enumera, esEmbalse, INSTITUCION, lugaresDe, masViejo, NOMBRADOS, queSon, rangoDe, respaldo } from './modelo1.js';
+import { conUbigeo, corta, enumera, esEmbalse, INSTITUCION, lugaresDe, masViejo, NOMBRADOS, rangoDe, respaldo } from './modelo1.js';
 import { esEvento } from './reciente.js';
 import { cuando } from './tiempo.js';
 
@@ -52,7 +52,7 @@ function queFaltan(f, rango, vistos) {
 function niveles(f, ahora) {
   const vistos = new Set(), hay = [3, 2, 1].map((rango) => queFaltan(f, rango, vistos)).filter((x) => x.son.length);
   return hay.map(({ rango, son, suyo }) => {
-    const todos = son.flatMap(([, l]) => l), nombres = enumera(son.map(([nombre]) => nombre), hay.length > 1 ? LUGARES : SOLO_UNO, queSon(todos));
+    const todos = son.flatMap(([, l]) => l), nombres = enumera(son.map(([nombre]) => nombre), hay.length > 1 ? LUGARES : SOLO_UNO);
     return { rango, donde: `${suyo ? 'además, ' : ''}${corta(nombres)}`, ...deQuien(todos, masViejo(todos), f, ahora) };
   });
 }
@@ -65,7 +65,7 @@ function dondeMas(f, ahora) {
   const [dada] = f.dichos;
   if (!dada || esLugar(dada) || dada.unidad === '%') return null;
   const son = f.lista.filter((i) => vivo(i) && i.familia === dada.familia && esLugar(i) && i.valor > 0).sort((a, b) => b.valor - a.valor);
-  return son.length > 1 ? { que: f.asunto ? `${f.asunto}, donde más` : 'Donde más', dice: enumera(son.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor, 1)}`), LUGARES, queSon(son)), ...deQuien(son, masViejo(son), f, ahora) } : null;
+  return son.length > 1 ? { que: f.asunto ? `${f.asunto}, donde más` : 'Donde más', dice: enumera(son.map((i) => `${i.ambito.nombre} ${fmtNumber(i.valor, 1)}`), LUGARES), ...deQuien(son, masViejo(son), f, ahora) } : null;
 }
 
 /** De una familia va la cifra del país. Si solo hay lugares, uno: el embalse más vacío, que es el que puede dejar sin agua, y de
