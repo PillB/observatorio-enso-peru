@@ -31,7 +31,7 @@ function aplana(lugares, padre, salida = new Map()) {
 /** Uno de una lista («Agua», en «Afuera») hereda de ella quién lo dibuja y dice qué es él. */
 const deLista = (puesto, lista) => ({
   ...solo(lista, ['archivo', 'funcion']), ...solo(lista.lista, ['que', 'cabe']), id: puesto.id, padre: lista.id, nombre: puesto.nombre,
-  toca: 'Abre su ventana.', lleva: lista.lista.lleva + puesto.clave,
+  toca: 'Abre su ventana.', lleva: lista.lista.lleva.endsWith('/') ? lista.lista.lleva + puesto.clave : lista.lista.lleva, // cada uno a lo suyo, o todos a la misma ventana
 });
 
 const deDetalle = (d, clave, seccion, nombre) => ({

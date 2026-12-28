@@ -47,7 +47,8 @@ test('el camino de un lugar se lee como se llega a él', () => {
   assert.equal(L.donde(lugares, 'detalle/agua/tabla'), 'Detalle › Agua › Tabla');
   assert.equal(L.donde(lugares, 'cabecera/menu'), 'Las tres pantallas con cuenta › Cabecera › Menú de pantallas');
   assert.equal(L.donde(lugares, 'viene/nada'), 'viene/nada (ya no está en el mapa)');
-  assert.equal(lugares.get('amanecio/afuera/servicios').lleva, 'detalle/agua');
+  assert.equal(lugares.get('amanecio/afuera/servicios').lleva, 'ventana/tema');
+  assert.equal(lugares.get('amanecio/adentro/continuidad').lleva, 'detalle/continuidad');
 });
 
 const NOTA = 'Con $& y $1, </script><b>etiquetas</b>, ```cercos```, "comillas" \\ barras\ny otra línea}';

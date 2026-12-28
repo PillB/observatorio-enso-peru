@@ -125,7 +125,7 @@ Pedido del propietario del 26 de diciembre. Decisiones, fuentes y objeciones: [l
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | El PR 304 ya plegaba «No cuadra» y quitaba temas de «Afuera», escrito mientras este hilo estaba en pausa. Faltaban las otras secciones, el orden y qué poner en el ancho ganado. Este cambio lo reemplaza y conserva sus reglas: guardar lo quitado y no lo visible, y papel completo | «lo guardado no se entiende…», `test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre` |
-| R1 | Meta: «Afuera» gana ancho **y** datos; cada persona pliega, ordena y quita en las dos pantallas; ningún rojo o naranja se pierde, y nada se sale de la pantalla | `test_plegar_no_cuadra_le_da_su_ancho_a_afuera_y_mas_informacion` |
+| R1 | Meta: «Afuera» gana ancho **y** datos; cada persona pliega, ordena y quita en las dos pantallas; ningún rojo o naranja se pierde, y nada se sale de la pantalla | `test_plegar_el_mapa_les_da_su_ancho_a_los_temas_sin_cambiar_lo_que_dicen` (antes, con «No cuadra») |
 | R2 | Normas de salas de control, WCAG, y cómo lo hacen otros productos. Un segundo lector abrió las citas y corrigió cinco conclusiones que decían más que su fuente | Las direcciones están en el documento |
 | R3 | Se midieron dos rutas para el ancho ganado en 44 combinaciones de pliegue, tamaño, letra y día: dos columnas de filas se pasaba en un mal día con una fuente callada (779 de 768 px); una columna más en cada fila entró en todas | `test_un_mal_dia_cabe_en_los_seis_ordenes_y_con_cada_pliegue` |
 | R4 | Veintisiete objeciones en cinco decisiones | En el documento, cada una con la suya |

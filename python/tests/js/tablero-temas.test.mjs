@@ -9,7 +9,7 @@ import { deDocs } from './tablero_vista.mjs';
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, enDistrito, leeCapas, provinciasDe, ranking } = await import(new URL('capas.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
-const { cincoTemas, contexto, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
+const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
 const { detalleLugar, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -66,12 +66,27 @@ test('una cifra semanal que se atrasó se sigue viendo con su fecha, y el tema d
   const t = tema('enfermedades', ind('diarreas-cambio', 'PE', 'salud', { valor: 13.8, ...viejo }));
   assert.deepEqual([t.numeros[0].grande, t.numeros[0].viejo, t.palabra], ['+13,8 %', true, 'Atrasado']);
   assert.equal(tema('inundacion', { ...lluvia('2001', 3), ...viejo }).numeros[1].grande, 's/d', 'un aviso de hace días no dice nada de hoy');
+  assert.equal(tema('inundacion', { ...lluvia('2001', 3), ...viejo }).palabra, 'Atrasado', 'llegó y es de antes: no es lo mismo que no haber llegado nunca');
 });
 
 test('un rojo que ninguno de los dos números cuenta se nombra en la tarjeta', () => {
   const gas = ind('emergencia-suministro', '04', 'transporte', { nombre: 'Suministro de gas natural en emergencia, 040' });
   const t = tema('servicios', ind('combustible', 'PE', 'transporte', { valor: 1 }), gas);
   assert.match(texto(tarjeta(t, AHORA)), /Rojo Combustible y gas : Suministro de gas natural en emergencia: 04/);
+});
+
+test('un rojo se nombra también cuando su número falta, se atrasó o cuenta otra cosa; si el número ya lo explica, no se repite', () => {
+  const otros = (...l) => cincoTemas(filas(...l)).flatMap((t) => t.mas.filter((x) => !x.falta).map((x) => x.titulo));
+  assert.deepEqual(otros(ind('embalse', '20', 'rios', { rango: 3 })), ['Ríos y embalses'], 'ninguna estación llegó: el número es «s/d»');
+  assert.deepEqual(otros({ ...dengue('PE', 20849), estado: 'atrasado' }, ind('alerta-salud', '24', 'salud', { rango: 3 })), ['Salud'], 'la cifra es de antes y el rojo, de hoy');
+  assert.deepEqual(otros(dengue('PE', 20849), ind('alerta-salud', '24', 'salud', { rango: 3 })), ['Salud'], 'los casos de dengue no llevan nivel');
+  assert.deepEqual(otros(ind('tramo', '2001', 'transporte'), ind('vias', '20', 'transporte', { valor: 1 })), ['Transporte'], 'llegó la vía cerrada y no la cuenta del país: el número es «s/d»');
+  assert.deepEqual(otros(lluvia('2001', 3)), [], '«1 en rojo» ya lo dice');
+});
+
+test('de lejos, un aviso se cuenta con la palabra de hoy: provincias, o departamentos si es lo único que llegó', () => {
+  const dice = (codigo) => deLejos(tema('inundacion', lluvia(codigo, 3)).numeros[1]);
+  assert.deepEqual([dice('2001'), dice('20')], ['provincias con aviso', 'departamentos con aviso']);
 });
 
 test('lo que hoy nadie publica se dice en su tema: electricidad, camas y fallecidos', () => {

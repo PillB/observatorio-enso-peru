@@ -159,8 +159,8 @@ const AUSENTES = {
 };
 const ausentes = (id, filas) => (AUSENTES[id] || []).filter(([de, , es]) => !filas.find((f) => f.id === de)?.lista.some((i) => es(i) && vivo(i) && i.valor !== null)).map(([de, titulo, , texto]) => ({ de, titulo, texto, falta: true }));
 
-/** ¿Ese número dice por qué la fila está alta? Uno que falta o se atrasó, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
-const explica = (x, f) => x.de === f.id && x.hay && !x.viejo && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
+/** ¿Ese número dice por qué la fila está alta? Uno que falta, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
+const explica = (x, f) => x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
 /** Los hechos altos o en crisis de un tema que ninguno de sus dos números explica: un rojo no puede quedar solo en el detalle. */
 const otrosAltos = (filas, numeros) => filas.filter((f) => !numeros.some((x) => explica(x, f)) && (rangoDe(f) >= 2 || f.grupo === 'crisis'))
   .map((f) => ({ de: f.id, titulo: f.titulo, texto: f.texto, rango: rangoDe(f), palabra: f.palabra }));
