@@ -22,6 +22,7 @@ import * as LEC from './historico-lectura.js';
 import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf, phaseText } from './alertmap.js';
+import { faltaPorLectura } from './avisos-hoy.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
 import { remembers } from './ab.js';
 
@@ -331,13 +332,21 @@ function nivelDe(a, code, now, despues) {
 
 const sinLeer = (n) => (n ? ` ${n === 1 ? 'Uno tiene' : `${n} tienen`} un nivel que no se pudo leer: puede ser más alto.` : '');
 
+/** «Ninguna fuente oficial tiene un aviso» se leía igual cuando una no respondió: aquí se dice cuál, o que la lectura es vieja. */
+function puedeFaltar(feed, now) {
+  const falta = feed ? faltaPorLectura(feed, now) : [];
+  return falta.length ? html` <strong>Puede faltar alguno:</strong> ${joinEs(falta)}.` : '';
+}
+
+const enParrafo = (t) => (t ? html`<p id="zn-falta">${t}</p>` : '');
+
 /** La línea de avisos de la tarjeta: leyendo, no se pudo leer, o la cuenta con el nivel más alto. */
 function placeLine(feed, code, now) {
   if (feed === undefined) return html`<span class="muted">Leyendo los avisos oficiales de hoy…</span>`;
   const items = feed?.groups?.find((g) => g.id === 'alertas')?.items;
   if (!items) return 'No se pudieron leer los avisos oficiales en esta actualización: ábralos en Mi zona o en Noticias.';
   const s = placeSummary(items, code, now);
-  return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}`;
+  return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}${puedeFaltar(feed, now)}`;
 }
 
 const inRoute = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
@@ -410,7 +419,7 @@ export function alertList(all, code, now) {
   const shown = list.filter((a) => !seCorta(a, code, now) || caben-- > 0);
   return html`<ul class="link-list">${shown.map((a) => { const l = levelHere(a, code, now); return html`<li>
     <strong>${a.institution}</strong>${a.alsoBy?.length ? html` <span class="muted small">(también lo difundió ${joinEs(a.alsoBy)})</span>` : ''}${l ? html` · <span class="lvl lvl-r${l.rank}" title="${l.title}">${l.label}</span>` : html` · <span class="muted" title="${a.levelStatus?.why || 'La fuente no asigna nivel a este aviso'}">${(a.levelStatus?.label || 'sin nivel').toLowerCase()}</span>`}
-    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${plazo(a, now)}${F.fmtDate(a.date)}</span></li>`; })}</ul>
+    — <a href="${safeUrl(a.url)}" rel="noopener" target="_blank">${a.title}</a> <span class="muted small">${plazo(a, now)}${F.fmtDate(a.date)}${a.note ? `. ${a.note}` : ''}</span></li>`; })}</ul>
     ${list.length > shown.length ? html`<p class="muted small">Y ${list.length - shown.length} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
 }
 
@@ -568,7 +577,7 @@ function report(D, feed, area, now, K, S, icenNow = null) {
     ${small ? html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>Pocos años con registros: los intervalos son muy anchos. Mire también la provincia y el departamento.</p></div>` : ''}
     <section class="card" aria-labelledby="zn-hoy"><h2 id="zn-hoy">Hoy</h2>
       <p>${D.ongoing ? html`Evento en curso en el catálogo: <strong>${D.ongoing}</strong>.` : 'Sin un evento ENSO en curso en el catálogo.'}${period ? html` Último ICEN publicado: <strong>${F.fmtValue(icen, 'degC')}</strong> (${F.fmtMonth(period)}).` : ''}</p>
-      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now, area)}</section>
+      <h3>Avisos oficiales que tocan este lugar</h3><p class="muted small">Incluye los que nombran su provincia o su departamento.</p>${alertsCard(alerts, now, area)}${enParrafo(puedeFaltar(feed, now))}</section>
     ${riskCard(S, K, area)}
     <section class="card" aria-labelledby="zn-est"><h2 id="zn-est">Qué meses suelen ser los peores</h2>${seasonTable(seasonality(recs))}</section>
     <section class="card" aria-labelledby="zn-des"><h2 id="zn-des">Seguir</h2>

@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from enso import rios  # noqa: E402
+
+#: Volver a pedir una capa vacía (``news._ask_again``) espera un minuto; en las pruebas, nada. Aquí y no en una ``fixture``: un
+#: archivo que lee las capas al importarse esperaba ese minuto en cada proceso de ``pytest``.
+rios.VACIA_PAUSA_S = 0
+
 FIX = ROOT / "tests" / "fixtures" / "sources"
 HIST = FIX / "history"
 

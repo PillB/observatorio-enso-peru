@@ -44,6 +44,7 @@ from . import catalogo
 from . import partes
 from . import drift
 from . import manual
+from . import rios
 from . import reports
 from . import signals as sig
 
@@ -2276,6 +2277,7 @@ def _previous_alerts(fetcher, fixtures: Optional[Path], offline: bool, prev: "Pr
                 f"Las alertas anteriores quedan con el lugar con que se guardaron ({type(exc).__name__}: {exc})"[:300])
     feed_status = [{"id": f.id, "ok": False, "error": "no se leyeron las noticias en esta corrida"}
                    for f in N.FEEDS if f.covers]
+    rios.hereda_lista(feed_status, prev.get("news/feeds.json"))
     return news_items, feed_status
 
 
@@ -3155,6 +3157,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
     for st in status:
         if st.get("url") in requested and "httpStatus" not in st:
             st["httpStatus"] = None
+    rios.hereda_lista(status, prev_feeds)
     if reader and reader_state is not None:
         keep = {u: v for u, v in state.items() if u in reader}
         for f in N.FEEDS:

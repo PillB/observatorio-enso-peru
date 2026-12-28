@@ -955,6 +955,14 @@ def _wfs_day_ms(v) -> Optional[int]:
     return int(d.timestamp() * 1000)
 
 
+def _instant(v: str) -> Optional[datetime]:
+    """La hora exacta de «2026-12-18T11:00:00Z» (``xsd:dateTime``); ``None`` si solo trae el día."""
+    if "T" not in v:
+        return None
+    t = datetime.fromisoformat(v.strip().replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
 def _wfs_row(props: dict) -> dict:
     """Una fila de la capa WFS con los nombres y las fechas de GEOSINPAD; los campos que no tienen par quedan tal cual."""
     out = {}
@@ -965,6 +973,8 @@ def _wfs_row(props: dict) -> dict:
             if ms is None:
                 out[name] = v  # ilegible: ``parse_arcgis`` lo trata como una fecha que falta
                 continue
+            if name == "FECHA_HORA":  # la hora de la medición decide qué aviso de una estación es el último (``rios``)
+                out["MEDIDO"] = _instant(v)
             name, v = "FECHA", ms
         out[name] = v
     return out
@@ -1033,6 +1043,11 @@ def _canon_word(raw: str, vocab: tuple) -> str:
     return hit.key if hit else raw
 
 
+def _measured(row: dict):
+    """Cuándo se midió el río: con la hora en la capa del SENAMHI; GEOSINPAD da solo el día."""
+    return row.get("MEDIDO") or _ora_day(row.get("FECHA_HORA")) or _day_ms(row.get("FECHA"))
+
+
 def parse_arcgis(body: bytes, base_url: str) -> Parsed:
     feats = _arcgis_features(body)
     rows = [(f or {}).get("attributes") or (f or {}).get("properties") or {} for f in feats]
@@ -1050,7 +1065,7 @@ def parse_arcgis(body: bytes, base_url: str) -> Parsed:
             by_num.setdefault(r.get("NUM_AVISO"), []).append(r)
         for num, rs in by_num.items():
             r0 = rs[0]
-            when = _ora_day(r0.get("FECHA_HORA")) or _day_ms(r0.get("FECHA"))
+            when = _measured(r0)
             color = _canon_word(str(r0.get("COLOR_TEXT") or "").strip(), _UMBRAL_WORDS).lower()
             where = [f"distrito de {_proper(str(r.get('NOMBDIST') or ''))}, provincia de {_proper(str(r.get('NOMBPROV') or ''))}, "
                      f"departamento de {_dep_name(r.get('NOMBDEP'))}" for r in rs if r.get("NOMBDEP")]

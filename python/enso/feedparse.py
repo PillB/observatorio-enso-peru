@@ -297,7 +297,17 @@ def truncated(body: bytes, adapter: str = "feed") -> str:
         return _html_unclosed(head, low)
     if adapter == "firms" and body.strip():
         return _csv_unfinished(body)
+    if adapter == "arcgis":
+        return _layer_short(body)
     return ""
+
+
+def _layer_short(body: bytes) -> str:
+    """Una capa del GeoServer que trae menos filas que el total que da (``totalFeatures``). A las que faltan no se las puede
+    dar por terminadas (``rios``)."""
+    data = json.loads(body)
+    rows, total = len(data["features"]), data.get("totalFeatures")
+    return f"la capa dice tener {total} filas y llegaron {rows}" if isinstance(total, int) and total > rows else ""
 
 
 #: La raíz de cada formato y su cierre, como elementos enteros: «<feed» también es el comienzo de ``<feedburner:info>``
