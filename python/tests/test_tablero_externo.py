@@ -119,6 +119,19 @@ def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path)
         assert (ids.get(i) or ids[i[:-2]])["valor"] >= valor, i
 
 
+@pytest.mark.parametrize("familia", ["aviso-lluvia", "aviso-quebradas"])
+def test_un_aviso_que_no_llego_tambien_se_recorta(tmp_path, familia):
+    """Si la fuente falla, sus distritos siguen en la lista sin dato: ordenar por nivel detenía la corrida entera."""
+    doc = _con_quebradas(corre(tmp_path)[1], 1800)
+    for i in doc["indicadores"]:
+        if i["id"].startswith(familia + ":"):
+            i |= {"valor": None, "nivel": None, "datosHasta": None, "estado": "sin_dato", "motivo": "SENAMHI: no respondió a tiempo"}
+    externo.recorta(doc, [])
+    assert externo._pesa(doc) <= externo.TOPE_BYTES and validar.validar("externo", doc) == []
+    suyos = [i for i in doc["indicadores"] if i["id"].startswith(familia + ":")]
+    assert suyos and all(i["estado"] == "sin_dato" for i in suyos), "sin dato no se vuelve «sin aviso»"
+
+
 def _sin_dato(i: dict) -> bool:
     return i["estado"] == "sin_dato" and i["valor"] is None and bool(i["motivo"])
 

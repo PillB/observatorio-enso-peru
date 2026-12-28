@@ -152,19 +152,24 @@ def _pesa(doc) -> int:
     return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode())
 
 
+def _altura(i: dict) -> float:
+    """El nivel de un aviso. Uno sin dato (su fuente falló) va por debajo de todos: su provincia tampoco lo tiene."""
+    return i["valor"] or 0
+
+
 def _por_provincia(filas: list[dict], familia: str) -> list[list[dict]]:
     """Los distritos de un aviso, por provincia, la de aviso más bajo primero."""
     out: dict[str, list[dict]] = {}
     for i in filas:
         if i["id"].startswith(familia + ":") and i["ambito"]["nivel"] == "distrito":
             out.setdefault(i["ambito"]["codigo"][:4], []).append(i)
-    return sorted(out.values(), key=lambda p: (max(i["valor"] for i in p), p[0]["ambito"]["codigo"]))
+    return sorted(out.values(), key=lambda p: (max(map(_altura, p)), p[0]["ambito"]["codigo"]))
 
 
 def _resume(provincia: list[dict]) -> list[dict]:
     """Lo que queda de una provincia sin sus distritos. La lluvia ya trae la fila de cada provincia; las quebradas no: sin una,
     sus sedes saldrían sin aviso."""
-    peor = max(provincia, key=lambda i: i["valor"])
+    peor = max(provincia, key=_altura)
     familia, codigo = peor["id"].split(":")
     if familia == "aviso-lluvia":
         return []
