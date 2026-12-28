@@ -27,10 +27,10 @@ const FILA = (id, chip) => ({ id, chip });
 test('la cabecera nombra el nivel más alto que ninguna fila dice; a igual nivel, primero el tsunami', () => {
   const o = lee(feed([aviso('c', 'calor', 3), aviso('l', 'lluvias', 3), aviso('v', 'viento', 1), aviso('t', 'sismo', 3, { title: 'Alerta de tsunami' })]), AHORA);
   const dice = (filas) => { const { que, cuanto } = enCabecera(o, filas); return `${que} ${cuanto}`; };
-  assert.equal(dice([]), 'Aviso rojo Tsunami y 2 más');
-  assert.equal(dice([FILA('lluvia', 'r3')]), 'Aviso rojo Tsunami y 1 más', 'la lluvia ya la dice su fila');
-  assert.equal(dice([FILA('lluvia', 'r2')]), 'Aviso rojo Tsunami y 2 más', 'la fila dice menos que el aviso');
-  assert.equal(dice([FILA('lluvia', 'atrasado')]), 'Aviso rojo Tsunami y 2 más');
+  assert.equal(dice([]), 'Aviso rojo Tsunami y 2 peligros más');
+  assert.equal(dice([FILA('lluvia', 'r3')]), 'Aviso rojo Tsunami y 1 peligro más', 'la lluvia ya la dice su fila');
+  assert.equal(dice([FILA('lluvia', 'r2')]), 'Aviso rojo Tsunami y 2 peligros más', 'la fila dice menos que el aviso');
+  assert.equal(dice([FILA('lluvia', 'atrasado')]), 'Aviso rojo Tsunami y 2 peligros más');
 });
 
 test('un aviso que ya venció, uno que aún no empieza y un foco de calor no son un aviso que rige', () => {

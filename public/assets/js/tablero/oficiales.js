@@ -23,7 +23,7 @@ export function enCabecera(oficiales, filas) {
   const nuevos = oficiales.motivos.filter((m) => m.rango >= NARANJA && !yaDicho(m, filas));
   if (!nuevos.length) return oficiales.estado === 'ok' ? null : { que: 'Avisos oficiales', cuanto: 'sin dato', abre: 'oficiales' };
   const rango = Math.max(...nuevos.map((m) => m.rango)), [alto, ...mas] = nuevos.filter((m) => m.rango === rango);
-  return { que: `Aviso ${PALABRA[rango].toLowerCase()}`, cuanto: `${CORTO[alto.motivo] || alto.motivo}${mas.length ? ` y ${mas.length} más` : ''}`, abre: 'oficiales' };
+  return { que: `Aviso ${PALABRA[rango].toLowerCase()}`, cuanto: `${CORTO[alto.motivo] || alto.motivo}${mas.length ? ` y ${mas.length} ${mas.length === 1 ? 'peligro' : 'peligros'} más` : ''}`, abre: 'oficiales' };
 }
 
 // --- La ventana ---------------------------------------------------------------------------------------------------

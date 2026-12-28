@@ -248,6 +248,8 @@
 /* `position`: sin ella, el texto para lectores de pantalla de una tabla ancha se sale de esta caja y ensancha la página. */
 .tb-detalle { position: relative; padding-top: 0.5rem; overflow-x: auto; }
 .tb-mirar { margin-top: 1rem; font-size: 0.92rem; }
+.tb-leyenda { margin-bottom: 1rem; }
+.tb-leyenda ul { margin: 0.4rem 0; padding: 0; list-style: none; display: grid; gap: 0.35rem; }
 .tb-mirar ul { margin: 0.3rem 0 0; padding-left: 1.1rem; }
 
 /* Cortes de agua: resumen por zonas, y mapa con horario */

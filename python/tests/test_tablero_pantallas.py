@@ -957,7 +957,7 @@ def test_cada_indicador_abre_su_ventana_y_lleva_a_una_pagina_que_existe(abre):
 def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbordar(abre, ruta):
     page, _ = abre(ruta=ruta)
     _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
-    aviso = page.get_by_role("button", name="Tsunami y 1 más")
+    aviso = page.get_by_role("button", name="Tsunami y 1 peligro más")
     assert page.evaluate("document.documentElement.scrollHeight") <= 768
     assert page.evaluate("new Set([...document.querySelectorAll('.tb-franja li')].map((e) => e.offsetTop)).size") == 1, "la franja pasó a dos renglones"
     aviso.click()

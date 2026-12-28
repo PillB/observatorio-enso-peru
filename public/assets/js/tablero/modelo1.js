@@ -18,11 +18,14 @@ export const DIMENSIONES = [
 /** Cuántos lugares nombra una fila. */
 export const NOMBRADOS = 2;
 
-/** «Piura, Tumbes y 3 más». */
-export function enumera(nombres, max = NOMBRADOS) {
+/** Qué se cuenta en «y 3 … más»: el nombre de uno y el de varios. */
+export const LUGAR = ['lugar', 'lugares'], DEPARTAMENTO = ['departamento', 'departamentos'], INSTITUCION = ['institución', 'instituciones'];
+
+/** «Piura, Tumbes y 3 departamentos más». Sin ``que``, «y 3 más»: solo donde la frase ya dice qué se cuenta. */
+export function enumera(nombres, max = NOMBRADOS, que = null) {
   const u = [...new Set(nombres)];
   const visibles = u.slice(0, max), resto = u.length - visibles.length;
-  if (resto > 0) return `${visibles.join(', ')} y ${resto} más`;
+  if (resto > 0) return `${visibles.join(', ')} y ${resto} ${que ? `${que[Number(resto > 1)]} ` : ''}más`;
   return visibles.length > 1 ? `${visibles.slice(0, -1).join(', ')} y ${visibles.at(-1)}` : visibles[0] || '';
 }
 
@@ -84,7 +87,22 @@ export function lugaresDe(peores, lista) {
   }
   return son;
 }
-const lugares = (peores, lista) => enumera([...lugaresDe(peores, lista).keys()]);
+
+/** Qué son esos lugares. ``lugaresDe`` nombra uno por departamento, salvo lo escrito a mano, que es de su distrito. */
+export function queSon(lista) {
+  if (lista.every(esEstacion)) return ['estación', 'estaciones'];
+  return lista.every((i) => conUbigeo(i) && i.clase !== 'manual') ? DEPARTAMENTO : LUGAR;
+}
+const lugares = (peores, lista) => enumera([...lugaresDe(peores, lista).keys()], NOMBRADOS, queSon(peores.filter((i) => i.ambito.nivel !== 'nacional')));
+
+/** Dónde rige el nivel de una fila. El del aviso de quebradas dice que es un aviso: «Rojo, Piura» se leía como que ya bajó un huaico, y
+ * uno registrado a mano, que sí bajó, va aparte. */
+const deQuebradas = (i) => ['aviso-quebradas', 'quebradas-distritos'].includes(i.familia);
+function dondeRigeNivel(peores, lista) {
+  const avisos = peores.filter(deQuebradas), hechos = peores.filter((i) => !avisos.includes(i));
+  if (!avisos.length) return lugares(peores, lista);
+  return [hechos.length && `Registrado en ${lugares(hechos, lista)}`, `${hechos.length ? 'aviso' : 'Aviso'} nivel ${avisos[0].rango + 1} de posible activación en ${lugares(avisos, lista)}`].filter(Boolean).join('; ');
+}
 
 /** Lo que no se pudo leer de lo que da nivel. Una estación suelta va en el detalle, salvo que su última lectura fuera
  * naranja o roja: una crecida es justo lo que deja muda a una estación. */
@@ -92,7 +110,7 @@ function sinLeer(lista) {
   const faltan = lista.filter((i) => !vivo(i) && daNivel(i) && (!esEstacion(i) || i.rango >= 2));
   const lugaresQueFaltan = faltan.some((i) => i.ambito.nivel !== 'nacional') ? faltan.filter((i) => i.ambito.nivel !== 'nacional') : faltan;
   return enumera(lugaresQueFaltan.sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0))
-    .map((i) => (i.rango >= 2 ? `${i.ambito.nombre}, que estaba en ${PALABRA[i.rango].toLowerCase()}` : i.ambito.nombre)));
+    .map((i) => (i.rango >= 2 ? `${i.ambito.nombre}, que estaba en ${PALABRA[i.rango].toLowerCase()}` : i.ambito.nombre)), NOMBRADOS, LUGAR);
 }
 
 /** Después de tres días, un nivel que no se pudo volver a leer ya no va en el titular: queda en su fila, con su fecha. Es el
@@ -132,8 +150,8 @@ function conNivel(lista) {
   const caida = lista.find((i) => !vivo(i) && daNivel(i));
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
-  const texto = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista);
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masViejo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
+  const donde = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista), texto = rango === 0 ? donde : dondeRigeNivel(peores, lista);
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, donde, hora: masViejo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
 }
 
 /** Un reporte oficial antes que un recuento de notas de prensa, y lo que ya pasó antes que lo que un modelo prevé: 7 vías
@@ -205,7 +223,7 @@ function medicinas(lista, sueltos) {
   if (!cuenta) return null;
   if (!notas.length && cuenta.valor) return { chip: 'conteo', palabra: 'Conteo', texto: `La Contraloría informó faltantes en ${cuenta.valor === 1 ? 'una nota' : `${fmtNumber(cuenta.valor)} notas`} en 30 días; no llegó el detalle`, hora: cuenta.datosHasta };
   if (!notas.length) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Contraloría no informó faltantes en 30 días; visita unos pocos establecimientos', hora: cuenta.datosHasta, calma: true };
-  return { chip: 'conteo', palabra: 'Faltantes', texto: `En ${enumera([...new Set(notas.map((i) => i.ambito.nombre))], 3)}, según ${notas.length === 1 ? 'una nota' : `${notas.length} notas`} de la Contraloría`, hora: notas[0].datosHasta, dichos: [cuenta] };
+  return { chip: 'conteo', palabra: 'Faltantes', texto: `En ${enumera(notas.map((i) => i.ambito.nombre), 3, LUGAR)}, según ${notas.length === 1 ? 'una nota' : `${notas.length} notas`} de la Contraloría`, hora: notas[0].datosHasta, dichos: [cuenta] };
 }
 
 /** Combustible sin ninguna emergencia nueva. Una anterior que sigue abierta se dice: «ninguna nueva» sola parecería calma. */
@@ -229,8 +247,8 @@ function emergencias(lista) {
     lugaresDe.set(producto, (lugaresDe.get(producto) || new Set()).add(dondeRige(i)));
   }
   const l = [...lugaresDe].map(([producto, donde]) => [producto, [...donde]]);
-  const texto = l.length === 1 ? `Suministro de ${l[0][0]} en emergencia: ${enumera(l[0][1], 3)}`
-    : `Suministro en emergencia: ${l.map(([producto, donde]) => `${producto} (${enumera(donde)})`).join('; ')}`;
+  const texto = l.length === 1 ? `Suministro de ${l[0][0]} en emergencia: ${enumera(l[0][1], 3, LUGAR)}`
+    : `Suministro en emergencia: ${l.map(([producto, donde]) => `${producto} (${enumera(donde, NOMBRADOS, LUGAR)})`).join('; ')}`;
   return { chip: 'r3', palabra: PALABRA[3], texto, hora: abiertas[0].datosHasta, dichos: abiertas, propio: true };
 }
 
@@ -254,13 +272,13 @@ function sinVigente(todos, ahora) {
   const lista = conNivelPropio.length ? conNivelPropio : todos;
   const [i] = lista.filter((x) => x.estado === 'atrasado').sort(nacionalPrimero);
   const antes = ultimoNivel(todos, ahora);
-  if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores), estaba: antes.rango };
+  if (antes) return { chip: 'atrasado', palabra: 'Atrasado', texto: antes.peores.every(deQuebradas) ? `El aviso ${estabaEn(antes)}` : mayuscula(estabaEn(antes)), hora: antes.hora, de: unLugar(antes.peores), estaba: antes.rango };
   if (i) return { chip: 'atrasado', palabra: 'Atrasado', texto: sinColor([i]).length ? `Decía: ${i.nivel.texto}` : i.motivo, hora: i.datosHasta, boletin: deBoletin(i), de: i };
   return { chip: 'sin_dato', palabra: 'Sin dato', texto: lista[0]?.motivo || 'Ninguna fuente conectada', hora: null };
 }
 
 /** Qué cuenta el número, cuando su unidad sola no lo dice. */
-const CUENTA = { 'umbral-lluvia': 'sobre su umbral', 'rio-umbral': 'sobre su umbral' };
+const CUENTA = { 'umbral-lluvia': 'sobre su umbral', 'rio-umbral': 'sobre su umbral', 'quebradas-distritos': 'con aviso de cualquier nivel' };
 
 /** El número que acompaña a un nivel: el del propio lugar en ese nivel. El de otro lugar no: «Piura, 72,5 %» con el embalse
  * de Arequipa sería falso. Un total del país solo si se sabe decir qué cuenta (``CUENTA``): «Piura, 634,8 km» con los
@@ -316,7 +334,7 @@ function porVias(lista) {
   const suyas = [cerradas, limitadas, eventosDe(lista, 'via-demora')].find((l) => l.length);
   if (!suyas) return null;
   const rango = colorPropio(suyas[0]), pais = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && vivo(i));
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: `${rango === 3 ? 'Vías cerradas' : 'Paso restringido'} en ${enumera(suyas.map((i) => i.ambito.nombre))}`,
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto: `${rango === 3 ? 'Vías cerradas' : 'Paso restringido'} en ${enumera(suyas.map((i) => i.ambito.nombre), NOMBRADOS, LUGAR)}`,
     hora: suyas[0].datosHasta, ...(cerradas.length && pais ? { de: pais } : { dichos: suyas }), propio: true };
 }
 
@@ -341,8 +359,8 @@ function porCortes(lista) {
   const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
   const rango = pais ? (imprevistos.length ? Math.max(...imprevistos.map(colorPropio)) : 3) : 0;
-  const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
-  const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
+  const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde, NOMBRADOS, DEPARTAMENTO)}` : 'Cortes imprevistos');
+  const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre), NOMBRADOS, LUGAR)}`;
   if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), cinta: deLargos, hora: largos[0].datosHasta, propio: true };
   return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), cinta: deLargos, hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
@@ -356,7 +374,7 @@ function rojoPropio(id, lista) {
   const pais = lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   if (!pais) return null;
   const donde = conCuenta(lista, familia).map((i) => i.ambito.nombre);
-  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
+  return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde, NOMBRADOS, DEPARTAMENTO)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
 }
 
 /** Sin ninguna nota a la vista: que no hubo, o que se contaron y no llegó cuáles son. */
@@ -369,7 +387,7 @@ function protestas(lista) {
   const suya = todas.find(ligada), ultima = suya || todas[0];
   if (!cuenta) return null;
   if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: sinNotas(cuenta.valor), hora: cuenta.datosHasta, calma: !cuenta.valor };
-  const texto = `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`;
+  const texto = `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${n(cuenta.valor - 1, 'nota', 'notas')} más en 7 días` : ''}`;
   return { chip: 'conteo', palabra: suya ? 'Nuevo' : 'Otro motivo', texto, hora: ultima.datosHasta, dichos: [ultima, cuenta], ocurre: Boolean(suya), calma: !suya };
 }
 
@@ -404,7 +422,7 @@ const ANTES = { tramo: { que: 'vías cerradas', conteo: 'vias', dias: Infinity }
 function deAntes(sueltos, ahora) {
   const cerradas = sueltos.filter((i) => ANTES[i.familia] && i.estado === 'atrasado' && horasDesde(i.datosHasta, ahora) <= ANTES[i.familia].dias * 24).sort((a, b) => b.datosHasta.localeCompare(a.datosHasta));
   if (!cerradas.length) return null;
-  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: ${ANTES[cerradas[0].familia].que} en ${enumera([...new Set(cerradas.map(dondeRige))])}`, hora: sueltos.find((i) => i.familia === ANTES[cerradas[0].familia].conteo)?.datosHasta ?? null, estaba: 3, ocurre: true };
+  return { chip: 'atrasado', palabra: 'Atrasado', texto: `${cerradas[0].motivo}: ${ANTES[cerradas[0].familia].que} en ${enumera(cerradas.map(dondeRige), NOMBRADOS, LUGAR)}`, hora: sueltos.find((i) => i.familia === ANTES[cerradas[0].familia].conteo)?.datosHasta ?? null, estaba: 3, ocurre: true };
 }
 
 /** La fila que dan las fuentes, sin mirar el rojo propio. Es la que cuenta para el titular. */
@@ -507,7 +525,7 @@ function avisosDe(f) {
     grupos.set(clave, { ...o, peores: [...(grupos.get(clave)?.peores || []), i] });
   }
   return [...grupos.values()].map(({ peores, ...o }) => ({ tema: f.id, titulo: f.titulo, ...o,
-    texto: [lugares(peores, f.lista), cifraDe({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masViejo(peores) }));
+    texto: [dondeRigeNivel(peores, f.lista), cifraDe({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masViejo(peores) }));
 }
 
 /** Los cortes imprevistos en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
@@ -562,12 +580,13 @@ const sinRespuesta = (externo, ahora) => {
 
 /** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. ``falta`` son los
  * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
+const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
-  if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
-  if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió o está atrasada una fuente que puede darlos.` };
+  if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
+  if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };
   return { rotulo: 'Sin avisos ni eventos en rojo en los temas del Tablero', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
@@ -738,7 +757,7 @@ const EN_PARTE = / \(\d+ de \d+ provincias\)$/;
 /** «Tumbes y partes de Piura»: en el titular no cabe cuántas provincias son. Los que están enteros van antes, que detrás de «partes
  * de» se leería que no lo están. */
 export function corta(texto) {
-  const resto = / y \d+ más$/.exec(texto)?.[0] || '', nombres = texto.slice(0, texto.length - resto.length).split(/, | y /);
+  const resto = / y \d+ (?:\p{L}+ )?más$/u.exec(texto)?.[0] || '', nombres = texto.slice(0, texto.length - resto.length).split(/, | y /);
   const enteros = nombres.filter((n) => !EN_PARTE.test(n)), partidos = nombres.filter((n) => EN_PARTE.test(n)).map((n) => n.replace(EN_PARTE, ''));
   if (!partidos.length) return texto;
   const grupo = `partes de ${enumera(partidos, partidos.length)}`;
@@ -761,7 +780,7 @@ function dondeEstaPeor(filas) {
   const antes = callado(filas, peor ? rangoDe(peor) : 0);
   const huecos = filas.filter((f) => TITULAR.slice(0, 3).includes(f.id) && !/^r/.test(f.chip));
   if (!peor) return antes || (huecos.length ? 'Faltan datos para decir dónde está peor' : 'Ninguna zona con aviso');
-  const minuscula = `${PALABRA[rangoDe(peor)].toLowerCase()} en ${corta(peor.texto)} por ${peor.titulo.toLowerCase()}`;
+  const minuscula = `${PALABRA[rangoDe(peor)].toLowerCase()} en ${corta(peor.donde || peor.texto)} por ${peor.titulo.toLowerCase()}`;
   if (antes) return `${antes}. Confirmado: ${minuscula}`;
   const nivel = peor.nuevo ? `Nuevo: ${minuscula}` : mayuscula(minuscula); // «nuevo»: ayer esos lugares estaban más bajo
   const mudos = huecos.filter((f) => f.chip !== 'conteo').map((f) => f.titulo.toLowerCase());

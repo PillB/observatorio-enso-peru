@@ -18,3 +18,14 @@
 | R4 | ¿Y si el robot resume los distritos por provincia porque el documento no cabe? Llegan solo las provincias con aviso y «5 de 7 provincias» daría un total falso: esas no se cuentan | La de R5 |
 | R5 | `parte` y `contable`, en `modelo1.js` | «un aviso de quebradas en muchos distritos nombra departamentos…» |
 | R6 | Dos mutaciones, una por condición; las dos hacen fallar la prueba | La misma |
+
+## «¿Qué significa 162 más?» y «¿nivel 4 rojo es que están activas?»
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Las dos preguntas las hizo quien usa el Tablero. La fila decía un color y una cuenta sin su unidad, y nada decía que fuera un aviso | |
+| R2 | El SENAMHI define amarillo, naranja y rojo como «posibilidad de activación de quebradas» de severidad moderada, fuerte y extrema, y «activación» como flujos de agua y movimientos en masa rápidos. [Su página](https://www.senamhi.gob.pe/main.php?dp=amazonas&p=silvia) dice lo mismo que el boletín 074-2023 del INDECI. El nivel 1 no tiene texto en esa página: el Tablero lo muestra como «sin aviso» | |
+| R3 | Solo explicarlo en el detalle: quien mira la pantalla de lejos no lo abre. Elegida: la fila y la cinta dicen «Aviso nivel 4 de posible activación en…» y el detalle trae los cuatro niveles. Un huaico registrado a mano va aparte del aviso | La de R5 |
+| R4 | ¿Y los otros «y N más» de «Afuera»? Lluvia, agua, transporte, combustible, medicinas, protestas, la cinta y la cabecera tenían el mismo defecto: ahora dicen departamentos, estaciones, lugares, notas, temas, instituciones o peligros | Las de cada tema |
+| R5 | `dondeRigeNivel` y `queSon` en `modelo1.js`; `leyenda.js` | «el aviso de quebradas no se lee como un huaico…» |
+| R7 | A cambio, la fila «Quebradas» ocupa hasta cinco renglones en la sala a 1366 × 768 y el titular puede llegar a tres. Con los datos del 28 de diciembre todo entra | Vista con esos datos |
