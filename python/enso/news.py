@@ -64,6 +64,9 @@ class Feed:
     max_bytes: int = MAX_FEED_BYTES
     #: Peligros que cubre una fuente oficial de alertas (para el registro de fuentes).
     covers: tuple[str, ...] = ()
+    #: Textos que hacen relevante una entrada aunque no nombre al Perú: los sismos cuya amenaza ya se mostró
+    #: (``sourcefeed.open_quakes``). El mensaje final del PTWC no repite la lista de costas.
+    follow: tuple[str, ...] = ()
     #: Capa de ArcGIS (``adapter="arcgis"``): el nombre que la capa del URL tiene en el servidor. Una capa vacía no
     #: trae campos, así que «sin avisos vigentes» y «la capa se renumeró o se retiró» se ven iguales: cuando llega
     #: vacía se comprueba el nombre en el listado del servicio (``check_layer``).
@@ -1234,6 +1237,15 @@ def _empty_layer_moved(f: Feed, parsed, fetch, st: dict, listings: Optional[dict
     return moved
 
 
+def _followed(f: Feed, summary: str) -> bool:
+    return any(x in summary for x in f.follow)
+
+
+def _leaves_peru_out(f: Feed, text: str) -> str:
+    """Un mensaje de un sismo que ya amenazó al Perú y que no lo nombra: se publica, y lo dice."""
+    return " El mensaje ya no nombra al Perú." if _followed(f, text) and not PERU_WORD_RE.search(text) else ""
+
+
 def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, str]]:
     """Medio, titular, resumen y motivo de relevancia de una entrada, o None si no es una nota que interese."""
     if oldest and (not e["published"] or e["published"] < oldest):
@@ -1243,10 +1255,10 @@ def _entry_text(f: Feed, e: dict, oldest: str) -> Optional[tuple[str, str, str, 
         return None  # publicaciones en redes sociales, no notas de prensa
     title = _strip_outlet(e["title"], outlet)
     summary = _strip_summary(e["summary"], e["title"], title, outlet)
-    why = relevance(f, title, summary)
+    why = "impacto" if _followed(f, summary) else relevance(f, title, summary)
     if not why:
         return None
-    return outlet, title, summary, why
+    return outlet, title, summary + _leaves_peru_out(f, f"{title} {summary}"), why
 
 
 def _foreign_outlet(f: Feed, e: dict, named_peru: bool) -> bool:
@@ -1306,7 +1318,7 @@ def _entry_item(f: Feed, e: dict, st: dict, seen_at: str, future: str, oldest: s
         return None
     outlet, title, summary, why = text
     joined = f"{title} {summary}"
-    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined)))
+    named_peru = any((f.adapter in PERU_ONLY_ADAPTERS, PERU_WORD_RE.search(joined), _followed(f, summary)))
     if _foreign_outlet(f, e, named_peru):
         return None
     hint = _geo_hint(f, e)

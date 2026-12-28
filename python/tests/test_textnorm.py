@@ -139,8 +139,8 @@ def test_level_number_refuses_what_is_not_a_level(raw):
     ("igp-cenvul-boletines", "Volcán Ubinas", "Alerta volcánica: Naranja", "Alerta naranja"),
     ("senamhi-telegram", "Aviso de color Rojo por lluvias", "", "Rojo"),
     ("senamhi-telegram", "Avisos naranjas en la sierra", "", "Naranja"),
-    ("dhn-tsunamis", "Boletín", "CANCELACION DE ALERTA DE TSUNAMI en el litoral", "Cancelación de la alerta de tsunami"),
-    ("dhn-tsunamis", "Boletín", "Se emite ALERTAS DE TSUNAMIS para la costa", "Alerta de tsunami"),
+    ("dhn-tsunamis", "Boletín: CANCELACION DE ALERTA DE TSUNAMI en el litoral", "", "Cancelación de la alerta de tsunami"),
+    ("dhn-tsunamis", "Boletín", "Se emite ALERTAS DE TSUNAMIS para la costa.", "Alerta de tsunami"),
 ])
 def test_severity_reads_the_variants(feed, title, summary, label):
     sev = SV.severity(feed, title, summary)
@@ -154,7 +154,9 @@ def test_the_dhn_institution_name_is_not_an_alert():
     body = ("La Dirección de Hidrografía y Navegación, organismo responsable del Sistema Nacional de Alerta de Tsunamis, "
             "informa… luego de un análisis a través del Centro Nacional de Alerta de Tsunamis, se comunica que este "
             "evento no genera tsunami en el litoral peruano.")
-    assert SV.severity("dhn-tsunamis", "Sismo de magnitud 6.1", body)["label"] == "No genera tsunami"
+    assert SV.severity("dhn-tsunamis", "Sismo de magnitud 6.1: este evento no genera tsunami en el litoral peruano", body)["label"] == "No genera tsunami"
+    # Sin su estado en el titular no se sabe qué dijo el boletín completo, y tampoco es una alerta.
+    assert SV.severity("dhn-tsunamis", "Sismo de magnitud 6.1", body) is None
 
 
 def test_a_typo_is_read_marked_and_audited():
