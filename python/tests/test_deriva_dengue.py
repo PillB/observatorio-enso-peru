@@ -162,14 +162,16 @@ def test_cuantos_no_empezarian_el_anio_hecho_a_mano():
 
 
 def test_cuantos_lugares_que_faltaban_se_seguirian_diciendo_hecho_a_mano():
-    """Piura traía 100 por semana y en enero trae 90, 90 y 850, mientras el resto del país casi se duplica: con una y con dos semanas parece que falta, y con
-    tres ya no. Su quinta parte no llega a la mitad de lo que tocaba en cuatro semanas, 376 de 378, y con cinco sí. Loreto pasa en la tercera, y en la cuarta
-    otra vez no: ya se olvidó. Lima e Ica traen todo desde la primera. A Tumbes, que tuvo 40 casos y ninguno en las cuatro últimas, no se le espera nada;
-    Tacna, con 39, no se mira. Con la mitad de los casos en todo el país no le falta a nadie más."""
+    """Piura traía 100 por semana y en enero trae 85, 85 y 810, mientras en el departamento del medio casi se duplican: con una y con dos semanas parece que
+    falta, y con tres ya no. Su quinta parte no llega a la mitad de lo que tocaba en cuatro semanas, 358 de 360, y con cinco sí. Loreto pasa en la
+    tercera, y en la cuarta otra vez no: ya se olvidó. Lima e Ica traen todo desde la primera. A Tumbes, que tuvo 40 casos y ninguno en las cuatro
+    últimas, no se le espera nada; Tacna, con 39, no se mira. Si Lima trae la cuarta parte, la del medio baja, y un quinto de Piura o de Ica pasa antes por
+    todo. Con la mitad de los casos en todo el país no le falta a nadie más."""
     semanas = [(2025, s) for s in range(41, 53)] + [(2026, s) for s in range(1, 9)]
-    casos = {"110101": [100] * 12 + [180] * 8, "150101": [1000] * 12 + [2000] * 8, "160101": [100] * 12 + [90, 90, 180] + [0] * 5,
-             "200101": [500] * 8 + [100] * 4 + [90, 90] + [850] * 6, "230101": [39] + [0] * 19, "240101": [40] + [0] * 19}
+    casos = {"110101": [100] * 12 + [180] * 8, "150101": [1000] * 12 + [2000] * 8, "160101": [100] * 12 + [85, 85, 190] + [0] * 5,
+             "200101": [500] * 8 + [100] * 4 + [85, 85] + [810] * 6, "230101": [39] + [0] * 19, "240101": [40] + [0] * 19}
     esperado = {"entero": ["2 de 5", "2 de 5", "0 de 5", "0 de 5"], "a un quinto": ["4 de 5", "4 de 5", "4 de 5", "3 de 5"],
+                "a un quinto, y el mayor a un cuarto": ["4 de 5", "4 de 5", "3 de 5", "1 de 5"],
                 "entero, y llega 0.8": ["2 de 5"], "entero, y llega 0.7": ["2 de 5"], "entero, y llega 0.5": ["2 de 5"]}
     assert d.cruza_el_anio(semanas, casos) == {"departamentos": esperado, "provincias": esperado}
     for corta in (slice(1, None), slice(None, -1)):  # sin doce semanas antes, u ocho después, ese año no se mira
