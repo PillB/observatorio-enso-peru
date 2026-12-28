@@ -23,6 +23,7 @@ import { loadAll, downloadTeamCsv, dl } from './historico.js';
 import { blocks } from './historico-detalle.js';
 import { phaseOf, phaseText } from './alertmap.js';
 import { avisoKey, mergeCopies } from './lib/avisos.js';
+import { remembers } from './ab.js';
 
 export { avisoKey, joinEs, mergeCopies };
 import { zoneLevels, zoneSplit, sinMapaHoy, rankAt } from './lib/zones.js';
@@ -269,7 +270,8 @@ export function savedPlace() {
   const code = storage(PLACE_KEY) || '';
   return CODE_RE.test(code) ? { code, name: storage(PLACE_NAME_KEY) || '' } : null;
 }
-export function rememberPlace(code, name) { storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
+/** Primero olvida el anterior: si no hay espacio para los dos datos, el código nuevo no queda con el nombre del otro lugar. */
+export function rememberPlace(code, name) { forgetPlace(); storage(PLACE_KEY, code); storage(PLACE_NAME_KEY, name); }
 export function forgetPlace() { storage(PLACE_KEY, null); storage(PLACE_NAME_KEY, null); }
 
 /** El primero de la lista con el valor más alto de ``rank`` (sin contar los que no tienen), o null. */
@@ -305,7 +307,7 @@ export function placeSummary(items, code, now) {
 export function placeCard(feed, now = Date.now()) {
   const p = savedPlace();
   if (!p) {
-    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. El último lugar que abra allí aparecerá aquí.</span></p>`;
+    return html`<p class="mine-cta">${raw(ICON.pin)}<span><strong>¿Y en su lugar?</strong> <a href="#/zona">Mi zona</a> reúne los avisos oficiales de hoy, el riesgo esperado por lluvias y la historia de su departamento, provincia o distrito. ${remembers() ? 'El último lugar que abra allí aparecerá aquí.' : 'Este navegador no deja guardarlo: tendrá que elegirlo en cada visita.'}</span></p>`;
   }
   return html`<section class="card mine-card" aria-labelledby="mine-h" data-place="${p.code}">
     <div class="section-head"><h2 id="mine-h">Su lugar${p.name ? `: ${p.name}` : ''}</h2><a href="#/zona?area=${p.code}">Ver Mi zona</a></div>
@@ -333,9 +335,21 @@ function placeLine(feed, code, now) {
   return html`${s.text}${s.hoy ? html` Nivel más alto hoy: ${nivelDe(s.hoy, code, now, false)}.` : ''}${s.luego ? html` ${s.hoy ? 'En' : 'Nivel más alto en'} los próximos días: ${nivelDe(s.luego, code, now, true)}.` : ''}${sinLeer(s.unread)}`;
 }
 
+const inRoute = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k) || '';
+
 function readArea() {
-  const a = new URLSearchParams(location.hash.split('?')[1] || '').get('area') || '';
+  const a = inRoute('area');
   return CODE_RE.test(a) ? a : '';
+}
+
+/** Guarda como «su lugar» el que se abre, y lo nombra. El de ejemplo del tutorial (tour-pasos.js) no se guarda. Que es un
+ * ejemplo lo dice la dirección, que no cambia al volver con «Atrás» o recargar con el tutorial ya cerrado; el que la persona
+ * elija durante el tutorial sí se guarda. */
+export function openPlace(names, area) {
+  const name = placeName(names, area), text = `${name} · ${LEVEL[area.length]}`;
+  if (inRoute('ejemplo')) return `${text}. Es el ejemplo del tutorial: no se guarda como su lugar.`;
+  rememberPlace(area, name);
+  return text;
 }
 
 /** Avisos que tocan el lugar, separados con las mismas reglas de vigencia que el mapa de alertas (``phaseOf``):
@@ -633,11 +647,9 @@ export const zonaView = {
         }
         return;
       }
-      // El tutorial muestra un lugar de ejemplo: ese no pasa a ser «su lugar».
-      if (!document.documentElement.classList.contains('tour-on')) rememberPlace(area, placeName(names, area));
       q.value = byCode.get(area);
       syncPick(area);
-      msg.textContent = `${placeName(names, area)} · ${LEVEL[area.length]}`;
+      msg.textContent = openPlace(names, area);
       root.innerHTML = String(report(D, feed, area, Date.now(), K, S, icenNow));
       $('#zn-csv', root)?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
