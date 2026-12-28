@@ -1185,6 +1185,30 @@ def test_memory_area_figures_count_in_their_area_not_in_the_district(site, brows
         ctx.close()
 
 
+@pytest.mark.parametrize("area, has, says", [
+    # Quiquijana, julio de 2025: 110 hectáreas de toda la provincia de Quispicanchi.
+    ("081212", "cobertura natural 110", "Cifras de daños de un área mayor: Quispicanchi (Cusco)"),
+    # Andabamba, 1974: los fallecidos sí son del distrito; las demás cifras, de todo Huancavelica.
+    ("090202", "300 fallecidos", "Las demás cifras de daños son de un área mayor: Huancavelica"),
+    # Celendín, octubre de 2026: la corrección está después de donde la ficha corta la descripción.
+    ("060301", "KmVias 350 → 0.35", "El observatorio lee 350 metros; el INDECI no lo ha confirmado"),
+    # Carapo, 1997: la ficha declara miles de víctimas que ninguna otra fuente cuenta, y no están en los totales.
+    ("050302", "141 fallecidos y 2 342 desaparecidos", "Se buscó con cinco cruces y ninguno la confirma")])
+def test_memory_record_says_what_its_figures_are(site, browser, area, has, says):
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 360, "height": 800}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        pg.goto(f"{base}#/memoria?nivel=distrito&area={area}")
+        expect(pg.locator(".hz-ev").first).to_be_visible()
+        record = pg.locator(".hz-ev", has_text=has)
+        while not record.count():  # la lista empieza por las fichas con más víctimas; al final ya no hay botón y falla
+            pg.locator("#hz-more").click(timeout=5000)
+        expect(record).to_contain_text(says)
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("w", [320, 1366])
 def test_news_detail_views_show_alerts_by_basin_and_district_with_their_history(site, browser, w):
     """Mapa de Noticias, vistas de detalle: avisos por cuenca y distritos en aviso con su memoria de desastres. Se

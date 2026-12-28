@@ -168,7 +168,7 @@ def test_the_next_address_is_tried_when_the_first_does_not_answer(outside, monke
 def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside, monkeypatch, address, own, reached):
     """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma si comparten los primeros 48 bits, aunque
     estén en otra de sus redes. La suya, escrita dentro de una IPv6, también es la suya. Un vecino en una IPv4 de internet no se
-    reconoce (T108)."""
+    reconoce (T167)."""
     asked, known = outside
     known.update(dict.fromkeys((address, "190.40.1.2", "190.40.1.3"), own))
     _resolve(monkeypatch, address)
