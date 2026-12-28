@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - 'python/enso/tormentas/**'
+      - 'python/enso/radar/**'
       - 'python/enso/tablero/pro_red.py'
       - 'python/enso/tablero/ext_envio.py'
       - 'python/tools/tormentas_*.py'

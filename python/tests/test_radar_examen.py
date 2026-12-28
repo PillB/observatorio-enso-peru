@@ -6,9 +6,9 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
-import numpy as np
 import pytest
 
+np = pytest.importorskip("numpy", reason="necesita requirements-tormentas.txt")
 pytest.importorskip("cv2", reason="necesita requirements-tormentas.txt")
 
 from enso.radar import pronostico as pr, rejilla as rj  # noqa: E402

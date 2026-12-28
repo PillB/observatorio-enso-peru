@@ -29,7 +29,7 @@ BUENA = """export function montar(caja, { resto }) {
   caja.innerHTML = `<h2>Tema: ${resto || 'todos'}</h2><label>Buscar <input id="q"></label><p>Dato de ejemplo con su fuente.</p>`;
 }"""
 #: Lo que una subpestaña pública puede pedir a la API: quién es, y los documentos que se leen sin cuenta.
-SIN_CUENTA = {"me", "tormentas"}
+SIN_CUENTA = {"me", "tormentas", "radar"}
 MODULOS = {
     "buena": BUENA,
     "lenta": "await new Promise((ok) => setTimeout(ok, 40000)); " + BUENA,

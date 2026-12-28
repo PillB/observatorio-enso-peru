@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
+np = pytest.importorskip("numpy", reason="necesita requirements-tormentas.txt")
 pytest.importorskip("cv2", reason="necesita requirements-tormentas.txt")
 
 from enso.radar import rejilla as rj  # noqa: E402
