@@ -158,7 +158,8 @@ def test_la_pagina_sin_cambios_dice_lo_de_siempre():
 #: Lo que un oficial de turno podría agregar. Ninguna está en la copia de la página: las escribieron las revisiones.
 FRASES = ["Tacna y Moquegua siguen en ALERTA DE TSUNAMI. ", "Continúa vigente en Tacna y Moquegua. ", "Se mantiene la alerta para Tacna. ",
           "Solo para el litoral norte. ", "La primera ola llegará a las 05:10. ", "El PTWC emitió alerta de tsunami para Rusia y Japón. ",
-          "Salvo para Tacna, ", "No se requiere evacuar. ", "La alarma continúa en el sur. "]
+          "Salvo para Tacna, ", "No se requiere evacuar. ", "La alarma continúa en el sur. ", "Alerta de tsunami: No. ",
+          "Se emitió ALERTA DE TSUNAMI para el litoral peruano. ", "Alarma de tsunami: se espera una inundación. "]
 
 
 @pytest.mark.parametrize("donde", ["datos", "antes", "despues", "pdf"])
@@ -212,7 +213,8 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
         # El 31-2025-5 real, con una frase larga delante: su alerta quedaba después de los 600 caracteres.
         ("Debido a la última actualización, " + "y al pronóstico de olas de 1 a 3 metros recibido del PTWC, " * 12 + "; " + real, {"6": ALERTA}),
         (real + " Población costera deberá EVACUAR hasta la cancelación de ALERTA de tsunamis.", {"6": ALERTA}),
-        ("La réplica de magnitud 6.2 no genera tsunami. " + real, {"6": ALERTA}),
+        # No se sabe si habla de una réplica o de este sismo: la alerta que había sigue, y esta no se da por leída.
+        ("La réplica de magnitud 6.2 no genera tsunami. " + real, {"5": ALERTA, "6": NO_LEIDO}),
         ("Este evento genera ALERTA DE TSUNAMI en el litoral peruano, a fin de que la población costera evacúe.", {"6": ALERTA}),
         ("La ALERTA DE TSUNAMI para el litoral peruano se mantiene vigente.", {"6": ALERTA}),
         ("La ALERTA DE TSUNAMI se mantiene en Rusia y Japón.", {"5": ALERTA, "6": NO_LEIDO}),
@@ -230,6 +232,16 @@ def test_un_boletin_fuera_del_formulario_puede_dar_una_alerta_y_nunca_terminarla
         ("Se emite ALERTA DE TSUNAMI en el litoral peruano, por lo que la población costera debe evacuar.", {"6": ALERTA}),
         ("Se emite ALERTA DE TSUNAMI en el litoral norte, centro y sur.", {"6": ALERTA}),
         ("Se emite ALARMA DE TSUNAMI en el litoral sur. Se emite ALERTA DE TSUNAMI en el litoral norte.", {"6": "Alarma de tsunami"}),
+        # Una alerta que terminó, un rótulo y una definición no dan una: el sitio la ponía en rojo sin que nadie la diera.
+        ("Se emitió ALERTA DE TSUNAMI para el litoral peruano. Finalizada la evaluación, se cancela la ALERTA DE TSUNAMI.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se emitió ALERTA DE TSUNAMI para el litoral peruano.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Alerta de tsunami: Finalizada.", {"5": ALERTA, "6": NO_LEIDO}), ("Alerta de tsunami: No.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Alerta de tsunami: se espera una inundación. Alarma de tsunami: se espera una inundación en minutos.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se emite ALERTA DE TSUNAMI en el litoral peruano. Este evento no genera tsunami.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se emite ALERTA DE TSUNAMI en el litoral peruano. El estado anterior queda sin efecto.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se continúa en ALERTA DE TSUNAMI. El peligro ya terminó.", {"5": ALERTA, "6": NO_LEIDO}),
+        ("Se continúa en ALERTA DE TSUNAMI. Ya no es necesario evacuar.", {"5": ALERTA, "6": NO_LEIDO}),
+        (real + " Población costera deberá EVACUAR hasta la cancelación de ALERTA de tsunamis, dada a las 18:00.", {"5": ALERTA, "6": NO_LEIDO}),
         ("Se intensifica la vigilancia del evento.", {"5": ALERTA, "6": "en-evaluacion"}),
         # Habla de una alerta que no se entiende: «en evaluación» diría que todavía no la hay.
         ("Se intensifica la vigilancia del evento y la alerta en los puertos.", {"5": ALERTA, "6": NO_LEIDO}),
@@ -570,6 +582,20 @@ def test_la_lista_atom_del_ptwc_solo_trae_una_nota(nota, rango):
     assert (SV.severity("ptwc-mensajes", "NEAR THE COAST OF PERU", resumen) or {}).get("rank") == rango
 
 
+@pytest.mark.parametrize("cambio", [
+    ("EVALUATION\n----------", "TSUNAMI EVALUATION\n------------------"), ("EVALUATION\n----------", "ANALYSIS\n--------"), ("EVALUATION\n----------", ""),
+    ("RECOMMENDED ACTIONS\n-------------------", "REGIONAL THREAT\n---------------\n\n  * SEE THE MAP.\n\n\nRECOMMENDED ACTIONS\n-------------------"),
+])
+def test_un_final_del_ptwc_con_otras_secciones_no_termina_nada(cambio):
+    """Sintético: el final real de Panamá con otro título de sección, o una de más. Sin la evaluación, salía «Fin de la amenaza»."""
+    assert MENSAJE.count(cambio[0]) == 1 and (_nivel(MENSAJE), _nivel(MENSAJE.replace(*cambio))) == (FIN, NO_LEIDO)
+    olas = "HAZARDOUS TSUNAMI WAVES ARE STILL POSSIBLE FOR COASTS OF PERU."
+    otra = MENSAJE.replace(*cambio).replace("TSUNAMI THREAT FORECAST...", f"  * {olas}\n\n\nTSUNAMI THREAT FORECAST...", 1)
+    assert _nivel(otra) == AMENAZA_DICE
+    segundo = [t for t in REALES if _sismo_de(t) == "1756 UTC OCT 9 2026"][1]
+    assert cambio[0] in segundo and (_nivel(segundo), _nivel(segundo.replace(*cambio))) == (LEVES, AMENAZA_DICE)
+
+
 def test_de_dos_frases_del_fin_del_ptwc_vale_la_mas_prudente():
     varias = "THE TSUNAMI THREAT HAS NOW LARGELY PASSED. HAZARDOUS TSUNAMI WAVES ARE NO LONGER EXPECTED. NO TSUNAMI THREAT."
     assert (_pronostico(varias), _pronostico(varias.split(". ", 1)[1])) == (CASI, FIN)
@@ -593,6 +619,14 @@ def test_la_cancelacion_que_no_cabe_en_la_lista_termina_la_alerta():
     got = sourcefeed.alerts(_boletines("31-2025", 6) + _reportes(sourcefeed.ALERTS_MAX + 5), SISMO + timedelta(hours=6))
     assert not [a["url"] for a in got if a["url"].endswith("#31-2025-6")], "la lista no está llena: la prueba no mide nada"
     assert [a["url"] for a in got if a["phaseAtPublication"] == "en-curso"] == []
+
+
+def test_un_boletin_numerado_sin_guion_no_deja_sin_leer_a_los_demas():
+    """Sintético: «N° 33». Un solo título así detenía la lectura de los 213, y el sitio seguía con los de la edición anterior."""
+    pagina = PAGINA.read_text(encoding="utf-8")
+    todos, leidos = ({i["link"].split("#")[1]: i["title"] for i in H.parse_dhn(p.encode()).items} for p in (pagina, pagina.replace("31-2025-6", "33")))
+    assert todos.pop("31-2025-6") and leidos.pop("33")
+    assert leidos == todos and len(todos) == 212
 
 
 def test_un_boletin_sin_fecha_lleva_la_de_su_sismo():

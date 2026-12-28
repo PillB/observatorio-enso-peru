@@ -8,8 +8,9 @@ PTWC emitió alerta de tsunami para Rusia y Japón»). La regla no tiene excepci
   212 de los 213 boletines de la copia de su página (sin los simulacros) son ese formulario, palabra por palabra: cambian el lugar,
   las cifras, quién dio la información y el estado. Una frase de más, donde sea, y ya no lo es. Del PTWC, solo si el mensaje llegó
   entero y se conoce cada oración de su evaluación y de su pronóstico.
-- **Da una alerta** un formulario con ese estado, o una oración entera de la forma «se continúa en ALERTA DE TSUNAMI», dicha por la
-  DHN y para la costa del Perú (el 31-2025-5 es el único boletín escrito fuera del formulario).
+- **Da una alerta** un formulario con ese estado, o una oración entera de la forma «se continúa en ALERTA DE TSUNAMI», con su verbo,
+  dicha por la DHN y para la costa del Perú, si se conoce también toda otra oración que hable de una alerta o de que algo terminó
+  (el 31-2025-5 es el único boletín escrito fuera del formulario). Inventar una alerta es tan grave como apagarla.
 - **Lo demás no se leyó.** El sitio lo dice, manda al boletín, y la alerta anterior sigue hasta otro boletín o hasta que vence su plazo.
 
 ``hazardparse`` lo decide con el texto completo y lo deja escrito en el titular (la DHN) o en el resumen (el PTWC), que es lo que se
@@ -55,14 +56,20 @@ _DHN_FORMA_RE = re.compile(
 #: Quién habla en una oración escrita fuera del formulario: la DHN, o nadie («Se continúa en ALERTA DE TSUNAMI»).
 _QUIEN = (r"(?:(?:finalizada la evaluacion|por lo tanto|en consecuencia),? )?(?:esta direccion(?: tecnica)?,? |la (?:dhn|direccion de hidrografia y navegacion),? )?"
           r"(?:luego del? (?:un )?analisis y evaluacion(?: correspondiente)?,? )?(?:(?:se )?(?:comunica|informa|concluye)(?: a la poblacion)?,? que )?")
-_DA = r"(?:(?:este (?:evento|sismo)|se|ha) )*(?:genera|genero|emite|emitio|emitido|declara|declaro|declarado|activa|activo|activado|mantiene|reitera|confirma|continua|sigue)(?: en)? "
+#: En presente: «se emitió» y «generó» cuentan lo que pasó, no lo que rige.
+_DA = (r"(?:(?:este (?:evento|sismo)|se) )*(?:ha (?:emitido|declarado|activado)|genera|emite|declara|activa|mantiene|reitera|confirma|continua|sigue)(?: en)? ")
 #: Para dónde, con palabras de la costa del Perú y ninguna otra: «en el litoral de Chile» no es de aquí.
 _PARA = (r"(?:,? (?:en|para|de|del|el|la|los|las|todo|toda|y|litori?al|costa|region|regiones|departamento|departamentos|peru|peruan[oa]|nacional|pais|norte|centro|sur"
          r"|tumbes|piura|lambayeque|libertad|ancash|lima|callao|ica|arequipa|moquegua|tacna))*")
 #: Lo que puede seguir. No «por», «debido a» ni «ante»: traen al que la da y para quién («por el PTWC para Rusia y Japón»).
 _Y_SIGUE = r"(?:,? (?:hasta|a fin de|por lo que|se recomienda|se dispone|principalmente|especialmente) .*)?"
-_DA_ALERTA_RE = re.compile(rf"{_QUIEN}(?:{_DA}(?:la |una )?|en )?{_CUAL}(?P<para>{_PARA}){_Y_SIGUE}")
-_SIGUE_ALERTA_RE = re.compile(rf"{_QUIEN}la {_CUAL}(?P<para>{_PARA} (?:se mantiene|continua|sigue)(?: vigente| activa)?{_PARA}){_Y_SIGUE}")
+_DA_ALERTA_RE = re.compile(rf"{_QUIEN}(?:(?P<verbo>{_DA})(?:la |una )?|en )?{_CUAL}(?P<para>{_PARA}){_Y_SIGUE}")
+_SIGUE_ALERTA_RE = re.compile(rf"{_QUIEN}la {_CUAL}(?P<para>{_PARA} (?P<verbo>se mantiene|continua|sigue)(?: vigente| activa)?{_PARA}){_Y_SIGUE}")
+#: Las que cambian lo que se cree de una alerta, si no se entienden: la nombran, o dicen que algo no hay o terminó.
+_TOCA_RE = re.compile(r"\b(?:alertas?|alarmas?|sin efecto|ya no|no (?:se )?(?:gener|exist|hay|represent)\w*"
+                      r"|(?:cancel|levant|descart|desactiv|termin|finaliz|culmin|conclu)\w*)\b")
+#: Del 31-2025-5: qué hacer, no si la hay.
+_CONSEJO_RE = re.compile(r"(?:la )?poblacion costera debera evacuar\b.*\bhasta la cancelacion de (?:la )?alertas? de tsunamis?")
 #: Solo unos tramos del litoral, y nada más. «Costa peruana», «litoral nacional», los tres tramos o un departamento de más: es toda la costa.
 _TRAMOS_RE = re.compile(r"(?: (?:se mantiene|continua|sigue)(?: vigente| activa)?)?(?: (?:en|para))? el litoral "
                         r"(?P<tramos>(?:norte|centro|sur)(?: y (?:norte|centro|sur))*)(?: del (?:pais|peru)| peruano)?"
@@ -75,7 +82,7 @@ _VIGILA_RE = re.compile(r"\bintensific\w* (?:la )?vigilancia\b")
 _ORACION_RE = re.compile(r"[.;:]")
 
 #: Lo que el titular dice cuando el boletín no es el formulario.
-DHN_LIBRE = {"alerta": "Alerta de tsunami", "alarma": "Alarma de tsunami", "evalua": "Se intensifica vigilancia",
+DHN_LIBRE = {"alerta": "Alerta de tsunami en el litoral", "alarma": "Alarma de tsunami en el litoral", "evalua": "Se intensifica vigilancia",
              "no-leido": "Estado sin leer, vea el boletín"}
 
 
@@ -90,27 +97,34 @@ def _partes(texto: str) -> list[str]:
 
 
 def _dadas(oraciones: list[str]) -> list[re.Match]:
-    """Las oraciones que dan una alerta."""
-    return [m for o in oraciones for m in [_DA_ALERTA_RE.fullmatch(o) or _SIGUE_ALERTA_RE.fullmatch(o)] if m]
+    """Las oraciones que dan una alerta, con su verbo: «Alerta de tsunami: finalizada» se parte en dos y la primera no la da."""
+    return [m for o in oraciones for m in [_DA_ALERTA_RE.fullmatch(o) or _SIGUE_ALERTA_RE.fullmatch(o)] if m and m["verbo"]]
 
 
 def dhn_tramos(texto: str) -> set[str]:
     """Los tramos del litoral (``norte``, ``centro``, ``sur``) para los que un boletín plegado da la alerta. Vacío: toda la costa,
     porque alguna de sus alertas no nombra solo tramos. «Principalmente el litoral sur» no la acorta, ni otra oración."""
     forma = _DHN_FORMA_RE.fullmatch(texto)
-    dadas = forma and _dadas([forma["estado"]]) or _dadas(_partes(texto))
+    del_formulario = forma and _DA_ALERTA_RE.fullmatch(forma["estado"])
+    dadas = [del_formulario] if del_formulario else _dadas(_partes(texto))
     tramos = [_TRAMOS_RE.fullmatch(m["para"]) for m in dadas]
     return {t for m in tramos for t in re.findall(r"norte|centro|sur", m["tramos"])} if all(tramos) else set()
+
+
+def _sin_entender(oraciones: list[str]) -> bool:
+    """Si alguna toca lo que se cree de una alerta y no se sabe qué dice: ni la da, ni es el consejo de evacuar."""
+    return any(_TOCA_RE.search(o) and not _dadas([o]) and not _CONSEJO_RE.fullmatch(o) for o in oraciones)
 
 
 def _libre(texto: str) -> str:
     """Un boletín fuera del formulario puede dar una alerta; nunca terminarla."""
     oraciones = _partes(texto)
     dadas = {m["cual"] for m in _dadas(oraciones)}
+    if _sin_entender(oraciones):
+        return "no-leido"
     if dadas:
-        # Dice también que se canceló, o que no la hay: no se sabe cuál de las dos vale.
-        return "no-leido" if {"cancelacion", "info"} & set(map(_estado, oraciones)) else max(dadas, key=("alerta", "alarma").index)
-    return "evalua" if _VIGILA_RE.search(texto) and not any(map(_NOMBRA_RE.search, oraciones)) else "no-leido"
+        return max(dadas, key=("alerta", "alarma").index)
+    return "evalua" if _VIGILA_RE.search(texto) else "no-leido"
 
 
 def dhn_boletin(texto: str) -> str:
@@ -173,7 +187,7 @@ _PTWC_FIN = ("mostly", "over", "none")
 #: Olas por llegar. «ARE FORECAST TO BE LESS THAN 0.3 METERS» no es una amenaza.
 _PTWC_AMENAZA_RE = re.compile(r"TSUNAMI WAVES\b.*\bARE (?:STILL )?(?:POSSIBLE|EXPECTED|FORECAST(?! TO BE LESS))\b|\bA (?:NEW )?TSUNAMI THREAT (?:STILL )?(?:EXISTS|CONTINUES|REMAINS)\b", re.S)
 #: Lo que dice un mensaje que sí da una amenaza, para saber si es para el Perú: da olas por costas, y las de menos de 0,3 m no son
-#: una amenaza («- NO TSUNAMI THREAT -», 8-9-2017).
+#: una amenaza («- NO TSUNAMI THREAT -», 8-9-2017; IOC Technical Series 105, guía del PTWC, marzo de 2013, páginas 11 y 13).
 _PTWC_PARTES = {
     "olas": re.compile(r"(?:TSUNAMI WAVES REACHING (?:MORE THAN )?[\d.]+(?: TO [\d.]+)? METERS ABOVE THE TIDE LEVEL ARE POSSIBLE (?:ALONG|FOR)"
                        r"|HAZARDOUS TSUNAMI WAVES" + _PTWC_DE + r" ARE POSSIBLE(?: WITHIN (?:\d+ KM OF THE EPICENTER|THE NEXT THREE HOURS))? ALONG)"
@@ -207,18 +221,19 @@ def _frases_ptwc(oraciones: list[str]) -> set[Optional[str]]:
 
 def _amenaza_o_leve(oraciones: list[str]) -> str:
     """De un mensaje que da una amenaza: ``low`` si se conoce cada oración y el Perú está solo entre las costas con olas de menos de
-    0,3 m; si no, ``threat``. De los 80 mensajes reales con el Perú en su pronóstico, 32 lo traen solo ahí, y el sitio los ponía en
+    0,3 m; si no, ``threat``. De los 80 mensajes reales con el Perú en su pronóstico, 32 lo traen solo ahí, y el sitio ponía 31 en
     rojo. Que no lo nombre no dice nada: el mismo mensaje avisa que para las demás costas aún no calculó."""
     partes = [next(((c, m) for c, forma in _PTWC_PARTES.items() if (m := forma.fullmatch(o))), (None, None)) for o in oraciones]
     con_peru = {c for c, m in partes if c in ("olas", "leves") and re.search(r"\bPERU\b", m["costas"])}
     return "low" if con_peru == {"leves"} and all(c for c, _ in partes) else "threat"
 
 
-def ptwc_mensaje(titular: str, evaluacion: str, pronostico: str) -> Optional[str]:
+def ptwc_mensaje(titular: str, evaluacion: str, pronostico: str, entero: str = "") -> Optional[str]:
     """Lo que dice un mensaje del PTWC: ``over`` o ``mostly`` (la amenaza pasó, o casi), ``none`` (no la hay), ``threat``, ``low``
-    (para el Perú, solo olas leves), o ``None`` si no se sabe. ``titular`` es el suyo («PTWC FINAL TSUNAMI THREAT MESSAGE»)."""
+    (para el Perú, solo olas leves), o ``None`` si no se sabe. ``titular`` es el suyo («PTWC FINAL TSUNAMI THREAT MESSAGE»).
+    ``entero``: el mensaje, donde una amenaza cuenta en cualquier sección. Ninguno de los 91 finales reales trae una."""
     dice, evalua = _oraciones_ptwc(pronostico), _oraciones_ptwc(evaluacion)
-    if titular.upper().strip(" .") == "PTWC TSUNAMI THREAT MESSAGE" or any(map(_PTWC_AMENAZA_RE.search, dice + evalua)):
+    if titular.upper().strip(" .") == "PTWC TSUNAMI THREAT MESSAGE" or any(map(_PTWC_AMENAZA_RE.search, dice + evalua + _oraciones_ptwc(entero))):
         return _amenaza_o_leve(dice + evalua)
     leidas = _frases_ptwc(dice) | _frases_ptwc(evalua)
     if None in leidas or not _frases_ptwc(dice) & set(_PTWC_FIN):

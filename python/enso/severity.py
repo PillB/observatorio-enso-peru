@@ -543,7 +543,8 @@ _TSUNAMI_NOTES = {"Alerta de tsunami": "La DHN la da para el litoral, no para to
                   "Alarma de tsunami": "La DHN la da para el litoral, no para todo el departamento.",
                   "Fin de la amenaza de tsunami": "Para el Perú decide la DHN, y su boletín manda.",
                   "La amenaza de tsunami pasó en su mayor parte": "Para el Perú decide la DHN, y su boletín manda.",
-                  "Para el Perú, olas de menos de 0,3 m": "El PTWC llama amenaza a las olas de 0,3 m o más. Para el Perú decide la DHN, y su boletín manda."}
+                  "Para el Perú, olas de menos de 0,3 m": "El PTWC llama amenaza a las olas de 0,3 m o más (guía de sus mensajes, 2013). Es un pronóstico y "
+                                                          "puede cambiar en su mensaje siguiente. Para el Perú decide la DHN, y su boletín manda."}
 
 
 def _tsunami_note(sev: Optional[dict]) -> dict:
