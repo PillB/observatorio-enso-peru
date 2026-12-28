@@ -9,6 +9,7 @@ const { deAyer } = await import(new URL('ayer.js', JS));
 const { agencias, enSuZona, peligros } = await import(new URL('modelo3.js', JS));
 const { adentro, afuera, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
 const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { contrastar } = await import(new URL('contraste.js', JS));
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
@@ -745,4 +746,45 @@ test('zonas: una agencia sin dato no cuenta como capacidad perdida', () => {
   };
   assert.deepEqual(orden(['abierta'], ['abierta', 'cerrada']), ['24', '20'], 'a igual lluvia, primero donde se sabe que una cerró');
   assert.deepEqual(orden(['cerrada'], ['abierta', 'cerrada', 'cerrada']), ['24', '20'], 'dos cerradas de tres van antes que una cerrada y dos sin dato');
+});
+
+// --- Lo de afuera de verdad con lo interno de ejemplo ---------------------------------------------------------------
+
+/** Los tres documentos con lo de los robots de verdad y lo interno inventado, como está el sitio. */
+const mixtos = () => { const d = copia(); d.externo.demo = false; d.prospectiva.demo = false; return d; };
+const todoReal = () => { const d = mixtos(); d.interno.demo = false; return d; };
+
+test('un hecho inventado no entra entre los avisos de verdad, ni llena el hueco si no hay ninguno', () => {
+  const hecho = DOCS.interno.registros.find((r) => r.tipo === 'registro_externo');
+  const esta = (docs) => afuera(docs, AHORA).some((f) => f.lista.some((i) => i.id === hecho.id));
+  assert.deepEqual([mixtos(), { ...mixtos(), externo: null }, copia(), todoReal()].map(esta), [false, false, true, true]);
+});
+
+test('las agencias inventadas no ordenan los avisos ni las zonas, y su configuración no resalta lluvia', () => {
+  const orden = (d) => {
+    const provincia = (codigo) => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${codigo}`, ambito: { nivel: 'provincia', codigo, nombre: codigo } });
+    d.externo.indicadores = [provincia('0401'), provincia('2001')]; // Piura (20) tiene agencias de ejemplo; Arequipa (04), no
+    return afuera(d, AHORA).find((f) => f.id === 'lluvia').lista.map((i) => i.ambito.codigo);
+  };
+  assert.deepEqual([orden(mixtos()), orden(todoReal())], [['0401', '2001'], ['2001', '0401']]);
+
+  const perdidas = (d) => zonas(d, AHORA).reduce((n, z) => n + z.perdida, 0);
+  assert.equal(perdidas(mixtos()), 0);
+  assert.ok(perdidas(todoReal()) > 0);
+
+  const resaltadas = (d) => {
+    d.interno.configuracion.reglas['P.accion'] = 0.0001;
+    return lluvia(d, AHORA).flatMap((z) => z.dias).filter((c) => c?.actua).length;
+  };
+  assert.ok(resaltadas(todoReal()) > resaltadas(mixtos()));
+});
+
+test('el titular cuenta lo que no cuadra entre dos datos de verdad, y no lo de agencias inventadas', () => {
+  const dice = (d) => titular(afuera(d, AHORA), contrastar(d, AHORA));
+  assert.doesNotMatch(dice(mixtos()), /cuadra|compar/);
+  assert.match(dice(todoReal()), /cuadra/);
+  const d = mixtos(), aviso = d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
+  assert.ok(contrastar(d, AHORA).noCuadran > 1, 'hay otras, con agencias inventadas');
+  assert.match(dice(d), /; un dato no cuadra$/);
 });

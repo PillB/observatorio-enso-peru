@@ -3,6 +3,7 @@ import { $, html } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
+import { internoQueCuenta } from './afuera.js';
 import { deAyer } from './ayer.js';
 import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
@@ -69,7 +70,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(docs.interno, t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }

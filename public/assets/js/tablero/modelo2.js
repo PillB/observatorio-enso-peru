@@ -1,7 +1,7 @@
 // Pantalla 2, «Lo que viene»: probabilidad por zona, exposición, capacidad de hoy, recuperación, medidas y señales.
 // Funciones puras, sin HTML. Los días se cuentan desde hoy en Lima, no desde que se armó el documento.
 import { fmtNumber } from '../lib/format.js';
-import { indicadores } from './afuera.js';
+import { indicadores, internoQueCuenta } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
 import { cifra, enumera, nombreDe, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
@@ -43,8 +43,8 @@ function celda(x, accion) {
 }
 
 /** La tabla de lluvia: una fila por zona, de la más a la menos probable en los próximos siete días. */
-export function lluvia({ prospectiva, interno }, ahora) {
-  const accion = interno?.configuracion.reglas['P.accion'] ?? 0.2;
+export function lluvia(docs, ahora) {
+  const { prospectiva } = docs, accion = internoQueCuenta(docs)?.configuracion.reglas['P.accion'] ?? 0.2;
   const zonas = new Map();
   for (const x of pronosticos(prospectiva, ahora).filter((q) => q.peligro === 'lluvia')) {
     const z = zonas.get(x.ambito.codigo) || { codigo: x.ambito.codigo, nombre: x.ambito.nombre, dias: Array(8).fill(null), lejos: [] };
@@ -137,7 +137,7 @@ export function zonas(docs, ahora) {
   for (const [codigo, z] of tabla) if (!nombres.has(codigo)) nombres.set(codigo, z.codigo.length > 2 ? `Zona de ${z.nombre}` : z.nombre);
   return [...nombres].map(([codigo, nombre]) => {
     const viene = queViene(codigo, tabla.get(codigo), oficiales, ahora), cap = capacidad(codigo, docs.interno, ahora);
-    return { codigo, nombre, viene: viene.texto, p: viene.p, rango: viene.rango, expuesto: expuesto(codigo, docs.prospectiva, ahora), capacidad: cap.texto, perdida: cap.perdida, recuperar: recuperacion(codigo, docs.interno) };
+    return { codigo, nombre, viene: viene.texto, p: viene.p, rango: viene.rango, expuesto: expuesto(codigo, docs.prospectiva, ahora), capacidad: cap.texto, perdida: internoQueCuenta(docs) ? cap.perdida : 0, recuperar: recuperacion(codigo, docs.interno) };
   }).sort((a, b) => urgencia(b) - urgencia(a) || b.perdida - a.perdida || b.p - a.p || a.nombre.localeCompare(b.nombre, 'es'));
 }
 

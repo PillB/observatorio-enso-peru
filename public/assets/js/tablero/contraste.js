@@ -1,6 +1,6 @@
 // Motor de contraste: arma los casos de las ocho reglas (reglas.js) a partir de los documentos externo e interno, los
 // ordena por lo que más pesa y agrupa los repetidos. Corre en el navegador: los datos internos no salen de la sesión.
-import { afueraDe, indicadores, rangoPara } from './afuera.js';
+import { afueraDe, indicadores, rangoPara, soloInternoDeEjemplo } from './afuera.js';
 import { esSuprimido, evaluar } from './reglas.js';
 import { hace, horasDesde } from './tiempo.js';
 
@@ -223,9 +223,13 @@ export function agrupar(ordenadas) {
   return salida;
 }
 
+/** Reglas que comparan dos datos de afuera: valen aunque lo interno sea de ejemplo. */
+const DE_AFUERA = ['R8'];
+
 /**
  * El contraste completo a la hora ``ahora``.
- * → { lineas: lo que no cuadra o falta, ya agrupado; cuadran, noCuadran, faltan: cuántas comparaciones }
+ * → { lineas: lo que no cuadra o falta, ya agrupado; cuadran, noCuadran, faltan: cuántas comparaciones;
+ *     inventado: las agencias son de ejemplo y lo de afuera no; noCuadranAfuera: cuántas no cuadran sin contar agencias }
  */
 export function contrastar(docs, ahora, { estaciones = {} } = {}) {
   const { interno } = docs;
@@ -246,5 +250,6 @@ export function contrastar(docs, ahora, { estaciones = {} } = {}) {
   return {
     lineas: agrupar(todas.filter((x) => x.resultado !== 'cuadra')),
     cuadran: cuantas('cuadra'), noCuadran: cuantas('no_cuadra'), faltan: cuantas('falta_dato'), sinInterno: false,
+    inventado: soloInternoDeEjemplo(docs), noCuadranAfuera: todas.filter((x) => x.resultado === 'no_cuadra' && DE_AFUERA.includes(x.regla)).length,
   };
 }

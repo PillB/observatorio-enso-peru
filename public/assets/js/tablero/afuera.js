@@ -35,9 +35,6 @@ function delRobot(i, fuentes, ahora) {
   };
 }
 
-/** Un hecho escrito como ejemplo entre avisos de verdad: lo dice en su nombre y no da color, que lo de afuera es real. */
-const deEjemplo = (r) => ({ ...r, rango: null, hecho: /\(ejemplo\)/i.test(r.hecho) ? r.hecho : `${r.hecho} (ejemplo)` });
-
 /** Un hecho registrado a mano (``registro_externo``) con la misma forma que un indicador del robot. */
 function aMano(r, ahora) {
   const vivo = ms(r.vigenteHasta) >= ahora;
@@ -49,11 +46,18 @@ function aMano(r, ahora) {
   };
 }
 
+/** ¿Lo interno es inventado y lo de afuera no? Sin nada de afuera, también: un hecho inventado no llena ese hueco. */
+export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.demo && !externo?.demo);
+
+/** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
+export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
+
 /** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. */
-export function indicadores({ externo, interno }, ahora) {
+export function indicadores(docs, ahora) {
+  const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
-  const manuales = (interno?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(interno.demo && !externo?.demo ? deEjemplo(r) : r, ahora))];
+  const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
+  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora)), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------

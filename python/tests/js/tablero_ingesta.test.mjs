@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
+import { ultimoDocumento } from '../../../functions/_lib/tablero-base.js';
 import { ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
 
 let env;
@@ -126,6 +127,10 @@ describe('ingesta', () => {
     await ingestar(env, 'externo', doc(hace(1)));
     assert.equal((await visto()).demo, true);
     assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 1);
+    const pedidas = [];
+    await ultimoDocumento({ prepare: (sql) => ({ bind: () => ({ first: () => pedidas.push(sql) }) }) }, env, 'externo');
+    const plan = env.TABLERO_DB.sqlite.prepare(`EXPLAIN QUERY PLAN ${pedidas[0]}`).all('externo').map((x) => x.detail);
+    assert.ok(plan.filter((x) => /SEARCH publicaciones USING INDEX/.test(x)).length === 2 && !plan.some((x) => /SCAN publicaciones/.test(x)), `lee una fila de cada grupo: ${JSON.stringify(plan)}`);
     const real = { ...env, TABLERO_MODO: 'real' };
     assert.equal((await visto(real)).generadoEn, hace(2), 'con datos reales, el ejemplo más nuevo no se ve');
     assert.equal((await (await pedir(real, 'salud')).json()).horasDesdeExterno, 2);

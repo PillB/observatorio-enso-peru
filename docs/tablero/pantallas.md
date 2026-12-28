@@ -47,7 +47,7 @@ Como nadie lo toca, vuelve solo. Si se recarga o se corta la luz, abre otra vez 
 
 ## Datos de ejemplo
 
-Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «Datos de ejemplo»; si no, nombra la parte: «Adentro: datos de ejemplo». Va en la cabecera, en cada panel, ventana y subpestaña que use esa parte, en la sala y en papel; lo que viene solo de instituciones no lo lleva. Un hecho escrito a mano en demostración sale en «Afuera» con «(ejemplo)» y sin color.
+Cada documento dice si es inventado (`demo`). Si lo son todos, el rótulo es «Datos de ejemplo»; si no, nombra la parte: «Adentro: datos de ejemplo». Va en la cabecera, en cada panel, ventana y subpestaña que use esa parte, en la sala y en papel; lo que viene solo de instituciones no lo lleva. Mientras lo de afuera sea de verdad, nada inventado entra en «Afuera», ordena avisos o zonas ni cuenta en el titular: los hechos escritos a mano en demostración no se ven.
 
 ## En papel
 
