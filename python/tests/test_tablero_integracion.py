@@ -279,7 +279,7 @@ def test_los_tres_documentos_se_contrastan_en_la_pantalla(tablero_b, externo_con
     assert [x for x in ("No cuadra", "Agencia de ejemplo 1", "Isla: no se puede llegar", "Abierta", "Confirmar cómo entran y salen") if x not in primera] == []
     # La fuente caída no se ve verde ni desaparece.
     quebradas = page.locator(".tb-tema", has=page.locator("[data-tema='huaicos']")).inner_text()
-    assert "Sin dato" in quebradas and "Sin peligro" not in quebradas
+    assert "Sin dato" in quebradas and "Sin aviso" not in quebradas
     # El registro de hace 13 horas sigue a la vista, como vencido.
     page.click("[data-bloque='continuidad']")
     assert "Agencia de ejemplo 3: último hace 13 h; el plazo es de 12 h" in page.locator("#detalle").inner_text()

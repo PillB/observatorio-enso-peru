@@ -113,7 +113,7 @@ const enAviso = (lector, cortes) => (lista) => {
   }
   const valor = ([en, son]) => ({ tramo: tramoDe(cortes, en / son * 100), valor: en / son * 100, personas: en, dice: en ? `${fmtNumber(en / son * 100, 0)} % de su gente, ${fmtNumber(en)} personas` : 'nadie en naranja o rojo' });
   // Con el departamento en naranja y sin el detalle de sus distritos no se sabe cuánta gente es: queda como sin dato.
-  const sabe = ([c, v]) => v.rango < 2 || [...finos.keys()].some((k) => k.startsWith(c));
+  const sabe = ([c, v]) => v.rango < 2 || suma.get(c)?.[0] > 0;
   const van = new Map([...deptos].filter(sabe).map(([c]) => [c, valor(suma.get(c))]));
   return { deptos: van, finos: new Map([...suma].filter(([k]) => k.length === 4 && van.has(k.slice(0, 2))).map(([k, s]) => [k, valor(s)])), corte: 'provincia', de };
 };

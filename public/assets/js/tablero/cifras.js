@@ -3,7 +3,7 @@ import { fmtNumber } from '../lib/format.js';
 import { DIA, diaLima, MES, ms } from './tiempo.js';
 
 /** La palabra que acompaña siempre al color. */
-export const PALABRA = ['Sin peligro', 'Amarillo', 'Naranja', 'Rojo'];
+export const PALABRA = ['Sin aviso', 'Amarillo', 'Naranja', 'Rojo'];
 
 const UNO = {
   estaciones: 'estación', distritos: 'distrito', cortes: 'corte', conflictos: 'conflicto', personas: 'persona', casos: 'caso', episodios: 'episodio', notas: 'nota', tramos: 'tramo',

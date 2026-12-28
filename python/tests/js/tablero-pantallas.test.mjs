@@ -166,7 +166,7 @@ const LUGARES = [
   ['el departamento sale rojo por una provincia', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 1]], 'Rojo', 'Talara (Piura)'],
   ['dos de tres provincias', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3], ['2002', 'Ayabaca', 'provincia', 1]], 'Rojo', 'Piura (2 de 3 provincias)'],
   ['todas', [['20', 'Piura', 'departamento', 3], TALARA, ['2001', 'Piura', 'provincia', 3]], 'Rojo', 'Piura'],
-  ['nadie en aviso', [['20', 'Piura', 'departamento', 0]], 'Sin peligro', 'Ninguna zona con aviso'],
+  ['nadie en aviso', [['20', 'Piura', 'departamento', 0]], 'Sin aviso', 'Ninguna zona con aviso'],
 ];
 for (const [caso, lista, palabra, texto] of LUGARES) {
   test(`dónde: ${caso}`, () => {
@@ -626,9 +626,9 @@ test('lo plegado dice cuántos de los atrasados estaban en rojo', () => {
 const RIO = { rango: 0, nombre: 'Umbral del río', estado: 'vigente' }, CALLA = { rango: 3, nombre: 'Aviso de lluvia', estado: 'atrasado' };
 test('afuera de una sede: con el aviso sin leer, un nivel bajo es «Incompleto» y uno alto se afirma', () => {
   const dice = (peor, falta) => { const x = enSuZona(peor, falta); return [x.chip, x.palabra, x.texto]; };
-  assert.deepEqual(dice(RIO, CALLA), ['sin_dato', 'Incompleto', 'Sin peligro por umbral del río; sin dato: aviso de lluvia, que estaba en rojo']);
+  assert.deepEqual(dice(RIO, CALLA), ['sin_dato', 'Incompleto', 'Sin aviso por umbral del río; sin dato: aviso de lluvia, que estaba en rojo']);
   assert.deepEqual(dice({ ...RIO, rango: 2 }, CALLA).slice(0, 2), ['r2', 'Naranja']);
-  assert.deepEqual(dice(RIO, null), ['r0', 'Sin peligro', 'Umbral del río']);
+  assert.deepEqual(dice(RIO, null), ['r0', 'Sin aviso', 'Umbral del río']);
   assert.deepEqual(dice({ ...RIO, rango: 1 }, CALLA), ['r1', 'Amarillo', 'Umbral del río; sin dato: aviso de lluvia, que estaba en rojo'], 'un amarillo confirmado conserva su color, como en «Afuera»');
   assert.deepEqual(dice(null, CALLA), ['sin_dato', 'Sin dato', 'sin dato: aviso de lluvia, que estaba en rojo']);
 });
@@ -746,14 +746,14 @@ test('de varios lugares mudos se dice la hora del más viejo', () => {
   assert.match(titular(afuera(d, AHORA), TODO_CUADRA), /estaba en rojo en A y B \(1 ene\)\./);
 });
 
-test('sin ningún aviso de quebradas leído, ninguna sede sale «Sin peligro»; y lo que calla va antes que lo que venció', () => {
+test('sin ningún aviso de quebradas leído, ninguna sede sale «Sin aviso»; y lo que calla va antes que lo que venció', () => {
   const d = conAvisos(['20', 'Piura', 'departamento', 0]), sede = DOCS.interno.registros.find((r) => r.tipo === 'sede' && r.activa);
   d.interno.registros = [{ ...sede, ubigeo: '200101' }];
   const suya = () => agencias(d, AHORA)[0].afuera;
-  assert.equal(suya().palabra, 'Sin peligro');
+  assert.equal(suya().palabra, 'Sin aviso');
   const pais = { ...d.externo.indicadores[0], id: 'quebradas-distritos:PE', dimension: 'quebradas', nivel: null, valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' } };
   d.externo.indicadores.push(pais);
-  assert.deepEqual([suya().palabra, suya().texto], ['Incompleto', 'Sin peligro por aviso meteorológico vigente; sin dato: aviso de quebradas']);
+  assert.deepEqual([suya().palabra, suya().texto], ['Incompleto', 'Sin aviso por aviso meteorológico vigente; sin dato: aviso de quebradas']);
   d.externo.indicadores.pop();
   const plantilla = d.externo.indicadores[0], nivel = (rango) => ({ sistema: 'aviso', original: 'x', texto: 'x', rango });
   d.externo.indicadores.push({ ...plantilla, id: 'aviso-quebradas:200101', dimension: 'quebradas', nombre: 'Aviso de quebradas', nivel: nivel(3), estado: 'atrasado', motivo: 'El último aviso de quebradas publicado ya venció', ambito: { nivel: 'distrito', codigo: '200101', nombre: 'Piura' } },
@@ -779,7 +779,7 @@ test('un aviso que llegó a su término no es una fuente que calla: la fila lo d
   assert.equal(titular(afuera(d, AHORA), TODO_CUADRA), 'Naranja en Piura por lluvia; sin dato de quebradas');
   assert.deepEqual([fila(d, 'quebradas').chip, fila(d, 'quebradas').texto], ['atrasado', 'El último aviso de quebradas publicado ya venció']);
   const suyo = { rango: 2, nombre: 'Aviso de quebradas', estado: 'atrasado', motivo: robot, datosHasta: '2026-12-18T05:00:00Z' };
-  assert.equal(enSuZona(RIO, suyo).texto, 'Sin peligro por umbral del río; aviso de quebradas del 18 dic: ya venció');
+  assert.equal(enSuZona(RIO, suyo).texto, 'Sin aviso por umbral del río; aviso de quebradas del 18 dic: ya venció');
 });
 
 test('un hecho a mano que venció se trata igual en ríos, transporte y agua: dice que venció y no va en el titular', () => {

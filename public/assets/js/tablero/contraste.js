@@ -7,7 +7,7 @@ import { hace, horasDesde } from './tiempo.js';
 /** Desde cuántas alertas iguales de un departamento se muestra una sola línea que se abre. */
 export const AGRUPA_DESDE = 3;
 const ORDEN = { no_cuadra: 0, falta_dato: 1, cuadra: 2 };
-export const COLOR = ['sin peligro', 'amarillo', 'naranja', 'rojo'];
+export const COLOR = ['sin aviso', 'amarillo', 'naranja', 'rojo'];
 const CERRADAS = ['cerrada', 'no_aperturo'];
 
 // --- Palabras -----------------------------------------------------------------------------------------------------

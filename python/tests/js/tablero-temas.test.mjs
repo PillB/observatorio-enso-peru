@@ -139,8 +139,19 @@ test('sin una lectura anterior, o si es la misma, no hay marca: una raya diría 
 });
 
 test('una enfermedad lleva la marca de su semana, la misma que dice su texto', () => {
-  const t = tema('enfermedades', ind('dengue-se', 'PE', 'salud', { valor: 100 }), ind('dengue-se-cambio', 'PE', 'salud', { valor: -23, unidad: '%' }));
+  const t = tema('enfermedades', ind('dengue-se', 'PE', 'salud', { valor: 100 }), ind('dengue-cambio', 'PE', 'salud', { valor: -23, unidad: '%' }));
   assert.deepEqual(marcaDe(t, 'dengue'), ['mejor', '▼', 'Bajó 23 % frente a la semana anterior: mejoró']);
+});
+
+test('sin el cambio de la semana no se usa el del año pasado; en el dengue, «dengue-cambio» es el de la semana', () => {
+  const t = tema('enfermedades', ind('diarreas-se', 'PE', 'salud', { valor: 100 }), ind('diarreas-cambio', 'PE', 'salud', { valor: 14, unidad: '%' }), ind('dengue-se', 'PE', 'salud', { valor: 100 }), ind('dengue-cambio', 'PE', 'salud', { valor: 5, unidad: '%' }));
+  assert.deepEqual([marcaDe(t, 'diarreas'), marcaDe(t, 'dengue')?.[1]], [null, '▲']);
+  assert.doesNotMatch(t.numeros.find((x) => x.id === 'diarreas').extra, /14/);
+});
+
+test('los fallecidos por confirmar solo se restan si los dos totales son del mismo corte', () => {
+  const con = (datosHasta) => tema('enfermedades', ind('dengue-se', 'PE', 'salud', { valor: 9 }), ind('dengue-muertes', 'PE', 'salud', { valor: 470 }), ind('dengue-muertes-confirmadas', 'PE', 'salud', { valor: 331, datosHasta })).numeros[0].fallecidos.resto;
+  assert.deepEqual([con(HOY), con(AYER)], ['139 por confirmar', '']);
 });
 
 test('las provincias en aviso se comparan solo si se sabe cómo estaban casi todas', () => {

@@ -56,7 +56,7 @@ const DE = {
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: 'Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.' },
   quebradas: { capa: 'quebradas', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-quebradas' && alta(i)) },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
-  transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'vías cerradas'), nota: 'Son las vías cerradas. Las de paso restringido están en «Vías», en Detalle.' },
+  transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: 'Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.' },
   camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
@@ -66,7 +66,7 @@ export const capaDe = (id) => DE[id]?.capa || null;
 
 /** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. */
 export function dondeDe(id, filas) {
-  const { lee, nota = '', vacio = 'Hoy no hay ninguno.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
+  const { lee, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
   const lugares = lee(filas.flatMap((f) => f.lista));
   return { lugares, nota, vacio, porValor: lugares.some((x) => x.valor !== 1) };
 }

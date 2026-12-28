@@ -220,10 +220,10 @@ function contagio(lista) {
 function precios(lista) {
   const suyos = lista.filter((i) => i.familia === 'precios-anual' && vivo(i)), pais = suyos.find((i) => i.ambito.codigo === 'PE');
   if (!pais) return null;
-  const ciudad = (i) => `${i.nombre.replace(/^.*ciudad de /, '')} +${fmtNumber(i.valor, 1)} %`;
+  const con = (v) => `${v > 0 ? '+' : ''}${fmtNumber(v, 1)} %`, ciudad = (i) => `${i.nombre.replace(/^.*ciudad de /, '')} ${con(i.valor)}`;
   const altas = suyos.filter((i) => i !== pais && i.valor > pais.valor).sort((a, b) => b.valor - a.valor).slice(0, 2);
   const llega = lista.find((i) => i.familia === 'mercado-total-cambio' && vivo(i) && i.valor !== null);
-  return { chip: 'conteo', palabra: 'Alza', texto: `Precios en un año: ${[...altas.map(ciudad), `el país +${fmtNumber(pais.valor, 1)} %`].join('; ')}`, hora: pais.datosHasta, dichos: [pais, llega].filter(Boolean),
+  return { chip: 'conteo', palabra: 'Alza', texto: `Precios en un año: ${[...altas.map(ciudad), `el país ${con(pais.valor)}`].join('; ')}`, hora: pais.datosHasta, dichos: [pais, llega].filter(Boolean),
     nota: llega ? `Ingreso a Lima el ${cuandoCorto(llega)}: ${fmtNumber(Math.abs(llega.valor))} % ${llega.valor < 0 ? 'menos' : 'más'} que lo usual` : '' };
 }
 const cuandoCorto = (i) => diaLima(ms(i.datosHasta)).split('-').slice(1).reverse().join('/');
@@ -705,7 +705,7 @@ function entorno(interno, ahora) {
   const l = interno.registros.filter((r) => r.tipo === 'entorno' && horasDesde(r.corte, ahora) <= max);
   const con = (a) => l.filter((r) => r.acceso === a).length;
   const revisadas = new Set(l.filter((r) => r.acceso !== 'sin_dato').map((r) => r.sede)).size, sedes = sedesActivas(interno).length;
-  const islas = con('isla'), cuantas = n(islas, 'agencia', 'agencias'), parcial = revisadas < sedes;
+  const islas = new Set(l.filter((r) => r.acceso === 'isla').map((r) => r.sede)).size, cuantas = n(islas, 'agencia', 'agencias'), parcial = revisadas < sedes;
   return {
     id: 'entorno', nada: !revisadas, titulo: 'Entorno', grande: parcial && islas ? `al menos ${cuantas}` : cuantas,
     texto: parcial && !islas ? `sin poder abrir por el acceso, en ${revisadas === 1 ? 'la única sede revisada' : `las ${fmtNumber(revisadas)} sedes revisadas`}` : `no se ${islas === 1 ? 'puede' : 'pueden'} abrir por inaccesibilidad de la zona`,

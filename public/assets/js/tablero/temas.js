@@ -58,7 +58,7 @@ function cuentaAntes(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'ríos en alerta', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'ocupadas por dengue', medicinas: 'faltas de medicinas' };
+const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'ocupadas por dengue', medicinas: 'faltas de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que }) => (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 /** Provincias con aviso de lluvia. Sin provincias, los departamentos: es lo que llega cuando no hay ningún aviso. */
@@ -74,7 +74,7 @@ function enLluvia({ lista }) {
 /** Una estación que calló estando alta no baja la cuenta sin decirlo: una crecida es justo lo que las deja mudas. */
 function enRios({ lista }) {
   const suyas = lista.filter((i) => i.familia === 'rio-estacion'), vivas = suyas.filter(vivo), mudas = suyas.filter((i) => !vivo(i) && i.rango >= 2).length;
-  const base = { id: 'rios', que: 'ríos sobre su umbral naranja o rojo', certeza: 'ocurre' };
+  const base = { id: 'rios', que: 'estaciones de río en naranja o rojo', certeza: 'ocurre' };
   if (!vivas.length) return falta(base, suyas[0] || lista.find((i) => i.fuente === 'senamhi-rios'));
   const { altos, dice, rango } = porNivel(vivas);
   return dado(base, fmtNumber(altos), [`${altos ? `${dice}, ` : ''}de ${n(vivas.length, 'estación', 'estaciones')}`, mudas && `${n(mudas, 'dejó', 'dejaron')} de medir estando así`].filter(Boolean).join('; '), { ...vivas[0], datosHasta: vieja(vivas) }, { rango, cambio: cuentaAntes(vivas) });
@@ -123,7 +123,7 @@ function enAgua({ lista }) {
 }
 
 function enVias({ lista }) {
-  const i = dePais(lista, 'vias'), base = { id: 'transporte', que: 'vías nacionales cerradas', certeza: 'ocurre' };
+  const i = dePais(lista, 'vias'), base = { id: 'transporte', que: 'tramos de vía nacional cerrados', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   const con = (i.denominador ?? 0) - i.valor; // el total del reporte: una por una solo llegan las restringidas de la última semana
   return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'vias'), con > 0 && `${fmtNumber(con)} más con paso restringido`), i, { cambio: desdeAntes(i) });
@@ -136,7 +136,7 @@ const MUERTES = { dengue: ['dengue-muertes', 'fallecidos'], leptospirosis: ['lep
 function fallecidosDe(lista, id) {
   const [familia, dice, por = ''] = MUERTES[id], i = dePais(lista, familia), firmes = dePais(lista, `${familia}-confirmadas`);
   if (!i || i.valor === null) return { grande: 's/d', texto: dice, anio: '', resto: '', hora: null };
-  const resto = firmes && firmes.valor !== null ? i.valor - firmes.valor : 0;
+  const resto = firmes && firmes.valor !== null && firmes.datosHasta === i.datosHasta ? i.valor - firmes.valor : 0; // de cortes distintos, la resta no es nada
   return { grande: fmtNumber(i.valor), texto: dice, anio: `${por && 'por '}${por}en ${i.datosHasta.slice(0, 4)}`, resto: resto > 0 ? `${fmtNumber(resto)} por confirmar` : /investigan/.test(i.nombre) ? 'incluye los que se investigan' : '', hora: i.datosHasta };
 }
 /** Sin la semana, lo acumulado del año: dice menos, pero no es un hueco. */
@@ -147,7 +147,9 @@ function delAnio(base, id, lista) {
 /** «casos» o, en las diarreas, «episodios»: una persona puede tener varios en el año. */
 const CASOS = { dengue: 'casos de dengue', leptospirosis: 'casos de leptospirosis', diarreas: 'episodios de diarrea', neumonias: 'neumonías en toda la población', respiratorias: 'infecciones respiratorias en menores de 5' };
 const frenteALaAnterior = (v) => (v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`);
-const cambioDe = (lista, id) => [`${id}-se-cambio`, `${id}-cambio`].map((k) => dePais(lista, k)).find((i) => i && vivo(i) && i.valor !== null)?.valor ?? null;
+/** El cambio de una semana a la otra. En el dengue se llama distinto; en las demás, «…-cambio» es contra el año pasado y no sirve aquí. */
+const DE_SEMANA = { dengue: 'dengue-cambio' };
+function cambioDe(lista, id) { const i = dePais(lista, DE_SEMANA[id] || `${id}-se-cambio`); return i && vivo(i) ? i.valor : null; }
 const frenteAlPico = (valor, pico) => (pico?.valor ? `equivale al ${fmtNumber(valor / pico.valor * 100, 0)} % de la peor semana de 2023 a 2025` : '');
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
 const semanal = (id) => (_, filas) => {
