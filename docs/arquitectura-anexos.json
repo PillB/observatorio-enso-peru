@@ -3756,8 +3756,8 @@
      "group": "site",
      "name_es": "Asistente de datos",
      "name_en": "Data assistant",
-     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona.",
-     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication. In an emergency it gives the numbers 115, 116, 105 and 106; a question about a place leads to My area.",
+     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Si la persona está en peligro, primero da los teléfonos de emergencia; si nombra un lugar, dice sus avisos.",
+     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication. To a person in danger it first gives the phone numbers; for a place, it tells its warnings.",
      "tech": [
       "assistant.js"
      ]

@@ -307,12 +307,34 @@ tbody tr:hover { background: color-mix(in srgb, var(--brand) 4%, transparent); }
 .colorbar .bar { flex: 1; max-width: 320px; height: 12px; border-radius: 5px; overflow: hidden; display: flex; outline: 1px solid var(--line); }
 .colorbar .bar i { flex: 1; }
 
-/* Asistente */
-.qa-log { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-.qa-q { align-self: flex-end; background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 14px 14px 4px 14px; max-width: 85%; }
-.qa-a { align-self: flex-start; background: var(--bg-sunk); padding: 12px 14px; border-radius: 14px 14px 14px 4px; max-width: 92%; }
+/* Asistente. La caja se queda pegada bajo la cabecera (--qa-cab, su alto: assistant.js); en el teléfono la cabecera deja
+   ver solo la fila de pestañas (--hdr-row). En una pantalla muy baja no se pega: taparía la respuesta. */
+.qa { --qa-tope: var(--qa-cab, 0px); }
+.qa-caja { position: sticky; top: var(--qa-tope); z-index: 5; margin: -10px -10px 2px; padding: 10px; background: var(--bg-elev); border-radius: var(--radius); }
+.qa-caja .input { flex: 1 1 7rem; min-width: 0; text-overflow: ellipsis; }
+.qa-log { display: flex; flex-direction: column; gap: 22px; margin: 14px 0; }
+.qa-log:empty { display: none; }
+.qa-turn { display: flex; flex-direction: column; gap: 8px; }
+.qa-turn :is(a, summary) { scroll-margin-top: calc(var(--qa-tope) + 5rem); } /* con el teclado, el enlace no queda debajo de la caja */
+.qa-q { align-self: flex-end; background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 14px 14px 4px 14px; max-width: 85%; overflow-wrap: anywhere; }
+.qa-a { align-self: flex-start; background: var(--bg-sunk); padding: 12px 14px; border-radius: 14px 14px 14px 4px; max-width: min(92%, 78ch); }
+.qa-a li { margin: 4px 0; }
+.qa-a .qa-tel { list-style: none; padding: 0; }
+.qa-tel li { display: flex; align-items: baseline; gap: 10px; }
+.qa a[href^="tel:"] { white-space: nowrap; padding: 8px 4px; margin: 0 -4px; } /* un número de emergencia no se parte en dos renglones, y se toca sin apuntar */
+.qa-tel a { display: inline-block; font-size: 1.25rem; }
 .qa-a .evid { margin-top: 8px; font-size: 0.78rem; color: var(--fg-3); font-family: var(--mono); }
+.qa-wait { margin: 0; }
+.qa-siempre { margin: 12px 0; }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) {
+  html:not(.tour-on) .qa { --qa-tope: calc(var(--qa-cab, 0px) - var(--hdr-row, 0px)); }
+  .qa-caja .btn svg { display: none; }
+  .qa-caja .btn { padding: 0 12px; }
+  .suggest { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px; scroll-padding: 18px; }
+  .suggest .pill-btn { flex: none; }
+}
+@media (max-height: 26rem) { .qa-caja { position: static; } }
 .pill-btn { border: 1px solid var(--line); background: var(--bg-elev); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; font-size: 0.88rem; color: var(--fg-2); }
 .pill-btn:hover { border-color: var(--brand); color: var(--brand); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -457,7 +479,7 @@ blockquote { margin: 0 0 10px; padding: 8px 14px; border-left: 3px solid var(--b
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 .notfound { min-height: 60vh; justify-content: center; }
 .qa-a p:last-child { margin-bottom: 0; }
-.qa-a ul { margin: 0 0 6px; padding-left: 1.1em; }
+.qa-a ul, .qa-a ol { margin: 0 0 10px; padding-left: 1.1em; }
 .section-head h2 { font-size: 1.15rem; }
 h2 + .muted { margin-top: -4px; }
 

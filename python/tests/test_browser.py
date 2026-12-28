@@ -318,16 +318,16 @@ def test_full_tour_visits_every_target(site, page):
 def test_assistant_answers_with_evidence_and_refuses_alerts(site, page):
     base, _ = site
     go(page, base, "asistente")
-    page.get_by_role("button", name="¿Qué indica el valor más reciente de Niño 1+2 y cuál es su periodo de validez?").click()
-    ans = page.locator(".qa-a").last
+    page.get_by_role("button", name="¿Cuál es el último valor de Niño 1+2?").click()
+    ans = page.locator(".qa-a").first  # la respuesta nueva va arriba de las otras, junto a la caja
     assert "Evidencia:" in ans.inner_text() and "serie:nino12_oisst@" in ans.inner_text()
     page.get_by_label("Su pregunta").fill("¿Cuál es el SOI costero?")
     page.get_by_role("button", name="Preguntar").click()
-    assert "No existe un «SOI costero»" in page.locator(".qa-a").last.inner_text()
+    assert "No existe un «SOI costero»" in page.locator(".qa-a").first.inner_text()
     page.get_by_label("Su pregunta").fill("<img src=x onerror=alert(1)> ¿debo evacuar?")
     page.get_by_role("button", name="Preguntar").click()
     assert page.locator(".qa-q img").count() == 0
-    assert "no emite alertas" in page.locator(".qa-a").last.inner_text()
+    assert "no emite alertas" in page.locator(".qa-a").first.inner_text()
 
 
 def test_assistant_answers_d20_with_the_published_values(site, page):
