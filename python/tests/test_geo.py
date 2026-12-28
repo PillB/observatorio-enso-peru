@@ -79,9 +79,10 @@ def test_reported_misplacements(title, codes):
      ["1504", "150701"]),
     ("En Lima ya se limpiaron los ríos Chillón, Rímac y Lurín", ["1501"]),
     ("Defensa Civil inspeccionó puentes sobre los ríos Chamán, Jequetepeque, Chicama, Moche, Virú y Chao", ["13"]),
-    # El Santa baja por Áncash y desemboca en el límite con La Libertad: vale por los dos.
-    ("Inspeccionan puentes de La Libertad sobre los ríos Moche, Virú, Chao y Santa", ["13", "02"]),
-    # … y ubican la nota en su departamento, como «el río Piura».
+    # … salvo el Santa, que desemboca en el límite de La Libertad con Áncash.
+    ("Inspeccionan puentes de La Libertad sobre los ríos Moche, Virú, Chao y Santa", ["13"]),
+    ("Piura: alertan de crecidas en los ríos Chira, Piura y Tumbes", ["20", "24"]),
+    # … y ubican la nota en su departamento, como «el río Piura»…
     ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
     ("DESBORDE DE LOS RÍOS RÍMAC Y LURÍN", ["15"]),
     ("Ríos Chira y Tumbes superan umbrales rojos de caudal", ["20", "24"]),
@@ -104,6 +105,9 @@ def test_reported_misplacements(title, codes):
     # «Los distritos al norte de Lima Metropolitana» están en ella: no es una distancia.
     ("En Canta, sierra de Lima, se registran lluvias. Es probable que se desplacen hacia los distritos ubicados al norte de"
      " Lima Metropolitana.", ["1504", "1501"]),
+    # En los demás lugares no se sabe si quedan dentro: se afirma el departamento.
+    ("Alerta en los distritos al norte de Chimbote", ["02"]),
+    ("Lluvia en los distritos ubicados al norte de Chosica", ["15"]),
     # El distrito Villa El Salvador no es el país.
     ("Presentan puntos críticos en Lima Metropolitana, como Ate y Villa El Salvador", ["150103", "150142"]),
     ("Terremoto en El Salvador deja daños en San Miguel", []),
@@ -125,8 +129,12 @@ def test_reported_misplacements(title, codes):
     ("Huaico en Canta, Lima. Garúa en Lima", ["1504", "1501"]),
     ("Serranías de Lima: lluvias", ["15"]),
     ("Huaicos en la sierra norte de Lima", ["15"]),
-    # Si la nota dice el departamento, el «Lima» a secas del resto es el mismo lugar.
-    ("Entregan ropa en la sierra de Lima. La subprefectura de Lima acompañó la entrega", ["15"]),
+    ("Lluvias en la sierra central de Lima", ["15"]),
+    ("Lluvias en la sierra centro de Lima", ["15"]),
+    # Cada «Lima» se lee por separado: la sierra es el departamento y la garúa, la capital.
+    ("Se registra llovizna en Lima. En Canta, sierra de Lima, llueve", ["1501", "1504"]),
+    ("Lluvia en Lima inunda calles de Miraflores y Surco; huaicos en la sierra de Lima", ["150122", "150140"]),
+    ("Huaico en Huarochirí, región Lima. Cortan el agua en Lima y Callao", ["1507", "1501", "0701"]),
     ("La gobernadora regional de Lima inauguró una obra en Huaral", ["1506"]),
     # «Grau» puede ser una persona, aunque después se nombre Apurímac.
     ("Libro sobre Grau se presenta en Apurímac", ["03"]),
@@ -141,6 +149,13 @@ def test_reported_misplacements(title, codes):
     # Luya Urco es un barrio de Chachapoyas, y no la provincia de Luya.
     ("¡PELIGRO EN LUYA URCO! Vecinos de Chachapoyas, en Amazonas, alertan sobre un árbol", ["0101"]),
     ("Obras de saneamiento en Luya, Amazonas", ["0105"]),
+    # Una ciudad que es capital de provincia no es un homónimo, aunque la nota nombre otros departamentos.
+    ("Emergencia por lluvias en Pucallpa, Piura y Tumbes", ["250101", "20", "24"]),
+    ("Lluvias en Piura y Chimbote", ["20", "021801"]),
+    ("Chimbote: trasladan a Lima a una niña con dengue", ["021801", "1501"]),
+    ("Lluvias en Arequipa: colapsa un puente en Chaglla", ["04"]),
+    ("Verónika Mendoza asume en Cusco. Para Mendoza, lo primero son las lluvias", ["08"]),
+    ("El B.A.P. Chimbote y el BAP Talara llevan ayuda a Tumbes", ["24"]),
     # Un nombre que también es una palabra no basta con un vecino cualquiera: ni con otro igual, ni con uno de otra frase.
     ("Vecinos de Canta y Supe piden ayuda", []),
     ("Lluvias en Matucana. En Canta hay huaicos", ["150701"]),

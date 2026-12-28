@@ -68,9 +68,13 @@ medio, o noticias de impactos sin lugar.
   [nueve provincias, sin la de Lima](https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1521/Libro.pdf)
   (INEI, presentación). No tiene un código propio: se usa el del departamento, que también
   incluye a Lima Metropolitana.
-- **Nombres que también son palabras** (Canta, Grau, Requena): cuentan tras una preposición
+- **Nombres que también son palabras** (Canta, Requena, Luya): cuentan tras una preposición
   si el texto nombra su departamento, antes o después, o si están en una enumeración con
-  otro lugar de ese departamento («en las zonas de Canta y Matucana»).
+  otro lugar de ese departamento («en las zonas de Canta y Matucana»). Los que también son
+  personas (Grau, Jorge Basadre), solo si el departamento va antes.
+- **Ciudades**: una capital de provincia con nombre propio (Pucallpa, Chimbote, Tarapoto)
+  cuenta aunque la nota nombre otro departamento: «lluvias en Piura y Chimbote». Los demás
+  distritos no, porque suelen ser un homónimo.
 - **Enumeraciones**: «Pampas, Colcabamba y Huachocolpa (Huancavelica)»:
   el departamento entre paréntesis o tras guion respalda a toda la
   lista, aunque el último nombre no esté en el nomenclátor; si el nombre
@@ -84,12 +88,14 @@ medio, o noticias de impactos sin lugar.
   anterior; en «a 35 km al este de Lima, Chosica amanece…» Chosica es el lugar. Si la nota
   también ubica algo en otra provincia del departamento, queda la provincia de la referencia
   («Temblor en Lima: a 25 km al oeste de Mala, Cañete» da Lima y Cañete). «Los distritos al
-  norte de Lima Metropolitana» están en ella.
+  norte de Lima Metropolitana» están en ella; en los demás lugares no se sabe, y se afirma
+  el departamento.
 - **No son lugares**: ríos, quebradas, calles, clubes, instituciones,
   personas («río Piura», «Alianza Lima», «Hospital Loayza»), y
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de
   Ica» sí ubican. En «los ríos Chillón, Rímac y Lurín» ninguno es el distrito del mismo
-  nombre; los que están en `LANDMARKS` dan su departamento (Lima).
+  nombre; los que están en `LANDMARKS` dan su departamento (Lima), salvo el Santa, que
+  desemboca en el límite entre Áncash y La Libertad.
 - **Homónimos extranjeros**: Jaén (España), Loreto (Hidalgo), Junín
   (Ecuador y Argentina), Cañete (Chile)… Se descartan por la lista de
   países y ciudades, por «Loreto, Hidalgo», por el nombre o el dominio

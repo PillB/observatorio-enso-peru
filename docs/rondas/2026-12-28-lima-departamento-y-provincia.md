@@ -11,8 +11,8 @@ revisaron en sesiones aparte.
 | R2 | `docs/georreferenciacion.md` ya decía que el nivel explícito decide y que «(Lima)» es el departamento; el código solo lo cumplía entre paréntesis | Lectura de `geo.py` |
 | R3 | Tres decisiones, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
-| R5 | En `geo.py`: «Lima» tiene los dos códigos y `_resolve` elige; `_in_order`, `_bounds` y `_beside`; `RIVERS_RE` y `_landmarks`; `_distance` y `_referred_provinces`. En `severity.py`, «aviso de nivel rojo» | `test_geo.py`, `test_avisos_directos.py` |
-| R6 | 73 574 titulares con su resumen, de unos 30 días repartidos por cada fuente archivada, con las reglas de antes y con las nuevas: cambian los lugares publicados de 250 y se leyeron todos. 124 no tenían lugar y ahora tienen, 100 de ellos de Villa El Salvador; ninguno queda sin lugar. 52 pierden uno de los que tenían: casi todos son la provincia de Lima en notas del Gobierno Regional de Lima, donde sobraba; una ruta «Huacho-Lima» y una lista «Huacho, Santa María, Lima» pierden una Lima correcta (T159). Dos quedan con un lugar de más que no es nuevo de estas reglas (una empresa de buses «Santa Catalina» y un colegio «San Martín»), y una lista de ríos con el Santa suma Áncash a La Libertad | `python -m tools.geo_eval` con cada una de las tres muestras |
+| R5 | En `geo.py`: «Lima» tiene los dos códigos y `_resolve` elige; `_in_order`, `_bounds` y `_beside`; `RIVERS_RE` y `_landmarks`; `_distance` y `_referred_provinces`; `cities`. En `severity.py`, «aviso de nivel rojo» | `test_geo.py`, `test_avisos_directos.py` |
+| R6 | 73 574 titulares con su resumen, de unos 30 días repartidos por cada fuente archivada, con las reglas de antes y con las finales: cambian los lugares publicados de 538 y se leyeron todos. 124 no tenían lugar y ahora tienen, 100 de ellos de Villa El Salvador; 11 quedan sin lugar, todos de buques («el B.A.P. Pisco zarpa al norte»). 103 pierden uno de los que tenían: la mitad por el nombre de un buque y casi todos los demás por la provincia de Lima en notas del Gobierno Regional de Lima, donde sobraba; una ruta «Huacho-Lima» y una lista «Huacho, Santa María, Lima» pierden una Lima correcta (T159). Las tres muestras etiquetadas siguen con 0 % mal ubicadas. Etiquetas a ciegas: punto 20 | `python -m tools.geo_eval` con cada una de las tres muestras |
 | R7 | Una nota guardada se vuelve a ubicar en cada publicación, así que las viejas también se corrigen; `GEO_VERSION` pasa a 3 | `geo_overrides.relocate` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -54,20 +54,32 @@ DOM y DSV, ARC y QRE leyeron el commit 9e2e9c93 y aprobaron con cambios. Cada pu
     heridos de Miraflores»; «Surco, Lima»; «distrito de Miraflores, provincia y departamento de Lima»). Fixed: ahí es la provincia. La
     primera corrección de «provincia y departamento de» valía para todos los departamentos y le quitaba el distrito a Piura; lo mostró
     repetir la comparación. Vale solo para Lima.
-13. ARC: 12 notas del Gobierno Regional de Lima seguían en la capital, porque «gobernador regional» no pedía el departamento o porque el
-    resto de la nota decía «Lima». Fixed.
+13. ARC: 12 notas del Gobierno Regional de Lima seguían en la capital, porque «gobernador regional» no pedía el departamento. Fixed. Si
+    la nota también dice «Lima» a secas, queda la provincia. Accepted: una regla que leía toda la nota como el departamento le quitaba la
+    capital a «llovizna en Lima; en Canta, sierra de Lima, llueve», lo vieron las tres revisiones, y se sacó.
 14. DOM: «Temblor en Lima: a 25 km al oeste de Mala, Cañete» dejaba de verse en Cañete. Fixed: queda la provincia de la referencia.
-15. DOM: el mensaje que motivó este cambio perdía «los distritos ubicados al norte de Lima Metropolitana». Fixed: `WITHIN_RE`.
+15. DOM: el mensaje que motivó este cambio perdía «los distritos ubicados al norte de Lima Metropolitana». Fixed: `WITHIN_RE`, solo
+    para Lima.
 16. QRE: «A 35 km al este de Lima, Chosica amanece bajo el lodo» perdía Chosica. Fixed: la distancia pasa solo a lo que contiene al
     primer nombre, o a lo que se le une con «y».
 17. DOM: una lista de ríos en mayúsculas daba el distrito de Lurín. Fixed.
 18. ARC: ordenar todos los nombres comunes al final ubicaba «Luya Urco», un barrio de Chachapoyas, en la provincia de Luya. Fixed.
 19. QRE: dos objeciones de arriba no tenían una prueba que pudiera fallar. Fixed: 30 cambios deliberados de estas reglas, todos notados.
-20. DOM: las tres muestras etiquetadas casi no contienen estos casos, así que su 0 % dice poco de este cambio. Se etiquetan a ciegas 110
-    notas más.
+20. DOM: las tres muestras etiquetadas casi no contienen estos casos, así que su 0 % dice poco de este cambio. Fixed: dos lectores, sin ver
+    las reglas ni su resultado y cada uno por su lado, etiquetaron 110 notas (70 de las que cambiaban y 40 que no); coinciden en 99. Notas
+    con un lugar equivocado, según los dos: 12 con las reglas de antes y 5 con las nuevas. Con un lugar que falta: 29 y 12. Lo que faltaba
+    era casi siempre Pucallpa y mostró el punto 21; con las reglas finales son 4 y 4, pero esa cifra ya no es a ciegas. Las etiquetas no
+    se guardan aquí porque los titulares nombran a personas.
+21. «Lluvias en Piura y Chimbote» perdía Chimbote, y toda ciudad cuyo nombre no es el de su provincia (Pucallpa, Tarapoto, Iquitos), si la
+    nota nombraba otro departamento. Es una falla anterior a este cambio. Fixed: 68 capitales de provincia cuentan. Se leyeron las 243
+    notas que cambian; una queda mal («Chincha Alta», un centro poblado de Picota). Accepted: T159.
+22. La misma lectura mostró que los buques «B.A.P. Tacna» y «B.A.P. Paita» ponían en Tacna o en Paita las notas de su ayuda a Piura y
+    Arequipa. Fixed: «B.A.P.» anula el nombre.
+23. DOM y los dos lectores: los ríos «Moche, Virú, Chao y Santa» agregaban Áncash a una nota de puentes de La Libertad. Fixed: en una
+    enumeración el Santa no dice su departamento.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T159 | 2026-12-28 | «Lima» es la provincia salvo que el texto diga «región», «departamento», «provincias», «sierra» o «gobernador regional», o que acote otro lugar del departamento («Canta, Lima»). Un nombre común (Canta, Grau, Requena) cuenta si el texto nombra su departamento o si un vecino de su enumeración está en él | «Costa de Lima» queda en la provincia aunque hable de Cañete o Barranca. «Región Lima» usa el código del departamento, que también incluye a Lima Metropolitana: la región son otras nueve provincias y no tiene un código propio. En «Huacho-Lima» y en una lista como «Huacho, Santa María, Lima» no se marca la provincia de Lima. «En Canta» sin otro lugar del departamento sigue sin ubicarse. Los ríos de una enumeración dan como mucho su departamento, y el Santa suma Áncash a una nota de La Libertad | Una nota mal ubicada es peor que una sin lugar. En la comparación ninguna nota quedó sin lugar | Si una nota de Lima mal ubicada llega por la consola de lugares |
+| T159 | 2026-12-28 | «Lima» es la provincia salvo que el texto diga «región», «departamento», «provincias», «sierra» o «gobernador regional», o que acote otro lugar del departamento («Canta, Lima»); cada mención se lee por separado. Un nombre común (Canta, Requena) cuenta si el texto nombra su departamento o si un vecino de su enumeración está en él. Una capital de provincia con nombre propio (Pucallpa) cuenta aunque la nota nombre otro departamento | «Costa de Lima» queda en la provincia aunque hable de Cañete o Barranca, y una nota de «la región Lima» que después dice «Lima» también. «Región Lima» usa el código del departamento, que también incluye a Lima Metropolitana: la región son otras nueve provincias y no tiene un código propio. En «Huacho-Lima» y en una lista como «Huacho, Santa María, Lima» no se marca la provincia de Lima. «En Canta» sin otro lugar del departamento sigue sin ubicarse. Los ríos de una enumeración dan como mucho su departamento. Un centro poblado que se llama como una de esas capitales agrega un lugar de más | Una nota mal ubicada es peor que una sin lugar. En la comparación ninguna nota quedó sin un lugar correcto | Si una nota de Lima mal ubicada llega por la consola de lugares |

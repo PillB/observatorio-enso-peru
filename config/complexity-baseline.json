@@ -216,7 +216,7 @@
   "python/enso/geo.py::Gazetteer._part_of_longer_name": 13,
   "python/enso/geo.py::Gazetteer._resolve": 12,
   "python/enso/geo.py::Gazetteer.find": 11,
-  "python/enso/geo.py::Gazetteer.tag": 187,
+  "python/enso/geo.py::Gazetteer.tag": 186,
   "python/enso/geo.py::_finish": 19,
   "python/enso/geo.py::locate_item": 36,
   "python/enso/geo_overrides.py::_apply": 33,
