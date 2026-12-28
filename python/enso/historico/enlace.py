@@ -50,6 +50,8 @@ MAX_LINKS = 10
 RAIN_GROUPS = {"hidrometeorologico", "geologico-hidro"}
 #: Hasta cuántos días antes de su publicación puede haber ocurrido lo que cuenta una página de periódico antiguo.
 ARCHIVE_DAYS = 45
+#: Cómo se unió un reporte del COEN que trae el código de la fila (en ``enlace`` de fuentes.json).
+OWN_CODE = "código SINPAD"
 
 
 def _ord(day: str) -> int:
@@ -254,14 +256,30 @@ def _coen_row(idx: _Index, c: dict, d: int) -> tuple[Optional[int], str]:
     if coded is None:
         return hit, how
     if _same_emergency(idx.rows[coded], c) and (hit is None or not _earlier_fire(idx.rows[coded], c)):
-        return coded, "código SINPAD"
+        return coded, OWN_CODE
     return hit, f"{how} (su código SINPAD es de otra emergencia)"
 
 
+def _without_code(idx: _Index, c: dict, d: int, coded: int) -> str:
+    """Un reporte con el código de su fila, ¿llegaría a ella si no lo trajera, por su lugar y su fecha? Mide cuánto acierta esa
+    regla, que es la de los reportes sin código (``enlace`` de fuentes.json)."""
+    hit, _ = _by_place(idx, c, d, monthly=False)
+    return f"coen: sin su código llegaría a {'ninguna fila' if hit is None else 'su fila' if hit == coded else 'otra fila'}"
+
+
+def _turn(idx: _Index, c: dict) -> int:
+    """En qué orden se une un candidato: primero los reportes del COEN con el código de su fila, porque valen las cifras del
+    primero (Chumpi, octubre de 2026: 200 hectáreas en el reporte con el código y 4 en uno anterior, sin código); después los
+    demás del COEN, y al final el resto."""
+    if c["Origen"] != "coen":
+        return 2
+    return int(_coen_row(idx, c, _ord(c["Date"]))[1] != OWN_CODE)
+
+
 def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counter] = None) -> list[dict]:
-    """Une los candidatos a las filas (``records`` se modifica) y devuelve los que quedan como filas propias. Los
-    candidatos se procesan en el orden dado: primero el COEN, después la prensa, para que una nota pueda
-    corroborar una emergencia que solo el COEN registró."""
+    """Une los candidatos a las filas (``records`` se modifica) y devuelve los que quedan como filas propias. Primero va el
+    COEN (``_turn``) y después los demás en el orden dado, para que una nota de prensa pueda corroborar una emergencia que
+    solo el COEN registró."""
     stats = stats if stats is not None else Counter()
     for r in records:
         r.setdefault("Corroboracion", 0)
@@ -271,11 +289,12 @@ def link(records: list[dict], candidates: Iterable[dict], stats: Optional[Counte
     pool = list(records)
     idx = _Index(pool)
     added: list[dict] = []
-    for c in candidates:
+    for c in sorted(candidates, key=lambda c: _turn(idx, c)):
         d = _ord(c["Date"])
         hit = None
         if c["Origen"] == "coen":
             hit, how = _coen_row(idx, c, d)
+            stats.update([_without_code(idx, c, d, hit)] * (how == OWN_CODE))
         elif c["Origen"] == "hemeroteca":
             whole = len(c["Ubigeo"]) == 2
             hit, how = idx.find(c["Ubigeo"], d - ARCHIVE_DAYS, d + 1, c["DangerType"], d, whole=whole), "lugar y fecha"

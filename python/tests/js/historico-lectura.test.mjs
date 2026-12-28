@@ -17,6 +17,18 @@ const years = M.coverageYears(sum.cobertura.homogenea, 0, 0);
 const D = { sum, recs, nino: new Set(sum.aniosNino), great: sum.grandesNinos, hom: new Set(sum.cobertura.origenes) };
 const nino = (rr, ic) => ({ prueba: [2016, 2025], aniosNinoPrueba: [2016, 2018, 2022, 2023], nino: { departamento: { grupos: [{ clase: 'sin diferencia clara', rrPrueba: 9, rrPruebaIC: [8, 10] }, { clase: 'mayor', rrPrueba: rr, rrPruebaIC: ic }] } } });
 
+it('la ficha corta el relato, pero no la corrección ni lo que cuenta otro reporte', () => {
+  const story = 'a'.repeat(400), fix = '[Conciliación del observatorio: error de transcripción: KmVias 350 → 0.35.]';
+  const other = 'Otro reporte del COEN cuenta además: km de vías 0.13, heridos 2.', more = 'También da otras cifras: fallecidos 1.';
+  assert.deepEqual(L.resumen(`${story} ${other} ${more} ${fix}`), { texto: story, notas: [other, more, fix.slice(1, -1)] });
+  assert.deepEqual(L.resumen(`${story}${story} ${other}`), { texto: `${'a'.repeat(420)}…`, notas: [other] });
+  assert.deepEqual(L.resumen(`${other} ${story} fin.`), { texto: `${other} ${story}`.slice(0, 420) + '…', notas: [] }); // ya se ve entera
+  assert.deepEqual(L.resumen(`Huaico. ${fix}`), { texto: `Huaico. ${fix}`, notas: [] });
+  assert.deepEqual(L.resumen('b'.repeat(420)), { texto: 'b'.repeat(420), notas: [] });
+  assert.equal(L.resumen(`${story} [Revisión del observatorio: ${'c'.repeat(900)}]`).notas[0].length, 261);
+  assert.deepEqual(L.resumen(''), { texto: '', notas: [] });
+});
+
 it('de qué lado queda un intervalo: tocar el valor neutro no es quedar a un lado', () => {
   assert.deepEqual([[1.01, 2], [1, 2], [0.5, 1], [0.5, 0.99], [null, 2], undefined].map((x) => L.side(x)), [1, 0, 0, -1, 0, 0]);
   assert.deepEqual([[0.01, 0.1], [-0.1, 0.1], [-0.2, -0.1]].map((x) => L.side(x, 0)), [1, 0, -1]);

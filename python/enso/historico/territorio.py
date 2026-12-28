@@ -51,7 +51,16 @@ NAME_ALIASES = {"nasca": "nazca", "kimbiri": "quimbiri", "daniel alomia robles":
                 "codo de pozuzo": "codo del pozuzo", "santa maria de nieva": "nieva", "villa de arma": "arma",
                 "san cristobal calacoa": "san cristobal", "san cristobal de calacoa": "san cristobal",
                 "constitucional del callao": "callao", "puerto eten": "eten puerto",
-                "machu pichu": "machupicchu", "machupichu": "machupicchu"}
+                "machu pichu": "machupicchu", "machupichu": "machupicchu",
+                # Los del COEN hasta 2024, que solo tienen un distrito posible en su departamento.
+                "banos del inca": "los banos del inca", "caja espiritu": "caja", "caja de espiritu": "caja",
+                "ascencion": "ascension", "kichki": "quisqui", "san martin de alao": "san martin",
+                "fundicion de tinyahuarco": "tinyahuarco", "tintay punco": "tintay puncu", "tomayquichua": "tomay kichwa",
+                "pampas del hospital": "pampas de hospital", "pinto de recodo": "pinto recodo",
+                "von humboldt": "alexander von humboldt", "san antonio de cumbaza": "san antonio",
+                "san agustin de cajas": "san agustin", "amarillis": "amarilis", "quilcapunco": "quilcapuncu",
+                "san francisco de yarusyacan": "san francisco de asis de yarusyacan",
+                "la banda del shilcayo": "la banda de shilcayo", "san luis de la lucma": "san luis de lucma"}
 
 
 def _name(s: str) -> str:

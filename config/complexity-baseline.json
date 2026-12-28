@@ -107,7 +107,7 @@
   "public/assets/js/historico-tabla.js::rowValues": 19,
   "public/assets/js/historico.js::fillContext": 26,
   "public/assets/js/historico.js::fillDetail.fine": 18,
-  "public/assets/js/historico.js::fillDetail.item": 21,
+  "public/assets/js/historico.js::fillDetail.item": 20,
   "public/assets/js/historico.js::fillLayers": 16,
   "public/assets/js/historico.js::fillLayers.(map callback) #2": 13,
   "public/assets/js/historico.js::fillPrevArea": 12,
