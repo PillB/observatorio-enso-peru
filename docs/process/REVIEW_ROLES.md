@@ -399,7 +399,7 @@ The trade-off of item 3 is that a useful feature waits while its numbers are in 
 
 | Likely tension | Default ruling | Who rules |
 |---|---|---|
-| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
+| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one, except as T18 says. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
 | Exact official wording against plain language | Keep the institution's level word and colour; add a plain sentence beside it | UXA at G4; DOM may veto a changed level word |
 | A simple tile against the uncertainty of its number | The number and its range or sample size stay in the same view, or one tap away | DSV at G5 |
 | More detail in logs to diagnose a failure against personal data in them | Log a code or a hash; no address, IP, name or computer name | PRL at G3a |
@@ -682,7 +682,7 @@ Alternatives: the architect decides everything and specialists advise; or every 
 
 Alternatives: correctness first with no exception; or false alarms and missed alerts weighed the same.
 
-1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one.
+1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one, except as T18 says.
 2. A hoax may pass as "better safe than sorry". Fixed: ADV holds V at G1b, where a source's trust is decided.
 3. The order may contradict the introduction of `AGENT.md`, "correctness of the data comes before everything else". Does not apply: an alert shown as "Nivel no leído" is correct; "green" would be both false and reassuring.
 4. Privacy ranks fifth, so it may look optional. Fixed: the legal minimum is in item 1; only what goes beyond it is fifth.

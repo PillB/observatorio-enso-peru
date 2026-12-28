@@ -110,7 +110,8 @@ SINTETICAS = {
     "copia-que-nombra-mas-lugares": lambda p: _solo(p, lambda en: {**_rojo(990, None, ["20"]), "source": cuenta.DEL_SENAMHI},
                                                     lambda en: {**_rojo(990, None, ["20", "24"]), "institution": "INDECI"}),
     "rojo-en-nueve-dias": lambda p: _solo(p, lambda en: {**_rojo(deps=["20"]), "valid": {"from": en(220), "until": en(240)}}),
-    # Sin la lista del SENAMHI, la copia del INDECI va suelta y puede decir otra cosa que el mensaje del SENAMHI, que manda.
+    # Sin la lista del SENAMHI, la copia del INDECI va suelta y puede decir otra cosa que el mensaje del SENAMHI: el mapa da el del
+    # SENAMHI y el Boletín, el más alto, con quién lo dijo.
     "mensaje-naranja-copia-roja": lambda p: _solo(p, lambda en: _copia(), lambda en: {**_rojo(990, None, ["20"]), "severity": {
         "rank": 2, "label": "Nivel naranja"}}),
     "mensaje-sin-nivel-copia-roja": lambda p: _solo(p, lambda en: {**_rojo(990, None, ["20"]), "severity": None}, lambda en: _copia()),
@@ -240,7 +241,7 @@ def test_el_boletin_no_dice_ni_mas_ni_menos_que_los_avisos(edicion):
     expect(filas).to_have_count(25)
     dicho = {f.get_attribute("data-dep"): _nivel_de_ahora(f) for f in filas.all()}
     al_menos = cuenta.por_departamento(edicion.feed, edicion.ahora, cuenta.es_del_boletin)
-    a_lo_mas = cuenta.por_departamento(edicion.feed, edicion.ahora)
+    a_lo_mas = cuenta.por_departamento(edicion.feed, edicion.ahora, el_mas_alto=True)
     assert {d: (al_menos[d], n, a_lo_mas[d]) for d, n in dicho.items() if not al_menos[d] <= n <= a_lo_mas[d]} == {}
 
 
@@ -274,9 +275,9 @@ def _de_la_palabra(m) -> int:
 def test_lo_que_se_manda_cuenta_los_departamentos_en_rojo(edicion):
     """El correo que envía n8n y el texto para WhatsApp salen de ``boletin.json`` sin pasar por la página: dicen lo de la hora
     en que se armó, no lo de la hora en que se mira."""
-    rojos = lambda *cuales: {d for d, n in cuenta.por_departamento(edicion.feed, edicion.armada, *cuales).items() if n == 3}  # noqa: E731
-    al_menos = len(rojos(cuenta.es_del_boletin))
-    a_lo_mas = len(rojos() | cuenta.rojos_que_vienen(edicion.feed, edicion.armada))  # cuenta también los que aún no empiezan
+    rojos = lambda **como: {d for d, n in cuenta.por_departamento(edicion.feed, edicion.armada, **como).items() if n == 3}  # noqa: E731
+    al_menos = len(rojos(cuales=cuenta.es_del_boletin))
+    a_lo_mas = len(rojos(el_mas_alto=True) | cuenta.rojos_que_vienen(edicion.feed, edicion.armada))  # cuenta también los que aún no empiezan
     correo = edicion.boletin["email"]["text"].split("En una frase:", 1)[1].split("\n", 1)[0]
     dicho = [int(n) for n in re.findall(r"(?:Departamentos: |^ )(\d+)(?: departamentos?)? en rojo", edicion.boletin["whatsapp"] + "\n" + correo, re.M)]
     assert dicho and all(al_menos <= n <= a_lo_mas for n in dicho), (al_menos, dicho, a_lo_mas, correo)
@@ -386,6 +387,16 @@ def test_sin_mapas_manda_la_lista_del_senamhi_y_no_la_copia_del_indeci(cambios, 
     suyo = _aviso(detail=None, source=cuenta.DEL_SENAMHI, **{**cambios, "aviso": {**num, **cambios.get("aviso", {})}})
     copia = _aviso(detail=None, source="news-indeci-coen", aviso=num)
     assert cuenta.por_departamento(_feed(copia, suyo), AHORA)["20"] == esperado
+
+
+def test_lo_mas_que_puede_decir_el_boletin_es_el_nivel_mas_alto_de_las_copias_y_nunca_pasa_de_los_mapas():
+    """Sin mapas, el Boletín da el más alto de los dos y el mapa el de quien manda. Con mapas, los dos dicen el de cada lugar."""
+    num = {"num": 533, "year": 2026}
+    copia = _aviso(detail=None, source="news-indeci-coen", aviso=num)
+    baja, con_mapas = (_aviso(source=cuenta.DEL_SENAMHI, aviso=num, **c) for c in ({"detail": None, "severity": {"rank": 2}}, {}))
+    lee = lambda suyo, **como: {d: n for d, n in cuenta.por_departamento(_feed(copia, suyo), AHORA, **como).items() if n}  # noqa: E731
+    assert lee(baja) == {"15": 2, "20": 2, "24": 2} and lee(baja, el_mas_alto=True) == {"15": 3, "20": 3, "24": 3}
+    assert lee(con_mapas) == lee(con_mapas, el_mas_alto=True) == {"20": 3, "15": 1}
 
 
 def test_un_aviso_sin_peligro_entra_en_el_boletin_por_su_titular_y_uno_sin_nivel_no_es_sin_avisos():
