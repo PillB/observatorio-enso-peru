@@ -135,8 +135,10 @@ jobs:
             { echo "::warning::No se pudo bajar el kit publicado: no se sabe si aceptaría este."; exit 0; }
           bad() { echo "::error::No se pudo comprobar que el kit publicado sea el de un commit de main. Si GitHub respondió, alguien cambió la publicación recolector-kit: revisar quién."; echo "alterado=si" >> "$GITHUB_OUTPUT"; exit 0; }
           if ! unzip -l publicado/kit.zip recolector-peru/python/tools/kit_origin.py > /dev/null; then
-            # Si main ya tenía la comprobación antes de este cambio, un kit sin ella no es viejo: alguien la quitó.
-            if gh api "repos/$GITHUB_REPOSITORY/contents/python/tools/kit_origin.py?ref=$BEFORE" > /dev/null 2>&1; then bad; fi
+            # Si main ya tenía la comprobación antes de este cambio, un kit sin ella no es viejo: alguien la quitó. Solo
+            # un «no existe» de GitHub dice que no la tenía.
+            gh api "repos/$GITHUB_REPOSITORY/contents/python/tools/kit_origin.py?ref=${BEFORE:-main}" > /dev/null 2> publicado/error && bad
+            grep -q "HTTP 404" publicado/error || bad
             echo "::warning::El kit publicado no trae la comprobación: es de antes de que existiera, o alguien lo cambió."; exit 0
           fi
           commit="$(python python/tools/kit_origin.py commit publicado/kit.zip)" || bad

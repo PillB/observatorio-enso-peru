@@ -341,7 +341,7 @@ def test_the_token_is_not_in_the_list_of_processes(tmp_path):
 RUNS = {KO: (REPO / KO).read_bytes().replace(b"import sys\n", b"import sys\nprint('CORRE')\n", 1)}
 
 
-def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict | None = None, before: str = "") -> subprocess.CompletedProcess:
+def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict | None = None, before: str = "sin-comprobacion") -> subprocess.CompletedProcess:
     """El paso del flujo que prueba el kit nuevo con la comprobación del publicado, con un curl y un gh de mentira. ``rules``: la
     comprobación de este commit; ``new``: lo que el kit nuevo trae de más; ``before``: el commit de main anterior a este."""
     steps = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
@@ -355,7 +355,9 @@ def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict 
     says = {"curl": f'cp "{web}/kit.zip" "$3"' if published else "exit 22", "python": f'exec "{sys.executable}" "$@"',
             "gh": f'case "${{@: -1}}" in "repos/x/y/compare/{COMMIT}...main") cat "{web}/said.json";; '
                   f'"repos/x/y/git/trees/{COMMIT}?recursive=1") cat "{web}/tree.json";; '
-                  f'"repos/x/y/contents/{KO}?ref={COMMIT}"|"repos/x/y/contents/{KO}?ref=con-comprobacion") cat "{web}/git.py";; *) exit 1;; esac'}
+                  f'"repos/x/y/contents/{KO}?ref={COMMIT}"|"repos/x/y/contents/{KO}?ref=con-comprobacion"|"repos/x/y/contents/{KO}?ref=main") '
+                  f'cat "{web}/git.py";; *"?ref="|*"?ref=sin-comprobacion") echo "gh: Not Found (HTTP 404)" >&2; exit 1;; '
+                  '*) echo "gh: HTTP 502" >&2; exit 1;; esac'}
     for name, what in says.items():
         (commands / name).write_text(f"#!/bin/bash\n{what}\n")
         (commands / name).chmod(0o755)
@@ -391,9 +393,10 @@ def test_the_published_kit_is_checked_and_its_program_never_runs(tmp_path, publi
 
 @pytestmark_bash
 @pytest.mark.skipif(not shutil.which("unzip") or not shutil.which("jq"), reason="requiere unzip y jq")
-@pytest.mark.parametrize("before,said", [("sin-comprobacion", [OLD]), ("", [OLD]), ("con-comprobacion", [BAD])])
+@pytest.mark.parametrize("before,said", [("sin-comprobacion", [OLD]), ("con-comprobacion", [BAD]), ("sin-respuesta", [BAD]), ("", [BAD])])
 def test_taking_the_check_out_of_the_kit_does_not_avoid_the_alarm(tmp_path, before, said):
-    """Un kit sin la comprobación es de antes de que existiera solo mientras main no la tenga."""
+    """Un kit sin la comprobación es de antes de que existiera solo mientras main no la tenga, y eso lo dice un «no existe» de
+    GitHub: otra falla no. En una corrida a mano no hay commit anterior y se pregunta por main."""
     r = _published_step(tmp_path, {"python/tools/otro.py": b""}, AHEAD, DEMANDS, before=before)
     assert (r.returncode, _notices(r)) == (0, said), r.stdout + r.stderr
     assert (tmp_path / "output").read_text() == ("alterado=si\n" if said == [BAD] else "")
