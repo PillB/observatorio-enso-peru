@@ -38,8 +38,10 @@ import urllib.parse
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+from itertools import filterfalse
 from typing import Any, Optional
 
+from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
 from .sourcefeed import DIRECT
 from .zonas import active_levels, by_unit, later_starts, split_levels
@@ -189,6 +191,11 @@ def is_fen(it: dict) -> bool:
     if hz & set(FEN_HAZARDS):
         return True
     return not hz and bool(FEN_TITLE_RE.search(it.get("title") or ""))
+
+
+def _closes_swell(it: dict) -> bool:
+    """El aviso con que la DHN cierra un oleaje. Contaba como uno más: «Nuevo aviso de la DHN: oleaje anómalo.»"""
+    return it.get("source") == "news-dhn-avisos" and DHN_NORMAL in (it.get("title") or "")
 
 
 def precedence(it: dict) -> int:
@@ -507,7 +514,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
     reports, others = [], 0
-    for it in group.get("items") or []:
+    for it in filterfalse(_closes_swell, group.get("items") or []):
         ph = phase(it, now)
         deps, fine, approx = _places(it)
         if it.get("kind") == "reporte":

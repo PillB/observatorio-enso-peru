@@ -1088,6 +1088,11 @@ const feedsTable = (feeds, deps) => html`<div class="table-wrap"><table><thead><
   <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
   ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`;
 
+// «del Perú en Piura sobre lluvias»: lo que muestra la lista de los medios.
+const pressWhat = ({ tab, dep, peligro }, deps) => {
+  const haz = peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[peligro] || peligro;
+  return `${tab === 'peru' ? 'del Perú' : 'del mundo'}${dep && deps[dep] ? ` en ${deps[dep]}` : ''}${haz ? ` sobre ${haz.toLowerCase()}` : ''}`;
+};
 const noPress = (clusters) => (clusters === undefined ? '<p class="card" role="status">Cargando las noticias de los medios…</p>'
   : '<p class="card">Las noticias no están disponibles en esta publicación.</p>');
 
@@ -1123,18 +1128,21 @@ VIEWS.noticias = {
     const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
     // Los avisos oficiales no esperan a las noticias de los medios (``clusters`` sin definir: están en camino).
-    let clusters, feeds, deps = AM.DEP_NAMES;
+    let clusters, feeds, shown = false, deps = AM.DEP_NAMES;
     const press = Promise.all([hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]).then((got) => {
       [clusters, feeds] = got;
       deps = clusters?.departmentNames || deps;
+      // Quien ya mira «Perú» o «Mundo» las ve al llegar. Solo la lista: redibujar el mapa cerraba lo abierto y quitaba el foco.
+      if (shown && body.isConnected && cur.tab !== 'oficial') paint(cur);
     });
     const feed = await load('feed.json');
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
     // La pestaña por defecto no se anota: no es un filtro.
-    // La vista es la que anotó el mapa, que pudo llegar después de pintar la lista: con la de ``p``, un filtro la quitaba.
-    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries({ ...p, vista: newsParams().vista }).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
+    // La vista es la que se acaba de elegir o la que anotó el mapa, que pudo llegar después de pintar la lista: con la de ``p``,
+    // un filtro la quitaba.
+    const setUrl = (p, vista = newsParams().vista) => owner.replace(new URLSearchParams(Object.entries({ ...p, vista }).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
@@ -1144,24 +1152,32 @@ VIEWS.noticias = {
       if (p.peligro && p.peligro !== 'enso' && !HAZARD_LABEL[p.peligro]) p.peligro = '';
       Object.assign(p, AM.readFilter(p));
       cur = p;
+      shown = true;
       map?.update();
+      paint(p);
+    };
+    const paint = (p) => {
       const { tab } = p;
       $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); });
-      if (tab === 'oficial') {
-        const f = AM.readFilter(p);
-        const group = (g) => {
-          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
-          const items = AM.filterItems(g.items, f);
-          return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
-            <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
-            ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
-        };
-        body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
-        $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
-        $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
-        return;
-      }
-      if (!clusters) { body.innerHTML = noPress(clusters); return; }
+      if (tab === 'oficial') paintOfficial(p);
+      else if (clusters) paintPress(p);
+      else body.innerHTML = noPress(clusters);
+    };
+    const paintOfficial = (p) => {
+      const f = AM.readFilter(p);
+      const group = (g) => {
+        if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
+        const items = AM.filterItems(g.items, f);
+        return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
+          <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
+          ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
+      };
+      body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
+      $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
+      $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
+    };
+    const paintPress = (p) => {
+      const { tab } = p;
       const region = (clusters.clusters || []).filter((c) => c.region === tab);
       const byKind = (c) => !p.tipo || (c.kinds || ['diario']).some((k) => KIND_GROUP[k] === p.tipo);
       const byDep = (c) => (!p.dep || (c.departments || []).includes(p.dep)) && (!p.edad || Date.now() - Date.parse(c.last || c.first) <= Number(p.edad) * 36e5);
@@ -1179,8 +1195,7 @@ VIEWS.noticias = {
         ${tab === 'peru' ? html`<label class="dep-select"><span>Departamento</span><select id="news-dep"><option value="">Todo el Perú (${region.filter((c) => byKind(c) && byHaz(c)).length})</option>${depOpts.map((d) => html`<option value="${d}" ${d === p.dep ? 'selected' : ''}>${deps[d]} (${depCount[d] || 0})</option>`)}</select></label>` : ''}
         <label class="dep-select"><span>Peligro</span><select id="news-haz"><option value="">Todos (${hazBase.length})</option>${hazOpts.map(([h, l, n]) => html`<option value="${h}" ${h === p.peligro ? 'selected' : ''}>${l} (${n})</option>`)}</select></label>
       </div>`;
-      const hazWhat = p.peligro ? ` sobre ${(p.peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[p.peligro] || p.peligro).toLowerCase()}` : '';
-      const what = `${tab === 'peru' ? 'del Perú' : 'del mundo'}${p.dep && deps[p.dep] ? ` en ${deps[p.dep]}` : ''}${hazWhat}`;
+      const what = pressWhat(p, deps);
       $('#news-live').textContent = `${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what}`;
       body.innerHTML = String(html`${filters}<section class="card" aria-label="Noticias ${what}">${list.length ? html`<p class="muted small news-count">${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what} en los últimos ${clusters.days} días</p><ul class="feed">${list.map((c) => clusterItem(c, deps, p.dep))}</ul>` : html`<p class="muted">No hay noticias ${what} con este filtro en los últimos ${clusters.days} días.</p>`}</section>`);
       $$('.kind-chip', body).forEach((b) => b.addEventListener('click', () => {
@@ -1206,7 +1221,7 @@ VIEWS.noticias = {
         onFilter: (partial) => {
           const n = { ...cur, ...partial };
           if (n.tab === 'mundo') n.tab = 'oficial';
-          setUrl(n);
+          setUrl(n, partial.vista);
           show(n);
         },
       }).then((m) => {
@@ -1222,11 +1237,9 @@ VIEWS.noticias = {
       const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
       if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
-    const early = clusters === undefined;
-    show(newsParams());
+    if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
     await press;
     if (!body.isConnected) return; // la persona ya se fue
-    if (early && cur.tab !== 'oficial') show(cur);
     $('#feeds-status .feeds-table').innerHTML = feeds ? String(feedsTable(feeds, deps)) : 'No disponible.';
   },
 };

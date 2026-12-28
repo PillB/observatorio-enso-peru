@@ -1602,6 +1602,57 @@ def test_the_official_warnings_do_not_wait_for_the_press(site, browser, tab):
         ctx.close()
 
 
+def test_the_press_arriving_late_leaves_the_map_as_it_was(site, browser):
+    """Cambia la lista de abajo, no el filtro del mapa: redibujarlo cerraba «Ver el mapa como lista» y soltaba el foco."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"data/news/clusters\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/noticias?tab=peru")
+        expect(pg.locator("#alert-map path.dep").first).to_be_visible()
+        expect(pg.locator("#news-body")).to_contain_text("Cargando las noticias de los medios…")
+        pg.locator(".amap-a11y > summary").click()
+        pg.locator(".amap-a11y [data-dep]").first.focus()
+        abiertas.pop().continue_()
+        expect(pg.locator("#news-body .kind-chip").first).to_be_visible()
+        expect(pg.locator(".amap-a11y")).to_have_attribute("open", "")
+        expect(pg.locator(".amap-a11y [data-dep]").first).to_be_focused()
+    finally:
+        ctx.close()
+
+
+def test_the_press_shows_when_it_arrives_even_if_the_map_hangs(site, browser):
+    """Quien eligió «Perú» mientras el mapa cargaba leía «Cargando las noticias…» hasta que se dejaba de esperar al mapa.
+    Y cuando se deja de esperar, la lista ya pintada no se vuelve a pintar: quien estaba en un filtro lo perdía."""
+    base, root = site
+    if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
+        pytest.skip("la publicación no trae avisos o noticias")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"data/news/clusters\.json"), abiertas.append)
+    pg.route(re.compile(r"assets/peru-map\.json"), lambda ruta: None)
+    try:
+        with pg.expect_request(re.compile(r"assets/peru-map\.json")):  # desde aquí, las pestañas ya responden
+            pg.goto(f"{base}#/noticias")
+        cuerpo, espera = pg.locator("#news-body"), pg.locator("#alert-map")
+        pg.get_by_role("tab", name="Perú").click()
+        expect(cuerpo).to_contain_text("Cargando las noticias de los medios…")
+        abiertas.pop().continue_()
+        chip = cuerpo.locator(".kind-chip").first
+        expect(chip).to_be_visible(timeout=2500)
+        expect(espera).not_to_contain_text("Cargando el mapa de alertas…")
+        chip.focus()
+        expect(espera).to_have_text("Cargando el mapa de alertas…", timeout=6000)
+        expect(chip).to_be_focused()
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("w, ancla", [(390, "none"), (390, "auto"), (1280, "none")])
 def test_a_late_map_does_not_move_what_the_person_is_reading(site, browser, w, ancla):
     """El mapa aparecía encima de la lista que la persona ya leía y en un teléfono la bajaba más de dos pantallas. Sin la

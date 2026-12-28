@@ -196,6 +196,11 @@ _DHN_AV_LITORAL_RE = re.compile(r"\bLitoral\s+((?:Norte|Centro|Sur)\b(?:\s*(?:,|
 _DHN_AV_TRAMO_RE = re.compile(r"\b(?:Litoral|Zona)\s+(?:Norte|Centro|Sur)\b")
 #: El aviso con que la DHN cierra un oleaje: «Actualmente se presenta condiciones normales en todo el litoral».
 _DHN_AV_NORMAL_RE = re.compile(r"condiciones normales en todo el litoral|en todo el litoral se presentan? condiciones normales", re.I)
+#: Lo que el título del sitio dice de ese aviso; ``boletin.events`` lo reconoce por aquí.
+DHN_NORMAL = "condiciones normales en todo el litoral"
+#: Lo que anuncia un oleaje aunque la misma frase diga «normal»: «persiste el oleaje anómalo, restableciéndose las condiciones
+#: normales desde el jueves», «se presentan condiciones normales; sin embargo, se espera la ocurrencia de oleajes anómalos».
+_DHN_AV_OLEAJE_RE = re.compile(r"\boleajes?\b(?!\s+normal)|\bsin embargo\b", re.I)
 #: Dónde termina el pronóstico, siempre al empezar una línea: el punto 2 (no una fecha partida, «hasta el sábado / 2. Luego…»), la
 #: leyenda, la nota o la firma.
 _DHN_AV_FIN_RE = re.compile(r"\b(?!(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|d[ií]a|el|al|del|y)\b)\w+\W*(?=\n2\s?\.[\s-])"
@@ -251,24 +256,35 @@ def _dhn_tramos(text: str) -> list[tuple[str, str]]:
     return [(m.group(1).lower(), text[m.end(): after]) for m, after in zip(labels, [m.start() for m in labels[1:]] + [end.end()])]
 
 
+def _dhn_nivel(dice: str) -> Optional[int]:
+    """El nivel más alto que se dice de un tramo (índice en ``_SWELL``) o -1 si solo se dice que está en condiciones normales. None
+    si se anuncia un oleaje sin su nivel: «persiste el oleaje anómalo, disminuyendo a ligero» no es ligero."""
+    if re.search(r"\boleaje\s+an[oó]malo\b", dice, re.I):
+        return None
+    found = [_SWELL.index(re.sub("a$", "o", " ".join(x.lower().split()))) for x in _SWELL_RE.findall(dice)]
+    if found:
+        return max(found)
+    return -1 if re.search(r"\bnormal", dice, re.I) and not _DHN_AV_OLEAJE_RE.search(dice) else None
+
+
 def _dhn_levels(lines: list[str]) -> Optional[dict[str, int]]:
     """El nivel más alto que un aviso de oleaje da a cada tramo del litoral (índice en ``_SWELL``), sin los que están en condiciones
     normales. None si no se leyó entero: un nivel que falta se lee como que ahí no pasa nada.
 
-    Entero quiere decir que los tres tramos salen una vez cada uno, con un nivel o con «normal». Así son los 410 avisos
-    guardados que traen la lista de tramos; exigirlo cubre cualquier otra forma de escribirla, sin tener que preverla."""
+    Entero quiere decir que los tres tramos salen una vez cada uno, con un nivel o con condiciones normales y ningún oleaje. Así
+    son los 410 avisos guardados que traen la lista de tramos."""
     text = "\n".join(lines)
-    if _DHN_AV_NORMAL_RE.search(text) and not _SWELL_RE.search(text.split("\nNota", 1)[0]):
+    if _DHN_AV_NORMAL_RE.search(text) and _dhn_nivel(text.split("\nNota", 1)[0]) == -1:
         return {}
     level: dict[str, int] = {}
     seen: list[str] = []
     for tramos, dice in _dhn_tramos(text):
-        found = [_SWELL.index(re.sub("a$", "o", " ".join(x.lower().split()))) for x in _SWELL_RE.findall(dice)]
-        if not found and not re.search(r"\bnormal", dice, re.I):
+        nivel = _dhn_nivel(dice)
+        if nivel is None:
             return None
         names = re.findall(r"norte|centro|sur", tramos)
         seen += names
-        level.update({tramo: max(found) for tramo in names if found})
+        level.update({tramo: nivel for tramo in names if nivel >= 0})
     return level if sorted(seen) == ["centro", "norte", "sur"] else None
 
 
@@ -276,7 +292,7 @@ def _dhn_oleaje(level: Optional[dict[str, int]]) -> tuple[str, list[str]]:
     """Qué dice un aviso de oleaje (el nivel más alto y en qué tramos del litoral) y los departamentos que toca. Si no se leyó
     entero, ningún nivel y toda la costa: con los que nombra el texto cortado quedaban uno o dos, casi siempre Tumbes."""
     if not level:
-        return ("", _litoral(DHN_LITORAL)) if level is None else ("condiciones normales en todo el litoral", [])
+        return ("", _litoral(DHN_LITORAL)) if level is None else (DHN_NORMAL, [])
     top = max(level.values())
     where = [k for k in ("norte", "centro", "sur") if level.get(k) == top]
     return f"oleaje {_SWELL[top]} en el litoral {_join(where)}", _litoral(level)

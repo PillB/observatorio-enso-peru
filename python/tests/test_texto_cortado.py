@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from enso import boletin, documentos as D, feedparse as F, hazardparse as H, news as N
+from enso import boletin, documentos as D, feedparse as F, hazardparse as H, news as N, sourcefeed
 from enso.feeds import peru
 
 FIX = Path(__file__).parent / "fixtures"
@@ -226,6 +226,26 @@ def test_el_aviso_que_cierra_un_oleaje_dice_que_todo_esta_normal():
                                                       "2024-03-26", "2024-02-28", "2022-07-20"]
     # «Persiste el oleaje moderado … Se estima el restablecimiento de las condiciones normales»: no es un cierre.
     assert H._dhn_levels(["Persiste el oleaje moderado en el litoral sur.", "Se estiman condiciones normales en todo el litoral desde el lunes."]) is None
+    # Ni lo es uno que anuncia un oleaje sin decir su nivel. La primera es la oración con que empezaron los N° 74, 76 y 80 de 2024.
+    for dice in ("actualmente en todo el litoral se presentan condiciones normales; sin embargo, se espera la ocurrencia de oleajes anómalos del suroeste.",
+                 "actualmente se presenta condiciones normales en todo el litoral. Se prevé el arribo de oleaje del suroeste.",
+                 "actualmente se presenta condiciones normales en todo el litoral; sin embargo, se prevé que aumente la altura de las olas.",
+                 "Persiste el oleaje anómalo. Se estima el restablecimiento de las condiciones normales en todo el litoral desde el lunes."):
+        assert H._dhn_levels([dice, "Nota: Clasificación del estado de mar en la zona costera"]) is None, dice
+
+
+@pytest.mark.parametrize("titulo, anuncia", [("condiciones normales en todo el litoral", False), ("oleaje fuerte en el litoral sur", True)])
+def test_el_boletin_no_anuncia_un_oleaje_con_el_aviso_que_lo_cierra(titulo, anuncia):
+    """«Nuevo aviso de la DHN: oleaje anómalo.» salía con el aviso que dice que todo volvió a lo normal, y contaba como vigente."""
+    e = next(i for i in _leer(DHN_TODOS, "dhn-avisos") if titulo in i["title"])
+    ahora = datetime(2026, 11, 21, 18, tzinfo=timezone.utc)
+    f, e = N.FEED_BY_ID["dhn-avisos"], dict(e, title=e["title"].split(" (")[0], published="2026-11-21T12:00:00-05:00")
+    filas = sourcefeed.alerts([N._entry_item(f, e, N._status(f, ahora), ahora.isoformat(), ahora.isoformat(), "")], ahora)
+    assert [(a["source"], a["hazards"]) for a in filas] == [("news-dhn-avisos", ["oleaje"])]
+    vacio = boletin.build({"groups": [{"id": "alertas", "items": []}]}, {}, None, ahora)
+    doc = boletin.build({"groups": [{"id": "alertas", "items": filas}]}, {}, None, ahora, vacio)
+    assert (len(doc["events"]), doc["counts"]["avisos"]) == (anuncia, anuncia)
+    assert any("Nuevo aviso de la DHN: oleaje anómalo" in c["text"] for c in doc["changes"]) is anuncia
 
 
 _SALTO = re.compile(r"<br\s*/?>")
@@ -252,6 +272,11 @@ FORMATOS = {
     "«- Costa Sur»": (lambda c: re.sub(r"(?:c[).]\s*)?Litoral Sur", "- Costa Sur", c), False),
     "«- Sur»": (lambda c: re.sub(r"(?:c[).]\s*)?Litoral Sur", "- Sur", c), False),
     "un tramo sin nivel": (lambda c: re.sub(r"(Litoral Sur[^:]*:).*?(?=<br />\s*2\.)", r"\1 persiste el oleaje anómalo del suroeste.", c, flags=re.S), False),
+    # Así termina casi siempre el tramo: la palabra «normales» no dice que hoy lo esté.
+    "un tramo sin nivel que volverá a lo normal": (
+        lambda c: re.sub(r"(Litoral Sur[^:]*:).*?(?=<br />\s*2\.)",
+                         r"\1 persiste el oleaje anómalo del suroeste, restableciéndose las condiciones normales desde la noche del jueves.", c, flags=re.S), False),
+    "«oleaje anómalo» en vez del nivel": (lambda c: re.sub(r"oleaje (muy fuerte|ligero|moderado|fuerte)", "oleaje anómalo", c), False),
 }
 COSTA = {"Tumbes", "Piura", "Lambayeque", "La Libertad", "Áncash", "Lima", "Callao", "Ica", "Arequipa", "Moquegua", "Tacna"}
 
