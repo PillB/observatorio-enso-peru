@@ -113,6 +113,7 @@ def _pon(page, pref) -> None:
     page.reload()
     page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)")
     page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")
+    page.wait_for_load_state("networkidle")  # como en ``abre``: adelantar el reloj vence lo que todavía se está leyendo
 
 
 def _abre_ventana(page):

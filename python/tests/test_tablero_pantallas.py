@@ -114,6 +114,7 @@ def abre(browser, sitio, request):
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
+        page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
         return page, api
 
     yield _abre
