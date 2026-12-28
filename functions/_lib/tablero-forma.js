@@ -1,11 +1,18 @@
 // La forma mínima de los documentos de los robots. No los interpreta: comprueba lo que, si falta, deja la pantalla vacía
 // o con un color que no existe mientras parece estar al día. El esquema completo lo valida cada robot antes de enviar.
+//
+// En `tormentas`, una lista de tormentas vacía es una respuesta («no se ve ninguna») y por eso se acepta. Lo que no puede
+// faltar son las ventanas: sin ellas, «no hay tormentas» y «no hay dato» se verían igual. Y tiene que decir cuándo vence, y que
+// sea pronto: sin esa hora, la página seguiría mostrando como vigente una proyección de hace una semana.
+
+import { horaValida } from './tablero-base.js';
 
 const ESTADOS = { fuentes: ['ok', 'atrasado', 'sin_dato', 'error'], corridas: ['ok', 'atrasado', 'sin_dato', 'error'], indicadores: ['vigente', 'atrasado', 'sin_dato'] };
 /** Las listas de cada documento y si pueden venir vacías. Sin fuentes, corridas o indicadores no hay nada que mostrar. */
 const LISTAS = {
   externo: { fuentes: false, indicadores: false },
   prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
+  tormentas: { ventanas: false, tormentas: true, distritos: true },
 };
 const CON_NIVEL = new Set(['indicadores', 'pronosticos']);
 
@@ -26,11 +33,21 @@ function fallaDeLista(lista, filas, vacia) {
   return i < 0 ? null : `${lista}[${i}]: ${fallaDeFila(lista, filas[i])}.`;
 }
 
+/** Lo más que puede valer una proyección de tormentas desde que se calculó. El motor le da 90 minutos desde la imagen. */
+const VALE_MS = 2 * 3600e3;
+
+function fallaDeHoras(doc) {
+  if (!horaValida(doc.imagen?.hora)) return 'imagen.hora: debe ser una hora UTC con segundos y Z.';
+  if (!horaValida(doc.venceEn)) return 'venceEn: debe ser una hora UTC con segundos y Z.';
+  const vale = Date.parse(doc.venceEn) - Date.parse(doc.generadoEn);
+  return vale > 0 && vale <= VALE_MS ? null : 'venceEn: debe ser posterior a generadoEn, por dos horas como mucho.';
+}
+
 /** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
 export function fallaDeForma(tipo, doc) {
   for (const [lista, vacia] of Object.entries(LISTAS[tipo])) {
     const f = fallaDeLista(lista, doc[lista], vacia);
     if (f) return f;
   }
-  return null;
+  return tipo === 'tormentas' ? fallaDeHoras(doc) : null;
 }

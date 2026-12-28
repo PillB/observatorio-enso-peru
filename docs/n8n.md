@@ -13,13 +13,14 @@ registro de fuentes ──► n8n (AWS) ──► rama data-n8n ──┐
                         servidor del Perú ─► data-peru ─┘   (directo › relay más reciente › Internet Archive)
 ```
 
-Hay seis flujos, en `n8n/dist/`:
+Hay siete flujos, en `n8n/dist/`:
 
 | Archivo | Para qué | Credenciales |
 |---|---|---|
 | `enso-n8n-validacion.json` | Comprobar qué fuentes responden **desde ese n8n**. Descarga cada fuente del registro una vez y devuelve un informe (también en CSV) | Ninguna |
 | `enso-n8n-recolector.json` | Recolectar todos los días a las 22:50 (Lima) y publicar en `data-n8n` | Token de GitHub |
 | `enso-n8n-vigilante.json` | Cada 6 horas, revisar que el sitio publicado esté al día (`data/manifest.json`, `generatedAt` de menos de 30 h); si no, la ejecución falla y avisa | Ninguna |
+| `enso-n8n-reloj.json` | Pedir a GitHub, a su hora, las corridas del Tablero: lo de afuera cada hora y lo que viene con cada corrida del ECMWF ([Reloj del Tablero](#reloj-del-tablero)) | La misma de GitHub del recolector |
 | `enso-n8n-extractor.json` | Respaldo con OpenAI para leer los informes del ENFEN cuando su formato cambia: el pipeline lo llama por un webhook con token y recibe una propuesta en JSON para revisión | OpenAI del colega y un token propio |
 | `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): al momento si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
 | `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación). Recibe la dirección, el tipo de correo y la clave del enlace; el texto está en el flujo | Gmail (OAuth2); «Header Auth» con el secreto compartido |
@@ -197,6 +198,20 @@ Reimportar el flujo vuelve a poner la dirección con que se construyó. Si el
 sitio pasa a otra dirección (un dominio propio), construir los flujos con
 `N8N_SITE_URL=https://<dirección>/ node n8n/build.mjs` o volver a cambiar el
 campo después de cada importación.
+
+## Reloj del Tablero
+
+GitHub no cumple la hora de sus corridas programadas: del 25 al 28 de diciembre de 2026 llegó una de `tablero.yml` cada 6
+horas, con cuatro turnos pedidos por hora, y las de `tablero-prospectiva.yml` llegaron de 4 a 6 horas tarde. El
+recolector de n8n, programado a las 22:50, publicó la copia del 27 a las 22:56. Con este flujo es n8n quien las pide.
+
+1. Importar `enso-n8n-reloj.json`. Usa la credencial `GitHub ENSO (n8n)` del recolector (paso 3): el permiso «Contents: Read
+   and write» ya alcanza para pedir una corrida (`repository_dispatch`). No hace falta otro token.
+2. **Execute workflow** una vez. Los dos nodos deben terminar en verde y, en GitHub → **Actions**, aparecer una corrida de
+   `tablero` y otra de `tablero-prospectiva`.
+3. Activarlo (paso 5).
+
+Si el token vence o pierde el permiso, la ejecución falla y avisa el «Error workflow». Los turnos de GitHub quedan como respaldo.
 
 ## Extractor de informes con OpenAI (opcional)
 

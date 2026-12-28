@@ -56,4 +56,4 @@ Las columnas están explicadas en [`n8n/nodes/luz-leeme.md`](../nodes/luz-leeme.
 
 ## Si se aprueba
 
-Falta pasar el JSON a `n8n/dist` (de `PROPOSALS` a `WORKFLOWS` en `n8n/build.mjs`) y sumarlo a `docs/n8n.md` y al diagrama de arquitectura. Este PR, el 314 y el 315 tocan las mismas líneas de `n8n/build.mjs`, `n8n/README.md`, `.github/workflows/n8n.yml` y `docs/ROUNDS.md`: el que se una después tendrá que resolver esos choques.
+Falta pasar el JSON a `n8n/dist` (de `PROPOSALS` a `WORKFLOWS` en `n8n/build.mjs`) y sumarlo a `docs/n8n.md` y al diagrama de arquitectura. Este PR, el 314 y el 315 tocan las mismas líneas de `n8n/build.mjs`, `n8n/README.md` y `.github/workflows/n8n.yml`: el que se una después tendrá que resolver esos choques.

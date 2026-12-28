@@ -297,6 +297,28 @@ const watcher = workflow('EnsoVigilante001', 'ENSO · Vigilante del sitio public
   return c;
 })());
 
+// ---------------------------------------------------------------- reloj del Tablero
+// GitHub atrasa u omite las corridas programadas: del 25 al 28 de diciembre de 2026 llegó una de tablero.yml cada 6 horas,
+// con cuatro turnos pedidos por hora. n8n llega a su hora, así que las pide él. Un pedido rechazado (token vencido o sin
+// permiso) hace fallar la ejecución y avisa el «Error workflow». Pedir de más no hace
+// daño: tablero.yml salta lo que sobra y tablero-prospectiva.yml baja solo lo que falta y vuelve a enviar su documento.
+const pide = (name, evento, y) => github(name, 'POST', 'https://api.github.com/repos/PillB/observatorio-enso-peru/dispatches',
+  `={{ JSON.stringify({ event_type: '${evento}', client_payload: { from: 'n8n' } }) }}`, { retry: true, extra: { x: 240, y } });
+const cron = (name, expresiones, y) => node(name, 'n8n-nodes-base.scheduleTrigger', 1.2,
+  { rule: { interval: expresiones.map((expression) => ({ field: 'cronExpression', expression })) } }, { x: 0, y });
+const clock = workflow('EnsoReloj0000001', 'ENSO · Reloj del Tablero', [
+  cron('Cada hora', ['7 * * * *'], -120),
+  // El ECMWF termina de publicar hacia las 04:00 y las 16:00 de Lima. Son los mismos cuatro turnos de tablero-prospectiva.yml.
+  cron('Con cada corrida del ECMWF', ['40 4,16 * * *', '25 6,18 * * *'], 240),
+  node('Ejecutar a mano', 'n8n-nodes-base.manualTrigger', 1, {}, { x: 0, y: 60 }),
+  pide('Pedir lo de afuera', 'enso-tablero', -120),
+  pide('Pedir lo que viene', 'enso-prospectiva', 240),
+], {
+  ...chain(['Cada hora', 'Pedir lo de afuera']),
+  ...chain(['Con cada corrida del ECMWF', 'Pedir lo que viene']),
+  'Ejecutar a mano': { main: [['Pedir lo de afuera', 'Pedir lo que viene'].map((n) => ({ node: n, type: 'main', index: 0 }))] },
+});
+
 // ---------------------------------------------------------------- extractor
 // Respaldo con OpenAI para los informes del ENFEN cuando el lector determinista
 // encuentra un formato nuevo (python/enso/reports.py, llm_extract). Webhook
@@ -455,6 +477,7 @@ export const WORKFLOWS = {
   'enso-n8n-validacion.json': validation,
   'enso-n8n-recolector.json': collector,
   'enso-n8n-vigilante.json': watcher,
+  'enso-n8n-reloj.json': clock,
   'enso-n8n-extractor.json': extractor,
   'enso-n8n-boletin.json': bulletin,
   'enso-n8n-boletin-confirmar.json': confirmFlow,

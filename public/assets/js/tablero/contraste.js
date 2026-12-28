@@ -1,7 +1,7 @@
 // Motor de contraste: arma los casos de las ocho reglas (reglas.js) a partir de los documentos externo e interno, los
 // ordena por lo que más pesa y agrupa los repetidos. Corre en el navegador: los datos internos no salen de la sesión.
-import { afueraDe, indicadores, rangoPara } from './afuera.js';
-import { evaluar } from './reglas.js';
+import { afueraDe, indicadores, rangoPara, soloInternoDeEjemplo } from './afuera.js';
+import { esSuprimido, evaluar } from './reglas.js';
 import { hace, horasDesde } from './tiempo.js';
 
 /** Desde cuántas alertas iguales de un departamento se muestra una sola línea que se abre. */
@@ -71,6 +71,12 @@ export function porLugar(interno, ahora) {
   return (tipo, lugar) => mapa.get(`${tipo}:${lugar}`) || null;
 }
 
+/** De un código de sede a su nombre. Uno que no está en el catálogo queda como llegó. */
+export function nombreSede(interno) {
+  const nombres = new Map(interno.registros.filter((r) => r.tipo === 'sede').map((s) => [s.sede, s.nombre]));
+  return (codigo) => nombres.get(codigo) || codigo;
+}
+
 export const sedesActivas = (interno) => interno.registros.filter((r) => r.tipo === 'sede' && r.activa);
 const departamento = (sede) => sede.ubigeo.slice(0, 2);
 
@@ -103,10 +109,10 @@ function casoCerrada({ fueraAmplio, c }) {
   return ['R2', { ext, continuidad: c }, [eAfuera(fueraAmplio, ext), eContinuidad(c)]];
 }
 
-function casoRespaldo({ sede, c, registro }) {
+function casoRespaldo({ sede, c, registro, nombre }) {
   const quien = c.atiendeEn || sede.respaldo;
   const respaldo = quien ? registro('continuidad', quien) : null;
-  const dice = quien ? { ...eContinuidad(respaldo), texto: `Respaldo ${quien}: ${eContinuidad(respaldo).texto.toLowerCase()}` }
+  const dice = quien ? { ...eContinuidad(respaldo), texto: `Respaldo ${nombre(quien)}: ${eContinuidad(respaldo).texto.toLowerCase()}` }
     : evidencia('Adentro', 'No tiene respaldo asignado', 'Catálogo de sedes', sede.corte);
   return ['R4', { continuidad: c, respaldo: respaldo && respaldo.estado ? respaldo : null }, [eContinuidad(c), dice]];
 }
@@ -147,7 +153,7 @@ const eIndicador = (i, texto, siFalta) => (i
   ? evidencia('Afuera', i.estado === 'vigente' ? texto : `${i.nombre}: ${i.estado === 'sin_dato' ? 'sin dato' : 'atrasado'}`, i.institucion, i.datosHasta)
   : evidencia('Afuera', siFalta, 'Sin fuente', null));
 
-const enfermos = (s) => (s.enfermos === null ? (s.suprimido ? 'menos de 5 enfermos' : 'enfermos sin dato') : `${s.enfermos} enfermos`);
+const enfermos = (s) => (s.enfermos === null ? (esSuprimido(s, 'enfermos') ? 'menos de 5 enfermos' : 'enfermos sin dato') : `${s.enfermos} enfermos`);
 
 function casoDengue(d, registro) {
   const salud = registro('salud_personal', d.codigo);
@@ -164,7 +170,7 @@ function casoLluvia(d) {
   const aviso = valorVigente(d.aviso, 'rango'), sobre = valorVigente(d.umbral, 'valor');
   const oficial = d.aviso ? `${d.aviso.nombre}: ${COLOR[d.aviso.rango]}` : '';
   return [['R8', { aviso, sobreUmbral: sobre }, [eIndicador(d.aviso, oficial, 'Sin aviso de lluvia leído para la zona'),
-    evidencia('Afuera', sobre === null ? 'Estaciones sin lectura vigente' : `${sobre} estaciones sobre su umbral de lluvia`, d.umbral.institucion, d.umbral.datosHasta)]]];
+    evidencia('Afuera', sobre === null ? 'Estaciones sin lectura vigente' : `${sobre} ${sobre === 1 ? 'estación' : 'estaciones'} sobre su umbral de lluvia`, d.umbral.institucion, d.umbral.datosHasta)]]];
 }
 
 const mayor = (a, b) => (!a || (b.rango ?? -1) > (a.rango ?? -1) ? b : a);
@@ -217,21 +223,25 @@ export function agrupar(ordenadas) {
   return salida;
 }
 
+/** Reglas que comparan dos datos de afuera: valen aunque lo interno sea de ejemplo. */
+const DE_AFUERA = ['R8'];
+
 /**
  * El contraste completo a la hora ``ahora``.
- * → { lineas: lo que no cuadra o falta, ya agrupado; cuadran, noCuadran, faltan: cuántas comparaciones }
+ * → { lineas: lo que no cuadra o falta, ya agrupado; cuadran, noCuadran, faltan: cuántas comparaciones;
+ *     inventado: las agencias son de ejemplo y lo de afuera no; noCuadranAfuera: cuántas no cuadran sin contar agencias }
  */
 export function contrastar(docs, ahora, { estaciones = {} } = {}) {
   const { interno } = docs;
   if (!interno) return { lineas: [], cuadran: 0, noCuadran: 0, faltan: 0, sinInterno: true };
   const config = interno.configuracion, max = { ...config.maxHoras };
-  const lista = indicadores(docs, ahora), registro = porLugar(interno, ahora), sedes = sedesActivas(interno);
+  const lista = indicadores(docs, ahora), registro = porLugar(interno, ahora), sedes = sedesActivas(interno), nombre = nombreSede(interno);
   const clientes = new Map();
   for (const s of sedes) clientes.set(departamento(s), (clientes.get(departamento(s)) || 0) + (s.clientesDia || 0));
   const donde = { estaciones, radio: config.reglas['C2.radioKm'] };
   const todas = [
     ...sedes.flatMap((sede) => deSede({
-      sede, registro, max, c: registro('continuidad', sede.sede), entorno: registro('entorno', sede.sede),
+      sede, registro, nombre, max, c: registro('continuidad', sede.sede), entorno: registro('entorno', sede.sede),
       fuera: afueraDe(sede, lista, donde), fueraAmplio: afueraDe(sede, lista, { ...donde, amplio: true }),
     }, ahora, config)),
     ...departamentos(lista).flatMap((d) => deDepartamento(d, registro, clientes, ahora, config)),
@@ -240,5 +250,6 @@ export function contrastar(docs, ahora, { estaciones = {} } = {}) {
   return {
     lineas: agrupar(todas.filter((x) => x.resultado !== 'cuadra')),
     cuadran: cuantas('cuadra'), noCuadran: cuantas('no_cuadra'), faltan: cuantas('falta_dato'), sinInterno: false,
+    inventado: soloInternoDeEjemplo(docs), noCuadranAfuera: todas.filter((x) => x.resultado === 'no_cuadra' && DE_AFUERA.includes(x.regla)).length,
   };
 }
