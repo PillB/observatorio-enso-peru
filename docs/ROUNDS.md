@@ -3,6 +3,42 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Dengue: qué pasa con la lista si la fuente cambia
+
+El propietario pidió simular cómo pueden cambiar las fuentes y corregir lo que aparezca. La revisión de la página del dengue había dejado anotado que el
+simulador del tablero no incluía este lector. Con enero cerca, además, la sala del CDC empieza de cero y no hay un corte del mismo año con qué compararla.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Falla pasada que toca (`AGENT.md`, sección 6): una fuente que cambia de forma en silencio. Dos avisos que ya estaban tenían el mismo hueco: solo miraban la última semana, o solo un corte del mismo año | `test_deriva_dengue.py` |
+| R1 | Meta: que ningún cambio de la fuente publique otra lista sin que nadie se entere. Puertas: G1 y G2 (lo que se cree de la fuente), G5 y G6; no cambia la pantalla ni el contrato. Roles: QRE, DOM, DSV y SEC | `test_ningun_cambio_pasa_callado` |
+| R2 | La historia de 2018 a 2026 del Observatorio, para saber cuánto cambia el país de una semana a otra sin que haya nada malo, y una lectura de la sala contra el Observatorio en las mismas semanas: cambia entre el 10 y el 21 % de los casos | `python -m tools.deriva_dengue --umbrales` |
+| R3 | Cuatro rutas, abajo | Las mismas |
+| R4 | Siete formas de fallar, abajo | Abajo |
+| R5 | El simulador; guardas en la lectura, en la comparación y en el cierre del año; un aviso nuevo, `den-pais-salta`, y `den-silencio` mientras dure | Las del PR |
+| R6 | 44 errores puestos a propósito en las guardas nuevas; las pruebas detectan todos | Las mismas |
+| R7 | De 140 cambios, 16 pasaban callados; quedan dos, que son el mismo, y están escritos en `ALLOWLIST` con su motivo | `test_lo_que_se_acepta_en_silencio_sigue_siendo_lo_unico` |
+| R8 | Informe en el PR. Sin verificar: una lectura de enero de verdad, que recién llega en la primera semana de 2027 | Sin prueba: es un informe |
+
+**Rutas de R3**
+
+| Ruta | Qué dio |
+|---|---|
+| Comparar el país de una semana a la siguiente, con el límite en lo más que cambió desde 2018 | Elegida. No habría avisado en ninguna de 456 semanas. Ve siempre el triple o un tercio; los acumulados, 92 de cada 100 veces; el doble, 77. Si en medio hay una semana que no se leyó, como se espera a mediados de enero, el triple 83 y el doble 27 |
+| Comparar cada semana con el promedio de las cuatro anteriores | Peor: para no avisar sin motivo hay que subir el límite, y entonces ve el doble 8 de cada 100 veces |
+| Para el doble, ver si todas las casillas son múltiplos de un mismo número | Elegida. Es exacta: ninguna semana desde 2018 lo cumple, y el doble y el triple lo cumplen siempre |
+| Para las semanas corridas, un límite a cuánto cambian los casos | No alcanza sola: correr una semana mueve entre el 24 y el 111 % de los casos, y la diferencia normal entre las dos fuentes llega al 21 %. Se compara si los casos encajan mejor un lugar al lado |
+
+### Decision red team
+
+1. El aviso del país sale sin motivo en enero, por los feriados. Gap: el límite se midió con semanas completas, y no hay lecturas de enero guardadas. Por eso avisa y no detiene la lista (T145).
+2. Una corrección de verdad del CDC se rechaza para siempre. Fixed: la que corre las semanas o mueve los casos espera a tres cortes, como las demás, `test_una_correccion_grande_del_cdc_se_acepta_cuando_tres_cortes_la_repiten`. Lo que no se acepta nunca es lo que no puede ser.
+3. Un descarte de casos con el brote creciendo se parece a la semana de antes, y se rechaza por corrido. Fixed: tiene que encajar el doble de bien, `test_que_suban_o_bajen_todos_no_es_estar_en_otra_semana`.
+4. Un brote que termina de golpe se lee como silencio cuatro semanas. Gap: con la historia, `den-silencio` habría salido en 37 de 456 semanas, no en 16. No abre incidencia, y su texto dice que puede faltar notificación.
+5. El simulador prueba lo que a su autor se le ocurrió. Gap: se tomaron los cambios del simulador del tablero y los errores comunes al armar una tabla (filas repetidas, acumulados, un año a medias). Uno que nadie imaginó puede pasar.
+6. En enero, las semanas corridas un lugar y sin la última pasan sin aviso. Gap: está en `ALLOWLIST` y en [dengue](tablero/dengue.md#si-la-fuente-cambia-y-sigue-cuadrando).
+7. La prueba tarda. Fixed: usa una sola lectura y corre en menos de un minuto; los cambios de forma repetidos por tabla se prueban en una.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable, NamedTuple, Optional
@@ -33,6 +34,7 @@ from ..textnorm import fold
 from . import ext_cdc
 from .den_modelo import al_codigo_de_la_serie
 from .ext_base import FuenteCaida
+from .ext_salud import fechas_se, se_de
 
 PAGINA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue"
 APLICACION = PAGINA.partition("?")[0]
@@ -43,6 +45,8 @@ SIN_CASOS = "No se presentan casos"
 TOPE_S, ESPERA_INICIO_S, ESPERA_S = 240, 60, 25
 #: Cuánto puede faltar sin invalidar la lectura: casos en distritos que no se reconocen, y diferencia de sumas.
 TOLERANCIA = 0.01
+#: Desde cuántas casillas con casos se mira si la tabla está copiada. Desde 2018, la semana con menos tuvo 12.
+CASILLAS = 12
 _CORTE = re.compile(r"Corte diario:\s*(\d{2})-(\d{2})-(\d{4})")
 _TITULO = re.compile(r"Casos de dengue según semana epidemiológica - (?P<lugar>.+?), (?P<anio>\d{4})")
 
@@ -277,20 +281,41 @@ def _avisa_perdidos(perdidos: list[tuple[str, int]], total: int) -> list[dict]:
                   f" ({f'{c} casos' if c >= 5 else 'menos de 5 casos'} en el año).") for n, c in perdidos]
 
 
+def _en_fecha(anio: int, semanas: int, corte: date) -> None:
+    """La tabla no puede traer una semana que no existe en ese año o que no había empezado el día de su corte. En enero la página puede
+    cambiar de año en el título y seguir con la tabla del que terminó: cuadra todo, y diciembre pasaría por el año nuevo."""
+    if (anio, semanas) > se_de(corte) or se_de(fechas_se(anio, 1)[0] + timedelta(weeks=semanas - 1)) != (anio, semanas):
+        raise FuenteCaida(f"trae hasta la semana {semanas} de {anio} y su corte es del {corte}")
+
+
+def _no_copiada(casos: dict[str, list[int]], semanas: int) -> None:
+    """Lo que un error al armar la tabla deja cuadrando: filas repetidas, y cada casilla sale por dos, o una semana copiada en la siguiente.
+    Ninguna semana desde 2018 tuvo todas sus casillas múltiplos de un mismo número, ni fue igual a la anterior."""
+    con = [n for v in casos.values() for n in v if n]
+    if len(con) >= CASILLAS and (veces := math.gcd(*con)) > 1:
+        raise FuenteCaida(f"los casos de todos los distritos son múltiplos de {veces}: la fuente los está contando varias veces")
+    columnas = list(zip(*casos.values()))
+    iguales = [s for s in range(2, semanas + 1) if columnas[s - 1] == columnas[s - 2] and sum(map(bool, columnas[s - 1])) >= CASILLAS]
+    if iguales:
+        raise FuenteCaida(f"la semana {iguales[-1]} trae los mismos casos que la anterior en todos los distritos")
+
+
 def matriz(crudo: bytes) -> Lectura:
     d = json.loads(crudo)
     tablas, corte = d["tablas"], date.fromisoformat(d["corte"])
     anios = {_TITULO.search(t["titulo"])["anio"] for t in tablas.values()}
     if len(anios) != 1:
         raise FuenteCaida(f"las tablas son de años distintos: {sorted(anios)}")
-    semanas = _ultima(tablas[PAIS]["datos"])
+    anio, semanas = int(anios.pop()), _ultima(tablas[PAIS]["datos"])
+    _en_fecha(anio, semanas, corte)
     nacional = _filas(tablas[PAIS], "Departamento", semanas)
     if not nacional:
         raise FuenteCaida("la tabla nacional llegó vacía")
     pais, armado = _suma([c for _, c in nacional]), _Pais(tablas, semanas)
     malas = {_legible(n): dif for n, casos in nacional if (dif := armado.departamento(n, casos))}
     avisos = _avisa_sumas(malas, sum(pais)) + _avisa_perdidos(armado.perdidos, sum(pais))
-    return Lectura(corte, int(anios.pop()), armado.casos, pais, avisos)
+    _no_copiada(armado.casos, semanas)
+    return Lectura(corte, anio, armado.casos, pais, avisos)
 
 
 def main(argv: Optional[list[str]] = None) -> int:

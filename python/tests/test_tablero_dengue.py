@@ -118,6 +118,75 @@ def test_una_tabla_que_cambio_de_forma_se_rechaza(sala, dano, motivo):
         den_sala.matriz(crudo(sala))
 
 
+def _de_semanas(sala: dict, corte: str, anio: int, semanas: int) -> dict:
+    """La sala con ese corte, ese año en los títulos y solo sus primeras semanas (o más: las que falten repiten la 49, con un caso más)."""
+    def deja(d):
+        return {k: v for k, v in d.items() if not k.isdigit() or int(k) <= semanas} | {str(s): d["49"] for s in range(52, semanas + 1) if "49" in d}
+    return {"corte": corte, "tablas": {n: {"titulo": t["titulo"].replace("2026", str(anio)), "datos": deja(t["datos"])} for n, t in sala["tablas"].items()}}
+
+
+@pytest.mark.parametrize("corte, anio, semanas, sirve", [
+    ("2027-01-04", 2027, 1, True), ("2027-01-02", 2027, 1, False),   # la primera de 2027 empieza el domingo 3
+    ("2027-01-09", 2027, 2, False), ("2027-01-10", 2027, 2, True),
+    ("2027-01-04", 2027, 51, False), ("2027-01-04", 2026, 51, True)])
+def test_una_semana_que_no_habia_empezado_el_dia_del_corte_se_rechaza(sala, corte, anio, semanas, sirve):
+    """En enero la página puede decir 2027 sobre la tabla de 2026. Falla si diciembre pasa por el año nuevo."""
+    s = crudo(_de_semanas(sala, corte, anio, semanas))
+    if sirve:
+        assert (den_sala.matriz(s).anio, len(den_sala.matriz(s).pais)) == (anio, semanas)
+    else:
+        with pytest.raises(FuenteCaida, match=f"trae hasta la semana {semanas} de {anio} y su corte es del {corte}"):
+            den_sala.matriz(s)
+
+
+def test_una_semana_53_en_un_anio_de_52_se_rechaza(sala):
+    """Con las semanas que empiezan en lunes, 2026 tiene 53; con las del CDC, que empiezan en domingo, 52. Falla si la primera semana de 2027
+    entra como la última de 2026: la lista la perdería sin decirlo."""
+    with pytest.raises(FuenteCaida, match="trae hasta la semana 53 de 2026"):
+        den_sala.matriz(crudo(_de_semanas(sala, "2027-01-05", 2026, 53)))
+
+
+def _multiplica(sala: dict, n: int, menos: int = 0) -> bytes:
+    """Todas las casillas por ``n``; ``menos``: un caso que se quita en Tumbes, en la tabla nacional y en la suya."""
+    for nombre, t in sala["tablas"].items():
+        t["datos"].update({k: [x * n for x in v] for k, v in t["datos"].items() if k.isdigit()})
+    i = sala["tablas"]["TODOS"]["datos"]["Departamento"].index("TUMBES")
+    sala["tablas"]["TODOS"]["datos"]["49"][i] -= menos
+    propias = sala["tablas"]["TUMBES"]["datos"]["49"]
+    propias[propias.index(max(propias))] -= menos
+    return crudo(sala)
+
+
+@pytest.mark.parametrize("veces", [2, 3])
+def test_los_casos_contados_varias_veces_se_rechazan(sala, veces):
+    """Todas las sumas cuadran. Falla si un cruce que repite cada fila publica el doble de casos, o si basta con que casi todas las casillas
+    sean pares."""
+    with pytest.raises(FuenteCaida, match=f"son múltiplos de {veces}"):
+        den_sala.matriz(_multiplica(copy.deepcopy(sala), veces))
+    assert den_sala.matriz(_multiplica(sala, veces, menos=1)).anio == 2026
+
+
+@pytest.mark.parametrize("distritos, sirve", [(11, True), (12, False)])
+def test_con_pocas_casillas_no_se_juzga_si_la_tabla_esta_copiada(distritos, sirve):
+    """La semana con menos distritos con casos, desde 2018, tuvo 12. Falla si se mueve el límite, de los múltiplos o de las semanas iguales."""
+    pares, iguales = {str(i): [2, 0] for i in range(distritos)}, {str(i): [i + 1, i + 1] for i in range(distritos)}
+    for casos in (pares, iguales):
+        if sirve:
+            den_sala._no_copiada(casos, 2)
+        else:
+            with pytest.raises(FuenteCaida):
+                den_sala._no_copiada(casos, 2)
+
+
+def test_una_semana_copiada_en_la_siguiente_se_rechaza(sala):
+    """Falla si la última semana sale con los casos de la anterior, o si no se dice cuál es."""
+    for t in sala["tablas"].values():
+        t["datos"].pop("50", None)
+        t["datos"].update({"50": t["datos"]["49"]} if "49" in t["datos"] else {})
+    with pytest.raises(FuenteCaida, match="la semana 50 trae los mismos casos que la anterior"):
+        den_sala.matriz(crudo(sala))
+
+
 # --- La sala: el diálogo --------------------------------------------------------------------------------------------------
 
 class Respuesta:

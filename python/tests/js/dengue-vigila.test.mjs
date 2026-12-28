@@ -63,6 +63,13 @@ test('avisa lo que pide que alguien haga algo, y no lo que se arregla solo', asy
   assert.doesNotMatch(pide.issues[0].body, /den-silencio/);
 });
 
+test('un salto del total del país abre la incidencia: nadie más compara la primera semana del año', async () => {
+  const salta = mundo();
+  await salta.mira(con('2026-12-28', 'den-pais-salta'), HOY);
+  assert.deepEqual(salta.hechos, ['abre']);
+  assert.match(salta.issues[0].body, /texto de den-pais-salta/);
+});
+
 test('si la corrida falló por algo que no es la fuente, avisa aunque la lista esté al día y no cierra nada', async () => {
   const issues = [];
   await mundo(issues).mira(con('2026-12-28'), HOY, { fallo: 'publicar' });

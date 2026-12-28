@@ -15,6 +15,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import NamedTuple, Optional
 
+from ..geo import gazetteer
 from .den_lista import DIAS_MINIMOS, TAPADO, Anio, completa, dias, lugar, tapa
 from .den_modelo import SEMANAS
 from .den_sala import Lectura, aviso
@@ -37,6 +38,10 @@ DURA_DIAS = 7
 REPITEN, IGUAL = 3, 0.05
 #: Días después de su última semana en que un año ya casi no cambia.
 CIERRE_DIAS = 14
+#: Qué parte de los casos puede cambiar de distrito o de semana entre dos lecturas de las mismas semanas. Entre la sala y el Observatorio
+#: del CDC cambia entre el 10 y el 21 %; con los nombres corridos un lugar, el 131 %. Y qué parte conserva al menos un departamento: el
+#: que más se aparta entre las dos trae el 40 %.
+MUEVE, FALTA = 0.5, 0.25
 
 
 class Rechazada(FuenteCaida):
@@ -89,6 +94,40 @@ def cambio(m: Lectura, corte: str, d: dict) -> tuple[Optional[str], float]:
     if razon < BAJA_DEMAS and d["total"] - sum(ahora) > MARGEN:
         return f"las semanas cerradas el {corte} bajaron de {d['total']} a {sum(ahora)} casos", razon
     return None, razon
+
+
+def _tramo(casos: dict, semanas: range, corridas: int = 0) -> dict[str, list[float]]:
+    """Esas semanas de cada distrito (o las que están ``corridas`` lugares más allá), con 2 por cada casilla tapada."""
+    return {c: [TAPADO if (n := tapa(v[s - 1 + corridas])) is None else n for s in semanas] for c, v in casos.items()}
+
+
+def _aparta(antes: dict[str, list[float]], ahora: dict[str, list[float]]) -> float:
+    """Los casos que no coinciden, distrito por distrito y semana por semana, como parte de los de antes."""
+    nada = [0.0] * max(map(len, [*antes.values(), *ahora.values()]), default=0)
+    dif = sum(abs(p - q) for c in {*antes, *ahora} for p, q in zip(antes.get(c, nada), ahora.get(c, nada)))
+    return dif / sum(map(sum, antes.values()))
+
+
+def desencaja(antes: dict, ahora: dict, comunes: int) -> Optional[str]:
+    """Si los casos están en otra semana o en otro distrito que en la lectura anterior: el total del país cambia poco y las sumas cuadran.
+    Se comparan hasta doce semanas, sin la primera ni la última común, que se necesitan para probar un lugar más allá o más acá. Vienen
+    corridas si así la diferencia baja a menos de la mitad: con solo crecer ya se parecerían algo más a la de al lado."""
+    semanas = range(max(2, comunes - SEMANAS), comunes)
+    a = _tramo(antes, semanas)
+    if len(semanas) < POCAS or sum(map(sum, a.values())) < MARGEN:
+        return None
+    aparta = _aparta(a, _tramo(ahora, semanas))
+    if min(_aparta(a, _tramo(ahora, semanas, k)) for k in (-1, 1)) < aparta / 2:
+        return "las semanas vienen corridas: cada una trae los casos que antes tenía la de al lado"
+    return f"los casos por distrito y semana cambiaron en un {round(100 * aparta)} %" if aparta > MUEVE else None
+
+
+def faltan(antes: dict, ahora: dict, comunes: int) -> list[str]:
+    """Los departamentos que en las doce últimas semanas comunes tenían 100 casos o más y ya no traen ni la cuarta parte. En la sala lo
+    avisan ``por_distrito`` y ``den_lista.silencios``; en el Observatorio nadie más lo vería."""
+    semanas = range(max(1, comunes - SEMANAS + 1), comunes + 1)
+    a, b = ({d: sum(sum(v) for c, v in _tramo(x, semanas).items() if c[:2] == d) for d in {c[:2] for c in antes}} for x in (antes, ahora))
+    return [gazetteer().deps[d]["name"] for d in sorted(a) if a[d] >= MARGEN and b[d] < FALTA * a[d]]
 
 
 def _parecidas(a: dict, b: dict) -> bool:
@@ -157,9 +196,16 @@ def _no_retrocede(m: Lectura, corte: str, semanas: int) -> None:
         raise Rechazada(f"trae {trae} semanas terminadas de {m.anio} y el corte del {corte} ya tenía {semanas}")
 
 
+def _sin_ceros(quien: str, anio: int, pais: list[int]) -> None:
+    """Desde 2018, la semana con menos casos en el país tuvo 21: un cero es una semana que la fuente no llenó."""
+    if 0 in pais:
+        raise Rechazada(f"{quien} trae cero casos en el país en la semana {pais.index(0) + 1} de {anio}")
+
+
 def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     """La lectura contra el corte anterior del mismo año. Los descartes bajan un poco los totales y los casos atrasados los
     suben; más que eso es una falla de la fuente, o una carga que hay que mirar."""
+    _sin_ceros("la sala", m.anio, m.pais[:usables(m.anio, len(m.pais), m.corte)])
     guardado = lee(carpeta / "casos" / f"{m.anio}.json", None)
     if guardado:  # el Observatorio también lo completa, y entonces va por delante de los cortes de la sala
         _no_retrocede(m, guardado["corte"], guardado["semanas"])
@@ -170,6 +216,7 @@ def compara(m: Lectura, cortes: dict, carpeta: Path) -> list[dict]:
     _no_retrocede(m, corte, max(map(int, d["semanas"]), default=0))
     distritos = por_distrito(m, guardado) if guardado else []
     que, razon = cambio(m, corte, d)
+    que = que or (desencaja(guardado["casos"], m.casos, usables(m.anio, guardado["semanas"], date.fromisoformat(corte))) if guardado else None)
     if que:
         return _espera(carpeta, m, que) + distritos
     if razon < 0.97:
@@ -228,6 +275,18 @@ def sin_cerrar(carpeta: Path, anio: int) -> bool:
     return d is None or d["semanas"] < n or dias((anio, n), date.fromisoformat(d["corte"])) < CIERRE_DIAS
 
 
+def _cuadra(antes: dict, anio: int, pais: list[int], casos: dict[str, list[int]]) -> None:
+    """El Observatorio dice lo mismo que se tenía, salvo en las tres últimas semanas: a esas les faltaba casi todo."""
+    comunes = min(len(pais), antes["semanas"], semanas_del(anio) - 3)
+    a, b = sum(antes["pais"][:comunes]), sum(pais[:comunes])
+    if abs(a - b) > (1 - BAJA_DEMAS) * max(a, b) + MARGEN:
+        raise Rechazada(f"el Observatorio trae {b} casos en las primeras {comunes} semanas de {anio} y el archivo tenía {a}")
+    if que := desencaja(antes["casos"], casos, comunes):
+        raise Rechazada(f"en el Observatorio, {que}")
+    if deps := faltan(antes["casos"], casos, comunes):
+        raise Rechazada(f"al Observatorio le faltan casi todos los casos de {', '.join(deps)}")
+
+
 def cierra(carpeta: Path, anio: int, corte: date, casos: dict[str, list[int]]) -> bool:
     """Guarda el año leído del Observatorio del CDC, si es más nuevo que lo archivado. Devuelve si lo guardó.
 
@@ -238,12 +297,8 @@ def cierra(carpeta: Path, anio: int, corte: date, casos: dict[str, list[int]]) -
     if n == 0 or (antes and antes["corte"] >= corte.isoformat()):
         return False
     pais = [sum(v[s] for v in casos.values()) for s in range(n)]
-    if 0 in pais:
-        raise Rechazada(f"el Observatorio trae cero casos en el país en la semana {pais.index(0) + 1} de {anio}")
+    _sin_ceros("el Observatorio", anio, pais)
     if antes:
-        comunes = min(n, antes["semanas"], semanas_del(anio) - 3)
-        a, b = sum(antes["pais"][:comunes]), sum(pais[:comunes])
-        if abs(a - b) > (1 - BAJA_DEMAS) * max(a, b) + MARGEN:
-            raise Rechazada(f"el Observatorio trae {b} casos en las primeras {comunes} semanas de {anio} y el archivo tenía {a}")
+        _cuadra(antes, anio, pais, casos)
     escribe(carpeta / "casos" / f"{anio}.json", {**_anio_tapado(corte, n, casos), "pais": pais})
     return True

@@ -120,7 +120,7 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     den_archivo.archiva(archivo, m, cortes, nuevos)
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
-    avisos += (v.avisos + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy)
+    avisos += (v.avisos + den_lista.salto_del_pais(v) + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy)
                + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
     return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
 

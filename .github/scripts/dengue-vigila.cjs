@@ -20,7 +20,7 @@ const MAX_HORAS_SITIO = 36;
 /** La lista se guarda en la rama minutos después de armarse: con este margen, la que ya tiene el sitio no cuenta como otra. */
 const MARGEN = 36e5;
 /** Avisos que no se arreglan solos con la corrida siguiente. */
-const PIDEN = ['den-salto', 'den-borrado', 'den-cambio-grande', 'den-anio-sin-cerrar', 'den-peor-que-el-mapa', 'den-fuera-de-rango',
+const PIDEN = ['den-pais-salta', 'den-salto', 'den-borrado', 'den-cambio-grande', 'den-anio-sin-cerrar', 'den-peor-que-el-mapa', 'den-fuera-de-rango',
   'den-modelo-viejo', 'den-sin-codigo'];
 
 /** El resumen de la rama; null si no existe o está dañado. Otro error no es eso: se deja pasar y la corrida falla. */

@@ -156,20 +156,49 @@ def ventana(anios: dict[int, Anio], codigos: list[str]) -> Ventana:
     return Ventana(semanas[-1], _por_distrito(codigos, completas), _por_distrito(codigos, tapadas), pais, avisos)
 
 
-#: Un departamento con 100 casos en una semana que en la siguiente queda en menos de la mitad: pasó en 16 de 1 582 semanas
-#: entre 2018 y 2026. Cuando pasa, lo más probable es que falte notificación.
-CALLA_DESDE, CALLA = 100, 0.5
+#: Desde cuántos casos en una semana se comparan un departamento, o el país, con su semana siguiente.
+COMPARA_DESDE = 100
+#: Un departamento que queda en menos de la mitad de una semana a la siguiente. Cuando pasa, lo más probable es que falte notificación.
+CALLA = 0.5
+#: Cuántas veces puede crecer (o caer) el país entre dos semanas seguidas, con una en medio que no se leyó y con dos. Desde 2018 lo más que
+#: cambió fue 1,7, 2,3 y 3,3 veces (``tools.deriva_dengue --umbrales``).
+SALTA_PAIS = (1.8, 2.4, 3.5)
+
+
+def _pares(v: Ventana) -> list[tuple[int, int]]:
+    """Las cinco últimas semanas leídas, de dos en dos. Las que se estimaron con las de los lados no: esconden la mitad de un salto."""
+    leidas = [i for i, n in enumerate(v.pais) if n is not None][-5:]
+    return list(zip(leidas, leidas[1:]))
+
+
+def _termina(v: Ventana, i: int) -> str:
+    return f"{fechas_se(*v.semana)[1] - timedelta(weeks=len(v.pais) - 1 - i):%d/%m/%Y}"
+
+
+def _callado(casos: list[float], pares: list[tuple[int, int]]) -> Optional[int]:
+    """Desde qué semana notifica menos de la mitad de lo que venía notificando, si no se ha recuperado."""
+    return next((b for a, b in pares if casos[a] >= COMPARA_DESDE and casos[b] < CALLA ** (b - a) * casos[a] and casos[-1] < CALLA * casos[a]), None)
 
 
 def silencios(v: Ventana) -> list[dict]:
-    """Un departamento que deja de notificar parece una mejora: se avisa."""
-    antes, ahora = {}, {}
+    """Un departamento que deja de notificar parece una mejora: se avisa mientras siga así, hasta cuatro semanas. Mirando solo la última,
+    el aviso duraba una semana y no salía si la sala estuvo sin leerse cuando empezó."""
+    por_dep: dict[str, list[list[float]]] = {}
     for codigo, casos in v.casos.items():
-        antes[codigo[:2]] = antes.get(codigo[:2], 0) + casos[-2]
-        ahora[codigo[:2]] = ahora.get(codigo[:2], 0) + casos[-1]
-    callados = [d for d in sorted(antes) if antes[d] >= CALLA_DESDE and ahora[d] < CALLA * antes[d]]
-    return [aviso("den-silencio", f"{gazetteer().deps[d]['name']}: en la última semana hay menos de la mitad de los casos de la anterior. "
-                  "Puede faltar notificación: no lo tome como una mejora.") for d in callados]
+        por_dep.setdefault(codigo[:2], []).append(casos)
+    callan = [(d, i) for d, filas in sorted(por_dep.items()) if (i := _callado([sum(c) for c in zip(*filas)], _pares(v))) is not None]
+    return [aviso("den-silencio", f"{gazetteer().deps[d]['name']}: desde la semana que terminó el {_termina(v, i)} trae menos de la mitad de los "
+                  "casos que venía trayendo. Puede faltar notificación: no lo tome como una mejora.") for d, i in callan]
+
+
+def salto_del_pais(v: Ventana) -> list[dict]:
+    """El total del país cambia de una semana a otra más de lo que cambió nunca. Dentro del año lo ve ``den_archivo.compara``, porque el corte
+    anterior ya tenía esas semanas; en enero no hay un corte del año con qué comparar, y las semanas nuevas se ponen al lado de las de
+    diciembre."""
+    casos = [sum(c) for c in zip(*v.casos.values())]
+    saltan = [(a, b) for a, b in _pares(v) if casos[a] >= COMPARA_DESDE and not 1 / SALTA_PAIS[b - a - 1] <= casos[b] / casos[a] <= SALTA_PAIS[b - a - 1]]
+    return [aviso("den-pais-salta", f"El total del país cambió entre la semana que terminó el {_termina(v, a)} y la que terminó el {_termina(v, b)} más "
+                  "que en cualquier momento desde 2018. Puede ser un cambio en cómo cuenta la fuente: compruébelo antes de usar la lista.") for a, b in saltan]
 
 
 #: Un distrito con 100 casos o más en una semana, cinco veces los de cualquiera de las cuatro anteriores: pasó 3 veces en 455 semanas

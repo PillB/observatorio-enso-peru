@@ -38,7 +38,7 @@ def test_la_primera_lista_de_la_semana_no_se_reescribe(lectura, tmp_path):
     """Falla si la corrida del día siguiente, con más datos, reemplaza lo que se dijo primero."""
     dengue.arma(lectura, tmp_path, AHORA)
     sello = (tmp_path / "emitidos/2026-50.json").read_text()
-    luego = lectura._replace(corte=date(2026, 12, 28), casos={c: [n * 2 for n in v] for c, v in lectura.casos.items()})
+    luego = lectura._replace(corte=date(2026, 12, 28), casos={c: [n + n // 4 for n in v] for c, v in lectura.casos.items()})
     dengue.arma(luego, tmp_path, ese_dia(luego))
     assert (tmp_path / "emitidos/2026-50.json").read_text() == sello
     assert [p.name for p in (tmp_path / "emitidos").iterdir()] == ["2026-50.json"]
@@ -407,6 +407,51 @@ def test_tres_lecturas_raras_y_distintas_no_se_confirman_entre_si(lectura, tmp_p
     assert [acepta(otra(lectura, d, None, f), tmp_path) for d, f in ((25, 0.5), (28, 0.6), (29, 0.7), (30, 0.5))] == [False] * 4
 
 
+# --- Casos en otra semana o en otro distrito ---------------------------------------------------------------------------------
+
+def _un_lugar(casos: dict) -> dict:
+    """Cada distrito con los casos del siguiente."""
+    codigos = sorted(casos)
+    return dict(zip(codigos, [casos[c] for c in codigos[1:] + codigos[:1]]))
+
+
+#: Cambios que dejan casi igual el total del país: (qué se hace con los casos, con qué motivo se rechazan).
+MUDANZAS = [(lambda c: {k: v[:1] + v[:-1] for k, v in c.items()}, "vienen corridas"), (lambda c: {k: v[1:] + v[-1:] for k, v in c.items()}, "vienen corridas"),
+            (_un_lugar, r"cambiaron en un \d+ %")]
+
+
+@pytest.mark.parametrize("muda, motivo", MUDANZAS)
+def test_los_casos_en_otra_semana_o_en_otro_distrito_no_entran(lectura, tmp_path, muda, motivo):
+    """Con el total del país intacto, que es lo único que se comparaba. Falla si la lista sale con los casos de otra semana o de otro lugar."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    antes, nueva = foto(tmp_path), otra(lectura, 28)._replace(casos=muda(lectura.casos))
+    with pytest.raises(den_archivo.Rechazada, match=motivo):
+        dengue.arma(nueva, tmp_path, ese_dia(nueva))
+    assert foto(tmp_path) == antes
+
+
+@pytest.mark.parametrize("factor", [0.8, 1.3])
+def test_que_suban_o_bajen_todos_no_es_estar_en_otra_semana(lectura, factor):
+    """Con el brote creciendo, un quinto menos se parece a la semana de antes. Falla si por eso se rechaza un descarte de casos."""
+    casos = {c: [int(n * factor) for n in v] for c, v in lectura.casos.items()}
+    assert den_archivo.desencaja(lectura.casos, casos, 50) is None
+
+
+def test_con_menos_de_cuatro_semanas_en_medio_no_se_juzga_si_estan_corridas(lectura):
+    """En enero. Falla si con dos o tres semanas, que aún reciben casos, se rechaza la lectura."""
+    corridas = {c: v[:1] + v[:-1] for c, v in lectura.casos.items()}
+    assert den_archivo.desencaja(lectura.casos, corridas, 5) is None and den_archivo.desencaja(lectura.casos, corridas, 6)
+
+
+def test_una_semana_sin_casos_en_el_pais_no_entra(lectura, tmp_path):
+    """La primera lectura del año no tiene con qué compararse. Falla si un cero entra como una semana sin dengue, o si se rechaza por la
+    semana que corre, que un lunes puede no tener ninguno."""
+    vacia = lectura._replace(pais=[*lectura.pais[:49], 0, 0])
+    with pytest.raises(den_archivo.Rechazada, match="la sala trae cero casos en el país en la semana 50 de 2026"):
+        dengue.arma(vacia, tmp_path, AHORA)
+    assert dengue.arma(lectura._replace(pais=[*lectura.pais[:50], 0]), tmp_path, AHORA)["corte"] == "2026-12-24"
+
+
 # --- El cambio de año ----------------------------------------------------------------------------------------------------------
 
 def de_2027(m, corte: date, semanas: int) -> den_sala.Lectura:
@@ -488,6 +533,26 @@ def test_las_tres_ultimas_semanas_no_deciden_si_el_observatorio_cuadra(tmp_path)
     """El 2 de enero les faltaba casi todo. Falla si por ellas se rechaza el año completo: es justo lo que el cierre viene a traer."""
     den_archivo.escribe(tmp_path / "casos/2026.json", {"corte": "2027-01-06", "semanas": 52, "casos": {}, "pais": [100] * 49 + [10] * 3})
     assert den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), {"150101": [100] * 49 + [2000] * 3})
+
+
+@pytest.mark.parametrize("dano, motivo", [
+    *MUDANZAS, (lambda c: {k: v for k, v in c.items() if k[:2] != "20"}, "al Observatorio le faltan casi todos los casos de Piura")])
+def test_un_observatorio_con_los_casos_en_otro_lugar_no_cierra_el_anio(lectura, tmp_path, dano, motivo):
+    """El total del país se parece. Falla si diciembre queda guardado con las semanas corridas, con los distritos cambiados o sin Piura: con él
+    se arman las listas de enero y se comprueban las de antes."""
+    dengue.arma(lectura, tmp_path, AHORA)
+    antes = foto(tmp_path)
+    with pytest.raises(den_archivo.Rechazada, match=motivo):
+        den_archivo.cierra(tmp_path, 2026, date(2027, 1, 20), dano(_anio_del_observatorio(lectura)))
+    assert foto(tmp_path) == antes
+
+
+@pytest.mark.parametrize("quedan, falta", [(30, False), (29, True)])
+def test_desde_cuanto_falta_un_departamento(quedan, falta):
+    """Entre la sala y el Observatorio, el departamento que más se aparta conserva el 40 %. Falla si se mueve el límite, si se avisa con pocos
+    casos o si se miran semanas de hace más de tres meses."""
+    antes = {"200101": [900] * 38 + [10] * 12, "230101": [0] * 40 + [9] * 10}  # Piura, 120 casos en doce semanas; Tacna, 90 y ya ninguno
+    assert den_archivo.faltan(antes, {"200601": [0] * 49 + [quedan]}, 50) == ["Piura"] * falta
 
 
 @pytest.mark.parametrize("dano, motivo", [(lambda c: {k: [int(x * 0.7) for x in v] for k, v in c.items()}, "y el archivo tenía"),

@@ -175,12 +175,42 @@ def test_con_el_anio_anterior_a_medias_se_estiman_dos_semanas_y_no_tres():
         con(49)
 
 
-@pytest.mark.parametrize("antes, ahora, avisa", [(100, 49, True), (100, 50, False), (99, 0, False)])
-def test_un_departamento_que_se_calla_se_avisa(antes, ahora, avisa):
-    """Falla si una caída a menos de la mitad pasa por mejora, o si se avisa con pocos casos."""
-    casos = {"200101": [0] * 10 + [antes - 40, ahora], "200601": [0] * 10 + [40, 0], "150101": [500] * 12}
-    avisos = den_lista.silencios(den_lista.Ventana((2026, 50), casos, {}, [], []))
-    assert [a["texto"].partition(":")[0] for a in avisos] == ["Piura"] * avisa
+def _doce(ultimas: list, relleno: int = 0) -> list:
+    return [relleno] * (12 - len(ultimas)) + ultimas
+
+
+@pytest.mark.parametrize("ultimas, desde", [
+    ([100, 49], "19/12/2026"), ([100, 50], None), ([99, 0], None),
+    ([100, 49, 49, 49, 49], "28/11/2026"), ([100, 49, 49, 49, 49, 49], None),  # sigue callado: se avisa cuatro semanas
+    ([100, 49, 50], None), ([100, 60, 40], None),                              # se recuperó; bajó de a poco
+    ([100, None, 24], "19/12/2026"), ([100, None, 25], None)])                 # con una semana sin leer en medio, la mitad de la mitad
+def test_un_departamento_que_se_calla_se_avisa_mientras_siga_asi(ultimas, desde):
+    """Falla si una caída a menos de la mitad pasa por mejora, si se avisa con pocos casos, si el aviso dura una sola semana, si sigue
+    cuando ya se recuperó, o si la semana estimada con las de los lados parte la caída en dos."""
+    leidas = _doce(ultimas)
+    piura = [70.0 if n is None else n for n in leidas]
+    casos = {"200101": [n - n // 3 for n in piura], "200601": [n // 3 for n in piura], "150101": [500] * 12}
+    avisos = den_lista.silencios(den_lista.Ventana((2026, 50), casos, {}, [n if n is None else 1 for n in leidas], []))
+    assert [(a["texto"].partition(":")[0], a["texto"].partition(" el ")[2][:10]) for a in avisos] == [("Piura", desde)] * bool(desde)
+
+
+@pytest.mark.parametrize("ultimas, avisa", [
+    ([100, 181], True), ([100, 180], False), ([180, 100], False), ([181, 100], True), ([99, 990], False),
+    ([100, 181, 181, 181, 181], True), ([100, 181, 181, 181, 181, 181], False),
+    ([100, None, 240], False), ([100, None, 241], True), ([350, None, None, 100], False), ([351, None, None, 100], True)])
+def test_un_salto_del_total_del_pais_se_avisa(ultimas, avisa):
+    """En enero no hay un corte del mismo año con qué comparar. Falla si se mueve un límite, si no se mira hacia los dos lados, si con pocos
+    casos también avisa o si la semana estimada, que sale del promedio de las dos, esconde el salto."""
+    leidas = _doce(ultimas, ultimas[0])
+    casos = {"150101": [150.0 if n is None else n - 7 for n in leidas], "200101": [7.0] * 12}  # la que no se leyó, a medio camino
+    avisos = den_lista.salto_del_pais(den_lista.Ventana((2027, 1), casos, {}, [n if n is None else 1 for n in leidas], []))
+    assert [a["codigo"] for a in avisos] == ["den-pais-salta"] * avisa
+
+
+def test_el_salto_del_pais_dice_entre_que_semanas(lectura):
+    """La semana estimada no se nombra. Falla si se corren las fechas del aviso: quien lo lee iría a mirar otra semana."""
+    v = den_lista.Ventana((2027, 1), {"150101": [130.0] * 9 + [100, 170, 900]}, {}, [1] * 10 + [None, 1], [])
+    assert "entre la semana que terminó el 26/12/2026 y la que terminó el 09/01/2027" in den_lista.salto_del_pais(v)[0]["texto"]
 
 
 def test_el_silencio_de_un_departamento_llega_al_documento(lectura, tmp_path):
