@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from typing import Callable, Optional
 
 from .. import senamhi_idesep as idesep
+from ..avisos_cerrados import SHARE
 from ..zonas import by_unit
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
                        departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco,
@@ -138,32 +139,51 @@ def mapa_de_hoy(maps: list[dict], ahora: datetime) -> Optional[dict]:
 
 
 def _separa(ctx: Contexto) -> tuple[list[tuple], list[tuple], datetime]:
-    """(avisos de lluvia con mapa de hoy, otros vigentes, hora hasta la que llega el aviso más nuevo)."""
+    """(avisos de lluvia con mapa de hoy, otros vigentes, hora hasta la que llega el aviso más nuevo). Los de lluvia van también si
+    el SENAMHI cerró el mapa de hoy: cuáles cuentan lo decide ``_rigen``. Los demás, que aquí no pintan nada, solo si rigen."""
     lluvia, otros, fines = [], [], []
     for anio in _anios(ctx.ahora):
         lector = _Avisos(ctx, anio)
         for num, maps in lector.leer().items():
             fines.append(max(m["until"] for m in maps))
             hoy = mapa_de_hoy(maps, ctx.ahora)
-            if hoy:
+            if hoy and not (hoy["closed"] and hoy["fen"] in OTROS):
                 (otros if hoy["fen"] in OTROS else lluvia).append((anio, num, hoy))
     if not fines:
         raise FuenteCaida(f"no se encontró ningún aviso de {' ni de '.join(map(str, _anios(ctx.ahora)))} en la capa")
     return lluvia, otros, max(fines)
 
 
-def _distritos(ctx: Contexto, avisos: list[tuple]) -> dict[str, int]:
-    """Distrito → nivel más alto (1 a 3) que le da hoy alguno de los avisos."""
+def _zona(ctx: Contexto, anio: int, num: int, hoy: dict) -> dict[str, int]:
+    """Distrito → nivel (1 a 3) que le da hoy ese aviso."""
+    if not any(hoy["ranks"]):
+        return {}
+    zonas = idesep.zones_of(lambda u: ctx.pedir(clave_aviso(u), u), num, anio, hoy["k"])
+    if not zonas:
+        raise FuenteCaida(f"no se pudo leer la zona del aviso {num}-{anio}, mapa {hoy['k']}")
+    return zonas
+
+
+def _cerrado(aviso: tuple, zonas: dict[str, int], dibujos: list[tuple]) -> bool:
+    """¿El SENAMHI canceló el mapa de hoy, o lo reemplazó y se ve el que lo reemplaza? Con la misma regla que el sitio
+    (``avisos_cerrados``): un aviso posterior, del mismo fenómeno, que cubre al menos la mitad de sus distritos, aunque a ese también
+    lo hayan cerrado después."""
+    anio, num, hoy = aviso
+    if hoy["closed"] != "replaced":
+        return hoy["closed"] == "cancelled"
+    return not zonas or any((a, n) > (anio, num) and m["fen"] == hoy["fen"] and len(zonas.keys() & z.keys()) >= SHARE * len(zonas)
+                            for (a, n, m), z in dibujos)
+
+
+def _rigen(ctx: Contexto, avisos: list[tuple]) -> tuple[list[tuple], dict[str, int]]:
+    """(los avisos que rigen hoy, distrito → el nivel más alto, 1 a 3, que le da alguno de ellos)."""
+    dibujos = [(aviso, _zona(ctx, *aviso)) for aviso in avisos]
+    quedan = [(aviso, zonas) for aviso, zonas in dibujos if not _cerrado(aviso, zonas, dibujos)]
     total: dict[str, int] = {}
-    for anio, num, hoy in avisos:
-        if not any(hoy["ranks"]):
-            continue
-        zonas = idesep.zones_of(lambda u: ctx.pedir(clave_aviso(u), u), num, anio, hoy["k"])
-        if not zonas:
-            raise FuenteCaida(f"no se pudo leer la zona del aviso {num}-{anio}, mapa {hoy['k']}")
+    for _, zonas in quedan:
         for codigo, rango in zonas.items():
             total[codigo] = max(total.get(codigo, 0), rango)
-    return total
+    return [aviso for aviso, _ in quedan], total
 
 
 def _nivel_aviso(rango: int) -> dict:
@@ -195,7 +215,7 @@ def _distintos(niveles: dict[str, int], por_lugar: dict[str, int]) -> dict[str, 
 
 def avisos(ctx: Contexto) -> Lectura:
     lluvia, otros, fin = _separa(ctx)
-    niveles = _distritos(ctx, lluvia)
+    lluvia, niveles = _rigen(ctx, lluvia)
     por_lugar = {**by_unit(niveles, 2), **by_unit(niveles, 4)}
     finos = _distintos(niveles, por_lugar)
     por_lugar.update(finos)
@@ -206,6 +226,8 @@ def avisos(ctx: Contexto) -> Lectura:
              for c in [*_lugares(por_lugar), *finos]]
     raros = sorted({m["fen"] for _, _, m in lluvia} - LLUVIA)
     dicho = [("tablero-fenomeno-nuevo", f"cod_fen sin clasificar, contado como lluvia: {raros}")] if raros else []
+    solos = [f"{num}-{anio}" for anio, num, m in lluvia if m["closed"]]
+    dicho += [("tablero-reemplazo-sin-ver", f"reemplazado, y no se ve el aviso nuevo; sigue contando: {solos}")] if solos else []
     return Lectura(filas, ctx.ahora, detalle=_detalle_avisos(lluvia, otros), avisos=dicho)
 
 
