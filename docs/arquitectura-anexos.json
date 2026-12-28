@@ -69,8 +69,8 @@
      "name_en": "ENFEN: official communiqué",
      "what_es": "Trae el estado de alerta El Niño o La Niña Costero. Portal (API de WordPress y listado /comunicados/) y su réplica en la DHN; el repositorio del IMARPE recibe cada documento unos 3 días después.",
      "what_en": "Carries the coastal El Niño or La Niña alert status. Portal (WordPress API and /comunicados/ listing) and its mirror at the DHN; IMARPE's repository receives each document about 3 days later.",
-     "meta_es": "el portal solo responde desde el Perú",
-     "meta_en": "the portal only answers from Peru",
+     "meta_es": "el portal hoy también responde a Actions",
+     "meta_en": "today the portal also answers Actions",
      "tech": [
       "WordPress API",
       "DSpace API",
@@ -3382,8 +3382,8 @@
      "group": "publication",
      "name_es": "GitHub Pages (alternativa)",
      "name_en": "GitHub Pages (alternative)",
-     "what_es": "Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Allí no hay consolas, suscripción ni API del Tablero.",
-     "what_en": "Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact at https://pillb.github.io/observatorio-enso-peru/. There are no consoles, subscription or Tablero API there.",
+     "what_es": "Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en GitHub Pages. Hoy no se usa: allí no habría consolas, suscripción ni API del Tablero.",
+     "what_en": "Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact on GitHub Pages. It is not used today: there would be no consoles, subscription or Tablero API.",
      "tech": [
       "deploy-pages"
      ]
@@ -6800,8 +6800,8 @@
      "group": "people",
      "name_es": "Áreas que cargan",
      "name_en": "Areas that load data",
-     "what_es": "Roles canales, mantenimiento, personas, seguridad, gestion_riesgo y seguimiento. Cada uno escribe solo lo suyo: si las agencias abrieron, daños, totales de salud por departamento, turnos y entorno, catálogo e inspecciones, medidas y hechos externos.",
-     "what_en": "Roles canales, mantenimiento, personas, seguridad, gestion_riesgo and seguimiento. Each one writes only its own: whether branches opened, damage, health totals by department, shifts and surroundings, catalogue and inspections, measures and external facts.",
+     "what_es": "Roles canales, mantenimiento, personas, seguridad, gestion_riesgo y seguimiento. Cada uno escribe solo lo suyo: si las sedes abrieron, daños, totales de salud por departamento, turnos y entorno, catálogo e inspecciones, medidas y hechos externos.",
+     "what_en": "Roles canales, mantenimiento, personas, seguridad, gestion_riesgo and seguimiento. Each one writes only its own: whether sites opened, damage, health totals by department, shifts and surroundings, catalogue and inspections, measures and external facts.",
      "tech": [
       "tablero-permisos.js"
      ],
@@ -7041,8 +7041,8 @@
      "group": "site",
      "name_es": "«Lo que viene»",
      "name_en": "«Lo que viene» (what is coming)",
-     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas agencias atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue.",
-     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many branches are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue.",
+     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas sedes atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue.",
+     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many sites are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue.",
      "tech": [
       "modelo2.js",
       "pantalla2.js"
@@ -7281,9 +7281,9 @@
    "fails": [
     {
      "if_es": "Un reporte interno pasa su plazo o nunca llegó",
-     "then_es": "Sale en faltantes y la pantalla lo cuenta como vencido. Una agencia sin reporte vigente es «sin dato», no abierta, y su comparación dice «Falta dato».",
+     "then_es": "Sale en faltantes y la pantalla lo cuenta como vencido. Una sede sin reporte vigente es «sin dato», no abierta, y su comparación dice «Falta dato».",
      "if_en": "An internal report passes its expiry or never arrived",
-     "then_en": "It is listed in faltantes and the screen counts it as expired. A branch without a current report is «sin dato» (no data), not open, and its comparison says «Falta dato» (missing data)."
+     "then_en": "It is listed in faltantes and the screen counts it as expired. A site without a current report is «sin dato» (no data), not open, and its comparison says «Falta dato» (missing data)."
     },
     {
      "if_es": "Los robots dejan de enviar",

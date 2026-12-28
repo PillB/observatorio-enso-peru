@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 7770.3" role="group" aria-labelledby="af-t af-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="af-t">Arquitectura del Observatorio ENSO Perú: diagrama completo</title>
-  <desc id="af-d">Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (23:37), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes revisan el sitio cada 6 horas y las incidencias se vuelven issues.</desc>
+  <desc id="af-d">Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (al llegar la copia del Perú; programada 23:37 y 12:17), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes, programados cada 6 horas, revisan el sitio y las incidencias se vuelven issues.</desc>
   <style>
     .ar-node { stroke-width: 1.5; }
     .ar-h { font-weight: 700; }
@@ -1783,7 +1783,7 @@
     <a class="ar-annex" href="anexos/a8.svg" data-annex="a8"><title>Anexo A8: Publicación, despliegue y archivo</title><rect class="ar-tag" x="940.6" y="3158.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="954.3" y="3170.7" font-size="10.5" text-anchor="middle">A8</text></a>
   </g>
   <g class="ar-node-g" id="af-n-observatory-workflow" data-node="observatory-workflow">
-    <title>Actualización diaria (observatory.yml). El único flujo que publica el sitio: corre pruebas, prepara las copias, ejecuta el pipeline, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior. 23:37 y 12:17 Lima (04:37 y 17:17 UTC).</title>
+    <title>Actualización diaria (observatory.yml). El único flujo que publica el sitio: corre pruebas, prepara las copias, ejecuta el pipeline, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior. programada 23:37 y 12:17 Lima; GitHub la atrasa horas.</title>
     <rect class="ar-node ar-g-operations" x="1089" y="3151.2" width="232" height="167.4" rx="8"/>
     <rect class="ar-f-operations" x="1089" y="3159.2" width="4" height="151.4" rx="2"/>
     <text class="ar-t" x="1101" y="3175.7" font-size="12.5">Actualización diaria</text>
@@ -1793,8 +1793,8 @@
     <text class="ar-s" x="1101" y="3241.4" font-size="11">ejecuta el pipeline, despliega y</text>
     <text class="ar-s" x="1101" y="3256.6" font-size="11">archiva. Si algo falla antes del</text>
     <text class="ar-s" x="1101" y="3271.8" font-size="11">despliegue, sigue el sitio anterior.</text>
-    <text class="ar-m" x="1101" y="3291" font-size="10.5">23:37 y 12:17 Lima (04:37 y 17:17</text>
-    <text class="ar-m" x="1101" y="3305.5" font-size="10.5">UTC)</text>
+    <text class="ar-m" x="1101" y="3291" font-size="10.5">programada 23:37 y 12:17 Lima;</text>
+    <text class="ar-m" x="1101" y="3305.5" font-size="10.5">GitHub la atrasa horas</text>
     <a class="ar-annex" href="anexos/a5.svg" data-annex="a5"><title>Anexo A5: Actualización diaria: fuentes oficiales, series y señales</title><rect class="ar-tag" x="1285.6" y="3158.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1299.3" y="3170.7" font-size="10.5" text-anchor="middle">A5</text></a>
   </g>
   <g class="ar-node-g" id="af-n-watchdog" data-node="watchdog">
@@ -2197,8 +2197,8 @@
   <circle class="ar-badge ar-e-trigger" cx="30" cy="7093.3" r="9"/>
   <text class="ar-t" x="30" y="7097.1" font-size="10.5" text-anchor="middle">37</text>
   <text class="ar-t" x="50" y="7097.3" font-size="11.5">lanza el pipeline</text>
-  <text class="ar-m" x="50" y="7111.3" font-size="10.5">Actualización diaria (observatory.yml) → Descarga en GitHub Actions (Fetcher) · 23:37 y 12:17</text>
-  <text class="ar-m" x="50" y="7125.3" font-size="10.5">Lima (04:37 y 17:17 UTC); push a main; manual; enso-refresh; vigilante</text>
+  <text class="ar-m" x="50" y="7111.3" font-size="10.5">Actualización diaria (observatory.yml) → Descarga en GitHub Actions (Fetcher) · programada</text>
+  <text class="ar-m" x="50" y="7125.3" font-size="10.5">23:37 y 12:17 Lima; GitHub la atrasa horas; push a main; manual; enso-refresh; vigilante</text>
   <text class="ar-s" x="50" y="7140.3" font-size="11">El paso «Fetch, validate and build» corre python -m enso.observatory con las copias del</text>
   <text class="ar-s" x="50" y="7155.3" font-size="11">Perú, de n8n y de la consola de documentos, el histórico y el estado reader ya bajados, con</text>
   <text class="ar-s" x="50" y="7170.3" font-size="11">26 min de límite.</text>

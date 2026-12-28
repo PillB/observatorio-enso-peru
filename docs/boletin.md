@@ -104,8 +104,8 @@ Las tres comparten: una frase de resumen arriba, contadores que filtran la tabla
 **De dónde sale la forma C.** El *ENSO Diagnostic Discussion* de la NOAA abre con el estado del sistema de alerta, una
 sinopsis de una frase y la fecha de la próxima edición; la Met Office y la OMM (avisos basados en impactos) dicen,
 por color, qué se espera y qué hacer; Meteoalarm junta los avisos oficiales sin crear niveles propios; el BoM de
-Australia retiró en 2024 su «dial» de vigilancia/alerta porque se leía como pronóstico, por eso la escalera del ENFEN
-se presenta como su estado oficial y no como una probabilidad. Detalle y enlaces en
+Australia dejó de publicar en diciembre de 2024 su «dial» de vigilancia/alerta, porque un solo factor no explica el clima.
+Por eso la escalera del ENFEN se presenta como su estado oficial y no como una probabilidad. Detalle y enlaces en
 [boletin-revision.md](boletin-revision.md#investigación).
 
 ### Impresión

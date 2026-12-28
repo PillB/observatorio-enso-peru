@@ -10,8 +10,8 @@
   "title_en": "Peru ENSO Observatory architecture: full diagram",
   "subtitle_es": "Cada caja dice qué es y qué hace. Cada línea lleva un número: abajo, en «Conexiones», está qué viaja por ella, cuándo y por qué. Las cajas de color de borde igual son del mismo tipo (fuentes, recolectores, copias, pipeline, publicación, sitio, operación y personas).",
   "subtitle_en": "Each box says what it is and what it does. Each line carries a number: below, under Connections, is what travels along it, when and why. Boxes with the same border color are of the same kind (sources, collectors, copies, pipeline, publication, site, operations and people).",
-  "desc_es": "Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (23:37), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes revisan el sitio cada 6 horas y las incidencias se vuelven issues.",
-  "desc_en": "Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (23:37), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs check the site every 6 hours and incidents become issues.",
+  "desc_es": "Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (al llegar la copia del Perú; programada 23:37 y 12:17), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes, programados cada 6 horas, revisan el sitio y las incidencias se vuelven issues.",
+  "desc_en": "Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (when the copy from Peru arrives; scheduled 23:37 and 12:17), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs, scheduled every 6 hours, check the site and incidents become issues.",
   "legend_es": "qué viaja por cada línea, cuándo y por qué",
   "legend_en": "what travels along each line, when and why",
   "columns": [
@@ -747,8 +747,8 @@
     "name_en": "Daily update (observatory.yml)",
     "what_es": "El único flujo que publica el sitio: corre pruebas, prepara las copias, ejecuta el pipeline, despliega y archiva. Si algo falla antes del despliegue, sigue el sitio anterior.",
     "what_en": "The only workflow that publishes the site: it runs tests, stages the copies, runs the pipeline, deploys and archives. If anything fails before deploy, the previous site stays up.",
-    "meta_es": "23:37 y 12:17 Lima (04:37 y 17:17 UTC)",
-    "meta_en": "23:37 and 12:17 Lima (04:37 and 17:17 UTC)",
+    "meta_es": "programada 23:37 y 12:17 Lima; GitHub la atrasa horas",
+    "meta_en": "scheduled 23:37 and 12:17 Lima; GitHub delays it hours",
     "details_es": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) y 12:17 Lima (cron 17 17 * * *, para que los avisos no lleguen a tener un día), al fusionar en main (salvo .md y docs/), a mano, por enso-refresh y a pedido del vigilante. En main, una corrida a la vez y una en espera (grupo enso-production-publication; la que está en curso no se cancela); una de prueba en otra rama va a su propio grupo (enso-test-<ref>). Antes del pipeline corre las pruebas sin navegador, en paralelo, y copia las listas de dengue del Tablero (rama data-dengue). Jobs: build 85 min (pipeline 26 y pruebas de navegador 40), deploy 15 y archive 10 (solo en main), incidents (fuera de main solo muestra lo que haría con los issues) y keepalive, que reactiva 3 flujos programados. El paso del pipeline recibe los secretos ENSO_LLM_EXTRACT_URL y ENSO_LLM_EXTRACT_TOKEN (opcionales: el extractor de informes de n8n) y SENAMHI_API_KEY (opcional: la API de avisos del SENAMHI).",
     "details_en": "23:37 Lima (cron 37 4 * * *, 04:37 UTC) and 12:17 Lima (cron 17 17 * * *, so warnings never get a day old), on merge to main (except .md and docs/), by hand, by enso-refresh and when the watchdog asks. On main, one run at a time and one waiting (group enso-production-publication; the running one is not cancelled); a test run on another branch goes to its own group (enso-test-<ref>). Before the pipeline it runs the non-browser tests, in parallel, and copies the Tablero's dengue lists (data-dengue branch). Jobs: build 85 min (pipeline 26 and browser tests 40), deploy 15 and archive 10 (main only), incidents (outside main it only shows what it would do with the issues) and keepalive, which re-enables 3 scheduled workflows. The pipeline step gets the secrets ENSO_LLM_EXTRACT_URL and ENSO_LLM_EXTRACT_TOKEN (optional: the n8n report extractor) and SENAMHI_API_KEY (optional: SENAMHI's warnings API).",
     "evidence": ".github/workflows/observatory.yml:1-55, 100-105, 164-179, 229-284, 328-334, 399-404, 451-471, 490-497, 577-592"
@@ -1325,8 +1325,8 @@
     "label_en": "starts the pipeline",
     "explain_es": "El paso «Fetch, validate and build» corre python -m enso.observatory con las copias del Perú, de n8n y de la consola de documentos, el histórico y el estado reader ya bajados, con 26 min de límite.",
     "explain_en": "The «Fetch, validate and build» step runs python -m enso.observatory with the Peru, n8n and documents-console copies, the history and the reader state already fetched, with a 26-minute limit.",
-    "when_es": "23:37 y 12:17 Lima (04:37 y 17:17 UTC); push a main; manual; enso-refresh; vigilante",
-    "when_en": "23:37 and 12:17 Lima (04:37 and 17:17 UTC); merge to main; by hand; enso-refresh; watchdog",
+    "when_es": "programada 23:37 y 12:17 Lima; GitHub la atrasa horas; push a main; manual; enso-refresh; vigilante",
+    "when_en": "scheduled 23:37 and 12:17 Lima; GitHub delays it hours; merge to main; by hand; enso-refresh; watchdog",
     "evidence": ".github/workflows/observatory.yml:20-34, 107-262"
    },
    {
@@ -2389,8 +2389,8 @@
   "title_en": "Peru ENSO Observatory architecture: simplified diagram",
   "subtitle_es": "Se lee de arriba abajo. Los números de las cajas siguen el recorrido de abajo; las letras de las líneas son las conexiones, explicadas al final.",
   "subtitle_en": "Read it top to bottom. Box numbers follow the walkthrough below; line letters are the connections, explained at the end.",
-  "desc_es": "Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (23:37), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes revisan el sitio cada 6 horas y las incidencias se vuelven issues.",
-  "desc_en": "Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (23:37), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs check the site every 6 hours and incidents become issues.",
+  "desc_es": "Las fuentes oficiales del ENSO, las alertas de peligros y los feeds de noticias se bajan cada noche con tres recolectores: un equipo en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (al llegar la copia del Perú; programada 23:37 y 12:17), según un registro que se mide cada lunes. Si una fuente no responde se usan las copias del Perú y de n8n, el Internet Archive o la publicación anterior. El pipeline en Python lee, valida, ubica las noticias por lugar y publica todo de una vez; el sitio muestra cada dato con su enlace a la fuente en vivo y a la copia archivada. Dos vigilantes, programados cada 6 horas, revisan el sitio y las incidencias se vuelven issues.",
+  "desc_en": "Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (when the copy from Peru arrives; scheduled 23:37 and 12:17), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs, scheduled every 6 hours, check the site and incidents become issues.",
   "nodes": [
    {
     "id": "s-fuentes",
@@ -2434,8 +2434,8 @@
     "w": 440,
     "name_es": "Recolectores (Actions, n8n, Perú)",
     "name_en": "Collectors (Actions, n8n, Peru)",
-    "what_es": "Tres equipos bajan los datos cada noche: una computadora en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions (23:37). Un registro dice cuál baja cada dirección.",
-    "what_en": "Three machines download the data every night: a computer in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (23:37). A registry says which one fetches each address.",
+    "what_es": "Tres equipos bajan los datos cada noche: una computadora en el Perú (21:00), n8n en la nube (22:50) y GitHub Actions, apenas llega la copia del Perú. Un registro dice cuál baja cada dirección.",
+    "what_en": "Three machines download the data every night: a computer in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions, as soon as the copy from Peru arrives. A registry says which one fetches each address.",
     "covers": [
      "fetch",
      "peru-collector",
@@ -2529,8 +2529,8 @@
     "w": 280,
     "name_es": "Operación y vigilancia",
     "name_en": "Operations and monitoring",
-    "what_es": "Dos vigilantes revisan el sitio cada 6 horas, los problemas se vuelven avisos en GitHub y un sondeo semanal revisa qué fuentes responden; el vigilante de GitHub avisa además si un recolector se calla. Aquí están también las personas que mantienen el sistema.",
-    "what_en": "Two watchdogs check the site every 6 hours, problems become alerts on GitHub and a weekly probe checks which sources answer; the GitHub watchdog also warns if a collector goes silent. The people who keep the system running are here too.",
+    "what_es": "Dos vigilantes, programados cada 6 horas, revisan el sitio; los problemas se vuelven avisos en GitHub y un sondeo semanal revisa qué fuentes responden. El vigilante de GitHub avisa además si un recolector se calla. Aquí están también las personas que mantienen el sistema.",
+    "what_en": "Two watchdogs, scheduled every 6 hours, check the site; problems become alerts on GitHub and a weekly probe checks which sources answer. The GitHub watchdog also warns if a collector goes silent. The people who keep the system running are here too.",
     "covers": [
      "watchdog",
      "n8n-watchdog",
@@ -2860,8 +2860,8 @@
   {
    "title_es": "Tres recolectores cada noche",
    "title_en": "Three collectors every night",
-   "text_es": "A las 21:00 una computadora en el Perú baja lo bloqueado, a las 22:50 n8n en la nube guarda una segunda copia y a las 23:37 GitHub Actions baja lo que alcanza y usa esas copias si algo falla.",
-   "text_en": "At 21:00 a computer in Peru fetches what is blocked, at 22:50 n8n in the cloud keeps a second copy, and at 23:37 GitHub Actions fetches what it can reach and uses those copies if something fails.",
+   "text_es": "A las 21:00 una computadora en el Perú baja lo bloqueado y avisa: GitHub Actions baja entonces lo que alcanza y usa las copias si algo falla. A las 22:50 n8n guarda una segunda copia. Actions tiene además dos turnos, 23:37 y 12:17, que GitHub atrasa horas.",
+   "text_en": "At 21:00 a computer in Peru fetches what is blocked and sends word: GitHub Actions then fetches what it can reach and uses the copies if something fails. At 22:50 n8n keeps a second copy. Actions also has two scheduled runs, 23:37 and 12:17, which GitHub starts hours late.",
    "nodes": [
     "s-recolectores",
     "s-fuentes",

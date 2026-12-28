@@ -239,44 +239,44 @@
   </g>
   <g class="ar-edge" id="a16-e-16" data-edge="16" data-from="app" data-to="viene" tabindex="0">
     <title>16. The page that polls → «Lo que viene» (what is coming): outlook and internal.</title>
-    <path class="ar-e ar-e-data" d="M1376 264 L1392 264 Q1398 264 1398 270 L1398 816 Q1398 822 1392 822 L1376 822" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1398" cy="543" r="9"/>
-    <text class="ar-t" x="1398" y="546.8" font-size="10.5" text-anchor="middle">16</text>
+    <path class="ar-e ar-e-data" d="M1376 264 L1392 264 Q1398 264 1398 270 L1398 804 Q1398 810 1392 810 L1376 810" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1398" cy="537" r="9"/>
+    <text class="ar-t" x="1398" y="540.8" font-size="10.5" text-anchor="middle">16</text>
   </g>
   <g class="ar-edge" id="a16-e-17" data-edge="17" data-from="app" data-to="detalle" tabindex="0">
     <title>17. The page that polls → «Detalle» (detail): the same data, opened up.</title>
-    <path class="ar-e ar-e-data" d="M1376 324 L1398 324 Q1404 324 1404 330 L1404 1050 Q1404 1056 1398 1056 L1376 1056" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1404" cy="690" r="9"/>
-    <text class="ar-t" x="1404" y="693.8" font-size="10.5" text-anchor="middle">17</text>
+    <path class="ar-e ar-e-data" d="M1376 324 L1398 324 Q1404 324 1404 330 L1404 1032 Q1404 1038 1398 1038 L1376 1038" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1404" cy="681" r="9"/>
+    <text class="ar-t" x="1404" y="684.8" font-size="10.5" text-anchor="middle">17</text>
   </g>
   <g class="ar-edge" id="a16-e-18" data-edge="18" data-from="app" data-to="papel" tabindex="0">
     <title>18. The page that polls → Printing: «Imprimir» button.</title>
-    <path class="ar-e ar-e-data" d="M1376 390 L1404 390 Q1410 390 1410 396 L1410 1260 Q1410 1266 1404 1266 L1376 1266" marker-end="url(#a16-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1410" cy="828" r="9"/>
-    <text class="ar-t" x="1410" y="831.8" font-size="10.5" text-anchor="middle">18</text>
+    <path class="ar-e ar-e-data" d="M1376 390 L1404 390 Q1410 390 1410 396 L1410 1248 Q1410 1254 1404 1254 L1376 1254" marker-end="url(#a16-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1410" cy="822" r="9"/>
+    <text class="ar-t" x="1410" y="825.8" font-size="10.5" text-anchor="middle">18</text>
   </g>
   <g class="ar-edge" id="a16-e-19" data-edge="19" data-from="app" data-to="publico" tabindex="0">
     <title>19. The page that polls → «Datos públicos» (public data): without waiting for the session.</title>
-    <path class="ar-e ar-e-control" d="M1112 372 L1086 372 Q1080 372 1080 378 L1080 1422 Q1080 1428 1086 1428 L1112 1428" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1080" cy="900" r="9"/>
-    <text class="ar-t" x="1080" y="903.8" font-size="10.5" text-anchor="middle">19</text>
+    <path class="ar-e ar-e-control" d="M1112 372 L1086 372 Q1080 372 1080 378 L1080 1404 Q1080 1410 1086 1410 L1112 1410" stroke-dasharray="2 3" marker-end="url(#a16-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1080" cy="891" r="9"/>
+    <text class="ar-t" x="1080" y="894.8" font-size="10.5" text-anchor="middle">19</text>
   </g>
   <g class="ar-edge" id="a16-e-20" data-edge="20" data-from="abierto" data-to="publico" tabindex="0">
     <title>20. GET tormentas and GET salud → «Datos públicos» (public data): storms, no account. The page asks for it when a new calculation is due. The dengue lists do not come from the API: they are files of the site.</title>
-    <path class="ar-e ar-e-data" d="M1026.7 1566 L1080 1566 Q1086 1566 1086 1560 L1086 1554 Q1086 1548 1092 1548 L1112 1548" marker-end="url(#a16-m-data)"/>
+    <path class="ar-e ar-e-data" d="M1026.7 1566 L1080 1566 Q1086 1566 1086 1560 L1086 1542 Q1086 1536 1092 1536 L1112 1536" marker-end="url(#a16-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="1056.3" cy="1566" r="9"/>
     <text class="ar-t" x="1056.3" y="1569.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
   <g class="ar-edge" id="a16-e-21" data-edge="21" data-from="cualquiera" data-to="publico" tabindex="0">
     <title>21. Anyone → «Datos públicos» (public data): reads the two public pages.</title>
-    <path class="ar-e ar-e-human" d="M328 1356 L738 1356 Q744 1356 744 1362 L744 1638 Q744 1644 750 1644 L1074 1644 Q1080 1644 1080 1638 L1080 1494 Q1080 1488 1086 1488 L1112 1488" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
+    <path class="ar-e ar-e-human" d="M328 1356 L738 1356 Q744 1356 744 1362 L744 1638 Q744 1644 750 1644 L1074 1644 Q1080 1644 1080 1638 L1080 1476 Q1080 1470 1086 1470 L1112 1470" stroke-dasharray="8 3 2 3" marker-end="url(#a16-m-human)"/>
     <circle class="ar-badge ar-e-human" cx="536" cy="1356" r="9"/>
     <text class="ar-t" x="536" y="1359.8" font-size="10.5" text-anchor="middle">21</text>
   </g>
   
   <!-- cajas -->
   <g class="ar-node-g" id="a16-n-areas" data-node="areas">
-    <title>Areas that load data. Roles canales, mantenimiento, personas, seguridad, gestion_riesgo and seguimiento. Each one writes only its own: whether branches opened, damage, health totals by department, shifts and surroundings, catalogue and inspections, measures and external facts. Technology: tablero-permisos.js.</title>
+    <title>Areas that load data. Roles canales, mantenimiento, personas, seguridad, gestion_riesgo and seguimiento. Each one writes only its own: whether sites opened, damage, health totals by department, shifts and surroundings, catalogue and inspections, measures and external facts. Technology: tablero-permisos.js.</title>
     <rect class="ar-node ar-g-people" x="64" y="223" width="264" height="190.3" rx="8"/>
     <rect class="ar-f-people" x="64" y="231" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-people" x="76" y="233" width="30" height="30" rx="7"/>
@@ -285,7 +285,7 @@
     <text class="ar-s" x="76" y="284.4" font-size="11">Roles canales, mantenimiento, personas,</text>
     <text class="ar-s" x="76" y="299.6" font-size="11">seguridad, gestion_riesgo and</text>
     <text class="ar-s" x="76" y="314.8" font-size="11">seguimiento. Each one writes only its own:</text>
-    <text class="ar-s" x="76" y="330" font-size="11">whether branches opened, damage, health</text>
+    <text class="ar-s" x="76" y="330" font-size="11">whether sites opened, damage, health</text>
     <text class="ar-s" x="76" y="345.2" font-size="11">totals by department, shifts and</text>
     <text class="ar-s" x="76" y="360.3" font-size="11">surroundings, catalogue and inspections,</text>
     <text class="ar-s" x="76" y="375.5" font-size="11">measures and external facts.</text>
@@ -584,9 +584,9 @@
     <text class="ar-chip-t" x="1277.4" y="663.1" font-size="10">reglas.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-viene" data-node="viene">
-    <title>«Lo que viene» (what is coming). Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many branches are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue. Technology: modelo2.js, pantalla2.js.</title>
-    <rect class="ar-node ar-g-site" x="1112" y="709.1" width="264" height="220.6" rx="8"/>
-    <rect class="ar-f-site" x="1112" y="717.1" width="4" height="204.6" rx="2"/>
+    <title>«Lo que viene» (what is coming). Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many sites are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue. Technology: modelo2.js, pantalla2.js.</title>
+    <rect class="ar-node ar-g-site" x="1112" y="709.1" width="264" height="205.4" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="717.1" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1124" y="719.1" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-site" transform="translate(1127 722.1)"><path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M12 3v4"/></g>
     <text class="ar-t" x="1162" y="733.6" font-size="12.5">«Lo que viene» (what</text>
@@ -595,78 +595,77 @@
     <text class="ar-s" x="1124" y="785.7" font-size="11">rain by zone: day by day up to the seventh</text>
     <text class="ar-s" x="1124" y="800.8" font-size="11">and as a trend from the 8th to the 14th.</text>
     <text class="ar-s" x="1124" y="816" font-size="11">Below, by department: what is coming,</text>
-    <text class="ar-s" x="1124" y="831.2" font-size="11">what is exposed, how many branches are</text>
-    <text class="ar-s" x="1124" y="846.4" font-size="11">open and what is left to repair. Also the</text>
-    <text class="ar-s" x="1124" y="861.6" font-size="11">open measures and the signals. Two lines</text>
-    <text class="ar-s" x="1124" y="876.7" font-size="11">sum up the public pages: storms and</text>
-    <text class="ar-s" x="1124" y="891.9" font-size="11">dengue.</text>
-    <rect class="ar-chip" x="1124" y="901.7" width="66.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1130" y="913.7" font-size="10">modelo2.js</text>
-    <rect class="ar-chip" x="1195.8" y="901.7" width="70.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1201.8" y="913.7" font-size="10">pantalla2.js</text>
+    <text class="ar-s" x="1124" y="831.2" font-size="11">what is exposed, how many sites are open</text>
+    <text class="ar-s" x="1124" y="846.4" font-size="11">and what is left to repair. Also the open</text>
+    <text class="ar-s" x="1124" y="861.6" font-size="11">measures and the signals. Two lines sum</text>
+    <text class="ar-s" x="1124" y="876.7" font-size="11">up the public pages: storms and dengue.</text>
+    <rect class="ar-chip" x="1124" y="886.5" width="66.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="898.5" font-size="10">modelo2.js</text>
+    <rect class="ar-chip" x="1195.8" y="886.5" width="70.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1201.8" y="898.5" font-size="10">pantalla2.js</text>
     <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="1333.3" y="716.1" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1350.6" y="728.6" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="a16-n-detalle" data-node="detalle">
     <title>«Detalle» (detail). One sub-tab with its own address per topic: ten outside, six inside and two for deciding, hazards and measures. The outside part goes place by place with its time, source and link; what the robot cannot read stays as a link under «Para mirar». Technology: pantalla3.js, detalle.js, mirar.js.</title>
-    <rect class="ar-node ar-g-site" x="1112" y="959.7" width="264" height="190.3" rx="8"/>
-    <rect class="ar-f-site" x="1112" y="967.7" width="4" height="174.3" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="1124" y="969.7" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(1127 972.7)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
-    <text class="ar-t" x="1162" y="989.2" font-size="12.5">«Detalle» (detail)</text>
-    <text class="ar-s" x="1124" y="1021.1" font-size="11">One sub-tab with its own address per</text>
-    <text class="ar-s" x="1124" y="1036.3" font-size="11">topic: ten outside, six inside and two for</text>
-    <text class="ar-s" x="1124" y="1051.5" font-size="11">deciding, hazards and measures. The</text>
-    <text class="ar-s" x="1124" y="1066.7" font-size="11">outside part goes place by place with its</text>
-    <text class="ar-s" x="1124" y="1081.8" font-size="11">time, source and link; what the robot</text>
-    <text class="ar-s" x="1124" y="1097" font-size="11">cannot read stays as a link under «Para</text>
-    <text class="ar-s" x="1124" y="1112.2" font-size="11">mirar».</text>
-    <rect class="ar-chip" x="1124" y="1121.9" width="70.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1130" y="1133.9" font-size="10">pantalla3.js</text>
-    <rect class="ar-chip" x="1199.1" y="1121.9" width="57.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1205.1" y="1133.9" font-size="10">detalle.js</text>
-    <rect class="ar-chip" x="1261.5" y="1121.9" width="50" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1267.5" y="1133.9" font-size="10">mirar.js</text>
+    <rect class="ar-node ar-g-site" x="1112" y="944.5" width="264" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="952.5" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="954.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 957.5)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="1162" y="974" font-size="12.5">«Detalle» (detail)</text>
+    <text class="ar-s" x="1124" y="1005.9" font-size="11">One sub-tab with its own address per</text>
+    <text class="ar-s" x="1124" y="1021.1" font-size="11">topic: ten outside, six inside and two for</text>
+    <text class="ar-s" x="1124" y="1036.3" font-size="11">deciding, hazards and measures. The</text>
+    <text class="ar-s" x="1124" y="1051.5" font-size="11">outside part goes place by place with its</text>
+    <text class="ar-s" x="1124" y="1066.7" font-size="11">time, source and link; what the robot</text>
+    <text class="ar-s" x="1124" y="1081.8" font-size="11">cannot read stays as a link under «Para</text>
+    <text class="ar-s" x="1124" y="1097" font-size="11">mirar».</text>
+    <rect class="ar-chip" x="1124" y="1106.8" width="70.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1118.8" font-size="10">pantalla3.js</text>
+    <rect class="ar-chip" x="1199.1" y="1106.8" width="57.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1205.1" y="1118.8" font-size="10">detalle.js</text>
+    <rect class="ar-chip" x="1261.5" y="1106.8" width="50" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1267.5" y="1118.8" font-size="10">mirar.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-papel" data-node="papel">
     <title>Printing. Two landscape A4 sheets, one per screen; from «Detalle», only that detail. Each sheet carries its headline, the day and time it was printed, the failure notices and «DATOS DE EJEMPLO» when it applies. Always in the light theme. Technology: tablero.css.</title>
-    <rect class="ar-node ar-g-site" x="1112" y="1179.9" width="264" height="175.1" rx="8"/>
-    <rect class="ar-f-site" x="1112" y="1187.9" width="4" height="159.1" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="1124" y="1189.9" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(1127 1192.9)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
-    <text class="ar-t" x="1162" y="1209.4" font-size="12.5">Printing</text>
-    <text class="ar-s" x="1124" y="1241.4" font-size="11">Two landscape A4 sheets, one per screen;</text>
-    <text class="ar-s" x="1124" y="1256.6" font-size="11">from «Detalle», only that detail. Each</text>
-    <text class="ar-s" x="1124" y="1271.7" font-size="11">sheet carries its headline, the day and</text>
-    <text class="ar-s" x="1124" y="1286.9" font-size="11">time it was printed, the failure notices and</text>
-    <text class="ar-s" x="1124" y="1302.1" font-size="11">«DATOS DE EJEMPLO» when it applies.</text>
-    <text class="ar-s" x="1124" y="1317.3" font-size="11">Always in the light theme.</text>
-    <rect class="ar-chip" x="1124" y="1327" width="66.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1130" y="1339" font-size="10">tablero.css</text>
+    <rect class="ar-node ar-g-site" x="1112" y="1164.8" width="264" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1172.8" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1174.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1177.8)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
+    <text class="ar-t" x="1162" y="1194.3" font-size="12.5">Printing</text>
+    <text class="ar-s" x="1124" y="1226.2" font-size="11">Two landscape A4 sheets, one per screen;</text>
+    <text class="ar-s" x="1124" y="1241.4" font-size="11">from «Detalle», only that detail. Each</text>
+    <text class="ar-s" x="1124" y="1256.6" font-size="11">sheet carries its headline, the day and</text>
+    <text class="ar-s" x="1124" y="1271.7" font-size="11">time it was printed, the failure notices and</text>
+    <text class="ar-s" x="1124" y="1286.9" font-size="11">«DATOS DE EJEMPLO» when it applies.</text>
+    <text class="ar-s" x="1124" y="1302.1" font-size="11">Always in the light theme.</text>
+    <rect class="ar-chip" x="1124" y="1311.8" width="66.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1323.8" font-size="10">tablero.css</text>
   </g>
   <g class="ar-node-g" id="a16-n-publico" data-node="publico">
     <title>«Datos públicos» (public data). Two pages that open without an account; if one fails, it says so and the other carries on. Storms, experimental: chance of heavy rain in the next 6 hours; a person&#x27;s own places stay in the browser. Dengue: two lists of districts, with a map and how often they are right. They are not official warnings. Technology: publico.js, tormentas.js, dengue.js.</title>
-    <rect class="ar-node ar-g-site" x="1112" y="1385" width="264" height="205.4" rx="8"/>
-    <rect class="ar-f-site" x="1112" y="1393" width="4" height="189.4" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="1124" y="1395" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(1127 1398)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
-    <text class="ar-t" x="1162" y="1409.5" font-size="12.5">«Datos públicos»</text>
-    <text class="ar-t" x="1162" y="1425.8" font-size="12.5">(public data)</text>
-    <text class="ar-s" x="1124" y="1446.5" font-size="11">Two pages that open without an account; if</text>
-    <text class="ar-s" x="1124" y="1461.6" font-size="11">one fails, it says so and the other carries</text>
-    <text class="ar-s" x="1124" y="1476.8" font-size="11">on. Storms, experimental: chance of heavy</text>
-    <text class="ar-s" x="1124" y="1492" font-size="11">rain in the next 6 hours; a person&#x27;s own</text>
-    <text class="ar-s" x="1124" y="1507.2" font-size="11">places stay in the browser. Dengue: two</text>
-    <text class="ar-s" x="1124" y="1522.4" font-size="11">lists of districts, with a map and how often</text>
-    <text class="ar-s" x="1124" y="1537.5" font-size="11">they are right. They are not official</text>
-    <text class="ar-s" x="1124" y="1552.7" font-size="11">warnings.</text>
-    <rect class="ar-chip" x="1124" y="1562.5" width="59.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1130" y="1574.5" font-size="10">publico.js</text>
-    <rect class="ar-chip" x="1188.4" y="1562.5" width="74.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1194.4" y="1574.5" font-size="10">tormentas.js</text>
-    <rect class="ar-chip" x="1268.2" y="1562.5" width="60.9" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1274.2" y="1574.5" font-size="10">dengue.js</text>
-    <a class="ar-annex" href="a17-en.svg" data-annex="a17"><title>Annex A17: Tablero: storms, heavy rain in the next 6 hours</title><rect class="ar-tag" x="1333.3" y="1392" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1350.6" y="1404.5" font-size="10.5" text-anchor="middle">A17</text></a>
-    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="1294.5" y="1392" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1311.9" y="1404.5" font-size="10.5" text-anchor="middle">A15</text></a>
+    <rect class="ar-node ar-g-site" x="1112" y="1369.8" width="264" height="205.4" rx="8"/>
+    <rect class="ar-f-site" x="1112" y="1377.8" width="4" height="189.4" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1124" y="1379.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1127 1382.8)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="1162" y="1394.3" font-size="12.5">«Datos públicos»</text>
+    <text class="ar-t" x="1162" y="1410.6" font-size="12.5">(public data)</text>
+    <text class="ar-s" x="1124" y="1431.3" font-size="11">Two pages that open without an account; if</text>
+    <text class="ar-s" x="1124" y="1446.5" font-size="11">one fails, it says so and the other carries</text>
+    <text class="ar-s" x="1124" y="1461.6" font-size="11">on. Storms, experimental: chance of heavy</text>
+    <text class="ar-s" x="1124" y="1476.8" font-size="11">rain in the next 6 hours; a person&#x27;s own</text>
+    <text class="ar-s" x="1124" y="1492" font-size="11">places stay in the browser. Dengue: two</text>
+    <text class="ar-s" x="1124" y="1507.2" font-size="11">lists of districts, with a map and how often</text>
+    <text class="ar-s" x="1124" y="1522.4" font-size="11">they are right. They are not official</text>
+    <text class="ar-s" x="1124" y="1537.5" font-size="11">warnings.</text>
+    <rect class="ar-chip" x="1124" y="1547.3" width="59.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1130" y="1559.3" font-size="10">publico.js</text>
+    <rect class="ar-chip" x="1188.4" y="1547.3" width="74.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1194.4" y="1559.3" font-size="10">tormentas.js</text>
+    <rect class="ar-chip" x="1268.2" y="1547.3" width="60.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1274.2" y="1559.3" font-size="10">dengue.js</text>
+    <a class="ar-annex" href="a17-en.svg" data-annex="a17"><title>Annex A17: Tablero: storms, heavy rain in the next 6 hours</title><rect class="ar-tag" x="1333.3" y="1376.8" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1350.6" y="1389.3" font-size="10.5" text-anchor="middle">A17</text></a>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="1294.5" y="1376.8" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1311.9" y="1389.3" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <line class="ar-rule" x1="20" y1="1674.8" x2="1420" y2="1674.8"/>
   <text class="ar-h" x="20" y="1704.8" font-size="15">Steps and connections: what travels along each line, when and why</text>
@@ -772,9 +771,9 @@
   <text class="ar-h" x="20" y="2161.8" font-size="15">If something fails: what happens and which fallback takes over</text>
   <g class="ar-warn" transform="translate(20 2178.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="50" y="2193.8" font-size="11.5">An internal report passes its expiry or never arrived</text>
-  <text class="ar-s" x="50" y="2208.8" font-size="11">It is listed in faltantes and the screen counts it as expired. A branch</text>
-  <text class="ar-s" x="50" y="2223.8" font-size="11">without a current report is «sin dato» (no data), not open, and its</text>
-  <text class="ar-s" x="50" y="2238.8" font-size="11">comparison says «Falta dato» (missing data).</text>
+  <text class="ar-s" x="50" y="2208.8" font-size="11">It is listed in faltantes and the screen counts it as expired. A site without a</text>
+  <text class="ar-s" x="50" y="2223.8" font-size="11">current report is «sin dato» (no data), not open, and its comparison says</text>
+  <text class="ar-s" x="50" y="2238.8" font-size="11">«Falta dato» (missing data).</text>
   <g class="ar-warn" transform="translate(20 2250.8) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="50" y="2265.8" font-size="11.5">The robots stop sending</text>
   <text class="ar-s" x="50" y="2280.8" font-size="11">Each external value turns «Atrasado» (late) when it passes its source&#x27;s</text>

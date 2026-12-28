@@ -275,7 +275,7 @@
   
   <!-- cajas -->
   <g class="ar-node-g" id="a16-n-areas" data-node="areas">
-    <title>Áreas que cargan. Roles canales, mantenimiento, personas, seguridad, gestion_riesgo y seguimiento. Cada uno escribe solo lo suyo: si las agencias abrieron, daños, totales de salud por departamento, turnos y entorno, catálogo e inspecciones, medidas y hechos externos. Tecnología: tablero-permisos.js.</title>
+    <title>Áreas que cargan. Roles canales, mantenimiento, personas, seguridad, gestion_riesgo y seguimiento. Cada uno escribe solo lo suyo: si las sedes abrieron, daños, totales de salud por departamento, turnos y entorno, catálogo e inspecciones, medidas y hechos externos. Tecnología: tablero-permisos.js.</title>
     <rect class="ar-node ar-g-people" x="64" y="209" width="264" height="190.3" rx="8"/>
     <rect class="ar-f-people" x="64" y="217" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-people" x="76" y="219" width="30" height="30" rx="7"/>
@@ -283,10 +283,10 @@
     <text class="ar-t" x="114" y="238.5" font-size="12.5">Áreas que cargan</text>
     <text class="ar-s" x="76" y="270.4" font-size="11">Roles canales, mantenimiento, personas,</text>
     <text class="ar-s" x="76" y="285.6" font-size="11">seguridad, gestion_riesgo y seguimiento.</text>
-    <text class="ar-s" x="76" y="300.8" font-size="11">Cada uno escribe solo lo suyo: si las</text>
-    <text class="ar-s" x="76" y="316" font-size="11">agencias abrieron, daños, totales de salud</text>
-    <text class="ar-s" x="76" y="331.2" font-size="11">por departamento, turnos y entorno,</text>
-    <text class="ar-s" x="76" y="346.3" font-size="11">catálogo e inspecciones, medidas y hechos</text>
+    <text class="ar-s" x="76" y="300.8" font-size="11">Cada uno escribe solo lo suyo: si las sedes</text>
+    <text class="ar-s" x="76" y="316" font-size="11">abrieron, daños, totales de salud por</text>
+    <text class="ar-s" x="76" y="331.2" font-size="11">departamento, turnos y entorno, catálogo</text>
+    <text class="ar-s" x="76" y="346.3" font-size="11">e inspecciones, medidas y hechos</text>
     <text class="ar-s" x="76" y="361.5" font-size="11">externos.</text>
     <rect class="ar-chip" x="76" y="371.3" width="108" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="82" y="383.3" font-size="10">tablero-permisos.js</text>
@@ -574,7 +574,7 @@
     <text class="ar-chip-t" x="1277.4" y="618.7" font-size="10">reglas.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-viene" data-node="viene">
-    <title>«Lo que viene». Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas agencias atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue. Tecnología: modelo2.js, pantalla2.js.</title>
+    <title>«Lo que viene». Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas sedes atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue. Tecnología: modelo2.js, pantalla2.js.</title>
     <rect class="ar-node ar-g-site" x="1112" y="664.7" width="264" height="205.4" rx="8"/>
     <rect class="ar-f-site" x="1112" y="672.7" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1124" y="674.7" width="30" height="30" rx="7"/>
@@ -584,8 +584,8 @@
     <text class="ar-s" x="1124" y="741.3" font-size="11">lluvia por zona: día por día hasta el</text>
     <text class="ar-s" x="1124" y="756.5" font-size="11">séptimo y como tendencia del 8 al 14.</text>
     <text class="ar-s" x="1124" y="771.7" font-size="11">Debajo, por departamento: qué viene, qué</text>
-    <text class="ar-s" x="1124" y="786.8" font-size="11">está expuesto, cuántas agencias atienden</text>
-    <text class="ar-s" x="1124" y="802" font-size="11">y qué falta reparar. También las medidas</text>
+    <text class="ar-s" x="1124" y="786.8" font-size="11">está expuesto, cuántas sedes atienden y</text>
+    <text class="ar-s" x="1124" y="802" font-size="11">qué falta reparar. También las medidas</text>
     <text class="ar-s" x="1124" y="817.2" font-size="11">abiertas y las señales. Dos líneas resumen</text>
     <text class="ar-s" x="1124" y="832.4" font-size="11">las páginas públicas: tormentas y dengue.</text>
     <rect class="ar-chip" x="1124" y="842.1" width="66.8" height="17" rx="8.5"/>
@@ -758,7 +758,7 @@
   <text class="ar-h" x="20" y="2102.3" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
   <g class="ar-warn" transform="translate(20 2119.3) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="50" y="2134.3" font-size="11.5">Un reporte interno pasa su plazo o nunca llegó</text>
-  <text class="ar-s" x="50" y="2149.3" font-size="11">Sale en faltantes y la pantalla lo cuenta como vencido. Una agencia sin</text>
+  <text class="ar-s" x="50" y="2149.3" font-size="11">Sale en faltantes y la pantalla lo cuenta como vencido. Una sede sin</text>
   <text class="ar-s" x="50" y="2164.3" font-size="11">reporte vigente es «sin dato», no abierta, y su comparación dice «Falta</text>
   <text class="ar-s" x="50" y="2179.3" font-size="11">dato».</text>
   <g class="ar-warn" transform="translate(20 2191.3) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
