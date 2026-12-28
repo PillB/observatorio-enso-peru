@@ -435,6 +435,9 @@ SIN_LEER = [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "
             ("(hasta 19 nudos)", "(hasta 19 nudos) (máximo 30)"),
             *(("(hasta 19 nudos)", f"(hasta 19 nudos) con {x},") for x in ("fluctuaciones de hasta 30", "picos de treinta nudos")),
             *(("Asimismo,", f"Asimismo, {x} fuerte entre las localidades de Paita a Talara;") for x in ("viento", "brisa")),
+            *(("Atico a Ilo.", f"Atico a Ilo, {x}.") for x in ("incrementándose hasta 30 el viernes 25", "la cual se incrementará a fuerte el viernes 25",
+                                                               "con máximos de 80 k/h", "llegando a fuerza 7 en la escala Beaufort")),
+            ("Asimismo,", "Se recomienda precaución. Asimismo,"), ("brisa fuerte (hasta 27 nudos)", "brisa fuerte en Tacna (hasta 27 nudos)"),
             ("(hasta 27 nudos)", "de hasta 27 nudos"),
             ("(hasta 27 nudos)", "(hasta 27,5 nudos)"),
             ("(hasta 27 nudos)", "(hasta 27)"), ("(hasta 27 nudos)", "(hasta veintisiete nudos)"),
@@ -462,7 +465,9 @@ SUR = " con dirección predominante del sur"
 @pytest.mark.parametrize("de, a", [
     ("Atico a Ilo", "Atico a Punta Coles"), (ZORRITOS, "en el litoral sur y frente a Paita"), (ZORRITOS, "desde Zorritos hasta Paita"),
     (ZORRITOS, "en el litoral sur y entre las localidades de Punta Capones a Paita"), (ZORRITOS, "entre las localidades de Paita, Talara y Zorritos"),
-    (ZORRITOS, "al norte de Paita"), (ZORRITOS, ""), (f"{ATICO};", f"{ATICO}; también en Chorrillos;"), (f"{ATICO};", f"{ATICO}, y en las zonas expuestas;"),
+    (ZORRITOS, "al norte de Paita"), (ZORRITOS, "entre las localidades de Zorritos a Cerro Azul, y Punta Lomas a Punta Coles"),
+    *((ZORRITOS, f"{ZORRITOS}, {x}") for x in ("así como en los departamentos de Tumbes y Piura", "extendiéndose a Tacna", "incluyendo Lobitos", "excepto Tacna")),
+    ("Asimismo,", "Asimismo, en la región Tacna,"), (ZORRITOS, ""), (f"{ATICO};", f"{ATICO}; también en Chorrillos;"), (f"{ATICO};", f"{ATICO}, y en las zonas expuestas;"),
     (f"{ATICO};", f"{ATICO}, y mar adentro;"), ("informa que", "informa que en el litoral norte continúa la alerta;"),
     ("en mar abierto", "en alta mar"), ("en mar abierto se", "en mar abierto y en el litoral norte se"),
     ("(hasta 27 nudos)", "(hasta 27 nudos) entre las localidades de Zorritos a Paita"),
@@ -479,6 +484,8 @@ def test_si_un_lugar_no_se_entiende_entero_sale_el_viento_mas_fuerte_para_toda_l
     (ZORRITOS, "entre las localidades de Zorritos a Paita y entre las localidades de Ático a Ilo", "entre Zorritos y Paita y entre Ático e Ilo",
      "Tumbes, Piura, Lima, Ica, Arequipa, Moquegua"),
     (ZORRITOS, "en el litoral norte, centro, y sur", "en el litoral norte, centro, y sur", "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
+    (ZORRITOS, "en todo el litoral, principalmente en el litoral centro y sur", "en todo el litoral, principalmente en el litoral centro y sur",
+     "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
     (ZORRITOS, f"en todo el litoral, principalmente {ATICO}", "en todo el litoral, principalmente entre Cerro Azul y Ático",
      "Tumbes, Piura, Lambayeque, " + CENTRO_Y_SUR),
     (ZORRITOS, "en mar abierto y en el litoral sur", "en mar abierto y en el litoral sur", "Lima, Ica, Arequipa, Moquegua, Tacna")])
@@ -492,7 +499,8 @@ def test_el_mar_abierto_de_un_viento_no_se_queda_con_la_costa_del_siguiente():
     """«… y en mar abierto, y viento fuerte (…) entre Zorritos a Paita» daba el viento fuerte solo en mar abierto."""
     d = H._dhn_viento(f"Se presentará brisa fuerte (hasta 24 nudos){SUR} {ATICO} y en mar abierto, y viento fuerte (hasta 30 nudos) entre las "
                       "localidades de Zorritos a Paita.")
-    assert d.what == "viento fuerte (hasta 30 nudos) entre Zorritos y Paita" and not d.missing
+    assert d.what == ("viento fuerte (hasta 30 nudos) entre Zorritos y Paita; brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático y en mar "
+                      "abierto") and not d.missing  # el más fuerte de mar abierto también es de una costa
     assert ", ".join(d.geo).replace("departamento de ", "") == "Tumbes, Piura, Lima, Ica, Arequipa"
 
 
