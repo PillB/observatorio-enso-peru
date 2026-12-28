@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -248,6 +249,8 @@ class Contexto:
     estado: dict
 
     capas: dict = field(default_factory=dict)
+    #: Fuente → por qué no trajo algo más nuevo (``ext_ritmo.Atraso``), en esta corrida.
+    atrasos: dict = field(default_factory=dict)
 
     def elementos(self, clave: str, url: str) -> list[dict]:
         """Las propiedades de cada elemento de una capa GeoJSON (con su ``_id``). Una capa se pide una vez por corrida."""
@@ -351,12 +354,17 @@ def _tecnico(intentos: list[dict]) -> str:
 
 
 #: Lo que el cliente anota en inglés → lo que se le dice a una persona. Lo demás ya está escrito en español.
-_EN_CLARO = (("Timeout", "no respondió a tiempo"), ("ConnectError", "no se pudo conectar con su servidor"),
-             ("Error:", "se cortó la conexión con su servidor"))
+_EN_CLARO = (("se agotó el tiempo", "no alcanzó el tiempo de nuestra lectura; se vuelve a intentar en la siguiente"),
+             ("fallos seguidos", "su servidor falló varias veces seguidas"),
+             ("Timeout", "no respondió a tiempo"), ("TooSlow", "su respuesta no terminó de llegar a tiempo"),
+             ("ConnectError", "no se pudo conectar con su servidor"), ("Error:", "se cortó la conexión con su servidor"))
+_CODIGO = re.compile(r"HTTP \d{3}")
 
 
 def en_claro(tecnico: str) -> str:
-    return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({tecnico})")
+    """Lo que lee una persona. El resto de lo técnico va solo en el registro del robot (``FuenteCaida.tecnico``)."""
+    codigo = _CODIGO.match(tecnico)
+    return next((claro for marca, claro in _EN_CLARO if marca in tecnico), f"no respondió ({codigo[0]})" if codigo else "no respondió")
 
 
 def enviar(fetcher, url: str, *, segundos: Optional[float] = None, **pedido) -> httpx.Response:

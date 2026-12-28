@@ -24,8 +24,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_defunciones, ext_manual, ext_midagri, ext_mtc, ext_salud,
-               ext_senamhi, ext_sitio, ext_sunass)
+from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_defunciones, ext_manual, ext_midagri, ext_mtc, ext_ritmo,
+               ext_salud, ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -107,7 +107,9 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     else:
         ctx.estado.setdefault("catalogo", {})[fuente.id] = [
             [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores]
-        ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
+        estado, atraso = _estado_de(lectura.indicadores), ext_ritmo.explica(fuente, lectura, ctx.ahora)
+        ctx.atrasos[fuente.id] = atraso
+        ficha = _ficha(fuente, estado, ctx.ahora, lectura, atraso.dice if atraso and estado == "atrasado" else lectura.detalle)
         return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
     motivo = _corto(motivo)
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
@@ -224,11 +226,12 @@ def corre(a: argparse.Namespace) -> int:
     doc, eventos = documento(ctx, corte)
     doc["demo"] = a.modo == "demo"
     recorta(doc, eventos)
+    atrasos = ext_ritmo.por_avisar(ctx, doc["fuentes"], ctx.atrasos)  # anota en la memoria: va antes de guardarla
     escribe(a.out, doc)
     if a.estado:
         escribe(a.estado, ctx.estado)
     if a.reporte:
-        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos})
+        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos, "atrasos": atrasos})
     vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
     print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
           f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")

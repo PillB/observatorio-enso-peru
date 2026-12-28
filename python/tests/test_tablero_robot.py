@@ -156,6 +156,14 @@ def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
     assert "always()" in pasos[orden[4]]["if"]
 
 
+def test_las_fuentes_atrasadas_se_avisan_con_lo_que_dejo_el_lector():
+    pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    lee, avisa = pasos[_paso(pasos, "enso.tablero.externo")], pasos[_paso(pasos, "tablero-fuentes")]
+    assert '--reporte "$RUNNER_TEMP/tablero-reporte.json"' in lee["run"]
+    assert "always()" in avisa["if"] and "refs/heads/main" in avisa["if"], "también cuando ninguna fuente respondió"
+    assert avisa["continue-on-error"] is True, "un tropiezo de la incidencia no frena el envío"
+
+
 def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
@@ -184,7 +192,7 @@ def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     assert "SITE_URL" in p["env"]
 
 
-@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno"])
+@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno", "tablero-fuentes"])
 def test_vigilancia_y_turno_con_node(cual):
     node = shutil.which("node")
     if not node:

@@ -87,7 +87,8 @@ jobs:
         run: |
           set +e
           python -m enso.tablero.externo --out "$RUNNER_TEMP/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" \
-            --lento "$RUNNER_TEMP/tablero-lento.json" --modo real | tee -a "$GITHUB_STEP_SUMMARY"
+            --lento "$RUNNER_TEMP/tablero-lento.json" --reporte "$RUNNER_TEMP/tablero-reporte.json" \
+            --modo real | tee -a "$GITHUB_STEP_SUMMARY"
           salida=${PIPESTATUS[0]}
           echo "salida=$salida" >> "$GITHUB_OUTPUT"
           [ "$salida" -le 1 ]
@@ -99,6 +100,16 @@ jobs:
         with:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Las respuestas de afuera viajan como datos: el guion las limpia antes de escribir la incidencia.
+      - name: Open, update or close the late-sources incident
+        if: always() && github.ref == 'refs/heads/main' && steps.externo.outputs.salida != ''
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: |
+            const { run } = require('./.github/scripts/tablero-fuentes.cjs');
+            await run({ github, context, core });
 
       - name: Check the contract
         run: python docs/tablero/contrato/validar.py externo "$RUNNER_TEMP/externo.json"
