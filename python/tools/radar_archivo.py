@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS imagenes (
 CREATE TABLE IF NOT EXISTS paquetes (nombre TEXT PRIMARY KEY, bytes INT, sha256 TEXT,
   lugar TEXT,                     -- 'aquí'; 'copiado': aquí y en el disco externo, sin comprobar en otra vuelta; 'disco': solo allá;
                                   -- 'borrado' o 'dañado'
-  disco TEXT);                    -- en cuál
+  disco TEXT,                     -- en cuál
+  leido TEXT);                    -- cuándo se leyó entero por última vez para ver si cambió; vacío si todavía no
 CREATE TABLE IF NOT EXISTS discos (id TEXT PRIMARY KEY, ruta TEXT);
 CREATE TABLE IF NOT EXISTS llegado (cuando TEXT, bytes INT);  -- todo lo que mandó el SENAMHI, también lo que no sirvió
 CREATE TABLE IF NOT EXISTS esperas (que TEXT PRIMARY KEY, veces INT, desde TEXT, hasta TEXT);  -- lo que falló y hasta cuándo no se pide
@@ -238,12 +239,23 @@ class Archivo:
             self.avisos.append(f"no se pudo leer el paquete {nombre}: {e}")
         return False
 
+    def relee(self, ahora: datetime) -> None:
+        """Lee entero un paquete y lo compara con su suma: primero los que nunca se leyeron, del más nuevo al más viejo, y después el que
+        hace más que no se lee. Uno que se dañó en el disco se nota así mientras el SENAMHI todavía tiene sus imágenes."""
+        fila = self._pregunta("SELECT nombre, sha256 FROM paquetes WHERE lugar = 'aquí' "
+                              "ORDER BY CASE WHEN leido <= ? THEN leido ELSE '' END, substr(nombre, 5) DESC, nombre LIMIT 1", texto(ahora))
+        for nombre, suma in fila:
+            with self.db:  # antes de leerlo: uno que no se deja leer no puede tapar a los demás
+                self.db.execute("UPDATE paquetes SET leido = ? WHERE nombre = ?", (texto(ahora), nombre))
+            if disco.sha256(self.paquete(nombre)) != suma:
+                self._pierde(nombre)
+
     # --- los paquetes
 
     def _anota_paquete(self, nombre: str, archivo: Path, imagenes: list[tuple[str, str]]) -> None:
         radar, dia = nombre[:3], nombre[4:14].replace("-", "")
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO paquetes VALUES (?, ?, ?, 'aquí', NULL)",
+            self.db.execute("INSERT OR REPLACE INTO paquetes (nombre, bytes, sha256, lugar) VALUES (?, ?, ?, 'aquí')",
                             (nombre, archivo.stat().st_size, disco.sha256(archivo)))
             self.db.executemany("INSERT INTO imagenes (radar, hora, huella, mueve, lugar, paquete) VALUES (?, ?, ?, -1, 'paquete', ?) "
                                 "ON CONFLICT (radar, hora) DO UPDATE SET lugar = 'paquete', paquete = excluded.paquete",

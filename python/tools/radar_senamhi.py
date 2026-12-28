@@ -517,6 +517,7 @@ def revisa(vuelta: Vuelta, raiz: Path) -> None:
     for carpeta in ("imagenes", "paquetes"):
         vuelta.paso(disco.barre, raiz / carpeta)
     vuelta.paso(vuelta.archivo.rehace, vuelta.queda)
+    vuelta.paso(vuelta.archivo.relee, vuelta.ahora())
     vuelta.paso(_anota_sueltas, vuelta)
 
 

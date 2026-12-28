@@ -590,7 +590,8 @@ otro programa, que puede correr en la misma computadora: cómo se instala, en [t
 - **Cómo se guarda.** Los primeros dos días, el archivo del SENAMHI tal cual. Después, seis horas juntas en un paquete `.xz`, que ocupa
   la cuarta parte: el dibujo queda igual punto por punto, pero el PNG original no se puede rehacer byte por byte (su huella SHA-256 queda
   anotada). Un original se borra recién cuando el paquete se volvió a abrir y todo coincide. Un día seco queda en unos 17 MB, calculado con seis imágenes seguidas de cada radar.
-- **Si algo guardado se daña,** `--estado` lo dice en esa vuelta, queda en `registro/`, y lo que se perdió se pide otra vez si el SENAMHI todavía lo tiene. Un paquete dañado
+- **Si algo guardado se daña,** `--estado` lo dice en esa vuelta, queda en `registro/`, y lo que se perdió se pide otra vez si el SENAMHI todavía lo tiene. Para
+  notarlo a tiempo, cada vuelta lee entero un paquete, primero los nuevos y después el que hace más que no se lee. Un paquete dañado
   queda en su carpeta y no se usa más. Un índice dañado queda como `danado-indice.sqlite` y se rehace leyendo las carpetas de la
   computadora. Lo que ya estaba en un disco externo sigue ahí, pero no se anota de nuevo: `--sacar` no lo encuentra y el
   programa puede volver a bajar lo del último mes.

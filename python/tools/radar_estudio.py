@@ -49,6 +49,15 @@ def _alcance() -> np.ndarray:
     return np.flatnonzero(np.any([rm.lejania(k) <= s.km[1] for k, s in rm.SITIOS.items()], 0)).astype(np.int32)
 
 
+#: El logito se guarda en dieciseisavos, de −127 a 127. Este otro valor dice que esa ventana no se pudo calcular.
+SIN_LOGITO = -128
+
+
+def guarda_logito(logito: np.ndarray) -> np.ndarray:
+    """Uno muy bajo queda en −127: es un «casi seguro que no», y tiene que contarse."""
+    return np.where(np.isnan(logito), SIN_LOGITO, np.clip(np.rint(logito * 16), SIN_LOGITO + 1, 127)).astype(np.int8)
+
+
 def _dia_de_satelite(cosas: tuple[Path, dict, np.ndarray, np.ndarray]) -> dict[str, np.ndarray]:
     from enso.tormentas import modelo
     from tools import tormentas_ajuste as ta
@@ -63,7 +72,7 @@ def _dia_de_satelite(cosas: tuple[Path, dict, np.ndarray, np.ndarray]) -> dict[s
             logito[w.numero - 1] = bosques[w.numero].logito(x)
             si[w.numero - 1] = np.where(sabe, rasgos.maximo_cerca(maxima >= FUERTE) > 0, -1).ravel()[celdas]
         sale["hora"].append(horas[k].isoformat())
-        sale["logito"].append(np.clip(np.rint(np.nan_to_num(logito, nan=-128 / 16) * 16), -128, 127).astype(np.int8))
+        sale["logito"].append(guarda_logito(logito))
         sale["si"].append(si)
         sale["lluvia"].append(np.rint(np.nan_to_num(np.minimum(lluvia[k].ravel()[alcance], 25), nan=25.5) * 10).astype(np.uint8))
     return {k: np.array(v) for k, v in sale.items()}
@@ -294,7 +303,7 @@ def junta(clave: str, radar: Radar, sat: dict[str, np.ndarray]) -> tuple[list[Ca
         pares.append((radar.lluvia[_cercana(list(radar.lluvia), hora, timedelta(minutes=15))][recuadro], mapa.reshape(malla.FILAS, malla.COLUMNAS)[recuadro]))
         for i, n in enumerate(VENTANAS):
             vio, logito = hubo(radar, *rasgos.limites(hora, n)), sat["logito"][k, i, elegidas]
-            sabe = logito > -128
+            sabe = logito != SIN_LOGITO
             en_radar = np.full(celdas.size, -1, np.int8) if vio is None else vio.ravel()[celdas].astype(np.int8)
             partes[n].append((np.full(int(sabe.sum()), hora.toordinal()), logito[sabe] / 16, x[i][sabe], en_radar[sabe], sat["si"][k, i, elegidas][sabe]))
     casos = []

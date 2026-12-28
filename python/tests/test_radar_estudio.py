@@ -158,6 +158,21 @@ def mundo(dias: int, azar: np.random.Generator, sirve: bool = True) -> tuple[re_
     return re_.Radar(vistas, ve, {}), _del_satelite(horas, re_.Radar(verdad, ve, {}), vistas)
 
 
+def test_un_casi_seguro_que_no_se_guarda_distinto_de_uno_que_falta():
+    dicho = np.array([-40.0, -8.0, -7.9, np.nan, 0.5, 40.0])
+    assert re_.guarda_logito(dicho).tolist() == [-127, -127, -126, re_.SIN_LOGITO, 8, 127]
+
+
+def test_lo_que_el_satelite_daba_por_imposible_tambien_se_cuenta():
+    radar, sat = mundo(2, np.random.default_rng(3))
+    enteros, _ = re_.junta("PIU", radar, sat)
+    sat["logito"][:, 0] = re_.guarda_logito(np.full(sat["logito"][:, 0].shape, -9.0))
+    sat["logito"][0, 1] = re_.guarda_logito(np.full(sat["logito"][0, 1].shape, np.nan))
+    casos, _ = re_.junta("PIU", radar, sat)
+    assert casos[0].dia.size == enteros[0].dia.size and np.all(casos[0].logito == -127 / 16)
+    assert casos[1].dia.size == enteros[1].dia.size * 3 // 4, "de cuatro cálculos, uno no la tuvo"
+
+
 @pytest.fixture(scope="module")
 def resultados() -> dict[str, dict]:
     return {n: re_.juzga("PIU", *mundo(dias, np.random.default_rng(3), sirve)) for n, dias, sirve in

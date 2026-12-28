@@ -712,6 +712,22 @@ def test_una_imagen_guardada_que_se_dana_se_vuelve_a_pedir_y_se_dice(tmp_path, m
     assert sum("la imagen PIU 20261223-0435 estaba dañada" in a for v in registro(tmp_path) for a in v["avisos"]) == 1
 
 
+def test_un_paquete_que_se_dana_se_vuelve_a_pedir_mientras_el_senamhi_lo_tiene(tmp_path, monkeypatch):
+    """El índice está bien y el archivo está en su lugar: solo se nota leyéndolo."""
+    monkeypatch.setattr(rs, "RECUPERA", 4)
+    s, hace_tres_dias = Senamhi(), AHORA.replace(hour=0, minute=0) - timedelta(days=3)
+    s.guarda = {"PIU": 4, "ICA": 0, "LIM": 0}
+    deja(tmp_path, "PIU", cada_30(hace_tres_dias, 12))
+    s.vuelta(tmp_path)
+    paquete = tmp_path / f"paquetes/PIU/{hace_tres_dias:%Y-%m-%d}_00.xz"
+    paquete.write_bytes(paquete.read_bytes()[:-30])
+    s.pasan(tmp_path, 3)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert {hace_tres_dias + timedelta(hours=k) for k in range(12)} <= {h for h, _ in a.saca("PIU", f"{hace_tres_dias:%Y-%m-%d}")}, "más atrás de un día, una por hora"
+    a.cierra()
+    assert sum(f"{paquete.name} está dañado" in x for v in registro(tmp_path) for x in v["avisos"]) == 1
+
+
 def test_una_imagen_que_la_persona_devuelve_a_la_carpeta_no_se_borra(tmp_path, monkeypatch):
     s = Senamhi(guarda=0)
     s.vuelta(tmp_path)

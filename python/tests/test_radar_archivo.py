@@ -371,6 +371,54 @@ def test_un_paquete_que_ya_no_esta_en_la_carpeta_se_olvida(archivo):
     assert archivo.cuantas() == 0 and archivo.conocidas("PIU", DIA, DESPUES) == {} and "ya no está (1 imágenes)" in archivo.avisos[0]
 
 
+@pytest.fixture
+def relecturas(archivo, monkeypatch):
+    """Hace esas vueltas, una cada 5 minutos, y dice qué paquetes leyó."""
+    leidos, suma = [], ra.disco.sha256
+    monkeypatch.setattr(ra.disco, "sha256", lambda p: leidos.append(f"PIU/{p.name}") or suma(p))
+
+    def lee(desde: int, hasta: int) -> list[str]:
+        leidos.clear()
+        for k in range(desde, hasta):
+            archivo.relee(DESPUES + timedelta(minutes=5 * k))
+        return list(leidos)
+    return lee
+
+
+def _un_dia_empacado(archivo) -> list[str]:
+    for h in horas(DIA, 48):
+        pone(archivo, h)
+    return todo_empacado(archivo)
+
+
+def test_los_paquetes_se_releen_de_a_uno_del_mas_nuevo_al_mas_viejo_y_otra_vez(archivo, relecturas):
+    seis = _un_dia_empacado(archivo)
+    assert relecturas(0, 5) == [*reversed(seis), seis[3]] and archivo.avisos == []
+
+
+def test_el_paquete_que_cambio_se_dice_se_olvida_y_no_se_lee_mas(archivo, relecturas):
+    seis = _un_dia_empacado(archivo)
+    roto = archivo.paquete(seis[2])
+    roto.write_bytes(roto.read_bytes()[:-1] + b"x")
+    assert relecturas(0, 6) == [seis[3], seis[2], seis[1], seis[0], seis[3], seis[1]]
+    assert archivo.avisos == [f"el paquete {seis[2]} está dañado o ya no está (12 imágenes): lo que el SENAMHI todavía tenga se vuelve a pedir"]
+    assert set(archivo.conocidas("PIU", DIA, DESPUES)) == set(horas(DIA, 24)) | set(horas(DIA + timedelta(hours=18), 12)), "las otras siguen"
+
+
+def test_un_paquete_que_no_se_deja_leer_no_tapa_a_los_demas(archivo, monkeypatch):
+    seis, leidos = _un_dia_empacado(archivo), []
+    monkeypatch.setattr(ra.disco, "sha256", lambda p: leidos.append(f"PIU/{p.name}") or p.with_name("no está").read_bytes())
+    for k in range(5):
+        with pytest.raises(OSError):
+            archivo.relee(DESPUES + timedelta(minutes=5 * k))
+    assert leidos == [*reversed(seis), seis[3]] and archivo.cuantas() == 48, "puede ser pasajero: no se olvida nada"
+
+
+def test_lo_leido_con_el_reloj_adelantado_se_lee_otra_vez(archivo, relecturas):
+    seis = _un_dia_empacado(archivo)
+    assert relecturas(100_000, 100_001) + relecturas(0, 4) == [seis[3], *reversed(seis)]
+
+
 # --- Que llegue al disco de verdad, y en qué orden ----------------------------------------------------------------------------
 
 @pytest.fixture
