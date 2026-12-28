@@ -74,6 +74,15 @@ test('un correo de cambios no repite el boletín: sin el detalle ni el ENFEN si 
   assert.ok(first.html.includes('MAPA') && first.html.includes('ENFEN') && first.text === 'TEXTO COMPLETO');
 });
 
+test('cada cambio enlaza lo que publicó la institución, y un enlace que no es http no va', () => {
+  const changes = [{ ...imm('Nuevo aviso rojo en Piura.'), url: 'https://x.pe/aviso?a=1&b=2' }, { ...dig('Otro.'), url: 'javascript:alert(1)' }, { ...dig('Uno más.'), url: 'https://x.pe/" onclick="x' }];
+  const r = L.decide(doc(6, [{ edition: 6, changes }]), CFG, { lastEdition: 5 }, NOW);
+  assert.ok(r.html.includes('Nuevo aviso rojo en Piura. <a href="https://x.pe/aviso?a=1&amp;b=2"'));
+  assert.ok(r.text.includes('- Nuevo aviso rojo en Piura. Fuente oficial: https://x.pe/aviso?a=1&b=2\n'));
+  assert.ok(!/javascript|onclick/.test(r.html + r.text) && r.html.split('Fuente oficial').length === 2);
+  assert.ok(!r.subject.includes('http'));
+});
+
 test('los cambios entre dos correos se dicen netos, sin repetir ni contar lo que se deshizo', () => {
   const C = (edition, c) => ({ edition, changes: [c] });
   const ups = [

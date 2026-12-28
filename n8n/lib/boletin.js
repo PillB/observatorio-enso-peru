@@ -108,6 +108,9 @@ function consolidate(changes, names = {}) {
   return res.map((c, i) => [c, i]).sort((a, b) => (rank[a[0].tier] ?? 2) - (rank[b[0].tier] ?? 2) || (b[0].rank || 0) - (a[0].rank || 0) || a[1] - b[1]).map(([c]) => c);
 }
 
+/** El enlace de un cambio a lo que publicó la institución (``_official_link``, boletin.py), o ''. */
+const official = (c) => (/^https?:\/\/[^\s<>"']+$/i.test(c.url || '') ? c.url : '');
+
 /** Bloque «Qué cambió» del correo, con los cambios de todas las ediciones nuevas. */
 function changesHtml(changes, gap) {
   const list = changes.filter((c) => c.rule !== 'inicial');
@@ -115,7 +118,8 @@ function changesHtml(changes, gap) {
   // «Importante» solo distingue algo cuando hay de los dos tipos; si todos lo son, ya lo dice el asunto.
   const mixed = list.some((c) => c.tier === 'inmediata') && list.some((c) => c.tier !== 'inmediata');
   const tag = (c) => (mixed && c.tier === 'inmediata' ? '<strong style="color:#a3141f">Importante:</strong> ' : '');
-  const items = list.slice(0, 12).map((c) => `<li style="margin:0 0 4px">${tag(c)}${esc(c.text)}</li>`).join('');
+  const link = (c) => (official(c) ? ` <a href="${esc(official(c))}" style="color:#0b4f71">Fuente oficial</a>` : '');
+  const items = list.slice(0, 12).map((c) => `<li style="margin:0 0 4px">${tag(c)}${esc(c.text)}${link(c)}</li>`).join('');
   return '<div style="background:#fff8e1;border-left:4px solid #ef8a2b;padding:8px 12px;margin:0 0 12px">'
     + '<div style="font:700 13px Arial,sans-serif;margin:0 0 4px">Qué cambió desde el último correo</div>'
     + `<ul style="margin:0;padding-left:18px;font:13px/1.4 Arial,sans-serif">${items}</ul>`
@@ -243,7 +247,7 @@ function body(doc, changes, gap, full, siteUrl = '') {
   if (full) return { block, html, text: String(doc.email.text || '') };
   const list = changes.filter((c) => c.rule !== 'inicial');
   const site = String(siteUrl || '').replace(/\/?$/, '/');
-  const text = [`Qué cambió desde el último correo:\n${list.slice(0, 12).map((c) => `- ${c.text}`).join('\n')}`
+  const text = [`Qué cambió desde el último correo:\n${list.slice(0, 12).map((c) => `- ${c.text}${official(c) ? ` Fuente oficial: ${official(c)}` : ''}`).join('\n')}`
     + (list.length > 12 ? `\n- Y ${list.length - 12} cambios más en el sitio.` : '') + (gap ? '\n(Hubo ediciones que este correo no alcanzó a cubrir.)' : ''),
   doc.summary ? `Ahora: ${doc.summary}` : '',
   `Boletín completo (N° ${doc.edition}): ${siteUrl ? `${site}#/boletin` : 'en el sitio'}`,

@@ -482,13 +482,23 @@ def phase(kind: str, valid: Optional[dict], published: Optional[str], now: datet
     return "ocurrido"
 
 
-def _table_level(aviso, kind: str) -> dict:
-    cites = " que cita" if kind != "pronostico" else ""  # «en este momento…, según el aviso vigente»
+def _table_level(aviso) -> dict:
     # De dónde sale el nivel: el aviso en el sitio del SENAMHI (``basisArchive``, la copia de la tabla en el
     # archivo del sitio, la agrega la publicación: esa página solo responde desde el Perú).
     return {**_level("senamhi-colores", aviso.level,
-                     f"nivel del aviso N° {aviso.num}{cites} en la tabla de avisos del SENAMHI"),
+                     f"nivel del aviso N° {aviso.num} en la tabla de avisos del SENAMHI"),
             "basisUrl": aviso.url}
+
+
+def _level_of(feed_id: str, kind: str, title: str, summary: str, aviso) -> Optional[dict]:
+    """El nivel de una entrada: el de la tabla si es el aviso, y el de su texto si no está en ella.
+
+    Un mensaje «en este momento…» que cita un aviso no tiene nivel. El de la tabla es el más alto de todo el mapa, y el
+    mensaje habla de un lugar: el 9-11-2026 una lluvia en Canta pintó de rojo la provincia de Lima. El aviso citado está en
+    la misma lista y sale aparte, con el nivel de cada lugar."""
+    if aviso is None:
+        return severity(feed_id, title, summary)
+    return _table_level(aviso) if kind == "pronostico" else None
 
 
 def _table_validity(aviso) -> Optional[dict]:
@@ -519,7 +529,7 @@ def _aviso_field(aviso) -> dict:
 def assess_aviso(aviso, now: datetime) -> dict:
     """Lo mismo que ``assess`` para un aviso tomado directamente de la tabla del SENAMHI (``sourcefeed.direct_avisos``)."""
     valid = _table_validity(aviso)
-    out = {"kind": "pronostico", "severity": _table_level(aviso, "pronostico"), "valid": valid,
+    out = {"kind": "pronostico", "severity": _table_level(aviso), "valid": valid,
            "phaseAtPublication": phase("pronostico", valid, aviso.issued_iso, now), "aviso": _aviso_field(aviso)}
     if valid is None and aviso.current:
         # Con el fin antes del comienzo no se sabe cuándo termina: rige mientras la lista lo tenga, y un día más.
@@ -541,15 +551,15 @@ def assess(feed_id: str, title: str, summary: str, published: Optional[str], now
     """Todo lo que el mapa necesita de un aviso, leído de su fuente.
 
     ``avisos`` (``senamhi_avisos.Table``): la tabla de avisos meteorológicos del SENAMHI. Un mensaje de
-    Telegram o un boletín del COEN que cita uno de sus avisos toma el nivel de la tabla y, si su texto no
-    da fechas o la tabla da la hora, su inicio y su fin (``valid.source == "tabla"``; solo si la entrada es el aviso
-    mismo y no un mensaje de «en este momento» que lo cita)."""
+    Telegram o un boletín del COEN que es uno de sus avisos toma el nivel de la tabla y, si su texto no da fechas o la
+    tabla da la hora, su inicio y su fin (``valid.source == "tabla"``). Uno de «en este momento» que solo lo cita no toma
+    nada de eso (``_level_of``)."""
     kind = kind_of(feed_id, title)
     valid = validity(feed_id, title, summary, published)
     aviso = avisos.find(feed_id, title, summary, published, valid) if avisos is not None else None
     if aviso is not None and kind == "pronostico":
         valid = _best_validity(valid, aviso)
-    sev = _table_level(aviso, kind) if aviso is not None else severity(feed_id, title, summary)
+    sev = _level_of(feed_id, kind, title, summary, aviso)
     out = {"kind": kind, "severity": sev, "valid": valid, "phaseAtPublication": phase(kind, valid, published, now, feed_id)}
     out.update(_status_field(feed_id, kind, title, summary, sev))
     if aviso is not None:

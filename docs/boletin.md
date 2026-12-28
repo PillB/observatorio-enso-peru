@@ -65,10 +65,20 @@ Un aviso naranja o rojo sale al momento aunque lo traiga un solo canal, así que
 empieza dice por dónde se supo (`_through`): «del SENAMHI en Telegram», «del SENAMHI, difundido por el INDECI». La lectura rápida
 del aviso más alto, también. Sin esa aclaración, un aviso del SENAMHI se leyó en su lista de avisos o en sus mapas. Si el nivel
 salió de otro lado que el aviso, lo dice al final (`_level_from`): «Nuevo aviso rojo del SENAMHI en Telegram: lluvias intensas
-en Tumbes (nivel según la lista del SENAMHI)». Un mensaje de «en este momento» suele no traer nivel y toma, de la lista, el del
-aviso que cita: «(nivel según el aviso que cita)». Va al final porque esa línea suele ser el asunto del correo, que n8n corta a los 90 caracteres, y el peligro y
-el lugar importan más. El canal es el del feed que trajo la entrada, y el del nivel, el que anota su `basis`: no se compara lo que
+en Tumbes (nivel según la lista del SENAMHI)». Va al final
+porque esa línea suele ser el asunto del correo, que n8n corta a los 90 caracteres, y el peligro y el lugar importan más. El canal es el del feed que trajo la entrada, y el del nivel, el que anota su `basis`: no se compara lo que
 dice cada canal ni se cuenta cuántos lo traen. Las líneas que no lo dicen, y por qué, están en [T18](rondas/2026-12-28-por-que-canal-se-supo.md).
+
+El aviso que empieza se anuncia igual que uno nuevo, con su nivel y su lugar: «Empieza el aviso rojo del SENAMHI: lluvias intensas
+en Arequipa, Moquegua y Tacna, hasta mar 29 dic, 23:59». Cada cambio enlaza lo que publicó la institución («Fuente oficial»,
+`_official_link`) en la página, en los correos y en el canal Atom; en WhatsApp no, porque la vista previa del mapa sale del único
+enlace del mensaje ([T156](rondas/2026-12-28-el-boletin-dice-donde-y-cuanto.md)).
+
+**Un aviso sin un departamento legible.** El SENAMHI escribe a veces «la sierra», y sin sus mapas no se sabe qué departamentos son.
+Ese aviso no está en ninguna fila ni pinta el mapa, así que el boletín lo nombra aparte (`unplaced_text`, `unplaced` en el JSON):
+«Hay un aviso rojo del SENAMHI: lluvias intensas en departamentos que no se pudieron leer, hasta mié 11 nov, 23:59. Puede ser en el
+suyo: lea «Lluvia intensa en la sierra»». Va en la frase de resumen, en «Qué se viene», en la tabla vacía, en WhatsApp y, si es
+naranja o rojo, en el asunto del correo. Antes esos textos decían que no había avisos.
 
 El fin de un nivel dice qué sigue
 («hasta jue 24 dic, 23:59; después, naranja»). Los contadores suman los avisos próximos,

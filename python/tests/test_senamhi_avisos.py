@@ -79,11 +79,21 @@ def test_a_message_without_link_matches_on_dates_and_words(table, telegram):
     assert SV.assess("senamhi-telegram", other, plain, i["published"], NOW, table)["severity"] is None
 
 
-def test_a_current_report_takes_the_level_of_the_aviso_it_cites(table, telegram):
+@pytest.mark.parametrize("extra", ["", " Hay aviso rojo vigente."])
+def test_a_current_report_does_not_take_the_level_of_the_aviso_it_cites(table, telegram, extra):
+    """El nivel de un aviso es el más alto de su mapa, no el del lugar del mensaje: el 9-11-2026 una lluvia en Canta pintó de
+    rojo la provincia de Lima. El aviso citado sale aparte, con el nivel de cada lugar."""
     i = next(i for i in telegram if i["title"].startswith("SENAMHI, en este momento") and "29257" in i["summary"])
-    a = SV.assess("senamhi-telegram", i["title"], i["summary"], i["published"], NOW, table)
-    assert a["kind"] == "en-curso" and a["severity"]["label"] == "Naranja" and "que cita" in a["severity"]["basis"]
+    a = SV.assess("senamhi-telegram", i["title"], i["summary"] + extra, i["published"], NOW, table)
+    assert a["kind"] == "en-curso" and a["aviso"]["num"] and a["severity"] is None and a["levelStatus"]["code"] == "sin-escala"
     assert a["valid"] is None  # la vigencia del aviso no es la del mensaje
+
+
+def test_without_the_list_a_current_report_keeps_the_color_it_names(telegram):
+    """Sin la lista el aviso citado no sale por su lado, y ese color es lo único que avisa del peligro."""
+    i = next(i for i in telegram if i["title"].startswith("SENAMHI, en este momento") and "29257" in i["summary"])
+    a = SV.assess("senamhi-telegram", i["title"], i["summary"] + " Hay aviso rojo vigente.", i["published"], NOW, None)
+    assert a["kind"] == "en-curso" and a["severity"]["label"] == "Rojo"
 
 
 def test_coen_repost_matches_number_and_year(table):
@@ -189,6 +199,11 @@ def test_without_any_list_the_incident_says_which_warnings_are_missing(tmp_path)
     assert ev.code == "senamhi-avisos-unread" and ev.severity == "warning" and "no se ven en el sitio" in ev.message
 
 
+def _pronosticos(items: list[dict]) -> list[dict]:
+    """Sin los mensajes «en este momento…», que citan un aviso y no llevan su nivel."""
+    return [i for i in items if i["kind"] == "pronostico"]
+
+
 def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path, telegram):
     t = SA.from_relay(_relay(tmp_path / "relay", TABLE))
     items = [dict(i, id=f"tg{n}", feed="senamhi-telegram", first_seen=i["published"], hazards=["lluvias"])
@@ -197,7 +212,7 @@ def test_the_level_links_the_aviso_and_the_published_copy_of_the_table(tmp_path,
     g = next(g for g in feed["groups"] if g["id"] == "alertas")
     assert g["levelsFrom"] == {"source": "senamhi-avisos", "institution": "SENAMHI", "url": SA.URL,
                                "copyAt": t.copy_at, "avisos": 24}
-    rated = [i for i in g["items"] if i.get("aviso")]
+    rated = [i for i in _pronosticos(g["items"]) if i.get("aviso")]
     assert rated and all(i["severity"]["basisUrl"] == i["aviso"]["url"] for i in rated)
 
     w = archive.Writer(tmp_path / "pub")
