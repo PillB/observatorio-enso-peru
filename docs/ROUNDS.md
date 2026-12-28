@@ -3,6 +3,40 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Dos versiones del control de pluviómetros, unidas en una
+
+Dos sesiones siguieron a la vez la misma rama después de la cuarta revisión, sin saber una de la otra. Cada una arregló lo que
+halló esa revisión y añadió lo suyo. Aquí se compararon y se unieron, y se corrigió lo que faltaba en los ríos. Las cifras de
+la ronda del 25 son las de ese día; las de hoy están aquí y en [estaciones-y-rios.md](estaciones-y-rios.md).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Un solo encargo con dos autores a la vez no estaba en `AGENT.md` sección 6. Los dos arreglos parecían completos y cada uno perdía algo que el otro no | La comparación de R3 |
+| R1 | Meta: que ninguna noche, por mala que sea, deje un valor en el día o en el aparato que no es. Perder un día es peor que tardar, y guardar uno mal es peor que perderlo. Puertas y roles: los de la ronda del 25 | `test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre` |
+| R2 | El propio SENAMHI dio el caso: el 28 de diciembre su capa `prec_1_ac07d_all_points` contestó un error en vez de datos, dos veces. Y en 2013 y 2014 publicó rojos más bajos para Contamana, Nauta y Requena que los que usa hoy | `test_el_error_del_servidor_se_dice_con_sus_palabras_y_sin_sus_carpetas` y `test_si_se_usa_el_de_la_ana_y_el_senamhi_publico_uno_se_dice_por_que` |
+| R3 | Las dos versiones se corrieron con las mismas 224 noches, cada una leída a mitad del cambio de capas. Una guardaba días con la fecha de otro si la capa 1 ya era nueva y las demás no; la otra perdía la noche con 6 a 9 capas viejas. La unida no guarda ninguno mal: en 184 guarda, y en 40 falla, no guarda nada y la noche siguiente lo recupera | `test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer` y `test_si_las_primeras_capas_se_leyeron_antes_del_cambio_de_dia_no_se_guarda_un_dia_por_otro` |
+| R4 | El registro propio tiene ahora su decisión con cinco objeciones (D4). Lo que más cambió: un código repetido cuenta como si faltara, y uno nuevo a menos de 2 km de otro que esa noche no vino espera | `test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera` |
+| R5 | Se une el código, y en los ríos se corrigen dos rojos, tres notas y la fecha de una crecida que sus páginas no sostenían | 439 pruebas en los seis archivos de este cambio, 46 más que el 25 |
+| R6 | 184 roturas a propósito en los pluviómetros y 199 en los ríos. En marcha al escribir esto: la cuenta final va en el PR | Las mismas |
+| R7 | Quinta revisión, solo de lo nuevo, por las mismas siete sesiones de solo lectura. Lo que halle va abajo | Las de las filas de arriba |
+| R8 | Segunda corrida real, el 28 de diciembre a las 09:23, tras cuatro días sin correr: la fecha la confirmó el archivo, entraron 1.747 valores, ninguno corrigió uno guardado, y hay 4 ceros dudosos (San Marcos, Cochabamba Grande, San Pedro y Tinajones). Sin verificar: ninguna estación visitada, y los rojos que solo están en PDF del SENAMHI | Sin prueba: es una corrida real, y el SENAMHI ya cambió esas capas |
+
+**Lo que cada prueba nueva halló, y cómo quedó:**
+
+- *Un aparato que se seguía por su lugar perdía días si otro traía su código.* Los códigos repetidos se vuelven a apartar
+  después de reconocer por lugar.
+- *Con los códigos cortados a cuatro letras, un aparato nuevo entraba con un código que no era el suyo.* Para saber si cambió la
+  red se cuentan también los repetidos.
+- *Donde hay dos aparatos, con las sumas de ayer se repartían mal de uno a cinco ceros.* Esa noche no se guarda ninguno de los
+  dos.
+- *El estudio de 45 años comparaba los desbordes del 29, 30 y 31 con el 28 de otros años.* Lo vio Codex en el PR. Cambian dos
+  cifras de detalle, Sayán y Obrajillo, y ninguna conclusión.
+- *Tres notas de ríos decían algo que su enlace no dice:* la hora de un máximo en el Rímac, lo que dijo un alcalde sobre el
+  Chicama, y que el Rímac se midió después de limpiarlo.
+
+**Para la próxima:** antes de seguir una rama, mirar quién más la empujó y cuándo. Dos arreglos completos de lo mismo cuestan
+más que uno, porque compararlos es otra ronda.
+
 ## 2026-12-27 (Lima) · CI #283: importar NumPy en la suite que lo instala
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
