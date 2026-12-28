@@ -1,0 +1,605 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tablero-radar/1",
+ "title": "Radar: hacia dónde va la lluvia y a qué hora llegaría, hasta 2 horas, en Piura y Lima (docs/tormentas.md, D11)",
+ "description": "Público. Es un cálculo propio sobre las imágenes del SENAMHI; las imágenes no van aquí.",
+ "$defs": {
+  "utc": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$",
+   "description": "UTC, segundos, con Z"
+  },
+  "punto": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "prefixItems": [
+    {
+     "type": "number",
+     "minimum": -25,
+     "maximum": 5
+    },
+    {
+     "type": "number",
+     "minimum": -90,
+     "maximum": -60
+    }
+   ],
+   "description": "latitud y longitud"
+  },
+  "datos": {
+   "type": "string",
+   "contentEncoding": "base64",
+   "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+   "description": "clases de lluvia (0: menos que la primera; 255: no se sabe) como pares (valor, repeticiones de 1 a 255), por filas de norte a sur, en base64"
+  },
+  "llegada": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "hora",
+      "entre",
+      "yaLlueve",
+      "maximoMmH"
+     ],
+     "properties": {
+      "hora": {
+       "$ref": "#/$defs/utc"
+      },
+      "entre": {
+       "oneOf": [
+        {
+         "type": "null"
+        },
+        {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "$ref": "#/$defs/utc"
+         }
+        }
+       ],
+       "description": "el rato en que llegaría, de 5 en 5 minutos y nunca antes de la imagen; null: ya llueve"
+      },
+      "yaLlueve": {
+       "type": "boolean"
+      },
+      "maximoMmH": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    }
+   ],
+   "description": "null: no se ve llegar en 2 horas, hasta donde se sabe"
+  }
+ },
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "nota",
+  "credito",
+  "demo",
+  "generadoEn",
+  "venceEn",
+  "ventanas",
+  "ultimas",
+  "radares"
+ ],
+ "properties": {
+  "schema": {
+   "const": "tablero-radar/1"
+  },
+  "nota": {
+   "const": "Pronóstico experimental del Observatorio ENSO Perú, calculado con imágenes de radar del SENAMHI. No es un aviso oficial: los emite el SENAMHI."
+  },
+  "credito": {
+   "const": "Información recopilada y trabajada por el Servicio Nacional de Meteorología e Hidrología del Perú. El uso que se le da a esta información es de mi (nuestra) entera responsabilidad.",
+   "description": "la leyenda que piden los términos del SENAMHI (sección 5)"
+  },
+  "demo": {
+   "type": "boolean"
+  },
+  "generadoEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "venceEn": {
+   "$ref": "#/$defs/utc"
+  },
+  "ventanas": {
+   "type": "array",
+   "minItems": 4,
+   "maxItems": 4,
+   "items": {
+    "type": "array",
+    "items": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "minItems": 2,
+    "maxItems": 2
+   },
+   "description": "minutos desde la imagen"
+  },
+  "ultimas": {
+   "type": "object",
+   "additionalProperties": false,
+   "minProperties": 1,
+   "properties": {
+    "PIU": {
+     "$ref": "#/$defs/utc"
+    },
+    "ICA": {
+     "$ref": "#/$defs/utc"
+    },
+    "LIM": {
+     "$ref": "#/$defs/utc"
+    }
+   },
+   "description": "la última imagen que se pudo leer de cada radar que se sigue, también de los que ahora no están en `radares`; si nunca se leyó ninguna, desde cuándo se intenta"
+  },
+  "radares": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 3,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "clave",
+     "nombre",
+     "imagen",
+     "imagenes",
+     "venceEn",
+     "radar",
+     "malla",
+     "ahora",
+     "pasos",
+     "manchas",
+     "manchasVistas",
+     "ciudad",
+     "distritos",
+     "distritosVistos",
+     "distritosSinSaber",
+     "habla",
+     "aciertos"
+    ],
+    "properties": {
+     "clave": {
+      "enum": [
+       "PIU",
+       "ICA",
+       "LIM"
+      ]
+     },
+     "nombre": {
+      "type": "string",
+      "minLength": 1
+     },
+     "imagen": {
+      "$ref": "#/$defs/utc",
+      "description": "la hora de la última imagen: es la del dato"
+     },
+     "imagenes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+     },
+     "venceEn": {
+      "$ref": "#/$defs/utc"
+     },
+     "radar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "punto",
+       "alcanceKm",
+       "cercaKm",
+       "deEco"
+      ],
+      "properties": {
+       "punto": {
+        "$ref": "#/$defs/punto"
+       },
+       "alcanceKm": {
+        "type": "number",
+        "minimum": 0
+       },
+       "cercaKm": {
+        "type": "number",
+        "minimum": 0
+       },
+       "deEco": {
+        "type": "boolean",
+        "description": "los mm/h se calculan de la fuerza del eco"
+       }
+      }
+     },
+     "malla": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "norte",
+       "oeste",
+       "paso",
+       "filas",
+       "columnas",
+       "clases"
+      ],
+      "properties": {
+       "norte": {
+        "type": "number"
+       },
+       "oeste": {
+        "type": "number"
+       },
+       "paso": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "filas": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "columnas": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "clases": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": 0
+        },
+        "minItems": 6,
+        "maxItems": 6
+       }
+      }
+     },
+     "ahora": {
+      "$ref": "#/$defs/datos"
+     },
+     "pasos": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "minutos",
+        "datos"
+       ],
+       "properties": {
+        "minutos": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "datos": {
+         "$ref": "#/$defs/datos"
+        }
+       }
+      }
+     },
+     "manchas": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "centro",
+        "areaKm2",
+        "maximoMmH",
+        "velocidadKmH",
+        "rumbo",
+        "tendencia",
+        "futuro"
+       ],
+       "properties": {
+        "id": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "centro": {
+         "$ref": "#/$defs/punto"
+        },
+        "areaKm2": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "maximoMmH": {
+         "type": "number",
+         "minimum": 0
+        },
+        "velocidadKmH": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "rumbo": {
+         "enum": [
+          "norte",
+          "noreste",
+          "este",
+          "sureste",
+          "sur",
+          "suroeste",
+          "oeste",
+          "noroeste",
+          null
+         ]
+        },
+        "tendencia": {
+         "enum": [
+          "crece",
+          "se debilita",
+          "estable",
+          "recién aparece",
+          null
+         ]
+        },
+        "futuro": {
+         "type": "array",
+         "maxItems": 2,
+         "items": {
+          "$ref": "#/$defs/punto"
+         }
+        }
+       }
+      }
+     },
+     "manchasVistas": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "ciudad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "nombre",
+       "punto",
+       "lluvia",
+       "fuerte",
+       "seSabeHasta",
+       "p"
+      ],
+      "properties": {
+       "nombre": {
+        "type": "string",
+        "minLength": 1
+       },
+       "punto": {
+        "$ref": "#/$defs/punto"
+       },
+       "lluvia": {
+        "$ref": "#/$defs/llegada"
+       },
+       "fuerte": {
+        "$ref": "#/$defs/llegada"
+       },
+       "seSabeHasta": {
+        "$ref": "#/$defs/utc",
+        "description": "hasta qué hora el aire que llega viene de donde el radar ve; después no se sabe, y no es lo mismo que seco"
+       },
+       "p": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "lluvia",
+         "fuerte"
+        ],
+        "properties": {
+         "lluvia": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 5,
+           "maximum": 95,
+           "multipleOf": 5
+          }
+         },
+         "fuerte": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 5,
+           "maximum": 95,
+           "multipleOf": 5
+          }
+         }
+        },
+        "description": "por media hora, solo las que pasaron el examen (habla)"
+       }
+      }
+     },
+     "distritos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "ubigeo",
+        "nombre",
+        "punto",
+        "lluvia",
+        "fuerte",
+        "seSabeHasta",
+        "p"
+       ],
+       "properties": {
+        "ubigeo": {
+         "type": "string",
+         "pattern": "^\\d{6}$"
+        },
+        "nombre": {
+         "type": "string",
+         "minLength": 1
+        },
+        "punto": {
+         "$ref": "#/$defs/punto"
+        },
+        "lluvia": {
+         "$ref": "#/$defs/llegada"
+        },
+        "fuerte": {
+         "$ref": "#/$defs/llegada"
+        },
+        "seSabeHasta": {
+         "$ref": "#/$defs/utc",
+         "description": "hasta qué hora el aire que llega viene de donde el radar ve; después no se sabe, y no es lo mismo que seco"
+        },
+        "p": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "lluvia",
+          "fuerte"
+         ],
+         "properties": {
+          "lluvia": {
+           "type": "array",
+           "maxItems": 4,
+           "items": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "minimum": 5,
+            "maximum": 95,
+            "multipleOf": 5
+           }
+          },
+          "fuerte": {
+           "type": "array",
+           "maxItems": 4,
+           "items": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "minimum": 5,
+            "maximum": 95,
+            "multipleOf": 5
+           }
+          }
+         },
+         "description": "por media hora, solo las que pasaron el examen (habla)"
+        }
+       }
+      }
+     },
+     "distritosVistos": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "capitales a distancia del radar"
+     },
+     "distritosSinSaber": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "description": "de esas, sin lluvia a la vista y de las que no se sabe (detrás de un cerro, o el aire les llega de donde el radar no ve): a la hora de la imagen, y desde que terminan la primera, la segunda y la tercera ventana"
+     },
+     "habla": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "lluvia",
+       "fuerte"
+      ],
+      "properties": {
+       "lluvia": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+       },
+       "fuerte": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+       }
+      },
+      "description": "hasta qué ventana se da un porcentaje; 0, ninguna"
+     },
+     "aciertos": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "dias",
+         "diasConLlegadas",
+         "dijo",
+         "dijoYLlego",
+         "llegaron",
+         "minutosDeError"
+        ],
+        "properties": {
+         "dias": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "diasConLlegadas": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "dijo": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "dijoYLlego": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "llegaron": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minutosDeError": {
+          "oneOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "array",
+            "items": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "description": "las llegadas anunciadas y las que hubo; null: todavía no se midió"
+     }
+    }
+   }
+  }
+ }
+}

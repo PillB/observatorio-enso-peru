@@ -58,7 +58,7 @@ export async function conSedes(env) {
   return cookie;
 }
 
-export async function ingestar(env, tipo, doc, { token = tipo === 'tormentas' ? TOKEN_TORMENTAS : TOKEN, hash: h, texto } = {}) {
+export async function ingestar(env, tipo, doc, { token = ['tormentas', 'radar'].includes(tipo) ? TOKEN_TORMENTAS : TOKEN, hash: h, texto } = {}) {
   const cuerpo = texto ?? JSON.stringify(doc);
   return pedir(env, `ingesta/${tipo}`, { method: 'POST', body: cuerpo, origen: '', headers: { Authorization: `Bearer ${token}`, 'X-Tablero-Sha256': h ?? await sha256(cuerpo) } });
 }

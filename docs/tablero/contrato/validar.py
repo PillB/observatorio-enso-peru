@@ -1,4 +1,4 @@
-"""Valida los documentos del tablero (los tres del contrato v1, el de tormentas y los dos de dengue): estructura (JSON Schema) y
+"""Valida los documentos del tablero (los tres del contrato v1, los de tormentas y radar y los dos de dengue): estructura (JSON Schema) y
 significado.
 
 Uso:
@@ -21,7 +21,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 AQUI = Path(__file__).resolve().parent
-TIPOS = ("externo", "interno", "prospectiva", "tormentas", "dengue", "dengue-resumen")
+TIPOS = ("externo", "interno", "prospectiva", "tormentas", "radar", "dengue", "dengue-resumen")
 LIMA = timezone(timedelta(hours=-5))
 #: En la malla de probabilidad: fuera del Perú y sin dato. Los dos se leen como «no se sabe», nunca como 0.
 FUERA, SIN_DATO = 254, 255
@@ -248,6 +248,53 @@ def reglas_tormentas(doc: dict) -> list[str]:
     return fallas
 
 
+#: Lo que dura un pronóstico de radar desde su imagen.
+VALE_RADAR = timedelta(minutes=135)
+
+
+def _llegada_de_radar(quien: str, imagen: datetime, ll: dict) -> list[str]:
+    fallas, hora = [], _t(ll["hora"])
+    if not imagen <= hora <= imagen + VALE_RADAR or ll["yaLlueve"] != (hora == imagen):
+        fallas.append(f"R4 {quien}: la llegada de las {ll['hora']} no va con la imagen de las {imagen:%H:%M}")
+    if ll["yaLlueve"] != (ll["entre"] is None) or ll["entre"] and not (imagen <= _t(ll["entre"][0]) < hora < _t(ll["entre"][1])):
+        fallas.append(f"R9 {quien}: las {ll['hora']} no caen dentro de {ll['entre']}")
+    return fallas
+
+
+def _lugar_de_radar(clave: str, imagen: datetime, x: dict, habla: dict) -> list[str]:
+    fallas = [f for ll in (x["lluvia"], x["fuerte"]) if ll for f in _llegada_de_radar(f"{clave}, {x['nombre']}", imagen, ll)]
+    if x["fuerte"] and not (x["lluvia"] and x["lluvia"]["hora"] <= x["fuerte"]["hora"]):
+        fallas.append(f"R3 {clave}, {x['nombre']}: la lluvia fuerte llega antes que la lluvia")
+    return fallas + [f"R5 {clave}, {x['nombre']}: {len(p)} porcentajes de «{u}» y el examen dejó {habla[u]}" for u, p in x["p"].items() if len(p) != habla[u]]
+
+
+def _mas_que_los_vistos(r: dict) -> bool:
+    nose = r["distritosSinSaber"]
+    return len(r["manchas"]) > r["manchasVistas"] or len(r["distritos"]) + nose[-1] > r["distritosVistos"] or nose != sorted(nose)
+
+
+def _un_radar(r: dict, generado: datetime) -> list[str]:
+    imagen, fallas = _t(r["imagen"]), []
+    if imagen > generado or _t(r["venceEn"]) - imagen != VALE_RADAR:
+        fallas.append(f"R1 {r['clave']}: imagen de las {r['imagen']}, vence {r['venceEn']} y se calculó a las {generado:%H:%M}")
+    for datos in (r["ahora"], *(p["datos"] for p in r["pasos"])):
+        celdas = base64.b64decode(datos)
+        if sum(celdas[1::2]) != r["malla"]["filas"] * r["malla"]["columnas"]:
+            fallas.append(f"R2 {r['clave']}: una malla trae {sum(celdas[1::2])} celdas")
+    if _mas_que_los_vistos(r):
+        fallas.append(f"R6 {r['clave']}: hay más en la lista que los que se vieron, o se sabe de más distritos cuanto más vieja es la imagen")
+    return fallas + [f for x in (r["ciudad"], *r["distritos"]) for f in _lugar_de_radar(r["clave"], imagen, x, r["habla"])]
+
+
+def reglas_radar(doc: dict) -> list[str]:
+    fallas = [f for r in doc["radares"] for f in _un_radar(r, _t(doc["generadoEn"]))]
+    fallas += [f"R7 radar repetido: {c}" for c in _repetidos([r["clave"] for r in doc["radares"]])]
+    if doc["venceEn"] != max(r["venceEn"] for r in doc["radares"]):
+        fallas.append(f"R8 vence {doc['venceEn']}, y no con el último de sus radares")
+    return fallas + [f"R10 {r['clave']}: la última imagen es de las {r['imagen']} y dice {doc['ultimas'].get(r['clave'])}"
+                     for r in doc["radares"] if doc["ultimas"].get(r["clave"]) != r["imagen"]]
+
+
 def _conteo_chico(f: dict) -> list[str]:
     """Una suma de casillas tapadas nunca da 1 a 4: si sale, alguien publicó un grupo que se suprime."""
     return [f"D1 {f['codigo']}: «{k}» = {f[k]['casos']}, un grupo de 1 a 4 personas se suprime" for k in ("ultimas4", "anteriores4") if 0 < f[k]["casos"] < 5]
@@ -268,6 +315,7 @@ def reglas_dengue_resumen(doc: dict) -> list[str]:
 
 
 REGLAS = {"externo": reglas_externo, "interno": reglas_interno, "prospectiva": reglas_prospectiva, "tormentas": reglas_tormentas,
+          "radar": reglas_radar,
           "dengue": reglas_dengue, "dengue-resumen": reglas_dengue_resumen}
 
 
@@ -324,6 +372,23 @@ DANOS = [
     ("prospectiva", lambda d: d["corridas"].pop(1), "P7"),
     ("prospectiva", lambda d: d["expuestos"][0].update(cantidad=500), "P8"),
     ("prospectiva", lambda d: d["pronosticos"][0]["probabilidades"][0].update(p=62), "ESQUEMA"),
+    ("radar", lambda d: d["radares"][1].update(venceEn=_mueve(d["radares"][1]["venceEn"], -60)), "R1"),
+    ("radar", lambda d: d.update(generadoEn=_mueve(d["generadoEn"], -60)), "R1"),
+    ("radar", lambda d: d["radares"][0]["malla"].update(filas=269), "R2"),
+    ("radar", lambda d: d["radares"][0]["ciudad"].update(lluvia=None), "R3"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["fuerte"].update(yaLlueve=True, entre=None), "R4"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["fuerte"].update(entre=None), "R9"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["fuerte"].update(entre=[d["generadoEn"]] * 2), "R9"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["fuerte"].update(entre=[_mueve(d["radares"][0]["imagen"], -5), d["radares"][0]["venceEn"]]), "R9"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["p"].update(fuerte=[40]), "R5"),
+    ("radar", lambda d: d["radares"][0].update(distritosVistos=1), "R6"),
+    ("radar", lambda d: d["radares"][0].update(distritosSinSaber=[0, 0, 0, d["radares"][0]["distritosVistos"]]), "R6"),
+    ("radar", lambda d: d["radares"][0]["distritosSinSaber"].reverse(), "R6"),
+    ("radar", lambda d: d["radares"].append(d["radares"][0]), "R7"),
+    ("radar", lambda d: d["ultimas"].pop("LIM"), "R10"),
+    ("radar", lambda d: d.update(venceEn=d["radares"][1]["venceEn"]), "R8"),
+    ("radar", lambda d: d["radares"][0]["ciudad"]["p"].update(fuerte=[42]), "ESQUEMA"),
+    ("radar", lambda d: d["radares"][0].update(sede="una"), "ESQUEMA"),
     ("tormentas", lambda d: d["lluvia"].update(filas=499), "T1"),
     ("tormentas", lambda d: d["ventanas"][3]["malla"].update(norte=0), "T1"),
     ("tormentas", lambda d: d["ventanas"][2].update(ventana=4), "T2"),

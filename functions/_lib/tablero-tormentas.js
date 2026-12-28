@@ -1,5 +1,5 @@
-// GET /api/tablero/tormentas: el último documento `tablero-tormentas/1`, sin cuenta. Solo lee ese tipo, escrito aquí en la
-// consulta: ni la dirección ni las cabeceras pueden pedir otro.
+// GET /api/tablero/tormentas y /api/tablero/radar: el último documento `tablero-tormentas/1` o `tablero-radar/1`, sin cuenta. Cada ruta lee
+// solo su tipo, escrito aquí: ni la dirección ni las cabeceras pueden pedir otro.
 //
 // La respuesta se guarda un minuto en la caché de Cloudflare de cada centro de datos, para que mil personas mirando la
 // misma tormenta no gasten mil lecturas de la base. Si esa caché falla, se responde desde la base. La página compara la hora
@@ -14,10 +14,10 @@ const SEGUNDOS = 60;
 const cache = () => globalThis.caches?.default ?? null;
 
 /** Una sola clave para todos: sin los parámetros que alguien agregue para saltarse la caché. */
-const clave = (request) => new Request(new URL('/api/tablero/tormentas', request.url).href);
+const clave = (request, tipo) => new Request(new URL(`/api/tablero/${tipo}`, request.url).href);
 
-async function deLaBase(env) {
-  const fila = env.TABLERO_DB ? await ultimoDocumento(env.TABLERO_DB, env, 'tormentas') : null;
+async function deLaBase(env, tipo) {
+  const fila = env.TABLERO_DB ? await ultimoDocumento(env.TABLERO_DB, env, tipo) : null;
   // `set` y no un objeto combinado: las demás rutas dicen «no-store», y con los dos valores juntos nada se guardaría.
   const cabeceras = new Headers(json({}).headers);
   cabeceras.set('Cache-Control', `public, max-age=${SEGUNDOS}`);
@@ -41,10 +41,13 @@ function siCambio(request, r) {
   return etiqueta && etiqueta.replace(/^W\//, '') === tiene ? new Response(null, { status: 304, headers: r.headers }) : r;
 }
 
-export async function tormentas(env, request) {
-  const guardada = await enCache((c) => c?.match(clave(request)));
+const publica = (tipo) => async (env, request) => {
+  const guardada = await enCache((c) => c?.match(clave(request, tipo)));
   if (guardada) return siCambio(request, guardada);
-  const r = await deLaBase(env);
-  await enCache((c) => c?.put(clave(request), r.clone()));
+  const r = await deLaBase(env, tipo);
+  await enCache((c) => c?.put(clave(request, tipo), r.clone()));
   return siCambio(request, r);
-}
+};
+
+export const tormentas = publica('tormentas');
+export const radar = publica('radar');
