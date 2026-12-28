@@ -6,6 +6,9 @@ Tramos de la red vial nacional afectados, según los reportes diarios del centro
 | --- | --- | --- |
 | `vias_mtc.csv` | un tramo, con su último estado | `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc.csv` |
 | `vias_mtc_historico.csv` | un tramo en un reporte | `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc_historico.csv` |
+| `vias_mtc_reportes.csv` | un reporte leído | `https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/vias_mtc_reportes.csv` |
+
+Para leer los tres sin mezclar dos corridas, hay que pedirlos por el mismo commit y no por el nombre de la rama.
 
 Para saber qué está cerrado: `vigente` = `si` y `estado` = `interrumpido`, **según el reporte de `ultimo_reporte`, no en este momento**. Si ese reporte tiene más de dos días, la tabla no dice cómo están las vías hoy.
 
@@ -31,6 +34,12 @@ Para saber qué está cerrado: `vigente` = `si` y `estado` = `interrumpido`, **s
 ## `vias_mtc_historico.csv`
 
 `reporte` (fecha y turno: `dia` o `noche`), `codigo` y `estado`.
+
+## `vias_mtc_reportes.csv`
+
+`reporte`, `fuente` (su Excel), `interrumpidos` y `restringidos`. Los dos totales son los de la hoja «Resumen» del propio reporte. El último reporte leído es el de la última fila: si dice 0 y 0, ningún tramo queda `vigente` y no es un error.
+
+## Alcance y límites
 
 - Solo cubre la red vial nacional. Una vía regional o vecinal cortada no figura. Tampoco se leen los aeropuertos, puertos ni trenes que trae el mismo Excel.
 - No todas las restricciones son por lluvias o por El Niño: `origen` y `evento` dicen la causa.
