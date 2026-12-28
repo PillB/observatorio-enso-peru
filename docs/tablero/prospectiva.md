@@ -1,7 +1,8 @@
 # Lo que viene: cómo se arma la prospectiva del tablero
 
 `python/enso/tablero/prospectiva.py` escribe el documento `tablero-prospectiva/1` ([contrato](contrato/prospectiva.schema.json))
-que dibuja la pantalla «Lo que viene». Junta tres modelos. Ninguno es un aviso oficial, y la pantalla lo dice.
+que dibuja la pantalla «Lo que viene». Junta tres modelos. Ninguno es un aviso oficial, y la pantalla lo dice. Las próximas 6 horas van aparte, en
+[tormentas](../tormentas.md), y las cuatro semanas de dengue, en [dengue](dengue.md).
 
 | Peligro | Modelo | Días | Lugar | Qué da |
 |---|---|---|---|---|

@@ -366,7 +366,7 @@
     <text class="ar-chip-t" x="420" y="702.3" font-size="10">upload-artifact</text>
   </g>
   <g class="ar-node-g" id="a8-n-gh-pages" data-node="gh-pages">
-    <title>GitHub Pages (alternative). Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact at https://pillb.github.io/observatorio-enso-peru/. There are no consoles, subscription or Tablero there. Technology: deploy-pages.</title>
+    <title>GitHub Pages (alternative). Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact at https://pillb.github.io/observatorio-enso-peru/. There are no consoles, subscription or Tablero API there. Technology: deploy-pages.</title>
     <rect class="ar-node ar-g-publication" x="758" y="209" width="280" height="159.9" rx="8"/>
     <rect class="ar-f-publication" x="758" y="217" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-publication" x="770" y="219" width="30" height="30" rx="7"/>
@@ -376,7 +376,7 @@
     <text class="ar-s" x="770" y="285.6" font-size="11">actions/deploy-pages publishes the artifact at</text>
     <text class="ar-s" x="770" y="300.8" font-size="11">https://pillb.github.io/observatorio-enso-peru/.</text>
     <text class="ar-s" x="770" y="316" font-size="11">There are no consoles, subscription or Tablero</text>
-    <text class="ar-s" x="770" y="331.2" font-size="11">there.</text>
+    <text class="ar-s" x="770" y="331.2" font-size="11">API there.</text>
     <rect class="ar-chip" x="770" y="340.9" width="79.5" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="776" y="352.9" font-size="10">deploy-pages</text>
   </g>

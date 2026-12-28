@@ -20,6 +20,7 @@ La pregunta de cada sección es la misma: **si esto se hace dos veces, o a media
 | Baja del boletín | D1 `boletin_subs` | la persona, con su enlace | un `DELETE` por fila | la segunda vez responde que ya no hay suscripción que borrar (404) | una sola sentencia |
 | Dato interno del tablero | D1 del tablero: `registros`, `registros_salud`, `vigentes` | cuentas con permiso (`/api/tablero/registros` y `/lote`) | bloqueo optimista por revisión: 409 con lo vigente | se reconoce y se responde lo guardado | hasta 500 filas en una transacción: todas o ninguna |
 | Documento externo o prospectiva | D1 del tablero: `publicaciones` | los robots, con token (`/api/tablero/ingesta/*`) | `UNIQUE` por tipo y hora: queda uno | el mismo documento responde 200 (`repetido: true`); uno que no es más nuevo, 409 | el sha256 debe coincidir; un lote |
+| Cálculo de tormentas | D1 del tablero: `publicaciones` | la Mac que lo calcula, con su propio token (`/api/tablero/ingesta/tormentas`) | la misma regla | la misma regla; al guardar uno se borra el anterior | un lote: queda el nuevo o el anterior. Los pronósticos anteriores y la cuenta de aciertos día por día están solo en esa Mac, sin otra copia ([tormentas](tormentas.md#qué-se-guarda-y-cómo-se-corrige)) |
 | Listas de dengue y corridas del ECMWF | ramas `data-dengue` y `data-ecmwf` | `tablero-dengue.yml` y `tablero-prospectiva.yml` | un flujo por rama, sin cancelar | sin cambios no hay commit | 3 intentos de subida; si no, la corrida falla |
 | Publicación del día | `public/data/` | pipeline | un flujo a la vez (`enso-production-publication`) | la misma entrada da la misma salida | se escribe en una carpeta temporal y se cambia de una vez |
 | Cachés de la cosecha | archivos JSON | `cosecha_historico`, `build_historico` | un flujo por rama | se retoma desde el estado guardado | `write_atomic`: archivo temporal y `os.replace` |
@@ -140,6 +141,7 @@ sube por git, que sí verifica lo que guarda.
 | Dos pedidos a la vez para la misma dirección nueva; confirmar dos veces; una baja que no borró nada | `js/boletin-subs.test.mjs` «E17…», «confirmar otra vez…», «una baja que no borró nada…» |
 | Tablero: sin `expectedRev`, reintento, dos envíos a la vez | `js/tablero_api.test.mjs` «sin expectedRev, 428…», «el reintento del mismo envío…», «dos envíos a la vez…» |
 | Ingesta del tablero: nuevo, repetido, más viejo y dos a la vez | `js/tablero_ingesta.test.mjs` «guarda lo nuevo…», «dos envíos distintos…» |
+| Tormentas: queda solo la última, cada token abre solo lo suyo | `js/tablero_tormentas.test.mjs` «guarda solo la última tormenta…», «cada token abre solo lo suyo…» |
 | Dos choques seguidos en la rama | `js/doc_uploads.test.mjs` «aguanta varias subidas…» |
 | `Retry-After` con fecha, espera con azar | `test_channels.py::test_retry_after_dates_and_jittered_backoff` |
 | Correcciones vigentes: reintento, `Retry-After`, 4xx definitivo | `test_geo.py::test_overrides_retry_a_passing_failure_and_respect_retry_after` |

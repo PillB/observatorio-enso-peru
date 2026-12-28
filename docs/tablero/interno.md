@@ -1,15 +1,16 @@
 # Tablero estratégico: datos internos y consola de carga
 
 Cada área carga su parte en `/admin/tablero.html`. Las pantallas leen un solo documento, `tablero-interno/1`, con lo
-vigente, lo vencido y lo que falta. Sin sesión nadie obtiene un dato. El contrato está en [contrato/](contrato/); este
-documento dice cómo se usa la API, qué se decidió y cómo se pone en marcha.
+vigente, lo vencido y lo que falta. Sin sesión nadie obtiene un dato de las áreas: sin cuenta la API solo da `salud` y
+`tormentas`. El contrato está en [contrato/](contrato/); este documento dice cómo se usa la API, qué se decidió y cómo se
+pone en marcha.
 
 **El repositorio y el sitio son públicos.** Aquí no va ningún dato de una organización: los ejemplos usan `DEMO-01`.
 
 ## La API
 
-Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`; los errores, `{"error": "…"}` en español
-y nunca repiten lo enviado.
+Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salvo `GET tormentas`; los errores,
+`{"error": "…"}` en español, y nunca repiten lo enviado.
 
 | Ruta | Quién | Responde |
 |---|---|---|
@@ -158,6 +159,8 @@ de entorno y 357 de infraestructura.
 | Proyección, cuatro al día: 28 completas y 173 cortes, a 392 KB | 79 MB |
 | **Total** | **571 MB de 500: no entra** |
 
+Las tormentas no suman: se guarda solo el último documento, de unos 56 KB.
+
 El tamaño de los dos documentos se midió el 28 de diciembre de 2026. Con 500 sedes la base se llena cerca del día 150; con las
 diez de ejemplo, cerca de los diez meses. Antes de cargar sedes reales hay que guardar menos documentos o hacerlos más
 chicos. En filas son unas 14 000 escritas al día de 100 000.
@@ -177,6 +180,8 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
 5. **Modo.** Variable `TABLERO_MODO` = `demo` en Cloudflare. El día que pase a `real`, se cambia también la variable
    `TABLERO_MODO` de GitHub Actions: si no dicen lo mismo, la ingesta rechaza los documentos de los robots (409).
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
+7. **Tormentas** (opcional). Se calculan en una Mac, con su propio secreto, `TABLERO_TORMENTAS_TOKEN`: cómo se instala y dónde
+   se pega, en [tormentas](../tormentas.md#el-reloj). Mientras no llegue un cálculo, su página dice que no hay ninguno.
 
 Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,
 `seguridad`, `gestion_riesgo` y `seguimiento`, y
@@ -187,7 +192,8 @@ Carga diez agencias `DEMO-…` con el corte de ayer y el de hoy, y solo funciona
 vencen: conviene repetir la orden el día que se vaya a mostrar.
 
 Opcional: Cloudflare Access delante de `/admin/tablero*`, `/tablero*` y `/api/tablero*`, dejando fuera
-`/api/tablero/ingesta/*` y `/api/tablero/salud`, con `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD`. La API comprueba la firma del pase.
+`/api/tablero/ingesta/*`, `/api/tablero/salud` y `/api/tablero/tormentas`, con `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD`. La API
+comprueba la firma del pase. Las dos subpestañas públicas viven en `/tablero/`: con Access ahí, dejan de abrirse sin pase.
 
 ## Respaldo, restauración y salida
 
@@ -202,5 +208,7 @@ copias propias (*Time Travel*) por 7 días en el plan gratuito y 30 en el de pag
 
 El archivo es SQL de SQLite. Para mudarse se copian `functions/_lib/tablero*.js`, `functions/_lib/sesion.js`,
 `functions/api/tablero/` y `public/admin/tablero*`. La consola usa además `public/admin/admin.css`, `public/admin/consola.js`,
-`public/assets/css/app.css` y el archivo publicado `data/geo/ubigeo.json`; las pantallas son `public/tablero/`, `public/assets/js/tablero/`,
-`public/assets/js/lib/` y `public/assets/css/tablero.css`.
+`public/admin/salida.js`, `public/assets/css/app.css` y el archivo publicado `data/geo/ubigeo.json`; las pantallas son `public/tablero/`, `public/assets/js/tablero/`,
+`public/assets/js/lib/` y `public/assets/css/tablero.css`. Las dos subpestañas públicas usan además `public/assets/css/tablero/`,
+`public/assets/peru-map.json`, `public/assets/distritos/`, `public/assets/tablero/lugares/` y los archivos publicados
+`tablero/dengue/lista.json` y `tablero/dengue/resumen.json`, que cada publicación copia de la rama `data-dengue`.

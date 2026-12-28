@@ -27,10 +27,28 @@ emite los avisos meteorológicos.
 
 ## Datos que no se muestran
 
-- **Pronósticos:** no se reproducen los modelos; se enlaza a los
+- **Pronósticos de El Niño:** no se reproducen los modelos; se enlaza a los
   pronósticos oficiales del ENFEN y de NOAA.
 - **Mapa:** muestra el promedio medido de cada región Niño, no un campo
   interpolado.
+
+## Pronósticos del Tablero
+
+El Tablero sí muestra pronósticos. Ninguno es un aviso oficial.
+
+- **Tormentas** (próximas 6 horas, sin cuenta): es experimental y de este
+  proyecto. De cada 10 marcas con 3 horas, 6 o 7 en todo el Perú no ven lluvia
+  fuerte en ese punto; en la costa, 8 en el examen. Pronostica lluvia, no
+  inundación ni huaico. Se calcula en una sola computadora: apagada, dormida o
+  sin instalar, no hay cálculo y la página lo dice. Los pronósticos anteriores
+  y la cuenta de aciertos día por día están solo ahí, sin otra copia; el sitio
+  guarda el último cálculo, con el resumen de aciertos
+  ([tormentas](tormentas.md#qué-se-guarda-y-cómo-se-corrige)).
+- **Dengue por distrito** (próximas 4 semanas, sin cuenta): también es de este
+  proyecto. Dice dónde mirar primero; estar fuera de sus listas no es estar
+  libre de dengue ([dengue](tablero/dengue.md#lo-que-no-hace)).
+- **Lluvia, crecidas y deslizamientos** (con cuenta): son del ECMWF y del
+  SENAMHI ([prospectiva](tablero/prospectiva.md)).
 
 ## Señal del equipo GRD
 

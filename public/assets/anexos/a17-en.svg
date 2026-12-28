@@ -1,0 +1,757 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2098" role="group" aria-labelledby="a17-t a17-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+  <title id="a17-t">Annex A17 · Tablero: storms, heavy rain in the next 6 hours</title>
+  <desc id="a17-d">Rain from the GOES-19 satellite and two weather models, the computation on a personal computer, the contract and the delivery with its own token, what is stored only there, the public page with one&#x27;s own places, and what happens when the computation is late or missing.</desc>
+  <style>
+    .ar-node { stroke-width: 1.5; }
+    .ar-h { font-weight: 700; }
+    .ar-big, .ar-t, .ar-step-n { font-weight: 700; }
+    .ar-halo { stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+    .ar-badge { stroke-width: 1.5; }
+    .ar-rule { stroke-width: 1; }
+    .ar-e { fill: none; stroke-width: 1.5; }
+    .ar-edge:hover .ar-e, .ar-edge:focus .ar-e { stroke-width: 3; }
+    .ar-node-g:hover .ar-node { stroke-width: 3; }
+    .ar-tile { fill-opacity: 0.13; }
+    .ar-icon, .ar-warn { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ar-chip { stroke-width: 1; }
+    .ar-tag { stroke-width: 1.2; }
+    .ar-tag-t, .ar-link { font-weight: 700; }
+    .ar-annex { cursor: pointer; }
+    .ar-annex:hover .ar-tag, .ar-annex:focus .ar-tag { stroke-width: 2.4; }
+    .ar-bg { fill: var(--bg-elev, #ffffff); }
+    .ar-col { fill: var(--bg-sunk, #eaeef3); }
+    .ar-node { fill: var(--bg-elev, #ffffff); }
+    .ar-h, .ar-big, .ar-t { fill: var(--fg, #0d1b2a); }
+    .ar-s { fill: var(--fg-2, #3c4d61); }
+    .ar-m { fill: var(--fg-3, #5d6e82); }
+    .ar-halo { stroke: var(--bg-elev, #ffffff); }
+    .ar-badge { fill: var(--bg-elev, #ffffff); }
+    .ar-step { fill: var(--brand, #0b4f71); }
+    .ar-step-n { fill: var(--bg-elev, #ffffff); }
+    .ar-rule { stroke: var(--line, #d5dde7); }
+    .ar-chip { fill: var(--bg-sunk, #eaeef3); stroke: var(--line, #d5dde7); }
+    .ar-chip-t { fill: var(--fg-2, #3c4d61); }
+    .ar-tag { fill: var(--bg-elev, #ffffff); stroke: var(--brand-2, #0e7490); }
+    .ar-tag-t, .ar-link { fill: var(--brand-2, #0e7490); }
+    .ar-warn { stroke: var(--watch, #8a5a00); }
+    .ar-g-sources { stroke: var(--cool, #2166ac); }
+    .ar-f-sources { fill: var(--cool, #2166ac); }
+    .ar-g-channels { stroke: var(--s2, #0f766e); }
+    .ar-f-channels { fill: var(--s2, #0f766e); }
+    .ar-g-stores { stroke: var(--watch, #8a5a00); }
+    .ar-f-stores { fill: var(--watch, #8a5a00); }
+    .ar-g-pipeline { stroke: var(--brand, #0b4f71); }
+    .ar-f-pipeline { fill: var(--brand, #0b4f71); }
+    .ar-g-publication { stroke: var(--ok, #1b7a43); }
+    .ar-f-publication { fill: var(--ok, #1b7a43); }
+    .ar-g-site { stroke: var(--s1, #c2410c); }
+    .ar-f-site { fill: var(--s1, #c2410c); }
+    .ar-g-operations { stroke: var(--na, #55657a); }
+    .ar-f-operations { fill: var(--na, #55657a); }
+    .ar-g-people { stroke: var(--warm, #b2182b); }
+    .ar-f-people { fill: var(--warm, #b2182b); }
+    .ar-e-data { stroke: var(--fg-3, #5d6e82); }
+    .ar-k-data { fill: var(--fg-3, #5d6e82); }
+    .ar-e-fallback { stroke: var(--watch, #8a5a00); }
+    .ar-k-fallback { fill: var(--watch, #8a5a00); }
+    .ar-e-trigger { stroke: var(--brand-2, #0e7490); }
+    .ar-k-trigger { fill: var(--brand-2, #0e7490); }
+    .ar-e-control { stroke: var(--brand-2, #0e7490); }
+    .ar-k-control { fill: var(--brand-2, #0e7490); }
+    .ar-e-human { stroke: var(--warm, #b2182b); }
+    .ar-k-human { fill: var(--warm, #b2182b); }
+    /* abierto solo, sigue el tema del sistema; dentro del sitio mandan las variables del tema */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) .ar-bg { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-col { fill: var(--bg-sunk, #0b1622); }
+      :root:not([data-theme='light']) .ar-node { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-h, :root:not([data-theme='light']) .ar-big, :root:not([data-theme='light']) .ar-t { fill: var(--fg, #e3ebf3); }
+      :root:not([data-theme='light']) .ar-s { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-m { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-halo { stroke: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-badge { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-step { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-step-n { fill: var(--bg-elev, #0f1c2b); }
+      :root:not([data-theme='light']) .ar-rule { stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip { fill: var(--bg-sunk, #0b1622); stroke: var(--line, #22344a); }
+      :root:not([data-theme='light']) .ar-chip-t { fill: var(--fg-2, #b4c2d1); }
+      :root:not([data-theme='light']) .ar-tag { fill: var(--bg-elev, #0f1c2b); stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-tag-t, :root:not([data-theme='light']) .ar-link { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-warn { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-sources { stroke: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-f-sources { fill: var(--cool, #6cb2e6); }
+      :root:not([data-theme='light']) .ar-g-channels { stroke: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-f-channels { fill: var(--s2, #5eead4); }
+      :root:not([data-theme='light']) .ar-g-stores { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-f-stores { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-g-pipeline { stroke: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-f-pipeline { fill: var(--brand, #5cc3e6); }
+      :root:not([data-theme='light']) .ar-g-publication { stroke: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-f-publication { fill: var(--ok, #5fd08f); }
+      :root:not([data-theme='light']) .ar-g-site { stroke: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-f-site { fill: var(--s1, #fb923c); }
+      :root:not([data-theme='light']) .ar-g-operations { stroke: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-f-operations { fill: var(--na, #9aabbf); }
+      :root:not([data-theme='light']) .ar-g-people { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-f-people { fill: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-e-data { stroke: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-k-data { fill: var(--fg-3, #8d9db0); }
+      :root:not([data-theme='light']) .ar-e-fallback { stroke: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-k-fallback { fill: var(--watch, #f3c15b); }
+      :root:not([data-theme='light']) .ar-e-trigger { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-trigger { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-control { stroke: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-k-control { fill: var(--brand-2, #38bdf8); }
+      :root:not([data-theme='light']) .ar-e-human { stroke: var(--warm, #f4795f); }
+      :root:not([data-theme='light']) .ar-k-human { fill: var(--warm, #f4795f); }
+    }
+  </style>
+  <defs>
+    <marker id="a17-m-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-data" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a17-m-fallback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-fallback" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a17-m-trigger" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-trigger" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a17-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="a17-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="2098" rx="14"/>
+  <text class="ar-big" x="20" y="38" font-size="20">Annex A17 · Tablero: storms, heavy rain in the next 6 hours</text>
+  <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
+  <text class="ar-s" x="20" y="60" font-size="12">How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes on the owner&#x27;s Mac, not on GitHub Actions, while it is on, and the result can be read without an account. It</text>
+  <text class="ar-s" x="20" y="77" font-size="12">is experimental and not an official warning: SENAMHI issues those.</text>
+  <text class="ar-m" x="20" y="96" font-size="11">Details these boxes of the full diagram: Storms: heavy rain in the next 6 hours.</text>
+  <text class="ar-t" x="20" y="121" font-size="11.5">Lines:</text>
+  <path class="ar-e ar-e-data" d="M70.7 117 L104.7 117" marker-end="url(#a17-m-data)"/>
+  <text class="ar-s" x="112.7" y="121" font-size="11.5">data</text>
+  <path class="ar-e ar-e-fallback" d="M160.6 117 L194.6 117" stroke-dasharray="6 4" marker-end="url(#a17-m-fallback)"/>
+  <text class="ar-s" x="202.6" y="121" font-size="11.5">fallback</text>
+  <path class="ar-e ar-e-trigger" d="M269.4 117 L303.4 117" stroke-dasharray="2 3" marker-end="url(#a17-m-trigger)"/>
+  <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
+  <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a17-m-human)"/>
+  <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
+  <rect class="ar-col" x="36" y="141" width="300" height="1033" rx="10"/>
+  <text class="ar-h" x="48" y="166" font-size="15">Owner and sources</text>
+  <text class="ar-m" x="48" y="183" font-size="10.5">Public sources, no account or key</text>
+  <rect class="ar-col" x="392" y="141" width="300" height="1033" rx="10"/>
+  <text class="ar-h" x="404" y="166" font-size="15">Compute</text>
+  <text class="ar-m" x="404" y="183" font-size="10.5">The owner&#x27;s Mac · Python</text>
+  <rect class="ar-col" x="748" y="141" width="300" height="1033" rx="10"/>
+  <text class="ar-h" x="760" y="166" font-size="15">Check, store and send</text>
+  <text class="ar-m" x="760" y="183" font-size="10.5">The same Mac · there is no other copy</text>
+  <rect class="ar-col" x="1104" y="141" width="300" height="1033" rx="10"/>
+  <text class="ar-h" x="1116" y="166" font-size="15">Tablero</text>
+  <text class="ar-m" x="1116" y="183" font-size="10.5">Cloudflare, the browser and, last, GitHub</text>
+  
+  <!-- conexiones -->
+  <g class="ar-edge" id="a17-e-1" data-edge="1" data-from="propietario" data-to="reloj" tabindex="0">
+    <title>1. Owner of the Mac → The clock: every 15 minutes: installs the program. It stays in its own folder, with its libraries: the copy of the repository is no longer needed.</title>
+    <path class="ar-e ar-e-human" d="M326 276 L375 276 Q378 276 378 279 L378 279 Q378 282 381 282 L402 282" stroke-dasharray="8 3 2 3" marker-end="url(#a17-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="352" cy="276" r="9"/>
+    <text class="ar-t" x="352" y="279.8" font-size="10.5" text-anchor="middle">1</text>
+  </g>
+  <g class="ar-edge" id="a17-e-2" data-edge="2" data-from="reloj" data-to="movimiento" tabindex="0">
+    <title>2. The clock: every 15 minutes → Motion and storms: there is a new image. If the latest image was already used, the round does not compute and goes on with the rest.</title>
+    <path class="ar-e ar-e-trigger" d="M540 373.4 L540 403.4" stroke-dasharray="2 3" marker-end="url(#a17-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="540" cy="388.4" r="9"/>
+    <text class="ar-t" x="540" y="392.2" font-size="10.5" text-anchor="middle">2</text>
+  </g>
+  <g class="ar-edge" id="a17-e-3" data-edge="3" data-from="goes" data-to="movimiento" tabindex="0">
+    <title>3. GOES-19 (NOAA): rain by satellite → Motion and storms: images of the last hour. Those already read come from the disk. 3 of the 4 from the last half hour are needed.</title>
+    <path class="ar-e ar-e-data" d="M326 462 L372 462 Q378 462 378 468 L378 480 Q378 486 384 486 L402 486" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="352" cy="462" r="9"/>
+    <text class="ar-t" x="352" y="465.8" font-size="10.5" text-anchor="middle">3</text>
+  </g>
+  <g class="ar-edge" id="a17-e-4" data-edge="4" data-from="modelos" data-to="rasgos" tabindex="0">
+    <title>4. GFS (NOAA) and IFS (ECMWF) → Features of each cell: the newest usable run. If one cannot be read, the previous one is tried: up to 13 and a half hours old for GFS and 20 for IFS.</title>
+    <path class="ar-e ar-e-data" d="M326 654 L372 654 Q378 654 378 660 L378 666 Q378 672 384 672 L402 672" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="352" cy="654" r="9"/>
+    <text class="ar-t" x="352" y="657.8" font-size="10.5" text-anchor="middle">4</text>
+  </g>
+  <g class="ar-edge" id="a17-e-5" data-edge="5" data-from="movimiento" data-to="rasgos" tabindex="0">
+    <title>5. Motion and storms → Features of each cell: rain and where it is going.</title>
+    <path class="ar-e ar-e-data" d="M540 563.3 L540 593.3" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="578.3" r="9"/>
+    <text class="ar-t" x="540" y="582.1" font-size="10.5" text-anchor="middle">5</text>
+  </g>
+  <g class="ar-edge" id="a17-e-6" data-edge="6" data-from="rasgos" data-to="modelo" tabindex="0">
+    <title>6. Features of each cell → Chance per window: features per cell and window.</title>
+    <path class="ar-e ar-e-data" d="M540 753.2 L540 783.2" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="768.2" r="9"/>
+    <text class="ar-t" x="540" y="772" font-size="10.5" text-anchor="middle">6</text>
+  </g>
+  <g class="ar-edge" id="a17-e-7" data-edge="7" data-from="movimiento" data-to="contrato" tabindex="0">
+    <title>7. Motion and storms → Document and its contract: storms and their path. The 80 with the most rain, at most.</title>
+    <path class="ar-e ar-e-data" d="M682 486 L726 486 Q732 486 732 480 L732 246 Q732 240 738 240 L758 240" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="363" r="9"/>
+    <text class="ar-t" x="732" y="366.8" font-size="10.5" text-anchor="middle">7</text>
+  </g>
+  <g class="ar-edge" id="a17-e-8" data-edge="8" data-from="modelo" data-to="contrato" tabindex="0">
+    <title>8. Chance per window → Document and its contract: chance per window. One number every two cells, in Peru and up to 10 km outside its border. None is given beyond that.</title>
+    <path class="ar-e ar-e-data" d="M682 834 L696 834 Q702 834 702 828 L702 318 Q702 312 708 312 L758 312" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="702" cy="573" r="9"/>
+    <text class="ar-t" x="702" y="576.8" font-size="10.5" text-anchor="middle">8</text>
+  </g>
+  <g class="ar-edge" id="a17-e-9" data-edge="9" data-from="contrato" data-to="envio" tabindex="0">
+    <title>9. Document and its contract → Delivery with its own key: the document that complies.</title>
+    <path class="ar-e ar-e-data" d="M900 354.9 L900 384.9" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="900" cy="369.9" r="9"/>
+    <text class="ar-t" x="900" y="373.7" font-size="10.5" text-anchor="middle">9</text>
+  </g>
+  <g class="ar-edge" id="a17-e-10" data-edge="10" data-from="contrato" data-to="carpeta" tabindex="0">
+    <title>10. Document and its contract → Local folder, no other copy: the forecast, before it is sent. Changing it after knowing what happened would be cheating.</title>
+    <path class="ar-e ar-e-data" d="M1038 240 L1056 240 Q1062 240 1062 246 L1062 642 Q1062 648 1056 648 L1038 648" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1062" cy="444" r="9"/>
+    <text class="ar-t" x="1062" y="447.8" font-size="10.5" text-anchor="middle">10</text>
+  </g>
+  <g class="ar-edge" id="a17-e-11" data-edge="11" data-from="propietario" data-to="ingesta" tabindex="0">
+    <title>11. Owner of the Mac → POST ingesta/tormentas: pastes the key in Cloudflare. --clave copies it to the clipboard without showing it; it goes in as the TABLERO_TORMENTAS_TOKEN secret and works from the site&#x27;s next publication.</title>
+    <path class="ar-e ar-e-human" d="M46 276 L30 276 Q24 276 24 282 L24 1164 Q24 1170 30 1170 L1080 1170 Q1086 1170 1086 1164 L1086 246 Q1086 240 1092 240 L1114 240" stroke-dasharray="8 3 2 3" marker-end="url(#a17-m-human)"/>
+    <circle class="ar-badge ar-e-human" cx="555" cy="1170" r="9"/>
+    <text class="ar-t" x="555" y="1173.8" font-size="10.5" text-anchor="middle">11</text>
+  </g>
+  <g class="ar-edge" id="a17-e-12" data-edge="12" data-from="envio" data-to="ingesta" tabindex="0">
+    <title>12. Delivery with its own key → POST ingesta/tormentas: POST with the token and the SHA-256. Up to three attempts. A 200 is not enough: the answer must name that document&#x27;s time.</title>
+    <path class="ar-e ar-e-data" d="M1038 462 L1086 462 Q1092 462 1092 456 L1092 318 Q1092 312 1098 312 L1114 312" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="387" r="9"/>
+    <text class="ar-t" x="1092" y="390.8" font-size="10.5" text-anchor="middle">12</text>
+  </g>
+  <g class="ar-edge" id="a17-e-13" data-edge="13" data-from="ingesta" data-to="api" tabindex="0">
+    <title>13. POST ingesta/tormentas → GET /api/tablero/tormentas: the latest document.</title>
+    <path class="ar-e ar-e-data" d="M1254 354.9 L1254 384.9" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="369.9" r="9"/>
+    <text class="ar-t" x="1254" y="373.7" font-size="10.5" text-anchor="middle">13</text>
+  </g>
+  <g class="ar-edge" id="a17-e-14" data-edge="14" data-from="api" data-to="pagina" tabindex="0">
+    <title>14. GET /api/tablero/tormentas → Public storms page: the result, when a new one is due. The page asks about 14 minutes after the previous result. If nothing arrives it waits longer each time, up to 10 minutes between requests.</title>
+    <path class="ar-e ar-e-data" d="M1254 544.8 L1254 574.8" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="559.8" r="9"/>
+    <text class="ar-t" x="1254" y="563.6" font-size="10.5" text-anchor="middle">14</text>
+  </g>
+  <g class="ar-edge" id="a17-e-15" data-edge="15" data-from="pagina" data-to="lugares" tabindex="0">
+    <title>15. Public storms page → My places, in the browser: the chance at each place. The whole map travels in the document and each place is looked up in the browser.</title>
+    <path class="ar-e ar-e-data" d="M1254 765.1 L1254 795.1" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1254" cy="780.1" r="9"/>
+    <text class="ar-t" x="1254" y="783.9" font-size="10.5" text-anchor="middle">15</text>
+  </g>
+  <g class="ar-edge" id="a17-e-16" data-edge="16" data-from="api" data-to="vigila" tabindex="0">
+    <title>16. GET /api/tablero/tormentas → Monitoring: hours without a result and latest document. The hours come from /api/tablero/salud. The other three alerts come from the document, if it is 3 hours old or less.</title>
+    <path class="ar-e ar-e-control" d="M1394 462 L1410 462 Q1416 462 1416 468 L1416 1074 Q1416 1080 1410 1080 L1394 1080" stroke-dasharray="2 3" marker-end="url(#a17-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1416" cy="771" r="9"/>
+    <text class="ar-t" x="1416" y="774.8" font-size="10.5" text-anchor="middle">16</text>
+  </g>
+  <g class="ar-edge" id="a17-e-17" data-edge="17" data-from="carpeta" data-to="cuenta" tabindex="0">
+    <title>17. Local folder, no other copy → Daily tally of hits: one day&#x27;s forecasts and images. The tally goes back to the folder as one line. Missing images are downloaded from NOAA again.</title>
+    <path class="ar-e ar-e-data" d="M900 719.5 L900 749.5" marker-end="url(#a17-m-data)" marker-start="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="900" cy="734.5" r="9"/>
+    <text class="ar-t" x="900" y="738.3" font-size="10.5" text-anchor="middle">17</text>
+  </g>
+  <g class="ar-edge" id="a17-e-18" data-edge="18" data-from="cuenta" data-to="modelo" tabindex="0">
+    <title>18. Daily tally of hits → Chance per window: correction, if it really improves. From 20 days with heavy rain. It looks at the last 60 days and is not used if it makes the coast or any region worse.</title>
+    <path class="ar-e ar-e-data" d="M758 822 L714 822 Q708 822 708 828 L708 906 Q708 912 702 912 L682 912" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="867" r="9"/>
+    <text class="ar-t" x="708" y="870.8" font-size="10.5" text-anchor="middle">18</text>
+  </g>
+  <g class="ar-edge" id="a17-e-19" data-edge="19" data-from="cuenta" data-to="contrato" tabindex="0">
+    <title>19. Daily tally of hits → Document and its contract: summary of the last 60 days. The page says how many results came out of those expected.</title>
+    <path class="ar-e ar-e-data" d="M1038 822 L1062 822 Q1068 822 1068 816 L1068 318 Q1068 312 1062 312 L1038 312" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1068" cy="567" r="9"/>
+    <text class="ar-t" x="1068" y="570.8" font-size="10.5" text-anchor="middle">19</text>
+  </g>
+  <g class="ar-edge" id="a17-e-20" data-edge="20" data-from="radares" data-to="radar" tabindex="0">
+    <title>20. SENAMHI: Piura, Ica and Lima radars → Radar archive: another program: new images. One request at a time, with a pause. If the server refuses, it waits 1, 4, 16 and 24 hours.</title>
+    <path class="ar-e ar-e-data" d="M326 828 L372 828 Q378 828 378 834 L378 1062 Q378 1068 384 1068 L402 1068" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="948" r="9"/>
+    <text class="ar-t" x="378" y="951.8" font-size="10.5" text-anchor="middle">20</text>
+  </g>
+  
+  <!-- cajas -->
+  <g class="ar-node-g" id="a17-n-propietario" data-node="propietario">
+    <title>Owner of the Mac. Installs the program with one command and pastes its key in Cloudflare. Without the first there is no computation; without the second nothing reaches the Tablero. A new version is also installed by hand. Technology: --instalar, --clave, --estado.</title>
+    <rect class="ar-node ar-g-people" x="46" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-people" x="46" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-people" x="58" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-people" transform="translate(61 208)"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g>
+    <text class="ar-t" x="96" y="224.5" font-size="12.5">Owner of the Mac</text>
+    <text class="ar-s" x="58" y="256.4" font-size="11">Installs the program with one command and</text>
+    <text class="ar-s" x="58" y="271.6" font-size="11">pastes its key in Cloudflare. Without the first</text>
+    <text class="ar-s" x="58" y="286.8" font-size="11">there is no computation; without the second</text>
+    <text class="ar-s" x="58" y="302" font-size="11">nothing reaches the Tablero. A new version is</text>
+    <text class="ar-s" x="58" y="317.2" font-size="11">also installed by hand.</text>
+    <rect class="ar-chip" x="58" y="326.9" width="56.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="338.9" font-size="10">--instalar</text>
+    <rect class="ar-chip" x="119.6" y="326.9" width="45.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="125.6" y="338.9" font-size="10">--clave</text>
+    <rect class="ar-chip" x="170.3" y="326.9" width="53.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="176.3" y="338.9" font-size="10">--estado</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-goes" data-node="goes">
+    <title>GOES-19 (NOAA): rain by satellite. One image every 10 minutes, with points of about 2 km; it arrives about 11 minutes after it starts being taken. It is an estimate from cloud temperature and does not see all heavy rain. Technology: NetCDF, h5py.</title>
+    <rect class="ar-node ar-g-sources" x="46" y="384.9" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="392.9" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 397.9)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="96" y="409.4" font-size="12.5">GOES-19 (NOAA): rain by</text>
+    <text class="ar-t" x="96" y="425.6" font-size="12.5">satellite</text>
+    <text class="ar-s" x="58" y="446.3" font-size="11">One image every 10 minutes, with points of</text>
+    <text class="ar-s" x="58" y="461.5" font-size="11">about 2 km; it arrives about 11 minutes after</text>
+    <text class="ar-s" x="58" y="476.7" font-size="11">it starts being taken. It is an estimate from</text>
+    <text class="ar-s" x="58" y="491.9" font-size="11">cloud temperature and does not see all heavy</text>
+    <text class="ar-s" x="58" y="507.1" font-size="11">rain.</text>
+    <rect class="ar-chip" x="58" y="516.8" width="50" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="528.8" font-size="10">NetCDF</text>
+    <rect class="ar-chip" x="113" y="516.8" width="37" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="119" y="528.8" font-size="10">h5py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-modelos" data-node="modelos">
+    <title>GFS (NOAA) and IFS (ECMWF). Two weather models with a run every 6 hours. Rain, instability and water in the air are read from both; from GFS, humidity too. Only those fields are requested: about 5 and 3 MB per run. Technology: GRIB2, HTTP Range.</title>
+    <rect class="ar-node ar-g-sources" x="46" y="574.8" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="582.8" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="584.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 587.8)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
+    <text class="ar-t" x="96" y="604.3" font-size="12.5">GFS (NOAA) and IFS (ECMWF)</text>
+    <text class="ar-s" x="58" y="636.2" font-size="11">Two weather models with a run every 6</text>
+    <text class="ar-s" x="58" y="651.4" font-size="11">hours. Rain, instability and water in the air</text>
+    <text class="ar-s" x="58" y="666.6" font-size="11">are read from both; from GFS, humidity too.</text>
+    <text class="ar-s" x="58" y="681.8" font-size="11">Only those fields are requested: about 5 and</text>
+    <text class="ar-s" x="58" y="696.9" font-size="11">3 MB per run.</text>
+    <rect class="ar-chip" x="58" y="706.7" width="42.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="718.7" font-size="10">GRIB2</text>
+    <rect class="ar-chip" x="105.9" y="706.7" width="72.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="111.9" y="718.7" font-size="10">HTTP Range</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-radares" data-node="radares">
+    <title>SENAMHI: Piura, Ica and Lima radars. One image from each radar every 5 minutes. The list only covers the last 3 hours and the server cuts off requests from GitHub. Technology: PNG.</title>
+    <rect class="ar-node ar-g-sources" x="46" y="764.7" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-sources" x="46" y="772.7" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="58" y="774.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(61 777.7)"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></g>
+    <text class="ar-t" x="96" y="789.2" font-size="12.5">SENAMHI: Piura, Ica and Lima</text>
+    <text class="ar-t" x="96" y="805.4" font-size="12.5">radars</text>
+    <text class="ar-s" x="58" y="826.1" font-size="11">One image from each radar every 5 minutes.</text>
+    <text class="ar-s" x="58" y="841.3" font-size="11">The list only covers the last 3 hours and the</text>
+    <text class="ar-s" x="58" y="856.5" font-size="11">server cuts off requests from GitHub.</text>
+    <rect class="ar-chip" x="58" y="866.2" width="33.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="64" y="878.2" font-size="10">PNG</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-reloj" data-node="reloj">
+    <title>The clock: every 15 minutes. Each round computes, sends, tallies one finished day and deletes what is old; if one step fails, the others go on. While the Mac sleeps it does not run, and on waking it does the round it missed. minutes 0, 15, 30 and 45, and at login. Technology: launchd, tormentas_equipo.py.</title>
+    <rect class="ar-node ar-g-operations" x="402" y="195" width="280" height="178.4" rx="8"/>
+    <rect class="ar-f-operations" x="402" y="203" width="4" height="162.4" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="414" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(417 208)"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <text class="ar-t" x="452" y="224.5" font-size="12.5">The clock: every 15 minutes</text>
+    <text class="ar-s" x="414" y="256.4" font-size="11">Each round computes, sends, tallies one</text>
+    <text class="ar-s" x="414" y="271.6" font-size="11">finished day and deletes what is old; if one</text>
+    <text class="ar-s" x="414" y="286.8" font-size="11">step fails, the others go on. While the Mac</text>
+    <text class="ar-s" x="414" y="302" font-size="11">sleeps it does not run, and on waking it does</text>
+    <text class="ar-s" x="414" y="317.2" font-size="11">the round it missed.</text>
+    <text class="ar-m" x="414" y="336.3" font-size="10.5">minutes 0, 15, 30 and 45, and at login</text>
+    <rect class="ar-chip" x="414" y="345.4" width="51.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="357.4" font-size="10">launchd</text>
+    <rect class="ar-chip" x="470.8" y="345.4" width="118.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="476.8" y="357.4" font-size="10">tormentas_equipo.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-movimiento" data-node="movimiento">
+    <title>Motion and storms. Puts the rain on 4.4 km cells and measures where it moved in the last half hour. Each patch of 5 mm/h or more, of about 100 km² at least, is followed back in time; forward, only one hour is drawn. Technology: OpenCV, movimiento.py, celulas.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="403.4" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="411.4" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="413.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 416.4)"><path d="M2 12c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 17c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M12 3v4"/></g>
+    <text class="ar-t" x="452" y="432.9" font-size="12.5">Motion and storms</text>
+    <text class="ar-s" x="414" y="464.8" font-size="11">Puts the rain on 4.4 km cells and measures</text>
+    <text class="ar-s" x="414" y="480" font-size="11">where it moved in the last half hour. Each</text>
+    <text class="ar-s" x="414" y="495.2" font-size="11">patch of 5 mm/h or more, of about 100 km²</text>
+    <text class="ar-s" x="414" y="510.4" font-size="11">at least, is followed back in time; forward,</text>
+    <text class="ar-s" x="414" y="525.5" font-size="11">only one hour is drawn.</text>
+    <rect class="ar-chip" x="414" y="535.3" width="52.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="547.3" font-size="10">OpenCV</text>
+    <rect class="ar-chip" x="471.5" y="535.3" width="87.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="477.5" y="547.3" font-size="10">movimiento.py</text>
+    <rect class="ar-chip" x="563.6" y="535.3" width="62.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="569.6" y="547.3" font-size="10">celulas.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-rasgos" data-node="rasgos">
+    <title>Features of each cell. How much rain there is within 10, 25, 50 and 100 km of the cell and of the place the air comes from, whether it is growing or fading, the time in Lima, the region, the height and what GFS and IFS give for that time. Technology: rasgos.py, ambiente.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="593.3" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="601.3" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="603.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 606.3)"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g>
+    <text class="ar-t" x="452" y="622.8" font-size="12.5">Features of each cell</text>
+    <text class="ar-s" x="414" y="654.7" font-size="11">How much rain there is within 10, 25, 50 and</text>
+    <text class="ar-s" x="414" y="669.9" font-size="11">100 km of the cell and of the place the air</text>
+    <text class="ar-s" x="414" y="685.1" font-size="11">comes from, whether it is growing or fading,</text>
+    <text class="ar-s" x="414" y="700.3" font-size="11">the time in Lima, the region, the height and</text>
+    <text class="ar-s" x="414" y="715.4" font-size="11">what GFS and IFS give for that time.</text>
+    <rect class="ar-chip" x="414" y="725.2" width="60.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="737.2" font-size="10">rasgos.py</text>
+    <rect class="ar-chip" x="479.6" y="725.2" width="75" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="485.6" y="737.2" font-size="10">ambiente.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-modelo" data-node="modelo">
+    <title>Chance per window. Decision trees added up, in four windows: three of one hour and one of three, which starts 3 h 30 min after the image and is the one that leaves time to act. More rain nearby never lowers the number. Refitting is done by hand. Technology: modelo.py, arboles.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="783.2" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="791.2" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="793.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 796.2)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
+    <text class="ar-t" x="452" y="812.7" font-size="12.5">Chance per window</text>
+    <text class="ar-s" x="414" y="844.6" font-size="11">Decision trees added up, in four windows:</text>
+    <text class="ar-s" x="414" y="859.8" font-size="11">three of one hour and one of three, which</text>
+    <text class="ar-s" x="414" y="875" font-size="11">starts 3 h 30 min after the image and is the</text>
+    <text class="ar-s" x="414" y="890.2" font-size="11">one that leaves time to act. More rain nearby</text>
+    <text class="ar-s" x="414" y="905.3" font-size="11">never lowers the number. Refitting is done by</text>
+    <text class="ar-s" x="414" y="920.5" font-size="11">hand.</text>
+    <rect class="ar-chip" x="414" y="930.3" width="64.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="942.3" font-size="10">modelo.py</text>
+    <rect class="ar-chip" x="483.7" y="930.3" width="64.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="489.7" y="942.3" font-size="10">arboles.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-radar" data-node="radar">
+    <title>Radar archive: another program. Stores those images on a computer in Peru: up to 10 GB, about 20 days. It uploads nothing and nothing on the site uses it yet. It will serve to measure whether radar improves the first hours. Technology: radar_senamhi.py, launchd.</title>
+    <rect class="ar-node ar-g-channels" x="402" y="988.3" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="996.3" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="414" y="998.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(417 1001.3)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
+    <text class="ar-t" x="452" y="1012.8" font-size="12.5">Radar archive: another</text>
+    <text class="ar-t" x="452" y="1029" font-size="12.5">program</text>
+    <text class="ar-s" x="414" y="1049.7" font-size="11">Stores those images on a computer in Peru:</text>
+    <text class="ar-s" x="414" y="1064.9" font-size="11">up to 10 GB, about 20 days. It uploads</text>
+    <text class="ar-s" x="414" y="1080.1" font-size="11">nothing and nothing on the site uses it yet. It</text>
+    <text class="ar-s" x="414" y="1095.2" font-size="11">will serve to measure whether radar improves</text>
+    <text class="ar-s" x="414" y="1110.4" font-size="11">the first hours.</text>
+    <rect class="ar-chip" x="414" y="1120.2" width="102" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1132.2" font-size="10">radar_senamhi.py</text>
+    <rect class="ar-chip" x="521" y="1120.2" width="51.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="527" y="1132.2" font-size="10">launchd</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-contrato" data-node="contrato">
+    <title>Document and its contract. It carries the rain now, the chance, the storms, the districts according to their capital and how often it is right. The map and the list must say the same. It expires 90 minutes after the image. Technology: tablero-tormentas/1, validar.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="758" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="758" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="770" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(773 208)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+    <text class="ar-t" x="808" y="219.5" font-size="12.5">Document and its</text>
+    <text class="ar-t" x="808" y="235.8" font-size="12.5">contract</text>
+    <text class="ar-s" x="770" y="256.4" font-size="11">It carries the rain now, the chance, the</text>
+    <text class="ar-s" x="770" y="271.6" font-size="11">storms, the districts according to their capital</text>
+    <text class="ar-s" x="770" y="286.8" font-size="11">and how often it is right. The map and the list</text>
+    <text class="ar-s" x="770" y="302" font-size="11">must say the same. It expires 90 minutes</text>
+    <text class="ar-s" x="770" y="317.2" font-size="11">after the image.</text>
+    <rect class="ar-chip" x="770" y="326.9" width="112.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="338.9" font-size="10">tablero-tormentas/1</text>
+    <rect class="ar-chip" x="887.5" y="326.9" width="61.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="893.5" y="338.9" font-size="10">validar.py</text>
+    <a class="ar-annex" href="a14-en.svg" data-annex="a14"><title>Annex A14: Data quality: drift, ranges, cross-checks and audit</title><rect class="ar-tag" x="995.3" y="202" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1012.6" y="214.5" font-size="10.5" text-anchor="middle">A14</text></a>
+  </g>
+  <g class="ar-node-g" id="a17-n-envio" data-node="envio">
+    <title>Delivery with its own key. The program makes up the key and keeps it in the macOS keychain: it never prints it or writes it to a file. It only opens the storms entry. What could not be sent waits for the next round as long as it has not expired. Technology: Llavero de macOS, ext_envio.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="758" y="384.9" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="758" y="392.9" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="770" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(773 397.9)"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M14 9l2 2"/></g>
+    <text class="ar-t" x="808" y="414.4" font-size="12.5">Delivery with its own key</text>
+    <text class="ar-s" x="770" y="446.3" font-size="11">The program makes up the key and keeps it</text>
+    <text class="ar-s" x="770" y="461.5" font-size="11">in the macOS keychain: it never prints it or</text>
+    <text class="ar-s" x="770" y="476.7" font-size="11">writes it to a file. It only opens the storms</text>
+    <text class="ar-s" x="770" y="491.9" font-size="11">entry. What could not be sent waits for the</text>
+    <text class="ar-s" x="770" y="507.1" font-size="11">next round as long as it has not expired.</text>
+    <rect class="ar-chip" x="770" y="516.8" width="103.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="528.8" font-size="10">Llavero de macOS</text>
+    <rect class="ar-chip" x="878.2" y="516.8" width="75.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="884.2" y="528.8" font-size="10">ext_envio.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-carpeta" data-node="carpeta">
+    <title>Local folder, no other copy. Forecasts: 21 days, and a stored one is never replaced. Images already read: 9 days. Weather models: the last three runs of each. The tally of hits, one line a day, forever. Technology: NPZ, comprobacion.jsonl.</title>
+    <rect class="ar-node ar-g-stores" x="758" y="574.8" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="582.8" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="584.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 587.8)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
+    <text class="ar-t" x="808" y="604.3" font-size="12.5">Local folder, no other copy</text>
+    <text class="ar-s" x="770" y="636.2" font-size="11">Forecasts: 21 days, and a stored one is never</text>
+    <text class="ar-s" x="770" y="651.4" font-size="11">replaced. Images already read: 9 days.</text>
+    <text class="ar-s" x="770" y="666.6" font-size="11">Weather models: the last three runs of each.</text>
+    <text class="ar-s" x="770" y="681.8" font-size="11">The tally of hits, one line a day, forever.</text>
+    <rect class="ar-chip" x="770" y="691.5" width="32.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="703.5" font-size="10">NPZ</text>
+    <rect class="ar-chip" x="807.4" y="691.5" width="109.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="813.4" y="703.5" font-size="10">comprobacion.jsonl</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-cuenta" data-node="cuenta">
+    <title>Daily tally of hits. From 02:00 in Lima it compares the UTC day that ended with what the same satellite saw afterwards, not with rain gauges. A day with no forecasts is written down too. Technology: comprueba.py, recalibra.py.</title>
+    <rect class="ar-node ar-g-pipeline" x="758" y="749.5" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-pipeline" x="758" y="757.5" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="770" y="759.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(773 762.5)"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></g>
+    <text class="ar-t" x="808" y="779" font-size="12.5">Daily tally of hits</text>
+    <text class="ar-s" x="770" y="810.9" font-size="11">From 02:00 in Lima it compares the UTC day</text>
+    <text class="ar-s" x="770" y="826.1" font-size="11">that ended with what the same satellite saw</text>
+    <text class="ar-s" x="770" y="841.3" font-size="11">afterwards, not with rain gauges. A day with</text>
+    <text class="ar-s" x="770" y="856.5" font-size="11">no forecasts is written down too.</text>
+    <rect class="ar-chip" x="770" y="866.2" width="84.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="878.2" font-size="10">comprueba.py</text>
+    <rect class="ar-chip" x="859.2" y="866.2" width="71.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="865.2" y="878.2" font-size="10">recalibra.py</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-ingesta" data-node="ingesta">
+    <title>POST ingesta/tormentas. Requires its own token and the SHA-256. Rejects anything over 1 MB, without the right shape, marked as a sample, expiring more than two hours after it was computed, or not newer. It keeps only the latest document. Technology: Pages Functions, D1 TABLERO_DB.</title>
+    <rect class="ar-node ar-g-site" x="1114" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="203" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="205" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 208)"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5"/></g>
+    <text class="ar-t" x="1164" y="224.5" font-size="12.5">POST ingesta/tormentas</text>
+    <text class="ar-s" x="1126" y="256.4" font-size="11">Requires its own token and the SHA-256.</text>
+    <text class="ar-s" x="1126" y="271.6" font-size="11">Rejects anything over 1 MB, without the right</text>
+    <text class="ar-s" x="1126" y="286.8" font-size="11">shape, marked as a sample, expiring more</text>
+    <text class="ar-s" x="1126" y="302" font-size="11">than two hours after it was computed, or not</text>
+    <text class="ar-s" x="1126" y="317.2" font-size="11">newer. It keeps only the latest document.</text>
+    <rect class="ar-chip" x="1126" y="326.9" width="93.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="338.9" font-size="10">Pages Functions</text>
+    <rect class="ar-chip" x="1224.3" y="326.9" width="95.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1230.3" y="338.9" font-size="10">D1 TABLERO_DB</text>
+    <a class="ar-annex" href="a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="1351.3" y="202" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="214.5" font-size="10.5" text-anchor="middle">A16</text></a>
+  </g>
+  <g class="ar-node-g" id="a17-n-api" data-node="api">
+    <title>GET /api/tablero/tormentas. Hands out the latest document without asking for an account, or null if none ever arrived. It can only read that type: nothing the areas load. The answer is kept for one minute in Cloudflare&#x27;s cache. Technology: ETag, Cache API.</title>
+    <rect class="ar-node ar-g-site" x="1114" y="384.9" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="392.9" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 397.9)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
+    <text class="ar-t" x="1164" y="414.4" font-size="12.5">GET /api/tablero/tormentas</text>
+    <text class="ar-s" x="1126" y="446.3" font-size="11">Hands out the latest document without asking</text>
+    <text class="ar-s" x="1126" y="461.5" font-size="11">for an account, or null if none ever arrived. It</text>
+    <text class="ar-s" x="1126" y="476.7" font-size="11">can only read that type: nothing the areas</text>
+    <text class="ar-s" x="1126" y="491.9" font-size="11">load. The answer is kept for one minute in</text>
+    <text class="ar-s" x="1126" y="507.1" font-size="11">Cloudflare&#x27;s cache.</text>
+    <rect class="ar-chip" x="1126" y="516.8" width="36.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="528.8" font-size="10">ETag</text>
+    <rect class="ar-chip" x="1167.9" y="516.8" width="62.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1173.9" y="528.8" font-size="10">Cache API</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-pagina" data-node="pagina">
+    <title>Public storms page. Map of the rain and of each window, district capitals and how often it is right. It opens marking from 20 %: of every 10 of those marks 3 hours ahead, 6 in all of Peru and 8 on the coast see no heavy rain there. “Lo que viene”, which needs an account, carries a one-line summary. Technology: #/publico/tormentas, lectura.js.</title>
+    <rect class="ar-node ar-g-site" x="1114" y="574.8" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="582.8" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="584.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 587.8)"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></g>
+    <text class="ar-t" x="1164" y="604.3" font-size="12.5">Public storms page</text>
+    <text class="ar-s" x="1126" y="636.2" font-size="11">Map of the rain and of each window, district</text>
+    <text class="ar-s" x="1126" y="651.4" font-size="11">capitals and how often it is right. It opens</text>
+    <text class="ar-s" x="1126" y="666.6" font-size="11">marking from 20 %: of every 10 of those</text>
+    <text class="ar-s" x="1126" y="681.8" font-size="11">marks 3 hours ahead, 6 in all of Peru and 8 on</text>
+    <text class="ar-s" x="1126" y="696.9" font-size="11">the coast see no heavy rain there. “Lo que</text>
+    <text class="ar-s" x="1126" y="712.1" font-size="11">viene”, which needs an account, carries a</text>
+    <text class="ar-s" x="1126" y="727.3" font-size="11">one-line summary.</text>
+    <rect class="ar-chip" x="1126" y="737.1" width="115" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="749.1" font-size="10">#/publico/tormentas</text>
+    <rect class="ar-chip" x="1246" y="737.1" width="58.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1252" y="749.1" font-size="10">lectura.js</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-lugares" data-node="lugares">
+    <title>My places, in the browser. Up to 500 places, the percentage for marking and the time needed. None of it is sent. The search downloads the department&#x27;s list from the site, made from OpenStreetMap, and filters it right there. It alerts only while the page is open. Technology: localStorage, CSV.</title>
+    <rect class="ar-node ar-g-site" x="1114" y="795.1" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-site" x="1114" y="803.1" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="1126" y="805.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(1129 808.1)"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></g>
+    <text class="ar-t" x="1164" y="824.6" font-size="12.5">My places, in the browser</text>
+    <text class="ar-s" x="1126" y="856.5" font-size="11">Up to 500 places, the percentage for marking</text>
+    <text class="ar-s" x="1126" y="871.7" font-size="11">and the time needed. None of it is sent. The</text>
+    <text class="ar-s" x="1126" y="886.8" font-size="11">search downloads the department&#x27;s list from</text>
+    <text class="ar-s" x="1126" y="902" font-size="11">the site, made from OpenStreetMap, and</text>
+    <text class="ar-s" x="1126" y="917.2" font-size="11">filters it right there. It alerts only while the</text>
+    <text class="ar-s" x="1126" y="932.4" font-size="11">page is open.</text>
+    <rect class="ar-chip" x="1126" y="942.1" width="74.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="954.1" font-size="10">localStorage</text>
+    <rect class="ar-chip" x="1205.4" y="942.1" width="32.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1211.4" y="954.1" font-size="10">CSV</text>
+  </g>
+  <g class="ar-node-g" id="a17-n-vigila" data-node="vigila">
+    <title>Monitoring. Opens an incident after 24 hours without a new computation. Also if a weather model is missing, if the tally is over 3 days behind or if it does worse than saying what is usual at that time. It closes it once fixed. Technology: tablero-vigila.cjs, watchdog.yml.</title>
+    <rect class="ar-node ar-g-operations" x="1114" y="1000.1" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="1008.1" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-operations" x="1126" y="1010.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-operations" transform="translate(1129 1013.1)"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g>
+    <text class="ar-t" x="1164" y="1029.6" font-size="12.5">Monitoring</text>
+    <text class="ar-s" x="1126" y="1061.6" font-size="11">Opens an incident after 24 hours without a</text>
+    <text class="ar-s" x="1126" y="1076.8" font-size="11">new computation. Also if a weather model is</text>
+    <text class="ar-s" x="1126" y="1091.9" font-size="11">missing, if the tally is over 3 days behind or if</text>
+    <text class="ar-s" x="1126" y="1107.1" font-size="11">it does worse than saying what is usual at</text>
+    <text class="ar-s" x="1126" y="1122.3" font-size="11">that time. It closes it once fixed.</text>
+    <rect class="ar-chip" x="1126" y="1132" width="94.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="1144" font-size="10">tablero-vigila.cjs</text>
+    <rect class="ar-chip" x="1225.6" y="1132" width="82.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1231.6" y="1144" font-size="10">watchdog.yml</text>
+    <a class="ar-annex" href="a10-en.svg" data-annex="a10"><title>Annex A10: Monitoring, alerts and maintenance</title><rect class="ar-tag" x="1351.3" y="1007.1" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1019.6" font-size="10.5" text-anchor="middle">A10</text></a>
+  </g>
+  <line class="ar-rule" x1="20" y1="1214" x2="1420" y2="1214"/>
+  <text class="ar-h" x="20" y="1244" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1272" r="9"/>
+  <text class="ar-t" x="30" y="1275.8" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1276" font-size="11.5">installs the program</text>
+  <text class="ar-m" x="50" y="1290" font-size="10.5">Owner of the Mac → The clock: every 15 minutes · once, and with every new</text>
+  <text class="ar-m" x="50" y="1304" font-size="10.5">version</text>
+  <text class="ar-s" x="50" y="1319" font-size="11">It stays in its own folder, with its libraries: the copy of the repository is no</text>
+  <text class="ar-s" x="50" y="1334" font-size="11">longer needed.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1357" r="9"/>
+  <text class="ar-t" x="30" y="1360.8" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1361" font-size="11.5">there is a new image</text>
+  <text class="ar-m" x="50" y="1375" font-size="10.5">The clock: every 15 minutes → Motion and storms</text>
+  <text class="ar-s" x="50" y="1390" font-size="11">If the latest image was already used, the round does not compute and</text>
+  <text class="ar-s" x="50" y="1405" font-size="11">goes on with the rest.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1428" r="9"/>
+  <text class="ar-t" x="30" y="1431.8" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1432" font-size="11.5">images of the last hour</text>
+  <text class="ar-m" x="50" y="1446" font-size="10.5">GOES-19 (NOAA): rain by satellite → Motion and storms</text>
+  <text class="ar-s" x="50" y="1461" font-size="11">Those already read come from the disk. 3 of the 4 from the last half hour</text>
+  <text class="ar-s" x="50" y="1476" font-size="11">are needed.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1499" r="9"/>
+  <text class="ar-t" x="30" y="1502.8" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1503" font-size="11.5">the newest usable run</text>
+  <text class="ar-m" x="50" y="1517" font-size="10.5">GFS (NOAA) and IFS (ECMWF) → Features of each cell</text>
+  <text class="ar-s" x="50" y="1532" font-size="11">If one cannot be read, the previous one is tried: up to 13 and a half hours</text>
+  <text class="ar-s" x="50" y="1547" font-size="11">old for GFS and 20 for IFS.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1570" r="9"/>
+  <text class="ar-t" x="30" y="1573.8" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1574" font-size="11.5">rain and where it is going</text>
+  <text class="ar-m" x="50" y="1588" font-size="10.5">Motion and storms → Features of each cell</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1611" r="9"/>
+  <text class="ar-t" x="30" y="1614.8" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="1615" font-size="11.5">features per cell and window</text>
+  <text class="ar-m" x="50" y="1629" font-size="10.5">Features of each cell → Chance per window</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1652" r="9"/>
+  <text class="ar-t" x="30" y="1655.8" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="50" y="1656" font-size="11.5">storms and their path</text>
+  <text class="ar-m" x="50" y="1670" font-size="10.5">Motion and storms → Document and its contract</text>
+  <text class="ar-s" x="50" y="1685" font-size="11">The 80 with the most rain, at most.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1272" r="9"/>
+  <text class="ar-t" x="506" y="1275.8" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1276" font-size="11.5">chance per window</text>
+  <text class="ar-m" x="526" y="1290" font-size="10.5">Chance per window → Document and its contract</text>
+  <text class="ar-s" x="526" y="1305" font-size="11">One number every two cells, in Peru and up to 10 km outside its border.</text>
+  <text class="ar-s" x="526" y="1320" font-size="11">None is given beyond that.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1343" r="9"/>
+  <text class="ar-t" x="506" y="1346.8" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="1347" font-size="11.5">the document that complies</text>
+  <text class="ar-m" x="526" y="1361" font-size="10.5">Document and its contract → Delivery with its own key</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1384" r="9"/>
+  <text class="ar-t" x="506" y="1387.8" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1388" font-size="11.5">the forecast, before it is sent</text>
+  <text class="ar-m" x="526" y="1402" font-size="10.5">Document and its contract → Local folder, no other copy</text>
+  <text class="ar-s" x="526" y="1417" font-size="11">Changing it after knowing what happened would be cheating.</text>
+  <circle class="ar-badge ar-e-human" cx="506" cy="1440" r="9"/>
+  <text class="ar-t" x="506" y="1443.8" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1444" font-size="11.5">pastes the key in Cloudflare</text>
+  <text class="ar-m" x="526" y="1458" font-size="10.5">Owner of the Mac → POST ingesta/tormentas · once</text>
+  <text class="ar-s" x="526" y="1473" font-size="11">--clave copies it to the clipboard without showing it; it goes in as the</text>
+  <text class="ar-s" x="526" y="1488" font-size="11">TABLERO_TORMENTAS_TOKEN secret and works from the site&#x27;s next</text>
+  <text class="ar-s" x="526" y="1503" font-size="11">publication.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1526" r="9"/>
+  <text class="ar-t" x="506" y="1529.8" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="1530" font-size="11.5">POST with the token and the SHA-256</text>
+  <text class="ar-m" x="526" y="1544" font-size="10.5">Delivery with its own key → POST ingesta/tormentas · with every new image</text>
+  <text class="ar-s" x="526" y="1559" font-size="11">Up to three attempts. A 200 is not enough: the answer must name that</text>
+  <text class="ar-s" x="526" y="1574" font-size="11">document&#x27;s time.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1597" r="9"/>
+  <text class="ar-t" x="506" y="1600.8" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="1601" font-size="11.5">the latest document</text>
+  <text class="ar-m" x="526" y="1615" font-size="10.5">POST ingesta/tormentas → GET /api/tablero/tormentas</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1638" r="9"/>
+  <text class="ar-t" x="506" y="1641.8" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="526" y="1642" font-size="11.5">the result, when a new one is due</text>
+  <text class="ar-m" x="526" y="1656" font-size="10.5">GET /api/tablero/tormentas → Public storms page</text>
+  <text class="ar-s" x="526" y="1671" font-size="11">The page asks about 14 minutes after the previous result. If nothing</text>
+  <text class="ar-s" x="526" y="1686" font-size="11">arrives it waits longer each time, up to 10 minutes between requests.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1272" r="9"/>
+  <text class="ar-t" x="982" y="1275.8" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="1002" y="1276" font-size="11.5">the chance at each place</text>
+  <text class="ar-m" x="1002" y="1290" font-size="10.5">Public storms page → My places, in the browser</text>
+  <text class="ar-s" x="1002" y="1305" font-size="11">The whole map travels in the document and each place is looked up in the</text>
+  <text class="ar-s" x="1002" y="1320" font-size="11">browser.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1343" r="9"/>
+  <text class="ar-t" x="982" y="1346.8" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="1002" y="1347" font-size="11.5">hours without a result and latest document</text>
+  <text class="ar-m" x="1002" y="1361" font-size="10.5">GET /api/tablero/tormentas → Monitoring · every 6 h and after every</text>
+  <text class="ar-m" x="1002" y="1375" font-size="10.5">tablero.yml delivery</text>
+  <text class="ar-s" x="1002" y="1390" font-size="11">The hours come from /api/tablero/salud. The other three alerts come from</text>
+  <text class="ar-s" x="1002" y="1405" font-size="11">the document, if it is 3 hours old or less.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1428" r="9"/>
+  <text class="ar-t" x="982" y="1431.8" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="1002" y="1432" font-size="11.5">one day&#x27;s forecasts and images</text>
+  <text class="ar-m" x="1002" y="1446" font-size="10.5">Local folder, no other copy → Daily tally of hits · one day per round</text>
+  <text class="ar-s" x="1002" y="1461" font-size="11">The tally goes back to the folder as one line. Missing images are</text>
+  <text class="ar-s" x="1002" y="1476" font-size="11">downloaded from NOAA again.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1499" r="9"/>
+  <text class="ar-t" x="982" y="1502.8" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="1503" font-size="11.5">correction, if it really improves</text>
+  <text class="ar-m" x="1002" y="1517" font-size="10.5">Daily tally of hits → Chance per window</text>
+  <text class="ar-s" x="1002" y="1532" font-size="11">From 20 days with heavy rain. It looks at the last 60 days and is not used if</text>
+  <text class="ar-s" x="1002" y="1547" font-size="11">it makes the coast or any region worse.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1570" r="9"/>
+  <text class="ar-t" x="982" y="1573.8" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="1574" font-size="11.5">summary of the last 60 days</text>
+  <text class="ar-m" x="1002" y="1588" font-size="10.5">Daily tally of hits → Document and its contract</text>
+  <text class="ar-s" x="1002" y="1603" font-size="11">The page says how many results came out of those expected.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1626" r="9"/>
+  <text class="ar-t" x="982" y="1629.8" font-size="10.5" text-anchor="middle">20</text>
+  <text class="ar-t" x="1002" y="1630" font-size="11.5">new images</text>
+  <text class="ar-m" x="1002" y="1644" font-size="10.5">SENAMHI: Piura, Ica and Lima radars → Radar archive: another program · every</text>
+  <text class="ar-m" x="1002" y="1658" font-size="10.5">5 minutes</text>
+  <text class="ar-s" x="1002" y="1673" font-size="11">One request at a time, with a pause. If the server refuses, it waits 1, 4, 16</text>
+  <text class="ar-s" x="1002" y="1688" font-size="11">and 24 hours.</text>
+  <line class="ar-rule" x1="20" y1="1723" x2="1420" y2="1723"/>
+  <text class="ar-h" x="20" y="1753" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 1770) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1785" font-size="11.5">The Mac is off, asleep or offline</text>
+  <text class="ar-s" x="50" y="1800" font-size="11">There is no new result. 90 minutes after the last image the page removes</text>
+  <text class="ar-s" x="50" y="1815" font-size="11">the projection, says since when there is no data and points to SENAMHI&#x27;s</text>
+  <text class="ar-s" x="50" y="1830" font-size="11">warnings. It is most likely to be missing at night, which is when it rains</text>
+  <text class="ar-s" x="50" y="1845" font-size="11">most on the north coast.</text>
+  <g class="ar-warn" transform="translate(20 1857) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1872" font-size="11.5">More than 24 hours go by without a new result</text>
+  <text class="ar-s" x="50" y="1887" font-size="11">The watchdog, scheduled every 6 hours, opens “No se calculan las</text>
+  <text class="ar-s" x="50" y="1902" font-size="11">tormentas” and closes it when one arrives again. It says nothing earlier:</text>
+  <text class="ar-s" x="50" y="1917" font-size="11">sleeping at night is normal. If it was stopped on purpose, the</text>
+  <text class="ar-s" x="50" y="1932" font-size="11">TORMENTAS=no variable closes the alert.</text>
+  <g class="ar-warn" transform="translate(20 1944) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1959" font-size="11.5">Nobody has installed the program yet</text>
+  <text class="ar-s" x="50" y="1974" font-size="11">The page says that no result has arrived and that it is not known whether</text>
+  <text class="ar-s" x="50" y="1989" font-size="11">there are storms. No incident is opened. Once it starts running one is</text>
+  <text class="ar-s" x="50" y="2004" font-size="11">opened, because no day has been tallied yet: it closes by itself when the</text>
+  <text class="ar-s" x="50" y="2019" font-size="11">first one is.</text>
+  <g class="ar-warn" transform="translate(496 1770) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1785" font-size="11.5">GOES-19 is late or an image cannot be read</text>
+  <text class="ar-s" x="526" y="1800" font-size="11">It is tried three times in 3 minutes and, failing that, in the next round. A</text>
+  <text class="ar-s" x="526" y="1815" font-size="11">damaged image is skipped. Without the newest one, or if that one is over</text>
+  <text class="ar-s" x="526" y="1830" font-size="11">45 minutes old, nothing is computed.</text>
+  <g class="ar-warn" transform="translate(496 1842) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1857" font-size="11.5">The satellite left a gap in the image</text>
+  <text class="ar-s" x="526" y="1872" font-size="11">The computation is done twice, with the gap dry and with heavy rain in it.</text>
+  <text class="ar-s" x="526" y="1887" font-size="11">Where they disagree, or more than 5 % is missing within 50 km, it says</text>
+  <text class="ar-s" x="526" y="1902" font-size="11">“no data”, which is not the same as no rain.</text>
+  <g class="ar-warn" transform="translate(496 1914) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1929" font-size="11.5">GFS, IFS or both are missing</text>
+  <text class="ar-s" x="526" y="1944" font-size="11">The computation goes on with a fit made for each case, also with neither.</text>
+  <text class="ar-s" x="526" y="1959" font-size="11">The page warns that it is less often right 3 hours or more ahead, and an</text>
+  <text class="ar-s" x="526" y="1974" font-size="11">incident is opened.</text>
+  <g class="ar-warn" transform="translate(496 1986) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2001" font-size="11.5">A source changes format</text>
+  <text class="ar-s" x="526" y="2016" font-size="11">Before each file is used, its time, its grid and whether its values are</text>
+  <text class="ar-s" x="526" y="2031" font-size="11">possible are checked; for GOES-19 and IFS, the unit too. If GOES-19</text>
+  <text class="ar-s" x="526" y="2046" font-size="11">changed nothing is published; if a weather model changed, its previous run</text>
+  <text class="ar-s" x="526" y="2061" font-size="11">is used while it is still usable and then the computation goes on without it.</text>
+  <g class="ar-warn" transform="translate(972 1770) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1785" font-size="11.5">The document breaks the contract</text>
+  <text class="ar-s" x="1002" y="1800" font-size="11">It is neither stored nor sent, and the next round tries again. The page</text>
+  <text class="ar-s" x="1002" y="1815" font-size="11">keeps the previous one until it expires.</text>
+  <g class="ar-warn" transform="translate(972 1827) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1842" font-size="11.5">The Tablero does not answer, or the key is missing or not the</text>
+  <text class="ar-t" x="1002" y="1857" font-size="11.5">same</text>
+  <text class="ar-s" x="1002" y="1872" font-size="11">The document waits for the next round, until it expires or a new one comes</text>
+  <text class="ar-s" x="1002" y="1887" font-size="11">out. On that Mac, tormentas_equipo.py --estado says what failed.</text>
+  <g class="ar-warn" transform="translate(972 1899) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1914" font-size="11.5">Images are missing to tally a day</text>
+  <text class="ar-s" x="1002" y="1929" font-size="11">It tries every 3 hours without holding up the days after it. On the sixth day</text>
+  <text class="ar-s" x="1002" y="1944" font-size="11">it is tallied with whatever images there are. When more than 3 days</text>
+  <text class="ar-s" x="1002" y="1959" font-size="11">behind, an incident is opened.</text>
+  <g class="ar-warn" transform="translate(972 1971) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1986" font-size="11.5">The Mac&#x27;s disk is lost</text>
+  <text class="ar-s" x="1002" y="2001" font-size="11">The whole tally is lost and the correction starts from zero. Even with a</text>
+  <text class="ar-s" x="1002" y="2016" font-size="11">healthy disk, nobody outside can check an old forecast.</text>
+</svg>

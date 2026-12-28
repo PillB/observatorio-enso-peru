@@ -34,7 +34,7 @@ Los archivos de las cuatro primeras filas son compartidos. Quien los cambie avis
 
 ## Una línea en «Lo que viene»
 
-Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo de «Riesgo, capacidad y recuperación», el único espacio libre de esa pantalla a 1366 × 768. Caben **dos** líneas; se probó con tres y la pantalla se desborda.
+Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo de «Riesgo, capacidad y recuperación», el único espacio libre de esa pantalla a 1366 × 768. Caben **dos** líneas; se probó con tres y la pantalla se desborda. Hoy las ocupan tormentas y dengue: una tercera pide cambiar esa pantalla.
 
 1. **La línea en la lista:** `public/assets/js/tablero/tarjetas.js`.
 
@@ -60,6 +60,8 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 * Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen.
 
 ## Una subpestaña pública, en tres archivos
+
+Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](dengue.md#la-página).
 
 1. **El módulo:** `public/assets/js/tablero/publico/<id>.js`.
 

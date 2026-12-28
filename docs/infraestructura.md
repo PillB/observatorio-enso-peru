@@ -20,6 +20,8 @@ Revisado el 28 de diciembre de 2026.
 | Pipeline diario | **GitHub Actions** (`observatory.yml`, Ubuntu, Python 3.12) | Descarga, valida, publica y despliega; sincroniza las incidencias con issues | `.github/workflows/observatory.yml` | [operaciones](operaciones.md#flujos-de-github-actions) |
 | Recolector del Perú | **Una computadora en el Perú** (Windows, macOS, Linux o Raspberry Pi), tarea programada a las 21:00 de Lima | Lee las fuentes geobloqueadas y sube las copias a la rama `data-peru`; luego pide la actualización del sitio (`repository_dispatch` `enso-refresh`) | Kit de `collector/` (lo arma `recolector-kit.yml`), token de GitHub de grano fino | [servidor-peru](servidor-peru.md) |
 | Recolector n8n | **n8n de un colega en AWS us-east-1** (seis flujos de `n8n/dist/`) | Segundo canal fuera de GitHub para las fuentes no geobloqueadas (rama `data-n8n`), vigilante cada 6 h, extractor de respaldo con OpenAI y envío del boletín por Gmail | Credenciales en ese n8n; flujos generados con `node n8n/build.mjs` | [n8n](n8n.md) |
+| Cálculo de tormentas | **Una Mac del propietario**, cada 15 minutos mientras esté encendida y despierta. No corre en GitHub | Calcula la probabilidad de lluvia fuerte de las próximas 6 horas con el satélite GOES-19 y los modelos GFS e IFS, y la envía a `/api/tablero/ingesta/tormentas`. Los pronósticos anteriores y la cuenta de aciertos día por día quedan solo en esa Mac; al sitio va el último cálculo, con el resumen de aciertos. Hasta que se instale y se pegue su clave, la página dice que no hay ningún cálculo | `python/tools/tormentas_equipo.py --instalar` y el secreto `TABLERO_TORMENTAS_TOKEN` en Cloudflare | [tormentas](tormentas.md#el-reloj) |
+| Archivo de radar del SENAMHI | **Una Mac en el Perú**, cada 5 minutos, aparte del recolector | Guarda ahí las imágenes de los radares de Piura, Ica y Lima. No las sube, y nada del sitio las usa todavía | `python/tools/radar_senamhi.py --instalar`, sin claves | [servidor-peru](servidor-peru.md#radar-del-senamhi-aparte-del-recolector) |
 | Correo del boletín | Gmail del remitente vía n8n (`enso-n8n-boletin*.json`); Resend como alternativa (`RESEND_API_KEY`) | Confirmación doble, envío y baja en un clic | Secretos `BOLETIN_*` en Cloudflare | [boletin](boletin.md) |
 | Incidencias | **Issues de GitHub** con la etiqueta `incidente-datos` (una por código de aviso) y correo a las direcciones del secreto `ALERT_EMAILS` | Las abre y cierra `tools/sync_issues.py` al final de cada corrida | `observatory.yml`, `watchdog.yml` | [operaciones](operaciones.md#registro-de-incidencias) |
 | Documentación | Carpeta `docs/` del repositorio (español); `AGENT.md` (inglés, para agentes); la sección Metodología del sitio y el explorador `public/arquitectura.html` | Los diagramas se generan con `python -m tools.architecture` | — | [arquitectura](arquitectura.md) |
@@ -31,9 +33,9 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | Flujo | Cuándo | Lima | Qué hace |
 |---|---|---|---|
 | `observatory.yml` | `37 4 * * *` y `17 17 * * *`, al subir a `main`, a pedido y por `repository_dispatch` (`enso-refresh`) | 23:37 y 12:17 todos los días | Pruebas, lectura de fuentes y de las copias de `data-peru`, `data-n8n` y `data-manual`, listas de `data-dengue`, publicación, recorridos de navegador, despliegue en Cloudflare, verificación del sitio en vivo, copia cruda a `data-archive` e incidencias |
-| `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota, o si otro flujo programado falló o dejó de correr |
+| `watchdog.yml` | `17 */6 * * *` | 01:17, 07:17, 13:17 y 19:17 | Lee el sitio en vivo y abre una incidencia si la publicación está vieja o rota, o si otro flujo programado falló o dejó de correr. Revisa también si al tablero le llegan los datos externos y el cálculo de tormentas |
 | `tablero-lento.yml` | `34 9 * * *` y a pedido | 04:34 | Baja los boletines que tardan más que la corrida de cada hora del tablero (hoy, el de leptospirosis) y deja sus cifras en la caché que lee `tablero.yml`. No envía nada ni usa secretos |
-| `tablero.yml` | `4,19,34,49 * * * *` y a pedido | Minutos 4, 19, 34 y 49 de cada hora | Envía una vez por hora; pide cuatro turnos porque GitHub atrasa u omite muchos, y se salta los que sobran. Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a `/api/tablero/ingesta/externo`; abre una incidencia si el tablero pasa 3 horas sin uno nuevo ([externo](tablero/externo.md)) |
+| `tablero.yml` | `4,19,34,49 * * * *` y a pedido | Minutos 4, 19, 34 y 49 de cada hora | Envía una vez por hora; pide cuatro turnos porque GitHub atrasa u omite muchos, y se salta los que sobran. Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a `/api/tablero/ingesta/externo`; abre una incidencia si el tablero pasa 3 horas sin uno nuevo ([externo](tablero/externo.md)) y vigila el cálculo de tormentas ([tormentas](tormentas.md#el-reloj)) |
 | `memoria-cosecha.yml` | `41 */6 * * *` | 01:41, 07:41, 13:41 y 19:41 | Cosecha larga del catálogo de Memoria de desastres; abre un PR desde una rama `bot/memoria-desastres/<inicio>` |
 | `probe-sources.yml` | `17 9 * * 1` y a pedido | Lunes 04:17 | Mide qué fuentes responden desde Actions, el Perú y n8n y regenera `registry/sources.json`; si el registro nuevo no pasa las pruebas, lo deja en `bot/registry/main` y abre un issue; si `main` está protegida, lo deja en `bot/registry-pr/main` y abre un issue con el enlace del PR |
 | `drift-audit.yml` | `43 10 * * 1` | Lunes 05:43 | Relee la última semana de `data-archive` buscando deriva de formato ([auditoria-deriva-fuentes](auditoria-deriva-fuentes.md)) |
@@ -49,8 +51,8 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `recolector-kit.yml` | Al subir a `main` cambios del recolector, del pipeline o del registro | — | Arma y prueba el kit del recolector del Perú en Windows, macOS y Linux |
 | `scrape-ladder.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Prueba la escalera de extracción para fuentes sin lector |
 
-Además, cada noche el recolector del Perú corre a las 21:00 de Lima (fuera de GitHub) y n8n a las 22:50 de Lima
-(fuera de GitHub).
+Además, fuera de GitHub: cada noche, el recolector del Perú a las 21:00 de Lima y n8n a las 22:50; y, una vez instalados,
+el cálculo de tormentas cada 15 minutos y el archivo de radar cada 5, en sus computadoras.
 
 ## Ramas con datos
 
@@ -78,7 +80,7 @@ código:
 | `/api/ab/*` | Contadores anónimos de los cinco experimentos A/B (mapa de alertas, vista de Noticias, vista de la memoria, forma del boletín y versión del sitio; ver [mapa-alertas](mapa-alertas.md#analítica-anónima-y-decisión)) | `ab_daily`, `ab_exp` | — |
 | `/api/uso/*` | Medición anónima del uso por versión del sitio; tablero en `/admin/analitica.html` | `uso_daily` | `GEO_USERS` (para leer) |
 | `/api/boletin/*` | Suscripción al boletín por correo | `boletin_subs`, `boletin_limits` | `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `BOLETIN_DAILY_CAP`, `SITE_URL` |
-| `/api/tablero/*` | Tablero estratégico: carga de datos de cada área (`/admin/tablero.html`) y el documento que leen sus pantallas. Sin cuenta solo se leen `tormentas` ([tormentas](tormentas.md)) y `salud`. Ver [interno](tablero/interno.md) | En su propia base, `TABLERO_DB`: `registros`, `registros_salud`, `vigentes`, `publicaciones`, `configuracion`, `sesiones`, `intentos`, `auditoria` | `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD` |
+| `/api/tablero/*` | Tablero estratégico: carga de datos de cada área (`/admin/tablero.html`) y el documento que leen sus pantallas. Sin cuenta solo se leen `tormentas` ([tormentas](tormentas.md)) y `salud`. Ver [interno](tablero/interno.md) | En su propia base, `TABLERO_DB`: `registros`, `registros_salud`, `vigentes`, `publicaciones`, `configuracion`, `sesiones`, `intentos`, `auditoria` | `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN`, `TABLERO_TORMENTAS_TOKEN`, `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO`, `TABLERO_ACCESS_AUD` |
 
 Todas menos `/api/tablero/*` usan el vínculo `GEO_DB` (la base D1); todas, `ASSETS` (los archivos del sitio, lo pone Pages). Sin `GEO_DB`, las
 rutas de analítica responden sin hacer nada y las consolas no inician sesión.
@@ -87,10 +89,11 @@ rutas de analítica responden sin hacer nada y las consolas no inician sesión.
 
 | Dónde | Nombres |
 |---|---|
-| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `TABLERO_INGESTA_TOKEN` (tablero), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `ALERT_EMAILS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). En el entorno `revision-ia`, no en el repositorio: `CLAUDE_CODE_OAUTH_TOKEN` ([revisión automática de PR](revision-ia.md)). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `TABLERO_MODO` (tablero: `real` cuando deje de ser de ejemplo), `TORMENTAS` (con `no` detiene el cálculo de tormentas), `GEO_OVERRIDES_URL`, `ALERT_FROM`, `REVISION_IA_MODELO` (opcional) |
+| GitHub → *Settings → Secrets and variables → Actions* | Secretos: `TABLERO_INGESTA_TOKEN` (tablero), `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (despliegue); `ALERT_EMAILS`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` (correo de alertas, [operaciones](operaciones.md#avisos-por-correo-a-otras-direcciones)); `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET` (comprobar que el boletín está encendido); `ENSO_LLM_EXTRACT_URL`, `ENSO_LLM_EXTRACT_TOKEN` (extractor de respaldo en n8n); `SENAMHI_API_KEY` (opcional: clave de la API de interoperabilidad del SENAMHI para los avisos meteorológicos, [catálogo](catalogo-fuentes.md)); `FIRECRAWL_API_KEY` (escalera de extracción); `IDMC_CLIENT_ID` (cosecha de Memoria de desastres). En el entorno `revision-ia`, no en el repositorio: `CLAUDE_CODE_OAUTH_TOKEN` ([revisión automática de PR](revision-ia.md)). Variables: `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `TABLERO_MODO` (tablero: `real` cuando deje de ser de ejemplo), `TORMENTAS` (con `no` cierra las incidencias de tormentas; el cálculo se detiene en su Mac), `GEO_OVERRIDES_URL`, `ALERT_FROM`, `REVISION_IA_MODELO` (opcional) |
 | Cloudflare → *enso-peru → Settings* | Vínculo `GEO_DB`; secretos `GEO_USERS`, `DOCS_GITHUB_TOKEN`, `BOLETIN_*`, `RESEND_API_KEY` |
 | n8n (AWS) | Token de GitHub para `data-n8n`, Gmail OAuth2, OpenAI del colega, «Header Auth» del boletín |
 | Equipo del Perú | Token de GitHub de grano fino (solo este repositorio, *Contents: Read and write*) en el archivo de configuración del recolector |
+| Mac que calcula las tormentas | La clave de `TABLERO_TORMENTAS_TOKEN`, en el llavero de macOS |
 | Tablero estratégico (Cloudflare → *enso-peru → Settings*) | Vínculo `TABLERO_DB`; secretos `TABLERO_USERS`, `TABLERO_TORMENTAS_TOKEN` (lo inventa la computadora que calcula las tormentas) y `TABLERO_INGESTA_TOKEN` (este, el mismo valor que en GitHub Actions); variables `TABLERO_MODO`, `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` |
 
 Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
@@ -105,9 +108,10 @@ Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
    algo falla, queda la publicación anterior.
 4. 12:17 Lima: otra corrida de `observatory.yml`, para que los avisos no lleguen a tener un día.
 5. Todo el día: `tablero.yml` envía al tablero lo que dicen las instituciones; `tablero-prospectiva.yml`, lo que viene, y
-   `tablero-dengue.yml` guarda sus listas, que el sitio recoge en su corrida siguiente.
+   `tablero-dengue.yml` guarda sus listas, que el sitio recoge en su corrida siguiente. La Mac de las tormentas envía su
+   cálculo cada 15 minutos, si está instalada y despierta.
 6. Cada 6 horas, `watchdog.yml` (y el vigilante de n8n) leen el sitio en vivo desde fuera. El de GitHub revisa además los
-   recolectores, los otros flujos programados y el tablero.
+   recolectores, los otros flujos programados, el tablero y las tormentas.
 7. Los lunes se mide de nuevo qué fuente responde desde dónde (`probe-sources.yml`) y se audita la deriva de formato.
 
 Son las horas pedidas. GitHub empieza las corridas programadas con atraso, a veces de varias horas

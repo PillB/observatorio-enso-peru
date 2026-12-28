@@ -193,39 +193,39 @@
   </g>
   <g class="ar-edge" id="a8-e-9" data-edge="9" data-from="artifacts" data-to="gh-pages" tabindex="0">
     <title>9. Artefactos de la corrida → GitHub Pages (alternativa): github-pages.</title>
-    <path class="ar-e ar-e-data" d="M682 654 L720 654 Q726 654 726 648 L726 288 Q726 282 732 282 L758 282" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="468" r="9"/>
-    <text class="ar-t" x="726" y="471.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M682 654 L720 654 Q726 654 726 648 L726 294 Q726 288 732 288 L758 288" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="471" r="9"/>
+    <text class="ar-t" x="726" y="474.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a8-e-10" data-edge="10" data-from="artifacts" data-to="cf" tabindex="0">
     <title>10. Artefactos de la corrida → Cloudflare Pages: site.</title>
-    <path class="ar-e ar-e-data" d="M682 690 L726 690 Q732 690 732 684 L732 468 Q732 462 738 462 L758 462" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="576" r="9"/>
-    <text class="ar-t" x="732" y="579.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M682 690 L726 690 Q732 690 732 684 L732 486 Q732 480 738 480 L758 480" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="585" r="9"/>
+    <text class="ar-t" x="732" y="588.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a8-e-11" data-edge="11" data-from="gh-pages" data-to="live" tabindex="0">
     <title>11. GitHub Pages (alternativa) → Sitio en vivo (SITE_URL): publica.</title>
-    <path class="ar-e ar-e-data" d="M1038 282 L1056 282 Q1062 282 1062 288 L1062 618 Q1062 624 1056 624 L1038 624" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1062" cy="453" r="9"/>
-    <text class="ar-t" x="1062" y="456.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M1038 288 L1056 288 Q1062 288 1062 294 L1062 636 Q1062 642 1056 642 L1038 642" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1062" cy="465" r="9"/>
+    <text class="ar-t" x="1062" y="468.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a8-e-12" data-edge="12" data-from="cf" data-to="live" tabindex="0">
     <title>12. Cloudflare Pages → Sitio en vivo (SITE_URL): publica.</title>
-    <path class="ar-e ar-e-data" d="M900 543.6 L900 573.6" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="900" cy="558.6" r="9"/>
-    <text class="ar-t" x="900" y="562.4" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M900 558.8 L900 588.8" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="900" cy="573.8" r="9"/>
+    <text class="ar-t" x="900" y="577.6" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a8-e-13" data-edge="13" data-from="live" data-to="verify" tabindex="0">
     <title>13. Sitio en vivo (SITE_URL) → Verificar el sitio en vivo: ¿sirve la publicación nueva?.</title>
-    <path class="ar-e ar-e-control" d="M900 679.2 L900 709.2" stroke-dasharray="2 3" marker-end="url(#a8-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="900" cy="694.2" r="9"/>
-    <text class="ar-t" x="900" y="698" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-control" d="M900 694.3 L900 724.3" stroke-dasharray="2 3" marker-end="url(#a8-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="900" cy="709.3" r="9"/>
+    <text class="ar-t" x="900" y="713.1" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="a8-e-14" data-edge="14" data-from="artifacts" data-to="get-raw" tabindex="0">
     <title>14. Artefactos de la corrida → Bajar raw-sources: raw-sources.</title>
-    <path class="ar-e ar-e-data" d="M682 618 L732 618 Q738 618 738 624 L738 852 Q738 858 744 858 L1086 858 Q1092 858 1092 852 L1092 282 Q1092 276 1098 276 L1114 276" marker-end="url(#a8-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1092" cy="567" r="9"/>
-    <text class="ar-t" x="1092" y="570.8" font-size="10.5" text-anchor="middle">14</text>
+    <path class="ar-e ar-e-data" d="M682 618 L732 618 Q738 618 738 624 L738 870 Q738 876 744 876 L1086 876 Q1092 876 1092 870 L1092 282 Q1092 276 1098 276 L1114 276" marker-end="url(#a8-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="576" r="9"/>
+    <text class="ar-t" x="1092" y="579.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
   <g class="ar-edge" id="a8-e-15" data-edge="15" data-from="get-raw" data-to="dedupe" tabindex="0">
     <title>15. Bajar raw-sources → Quitar repetidos y cortados: respuestas de hoy.</title>
@@ -367,61 +367,62 @@
     <text class="ar-chip-t" x="420" y="702.3" font-size="10">upload-artifact</text>
   </g>
   <g class="ar-node-g" id="a8-n-gh-pages" data-node="gh-pages">
-    <title>GitHub Pages (alternativa). Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Allí no hay consolas, suscripción ni Tablero. Tecnología: deploy-pages.</title>
-    <rect class="ar-node ar-g-publication" x="758" y="209" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-publication" x="758" y="217" width="4" height="128.7" rx="2"/>
+    <title>GitHub Pages (alternativa). Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Allí no hay consolas, suscripción ni API del Tablero. Tecnología: deploy-pages.</title>
+    <rect class="ar-node ar-g-publication" x="758" y="209" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-publication" x="758" y="217" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-publication" x="770" y="219" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-publication" transform="translate(773 222)"><path d="M5 15c-1.5 1.5-2 4.5-2 6 1.5 0 4.5-.5 6-2M14.5 4.5c3-1.5 5-1.5 5.5-1 .5.5.5 2.5-1 5.5L13 15l-4-4z"/><path d="M9 11l-3.5-.5L8 7.5l4 .5M13 15l.5 3.5L16.5 16l-.5-4"/></g>
     <text class="ar-t" x="808" y="238.5" font-size="12.5">GitHub Pages (alternativa)</text>
     <text class="ar-s" x="770" y="270.4" font-size="11">Sin la variable DEPLOY_TARGET,</text>
     <text class="ar-s" x="770" y="285.6" font-size="11">actions/deploy-pages publica el artefacto en</text>
     <text class="ar-s" x="770" y="300.8" font-size="11">https://pillb.github.io/observatorio-enso-peru/.</text>
-    <text class="ar-s" x="770" y="316" font-size="11">Allí no hay consolas, suscripción ni Tablero.</text>
-    <rect class="ar-chip" x="770" y="325.7" width="79.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="337.7" font-size="10">deploy-pages</text>
+    <text class="ar-s" x="770" y="316" font-size="11">Allí no hay consolas, suscripción ni API del</text>
+    <text class="ar-s" x="770" y="331.2" font-size="11">Tablero.</text>
+    <rect class="ar-chip" x="770" y="340.9" width="79.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="352.9" font-size="10">deploy-pages</text>
   </g>
   <g class="ar-node-g" id="a8-n-cf" data-node="cf">
     <title>Cloudflare Pages. tools.cloudflare_pages crea el proyecto si falta y wrangler sube el sitio con functions/ (consolas, boletín, analítica y Tablero) a la rama de producción, sin enlazar el repositorio. Tecnología: wrangler, Pages Functions.</title>
-    <rect class="ar-node ar-g-publication" x="758" y="383.7" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-publication" x="758" y="391.7" width="4" height="143.9" rx="2"/>
-    <rect class="ar-tile ar-f-publication" x="770" y="393.7" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-publication" transform="translate(773 396.7)"><path d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5z"/></g>
-    <text class="ar-t" x="808" y="413.2" font-size="12.5">Cloudflare Pages</text>
-    <text class="ar-s" x="770" y="445.2" font-size="11">tools.cloudflare_pages crea el proyecto si</text>
-    <text class="ar-s" x="770" y="460.3" font-size="11">falta y wrangler sube el sitio con functions/</text>
-    <text class="ar-s" x="770" y="475.5" font-size="11">(consolas, boletín, analítica y Tablero) a la</text>
-    <text class="ar-s" x="770" y="490.7" font-size="11">rama de producción, sin enlazar el</text>
-    <text class="ar-s" x="770" y="505.9" font-size="11">repositorio.</text>
-    <rect class="ar-chip" x="770" y="515.6" width="56.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="527.6" font-size="10">wrangler</text>
-    <rect class="ar-chip" x="831.1" y="515.6" width="93.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="837.1" y="527.6" font-size="10">Pages Functions</text>
-    <a class="ar-annex" href="a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1002.6" y="390.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="403.2" font-size="10.5" text-anchor="middle">A7</text></a>
+    <rect class="ar-node ar-g-publication" x="758" y="398.9" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-publication" x="758" y="406.9" width="4" height="143.9" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="770" y="408.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(773 411.9)"><path d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.75 4.75 0 0 1-.5 9.5z"/></g>
+    <text class="ar-t" x="808" y="428.4" font-size="12.5">Cloudflare Pages</text>
+    <text class="ar-s" x="770" y="460.3" font-size="11">tools.cloudflare_pages crea el proyecto si</text>
+    <text class="ar-s" x="770" y="475.5" font-size="11">falta y wrangler sube el sitio con functions/</text>
+    <text class="ar-s" x="770" y="490.7" font-size="11">(consolas, boletín, analítica y Tablero) a la</text>
+    <text class="ar-s" x="770" y="505.9" font-size="11">rama de producción, sin enlazar el</text>
+    <text class="ar-s" x="770" y="521" font-size="11">repositorio.</text>
+    <rect class="ar-chip" x="770" y="530.8" width="56.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="542.8" font-size="10">wrangler</text>
+    <rect class="ar-chip" x="831.1" y="530.8" width="93.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="837.1" y="542.8" font-size="10">Pages Functions</text>
+    <a class="ar-annex" href="a7.svg" data-annex="a7"><title>Anexo A7: Consolas de revisión en Cloudflare</title><rect class="ar-tag" x="1002.6" y="405.9" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="418.4" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="a8-n-live" data-node="live">
     <title>Sitio en vivo (SITE_URL). La dirección pública, hoy https://enso-peru.pages.dev/: sirve el sitio y su carpeta data/.</title>
-    <rect class="ar-node ar-g-site" x="758" y="573.6" width="280" height="105.5" rx="8"/>
-    <rect class="ar-f-site" x="758" y="581.6" width="4" height="89.5" rx="2"/>
-    <rect class="ar-tile ar-f-site" x="770" y="583.6" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-site" transform="translate(773 586.6)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
-    <text class="ar-t" x="808" y="603.1" font-size="12.5">Sitio en vivo (SITE_URL)</text>
-    <text class="ar-s" x="770" y="635" font-size="11">La dirección pública, hoy</text>
-    <text class="ar-s" x="770" y="650.2" font-size="11">https://enso-peru.pages.dev/: sirve el sitio y</text>
-    <text class="ar-s" x="770" y="665.4" font-size="11">su carpeta data/.</text>
-    <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1002.6" y="580.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="593.1" font-size="10.5" text-anchor="middle">A9</text></a>
+    <rect class="ar-node ar-g-site" x="758" y="588.8" width="280" height="105.5" rx="8"/>
+    <rect class="ar-f-site" x="758" y="596.8" width="4" height="89.5" rx="2"/>
+    <rect class="ar-tile ar-f-site" x="770" y="598.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-site" transform="translate(773 601.8)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="808" y="618.3" font-size="12.5">Sitio en vivo (SITE_URL)</text>
+    <text class="ar-s" x="770" y="650.2" font-size="11">La dirección pública, hoy</text>
+    <text class="ar-s" x="770" y="665.4" font-size="11">https://enso-peru.pages.dev/: sirve el sitio y</text>
+    <text class="ar-s" x="770" y="680.6" font-size="11">su carpeta data/.</text>
+    <a class="ar-annex" href="a9.svg" data-annex="a9"><title>Anexo A9: El sitio en el navegador</title><rect class="ar-tag" x="1002.6" y="595.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="608.3" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="a8-n-verify" data-node="verify">
     <title>Verificar el sitio en vivo. tools.verify_live lee dashboard.json sin caché cada 20 s hasta ver el publicationId nuevo; a los 10 min la corrida falla. Tecnología: httpx.</title>
-    <rect class="ar-node ar-g-publication" x="758" y="709.2" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-publication" x="758" y="717.2" width="4" height="113.5" rx="2"/>
-    <rect class="ar-tile ar-f-publication" x="770" y="719.2" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-publication" transform="translate(773 722.2)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
-    <text class="ar-t" x="808" y="738.7" font-size="12.5">Verificar el sitio en vivo</text>
-    <text class="ar-s" x="770" y="770.6" font-size="11">tools.verify_live lee dashboard.json sin caché</text>
-    <text class="ar-s" x="770" y="785.8" font-size="11">cada 20 s hasta ver el publicationId nuevo; a</text>
-    <text class="ar-s" x="770" y="800.9" font-size="11">los 10 min la corrida falla.</text>
-    <rect class="ar-chip" x="770" y="810.7" width="38.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="822.7" font-size="10">httpx</text>
+    <rect class="ar-node ar-g-publication" x="758" y="724.3" width="280" height="129.5" rx="8"/>
+    <rect class="ar-f-publication" x="758" y="732.3" width="4" height="113.5" rx="2"/>
+    <rect class="ar-tile ar-f-publication" x="770" y="734.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-publication" transform="translate(773 737.3)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="808" y="753.8" font-size="12.5">Verificar el sitio en vivo</text>
+    <text class="ar-s" x="770" y="785.8" font-size="11">tools.verify_live lee dashboard.json sin caché</text>
+    <text class="ar-s" x="770" y="800.9" font-size="11">cada 20 s hasta ver el publicationId nuevo; a</text>
+    <text class="ar-s" x="770" y="816.1" font-size="11">los 10 min la corrida falla.</text>
+    <rect class="ar-chip" x="770" y="825.9" width="38.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="837.9" font-size="10">httpx</text>
   </g>
   <g class="ar-node-g" id="a8-n-get-raw" data-node="get-raw">
     <title>Bajar raw-sources. Solo la lista de archivos y sources/news de data-archive (clon parcial y sparse): la rama crece cada día. Tecnología: git sparse-checkout.</title>

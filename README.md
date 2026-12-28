@@ -12,7 +12,8 @@ del riesgo de desastres.
 
 > El observatorio no emite alertas. Los avisos oficiales en el Perú son
 > los comunicados del ENFEN; ante una emergencia siga a INDECI y a su
-> gobierno local.
+> gobierno local. Los pronósticos propios del Tablero, de tormentas y de
+> dengue por distrito, tampoco son avisos oficiales.
 
 ## Descargar los datos
 
@@ -52,6 +53,7 @@ Con `urllib` es `urllib.request.Request(url, headers=ua)`.
 | `python/enso/feeds/` | Lectores de cada formato (NOAA/CPC, IGP, ENFEN) |
 | `python/enso/historico/` | Catálogo de la Memoria de desastres |
 | `python/enso/tablero/` | Lo que alimenta el Tablero: indicadores externos, prospectiva y dengue por distrito |
+| `python/enso/tormentas/` | El cálculo de lluvia fuerte de las próximas 6 horas. Corre en una Mac, no en GitHub ([tormentas](docs/tormentas.md)) |
 | `python/tests/` | Pruebas unitarias, backtesting de formatos y recorridos de navegador |
 | `python/tests/fixtures/` | Respuestas reales capturadas de las fuentes, actuales e históricas |
 | `python/tools/` | Captura de fuentes, verificación del sitio en vivo, sincronización de incidencias |
@@ -102,7 +104,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 ## Documentación
 
 - [Dónde corre cada cosa](docs/infraestructura.md): el sitio, el backend, la base D1, los trabajos programados, los recolectores, las ramas de datos y dónde está cada secreto, en una página
-- [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y dieciséis anexos de detalle (A1 a A16, entre ellos el nivel y las zonas de cada aviso, el boletín por correo, la calidad de los datos y el Tablero), en estático y en el explorador interactivo (`/arquitectura.html`)
+- [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y diecisiete anexos de detalle (A1 a A17, entre ellos el nivel y las zonas de cada aviso, el boletín por correo, la calidad de los datos y el Tablero), en estático y en el explorador interactivo (`/arquitectura.html`)
 - [Versiones A y B del sitio, selector y analítica de uso](docs/analitica-uso.md)
 - [Metodología e indicadores](docs/metodologia.md)
 - [Catálogo de fuentes](docs/catalogo-fuentes.md)

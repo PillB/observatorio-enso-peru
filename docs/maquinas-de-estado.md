@@ -31,7 +31,7 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | 12 | [Memoria de desastres](#12-memoria-de-desastres) | `public/assets/js/historico.js` `mount` | vista (resumen, cuencas, puntos, riesgo), área, filtros; datos de detalle sin pedir → cargando → listos · fallaron | el enlace (`#/memoria?…`), `ab('memoria')` | la persona, el tutorial |
 | 13 | [Animación del mapa](#13-animación-del-mapa) | `public/assets/js/map.js` | en pausa · reproduciendo | el temporizador | la persona, la ruta, el fin de la serie |
 | 14 | [Mi zona](#14-mi-zona) | `public/assets/js/zona.js` | sin lugar (con o sin «Volver a…») · lugar · código que no existe; ubicación: pidiendo → cercanos · error | el enlace (`#/zona?area=`), `localStorage` `enso-mi-zona` (y su nombre, que lee la tarjeta del Resumen) | la persona, el GPS, el tutorial (no guarda) |
-| 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico; departamento elegido | `ab('boletin')`, memoria | la persona |
+| 15 | [Boletín](#15-boletín) | `public/assets/js/boletin.js` | mapa · mosaico · ficha; departamento elegido | `ab('boletin')`, memoria | la persona |
 | 16 | [Tema](#16-tema) | `app.js` `shell` | sistema · claro · oscuro | `localStorage` `enso-theme`, `data-theme` | el botón |
 | 17 | [Consola: sesión y vista](#17-consola-sesión-y-vista) | `public/admin/admin.js`, `public/admin/salida.js` | sin API · sin sesión → ingresando → en la consola → cerrando → sin sesión · salida pendiente; pestaña; filtros | cookie `HttpOnly`, memoria, `localStorage` `salida-pendiente-tablero` y `salida-pendiente-lugares` | la persona, el vencimiento de la sesión |
 | 18 | [Consola: correcciones de una nota](#18-consola-correcciones-de-una-nota) | `functions/_lib/geo-console.js` | automática → corregida/confirmada/nacional/extranjera (rev n) → deshecha; ingreso: libre → bloqueado | D1 (`corrections`, `current`, `attempts`) | revisores, el tiempo |
@@ -386,7 +386,12 @@ stateDiagram-v2
   Ingreso --> Ingreso: incorrectos, o bloqueado (429)
   Cargando --> Consola: notas, nomenclátor y correcciones
   Cargando --> Ingreso: 401
-  Consola --> Ingreso: «Salir» o la sesión venció (401 al guardar)
+  Consola --> Ingreso: la sesión venció (401 al guardar)
+  Consola --> Cerrando: «Salir» (los datos se tapan al instante)
+  Cerrando --> Ingreso: el servidor confirma, o ya no había sesión (401)
+  Cerrando --> SalidaPendiente: un error, o 8 s sin respuesta
+  SalidaPendiente --> Cerrando: «Cerrar la sesión otra vez», o recargar la página
+  SalidaPendiente --> Cargando: alguien ingresa
   state Consola {
     [*] --> PorRevisar
     PorRevisar --> Todas
@@ -395,6 +400,11 @@ stateDiagram-v2
     Registro --> PorRevisar
   }
 ```
+
+La salida es de `public/admin/salida.js` y la usan las cuatro consolas (lugares, documentos, analítica y la carga del tablero).
+Dice «Sesión cerrada» solo cuando el servidor lo confirma. Mientras tanto queda en el navegador una marca sin cuenta ni datos, y
+con ella la página cierra la sesión al recargar en vez de entrar. Las pantallas de `/tablero/` tienen su propio «Salir», que no la
+usa: si el servidor no responde no lo dicen, y la sesión sigue abierta.
 
 Antes, «Salir» no limpiaba la vista: quien ingresaba después en la misma pestaña empezaba en la pestaña, la búsqueda y
 el registro de la persona anterior, y cada ingreso volvía a agregar los 25 departamentos al filtro (E6).

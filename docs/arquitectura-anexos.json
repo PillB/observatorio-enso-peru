@@ -2947,14 +2947,15 @@
      "group": "operations",
      "name_es": "Ingreso y sesión",
      "name_en": "Login and session",
-     "what_es": "POST /api/geo/login verifica el hash y entrega una cookie __Host- HttpOnly, Secure y SameSite=Strict de 12 h. En D1 queda solo el hash del token. La IP de cada ingreso se borra del registro a los 30 días y los contadores de intentos, a las 24 h; el nombre de un ingreso fallido se guarda solo si la cuenta existe.",
-     "what_en": "POST /api/geo/login checks the hash and returns a 12 h __Host- cookie (HttpOnly, Secure, SameSite=Strict). D1 keeps only the token's hash. The IP of each login is erased from the log after 30 days and the attempt counters after 24 h; the name in a failed login is kept only if the account exists.",
+     "what_es": "POST /api/geo/login verifica el hash y entrega una cookie __Host- HttpOnly, Secure y SameSite=Strict de 12 h. En D1 queda solo el hash del token. La IP de cada ingreso se borra del registro a los 30 días y los contadores de intentos, a las 24 h; el nombre de un ingreso fallido se guarda solo si la cuenta existe. «Salir» borra la sesión de D1; la página dice «Sesión cerrada» solo cuando la API lo confirma.",
+     "what_en": "POST /api/geo/login checks the hash and returns a 12 h __Host- cookie (HttpOnly, Secure, SameSite=Strict). D1 keeps only the token's hash. The IP of each login is erased from the log after 30 days and the attempt counters after 24 h; the name in a failed login is kept only if the account exists. “Salir” (log out) deletes the session from D1; the page says “Sesión cerrada” (session closed) only when the API confirms it.",
      "meta_es": "8 fallos por usuario, 30 por IP en 15 min",
      "meta_en": "8 failures per user, 30 per IP in 15 min",
      "tech": [
       "Web Crypto",
       "D1",
-      "sesion.js"
+      "sesion.js",
+      "salida.js"
      ]
     },
     {
@@ -3187,6 +3188,12 @@
      "then_en": "After 8 failures per user or 30 per IP in 15 min it answers 429; an unknown user takes as long as a real one."
     },
     {
+     "if_es": "El servidor no confirma la salida en 8 segundos",
+     "then_es": "La página oculta los datos y avisa que la sesión puede seguir abierta, con un botón para cerrarla otra vez. Una marca sin cuenta ni datos queda en el navegador: al recargar, la consola pide el cierre antes de mostrar nada.",
+     "if_en": "The server does not confirm the logout within 8 seconds",
+     "then_en": "The page hides the data and warns that the session may still be open, with a button to close it again. A mark with no account or data stays in the browser: on reload, the console asks for the logout before showing anything."
+    },
+    {
      "if_es": "Dos revisores corrigen la misma nota",
      "then_es": "El segundo recibe 409 con la corrección del primero y su tarjeta se rehace: ninguna corrección pisa a otra sin verla.",
      "if_en": "Two reviewers correct the same item",
@@ -3375,8 +3382,8 @@
      "group": "publication",
      "name_es": "GitHub Pages (alternativa)",
      "name_en": "GitHub Pages (alternative)",
-     "what_es": "Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Allí no hay consolas, suscripción ni Tablero.",
-     "what_en": "Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact at https://pillb.github.io/observatorio-enso-peru/. There are no consoles, subscription or Tablero there.",
+     "what_es": "Sin la variable DEPLOY_TARGET, actions/deploy-pages publica el artefacto en https://pillb.github.io/observatorio-enso-peru/. Allí no hay consolas, suscripción ni API del Tablero.",
+     "what_en": "Without the DEPLOY_TARGET variable, actions/deploy-pages publishes the artifact at https://pillb.github.io/observatorio-enso-peru/. There are no consoles, subscription or Tablero API there.",
      "tech": [
       "deploy-pages"
      ]
@@ -3783,8 +3790,8 @@
      "group": "site",
      "name_es": "13 vistas",
      "name_en": "13 views",
-     "what_es": "Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. En Cloudflare la cabecera lleva además al Tablero, otra página con su propio ingreso (A16). Cada vista reescribe la dirección solo mientras sigue siendo la suya (routeOwner) y un puntero quieto no abre tooltips (pointerMoved).",
-     "what_en": "Summary, Bulletin, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News, Data, Methodology and Assistant; each has a guided tour that uses it in front of the reader. On Cloudflare the header also links to the Tablero, a separate page with its own login (A16). Each view rewrites the address only while it is still its own (routeOwner) and a still pointer opens no tooltips (pointerMoved).",
+     "what_es": "Resumen, Boletín, El Niño Costero, Pacífico, Océano y atmósfera, Mapa, Historia, Memoria de desastres, Mi zona, Noticias, Datos, Metodología y Asistente; cada una tiene un recorrido guiado que la usa delante de la persona. En Cloudflare la cabecera lleva además al Tablero, otra página con su propio ingreso y dos partes que se leen sin cuenta (A16). Cada vista reescribe la dirección solo mientras sigue siendo la suya (routeOwner) y un puntero quieto no abre tooltips (pointerMoved).",
+     "what_en": "Summary, Bulletin, Coastal El Niño, Pacific, Ocean and atmosphere, Map, History, Disaster memory, My area, News, Data, Methodology and Assistant; each has a guided tour that uses it in front of the reader. On Cloudflare the header also links to the Tablero, a separate page with its own login and two parts read without an account (A16). Each view rewrites the address only while it is still its own (routeOwner) and a still pointer opens no tooltips (pointerMoved).",
      "tech": [
       "app.js",
       "tour.js",
@@ -3826,8 +3833,8 @@
      "group": "site",
      "name_es": "Metodología y arquitectura",
      "name_en": "Methodology and architecture",
-     "what_es": "Lista todas las fuentes que usa el sitio, con su uso, sus condiciones y, si se mide, su estado en la última actualización (catalogo-fuentes.json), con buscador y filtro por pestaña. Explica los métodos y muestra estos diagramas; cada caja explica su parte y las etiquetas A1 a A16 abren su anexo.",
-     "what_en": "Lists every source the site uses, with its use, its terms and, if measured, its status in the last update (catalogo-fuentes.json), with a search box and a filter by tab. Explains the methods and shows these diagrams; each box explains its part and the A1 to A16 tags open its annex.",
+     "what_es": "Lista todas las fuentes que usa el sitio, con su uso, sus condiciones y, si se mide, su estado en la última actualización (catalogo-fuentes.json), con buscador y filtro por pestaña. Explica los métodos y muestra estos diagramas; cada caja explica su parte y las etiquetas A1 a A17 abren su anexo.",
+     "what_en": "Lists every source the site uses, with its use, its terms and, if measured, its status in the last update (catalogo-fuentes.json), with a search box and a filter by tab. Explains the methods and shows these diagrams; each box explains its part and the A1 to A17 tags open its annex.",
      "tech": [
       "fuentes.js"
      ]
@@ -4092,8 +4099,8 @@
      "group": "operations",
      "name_es": "Otros flujos programados y el Tablero",
      "name_en": "Other scheduled workflows and the Tablero",
-     "what_es": "La última corrida de n8n.yml, drift-audit.yml, memoria-cosecha.yml, tablero-lento.yml y tablero-prospectiva.yml; la hora del último documento externo del Tablero (/api/tablero/salud) y el resumen de la lista de dengue (rama data-dengue).",
-     "what_en": "The last run of n8n.yml, drift-audit.yml, memoria-cosecha.yml, tablero-lento.yml and tablero-prospectiva.yml; the time of the Tablero's last external document (/api/tablero/salud) and the summary of the dengue list (data-dengue branch).",
+     "what_es": "La última corrida de n8n.yml, drift-audit.yml, memoria-cosecha.yml, tablero-lento.yml y tablero-prospectiva.yml; la hora del último documento externo del Tablero y del último cálculo de tormentas (/api/tablero/salud), y el resumen de la lista de dengue (rama data-dengue).",
+     "what_en": "The last run of n8n.yml, drift-audit.yml, memoria-cosecha.yml, tablero-lento.yml and tablero-prospectiva.yml; the time of the Tablero's last external document and of the last storm calculation (/api/tablero/salud), and the summary of the dengue list (data-dengue branch).",
      "tech": [
       "Actions API",
       "tablero-vigila.cjs",
@@ -4138,8 +4145,8 @@
      "group": "operations",
      "name_es": "Vigilante (watchdog.yml)",
      "name_en": "Watchdog (watchdog.yml)",
-     "what_es": "Cada 6 h (minuto 17) lee dashboard.json del sitio y el latido de cada recolector. Con más de 30 h relanza la actualización de main una vez cada 6 h y abre «El sitio publicado está desactualizado»; con un recolector callado más de 36 h abre «… no da señales» y lo recuerda una vez al día. Un flujo programado que falla o deja de correr, el Tablero sin datos externos por más de 3 h o la lista de dengue atrasada abren también su issue.",
-     "what_en": "Every 6 h (minute 17) it reads the site's dashboard.json and each collector's heartbeat. Past 30 h it relaunches the main update once every 6 h and opens “El sitio publicado está desactualizado” (the published site is out of date); with a collector silent for over 36 h it opens “… no da señales” (gives no signal) and reminds once a day. A scheduled workflow that fails or stops running, the Tablero without external data for over 3 h or an outdated dengue list open their own issue too.",
+     "what_es": "Cada 6 h (minuto 17) lee dashboard.json del sitio y el latido de cada recolector. Con más de 30 h relanza la actualización de main una vez cada 6 h y abre «El sitio publicado está desactualizado»; con un recolector callado más de 36 h abre «… no da señales» y lo recuerda una vez al día. Un flujo programado que falla o deja de correr, el Tablero sin datos externos por más de 3 h, las tormentas sin cálculo por más de 24 h o la lista de dengue atrasada abren también su issue.",
+     "what_en": "Every 6 h (minute 17) it reads the site's dashboard.json and each collector's heartbeat. Past 30 h it relaunches the main update once every 6 h and opens “El sitio publicado está desactualizado” (the published site is out of date); with a collector silent for over 36 h it opens “… no da señales” (gives no signal) and reminds once a day. A scheduled workflow that fails or stops running, the Tablero without external data for over 3 h, storms without a calculation for over 24 h or an outdated dengue list open their own issue too.",
      "tech": [
       "GitHub Actions",
       "github-script",
@@ -4458,6 +4465,12 @@
      "then_es": "Se abre «El tablero no recibe datos externos» y se cierra cuando vuelve a llegar uno. Lo revisan tablero.yml al final de cada envío y el vigilante, por si aquel no corre.",
      "if_en": "The Tablero goes over 3 h without a new external document",
      "then_en": "“El tablero no recibe datos externos” (the Tablero receives no external data) opens and closes when a new one arrives. tablero.yml checks it after each delivery, and the watchdog in case that one does not run."
+    },
+    {
+     "if_es": "Pasan más de 24 h sin un cálculo de tormentas",
+     "then_es": "Se abre «No se calculan las tormentas», solo si alguna vez llegó uno: corre en una computadora que puede estar dormida. La variable TORMENTAS=no lo cierra. Otros tres issues avisan si faltó un modelo del tiempo, si no se cuentan los aciertos o si acierta menos que decir lo habitual a esa hora.",
+     "if_en": "Over 24 h pass without a storm calculation",
+     "then_en": "“No se calculan las tormentas” (storms are not being calculated) opens, only if one ever arrived: it runs on a computer that may be asleep. The TORMENTAS=no variable closes it. Three other issues warn if a weather model was missing, if accuracy is not being counted or if it does worse than stating what is usual at that hour."
     },
     {
      "if_es": "El repositorio pasa 60 días sin actividad",
@@ -6141,10 +6154,10 @@
    "id": "a15",
    "title_es": "Tablero: datos externos, lo que viene y dengue",
    "title_en": "Tablero: external data, what is coming and dengue",
-   "subtitle_es": "Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos primeras se envían a la API del Tablero y la tercera se guarda en una rama.",
-   "subtitle_en": "How the data nobody types in reaches the Tablero: what the agencies say today, the rain, river and landslide forecasts, and the dengue lists by district. Each part has its own robot in GitHub Actions; the first two are sent to the Tablero API and the third is kept in a branch.",
-   "desc_es": "La mitad externa del Tablero: fuentes que se leen, los cuatro robots, el contrato de cada documento, las ramas data-ecmwf y data-dengue, el envío a la API y qué pasa cuando algo falla.",
-   "desc_en": "The external half of the Tablero: sources read, the four robots, each document's contract, the data-ecmwf and data-dengue branches, the delivery to the API and what happens when something fails.",
+   "subtitle_es": "Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos primeras se envían a la API del Tablero y la tercera se guarda en una rama, de donde cada publicación del sitio la lleva a una página abierta a cualquiera. El cálculo de tormentas va aparte: lo envía una computadora personal, no GitHub Actions (A17).",
+   "subtitle_en": "How the data nobody types in reaches the Tablero: what the agencies say today, the rain, river and landslide forecasts, and the dengue lists by district. Each part has its own robot in GitHub Actions; the first two are sent to the Tablero API and the third is kept in a branch, from which every publication of the site takes it to a page open to anyone. The storm calculation goes separately: a personal computer sends it, not GitHub Actions (A17).",
+   "desc_es": "La mitad externa del Tablero: fuentes que se leen, los cuatro robots, el contrato de cada documento, las ramas data-ecmwf y data-dengue, el envío a la API, la página pública del dengue y qué pasa cuando algo falla.",
+   "desc_en": "The external half of the Tablero: sources read, the four robots, each document's contract, the data-ecmwf and data-dengue branches, the delivery to the API, the public dengue page and what happens when something fails.",
    "covers": [
     "tablero-sources",
     "tablero-robot",
@@ -6418,8 +6431,8 @@
      "group": "site",
      "name_es": "/api/tablero/ingesta/*",
      "name_en": "/api/tablero/ingesta/*",
-     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma, es de otro modo (demo o real) o no es más nuevo. Guarda 7 días completos y, de antes, un documento por día.",
-     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape, in another mode (demo or real) or not newer. It keeps 7 full days and, before that, one document a day.",
+     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma, es de otro modo (demo o real) o no es más nuevo. Guarda 7 días completos y, de antes, un documento por día. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
+     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape, in another mode (demo or real) or not newer. It keeps 7 full days and, before that, one document a day. Storms come in with another key, and only their last calculation is kept.",
      "tech": [
       "Pages Functions",
       "D1 TABLERO_DB"
@@ -6436,12 +6449,12 @@
      "group": "site",
      "name_es": "Pantallas del Tablero",
      "name_en": "Tablero screens",
-     "what_es": "«Afuera», en «Cómo amaneció», y «Lo que viene». Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta.",
-     "what_en": "“Afuera”, in “Cómo amaneció”, and “Lo que viene”. An account is needed. Each figure carries its time and source, and a gap says why it is missing.",
+     "what_es": "«Afuera», en «Cómo amaneció», y «Lo que viene». Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta. Si una fuente que da nivel calla, no cuenta como mejora: su último nivel queda en el detalle, con su hora.",
+     "what_en": "“Afuera”, in “Cómo amaneció”, and “Lo que viene”. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time.",
      "tech": [
       "/tablero/"
      ],
-     "evidence": "public/assets/js/tablero/pantalla1.js; public/assets/js/tablero/pantalla2.js; functions/_lib/tablero.js",
+     "evidence": "public/assets/js/tablero/pantalla1.js; public/assets/js/tablero/modelo1.js (ultimoNivel, callado); public/assets/js/tablero/pantalla2.js; functions/_lib/tablero.js",
      "see": [
       "a16"
      ]
@@ -6453,8 +6466,8 @@
      "group": "operations",
      "name_es": "Vigilancia",
      "name_en": "Monitoring",
-     "what_es": "Abre una incidencia si el Tablero pasa 3 horas sin un documento externo, o si la lista de dengue es de un corte de más de 7 días o trae un aviso que pide revisión. La cierra cuando se arregla.",
-     "what_en": "Opens an incident if the Tablero goes 3 hours without an external document, or if the dengue list comes from a cut over 7 days old or carries a warning that needs review. It closes it once fixed.",
+     "what_es": "Abre una incidencia si el Tablero pasa 3 horas sin un documento externo, si pasan 24 sin un cálculo de tormentas después del primero, o si la lista de dengue es de un corte de más de 7 días o trae un aviso que pide revisión. La cierra cuando se arregla.",
+     "what_en": "Opens an incident if the Tablero goes 3 hours without an external document, if 24 pass without a storm calculation after the first one, or if the dengue list comes from a cut over 7 days old or carries a warning that needs review. It closes it once fixed.",
      "tech": [
       "tablero-vigila.cjs",
       "dengue-vigila.cjs",
@@ -6468,19 +6481,37 @@
     {
      "id": "listas",
      "col": "c4",
-     "icon": "map",
+     "icon": "list",
      "group": "publication",
-     "name_es": "Listas de dengue: aún sin página",
-     "name_en": "Dengue lists: no page yet",
-     "what_es": "Cada publicación copia lista.json y resumen.json en /tablero/dengue/. Las listas se calculan, se guardan y se comprueban, pero ninguna página del sitio las muestra todavía.",
-     "what_en": "Each publication copies lista.json and resumen.json to /tablero/dengue/. The lists are computed, stored and checked, but no page of the site shows them yet.",
+     "name_es": "Listas de dengue publicadas",
+     "name_en": "Published dengue lists",
+     "what_es": "Cada publicación copia lista.json y resumen.json en /tablero/dengue/, abiertos a cualquiera. La lista es para la página; el resumen, para una línea en «Lo que viene».",
+     "what_en": "Each publication copies lista.json and resumen.json to /tablero/dengue/, open to anyone. The list is for the page; the summary, for one line in “Lo que viene”.",
      "tech": [
       "observatory.yml"
      ],
      "see": [
       "a8"
      ],
-     "evidence": ".github/workflows/observatory.yml; docs/tablero/dengue.md"
+     "evidence": ".github/workflows/observatory.yml; public/assets/js/tablero/tarjetas.js (TARJETAS); docs/tablero/dengue.md"
+    },
+    {
+     "id": "pagina",
+     "col": "c4",
+     "icon": "map",
+     "group": "site",
+     "name_es": "Dengue por distrito, sin cuenta",
+     "name_en": "Dengue by district, no account",
+     "what_es": "Dónde se esperan más casos, dónde puede empezar un brote y cuánto acierta el modelo, con mapa y tabla. Es un pronóstico propio, no un aviso oficial. En las pruebas, de cada 100 distritos marcados como posible inicio, en 14 empezó un brote.",
+     "what_en": "Where more cases are expected, where an outbreak may start and how often the model is right, with a map and a table. It is our own forecast, not an official warning. In tests, an outbreak started in 14 of every 100 districts marked as a possible start.",
+     "tech": [
+      "#/publico/dengue",
+      "dengue.js"
+     ],
+     "see": [
+      "a16"
+     ],
+     "evidence": "public/assets/js/tablero/publico/dengue.js; public/assets/js/tablero/publico/dengue-vistas.js (VISTAS); public/assets/js/tablero/publico/dengue-aciertos.js; python/enso/tablero/datos/den_modelo.json"
     }
    ],
    "edges": [
@@ -6636,6 +6667,18 @@
      "explain_en": "Both are copied or neither.",
      "when_es": "en cada publicación",
      "when_en": "at every publication"
+    },
+    {
+     "from": "listas",
+     "to": "pagina",
+     "kind": "data",
+     "label_es": "lista.json",
+     "label_en": "lista.json",
+     "explain_es": "La lee del sitio, sin pasar por la API. El mapa se pide aparte: si no llega, la tabla sale igual.",
+     "explain_en": "It reads it from the site, without going through the API. The map is requested separately: if it does not arrive, the table is shown anyway.",
+     "when_es": "al abrir la página",
+     "when_en": "when the page opens",
+     "evidence": "public/assets/js/tablero/publico/dengue.js (montar); public/assets/js/tablero/publico/dengue-geo.js"
     }
    ],
    "fails": [
@@ -6683,10 +6726,10 @@
     },
     {
      "if_es": "La sala diaria de dengue no responde o no es creíble",
-     "then_es": "No se toca la lista: queda la anterior con su fecha. Un cambio grande se acepta cuando tres cortes distintos lo repiten.",
+     "then_es": "No se toca la lista: queda la anterior con su fecha. Un cambio grande se acepta cuando tres cortes distintos lo repiten. Con más de 10 días desde el corte, o con sus cuatro semanas ya pasadas, la página dice primero que no sirve para decidir hoy.",
      "if_en": "The daily dengue page does not answer or is not credible",
-     "then_en": "The list is left alone: the previous one stays with its date. A big change is accepted once three different cuts repeat it.",
-     "evidence": "python/enso/tablero/den_archivo.py#Rechazada, #REPITEN"
+     "then_en": "The list is left alone: the previous one stays with its date. A big change is accepted once three different cuts repeat it. More than 10 days after the cut, or once its four weeks are over, the page says first that it is no use for deciding today.",
+     "evidence": "python/enso/tablero/den_archivo.py#Rechazada, #REPITEN; public/assets/js/tablero/publico/dengue-textos.js (caduca, VIEJA)"
     },
     {
      "if_es": "Se pierde la caché entre corridas",
@@ -6701,10 +6744,10 @@
    "id": "a16",
    "title_es": "Tablero: datos internos, consola y pantallas",
    "title_en": "Tablero: internal data, console and screens",
-   "subtitle_es": "La mitad interna del Tablero: cada área carga su parte en una consola con cuenta, una API propia la guarda sin pisar nada y las pantallas la ponen junto a lo que dicen las instituciones. Sin sesión nadie obtiene un dato interno.",
-   "subtitle_en": "The internal half of the Tablero: each area loads its part in a console with an account, its own API stores it without overwriting anything, and the screens put it next to what the institutions say. Without a session nobody gets any internal data.",
-   "desc_es": "Datos internos del Tablero: roles, consola de carga, API /api/tablero/* con su base D1, revisiones y choques, modo de ejemplo o real, ingesta de los robots, las pantallas, la impresión y qué se ve cuando un dato falta o es viejo.",
-   "desc_en": "The Tablero's internal data: roles, loading console, the /api/tablero/* API with its D1 database, revisions and conflicts, sample or real mode, robot ingestion, the screens, printing, and what is shown when a value is missing or old.",
+   "subtitle_es": "La mitad interna del Tablero: cada área carga su parte en una consola con cuenta, una API propia la guarda sin pisar nada y las pantallas la ponen junto a lo que dicen las instituciones. Sin sesión nadie obtiene un dato interno: lo que se lee sin cuenta son dos páginas con datos públicos, tormentas y dengue.",
+   "subtitle_en": "The internal half of the Tablero: each area loads its part in a console with an account, its own API stores it without overwriting anything, and the screens put it next to what the institutions say. Without a session nobody gets any internal data: what is read without an account is two pages with public data, storms and dengue.",
+   "desc_es": "Datos internos del Tablero: roles, consola de carga, API /api/tablero/* con su base D1, revisiones y choques, modo de ejemplo o real, ingesta de los robots, las pantallas, las dos páginas públicas, la impresión y qué se ve cuando un dato falta o es viejo.",
+   "desc_en": "The Tablero's internal data: roles, loading console, the /api/tablero/* API with its D1 database, revisions and conflicts, sample or real mode, robot ingestion, the screens, the two public pages, printing, and what is shown when a value is missing or old.",
    "margin": 54,
    "covers": [
     "tablero-api",
@@ -6721,16 +6764,16 @@
      "w": 284,
      "title_es": "Quién entra",
      "title_en": "Who gets in",
-     "sub_es": "cuentas y roles en el secreto TABLERO_USERS · robots con token",
-     "sub_en": "accounts and roles in the TABLERO_USERS secret · robots with a token"
+     "sub_es": "cuentas y roles en el secreto TABLERO_USERS · robots con token · lo público, sin cuenta",
+     "sub_en": "accounts and roles in the TABLERO_USERS secret · robots with a token · public pages, no account"
     },
     {
      "id": "c2",
      "w": 284,
      "title_es": "Consola de carga",
      "title_en": "Loading console",
-     "sub_es": "/admin/tablero.html · no guarda nada en el navegador",
-     "sub_en": "/admin/tablero.html · stores nothing in the browser"
+     "sub_es": "/admin/tablero.html · no guarda datos en el navegador",
+     "sub_en": "/admin/tablero.html · stores no data in the browser"
     },
     {
      "id": "c3",
@@ -6745,8 +6788,8 @@
      "w": 284,
      "title_es": "Pantallas",
      "title_en": "Screens",
-     "sub_es": "/tablero/ · con ingreso · módulos sin compilación",
-     "sub_en": "/tablero/ · with login · modules, no build step"
+     "sub_es": "/tablero/ · con ingreso, salvo «Datos públicos» · módulos sin compilación",
+     "sub_en": "/tablero/ · with login, except «Datos públicos» · modules, no build step"
     }
    ],
    "nodes": [
@@ -6808,6 +6851,18 @@
      ]
     },
     {
+     "id": "cualquiera",
+     "col": "c1",
+     "gap_before": 270,
+     "icon": "globe",
+     "group": "people",
+     "name_es": "Cualquier persona",
+     "name_en": "Anyone",
+     "what_es": "Sin cuenta abre «Ver los datos públicos», debajo del ingreso, y lee las páginas de tormentas y de dengue. No ve nada de lo que cargan las áreas.",
+     "what_en": "Without an account opens «Ver los datos públicos» (see the public data), below the login, and reads the storm and dengue pages. Sees nothing of what the areas load.",
+     "evidence": "public/tablero/index.html; public/assets/js/tablero/app.js (reparte)"
+    },
+    {
      "id": "carga",
      "col": "c2",
      "icon": "list",
@@ -6844,12 +6899,12 @@
      "group": "operations",
      "name_es": "Modo de ejemplo o real",
      "name_en": "Sample or real mode",
-     "what_es": "La variable TABLERO_MODO. En demo, todo código de sede empieza con DEMO-, la consola avisa y las pantallas dicen «Datos de ejemplo». Solo el valor real lo cambia, en Cloudflare y en GitHub: un registro o un documento del otro modo se rechaza.",
-     "what_en": "The TABLERO_MODO variable. In demo, every site code starts with DEMO-, the console warns and the screens say «Datos de ejemplo» (sample data). Only the value real changes it, on Cloudflare and on GitHub: a record or a document from the other mode is rejected.",
+     "what_es": "La variable TABLERO_MODO. En demo, todo código de sede empieza con DEMO-, la consola avisa y las pantallas dicen «Datos de ejemplo». Solo el valor real lo cambia, en Cloudflare y en GitHub: un registro o un documento del otro modo se rechaza. Las tormentas van siempre como reales.",
+     "what_en": "The TABLERO_MODO variable. In demo, every site code starts with DEMO-, the console warns and the screens say «Datos de ejemplo» (sample data). Only the value real changes it, on Cloudflare and on GitHub: a record or a document from the other mode is rejected. Storms always go as real.",
      "tech": [
       "TABLERO_MODO"
      ],
-     "evidence": "functions/_lib/tablero-base.js (modo, esDemo); functions/_lib/tablero-registros.js (SEDE_DEMO, modoEquivocado); functions/_lib/tablero-ingesta.js (abrir); .github/workflows/tablero.yml"
+     "evidence": "functions/_lib/tablero-base.js (modo, esDemo, demoDe); functions/_lib/tablero-registros.js (SEDE_DEMO, modoEquivocado); functions/_lib/tablero-ingesta.js (abrir); .github/workflows/tablero.yml"
     },
     {
      "id": "login",
@@ -6858,15 +6913,16 @@
      "group": "operations",
      "name_es": "Ingreso y sesión",
      "name_en": "Login and session",
-     "what_es": "POST login comprueba el hash y entrega una cookie __Host- de 12 horas; la base guarda solo el hash del token. Tras 8 fallos por usuario o 30 por conexión en 15 minutos responde 429. La auditoría anota ingresos, intentos, cambios y descargas; la IP se borra a los 30 días.",
-     "what_en": "POST login checks the hash and hands out a 12-hour __Host- cookie; the database keeps only the hash of the token. After 8 failures per user or 30 per connection in 15 minutes it answers 429. The audit log records logins, attempts, changes and downloads; the IP is deleted after 30 days.",
+     "what_es": "POST login comprueba el hash y entrega una cookie __Host- de 12 horas; la base guarda solo el hash del token. Tras 8 fallos por usuario o 30 por conexión en 15 minutos responde 429. La auditoría anota ingresos, intentos, cambios y descargas; la IP se borra a los 30 días. «Salir» borra la sesión; la consola dice que cerró solo si el servidor lo confirma.",
+     "what_en": "POST login checks the hash and hands out a 12-hour __Host- cookie; the database keeps only the hash of the token. After 8 failures per user or 30 per connection in 15 minutes it answers 429. The audit log records logins, attempts, changes and downloads; the IP is deleted after 30 days. «Salir» (log out) deletes the session; the console says it closed only if the server confirms it.",
      "tech": [
-      "sesion.js"
+      "sesion.js",
+      "salida.js"
      ],
      "see": [
       "a7"
      ],
-     "evidence": "functions/_lib/sesion.js (SESSION_HOURS, LOGIN_MAX_USER, LOGIN_MAX_IP, IP_KEEP_DAYS, purgeStmts); functions/_lib/tablero.js (COOKIE)"
+     "evidence": "functions/_lib/sesion.js (SESSION_HOURS, LOGIN_MAX_USER, LOGIN_MAX_IP, IP_KEEP_DAYS, purgeStmts); functions/_lib/tablero.js (COOKIE); public/admin/salida.js; public/admin/tablero.js (salir)"
     },
     {
      "id": "guardar",
@@ -6920,16 +6976,31 @@
      "group": "operations",
      "name_es": "Ingesta de los robots",
      "name_en": "Robot ingestion",
-     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 7 días queda uno por día: el primero desde las 07:00 o, si no hubo, el último de la madrugada.",
-     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 7 days one per day remains: the first from 07:00 on or, if there was none, the last of the early morning.",
+     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 7 días queda uno por día: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo.",
+     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 7 days one per day remains: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation.",
      "tech": [
       "Bearer",
       "sha256"
      ],
-     "evidence": "functions/_lib/tablero-ingesta.js (recibir, abrir, yaGuardado, LIMPIEZA); functions/_lib/tablero-forma.js (fallaDeForma)",
+     "evidence": "functions/_lib/tablero-ingesta.js (recibir, abrir, yaGuardado, LIMPIEZA, nombreDelToken, soloLaUltima); functions/_lib/tablero-forma.js (fallaDeForma)",
      "see": [
       "a15"
      ]
+    },
+    {
+     "id": "abierto",
+     "col": "c3",
+     "icon": "globe",
+     "group": "site",
+     "name_es": "GET tormentas y GET salud",
+     "name_en": "GET tormentas and GET salud",
+     "what_es": "Las dos rutas que responden sin cuenta. tormentas da el último cálculo, o nada si no llegó ninguno, y se guarda 60 segundos en la caché de Cloudflare. salud dice solo si el Tablero está configurado y hace cuántas horas llegó cada documento.",
+     "what_en": "The two routes that answer without an account. tormentas gives the last calculation, or nothing if none arrived, and is kept for 60 seconds in Cloudflare's cache. salud only says whether the Tablero is configured and how many hours ago each document arrived.",
+     "tech": [
+      "tablero-tormentas.js",
+      "ETag"
+     ],
+     "evidence": "functions/_lib/tablero-tormentas.js; functions/_lib/tablero.js (PUBLICAS, salud)"
     },
     {
      "id": "app",
@@ -6954,14 +7025,14 @@
      "group": "site",
      "name_es": "«Cómo amaneció»",
      "name_en": "«Cómo amaneció» (this morning)",
-     "what_es": "Afuera: diez temas con lo que dicen las instituciones. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra»: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar.",
-     "what_en": "Outside: ten topics with what the institutions say. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match): eight rules compare both sides in the browser and say what to verify.",
+     "what_es": "Afuera: diez temas con lo que dicen las instituciones. Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra»: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
+     "what_en": "Outside: ten topics with what the institutions say. Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match): eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
      "tech": [
       "modelo1.js",
       "contraste.js",
       "reglas.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo1.js (DIMENSIONES, adentro, conAyer); public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
+     "evidence": "public/assets/js/tablero/modelo1.js (DIMENSIONES, adentro, conAyer, ultimoNivel, callado); public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
     },
     {
      "id": "viene",
@@ -6970,13 +7041,13 @@
      "group": "site",
      "name_es": "«Lo que viene»",
      "name_en": "«Lo que viene» (what is coming)",
-     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas agencias atienden y qué falta reparar. También las medidas abiertas y las señales.",
-     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many branches are open and what is left to repair. Also the open measures and the signals.",
+     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas agencias atienden y qué falta reparar. También las medidas abiertas y las señales. Dos líneas resumen las páginas públicas: tormentas y dengue.",
+     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many branches are open and what is left to repair. Also the open measures and the signals. Two lines sum up the public pages: storms and dengue.",
      "tech": [
       "modelo2.js",
       "pantalla2.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/pantalla2.js",
+     "evidence": "public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/pantalla2.js; public/assets/js/tablero/tarjetas.js (TARJETAS); public/assets/js/tablero/avances.js",
      "see": [
       "a15"
      ]
@@ -7018,13 +7089,18 @@
      "group": "site",
      "name_es": "«Datos públicos»",
      "name_en": "«Datos públicos» (public data)",
-     "what_es": "Subpestañas que se abren sin cuenta, cada una en su propio módulo: si una falla, lo dice y las demás siguen. Hoy la lista está vacía y el enlace no aparece.",
-     "what_en": "Sub-tabs that open without an account, each in its own module: if one fails, it says so and the rest carry on. Today the list is empty and the link does not appear.",
+     "what_es": "Dos páginas que se abren sin cuenta; si una falla, lo dice y la otra sigue. Tormentas, experimental: probabilidad de lluvia fuerte en las próximas 6 horas; los lugares propios se quedan en el navegador. Dengue: dos listas de distritos, con mapa y cuánto aciertan. No son avisos oficiales.",
+     "what_en": "Two pages that open without an account; if one fails, it says so and the other carries on. Storms, experimental: chance of heavy rain in the next 6 hours; a person's own places stay in the browser. Dengue: two lists of districts, with a map and how often they are right. They are not official warnings.",
      "tech": [
       "publico.js",
-      "subpestanas.js"
+      "tormentas.js",
+      "dengue.js"
      ],
-     "evidence": "public/assets/js/tablero/publico.js (anfitrion, pedida); public/assets/js/tablero/subpestanas.js (SUBPESTANAS)"
+     "evidence": "public/assets/js/tablero/publico.js (anfitrion, pedida); public/assets/js/tablero/subpestanas.js (SUBPESTANAS); public/assets/js/tablero/publico/tormentas.js; public/assets/js/tablero/publico/dengue.js; public/assets/js/tablero/tormentas/lugares.js",
+     "see": [
+      "a15",
+      "a17"
+     ]
     }
    ],
    "edges": [
@@ -7127,6 +7203,15 @@
      "label_en": "current, missing and documents"
     },
     {
+     "from": "d1",
+     "to": "abierto",
+     "kind": "data",
+     "label_es": "último cálculo de tormentas",
+     "label_en": "last storm calculation",
+     "explain_es": "También la hora del último documento de cada tipo.",
+     "explain_en": "Also the time of the last document of each type."
+    },
+    {
      "from": "estado",
      "to": "app",
      "kind": "data",
@@ -7175,6 +7260,22 @@
       "left",
       "left"
      ]
+    },
+    {
+     "from": "abierto",
+     "to": "publico",
+     "kind": "data",
+     "label_es": "tormentas, sin cuenta",
+     "label_en": "storms, no account",
+     "explain_es": "La página lo pide cuando toca un cálculo nuevo. Las listas de dengue no salen de la API: son archivos del sitio.",
+     "explain_en": "The page asks for it when a new calculation is due. The dengue lists do not come from the API: they are files of the site."
+    },
+    {
+     "from": "cualquiera",
+     "to": "publico",
+     "kind": "human",
+     "label_es": "lee las dos páginas públicas",
+     "label_en": "reads the two public pages"
     }
    ],
    "fails": [
@@ -7191,10 +7292,22 @@
      "then_en": "Each external value turns «Atrasado» (late) when it passes its source's limit. After 3 hours the screen says so at the top, and the GitHub watch, scheduled every 6 hours to read GET salud, opens an incident when it sees it. With an outlook over 36 hours old it also warns, and days already past are not shown."
     },
     {
+     "if_es": "Una fuente que da nivel deja de llegar",
+     "then_es": "Si en ese tema no queda otro nivel vigente, su fila dice «Atrasado», en qué nivel estaba, dónde y a qué hora. Si queda otro, la fila muestra ese, o «Incompleto» si es «Sin peligro», y nombra el aviso que falta o la estación que estaba en naranja o rojo; el último nivel queda en el detalle. Si lo que calló estaba peor que su fila e igual o peor que lo peor confirmado, el titular lo dice primero, hasta por tres días.",
+     "if_en": "A source that gives a level stops arriving",
+     "then_en": "If no other current level remains in that topic, its row says «Atrasado» (late), which level it was at, where and when. If another remains, the row shows that one, or «Incompleto» (incomplete) if it is «Sin peligro» (no danger), and names the missing warning or the station that was at orange or red; the last level stays in the detail. If what went silent was worse than its row and equal to or worse than the worst confirmed level, the headline says it first, for up to three days."
+    },
+    {
      "if_es": "Se cae la red o vence la sesión",
      "then_es": "La pantalla dice qué falló y deja lo último con su hora; al vencer la sesión oculta lo interno. En la consola lo escrito sigue en la página; al volver a entrar con la misma cuenta hay que guardarlo de nuevo.",
      "if_en": "The network drops or the session expires",
      "then_en": "The screen says what failed and keeps the last values with their time; when the session expires it hides the internal part. In the console what was typed stays on the page; after logging in again with the same account it has to be saved again."
+    },
+    {
+     "if_es": "El servidor no confirma la salida de la consola",
+     "then_es": "La consola vacía la página, avisa que la sesión puede seguir abierta y deja un botón para cerrarla otra vez; al recargar lo pide de nuevo. Las pantallas de /tablero/ no lo avisan.",
+     "if_en": "The server does not confirm the console logout",
+     "then_en": "The console empties the page, warns that the session may still be open and leaves a button to close it again; on reload it asks once more. The /tablero/ screens give no such warning."
     },
     {
      "if_es": "Dos personas cambian el mismo registro",
@@ -7219,6 +7332,631 @@
      "then_es": "No hay API: la entrada «Tablero» no aparece en el menú.",
      "if_en": "The site is published outside Cloudflare",
      "then_en": "There is no API: the «Tablero» entry does not appear in the menu."
+    },
+    {
+     "if_es": "No hay un cálculo de tormentas vigente",
+     "then_es": "La página dice que no se sabe si hay tormentas, no dibuja ninguna proyección y envía a los avisos del SENAMHI. Pasa hasta que alguien instale el programa y pegue su clave en Cloudflare, y cada vez que esa computadora está apagada o dormida: un cálculo vence a los 90 minutos de su imagen.",
+     "if_en": "There is no current storm calculation",
+     "then_en": "The page says it is not known whether there are storms, draws no projection and points to SENAMHI's warnings. It happens until someone installs the program and pastes its key in Cloudflare, and whenever that computer is off or asleep: a calculation expires 90 minutes after its image."
+    }
+   ]
+  },
+  {
+   "id": "a17",
+   "title_es": "Tablero: tormentas, lluvia fuerte en las próximas 6 horas",
+   "title_en": "Tablero: storms, heavy rain in the next 6 hours",
+   "subtitle_es": "Cómo se calcula, distrito por distrito, la probabilidad de lluvia fuerte: 5 mm por hora o más a menos de 10 km. Corre cada 15 minutos en una Mac del propietario, no en GitHub Actions, mientras está encendida, y el resultado se lee sin cuenta. Es experimental y no es un aviso oficial: esos los emite el SENAMHI.",
+   "subtitle_en": "How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes on the owner's Mac, not on GitHub Actions, while it is on, and the result can be read without an account. It is experimental and not an official warning: SENAMHI issues those.",
+   "desc_es": "La lluvia del satélite GOES-19 y dos modelos del tiempo, el cálculo en una computadora personal, el contrato y el envío con su propio token, lo que se guarda solo ahí, la página pública con los lugares propios y qué pasa cuando el cálculo se atrasa o falta.",
+   "desc_en": "Rain from the GOES-19 satellite and two weather models, the computation on a personal computer, the contract and the delivery with its own token, what is stored only there, the public page with one's own places, and what happens when the computation is late or missing.",
+   "covers": [
+    "tablero-storms"
+   ],
+   "simple": [
+    "s-tablero"
+   ],
+   "columns": [
+    {
+     "id": "c1",
+     "w": 300,
+     "title_es": "Propietario y fuentes",
+     "title_en": "Owner and sources",
+     "sub_es": "Fuentes públicas, sin cuenta ni clave",
+     "sub_en": "Public sources, no account or key"
+    },
+    {
+     "id": "c2",
+     "w": 300,
+     "title_es": "Calcular",
+     "title_en": "Compute",
+     "sub_es": "Una Mac del propietario · Python",
+     "sub_en": "The owner's Mac · Python"
+    },
+    {
+     "id": "c3",
+     "w": 300,
+     "title_es": "Comprobar, guardar y enviar",
+     "title_en": "Check, store and send",
+     "sub_es": "La misma Mac · no hay otra copia",
+     "sub_en": "The same Mac · there is no other copy"
+    },
+    {
+     "id": "c4",
+     "w": 300,
+     "title_es": "Tablero",
+     "title_en": "Tablero",
+     "sub_es": "Cloudflare, el navegador y, al final, GitHub",
+     "sub_en": "Cloudflare, the browser and, last, GitHub"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "propietario",
+     "col": "c1",
+     "icon": "user",
+     "group": "people",
+     "name_es": "Propietario de la Mac",
+     "name_en": "Owner of the Mac",
+     "what_es": "Instala el programa con una orden y pega su clave en Cloudflare. Sin lo primero no hay cálculo; sin lo segundo nada llega al Tablero. Una versión nueva también se instala a mano.",
+     "what_en": "Installs the program with one command and pastes its key in Cloudflare. Without the first there is no computation; without the second nothing reaches the Tablero. A new version is also installed by hand.",
+     "tech": [
+      "--instalar",
+      "--clave",
+      "--estado"
+     ],
+     "evidence": "python/tools/tormentas_equipo.py#instala, #copia_clave; docs/tormentas.md"
+    },
+    {
+     "id": "goes",
+     "col": "c1",
+     "icon": "globe",
+     "group": "sources",
+     "name_es": "GOES-19 (NOAA): lluvia por satélite",
+     "name_en": "GOES-19 (NOAA): rain by satellite",
+     "what_es": "Una imagen cada 10 minutos, con puntos de unos 2 km; llega unos 11 minutos después de empezar a tomarla. Es una estimación por la temperatura de las nubes y no ve toda la lluvia fuerte.",
+     "what_en": "One image every 10 minutes, with points of about 2 km; it arrives about 11 minutes after it starts being taken. It is an estimate from cloud temperature and does not see all heavy rain.",
+     "tech": [
+      "NetCDF",
+      "h5py"
+     ],
+     "evidence": "python/enso/tormentas/goes.py#CADA, #leer; docs/tormentas.md"
+    },
+    {
+     "id": "modelos",
+     "col": "c1",
+     "icon": "chart",
+     "group": "sources",
+     "name_es": "GFS (NOAA) e IFS (ECMWF)",
+     "name_en": "GFS (NOAA) and IFS (ECMWF)",
+     "what_es": "Dos modelos del tiempo con una corrida cada 6 horas. De los dos se leen la lluvia, la inestabilidad y el agua en el aire; del GFS, también la humedad. Se piden solo esos campos: unos 5 y 3 MB por corrida.",
+     "what_en": "Two weather models with a run every 6 hours. Rain, instability and water in the air are read from both; from GFS, humidity too. Only those fields are requested: about 5 and 3 MB per run.",
+     "tech": [
+      "GRIB2",
+      "HTTP Range"
+     ],
+     "evidence": "python/enso/tormentas/gfs.py#CAMPOS, #tramo; python/enso/tormentas/ecmwf.py#CAMPOS, #tramo; python/enso/tormentas/ambiente.py#CADA"
+    },
+    {
+     "id": "radares",
+     "col": "c1",
+     "icon": "pin",
+     "group": "sources",
+     "name_es": "SENAMHI: radares de Piura, Ica y Lima",
+     "name_en": "SENAMHI: Piura, Ica and Lima radars",
+     "what_es": "Una imagen de cada radar cada 5 minutos. La lista solo trae las últimas 3 horas y el servidor corta los pedidos de GitHub.",
+     "what_en": "One image from each radar every 5 minutes. The list only covers the last 3 hours and the server cuts off requests from GitHub.",
+     "tech": [
+      "PNG"
+     ],
+     "evidence": "python/tools/radar_senamhi.py#RADARES, #LISTA; docs/tormentas.md"
+    },
+    {
+     "id": "reloj",
+     "col": "c2",
+     "icon": "clock",
+     "group": "operations",
+     "name_es": "El reloj: cada 15 minutos",
+     "name_en": "The clock: every 15 minutes",
+     "what_es": "Cada vuelta calcula, envía, cuenta un día ya terminado y borra lo viejo; si un paso falla, los otros siguen. Con la Mac dormida no corre, y al despertar hace la vuelta que se perdió.",
+     "what_en": "Each round computes, sends, tallies one finished day and deletes what is old; if one step fails, the others go on. While the Mac sleeps it does not run, and on waking it does the round it missed.",
+     "meta_es": "minutos 0, 15, 30 y 45, y al iniciar sesión",
+     "meta_en": "minutes 0, 15, 30 and 45, and at login",
+     "tech": [
+      "launchd",
+      "tormentas_equipo.py"
+     ],
+     "evidence": "python/tools/tormentas_equipo.py#CADA_S, #una_vuelta; python/enso/tormentas/vuelta.py#Vuelta.corre; python/tools/radar_senamhi.py#plist"
+    },
+    {
+     "id": "movimiento",
+     "col": "c2",
+     "icon": "wave",
+     "group": "pipeline",
+     "name_es": "Movimiento y tormentas",
+     "name_en": "Motion and storms",
+     "what_es": "Lleva la lluvia a celdas de 4,4 km y mide hacia dónde se movió en la última media hora. Cada mancha de 5 mm/h o más, de unos 100 km² como mínimo, se sigue hacia atrás; hacia adelante se dibuja solo una hora.",
+     "what_en": "Puts the rain on 4.4 km cells and measures where it moved in the last half hour. Each patch of 5 mm/h or more, of about 100 km² at least, is followed back in time; forward, only one hour is drawn.",
+     "tech": [
+      "OpenCV",
+      "movimiento.py",
+      "celulas.py"
+     ],
+     "evidence": "python/enso/tormentas/malla.py#KM; python/enso/tormentas/movimiento.py#flujo; python/enso/tormentas/celulas.py#CELDAS_MINIMAS, #tormentas; python/enso/tormentas/ciclo.py#MOVIMIENTO"
+    },
+    {
+     "id": "rasgos",
+     "col": "c2",
+     "icon": "layers",
+     "group": "pipeline",
+     "name_es": "Rasgos de cada celda",
+     "name_en": "Features of each cell",
+     "what_es": "Cuánta lluvia hay a 10, 25, 50 y 100 km de la celda y del lugar de donde viene el aire, si crece o se apaga, la hora de Lima, la región, la altura y lo que dan el GFS y el IFS para esa hora.",
+     "what_en": "How much rain there is within 10, 25, 50 and 100 km of the cell and of the place the air comes from, whether it is growing or fading, the time in Lima, the region, the height and what GFS and IFS give for that time.",
+     "tech": [
+      "rasgos.py",
+      "ambiente.py"
+     ],
+     "evidence": "python/enso/tormentas/rasgos.py#VECINDADES, #campos_de_lluvia, #ventanas; python/enso/tormentas/movimiento.py#origenes"
+    },
+    {
+     "id": "modelo",
+     "col": "c2",
+     "icon": "branch",
+     "group": "pipeline",
+     "name_es": "Probabilidad por ventana",
+     "name_en": "Chance per window",
+     "what_es": "Árboles de decisión sumados, en cuatro ventanas: tres de una hora y una de tres, que empieza 3 h 30 min después de la imagen y es la que da tiempo de actuar. Más lluvia cerca nunca baja el número. El ajuste se rehace a mano.",
+     "what_en": "Decision trees added up, in four windows: three of one hour and one of three, which starts 3 h 30 min after the image and is the one that leaves time to act. More rain nearby never lowers the number. Refitting is done by hand.",
+     "tech": [
+      "modelo.py",
+      "arboles.py"
+     ],
+     "evidence": "python/enso/tormentas/modelo.py#SENTIDO, #JUEGOS, #Modelo.probabilidad; python/enso/tormentas/arboles.py#Bosque; python/enso/tormentas/rasgos.py#VENTANAS, #CON_TIEMPO"
+    },
+    {
+     "id": "radar",
+     "col": "c2",
+     "icon": "archive",
+     "group": "channels",
+     "name_es": "Archivo de radar: otro programa",
+     "name_en": "Radar archive: another program",
+     "what_es": "Guarda esas imágenes en una computadora en el Perú: hasta 10 GB, unos 20 días. No sube nada y nada del sitio lo usa todavía. Servirá para medir si el radar mejora las primeras horas.",
+     "what_en": "Stores those images on a computer in Peru: up to 10 GB, about 20 days. It uploads nothing and nothing on the site uses it yet. It will serve to measure whether radar improves the first hours.",
+     "tech": [
+      "radar_senamhi.py",
+      "launchd"
+     ],
+     "evidence": "python/tools/radar_senamhi.py#TOPE_BYTES, #CADA_S, #una_vuelta; docs/servidor-peru.md"
+    },
+    {
+     "id": "contrato",
+     "col": "c3",
+     "icon": "shield",
+     "group": "pipeline",
+     "name_es": "Documento y su contrato",
+     "name_en": "Document and its contract",
+     "what_es": "Lleva la lluvia de ahora, la probabilidad, las tormentas, los distritos según su capital y cuánto acierta. El mapa y la lista tienen que decir lo mismo. Vence a los 90 minutos de la imagen.",
+     "what_en": "It carries the rain now, the chance, the storms, the districts according to their capital and how often it is right. The map and the list must say the same. It expires 90 minutes after the image.",
+     "tech": [
+      "tablero-tormentas/1",
+      "validar.py"
+     ],
+     "see": [
+      "a14"
+     ],
+     "evidence": "python/enso/tormentas/documento.py#documento, #distritos, #VENCE; python/enso/tormentas/vuelta.py#revisa; docs/tablero/contrato/validar.py#reglas_tormentas; docs/tablero/contrato/tormentas.schema.json"
+    },
+    {
+     "id": "envio",
+     "col": "c3",
+     "icon": "key",
+     "group": "pipeline",
+     "name_es": "Envío con su propia clave",
+     "name_en": "Delivery with its own key",
+     "what_es": "El programa inventa la clave y la guarda en el llavero de macOS: no la imprime ni la escribe en un archivo. Abre solo la entrada de las tormentas. Lo que no se pudo enviar espera a la vuelta siguiente mientras no venza.",
+     "what_en": "The program makes up the key and keeps it in the macOS keychain: it never prints it or writes it to a file. It only opens the storms entry. What could not be sent waits for the next round as long as it has not expired.",
+     "tech": [
+      "Llavero de macOS",
+      "ext_envio.py"
+     ],
+     "evidence": "python/tools/tormentas_equipo.py#asegura_clave, #lee_clave, #_envia; python/enso/tormentas/vuelta.py#Vuelta.envia; python/enso/tablero/ext_envio.py#envia"
+    },
+    {
+     "id": "carpeta",
+     "col": "c3",
+     "icon": "archive",
+     "group": "stores",
+     "name_es": "Carpeta local, sin otra copia",
+     "name_en": "Local folder, no other copy",
+     "what_es": "Pronósticos: 21 días, y uno guardado no se reemplaza. Imágenes ya leídas: 9 días. Modelos del tiempo: las tres últimas corridas de cada uno. La cuenta de los aciertos, una línea por día, para siempre.",
+     "what_en": "Forecasts: 21 days, and a stored one is never replaced. Images already read: 9 days. Weather models: the last three runs of each. The tally of hits, one line a day, forever.",
+     "tech": [
+      "NPZ",
+      "comprobacion.jsonl"
+     ],
+     "evidence": "python/enso/tormentas/archivo.py#DIAS, #guardar, #poda; python/enso/tormentas/vuelta.py#IMAGENES; python/enso/tormentas/ambiente.py#CONSERVA; python/enso/tormentas/comprueba.py#NOMBRE; docs/TRADEOFFS.md"
+    },
+    {
+     "id": "cuenta",
+     "col": "c3",
+     "icon": "check",
+     "group": "pipeline",
+     "name_es": "Cuenta diaria de aciertos",
+     "name_en": "Daily tally of hits",
+     "what_es": "Desde las 02:00 de Lima compara el día UTC que terminó con lo que después vio el mismo satélite, no con pluviómetros. Un día sin pronósticos también se anota.",
+     "what_en": "From 02:00 in Lima it compares the UTC day that ended with what the same satellite saw afterwards, not with rain gauges. A day with no forecasts is written down too.",
+     "tech": [
+      "comprueba.py",
+      "recalibra.py"
+     ],
+     "evidence": "python/enso/tormentas/comprueba.py#CIERRE, #comprobar_dia, #pendientes; python/enso/tormentas/recalibra.py#puntaje; python/enso/tormentas/ciclo.py#poner_al_dia"
+    },
+    {
+     "id": "ingesta",
+     "col": "c4",
+     "icon": "lock",
+     "group": "site",
+     "name_es": "POST ingesta/tormentas",
+     "name_en": "POST ingesta/tormentas",
+     "what_es": "Pide su propio token y el SHA-256. Rechaza lo que pasa de 1 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento.",
+     "what_en": "Requires its own token and the SHA-256. Rejects anything over 1 MB, without the right shape, marked as a sample, expiring more than two hours after it was computed, or not newer. It keeps only the latest document.",
+     "tech": [
+      "Pages Functions",
+      "D1 TABLERO_DB"
+     ],
+     "see": [
+      "a16"
+     ],
+     "evidence": "functions/_lib/tablero-ingesta.js (nombreDelToken, abrir, soloLaUltima); functions/_lib/tablero-forma.js (fallaDeHoras)"
+    },
+    {
+     "id": "api",
+     "col": "c4",
+     "icon": "download",
+     "group": "site",
+     "name_es": "GET /api/tablero/tormentas",
+     "name_en": "GET /api/tablero/tormentas",
+     "what_es": "Entrega el último documento sin pedir cuenta, o null si nunca llegó uno. Solo puede leer ese tipo: nada de lo que cargan las áreas. La respuesta se guarda un minuto en la caché de Cloudflare.",
+     "what_en": "Hands out the latest document without asking for an account, or null if none ever arrived. It can only read that type: nothing the areas load. The answer is kept for one minute in Cloudflare's cache.",
+     "tech": [
+      "ETag",
+      "Cache API"
+     ],
+     "evidence": "functions/_lib/tablero-tormentas.js; functions/_lib/tablero.js"
+    },
+    {
+     "id": "pagina",
+     "col": "c4",
+     "icon": "map",
+     "group": "site",
+     "name_es": "Página pública de tormentas",
+     "name_en": "Public storms page",
+     "what_es": "Mapa de la lluvia y de cada ventana, capitales de distrito y cuánto acierta. Al abrir marca desde 20 %: de cada 10 de esas marcas con 3 horas, no ven lluvia fuerte ahí 6 en todo el Perú y 8 en la costa. «Lo que viene», que pide cuenta, lleva una línea con el resumen.",
+     "what_en": "Map of the rain and of each window, district capitals and how often it is right. It opens marking from 20 %: of every 10 of those marks 3 hours ahead, 6 in all of Peru and 8 on the coast see no heavy rain there. “Lo que viene”, which needs an account, carries a one-line summary.",
+     "tech": [
+      "#/publico/tormentas",
+      "lectura.js"
+     ],
+     "evidence": "public/assets/js/tablero/publico/tormentas.js; public/assets/js/tablero/tormentas/aciertos.js (costo); public/assets/js/tablero/publico/tormentas-tarjeta.js; docs/tormentas.md; docs/TRADEOFFS.md"
+    },
+    {
+     "id": "lugares",
+     "col": "c4",
+     "icon": "pin",
+     "group": "site",
+     "name_es": "Mis lugares, en el navegador",
+     "name_en": "My places, in the browser",
+     "what_es": "Hasta 500 lugares, el porcentaje para marcar y el tiempo que se necesita. Nada de eso se envía. La búsqueda baja del sitio la lista del departamento, hecha con OpenStreetMap, y filtra ahí mismo. Avisa solo con la página abierta.",
+     "what_en": "Up to 500 places, the percentage for marking and the time needed. None of it is sent. The search downloads the department's list from the site, made from OpenStreetMap, and filters it right there. It alerts only while the page is open.",
+     "tech": [
+      "localStorage",
+      "CSV"
+     ],
+     "evidence": "public/assets/js/tablero/tormentas/lugares.js (MAXIMO, guarda, busca); public/assets/js/tablero/publico/tormentas.js (novedades); python/tools/lugares_osm.py"
+    },
+    {
+     "id": "vigila",
+     "col": "c4",
+     "icon": "eye",
+     "group": "operations",
+     "name_es": "Vigilancia",
+     "name_en": "Monitoring",
+     "what_es": "Abre una incidencia tras 24 horas sin un cálculo nuevo. También si falta un modelo del tiempo, si la cuenta se atrasa más de 3 días o si se acierta menos que diciendo lo habitual a esa hora. La cierra cuando se arregla.",
+     "what_en": "Opens an incident after 24 hours without a new computation. Also if a weather model is missing, if the tally is over 3 days behind or if it does worse than saying what is usual at that time. It closes it once fixed.",
+     "tech": [
+      "tablero-vigila.cjs",
+      "watchdog.yml"
+     ],
+     "see": [
+      "a10"
+     ],
+     "evidence": ".github/scripts/tablero-vigila.cjs; .github/workflows/watchdog.yml; .github/workflows/tablero.yml"
+    }
+   ],
+   "edges": [
+    {
+     "from": "propietario",
+     "to": "reloj",
+     "kind": "human",
+     "label_es": "instala el programa",
+     "label_en": "installs the program",
+     "explain_es": "Queda en su propia carpeta, con sus bibliotecas: la copia del repositorio ya no hace falta.",
+     "explain_en": "It stays in its own folder, with its libraries: the copy of the repository is no longer needed.",
+     "when_es": "una vez, y con cada versión nueva",
+     "when_en": "once, and with every new version",
+     "evidence": "python/tools/tormentas_equipo.py#copia_programa, #pone_bibliotecas"
+    },
+    {
+     "from": "reloj",
+     "to": "movimiento",
+     "kind": "trigger",
+     "label_es": "hay una imagen nueva",
+     "label_en": "there is a new image",
+     "explain_es": "Si la última imagen ya se usó, la vuelta no calcula y sigue con lo demás.",
+     "explain_en": "If the latest image was already used, the round does not compute and goes on with the rest.",
+     "evidence": "python/enso/tormentas/ciclo.py#correr"
+    },
+    {
+     "from": "goes",
+     "to": "movimiento",
+     "kind": "data",
+     "label_es": "imágenes de la última hora",
+     "label_en": "images of the last hour",
+     "explain_es": "Las ya leídas salen del disco. Hacen falta 3 de las 4 de la última media hora.",
+     "explain_en": "Those already read come from the disk. 3 of the 4 from the last half hour are needed.",
+     "evidence": "python/enso/tormentas/ciclo.py#PASADO, #MINIMO_IMAGENES, #elegir, #para_mover; python/enso/tormentas/goes.py#Memoria"
+    },
+    {
+     "from": "modelos",
+     "to": "rasgos",
+     "kind": "data",
+     "label_es": "la corrida más nueva que sirva",
+     "label_en": "the newest usable run",
+     "explain_es": "Si una no se puede leer, se prueba con la anterior: hasta 13 horas y media de edad en el GFS y 20 en el IFS.",
+     "explain_en": "If one cannot be read, the previous one is tried: up to 13 and a half hours old for GFS and 20 for IFS.",
+     "evidence": "python/enso/tormentas/ambiente.py#reciente; python/enso/tormentas/gfs.py#MAXIMO; python/enso/tormentas/ecmwf.py#MAXIMO"
+    },
+    {
+     "from": "movimiento",
+     "to": "rasgos",
+     "kind": "data",
+     "label_es": "lluvia y hacia dónde va",
+     "label_en": "rain and where it is going"
+    },
+    {
+     "from": "rasgos",
+     "to": "modelo",
+     "kind": "data",
+     "label_es": "rasgos por celda y ventana",
+     "label_en": "features per cell and window"
+    },
+    {
+     "from": "movimiento",
+     "to": "contrato",
+     "kind": "data",
+     "label_es": "tormentas y su recorrido",
+     "label_en": "storms and their path",
+     "explain_es": "Las 80 con más lluvia, como máximo.",
+     "explain_en": "The 80 with the most rain, at most.",
+     "evidence": "python/enso/tormentas/documento.py#MAXIMO_TORMENTAS"
+    },
+    {
+     "from": "modelo",
+     "to": "contrato",
+     "kind": "data",
+     "label_es": "probabilidad por ventana",
+     "label_en": "chance per window",
+     "explain_es": "Un número cada dos celdas, en el Perú y hasta 10 km fuera de su borde. Más allá no se da ninguno.",
+     "explain_en": "One number every two cells, in Peru and up to 10 km outside its border. None is given beyond that.",
+     "evidence": "python/enso/tormentas/documento.py#SALTO, #area"
+    },
+    {
+     "from": "contrato",
+     "to": "envio",
+     "kind": "data",
+     "label_es": "el documento que cumple",
+     "label_en": "the document that complies"
+    },
+    {
+     "from": "contrato",
+     "to": "carpeta",
+     "kind": "data",
+     "label_es": "el pronóstico, antes de enviarlo",
+     "label_en": "the forecast, before it is sent",
+     "explain_es": "Cambiarlo después de saber qué pasó sería hacer trampa.",
+     "explain_en": "Changing it after knowing what happened would be cheating.",
+     "evidence": "python/enso/tormentas/archivo.py#guardar; python/enso/tormentas/ciclo.py#correr"
+    },
+    {
+     "from": "propietario",
+     "to": "ingesta",
+     "kind": "human",
+     "label_es": "pega la clave en Cloudflare",
+     "label_en": "pastes the key in Cloudflare",
+     "explain_es": "--clave la copia al portapapeles sin mostrarla; va como secreto TABLERO_TORMENTAS_TOKEN y vale desde la publicación siguiente del sitio.",
+     "explain_en": "--clave copies it to the clipboard without showing it; it goes in as the TABLERO_TORMENTAS_TOKEN secret and works from the site's next publication.",
+     "when_es": "una vez",
+     "when_en": "once",
+     "evidence": "python/tools/tormentas_equipo.py#copia_clave; docs/tormentas.md",
+     "sides": [
+      "left",
+      "left"
+     ]
+    },
+    {
+     "from": "envio",
+     "to": "ingesta",
+     "kind": "data",
+     "label_es": "POST con el token y el SHA-256",
+     "label_en": "POST with the token and the SHA-256",
+     "explain_es": "Hasta tres intentos. No basta con un 200: la respuesta tiene que nombrar la hora de ese documento.",
+     "explain_en": "Up to three attempts. A 200 is not enough: the answer must name that document's time.",
+     "when_es": "con cada imagen nueva",
+     "when_en": "with every new image",
+     "evidence": "python/enso/tablero/ext_envio.py#envia, #ESPERAS_S"
+    },
+    {
+     "from": "ingesta",
+     "to": "api",
+     "kind": "data",
+     "label_es": "el último documento",
+     "label_en": "the latest document"
+    },
+    {
+     "from": "api",
+     "to": "pagina",
+     "kind": "data",
+     "label_es": "el cálculo, cuando toca uno nuevo",
+     "label_en": "the result, when a new one is due",
+     "explain_es": "La página pide unos 14 minutos después del cálculo anterior. Si no llega nada espera cada vez más, hasta 10 minutos entre pedidos.",
+     "explain_en": "The page asks about 14 minutes after the previous result. If nothing arrives it waits longer each time, up to 10 minutes between requests.",
+     "evidence": "public/assets/js/tablero/tormentas/lectura.js (espera)"
+    },
+    {
+     "from": "pagina",
+     "to": "lugares",
+     "kind": "data",
+     "label_es": "probabilidad de cada lugar",
+     "label_en": "the chance at each place",
+     "explain_es": "El mapa entero viaja en el documento y el lugar se consulta en el navegador.",
+     "explain_en": "The whole map travels in the document and each place is looked up in the browser.",
+     "evidence": "public/assets/js/tablero/tormentas/lectura.js (enPunto, decide)"
+    },
+    {
+     "from": "api",
+     "to": "vigila",
+     "kind": "control",
+     "label_es": "horas sin cálculo y último documento",
+     "label_en": "hours without a result and latest document",
+     "explain_es": "Las horas salen de /api/tablero/salud. Los otros tres avisos salen del documento, si tiene 3 horas o menos.",
+     "explain_en": "The hours come from /api/tablero/salud. The other three alerts come from the document, if it is 3 hours old or less.",
+     "when_es": "cada 6 h y tras cada envío de tablero.yml",
+     "when_en": "every 6 h and after every tablero.yml delivery",
+     "evidence": ".github/scripts/tablero-vigila.cjs"
+    },
+    {
+     "from": "carpeta",
+     "to": "cuenta",
+     "kind": "data",
+     "label_es": "pronósticos e imágenes de un día",
+     "label_en": "one day's forecasts and images",
+     "explain_es": "La cuenta vuelve a la carpeta como una línea. Las imágenes que falten se bajan otra vez de la NOAA.",
+     "explain_en": "The tally goes back to the folder as one line. Missing images are downloaded from NOAA again.",
+     "when_es": "un día por vuelta",
+     "when_en": "one day per round",
+     "evidence": "python/enso/tormentas/ciclo.py#poner_al_dia; python/enso/tormentas/comprueba.py#comprobar_dia",
+     "both": true
+    },
+    {
+     "from": "cuenta",
+     "to": "modelo",
+     "kind": "data",
+     "label_es": "corrección, si de verdad mejora",
+     "label_en": "correction, if it really improves",
+     "explain_es": "Desde 20 días con lluvia fuerte. Mira los últimos 60 días y no se usa si empeora la costa o alguna región.",
+     "explain_en": "From 20 days with heavy rain. It looks at the last 60 days and is not used if it makes the coast or any region worse.",
+     "evidence": "python/enso/tormentas/recalibra.py#MINIMO_DIAS, #DIAS, #correccion, #_si_mejora"
+    },
+    {
+     "from": "cuenta",
+     "to": "contrato",
+     "kind": "data",
+     "label_es": "resumen de los últimos 60 días",
+     "label_en": "summary of the last 60 days",
+     "explain_es": "La página dice cuántos cálculos salieron de los esperados.",
+     "explain_en": "The page says how many results came out of those expected.",
+     "evidence": "python/enso/tormentas/ciclo.py#resumen; public/assets/js/tablero/tormentas/aciertos.js (enVivo)"
+    },
+    {
+     "from": "radares",
+     "to": "radar",
+     "kind": "data",
+     "label_es": "imágenes nuevas",
+     "label_en": "new images",
+     "explain_es": "Un pedido a la vez, con pausa. Si el servidor responde que no, espera 1, 4, 16 y 24 horas.",
+     "explain_en": "One request at a time, with a pause. If the server refuses, it waits 1, 4, 16 and 24 hours.",
+     "when_es": "cada 5 minutos",
+     "when_en": "every 5 minutes",
+     "evidence": "python/tools/radar_senamhi.py#PAUSA_S, #pausa, #CADA_S"
+    }
+   ],
+   "fails": [
+    {
+     "if_es": "La Mac está apagada, dormida o sin internet",
+     "then_es": "No hay cálculo nuevo. A los 90 minutos de la última imagen la página quita la proyección, dice desde qué hora no hay datos y manda a los avisos del SENAMHI. Lo más probable es que falte de noche, que es cuando más llueve en la costa norte.",
+     "if_en": "The Mac is off, asleep or offline",
+     "then_en": "There is no new result. 90 minutes after the last image the page removes the projection, says since when there is no data and points to SENAMHI's warnings. It is most likely to be missing at night, which is when it rains most on the north coast.",
+     "evidence": "public/assets/js/tablero/tormentas/lectura.js (vigencia); docs/TRADEOFFS.md"
+    },
+    {
+     "if_es": "Pasan más de 24 horas sin un cálculo nuevo",
+     "then_es": "El vigilante, programado cada 6 horas, abre «No se calculan las tormentas» y la cierra cuando vuelve a llegar uno. Antes no avisa: de noche es normal que duerma. Si se detuvo a propósito, el aviso se cierra con la variable TORMENTAS=no.",
+     "if_en": "More than 24 hours go by without a new result",
+     "then_en": "The watchdog, scheduled every 6 hours, opens “No se calculan las tormentas” and closes it when one arrives again. It says nothing earlier: sleeping at night is normal. If it was stopped on purpose, the TORMENTAS=no variable closes the alert.",
+     "evidence": ".github/scripts/tablero-vigila.cjs"
+    },
+    {
+     "if_es": "Nadie instaló el programa todavía",
+     "then_es": "La página dice que no llega ningún cálculo y que no se sabe si hay tormentas. No se abre ninguna incidencia. Al empezar a usarlo se abre una, porque aún no se contó ningún día: se cierra sola cuando se cuenta el primero.",
+     "if_en": "Nobody has installed the program yet",
+     "then_en": "The page says that no result has arrived and that it is not known whether there are storms. No incident is opened. Once it starts running one is opened, because no day has been tallied yet: it closes by itself when the first one is.",
+     "evidence": "public/assets/js/tablero/tormentas/lectura.js (vigencia); .github/scripts/tablero-vigila.cjs"
+    },
+    {
+     "if_es": "El GOES-19 se atrasa o una imagen no se puede leer",
+     "then_es": "Se prueba tres veces en 3 minutos y, si no, en la vuelta siguiente. Una imagen dañada se salta. Sin la más nueva, o si esa tiene más de 45 minutos, no se calcula.",
+     "if_en": "GOES-19 is late or an image cannot be read",
+     "then_en": "It is tried three times in 3 minutes and, failing that, in the next round. A damaged image is skipped. Without the newest one, or if that one is over 45 minutes old, nothing is computed.",
+     "evidence": "python/enso/tormentas/vuelta.py#ESPERAS_S, #Vuelta.calcula; python/enso/tormentas/ciclo.py#EDAD_MAXIMA, #elegir; python/enso/tormentas/goes.py#bajar"
+    },
+    {
+     "if_es": "El satélite dejó un hueco en la imagen",
+     "then_es": "La cuenta se hace dos veces, con el hueco seco y con lluvia fuerte en él. Donde no coinciden, o falta más del 5 % a menos de 50 km, dice «sin dato», que no es lo mismo que sin lluvia.",
+     "if_en": "The satellite left a gap in the image",
+     "then_en": "The computation is done twice, with the gap dry and with heavy rain in it. Where they disagree, or more than 5 % is missing within 50 km, it says “no data”, which is not the same as no rain.",
+     "evidence": "python/enso/tormentas/ciclo.py#calcular; python/enso/tormentas/documento.py#donde_coinciden; python/enso/tormentas/rasgos.py#FALTA_EN_ALGUNA, #de_mas"
+    },
+    {
+     "if_es": "Falta el GFS, el IFS o los dos",
+     "then_es": "El cálculo sigue con un ajuste hecho para cada caso, también sin ninguno. La página avisa que a 3 horas o más acierta menos y se abre una incidencia.",
+     "if_en": "GFS, IFS or both are missing",
+     "then_en": "The computation goes on with a fit made for each case, also with neither. The page warns that it is less often right 3 hours or more ahead, and an incident is opened.",
+     "evidence": "python/enso/tormentas/modelo.py#JUEGOS; python/enso/tormentas/ambiente.py#recientes; public/assets/js/tablero/tormentas/lectura.js (faltantes); .github/scripts/tablero-vigila.cjs"
+    },
+    {
+     "if_es": "Una fuente cambia de formato",
+     "then_es": "Antes de usar cada archivo se revisan su hora, su grilla y que sus valores sean posibles; en el GOES-19 y el IFS, también la unidad. Si cambió el GOES-19 no se publica nada; si cambió un modelo del tiempo, se usa su corrida anterior mientras sirva y después se calcula sin él.",
+     "if_en": "A source changes format",
+     "then_en": "Before each file is used, its time, its grid and whether its values are possible are checked; for GOES-19 and IFS, the unit too. If GOES-19 changed nothing is published; if a weather model changed, its previous run is used while it is still usable and then the computation goes on without it.",
+     "evidence": "python/enso/tormentas/goes.py#leer; python/enso/tormentas/gfs.py#leer; python/enso/tormentas/ecmwf.py#leer; python/enso/tormentas/ambiente.py#reciente"
+    },
+    {
+     "if_es": "El documento no cumple el contrato",
+     "then_es": "No se guarda ni se envía, y la vuelta siguiente lo intenta otra vez. La página sigue con el anterior hasta que vence.",
+     "if_en": "The document breaks the contract",
+     "then_en": "It is neither stored nor sent, and the next round tries again. The page keeps the previous one until it expires.",
+     "evidence": "python/enso/tormentas/vuelta.py#revisa; python/enso/tormentas/ciclo.py#correr"
+    },
+    {
+     "if_es": "El Tablero no responde, o la clave falta o no es la misma",
+     "then_es": "El documento espera a la vuelta siguiente, hasta que vence o sale uno nuevo. En esa Mac, tormentas_equipo.py --estado dice qué falló.",
+     "if_en": "The Tablero does not answer, or the key is missing or not the same",
+     "then_en": "The document waits for the next round, until it expires or a new one comes out. On that Mac, tormentas_equipo.py --estado says what failed.",
+     "evidence": "python/enso/tormentas/vuelta.py#Vuelta.envia; python/tools/tormentas_equipo.py#informe; functions/_lib/tablero-ingesta.js (recibir)"
+    },
+    {
+     "if_es": "Faltan imágenes para contar un día",
+     "then_es": "Se intenta cada 3 horas sin detener a los días que siguen. Al sexto día se cuenta con las que haya. Con más de 3 días de atraso se abre una incidencia.",
+     "if_en": "Images are missing to tally a day",
+     "then_en": "It tries every 3 hours without holding up the days after it. On the sixth day it is tallied with whatever images there are. When more than 3 days behind, an incident is opened.",
+     "evidence": "python/enso/tormentas/vuelta.py#CUENTA_CADA; python/enso/tormentas/comprueba.py#ESPERA, #PLAZO; .github/scripts/tablero-vigila.cjs"
+    },
+    {
+     "if_es": "Se pierde el disco de la Mac",
+     "then_es": "Se pierde la cuenta entera de los aciertos y la corrección empieza de cero. Con el disco sano tampoco hay forma de que alguien de afuera revise un pronóstico viejo.",
+     "if_en": "The Mac's disk is lost",
+     "then_en": "The whole tally is lost and the correction starts from zero. Even with a healthy disk, nobody outside can check an old forecast.",
+     "evidence": "docs/TRADEOFFS.md; docs/tormentas.md"
     }
    ]
   }
