@@ -1230,7 +1230,7 @@ def test_news_detail_views_show_alerts_by_basin_and_district_with_their_history(
         expect(pg.locator(".amap.amap-vdistritos")).to_be_visible()
         pg.locator(".amap .amap-views [data-vista='resumen']").click()
         expect(pg.locator(".amap .amap-svg path.dep")).to_have_count(25)
-        expect(pg).not_to_have_url(re.compile(r"vista="))
+        expect(pg).to_have_url(re.compile(r"vista=resumen"))
         assert not errors, errors
     finally:
         ctx.close()
@@ -1253,6 +1253,413 @@ def test_a_shared_link_shows_its_view_without_changing_the_chosen_one(site, brow
         pg.goto(f"{base}#/noticias")
         expect(pg.locator(".amap .amap-views [data-vista='resumen']")).to_have_attribute("aria-pressed", "true")
         assert not errors, errors
+    finally:
+        ctx.close()
+
+
+# --- Los datos de un detalle no llegan, y el enlace dice siempre la vista ---
+
+class _Red:
+    """Una red que corta los archivos de ``corta`` mientras estén ahí; ``pedidos`` es lo que se pidió de ellos."""
+
+    def __init__(self, pg, *archivos):
+        self.corta, self.pedidos = set(archivos), []
+        pg.route(re.compile("|".join(re.escape(a) for a in archivos)), self._maneja)
+
+    def _maneja(self, r):
+        self.pedidos.append(r.request.url.rsplit("/", 1)[-1].split("?")[0])
+        (r.abort if any(a in r.request.url for a in self.corta) else r.continue_)()
+
+
+#: Pestaña -> (clave de la vista propia, el dibujo de un detalle)
+CON_VISTAS = {"noticias": ("enso-vista-noticias", ".amap-mapbox > svg.amap-det"), "memoria": ("enso-vista-memoria", ".hz-mapbox > svg.hz-det")}
+
+
+def _sin_avisos(root) -> bool:
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    return not any(g["items"] for g in feed["groups"] if g["id"] == "alertas")
+
+
+@pytest.mark.parametrize("ruta,vista,archivo", [
+    ("noticias", "cuencas", "historico/mapa.json"), ("noticias", "cuencas", "assets/cuencas-mapa.json"), ("noticias", "distritos", "historico/historia.json"),
+    ("memoria", "cuencas", "historico/finos.json"), ("memoria", "puntos", "capas/rios-mapa.json"), ("memoria", "cuencas", "assets/cuencas-mapa.json")])
+def test_a_detail_whose_data_does_not_arrive_says_so_and_a_retry_loads_it(site, browser, ruta, vista, archivo):
+    """Si faltaba un solo archivo de un detalle, la página pasaba a «Resumen» sin decir nada; en la Memoria borraba la
+    vista del enlace, y en Noticias el segundo intento quedaba en «Cargando…» para siempre. Todo con el teclado."""
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    clave, dibujo = CON_VISTAS[ruta]
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    red = _Red(pg, archivo)
+    try:
+        pg.goto(f"{base}#/{ruta}")
+        boton = pg.locator(f"[data-vista='{vista}']")
+        boton.focus()
+        pg.keyboard.press("Enter")
+        aviso, otra = pg.get_by_role("alert"), pg.get_by_role("button", name="Reintentar")
+        expect(aviso).to_contain_text("No llegaron los datos de esta vista")
+        expect(aviso).to_contain_text("Revise su conexión y pulse «Reintentar»")
+        expect(boton).to_have_attribute("aria-pressed", "true")
+        expect(boton).to_be_focused()
+        expect(pg).to_have_url(re.compile(f"vista={vista}"))
+
+        otra.focus()
+        pg.keyboard.press("Enter")
+        expect(aviso).to_contain_text("El último intento tampoco funcionó")
+        expect(otra).to_be_focused()
+
+        antes = len(red.pedidos)
+        red.corta.clear()
+        pg.keyboard.press("Enter")
+        expect(pg.locator(dibujo)).to_be_visible()
+        expect(otra).to_have_count(0)
+        expect(aviso).to_have_count(0)
+        expect(boton).to_be_focused()
+        assert len(red.pedidos) == antes + 1, "«Reintentar» no volvió a pedir el archivo"
+        expect(pg).to_have_url(re.compile(f"vista={vista}"))
+        assert _view(pg, clave)["v"] == vista
+        assert not errors, errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("ruta", ["noticias", "memoria"])
+def test_while_it_retries_it_says_so_and_a_second_press_does_not_ask_again(site, browser, ruta):
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    pedidos = []
+
+    def la_primera_no_y_la_segunda_queda_abierta(r):
+        pedidos.append(r)
+        if len(pedidos) == 1:
+            r.abort()
+
+    pg.route(re.compile(r"assets/cuencas-mapa\.json"), la_primera_no_y_la_segunda_queda_abierta)
+    try:
+        pg.goto(f"{base}#/{ruta}?vista=cuencas")
+        otra, aviso = pg.get_by_role("button", name="Reintentar"), pg.get_by_role("alert")
+        otra.focus()
+        pg.keyboard.press("Enter")
+        expect(aviso).to_have_text("Intentando de nuevo…")
+        expect(otra).to_be_focused()
+        pg.keyboard.press("Enter")
+        pg.wait_for_timeout(500)
+        assert len(pedidos) == 2
+        pedidos[1].abort()
+        expect(aviso).to_contain_text("El último intento tampoco funcionó")
+        expect(otra).to_be_focused()
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("ruta", ["noticias", "memoria"])
+def test_a_shared_detail_that_fails_keeps_the_link_and_the_readers_own_view(site, browser, ruta):
+    """Un enlace a un detalle que no carga: el enlace sigue diciendo esa vista, la preferencia de quien lo abre no cambia, un
+    redibujo no repite la alerta ni pide otra vez, «Resumen» sigue sirviendo y volver a elegir el detalle lo carga."""
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    clave, dibujo = CON_VISTAS[ruta]
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    red = _Red(pg, "assets/cuencas-mapa.json")
+    try:
+        pg.goto(f"{base}#/{ruta}?vista=cuencas")
+        alerta, otra = pg.get_by_role("alert"), pg.get_by_role("button", name="Reintentar")
+        expect(alerta).to_contain_text("No llegaron los datos")
+        expect(pg).to_have_url(re.compile("vista=cuencas"))
+        propia = _view(pg, clave)
+        assert (propia["v"], propia["chosen"]) == ("resumen", False)
+        assert pg.evaluate("document.activeElement === document.body"), "nadie había enfocado el mapa: el foco no se mueve"
+
+        antes = len(red.pedidos)
+        if ruta == "noticias":
+            pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
+            expect(pg).to_have_url(re.compile("nivel=3"))
+        else:
+            pg.locator("#hz-filters [name='peligro']").select_option("agua")
+            expect(pg).to_have_url(re.compile("peligro=agua"))
+        expect(otra).to_have_count(1)
+        expect(alerta).to_have_count(0)
+        expect(pg).to_have_url(re.compile("vista=cuencas"))
+        assert len(red.pedidos) == antes
+
+        pg.locator("[data-vista='resumen']").click()
+        expect(otra).to_have_count(0)
+        expect(pg.locator(".amap-mapbox svg.amap-svg path.dep, .hz-mapbox > svg.hz-svg:not(.hz-det) path").first).to_be_visible()
+        red.corta.clear()
+        pg.locator("[data-vista='cuencas']").click()
+        expect(pg.locator(dibujo)).to_be_visible()
+    finally:
+        ctx.close()
+
+
+def test_the_poverty_view_still_draws_and_says_that_the_blocks_are_missing(site, browser):
+    """«Daños y pobreza» solo usa el archivo de las manzanas: sin él se dibujaba igual y no lo decía, y sin los de los ríos,
+    que no usa, no se dibujaba."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    red = _Red(pg, "capas/manzanas-riesgo.json", "historico/finos.json", "capas/rios-mapa.json")
+    try:
+        pg.goto(f"{base}#/memoria?vista=riesgo")
+        expect(pg.get_by_role("alert")).to_contain_text("No llegaron las manzanas en riesgo del CENEPRED")
+        expect(pg.locator("[data-celda]")).to_have_count(9)
+        expect(pg.locator(".hz-mapbox .hz-mz")).to_have_count(0)
+        red.corta.discard("capas/manzanas-riesgo.json")
+        pg.get_by_role("button", name="Reintentar").click()
+        expect(pg.locator(".hz-mapbox .hz-mz")).to_have_count(1)
+        expect(pg.get_by_role("button", name="Reintentar")).to_have_count(0)
+        assert set(red.pedidos) == {"manzanas-riesgo.json"}
+    finally:
+        ctx.close()
+
+
+def test_a_late_failure_of_one_detail_is_not_blamed_on_the_one_in_view(site, browser):
+    """Mientras «Cuencas» carga, la persona pasa a «Daños y pobreza»: que falle lo de «Cuencas» no la devuelve a «Resumen»,
+    no le dice que falta algo en la que mira y no le quita el foco."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"historico/finos\.json"), lambda r: abiertas.append(r))
+    try:
+        pg.goto(f"{base}#/memoria")
+        with pg.expect_request(re.compile(r"finos\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        riesgo = pg.locator("[data-vista='riesgo']")
+        riesgo.click()
+        for r in abiertas:
+            r.abort()
+        expect(pg.locator(".hz-mapbox .hz-mz")).to_have_count(1)
+        expect(pg.get_by_role("button", name="Reintentar")).to_have_count(0)
+        expect(riesgo).to_have_attribute("aria-pressed", "true")
+        expect(riesgo).to_be_focused()
+        expect(pg).to_have_url(re.compile("vista=riesgo"))
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("ruta,vista,archivo", [("noticias", "cuencas", "assets/cuencas-mapa.json"), ("noticias", "distritos", "historico/mapa.json"),
+                                                ("memoria", "cuencas", "assets/cuencas-mapa.json"), ("memoria", "riesgo", "capas/manzanas-riesgo.json")])
+def test_a_file_that_arrives_with_another_shape_is_said_and_not_waited_for(site, browser, ruta, vista, archivo):
+    """Un JSON válido sin lo que la vista dibuja (una publicación a medias, un proxy) dejaba «Cargando…» para siempre."""
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.route(re.compile(re.escape(archivo)), lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+    try:
+        pg.goto(f"{base}#/{ruta}?vista={vista}")
+        expect(pg.get_by_role("alert")).to_contain_text("No llegaron l")
+        expect(pg.get_by_role("button", name="Reintentar")).to_be_visible()
+        assert not errors, errors
+    finally:
+        ctx.close()
+
+
+def test_the_summary_of_noticias_says_that_the_districts_did_not_arrive(site, browser):
+    """Sin ``mapa.json``, el departamento elegido salía sin los distritos del aviso y no lo decía; y reintentar en un detalle
+    no lo completaba. Con el aviso N° 522 del SENAMHI y sus zonas."""
+    base, root = site
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    aviso = json.loads((Path(__file__).parent / "fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json").read_text(encoding="utf-8"))
+    feed["groups"] = [{"id": "alertas", "label": "Avisos", "items": [aviso], "sources": [{"ok": True}]}, *[g for g in feed["groups"] if g["id"] != "alertas"]]
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    pg.clock.set_fixed_time("2026-12-21T01:50:00Z")
+    pg.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed)))
+    red = _Red(pg, "historico/mapa.json")
+    try:
+        pg.goto(f"{base}#/noticias")
+        distritos, otra = pg.locator(".amap-mapbox path.amap-area"), pg.get_by_role("button", name="Reintentar")
+        piura, aviso = pg.locator(".amap-mapbox path.dep[data-dep='20']"), pg.locator(".amap .notice-warn")
+        expect(piura).to_be_visible()
+        expect(aviso).to_have_count(0)  # el país entero no pinta distritos: no le falta nada
+        piura.click()
+        expect(aviso).to_contain_text("No llegó el contorno de los distritos")
+        expect(distritos).to_have_count(0)
+        otra.click()
+        expect(aviso).to_contain_text("El último intento tampoco funcionó")
+        # Los trae el detalle: «Resumen» también queda completo.
+        red.corta.clear()
+        pg.locator("[data-vista='cuencas']").click()
+        expect(pg.locator(CON_VISTAS["noticias"][1])).to_be_visible()
+        pg.locator("[data-vista='resumen']").click()
+        expect(distritos.first).to_be_visible()
+        expect(otra).to_have_count(0)
+    finally:
+        ctx.close()
+
+
+def test_in_the_memoria_a_late_answer_does_not_take_what_the_person_is_doing(site, browser):
+    """Al llegar (o fallar) los datos de «Cuencas», el foco saltaba al botón de la vista y se borraba lo escrito en el buscador."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    abiertas = []
+    pg.route(re.compile(r"assets/cuencas-mapa\.json"), abiertas.append)
+    try:
+        pg.goto(f"{base}#/memoria")
+        with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        q = pg.locator("#hz-q")
+        q.press_sequentially("Pai")
+        abiertas.pop().abort()
+        expect(pg.get_by_role("alert")).to_contain_text("No llegaron los datos")
+        expect(q).to_be_focused()
+        q.press_sequentially("ta")
+        expect(q).to_have_value("Paita")
+        # Elegir otra vez la vista que falló también la pide; y si llega con el foco en un filtro, ahí se queda.
+        with pg.expect_request(re.compile(r"cuencas-mapa\.json")):
+            pg.locator("[data-vista='cuencas']").click()
+        pg.locator("#hz-filters [name='peligro']").focus()
+        abiertas.pop().continue_()
+        expect(pg.locator(CON_VISTAS["memoria"][1])).to_be_visible()
+        expect(pg.locator("#hz-filters [name='peligro']")).to_be_focused()
+    finally:
+        ctx.close()
+
+
+def test_the_poverty_view_neither_waits_for_the_rivers_nor_disappears_while_it_retries(site, browser):
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    manzanas = []
+    pg.route(re.compile(r"historico/finos\.json"), lambda r: None)  # los ríos nunca llegan
+    pg.route(re.compile(r"capas/manzanas-riesgo\.json"), manzanas.append)
+    try:
+        pg.goto(f"{base}#/memoria?vista=cuencas")
+        with pg.expect_request(re.compile(r"manzanas-riesgo\.json")):
+            pg.locator("[data-vista='riesgo']").click()
+        manzanas.pop().abort()
+        celdas, aviso = pg.locator("[data-celda]"), pg.locator(".hz-mapbox .notice-warn")
+        expect(aviso).to_contain_text("No llegaron las manzanas")
+        expect(celdas).to_have_count(9)
+        with pg.expect_request(re.compile(r"manzanas-riesgo\.json")):
+            pg.get_by_role("button", name="Reintentar").click()
+        pg.locator("#hz-filters [name='peligro']").select_option("agua")
+        expect(pg).to_have_url(re.compile("peligro=agua"))
+        expect(aviso).to_contain_text("Intentando de nuevo…")
+        expect(celdas).to_have_count(9)
+        manzanas.pop().continue_()
+        expect(pg.locator(".hz-mapbox .hz-mz")).to_have_count(1)
+        expect(aviso).to_have_count(0)
+    finally:
+        ctx.close()
+
+
+def _lector(browser, vista):
+    """Un navegador de otra persona: con su vista ya elegida en los dos mapas o, sin ``vista``, que llega por primera vez (el
+    sorteo de ab.js queda fijo en una vista que no es «Resumen»)."""
+    crudo = browser if vista else browser._b
+    ctx = crudo.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    if vista:
+        guarda = " ".join(f"localStorage.setItem('{k}', JSON.stringify({{v: '{vista}', chosen: true, at: '2000-01-01'}}));" for k, _ in CON_VISTAS.values())
+        ctx.add_init_script(f"if (!sessionStorage.getItem('lector')) {{ sessionStorage.setItem('lector', 1); {guarda} }}")
+    else:
+        ctx.add_init_script("Math.random = () => 0.5;")
+    return ctx, ctx.new_page()
+
+
+def _puesta(pg, vista):
+    expect(pg.locator(f"[data-vista='{vista}']")).to_have_attribute("aria-pressed", "true", timeout=15000)
+
+
+@pytest.mark.parametrize("ruta", ["memoria", "noticias"])
+@pytest.mark.parametrize("envia,recibe", [("resumen", "cuencas"), ("cuencas", "resumen"), ("resumen", None)])
+def test_a_copied_link_opens_the_same_view_in_another_browser(site, browser, ruta, envia, recibe):
+    """Quien copia la dirección comparte lo que ve. Con «Resumen» a la vista el enlace no lo decía, y quien lo abría veía su
+    propia vista; en Noticias tampoco decía el detalle propio. La preferencia de quien lo recibe no cambia."""
+    base, root = site
+    if ruta == "noticias" and _sin_avisos(root):
+        pytest.skip("la publicación no trae avisos")
+    clave = CON_VISTAS[ruta][0]
+    una, pg = _lector(browser, envia)
+    otra, su = _lector(browser, recibe)
+    try:
+        pg.goto(f"{base}#/{ruta}")  # como desde el menú
+        _puesta(pg, envia)
+        copiado = pg.evaluate("location.href")
+        su.goto(copiado)
+        _puesta(su, envia)
+        propia = _view(su, clave)
+        assert propia["v"] != envia and propia["chosen"] is bool(recibe)
+        su.goto(f"{base}#/{ruta}")
+        _puesta(su, propia["v"])
+        assert _view(su, clave)["v"] == propia["v"]
+    finally:
+        una.close()
+        otra.close()
+
+
+def test_stating_the_view_keeps_the_rest_of_the_address_and_the_history(site, browser):
+    """La vista se anota sin sumar un paso a «Atrás», sin tocar los demás filtros y sin que Noticias deje de anotar los suyos
+    (la dirección tiene un solo dueño, E26)."""
+    base, root = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
+    pg = ctx.new_page()
+    try:
+        go(pg, base, "costero")
+        pasos = pg.evaluate("history.length")
+        pg.evaluate("location.hash = '#/memoria'")
+        expect(pg).to_have_url(re.compile(r"#/memoria\?vista=resumen$"), timeout=15000)
+        assert pg.evaluate("history.length") == pasos + 1
+        pg.go_back()
+        expect(pg).to_have_url(re.compile("#/costero$"))
+        if _sin_avisos(root):
+            pytest.skip("la publicación no trae avisos")
+        pg.evaluate("location.hash = '#/noticias?tab=mundo'")
+        expect(pg).to_have_url(re.compile(r"#/noticias\?tab=mundo&vista=resumen$"), timeout=15000)
+        expect(pg.locator("[data-tab='mundo']")).to_have_attribute("aria-selected", "true")
+        pg.locator("[data-tab='peru']").click()
+        expect(pg).to_have_url(re.compile(r"tab=peru&vista=resumen$"))
+        # Una vista que no existe: se ve la propia, y el enlace dice esa.
+        pg.goto(f"{base}#/noticias?vista=otra")
+        _puesta(pg, "resumen")
+        expect(pg).to_have_url(re.compile("vista=resumen$"))
+        # Tocar en el menú la pestaña en la que ya se está no suma pasos; con un filtro puesto, «Atrás» lo devuelve.
+        pasos, menu = pg.evaluate("history.length"), pg.locator("#nav a[data-route='noticias']")
+        for _ in range(3):
+            menu.click()
+            _puesta(pg, "resumen")
+            expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
+        assert pg.evaluate("history.length") == pasos
+        pg.locator(".amap-filters [data-f='nivel'][data-v='3']").click()
+        expect(pg).to_have_url(re.compile("nivel=3"))
+        menu.click()
+        expect(pg).to_have_url(re.compile(r"#/noticias\?vista=resumen$"))
+        pg.go_back()
+        expect(pg).to_have_url(re.compile("nivel=3"))
+    finally:
+        ctx.close()
+
+
+def test_a_link_without_the_view_still_means_what_it_meant(site, browser):
+    """Los enlaces de antes y los que arma el sitio: en la Memoria, con filtros y sin vista abren «Resumen» (son de antes de las
+    vistas); en Noticias abren la vista de quien los sigue. La dirección pasa a decir cuál fue."""
+    base, root = site
+    ctx, pg = _lector(browser, "cuencas")
+    try:
+        pg.goto(f"{base}#/memoria?area=20")
+        _puesta(pg, "resumen")
+        expect(pg).to_have_url(re.compile(r"area=20&vista=resumen$"))
+        assert _view(pg, "enso-vista-memoria")["v"] == "cuencas"
+        if _sin_avisos(root):
+            pytest.skip("la publicación no trae avisos")
+        pg.goto(f"{base}#/noticias?nivel=3")
+        _puesta(pg, "cuencas")
+        expect(pg).to_have_url(re.compile(r"nivel=3&vista=cuencas$"))
     finally:
         ctx.close()
 

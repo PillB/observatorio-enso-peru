@@ -9,6 +9,7 @@
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
 import { corta, joinEs } from './lib/lista.js';
+import { pedidos } from './lib/reintento.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
@@ -71,10 +72,17 @@ function coords() {
 
 /** Unidades hidrográficas de la ANA con su trazo y la cuenca de cada distrito (python -m tools.build_cuencas_mapa). */
 let BASINS = null;
-function basins() {
-  if (!BASINS) BASINS = getJSON('assets/cuencas-mapa.json').catch(() => ({ units: {}, districts: {} }));
+function basinMap() {
+  if (!BASINS) {
+    BASINS = getJSON('assets/cuencas-mapa.json').then((b) => {
+      if (!b.units || !b.districts) throw new Error('cuencas-mapa.json: llegó con otra forma');
+      return b;
+    }).catch((e) => { BASINS = null; throw e; });
+  }
   return BASINS;
 }
+/** Para las fichas, que sin ese archivo salen sin el nombre de la cuenca. */
+const basins = () => basinMap().catch(() => ({ units: {}, districts: {} }));
 
 // ---------------------------------------------------------------------------
 // Estado (en la dirección: #/memoria?nivel=distrito&evento=grandes&area=200104)
@@ -152,9 +160,10 @@ export function readState() {
 /** Dueño de la dirección de la Memoria pintada (se renueva en cada pintado, ``after``). */
 let OWNER = null;
 
+/** La vista va siempre, también «Resumen»: sin ella, quien recibe el enlace ve la suya. */
 function writeState(s) {
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(s)) if (v && v !== DEFAULTS[k]) q.set(k, v);
+  for (const [k, v] of Object.entries(s)) if (v && (k === 'vista' || v !== DEFAULTS[k])) q.set(k, v);
   OWNER?.replace(q); // nunca sobre una dirección que no escribió esta Memoria (E26)
 }
 
@@ -450,10 +459,28 @@ export const memoriaView = {
   },
 };
 
-/** Lo que necesita la vista de detalle (historico-detalle.js), cuando ya llegó. */
-let DETAIL_DATA = null;
-function detailData() {
-  return Promise.all([DT.fine(), DT.rivers(), DT.blocks(), basins()]).then(([X, R, K, B]) => (DETAIL_DATA = { X, R, K, B }));
+/** Las manzanas del CENEPRED. Si el archivo no llega, ``DT.blocks`` da una lista vacía: aquí es una falla, para decirla. */
+const blocks = () => DT.blocks().then((K) => { if (!K.levels.length) throw new Error('manzanas-riesgo.json: no llegó'); return K; });
+/** Lo que usa cada vista de detalle (historico-detalle.js): una vista no falla por un archivo que no usa. */
+const USES = { cuencas: ['X', 'R', 'B'], puntos: ['X', 'R', 'B'], riesgo: ['K'] };
+const SOURCES = { X: DT.fine, R: DT.rivers, B: basinMap, K: blocks };
+/** Lo que ya llegó. Queda aunque otro archivo falle: al reintentar se pide solo lo que falta. */
+const DETAIL_DATA = {};
+const lacks = (vista) => (USES[vista] || []).some((k) => !DETAIL_DATA[k]);
+const detailData = (vista) => Promise.all(USES[vista].map(async (k) => { DETAIL_DATA[k] ??= await SOURCES[k](); }));
+const MISSING = (vista) => (vista === 'riesgo' ? 'No llegaron las manzanas en riesgo del CENEPRED y este mapa no las muestra.' : 'No llegaron los datos de esta vista.');
+
+/**
+ * Llegó (o no) lo que faltaba, y se redibuja sin que la persona haya tocado nada: el foco vuelve al mismo control, con lo que
+ * llevaba escrito; si ese control ya no está, a su vista. Fuera del mapa, el foco no se toca.
+ */
+function keepingFocus(root, vista, redraw) {
+  const at = root.contains(document.activeElement) ? document.activeElement : null;
+  redraw();
+  if (!at) return;
+  const same = $(at.id ? `#${at.id}` : at.name ? `#hz-filters [name="${at.name}"]` : `[data-vista="${vista}"]`, root);
+  if (same?.matches('input')) same.value = at.value;
+  (same || $(`[data-vista="${vista}"]`, root)).focus({ preventScroll: true });
 }
 /** La sesión del experimento de la vista (ab.js «memoria»): cuenta qué vista abre la gente y cuál usa. */
 let SESSION = null;
@@ -480,21 +507,19 @@ async function mount(root, D, here) {
   if (!q.has('vista')) s.vista = [...q.keys()].length ? 'resumen' : session.own;
   session.show(s.vista);
   const set = (partial, sel) => { s = { ...s, ...partial }; draw(sel); };
-  let detailPending = false;
-  const draw = (focusSel) => {
+  // Lo de cada detalle. La vista elegida no cambia porque sus datos no lleguen, y si la persona ya pasó a otra, lo de la
+  // anterior no la redibuja.
+  const P = pedidos(Object.fromEntries(Object.keys(USES).map((v) => [v, () => detailData(v)])),
+    (v) => { if (v === s.vista) keepingFocus(root, v, () => draw('', true)); });
+  const missing = (nuevo) => {
+    if (!lacks(s.vista)) return '';
+    P.falta(s.vista);
+    return P.aviso(s.vista, MISSING(s.vista), nuevo);
+  };
+  const draw = (focusSel, nuevo) => {
     if (!here()) return; // un redibujo tardío (datos de detalle) con otra vista en pantalla (E25, E26)
     writeState(s);
-    if (s.vista !== 'resumen' && !DETAIL_DATA && !detailPending) {
-      // Un solo redibujo cuando llegan los datos, aunque la persona cambie filtros mientras tanto.
-      detailPending = true;
-      detailData().finally(() => { detailPending = false; }).then(() => { if (root.isConnected) draw(focusSel); }).catch((e) => {
-        console.error(e);
-        session.show('resumen');
-        s = { ...s, vista: 'resumen' };
-        if (root.isConnected) draw(focusSel);
-      });
-    }
-    root.innerHTML = String(page(D, s));
+    root.innerHTML = String(page(D, s, missing(nuevo)));
     wire(root, D, s, set);
     if (focusSel) $(focusSel, root)?.focus({ preventScroll: true });
     if (s.area && $('#hz-list', root)) { fillDetail(root, D, s); fillContext(root, D, s); fillPrevArea(root, D, s); }
@@ -512,6 +537,7 @@ async function mount(root, D, here) {
       const vista = v.dataset.vista;
       if (vista === s.vista) return;
       session.choose(vista);
+      P.elegida(vista);
       // Lo elegido pasa a la vista que también lo muestra (un río, de cuencas a ríos y lugares); si no, se suelta.
       set({ vista, celda: '', foco: vista === 'cuencas' || vista === 'puntos' ? s.foco : '', cuenca: vista === 'cuencas' ? s.cuenca : '' }, `[data-vista="${vista}"]`);
       return;
@@ -539,6 +565,11 @@ async function mount(root, D, here) {
     set({ area, nivel, ...(area ? { cuenca: '', foco: '' } : {}) }, '#hz-side');
     if (area) toMap();
   });
+  root.addEventListener('click', (e) => {
+    // Elegir otra vez la vista cuyos datos no llegaron también los pide.
+    const b = e.target.closest(`#reintentar, [data-vista="${s.vista}"]`) && $('#reintentar', root);
+    if (b) P.reintenta(s.vista, b);
+  });
   draw();
 }
 
@@ -553,33 +584,39 @@ const viewButton = (s, [k, t]) => html`<button type="button" data-vista="${k}" a
 /** Lo que historico-detalle.js necesita de esta vista. */
 const HELPERS = { timeline, areaName, shortName, dl, when, scaleFor, statsFor, viewBoxFor, selRing, areaShape };
 
-function detailView(D, s, recs, years) {
-  if (!DETAIL_DATA) return null;
+/** ``aviso``: sus datos no llegaron. «Daños y pobreza» se dibuja igual, sin las manzanas. */
+function detailView(D, s, recs, years, aviso) {
+  if (lacks(s.vista) && !(aviso && s.vista === 'riesgo')) return null;
   const ctx = { D, s, recs, years, H: HELPERS, ...DETAIL_DATA };
   return s.vista === 'cuencas' ? DT.basinView(ctx) : s.vista === 'puntos' ? DT.pointsView(ctx) : DT.riskView(ctx);
 }
 
-/** El mapa y la ficha de una vista de detalle; sin datos todavía, el aviso de carga. */
-function detailBox(D, s, V, recs, years) {
+/** Una vista de detalle sin datos: en camino, o el aviso de que no llegaron. */
+const emptyBox = (aviso) => html`<div class="hz-mapbox">${aviso || html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando los datos de esta vista…</p>`}</div>
+    <aside class="hz-side" id="hz-side" aria-live="polite"></aside>`;
+
+/** El mapa y la ficha de una vista de detalle. */
+function detailBox(D, s, V, recs, years, aviso) {
+  if (!V) return emptyBox(aviso);
   const zoomed = s.area || s.cuenca || s.foco;
   const hint = { cuencas: 'Toque una cuenca o un río para ver su ficha.', puntos: 'Toque un hexágono para acercarse a su departamento, un punto para ver su distrito o un río para ver sus registros.', riesgo: 'Toque un distrito para ver su ficha y acercar el mapa a su departamento.' }[s.vista];
-  const side = !V ? '' : V.side || (s.area ? html`${V.extra}${profileShell(D, s, recs, years)}` : '');
+  const side = V.side || (s.area ? html`${V.extra}${profileShell(D, s, recs, years)}` : '');
   return html`<div class="hz-mapbox">
-      ${V ? raw(V.svg) : html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando el detalle: cuencas, puntos y ríos de los registros…</p>`}
+      ${aviso}${raw(V.svg)}
       <div class="hz-tip" role="tooltip" hidden></div>
-      ${V && zoomed ? html`<button type="button" class="btn ghost hz-zoomout" data-zoom-out>${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}
-      ${V ? V.legend : ''}
+      ${zoomed ? html`<button type="button" class="btn ghost hz-zoomout" data-zoom-out>${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}
+      ${V.legend}
       <p class="muted small">${hint} Los filtros de arriba (evento, peligro y temporadas) también valen aquí.</p>
     </div>
     <aside class="hz-side" id="hz-side" aria-live="polite">${side}</aside>`;
 }
 
-function page(D, s) {
+function page(D, s, aviso) {
   const f = currentFilter(D, s);
   const recs = M.filter(D.recs, f);
   const years = M.coverageYears(D.sum.cobertura.homogenea, f.from, f.to);
   const det = s.vista !== 'resumen';
-  const V = det ? detailView(D, s, recs, years) : null;
+  const V = det ? detailView(D, s, recs, years, aviso) : null;
   const stats = statsFor(D, s, recs, years);
   const vals = [...stats.values()].map((st) => metricValue(st, s.metrica)).filter((v) => v !== null);
   const scale = scaleFor(s.metrica, vals, s.nivel);
@@ -609,7 +646,7 @@ function page(D, s) {
         ${hasFilters(s) || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
       </form>
       <div class="hz-grid">
-        ${det ? detailBox(D, s, V, recs, years) : html`<div class="hz-mapbox">
+        ${det ? detailBox(D, s, V, recs, years, aviso) : html`<div class="hz-mapbox">
           ${raw(mapSvg(D, s, stats, scale, { label }))}
           <div class="hz-tip" role="tooltip" hidden></div>
           ${s.area && s.nivel !== 'departamento' ? html`<button type="button" class="btn ghost hz-zoomout" data-area="">${raw(ICON.globe)}<span>Ver todo el Perú</span></button>` : ''}

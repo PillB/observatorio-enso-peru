@@ -286,14 +286,18 @@ stateDiagram-v2
     [*] --> SinPedir
     SinPedir --> Cargando: primer dibujo
     Cargando --> ConDatos: llegaron distritos, cuencas e historia
-    Cargando --> Fallo: falta alguno
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta alguno (la vista elegida sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o volver a elegir una vista de detalle
   }
   Resumen --> Resumen: versión A–D, filtros (dep, fase, nivel, edad), reloj cada 5 min
 ```
 
 `det` era `null` tanto «sin pedir» como «cargando»: cada dibujo durante la carga (un filtro, el reloj) encadenaba otra
 espera y otro dibujo al llegar los datos (E8). Ahora hay un estado «cargando» propio.
+
+Antes, `Fallo` pasaba a «Resumen» sin decirlo, y como el archivo que faltó quedaba recordado como «nada», el segundo
+intento no salía de «Cargando…». Ahora el aviso (`lib/reintento.js`) ocupa el lugar del mapa: alerta una vez, no se repite
+con cada redibujo, y al reintentar se pide solo lo que faltó. La vista elegida y la del enlace no cambian.
 
 ### 10. Fase de cada aviso
 
@@ -315,6 +319,13 @@ Todo vive en el enlace (`#/noticias?tab=&tipo=&dep=&peligro=&fase=&nivel=&edad=&
 valor desconocido vuelve al de por defecto en vez de dejar la lista vacía sin explicación. «Mundo» no tiene
 departamento; filtrar en el mapa lleva a «oficial».
 
+`vista` está siempre que haya mapa, también con «Resumen» o con la vista propia: el mapa la anota al montarse, con
+`replaceState` (no suma un paso a «Atrás») y con el dueño de la dirección de la página (`noteInRoute`, lib/dom.js; E26). Sin
+ella, quien recibía el enlace veía su propia vista. Un enlace sin `vista` sigue abriendo la de quien lo sigue. Tocar en el
+menú la pestaña en la que ya se está la abre de nuevo sin sumar un paso (`sameTab`, sitio.js), salvo que haya otros filtros
+puestos: ahí «Atrás» los devuelve. La vista que deja el tutorial queda en la dirección y sigue al recargar; el selector de
+versión dice que es la de la dirección y cuál es la propia.
+
 ### 12. Memoria de desastres
 
 ```mermaid
@@ -327,12 +338,15 @@ stateDiagram-v2
   state Detalle {
     [*] --> Cargando: primer dibujo sin datos de detalle
     Cargando --> Lista: llegaron (un solo redibujo)
-    Cargando --> Fallo
-    Fallo --> [*]: vuelve al resumen
+    Cargando --> Fallo: falta un archivo que la vista usa (sigue elegida y se dice)
+    Fallo --> Cargando: «Reintentar», o elegir esa vista otra vez
   }
 ```
 
-Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto). El mismo arreglo de E8.
+Cada dibujo escribe el estado en el enlace (`writeState`, sin los valores por defecto, salvo la vista, que va siempre). El
+mismo arreglo de E8. Cada vista pide solo los archivos que usa (`USES`) y lleva su propia cuenta (`pedidos`,
+lib/reintento.js): «Daños y pobreza» no espera los de los ríos, y si le faltan las manzanas se dibuja sin ellas y lo dice,
+también mientras reintenta. Al llegar los datos, el foco se queda donde estaba, con lo que la persona llevaba escrito.
 
 ### 13. Animación del mapa
 
@@ -523,7 +537,7 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 | E5 | 1 Publicación | Un archivo queda «no disponible» hasta recargar | El caché de `load` guardaba `null` también por un fallo de red; no había estado «pidiendo» | Un corte de un segundo dejaba Noticias, los gráficos o el mapa sin datos toda la visita | Promesa compartida mientras se pide; un fallo de red no se guarda; el nombre de otra publicación se avisa una vez | `test_a_network_blip_does_not_leave_a_file_unavailable_until_reload` |
 | E6 | 17 Consola | La persona siguiente hereda la vista de la anterior; departamentos repetidos | `start()` agregaba opciones en cada ingreso; `showLogin` no reiniciaba la vista; un 409 dejaba la tarjeta vieja | Filtro con 50, 75… departamentos; registro de cambios de otra sesión visible | `fillNames` rehace la lista; `resetView` al salir; tras un 409 la tarjeta se rehace con la revisión nueva | `test_geo_console.py::test_reviewer_logs_in_corrects_a_place_and_sees_the_history` |
 | E7 | 18 Correcciones | Deshacer una nota ya deshecha | La regla solo miraba si había revisiones, no la acción vigente | Revisiones vacías en el historial, escrituras gastadas | 400 si la acción vigente ya es `clear` | `js/geo_console.test.mjs` |
-| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`detLoading`, `detailPending`) | recorridos existentes de los mapas |
+| E8 | 9, 12 Mapas | Varias esperas y redibujos por la misma carga | «Sin pedir» y «cargando» eran el mismo estado (`null` / sin datos) | Redibujos de más al llegar los datos (los archivos ya se pedían una vez) | Estado «cargando» propio (`pedidos`, lib/reintento.js) | recorridos existentes de los mapas |
 | E9 | 3 Vigencia | «Al día: los 0 datos de esta vista…» | El peor de una lista vacía es «al día» | Panel contradictorio | No se muestra el panel sin datos que cuenten | revisión de código |
 | E10 | 18 Correcciones | Escritura a ciegas que pisa la de otro revisor | `expectedRev` era opcional en la API: sin ella no se comparaba la revisión | Un cliente que no la mandara (script, n8n) perdía cambios ajenos sin aviso | 428 sin `expectedRev` | `js/geo_console.test.mjs` |
 | E11 | 18 Correcciones | 409 falso «otra persona corrigió esta nota» tras un corte de red | Repetir un envío que ya se había guardado chocaba con su propia revisión | La persona recargaba y dudaba de si su cambio estaba | El mismo cambio de la misma persona, una revisión arriba, es una repetición: 200 con lo guardado; la consola repite una vez si la red falló | `js/geo_console.test.mjs`, `test_geo_console.py::test_a_correction_whose_reply_is_lost_is_retried_once_and_saved_once` |
@@ -548,9 +562,9 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **Vista previa del tutorial en las sesiones de `ab.js`.** Tras un recorrido, el mapa sigue en la vista que dejó el
   tutorial y no se cuenta como uso de la persona hasta que vuelve a montar la pestaña (lee el enlace o su vista).
   Es lo que la persona acaba de ver; con E2 puede adoptarla. Cambiarlo haría saltar la vista al terminar el paso.
-- **Archivos geográficos que fallan una vez (`geometry`, `districtShapes`, …).** Se guardan como `null` hasta
-  recargar, como hacía `load`. Son archivos del propio sitio (no de la publicación del día) y su fallo deja un aviso
-  claro; se deja anotado para hacerlo igual que `load` si aparece en los registros.
+- **El mapa base que falla una vez (`geometry`, `peru-map.json`).** Se guarda como `null` hasta recargar, y Noticias queda
+  sin el mapa y sin decirlo. Los demás archivos geográficos (`districtShapes`, `basinShapes`, `historyRows`) ya se vuelven a
+  pedir, como hace `load`.
 - **Una nota deshecha sigue fuera de «Por revisar» hasta la próxima actualización.** La publicación todavía trae la
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
