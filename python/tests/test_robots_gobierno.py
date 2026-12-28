@@ -514,14 +514,16 @@ def _compara(hay: dict[str, Counter], anotado: dict[str, Counter]) -> None:
 
 #: Lo que no es código propio, o no le pide nada a nadie: las pruebas, lo generado (``n8n/dist`` sale de ``n8n/lib``) y el
 #: sitio, que corre en el navegador del visitante y no puede leer el robots.txt de otro servidor.
-_APARTE = {".git", ".venv", "node_modules", "__pycache__", "tests", "test", "dist", "public"}
+_APARTE = {"node_modules", "__pycache__", "tests", "test", "test-results", "dist", "public"}
 _CODIGO = {".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".ps1", ".yml", ".yaml", ".command", ".bat", ".cmd", ""}
 _FUERA = re.compile(r"(?<!anti)(?<!x-)robots|disallow(?!edtools)|robotRules|publicPeru|overridden|can_fetch", re.I)
 
 
 def _archivos(raiz: Path = REPO):
     for carpeta, hijas, nombres in os.walk(raiz):
-        hijas[:] = sorted(set(hijas) - _APARTE)
+        # Una carpeta oculta la deja una herramienta (Hypothesis guarda ahí las palabras del código); de las del repositorio, solo
+        # ``.github`` lo es.
+        hijas[:] = sorted(h for h in hijas if h not in _APARTE and (h[0] != "." or h == ".github"))
         for n in sorted(nombres):
             p = Path(carpeta, n)
             if p.suffix in _CODIGO and p.is_file():
@@ -562,7 +564,7 @@ def test_la_lista_nota_una_revision_nueva(codigo):
                                   ".github/workflows/x.yml", "collector/instalar"])
 def test_la_lista_mira_todo_el_repositorio(tmp_path, ruta):
     linea = "x = c.get(u + '/robots.txt')\n"
-    for r in (ruta, f"node_modules/{ruta}", f"public/{ruta}"):
+    for r in (ruta, f"node_modules/{ruta}", f"public/{ruta}", f"python/.hypothesis/{ruta}"):
         (tmp_path / r).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / r).write_text(linea, encoding="utf-8")
     hay = dict(_archivos(tmp_path))
