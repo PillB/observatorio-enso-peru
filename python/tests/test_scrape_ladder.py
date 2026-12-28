@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import gzip
 import http.server
 import json
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx
 import pytest
@@ -110,8 +112,6 @@ class _Site(http.server.BaseHTTPRequestHandler):
         "/robots.txt": ("text/plain", b"User-agent: *\nDisallow: /private/\n"),
         "/app": ("text/html", b"<html><body><div id=app>cargando</div><img src='/foto.png'>"
                  b"<script type=speculationrules>{\"prefetch\":[{\"source\":\"list\",\"urls\":[\"/private/precarga\"]}]}</script>"
-                 b"<div><template shadowrootmode=open><script type=speculationrules>"
-                 b"{\"prefetch\":[{\"source\":\"list\",\"urls\":[\"/private/sombra\"]}]}</script></template></div>"
                  b"<script>"
                  b"fetch('/private/secret.json').catch(()=>{});"
                  b"setTimeout(()=>window.open('/private/ventana'),500);"  # después: una ventana nueva oculta esta y frena la precarga
@@ -228,6 +228,68 @@ def test_browser_step_finds_the_hidden_api_and_honors_robots(tmp_path, monkeypat
     assert os.path.exists(tmp_path / next(c["file"] for c in browser["calls"] if c.get("file")))
     moved = got["rep"]["results"][1]
     assert moved["answer"] == "hidden-api" and moved["dataUrl"] == f"{base}/data.json"
+
+
+def _con_sombras() -> bytes:
+    """Una página con reglas de precarga en dos sombras declarativas, una abierta y otra cerrada. El guion externo detiene la
+    lectura justo antes de cada una, como pasa cuando el HTML llega en trozos o la máquina está cargada."""
+    sombras = "".join(f"<div><script src=/pausa.js></script><template shadowrootmode={m}><script type=SpeculationRules>"
+                      '{"prefetch":[{"source":"list","urls":["/private/%s"]}]}</script></template></div>' % m for m in ("open", "closed"))
+    return (f"<html><body><div id=app>cargando</div>{sombras}<script>fetch('/data.json').then(r=>r.json())"
+            ".then(d=>{document.getElementById('app').textContent='Nivel '+d.nivel})</script></body></html>").encode()
+
+
+class _Comprimido(_Site):
+    """Como un servidor de verdad: comprime y dice el largo."""
+
+    def do_GET(self):  # noqa: N802
+        type(self).hits.append(self.path)
+        ct, body = self.FILES.get(self.path, ("text/plain", b"no"))
+        body = gzip.compress(body)
+        self.send_response(200)
+        self.send_header("content-type", ct)
+        self.send_header("content-encoding", "gzip")
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def _solo_navegador(urls: list[str]) -> list[dict]:
+    from playwright.sync_api import sync_playwright
+    with httpx.Client(trust_env=False, timeout=10) as client, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("PW_CHROMIUM") or None)
+        try:
+            return [L.browser_step(browser, u, "naranja", L.Robots(client)) for u in urls]
+        finally:
+            browser.close()
+
+
+def test_a_preload_rule_in_a_shadow_never_reaches_the_server(monkeypatch):
+    """El guion de la página no ve una sombra que llega después de su elemento: la regla se quita antes, del HTML."""
+    pytest.importorskip("playwright.sync_api")
+    hits: list[str] = []
+    monkeypatch.setattr(_Comprimido, "hits", hits)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Comprimido)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    # El marco es de otro sitio (localhost no es 127.0.0.1) y va en una página sin sombra: a una página reescrita, Chromium no
+    # le deja abrir un marco de esta misma máquina (protección de la red local). Entre sitios de internet no se aplica.
+    marco = f"<html><body><iframe src='http://localhost:{srv.server_address[1]}/ajeno'></iframe>Nivel naranja</body></html>"
+    for path, body in {"/app": _con_sombras(), "/ajeno": _con_sombras(), "/marcos": marco.encode()}.items():
+        monkeypatch.setitem(_Site.FILES, path, ("text/html; charset=utf-8", body))
+    monkeypatch.setitem(_Site.FILES, "/pausa.js", ("text/javascript", b""))
+    with ThreadPoolExecutor(1) as pool:  # en otro hilo: las pruebas del sitio ya tienen Playwright abierto en este
+        app, marcos = pool.submit(_solo_navegador, [f"{base}/app", f"{base}/marcos"]).result(120)
+    srv.shutdown()
+    assert app["found"] and marcos["found"]  # las dos se leyeron y corrieron enteras,
+    assert "/ajeno" in hits and hits.count("/data.json") == 2  # también la del marco,
+    assert not [h for h in hits if h.startswith("/private/")] and "unchecked" not in {**app, **marcos}
+
+
+def test_only_a_page_with_a_shadow_is_rewritten():
+    regla = b"<script type=speculationrules>{}</script>"
+    assert L.without_shadow_rules(regla) == regla  # la saca el guion, sin tocar el HTML
+    assert b"speculationrules" not in L.without_shadow_rules(b"<template ShadowRootMode=open>" + regla).lower()
 
 
 def test_expect_patterns_match_text_not_bytes():
