@@ -8,6 +8,7 @@
 
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { corta, joinEs } from './lib/lista.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
@@ -697,7 +698,8 @@ function howToSection(D) {
 
 function nationalCard(D, st, recs, years, s) {
   const byDep = statsFor(D, s, recs, years, 'departamento');
-  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino).slice(0, 8);
+  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino)
+    .map(([c, v]) => ({ id: c, label: shortName(D, c), v: v.razonNino }));
   return html`<div class="hz-prof">
     <h3 class="hz-prof-h">Todo el Perú</h3>
     <div class="hz-tiles">
@@ -707,7 +709,7 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos'}</span></div>
     </div>
     ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
-      <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
+      ${DT.bars(top, { attr: 'data-area', fmt: x1, max: top[0].v, tope: 8 })}
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
   </div>`;
@@ -737,8 +739,6 @@ function profileShell(D, s, recs, years) {
   const typeCount = new Map();
   for (const r of greatRecs) typeCount.set(r.t, (typeCount.get(r.t) || 0) + 1);
   const greatTypes = [...typeCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => dl(t));
-  const hz = st.peligros.slice(0, 6);
-  const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
   const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
@@ -761,7 +761,7 @@ function profileShell(D, s, recs, years) {
     <div id="hz-ctx"></div>
     <div id="hz-prevbox"></div>
     <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${st.filtrado ? 'Quite los filtros para verlo' : metricText(st, 'razon')}</dd></div></dl>
-    ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4><ol class="hz-bars">${hz.map(([t, v]) => html`<li><span>${dl(t)}</span><span class="hz-bar"><span style="width:${((v / maxHz) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${n0(v)}</span></li>`)}</ol>` : ''}
+    ${st.peligros.length ? html`<h4 class="hz-h4">Peligros registrados</h4>${DT.bars(st.peligros.map(([t, v]) => ({ label: dl(t), v })), { tope: 6 })}` : ''}
     <h4 class="hz-h4">Temporadas con daños aquí</h4>
     ${raw(timeline(D, mine, { compact: true }))}
     <h4 class="hz-h4">Registros (${n0(mine.length)})</h4>
@@ -882,7 +882,7 @@ async function fillLayers(root, D, s) {
     const basin = g[5] && B.units[g[5]] ? B.units[g[5]].n : '';
     const years = [...new Set(recs.map((q) => q.y))].sort();
     const tipText = [(g[2] === 3 ? g[6] : g[3]) || (g[2] ? 'Centro poblado' : 'Punto de la fuente'),
-      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${[...new Set(recs.map((q) => dl(q.t)))].slice(0, 3).join(', ')}`,
+      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${joinEs([...new Set(recs.map((q) => dl(q.t)))], 3)}`,
       `${POINT_KIND[g[2]]}${g[4] ? `, ±${F.fmtNumber(g[4], g[4] % 1 ? 1 : 0)} km` : ''}`, basin].filter(Boolean).join('\n');
     if (g[2] === 3) {
       // El tramo del río o la quebrada: su círculo sin relleno y el punto del cauce.
@@ -1049,14 +1049,18 @@ function pastSection(D) {
     o.src.add(r.o === 'glof' ? 'base de GLOF' : r.o === 'curado' ? 'archivos' : r.o === 'hemeroteca' ? 'periódicos antiguos' : r.o);
   }
   const rows = [...by.entries()].sort((a, b) => b[1].years.size - a[1].years.size || a[0].localeCompare(b[0]));
+  const { van, faltan } = corta(rows, 30);
   const first = Math.min(...old.map((r) => r.y));
   return html`<section class="card hz-card" aria-labelledby="hz-past-h">
-    <div class="section-head"><h2 id="hz-past-h">Antes de 1970: los mismos lugares, una y otra vez</h2><span class="muted small">${n0(old.length)} registros desde ${first}</span></div>
+    <div class="section-head"><h2 id="hz-past-h">Antes de 1970: los mismos lugares, una y otra vez</h2><span class="muted small">${n0(old.length)} registros desde ${first}${faltan ? `. Aquí, los ${van.length} lugares con más años, de ${n0(rows.length)}` : ''}</span></div>
     <p class="muted small">Las actas del Cabildo de Trujillo y otros archivos (cronología de García-Herrera et al., 2008) registran lluvias e inundaciones de El Niño en Trujillo, Chicama, Saña, Lambayeque y Piura desde el siglo XVI, y el estudio de Eguiguren (1894), las de Piura y Paita desde 1728; los periódicos antiguos digitalizados cuentan las de los siglos XIX y XX, y la base mundial de desbordes de lagunas glaciares, los aluviones de la Cordillera Blanca y otras cordilleras. Son los mismos lugares que vuelven a aparecer en 1983, 1998, 2017 y 2023.</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Años</th><th scope="col">Cuándo</th><th scope="col">Peligro</th><th scope="col">Fuente</th></tr></thead>
-      <tbody>${rows.slice(0, 30).map(([code, o]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${code}">${areaName(D, code)}</button></th><td class="num">${o.years.size}</td><td class="small">${[...o.years].sort((a, b) => a - b).join(', ')}</td><td class="small">${[...o.types.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => dl(t)).join(', ')}</td><td class="small">${[...o.src].join(', ')}</td></tr>`)}</tbody></table></div>
+      <tbody>${van.map(([code, o]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${code}">${areaName(D, code)}</button></th><td class="num">${o.years.size}</td><td class="small">${[...o.years].sort((a, b) => a - b).join(', ')}</td><td class="small">${[...o.types.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => dl(t)).join(', ')}</td><td class="small">${[...o.src].join(', ')}</td></tr>`)}</tbody></table></div>
   </section>`;
 }
+
+const hotHead = (D) => html`<thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Grandes Niños</th>${D.great.map((g) => html`<th scope="col" class="hz-th-g">${g}</th>`)}</tr></thead>`;
+const hotRow = (D, h) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${h.code}">${areaName(D, h.code)}</button></th><td class="num">${h.n}</td>${D.great.map((g) => html`<td class="hz-td-g">${h.hit.includes(g) ? html`<span class="hz-dot" aria-label="sí">●</span>` : html`<span class="muted" aria-label="no">·</span>`}</td>`)}</tr>`;
 
 function greatSection(D, s) {
   const lvl = s.nivel === 'departamento' ? 'departamento' : 'provincia';
@@ -1069,25 +1073,36 @@ function greatSection(D, s) {
     return html`<figure class="hz-sm"><figcaption><strong>${g}</strong> <span class="muted small">${n0(recs.length)} registros · ${n0(st.size)} ${lvl === 'provincia' ? 'provincias' : 'departamentos'}</span></figcaption>
       ${raw(mapSvg(D, { ...s, nivel: lvl, metrica: 'registros', area: '' }, st, scale, { small: true, label: `${g}: ${st.size} áreas con registros` }))}${vals.length ? '' : html`<p class="muted small">Sin registros en el catálogo con estos filtros.</p>`}</figure>`;
   });
-  const hot = M.repeatHotspots(all, s.nivel === 'departamento' ? 'provincia' : s.nivel, D.great).filter((h) => h.n >= 2).slice(0, 25);
+  const hot = M.repeatHotspots(all, s.nivel === 'departamento' ? 'provincia' : s.nivel, D.great).filter((h) => h.n >= 2);
+  const { van, faltan } = corta(hot, 25);
   return html`<section class="card hz-card" aria-labelledby="hz-great-h">
     <div class="section-head"><h2 id="hz-great-h">Los grandes Niños, uno al lado del otro</h2></div>
     <p class="muted small">En color, cada ${lvl} con al menos un registro del evento. Se muestra solo si hubo registros y no cuántos, porque cada evento viene de fuentes distintas: 1982-83 y 1997-98 de DesInventar (prensa e INDECI), 2017 del SINPAD (mucho más denso) y del Plan de Reconstrucción, y 2023 casi solo por departamento (IDMC), por eso en el mapa por provincias se ve poco.</p>
     <div class="hz-sms">${maps}</div>
     <h3 class="hz-h3">Lugares golpeados en dos o más grandes Niños</h3>
-    ${hot.length ? html`<div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Lugares con registros en varios grandes Niños</caption><thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Grandes Niños</th>${D.great.map((g) => html`<th scope="col" class="hz-th-g">${g}</th>`)}</tr></thead>
-      <tbody>${hot.map((h) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${h.code}">${areaName(D, h.code)}</button></th><td class="num">${h.n}</td>${D.great.map((g) => html`<td class="hz-td-g">${h.hit.includes(g) ? html`<span class="hz-dot" aria-label="sí">●</span>` : html`<span class="muted" aria-label="no">·</span>`}</td>`)}</tr>`)}</tbody></table></div>` : html`<p class="muted">Ningún lugar con registros en dos o más grandes Niños con estos filtros.</p>`}
+    ${hot.length ? html`<div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Lugares con registros en varios grandes Niños</caption>${hotHead(D)}
+      <tbody>${van.map((h) => hotRow(D, h))}</tbody></table></div>
+      ${faltan ? html`<details class="more"><summary>Ver los otros ${n0(faltan)} lugares (son ${n0(hot.length)} en total)</summary><div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Los demás lugares con registros en varios grandes Niños</caption>${hotHead(D)}<tbody>${hot.slice(van.length).map((h) => hotRow(D, h))}</tbody></table></div></details>` : ''}` : html`<p class="muted">Ningún lugar con registros en dos o más grandes Niños con estos filtros.</p>`}
   </section>`;
+}
+
+/** Cuántos lugares ordena el ranking y cuántos se ven: «Los 0 con los filtros elegidos» no decía nada. */
+export function rankIntro(total, van) {
+  if (!total) return 'Ningún lugar tiene un valor que ordenar con los filtros elegidos. Quite alguno para verlos.';
+  const cuantos = van < total ? `Los ${van} primeros de ${n0(total)} con los filtros elegidos. Para ver otro, escríbalo en «Buscar lugar» o tóquelo en el mapa.`
+    : `${total === 1 ? 'El único' : `Los ${total}`} con los filtros elegidos. Es también la versión en tabla del mapa.`;
+  return `${cuantos} «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.`;
 }
 
 function rankingSection(D, s, stats) {
   const rows = [...stats.entries()].map(([c, st]) => [c, st, metricValue(st, s.metrica)]).filter(([, , v]) => v !== null && v > 0)
-    .sort((a, b) => b[2] - a[2] || b[1].registros - a[1].registros).slice(0, 40);
+    .sort((a, b) => b[2] - a[2] || b[1].registros - a[1].registros);
+  const { van, faltan } = corta(rows, 40);
   return html`<section class="card hz-card" aria-labelledby="hz-rank-h">
     <div class="section-head"><h2 id="hz-rank-h">Ranking por ${LEVEL_NAMES.find(([k]) => k === s.nivel)[1].toLowerCase()}: ${METRICS.find(([k]) => k === s.metrica)[1].toLowerCase()}</h2></div>
-    <p class="muted small">Los 40 primeros con los filtros elegidos. Es también la versión en tabla del mapa. «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.</p>
-    <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
-    <tbody>${rows.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>
+    <p class="muted small">${rankIntro(rows.length, van.length)}</p>
+    ${rows.length ? html`<div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
+    <tbody>${van.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>` : ''}
   </section>`;
 }
 

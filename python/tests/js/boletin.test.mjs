@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 
 globalThis.localStorage ||= { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.location ||= { hash: '', pathname: '/', origin: 'http://x' };
-const { expiredSince, alMomento, faltaParaCambio, segWhen, segExpired, evLevel, emptyText, expiredNote, tieNote, joinEs } = await import('../../../public/assets/js/boletin.js');
+const { expiredSince, alMomento, faltaParaCambio, segWhen, segExpired, evLevel, emptyText, expiredNote, tieNote, segRow, depDetail } = await import('../../../public/assets/js/boletin.js');
+const { corta, joinEs } = await import('../../../public/assets/js/lib/lista.js');
 
 const T = (h) => Date.parse(`2026-12-${h}Z`);
 const seg = (code, rank, position, more = {}) => ({ code, rank, position, now: true, until: null, ...more });
@@ -103,4 +104,52 @@ test('«e» ante el sonido i', () => {
 test('un aviso cancelado o reemplazado no cuenta como vencido', () => {
   const events = ['vigente', 'cancelado', 'reemplazado'].map((phase) => ({ phase, until: '2026-12-26T04:59:59Z' }));
   assert.deepEqual(expiredSince({ events }, T('27T00:00:00')).map((e) => e.phase), ['vigente']);
+});
+
+// Lista cortada = lista que dice cuántos faltan. El 28-12-2026 la fila de Áncash nombraba 4 de sus 20 provincias unidas con
+// «y», y las demás parecían fuera del aviso.
+const texto = (h) => String(h).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const PIURA = seg('20', 3, 1, {
+  name: 'Piura', label: 'Rojo', events: [], hazards: ['lluvias', 'huaicos', 'oleaje', 'crecidas', 'inundaciones'], institutions: ['SENAMHI'], reports: 0, scenario: {},
+  places: ['Piura', 'Ayabaca', 'Huancabamba', 'Morropón', 'Paita', 'Sullana', 'Talara', 'Sechura'],
+});
+
+test('cortar una lista cuenta lo que falta, y uno solo de más se nombra', () => {
+  const l = ['A', 'B', 'C', 'D', 'E', 'F'];
+  assert.deepEqual(corta(l, 4), { van: ['A', 'B', 'C', 'D'], faltan: 2 });
+  assert.deepEqual(corta(l, 5), { van: l, faltan: 0 });
+  assert.deepEqual(corta(l, 6), { van: l, faltan: 0 });
+  assert.equal(joinEs(l, 4), 'A, B, C, D y 2 más');
+  assert.equal(joinEs(l.slice(0, 5), 4), 'A, B, C, D y E');
+});
+
+test('la fila del boletín dice cuántas provincias y peligros no nombra, y la tarjeta los nombra todos', () => {
+  assert.match(texto(segRow(PIURA, {}, T('25T04:00:00'))), /lluvias · huaicos · oleaje · y 2 más Piura, Ayabaca, Huancabamba, Morropón y 4 más /);
+  const tarjeta = texto(depDetail({ segments: [PIURA] }, '20', T('25T04:00:00')));
+  assert.match(tarjeta, /Paita, Sullana, Talara y Sechura/);
+  assert.match(tarjeta, /Sin reportes de daños del INDECI en 72 h/);
+});
+
+test('la tarjeta de un departamento tiene todos sus avisos, los que pasan de cinco detrás de un botón', () => {
+  const events = Array.from({ length: 9 }, (_, i) => ({ key: `e${i + 1}`, title: `Aviso ${i + 1}.`, institution: 'SENAMHI', url: 'https://www.senamhi.gob.pe/', rank: 2, valid: PIURA.valid }));
+  const [aLaVista, detras] = texto(depDetail({ segments: [{ ...PIURA, events: events.map((e) => e.key) }], events }, '20', T('25T04:00:00'))).split('Ver 4 avisos más');
+  assert.deepEqual([aLaVista, detras].map((x) => x.match(/Aviso \d/g).join()), ['Aviso 1,Aviso 2,Aviso 3,Aviso 4,Aviso 5', 'Aviso 6,Aviso 7,Aviso 8,Aviso 9']);
+});
+
+test('los reportes de daños que no se ven se cuentan, también los que la edición no trajo', () => {
+  const reps = (n) => Array.from({ length: n }, (_, i) => ({ title: `Reporte ${i + 1}`, deps: ['20'] }));
+  const dice = (reports, enLaEdicion) => texto(depDetail({ segments: [{ ...PIURA, reports }], reports: reps(enLaEdicion) }, '20', T('25T04:00:00')));
+  assert.match(dice(9, 9), /\(INDECI\): 9 Reporte 1 .*Reporte 4 Ver 5 reportes más Reporte 5 .*Reporte 9/);
+  assert.doesNotMatch(dice(5, 5), /más/);
+  assert.match(dice(9, 6), /Ver 2 reportes más .*Y 3 más en Noticias/);
+  // Ninguno llegó, pero los hubo: no puede decir que no hay.
+  assert.match(dice(2, 0), /\(INDECI\): 2 .*Y 2 más en Noticias/);
+  assert.doesNotMatch(dice(2, 0), /Sin reportes/);
+});
+
+test('la nota de empate nombra, para el papel, los que quedaron fuera de la hoja', () => {
+  const st = { all: false, level: null }, con = (n, rank) => Array.from({ length: n }, (_, i) => seg(String(i), rank, i + 1, { name: `Dep${rank}${i + 1}` }));
+  const nota = String(tieNote({ segments: [...con(12, 3), ...con(3, 1)] }, st));
+  assert.match(nota, /<span class="solo-papel">Dep311 y Dep312\.<\/span>/); // los otros dos en rojo; los amarillos no son del empate
+  assert.match(String(tieNote({ segments: [...con(10, 3), ...con(2, 1)] }, st)), /Y 2 departamentos más con avisos.*<span class="solo-papel">Dep11 y Dep12\.<\/span>/);
 });

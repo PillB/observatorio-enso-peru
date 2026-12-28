@@ -18,6 +18,7 @@ import { fmtDate, fmtNumber } from './lib/format.js';
 import { zoneLevels, zoneSplit, sinMapaHoy, byUnit, rankAt, breakdown } from './lib/zones.js';
 import { mergeCopies } from './lib/avisos.js';
 import { DEP_NAMES } from './lib/departamentos.js';
+import { corta, joinEs } from './lib/lista.js';
 
 export { DEP_NAMES };
 
@@ -287,13 +288,19 @@ export function copiesNote({ copies }) {
   return html`<p class="feed-text muted small">También lo ${copies.length === 1 ? 'difundió' : 'difundieron'} ${copies.map((c, i) => html`${i ? '; ' : ''}<a href="${safeUrl(c.url)}" rel="noopener" target="_blank">${c.name}</a>`)}.</p>`;
 }
 
+/** Las primeras ``tope`` etiquetas y, detrás de «y 21 más», las otras: un aviso de 24 departamentos no puede parecer de tres. */
+export function tagList(tags, tope = 3) {
+  const { van, faltan } = corta(tags, tope), con = (list) => list.map((t) => html`${t} `);
+  return html`${con(van)}${faltan ? html`<details class="tag-more"><summary class="tag">y ${faltan} más</summary>${con(tags.slice(van.length))}</details> ` : ''}`;
+}
+
 /** Lo que ubica un aviso más fino que su distrito, como etiquetas de la lista: el centro poblado, el río o la
  * quebrada que nombra (dentro de su distrito) y las cuencas de la ANA de sus puntos. */
 export function fineTags(it) {
   const pts = it.detail?.points || [];
-  const names = [...new Set(pts.filter((p) => p.kind === 'centro-poblado' || p.kind === 'cuerpo-de-agua').map((p) => p.name).filter(Boolean))].slice(0, 3);
-  const basins = [...new Set(pts.map((p) => p.basin?.name).filter(Boolean))].slice(0, 2);
-  return html`${names.map((n) => html`<span class="tag tag-place tag-fine" title="Lugar que nombra el aviso, dentro de su distrito">${raw(ICON.pin)}${n}</span> `)}${basins.map((b) => html`<span class="tag tag-basin" title="Unidad hidrográfica de la ANA">${b}</span> `)}`;
+  const names = [...new Set(pts.filter((p) => p.kind === 'centro-poblado' || p.kind === 'cuerpo-de-agua').map((p) => p.name).filter(Boolean))];
+  const basins = [...new Set(pts.map((p) => p.basin?.name).filter(Boolean))];
+  return html`${tagList(names.map((n) => html`<span class="tag tag-place tag-fine" title="Lugar que nombra el aviso, dentro de su distrito">${raw(ICON.pin)}${n}</span>`))}${tagList(basins.map((b) => html`<span class="tag tag-basin" title="Unidad hidrográfica de la ANA">${b}</span>`), 2)}`;
 }
 
 /** El informe completo (el PDF que la página de la publicación ofrece para descargar) y de dónde salen los
@@ -314,11 +321,13 @@ export function levelsNote(levels, now = Date.now()) {
   return html`Los niveles de los avisos del SENAMHI salen de su <a href="${safeUrl(levels.url)}" rel="noopener" target="_blank">tabla de avisos</a>, copiada desde el Perú el ${when(levels.copyAt)}${copy ? html` (<a href="${copy}" rel="noopener" target="_blank">copia</a>)` : ''}.${h > 36 ? html` <strong>Esa copia tiene ${ago(levels.copyAt, now).replace('hace ', '')}: los avisos emitidos después pueden faltar o figurar sin nivel.</strong>` : ''} `;
 }
 
-/** El aviso con el nivel más alto que se da en un lugar (``code``; '' es todo el país) según ``at`` (``rankNow`` o
- * ``rankLater``), y ese nivel; null si ninguno tiene. Un aviso rojo solo mañana no es el más alto de hoy. */
+/** Los avisos con el nivel más alto que se da en un lugar (``code``; '' es todo el país) según ``at`` (``rankNow`` o
+ * ``rankLater``), y ese nivel; null si ninguno tiene. Todos: con solo el más nuevo, un umbral rojo en Piura callaba los otros
+ * cuatro departamentos en rojo por otro aviso. Un aviso rojo solo mañana no es el más alto de hoy. */
 function highest(alerts, at, code) {
-  return alerts.filter((a) => ACTIVE.has(a.phase)).sort(byPrio)
-    .reduce((m, a) => (at(a, code) > (m?.rank || 0) ? { a, rank: at(a, code) } : m), null);
+  const activos = alerts.filter((a) => ACTIVE.has(a.phase)).sort(byPrio);
+  const rank = Math.max(0, ...activos.map((a) => at(a, code)));
+  return rank ? { rank, avisos: activos.filter((a) => at(a, code) === rank) } : null;
 }
 
 function summary(m, alerts, dep = '') {
@@ -341,16 +350,37 @@ export function peakDeps(a, at = a.phase === 'proxima' ? rankLater : rankNow) {
   return ranks.filter(([, n]) => n === peak).map(([d]) => d);
 }
 
-const namedDeps = (deps) => (deps.length ? ` en ${deps.slice(0, 3).map((d) => DEP_NAMES[d]).join(', ')}${deps.length > 3 ? ` y ${deps.length - 3} más` : ''}` : '');
+const namedDeps = (deps) => (deps.length ? ` en ${joinEs(deps.map((d) => DEP_NAMES[d]), 3)}` : '');
 
 /** El nivel ``rank`` de un aviso: con las palabras de la institución si es el del aviso; si no, el color que tiene allí. */
 const chipAt = (a, rank) => (rank === rankOf(a) ? levelChip(a, { small: true }) : zoneChip(rank));
+
+/** Los avisos del nivel más alto, por etiqueta e institución, cada uno con sus departamentos. Juntarlos en una sola frase le
+ * ponía a una alarma de tsunami para todo el litoral el departamento del aviso de otra institución. */
+function quienYDonde({ avisos, rank }, at, dep) {
+  const porInst = new Map(), porLugar = new Map();
+  for (const a of avisos) {
+    const chip = chipAt(a, rank), deps = dep ? [dep] : peakDeps(a, at), k = `${chip}|${a.inst}|${deps.length > 0}`;
+    if (!porInst.has(k)) porInst.set(k, { chip, inst: a.inst, deps: new Set() });
+    deps.forEach((d) => porInst.get(k).deps.add(d));
+  }
+  for (const { chip, inst, deps } of porInst.values()) {
+    const donde = [...deps].sort(), k = `${chip}|${donde}`;
+    if (!porLugar.has(k)) porLugar.set(k, { chip, insts: [], deps: donde });
+    porLugar.get(k).insts.push(inst);
+  }
+  const alcance = ({ deps }) => deps.length || Infinity; // sin departamento puede ser para todo el país: va primero
+  return [...porLugar.values()].sort((x, y) => (alcance(x) === alcance(y) ? 0 : alcance(y) - alcance(x)));
+}
 
 /** «El nivel más alto ahora: Naranja de SENAMHI en Piura, Tumbes… En los próximos días: Nivel 4 de SENAMHI en…»: cada
  * nivel solo donde y cuando el aviso lo tiene. Con un departamento elegido (``dep``), los de ese departamento. */
 export function highestText(alerts, dep = '') {
   const now = highest(alerts, rankNow, dep), later = highest(alerts, rankLater, dep);
-  const where = (x, at) => html`${chipAt(x.a, x.rank)} de ${x.a.inst}${namedDeps(dep ? [dep] : peakDeps(x.a, at))}`;
+  const where = (alto, at) => {
+    const partes = quienYDonde(alto, at, dep);
+    return partes.map(({ chip, insts, deps }, i) => html`${i ? '; ' : ''}${chip} de ${joinEs(insts)}${deps.length || partes.length === 1 ? namedDeps(deps) : ' (sin departamento en su fuente)'}`);
+  };
   const up = later && later.rank > (now?.rank || 0);
   return html`${now ? html` El nivel más alto ahora: ${where(now, rankNow)}.` : ''}${up ? html` ${now ? 'Más alto en' : 'El nivel más alto en'} los próximos días: ${where(later, rankLater)}.` : ''}`;
 }
@@ -672,18 +702,19 @@ function matrix(alerts, f) {
     })}</tr>`)}</tbody></table></div>`;
 }
 
-function depRanking(alerts, f, limit = 10) {
+/** Los departamentos del mapa, del nivel más alto al más bajo; entre iguales, el que tiene más avisos. */
+export function depRanking(alerts, f, limit = 10) {
   const by = aggregate(alerts.filter((a) => matches(a, f, { ignore: ['dep'] })), f.nivel, f.fase);
   const rows = Object.entries(by).map(([d, list]) => ({ d, list, st: depState(list, d), act: list.filter((a) => ACTIVE.has(a.phase)) }))
-    .sort((x, y) => y.st.rank - x.st.rank || y.act.length - x.act.length || y.list.length - x.list.length).slice(0, limit);
-  const max = Math.max(1, ...rows.map((r) => r.list.length));
+    .sort((x, y) => y.st.rank - x.st.rank || y.act.length - x.act.length || y.list.length - x.list.length);
   if (!rows.length) return html`<p class="muted small">Ningún departamento con este filtro.</p>`;
-  return html`<ol class="amap-rank">${rows.map(({ d, list, st }) => {
+  const { van, faltan } = corta(rows, limit), max = Math.max(1, ...van.map((r) => r.list.length));
+  return html`<h3 class="amap-h3">Departamentos, por su nivel más alto</h3><ol class="amap-rank">${van.map(({ d, list, st }) => {
     const seg = (cls, n) => (n ? html`<span class="seg-${cls}" style="width:${(100 * n) / max}%"></span>` : '');
     const by3 = (r) => list.filter((a) => ACTIVE.has(a.phase) && rankIn(a, d) === r).length;
     return html`<li><button type="button" class="rank-row${f.dep === d ? ' on' : ''}" data-dep="${d}" aria-pressed="${String(f.dep === d)}" aria-label="${DEP_NAMES[d]} ${list.length}: ${stateText(list, d)}">
       <span class="rank-name">${DEP_NAMES[d]}</span> <span class="rank-bar">${seg('r3', by3(3))}${seg('r2', by3(2))}${seg('r1', by3(1))}${seg('un', by3(0))}${seg('rep', list.filter((a) => !ACTIVE.has(a.phase)).length)}</span> <span class="rank-n">${list.length}</span></button></li>`;
-  })}</ol>`;
+  })}</ol>${faltan ? html`<p class="muted small">Son los ${van.length} primeros de ${rows.length}. Todos están en «Ver el mapa como lista».</p>` : ''}`;
 }
 
 export function timeline(alerts, f, now) {
@@ -735,7 +766,7 @@ function national(alerts, f) {
   if (!list.length) return '';
   const inst = [...new Set(list.map((a) => a.inst))].join(', ');
   return html`<details class="amap-nat"><summary><strong>${list.length}</strong> ${list.length === 1 ? 'aviso vigente o próximo' : 'avisos vigentes o próximos'} sin departamento en su fuente <span class="muted">(${inst}): no aparecen en el mapa</span></summary>
-    <ul>${list.slice(0, 8).map((a) => html`<li>${levelChip(a, { small: true })} <a href="${safeUrl(a.url)}" rel="noopener" target="_blank" data-detail>${shortTitle(a.title)}</a> <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
+    <ul>${list.map((a) => html`<li>${levelChip(a, { small: true })} <a href="${safeUrl(a.url)}" rel="noopener" target="_blank" data-detail>${shortTitle(a.title)}</a> <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
 }
 
 /** Titulares en mayúsculas (boletines del COEN) en tipo oración, y recortados. */
@@ -1025,7 +1056,7 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
         <div class="amap-side">${legend('B')}${selZones}${depRanking(model.alerts, f, 6)}</div></div>`;
     } else if (v === 'C') {
       body = html`<div class="amap-grid amap-grid-c"><div class="amap-mapbox">${svgMap(geo, depShapes(geo, by, f, { overlay }), label)}${tipBox}</div>
-        <div class="amap-side">${selZones}${matrix(model.alerts, f)}<h3 class="amap-h3">Departamentos con más avisos</h3>${depRanking(model.alerts, f)}${legend('C')}</div></div>`;
+        <div class="amap-side">${selZones}${matrix(model.alerts, f)}${depRanking(model.alerts, f)}${legend('C')}</div></div>`;
     } else if (v === 'D') {
       body = html`<div class="amap-grid amap-grid-d"><div class="amap-mapbox">${svgMap(geo, depShapes(geo, by, f, { overlay }), label)}${tipBox}</div>
         <div class="amap-side">${selZones}<h3 class="amap-h3">Vigencia de los avisos: ayer, hoy y los próximos días</h3>${timeline(model.alerts, f, Date.now())}${legend('D')}</div></div>`;
