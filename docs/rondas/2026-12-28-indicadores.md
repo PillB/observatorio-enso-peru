@@ -33,3 +33,11 @@ se sale de la pantalla) o una fila más en «Afuera» (no se ve en «Lo que vien
 |---|---|---|---|---|---|
 | T153 | 2026-12-28 | Con un aviso oficial naranja o rojo que ninguna fila dice, la cabecera del tablero lo nombra en lugar de «Corte de afuera» | La hora del corte queda a un toque, en «Fuentes al día», mientras dure el aviso | Los cuatro datos no caben en un renglón a 1366 × 768 y el segundo saca «Lo que viene» de la pantalla | Si alguien decide con un corte viejo por no haber visto su hora |
 | T154 | 2026-12-28 | El tablero pide, con la sesión abierta, cuatro documentos públicos del sitio, aunque nadie abra «Indicadores» | Unos 800 KB sin comprimir por visita; el de avisos se vuelve a pedir cada 10 minutos | El aviso de la cabecera necesita el de avisos siempre, y tener los otros evita una pestaña que empieza vacía | Si el tablero se usa con datos móviles y alguien se queja de la demora |
+
+## Después de la primera corrida de CI
+
+La suite de navegador falló en 5 de 815 pruebas que aquí pasaban o no se habían corrido (`test_tablero_vivo.py`).
+
+- **Letra más ancha:** la franja pasaba a dos renglones a 1366 px. Entre 1100 y 1439 px la cabecera usa menos espacio, y hay una prueba con DejaVu Sans. Mutación: con la hoja de estilo anterior, esa prueba falla.
+- **El `feed.json` construido:** las pruebas leían el del sitio, que cambia en cada captura. Ahora `abre` da uno sin avisos, y la prueba de «no se leyeron» responde 404.
+- **El corte viejo desaparecía:** «Avisos oficiales sin dato» le quitaba el lugar aunque nada de afuera estuviera al día. Con un corte de más de 3 horas, se queda el corte; un aviso de verdad lo reemplaza igual.

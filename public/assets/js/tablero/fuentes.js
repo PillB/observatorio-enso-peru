@@ -5,7 +5,10 @@ import { fmtNumber } from '../lib/format.js';
 import { alDia, DIMENSIONES, fuentesAlDia, vencidos } from './modelo1.js';
 import { enCabecera } from './oficiales.js';
 import { chip, enlace, hora } from './piezas.js';
-import { cuando } from './tiempo.js';
+import { cuando, horasDesde } from './tiempo.js';
+
+/** Con un corte más viejo que esto, su hora dice más que «avisos oficiales sin dato»: nada de afuera está al día. */
+const CORTE_VIEJO = 3;
 
 /** Un plazo como se dice: «3 h», «36 h», «21 días». */
 export const plazo = (horas) => (horas <= 48 ? `${fmtNumber(horas)} h` : `${fmtNumber(Math.round(horas / 24))} días`);
@@ -33,12 +36,14 @@ export function detalleFuentes(externo, ahora) {
 export const detalleVencidos = (bloques, ahora, nombra) => tabla(['Bloque', 'Dónde', 'Último reporte', 'Vale por'],
   bloques.flatMap((b) => b.quienes.map((x) => html`<tr><td>${b.titulo}</td><th scope="row">${nombra(b.id, x.ambito)}</th><td>${x.ultimo ? hora(x.ultimo, ahora) : 'Nunca reportó'}</td><td>${plazo(x.maxHoras)}</td></tr>`)));
 
+const mandaElCorte = (aviso, externo, t) => aviso.cuanto === 'sin dato' && Boolean(externo) && horasDesde(externo.corte, t) > CORTE_VIEJO;
+
 /** Lo de afuera en la franja: un aviso oficial que ninguna fila dice ocupa el lugar del corte. Los cuatro datos no caben a
  * 1366 × 768, y el corte también está en «Fuentes al día». En papel van los dos: ahí no se puede abrir nada. */
 function deAfuera({ externo, t, oficiales, filas = [], demo = {} }, enPapel) {
   const corte = { que: 'Corte de afuera', cuanto: externo ? cuando(externo.corte, t) : 'sin dato', abre: '' };
   const aviso = enCabecera(oficiales, demo.externo ? [] : filas);
-  if (!aviso) return [corte];
+  if (!aviso || mandaElCorte(aviso, externo, t)) return [corte];
   return enPapel ? [aviso, corte] : [aviso];
 }
 

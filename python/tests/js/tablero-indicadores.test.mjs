@@ -195,3 +195,12 @@ test('un documento que nunca llegó es null, no «leyendo»', async () => {
   await l.sigue(true);
   assert.equal(l.doc('x'), null);
 });
+
+test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad lo reemplaza igual', () => {
+  const t = Date.parse('2027-01-05T06:00:00Z'), externo = (corte) => ({ corte, fuentes: [], indicadores: [] });
+  const primero = (corte, oficiales) => franja({ docs: { externo: externo(corte) }, bloques: [], t, oficiales, filas: [] })[0].que;
+  const rojo = { ...SIN_LEER, estado: 'viejo', motivos: [{ motivo: 'Calor', rango: 3 }] };
+  assert.equal(primero('2027-01-04T12:00:00Z', SIN_LEER), 'Corte de afuera');
+  assert.equal(primero('2027-01-05T05:00:00Z', SIN_LEER), 'Avisos oficiales');
+  assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
+});

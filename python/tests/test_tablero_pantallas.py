@@ -110,6 +110,7 @@ def abre(browser, sitio, request):
         page.clock.install(time=AHORA)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
@@ -597,8 +598,20 @@ def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbo
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/indicadores"])
+def test_la_cabecera_cabe_en_un_renglon_con_letras_anchas(abre, browser_letras_anchas, ruta):
+    """La CI y muchos Linux dibujan con una letra más ancha que la de este equipo: la franja pasaba a dos renglones."""
+    page, _ = abre(ruta=ruta, nav=browser_letras_anchas)
+    _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
+    renglones = "s => new Set([...document.querySelectorAll(s)].map((e) => e.offsetTop)).size"
+    assert [page.evaluate(renglones, s) for s in (".tb-franja li", ".tb-nav a", ".tb-botones button")] == [1, 1, 1]
+
+
+@pytest.mark.browser
 def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(abre):
     page, _ = abre()
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=404, body=""))
+    page.reload()
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
     assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
