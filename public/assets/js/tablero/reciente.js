@@ -52,11 +52,11 @@ const LIGADA = [/\bagua\b(?! (?:blanca|dulce|salada|buena|verde))|desag[uü]e|al
   /combustible|gasolina|di[eé]sel|\bGLP\b|\bgas\b/i, /aliment|v[ií]veres|ollas? comun|canasta|saqueo/i, /medicina|medicamento/i];
 export const ligada = (i) => LIGADA.some((dice) => dice.test(i.nombre));
 
-/** Días en que un dato todavía es nuevo. Las cifras de salud salen por semana cerrada, varios días después: con siete no
- * quedaría ninguna, y el INEI publica los precios por ciudad una vez al mes. El estado del ENFEN rige hasta su próximo
+/** Días en que un dato todavía es nuevo. El boletín de salud sale 10 a 12 días después de cerrar su semana, así que lo
+ * normal es verlo con hasta 19: tiene el plazo de su fuente (``ext_boletines.MAX_HORAS``). El INEI publica los precios por ciudad una vez al mes. El estado del ENFEN rige hasta su próximo
  * comunicado y lo anotado a mano trae su propio término. Una emergencia de suministro que lleva más de un mes abierta ya no
  * es la crisis de hoy: es el fondo sobre el que ocurre. Lo mismo una vía restringida hace más de una semana; una cerrada, no. */
-const DIAS = { salud: 14, 'precios-anual': 36, 'emergencia-suministro': 30, 'via-limitada': 7, 'via-demora': 7 }, DIAS_COMUN = 7;
+const DIAS = { salud: 21, 'precios-anual': 36, 'emergencia-suministro': 30, 'via-limitada': 7, 'via-demora': 7 }, DIAS_COMUN = 7;
 const dias = (i) => DIAS[i.familia] ?? (esEvento(i) ? Infinity : DIAS[i.dimension] ?? DIAS_COMUN);
 const conPlazoPropio = (i) => i.clase === 'manual' || i.dimension === 'enfen' || i.rango !== null;
 

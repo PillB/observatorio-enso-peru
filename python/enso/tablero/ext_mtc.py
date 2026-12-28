@@ -20,7 +20,7 @@ from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
 from . import ext_mtc_tabla as tabla
-from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
                        codigo_distrito, de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
@@ -343,8 +343,7 @@ def vias(ctx: Contexto) -> Lectura:
         out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos afectados", MTC,
                              dict(PERU) if codigo == "PE" else ambito(codigo), cerradas, hasta,
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
-    if horas(ctx.ahora, hasta) <= HORAS_LISTA:
-        ctx.capas["mtc"] = r, hasta
+    ctx.capas["mtc"] = (r, hasta) if horas(ctx.ahora, hasta) <= HORAS_LISTA else ListaAtrasada(hasta, tarde)
     detalle = f"Reporte de la {'noche' if r.get('turno') == 'noche' else 'mañana'} del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
     return Lectura(out, hasta, None, tarde or detalle, avisos)
 

@@ -43,6 +43,17 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     if (marcha) marcha[detenida || encima ? 'pause' : 'play']();
   }
 
+  /** La alerta enfocada, a la vista: la marcha la lleva al comienzo de la vía si está cortada o fuera. No si se la está pulsando:
+   * moverla bajo el puntero perdería el clic. */
+  function muestra() {
+    const e = document.activeElement, via = raiz.querySelector('.tb-cinta-via');
+    if (!marcha || !via.contains(e) || e.matches(':active')) return;
+    via.scrollLeft = 0; // lo que el navegador haya desplazado por su cuenta dejaría un hueco al seguir la marcha
+    const v = via.getBoundingClientRect(), a = e.getBoundingClientRect(), tren = via.firstElementChild;
+    if (a.left >= v.left && a.right <= v.right) return;
+    marcha.currentTime = (a.left - tren.getBoundingClientRect().left) / PX_POR_SEGUNDO * 1000;
+  }
+
   function dibuja({ alertas, ahora, vacia }) {
     marcha?.cancel();
     marcha = null;
@@ -74,6 +85,8 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     ajusta();
   });
 
+  raiz.addEventListener('focusin', () => queueMicrotask(muestra));
+  raiz.addEventListener('focusout', () => { const via = raiz.querySelector('.tb-cinta-via'); if (marcha && via) via.scrollLeft = 0; });
   for (const suceso of ['mouseover', 'mouseout', 'focusin', 'focusout']) raiz.addEventListener(suceso, () => queueMicrotask(ajusta));
 
   return {

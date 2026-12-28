@@ -18,7 +18,7 @@ from typing import Callable, Optional
 from urllib.parse import urlencode
 
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, de_esta_corrida, desde_iso,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, campo, de_esta_corrida, desde_iso,
                        horas, indicador)
 
 BASE = "https://www.defensoria.gob.pe"
@@ -85,8 +85,7 @@ def protestas(ctx: Contexto) -> Lectura:
     suyas = sorted((n for n in notas if es_protesta(n["titulo"])), key=lambda n: n["hora"], reverse=True)
     out = [indicador("protestas:PE", "social", f"Notas de la Defensoría sobre protestas o bloqueos en {DIAS} días", "notas", NOTAS,
                      dict(PERU), len(suyas), ultima, atrasado=tarde)]
-    if not tarde:
-        ctx.capas["protestas"] = suyas, ultima
+    ctx.capas["protestas"] = ListaAtrasada(ultima, tarde) if tarde else (suyas, ultima)
     return Lectura(out, ultima, None, tarde or "Cuenta notas publicadas, no todas las protestas del país")
 
 

@@ -563,6 +563,25 @@ def test_la_cinta_corre_se_detiene_y_abre_el_detalle(abre):
 
 
 @pytest.mark.browser
+def test_con_la_cinta_avanzada_la_alerta_enfocada_queda_a_la_vista(abre):
+    """Las primeras ya salieron por la izquierda y las últimas no han entrado: con el teclado, todas se ven enteras."""
+    page, _ = abre(_lleno())
+    page.evaluate("""() => { const a = document.querySelector('.tb-cinta-tren').getAnimations()[0]; a.currentTime = a.effect.getTiming().duration * 0.6; }""")
+    botones = page.locator(".tb-cinta ul").first.locator("button")
+    ve = """() => { const via = document.querySelector('.tb-cinta-via'), v = via.getBoundingClientRect(), e = document.activeElement.getBoundingClientRect();
+      return [e.left >= v.left - 1, e.right <= v.right + 1 || Math.abs(e.left - v.left) <= 1, via.scrollLeft]; }"""
+    botones.first.focus()
+    assert page.evaluate(ve) == [True, True, 0]
+    for _ in range(botones.count() - 1):
+        page.keyboard.press("Tab")
+        page.wait_for_timeout(30)
+        assert page.evaluate(ve) == [True, True, 0]
+    expect(botones.last).to_be_focused()
+    page.evaluate("document.activeElement.blur()")
+    assert page.evaluate("document.querySelector('.tb-cinta-via').scrollLeft") == 0
+
+
+@pytest.mark.browser
 def test_con_movimiento_reducido_la_cinta_no_corre(abre, browser):
     page, _ = abre(_lleno())
     page.emulate_media(reduced_motion="reduce")

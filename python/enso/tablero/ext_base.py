@@ -38,6 +38,14 @@ class FuenteCaida(RuntimeError):
         self.tecnico = tecnico
 
 
+class ListaAtrasada(Exception):
+    """La fuente respondió, pero lo último que trae es viejo: sus hechos no se listan como de hoy, y no es una falla de lectura."""
+
+    def __init__(self, hasta: datetime, motivo: str):
+        super().__init__(motivo)
+        self.hasta = hasta
+
+
 class EscalaCambiada(FuenteCaida):
     """Un nivel que no está en su escala. No es una fila mala: la fuente cambió, y los demás niveles tampoco valen."""
 
@@ -244,6 +252,8 @@ def de_esta_corrida(ctx: "Contexto", clave: str, que: str) -> tuple:
     """Lo que el lector de los conteos dejó hace un momento para el que lista los hechos uno por uno."""
     if clave not in ctx.capas:
         raise FuenteCaida(f"no se pudo leer {que} en esta corrida")
+    if isinstance(ctx.capas[clave], ListaAtrasada):
+        raise ctx.capas[clave]
     return ctx.capas[clave]
 
 

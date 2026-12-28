@@ -21,7 +21,7 @@ from typing import Callable, Optional
 
 from ..textnorm import fold
 from . import ext_sunass_detalle as detalle
-from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
+from .ext_base import (LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
                        HORAS_HECHO, de_esta_corrida, desde_iso, enviar, horas, hueco, indicador, iso)
 
 BASE = "https://aplicaciones.sunass.gob.pe/Interrupciones"
@@ -213,8 +213,7 @@ def cortes_de_agua(ctx: Contexto) -> Lectura:
                      atrasado=tarde), _imprevisto("PE", dict(PERU), cortes, hasta, tarde)]
     for d in departamentos():
         out += _de_departamento(d, cortes, hasta, tarde)
-    if not tarde:
-        ctx.capas["sunass"] = en_curso, hasta, todos
+    ctx.capas["sunass"] = ListaAtrasada(hasta, tarde) if tarde else (en_curso, hasta, todos)
     return Lectura(out, hasta, None, tarde or "Según la hora de reposición que prevé cada empresa, sin confirmar", dichos)
 
 
