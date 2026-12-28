@@ -39,7 +39,7 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
   nacional interrumpida y toda emergencia de suministro de los últimos 30 días. El detalle lo dice.
 * **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y
   amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si falta la densidad y no pasa de 8,
-  se dicen las horas, sin color. Uno imprevisto del que no se conocen las horas va en rojo hasta conocerlas. La cinta cuenta solo los
+  se dicen las horas, sin color; en el mapa, gris. Si todos los de la fila están en verde o sin color, la fila no lleva nivel y sigue en crisis. Uno imprevisto del que no se conocen las horas va en rojo hasta conocerlas. La cinta cuenta solo los
   que están en rojo. El color propio
   no cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
   el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
@@ -50,6 +50,7 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **La cinta.** Corre arriba de las pantallas solo con lo rojo y vigente: niveles oficiales, cortes de agua en rojo, vías cortadas y emergencias de suministro. Cada rojo lleva escrito de dónde sale
   y quién lo emite: «Oficial», «Modelo», «Registro manual» o «Criterio operativo del tablero» (cortes, vías y suministro). Si un tema tiene rojos de varios orígenes, van por separado. Cada alerta abre
   su detalle. Se detiene con su botón, al pasar el puntero o al enfocarla; con «reducir movimiento» no corre, tampoco si se activa con la página abierta, y sin sesión no se muestra.
+  Si dejó de llegar un rojo o una fuente que puede darlo, dice al costado «Puede faltar algún rojo» y de qué tema, aunque lleve otros.
 * **Zonas en «Lo que viene».** Con la cinta caben cinco en la tabla de lluvia (antes seis) y tres en la de riesgo; con agravantes, cuatro y dos; las demás siguen en «Ver las N zonas».
 * **Ayer.** Se calcula con las mismas funciones que hoy, sobre el documento de hace 24 horas. Si a ayer le faltaban reportes, se dice; si no hay registros, «Sin dato de ayer». Un documento de ayer que no llega no muestra nada y no frena la pantalla.
 * **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas.

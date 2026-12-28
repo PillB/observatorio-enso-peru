@@ -96,6 +96,13 @@ test('un hecho en rojo que dejó de llegar también cuenta, aunque su conteo sea
   assert.match(calla(i('via-demora:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin avisos ni eventos en rojo/);
 });
 
+test('lo que dejó de llegar se dice aunque la cinta lleve otro rojo', () => {
+  const lluvia = i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado: 'atrasado', motivo: 'x', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const falta = (...l) => { const d = docs(...AGUA, ...l), filas = afuera(d, AHORA); return [alertasRojas(filas).every((a) => a.tema === 'agua'), sinRojos(filas, d.externo, AHORA).falta]; };
+  assert.deepEqual(falta(lluvia), [true, ['Lluvia']]);
+  assert.deepEqual(falta(), [true, undefined]);
+});
+
 test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos', () => {
   const dice = (id, dimension, estado, clase = 'reporte') => {
     const d = docs(i(`${id}:PE`, dimension, PE, null, null, { fuente: id, estado: 'sin_dato', motivo: 'no respondió' }));
@@ -360,6 +367,11 @@ test('lo registrado a mano sobre combustible llena su fila, aunque no haya decla
 test('lo registrado a mano no le quita el rojo a una emergencia abierta: le suma el lugar', () => {
   const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina')), 'combustible');
   assert.deepEqual([f.chip, f.texto], ['r3', 'Suministro de gas natural en emergencia: Arequipa y Tacna; además, Madre de Dios']);
+});
+
+test('un hecho a mano en un lugar que la fila ya nombra por otro motivo se dice entero', () => {
+  const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', dep('04', 'Arequipa'))), 'combustible');
+  assert.match(f.texto, /emergencia: Arequipa y Tacna; además, Grifos sin gasolina, Arequipa$/);
 });
 
 test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {

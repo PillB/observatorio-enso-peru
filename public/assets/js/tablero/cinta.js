@@ -14,9 +14,12 @@ const origen = (a) => html`<small>${[ORIGEN[a.tipoOrigen], a.emisor].filter(Bool
 const item = (copia, ahora) => (a) => html`<li><button type="button" data-alerta="${a.tema}" ${copia ? html`tabindex="-1"` : ''}><b>${a.titulo}</b> ${origen(a)} <span>${a.texto}</span> ${hora(a.hora, ahora)}</button></li>`;
 const lista = (alertas, copia, ahora) => html`<ul ${copia ? html`aria-hidden="true"` : ''}>${alertas.map(item(copia, ahora))}</ul>`;
 
-const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">Avisos y eventos en rojo</strong>
+/** Con más de dos temas se dice cuántos son: la cinta es una sola línea, y cada fila ya dice lo suyo. */
+const faltante = (falta) => html`<span class="tb-cinta-falta">Puede faltar algún rojo: ${falta.length > 2 ? `${falta.length} temas sin dato nuevo` : falta.join(' y ')}</span>`;
+
+const cuerpo = (alertas, corre, ahora, falta) => html`<strong class="tb-cinta-rotulo">Avisos y eventos en rojo</strong>
   <div class="tb-cinta-via" ${corre ? '' : html`tabindex="0" role="region" aria-label="Lista de avisos y eventos en rojo"`}><div class="tb-cinta-tren">${lista(alertas, false, ahora)}${corre ? lista(alertas, true, ahora) : ''}</div></div>
-  ${corre ? html`<button type="button" class="tb-btn" data-detiene aria-pressed="false">Detener</button>` : ''}`;
+  ${falta?.length ? faltante(falta) : ''}${corre ? html`<button type="button" class="tb-btn" data-detiene aria-pressed="false">Detener</button>` : ''}`;
 
 const nada = ({ rotulo, texto }) => html`<strong class="tb-cinta-rotulo tb-cinta-nada">${rotulo}</strong><span>${texto}</span>`;
 
@@ -33,8 +36,9 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
   let clave = null, marcha = null, detenida = false, puesto = null;
 
   function arranca() {
+    // Hasta la mitad del tren, que lleva la lista dos veces: así sigue bien si cambia el tamaño de la letra.
     const tren = raiz.querySelector('.tb-cinta-tren'), largo = tren.firstElementChild.getBoundingClientRect().width;
-    marcha = tren.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${largo}px)` }], { duration: largo / PX_POR_SEGUNDO * 1000, iterations: Infinity });
+    marcha = tren.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: largo / PX_POR_SEGUNDO * 1000, iterations: Infinity });
     ajusta();
   }
 
@@ -52,13 +56,14 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     ajusta(); // primero se detiene: si no, avanza unos píxeles más mientras la pausa surte efecto
     const v = via.getBoundingClientRect(), a = e.getBoundingClientRect(), tren = via.firstElementChild;
     if (a.left >= v.left && a.right <= v.right) return;
-    marcha.currentTime = (a.left - tren.getBoundingClientRect().left) / PX_POR_SEGUNDO * 1000;
+    const t = tren.getBoundingClientRect();
+    marcha.currentTime = (a.left - t.left) / (t.width / 2) * marcha.effect.getTiming().duration;
   }
 
   function dibuja({ alertas, ahora, vacia }) {
     marcha?.cancel();
     marcha = null;
-    raiz.innerHTML = (alertas.length ? cuerpo(alertas, !quieto.matches, ahora) : nada(vacia)).toString();
+    raiz.innerHTML = (alertas.length ? cuerpo(alertas, !quieto.matches, ahora, vacia?.falta) : nada(vacia)).toString();
     if (alertas.length && !quieto.matches) arranca();
     rotula();
   }
@@ -91,10 +96,11 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
   for (const suceso of ['mouseover', 'mouseout', 'focusin', 'focusout']) raiz.addEventListener(suceso, () => queueMicrotask(ajusta));
 
   return {
-    /** ``null`` la esconde y la vacía: sin sesión no queda nada de lo que mostró. ``vacia`` es lo que dice si no hay ningún rojo.
+    /** ``null`` la esconde y la vacía: sin sesión no queda nada de lo que mostró. ``vacia`` es lo que dice si no hay
+     * ningún rojo; de ella, ``falta`` se dice siempre.
      * Se redibuja también al cambiar el día: «20:00» pasa a ser «ayer 20:00». */
     pone(alertas, ahora, vacia) {
-      const nueva = alertas && JSON.stringify([alertas, diaLima(ahora), alertas.length ? null : vacia]);
+      const nueva = alertas && JSON.stringify([alertas, diaLima(ahora), alertas.length ? vacia?.falta : vacia]);
       raiz.hidden = !alertas;
       const devuelve = alertas && puesto && nueva !== clave ? enfocado(alertas) : () => {};
       puesto = alertas && { alertas, ahora, vacia };

@@ -46,7 +46,7 @@ const mapa = (m) => html`<figure class="${m.titulo ? 'tb-recuadro' : 'tb-pais'}"
   ${m.zonas.map((z) => html`<path d="${z.d}" class="${z.rango === undefined ? 'tb-z' : relleno(z.rango)}"/>`)}
   ${m.nombres.map((x) => html`<text x="${x.x}" y="${x.y}" font-size="${m.letra}" stroke-width="${m.letra / 5}">${x.texto}</text>`)}</svg></figure>`;
 
-const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso']];
+const LEYENDA = [[3, 'más de 8 horas, o imprevisto sin horas conocidas'], [2, '6 a 8 horas, distrito denso'], [1, '6 a 8 horas, o 4 a 6 en uno denso'], [0, 'menos que eso'], [SIN_COLOR, 'hay corte, pero falta un dato para el color']];
 
 /** Días que abarca el horario, desde las 00:00 de hoy. */
 const DIAS = 3;

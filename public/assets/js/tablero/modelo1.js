@@ -196,7 +196,7 @@ function emergencias(lista) {
 function soloConteo(lista) {
   const [i] = lista.filter((x) => vivo(x)).sort(nacionalPrimero);
   if (!i) return null;
-  return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i };
+  return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${i.nombre}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, modelo: i.clase === 'modelo', de: i, calma: i.valor === 0 };
 }
 
 const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -285,16 +285,16 @@ function dondeImprevistos(lista, imprevistos) {
   return imprevistos.length ? porDepto(imprevistos.filter((i) => colorPropio(i) === peor)).map(([nombre]) => nombre) : conCuenta(lista, 'agua-imprevistos').map((i) => i.ambito.nombre);
 }
 
-/** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo) y el programado cuenta si pasa
- * de 8 horas seguidas. */
+/** Los cortes de agua en curso: el imprevisto lleva el color del más grave (sin sus horas, rojo; en verde o
+ * sin densidad, ninguno, y sigue en «Crisis activa») y el programado cuenta si pasa de 8 horas seguidas. ``cinta`` es solo lo rojo. */
 function porCortes(lista) {
   const pais = lista.find((i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && vivo(i) && i.valor > 0);
   const imprevistos = eventosDe(lista, 'corte-imprevisto'), largos = eventosDe(lista, 'corte-programado').filter(esRojoPropio);
-  const rango = pais ? (imprevistos.length ? Math.max(1, ...imprevistos.map(colorPropio)) : 3) : 0;
+  const rango = pais ? (imprevistos.length ? Math.max(...imprevistos.map(colorPropio)) : 3) : 0;
   const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
   const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
-  if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), hora: largos[0].datosHasta, propio: true };
-  return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
+  if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), cinta: deLargos, hora: largos[0].datosHasta, propio: true };
+  return pais ? { ...(rango ? { chip: `r${rango}`, palabra: PALABRA[rango] } : { chip: 'conteo', palabra: 'Conteo' }), texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
 
 function rojoPropio(id, lista) {
@@ -374,17 +374,18 @@ function nivelTapado(oficial, antes) {
 function conPropio(id, { lista, sueltos }, oficial, ahora) {
   const propio = rojoPropio(id, sueltos);
   if (!propio) return oficial;
-  if (rangoDe(oficial) >= rangoDe(propio) && !oficial.modelo) return { ...oficial, tambien: propio.texto };
+  if (rangoDe(oficial) && rangoDe(oficial) >= rangoDe(propio) && !oficial.modelo) return { ...oficial, tambien: propio.texto };
   return { ...propio, texto: `${propio.texto}${nivelTapado(oficial, ultimoNivel(lista, ahora))}`, falta: oficial.falta, oficial };
 }
 
-/** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma su lugar. */
+/** La fila de un tema con lo reciente. Un hecho registrado a mano sin nivel no se pierde: si no llena la fila, suma
+ * su lugar o, si la fila ya nombra ese lugar por otro motivo, el hecho entero. */
 function filaDe(id, datos, ahora) {
   const fila = conPropio(id, datos, deFuentes(datos, ahora), ahora), mano = registrado(datos.lista);
-  if (!mano || fila.de === mano.de || fila.texto.includes(mano.de.ambito.nombre)) return fila;
+  if (!mano || fila.de === mano.de) return fila;
   if (fila.chip === 'r0') return { ...mano, oficial: fila };
   if (sinNoticia(fila)) return { ...mano, texto: `${mano.texto}. ${fila.texto}` }; // falta la fuente: el hecho va entero, y se dice qué falta
-  return { ...fila, texto: `${fila.texto}; además, ${mano.de.ambito.nombre}` };
+  return { ...fila, texto: `${fila.texto}; además, ${fila.texto.includes(mano.de.ambito.nombre) ? mano.texto : mano.de.ambito.nombre}` };
 }
 
 // --- Crisis, riesgo o en calma ------------------------------------------------------------------------------------
@@ -461,10 +462,13 @@ function cortesEnRojo(f) {
   return `${fmtNumber(rojos.length)} ${rojos.length === 1 ? 'corte imprevisto' : 'cortes imprevistos'} en rojo: ${porDepto(rojos).map(([nombre, n]) => `${nombre} ${fmtNumber(n)}`).join(', ')}`;
 }
 
+/** El texto de una fila sin lo que no está en rojo, si lo tiene aparte. */
+const soloRojo = (r) => r.cinta || r.texto;
+
 function resumenPropio(f) {
   const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
   if (r?.chip !== 'r3') return [];
-  if (!r.de) return [{ tema: f.id, titulo: f.titulo, ...propioDe(f.lista.find((i) => vivo(i) && esRojoPropio(i))), texto: r.texto, hora: r.hora }];
+  if (!r.de) return [{ tema: f.id, titulo: f.titulo, ...propioDe(f.lista.find((i) => vivo(i) && esRojoPropio(i))), texto: soloRojo(r), hora: r.hora }];
   const enRojo = cortesEnRojo(f);
   if (enRojo) return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: enRojo, hora: r.hora }];
   const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
@@ -501,12 +505,14 @@ const sinRespuesta = (externo, ahora) => {
   return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
 };
 
-/** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. */
+/** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. ``falta`` son los
+ * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
-  if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
-  if (caidos.length) return { rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió o está atrasada una fuente que puede darlos.` };
+  const falta = [...new Set([...callados, ...caidos])];
+  if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
+  if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió o está atrasada una fuente que puede darlos.` };
   return { rotulo: 'Sin avisos ni eventos en rojo en los temas del Tablero', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 

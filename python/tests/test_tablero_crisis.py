@@ -40,6 +40,15 @@ def test_las_emergencias_abiertas_son_las_que_ninguna_norma_termino():
     assert una["Perú"]["nombre"].startswith("Suministro de combustibles en emergencia") and una["Perú"]["datosHasta"] == "2026-11-13T05:00:00Z"
 
 
+@pytest.mark.parametrize("producto, nombre", [("Diésel B5", "diésel"), ("gasohol regular", "gasohol"), ("gasolinas", "gasolina"),
+                                              ("combustibles líquidos, incluido el diésel", "combustibles")])
+def test_una_declaratoria_de_un_solo_combustible_se_muestra(producto, nombre):
+    ahora = desde_iso("2026-12-25T00:00:00Z")
+    (una,) = ext_minem.abiertas([_norma(18, f"Declarar en emergencia el suministro de {producto} en Loreto")], ahora)
+    (fila,) = ext_minem._filas(una, ahora, None)
+    assert fila["nombre"].startswith(f"Suministro de {nombre} en emergencia") and fila["ambito"]["nombre"] == "Loreto"
+
+
 DECLARA = "Declarar en emergencia el suministro de GLP en Piura"
 TERMINA = "Disponer la terminación de la declaratoria de emergencia del suministro de GLP en Piura"
 
@@ -158,6 +167,10 @@ def test_la_regla_de_medicinas_acierta_en_lo_etiquetado_a_mano():
 @pytest.mark.parametrize("frase, falta", [
     ("verificó el adecuado abastecimiento de medicamentos", False),
     ("destacó el abastecimiento oportuno de medicinas", False),
+    ("verificó que atiende sin problemas de abastecimiento de medicamentos", False),
+    ("no encontró deficiencias en el abastecimiento de medicamentos", False),
+    ("no halló desabastecimiento de medicamentos", False),
+    ("no encontró deficiencias en el abastecimiento de vacunas, pero sí falta de medicamentos", True),
     ("halló problemas de abastecimiento de medicamentos", True),
     ("advirtió que no se garantiza el abastecimiento de medicamentos", True),
     ("alertó del limitado abastecimiento de medicinas", True),
