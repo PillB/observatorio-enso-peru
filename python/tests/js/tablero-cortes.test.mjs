@@ -146,6 +146,7 @@ test('un programado de más de 8 horas va en rojo también en «Afuera» y en la
   assert.deepEqual([agua(...juntos).chip, agua(...juntos).texto], ['r3', 'Cortes programados de más de 8 horas en Cusco; cortes imprevistos en Lima']);
   const cinta = alertasRojas(afuera(docs(...juntos), AHORA)).map((a) => a.texto);
   assert.ok(cinta.some((t) => t.startsWith('Cusco: Tipo: programada')) && !cinta.some((t) => t.startsWith('La Molina')));
+  assert.ok(cinta.every((t) => !t.includes('Lima')), 'Lima no tiene ningún corte en rojo');
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 0), { ...LARGO, nivel: nivel('naranja') }).chip === 'r3', false);
 });
 
@@ -154,6 +155,22 @@ test('un corte que ya ocurre va en «Crisis activa» aunque no sea rojo', () => 
     const f = agua(cuenta('PE', 1), imprevistos('PE', 1), corte('7', distrito('150114', 'La Molina (Lima)'), 10, color));
     assert.deepEqual([f.chip, f.grupo], [chip, 'crisis']);
   }
+});
+
+test('un imprevisto en verde o sin densidad sigue en «Crisis activa», sin ponerle un color que no tiene', () => {
+  const sinDensidad = { rango: null, texto: '5 horas seguidas', escala: 'equipo', original: 'sin densidad' };
+  for (const n of [nivel('verde'), sinDensidad]) {
+    const f = agua(cuenta('PE', 1), imprevistos('PE', 1), { ...MOLINA, nivel: n });
+    assert.deepEqual([f.chip, f.palabra, f.texto, f.grupo], ['conteo', 'Conteo', 'Cortes imprevistos en Lima', 'crisis']);
+  }
+});
+
+test('cero cortes no es un riesgo: va con lo que está en calma', () => {
+  assert.deepEqual([agua(cuenta('PE', 0)).chip, agua(cuenta('PE', 0)).grupo, agua(cuenta('PE', 2)).grupo], ['conteo', 'calma', 'riesgo']);
+});
+
+test('la leyenda del mapa explica el gris de un corte sin nivel', () => {
+  assert.match(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} }).toString().match(/<ul class="tb-leyenda">.*?<\/ul>/s)[0], /Sin nivel.*falta un dato para el color/s);
 });
 
 test('un corte solo de desagüe no suma, no da color y se lista aparte con su nombre', () => {

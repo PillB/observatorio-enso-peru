@@ -26,7 +26,8 @@ MINEM = Fuente("minem-emergencias", "MINEM", "Emergencias de suministro de combu
 UNA = Fuente("minem-emergencia", MINEM.institucion, "Emergencias de suministro, una por una", PAGINA, MINEM.licencia, "reporte",
              HORAS_HECHO, "transporte")
 
-_PRODUCTOS = (("gas natural", "gas natural"), ("glp", "GLP"), ("gas licuado", "GLP"), ("combustibles", "combustibles"))
+_PRODUCTOS = (("gas natural", "gas natural"), ("glp", "GLP"), ("gas licuado", "GLP"), ("combustibles", "combustibles"),
+              ("diesel", "diésel"), ("gasohol", "gasohol"), ("gasolina", "gasolina"))
 _DECLARA = re.compile(r"^declarar en (?:situacion de )?emergencia\b")
 _TERMINA = re.compile(r"^disponer la terminacion de la declaratoria de emergencia\b")
 _AMPLIA = re.compile(r"^(?:ampliar|prorrogar|extender|disponer la (?:ampliacion|prorroga|extension))\b.*\bemergencia\b")
