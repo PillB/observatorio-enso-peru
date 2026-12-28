@@ -46,7 +46,7 @@ Primera corrida real, el 27 de diciembre de 2026 a las 18:45 de Lima, en la rama
 | En el diurno del 26 de diciembre | 6 interrumpidos y 118 restringidos, igual que el resumen del MTC |
 | Textos leídos por el modelo | 124; 23 dicen si se pasa, los demás no lo dicen |
 
-La limpieza de esa carga la hizo el respaldo en JavaScript, porque el n8n de Windows no trae ejecutor de Python. Las dos versiones dan lo mismo con esos Excel fuera de n8n; el nodo de Python dentro de n8n todavía no se probó.
+La limpieza de esa carga la hizo el respaldo en JavaScript, porque el n8n de Windows no trae ejecutor de Python. Las dos versiones dan lo mismo con esos Excel fuera de n8n; el nodo de Python dentro de n8n todavía no se ha visto funcionar: en las imágenes `n8nio/n8n` 2.44.4 y 1.123.85 de la prueba automática también actuó el respaldo.
 
 La primera corrida por horario, ese día a las 22:00, sumó los 4 reportes que faltaban: 169 tramos y 1780 filas, con 6 interrumpidos y 126 restringidos en el nocturno del 27.
 
