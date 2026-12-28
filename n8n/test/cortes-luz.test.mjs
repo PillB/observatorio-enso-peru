@@ -12,6 +12,7 @@ const GEO = require('../lib/luz-ubigeo.json');
 const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const real = () => JSON.parse(leer('fixtures/cortes-luz/consulta-alerta.json'));
 const AHORA = Date.parse('2026-12-28T08:29:43-05:00');
+const unir = (previas, actuales) => luz.unir(previas, actuales, AHORA);
 const cortes = (r = real()) => luz.leerCortes(r, GEO, AHORA);
 const uno = (filas, registro) => filas.find((f) => f.registro === registro);
 const flujo = PROPOSALS['cortes-luz/enso-n8n-cortes-luz.json'];
@@ -40,16 +41,16 @@ test('cortes de luz: un ubigeo que solo dice el departamento no inventa la provi
 });
 
 test('cortes de luz: el registro doble se señala y no se cuenta dos veces', () => {
-  const filas = luz.unir([], cortes());
+  const filas = unir([], cortes());
   assert.equal(uno(filas, '20266061').repetido_de, '20266060');
   assert.equal(uno(filas, '20266060').repetido_de, '');
   assert.equal(uno(filas, '20265990').repetido_de, '20265989');
   const otra = cortes().map((c) => (c.registro === '20266061' ? { ...c, lugares: 'OTRO' } : c));
-  assert.equal(uno(luz.unir([], otra), '20266061').repetido_de, '', 'con otro lugar es otro corte');
+  assert.equal(uno(unir([], otra), '20266061').repetido_de, '', 'con otro lugar es otro corte');
 });
 
 test('cortes de luz: el CSV se vuelve a leer igual, con comas, comillas y saltos', () => {
-  const filas = luz.unir([], cortes());
+  const filas = unir([], cortes());
   filas[0].detalle = 'Dice "falla", en\ndos líneas';
   assert.deepEqual(luz.leerCsv(luz.escribirCsv(filas)), filas);
   assert.throws(() => luz.leerCsv('registro,inicio\n1,2\n'), /columnas esperadas/);
@@ -57,21 +58,31 @@ test('cortes de luz: el CSV se vuelve a leer igual, con comas, comillas y saltos
 });
 
 test('cortes de luz: lo que sale de los 30 días se conserva y lo que la empresa retira se señala', () => {
-  const todas = luz.unir([], cortes());
+  const todas = unir([], cortes());
   const viejo = { ...todas[0], registro: '20260001', inicio: '2026-11-01 00:00:00' };
   const sinUno = cortes().filter((c) => c.registro !== '20266264');
-  const filas = luz.unir([...todas, viejo], sinUno);
+  const filas = unir([...todas, viejo], sinUno);
   assert.equal(uno(filas, '20260001').retirado, 'no');
   assert.equal(uno(filas, '20266264').retirado, 'si');
-  assert.equal(uno(luz.unir(filas, cortes()), '20266264').retirado, 'no', 'si vuelve a aparecer, vuelve a contar');
-  assert.throws(() => luz.unir(todas, cortes().filter((c) => c.registro < '20266000' || c.registro === '20266267')), /respuesta parece incompleta/);
+  assert.equal(uno(unir(filas, cortes()), '20266264').retirado, 'no', 'si vuelve a aparecer, vuelve a contar');
+  assert.throws(() => unir(todas, cortes().filter((c) => c.registro < '20266000' || c.registro === '20266267')), /respuesta parece incompleta/);
+});
+
+test('cortes de luz: una fecha mal escrita no alarga los 30 días y una respuesta recortada no los encoge', () => {
+  const salidos = Array.from({ length: 5 }, (_, i) => ({ ...cortes()[0], registro: String(20260001 + i), inicio: '2026-11-20 00:00:00' }));
+  const todas = unir([], [...cortes(), ...salidos]);
+  const r = real();
+  for (const f of r.d) if (f.Reg_cod === '20265989') Object.assign(f, { Fec_ini: '18/12/2025 12:59:53' });
+  assert.ok(unir(todas, cortes(r)).every((f) => f.retirado === 'no'));
+  // Solo los últimos 7 días: faltan los cuatro cortes del 18 y el 20 de diciembre, de los diez que se conocían.
+  assert.throws(() => unir(todas, cortes().filter((c) => c.inicio >= '2026-12-21')), /Faltan 4 de 10 cortes/);
 });
 
 test('cortes de luz: una hora de fin que llega después actualiza el corte sin duplicarlo', () => {
-  const previas = luz.unir([], cortes());
+  const previas = unir([], cortes());
   const r = real();
   for (const f of r.d) if (f.Reg_cod === '20266264') f.Fec_fin = '27/12/2026 23:41:45';
-  const filas = luz.unir(previas, cortes(r));
+  const filas = unir(previas, cortes(r));
   assert.equal(filas.length, previas.length);
   assert.equal(uno(filas, '20266264').horas, '3');
   const s = luz.resumir(filas, previas, AHORA);
@@ -80,7 +91,7 @@ test('cortes de luz: una hora de fin que llega después actualiza el corte sin d
 
 test('cortes de luz: el resumen cuenta las últimas 24 horas', () => {
   // Del extracto, desde el 27 a las 08:29 solo empezaron 20266264 (20:41, lluvias, sin fin) y 20266258 (16:07, lluvias).
-  const filas = luz.unir([], cortes());
+  const filas = unir([], cortes());
   assert.deepEqual(luz.resumir(filas, [], AHORA).ultimas_24_horas, { cortes: 2, por_fenomenos_naturales: 2, sin_hora_de_fin: ['20266264'] });
   const limite = Date.parse('2026-12-28T16:07:00-05:00');
   assert.equal(luz.resumir(filas, [], limite).ultimas_24_horas.cortes, 2, 'a las 24 horas exactas todavía cuenta');
@@ -89,10 +100,10 @@ test('cortes de luz: el resumen cuenta las últimas 24 horas', () => {
 
 test('cortes de luz: el resumen no cuenta los repetidos ni los retirados', () => {
   const doble = { ...uno(cortes(), '20266264'), registro: '20266300' };
-  const filas = luz.unir([], [...cortes(), doble]);
+  const filas = unir([], [...cortes(), doble]);
   assert.equal(filas.length, cortes().length + 1);
   assert.equal(luz.resumir(filas, [], AHORA).ultimas_24_horas.cortes, 2);
-  const retirado = luz.unir(filas, [...cortes(), doble].filter((c) => c.registro !== '20266258'));
+  const retirado = unir(filas, [...cortes(), doble].filter((c) => c.registro !== '20266258'));
   assert.equal(luz.resumir(retirado, [], AHORA).ultimas_24_horas.cortes, 1);
 });
 
@@ -113,6 +124,13 @@ test('cortes de luz: una respuesta vacía, vieja o con otro formato detiene la c
   assert.throws(() => cambia({ Fec_ini: '12/27/2026 10:00:00' }), /formato de Fec_ini/);
   assert.throws(() => cambia({ Fec_ini: '31/11/2026 10:00:00' }), /formato de Fec_ini/);
   assert.throws(() => cambia({ Sis_ubigeo: '2001' }), /Ubigeo inesperado/);
+  assert.throws(() => cambia({ Sis_ubigeo: '990101' }), /Ubigeo inesperado/);
+  assert.throws(() => cambia({ Sis_ubigeo: '990000' }), /Ubigeo inesperado/);
+  assert.throws(() => cambia({ Sis_ubigeo: '209901' }), /Ubigeo inesperado/);
+  assert.throws(() => cambia({ Afec_usuarios: '18,105' }), /Usuarios inesperados/);
+  assert.equal(cambia({ Afec_usuarios: ' ' })[0].usuarios, '');
+  assert.throws(() => cambia({ Mot_causa: 'SISMO' }), /valor nuevo en Mot_causa: «SISMO»/);
+  assert.equal(cambia({ Mot_causa: 'FENÓMENOS NATURALES' })[0].causa, 'Fenómenos naturales', 'con tilde es la misma causa');
   const { Mot_causa: _quitada, ...sinCausa } = real().d[0];
   assert.throws(() => cortes({ d: [sinCausa] }), /falta Mot_causa/);
   // Lo último registrado es del 28 a las 05:52:40; tres días después, justo, todavía vale.
@@ -123,6 +141,7 @@ test('cortes de luz: una respuesta vacía, vieja o con otro formato detiene la c
 
 test('cortes de luz: el detalle sale sin correos, celulares ni DNI, y conserva los códigos de equipos', () => {
   assert.equal(luz.sinContacto('Llamar al 987 654 321 o +51987654321, a@b.pe, DNI: 12345678'), 'Llamar al [teléfono] o [teléfono], [correo] [documento]');
+  for (const t of ['D.N.I. 12345678', 'DNI Nro. 12345678', 'DNI N° 12345678', '987.654.321', '+51.987.654.321']) assert.doesNotMatch(luz.sinContacto(t), /\d/, t);
   for (const t of ['estructura EMT 2117721', 'recloser I404199', 'línea L-6168 de 60 kV', 'NMT011250', 'medidor 12987654321']) assert.equal(luz.sinContacto(t), t);
   const [c] = cortes({ d: [{ ...real().d[0], Mot_detalle: '=HYPERLINK("x")' }] });
   assert.equal(c.detalle, 'HYPERLINK("x")');

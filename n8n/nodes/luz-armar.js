@@ -4,7 +4,7 @@ const { nueva, anterior, parents, base } = leerPublicado($('Leer rama').first().
 const ahora = Date.now();
 const previas = leerCsv(anterior);
 const actuales = leerCortes($input.first().json, GEO, ahora);
-const filas = unir(previas, actuales);
+const filas = unir(previas, actuales, ahora);
 const csv = escribirCsv(filas);
 const cambio = csv !== anterior;
 const resumen = resumir(filas, previas, ahora);

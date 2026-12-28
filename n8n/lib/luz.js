@@ -7,6 +7,8 @@ const CAMPOS = ['Reg_cod', 'Reg_fecha', 'Fec_ini', 'Fec_fin', 'Mot_motivo', 'Mot
 /** Si faltan más cortes que esta parte de los que ya se conocían, la respuesta está incompleta y no se publica. */
 const PERDIDA_MAXIMA = 0.2;
 const DIAS_SIN_CORTES = 3;
+/** La fuente da 30 días. Se deja uno de margen, porque el borde se mueve con la hora. */
+const DIAS_SEGUROS = 29;
 const HORA = 3600000;
 const NOMBRES = { FALLA: 'Falla', OPERACION: 'Operación', PROGRAMADO: 'Programado', 'RECHAZO DE CARGA': 'Rechazo de carga', INTERNAS: 'Internas',
   'FENOMENOS NATURALES': 'Fenómenos naturales', TERCEROS: 'Terceros', 'OTROS SUMINISTRADORES': 'Otros suministradores', DISTRIBUCION: 'Distribución',
@@ -14,10 +16,15 @@ const NOMBRES = { FALLA: 'Falla', OPERACION: 'Operación', PROGRAMADO: 'Programa
 
 const texto = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
 /** El detalle lo escribe la empresa a mano: se quitan correos, celulares y DNI antes de publicarlo. */
-const sinContacto = (t) => t.replace(/\S+@\S+/g, '[correo]').replace(/\bDNI\D{0,5}\d{8}\b/gi, '[documento]').replace(/(?<!\d)(?:\+?51[ -]?)?9\d{2}[ -]?\d{3}[ -]?\d{3}(?!\d)/g, '[teléfono]');
+const sinContacto = (t) => t.replace(/\S+@\S+/g, '[correo]').replace(/\bD\.? ?N\.? ?I\b\D{0,15}\d{8}\b/gi, '[documento]').replace(/(?<!\d)(?:\+?51[ .-]?)?9\d{2}[ .-]?\d{3}[ .-]?\d{3}(?!\d)/g, '[teléfono]');
 /** Una celda que empieza como fórmula no debe ejecutarse al abrir el CSV en una hoja de cálculo. */
 const sinFormula = (t) => t.replace(/^[=+@\-\s]+/, '');
-const nombre = (v) => { const t = texto(v); return NOMBRES[t] ?? sinFormula(t); };
+/** Motivo, causa y origen salen de listas cerradas. Con una palabra nueva los conteos saldrían mal sin avisar: se detiene. */
+function nombre(v, campo) {
+  const n = NOMBRES[texto(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()];
+  if (!n) throw new Error(`Osinergmin usa un valor nuevo en ${campo}: «${texto(v)}»`);
+  return n;
+}
 /** Las horas de la fuente son de Lima, que está siempre en UTC−5. */
 const instante = (f) => Date.parse(`${f.replace(' ', 'T')}-05:00`);
 const enLima = (ms) => new Date(ms - 5 * HORA).toISOString().slice(0, 19).replace('T', ' ');
@@ -39,11 +46,15 @@ function duracion(inicio, fin) {
   return h >= 0 ? String(Math.round(h * 100) / 100) : '';
 }
 
-function comprobarFila(f) {
+/** Un ubigeo que termina en 0000 solo dice el departamento. En los demás, la provincia tiene que existir. */
+const ubigeoConocido = (u, geo) => /^\d{6}$/.test(u) && u.slice(0, 2) in geo && (u.endsWith('0000') || u.slice(0, 4) in geo);
+
+function comprobarFila(f, geo) {
   const faltan = CAMPOS.filter((c) => !(c in f));
   if (faltan.length) throw new Error(`Osinergmin cambió sus columnas: falta ${faltan.join(', ')}`);
   if (!/^\d{5,}$/.test(texto(f.Reg_cod))) throw new Error(`Código de registro inesperado: «${texto(f.Reg_cod)}»`);
-  if (!/^\d{6}$/.test(texto(f.Sis_ubigeo))) throw new Error(`Ubigeo inesperado en ${f.Reg_cod}: «${texto(f.Sis_ubigeo)}»`);
+  if (!ubigeoConocido(texto(f.Sis_ubigeo), geo)) throw new Error(`Ubigeo inesperado en ${f.Reg_cod}: «${texto(f.Sis_ubigeo)}»`);
+  if (!/^\d*$/.test(texto(f.Afec_usuarios))) throw new Error(`Usuarios inesperados en ${f.Reg_cod}: «${texto(f.Afec_usuarios)}»`);
 }
 
 /** Todas las filas de un registro son el mismo corte en otro lugar: los usuarios son del corte entero y no se suman. */
@@ -52,12 +63,11 @@ function corteDe(filas, geo) {
   const inicio = fecha(f.Fec_ini, 'Fec_ini');
   const fin = texto(f.Fec_fin) ? fecha(f.Fec_fin, 'Fec_fin') : '';
   const ubigeos = filas.map((x) => texto(x.Sis_ubigeo));
-  const usuarios = texto(f.Afec_usuarios);
   return {
     registro: texto(f.Reg_cod), inicio, fin, horas: duracion(inicio, fin), departamentos: juntos(ubigeos.map((u) => geo[u.slice(0, 2)])),
     provincias: juntos(ubigeos.map((u) => geo[u.slice(0, 4)])), lugares: juntos(filas.map((x) => sinFormula(texto(x.Sis_lugar)))), ubigeos: juntos(ubigeos),
-    empresa: sinFormula(texto(f.empresa)), motivo: nombre(f.Mot_motivo), causa: nombre(f.Mot_causa), detalle: sinFormula(sinContacto(texto(f.Mot_detalle))),
-    origen: nombre(f.Inst_tipo), usuarios: /^\d+$/.test(usuarios) ? usuarios : '', registrado: fecha(f.Reg_fecha, 'Reg_fecha'), repetido_de: '', retirado: 'no',
+    empresa: sinFormula(texto(f.empresa)), motivo: nombre(f.Mot_motivo, 'Mot_motivo'), causa: nombre(f.Mot_causa, 'Mot_causa'), detalle: sinFormula(sinContacto(texto(f.Mot_detalle))),
+    origen: nombre(f.Inst_tipo, 'Inst_tipo'), usuarios: texto(f.Afec_usuarios), registrado: fecha(f.Reg_fecha, 'Reg_fecha'), repetido_de: '', retirado: 'no',
   };
 }
 
@@ -65,7 +75,7 @@ function corteDe(filas, geo) {
 function leerCortes(respuesta, geo, ahora) {
   const filas = respuesta && respuesta.d;
   if (!Array.isArray(filas) || !filas.length) throw new Error('Osinergmin no devolvió cortes; no se publica nada');
-  filas.forEach(comprobarFila);
+  filas.forEach((f) => comprobarFila(f, geo));
   const grupos = new Map();
   for (const f of filas) grupos.set(texto(f.Reg_cod), [...(grupos.get(texto(f.Reg_cod)) ?? []), f]);
   const cortes = [...grupos.values()].map((g) => corteDe(g, geo));
@@ -106,11 +116,12 @@ const masNuevo = (a, b) => b.inicio.localeCompare(a.inicio) || Number(b.registro
 
 /**
  * Une lo publicado con lo que da hoy la fuente. Lo que salió de los 30 días se conserva. Lo que sigue en esos días y ya no
- * viene, la empresa lo retiró: queda con «retirado».
+ * viene, la empresa lo retiró: queda con «retirado». Los días se cuentan desde ahora y no desde la respuesta: así una
+ * fecha mal escrita no los alarga y una respuesta recortada no los encoge.
  */
-function unir(previas, actuales) {
+function unir(previas, actuales, ahora) {
   const hoy = new Set(actuales.map((c) => c.registro));
-  const desde = actuales.map((c) => c.inicio).sort()[0];
+  const desde = enLima(ahora - DIAS_SEGUROS * 24 * HORA);
   const enVentana = previas.filter((f) => f.inicio > desde && f.retirado === 'no');
   const perdidas = enVentana.filter((f) => !hoy.has(f.registro));
   if (perdidas.length > enVentana.length * PERDIDA_MAXIMA) throw new Error(`Faltan ${perdidas.length} de ${enVentana.length} cortes ya conocidos: la respuesta parece incompleta y no se publica`);

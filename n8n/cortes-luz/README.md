@@ -18,7 +18,7 @@ flowchart TD
 | Tramo | Qué hace | Si falla |
 |---|---|---|
 | Pedido | Un solo pedido por corrida, a `ConsultaAlerta`, el servicio que usa la propia página. Unos 900 KB | Tres intentos; luego termina en error sin publicar |
-| Comprobación | Exige las columnas, las fechas y los ubigeos conocidos | Termina en error si la respuesta viene vacía, con otro formato, sin registros nuevos en tres días o sin más de uno de cada cinco cortes ya conocidos de esos 30 días |
+| Comprobación | Exige las columnas, las fechas, los ubigeos conocidos, los usuarios en número y los motivos, causas y orígenes de siempre | Termina en error si la respuesta viene vacía, con otro formato, sin registros nuevos en tres días o sin más de uno de cada cinco cortes ya conocidos de esos 30 días |
 | Tabla | Junta las filas de un mismo corte, conserva los que ya salieron de los 30 días y señala los repetidos y los retirados | No borra filas: solo las señala |
 | Publicación | `cortes_luz.csv` y `estado.json` en un solo commit de la rama `data-cortes-luz`, que no se une a `main` | La rama queda como estaba. También si otra corrida publicó mientras tanto |
 
