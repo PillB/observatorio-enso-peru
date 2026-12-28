@@ -38,6 +38,7 @@ from enso import registry  # noqa: E402
 # 403 a «Mozilla/5.0 (compatible; …)» y 200 a curl desde el mismo ejecutor) y otros que no envían su certificado
 # intermedio (repositorio.imarpe.gob.pe): la sonda mide lo que verá el pipeline.
 from enso.fetch import UA, ssl_context  # noqa: E402
+from enso.red_publica import only_public  # noqa: E402
 from enso.reach import ROBOTS_TIMEOUT_S, Robots, classify, get_checked, judge  # noqa: E402
 
 #: Días tras los que se olvida una URL que ya no está en el registro, contados desde la medición más reciente
@@ -56,7 +57,7 @@ def probe(urls: list[str], vantage: str, timeout: float = 25.0,
     robots.txt: un 4xx), ``disallowed`` o ``unreachable``."""
     if expect is None:
         expect = _expects(registry.build(reach={}))
-    client = httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
+    client = only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
     robots = Robots(client, timeout=min(timeout, ROBOTS_TIMEOUT_S))
     locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
     last: dict[str, float] = {}

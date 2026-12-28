@@ -28,7 +28,7 @@ from typing import Optional
 REPO = Path(__file__).resolve().parents[2]
 NAME = "recolector-peru"
 TOOLS = ["__init__.py", "peru_collector.py", "probe_sources.py", "collector_service.py", "collector_schedule.py",
-         "collector_check.py"]
+         "collector_check.py", "kit_origin.py"]
 #: Archivos del repositorio que van al kit (ruta en el repo -> ruta en el kit).
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
 CRLF = {".cmd", ".ps1"}

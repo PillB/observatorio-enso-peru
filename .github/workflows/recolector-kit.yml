@@ -17,9 +17,12 @@ on:
       - 'python/tools/probe_sources.py'
       - 'python/tools/__init__.py'
       - 'python/tools/collector_*.py'
+      - 'python/tools/kit_origin.py'
       - 'python/enso/**'
       - 'python/requirements.txt'
       - 'python/tests/test_collector_service.py'
+      - 'python/tests/test_kit_origin.py'
+      - 'python/tests/test_red_publica.py'
       - 'config/**/*.yaml'
       - 'registry/**'
       - 'docs/servidor-peru.md'
@@ -32,9 +35,12 @@ on:
       - 'python/tools/probe_sources.py'
       - 'python/tools/__init__.py'
       - 'python/tools/collector_*.py'
+      - 'python/tools/kit_origin.py'
       - 'python/enso/**'
       - 'python/requirements.txt'
       - 'python/tests/test_collector_service.py'
+      - 'python/tests/test_kit_origin.py'
+      - 'python/tests/test_red_publica.py'
       - 'config/**/*.yaml'
       - 'registry/**'
       - 'docs/servidor-peru.md'
@@ -87,6 +93,40 @@ jobs:
           name: recolector-peru
           path: dist/
           retention-days: 30
+      # Lo que GitHub contestaría a ACTUALIZAR si este commit ya estuviera en main, y el mismo kit con un archivo
+      # cambiado: el trabajo de Windows actualiza una instalación con cada uno, sin salir a internet.
+      - name: What ACTUALIZAR would download
+        run: |
+          mkdir -p web/bueno web/cambiado
+          git -c core.quotePath=false ls-tree -r --format='{"path":"%(path)","type":"%(objecttype)","sha":"%(objectname)"}' HEAD \
+            | jq -s '{truncated: false, tree: .}' > web/bueno/tree.json
+          echo '{"status": "ahead", "commits": []}' > web/bueno/compare.json
+          cp dist/* web/bueno/ && cp web/bueno/*.json web/cambiado/
+          python - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          out = Path("web/cambiado/recolector-peru.zip")
+          with zipfile.ZipFile("dist/recolector-peru.zip") as z, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as w:
+              for i in z.infolist():
+                  w.writestr(i, z.read(i) + (b"# cambiado\n" if i.filename.endswith("/peru_collector.py") else b""))
+          Path(f"{out}.sha256").write_text(f"{hashlib.sha256(out.read_bytes()).hexdigest()}  {out.name}\n")
+          PY
+          python python/tools/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: actualizar-de-prueba
+          path: web/
+          retention-days: 3
+      # La comprobación la hace el kit ya instalado: si cambia lo que exige, los equipos quedan sin poder actualizar.
+      # Va al final, con los archivos ya subidos: lo que haga el programa publicado no llega a ellos.
+      - name: Would the published kit accept this one?
+        run: |
+          mkdir publicado
+          curl -fsSL -o publicado/kit.zip "https://github.com/$GITHUB_REPOSITORY/releases/download/recolector-kit/recolector-peru.zip" &&
+            unzip -p publicado/kit.zip recolector-peru/python/tools/kit_origin.py > publicado/kit_origin.py ||
+            { echo "El kit publicado no trae la comprobación: nada que comparar."; exit 0; }
+          python -I publicado/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json ||
+            echo "::warning::El kit publicado no aceptaría este: esos equipos tendrían que instalar con el .zip (docs/servidor-peru.md, Mantenimiento)."
 
   # Las pruebas en macOS van al final del trabajo «install (macos-latest)»: GitHub da pocos equipos macOS (35 trabajos
   # quedaron sin ninguno entre el 11 y el 24-12-2026) y así cada corrida pide uno en vez de dos.
@@ -105,7 +145,7 @@ jobs:
       - run: pip install -r python/requirements.txt pytest==9.2.0
       - name: Collector tests on ${{ matrix.os }}
         working-directory: python
-        run: python -m pytest -q -p no:cacheprovider tests/test_collector_service.py
+        run: python -m pytest -q -p no:cacheprovider tests/test_collector_service.py tests/test_kit_origin.py tests/test_red_publica.py
 
   install:
     needs: build
@@ -120,6 +160,11 @@ jobs:
         with:
           name: recolector-peru
           path: dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: runner.os == 'Windows'
+        with:
+          name: actualizar-de-prueba
+          path: web
 
       - name: Install, verify, fire the task and uninstall (Windows PowerShell 5.1)
         if: runner.os == 'Windows'
@@ -146,6 +191,31 @@ jobs:
           $state | Format-List
           Get-Content "$dest\logs\recolector.log" -Tail 20
           if ($state.trigger -ne 'prueba' -or $state.exit_code -ne 3) { throw 'La tarea programada no corrió como se esperaba' }
+
+          # ACTUALIZAR con las descargas simuladas: el kit cambiado no toca nada; el bueno se instala y conserva el token.
+          $stub = Join-Path $env:RUNNER_TEMP 'actualizar.ps1'
+          Set-Content -LiteralPath $stub -Encoding UTF8 -Value @'
+          param([string]$Web, [string]$Installer)
+          $global:Web = $Web
+          function global:Invoke-WebRequest {
+              param($Uri, $Headers, $OutFile, [switch]$UseBasicParsing)
+              $name = if ($Uri -like '*/compare/*...main') { 'compare.json' } elseif ($Uri -like '*/git/trees/*') { 'tree.json' } else { Split-Path -Leaf $Uri }
+              Copy-Item -LiteralPath (Join-Path $global:Web $name) -Destination $OutFile
+          }
+          & $Installer -Actualizar -NoInteractivo
+          exit $LASTEXITCODE
+          '@
+          $probe = "$dest\LICENSE"
+          foreach ($case in 'cambiado', 'bueno') {
+              Remove-Item -LiteralPath $probe -ErrorAction SilentlyContinue
+              $web = (Resolve-Path "web\$case").Path
+              $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $stub -Web $web -Installer "$dest\collector\instalar.ps1" | Out-String
+              $code = $LASTEXITCODE
+              Write-Host $out
+              if ((Get-Content "$dest\.env" -Raw) -notmatch 'GITHUB_TOKEN=github_pat_') { throw "ACTUALIZAR ($case) perdió el token" }
+              if ($case -eq 'cambiado' -and ($code -eq 0 -or (Test-Path $probe) -or $out -notmatch 'no se instaló nada')) { throw 'ACTUALIZAR instaló un kit cambiado' }
+              if ($case -eq 'bueno' -and (-not (Test-Path $probe) -or $out -notmatch 'Actualización terminada')) { throw 'ACTUALIZAR no instaló el kit bueno' }
+          }
 
           # Una carpeta ajena (un proyecto con su .venv) no se toma ni se borra,
           # y desinstalarla no le quita la tarea ni el menú Inicio a la instalación en uso.
@@ -209,7 +279,7 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'macOS' }}
         run: |
           pip install -r python/requirements.txt pytest==9.2.0
-          cd python && python -m pytest -q -p no:cacheprovider tests/test_collector_service.py
+          cd python && python -m pytest -q -p no:cacheprovider tests/test_collector_service.py tests/test_kit_origin.py tests/test_red_publica.py
 
       - name: Install, verify, fire the task and uninstall (Linux, cron)
         if: runner.os == 'Linux'
@@ -252,7 +322,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          sparse-checkout: python/tools/kit_gate.py
+          sparse-checkout: |
+            python/tools/kit_gate.py
+            python/tools/kit_origin.py
+          sparse-checkout-cone-mode: false
       - name: Every test passed, or never got a runner
         id: gate
         # Sin «shell: bash», Actions usa «bash -e» sin pipefail: el «| tee» taparía el fallo de kit_gate.py y se
@@ -272,6 +345,16 @@ jobs:
         with:
           name: recolector-peru
           path: dist
+      # Lo mismo que hará ACTUALIZAR en el equipo del Perú: un kit que no pase esto no se podría instalar.
+      - name: The kit is, file by file, the one of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          commit=$(python3 python/tools/kit_origin.py commit dist/recolector-peru.zip)
+          test "$commit" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" > "$RUNNER_TEMP/compare.json"
+          gh api "repos/$GITHUB_REPOSITORY/git/trees/$commit?recursive=1" > "$RUNNER_TEMP/tree.json"
+          python3 python/tools/kit_origin.py comprobar dist/recolector-peru.zip "$RUNNER_TEMP/compare.json" "$RUNNER_TEMP/tree.json"
       - name: Publish the kit to the recolector-kit release
         env:
           UNTESTED: ${{ steps.gate.outputs.untested }}
