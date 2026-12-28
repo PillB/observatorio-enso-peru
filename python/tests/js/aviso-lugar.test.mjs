@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
 import { POR_SABER, QUE_HACER, desdeCuando, dicho, donde, etiqueta, finDeHoy, levelHere, nombraA, quePide, reach, touches, tramos, vigencia } from '../../../public/assets/js/lib/aviso-lugar.js';
+import { titulo } from '../../../public/assets/js/lib/enlaces.js';
 
 const AHORA = Date.parse('2026-12-28T03:00:00Z'); // domingo 27, 22:00 en el Perú
 const ROJO = { rank: 3, label: 'Nivel 4' };
@@ -78,6 +79,12 @@ it('todo aviso dice hasta cuándo vale o que su fuente no lo dice', () => {
   assert.equal(vigencia(casos[3], '200104', AHORA), 'publicado hoy domingo 27, 12:00; no dice hasta cuándo');
 });
 
+it('una hora o menos entre dos tramos es seguido; más, el aviso se corta y vuelve', () => {
+  const dos = (from) => ({ severity: { rank: 3 }, detail: { zones: [{ from: '2026-12-27T05:00:00Z', until: '2026-12-28T04:00:00Z', levels: { 1: ['200104'] } }, { from, until: '2026-12-29T04:59:00Z', levels: { 2: ['200104'] } }] } });
+  assert.equal(vigencia(dos('2026-12-28T05:00:00Z'), '200104', AHORA), 'hasta hoy domingo 27, 23:00; después Naranja hasta mañana lunes 28, 23:59');
+  assert.equal(vigencia(dos('2026-12-28T05:01:00Z'), '200104', AHORA), 'hasta hoy domingo 27, 23:00; otra vez, Naranja desde mañana lunes 28, 00:01 hasta mañana lunes 28, 23:59');
+});
+
 it('una hora se dice en el día del Perú y, lejos, con su mes', () => {
   assert.equal(dicho('2026-12-28T04:59:00Z', AHORA), 'hoy domingo 27, 23:59');
   assert.equal(dicho('2026-12-28T05:00:00Z', AHORA), 'mañana lunes 28, 00:00'); // la medianoche no es «24:00»
@@ -107,4 +114,14 @@ it('cada nivel dice qué pide, sin mandar a nadie lejos de un río por un incend
   assert.equal(quePide(0, 'Lluvias'), '');
   assert.equal(reach({ levelStatus: { code: 'no-leido' } }, '20', AHORA), POR_SABER);
   assert.equal(quePide(reach({ levelStatus: { code: 'sin-escala' } }, '20', AHORA), 'Oleaje'), '');
+});
+
+it('el título de un aviso lleva a su página y, si no tiene una, se lee igual', (t) => {
+  globalThis.document = { baseURI: 'https://enso-peru.pages.dev/' };
+  t.after(() => { delete globalThis.document; });
+  const de = (it) => String(titulo(it, 'Lluvias en la sierra'));
+  assert.match(de({ url: 'https://www.senamhi.gob.pe/aviso/532' }), /^<a href="https:\/\/www\.senamhi\.gob\.pe\/aviso\/532"[^>]*>Lluvias en la sierra<\/a>$/);
+  assert.equal(de({ url: 'https://www.senamhi.gob.pe/', urlOf: 'institucion' }), 'Lluvias en la sierra'); // la portada no habla de este aviso
+  assert.equal(de({ institution: 'SENAMHI', url: 'https://idesep.senamhi.gob.pe/x?service=wfs' }), 'Lluvias en la sierra'); // ni el archivo de datos
+  assert.equal(de({}), 'Lluvias en la sierra');
 });

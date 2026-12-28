@@ -98,6 +98,9 @@ def test_tras_cada_control_la_respuesta_queda_a_la_vista(abre, vp):
         p.click("#zn-geo")
         expect(p.locator("#zn-near a")).to_have_count(3, timeout=20000)
         _espera_a_la_vista(p, "#zn-near a", "la ubicación")
+        # Con los límites de los distritos dice que se midió contra ellos, no contra el punto central.
+        expect(p.locator("#zn-near")).to_contain_text("Cerca de un límite no se puede asegurar de qué lado está usted")
+        expect(p.locator("#zn-near a").first).to_contain_text("su ubicación cae aquí")
         p.locator("#zn-near a").first.click()
         _espera_a_la_vista(p, "#zn-lugar", "un distrito cercano")
         otra()
@@ -215,6 +218,28 @@ def test_un_navegador_sin_ubicacion_no_ofrece_un_boton_que_no_hace_nada(abre):
     expect(p.locator("#zn-geo")).to_be_hidden()
     p.select_option("#zn-dep", "14")  # lo demás sigue igual
     expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque", timeout=20000)
+
+
+def test_mientras_se_busca_la_ubicacion_el_boton_espera_y_lo_dice(abre):
+    """Sin esto, quien toca otra vez pide la ubicación dos veces y ve dos respuestas."""
+    p = abre()
+    p.add_init_script("""window.pedidas = 0;
+      Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: (si, no) => { window.pedidas += 1; window.no = no; } } })""")
+    _zona(p, "20")
+    p.click("#zn-geo")
+    expect(p.locator("#zn-geo")).to_be_disabled()
+    expect(p.locator("#zn-msg")).to_contain_text("Buscando su ubicación")
+    p.evaluate("no({ code: 1 })")
+    expect(p.locator("#zn-geo")).to_be_enabled()
+    expect(p.locator("#zn-msg")).not_to_contain_text("Buscando su ubicación")
+    assert p.evaluate("pedidas") == 1
+
+
+def test_un_enlace_con_un_codigo_que_no_existe_lo_dice(abre):
+    p = abre()
+    _zona(p, "")
+    p.evaluate("location.hash = '#/zona?area=999999'")
+    expect(p.locator("#zn-msg")).to_have_text("Ese código no existe en el catálogo.")
 
 
 def test_sin_la_lista_de_lugares_se_llega_a_los_avisos_por_departamento(abre):
