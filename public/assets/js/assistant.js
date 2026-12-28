@@ -48,7 +48,7 @@ export const assistantView = {
         </form>
         <div class="suggest" data-tour-id="assistant-suggest" role="group" aria-label="Preguntas sugeridas">${SUGGEST.map((q) => html`<button type="button" class="pill-btn" data-q="${q}">${q}</button>`)}</div>
         ${EMERGENCIA}
-        <div id="qa-log" class="qa-log" aria-live="polite"></div>
+        <div id="qa-log" class="qa-log" aria-live="polite" data-conserva></div>
         <p class="muted small">El asistente no emite alertas ni recomendaciones de emergencia. Para decisiones, consulte a ENFEN, SENAMHI e INDECI.</p>
       </section>`;
   },

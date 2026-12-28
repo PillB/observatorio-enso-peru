@@ -1,0 +1,192 @@
+// Dónde está la persona en la página, para devolverla ahí cuando la vista se pinta de nuevo o cuando vuelve con Atrás.
+//
+// Un lugar es: el título que tiene a la vista y a qué altura (sirve aunque lo de arriba cambie de alto), el control con
+// el foco, lo que abrió (detalles, secciones y listas de la versión B), lo que escribió y lo que eligió. Todo vive en la
+// memoria de esta página; al recargar solo queda la altura (lib/ruta.js).
+
+import { $, $$ } from './dom.js';
+
+const corto = (t) => (t || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+const textoDe = (el) => corto((el.localName === 'details' ? $(':scope > summary', el) : el)?.textContent);
+
+/** Su lugar entre los hermanos de la misma etiqueta: no cambia si entre medio se agrega un botón o una nota. */
+function numero(el) {
+  let n = 1;
+  for (let e = el.previousElementSibling; e; e = e.previousElementSibling) if (e.localName === el.localName) n += 1;
+  return n;
+}
+
+/** Cómo volver a encontrar ``el`` en la misma vista pintada otra vez: el camino desde el id más cercano, y su texto. */
+export function sena(el, raiz) {
+  const pasos = [];
+  let e = el;
+  for (; e && e !== raiz && !e.id; e = e.parentElement) pasos.unshift(`${e.localName}:nth-of-type(${numero(e)})`);
+  pasos.unshift(e?.id ? `#${CSS.escape(e.id)}` : 'main');
+  return { camino: pasos.join(' > '), etiqueta: el.localName, texto: textoDe(el) };
+}
+
+/** El elemento de una seña. ``exacto``: tiene que decir lo mismo (una lista filtrada pone otra noticia en su sitio). */
+export function busca(s, raiz, exacto = true) {
+  const el = $(s.camino);
+  if (el && raiz.contains(el) && (!exacto || textoDe(el) === s.texto)) return el;
+  if (!s.texto) return null;
+  return $$(s.etiqueta, raiz).find((x) => textoDe(x) === s.texto) || null;
+}
+
+// ---------------------------------------------------------------------------
+// Tomar el lugar
+// ---------------------------------------------------------------------------
+const TITULOS = 'h1, h2, h3, h4, summary, legend';
+
+/** El título más cercano al borde de la cabecera: primero uno que se vea; si no hay, el último que quedó arriba. */
+function ancla(raiz) {
+  const borde = $('.site-header')?.getBoundingClientRect().bottom || 0;
+  let mejor = null;
+  for (const el of $$(TITULOS, raiz)) {
+    if (!el.getClientRects().length) continue;
+    const dy = el.getBoundingClientRect().top;
+    const lejos = dy >= borde - 4 ? (dy < innerHeight ? dy - borde : Infinity) : (borde - dy) * 4;
+    if (lejos < (mejor?.lejos ?? Infinity)) mejor = { el, dy, lejos };
+  }
+  return mejor && { ...sena(mejor.el, raiz), dy: mejor.dy };
+}
+
+const ESCRIBE = ['text', 'search', 'email', 'tel', 'url', 'textarea'];
+const SIN_GUARDAR = ['hidden', 'password', 'file', 'submit', 'button', 'reset'];
+const deMarcar = (el) => el.type === 'checkbox' || el.type === 'radio';
+const valor = (el) => (deMarcar(el) ? el.checked : el.value);
+/** Un formulario que se envía (la suscripción, la pregunta): lo suyo lo escribió la persona, no sale de la dirección. */
+const deFormulario = (el) => Boolean(el.form && $('[type="submit"]', el.form));
+
+const campos = (raiz) => $$('input, select, textarea', raiz).filter((el) => !SIN_GUARDAR.includes(el.type))
+  .map((el) => ({ sena: sena(el, raiz), v: valor(el), propio: deFormulario(el) }));
+
+const PULSADOS = 'button[aria-pressed="true"], button[aria-expanded="true"]:not(.fold-btn, .clip-btn)';
+const ABIERTOS = 'details[open]';
+const DESPLEGADOS = '.foldable:not(.folded), ul[data-clip]:not(.clipped)';
+
+/** El lugar de la persona en ``raiz`` (la vista pintada). */
+export function tomaLugar(raiz) {
+  const foco = document.activeElement;
+  const senas = (sel) => $$(sel, raiz).map((el) => sena(el, raiz));
+  return {
+    y: Math.round(scrollY), alto: raiz.offsetHeight, ancla: scrollY > 0 ? ancla(raiz) : null,
+    foco: foco && foco !== raiz && raiz.contains(foco) ? sena(foco, raiz) : null,
+    campos: campos(raiz), pulsados: senas(PULSADOS), abiertos: senas(ABIERTOS), desplegados: senas(DESPLEGADOS),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Volver al lugar
+// ---------------------------------------------------------------------------
+const avisa = (el, ...tipos) => tipos.forEach((t) => el.dispatchEvent(new Event(t, { bubbles: true })));
+
+/** El valor con que la vista dibujó el campo, antes de que nadie lo toque. */
+function deFabrica(el) {
+  if (deMarcar(el)) return el.defaultChecked;
+  if (el.localName !== 'select') return el.defaultValue;
+  return ([...el.options].find((o) => o.defaultSelected) || el.options[0])?.value;
+}
+
+function pon(el, v, avisar) {
+  if (deMarcar(el)) el.checked = v; else el.value = v;
+  if (avisar) avisa(el, 'input', 'change');
+}
+
+/** ``misma``: es la misma dirección, así que vuelve todo. Si es otra, lo que sale de ella manda (el lugar elegido, los
+ * filtros) y solo vuelve lo que la persona escribió en un formulario y sigue sin tocar. */
+function vuelveCampo({ sena: s, v, propio }, raiz, misma) {
+  const el = busca(s, raiz, false);
+  if (!el || el === document.activeElement || valor(el) === v) return;
+  if (misma || (propio && valor(el) === deFabrica(el))) pon(el, v, propio || !ESCRIBE.includes(el.type)); // un buscador no vuelve a buscar solo
+}
+
+const apagado = (b) => b.getAttribute('aria-pressed') === 'false' || b.getAttribute('aria-expanded') === 'false';
+
+function vuelveLoAbierto(lugar, raiz) {
+  for (const s of lugar.abiertos || []) { const d = busca(s, raiz); if (d) d.open = true; }
+  for (const s of lugar.desplegados || []) {
+    const el = busca(s, raiz, false);
+    if (el) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: el }));
+  }
+}
+
+/** Con el dedo no se enfoca una casilla de texto: abriría el teclado del teléfono sin que nadie lo pida. */
+const abreTeclado = (el) => ESCRIBE.includes(el.type) && matchMedia('(pointer: coarse)').matches;
+
+function vuelveFoco(s, raiz) {
+  if (![document.body, raiz, null].includes(document.activeElement)) return; // la persona ya está en otra cosa
+  const el = s && busca(s, raiz, false);
+  if (el && !abreTeclado(el)) el.focus({ preventScroll: true });
+  if (document.activeElement === document.body) raiz.focus({ preventScroll: true });
+}
+
+/** Repone en la vista ya lista lo que la persona había abierto, escrito y elegido, y su foco. */
+export function repone(lugar, raiz, { misma = true } = {}) {
+  for (const c of lugar.campos || []) vuelveCampo(c, raiz, misma);
+  if (misma) for (const s of lugar.pulsados || []) { const b = busca(s, raiz); if (b && apagado(b)) b.click(); }
+  vuelveLoAbierto(lugar, raiz);
+  vuelveFoco(lugar.foco, raiz);
+}
+
+const GESTOS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+let actual = null;
+
+/**
+ * Lleva la página a ``lugar`` y la sostiene mientras llega el resto de la vista, hasta que la persona haga algo.
+ * Mientras tanto la vista conserva el alto que tenía: así la altura existe desde el primer momento y el pie no salta.
+ * ``firme`` (Atrás, recargar): su lugar manda sobre el desplazamiento que la vista haga al abrirse. Si no es firme, una
+ * vista que va a su propia meta («?suscribir», «?fuentes=todas») se queda en ella.
+ */
+export function sostiene(raiz, lugar, { firme = true } = {}) {
+  actual?.suelta();
+  const oyentes = new AbortController();
+  let el = null, y = null, libre = false, lista = false, cuadro = 0;
+  const quita = () => { raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; if (actual === h) actual = null; };
+  const suelta = () => { libre = true; cancelAnimationFrame(cuadro); oyentes.abort(); if (lista) quita(); };
+  /** Un cuadro: si alguien más movió la página (la vista, la barra de desplazamiento), se la deja; si no, a su lugar. */
+  const lleva = () => {
+    if (libre) return;
+    if ((!firme || lista) && y !== null && Math.abs(scrollY - y) > 2) { suelta(); return; }
+    if (!el?.isConnected) el = lugar.ancla && busca(lugar.ancla, raiz);
+    const visto = el?.getClientRects().length;
+    scrollTo({ top: visto ? scrollY + el.getBoundingClientRect().top - lugar.ancla.dy : lugar.y, behavior: 'instant' });
+    y = scrollY;
+  };
+  const sigue = () => { lleva(); if (!libre) cuadro = requestAnimationFrame(sigue); };
+  const h = {
+    /** La vista terminó: vuelve lo abierto, lo escrito y el foco. Lo que eso mueva también se acomoda. */
+    termina(opts) {
+      if (!libre && lugar.ancla) { const a = busca(lugar.ancla, raiz); if (a) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: a })); }
+      repone(lugar, raiz, opts);
+      lleva();
+      lista = true;
+      if (libre) quita(); else setTimeout(suelta, 1200);
+    },
+    /** Otra vista ocupa su lugar: no queda nada de esta. */
+    suelta() { lista = true; suelta(); },
+  };
+  actual = h;
+  raiz.style.minHeight = `${lugar.alto || 0}px`;
+  document.body.style.overflowAnchor = 'none'; // el navegador también acomoda por su cuenta: dos a la vez se pasan
+  for (const g of GESTOS) addEventListener(g, suelta, { capture: true, passive: true, signal: oyentes.signal });
+  sigue();
+  return h;
+}
+
+/** Deja de sostener lo que hubiera (una pestaña nueva empieza arriba). */
+export const sueltaTodo = () => actual?.suelta();
+
+// ---------------------------------------------------------------------------
+// Lo que dura toda la visita
+// ---------------------------------------------------------------------------
+const VISITA = new Map();
+
+/** Guarda y repone lo que una vista marca con ``data-conserva`` (la conversación del Asistente) mientras dure la visita,
+ * también si la persona vuelve por el menú y no con Atrás. Es HTML que la propia vista ya escribió con sus escapes. */
+export function conserva(raiz, vista) {
+  $$('[data-conserva][id]', raiz).forEach((el) => VISITA.set(`${vista}#${el.id}`, el.innerHTML));
+}
+export function reponeVisita(raiz, vista) {
+  $$('[data-conserva][id]', raiz).forEach((el) => { const v = VISITA.get(`${vista}#${el.id}`); if (v) el.innerHTML = v; });
+}

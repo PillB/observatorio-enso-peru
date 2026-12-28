@@ -59,6 +59,7 @@ let CURRENT = null; // el último que creó routeOwner
  * hueco la vista vieja sigue en el documento; si escribe, el enrutador lee lo escrito y la vuelve a pintar. Pasó con
  * otra pestaña (Memoria sobre Mi zona: las publicaciones del 11 y 14 dic 2026) y pasa con la misma (un enlace a otra
  * Memoria mientras la anterior espera el reparto A/B). Cualquier cambio que no hizo la vista la deja sin dueño.
+ * Se conserva ``history.state``: ahí está la seña del lugar de la persona en este paso (lib/ruta.js).
  */
 export function routeOwner(route, loc = location, hist = history) {
   let seen = loc.hash;
@@ -71,7 +72,7 @@ export function routeOwner(route, loc = location, hist = history) {
       const q = String(query);
       const h = `#/${route}${q ? `?${q}` : ''}`;
       if (loc.hash !== h) {
-        try { hist.replaceState(null, '', h); } catch { return false; } // sin historial (un marco de pruebas)
+        try { hist.replaceState(hist.state, '', h); } catch { return false; } // sin historial (un marco de pruebas)
       }
       seen = loc.hash;
       return true;
