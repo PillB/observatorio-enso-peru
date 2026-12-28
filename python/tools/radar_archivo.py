@@ -142,6 +142,11 @@ class Archivo:
         """Cuántos bytes en las últimas 24 horas."""
         return self._pregunta("SELECT coalesce(sum(bytes), 0) FROM llegado WHERE cuando BETWEEN ? AND ?", texto(ahora - timedelta(days=1)), texto(ahora))[0][0]
 
+    def recuperado(self, ahora: datetime, tarde: timedelta) -> int:
+        """De esos, cuántos son de imágenes que llegaron más de ``tarde`` después de su hora."""
+        filas = self._pregunta("SELECT hora, bajada, bytes FROM imagenes WHERE bajada BETWEEN ? AND ?", texto(ahora - timedelta(days=1)), texto(ahora))
+        return sum(n for hora, bajada, n in filas if momento(bajada) - momento(hora) > tarde)
+
     def fallas(self, que: str) -> int:
         return (self._pregunta("SELECT veces FROM esperas WHERE que = ?", que) or [(0,)])[0][0]
 

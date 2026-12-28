@@ -7,26 +7,15 @@ from __future__ import annotations
 
 from datetime import datetime
 from functools import lru_cache
-from typing import Iterable, NamedTuple, Optional
+from typing import Iterable, Optional
 
 import numpy as np
 
+from enso.radar.rejilla import KM_GRADO, SITIOS
 from enso.tormentas import malla
 from tools import radar_dibujo as dibujo, radar_plan as plan
 
 
-class Sitio(NamedTuple):
-    lat: float
-    lon: float
-    columna: int  # del mapa, contando desde la izquierda de la imagen
-    fila: int  # de la imagen entera, con su título
-    por_grado: float
-    km: tuple[int, int]  # entre qué distancias se usa: encima del radar no ve, y lejos el haz pasa por arriba de la lluvia
-
-
-SITIOS = {"PIU": Sitio(-5.1671, -80.6892, 564, 679, 214, (10, 200)), "ICA": Sitio(-14.0490, -75.7514, 579, 679, 214, (10, 200)),
-          "LIM": Sitio(-11.9639, -76.5425, 572, 688, 890, (3, 60))}
-KM_GRADO = 111.2
 #: mm/h de cada casilla: el medio de sus dos bordes. Lima da la fuerza del eco; se pasa con Z = 200 R^1,6 (Marshall y Palmer, 1948).
 _BORDES = np.array([*dibujo.MM_H.valores, 100.0])
 MM_H = np.concatenate([[0], (_BORDES[1:] + _BORDES[:-1]) / 2])

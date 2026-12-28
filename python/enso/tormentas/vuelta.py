@@ -57,9 +57,9 @@ def _unos(avisos: list[str]) -> list[str]:
     return avisos[:AVISOS] + ([f"y {len(avisos) - AVISOS} avisos más"] if len(avisos) > AVISOS else [])
 
 
-def revisa(ruta: Path) -> None:
-    """El documento, contra el contrato del tablero. El tablero lo vuelve a revisar al recibirlo."""
-    r = subprocess.run([sys.executable, str(VALIDAR), "tormentas", str(ruta)], capture_output=True, text=True, timeout=120)
+def revisa(ruta: Path, tipo: str = "tormentas") -> None:
+    """El documento, contra el contrato del tablero. El tablero solo mira lo mínimo al recibirlo."""
+    r = subprocess.run([sys.executable, str(VALIDAR), tipo, str(ruta)], capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise ValueError(f"el documento no cumple el contrato: {(r.stdout.strip() or r.stderr.strip())[-600:]}")
 
