@@ -1,0 +1,4 @@
+[
+  { "name": "guarda-las-dos-ultimas", "action": { "type": "Keep" }, "mostRecentVersions": { "keepCount": 2 } },
+  { "name": "borra-las-demas", "action": { "type": "Delete" }, "condition": { "tagState": "any", "olderThan": "1d" } }
+]
