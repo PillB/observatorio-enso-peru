@@ -35,11 +35,14 @@ test('una fuente que no respondió se dice en la página de su tema', () => {
 
 test('si el robot se detiene, a los tres días ninguna fuente sigue «Al día», aunque el documento diga que lo estaba', () => {
   const plazo = { maxAtrasoHoras: 24, leidoEn: '2026-12-28T17:30:00Z' };
-  const d = doc([ficha('sunass-cortes', plazo), ficha('sunass-detalle', { ...plazo, datosHasta: null })]);
+  // 9600 horas es el plazo de verdad de las fuentes que listan hechos.
+  const d = doc([ficha('sunass-cortes', plazo), ficha('sunass-detalle', { ...plazo, maxAtrasoHoras: 9600, datosHasta: null })]);
   const estados = (ahora, x = d) => [...pagina('agua', x, ahora, { pestana: 'resumen', geo: {} }).toString().split('De cuándo son los datos')[1].matchAll(/<li><span[^>]*>([^<]*)/g)].map((m) => m[1].trim());
   assert.deepEqual(estados(AHORA), ['Al día', 'Al día']);
   assert.deepEqual(estados(AHORA + 3 * 864e5), ['Atrasado', 'Atrasado']);
-  assert.deepEqual(estados(Date.parse('2026-12-29T17:15:00Z')), ['Atrasado', 'Al día'], 'sin fecha del dato cuenta cuándo se leyó');
+  assert.deepEqual(estados(Date.parse('2026-12-29T17:15:00Z')), ['Atrasado', 'Al día'], 'el documento aún no cumple 24 horas');
+  assert.deepEqual(estados(Date.parse('2026-12-29T17:30:01Z')), ['Atrasado', 'Atrasado']);
+  assert.deepEqual(estados(AHORA, doc([ficha('sunass-detalle', { maxAtrasoHoras: 24, datosHasta: null, leidoEn: '2026-12-27T17:00:00Z' })])), ['Atrasado'], 'sin fecha del dato cuenta cuándo se leyó');
   assert.deepEqual(estados(AHORA, doc([ficha('sunass-detalle', { datosHasta: null, leidoEn: null })])), ['Sin fecha']);
 });
 
