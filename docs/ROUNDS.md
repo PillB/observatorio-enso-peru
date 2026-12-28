@@ -96,6 +96,52 @@ prueba tiene que pasar por lo guardado dos veces.
 
 Al escribir a mano la cuenta de lo que ve el salto del país apareció otro error, de esta misma ronda: con menos de cinco semanas leídas, cada una se comparaba consigo misma y nunca avisaba. `test_con_menos_de_cinco_semanas_leidas_tambien_se_compara`.
 
+## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
+
+Se halló al comparar el sitio con la lista y los mapas del SENAMHI, después de publicar los avisos que faltaban.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El 541, «(ACTUALIZACIÓN DEL AVISO 540)», reemplazó los días 28 y 29 del 540, y el sitio usaba los dos. Con la lista y los mapas reales, para el 29 daba a 274 distritos más nivel que el SENAMHI, a Ica amarillo en vez de nada y a Cusco naranja en vez de amarillo (solo lluvia). El 28 no cambiaba ningún departamento | `test_the_days_that_another_warning_replaced_are_painted_by_the_other_one` falla sin el cambio |
+| R1 | Meta: cada día se pinta con el aviso que el SENAMHI tiene publicado para ese día, y la ficha lo dice. Puertas: G1, G2, G4 y G7. Roles: DOM, QRE y ADV | La misma |
+| R2 | El estado está en `pub`, por mapa: en los 599 mapas de los avisos 331 a 542 hay 585 con 1 o 3 (publicado, a veces los dos en un mapa), 8 con 4 (los avisos 425, 430 y 455 enteros; la tabla titula el 455 «(AVISO CANCELADO)») y 6 con 5: el 515 entero, dos de los tres días del 540 y el último del 451. La lista no lo dice: da el 540 «Vigente» hasta el 29 | Consulta al GeoServer del 28-12-2026; `servicio-avisos-20261228.json` |
+| R3 | Tres decisiones, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `enso/avisos_cerrados.py`, con su etiqueta en el mapa y su regla en el Boletín. En el mismo cambio vuelven cinco cuidados que se perdieron al reescribir los dos PR anteriores: un mensaje de «en este momento» no agranda el aviso que cita; un mensaje que solo el mapa reconoce no sale aparte; un número mal escrito no pide miles de mapas; un mensaje dañado de la publicación anterior no detiene la corrida; y un aviso con el fin antes del comienzo no desaparece | `tests/test_avisos_cerrados.py`, `tests/test_avisos_directos.py`, `tests/test_idesep.py`, `tests/js/alertmap.test.mjs` |
+| R6 | Con la lista y los mapas reales, el 28 no cambia ningún departamento y el 29 solo Ica y Cusco. Si los mapas del 541 no se leen, los 19 departamentos del 28 siguen pintados. Tres revisiones independientes: las dos de la primera versión pidieron diez cambios (dejaba días sin ningún aviso, repetía el 540 si faltaba la lista, y decía la cancelación en otros departamentos), y la de la segunda, cinco más (objeciones 8 a 10). Fallas puestas a propósito: cada una que ninguna prueba notó recibió la suya | Cifras en el PR |
+| R7 | Si los mapas no responden, el aviso de la lista vuelve a regir todos sus días hasta la corrida siguiente (T151); si no responden los del aviso nuevo, el día reemplazado sigue pintado y se anota (T152). Sin la lista, los de la publicación anterior conservan sus días. El flujo del correo en n8n aún no conoce la regla nueva: la suma el PR 321, que ya lo cambia, para importarlo una sola vez | `test_without_the_list_the_next_run_keeps_the_same_days_and_says_it_once`, `test_a_replaced_day_stays_while_the_new_warning_is_not_seen` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**Quitar cada día cerrado según el estado de su mapa.** Alternativas: leer el título («ACTUALIZACIÓN DEL AVISO 540»), que no dice qué
+días y no está cuando el aviso nuevo solo tiene mapas; o, donde dos avisos del mismo peligro coinciden, usar el más nuevo, que
+quitaría avisos que el SENAMHI mantiene a la vez (el 537 y el 541 rigen los dos el 28).
+
+1. Un estado nuevo quita avisos en vigor. Fixed: solo 4 y 5 cierran un día, `test_a_state_that_is_not_cancelled_or_replaced_never_takes_a_day_away`.
+2. El primer día sigue publicado y se cierra el aviso entero, o al revés. Fixed: `test_each_day_is_closed_on_its_own`.
+3. Un mapa con el dibujo viejo y el corregido pinta los dos. Fixed: `test_a_map_with_an_old_drawing_and_its_correction_paints_only_the_correction`.
+4. «Cancelado» se lee como que pasó el peligro, cuando sigue en otro aviso. Fixed: se dice «Reemplazado», y no va en el correo inmediato, `test_the_bulletin_says_once_that_a_warning_was_closed`.
+5. Un aviso de los mapas que se canceló desaparece sin explicación. Fixed: queda hasta su fin, dicho, `test_a_warning_found_on_its_maps_is_not_in_force_on_its_closed_days`.
+6. El boletín del COEN trae los días completos y sale junto al de los mapas. Fixed: `test_a_message_of_a_closed_warning_is_one_entry_with_the_same_days` y, si la lista falla en la corrida siguiente, `test_a_message_with_all_the_days_repeats_the_warning_that_lost_some`.
+7. El Boletín dice que terminó en los departamentos del título, y no en los que pintaba. Fixed: `test_a_warning_closed_whole_is_told_where_it_was_painted`.
+8. El SENAMHI vuelve a publicar un día, o cancela los que quedaban. Fixed: `test_each_run_starts_again_from_what_senamhi_said`, y el Boletín dice las dos cosas, `test_a_day_that_ends_the_warning_today_is_told_as_a_cancellation`.
+9. Solo queda un día de nivel 1, sin zonas, y el sitio pinta los departamentos del título en rojo. Fixed: ese aviso está cerrado, `test_a_warning_left_only_with_days_without_zones_is_closed`.
+10. Sin la lista, un aviso que perdió días suelta sus mensajes o toma los de otro. Fixed: `test_without_the_list_a_warning_keeps_its_messages_after_its_last_day`, `test_a_telegram_message_is_matched_with_all_the_days_of_a_warning`.
+
+**Un día reemplazado se quita cuando ya se ve el aviso que lo reemplaza.** Alternativas: quitarlo siempre, que era la primera
+versión; o leer en el título del aviso nuevo a cuál actualiza, que falta cuando el aviso solo está en sus mapas.
+
+1. Los mapas del aviso nuevo no se leen y nadie pinta esos días. Fixed: `test_a_replaced_day_stays_while_the_new_warning_is_not_seen`; lo halló la primera revisión: con el 541 ilegible, 0 departamentos en vez de 19.
+2. Otro aviso del mismo día y del mismo fenómeno pasa por el que reemplaza: el 542, en Arequipa, Moquegua y Tacna. Fixed: se compara qué distritos cubre, `test_the_new_warning_covers_at_least_half_of_the_districts`. En los seis días reemplazados de los avisos 331 a 542, el que reemplaza cubre del 80 al 100 % y los demás, 3 % o menos.
+3. El aviso nuevo también se reemplaza o se cancela. Fixed: `test_a_new_warning_that_was_replaced_or_cancelled_in_turn`.
+4. El día sigue pintado y nadie se entera. Fixed: incidencia `idesep-replaced-unseen`, `test_the_record_says_which_days_wait_for_the_new_warning`.
+
+**El nivel del aviso sigue siendo el de la lista.** Alternativa: el más alto de los días que quedan.
+
+1. La ficha dice «Rojo» y nada se pinta de rojo. Gap: T150; el nivel de cada distrito es el de su día.
+2. El sitio y la página del SENAMHI dicen niveles distintos del mismo número. Fixed: no cambia, `test_the_days_that_another_warning_replaced_are_painted_by_the_other_one`.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
@@ -195,6 +241,36 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
 
 Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
+
+## 2026-12-25 · Muertes por toda causa en el tablero
+
+Encargo del propietario: agregar muertes al tablero, después de analizar qué cifras sirven y cómo se adaptan a lo que pide
+quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se pueda comparar.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cuatro fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero, un dato viejo que pasa por actual y una fuente que solo responde desde el Perú. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
+| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa ni publicar nada de una persona. Puertas: G1, G1b, G2, G3a (la rama es pública), G4 (una frase en pantalla), G5 (la cuenta de los departamentos que suben), G6, G7 y G8 (cambia el programa del equipo del Perú; para volver atrás se revierte el commit, que publica el kit anterior, y se ejecuta `ACTUALIZAR`). Roles: ARC, QRE, DOM, DSV, SEC, PRL, ADV y UXA. El mapa del Tablero no cambia: es una frase en una fila que ya existe, y `tablero_mapa --check` lo da al día | Las de `test_tablero_externo_defunciones.py` y `test_sinadef.py`, que fallaban sin el lector y sin la cuenta |
+| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | Las respuestas de prueba son la cuenta del archivo oficial hecha desde el Perú el 25 de diciembre: 1 628 318 muertes. Antes salían de un sitio independiente que cuenta el mismo archivo; de 2024 a 2026 no cambió ningún número |
+| R3 | Cinco rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
+| R4 | Las cinco formas de fallar están en la descripción del PR | `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
+| R5 | `sinadef.py` (la cuenta, en el equipo del Perú), `ext_defunciones.py` (la lectura) y una frase en la fila de Salud (`modelo1.js`). La primera versión leía el sitio independiente; dos revisiones hallaron, entre otras cosas, que un archivo incompleto se publicaba a la segunda lectura. La tercera, ya con el archivo oficial, halló que la celda del departamento salía tal cual a la rama pública, que un ZIP dañado podía costar la copia de todas las fuentes de esa noche y que nadie se enteraba si el equipo dejaba de contar. Al releer esos arreglos hallaron que los límites nuevos rechazaban un diciembre como el que va: se habían probado solo con los meses con que se ajustaron. Y una última lectura, que simuló cuatro meses de noches, halló que si la descarga no cabía en la memoria se perdía la copia de todas las fuentes: la prueba llamaba a la cuenta y no a la recolección entera. Medido el archivo oficial, pesaba 690 MB, más que el tope de 500 que se había supuesto: esa versión lo habría rechazado todas las noches. Ahora se cuenta mientras baja y no se baja si no cambió. Dos revisores de esa versión hallaron que un retorno de carro suelto en una celda costaba la cuenta de todas las noches y que un error de la conexión podía repetir la línea de una persona en el índice público | `test_si_no_cabe_en_la_memoria_la_noche_se_guarda_igual`, `test_un_diciembre_como_va_se_acepta_en_enero_aunque_no_haya_una_lectura_anterior`, `test_ninguna_linea_sale_de_la_cuenta`, `test_la_memoria_no_crece_con_el_archivo`, `test_el_archivo_del_minsa_se_cuenta_mientras_baja`, `test_si_el_archivo_no_cambio_no_se_baja`, `test_un_salto_raro_en_la_celda_de_una_persona_no_detiene_la_cuenta`, `test_el_error_de_la_conexion_no_repite_una_linea_del_archivo`, `test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_incidencia` y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | Cambios de formato simulados con `tools.deriva_tablero`: cada uno avisa o no cambia nada | `test_deriva_tablero.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas.** Desde fuera del Perú, el portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa
+también (403): no se rodean. La copia de Zenodo acaba en mayo de 2024. El sitio independiente respondía, pero no dice quién lo
+opera. El propietario pidió medir el archivo oficial desde el equipo del Perú,
+con el nombre propio del robot: respondió, y es el que se usa (T50).
+
+**Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
+los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
+los certificados, porque ya se muestran las del CDC.
+
+**Queda pendiente:** medir cuánto cambia un mes después de cerrado, para confirmar o corregir los siete días y los límites de T53; y ejecutar
+`ACTUALIZAR` en el equipo del Perú cuando esto se fusione. Y algo anterior a este cambio: las demás fuentes del tablero
+no abren una incidencia si llevan más de un día caídas (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
 
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
@@ -1470,3 +1546,14 @@ todas fallan, y esa fila nombra una prueba en vez de contarlas. La comprobación
 - Una herramienta de mutación: hoy cada prueba nombra a mano la mutación que atrapa.
 - Un contador de complejidad para los scripts de Shell, PowerShell y `cmd` (T8).
 - Publicar desde una etiqueta o rama de versión en todas las corridas, para que fusionar no sea publicar (T2).
+
+## 28 de diciembre de 2026 · Metodología al día
+
+- **R0.** `docs/metodologia.md`, `docs/limitaciones.md` y los diagramas los corrige el PR 320; aquí solo la página del sitio y su lista de fuentes. Fallas ya vistas que toca: enlaces que responden 200 sin contenido, y frases escritas a mano que envejecen.
+- **R1.** Cada frase de la página comparada con el código, con lo publicado hoy y con la fuente oficial. Pruebas de aceptación en `tests/test_catalogo.py`.
+- **R2.** Las categorías del ICEN coinciden con la Tabla 2 de la [Nota Técnica ENFEN 01-2024](https://enfen.imarpe.gob.pe/download/nota-tecnica-enfen-01-2024-definicion-operacional-de-los-eventos-el-nino-costero-y-la-nina-costera-en-el-peru/). El CPC sí publica [intensidades oficiales](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/index.php) cada 0,5 °C, medidas con el RONI: la página decía que no eran oficiales.
+- **R3.** Para el Tablero: un filtro propio o solo el texto «en el tablero estratégico» en cada fuente. Con el texto, la persona no puede pedir la lista. Se eligió el filtro.
+- **R4.** Cinco formas en que podía estar mal: (1) enlazar el Tablero donde no existe: los enlaces solo salen si la copia del sitio lo tiene; (2) dar por fijas las horas de GitHub: se dice que suele empezar tarde; (3) que el portal del ENFEN vuelva a cortarse: el texto vale en los dos casos; (4) que los pronósticos propios parezcan avisos: se dice que no lo son, y sus límites; (5) que el filtro del Tablero traiga los medios de Noticias: no los trae, y la guía lo dice.
+- **R5 y R6.** Con el código anterior fallan las pruebas del filtro del Tablero, la de las horas y la del enlace que se mudó.
+- **R7.** Las horas de la página se comparan con los `cron` de `observatory.yml`, y `tools.check_links` reconoce una página que solo dice que se mudó.
+- **R8.** Sin revisar por DOM, QRE ni UXA.

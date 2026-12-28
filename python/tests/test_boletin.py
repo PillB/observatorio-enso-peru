@@ -153,6 +153,25 @@ def test_minor_changes_go_to_the_digest(inputs, doc):
     assert mine and all(c["tier"] == "resumen" for c in mine)
 
 
+@pytest.mark.parametrize("mark,rule", [("cancelled", "aviso-cancelado"), ("replaced", "aviso-reemplazado")])
+def test_a_department_that_goes_down_today_and_up_tomorrow_is_not_only_going_down(mark, rule):
+    """El aviso que reemplaza a otro suele empezar al día siguiente: «Cajamarca baja a amarillo» callaba el rojo que venía."""
+    def aviso(num: int, rank: int, day: int, *places: str) -> dict:
+        return {"id": f"a{num}", "institution": "SENAMHI", "kind": "pronostico", "title": f"SENAMHI: lluvias N° {num}", "hazards": ["lluvias"],
+                "date": "2026-11-10T10:00:00Z", "severity": {"rank": rank, "label": "x"}, "aviso": {"num": num, "year": 2026},
+                "valid": {"from": f"2026-11-{day}T05:00:00Z", "until": "2026-11-14T04:59:00Z"},
+                "geo": {"places": [{"code": c, "level": "departamento"} for c in places]}}
+
+    at, old, low = datetime(2026, 11, 10, 15, tzinfo=timezone.utc), aviso(5, 3, 10, "06", "24"), aviso(4, 1, 10, "06")
+    feed = lambda *items: {"groups": [{"id": "alertas", "items": copy.deepcopy(list(items))}]}  # noqa: E731
+    first = B.build(feed(old, low), {}, None, at)
+    old["aviso"][mark] = True
+    second = B.build(feed(old, low, aviso(6, 3, 11, "06")), {}, None, at, first)
+    (line,) = [c for c in second["changes"] if c["rule"] == rule]
+    assert sorted(line["folded"]) == ["06", "24"] and not [c for c in second["changes"] if c["rule"] == "departamento-baja"]
+    assert "Cajamarca: amarillo hoy y rojo en los próximos días" in line["text"] and "Tumbes baja a" in line["text"]
+
+
 def test_cancelled_aviso_that_was_sent_is_announced():
     now = NOW
     it = {"id": "x", "institution": "SENAMHI", "kind": "pronostico", "title": "SENAMHI: lluvias, nivel 4",
