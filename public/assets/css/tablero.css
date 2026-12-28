@@ -53,7 +53,7 @@
 /* La cinta de alertas rojas. Una sola línea: lo que no cabe, corre. */
 .tb-main > .tb-cinta { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.1rem 0.4rem; background: var(--bg-elev); border: 1px solid var(--amap-r3-chip); border-radius: 8px; font-size: 0.92rem; }
 .tb-cinta-rotulo { flex: none; padding: 0.18rem 0.6rem; border-radius: 6px; background: var(--amap-r3-chip); color: #fff; }
-.tb-cinta-nada { background: none; color: var(--fg); }
+.tb-cinta-nada { flex: 0 1 auto; background: none; color: var(--fg); }
 .tb-cinta-via { flex: 1; min-width: 0; overflow: hidden; }
 .tb-cinta-via[tabindex] { overflow-x: auto; }
 .tb-cinta-tren { display: flex; width: max-content; }

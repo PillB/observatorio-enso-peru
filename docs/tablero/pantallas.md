@@ -36,8 +36,8 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Lugares en calma.** En el detalle de cada tema, los lugares en cero o sin aviso van plegados en una línea que dice cuántos son («18
   lugares sin cortes ni alertas»). No se pliega lo que falta, un total del país, lo escrito a mano ni un cambio de 0 % (`enCalma`).
 * **Rojo propio.** Van en rojo por acuerdo del equipo, no por un nivel oficial: un corte de agua de más de 8 horas seguidas, toda vía
-  nacional interrumpida, toda emergencia de suministro de los últimos 30 días y un corte de luz imprevisto del último día sin hora de
-  retorno, si lleva más de 8 horas o afecta a 50 000 usuarios o más. El detalle lo dice.
+  nacional interrumpida, toda emergencia de suministro de los últimos 30 días y un corte de luz imprevisto del último día, aún
+  sin retorno, si afecta a 50 000 usuarios o más, o si pasa de 8 horas y su retorno previsto no ha llegado. El detalle lo dice.
 * **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y
   amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si falta la densidad y no pasa de 8,
   se dicen las horas, sin color. Uno imprevisto del que no se conocen las horas va en rojo hasta conocerlas. La cinta cuenta solo los

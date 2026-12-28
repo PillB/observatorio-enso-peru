@@ -50,7 +50,7 @@ _CONTEOS = [
     ("agua-cortes:14", "agua", "Cortes de agua en curso", "cortes", "sunass", "14", 3, None, None, None, 2),
     ("luz-cortes:PE", "transporte", "Cortes de luz que empezaron en las últimas 24 horas", "cortes", "luz", "PE", 6, None, None, None, 1),
     ("luz-abiertos:PE", "transporte", "Cortes de luz imprevistos sin hora de retorno", "cortes de las últimas 24 horas", "luz", "PE", 1, 6, None, None, 1),
-    ("luz-sin-retorno:1-14", "transporte", "Corte imprevisto por fenómenos naturales, empresa de ejemplo. Sin hora de retorno", "usuarios en todo el corte", "luz", "14", 5600, None, None, None, 3),
+    ("luz-sin-retorno:1-14", "transporte", "Corte imprevisto por fenómenos naturales, empresa de ejemplo. Sin hora de retorno informada", "usuarios en todo el corte", "luz", "14", 56000, None, None, None, 3),
     ("vias:PE", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "PE", 9, None, None, 6, 8),
     ("vias:20", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "20", 4, None, None, None, 8),
     ("vias:06", "transporte", "Vías nacionales interrumpidas", "tramos afectados", "mtc", "06", 2, None, None, None, 8),

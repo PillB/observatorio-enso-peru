@@ -32,7 +32,7 @@ _COLUMNAS = {"registro", "inicio", "fin", "lugares", "ubigeos", "empresa", "moti
 HORAS_DIA = 24
 #: Horas que se sigue listando, ya sin color, uno del que nunca se anotó el retorno.
 HORAS_LISTA = 72
-#: Horas sin retorno, o usuarios, desde los que va en rojo. En 30 días, 1 de cada 20 cortes pasó de 42 000 usuarios.
+#: Horas con un retorno previsto que aún no llega, o usuarios, desde los que va en rojo. En 30 días, 1 de cada 20 cortes pasó de 42 000 usuarios.
 HORAS_ROJO, USUARIOS_ROJO = 8, 50_000
 ESCALA = "Acuerdo del equipo: horas sin hora de retorno y usuarios del corte"
 LARGO_ZONA = 90
@@ -92,8 +92,9 @@ def _sin_retorno(c: dict, ahora: datetime) -> bool:
     return not _programado(c) and _edad(c, ahora) <= HORAS_DIA and (c["fin"] is None or c["fin"] > ahora)
 
 
-def color(edad: float, usuarios: Optional[int]) -> str:
-    return "rojo" if edad > HORAS_ROJO or (usuarios or 0) >= USUARIOS_ROJO else "naranja"
+def color(edad: float, usuarios: Optional[int], previsto: bool) -> str:
+    """Las horas solo cuentan si la empresa dice que la luz aún no vuelve (``previsto``); sin hora de retorno, pudo haber vuelto."""
+    return "rojo" if previsto and edad > HORAS_ROJO or (usuarios or 0) >= USUARIOS_ROJO else "naranja"
 
 
 def _cuenta(codigo: str, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> dict:
@@ -144,7 +145,7 @@ def _retorno(c: dict, ahora: datetime) -> str:
         return f"{'Volvió' if c['fin'] <= ahora else 'Retorno previsto'}: {c['fin'].astimezone(LIMA):%d/%m %H:%M}"
     if _edad(c, ahora) > HORAS_DIA:
         return "Sin hora de retorno desde hace más de un día: la luz pudo volver sin que la empresa lo anotara"
-    return "Sin hora de retorno"
+    return "Sin hora de retorno informada"
 
 
 def _nombre(c: dict, ahora: datetime) -> str:
@@ -156,7 +157,7 @@ def _nombre(c: dict, ahora: datetime) -> str:
 def _filas(c: dict, ahora: datetime) -> list[dict]:
     """El corte, una vez por departamento. Solo lleva color el imprevisto del último día sin hora de retorno."""
     abierto, edad = _sin_retorno(c, ahora), _edad(c, ahora)
-    nivel = {"rango": None, "texto": f"{max(1, int(edad))} h desde que empezó", "escala": ESCALA, "original": color(edad, c["usuarios"])} if abierto else None
+    nivel = {"rango": None, "texto": f"{max(1, int(edad))} h desde que empezó", "escala": ESCALA, "original": color(edad, c["usuarios"], c["fin"] is not None)} if abierto else None
     familia = "luz-sin-retorno" if abierto else "luz-otro"
     return [indicador(f"{familia}:{c['registro']}-{d}", "transporte", _nombre(c, ahora), "usuarios en todo el corte", UNO, _donde(d, p), c["usuarios"],
                       c["inicio"], nivel_=nivel) for d, p in sorted(c["zonas"].items())]

@@ -31,16 +31,17 @@ def test_cuenta_los_del_ultimo_dia_sin_repetidos_ni_retirados():
 def test_solo_lleva_color_el_imprevisto_del_dia_sin_hora_de_retorno():
     _, cortes, _ = _lee()
     assert {k: i["nivel"]["original"] for k, i in cortes.items() if i["nivel"]} == {
-        "luz-sin-retorno:90000008-12": "naranja", "luz-sin-retorno:90000008-19": "naranja", "luz-sin-retorno:90000006-14": "rojo"}
+        "luz-sin-retorno:90000008-12": "naranja", "luz-sin-retorno:90000008-19": "naranja", "luz-sin-retorno:90000006-14": "naranja"}
     assert "Volvió: 24/12 07:35" in cortes["luz-otro:90000007-02"]["nombre"]
     assert "Corte programado" in cortes["luz-otro:90000009-20"]["nombre"]
     assert "más de un día" in cortes["luz-otro:90000003-06"]["nombre"]
     assert not any("90000002" in k for k in cortes), "pasados tres días ya no se lista"
 
 
-@pytest.mark.parametrize("edad, usuarios, tono", [(8, 49_999, "naranja"), (8.1, None, "rojo"), (0.1, 50_000, "rojo"), (0.1, None, "naranja")])
-def test_el_color_mide_horas_o_usuarios(edad, usuarios, tono):
-    assert ext_luz.color(edad, usuarios) == tono
+@pytest.mark.parametrize("edad, usuarios, previsto, tono", [
+    (8, 49_999, True, "naranja"), (8.1, None, True, "rojo"), (23, 49_999, False, "naranja"), (0.1, 50_000, False, "rojo"), (0.1, None, True, "naranja")])
+def test_las_horas_dan_rojo_solo_con_un_retorno_previsto_que_no_llega(edad, usuarios, previsto, tono):
+    assert ext_luz.color(edad, usuarios, previsto) == tono
 
 
 def test_una_hora_de_retorno_que_no_ha_llegado_no_es_luz_de_vuelta():

@@ -211,3 +211,11 @@ test('un corte anotado dos veces cuenta sus conexiones una vez; otro de la misma
   assert.equal(suma(uno('1', 'CIUDAD NUEVA MZ.H'), uno('2', 'CIUDAD NUEVA MZ. H', 120)), 620);
   assert.equal(suma(uno('1', ''), uno('2', '')), 1000, 'sin dirección no se sabe si es el mismo');
 });
+
+test('un tema sin vista propia no dice «Además», y si todo está en calma lo dice; la pantalla siempre pasa su pestaña', () => {
+  const lugar = (valor) => ({ ...cuenta('20', valor, 'Piura'), id: 'lluvia:20', dimension: 'lluvia' });
+  const dice = (valor) => detalleDimension(afuera(docs(lugar(valor)), AHORA).find((f) => f.id === 'lluvia'), AHORA, { pestana: undefined, geo: {} }).toString();
+  assert.match(dice(3), /Piura/);
+  assert.doesNotMatch(dice(3), /<h3>Además/);
+  assert.match(dice(0), /Ningún lugar con alertas ni casos/);
+});

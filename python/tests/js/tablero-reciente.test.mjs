@@ -80,7 +80,7 @@ test('la cinta vacía solo dice «sin rojos» si no falta lo que estaba en rojo'
   const dice = (d, t = AHORA) => sinRojos(afuera(d, t), d.externo, t);
   const lluvia = (rango, estado) => i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado, motivo: 'x', nivel: { rango, texto: '', escala: '', original: rango } });
   const agua = (n, estado) => ({ ...imprevistos('PE', PE, n, 4), estado, motivo: 'x' });
-  assert.match(dice(docs(lluvia(0, 'vigente'))).rotulo, /^Sin avisos ni eventos en rojo/);
+  assert.match(dice(docs(lluvia(0, 'vigente'))).rotulo, /^Sin avisos ni eventos en rojo en los temas del Tablero$/);
   assert.match(dice(docs(lluvia(2, 'atrasado'))).rotulo, /^Sin avisos ni eventos en rojo/);
   assert.match(dice(docs(agua(0, 'atrasado'))).rotulo, /^Sin avisos ni eventos en rojo/);
   const calla = dice(docs(lluvia(3, 'atrasado'), agua(3, 'atrasado')));

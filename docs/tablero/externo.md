@@ -117,8 +117,8 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 * **«Sin hora de retorno» no prueba que siga cortado.** En los 30 días hasta el 28 de diciembre de 2026, 116 de 485 fallas nunca la
   recibieron. Por eso el color dura 24 horas; hasta las 72 se lista sin color y lo dice.
-* **Color, por acuerdo del equipo.** Solo un corte imprevisto sin hora de retorno: rojo si lleva más de 8 horas o afecta a 50 000 usuarios
-  o más, y naranja si no. Uno terminado o programado no lleva color.
+* **Color, por acuerdo del equipo.** Solo un corte imprevisto aún sin retorno: rojo si afecta a 50 000 usuarios o más, o si pasa de 8
+  horas y su retorno previsto no ha llegado; naranja si no. Sin hora de retorno, las horas solas no lo llevan a rojo. Uno terminado o programado no lleva color.
 * **Las empresas registran tarde.** La mitad de los cortes se anotó en menos de 4,6 horas y uno de cada diez tardó más de 25. Sin ninguno, la
   fila dice que no se registraron, no que no hubo.
 * El detalle que escribe la empresa es texto libre y no se muestra.

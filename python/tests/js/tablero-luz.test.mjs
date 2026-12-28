@@ -11,7 +11,7 @@ const dep = (codigo, nombre) => ({ nivel: 'departamento', codigo, nombre });
 const base = { dimension: 'transporte', fuente: 'osinergmin-luz', denominador: null, nivel: null, estado: 'vigente', motivo: null, anterior: null, enlace: null };
 const cuenta = (familia, valor, donde = PE, mas = {}) => ({ ...base, id: `${familia}:${donde.codigo}`, nombre: 'Cortes de luz', unidad: 'cortes', ambito: donde, valor, datosHasta: '2026-12-28T10:52:00Z', ...mas });
 const corte = (id, donde, color) => ({ ...base, id: `luz-${color ? 'sin-retorno' : 'otro'}:${id}`, fuente: 'osinergmin-cortes', nombre: 'Corte imprevisto, Empresa Uno. Zona: Olmos. Sin hora de retorno', unidad: 'usuarios en todo el corte',
-  ambito: donde, valor: 5678, datosHasta: '2026-12-28T01:41:00Z', nivel: color && { rango: null, texto: '11 h desde que empezó', escala: 'equipo', original: color } });
+  ambito: donde, valor: 56780, datosHasta: '2026-12-28T01:41:00Z', nivel: color && { rango: null, texto: '11 h desde que empezó', escala: 'equipo', original: color } });
 const fuente = (id, mas = {}) => ({ id, clase: 'reporte', institucion: 'OSINERGMIN', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 24, estado: 'ok', datosHasta: '2026-12-28T10:52:00Z', ...mas });
 const docs = (l, mas) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-28T13:20:00Z', fuentes: [fuente('osinergmin-luz', mas), fuente('osinergmin-cortes', { maxAtrasoHoras: 9600 })], indicadores: l } });
 const fila = (...l) => afuera(docs(l), AHORA).find((f) => f.id === 'luz');
