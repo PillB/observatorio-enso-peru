@@ -87,6 +87,7 @@ def download(client: httpx.Client, keep: Path | None = None, pause: float = 1.0)
     for name, (url, where, fields, order, size, simplify) in LAYERS.items():
         if robots.allowed(url + "/query") is not True:
             raise SystemExit(f"El robots.txt de {httpx.URL(url).host} no permite (o no se sabe si permite) {url}")
+        robots.pace(url)
         total = client.get(url + "/query", params={"where": where, "returnCountOnly": "true", "f": "json"},
                            timeout=120).raise_for_status().json()["count"]
         feats: list[dict] = []
@@ -94,6 +95,7 @@ def download(client: httpx.Client, keep: Path | None = None, pause: float = 1.0)
             params = _query(where, fields, order, len(feats), size, simplify)
             for attempt in range(4):
                 try:
+                    robots.pace(url)
                     r = client.get(url + "/query", params=params, timeout=300).raise_for_status()
                     page = r.json()
                     if "error" in page:

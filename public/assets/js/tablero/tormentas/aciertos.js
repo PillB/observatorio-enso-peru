@@ -10,18 +10,33 @@ export const DIAS_MINIMOS = 40;
 /** «7 de cada 10». Por debajo de 10 y por encima de 90, «de cada 100»: «10 de cada 10» se leería como «siempre». */
 export const de10 = (pct) => (pct === null ? 'sin casos' : pct < 10 || pct > 90 ? `${Math.round(pct)} de cada 100` : `${Math.round(pct / 10)} de cada 10`);
 
-const fila = (umbral) => (x) => html`<tr class="${x.desdePct === umbral ? 'to-si' : ''}"><th scope="row">${x.desdePct} %</th><td>${de10(x.vistasPct)} <span class="tb-nota">(${x.vistasRango[0]} a ${x.vistasRango[1]} %)</span></td><td>${de10(x.falsasPct)}</td><td>${x.tiempoAvisadoPct} %</td></tr>`;
+/** Si en la prueba casi nunca se llegó a ese porcentaje (0,0 % del tiempo), sus aciertos salen de una tarde o dos: «100 de cada 100» no diría nada. */
+const seSabe = (x) => x.tiempoAvisadoPct > 0;
+
+const cuanto = (x) => (seSabe(x) ? html`<td>${de10(x.vistasPct)} <span class="tb-nota">(${x.vistasRango[0]} a ${x.vistasRango[1]} %)</span></td><td>${de10(x.falsasPct)}</td><td>${x.tiempoAvisadoPct} %</td>`
+  : html`<td colspan="2">No se sabe: en esos días casi nunca se llegó a ${x.desdePct} %</td><td>casi nada</td>`);
+
+const fila = (umbral) => (x) => html`<tr class="${x.desdePct === umbral ? 'to-si' : ''}"><th scope="row">${x.desdePct} %</th>${cuanto(x)}</tr>`;
 
 const tabla = (id, titulo, filas, umbral) => html`<div class="to-tabla" id="to-t-${id}" role="region" tabindex="0" aria-label="Aciertos en ${titulo}"><table class="tb-tabla"><caption>${titulo}: ${filas[0].empiezan} comienzos de lluvia fuerte en ${filas[0].diasConLluvia} días</caption>
   <thead><tr><th scope="col">Marcar desde</th><th scope="col">Lluvias fuertes anunciadas 3 h antes</th><th scope="col">Marcas sin lluvia fuerte</th><th scope="col">Tiempo marcado</th></tr></thead><tbody>${filas.map(fila(umbral))}</tbody></table></div>`;
 
 /** Lo que cuesta el porcentaje elegido, para ponerlo al lado de donde se elige. */
 export function costo(doc, umbral) {
-  const [costa, peru] = [doc.modelo.conTiempo.costa, doc.modelo.conTiempo.peru].map((t) => t.find((x) => x.desdePct === umbral));
-  if (!costa || !peru) return '';
-  const vistas = juntas([[costa.vistasPct, 'lluvias fuertes', 'en la costa'], [peru.vistasPct, 'lluvias fuertes', 'en todo el Perú']]);
-  const falsas = juntas([[costa.falsasPct, 'marcas', 'en la costa'], [peru.falsasPct, 'marcas', 'en todo el Perú']]);
-  return [vistas && `Con ${umbral} % se anuncian, 3 horas antes, ${vistas}.`, falsas && `En ${falsas} no llega lluvia fuerte.`].filter(Boolean).join(' ');
+  const { costa, peru } = doc.modelo.conTiempo;
+  const zonas = [[costa, 'en la costa'], [peru, 'en todo el Perú']].map(([t, donde]) => ({ donde, ...t.find((x) => x.desdePct === umbral) }));
+  if (zonas.some((z) => z.desdePct === undefined)) return '';
+  const [saben, no] = [zonas.filter(seSabe), zonas.filter((z) => !seSabe(z))];
+  const vistas = juntas(saben.map((z) => [z.vistasPct, 'lluvias fuertes', z.donde])), falsas = juntas(saben.map((z) => [z.falsasPct, 'marcas', z.donde]));
+  return [vistas && `Con ${umbral} % se anuncian, 3 horas antes, ${vistas}.`, falsas && `En ${falsas} no llega lluvia fuerte.`,
+    no.length && `Cuánto acierta ${no.map((z) => z.donde).join(' y ')} con ${umbral} % no se sabe: en la prueba casi nunca se llegó.`, cumplen(doc.modelo.fiabilidad)].filter(Boolean).join(' ');
+}
+
+/** De las veces que dijo 50 % o más en la ventana de 3 a 6 horas, en cuántas llovió fuerte. Va al lado de los porcentajes: es lo que se pregunta quien lee «60 %». */
+function cumplen(filas) {
+  const altos = filas.filter(([dicho]) => dicho >= 50), casos = altos.reduce((n, [, , c]) => n + c, 0);
+  if (casos < 1000) return '';
+  return `Cuando dijo 50 % o más de 3 a 6 horas antes, llovió fuerte ahí ${de10(altos.reduce((n, [, pct, c]) => n + pct * c, 0) / casos)} veces.`;
 }
 
 /** «7 de cada 10 marcas en la costa y 6 de cada 10 en todo el Perú». Donde no hubo casos no se dice nada. */
@@ -41,7 +56,7 @@ function enVivo(c, v) {
   const faltan = DIAS_MINIMOS - c.diasConLluvia, dias = `del ${fechaCorta(c.desde)} al ${fechaCorta(c.hasta)}`;
   const mejora = c.mejoraPct === null ? 'No hubo lluvia fuerte con que compararlos.'
     : `Donde no llovía al calcular, la ventana de 3 a 6 horas (como la de ${tramo(v)}) fue ${contra(c.mejoraPct)} decir lo habitual a esa hora (rango ${c.mejoraRango[0]} a ${c.mejoraRango[1]}).`;
-  return html`<p>En vivo, ${dias}: ${c.emitidos} cálculos de ${c.esperados} esperados. ${mejora}${faltan > 0 ? ` Faltan ${faltan} días con lluvia fuerte para darlo por firme.` : ''}</p>`;
+  return html`<p>En vivo, ${dias}: llegaron ${c.emitidos} pronósticos de ${c.esperados} esperados. ${mejora}${faltan > 0 ? ` Faltan ${faltan} días con lluvia fuerte para darlo por firme.` : ''}</p>`;
 }
 
 const ZONAS = [['costa', 'Costa', 'la costa'], ['peru', 'Todo el Perú', 'todo el Perú']];

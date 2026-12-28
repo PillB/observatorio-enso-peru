@@ -8,7 +8,7 @@ const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const CONTRATO = new URL('../../../docs/tablero/contrato/', import.meta.url);
 const { contrastar } = await import(new URL('contraste.js', JS));
 const { faltantes, noAtiende, nombreAmbito, registros, tablaMedidas, tablaPeligros } = await import(new URL('detalle.js', JS));
-const { detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
+const { agrupa, detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
 const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
 const { diasTabla, lluvia, medidas, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
@@ -154,9 +154,48 @@ test('fuentes: las atrasadas primero, con su último dato, su plazo y lo que afe
   const d = structuredClone(DOCS.externo);
   d.fuentes.push({ ...d.fuentes[0], id: 'mano', institucion: 'INDECI', clase: 'manual', estado: 'sin_dato', datosHasta: null });
   const dice = texto(detalleFuentes(d, AHORA));
-  assert.match(dice, /Atrasada CDC Perú .*: Sala de dengue 12 dic 21 días Salud Sin dato SUTRAN .* — 24 h Transporte Al día SENAMHI/);
+  assert.match(dice, /Atrasada CDC Perú .*: Sala de dengue Última semana publicada: 49 de 2026\. 12 dic 21 días Salud Sin dato SUTRAN .* registro manual\. — 24 h Transporte Al día SENAMHI/);
   assert.match(dice, /no cuentan aquí: INDECI\./);
   assert.deepEqual([plazo(3), plazo(48), plazo(62 * 24)], ['3 h', '48 h', '62 días']);
+});
+
+const quebradas = (cambia = () => {}) => {
+  const d = structuredClone(DOCS.externo), base = d.fuentes.find((f) => f.id === 'senamhi-umbrales');
+  const capa = (n) => ({ ...base, id: `q${n}`, producto: `Capa ${n}`, estado: 'atrasado', datosHasta: '2027-01-02T05:00:00Z', maxAtrasoHoras: 38, detalle: 'SENAMHI no muestra nada más nuevo' });
+  d.fuentes.push(...[1, 2, 3, 4, 5].map(capa));
+  cambia(d);
+  return d;
+};
+
+test('fuentes: cinco capas del mismo aviso son una fila que dice cuántas junta, y la cuenta sigue cuadrando', () => {
+  const d = quebradas(), filas = agrupa(estadoFuentes(d, AHORA)), junta = filas.find((g) => g.length > 1);
+  assert.deepEqual(junta.map((f) => f.id), ['q1', 'q2', 'q3', 'q4', 'q5']);
+  assert.equal(filas.flat().length, fuentesAlDia(d, AHORA).total);
+  assert.equal(filas.flat().filter((f) => f.alDia).length, fuentesAlDia(d, AHORA).bien);
+  assert.match(texto(detalleFuentes(d, AHORA)), /Atrasada SENAMHI, 5 fuentes: Capa 1 .*; Capa 5 .* SENAMHI no muestra nada más nuevo\./);
+  const primeraAlDia = filas.findIndex((g) => g[0].alDia);
+  assert.ok(filas.slice(primeraAlDia).every((g) => g[0].alDia), 'las atrasadas van primero');
+});
+
+test('fuentes: la que se queda atrás de sus pares, vence en otro plazo o tiene otro motivo va sola', () => {
+  for (const cambio of [{ datosHasta: '2027-01-01T05:00:00Z' }, { maxAtrasoHoras: 40 }, { detalle: 'No respondió' }, { institucion: 'MTC' }]) {
+    const filas = agrupa(estadoFuentes(quebradas((d) => Object.assign(d.fuentes.find((f) => f.id === 'q3'), cambio)), AHORA));
+    assert.deepEqual(filas.filter((g) => g.some((f) => f.id.startsWith('q'))).map((g) => g.length).sort(), [1, 4], JSON.stringify(cambio));
+  }
+});
+
+test('fuentes: la que vence con la pantalla abierta lo dice, y un robot callado también', () => {
+  const dice = (h) => texto(detalleFuentes(DOCS.externo, AHORA + h * 3600e3));
+  assert.doesNotMatch(dice(0), /Venció después|nuestro robot/);
+  assert.match(dice(2.5), /Umbrales de precipitación por estación Venció después de nuestra última lectura, 07:06/);
+  assert.doesNotMatch(dice(2.5), /nuestro robot/);
+  assert.match(dice(3), /nuestro robot no trajo datos nuevos/); // el documento es de las 07:06 y AHORA son las 07:10
+});
+
+test('fuentes: la que llega sin ninguna fecha dice «Sin dato», no que venció', () => {
+  const d = quebradas((x) => Object.assign(x.fuentes.find((f) => f.id === 'q3'), { estado: 'ok', datosHasta: null, detalle: null }));
+  const f = estadoFuentes(d, AHORA).find((x) => x.id === 'q3');
+  assert.deepEqual([f.alDia, f.porque], [false, '']);
 });
 
 test('vencidos: un reporte que está vencido y además figura como faltante cuenta una vez, con su nombre', () => {
