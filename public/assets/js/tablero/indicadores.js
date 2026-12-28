@@ -10,7 +10,8 @@ import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
 import { detalleOficiales } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
-import { temaDe } from './reciente.js';
+import { esEvento, temaDe } from './reciente.js';
+import { SUBPESTANAS } from './subpestanas.js';
 
 export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
@@ -50,9 +51,13 @@ function deAvisos(o, t) {
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
 const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
 
+/** La página de cada tema en «Datos públicos». Sin ella, o si se retira, la fila lleva a su «Detalle». */
+const PAGINA = { agua: 'agua', transporte: 'vias', combustible: 'combustible', medicinas: 'medicinas', alimentos: 'precios', social: 'protestas' };
+const irDe = (id) => (SUBPESTANAS.some((s) => s.id === PAGINA[id]) ? { href: `#/publico/${PAGINA[id]}`, texto: 'Página pública' } : { href: `#/detalle/${id}`, texto: 'Detalle' });
+
 const deTema = (demo) => (f) => ({
   id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo, origen: `Fila de «Cómo amaneció»${f.modelo ? ' (modelo, no aviso)' : f.propio ? ' (criterio del tablero, no aviso)' : ''}`,
-  texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: { href: `#/detalle/${f.id}`, texto: 'Detalle' }, abre: ['dimension', f.id],
+  texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: irDe(f.id), abre: ['dimension', f.id],
 });
 
 const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
@@ -64,11 +69,22 @@ function chipDe(i) {
   return i.rango === null ? ['conteo', 'Conteo'] : [`r${i.rango}`, PALABRA[i.rango]];
 }
 
+/** Familias donde cada indicador se llama como un solo hecho o lugar: su fila lleva el nombre del conjunto. */
+const CONJUNTO = {
+  'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
+  tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
+  'emergencia-suministro': 'Emergencias de suministro, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
+};
+
+/** De una lista de hechos: los que siguen vigentes, primero el último. Vacía si es una medida o si ninguno rige. */
+const hechos = (lista) => lista.filter((i) => esEvento(i) && CONJUNTO[i.familia] && i.estado === 'vigente').sort((a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || ''));
+const dichoHechos = (vivos) => vivos.length > 0 && `${fmtNumber(vivos.length)} en la lista; ${vivos.length === 1 ? 'en' : 'lo último, en'} ${vivos[0].ambito.nombre}`;
+
 function deFamilia(lista, grupo, demo, t) {
-  const [i] = [...lista].sort(mejor), modelo = i.clase === 'modelo' ? ' (modelo)' : '';
+  const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   return {
-    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo, origen: i.institucion,
-    texto: [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${CONJUNTO[i.familia] || nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo, origen: i.institucion,
+    texto: dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
   };
 }

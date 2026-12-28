@@ -41,3 +41,10 @@ La suite de navegador falló en 5 de 815 pruebas que aquí pasaban o no se habí
 - **Letra más ancha:** la franja pasaba a dos renglones a 1366 px. Entre 1100 y 1439 px la cabecera usa menos espacio, y hay una prueba con DejaVu Sans. Mutación: con la hoja de estilo anterior, esa prueba falla.
 - **El `feed.json` construido:** las pruebas leían el del sitio, que cambia en cada captura. Ahora `abre` da uno sin avisos, y la prueba de «no se leyeron» responde 404.
 - **El corte viejo desaparecía:** «Avisos oficiales sin dato» le quitaba el lugar aunque nada de afuera estuviera al día. Con un corte de más de 3 horas, se queda el corte; un aviso de verdad lo reemplaza igual.
+
+## Con el panel «Afuera» y las páginas públicas por tema (#293, #337)
+
+Se miró con el corte real del 28-12 a las 12:51, a 1366 × 768, 1366 × 625, 1920 × 1080 y 390 × 844, y en la sala: todo entra. Dos cosas se corrigieron.
+
+- **Un hecho hacía de título.** «Cortes imprevistos» salía en «Métricas» como «Tipo: imprevista. Servicio: agua potable…», el texto de uno solo. Ahora la fila lleva el nombre del conjunto, cuántos siguen vigentes y dónde fue el último. Prueba: «una lista de hechos lleva el nombre del conjunto…».
+- **Las páginas nuevas no se alcanzaban desde aquí.** Agua, Transporte, Combustible, Medicinas, Alimentos y Problemas sociales enlazan su página de «Datos públicos». Tocar la fila sigue abriendo la ventana de detalle. Prueba: «un tema con página en «Datos públicos» lleva a ella…», contra la lista de `temas.js`.

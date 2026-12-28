@@ -216,3 +216,21 @@ test('combustible y medicinas van en su tema, y un rojo del tablero dice que no 
   assert.deepEqual([de('tema-combustible').clase, de('tema-combustible').chip[0]], ['riesgo', 'r3']);
   assert.match(de('tema-combustible').origen, /criterio del tablero, no aviso/);
 });
+
+test('una lista de hechos lleva el nombre del conjunto, cuántos rigen y dónde fue el último; nunca el texto de uno', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const pone = (id, horas, lugar, mas) => externo.indicadores.push({ ...base, id, dimension: 'agua', nombre: `Tipo: imprevista. Dirección ${lugar}`, ambito: { nivel: 'distrito', codigo: '150103', nombre: lugar }, valor: null, denominador: null, unidad: '', nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(horas), ...mas });
+  pone('corte-imprevisto:1', -5, 'Ate'); pone('corte-imprevisto:2', -2, 'Comas'); pone('corte-imprevisto:3', -1, 'Surco', { estado: 'sin_dato' });
+  externo.generadoEn = iso(-1);
+  const f = reune(vista({ externo, interno: null }), NADA).find((x) => x.id === 'familia-corte-imprevisto');
+  assert.deepEqual([f.titulo, f.texto, f.hora], ['Cortes de agua imprevistos, uno por uno', '2 en la lista; lo último, en Comas', iso(-2)]);
+});
+
+test('un tema con página en «Datos públicos» lleva a ella, a la suya; los demás, a su «Detalle»', async () => {
+  const { TEMAS } = await import(new URL('publico/temas.js', JS));
+  const filas = reune(vista({ externo: ejemplo('externo'), interno: null }), NADA).filter((f) => f.id.startsWith('tema-'));
+  const suya = new Map(Object.entries(TEMAS).map(([id, { tema }]) => [`tema-${tema}`, `#/publico/${id}`]));
+  assert.equal(suya.size, 6);
+  for (const f of filas) assert.equal(f.ir.href, suya.get(f.id) || f.id.replace('tema-', '#/detalle/'), f.id);
+  for (const id of suya.keys()) assert.ok(filas.some((f) => f.id === id), id);
+});
