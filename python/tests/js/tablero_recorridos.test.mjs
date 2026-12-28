@@ -63,6 +63,31 @@ describe('lo escrito no se pierde sin preguntar', () => {
     assert.equal(h.salio, undefined);
   });
 
+  it('otro «Atrás» mientras la lista tarda no pregunta de nuevo; si la lista no llega, lo escrito sigue y se vuelve a preguntar', async () => {
+    const { historial: h } = await consola('canales');
+    await abreFila('continuidad:DEMO-01', 'Llenar');
+    llena('Nota', 'algo');
+    const deVerdad = globalThis.fetch;
+    let corta = null;
+    globalThis.fetch = () => new Promise((_, no) => { corta = () => no(new TypeError('sin red')); });
+    try {
+      h.back();
+      await hastaVer(PREGUNTA);
+      boton('Salir sin guardar').click();
+      await hasta(() => corta, 'el pedido de la lista');
+      h.back();
+      await new Promise((r) => { setTimeout(r, 20); });
+      assert.ok(!enPagina().includes(PREGUNTA));
+      corta();
+      await hastaVer('Sin conexión');
+    } finally {
+      globalThis.fetch = deVerdad;
+    }
+    assert.equal(campo('Nota').value, 'algo');
+    h.back();
+    await hastaVer(PREGUNTA);
+  });
+
   it('«Adelante» hacia un formulario ya cerrado no hace nada', async () => {
     const { historial: h } = await consola('canales');
     const antes = h.i;

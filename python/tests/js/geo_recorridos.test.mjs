@@ -128,6 +128,8 @@ describe('la corrección abierta', () => {
     await hasta(() => !tarjeta(1), 'el filtro');
     assert.match(enPagina(), /Hay una corrección sin guardar en otra vista/);
     escribe(document.getElementById('dep-filter'), '');
+    await hasta(() => tarjeta(1), 'la nota otra vez');
+    assert.doesNotMatch(enPagina(), /en otra vista/, 'la corrección ya está a la vista');
     document.getElementById('tab-audit').click();
     document.getElementById('tab-review').click();
     assert.equal(tarjeta(1).querySelector('.note').value, 'la nota habla de Castilla');

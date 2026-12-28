@@ -39,9 +39,11 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 
 ## Modo sala
 
-Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera («Otros 5 temas: 2 en rojo»); dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
+Para un televisor que nadie toca. A 1920 × 1080 ninguna letra baja de 24 px (la más chica normal es de 15), y para que entre van menos líneas: cinco temas de «Afuera», primero los de más nivel, y uno que dice qué quedó fuera, también lo que no tiene dato o dejó de actualizarse («Otros 5 temas: 1 en rojo, 4 sin dato»); dos casos de «No cuadra»; tres ciudades, dos zonas y dos medidas en «Lo que viene». Cuántas son está en `ENTRAN`, en `sala.js`; «Ver las 24 zonas» dice de cuántas. Se guarda lo secundario: notas, señales y las líneas de otros equipos.
 
 Los controles se esconden a los 4 segundos y vuelven al mover el mouse o tocar una tecla. Se sale con «Salir de sala» o con Escape. La hoja impresa desde la sala lleva todas las filas.
+
+Como nadie lo toca, vuelve solo. Si se recarga o se corta la luz, abre otra vez en la sala, pero sin pantalla completa: el navegador la da solo cuando alguien toca algo. Una pausa se dice en la cabecera con su hora. Una pausa o una ventana abierta se sueltan a los 15 minutos sin mouse ni teclado.
 
 ## En papel
 

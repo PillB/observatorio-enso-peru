@@ -285,7 +285,7 @@ async function ingresar(ev) {
   }
 }
 
-const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual });
+const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, hora: ahora });
 
 function usaTema() {
   try {
@@ -374,6 +374,7 @@ function siTarda() {
 async function empieza() {
   usaTema();
   escucha();
+  modo.empieza();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;
   $('#publica').hidden = !publico.abre(location.hash); // lo público no espera a la sesión ni a la API
   if (cierre.pendiente()) dibuja(c.estado());

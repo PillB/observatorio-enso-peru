@@ -400,6 +400,8 @@ test('doce horas en la sala: avisa desde 15 minutos antes, y la pausa detiene el
   s.pausa();
   gira();
   assert.equal(loc.hash, '#/viene');
+  assert.match(s.avisos(AHORA)[0], /^En pausa desde las \d\d:\d\d: no cambia de pantalla/);
+  s.pausa();
   const minutos = Array.from({ length: 12 * 60 }, (_, m) => m).filter((m) => s.avisos(AHORA + m * MIN).length);
   assert.deepEqual([minutos[0], minutos.length], [12 * 60 - 15, 15]);
 });

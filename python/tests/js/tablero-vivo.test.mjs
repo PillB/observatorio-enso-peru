@@ -10,7 +10,8 @@ const { consultor } = await import(new URL('consulta.js', JS));
 const { deAyer } = await import(new URL('ayer.js', JS));
 const { avances } = await import(new URL('avances.js', JS));
 const { avisos } = await import(new URL('avisos.js', JS));
-const { A_LA_VISTA, ENTRAN, paraSala, sala } = await import(new URL('sala.js', JS));
+const { pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { A_LA_VISTA, ABANDONO, ENTRAN, otros, paraSala, RECUERDO, sala } = await import(new URL('sala.js', JS));
 const { salida } = await import(new URL('salida.js', JS));
 const { pintor } = await import(new URL('redibujo.js', JS));
 const { afuera } = await import(new URL('modelo1.js', JS));
@@ -275,15 +276,15 @@ test('con el almacenamiento bloqueado igual insiste', async () => {
 
 // --- T15: modo sala ------------------------------------------------------------------------------------------------
 
-/** Un televisor de mentira: clases de la página, pantalla completa y eventos. */
-function televisor() {
+/** Un televisor de mentira: clases de la página, pantalla completa y eventos. ``almacen``: lo que recuerda el navegador. */
+function televisor(almacen = almacenDePrueba()) {
   const reloj = relojDePrueba(), clases = new Set(), oyentes = {}, loc = { hash: '#/' };
   const doc = {
     fullscreenElement: null, querySelector: () => null, addEventListener: (t, f) => { oyentes[t] = f; }, exitFullscreen() { doc.fullscreenElement = null; oyentes.fullscreenchange(); },
     documentElement: { classList: { toggle: (c, si) => (si ? clases.add(c) : clases.delete(c)) }, requestFullscreen: async () => { doc.fullscreenElement = doc.documentElement; oyentes.fullscreenchange(); } },
   };
   let dibujos = 0;
-  const s = sala({ redibuja: () => { dibujos += 1; }, expira: () => null, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj });
+  const s = sala({ redibuja: () => { dibujos += 1; }, expira: () => null, pantalla: () => (loc.hash === '#/viene' ? 2 : 1), loc, doc, reloj, hora: reloj.ahora, almacen: () => almacen });
   return { s, doc, reloj, clases, loc, ocurre: (t, ev = {}) => oyentes[t](ev), dibujos: () => dibujos };
 }
 
@@ -329,11 +330,64 @@ test('en la sala van menos filas, primero las de más nivel, y se dice qué qued
   const v = { filas: [f('impacto', 'sin_dato'), f('lluvia', 'r1'), f('agua', 'conteo'), f('rios', 'atrasado', { rango: 3 }), f('quebradas', 'r2'), f('transporte', 'r3'), f('salud', 'conteo'), f('social', 'conteo')], contraste: { lineas: [1, 2, 3], noCuadran: 3 }, tabla: Array(8).fill(0), zonas: Array(8).fill(0), medidas: [1, 2, 3] };
   const p = paraSala(v);
   assert.deepEqual(p.filas.map((x) => x.id), ['transporte', 'quebradas', 'lluvia', 'rios', 'agua']);
-  assert.equal(p.otros, 'Otros 3 temas: ninguno en aviso');
-  assert.deepEqual([p.tabla.length, p.zonas.length, p.contraste.caben, p.caben.medidas, p.contraste.lineas.length, v.filas[1].id], [ENTRAN.lluvia, ENTRAN.zonas, ENTRAN.tarjetas, ENTRAN.medidas, 3, 'lluvia']);
+  assert.equal(p.otros, 'Otros 3 temas: 1 sin dato');
+  assert.deepEqual([p.contraste.caben, p.caben, p.contraste.lineas.length, v.filas[1].id], [ENTRAN.tarjetas, { tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas }, 3, 'lluvia']);
   const rojo = paraSala({ ...v, filas: ['a', 'b', 'c', 'd', 'e', 'g', 'h', 'i'].map((id, k) => f(id, k === 7 ? 'r2' : 'r3')) });
   assert.equal(rojo.otros, 'Otros 3 temas: 2 en rojo, 1 en naranja');
   assert.equal(paraSala({ ...v, filas: v.filas.slice(0, 5) }).otros, '');
+});
+
+test('lo que quedó fuera de la sala no pasa por tranquilo si calla o no tiene dato', () => {
+  const f = (chip, antes = null) => ({ chip, antes });
+  assert.equal(otros([f('r1'), f('atrasado', { rango: 3 }), f('atrasado'), f('sin_dato'), f('sin_dato')]), 'Otros 5 temas: 1 en amarillo, 1 sin actualizar desde rojo, 1 sin actualizar, 2 sin dato');
+  assert.equal(otros([f('r0'), f('conteo')]), 'Otros 2 temas: ninguno en aviso');
+  assert.equal(otros([f('sin_dato')]), 'Otro tema: 1 sin dato');
+});
+
+test('en la sala, «Lo que viene» dice de cuántas zonas y medidas son las que muestra', () => {
+  const zona = (k) => ({ codigo: `${k}`, nombre: `Zona ${k}`, dias: [], semana: null, viene: '', expuesto: '', capacidad: '', recuperar: '' });
+  const medida = (k) => ({ titulo: `Medida ${k}`, estado: 'en_curso', plazo: 'corto', area: 'seguridad', vence: '2027-01-03', vencida: k === 3 });
+  const v = { filas: [], contraste: {}, tabla: Array.from({ length: 24 }, (_, k) => zona(k)), dias: [], zonas: Array.from({ length: 23 }, (_, k) => zona(k)), medidas: [1, 2, 3].map(medida), senales: [], avances: [], corrida: null, demo: {}, hayInterno: true };
+  const cuenta = (x) => ['data-tabla>Ver las 24 zonas', 'data-zonas>Ver las 23 zonas', 'Ver las 3<', '<li>', 'data-zona='].map((s) => String(pantalla2(x, AHORA)).split(s).length - 1);
+  assert.deepEqual(cuenta(v), [1, 1, 0, 3, 6 + 3]);
+  assert.deepEqual(cuenta(paraSala(v)), [1, 1, 1, ENTRAN.medidas, ENTRAN.lluvia + ENTRAN.zonas]);
+});
+
+test('una pausa se dice en la cabecera, y lo que alguien dejó en pausa o abierto se suelta a los 15 minutos sin uso', async () => {
+  const { s, doc, reloj, loc, ocurre } = televisor();
+  const ventana = { close() { doc.querySelector = () => null; } };
+  s.cambia();
+  s.pausa();
+  assert.match(s.avisos(reloj.ahora())[0], /^En pausa desde las 07:10: no cambia de pantalla\. Sigue sola tras 15 minutos sin uso\.$/);
+  doc.querySelector = () => ventana;
+  await reloj.avanza(ABANDONO - MIN);
+  assert.deepEqual([s.pausado(), loc.hash], [true, '#/']);
+  ocurre('keydown'); // hay alguien: se cuenta de nuevo
+  await reloj.avanza(ABANDONO - MIN);
+  assert.deepEqual([s.pausado(), doc.querySelector(), loc.hash], [true, ventana, '#/']);
+  await reloj.avanza(MIN);
+  assert.deepEqual([s.pausado(), doc.querySelector(), s.avisos(reloj.ahora())], [false, null, []]);
+});
+
+test('un televisor que se recarga vuelve a la sala y gira; quien salió de ella no, ni con el almacenamiento bloqueado', async () => {
+  const almacen = almacenDePrueba();
+  televisor(almacen).s.cambia();
+  const otra = televisor(almacen);
+  otra.s.empieza();
+  assert.deepEqual([otra.s.activo(), otra.clases.has('tb-sala'), otra.doc.fullscreenElement], [true, true, null]);
+  await otra.reloj.avanza(MIN / 2);
+  assert.equal(otra.loc.hash, '#/viene');
+  otra.s.cambia();
+  assert.equal(almacen.getItem(RECUERDO), null);
+  const tercera = televisor(almacen);
+  tercera.s.empieza();
+  assert.equal(tercera.s.activo(), false);
+  const falla = () => { throw new Error('bloqueado'); };
+  const rota = televisor({ getItem: falla, setItem: falla, removeItem: falla });
+  rota.s.empieza();
+  assert.equal(rota.s.activo(), false);
+  rota.s.cambia();
+  assert.equal(rota.s.activo(), true);
 });
 
 // --- T7: redibujar -------------------------------------------------------------------------------------------------

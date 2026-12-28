@@ -64,7 +64,8 @@ function dialogo(titulo, cuerpo) {
  * Se contesta al tocar el botón: `close` llega después, y con «Atrás» enseguida contestaría la pregunta siguiente. */
 function pregunta() {
   const d = $('t-dialogo');
-  if (d.open) return Promise.resolve(false);
+  // Con otra vista en camino ya se contestó: si no llega, `trae` devuelve el formulario y se vuelve a preguntar.
+  if (d.open || $('t-vista').inert) return Promise.resolve(false);
   return new Promise((listo) => {
     const alCerrar = () => { if (!d.open) termina(false); };
     const termina = (si) => { d.removeEventListener('close', alCerrar); listo(si); };

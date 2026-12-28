@@ -275,6 +275,10 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
     _en_sala(page)
     assert page.evaluate(CHICAS) == []
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
+    if ruta:
+        expect(page.get_by_text("Arriba, de pasar de 20 mm; abajo, de 50 mm.")).to_be_visible()  # si no, «62 %» y «18 %» no dicen de qué son
+    else:
+        assert page.locator(".tb-bloque .tb-vencido:visible").count() == page.locator(".tb-bloque .tb-vencido").count() > 0
     assert page.evaluate(DESBORDES) == []
 
 
@@ -293,6 +297,11 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     assert page.locator(".tb-fila").count() == 10, "la hoja impresa lleva todas las filas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
     assert page.locator(".tb-fila").count() == 5
+    page.reload()
+    page.locator(".tb-otros").wait_for()
+    assert page.locator(".tb-fila").count() == 5, "tras un corte de luz el televisor sigue en la sala"
+    page.get_by_role("button", name="Pausar").click()
+    expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")
     page.get_by_role("button", name="Salir de sala").click()
     expect(page.get_by_role("button", name="Modo sala")).to_be_visible()
     assert page.locator(".tb-fila").count() == 10

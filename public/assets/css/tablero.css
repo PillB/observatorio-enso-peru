@@ -219,7 +219,7 @@
   .tb-sala .tb-botones { right: 1rem; padding: 0.4rem; border-radius: 8px; background: var(--bg-elev); }
   .tb-quieta, .tb-quieta * { cursor: none; }
   .tb-quieta .tb-nav, .tb-quieta .tb-botones { opacity: 0; pointer-events: none; }
-  .tb-sala .tb-nota, .tb-sala .tb-panel > header .tb-ejemplo, .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-chip, .tb-sala .tb-bloque .tb-linea { display: none; }
+  .tb-sala .tb-nota:not(.tb-clave), .tb-sala .tb-panel > header .tb-ejemplo, .tb-sala .tb-menos, .tb-sala .tb-senales, .tb-sala .tb-bloque .tb-linea { display: none; }
   .tb-sala .tb-fila { grid-template: auto auto / auto 1fr; gap: 0 0.75rem; align-content: center; }
   .tb-sala .tb-fila-txt { grid-area: 1 / 2 / 3 / 3; align-self: center; }
   .tb-sala .tb-fila .tb-hora { grid-area: 2 / 1; text-align: center; }
