@@ -33,6 +33,11 @@ on:
 permissions:
   contents: read
 
+# En un PR, un commit nuevo cancela la corrida del anterior. Las programadas no se cancelan: cada una es su propio grupo.
+concurrency:
+  group: tablero-dengue-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   pruebas:
     runs-on: ubuntu-latest

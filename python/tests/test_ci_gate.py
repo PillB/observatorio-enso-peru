@@ -56,7 +56,28 @@ def test_every_suite_runs_on_every_pull_request_without_conditions():
     assert WF[True]["pull_request"] is None  # sin filtro de rutas ni de tipos: un check requerido que no corre bloquea
     for name in SUITES:
         assert "if" not in jobs[name] and "needs" not in jobs[name], name
-    assert jobs["browser"]["strategy"] == {"fail-fast": False, "matrix": {"suite": ["journeys", "accessibility"]}}
+
+
+def test_the_browser_job_runs_every_browser_test_on_one_machine():
+    """Todas, recorridos y accesibilidad: el 28-12-2026 cada equipo esperaba 25 minutos en la cola, y el de accesibilidad
+    trabajaba 2."""
+    job = WF["jobs"]["browser"]
+    (run,) = [s["run"] for s in job["steps"] if "browser-checks.sh" in s.get("run", "")]
+    assert "strategy" not in job and " -m browser " in run
+    assert not re.search(r"--ignore|--deselect|\s-k\s|tests/", run)
+
+
+def _corre_en_pr(wf) -> bool:
+    return "pull_request" in wf[True]
+
+
+def test_a_new_commit_cancels_the_older_run_of_its_pull_request():
+    """Una corrida programada no comparte grupo con otra: lo que guarda en su rama de datos no se corta."""
+    flujos = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github" / "workflows").glob("*.yml")}
+    sin_cancelar = {n for n, wf in flujos.items() if _corre_en_pr(wf) and (wf.get("concurrency") or {}).get("cancel-in-progress") is not True}
+    assert sin_cancelar == set()
+    for n in ("tablero-prospectiva", "tablero-dengue"):
+        assert flujos[n]["concurrency"]["group"] == f"{n}-${{{{ github.head_ref || github.run_id }}}}"
 
 
 def test_the_aggregate_check_keeps_its_name_and_reads_every_suite():
