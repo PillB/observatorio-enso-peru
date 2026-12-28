@@ -1,0 +1,274 @@
+"""Moverse por el sitio: Atrás, los enlaces a una parte de la página, «Saltar al contenido», una dirección que no existe y
+otra versión del sitio. Casi todos los saltos que encontró la vuelta del 25 de diciembre de 2026 venían de lo mismo: la
+página volvía a su principio, o al Resumen, cada vez que cambiaba la dirección.
+
+Cada prueba mide lo que ve la persona: a qué altura queda un título que ella ya tenía delante, y dónde queda el foco."""
+
+import re
+
+import pytest
+
+from test_browser import browser, expect, go, site  # noqa: F401 — fixtures
+from test_mi_zona import CHICO, COMPUTADORA, TELEFONO, abre  # noqa: F401 — fixtures
+
+pytestmark = pytest.mark.browser
+
+#: El título que la persona tiene más cerca del borde de la cabecera, y a qué altura.
+DELANTE = """() => { const b = document.querySelector('.site-header').getBoundingClientRect().bottom;
+  const t = [...document.querySelectorAll('#main h2, #main h3')].filter((e) => e.getClientRects().length)
+    .map((e) => ({ texto: e.textContent.trim().slice(0, 60), alto: Math.round(e.getBoundingClientRect().top) }))
+    .filter((e) => e.alto >= b); return [t[0].texto, t[0].alto]; }"""
+
+
+def _abre(p, ruta):
+    p.goto(f"{p.base}{ruta}")
+    expect(p.locator("#main h1")).to_be_visible(timeout=20000)
+    p.wait_for_load_state("networkidle")
+
+
+def _baja(p, sel):
+    """Baja con la rueda, como una persona, hasta que ``sel`` queda a media pantalla."""
+    y = p.locator(sel).first.evaluate("e => e.getBoundingClientRect().top - innerHeight / 2")
+    p.mouse.move(100, 300)
+    p.mouse.wheel(0, y)
+    p.wait_for_timeout(400)
+
+
+def _sigue_delante(p, antes):
+    """El título que tenía delante vuelve a estar a la misma altura, y se queda ahí."""
+    texto, alto = antes
+    titulo = p.locator("#main h2, #main h3").filter(has_text=re.compile("^\\s*" + re.escape(texto))).first
+    for _ in range(40):
+        p.wait_for_timeout(100)
+        if titulo.count() and abs(titulo.evaluate("e => e.getBoundingClientRect().top") - alto) <= 12:
+            break
+    p.wait_for_timeout(1500)
+    queda = titulo.evaluate("e => e.getBoundingClientRect().top")
+    assert abs(queda - alto) <= 12, (texto, alto, queda)
+
+
+@pytest.mark.parametrize("vp", [TELEFONO, COMPUTADORA])
+@pytest.mark.parametrize("ruta, parte", [("#/", "#main h2 >> nth=3"), ("#/historia", "#main h2 >> nth=2"), ("#/noticias?version=A&vista=resumen", "#main h2 >> nth=2")])
+def test_atras_devuelve_al_lugar_donde_estaba(abre, vp, ruta, parte):  # noqa: F811
+    p = abre(vp)
+    _abre(p, ruta)
+    _baja(p, parte)
+    antes = p.evaluate(DELANTE)
+    assert p.evaluate("scrollY") > 300
+    p.evaluate("location.hash = '#/metodologia'")
+    expect(p.locator("#main h1")).to_contain_text("metodología")
+    assert p.evaluate("scrollY") == 0
+    p.go_back()
+    _sigue_delante(p, antes)
+    assert p.errores == []
+
+
+@pytest.mark.parametrize("ruta", ["#/zona?area=200104", "#/boletin", "#/metodologia"])
+def test_saltar_al_contenido_no_cambia_de_pestana(abre, ruta):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, ruta)
+    url, h1 = p.url, p.locator("#main h1").inner_text()
+    p.keyboard.press("Tab")
+    expect(p.locator(".skip-link")).to_be_focused()
+    p.keyboard.press("Enter")
+    expect(p.locator("#main")).to_be_focused()
+    p.wait_for_timeout(500)
+    assert p.url == url and p.locator("#main h1").inner_text() == h1
+
+
+def test_un_enlace_a_una_parte_la_muestra_y_atras_vuelve(abre):  # noqa: F811
+    """«#bol-privacy» no es una pestaña: abría el Resumen y, al volver, el formulario estaba vacío."""
+    p = abre(TELEFONO)
+    p.add_init_script("window.ENSO_BACKEND = true;")
+    p.route("**/api/boletin/estado", lambda r: r.fulfill(status=200, content_type="application/json", body='{"ok":true,"enabled":true}'))
+    _abre(p, "#/boletin")
+    p.fill("#bol-sub input[type=email]", "vecina@ejemplo.pe")
+    p.locator("#bol-sub input[type=email]").evaluate("e => e.insertAdjacentHTML('afterend', '<a id=\"ir\" href=\"#bol-privacy\">Sus datos</a>')")
+    p.locator("#ir").scroll_into_view_if_needed()
+    antes, url = p.locator("#ir").bounding_box()["y"], p.url
+    p.click("#ir")
+    expect(p.locator("#bol-privacy")).to_be_focused()
+    r = p.locator("#bol-privacy").bounding_box()
+    assert p.locator(".site-header").evaluate("e => e.getBoundingClientRect().bottom") <= r["y"] < 400
+    assert p.url == url
+    p.go_back()
+    p.wait_for_timeout(1500)
+    assert p.url == url and abs(p.locator("#ir").bounding_box()["y"] - antes) <= 12
+    assert p.locator("#bol-sub input[type=email]").input_value() == "vecina@ejemplo.pe"
+
+
+def test_una_parte_abierta_en_otra_ventana_abre_su_pestana(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    p.goto(f"{p.base}#bol-privacy")
+    expect(p.locator("#bol-privacy")).to_be_focused(timeout=20000)
+    expect(p.locator("#nav a[aria-current=page]")).to_contain_text("Boletín")
+    assert p.url.endswith("#/boletin")
+
+
+def test_una_pagina_que_no_existe_lo_dice(abre):  # noqa: F811
+    p = abre(TELEFONO)
+    _abre(p, "#/avisos-de-hoy")
+    expect(p.locator("#banner")).to_contain_text("Este sitio no tiene una página «avisos-de-hoy»")
+    p.evaluate("location.hash = '#/datos'")
+    expect(p.locator("#banner")).not_to_contain_text("no tiene una página")
+    p.evaluate("location.hash = '#/<img src=x onerror=window.mal=1>'")
+    expect(p.locator("#banner")).to_contain_text("<img src=x onerror=window.mal=1>")
+    assert p.evaluate("window.mal") is None
+
+
+def test_elegir_en_las_listas_no_sube_la_pagina_y_atras_vuelve(abre):  # noqa: F811
+    """En un teléfono chico, cada lista que se elegía devolvía la página a su principio."""
+    p = abre(CHICO)
+    _abre(p, "#/zona?area=200104")
+    expect(p.locator("#zn-hoy")).to_be_visible(timeout=20000)
+    p.locator("#zn-dep").scroll_into_view_if_needed()
+    p.wait_for_timeout(300)
+    for sel, valor, sigue in [("#zn-dep", "14", "#zn-prov"), ("#zn-prov", "1401", "#zn-dist"), ("#zn-dist", "140112", None)]:
+        p.locator(sel).focus()
+        antes = p.locator(sel).bounding_box()["y"]
+        p.select_option(sel, valor)
+        p.wait_for_timeout(1500)
+        assert f"area={valor}" in p.url
+        assert abs(p.locator(sel).bounding_box()["y"] - antes) <= 12, sel
+        assert p.evaluate("document.activeElement.id") == sel[1:]
+        if sigue:
+            expect(p.locator(sigue)).to_be_enabled()
+    p.go_back()
+    expect(p.locator("#zn-prov")).to_have_value("1401")
+    assert "area=1401" in p.url and "140112" not in p.url
+
+
+def test_cambiar_de_version_conserva_el_lugar_y_lo_escrito(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "?sitio=A#/asistente")
+    p.fill("#qa-in", "¿Qué es El Niño?")
+    p.press("#qa-in", "Enter")
+    expect(p.locator("#qa-log .qa-a")).to_be_visible(timeout=20000)
+    respuestas = p.locator("#qa-log").inner_text()
+    p.fill("#qa-in", "¿Y en Piura")
+    p.click("#ver-btn")
+    p.check("input[name=sitio][value=B]")
+    expect(p.locator("html")).to_have_attribute("data-sitio", "B")
+    p.wait_for_timeout(1500)
+    assert p.locator("#qa-log").inner_text() == respuestas and p.locator("#qa-in").input_value() == "¿Y en Piura"
+
+
+def test_el_boton_del_tema_dice_lo_que_hay(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/")
+    b = p.get_by_role("button", name="Tema oscuro", exact=True)
+    expect(b).to_have_attribute("aria-pressed", "false")
+    b.click()
+    expect(p.locator("html")).to_have_attribute("data-theme", "dark")
+    expect(p.get_by_role("button", name="Tema oscuro", exact=True)).to_have_attribute("aria-pressed", "true")
+
+
+@pytest.mark.parametrize("version", ["A", "B"])
+@pytest.mark.parametrize("vp", [(640, 400), (844, 390), (640, 360)])
+def test_en_una_pantalla_baja_la_cabecera_deja_leer(abre, vp, version):  # noqa: F811
+    """Un teléfono echado, o la página al 200 %: la cabecera fija ocupaba hasta el 46 % de la pantalla."""
+    p = abre(vp)
+    _abre(p, f"?sitio={version}#/boletin")
+    p.mouse.move(100, 300)
+    p.mouse.wheel(0, 900)
+    p.wait_for_timeout(500)
+    queda = p.locator(".site-header").evaluate("e => Math.max(0, e.getBoundingClientRect().bottom)")
+    assert queda <= vp[1] * 0.16, queda
+
+
+@pytest.mark.parametrize("ancho", [700, 1366, 1920])
+def test_todas_las_pestanas_se_alcanzan_en_una_computadora(abre, ancho):  # noqa: F811
+    p = abre((ancho, 768))
+    _abre(p, "?sitio=A#/")
+    fuera = p.evaluate("""() => [...document.querySelectorAll('#nav > a')].filter((a) => { const r = a.getBoundingClientRect();
+      return r.right > innerWidth || r.left < 0; }).map((a) => a.textContent)""")
+    assert fuera == []
+    if p.locator("#nav > a[data-route=asistente]").count() == 0:
+        p.locator("#nav .nav-more > button").click()
+    p.locator("#nav a[data-route=asistente]").click()
+    expect(p.locator("#main h1")).to_have_text("Pregunte sobre los datos")
+
+
+@pytest.mark.parametrize("vp, version", [((640, 400), "B"), (COMPUTADORA, "A"), (CHICO, "B")])
+def test_lo_que_tiene_el_foco_no_queda_bajo_la_cabecera(abre, vp, version):  # noqa: F811
+    p = abre(vp)
+    _abre(p, f"?sitio={version}#/metodologia")
+    p.locator("footer a").last.focus()
+    tapados = []
+    for _ in range(45):
+        p.keyboard.press("Shift+Tab")
+        x = p.evaluate("""() => { const e = document.activeElement, h = document.querySelector('.site-header');
+          if (h.contains(e) || e === document.body) return null; const r = e.getBoundingClientRect();
+          return r.bottom <= h.getBoundingClientRect().bottom ? e.textContent.trim().slice(0, 50) || e.id : null; }""")
+        if x:
+            tapados.append(x)
+    assert tapados == []
+
+
+@pytest.mark.parametrize("ruta", ["#/", "#/boletin", "#/memoria", "#/noticias?version=A", "#/zona?area=200104"])
+def test_la_letra_grande_agranda_todo_el_texto_sin_salirse(abre, ruta):  # noqa: F811
+    """Con el texto del navegador al doble, los títulos crecían y las explicaciones no, y el Resumen se corría a un lado."""
+    p = abre(TELEFONO)
+    _abre(p, ruta)
+    chicos = p.evaluate("""() => { const mide = (e) => parseFloat(getComputedStyle(e).fontSize);
+      const l = [...document.querySelectorAll('#main p')].filter((e) => e.getClientRects().length).map((e) => [e, mide(e)]);
+      document.documentElement.style.fontSize = '200%';
+      return l.filter(([e, antes]) => mide(e) < antes * 1.8).map(([e]) => e.textContent.trim().slice(0, 60)); }""")
+    assert chicos == []
+    p.wait_for_timeout(500)
+    assert p.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+def _color(p, sel) -> str:
+    return p.locator(sel).first.evaluate("e => { const c = getComputedStyle(e); return c.backgroundColor + ' ' + c.color; }")
+
+
+def test_con_un_tema_de_contraste_se_ve_lo_que_dice_el_color(site, browser):  # noqa: F811
+    """Windows quita los fondos: los niveles del mosaico, las leyendas, la pestaña abierta y el botón pulsado eran iguales."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE", forced_colors="active")
+    ctx.add_init_script("""localStorage.setItem('enso-vista-boletin', '{"v": "ficha", "chosen": true, "at": "2000-01-01"}')""")
+    p = ctx.new_page()
+    p.goto(f"{base}?sitio=A#/noticias?version=A&vista=resumen")
+    expect(p.locator(".amap-legend .sw, .amap-views button").first).to_be_visible(timeout=20000)
+    niveles = [_color(p, f".sw-r{n}") for n in (1, 2, 3)]
+    assert len(set(niveles)) == 3, niveles
+    assert _color(p, ".amap-views [data-vista=resumen]") != _color(p, ".amap-views [data-vista=cuencas]")
+    linea = "e => getComputedStyle(e).borderBottomColor + getComputedStyle(e).backgroundColor"
+    assert p.locator("#nav a[aria-current=page]").evaluate(linea) != p.locator("#nav a[data-route=boletin]").evaluate(linea)
+    p.goto(f"{base}#/boletin")
+    expect(p.locator(".bol-tile").first).to_be_visible(timeout=20000)
+    colores = p.evaluate("""() => ['d-r3', 'd-r2', 'd-r1', 'd-ok'].map((n) => { const t = document.querySelector('.bol-tile').cloneNode(true);
+      t.className = `bol-tile ${n}`; document.querySelector('.bol-tiles').append(t); return getComputedStyle(t).backgroundColor; })""")
+    assert len(set(colores)) == 4, colores
+    assert _color(p, ".fc-ladder li.on") != _color(p, ".fc-ladder li:not(.on)")
+    ctx.close()
+
+
+@pytest.mark.parametrize("ruta, dice", [("#/zona", "Comas"), ("#/zona?area=200104", "Castilla")])
+def test_el_recorrido_de_mi_zona_empieza_en_mi_zona(abre, ruta, dice):  # noqa: F811
+    """Con el botón de la propia pestaña y sin un lugar elegido, desde el segundo paso no señalaba nada y decía que la sección
+    no está en esta publicación. Con un lugar abierto se recorre ese."""
+    p = abre(COMPUTADORA)
+    _abre(p, ruta)
+    p.get_by_role("button", name="Cómo se usa esta pestaña").click()
+    for _ in range(4):
+        expect(p.locator(".tour-pop")).to_have_attribute("data-state", "ready", timeout=30000)
+        p.locator(".tour-pop [data-act=next]").click()
+        expect(p.locator(".tour-pop")).to_have_attribute("data-state", "ready", timeout=30000)
+        assert "no está disponible" not in p.locator(".tour-pop").inner_text()
+        expect(p.locator(".tour-ring")).to_be_visible()
+    expect(p.locator("#zn-lugar")).to_contain_text(dice)
+
+
+@pytest.mark.parametrize("vp", [TELEFONO, (844, 390), COMPUTADORA])
+@pytest.mark.parametrize("version", ["A", "B"])
+def test_quien_llega_de_un_correo_ve_el_titulo_y_el_formulario(abre, vp, version):  # noqa: F811
+    p = abre(vp)
+    _abre(p, f"?sitio={version}#/boletin?suscribir")
+    p.wait_for_timeout(1500)
+    visto = """(s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), x = document.elementFromPoint(r.left + 6, r.top + Math.min(6, r.height / 2));
+      return Boolean(x) && (e === x || e.contains(x) || x.contains(e)) && !x.closest('.site-header'); }"""
+    assert p.evaluate(visto, "#bol-sub-h")
+    expect(p.locator("#bol-sub button[type=submit]")).to_be_visible()
+    assert p.locator("#bol-rules-h").evaluate("e => !e.closest('.folded')")

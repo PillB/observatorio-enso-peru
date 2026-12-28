@@ -459,7 +459,7 @@ select.input { width: auto; }
 details > summary { min-height: 24px; }
 .link-list.cols { columns: 2 280px; }
 .fresh .section-head { margin-bottom: 8px; }
-.fresh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-bottom: 8px; }
+.fresh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); gap: 12px; margin-bottom: 8px; }
 .fresh-item { background: var(--bg-sunk); border-radius: var(--radius-s); padding: 10px 12px; display: grid; gap: 2px; }
 .fresh-name { font-size: 0.85rem; font-weight: 700; color: var(--fg-2); }
 .fresh-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -1398,9 +1398,9 @@ table.grd .chip { white-space: normal; }
 .bol-actions a[aria-disabled='true'] { pointer-events: none; opacity: 0.6; }
 .bol-copybox { width: min(100%, 420px); height: 6em; font: inherit; font-size: 0.8rem; }
 .bol-deliver-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.bol-sub, .bol-token { display: grid; gap: 10px; }
+.bol-sub, .bol-token { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .bol-sub h3, .bol-other h3 { margin: 0; }
-.bol-field { display: grid; gap: 4px; font-weight: 600; }
+.bol-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; }
 .bol-field input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--bg-elev); color: var(--fg); }
 .bol-field input:focus-visible, .bol-sub input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .bol-freq, .bol-deps-grid { border: 1px solid var(--line); border-radius: var(--radius-s); padding: 8px 10px; margin: 0; display: grid; gap: 6px; }
@@ -1457,7 +1457,7 @@ table.grd .chip { white-space: normal; }
 .fc-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0; }
 .fc-facts dt { color: var(--fg-3); font-size: 0.75rem; } .fc-facts dd { margin: 0; }
 @media screen and (max-width: 760px) {
-  .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: 1fr; }
+  .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: minmax(0, 1fr); }
   .fc-ladder li span { display: none; }
   .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
   .bol-count strong { font-size: 1.3rem; }
@@ -1642,4 +1642,15 @@ ul.feed.clipped > li:nth-child(n + 13) { display: none; }
   .src-t tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .src-t td, .src-t th[scope='row'] { border: 0; padding: 3px 0; }
   .src-t td[data-label]::before { content: attr(data-label) ': '; color: var(--fg-3); font-size: 0.82rem; }
+}
+
+/* Temas de contraste de Windows: el sistema quita los fondos y deja un solo color de texto y de borde. Lo que solo se decía
+   con el fondo conserva el suyo (el nivel de un departamento, las leyendas) o se marca con el color de «elegido» del
+   sistema (la pestaña abierta, el botón pulsado, el estado del ENFEN). */
+@media (forced-colors: active) {
+  .sw, .hz-sw, .hz-key, .hz-bv-c, .cell, .lvl-dot, .bol-tile, .bol-count, .fc-chip, .fc-stack > * { forced-color-adjust: none; }
+  .bol-tile, .bol-count { border: 1px solid CanvasText; }
+  .nav a:not([aria-current='page']), .nav-gbtn { border-bottom-color: Canvas; }
+  .nav a[aria-current='page'], .nav-group.active > .nav-gbtn, .subnav a[aria-current='page'], .seg button:is([aria-pressed='true'], [aria-selected='true']),
+  button[aria-pressed='true']:not(.bol-count, .icon-btn), [role='tab'][aria-selected='true'], .fc-ladder li.on, .fc-ladder li.on strong { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }

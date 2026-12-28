@@ -25,10 +25,11 @@ export function sena(el, raiz) {
   return { camino: pasos.join(' > '), etiqueta: el.localName, texto: textoDe(el) };
 }
 
-/** El elemento de una seña. ``exacto``: tiene que decir lo mismo (una lista filtrada pone otra noticia en su sitio). */
+/** El elemento de una seña. ``exacto``: tiene que decir lo mismo (una lista filtrada pone otra noticia en su sitio), salvo
+ * que tenga su propio id: «Avisos en Piura» y «Avisos en Lima» son la misma parte de la página. */
 export function busca(s, raiz, exacto = true) {
   const el = $(s.camino);
-  if (el && raiz.contains(el) && (!exacto || textoDe(el) === s.texto)) return el;
+  if (el && raiz.contains(el) && (!exacto || s.camino === `#${CSS.escape(el.id)}` || textoDe(el) === s.texto)) return el;
   if (!s.texto) return null;
   return $$(s.etiqueta, raiz).find((x) => textoDe(x) === s.texto) || null;
 }
@@ -44,9 +45,20 @@ function lejania(dy, borde) {
   return dy < innerHeight ? dy - borde : Infinity;
 }
 
-/** El título más cercano al borde de la cabecera: primero uno que se vea; si no hay, el último que quedó arriba. */
+/** El control que la persona está usando, si lo tiene a la vista. */
+function enUso(raiz, borde) {
+  const el = document.activeElement;
+  if (!el || el === raiz || !raiz.contains(el)) return null;
+  const { top, bottom } = el.getBoundingClientRect();
+  return bottom > borde && top < innerHeight ? el : null;
+}
+
+/** Lo que no debe moverse: el control en uso o el título más cercano al borde de la cabecera (primero uno que se vea; si
+ * no hay, el último que quedó arriba). */
 function ancla(raiz) {
   const borde = $('.site-header')?.getBoundingClientRect().bottom || 0;
+  const uso = enUso(raiz, borde);
+  if (uso) return { ...sena(uso, raiz), dy: uso.getBoundingClientRect().top };
   const [mejor] = $$(TITULOS, raiz).filter((el) => el.getClientRects().length)
     .map((el) => { const dy = el.getBoundingClientRect().top; return { el, dy, lejos: lejania(dy, borde) }; })
     .filter((x) => x.lejos < Infinity).sort((a, b) => a.lejos - b.lejos);
@@ -180,6 +192,9 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
   sigue();
   return h;
 }
+
+/** Si ahora se está llevando la página al lugar de la persona. */
+export const sostenido = () => actual !== null;
 
 /** Deja de sostener lo que hubiera (una pestaña nueva empieza arriba). */
 export const sueltaTodo = () => actual?.suelta();
