@@ -2,6 +2,9 @@
 // La lista sale de la API (../api/docs/status), que lee ../data/manual-needed.json; la sesión es la de la consola
 // de lugares (../api/geo/). Todo el texto se inserta con textContent.
 
+import { dia, fecha as fmtDate, noAbrio, otraVez, pide } from './comun.js';
+import { salida } from './salida.js';
+
 const HERE = typeof location === 'undefined' ? 'http://localhost/admin/' : location.href; // sin location: pruebas
 const DOCS = new URL('../api/docs/', HERE);
 const GEO = new URL('../api/geo/', HERE);
@@ -24,29 +27,12 @@ function h(tag, attrs = {}, ...kids) {
 
 const say = (msg) => { $('status').textContent = msg || ''; };
 
-async function call(base, path, { method = 'GET', body, headers = {} } = {}) {
-  let r;
-  try {
-    r = await fetch(new URL(path, base), { method, credentials: 'same-origin', cache: 'no-store', headers, body });
-  } catch (e) {
-    throw Object.assign(e instanceof Error ? e : new Error(String(e)), { network: true });
-  }
-  let data = {};
-  try {
-    data = await r.json();
-  } catch { /* sin JSON: GitHub Pages u otro servidor sin la API */ }
-  if (!r.ok) throw Object.assign(new Error(data.error || `Error ${r.status}`), { status: r.status });
-  return data;
-}
+const call = (base, path, init) => pide(new URL(path, base), init);
 
-const geo = (path, body) => call(GEO, path, body === undefined ? {} : {
-  method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
+const geo = (path, body, signal) => call(GEO, path, body === undefined ? {} : {
+  method: 'POST', signal, body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' },
 });
 
-const fmtDate = (s) => {
-  const d = new Date(s);
-  return Number.isNaN(d.getTime()) ? (s || '') : d.toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' });
-};
 const mb = (n) => `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 const host = (u) => {
   try {
@@ -129,7 +115,7 @@ async function upload(doc, form) {
 function pendingItem(doc) {
   const links = (doc.open || []).map((u) => h('a', { class: 'btn btn-small', href: u, target: '_blank', rel: 'noopener noreferrer' }, `Abrir en ${host(u)}`));
   const li = h('li', { class: 'gc-item' },
-    h('p', { class: 'gc-meta' }, `Pendiente desde ${doc.since || '—'}`),
+    h('p', { class: 'gc-meta' }, `Pendiente desde ${dia(doc.since)}`),
     h('h2', {}, doc.label || doc.id),
     h('p', { class: 'gc-summary' }, doc.reason || ''),
     doc.problem ? h('p', { class: 'dc-problem' }, `La última copia subida no se usó: ${doc.problem}`) : null,
@@ -199,30 +185,32 @@ function showLogin(msg = '') {
 }
 
 async function start() {
+  $('login-view').hidden = true;
+  $('session').hidden = false;
+  $('who').textContent = `${state.me.username}${state.me.role === 'admin' ? ' (administración)' : ''}`;
   say('Cargando…');
   try {
     state.data = await call(DOCS, 'status');
   } catch (e) {
-    if (e.status === 401) return showLogin();
-    say(`No se pudo cargar la lista: ${e.message}`);
+    if (e.status === 401) return showLogin('La sesión venció. Ingrese de nuevo.');
+    $('app-view').hidden = true;
+    otraVez($('status'), `No se pudo cargar la lista. ${e.message}`, start);
     return null;
   }
-  $('login-view').hidden = true;
   $('app-view').hidden = false;
-  $('session').hidden = false;
-  $('who').textContent = `${state.me.username}${state.me.role === 'admin' ? ' (administración)' : ''}`;
   say('');
   render();
   return null;
 }
 
+const salir = salida({ sesion: 'lugares', pide: (signal) => geo('logout', {}, signal), tapa: (m) => { showLogin(m); return $('login-error'); } });
+
 async function boot() {
+  if (salir.pendiente()) return salir.sale();
   try {
     state.me = await geo('me');
   } catch (e) {
-    if (e.status === 503) return say(e.message);
-    if (e.status !== 401) return say('La consola solo funciona en el sitio publicado en Cloudflare (no se encontró su API).');
-    return showLogin();
+    return e.status === 401 ? showLogin() : noAbrio($('status'), e, boot);
   }
   return start();
 }
@@ -235,6 +223,7 @@ if (typeof document !== 'undefined' && $('login-form')) {
     $('login-error').textContent = '';
     try {
       state.me = await geo('login', { username: $('username').value, password: $('password').value });
+      salir.entro();
       $('password').value = '';
       await start();
     } catch (e) {
@@ -243,11 +232,6 @@ if (typeof document !== 'undefined' && $('login-form')) {
       btn.disabled = false;
     }
   });
-  $('logout').addEventListener('click', async () => {
-    try {
-      await geo('logout', {});
-    } catch { /* igual se sale */ }
-    showLogin('Sesión cerrada.');
-  });
+  $('logout').addEventListener('click', salir.sale);
   boot();
 }

@@ -5,7 +5,7 @@
 // responde lo guardado, sin otra fila. Todo va en una transacción: entra el lote completo o no entra nada.
 
 import {
-  camposEditables, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
+  camposEditables, conSuprimidos, fallasDeCampos, idDe, LIBRE_RE, reglasDeRegistro, TIPOS,
 } from '../../public/admin/tablero-campos.js';
 import { aRegistro, esDemo, horaValida, leerVigentes, tablaDe } from './tablero-base.js';
 import { leerConfig } from './tablero-config.js';
@@ -68,7 +68,9 @@ function fallasDeFila(tipo, r, ctx) {
 
 /** Deja la fila lista para comparar y guardar, o con sus fallas. */
 function preparar(tipo, fila, ctx) {
-  const registro = ajustarCorte(fila?.registro);
+  // Una pestaña abierta desde antes, o un guion viejo, no manda `suprimidos`: se lee como lo ya guardado.
+  const enviado = tipo === 'salud_personal' ? conSuprimidos(fila?.registro) : fila?.registro;
+  const registro = ajustarCorte(enviado);
   const fallas = fallasDeFila(tipo, registro, ctx);
   const libre = Boolean(TIPOS[tipo].libre);
   if (libre && !LIBRE_RE.test(String(fila?.clave ?? ''))) fallas.push(falla('', 'Falta la clave del registro. Recargue la página.'));
@@ -290,11 +292,17 @@ export function celda(v) {
 /** Los campos de un tipo en columnas; los de un objeto, uno por columna («umbralRio.estacion»). */
 export const columnas = (tipo) => camposEditables(tipo).flatMap((c) => (c.tipo === 'objeto' ? c.campos.map((x) => `${c.id}.${x.id}`) : [c.id]));
 
+/** Las horas del CSV van en UTC, para que otro programa las lea sin dudar: el título de la columna lo dice. */
+const titulos = (tipo) => {
+  const utc = new Set(camposEditables(tipo).filter((c) => c.tipo === 'utc').map((c) => c.id));
+  return columnas(tipo).map((c) => (utc.has(c) ? `${c} (UTC)` : c));
+};
+
 const valorEn = (r, ruta) => ruta.split('.').reduce((x, k) => (x === null || x === undefined ? null : x[k]), r);
 
 export const aCsv = (tipo, registros) => {
   const cols = columnas(tipo);
-  return `\ufeff${[cols.join(','), ...registros.map((r) => cols.map((c) => celda(valorEn(r, c))).join(','))].join('\r\n')}\r\n`;
+  return `\ufeff${[titulos(tipo).join(','), ...registros.map((r) => cols.map((c) => celda(valorEn(r, c))).join(','))].join('\r\n')}\r\n`;
 };
 
 export async function exportar({ db, env, url, session, ip, consola }) {

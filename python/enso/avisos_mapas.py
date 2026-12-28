@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Callable, Iterable, Iterator, Optional
 
-from .senamhi_avisos import LIMA, Aviso, Table
+from .senamhi_avisos import LIMA, Aviso, Table, whole_valid
 from .senamhi_idesep import ACTIVE, MAX_MAPS, PAGE, Reader, aviso_number, same_days
 
 Key = tuple[int, int]
@@ -79,8 +79,14 @@ def _kept(key: Key, mine: dict[Key, dict], reader: Reader, now: datetime) -> Opt
     old, row = mine.get(key), _read(key, reader, now, zones=False)
     if not old or not row:
         return row if row is not None else old
-    same = all((old.get(f) or {}).get(k) == row[f][k] for f, k in (("severity", "rank"), ("valid", "from"), ("valid", "until")))
-    return {**row, **{f: old[f] for f in ("geo", "where", *(["detail"] if same else [])) if old.get(f)}}
+    drawn = ["detail", "original"] if _unchanged(old, row) else []
+    return {**row, **{f: old[f] for f in ("geo", "where", *drawn) if old.get(f)}}
+
+
+def _unchanged(old: dict, row: dict) -> bool:
+    """El mismo nivel y los mismos días, sin contar los que el SENAMHI cerró después."""
+    days = whole_valid(old) or {}
+    return (old.get("severity") or {}).get("rank") == row["severity"]["rank"] and all(days.get(k) == row["valid"][k] for k in ("from", "until"))
 
 
 def _places_of_copies(new: list[dict], items: list[dict]) -> None:

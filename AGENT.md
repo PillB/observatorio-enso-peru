@@ -59,10 +59,13 @@ Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Nev
 
 **The log: R0 to R8 in `docs/ROUNDS.md`.** The five rounds above say how to work. R0 to R8 are the same work cut into
 steps short enough to log, one line each, so the next task can start from them. They are not a second process.
+A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
+and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
+same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
-| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
+| R0 Retrospect | 0 | Read `docs/rondas/`, `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
 | R1 Plan | 0 | Goal, constraints, definition of done, and the review roles this change triggers (section 10) | An acceptance test, written first and failing |
 | R2 Research | 1 | Authoritative sources, opened; URLs in the doc that records the decision or in `docs/RESEARCH.md` | Fixtures taken from the source, with its URL |
 | R3 Alternatives | 1 | At least two routes and the reason the best expert would reject each; prototype the risky part; keep the one with no nameable rejection | A test that measures the deciding property |
@@ -72,7 +75,7 @@ steps short enough to log, one line each, so the next task can start from them. 
 | R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature. Find the root cause of whatever it turns up | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
 | R8 Report | 4 | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | — |
 
-Never skip a step silently: if one does not apply, write why in `docs/ROUNDS.md`. A step that reaches a conclusion about
+Never skip a step silently: if one does not apply, write why in its entry. A step that reaches a conclusion about
 behaviour ships a test; R0 with no past failure and R8 write "no test: <reason>" instead.
 
 **Decision red team.** For every decision: two alternatives, and five numbered ways it could be wrong, limited or
@@ -285,6 +288,7 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | 24 Dec 2026, measuring new sources before designing on them: three plausible readings were wrong. SENAMHI's `control` is not a danger level (2 stations over their threshold carried a 3, the "late" value); a layer's row count is not its total; and "act when the forecast passes 50 %" would have missed the 22 Dec Piura storm (130 mm in 24 h), for which the ensemble gave at most 42 % to "over 50 mm" at the city's grid cell | Field names and round numbers look self-explanatory; only measuring the layer and replaying a known event showed it | Measure a source and replay at least one known event **before** writing the design (round 1); an action threshold comes from the cost of acting against the loss avoided, not from a round number |
 | 24 Dec 2026, reported by the owner: after switching the site from version A to B with the selector, B's four menus opened and could be clicked but nothing was painted, at every width, since 30 Nov. The tab row is one element shared by both versions; A's fade (a CSS mask) stayed on it, and a mask paints nothing outside its element's box, where B's menus hang. The review of the fix found three more ways the lists could not be read: past the side after narrowing the window, past the bottom of a short screen, and under the tutorial's own window in the very step that says "tap a section" | `test_uso.py` did switch from A to B and open a menu, and stayed green for those 24 days: Playwright calls a masked element visible and clicks it. The other tests opened B directly, on screens where everything fits | "Is it seen?" is a pixel question: hide the element and check that the screen changes (`_links_not_painted`). After a switch the page must equal the one opened directly in that state. Test what hangs from the header on a short screen (568×320), after a resize, with real scrollbars (Playwright hides them) and with the tutorial open |
 | 24 Dec 2026, two failures hidden by how they were reported: the collector kit's release gate ran as `kit_gate.py \| tee` under Actions' default `bash -e`, so a failed gate exited 0 (no kit with failed tests was published); and `senamhi_idesep` decided the server was down by finding «no respondió» in its own message, which an unreadable map also carried, so one bad map left every later aviso without a level | A pipe returns the last command's code, and a message for people was reused as state | Write `shell: bash` (or read `PIPESTATUS`) on any step that pipes into `tee`; keep state in a value, never in the text of a message; test the workflow step as Actions runs it (`tests/test_kit_gate.py`) |
+| 24 Dec 2026, first live run of the storm engine: the rain map had a grey hole exactly where the Piura storm was strongest. `DQF` in NOAA's rain file is a field of bits, and the reader kept only `DQF == 0`; bit 6 is «no retrieval coefficients», which still leaves an estimate in the cell, and half of the cells with 5 mm/h or more carried it. The hole then became 0 mm/h in the training labels, so about a quarter of the heavy rain was learned and scored as «no rain», and a first accuracy table was sent to the owner with that error. 100 unit tests and several validation rounds were green | The reader's test invented «1 = bad» instead of copying the file's own `long_name`; nobody looked at the raw field over a real storm before fitting; missing was turned into zero with `nan_to_num`; the share of missing data was judged over the whole map (1 %), not around the storms (half) | Read the flag's own description and check it on every read (`goes.py` fails if bit 6 changes meaning); draw the raw field of a known event before training on it; measure missing data where the event is, not on average; compare what is discarded with an independent source before discarding it; when a published figure turns out wrong, say so before fixing it |
 | 25 Dec 2026, checking the site's own claims: Memoria said the El Niño effect "se repitió en 2016-2025" beside an interval of 0.92–1.61, and that INGEMMET points predict severe emergencies better, which nobody had tested (they do not: difference −0.03 to 0.03 for deaths). About 20 more sentences said more than their data | The sentence was typed once by hand; the table next to it is recomputed. No test read both | A sentence that interprets a computed number is generated from that number and its interval (`historico-lectura.js`), and "better", "validated" or "repeated" needs the test that shows it, published beside it |
 | 25 Dec 2026: the GRD table coloured the wind rows (eastern Pacific green, "rango normal", during an extraordinary El Niño; central Pacific red), although the policy file itself says not to automate that rule until seven points are confirmed | The condition was prose in the policy's `note`; the code never read it, and a test asserted the colour | A condition in a policy is a field the code reads (`automated`, `confirmed`), a confirmed value the code does not apply yet counts as unmet (`WIND_APPLIED`), and the unmet condition shows the value without a colour and says why |
 | 25 Dec 2026: the Peru collector's kit put the computer's name in its public branch, and three site warnings and the watchdog copied it into public issues. macOS names a computer after the person who uses it | The name came from a call that looks technical (`gethostname`), every test used an invented `pc-lima`, and nobody listed what the branch says about its operator | Do not publish what no reader needs: one collector needs no name. A test gives the computer a person's name and looks for it in everything the kit pushes, commits included (`test_the_branch_never_gets_the_name_of_the_computer`), and another in every warning, because old kits stay installed for weeks |
@@ -383,14 +387,14 @@ These gates apply to work started after they reached `main`.
 
 ## 11. Trade-off ledger
 
-Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in `docs/TRADEOFFS.md` with a number
-`T<n>`. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
+Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
+(`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
 
 ## 12. Definition of done
 
 - Every command of section 3 and the gate of section 4 pass on the commit to be merged.
-- R0 to R8 are logged in `docs/ROUNDS.md`, or the entry says why a step did not apply.
+- R0 to R8 are logged in `docs/rondas/`, or the entry says why a step did not apply.
 - Every open gate has closed. A missing A is listed in the PR as "not reviewed by <role>"; a missing D or V is not a
   closed gate. After the merge, the publishing run is green and the changed value is right on the live site.
 - Trade-offs are listed. Anything unverified is listed as not verified.

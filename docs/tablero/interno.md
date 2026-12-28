@@ -20,10 +20,11 @@ y nunca repiten lo enviado.
 | `GET registros?tipo=` | Quien lee ese tipo | `{registros, faltantes, confirmaciones, maxHoras, puedeEscribir}` |
 | `POST registros` `{tipo, demo, expectedRev, registro, clave?, revisado?}` | Quien escribe ese tipo | 201 `{registro}`; 200 si repite un envío ya guardado |
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
-| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
+| `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
-| `POST ingesta/externo`, `POST ingesta/prospectiva` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo |
-| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva"}` |
+| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
+| `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 
 `registro` lleva solo lo que escribe la persona (`corte`, `nota` y los campos del tipo). El servidor pone `tipo`, `id`,
 `rev` y `autor`. `clave` hace falta en `medida` y `registro_externo`, que no cuelgan de una sede: de 1 a 40 letras
@@ -46,11 +47,15 @@ Authorization: Bearer <TABLERO_INGESTA_TOKEN>
 X-Tablero-Sha256: <sha256 en hexadecimal del cuerpo, byte por byte>
 ```
 
-El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. Se rechaza si `demo` no corresponde al modo (409),
+El cuerpo es el documento, de 1 MB como máximo, guardado tal cual. `demo` dice solo si los datos de ese
+documento son inventados: en modo `demo` entran los dos y se lee el más nuevo; en modo `real`, un ejemplo se rechaza (409). También se rechaza
 si `generadoEn` no es más nuevo que el último (409), si está más de 2 minutos en el futuro (un reloj adelantado frenaría a
 los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`, o `corridas`, con algo adentro, estados
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
 valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
+
+`ingesta/tormentas` tiene su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
+([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. Si falta, solo esa entrada responde 503.
 
 ### Cómo leer `faltantes`
 
@@ -60,24 +65,34 @@ su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ulti
 
 Pasados 7 días se conserva un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
 
-En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: false`, «no se sabe».
+En salud, `suprimidos` lista los totales que son de 1 a 4: su `null` se lee «menos de 5». Un `null` que no está en la
+lista se lee «no se sabe». `suprimido` dice si la lista lleva algo. Los registros de antes del 25 de diciembre de 2026 no
+guardaron la lista: al leerlos, todos sus `null` cuentan como «menos de 5» si `suprimido` era `true` (T96). El
+documento entero siempre sale con la lista; una copia guardada antes de ese día no la trae, y `validar.py` la rechaza.
 
 ### Levantarlo en local
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
-memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` (32 caracteres o más) y `TABLERO_MODO`.
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
+`TABLERO_MODO`.
 
 ## La consola
 
-`/admin/tablero.html`. Cada cuenta ve solo lo que puede cargar. No guarda nada en el navegador y, al salir, vacía la
-página.
+`/admin/tablero.html`. Cada cuenta ve solo lo que puede cargar. Al salir vacía la página, y dice «Sesión cerrada» solo si
+el servidor lo confirma. Mientras no lo confirme queda en el navegador la marca `salida-pendiente-tablero`, sin cuenta ni
+datos: con ella, al recargar se cierra la sesión. No guarda nada más.
 
 | Situación | Qué hace |
 |---|---|
 | La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 9 acciones solo con teclado, medidas en `test_tablero_carga.py` |
-| Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida pide abrir el registro y revisarlo |
-| Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
-| Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
+| El día siguiente | «Llenar las N que vencieron» es el mismo formulario; las que la última vez decían otra cosa que la mayoría empiezan sin marcar |
+| Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida, esas filas van aparte con todos sus campos y piden una marca, «Revisé cada campo y siguen igual» |
+| Dos personas a la vez | La segunda ve los campos que no coinciden, con las dos versiones, y elige; hasta entonces no se guarda nada |
+| Se guardó, pero la respuesta no volvió | Guardar otra vez lleva la hora del primer intento y el servidor lo reconoce: «Ya estaba guardado». No se presenta como un cambio de otra persona |
+| Se agrega algo que ya existe | «Tumbes ya tiene un registro…» o «Ese código ya existe», con un botón para abrirlo. No ofrece reemplazarlo |
+| Un valor raro (reapertura pasada, abierta con clientes sin atender, más clientes que en un día normal, «Sin daño» con daños, un año equivocado) | Lo enseña una vez y se puede guardar así. No es una regla del servidor |
+| Se cae la red o vence la sesión | Lo escrito sigue en la página, también al cambiar de pestaña sin red. Solo lo recupera la misma cuenta: con otra, se borra |
+| Cambiar de pestaña, «Atrás», «Volver sin guardar», «Salir» o recargar con algo escrito | Pregunta antes. «Atrás» vuelve a la lista, no se va de la consola |
 | Otra pestaña entró con otra cuenta | No se guarda: cada envío dice qué cuenta muestra la página (`X-Tablero-Usuario`) y el servidor responde 409 si la sesión es de otra |
 | De 1 a 4 en cualquier total | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
@@ -156,7 +171,7 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 
 Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,

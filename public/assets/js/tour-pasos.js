@@ -278,7 +278,7 @@ export const TOURS = [
     steps: [
       { route: '#/metodologia', target: '[data-tour-id="sources-all"] .section-head', title: 'Todas las fuentes', text: 'Cada fuente del sitio, para qué se usa, en qué pestañas se ve y sus condiciones de uso. Se puede buscar, filtrar por pestaña y descargar.' },
       { route: '#/metodologia', target: '[data-tour-id="sources-health"]', title: 'Cómo llegaron los índices', text: 'Cada fuente dice si se obtuvo directamente, de una copia de archivo o si se mantuvo el último dato válido, con su fecha.' },
-      { route: '#/metodologia', target: '[data-tour-id="incidents"]', title: 'Incidencias', text: 'Lo que falló o cambió en la última corrida. También se registran como issues en GitHub y se cierran solas.' },
+      { route: '#/metodologia', target: '[data-tour-id="incidents"]', title: 'Incidencias', text: 'Lo que falló o cambió en la última corrida. Cada una se registra para su seguimiento y se cierra sola cuando deja de ocurrir.' },
       { route: '#/metodologia', target: '[data-tour-id="thresholds"]', title: 'Umbrales', text: 'Todas las tablas de umbrales que se usan, con su fuente y versión.' },
       { route: '#/metodologia', target: '[data-tour-id="architecture"]', title: 'Cómo funciona', text: 'El recorrido de los datos: de cada fuente a esta página, cada día.' },
     ],

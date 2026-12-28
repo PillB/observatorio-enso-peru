@@ -1,0 +1,22 @@
+{
+ "schema": "enso-relay/1",
+ "collected_at": "2026-12-25T02:12:00+00:00",
+ "entries": [
+  {
+   "url": "https://www.senamhi.gob.pe/?p=aviso-meteorologico",
+   "status": 200,
+   "file": "files/19bfe2587eea3316.html",
+   "sha256": "19bfe2587eea33169431ef5dfb70e987327dbec10c7e1e564d7d41be22c33a1a"
+  },
+  {
+   "url": "https://files.minsa.gob.pe/s/RjeWiJt2wX3pMdG/download#totales-por-mes",
+   "status": 200,
+   "fetched_at": "2026-12-25T02:11:00+00:00",
+   "class": "ok",
+   "detected": "json",
+   "file": "files/e239008a13b1611b.json",
+   "sha256": "e239008a13b1611b9552a9a38850a805f9449b0609de961c1a59caa78988a547",
+   "group": "minsa-defunciones"
+  }
+ ]
+}
