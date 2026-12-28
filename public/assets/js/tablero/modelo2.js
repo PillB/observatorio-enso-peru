@@ -3,7 +3,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, internoQueCuenta } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
-import { cifra, enumera, nombreDe, PALABRA } from './modelo1.js';
+import { cifra, enumera, esEmbalse, nombreDe, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
 
 export const FUERTE = 'lluvia24h>20mm';
@@ -62,7 +62,7 @@ export function peorModelo(doc, peligro, ahora) {
   const suyos = pronosticos(doc, ahora).filter((x) => x.peligro === peligro && x.nivel);
   if (!suyos.length) return { texto: 'Sin dato: no llegó un pronóstico vigente', rango: null };
   const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0));
-  if (!rango) return { texto: 'Ninguna zona con nivel', rango };
+  if (!rango) return { texto: 'Ninguna zona con nivel (modelo)', rango };
   const enNivel = suyos.filter((x) => x.nivel.rango === rango).sort((a, b) => a.en - b.en);
   const primero = enNivel.filter((x) => x.en === enNivel[0].en);
   return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)} (modelo)`, rango };
@@ -164,13 +164,12 @@ const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']
 
 /** Qué señal va: la de más nivel; si ninguna está en aviso, el embalse más vacío, que es el que puede dejar sin agua. */
 function primeroSenal(a, b) {
-  const embalse = (i) => i.familia === 'embalse' && i.valor !== null;
-  return (b.rango || 0) - (a.rango || 0) || embalse(b) - embalse(a) || (embalse(a) ? a.valor - b.valor : (b.rango ?? -1) - (a.rango ?? -1));
+  return (b.rango || 0) - (a.rango || 0) || esEmbalse(b) - esEmbalse(a) || (esEmbalse(a) ? a.valor - b.valor : (b.rango ?? -1) - (a.rango ?? -1));
 }
 
 /** Un porcentaje observado se dice; el de un modelo, no: aquí se leería como la probabilidad de que pase. */
 function dichoSenal(i) {
-  if (i.familia === 'embalse' && i.valor !== null) return `Embalse ${i.ambito.nombre}: lleno al ${fmtNumber(i.valor)} %`;
+  if (esEmbalse(i)) return `Embalse ${i.ambito.nombre}: lleno al ${fmtNumber(i.valor, 1)} %`;
   const calla = i.clase === 'modelo' && i.unidad.includes('%');
   const numero = calla ? '' : cifra(i), nombre = calla ? i.nombre.replace(/\s*%/g, '') : nombreDe(i);
   return `${nombre}${numero ? `: ${numero}` : ''} (${i.ambito.nombre})`;

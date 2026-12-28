@@ -373,7 +373,7 @@ test('señales: el embalse más vacío, con su porcentaje; el de un modelo no se
   };
   const cortes = ['agua-cortes:PE', 'Cortes de agua en curso', 'Perú', 5, 'cortes'];
   const lagunas = ['embalse:L', 'Llenado del embalse', 'Lagunas (Lima)', 50.1], poechos = ['embalse:P', 'Llenado del embalse', 'Poechos (Piura)', 12.22];
-  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12 %');
+  assert.equal(con('observado', cortes, lagunas, poechos), 'Embalse Poechos (Piura): lleno al 12,2 %');
   assert.equal(con('observado', cortes), 'Cortes de agua en curso: 5 cortes (Perú)');
   assert.equal(con('observado', poechos, ['aviso-x:1', 'Aviso de agua', 'Tumbes', 2, 'nivel', 2]), 'Aviso de agua (Tumbes)');
   assert.doesNotMatch(con('modelo', ['sequia:1', '% de sequía', 'Tumbes', 40]), /%|40/);

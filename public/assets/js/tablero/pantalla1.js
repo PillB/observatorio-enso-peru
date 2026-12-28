@@ -2,18 +2,29 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { cambioNivel, cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
+import { masDatos } from './masdatos.js';
 import { mirar } from './mirar.js';
-import { chip, chipResultado, ejemplo, enlace, hora } from './piezas.js';
+import { enumera } from './modelo1.js';
+import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
+import { chip, chipResultado, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
 
 const une = (...partes) => partes.filter(Boolean).join(' · ');
 
-const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
+/** Con ancho de sobra, la fila trae lo que sin él pide abrir su detalle. */
+function mas(f, ahora) {
+  const { niveles, hechos, fuente } = masDatos(f, ahora);
+  // Quién y de cuándo, junto a su cifra y solo si no es lo de la fila.
+  const suya = (x) => (x.quien || x.hora ? html` <span class="tb-fuente">(${x.quien}${x.quien && x.hora ? ', ' : ''}${x.hora ? hora(x.hora, ahora, x.boletin) : ''})</span>` : '');
+  return html`<span class="${niveles.length || hechos.length ? 'tb-mas' : 'tb-mas tb-solo'}">${niveles.map((n) => html`<span>${chip(`r${n.rango}`, PALABRA[n.rango])} ${n.donde}${suya(n)}</span> `)}${hechos.map((h) => html`<span><span class="tb-que">${h.que}:</span> ${h.dice}${suya(h)}</span> `)}<span class="tb-fuente">${fuente}</span></span>`;
+}
+
+const filaAfuera = (f, ahora, holgada) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
   <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
-  ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>
+  ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>${holgada ? mas(f, ahora) : ''}
   ${hora(f.hora, ahora, f.boletin)}</button></li>`;
 
 export const evidencias = (x, ahora) => html`<dl class="tb-evid">${x.evidencias.map((e) => html`<div><dt>${e.lado}</dt><dd>${e.texto} <span class="tb-fuente">${e.fuente}${e.hora ? html`, ${hora(e.hora, ahora)}` : ''}</span></dd></div>`)}</dl>`;
@@ -33,18 +44,36 @@ function centro(c, ahora) {
 }
 
 const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" data-bloque="${b.id}">
-  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', b.vencidos === 1 ? '1 vencido' : `${b.vencidos} vencidos`) : ''}${hora(b.hora, ahora)}</span>
+  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}${hora(b.hora, ahora)}</span>
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
-export function pantalla1({ filas, otros, contraste, bloques, proximo, demo }, ahora) {
-  return html`<div class="tb-p1">
-    <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo({ externo: demo.externo })}</header>
-      <ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora))}${otros ? html`<li class="tb-otros">${otros}</li>` : ''}</ul></section>
-    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span>${ejemplo({ externo: demo.externo, interno: demo.interno })}</header>${centro(contraste, ahora)}</section>
-    <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo({ interno: demo.interno })}</header>
-      ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
+/** Lo que queda de «No cuadra» plegada: cuántos casos y de quién son. */
+function tiraCentro(c) {
+  if (c.sinInterno) return SIN_INTERNO;
+  const quienes = [...new Set(c.lineas.filter((x) => x.resultado === 'no_cuadra').map((x) => (x.incluye.length > 1 ? x.zona : x.titulo)))];
+  return [
+    [fmtNumber(c.noCuadran), c.noCuadran === 1 ? 'no cuadra' : 'no cuadran', c.noCuadran > 0], ...(quienes.length ? [[enumera(quienes, CABEN), 'por verificar']] : []),
+    [fmtNumber(c.faltan), 'sin dato para comparar'], [fmtNumber(c.cuadran), c.cuadran === 1 ? 'cuadra' : 'cuadran'],
+  ];
+}
+/** Y de «Adentro»: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
+const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));
+
+export function pantalla1({ filas, otros, contraste, bloques, proximo, demo, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+  const son = {
+    afuera: {
+      junto: html`<span class="tb-nota">Lo que dicen las instituciones</span>`, demo: { externo: demo.externo },
+      cuerpo: html`<ul class="tb-filas">${filas.map((f) => filaAfuera(f, ahora, disposicion.holgada))}${otros ? html`<li class="tb-otros">${otros}</li>` : ''}${quitado(fuera.temas, 'temas')}</ul>`,
+    },
+    nocuadra: { junto: html`<span class="tb-nota">Lo que hay que verificar</span>`, demo: { externo: demo.externo, interno: demo.interno }, cuerpo: centro(contraste, ahora), resumen: () => tiraCentro(contraste) },
+    adentro: {
+      junto: html`<span class="tb-nota">Lo propio, por área</span>`, demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]),
+      cuerpo: bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera.bloques, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`,
+    },
+  };
+  return html`<div class="tb-p1${disposicion.holgada ? ' tb-holgada' : ''}">${paneles(son, disposicion, 'amanecio')}
     <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>
   </div>`;
 }

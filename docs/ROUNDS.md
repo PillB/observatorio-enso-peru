@@ -3,6 +3,87 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · La vista de cada persona, segunda revisión: «Ninguna» dicho sin dato
+
+Otras cinco sesiones revisaron los arreglos de abajo. Lo de la primera quedó bien, salvo tres cosas a medias. DOM con DSV y ADV con UXA
+vetaron por un defecto que la primera ronda no vio y que los arreglos no tocaron.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | «Riesgo» plegada decía «Ninguna con lluvia fuerte o crecida probable» también cuando el modelo de ríos no había llegado o ya había vencido, y un río en rojo fuera de la primera zona no se veía. En un teléfono, «Mostrar todo» subía la página 1146 px. Al calmarse un dato, el tablero guardaba lo que tenía en memoria y borraba lo que otra pestaña acababa de cambiar | Una por hallazgo, abajo |
+| R1 | Meta: una versión corta solo niega lo que leyó, y plegar nunca deja la página más alta que no plegar | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_nunca_hace_mas_alto_lo_que_viene` |
+| R2 | Causa común: una cuenta en cero salía de `zonas`, donde «no llegó» y «no hay» valen lo mismo. `peorModelo` ya los distinguía y nadie lo usaba en esa pantalla | `test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe` |
+| R3 | Para los ríos: callar la palabra «crecida» (la falta seguiría sin verse) o una línea propia que va siempre (elegida). Para «Medidas»: ensanchar la tira otra vez, que le quita sitio a la vecina, o dejar solo qué señales tienen dato (elegida, T183) | Las mismas |
+| R4 | Objeciones nuevas en las decisiones 1 y 4 del [documento](tablero/preferencias.md); T181 a T183 son nuevas, y T171 y T176 dicen un costo que callaban | En el documento |
+| R5 | `tiraZonas` y `cualesSenales` en `pantalla2.js`; `relee` y `calma` en `personalizar.js`; `corta` y `lugaresDe` en `modelo1.js`. Cada tira se calcula solo si se dibuja | `tablero-personal.test.mjs` |
+| R6 | 138 mutaciones. QRE halló seis que pasaban, y al ampliar la lista apareció otra: las siete tienen su prueba. Las 25 pruebas nuevas o cambiadas para corregir algo fallan con el código anterior | `test_tablero_personal.py` |
+| R7 | Se simuló: sin modelo de lluvia, sin modelo de ríos, con el de ríos vencido, el navegador que deja de guardar y vuelve, y la ventana que se abre apenas se cierra | `test_el_aviso_de_que_no_se_guarda_se_va_cuando_vuelve_a_guardar`, `test_abrir_la_ventana_apenas_se_cierra_no_la_deja_vacia` |
+| R8 | Errores parecidos que ya estaban en el Tablero y se corrigieron aquí: un desborde escrito a mano desaparecía si una estación tenía el mismo nivel; sin el dato de cortes, «Agua» daba el embalse más lleno; «lleno al 0 %» por 0,4 %; y «partes de» dicho de Tumbes, que estaba entero en rojo, también en el titular | «un desborde escrito a mano no desaparece…», «el titular y la columna nombran primero los departamentos enteros…» |
+
+## 2026-12-28 · La vista de cada persona, revisada: tres vetos y un día real
+
+Cinco revisiones separadas del cambio de abajo, cada una en una sesión que no lo escribió. ARC y SEC con PRL pidieron cambios; DOM con
+DSV, ADV con UXA y QRE vetaron. Los tres vetos eran ciertos.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Lo que hallaron: el ENFEN quitado en «No activo» seguía oculto en «Alerta»; una tira plegada decía «0 medidas vencidas» sin sesión; la fila de dengue sumaba muertes del año como si fueran casos de la semana; cifras del MTC bajo el nombre del SENAMHI; y el 24 de diciembre de verdad no entraba en la pantalla (849 de 768 px) | Una por hallazgo, abajo |
+| R1 | Meta: que ningún estado oficial pueda quedar oculto al empeorar, que cada cifra lleve su fuente y su fecha, y que un día archivado entre con cada pliegue | `test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar` |
+| R2 | Causa común: las versiones cortas (tira, columna agregada, pie) volvían a sacar la cifra de la lista cruda o la buscaban por sus dígitos en la frase, en vez de recibirla de quien ya la calculó | «una tira dice que no hay dato: nunca cero ni vacía», ««Donde más» es de la misma cifra que da la fila…» |
+| R3 | Para la cifra de la fila: buscarla mejor en el texto (vuelve a fallar con otra frase) o que `modelo1.js` diga qué indicadores ya usó, en `dichos` (elegida). Para el día real se midieron cuatro repartos de ancho y dos topes de letras | `test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado` |
+| R4 | Las objeciones que se daban por resueltas y no lo estaban se corrigieron en el documento; T172 y T175 cambiaron, y T178 a T180 son nuevas | En [el documento](tablero/preferencias.md) |
+| R5 | `ultimoRango`, `lugaresDe`, `rangoDe` y `respaldo` salen de `modelo1.js` y los usan todos; `masdatos.js` se escribió de nuevo; la memoria de la visita se anota en cada dibujo, también en la sala | `tablero-personal.test.mjs` |
+| R6 | 102 mutaciones, con las nueve que halló QRE. Seis sobrevivieron: cinco recibieron su prueba y la sexta mostró una regla de estilo que ya no hacía falta, y se borró. Faltaban otras: arriba | `test_tablero_personal.py` |
+| R7 | Se simuló: la sesión que vence con cada tira plegada, amarillo, verde y otra vez amarillo, una alerta que calla durante la sala, y `localStorage` borrado desde otra pestaña | Las de arriba |
+| R8 | Al volver a medir, la tira de «Medidas y señales» con sus tres señales estiraba la página a 813 px. Se hizo más ancha y corrida | `test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan` |
+
+Una prueba de este cambio falló una vez de cada treinta. No esperaba a que el dato nuevo estuviera dibujado; otras dos tenían el mismo
+defecto y pasaban sin haber visto el cambio. Ahora las cinco que mandan un dato nuevo esperan a ver su hora en la cabecera (`_llega`).
+
+### Decision red team
+
+**`AGENTS.md`, un archivo que solo manda a leer `AGENT.md`.** Codex y otras herramientas buscan ese nombre. Alternativas: cambiarle el nombre
+a `AGENT.md` (el propietario lo pidió así y hay unas setenta menciones) o un enlace simbólico (en Windows, git lo baja como un texto de una
+palabra). Elegida: ocho líneas sin ninguna regla.
+
+1. Las dos copias se separan. Fixed: no hay copia, y el archivo dice que las reglas van en `AGENT.md`.
+2. Cambia lo que Codex lee al revisar. Does not apply: es lo que se busca, porque hasta ahora revisaba sin las reglas, y no le da ningún
+   permiso nuevo.
+3. Codex no abre el segundo archivo. Gap: no se comprobó en un PR; se verá en la próxima revisión que haga.
+4. Un PR de afuera lo cambia para dar órdenes al revisor. Fixed en nuestro flujo, que baja `main` y no el PR. Gap en Codex: no se
+   comprobó de dónde lo lee; solo comenta, no aprueba ni fusiona.
+5. Alguien lo borra por parecer repetido. Fixed: dice por qué existe.
+
+**Una sección nueva en `AGENT.md` sobre vistas que cada persona acomoda.** Alternativas: dejarlo solo en el documento del Tablero (el PR 304
+y este se escribieron en la misma semana sin saber uno del otro) o solo en pruebas (una prueba no le dice a nadie que mire antes si ya
+existe). Elegida: nueve reglas, cada una con su prueba en el Tablero.
+
+1. `AGENT.md` crece y se lee menos. Trade-off T181.
+2. Una regla no describe lo que el código hace. Fixed: decía «solo identificadores» y se guarda también un peso; SEC lo halló.
+3. Vale solo para el Tablero. Does not apply: están escritas para cualquier vista del sitio.
+4. Nadie las aplica. Fixed: cada una tiene una prueba que falla sin ella.
+5. Envejecen. Trade-off T182.
+
+## 2026-12-28 · Tablero: plegar, ordenar y elegir, sin perder un aviso
+
+Pedido del propietario del 26 de diciembre. Decisiones, fuentes y objeciones: [la vista de cada persona](tablero/preferencias.md).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El PR 304 ya plegaba «No cuadra» y quitaba temas de «Afuera», escrito mientras este hilo estaba en pausa. Faltaban las otras secciones, el orden y qué poner en el ancho ganado. Este cambio lo reemplaza y conserva sus reglas: guardar lo quitado y no lo visible, y papel completo | «lo guardado no se entiende…», `test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre` |
+| R1 | Meta: «Afuera» gana ancho **y** datos; cada persona pliega, ordena y quita en las dos pantallas; ningún rojo o naranja se pierde, y nada se sale de la pantalla | `test_plegar_no_cuadra_le_da_su_ancho_a_afuera_y_mas_informacion` |
+| R2 | Normas de salas de control, WCAG, y cómo lo hacen otros productos. Un segundo lector abrió las citas y corrigió cinco conclusiones que decían más que su fuente | Las direcciones están en el documento |
+| R3 | Se midieron dos rutas para el ancho ganado en 44 combinaciones de pliegue, tamaño, letra y día: dos columnas de filas se pasaba en un mal día con una fuente callada (779 de 768 px); una columna más en cada fila entró en todas | `test_un_mal_dia_cabe_en_los_seis_ordenes_y_con_cada_pliegue` |
+| R4 | Veintisiete objeciones en cinco decisiones | En el documento, cada una con la suya |
+| R5 | `preferencias.js`, `disposicion.js`, `masdatos.js`, `paneles.js` y `personalizar.js`; `pantalla1.js` y `pantalla2.js` pasan a armar sus paneles con ellos | `tablero-personal.test.mjs` |
+| R6 | 56 mutaciones. Cinco sobrevivieron y cada una recibió su prueba: la memoria de la visita, leer antes de escribir, las líneas de otros equipos, girar la pantalla y el tamaño de los botones | `test_tablero_personal.py` |
+| R7 | Se simuló: una fuente que calla justo tras un naranja, un tema y un grupo nuevos, lo guardado en otra versión, el navegador que no guarda, dos pestañas, y la versión de «Afuera» por grupos del PR 293 | Las de arriba |
+| R8 | Al medir se halló que en la ventana que deja una portátil de 1366 × 768 no había tres columnas, y se corrigió. Se buscaron errores parecidos en todo el sitio: 15; seis ya se arreglaron en «Modo sala», uno aquí y ocho quedaron avisados | `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas` |
+
+**Tres rondas fallidas y un cambio de idea.** Con letra ancha, un mal día se pasaba 10 a 30 px. Se probó otra proporción de columnas, menos
+nombres por fila y menos datos: ninguna alcanzó. Las tres suponían que sobraba texto; lo que sobraba eran renglones, porque la fuente iba
+siempre en el suyo. Se cambió a texto corrido y entró, con los mismos datos.
+
 ## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
 Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
