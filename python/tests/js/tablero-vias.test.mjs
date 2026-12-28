@@ -117,3 +117,7 @@ test('el punto va en su distrito; dos tramos del mismo distrito comparten uno, c
   const { lon0, lat1, k, cos } = pais.lonLat;
   assert.ok(Math.hypot(ocona.x - (-73.11 - lon0) * cos * k, ocona.y - (lat1 + 16.43) * k) < 12);
 });
+
+test('sin ninguna vía interrumpida, Transporte va en «Además», no en «En riesgo»', () => {
+  assert.equal(fila([total(0, 124)]).grupo, 'calma');
+});

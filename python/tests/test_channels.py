@@ -1065,6 +1065,16 @@ def test_the_weekly_probe_rebuilds_the_n8n_flows_with_the_registry():
     assert build < commit and "git add registry/ n8n/dist" in steps[commit]["run"]
 
 
+def _copy_n8n(seed):
+    """Lo que ``n8n/build.mjs`` lee y escribe."""
+    import shutil
+
+    for d in ("lib", "nodes", "dist", "cortes-luz"):
+        shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
+    for f in ("build.mjs", "cortes-luz.mjs"):
+        shutil.copy(obs.REPO / "n8n" / f, seed / "n8n")
+
+
 def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: Optional[dict] = None,
                   measured: Optional[dict] = None):
     """Corre el paso «Commit» del sondeo en un clon de un «origin» con n8n/ y el registro (y ``files``: ruta →
@@ -1096,9 +1106,7 @@ def _probe_commit(tmp_path: Path, on_main, env: Optional[dict] = None, files: Op
     git("init", "-q", "--bare", "-b", "main", str(origin), cwd=tmp_path)
     git("init", "-q", "-b", "main", str(seed), cwd=tmp_path)
     config(seed)
-    for d in ("lib", "nodes", "dist"):
-        shutil.copytree(obs.REPO / "n8n" / d, seed / "n8n" / d)
-    shutil.copy(obs.REPO / "n8n" / "build.mjs", seed / "n8n")
+    _copy_n8n(seed)
     (seed / "functions/_lib").mkdir(parents=True)  # build.mjs copia de aquí el texto del correo de confirmación
     shutil.copy(obs.REPO / "functions/_lib/correo-corto.js", seed / "functions/_lib")
     (seed / "registry").mkdir()

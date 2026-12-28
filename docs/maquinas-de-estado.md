@@ -163,7 +163,9 @@ Eventos por visita (se mandan al ocultarse la página; cada uno **una sola vez p
 y vuelva varias veces): `view`, `hover`, `select`, `detail`, `use`, `choose`, `chosen`, `keep`, `leave`. La primera
 visita sorteada (`Asignada` desde el sorteo parejo, sin parámetros en el enlace y guardada en `localStorage`) manda además `rview` y `ruse` a la
 versión sorteada, aunque en esa visita haya vista previa o se elija otra: es lo único que decide (intención de tratar).
-Con «No rastrear», GPC, la casilla del selector o sin servidor no se manda nada.
+Con «No rastrear», GPC, la casilla del selector, sin servidor o en un navegador que no deja guardar no se manda nada
+(`whyNotMeasured`, `ab.js`). En ese último caso no hay `Asignada`: se ve la primera versión en cada visita. Quien desmarca la
+casilla vuelve a contar al cargar otra vez la página, y no antes: lo que hizo mientras valía el «no» no se manda.
 
 Antes, un evento se volvía a mandar en cada ocultamiento de la página: quien filtraba, cambiaba de pestaña y volvía a
 filtrar sumaba dos «use» con una sola «view».
@@ -675,5 +677,7 @@ no se dibuja ninguna proyección. Si un pedido falla queda el cálculo anterior 
 espera hasta 10 minutos. Con el reloj del equipo atrasado no se muestra: se pide corregir la hora.
 
 `tormentas-lugares/1` guarda la lista (nombre y coordenadas) y, para todos, el porcentaje y el tiempo que se necesita. No sale
-del navegador. Se borra con «Borrar todos» (con «Deshacer» mientras la página siga abierta) o al borrar los datos del sitio. Un
-valor que no se puede leer se toma como una lista vacía. Pruebas: `test_tormentas_pagina.py` y `tormentas-pagina.test.mjs`.
+del navegador. «Borrar todos» quita los lugares (con «Deshacer» mientras la página siga abierta) y deja el porcentaje y los
+minutos; al borrar los datos del sitio se va todo. Si el navegador no deja escribir ni borrar, la página lo dice en vez de darlo
+por hecho. Con dos pestañas, cada cambio se suma a lo que haya guardado la otra, también lo que esta no pudo guardar
+(`junta`, `lugares.js`). Un valor que no se puede leer se toma como una lista vacía. Pruebas: `test_tormentas_pagina.py` y `tormentas-pagina.test.mjs`.

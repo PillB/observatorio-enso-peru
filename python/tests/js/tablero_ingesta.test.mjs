@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
+import { ultimoDocumento } from '../../../functions/_lib/tablero-base.js';
 import { ejemplo, entorno, entrar, filas, hace, ingestar, pedir, TOKEN } from './tablero_ayuda.mjs';
 
 let env;
@@ -108,11 +109,31 @@ describe('ingesta', () => {
     assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024) })).status, 201);
   });
 
-  it('lo que dice demo distinto del modo, 409', async () => {
-    for (const demo of [false, undefined, 'true']) assert.equal((await ingestar(env, 'externo', doc(hace(1), { demo }))).status, 409, String(demo));
+  it('lo de las instituciones entra como verdad también en demostración; un ejemplo, solo en demostración', async () => {
+    for (const demo of [undefined, 'true', 'false', 0]) assert.equal((await ingestar(env, 'externo', doc(hace(1), { demo }))).status, 400, String(demo));
     const real = { ...env, TABLERO_MODO: 'real' };
     assert.equal((await ingestar(real, 'externo', doc(hace(1)))).status, 409);
-    assert.equal((await ingestar(real, 'externo', doc(hace(1), { demo: false }))).status, 201);
+    for (const tipo of ['externo', 'prospectiva']) assert.equal((await ingestar(env, tipo, { ...ejemplo(tipo), demo: false, generadoEn: hace(1) })).status, 201, tipo);
+  });
+
+  it('se ve el más nuevo, sea ejemplo o de verdad, y uno viejo no entra por ser del otro grupo', async () => {
+    const s = await entrar(env, 'lectura');
+    const visto = async (e = env) => (await (await pedir(e, 'estado', { cookie: s })).json()).externo;
+    await ingestar(env, 'externo', doc(hace(3)));
+    assert.equal((await visto()).demo, true);
+    assert.equal((await ingestar(env, 'externo', doc(hace(4), { demo: false }))).status, 409);
+    await ingestar(env, 'externo', doc(hace(2), { demo: false }));
+    assert.deepEqual([(await visto()).demo, (await visto()).generadoEn], [false, hace(2)]);
+    await ingestar(env, 'externo', doc(hace(1)));
+    assert.equal((await visto()).demo, true);
+    assert.equal((await (await pedir(env, 'salud')).json()).horasDesdeExterno, 1);
+    const pedidas = [];
+    await ultimoDocumento({ prepare: (sql) => ({ bind: () => ({ first: () => pedidas.push(sql) }) }) }, env, 'externo');
+    const plan = env.TABLERO_DB.sqlite.prepare(`EXPLAIN QUERY PLAN ${pedidas[0]}`).all('externo').map((x) => x.detail);
+    assert.ok(plan.filter((x) => /SEARCH publicaciones USING INDEX/.test(x)).length === 2 && !plan.some((x) => /SCAN publicaciones/.test(x)), `lee una fila de cada grupo: ${JSON.stringify(plan)}`);
+    const real = { ...env, TABLERO_MODO: 'real' };
+    assert.equal((await visto(real)).generadoEn, hace(2), 'con datos reales, el ejemplo más nuevo no se ve');
+    assert.equal((await (await pedir(real, 'salud')).json()).horasDesdeExterno, 2);
   });
 
   it('dos envíos distintos con la misma hora a la vez dejan uno', async () => {

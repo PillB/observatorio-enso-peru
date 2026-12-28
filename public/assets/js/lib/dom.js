@@ -101,13 +101,19 @@ export function pointerMoved(e, ptr = PTR) {
   return !e.isTrusted || !(e.clientX === ptr.px && e.clientY === ptr.py);
 }
 
+/**
+ * Lee (`storage(k)` → texto o null), guarda (`storage(k, v)`) o borra (`storage(k, null)`) en este navegador. Al guardar o
+ * borrar devuelve si quedó hecho: con los datos de sitios bloqueados o sin espacio no queda, y quien muestra una elección
+ * como guardada tiene que decirlo.
+ */
 export function storage(key, value) {
   try {
     if (value === undefined) return localStorage.getItem(key);
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
+    return localStorage.getItem(key) === (value === null ? null : String(value));
   } catch { /* modo privado o almacenamiento bloqueado */ }
-  return null;
+  return value === undefined ? null : false;
 }
 
 /**

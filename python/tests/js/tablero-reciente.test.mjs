@@ -96,6 +96,13 @@ test('un hecho en rojo que dejó de llegar también cuenta, aunque su conteo sea
   assert.match(calla(i('via-demora:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin avisos ni eventos en rojo/);
 });
 
+test('lo que dejó de llegar se dice aunque la cinta lleve otro rojo', () => {
+  const lluvia = i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado: 'atrasado', motivo: 'x', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const falta = (...l) => { const d = docs(...AGUA, ...l), filas = afuera(d, AHORA); return [alertasRojas(filas).every((a) => a.tema === 'agua'), sinRojos(filas, d.externo, AHORA).falta]; };
+  assert.deepEqual(falta(lluvia), [true, ['Lluvia']]);
+  assert.deepEqual(falta(), [true, undefined]);
+});
+
 test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos', () => {
   const dice = (id, dimension, estado, clase = 'reporte') => {
     const d = docs(i(`${id}:PE`, dimension, PE, null, null, { fuente: id, estado: 'sin_dato', motivo: 'no respondió' }));
@@ -130,6 +137,19 @@ test('si solo queda información antigua, la fila lo dice y no la muestra como d
   const f = fila(docs(OCTUBRE), 'social');
   assert.deepEqual([f.chip, f.palabra, f.lista.length], ['atrasado', 'Antiguo', 0]);
   assert.match(f.texto, /en su detalle/); // «Lo que viene» solo muestra algunos
+});
+
+test('si además no respondió la fuente de hoy, la fila dice la falla y no «Antiguo»', () => {
+  const caida = i('defensoria-notas:PE', 'social', PE, null, null, { fuente: 'a', estado: 'sin_dato', motivo: 'Defensoría: no respondió' });
+  const f = fila(docs(OCTUBRE, caida), 'social');
+  assert.notEqual(f.palabra, 'Antiguo');
+  assert.match(f.texto, /no respondió/);
+});
+
+test('dos rojos juntos llevan la hora del leído hace más tiempo, en la fila y en la cinta', () => {
+  const rio = (id, donde, hora) => i(`rio:${id}`, 'rios', donde, 5, hora, { fuente: 'a', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const d = docs(rio('20', dep('20', 'Piura'), '2026-12-25T01:00:00Z'), rio('24', TUMBES, '2026-12-25T20:00:00Z'));
+  assert.deepEqual([fila(d, 'rios').hora, alertasRojas(afuera(d, AHORA))[0].hora], ['2026-12-25T01:00:00Z', '2026-12-25T01:00:00Z']);
 });
 
 test('salud tiene 21 días, como su boletín, y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
@@ -360,6 +380,16 @@ test('lo registrado a mano sobre combustible llena su fila, aunque no haya decla
 test('lo registrado a mano no le quita el rojo a una emergencia abierta: le suma el lugar', () => {
   const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina')), 'combustible');
   assert.deepEqual([f.chip, f.texto], ['r3', 'Suministro de gas natural en emergencia: Arequipa y Tacna; además, Madre de Dios']);
+});
+
+test('un hecho a mano en un lugar que la fila ya nombra por otro motivo se dice entero', () => {
+  const f = fila(conMano(docs(...GAS), aMano('transporte', 'Grifos sin gasolina', dep('04', 'Arequipa'))), 'combustible');
+  assert.match(f.texto, /emergencia: Arequipa y Tacna; además, Grifos sin gasolina, Arequipa$/);
+});
+
+test('una emergencia cuya norma no dice el lugar no se da por nacional', () => {
+  const sin = { ...gas('PE', 'Perú', '2026-12-24T05:00:00Z'), ambito: PE, nombre: 'Suministro de gas natural en emergencia, 041 (lugar no precisado)' };
+  assert.equal(fila(docs(declaratorias(1), sin), 'combustible').texto, 'Suministro de gas natural en emergencia: lugar no precisado');
 });
 
 test('un hecho a mano que no habla de combustible ni de medicinas se queda en su tema', () => {

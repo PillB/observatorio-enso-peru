@@ -1,6 +1,6 @@
 # AGENT.md — how to work on this repository
 
-Path: `/AGENT.md` at the repository root. `CLAUDE.md` points here. If this file is missing, recreate it from git history
+Path: `/AGENT.md` at the repository root. `CLAUDE.md` and `AGENTS.md` point here and add no rules of their own. If this file is missing, recreate it from git history
 before doing any work.
 
 This file is for any agent (human or AI) that changes code, data rules or docs here.
@@ -59,10 +59,13 @@ Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Nev
 
 **The log: R0 to R8 in `docs/ROUNDS.md`.** The five rounds above say how to work. R0 to R8 are the same work cut into
 steps short enough to log, one line each, so the next task can start from them. They are not a second process.
+A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
+and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
+same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
-| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
+| R0 Retrospect | 0 | Read `docs/rondas/`, `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
 | R1 Plan | 0 | Goal, constraints, definition of done, and the review roles this change triggers (section 10) | An acceptance test, written first and failing |
 | R2 Research | 1 | Authoritative sources, opened; URLs in the doc that records the decision or in `docs/RESEARCH.md` | Fixtures taken from the source, with its URL |
 | R3 Alternatives | 1 | At least two routes and the reason the best expert would reject each; prototype the risky part; keep the one with no nameable rejection | A test that measures the deciding property |
@@ -72,7 +75,7 @@ steps short enough to log, one line each, so the next task can start from them. 
 | R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature. Find the root cause of whatever it turns up | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
 | R8 Report | 4 | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | — |
 
-Never skip a step silently: if one does not apply, write why in `docs/ROUNDS.md`. A step that reaches a conclusion about
+Never skip a step silently: if one does not apply, write why in its entry. A step that reaches a conclusion about
 behaviour ships a test; R0 with no past failure and R8 write "no test: <reason>" instead.
 
 **Decision red team.** For every decision: two alternatives, and five numbered ways it could be wrong, limited or
@@ -249,6 +252,31 @@ Every upstream here has already changed silently at least once (section 6). Rule
   a fingerprint, a plausibility range, a `stale_days` measured from its real publishing gaps (not guessed), and its
   block/variant behaviour.
 
+### Preferences and layout drift
+
+What a person chooses to see is presentation. It is never a data filter, a severity rule, a permission or a source of truth.
+Written after building the same feature twice in one week (PR #304 and `docs/tablero/preferencias.md`):
+
+- **The complete model feeds everything that is not that person's screen**: headline, comparisons, details, print, wall mode.
+- **Store what was hidden, not what is shown**: a topic added next month appears by itself. Store ids and a
+  0 to 2 weight, never a figure, a name or a place.
+- **A hidden thing comes back when it gets worse, and the page says every day what is hidden and how it is today.** What is
+  high now, was high when its source went silent, or belongs to a group this code does not know cannot be hidden.
+  Neither can a status without a color (ENFEN, deaths): no rule about levels would bring it back.
+- **Order never beats severity**: red first, then orange, then the person's order.
+- **A short version says "s/d" when there is no data, never 0 or nothing.** "None" covers only the sources that answered:
+  a folded panel said "none with heavy rain or floods" when the river model had not arrived. It takes its figure and its level
+  from the model that drew the full version, and never recomputes them from the raw list or finds them by matching digits in a sentence.
+- **A short version lists what arrived, not a hand-written list of cases.** Three reviews in a row found something the folded
+  risk panel left out: floods, then their missing model, then landslides in red. Test it against every value the contract allows.
+- **Every added figure keeps its source and its date** when they are not the ones beside it.
+- **Unreadable or blocked storage shows the full view and says so.** Read it again before each write: another tab may have
+  changed it. What the page writes by itself must come from data newer than that change, or a tab left behind undoes it.
+- **Measure the layout, not the class**: width gained in pixels, no overflow in every order and fold, on the worst day, with
+  the wide fonts, at the height the browser leaves (on a 1366 × 768 laptop, about 600 to 650 px), and with a source silent.
+- **Test with an archived real day besides the invented ones** (`dia_real` in `test_tablero_personal.py`): long names, 1,255
+  indicators and three levels at once are what an invented day leaves out.
+
 ## 6. Retrospective: what went wrong in November 2026 and the lesson
 
 | What happened | Why nobody saw it | Lesson (now a rule above) |
@@ -283,6 +311,10 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | 22 Dec 2026, building the sources deck: communiqué N° 22 was still published with the broken summary ("podría. EXTENDERSE…") and without its Niño 1+2 outlook a week after the reader was fixed; the PSL Niño 1+2 and 3.4 docs links answered HTTP 200 "Page Not Found"; since 20 Dec every COEN headline was published raw ("… – APURÍMAC (2).pdf") and urban fires reached the alert map | A communiqué was read once and reused while no newer one existed, so reader fixes never reached it; nobody checked links that carry no data; the COEN parser fell through to the raw title without any signal | Key every reused reading by its reader and re-read it from the archive (`communique-reread*`, `informe-reread*`); check every link the site shows, including soft-404s (`tools.check_links`); a parser that recognises an item but cannot read it says so (`Parsed.unread`, `feed-titles-unread`) instead of publishing it as is |
 | 22 Dec 2026, same day: the IMARPE repository answered Actions again after two months, the weekly probe moved its searches to Actions, and the registry gate failed because five documents said it does not answer Actions | The documents stated a measured, changing state as a fact | Documents say who measures a reachability that can change, not its value today; a source that has failed once keeps its Peru copy every night and the daily run falls back to it when the live request fails, whatever the registry says (`tests/test_imarpe_resiliencia.py`) |
 | 24 Dec 2026, measuring new sources before designing on them: three plausible readings were wrong. SENAMHI's `control` is not a danger level (2 stations over their threshold carried a 3, the "late" value); a layer's row count is not its total; and "act when the forecast passes 50 %" would have missed the 22 Dec Piura storm (130 mm in 24 h), for which the ensemble gave at most 42 % to "over 50 mm" at the city's grid cell | Field names and round numbers look self-explanatory; only measuring the layer and replaying a known event showed it | Measure a source and replay at least one known event **before** writing the design (round 1); an action threshold comes from the cost of acting against the loss avoided, not from a round number |
+| 28 Dec 2026, the person's own Tablero view (`docs/tablero/preferencias.md`): every test and 56 mutations passed, and three of the five separate reviews ended in a veto. A hidden ENFEN stayed hidden when it went from "No activo" to "Alerta"; a folded strip said "0 medidas vencidas" when there was no data; a dengue row added deaths of the year as if they were cases of the week; and the real day did not fit the screen (849 of 768 px) | The author wrote the code, the invented days and the mutations, so all three shared the same blind spots. No invented day had a status without a color, a figure without its session or a real name length | Run the archived real day before asking for review. For each short version ask what it says with no data. A property test over real data ("every official status without a color belongs to a topic that cannot be hidden") finds the case nobody thought of |
+| 28 Dec 2026: in the window that a browser leaves on a 1366 × 768 laptop, the Tablero did not show its three columns: since 24 December it was one column 1842 px tall, while «fits at 1366 × 768» passed on every run | The tests opened a window of 768 px. Tabs and address bar take more than 100 of them, and under 640 px the style sheet stacked everything | Test the height that the browser leaves, not the screen's. `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas` (`python/tests/test_tablero_personal.py`) opens 600 and 625 px |
+| 28 Dec 2026: a search for bugs similar to the new «hide a topic» found 15 in pages already published: lists cut without saying how many are missing («Otros 5 temas: ninguno en aviso» with five topics without data), and choices that are lost or not saved without a word | Two causes. The cut and the sentence about the cut were written in different places, each with its own count; and a failed save was treated as cosmetic | Whoever draws a list cuts it and says «6 of 24», with the worst level and the gaps among what is left out. A choice that could not be saved says so |
+| 28 Dec 2026: a fold button never said it was closed: `aria-expanded="${open}"` came out empty | The `html` helper drops `false`, which is right for text and wrong for ARIA states, where «false» is a value | `String(state)` in every ARIA state. The test reads the attribute in both states, not only after the click |
 | 24 Dec 2026, reported by the owner: after switching the site from version A to B with the selector, B's four menus opened and could be clicked but nothing was painted, at every width, since 30 Nov. The tab row is one element shared by both versions; A's fade (a CSS mask) stayed on it, and a mask paints nothing outside its element's box, where B's menus hang. The review of the fix found three more ways the lists could not be read: past the side after narrowing the window, past the bottom of a short screen, and under the tutorial's own window in the very step that says "tap a section" | `test_uso.py` did switch from A to B and open a menu, and stayed green for those 24 days: Playwright calls a masked element visible and clicks it. The other tests opened B directly, on screens where everything fits | "Is it seen?" is a pixel question: hide the element and check that the screen changes (`_links_not_painted`). After a switch the page must equal the one opened directly in that state. Test what hangs from the header on a short screen (568×320), after a resize, with real scrollbars (Playwright hides them) and with the tutorial open |
 | 24 Dec 2026, two failures hidden by how they were reported: the collector kit's release gate ran as `kit_gate.py \| tee` under Actions' default `bash -e`, so a failed gate exited 0 (no kit with failed tests was published); and `senamhi_idesep` decided the server was down by finding «no respondió» in its own message, which an unreadable map also carried, so one bad map left every later aviso without a level | A pipe returns the last command's code, and a message for people was reused as state | Write `shell: bash` (or read `PIPESTATUS`) on any step that pipes into `tee`; keep state in a value, never in the text of a message; test the workflow step as Actions runs it (`tests/test_kit_gate.py`) |
 | 24 Dec 2026, first live run of the storm engine: the rain map had a grey hole exactly where the Piura storm was strongest. `DQF` in NOAA's rain file is a field of bits, and the reader kept only `DQF == 0`; bit 6 is «no retrieval coefficients», which still leaves an estimate in the cell, and half of the cells with 5 mm/h or more carried it. The hole then became 0 mm/h in the training labels, so about a quarter of the heavy rain was learned and scored as «no rain», and a first accuracy table was sent to the owner with that error. 100 unit tests and several validation rounds were green | The reader's test invented «1 = bad» instead of copying the file's own `long_name`; nobody looked at the raw field over a real storm before fitting; missing was turned into zero with `nan_to_num`; the share of missing data was judged over the whole map (1 %), not around the storms (half) | Read the flag's own description and check it on every read (`goes.py` fails if bit 6 changes meaning); draw the raw field of a known event before training on it; measure missing data where the event is, not on average; compare what is discarded with an independent source before discarding it; when a published figure turns out wrong, say so before fixing it |
@@ -294,6 +326,9 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | 25 Dec 2026: the site showed 2 of SENAMHI's 9 warnings in force, six of the missing ones red. A list capped at the 60 newest entries dropped three because damage reports were newer; four more were in SENAMHI's own table, which was only used to add a level to what Telegram or the COEN had already repeated | Every check looked at the warnings that were on the site; none compared the site with the institution's own list | Never cap or window a list of warnings by date without keeping what is in force; publish from the institution's own list, not from who repeats it; compare what the site shows with that list (`tests/test_avisos_directos.py`) |
 | 25 Dec 2026: the publishing run of PR #261 failed one Tablero test (`test_tablero_avances.py`) that had passed on its pull request, and nothing was deployed | `page.wait_for_function` retries with `eval`, which the site's CSP forbids: it passes when the first look already holds and raises `EvalError` on a slow machine. Four comments in other tests already warned about it; a comment does not stop the next author | Wait with `expect(...)` or a selector. `test_no_browser_test_waits_with_eval` (`python/tests/test_ci_gate.py`) forbids `wait_for_function` in every test. To reproduce a race, delay the thing awaited (a 1.5 s module: 6 of 8 tests failed before, 0 after) |
 | 25 Dec 2026: the Boletín painted 19 departments red under «Ahora» while its own table said 5, and gave the end of the whole warning as the end of the red (Cajamarca and La Libertad, red until the 24th, read «hasta sáb 26») | Third time for one cause. The level of a SENAMHI warning belongs to a place and a day; the fixes of 17 and 18 Dec each corrected the part someone had looked at, and the timeline, the end date, the shared text, the circles of version B, the basins and the «Rojo» filter kept reading the level of the whole warning | When a rule changes what a number means, list every place that reads it and make them read one count (`enso/plazos.py`). `test_nivel_del_lugar.py` counts the real warning N° 533 from its zones with other code and asks every part of the site for the same answer at every hour something changes |
+| 28 Dec 2026: more than thirty lists on the public pages and in the Boletín showed the first N and did not say so (in Piura, 12 of 20 hazards, debris flows (huaicos) among them; 4 of Áncash's 20 provinces under a warning), and «No participar en la medición» looked ticked while usage was still sent | Third time for one cause: on 25 Dec the lists of warnings were fixed, and nobody searched for the same `.slice(0, N)` elsewhere. `storage()` swallowed every error, so no caller could know that nothing was kept | Cutting and counting are one operation (`corta`, `joinEs`, `join_es`), and what stays out can be opened or the text says where it is. A hand-written `.slice(0, N)` or `[:N]` in those pages fails `tests/test_cortes.py` until it is accounted for, whatever its length: the first version of that test excused every cut of 2, 4, 7 or 10 as «a code or a date». It does not see a loop with `break` or the other server modules. A write that can fail returns whether it worked, and the page says so; a refusal that cannot be kept means nothing is measured |
+| 28 Dec 2026: 21 of the 27 river warnings shown as in force had already ended, five of them red | Each one stayed "in force" for a fixed 72 hours. The site stored every warning it saw and never asked whether SENAMHI still had it in its list or had issued a newer one for the same gauge | A stored warning needs an end: the source's own list, its printed validity, or the next message about the same thing. A fixed number of hours is only the fallback. `test_rios_en_curso.py` replays 23 real readings of the list and compares each one with what the site shows. The first repair could also turn off a red still in force (an older copy of the list, an unread replacement, a date with no hour): switching a red off needs proof from the newest source, and its tests replay late, stale and partial data. It also filed ended warnings under the type that means "damage report": before reusing a type, read every place that counts it |
+| 28 Dec 2026: naming the channel behind each alert took eleven versions and four rounds of vetoes, for 1,500 lines that were thrown away; about 60 did the job | Each version inferred, from the words of every channel, which of them carried a level in a place and at an hour. A reviewer always found another phrase. The feed that read each entry and the origin of its level were already recorded | Say only what was recorded when the data was read. When a second review finds a new case of the same kind, cut the claim instead of adding a rule |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -384,14 +419,14 @@ These gates apply to work started after they reached `main`.
 
 ## 11. Trade-off ledger
 
-Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in `docs/TRADEOFFS.md` with a number
-`T<n>`. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
+Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
+(`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
 
 ## 12. Definition of done
 
 - Every command of section 3 and the gate of section 4 pass on the commit to be merged.
-- R0 to R8 are logged in `docs/ROUNDS.md`, or the entry says why a step did not apply.
+- R0 to R8 are logged in `docs/rondas/`, or the entry says why a step did not apply.
 - Every open gate has closed. A missing A is listed in the PR as "not reviewed by <role>"; a missing D or V is not a
   closed gate. After the merge, the publishing run is green and the changed value is right on the live site.
 - Trade-offs are listed. Anything unverified is listed as not verified.

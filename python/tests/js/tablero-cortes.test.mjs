@@ -146,6 +146,7 @@ test('un programado de más de 8 horas va en rojo también en «Afuera» y en la
   assert.deepEqual([agua(...juntos).chip, agua(...juntos).texto], ['r3', 'Cortes programados de más de 8 horas en Cusco; cortes imprevistos en Lima']);
   const cinta = alertasRojas(afuera(docs(...juntos), AHORA)).map((a) => a.texto);
   assert.ok(cinta.some((t) => t.startsWith('Cusco: Tipo: programada')) && !cinta.some((t) => t.startsWith('La Molina')));
+  assert.ok(cinta.every((t) => !t.includes('Lima')), 'Lima no tiene ningún corte en rojo');
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 0), { ...LARGO, nivel: nivel('naranja') }).chip === 'r3', false);
 });
 
@@ -154,6 +155,29 @@ test('un corte que ya ocurre va en «Crisis activa» aunque no sea rojo', () => 
     const f = agua(cuenta('PE', 1), imprevistos('PE', 1), corte('7', distrito('150114', 'La Molina (Lima)'), 10, color));
     assert.deepEqual([f.chip, f.grupo], [chip, 'crisis']);
   }
+});
+
+test('con muchos imprevistos en rojo, la cinta no pierde el programado de más de 8 horas', () => {
+  const lima = Array.from({ length: 6 }, (_, k) => ({ ...ATE, id: `corte-imprevisto:9${k}`, datosHasta: '2026-12-27T20:00:00Z' }));
+  const ayer = { ...LARGO, datosHasta: '2026-12-26T14:00:00Z' };
+  const cinta = alertasRojas(afuera(docs(cuenta('PE', 7), imprevistos('PE', 6), imprevistos('15', 6, 'Lima'), ...lima, ayer), AHORA));
+  assert.equal(cinta[0].texto, '6 cortes imprevistos en rojo: Lima 6; cortes programados de más de 8 horas en Cusco');
+});
+
+test('un imprevisto en verde o sin densidad sigue en «Crisis activa», sin ponerle un color que no tiene', () => {
+  const sinDensidad = { rango: null, texto: '5 horas seguidas', escala: 'equipo', original: 'sin densidad' };
+  for (const n of [nivel('verde'), sinDensidad]) {
+    const f = agua(cuenta('PE', 1), imprevistos('PE', 1), { ...MOLINA, nivel: n });
+    assert.deepEqual([f.chip, f.palabra, f.texto, f.grupo], ['conteo', 'Conteo', 'Cortes imprevistos en Lima', 'crisis']);
+  }
+});
+
+test('cero cortes no es un riesgo: va con lo que está en calma', () => {
+  assert.deepEqual([agua(cuenta('PE', 0)).chip, agua(cuenta('PE', 0)).grupo, agua(cuenta('PE', 2)).grupo], ['conteo', 'calma', 'riesgo']);
+});
+
+test('la leyenda del mapa explica el gris de un corte sin nivel', () => {
+  assert.match(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} }).toString().match(/<ul class="tb-leyenda">.*?<\/ul>/s)[0], /Sin nivel.*falta un dato para el color/s);
 });
 
 test('un corte solo de desagüe no suma, no da color y se lista aparte con su nombre', () => {
@@ -218,4 +242,23 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.match(dice(3), /Piura/);
   assert.doesNotMatch(dice(3), /<h3>Además/);
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
+});
+
+test('en la sala, las horas de un corte no pasan por un estado oficial: Agua se cuenta con los otros temas', async () => {
+  const { paraSala } = await import('../../../public/assets/js/tablero/sala.js');
+  const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), rojos = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...f, id, titulo: id, chip: 'r3', lista: [] }));
+  assert.equal(paraSala({ filas: [f, ...rojos], contraste: {} }).otros, 'Otro tema: 1 en amarillo');
+});
+
+test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {
+  const { lista } = agua(...TODOS), dice = String(detalleDimension({ id: 'familia', titulo: 'x', lista: lista.filter((i) => i.familia === 'corte-imprevisto'), antiguos: [] }, AHORA));
+  assert.match(dice, /En rojo, todo corte de más de 8 horas/);
+});
+
+test('en el horario, «conexiones» acompaña solo a una cifra', () => {
+  const dice = String(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} })), celdas = [...dice.matchAll(/<td class="([^"]*)"><b>([^<]*)<\/b><\/td>/g)].map(([, c, b]) => [c, b]);
+  assert.equal(celdas.length, 5);
+  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
+  assert.ok(celdas.some(([, b]) => b === 'sin dato'));
 });

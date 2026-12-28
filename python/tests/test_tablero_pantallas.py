@@ -36,7 +36,8 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs"])
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
+                                     "tablero-cortes.test.mjs", "tablero-vias.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
@@ -70,17 +71,21 @@ class Api:
     def __init__(self, docs: dict, sesion: bool = True):
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
-        self.falla = None  # «red» corta la conexión; un número es el código de error
+        self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
         self.pedidos.append(ruta)
         if self.falla == "red":
             route.abort("internetdisconnected")
+        elif self.falla == "cuelga":
+            return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":  # la única que se lee sin cuenta
+        elif ruta == "tormentas":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif ruta == "publico":
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
@@ -88,7 +93,7 @@ class Api:
         elif ruta == "ayer":
             route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
-            route.fulfill(status=200, headers=CABECERAS, json={"veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+            route.fulfill(status=200, headers=CABECERAS, json={"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
 
 
 def documentos_publicos(route):
@@ -111,9 +116,11 @@ def abre(browser, sitio, request):
         page.clock.install(time=ahora)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
+        page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos()))  # el del sitio construido cambia con cada captura
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
+        page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
         return page, api
 
     yield _abre
@@ -148,11 +155,65 @@ def _solo_demo(cual: str | None) -> dict:
     return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
 
 
+NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia prevista"}
+
+
 @pytest.mark.browser
-@pytest.mark.parametrize("cual", ["externo", "interno", "prospectiva", None])
-def test_dice_datos_de_ejemplo_si_lo_es_cualquiera_de_los_tres(abre, cual):
+@pytest.mark.parametrize("cual", [*NOMBRE_DE, None])
+def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
     page, _ = abre(_solo_demo(cual))
-    assert page.locator(".tb-cab .tb-ejemplo").count() == (1 if cual else 0)
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ([f"{NOMBRE_DE[cual]}: datos de ejemplo"] if cual else [])
+
+
+@pytest.mark.browser
+def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
+    page, _ = abre()
+    assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ["Datos de ejemplo"]
+    page.evaluate("() => { location.hash = '#/viene'; }")
+    assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+
+
+ROTULO = "Adentro: datos de ejemplo"
+PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
+    "": {"t-afuera": [], "t-nocuadra": [ROTULO], "t-adentro": ["Datos de ejemplo"]},
+    "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
+    **{f"#/detalle/{x}": {"t-detalle": []} for x in ("lluvia", "agua", "transporte", "combustible", "medicinas")},
+    **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
+}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (390, 844, False), (1920, 1080, True)])
+def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, ancho, alto, sala):
+    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto)
+    if sala:
+        page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")
+        page.get_by_role("button", name="Modo sala").click()
+    for ruta, paneles in PANELES.items():
+        page.evaluate("(h) => { location.hash = h; }", ruta or "#/")
+        page.locator(f"#{next(iter(paneles))}").wait_for()
+        for panel, dice in paneles.items():
+            rotulos = page.locator(f":is(header:has(> #{panel}), .tb-plegada:has(#{panel})) .tb-ejemplo:visible")  # plegada, va al pie de la tira
+            assert rotulos.all_inner_texts() == dice, (ruta, panel)
+        assert page.locator(".tb-cab .tb-ejemplo:visible").all_inner_texts() == [ROTULO], ruta
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), ruta
+
+
+@pytest.mark.browser
+def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
+    page, _ = abre(_solo_demo("interno"))
+    for boton, dice in (('[data-dimension="lluvia"]', []), ('[data-bloque="continuidad"]', [ROTULO]), ("[data-vencidos]", ["Datos de ejemplo"]), ("[data-fuentes]", [])):
+        page.locator(boton).first.click()
+        assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
+        page.locator("#detalle [data-cerrar]").click()
+    page.evaluate("() => { location.hash = '#/viene'; }")
+    nota = page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
+    assert "Orden provisional" in nota and "capacidad" not in nota, "una capacidad inventada no ordena las zonas"
+    page.locator("[data-zona]").first.click()
+    assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
+    page.locator("#detalle [data-cerrar]").click()
+    page.emulate_media(media="print")
+    assert "ADENTRO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
 
 
 def _valores(nodo) -> set[str]:
@@ -180,12 +241,12 @@ def test_sin_sesion_solo_el_ingreso_y_ningun_valor(abre, sitio):
 def test_al_vencer_la_sesion_el_detalle_abierto_se_cierra_y_se_vacia(abre):
     page, api = abre()
     page.click("[data-bloque='continuidad']")
-    assert "DEMO-03" in page.locator("#detalle").inner_text()
+    assert "Agencia de ejemplo 3" in page.locator("#detalle").inner_text()
     api.sesion = False
     page.clock.run_for(61_000)
     page.wait_for_selector(".tb-avisos p")
     assert page.locator("#detalle").inner_html() == ""
-    assert "DEMO-" not in page.content()
+    assert "Agencia de ejemplo" not in page.content()
     assert "venció" in page.locator(".tb-avisos").inner_text()
 
 
@@ -193,11 +254,12 @@ def _version_dos(api):
     api.docs["externo"] = {"schema": "tablero-externo/2", "indicadores": "otra cosa"}
 
 
-#: Falla provocada → qué dice la página. Lo último válido sigue a la vista con su hora.
+#: Falla provocada → qué dice la página y cuánto tarda en saberlo. Lo último válido sigue a la vista con su hora.
 FALLAS = {
-    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10."),
-    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10."),
-    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos"),
+    "sin_red": (lambda api: setattr(api, "falla", "red"), "Sin conexión con el servidor. Lo que ve es de las 07:10.", 0),
+    "error_500": (lambda api: setattr(api, "falla", 500), "El servidor respondió 500. Lo que ve es de las 07:10.", 0),
+    "cuelga": (lambda api: setattr(api, "falla", "cuelga"), "El servidor no responde. Lo que ve es de las 07:10.", 20_000),
+    "version_2": (_version_dos, "Llegó una versión nueva de los indicadores externos", 0),
 }
 
 
@@ -207,14 +269,14 @@ FALLAS = {
 def test_una_falla_se_dice_y_conserva_lo_ultimo_valido(abre, cual, ruta, hoja):
     page, api = abre(ruta=ruta)
     lo_de_antes = page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text()
-    provoca, dice = FALLAS[cual]
+    provoca, dice, tarda = FALLAS[cual]
     provoca(api)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 + tarda)
     page.wait_for_selector(".tb-avisos p")
     assert dice in page.locator(".tb-avisos").inner_text()
     assert page.locator(f".tb-hoja[data-pantalla='{hoja}']").inner_text() == lo_de_antes
     api.falla, api.docs = None, copy.deepcopy(EJEMPLOS)
-    page.clock.run_for(61_000)
+    page.clock.run_for(61_000 - tarda)  # justo después del minuto siguiente: más allá vencería el plazo antes que la red
     page.locator(".tb-avisos p").wait_for(state="detached")
 
 
@@ -303,16 +365,16 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
 @pytest.mark.browser
 def test_las_subpestanas_de_adentro_no_muestran_nada_sin_sesion(abre):
     page, api = abre(ruta="#/detalle/continuidad")
-    assert "DEMO-03" in page.locator("[data-pantalla='3']").inner_text()
+    assert "Agencia de ejemplo 3" in page.locator("[data-pantalla='3']").inner_text()
     api.sesion = False
     page.clock.run_for(61_000)
     page.wait_for_selector(".tb-avisos p")
     assert "Sin datos internos" in page.locator("[data-pantalla='3']").inner_text()
-    assert "DEMO-" not in page.content()
+    assert "Agencia de ejemplo" not in page.content()
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "600", "DEMO-01"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
+@pytest.mark.parametrize("hoja, dice", [("continuidad", ["Cerrada por", "reabre el mié 6", "600", "Agencia de ejemplo 1"]), ("infraestructura", ["Moderado", "En curso"]), ("salud_personal", ["menos de 5", "180", "Vivienda afectada"]),
                                         ("equipo_seguridad", ["5 de 8", "alarmas"]), ("entorno", ["Vigilante", "inundación"]), ("inspeccion", ["Agencia de ejemplo 1", "10 ene"]),
                                         ("medida", ["Trasladar la atención", "Vencida"]), ("peligros", ["Orden provisional", "7. Aniegos"])])
 def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
@@ -321,6 +383,7 @@ def test_cada_subpestana_de_adentro_lista_sus_registros(abre, hoja, dice):
     page, _ = abre(docs, f"#/detalle/{hoja}")
     texto = page.locator("[data-pantalla='3'] table").first.locator("xpath=..").inner_text()
     assert [d for d in dice if d.lower() not in texto.lower()] == []
+    assert "DEMO-0" not in texto.replace("de DEMO-02 a DEMO-01", ""), "un código donde va un nombre"
 
 
 @pytest.mark.browser
@@ -467,16 +530,19 @@ def _hechos_y_antecedentes(plantilla: dict) -> list[dict]:
 
 
 def _lleno() -> dict:
-    """Un mal día: rojo en ocho departamentos, todas las dimensiones con dato y más zonas de las que caben."""
+    """Un mal día: rojo en ocho departamentos que ayer no tenían aviso, todas las dimensiones con dato, más zonas de las que
+    caben, y seis medidas que vencieron sin que nadie las decidiera."""
     docs = copy.deepcopy(EJEMPLOS)
     rojo = next(i for i in docs["externo"]["indicadores"] if i["id"] == "aviso-lluvia:20")
+    rojo["anterior"] = {"valor": 1, "datosHasta": "2027-01-03T12:00:00Z"}
     for dim in DIMENSIONES:
         docs["externo"]["indicadores"] += _en_cada_zona(rojo, id=f"x-{dim}:0", dimension=dim)
     docs["externo"]["indicadores"] += _hechos_y_antecedentes(rojo)
     for x in [x for x in docs["prospectiva"]["pronosticos"] if x["peligro"] == "lluvia"]:
         docs["prospectiva"]["pronosticos"] += _en_cada_zona(x)[1:]
     medida = next(r for r in docs["interno"]["registros"] if r["tipo"] == "medida")
-    docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})"} for k in range(6)]
+    docs["interno"]["registros"] += [{**medida, "id": f"medida:m{k}", "titulo": f"{medida['titulo']} y avisar a los clientes ({k})", "estado": "propuesta", "vence": "2027-01-03",
+                                      "plazo": "mediano", "area": "gestion_riesgo"} for k in range(6)]
     lenta = {**docs["externo"]["fuentes"][0], "id": "lenta", "clase": "reporte", "maxAtrasoHoras": 9600}
     docs["externo"]["fuentes"].append(lenta)
     return docs
@@ -579,6 +645,35 @@ def test_con_la_cinta_avanzada_la_alerta_enfocada_queda_a_la_vista(abre):
     expect(botones.last).to_be_focused()
     page.evaluate("document.activeElement.blur()")
     assert page.evaluate("document.querySelector('.tb-cinta-via').scrollLeft") == 0
+
+
+def _con_lluvia_callada() -> dict:
+    """Un mal día en el que el aviso rojo de lluvia dejó de llegar: la cinta sigue llena de los otros temas."""
+    docs = _lleno()
+    for i in docs["externo"]["indicadores"]:
+        if i["dimension"] == "lluvia":
+            i.update(estado="atrasado", motivo="SENAMHI: no respondió")
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_la_cinta_con_rojos_dice_que_puede_faltar_otro(abre, ancho, alto):
+    page, _ = abre(_con_lluvia_callada(), ancho=ancho, alto=alto)
+    assert page.locator(".tb-cinta ul").first.locator("button").count() > 1
+    expect(page.locator(".tb-cinta-falta")).to_contain_text("Puede faltar algún rojo: ")
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    assert ancho < 1000 or page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.browser
+def test_la_marcha_llega_al_final_de_la_lista_con_la_letra_mas_grande(abre):
+    """Cambiar la letra con la cinta en marcha no la redibuja: tiene que recorrer el ancho nuevo de la lista."""
+    page, _ = abre(_lleno())
+    resto = """() => { const tren = document.querySelector('.tb-cinta-tren'), a = tren.getAnimations()[0];
+      document.querySelector('.tb-cinta').style.fontSize = '2rem'; a.pause(); a.currentTime = a.effect.getTiming().duration - 1;
+      return Math.abs(tren.lastElementChild.getBoundingClientRect().x - document.querySelector('.tb-cinta-via').getBoundingClientRect().x); }"""
+    assert page.evaluate(resto) < 5
 
 
 @pytest.mark.browser
@@ -713,6 +808,32 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
     assert page.locator("#cinta").is_hidden() and page.inner_html("#cinta") == ""
 
 
+def _salud_larga() -> dict:
+    """El mismo mal día con la frase más larga que puede dar la fila de Salud: setiembre, y el dengue sin cambio."""
+    docs = _lleno()
+    externo = docs["externo"]
+    base = next(i for i in externo["indicadores"] if i["id"] == "aviso-lluvia:20")
+    externo["indicadores"] = [i for i in externo["indicadores"] if i["dimension"] not in ("salud", "alimentos")]  # sin «Alimentos», Salud entra en las nueve filas
+    for id_, valor, nombre in (("dengue-se", 20849, "Casos de dengue de la SE 48, del 29/11 al 05/12"), ("dengue-cambio", 0, "Dengue"),
+                               ("defunciones-cambio", -20, "Muertes por toda causa en setiembre frente a setiembre de 2025")):
+        externo["indicadores"].append({**copy.deepcopy(base), "id": f"{id_}:PE", "dimension": "salud", "valor": valor, "nombre": nombre,
+                                       "nivel": None, "anterior": None, "ambito": {"nivel": "nacional", "codigo": "PE", "nombre": "Perú"}})
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas", "firefox", "webkit"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud(abre, request, letra, ancho, alto):
+    page, _ = abre(_salud_larga(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    fila = page.locator("[data-dimension='salud'] .tb-linea").first
+    assert fila.inner_text() == ("Dengue: 20.849 casos del 29 nov al 5 dic, igual que la anterior; muertes por toda causa en setiembre: 20 % menos "
+                                 "que hace un año")
+    if ancho > 390:
+        assert page.evaluate(DESBORDES) == []
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+
+
 def _callan() -> dict:
     """El mismo mal día, pero el aviso de lluvia dejó de llegar y los reportes internos son de hace dos días."""
     docs = _lleno()
@@ -739,7 +860,7 @@ def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, reques
 
 @pytest.mark.browser
 @pytest.mark.parametrize("motor", ["browser", "firefox", "webkit"])
-@pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad"])
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/detalle/lluvia", "#/detalle/continuidad", "#/indicadores"])
 def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, request, motor, ruta):
     page, _ = abre(_lleno(), ruta, ancho=390, alto=844, nav=request.getfixturevalue(motor))
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
@@ -760,6 +881,91 @@ def test_en_firefox_y_safari_se_ingresa_se_recorre_y_se_sale(abre, request, moto
     page.get_by_role("button", name="Salir").click()
     page.locator("#ingreso").wait_for()
     assert page.locator("#pantallas").inner_html() == ""
+
+
+# --- Indicadores ------------------------------------------------------------------------------------------------------
+
+def _avisos(*avisos) -> dict:
+    """Lo que publica el sitio en ``data/feed.json``, con un aviso por (peligro, título, nivel)."""
+    hora = lambda h: (AHORA + timedelta(hours=h)).isoformat()  # noqa: E731
+    items = [{"id": f"a{k}", "title": titulo, "hazards": [peligro], "institution": "DHN", "kind": "en-curso", "date": hora(-1), "url": "https://www.dhn.mil.pe/",
+              "severity": {"rank": rango, "label": "Rojo"}, "valid": {"from": hora(-1), "until": hora(9)}, "geo": {"places": [{"code": "20", "name": "Piura"}]}}
+             for k, (peligro, titulo, rango) in enumerate(avisos)]
+    return {"generatedAt": hora(-1), "groups": [{"id": "alertas", "items": items, "sources": [{"id": "dhn", "ok": True}]}]}
+
+
+def _con_avisos(page, *avisos):
+    page.route("**/data/feed.json", lambda r: r.fulfill(json=_avisos(*avisos)))
+    page.reload()
+    page.locator(".tb-franja", has_text="Aviso rojo").wait_for()
+
+
+@pytest.mark.browser
+def test_cada_indicador_abre_su_ventana_y_lleva_a_una_pagina_que_existe(abre):
+    page, _ = abre(ruta="#/indicadores")
+    _con_avisos(page, ("calor", "Aviso de calor", 3))
+    filas = page.locator(".tb-p4 .tb-fila")
+    assert filas.count() > 30
+    for k in range(filas.count()):
+        titulo = filas.nth(k).locator("strong").inner_text()
+        filas.nth(k).click()
+        assert page.locator("#detalle").is_visible(), titulo
+        assert len(page.locator("#detalle .tb-dialogo-cuerpo").inner_text().strip()) > 10, titulo
+        page.locator("#detalle [data-cerrar]").click()
+    enlaces = set(page.locator(".tb-ir").evaluate_all("l => l.map((a) => a.getAttribute('href'))"))
+    secciones = re.findall(r"^VIEWS\.(\w+) =", (ROOT / "public/assets/js/app.js").read_text(encoding="utf-8"), re.M)
+    for e in enlaces:
+        if e.startswith("../#/"):
+            assert e.removeprefix("../#/") in secciones, e
+        else:
+            page.evaluate("h => { location.hash = h; }", e)
+            page.locator("h1:visible").first.wait_for()
+            assert page.locator("text=No existe la subpestaña").count() == 0, e
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_una_alerta_de_tsunami_se_ve_en_las_dos_pantallas_y_en_la_sala_sin_desbordar(abre, ruta):
+    page, _ = abre(ruta=ruta)
+    _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
+    aviso = page.get_by_role("button", name="Tsunami y 1 más")
+    assert page.evaluate("document.documentElement.scrollHeight") <= 768
+    assert page.evaluate("new Set([...document.querySelectorAll('.tb-franja li')].map((e) => e.offsetTop)).size") == 1, "la franja pasó a dos renglones"
+    aviso.click()
+    assert "Alarma de tsunami" in page.locator("#detalle").inner_text()
+    page.locator("#detalle [data-cerrar]").click()
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    page.locator("[data-sala]").click()
+    assert aviso.is_visible()
+    assert page.evaluate("document.documentElement.scrollHeight") <= 1080
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene", "#/indicadores"])
+def test_la_cabecera_cabe_en_un_renglon_con_letras_anchas(abre, browser_letras_anchas, ruta):
+    """La CI y muchos Linux dibujan con una letra más ancha que la de este equipo: la franja pasaba a dos renglones."""
+    page, _ = abre(ruta=ruta, nav=browser_letras_anchas)
+    _con_avisos(page, ("sismo", "Alarma de tsunami para el litoral del Perú", 3), ("incendio", "Incendios forestales", 3))
+    renglones = "s => new Set([...document.querySelectorAll(s)].map((e) => e.offsetTop)).size"
+    assert [page.evaluate(renglones, s) for s in (".tb-franja li", ".tb-nav a", ".tb-botones button")] == [1, 1, 1]
+
+
+@pytest.mark.browser
+def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(abre):
+    page, _ = abre()
+    page.route("**/data/feed.json", lambda r: r.fulfill(status=404, body=""))
+    page.reload()
+    expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
+    page.locator("[data-oficiales]").click()
+    assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
+    assert page.locator("[aria-labelledby=t-afuera] [data-dimension]").count() == 12
+
+
+@pytest.mark.browser
+def test_desde_indicadores_se_imprime_solo_indicadores(abre):
+    page, _ = abre(ruta="#/indicadores")
+    page.emulate_media(media="print")
+    assert page.locator(".tb-hoja:visible").evaluate_all("l => l.map((h) => h.dataset.pantalla)") == ["4"]
 
 
 # --- En papel -------------------------------------------------------------------------------------------------------
@@ -824,7 +1030,7 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
     page.emulate_media(color_scheme=tema)
     page.evaluate(fuente)
     malas = {}
-    for ruta in ["#/", "#/viene", *(f"#/detalle/{x}" for x in ("lluvia", "impacto", "continuidad", "salud_personal", "inspeccion", "peligros", "medida"))]:
+    for ruta in ["#/", "#/viene", "#/indicadores", *(f"#/detalle/{x}" for x in ("lluvia", "impacto", "continuidad", "salud_personal", "inspeccion", "peligros", "medida"))]:
         page.evaluate("r => { location.hash = r; }", ruta)
         page.locator(f".tb-nav a[aria-current=page][href='{'#/detalle' if 'detalle' in ruta else ruta}']").wait_for()
         malas[ruta] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])

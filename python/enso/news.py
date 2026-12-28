@@ -25,12 +25,14 @@ import hashlib
 import io
 import json
 import re
+import time
 import unicodedata
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from . import rios
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
@@ -926,7 +928,7 @@ def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[
             "kinds": list(dict.fromkeys(i.get("kind") or _kind(i) for i in its)),
             "hazards": list(dict.fromkeys(h for i in its for h in (i.get("hazards") or hazards(i["title"], i.get("summary", ""))))),
             "departments": list(dict.fromkeys(d for i in its for d in (i.get("departments") or []))),
-            "places": places[:6],
+            "places": places,  # todos: la tarjeta muestra tres y dice cuántos faltan
             "links": [{"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i),
                        "published": i.get("published"), "kind": i.get("kind") or _kind(i),
                        "archive": news_page(i)}
@@ -1347,6 +1349,7 @@ def _read_feed(f: Feed, fetch, now: datetime, listings: Optional[dict] = None,
         st2, found2, body2 = _read_one(replace(f, url=url, alt=()), fetch, now, listings)
         if st2["ok"]:
             st2["primaryUrl"], st2["primaryError"] = f.url, res[0].get("error") or "sin respuesta"
+            rios.es_del_indeci(st2)
             return st2, found2, body2
         errors.append({"url": url, "error": st2.get("error") or "sin respuesta"})
     if errors:
@@ -1403,6 +1406,23 @@ def _adjoins(st: dict, last: dict, page: dict) -> bool:
     return page.get("channel") == last.get("channel") and abs(apart) <= SAME_COLLECTION
 
 
+def _ask_again(f: Feed, fetch, parsed, body: bytes, now: datetime, st: dict) -> tuple:
+    """La capa de ríos del SENAMHI responde a veces sin ningún aviso y, segundos después, con todos (``rios.VACIA_VECES``):
+    una respuesta vacía se vuelve a pedir antes de creerla. Devuelve la última que se pudo leer y su cuerpo."""
+    for _ in range(rios.VACIA_VECES if f.id == rios.CAPA and not st.get("channel") else 0):
+        if parsed.items:
+            break
+        time.sleep(rios.VACIA_PAUSA_S)
+        got = fetch(f.url)
+        again = _parse_body(f, got[1], now, {}) if got[0] == 200 and got[1] else None
+        if again is not None:
+            parsed, body = again, got[1]
+            for k in ("channel", "copyAt", "directError", "upstreamDown"):  # los de la respuesta que se descarta
+                st.pop(k, None)
+            _note_channel(st, got)
+    return parsed, body
+
+
 def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) -> tuple[dict, list[dict], Optional[bytes]]:
     seen_at = now.isoformat(timespec="seconds")
     st = _status(f, now)
@@ -1415,7 +1435,9 @@ def _read_one(f: Feed, fetch, now: datetime, listings: Optional[dict] = None) ->
     parsed = _parse_body(f, body, now, st)
     if parsed is None:
         return st, [], body
+    parsed, body = _ask_again(f, fetch, parsed, body, now, st)
     _note_entries(st, f, parsed, body, now)
+    rios.anota_lista(st, parsed.items, seen_at)
     if _empty_layer_moved(f, parsed, fetch, st, listings):
         return st, [], body
     future = (now + timedelta(hours=2)).isoformat()
@@ -1443,7 +1465,6 @@ def collect(fetch, now: datetime, feeds: Optional[list[Feed]] = None, workers: i
 
     Devuelve (entradas relevantes, estado por feed, cuerpos crudos por feed), en el orden del catálogo.
     """
-    import time
     from concurrent.futures import ThreadPoolExecutor
 
     feeds = FEEDS if feeds is None else feeds

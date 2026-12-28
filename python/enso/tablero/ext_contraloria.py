@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
-from typing import Callable
+from typing import Callable, Optional
 
 from ..textnorm import fold
 from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, de_esta_corrida,
@@ -30,21 +30,31 @@ _QUE = r"(?:medicamentos?|medicinas?|vacunas?|farmaceuticos|pruebas rapidas|reac
 #: «Abastecimiento» solo dice que falta algo si lo acompaña un problema: una visita también puede hallarlo adecuado.
 _MAL = r"(?:problemas?|deficiencias?|deficiente|dificultades|restricciones|limitaciones|limitado|insuficiente|inadecuado|retrasos?|demoras?|sin|no)"
 _FALTA = re.compile(rf"\b(?:desabastecimiento|{_MAL}(?: \w+){{0,4}} abastecimiento|falta|carecen?|stock insuficiente)\b[^.;]{{0,60}}\b{_QUE}\b")
+#: Lo que la visita no encontró: «sin problemas de abastecimiento», «no halló deficiencias en el abastecimiento». «Sin atención por falta de
+#: medicamentos» niega la atención, no la falta.
+_NIEGA = re.compile(r"\b(?:sin|no (?:se )?(?:encontr|hall|advirti|identific|detect|evidenci|registr|report|present|hay|hubo|exist)\w*)"
+                    r"(?: (?!(?:por|ante|debido|causa|tras|y|e|pero)\b)\w+){0,2}? (?:problemas?|deficiencias?|dificultades|restricciones|limitaciones|retrasos?|demoras?|desabastecimiento|falta)\b"
+                    r"(?:(?: \w+){0,4} abastecimiento)?")
 _SALUD = re.compile(r"\b(?:hospital\w*|centros? de salud|puestos? de salud|establecimientos? de salud|essalud|red de salud)\b")
 _LUGAR = re.compile(r"^\s*([^.–-]{3,30}?)\s*\.?\s*[–-]")
+
+
+def _faltante(t: str) -> Optional[re.Match]:
+    """Dónde dice que falta algo, sin contar lo que niega. Lo negado se tapa sin mover las demás letras."""
+    return _FALTA.search(_NIEGA.sub(lambda m: ";" * len(m[0]), t))
 
 
 def falta_medicina(titulo: str, texto: str) -> bool:
     """¿La nota cuenta que en un establecimiento de salud faltan medicinas o insumos para atender?"""
     t = fold(f"{titulo}. {texto[:COMIENZO]}").lower()
-    return bool(_FALTA.search(t) and _SALUD.search(t))
+    return bool(_faltante(t) and _SALUD.search(t))
 
 
 def _que_falta(titulo: str, texto: str) -> str:
     """Las palabras de la nota que dicen qué falta, si el título no lo dice ya."""
     comienzo = texto[:COMIENZO]
-    m = _FALTA.search(fold(comienzo).lower())
-    if not m or _FALTA.search(fold(titulo).lower()) or len(fold(comienzo)) != len(comienzo):
+    m = _faltante(fold(comienzo).lower())
+    if not m or _faltante(fold(titulo).lower()) or len(fold(comienzo)) != len(comienzo):
         return titulo
     return f"{titulo}: {comienzo[m.start():m.end()]}"
 

@@ -629,6 +629,100 @@ def test_memoria_profile_compares_el_nino_only_without_filters(site, page):
     expect(stats).to_contain_text("donde daba 20-40 % (aquí da 37 %, sin contar el intervalo)")
 
 
+def test_cut_lists_open_and_hold_what_was_missing(site, page):
+    """En Piura «Huayco o alud» es el noveno peligro: ni la ficha de Memoria (seis) ni la tabla de meses de Mi zona (ocho)
+    lo nombraban, y las dos se leían como listas completas."""
+    base, _ = site
+    huaico = page.locator(".hz-prof .hz-bars li", has_text=re.compile("^Huayco o alud"))
+    go(page, base, "memoria?vista=resumen&nivel=departamento&area=20")
+    expect(page.locator(".hz-prof")).to_contain_text("Peligros registrados", timeout=20000)
+    expect(huaico).to_be_hidden()
+    page.locator(".hz-prof details.more > summary", has_text=re.compile(r"^Ver los otros \d+$")).first.click()
+    expect(huaico).to_be_visible()
+    go(page, base, "zona?area=20")
+    row, more = page.locator(".zn-season tbody tr", has_text="Huayco o alud"), page.locator("[data-season]")
+    expect(more).to_have_text("Ver sus meses", timeout=20000)
+    expect(row).to_be_hidden()
+    expect(page.locator(".zn-season-mas")).to_contain_text("Huayco o alud")
+    more.click()
+    expect(row).to_be_visible()
+    expect(more).to_have_attribute("aria-expanded", "true")
+    more.click()
+    expect(row).to_be_hidden()
+    page.emulate_media(media="print")
+    expect(row).to_be_visible()
+    page.emulate_media(media="screen")
+
+
+def _con_avisos_del_10_de_noviembre(site, page) -> dict:
+    """Sirve las novedades del sitio con los avisos del 10-11-2026, a esa hora. Devuelve el aviso que toca más lugares."""
+    from datetime import timezone
+
+    group = json.loads((BOL_FIX / "feed-alertas-2026-11-10.json").read_text(encoding="utf-8"))["groups"][0]
+    feed = json.loads((site[1] / "data" / "feed.json").read_text(encoding="utf-8"))
+    feed["groups"] = [group, *(g for g in feed["groups"] if g["id"] != "alertas")]
+    body = json.dumps(feed, ensure_ascii=False)
+    page.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
+    page.clock.install(time=datetime(2026, 11, 10, 15, 32, 50, tzinfo=timezone.utc))
+    return max(group["items"], key=lambda i: len((i.get("geo") or {}).get("places") or []))
+
+
+def test_an_alert_shows_the_chosen_department_and_how_many_more(site, page):
+    """Un aviso de 24 departamentos mostraba los tres primeros por orden alfabético: con el filtro en Tumbes, ocho de
+    dieciocho avisos no decían Tumbes en ninguna etiqueta."""
+    page.set_viewport_size({"width": 390, "height": 900})
+    wide = _con_avisos_del_10_de_noviembre(site, page)
+    go(page, site[0], "noticias?tab=oficial&dep=24")
+    cards = page.locator("#fg-alertas-list .feed-item")
+    expect(cards.first).to_be_visible(timeout=20000)
+    assert cards.count() >= 10
+    # A la vista: en una etiqueta suelta, no dentro de «y N más».
+    assert cards.filter(has=page.locator(".feed-tags > .tag", has_text="Tumbes")).count() == cards.count()
+    card = cards.filter(has_text=wide["title"]).first
+    card.locator(".tag-more summary").first.click()
+    shown = card.locator(".feed-tags").inner_text()
+    places = {p["name"] for p in wide["geo"]["places"]}
+    assert len(places) > 15 and {p for p in places if p in shown} == places
+    assert _overflow(page) <= 1
+    assert not page.errors, page.errors
+
+
+def test_a_story_with_many_notes_says_how_many_it_lists_and_where_the_rest_are(site, page):
+    """De una noticia con 17 notas se abrían 8 enlaces bajo «Ver las 17 notas»."""
+    doc = json.loads((site[1] / "data/news/clusters.json").read_text(encoding="utf-8"))
+    link = {"id": "x", "url": "https://medio.example/nota", "outlet": "Medio de ejemplo", "published": None, "kind": None, "archive": None}
+    base = {**doc["clusters"][0], "region": "peru", "summary": "", "hazards": [], "outlets": ["Medio de ejemplo"], "departments": [], "places": []}
+    doc["clusters"] = [{**base, "id": f"c{n}", "title": f"Noticia de {n} notas", "count": n, "links": [{**link, "title": f"Nota {i}"} for i in range(min(n, 8))]} for n in (17, 8, 1)]
+    page.route("**/data/news/clusters.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(doc, ensure_ascii=False)))
+    go(page, site[0], "noticias?tab=peru")
+    tarjeta = lambda n: page.locator(".feed-item", has_text=f"Noticia de {n} notas")  # noqa: E731
+    tarjeta(17).get_by_text("Ver 8 de las 17 notas").click(timeout=20000)
+    expect(tarjeta(17).get_by_role("link", name=re.compile(r"^Nota \d$"))).to_have_count(8)
+    expect(tarjeta(17)).to_contain_text("Las otras 9 están en el histórico de noticias (CSV).")
+    expect(tarjeta(17).get_by_role("link", name="histórico de noticias (CSV)")).to_have_attribute("href", re.compile(r"news/items\.csv$"))
+    tarjeta(8).get_by_text("Ver las 8 notas").click()
+    expect(tarjeta(8)).not_to_contain_text("histórico de noticias")
+    expect(tarjeta(1).locator("details")).to_have_count(0)
+
+
+def test_memoria_lists_that_do_not_fit_say_how_many_there_are(site, page):
+    base, _ = site
+    ranking = page.locator("section", has=page.locator("#hz-rank-h"))
+    go(page, base, "memoria?vista=resumen&nivel=distrito")
+    expect(ranking).to_contain_text(re.compile(r"Los 40 primeros de 1\s?\d{3} con los filtros elegidos"), timeout=20000)
+    expect(ranking.locator("tbody tr")).to_have_count(40)
+    grandes = page.locator("section", has=page.locator("#hz-great-h"))
+    resto = grandes.locator("details.more")
+    expect(resto.locator("summary")).to_have_text(re.compile(r"^Ver los otros \d[\d\s]* lugares \(son \d[\d\s]* en total\)$"))
+    otros, total = (int(re.sub(r"\s", "", n)) for n in re.findall(r"\d[\d\s]*\d", resto.locator("summary").inner_text()))
+    assert resto.locator("tbody tr").count() == otros and grandes.locator("tbody tr").count() == total
+    go(page, base, "memoria?vista=puntos&nivel=distrito")
+    for que in ("Ríos, quebradas y lagunas", "Centros poblados"):
+        expect(page.locator(".hz-prof")).to_contain_text(re.compile(rf"{que} más nombrados \(10 de \d[\d\s]*\)"), timeout=20000)
+    expect(page.locator(".hz-prof [data-foco]")).to_have_count(20)
+    expect(page.locator(".hz-prof")).to_contain_text("Los que no están en estas listas se ven en el mapa al elegir su departamento.")
+
+
 def test_memoria_says_which_seasons_have_no_records(site, page):
     """El distrito 120207 tiene un registro de DesInventar del 16 de enero de 1970, que es de la temporada 1969: «sin registros
     1970-2015» era falso. Sin filtro, lo que falta se dice de las fuentes y no del filtro."""
@@ -1627,6 +1721,38 @@ def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant, si
         ctx.close()
 
 
+def test_the_printed_sheet_says_which_departments_did_not_fit(site, browser, bol):
+    """Con 19 departamentos en rojo caben diez. La pantalla lo decía junto a un botón; en papel se ocultaba todo y la hoja
+    se leía como si los rojos fueran diez."""
+    red = [s["name"] for s in bol["segments"] if s["rank"] == 3]
+    assert len(red) == 19
+    ctx, pg = _bol_page(browser, site, bol)
+    try:
+        note = pg.locator("#bol-sheet .bol-tie")
+        expect(note).to_contain_text("Hay 19 departamentos en rojo: aquí van 10")
+        assert red[-1] not in note.inner_text()  # en pantalla está el botón
+        pg.emulate_media(media="print")
+        paper = note.inner_text()
+        assert note.is_visible() and "Ver los" not in paper
+        assert [n for n in red if n in paper] == red[10:]
+    finally:
+        ctx.close()
+
+
+def test_the_printed_impact_sheet_says_when_a_period_has_no_alerts(site, browser, bol):
+    """El plazo salía con su título y nada debajo: no se sabía si no hay avisos o si falló la impresión."""
+    doc = json.loads(json.dumps(bol))
+    doc["timeline"][-1]["deps"] = []
+    ctx, pg = _bol_page(browser, site, doc, variant="ficha")
+    try:
+        pg.emulate_media(media="print")
+        last = pg.locator(".fc-tl > li").last
+        assert last.inner_text().split() == [*bol["timeline"][-1]["label"].split(), "ninguno"]
+        assert len(re.findall(rb"/Type\s*/Page[^s]", pg.pdf(format="A4", print_background=True))) == 1
+    finally:
+        ctx.close()
+
+
 def test_boletin_impact_sheet_reads_in_thirty_seconds(site, browser, bol):
     ctx, pg = _bol_page(browser, site, bol, variant="ficha")
     expect(pg.locator(".fc-ladder li")).to_have_count(3)
@@ -1774,6 +1900,46 @@ def test_boletin_email_links_need_a_click(site, browser, bol, kind, done):
     expect(pg.locator("#bol-token-st")).to_contain_text(done)
     assert calls == [("POST", {"t": tok})]
     ctx.close()
+
+
+def test_boletin_preferences_say_when_a_change_is_not_saved(site, browser, bol):
+    """«Preferencias guardadas.» seguía a la vista después de marcar otro departamento, que no se había mandado."""
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    pg, sent = ctx.new_page(), []
+    pg.route("**/data/boletin.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(bol, ensure_ascii=False)))
+
+    def api(r):
+        if r.request.method == "GET":
+            return r.fulfill(status=200, content_type="application/json", body=json.dumps(
+                {"ok": True, "email": "a***@example.pe", "since": "2026-11-01", "frecuencia": "todo", "deps": []}))
+        sent.append(json.loads(r.request.post_data))
+        return r.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+
+    pg.route("**/api/boletin/preferencias*", api)
+    try:
+        pg.goto(f"{base}#/boletin?preferencias={'a' * 32 + 'B' * 43}")
+        state, piura, lima = pg.locator("#bol-token-st"), pg.locator("#bol-token-body [value='20']"), pg.locator("#bol-token-body [value='15']")
+        piura.check(timeout=15000)
+        expect(state).to_have_text("Hay cambios sin guardar.")
+        pg.locator("#bol-token-go").click()
+        expect(state).to_have_text("Preferencias guardadas.")
+        lima.check()
+        expect(state).to_have_text("Hay cambios sin guardar.")
+        lima.uncheck()
+        expect(state).to_have_text("")
+        assert [(x["frecuencia"], x["deps"]) for x in sent] == [("todo", ["20"])]
+        # Lo que se marca mientras se guarda no se mandó, y «Preferencias guardadas.» diría que sí.
+        lento = []
+        pg.route("**/api/boletin/preferencias*", lento.append)
+        lima.check()
+        with pg.expect_request("**/api/boletin/preferencias*"):
+            pg.locator("#bol-token-go").click()
+        piura.uncheck()
+        lento[0].fulfill(status=200, content_type="application/json", body='{"ok":true}')
+        expect(state).to_have_text("Se guardó lo anterior. Hay cambios sin guardar.")
+    finally:
+        ctx.close()
 
 
 def test_boletin_diagnostic_panel_shows_fingerprints_and_verdict(site, browser, bol):
@@ -2099,14 +2265,36 @@ def _alerts_and_last(root):
     return alerts, (max(dated) if dated else None)
 
 
+def _map_districts(a):
+    """Los distritos de los mapas por zonas de un aviso (``detail.zones``). La estación de un río trae ahí nombres de
+    lugares, que no son mapas (``plazos._days``)."""
+    days = [z for z in (a.get("detail") or {}).get("zones") or [] if isinstance(z, dict)]
+    return [c for z in days for codes in (z.get("levels") or {}).values() for c in codes]
+
+
+def _codes(a):
+    """Los códigos de lugar de un aviso: los de su texto y los distritos de sus mapas."""
+    return [p["code"] for p in (a.get("geo") or {}).get("places", []) if p.get("code")] + _map_districts(a)
+
+
 def _touches(a, code):
-    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él."""
-    return any(p.get("code") and (p["code"].startswith(code) or code.startswith(p["code"])) for p in (a.get("geo") or {}).get("places", []))
+    """La regla de Mi zona, escrita aquí aparte: un código del aviso es el lugar, lo contiene o está dentro de él. Mi zona
+    además deja fuera los días de un mapa que ya pasaron, así que puede contar menos avisos que esta, nunca más."""
+    return any(c.startswith(code) or code.startswith(c) for c in _codes(a))
+
+
+def test_a_warning_by_zones_touches_the_departments_of_its_maps():
+    """El texto nombra Cusco y el mapa también pinta un distrito de Puno: Mi zona lo lista en los dos. Esta cuenta lo
+    olvidaba y detuvo la publicación del 28 de diciembre de 2026."""
+    alert = {"geo": {"places": [{"code": "08"}]}, "detail": {"zones": [{"levels": {"3": ["210101"]}}]}}
+    assert [c for c in ("08", "21", "2101", "15") if _touches(alert, c)] == ["08", "21", "2101"]
+    river = {"geo": {"places": [{"code": "20"}]}, "detail": {"zones": ["Bajo Piura"]}}
+    assert _touches(river, "20") and not _touches(river, "21")
 
 
 def _busiest_department(alerts):
     """El departamento con más avisos de la publicación, por la regla escrita aparte en esta prueba."""
-    deps = {p["code"][:2] for a in alerts for p in (a.get("geo") or {}).get("places", []) if p.get("code")}
+    deps = {c[:2] for a in alerts for c in _codes(a)}
     return max(sorted(deps), key=lambda c: sum(_touches(a, c) for a in alerts))
 
 
@@ -2358,3 +2546,9 @@ def test_metodologia_lists_every_source_with_search_and_tab_filter(site, page):
     expect(shown).to_have_count(len(want))
     assert {shown.nth(k).get_attribute("data-fuente") for k in range(len(want))} == want
     expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_visible()
+    # El párrafo del Tablero abre la lista con sus fuentes, y dice que hay dos páginas que no piden cuenta.
+    page.locator("a[href='#/metodologia?fuentes=tablero']").click()
+    expect(page.locator("#src-v")).to_have_value("tablero", timeout=10000)
+    expect(page.locator("tr[data-fuente=mtc-vias]")).to_be_visible()
+    expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_hidden()
+    assert page.locator("main a[href^='tablero/#/publico/']").count() == 2 * page.locator("#admin-link").count()

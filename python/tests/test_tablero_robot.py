@@ -77,6 +77,22 @@ def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
     assert len(ingesta.pedidos) == veces
 
 
+@pytest.mark.parametrize("falla", ["externo", "publico"])
+def test_se_envian_el_documento_y_su_parte_publica_y_uno_no_frena_al_otro(falla, capsys):
+    doc = json.dumps({"schema": "tablero-externo/1", "demo": False, "generadoEn": HORA, "corte": HORA, "fuentes": [], "indicadores": []}).encode()
+    vistos = []
+
+    def tablero(pedido):
+        tipo = pedido.url.path.rsplit("/", 1)[1]
+        vistos.append((tipo, json.loads(pedido.content)["schema"]))
+        return httpx.Response(400, json={"error": "no"}) if tipo == falla else httpx.Response(201, json=BIEN)
+
+    with httpx.Client(transport=httpx.MockTransport(tablero)) as c:
+        assert ext_envio.envia_todo(doc, URL, TOKEN, c) == 1
+    assert vistos == [("externo", "tablero-externo/1"), ("publico", "tablero-publico/1")]
+    assert f"no guardó el documento {falla}: HTTP 400" in capsys.readouterr().out
+
+
 def test_el_token_no_viaja_sin_cifrar():
     with pytest.raises(ValueError, match="https"):
         destino("http://enso-peru.pages.dev/")
@@ -120,6 +136,23 @@ def test_varios_turnos_por_hora_fuera_del_minuto_cero_y_con_limite():
     assert "0" not in minutos.split(",") and len(minutos.split(",")) == 4 and hora == "*"
     assert f["jobs"]["externo"]["timeout-minutes"] <= 10
     assert f["concurrency"]["cancel-in-progress"] is False
+
+
+def _opciones(flujo: str, modulo: str) -> list[str]:
+    """Las opciones con que el flujo corre el módulo, que debe aparecer una sola vez."""
+    pasos = [p.get("run", "") for t in _flujo(flujo)["jobs"].values() for p in t["steps"]]
+    (orden,) = [r for r in pasos if f"-m {modulo} " in r]
+    return orden.split(f"-m {modulo} ")[1].split("|")[0].split()
+
+
+@pytest.mark.parametrize("flujo, modulo, modo", [
+    ("tablero.yml", "enso.tablero.externo", ["--modo", "real"]),  # escrito, por si cambia el valor por omisión
+    ("tablero-prospectiva.yml", "enso.tablero.prospectiva", [])])
+def test_lo_de_afuera_se_envia_como_dato_real_aunque_lo_interno_sea_de_ejemplo(flujo, modulo, modo):
+    opciones = _opciones(flujo, modulo)
+    assert "demo" not in " ".join(opciones)
+    assert [o for o in opciones if o in ("--modo", "real")] == modo
+    assert "TABLERO_MODO" not in (ROOT / ".github/workflows" / flujo).read_text(encoding="utf-8")
 
 
 def test_el_turno_que_sobra_no_lee_y_uno_que_falla_no_frena_el_envio():

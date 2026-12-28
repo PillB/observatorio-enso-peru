@@ -44,7 +44,7 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    publicos = {"tormentas": datos["tormentas"]}
+    publicos = {"tormentas": datos["tormentas"], "publico": datos["estado"]["externo"]}
     respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
@@ -97,6 +97,8 @@ class Camara:
         with self.pagina(vista, pantalla) as p:
             if pantalla.get("maqueta_html"):
                 p.evaluate("(x) => { document.body.innerHTML = x; }", pantalla["maqueta_html"])
+            for plegada in p.locator(".tb-hoja:not([hidden]) [data-pliega][aria-expanded='false']").all():
+                plegada.click()  # el mapa enseña también lo que empieza plegado, como «No cuadra»
             if pantalla.get("abre"):
                 p.locator(pantalla["abre"]).first.click()
                 p.wait_for_selector("dialog[open]")
@@ -109,9 +111,9 @@ class Camara:
     def copia(self, pantalla: dict) -> dict:
         por_vista = {v: self.una(v, pantalla) for v in VISTAS}
         una, otra = por_vista.values()
-        if una["html"] != otra["html"]:
-            raise SystemExit(f"{pantalla['id']}: el HTML cambia con el ancho; hacen falta dos copias y el mapa guarda una.")
-        return {"html": una["html"], "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
+        # Casi todas cambian solo de estilo con el ancho. «Cómo amaneció» también cambia de orden: ahí va una copia por ancho.
+        propia = {} if una["html"] == otra["html"] else {"telefono": otra["html"]}
+        return {"html": una["html"], **propia, "ventana": una["ventana"], "alto": {v: c["alto"] for v, c in por_vista.items()}, "puestos": una["puestos"]}
 
     def temas(self) -> dict:
         """Los temas de «Detalle» y las vistas públicas, como los declara el código: el mapa no lleva una lista aparte."""

@@ -284,6 +284,9 @@ it('la línea de un aviso dice hasta cuándo o desde cuándo rige, y no solo el 
   assert.match(con('2026-12-17T05:00:00Z', '2026-12-21T04:59:00Z'), /vigente hasta dom 20 dic 23:59 · emitido el 18 de diciembre de 2026</);
   assert.match(con('2026-12-20T05:00:00Z', '2026-12-21T04:59:00Z'), /desde dom 20 dic 00:00 · emitido el 18 de diciembre de 2026</);
   assert.match(String(alertList([avisoDe(1, 3)], '20', DIA18)), /<span class="muted small">18 de diciembre de 2026</);
+  // El de un río no trae vigencia, sino por qué sigue en curso; lo que viene de fuera sale como texto.
+  const rio = String(alertList([{ ...avisoDe(1, 3), note: 'El INDECI le dio vigencia hasta el 19-12 a las 06:00 h. <b>' }], '20', DIA18));
+  assert.match(rio, /18 de diciembre de 2026\. El INDECI le dio vigencia hasta el 19-12 a las 06:00 h\. &lt;b&gt;</);
 });
 
 it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que sube mañana y el que no se pudo leer', async () => {
@@ -310,7 +313,7 @@ it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', as
   const guardado = new Map();
   globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
   rememberPlace('20', 'Piura');
-  const linea = (items) => String(placeCard({ groups: [{ id: 'alertas', items }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const linea = (items, sources = [], hace = 1) => String(placeCard({ generatedAt: new Date(DIA18 - hace * 36e5).toISOString(), groups: [{ id: 'alertas', items, sources }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const sube = { ...avisoDe(2, 3), detail: { zones: [
     { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
     { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
@@ -319,6 +322,11 @@ it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', as
     assert.match(linea([sube]), /Nivel más alto hoy: Amarillo aquí \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
     assert.match(linea([{ ...sube, detail: { zones: sube.detail.zones.slice(1) } }]), /Nivel más alto en los próximos días: Rojo \(SENAMHI\)\./);
     assert.match(linea([avisoDe(1, 3)]), /Nivel más alto hoy: Rojo \(SENAMHI\)\. *Incluye/);
+    // «Ninguna fuente oficial tiene un aviso» con la lista de ríos sin leer: el rojo que había sale a las 24 horas.
+    const rios = { id: 'senamhi-hidrologicos', name: 'SENAMHI · avisos hidrológicos (IDESEP)', ok: false };
+    assert.match(linea([], [rios, { id: 'indeci', name: 'INDECI', ok: true }]), /Ninguna fuente oficial .*Puede faltar alguno: 1 de 2 fuentes de avisos no respondió \(SENAMHI · avisos hidrológicos\)\./);
+    assert.match(linea([], [], 30), /Puede faltar alguno: la última lectura es del/);
+    assert.doesNotMatch(linea([], [{ ...rios, ok: true }]), /Puede faltar/);
   } finally { forgetPlace(); delete globalThis.localStorage; }
 });
 
@@ -382,7 +390,10 @@ it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y preg
   assert.deepEqual(matchPlace(L, 'Piura · Piura, Piura'), { code: '200101' }); // la etiqueta exacta manda
   assert.deepEqual(matchPlace(L, 'ancash'), { code: '02' });
   assert.deepEqual(matchPlace(L, 'castilla').choices.map(([, c]) => c), ['0404', '200104']);
-  assert.equal(matchPlace(L, 'santa rosa').choices.length, 8); // hay más de ocho distritos con ese nombre
+  // Los diez distritos «Santa Rosa» del INEI, de Amazonas a San Martín: con un tope de ocho, quien vive en el de Pallasca
+  // (021510) no se encontraba entre las opciones.
+  assert.deepEqual(matchPlace(L, 'santa rosa').choices.map(([, c]) => c).sort(),
+    ['010610', '021510', '030710', '050507', '060812', '140114', '150139', '210504', '210808', '220304']);
   assert.ok(matchPlace(L, 'santa rosa').choices.every(([l]) => l.startsWith('Santa Rosa · ')));
   assert.deepEqual(matchPlace(L, 'catacaos'), { code: '200105' });
   assert.deepEqual(matchPlace(L, 'cataca'), { code: '200105' }); // un solo nombre empieza así
@@ -390,6 +401,14 @@ it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y preg
   assert.deepEqual(matchPlace(L, 'zzzz'), {});
   assert.match(String(pickMessage('castilla', matchPlace(L, 'castilla').choices)), /href="#\/zona\?area=200104">Castilla · Piura, Piura<\/a>/);
   assert.match(String(pickMessage('zzzz', [])), /No encontramos «zzzz»/);
+  // Lo que no se ofrece se cuenta. «San Juan» se llaman 4 lugares; «San Juan de Lurigancho» y otros empiezan igual.
+  const dice = (t) => { const m = matchPlace(L, t); return String(pickMessage(t, m.choices, m.faltan)).replace(/<[^>]+>/g, ''); };
+  const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const empiezan = (t) => [...L.keys()].filter((l) => llano(l).startsWith(t)).length;
+  assert.equal(matchPlace(L, 'san juan').choices.length, 4);
+  assert.match(dice('san juan'), new RegExp(`Hay ${empiezan('san juan') - 4} más que empiezan así: escriba más del nombre`));
+  assert.match(dice('san '), new RegExp(`Hay ${empiezan('san') - 8} más que empiezan así`));
+  assert.doesNotMatch(dice('castilla'), /más que/);
   assert.equal(String(pickMessage('  ', [])), '');
 });
 
@@ -468,6 +487,21 @@ it('Mi zona nombra los peligros con tildes', async () => {
   assert.match(out, />Inundación fluvial</);
   assert.match(out, />Desborde de río</);
   assert.doesNotMatch(out, /Inundacion|de rio/);
+});
+
+// En Piura «Huayco/Alud» (86 registros) es el noveno peligro: la tabla mostraba ocho y callaba los otros doce.
+it('la tabla de meses nombra todos los peligros, también los que no caben a la vista', async () => {
+  const { seasonTable } = await import('../../../public/assets/js/zona.js');
+  const fila = (t, n) => ({ t, n, m: [n, ...new Array(11).fill(0)] });
+  const filas = [...Array.from({ length: 8 }, (_, i) => fila(`Peligro ${i + 1}`, 900 - i)), fila('Huayco/Alud', 86), ...Array.from({ length: 11 }, (_, i) => fila(`Raro ${i + 1}`, 20 - i))];
+  const out = String(seasonTable(filas));
+  assert.equal(out.match(/<tr><th scope="row">/g).length, 20);
+  const aLaVista = out.replace(/<tbody id="zn-season-resto".*?<\/tbody>/s, '').replace(/<[^>]+>/g, ' ');
+  const nombrados = aLaVista.match(/Otros 12 peligros con menos registros: (.*?)\./)[1];
+  assert.deepEqual(nombrados.split(/, | y /), ['Huayco o alud', ...Array.from({ length: 11 }, (_, i) => `Raro ${i + 1}`)]);
+  assert.match(aLaVista, /Ver sus meses/);
+  // Con nueve no sobra más que uno: van todos y no hay nada que abrir.
+  assert.doesNotMatch(String(seasonTable(filas.slice(0, 9))), /Otros|zn-season-resto|Ver sus/);
 });
 
 // Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).

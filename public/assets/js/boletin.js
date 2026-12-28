@@ -18,6 +18,7 @@
 
 import { html, raw, safeUrl, $, $$, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { corta, joinEs } from './lib/lista.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
 
@@ -47,12 +48,10 @@ export const when = (iso) => {
   const t = iso ? Date.parse(iso) : NaN;
   return Number.isFinite(t) ? fmtWhen.format(new Date(t)).replace(/\.,? /g, ' ').replace(',', '') : '';
 };
-export const joinEs = (l, limit = 0) => {
-  const x = l.filter(Boolean);
-  if (limit && x.length > limit) return `${x.slice(0, limit).join(', ')} y otros`;
-  // «e» ante el sonido i: «Arequipa e Ica», «lluvias e inundaciones».
-  const y = /^(i|í|hi(?!e))/i.test(x.at(-1) || '') ? 'e' : 'y';
-  return x.length > 1 ? `${x.slice(0, -1).join(', ')} ${y} ${x[x.length - 1]}` : x[0] || '';
+/** Los tres primeros peligros; si hay más, cuántos: «lluvias · huaicos · oleaje · y 3 más». */
+const peligros = (s) => {
+  const { van, faltan } = corta(s.hazards, 3);
+  return [...van, ...(faltan ? [`y ${faltan} más`] : [])].join(' · ');
 };
 
 /**
@@ -89,7 +88,7 @@ export const segExpired = (s, now = Date.now()) => s.rank >= 0 && s.now && Boole
 
 /** Avisos de la edición que ya vencieron a la hora ``now`` (la edición es una foto del corte). */
 export function expiredSince(doc, now = Date.now()) {
-  return (doc.events || []).filter((e) => e.phase !== 'cancelado' && e.until && Date.parse(e.until) < now);
+  return (doc.events || []).filter((e) => !['cancelado', 'reemplazado'].includes(e.phase) && e.until && Date.parse(e.until) < now);
 }
 
 /** La edición se ve vieja: más de 36 h desde el corte (la actualización es diaria), o un corte que no se entiende. */
@@ -203,7 +202,7 @@ const evChip = (s, e) => {
   return html`<span class="lvl lvl-s lvl-${l.rank ? `r${l.rank}` : 'un'}">${l.label}</span>`;
 };
 
-function segRow(s, events, now) {
+export function segRow(s, events, now) {
   const evs = s.events.map((k) => events[k]).filter(Boolean);
   const sc = s.scenario;
   const pct = sc.districts ? Math.round((100 * sc.muyAlto) / sc.districts) : 0;
@@ -211,7 +210,7 @@ function segRow(s, events, now) {
   return html`<tr data-dep="${s.code}" class="bol-row${segExpired(s, now) ? ' gone' : ''}">
     <td class="num">${s.position}</td>
     <th scope="row"><button type="button" class="linkish bol-name" data-pick="${s.code}">${s.name}</button><div>${chip(s, true)}</div></th>
-    <td data-label="Qué podría pasar">${s.hazards.slice(0, 3).join(' · ') || '—'}${s.places.length ? html`<div class="muted small">${joinEs(s.places.slice(0, 4))}</div>` : ''}</td>
+    <td data-label="Qué podría pasar">${peligros(s) || '—'}${s.places.length ? html`<div class="muted small">${joinEs(s.places, 4)}</div>` : ''}</td>
     <td data-label="Cuándo">${segWhen(s, now)}</td>
     <td data-label="Fuente">${evs.length ? html`<details class="bol-evs"><summary>${joinEs(inst) || '—'} <span class="muted small">(${evs.length} ${evs.length === 1 ? 'aviso' : 'avisos'})</span></summary>
       <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
@@ -239,7 +238,8 @@ function tableHead(doc, st) {
 }
 
 /** Aviso de empate: con 19 en rojo, los diez primeros no son «los diez en rojo»; se dice cuántos quedan fuera.
- * Los que ya vencieron no cuentan: su nota va arriba y el filtro de un nivel no los muestra. */
+ * Los que ya vencieron no cuentan: su nota va arriba y el filtro de un nivel no los muestra. En papel no hay botón que los
+ * muestre, así que se nombran. */
 export function tieNote(doc, st) {
   if (st.all || st.level !== null) return '';
   const rated = doc.segments.filter((s) => s.rank >= 0 && !s.ended);
@@ -247,8 +247,10 @@ export function tieNote(doc, st) {
   const cut = rated[TOP - 1].rank;
   const same = rated.filter((s) => s.rank === cut).length;
   const shown = rated.slice(0, TOP).filter((s) => s.rank === cut).length;
-  if (same <= shown) return html`<p class="small muted">Y ${rated.length - TOP} departamentos más con avisos.</p>`;
-  return html`<p class="small bol-tie">${raw(ICON.info)} Hay ${same} departamentos ${LEVEL_WORD[cut]}: aquí van ${shown}, por el orden de abajo. <button type="button" class="linkish" data-level-go="${cut}">Ver los ${same}</button></p>`;
+  const fuera = (list) => html`<span class="solo-papel">${joinEs(list.map((s) => s.name))}.</span>`;
+  if (same <= shown) return html`<p class="small muted">Y ${rated.length - TOP} departamentos más con avisos<span class="no-print">.</span><span class="solo-papel">: </span>${fuera(rated.slice(TOP))}</p>`;
+  const otros = rated.slice(TOP).filter((s) => s.rank === cut);
+  return html`<p class="small bol-tie">${raw(ICON.info)} <span>Hay ${same} departamentos ${LEVEL_WORD[cut]}: aquí van ${shown}<span class="no-print">, por el orden de abajo</span>.<span class="solo-papel"> ${otros.length === 1 ? 'Falta' : 'Faltan'} </span>${fuera(otros)}</span> <button type="button" class="linkish" data-level-go="${cut}">Ver los ${same}</button></p>`;
 }
 
 function table(doc, st, now) {
@@ -265,8 +267,8 @@ function table(doc, st, now) {
 function changesBlock(doc) {
   const ch = (doc.changes || []).filter((c) => c.rule !== 'inicial');
   if (!ch.length) return '';
-  const same = doc.editionAt && doc.editionAt !== doc.cutoff;
-  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${ch.slice(0, 6).map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 6 ? html`<p class="small">Y ${ch.length - 6} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+  const same = doc.editionAt && doc.editionAt !== doc.cutoff, { van, faltan } = corta(ch, 6);
+  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${faltan ? html`<p class="small">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
 function enfenLine(doc, now) {
@@ -352,7 +354,7 @@ function keyMessages(doc) {
 function timelineBlock(doc, sel) {
   const tl = doc.timeline || [];
   if (!tl.length) return '';
-  return html`<section class="fc-when" aria-labelledby="fc-when-h"><h3 id="fc-when-h">Cuándo</h3><ol class="fc-tl">${tl.map((w) => html`<li><div class="fc-tl-h"><strong>${w.label}</strong><span class="muted small">${w.deps.length || 'ninguno'}</span></div>
+  return html`<section class="fc-when" aria-labelledby="fc-when-h"><h3 id="fc-when-h">Cuándo</h3><ol class="fc-tl">${tl.map((w) => html`<li><div class="fc-tl-h"><strong>${w.label}</strong><span class="small ${w.deps.length ? 'muted' : 'fc-nada'}">${w.deps.length || 'ninguno'}</span></div>
       <div class="fc-chips">${w.deps.length ? w.deps.map((d) => html`<button type="button" class="fc-chip d-${LV[d.rank]}${sel === d.code ? ' sel' : ''}" data-pick="${d.code}" aria-pressed="${String(sel === d.code)}">${d.name}</button>`) : html`<span class="small muted">Todavía no hay avisos para este plazo.</span>`}</div></li>`)}</ol>
     <p class="small muted">El nivel más alto de cada departamento en cada plazo, según el inicio y el fin de los avisos oficiales allí. No es un pronóstico propio: los avisos salen con pocos días de anticipación, y un plazo sin avisos puede tenerlos mañana.</p></section>`;
 }
@@ -376,7 +378,7 @@ function depCards(doc, st, now) {
     const n = s.events.filter((k) => events[k]).length;
     return html`<li class="fc-card bc-${LV[s.rank]}-edge${segExpired(s, now) ? ' gone' : ''}${st.sel === s.code ? ' sel' : ''}" data-dep="${s.code}">
       <div class="fc-card-h"><span class="fc-pos">${s.position}</span><button type="button" class="linkish bol-name" data-pick="${s.code}" aria-pressed="${String(st.sel === s.code)}">${s.name}</button>${chip(s, true)}</div>
-      <p class="fc-what">${s.hazards.slice(0, 3).join(' · ') || 'Sin avisos de El Niño'}</p>
+      <p class="fc-what">${peligros(s) || 'Sin avisos de El Niño'}</p>
       <dl class="fc-facts small"><div><dt>Cuándo</dt><dd>${segWhen(s, now)}</dd></div>
         <div><dt>Fuente</dt><dd>${joinEs(s.institutionsAll || s.institutions) || '—'}${n ? ` (${n})` : ''}</dd></div>
         <div><dt>Riesgo CENEPRED</dt><dd>${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % muy alto"><span style="width:${pct}%"></span></span>${pct} % muy alto` : 'sin escenario'}</dd></div>
@@ -408,19 +410,30 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-function depDetail(doc, code, now) {
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json, que deja fuera los más viejos si no caben; la lista
+ * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
+function damageReports(s, reps) {
+  if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
+  const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
+  return html`<p class="small"><strong>Daños reportados en 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
+    ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
+    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+}
+
+export function depDetail(doc, code, now) {
   const s = doc.segments.find((x) => x.code === code);
   if (!s) return '';
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
-  const evs = s.events.map((k) => events[k]).filter(Boolean);
+  const evs = s.events.map((k) => events[k]).filter(Boolean), { van, faltan } = corta(evs, 5);
+  const avisos = (list) => html`<ul class="small">${list.map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>`;
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
     ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
-      : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places.slice(0, 5))}` : ''}</p>
-        <ul class="small">${evs.slice(0, 5).map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>
-        ${evs.length > 5 ? html`<p class="small muted">Y ${evs.length - 5} avisos más en la tabla.</p>` : ''}`}
-    ${reps.length ? html`<p class="small"><strong>Daños reportados en 72 h (INDECI):</strong></p><ul class="small">${reps.slice(0, 4).map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>` : html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`}
+      : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places)}` : ''}</p>
+        ${avisos(van)}${faltan ? html`<details class="small"><summary>Ver ${faltan} avisos más</summary>${avisos(evs.slice(van.length))}</details>` : ''}`}
+    ${damageReports(s, reps)}
     <p class="small muted">${sc.districts ? `CENEPRED: ${F.fmtNumber(sc.muyAlto)} de ${F.fmtNumber(sc.districts)} distritos en riesgo muy alto y ${F.fmtNumber(sc.alto)} en alto.` : 'Sin escenario del CENEPRED para este departamento.'} <a href="#/zona?area=${s.code}">Ver ${s.name} en Mi zona</a></p></div>`;
 }
 
@@ -516,13 +529,28 @@ function wireErase({ token, go, st, body }) {
   });
 }
 
+/** Las preferencias marcadas, como se mandan. */
+const chosenPrefs = (body) => ({
+  frecuencia: $('input[name="frecuencia"]:checked', body)?.value || 'todo',
+  deps: $$('input[name="deps"]:checked', body).map((i) => i.value),
+});
+
+/** Qué falta guardar. «Preferencias guardadas.» seguía a la vista después de marcar otro departamento: quien lo leía cerraba
+ * la página creyendo que ya estaba. Devuelve qué decir cuando el servidor aceptó lo que se mandó. */
+function watchPrefs({ st, body }) {
+  let kept = JSON.stringify(chosenPrefs(body));
+  const same = () => JSON.stringify(chosenPrefs(body)) === kept;
+  body.addEventListener('change', () => { st.textContent = same() ? '' : 'Hay cambios sin guardar.'; });
+  return (sent) => { kept = JSON.stringify(sent); return same() ? 'Preferencias guardadas.' : 'Se guardó lo anterior. Hay cambios sin guardar.'; };
+}
+
 async function wireToken(kind, token, doc) {
   const go = $('#bol-token-go');
   const st = $('#bol-token-st');
   const body = $('#bol-token-body');
   if (!go) return;
   if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) { st.textContent = 'El enlace está incompleto. Cópielo entero desde el correo.'; go.disabled = true; return; }
-  let prefs = null;
+  let prefs = null, saved = null;
   if (kind === 'preferencias') {
     go.disabled = true;
     prefs = await api(`preferencias?t=${encodeURIComponent(token)}`);
@@ -534,20 +562,17 @@ async function wireToken(kind, token, doc) {
       <p class="small"><button type="button" class="linkish" id="bol-token-del">Borrar mis datos y darme de baja</button></p>`);
     go.disabled = false;
     wireErase({ token, go, st, body });
+    saved = watchPrefs({ st, body });
   }
   go.addEventListener('click', async () => {
     go.disabled = true;
     st.textContent = 'Un momento…';
     const erase = $$('#bol-token-del', body);
     erase.forEach((b) => { b.disabled = true; });
-    const payload = { t: token };
-    if (kind === 'preferencias') {
-      payload.frecuencia = $('input[name="frecuencia"]:checked', body)?.value || 'todo';
-      payload.deps = $$('input[name="deps"]:checked', body).map((i) => i.value);
-    }
-    const r = await api(kind, payload);
+    const mine = kind === 'preferencias' ? chosenPrefs(body) : {};
+    const r = await api(kind, { t: token, ...mine });
     if (r.ok && kind !== 'preferencias') dropToken(kind);
-    st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
+    st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: saved?.(mine) })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
     erase.forEach((b) => { b.disabled = false; });
   });

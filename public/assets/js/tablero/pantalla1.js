@@ -2,48 +2,59 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
-import { PALABRA, cifra, delGrupo } from './modelo1.js';
+import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
+import { vistaCortes } from './cortes-vista.js';
+import { masDatos } from './masdatos.js';
+import { mirar } from './mirar.js';
+import { delGrupo, enumera } from './modelo1.js';
+import { DISPOSICION, FILAS_AFUERA, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
+import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
 import { vistaVias } from './vias-vista.js';
-import { vistaCortes } from './cortes-vista.js';
-import { mirar } from './mirar.js';
-import { colorPropio, esEvento, ordena } from './reciente.js';
-import { chip, chipResultado, enlace, hora } from './piezas.js';
 
 /** Cuántas líneas de «No cuadra» caben sin desplazarse; las demás se abren. */
 export const CABEN = 4;
 
 const une = (...partes) => partes.filter(Boolean).join(' · ');
 
-const filaAfuera = (f, ahora) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
-  ${chip(f.chip, f.palabra)}
-  <span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>
-  ${f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.cifra, f.cambio)}</span>` : ''}</span>
-  ${hora(f.hora, ahora)}</button></li>`;
+/** Con ancho de sobra, la fila trae lo que sin él pide abrir su detalle. */
+function mas(f, ahora) {
+  const { niveles, hechos, fuente } = masDatos(f, ahora);
+  // Quién y de cuándo, junto a su cifra y solo si no es lo de la fila.
+  const suya = (x) => (x.quien || x.hora ? html` <span class="tb-fuente">(${x.quien}${x.quien && x.hora ? ', ' : ''}${x.hora ? hora(x.hora, ahora, x.boletin) : ''})</span>` : '');
+  return html`<span class="${niveles.length || hechos.length ? 'tb-mas' : 'tb-mas tb-solo'}">${niveles.map((n) => html`<span>${chip(`r${n.rango}`, PALABRA[n.rango])} ${n.donde}${suya(n)}</span> `)}${hechos.map((h) => html`<span><span class="tb-que">${h.que}:</span> ${h.dice}${suya(h)}</span> `)}<span class="tb-fuente">${fuente}</span></span>`;
+}
 
-/** Cuántas filas se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
-export const FILAS_AFUERA = 9;
+const filaAfuera = (f, ahora, holgada) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
+  ${chip(f.chip, f.palabra)}
+  <span class="tb-fila-txt"><strong>${f.titulo}</strong> ${f.propio ? html`<small class="tb-propio">criterio del tablero</small> ` : ''}<span class="tb-linea">${deModelo(f.texto, f.modelo)}${f.falta ? `; sin dato: ${f.falta}` : ''}${f.tambien ? `; además: ${f.tambien}` : ''}</span>
+  ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>${holgada ? mas(f, ahora) : ''}
+  ${hora(f.hora, ahora, f.boletin)}</button></li>`;
+
 const GRUPOS = [['crisis', 'Crisis activa', 'ya ocurre'], ['riesgo', 'En riesgo', 'puede agravarse']];
 
-/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. */
-const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${f.estaba ? ` · ${f.texto}` : ''}</button></li>`;
+/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. Un color dice de quién es,
+ * y una lectura a medias, qué le falta: sin eso parecería un aviso oficial y completo. */
+const deQuienEs = (f) => (f.propio ? html` <small class="tb-propio">criterio del tablero</small>` : f.modelo ? ' (modelo)' : '');
+const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${deQuienEs(f)}${f.estaba ? ` · ${f.texto}` : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</button></li>`;
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 
 /** «Afuera» en tres partes: lo que ya ocurre, lo que puede agravarse y lo que viene de antes. En cada una, lo más grave
  * primero y, a igual gravedad, lo más reciente. */
-function partes(filas, viejos, ahora) {
-  let quedan = FILAS_AFUERA;
+function partes(filas, viejos, ahora, { holgada, temas, completas = FILAS_AFUERA }) {
+  let quedan = completas;
   const resto = [];
   const cuerpo = GRUPOS.map(([id, titulo, nota]) => {
-    const suyas = delGrupo(filas, id), caben = suyas.slice(0, quedan);
+    const suyas = delGrupo(filas, id, temas), caben = suyas.slice(0, quedan);
     quedan -= caben.length;
     resto.push(...suyas.slice(caben.length));
     return html`<h3 class="tb-grupo tb-g-${id}">${titulo} <span class="tb-nota">${nota}</span></h3>
       ${suyas.length ? '' : html`<p class="tb-nota">Nada en lo que se pudo leer.</p>`}
-      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}">${caben.map((f) => filaAfuera(f, ahora))}</ul>` : ''}`;
+      ${caben.length ? html`<ul class="tb-filas" data-grupo-afuera="${id}" data-filas="${caben.length}">${caben.map((f) => filaAfuera(f, ahora, holgada))}</ul>` : ''}`;
   });
-  resto.push(...delGrupo(filas, 'calma'));
+  resto.push(...delGrupo(filas, 'calma', temas));
   return html`${cuerpo}
     ${resto.length ? html`<h3 class="tb-grupo">Además <span class="tb-nota">lo que no entra arriba, sin novedad o sin dato</span></h3><ul class="tb-cortas">${resto.map(corta)}</ul>` : ''}
     ${viejos.length ? html`<p class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></p>` : ''}`;
@@ -59,27 +70,46 @@ const tarjeta = (x, k, ahora) => html`<li class="tb-tarjeta tb-t-${x.resultado}"
 
 function centro(c, ahora) {
   if (c.sinInterno) return html`<p class="tb-vacio">Sin datos internos no hay con qué comparar. Lo de afuera sigue siendo válido con su hora.</p>`;
-  const resto = c.lineas.length - CABEN;
-  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, CABEN).map((x, k) => tarjeta(x, k, ahora))}</ol>
+  const { caben = CABEN } = c, todas = c.lineas.length > caben ? c.lineas.flatMap((x) => x.incluye).length : 0;
+  return html`<ol class="tb-tarjetas">${c.lineas.slice(0, caben).map((x, k) => tarjeta(x, k, ahora))}</ol>
     ${c.lineas.length ? '' : html`<p class="tb-vacio">Nada se contradice en lo que se pudo comparar.</p>`}
-    <p class="tb-pie">${resto > 0 ? html`<button type="button" class="tb-link" data-todas>Ver ${resto} más</button> · ` : ''}${fmtNumber(c.cuadran)} ${c.cuadran === 1 ? 'comparación cuadra' : 'comparaciones cuadran'}${c.faltan ? `, ${fmtNumber(c.faltan)} sin dato para comparar` : ''}</p>`;
+    <p class="tb-pie">${todas ? html`<button type="button" class="tb-link" data-todas>Ver todo (${todas})</button> · ` : ''}${fmtNumber(c.cuadran)} ${c.cuadran === 1 ? 'comparación cuadra' : 'comparaciones cuadran'}${c.faltan ? `, ${fmtNumber(c.faltan)} sin dato para comparar` : ''}</p>`;
 }
 
 const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" data-bloque="${b.id}">
-  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', b.vencidos === 1 ? '1 vencido' : `${b.vencidos} vencidos`) : ''}${hora(b.hora, ahora)}</span>
+  <span class="tb-bloque-cab"><strong>${b.titulo}</strong>${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}${hora(b.hora, ahora)}</span>
   <span class="tb-bloque-num"><b>${b.grande}</b> <span>${b.texto}</span></span>
   ${b.ayer ? html`<span class="tb-linea tb-cifra">${b.ayer}</span>` : ''}
   ${b.extra ? html`<span class="tb-linea">${b.extra}</span>` : ''}</button></li>`;
 
-const ejemplo = (si) => (si ? html`<span class="tb-ejemplo">Datos de ejemplo</span>` : '');
+/** Lo que queda de «No cuadra» plegada: cuántos casos y de quién son. */
+function tiraCentro(c) {
+  if (c.sinInterno) return SIN_INTERNO;
+  const quienes = [...new Set(c.lineas.filter((x) => x.resultado === 'no_cuadra').map((x) => (x.incluye.length > 1 ? x.zona : x.titulo)))];
+  if (!c.noCuadran && !c.cuadran) return [['s/d', c.faltan ? `${fmtNumber(c.faltan)} sin dato para comparar` : 'nada que comparar', true]]; // «0 no cuadran» diría que todo cuadra
+  return [
+    [fmtNumber(c.noCuadran), c.noCuadran === 1 ? 'no cuadra' : 'no cuadran', c.noCuadran > 0], ...(quienes.length ? [[enumera(quienes, CABEN), 'por verificar']] : []),
+    [fmtNumber(c.faltan), 'sin dato para comparar'], [fmtNumber(c.cuadran), c.cuadran === 1 ? 'cuadra' : 'cuadran'],
+  ];
+}
+/** Y de «Adentro»: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
+const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));
 
-export function pantalla1({ filas, agravantes = [], contraste, bloques, proximo, demo }, ahora) {
-  return html`<div class="tb-p1">
-    <section class="tb-panel" aria-labelledby="t-afuera"><header><h2 id="t-afuera">Afuera</h2><span class="tb-nota">Lo que dicen las instituciones</span>${ejemplo(demo.externo)}</header>
-      ${partes(filas, agravantes, ahora)}</section>
-    <section class="tb-panel tb-centro" aria-labelledby="t-nocuadra"><header><h2 id="t-nocuadra">No cuadra</h2><span class="tb-nota">Lo que hay que verificar</span></header>${centro(contraste, ahora)}</section>
-    <section class="tb-panel" aria-labelledby="t-adentro"><header><h2 id="t-adentro">Adentro</h2><span class="tb-nota">Lo propio, por área</span>${ejemplo(demo.interno)}</header>
-      ${bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`}</section>
+const pie = (l) => (l.length ? html`<ul class="tb-filas tb-fuera">${l}</ul>` : '');
+
+export function pantalla1({ filas, otros, agravantes = [], contraste, bloques, proximo, demo, quitado: fuera = {}, disposicion = DISPOSICION }, ahora) {
+  const son = {
+    afuera: {
+      junto: html`<span class="tb-nota">Lo que dicen las instituciones</span>`, demo: { externo: demo.externo },
+      cuerpo: html`${partes(filas, agravantes, ahora, disposicion)}${pie([otros && html`<li class="tb-otros">${otros}</li>`, quitado(fuera.temas, 'temas')].filter(Boolean))}`,
+    },
+    nocuadra: { junto: html`<span class="tb-nota">Lo que hay que verificar</span>`, demo: { externo: demo.externo, interno: demo.interno }, cuerpo: centro(contraste, ahora), resumen: () => tiraCentro(contraste) },
+    adentro: {
+      junto: html`<span class="tb-nota">Lo propio, por área</span>`, demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]),
+      cuerpo: bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera.bloques, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`,
+    },
+  };
+  return html`<div class="tb-p1${disposicion.holgada ? ' tb-holgada' : ''}">${paneles(son, disposicion, 'amanecio')}
     <a class="tb-banda" href="#/viene"><strong>Lo próximo</strong><span>${proximo ? `${proximo.texto} (modelo)` : 'Sin proyección de lluvia vigente'}</span><span aria-hidden="true">Ver lo que viene →</span></a>
   </div>`;
 }
@@ -108,8 +138,8 @@ function conDepartamento({ nombre, nivel, codigo }) {
 function lugar(i, ahora) {
   const nivel = etiqueta(i);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
-  const texto = [nivelDicho, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${i.nombre}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora)}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${conDepartamento(i.ambito)}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${esEvento(i) ? html`<span class="visually-hidden">Desde </span>` : ''}${hora(i.datosHasta, ahora, deBoletin(i) && !esEvento(i) && i.familia !== 'medicinas')}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */
@@ -137,6 +167,8 @@ function plegado(resto) {
   const nota = (p) => (p === 'atrasados' && estaban ? ` (${fmtNumber(estaban)} ${estaban === 1 ? 'estaba' : 'estaban'} en rojo)` : '');
   return [...cuenta].map(([p, n]) => `${fmtNumber(n)} ${p}${nota(p)}`).join(', ');
 }
+
+const SEMANA = html`<p class="tb-nota">«SE 49» es la semana epidemiológica 49 del año, de domingo a sábado: así cuentan los casos el CDC y la OMS. «Corte» es hasta dónde llega la edición.</p>`;
 
 /** Dentro de un mismo día: el nivel más alto, el lugar más amplio, la cifra mayor. */
 const enElDia = (a, b) => peso(b) - peso(a) || finura(a) - finura(b) || (a.rango === null && b.rango === null ? (b.valor ?? 0) - (a.valor ?? 0) : 0) || a.ambito.nombre.localeCompare(b.ambito.nombre, 'es');
@@ -198,7 +230,7 @@ function comun(fila, ahora, debajo = false) {
 function lugares(fila, ahora) {
   const { antiguos } = fila, lista = ordena(fila.lista, enElDia), ausente = (i) => i.estado === 'sin_dato' && i.ambito.nivel === 'nacional';
   const faltan = lista.filter(ausente), hay = lista.filter((i) => !ausente(i)), resto = hay.slice(PRIMERAS);
-  return html`${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id]}.</p>` : ''}
+  return html`${lista.some((i) => /\bSE \d/.test(i.nombre)) ? SEMANA : ''}${lista.some(colorPropio) ? html`<p class="tb-nota">Color puesto por acuerdo del equipo, no por un nivel oficial. En rojo, ${ACUERDO[fila.id] || ACUERDO[temaDe(lista.find(colorPropio))]}.</p>` : ''}
     ${lista.length ? tablaLugares([...hay.slice(0, PRIMERAS), ...faltan], ahora) : html`<p>Sin dato nuevo.</p>`}
     ${resto.length ? html`<details class="tb-resto"><summary>Ver ${resto.length === 1 ? 'un lugar más' : `los otros ${fmtNumber(resto.length)} lugares`}: ${plegado(resto)}</summary>${tablaLugares(resto, ahora)}</details>` : ''}
     ${antiguos.length ? html`<h3>Agravantes: información anterior</h3>${tablaLugares(ordena(antiguos, enElDia), ahora)}` : ''}`;

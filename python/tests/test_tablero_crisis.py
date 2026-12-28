@@ -40,6 +40,24 @@ def test_las_emergencias_abiertas_son_las_que_ninguna_norma_termino():
     assert una["Perú"]["nombre"].startswith("Suministro de combustibles en emergencia") and una["Perú"]["datosHasta"] == "2026-11-13T05:00:00Z"
 
 
+@pytest.mark.parametrize("producto, nombre", [("Diésel B5", "diésel"), ("gasohol regular", "gasohol"), ("gasolinas", "gasolina"),
+                                              ("combustibles líquidos, incluido el diésel", "combustibles")])
+def test_una_declaratoria_de_un_solo_combustible_se_muestra(producto, nombre):
+    ahora = desde_iso("2026-12-25T00:00:00Z")
+    (una,) = ext_minem.abiertas([_norma(18, f"Declarar en emergencia el suministro de {producto} en Loreto")], ahora)
+    (fila,) = ext_minem._filas(una, ahora, None)
+    assert fila["nombre"].startswith(f"Suministro de {nombre} en emergencia") and fila["ambito"]["nombre"] == "Loreto"
+
+
+@pytest.mark.parametrize("donde, lugar, avisa", [
+    ("en Iquitos", "Loreto", False), ("de la Concesión Norte", "Perú", True), ("a nivel nacional", "Perú", False), ("en Piura", "Piura", False)])
+def test_una_emergencia_de_lugar_desconocido_no_se_da_por_nacional(donde, lugar, avisa):
+    normas, ahora = [_norma(18, f"Declarar en emergencia el suministro de gas natural {donde}")], desde_iso("2026-12-20T00:00:00Z")
+    (fila,) = ext_minem._filas(ext_minem.abiertas(normas, ahora)[0], ahora, None)
+    assert fila["ambito"]["nombre"] == lugar and ("(lugar no precisado)" in fila["nombre"]) is avisa
+    assert bool(ext_minem.avisos(normas, ahora)) is avisa
+
+
 DECLARA = "Declarar en emergencia el suministro de GLP en Piura"
 TERMINA = "Disponer la terminación de la declaratoria de emergencia del suministro de GLP en Piura"
 
@@ -155,9 +173,23 @@ def test_la_regla_de_medicinas_acierta_en_lo_etiquetado_a_mano():
     assert len(buenas) == sum(e["falta"] for e in ETIQUETAS)
 
 
+@pytest.mark.parametrize("titulo", [
+    "Pacientes sin atención por falta de medicamentos en hospital de Loreto",
+    "Hospital sin insumos por problemas de abastecimiento de medicamentos",
+    "Hospital no presenta atención completa por falta de medicamentos",
+    "Hospital de Puno sin medicamentos ante problemas de abastecimiento de medicamentos",
+])
+def test_negar_la_atencion_no_es_negar_el_faltante(titulo):
+    assert ext_contraloria.falta_medicina(titulo, "")
+
+
 @pytest.mark.parametrize("frase, falta", [
     ("verificó el adecuado abastecimiento de medicamentos", False),
     ("destacó el abastecimiento oportuno de medicinas", False),
+    ("verificó que atiende sin problemas de abastecimiento de medicamentos", False),
+    ("no encontró deficiencias en el abastecimiento de medicamentos", False),
+    ("no halló desabastecimiento de medicamentos", False),
+    ("no encontró deficiencias en el abastecimiento de vacunas, pero sí falta de medicamentos", True),
     ("halló problemas de abastecimiento de medicamentos", True),
     ("advirtió que no se garantiza el abastecimiento de medicamentos", True),
     ("alertó del limitado abastecimiento de medicinas", True),

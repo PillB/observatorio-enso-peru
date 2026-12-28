@@ -6,7 +6,8 @@ Uso:
 
 ``--estado`` es la memoria entre corridas (cortes de la mañana, último número de aviso, lecturas de cada estación).
 ``--fixtures`` lee respuestas archivadas y no usa la red; sin ``--ahora``, la hora es la del corte.
-``--modo demo`` marca el documento con ``demo: true``: la ingesta solo acepta el modo en que está el tablero.
+``--modo demo`` marca el documento con ``demo: true``: sus datos son inventados. El robot lee fuentes de verdad y envía
+siempre ``--modo real``, aunque los datos internos del tablero sigan siendo de ejemplo.
 
 Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe igual y lo dice); 2, no pudo correr.
 """
@@ -16,14 +17,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_inei, ext_luz, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_salud,
-               ext_senamhi, ext_sitio, ext_sunass)
+from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_luz, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_protestas,
+               ext_salud, ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, desde_iso, hueco, iso, no_futura, pedir_de,
                        pedir_en_vivo)
 
@@ -34,21 +36,31 @@ PRESUPUESTO_S = 240
 PEDIDO_S = 90
 #: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
 TOPE_BYTES = 900_000
-#: En el orden en que se piden: el dengue al final, porque su aplicación puede gastar sola el tiempo de las demás.
+MAX_MOTIVO = 400
+#: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
+#: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
-    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES, *ext_manual.LECTORES]
+    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES,
+    *ext_defunciones.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 
 
+def _sin_cifras(nombre: str) -> str:
+    """El nombre sin lo que va desde un paréntesis con números: un hueco no repite las cifras de la lectura que ya no vale."""
+    return re.split(r" \([^)]*\d", nombre, maxsplit=1)[0]
+
+
 def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
     """Los indicadores que la fuente dio la última vez, ahora sin dato. Si nunca respondió, uno que lo diga."""
     conocidos = estado.get("catalogo", {}).get(fuente.id) or [[f"{fuente.id}:PE", fuente.dimension, fuente.producto,
                                                                "sin unidad", dict(PERU), None]]
-    return [hueco(id_, dim, nombre, unidad, fuente, donde, motivo, enlace)
+    # Solo las muertes llevan sus cifras en el nombre. En las demás, el paréntesis dice qué comunicado o qué umbral es.
+    corta = _sin_cifras if fuente.id == ext_defunciones.DEFUNCIONES.id else str
+    return [hueco(id_, dim, corta(nombre), unidad, fuente, donde, motivo, enlace)
             for id_, dim, nombre, unidad, donde, enlace in conocidos]
 
 
@@ -69,9 +81,15 @@ def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
 
 
+def _corto(texto: str) -> str:
+    """Un motivo puede traer algo que mandó la fuente. En una línea y con tope: uno de 40 mil letras, repetido en cada
+    indicador, pasaría del peso que acepta la ingesta y dejaría viejo el tablero entero."""
+    return " ".join(texto.split())[:MAX_MOTIVO]
+
+
 def _evento(fuente: Fuente, codigo: str, mensaje: str, severidad: str = "warning") -> dict:
     huella = hashlib.sha256(f"{fuente.id}|tablero|{codigo}".encode()).hexdigest()[:16]
-    return {"source": fuente.id, "stage": "tablero", "code": codigo, "severity": severidad, "message": mensaje,
+    return {"source": fuente.id, "stage": "tablero", "code": codigo, "severity": severidad, "message": _corto(mensaje),
             "fingerprint": huella}
 
 
@@ -102,6 +120,7 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
             if i["id"].split(":")[0] not in EVENTOS]
         ficha = _ficha(fuente, _estado_de(fuente, lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
         return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
+    motivo = _corto(motivo)
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
     dicho = f"{fuente.producto}: {motivo}" + (f" [{tecnico}]" if tecnico else "")
     return _ficha(fuente, "error", ctx.ahora, None, motivo), filas, [_evento(fuente, codigo, dicho)]

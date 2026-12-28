@@ -75,7 +75,7 @@ const fichaDe = (p) => html`<li><a class="ficha" href="${hrefDe(p.id)}">${p.nomb
 const grupo = (seccion) => html`<div data-nodo="detalle:${seccion}"><h3>${seccion}</h3><ul class="fichas">${pantallas.filter((p) => p.seccion === seccion).map(fichaDe)}</ul></div>`;
 const publicas = () => {
   const hay = pantallas.filter((p) => p.grupo === 'publico' && !p.maqueta);
-  return hay.length ? hay.map((p) => caja(p.id)) : html`<a class="caja por-hacer" href="${hrefDe('publico')}"><b>Datos públicos</b><small>Una vista aparte, sin cuenta. Todavía no hay ninguna.</small>${numero('publico')}</a>`;
+  return hay.length ? html`<ul class="fichas publicas">${hay.map(fichaDe)}</ul>` : html`<a class="caja por-hacer" href="${hrefDe('publico')}"><b>Datos públicos</b><small>Una vista aparte, sin cuenta. Todavía no hay ninguna.</small>${numero('publico')}</a>`;
 };
 
 function bandeja() {
@@ -142,7 +142,7 @@ const vistaVer = () => html`<main class="ver">${lista()}${elige()}${escena(porId
 const copiaDe = (p) => (p.propuesta ? capturas.propuesta : capturas.pantallas[p.id]);
 function paginaCopia(p) {
   const c = copiaDe(p), estilo = p.propuesta ? c.css : capturas.css;
-  return `<!doctype html><html lang="es" data-theme="${oscuro.matches ? 'dark' : 'light'}"><head><meta charset="utf-8"><style>${estilo}\n${fuente.copia}</style></head><body class="tb${c.ventana ? ' con-ventana' : ''}" inert>${c.html}</body></html>`;
+  return `<!doctype html><html lang="es" data-theme="${oscuro.matches ? 'dark' : 'light'}"><head><meta charset="utf-8"><style>${estilo}\n${fuente.copia}</style></head><body class="tb${c.ventana ? ' con-ventana' : ''}" inert>${(e.ancho === 'telefono' && c.telefono) || c.html}</body></html>`;
 }
 
 function altoDe(doc, base) {
