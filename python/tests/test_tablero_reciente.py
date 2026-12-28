@@ -279,8 +279,8 @@ def test_un_tramo_con_una_fecha_de_hace_anios_no_invalida_el_documento(dia, dice
 def test_un_tramo_con_una_fecha_futura_lo_dice():
     ctx = contexto(AHORA)
     ext_mtc.vias(ctx)
-    ctx.capas["mtc"][0]["cortados"][0]["dia"] = "2027-12-08"
-    uno = ext_mtc.uno_por_uno(ctx).indicadores[0]
+    next(h for h in ctx.capas["mtc"][0]["hechos"] if h["familia"] == "tramo")["dia"] = "2027-12-08"
+    uno = next(i for i in ext_mtc.uno_por_uno(ctx).indicadores if i["id"].startswith("tramo:"))
     assert uno["datosHasta"] <= AHORA and "desde el 08/12/2027)" in uno["nombre"]
 
 
