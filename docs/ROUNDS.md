@@ -21,9 +21,9 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 1. Un hecho inventado en la consola saldría entre avisos de verdad, sin marca. Fixed: `un hecho inventado no entra entre los avisos de verdad, y las agencias inventadas no los ordenan` (se cede T107).
 2. El titular diría «3 datos no cuadran» por agencias que no existen. Fixed: solo cuenta la regla que compara dos datos de afuera (R8). `una comparación entre dos datos de verdad cuenta en el titular y no lleva la marca; las de agencias inventadas, al revés`.
-3. «No cuadra» y «Lo que viene» mezclan los dos lados, y una marca en el panel haría dudar de lo de verdad. Fixed: la lleva cada tarjeta, columna o tema. `la pantalla 1 marca lo inventado y no lo de verdad`, `la pantalla 2 marca solo las columnas y las medidas inventadas, y la configuración inventada no resalta lluvia`.
+3. «No cuadra» y «Lo que viene» mezclan los dos lados, y una marca en el panel haría dudar de lo de verdad. Fixed: la lleva cada tarjeta, columna o tema, y en «Lo que viene» la nota del panel (una marca en la columna no cabía en 1366 × 768: `test_un_mal_dia_con_dos_lineas_propias_cabe_en_una_vista`). `la pantalla 1 marca lo inventado y no lo de verdad`, `la pantalla 2 marca solo la capacidad y las medidas inventadas, y la configuración inventada no resalta lluvia`.
 4. Entre la fusión y la publicación (cerca de una hora), el sitio viejo rechaza los documentos nuevos con 409. Gap: esas corridas fallan y la pantalla sigue con el último, con su hora; la vigilancia avisa recién a las 3 horas. Al publicarse hay que lanzar a mano `tablero.yml` y `tablero-prospectiva.yml`: la proyección solo sale cuatro veces al día.
-5. A igual pronóstico, las zonas de «Riesgo, capacidad y recuperación» se ordenan por una capacidad inventada. Gap: solo desempata, y las dos columnas dicen que son de ejemplo.
+5. A igual pronóstico, las zonas de «Riesgo, capacidad y recuperación» se ordenan por una capacidad inventada. Gap: solo desempata, y la nota dice que son de ejemplo.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 

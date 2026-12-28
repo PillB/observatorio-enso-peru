@@ -12,7 +12,7 @@ const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas 
 const { ms } = await import(new URL('tiempo.js', JS));
 const { sala } = await import(new URL('sala.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { detalleVerificacion, pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { detalleVerificacion, pantalla2, tablaZonas } = await import(new URL('pantalla2.js', JS));
 const { contrastar } = await import(new URL('contraste.js', JS));
 const { pantalla3 } = await import(new URL('pantalla3.js', JS));
 const { etiqueta } = await import(new URL('afuera.js', JS));
@@ -804,10 +804,11 @@ test('una comparación entre dos datos de verdad cuenta en el titular y no lleva
   assert.doesNotMatch(titular(afuera(sin, AHORA), contrastar(sin, AHORA)), /cuadra|compar/);
 });
 
-test('la pantalla 2 marca solo las columnas y las medidas inventadas, y la configuración inventada no resalta lluvia', () => {
+test('la pantalla 2 marca solo la capacidad y las medidas inventadas, y la configuración inventada no resalta lluvia', () => {
   const arma = (d) => String(pantalla2({ tabla: lluvia(d, AHORA), dias: [], zonas: zonas(d, AHORA), medidas: medidas(d.interno, AHORA), senales: senales(d, AHORA), avances: [], corrida: null, comprobado: false, demo: demoDe(d), hayInterno: true }, AHORA));
-  const marcas = (d) => arma(d).match(/Datos de ejemplo|Medidas de ejemplo|\(de ejemplo\)/g) || [];
-  assert.deepEqual(marcas(mixtos()), ['(de ejemplo)', '(de ejemplo)', 'Medidas de ejemplo']);
+  const marcas = (d) => arma(d).match(/Datos de ejemplo|Medidas de ejemplo|Capacidad y recuperación son datos de ejemplo/g) || [];
+  assert.deepEqual(marcas(mixtos()), ['Capacidad y recuperación son datos de ejemplo', 'Medidas de ejemplo']);
+  assert.equal((String(tablaZonas(zonas(mixtos(), AHORA), true)).match(/\(de ejemplo\)/g) || []).length, 2, 'en la ventana con todas las zonas, en su columna');
   const real = mixtos();
   real.interno.demo = false;
   assert.deepEqual(marcas(real), []);
