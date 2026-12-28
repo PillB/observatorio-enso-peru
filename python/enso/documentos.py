@@ -803,6 +803,20 @@ def _unconfirmed_hydro_title(it: dict, old: re.Match) -> str:
     return f"Aviso hidrológico difundido por el COEN (boletín N° {old.group(1)})"
 
 
+#: Un campo de la plantilla del COEN sin llenar: «Vigencia: [vigencia]», «AVISO N°[Nsenamhi]: [TsenamhiA]».
+_BLANK_RE = re.compile(r"\[\s*[A-Za-z]\w*\s*\]")
+_FILLED = ("what", "num", "when", "body", "source")
+
+
+def _without_blanks(doc: dict) -> dict:
+    """Un PDF con campos sin llenar (los de «Incremento del caudal…» de diciembre de 2026) no cambia el titular ni la vigencia
+    del RSS, que sí los trae: el aviso N° 1989 regía «del 27-12-2026 (04:00 h) al 27-12-2026 (10:00 h)» y el sitio decía
+    «vigencia: [vigencia]». El umbral, los lugares y el número del PDF sí valen."""
+    if not any(_BLANK_RE.search(str(doc.get(k) or "")) for k in _FILLED):
+        return doc
+    return {k: v for k, v in doc.items() if k not in _FILLED}
+
+
 def _apply_doc(item: dict, doc: Optional[dict]) -> dict:
     doc = doc or {}
     if doc.get("status") != "ok":
@@ -810,7 +824,7 @@ def _apply_doc(item: dict, doc: Optional[dict]) -> dict:
     _hydro_title(item, doc)
     if _identity_disagrees(item, doc):
         return {}
-    return doc
+    return _without_blanks(doc)
 
 
 def _summary_kind(title: str) -> str:

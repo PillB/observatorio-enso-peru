@@ -284,6 +284,9 @@ it('la línea de un aviso dice hasta cuándo o desde cuándo rige, y no solo el 
   assert.match(con('2026-12-17T05:00:00Z', '2026-12-21T04:59:00Z'), /vigente hasta dom 20 dic 23:59 · emitido el 18 de diciembre de 2026</);
   assert.match(con('2026-12-20T05:00:00Z', '2026-12-21T04:59:00Z'), /desde dom 20 dic 00:00 · emitido el 18 de diciembre de 2026</);
   assert.match(String(alertList([avisoDe(1, 3)], '20', DIA18)), /<span class="muted small">18 de diciembre de 2026</);
+  // El de un río no trae vigencia, sino por qué sigue en curso; lo que viene de fuera sale como texto.
+  const rio = String(alertList([{ ...avisoDe(1, 3), note: 'El INDECI le dio vigencia hasta el 19-12 a las 06:00 h. <b>' }], '20', DIA18));
+  assert.match(rio, /18 de diciembre de 2026\. El INDECI le dio vigencia hasta el 19-12 a las 06:00 h\. &lt;b&gt;</);
 });
 
 it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que sube mañana y el que no se pudo leer', async () => {
@@ -310,7 +313,7 @@ it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', as
   const guardado = new Map();
   globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
   rememberPlace('20', 'Piura');
-  const linea = (items) => String(placeCard({ groups: [{ id: 'alertas', items }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const linea = (items, sources = [], hace = 1) => String(placeCard({ generatedAt: new Date(DIA18 - hace * 36e5).toISOString(), groups: [{ id: 'alertas', items, sources }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const sube = { ...avisoDe(2, 3), detail: { zones: [
     { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
     { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
@@ -319,6 +322,11 @@ it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', as
     assert.match(linea([sube]), /Nivel más alto hoy: Amarillo aquí \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
     assert.match(linea([{ ...sube, detail: { zones: sube.detail.zones.slice(1) } }]), /Nivel más alto en los próximos días: Rojo \(SENAMHI\)\./);
     assert.match(linea([avisoDe(1, 3)]), /Nivel más alto hoy: Rojo \(SENAMHI\)\. *Incluye/);
+    // «Ninguna fuente oficial tiene un aviso» con la lista de ríos sin leer: el rojo que había sale a las 24 horas.
+    const rios = { id: 'senamhi-hidrologicos', name: 'SENAMHI · avisos hidrológicos (IDESEP)', ok: false };
+    assert.match(linea([], [rios, { id: 'indeci', name: 'INDECI', ok: true }]), /Ninguna fuente oficial .*Puede faltar alguno: 1 de 2 fuentes de avisos no respondió \(SENAMHI · avisos hidrológicos\)\./);
+    assert.match(linea([], [], 30), /Puede faltar alguno: la última lectura es del/);
+    assert.doesNotMatch(linea([], [{ ...rios, ok: true }]), /Puede faltar/);
   } finally { forgetPlace(); delete globalThis.localStorage; }
 });
 

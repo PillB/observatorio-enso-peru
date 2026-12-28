@@ -391,8 +391,8 @@ it('una copia vieja no es una lectura de ahora, y una fuente que nunca da nivele
   assert.match(texto(franjaHoy(con(de('2026-12-16T01:00:00Z'), de('2026-12-19T13:49:00Z'), { ok: true }), NOCHE)), /lo último de 2 fuentes .* es del martes 15, 20:00/);
   assert.match(texto(franjaHoy(con(de('no es una fecha')), NOCHE)), /^No sabemos/);
   assert.match(texto(franjaHoy(con(de('2026-12-10T00:00:00Z', 'firms-focos'), { ok: false, id: 'usgs-sismos' }, { ok: true }), NOCHE)), /^Este sitio no leyó/);
-  // Un aviso de quebradas o de lluvias vale 24 horas: en una copia de 24 horas y un minuto no puede haber uno vigente.
-  for (const id of ['senamhi-quebradas', 'senamhi-lluvias']) {
+  // Un aviso de quebradas, de lluvias o de ríos vale 24 horas: en una copia de 24 horas y un minuto no puede haber uno vigente.
+  for (const id of ['senamhi-quebradas', 'senamhi-lluvias', 'senamhi-hidrologicos']) {
     assert.match(texto(franjaHoy(con(de('2026-12-20T01:50:00Z', id)), NOCHE)), /^Este sitio no leyó/);
     assert.match(texto(franjaHoy(con(de('2026-12-20T01:49:00Z', id)), NOCHE)), /^No sabemos/);
   }
