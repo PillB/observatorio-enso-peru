@@ -507,9 +507,9 @@ def unconfirmed_deps(avisos: list[dict], known=None) -> dict[str, int]:
 
 
 def _unconfirmed_count(avisos: list[dict], segs: list[dict]) -> int:
-    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó."""
+    """En cuántos departamentos el aviso que no se pudo confirmar era más alto que lo que sí se leyó y no ha vencido."""
     lost = unconfirmed_deps(avisos)
-    return sum(1 for s in segs if lost.get(s["code"], -1) > s["rank"])
+    return sum(1 for s in segs if lost.get(s["code"], -1) > (-1 if s.get("ended") else s["rank"]))
 
 
 def unread_text(failed: list[str]) -> list[str]:
@@ -1580,7 +1580,8 @@ def _texts(doc: dict, rows: list[dict], evs: list[dict], reports: list[dict], t:
     """Los contadores, los plazos y las frases de un momento. En las frases no entran los departamentos cuyos avisos ya
     vencieron: lo que se dice en presente es lo que sigue."""
     live = [r for r in rows if not r.get("ended")]
-    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs)}
+    counts = {**doc["counts"], **level_counts(rows), **event_counts(evs),
+              "sinConfirmar": _unconfirmed_count(doc["unconfirmed"], rows)}
     summary, lines = summary_line(doc["enso"], live, counts), headline(doc["enso"], live, evs, reports, doc["scenario"], t, doc["sources"]["failed"])
     if not any(r["rank"] >= 0 for r in live) and counts["vencidos"]:
         # «Ninguna institución tiene hoy un aviso» sería falso: nadie lo ha mirado desde el corte.
