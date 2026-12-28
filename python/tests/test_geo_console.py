@@ -231,7 +231,7 @@ def test_enter_en_la_busqueda_agrega_el_lugar_y_no_envia(console, browser):
         page.get_by_role("tab", name=re.compile("^Todas")).click()
         salir = page.get_by_role("button", name="Salir").bounding_box()
         assert salir["x"] >= 0 and salir["x"] + salir["width"] <= 320, "a 320 px «Salir» queda cortado"
-        nota = page.locator(".gc-item").first
+        nota = page.locator(".gc-item", has=page.get_by_role("button", name="Corregir…")).first  # no un aviso oficial
         nota.get_by_role("button", name="Corregir…").click()
         busca = nota.locator(".find")
         busca.fill("Miraflores — distrito de Lima, Lima")
