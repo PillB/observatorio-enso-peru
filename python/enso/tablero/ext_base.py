@@ -42,6 +42,14 @@ class FuenteCaida(RuntimeError):
         self.tecnico = tecnico.encode("utf-8", "backslashreplace").decode()
 
 
+class ListaAtrasada(Exception):
+    """La fuente respondió, pero lo último que trae es viejo: sus hechos no se listan como de hoy, y no es una falla de lectura."""
+
+    def __init__(self, hasta: datetime, motivo: str):
+        super().__init__(motivo)
+        self.hasta = hasta
+
+
 class EscalaCambiada(FuenteCaida):
     """Un nivel que no está en su escala. No es una fila mala: la fuente cambió, y los demás niveles tampoco valen."""
 
@@ -238,6 +246,22 @@ def hueco(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, do
     return {"id": id_, "dimension": dimension, "nombre": nombre, "unidad": unidad, "fuente": fuente.id, "ambito": donde,
             "valor": None, "denominador": None, "nivel": None, "datosHasta": None, "estado": "sin_dato", "motivo": motivo,
             "anterior": None, "enlace": enlace}
+
+
+#: Un hecho suelto (un corte, un tramo cortado, una nota) lleva la hora en que empezó y puede seguir abierto semanas: su
+#: fuente tiene este plazo. Si la lectura del día falla, no se lista ninguno.
+HORAS_HECHO = 400 * 24
+#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes: queda en un año.
+UN_ANIO = timedelta(days=365)
+
+
+def de_esta_corrida(ctx: "Contexto", clave: str, que: str) -> tuple:
+    """Lo que el lector de los conteos dejó hace un momento para el que lista los hechos uno por uno."""
+    if clave not in ctx.capas:
+        raise FuenteCaida(f"no se pudo leer {que} en esta corrida")
+    if isinstance(ctx.capas[clave], ListaAtrasada):
+        raise ctx.capas[clave]
+    return ctx.capas[clave]
 
 
 @dataclass
