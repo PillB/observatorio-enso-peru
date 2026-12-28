@@ -72,12 +72,19 @@ def _midagri(hasta: datetime) -> datetime:
     return datetime.combine(dia, time(23, 59, 59), LIMA).astimezone(UTC)
 
 
+def _mtc(hasta: datetime) -> datetime:
+    """Después del reporte de la mañana (cuenta desde las 00:00) toca el de esa noche; después del de la noche (desde el
+    mediodía), el de la mañana siguiente a las 8."""
+    return hasta + timedelta(hours=20 if hasta.astimezone(LIMA).hour else 24)
+
+
 _QUEBRADAS = Ritmo(24, _tras(37), "Sale cada día hacia la 1 de la tarde")
 _CDC = Ritmo(7 * 24, _tras(19 * 24), "Sale hasta 12 días después de cerrar cada semana")
 RITMOS: dict[str, Ritmo] = {
     **dict.fromkeys(("senamhi-quebradas", "senamhi-expuestos-vias", "senamhi-expuestos-salud", "senamhi-expuestos-escuelas",
                      "senamhi-expuestos-ccpp"), _QUEBRADAS),
-    "mtc-vias": Ritmo(24, _tras(32), "Sale cada mañana, antes de las 8"),
+    "mtc-vias": Ritmo(12, _mtc, "Salen dos al día, antes de las 8 de la mañana y en la noche"),
+    "inei-precios": Ritmo(30 * 24, _tras(35 * 24), "Sale el primer día de cada mes"),
     "midagri-mercado": Ritmo(24, _midagri, "Sale de lunes a viernes, uno o dos días después"),
     **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias", "cdc-leptospirosis"), _CDC),
     "cdc-dengue": Ritmo(7 * 24, _tras(12 * 24), "Sale el miércoles o jueves después de cerrar cada semana"),

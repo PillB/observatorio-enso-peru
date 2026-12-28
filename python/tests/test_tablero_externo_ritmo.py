@@ -15,7 +15,10 @@ from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_is
 FIXTURES = Path(__file__).parent / "fixtures" / "tablero" / "externo"
 FUENTES = {f.id: f for f, _ in externo.LECTORES}
 CONTINUAS = {"senamhi-avisos", "senamhi-umbrales", "senamhi-rios", "senamhi-embalses", "senamhi-sonics-vias", "sunass-cortes",
-             "enfen", "titulares"}
+             "enfen", "titulares",
+             # Se consultan en cada corrida: un día sin hechos nuevos no es un atraso. Si dejan de llegar lo dice su plazo.
+             "minem-emergencias", "minem-emergencia", "contraloria-medicinas", "contraloria-faltantes", "defensoria-notas",
+             "defensoria-protestas", "sunass-detalle", "mtc-tramos"}
 
 
 def atraso(id_: str, hasta: str, ahora: str, avisos=()):
@@ -64,12 +67,19 @@ def test_en_semana_santa_vence_antes_de_que_toque_el_siguiente():
 
 def test_las_fuentes_del_28_de_diciembre():
     ahora = "2026-12-28T19:32:00Z"
-    casos = {"senamhi-quebradas": ("2026-12-27T05:00:00Z", "28/12 a las 13:00"), "mtc-vias": ("2026-12-27T05:00:00Z", "28/12 a las 08:00"),
+    casos = {"senamhi-quebradas": ("2026-12-27T05:00:00Z", "28/12 a las 13:00"), "mtc-vias": ("2026-12-27T05:00:00Z", "28/12 a las 00:00"),
              "cdc-diarreas": ("2026-12-06T04:59:59Z", "24/12")}
     for id_, (hasta, cuando) in casos.items():
         a = atraso(id_, hasta, ahora)
         assert a.causa == "institucion" and a.dice.endswith(f"debía estar el {cuando}"), a
         assert FUENTES[id_].institucion in a.dice
+
+
+def test_las_vias_tienen_dos_reportes_al_dia():
+    noche, manana = "2026-12-27T17:00:00Z", "2026-12-28T05:00:00Z"
+    assert atraso("mtc-vias", noche, "2026-12-28T13:00:00Z") is None and atraso("mtc-vias", manana, "2026-12-29T05:00:00Z") is None
+    assert atraso("mtc-vias", noche, "2026-12-28T19:00:00Z").dice.endswith("debía estar el 28/12 a las 08:00")
+    assert atraso("mtc-vias", manana, "2026-12-29T05:01:00Z").dice.endswith("debía estar el 29/12 a las 00:00")
 
 
 def test_nadie_esta_atrasado_antes_de_que_toque():
@@ -160,7 +170,7 @@ def test_la_corrida_guarda_desde_cuando_falla_cada_una(tmp_path):
     vacia = tmp_path / "vacia"
     vacia.mkdir()
     a = ["--fixtures", str(vacia), "--out", str(tmp_path / "d.json"), "--estado", str(tmp_path / "e.json"), "--reporte", str(tmp_path / "r.json")]
-    for hora, avisadas in (("12", 0), ("15", 21)):
+    for hora, avisadas in (("12", 0), ("15", sum(f.clase != "manual" for f in FUENTES.values()))):
         assert externo.main([*a, "--ahora", f"2026-12-28T{hora}:00:00Z"]) == 1
         assert len(json.loads((tmp_path / "r.json").read_text())["atrasos"]) == avisadas
 
