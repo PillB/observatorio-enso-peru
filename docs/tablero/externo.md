@@ -92,7 +92,7 @@ Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
 un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
-responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada», sin hechos y sin contarse como falla. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
+responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada», sin hechos y sin decir que falló. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
 Los cortes del último mes (al 25 de diciembre de 2026) fueron imprevistos en 7 de cada 10 casos: 969 de 1 374.
 
 El reporte mensual de conflictos sale con uno o dos meses de atraso, así que un conflicto nuevo no se ve en él. Las notas diarias
@@ -154,6 +154,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fuente-caida` | La fuente no respondió, bloqueó el pedido o cambió de formato | Leer el motivo; si dura un día, abrir la fuente a mano |
 | `tablero-lector-roto` | El lector falló con un error que nadie previó | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
+| `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |

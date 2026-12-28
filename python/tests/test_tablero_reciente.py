@@ -197,8 +197,8 @@ def _agua_tres_dias_despues():
 
 @pytest.mark.parametrize("prepara", [_mtc_del_martes, _agua_tres_dias_despues])
 def test_un_reporte_viejo_pero_leido_no_se_anota_como_caida(prepara):
-    """La lista de hechos queda atrasada, sin hechos y sin aviso de falla: la fuente sí respondió."""
+    """La lista de hechos queda atrasada, sin hechos y con su propio aviso, no el de una falla: la fuente sí respondió."""
     ctx, fuente, lector = prepara()
     ficha, filas, eventos = externo.lee_fuente(fuente, lector, ctx)
-    assert (ficha["estado"], filas, eventos) == ("atrasado", [], [])
+    assert (ficha["estado"], filas, [e["code"] for e in eventos]) == ("atrasado", [], ["tablero-lista-atrasada"])
     assert ficha["leidoEn"] and ficha["datosHasta"] and "no se pudo leer" not in ficha["detalle"]

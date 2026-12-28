@@ -90,7 +90,8 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     try:
         lectura = _sin_futuro(lector(ctx), ctx.ahora)
     except ListaAtrasada as exc:
-        return _ficha(fuente, "atrasado", ctx.ahora, Lectura([], exc.hasta), str(exc)), [], []
+        return _ficha(fuente, "atrasado", ctx.ahora, Lectura([], exc.hasta), str(exc)), [], [
+            _evento(fuente, "tablero-lista-atrasada", f"{fuente.producto}: {str(exc)}; no se listan sus hechos")]
     except FuenteCaida as exc:
         motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
