@@ -258,6 +258,27 @@ def _located(pdf: dict, territory) -> list[str]:
     return [code for code in (territory.resolve(*place) for place in pdf.get("ubicacion", [])) if code]
 
 
+def _title_places(t: dict, pdf: dict, territory) -> list[str]:
+    """Los lugares del título de un reporte; la provincia de cada distrito sale del cuadro de ubicación."""
+    provinces = {E.key(d): p for _, p, d in pdf.get("ubicacion", [])}
+    places = {"distrito": lambda n: (t["departamento"], provinces.get(E.key(n), t["provincia"]), n),
+              "provincia": lambda n: (t["departamento"], n, "")}.get(t["nivel"], lambda n: (n or t["departamento"],))
+    return list(dict.fromkeys(code for code in (territory.resolve(*places(n)) for n in t["lugares"]) if code))
+
+
+def _places(t: dict, pdf: dict, territory) -> list[str]:
+    """Los lugares de un reporte: los de su título, salvo que el cuadro de ubicación y la descripción coincidan en otro
+    distrito. El listado del portal trae títulos equivocados («DISTRITO DE CARAZ» en un incendio de Piscobamba), de otro
+    departamento («CHUQUIBAMBILLA – CUSCO») o con el nombre mal escrito («CAYALLUC»)."""
+    codes = _title_places(t, pdf, territory)
+    if t["nivel"] != "distrito" or len(t["lugares"]) > 1:
+        return codes
+    told = re.sub(r"[^a-z0-9]+", " ", E.key(pdf.get("descripcion") or ""))
+    said = [c for c in dict.fromkeys(_located(pdf, territory)) if len(c) == 6 and re.search(
+        rf"\bdistrito (?:y provincia )?(?:del? )?{re.sub('[^a-z0-9]+', ' ', E.key(territory.names(c)[2]))}\b", told)]
+    return codes if not said or set(codes) & set(said) else said
+
+
 def _unknown_district(level: str, code: str) -> bool:
     """Si el título nombra un distrito que el nomenclátor no tiene: el lugar queda en su provincia o su departamento."""
     return level == "distrito" and len(code) < 6
@@ -302,21 +323,11 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
         day, fecha_tipo = (pdf["fecha"], "evento") if pdf.get("fecha") else (rep["fecha"], "informe")
         if day < since or day > rep["fecha"][:4] + "-12-31":
             day, fecha_tipo = rep["fecha"], "informe"  # fecha de ocurrencia ilegible o de otro año
-        provinces = {E.key(d): p for _, p, d in pdf.get("ubicacion", [])}
         sid_base = f"{rep['tipo'][:1] or 'r'}{rep['numero']}-{rep['fecha'][:4]}"
         if sid_base in seen:  # dos emergencias con el mismo número de primer reporte (erratas del portal)
             sid_base += "-" + hashlib.sha1(e["url"].encode()).hexdigest()[:6]
         seen.add(sid_base)
-        codes = []
-        for name in t["lugares"]:
-            if t["nivel"] == "distrito":
-                code = territory.resolve(t["departamento"], provinces.get(E.key(name), t["provincia"]), name)
-            elif t["nivel"] == "provincia":
-                code = territory.resolve(t["departamento"], name, "")
-            else:
-                code = territory.resolve(name if name else t["departamento"])
-            if code and code not in codes:
-                codes.append(code)
+        codes = _places(t, pdf, territory)
         if not codes:
             skipped["sin lugar"] += 1
             continue

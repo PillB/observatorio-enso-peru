@@ -518,6 +518,25 @@ def test_a_report_that_names_an_unknown_district_does_not_join_another_of_its_pr
     assert enlace.link([cayna()], [coded]) == [] and enlace.link([cayna()], [whole]) == []
 
 
+@pytest.mark.parametrize("title, place, told, code", [
+    # El listado del portal nombra otro distrito, uno de otro departamento o ninguno que exista: el PDF dice el lugar.
+    ("CARAZ – ÁNCASH", "ÁNCASH     MARISCAL LUZURIAGA     PISCOBAMBA", "distrito de Piscobamba, provincia de Mariscal Luzuriaga", "021301"),
+    ("CHUQUIBAMBILLA – CUSCO", "APURÍMAC     GRAU     CHUQUIBAMBILLA", "distrito de Chuquibambilla, provincia de Grau", "030701"),
+    ("CAYALLUC – CAJAMARCA", "CAJAMARCA     CUTERVO     CALLAYUC", "distrito de Callayuc, provincia de Cutervo", "060602"),
+    ("RECUAY – ÁNCASH", "ÁNCASH     YUNGAY     YUNGAY", "sector Loma, distrito y provincia de Yungay", "022001"),
+    # Si solo el cuadro dice otro distrito, el equivocado es el cuadro: el relato repite el del título.
+    ("MACHUPICCHU – CUSCO", "CUSCO     URUBAMBA     CHINCHERO", "distrito de Machupicchu, provincia de Urubamba", "081304"),
+    # Un distrito que solo nombra el relato no es el del reporte.
+    ("PUNO – PUNO", "PUNO     PUNO     PUNO", "la vía que va del distrito de Acora al distrito de Puno", "210101")])
+def test_the_report_itself_corrects_the_place_of_its_title(T, cal, title, place, told, code):
+    text = (f"1. HECHOS:\n   Fecha y hora de la ocurrencia     Descripción\n   4/9/2025     Se registró un incendio forestal en el {told}.\n"
+            f"2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO\n   {place}\n\nDistribución: A los tres niveles\n")
+    entry = {"url": "https://portal.indeci.gob.pe/emergencias/1/", "texto": text, "titulo":
+             f"REPORTE COMPLEMENTARIO N.° 9251 – 5/9/2025 / COEN – INDECI / 13:40 HORAS (Reporte N.º 1) INCENDIO FORESTAL EN EL DISTRITO DE {title}"}
+    rows = list(C.coen({"entradas": [entry]}, T, cal))
+    assert [(r["Ubigeo"], r["_sin_distrito"]) for r in rows] == [(code, False)]
+
+
 def test_the_code_of_the_location_table_goes_before_any_other_in_the_text():
     # Reporte 6369 (Locroja): su código es el 235023; más adelante nombra otra emergencia, y sus daños iban a esa fila.
     table = ("2. UBICACIÓN:\n\n   DEPARTAMENTO     PROVINCIA     DISTRITO     COMUNIDAD     SINPAD\n"

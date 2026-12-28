@@ -79,6 +79,14 @@ def test_territory_resolves_codes_names_and_legacy(T):
     assert T.names("200105") == ("Piura", "Piura", "Catacaos")
 
 
+@pytest.mark.parametrize("place, code", [
+    # El COEN escribe «EN EL DISTRITO DE VENTANILLA – LIMA»: los 170 lesionados del reporte 8406 de 2025 quedaban en Lima.
+    (("LIMA", "", "VENTANILLA"), "070106"), (("LIMA", "CONSTITUCIONAL DEL CALLAO"), "0701"),
+    (("LIMA", "LIMA", "MIRAFLORES"), "150122"), (("LIMA",), "15"), (("SAN MARTÍN", "BELLAVISTA", "BELLAVISTA"), "220201")])
+def test_callao_written_as_lima_is_callao(T, place, code):
+    assert T.resolve(*place) == code
+
+
 def test_territory_disambiguates_by_province_and_spelling(T):
     # Un nombre repetido en el departamento se decide por la provincia.
     assert T.resolve("PUNO", "MELGAR", "SANTA ROSA") == "210808"
@@ -87,9 +95,6 @@ def test_territory_disambiguates_by_province_and_spelling(T):
     assert T.resolve("LIMA PROVINCIA", "CANTA", "CANTA") == "150401"
     assert T.resolve("LIMA METROPOLITANA", "LIMA METROPOLITANA", "LURIGANCHO-CHOSICA") == "150118"
     assert T.resolve("APURÍMAC", "CHINCHEROS", "ANCO_HUALLO") == "030602"
-    # El COEN escribe «EN EL DISTRITO DE VENTANILLA – LIMA»: los 170 lesionados del reporte 8406 de 2025 quedaban en Lima.
-    assert T.resolve("LIMA", "", "VENTANILLA") == "070106" and T.resolve("LIMA", "CONSTITUCIONAL DEL CALLAO") == "0701"
-    assert T.resolve("LIMA", "LIMA", "MIRAFLORES") == "150122" and T.resolve("LIMA") == "15"
     assert T.resolve("HUÁNUCO", "HUÁNUCO", "QUISQUI (KICHKI)") == "100106"
     assert T.resolve("CAJAMARCA", "CONTUMAZÁ", "SANTA CRUZ DE TOLED") == "060506"
     # Grafías oficiales del INDECI y de los reportes que difieren del nomenclátor (auditoría de octubre de 2026).
