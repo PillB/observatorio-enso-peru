@@ -9,7 +9,7 @@
 | R4 | Dos revisores intentaron volver a poner la revisión sin que se notara: 20 hallazgos, abajo y en el PR | Las pruebas que se nombran |
 | R5 | `scrape_ladder.browser_step`, `reach._robots_challenge` y `n8n/lib/robots.js` todavía se detenían en casos del Estado; tres descargas no guardaban la pausa | `test_el_navegador_de_la_escalera_tampoco_se_detiene`, `test_las_descargas_del_estado_no_se_detienen_por_robots` |
 | R6 | 1641 pruebas de Python y 49 de n8n. Se deshizo la regla de 110 formas: cada una que vuelve a detener un pedido al Estado hace fallar una prueba. Ninguna función creció en complejidad | La lista, en el PR |
-| R7 | T180. Quien agregue un programa que use `robots.txt` tiene que anotarlo a mano. Una lista fija de servidores que no nombre `robots.txt` en el código solo se nota si la fuente está en el registro | `test_el_recolector_pide_una_fuente_del_estado_que_no_estaba_en_el_registro` |
+| R7 | T210. Quien agregue un programa que use `robots.txt` tiene que anotarlo a mano. Una lista fija de servidores que no nombre `robots.txt` en el código solo se nota si la fuente está en el registro | `test_el_recolector_pide_una_fuente_del_estado_que_no_estaba_en_el_registro` |
 | Aparte | La prueba del recolector en Windows se colgó 15 minutos en `main` y el kit con las muertes (PR 257) no se publicó: el git de Windows pasa cada PDF por `pdftotext` al mostrar un cambio. Se le pide que no convierta nada. En Linux, con esa misma configuración, la prueba convertía un PDF y ahora ninguno | `test_the_branch_never_gets_the_name_of_the_computer` |
 | R8 | La regla queda en `AGENT.md`, sección 8. Volver atrás: revertir el commit | `test_agent_md.py` |
 
@@ -26,4 +26,4 @@
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T180 | 2026-12-28 | Una prueba lleva la lista de todo el código que trata con `robots.txt`, función por función y con cuántas veces | Quien agregue o quite una mención, aunque respete la regla, tiene que corregir la lista a mano | La regla ya se perdió una vez por una revisión nueva que nadie notó | Si la lista se corrige más de dos veces en un mes sin que hubiera un error |
+| T210 | 2026-12-28 | Una prueba lleva la lista de todo el código que trata con `robots.txt`, función por función y con cuántas veces | Quien agregue o quite una mención, aunque respete la regla, tiene que corregir la lista a mano | La regla ya se perdió una vez por una revisión nueva que nadie notó | Si la lista se corrige más de dos veces en un mes sin que hubiera un error |
