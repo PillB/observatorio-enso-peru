@@ -6,13 +6,15 @@ Las respuestas son las reales del 24 de diciembre de 2026; los valores esperados
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from enso.tablero import ext_mtc, ext_protestas, ext_sunass
 from enso.tablero.ext_base import FuenteCaida
 from tests.test_tablero_externo import FIXTURES, contexto
-from tests.test_tablero_externo_servicios import AGUA, AHORA
+from tests.test_tablero_externo_servicios import AGUA, AHORA, LIBRO, PAGINA, _libro
 
 NOTAS = json.loads((FIXTURES / "defensoria-notas.json").read_text(encoding="utf-8"))
 
@@ -247,6 +249,19 @@ def test_una_via_que_cambia_de_estado_lleva_el_dia_en_que_cambio():
     assert (pasa(cerrada, cerrada), pasa(abierta, {"id_": "V-2"})) == ("2026-12-24", "2026-12-24")
 
 
+def test_dos_tramos_con_el_mismo_codigo_o_uno_raro_no_invalidan_el_documento():
+    """El 25 de diciembre el libro del MTC repitió un código. El contrato pide códigos únicos y solo con ciertos caracteres."""
+    cerradas = [h["id"] for h in ext_mtc.lee_libro(LIBRO)[1] if h["familia"] == "tramo"]
+    libro = _libro(lambda _, t: t.replace(cerradas[1], cerradas[0]).replace(cerradas[2], "VIALES 7/A ñ"))
+    ctx = _ctx({"mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": libro})
+    ext_mtc.vias(ctx)
+    ids = [t["id"] for t in ext_mtc.uno_por_uno(ctx).indicadores]
+    contrato = json.loads((Path(__file__).parents[2] / "docs/tablero/contrato/externo.schema.json").read_text(encoding="utf-8"))
+    patron = contrato["properties"]["indicadores"]["items"]["properties"]["id"]["pattern"]
+    assert len(ids) == len(set(ids)) and all(re.fullmatch(patron, k) for k in ids)
+    assert {f"tramo:{cerradas[0]}", f"tramo:{cerradas[0]}-2", "tramo:VIALES-7-A"} <= set(ids)
+
+
 # --- Protestas -----------------------------------------------------------------------------------------------------------
 
 #: Los 476 títulos del 20 de setiembre al 25 de diciembre de 2026 se leyeron a mano: estos son los que nombran una protesta,
@@ -263,7 +278,11 @@ ETIQUETADOS = [
     (False, "Defensoría del Pueblo realiza mesa de trabajo con el Ministerio Público sobre investigaciones en agravio de las víctimas en "
             "protestas sociales de los años 2022 y 2023"),
     (False, "Defensoría del Pueblo lidera articulación interinstitucional para prevenir conflictos sociales en Cajamarca"),
-    (False, "Defensoría del Pueblo: en octubre se registraron 192 conflictos sociales a nivel nacional")]
+    (False, "Defensoría del Pueblo: en octubre se registraron 192 conflictos sociales a nivel nacional"),
+    (False, "Defensoría del Pueblo: se registraron más de 40 protestas en noviembre"),
+    (True, "Defensoría del Pueblo supervisa bloqueo de carretera registrado en Puno"),
+    (True, "Defensoría del Pueblo interviene ante protestas registradas en Juliaca"),
+    (True, "Defensoría del Pueblo atiende a víctimas de enfrentamiento en Pataz")]
 
 
 @pytest.mark.parametrize("es, titulo", ETIQUETADOS)

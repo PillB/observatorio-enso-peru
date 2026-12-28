@@ -261,6 +261,11 @@ test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
 });
 
+test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
+  const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
+});
+
 test('las notas y nombres con código adentro salen escapados', () => {
   const X = '<img src=x onerror=alert(1)>', d = copia();
   for (const s of d.interno.registros) if (s.tipo === 'sede') s.nombre = X;

@@ -1,6 +1,6 @@
 // Piezas de HTML que comparten las dos pantallas. Todo texto que viene de un documento pasa por ``html`` (lib/dom.js).
 import { html, safeUrl } from '../lib/dom.js';
-import { cuando } from './tiempo.js';
+import { cuandoFue } from './tiempo.js';
 
 /** La etiqueta de estado: color o trama, y siempre su palabra. ``tipo``: r0 a r3, conteo, atrasado, sin_dato o vencido. */
 export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${palabra}</span>`;
@@ -8,7 +8,7 @@ export const chip = (tipo, palabra) => html`<span class="tb-chip tb-${tipo}">${p
 /** El color solo dice el nivel de una institución. «No cuadra» no es un nivel: va en tinta, no en naranja. */
 export const chipResultado = (r) => (r === 'no_cuadra' ? chip('nocuadra', 'No cuadra') : chip('sin_dato', 'Falta dato'));
 
-export const hora = (iso, ahora) => (iso ? html`<time class="tb-hora" datetime="${iso}">${cuando(iso, ahora)}</time>` : html`<span class="tb-hora">—</span>`);
+export const hora = (iso, ahora) => (iso ? html`<time class="tb-hora" datetime="${iso}">${cuandoFue(iso, ahora)}</time>` : html`<span class="tb-hora">—</span>`);
 
 export const enlace = (url, texto) => (url ? html`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${texto}<span class="visually-hidden"> (se abre en otra pestaña)</span></a>` : '');
 

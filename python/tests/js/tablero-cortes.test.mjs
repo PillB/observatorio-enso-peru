@@ -158,3 +158,11 @@ test('los límites se piden una vez; si no llegan se dice y se vuelven a pedir',
   await g.para(curso);
   assert.deepEqual([g.datos.falla, pedidos.length], [false, 4]);
 });
+
+test('un corte anotado dos veces cuenta sus conexiones una vez; otro de la misma calle, aparte', () => {
+  const ilo = distrito('180303', 'Pacocha (Ilo, Moquegua)'), uno = (id, calle, valor = 500) => corte(id, ilo, valor, 'amarillo', { calle });
+  const suma = (...l) => cortesDeAgua(agua(cuenta('PE', l.length), ...l).lista, AHORA).conexiones;
+  assert.equal(suma(uno('1', 'CIUDAD NUEVA MZ.H'), uno('2', 'CIUDAD NUEVA MZ. H')), 500);
+  assert.equal(suma(uno('1', 'CIUDAD NUEVA MZ.H'), uno('2', 'CIUDAD NUEVA MZ. H', 120)), 620);
+  assert.equal(suma(uno('1', ''), uno('2', '')), 1000, 'sin dirección no se sabe si es el mismo');
+});

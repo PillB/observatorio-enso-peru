@@ -2,7 +2,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
-import { colorPropio, esAntiguo, esCorte, esRojoPropio, eventosDe, temaDe } from './reciente.js';
+import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
 
@@ -164,6 +164,7 @@ const cuandoCorto = (i) => diaLima(ms(i.datosHasta)).split('-').slice(1).reverse
 function medicinas(lista, sueltos) {
   const cuenta = lista.find((i) => i.familia === 'medicinas' && vivo(i)), notas = eventosDe(sueltos, 'medicina-falta');
   if (!cuenta) return null;
+  if (!notas.length && cuenta.valor) return { chip: 'conteo', palabra: 'Conteo', texto: `La Contraloría informó faltantes en ${cuenta.valor === 1 ? 'una nota' : `${fmtNumber(cuenta.valor)} notas`} en 30 días; no llegó el detalle`, hora: cuenta.datosHasta };
   if (!notas.length) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Contraloría no informó faltantes en 30 días; visita unos pocos establecimientos', hora: cuenta.datosHasta, calma: true };
   return { chip: 'conteo', palabra: 'Faltantes', texto: `En ${enumera([...new Set(notas.map((i) => i.ambito.nombre))], 3)}, según ${notas.length === 1 ? 'una nota' : `${notas.length} notas`} de la Contraloría`, hora: notas[0].datosHasta };
 }
@@ -172,6 +173,7 @@ function medicinas(lista, sueltos) {
 function combustible(lista, sueltos) {
   const cuenta = lista.find((i) => i.familia === 'combustible' && vivo(i));
   if (!cuenta || eventosDe(sueltos, 'emergencia-suministro').length) return null;
+  if (cuenta.valor > 0 && sueltos.some((i) => i.familia === 'emergencia-suministro')) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'emergencia de suministro abierta' : 'emergencias de suministro abiertas'} del MINEM; no llegó el detalle`, hora: cuenta.datosHasta };
   const siguen = cuenta.valor > 0 ? `; ${cuenta.valor === 1 ? 'sigue abierta una anterior' : `siguen abiertas ${fmtNumber(cuenta.valor)} anteriores`}` : '';
   return { chip: 'conteo', palabra: 'Conteo', texto: `El MINEM no declaró emergencias de suministro nuevas${siguen}`, hora: cuenta.datosHasta, calma: true };
 }
@@ -293,18 +295,21 @@ function rojoPropio(id, lista) {
   return { chip: 'r3', palabra: PALABRA[3], texto: donde.length ? `${frase} en ${enumera(donde)}` : frase, hora: pais.datosHasta, de: pais, propio: true };
 }
 
+/** Sin ninguna nota a la vista: que no hubo, o que se contaron y no llegó cuáles son. */
+const sinNotas = (n) => (n ? `La Defensoría publicó ${n === 1 ? 'una nota' : `${fmtNumber(n)} notas`} sobre protestas en 7 días; no llegó el detalle` : 'La Defensoría no informó protestas nuevas en 7 días');
+
 /** Problemas sociales: la última protesta informada o, si no hubo, que no hubo ninguna nota. */
 function protestas(lista) {
   const cuenta = lista.find((i) => i.familia === 'protestas' && vivo(i)), [ultima] = eventosDe(lista, 'protesta');
   if (!cuenta) return null;
-  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: 'La Defensoría no informó protestas nuevas en 7 días', hora: cuenta.datosHasta, calma: true };
+  if (!ultima) return { chip: 'conteo', palabra: 'Conteo', texto: sinNotas(cuenta.valor), hora: cuenta.datosHasta, calma: !cuenta.valor };
   return { chip: 'conteo', palabra: 'Nuevo', texto: `${recorta(ultima.nombre)}${cuenta.valor > 1 ? `; y ${fmtNumber(cuenta.valor - 1)} más en 7 días` : ''}`, hora: ultima.datosHasta, ocurre: true };
 }
 
 /** Solo queda información de antes: no se muestra como si fuera de hoy, se dice dónde está. */
 function soloAntiguo(lista, antiguos) {
   if (!antiguos.length || lista.some((i) => i.estado === 'atrasado')) return null;
-  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en «Lo que viene» como agravante', hora: masNuevo(antiguos) };
+  return { chip: 'atrasado', palabra: 'Antiguo', texto: 'Sin dato nuevo; lo anterior está en su detalle, como agravante', hora: masNuevo(antiguos) };
 }
 
 /** Un hecho sin nivel que el equipo registró a mano: así entra lo que solo cuenta la prensa, como un grifo sin gasolina. Los
@@ -446,6 +451,21 @@ export function alertasRojas(filas) {
   const resumen = filas.flatMap(resumenPropio);
   const sueltos = filas.flatMap((f) => eventosDe(f.lista.filter(esRojoPropio), 'corte-imprevisto', 'corte-programado', 'tramo').slice(0, EN_CINTA).map(suceso(f)));
   return [...avisos, ...resumen, ...sueltos];
+}
+
+/** ¿Lo último que se supo de un tema era un rojo, y dejó de llegar? */
+const rojoCallado = (ahora) => (f) => {
+  const callados = f.lista.filter((i) => i.estado === 'atrasado'), hechos = callados.filter(esEvento);
+  const cuenta = (i) => i.familia === PROPIO[f.id]?.[0] && i.valor > 0 && horasDesde(i.datosHasta, ahora) <= HORAS_MUDA;
+  return f.antes?.rango === 3 || (hechos.length ? hechos.some(esRojoPropio) : callados.some(cuenta));
+};
+
+/** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si no falta lo que estaba en rojo. */
+export function sinRojos(filas, externo, ahora) {
+  if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo);
+  if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
+  return { rotulo: 'Sin avisos ni eventos en rojo', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 
 // --- Adentro ------------------------------------------------------------------------------------------------------

@@ -106,7 +106,8 @@
 .tb-fila-txt { min-width: 0; line-height: 1.2; }
 .tb-fila-txt .tb-linea:not(.tb-cifra) { display: inline; }
 .tb-fila-txt strong::after { content: ' ·'; color: var(--fg-3); }
-.tb-grupo { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.2rem 0 0; line-height: 1.25; font-size: 0.92rem; }
+.tb-propio { font-weight: 500; color: var(--fg-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.25rem; white-space: nowrap; }
+.tb-main .tb-grupo { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.3rem 0 0.1rem; line-height: 1.25; font-size: 0.92rem; }
 /* El alto que sobra se reparte por fila, no por grupo. */
 .tb-filas[data-filas] { flex: 1 0 auto; }
 .tb-filas[data-filas] .tb-fila { padding-block: 0.12rem; }

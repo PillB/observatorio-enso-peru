@@ -30,8 +30,9 @@ MTC = Fuente("mtc-vias", "MTC, centro de emergencias", "Reporte diario de vías 
 TRAMOS = Fuente("mtc-tramos", MTC.institucion, "Vías nacionales cerradas o con paso restringido, una por una", PAGINA, MTC.licencia, "reporte",
                 HORAS_HECHO, "transporte")
 _ENLACE = re.compile(r"https://cdn\.www\.gob\.pe/uploads/document/file/\d+/[\w-]*?-(\d\d)-(\d\d)-(\d\d)-[\w-]*\.xlsx")
-#: Columnas de ``Transportes`` que se leen: (posición, cómo empieza su título).
-_COLUMNAS = ((0, "n°"), (3, "departamento"), (5, "estado"))
+#: Todas las columnas de ``Transportes`` que se leen: (posición, cómo empieza su título). Si el MTC mueve una, no se publica nada
+#: del libro: a su lado están las de nombres y teléfonos.
+_COLUMNAS = ((0, "n°"), (1, "ver mapa"), (2, "fecha"), (3, "departamento"), (4, "afectacion"), (5, "estado"), (7, "evento"))
 #: El 22 de diciembre el resumen decía 5 interrumpidas y la lista, 6: una fila de diferencia es un descuido del día.
 TOLERA = 1
 #: La tabla junta en una las filas repetidas de un tramo: entre el 24 y el 26 de diciembre se apartó del resumen en uno, a lo más.
@@ -370,13 +371,18 @@ def _se_lista(h: dict, reporte: date) -> bool:
     return h["familia"] != DEMORA or bool(h["dia"]) and (reporte - date.fromisoformat(h["dia"])).days <= DIAS_DEMORA
 
 
+def _para_id(codigo: str) -> str:
+    """El código del tramo, solo con lo que el contrato admite en un ``id``: uno raro haría rechazar el documento entero."""
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", codigo).strip("-") or "sin-codigo"
+
+
 def uno_por_uno(ctx: Contexto) -> Lectura:
     """Un mismo número puede traer dos filas (una cerrada y otra no, o dos sectores): la segunda lleva «-2»."""
     r, hasta = de_esta_corrida(ctx, "mtc", "el reporte de vías")
     veces: dict[str, int] = {}
     out, tarde = [], _atraso(ctx, hasta, date.fromisoformat(r["dia"]))
     for h in (h for h in r["hechos"] if _se_lista(h, date.fromisoformat(r["dia"]))):
-        id_ = f"{h['familia']}:{h['id']}"
+        id_ = f"{h['familia']}:{_para_id(h['id'])}"
         veces[id_] = n = veces.get(id_, 0) + 1
         out.append(_tramo(id_ if n == 1 else f"{id_}-{n}", h, r["url"], hasta, tarde))
     return Lectura(out, hasta, None, tarde or "La fecha es la del hecho o la del último cambio de estado")

@@ -1,6 +1,7 @@
 """El detalle de cada corte de agua: distrito, conexiones, horas y color, y los anunciados.
 
-La tabla es la real de la rama ``data-cortes-agua`` (cortes abiertos o por empezar el 24 de diciembre de 2026). El color y las
+La tabla es la real de la rama ``data-cortes-agua`` (cortes abiertos o por empezar el 24 de diciembre de 2026, y
+los tramos anteriores que se unen a ellos). El color y las
 horas de cada fila los calculó otro programa, el flujo que la escribe: aquí sirven de verdad independiente.
 """
 
@@ -50,7 +51,7 @@ def test_un_corte_que_todavia_no_esta_en_la_tabla_queda_con_su_departamento():
 @pytest.mark.parametrize("fin, color", [("2026-12-24T21:00:01Z", "rojo"), ("2026-12-24T21:00:00Z", None)])
 def test_sin_ficha_solo_se_sabe_si_pasa_de_8_horas(fin, color):
     """Desde las 13:00 UTC. Con 8 horas o menos falta la densidad: el color no se decide."""
-    nivel = detalle.agrega({"id": "corte-programado:1"}, {"inicio": "2026-12-24T13:00:00Z", "fin": fin}, None)["nivel"]
+    nivel = detalle.agrega({"id": "corte-programado:1"}, {"inicio": "2026-12-24T13:00:00Z", "fin": fin}, None, {})["nivel"]
     assert (nivel and nivel["original"]) == color
 
 
@@ -83,9 +84,45 @@ def _cambia(codigo: str, **campos) -> dict:
 
 
 def test_si_la_empresa_corre_la_hora_valen_las_del_registro():
-    """El 079440 dura 168 horas en el registro; una ficha vieja que diga 5 no lo deja en verde."""
-    uno = _lee(_cambia("079440", horas_seguidas="5"))[0]["corte-imprevisto:079440"]
-    assert (uno["nivel"]["texto"], uno["nivel"]["original"]) == ("168 horas seguidas", "rojo")
+    """El 079440 dura 168 horas en el registro; una ficha vieja que diga 5 no lo acorta. Con su tramo anterior son 300."""
+    uno = _lee(_cambia("079440", horas_seguidas="5", retorno_previsto="2026-12-21 23:00"))[0]["corte-imprevisto:079440"]
+    assert (uno["nivel"]["texto"], uno["nivel"]["original"]) == ("300 horas seguidas", "rojo")
+
+
+def test_las_horas_seguidas_son_las_que_calculo_el_flujo_que_escribe_la_tabla():
+    """Sin registro y antes de todos los cortes, cada fila tiene que dar lo que dice su columna, que calculó otro programa."""
+    filas = detalle.tabla(CUERPO)
+    duran = detalle.seguidas(filas, {}, desde_iso("2026-11-01T00:00:00Z"))
+    dicen = {k: float(f["horas_seguidas"]) for k, f in filas.items() if f["horas_seguidas"]}
+    assert duran.keys() == dicen.keys() and [k for k in dicen if abs(duran[k] - dicen[k]) > 0.01] == []
+    assert any(float(f["horas_seguidas"]) > float(f["horas"]) for f in filas.values() if f["horas"]), "la tabla trae tramos unidos"
+
+
+def _pacocha(**registro):
+    """Los dos cortes de Pacocha (Ilo) del 28 de diciembre de 2026, tal como estaban en la tabla, con lo que da el registro."""
+    base = {"empresa": "EPS ILO", "ubigeo": "180303", "distrito": "Pacocha", "motivo": "Fuga en conexión", "conexiones": "500",
+            "inicio": "2026-12-28 05:00", "horario_dudoso": "no", "horas_seguidas": "175", "densidad": "14"}
+    filas = {"079661": {**base, "codigo": "079661", "direccion": "CIUDAD NUEVA MZ. H", "retorno_previsto": "2027-01-04 12:00"},
+             "079662": {**base, "codigo": "079662", "direccion": "CIUDAD NUEVA MZ.H", "retorno_previsto": "2026-12-28 12:00"}}
+    en_curso = {k: {"inicio": "2026-12-28T10:00:00Z", "fin": fin} for k, fin in registro.items()}
+    duran = detalle.seguidas(filas, {k.removeprefix("c"): c for k, c in en_curso.items()}, desde_iso("2026-12-28T14:00:00Z"))
+    return {k: detalle._nivel(f, duran) for k, f in filas.items()}
+
+
+def test_si_la_empresa_adelanta_el_retorno_baja_el_color_de_los_cortes_unidos():
+    """La ficha de uno decía 4 de enero y el registro ya dice hoy a las 12:00: son 7 horas, no 175, para los dos."""
+    niveles = _pacocha(c079661="2026-12-28T17:00:00Z", c079662="2026-12-28T17:00:00Z")
+    assert {(n["texto"], n["original"]) for n in niveles.values()} == {("7 horas seguidas", "amarillo")}
+
+
+def test_si_el_corte_largo_ya_no_esta_en_el_registro_no_alarga_a_su_vecino():
+    """A las 9:00 el registro solo trae el corto, que vuelve a las 12:00."""
+    assert _pacocha(c079662="2026-12-28T17:00:00Z")["079662"]["texto"] == "7 horas seguidas"
+
+
+def test_un_corte_partido_en_tramos_sigue_sumando():
+    niveles = _pacocha(c079661="2027-01-04T17:00:00Z", c079662="2026-12-28T17:00:00Z")
+    assert {n["texto"] for n in niveles.values()} == {"175 horas seguidas"}
 
 
 def test_una_cifra_o_un_horario_dudosos_no_se_muestran():

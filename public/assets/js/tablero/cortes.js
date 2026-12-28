@@ -39,10 +39,14 @@ export function corteDe(i) {
   };
 }
 
-/** Las conexiones de una lista: ``null`` si ninguna trae cifra, y ``parcial`` si a alguna le falta. Un hueco no es un cero. */
+/** Lo que tienen igual dos registros de un mismo corte: la empresa, a veces, lo anota dos veces. */
+const mismoCorte = (c) => [c.empresa, c.codigo, c.distrito, c.direccion.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), c.causa, c.conexiones, c.inicio].join('|');
+
+/** Las conexiones de una lista: ``null`` si ninguna trae cifra, y ``parcial`` si a alguna le falta. Un hueco no es un cero. Un
+ * corte anotado dos veces cuenta las suyas una vez. */
 function suma(l) {
-  const con = l.filter((c) => c.conexiones !== null);
-  return { conexiones: con.length ? con.reduce((a, c) => a + c.conexiones, 0) : null, parcial: con.length > 0 && con.length < l.length };
+  const con = [...new Map(l.filter((c) => c.conexiones !== null).map((c) => [c.direccion ? mismoCorte(c) : c.id, c])).values()];
+  return { conexiones: con.length ? con.reduce((a, c) => a + c.conexiones, 0) : null, parcial: con.length > 0 && l.some((c) => c.conexiones === null) };
 }
 const primero = (l, campo) => l.reduce((a, c) => (c[campo] && (!a || c[campo] > a[campo]) ? c : a), null);
 

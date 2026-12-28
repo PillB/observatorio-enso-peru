@@ -1,9 +1,10 @@
 // Qué es nuevo, qué es agravante, en qué orden va y qué entra en la cinta de alertas rojas.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { afuera, alertasRojas, delGrupo, titular } from '../../../public/assets/js/tablero/modelo1.js';
+import { afuera, alertasRojas, delGrupo, sinRojos, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 import { lugarDe } from '../../../public/assets/js/tablero/cinta.js';
+import { cuandoFue } from '../../../public/assets/js/tablero/tiempo.js';
 import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
 
 const AHORA = Date.parse('2026-12-25T23:00:00Z');
@@ -31,9 +32,39 @@ test('sin protestas nuevas se dice eso, y no el número de octubre', () => {
   assert.equal(f.cifra, '');
 });
 
+test('si se contaron protestas y no llegó cuáles son, no se dice que no hubo', () => {
+  const f = fila(docs(cuenta(2), PROTESTA), 'social', AHORA + 25 * 3600e3); // el hecho suelto venció y su conteo todavía no
+  assert.match(f.texto, /2 notas sobre protestas en 7 días; no llegó el detalle/);
+  assert.match(fila(docs(cuenta(1)), 'social').texto, /una nota sobre protestas/);
+});
+
+test('si se contaron faltantes o emergencias y no llegó cuáles son, no se dice que no hubo', () => {
+  assert.match(fila(docs(notas(2)), 'medicinas').texto, /faltantes en 2 notas en 30 días; no llegó el detalle/);
+  assert.match(fila(docs(notas(0)), 'medicinas').texto, /no informó faltantes/);
+  assert.match(fila(docs(...GAS), 'combustible', AHORA + 25 * 3600e3).texto, /1 emergencia de suministro abierta del MINEM; no llegó el detalle/);
+});
+
+test('un dato del que solo se sabe el día no lleva hora', () => {
+  assert.deepEqual(['2026-12-25T05:00:00Z', '2026-12-24T05:00:00Z', '2026-12-20T05:00:00Z', '2026-12-24T06:00:00Z'].map((x) => cuandoFue(x, AHORA)), ['hoy', 'ayer', '20 dic', 'ayer 01:00']);
+});
+
+test('la cinta vacía solo dice «sin rojos» si no falta lo que estaba en rojo', () => {
+  const dice = (d, t = AHORA) => sinRojos(afuera(d, t), d.externo, t);
+  const lluvia = (rango, estado) => i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado, motivo: 'x', nivel: { rango, texto: '', escala: '', original: rango } });
+  const agua = (n, estado) => ({ ...imprevistos('PE', PE, n, 4), estado, motivo: 'x' });
+  assert.match(dice(docs(lluvia(0, 'vigente'))).rotulo, /^Sin avisos ni eventos en rojo/);
+  assert.match(dice(docs(lluvia(2, 'atrasado'))).rotulo, /^Sin avisos ni eventos en rojo/);
+  assert.match(dice(docs(agua(0, 'atrasado'))).rotulo, /^Sin avisos ni eventos en rojo/);
+  const calla = dice(docs(lluvia(3, 'atrasado'), agua(3, 'atrasado')));
+  assert.match(calla.rotulo, /^Sin dato nuevo/);
+  assert.match(calla.texto, /^(?:Lluvia y Agua|Agua y Lluvia):/);
+  assert.match(dice({ interno: null, prospectiva: null, externo: null }).rotulo, /^Sin dato/);
+});
+
 test('si solo queda información antigua, la fila lo dice y no la muestra como de hoy', () => {
   const f = fila(docs(OCTUBRE), 'social');
   assert.deepEqual([f.chip, f.palabra, f.lista.length], ['atrasado', 'Antiguo', 0]);
+  assert.match(f.texto, /en su detalle/); // «Lo que viene» solo muestra algunos
 });
 
 test('salud tiene 14 días y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
