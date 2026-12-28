@@ -163,7 +163,8 @@ Eventos por visita (se mandan al ocultarse la página; cada uno **una sola vez p
 y vuelva varias veces): `view`, `hover`, `select`, `detail`, `use`, `choose`, `chosen`, `keep`, `leave`. La primera
 visita sorteada (`Asignada` desde el sorteo parejo, sin parámetros en el enlace y guardada en `localStorage`) manda además `rview` y `ruse` a la
 versión sorteada, aunque en esa visita haya vista previa o se elija otra: es lo único que decide (intención de tratar).
-Con «No rastrear», GPC, la casilla del selector o sin servidor no se manda nada.
+Con «No rastrear», GPC, la casilla del selector, sin servidor o en un navegador que no deja guardar no se manda nada
+(`whyNotMeasured`, `ab.js`). En ese último caso no hay `Asignada`: se ve la primera versión en cada visita.
 
 Antes, un evento se volvía a mandar en cada ocultamiento de la página: quien filtraba, cambiaba de pestaña y volvía a
 filtrar sumaba dos «use» con una sola «view».

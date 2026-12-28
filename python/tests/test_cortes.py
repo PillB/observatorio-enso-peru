@@ -1,7 +1,7 @@
 """Ningún corte callado en las páginas públicas ni en el Boletín.
 
-Doce listas del sitio mostraban las primeras N sin decir que había más, y una persona leía que su distrito, su lugar o su
-peligro no estaba. Cada una era un ``.slice(0, N)`` o un ``[:N]`` escrito a mano. Aquí se anota cada corte que queda, con el
+Más de treinta listas del sitio mostraban las primeras N sin decir que había más, y una persona leía que su distrito, su
+lugar o su peligro no estaba. Cada una era un ``.slice(0, N)`` o un ``[:N]`` escrito a mano. Aquí se anota cada corte que queda, con el
 texto del mismo archivo que dice cuántos faltan o con la razón por la que no es una lista. Uno nuevo hace fallar la prueba:
 use ``corta`` o ``joinEs`` (``public/assets/js/lib/lista.js``), ``join_es`` (``enso/boletin.py``), o anótelo aquí.
 

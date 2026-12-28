@@ -3,6 +3,42 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Listas cortadas sin decirlo y elecciones que no quedaban guardadas
+
+Una revisión del Tablero halló catorce errores con dos causas: una lista se corta y nadie escribe cuántos faltan, o una
+elección se muestra como guardada sin comprobarlo. Aquí van los ocho de las páginas públicas y los que se hallaron al buscar
+las mismas causas en los mismos archivos. El de la consola de carga se arregló en la rama que la cambia (PR 273).
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Es la causa de «Los avisos del SENAMHI que el sitio no mostraba» y de «Mi zona escondía un aviso rojo» (25 de diciembre): se corrigió la lista que alguien miró y quedaron las demás. Lo mismo hacen PR 260 (tormentas) y PR 273 (consola); se acordó con esas ramas quién toca qué | Las de abajo |
+| R1 | Meta: ninguna lista cortada de estas páginas se lee como completa, y nada se da por guardado sin comprobarlo. Roles: QRE, UXA, PRIV y DOM | Una por error, que falla con el código anterior |
+| R2 | Se reprodujo cada error con los datos del repositorio. En Piura faltaban 12 de 20 peligros, entre ellos los huaicos; Áncash salía con 4 de sus 20 provincias en aviso; con el almacenamiento bloqueado, la casilla «No participar» se marcaba y se seguía midiendo | Las mismas |
+| R3 | Rutas: mostrar todo (la ficha de un distrito pasa de una pantalla a cuatro en un teléfono); escribir «y N más» en cada lugar (así nació el error: cada quien lo olvida una vez); una sola función que corta y cuenta. **Elegida** la tercera: `corta` y `joinEs` (`lib/lista.js`) y `join_es` (`boletin.py`) | `test_cortes.py` |
+| R4 | Abajo | Abajo |
+| R5 | `lib/lista.js`, `lib/dom.js` (`storage` dice si guardó), `ab.js`, `sitio.js`, `zona.js`, `alertmap.js`, `historico.js`, `historico-detalle.js`, `boletin.js`, `boletin.py`, `boletin_img.py`, `app.js` y las tormentas | Las mismas |
+| R6 | Las pruebas nuevas fallan con el código anterior y con una mutación cada una (tabla del PR) | Las mismas |
+| R7 | Una lista nueva cortada a mano hace fallar `test_cortes.py`. Con el código anterior señala 37 cortes en nueve archivos | `test_cada_corte_dice_cuantos_faltan_o_por_que_no_es_una_lista` |
+| R8 | De los 31 errores que halló la búsqueda se arreglan 18. Quedan 13, en la lista del PR: tres cortes que hace el servidor antes de publicar (el conteo de 72 horas sobre 60 entradas y los textos de 600 y 700 caracteres) y diez de las páginas | Sin prueba: es un informe |
+
+### Decision red team
+
+Medir o no a quien no puede guardar su «no»:
+
+1. Se pierden visitas de navegadores con el almacenamiento bloqueado. Trade-off T160.
+2. Un navegador puede leer y no escribir (sin espacio), o aceptar y no guardar. Fixed: se comprueba leyendo de vuelta; tres casos en `ab-session.test.mjs`.
+3. El «no» que no cupo se olvidaría al cambiar de página. Fixed: vale en esa visita y se vuelve a intentar cada vez.
+4. Si no se puede borrar un «no» viejo, desmarcar la casilla mentiría. Fixed: la casilla vuelve a mostrar lo que quedó guardado.
+5. Sin memoria, el sorteo cambiaría la página en cada carga. Fixed: ahí se ve siempre la primera versión.
+
+Cortar y contar en una sola función:
+
+1. «Y 1 más» ocupa lo mismo que nombrar al que falta. Fixed: si sobra uno, se muestra.
+2. Contar no basta si no se puede llegar a los demás. Fixed: se abren ahí mismo o el texto dice dónde están. Trade-off T161.
+3. En papel, un botón no sirve. Fixed: la hoja nombra a los departamentos que no entraron; y sigue en una hoja A4.
+4. Un lector de pantalla no sabría que hay más. Fixed: son `details` y botones con `aria-expanded`, con el número en el texto.
+5. Alguien puede cortar de otra forma (un bucle, el CSS o el servidor). Gap: `test_cortes.py` solo ve `.slice(0, N)` y `[:N]`. Trade-off T163.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
