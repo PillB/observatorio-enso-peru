@@ -3,7 +3,7 @@
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | La última puesta al día completa fue #209 (22 de diciembre). Desde entonces entraron unas 50 fusiones, y los diagramas no tenían ninguna caja del Tablero, que ya estaba en producción. #260 y #318 también cambian `docs/arquitectura.json` | Sin prueba: `--check` no puede avisar de algo que nadie dibujó |
-| R1 | Describir solo lo fusionado en `main`: primero hasta `e35ce1b`, ya publicado (`20261228T0220Z-90a8ff08`), y después #260, #322, #257, #326, #318 y #273, que entraron mientras este PR esperaba. No tocar código, flujos, `AGENT.md` ni `CLAUDE.md`. Sin revisar por QRE, SEC, DOM ni UXA | `python -m tools.architecture --check` |
+| R1 | Describir solo lo fusionado en `main`: primero hasta `e35ce1b`, ya publicado (`20261228T0220Z-90a8ff08`), y después #260, #322, #257, #326, #318, #273 y #331, que entraron mientras este PR esperaba. No tocar código, flujos, `AGENT.md` ni `CLAUDE.md`. Sin revisar por QRE, SEC, DOM ni UXA | `python -m tools.architecture --check` |
 | R2 | Cada afirmación se comparó con el código, los flujos, las corridas de GitHub Actions y los archivos publicados. El campo `evidence` de cada caja dice de dónde sale | `--check` comprueba que los archivos y los símbolos citados existan |
 | R3 | Alternativas para el Tablero: una sola caja en el diagrama completo (esconde sus robots, su base y sus fallas), un diagrama aparte (deja de estar unido a lo demás) u ocho cajas y dos anexos. Se eligió la tercera. Las tormentas de #260 van en caja y anexo propios (A17), porque se calculan en otra máquina y fallan de otro modo. El reloj de n8n de #318 tiene caja propia: no corre hasta que alguien lo active, y dentro de otra caja eso no se vería | `test_architecture_annexes_detail_every_box_and_stay_in_sync` |
 | R4 | Cinco objeciones abajo | Las que se citan |
@@ -18,7 +18,7 @@
 Nueve cajas y tres anexos para el Tablero, en los mismos diagramas del observatorio.
 
 1. Prometer «cada hora» cuando no pasa. `tablero.yml` pide cuatro turnos por hora, pero del 25 al 28 de diciembre pasaron de 3,5 a 8 horas entre envíos. Fixed: la caja, el recorrido y A15 dicen lo programado y lo medido.
-2. Dar por funcionando lo que todavía no calcula. La página de tormentas está en `main`, pero sin el programa instalado en la Mac y su clave en Cloudflare no llega ningún cálculo. Fixed: lo dicen la caja, A16 y A17, y qué muestra la página mientras tanto.
+2. Dar por funcionando lo que no calcula, o al revés. La página de tormentas se publicó el 28 de diciembre a las 11:21 sin ningún cálculo, y el primero llegó hacia las 12:00, cuando los diagramas ya decían que no llegaba ninguno. Fixed: la caja, A16 y A17 dicen desde cuándo calcula y qué muestra la página si la Mac se apaga.
 3. Contar por el diagrama algo de la organización que usa la mitad interna. Fixed: solo se describe lo que ya está en el código público, sin nombres, cuentas ni datos.
 4. El diagrama completo queda más denso. Fixed: ninguna línea cruza una caja y ningún texto se sale (medido en los 38 dibujos, en claro y en oscuro). Gap: en cerca de la mitad de los números pasa otra línea por encima; ya pasaba en 58 de 117. Se arregla en `edge_svg`, dibujando los números al final.
 5. Una evidencia que cita un nombre dentro de un archivo que no es Python no se comprueba: solo que el archivo exista. Gap: ampliar `check_evidence` a JavaScript.

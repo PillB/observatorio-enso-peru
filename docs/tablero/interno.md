@@ -183,9 +183,7 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos. En modo
-   `real`, la ingesta rechaza un documento marcado como ejemplo (409): ese día la variable `TABLERO_MODO` de GitHub Actions,
-   que es la que marca lo que envían los robots, también tiene que decir `real`.
+5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 7. **Tormentas** (opcional). Se calculan en una Mac, con su propio secreto, `TABLERO_TORMENTAS_TOKEN`: cómo se instala y dónde
    se pega, en [tormentas](../tormentas.md#el-reloj). Mientras no llegue un cálculo, su página dice que no hay ninguno.

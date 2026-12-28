@@ -708,7 +708,7 @@
   <text class="ar-s" x="50" y="1901.9" font-size="11">noche es normal que duerma. Si se detuvo a propósito, el aviso se cierra</text>
   <text class="ar-s" x="50" y="1916.9" font-size="11">con la variable TORMENTAS=no.</text>
   <g class="ar-warn" transform="translate(20 1928.9) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1943.9" font-size="11.5">Nadie instaló el programa todavía</text>
+  <text class="ar-t" x="50" y="1943.9" font-size="11.5">El programa no está instalado (lo está desde el 28-12-2026)</text>
   <text class="ar-s" x="50" y="1958.9" font-size="11">La página dice que no llega ningún cálculo y que no se sabe si hay</text>
   <text class="ar-s" x="50" y="1973.9" font-size="11">tormentas. No se abre ninguna incidencia. Al empezar a usarlo se abre</text>
   <text class="ar-s" x="50" y="1988.9" font-size="11">una, porque aún no se contó ningún día: se cierra sola cuando se cuenta el</text>

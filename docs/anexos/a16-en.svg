@@ -396,7 +396,7 @@
     <text class="ar-chip-t" x="431.3" y="685.1" font-size="10">tablero-config.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-modo" data-node="modo">
-    <title>Sample or real mode. Cloudflare&#x27;s TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. Each robot document says whether it is a sample: demo accepts both; real rejects a sample one. The screens name the invented part, which never counts among the real warnings. Technology: TABLERO_MODO.</title>
+    <title>Sample or real mode. Cloudflare&#x27;s TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. It only governs internal data: the robots always send outside data as real, and real mode rejects a sample document. The screens name the invented part, which never counts among the real warnings. Technology: TABLERO_MODO.</title>
     <rect class="ar-node ar-g-operations" x="413.3" y="731.1" width="264" height="205.4" rx="8"/>
     <rect class="ar-f-operations" x="413.3" y="739.1" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="425.3" y="741.1" width="30" height="30" rx="7"/>
@@ -405,11 +405,11 @@
     <text class="ar-s" x="425.3" y="792.5" font-size="11">Cloudflare&#x27;s TABLERO_MODO variable. In</text>
     <text class="ar-s" x="425.3" y="807.7" font-size="11">demo, areas can only load sites whose</text>
     <text class="ar-s" x="425.3" y="822.8" font-size="11">code starts with DEMO-, and the console</text>
-    <text class="ar-s" x="425.3" y="838" font-size="11">warns. Each robot document says whether</text>
-    <text class="ar-s" x="425.3" y="853.2" font-size="11">it is a sample: demo accepts both; real</text>
-    <text class="ar-s" x="425.3" y="868.4" font-size="11">rejects a sample one. The screens name</text>
-    <text class="ar-s" x="425.3" y="883.6" font-size="11">the invented part, which never counts</text>
-    <text class="ar-s" x="425.3" y="898.7" font-size="11">among the real warnings.</text>
+    <text class="ar-s" x="425.3" y="838" font-size="11">warns. It only governs internal data: the</text>
+    <text class="ar-s" x="425.3" y="853.2" font-size="11">robots always send outside data as real,</text>
+    <text class="ar-s" x="425.3" y="868.4" font-size="11">and real mode rejects a sample document.</text>
+    <text class="ar-s" x="425.3" y="883.6" font-size="11">The screens name the invented part, which</text>
+    <text class="ar-s" x="425.3" y="898.7" font-size="11">never counts among the real warnings.</text>
     <rect class="ar-chip" x="425.3" y="908.5" width="95.6" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="431.3" y="920.5" font-size="10">TABLERO_MODO</text>
   </g>
@@ -827,7 +827,7 @@
   <g class="ar-warn" transform="translate(972 2350) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="2365" font-size="11.5">There is no current storm calculation</text>
   <text class="ar-s" x="1002" y="2380" font-size="11">The page says it is not known whether there are storms, draws no</text>
-  <text class="ar-s" x="1002" y="2395" font-size="11">projection and points to SENAMHI&#x27;s warnings. It happens until someone</text>
-  <text class="ar-s" x="1002" y="2410" font-size="11">installs the program and pastes its key in Cloudflare, and whenever that</text>
-  <text class="ar-s" x="1002" y="2425" font-size="11">computer is off or asleep: a calculation expires 90 minutes after its image.</text>
+  <text class="ar-s" x="1002" y="2395" font-size="11">projection and points to SENAMHI&#x27;s warnings. It happens whenever the Mac</text>
+  <text class="ar-s" x="1002" y="2410" font-size="11">that computes it is off or asleep, or cannot send: a calculation expires 90</text>
+  <text class="ar-s" x="1002" y="2425" font-size="11">minutes after its image.</text>
 </svg>

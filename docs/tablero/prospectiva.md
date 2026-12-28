@@ -15,7 +15,7 @@ que dibuja la pantalla «Lo que viene». Junta tres modelos. Ninguno es un aviso
 ```
 pip install -r python/requirements-tablero.txt
 cd python
-python -m enso.tablero.prospectiva --corridas /tmp/ecmwf --salida /tmp/prospectiva.json --demo
+python -m enso.tablero.prospectiva --corridas /tmp/ecmwf --salida /tmp/prospectiva.json
 python ../docs/tablero/contrato/validar.py prospectiva /tmp/prospectiva.json
 ```
 

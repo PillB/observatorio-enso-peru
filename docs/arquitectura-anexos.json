@@ -6981,8 +6981,8 @@
      "group": "operations",
      "name_es": "Modo de ejemplo o real",
      "name_en": "Sample or real mode",
-     "what_es": "La variable TABLERO_MODO de Cloudflare. En demo, las áreas solo cargan sedes con código DEMO- y la consola avisa. Cada documento de un robot dice si es de ejemplo: en demo entran los dos; en real, uno de ejemplo se rechaza. Las pantallas nombran la parte inventada, que nunca cuenta entre los avisos de verdad.",
-     "what_en": "Cloudflare's TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. Each robot document says whether it is a sample: demo accepts both; real rejects a sample one. The screens name the invented part, which never counts among the real warnings.",
+     "what_es": "La variable TABLERO_MODO de Cloudflare. En demo, las áreas solo cargan sedes con código DEMO- y la consola avisa. Rige solo lo interno: los robots envían lo de afuera siempre como dato real, y en modo real se rechaza un documento de ejemplo. Las pantallas nombran la parte inventada, que nunca cuenta entre los avisos de verdad.",
+     "what_en": "Cloudflare's TABLERO_MODO variable. In demo, areas can only load sites whose code starts with DEMO-, and the console warns. It only governs internal data: the robots always send outside data as real, and real mode rejects a sample document. The screens name the invented part, which never counts among the real warnings.",
      "tech": [
       "TABLERO_MODO"
      ],
@@ -7417,9 +7417,9 @@
     },
     {
      "if_es": "No hay un cálculo de tormentas vigente",
-     "then_es": "La página dice que no se sabe si hay tormentas, no dibuja ninguna proyección y envía a los avisos del SENAMHI. Pasa hasta que alguien instale el programa y pegue su clave en Cloudflare, y cada vez que esa computadora está apagada o dormida: un cálculo vence a los 90 minutos de su imagen.",
+     "then_es": "La página dice que no se sabe si hay tormentas, no dibuja ninguna proyección y envía a los avisos del SENAMHI. Pasa cada vez que la Mac que calcula está apagada o dormida, o no puede enviar: un cálculo vence a los 90 minutos de su imagen.",
      "if_en": "There is no current storm calculation",
-     "then_en": "The page says it is not known whether there are storms, draws no projection and points to SENAMHI's warnings. It happens until someone installs the program and pastes its key in Cloudflare, and whenever that computer is off or asleep: a calculation expires 90 minutes after its image."
+     "then_en": "The page says it is not known whether there are storms, draws no projection and points to SENAMHI's warnings. It happens whenever the Mac that computes it is off or asleep, or cannot send: a calculation expires 90 minutes after its image."
     }
    ]
   },
@@ -7978,9 +7978,9 @@
      "evidence": ".github/scripts/tablero-vigila.cjs"
     },
     {
-     "if_es": "Nadie instaló el programa todavía",
+     "if_es": "El programa no está instalado (lo está desde el 28-12-2026)",
      "then_es": "La página dice que no llega ningún cálculo y que no se sabe si hay tormentas. No se abre ninguna incidencia. Al empezar a usarlo se abre una, porque aún no se contó ningún día: se cierra sola cuando se cuenta el primero.",
-     "if_en": "Nobody has installed the program yet",
+     "if_en": "The program is not installed (it has been since 2026-12-28)",
      "then_en": "The page says that no result has arrived and that it is not known whether there are storms. No incident is opened. Once it starts running one is opened, because no day has been tallied yet: it closes by itself when the first one is.",
      "evidence": "public/assets/js/tablero/tormentas/lectura.js (vigencia); .github/scripts/tablero-vigila.cjs"
     },

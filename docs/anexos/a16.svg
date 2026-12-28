@@ -393,7 +393,7 @@
     <text class="ar-chip-t" x="431.3" y="671.1" font-size="10">tablero-config.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-modo" data-node="modo">
-    <title>Modo de ejemplo o real. La variable TABLERO_MODO de Cloudflare. En demo, las áreas solo cargan sedes con código DEMO- y la consola avisa. Cada documento de un robot dice si es de ejemplo: en demo entran los dos; en real, uno de ejemplo se rechaza. Las pantallas nombran la parte inventada, que nunca cuenta entre los avisos de verdad. Tecnología: TABLERO_MODO.</title>
+    <title>Modo de ejemplo o real. La variable TABLERO_MODO de Cloudflare. En demo, las áreas solo cargan sedes con código DEMO- y la consola avisa. Rige solo lo interno: los robots envían lo de afuera siempre como dato real, y en modo real se rechaza un documento de ejemplo. Las pantallas nombran la parte inventada, que nunca cuenta entre los avisos de verdad. Tecnología: TABLERO_MODO.</title>
     <rect class="ar-node ar-g-operations" x="413.3" y="717.1" width="264" height="205.4" rx="8"/>
     <rect class="ar-f-operations" x="413.3" y="725.1" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="425.3" y="727.1" width="30" height="30" rx="7"/>
@@ -401,12 +401,12 @@
     <text class="ar-t" x="463.3" y="746.6" font-size="12.5">Modo de ejemplo o real</text>
     <text class="ar-s" x="425.3" y="778.5" font-size="11">La variable TABLERO_MODO de Cloudflare.</text>
     <text class="ar-s" x="425.3" y="793.7" font-size="11">En demo, las áreas solo cargan sedes con</text>
-    <text class="ar-s" x="425.3" y="808.8" font-size="11">código DEMO- y la consola avisa. Cada</text>
-    <text class="ar-s" x="425.3" y="824" font-size="11">documento de un robot dice si es de</text>
-    <text class="ar-s" x="425.3" y="839.2" font-size="11">ejemplo: en demo entran los dos; en real,</text>
-    <text class="ar-s" x="425.3" y="854.4" font-size="11">uno de ejemplo se rechaza. Las pantallas</text>
-    <text class="ar-s" x="425.3" y="869.6" font-size="11">nombran la parte inventada, que nunca</text>
-    <text class="ar-s" x="425.3" y="884.7" font-size="11">cuenta entre los avisos de verdad.</text>
+    <text class="ar-s" x="425.3" y="808.8" font-size="11">código DEMO- y la consola avisa. Rige solo</text>
+    <text class="ar-s" x="425.3" y="824" font-size="11">lo interno: los robots envían lo de afuera</text>
+    <text class="ar-s" x="425.3" y="839.2" font-size="11">siempre como dato real, y en modo real se</text>
+    <text class="ar-s" x="425.3" y="854.4" font-size="11">rechaza un documento de ejemplo. Las</text>
+    <text class="ar-s" x="425.3" y="869.6" font-size="11">pantallas nombran la parte inventada, que</text>
+    <text class="ar-s" x="425.3" y="884.7" font-size="11">nunca cuenta entre los avisos de verdad.</text>
     <rect class="ar-chip" x="425.3" y="894.5" width="95.6" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="431.3" y="906.5" font-size="10">TABLERO_MODO</text>
   </g>
@@ -811,8 +811,7 @@
   <g class="ar-warn" transform="translate(972 2237.6) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="2252.6" font-size="11.5">No hay un cálculo de tormentas vigente</text>
   <text class="ar-s" x="1002" y="2267.6" font-size="11">La página dice que no se sabe si hay tormentas, no dibuja ninguna</text>
-  <text class="ar-s" x="1002" y="2282.6" font-size="11">proyección y envía a los avisos del SENAMHI. Pasa hasta que alguien</text>
-  <text class="ar-s" x="1002" y="2297.6" font-size="11">instale el programa y pegue su clave en Cloudflare, y cada vez que esa</text>
-  <text class="ar-s" x="1002" y="2312.6" font-size="11">computadora está apagada o dormida: un cálculo vence a los 90 minutos</text>
-  <text class="ar-s" x="1002" y="2327.6" font-size="11">de su imagen.</text>
+  <text class="ar-s" x="1002" y="2282.6" font-size="11">proyección y envía a los avisos del SENAMHI. Pasa cada vez que la Mac</text>
+  <text class="ar-s" x="1002" y="2297.6" font-size="11">que calcula está apagada o dormida, o no puede enviar: un cálculo vence a</text>
+  <text class="ar-s" x="1002" y="2312.6" font-size="11">los 90 minutos de su imagen.</text>
 </svg>
