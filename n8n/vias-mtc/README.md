@@ -32,7 +32,7 @@ flowchart TD
 | Llega un reporte atrasado | Entra en su lugar del histórico, sin reemplazar datos más nuevos |
 | El modelo no responde | El CSV sale igual y esos textos quedan `pendiente` |
 
-El **estado** es siempre el de la columna del MTC, y el reporte se rechaza si no cuadra con su propia hoja «Resumen» (se tolera una fila). El modelo solo dice si el texto del día afirma que se pasa, con una cita textual comprobada. Si dice que se pasa por una vía interrumpida, o que está cerrada una restringida, la fila queda con `revisar` = `si`.
+El **estado** es siempre el de la columna del MTC, y el reporte se rechaza si no cuadra con su propia hoja «Resumen» (se tolera una fila, salvo que decida entre ningún afectado y alguno). El modelo solo dice si el texto del día afirma que se pasa, con una cita textual comprobada. Si dice que se pasa por una vía interrumpida, o que está cerrada una restringida, la fila queda con `revisar` = `si`.
 
 ## Resultado
 

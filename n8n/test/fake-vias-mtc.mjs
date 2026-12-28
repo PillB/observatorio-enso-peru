@@ -44,13 +44,13 @@ function libro(hojas) {
 const TITULOS = ['N°', 'VER MAPA', 'FECHA DEL EVENTO', 'DEPARTAMENTO\nPROVINCIA  /  DISTRITO', 'AFECTACIÓN', 'ESTADO', 'METRAJE', 'EVENTO - OCURRENCIA / ACCIONES',
   'MAQUINARIA\n(Cantidad/tipo)', 'ADMINISTRACIÓN / RESPONSABLE', 'VER FOTO / VIDEO', 'LATITUD', 'LONGITUD', 'RM MTC', 'DEE'];
 export const PERSONAL = 'PVN\nIng. Juana Prueba\nprueba@example.com\n999 888 777';
-/** `tramos`: [código, estado, sector, novedad]. Los totales de «Resumen» salen de ellos. */
+/** `tramos`: [código, estado, sector, novedad]. Los totales de «Resumen» salen de ellos, salvo que la lista traiga otros en `totales`. */
 export function excel(reporte, tramos) {
   const [a, m, d] = reporte.slice(0, 10).split('-');
-  const cuantos = (e) => tramos.filter((t) => t[1] === e).length;
+  const totales = tramos.totales ?? ['INTERRUMPIDO', 'RESTRINGIDO'].map((e) => tramos.filter((t) => t[1] === e).length);
   const fila = ([codigo, estado, sector, novedad], i) => [i + 1, codigo, '2026-12-20', 'Lima\nHuarochirí / San Mateo', `Red Vial Nacional: PE-22,\nTramo: Uno - Dos,\nSector: ${sector}`, `TRÁNSITO ${estado}`, 100,
     `Precipitaciones pluviales - Huaico\nSe produjo un huaico.\n\n${d}.${m}.${a.slice(2)} ${novedad}`, 'Maquinaria', PERSONAL, null, -11.759, -76.2995, null, null];
-  return libro({ Resumen: [[null, 'Fecha', `${d}/${m}/${a}`], [null, 'Vías terrestres', cuantos('INTERRUMPIDO'), cuantos('RESTRINGIDO')]],
+  return libro({ Resumen: [[null, 'Fecha', `${d}/${m}/${a}`], [null, 'Vías terrestres', ...totales]],
     Transportes: [[null, null, 'Reporte de Emergencias del Sector Transportes'], [null, 'Fecha', `${d}/${m}/${a}`], TITULOS, ...tramos.map(fila)] });
 }
 

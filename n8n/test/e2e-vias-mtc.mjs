@@ -95,6 +95,13 @@ r = await corrida('de-noche-otra-vez', '2026-12-26', 'noche');
 assert.match(r.resumen.resultado, /^Ya estaban/);
 assert.deepEqual(mundo.pedidosMtc, [], 'con el de la noche leído no se baja nada');
 
+// Una sola fila de diferencia, pero decide si hay algún cierre: el reporte se rechaza entero.
+mundo.reportes['2026-12-27 dia'] = Object.assign([['VIALES-000001', 'NORMAL', 'Quebrada Km 1+000', 'Se reabrió la vía.']], { totales: [1, 0] });
+const sinCambio = github.archivos();
+r = await corrida('la-lista-contradice-al-resumen', '2026-12-27', 'dia');
+assert.match(r.error, /Ningún reporte se pudo leer.*no coinciden con el resumen/);
+assert.deepEqual(github.archivos(), sinCambio);
+
 mundo.reportes['2026-12-27 dia'] = [lenta];
 const antes = github.archivos();
 github.antes = (metodo) => (metodo === 'PATCH' ? [502, { message: 'caído' }] : null);

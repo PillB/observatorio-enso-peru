@@ -33,8 +33,9 @@ Alternativas: integrarlo completo en `n8n/build.mjs`, o ampliar `ext_mtc.py`.
 1. De noche el flujo se daba por al día sin buscar el reporte de esa noche. Fixed: caso «de-noche-llega-un-reporte-sin-tramos» de `n8n/test/e2e-vias-mtc.mjs`.
 2. Un reporte sin tramos se rechazaba y dejaba como cerradas vías ya reabiertas. Fixed: se acepta con 0 y 0 en su resumen y consta en `vias_mtc_reportes.csv`; `vías del MTC: un reporte sin tramos cierra los de antes y conserva su historia`.
 3. Las tablas iban en commits separados. Fixed: un solo commit; caso «github-falla-al-publicar».
-4. Las pruebas de este repositorio no corrían el flujo. Fixed: el paso «MTC roads proposal end to end» de `.github/workflows/n8n.yml`.
-5. Qué se guarda y qué recibe el modelo. Gap: está escrito en la nota; falta que el dueño confirme la retención de su n8n y la clave.
+4. Con una fila «tránsito normal» y un cierre en el resumen, la tolerancia de una fila aceptaba un reporte contradictorio. Fixed: caso «la-lista-contradice-al-resumen».
+5. Las pruebas de este repositorio no corrían el flujo. Fixed: el paso «MTC roads proposal end to end» de `.github/workflows/n8n.yml`.
+6. Qué se guarda y qué recibe el modelo. Gap: está escrito en la nota; falta que el dueño confirme la retención de su n8n y la clave.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
