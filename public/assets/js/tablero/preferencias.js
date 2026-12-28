@@ -16,8 +16,8 @@ export const SE_PLIEGAN = ['nocuadra', 'adentro', 'zonas', 'medidas'];
 
 const CON_ORDEN = ['amanecio', 'viene', 'temas', 'bloques'];
 const SE_OCULTAN = ['temas', 'bloques'];
-/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
-/** «No cuadra» empieza plegada, para darle su ancho a «Afuera»: la tira dice cuántos casos hay y un clic la abre. */
+/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve.
+ * «No cuadra» empieza plegada, para darle su ancho a «Afuera»: la tira dice cuántos casos hay y un clic la abre. */
 export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: ['nocuadra'], ocultos: {} });
 
 // --- El orden ------------------------------------------------------------------------------------------------------

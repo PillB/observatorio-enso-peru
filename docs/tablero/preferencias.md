@@ -45,8 +45,8 @@ completa. Ningún dato se pide, se borra ni se envía.
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
 `{"v":1,"orden":{"amanecio":[…],"viene":[…],"temas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"temas":{"salud":0}}}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
-empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra todo
-y se dice.
+empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
+vista original y se dice.
 
 **Para agregar un tema** no hay que tocar estas reglas: entra detrás de su vecino. Si trae un estado oficial sin color, va en
 `FIJOS`; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se

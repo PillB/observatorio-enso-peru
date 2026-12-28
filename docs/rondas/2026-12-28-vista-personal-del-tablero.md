@@ -33,7 +33,7 @@ otras cuatro, con cambios. Todo lo que pidieron está corregido.
 | R5 | `asunto` y `masVacio` en `modelo1.js`; `queEs` y `deQuien` en `modelo2.js`; `relee` en `personalizar.js` marca como viejo el dato si otra pestaña cambió la vista | `tablero-personal.test.mjs` |
 | R6 | QRE probó 89 mutaciones nuevas y halló doce que pasaban; las que cambian lo que se lee tienen su prueba | `test_una_pestana_que_dejo_de_recibir_datos_no_deshace_lo_quitado_en_otra` |
 | R7 | Se simuló: un peligro nuevo, un aviso oficial entre los modelos, un embalse sin cifra, el texto más espaciado que permite WCAG 1.4.12 | «un aviso oficial no se llama modelo…», `test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice` |
-| R8 | La tabla abierta de «Riesgo» tampoco decía si al modelo le faltaban días; ahora lleva el mismo rótulo que la tira | «con días que el modelo no trajo no se dice que no hay nivel…» |
+| R8 | La tabla abierta de «Riesgo» tampoco decía si al modelo le faltaban días; ahora lleva el mismo rótulo que la tira donde hay un nivel. Gap: si al modelo de deslizamientos le faltan días y la zona no tiene nivel, la tabla abierta todavía no lo dice; la tira sí | «con días que el modelo no trajo no se dice que no hay nivel…» |
 
 ## La vista de cada persona, tercera revisión: lo que calla una tira, dicho por el que lo sabe
 
