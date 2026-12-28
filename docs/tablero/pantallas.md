@@ -6,7 +6,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 
 | Pantalla | Dirección | Qué responde |
 |---|---|---|
-| Cómo amaneció | `#/amanecio` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
+| Cómo amaneció | `#/` | Qué dicen las instituciones, cómo está lo propio y qué no cuadra entre los dos |
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
 | Detalle | `#/detalle/<tema>` | Una subpestaña por tema: diez de afuera, seis de adentro y dos para decidir |
 | Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
@@ -21,6 +21,8 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Peligros.** La lista y su orden salen de `configuracion.peligros`. Cada uno se une a lo que lo observa hoy, al modelo que lo prevé y a la causa con que se anota en el entorno de una sede. El que no tiene fuente lo dice (los aniegos).
 * **Para mirar.** Enlaces a radares, mapas y reportes que el robot no puede leer (imágenes, o páginas que no responden fuera del Perú). Un pronóstico comercial se rotula como segunda opinión.
 * **Agencias en zona naranja o roja.** Cuenta agencias activas, no almacenes ni oficinas, con el nivel más fino que haya para su distrito.
+* **Si algo falla.** Queda lo último que llegó, con su hora, y un aviso arriba. Al vencer la sesión se oculta lo interno, aunque no haya red. También avisa si lo externo tiene más de 3 horas o la proyección, más de 36.
+* **Modo sala.** Para un televisor: cambia entre las dos pantallas cada 30 segundos, se puede pausar y avisa 15 minutos antes de que venza la sesión.
 
 ## En papel
 
@@ -30,6 +32,6 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 
 `test_tablero_pantallas.py` pasa axe (WCAG 2.2 A y AA) por las dos pantallas, siete subpestañas y la ventana de detalle, en claro y oscuro, a 1366 y 390 px. Falta probarlo con un lector de pantalla real.
 
-En la CI, las dos pantallas llenas y el ingreso, el detalle y la salida corren también en Firefox y en Safari (WebKit).
+En la CI, las dos pantallas llenas, el detalle y la salida corren también en Firefox y en Safari (WebKit), con la sesión ya abierta.
 
 La proyección se explica en [prospectiva.md](prospectiva.md).

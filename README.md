@@ -7,8 +7,7 @@ alisios, el Índice de Oscilación del Sur y el contenido de calor del
 océano. Está pensado para el público general y para equipos de gestión
 del riesgo de desastres.
 
-**Sitio:** https://pillb.github.io/observatorio-enso-peru/ (o la dirección de la
-variable `SITE_URL` si se publica en Cloudflare Pages; ver
+**Sitio:** https://enso-peru.pages.dev/ (Cloudflare Pages; ver
 [despliegue-cloudflare](docs/despliegue-cloudflare.md)).
 
 > El observatorio no emite alertas. Los avisos oficiales en el Perú son
@@ -51,16 +50,22 @@ Con `urllib` es `urllib.request.Request(url, headers=ua)`.
 |---|---|
 | `python/enso/` | Pipeline: descarga, valida, clasifica y publica los datos |
 | `python/enso/feeds/` | Lectores de cada formato (NOAA/CPC, IGP, ENFEN) |
+| `python/enso/historico/` | Catálogo de la Memoria de desastres |
+| `python/enso/tablero/` | Lo que alimenta el Tablero: indicadores externos, prospectiva y dengue por distrito |
 | `python/tests/` | Pruebas unitarias, backtesting de formatos y recorridos de navegador |
 | `python/tests/fixtures/` | Respuestas reales capturadas de las fuentes, actuales e históricas |
 | `python/tools/` | Captura de fuentes, verificación del sitio en vivo, sincronización de incidencias |
-| `public/` | Sitio estático (HTML, CSS y JavaScript sin dependencias) |
+| `public/` | Sitio estático (HTML, CSS y JavaScript sin dependencias), el Tablero (`tablero/`) y las consolas (`admin/`) |
+| `functions/` | API en Cloudflare Pages Functions: consolas, boletín, contadores anónimos y Tablero |
+| `n8n/` | Flujos de n8n (segundo recolector, vigilante, correo del boletín) y el código que los arma |
+| `registry/` | Registro de fuentes: qué recolector pide cada URL |
+| `data/` | Datos versionados: catálogo de la Memoria de desastres y la foto de datos del 24 de diciembre de 2026 ([detalle](docs/tablero/datos-fen-2026-12.md)) |
 | `config/complexity-baseline.json` | Funciones que ya pasaban el techo de complejidad ciclomática (10), con su número: solo puede bajar ([complejidad](docs/complejidad.md)) |
 | `scripts/lint/` | ESLint con versión fija para medir la complejidad del JavaScript |
 | `scripts/review/` | Lee el resultado de cada revisor (`REVIEW-RESULT`) y combina las corridas repetidas ([roles](docs/process/REVIEW_ROLES.md)) |
 | `config/threshold-policies/` | Umbrales ICEN 2024 y la tabla del equipo GRD, con su imagen original |
 | `collector/` | Recolector desde el Perú: instaladores para Windows, macOS y Linux, lanzadores de doble clic, Docker y systemd |
-| `.github/workflows/` | Actualización diaria, vigilante, CI y captura de fuentes |
+| `.github/workflows/` | Actualización diaria, Tablero, vigilante, CI y captura de fuentes |
 | `docs/` | Documentación (ver abajo) |
 
 `public/data/` no se versiona: lo genera el pipeline en cada corrida.
@@ -74,8 +79,8 @@ pip install -r requirements-dev.txt
 # Publicación sin red, a partir de las respuestas capturadas
 python -m enso.observatory --out ../public/data --previous '' --fixtures tests/fixtures/sources
 
-# Publicación con datos en vivo (los 40 feeds que robots.txt no permite y se
-# leen una vez al día no se piden: solo los lee observatory.yml en main, con --reader-state)
+# Publicación con datos en vivo (los feeds de noticias que robots.txt no permite y
+# se leen una vez al día no se piden: solo los lee observatory.yml en main, con --reader-state)
 python -m enso.observatory --out ../public/data
 
 # Servir el sitio
@@ -97,7 +102,7 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 ## Documentación
 
 - [Dónde corre cada cosa](docs/infraestructura.md): el sitio, el backend, la base D1, los trabajos programados, los recolectores, las ramas de datos y dónde está cada secreto, en una página
-- [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y catorce anexos de detalle (A1 a A14, entre ellos el nivel y las zonas de cada aviso, el boletín por correo y la calidad de los datos), en estático y en el explorador interactivo (`/arquitectura.html`)
+- [Arquitectura y contrato de datos](docs/arquitectura.md): diagrama simple, completo y dieciséis anexos de detalle (A1 a A16, entre ellos el nivel y las zonas de cada aviso, el boletín por correo, la calidad de los datos y el Tablero), en estático y en el explorador interactivo (`/arquitectura.html`)
 - [Versiones A y B del sitio, selector y analítica de uso](docs/analitica-uso.md)
 - [Metodología e indicadores](docs/metodologia.md)
 - [Catálogo de fuentes](docs/catalogo-fuentes.md)
@@ -113,9 +118,10 @@ python -m tools.complexity                  # techo de complejidad (--update al 
 - [Georreferenciación y consola de lugares](docs/georreferenciacion.md): dónde ocurre cada noticia, con qué confianza, y cómo corregirlo
 - [Lugares de los PDF del COEN: prueba hacia atrás](docs/documentos-backtest.md): qué tan bien se leen los lugares de los avisos y reportes del COEN, y qué se corrigió
 - [Mapa de alertas](docs/mapa-alertas.md): nivel y vigencia de cada aviso según su institución, zonas por distrito, versiones A–D y su analítica anónima
-- [Memoria de desastres](docs/memoria-desastres.md): catálogo de desastres de origen climático desde 1970 por distrito, con fuentes, indicadores de recurrencia y la evidencia sobre la prevención desde los años 90
+- [Memoria de desastres](docs/memoria-desastres.md): catálogo de desastres de origen climático por distrito, desde 1970 y con registros de archivo desde 1559, con fuentes, indicadores de recurrencia y la evidencia sobre la prevención desde los años 90
 - [Boletín de eventos El Niño](docs/boletin.md): una hoja en tres formas (mapa, mosaico y ficha de impacto) con el mapa por nivel, qué se viene y los diez departamentos más críticos; la suscripción por correo con doble confirmación, el correo por n8n y Gmail, sus reglas de aviso, el canal Atom y la decisión sobre WhatsApp
 - [Revisión del boletín](docs/boletin-revision.md): seis problemas por sección con su arreglo, y la investigación (NOAA, BoM, Met Office, OMM, Gmail) que dio la forma C
+- Tablero estratégico: [datos externos](docs/tablero/externo.md), [lo que viene](docs/tablero/prospectiva.md), [dengue por distrito](docs/tablero/dengue.md), [datos internos y consola de carga](docs/tablero/interno.md), [pantallas](docs/tablero/pantallas.md) y [cómo agregar algo](docs/tablero/subpestanas.md)
 - [Mi zona](docs/mi-zona.md): para un departamento, provincia o distrito, su historia, los meses críticos y los avisos oficiales de hoy en una página
 - [Tutorial guiado](docs/tutorial-guiado.md): un recorrido interactivo por pestaña, que nunca tapa lo que muestra, y sus pruebas
 - [Máquinas de estado implícitas](docs/maquinas-de-estado.md): cada estado que guarda el sitio (ruta, versiones, tutorial, mapas, consola), sus diagramas, los estados errados que se encontraron y su corrección

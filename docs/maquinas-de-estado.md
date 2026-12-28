@@ -362,7 +362,9 @@ stateDiagram-v2
 
 ### 15. Boletín
 
-Variante (`mapa` · `mosaico`, de `ab('boletin')`) y un departamento elegido (se elige y se suelta con el mismo clic).
+Variante (`mapa` · `mosaico` · `ficha`, de `ab('boletin')`) y un departamento elegido (se elige y se suelta con el mismo
+clic). La edición pasa sola del corte al momento siguiente cuando llega la hora en que cambia un nivel (`alMomento`, con
+los momentos que ya trae `boletin.json`); un departamento cuyo aviso venció queda marcado como vencido, no en verde.
 El aviso «esta edición es del …» aparece cuando la actualización diaria no corrió.
 
 ### 16. Tema

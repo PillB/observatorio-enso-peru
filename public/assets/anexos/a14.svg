@@ -136,7 +136,7 @@
   <text class="ar-m" x="404" y="183" font-size="10.5">drift.py · Builder</text>
   <rect class="ar-col" x="748" y="141" width="300" height="764.8" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Antes de fusionar un cambio</text>
-  <text class="ar-m" x="760" y="183" font-size="10.5">ci.yml · pytest</text>
+  <text class="ar-m" x="760" y="183" font-size="10.5">ci.yml en cada PR · pytest</text>
   <rect class="ar-col" x="1104" y="141" width="300" height="764.8" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">Cada semana y después</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">drift-audit.yml · persistent.py · issues</text>
@@ -174,15 +174,15 @@
   </g>
   <g class="ar-edge" id="a14-e-6" data-edge="6" data-from="contraste" data-to="issues" tabindex="0">
     <title>6. Contraste entre fuentes → Issues incidente-datos: avisos de la corrida. Por run-report.json y el job incidents, solo en main.</title>
-    <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 780 Q738 786 744 786 L1086 786 Q1092 786 1092 780 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="915" cy="786" r="9"/>
-    <text class="ar-t" x="915" y="789.8" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-trigger" d="M682 630 L732 630 Q738 630 738 636 L738 810 Q738 816 744 816 L1086 816 Q1092 816 1092 810 L1092 672 Q1092 666 1098 666 L1114 666" stroke-dasharray="2 3" marker-end="url(#a14-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="915" cy="816" r="9"/>
+    <text class="ar-t" x="915" y="819.8" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a14-e-7" data-edge="7" data-from="contraste" data-to="informe" tabindex="0">
     <title>7. Contraste entre fuentes → Informe a las instituciones: error de la fuente.</title>
     <path class="ar-e ar-e-human" d="M682 714 L726 714 Q732 714 732 720 L732 816 Q732 822 738 822 L1114 822" stroke-dasharray="8 3 2 3" marker-end="url(#a14-m-human)"/>
-    <circle class="ar-badge ar-e-human" cx="923" cy="822" r="9"/>
-    <text class="ar-t" x="923" y="825.8" font-size="10.5" text-anchor="middle">7</text>
+    <circle class="ar-badge ar-e-human" cx="732" cy="768" r="9"/>
+    <text class="ar-t" x="732" y="771.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a14-e-8" data-edge="8" data-from="sim" data-to="huella" tabindex="0">
     <title>8. Simulador de deriva → Huella del formato: mutaciones. Prueba que cada lector y cada firma terminan en un código, no en un valor equivocado.</title>
@@ -345,19 +345,21 @@
     <text class="ar-chip-t" x="776" y="589.5" font-size="10">estres_lectura.py</text>
   </g>
   <g class="ar-node-g" id="a14-n-complejidad" data-node="complejidad">
-    <title>Techo de complejidad. v(G) ≤ 10 por función (NIST SP 500-235); las 734 que ya lo pasaban quedan en una línea base que solo puede bajar. Job lint de ci.yml. Tecnología: tools.complexity, ESLint.</title>
-    <rect class="ar-node ar-g-operations" x="758" y="635.5" width="280" height="129.5" rx="8"/>
-    <rect class="ar-f-operations" x="758" y="643.5" width="4" height="113.5" rx="2"/>
+    <title>Techo de complejidad. v(G) ≤ 10 por función (NIST SP 500-235); las 734 que ya lo pasaban cuando se puso quedaron en una línea base que solo puede bajar: hoy son 692. Job lint de ci.yml, en cada PR. Tecnología: tools.complexity, ESLint.</title>
+    <rect class="ar-node ar-g-operations" x="758" y="635.5" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-operations" x="758" y="643.5" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="770" y="645.5" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(773 648.5)"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></g>
     <text class="ar-t" x="808" y="665" font-size="12.5">Techo de complejidad</text>
     <text class="ar-s" x="770" y="696.9" font-size="11">v(G) ≤ 10 por función (NIST SP 500-235); las</text>
-    <text class="ar-s" x="770" y="712.1" font-size="11">734 que ya lo pasaban quedan en una línea</text>
-    <text class="ar-s" x="770" y="727.3" font-size="11">base que solo puede bajar. Job lint de ci.yml.</text>
-    <rect class="ar-chip" x="770" y="737.1" width="94.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="749.1" font-size="10">tools.complexity</text>
-    <rect class="ar-chip" x="869.5" y="737.1" width="43.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="875.5" y="749.1" font-size="10">ESLint</text>
+    <text class="ar-s" x="770" y="712.1" font-size="11">734 que ya lo pasaban cuando se puso</text>
+    <text class="ar-s" x="770" y="727.3" font-size="11">quedaron en una línea base que solo puede</text>
+    <text class="ar-s" x="770" y="742.5" font-size="11">bajar: hoy son 692. Job lint de ci.yml, en cada</text>
+    <text class="ar-s" x="770" y="757.7" font-size="11">PR.</text>
+    <rect class="ar-chip" x="770" y="767.4" width="94.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="779.4" font-size="10">tools.complexity</text>
+    <rect class="ar-chip" x="869.5" y="767.4" width="43.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="875.5" y="779.4" font-size="10">ESLint</text>
   </g>
   <g class="ar-node-g" id="a14-n-auditoria" data-node="auditoria">
     <title>Auditoría semanal. drift-audit.yml, lunes 05:43 Lima: relee con los lectores y las firmas de hoy las copias crudas de 8 días de data-archive y las compara de a pares, sin pedir nada a las fuentes. Lo revisado está en drift_audit_known.json. Salida 0, 1 o 2 (no pudo auditar). Tecnología: tools.drift_audit.</title>

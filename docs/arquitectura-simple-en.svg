@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2698.4" role="group" aria-labelledby="as-t as-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2802.5" role="group" aria-labelledby="as-t as-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="as-t">Peru ENSO Observatory architecture: simplified diagram</title>
   <desc id="as-d">Official ENSO sources, hazard alerts and news feeds are fetched every night by three collectors: a machine in Peru (21:00), n8n in the cloud (22:50) and GitHub Actions (23:37), following a registry measured every Monday. When a source does not answer, the Peru and n8n copies, the Internet Archive or the previous publication are used. The Python pipeline reads, validates, places news by location and publishes everything at once; the site shows each value with links to the live source and the archived copy. Two watchdogs check the site every 6 hours and incidents become issues.</desc>
   <style>
@@ -113,9 +113,9 @@
     <marker id="as-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="as-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1200" height="2698.4" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1200" height="2802.5" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Peru ENSO Observatory architecture: simplified diagram</text>
-  <text class="ar-s" x="20" y="60" font-size="12">Read it top to bottom. Box numbers follow the walkthrough below; line letters are the connections, explained at the end. Tags A1 to A14 open each part&#x27;s annex: its steps, technologies and</text>
+  <text class="ar-s" x="20" y="60" font-size="12">Read it top to bottom. Box numbers follow the walkthrough below; line letters are the connections, explained at the end. Tags A1 to A16 open each part&#x27;s annex: its steps, technologies and</text>
   <text class="ar-s" x="20" y="77" font-size="12">fallbacks.</text>
   <text class="ar-t" x="20" y="104" font-size="11.5">Lines:</text>
   <path class="ar-e ar-e-data" d="M70.7 100 L104.7 100" marker-end="url(#as-m-data)"/>
@@ -129,7 +129,7 @@
   
   <!-- conexiones -->
   <g class="ar-edge" id="as-e-A" data-edge="A" data-from="s-fuentes" data-to="s-recolectores" tabindex="0">
-    <title>A. Official sources and alerts → Collectors (Actions, n8n, Peru): Downloaded every night. Every night the collectors download the official data and alerts. What only answers inside the country, like the ENFEN portal, is fetched by the computer in Peru.</title>
+    <title>A. Official sources and alerts → Collectors (Actions, n8n, Peru): Downloaded every night. Every night the collectors download the official data and alerts. What only answers inside the country, like COEN&#x27;s reports and SENAMHI&#x27;s list of warnings, is fetched by the computer in Peru.</title>
     <path class="ar-e ar-e-data" d="M550 186 L564 186 Q570 186 570 192 L570 330 Q570 336 564 336 L504 336 Q498 336 498 342 L498 358" marker-end="url(#as-m-data)"/>
     <text class="ar-s ar-halo" x="413.1" y="264" font-size="11.5">Downloaded every night</text>
     <circle class="ar-badge ar-e-data" cx="570" cy="261" r="9"/>
@@ -177,10 +177,10 @@
   </g>
   <g class="ar-edge" id="as-e-H" data-edge="H" data-from="s-sitio" data-to="s-respaldo" tabindex="0">
     <title>H. Website → Backup: Today backs up tomorrow. What the site shows today is what tomorrow&#x27;s run uses as the last good value if a source fails.</title>
-    <path class="ar-e ar-e-control" d="M420 1146 L336 1146 Q330 1146 330 1140 L330 756 Q330 750 324 750 L168 750 Q162 750 162 744 L162 726.8" stroke-dasharray="2 3" marker-end="url(#as-m-control)"/>
-    <text class="ar-s ar-halo" x="346" y="1061.9" font-size="11.5">Today backs up tomorrow</text>
-    <circle class="ar-badge ar-e-control" cx="330" cy="1058.9" r="9"/>
-    <text class="ar-t" x="330" y="1062.7" font-size="10.5" text-anchor="middle">H</text>
+    <path class="ar-e ar-e-control" d="M420 1128 L336 1128 Q330 1128 330 1122 L330 756 Q330 750 324 750 L168 750 Q162 750 162 744 L162 726.8" stroke-dasharray="2 3" marker-end="url(#as-m-control)"/>
+    <text class="ar-s ar-halo" x="346" y="1047.9" font-size="11.5">Today backs up tomorrow</text>
+    <circle class="ar-badge ar-e-control" cx="330" cy="1044.8" r="9"/>
+    <text class="ar-t" x="330" y="1048.6" font-size="10.5" text-anchor="middle">H</text>
   </g>
   <g class="ar-edge" id="as-e-I" data-edge="I" data-from="s-pipeline" data-to="s-respaldo" tabindex="0">
     <title>I. Daily pipeline → Backup: Permanent copy. After each good run, the new raw responses and the news history are saved in an archive that never deletes anything.</title>
@@ -201,11 +201,11 @@
     <text class="ar-t" x="402" y="852.8" font-size="10.5" text-anchor="middle">K</text>
   </g>
   <g class="ar-edge" id="as-e-L" data-edge="L" data-from="s-consola" data-to="s-recolectores" tabindex="0">
-    <title>L. Places and documents console → Collectors (Actions, n8n, Peru): PDF uploaded by hand. If no automatic route brings an official document, an administrator uploads it in the console: it goes to the data-manual branch, the download uses it as one more copy and the update starts right away.</title>
+    <title>L. Places and documents console → Collectors (Actions, n8n, Peru): Uploaded PDF. If no automatic route brings an official document, an administrator uploads it in the console: it goes to the data-manual branch, the download uses it as one more copy and the update starts right away.</title>
     <path class="ar-e ar-e-data" d="M300 894 L384 894 Q390 894 390 888 L390 492 Q390 486 396 486 L594 486 Q600 486 600 480 L600 453.7" marker-end="url(#as-m-data)"/>
-    <text class="ar-s ar-halo" x="488.8" y="470.6" font-size="11.5">PDF uploaded by hand</text>
-    <circle class="ar-badge ar-e-data" cx="553.8" cy="486" r="9"/>
-    <text class="ar-t" x="553.8" y="489.8" font-size="10.5" text-anchor="middle">L</text>
+    <text class="ar-s ar-halo" x="486.1" y="470.6" font-size="11.5">Uploaded PDF</text>
+    <circle class="ar-badge ar-e-data" cx="526.5" cy="486" r="9"/>
+    <text class="ar-t" x="526.5" y="489.8" font-size="10.5" text-anchor="middle">L</text>
   </g>
   <g class="ar-edge" id="as-e-M" data-edge="M" data-from="s-operacion" data-to="s-recolectores" tabindex="0">
     <title>M. Operations and monitoring → Collectors (Actions, n8n, Peru): Adjusts who fetches what. Every Monday it measures which sources answer from each place and updates the registry the three collectors follow; if the probe has not run in 8 days, the watchdog relaunches it.</title>
@@ -250,6 +250,12 @@
     <path class="ar-e ar-e-human" d="M780 1146 L876 1146 Q882 1146 882 1140 L882 1032 Q882 1026 888 1026 L1032 1026 Q1038 1026 1038 1020 L1038 1003.4" stroke-dasharray="8 3 2 3" marker-end="url(#as-m-human)"/>
     <circle class="ar-badge ar-e-human" cx="960" cy="1026" r="9"/>
     <text class="ar-t" x="960" y="1029.8" font-size="10.5" text-anchor="middle">S</text>
+  </g>
+  <g class="ar-edge" id="as-e-T" data-edge="T" data-from="s-sitio" data-to="s-tablero" tabindex="0">
+    <title>T. Website → Tablero: ENFEN and headlines. The Tablero takes ENFEN&#x27;s status and the headlines from the site. The rest is read by its own robots from other institutions, and arrives several times a day.</title>
+    <path class="ar-e ar-e-data" d="M420 1164 L330 1164 Q324 1164 324 1170 L324 1182 Q324 1188 318 1188 L300 1188" marker-end="url(#as-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="1164" r="9"/>
+    <text class="ar-t" x="372" y="1167.8" font-size="10.5" text-anchor="middle">T</text>
   </g>
   
   <!-- cajas -->
@@ -415,187 +421,217 @@
     <text class="ar-s" x="912" y="989.2" font-size="12">new.</text>
     <a class="ar-annex" href="anexos/a13-en.svg" data-annex="a13"><title>Annex A13: El Niño events bulletin: build, subscription and email</title><rect class="ar-tag" x="1137.3" y="865" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1154.6" y="877.5" font-size="10.5" text-anchor="middle">A13</text></a>
   </g>
-  <line class="ar-rule" x1="20" y1="1279.4" x2="1180" y2="1279.4"/>
-  <text class="ar-h" x="20" y="1309.4" font-size="15">Walkthrough</text>
-  <text class="ar-h" x="616" y="1309.4" font-size="15">Connections</text>
-  <circle class="ar-step" cx="30" cy="1335.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1339.6" font-size="11.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1339.4" font-size="11.5">What we watch</text>
-  <text class="ar-s" x="50" y="1354.4" font-size="11">The observatory follows the official ENSO sources (ENFEN, IGP and NOAA), 15 hazard-alert</text>
-  <text class="ar-s" x="50" y="1369.4" font-size="11">services and 153 news feeds. It obeys each site&#x27;s robot rules, except the news feeds it reads</text>
-  <text class="ar-s" x="50" y="1384.4" font-size="11">like a feed reader, at most once a day.</text>
-  <circle class="ar-step" cx="30" cy="1407.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1411.6" font-size="11.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1411.4" font-size="11.5">Three collectors every night</text>
-  <text class="ar-s" x="50" y="1426.4" font-size="11">At 21:00 a computer in Peru fetches what is blocked, at 22:50 n8n in the cloud keeps a second</text>
-  <text class="ar-s" x="50" y="1441.4" font-size="11">copy, and at 23:37 GitHub Actions fetches what it can reach and uses those copies if something</text>
-  <text class="ar-s" x="50" y="1456.4" font-size="11">fails.</text>
-  <circle class="ar-step" cx="30" cy="1479.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1483.6" font-size="11.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1483.4" font-size="11.5">A registry says who fetches what</text>
-  <text class="ar-s" x="50" y="1498.4" font-size="11">Some government pages do not answer outside Peru. Every Monday we measure what answers</text>
-  <text class="ar-s" x="50" y="1513.4" font-size="11">from where and update a registry that assigns each address to a collector.</text>
-  <circle class="ar-step" cx="30" cy="1536.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1540.6" font-size="11.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1540.4" font-size="11.5">When something fails</text>
-  <text class="ar-s" x="50" y="1555.4" font-size="11">If a source does not answer, the Peru or n8n copy, the one an administrator uploaded to the</text>
-  <text class="ar-s" x="50" y="1570.4" font-size="11">console, an Internet Archive copy or the last good published value is used. Each value shows its</text>
-  <text class="ar-s" x="50" y="1585.4" font-size="11">real date, so nothing old passes as new.</text>
-  <circle class="ar-step" cx="30" cy="1608.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1612.6" font-size="11.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="1612.4" font-size="11.5">The daily pipeline</text>
-  <text class="ar-s" x="50" y="1627.4" font-size="11">It reads and checks each value, builds the series, reads ENFEN&#x27;s official status, computes the</text>
-  <text class="ar-s" x="50" y="1642.4" font-size="11">GRD signal, filters the news by hazard and places it by department, and gives each SENAMHI</text>
-  <text class="ar-s" x="50" y="1657.4" font-size="11">warning today&#x27;s level in each district from its GeoServer. It logs every problem.</text>
-  <circle class="ar-step" cx="30" cy="1680.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1684.6" font-size="11.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="50" y="1684.4" font-size="11.5">The places and documents consoles</text>
-  <text class="ar-s" x="50" y="1699.4" font-size="11">With the site on Cloudflare, when the system is unsure where a news item happened, a</text>
-  <text class="ar-s" x="50" y="1714.4" font-size="11">reviewer fixes it in the places console; the fix applies from the next run and stays stored. If no</text>
-  <text class="ar-s" x="50" y="1729.4" font-size="11">automatic route brings an official document, an administrator downloads it in their browser and</text>
-  <text class="ar-s" x="50" y="1744.4" font-size="11">uploads it in the documents console, and the update starts at once.</text>
-  <circle class="ar-step" cx="30" cy="1767.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1771.6" font-size="11.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="50" y="1771.4" font-size="11.5">Publishing without breaking anything</text>
-  <text class="ar-s" x="50" y="1786.4" font-size="11">All files are built and validated together, the site is tested in a browser and uploaded whole. If</text>
-  <text class="ar-s" x="50" y="1801.4" font-size="11">there is a serious problem, yesterday&#x27;s site stays.</text>
-  <circle class="ar-step" cx="30" cy="1824.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1828.6" font-size="11.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="50" y="1828.4" font-size="11.5">What people see</text>
-  <text class="ar-s" x="50" y="1843.4" font-size="11">The site shows 13 views, an alert map with the level each agency gave and open downloads,</text>
-  <text class="ar-s" x="50" y="1858.4" font-size="11">with links to the original source and the archived copy next to each value. Today&#x27;s data will be</text>
-  <text class="ar-s" x="50" y="1873.4" font-size="11">tomorrow&#x27;s backup.</text>
-  <circle class="ar-step" cx="30" cy="1896.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1900.6" font-size="11.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="50" y="1900.4" font-size="11.5">Monitoring and alerts</text>
-  <text class="ar-s" x="50" y="1915.4" font-size="11">Two watchdogs check the site every 6 hours; the GitHub one relaunches the update if it falls</text>
-  <text class="ar-s" x="50" y="1930.4" font-size="11">behind and warns if a collector goes silent. Each problem becomes a GitHub alert that closes</text>
-  <text class="ar-s" x="50" y="1945.4" font-size="11">itself once resolved, except a format change, which a person closes after checking the values.</text>
-  <circle class="ar-step" cx="30" cy="1968.4" r="10"/>
-  <text class="ar-step-n" x="30" y="1972.6" font-size="11.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="50" y="1972.4" font-size="11.5">The disaster memory</text>
-  <text class="ar-s" x="50" y="1987.4" font-size="11">Apart from the daily run, a harvest every 6 hours gathers past disasters from 66 sources, places</text>
-  <text class="ar-s" x="50" y="2002.4" font-size="11">them by district and works out how often they recur and how much more damage El Niño</text>
-  <text class="ar-s" x="50" y="2017.4" font-size="11">brings. The result reaches the site through a PR a person reviews.</text>
-  <circle class="ar-step" cx="30" cy="2040.4" r="10"/>
-  <text class="ar-step-n" x="30" y="2044.6" font-size="11.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="50" y="2044.4" font-size="11.5">The bulletin by email</text>
-  <text class="ar-s" x="50" y="2059.4" font-size="11">Every day a bulletin is built from the publication: each department&#x27;s level today for El Niño</text>
-  <text class="ar-s" x="50" y="2074.4" font-size="11">hazards, what is coming according to ENFEN and what changed. n8n checks it every hour and</text>
-  <text class="ar-s" x="50" y="2089.4" font-size="11">emails it through Gmail to subscribers, right away if something rises to orange or red and</text>
-  <text class="ar-s" x="50" y="2104.4" font-size="11">otherwise in a digest.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1335.4" r="9"/>
-  <text class="ar-t" x="626" y="1339.2" font-size="10.5" text-anchor="middle">A</text>
-  <text class="ar-t" x="646" y="1339.4" font-size="11.5">Downloaded every night</text>
-  <text class="ar-m" x="646" y="1353.4" font-size="10.5">Official sources and alerts → Collectors (Actions, n8n, Peru)</text>
-  <text class="ar-s" x="646" y="1368.4" font-size="11">Every night the collectors download the official data and alerts. What only answers inside the</text>
-  <text class="ar-s" x="646" y="1383.4" font-size="11">country, like the ENFEN portal, is fetched by the computer in Peru.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1406.4" r="9"/>
-  <text class="ar-t" x="626" y="1410.2" font-size="10.5" text-anchor="middle">B</text>
-  <text class="ar-t" x="646" y="1410.4" font-size="11.5">News feeds</text>
-  <text class="ar-m" x="646" y="1424.4" font-size="10.5">News → Collectors (Actions, n8n, Peru)</text>
-  <text class="ar-s" x="646" y="1439.4" font-size="11">GitHub Actions reads the news on every run and n8n keeps a copy. Google News forbids robots:</text>
-  <text class="ar-s" x="646" y="1454.4" font-size="11">it is read like a feed reader, at most once a day.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1477.4" r="9"/>
-  <text class="ar-t" x="626" y="1481.2" font-size="10.5" text-anchor="middle">C</text>
-  <text class="ar-t" x="646" y="1481.4" font-size="11.5">Data with its origin</text>
-  <text class="ar-m" x="646" y="1495.4" font-size="10.5">Collectors (Actions, n8n, Peru) → Daily pipeline</text>
-  <text class="ar-s" x="646" y="1510.4" font-size="11">Each value arrives with who downloaded it, from where and when. When the computer in Peru</text>
-  <text class="ar-s" x="646" y="1525.4" font-size="11">pushes its copy, it also asks for the site to be updated.</text>
-  <circle class="ar-badge ar-e-fallback" cx="626" cy="1548.4" r="9"/>
-  <text class="ar-t" x="626" y="1552.2" font-size="10.5" text-anchor="middle">D</text>
-  <text class="ar-t" x="646" y="1552.4" font-size="11.5">Internet Archive copy</text>
-  <text class="ar-m" x="646" y="1566.4" font-size="10.5">Backup → Collectors (Actions, n8n, Peru)</text>
-  <text class="ar-s" x="646" y="1581.4" font-size="11">If the source, its mirror and the Peru, n8n and console copies fail (and, for ENFEN documents,</text>
-  <text class="ar-s" x="646" y="1596.4" font-size="11">IMARPE&#x27;s repository), the download uses the latest Internet Archive copy, with its date.</text>
-  <circle class="ar-badge ar-e-fallback" cx="626" cy="1619.4" r="9"/>
-  <text class="ar-t" x="626" y="1623.2" font-size="10.5" text-anchor="middle">E</text>
-  <text class="ar-t" x="646" y="1623.4" font-size="11.5">If a source fails</text>
-  <text class="ar-m" x="646" y="1637.4" font-size="10.5">Backup → Daily pipeline</text>
-  <text class="ar-s" x="646" y="1652.4" font-size="11">If a source does not answer today, its last good published value is used, with its real date. A</text>
-  <text class="ar-s" x="646" y="1667.4" font-size="11">missing news history is restored from the data-archive copy.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1690.4" r="9"/>
-  <text class="ar-t" x="626" y="1694.2" font-size="10.5" text-anchor="middle">F</text>
-  <text class="ar-t" x="646" y="1694.4" font-size="11.5">Checked data</text>
-  <text class="ar-m" x="646" y="1708.4" font-size="10.5">Daily pipeline → Publication</text>
-  <text class="ar-s" x="646" y="1723.4" font-size="11">Series, official statuses, the GRD signal, placed news and the list of problems go on to build the</text>
-  <text class="ar-s" x="646" y="1738.4" font-size="11">files people will see.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1761.4" r="9"/>
-  <text class="ar-t" x="626" y="1765.2" font-size="10.5" text-anchor="middle">G</text>
-  <text class="ar-t" x="646" y="1765.4" font-size="11.5">Published and checked</text>
-  <text class="ar-m" x="646" y="1779.4" font-size="10.5">Publication → Website</text>
-  <text class="ar-s" x="646" y="1794.4" font-size="11">The site is uploaded whole at once and then checked to make sure the live page shows the new</text>
-  <text class="ar-s" x="646" y="1809.4" font-size="11">version. If something serious failed, yesterday&#x27;s stays.</text>
-  <circle class="ar-badge ar-e-control" cx="626" cy="1832.4" r="9"/>
-  <text class="ar-t" x="626" y="1836.2" font-size="10.5" text-anchor="middle">H</text>
-  <text class="ar-t" x="646" y="1836.4" font-size="11.5">Today backs up tomorrow</text>
-  <text class="ar-m" x="646" y="1850.4" font-size="10.5">Website → Backup</text>
-  <text class="ar-s" x="646" y="1865.4" font-size="11">What the site shows today is what tomorrow&#x27;s run uses as the last good value if a source fails.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1888.4" r="9"/>
-  <text class="ar-t" x="626" y="1892.2" font-size="10.5" text-anchor="middle">I</text>
-  <text class="ar-t" x="646" y="1892.4" font-size="11.5">Permanent copy</text>
-  <text class="ar-m" x="646" y="1906.4" font-size="10.5">Daily pipeline → Backup</text>
-  <text class="ar-s" x="646" y="1921.4" font-size="11">After each good run, the new raw responses and the news history are saved in an archive that</text>
-  <text class="ar-s" x="646" y="1936.4" font-size="11">never deletes anything.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="1959.4" r="9"/>
-  <text class="ar-t" x="626" y="1963.2" font-size="10.5" text-anchor="middle">J</text>
-  <text class="ar-t" x="646" y="1963.4" font-size="11.5">Items to review</text>
-  <text class="ar-m" x="646" y="1977.4" font-size="10.5">Publication → Places and documents console</text>
-  <text class="ar-s" x="646" y="1992.4" font-size="11">The console has the last 120 days of news and opens on doubtful places, so a person can</text>
-  <text class="ar-s" x="646" y="2007.4" font-size="11">confirm or fix them. It also lists the documents the run could not download.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="2030.4" r="9"/>
-  <text class="ar-t" x="626" y="2034.2" font-size="10.5" text-anchor="middle">K</text>
-  <text class="ar-t" x="646" y="2034.4" font-size="11.5">Place corrections</text>
-  <text class="ar-m" x="646" y="2048.4" font-size="10.5">Places and documents console → Daily pipeline</text>
-  <text class="ar-s" x="646" y="2063.4" font-size="11">Corrections are applied in the next run and have the final say. If the console does not answer,</text>
-  <text class="ar-s" x="646" y="2078.4" font-size="11">the ones already published are used.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="2101.4" r="9"/>
-  <text class="ar-t" x="626" y="2105.2" font-size="10.5" text-anchor="middle">L</text>
-  <text class="ar-t" x="646" y="2105.4" font-size="11.5">PDF uploaded by hand</text>
-  <text class="ar-m" x="646" y="2119.4" font-size="10.5">Places and documents console → Collectors (Actions, n8n, Peru)</text>
-  <text class="ar-s" x="646" y="2134.4" font-size="11">If no automatic route brings an official document, an administrator uploads it in the console: it</text>
-  <text class="ar-s" x="646" y="2149.4" font-size="11">goes to the data-manual branch, the download uses it as one more copy and the update starts</text>
-  <text class="ar-s" x="646" y="2164.4" font-size="11">right away.</text>
-  <circle class="ar-badge ar-e-control" cx="626" cy="2187.4" r="9"/>
-  <text class="ar-t" x="626" y="2191.2" font-size="10.5" text-anchor="middle">M</text>
-  <text class="ar-t" x="646" y="2191.4" font-size="11.5">Adjusts who fetches what</text>
-  <text class="ar-m" x="646" y="2205.4" font-size="10.5">Operations and monitoring → Collectors (Actions, n8n, Peru)</text>
-  <text class="ar-s" x="646" y="2220.4" font-size="11">Every Monday it measures which sources answer from each place and updates the registry the</text>
-  <text class="ar-s" x="646" y="2235.4" font-size="11">three collectors follow; if the probe has not run in 8 days, the watchdog relaunches it.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="2258.4" r="9"/>
-  <text class="ar-t" x="626" y="2262.2" font-size="10.5" text-anchor="middle">N</text>
-  <text class="ar-t" x="646" y="2262.4" font-size="11.5">Checked every 6 hours</text>
-  <text class="ar-m" x="646" y="2276.4" font-size="10.5">Website → Operations and monitoring</text>
-  <text class="ar-s" x="646" y="2291.4" font-size="11">Two watchdogs, one on GitHub and one on n8n, check every 6 hours that the site is less than</text>
-  <text class="ar-s" x="646" y="2306.4" font-size="11">30 hours old.</text>
-  <circle class="ar-badge ar-e-trigger" cx="626" cy="2329.4" r="9"/>
-  <text class="ar-t" x="626" y="2333.2" font-size="10.5" text-anchor="middle">O</text>
-  <text class="ar-t" x="646" y="2333.4" font-size="11.5">Re-runs or runs by hand</text>
-  <text class="ar-m" x="646" y="2347.4" font-size="10.5">Operations and monitoring → Daily pipeline</text>
-  <text class="ar-s" x="646" y="2362.4" font-size="11">If the site is behind, the watchdog relaunches the update. People also start it when they</text>
-  <text class="ar-s" x="646" y="2377.4" font-size="11">approve changes or by hand.</text>
-  <circle class="ar-badge ar-e-control" cx="626" cy="2400.4" r="9"/>
-  <text class="ar-t" x="626" y="2404.2" font-size="10.5" text-anchor="middle">P</text>
-  <text class="ar-t" x="646" y="2404.4" font-size="11.5">Problem alerts</text>
-  <text class="ar-m" x="646" y="2418.4" font-size="10.5">Publication → Operations and monitoring</text>
-  <text class="ar-s" x="646" y="2433.4" font-size="11">Each problem in the run becomes an alert on GitHub, which closes by itself once the problem</text>
-  <text class="ar-s" x="646" y="2448.4" font-size="11">goes away; a person closes a format change after checking the values.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="2471.4" r="9"/>
-  <text class="ar-t" x="626" y="2475.2" font-size="10.5" text-anchor="middle">Q</text>
-  <text class="ar-t" x="646" y="2475.4" font-size="11.5">Catalogue and indicators via PR</text>
-  <text class="ar-m" x="646" y="2489.4" font-size="10.5">Disaster memory → Website</text>
-  <text class="ar-s" x="646" y="2504.4" font-size="11">When the harvest finishes it opens a PR with the catalogue and its indicators; once merged, the</text>
-  <text class="ar-s" x="646" y="2519.4" font-size="11">site publishes them in the Disaster memory view.</text>
-  <circle class="ar-badge ar-e-data" cx="626" cy="2542.4" r="9"/>
-  <text class="ar-t" x="626" y="2546.2" font-size="10.5" text-anchor="middle">R</text>
-  <text class="ar-t" x="646" y="2546.4" font-size="11.5">The day&#x27;s bulletin</text>
-  <text class="ar-m" x="646" y="2560.4" font-size="10.5">Publication → Bulletin by email</text>
-  <text class="ar-s" x="646" y="2575.4" font-size="11">The publication includes the bulletin, its email, its image and its Atom feed; n8n reads the</text>
-  <text class="ar-s" x="646" y="2590.4" font-size="11">published bulletin every hour and sends only what changed.</text>
-  <circle class="ar-badge ar-e-human" cx="626" cy="2613.4" r="9"/>
-  <text class="ar-t" x="626" y="2617.2" font-size="10.5" text-anchor="middle">S</text>
-  <text class="ar-t" x="646" y="2617.4" font-size="11.5">Subscription</text>
-  <text class="ar-m" x="646" y="2631.4" font-size="10.5">Website → Bulletin by email</text>
-  <text class="ar-s" x="646" y="2646.4" font-size="11">On the Bulletin tab anyone can ask to get it by email; it is activated by confirming from the</text>
-  <text class="ar-s" x="646" y="2661.4" font-size="11">email and every send carries a one-click unsubscribe.</text>
+  <g class="ar-node-g" id="as-n-s-tablero" data-node="s-tablero">
+    <title>Tablero. A page with a login, to decide every morning. It joins what the institutions say, what is coming in the next days and what each area reports, and flags what does not match. It has its own robot, which sends data several times a day without waiting for the daily publication, and its own database.</title>
+    <rect class="ar-node ar-g-site" x="20" y="1098" width="280" height="178.5" rx="8"/>
+    <rect class="ar-f-site" x="20" y="1106" width="4" height="162.5" rx="2"/>
+    <circle class="ar-step" cx="41" cy="1119" r="10"/>
+    <text class="ar-step-n" x="41" y="1123.2" font-size="12" text-anchor="middle">12</text>
+    <text class="ar-t" x="58" y="1124" font-size="14">Tablero</text>
+    <text class="ar-s" x="32" y="1146.4" font-size="12">A page with a login, to decide every</text>
+    <text class="ar-s" x="32" y="1162.9" font-size="12">morning. It joins what the institutions say,</text>
+    <text class="ar-s" x="32" y="1179.5" font-size="12">what is coming in the next days and what</text>
+    <text class="ar-s" x="32" y="1196" font-size="12">each area reports, and flags what does</text>
+    <text class="ar-s" x="32" y="1212.6" font-size="12">not match. It has its own robot, which</text>
+    <text class="ar-s" x="32" y="1229.2" font-size="12">sends data several times a day without</text>
+    <text class="ar-s" x="32" y="1245.7" font-size="12">waiting for the daily publication, and its</text>
+    <text class="ar-s" x="32" y="1262.3" font-size="12">own database.</text>
+    <a class="ar-annex" href="anexos/a16-en.svg" data-annex="a16"><title>Annex A16: Tablero: internal data, console and screens</title><rect class="ar-tag" x="257.3" y="1105" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="274.6" y="1117.5" font-size="10.5" text-anchor="middle">A16</text></a>
+    <a class="ar-annex" href="anexos/a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="218.5" y="1105" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="235.9" y="1117.5" font-size="10.5" text-anchor="middle">A15</text></a>
+  </g>
+  <line class="ar-rule" x1="20" y1="1312.5" x2="1180" y2="1312.5"/>
+  <text class="ar-h" x="20" y="1342.5" font-size="15">Walkthrough</text>
+  <text class="ar-h" x="616" y="1342.5" font-size="15">Connections</text>
+  <circle class="ar-step" cx="30" cy="1368.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1372.7" font-size="11.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1372.5" font-size="11.5">What we watch</text>
+  <text class="ar-s" x="50" y="1387.5" font-size="11">The observatory follows the official ENSO sources (ENFEN, IGP and NOAA), 15 hazard-alert</text>
+  <text class="ar-s" x="50" y="1402.5" font-size="11">services and 153 news feeds. It obeys each site&#x27;s robot rules, except the news feeds it reads</text>
+  <text class="ar-s" x="50" y="1417.5" font-size="11">like a feed reader, at most once a day.</text>
+  <circle class="ar-step" cx="30" cy="1440.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1444.7" font-size="11.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1444.5" font-size="11.5">Three collectors every night</text>
+  <text class="ar-s" x="50" y="1459.5" font-size="11">At 21:00 a computer in Peru fetches what is blocked, at 22:50 n8n in the cloud keeps a second</text>
+  <text class="ar-s" x="50" y="1474.5" font-size="11">copy, and at 23:37 GitHub Actions fetches what it can reach and uses those copies if something</text>
+  <text class="ar-s" x="50" y="1489.5" font-size="11">fails.</text>
+  <circle class="ar-step" cx="30" cy="1512.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1516.7" font-size="11.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1516.5" font-size="11.5">A registry says who fetches what</text>
+  <text class="ar-s" x="50" y="1531.5" font-size="11">Some government pages do not answer outside Peru. Every Monday we measure what answers</text>
+  <text class="ar-s" x="50" y="1546.5" font-size="11">from where and update a registry that assigns each address to a collector.</text>
+  <circle class="ar-step" cx="30" cy="1569.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1573.7" font-size="11.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1573.5" font-size="11.5">When something fails</text>
+  <text class="ar-s" x="50" y="1588.5" font-size="11">If a source does not answer, the Peru or n8n copy, the one an administrator uploaded to the</text>
+  <text class="ar-s" x="50" y="1603.5" font-size="11">console, an Internet Archive copy or the last good published value is used. Each value shows its</text>
+  <text class="ar-s" x="50" y="1618.5" font-size="11">real date, so nothing old passes as new.</text>
+  <circle class="ar-step" cx="30" cy="1641.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1645.7" font-size="11.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1645.5" font-size="11.5">The daily pipeline</text>
+  <text class="ar-s" x="50" y="1660.5" font-size="11">It reads and checks each value, builds the series, reads ENFEN&#x27;s official status, computes the</text>
+  <text class="ar-s" x="50" y="1675.5" font-size="11">GRD signal, filters the news by hazard and places it by department, and gives each SENAMHI</text>
+  <text class="ar-s" x="50" y="1690.5" font-size="11">warning today&#x27;s level in each district from its GeoServer. It logs every problem.</text>
+  <circle class="ar-step" cx="30" cy="1713.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1717.7" font-size="11.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="1717.5" font-size="11.5">The places and documents consoles</text>
+  <text class="ar-s" x="50" y="1732.5" font-size="11">With the site on Cloudflare, when the system is unsure where a news item happened, a</text>
+  <text class="ar-s" x="50" y="1747.5" font-size="11">reviewer fixes it in the places console; the fix applies from the next run and stays stored. If no</text>
+  <text class="ar-s" x="50" y="1762.5" font-size="11">automatic route brings an official document, an administrator downloads it in their browser and</text>
+  <text class="ar-s" x="50" y="1777.5" font-size="11">uploads it in the documents console, and the update starts at once.</text>
+  <circle class="ar-step" cx="30" cy="1800.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1804.7" font-size="11.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="50" y="1804.5" font-size="11.5">Publishing without breaking anything</text>
+  <text class="ar-s" x="50" y="1819.5" font-size="11">All files are built and validated together, the site is tested in a browser and uploaded whole. If</text>
+  <text class="ar-s" x="50" y="1834.5" font-size="11">there is a serious problem, yesterday&#x27;s site stays.</text>
+  <circle class="ar-step" cx="30" cy="1857.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1861.7" font-size="11.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="50" y="1861.5" font-size="11.5">What people see</text>
+  <text class="ar-s" x="50" y="1876.5" font-size="11">The site shows 13 views, an alert map with the level each agency gave and open downloads,</text>
+  <text class="ar-s" x="50" y="1891.5" font-size="11">with links to the original source and the archived copy next to each value. Today&#x27;s data will be</text>
+  <text class="ar-s" x="50" y="1906.5" font-size="11">tomorrow&#x27;s backup.</text>
+  <circle class="ar-step" cx="30" cy="1929.5" r="10"/>
+  <text class="ar-step-n" x="30" y="1933.7" font-size="11.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="50" y="1933.5" font-size="11.5">Monitoring and alerts</text>
+  <text class="ar-s" x="50" y="1948.5" font-size="11">Two watchdogs check the site every 6 hours; the GitHub one relaunches the update if it falls</text>
+  <text class="ar-s" x="50" y="1963.5" font-size="11">behind and warns if a collector goes silent. Each problem becomes a GitHub alert that closes</text>
+  <text class="ar-s" x="50" y="1978.5" font-size="11">itself once resolved, except a format change, which a person closes after checking the values.</text>
+  <circle class="ar-step" cx="30" cy="2001.5" r="10"/>
+  <text class="ar-step-n" x="30" y="2005.7" font-size="11.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="50" y="2005.5" font-size="11.5">The disaster memory</text>
+  <text class="ar-s" x="50" y="2020.5" font-size="11">Apart from the daily run, a harvest every 6 hours gathers past disasters from 66 sources, places</text>
+  <text class="ar-s" x="50" y="2035.5" font-size="11">them by district and works out how often they recur and how much more damage El Niño</text>
+  <text class="ar-s" x="50" y="2050.5" font-size="11">brings. The result reaches the site through a PR a person reviews.</text>
+  <circle class="ar-step" cx="30" cy="2073.5" r="10"/>
+  <text class="ar-step-n" x="30" y="2077.7" font-size="11.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="50" y="2077.5" font-size="11.5">The bulletin by email</text>
+  <text class="ar-s" x="50" y="2092.5" font-size="11">Every day a bulletin is built from the publication: each department&#x27;s level today for El Niño</text>
+  <text class="ar-s" x="50" y="2107.5" font-size="11">hazards, what is coming according to ENFEN and what changed. n8n checks it every hour and</text>
+  <text class="ar-s" x="50" y="2122.5" font-size="11">emails it through Gmail to subscribers, right away if something rises to orange or red and</text>
+  <text class="ar-s" x="50" y="2137.5" font-size="11">otherwise in a digest.</text>
+  <circle class="ar-step" cx="30" cy="2160.5" r="10"/>
+  <text class="ar-step-n" x="30" y="2164.7" font-size="11.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="50" y="2164.5" font-size="11.5">The Tablero</text>
+  <text class="ar-s" x="50" y="2179.5" font-size="11">People whose account has permission to see it open the Tablero and find what the institutions</text>
+  <text class="ar-s" x="50" y="2194.5" font-size="11">say, what is coming in the next days and how their own sites are, based on what each area</text>
+  <text class="ar-s" x="50" y="2209.5" font-size="11">loads. A robot feeds it several times a day; if a source fails, it says &#x27;no data&#x27; and why.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1368.5" r="9"/>
+  <text class="ar-t" x="626" y="1372.3" font-size="10.5" text-anchor="middle">A</text>
+  <text class="ar-t" x="646" y="1372.5" font-size="11.5">Downloaded every night</text>
+  <text class="ar-m" x="646" y="1386.5" font-size="10.5">Official sources and alerts → Collectors (Actions, n8n, Peru)</text>
+  <text class="ar-s" x="646" y="1401.5" font-size="11">Every night the collectors download the official data and alerts. What only answers inside the</text>
+  <text class="ar-s" x="646" y="1416.5" font-size="11">country, like COEN&#x27;s reports and SENAMHI&#x27;s list of warnings, is fetched by the computer in Peru.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1439.5" r="9"/>
+  <text class="ar-t" x="626" y="1443.3" font-size="10.5" text-anchor="middle">B</text>
+  <text class="ar-t" x="646" y="1443.5" font-size="11.5">News feeds</text>
+  <text class="ar-m" x="646" y="1457.5" font-size="10.5">News → Collectors (Actions, n8n, Peru)</text>
+  <text class="ar-s" x="646" y="1472.5" font-size="11">GitHub Actions reads the news on every run and n8n keeps a copy. Google News forbids robots:</text>
+  <text class="ar-s" x="646" y="1487.5" font-size="11">it is read like a feed reader, at most once a day.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1510.5" r="9"/>
+  <text class="ar-t" x="626" y="1514.3" font-size="10.5" text-anchor="middle">C</text>
+  <text class="ar-t" x="646" y="1514.5" font-size="11.5">Data with its origin</text>
+  <text class="ar-m" x="646" y="1528.5" font-size="10.5">Collectors (Actions, n8n, Peru) → Daily pipeline</text>
+  <text class="ar-s" x="646" y="1543.5" font-size="11">Each value arrives with who downloaded it, from where and when. When the computer in Peru</text>
+  <text class="ar-s" x="646" y="1558.5" font-size="11">pushes its copy, it also asks for the site to be updated.</text>
+  <circle class="ar-badge ar-e-fallback" cx="626" cy="1581.5" r="9"/>
+  <text class="ar-t" x="626" y="1585.3" font-size="10.5" text-anchor="middle">D</text>
+  <text class="ar-t" x="646" y="1585.5" font-size="11.5">Internet Archive copy</text>
+  <text class="ar-m" x="646" y="1599.5" font-size="10.5">Backup → Collectors (Actions, n8n, Peru)</text>
+  <text class="ar-s" x="646" y="1614.5" font-size="11">If the source, its mirror and the Peru, n8n and console copies fail (and, for ENFEN documents,</text>
+  <text class="ar-s" x="646" y="1629.5" font-size="11">IMARPE&#x27;s repository), the download uses the latest Internet Archive copy, with its date.</text>
+  <circle class="ar-badge ar-e-fallback" cx="626" cy="1652.5" r="9"/>
+  <text class="ar-t" x="626" y="1656.3" font-size="10.5" text-anchor="middle">E</text>
+  <text class="ar-t" x="646" y="1656.5" font-size="11.5">If a source fails</text>
+  <text class="ar-m" x="646" y="1670.5" font-size="10.5">Backup → Daily pipeline</text>
+  <text class="ar-s" x="646" y="1685.5" font-size="11">If a source does not answer today, its last good published value is used, with its real date. A</text>
+  <text class="ar-s" x="646" y="1700.5" font-size="11">missing news history is restored from the data-archive copy.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1723.5" r="9"/>
+  <text class="ar-t" x="626" y="1727.3" font-size="10.5" text-anchor="middle">F</text>
+  <text class="ar-t" x="646" y="1727.5" font-size="11.5">Checked data</text>
+  <text class="ar-m" x="646" y="1741.5" font-size="10.5">Daily pipeline → Publication</text>
+  <text class="ar-s" x="646" y="1756.5" font-size="11">Series, official statuses, the GRD signal, placed news and the list of problems go on to build the</text>
+  <text class="ar-s" x="646" y="1771.5" font-size="11">files people will see.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1794.5" r="9"/>
+  <text class="ar-t" x="626" y="1798.3" font-size="10.5" text-anchor="middle">G</text>
+  <text class="ar-t" x="646" y="1798.5" font-size="11.5">Published and checked</text>
+  <text class="ar-m" x="646" y="1812.5" font-size="10.5">Publication → Website</text>
+  <text class="ar-s" x="646" y="1827.5" font-size="11">The site is uploaded whole at once and then checked to make sure the live page shows the new</text>
+  <text class="ar-s" x="646" y="1842.5" font-size="11">version. If something serious failed, yesterday&#x27;s stays.</text>
+  <circle class="ar-badge ar-e-control" cx="626" cy="1865.5" r="9"/>
+  <text class="ar-t" x="626" y="1869.3" font-size="10.5" text-anchor="middle">H</text>
+  <text class="ar-t" x="646" y="1869.5" font-size="11.5">Today backs up tomorrow</text>
+  <text class="ar-m" x="646" y="1883.5" font-size="10.5">Website → Backup</text>
+  <text class="ar-s" x="646" y="1898.5" font-size="11">What the site shows today is what tomorrow&#x27;s run uses as the last good value if a source fails.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1921.5" r="9"/>
+  <text class="ar-t" x="626" y="1925.3" font-size="10.5" text-anchor="middle">I</text>
+  <text class="ar-t" x="646" y="1925.5" font-size="11.5">Permanent copy</text>
+  <text class="ar-m" x="646" y="1939.5" font-size="10.5">Daily pipeline → Backup</text>
+  <text class="ar-s" x="646" y="1954.5" font-size="11">After each good run, the new raw responses and the news history are saved in an archive that</text>
+  <text class="ar-s" x="646" y="1969.5" font-size="11">never deletes anything.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="1992.5" r="9"/>
+  <text class="ar-t" x="626" y="1996.3" font-size="10.5" text-anchor="middle">J</text>
+  <text class="ar-t" x="646" y="1996.5" font-size="11.5">Items to review</text>
+  <text class="ar-m" x="646" y="2010.5" font-size="10.5">Publication → Places and documents console</text>
+  <text class="ar-s" x="646" y="2025.5" font-size="11">The console has the last 120 days of news and opens on doubtful places, so a person can</text>
+  <text class="ar-s" x="646" y="2040.5" font-size="11">confirm or fix them. It also lists the documents the run could not download.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2063.5" r="9"/>
+  <text class="ar-t" x="626" y="2067.3" font-size="10.5" text-anchor="middle">K</text>
+  <text class="ar-t" x="646" y="2067.5" font-size="11.5">Place corrections</text>
+  <text class="ar-m" x="646" y="2081.5" font-size="10.5">Places and documents console → Daily pipeline</text>
+  <text class="ar-s" x="646" y="2096.5" font-size="11">Corrections are applied in the next run and have the final say. If the console does not answer,</text>
+  <text class="ar-s" x="646" y="2111.5" font-size="11">the ones already published are used.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2134.5" r="9"/>
+  <text class="ar-t" x="626" y="2138.3" font-size="10.5" text-anchor="middle">L</text>
+  <text class="ar-t" x="646" y="2138.5" font-size="11.5">Uploaded PDF</text>
+  <text class="ar-m" x="646" y="2152.5" font-size="10.5">Places and documents console → Collectors (Actions, n8n, Peru)</text>
+  <text class="ar-s" x="646" y="2167.5" font-size="11">If no automatic route brings an official document, an administrator uploads it in the console: it</text>
+  <text class="ar-s" x="646" y="2182.5" font-size="11">goes to the data-manual branch, the download uses it as one more copy and the update starts</text>
+  <text class="ar-s" x="646" y="2197.5" font-size="11">right away.</text>
+  <circle class="ar-badge ar-e-control" cx="626" cy="2220.5" r="9"/>
+  <text class="ar-t" x="626" y="2224.3" font-size="10.5" text-anchor="middle">M</text>
+  <text class="ar-t" x="646" y="2224.5" font-size="11.5">Adjusts who fetches what</text>
+  <text class="ar-m" x="646" y="2238.5" font-size="10.5">Operations and monitoring → Collectors (Actions, n8n, Peru)</text>
+  <text class="ar-s" x="646" y="2253.5" font-size="11">Every Monday it measures which sources answer from each place and updates the registry the</text>
+  <text class="ar-s" x="646" y="2268.5" font-size="11">three collectors follow; if the probe has not run in 8 days, the watchdog relaunches it.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2291.5" r="9"/>
+  <text class="ar-t" x="626" y="2295.3" font-size="10.5" text-anchor="middle">N</text>
+  <text class="ar-t" x="646" y="2295.5" font-size="11.5">Checked every 6 hours</text>
+  <text class="ar-m" x="646" y="2309.5" font-size="10.5">Website → Operations and monitoring</text>
+  <text class="ar-s" x="646" y="2324.5" font-size="11">Two watchdogs, one on GitHub and one on n8n, check every 6 hours that the site is less than</text>
+  <text class="ar-s" x="646" y="2339.5" font-size="11">30 hours old.</text>
+  <circle class="ar-badge ar-e-trigger" cx="626" cy="2362.5" r="9"/>
+  <text class="ar-t" x="626" y="2366.3" font-size="10.5" text-anchor="middle">O</text>
+  <text class="ar-t" x="646" y="2366.5" font-size="11.5">Re-runs or runs by hand</text>
+  <text class="ar-m" x="646" y="2380.5" font-size="10.5">Operations and monitoring → Daily pipeline</text>
+  <text class="ar-s" x="646" y="2395.5" font-size="11">If the site is behind, the watchdog relaunches the update. People also start it when they</text>
+  <text class="ar-s" x="646" y="2410.5" font-size="11">approve changes or by hand.</text>
+  <circle class="ar-badge ar-e-control" cx="626" cy="2433.5" r="9"/>
+  <text class="ar-t" x="626" y="2437.3" font-size="10.5" text-anchor="middle">P</text>
+  <text class="ar-t" x="646" y="2437.5" font-size="11.5">Problem alerts</text>
+  <text class="ar-m" x="646" y="2451.5" font-size="10.5">Publication → Operations and monitoring</text>
+  <text class="ar-s" x="646" y="2466.5" font-size="11">Each problem in the run becomes an alert on GitHub, which closes by itself once the problem</text>
+  <text class="ar-s" x="646" y="2481.5" font-size="11">goes away; a person closes a format change after checking the values.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2504.5" r="9"/>
+  <text class="ar-t" x="626" y="2508.3" font-size="10.5" text-anchor="middle">Q</text>
+  <text class="ar-t" x="646" y="2508.5" font-size="11.5">Catalogue and indicators via PR</text>
+  <text class="ar-m" x="646" y="2522.5" font-size="10.5">Disaster memory → Website</text>
+  <text class="ar-s" x="646" y="2537.5" font-size="11">When the harvest finishes it opens a PR with the catalogue and its indicators; once merged, the</text>
+  <text class="ar-s" x="646" y="2552.5" font-size="11">site publishes them in the Disaster memory view.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2575.5" r="9"/>
+  <text class="ar-t" x="626" y="2579.3" font-size="10.5" text-anchor="middle">R</text>
+  <text class="ar-t" x="646" y="2579.5" font-size="11.5">The day&#x27;s bulletin</text>
+  <text class="ar-m" x="646" y="2593.5" font-size="10.5">Publication → Bulletin by email</text>
+  <text class="ar-s" x="646" y="2608.5" font-size="11">The publication includes the bulletin, its email, its image and its Atom feed; n8n reads the</text>
+  <text class="ar-s" x="646" y="2623.5" font-size="11">published bulletin every hour and sends only what changed.</text>
+  <circle class="ar-badge ar-e-human" cx="626" cy="2646.5" r="9"/>
+  <text class="ar-t" x="626" y="2650.3" font-size="10.5" text-anchor="middle">S</text>
+  <text class="ar-t" x="646" y="2650.5" font-size="11.5">Subscription</text>
+  <text class="ar-m" x="646" y="2664.5" font-size="10.5">Website → Bulletin by email</text>
+  <text class="ar-s" x="646" y="2679.5" font-size="11">On the Bulletin tab anyone can ask to get it by email; it is activated by confirming from the</text>
+  <text class="ar-s" x="646" y="2694.5" font-size="11">email and every send carries a one-click unsubscribe.</text>
+  <circle class="ar-badge ar-e-data" cx="626" cy="2717.5" r="9"/>
+  <text class="ar-t" x="626" y="2721.3" font-size="10.5" text-anchor="middle">T</text>
+  <text class="ar-t" x="646" y="2721.5" font-size="11.5">ENFEN and headlines</text>
+  <text class="ar-m" x="646" y="2735.5" font-size="10.5">Website → Tablero</text>
+  <text class="ar-s" x="646" y="2750.5" font-size="11">The Tablero takes ENFEN&#x27;s status and the headlines from the site. The rest is read by its own</text>
+  <text class="ar-s" x="646" y="2765.5" font-size="11">robots from other institutions, and arrives several times a day.</text>
 </svg>

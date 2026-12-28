@@ -50,6 +50,7 @@ Cada nota (`news/items.jsonl`, `geo/items.json`) y cada aviso de
 | `texto` | El titular o el resumen nombran el lugar | 0,55–0,95 según la regla |
 | `medio` | Un medio regional que no nombra lugar: su departamento | 0,5 (0,6 gobiernos regionales; 0,35 búsquedas de Google Noticias, que no se publica) |
 | `correccion` | Una persona en la consola | 1,0 |
+| `zonas` | Un aviso meteorológico del SENAMHI con mapas: los departamentos de sus zonas, los de nivel más alto primero (`sourcefeed.places_from_zones`) | 1,0 |
 | `region` | Solo en el mapa de alertas: un aviso del SENAMHI sin PDF ni boletín del mismo aviso, por las regiones que nombra («sierra sur») | 0,6 (se marca «≈») |
 | `anterior` | Notas guardadas antes de esta versión, sin pistas para volver a ubicarlas | 0,7 |
 

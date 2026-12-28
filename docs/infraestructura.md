@@ -7,7 +7,7 @@ parte está en [arquitectura](arquitectura.md) (diagramas y contrato de datos) y
 nombrar un flujo de GitHub Actions o su horario, una ruta de `/api/`, una tabla de la base D1 o un secreto o vínculo
 que use el backend.
 
-Revisado el 30 de noviembre de 2026.
+Revisado el 28 de diciembre de 2026.
 
 ## En una mirada
 
@@ -39,7 +39,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `drift-audit.yml` | `43 10 * * 1` | Lunes 05:43 | Relee la última semana de `data-archive` buscando deriva de formato ([auditoria-deriva-fuentes](auditoria-deriva-fuentes.md)) |
 | `tablero-prospectiva.yml` | `40 9 * * *`, `25 11 * * *`, `40 21 * * *` y `25 23 * * *`; sus pruebas, en PR | 04:40, 06:25, 16:40 y 18:25 | Baja las corridas nuevas del ECMWF, las guarda en `data-ecmwf` y envía lo que viene al tablero ([prospectiva](tablero/prospectiva.md)) |
 | `tablero-dengue.yml` | `20 19 * * *` y `40 1 * * *`, y a pedido; sus pruebas, en PR | 14:20 y 20:40 | Lee la sala diaria de dengue del CDC, arma las dos listas de distritos, las sella y las guarda en `data-dengue`; abre una incidencia si la lista envejece o acierta menos que el mapa de casos ([dengue](tablero/dengue.md)) |
-| `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
+| `n8n.yml` | `17 13 * * 1`, en los PR que cambian `n8n/`, el registro o el código que usa, y a pedido | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
 | `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
 | `capture-fixtures.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` | — | Captura respuestas reales de las fuentes para las pruebas |
@@ -102,5 +102,12 @@ Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
    toma la copia más reciente de `data-peru`, `data-n8n`, `data-manual` o el Internet Archive, marcándola en el sitio.
    Si todo pasa las pruebas, despliega en Cloudflare Pages y comprueba que el sitio en vivo sirve esa publicación; si
    algo falla, queda la publicación anterior.
-4. Cada 6 horas, `watchdog.yml` (y el vigilante de n8n) leen el sitio en vivo desde fuera.
-5. Los lunes se mide de nuevo qué fuente responde desde dónde (`probe-sources.yml`) y se audita la deriva de formato.
+4. 12:17 Lima: otra corrida de `observatory.yml`, para que los avisos no lleguen a tener un día.
+5. Todo el día: `tablero.yml` envía al tablero lo que dicen las instituciones; `tablero-prospectiva.yml`, lo que viene, y
+   `tablero-dengue.yml` guarda sus listas, que el sitio recoge en su corrida siguiente.
+6. Cada 6 horas, `watchdog.yml` (y el vigilante de n8n) leen el sitio en vivo desde fuera. El de GitHub revisa además los
+   recolectores, los otros flujos programados y el tablero.
+7. Los lunes se mide de nuevo qué fuente responde desde dónde (`probe-sources.yml`) y se audita la deriva de formato.
+
+Son las horas pedidas. GitHub empieza las corridas programadas con atraso, a veces de varias horas
+([operaciones](operaciones.md#flujos-de-github-actions)).

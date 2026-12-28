@@ -18,8 +18,10 @@ python -m enso.tablero.prospectiva --corridas /tmp/ecmwf --salida /tmp/prospecti
 python ../docs/tablero/contrato/validar.py prospectiva /tmp/prospectiva.json
 ```
 
-La primera vez baja las corridas en línea (una tarda cerca de un minuto y pesa unos 27 MB); después, solo las nuevas. En
-GitHub lo corre `tablero-prospectiva.yml` cuatro veces al día.
+La primera vez baja, de las ocho últimas corridas de las 00 y las 12 UTC, las que sigan en línea (cada una pesa de
+38 a 41 MB y en GitHub baja en menos de 20 segundos); después, solo las nuevas. En GitHub lo corre `tablero-prospectiva.yml`, programado a las 04:40,
+06:25, 16:40 y 18:25 de Lima. Comprueba el contrato y envía el documento a `/api/tablero/ingesta/prospectiva`. Del 25 al 28
+de diciembre GitHub empezó esas corridas entre 3 y 7 horas tarde: ninguna de la mañana llegó antes de las 07:00.
 
 ## Cómo leer cada número
 
@@ -30,9 +32,12 @@ GitHub lo corre `tablero-prospectiva.yml` cuatro veces al día.
 - **Los días 8 a 14 se dicen por semana.** El modelo no distingue un día de otro a esa distancia.
 - **SONICS: 3 es rojo. SILVIA: 4 es rojo y 1 es normal.** Se traducen a la escala común en `pro_senamhi.py`.
 - **El día de una capa del SENAMHI es el de su campo `fecha`.** El 24 de diciembre de 2026 la capa `-01` de SONICS era del 23.
+  Lo ya pasado no se publica: ese día, SONICS llega hasta el día 5 y no hasta el 6.
 - **El total de centros de salud y de vías es fijo**, del INEI (2022) y del MTC (junio de 2026). Las capas del SENAMHI solo
   listan lo afectado y su número de filas cambia de un día a otro. El INEI cuenta todos los sectores y el SENAMHI no dice
   cuáles incluye: la fracción es una referencia, no una tasa.
+- **SONICS por departamento:** el nivel más alto que toca al menos un centro de salud o un tramo de vía nacional. Si no toca
+  nada, «Sin crecida prevista».
 - **SILVIA por departamento:** el nivel más alto que alcanza al menos una de cada diez cuencas. Con el máximo, 23 de 25
   departamentos salían en rojo entre el 24 y el 26 de diciembre. El corte es provisional.
 
@@ -47,9 +52,11 @@ GitHub lo corre `tablero-prospectiva.yml` cuatro veces al día.
 
 ## Archivo de corridas
 
-El ECMWF conserva en línea las 12 últimas. La rama `data-ecmwf` guarda cada una recortada al Perú, con los siete umbrales
-y los 14 días: unos 230 KB por corrida, 83 MB en 180 días. Con eso se puede rehacer cualquier pronóstico y compararlo con lo
-que llovió. Los porcentajes se guardan enteros: con 51 pronósticos, el error de muestreo de un 50 % es de 7 puntos.
+El ECMWF conserva en línea sus 12 últimas corridas, de 2 a 3 días: hace cuatro al día y aquí se usan dos. La rama
+`data-ecmwf` guarda las que se usan, recortadas al Perú, con los siete umbrales y todos sus días (14 en la
+corrida de las 00 UTC y 15 en la de las 12): unos 230 KB por corrida, 83 MB
+en 180 días. Con eso se puede rehacer cualquier pronóstico y compararlo con lo que llovió. Los porcentajes se guardan
+enteros: con 51 pronósticos, el error de muestreo de un 50 % es de 7 puntos.
 
 ## Lo que no hace
 

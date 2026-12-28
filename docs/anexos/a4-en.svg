@@ -186,39 +186,39 @@
   </g>
   <g class="ar-edge" id="a4-e-8" data-edge="8" data-from="peru-b" data-to="relay" tabindex="0">
     <title>8. data-peru → 2 · A collector&#x27;s copy: Peru copy. Up to 7 days; warning at 36 h and relay-goal-missed, with its cause, if the communiqué or report PDF is missing.</title>
-    <path class="ar-e ar-e-data" d="M758 240 L720 240 Q714 240 714 246 L714 432 Q714 438 708 438 L682 438" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="714" cy="339" r="9"/>
-    <text class="ar-t" x="714" y="342.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M758 258 L720 258 Q714 258 714 264 L714 432 Q714 438 708 438 L682 438" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="714" cy="348" r="9"/>
+    <text class="ar-t" x="714" y="351.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a4-e-9" data-edge="9" data-from="n8n-b" data-to="relay" tabindex="0">
     <title>9. data-n8n → 2 · A collector&#x27;s copy: n8n copy. Up to 72 h; warning at 36 h.</title>
-    <path class="ar-e ar-e-data" d="M758 360 L714 360 Q708 360 708 366 L708 474 Q708 480 702 480 L682 480" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="420" r="9"/>
-    <text class="ar-t" x="708" y="423.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M758 390 L714 390 Q708 390 708 396 L708 474 Q708 480 702 480 L682 480" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="435" r="9"/>
+    <text class="ar-t" x="708" y="438.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a4-e-10" data-edge="10" data-from="manual-b" data-to="relay" tabindex="0">
     <title>10. data-manual → 2 · A collector&#x27;s copy: uploaded PDF. Looked up with the document&#x27;s own URL (or manual://enfen-informe/&lt;id&gt;).</title>
-    <path class="ar-e ar-e-data" d="M758 480 L714 480 Q708 480 708 486 L708 516 Q708 522 702 522 L682 522" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="733" cy="480" r="9"/>
-    <text class="ar-t" x="733" y="483.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M758 510 L714 510 Q708 510 708 516 L708 516 Q708 522 702 522 L682 522" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="733" cy="510" r="9"/>
+    <text class="ar-t" x="733" y="513.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a4-e-11" data-edge="11" data-from="ia" data-to="wayback" tabindex="0">
     <title>11. web.archive.org → 4 · Internet Archive: CDX and id_. After the official sources&#x27; 8 minutes it is no longer queried.</title>
-    <path class="ar-e ar-e-data" d="M758 630 L720 630 Q714 630 714 636 L714 804 Q714 810 708 810 L682 810" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="714" cy="720" r="9"/>
-    <text class="ar-t" x="714" y="723.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M758 660 L714 660 Q708 660 708 666 L708 804 Q708 810 702 810 L682 810" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="735" r="9"/>
+    <text class="ar-t" x="708" y="738.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a4-e-12" data-edge="12" data-from="live" data-to="previous" tabindex="0">
     <title>12. Live site (data/) → 5 · Last published value: sources/&lt;id&gt;.json. The previous value is read from the published site with up to 3 tries (the history and the feed status too); if the site seems down, one try per file for 2 min.</title>
-    <path class="ar-e ar-e-data" d="M758 798 L714 798 Q708 798 708 804 L708 990 Q708 996 702 996 L682 996" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="897" r="9"/>
-    <text class="ar-t" x="708" y="900.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M758 828 L714 828 Q708 828 708 834 L708 990 Q708 996 702 996 L682 996" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="912" r="9"/>
+    <text class="ar-t" x="708" y="915.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a4-e-13" data-edge="13" data-from="direct" data-to="parse" tabindex="0">
     <title>13. 1 · Official URL → Reader and validation: the first valid answer. Any rung that answers (direct, copy, mirror or archive) goes to the reader.</title>
-    <path class="ar-e ar-e-data" d="M682 282 L732 282 Q738 282 738 288 L738 288 Q738 294 744 294 L1086 294 Q1092 294 1092 288 L1092 252 Q1092 246 1098 246 L1114 246" marker-end="url(#a4-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="710" cy="282" r="9"/>
-    <text class="ar-t" x="710" y="285.8" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-data" d="M682 282 L732 282 Q738 282 738 288 L738 318 Q738 324 744 324 L1086 324 Q1092 324 1092 318 L1092 252 Q1092 246 1098 246 L1114 246" marker-end="url(#a4-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="285" r="9"/>
+    <text class="ar-t" x="1092" y="288.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="a4-e-14" data-edge="14" data-from="previous" data-to="acquired" tabindex="0">
     <title>14. 5 · Last published value → Value with provenance: carried value. Marked carried, with the date it was really obtained.</title>
@@ -355,67 +355,69 @@
     <text class="ar-m" x="414" y="1021.3" font-size="10.5">previous-publication channel</text>
   </g>
   <g class="ar-node-g" id="a4-n-peru-b" data-node="peru-b">
-    <title>data-peru. Copy from the Peru machine (git, depth 1). Warning at 36 h; no branch, relay-missing.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="195" width="280" height="90.4" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="203" width="4" height="74.4" rx="2"/>
+    <title>data-peru. Copy from the Peru machine (git, depth 1). What only answers from Peru also arrives here: COEN and SENAMHI&#x27;s list of warnings. Warning at 36 h; no branch, relay-missing.</title>
+    <rect class="ar-node ar-g-stores" x="758" y="195" width="280" height="120.7" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="203" width="4" height="104.7" rx="2"/>
     <rect class="ar-tile ar-f-stores" x="770" y="205" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-stores" transform="translate(773 208)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
     <text class="ar-t" x="808" y="224.5" font-size="12.5">data-peru</text>
     <text class="ar-s" x="770" y="256.4" font-size="11">Copy from the Peru machine (git, depth 1).</text>
-    <text class="ar-s" x="770" y="271.6" font-size="11">Warning at 36 h; no branch, relay-missing.</text>
+    <text class="ar-s" x="770" y="271.6" font-size="11">What only answers from Peru also arrives</text>
+    <text class="ar-s" x="770" y="286.8" font-size="11">here: COEN and SENAMHI&#x27;s list of warnings.</text>
+    <text class="ar-s" x="770" y="302" font-size="11">Warning at 36 h; no branch, relay-missing.</text>
     <a class="ar-annex" href="a2-en.svg" data-annex="a2"><title>Annex A2: Peru collector: the local server</title><rect class="ar-tag" x="1002.6" y="202" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="214.5" font-size="10.5" text-anchor="middle">A2</text></a>
   </g>
   <g class="ar-node-g" id="a4-n-n8n-b" data-node="n8n-b">
     <title>data-n8n. Copy from n8n on AWS. Warning at 36 h; no branch, relay-n8n-missing.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="315.4" width="280" height="90.4" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="323.4" width="4" height="74.4" rx="2"/>
-    <rect class="ar-tile ar-f-stores" x="770" y="325.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-stores" transform="translate(773 328.4)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
-    <text class="ar-t" x="808" y="344.9" font-size="12.5">data-n8n</text>
-    <text class="ar-s" x="770" y="376.8" font-size="11">Copy from n8n on AWS. Warning at 36 h; no</text>
-    <text class="ar-s" x="770" y="392" font-size="11">branch, relay-n8n-missing.</text>
-    <a class="ar-annex" href="a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="1002.6" y="322.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="334.9" font-size="10.5" text-anchor="middle">A3</text></a>
+    <rect class="ar-node ar-g-stores" x="758" y="345.7" width="280" height="90.4" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="353.7" width="4" height="74.4" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="355.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 358.7)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
+    <text class="ar-t" x="808" y="375.2" font-size="12.5">data-n8n</text>
+    <text class="ar-s" x="770" y="407.2" font-size="11">Copy from n8n on AWS. Warning at 36 h; no</text>
+    <text class="ar-s" x="770" y="422.3" font-size="11">branch, relay-n8n-missing.</text>
+    <a class="ar-annex" href="a3-en.svg" data-annex="a3"><title>Annex A3: n8n in the cloud (AWS): second copy and helper workflows</title><rect class="ar-tag" x="1002.6" y="352.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="365.2" font-size="10.5" text-anchor="middle">A3</text></a>
   </g>
   <g class="ar-node-g" id="a4-n-manual-b" data-node="manual-b">
     <title>data-manual. PDFs uploaded by hand in the documents console. It not existing is normal.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="435.7" width="280" height="90.4" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="443.7" width="4" height="74.4" rx="2"/>
-    <rect class="ar-tile ar-f-stores" x="770" y="445.7" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-stores" transform="translate(773 448.7)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
-    <text class="ar-t" x="808" y="465.2" font-size="12.5">data-manual</text>
-    <text class="ar-s" x="770" y="497.2" font-size="11">PDFs uploaded by hand in the documents</text>
-    <text class="ar-s" x="770" y="512.3" font-size="11">console. It not existing is normal.</text>
-    <a class="ar-annex" href="a7-en.svg" data-annex="a7"><title>Annex A7: Review consoles on Cloudflare</title><rect class="ar-tag" x="1002.6" y="442.7" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="455.2" font-size="10.5" text-anchor="middle">A7</text></a>
+    <rect class="ar-node ar-g-stores" x="758" y="466.1" width="280" height="90.4" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="474.1" width="4" height="74.4" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="476.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 479.1)"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="7" r="2.2"/><path d="M6 7.2v9.6M18 9.2c0 5-6 3.5-11 7.8"/></g>
+    <text class="ar-t" x="808" y="495.6" font-size="12.5">data-manual</text>
+    <text class="ar-s" x="770" y="527.5" font-size="11">PDFs uploaded by hand in the documents</text>
+    <text class="ar-s" x="770" y="542.7" font-size="11">console. It not existing is normal.</text>
+    <a class="ar-annex" href="a7-en.svg" data-annex="a7"><title>Annex A7: Review consoles on Cloudflare</title><rect class="ar-tag" x="1002.6" y="473.1" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="485.6" font-size="10.5" text-anchor="middle">A7</text></a>
   </g>
   <g class="ar-node-g" id="a4-n-ia" data-node="ia">
     <title>web.archive.org. CDX to search, id_ to fetch the original and /save/ for a new copy (only with ENSO_ARCHIVE_SAVE=1, on every run except a manual one that unticks it). Technology: CDX API, Save Page Now.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="556.1" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="564.1" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-stores" x="770" y="566.1" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-stores" transform="translate(773 569.1)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
-    <text class="ar-t" x="808" y="585.6" font-size="12.5">web.archive.org</text>
-    <text class="ar-s" x="770" y="617.5" font-size="11">CDX to search, id_ to fetch the original and</text>
-    <text class="ar-s" x="770" y="632.7" font-size="11">/save/ for a new copy (only with</text>
-    <text class="ar-s" x="770" y="647.9" font-size="11">ENSO_ARCHIVE_SAVE=1, on every run except</text>
-    <text class="ar-s" x="770" y="663" font-size="11">a manual one that unticks it).</text>
-    <rect class="ar-chip" x="770" y="672.8" width="52.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="776" y="684.8" font-size="10">CDX API</text>
-    <rect class="ar-chip" x="827.5" y="672.8" width="89.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="833.5" y="684.8" font-size="10">Save Page Now</text>
+    <rect class="ar-node ar-g-stores" x="758" y="586.4" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="594.4" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="596.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 599.4)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
+    <text class="ar-t" x="808" y="615.9" font-size="12.5">web.archive.org</text>
+    <text class="ar-s" x="770" y="647.9" font-size="11">CDX to search, id_ to fetch the original and</text>
+    <text class="ar-s" x="770" y="663" font-size="11">/save/ for a new copy (only with</text>
+    <text class="ar-s" x="770" y="678.2" font-size="11">ENSO_ARCHIVE_SAVE=1, on every run except</text>
+    <text class="ar-s" x="770" y="693.4" font-size="11">a manual one that unticks it).</text>
+    <rect class="ar-chip" x="770" y="703.2" width="52.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="715.2" font-size="10">CDX API</text>
+    <rect class="ar-chip" x="827.5" y="703.2" width="89.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="833.5" y="715.2" font-size="10">Save Page Now</text>
   </g>
   <g class="ar-node-g" id="a4-n-live" data-node="live">
     <title>Live site (data/). --previous ${SITE_URL}data: sources/&lt;id&gt;.json, the news history, the feed status and the place corrections. It tells “does not exist” (404) from “does not answer”; what it carries gets 3 tries.</title>
-    <rect class="ar-node ar-g-stores" x="758" y="730.8" width="280" height="135.9" rx="8"/>
-    <rect class="ar-f-stores" x="758" y="738.8" width="4" height="119.9" rx="2"/>
-    <rect class="ar-tile ar-f-stores" x="770" y="740.8" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-stores" transform="translate(773 743.8)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
-    <text class="ar-t" x="808" y="760.3" font-size="12.5">Live site (data/)</text>
-    <text class="ar-s" x="770" y="792.2" font-size="11">--previous ${SITE_URL}data:</text>
-    <text class="ar-s" x="770" y="807.4" font-size="11">sources/&lt;id&gt;.json, the news history, the feed</text>
-    <text class="ar-s" x="770" y="822.6" font-size="11">status and the place corrections. It tells</text>
-    <text class="ar-s" x="770" y="837.8" font-size="11">“does not exist” (404) from “does not</text>
-    <text class="ar-s" x="770" y="852.9" font-size="11">answer”; what it carries gets 3 tries.</text>
-    <a class="ar-annex" href="a9-en.svg" data-annex="a9"><title>Annex A9: The site in the browser</title><rect class="ar-tag" x="1002.6" y="737.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="750.3" font-size="10.5" text-anchor="middle">A9</text></a>
+    <rect class="ar-node ar-g-stores" x="758" y="761.2" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-stores" x="758" y="769.2" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-stores" x="770" y="771.2" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-stores" transform="translate(773 774.2)"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/></g>
+    <text class="ar-t" x="808" y="790.7" font-size="12.5">Live site (data/)</text>
+    <text class="ar-s" x="770" y="822.6" font-size="11">--previous ${SITE_URL}data:</text>
+    <text class="ar-s" x="770" y="837.8" font-size="11">sources/&lt;id&gt;.json, the news history, the feed</text>
+    <text class="ar-s" x="770" y="852.9" font-size="11">status and the place corrections. It tells</text>
+    <text class="ar-s" x="770" y="868.1" font-size="11">“does not exist” (404) from “does not</text>
+    <text class="ar-s" x="770" y="883.3" font-size="11">answer”; what it carries gets 3 tries.</text>
+    <a class="ar-annex" href="a9-en.svg" data-annex="a9"><title>Annex A9: The site in the browser</title><rect class="ar-tag" x="1002.6" y="768.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="780.7" font-size="10.5" text-anchor="middle">A9</text></a>
   </g>
   <g class="ar-node-g" id="a4-n-parse" data-node="parse">
     <title>Reader and validation. Each answer goes to its reader. If the format really changed (FormatChanged), the value is not published and the previous one is used.</title>
@@ -549,13 +551,15 @@
   <line class="ar-rule" x1="20" y1="1513.4" x2="1420" y2="1513.4"/>
   <text class="ar-h" x="20" y="1543.4" font-size="15">If something fails: what happens and which fallback takes over</text>
   <g class="ar-warn" transform="translate(20 1560.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1575.4" font-size="11.5">The ENFEN portal does not answer from the US</text>
-  <text class="ar-s" x="50" y="1590.4" font-size="11">The registry gives it to Peru: the data-peru copy is used and only without a</text>
-  <text class="ar-s" x="50" y="1605.4" font-size="11">copy is it tried once; then the DHN mirror and the Internet Archive.</text>
-  <g class="ar-warn" transform="translate(20 1617.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1632.4" font-size="11.5">A copy branch does not exist or cannot be fetched</text>
-  <text class="ar-s" x="50" y="1647.4" font-size="11">The folder goes empty and the run continues with the other fallbacks;</text>
-  <text class="ar-s" x="50" y="1662.4" font-size="11">relay-missing or relay-n8n-missing is logged.</text>
+  <text class="ar-t" x="50" y="1575.4" font-size="11.5">The ENFEN portal stops answering from the US (as in October</text>
+  <text class="ar-t" x="50" y="1590.4" font-size="11.5">2026)</text>
+  <text class="ar-s" x="50" y="1605.4" font-size="11">The data-peru copy is used, then the DHN mirror and the Internet Archive.</text>
+  <text class="ar-s" x="50" y="1620.4" font-size="11">If Monday&#x27;s probe confirms the outage, the registry gives it to Peru: its</text>
+  <text class="ar-s" x="50" y="1635.4" font-size="11">copy is read first and only without it is the portal tried once.</text>
+  <g class="ar-warn" transform="translate(20 1647.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1662.4" font-size="11.5">A copy branch does not exist or cannot be fetched</text>
+  <text class="ar-s" x="50" y="1677.4" font-size="11">The folder goes empty and the run continues with the other fallbacks;</text>
+  <text class="ar-s" x="50" y="1692.4" font-size="11">relay-missing or relay-n8n-missing is logged.</text>
   <g class="ar-warn" transform="translate(496 1560.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="526" y="1575.4" font-size="11.5">A server answers very slowly or not at all</text>
   <text class="ar-s" x="526" y="1590.4" font-size="11">Each request has a total time; after 3 failures the server gets a single try</text>

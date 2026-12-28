@@ -211,7 +211,7 @@ Quien recibe varios correos al día no debe leer cinco veces lo mismo. Por eso:
 
 Un correo de cambios pesa unos 14 KB, contra 41 KB del completo.
 
-### Paso de configuración (lo hace Pablo o el colega de n8n)
+### Paso de configuración (lo hace el propietario o el colega de n8n)
 
 Viene con `send = false`: hasta que se cambie, arma el correo y no lo manda (simulacro). Para ponerlo en marcha:
 

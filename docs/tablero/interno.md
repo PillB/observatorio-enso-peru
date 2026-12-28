@@ -34,8 +34,10 @@ minúsculas, números o guiones.
 | 400 | Datos por corregir: `fallas: [{fila, campo, mensaje}]`. No se guardó nada |
 | 401 / 403 | Sin sesión / la cuenta no tiene ese permiso, o la petición viene de otro sitio |
 | 409 | Otra persona guardó antes (`vigente` y `conflictos` traen lo suyo), o el registro no corresponde al modo |
+| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1 MB en la ingesta |
 | 422 | Se confirmó tres veces seguidas sin cambios: hay que revisar campo por campo y enviar `revisado: true` |
 | 428 | Falta `expectedRev` (0 si el registro es nuevo) |
+| 429 | Tras 8 ingresos fallidos por usuario o 30 por IP en 15 minutos, o si una cuenta guardaría más de 5000 filas en una hora |
 | 503 | La base no responde, llegó a su límite diario o falta configurarla |
 
 ### La ingesta
@@ -74,12 +76,12 @@ página.
 
 | Situación | Qué hace |
 |---|---|
-| La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas; se quitan las que están distinto y se llenan aparte. Diez agencias con una cerrada: 9 acciones solo con teclado, medidas en `test_tablero_carga.py` |
+| La mañana de muchas agencias | «Llenar las N que faltan» guarda lo mismo en todas las que nunca reportaron; se quitan las que están distinto y se llenan aparte. Desde el segundo día las filas dicen «Venció»: las iguales se renuevan con «Sin cambios desde la última carga» y las que cambiaron, con «Editar». Diez agencias con una cerrada: 9 acciones solo con teclado, medidas en `test_tablero_carga.py` |
 | Nada cambió | «Sin cambios desde la última carga» enseña cada valor antes de renovar la hora. A la cuarta vez seguida pide abrir el registro y revisarlo |
 | Dos personas a la vez | La segunda ve las dos versiones lado a lado y elige; hasta entonces no se guarda nada |
 | Se cae la red o vence la sesión | Lo escrito sigue en la página. Solo lo recupera la misma cuenta: con otra, se borra |
 | Otra pestaña entró con otra cuenta | No se guarda: cada envío dice qué cuenta muestra la página (`X-Tablero-Usuario`) y el servidor responde 409 si la sesión es de otra |
-| De 1 a 4 en cualquier total | El campo pasa a «menos de 5» y el número no sale del navegador |
+| De 1 a 4 en un total de salud del personal | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
 
 Guías de una página: [canales](guias/canales.md), [mantenimiento](guias/mantenimiento.md), [personas](guias/personas.md),
@@ -90,7 +92,8 @@ Una sede cuyo punto cae fuera de su distrito recibe un aviso, no un rechazo. Se 
 en el distrito vecino, sin falsas alarmas y con 25 KB. Los polígonos detectaban casi todas, pero daban entre 4 % y 11 %
 de falsas alarmas por la simplificación.
 
-Un número con dos lecturas, como «3,800», se devuelve para que la persona lo escriba sin separar los miles.
+En un campo con decimales, un número con dos lecturas posibles, como «3,800», se devuelve para que la persona lo escriba sin
+separar los miles. En un campo entero se lee 3800.
 
 ## Quién lee y quién escribe
 
@@ -109,6 +112,9 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `registro_externo` | seguimiento, gestion_riesgo | todos |
 
 `admin` configura, pero no ve la salud del personal.
+
+La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
+valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.
 
 ## Decisiones y lo que se cede
 
@@ -139,10 +145,13 @@ de entorno y 357 de infraestructura.
 | Qué | A 180 días |
 |---|---|
 | 500 sedes al ritmo de los vencimientos (2 de continuidad, 4 de entorno y 1 de infraestructura al día) | 210 MB |
-| Documentos de los robots: 168 completos y 173 cortes por cada uno de los dos, a 100 KB | 68 MB |
-| **Total** | **278 MB de 500** |
+| Documento externo, uno por hora: 168 completos y 173 cortes, a 827 KB | 282 MB |
+| Proyección, cuatro al día: 28 completas y 173 cortes, a 392 KB | 79 MB |
+| **Total** | **571 MB de 500: no entra** |
 
-El margen se acaba si los documentos promedian más de 420 KB. En filas son unas 14 000 escritas al día de 100 000.
+El tamaño de los dos documentos se midió el 28 de diciembre de 2026. Con 500 sedes la base se llena cerca del día 150; con las
+diez de ejemplo, cerca de los diez meses. Antes de cargar sedes reales hay que guardar menos documentos o hacerlos más
+chicos. En filas son unas 14 000 escritas al día de 100 000.
 
 ## Puesta en marcha
 
@@ -156,7 +165,8 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_USERS`.
 4. **Token del robot.** Un valor al azar de 32 caracteres o más (`openssl rand -hex 32`), el mismo en dos lugares:
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
-5. **Modo.** Variable `TABLERO_MODO` = `demo`.
+5. **Modo.** Variable `TABLERO_MODO` = `demo` en Cloudflare. El día que pase a `real`, se cambia también la variable
+   `TABLERO_MODO` de GitHub Actions: si no dicen lo mismo, la ingesta rechaza los documentos de los robots (409).
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
 
 Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,
@@ -182,4 +192,6 @@ El respaldo lleva datos de salud y hashes de sesión: se guarda cifrado y se bor
 copias propias (*Time Travel*) por 7 días en el plan gratuito y 30 en el de pago.
 
 El archivo es SQL de SQLite. Para mudarse se copian `functions/_lib/tablero*.js`, `functions/_lib/sesion.js`,
-`functions/api/tablero/` y `public/admin/tablero*`.
+`functions/api/tablero/` y `public/admin/tablero*`. La consola usa además `public/admin/admin.css`, `public/admin/consola.js`,
+`public/assets/css/app.css` y el archivo publicado `data/geo/ubigeo.json`; las pantallas son `public/tablero/`, `public/assets/js/tablero/`,
+`public/assets/js/lib/` y `public/assets/css/tablero.css`.

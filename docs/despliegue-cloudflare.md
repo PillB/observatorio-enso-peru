@@ -1,7 +1,8 @@
 # Publicar el sitio en Cloudflare Pages, sin enlace al repositorio
 
-El flujo diario (`observatory.yml`) puede publicar el sitio en GitHub Pages
-(como hasta ahora) o en Cloudflare Pages. Con Cloudflare:
+El flujo diario (`observatory.yml`) publica el sitio en Cloudflare Pages
+(<https://enso-peru.pages.dev/>); sin la variable `DEPLOY_TARGET` lo publicaría
+en GitHub Pages. Con Cloudflare:
 
 - la dirección es `https://<proyecto>.pages.dev/` (o un dominio propio), no
   `pillb.github.io/...`;
@@ -28,11 +29,13 @@ publicación anterior, igual que con GitHub Pages.
 | Necesita conectar el repositorio | No (se sube desde Actions con `wrangler`) | No | No (CLI) | No (CLI) |
 | Dirección gratuita | `<proyecto>.pages.dev` | `<nombre>.<cuenta>.workers.dev` (muestra el subdominio de la cuenta) | `<sitio>.netlify.app` | `<proyecto>.vercel.app` |
 
-El sitio pesa unos 3,5 MB en ~70 archivos y se despliega una vez al día,
-muy lejos de esos límites. Pages se eligió porque la subida directa es un
-solo comando, el subdominio no revela el nombre de la cuenta y no hay
-riesgo de pausa por consumo durante un evento con mucho tráfico (justo
-cuando el sitio más importa). Fuentes: [límites de Pages](https://developers.cloudflare.com/pages/platform/limits/),
+El sitio tiene unos 470 archivos contando `data/` (unos 170 sin ella) y, sin `data/`, pesa unos 120 MB, casi todo
+el catálogo de la Memoria de desastres (`assets/historico/`). Se despliega unas
+tres veces al día y con cada fusión en `main`: 91 publicaciones entre el 28 de
+noviembre y el 28 de diciembre de 2026, lejos de esos límites.
+Pages se eligió porque la subida directa es un solo comando, el subdominio no
+revela el nombre de la cuenta y no hay riesgo de pausa por consumo durante un
+evento con mucho tráfico (justo cuando el sitio más importa). Fuentes: [límites de Pages](https://developers.cloudflare.com/pages/platform/limits/),
 [subida directa desde CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/).
 
 ## Pasos (una sola vez)
@@ -116,15 +119,12 @@ plan gratuito de GitHub:
 | Recolector del Perú | Token de grano fino con *Contents: write* | Igual; el token ya es privado. Nada cambia |
 | Lecturas desde `raw.githubusercontent.com` u otros servicios sin token | Funcionan | Fallan: todo lector externo (por ejemplo n8n) necesita un token |
 
-La operación diaria en sí consume unos 15–20 minutos facturables al día
-(cada trabajo se redondea al minuto) más ~4 del vigilante: unos 600–700
-min/mes. El problema es el desarrollo: hoy cada push a una rama `claude/**`
-con PR abierto lanza `ci`, y a veces `probe-feeds`, `device-screens` o `capture-fixtures`
-(20–30 min cada uno), y en un día de trabajo intenso eso supera los 2 000
-minutos. Recomendación: mantener el repositorio público mientras dure el
-desarrollo activo (el sitio igual queda sin enlace hacia él) y hacerlo
-privado cuando se estabilice, tras limitar esos flujos a `workflow_dispatch`
-o a cambios en sus propias carpetas.
+Los 2 000 minutos ya no alcanzan para la operación diaria. En diciembre de 2026
+una corrida que publica usa unos 30 minutos facturables (cada trabajo se
+redondea al minuto) y hay unas tres al día: más de 2 600 min/mes, sin contar el
+vigilante, los cuatro flujos del tablero ni las pruebas de cada PR.
+Recomendación: mantener el repositorio público (el sitio igual queda sin enlace
+hacia él). Hacerlo privado exige antes un plan de pago o ejecutores propios.
 
 ## Pages Functions (consola de administración u otras rutas dinámicas)
 
@@ -157,7 +157,7 @@ D1) y *Variables and Secrets* (los secretos y variables).
 |---|---|---|
 | `/api/geo/*` | Consola de lugares (`/admin/`): las correcciones de lugar que lee el pipeline | Base D1 `GEO_DB` y secreto `GEO_USERS`. Pasos en [georreferenciacion.md](georreferenciacion.md#puesta-en-marcha-en-cloudflare-una-sola-vez) |
 | `/api/docs/*` | Consola de documentos (`/admin/documentos.html`): un administrador sube el PDF que ninguna ruta automática trae; la Function lo guarda en la rama `data-manual` y pide una actualización (`enso-refresh`) | Las cuentas de la consola de lugares y su base `GEO_DB` (tabla `uploads`); el secreto `DOCS_GITHUB_TOKEN` (token de grano fino de GitHub, solo este repositorio, *Contents: Read and write*) y, opcionales, `DOCS_GITHUB_REPO` (por omisión `PillB/observatorio-enso-peru`) y `DOCS_UPLOAD_ROLES` (por omisión `admin`). Pasos en [documentos-manuales.md](documentos-manuales.md#configurar-una-vez) |
-| `/api/ab/*` | Analítica anónima de las versiones del mapa de alertas: suma contadores por día, versión y evento en la tabla `ab_daily` | La misma base `GEO_DB`; sin ella responde sin hacer nada. Resultados en `#/variantes`. Ver [mapa-alertas.md](mapa-alertas.md#analítica-anónima) |
+| `/api/ab/*` | Analítica anónima de los cinco experimentos (mapa de alertas, vistas de Noticias y de la Memoria, forma del boletín y versión del sitio): suma contadores por día, experimento, versión y evento en la tabla `ab_exp` (`ab_daily` es la anterior: se lee, ya no se escribe) | La misma base `GEO_DB`; sin ella responde sin hacer nada. Resultados en `#/variantes`. Ver [mapa-alertas.md](mapa-alertas.md#analítica-anónima-y-decisión) |
 | `/api/uso/*` | Medición anónima del uso por versión del sitio (A clásica, B agrupada): sesiones, visitas repetidas, veces y segundos en cada pestaña y cambios de versión, en la tabla `uso_daily`. Sin IP, cookies ni identificador | La misma base `GEO_DB`; sin ella responde sin hacer nada. La lectura (`/api/uso/stats`) pide una sesión de la consola. Tablero en `/admin/analitica.html`. Ver [analitica-uso.md](analitica-uso.md) |
 | `/api/boletin/*` | Suscripción al boletín por correo (`#/boletin`): doble confirmación, preferencias (frecuencia y departamentos), baja en un clic (RFC 8058), la lista de suscritos que lee n8n para enviar y un diagnóstico para quien administra (`#/boletin?diagnostico`, con la clave de la lista: huellas de los secretos y prueba del webhook). Guarda correo, preferencias y fechas en la tabla `boletin_subs`; los topes contra abuso, en `boletin_limits` | La misma base `GEO_DB`; el secreto `BOLETIN_SECRET` (32 caracteres o más, firma los enlaces) y `BOLETIN_LIST_TOKEN` (24 o más, la clave con la que n8n lee la lista). Para enviar el correo de confirmación, o bien `BOLETIN_MAIL_WEBHOOK` y `BOLETIN_MAIL_WEBHOOK_SECRET` (el flujo de n8n que lo manda por Gmail) o bien `RESEND_API_KEY` y `BOLETIN_FROM`. Opcionales: `SITE_URL` (la dirección pública, para los enlaces) y `BOLETIN_DAILY_CAP` (correos de confirmación al día, por omisión 200; el flujo de n8n tiene su propio tope de 250, `max_dia`: por encima, hay que subir los dos). Sin `BOLETIN_SECRET` la página no muestra el formulario. Ver [boletin.md](boletin.md#suscripción-por-correo) |
 | `/api/tablero/*` | Tablero estratégico: cada área carga su parte en `/admin/tablero.html` y las pantallas leen un solo documento con sesión. En modo demostración solo admite datos inventados | Su **propia** base D1, con el vínculo `TABLERO_DB`; los secretos `TABLERO_USERS` (cuentas, solo hashes) y `TABLERO_INGESTA_TOKEN` (32 caracteres o más, el mismo valor que el secreto de Actions); la variable `TABLERO_MODO` (`demo`; sin ella también es `demo`). Opcionales, juntas: `TABLERO_ACCESS_EQUIPO` y `TABLERO_ACCESS_AUD` para exigir Cloudflare Access. Pasos en [tablero/interno.md](tablero/interno.md#puesta-en-marcha) |
@@ -178,7 +178,7 @@ escrituras a las consolas. `ASSETS` (los archivos del sitio, con el que las cons
 | `.github/workflows/observatory.yml` | `DEPLOY_TARGET`, `CLOUDFLARE_PROJECT`, `SITE_URL`, `GEO_OVERRIDES_URL`, secretos `CLOUDFLARE_*` |
 | `functions/_lib/geo-console.js` (`/api/geo/*`) | `GEO_DB`, `GEO_USERS`, `ASSETS` |
 | `functions/_lib/doc-uploads.js` (`/api/docs/*`) | `GEO_DB`, `DOCS_GITHUB_TOKEN`, `DOCS_GITHUB_REPO`, `DOCS_UPLOAD_ROLES`, `ASSETS` |
-| `functions/_lib/ab.js` (`/api/ab/*`) | `GEO_DB` (tabla `ab_daily`) |
+| `functions/_lib/ab.js` (`/api/ab/*`) | `GEO_DB` (tablas `ab_exp` y `ab_daily`) |
 | `functions/_lib/uso.js` (`/api/uso/*`) | `GEO_DB` (tabla `uso_daily`); `GEO_USERS` para la sesión que pide la lectura |
 | `functions/_lib/boletin-subs.js` (`/api/boletin/*`) | `GEO_DB` (tablas `boletin_subs` y `boletin_limits`), `BOLETIN_SECRET`, `BOLETIN_LIST_TOKEN`, `BOLETIN_MAIL_WEBHOOK`, `BOLETIN_MAIL_WEBHOOK_SECRET`, `RESEND_API_KEY`, `BOLETIN_FROM`, `SITE_URL`, `BOLETIN_DAILY_CAP` |
 | `functions/_lib/sesion.js` | Nada propio: recibe la base, la cookie y las cuentas de cada consola |

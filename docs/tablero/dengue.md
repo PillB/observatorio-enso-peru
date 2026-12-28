@@ -26,8 +26,9 @@ cd python
 python -m enso.tablero.dengue --archivo /tmp/dengue --salida /tmp/dengue/publico
 ```
 
-Tarda medio minuto. En GitHub lo corre `tablero-dengue.yml` a las 14:20 y a las 20:40 de Lima, y el sitio recoge el resultado
-en su publicación de las 23:37 y las 12:17.
+Tarda medio minuto. En GitHub lo corre `tablero-dengue.yml`, programado a las 14:20 y a las 20:40 de Lima; del 25 al 28 de
+diciembre GitHub lo empezó entre 3 y 7 horas tarde. Cada publicación del sitio copia lo último de la rama `data-dengue` en
+`/tablero/dengue/lista.json` y `resumen.json`, abiertos a cualquiera.
 
 ## De dónde salen los datos
 

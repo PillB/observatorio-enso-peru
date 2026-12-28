@@ -41,10 +41,10 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
-| `indeci-impacto`, `susalud-camas` | manual | 24 h | Se anotan a mano en la consola |
+| `indeci-impacto`, `susalud-camas` | manual | la hora que se escriba al anotarlos | Se anotan a mano en la consola |
 
-La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
-enlace): no hay otra copia que mantener.
+Las fuentes de clase `manual` salen siempre en `sin_dato`, con su motivo y su enlace (`ext_manual.py`). Lo que se anota en la
+consola va aparte, como «Hecho externo a mano» ([interno](interno.md)): quien lo anota escribe la fuente y hasta cuándo vale.
 
 ## Rutas comparadas
 
@@ -102,8 +102,9 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 ## Tamaño
 
-La meta era 300 kB y el documento pesa cerca de 570 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
-de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
+La meta era 300 kB. Entre el 25 y el 28 de diciembre el documento pesó de 490 a 830 kB: cambia con los avisos del día. Lo que más
+pesa son los distritos cuyo aviso no es el de su provincia (519 el 24 de diciembre): sin ellos una agencia en amarillo saldría en
+rojo, porque la provincia lleva el nivel más alto de los suyos.
 Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
 
 ## Memoria entre corridas

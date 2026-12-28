@@ -12,11 +12,12 @@ noticias, Memoria, cartografía, validación y estudios): las junta
 | ID | Institución | Producto | Archivo | Antigüedad máxima | Crítica |
 |---|---|---|---|---|---|
 | `enfen-comunicados` | ENFEN | Comunicados oficiales: listado y PDF del más reciente | `enfen.imarpe.gob.pe` (WordPress JSON y página de comunicados); réplica de la DHN `dhn.mil.pe/portal/comunicados-oficiales-enfen`; repositorio del IMARPE `repositorio.imarpe.gob.pe` (ver abajo) | 30 | — |
-| `igp-icen` | ENFEN / IGP | ICEN | `met.igp.gob.pe/datos/ICEN.txt` | 100 | — |
+| `igp-icen` | ENFEN / IGP | ICEN (el valor oficial de un mes que este archivo aún no trae se toma del informe técnico del ENFEN y se muestra aparte) | `met.igp.gob.pe/datos/ICEN.txt` | 110 | — |
 | `cpc-ensodisc` | NOAA / CPC | ENSO Diagnostic Discussion | `ensodisc.shtml` | 40 | Sí |
 | `cpc-wksst` | NOAA / CPC | TSM semanal por región Niño (OISST v2.1) | `wksst9120.for` | 16 | Sí |
 | `cpc-sstoi` | NOAA / CPC | TSM mensual por región (OISST v2.1) | `sstoi.indices` | 50 | — |
 | `psl-ersst6-nino12`, `psl-ersst6-nino34` | NOAA / PSL | TSM mensual Niño 1+2 y 3.4 (ERSSTv6) | `nina1.anom.data`, `nina34.anom.data` | 50 | — |
+| `cpc-nino34-detrend`, `cpc-rnino34` | NOAA / CPC | TSM mensual Niño 3.4 de CPC (ERSSTv6), absoluta y relativa: contraste de la serie de PSL y del RONI; no se grafican | `detrend.nino34.ascii.txt`, `Rnino34.ascii.txt` | 50 | — |
 | `cpc-roni` | NOAA / CPC | RONI (oficial) | `RONI.ascii.txt` | 80 | Sí |
 | `cpc-oni` | NOAA / CPC | ONI (referencia) | `oni.ascii.txt` | 80 | — |
 | `cpc-soi` | NOAA / CPC | SOI estandarizado | `soi` | 50 | — |
@@ -60,10 +61,12 @@ una sola página:
 4. Si el listado muestra un número más nuevo que el que se pudo leer, el
    estado se marca vencido y se registra la incidencia.
 
-Los servidores del ENFEN no resuelven fuera del Perú (ni desde GitHub
-Actions ni desde n8n) y tampoco responden al Internet Archive (HTTP 523 al
-pedir una copia nueva); el [recolector desde el Perú](servidor-peru.md) sí
-los alcanza y baja el listado y los PDF. Por eso el listado se lee también
+En octubre de 2026 los servidores del ENFEN no resolvían fuera del Perú (ni
+desde GitHub Actions ni desde n8n) y tampoco respondían al Internet Archive
+(HTTP 523 al pedir una copia nueva). Desde el 30 de noviembre, como tarde,
+responden a Actions, que hoy lee el listado directo; el
+[recolector desde el Perú](servidor-peru.md) baja igual cada noche el listado y
+los PDF, por si vuelven a cortarse. Por eso el listado se lee también
 de la réplica de la Dirección de Hidrografía y Navegación (DHN), miembro
 del ENFEN, que responde a Actions y a n8n. La DHN publica cada comunicado
 como PDF directo (`/Archivos/oceanografia/enfen/comunicado-oficial/NN-AAAA.pdf`,
@@ -174,19 +177,22 @@ nueva en la rama `data-archive`, de modo que el corpus crece solo.
 ## Acceso verificado desde GitHub Actions y n8n (20 y 21 de octubre de 2026)
 
 Las mediciones de cada URL por red están en `registry/reachability.json` y
-el canal que decide quién la pide, en `registry/sources.json`.
+el canal que decide quién la pide, en `registry/sources.json`. La tabla es de
+octubre; donde algo cambió en diciembre, la fila lo dice.
 
 | Institución | Resultado | Uso |
 |---|---|---|
 | NOAA CPC, PSL, NCEI, ERDDAP | Responden | En uso (CPC, PSL); NCEI y ERDDAP disponibles para mapas |
 | IGP (`met.igp.gob.pe`) | Responde | En uso (ICEN) |
 | DHN (comunicados ENFEN) | El listado responde (también a n8n); los PDF piden verificación humana a los servidores, también a n8n y al recolector del Perú | Listado en uso; PDF de gob.pe, del repositorio del IMARPE, la consola de documentos o el Internet Archive |
-| ENFEN (`enfen.imarpe.gob.pe`) | No resuelve el nombre (tampoco desde n8n) | Copia del recolector del Perú; réplica DHN, gob.pe, repositorio del IMARPE e Internet Archive |
-| IMARPE, repositorio (`repositorio.imarpe.gob.pe`) | Desde el 22 de octubre no responde a la corrida diaria en Actions (incidencias `repository-unreachable` y `bsobp-unreachable`; el mensaje trae el error de red). La sonda del 21-12-2026 lo confirma: desde Actions y desde EE. UU. el nombre no resuelve (`dns`), y desde el Perú responde 200 en cada medición del recolector (30-11, 15-12 y 21-12). Su certificado no trae el intermedio: va en `enso/data/ca-intermedios.pem` | Ruta de los comunicados e informes técnicos del ENFEN y del boletín semanal BS-OBP. Sus tres búsquedas están en el registro (`imarpe-repositorio-enfen`, `imarpe-repositorio-bsobp`, sin n8n): la sonda semanal decide quién las pide; desde el 26 de octubre, el recolector del Perú; el registro la marca `geoblocked` (abierta solo desde el Perú) desde que el recolector la midió. Desde su kit 2 también baja los paquetes y PDF |
-| IMARPE, sitio web (`www.imarpe.gob.pe`) | La portada y la página de sección dan HTTP 403 con verificación anti-robots (se registra, no se evade); el feed y su robots.txt, según el ejecutor de Actions (2 de 3 lecturas el 26 de octubre). Desde n8n responden los tres | Feed en las noticias cuando Actions lo alcanza o n8n trae copia; las dos páginas las bajan n8n y el recolector del Perú como archivo, sin lector todavía |
-| SENAMHI (avisos, estaciones, boletines) | Tiempo de espera agotado | No disponible desde Actions |
+| ENFEN (`enfen.imarpe.gob.pe`) | En octubre no resolvía el nombre (tampoco desde n8n); desde el 30-11-2026, como tarde, responde a Actions, y n8n baja su listado de informes técnicos | En uso: listado y PDF, directo desde Actions; respaldo: copia del recolector del Perú, réplica DHN, gob.pe, repositorio del IMARPE e Internet Archive |
+| IMARPE, repositorio (`repositorio.imarpe.gob.pe`) | Desde el 22 de octubre no responde a la corrida diaria en Actions (incidencias `repository-unreachable` y `bsobp-unreachable`; el mensaje trae el error de red). El 21-12-2026 seguía así. En la sonda del 24-12-2026 volvió a responder desde Actions; desde el Perú respondió 200 en cada medición del recolector. Su certificado no trae el intermedio: va en `enso/data/ca-intermedios.pem` | Ruta de los comunicados e informes técnicos del ENFEN y del boletín semanal BS-OBP. Sus tres búsquedas están en el registro (`imarpe-repositorio-enfen`, `imarpe-repositorio-bsobp`, sin n8n): la sonda semanal decide quién las pide (hoy, Actions). El recolector del Perú las baja igual cada noche y, desde su kit 2, también los paquetes y PDF |
+| IMARPE, sitio web (`www.imarpe.gob.pe`) | En octubre la portada y la página de sección daban HTTP 403 con verificación anti-robots a Actions (se registra, no se evade), y el feed respondía según el ejecutor (2 de 3 lecturas el 26 de octubre). En las sondas del 21, 23 y 24-12-2026 la portada respondió 200 a Actions, y el 24 también la página de sección y el feed. Desde n8n responden los tres | Feed en las noticias cuando Actions lo alcanza o n8n trae copia; las dos páginas las bajan n8n y el recolector del Perú como archivo, sin lector todavía |
+| SENAMHI, páginas web y lista de avisos (`senamhi.gob.pe`, `servicios.senamhi.gob.pe`) | Tiempo de espera agotado | La lista de avisos, en uso por la copia del recolector del Perú; las páginas solo se archivan |
+| SENAMHI, GeoServer IDESEP (`idesep.senamhi.gob.pe/geoserver`) | Responde desde diciembre de 2026 | En uso: zonas de los avisos, quebradas, avisos hidrológicos, lluvias de 24 horas e incendios |
 | ANA (caudales, SNIRH) | Tiempo de espera agotado | No disponible desde Actions |
-| INDECI | Responde | Candidato |
+| INDECI, portal del COEN (`portal.indeci.gob.pe`) | Respondía; desde el 21-12-2026 no responde fuera del Perú | En uso: reportes y boletines del COEN, por la copia del recolector del Perú |
+| INDECI, GEOSINPAD (`geosinpad.indeci.gob.pe`) | Respondía; desde el 17-12-2026 no responde a Actions ni a n8n | Respaldo de las capas del SENAMHI |
 | CENEPRED, SIGRID: página pública de escenarios (`sigridv3/escenario-trimestral/data-mm` y `storage/escenario_trimestral/<número>_tabla.zip`) | Responde, sin inicio de sesión; `/arcgis/` pide token (499) | En uso: escenario de riesgo por lluvias por distrito en «Mi zona» (`cenepred-sigrid-escenarios` en el registro; Actions, n8n y el recolector del Perú) |
 | CHIRPS (lluvia satelital) | Responde | Candidato |
 | NASA GPM IMERG | El índice responde; los datos piden cuenta Earthdata | Requiere credencial |
@@ -279,6 +285,10 @@ estado de su última lectura hasta que toque la siguiente.
 | Carbon Brief | Mundo | Activo | 12 / 0 |
 | CIIFEN | Mundo | Responde, publica pocas veces al año | 3 / 1 |
 
+La tabla muestra solo los feeds nacionales y del mundo medidos ese día. En
+diciembre de 2026 el catálogo tiene 168 feeds: 15 de alertas oficiales, 89 de
+medios e instituciones y 64 búsquedas de Google Noticias.
+
 Descartados en la verificación:
 
 | Feed | Motivo |
@@ -294,15 +304,18 @@ Las publicaciones de redes sociales que aparecen en Google Noticias
 
 ### Feeds que su robots.txt no permite
 
-Decisión del 21 de octubre de 2026: 40 feeds de noticias cuyo robots.txt
-no permite pedirlos se leen como lo hace un lector de feeds, solo desde
-GitHub Actions y como mucho una vez cada 20 horas (`READER_MIN_HOURS` en
-`python/enso/registry.py`). Son 38 búsquedas de Google Noticias (las 25 por
-departamento, las de El Niño en el Perú y en el mundo, la de peligros en el
-Perú y las de medios sin feed propio con `site:`: El Peruano, Radio Nacional,
+Decisión del 21 de octubre de 2026: los feeds de noticias de tres servicios
+cuyo robots.txt no permite pedirlos se leen como lo hace un lector de feeds, solo
+desde GitHub Actions y como mucho una vez cada 20 horas (`READER_MIN_HOURS` en
+`python/enso/registry.py`). Hoy son las 64 búsquedas de Google Noticias: las 25
+por departamento, las de El Niño en el Perú y en el mundo, la de peligros en el
+Perú y 36 de medios sin feed propio con `site:` (El Peruano, Radio Nacional,
 Panamericana, TV Perú, Esfera Radio, Chachapoyas Online, Radio Titanka,
-Diario Chaski, Diario HOY y Tumbes de Miércoles), Noticias ONU · Clima y Sin
-Rodeos Cajamarca. La lista sale del registro: `registry.reader_urls()`, y
+Diario Chaski, Diario HOY, Tumbes de Miércoles y las 26 secciones de RPP, que
+retiró sus feeds el 18 de diciembre de 2026). En octubre eran 40, con Noticias
+ONU · Clima y Sin Rodeos Cajamarca: Noticias ONU ya se puede pedir y llega por
+n8n; el de Sin Rodeos no se lee, porque Actions sigue leyendo un robots.txt que lo
+prohíbe. La lista sale del registro: `registry.reader_urls()`, y
 solo de esos tres servicios (`READER_HOSTS`): otro feed que la sonda semanal
 encuentre prohibido por su robots.txt queda sin canales, como toda fuente
 (el de Pachamama Radio, el 26 de octubre), hasta que se decida otra cosa. Solo
@@ -343,13 +356,14 @@ prohíba queda sin canales. Copias de cada robots.txt en
 
 | Sitio | Regla | Feeds |
 |---|---|---|
-| Google Noticias | `User-agent: *` con `Disallow: /`; solo permite la portada, temas y publicaciones, no `/rss/` | Las 25 búsquedas por departamento y las de El Niño |
-| Noticias ONU | `Disallow: */news/` para todos (solo Feedfetcher-Google puede leer sus feeds) | Cambio climático |
-| Sin Rodeos (Cajamarca) | `Disallow: /` | Su feed |
-| gob.pe | Prohíbe `?sheet=` y `&sheet=` (la paginación de las búsquedas), no los RSS | Sus 30 feeds van sin `sheet` y sí se leen |
+| Google Noticias | `User-agent: *` con `Disallow: /`; solo permite la portada, temas y publicaciones, no `/rss/` | Las 64 búsquedas |
+| Noticias ONU | En octubre, `Disallow: */news/` para todos; en diciembre ya no lo prohíbe | Cambio climático, por n8n |
+| Sin Rodeos (Cajamarca) | `Disallow: /` | Su feed no se lee |
+| gob.pe | Prohíbe `?sheet=` y `&sheet=` (la paginación de las búsquedas), no los RSS | Sus 31 feeds de noticias van sin `sheet` y sí se leen |
 
-Sin ellos, cada departamento tendría igual entre 1 y 6 feeds regionales
-(gob.pe del gobierno regional, RPP regional y medios locales). Bing Noticias en RSS
+Sin ellos, cada departamento tendría entre 1 y 4 feeds regionales
+que se leen (gob.pe del gobierno regional y medios locales), salvo Ica, que no tendría
+ninguno. Bing Noticias en RSS
 responde y su robots.txt permite `/news/search`, pero el propio feed
 limita su uso a «un agregador RSS para su uso personal y no comercial»,
 así que no se usa como reemplazo.
@@ -363,9 +377,11 @@ están en `python/enso/hazardparse.py`. Ninguna de estas fuentes tiene un
 RSS útil salvo el INDECI y el PTWC, así que se lee lo que publican (HTML,
 GeoJSON, consultas ArcGIS o texto) y se homologa al mismo formato de las
 noticias: titular en español, resumen, fecha, enlace en vivo y lugares
-(distrito, provincia y departamento). Todas responden a una petición
-simple desde GitHub Actions (escalera de extracción del 21 de octubre de
-2026); ninguna necesita navegador.
+(distrito, provincia y departamento). Ninguna necesita navegador. Responden
+a una petición simple desde GitHub Actions, salvo dos: los feeds del COEN, que
+desde el 21 de diciembre de 2026 solo responden desde el Perú, y la lista de
+avisos meteorológicos del SENAMHI, que se lee aparte (`enso/senamhi_api.py`,
+[niveles-de-aviso](niveles-de-aviso.md)). Las dos llegan por el recolector del Perú.
 
 | Feed | Peligros | Qué se lee | Notas |
 |---|---|---|---|
@@ -373,7 +389,7 @@ simple desde GitHub Actions (escalera de extracción del 21 de octubre de
 | `indeci-coen-boletines` | Avisos meteorológicos, hidrológicos, de corto plazo (lluvias intensas, activación de quebradas) y de oleaje | Búsqueda de WordPress del COEN (`portal.indeci.gob.pe/emergencias/feed/?s=boletin+informativo`) | El RSS de arriba solo trae las últimas ~14 publicaciones y los boletines se perdían entre corridas. Los lugares, la vigencia y el texto salen del PDF de cada boletín; se omiten los boletines sísmicos y el de monitoreo diario. El portal no responde fuera del Perú desde el 21-12-2026: los feeds, las páginas y los PDF llegan por el recolector del Perú (kit 4) |
 | `senamhi-quebradas` | Huaicos (activación de quebradas por lluvias) | Capa `g_acti_quebrada:view_av_activ_qdra` del GeoServer del SENAMHI (IDESEP, WFS en GeoJSON); si no responde, la capa 2 de su copia en GEOSINPAD (INDECI), agrupada por nivel, fecha y distrito (`Feed.alt`) | Desde el 17-12-2026 GEOSINPAD no responde desde Actions ni desde n8n (#189, #196–#199) y el GeoServer del SENAMHI sí responde fuera del Perú: es el principal. Los dos dan el mismo aviso (`hazardparse._WFS_FIELDS`, `tests/test_idesep.py`); si se usa la copia, el estado guarda el error del principal (`primaryError`). Cada aviso enlaza a la consulta en vivo |
 | `senamhi-hidrologicos` | Inundaciones y vaciantes (nivel de los ríos) | Capa `g_dbphisis:aviso_hidro_pub` del GeoServer del SENAMHI; si no responde, la capa 4 de GEOSINPAD | Un aviso por número, con la estación, el distrito, la provincia y el departamento |
-| `senamhi-telegram` | Lluvias, nevadas y granizo, viento, temperatura | Vista pública del canal oficial (`t.me/s/Senamhi_Peru`) | Los mensajes con #Aviso y #Ahora son avisos; las notas de prensa del canal no entran en las alertas. El mensaje no trae nivel: desde el 17-12-2026 el nivel y las zonas por día y distrito salen de la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (`enso/senamhi_idesep.py`, [niveles-de-aviso.md](niveles-de-aviso.md)); la tabla de `?p=aviso-meteorologico` (copia nocturna del recolector del Perú, `senamhi_avisos`) queda de respaldo |
+| `senamhi-telegram` | Lluvias, nevadas y granizo, viento, temperatura | Vista pública del canal oficial (`t.me/s/Senamhi_Peru`) | Los mensajes con #Aviso y #Ahora son avisos; las notas de prensa del canal no entran en las alertas. El mensaje no trae nivel. Si repite un aviso de la lista del SENAMHI, va dentro de ese aviso, con su nivel; si no, toma el nivel y las zonas de los mapas del GeoServer (`enso/senamhi_idesep.py`, [niveles-de-aviso.md](niveles-de-aviso.md)) |
 | `usgs-sismos` | Sismos de magnitud 4 o más | GeoJSON del USGS para el Perú y alrededores | Solo los ubicados en el Perú o frente a su costa; la hora va en UTC−5 |
 | `dhn-tsunamis` | Sismos y tsunamis | Boletines de la DHN | Se omiten los simulacros |
 | `ptwc-mensajes`, `ptwc-wepa40` | Tsunamis | Atom y texto del Centro de Alerta de Tsunamis del Pacífico | Solo cuentan si el mensaje menciona al Perú; la alerta nacional la emite la DHN |
@@ -397,7 +413,7 @@ Evaluadas y pendientes:
 | Global Volcanism Program (Smithsonian) | Verificación anti-robots; no se intenta saltarla |
 | API del IGP (`api.igp.gob.pe`) | `robots.txt` la excluye |
 | SENAMHI (`senamhi.gob.pe`, observatorio `observatorio.senamhi.gob.pe` y su API `servicios.senamhi.gob.pe`), SIG del CENEPRED | Tiempo de espera agotado fuera del Perú; quedan para el recolector del Perú. El GeoServer del SENAMHI (`idesep.senamhi.gob.pe/geoserver`) sí responde fuera del Perú desde diciembre de 2026 y se usa (capas de arriba y niveles de los avisos meteorológicos). Los avisos meteorológicos con su nivel salen primero de la API de interoperabilidad del SENAMHI (`interoperabilidad.senamhi.gob.pe/api`, responde fuera del Perú pero pide la cabecera `apikey`; secreto opcional `SENAMHI_API_KEY`) y, si no, de la copia del Perú del servicio de la aplicación (`servicios.senamhi.gob.pe/api/risks/weather-warnings`, confirmada desde el Perú el 24-12-2026; si deja de servir, la nota `senamhi-avisos-unread` dice por qué); la página queda de último respaldo (`python/enso/senamhi_api.py`) |
-| Normas legales de El Peruano (declaratorias de emergencia) | Su API exige fechas y páginas; candidata para un flujo de n8n |
+| Normas legales de El Peruano (declaratorias de emergencia) | Su API exige fechas y páginas; candidata para un flujo de n8n. La Memoria ya las cosecha (`elperuano-emergencias`) |
 
 ## Fuentes del tablero estratégico
 

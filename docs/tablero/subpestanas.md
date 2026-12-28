@@ -66,7 +66,7 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
    ```js
    import { html } from '../../lib/dom.js';
 
-   const DATOS = new URL('../../../tablero/<carpeta>/', import.meta.url);
+   const DATOS = new URL('../../../tablero/<carpeta>/', import.meta.url); // public/assets/tablero/<carpeta>/
 
    export async function montar(caja, { resto }) {
      const r = await fetch(new URL('indicadores.json', DATOS));
