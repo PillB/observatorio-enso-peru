@@ -83,9 +83,8 @@ export function choseOut() {
 
 /** El «no» vale desde ya, aunque no se pueda guardar. */
 export function setOptOut(no) {
-  choseOut();
+  choseOut(); // anota el que valía hasta ahora
   unsaved = !storage(OPT_OUT_KEY, no ? '1' : null) && no;
-  refused ||= no;
 }
 
 const PROBE_KEY = 'enso-prueba-de-guardado'; // más larga que OPT_OUT_KEY: si esta cabe, el «no» también
