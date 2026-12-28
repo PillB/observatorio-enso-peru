@@ -160,7 +160,10 @@ const SENALES = [['Sociales', ['social']], ['Ambientales', ['agua', 'quebradas']
 /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad ni porcentaje. */
 export function senales(docs, ahora) {
   const todos = indicadores(docs, ahora).filter((i) => !esAntiguo(i, ahora) && !esCorte(i));
-  const antes = (i) => (i.rango ?? (i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && i.valor ? 3 : -1)) * 2 + esEvento(i);
+  // Un aviso oficial, aunque sea amarillo, va antes que el rojo del tablero: los cortes imprevistos los hay casi todos los días.
+  const propio = (i) => i.familia === 'agua-imprevistos' && i.ambito.codigo === 'PE' && i.valor > 0;
+  const orden = (i) => (i.rango ? i.rango + 1 : propio(i) ? 1 : i.rango ?? -1);
+  const antes = (i) => orden(i) * 2 + esEvento(i);
   return SENALES.map(([titulo, dimensiones]) => {
     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
     const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort((a, b) => antes(b) - antes(a) || b.datosHasta.localeCompare(a.datosHasta));

@@ -6,6 +6,7 @@ import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js
 import { lugarDe } from '../../../public/assets/js/tablero/cinta.js';
 import { cuandoFue } from '../../../public/assets/js/tablero/tiempo.js';
 import { agravantes, ordena } from '../../../public/assets/js/tablero/reciente.js';
+import { senales } from '../../../public/assets/js/tablero/modelo2.js';
 
 const AHORA = Date.parse('2026-12-25T23:00:00Z');
 const PE = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' };
@@ -66,6 +67,25 @@ test('un hecho en rojo que dejó de llegar también cuenta, aunque su conteo sea
   assert.match(calla(gas('04', 'Arequipa', '2026-12-24T05:00:00Z')), /^Sin dato nuevo/);
   assert.match(calla(i('tramo:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin dato nuevo/);
   assert.match(calla(i('via-demora:1', 'transporte', LIMA, null, '2026-12-24T05:00:00Z')), /^Sin avisos ni eventos en rojo/);
+});
+
+test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos', () => {
+  const dice = (id, dimension, estado, clase = 'reporte') => {
+    const d = docs(i(`${id}:PE`, dimension, PE, null, null, { fuente: id, estado: 'sin_dato', motivo: 'no respondió' }));
+    d.externo.fuentes.push({ ...fuente(id, clase), estado });
+    return sinRojos(afuera(d, AHORA), d.externo, AHORA);
+  };
+  for (const id of ['sunass-cortes', 'mtc-vias']) assert.match(dice(id, id === 'mtc-vias' ? 'transporte' : 'agua', 'error').rotulo, /^No se sabe/);
+  assert.match(dice('senamhi-avisos', 'lluvia', 'error', 'aviso').texto, /^Lluvia: no respondió/);
+  assert.match(dice('senamhi-avisos', 'lluvia', 'ok', 'aviso').rotulo, /^Sin avisos/, 'un hueco de una fuente que sí respondió');
+  assert.match(dice('inei', 'alimentos', 'error').rotulo, /^Sin avisos/, 'esa fuente no da rojos');
+});
+
+test('en «Lo que viene», un aviso oficial de quebradas va antes que los cortes imprevistos', () => {
+  const aviso = (rango) => i('aviso-quebradas:24', 'quebradas', dep('24', 'Tumbes'), null, '2026-12-25T05:00:00Z', { fuente: 'a', nombre: 'Quebradas', nivel: { rango, texto: '', escala: '', original: rango } });
+  const dice = (rango) => senales(docs(imprevistos('PE', PE, 8, 10), aviso(rango)), AHORA).find((s) => s.titulo === 'Ambientales').texto;
+  for (const rango of [1, 2, 3]) assert.match(dice(rango), /Tumbes/);
+  assert.match(dice(0), /Perú/);
 });
 
 test('si solo queda información antigua, la fila lo dice y no la muestra como de hoy', () => {

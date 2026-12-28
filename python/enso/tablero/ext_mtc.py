@@ -349,19 +349,35 @@ def vias(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, None, tarde or detalle, avisos)
 
 
+#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes.
+UN_ANIO = timedelta(days=365)
+
+
+def _desde(dia: Optional[str], hasta: datetime) -> tuple[datetime, str]:
+    """(la hora del hecho, lo que hay que decir de ella). Sin fecha legible va la del reporte. Una de hace más de un año, o con el
+    año mal escrito, queda en un año y su texto da la que escribió el MTC."""
+    if not dia:
+        return hasta, " (sin fecha del hecho)"
+    escrita = date.fromisoformat(dia)
+    desde = datetime.combine(escrita, time(0), LIMA).astimezone(UTC)
+    if hasta - desde > UN_ANIO:
+        return hasta - UN_ANIO, f" (el reporte dice que desde el {escrita:%d/%m/%Y})"
+    return min(desde, hasta), ""
+
+
 #: El reporte repite el número o movió el kilómetro: no se sabe si el tramo cambió de estado después de la fecha del daño.
 SIN_CAMBIO = " (fecha del daño; no se sabe si cambió después)"
 
 
 def _tramo(id_: str, h: dict, url: str, hasta: datetime, tarde: Optional[str]) -> dict:
-    """Un tramo sin fecha legible va con la del reporte, y lo dice: cortarlo de la lista sería peor."""
-    desde = datetime.combine(date.fromisoformat(h["dia"]), time(0), LIMA).astimezone(UTC) if h["dia"] else hasta
+    """Un tramo sin fecha creíble se lista igual y lo dice: cortarlo de la lista sería peor."""
+    desde, nota = _desde(h["dia"], hasta)
     estado = "cerrada" if h["familia"] == CERRADA else "paso restringido"
-    notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + ("" if h["dia"] else " (sin fecha del hecho)") + SIN_CAMBIO * bool(h.get("indeterminado"))
+    notas = ("" if not h["limite"] or "puente" in h["que"].lower() else f"; {h['limite']}") + nota + SIN_CAMBIO * bool(h.get("indeterminado"))
     nombre = f"{h['via']}, {h['km']}, {estado} por {h['que'].lower().rstrip('.')}{notas}"
     if h["familia"] != DEMORA:  # las que solo demoran son muchas y no caben con todo su texto
         nombre += "".join(f". {titulo}: {h[k]}" for titulo, k in (("Tramo", "tramo"), ("Ruta alterna", "alterna")) if h[k])
-    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]}, None, min(desde, hasta),
+    return indicador(id_, "transporte", nombre, "tramo", TRAMOS, ambito(h["codigo"]) | {"nombre": h["lugar"]}, None, desde,
                      enlace=url if h["familia"] == CERRADA else None, atrasado=tarde)
 
 
