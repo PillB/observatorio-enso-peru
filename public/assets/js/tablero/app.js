@@ -10,12 +10,17 @@ import { contrastar } from './contraste.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
-import { adentro, afuera, conAyer, titular } from './modelo1.js';
-import { comprobado, corridaDe, diasTabla, lluvia, medidas, proximo, senales, zonas } from './modelo2.js';
+import { reune } from './indicadores.js';
+import { lecturas } from './lecturas.js';
+import { adentro, afuera, conAyer, DIMENSIONES, titular } from './modelo1.js';
+import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
+import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
 import { pantalla3, subpestana } from './pantalla3.js';
+import { pantalla4 } from './pantalla4.js';
+import { personal } from './personalizar.js';
 import { abrirDetalle, cierraDetalle, dichoEjemplo, ejemplo } from './piezas.js';
 import { anfitrion } from './publico.js';
 import { pintor } from './redibujo.js';
@@ -26,7 +31,7 @@ import { TARJETAS } from './tarjetas.js';
 import { diaLima, fechaCorta, reloj } from './tiempo.js';
 
 const API = '/api/tablero/';
-const RUTAS = { '#/viene': 2 };
+const RUTAS = { '#/viene': 2, '#/indicadores': 4 };
 /** Cuánto se espera a saber si hay sesión antes de mostrar el ingreso: sin eso, un servidor colgado deja la página en blanco. */
 const LENTO = 2e3;
 let vista = null; // lo último dibujado: de aquí sale el detalle
@@ -54,8 +59,16 @@ const propios = avances({
   pide: (documento, signal) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }),
   avisa: () => dibuja(c.estado()),
 });
+const sitio = lecturas({
+  pide: (documento, signal) => fetch(new URL(documento, new URL('../../../tablero/', import.meta.url)), { signal, cache: 'no-cache' }),
+  avisa: () => dibuja(c.estado()),
+});
+let lector = null; // avisos-oficiales.js, que llega aparte: trae consigo el mapa de alertas del sitio
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
+/** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
+const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: DIMENSIONES.map(([id]) => id) });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -70,10 +83,25 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
-    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
+    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
+
+/** Los avisos de todos los peligros. Null mientras no llegan el lector y el documento. */
+function leeOficiales(t) {
+  const doc = sitio.doc('avisos');
+  if (!lector || doc === undefined) return null;
+  try {
+    return lector.lee(doc, t);
+  } catch (x) { // un documento con otra forma no puede dejar sin pantallas a nadie
+    console.error('Tablero, avisos oficiales:', x);
+    return SIN_LEER;
+  }
+}
+
+/** Las filas de «Indicadores». */
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
@@ -86,15 +114,16 @@ const FRASE = {
   1: (v) => titular(v.filas, v.contraste),
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
   3: (v) => titular(v.filas, v.contraste),
+  4: (v) => titular(v.filas, v.contraste),
 };
 
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 function cabecera(v, e) {
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones"><button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1>${FRASE[pantallaActual()](v)}</h1>${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
+    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
@@ -103,21 +132,25 @@ function hojaDetalle(e) {
   return id ? hoja(3, pantalla3(id, tema(id)), e) : '';
 }
 
+/** «Indicadores» también se arma solo si se mira. */
+const hojaIndicadores = (e) => (pantallaActual() === 4 ? hoja(4, pantalla4(indicadores(), vista.t), e) : '');
+
 /** Nada que mostrar todavía: solo el ingreso, con lo que falló si algo falló. */
 function dibujaIngreso(e) {
   pantallas.borra();
+  propia.cierra(); // sus listas también son datos
   vista = null;
   if (e.fallo) $('#ingreso-error').textContent = `${e.fallo}. Se vuelve a intentar cada minuto.`;
 }
 
 const SIN_PERMISO = html`Su cuenta carga datos, pero no ve el tablero. Para cargar, abra <a href="../admin/tablero.html">la consola de carga</a>.`;
 
-const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle' };
+const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle', 4: 'Indicadores' };
 
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v, true).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
     ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -132,18 +165,26 @@ function reparte(nadie) {
   modo.sigue(!abierta && !nadie);
 }
 
+/** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
+function paraDibujar() {
+  if (enPapel) return vista;
+  return modo.activo() ? paraSala(vista) : propia.vista(vista);
+}
+
 function dibuja(e) {
   ayer.sigue(e.sesion);
   propios.sigue(e.sesion);
+  sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
   reparte(nadie);
   if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
-  const v = modo.activo() && !enPapel ? paraSala(vista) : vista; // el detalle siempre sale de la vista entera
+  propia.sigue(vista, e.ultima);
+  const v = paraDibujar(); // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
-    ${hojaDetalle(e)}`.toString());
+    ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
@@ -189,6 +230,11 @@ function detalleBloque(id, b) {
 
 const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo); };
 
+function abreIndicador(id) {
+  const f = indicadores().find((x) => x.id === id);
+  if (f) abre(f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
+}
+
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);
 
 function detalleDeZona(codigo) {
@@ -230,6 +276,8 @@ const ACCIONES = {
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
   zona: detalleDeZona,
+  indicador: abreIndicador,
+  oficiales: () => abre('Avisos oficiales, todos los peligros', detalleOficiales(vista.oficiales, vista.t), {}),
   zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas)),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
@@ -239,6 +287,7 @@ const ACCIONES = {
   sala: () => modo.cambia(),
   pausa: () => modo.pausa(),
   imprimir: () => window.print(),
+  ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
@@ -333,6 +382,7 @@ function escucha() {
   $('#ingreso-form').addEventListener('submit', ingresar);
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
+  apiladas.addEventListener('change', alDia);
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {
@@ -372,6 +422,18 @@ async function traeEstaciones() {
 /** Una salida que el servidor no confirmó se cierra antes de preguntar por la sesión: si no, recargar la devolvería. */
 const primero = () => (cierre.pendiente() ? cierre.sale() : retoma());
 
+/** Si no llega, la cabecera y la pestaña lo dicen y se vuelve a pedir; las pantallas no lo esperan. */
+async function traeLector() {
+  try {
+    lector = await conPlazo(() => import('./avisos-oficiales.js'));
+  } catch (x) {
+    console.error('Tablero, avisos oficiales:', x);
+    lector = { lee: () => SIN_LEER };
+    setTimeout(traeLector, CADA);
+  }
+  alDia();
+}
+
 function siTarda() {
   if (vista || cierre.pendiente()) return;
   motivo('El servidor tarda en responder. Si ya había ingresado, espere un momento.');
@@ -386,6 +448,7 @@ async function empieza() {
   if (cierre.pendiente()) dibuja(c.estado());
   c.empieza();
   traeEstaciones();
+  traeLector();
   const lento = setTimeout(siTarda, LENTO);
   await primero();
   clearTimeout(lento);
