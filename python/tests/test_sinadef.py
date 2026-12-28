@@ -552,6 +552,7 @@ def test_sin_token_o_en_una_prueba_no_se_lee_la_copia_publicada(monkeypatch, tok
 def solo_minsa(minsa, tmp_path, monkeypatch):
     """La recolección entera, sin las demás fuentes."""
     monkeypatch.setattr(pc, "SOURCES", {"indeci-coen": []})
+    monkeypatch.setattr(pc, "only_public", lambda client: client)  # el servidor de la prueba está en este equipo
     monkeypatch.setenv("ENSO_REGISTRY_FILE", str(tmp_path / "sin-registro.json"))
     for otra in ("enfen_documents", "imarpe_repository", "coen_documents"):
         monkeypatch.setattr(pc, otra, lambda *_, **__: [])
