@@ -382,7 +382,7 @@ escribiendo la fecha y la tabla en el mapa nuevo (E3).
 stateDiagram-v2
   [*] --> SinLugar
   SinLugar --> Lugar: buscador, listas, enlace, ubicación o «Volver a…» (el último lugar guardado)
-  Lugar --> Lugar: otro lugar (cambia la ruta y la página se arma de nuevo)
+  Lugar --> Lugar: otro lugar (cambia la ruta y el informe; el buscador, las listas y el foco siguen donde estaban)
   Lugar --> SinLugar: «Elija…» (no vuelve solo al lugar guardado: ofrece «Volver a…» y «Olvidarlo»)
   note right of Lugar: al mostrarse se guarda como «su último lugar», salvo el de ejemplo del tutorial (ejemplo=1)
   [*] --> CodigoInexistente: ?area= que no está en el catálogo

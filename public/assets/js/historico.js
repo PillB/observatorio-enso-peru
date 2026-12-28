@@ -17,6 +17,8 @@ import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
 import { holdBelow, keepFolds, keepingPlace } from './lib/redibujo.js';
+import { placeLabels, matchPlace, frase, listaOpciones, alSalir } from './lib/lugares.js';
+import { aLaVista } from './lib/a-la-vista.js';
 import { ab, abReady } from './ab.js';
 import { SITE } from './content.js';
 
@@ -638,7 +640,7 @@ function page(D, s, aviso) {
         <label class="hz-f hz-f-s" title="Temporadas de julio a junio por su año de inicio: 1997 es julio de 1997 a junio de 1998"><span>Hasta temporada</span><input class="input" name="hasta" type="number" inputmode="numeric" min="${yMin}" max="${yMax}" placeholder="${yMax}" value="${s.hasta}"></label>
         ${det ? (V?.control || '') : html`<label class="hz-f"><span>Mostrar</span><select class="input" name="metrica">${METRICS.map(([v, t]) => html`<option value="${v}" ${v === s.metrica ? raw('selected') : ''}>${t}</option>`)}</select></label>
         <div class="hz-f hz-f-lvl"><span id="hz-lvl-l">Nivel</span><div class="seg" role="group" aria-labelledby="hz-lvl-l">${LEVEL_NAMES.map(([v, t]) => html`<button type="button" data-nivel="${v}" aria-pressed="${String(v === s.nivel)}">${t}</button>`)}</div></div>`}
-        <div class="hz-f hz-search"><label for="hz-q"><span>Buscar lugar</span></label><input class="input" id="hz-q" list="hz-places" placeholder="Distrito, provincia o departamento" autocomplete="off"><datalist id="hz-places"></datalist></div>
+        <div class="hz-f hz-search"><label for="hz-q"><span>Buscar lugar</span></label><input class="input" id="hz-q" list="hz-places" type="search" enterkeyhint="search" placeholder="Distrito, provincia o departamento" autocomplete="off"><datalist id="hz-places"></datalist><p id="hz-q-msg" class="small" role="status"></p><div id="hz-q-ops"></div></div>
         ${hasFilters(s) || s.area ? html`<button type="button" class="btn ghost hz-clear" data-clear>Quitar filtros</button>` : ''}
       </form>
       <div class="hz-grid">
@@ -1224,9 +1226,19 @@ function evidenceSection(D) {
   </section>`;
 }
 
-function srcList(S, k) {
-  const unit = { eventos: 'registros', complemento: 'fichas unidas', emergencias: 'registros propios', prensa: 'registros propios', hemeroteca: 'registros propios', prevencion: 'elementos' }[k] || 'elementos';
-  return html`<ul class="link-list">${S.fuentes.filter((f) => (f.tipo || 'eventos') === k).map((f) => html`<li>${f.pagina || f.url ? html`<a href="${safeUrl(f.pagina || f.url)}" rel="noopener" target="_blank">${f.nombre}</a>` : f.nombre} <span class="muted small">${f.cobertura || ''}${f.registros ? ` · ${n0(f.registros)} ${unit}` : ''}${f.corroboran ? ` · corroboran ${n0(f.corroboran)}` : ''}${f.parcial ? ' · descarga en curso' : ''}${f.obtenido ? ` · copia del ${F.fmtDate(f.obtenido)}` : ''} · ${f.licencia || ''}</span>${f.nota ? html`<br><span class="muted small">${f.nota}</span>` : ''}</li>`)}</ul>`;
+/** De qué es la cuenta de cada clase de fuente: uno y varios. */
+const PROPIOS = ['registro propio', 'registros propios'];
+const UNIDAD = { eventos: ['registro', 'registros'], complemento: ['ficha unida', 'fichas unidas'], emergencias: PROPIOS, prensa: PROPIOS, hemeroteca: PROPIOS };
+/** «· 1 registro propio · corrobora 3» (la fuente corrobora): con uno solo salía «1 registros propios». */
+export function cuentaFuente(f) {
+  const [uno, varios] = UNIDAD[f.tipo || 'eventos'] || ['elemento', 'elementos'];
+  const n = f.registros ? ` · ${n0(f.registros)} ${f.registros === 1 ? uno : varios}` : '';
+  return n + (f.corroboran ? ` · corrobora ${n0(f.corroboran)}` : '');
+}
+
+/** Las fuentes de un tipo, con el enlace a su página o, si no se conoce, a lo que se descarga. */
+export function srcList(S, k) {
+  return html`<ul class="link-list">${S.fuentes.filter((f) => (f.tipo || 'eventos') === k).map((f) => html`<li>${f.pagina || f.url ? html`<a href="${safeUrl(f.pagina || f.url)}" rel="noopener" target="_blank">${f.nombre}</a>` : f.nombre} <span class="muted small">${f.cobertura || ''}${cuentaFuente(f)}${f.parcial ? ' · descarga en curso' : ''}${f.obtenido ? ` · copia del ${F.fmtDate(f.obtenido)}` : ''} · ${f.licencia || ''}</span>${f.nota ? html`<br><span class="muted small">${f.nota}</span>` : ''}</li>`)}</ul>`;
 }
 
 function methodSection(D) {
@@ -1429,6 +1441,43 @@ export async function downloadTeamCsv(D, list, name, status, alive = () => true)
 // ---------------------------------------------------------------------------
 // Interacción
 // ---------------------------------------------------------------------------
+let ETIQUETAS = null; // las del catálogo, armadas una vez: el buscador se pinta con cada filtro
+const nivelPara = (code, nivel) => (code.length === 6 ? 'distrito' : code.length === 4 && nivel !== 'distrito' ? 'provincia' : nivel);
+/** El buscador de lugares, con la misma búsqueda que Mi zona (lib/lugares.js). Solo aceptaba el texto exacto de la lista:
+ * «piura» y Enter no hacían nada, y la página no decía nada. */
+function buscador(root, D, s, set) {
+  const q = $('#hz-q', root), list = $('#hz-places', root), msg = $('#hz-q-msg', root), ops = $('#hz-q-ops', root);
+  if (!q || !list) return;
+  ETIQUETAS ||= placeLabels(D.sum.nombres);
+  const abre = (code, otro) => {
+    set({ area: code, nivel: nivelPara(code, s.nivel) }, '#hz-side');
+    const ficha = $('#hz-side', root);
+    ficha.tabIndex = -1;
+    ficha.focus({ preventScroll: true });
+    aLaVista(ficha, ficha, 240);
+    if (otro) $('#hz-q-msg', root).textContent = `«${otro}» está en el distrito de ${D.sum.nombres.distrito[code]}.`;
+  };
+  let buscado = null;
+  const busca = () => {
+    buscado = q.value;
+    const m = matchPlace(ETIQUETAS, q.value);
+    if (m.code) { abre(m.code, m.otro); return; }
+    msg.textContent = frase(q.value, m, 'Revise el nombre o elija el lugar en el mapa.');
+    ops.innerHTML = String(listaOpciones(m.choices, (c) => `#/memoria?vista=resumen&area=${c}`));
+    aLaVista(m.choices ? ops : msg, q);
+  };
+  q.addEventListener('focus', () => { if (!list.childElementCount) list.innerHTML = [...ETIQUETAS.keys()].map((l) => `<option value="${esc(l)}"></option>`).join(''); }, { once: true });
+  q.addEventListener('input', () => { buscado = null; });
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); busca(); } });
+  alSalir(q, root, () => { if (q.value.trim() && q.value !== buscado) busca(); });
+  ops.addEventListener('click', (e) => {
+    const code = e.target.closest('[data-lugar]')?.dataset.lugar;
+    if (!code || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    abre(code);
+  });
+}
+
 function wire(root, D, s, set) {
   const form = $('#hz-filters', root);
   form?.addEventListener('submit', (e) => e.preventDefault());
@@ -1450,24 +1499,7 @@ function wire(root, D, s, set) {
   $('[data-mz]', root)?.addEventListener('click', () => set({ mz: s.mz === '0' ? '' : '0' }, '[data-mz]'));
   $$('[data-celda]', root).forEach((b) => b.addEventListener('click', () => { SESSION?.mark('select'); set({ celda: s.celda === b.dataset.celda ? '' : b.dataset.celda }, `[data-celda="${b.dataset.celda}"]`); }));
 
-  // Buscador de lugares (datalist con los tres niveles).
-  const q = $('#hz-q', root), list = $('#hz-places', root);
-  if (q && list) {
-    const N = D.sum.nombres;
-    const entries = [
-      ...Object.entries(N.departamento).map(([c, n]) => [c, `${n} (departamento)`]),
-      ...Object.entries(N.provincia).map(([c, n]) => [c, `${n}, ${N.departamento[c.slice(0, 2)]} (provincia)`]),
-      ...Object.entries(N.distrito).map(([c, n]) => [c, `${n}, ${N.provincia[c.slice(0, 4)]}, ${N.departamento[c.slice(0, 2)]} (distrito)`]),
-    ];
-    const byLabel = new Map(entries.map(([c, l]) => [l, c]));
-    q.addEventListener('focus', () => { if (!list.childElementCount) list.innerHTML = entries.map(([, l]) => `<option value="${esc(l)}"></option>`).join(''); }, { once: true });
-    q.addEventListener('change', () => {
-      const code = byLabel.get(q.value);
-      if (!code) return;
-      const nivel = code.length === 6 ? 'distrito' : code.length === 4 ? (s.nivel === 'distrito' ? 'distrito' : 'provincia') : s.nivel;
-      set({ area: code, nivel }, '#hz-side');
-    });
-  }
+  buscador(root, D, s, set);
 
   // Mapa: tooltip, clic y teclado.
   const svg = $('.hz-mapbox .hz-svg', root), tip = $('.hz-tip', root);

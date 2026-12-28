@@ -281,12 +281,15 @@ const titulos = (h) => [...String(h).matchAll(/>(Aviso \d+)</g)].map((m) => Numb
 
 it('la línea de un aviso dice hasta cuándo o desde cuándo rige, y no solo el día en que se emitió', () => {
   const con = (from, until, extra = {}) => String(alertList([{ ...avisoDe(1, 3), kind: 'pronostico', valid: { from, until }, ...extra }], '20', DIA18));
-  assert.match(con('2026-12-17T05:00:00Z', '2026-12-21T04:59:00Z'), /vigente hasta dom 20 dic 23:59 · emitido el 18 de diciembre de 2026</);
-  assert.match(con('2026-12-20T05:00:00Z', '2026-12-21T04:59:00Z'), /desde dom 20 dic 00:00 · emitido el 18 de diciembre de 2026</);
-  assert.match(String(alertList([avisoDe(1, 3)], '20', DIA18)), /<span class="muted small">18 de diciembre de 2026</);
-  // El de un río no trae vigencia, sino por qué sigue en curso; lo que viene de fuera sale como texto.
+  // El día se dice como se habla (28-12-2026): «vie 25 dic» no le decía a nadie si era hoy.
+  assert.match(con('2026-12-17T05:00:00Z', '2026-12-21T04:59:00Z'), /<span class="zn-fin">hasta el domingo 20, 23:59<[^]*Emitido el 18 de diciembre de 2026\./);
+  assert.match(con('2026-12-17T05:00:00Z', '2026-12-19T04:59:00Z'), /<span class="zn-fin">hasta hoy viernes 18, 23:59</);
+  assert.match(con('2026-12-20T05:00:00Z', '2026-12-21T04:59:00Z'), /<span class="zn-fin">desde el domingo 20, 00:00 hasta el domingo 20, 23:59<[^]*Emitido el 18/);
+  // Sin vigencia lo dice: una fecha sola se leía como «ya pasó».
+  assert.match(String(alertList([avisoDe(1, 3)], '20', DIA18)), /<span class="zn-fin">publicado hoy viernes 18, 07:00; no dice hasta cuándo</);
+  // El de un río no trae vigencia, sino por qué sigue en curso: lo dice esa frase, y no «no dice hasta cuándo». Lo que viene de fuera sale como texto.
   const rio = String(alertList([{ ...avisoDe(1, 3), note: 'El INDECI le dio vigencia hasta el 19-12 a las 06:00 h. <b>' }], '20', DIA18));
-  assert.match(rio, /18 de diciembre de 2026\. El INDECI le dio vigencia hasta el 19-12 a las 06:00 h\. &lt;b&gt;</);
+  assert.match(rio, /<span class="zn-fin">publicado hoy viernes 18, 07:00<[^]*<span class="zn-nota">El INDECI le dio vigencia hasta el 19-12 a las 06:00 h\. &lt;b&gt;</);
 });
 
 it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que sube mañana y el que no se pudo leer', async () => {
@@ -308,25 +311,28 @@ it('la tarjeta de la portada no dice un nivel menor que Mi zona: cuenta el que s
   assert.deepEqual(de([avisoDe(1, 1), proximo]), ['Aviso 1', 'Aviso 5', 0]);
 });
 
+/** Una publicación recién leída y con su fuente respondiendo: sin esto, la página dice que no sabe (``faltaPorLectura``). */
+const LEIDO = { generatedAt: '2026-12-18T19:00:00Z' }, RESPONDEN = [{ id: 's', name: 'SENAMHI', ok: true }];
+
 it('la tarjeta «Su lugar» escribe el nivel de hoy y, aparte, el que viene', async () => {
   const { placeCard, rememberPlace, forgetPlace } = await import('../../../public/assets/js/zona.js');
   const guardado = new Map();
   globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
   rememberPlace('20', 'Piura');
-  const linea = (items, sources = [], hace = 1) => String(placeCard({ generatedAt: new Date(DIA18 - hace * 36e5).toISOString(), groups: [{ id: 'alertas', items, sources }] }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const linea = (items, extra = {}) => String(placeCard({ ...LEIDO, groups: [{ id: 'alertas', items, sources: RESPONDEN }], ...extra }, DIA18)).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const sube = { ...avisoDe(2, 3), detail: { zones: [
     { from: '2026-12-18T05:00:00Z', until: '2026-12-19T04:59:59Z', levels: { 1: ['200101'] } },
     { from: '2026-12-19T05:00:00Z', until: '2026-12-20T04:59:59Z', levels: { 3: ['200101'] } }] } };
   try {
-    assert.match(linea([avisoDe(1, 2), sube]), /Nivel más alto hoy: Naranja \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
-    assert.match(linea([sube]), /Nivel más alto hoy: Amarillo aquí \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\)\./);
-    assert.match(linea([{ ...sube, detail: { zones: sube.detail.zones.slice(1) } }]), /Nivel más alto en los próximos días: Rojo \(SENAMHI\)\./);
+    assert.match(linea([avisoDe(1, 2), sube]), /Nivel más alto hoy: Naranja \(SENAMHI\)\. En los próximos días: Rojo \(SENAMHI\), desde mañana sábado 19, 00:00\./);
+    assert.match(linea([sube]), /Nivel más alto hoy: Amarillo aquí \(SENAMHI\), hasta hoy viernes 18, 23:59\. En los próximos días: Rojo \(SENAMHI\), desde mañana sábado 19, 00:00\./);
+    assert.match(linea([{ ...sube, detail: { zones: sube.detail.zones.slice(1) } }]), /Nivel más alto en los próximos días: Rojo \(SENAMHI\), desde mañana sábado 19, 00:00\./);
     assert.match(linea([avisoDe(1, 3)]), /Nivel más alto hoy: Rojo \(SENAMHI\)\. *Incluye/);
     // «Ninguna fuente oficial tiene un aviso» con la lista de ríos sin leer: el rojo que había sale a las 24 horas.
     const rios = { id: 'senamhi-hidrologicos', name: 'SENAMHI · avisos hidrológicos (IDESEP)', ok: false };
-    assert.match(linea([], [rios, { id: 'indeci', name: 'INDECI', ok: true }]), /Ninguna fuente oficial .*Puede faltar alguno: 1 de 2 fuentes de avisos no respondió \(SENAMHI · avisos hidrológicos\)\./);
-    assert.match(linea([], [], 30), /Puede faltar alguno: la última lectura es del/);
-    assert.doesNotMatch(linea([], [{ ...rios, ok: true }]), /Puede faltar/);
+    assert.match(linea([], { groups: [{ id: 'alertas', items: [], sources: [rios, { id: 'indeci', name: 'INDECI', ok: true }] }] }), /Puede faltar alguno: 1 de 2 fuentes de avisos no respondió \(SENAMHI · avisos hidrológicos\)\./);
+    assert.match(linea([], { generatedAt: new Date(DIA18 - 30 * 36e5).toISOString() }), /Puede faltar alguno: la última lectura es del/);
+    assert.doesNotMatch(linea([]), /Puede faltar/);
   } finally { forgetPlace(); delete globalThis.localStorage; }
 });
 
@@ -356,10 +362,10 @@ it('el lugar de ejemplo del tutorial no se guarda y se dice; el que elige la per
   const abre = (hash, code) => { globalThis.location = { hash }; return openPlace(names, code); };
   try {
     globalThis.localStorage = almacen();
-    assert.equal(abre('#/zona?area=20', '20'), 'Piura · departamento');
+    assert.equal(abre('#/zona?area=20', '20'), 'Piura · departamento.');
     assert.equal(abre('#/zona?area=150110&ejemplo=1', '150110'), 'Comas, Lima, Lima · distrito. Es el ejemplo del tutorial: no se guarda como su lugar.');
     assert.deepEqual(savedPlace(), { code: '20', name: 'Piura' });
-    assert.equal(abre('#/zona?area=150110', '150110'), 'Comas, Lima, Lima · distrito');
+    assert.equal(abre('#/zona?area=150110', '150110'), 'Comas, Lima, Lima · distrito.');
     assert.deepEqual(savedPlace(), { code: '150110', name: 'Comas, Lima, Lima' });
   } finally { delete globalThis.localStorage; delete globalThis.location; }
 });
@@ -440,7 +446,8 @@ it('un aviso de un tipo sin niveles va al final pero siempre se ve; una detecci�
 // publicado (assets/historico/resumen.json), comprobados a mano: Piura es departamento (20), provincia (2001) y
 // distrito (200101); Castilla es provincia de Arequipa (0404) y distrito de Piura (200104).
 it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y pregunta si hay dos lugares', async () => {
-  const { matchPlace, pickMessage } = await import('../../../public/assets/js/zona.js');
+  const { matchPlace } = await import('../../../public/assets/js/zona.js');
+  const { frase, listaOpciones } = await import('../../../public/assets/js/lib/lugares.js');
   const { readFile } = await import('node:fs/promises');
   const names = JSON.parse(await readFile(new URL('../../../public/assets/historico/resumen.json', import.meta.url), 'utf8')).nombres;
   const L = placeLabels(names);
@@ -458,17 +465,17 @@ it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y preg
   assert.deepEqual(matchPlace(L, 'cataca'), { code: '200105' }); // un solo nombre empieza así
   assert.deepEqual(matchPlace(L, 'ca'), {}); // dos letras no bastan para adivinar
   assert.deepEqual(matchPlace(L, 'zzzz'), {});
-  assert.match(String(pickMessage('castilla', matchPlace(L, 'castilla').choices)), /href="#\/zona\?area=200104">Castilla · Piura, Piura<\/a>/);
-  assert.match(String(pickMessage('zzzz', [])), /No encontramos «zzzz»/);
+  assert.match(String(listaOpciones(matchPlace(L, 'castilla').choices, (c) => `#/zona?area=${c}`)), /href="#\/zona\?area=200104"[^>]*>Castilla · Piura, Piura<\/a>/);
+  assert.match(frase('zzzz', {}), /No encontramos «zzzz»/);
+  assert.match(frase('  ', {}), /^Escriba el nombre/); // antes no decía nada, y Enter parecía no servir
   // Lo que no se ofrece se cuenta. «San Juan» se llaman 4 lugares; «San Juan de Lurigancho» y otros empiezan igual.
-  const dice = (t) => { const m = matchPlace(L, t); return String(pickMessage(t, m.choices, m.faltan)).replace(/<[^>]+>/g, ''); };
+  const dice = (t) => frase(t, matchPlace(L, t));
   const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const empiezan = (t) => [...L.keys()].filter((l) => llano(l).startsWith(t)).length;
   assert.equal(matchPlace(L, 'san juan').choices.length, 4);
   assert.match(dice('san juan'), new RegExp(`Hay ${empiezan('san juan') - 4} más que empiezan así: escriba más del nombre`));
-  assert.match(dice('san '), new RegExp(`Hay ${empiezan('san') - 8} más que empiezan así`));
+  assert.match(dice('san '), new RegExp(`de ${empiezan('san')}: si no está el suyo`));
   assert.doesNotMatch(dice('castilla'), /más que/);
-  assert.equal(String(pickMessage('  ', [])), '');
 });
 
 // Los avisos de calor N° 525, 526 y 527-2026 tal como los publicó el sitio el 20 de diciembre de 2026: cada uno llegó
@@ -558,13 +565,15 @@ it('la tabla de meses nombra todos los peligros, también los que no caben a la 
   const fila = (t, n) => ({ t, n, m: [n, ...new Array(11).fill(0)] });
   const filas = [...Array.from({ length: 8 }, (_, i) => fila(`Peligro ${i + 1}`, 900 - i)), fila('Huayco/Alud', 86), ...Array.from({ length: 11 }, (_, i) => fila(`Raro ${i + 1}`, 20 - i))];
   const out = String(seasonTable(filas));
-  assert.equal(out.match(/<tr><th scope="row">/g).length, 20);
-  const aLaVista = out.replace(/<tbody id="zn-season-resto".*?<\/tbody>/s, '').replace(/<[^>]+>/g, ' ');
-  const nombrados = aLaVista.match(/Otros 12 peligros con menos registros: (.*?)\./)[1];
-  assert.deepEqual(nombrados.split(/, | y /), ['Huayco o alud', ...Array.from({ length: 11 }, (_, i) => `Raro ${i + 1}`)]);
-  assert.match(aLaVista, /Ver sus meses/);
-  // Con nueve no sobra más que uno: van todos y no hay nada que abrir.
-  assert.doesNotMatch(String(seasonTable(filas.slice(0, 9))), /Otros|zn-season-resto|Ver sus/);
+  const nombres = (t) => [...t.matchAll(/<th scope="row"[^>]*>(.*?)<\/th>/g)].map((m) => m[1]);
+  const [aLaVista, plegado] = out.split('<details');
+  assert.deepEqual(nombres(aLaVista), [...Array.from({ length: 5 }, (_, i) => `Peligro ${i + 1}`), 'Huayco o alud']);
+  // Lo plegado se nombra sin abrirlo.
+  const dicho = plegado.match(/<summary>Ver los otros 14 peligros \([\d.,\s]+ registros\): (.*?)<\/summary>/)[1];
+  assert.deepEqual(dicho.split(/, | y /), nombres(plegado));
+  assert.equal(nombres(plegado).length, 14);
+  // Si todos caben a la vista no hay nada que abrir.
+  assert.doesNotMatch(String(seasonTable([...filas.slice(0, 5), filas[8]])), /<details/);
 });
 
 // Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).
@@ -599,4 +608,127 @@ it('un aviso vigente cuyos mapas ya pasaron no conserva el nivel de ese día en 
   assert.match(String(franjaHoy(feed, later)), /No sabemos si hay avisos oficiales en rojo ahora:<\/strong> el nivel de un aviso vigente no se pudo leer/);
   // Vencido el aviso, conserva el nivel que tuvo (se lista entre los pasados).
   assert.equal(prepare(feed, day('2026-12-28T00:00:00Z')).alerts[0].sev.rank, 3);
+});
+
+it('sin el archivo de avisos no dice que no hay avisos: dice que no se pudo leer y dónde mirar', async () => {
+  const { alertsCard } = await import('../../../public/assets/js/zona.js');
+  const texto = (feed, falta) => String(alertsCard(feed, DIA18, '200101', falta)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const con = (items, sources = RESPONDEN) => ({ ...LEIDO, groups: [{ id: 'medios', items: [] }, { id: 'alertas', items, sources }] });
+  const NINGUNA = /Ninguna fuente oficial tiene un aviso/;
+  assert.match(texto(con([])), NINGUNA);
+  // No llegó; llegó sin el grupo de avisos; llegó el grupo sin su lista.
+  for (const roto of [null, {}, { groups: [] }, { groups: [{ id: 'alertas' }] }]) {
+    assert.doesNotMatch(texto(roto), NINGUNA);
+    assert.match(texto(roto), /No se pudieron leer los avisos oficiales\. Puede haber avisos para este lugar/);
+  }
+  assert.match(String(alertsCard(null, DIA18, '200101')), /href="https:\/\/www\.senamhi\.gob\.pe\/\?p=aviso-meteorologico"/);
+  // Mientras se lee, ni una cosa ni la otra.
+  assert.doesNotMatch(texto(undefined), /Ninguna fuente|No se pudieron/);
+  assert.match(texto(undefined), /Leyendo los avisos oficiales/);
+  // Con el archivo, pero con una fuente caída, la misma duda que dice la portada (avisos-hoy.js).
+  assert.match(texto(con([]), () => ['no se pudo leer el SENAMHI']), /tiene un aviso .* Puede faltar alguno: no se pudo leer el SENAMHI\./);
+  assert.doesNotMatch(texto(con([avisoDe(1, 3)]), () => []), /Puede faltar/);
+  // La duda va antes de la lista: en un teléfono, después de ocho avisos no la veía nadie.
+  assert.match(texto(con([avisoDe(1, 3)]), () => ['x']), /Puede faltar alguno: x\..* Aviso 1 /);
+});
+
+it('solo promete el detalle por manzana en los departamentos que el CENEPRED evaluó', async () => {
+  const { DEPS_MANZANAS } = await import('../../../public/assets/js/zona.js');
+  const { readFile } = await import('node:fs/promises');
+  const K = JSON.parse(await readFile(new URL('../../../public/assets/capas/manzanas-riesgo.json', import.meta.url), 'utf8'));
+  const deps = new Set(K.blocks.map((b) => b[K.fields.indexOf('ubigeo')].slice(0, 2)));
+  assert.deepEqual([...deps].sort(), DEPS_MANZANAS);
+});
+
+// Hasta el 28-12-2026 la tarjeta de la portada decía «Ninguna fuente oficial tiene hoy un aviso» con una lectura de tres
+// días antes, mientras la franja roja y Mi zona sí decían que podía faltar alguno. Aquí, lo que la portada y Mi zona dicen
+// de un lugar en cada estado de la lectura.
+const llano = (h) => String(h).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+
+/** Lo que un texto dice de una lectura: las dudas que calla y las tres frases que dependen de ellas. */
+const loQueDice = (texto, dudas) => ({
+  calla: dudas.filter((d) => !texto.includes(d)),
+  ninguna: /Ninguna fuente oficial/.test(texto), noSabemos: /No sabemos si alguna fuente/.test(texto), falta: /Puede faltar alguno/.test(texto),
+});
+
+it('ni la portada ni Mi zona callan una duda de la lectura, y con dudas nunca dicen que no hay avisos', async () => {
+  const { alertsCard, placeCard, rememberPlace, forgetPlace } = await import('../../../public/assets/js/zona.js');
+  const { faltaPorLectura } = await import('../../../public/assets/js/avisos-hoy.js');
+  const guardado = new Map();
+  globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v), removeItem: (k) => guardado.delete(k) };
+  rememberPlace('20', 'Piura');
+  const caida = { id: 'x', name: 'DHN', ok: false }, vieja = { id: 'y', name: 'INDECI', ok: true, copyAt: '2026-12-16T19:00:00Z' };
+  const rojo = { ...avisoDe(1, 3), kind: 'pronostico', valid: { from: '2026-12-18T05:00:00Z', until: '2027-01-30T04:59:00Z' } };
+  const lecturas = [[RESPONDEN, false], [[...RESPONDEN, caida], true], [[...RESPONDEN, vieja], true], [[], true]];
+  const casos = [[0, false], [11.9, false], [12.1, true], [72, true], [24 * 40, true]].flatMap(([horas, tarde]) =>
+    lecturas.flatMap(([sources, dudosa]) => [[], [rojo]].map((items) => ({ horas, sources, items, duda: tarde || dudosa }))));
+  const vistos = { true: 0, false: 0 };
+  try {
+    for (const { horas, sources, items, duda } of casos) {
+      const feed = { ...LEIDO, groups: [{ id: 'alertas', items, sources }] }, now = Date.parse(LEIDO.generatedAt) + horas * 36e5;
+      const dudas = faltaPorLectura(feed, now), nada = items.length === 0;
+      assert.equal(dudas.length > 0, duda, `${horas} h, ${sources.length} fuentes`);
+      for (const texto of [llano(placeCard(feed, now)), llano(alertsCard(feed, now, '20'))]) {
+        assert.deepEqual(loQueDice(texto, dudas), { calla: [], ninguna: nada && !duda, noSabemos: nada && duda, falta: duda }, texto);
+      }
+      vistos[duda] += 1;
+    }
+  } finally { forgetPlace(); delete globalThis.localStorage; }
+  assert.deepEqual(vistos, { true: 36, false: 4 }); // la prueba pasó por los dos lados
+});
+
+it('una detección de satélite no se cuenta como aviso oficial, ni en la portada ni en la lista de avisos', async () => {
+  const { placeSummary, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const foco = { title: 'Focos de calor', institution: 'NASA FIRMS', kind: 'deteccion', currentHours: 24, date: '2026-12-18T12:00:00Z', url: 'https://x.pe/', levelStatus: { code: 'no-aplica', label: 'Detección, sin nivel' }, geo: { places: [{ code: '20' }] } };
+  const s = placeSummary([foco], '20', DIA18);
+  assert.deepEqual([s.n, s.detecciones.length], [0, 1]);
+  assert.equal(placeSummary([foco, avisoDe(1, 1)], '20', DIA18).n, 1);
+  const card = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [foco, avisoDe(1, 1)], sources: RESPONDEN }] }, DIA18, '20'));
+  assert.match(card, /1 aviso oficial vigente toca este lugar/);
+  assert.match(card, /una detección de satélite, que no es un aviso/);
+  const [, vigentes, focos] = card.match(/<h3 class="zn-sub">Vigentes ahora<\/h3>([^]*?)<\/ul>[^]*<h3 class="zn-sub">Detecciones de satélite \(no son avisos\)<\/h3>([^]*?)<\/ul>/);
+  assert.ok(vigentes.includes('Aviso 1') && !vigentes.includes('Focos') && focos.includes('Focos de calor'));
+});
+
+it('un aviso que no dice en qué lugares se nombra aparte, y uno en verde no', async () => {
+  const { placeSummary, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const tsunami = (rank, label) => ({ title: 'Amenaza de tsunami para el litoral', institution: 'PTWC', kind: 'en-curso', date: '2026-12-18T19:00:00Z', url: 'https://x.pe/', severity: { rank, label }, geo: { places: [] } });
+  assert.equal(placeSummary([tsunami(3, 'Amenaza de tsunami')], '20', DIA18).sinLugar.length, 1);
+  assert.equal(placeSummary([tsunami(0, 'Sin amenaza')], '20', DIA18).sinLugar.length, 0);
+  const card = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [tsunami(3, 'Amenaza de tsunami')], sources: RESPONDEN }] }, DIA18, '20'));
+  assert.match(card, /Además, un aviso no dice en qué lugares/);
+  assert.match(card, /<h3 class="zn-sub">No dicen en qué lugares<\/h3>[^]*Amenaza de tsunami para el litoral/);
+});
+
+it('un aviso que solo nombra el departamento no es el nivel de un distrito, pero si es más alto se dice', async () => {
+  const { placeSummary, alertsCard } = await import('../../../public/assets/js/zona.js');
+  const enDep = { ...avisoDe(1, 3), geo: { places: [{ code: '20', name: 'Piura' }] } }, aqui = { ...avisoDe(2, 1), geo: { places: [{ code: '200104', name: 'Castilla' }] } };
+  const s = placeSummary([enDep, aqui], '200104', DIA18);
+  assert.deepEqual([s.n, s.hoy.title, s.quiza.title], [2, 'Aviso 2', 'Aviso 1']);
+  assert.equal(placeSummary([enDep, aqui], '20', DIA18).quiza, null); // para el departamento, llega
+  const card = String(alertsCard({ ...LEIDO, groups: [{ id: 'alertas', items: [enDep, aqui], sources: RESPONDEN }] }, DIA18, '200104')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.match(card, /tocan o pueden tocar este lugar\. Nivel más alto hoy: Amarillo \(SENAMHI\)\. Otro nombra el departamento de Piura sin decir qué partes: Rojo \(SENAMHI\)\./);
+  assert.match(card, /Este aviso nombra el departamento de Piura sin decir qué partes: no sabemos si llega aquí\./);
+});
+
+it('la tabla de meses muestra todos los peligros o dice cuántos faltan, y nunca esconde huaicos ni inundaciones', async () => {
+  const { seasonTable, seasonality } = await import('../../../public/assets/js/zona.js');
+  const { decode } = await import('../../../public/assets/js/historico-model.js');
+  const { dl } = await import('../../../public/assets/js/historico.js');
+  const { readFile } = await import('node:fs/promises');
+  const recs = decode(JSON.parse(await readFile(new URL('../../../public/assets/historico/eventos.json', import.meta.url), 'utf8')));
+  const DE_AGUA = ['Huayco/Alud', 'Deslizamiento', 'Inundacion fluvial', 'Inundacion pluvial', 'Inundacion', 'Desborde de rio', 'Lluvias intensas'];
+  const num = (t) => Number(t.replace(/\D/g, ''));
+  let conResto = 0;
+  for (const dep of new Set(recs.map((r) => r.u.slice(0, 2)))) {
+    const rows = seasonality(recs.filter((r) => r.u.startsWith(dep))), out = String(seasonTable(rows));
+    const [aLaVista] = out.split('<details');
+    const suma = (h) => [...h.matchAll(/class="zn-tot"><strong>([^<]*)</g)].reduce((a, m) => a + num(m[1]), 0);
+    assert.equal(suma(out), rows.reduce((a, r) => a + r.n, 0), dep); // ni un registro con mes sin mostrar
+    const dicho = out.match(/<summary>Ver (?:otro peligro|los otros (\d+) peligros) \(([\d\s.,]+) registros?\)/);
+    assert.equal(dicho ? num(dicho[2]) : 0, suma(out) - suma(aLaVista), dep);
+    for (const t of DE_AGUA) if (rows.some((r) => r.t === t)) assert.ok(aLaVista.includes(`>${dl(t)}</th>`), `${dep}: ${t}`);
+    if (dicho) conResto++;
+  }
+  assert.ok(conResto > 20, String(conResto));
 });

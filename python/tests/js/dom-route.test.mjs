@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { noteInRoute, routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
+import { noteInRoute, pushRoute, routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
 
 // Una dirección y un historial de mentira: replaceState cambia la dirección como en el navegador.
 const fake = (hash) => {
@@ -64,6 +64,25 @@ it('sin historial disponible, dice que no escribió', () => {
   const loc = { hash: '#/boletin?dep=20' };
   const hist = { replaceState: () => { throw new Error('SecurityError'); } };
   assert.equal(routeOwner('boletin', loc, hist).replace('dep=15'), false);
+});
+
+it('un paso nuevo en el historial solo se escribe en la pestaña de quien lo pide', () => {
+  const pasos = (hash, falla = false) => {
+    const loc = { hash }, calls = [];
+    return { loc, calls, hist: { pushState: (_s, _t, h) => { if (falla) throw new Error('sin historial'); calls.push(h); loc.hash = h; } } };
+  };
+  const zona = pasos('#/zona?area=20');
+  assert.equal(pushRoute('zona', 'area=2001', zona.loc, zona.hist), true);
+  assert.equal(pushRoute('zona', 'area=2001', zona.loc, zona.hist), true); // ya está: no agrega otro
+  assert.equal(pushRoute('zona', '', zona.loc, zona.hist), true);
+  assert.deepEqual(zona.calls, ['#/zona?area=2001', '#/zona']);
+  // La persona cambió la lista de Mi zona y enseguida tocó otra pestaña: la lista abre su lugar cuando ya no debe.
+  const otra = pasos('#/boletin');
+  assert.equal(pushRoute('zona', 'area=2001', otra.loc, otra.hist), false);
+  assert.deepEqual([otra.calls, otra.loc.hash], [[], '#/boletin']);
+  const marco = pasos('#/zona', true);
+  assert.equal(pushRoute('zona', 'area=15', marco.loc, marco.hist), true);
+  assert.equal(marco.loc.hash, '#/zona?area=15');
 });
 
 const EN_PAGINA = { isConnected: true }, FUERA = { isConnected: false };
