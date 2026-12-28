@@ -60,8 +60,10 @@ def test_un_corte_de_desague_se_lista_y_no_suma_como_agua_potable():
         filas = pagina.split("<tr")
         return "<tr".join(f.replace("AGUA POTABLE", "ALCANTARILLADO") if "079440" in f else f for f in filas)
     conteos, cortes = _agua({k: cambia(p) for k, p in AGUA.items()})
-    assert "Servicio: alcantarillado" in cortes["corte-imprevisto:079440"]["nombre"]
-    assert (conteos["agua-cortes:PE"]["valor"], conteos["agua-imprevistos:PE"]["denominador"]) == (22, 23)
+    assert "corte-imprevisto:079440" not in cortes and cortes["corte-desague:079440"]["nivel"] is None
+    assert "Servicio: alcantarillado" in cortes["corte-desague:079440"]["nombre"]
+    pais = conteos["agua-imprevistos:PE"]
+    assert (conteos["agua-cortes:PE"]["valor"], pais["valor"], pais["denominador"]) == (22, 21, 22)
 
 
 def test_un_tipo_de_interrupcion_desconocido_no_se_adivina():

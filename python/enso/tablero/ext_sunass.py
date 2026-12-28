@@ -173,20 +173,25 @@ def _en_curso(corte: dict, ahora: datetime) -> bool:
     return desde_iso(corte["inicio"]) <= ahora < desde_iso(corte["fin"])
 
 
+def _es_agua(c: dict) -> bool:
+    return c["servicio"] == "agua potable"
+
+
 def _uno(codigo: str, c: dict) -> dict:
-    """Un corte en curso. Su hora es la de inicio: ordena de lo más nuevo a lo más antiguo."""
+    """Un corte en curso. Su hora es la de inicio: ordena de lo más nuevo a lo más antiguo. Uno solo de desagüe va aparte: hay agua."""
     fin = desde_iso(c["fin"]).astimezone(LIMA)
-    familia = "corte-imprevisto" if c["tipo"] == "imprevista" else "corte-programado"
+    familia = "corte-desague" if not _es_agua(c) else "corte-imprevisto" if c["tipo"] == "imprevista" else "corte-programado"
     nombre = (f"Tipo: {c['tipo']}. Servicio: {c['servicio']}. Motivo: {c['motivo'] or 'no lo dice'}. {c['empresa']}. "
               f"Reposición prevista: {fin:%d/%m %H:%M}")
     return indicador(f"{familia}:{codigo}", "agua", nombre, "corte", DETALLE, ambito(c["dep"]), None, desde_iso(c["inicio"]))
 
 
 def _imprevisto(codigo: str, donde: dict, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> dict:
-    """Cuántos de estos cortes en curso son imprevistos, de cualquier servicio."""
-    return indicador(f"agua-imprevistos:{codigo}", "agua", "Cortes imprevistos de agua potable o alcantarillado",
-                     "cortes en curso", SUNASS, donde, sum(c["tipo"] == "imprevista" for c in cortes), hasta,
-                     denominador=len(cortes), atrasado=tarde)
+    """Cuántos de estos cortes de agua potable en curso son imprevistos."""
+    agua = [c for c in cortes if _es_agua(c)]
+    return indicador(f"agua-imprevistos:{codigo}", "agua", "Cortes imprevistos de agua potable",
+                     "cortes en curso", SUNASS, donde, sum(c["tipo"] == "imprevista" for c in agua), hasta,
+                     denominador=len(agua), atrasado=tarde)
 
 
 def _de_departamento(d: str, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> list[dict]:
@@ -199,7 +204,7 @@ def _de_departamento(d: str, cortes: list[dict], hasta: datetime, tarde: Optiona
 
 
 def _potable(cortes: list[dict]) -> int:
-    return sum(c["servicio"] == "agua potable" for c in cortes)
+    return sum(map(_es_agua, cortes))
 
 
 def cortes_de_agua(ctx: Contexto) -> Lectura:
@@ -236,12 +241,19 @@ def _anunciados(ctx: Contexto, fichas: dict[str, dict], todos: dict[str, dict], 
         return [], [("tablero-fila-ilegible", f"no se listan los cortes anunciados: {exc}")]
 
 
+def _con_detalle(codigo: str, c: dict, ficha: Optional[dict], duran: dict[str, float]) -> dict:
+    """Un corte en curso con su distrito. El color mide las horas sin agua: uno solo de desagüe no lo lleva."""
+    uno = detalle.agrega(_uno(codigo, c), c, ficha, duran)
+    return uno if _es_agua(c) else {**uno, "nivel": None}
+
+
 def uno_por_uno(ctx: Contexto) -> Lectura:
     en_curso, hasta, todos = de_esta_corrida(ctx, "sunass", "el registro de cortes")
     fichas, dichos = _fichas(ctx)
-    duran = detalle.seguidas(fichas, todos, ctx.ahora)
-    cortes = [detalle.agrega(_uno(k, c), c, fichas.get(k), duran) for k, c in sorted(en_curso.items())]
-    futuros, fallas = _anunciados(ctx, fichas, todos, hasta, duran)
+    de_agua = {k: f for k, f in fichas.items() if k not in todos or _es_agua(todos[k])}
+    duran = detalle.seguidas(de_agua, todos, ctx.ahora)
+    cortes = [_con_detalle(k, c, fichas.get(k), duran) for k, c in sorted(en_curso.items())]
+    futuros, fallas = _anunciados(ctx, de_agua, todos, hasta, duran)
     return Lectura([*cortes, *futuros], hasta, detalle="La hora es la de inicio del corte", avisos=[*dichos, *fallas])
 
 

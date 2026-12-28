@@ -246,6 +246,8 @@ def hueco(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, do
 #: Un hecho suelto (un corte, un tramo cortado, una nota) lleva la hora en que empezó y puede seguir abierto semanas: su
 #: fuente tiene este plazo. Si la lectura del día falla, no se lista ninguno.
 HORAS_HECHO = 400 * 24
+#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes: queda en un año.
+UN_ANIO = timedelta(days=365)
 
 
 def de_esta_corrida(ctx: "Contexto", clave: str, que: str) -> tuple:

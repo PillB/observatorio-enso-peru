@@ -20,7 +20,7 @@ from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
 from . import ext_mtc_tabla as tabla
-from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
                        codigo_distrito, de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
@@ -346,10 +346,6 @@ def vias(ctx: Contexto) -> Lectura:
     ctx.capas["mtc"] = (r, hasta) if horas(ctx.ahora, hasta) <= HORAS_LISTA else ListaAtrasada(hasta, tarde)
     detalle = f"Reporte de la {'noche' if r.get('turno') == 'noche' else 'mañana'} del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
     return Lectura(out, hasta, None, tarde or detalle, avisos)
-
-
-#: Un hecho más viejo que ``HORAS_HECHO`` haría rechazar el documento entero, con los avisos de todas las fuentes.
-UN_ANIO = timedelta(days=365)
 
 
 def _desde(dia: Optional[str], hasta: datetime) -> tuple[datetime, str]:

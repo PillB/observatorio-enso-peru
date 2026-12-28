@@ -27,7 +27,9 @@ TERMINOS, DIAS = ("medicamentos", "desabastecimiento"), 30
 #: Hasta dónde se lee: el primer párrafo dice el hallazgo; los siguientes, normas y recomendaciones.
 COMIENZO = 520
 _QUE = r"(?:medicamentos?|medicinas?|vacunas?|farmaceuticos|pruebas rapidas|reactivos|insumos)"
-_FALTA = re.compile(rf"\b(?:desabastecimiento|abastecimiento|falta|carecen?|stock insuficiente)\b[^.;]{{0,60}}\b{_QUE}\b")
+#: «Abastecimiento» solo dice que falta algo si lo acompaña un problema: una visita también puede hallarlo adecuado.
+_MAL = r"(?:problemas?|deficiencias?|deficiente|dificultades|restricciones|limitaciones|limitado|insuficiente|inadecuado|retrasos?|demoras?|sin|no)"
+_FALTA = re.compile(rf"\b(?:desabastecimiento|{_MAL}(?: \w+){{0,4}} abastecimiento|falta|carecen?|stock insuficiente)\b[^.;]{{0,60}}\b{_QUE}\b")
 _SALUD = re.compile(r"\b(?:hospital\w*|centros? de salud|puestos? de salud|establecimientos? de salud|essalud|red de salud)\b")
 _LUGAR = re.compile(r"^\s*([^.–-]{3,30}?)\s*\.?\s*[–-]")
 

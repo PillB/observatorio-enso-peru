@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Optional
 
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, departamentos,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UN_ANIO, Contexto, Fuente, FuenteCaida, Lectura, ambito, de_esta_corrida, departamentos,
                        desde_iso, horas, indicador, iso)
 from .ext_gobpe import busqueda, entradas, identificador
 
@@ -69,14 +69,19 @@ def _termino(t: str, desde: datetime) -> Optional[datetime]:
     return None
 
 
+def _dia(hora: datetime) -> str:
+    return f"{hora.astimezone(LIMA):%d/%m/%Y}"
+
+
 def _ampliada(out: dict[tuple, dict], clave: tuple, t: str, hora: datetime) -> Optional[tuple]:
     """Mueve el plazo de la emergencia que amplía y devuelve su clave. Si la norma no dice el lugar, es la única abierta de ese
-    producto; si hay varias o ninguna, no se adivina. Los días se suman al plazo anterior."""
+    producto; si hay varias o ninguna, no se adivina. Los días se suman al plazo anterior. Su hora pasa a ser la de la ampliación,
+    que confirma que sigue, y ``desde`` guarda el día de la declaratoria."""
     suyas = [clave] if clave in out else [k for k in out if k[0] == clave[0] and not clave[1]]
     if len(suyas) != 1:
         return None
     previa = out[suyas[0]]
-    out[suyas[0]] = {**previa, "vence": _termino(t, max(hora, previa["vence"] or hora))}
+    out[suyas[0]] = {**previa, "hora": hora, "desde": previa.get("desde") or _dia(previa["hora"]), "vence": _termino(t, max(hora, previa["vence"] or hora))}
     return suyas[0]
 
 
@@ -165,16 +170,25 @@ def emergencias(ctx: Contexto) -> Lectura:
     return Lectura([_conteo(len(suyas), ctx.ahora)], ctx.ahora, None, "Cuenta declaratorias del MINEM sin terminar, no grifos sin producto", avisos(normas, ctx.ahora))
 
 
+def _cuando(n: dict, ahora: datetime) -> tuple[datetime, str]:
+    """(la hora del hecho, lo que hay que decir de ella). Una de hace más de un año queda en un año y su texto da la verdadera."""
+    hora = min(max(n["hora"], ahora - UN_ANIO), ahora)
+    if n.get("desde"):
+        return hora, f" (declarada el {n['desde']} y ampliada el {_dia(n['hora'])})"
+    return hora, f" (declarada el {_dia(n['hora'])})" if hora > n["hora"] else ""
+
+
 def _filas(n: dict, ahora: datetime, tarde: Optional[str]) -> list[dict]:
-    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}"
+    hora, nota = _cuando(n, ahora)
+    nombre = f"Suministro de {n['producto']} en emergencia, {n['titulo'].rstrip('.')}{nota}"
     lugares = [ambito(c) for c in n["donde"]] or [dict(PERU)]
     return [indicador(f"emergencia-suministro:{identificador(n['enlace'])}-{d['codigo']}", "transporte", nombre, "declaratoria", UNA, d, None,
-                      min(n["hora"], ahora), enlace=n["enlace"], atrasado=tarde) for d in lugares]
+                      hora, enlace=n["enlace"], atrasado=tarde) for d in lugares]
 
 
 def una_por_una(ctx: Contexto) -> Lectura:
     suyas, tarde, leido = de_esta_corrida(ctx, "minem", "las normas del MINEM")
-    return Lectura([f for n in suyas for f in _filas(n, ctx.ahora, tarde)], leido, detalle=tarde or "La hora es la de la norma")
+    return Lectura([f for n in suyas for f in _filas(n, ctx.ahora, tarde)], leido, detalle=tarde or "La hora es la de la norma o, si se amplió, la de su última ampliación")
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(MINEM, emergencias), (UNA, una_por_una)]

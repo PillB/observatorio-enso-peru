@@ -294,7 +294,7 @@ function porCortes(lista) {
   const donde = dondeImprevistos(lista, imprevistos), deImprevistos = pais && (donde.length ? `Cortes imprevistos en ${enumera(donde)}` : 'Cortes imprevistos');
   const deLargos = largos.length && `Cortes programados de más de 8 horas en ${enumera(largos.map((i) => i.ambito.nombre))}`;
   if (deLargos && rango < 3) return { chip: 'r3', palabra: PALABRA[3], texto: juntas(deLargos, deImprevistos), hora: largos[0].datosHasta, propio: true };
-  return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true } : null;
+  return pais ? { chip: `r${rango}`, palabra: PALABRA[rango], texto: juntas(deImprevistos, deLargos), hora: pais.datosHasta, de: pais, propio: true, ocurre: true } : null;
 }
 
 function rojoPropio(id, lista) {

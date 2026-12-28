@@ -97,7 +97,7 @@ Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
 un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
-responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada» sin decir que falló. La lista de la SUNASS da departamento, empresa y oficina zonal, **no provincia**: el
+responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada» sin decir que falló. Un corte solo de alcantarillado va aparte (`corte-desague`): no suma como corte de agua ni lleva color. La lista de la SUNASS da departamento, empresa y oficina zonal, **no provincia**: el
 distrito está en la ficha de cada corte, y lo agrega `ext_sunass_detalle` desde la rama `data-cortes-agua`. Esa tabla se escribe una vez al día si el
 equipo que la hace está encendido; un corte que aún no está en ella sale con su departamento y la pantalla lo dice. Las dos horas de reposición que
 trae el registro difieren poco y vale la más tardía; si distan más de tres días, una está mal escrita y vale la más temprana.

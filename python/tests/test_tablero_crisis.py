@@ -10,7 +10,7 @@ import json
 
 import pytest
 from enso.tablero import ext_contraloria, ext_inei, ext_minem
-from enso.tablero.ext_base import FuenteCaida, desde_iso, pedir_de
+from enso.tablero.ext_base import HORAS_HECHO, FuenteCaida, desde_iso, horas, pedir_de
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-26T00:30:00Z"
@@ -68,10 +68,19 @@ AMPLIA = "Ampliar por treinta (30) días la declaratoria de emergencia del sumin
     (AMPLIA, "2027-01-19T05:00:00Z"),
     ("Prorrogar la emergencia del suministro de GLP en Piura hasta el 31 de diciembre de 2026", "2027-01-01T05:00:00Z"),
 ])
-def test_una_ampliacion_mueve_el_plazo_y_conserva_la_fecha_de_la_declaratoria(ampliacion, vence):
+def test_una_ampliacion_mueve_el_plazo_y_la_hora_y_guarda_la_fecha_de_la_declaratoria(ampliacion, vence):
     """Declarada el 10 por diez días, vencía el 20: treinta más llegan al 19 de enero."""
     (una,) = ext_minem.abiertas([_norma(18, ampliacion), _norma(10, f"{DECLARA} por diez (10) días")], desde_iso("2026-12-25T00:00:00Z"))
-    assert (una["vence"], una["titulo"], una["hora"].day) == (desde_iso(vence), "N10", 10)
+    assert (una["vence"], una["titulo"], una["hora"].day, una["desde"]) == (desde_iso(vence), "N10", 18, "10/12/2026")
+    (fila,) = ext_minem._filas(una, desde_iso("2026-12-25T00:00:00Z"), None)
+    assert fila["datosHasta"] == "2026-12-18T05:00:00Z" and fila["nombre"].endswith("(declarada el 10/12/2026 y ampliada el 18/12/2026)")
+
+
+def test_una_declaratoria_de_hace_dos_anios_no_frena_el_documento():
+    ahora = desde_iso("2028-12-25T00:00:00Z")
+    (una,) = ext_minem.abiertas([_norma(10, DECLARA)], ahora)
+    (fila,) = ext_minem._filas(una, ahora, None)
+    assert horas(ahora, desde_iso(fila["datosHasta"])) < HORAS_HECHO and fila["nombre"].endswith("(declarada el 10/12/2026)")
 
 
 def test_una_ampliacion_sin_su_declaratoria_a_la_vista_abre_la_emergencia():
@@ -144,6 +153,17 @@ def test_la_regla_de_medicinas_acierta_en_lo_etiquetado_a_mano():
     buenas = [e for e in elegidas if e["falta"]]
     assert len(ETIQUETAS) == 42 and len(buenas) / len(elegidas) >= 0.85
     assert len(buenas) == sum(e["falta"] for e in ETIQUETAS)
+
+
+@pytest.mark.parametrize("frase, falta", [
+    ("verificó el adecuado abastecimiento de medicamentos", False),
+    ("destacó el abastecimiento oportuno de medicinas", False),
+    ("halló problemas de abastecimiento de medicamentos", True),
+    ("advirtió que no se garantiza el abastecimiento de medicamentos", True),
+    ("alertó del limitado abastecimiento de medicinas", True),
+])
+def test_un_buen_abastecimiento_no_es_un_faltante(frase, falta):
+    assert ext_contraloria.falta_medicina("Visita de control", f"Puno.– La Contraloría {frase} en el Hospital de Puno.") is falta
 
 
 def test_cada_faltante_dice_donde_que_y_cuando():

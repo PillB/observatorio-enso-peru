@@ -149,6 +149,21 @@ test('un programado de más de 8 horas va en rojo también en «Afuera» y en la
   assert.equal(agua(cuenta('PE', 1), imprevistos('PE', 0), { ...LARGO, nivel: nivel('naranja') }).chip === 'r3', false);
 });
 
+test('un corte que ya ocurre va en «Crisis activa» aunque no sea rojo', () => {
+  for (const [color, chip] of [['naranja', 'r2'], ['amarillo', 'r1']]) {
+    const f = agua(cuenta('PE', 1), imprevistos('PE', 1), corte('7', distrito('150114', 'La Molina (Lima)'), 10, color));
+    assert.deepEqual([f.chip, f.grupo], [chip, 'crisis']);
+  }
+});
+
+test('un corte solo de desagüe no suma, no da color y se lista aparte con su nombre', () => {
+  const desague = { ...corte('13', distrito('150103', 'Ate (Lima)'), 900, null), id: 'corte-desague:13', nombre: 'Tipo: imprevista. Servicio: alcantarillado. Motivo: atoro. SEDAPAL, Comas. Reposición prevista: 27/12 22:00' };
+  const l = [cuenta('PE', 1), imprevistos('PE', 0), MOLINA, desague], v = cortesDeAgua(agua(...l).lista, AHORA);
+  assert.deepEqual([v.curso.length, v.conexiones, v.rojos], [1, 3865, 0]);
+  assert.deepEqual(alertasRojas(afuera(docs(...l), AHORA)), []);
+  assert.match(detalleDimension(agua(...l), AHORA).toString(), /Desagüe<[\s\S]*Servicio: alcantarillado/);
+});
+
 test('los anunciados van aparte, del mayor al menor, y no cuentan como en curso', () => {
   const an = (id, valor) => ({ ...corte(id, distrito('080101', 'Cusco (Cusco)'), valor, 'rojo'), id: `corte-anunciado:${id}`, datosHasta: '2026-12-27T21:01:00Z', nombre: 'Tipo: programada. Servicio: agua potable. Motivo: ejecución de empalme. SEDACUSCO. Empieza: 28/12 09:00. Reposición prevista: 28/12 20:00' });
   const v = cortesDeAgua(agua(...TODOS, an('8', 100), an('9', 16000), { ...cuenta('PE', 41), id: 'cortes-anunciados:PE' }).lista, AHORA);
