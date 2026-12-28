@@ -210,6 +210,18 @@ recolector de n8n, programado a las 22:50, publicó la copia del 27 a las 22:56.
 2. **Execute workflow** una vez. Los dos nodos deben terminar en verde y, en GitHub → **Actions**, aparecer una corrida de
    `tablero` y otra de `tablero-prospectiva`.
 3. Activarlo (paso 5).
+4. A la hora siguiente, revisar en **Actions** que la corrida de `tablero` haya empezado hacia el minuto 7 y diga
+   `repository_dispatch`. Esa es la primera corrida a su hora.
+5. Avisarnos con un comentario en el [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234), cambiando solo el enlace:
+
+   > Reloj de n8n activo. Primera corrida a su hora: (enlace a la corrida)
+
+   No hay que detener nada más. Mientras tanto una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio.
+   Con el aviso, comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+
+El reloj no publica el sitio directamente. Cada corrida de `tablero` que pide compara los pronósticos de 24 horas del SENAMHI
+(lluvia y quebradas) con los del sitio y, solo si hay uno más nuevo y no hay otra publicación en curso o en espera, pide la
+publicación ([operaciones](operaciones.md)). Ese permiso es de GitHub Actions: la credencial de n8n no cambia.
 
 Si el token vence o pierde el permiso, la ejecución falla y avisa el «Error workflow». Los turnos de GitHub quedan como respaldo.
 
