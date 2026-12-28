@@ -38,7 +38,7 @@ dashboard and the automatic review of pull requests had reached `main`.
 7. **How code reaches users.** A merge to `main` publishes the site, about 40 minutes later, unless it touches only
    Markdown or `docs/` (`.github/workflows/observatory.yml`). Before the upload only the core tests run (marker `nucleo`,
    listed in `docs/operaciones.md`); the whole suite runs on the published site afterwards and opens an issue, so a merge
-   with a screen fault that `ci.yml` missed does reach people (T191). Scheduled runs, `enso-refresh` calls (the Peru collector,
+   with a screen fault that `ci.yml` missed does reach people (T210). Scheduled runs, `enso-refresh` calls (the Peru collector,
    the documents console, n8n), the watchdog and runs by hand also publish whatever is on `main`. A merge that touches a
    path listed in `.github/workflows/recolector-kit.yml` (among them `python/enso/`, `registry/`, `collector/`,
    `python/requirements.txt` and `docs/servidor-peru.md`) also overwrites the downloadable collector kit. GitHub does
