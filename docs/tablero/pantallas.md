@@ -38,8 +38,9 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 * **Rojo propio.** Van en rojo por acuerdo del equipo, no por un nivel oficial: un corte de agua de más de 8 horas seguidas, toda vía
   nacional interrumpida y toda emergencia de suministro de los últimos 30 días. El detalle lo dice.
 * **Color de un corte de agua.** Más de 8 horas seguidas, rojo. De 6 a 8, naranja en un distrito de 1500 habitantes por km² o más y
-  amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si no se conocen sus horas o la densidad y no se sabe
-  que pasa de 8, no hay color: uno imprevisto se muestra en rojo hasta conocerlo, y uno programado, sin color. El color propio
+  amarillo en otro. De 4 a menos de 6, amarillo solo en uno denso. Menos, verde. Si falta la densidad y no pasa de 8,
+  se dicen las horas, sin color. Uno imprevisto del que no se conocen las horas va en rojo hasta conocerlas. La cinta cuenta solo los
+  que están en rojo. El color propio
   no cambia el titular ni la comparación de «No cuadra»: el indicador sigue con `nivel: null`, y si
   el tema tenía además un nivel oficial menor, o uno que dejó de llegar, la fila lo nombra y el titular lo usa.
 * **Vías: tres colores.** Rojo, sin paso (el reporte dice «interrumpido»). Con «restringido», naranja si el reporte dice que se pasa por

@@ -109,6 +109,21 @@ test('sin cifra de conexiones se dice que falta: ni cero ni una suma que parezca
 
 const LARGO = corte('10', distrito('080101', 'Cusco'), 16000, 'rojo', { tipo: 'programada' });
 
+test('un imprevisto con menos de 8 horas y sin densidad no va en rojo, ni en la cinta', () => {
+  // Los cortes 079669 y 079670 del 28 de diciembre, de 3,5 y 5,2 horas: la tabla con su distrito aún no los traía.
+  const lima = { nivel: 'departamento', codigo: '15', nombre: 'Lima' };
+  const sin = corte('079669', lima, null, null, { vuelve: '27/12 18:00' }), nuevo = { ...sin, nivel: { rango: null, texto: '3,5 horas seguidas', escala: 'equipo', original: 'sin densidad' } };
+  assert.equal(cortesDeAgua(agua(cuenta('PE', 1), nuevo).lista, AHORA).rojos, 0);
+  assert.deepEqual(alertasRojas(afuera(docs(cuenta('PE', 1), imprevistos('PE', 1), nuevo), AHORA)), []);
+  assert.match(detalleDimension(agua(cuenta('PE', 1), nuevo), AHORA, { pestana: 'mapa', geo: {} }).toString().split('<table')[1], /Sin nivel/);
+});
+
+test('la cinta cuenta solo los cortes imprevistos en rojo, no los naranjas ni los amarillos', () => {
+  const moquegua = corte('12', distrito('180303', 'Pacocha (Ilo, Moquegua)'), 500, 'amarillo');
+  const l = [cuenta('PE', 6), imprevistos('PE', 6), imprevistos('15', 4, 'Lima'), imprevistos('24', 1, 'Tumbes'), imprevistos('18', 1, 'Moquegua'), ATE, MALA1, MALA2, MOLINA, CRUZ, moquegua];
+  assert.equal(alertasRojas(afuera(docs(...l), AHORA))[0].texto, '4 cortes imprevistos en rojo: Lima 3, Tumbes 1');
+});
+
 test('un programado sin ficha no sale en verde: «Sin nivel»', () => {
   const sin = corte('11', { nivel: 'departamento', codigo: '08', nombre: 'Cusco' }, null, null, { tipo: 'programada' });
   const dice = detalleDimension(agua(cuenta('PE', 1), sin), AHORA, { pestana: 'mapa', geo: {} }).toString().split('<table')[1];

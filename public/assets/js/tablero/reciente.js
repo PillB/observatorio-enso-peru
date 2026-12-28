@@ -14,8 +14,10 @@ const COLOR = { 'corte-imprevisto': 3, tramo: 3, 'emergencia-suministro': 3, 'vi
 const POR_HORAS = { verde: 0, amarillo: 1, naranja: 2, rojo: 3 };
 const CORTES = new Set(['corte-imprevisto', 'corte-programado', 'corte-anunciado']);
 const deCorte = (i) => (CORTES.has(i.familia) ? POR_HORAS[i.nivel?.original] : undefined);
-export const colorPropio = (i) => deCorte(i) ?? COLOR[i.familia] ?? 0;
-/** Un corte programado del que no se sabe cuánto dura en un distrito denso: ni verde ni rojo. */
+/** Se saben sus horas, que no pasan de 8, y falta la densidad de su distrito: el robot lo da «sin densidad», y no lleva color. */
+const conHoras = (i) => CORTES.has(i.familia) && Boolean(i.nivel);
+export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.familia] ?? 0);
+/** Un corte del que falta la densidad, o uno programado sin horas: ni verde ni rojo. */
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 

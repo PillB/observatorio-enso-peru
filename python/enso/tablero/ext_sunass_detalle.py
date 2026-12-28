@@ -128,12 +128,12 @@ def _dicho(seguidas: float, tono: str) -> dict:
     return {"rango": None, "texto": f"{texto} horas seguidas", "escala": ESCALA, "original": tono}
 
 
-def _sin_densidad(duran: float) -> Optional[dict]:
-    """Más de 8 horas es rojo en cualquier distrito. Con menos, el color depende de la densidad y no se decide."""
-    return _dicho(duran, "rojo") if duran > 8 else None
+def _sin_densidad(duran: float) -> dict:
+    """Más de 8 horas es rojo en cualquier distrito. Con menos, el color depende de la densidad: se dicen las horas, sin color."""
+    return _dicho(duran, "rojo" if duran > 8 else "sin densidad")
 
 
-def _sin_ficha(corte: dict) -> Optional[dict]:
+def _sin_ficha(corte: dict) -> dict:
     return _sin_densidad(horas(desde_iso(corte["fin"]), desde_iso(corte["inicio"])))
 
 

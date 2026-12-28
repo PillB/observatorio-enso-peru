@@ -245,7 +245,7 @@ test('un rojo que solo prevé un modelo entra en la cinta y se dice que es un mo
 
 test('la cinta trae solo lo rojo: el resumen, cada corte imprevisto de más nuevo a más antiguo, y nunca el programado', () => {
   const l = alertasRojas(afuera(docs(...AGUA, OCTUBRE, cuenta(1), PROTESTA), AHORA));
-  assert.equal(l[0].texto, '3 cortes imprevistos en curso: Lima 2, Tumbes 1');
+  assert.equal(l[0].texto, '3 cortes imprevistos en rojo: Lima 2, Tumbes 1');
   assert.deepEqual(l.slice(1).map((x) => x.hora), ['2026-12-25T20:00:00Z', '2026-12-21T20:00:00Z', '2026-12-11T17:00:00Z']);
   assert.equal(l.some((x) => /programada|docentes/.test(x.texto)), false);
 });

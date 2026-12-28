@@ -2,6 +2,7 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, termino } from './afuera.js';
 import { CAUSA, porLugar, sedesActivas } from './contraste.js';
+import { DEP_NAMES } from '../lib/departamentos.js';
 import { colorPropio, esAntiguo, esCorte, esEvento, esRojoPropio, eventosDe, temaDe, ligada } from './reciente.js';
 import { esSuprimido } from './reglas.js';
 import { cuando, DIA, diaLima, diaSemana, horasDesde, ms } from './tiempo.js';
@@ -436,10 +437,21 @@ function avisosDe(f) {
     texto: [lugares(peores, f.lista), numero({ chip: 'r3', peores }, f.lista).cifra].filter(Boolean).join(' · '), hora: masNuevo(peores) }));
 }
 
+/** Los cortes imprevistos en rojo, por departamento. ``null`` si solo llegó su conteo: entonces no se sabe cuántos lo están. */
+function cortesEnRojo(f) {
+  const cortes = f.id === 'agua' ? eventosDe(f.lista, 'corte-imprevisto') : [], rojos = cortes.filter(esRojoPropio), porDep = new Map();
+  if (!cortes.length) return null;
+  for (const i of rojos) porDep.set(i.ambito.codigo.slice(0, 2), (porDep.get(i.ambito.codigo.slice(0, 2)) || 0) + 1);
+  const donde = [...porDep].sort((a, b) => b[1] - a[1]).map(([codigo, n]) => `${DEP_NAMES[codigo]} ${fmtNumber(n)}`).join(', ');
+  return `${fmtNumber(rojos.length)} ${rojos.length === 1 ? 'corte imprevisto' : 'cortes imprevistos'} en rojo: ${donde}`;
+}
+
 function resumenPropio(f) {
   const [familia] = PROPIO[f.id] || [], r = rojoPropio(f.id, f.lista);
   if (r?.chip !== 'r3') return [];
   if (!r.de) return [{ tema: f.id, titulo: f.titulo, ...propioDe(f.lista.find((i) => vivo(i) && esRojoPropio(i))), texto: r.texto, hora: r.hora }];
+  const enRojo = cortesEnRojo(f);
+  if (enRojo) return [{ tema: f.id, titulo: f.titulo, ...propioDe(r.de), texto: enRojo, hora: r.hora }];
   const total = fmtNumber(r.de.valor), donde = conSuCuenta(conCuenta(f.lista, familia));
   const uno = r.de.valor === 1;
   const que = f.id === 'agua' ? (uno ? 'corte imprevisto en curso' : 'cortes imprevistos en curso') : (uno ? 'vía nacional interrumpida' : 'vías nacionales interrumpidas');

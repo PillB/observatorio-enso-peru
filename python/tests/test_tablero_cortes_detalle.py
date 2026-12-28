@@ -48,11 +48,11 @@ def test_un_corte_que_todavia_no_esta_en_la_tabla_queda_con_su_departamento():
     assert sin.endswith(":079546") and cortes[sin]["valor"] is None
 
 
-@pytest.mark.parametrize("fin, color", [("2026-12-24T21:00:01Z", "rojo"), ("2026-12-24T21:00:00Z", None)])
+@pytest.mark.parametrize("fin, color", [("2026-12-24T21:00:01Z", "rojo"), ("2026-12-24T21:00:00Z", "sin densidad")])
 def test_sin_ficha_solo_se_sabe_si_pasa_de_8_horas(fin, color):
     """Desde las 13:00 UTC. Con 8 horas o menos falta la densidad: el color no se decide."""
     nivel = detalle.agrega({"id": "corte-programado:1"}, {"inicio": "2026-12-24T13:00:00Z", "fin": fin}, None, {})["nivel"]
-    assert (nivel and nivel["original"]) == color
+    assert nivel["original"] == color
 
 
 def test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso():
@@ -62,12 +62,12 @@ def test_una_hora_ilegible_de_un_anunciado_no_borra_los_cortes_en_curso():
     assert not any("anunciado" in k for k in ids) and "anunciados" in lectura.avisos[0][1]
 
 
-@pytest.mark.parametrize("retorno, color", [("2026-12-28T17:00:00Z", None), ("2026-12-28T19:00:00Z", "rojo")])
+@pytest.mark.parametrize("retorno, color", [("2026-12-28T17:00:00Z", "sin densidad"), ("2026-12-28T19:00:00Z", "rojo")])
 def test_sin_densidad_el_color_solo_se_sabe_si_pasa_de_8_horas(retorno, color):
     """Desde las 10:00 UTC: 7 horas y 9 horas. Una densidad vacía no es un distrito despoblado."""
     fila = {"codigo": "1", "horario_dudoso": "no", "densidad": ""}
     nivel = detalle._nivel(fila, {"1": detalle.horas(desde_iso(retorno), desde_iso("2026-12-28T10:00:00Z"))})
-    assert (nivel and nivel["original"]) == color
+    assert nivel["original"] == color
 
 
 def test_una_tabla_vieja_no_dice_que_no_viene_ningun_corte():
