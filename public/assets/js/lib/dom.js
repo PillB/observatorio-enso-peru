@@ -85,6 +85,17 @@ export function routeOwner(route, loc = location, hist = history) {
   });
 }
 
+/** Un paso más en el historial dentro de la misma pestaña, para que Atrás vuelva a lo anterior. No escribe si la dirección ya es
+ * de otra pestaña: es el mismo hueco de E26, y aquí lo abría una lista que abre su lugar un momento después de tocarla. Devuelve
+ * si la dirección quedó así. */
+export function pushRoute(route, query = '', loc = location, hist = history) {
+  if (routeOf(loc.hash) !== route) return false;
+  const h = `#/${route}${query ? `?${query}` : ''}`;
+  if (loc.hash === h) return true;
+  try { hist.pushState(null, '', h); } catch { loc.hash = h; } // sin historial (un marco): la dirección de siempre
+  return true;
+}
+
 /**
  * Anota en la dirección un filtro de una parte de la vista pintada (el mapa de Noticias: qué vista muestra). Lo escribe el
  * dueño de esa vista: con uno propio, la página vería una dirección que no escribió y dejaría de anotar los demás filtros.

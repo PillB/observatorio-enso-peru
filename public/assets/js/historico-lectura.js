@@ -98,6 +98,10 @@ export function inventarioLectura(r) {
 
 const ratioText = (razon, ic) => `${num(razon, 1)} veces (IC 95 %: ${rangoRazon(ic)})`;
 const MORE = { 1: 'más', '-1': 'menos' };
+/** Qué cuenta la razón de El Niño de un área: en una provincia o un departamento, los lugares con daños de cada año; en un
+ * distrito, que es un solo lugar, los años con daños. */
+const unidad = (area) => (area.length === 6 ? 'años' : 'lugares');
+export const queCuenta = (area) => `${unidad(area)} con daños${area.length === 6 ? '' : ' por año'}`;
 
 /** Lo que se sabe del área mayor, cuando ahí el intervalo sí queda a un lado. ``area``: {nombre, razon, ic}. */
 const mayorTexto = (a) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugares con daños que en las demás temporadas: ${ratioText(a.razon, a.ic)}.`;
@@ -111,10 +115,11 @@ const mayorTexto = (a) => ` En ${a.nombre} hubo ${MORE[side(a.ic)]} lugares con 
  * conteo: [con Niño con daños, con Niño, las demás con daños, las demás]; mayores: áreas de la más chica a la más grande;
  * periodo: [primera temporada, última]. Siempre con todos los peligros y todas las temporadas: con un filtro, seis temporadas
  * con Niño no alcanzan para decir nada de un distrito, y la frase quedaba falsa de una forma distinta con cada uno.
+ * que: «lugares» o, en un distrito, «años».
  */
-export function ninoTarjeta(razon, ic, conteo, mayores, periodo) {
+export function ninoTarjeta(razon, ic, conteo, mayores, periodo, que = 'lugares') {
   const s = razon ? side(ic) : 0;
-  if (s) return [`${s > 0 ? 'Más' : 'Menos'} lugares con daños`, `que en las demás temporadas: ${ratioText(razon, ic)}`];
+  if (s) return [`${s > 0 ? 'Más' : 'Menos'} ${que} con daños`, `que en las demás temporadas: ${ratioText(razon, ic)}`];
   const area = mayores.find((a) => side(a.ic)), hits = conteo[0] + conteo[2];
   if (!hits && !area) return ['—', 'sin datos suficientes'];
   const more = area ? mayorTexto(area) : ' No quiere decir que El Niño no influya aquí.';
@@ -131,7 +136,7 @@ export function ninoCard(D, area, years) {
   const own = ratio(area), N = D.sum.nombres;
   const larger = [[4, 'la provincia', N.provincia], [2, 'el departamento', N.departamento]].filter(([n]) => n < area.length)
     .map(([n, what, names]) => { const code = area.slice(0, n); return { nombre: `${what} de ${names[code] || code}`, ...ratio(code) }; });
-  return ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger, [years[0], years.at(-1)]);
+  return ninoTarjeta(own.razon, own.ic, M.seasonCounts(at(area), years, D.nino, D.hom), larger, [years[0], years.at(-1)], unidad(area));
 }
 
 /** Lo mismo como parte de un párrafo (la ficha de Memoria), cuando la razón del lugar no alcanza para decir más o menos. */

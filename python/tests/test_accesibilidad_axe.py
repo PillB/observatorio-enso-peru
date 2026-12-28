@@ -37,6 +37,8 @@ pw = pytest.importorskip("playwright.sync_api")
 
 ROUTES = ["", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "noticias", "datos", "metodologia",
           "asistente", "boletin", "zona"]
+# Las que cambian del todo al elegir un lugar: vacías pasaban, y con Piura la tabla de meses tenía un contraste de 4,3:1.
+WITH_PLACE = ["zona?area=20", "memoria?area=20&vista=resumen"]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 WCAG = {"wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"}
 
@@ -162,7 +164,7 @@ def _report(where: str, vs: list[dict]) -> str:
     return "\n".join(out)
 
 
-CASES = [(r, scheme, w, BASE) for r in ROUTES for scheme in ("light", "dark") for w in (390, 1280)] + \
+CASES = [(r, scheme, w, BASE) for r in ROUTES + WITH_PLACE for scheme in ("light", "dark") for w in (390, 1280)] + \
         [(r, scheme, w, {**BASE, key: v}) for (r, key, v) in VARIANTS for (scheme, w) in (("light", 390), ("dark", 1280))]
 
 
