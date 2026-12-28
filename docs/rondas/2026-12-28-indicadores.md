@@ -48,3 +48,8 @@ Se miró con el corte real del 28-12 a las 12:51, a 1366 × 768, 1366 × 625, 19
 
 - **Un hecho hacía de título.** «Cortes imprevistos» salía en «Métricas» como «Tipo: imprevista. Servicio: agua potable…», el texto de uno solo. Ahora la fila lleva el nombre del conjunto, cuántos siguen vigentes y dónde fue el último. Prueba: «una lista de hechos lleva el nombre del conjunto…».
 - **Las páginas nuevas no se alcanzaban desde aquí.** Agua, Transporte, Combustible, Medicinas, Alimentos y Problemas sociales enlazan su página de «Datos públicos». Tocar la fila sigue abriendo la ventana de detalle. Prueba: «un tema con página en «Datos públicos» lleva a ella…», contra la lista de `temas.js`.
+
+Con las capturas que mandó el dueño a las 17:58 se corrigieron dos más:
+
+- **El mismo peligro salía dos veces en «Alertas».** «Lluvias» y «Lluvia», «Ríos e inundaciones» y «Ríos y embalses», «Huaicos» y «Quebradas»: el aviso del mapa y la fila de «Cómo amaneció». Ahora es una fila. Manda el nivel más alto, con la hora de quien lo dice, nombra los avisos oficiales y la ventana trae las dos lecturas. Con datos de ejemplo no se juntan. Prueba: «un peligro con avisos oficiales y tema propio es una sola fila…». «Alertas» queda además en orden de nivel.
+- **Un hueco al lado de «Desempeño».** «Riesgos» ocupa ahora toda su columna. Prueba: `test_en_indicadores_desempeno_va_pegado_a_alertas`.

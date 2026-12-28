@@ -466,6 +466,12 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-grupos h3 { break-after: avoid; }
 .tb-p4 .tb-filas > li { break-inside: avoid; }
 .tb-ir { flex: none; width: 7.5em; padding: 0.3rem 0; text-align: right; font-size: 0.85rem; font-weight: 600; color: var(--brand); }
+/* «Desempeño» va debajo de «Alertas»; «Riesgos», más larga, ocupa las dos filas de su columna. */
+@media screen and (min-width: 1100px) {
+  .tb-p4 { grid-template-rows: auto auto 1fr auto; }
+  .tb-p4 .tb-clase-riesgo { grid-area: 2 / 2 / span 2; }
+  .tb-p4 .tb-clase-desempeno { grid-area: 3 / 1; }
+}
 @media screen and (max-width: 1099px) {
   .tb-p4, .tb-ciudades { grid-template-columns: minmax(0, 1fr); }
   .tb-grupos { columns: 1; }

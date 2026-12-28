@@ -8,7 +8,7 @@ import { filasDeCiudades } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
-import { detalleOficiales } from './oficiales.js';
+import { detalleOficiales, TEMA } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
 import { esEvento, temaDe } from './reciente.js';
 import { SUBPESTANAS } from './subpestanas.js';
@@ -59,6 +59,30 @@ const deTema = (demo) => (f) => ({
   id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo, origen: `Fila de «Cómo amaneció»${f.modelo ? ' (modelo, no aviso)' : f.propio ? ' (criterio del tablero, no aviso)' : ''}`,
   texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: irDe(f.id), abre: ['dimension', f.id],
 });
+
+const rangoDe = (chip) => (/^r\d$/.test(chip[0]) ? Number(chip[0][1]) : -1);
+const algunos = (l) => (l.length > 4 ? `${l.slice(0, 3).join(', ')} y ${fmtNumber(l.length - 3)} más` : l.join(', '));
+
+/** La fila de un tema con los avisos oficiales del mismo peligro. Son dos lecturas, cada una con su hora: manda el nivel más
+ * alto, con la hora de quien lo dice, y la ventana trae las dos. */
+function conAvisos(f, fila, m, o, t) {
+  const sube = m.rango > rangoDe(f.chip);
+  return {
+    ...f, ...(sube ? { chip: [`r${m.rango}`, PALABRA[m.rango]], hora: o.leido, boletin: false } : {}), abre: null, origen: 'Fila de «Cómo amaneció» y avisos oficiales',
+    texto: `${f.texto}. ${son(m.avisos, 'aviso oficial', 'avisos oficiales')}${m.donde.length ? `: ${algunos(m.donde)}` : ''}${o.estado === 'viejo' ? ' (lectura atrasada)' : ''}`,
+    cuerpo: () => html`${detalleDimension(fila, t)}<h3>Avisos oficiales vigentes</h3>${detalleOficiales(o, t, m.motivo)}`,
+  };
+}
+
+/** Avisos y temas, un peligro por fila, primero el nivel más alto. Con datos de ejemplo no se juntan: un aviso de verdad no se
+ * mezcla con una fila inventada. */
+function peligros({ oficiales: o, filas, demo, t }) {
+  const [todos, ...avisos] = deAvisos(o, t), suyo = (f) => !demo.externo && o?.motivos.find((m) => TEMA[m.motivo] === f.id);
+  const juntos = new Set(filas.map((f) => suyo(f)?.motivo).filter(Boolean).map((m) => `aviso-${m}`));
+  const temas = filas.map((f) => (suyo(f) ? conAvisos(deTema(demo)(f), f, suyo(f), o, t) : deTema(demo)(f)));
+  const sueltos = [...avisos.filter((a) => !juntos.has(a.id)), ...temas.filter((f) => f.clase === 'alerta')];
+  return [todos, ...sueltos.sort((a, b) => rangoDe(b.chip) - rangoDe(a.chip)), ...temas.filter((f) => f.clase !== 'alerta')];
+}
 
 const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** El que representa a su familia: vigente, del nivel más alto, del país antes que de un lugar y con el número mayor. */
@@ -155,7 +179,7 @@ function seguro(filasDe, doc, t) {
 /** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeCiudades, v.tormentas, v.t), ...deAvisos(v.oficiales, v.t), ...v.filas.map(deTema(v.demo)), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
     deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), deContraste(v),
     ...interno(v), ...deCalidad(v), ...seguro(deMemoria, sitio.memoria),
   ];

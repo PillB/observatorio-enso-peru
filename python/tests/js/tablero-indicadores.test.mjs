@@ -234,3 +234,24 @@ test('un tema con página en «Datos públicos» lleva a ella, a la suya; los de
   for (const f of filas) assert.equal(f.ir.href, suya.get(f.id) || f.id.replace('tema-', '#/detalle/'), f.id);
   for (const id of suya.keys()) assert.ok(filas.some((f) => f.id === id), id);
 });
+
+test('un peligro con avisos oficiales y tema propio es una sola fila: manda el nivel más alto, y la ventana trae los dos', () => {
+  const o = lee(feed([aviso('l', 'lluvias', 3), aviso('c', 'calor', 2)]), AHORA), v = { ...vista({ oficiales: o }), filas: [] };
+  const con = (chip, demo = {}) => reune({ ...v, demo, filas: vista().filas.map((f) => (f.id === 'lluvia' ? { ...f, chip, palabra: 'X', hora: iso(-7), texto: 'Tumbes' } : f)) }, NADA).filter((f) => f.clase === 'alerta');
+  const una = (filas) => filas.find((f) => f.id === 'tema-lluvia'), avisos = (filas) => filas.map((f) => f.id).filter((id) => id.startsWith('aviso-'));
+  assert.deepEqual(avisos(con('r3')), ['aviso-Calor']);
+  assert.deepEqual([una(con('r3')).chip[0], una(con('r3')).hora], ['r3', iso(-7)]);
+  assert.deepEqual([una(con('r1')).chip, una(con('r1')).hora], [['r3', 'Rojo'], o.leido], 'el aviso dice más que la fila');
+  assert.equal(una(con('sin_dato')).chip[0], 'r3', 'sin dato en la fila, el aviso no se pierde');
+  assert.match(una(con('r3')).texto, /^Tumbes.*1 aviso oficial: Lima$/);
+  const ventana = String(una(con('r3')).cuerpo());
+  assert.ok(ventana.includes('Aviso de lluvias') && !ventana.includes('Aviso de calor') && ventana.includes('tb-tabla'));
+  assert.deepEqual(avisos(con('r3', { externo: true })).sort(), ['aviso-Calor', 'aviso-Lluvias'], 'con datos de ejemplo no se juntan');
+});
+
+test('en «Alertas» va primero el resumen y después cada peligro, del nivel más alto al más bajo', () => {
+  const v = vista({ oficiales: lee(feed([aviso('v', 'viento', 1), aviso('c', 'calor', 3)]), AHORA) });
+  const [todos, ...resto] = reune(v, NADA).filter((f) => f.clase === 'alerta' && !f.id.startsWith('noaa')), n = resto.map((f) => (/^r\d$/.test(f.chip[0]) ? Number(f.chip[0][1]) : -1));
+  assert.equal(todos.id, 'oficiales');
+  assert.deepEqual(n, [...n].sort((a, b) => b - a));
+});

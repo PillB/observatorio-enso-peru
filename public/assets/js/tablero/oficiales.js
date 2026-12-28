@@ -6,7 +6,7 @@ import { chip, enlace, hora } from './piezas.js';
 import { cuando } from './tiempo.js';
 
 /** Los peligros que ya tienen su fila en «Cómo amaneció»: si esa fila ya dice ese nivel, la cabecera no lo repite. */
-const TEMA = { Huaicos: 'quebradas', 'Ríos e inundaciones': 'rios', Lluvias: 'lluvia' };
+export const TEMA = { Huaicos: 'quebradas', 'Ríos e inundaciones': 'rios', Lluvias: 'lluvia' };
 const CORTO = { 'Ríos e inundaciones': 'Ríos', 'Incendios forestales': 'Incendios', 'Falta de agua': 'Sequía', 'Otros avisos': 'Otro' };
 const NARANJA = 2;
 

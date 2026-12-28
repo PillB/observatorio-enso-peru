@@ -1038,3 +1038,12 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
     page.locator(".tb-fila").first.click()
     malas["ventana de detalle"] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     assert {k: v for k, v in malas.items() if v} == {}
+
+
+@pytest.mark.browser
+def test_en_indicadores_desempeno_va_pegado_a_alertas(abre):
+    """«Riesgos» es más larga que «Alertas»: sin su propia columna, dejaba un hueco del alto de la diferencia."""
+    page, _ = abre(ruta="#/indicadores")
+    borde = lambda clase, lado: page.locator(f".tb-clase-{clase}").evaluate(f"(e) => e.getBoundingClientRect().{lado}")  # noqa: E731
+    assert 0 < borde("desempeno", "top") - borde("alerta", "bottom") < 20
+    assert 0 < borde("metrica", "top") - max(borde("riesgo", "bottom"), borde("desempeno", "bottom")) < 20
