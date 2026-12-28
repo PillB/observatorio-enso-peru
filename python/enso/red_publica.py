@@ -28,6 +28,8 @@ _IPV6 = ipaddress.ip_network("2000::/3")
 _HOME_PREFIX = 48
 #: ``reach.classify`` lo cuenta como «dns».
 _NO_ADDRESS = "el nombre no tiene una dirección de internet (getaddrinfo)"
+#: Lo que se publica de una redirección que no se cuenta (``public_hop``).
+HIDDEN = "redirige a un servidor que no tiene una dirección de internet, y no se pide"
 _LOCAL_NAMES = (".localhost", ".local", ".localdomain", ".internal", ".lan", ".home", ".home.arpa")
 
 
@@ -130,6 +132,17 @@ def names_local(host: str) -> bool:
     if address:
         return not is_public(address)
     return "." not in host or "%" in host or host.endswith(_LOCAL_NAMES)
+
+
+def public_hop(url: str, hop: str, cls: str) -> str | None:
+    """De una redirección sin seguir, la dirección que se puede publicar. Sin lo que va tras el «?», donde el portal de una red
+    pone el equipo que pidió. Ninguna si lleva a la red local o si su nombre no dio una dirección (clase «dns»), que puede ser
+    lo mismo: quien contestó pudo ser el router, y queda solo en el registro del equipo."""
+    to = httpx.URL(hop)
+    if cls == "dns" or names_local(to.host):
+        print(f"{url}: redirige a {hop}", file=sys.stderr)
+        return None
+    return str(to.copy_with(userinfo=b"", query=None, fragment=None))
 
 
 def _check_name(request: httpx.Request) -> None:

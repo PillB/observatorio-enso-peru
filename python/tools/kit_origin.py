@@ -140,7 +140,7 @@ def commit_date(compare: dict) -> str:
     if not DATE.fullmatch(date):
         raise ValueError("GitHub no dio la fecha de su versión")
     if date > (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ"):
-        raise ValueError(f"su versión es de una fecha que no ha llegado ({date})")
+        raise ValueError(f"su versión es de una fecha que no ha llegado ({date}), o el reloj de este equipo está atrasado")
     return date
 
 

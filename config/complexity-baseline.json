@@ -687,7 +687,7 @@
   "python/tools/probe_sources.py::from_n8n_report": 21,
   "python/tools/probe_sources.py::from_peru_index": 24,
   "python/tools/probe_sources.py::main": 22,
-  "python/tools/probe_sources.py::probe.one": 17,
+  "python/tools/probe_sources.py::probe.one": 16,
   "python/tools/registry_restrict.py::_looser": 13,
   "python/tools/registry_restrict.py::restrict": 13,
   "python/tools/scrape_ladder.py::_ext": 11,

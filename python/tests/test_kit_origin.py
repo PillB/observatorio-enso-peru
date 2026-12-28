@@ -227,6 +227,11 @@ def test_without_the_date_of_github_nothing_is_installed(compare):
         ko.commit_date(compare)
 
 
+def test_a_computer_whose_clock_is_behind_is_told():
+    with pytest.raises(ValueError, match="el reloj de este equipo está atrasado"):
+        ko.commit_date(_compare(date="2099-01-01T00:00:00Z"))
+
+
 def test_it_writes_what_it_checked_and_nothing_when_it_refuses(tmp_path):
     (tmp_path / "kit.zip").write_bytes(_bytes(CODE))
     (tmp_path / "compare.json").write_text(json.dumps(AHEAD))
@@ -354,7 +359,8 @@ def _published_step(tmp_path, published, compare: dict, rules: bytes, new: dict 
     for name, what in says.items():
         (commands / name).write_text(f"#!/bin/bash\n{what}\n")
         (commands / name).chmod(0o755)
-    env = {**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "x/y"}
+    env = {**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "x/y", "GITHUB_OUTPUT": str(tmp_path / "output")}
+    (tmp_path / "output").write_text("")
     return subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
 
 
@@ -380,6 +386,19 @@ def test_the_published_kit_is_checked_and_its_program_never_runs(tmp_path, publi
     r = _published_step(tmp_path, published, compare, DEMANDS)
     assert (r.returncode, _notices(r)) == (0, said), r.stdout + r.stderr
     assert ("CORRE" in r.stdout, "OTRO" in r.stdout) == (runs, False)
+    assert (tmp_path / "output").read_text() == ("alterado=si\n" if said == [BAD] else "")
+
+
+def test_a_published_kit_that_did_not_pass_is_kept_and_someone_hears_of_it():
+    """El kit bueno se publica encima del alterado: sin la copia se perdería la prueba, y sin una corrida fallida nadie se enteraría."""
+    jobs = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]
+    build, last = jobs["build"]["steps"], jobs["release"]["steps"][-1]
+    at = next(i for i, s in enumerate(build) if s.get("name") == "Would the published kit accept this one?")
+    step = f"steps.{build[at]['id']}.outputs.alterado"
+    assert build[at + 1]["if"] == f"{step} == 'si'" and build[at + 1]["uses"].startswith("actions/upload-artifact@")
+    assert build[at + 1]["with"]["path"] == "publicado/kit.zip"
+    assert jobs["build"]["outputs"] == {"alterado": f"${{{{ {step} }}}}"} and last["if"] == "needs.build.outputs.alterado == 'si'"
+    assert last["run"].rstrip().endswith("exit 1") and "gh release upload" in jobs["release"]["steps"][-2]["run"]
 
 
 @pytestmark_bash

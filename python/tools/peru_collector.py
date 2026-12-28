@@ -60,7 +60,7 @@ from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_
                               _communique_urls, merge_enfen_listings)
 # ``judge`` y ``detect`` son los de Actions, n8n y la revisión del equipo (``enso.reach``): un solo criterio.
 from enso.reach import Robots, classify, detect, get_checked, judge  # noqa: E402,F401
-from enso.red_publica import names_local, only_public  # noqa: E402
+from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402
 
 LIMA = ZoneInfo("America/Lima")
 REPO = os.environ.get("ENSO_REPO", "PillB/observatorio-enso-peru")
@@ -712,13 +712,10 @@ def _elapsed(cls: str, started: float) -> float:
     return 0.0 if cls == "dns" else round(time.monotonic() - started, 1)
 
 
-def _stopped_at(url: str, hop: str, why: str) -> dict:
-    """Lo que se publica de una redirección que no se siguió. Si va a la red local, quien contestó fue el router: su nombre queda
-    solo en el registro del equipo."""
-    if names_local(httpx.URL(hop).host):
-        print(f"{url}: redirige a {hop}", file=sys.stderr)
-        return {"error": "redirige a una dirección de la red local y no se pide"}
-    return {"hop": hop, "error": f"redirige a {hop} y no se pide: {why}"[:300]}
+def _stopped_at(url: str, hop: str, cls: str, why: str) -> dict:
+    """Lo que se publica de una redirección que no se siguió."""
+    shown = public_hop(url, hop, cls)
+    return {"hop": shown, "error": f"redirige a {shown} y no se pide: {why}"[:300]} if shown else {"error": HIDDEN}
 
 
 def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, max_bytes: int = MAX_BYTES) -> dict:
@@ -764,8 +761,8 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             # servidor cuyo robots.txt no responde, no se pide.
             cls = "robots" if verdict is False else (s.robots.failure(hop) or "connect")
             why = "robots.txt no lo permite" if verdict is False else f"su robots.txt no respondió ({cls})"
-            return {**out, "status": r.status_code, "elapsed_s": round(time.monotonic() - started, 1),
-                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls, **_stopped_at(url, hop, why)}
+            return {**out, "status": r.status_code, "elapsed_s": _elapsed(cls, started),
+                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls, **_stopped_at(url, hop, cls, why)}
         body = r.content
         ct = r.headers.get("content-type", "")
         cls, detected, why = judge(r.status_code, body, ct, expect, headers=r.headers)

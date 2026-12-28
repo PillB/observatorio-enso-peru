@@ -225,15 +225,61 @@ def test_the_own_address_written_in_the_url_is_refused_also_through_a_proxy(monk
         assert client.get("http://[2800:200:2:3::1]/").status_code == 200
 
 
-def test_a_redirect_of_the_router_does_not_publish_its_name(capsys):
-    """Un router que bloquea una página redirige a su propio nombre, que dice de qué marca es."""
-    from tools import peru_collector
+#: El de verdad: una prueba que llama dos veces a ``_asked`` no debe envolver el de mentira.
+REAL = httpx.Client
 
-    got = peru_collector._stopped_at("http://avisos.example.pe/", "http://router-de-marca.local/bloqueado", "su robots.txt no respondió (dns)")
-    assert got == {"error": "redirige a una dirección de la red local y no se pide"}
-    assert "router-de-marca.local/bloqueado" in capsys.readouterr().err
-    far = peru_collector._stopped_at("http://avisos.example.pe/", "https://otro.example.pe/x", "robots.txt no lo permite")
-    assert far == {"hop": "https://otro.example.pe/x", "error": "redirige a https://otro.example.pe/x y no se pide: robots.txt no lo permite"}
+
+def _asked(how, monkeypatch, target, robots=404):
+    """Lo que se publicaría de una fuente que redirige a ``target``, pedida por el recolector (``fetch``) o medida por la sonda del
+    registro. La red es de mentira: ``routerlogin.net`` solo lo conoce el router, y ``no-existe.example.pe`` tarda en no contestar."""
+    from tools import peru_collector, probe_sources
+
+    def reply(request):
+        if request.url.host == "avisos.example.pe":
+            page = httpx.Response(302, headers={"Location": target})
+            return httpx.Response(404) if request.url.path == "/robots.txt" else page
+        if request.url.host in ("routerlogin.net", "no-existe.example.pe"):
+            clock[0] += 5 * (request.url.host == "no-existe.example.pe")
+            raise httpx.ConnectError(red_publica._NO_ADDRESS)
+        return httpx.Response(robots, text="User-agent: *\nDisallow: /\n")
+
+    clock = [1000.0]
+    monkeypatch.setattr(red_publica, "_own_address", lambda address: "2800:200:1:2::50")
+    monkeypatch.setattr(peru_collector.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(peru_collector.time, "sleep", lambda s: None)
+    url = "http://avisos.example.pe/"
+    if how == "fetch":
+        with only_public(REAL(transport=httpx.MockTransport(reply))) as client:
+            return peru_collector.fetch(peru_collector.Session(client), url)
+    monkeypatch.setattr(httpx, "Client", lambda **kw: REAL(**{**kw, "transport": httpx.MockTransport(reply)}))
+    return probe_sources.probe([url], "peru-server", expect={})[url]
+
+
+@pytest.mark.parametrize("how", ["fetch", "probe"])
+@pytest.mark.parametrize("host", ["router-de-marca.local", "192.168.1.1", "[2800:200:1:3::1]", "routerlogin.net", "no-existe.example.pe"])
+def test_a_redirect_of_the_router_does_not_publish_where_it_went(how, host, monkeypatch, capsys):
+    """Un router que bloquea una página redirige a su propio nombre, que dice de qué marca es, y puede agregar el equipo que pidió."""
+    target = f"http://{host}/bloqueado?mac=AA-BB&ip=192.168.1.23"
+    got = _asked(how, monkeypatch, target)
+    said = str({k: v for k, v in got.items() if k != "url"})
+    assert "hop" not in got and red_publica.HIDDEN in said
+    assert not [x for x in (host, "bloqueado", "AA-BB", "192.168") if x in said]
+    assert target in capsys.readouterr().err  # queda en el registro del equipo
+
+
+@pytest.mark.parametrize("how,took", [("fetch", "elapsed_s"), ("probe", "ms")])
+def test_a_redirect_does_not_say_which_names_the_local_network_knows(how, took, monkeypatch):
+    known, missing = (_asked(how, monkeypatch, f"http://{h}/") for h in ("routerlogin.net", "no-existe.example.pe"))
+    assert known[took] == missing[took] == 0 and known["class"] == missing["class"] == "dns"
+
+
+@pytest.mark.parametrize("how", ["fetch", "probe"])
+def test_a_redirect_on_the_internet_is_published_without_what_it_says_of_who_asked(how, monkeypatch):
+    """El portal de un operador que corta la página pone en la dirección el equipo que la pidió."""
+    got = _asked(how, monkeypatch, "http://u:p@portal.example.pe/aviso?mac=AA-BB&ip=190.40.1.2#x", robots=200)
+    assert got["hop"] == "http://portal.example.pe/aviso" and "AA-BB" not in str(got) and "190.40" not in str(got)
+    assert "redirige a http://portal.example.pe/aviso" in (got.get("error") or got.get("detail"))
+    assert got["class"] == "robots"
 
 
 def test_a_redirect_to_the_local_network_is_not_followed():

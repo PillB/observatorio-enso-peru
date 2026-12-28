@@ -65,6 +65,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      alterado: ${{ steps.publicado.outputs.alterado }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -120,8 +122,10 @@ jobs:
       # La comprobación la hace el kit ya instalado: si cambia lo que exige, los equipos quedan sin poder actualizar.
       # El kit publicado se comprueba con el programa que git tiene en su commit, si ese commit está en main, y nunca con el que
       # trae el .zip: quien pudiera cambiarlo correría aquí el suyo. Con el de este commit, un cambio de reglas parecería un kit
-      # adulterado. Un kit adulterado no detiene la corrida: el que ella publica lo reemplaza.
+      # adulterado. Un kit adulterado no detiene la corrida: el que ella publica lo reemplaza. Queda una copia, y la corrida de
+      # main termina en rojo después de publicar, para que alguien lo mire.
       - name: Would the published kit accept this one?
+        id: publicado
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -130,7 +134,7 @@ jobs:
             { echo "::warning::No se pudo bajar el kit publicado: no se sabe si aceptaría este."; exit 0; }
           unzip -l publicado/kit.zip recolector-peru/python/tools/kit_origin.py > /dev/null ||
             { echo "::warning::El kit publicado no trae la comprobación: es de antes de que existiera, o alguien lo cambió."; exit 0; }
-          bad() { echo "::error::No se pudo comprobar que el kit publicado sea el de un commit de main. Si GitHub respondió, alguien cambió la publicación recolector-kit: revisar quién."; exit 0; }
+          bad() { echo "::error::No se pudo comprobar que el kit publicado sea el de un commit de main. Si GitHub respondió, alguien cambió la publicación recolector-kit: revisar quién."; echo "alterado=si" >> "$GITHUB_OUTPUT"; exit 0; }
           commit="$(python python/tools/kit_origin.py commit publicado/kit.zip)" || bad
           gh api "repos/$GITHUB_REPOSITORY/compare/$commit...main" > publicado/compare.json || bad
           jq -e --arg c "$commit" '(.status == "ahead" or .status == "identical") and .base_commit.sha == $c' publicado/compare.json > /dev/null || bad
@@ -139,6 +143,13 @@ jobs:
           python -I publicado/kit_origin.py comprobar publicado/kit.zip publicado/compare.json publicado/tree.json publicado/kit publicado/nada || bad
           python -I publicado/kit_origin.py comprobar web/bueno/recolector-peru.zip web/bueno/compare.json web/bueno/tree.json publicado/nuevo publicado/nada ||
             echo "::warning::El kit publicado no aceptaría este: esos equipos tendrían que instalar con el .zip (docs/servidor-peru.md, Mantenimiento)."
+      - name: Keep the published kit that did not pass
+        if: steps.publicado.outputs.alterado == 'si'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: kit-publicado-que-no-paso
+          path: publicado/kit.zip
+          retention-days: 90
 
   # Las pruebas en macOS van al final del trabajo «install (macos-latest)»: GitHub da pocos equipos macOS (35 trabajos
   # quedaron sin ninguno entre el 11 y el 24-12-2026) y así cada corrida pide uno en vez de dos.
@@ -388,3 +399,9 @@ jobs:
           fi
           gh release upload recolector-kit dist/recolector-peru.zip dist/recolector-peru.zip.sha256 --clobber
           gh release edit recolector-kit --notes "$notes"
+      # El bueno ya está publicado: esto solo hace que la corrida quede en rojo y GitHub avise.
+      - name: The kit that was published before did not pass
+        if: needs.build.outputs.alterado == 'si'
+        run: |
+          echo "::error::El kit que estaba publicado no se pudo comprobar. Ya está reemplazado; la copia queda en esta corrida (kit-publicado-que-no-paso). Revisar quién cambió la publicación recolector-kit."
+          exit 1
