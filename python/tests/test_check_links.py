@@ -56,6 +56,10 @@ def test_home_is_a_page_for_people_not_the_feed_server_root(sid, home):
     (200, b"<html><title>Noticias</title><h1>Lluvias en Piura</h1></html>", "ok"),
     # Una nota que habla de algo «no encontrado» en el cuerpo (no en el título ni el h1) no es una página rota.
     (200, b"<html><title>Rescate</title><p>el cuerpo no fue encontrado</p></html>", "ok"),
+    # https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php, leída el 28-12-2026.
+    (200, b"<html><title>Climate Prediction Center - ONI</title><p>This page has moved. The Oceanic Ni&ntilde;o Index "
+          b"(ONI) table based on ERSST version 6 is available at:</p></html>", "soft-404"),
+    (200, b"<html><title>Mar</title><p>The warm pool has moved east; this page has the data.</p></html>", "ok"),
     (503, b"<html>Service Unavailable</html>", "5xx"),
     (403, b"<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>", "bloqueo"),
 ])
