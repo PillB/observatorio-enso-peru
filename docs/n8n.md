@@ -27,6 +27,57 @@ Hay siete flujos, en `n8n/dist/`:
 
 Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n8n.yml`).
 
+## Puesta al día en una sola sesión
+
+Lo hace el colega que administra el n8n, de arriba abajo. Los pasos 1 a 7 son necesarios; los demás dicen si son opcionales.
+El recolector ya corre todas las noches (publicó la copia del 27 de diciembre a las 22:56): no hay que volver a instalarlo.
+Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
+
+1. **Comprobar la credencial de GitHub.** En **Credentials**, abrir `GitHub ENSO (n8n)` y pulsar **Retry** o guardar: debe quedar en
+   verde. Si no existe o venció, seguir los pasos 2 y 3 de más abajo. No hace falta un token nuevo ni más permisos.
+2. **Tener un aviso de fallas.** Sin él, una falla de n8n no la ve nadie. Si ya hay un flujo que avisa, pasar al paso 3. Si no:
+   crear un flujo con el nodo **Error Trigger** seguido de uno que mande un correo o un mensaje a quien administra el n8n, y guardarlo
+   como `Avisar fallas`. Después, en el recolector: **⋯ → Settings → Error workflow → Avisar fallas**.
+3. **Importar el reloj.** Descargar [`enso-n8n-reloj.json`](../n8n/dist/enso-n8n-reloj.json), **⋯ → Import from File**, y revisar que «Pedir lo de
+   afuera» y «Pedir lo que viene» muestren la credencial `GitHub ENSO (n8n)`; si no, elegirla. En **Settings → Error workflow**, elegir `Avisar fallas`.
+4. **Probarlo a mano.** Pulsar **Execute workflow**: los dos nodos terminan en verde. En GitHub →
+   [Actions](https://github.com/PillB/observatorio-enso-peru/actions) aparecen, en un par de minutos, una corrida de `tablero` y otra de `tablero-prospectiva`. Pueden
+   quedar un rato en cola. Al terminar, en la de `tablero` se comprueba cada parte:
+
+   | Parte | Dónde mirar | Está bien si |
+   |---|---|---|
+   | Lecturas del Tablero | Trabajo `externo` | Está en verde. En gris también vale: había una lectura de hace menos de 45 minutos |
+   | Que el sitio las recibió | [api/tablero/salud](https://enso-peru.pages.dev/api/tablero/salud) | `horasDesdeExterno` es menor que 1 |
+   | Pronósticos nuevos del SENAMHI | Trabajo `pronostico`, su único paso con texto | Dice «faltan en el sitio: ninguno», o «Se pidió una publicación» y aparece una corrida de `observatory` |
+   | Lo que viene | Corrida de `tablero-prospectiva` | Está en verde |
+
+   Que no se pida una publicación es lo normal: solo se pide cuando el SENAMHI ya tiene un pronóstico que el sitio no muestra.
+5. **Activarlo.** En n8n 1.x, interruptor **Active**; en n8n 2.x, botón **Publish**.
+6. **Esperar la primera corrida a su hora.** El reloj pide una lectura en el minuto 7 de cada hora. En
+   [las corridas de `tablero`](https://github.com/PillB/observatorio-enso-peru/actions/workflows/tablero.yml?query=event%3Arepository_dispatch) debe
+   aparecer una de ese minuto que nadie pidió a mano. Copiar su enlace.
+7. **Avisarnos** con un comentario en el [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234). Copiar la primera línea sin cambiarla,
+   salvo el enlace, y completar las demás:
+
+   > Reloj de n8n activo. Primera corrida a su hora: (enlace a la corrida)
+   >
+   > Aviso de fallas: (sí o no). Vigilante: (sí o no). Correos del boletín: (activos, en simulacro o sin instalar).
+
+   **No detener nada.** Mientras tanto, una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio. Con el aviso
+   comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+8. **Vigilante del sitio (opcional, recomendado).** Si no está activo: importar
+   [`enso-n8n-vigilante.json`](../n8n/dist/enso-n8n-vigilante.json), pulsar **Execute workflow** (termina en verde si el sitio está al día), elegir su «Error workflow» y activarlo.
+   Detalles en [Vigilante del sitio](#vigilante-del-sitio-opcional-recomendado).
+9. **Correos del boletín (solo mirar).** El sitio ya tiene habilitada la suscripción, y sus correos de confirmación pasan por n8n. Mirar si `enso-n8n-boletin.json`,
+   que manda los avisos, está activo y qué dice `send` en su **Configuración**, y anotarlo en el comentario. No cambiar `send`
+   ni las direcciones: eso lo decide Pablo. Si falta instalarlo, la guía está en [boletin.md](boletin.md#correo-con-n8n-y-gmail).
+10. **Cortes de luz (opcional).** Falta saber si Osinergmin responde desde AWS: es el paso 1 de
+    [su nota](../n8n/cortes-luz/README.md#para-que-corra-en-la-nube). Anotar el resultado en el comentario y no activarlo todavía.
+11. **Extractor con OpenAI (opcional).** Tiene costo y necesita dos secretos que pone Pablo en GitHub. Solo si él lo pide:
+    [Extractor de informes](#extractor-de-informes-con-openai-opcional).
+
+Las propuestas de cortes de agua (PR 314) y de vías (PR 315) siguen en revisión: no se instalan en esta sesión.
+
 ## Qué mide y cómo decide
 
 Cada respuesta pasa por el clasificador `n8n/lib/classify.js`, en n8n y en
@@ -205,19 +256,8 @@ GitHub no cumple la hora de sus corridas programadas: del 25 al 28 de diciembre 
 horas, con cuatro turnos pedidos por hora, y las de `tablero-prospectiva.yml` llegaron de 4 a 6 horas tarde. El
 recolector de n8n, programado a las 22:50, publicó la copia del 27 a las 22:56. Con este flujo es n8n quien las pide.
 
-1. Importar `enso-n8n-reloj.json`. Usa la credencial `GitHub ENSO (n8n)` del recolector (paso 3): el permiso «Contents: Read
-   and write» ya alcanza para pedir una corrida (`repository_dispatch`). No hace falta otro token.
-2. **Execute workflow** una vez. Los dos nodos deben terminar en verde y, en GitHub → **Actions**, aparecer una corrida de
-   `tablero` y otra de `tablero-prospectiva`.
-3. Activarlo (paso 5).
-4. A la hora siguiente, revisar en **Actions** que la corrida de `tablero` haya empezado hacia el minuto 7 y diga
-   `repository_dispatch`. Esa es la primera corrida a su hora.
-5. Avisarnos con un comentario en el [PR 234](https://github.com/PillB/observatorio-enso-peru/pull/234), cambiando solo el enlace:
-
-   > Reloj de n8n activo. Primera corrida a su hora: (enlace a la corrida)
-
-   No hay que detener nada más. Mientras tanto una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio.
-   Con el aviso, comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+Para instalarlo, probarlo y avisarnos: pasos 3 a 7 de [Puesta al día en una sola sesión](#puesta-al-día-en-una-sola-sesión). Usa la credencial
+`GitHub ENSO (n8n)` del recolector: el permiso «Contents: Read and write» ya alcanza para pedir una corrida (`repository_dispatch`).
 
 El reloj no publica el sitio directamente. Cada corrida de `tablero` que pide compara los pronósticos de 24 horas del SENAMHI
 (lluvia y quebradas) con los del sitio y, solo si hay uno más nuevo y no hay otra publicación en curso o en espera, pide la
