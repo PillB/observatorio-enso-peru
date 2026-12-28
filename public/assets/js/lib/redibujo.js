@@ -46,10 +46,12 @@ function titleInView(root, top) {
  */
 export function holdBelow(block, root = null) {
   const top = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0;
-  const { top: start, bottom: end } = block.getBoundingClientRect();
   const id = root && titleInView(root, top);
   const mark = () => (root ? document.getElementById(id) : block.nextElementSibling);
   const y = mark()?.getBoundingClientRect().top;
+  // Un lugar todavía vacío no ocupa nada (``display: none``) y mide cero desde arriba, como si ya se hubiera pasado: está donde
+  // empieza lo que sigue.
+  const { top: start, bottom: end } = block.getClientRects()[0] || { top: y, bottom: y };
   if (y === undefined || start >= top || end > top + innerHeight / 3) return () => {};
   return () => scrollBy({ top: (mark()?.getBoundingClientRect().top ?? y) - y, behavior: 'instant' });
 }
