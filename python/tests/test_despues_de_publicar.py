@@ -250,3 +250,17 @@ def test_el_aviso_puede_leer_las_corridas_y_dice_cual_es_la_suya():
     aviso = _flujo("despues-de-publicar")["jobs"]["aviso"]
     assert aviso["permissions"]["actions"] == "read"
     assert '--numero "$GITHUB_RUN_NUMBER"' in aviso["steps"][-1]["run"]
+
+
+def test_ningun_paso_que_baja_una_copia_puede_quedarse_con_la_publicacion():
+    """El 28-12-2026, «Fetch the Peru relay copies» se quedó 29 minutos esperando a git, sin límite: la edición no salió hasta
+    que alguien canceló la corrida. Cada paso que sale a la red por una copia tiene su plazo y la publicación sigue sin ella."""
+    trabajo = _flujo("observatory")["jobs"]["build"]
+    red = re.compile(r"\bgit\b[^\n]*\b(fetch|ls-remote|clone|pull)\b|\bgh api\b|\bcurl\b|\bwget\b")
+    salen = {s.get("name"): s for s in trabajo["steps"] if red.search(s.get("run", ""))}
+    assert {"Fetch the Peru relay copies", "Fetch the n8n relay copies", "Fetch the manually uploaded documents", "Fetch the dengue lists",
+            "News history backup"} <= set(salen), sorted(salen)
+    sin_plazo = [n for n, s in salen.items() if not (s.get("timeout-minutes") and s["timeout-minutes"] <= 5 and s.get("continue-on-error"))]
+    assert not sin_plazo, sin_plazo
+    # Aun con todos colgados a la vez queda tiempo para armar y revisar la edición (lo que tarda de sobra: 20 minutos).
+    assert sum(s["timeout-minutes"] for s in salen.values()) + 20 <= trabajo["timeout-minutes"]
