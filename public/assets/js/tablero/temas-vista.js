@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { CAPAS, enLugar, provinciasDe, ranking } from './capas.js';
+import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
 import { PALABRA } from './cifras.js';
 import { desglosa } from './desglose.js';
 import { cuerpoExplica, textoDe } from './explica.js';
@@ -58,13 +58,13 @@ const casilla = (id, puesta) => html`<button type="button" class="tb-capa tb-sum
 const SOLA = { coinciden: '', grave: 'El nivel oficial más alto entre lluvia, posible huaico y ríos.' };
 function segundoRenglon(m) {
   const { id } = m.capa;
-  if (id === 'coinciden') return html`<div class="tb-capas tb-sub-capas" role="group" aria-label="Qué temas se cuentan"><span>Contar:</span>${TEMAS.map((t) => casilla(t.id, m.activos.includes(t.id)))}</div>`;
+  if (id === 'coinciden') return html`<div class="tb-capas tb-sub-capas" role="group" aria-label="Qué temas se cuentan"><span>Contar:</span>${TEMAS.filter((t) => TEMAS_CON_LUGAR.includes(t.id)).map((t) => casilla(t.id, m.activos.includes(t.id)))}</div>`;
   const suyas = TEMAS.find((t) => t.id === CAPAS[id]?.tema)?.capas || [];
   if (suyas.length < 2) return html`<p class="tb-capas tb-sub-capas">${SOLA[id] ?? m.capa.unidad ?? ''}</p>`;
   return html`<div class="tb-capas tb-sub-capas" role="group" aria-label="Capas de este tema"><span>Capa:</span>${suyas.map((c) => elige(c, CAPAS[c].titulo, c === id, 'tb-chica'))}</div>`;
 }
 
-const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${x.tramo}</b>` };
+const POSICION = { temas: (x) => html`<b class="tb-cuenta tb-m-t${x.tramo}">${n(x.tramo, 'tema', 'temas')}</b>` };
 const enTramo = (x) => html`<i class="tb-cuadro tb-m-t${x.tramo}"></i>`;
 const nivel = (capa, x) => (x.rango === undefined ? (POSICION[capa.niveles] || enTramo)(x) : chip(`r${x.rango}`, x.rango ? PALABRA[x.rango] : 'Sin aviso'));
 /** «Inundación pluvial, Movimiento en masa»: cuáles son, porque el número solo no dice qué hacer. */

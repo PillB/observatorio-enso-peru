@@ -7,7 +7,7 @@ import { colorPropio, eventosDe } from './reciente.js';
 import { diaLima, fechaCorta } from './tiempo.js';
 
 const vivo = (i) => i.estado === 'vigente';
-const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
+export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const dep = (i) => i.ambito.codigo.slice(0, 2);
 const enDeptos = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
 const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()[0] || null;
@@ -42,8 +42,10 @@ function rios(lista) {
   return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { rango: i.rango, dice: i.valor ? `${n(i.valor, 'estación', 'estaciones')} sobre su umbral` : '' }])), finos: new Map(), corte: 'departamento', de: suyos };
 }
 
+/** Un distrito nuevo va aparte: el SENAMHI lo sigue nombrando con el distrito del que se separó. */
+const DISTRITO_EN_AVISO = new Set(['aviso-quebradas', 'aviso-quebradas-origen']);
 function quebradas(lista) {
-  const suyos = enDeptos(lista, 'quebradas-distritos').filter(vivo), distritos = lista.filter((i) => i.familia === 'aviso-quebradas' && vivo(i));
+  const suyos = enDeptos(lista, 'quebradas-distritos').filter(vivo), distritos = lista.filter((i) => DISTRITO_EN_AVISO.has(i.familia) && vivo(i));
   return { deptos: new Map(suyos.map((i) => [i.ambito.codigo, { rango: i.rango, dice: i.valor ? `${n(i.valor, 'distrito', 'distritos')} en aviso` : '' }])),
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
 }
@@ -74,10 +76,12 @@ function combustible(lista) {
 
 /** En qué tramo cae ``v``: 0 es el más bajo. */
 const tramoDe = (cortes, v) => cortes.filter((c) => v >= c).length;
-/** Casos por habitantes, en tramos fijos: con el total, Lima saldría siempre peor solo por tener más gente. */
-const tasa = (familia, por, cortes, dice) => (lista) => {
-  const suyos = enDeptos(lista, familia).filter((i) => i.valor !== null && POBLACION[i.ambito.codigo]);
-  const deptos = new Map(suyos.map((i) => { const v = i.valor / POBLACION[i.ambito.codigo] * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${fmtNumber(v, v < 10 ? 1 : 0)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
+/** Casos por habitantes, en tramos fijos: con el total, Lima saldría siempre peor solo por tener más gente. ``conPoblacion``: la familia que trae
+ * la población con que la fuente calcula su propia tasa. La del censo es otra: en Tumbes daba 25 % más de lo que publica el CDC. */
+const tasa = (familia, por, cortes, dice, conPoblacion) => (lista) => {
+  const suya = new Map(enDeptos(lista, conPoblacion).filter((i) => i.denominador).map((i) => [i.ambito.codigo, i.denominador])), gente = (c) => suya.get(c) || POBLACION[c];
+  const suyos = enDeptos(lista, familia).filter((i) => i.valor !== null && gente(i.ambito.codigo));
+  const deptos = new Map(suyos.map((i) => { const v = i.valor / gente(i.ambito.codigo) * por; return [i.ambito.codigo, { tramo: tramoDe(cortes, v), valor: v, dice: `${fmtNumber(v, v < 10 ? 1 : 0)} ${dice} (${fmtNumber(i.valor)} en total)` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 
@@ -97,7 +101,7 @@ export const CAPAS = {
   agua: { tema: 'servicios', titulo: 'Agua', lee: deHechos(['corte-imprevisto', 'corte-programado'], 'agua-cortes', 'corte', 'cortes'), niveles: 'propio' },
   transporte: { tema: 'servicios', titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'tramo de vía', 'tramos de vía'), niveles: 'propio' },
   combustible: { tema: 'servicios', titulo: 'Combustible', lee: combustible, niveles: 'propio' },
-  dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
+  dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
   diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-casos', 1e3, DIARREAS, 'episodios por 1 000 habitantes en el año'), niveles: DIARREAS, unidad: 'Episodios del año por 1 000 habitantes' },
 };
@@ -139,11 +143,11 @@ function finosDe(capas) {
 
 const alto = (v) => v.rango >= 2, tramoAlto = (v) => v.tramo >= 3;
 /** Cuándo cuenta un tema en un lugar: naranja o rojo; o, sin nivel oficial, una tasa en los dos tramos más altos. ``provincia``: si su
- * dato sirve por provincia. Ríos, combustible, dengue y diarreas solo se saben por departamento, y no se reparten a sus provincias: la
+ * dato sirve por provincia. Las diarreas no cuentan: lo publicado es la suma del año, y esa no dice si hoy hay una alerta. Ríos, combustible y dengue solo se saben por departamento, y no se reparten a sus provincias: la
  * tasa de Piura no es la de Ayabaca. «Sanitario» no cuenta en ninguno: nadie publica cuántas camas quedan, y una
  * nota de faltantes de medicinas es de un establecimiento, no de un departamento. */
 const CUENTAN = [
-  ['enfermedades', [['dengue', tramoAlto, false], ['diarreas', tramoAlto, false]]], ['inundacion', [['lluvia', alto, true], ['rios', alto, false]]], ['huaicos', [['quebradas', alto, true]]],
+  ['enfermedades', [['dengue', tramoAlto, false]]], ['inundacion', [['lluvia', alto, true], ['rios', alto, false]]], ['huaicos', [['quebradas', alto, true]]],
   ['servicios', [['agua', alto, true], ['transporte', alto, true], ['combustible', alto, false]]], ['sanitario', []],
 ];
 
@@ -176,12 +180,14 @@ function coinciden(capas, activos) {
   const deptos = new Map(TODOS.map((c) => [c, juntaTemas(c, cuentan, (id) => capas[id].deptos)]).filter(([, v]) => v.faltan.length < cuentan.length));
   const solas = cuentan.map(([t, l]) => [t, l.filter(([, , sirve]) => sirve)]).filter(([, l]) => l.length);
   const finos = new Map(Object.keys(PROVINCIA).map((p) => [p, juntaTemas(p, solas, fina)]).filter(([, v]) => v.faltan.length < solas.length));
-  const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = Object.values(capas).filter((c) => c.atrasada && activos.includes(c.tema));
-  return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos,
+  const leidas = Object.values(capas).filter((c) => c.hora && !c.atrasada), viejas = cuentan.flatMap(([, l]) => l.map(([id]) => capas[id])).filter((c) => c.atrasada);
+  return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, pueden: cuentan.filter(([, l]) => l.length),
     hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', nota: viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`).join(' ') };
 }
 
 export const TEMAS_CUENTAN = CUENTAN.map(([t]) => t);
+/** Los que tienen con qué contarse: elegir «Sanitario» no cambiaría nada, porque nadie publica un dato por lugar. */
+export const TEMAS_CON_LUGAR = CUENTAN.filter(([, l]) => l.length).map(([t]) => t);
 /** Todas las capas, ya leídas, por su id. */
 export function leeCapas(filas, activos = TEMAS_CUENTAN) {
   const capas = Object.fromEntries(Object.keys(CAPAS).map((id) => [id, lee(id, filas)]));

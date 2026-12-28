@@ -3,7 +3,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { enDistrito } from './capas.js';
+import { enDistrito, n } from './capas.js';
 import { PALABRA } from './cifras.js';
 import { caja, separa } from './cortes-geo.js';
 import { PROVINCIA } from './lugares-peru.js';
@@ -70,12 +70,12 @@ const muestra = (clase, texto, explica) => html`<li>${explica ? html`<button typ
 const enTramos = (cortes) => [...cortes.map((c, k) => [k + 1, k === cortes.length - 1 ? `${fmtNumber(c)} o más` : `${fmtNumber(c)} a ${fmtNumber(cortes[k + 1])}`]).reverse(), [0, `menos de ${fmtNumber(cortes[0])}`]].map(([k, t]) => muestra(`tb-m-t${k}`, t));
 const enNiveles = (capa) => [...nivelesDe(capa.id).map((r) => muestra(`tb-m-${r}`, `${MARCA[r]} ${PALABRA[r]}`, `${capa.id}:${r}`)), muestra('tb-m-0', capa.niveles === 'propio' ? 'Sin reporte' : 'Sin aviso', `${capa.id}:0`)];
 const FILAS = {
-  temas: (capa) => [...capa.activos.map((_, k) => k + 1).reverse(), 0].map((k) => muestra(`tb-m-t${k}`, k ? String(k) : 'ninguno')),
+  temas: (capa) => [...capa.pueden.map((_, k) => k + 1).reverse(), 0].map((k) => muestra(`tb-m-t${k}`, k ? n(k, 'tema', 'temas') : 'ninguno')),
   nota: () => [muestra('tb-m-t3', 'Con nota')],
 };
 /** Lo que de verdad puede salir en esa capa, del peor al menor, y siempre «sin dato». */
 export function leyendaMapa(capa) {
-  const { niveles } = capa, unidad = niveles === 'temas' ? 'Temas en alerta a la vez:' : capa.unidad;
+  const { niveles } = capa, unidad = niveles === 'temas' ? 'En alerta:' : capa.unidad;
   const filas = Array.isArray(niveles) ? enTramos(niveles) : (FILAS[niveles] || enNiveles)(capa);
   return html`<ul class="tb-leyenda-m" aria-label="Qué dice cada color">${unidad ? html`<li class="tb-unidad">${unidad}</li>` : ''}${filas}${muestra('tb-m-sd', 'Sin dato', `${capa.id}:sd`)}</ul>`;
 }

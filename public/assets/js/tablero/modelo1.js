@@ -99,7 +99,7 @@ const lugaresDichos = (peores, lista) => enumera([...lugaresDe(peores, lista).ke
 
 /** Dónde rige el nivel de una fila. El del aviso de quebradas dice que es un aviso: «Rojo, Piura» se leía como que ya bajó un huaico, y
  * uno registrado a mano, que sí bajó, va aparte. */
-const deQuebradas = (i) => ['aviso-quebradas', 'quebradas-distritos'].includes(i.familia);
+const deQuebradas = (i) => ['aviso-quebradas', 'aviso-quebradas-origen', 'quebradas-distritos'].includes(i.familia);
 function dondeRigeNivel(peores, lista, dice = lugares) {
   const avisos = peores.filter(deQuebradas), hechos = peores.filter((i) => !avisos.includes(i));
   if (!avisos.length) return dice(peores, lista);
