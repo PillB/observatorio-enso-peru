@@ -10,7 +10,7 @@ Roles: DOM, ADV, UXA, ARC y QRE.
 | R2 | `docs/niveles-de-aviso.md` ya decía que los mensajes de «en este momento» no tienen escala; el código no lo cumplía | Lectura de `severity.assess` |
 | R3 | Dos decisiones, abajo | Abajo |
 | R4 | Las objeciones, abajo | Abajo |
-| R5 | `severity._level_of`; en `boletin.py`, `aviso_line`, `_starts`, `unplaced_text`, `_with_unplaced` y `_official_link`; el enlace, también en `boletin.js` y en el correo de n8n. Las líneas de cambios de ese correo no se leían en modo oscuro (contraste 1,1 a 1; ahora 7,6 o más) | `test_boletin.py`, `test_senamhi_avisos.py`, `boletin.test.mjs`, y en el navegador `test_boletin_a_warning_without_a_readable_place_is_said_where_there_would_be_nothing` |
+| R5 | `severity._level_of`; en `boletin.py`, `aviso_line`, `_starts`, `unplaced_text`, `_with_unread` y `_official_link`; el enlace, también en `boletin.js` y en el correo de n8n. Las líneas de cambios de ese correo no se leían en modo oscuro (contraste 1,1 a 1; ahora 7,6 o más) | `test_boletin.py`, `test_senamhi_avisos.py`, `boletin.test.mjs`, y en el navegador `test_boletin_a_warning_without_a_readable_place_is_said_where_there_would_be_nothing` |
 | R6 | Con los 462 mensajes archivados del canal y dos listas del SENAMHI, la del 29 de noviembre y la del 25 de diciembre: de 46 «en este momento», 15 llevaban un nivel (11 rojo) y ahora ninguno; los demás mensajes no cambian. Sin ese nivel, las 31 horas del 9 y 10 de noviembre: ningún departamento cambia de nivel, porque a Lima la cubría otro aviso; «Nuevo aviso rojo del SENAMHI en Telegram: lluvias en curso en Lima» pasa de inmediato al resumen diario y sin «rojo», y en 12 horas cambian los peligros de Lima y el orden de la tabla. Los textos, en 60 horas de dos publicaciones reales (9 de noviembre y 28 de diciembre), que ya traen el nivel guardado y no muestran ese cambio: mismas reglas y orden. Cambian «Ya rige: Aviso meteorológico N° 542 del SENAMHI: precipitaciones en la costa sur (SENAMHI), hasta jue 31 dic» por «Empieza el aviso rojo del SENAMHI: lluvias intensas en Arequipa, Moquegua y Tacna, hasta mar 29 dic», y «oleaje anómalo y inundaciones» por «oleaje anómalo e inundaciones» | Comparación mensaje por mensaje y línea por línea |
 | R7 | Una regla nueva de cambio sin institución a la que enlazar sale sin enlace, y no hace fallar la edición | `test_each_change_links_what_the_institution_published` recorre las reglas |
 | R8 | Informe en el PR | Sin prueba: es un informe |
@@ -58,8 +58,11 @@ correo puede llegar otro día.
 con lo que se sabe, «lluvias intensas (los mapas no dicen dónde ni con qué nivel)», y el asunto dice «un aviso sin nivel ni lugar conocidos»:
 `test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_place`.
 
-**Un nivel que no se leyó.** 11. El asunto decía «sin avisos rojos ni naranjas» con un aviso cuyo nivel el observatorio no pudo leer, o
-que reúne varios. Fixed: «un aviso de nivel desconocido en Tumbes»: `test_the_subject_is_not_calm_with_a_warning_whose_level_was_not_read`.
+**Un nivel que no se sabe.** 11. El asunto decía «sin avisos rojos ni naranjas» con un aviso cuyo nivel el observatorio no conoce. Fixed:
+«un aviso de nivel desconocido en Tumbes». El primer arreglo miraba tres etiquetas y dejaba fuera «Nivel pendiente», que dura hasta 48
+horas; dos revisores lo encontraron con el aviso rojo N° 462. Ahora cuentan todas las razones de `severity.STATUS`, menos las tres que
+descartan un nivel (`WITHOUT_LEVEL`, la misma lista que `SIN_NIVEL` de `zona.js`): `test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known`
+y `test_the_site_and_the_bulletin_agree_on_what_has_no_level`. Va también al lado de «0 en rojo, 1 en naranja», que tampoco se sabe.
 
 **Lo que queda.** El nomenclátor lee «Canta, sierra de Lima» como la provincia de Lima y no como la de Canta. Ya sin color, el mensaje
 sigue marcando la provincia equivocada. Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.

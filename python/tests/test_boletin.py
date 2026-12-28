@@ -15,6 +15,7 @@ from typing import Optional
 import pytest
 
 from enso import boletin as B
+from enso import severity as SV
 
 FIX = Path(__file__).parent / "fixtures" / "boletin"
 NOW = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
@@ -657,17 +658,44 @@ def test_a_warning_whose_maps_are_over_is_still_named_and_says_why_it_has_no_pla
     assert "Sin avisos relacionados con El Niño" not in doc["email"]["html"]
 
 
-@pytest.mark.parametrize("label,rows,said", [
-    ("Nivel no leído", 1, "un aviso de nivel desconocido en Tumbes"), ("Varios niveles", 1, "un aviso de nivel desconocido en Tumbes"),
-    ("Nivel no leído", 2, "avisos de nivel desconocido en Tumbes y Piura"), ("Sin escala de niveles", 1, B.CALM)])
-def test_the_subject_is_not_calm_with_a_warning_whose_level_was_not_read(label, rows, said):
-    """«Sin avisos rojos ni naranjas» lo afirmaba de un aviso que podía ser rojo."""
-    row = {**_read("senamhi-avisos", "tabla", num=542), "severity": None, "levelStatus": {"label": label}}
-    other = {**copy.deepcopy(row), "id": "otro", "aviso": {"num": 543, "year": 2026}, "title": "Aviso meteorológico N° 543 del SENAMHI: lluvias en Piura"}
-    other["geo"]["places"] = [{"code": "20", "name": "Piura"}]
-    doc = _edition(None, *[row, other][:rows])
-    assert doc["email"]["subject"].endswith(f": {said}")
-    assert doc["counts"]["sinNivel"] == rows
+def _unread(num: int = 542, dep: str = "24", code: str = "no-leido", **extra) -> dict:
+    """El mismo aviso con la razón de ``severity.STATUS`` por la que no tiene nivel, en otro departamento."""
+    row = copy.deepcopy(_read("senamhi-avisos", "tabla", num=num, **extra))
+    row["geo"]["places"] = [{"code": dep, "name": B.DEP_NAMES[dep]}]
+    return {**row, "id": f"u{num}", "title": row["title"].replace("542", str(num)), "severity": None, "levelStatus": SV._status(code)}
+
+
+SOON = {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z"}
+
+
+@pytest.mark.parametrize("code", SV.STATUS)
+def test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known(code):
+    """«Sin avisos rojos ni naranjas» lo afirmaba de un aviso que podía ser rojo. Solo tres razones lo descartan."""
+    calm = code in ("sin-escala", "no-aplica", "no-calculado")
+    there, nowhere = _unread(code=code), {**_unread(code=code), "geo": {"scope": "nacional", "places": []}}
+    assert _edition(None, there)["email"]["subject"].endswith(f": {B.CALM if calm else 'un aviso de nivel desconocido en Tumbes'}")
+    assert _edition(None, nowhere)["email"]["subject"].endswith(f": {B.CALM if calm else 'un aviso sin nivel ni lugar conocidos'}")
+
+
+def test_the_site_and_the_bulletin_agree_on_what_has_no_level():
+    zona = (Path(__file__).parents[2] / "public" / "assets" / "js" / "zona.js").read_text(encoding="utf-8")
+    assert set(re.findall(r"'([\w-]+)'", re.search(r"SIN_NIVEL = new Set\(\[(.*?)\]", zona)[1])) == SV.WITHOUT_LEVEL
+
+
+@pytest.mark.parametrize("rows,said", [
+    ([_unread(), _unread(543, "20")], "avisos de nivel desconocido en Tumbes y Piura"),
+    ([_unread(valid=SOON)], "un aviso de nivel desconocido en Tumbes, que todavía no empieza"),
+    ([_unread(valid=SOON), _unread(543, "20", valid=SOON)], "avisos de nivel desconocido en Tumbes y Piura, que todavía no empiezan"),
+    ([_unread(valid=SOON), _unread(543, "20")], "avisos de nivel desconocido en Piura y Tumbes"),  # primero el que ya rige
+    # Con un naranja en otro lugar, «0 en rojo» tampoco se sabe.
+    ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20")], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Piura · Tumbes naranja"),
+    ([_read("senamhi-telegram", num=7, rank=2), _unread(543, "20"), _no_place(3)],
+     "0 en rojo, 1 en naranja, un aviso de nivel desconocido en Piura y un aviso rojo sin departamento legible · Tumbes naranja"),
+    ([_read("senamhi-telegram", num=7, rank=2), _unread()], "0 en rojo, 1 en naranja y un aviso de nivel desconocido en Tumbes · Tumbes naranja"),
+    # Tumbes ya está en rojo: ese nivel no puede subirlo.
+    ([_read("senamhi-telegram", num=7), _unread()], "1 en rojo, 0 en naranja · Tumbes rojo")])
+def test_the_subject_names_where_the_level_is_not_known(rows, said):
+    assert _edition(None, *rows)["email"]["subject"].endswith(f": {said}")
 
 
 def test_a_cancelled_warning_whose_level_was_not_read_leaves_the_subject_calm():
@@ -677,21 +705,18 @@ def test_a_cancelled_warning_whose_level_was_not_read_leaves_the_subject_calm():
     assert [e["phase"] for e in doc["events"]] == ["cancelado"] and doc["email"]["subject"].endswith(f": {B.CALM}")
 
 
-def test_a_level_that_the_maps_give_place_by_place_is_known():
-    """Un boletín con «Varios niveles» y mapas dice el de cada departamento: hoy, amarillo en Tumbes."""
-    row = _with_days({**_read("indeci-coen-boletines", rank=1, **COEN)}, "1", "1")
-    row["severity"] = {**row["severity"], "rank": 0, "label": "Varios niveles"}
-    assert _edition(None, row)["email"]["subject"].endswith(f": {B.CALM}")
+@pytest.mark.parametrize("label,levels,said", [
+    ("Varios niveles, hasta amarillo", ("1", "1"), B.CALM), ("Varios niveles", ("1", "1"), B.CALM),
+    ("Varios niveles, hasta naranja", ("1", "1", "2"), "1 llega a naranja en los próximos días")])
+def test_a_level_that_the_maps_give_place_by_place_is_known(label, levels, said):
+    """Un boletín del COEN con mapas (``senamhi_idesep``) dice el nivel de cada departamento: hoy, amarillo en Tumbes."""
+    row = _with_days(_unread(code="multinivel"), *levels)
+    row["levelStatus"]["label"] = label
+    assert _edition(None, row)["email"]["subject"].endswith(f": {said}")
 
 
 def test_a_day_without_warnings_names_the_departments_in_calm():
     assert "Sin avisos relacionados con El Niño: Amazonas" in _edition(None)["email"]["html"]
-
-
-@pytest.mark.parametrize("label,said", [("Nivel no leído", "un aviso sin nivel ni lugar conocidos"), ("Varios niveles", "un aviso sin nivel ni lugar conocidos"), ("Sin escala de niveles", B.CALM)])
-def test_the_subject_is_not_calm_with_a_warning_whose_level_and_place_were_not_read(label, said):
-    row = {**_no_place(), "severity": None, "levelStatus": {"label": label}}
-    assert _edition(None, row)["email"]["subject"].endswith(f": {said}")
 
 
 @pytest.mark.parametrize("rows,said", [
