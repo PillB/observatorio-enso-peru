@@ -5067,8 +5067,8 @@
      "group": "pipeline",
      "name_es": "Mapas por día",
      "name_en": "Maps per day",
-     "what_es": "Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, el aviso queda sin zonas; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down).",
-     "what_en": "Up to 7 maps per warning, one per day. They are used only if the first starts on the first day of the warning's validity (numbers restart at 1 each year). If a later map does not answer, the warning is left without zones; a down GeoServer is not asked again in the run (Reader.down).",
+     "what_es": "Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, el aviso queda sin zonas; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down). Un día que el SENAMHI canceló, o reemplazó por otro aviso que ya se ve, no cuenta (avisos_cerrados.py).",
+     "what_en": "Up to 7 maps per warning, one per day. They are used only if the first starts on the first day of the warning's validity (numbers restart at 1 each year). If a later map does not answer, the warning is left without zones; a down GeoServer is not asked again in the run (Reader.down). A day SENAMHI cancelled, or replaced with another warning that is already seen, does not count (avisos_cerrados.py).",
      "tech": [
       "read_maps",
       "matches"
@@ -5199,8 +5199,8 @@
      "group": "operations",
      "name_es": "Incidencias",
      "name_en": "Incidents",
-     "what_es": "senamhi-avisos-unread, -stale y -partial (la lista no se leyó, tiene más de 36 h o vino incompleta); aviso-from-maps; idesep-unread e idesep-level-vocab; alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes).",
-     "what_en": "senamhi-avisos-unread, -stale and -partial (the list was not read, is over 36 h old or came incomplete); aviso-from-maps; idesep-unread and idesep-level-vocab; alert-level-unread, -norule, -conflict and -approx; alert-map-grey when half or more (and at least 4) of the current or upcoming warnings have neither level nor zones, not counting those with no scale by design (swell, reports).",
+     "what_es": "senamhi-avisos-unread, -stale y -partial (la lista no se leyó, tiene más de 36 h o vino incompleta); aviso-from-maps; idesep-unread, idesep-level-vocab e idesep-replaced-unseen (un día reemplazado sigue pintado porque el aviso nuevo no se ve); alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes).",
+     "what_en": "senamhi-avisos-unread, -stale and -partial (the list was not read, is over 36 h old or came incomplete); aviso-from-maps; idesep-unread, idesep-level-vocab and idesep-replaced-unseen (a replaced day stays painted because the new warning is not seen); alert-level-unread, -norule, -conflict and -approx; alert-map-grey when half or more (and at least 4) of the current or upcoming warnings have neither level nor zones, not counting those with no scale by design (swell, reports).",
      "tech": [
       "audit_levels",
       "audit_grey_map"

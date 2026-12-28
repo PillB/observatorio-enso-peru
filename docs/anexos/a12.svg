@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2130" role="group" aria-labelledby="a12-t a12-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2160.4" role="group" aria-labelledby="a12-t a12-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a12-t">Anexo A12 · Mapa de alertas: nivel y zonas de cada aviso</title>
   <desc id="a12-d">El nivel y las zonas de los avisos: la lista oficial del SENAMHI, los mapas diarios de su GeoServer, los avisos nuevos que la lista aún no trae, nivel por distrito en una grilla, boletines de corto plazo del COEN, el color de hoy con rayas de lo que viene y la vigilancia del mapa gris.</desc>
   <style>
@@ -113,7 +113,7 @@
     <marker id="a12-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a12-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="2130" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="2160.4" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Anexo A12 · Mapa de alertas: nivel y zonas de cada aviso</text>
   <a class="ar-annex" href="../arquitectura.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Volver al diagrama completo</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">De dónde sale el color de cada departamento, provincia y distrito. El nivel es siempre el que dio la institución: el de los avisos meteorológicos del SENAMHI sale de su propia lista, copiada cada noche desde el Perú, y sus zonas, de</text>
@@ -128,17 +128,17 @@
   <text class="ar-s" x="330" y="121" font-size="11.5">disparo o control</text>
   <path class="ar-e ar-e-human" d="M449.1 117 L483.1 117" stroke-dasharray="8 3 2 3" marker-end="url(#a12-m-human)"/>
   <text class="ar-s" x="491.1" y="121" font-size="11.5">paso manual</text>
-  <rect class="ar-col" x="36" y="141" width="300" height="1212" rx="10"/>
+  <rect class="ar-col" x="36" y="141" width="300" height="1242.4" rx="10"/>
   <text class="ar-h" x="48" y="166" font-size="15">Avisos y fuentes del nivel</text>
   <text class="ar-m" x="48" y="183" font-size="10.5">lista del SENAMHI · GeoServer IDESEP · Telegram ·</text>
   <text class="ar-m" x="48" y="197" font-size="10.5">COEN</text>
-  <rect class="ar-col" x="392" y="141" width="300" height="1212" rx="10"/>
+  <rect class="ar-col" x="392" y="141" width="300" height="1242.4" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">Número, mapas y nivel</text>
   <text class="ar-m" x="404" y="183" font-size="10.5">senamhi_idesep.py · avisos_mapas.py · severity.py</text>
-  <rect class="ar-col" x="748" y="141" width="300" height="1212" rx="10"/>
+  <rect class="ar-col" x="748" y="141" width="300" height="1242.4" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Zonas por distrito</text>
   <text class="ar-m" x="760" y="183" font-size="10.5">zonas.py · grilla de 0,02° (≈2,2 km)</text>
-  <rect class="ar-col" x="1104" y="141" width="300" height="1212" rx="10"/>
+  <rect class="ar-col" x="1104" y="141" width="300" height="1242.4" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">Publicación, mapa y vigilancia</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">feed.json · alertmap.js · lib/zones.js</text>
   
@@ -151,21 +151,21 @@
   </g>
   <g class="ar-edge" id="a12-e-2" data-edge="2" data-from="avisos" data-to="numero" tabindex="0">
     <title>2. Mensajes que repiten un aviso → Número del aviso: número o fechas. Solo los que no repiten un aviso de la lista. El texto y su vigencia; los mensajes de Telegram que empiezan «Aviso del SENAMHI» sin número traen solo fechas.</title>
-    <path class="ar-e ar-e-data" d="M326 582 L366 582 Q372 582 372 576 L372 330 Q372 324 378 324 L402 324" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="372" cy="453" r="9"/>
-    <text class="ar-t" x="372" y="456.8" font-size="10.5" text-anchor="middle">2</text>
+    <path class="ar-e ar-e-data" d="M326 582 L372 582 Q378 582 378 576 L378 330 Q378 324 384 324 L402 324" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="453" r="9"/>
+    <text class="ar-t" x="378" y="456.8" font-size="10.5" text-anchor="middle">2</text>
   </g>
   <g class="ar-edge" id="a12-e-3" data-edge="3" data-from="geoserver" data-to="numero" tabindex="0">
     <title>3. GeoServer del SENAMHI (IDESEP) → Número del aviso: candidatos cercanos. Para un aviso sin número, se prueban los números de 15 antes a 5 después de los que citan los boletines del COEN de la corrida.</title>
-    <path class="ar-e ar-e-data" d="M326 750 L360 750 Q366 750 366 744 L366 402 Q366 396 372 396 L402 396" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="366" cy="573" r="9"/>
-    <text class="ar-t" x="366" y="576.8" font-size="10.5" text-anchor="middle">3</text>
+    <path class="ar-e ar-e-data" d="M326 750 L366 750 Q372 750 372 744 L372 402 Q372 396 378 396 L402 396" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="372" cy="573" r="9"/>
+    <text class="ar-t" x="372" y="576.8" font-size="10.5" text-anchor="middle">3</text>
   </g>
   <g class="ar-edge" id="a12-e-4" data-edge="4" data-from="geoserver" data-to="mapas" tabindex="0">
     <title>4. GeoServer del SENAMHI (IDESEP) → Mapas por día: mapas del aviso. Primero sin geometría (días, niveles, fenómeno) y luego los polígonos de los niveles 2 a 4 de cada día.</title>
-    <path class="ar-e ar-e-data" d="M326 840 L372 840 Q378 840 378 834 L378 576 Q378 570 384 570 L402 570" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="705" r="9"/>
-    <text class="ar-t" x="378" y="708.8" font-size="10.5" text-anchor="middle">4</text>
+    <path class="ar-e ar-e-data" d="M326 840 L372 840 Q378 840 378 834 L378 594 Q378 588 384 588 L402 588" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="714" r="9"/>
+    <text class="ar-t" x="378" y="717.8" font-size="10.5" text-anchor="middle">4</text>
   </g>
   <g class="ar-edge" id="a12-e-5" data-edge="5" data-from="numero" data-to="mapas" tabindex="0">
     <title>5. Número del aviso → Mapas por día: aviso y año.</title>
@@ -175,57 +175,57 @@
   </g>
   <g class="ar-edge" id="a12-e-6" data-edge="6" data-from="mapas" data-to="nuevos" tabindex="0">
     <title>6. Mapas por día → Avisos nuevos en los mapas: números siguientes. Con el mismo lector de mapas y después de los avisos conocidos, para que un servidor lento no deje sin zonas a los de la lista. Si la lista falta o vino incompleta, se miran también los 8 números anteriores.</title>
-    <path class="ar-e ar-e-trigger" d="M540 665.1 L540 695.1" stroke-dasharray="2 3" marker-end="url(#a12-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="540" cy="680.1" r="9"/>
-    <text class="ar-t" x="540" y="683.9" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-trigger" d="M540 695.4 L540 725.4" stroke-dasharray="2 3" marker-end="url(#a12-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="540" cy="710.4" r="9"/>
+    <text class="ar-t" x="540" y="714.2" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a12-e-7" data-edge="7" data-from="nuevos" data-to="nivel" tabindex="0">
     <title>7. Avisos nuevos en los mapas → Nivel de la institución: aviso aún sin lista.</title>
-    <path class="ar-e ar-e-data" d="M540 885.3 L540 915.3" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="900.3" r="9"/>
-    <text class="ar-t" x="540" y="904.1" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-data" d="M540 915.7 L540 945.7" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="930.7" r="9"/>
+    <text class="ar-t" x="540" y="934.5" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a12-e-8" data-edge="8" data-from="mapas" data-to="nivel" tabindex="0">
     <title>8. Mapas por día → Nivel de la institución: niveles de cada mapa. Si el aviso no está en la lista, su nivel es el más alto de sus mapas; la base cita la capa y el número.</title>
-    <path class="ar-e ar-e-data" d="M682 612 L702 612 Q708 612 708 618 L708 1014 Q708 1020 702 1020 L682 1020" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="816" r="9"/>
-    <text class="ar-t" x="708" y="819.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M682 636 L702 636 Q708 636 708 642 L708 1044 Q708 1050 702 1050 L682 1050" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="843" r="9"/>
+    <text class="ar-t" x="708" y="846.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a12-e-9" data-edge="9" data-from="tabla" data-to="nivel" tabindex="0">
     <title>9. Lista de avisos del SENAMHI → Nivel de la institución: nivel y vigencia oficiales. El título, el nivel, las fechas y los lugares son los de la lista. Si no se leyó entera, se conservan los avisos vigentes que la publicación anterior tomó de ella.</title>
-    <path class="ar-e ar-e-data" d="M326 396 L354 396 Q360 396 360 402 L360 966 Q360 972 366 972 L402 972" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="381" cy="972" r="9"/>
-    <text class="ar-t" x="381" y="975.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M326 396 L360 396 Q366 396 366 402 L366 996 Q366 1002 372 1002 L402 1002" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="346" cy="396" r="9"/>
+    <text class="ar-t" x="346" y="399.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a12-e-10" data-edge="10" data-from="pdf" data-to="nivel" tabindex="0">
     <title>10. PDF del COEN → Nivel de la institución: umbral hidrológico. Si el PDF y la capa hidrológica del SENAMHI dan otro umbral al mismo aviso: alert-level-conflict.</title>
-    <path class="ar-e ar-e-data" d="M326 1242 L372 1242 Q378 1242 378 1236 L378 1068 Q378 1062 384 1062 L402 1062" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="378" cy="1152" r="9"/>
-    <text class="ar-t" x="378" y="1155.8" font-size="10.5" text-anchor="middle">10</text>
+    <path class="ar-e ar-e-data" d="M326 1242 L372 1242 Q378 1242 378 1236 L378 1098 Q378 1092 384 1092 L402 1092" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="378" cy="1167" r="9"/>
+    <text class="ar-t" x="378" y="1170.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
   <g class="ar-edge" id="a12-e-11" data-edge="11" data-from="mapas" data-to="grilla" tabindex="0">
     <title>11. Mapas por día → Nivel por distrito: polígonos por nivel.</title>
-    <path class="ar-e ar-e-data" d="M682 528 L726 528 Q732 528 732 522 L732 270 Q732 264 738 264 L758 264" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="396" r="9"/>
-    <text class="ar-t" x="732" y="399.8" font-size="10.5" text-anchor="middle">11</text>
+    <path class="ar-e ar-e-data" d="M682 534 L726 534 Q732 534 732 528 L732 270 Q732 264 738 264 L758 264" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="399" r="9"/>
+    <text class="ar-t" x="732" y="402.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
   <g class="ar-edge" id="a12-e-12" data-edge="12" data-from="capas" data-to="grilla" tabindex="0">
     <title>12. Capas de quebradas, ríos, lluvias e incendios → Nivel por distrito: dibujo de lluvias e incendios. Un aviso con dibujo toma los distritos que su dibujo toca, no todo el departamento que nombra.</title>
-    <path class="ar-e ar-e-data" d="M326 984 L366 984 Q372 984 372 990 L372 1140 Q372 1146 378 1146 L720 1146 Q726 1146 726 1140 L726 366 Q726 360 732 360 L758 360" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="726" cy="753" r="9"/>
-    <text class="ar-t" x="726" y="756.8" font-size="10.5" text-anchor="middle">12</text>
+    <path class="ar-e ar-e-data" d="M326 984 L354 984 Q360 984 360 990 L360 1170 Q360 1176 366 1176 L720 1176 Q726 1176 726 1170 L726 366 Q726 360 732 360 L758 360" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="726" cy="768" r="9"/>
+    <text class="ar-t" x="726" y="771.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
   <g class="ar-edge" id="a12-e-13" data-edge="13" data-from="capas" data-to="cortoplazo" tabindex="0">
     <title>13. Capas de quebradas, ríos, lluvias e incendios → Boletines de corto plazo del COEN: capa del mismo día.</title>
-    <path class="ar-e ar-e-data" d="M326 1080 L378 1080 Q384 1080 384 1086 L384 1134 Q384 1140 390 1140 L726 1140 Q732 1140 732 1134 L732 540 Q732 534 738 534 L758 534" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="732" cy="837" r="9"/>
-    <text class="ar-t" x="732" y="840.8" font-size="10.5" text-anchor="middle">13</text>
+    <path class="ar-e ar-e-data" d="M326 1080 L378 1080 Q384 1080 384 1086 L384 1164 Q384 1170 390 1170 L726 1170 Q732 1170 732 1164 L732 540 Q732 534 738 534 L758 534" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="732" cy="852" r="9"/>
+    <text class="ar-t" x="732" y="855.8" font-size="10.5" text-anchor="middle">13</text>
   </g>
   <g class="ar-edge" id="a12-e-14" data-edge="14" data-from="nivel" data-to="feed" tabindex="0">
     <title>14. Nivel de la institución → feed.json: nivel y su base.</title>
-    <path class="ar-e ar-e-data" d="M682 954 L1086 954 Q1092 954 1092 948 L1092 360 Q1092 354 1098 354 L1114 354" marker-end="url(#a12-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1092" cy="654" r="9"/>
-    <text class="ar-t" x="1092" y="657.8" font-size="10.5" text-anchor="middle">14</text>
+    <path class="ar-e ar-e-data" d="M682 984 L1086 984 Q1092 984 1092 978 L1092 360 Q1092 354 1098 354 L1114 354" marker-end="url(#a12-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1092" cy="669" r="9"/>
+    <text class="ar-t" x="1092" y="672.8" font-size="10.5" text-anchor="middle">14</text>
   </g>
   <g class="ar-edge" id="a12-e-15" data-edge="15" data-from="grilla" data-to="feed" tabindex="0">
     <title>15. Nivel por distrito → feed.json: zonas por día.</title>
@@ -259,15 +259,15 @@
   </g>
   <g class="ar-edge" id="a12-e-20" data-edge="20" data-from="nivel" data-to="vigilancia" tabindex="0">
     <title>20. Nivel de la institución → Incidencias: sin nivel o fuera de escala.</title>
-    <path class="ar-e ar-e-control" d="M682 1080 L1086 1080 Q1092 1080 1092 1086 L1092 1224 Q1092 1230 1098 1230 L1114 1230" stroke-dasharray="2 3" marker-end="url(#a12-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="887" cy="1080" r="9"/>
-    <text class="ar-t" x="887" y="1083.8" font-size="10.5" text-anchor="middle">20</text>
+    <path class="ar-e ar-e-control" d="M682 1110 L1086 1110 Q1092 1110 1092 1116 L1092 1236 Q1092 1242 1098 1242 L1114 1242" stroke-dasharray="2 3" marker-end="url(#a12-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="887" cy="1110" r="9"/>
+    <text class="ar-t" x="887" y="1113.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
   <g class="ar-edge" id="a12-e-21" data-edge="21" data-from="feed" data-to="vigilancia" tabindex="0">
     <title>21. feed.json → Incidencias: mapa gris. Mira el resultado, no cada fuente: lo que ve quien abre el sitio.</title>
-    <path class="ar-e ar-e-control" d="M1394 300 L1416 300 Q1422 300 1422 306 L1422 1224 Q1422 1230 1416 1230 L1394 1230" stroke-dasharray="2 3" marker-end="url(#a12-m-control)"/>
-    <circle class="ar-badge ar-e-control" cx="1422" cy="597.6" r="9"/>
-    <text class="ar-t" x="1422" y="601.4" font-size="10.5" text-anchor="middle">21</text>
+    <path class="ar-e ar-e-control" d="M1394 300 L1416 300 Q1422 300 1422 306 L1422 1236 Q1422 1242 1416 1242 L1394 1242" stroke-dasharray="2 3" marker-end="url(#a12-m-control)"/>
+    <circle class="ar-badge ar-e-control" cx="1422" cy="771" r="9"/>
+    <text class="ar-t" x="1422" y="774.8" font-size="10.5" text-anchor="middle">21</text>
   </g>
   
   <!-- cajas -->
@@ -395,9 +395,9 @@
     <text class="ar-chip-t" x="420" y="428.8" font-size="10">FEN_WORDS</text>
   </g>
   <g class="ar-node-g" id="a12-n-mapas" data-node="mapas">
-    <title>Mapas por día. Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, el aviso queda sin zonas; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down). Tecnología: read_maps, matches.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="474.8" width="280" height="190.3" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="482.8" width="4" height="174.3" rx="2"/>
+    <title>Mapas por día. Hasta 7 mapas por aviso, uno por día. Se usan solo si el primero empieza el primer día de la vigencia del aviso (el número vuelve a 1 cada año). Si un mapa posterior no responde, el aviso queda sin zonas; un GeoServer caído no se vuelve a pedir en la corrida (Reader.down). Un día que el SENAMHI canceló, o reemplazó por otro aviso que ya se ve, no cuenta (avisos_cerrados.py). Tecnología: read_maps, matches.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="474.8" width="280" height="220.6" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="482.8" width="4" height="204.6" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="414" y="484.8" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(417 487.8)"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></g>
     <text class="ar-t" x="452" y="504.3" font-size="12.5">Mapas por día</text>
@@ -407,48 +407,50 @@
     <text class="ar-s" x="414" y="581.8" font-size="11">cada año). Si un mapa posterior no responde,</text>
     <text class="ar-s" x="414" y="596.9" font-size="11">el aviso queda sin zonas; un GeoServer caído</text>
     <text class="ar-s" x="414" y="612.1" font-size="11">no se vuelve a pedir en la corrida</text>
-    <text class="ar-s" x="414" y="627.3" font-size="11">(Reader.down).</text>
-    <rect class="ar-chip" x="414" y="637.1" width="67.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="649.1" font-size="10">read_maps</text>
-    <rect class="ar-chip" x="486.2" y="637.1" width="55" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="492.2" y="649.1" font-size="10">matches</text>
+    <text class="ar-s" x="414" y="627.3" font-size="11">(Reader.down). Un día que el SENAMHI</text>
+    <text class="ar-s" x="414" y="642.5" font-size="11">canceló, o reemplazó por otro aviso que ya se</text>
+    <text class="ar-s" x="414" y="657.7" font-size="11">ve, no cuenta (avisos_cerrados.py).</text>
+    <rect class="ar-chip" x="414" y="667.4" width="67.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="679.4" font-size="10">read_maps</text>
+    <rect class="ar-chip" x="486.2" y="667.4" width="55" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="492.2" y="679.4" font-size="10">matches</text>
   </g>
   <g class="ar-node-g" id="a12-n-nuevos" data-node="nuevos">
     <title>Avisos nuevos en los mapas. La lista es de anoche. En cada corrida se prueban en el GeoServer los números que siguen al último conocido, hasta tres seguidos sin mapas. El aviso que aparece sale con su nivel, sus zonas y sus días, y con el fenómeno en vez del título (fromMaps). Cuando la lista lo trae, manda la lista. Tecnología: avisos_mapas.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="695.1" width="280" height="190.3" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="703.1" width="4" height="174.3" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="705.1" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 708.1)"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></g>
-    <text class="ar-t" x="452" y="724.6" font-size="12.5">Avisos nuevos en los mapas</text>
-    <text class="ar-s" x="414" y="756.5" font-size="11">La lista es de anoche. En cada corrida se</text>
-    <text class="ar-s" x="414" y="771.7" font-size="11">prueban en el GeoServer los números que</text>
-    <text class="ar-s" x="414" y="786.8" font-size="11">siguen al último conocido, hasta tres seguidos</text>
-    <text class="ar-s" x="414" y="802" font-size="11">sin mapas. El aviso que aparece sale con su</text>
-    <text class="ar-s" x="414" y="817.2" font-size="11">nivel, sus zonas y sus días, y con el fenómeno</text>
-    <text class="ar-s" x="414" y="832.4" font-size="11">en vez del título (fromMaps). Cuando la lista</text>
-    <text class="ar-s" x="414" y="847.6" font-size="11">lo trae, manda la lista.</text>
-    <rect class="ar-chip" x="414" y="857.3" width="97.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="869.3" font-size="10">avisos_mapas.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="725.4" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="733.4" width="4" height="174.3" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="735.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 738.4)"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></g>
+    <text class="ar-t" x="452" y="754.9" font-size="12.5">Avisos nuevos en los mapas</text>
+    <text class="ar-s" x="414" y="786.9" font-size="11">La lista es de anoche. En cada corrida se</text>
+    <text class="ar-s" x="414" y="802" font-size="11">prueban en el GeoServer los números que</text>
+    <text class="ar-s" x="414" y="817.2" font-size="11">siguen al último conocido, hasta tres seguidos</text>
+    <text class="ar-s" x="414" y="832.4" font-size="11">sin mapas. El aviso que aparece sale con su</text>
+    <text class="ar-s" x="414" y="847.6" font-size="11">nivel, sus zonas y sus días, y con el fenómeno</text>
+    <text class="ar-s" x="414" y="862.7" font-size="11">en vez del título (fromMaps). Cuando la lista</text>
+    <text class="ar-s" x="414" y="877.9" font-size="11">lo trae, manda la lista.</text>
+    <rect class="ar-chip" x="414" y="887.7" width="97.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="899.7" font-size="10">avisos_mapas.py</text>
   </g>
   <g class="ar-node-g" id="a12-n-nivel" data-node="nivel">
     <title>Nivel de la institución. El de la lista; si el aviso no está en ella, el más alto de sus mapas. Si los dos difieren, la ficha marca «≠». La escala del SENAMHI (el nivel 2 es amarillo, el 4 rojo, el 1 no es aviso), leída por su forma (Nivel IV, nivel: 4). Un aviso sin nivel lleva su razón (levelStatus): reporte, sin escala, varios niveles, pendiente, no leído, sin regla. Tecnología: severity.py, textnorm.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="915.3" width="280" height="205.4" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="923.3" width="4" height="189.4" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="925.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 928.3)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
-    <text class="ar-t" x="452" y="944.8" font-size="12.5">Nivel de la institución</text>
-    <text class="ar-s" x="414" y="976.7" font-size="11">El de la lista; si el aviso no está en ella, el</text>
-    <text class="ar-s" x="414" y="991.9" font-size="11">más alto de sus mapas. Si los dos difieren, la</text>
-    <text class="ar-s" x="414" y="1007.1" font-size="11">ficha marca «≠». La escala del SENAMHI (el</text>
-    <text class="ar-s" x="414" y="1022.3" font-size="11">nivel 2 es amarillo, el 4 rojo, el 1 no es aviso),</text>
-    <text class="ar-s" x="414" y="1037.5" font-size="11">leída por su forma (Nivel IV, nivel: 4). Un</text>
-    <text class="ar-s" x="414" y="1052.6" font-size="11">aviso sin nivel lleva su razón (levelStatus):</text>
-    <text class="ar-s" x="414" y="1067.8" font-size="11">reporte, sin escala, varios niveles, pendiente,</text>
-    <text class="ar-s" x="414" y="1083" font-size="11">no leído, sin regla.</text>
-    <rect class="ar-chip" x="414" y="1092.8" width="67.6" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1104.8" font-size="10">severity.py</text>
-    <rect class="ar-chip" x="486.6" y="1092.8" width="73.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="492.6" y="1104.8" font-size="10">textnorm.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="945.7" width="280" height="205.4" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="953.7" width="4" height="189.4" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="955.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 958.7)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+    <text class="ar-t" x="452" y="975.2" font-size="12.5">Nivel de la institución</text>
+    <text class="ar-s" x="414" y="1007.1" font-size="11">El de la lista; si el aviso no está en ella, el</text>
+    <text class="ar-s" x="414" y="1022.3" font-size="11">más alto de sus mapas. Si los dos difieren, la</text>
+    <text class="ar-s" x="414" y="1037.5" font-size="11">ficha marca «≠». La escala del SENAMHI (el</text>
+    <text class="ar-s" x="414" y="1052.7" font-size="11">nivel 2 es amarillo, el 4 rojo, el 1 no es aviso),</text>
+    <text class="ar-s" x="414" y="1067.8" font-size="11">leída por su forma (Nivel IV, nivel: 4). Un</text>
+    <text class="ar-s" x="414" y="1083" font-size="11">aviso sin nivel lleva su razón (levelStatus):</text>
+    <text class="ar-s" x="414" y="1098.2" font-size="11">reporte, sin escala, varios niveles, pendiente,</text>
+    <text class="ar-s" x="414" y="1113.4" font-size="11">no leído, sin regla.</text>
+    <rect class="ar-chip" x="414" y="1123.1" width="67.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1135.1" font-size="10">severity.py</text>
+    <rect class="ar-chip" x="486.6" y="1123.1" width="73.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="492.6" y="1135.1" font-size="10">textnorm.py</text>
   </g>
   <g class="ar-node-g" id="a12-n-grilla" data-node="grilla">
     <title>Nivel por distrito. Cada distrito toma el nivel más alto que cubre al menos el 5 % de su superficie (MIN_SHARE) en una grilla de 0,02° sobre los límites del INDECI; uno más chico que una celda, el de su punto representativo. Provincia y departamento: el más alto de sus distritos. Validado: las 13 provincias del mapa 1 del aviso 528 son las que lista el SENAMHI. Tecnología: district_levels, pack.</title>
@@ -571,172 +573,174 @@
     <a class="ar-annex" href="a13.svg" data-annex="a13"><title>Anexo A13: Boletín de eventos El Niño: armado, suscripción y correo</title><rect class="ar-tag" x="1351.3" y="868" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="880.5" font-size="10.5" text-anchor="middle">A13</text></a>
   </g>
   <g class="ar-node-g" id="a12-n-vigilancia" data-node="vigilancia">
-    <title>Incidencias. senamhi-avisos-unread, -stale y -partial (la lista no se leyó, tiene más de 36 h o vino incompleta); aviso-from-maps; idesep-unread e idesep-level-vocab; alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes). Tecnología: audit_levels, audit_grey_map.</title>
-    <rect class="ar-node ar-g-operations" x="1114" y="1118.4" width="280" height="220.6" rx="8"/>
-    <rect class="ar-f-operations" x="1114" y="1126.4" width="4" height="204.6" rx="2"/>
+    <title>Incidencias. senamhi-avisos-unread, -stale y -partial (la lista no se leyó, tiene más de 36 h o vino incompleta); aviso-from-maps; idesep-unread, idesep-level-vocab e idesep-replaced-unseen (un día reemplazado sigue pintado porque el aviso nuevo no se ve); alert-level-unread, -norule, -conflict y -approx; alert-map-grey cuando la mitad o más (y al menos 4) de los avisos vigentes o próximos quedan sin nivel ni zonas, sin contar los que no tienen escala por diseño (oleaje, reportes). Tecnología: audit_levels, audit_grey_map.</title>
+    <rect class="ar-node ar-g-operations" x="1114" y="1118.4" width="280" height="251" rx="8"/>
+    <rect class="ar-f-operations" x="1114" y="1126.4" width="4" height="235" rx="2"/>
     <rect class="ar-tile ar-f-operations" x="1126" y="1128.4" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-operations" transform="translate(1129 1131.4)"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></g>
     <text class="ar-t" x="1164" y="1147.9" font-size="12.5">Incidencias</text>
     <text class="ar-s" x="1126" y="1179.8" font-size="11">senamhi-avisos-unread, -stale y -partial (la</text>
     <text class="ar-s" x="1126" y="1195" font-size="11">lista no se leyó, tiene más de 36 h o vino</text>
-    <text class="ar-s" x="1126" y="1210.2" font-size="11">incompleta); aviso-from-maps; idesep-unread</text>
-    <text class="ar-s" x="1126" y="1225.4" font-size="11">e idesep-level-vocab; alert-level-unread,</text>
-    <text class="ar-s" x="1126" y="1240.6" font-size="11">-norule, -conflict y -approx; alert-map-grey</text>
-    <text class="ar-s" x="1126" y="1255.7" font-size="11">cuando la mitad o más (y al menos 4) de los</text>
-    <text class="ar-s" x="1126" y="1270.9" font-size="11">avisos vigentes o próximos quedan sin nivel</text>
-    <text class="ar-s" x="1126" y="1286.1" font-size="11">ni zonas, sin contar los que no tienen escala</text>
-    <text class="ar-s" x="1126" y="1301.3" font-size="11">por diseño (oleaje, reportes).</text>
-    <rect class="ar-chip" x="1126" y="1311" width="71.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1132" y="1323" font-size="10">audit_levels</text>
-    <rect class="ar-chip" x="1202.5" y="1311" width="92.3" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="1208.5" y="1323" font-size="10">audit_grey_map</text>
+    <text class="ar-s" x="1126" y="1210.2" font-size="11">incompleta); aviso-from-maps; idesep-unread,</text>
+    <text class="ar-s" x="1126" y="1225.4" font-size="11">idesep-level-vocab e idesep-replaced-unseen</text>
+    <text class="ar-s" x="1126" y="1240.6" font-size="11">(un día reemplazado sigue pintado porque el</text>
+    <text class="ar-s" x="1126" y="1255.7" font-size="11">aviso nuevo no se ve); alert-level-unread,</text>
+    <text class="ar-s" x="1126" y="1270.9" font-size="11">-norule, -conflict y -approx; alert-map-grey</text>
+    <text class="ar-s" x="1126" y="1286.1" font-size="11">cuando la mitad o más (y al menos 4) de los</text>
+    <text class="ar-s" x="1126" y="1301.3" font-size="11">avisos vigentes o próximos quedan sin nivel</text>
+    <text class="ar-s" x="1126" y="1316.5" font-size="11">ni zonas, sin contar los que no tienen escala</text>
+    <text class="ar-s" x="1126" y="1331.6" font-size="11">por diseño (oleaje, reportes).</text>
+    <rect class="ar-chip" x="1126" y="1341.4" width="71.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1132" y="1353.4" font-size="10">audit_levels</text>
+    <rect class="ar-chip" x="1202.5" y="1341.4" width="92.3" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="1208.5" y="1353.4" font-size="10">audit_grey_map</text>
     <a class="ar-annex" href="a10.svg" data-annex="a10"><title>Anexo A10: Vigilancia, avisos y mantenimiento</title><rect class="ar-tag" x="1351.3" y="1125.4" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1137.9" font-size="10.5" text-anchor="middle">A10</text></a>
   </g>
-  <line class="ar-rule" x1="20" y1="1393" x2="1420" y2="1393"/>
-  <text class="ar-h" x="20" y="1423" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1451" r="9"/>
-  <text class="ar-t" x="30" y="1454.8" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1455" font-size="11.5">número del aviso</text>
-  <text class="ar-m" x="50" y="1469" font-size="10.5">Lista de avisos del SENAMHI → Número del aviso</text>
-  <text class="ar-s" x="50" y="1484" font-size="11">Cada aviso de la lista trae su año y su número: con ellos se piden sus</text>
-  <text class="ar-s" x="50" y="1499" font-size="11">mapas.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1522" r="9"/>
-  <text class="ar-t" x="30" y="1525.8" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1526" font-size="11.5">número o fechas</text>
-  <text class="ar-m" x="50" y="1540" font-size="10.5">Mensajes que repiten un aviso → Número del aviso</text>
-  <text class="ar-s" x="50" y="1555" font-size="11">Solo los que no repiten un aviso de la lista. El texto y su vigencia; los</text>
-  <text class="ar-s" x="50" y="1570" font-size="11">mensajes de Telegram que empiezan «Aviso del SENAMHI» sin número</text>
-  <text class="ar-s" x="50" y="1585" font-size="11">traen solo fechas.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1608" r="9"/>
-  <text class="ar-t" x="30" y="1611.8" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1612" font-size="11.5">candidatos cercanos</text>
-  <text class="ar-m" x="50" y="1626" font-size="10.5">GeoServer del SENAMHI (IDESEP) → Número del aviso</text>
-  <text class="ar-s" x="50" y="1641" font-size="11">Para un aviso sin número, se prueban los números de 15 antes a 5</text>
-  <text class="ar-s" x="50" y="1656" font-size="11">después de los que citan los boletines del COEN de la corrida.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1679" r="9"/>
-  <text class="ar-t" x="30" y="1682.8" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1683" font-size="11.5">mapas del aviso</text>
-  <text class="ar-m" x="50" y="1697" font-size="10.5">GeoServer del SENAMHI (IDESEP) → Mapas por día · en vivo, en cada corrida</text>
-  <text class="ar-s" x="50" y="1712" font-size="11">Primero sin geometría (días, niveles, fenómeno) y luego los polígonos de</text>
-  <text class="ar-s" x="50" y="1727" font-size="11">los niveles 2 a 4 de cada día.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1750" r="9"/>
-  <text class="ar-t" x="30" y="1753.8" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="1754" font-size="11.5">aviso y año</text>
-  <text class="ar-m" x="50" y="1768" font-size="10.5">Número del aviso → Mapas por día</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1791" r="9"/>
-  <text class="ar-t" x="30" y="1794.8" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="50" y="1795" font-size="11.5">números siguientes</text>
-  <text class="ar-m" x="50" y="1809" font-size="10.5">Mapas por día → Avisos nuevos en los mapas</text>
-  <text class="ar-s" x="50" y="1824" font-size="11">Con el mismo lector de mapas y después de los avisos conocidos, para que</text>
-  <text class="ar-s" x="50" y="1839" font-size="11">un servidor lento no deje sin zonas a los de la lista. Si la lista falta o vino</text>
-  <text class="ar-s" x="50" y="1854" font-size="11">incompleta, se miran también los 8 números anteriores.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1451" r="9"/>
-  <text class="ar-t" x="506" y="1454.8" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="526" y="1455" font-size="11.5">aviso aún sin lista</text>
-  <text class="ar-m" x="526" y="1469" font-size="10.5">Avisos nuevos en los mapas → Nivel de la institución</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1492" r="9"/>
-  <text class="ar-t" x="506" y="1495.8" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="526" y="1496" font-size="11.5">niveles de cada mapa</text>
-  <text class="ar-m" x="526" y="1510" font-size="10.5">Mapas por día → Nivel de la institución</text>
-  <text class="ar-s" x="526" y="1525" font-size="11">Si el aviso no está en la lista, su nivel es el más alto de sus mapas; la base</text>
-  <text class="ar-s" x="526" y="1540" font-size="11">cita la capa y el número.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1563" r="9"/>
-  <text class="ar-t" x="506" y="1566.8" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="526" y="1567" font-size="11.5">nivel y vigencia oficiales</text>
-  <text class="ar-m" x="526" y="1581" font-size="10.5">Lista de avisos del SENAMHI → Nivel de la institución</text>
-  <text class="ar-s" x="526" y="1596" font-size="11">El título, el nivel, las fechas y los lugares son los de la lista. Si no se leyó</text>
-  <text class="ar-s" x="526" y="1611" font-size="11">entera, se conservan los avisos vigentes que la publicación anterior tomó</text>
-  <text class="ar-s" x="526" y="1626" font-size="11">de ella.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1649" r="9"/>
-  <text class="ar-t" x="506" y="1652.8" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="526" y="1653" font-size="11.5">umbral hidrológico</text>
-  <text class="ar-m" x="526" y="1667" font-size="10.5">PDF del COEN → Nivel de la institución</text>
-  <text class="ar-s" x="526" y="1682" font-size="11">Si el PDF y la capa hidrológica del SENAMHI dan otro umbral al mismo</text>
-  <text class="ar-s" x="526" y="1697" font-size="11">aviso: alert-level-conflict.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1720" r="9"/>
-  <text class="ar-t" x="506" y="1723.8" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="526" y="1724" font-size="11.5">polígonos por nivel</text>
-  <text class="ar-m" x="526" y="1738" font-size="10.5">Mapas por día → Nivel por distrito</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1761" r="9"/>
-  <text class="ar-t" x="506" y="1764.8" font-size="10.5" text-anchor="middle">12</text>
-  <text class="ar-t" x="526" y="1765" font-size="11.5">dibujo de lluvias e incendios</text>
-  <text class="ar-m" x="526" y="1779" font-size="10.5">Capas de quebradas, ríos, lluvias e incendios → Nivel por distrito</text>
-  <text class="ar-s" x="526" y="1794" font-size="11">Un aviso con dibujo toma los distritos que su dibujo toca, no todo el</text>
-  <text class="ar-s" x="526" y="1809" font-size="11">departamento que nombra.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1832" r="9"/>
-  <text class="ar-t" x="506" y="1835.8" font-size="10.5" text-anchor="middle">13</text>
-  <text class="ar-t" x="526" y="1836" font-size="11.5">capa del mismo día</text>
-  <text class="ar-m" x="526" y="1850" font-size="10.5">Capas de quebradas, ríos, lluvias e incendios → Boletines de corto plazo del</text>
-  <text class="ar-m" x="526" y="1864" font-size="10.5">COEN</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1451" r="9"/>
-  <text class="ar-t" x="982" y="1454.8" font-size="10.5" text-anchor="middle">14</text>
-  <text class="ar-t" x="1002" y="1455" font-size="11.5">nivel y su base</text>
-  <text class="ar-m" x="1002" y="1469" font-size="10.5">Nivel de la institución → feed.json</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1492" r="9"/>
-  <text class="ar-t" x="982" y="1495.8" font-size="10.5" text-anchor="middle">15</text>
-  <text class="ar-t" x="1002" y="1496" font-size="11.5">zonas por día</text>
-  <text class="ar-m" x="1002" y="1510" font-size="10.5">Nivel por distrito → feed.json</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1533" r="9"/>
-  <text class="ar-t" x="982" y="1536.8" font-size="10.5" text-anchor="middle">16</text>
-  <text class="ar-t" x="1002" y="1537" font-size="11.5">zonas del boletín</text>
-  <text class="ar-m" x="1002" y="1551" font-size="10.5">Boletines de corto plazo del COEN → feed.json</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1574" r="9"/>
-  <text class="ar-t" x="982" y="1577.8" font-size="10.5" text-anchor="middle">17</text>
-  <text class="ar-t" x="1002" y="1578" font-size="11.5">al dibujar</text>
-  <text class="ar-m" x="1002" y="1592" font-size="10.5">feed.json → Hoy y lo que viene</text>
-  <text class="ar-s" x="1002" y="1607" font-size="11">Se calcula al momento con la hora de quien mira, no al publicar: un aviso</text>
-  <text class="ar-s" x="1002" y="1622" font-size="11">que empieza a medianoche cambia de rayas a color sin esperar otra</text>
-  <text class="ar-s" x="1002" y="1637" font-size="11">corrida.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1660" r="9"/>
-  <text class="ar-t" x="982" y="1663.8" font-size="10.5" text-anchor="middle">18</text>
-  <text class="ar-t" x="1002" y="1664" font-size="11.5">color y rayas</text>
-  <text class="ar-m" x="1002" y="1678" font-size="10.5">Hoy y lo que viene → Mapa de alertas</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1701" r="9"/>
-  <text class="ar-t" x="982" y="1704.8" font-size="10.5" text-anchor="middle">19</text>
-  <text class="ar-t" x="1002" y="1705" font-size="11.5">misma regla</text>
-  <text class="ar-m" x="1002" y="1719" font-size="10.5">Hoy y lo que viene → Boletín y Mi zona</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1742" r="9"/>
-  <text class="ar-t" x="982" y="1745.8" font-size="10.5" text-anchor="middle">20</text>
-  <text class="ar-t" x="1002" y="1746" font-size="11.5">sin nivel o fuera de escala</text>
-  <text class="ar-m" x="1002" y="1760" font-size="10.5">Nivel de la institución → Incidencias</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1783" r="9"/>
-  <text class="ar-t" x="982" y="1786.8" font-size="10.5" text-anchor="middle">21</text>
-  <text class="ar-t" x="1002" y="1787" font-size="11.5">mapa gris</text>
-  <text class="ar-m" x="1002" y="1801" font-size="10.5">feed.json → Incidencias</text>
-  <text class="ar-s" x="1002" y="1816" font-size="11">Mira el resultado, no cada fuente: lo que ve quien abre el sitio.</text>
-  <line class="ar-rule" x1="20" y1="1899" x2="1420" y2="1899"/>
-  <text class="ar-h" x="20" y="1929" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
-  <g class="ar-warn" transform="translate(20 1946) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1961" font-size="11.5">La lista de avisos no llega del Perú, o llega con más de 36 h</text>
-  <text class="ar-s" x="50" y="1976" font-size="11">Una copia vieja se usa igual, con senamhi-avisos-stale. Sin lista</text>
-  <text class="ar-s" x="50" y="1991" font-size="11">(senamhi-avisos-unread) siguen los avisos vigentes de la publicación</text>
-  <text class="ar-s" x="50" y="2006" font-size="11">anterior y se buscan los números nuevos en los mapas.</text>
-  <g class="ar-warn" transform="translate(20 2018) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="2033" font-size="11.5">El GeoServer del SENAMHI no responde</text>
-  <text class="ar-s" x="50" y="2048" font-size="11">Los avisos de la lista conservan su nivel, pero sin zonas: se pinta entero</text>
-  <text class="ar-s" x="50" y="2063" font-size="11">cada departamento que nombran. Los demás quedan «Nivel pendiente».</text>
-  <text class="ar-s" x="50" y="2078" font-size="11">idesep-unread lo dice y no se le vuelve a pedir en la corrida; si el mapa</text>
-  <text class="ar-s" x="50" y="2093" font-size="11">queda gris, alert-map-grey.</text>
-  <g class="ar-warn" transform="translate(496 1946) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1961" font-size="11.5">El primer mapa no empieza el primer día de la vigencia</text>
-  <text class="ar-s" x="526" y="1976" font-size="11">Es otro aviso (número mal leído o de otro año): no se usa y el aviso queda</text>
-  <text class="ar-s" x="526" y="1991" font-size="11">como estaba, con la razón anotada.</text>
-  <g class="ar-warn" transform="translate(496 2003) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2018" font-size="11.5">Un mapa posterior al primero no responde</text>
-  <text class="ar-s" x="526" y="2033" font-size="11">El aviso queda sin zonas: usar solo los días leídos podría esconder un nivel</text>
-  <text class="ar-s" x="526" y="2048" font-size="11">más alto.</text>
-  <g class="ar-warn" transform="translate(496 2060) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2075" font-size="11.5">Un mapa trae un nivel fuera de «Nivel 1» a «Nivel 4»</text>
-  <text class="ar-s" x="526" y="2090" font-size="11">idesep-level-vocab; esas zonas no se pintan y nunca se adivina el color.</text>
-  <g class="ar-warn" transform="translate(972 1946) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1961" font-size="11.5">La capa principal de quebradas, ríos, lluvias o incendios no</text>
-  <text class="ar-t" x="1002" y="1976" font-size="11.5">responde</text>
-  <text class="ar-s" x="1002" y="1991" font-size="11">Se lee la copia en GEOSINPAD (Feed.alt) y el estado guarda primaryError.</text>
-  <text class="ar-s" x="1002" y="2006" font-size="11">GEOSINPAD solo responde desde el Perú; si las dos fallan, la fuente figura</text>
-  <text class="ar-s" x="1002" y="2021" font-size="11">como no leída.</text>
-  <g class="ar-warn" transform="translate(972 2033) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="2048" font-size="11.5">Un mensaje de Telegram sin número da dos candidatos o</text>
-  <text class="ar-t" x="1002" y="2063" font-size="11.5">ninguno</text>
-  <text class="ar-s" x="1002" y="2078" font-size="11">No toma ninguno: queda pendiente sin incidencia, porque algunos son</text>
-  <text class="ar-s" x="1002" y="2093" font-size="11">comunicados y no avisos.</text>
+  <line class="ar-rule" x1="20" y1="1423.4" x2="1420" y2="1423.4"/>
+  <text class="ar-h" x="20" y="1453.4" font-size="15">Pasos y conexiones: qué viaja por cada línea, cuándo y por qué</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1481.4" r="9"/>
+  <text class="ar-t" x="30" y="1485.2" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1485.4" font-size="11.5">número del aviso</text>
+  <text class="ar-m" x="50" y="1499.4" font-size="10.5">Lista de avisos del SENAMHI → Número del aviso</text>
+  <text class="ar-s" x="50" y="1514.4" font-size="11">Cada aviso de la lista trae su año y su número: con ellos se piden sus</text>
+  <text class="ar-s" x="50" y="1529.4" font-size="11">mapas.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1552.4" r="9"/>
+  <text class="ar-t" x="30" y="1556.2" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1556.4" font-size="11.5">número o fechas</text>
+  <text class="ar-m" x="50" y="1570.4" font-size="10.5">Mensajes que repiten un aviso → Número del aviso</text>
+  <text class="ar-s" x="50" y="1585.4" font-size="11">Solo los que no repiten un aviso de la lista. El texto y su vigencia; los</text>
+  <text class="ar-s" x="50" y="1600.4" font-size="11">mensajes de Telegram que empiezan «Aviso del SENAMHI» sin número</text>
+  <text class="ar-s" x="50" y="1615.4" font-size="11">traen solo fechas.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1638.4" r="9"/>
+  <text class="ar-t" x="30" y="1642.2" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1642.4" font-size="11.5">candidatos cercanos</text>
+  <text class="ar-m" x="50" y="1656.4" font-size="10.5">GeoServer del SENAMHI (IDESEP) → Número del aviso</text>
+  <text class="ar-s" x="50" y="1671.4" font-size="11">Para un aviso sin número, se prueban los números de 15 antes a 5</text>
+  <text class="ar-s" x="50" y="1686.4" font-size="11">después de los que citan los boletines del COEN de la corrida.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1709.4" r="9"/>
+  <text class="ar-t" x="30" y="1713.2" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1713.4" font-size="11.5">mapas del aviso</text>
+  <text class="ar-m" x="50" y="1727.4" font-size="10.5">GeoServer del SENAMHI (IDESEP) → Mapas por día · en vivo, en cada corrida</text>
+  <text class="ar-s" x="50" y="1742.4" font-size="11">Primero sin geometría (días, niveles, fenómeno) y luego los polígonos de</text>
+  <text class="ar-s" x="50" y="1757.4" font-size="11">los niveles 2 a 4 de cada día.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1780.4" r="9"/>
+  <text class="ar-t" x="30" y="1784.2" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1784.4" font-size="11.5">aviso y año</text>
+  <text class="ar-m" x="50" y="1798.4" font-size="10.5">Número del aviso → Mapas por día</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1821.4" r="9"/>
+  <text class="ar-t" x="30" y="1825.2" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="1825.4" font-size="11.5">números siguientes</text>
+  <text class="ar-m" x="50" y="1839.4" font-size="10.5">Mapas por día → Avisos nuevos en los mapas</text>
+  <text class="ar-s" x="50" y="1854.4" font-size="11">Con el mismo lector de mapas y después de los avisos conocidos, para que</text>
+  <text class="ar-s" x="50" y="1869.4" font-size="11">un servidor lento no deje sin zonas a los de la lista. Si la lista falta o vino</text>
+  <text class="ar-s" x="50" y="1884.4" font-size="11">incompleta, se miran también los 8 números anteriores.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1481.4" r="9"/>
+  <text class="ar-t" x="506" y="1485.2" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="526" y="1485.4" font-size="11.5">aviso aún sin lista</text>
+  <text class="ar-m" x="526" y="1499.4" font-size="10.5">Avisos nuevos en los mapas → Nivel de la institución</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1522.4" r="9"/>
+  <text class="ar-t" x="506" y="1526.2" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1526.4" font-size="11.5">niveles de cada mapa</text>
+  <text class="ar-m" x="526" y="1540.4" font-size="10.5">Mapas por día → Nivel de la institución</text>
+  <text class="ar-s" x="526" y="1555.4" font-size="11">Si el aviso no está en la lista, su nivel es el más alto de sus mapas; la base</text>
+  <text class="ar-s" x="526" y="1570.4" font-size="11">cita la capa y el número.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1593.4" r="9"/>
+  <text class="ar-t" x="506" y="1597.2" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="1597.4" font-size="11.5">nivel y vigencia oficiales</text>
+  <text class="ar-m" x="526" y="1611.4" font-size="10.5">Lista de avisos del SENAMHI → Nivel de la institución</text>
+  <text class="ar-s" x="526" y="1626.4" font-size="11">El título, el nivel, las fechas y los lugares son los de la lista. Si no se leyó</text>
+  <text class="ar-s" x="526" y="1641.4" font-size="11">entera, se conservan los avisos vigentes que la publicación anterior tomó</text>
+  <text class="ar-s" x="526" y="1656.4" font-size="11">de ella.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1679.4" r="9"/>
+  <text class="ar-t" x="506" y="1683.2" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1683.4" font-size="11.5">umbral hidrológico</text>
+  <text class="ar-m" x="526" y="1697.4" font-size="10.5">PDF del COEN → Nivel de la institución</text>
+  <text class="ar-s" x="526" y="1712.4" font-size="11">Si el PDF y la capa hidrológica del SENAMHI dan otro umbral al mismo</text>
+  <text class="ar-s" x="526" y="1727.4" font-size="11">aviso: alert-level-conflict.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1750.4" r="9"/>
+  <text class="ar-t" x="506" y="1754.2" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1754.4" font-size="11.5">polígonos por nivel</text>
+  <text class="ar-m" x="526" y="1768.4" font-size="10.5">Mapas por día → Nivel por distrito</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1791.4" r="9"/>
+  <text class="ar-t" x="506" y="1795.2" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="1795.4" font-size="11.5">dibujo de lluvias e incendios</text>
+  <text class="ar-m" x="526" y="1809.4" font-size="10.5">Capas de quebradas, ríos, lluvias e incendios → Nivel por distrito</text>
+  <text class="ar-s" x="526" y="1824.4" font-size="11">Un aviso con dibujo toma los distritos que su dibujo toca, no todo el</text>
+  <text class="ar-s" x="526" y="1839.4" font-size="11">departamento que nombra.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1862.4" r="9"/>
+  <text class="ar-t" x="506" y="1866.2" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="1866.4" font-size="11.5">capa del mismo día</text>
+  <text class="ar-m" x="526" y="1880.4" font-size="10.5">Capas de quebradas, ríos, lluvias e incendios → Boletines de corto plazo del</text>
+  <text class="ar-m" x="526" y="1894.4" font-size="10.5">COEN</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1481.4" r="9"/>
+  <text class="ar-t" x="982" y="1485.2" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="1002" y="1485.4" font-size="11.5">nivel y su base</text>
+  <text class="ar-m" x="1002" y="1499.4" font-size="10.5">Nivel de la institución → feed.json</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1522.4" r="9"/>
+  <text class="ar-t" x="982" y="1526.2" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="1002" y="1526.4" font-size="11.5">zonas por día</text>
+  <text class="ar-m" x="1002" y="1540.4" font-size="10.5">Nivel por distrito → feed.json</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1563.4" r="9"/>
+  <text class="ar-t" x="982" y="1567.2" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="1002" y="1567.4" font-size="11.5">zonas del boletín</text>
+  <text class="ar-m" x="1002" y="1581.4" font-size="10.5">Boletines de corto plazo del COEN → feed.json</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1604.4" r="9"/>
+  <text class="ar-t" x="982" y="1608.2" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="1002" y="1608.4" font-size="11.5">al dibujar</text>
+  <text class="ar-m" x="1002" y="1622.4" font-size="10.5">feed.json → Hoy y lo que viene</text>
+  <text class="ar-s" x="1002" y="1637.4" font-size="11">Se calcula al momento con la hora de quien mira, no al publicar: un aviso</text>
+  <text class="ar-s" x="1002" y="1652.4" font-size="11">que empieza a medianoche cambia de rayas a color sin esperar otra</text>
+  <text class="ar-s" x="1002" y="1667.4" font-size="11">corrida.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1690.4" r="9"/>
+  <text class="ar-t" x="982" y="1694.2" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="1694.4" font-size="11.5">color y rayas</text>
+  <text class="ar-m" x="1002" y="1708.4" font-size="10.5">Hoy y lo que viene → Mapa de alertas</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1731.4" r="9"/>
+  <text class="ar-t" x="982" y="1735.2" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="1735.4" font-size="11.5">misma regla</text>
+  <text class="ar-m" x="1002" y="1749.4" font-size="10.5">Hoy y lo que viene → Boletín y Mi zona</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1772.4" r="9"/>
+  <text class="ar-t" x="982" y="1776.2" font-size="10.5" text-anchor="middle">20</text>
+  <text class="ar-t" x="1002" y="1776.4" font-size="11.5">sin nivel o fuera de escala</text>
+  <text class="ar-m" x="1002" y="1790.4" font-size="10.5">Nivel de la institución → Incidencias</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1813.4" r="9"/>
+  <text class="ar-t" x="982" y="1817.2" font-size="10.5" text-anchor="middle">21</text>
+  <text class="ar-t" x="1002" y="1817.4" font-size="11.5">mapa gris</text>
+  <text class="ar-m" x="1002" y="1831.4" font-size="10.5">feed.json → Incidencias</text>
+  <text class="ar-s" x="1002" y="1846.4" font-size="11">Mira el resultado, no cada fuente: lo que ve quien abre el sitio.</text>
+  <line class="ar-rule" x1="20" y1="1929.4" x2="1420" y2="1929.4"/>
+  <text class="ar-h" x="20" y="1959.4" font-size="15">Si algo falla: qué pasa y qué respaldo entra</text>
+  <g class="ar-warn" transform="translate(20 1976.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="1991.4" font-size="11.5">La lista de avisos no llega del Perú, o llega con más de 36 h</text>
+  <text class="ar-s" x="50" y="2006.4" font-size="11">Una copia vieja se usa igual, con senamhi-avisos-stale. Sin lista</text>
+  <text class="ar-s" x="50" y="2021.4" font-size="11">(senamhi-avisos-unread) siguen los avisos vigentes de la publicación</text>
+  <text class="ar-s" x="50" y="2036.4" font-size="11">anterior y se buscan los números nuevos en los mapas.</text>
+  <g class="ar-warn" transform="translate(20 2048.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2063.4" font-size="11.5">El GeoServer del SENAMHI no responde</text>
+  <text class="ar-s" x="50" y="2078.4" font-size="11">Los avisos de la lista conservan su nivel, pero sin zonas: se pinta entero</text>
+  <text class="ar-s" x="50" y="2093.4" font-size="11">cada departamento que nombran. Los demás quedan «Nivel pendiente».</text>
+  <text class="ar-s" x="50" y="2108.4" font-size="11">idesep-unread lo dice y no se le vuelve a pedir en la corrida; si el mapa</text>
+  <text class="ar-s" x="50" y="2123.4" font-size="11">queda gris, alert-map-grey.</text>
+  <g class="ar-warn" transform="translate(496 1976.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="1991.4" font-size="11.5">El primer mapa no empieza el primer día de la vigencia</text>
+  <text class="ar-s" x="526" y="2006.4" font-size="11">Es otro aviso (número mal leído o de otro año): no se usa y el aviso queda</text>
+  <text class="ar-s" x="526" y="2021.4" font-size="11">como estaba, con la razón anotada.</text>
+  <g class="ar-warn" transform="translate(496 2033.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2048.4" font-size="11.5">Un mapa posterior al primero no responde</text>
+  <text class="ar-s" x="526" y="2063.4" font-size="11">El aviso queda sin zonas: usar solo los días leídos podría esconder un nivel</text>
+  <text class="ar-s" x="526" y="2078.4" font-size="11">más alto.</text>
+  <g class="ar-warn" transform="translate(496 2090.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2105.4" font-size="11.5">Un mapa trae un nivel fuera de «Nivel 1» a «Nivel 4»</text>
+  <text class="ar-s" x="526" y="2120.4" font-size="11">idesep-level-vocab; esas zonas no se pintan y nunca se adivina el color.</text>
+  <g class="ar-warn" transform="translate(972 1976.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="1991.4" font-size="11.5">La capa principal de quebradas, ríos, lluvias o incendios no</text>
+  <text class="ar-t" x="1002" y="2006.4" font-size="11.5">responde</text>
+  <text class="ar-s" x="1002" y="2021.4" font-size="11">Se lee la copia en GEOSINPAD (Feed.alt) y el estado guarda primaryError.</text>
+  <text class="ar-s" x="1002" y="2036.4" font-size="11">GEOSINPAD solo responde desde el Perú; si las dos fallan, la fuente figura</text>
+  <text class="ar-s" x="1002" y="2051.4" font-size="11">como no leída.</text>
+  <g class="ar-warn" transform="translate(972 2063.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2078.4" font-size="11.5">Un mensaje de Telegram sin número da dos candidatos o</text>
+  <text class="ar-t" x="1002" y="2093.4" font-size="11.5">ninguno</text>
+  <text class="ar-s" x="1002" y="2108.4" font-size="11">No toma ninguno: queda pendiente sin incidencia, porque algunos son</text>
+  <text class="ar-s" x="1002" y="2123.4" font-size="11">comunicados y no avisos.</text>
 </svg>
