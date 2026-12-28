@@ -760,8 +760,11 @@ def test_a_warning_that_starts_below_its_highest_level_says_todays_first():
     assert line["tier"] == "inmediata"
 
 
-def test_a_warning_that_starts_lower_says_who_gave_todays_level():
-    row = _with_days(_read("senamhi-telegram"), "1", "2", "3")
+@pytest.mark.parametrize("row", [_read("senamhi-telegram"), _read("indeci-coen-boletines", **COEN), _read("indeci-coen-boletines", rank=1, **COEN)])
+def test_a_warning_that_starts_lower_says_who_gave_todays_level(row):
+    row = _with_days(row, "1", "2", "3")
+    if row["severity"]["rank"] == 1:  # el boletín del COEN que reúne zonas de distintos niveles
+        row["severity"] = {**row["severity"], "rank": 0, "label": "Varios niveles"}
     row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
     line = B._starts(_edition(None, row)["events"][0], NOW)
     assert "hoy naranja en Tumbes; rojo en Piura" in line and line.endswith(f"{BY_MAPS}."), line
@@ -796,12 +799,16 @@ def test_each_change_links_what_the_institution_published():
     doc = _with_every_change()
     links = {c["rule"]: c.get("url") for c in doc["changes"]}
     assert links == {**OFFICIAL, "departamento-sube": "https://x.pe/viejo"}
-    assert B._behind({"rule": "aviso-nuevo", "key": doc["events"][1]["key"]}, doc["events"]) == [doc["events"][1]]
     for url in links.values():
         said = url.replace("&", "&amp;")
         assert f'<a href="{said}"' in doc["email"]["html"].split("<!--cambios-->")[1].split("<!--/cambios-->")[0]
         assert url in doc["email"]["text"] and html.escape(f'<a href="{said}">', quote=False) in B.atom_feed(doc, "https://o.pe")
     assert not [u for u in links.values() if u in doc["whatsapp"]]  # el primer enlace se llevaría la vista previa del mapa
+
+
+def test_a_change_of_a_warning_links_that_warning_and_no_other():
+    evs = [{"key": "a", "url": "https://x.pe/a"}, {"key": "b", "url": "https://x.pe/b"}]
+    assert B._behind({"rule": "aviso-nuevo", "key": "b"}, evs) == evs[1:]
 
 
 def test_a_department_links_the_highest_of_its_warnings_that_has_a_link():
