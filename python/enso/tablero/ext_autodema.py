@@ -118,13 +118,15 @@ def _fila(r: dict, ahora: datetime) -> dict:
 
 def lector(del_senamhi: Callable[[Contexto], dict[str, datetime]]) -> Callable[[Contexto], Lectura]:
     """``del_senamhi``: código → día de su dato. Si la AUTODEMA no responde no deja huecos: esas represas siguen con la fila
-    del SENAMHI, y su ficha dice la falla."""
+    del SENAMHI, y su ficha dice la falla. Si tampoco responde el SENAMHI, sí los deja."""
     def embalses(ctx: Contexto) -> Lectura:
+        otros = del_senamhi(ctx)
         try:
             suyas, malas = leidas(ctx)
         except FuenteCaida as exc:
+            if not otros:
+                raise
             return Lectura([], None, detalle=str(exc), avisos=[("tablero-fuente-caida", f"represas de Arequipa: {exc}")], leida=False)
-        otros = del_senamhi(ctx)
         filas = [_fila(r, ctx.ahora) for r in suyas if r["codigo"] not in otros or r["dia"] >= otros[r["codigo"]]]
         dicho = [("tablero-fila-ilegible", f"represas de Arequipa: {len(malas)} sin leer; la primera: {malas[0][1]}")] if malas else []
         return Lectura(filas, max(r["dia"] for r in suyas), (len(suyas) + len(malas), len(suyas)), avisos=dicho)

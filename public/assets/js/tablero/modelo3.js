@@ -81,7 +81,9 @@ const TRAMOS = new Set(['tramo', 'via-limitada', 'via-demora']);
 function enVias(causa, lista) {
   const reporte = lista.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado !== 'sin_dato');
   if (!reporte) return { chip: 'sin_dato', palabra: 'Sin dato', texto: 'No llegó el reporte de vías del MTC, lo único que lo registra' };
-  const suyos = lista.filter((i) => TRAMOS.has(i.familia) && i.estado !== 'sin_dato' && causa.test(tramoDe(i)?.que.toLowerCase()));
+  const tramos = lista.filter((i) => TRAMOS.has(i.familia) && i.estado !== 'sin_dato');
+  if (reporte.denominador > 0 && !tramos.length) return { chip: 'sin_dato', palabra: 'Sin dato', texto: 'El reporte de vías del MTC llegó sin la lista de tramos: no se sabe la causa de cada uno' };
+  const suyos = tramos.filter((i) => causa.test(tramoDe(i)?.que.toLowerCase()));
   const n = suyos.length, cerrados = suyos.filter((i) => i.familia === 'tramo').length;
   if (!n) return { chip: 'sin_dato', palabra: 'Sin dato', texto: 'Ninguna vía nacional cerrada, ni con demora reciente, por esta causa (MTC); fuera de ellas nadie lo mide' };
   const [chip, palabra] = reporte.estado === 'atrasado' ? ['atrasado', 'Atrasado'] : ['conteo', 'Conteo'];

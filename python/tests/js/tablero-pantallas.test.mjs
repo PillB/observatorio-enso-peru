@@ -530,6 +530,7 @@ test('los derrumbes y deslizamientos salen de las vías que cortaron, y sin repo
   assert.deepEqual([hay('derrumbes').palabra, hay('derrumbes').texto], ['Conteo', 'Tramos de vías nacionales afectados por esta causa: 3; cerrados: 1 (MTC)']);
   assert.match(hay('deslizamientos').texto, /^Ninguna vía nacional cerrada/);
   assert.equal(hay('deslizamientos').palabra, 'Sin dato', 'ninguna vía cortada no es «sin peligro»');
+  assert.match(con()('derrumbes').texto, /sin la lista de tramos/, 'el total llegó y los tramos no');
   const sin = copia();
   sin.externo.indicadores = sin.externo.indicadores.filter((i) => !i.id.startsWith('vias:'));
   assert.match(deHoy(sin).find((x) => x.id === 'derrumbes').ahora.texto, /^No llegó el reporte de vías/);

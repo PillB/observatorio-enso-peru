@@ -11,7 +11,7 @@ raíz y una fuente, primero en las que ya se leen y después en nuevas.
 | R3 | Las rutas que se buscaron, abajo | |
 | R4 | Objeciones, abajo | Abajo |
 | R5 | `ext_autodema.py` es nuevo. Cambian `ext_senamhi.py`, `ext_sunass.py`, `ext_midagri.py` y `modelo3.js` | |
-| R6 | Veinte mutaciones; todas hacen fallar una prueba | `test_tablero_externo_autodema.py`, `_senamhi`, `_servicios`, `_boletines`, `tablero-pantallas.test.mjs` |
+| R6 | Veintitrés mutaciones; todas hacen fallar una prueba | `test_tablero_externo_autodema.py`, `_senamhi`, `_servicios`, `_boletines`, `tablero-pantallas.test.mjs` |
 | R7 | La AUTODEMA caída, vacía, en otra unidad o con una represa nueva; el SENAMHI caído; un corte sin distrito | `test_si_la_autodema_falla_queda_el_senamhi_sin_huecos_repetidos`, `test_si_el_senamhi_falla_quedan_las_represas_de_la_autodema` |
 | R8 | Otra corrida con las fuentes de verdad: 29 de 33 respondieron y el documento cumple el contrato | Sin prueba: depende de la red |
 
@@ -45,7 +45,7 @@ raíz y una fuente, primero en las que ya se leen y después en nuevas.
 dos porcentajes) o usarla solo si el SENAMHI pasa de 7 días (la fila cambiaría de fuente cada semana).
 
 1. Su unidad está mal escrita y puede corregirse: todo saldría vacío. Fixed: `test_un_volumen_en_otra_unidad_o_imposible_no_se_publica`.
-2. Si cae, la misma represa saldría dos veces, una sin dato. Fixed: `test_si_la_autodema_falla_queda_el_senamhi_sin_huecos_repetidos`.
+2. Si cae, la misma represa saldría dos veces, una sin dato. Fixed: `test_si_la_autodema_falla_queda_el_senamhi_sin_huecos_repetidos`. La revisión automática halló el caso por turnos (cae una y después la otra), que repetía ocho `id` y hacía rechazar el documento. Fixed: `test_las_dos_fuentes_caen_por_turnos_y_ninguna_represa_se_repite_ni_se_pierde`.
 3. Su porcentaje no es el del SENAMHI. Trade-off T250.
 4. El SENAMHI puede tener el dato más nuevo. Fixed: `test_si_el_senamhi_es_mas_nuevo_queda_el_suyo`.
 5. Una represa nueva saldría con el nombre de otra. Fixed: `test_una_represa_nueva_se_avisa_y_no_se_le_pone_nombre`.

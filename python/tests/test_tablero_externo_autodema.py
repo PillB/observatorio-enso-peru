@@ -12,6 +12,7 @@ import pytest
 
 from enso.tablero import ext_autodema as a
 from enso.tablero import ext_senamhi as s
+from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, FuenteCaida, pedir_de
 from tests.test_tablero_externo import FIXTURES, contexto
 
@@ -86,6 +87,27 @@ def test_si_la_autodema_falla_queda_el_senamhi_sin_huecos_repetidos(falla):
 
 def test_si_el_senamhi_falla_quedan_las_represas_de_la_autodema():
     assert len(ids(leer, con(embalses=FuenteCaida("no respondió")))) == 8
+
+
+def _corrida(estado: dict, **cambia) -> dict[str, dict]:
+    """Los embalses del documento entero, con la memoria que deja la corrida anterior."""
+    ctx = con(**cambia)
+    ctx.estado = estado
+    doc = externo.documento(ctx, ctx.ahora, [x for x in externo.LECTORES if x[0].id in ("senamhi-embalses", "autodema-embalses")])[0]
+    todos = [i["id"] for i in doc["indicadores"]]
+    assert len(todos) == len(set(todos)), "un id repetido haría rechazar el documento"
+    return {i["id"]: i for i in doc["indicadores"]}
+
+
+def test_las_dos_fuentes_caen_por_turnos_y_ninguna_represa_se_repite_ni_se_pierde():
+    """Con la AUTODEMA caída, la memoria del SENAMHI guarda las 24; si después cae él, sus huecos no repiten las ocho."""
+    estado, caida = {}, FuenteCaida("no respondió")
+    assert len(_corrida(estado, autodema_chili=caida)) == 24
+    despues = _corrida(estado, embalses=caida)
+    assert (len(despues), despues["embalse:S_EL-001"]["valor"], despues["embalse:N_POE001"]["estado"]) == (24, 39.2, "sin_dato")
+    assert len(_corrida(estado)) == 24
+    ninguna = _corrida(estado, embalses=caida, autodema_chili=caida)
+    assert len(ninguna) == 24 and {i["estado"] for i in ninguna.values()} == {"sin_dato"}
 
 
 def test_si_el_senamhi_es_mas_nuevo_queda_el_suyo():
