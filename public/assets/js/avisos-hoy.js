@@ -16,7 +16,7 @@ const H = 36e5;
 const ROJO = 3;
 const AHORA = new Set(['vigente', 'en-curso']);
 /** Pasadas estas horas la lectura es vieja: la misma cuenta con que el mapa la marca (``alertmap.scopeNote``). */
-const HORAS_VIEJA = 12;
+export const HORAS_VIEJA = 12;
 /** Lo que llega por una copia del recolector del Perú, que corre una vez al día: el límite de ``observatory.py``
  * (``RELAY_STALE_HOURS``). El sitio acepta copias de hasta 7 días y la fuente sigue figurando como leída. Los avisos de
  * estas dos fuentes valen 24 horas: en una copia más vieja que eso no puede haber ninguno vigente. */
@@ -32,7 +32,7 @@ const SIN_AVISOS = new Set(['firms-focos', 'usgs-sismos']);
  * la costa norte y por incendios forestales en Lima, y «rojo en 8 departamentos» se leía como lluvias en los ocho. El
  * título se mira solo si la publicación no clasificó el aviso (los de «precipitaciones para 24 horas» llegan así), salvo
  * para un tsunami, que la publicación clasifica como sismo y pide hacer otra cosa. */
-const TSUNAMI = 'Tsunami';
+export const TSUNAMI = 'Tsunami';
 const MOTIVOS = [
   [TSUNAMI, [], /tsunami/i], ['Sismo', ['sismo'], /sismo/i], ['Volcán', ['volcan'], /volc[aá]n/i], ['Huaicos', ['huaico'], /quebrada|hua[iy]co/i],
   ['Ríos e inundaciones', ['inundacion'], /\br[ií]o\b|caudal|desborde/i], ['Lluvias', ['lluvias'], /lluvia|precipitaci/i], ['Oleaje', ['oleaje'], /oleaje/i],
@@ -40,7 +40,7 @@ const MOTIVOS = [
   ['Falta de agua', ['sequia'], /sequ[ií]a/i],
 ];
 const OTROS = 'Otros avisos';
-const ORDEN = [...MOTIVOS.map(([m]) => m), OTROS];
+export const ORDEN = [...MOTIVOS.map(([m]) => m), OTROS];
 
 /** De qué avisa: el primero de sus peligros en ese orden o, si llegó sin clasificar, el que dice su título. */
 export function motivoDe(a) {
