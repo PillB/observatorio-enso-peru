@@ -272,6 +272,16 @@ def test_un_reporte_que_el_coen_recorta_en_su_feed_dice_que_sigue():
     assert reporte.endswith("Gullman), Castilla, Veintiséis…")
 
 
+def test_un_reporte_del_coen_con_un_titular_de_otra_forma_tampoco_se_publica_entero():
+    """Se publica tal como vino: sin el tope, un parte de 4000 letras salía completo en cada tarjeta."""
+    body = _bytes("news-indeci-coen.xml").decode("utf-8")
+    titular, texto = "REPORTE COMPLEMENTARIO N.° 14630 &#8211;", "<description><![CDATA["
+    antes, despues = body.split(titular, 1)
+    otro = "REPORTE DE SITUACIÓN:".join((antes, despues.replace(texto, texto + "Lluvias intensas en la sierra. " * 60, 1)))
+    [s] = [i["summary"] for i in _leer("", "indeci-coen", otro.encode()) if i["title"].startswith("Reporte de situación")]
+    assert s.startswith("Lluvias intensas") and s.endswith(SIGUE) and 560 < len(s) <= F.SUMMARY_MAX
+
+
 def test_un_mensaje_largo_del_senamhi_conserva_donde_ver_el_detalle():
     body = _bytes("news-senamhi-telegram.html").decode("utf-8")
     largo = " ".join(f"Se prevén lluvias en la zona {n}." for n in range(40))
