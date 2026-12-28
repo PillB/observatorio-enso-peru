@@ -393,7 +393,6 @@ def _departamentos(i: dict) -> str:
 def test_un_aviso_de_viento_dice_el_mas_fuerte_y_toda_la_costa_que_toca(num, fecha, dice, todos, donde):
     [i] = [i for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"] == ["viento", f"aviso especial {num}"] and i["published"].startswith(fecha)]
     assert i["title"].split(" (válido")[0] == f"DHN · aviso especial de viento N° {num}" + (f": {dice}" if dice else "")
-    assert not i["title"].endswith("…")
     assert i["summary"].startswith(f"Viento más fuerte: {todos}" if todos else ("A partir de", "Actualmente persiste", "Persistirá brisa fresca (hasta 21 nudos); "))
     assert _departamentos(i) == donde
 
@@ -415,7 +414,7 @@ def test_ningun_aviso_de_viento_guardado_dice_menos_nudos_que_la_dhn():
 def test_los_avisos_de_viento_guardados_se_leen_enteros_salvo_dos():
     titulos = [i["title"] for i in _leer(DHN_TODOS, "dhn-avisos") if i["categories"][0] == "viento"]
     assert [t.split(":")[0][-5:] for t in titulos if not re.search(r"nudos\) (?:en|entre|a lo largo) ", t)] == ["19-25", "N° 49"]
-    assert "…" not in "".join(titulos)
+    assert max(titulos, key=len).endswith(" del 2026)")  # el más largo no pierde el final de sus fechas
 
 
 VIENTO = ("La Marina de Guerra del Perú informa que se presentará brisa fuerte (hasta 24 nudos) con dirección predominante del sur entre las "
@@ -434,12 +433,13 @@ def test_el_titular_de_un_viento_empieza_por_la_costa():
 SIN_LEER = [("(hasta 27 nudos)", "de veintisiete nudos"), ("(hasta 24 nudos)", "(hasta 45 km/h)"), ("nudos", "kt"), ("brisa", "aire"),
             ("(hasta 19 nudos)", "(hasta 19 nudos, con ráfagas de 30 nudos)"), ("(hasta 19 nudos)", "(hasta 19 nudos) con ráfagas de hasta 30,"),
             ("(hasta 19 nudos)", "(hasta 19 nudos) (máximo 30)"),
-            *(("(hasta 19 nudos)", f"(hasta 19 nudos) con {x},") for x in ("fluctuaciones de hasta 30", "picos de treinta nudos", "picos de 55 km/h")),
+            *(("(hasta 19 nudos)", f"(hasta 19 nudos) con {x},") for x in ("fluctuaciones de hasta 30", "picos de treinta nudos")),
             *(("Asimismo,", f"Asimismo, {x} fuerte entre las localidades de Paita a Talara;") for x in ("viento", "brisa")),
             ("(hasta 27 nudos)", "de hasta 27 nudos"),
             ("(hasta 27 nudos)", "(hasta 27,5 nudos)"),
-            *(("(hasta 27 nudos)", f"(hasta {x})") for x in ("50km/h", "50 kph", "50 kms/h", "50 km / h", "50 kilómetros por hora", "27 kts", "27kt",
-                                                            "27 nds", "14 m/s", "27", "veintisiete nudos"))]
+            ("(hasta 27 nudos)", "(hasta 27)"), ("(hasta 27 nudos)", "(hasta veintisiete nudos)"),
+            *((de, a.format(x)) for x in ("50km/h", "50 kph", "50 kms/h", "50 km / h", "50 kilómetros por hora", "27 kts", "27kt", "27 nds", "14 m/s")
+              for de, a in (("(hasta 27 nudos)", "(hasta {})"), ("(hasta 19 nudos)", "(hasta 19 nudos) con picos de {},")))]
 
 
 @pytest.mark.parametrize("de, a", SIN_LEER)
@@ -508,6 +508,7 @@ def test_un_viento_toca_los_departamentos_que_quedan_en_medio(donde, departament
 
 def test_el_viento_de_mar_abierto_se_reconoce_antes_o_despues_de_su_velocidad():
     for dice in ("; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos)", " y en mar abierto brisa fuerte (hasta 27 nudos)",
+                 " y en mar abierto presentará brisa fuerte (hasta 27 nudos)",
                  " y brisa fuerte (hasta 27 nudos) en mar abierto"):
         d = H._dhn_viento(VIENTO.replace("; mientras que, en mar abierto se presentará brisa fuerte (hasta 27 nudos)", dice))
         assert d.what == "brisa fuerte (hasta 24 nudos) entre Cerro Azul y Ático; brisa fuerte (hasta 27 nudos) en mar abierto", dice

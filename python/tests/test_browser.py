@@ -1652,7 +1652,8 @@ def test_the_press_arriving_late_leaves_the_map_as_it_was(site, browser):
 @pytest.mark.parametrize("sitio", ["A", "B"])
 def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browser, sitio):
     """La lista de «Perú» mide muchas pantallas: al llegar, quien leía «Descargas» quedaba en medio de las noticias en un navegador
-    que no compensa. Y no espera al estado de los feeds, que es la tabla del final."""
+    que no compensa. La versión B recorta además esa lista un momento después. Y no espera al estado de los feeds, que es la tabla
+    del final."""
     base, root = site
     if _sin_avisos(root) or not (root / "data/news/clusters.json").exists():
         pytest.skip("la publicación no trae avisos o noticias")
@@ -1667,12 +1668,15 @@ def test_a_late_press_list_does_not_move_what_the_person_is_reading(site, browse
         expect(pg.locator("#news-body")).to_contain_text("Cargando las noticias de los medios…")
         pg.evaluate("() => { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; }")
         leo = pg.locator("#nd-h")
+        pg.locator("section:has(> #nd-h) .fold-btn").evaluate_all("(all) => all.forEach((x) => x.click())")  # solo en la B va plegada
+        pg.wait_for_timeout(200)
         leo.evaluate("el => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 120, behavior: 'instant' })")
         pg.wait_for_timeout(300)
         antes = leo.bounding_box()["y"]
         assert abs(antes - 120) < 2
         abiertas.pop().continue_()
         expect(pg.locator("#news-body .kind-chip").first).to_be_attached()
+        pg.wait_for_timeout(300)  # más que los 80 ms que ``sitio.js`` espera para recortar y plegar
         assert abs(leo.bounding_box()["y"] - antes) < 3, "lo que leía se movió"
         estado.pop().continue_()
         expect(pg.locator("#feeds-status th[scope='row']").first).to_be_attached()
