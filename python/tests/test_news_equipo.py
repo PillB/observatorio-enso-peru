@@ -86,11 +86,25 @@ def test_specific_dangers_come_from_the_text_not_the_broad_tag():
     ("Alud deja 61 muertos en San Gabán", "Huayco/Alud"), ("Caída de rocas y huaico en Matucana", "Huayco/Alud"),
     ("Incendio forestal en Cusco por la falta de lluvias", "Incendio forestal"),
     ("Falta de lluvias en Puno", "Sequias"),
+    ("Quema de rastrojos en Puno", "Incendio forestal"), ("Incendio de pastos en Cusco", "Incendio forestal"),
 ])
 def test_the_type_follows_what_the_note_says(title, danger):
     """Una roca que cae es un deslizamiento, no un huaico, como en el catálogo histórico; y en un incendio por falta de
     lluvias el hecho es el incendio."""
     assert _danger(hazards=N.hazards(title), title=title, summary="") == danger
+
+
+@pytest.mark.parametrize("title", [
+    "Incendio forestal en Cusco", "Incendio de pastizal en Cusco", "Incendio de pastos en Cusco", "Incendio de bosque en Cusco",
+    "Quema agrícola en Puno", "Quema de pastizales en Puno", "Quema de pastos en Puno", "Quema de rastrojo en Puno",
+    "Quema de bosques en Puno", "Wildfire in Cusco", "Forest fires in Cusco",
+])
+def test_every_wildfire_the_reader_keeps_reaches_the_team(title):
+    """El lector (``FOREST_FIRE_RE``) y la tabla del equipo tienen que llamar forestal a los mismos incendios. Un «foco de
+    calor» no entra en la tabla: es una detección del satélite, no un incendio reportado."""
+    assert N.FOREST_FIRE_RE.search(title)
+    assert _danger(hazards=["incendio"], title=title, summary="") == "Incendio forestal"
+    assert NE._specific("incendio", NE.key("Focos de calor en Ucayali")) is None
 
 
 def test_only_forest_fires_enter():

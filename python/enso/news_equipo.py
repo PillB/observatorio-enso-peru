@@ -43,7 +43,7 @@ PRIORITY = ("huaico", "inundacion", "lluvias", "oleaje", "viento", "frio", "calo
 LICENSE = "Titular y resumen citados con enlace a la nota; los derechos son del medio"
 
 
-_FOREST_RE = re.compile(r"forestal|pastizal|vegetacion|bosque|quema agricola|quemas agricolas|cobertura vegetal|wildfire")
+_FOREST_RE = re.compile(r"forestal|pastizal|pastos|rastrojo|vegetacion|bosque|quema agricola|quemas agricolas|cobertura vegetal|wildfire|forest fire")
 _FROST_RE = re.compile(r"helada|friaje|bajas temperaturas|ola de frio|descenso de (?:la )?temperatura")
 _HAIL_RE = re.compile(r"granizo|granizada|aguanieve")
 _SNOW_RE = re.compile(r"nevada|nieve")
