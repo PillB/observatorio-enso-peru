@@ -354,7 +354,7 @@ function keyMessages(doc) {
 function timelineBlock(doc, sel) {
   const tl = doc.timeline || [];
   if (!tl.length) return '';
-  return html`<section class="fc-when" aria-labelledby="fc-when-h"><h3 id="fc-when-h">Cuándo</h3><ol class="fc-tl">${tl.map((w) => html`<li><div class="fc-tl-h"><strong>${w.label}</strong><span class="muted small">${w.deps.length || 'ninguno'}</span></div>
+  return html`<section class="fc-when" aria-labelledby="fc-when-h"><h3 id="fc-when-h">Cuándo</h3><ol class="fc-tl">${tl.map((w) => html`<li><div class="fc-tl-h"><strong>${w.label}</strong><span class="small ${w.deps.length ? 'muted' : 'fc-nada'}">${w.deps.length || 'ninguno'}</span></div>
       <div class="fc-chips">${w.deps.length ? w.deps.map((d) => html`<button type="button" class="fc-chip d-${LV[d.rank]}${sel === d.code ? ' sel' : ''}" data-pick="${d.code}" aria-pressed="${String(sel === d.code)}">${d.name}</button>`) : html`<span class="small muted">Todavía no hay avisos para este plazo.</span>`}</div></li>`)}</ol>
     <p class="small muted">El nivel más alto de cada departamento en cada plazo, según el inicio y el fin de los avisos oficiales allí. No es un pronóstico propio: los avisos salen con pocos días de anticipación, y un plazo sin avisos puede tenerlos mañana.</p></section>`;
 }
@@ -425,14 +425,14 @@ export function depDetail(doc, code, now) {
   const s = doc.segments.find((x) => x.code === code);
   if (!s) return '';
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
-  const evs = s.events.map((k) => events[k]).filter(Boolean);
+  const evs = s.events.map((k) => events[k]).filter(Boolean), { van, faltan } = corta(evs, 5);
+  const avisos = (list) => html`<ul class="small">${list.map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>`;
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
     ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
       : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places)}` : ''}</p>
-        <ul class="small">${evs.slice(0, 5).map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>
-        ${evs.length > 5 ? html`<p class="small muted">Y ${evs.length - 5} avisos más en la tabla.</p>` : ''}`}
+        ${avisos(van)}${faltan ? html`<details class="small"><summary>Ver ${faltan} avisos más</summary>${avisos(evs.slice(van.length))}</details>` : ''}`}
     ${damageReports(s, reps)}
     <p class="small muted">${sc.districts ? `CENEPRED: ${F.fmtNumber(sc.muyAlto)} de ${F.fmtNumber(sc.districts)} distritos en riesgo muy alto y ${F.fmtNumber(sc.alto)} en alto.` : 'Sin escenario del CENEPRED para este departamento.'} <a href="#/zona?area=${s.code}">Ver ${s.name} en Mi zona</a></p></div>`;
 }
@@ -529,13 +529,28 @@ function wireErase({ token, go, st, body }) {
   });
 }
 
+/** Las preferencias marcadas, como se mandan. */
+const chosenPrefs = (body) => ({
+  frecuencia: $('input[name="frecuencia"]:checked', body)?.value || 'todo',
+  deps: $$('input[name="deps"]:checked', body).map((i) => i.value),
+});
+
+/** Qué falta guardar. «Preferencias guardadas.» seguía a la vista después de marcar otro departamento: quien lo leía cerraba
+ * la página creyendo que ya estaba. Devuelve qué decir cuando el servidor aceptó lo que se mandó. */
+function watchPrefs({ st, body }) {
+  let kept = JSON.stringify(chosenPrefs(body));
+  const same = () => JSON.stringify(chosenPrefs(body)) === kept;
+  body.addEventListener('change', () => { st.textContent = same() ? '' : 'Hay cambios sin guardar.'; });
+  return (sent) => { kept = JSON.stringify(sent); return same() ? 'Preferencias guardadas.' : 'Se guardó lo anterior. Hay cambios sin guardar.'; };
+}
+
 async function wireToken(kind, token, doc) {
   const go = $('#bol-token-go');
   const st = $('#bol-token-st');
   const body = $('#bol-token-body');
   if (!go) return;
   if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) { st.textContent = 'El enlace está incompleto. Cópielo entero desde el correo.'; go.disabled = true; return; }
-  let prefs = null;
+  let prefs = null, saved = null;
   if (kind === 'preferencias') {
     go.disabled = true;
     prefs = await api(`preferencias?t=${encodeURIComponent(token)}`);
@@ -547,20 +562,17 @@ async function wireToken(kind, token, doc) {
       <p class="small"><button type="button" class="linkish" id="bol-token-del">Borrar mis datos y darme de baja</button></p>`);
     go.disabled = false;
     wireErase({ token, go, st, body });
+    saved = watchPrefs({ st, body });
   }
   go.addEventListener('click', async () => {
     go.disabled = true;
     st.textContent = 'Un momento…';
     const erase = $$('#bol-token-del', body);
     erase.forEach((b) => { b.disabled = true; });
-    const payload = { t: token };
-    if (kind === 'preferencias') {
-      payload.frecuencia = $('input[name="frecuencia"]:checked', body)?.value || 'todo';
-      payload.deps = $$('input[name="deps"]:checked', body).map((i) => i.value);
-    }
-    const r = await api(kind, payload);
+    const mine = kind === 'preferencias' ? chosenPrefs(body) : {};
+    const r = await api(kind, { t: token, ...mine });
     if (r.ok && kind !== 'preferencias') dropToken(kind);
-    st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: 'Preferencias guardadas.' })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
+    st.textContent = r.ok ? ({ confirmar: r.ya ? 'Su suscripción ya estaba confirmada.' : 'Suscripción confirmada. El boletín completo le llega más o menos en una hora.', baja: 'Listo: se borró su correo de la lista. No recibirá más boletines.', preferencias: saved?.(mine) })[kind] : r.error || 'No se pudo. Inténtelo de nuevo.';
     go.disabled = r.ok && kind !== 'preferencias';
     erase.forEach((b) => { b.disabled = false; });
   });

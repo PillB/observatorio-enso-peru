@@ -8,7 +8,7 @@
 
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
-import { corta } from './lib/lista.js';
+import { corta, joinEs } from './lib/lista.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
@@ -734,8 +734,6 @@ function profileShell(D, s, recs, years) {
   const typeCount = new Map();
   for (const r of greatRecs) typeCount.set(r.t, (typeCount.get(r.t) || 0) + 1);
   const greatTypes = [...typeCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => dl(t));
-  const hz = st.peligros.slice(0, 6);
-  const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
   const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
@@ -758,7 +756,7 @@ function profileShell(D, s, recs, years) {
     <div id="hz-ctx"></div>
     <div id="hz-prevbox"></div>
     <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${st.filtrado ? 'Quite los filtros para verlo' : metricText(st, 'razon')}</dd></div></dl>
-    ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4><ol class="hz-bars">${hz.map(([t, v]) => html`<li><span>${dl(t)}</span><span class="hz-bar"><span style="width:${((v / maxHz) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${n0(v)}</span></li>`)}</ol>` : ''}
+    ${st.peligros.length ? html`<h4 class="hz-h4">Peligros registrados</h4>${DT.bars(st.peligros.map(([t, v]) => ({ label: dl(t), v })), { tope: 6 })}` : ''}
     <h4 class="hz-h4">Temporadas con daños aquí</h4>
     ${raw(timeline(D, mine, { compact: true }))}
     <h4 class="hz-h4">Registros (${n0(mine.length)})</h4>
@@ -879,7 +877,7 @@ async function fillLayers(root, D, s) {
     const basin = g[5] && B.units[g[5]] ? B.units[g[5]].n : '';
     const years = [...new Set(recs.map((q) => q.y))].sort();
     const tipText = [(g[2] === 3 ? g[6] : g[3]) || (g[2] ? 'Centro poblado' : 'Punto de la fuente'),
-      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${[...new Set(recs.map((q) => dl(q.t)))].slice(0, 3).join(', ')}`,
+      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${joinEs([...new Set(recs.map((q) => dl(q.t)))], 3)}`,
       `${POINT_KIND[g[2]]}${g[4] ? `, ±${F.fmtNumber(g[4], g[4] % 1 ? 1 : 0)} km` : ''}`, basin].filter(Boolean).join('\n');
     if (g[2] === 3) {
       // El tramo del río o la quebrada: su círculo sin relleno y el punto del cauce.
@@ -1089,7 +1087,7 @@ function rankingSection(D, s, stats) {
   const { van, faltan } = corta(rows, 40);
   return html`<section class="card hz-card" aria-labelledby="hz-rank-h">
     <div class="section-head"><h2 id="hz-rank-h">Ranking por ${LEVEL_NAMES.find(([k]) => k === s.nivel)[1].toLowerCase()}: ${METRICS.find(([k]) => k === s.metrica)[1].toLowerCase()}</h2></div>
-    <p class="muted small">${faltan ? `Los ${van.length} primeros de ${n0(rows.length)}` : `Los ${rows.length}`} con los filtros elegidos${faltan ? '; los demás se ven en el mapa' : ''}. Es también la versión en tabla del mapa. «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.</p>
+    <p class="muted small">${faltan ? `Los ${van.length} primeros de ${n0(rows.length)}` : `Los ${rows.length}`} con los filtros elegidos${faltan ? '. Para ver otro, escríbalo en «Buscar lugar» o tóquelo en el mapa' : '. Es también la versión en tabla del mapa'}. «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
     <tbody>${van.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>
   </section>`;

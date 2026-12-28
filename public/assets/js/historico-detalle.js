@@ -15,6 +15,7 @@
 
 import { html, raw, esc } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { corta } from './lib/lista.js';
 import * as M from './historico-model.js';
 import { ICON } from './icons.js';
 
@@ -298,21 +299,25 @@ export function project(peru, lat, lon) {
 function tiles(list) {
   return html`<div class="hz-tiles">${list.map(([v, l]) => html`<div class="hz-tile"><span class="hz-tile-v">${v}</span><span class="hz-tile-l">${l}</span></div>`)}</div>`;
 }
-function bars(rows, { max = null, attr = null, fmt = n0 } = {}) {
+/** Una lista de barras. Con ``tope``, las primeras a la vista y las demás detrás de «Ver los otros N»: seis de veinte bajo
+ * «Peligros registrados» se leían como todos, y en Piura faltaban los huaicos. */
+export function bars(rows, { max = null, attr = null, fmt = n0, tope = Infinity } = {}) {
   if (!rows.length) return '';
   const top = max || Math.max(1, ...rows.map((r) => r.v));
-  return html`<ol class="hz-bars">${rows.map((r) => html`<li>${attr ? html`<button type="button" class="linkish" ${raw(`${attr}="${esc(r.id)}"`)}>${r.label}</button>` : html`<span>${r.label}</span>`}<span class="hz-bar"><span style="width:${Math.max(2, (r.v / top) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${fmt(r.v)}</span></li>`)}</ol>`;
+  const { van, faltan } = corta(rows, tope);
+  const lista = (list, desde = 1) => html`<ol class="hz-bars" start="${desde}">${list.map((r) => html`<li>${attr ? html`<button type="button" class="linkish" ${raw(`${attr}="${esc(r.id)}"`)}>${r.label}</button>` : html`<span>${r.label}</span>`}<span class="hz-bar"><span style="width:${Math.max(2, (r.v / top) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${fmt(r.v)}</span></li>`)}</ol>`;
+  return html`${lista(van)}${faltan ? html`<details class="more"><summary>Ver los otros ${n0(faltan)}</summary>${lista(rows.slice(van.length), van.length + 1)}</details>` : ''}`;
 }
-const topEntries = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+const topEntries = (map, n = Infinity) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 
 /** Ficha de un grupo de registros (una cuenca, un río, un centro poblado). */
 function groupProfile(ctx, g, { title, sub = '', close, extra = '' }) {
   const { D, H, X, R } = ctx;
   const seasons = [...g.seasons].sort((a, b) => a - b);
-  const hz = topEntries(g.types, 6).map(([t, v]) => ({ label: H.dl(t), v }));
-  const places = topEntries(g.places, 8).map(([c, v]) => ({ id: c, label: H.shortName(D, c) + (c.length === 6 ? ` (${D.sum.nombres.provincia[c.slice(0, 4)] || ''})` : ''), v }));
-  const waters = X ? named(g.recs, X, 'agua', [], R).filter((w) => w.key !== g.key).slice(0, 6).map((w) => ({ id: w.key, label: w.name, v: w.registros })) : [];
-  const lugares = X ? named(g.recs, X, 'lugar').filter((w) => w.key !== g.key).slice(0, 6).map((w) => ({ id: w.key, label: `${w.name} (${H.shortName(D, w.where)})`, v: w.registros })) : [];
+  const hz = topEntries(g.types).map(([t, v]) => ({ label: H.dl(t), v }));
+  const places = topEntries(g.places).map(([c, v]) => ({ id: c, label: H.shortName(D, c) + (c.length === 6 ? ` (${D.sum.nombres.provincia[c.slice(0, 4)] || ''})` : ''), v }));
+  const waters = X ? named(g.recs, X, 'agua', [], R).filter((w) => w.key !== g.key).map((w) => ({ id: w.key, label: w.name, v: w.registros })) : [];
+  const lugares = X ? named(g.recs, X, 'lugar').filter((w) => w.key !== g.key).map((w) => ({ id: w.key, label: `${w.name} (${H.shortName(D, w.where)})`, v: w.registros })) : [];
   // Solo los que reportan daños: fallecidos primero, luego viviendas destruidas y personas afectadas.
   const own = (r) => (M.countsAt(r, Infinity) ? r : { ...r, afect: 0, viv: 0 });
   const worst = g.recs.map(own).filter((r) => r.muertos || r.viv || r.afect).sort((a, b) => b.muertos - a.muertos || b.viv - a.viv || b.afect - a.afect || b.d.localeCompare(a.d)).slice(0, 6);
@@ -326,12 +331,12 @@ function groupProfile(ctx, g, { title, sub = '', close, extra = '' }) {
       [n0(g.muertos), 'fallecidos y desaparecidos reportados'], [html`${g.grandes.size} <small>de ${D.great.length}</small>`, 'grandes Niños con registros']])}
     ${g.grandes.size ? html`<p class="small">${[...g.grandes].join(' · ')}</p>` : ''}
     ${extra}
-    ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4>${bars(hz)}` : ''}
+    ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4>${bars(hz, { tope: 6 })}` : ''}
     <h4 class="hz-h4">Temporadas con registros</h4>
     ${raw(H.timeline(D, g.recs, { compact: true }))}
-    ${places.length ? html`<h4 class="hz-h4">Distritos con más registros</h4>${bars(places, { attr: 'data-area' })}` : ''}
-    ${waters.length ? html`<h4 class="hz-h4">Ríos, quebradas y lagunas que también nombran</h4>${bars(waters, { attr: 'data-foco' })}` : ''}
-    ${lugares.length ? html`<h4 class="hz-h4">Centros poblados que nombran</h4>${bars(lugares, { attr: 'data-foco' })}` : ''}
+    ${places.length ? html`<h4 class="hz-h4">Distritos con más registros</h4>${bars(places, { attr: 'data-area', tope: 8 })}` : ''}
+    ${waters.length ? html`<h4 class="hz-h4">Ríos, quebradas y lagunas que también nombran</h4>${bars(waters, { attr: 'data-foco', tope: 6 })}` : ''}
+    ${lugares.length ? html`<h4 class="hz-h4">Centros poblados que nombran</h4>${bars(lugares, { attr: 'data-foco', tope: 6 })}` : ''}
     ${worst.length ? html`<h4 class="hz-h4">Registros con más daños</h4><ul class="hz-mini">${worst.map((r) => html`<li><button type="button" class="linkish" data-area="${r.u}">${H.areaName(D, r.u)}</button> <span class="muted small">${H.when(r.d)} · ${H.dl(r.t)}${r.muertos ? ` · ${n0(r.muertos)} fallecidos o desaparecidos` : ''}${r.viv ? ` · ${n0(r.viv)} viviendas destruidas` : ''}${r.afect ? ` · ${n0(r.afect)} afectados o damnificados` : ''}</span></li>`)}</ul>
       <p class="muted small">La descripción y la fuente de cada registro están en la ficha de su distrito.</p>` : ''}
   </div>`;
@@ -347,6 +352,12 @@ const unitOf = (vb) => { const [, , w, h] = vb.split(' ').map(Number); return Ma
 export const reachKey = (r) => `r:${r.b || `u${r.u[0]}`}:${r.k}`;
 
 /** Los ríos nombrados, como líneas (las lagunas, como su contorno): el del foco resaltado. */
+/** Cuántos trazos deja fuera el mínimo del mapa: el río que no se dibuja parecía no estar en ningún registro. */
+export function riverNote(R, min, elija) {
+  const todos = R?.reaches || [], van = todos.filter((r) => r.r >= min).length;
+  return van < todos.length ? ` en ${min} registros o más: ${n0(van)} de ${n0(todos.length)}. ${elija} para ver todos los suyos` : ' en registros';
+}
+
 function riverLayer(R, { basin = '', focus = '', min = 1 } = {}) {
   if (!R?.reaches?.length) return '';
   const max = Math.max(...R.reaches.map((r) => r.r));
@@ -388,9 +399,10 @@ export function basinView(ctx) {
       top ? `Peligro más frecuente: ${H.dl(top[0])}` : '', 'Toque para ver su ficha'].filter(Boolean).join('\n');
     return `<path class="hz-a hz-bu hz-${scale.cls(v)}${sel === code ? ' sel' : ''}" d="${u.d}" data-basin="${code}" data-tip="${esc(tip)}"></path>`;
   }).join('');
+  const minimo = sel ? 1 : 3;
   const label = `Mapa de las cuencas de la ANA: ${mlabel.toLowerCase()} con los filtros elegidos`;
-  const svg = `${svgOpen(vb, label)}<g>${paths}</g>${outline(D)}${riverLayer(R, { basin: sel, focus: reach ? s.foco : '', min: sel ? 1 : 3 })}${sel ? H.selRing(B.units[sel].d) : ''}</svg>`;
-  const legend = html`<div class="hz-legend" aria-label="Leyenda: ${mlabel}"><span class="hz-legend-t">${mlabel}, por cuenca</span><ul>${scale.legend.map(([c, t]) => html`<li><span class="hz-sw hz-${c}"></span>${t}</li>`)}<li><span class="hz-sw-river"></span>Río nombrado en registros</li></ul></div>`;
+  const svg = `${svgOpen(vb, label)}<g>${paths}</g>${outline(D)}${riverLayer(R, { basin: sel, focus: reach ? s.foco : '', min: minimo })}${sel ? H.selRing(B.units[sel].d) : ''}</svg>`;
+  const legend = html`<div class="hz-legend" aria-label="Leyenda: ${mlabel}"><span class="hz-legend-t">${mlabel}, por cuenca</span><ul>${scale.legend.map(([c, t]) => html`<li><span class="hz-sw hz-${c}"></span>${t}</li>`)}<li><span class="hz-sw-river"></span>Río nombrado${riverNote(R, minimo, 'Elija una cuenca')}</li></ul></div>`;
   const control = html`<label class="hz-f"><span>Colorear por</span><select class="input" name="dm">${BASIN_METRICS.map(([k, t]) => html`<option value="${k}" ${k === metric ? raw('selected') : ''}>${t}</option>`)}</select></label>`;
   let side;
   if (focus) side = groupProfile(ctx, focus, { title: focus.name, sub: focusSub(ctx, focus, reach), close: 'data-foco=""' });
@@ -471,13 +483,14 @@ export function pointsView(ctx) {
       return `<circle class="hz-pt${q.p[3] === 1 ? ' hz-pt-cp' : q.p[3] === 3 ? ' hz-pt-w' : ''}${on ? ' on' : focus ? ' dim' : ''}" cx="${q.xy[0].toFixed(2)}" cy="${q.xy[1].toFixed(2)}" r="${rad.toFixed(2)}" data-code="${q.r.u}" data-tip="${esc(tip)}"></circle>`;
     }).join('')}</g>`;
   }
+  const minimo = zoomed ? 1 : 2;
   const label = 'Mapa de los registros con punto propio y de los ríos que nombran';
   const ring = focus && !focus.basin && !reach ? H.selRing(D.map.districts[focus.where]?.d || '') : s.area && !focus ? H.selRing(H.areaShape(D, s.area)) : '';
-  const svg = `${svgOpen(vb, label)}${outline(D)}${riverLayer(R, { focus: reach ? s.foco : '', min: zoomed ? 1 : 2 })}${layer}${ring}</svg>`;
+  const svg = `${svgOpen(vb, label)}${outline(D)}${riverLayer(R, { focus: reach ? s.foco : '', min: minimo })}${layer}${ring}</svg>`;
   const legend = html`<div class="hz-legend" aria-label="Leyenda"><span class="hz-legend-t">${zoomed ? 'Registros con punto propio' : 'Registros con punto propio por hexágono (unos 15 km)'}</span><ul>
     ${zoomed ? html`<li><span class="hz-sw hz-sw-dot"></span>Punto de campo de la fuente</li><li><span class="hz-sw hz-sw-dot hz-sw-cp"></span>Centro poblado</li><li><span class="hz-sw hz-sw-dot hz-sw-w"></span>Río, quebrada o laguna</li>`
       : html`<li><span class="hz-sw hz-q0"></span>Pocos</li><li><span class="hz-sw hz-q2"></span></li><li><span class="hz-sw hz-q4"></span>Muchos</li>`}
-    <li><span class="hz-sw-river"></span>Río nombrado (más grueso: más registros)</li></ul></div>`;
+    <li><span class="hz-sw-river"></span>Río nombrado${riverNote(R, minimo, 'Elija un departamento')} (más grueso: más registros)</li></ul></div>`;
   let side = null;
   if (focus) side = groupProfile(ctx, focus, { title: focus.name, sub: focusSub(ctx, focus, reach), close: 'data-foco=""' });
   else if (!s.area) {

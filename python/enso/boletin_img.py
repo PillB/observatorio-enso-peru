@@ -123,6 +123,20 @@ def wrap(text: str, scale: int, max_w: int, lines: int) -> list[str]:
     return [x for x in out if x]
 
 
+def change_lines(changes: list[dict], room: int) -> list[str]:
+    """Hasta tres cambios enteros en ``room`` renglones; el último renglón cuenta los que no entraron. La imagen se comparte
+    suelta, sin el boletín al lado: un cambio a medias o tres de ocho se leían como todos."""
+    from . import boletin as B
+
+    out: list[str] = []
+    for n, x in enumerate(changes):
+        lines, after = wrap("- " + x["text"], 2, 740, 3), len(changes) - n - 1
+        if n == 3 or len(out) + len(lines) + (after > 0) > room:
+            return out + [B.more_changes(after + 1)]
+        out += lines
+    return out
+
+
 def share_png(doc: dict) -> bytes:
     """La imagen de la edición: mosaico a la izquierda; contadores, ENFEN y la frase de resumen a la derecha."""
     from . import boletin as B
@@ -185,12 +199,9 @@ def share_png(doc: dict) -> bytes:
     if changes:
         c.text(cx, y, "QUE CAMBIO EN ESTA EDICION", 2, muted)
         y += 22
-        for x in changes[:3]:
-            for line in wrap("- " + x["text"], 2, 740, 3):
-                if y > H - 34:
-                    break
-                c.text(cx, y, line, 2, ink)
-                y += 22
+        for line in change_lines(changes, (H - 34 - y) // 22 + 1):
+            c.text(cx, y, line, 2, ink)
+            y += 22
     else:
         brief = next((h.get("brief") for h in doc.get("headline") or [] if h["id"] == "avisos" and h.get("brief")), "")
         for line in wrap(brief, 2, 740, 3):

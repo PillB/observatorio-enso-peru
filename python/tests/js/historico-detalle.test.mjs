@@ -168,3 +168,22 @@ describe('geometría sin DOM', () => {
     assert.ok(x > 150 && x < 210 && y > 450 && y < 510, `${x}, ${y}`);
   });
 });
+
+describe('listas cortadas de la ficha', () => {
+  const filas = (n) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, label: `Peligro ${i + 1}`, v: 100 - i }));
+
+  it('las barras que no caben se cuentan y se pueden abrir', () => {
+    const [aLaVista, detras] = String(DT.bars(filas(20), { tope: 6 })).split('<details');
+    assert.deepEqual([aLaVista, detras].map((x) => x.match(/Peligro \d+/g).length), [6, 14]);
+    assert.match(detras, /Ver los otros 14/);
+    assert.match(detras, /<ol class="hz-bars" start="7">/, 'la numeración sigue');
+    assert.doesNotMatch(String(DT.bars(filas(7), { tope: 6 })), /<details/, 'si sobra una, se muestra');
+  });
+
+  it('la leyenda dice cuántos ríos no se dibujan', () => {
+    const de = (min) => R.reaches.filter((r) => r.r >= min).length;
+    assert.ok(de(3) < de(2) && de(2) < R.reaches.length);
+    assert.equal(DT.riverNote(R, 3, 'Elija una cuenca'), ` en 3 registros o más: ${de(3)} de ${R.reaches.length}. Elija una cuenca para ver todos los suyos`);
+    assert.equal(DT.riverNote(R, 1, 'Elija una cuenca'), ' en registros');
+  });
+});

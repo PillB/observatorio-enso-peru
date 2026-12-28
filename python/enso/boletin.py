@@ -1008,7 +1008,7 @@ def _levels_text(segs: list[dict], counts: dict) -> str:
     parts = [f"{counts[k]} en {k}" for k in present]
     parts[0] = f"{_departments(counts[present[0]])} en {present[0]}"
     hz = Counter(h for s in segs if s["rank"] >= 1 for h in s["hazards"])
-    why = join_es([h for h, _ in hz.most_common(3)])
+    why = join_es([h for h, _ in hz.most_common()], 3)
     return f"{join_es(parts)} con avisos oficiales{' por ' + why if why else ''}{_not_yet(segs)}.{_rising(segs)}"
 
 
@@ -1213,7 +1213,7 @@ def email_html(doc: dict, site: str) -> str:
     green = [s["name"] for s in segs if s["rank"] < 0]
     wa = "https://wa.me/?text=" + urllib.parse.quote(doc["whatsapp"])
     changes = doc.get("changes") or []
-    ch = "".join(f'<li style="margin:0 0 4px">{_e(x["text"])}</li>' for x in changes[:8])
+    ch = "".join(f'<li style="margin:0 0 4px">{_e(x)}</li>' for x in _mail_changes(changes))
     ch_block = (f'<div class="warn" style="background-color:#fff4e0;border-left:4px solid #b85c00;padding:10px 12px;margin:0 0 14px">'
                 f'<div class="tx" style="font:700 14px {FONT};color:#1f1f1f;margin:0 0 4px">Qué cambió en esta edición</div>'
                 f'<ul style="margin:0;padding-left:18px;font:14px/1.45 {FONT};color:#1f1f1f">{ch}</ul></div>'
@@ -1379,17 +1379,29 @@ def subject(doc: dict) -> str:
     return re.sub(r"[\r\n]+", " ", out)  # una cabecera nunca lleva saltos de línea
 
 
+def more_changes(n: int) -> str:
+    return f"Y {n} {'cambio' if n == 1 else 'cambios'} más en el boletín"
+
+
+def _mail_changes(changes: list[dict], limit: int = 8) -> list[str]:
+    left = len(changes) - limit
+    return [x["text"] for x in changes[:limit]] + ([f"{more_changes(left)}."] if left > 0 else [])
+
+
 def email_text(doc: dict, site: str) -> str:
     out = [f"Boletín de eventos El Niño · Perú — Edición N° {doc['edition']}, corte {when(doc['cutoff'])} (hora de Lima)", ""]
     if doc.get("summary"):
         out += [f"En una frase: {doc['summary']}", ""]
     ch = [x for x in doc.get("changes") or [] if x["rule"] != "inicial"]
     if ch:
-        out += ["Qué cambió:"] + [f"- {x['text']}" for x in ch[:8]] + [""]
+        out += ["Qué cambió:"] + [f"- {x}" for x in _mail_changes(ch)] + [""]
     out += [f"{x['title']}: {x.get('brief', x['text']) if x['id'] == 'avisos' else x['text']}" for x in doc["headline"]
             if x["id"] != "avisos" or x.get("brief", x["text"])] + ["", "Los más críticos:"]
-    for s in [s for s in doc["segments"] if s["rank"] >= 0][:TOP]:
+    rated = [s for s in doc["segments"] if s["rank"] >= 0]
+    for s in rated[:TOP]:
         out.append(f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'], 3)} — {_when_seg(s)}")
+    if len(rated) > TOP:
+        out.append(f"Y {_departments(len(rated) - TOP)} más con avisos.")
     out += ["", f"Detalle: {site.rstrip('/')}/#/boletin",
             "Este boletín no es una alerta oficial: los niveles son los de cada institución."]
     return "\n".join(out)

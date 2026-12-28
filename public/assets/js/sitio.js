@@ -19,7 +19,7 @@
 
 import { html, raw, esc, $, $$, storage } from './lib/dom.js';
 import { ICON } from './icons.js';
-import { ab, EXPERIMENTS, canSend, choseOut, setOptOut, whyNotMeasured } from './ab.js';
+import { ab, EXPERIMENTS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
 import { applyGuides } from './leer.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
@@ -388,7 +388,7 @@ function panelHtml() {
   const exps = (TAB_EXPS[currentRoute] || []).filter((x) => EXPERIMENTS[x]);
   const prev = site().preview;
   return html`<div class="ver-head"><h2 id="ver-h">Versiones del sitio</h2><button type="button" class="icon-btn ver-close" aria-label="Cerrar">${raw(ICON.close)}</button></div>
-    <p class="small muted">Estamos probando dos formas de ordenar el mismo contenido. Elija la que le resulte más cómoda: queda guardada en este navegador. Nada se quita al cambiar.</p>
+    <p class="small muted">Estamos probando dos formas de ordenar el mismo contenido. Elija la que le resulte más cómoda: ${remembers() ? 'queda guardada en este navegador' : 'este navegador no deja guardarla, así que vale hasta que cierre o recargue la página'}. Nada se quita al cambiar.</p>
     ${prev ? html`<p class="notice notice-info small">${raw(ICON.info)}<span>Está viendo la versión ${prev} desde un enlace. Su versión elegida es la ${site().own}. ${adopt('sitio', prev, `la versión ${prev}`)}</span></p>` : ''}
     <fieldset class="ver-set"><legend>Todo el sitio</legend>
       ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>

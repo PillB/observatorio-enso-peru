@@ -85,7 +85,7 @@ export function setOptOut(no) {
 
 const PROBE_KEY = 'enso-prueba-de-guardado'; // más larga que OPT_OUT_KEY: si esta cabe, el «no» también
 /** ¿Este navegador puede recordar un «no»? Se prueba cada vez: el espacio puede acabarse con la página abierta. */
-function remembers() {
+export function remembers() {
   const ok = storage(PROBE_KEY, '1');
   storage(PROBE_KEY, null);
   return ok;
@@ -170,7 +170,8 @@ function firstVisit(exp) {
   // Sin almacenamiento (bloqueado, o una ventana que no lo guarda) cada carga sería «primera visita» con un sorteo
   // nuevo: el mismo navegador contaría muchas veces. Solo entra si la versión quedó guardada.
   const kept = read(exp)?.v === a.v;
-  return { s, itt: a.r && kept && !linkHasQuery() ? { v: a.v, flags: new Set(), seen: new Set() } : null };
+  if (!kept) return { s: { ...s, v: ids(exp)[0] }, itt: null }; // y la página no cambia de forma en cada carga
+  return { s, itt: a.r && !linkHasQuery() ? { v: a.v, flags: new Set(), seen: new Set() } : null };
 }
 
 class Session {

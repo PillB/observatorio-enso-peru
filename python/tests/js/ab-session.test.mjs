@@ -277,6 +277,16 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
   });
 });
 
+// Con el almacenamiento bloqueado, el menú cambiaba de forma en cada carga: una vez agrupado, otra vez en una fila.
+it('sin poder guardar la versión, la página abre siempre igual', async () => {
+  const sano = globalThis.localStorage;
+  globalThis.localStorage = { ...sano, setItem: () => { throw new Error('lleno'); } };
+  const vistas = new Set();
+  for (let i = 0; i < 20; i++) vistas.add((await fresh()).ab('memoria').variant);
+  globalThis.localStorage = sano;
+  assert.deepEqual([...vistas], ['resumen']);
+});
+
 // La casilla «No participar en la medición». El error (28-12-2026): el almacenamiento fallaba en silencio, la casilla se veía
 // marcada y los dos envíos (la versión de cada mapa y el uso de las pestañas) seguían saliendo.
 describe('quien no quiere que lo midan', () => {

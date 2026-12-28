@@ -172,8 +172,13 @@ it('la lista de alertas nombra el centro poblado, el río y la cuenca del aviso'
   ] } };
   const out = String(fineTags(item));
   assert.deepEqual([...out.matchAll(/tag-fine"[^>]*>(?:<svg[\s\S]*?<\/svg>)?([^<]+)</g)].map((x) => x[1]), ['Panamá', 'Quebrada Jicamarca']);
-  assert.deepEqual([...out.matchAll(/tag-basin"[^>]*>([^<]+)</g)].map((x) => x[1]), ['Cuenca Crisnejas', 'Cuenca Rímac']);
+  assert.deepEqual([...out.matchAll(/tag-basin"[^>]*>([^<]+)</g)].map((x) => x[1]), ['Cuenca Crisnejas', 'Cuenca Rímac', 'Cuenca Piura']);
   assert.equal(String(fineTags({})).trim(), '');
+  // Un aviso de seis quebradas nombra las seis: tres a la vista y tres detrás de «y 3 más».
+  const seis = String(fineTags({ detail: { points: Array.from({ length: 6 }, (_, i) => ({ kind: 'cuerpo-de-agua', name: `Quebrada ${i + 1}` })) } }));
+  const [aLaVista, detras] = seis.split('<details');
+  assert.deepEqual([aLaVista, detras].map((x) => x.match(/Quebrada \d/g).length), [3, 3]);
+  assert.match(detras, /<summary class="tag">y 3 más<\/summary>/);
 });
 
 // ---------------------------------------------------------------------------
@@ -451,7 +456,7 @@ it('el resumen del mapa nombra solo los departamentos donde el aviso llega a su 
   assert.equal(a.deps.length, 15); // el aviso toca 15 departamentos
   assert.deepEqual(peakDeps(a), ['06', '14', '20', '24']);
   const txt = String(highestText([a]));
-  assert.match(txt, / en Cajamarca, Lambayeque, Piura y 1 más\./);
+  assert.match(txt, / en Cajamarca, Lambayeque, Piura y Tumbes\./);
   assert.doesNotMatch(txt, /Áncash|Apurímac|y 12 más/);
 });
 
@@ -586,4 +591,24 @@ it('el mapa de alertas cuenta una vez el aviso del SENAMHI y su copia del INDECI
   const m = prepare({ groups: [{ id: 'alertas', items: withPlaces }] }, now);
   assert.equal(m.alerts.length, 3);
   assert.ok(m.alerts.every((a) => a.inst === 'SENAMHI' && [...a.deps].sort().join() === '14,20'), JSON.stringify(m.alerts.map((a) => [a.inst, a.deps])));
+});
+
+// Los tres avisos rojos del 24-12-2026, como salieron en data/feed.json. El hidrológico N° 1956 solo toca Piura y es el más
+// nuevo: la frase decía «Umbral rojo de SENAMHI en Piura» con otros cuatro departamentos en rojo por el N° 533.
+const ROJOS = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/avisos-rojos-2026-12-24.json', import.meta.url)));
+const rojos = () => prepare({ groups: [{ id: 'alertas', items: ROJOS }] }, Date.parse('2026-12-24T18:00:00Z')).alerts;
+
+it('el nivel más alto nombra los departamentos de todos los avisos que lo tienen', () => {
+  assert.equal(text(highestText(rojos())), 'El nivel más alto ahora: Rojo de SENAMHI en Cajamarca, La Libertad, Lambayeque y 2 más.');
+  assert.equal(text(highestText(rojos().filter((a) => a.title.includes('1956')))), 'El nivel más alto ahora: Umbral rojo de SENAMHI en Piura.');
+});
+
+it('la lista de departamentos dice cómo está ordenada y cuántos no entraron', async () => {
+  const { depRanking } = await import('../../../public/assets/js/alertmap.js');
+  const f = { dep: '', fase: '', nivel: '', edad: '' }, lista = (tope) => String(depRanking(rojos(), f, tope));
+  assert.equal(lista(10).match(/data-dep=/g).length, 10);
+  assert.match(text(lista(10)), /^Departamentos, por su nivel más alto .*Son los 10 primeros de 19\. Todos están en «Ver el mapa como lista»\.$/);
+  // Los cinco rojos van antes que cualquier otro.
+  assert.deepEqual([...lista(10).matchAll(/data-dep="(\d\d)"/g)].slice(0, 5).map((x) => x[1]).sort(), ['06', '13', '14', '20', '24']);
+  assert.doesNotMatch(lista(19), /primeros de/);
 });

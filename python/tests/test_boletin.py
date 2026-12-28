@@ -592,3 +592,35 @@ def test_the_privacy_text_mentions_every_stored_column():
     text = _privacy_text()
     assert not [c for c, w in said.items() if w not in text]
     assert "no muestra su dirección IP" in text
+
+
+def _cambios(n: int) -> list[dict]:
+    return [{"rule": "nuevo", "tier": "media", "text": f"Cambio {i} de la edición de ejemplo."} for i in range(1, n + 1)]
+
+
+def test_los_cambios_que_no_caben_se_cuentan_en_el_correo_y_en_la_imagen(doc):
+    """Con doce cambios, el correo listaba ocho y la imagen tres, y nada decía que hubiera más."""
+    from enso import boletin_img
+
+    doc = copy.deepcopy(doc)
+    for n, faltan in ((8, None), (9, "Y 1 cambio más en el boletín."), (12, "Y 4 cambios más en el boletín.")):
+        doc["changes"] = _cambios(n)
+        texto, pagina = B.email_text(doc, "https://sitio.example"), B.email_html(doc, "https://sitio.example")
+        for salida in (texto, pagina):
+            assert [i for i in range(1, n + 1) if f"Cambio {i} de" in salida] == list(range(1, min(n, 8) + 1))
+            assert (faltan in salida) if faltan else ("más en el boletín" not in salida), n
+    # En la imagen: cambios enteros o contados, nunca a medias, quepan los que quepan.
+    for renglones in range(1, 12):
+        for n in (1, 3, 4, 12):
+            lineas = boletin_img.change_lines(_cambios(n), renglones)
+            dibujados = [x for x in lineas if x.startswith("- ")]
+            contados = sum(int(x.split()[1]) for x in lineas if x.startswith("Y "))
+            assert len(lineas) <= max(1, renglones) and len(dibujados) <= 3 and len(dibujados) + contados == n, (renglones, n, lineas)
+
+
+def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
+    segs = [{"rank": 3, "hazards": ["lluvias", "huaicos", "oleaje", "caudal"], "now": True}]
+    cuenta = {"rojo": 1, "naranja": 0, "amarillo": 0, "sinNivel": 0}
+    assert "por lluvias, huaicos, oleaje y caudal" in B._levels_text(segs, cuenta)
+    segs[0]["hazards"] += ["viento"]
+    assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
