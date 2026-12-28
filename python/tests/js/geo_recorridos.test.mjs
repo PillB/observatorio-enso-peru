@@ -64,6 +64,31 @@ const sinPlazas = (editor) => { for (let b = editor.querySelector('.gc-chosen bu
 describe('lo elegido sin «Agregar»', () => {
   beforeEach(async () => { await carga(); await ingresa(); });
 
+  it('un lugar agregado por error y quitado con × no vuelve al guardar, aunque siga en las listas', async () => {
+    const e = await corrige(1);
+    elige(e, '20', '2001', '200104');
+    boton('Agregar', e).click();
+    e.querySelector('[aria-label^="Quitar Castilla"]').click();
+    boton('Agregar', e).click(); // pedirlo otra vez sí lo agrega
+    e.querySelector('[aria-label^="Quitar Castilla"]').click();
+    enviar(e);
+    await hastaVer('Guardado: «Nota 1»');
+    assert.deepEqual(enBase(), [['150122']]);
+  });
+
+  it('elegirlo otra vez en las listas sí cuenta, y lo que se agregó solo al guardar también se puede quitar', async () => {
+    const e = await corrige(1);
+    elige(e, '20', '2001', '200104');
+    enviar(e);
+    await hasta(() => error(e).includes('todavía tiene'), 'la pregunta');
+    e.querySelector('[aria-label^="Quitar Castilla"]').click();
+    elige(e, '', '', '');
+    escribe(e.querySelector('.dist'), '200101');
+    enviar(e);
+    await hastaVer('Guardado: «Nota 1»');
+    assert.deepEqual(enBase(), [['150122', '200101']]);
+  });
+
   it('no guarda los lugares equivocados de antes: lo agrega y pregunta por el que quedaba', async () => {
     const e = await corrige(1);
     elige(e, '20', '2001', '200104');

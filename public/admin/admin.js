@@ -299,7 +299,9 @@ async function save(it, change, li) {
 
 // --- El editor -------------------------------------------------------------------------------------------------------
 
-/** Las tres listas, una dentro de otra. → code(): lo más preciso que se eligió, o '' */
+/** Las tres listas, una dentro de otra. → code(): lo más preciso que se eligió, o ''; suelto(): lo mismo si no se agregó
+ * todavía; agregado(): ya está en la lista de lugares. Las listas siguen como estaban: sin eso, lo que se quita con ×
+ * volvería al guardar. */
 function listasDe(form) {
   const g = state.gaz;
   const [dep, prov, dist] = ['dep', 'prov', 'dist'].map((c) => form.querySelector(`.${c}`));
@@ -310,7 +312,10 @@ function listasDe(form) {
   dep.append(...porNombre(g.departments).map(([c, n]) => h('option', { value: c }, n)));
   dep.addEventListener('change', () => { options(prov, g.provinces, dep.value, '(toda la región)'); options(dist, g.districts, '', '(toda la provincia)'); });
   prov.addEventListener('change', () => options(dist, g.districts, prov.value, '(toda la provincia)'));
-  return () => dist.value || prov.value || dep.value;
+  let usado = false;
+  for (const sel of [dep, prov, dist]) sel.addEventListener('change', () => { usado = false; });
+  const code = () => dist.value || prov.value || dep.value;
+  return { code, suelto: () => (usado ? '' : code()), agregado: () => { usado = true; } };
 }
 
 /** El aviso de una búsqueda sin un solo resultado. Con pocos, cada uno es un botón que lo agrega. */
@@ -351,7 +356,9 @@ function openEditor(it, li) {
   }
 
   form.querySelector('.add').addEventListener('click', () => {
-    if (enListas()) agrega(enListas());
+    const code = enListas.code();
+    enListas.agregado();
+    if (code) agrega(code);
     else err.textContent = 'Elija primero un departamento.';
   });
   find.addEventListener('change', () => { if (state.byLabel.has(find.value)) agrega(state.byLabel.get(find.value)); });
@@ -369,7 +376,8 @@ function openEditor(it, li) {
     err.textContent = '';
     const buscado = escrito();
     if (buscado === null) return;
-    const r = alGuardar({ elegidos, revisados, sueltos: [enListas(), buscado] });
+    const r = alGuardar({ elegidos, revisados, sueltos: [enListas.suelto(), buscado] });
+    enListas.agregado();
     if (!r.elegidos.length) { err.textContent = 'Agregue al menos un lugar, o use «Nacional / sin lugar».'; return; }
     if (r.elegidos.join() !== elegidos.join()) { find.value = ''; pon(r.elegidos); }
     if (r.quedan.length) { err.textContent = `Se agregó lo que eligió, y la lista todavía tiene ${r.quedan.map(placeName).join('; ')}. Quítelo con × si está mal, y guarde otra vez.`; return; }
