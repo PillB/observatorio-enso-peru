@@ -24,9 +24,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_defunciones, ext_manual, ext_midagri, ext_mtc, ext_salud,
-               ext_senamhi, ext_sitio, ext_sunass)
-from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
+from . import (ext_boletines, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_inei, ext_manual, ext_midagri,
+               ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
+from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
+                       no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
@@ -34,13 +35,16 @@ PRESUPUESTO_S = 240
 #: Tiempo de un pedido entero. El boletín de diarreas del CDC (600 kB) tarda unos 50 s fuera del Perú.
 PEDIDO_S = 90
 #: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
-TOPE_BYTES = 900_000
+TOPE_BYTES = 1_000_000
 MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_defensoria.LECTORES, *ext_midagri.LECTORES, *ext_sunass.LECTORES,
-    *ext_boletines.LECTORES, *ext_salud.LECTORES, *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_salud.LECTORES,
+    *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+#: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
 DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS}
 
@@ -69,7 +73,10 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
 
 
-def _estado_de(indicadores: list[dict]) -> str:
+def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
+    """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
+    if not indicadores and fuente.max_horas == HORAS_HECHO:
+        return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"
 
@@ -96,19 +103,30 @@ def _sin_futuro(lectura: Lectura, ahora: datetime) -> Lectura:
     return lectura
 
 
+def _leida(fuente: Fuente, lectura: Lectura, ctx: Contexto) -> tuple[dict, list[dict], list[dict]]:
+    """Lo mismo que ``lee_fuente``, de una que respondió. Si está atrasada, su ficha dice de quién es el atraso."""
+    ctx.estado.setdefault("catalogo", {})[fuente.id] = [
+        [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores
+        if i["id"].split(":")[0] not in EVENTOS]
+    estado, atraso = _estado_de(fuente, lectura.indicadores), ext_ritmo.explica(fuente, lectura, ctx.ahora)
+    ctx.atrasos[fuente.id] = atraso
+    ficha = _ficha(fuente, estado, ctx.ahora, lectura, atraso.dice if atraso and estado == "atrasado" else lectura.detalle)
+    return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
+
+
 def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, list[dict], list[dict]]:
     """(ficha, indicadores, eventos) de una fuente. Una fuente que falla no toca a las demás."""
     try:
         lectura = _sin_futuro(lector(ctx), ctx.ahora)
+    except ListaAtrasada as exc:
+        return _ficha(fuente, "atrasado", ctx.ahora, Lectura([], exc.hasta), str(exc)), [], [
+            _evento(fuente, "tablero-lista-atrasada", f"{fuente.producto}: {str(exc)}; no se listan sus hechos")]
     except FuenteCaida as exc:
         motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
         motivo, tecnico, codigo = "respondió algo que el tablero no sabe leer", f"{type(exc).__name__}: {str(exc)[:120]}", "tablero-lector-roto"
     else:
-        ctx.estado.setdefault("catalogo", {})[fuente.id] = [
-            [i[k] for k in ("id", "dimension", "nombre", "unidad", "ambito", "enlace")] for i in lectura.indicadores]
-        ficha = _ficha(fuente, _estado_de(lectura.indicadores), ctx.ahora, lectura, lectura.detalle)
-        return ficha, lectura.indicadores, [_evento(fuente, c, m) for c, m in lectura.avisos]
+        return _leida(fuente, lectura, ctx)
     motivo = _corto(motivo)
     filas = _huecos(fuente, ctx.estado, f"{fuente.institucion}: {motivo}")
     dicho = f"{fuente.producto}: {motivo}" + (f" [{tecnico}]" if tecnico else "")
@@ -130,25 +148,62 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     return doc, eventos
 
 
-def _pesa(doc: dict) -> int:
+def _pesa(doc) -> int:
     return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode())
 
 
-def _por_distrito(i: dict) -> bool:
-    return i["id"].startswith("aviso-lluvia:") and i["ambito"]["nivel"] == "distrito"
+def _altura(i: dict) -> float:
+    """El nivel de un aviso. Uno sin dato (su fuente falló) va por debajo de todos: su provincia tampoco lo tiene."""
+    return i["valor"] or 0
+
+
+def _por_provincia(filas: list[dict], familia: str) -> list[list[dict]]:
+    """Los distritos de un aviso, por provincia, la de aviso más bajo primero."""
+    out: dict[str, list[dict]] = {}
+    for i in filas:
+        if i["id"].startswith(familia + ":") and i["ambito"]["nivel"] == "distrito":
+            out.setdefault(i["ambito"]["codigo"][:4], []).append(i)
+    return sorted(out.values(), key=lambda p: (max(map(_altura, p)), p[0]["ambito"]["codigo"]))
+
+
+def _resume(provincia: list[dict]) -> list[dict]:
+    """Lo que queda de una provincia sin sus distritos. La lluvia ya trae la fila de cada provincia; las quebradas no: sin una,
+    sus sedes saldrían sin aviso."""
+    peor = max(provincia, key=_altura)
+    familia, codigo = peor["id"].split(":")
+    if familia == "aviso-lluvia":
+        return []
+    return [{**peor, "id": f"{familia}:{codigo[:4]}", "ambito": ambito(codigo[:4]), "anterior": None}]
+
+
+def _a_quitar(filas: list[dict], sobra: int) -> tuple[list[list[dict]], list[dict]]:
+    """(las provincias que pierden sus distritos, las filas que los resumen) para ahorrar ``sobra`` bytes."""
+    quita, pone = [], []
+    for familia in ("aviso-lluvia", "aviso-quebradas"):
+        for provincia in _por_provincia(filas, familia):
+            if sobra <= 0:
+                return quita, pone
+            queda = _resume(provincia)
+            quita.append(provincia)
+            pone += queda
+            sobra -= _pesa(provincia) - _pesa(queda)
+    return quita, pone
 
 
 def recorta(doc: dict, eventos: list[dict]) -> None:
-    """Si el documento no cabe, deja el aviso de lluvia por provincia. Cada distrito queda entonces con el nivel de su
-    provincia, que es el más alto de los suyos: exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
-    if _pesa(doc) <= TOPE_BYTES:
+    """Si el documento no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
+    de lluvia y después los de quebradas. Cada distrito queda con el nivel de su provincia, que es el más alto de los suyos:
+    exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
+    sobra = _pesa(doc) - TOPE_BYTES
+    if sobra <= 0:
         return
-    antes = len(doc["indicadores"])
-    doc["indicadores"] = [i for i in doc["indicadores"] if not _por_distrito(i)]
+    quita, pone = _a_quitar(doc["indicadores"], sobra + 400)  # 400: lo que ocupa decirlo
+    fuera = {i["id"] for provincia in quita for i in provincia}
+    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + pone
     ficha = next(f for f in doc["fuentes"] if f["id"] == ext_senamhi.AVISOS.id)
-    ficha["detalle"] = f"{ficha['detalle']}. Hoy solo por provincia: el detalle por distrito no cabe"
+    ficha["detalle"] = f"{ficha['detalle']}. Hoy, en {len(quita)} provincias, sin el detalle por distrito: no cabe"
     eventos.append(_evento(ext_senamhi.AVISOS, "tablero-recortado",
-                           f"el documento pasaba de {TOPE_BYTES // 1000} kB: se quitaron {antes - len(doc['indicadores'])} distritos"))
+                           f"el documento pasaba de {TOPE_BYTES // 1000} kB: se quitaron {len(fuera)} distritos de {len(quita)} provincias"))
 
 
 def _opciones(argv) -> argparse.Namespace:
@@ -224,11 +279,12 @@ def corre(a: argparse.Namespace) -> int:
     doc, eventos = documento(ctx, corte)
     doc["demo"] = a.modo == "demo"
     recorta(doc, eventos)
+    atrasos = ext_ritmo.por_avisar(ctx, doc["fuentes"], ctx.atrasos)  # anota en la memoria: va antes de guardarla
     escribe(a.out, doc)
     if a.estado:
         escribe(a.estado, ctx.estado)
     if a.reporte:
-        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos})
+        escribe(a.reporte, {"publication": doc["generadoEn"], "events": eventos, "atrasos": atrasos})
     vivas = [f for f in doc["fuentes"] if f["estado"] in ("ok", "atrasado")]
     print(f"{iso(corte)}: {len(vivas)} de {len(doc['fuentes'])} fuentes, {len(doc['indicadores'])} indicadores, "
           f"{a.out.stat().st_size / 1000:.0f} kB, {time.monotonic() - reloj:.1f} s")

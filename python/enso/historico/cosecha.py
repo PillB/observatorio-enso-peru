@@ -182,27 +182,21 @@ def coen_pdf(text: str) -> dict:
             desc.append(line)
     if desc:
         out["descripcion"] = re.sub(r"\s+", " ", " ".join(desc)).strip(" :;.,") + "."
-    if _NO_SINPAD.search(text):
-        out["sinpad"] = None
-    else:
-        m = _SINPAD.search(text)
-        if m:
-            out["sinpad"] = m.group(1)
     loc = _section(text, r"2\.\s*UBICACI[OÓ]N:?", r"Distribuci[oó]n:|\n\s*3\.\s*EVALUACI")
     out["ubicacion"] = _location_rows(loc)
-    if not out.get("sinpad") and out.get("sinpad", "") is not None:
-        m = re.search(r"SINPAD", loc)
-        if m:  # columna SINPAD del cuadro de ubicación
-            codes = re.findall(r"(?<!\d)(\d{5,7})(?!\d)", loc[m.end():])
-            if codes:
-                out["sinpad"] = codes[0]
+    if _NO_SINPAD.search(text):
+        out["sinpad"] = None
+    else:  # primero la columna SINPAD del cuadro de ubicación: el resto del texto puede nombrar otras emergencias
+        m = re.search(r"SINPAD.*?(?<!\d)(\d{5,7})(?!\d)", loc, re.S) or _SINPAD.search(text)
+        if m:
+            out["sinpad"] = m.group(1)
     decrees = []
     for m in _DECREE.finditer(re.sub(r"\s+", " ", text)):
         around = re.sub(r"\s+", " ", text)[max(0, m.start() - 200):m.end() + 200]
         decrees.append({"numero": m.group(1).upper(), "inminente": bool(_DECREE_IMMINENT.search(around))})
     if decrees:
         out["decretos"] = list({d["numero"]: d for d in decrees}.values())
-    out.update(_coen_damage_report(text))
+    out.update(_damages(text))
     return out
 
 
@@ -222,53 +216,108 @@ def _location_rows(block: str) -> list[tuple[str, str, str]]:
     return rows
 
 
-# --- Cuadro de daños ---------------------------------------------------------
-def _read_damage_table(block: str) -> dict:
-    """Conserva solo unidades reconocidas; un cuadro ambiguo no se convierte en ceros."""
+_ILLNESS = re.compile(r"\bIRAS?\b|infecci(?:[oó]n|ones)\s+respiratorias?", re.I)
+
+
+def _damages(text: str) -> dict:
+    """El cuadro de daños de un reporte: ``danos`` si se entiende y, si no, ``sin_leer`` con el motivo. ``nota`` es lo que
+    hace falta saber para no leer mal esas cifras, o su falta."""
+    title = re.search(coen_cuadro.SECTION, text, re.I)
+    if not title:
+        return {"sin_leer": "sin la sección de daños", "nota": E.UNREAD_NOTE}
+    section = _section(text, coen_cuadro.SECTION, coen_cuadro.END)
     try:
-        rows = coen_cuadro.read(block)
-    except coen_cuadro.Unread as exc:
-        return {"danos": {}, "sin_leer": str(exc)}
-    unknown = any(coen_cuadro.NO_UNIT in row for row in rows.values())
-    clean = {name: {k: v for k, v in row.items() if k != coen_cuadro.NO_UNIT}
-             for name, row in rows.items()}
-    out = {"danos": {name: row for name, row in clean.items() if row}}
-    if unknown:
-        out["sin_unidad"] = True
-    return out
+        damages = coen_cuadro.read(section)
+    except coen_cuadro.Unread as e:
+        return {"sin_leer": str(e), "nota": E.UNREAD_NOTE}
+    if damages:
+        return {"danos": damages, "nota": _about(damages, text[:title.end()] + section)}
+    if not section.strip() or re.search(coen_cuadro.MOVED, text[title.start():], re.I):
+        return {"sin_leer": "la sección de daños no trae el cuadro", "nota": E.UNREAD_NOTE}
+    return {"danos": damages, "nota": E.MARKED_NOTE if coen_cuadro.marked(section) else ""}
 
 
-def coen_damages(block: str) -> dict[str, dict]:
-    """Cuadro COEN: cifras con rubro y unidad reconocidos, por fila."""
-    return _read_damage_table(block)["danos"]
+def _about(damages: dict[str, dict], told: str) -> str:
+    """Lo que hace falta saber de las cifras de un cuadro: si son de personas enfermas, o si hay otra sin su unidad (que se
+    quita de ``damages``: no es una columna del catálogo)."""
+    loose = [row.pop(coen_cuadro.NO_UNIT, None) for row in damages.values()]
+    ill = set(E.SAME_SICK) & set(damages.get("total", {})) and _ILLNESS.search(told)
+    return " ".join(note for note, true in ((E.ILLNESS_NOTE, ill), (E.NO_UNIT_NOTE, any(loose))) if true)
 
 
-def _coen_damage_report(text: str) -> dict:
-    if not re.search(coen_cuadro.SECTION, text, re.I):
-        return {"danos": {}, "sin_leer": "sin la sección de daños"}
-    block = _section(text, coen_cuadro.SECTION, coen_cuadro.END)
-    result = _read_damage_table(block)
-    if not result["danos"] and (not block.strip() or re.search(coen_cuadro.MOVED, text, re.I)):
-        result["sin_leer"] = "la sección de daños no trae el cuadro"
-    return result
+def _figures(damages: dict[str, dict], dist: str, alone: bool) -> Optional[dict]:
+    """Las cifras de un lugar del título en el cuadro de daños: su fila, o el total si el reporte es de un solo lugar.
+    Con una sola fila de distrito, el total es de ese distrito y trae también lo que el cuadro puso en la provincia."""
+    if alone and len(damages) <= 2:
+        return damages.get("total")
+    return damages.get(E.key(dist)) or (damages.get("total") if alone else None)
 
 
-def _coen_description(pdf: dict, fallback: str) -> str:
-    desc = pdf.get("descripcion") or fallback
-    note = ""
-    if pdf.get("sin_leer"):
-        note = " El cuadro de daños del COEN no se pudo leer; no se le atribuyen cifras."
-    elif pdf.get("sin_unidad"):
-        note = " El COEN registra otra cifra sin unidad; no se atribuye a un rubro."
-    return desc[:600 - len(note)] + note
+def _located(pdf: dict, territory) -> list[str]:
+    """Los lugares del cuadro de ubicación del reporte, que no siempre son el del título."""
+    return [code for code in (territory.resolve(*place) for place in pdf.get("ubicacion", [])) if code]
 
 
-def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Optional[Counter] = None) -> Iterator[dict]:
+def _all_places(codes: list[str], code: str, pdf: dict, territory) -> list[str]:
+    """Los lugares en que el código del SINPAD de un reporte puede valer: el suyo y, si es de un solo lugar, los de su cuadro
+    de ubicación. De varios distritos, el código es de uno: el cuadro los nombra a todos y le daría los daños de los demás. Y
+    si el título dice un distrito, una fila del cuadro que solo se reconoce hasta la provincia no lo cambia por otro."""
+    table = _located(pdf, territory) if len(codes) == 1 else []
+    return [code, *(c for c in table if len(c) >= len(code))]
+
+
+def _sure_date(day: str, kind: str, reported: str) -> bool:
+    """Si la fecha de ocurrencia de un reporte es creíble: su primer reporte salió ese día o en los diez siguientes."""
+    return kind == "evento" and 0 <= (date.fromisoformat(reported) - date.fromisoformat(day)).days <= 10
+
+
+def _title_places(t: dict, pdf: dict, territory) -> list[str]:
+    """Los lugares del título de un reporte; la provincia de cada distrito sale del cuadro de ubicación."""
+    provinces = {E.key(d): p for _, p, d in pdf.get("ubicacion", [])}
+    places = {"distrito": lambda n: (t["departamento"], provinces.get(E.key(n), t["provincia"]), n),
+              "provincia": lambda n: (t["departamento"], n, "")}.get(t["nivel"], lambda n: (n or t["departamento"],))
+    return list(dict.fromkeys(code for code in (territory.resolve(*places(n)) for n in t["lugares"]) if code))
+
+
+def _places(t: dict, pdf: dict, territory) -> list[str]:
+    """Los lugares de un reporte: los de su título, salvo que el cuadro de ubicación y la descripción coincidan en otro
+    distrito. El listado del portal trae títulos equivocados («DISTRITO DE CARAZ» en un incendio de Piscobamba), de otro
+    departamento («CHUQUIBAMBILLA – CUSCO») o con el nombre mal escrito («CAYALLUC»)."""
+    codes = _title_places(t, pdf, territory)
+    if t["nivel"] != "distrito" or len(t["lugares"]) > 1:
+        return codes
+    told = re.sub(r"[^a-z0-9]+", " ", E.key(pdf.get("descripcion") or ""))
+    said = [c for c in dict.fromkeys(_located(pdf, territory)) if len(c) == 6 and re.search(
+        rf"\bdistrito (?:y provincia )?(?:del? )?{re.sub('[^a-z0-9]+', ' ', E.key(territory.names(c)[2]))}\b", told)]
+    return codes if not said or set(codes) & set(said) else said
+
+
+def _unknown_district(level: str, code: str) -> bool:
+    """Si el título nombra un distrito que el nomenclátor no tiene: el lugar queda en su provincia o su departamento."""
+    return level == "distrito" and len(code) < 6
+
+
+def _from_report(rec: dict, pdf: dict) -> dict:
+    """Un registro del COEN con lo que solo dice el texto del reporte: lo que hace falta para unirlo a su emergencia, y si su
+    cuadro de daños no se entendió."""
+    rec.update(_sinpad=pdf.get("sinpad"), _decretos=pdf.get("decretos") or [], _relato=bool(pdf.get("descripcion")))
+    if "sin_leer" in pdf:
+        rec["ImpactoReportado"] = E.UNREAD
+    # De varios lugares, el que no tiene cifras en el cuadro no lleva la nota de las cifras de los demás.
+    rec["_nota"] = pdf.get("nota", "") if rec["ImpactoReportado"] != "no" or not pdf.get("danos") else ""
+    rec["Descripción"] = f"{rec['Descripción']} {rec['_nota']}".strip()
+    return rec
+
+
+def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Optional[Counter] = None,
+         unread: Optional[Counter] = None) -> Iterator[dict]:
     """Candidatos del listado de emergencias del COEN: uno por emergencia y distrito (o provincia) del título. Con
     el texto del PDF, la fecha es la de ocurrencia y van la descripción, el código SINPAD (``_sinpad``), las
     cifras del cuadro de daños y los decretos mencionados (``_decretos``); sin él, la fecha es la del primer
-    reporte."""
+    reporte. ``unread`` cuenta los reportes con texto y, por motivo, los que tienen un cuadro que no se entendió: su registro
+    queda, sin esas cifras y con ``ImpactoReportado`` = ``esquema.UNREAD``."""
     skipped = skipped if skipped is not None else Counter()
+    unread = unread if unread is not None else Counter()
     seen: set[str] = set()
     for e in doc.get("entradas", []):
         t = coen_title(e.get("titulo", ""))
@@ -287,43 +336,33 @@ def coen(doc: dict, territory, calendar, since: str = "2003-01-01", skipped: Opt
         day, fecha_tipo = (pdf["fecha"], "evento") if pdf.get("fecha") else (rep["fecha"], "informe")
         if day < since or day > rep["fecha"][:4] + "-12-31":
             day, fecha_tipo = rep["fecha"], "informe"  # fecha de ocurrencia ilegible o de otro año
-        provinces = {E.key(d): p for _, p, d in pdf.get("ubicacion", [])}
         sid_base = f"{rep['tipo'][:1] or 'r'}{rep['numero']}-{rep['fecha'][:4]}"
         if sid_base in seen:  # dos emergencias con el mismo número de primer reporte (erratas del portal)
             sid_base += "-" + hashlib.sha1(e["url"].encode()).hexdigest()[:6]
         seen.add(sid_base)
-        codes = []
-        for name in t["lugares"]:
-            if t["nivel"] == "distrito":
-                code = territory.resolve(t["departamento"], provinces.get(E.key(name), t["provincia"]), name)
-            elif t["nivel"] == "provincia":
-                code = territory.resolve(t["departamento"], name, "")
-            else:
-                code = territory.resolve(name if name else t["departamento"])
-            if code and code not in codes:
-                codes.append(code)
+        codes = _places(t, pdf, territory)
         if not codes:
             skipped["sin lugar"] += 1
             continue
         damages = pdf.get("danos") or {}
+        unread.update(filter(None, [pdf and "leidos", pdf.get("sin_leer")]))
         for code in codes:
             dep, prov, dist = territory.names(code)
-            imp = damages.get(E.key(dist)) if dist and len(codes) > 1 else damages.get(E.key(dist)) or (
-                damages.get("total") if len(codes) == 1 else None)
+            imp = _figures(damages, dist, alone=len(codes) == 1)
             sid = sid_base if len(codes) == 1 else f"{sid_base}-{code}"
             where = ", ".join(x for x in (dist, prov, dep) if x)
-            desc = _coen_description(pdf, f"Emergencia por {t['peligro'].lower()} en {where}, reportada por el COEN.")
+            desc = pdf.get("descripcion") or f"Emergencia por {t['peligro'].lower()} en {where}, reportada por el COEN."
             title = re.sub(r"\s+", " ", e.get("titulo", "")).strip()
             rec = make(territory, calendar, code=code, day=day, precision="dia", danger=dt, origin="coen", source_id=sid,
                        url=e["url"], license=COEN_LICENSE, cite=f"COEN (INDECI), {title}",
                        description=desc[:600], source_type=t["peligro"].title(), danger_method=method, impacts=imp,
                        icen=False)
             rec["FechaTipo"] = fecha_tipo
-            rec["_sinpad"] = pdf.get("sinpad")
-            rec["_decretos"] = pdf.get("decretos") or []
             rec["_pdf"] = e.get("pdf") or ""
-            rec["_relato"] = bool(pdf.get("descripcion"))
-            yield rec
+            rec["_lugares"] = _all_places(codes, code, pdf, territory)
+            rec["_fecha_firme"] = _sure_date(day, fecha_tipo, rep["fecha"])
+            rec["_sin_distrito"] = _unknown_district(t["nivel"], code)
+            yield _from_report(rec, pdf)
 
 
 # ---------------------------------------------------------------------------
