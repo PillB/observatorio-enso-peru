@@ -147,11 +147,24 @@ def test_what_a_package_brings_has_an_exact_version_too(path):
 
 
 def test_what_a_workflow_installs_has_a_version():
-    """Un paquete suelto en una línea de pip lleva su versión; los demás salen de python/requirements*.txt."""
-    sueltos = []
-    for p in FLUJOS:
-        for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8")):
-            # Fuera, «-r archivo» y lo que un comando saca de esos archivos («"$(grep …)"»).
-            words = [w for w in re.sub(r'-r\s+\S+|"\$\(.*?\)"', "", line).split() if not w.startswith("-")]
-            sueltos += [f"{p.name}: {w}" for w in words if not re.fullmatch(r"[A-Za-z][\w-]*(\[[\w,]+\])?==[\w.]+", w)]
-    assert sueltos == []
+    """Un paquete suelto en una línea de pip, con su versión o sin ella, trae otros: por eso la línea nombra un python/requirements*.txt
+    que tiene la de todos, y el paquete está ahí. Lo mismo una lista armada en la corrida («-r "$RUNNER_TEMP/…"»)."""
+    lines = [(p.name, line) for p in FLUJOS for line in re.findall(r"pip install ([^\n]+)", p.read_text(encoding="utf-8"))]
+    assert len(lines) > 20
+    assert [(name, bad) for name, line in lines if (bad := _sin_version(line))] == []
+
+
+def _sin_version(line: str) -> list[str]:
+    """Lo que una línea de ``pip install`` puede traer con la versión del día."""
+    files = re.findall(r"-[rc]\s+((?:python/)?requirements[\w-]*\.txt)", line)
+    pinned = {name for f in files for name in _pedidos(ROOT / "python" / Path(f).name)}
+    words = [w for w in re.sub(r"-[rc]\s+\S+", "", line).split() if not w.startswith("-")]
+    return [w for w in words if canonicalize_name(re.split(r"[=<>~!\[]", w)[0]) not in pinned] + ([] if files else ["sin archivo de versiones"])
+
+
+@pytest.mark.parametrize("line,bad", [
+    ("-q -r python/requirements.txt", []), ("-r python/requirements.txt -c python/requirements-dev.txt pytest", []),
+    ('-r "$RUNNER_TEMP/lint-req.txt" -c python/requirements-dev.txt', []), ("httpx==0.29.0", ["httpx==0.29.0", "sin archivo de versiones"]),
+    ("-r python/requirements.txt pytest==9.2.0", ["pytest==9.2.0"]), ('-r "$RUNNER_TEMP/lint-req.txt"', ["sin archivo de versiones"])])
+def test_the_rule_for_a_loose_package(line, bad):
+    assert _sin_version(line) == bad

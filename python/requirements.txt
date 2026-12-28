@@ -2,7 +2,7 @@
 #
 # Versiones exactas, también las de lo que cada una trae: la corrida que publica los avisos y el recolector del Perú
 # instalan lo mismo que probó la CI, y una versión publicada hoy no entra sola. Dependabot propone las nuevas una vez al
-# mes y sus pruebas corren en ese PR. `tests/test_supply_chain.py` falla si falta una.
+# mes y sus pruebas corren en ese PR. `tests/test_ci_gate.py` falla si falta una.
 httpx==0.29.0
 PyYAML==6.0.5
 pypdf==7.4.2

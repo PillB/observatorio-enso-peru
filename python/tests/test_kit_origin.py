@@ -21,20 +21,28 @@ REPO = Path(__file__).resolve().parents[2]
 COMMIT = "a" * 40
 
 
-def _compare(status: object = "ahead", commit: object = COMMIT, day: str = "2026-12-25", later: tuple = ()) -> dict:
+DATE = "2026-12-25T10:00:00Z"
+
+
+def _compare(status: object = "ahead", commit: object = COMMIT, date: str = DATE) -> dict:
     """Lo que contesta GitHub a ``/compare/<commit>...main``."""
-    return {"status": status, "base_commit": {"sha": commit, "commit": {"committer": {"date": f"{day}T10:00:00Z"}}},
-            "commits": [{"sha": c} for c in later]}
+    return {"status": status, "base_commit": {"sha": commit, "commit": {"committer": {"date": date}}}}
 
 
 AHEAD = _compare()
 
 
+def _manifest(commit: object = COMMIT, date: str = DATE, **other) -> dict:
+    """El ``kit.json`` que arma ``collector_kit.build``."""
+    return {"commit": commit, "version": f"{date[:10].replace('-', '.')}-{str(commit)[:7]}", "commit_date": date, **other}
+
+
 def _bytes(files: dict[str, bytes], commit: object = COMMIT) -> bytes:
     buf = io.BytesIO()
+    made = {"kit.json": json.dumps(_manifest(commit)).encode(), "registry/sources.json": b"{}"}
     with zipfile.ZipFile(buf, "w") as z:
-        for rel, data in {"kit.json": json.dumps({"commit": commit}).encode(), **files}.items():
-            z.writestr(ko.ROOT + rel, data)
+        for rel, data in {**made, **files}.items():
+            z.writestr(ko.ROOT + rel, IN_KIT[rel] if data == CODE.get(rel) else data)
     return buf.getvalue()
 
 
@@ -52,7 +60,9 @@ def _tree(files: dict[str, bytes]) -> dict:
     return {"truncated": False, "tree": [{"path": p, "type": "blob", "sha": ko.blob_sha(d)} for p, d in files.items()]}
 
 
+#: Los programas que no pueden faltar, como están en git y como van en el kit.
 CODE = {rel: f"# {rel}\n".encode() for rel in ko.REQUIRED}
+IN_KIT = {**CODE, "collector/instalar.ps1": ko.BOM + b"# collector/instalar.ps1\r\n", "python/requirements.txt": ko.BOM + b"# python/requirements.txt\n"}
 
 
 def test_the_kit_built_from_this_repository_passes(tmp_path):
@@ -62,7 +72,10 @@ def test_the_kit_built_from_this_repository_passes(tmp_path):
     got = _read(target.read_bytes())
     commit = ko.kit_commit(got)
     assert ko.problems(got, _compare(commit=commit), _tree(files)) == []
-    assert got.keys() >= ko.REQUIRED | ko.GENERATED
+    when = subprocess.run(["git", "log", "-1", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%cd"], cwd=REPO,
+                          env={**os.environ, "TZ": "UTC"}, capture_output=True, text=True, check=True).stdout.strip()
+    said = ko.manifest_of(got)
+    assert ko.misdated({**said, "version": said["version"].removesuffix("-modificado")}, when) == []
 
 
 def test_every_file_that_the_kit_ships_is_demanded_and_no_other():
@@ -76,12 +89,36 @@ def test_every_file_that_the_kit_ships_is_demanded_and_no_other():
     "INSTALAR-Mac.command", "otras-acciones/ACTUALIZAR-Mac.command", "LEEME.txt"])
 def test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update(lost):
     """Todo lo que trae es del repositorio, y aun así dejaría al recolector sin arrancar."""
-    here = {rel: b"x = 1\n" for rel in (lost, "python/enso/otro.py")}
+    here = {rel: (ko.BOM if rel.endswith(".txt") else b"") + b"x = 1\n" for rel in (lost, "python/enso/otro.py")}
     in_repo = {"LEEME.txt": "collector/LEEME.txt"} | {r: f"collector/lanzadores/{r}" for r in here if ".command" in r}
-    tree = _tree({**CODE, **{in_repo.get(r, r): d for r, d in here.items()}})
+    tree = _tree({**CODE, **{in_repo.get(r, r): b"x = 1\n" for r in here}})
     assert ko.problems(_zip({**CODE, **here}), AHEAD, tree) == []
     del here[lost]
     assert ko.problems(_zip({**CODE, **here}), AHEAD, tree) == [f"falta {lost}"]
+
+
+@pytest.mark.parametrize("rel", ["kit.json", "registry/sources.json"])
+def test_the_files_that_are_made_when_publishing_cannot_be_missing_either(rel):
+    files = {k: v for k, v in _zip(CODE).items() if k != rel}
+    if rel == "kit.json":
+        with pytest.raises(KeyError):  # el instalador lo cuenta como que no se pudo comprobar
+            ko.problems(files, AHEAD, _tree(CODE))
+    else:
+        assert ko.problems(files, AHEAD, _tree(CODE)) == [f"falta {rel}"]
+
+
+@pytest.mark.parametrize("rel,in_git,good", [
+    ("collector/instalar.sh", b"a\nb\n", b"a\nb\n"), ("python/tools/x.py", b"a\r\nb\n", b"a\nb\n"),
+    ("VERIFICAR-Mac.command", b"a\nb\n", b"a\nb\n"), ("INSTALAR-Windows.cmd", b"a\nb\n", b"a\r\nb\r\n"),
+    ("collector/instalar.ps1", b"a\nb\n", ko.BOM + b"a\r\nb\r\n"), ("LEEME.txt", b"a\nb\n", ko.BOM + b"a\nb\n"),
+    ("python/enso/data/x.csv", b"a\r\nb\n", b"a\r\nb\n")])
+def test_only_the_line_endings_of_each_system_are_accepted(rel, in_git, good):
+    """Un retorno de carro de más en ``instalar.sh`` corta la dirección del kit siguiente, o el programa no arranca."""
+    if rel != "python/tools/x.py":  # git no guarda así un .py: si lo guardara, el kit lo arregla y no coincide
+        assert ko.shipped_form(in_git, rel) == good and ko.same_content(good, rel, ko.blob_sha(in_git))
+    one_more = good.replace(b"a", b"a\r", 1) if rel.endswith((".cmd", ".ps1")) else good.replace(b"a\n", b"a\r\n", 1)
+    for other in {one_more, good.replace(b"\r\n", b"\n"), good.removeprefix(ko.BOM), ko.BOM * 2 + good} - {good}:
+        assert not ko.same_content(other, rel, ko.blob_sha(in_git))
 
 
 def test_blob_sha_is_the_one_of_git():
@@ -152,19 +189,29 @@ def test_a_name_cut_by_a_null_byte_stops_the_update():
 
 
 def test_an_older_kit_does_not_replace_a_newer_one():
-    installed = {"commit": "b" * 40, "version": "2026.12.25-bbbbbbb"}
-    assert ko.older(_compare(), installed) == [] and ko.older(_compare(day="2026-12-26"), installed) == [] and ko.older(_compare(), {}) == []
-    assert ko.older(_compare(day="2026-12-24"), installed)
-    assert ko.older(_compare(later=("c" * 40, "b" * 40)), installed)  # del mismo día, pero anterior
+    """También si salió el mismo día."""
+    installed = _manifest("b" * 40)
+    assert ko.older(DATE, installed) == [] and ko.older("2026-12-25T10:00:01Z", installed) == []
+    assert ko.older("2026-12-25T09:59:59Z", installed) and ko.older("2025-12-31T23:00:00Z", installed)
 
 
-def test_the_age_of_a_kit_is_the_one_github_gives_and_not_the_one_it_says():
-    """La versión la escribe quien arma el kit: uno de noviembre puede decir que es de 2099."""
+@pytest.mark.parametrize("installed", [{}, {"commit_date": "x"}, {"version": "2099.01.01-aaaaaaa"}])
+def test_an_installation_without_a_date_is_updated_and_says_so(installed, capsys):
+    assert ko.older(DATE, installed) == [] and "no dice de qué fecha es" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("lie", [{"version": "2099.01.01-aaaaaaa"}, {"version": "2026.12.25-bbbbbbb"}, {"version": "x"}, {"version": None},
+                                 {"commit_date": "2099-01-01T00:00:00Z"}, {"commit_date": "2026-12-25T10:00:01Z"}, {"commit_date": None}])
+def test_the_date_that_a_kit_says_is_the_one_github_gives(lie):
+    """Queda escrita en la instalación. Con una de 2099 en un kit que trae programas buenos, ACTUALIZAR rechazaría para siempre los
+    siguientes; con una sin sentido, aceptaría uno viejo."""
+    assert ko.misdated(_manifest(), DATE) == [] and ko.misdated({**_manifest(), **lie}, DATE)
+
+
+@pytest.mark.parametrize("compare", [{"status": "ahead", "base_commit": {"sha": COMMIT}}, _compare(date="ayer"), {}])
+def test_without_the_date_of_github_nothing_is_installed(compare):
     with pytest.raises(ValueError, match="fecha"):
-        ko.older({"status": "ahead", "base_commit": {"sha": COMMIT}}, {"version": "2026.12.25-bbbbbbb"})
-    forged = {**CODE, "kit.json": json.dumps({"commit": COMMIT, "version": "2099.01.01-aaaaaaa"}).encode()}
-    assert ko.problems(_zip(forged), _compare(day="2026-11-11"), _tree(CODE)) == []
-    assert ko.older(_compare(day="2026-11-11"), {"commit": "b" * 40, "version": "2026.12.24-bbbbbbb"})
+        ko.commit_date(compare)
 
 
 def test_it_writes_what_it_checked_and_nothing_when_it_refuses(tmp_path):
@@ -176,7 +223,7 @@ def test_it_writes_what_it_checked_and_nothing_when_it_refuses(tmp_path):
     (tmp_path / "tree.json").write_text(json.dumps(_tree(CODE)))
     assert ko.main(args) == 0
     written = {p.relative_to(tmp_path / "nuevo").as_posix(): p.read_bytes() for p in (tmp_path / "nuevo").rglob("*.*")}
-    assert written.pop("kit.json") and written == CODE
+    assert written.pop("kit.json") and written.pop("registry/sources.json") and written == IN_KIT
     assert ko.main(args) == 2  # una carpeta que ya existe no se mezcla
 
 
@@ -199,7 +246,7 @@ def test_the_commit_goes_into_an_address_only_if_it_is_one(commit):
 
 # --- ACTUALIZAR en Mac y Linux, con un curl de mentira ---------------------------------------------------
 
-NEWER = {"commit": "c" * 40, "version": "2026.12.26-ccccccc"}
+NEWER = _manifest("c" * 40, "2026-12-25T10:30:00Z")
 INSTALLER = b'#!/bin/bash\necho "$@" > "$ENSO_PRUEBA/instalado"\n'
 
 
@@ -248,8 +295,9 @@ def test_update_installs_a_kit_of_the_repository(tmp_path):
 @pytestmark_bash
 @pytest.mark.parametrize("case", [
     {"files": {"python/tools/peru_collector.py": b"# otro\n"}}, {"compare": _compare("diverged")}, {"down": ("tree",)}, {"down": ("compare",)},
-    {"installed": NEWER}, {"installed": NEWER, "files": {"kit.json": json.dumps({"commit": COMMIT, "version": "2099.01.01-aaaaaaa"}).encode()}},
-    {"installed": NEWER, "run_from": {"commit": "d" * 40, "version": "2026.12.01-ddddddd"}}])
+    {"installed": NEWER}, {"files": {"kit.json": json.dumps(_manifest(version="2099.01.01-aaaaaaa")).encode()}},
+    {"files": {"collector/instalar.sh": INSTALLER.replace(b"\n", b"\r\n")}},
+    {"installed": NEWER, "run_from": _manifest("d" * 40, "2026-12-01T10:00:00Z")}])
 def test_update_installs_nothing_that_it_could_not_check(tmp_path, case):
     """El sha256 descargado coincide en todos: no alcanza."""
     code, out, installed = _update(tmp_path, **case)
@@ -257,19 +305,37 @@ def test_update_installs_nothing_that_it_could_not_check(tmp_path, case):
     assert "no se instaló nada" in out and "sigue como estaba" in out
 
 
-@pytestmark_bash
-@pytest.mark.parametrize("curl,said", [("exit 22", "::warning::No se pudo bajar"), ('cp "$ENSO_PRUEBA/viejo.zip" "$3"', "nada que comparar")])
-def test_a_kit_that_could_not_be_downloaded_is_not_nothing_to_compare(tmp_path, curl, said):
-    """El paso del flujo que prueba el kit nuevo con la comprobación del publicado."""
-    if not shutil.which("unzip"):
-        pytest.skip("requiere unzip")
+def _published_step(tmp_path, published) -> subprocess.CompletedProcess:
+    """El paso del flujo que prueba el kit nuevo con la comprobación del publicado, con un curl y un gh de mentira."""
     steps = yaml.safe_load((REPO / ".github/workflows/recolector-kit.yml").read_text(encoding="utf-8"))["jobs"]["build"]["steps"]
     script = next(s["run"] for s in steps if s.get("name") == "Would the published kit accept this one?")
-    (tmp_path / "viejo.zip").write_bytes(_bytes({"python/tools/otro.py": b""}))
-    (tmp_path / "bin").mkdir()
-    (tmp_path / "bin/curl").write_text(f"#!/bin/bash\n{curl}\n")
-    (tmp_path / "bin/curl").chmod(0o755)
-    env = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "ENSO_PRUEBA": str(tmp_path), "GITHUB_REPOSITORY": "x/y"}
-    r = subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
-    assert r.returncode == 0 and said in r.stdout
-    assert ("::warning::" in r.stdout) == (curl == "exit 22")
+    web, commands = tmp_path / "web", tmp_path / "bin"
+    web.mkdir(), commands.mkdir(), (tmp_path / "python/tools").mkdir(parents=True)
+    shutil.copy(REPO / "python/tools/kit_origin.py", tmp_path / "python/tools")
+    (web / "kit.zip").write_bytes(_bytes(published or {}))
+    (web / "compare").write_text(json.dumps(AHEAD))
+    (web / "tree").write_text(json.dumps(_tree({**CODE, **RUNS})))
+    says = {"curl": f'cp "{web}/kit.zip" "$3"' if published else "exit 22", "python": f'exec "{sys.executable}" "$@"',
+            "gh": f'case "$2" in "repos/x/y/compare/{COMMIT}...main") cat "{web}/compare";; '
+                  f'"repos/x/y/git/trees/{COMMIT}?recursive=1") cat "{web}/tree";; *) exit 1;; esac'}
+    for name, what in says.items():
+        (commands / name).write_text(f"#!/bin/bash\n{what}\n")
+        (commands / name).chmod(0o755)
+    env = {**os.environ, "PATH": f"{commands}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "x/y"}
+    return subprocess.run(["bash", "-e", "-c", script], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=30)
+
+
+RUNS = {"python/tools/kit_origin.py": b"print('CORRE')\n"}
+
+
+@pytestmark_bash
+@pytest.mark.skipif(not shutil.which("unzip"), reason="requiere unzip")
+@pytest.mark.parametrize("published,code,said", [
+    (None, 0, "::warning::No se pudo bajar"), ({"python/tools/otro.py": b""}, 0, "nada que comparar"), ({**CODE, **RUNS}, 0, "CORRE"),
+    ({**CODE, **RUNS, "python/enso/de_mas.py": b""}, 1, "::error::El kit publicado no es"),
+    ({**CODE, "python/tools/kit_origin.py": b"print('OTRO')\n"}, 1, "::error::El kit publicado no es")])
+def test_the_published_kit_is_checked_before_its_program_runs(tmp_path, published, code, said):
+    """Quien cambiara el .zip publicado correría su programa en la CI. Y que no se pudiera bajar no es que no haya nada que comparar."""
+    r = _published_step(tmp_path, published)
+    assert r.returncode == code and said in r.stdout, r.stdout + r.stderr
+    assert "OTRO" not in r.stdout and ("::warning::" in r.stdout) == (published is None)

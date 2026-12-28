@@ -72,9 +72,16 @@ def test_a_public_name_that_points_to_the_local_network_gets_nothing(local_serve
     with httpx.Client() as plain:
         assert plain.get(url).text == "router" and len(opened) == 1  # sin la protección, llega
     seen.clear(), opened.clear()
-    with only_public(httpx.Client()) as client, pytest.raises(httpx.ConnectError, match="red local"):
+    with only_public(httpx.Client()) as client, pytest.raises(httpx.ConnectError):
         client.get(url)
     assert seen == opened == []
+
+
+def _fails(why: Exception):
+    def fail(*a, **kw):
+        raise why
+
+    return fail
 
 
 def _error(url: str) -> str:
@@ -91,6 +98,26 @@ def test_the_answer_does_not_say_which_ports_of_the_local_network_are_open(local
         closed = free.getsockname()[1]
         _resolve(monkeypatch, "127.0.0.1")
         assert _error(f"http://avisos.example.pe:{port}/") == _error(f"http://avisos.example.pe:{closed}/")
+
+
+def test_the_answer_does_not_say_which_names_the_local_network_knows(monkeypatch, capsys):
+    """El router contesta por su propio nombre de fábrica: si ese error fuera otro que el de un nombre que no existe, lo
+    publicado diría de qué marca es. La causa queda en el registro del equipo."""
+    from tools import peru_collector
+
+    monkeypatch.setattr(peru_collector.time, "sleep", lambda s: None)
+    got = []
+    for name in ("router-de-marca.example.pe", "no-existe.example.pe"):
+        if name.startswith("router"):
+            _resolve(monkeypatch, "192.168.1.1")
+        else:
+            monkeypatch.setattr(socket, "getaddrinfo", _fails(socket.gaierror("Name or service not known")))
+        with only_public(httpx.Client()) as client:
+            r = peru_collector.fetch(client, f"http://{name}/")
+        got.append((r["class"], r["error"]))
+    assert got[0] == got[1] and got[0][0] == "dns"
+    said = capsys.readouterr().err
+    assert "router-de-marca.example.pe es de una red local" in said and "Name or service not known" in said
 
 
 @pytest.fixture
@@ -134,9 +161,11 @@ def test_the_next_address_is_tried_when_the_first_does_not_answer(outside, monke
 
 @pytest.mark.parametrize("address,own,reached", [
     ("190.40.1.2", "190.40.1.2", False), ("190.40.1.3", "190.40.1.2", True),
-    ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:3::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True)])
+    ("2800:200:1:2::1", "2800:200:1:2::50", False), ("2800:200:1:3::1", "2800:200:1:2::50", False),
+    ("2800:200:1:100::1", "2800:200:1:2::50", True), ("2800:200:1:2::1", "", True)])
 def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside, monkeypatch, address, own, reached):
-    """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma red si comparten la primera mitad."""
+    """En IPv6 los equipos de la casa tienen direcciones de internet: son de la misma si comparten los primeros 56 bits, aunque
+    estén en otra de sus redes. Un vecino en una IPv4 de internet no se reconoce (T108)."""
     asked, known = outside
     known[address] = own
     _resolve(monkeypatch, address)
@@ -144,7 +173,7 @@ def test_a_public_address_of_this_computer_or_its_network_is_also_local(outside,
         with only_public(httpx.Client()) as client:
             assert client.get("http://avisos.example.pe/").status_code == 200
     else:
-        assert "red local" in _error("http://avisos.example.pe/")
+        assert _error("http://avisos.example.pe/") == red_publica._NO_ADDRESS
     assert asked == ([address] if reached else [])
 
 
@@ -156,11 +185,18 @@ def test_the_own_address_is_known_without_sending_anything():
 @pytest.mark.parametrize("why", [socket.gaierror("no existe"), UnicodeError("label too long")])
 def test_a_name_that_does_not_resolve_is_a_connection_error(monkeypatch, why):
     """Quien llama espera los errores de httpx: otro pararía la recolección entera."""
-    def fail(*a, **kw):
-        raise why
+    monkeypatch.setattr(socket, "getaddrinfo", _fails(why))
+    assert _error("http://avisos.example.pe/") == red_publica._NO_ADDRESS
 
-    monkeypatch.setattr(socket, "getaddrinfo", fail)
-    assert str(why) in _error("http://avisos.example.pe/")
+
+def test_a_client_that_cannot_be_protected_is_refused():
+    """Antes salía sin protección y sin decirlo."""
+    class Other(httpx.BaseTransport):
+        def handle_request(self, request):
+            return httpx.Response(200)
+
+    with httpx.Client(transport=Other()) as client, pytest.raises(RuntimeError, match="a qué red se conecta"):
+        only_public(client)
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "LOCALHOST.", "impresora.local", "[::1]", "192.168.1.1", "router", "router.",

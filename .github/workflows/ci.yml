@@ -54,7 +54,7 @@ jobs:
         run: |
           npm ci --prefix scripts/lint --ignore-scripts --no-audit --no-fund
           grep -E '^(pytest|radon)\b' python/requirements-dev.txt > "$RUNNER_TEMP/lint-req.txt"
-          pip install -r "$RUNNER_TEMP/lint-req.txt"
+          pip install -r "$RUNNER_TEMP/lint-req.txt" -c python/requirements-dev.txt
       - name: Cyclomatic complexity ceiling (ratchet)
         working-directory: python
         run: python -m tools.complexity --report 15 --base-ref HEAD^1

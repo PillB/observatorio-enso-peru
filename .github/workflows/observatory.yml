@@ -355,7 +355,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install httpx==0.29.0
+      - run: pip install -r python/requirements.txt
       - name: Make sure the Cloudflare Pages project exists
         id: cf
         if: env.DEPLOY_TARGET == 'cloudflare'
@@ -385,7 +385,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # Sin esto, la acción instala en cada corrida el último 4.x en el paso que tiene el token. Esta versión fija también
-          # las que ella trae. Dependabot no la sube: se cambia a mano, y se mira que la corrida de main publique.
+          # los paquetes que ella pide; los que piden esos, no todos (T24). Dependabot no la sube: se cambia a mano, y se mira que la
+          # corrida de main publique.
           wranglerVersion: '4.177.0'
           command: pages deploy public --project-name=${{ env.CF_PROJECT }} --branch=${{ steps.cf.outputs.branch }} --commit-message="publicación ${{ needs.build.outputs.publication_id }}" --commit-dirty=true
       - name: Verify the live site serves this publication
@@ -420,7 +421,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install httpx==0.29.0
+      - run: pip install -r python/requirements.txt
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: run-report

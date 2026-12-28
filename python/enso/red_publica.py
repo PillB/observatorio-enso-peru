@@ -3,15 +3,18 @@
 Las URL salen de listas (el registro) y de páginas ajenas (enlaces, redirecciones). Un nombre puede apuntar a un equipo de
 la red local, y uno que hoy apunta afuera puede cambiar entre una consulta y la siguiente. Por eso el nombre se consulta una
 sola vez, se miran sus direcciones y la conexión se abre con una de las que se miraron. A las de la red local no se les abre
-ni la conexión: el error que se publica no dice qué hay en ellas.
+ni la conexión, y el error que se publica es el mismo que el de un nombre que no existe: cuál fue queda en el registro local.
 
-Con un proxy el nombre lo resuelve el proxy: ahí solo se puede mirar lo que dice la URL (``_check_name``).
+Lo que no puede reconocer (T108): la dirección de internet del router de la casa, que el equipo no conoce; en una red con
+IPv4 de internet, los equipos vecinos; y, con un proxy, a dónde lleva un nombre, porque lo resuelve el proxy y aquí solo se ve
+lo que dice la URL (``_check_name``).
 """
 
 from __future__ import annotations
 
 import ipaddress
 import socket
+import sys
 
 import httpcore
 import httpx
@@ -20,6 +23,10 @@ import httpx
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 #: Todas las direcciones IPv6 de internet que se reparten.
 _IPV6 = ipaddress.ip_network("2000::/3")
+#: Lo más que un proveedor suele dar a una casa (RIPE-690): cada red de adentro es un /64 de ese bloque.
+_HOME_PREFIX = 56
+#: ``reach.classify`` lo cuenta como «dns».
+_NO_ADDRESS = "el nombre no tiene una dirección de internet (getaddrinfo)"
 _LOCAL_NAMES = (".localhost", ".local", ".localdomain", ".internal", ".lan", ".home.arpa")
 
 
@@ -45,15 +52,22 @@ def _own_address(address: str) -> str:
 
 
 def _is_near(address: str) -> bool:
-    """Una dirección de internet que es de este equipo o, en IPv6, de su misma red (/64)."""
+    """Una dirección de internet que es de este equipo o, en IPv6, de su misma casa."""
     own = _own_address(address).split("%", 1)[0]
     if not own or ":" not in own:
         return own == address
-    return ipaddress.ip_address(address) in ipaddress.ip_network(f"{own}/64", strict=False)
+    return ipaddress.ip_address(address) in ipaddress.ip_network(f"{own}/{_HOME_PREFIX}", strict=False)
 
 
 def _refuse(where: str) -> str:
     return f"{where} es de una red local: no se pide"
+
+
+def _no_address(host: str, why: object) -> httpcore.ConnectError:
+    """El mismo error para un nombre que no existe y para uno de la red local: distinguirlos diría, por ejemplo, de qué marca es
+    el router. La causa se escribe solo en el registro del equipo."""
+    print(f"{host}: {why}", file=sys.stderr)
+    return httpcore.ConnectError(_NO_ADDRESS)
 
 
 def _addresses(host: str, port: int) -> list[str]:
@@ -61,11 +75,11 @@ def _addresses(host: str, port: int) -> list[str]:
     try:
         found = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except (OSError, UnicodeError) as exc:
-        raise httpcore.ConnectError(str(exc)) from exc
+        raise _no_address(host, exc) from None
     every = dict.fromkeys(str(f[4][0]) for f in found)
     outside = [a for a in every if is_public(a) and not _is_near(a)]
     if not outside:
-        raise httpcore.ConnectError(_refuse(host))
+        raise _no_address(host, _refuse(host))
     return outside
 
 
@@ -114,9 +128,10 @@ def only_public(client: httpx.Client) -> httpx.Client:
     """El mismo cliente, que ya no llega a la red local. Un proxy configurado en el equipo se sigue usando."""
     client.event_hooks["request"].append(_check_name)
     transport = client._transport
-    if isinstance(transport, httpx.HTTPTransport):  # el de una prueba (MockTransport) no abre conexiones
-        pool = transport._pool
-        if not isinstance(pool._network_backend, httpcore.NetworkBackend):
-            raise RuntimeError("httpx cambió por dentro: no se puede comprobar a qué red se conecta")
-        pool._network_backend = _PublicOnly(pool._network_backend)
+    if isinstance(transport, httpx.MockTransport):  # el de una prueba, que no abre conexiones
+        return client
+    pool = getattr(transport, "_pool", None)
+    if not isinstance(getattr(pool, "_network_backend", None), httpcore.NetworkBackend):
+        raise RuntimeError("no se puede comprobar a qué red se conecta este cliente (¿httpx cambió por dentro?)")
+    pool._network_backend = _PublicOnly(pool._network_backend)
     return client

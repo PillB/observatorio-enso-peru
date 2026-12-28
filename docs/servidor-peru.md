@@ -438,13 +438,15 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   del kit, comprueba su sha256, que cada programa sea el de un commit de la
   rama principal y que no falte ninguno (`kit_origin.py` de la instalación
   que ya está), y la instala conservando el token. `kit.json` y
-  `registry/sources.json` se arman al publicar: son datos y no se comparan.
+  `registry/sources.json` se arman al publicar: son datos y no se comparan,
+  salvo la versión y la fecha, que son las que GitHub da de ese commit.
   Si GitHub no responde, algo no coincide o el kit es más viejo que el
   instalado, no instala nada y el recolector sigue como estaba. También
   se puede descargar el .zip nuevo y ejecutar `INSTALAR`, que no hace esa
   comprobación. Es el camino de vuelta a una versión anterior, y el que
-  queda en dos casos: si una versión publicada retira `kit_origin.py` (la
-  instalada la exige y rechaza la nueva) y si una instalación se cortó a la
+  queda en tres casos: si una versión publicada retira `kit_origin.py` (la
+  instalada la exige y rechaza la nueva), si trae otro archivo armado al
+  publicar (la instalada no lo conoce) y si una instalación se cortó a la
   mitad y `ACTUALIZAR` dice que falta ese archivo. Cada kit anota
   en `index.json` y en el latido lo que sabe recolectar (`contract`, un
   número); cuando el sitio pasa a necesitar algo que solo baja un kit

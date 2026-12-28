@@ -5,16 +5,16 @@ la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escrib
 
 ## 2026-12-28 · El recolector no toca la red de la casa, y ACTUALIZAR comprueba de dónde sale el kit
 
-Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre el kit del recolector del Perú. Puertas:
+Encargo del propietario: revisar a dónde pide y cómo se actualiza el recolector del Perú. Puertas:
 G0, G1, G2, G3a, G3b, G6, G7, G8 y G9.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | El kit corre en la computadora de una persona y pide lo que dicen el registro y los enlaces de páginas ajenas. Se revisó a dónde puede pedir y cómo se actualiza | Lectura de `peru_collector.py` e `instalar.sh` |
 | R1 | Metas: ningún pedido ni conexión llega a la red local; no se instala un kit que no sea el de un commit de `main`, al que le falte un programa o más viejo que el instalado | Escritas antes; con un cliente sin la protección, el servidor local recibe el pedido |
-| R2 | No aplica: no cambia ningún dato | Sin prueba |
+| R2 | No cambia ningún dato. Las reglas de direcciones salen de [IANA](https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml) (las que se reparten son 2000::/3) y de [RIPE-690](https://www.ripe.net/publications/docs/ripe-690/) (a una casa se le da hasta un /56, y cada red de adentro es un /64); el riesgo, de [NCC Group](https://www.nccgroup.com/research/state-of-dns-rebinding-in-2023/) | Leídas el 28 de diciembre |
 | R3 | Tres decisiones con sus alternativas, abajo | Las de cada una |
-| R4 | Doce dudas, abajo. Dos revisiones independientes de la primera versión hallaron catorce; las que cambiaban un resultado tienen prueba | Las de cada fila |
+| R4 | Quince dudas, abajo. Dos rondas de revisiones independientes hallaron catorce faltas y después otras doce; las que cambiaban un resultado tienen prueba | Las de cada fila |
 | R5 | `enso/red_publica.py`, `tools/kit_origin.py`, `instalar.sh` e `instalar.ps1` | Las mismas |
 | R6 | El kit armado con este repositorio pasa; uno con un archivo cambiado, de más o de menos, otra versión, otra fecha o sin respuesta de GitHub no se instala | `test_kit_origin.py`, que corre `instalar.sh --actualizar` |
 | R7 | Una instalación anterior no tiene la comprobación: la estrena después de su próximo ACTUALIZAR | Sin prueba: es del orden de los pasos |
@@ -29,26 +29,34 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
   no mandaba el pedido, pero llegaba a abrirla, y el error publicado distinguía un puerto abierto de uno cerrado. Una lista de servidores
   permitidos cambiaría con el registro, sin reinstalar.
 - Comparar cada archivo con git, contra firmar el kit (habría que guardar una clave) o la atestación de GitHub (pide instalar `gh` en ese equipo).
-- La edad del kit la da GitHub (fecha de su commit y los que vinieron después), contra creerle la versión que trae escrita.
+- La edad del kit la da GitHub (la fecha de su commit), contra creerle la que trae escrita. La que trae tiene que ser la misma, porque queda
+  en la instalación y con ella se mira el kit siguiente. La primera versión miraba también los commits posteriores, pero GitHub da solo 250.
 
 1. ¿Y si el equipo sale por un proxy de su institución? Se sigue usando; el nombre lo resuelve el proxy, y la URL se mira antes. Fixed:
    `test_a_local_address_in_the_url_is_refused_also_through_a_proxy`. Lo que ahí no se ve es la T108.
 2. ¿Y si una red usa IPv6 con traducción? Fixed: vale la IPv4 que lleva dentro (`test_what_counts_as_the_internet`).
 3. ¿Y si el nombre contesta otra dirección al conectar? Fixed: no se consulta otra vez (`test_the_connection_goes_to_the_address_that_was_checked`).
 4. ¿Y si el equipo de la casa tiene una dirección de internet, como en IPv6? Fixed:
-   `test_a_public_address_of_this_computer_or_its_network_is_also_local`.
+   `test_a_public_address_of_this_computer_or_its_network_is_also_local`. La del router y la de un vecino en una IPv4 de internet no se
+   reconocen. Trade-off T108.
 5. ¿Y si la primera dirección de una fuente no contesta? Fixed: se prueba la siguiente (`test_the_next_address_is_tried_when_the_first_does_not_answer`).
 6. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio, y su versión es exacta (T24).
 7. ¿Y si el kit publicado no pasa su propia comprobación? Fixed: se corre también antes de publicarlo.
 8. ¿Y si al kit le falta un programa? Todo lo demás es del repositorio y el recolector no arrancaría. Fixed:
    `test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update`, y la lista se compara con la que arma el kit.
-9. ¿Y si ofrecen un kit viejo, que también es del repositorio, con otra fecha escrita? Fixed:
-   `test_the_age_of_a_kit_is_the_one_github_gives_and_not_the_one_it_says`.
+9. ¿Y si ofrecen un kit viejo, que también es del repositorio, o uno bueno con la fecha de 2099, que dejaría a ese equipo sin
+   actualizaciones? Fixed: `test_an_older_kit_does_not_replace_a_newer_one` y `test_the_date_that_a_kit_says_is_the_one_github_gives`.
 10. ¿Y si ACTUALIZAR se corre desde otra carpeta? Fixed: se compara con la instalación, no con la carpeta del programa
     (`test_update_installs_nothing_that_it_could_not_check`).
 11. ¿Y si la comprobación cambia y los equipos ya instalados rechazan el kit nuevo? Fixed: el flujo prueba el kit nuevo con el programa del
     publicado y avisa; si no lo pudo bajar, también lo dice (`test_a_kit_that_could_not_be_downloaded_is_not_nothing_to_compare`).
 12. ¿Y quien puede escribir en `main`? Trade-off T107.
+13. ¿Y si un programa del kit es el de git con otros finales de línea? No arranca, o corta la dirección del kit siguiente. Fixed:
+    `test_only_the_line_endings_of_each_system_are_accepted`.
+14. ¿Y si el error publicado dice que un nombre existe en la red de la casa? Diría, por ejemplo, de qué marca es el router. Fixed:
+    `test_the_answer_does_not_say_which_names_the_local_network_knows`.
+15. ¿Y si alguien cambia el .zip publicado, cuyo programa corre en la CI? Fixed: antes se comprueba con el de este commit
+    (`test_the_published_kit_is_checked_before_its_program_runs`).
 
 ## 2026-12-28 · Corridas: versiones exactas de lo que se instala, y cómo avisar de una falla de seguridad
 
@@ -56,12 +64,12 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
 |---|---|---|
 | R0 | El PR #282 fijó las acciones, pero no lo que ellas y `pip` instalan. En la publicación del 28 de diciembre (corrida 52207076531) el registro dice `npm i wrangler@4`: el último del día, en el paso que tiene el token de Cloudflare. `requirements.txt` aceptaba cualquier httpx por debajo del 1 | `test_the_tool_that_publishes_the_site_has_a_version` y `test_every_python_package_has_an_exact_version`, que fallan con los archivos anteriores |
 | R1 | Que lo que corre al publicar sea lo que probó el PR. Sin cambiar qué se publica ni cómo | Las mismas |
-| R2 | El registro de las dos últimas publicaciones: Wrangler 4.177.0. Sus dependencias van con versión exacta en el paquete publicado en npm | Sin prueba: lectura del registro |
+| R2 | El registro de las dos últimas publicaciones: Wrangler 4.177.0. Los paquetes que pide van con versión exacta en npm; los que piden esos, no todos (`sharp` y `youch` aceptan rangos) | Sin prueba: lectura del registro |
 | R3 | 1: instalar Wrangler con un `package-lock.json` propio, que fija también el contenido, y cambiar la orden de despliegue; ninguna prueba despliega, y un error ahí deja el sitio sin publicar. 2: `pip` con `--require-hashes`; el recolector instala en tres sistemas, y cada subida reescribe todos los hashes. Elegida, 3: la versión exacta, en el mismo paso de siempre (T24) | Sin prueba: decisión |
 | R4 | Cinco objeciones, abajo | Las pruebas que nombran |
 | R5 | `requirements*.txt`, una línea en `observatory.yml`, `browser-checks.sh`, `SECURITY.md` | `test_ci_gate.py` |
 | R6 | Los cuatro archivos se resolvieron para Linux, macOS y Windows, con Python 3.12 y 3.14, y `requirements.txt` también con 3.11: nada queda sin fijar. En Mac y Windows, `requirements-tablero.txt` no: solo lo usan las corridas | Sin prueba: informe |
-| R7 | `requirements-dengue.txt` no nombraba `et_xmlfile`, que trae openpyxl, y la prueba no lo ve si openpyxl no está instalado; sí en la corrida que lo instala | `test_what_a_package_brings_has_an_exact_version_too` |
+| R7 | `requirements-dengue.txt` no nombraba `et_xmlfile`, que trae openpyxl, y la prueba no lo ve si openpyxl no está instalado; sí en la corrida que lo instala. Lo mismo con los cinco que trae scikit-learn. Y ocho líneas de los flujos instalaban un paquete suelto con su versión, pero lo que él trae sin ella: tres, en trabajos con el token o la clave del correo | `test_what_a_package_brings_has_an_exact_version_too` y `test_what_a_workflow_installs_has_a_version` |
 | R8 | La primera publicación después de fusionar se mira a mano | Sin prueba: informe |
 
 ### Decision red team
@@ -69,7 +77,7 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
 1. Una versión fija con una falla conocida se queda. Trade-off T24; las alertas de Dependabot las enciende quien administra.
 2. Un paquete nuevo entra sin versión, o lo trae otro. Fixed: `test_what_a_package_brings_has_an_exact_version_too`.
 3. La imagen del navegador trae otra versión de Playwright que la fijada, y `pip` rechaza las dos juntas. Fixed: `browser-checks.sh` instala la de la imagen después, en otra orden.
-4. El recolector del Perú no puede instalar una versión en su sistema. Fixed: resueltas para macOS y Windows; si aun así falla, su instalación anterior sigue.
+4. El recolector del Perú no puede instalar una versión en su sistema. Fixed: resueltas para macOS y Windows. Gap: si aun así falla, los programas nuevos ya están copiados y los paquetes no; el instalador lo dice y hay que repetirlo.
 5. Alguien describe una falla en un issue público. Fixed: `SECURITY.md` pide avisar en privado y da la vía si el botón no está. Gap: el botón lo enciende quien administra.
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
