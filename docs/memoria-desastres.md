@@ -249,8 +249,9 @@ el código, el lugar y la fecha llevan a la misma fila en 5 365 (94,5 %), a otra
 a ninguna en 67. En algunos de los que van a otra fila, el equivocado es el código o el año del reporte. Los que no traen código
 pueden ser más difíciles que estos, y su error no se conoce. Cada construcción lo vuelve a medir (`enlace` de `fuentes.json`).
 Esta medida no ve otro error: una emergencia que no tiene fila y cuyo reporte queda en la de una vecina. De los 113 reportes con
-un código que no está en el catálogo, 84 quedaron en una fila por su lugar y su fecha; en 17 el código es casi el de esa fila (una
-cifra cambiada, o las mismas en otro orden), y en los demás no se sabe si es la misma emergencia.
+un código que no está en el catálogo, 84 quedaron en una fila: 46 por su lugar y su fecha, y 38 en la ficha del SINPAD más cercana
+a 30 días, una regla que esta medida no cubre. En 17 el código es casi el de esa fila (una cifra cambiada, o las mismas en otro
+orden), y en los demás no se sabe si es la misma emergencia.
 
 **Los heridos de las heladas.** El INDECI llama «lesionados (heridos)» a quienes sufren una afectación de la salud física,
 mental o emocional ([manual de la EDAN](https://faolex.fao.org/docs/pdf/per182784anx.pdf), 3.3), y ahí cuenta a las personas con
@@ -927,10 +928,11 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   las 17 filas que suman lo que cuenta un segundo reporte, en 11 los dos reportes dan días distintos, con 3 días de diferencia
   como máximo, y en 15 nombran localidades distintas. Las cifras son del distrito correcto, pero lo que los dos cuentan (dos
   incendios de 15 y 35 hectáreas en Cangallo) entra una sola vez, así que los totales pueden quedar cortos. En otras 93 filas el
-  segundo reporte da otras cifras y no se suma: si todos fueran de otra emergencia, faltarían 1 565 hectáreas, 801 de ellas en las
-  56 filas cuyos reportes dan días distintos. Tampoco están en ningún total las cifras de 13 segundos reportes con el código de
-  una emergencia que no está en el catálogo (61 damnificados, 14 afectados, 2 heridos, 13 viviendas, 88,7 hectáreas, 0,14 km de
-  vías y 2 colegios): la descripción de la fila las dice.
+  segundo reporte da otras cifras y no se suma: son 1 565 hectáreas, 801 de ellas en las 56 filas cuyos reportes dan días
+  distintos. En 22 de las 93 los dos traen el código de la fila, así que son la misma emergencia (422 hectáreas). Si el segundo da
+  la misma cifra que el primero, la fila no lo dice y aquí no está contado. Tampoco están en ningún total las cifras de 13
+  segundos reportes con el código de una emergencia que no está en el catálogo (61 damnificados, 14 afectados, 2 heridos, 13
+  viviendas, 88,7 hectáreas, 0,14 km de vías y 2 colegios): la descripción de la fila las dice.
 - **Reportes del COEN sin su PDF.** Solo se conoce el título del listado. Si nombra otro distrito, la fila queda en ese: entre los
   reportes de 2025 y 2026, que sí tienen el PDF, le pasa a 39 de 7 511.
 - **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las

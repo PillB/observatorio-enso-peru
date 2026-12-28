@@ -100,7 +100,7 @@ porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
 - Entre dos reportes ganaba el de fecha anterior, aunque el otro trajera el código de la fila: Chumpi tenía 4 hectáreas y su reporte
   dice 200. Ahora va primero el del código. Cambian las cifras de 19 filas.
 - La ficha del sitio cortaba la descripción antes de la corrección del observatorio y de lo que cuenta otro reporte. Ahora los muestra
-  siempre, también en 442 fichas con una corrección que ya salía cortada.
+  aparte, también en 442 fichas con una corrección que ya salía cortada.
 - Tres reglas nuevas no tenían prueba en su borde, y la tabla de alias dejaba en la provincia distritos con una sola lectura posible
   (Baños del Inca, Ascención, Kichki).
 - La objeción más fuerte de dos sesiones: el error de la unión no estaba medido. Ahora se mide en cada construcción, escondiendo el
@@ -108,19 +108,24 @@ porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
 
 **Lo que halló la quinta revisión** (las mismas cuatro partes, solo sobre lo anterior; todas aprueban) y se corrigió:
 
-- La ficha cortaba cada nota a los 260 caracteres. En Carapo (1997) quedaba «sería el desastre climático más mortal del Perú» sin que
-  ninguna otra fuente lo cuenta, y en Celendín no se leía que los 350 metros están sin confirmar. Ahora se corta a los 420, y también
-  van aparte las notas de un reporte que no se pudo leer o que no dice cuánto.
+- La ficha cortaba cada nota a los 260 caracteres. En Carapo (1997) quedaba «sería el desastre climático más mortal del Perú» y se
+  perdía que ninguna otra fuente lo cuenta; en Celendín no se leía que los 350 metros están sin confirmar. Ahora se corta a los
+  420 (43 de 631 notas siguen cortadas, casi todas solo en la cita de la población), y también van aparte las notas de un reporte
+  que no se pudo leer o que no dice cuánto.
 - Un reporte con el código de un incendio que ya terminó iba primero y podía quitarle el lugar al de su propia fecha. Va en el segundo
   turno. No pasa en ninguna fila publicada.
 - Entre dos reportes con el código de la fila no estaba escrito cuál vale (T166), ni que la medida de la unión no ve las emergencias
   que no tienen fila, ni cuántas hectáreas faltarían en los totales (T163).
 - El corte de la ficha y 13 alias no tenían prueba.
 
+Una sexta, corta, confirmó esos arreglos y pidió tres precisiones en T163, T166 y la página de la metodología.
+
 **Queda pendiente:**
 
 - En la próxima construcción: que la revisión de Carapo empiece por «sus cifras no se suman», y que las notas digan «km de vías 350 →
   0,35» y no «KmVias 350 → 0.35».
+- Que el reporte con el código de un incendio anterior espere también a los demás del COEN. Si llega antes que otro de sus mismos
+  días y sin código, le da sus cifras al incendio viejo. Ya pasaba antes, y no pasa en ninguna fila publicada.
 - Que una persona mire dos reportes cuyo código es de una ficha de otra fecha, y que tienen otra ficha en la suya: p0717-2025
   (Congalla, 0,22 km de vías) y c3728-2026 (Pallasca, 0,04 km).
 - Cuatro cifras de menos de un metro o de 70 metros cuadrados se redondean a cero sin que la fila lo diga (c11010-2025, c12421-2025,
