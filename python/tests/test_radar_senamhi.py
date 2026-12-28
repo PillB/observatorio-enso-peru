@@ -1248,12 +1248,14 @@ def test_si_la_tarea_anterior_todavia_no_termino_se_insiste_y_si_no_carga_se_dic
     monkeypatch.setattr(equipo.Path, "home", lambda: tmp_path)
     monkeypatch.setattr(equipo, "_launchctl", launchctl)
     monkeypatch.setattr(equipo.time, "sleep", esperas.append)
+    tarea = equipo.plist("x.prueba", ["programa"], 300, tmp_path / "datos", {})
     if carga:
-        equipo.programa_tarea("x.prueba", b"")
+        equipo.programa_tarea("x.prueba", tarea)
     else:
         with pytest.raises(RuntimeError, match="no cargó la tarea: Bootstrap failed: 5"):
-            equipo.programa_tarea("x.prueba", b"")
+            equipo.programa_tarea("x.prueba", tarea)
     assert esperas == [1, 2, 4, 8] and veces[0] == "bootout"
+    assert Path(plistlib.loads(tarea)["StandardErrorPath"]).parent.is_dir(), "sin esa carpeta macOS no llega a empezar el programa"
 
 
 PROPIAS = {parte[:-3].replace("/", ".") for parte in rs.PARTES}
@@ -1281,3 +1283,39 @@ def test_el_registro_guarda_90_dias(tmp_path):
     for dias in (91, 90, 0):
         equipo.anota(tmp_path, AHORA - timedelta(days=dias))
     assert [f.stem for f in sorted((tmp_path / "registro").iterdir())] == ["2026-09-26", "2026-12-25"]
+
+
+def test_estado_dice_si_ya_se_recupero_todo_lo_viejo(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi(guarda=1)
+    s.pasan(tmp_path, 0.2)
+    assert "todavía se está recuperando" in dice(tmp_path, s)
+    s.pasan(tmp_path, 3)
+    assert "el SENAMHI todavía tiene" in dice(tmp_path, s) and "salvo" not in dice(tmp_path, s)
+
+
+def test_estado_no_da_por_recuperado_un_radar_que_nunca_ofrecio_nada(tmp_path):
+    s = Senamhi(guarda=1)
+    s.horas = lambda radar: []
+    s.pasan(tmp_path, 0.2)
+    assert "todavía se está recuperando" in dice(tmp_path, s)
+    del s.horas
+    todas = s.horas
+    s.horas = lambda radar: [] if radar == "LIM" else todas(radar)
+    s.pasan(tmp_path, 6)
+    assert "todavía tiene, salvo de Lima, que no ofreció ninguna imagen" in dice(tmp_path, s)
+
+
+@pytest.mark.parametrize("bajado, vivo, espera", [(300, False, True), (150, False, False), (300, True, False)])
+def test_estado_dice_si_conviene_esperar_para_prender_el_pronostico(bajado, vivo, espera):
+    """Lo recién recuperado cuenta para el tope: prendido enseguida, a las 10 horas quedaría con una imagen por media hora."""
+    dicho = rs._de_lo_viejo({"completo": True, "moldes": dict.fromkeys(rs.RADARES, "x"), "vivo": vivo}, bajado * 1_000_000)
+    assert ("conviene esperar un día" in dicho) == espera
+
+
+def test_con_la_hora_atrasada_estado_no_dice_que_todo_va_bien(tmp_path):
+    s = Senamhi(guarda=1)
+    s.pasan(tmp_path, 1)
+    assert rs.informe(tmp_path, s.ahora)[1] is True
+    lineas, bien = rs.informe(tmp_path, s.ahora - timedelta(days=1))
+    assert not bien and sum(x.startswith("FALTA") for x in lineas) == 3
