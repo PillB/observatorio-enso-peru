@@ -1644,7 +1644,8 @@ def _calm_head(segs: list[dict]) -> str:
 def _with_unread(head: str, segs: list[dict], evs: list[dict]) -> str:
     """El asunto con el aviso de nivel desconocido y con el naranja o rojo que no está en ningún departamento."""
     said = [x for x in (_level_unknown(segs, evs), _unplaced_words(unplaced(evs))) if x]
-    return join_es(said if said and head == CALM else [head, *said])
+    # «…, que todavía no empieza, y un aviso rojo…»: la coma cierra la frase del primero.
+    return re.sub(r"(empiezan?) y ", r"\1, y ", join_es(said if said and head == CALM else [head, *said]))
 
 
 def _unplaced_words(lost: list[dict]) -> str:

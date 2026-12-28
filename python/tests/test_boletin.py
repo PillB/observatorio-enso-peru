@@ -685,6 +685,7 @@ def test_the_site_and_the_bulletin_agree_on_what_has_no_level():
 @pytest.mark.parametrize("rows,said", [
     ([_unread(), _unread(543, "20")], "avisos de nivel desconocido en Tumbes y Piura"),
     ([_unread(valid=SOON)], "un aviso de nivel desconocido en Tumbes, que todavía no empieza"),
+    ([_unread(valid=SOON), _no_place(3)], "un aviso de nivel desconocido en Tumbes, que todavía no empieza, y un aviso rojo sin departamento legible"),
     ([_unread(valid=SOON), _unread(543, "20", valid=SOON)], "avisos de nivel desconocido en Tumbes y Piura, que todavía no empiezan"),
     ([_unread(valid=SOON), _unread(543, "20")], "avisos de nivel desconocido en Piura y Tumbes"),  # primero el que ya rige
     # Con un naranja en otro lugar, «0 en rojo» tampoco se sabe.
