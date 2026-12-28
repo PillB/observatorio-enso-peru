@@ -552,36 +552,60 @@ ENSO_RE = _rx(r"fen[oó]meno (?:del?|de el|de la) ni[nñ][oa]|ni[nñ]o costero|n
               r"oscilaci[oó]n del sur|anomal[ií]as? de (?:la )?temperatura (?:superficial )?del mar|"
               r"calentamiento (?:anómalo )?del mar|temperatura superficial del mar|niño 1\+2|niño 3\.4")
 
+#: Piezas de los patrones de abajo. Un titular dice «lluvia torrencial» o «lluvias torrenciales», y «se activó la quebrada» o
+#: «activación de quebradas»: cada pieza trae las formas de una palabra, para que ninguna se quede fuera por la grafía.
+_FUERTE = r"(?:intensas?|fuertes?|torrencial(?:es)?|extremas?)"
+_MATERIAL = r"(?:lodo|barro|piedras?|rocas?|tierras?|nieve|hielo|escombros|detritos)"
+_ACTIVA = r"(?:re)?activ(?:[aoó]|as|an|aron|ar(?:se|[aá]n?|[ií]an?)?|ad[oa]s?)"
+_CUANTAS = r"(?:(?:de|las?|una?|unas|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|\d+|varias|algunas|otras|nuevas?) ){0,3}"
+#: «Alud de lodo» o «alud de San Gabán», pero no «un alud de críticas»: tras «de», o un material o un nombre propio.
+_ALUD = rf"alud(?:es)?(?! de (?!{_MATERIAL}\b)(?-i:[a-záéíóúñ]))"
+#: Lugares que se llaman como el peligro: el barrio Huayco de Tarapoto, El Huayco. No son un huaico.
+_HUAICO_LUGAR_RE = re.compile(
+    r"\b(?:barrio|sector|anexo|caser[ií]o|centro poblado|asentamiento humano|a\.? ?h\.?|aa\.? ?hh\.?|urbanizaci[oó]n|urb\.|"
+    r"comunidad|santuario|mercado|parque|plaza|puente|calle|avenida|av\.|jir[oó]n|jr\.)(?: de| del)?(?: el)? hua[iy]cos?\b|"
+    r"(?-i:(?<=[a-záéíóúñ,] )El Hua[iy]co\b)", re.I)
+
 #: Peligros concretos (cuentan aunque estén solo en el resumen).
 HAZARDS: dict[str, tuple[str, re.Pattern]] = {
-    "lluvias": ("Lluvias", _rx(r"lluvias? (?:intensas?|fuertes?|torrenciales?|extremas?)|(?:intensas?|fuertes?|torrenciales?) lluvias?|"
-                               r"precipitaciones (?:intensas|fuertes|extremas)|tormentas? el[eé]ctricas?|aguaceros?|heavy rain(?:s|fall)?|"
+    "lluvias": ("Lluvias", _rx(rf"(?:lluvias?|precipitaci[oó]n(?:es)?) (?:m[aá]s )?{_FUERTE}|{_FUERTE} (?:lluvias?|precipitaci[oó]n(?:es)?)|"
+                               r"lluvias? de (?:\w+ a )?\W?(?:fuerte|extrema|gran) intensidad|lluvias? con descargas el[eé]ctricas|"
+                               r"tormentas? el[eé]ctricas?|aguaceros?|heavy rain(?:s|fall)?|"
                                r"avisos? (?:meteorol[oó]gicos? )?(?:de|por) lluvias?|"
                                # Los titulares con que llega un aviso del SENAMHI: «…: lluvia en la selva» (COEN y la
                                # tabla) y «Aviso del SENAMHI: del 19 al 21 de diciembre, se esperan lluvias en…».
                                r"aviso meteorol[oó]gico[^.:]{0,30}: (?:precipitaciones|lluvias?)|"
                                r"aviso del senamhi:(?:(?!\b(?:sin|no habr[aá]n?|(?:ausencia|ces\w+|disminu\w+|no se (?:esper|prev|registr|present)\w*)(?: \w+){0,2}) lluvias?)[^.:]){0,80} lluvias?|"
                                r"(?:se (?:presentar|registrar|esperar?|prev)\w*|registr[aá]ndose|continuar\w*(?: las)?|ocurrencia de) precipitaciones(?! (?:ligeras|d[eé]biles|aisladas))")),
-    "inundacion": ("Inundaciones", _rx(r"inundaci[oó]n(?:es)?|inundad[oa]s?|inunda(?:n|ron)?|inund[oó]|desbordes?|desbord(?:a|an|[oó]|aron)|"
+    "inundacion": ("Inundaciones", _rx(r"inundaci[oó]n(?:es)?|inundad[oa]s?|inunda(?:n|ron)?|inund[oó]|inundar(?:se|[aá]n?|[ií]an?)?|"
+                                       r"desbordes?|desbordamientos?|desbord(?:a|an|[oó]|aron)|"
+                                       # «Desbordar» a secas casi siempre es otra cosa: «desbordar el techo de gasto».
+                                       r"desbordarse|se desbordar(?:[aá]n?|[ií]an?)|desbordar (?:el |los |un )?r[ií]os?|r[ií]os?(?: [\w.]+){1,6} desbordar|"
+                                       r"(?:incremento|aumento|ascenso|crecimiento)(?: \W?extremo\W?)? del? (?:su )?caudal|"
+                                       r"(?:aument|increment)(?:a|an|[oó]|aron|ar[aá]n?) (?:el |su )?caudal|"
                                        r"crecidas?|aniegos?|anegad[oa]s?|floods?|flooding|(?:incremento|aumento|ascenso) del (?:nivel|caudal) del r[ií]o|"
                                        r"tendencia ascendente en su nivel|(?:ascenso|incremento|aumento) en su nivel")),
-    "huaico": ("Huaicos y deslizamientos", _rx(r"huaicos?|aluvi[oó]n(?:es)?|activaci[oó]n de (?:las )?quebradas?|quebradas? activad\w*|"
-                                               r"deslizamientos?|derrumbes?|landslides?|mudslides?")),
+    "huaico": ("Huaicos y deslizamientos", _rx(rf"hua[iy]c(?:os?|azos?)|aluvi[oó]n(?:es)?|{_ALUD}|(?:avalanchas?|flujos?) de {_MATERIAL}|"
+                                               rf"(?:re)?activaci[oó]n(?:es)? {_CUANTAS}quebradas?|{_ACTIVA} {_CUANTAS}quebradas?|"
+                                               rf"quebradas? (?:que )?(?:se |a[uú]n |siguen |contin[uú]an )*{_ACTIVA}|"
+                                               rf"quebradas? (?:[\w.]+ ){{1,4}}?se {_ACTIVA}|"
+                                               rf"(?:desprendimientos?|ca[ií]das?|desplazamientos?|corrimientos?) de {_MATERIAL}|"
+                                               r"deslizamientos?|deslaves?|derrumbes?|landslides?|mudslides?")),
     "sequia": ("Sequía", _rx(r"sequ[ií]as?|d[eé]ficit h[ií]drico|estr[eé]s h[ií]drico|escasez (?:de|del) agua|condiciones secas|"
-                             r"d[eé]ficit de lluvias|lluvias deficitarias|drought|vaciantes?|descenso del (?:nivel|caudal) del r[ií]o|"
+                             r"escasez h[ií]drica|(?:d[eé]ficit|falta|ausencia) de lluvias|lluvias deficitarias|drought|vaciantes?|descenso del (?:nivel|caudal) del r[ií]o|"
                              r"tendencia descendente en su nivel|descenso en su nivel")),
     "calor": ("Calor", _rx(r"olas? de calor|altas temperaturas|temperaturas? (?:extremas|r[eé]cord)|calor (?:extremo|intenso)|"
-                           r"intenso calor|incremento de (?:la )?temperatura|radiaci[oó]n (?:uv|ultravioleta)(?: (?:extrema|muy alta))?|"
+                           r"intenso calor|(?:incremento|aumento) de (?:las? )?temperaturas?(?! (?:global|media|promedio|mundial))|radiaci[oó]n (?:uv|ultravioleta)(?: (?:extrema|muy alta))?|"
                            r"alta radiaci[oó]n|heat ?waves?")),
     "frio": ("Frío, friaje y heladas", _rx(r"friajes?|heladas?|nevadas?|granizadas?|granizo|aguanieve|nieve|olas? de fr[ií]o|bajas temperaturas|"
-                                           r"descenso de (?:la )?temperatura|temperaturas? bajo cero|cold waves?")),
-    "viento": ("Vientos", _rx(r"vientos? (?:fuertes|intensos|paracas)|(?:fuertes|intensos) vientos|r[aá]fagas(?: de viento)?|"
+                                           r"descenso de (?:las? )?temperaturas?|temperaturas? bajo cero|cold waves?")),
+    "viento": ("Vientos", _rx(r"vientos? (?:fuertes?|intensos?|huracanados?|paracas)|(?:fuertes?|intensos?) vientos?|ventarr[oó]n(?:es)?|trombas? marinas?|r[aá]fagas(?: de viento)?|"
                               r"vientos? de hasta \d+|incremento de (?:la )?(?:velocidad del )?vientos?|"
                               r"(?:incrementar[aá]|aumentar[aá]) la velocidad del viento|avisos? especial(?:es)? de vientos?|brisas? (?:fuertes?|frescas?)|vientos? (?:de moderada|moderados?) a (?:fuerte|extrema)")),
-    "oleaje": ("Oleaje", _rx(r"oleajes?|maretazos?|bravezas? (?:del? )?mar|cierre de puertos|swells?")),
-    "sismo": ("Sismos y tsunamis", _rx(r"sismos?|terremotos?|temblor(?:es)?|r[eé]plicas? s[ií]smicas?|tsunamis?|maremotos?|earthquakes?")),
-    "volcan": ("Volcanes", _rx(r"volc[aá]n(?:es)?|erupci[oó]n(?:es)?|ceniza volc[aá]nica|ubinas|sabancaya|volcano(?:es)?")),
-    "incendio": ("Incendios", _rx(r"incen[dc]ios?|quemas? agr[ií]colas?|focos? de calor|wildfires?|forest fires?")),
+    "oleaje": ("Oleaje", _rx(r"oleajes?|maretazos?|bravezas? (?:del? )?mar|cierre de (?:\d+ )?puertos|puertos cerrados|olas an[oó]malas|swells?")),
+    "sismo": ("Sismos y tsunamis", _rx(r"sismos?|movimientos? (?:s[ií]smicos?|tel[uú]ricos?)|terremotos?|temblor(?:es)?|r[eé]plicas? s[ií]smicas?|tsunamis?|maremotos?|earthquakes?")),
+    "volcan": ("Volcanes", _rx(r"volc[aá]n(?:es)?|erupci[oó]n(?:es)?|cenizas? volc[aá]nicas?|ca[ií]da de cenizas?|lahar(?:es)?|ubinas|sabancaya|volcano(?:es)?")),
+    "incendio": ("Incendios", _rx(r"incen[dc]ios?|quemas? (?:agr[ií]colas?|de (?:pastizal(?:es)?|pastos|rastrojos?|bosques?))|focos? de calor|wildfires?|forest fires?")),
     "emergencia": ("Emergencias", _rx(r"estado de emergencia|damnificad[oa]s?|alerta (?:roja|naranja)|aviso (?:meteorol|hidrol)[oó]gico|"
                                       r"peligro inminente|zona de desastre|declaratoria de emergencia|evacuad[oa]s?|evacuaci[oó]n")),
     "salud": ("Salud", _rx(r"dengue|leptospirosis|zancudos?|fiebre amarilla|infecciones respiratorias|neumon[ií]as?")),
@@ -608,14 +632,15 @@ OFFICIAL_ALERT_RE = _rx(r"(?:senamhi|indeci|igp|dhn|enfen|cenepred|coen|coer|ana
 #: «sismo de magnitud 3.5»: los sismos leves que el IGP reporta a diario no son una alerta.
 MAGNITUDE_RE = re.compile(r"magnitud (?:de )?(\d+(?:[.,]\d)?)", re.I)
 #: Incendios que no son forestales: solo cuentan en feeds de emergencias o regionales.
-FOREST_FIRE_RE = _rx(r"incen[dc]ios? forestal(?:es)?|quemas? agr[ií]colas?|focos? de calor|wildfires?|forest fires?")
+FOREST_FIRE_RE = _rx(r"incen[dc]ios? (?:forestal(?:es)?|de (?:pastizal(?:es)?|pastos|bosques?))|"
+                     r"quemas? (?:agr[ií]colas?|de (?:pastizal(?:es)?|pastos|rastrojos?|bosques?))|focos? de calor|wildfires?|forest fires?")
 PERU_RE = re.compile(r"\b(per[uú]|peruan[oa]s?|peruvian|lima|piura|tumbes|lambayeque|la libertad|ica|arequipa|"
                      r"ancash|[aá]ncash|loreto|cusco|puno|cajamarca|jun[ií]n)\b", re.I)
 
 
 def hazards(title: str, summary: str = "") -> list[str]:
     """Tipos de peligro de una entrada (claves de ``HAZARDS`` y «enso»)."""
-    text = f"{title} {summary}"
+    text = _HUAICO_LUGAR_RE.sub(" ", f"{title} {summary}")
     out = ["enso"] if _ENSO_CASED.search(text) or ENSO_RE.search(text) else []
     out += [k for k, (_, rx) in HAZARDS.items() if rx.search(text)]
     if "salud" in out and not any(h in out for h in ("enso", *HYDRO)) and not WEAK_RE.search(text):
