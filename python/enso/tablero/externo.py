@@ -26,7 +26,8 @@ from typing import Callable, Optional
 
 from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_defunciones, ext_manual, ext_midagri, ext_mtc, ext_ritmo,
                ext_salud, ext_senamhi, ext_sitio, ext_sunass)
-from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de, pedir_en_vivo)
+from .ext_base import (PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, desde_iso, hueco, iso, no_futura, pedir_de,
+                       pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
 #: Tiempo para todos los pedidos de una corrida: el robot tiene 10 minutos y la meta es terminar en menos de 5.
@@ -34,7 +35,7 @@ PRESUPUESTO_S = 240
 #: Tiempo de un pedido entero. El boletín de diarreas del CDC (600 kB) tarda unos 50 s fuera del Perú.
 PEDIDO_S = 90
 #: La ingesta del tablero no acepta más de 1 MB. Un día con avisos en todo el país pasaría de ahí por los distritos.
-TOPE_BYTES = 900_000
+TOPE_BYTES = 1_000_000
 MAX_MOTIVO = 400
 #: En el orden en que se piden: el dengue casi al final, porque su aplicación puede gastar sola el tiempo de las demás. Las
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior.
@@ -132,25 +133,57 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     return doc, eventos
 
 
-def _pesa(doc: dict) -> int:
+def _pesa(doc) -> int:
     return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode())
 
 
-def _por_distrito(i: dict) -> bool:
-    return i["id"].startswith("aviso-lluvia:") and i["ambito"]["nivel"] == "distrito"
+def _por_provincia(filas: list[dict], familia: str) -> list[list[dict]]:
+    """Los distritos de un aviso, por provincia, la de aviso más bajo primero."""
+    out: dict[str, list[dict]] = {}
+    for i in filas:
+        if i["id"].startswith(familia + ":") and i["ambito"]["nivel"] == "distrito":
+            out.setdefault(i["ambito"]["codigo"][:4], []).append(i)
+    return sorted(out.values(), key=lambda p: (max(i["valor"] for i in p), p[0]["ambito"]["codigo"]))
+
+
+def _resume(provincia: list[dict]) -> list[dict]:
+    """Lo que queda de una provincia sin sus distritos. La lluvia ya trae la fila de cada provincia; las quebradas no: sin una,
+    sus sedes saldrían sin aviso."""
+    peor = max(provincia, key=lambda i: i["valor"])
+    familia, codigo = peor["id"].split(":")
+    if familia == "aviso-lluvia":
+        return []
+    return [{**peor, "id": f"{familia}:{codigo[:4]}", "ambito": ambito(codigo[:4]), "anterior": None}]
+
+
+def _a_quitar(filas: list[dict], sobra: int) -> tuple[list[list[dict]], list[dict]]:
+    """(las provincias que pierden sus distritos, las filas que los resumen) para ahorrar ``sobra`` bytes."""
+    quita, pone = [], []
+    for familia in ("aviso-lluvia", "aviso-quebradas"):
+        for provincia in _por_provincia(filas, familia):
+            if sobra <= 0:
+                return quita, pone
+            queda = _resume(provincia)
+            quita.append(provincia)
+            pone += queda
+            sobra -= _pesa(provincia) - _pesa(queda)
+    return quita, pone
 
 
 def recorta(doc: dict, eventos: list[dict]) -> None:
-    """Si el documento no cabe, deja el aviso de lluvia por provincia. Cada distrito queda entonces con el nivel de su
-    provincia, que es el más alto de los suyos: exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
-    if _pesa(doc) <= TOPE_BYTES:
+    """Si el documento no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
+    de lluvia y después los de quebradas. Cada distrito queda con el nivel de su provincia, que es el más alto de los suyos:
+    exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
+    sobra = _pesa(doc) - TOPE_BYTES
+    if sobra <= 0:
         return
-    antes = len(doc["indicadores"])
-    doc["indicadores"] = [i for i in doc["indicadores"] if not _por_distrito(i)]
+    quita, pone = _a_quitar(doc["indicadores"], sobra + 400)  # 400: lo que ocupa decirlo
+    fuera = {i["id"] for provincia in quita for i in provincia}
+    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + pone
     ficha = next(f for f in doc["fuentes"] if f["id"] == ext_senamhi.AVISOS.id)
-    ficha["detalle"] = f"{ficha['detalle']}. Hoy solo por provincia: el detalle por distrito no cabe"
+    ficha["detalle"] = f"{ficha['detalle']}. Hoy, en {len(quita)} provincias, sin el detalle por distrito: no cabe"
     eventos.append(_evento(ext_senamhi.AVISOS, "tablero-recortado",
-                           f"el documento pasaba de {TOPE_BYTES // 1000} kB: se quitaron {antes - len(doc['indicadores'])} distritos"))
+                           f"el documento pasaba de {TOPE_BYTES // 1000} kB: se quitaron {len(fuera)} distritos de {len(quita)} provincias"))
 
 
 def _opciones(argv) -> argparse.Namespace:

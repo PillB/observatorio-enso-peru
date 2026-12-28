@@ -207,7 +207,9 @@ que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dic
 
 La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
-Si pasa de 900 kB (la ingesta acepta 1 MB), se quitan esos distritos, se dice en la fuente y se registra `tablero-recortado`.
+Si pasa de 1000 kB (la ingesta acepta 1024 × 1024 bytes), se quitan esos distritos de a una provincia, la de aviso más bajo
+primero y solo las que hagan falta. Si no alcanza, sigue con los del aviso de quebradas y deja una fila por provincia; se dice en la fuente y se registra `tablero-recortado`. El 28 de diciembre pesó unos 960 kB: el
+tope anterior, de 900, quitó de golpe los 650 distritos.
 
 ## Memoria entre corridas
 
@@ -275,7 +277,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
-| `tablero-recortado` | El documento pasaba de 900 kB y se quitaron los distritos | Nada, si fue un día con avisos en todo el país |
+| `tablero-recortado` | El documento pasaba de 1000 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato
 

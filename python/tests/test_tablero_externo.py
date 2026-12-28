@@ -15,8 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_corte, ext_mtc, externo
-from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_iso, indicador, nivel, numero, pedir_de
+from enso.tablero import ext_corte, ext_mtc, ext_senamhi, externo
+from enso.tablero.ext_base import (PERU, Contexto, FuenteCaida, Lectura, ambito, desde_iso, distritos, indicador, nivel, numero,
+                                   pedir_de)
 
 AQUI = Path(__file__).resolve().parent
 FIXTURES = AQUI / "fixtures/tablero/externo"
@@ -63,7 +64,7 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
     _, entero = corre(tmp_path)
-    monkeypatch.setattr(externo, "TOPE_BYTES", 400_000)
+    monkeypatch.setattr(externo, "TOPE_BYTES", 300_000)
     reporte = tmp_path / "r.json"
     salida, corto = corre(tmp_path, FIXTURES, "--reporte", str(reporte))
     assert salida == 0
@@ -75,6 +76,46 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
     assert [e["code"] for e in json.loads(reporte.read_text())["events"]] == [
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
         "tablero-primera-lectura", "tablero-recortado"]
+
+
+def _con_quebradas(entero: dict, cuantos: int) -> dict:
+    """El mismo documento con un aviso de quebradas en ``cuantos`` distritos: el 28 de diciembre fueron 733."""
+    doc = json.loads(json.dumps(entero))
+    doc["indicadores"] += [
+        indicador(f"aviso-quebradas:{c}", "quebradas", "Aviso de quebradas", "nivel", ext_senamhi.QUEBRADAS, ambito(c), 2 + n % 3,
+                  desde_iso("2026-12-24T05:00:00Z"), nivel_=nivel("aviso", f"Nivel {2 + n % 3}")) for n, c in enumerate(distritos()[:cuantos])]
+    return doc
+
+
+def _peor_por_provincia(ids) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for i, f in ids.items():
+        if i.startswith("aviso-lluvia:") and len(i) == len("aviso-lluvia:010101"):
+            out[i[:-2]] = max(out.get(i[:-2], 0), f["valor"])
+    return out
+
+
+def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path):
+    _, entero = corre(tmp_path)
+    doc = _con_quebradas(entero, 1200)
+    externo.recorta(doc, [])
+    assert externo.TOPE_BYTES - 15_000 < externo._pesa(doc) <= externo.TOPE_BYTES, "se quita lo justo"
+    antes, quedan = _peor_por_provincia(por_id(entero)), _peor_por_provincia(por_id(doc))
+    perdidas = {p: v for p, v in antes.items() if p not in quedan}
+    assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
+    assert max(perdidas.values()) <= min(quedan.values())
+
+
+def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path):
+    doc = _con_quebradas(corre(tmp_path)[1], 1800)
+    antes = {i: f["valor"] for i, f in por_id(doc).items() if i.startswith("aviso-quebradas:")}
+    externo.recorta(doc, [])
+    assert externo._pesa(doc) <= externo.TOPE_BYTES
+    assert validar.validar("externo", doc) == []
+    ids = por_id(doc)
+    assert any(len(i) == len("aviso-quebradas:0101") for i in ids)
+    for i, valor in antes.items():
+        assert (ids.get(i) or ids[i[:-2]])["valor"] >= valor, i
 
 
 def _sin_dato(i: dict) -> bool:
