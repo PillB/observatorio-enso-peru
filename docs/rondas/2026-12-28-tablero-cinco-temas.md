@@ -12,13 +12,13 @@ parte: [las pantallas del Tablero](../tablero/pantallas.md#los-cinco-temas).
 | R3 | 108 combinaciones de seis distribuciones, uno o dos números, tres formas de alerta y tres mapas, medidas con los datos del 28 de diciembre. Ganó la mixta (tarjetas, mapa y lo propio a la vez): 95,8 de 100; le siguieron la que separa lo que ocurre de lo previsto (94,0), una tira de cifras (92,4), columnas (87,7) y una matriz (87,0) | Ver T270 |
 | R4 | Seis decisiones con sus objeciones, abajo | Abajo |
 | R5 | `temas.js`, `capas.js` y `niveles.js` deciden; `temas-vista.js`, `mapa.js`, `mapa-vivo.js` y `explica.js` dibujan. Se borra `masdatos.js` | `tablero-temas.test.mjs`, `test_tablero_temas5.py` |
-| R6 | Al pasar las pruebas de navegador al diseño nuevo aparecieron defectos que la lógica no veía: una tarjeta en rojo que no decía por qué, el pie de «Fuera de su vista» encima del mapa, «Atrasado» convertido en «Sin dato», y 62 px de más a 1366 × 600. Dieciséis cambios a propósito en el código: quince hicieron caer una prueba y el otro mostró una condición que sobraba, y se quitó | `test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle` |
+| R6 | Al pasar las pruebas de navegador al diseño nuevo aparecieron defectos que la lógica no veía: una tarjeta en rojo que no decía por qué, el pie de «Fuera de su vista» encima del mapa, «Atrasado» convertido en «Sin dato», y 62 px de más a 1366 × 600. Trece cambios a propósito en el código: once hicieron caer una prueba, uno pidió una prueba nueva y otro mostró una condición que sobraba, y se quitó | `test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle` |
 | R7 | Se simularon todas las fuentes caídas, documento vacío o ausente, todo atrasado, códigos de lugar que no existen, un tema nuevo del recolector, y el mapa sin límites o sin distritos | Las de «Cuando algo falla», en `tablero-temas.test.mjs` |
 | R8 | Informe en el PR. Para volver atrás: revertir el PR; una vista guardada con el diseño nuevo se sigue leyendo | Sin prueba: es un informe |
 
 ## Decision red team
 
-**1. Qué va en cada tema.** Alternativas: el dengue en «Enfermedades», como se agrupa en el MINSA, o en los dos. Elegida: en «Sistema sanitario», porque el
+**1. Qué va en cada tema.** Alternativas: el dengue en «Enfermedades» con las demás enfermedades, o en los dos. Elegida: en «Sistema sanitario», porque el
 propietario lo pide como lo que satura los hospitales.
 
 1. Se cuenta dos veces. Fixed: «el dengue va en el sistema sanitario y no en enfermedades».
@@ -51,7 +51,7 @@ peor, como hace [Meteoalarm](https://www.meteoalarm.org/), pintando provincias o
 2. En el teléfono no se acierta a un distrito. Does not apply: se toca el departamento y la lista dice las provincias.
 3. No se distingue sin ver colores. Fixed: cada lugar lleva su palabra o su número en la lista y en la tabla, y pasa axe en claro y oscuro.
 4. El mapa no carga. Fixed: «sin los límites del mapa quedan la lista y el motivo…».
-5. Pide medio megabyte de distritos a quien no los mira. Fixed: «el mapa solo pide los distritos que va a usar».
+5. Pide los límites de todos los distritos a quien no los mira. Fixed: «el mapa solo pide los distritos que va a usar».
 
 **5. «No cuadra» pasa a «Por verificar».** Alternativas: dejarlo plegado (ocupaba el sitio del mapa) o quitarlo (el doble control es un pedido).
 
