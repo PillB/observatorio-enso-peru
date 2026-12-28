@@ -19,10 +19,13 @@ const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">A
 
 const VACIA = html`<strong class="tb-cinta-rotulo tb-cinta-nada">Sin avisos ni eventos en rojo</strong><span>Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.</span>`;
 
-/** En qué lugar de otra lista está una alerta, o -1. */
-function lugarDe(a, lista) {
-  const igual = lista.findIndex((b) => JSON.stringify(b) === JSON.stringify(a));
-  return igual >= 0 ? igual : lista.findIndex((b) => ['tema', 'tipoOrigen', 'emisor'].every((c) => b[c] === a[c]));
+/** En qué lugar de la lista ``despues`` está la alerta ``a`` de la lista ``antes``, o -1. Si no está idéntica, la de su tema y
+ * origen, pero solo cuando es la única en las dos listas: entre varias no se puede saber cuál es. */
+export function lugarDe(a, antes, despues) {
+  const igual = despues.findIndex((b) => JSON.stringify(b) === JSON.stringify(a));
+  const pareja = (b) => ['tema', 'tipoOrigen', 'emisor'].every((c) => b[c] === a[c]);
+  const unica = [antes, despues].every((l) => l.filter(pareja).length === 1);
+  return igual < 0 && unica ? despues.findIndex(pareja) : igual;
 }
 
 export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: reduce)') }) {
@@ -54,11 +57,11 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
   }
 
   /** Qué tenía el foco, para devolverlo después de redibujar: la misma alerta en la lista ``siguientes`` o, si solo cambió su
-   * texto o su hora, la de su tema y origen; si ya no está, o no era una alerta, el botón o la región de la cinta. */
+   * texto o su hora, la única de su tema y origen; si ya no está, si hay varias o no era una alerta, el botón o la región de la cinta. */
   function enfocado(siguientes = puesto.alertas) {
     const e = document.activeElement;
     if (!raiz.contains(e)) return () => {};
-    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e), n = k < 0 ? -1 : lugarDe(puesto.alertas[k % puesto.alertas.length], siguientes);
+    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e), n = k < 0 ? -1 : lugarDe(puesto.alertas[k % puesto.alertas.length], puesto.alertas, siguientes);
     return () => (raiz.querySelectorAll('[data-alerta]')[n] || raiz.querySelector('[data-detiene]') || raiz.querySelector('.tb-cinta-via'))?.focus();
   }
 

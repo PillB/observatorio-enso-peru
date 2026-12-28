@@ -16,6 +16,7 @@ La revisión del dueño halló que la cinta juntaba avisos oficiales, modelos, r
 | R5 | Rótulo «Avisos y eventos en rojo», origen y emisor en cada alerta, y la cinta atiende el cambio de preferencia sin perder el foco | `test_cada_alerta_de_la_cinta_dice_su_origen` y `test_reducir_movimiento_con_la_pagina_abierta_detiene_la_cinta_y_conserva_el_foco` |
 | R6 | Un rojo de modelo no salía en la cinta si el tema tenía además cortes propios. En un teléfono, el rótulo más largo dejaba 60 px para leer: ahora la lista va debajo | `un rojo de modelo se ve en la cinta aunque la fila muestre los cortes propios` y una captura a 390 px |
 | R6, otra vez | La segunda revisión halló dos casos de foco: con una sola alerta, el de «Detener» saltaba a ella, y al llegar una lista en otro orden se perdía. Ahora sigue a su alerta | `test_con_una_sola_alerta_el_foco_de_detener_pasa_a_la_lista` y `test_si_la_lista_cambia_de_orden_el_foco_sigue_en_la_misma_alerta` |
+| R6, tercera | Al terminar un corte enfocado, el foco pasaba a otro corte de la misma empresa. Si la alerta ya no está idéntica, ahora solo se sigue a la única de su tema y origen; entre varias, el foco va a «Detener» | `test_el_foco_no_pasa_a_otro_corte_cuando_el_enfocado_termina` y `test_el_foco_sigue_en_la_unica_alerta_de_su_tema_aunque_cambie_su_texto` |
 | R8 | La prioridad de los niveles oficiales del PR 260 no cambia | Las pruebas del titular siguen iguales |
 
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
