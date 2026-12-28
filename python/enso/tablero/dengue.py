@@ -116,7 +116,7 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     m, repetida = den_archivo.sin_novedad(m, cortes)
     faltan = den_archivo.ausentes(m, cortes, archivo)
     nuevos = den_archivo.compara(m, cortes, archivo, faltan)
-    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(faltan) + m.avisos + repetida
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(faltan, den_archivo.comprobados(archivo, hoy)) + m.avisos + repetida
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
     filas = den_lista.pronostico(v)

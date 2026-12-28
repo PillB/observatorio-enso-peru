@@ -550,6 +550,36 @@ def no_empiezan(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, str]:
     return {nombre: f"{si[largo]} de {miran[largo]}" for nombre, largo in (("departamentos", 2), ("provincias", 4))}
 
 
+#: Con cuántas semanas del año nuevo se mira si volvió un lugar que faltaba en diciembre.
+EN_ENERO = (1, 2, 4, 8)
+
+
+def cruza_el_anio(semanas: list[tuple[int, int]], casos: Casos) -> dict[str, dict[str, list[str]]]:
+    """Un lugar que faltaba en diciembre: en enero ya no están las mismas semanas con que se vería si volvió, y se mira al paso de las cuatro últimas. De los
+    que en las doce últimas se habrían notado, con una, dos, cuatro y ocho semanas del año nuevo: cuántos siguen saliendo con todos sus casos, y cuántos
+    dejan de salir con la quinta parte."""
+    miran, siguen, dejan = Counter(), Counter(), Counter()
+    for t, anio in ((t, a) for t, (a, s) in enumerate(semanas) if s == 1 and 12 <= t <= len(semanas) - max(EN_ENERO)):
+        for n in EN_ENERO:
+            for c, entero, quinto in _vuelven(anio, _tramo(casos, t, 12), _tramo(casos, t + n, n)):
+                miran[len(c), n] += 1
+                siguen[len(c), n] += entero
+                dejan[len(c), n] += not quinto
+    return {nombre: {que: [f"{x[largo, n]} de {miran[largo, n]}" for n in EN_ENERO] for que, x in (("siguen", siguen), ("dejan", dejan))}
+            for nombre, largo in (("departamentos", 2), ("provincias", 4))}
+
+
+def _vuelven(anio: int, diciembre: Casos, enero: Casos) -> Iterator[tuple[str, bool, bool]]:
+    """Cada lugar que se habría notado, y si seguiría saliendo con todos sus casos de enero y con la quinta parte. Todo ya llegó, y el aviso es de hoy."""
+    n, hoy, doce = len(next(iter(enero.values()))), date(anio, 12, 31), range(1, 13)
+    antes = den_lista.Anio(hoy, 12, diciembre, [])
+    entero, quinto = (den_sala.Lectura(hoy, anio, {c: [k // x for k in v] for c, v in enero.items()}, [0] * n, []) for x in (1, 5))
+    for c, trae in den_archivo._cuantos(diciembre, doce).items():
+        if trae >= den_archivo.FALTA_DESDE:
+            faltaba = den_archivo._traia(entero, c, antes, anio - 1, doce)
+            yield c, den_archivo._sigue(entero, c, faltaba), den_archivo._sigue(quinto, c, faltaba)
+
+
 def umbrales(semanas: list[tuple[int, int]], casos: Casos) -> dict:
     """Pasa por los años ya cerrados los mismos avisos que mira la lista cada día, y cuenta en cuántas semanas habría salido cada uno. Lo que
     detiene la lista se busca en dos semanas solas, como a mediados de enero."""
@@ -560,7 +590,8 @@ def umbrales(semanas: list[tuple[int, int]], casos: Casos) -> dict:
     pais = [sum(map(_contado, c)) for c in columnas]
     return {"semanas": len(semanas) - 11, **sale, "elPaisCambio": [round(_razon(pais, g), 2) for g in (1, 2, 3)], "menosCasos": min(map(sum, columnas)),
             "menosDistritos": min(sum(map(bool, c)) for c in columnas), "loVe": cuanto_ve(casos), "conFeriados": con_feriados(semanas, pais), "sinEseAnio": sin_ese_anio(semanas, pais),
-            "callaEnFeriados": calla_en_feriados(semanas, casos), "noEmpiezan": no_empiezan(semanas, casos), "dobles": dobles(semanas, casos)}
+            "callaEnFeriados": calla_en_feriados(semanas, casos), "noEmpiezan": no_empiezan(semanas, casos), "cruzaElAnio": cruza_el_anio(semanas, casos),
+            "dobles": dobles(semanas, casos)}
 
 
 def contra_la_sala(semanas: list[tuple[int, int]], casos: Casos, m: den_sala.Lectura) -> dict:

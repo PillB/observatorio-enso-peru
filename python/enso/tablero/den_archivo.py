@@ -5,6 +5,7 @@
 * ``cortes.json``: el total del país por semana en cada corte, y los avisos que nacieron al compararlo con el anterior. Duran siete
   días: la corrida siguiente ya compara con el corte cambiado y no los volvería a dar.
 * ``pendiente.json``: una lectura que cambió demasiado y espera a que otros dos cortes la repitan.
+* ``comprobados.json``: los lugares que faltan y que alguien ya comprobó. Es el único que se escribe a mano, y aquí solo se lee.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable, Iterable, NamedTuple, Optional
@@ -265,11 +267,12 @@ def _tocaban(m: Lectura, x: dict) -> tuple[list[int], float]:
     cuatro últimas. Con lo que a cada una le faltaba por llegar."""
     bueno = date.fromisoformat(x["antes"])
     traia = {s: n / completa(dias((x["anio"], s), bueno)) for s, n in ((int(k), n) for k, n in x["semanas"].items())}
-    if x["anio"] == m.anio:  # si la sala vuelve con menos semanas se rechaza después, y aquí no debe tropezar
-        hay = [s for s in traia if s <= len(m.pais)]
-        return hay, sum(traia[s] for s in hay)
-    ultimas, semanas = list(traia.values())[-4:], list(range(1, usables(m.anio, len(m.pais), m.corte) + 1))  # doce a lo más: ``FALTA_DIAS``
-    return semanas, len(semanas) * sum(ultimas) / len(ultimas)
+    hay = range(1, usables(m.anio, len(m.pais), m.corte) + 1)
+    if x["anio"] == m.anio:  # si la sala retrocede a otro corte se rechaza después, y aquí no debe tropezar
+        semanas = [s for s in traia if s in hay]
+        return semanas, sum(traia[s] for s in semanas)
+    ultimas = list(traia.values())[-4:]
+    return list(hay), len(hay) * sum(ultimas) / len(ultimas)
 
 
 def _sigue(m: Lectura, c: str, x: dict) -> bool:
@@ -293,9 +296,8 @@ def _en_enero(casos: dict, n: int, tenia: dict[str, float]) -> set[str]:
     return {c for c, promedio in tenia.items() if n * promedio >= FALTA_ENERO and not trae.get(c)}
 
 
-def _no_empiezan(m: Lectura, este: Optional[dict], viejo: Optional[dict]) -> dict[str, dict]:
-    """Los que en las tres primeras semanas del año no traen ningún caso y terminaron el anterior con muchos: no hay corte del mismo año con qué verlo.
-    Los que ya se vieron en el corte anterior no se repiten: si no están entre los que siguen es porque alguien los quitó a mano."""
+def _no_empiezan(m: Lectura, viejo: Optional[dict]) -> dict[str, dict]:
+    """Los que en las tres primeras semanas del año no traen ningún caso y terminaron el anterior con muchos: no hay corte del mismo año con qué verlo."""
     n = usables(m.anio, len(m.pais), m.corte)
     if not viejo or n >= POCAS:
         return {}
@@ -303,23 +305,52 @@ def _no_empiezan(m: Lectura, este: Optional[dict], viejo: Optional[dict]) -> dic
     ultima = usables(m.anio - 1, diciembre.semanas, diciembre.corte)
     cuatro = range(max(1, ultima - 3), ultima + 1)
     tenia = {c: x / len(cuatro) for c, x in _cuantos(diciembre.casos, cuatro).items()}
-    vistos = _en_enero(este["casos"], usables(m.anio, este["semanas"], date.fromisoformat(este["corte"])), tenia) if este else set()
-    return {c: _traia(m, c, diciembre, m.anio - 1, cuatro) for c in _en_enero(m.casos, n, tenia) - vistos}
+    return {c: _traia(m, c, diciembre, m.anio - 1, cuatro) for c in _en_enero(m.casos, n, tenia)}
+
+
+def _faltaban(m: Lectura, cortes: dict) -> dict[str, dict]:
+    """Los que faltaban en el último corte de este año: un día en que la sala vuelva a mostrar el anterior no borra lo que se sabía de este. Mientras
+    ese corte no tenga una semana que mirar, también valen los que faltaban al terminar el anterior."""
+    este, anterior = (max((c for c, d in cortes.items() if d["anio"] == a), default=None) for a in (m.anio, m.anio - 1))
+    ya = cortes[este].get("faltan", {}) if este else {}
+    sabe = este and usables(m.anio, semanas_del(m.anio), date.fromisoformat(este))
+    return ya if sabe or not anterior else {**cortes[anterior].get("faltan", {}), **ya}
 
 
 def ausentes(m: Lectura, cortes: dict, carpeta: Path) -> dict[str, dict]:
     """Los departamentos y provincias que dejaron de traer casos, y lo que traían. El aviso sale mientras no vuelvan: si solo se comparara con lo
     guardado, en la segunda corrida ya nadie lo notaría."""
     este, anterior = (lee(carpeta / "casos" / f"{a}.json", None) for a in (m.anio, m.anio - 1))
-    ya = {c: x for c, x in (max(cortes.items())[1].get("faltan", {}) if cortes else {}).items() if _sigue(m, c, x)}
-    return dict(sorted({**_no_empiezan(m, este, anterior), **_dejan(m, este), **ya}.items()))
+    ya = {c: x for c, x in _faltaban(m, cortes).items() if _sigue(m, c, x)}
+    return dict(sorted({**_no_empiezan(m, anterior), **_dejan(m, este), **ya}.items()))
 
 
-def avisa_ausentes(faltan_: dict[str, dict]) -> list[dict]:
-    """Si falta el departamento entero, sus provincias no se dicen, pero se guardan: puede volver sin una de ellas."""
+def _vale(codigo: str, dia: str, hoy: date) -> bool:
+    """Si esa marca todavía vale. Tropieza si el lugar no existe, o si la fecha no lo es o no ha llegado."""
+    nombra(codigo)
+    pasaron = (hoy - date.fromisoformat(dia)).days
+    if pasaron < 0:
+        raise ValueError(f"{dia} todavía no llega")
+    return pasaron < FALTA_DIAS
+
+
+def comprobados(carpeta: Path, hoy: date) -> list[str]:
+    """Los lugares que alguien ya comprobó, como dice ``docs/operaciones.md``: ``{"20": "2027-01-14"}``. Valen lo mismo que dura el aviso. Si el archivo
+    está mal escrito, la lista sale igual, con el aviso puesto y el motivo en la corrida."""
+    try:
+        return [c for c, dia in lee(carpeta / "comprobados.json", {}).items() if _vale(c, dia, hoy)]
+    except (ValueError, LookupError, TypeError, AttributeError) as exc:
+        print(f"::warning::den-comprobados-ilegible: comprobados.json no se usa ({' '.join(f'{type(exc).__name__}: {exc}'.split())[:200]}). Se escribe así, con el "
+              'código del departamento o de la provincia y el día en que se comprobó: {"20": "2027-01-14"}', file=sys.stderr)
+        return []
+
+
+def avisa_ausentes(faltan_: dict[str, dict], comprobados_: Iterable[str] = ()) -> list[dict]:
+    """Si falta el departamento entero, sus provincias no se dicen, pero se guardan: puede volver sin una de ellas. Tampoco se dicen los que alguien ya
+    comprobó, ni las provincias de un departamento comprobado."""
     return [aviso("den-borrado", f"{nombra(c)}: desde el corte del {date.fromisoformat(faltan_[c]['desde']):%d/%m/%Y} trae menos de la mitad de los casos que traía "
                   f"hasta el del {date.fromisoformat(faltan_[c]['antes']):%d/%m/%Y}. Puede faltar en la fuente: compruébelo, no lo tome como una mejora.")
-            for c in sin_repetir(faltan_)]
+            for c in sin_repetir(_sin(faltan_, comprobados_))]
 
 
 def _sin(casos: dict, lugares: Iterable[str]) -> dict:

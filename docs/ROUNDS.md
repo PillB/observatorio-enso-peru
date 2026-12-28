@@ -14,10 +14,10 @@ simulador del tablero no incluía este lector. Con enero cerca, además, la sala
 | R1 | Meta: que ningún cambio de la fuente publique otra lista sin que nadie se entere. Puertas: G1 y G2 (lo que se cree de la fuente), G5 y G6; no cambia la pantalla ni el contrato. Roles: QRE, DOM, DSV y SEC | `test_ningun_cambio_pasa_callado` |
 | R2 | La historia de 2018 a 2026 del Observatorio, para saber cuánto cambia el país de una semana a otra sin que haya nada malo, y una lectura de la sala contra el Observatorio en las mismas semanas: se apartan entre el 0,2 y el 14 % de los casos, según el tramo. Es una sola pareja de lecturas | `python -m tools.deriva_dengue --umbrales` |
 | R3 | Cuatro rutas, abajo | Las mismas |
-| R4 | Trece formas de fallar, abajo | Abajo |
+| R4 | Quince formas de fallar, abajo | Abajo |
 | R5 | El simulador; guardas en la lectura, en la comparación y en el cierre del año; cuatro avisos nuevos (`den-pais-salta`, `den-doble`, `den-semana-futura`, `den-corte-repetido`), y `den-silencio` mientras dure | Las del PR |
-| R6 | 300 errores puestos a propósito en las guardas nuevas y en el simulador, en tres vueltas. Al principio 12, 14 y 16 pasaron sin que nada fallara; cada uno tiene ahora su prueba, menos tres que no cambiaban nada. Al escribir una apareció una falla: el aviso de un departamento sin casos duraba más de cuatro semanas y decía mal desde cuándo | Las mismas |
-| R7 | Tres vueltas con tres revisores aparte (QRE, DOM con DSV, ARC con SEC), abajo. Las dos primeras, sin veto y con cambios; en la tercera **los tres vetaron, por la misma falla**, y se cambió la forma de decidir si un lugar volvió. Después: de 324 cambios, 164 pasaban callados con el código anterior; quedan 23, escritos en `ALLOWLIST` con su motivo y con cuántos distritos pueden mover | `test_ningun_cambio_pasa_callado` |
+| R6 | 339 errores puestos a propósito en las guardas nuevas y en el simulador, en cuatro vueltas. Al principio 12, 14, 16 y 3 pasaron sin que nada fallara; cada uno tiene ahora su prueba, menos tres que no cambiaban nada. Al escribir una apareció una falla: el aviso de un departamento sin casos duraba más de cuatro semanas y decía mal desde cuándo | Las mismas |
+| R7 | Cinco vueltas con tres revisores aparte (QRE, DOM con DSV, ARC con SEC), abajo. Las dos primeras, sin veto y con cambios; en la tercera **los tres vetaron, por la misma falla**, y se cambió la forma de decidir si un lugar volvió; en la cuarta levantaron el veto y hallaron otras dos. La quinta, corta, miró solo lo que cambió. Después: de 324 cambios, 164 pasaban callados con el código anterior; quedan 23, escritos en `ALLOWLIST` con su motivo y con cuántos distritos pueden mover | `test_ningun_cambio_pasa_callado` |
 | R8 | Informe en el PR. Sin verificar: una lectura de enero de verdad, que recién llega en la primera semana de 2027 | Sin prueba: es un informe |
 
 **Rutas de R3**
@@ -30,6 +30,8 @@ simulador del tablero no incluía este lector. Con enero cerca, además, la sala
 | Para saber si volvió un lugar que faltaba, el promedio del año por semana | Era la primera versión, y falló (tercera vuelta de R7): con el brote creciendo, la quinta parte de los casos de hoy le gana al promedio del año, y pasado el brote no lo alcanzan ni todos |
 | El promedio de las mismas doce semanas que el corte anterior | Corrige esas dos, y era el arreglo más corto. No sirve si entre un corte y otro cambia el año, ni para el departamento que perdió los casos de comienzos de año |
 | Lo que ese lugar traía en cada una de esas semanas, en el último corte que lo tenía | Elegida. Se compara la misma semana con la misma semana, con lo que a cada una le faltaba por llegar; si cambió el año, con el paso de las cuatro últimas |
+| Si cambió el año, la parte del país que le tocaba a ese lugar | Descartada, con números. En los ocho cambios de año desde 2019 y con una, dos, cuatro y ocho semanas de enero, de 104 departamentos seguirían saliendo completos 16, 11, 12 y 16; con el paso de las cuatro últimas, 10, 6, 7 y 7. Pierde menos de los que traen un quinto: 6, 4, 4 y 11, en vez de 6, 6, 6 y 23 |
+| Para quitar un aviso ya comprobado, borrar el lugar de lo guardado, y no volver a decir el que no estuviera | Era la cuarta versión, y falló: que un lugar no esté dicho también pasa cuando nadie lo miró. Lo que alguien decide se escribe aparte, en `comprobados.json`, y no se adivina |
 | Para las semanas corridas, un límite a cuánto cambian los casos | No alcanza sola: correr una semana mueve entre el 24 y el 111 % de los casos, y la diferencia normal entre las dos fuentes llega al 14 %, sin contar los casos que faltan por llegar. Se compara si los casos encajan mejor un lugar al lado |
 
 ### Decision red team
@@ -44,9 +46,11 @@ simulador del tablero no incluía este lector. Con enero cerca, además, la sala
 8. Un Observatorio bueno se rechaza porque el errado es el archivo. Gap: hay que aceptarlo a mano (T146), y los pasos están probados, `test_si_el_errado_es_el_archivo_se_acepta_al_observatorio_a_mano`.
 9. Falta o cuenta doble un departamento con pocos casos. Gap: 21 de los 23 cambios que pasan callados son eso, en siete departamentos. Siete se veían mirando las casillas de 1 a 4; se dejaron de ver a propósito (punto 12).
 10. Un departamento trae solo una parte de sus casos. Fixed en parte: en enero, con una semana sin leer en medio, `den-silencio` pedía que bajara a la cuarta parte y ahora pide la mitad, que no pasó en ninguno de los ocho cambios de año desde 2019. Antes, 21 de 23 podían bajar a un tercio sin que nadie se enterara. Gap: quedan 12, y uno es Lima: con el brote creciendo, un tercio de sus casos sigue siendo más de la mitad de los de diciembre. `--a-medias` lo mide.
-11. El aviso de que un lugar falta se queda pegado cuando de verdad ya no hay casos. Gap: dura hasta 84 días; se quita a mano, con los pasos de [operaciones](operaciones.md#dengue-por-distrito).
+11. El aviso de que un lugar falta se queda pegado cuando de verdad ya no hay casos. Gap: dura hasta 84 días; se calla anotándolo en `comprobados.json`, con los pasos de [operaciones](operaciones.md#dengue-por-distrito), y lo que falta se sigue guardando, `test_el_que_alguien_ya_comprobo_no_se_dice_y_se_sigue_sabiendo`.
 12. El aviso de que un departamento viene contado varias veces dice cuánto vale cada casilla tapada: si todas son múltiplos de 3, la de 1 a 4 es un 3. Fixed: solo se miran las de 5 casos o más, que ya se publican, `test_un_departamento_o_una_provincia_que_se_cuenta_varias_veces_se_avisa`.
 13. Un aviso que sale en la primera corrida del día se pierde en la segunda, que ya compara con lo que guardó la primera. Fixed: el simulador corre las dos y se queda con la que menos avisa, `test_de_las_dos_corridas_del_dia_cuenta_la_que_menos_avisa`.
+14. Cada revisión halla otra secuencia de días que nadie había escrito. Fixed: se sortean, y se exigen reglas en vez de casos: el que falta se dice, el que volvió no, el texto no cambia entre tanto, y nada que no sea un rechazo detiene la corrida, `test_ninguna_secuencia_de_dias_pierde_pega_o_cambia_el_aviso`. Gap: la fuente es inventada y los departamentos pierden todo o cuatro quintas partes, no otra cosa.
+15. Alguien anota un lugar como comprobado y se olvida, y meses después falta de verdad. Gap: la marca vence a los 84 días, y entre tanto ese lugar no se avisa. Si está mal escrita no se usa, y la corrida dice por qué.
 
 **Revisión de R7**
 
@@ -84,7 +88,7 @@ En la tercera, los tres revisores vetaron:
 | Ninguna prueba corría dos veces el mismo día, que es lo que hace el robot | QRE | Una prueba, y el simulador entero |
 | `den-doble` dejaba deducir las casillas de 1 a 4 | SEC | Punto 12, arriba |
 | Si volvía el departamento sin una de sus provincias, ya nadie la recordaba | QRE | Se guardan las dos cosas y se dice una |
-| Quitado a mano en enero, el aviso volvía en la corrida siguiente | ARC | Lo que ya se vio en el corte anterior no se dice otra vez |
+| Quitado a mano en enero, el aviso volvía en la corrida siguiente | ARC | Lo que ya se vio en el corte anterior no se decía otra vez; en la cuarta vuelta se cambió |
 | `den-silencio` con una semana sin leer se midió solo con semanas completas, y no se decía | DSV | Está escrito, y `--umbrales` lo cuenta: con el 80 % de los casos de enero saldría en 3 de 21 |
 | Una cifra de T147 pedía una condición que no se decía | DSV | Se quitó: no medía esta regla, y para medirla faltan cortes |
 | Dos avisos para lo mismo, y dos que se contradecían | DSV y ARC | Uno solo, y se corrigió el texto |
@@ -93,6 +97,22 @@ En la tercera, los tres revisores vetaron:
 
 El simulador no lo vio porque miraba una sola corrida, y el texto lo decía sin que nadie sacara la conclusión. Lo que se aprende: si una guarda depende de lo guardado, su
 prueba tiene que pasar por lo guardado dos veces.
+
+En la cuarta, los tres levantaron el veto, con cambios:
+
+| Hallazgo | Quién | Qué se hizo |
+|---|---|---|
+| Con un lugar en falta, si la sala retrocedía unos días la corrida se caía con un `KeyError`, sin decir qué pasó | Los tres | Se rechaza por vieja, `test_si_la_sala_retrocede_con_un_lugar_en_falta_se_rechaza_y_no_tropieza` |
+| En enero, un lugar que nunca se dijo se tomaba por «alguien lo quitó»: si el Observatorio cerraba el año entre dos cortes, o si el primero lo guardó la versión de `main`, no salía nunca | QRE y ARC | Se dejó de adivinar: lo que alguien quita se escribe en `comprobados.json`, `test_en_enero_se_dice_aunque_el_primer_corte_no_lo_dijera` |
+| Un solo día de la tabla de 2026 en enero borraba lo que faltaba en 2027 | QRE | Se lee el último corte de cada año, `test_un_dia_de_la_tabla_vieja_en_enero_no_borra_lo_que_falta` |
+| Se decía que no había con qué medir cuándo se da por vuelto un lugar; al cambiar el año, sí hay | DSV | Medido en ocho cambios de año, con sus dos errores escritos en [dengue](tablero/dengue.md#si-la-fuente-cambia-y-sigue-cuadrando) y en T147 |
+| Quitar un aviso a mano pedía hacerlo dos veces en enero, y `den-silencio` quedaba | ARC | Una marca, una vez |
+| Qué tramo manda si un departamento pierde el año y también las doce últimas no tenía prueba | QRE | `test_el_que_pierde_todo_el_anio_no_vuelve_sin_sus_doce_ultimas` |
+| Las pruebas eran casos sueltos, y las fallas, secuencias | QRE | Punto 14, arriba |
+
+Al escribir la prueba de las secuencias, y antes de otra revisión, salió una más: la sala muestra un corte de 2026 cuando 2027 aún no tiene una semana que mirar, ahí se ve que
+falta un lugar, y al día siguiente se olvidaba. Pasó en 6 de 600 secuencias. La prueba falla con las dos versiones anteriores. Es lo que pide `AGENT.md` tras tres vueltas fallidas:
+no otro arreglo, sino otra forma de buscar.
 
 Al escribir a mano la cuenta de lo que ve el salto del país apareció otro error, de esta misma ronda: con menos de cinco semanas leídas, cada una se comparaba consigo misma y nunca avisaba. `test_con_menos_de_cinco_semanas_leidas_tambien_se_compara`.
 

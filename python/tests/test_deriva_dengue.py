@@ -121,6 +121,7 @@ def test_la_cuenta_de_avisos_sobre_la_historia_hecha_a_mano():
     r = d.umbrales(SEMANAS, {"200101": [20] * 11 + [110, 0], "150101": [100 - s for s in range(11)] + [10, 60]})
     assert r.pop("loVe").keys() == d.FACTORES.keys() and r.pop("conFeriados")["0.5"] == "0 de 0"
     assert r.pop("sinEseAnio")[0].endswith(" de 12") and r.pop("dobles").keys() == {"departamentos", "provincias"}
+    assert r.pop("cruzaElAnio")["provincias"] == {"siguen": ["0 de 0"] * 4, "dejan": ["0 de 0"] * 4}
     assert r.pop("callaEnFeriados")["0.5"] == "0 de 0" and r.pop("noEmpiezan") == {"departamentos": "0 de 0", "provincias": "0 de 0"}
     assert r == {"semanas": 2, "den-pais-salta": 1, "den-silencio": 1, "den-salto": 2, "semana-rara": 0, "pais-doble": 0,
                  "elPaisCambio": [2.0, 1.83, 1.85], "menosCasos": 60, "menosDistritos": 1}
@@ -158,6 +159,17 @@ def test_cuantos_no_empezarian_el_anio_hecho_a_mano():
     semanas = [(2025, 48), (2025, 49), (2025, 50), (2025, 51), (2025, 52), (2026, 1), (2026, 2), (2026, 3)]
     casos = {"200101": [0] + [30] * 7, "200601": [900] + [10] * 4 + [0, 0, 1]}
     assert d.no_empiezan(semanas, casos) == {"departamentos": "0 de 3", "provincias": "1 de 5"}
+
+
+def test_cuantos_lugares_que_faltaban_se_verian_mal_al_cambiar_el_anio_hecho_a_mano():
+    """Piura terminaba 2025 con 100 casos por semana y en enero trae 40 en las dos primeras y 450 después: con dos parece que falta todavía, y con ocho su
+    quinta parte, 556, ya pasa de la mitad de 800; con cuatro no llega, por 4 casos, y con una cuarta parte sí llegaría. Lima trae siempre 100; Tacna no se mira, con 39 en doce semanas. Falla si se cuentan los casos de
+    otras semanas, si se mira a los que no se habrían notado o si el límite de doce semanas los da por vueltos."""
+    semanas = [(2025, s) for s in range(41, 53)] + [(2026, s) for s in range(1, 9)]
+    casos = {"200101": [500] * 8 + [100] * 4 + [40, 40] + [450] * 6, "150101": [100] * 20, "230101": [0] * 11 + [39] + [500] * 8}
+    esperado = {"siguen": ["1 de 2", "1 de 2", "0 de 2", "0 de 2"], "dejan": ["0 de 2", "0 de 2", "0 de 2", "1 de 2"]}
+    assert d.cruza_el_anio(semanas, casos) == {"departamentos": esperado, "provincias": esperado}
+    assert d.cruza_el_anio(semanas[1:], {c: v[1:] for c, v in casos.items()})["departamentos"]["siguen"] == ["0 de 0"] * 4
 
 
 def test_cuantas_veces_avisaria_el_pais_con_un_limite_que_no_lo_vio_hecho_a_mano(monkeypatch):
