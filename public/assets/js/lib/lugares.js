@@ -180,5 +180,18 @@ export function frase(text, m = {}, siNo = 'Revise el nombre o elija en las list
   return `${m.casi ? quisoDecir(text, n) : cualEs(n, m.inicio)}${recorte(m.choices.length, n)}${otrosAsi(m.empiezan)}`;
 }
 
+/** Con «change» (salir del campo o tomar una opción de la lista) se busca tras una pausa, y solo si la persona no pasó a otro
+ * control: la respuesta empuja o redibuja el botón que está tocando, y el toque se perdía. Devuelve cómo dejar de esperar. */
+export function alSalir(q, caja, busca, ms = 250) {
+  let tras = 0;
+  const pasoAOtro = () => document.activeElement !== q && caja.contains(document.activeElement);
+  const olvida = () => clearTimeout(tras);
+  q.addEventListener('change', () => {
+    olvida();
+    tras = setTimeout(() => { if (q.isConnected && !pasoAOtro()) busca(); }, ms);
+  });
+  return olvida;
+}
+
 /** Las opciones, una por línea y del tamaño de un dedo. ``href(código)``: a dónde lleva cada una. */
 export const listaOpciones = (choices, href) => (choices?.length ? html`<ul class="lugar-ops">${choices.map(([l, c]) => html`<li><a class="btn ghost" href="${href(c)}" data-lugar="${c}">${l}</a></li>`)}</ul>` : '');
