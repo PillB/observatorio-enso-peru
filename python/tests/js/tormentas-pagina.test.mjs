@@ -188,11 +188,25 @@ describe('resumen y tarjeta', () => {
 
   it('al lado del porcentaje va lo que cuesta elegirlo', () => {
     assert.deepEqual([0, 9.9, 10, 66, 90, 90.1, 95, null].map(de10), ['0 de cada 100', '10 de cada 100', '1 de cada 10', '7 de cada 10', '9 de cada 10', '90 de cada 100', '95 de cada 100', 'sin casos']);
-    const x = (vistasPct, falsasPct) => [{ desdePct: 20, vistasPct, falsasPct }];
-    const d = { modelo: { conTiempo: { costa: x(80, 60), peru: x(66, 69) } } };
-    assert.match(costo(d, 20), /8 de cada 10 lluvias fuertes en la costa y 7 de cada 10 en todo el Perú\. En 6 de cada 10 marcas en la costa y 7 de cada 10 en todo el Perú no llega lluvia fuerte\.$/);
-    assert.match(costo({ modelo: { conTiempo: { costa: x(0, null), peru: x(66, 69) } } }, 20), /0 de cada 100 lluvias fuertes en la costa y .* En 7 de cada 10 marcas en todo el Perú no llega/, 'sin marcas no hay cuántas sobran');
-    assert.equal(costo(d, 30), '', 'sin su fila no se inventa un número');
+    const x = (vistasPct, falsasPct, tiempoAvisadoPct = 1) => [{ desdePct: 20, vistasPct, falsasPct, tiempoAvisadoPct }];
+    const con = (costa, fiabilidad = []) => ({ modelo: { fiabilidad, conTiempo: { costa, peru: x(66, 69) } } });
+    assert.match(costo(con(x(80, 60)), 20), /8 de cada 10 lluvias fuertes en la costa y 7 de cada 10 en todo el Perú\. En 6 de cada 10 marcas en la costa y 7 de cada 10 en todo el Perú no llega lluvia fuerte\.$/);
+    assert.match(costo(con(x(0, null)), 20), /0 de cada 100 lluvias fuertes en la costa y .* En 7 de cada 10 marcas en todo el Perú no llega/, 'sin marcas no hay cuántas sobran');
+    assert.equal(costo(con(x(80, 60)), 30), '', 'sin su fila no se inventa un número');
+    const nunca = costo(con(x(0, 100, 0)), 20);
+    assert.match(nunca, /^Con 20 % se anuncian, 3 horas antes, 7 de cada 10 lluvias fuertes en todo el Perú\. En 7 de cada 10 marcas en todo el Perú no llega lluvia fuerte\. Cuánto acierta en la costa con 20 % no se sabe/);
+    // 6000 veces dijo 55 % y ocurrió 50 %; 2000 veces dijo 75 % y ocurrió 90 %: (3000 + 1800) / 8000 = 60 %.
+    assert.match(costo(con(x(80, 60), [[45, 0, 9000], [55, 50, 6000], [75, 90, 2000]]), 20), / Cuando dijo 50 % o más de 3 a 6 horas antes, llovió fuerte ahí 6 de cada 10 veces\.$/);
+    assert.doesNotMatch(costo(con(x(80, 60), [[55, 50, 999]]), 20), /Cuando dijo/, 'con pocos casos se calla');
+  });
+
+  it('lo que casi nunca se marcó en la prueba no se muestra como «100 de cada 100»', () => {
+    const fila = (desdePct, tiempoAvisadoPct) => ({ desdePct, empiezan: 8, diasConLluvia: 4, vistasPct: 0, vistasRango: [0, 0], falsasPct: 100, tiempoAvisadoPct });
+    const zonas = { costa: [fila(20, 0.1), fila(50, 0)], peru: [fila(20, 1), fila(50, 1)] };
+    const t = String(aciertos({ evento: { mmH: 5, radioKm: 10 }, ventanas: doc().ventanas, comprobacion: null, modelo: { dias: 1, diasExamen: 1, fiabilidad: [], conTiempo: zonas, validacion: zonas } }, 20));
+    const [costa, peru] = t.split('Todo el Perú:');
+    assert.match(costa, /50 %<\/th><td colspan="2">No se sabe: en esos días casi nunca se llegó a 50 %<\/td><td>casi nada<\/td>/);
+    assert.deepEqual([costa, peru].map((x) => x.split('100 de cada 100').length - 1), [1, 2]);
   });
 
   it('donde el examen salió peor se publica el examen y se dice qué daba la otra prueba', () => {
