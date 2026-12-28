@@ -42,8 +42,18 @@ export const crearTablas = (db) => db.batch(ESQUEMA.map((s) => db.prepare(s)));
 /** «demo» hasta que exista la aprobación del alojamiento: solo el valor exacto «real» lo cambia. */
 export const modo = (env) => (env.TABLERO_MODO === 'real' ? 'real' : 'demo');
 export const esDemo = (env) => (modo(env) === 'demo' ? 1 : 0);
-/** Las tormentas son datos públicos y de verdad en cualquier modo: con «Datos de ejemplo» encima, nadie haría caso de una real. */
-export const demoDe = (env, tipo) => (tipo === 'tormentas' ? 0 : esDemo(env));
+/** ¿Se admite un ejemplo de este documento? De las tormentas nunca: son públicas y se leen sin cuenta. */
+export const admiteEjemplo = (env, tipo) => (tipo === 'tormentas' ? 0 : esDemo(env));
+
+/**
+ * El último documento de un tipo que trajo un robot. Lo de las instituciones es de verdad también en demostración, y cada
+ * documento dice qué es; un ejemplo solo cuenta donde se admite. Son dos búsquedas de una fila y no un IN: así la base lee
+ * dos filas y no toda la historia.
+ */
+export function ultimoDocumento(db, env, tipo, columnas = 'generado_en, sha256, cuerpo') {
+  const uno = (demo) => `SELECT * FROM (SELECT ${columnas} FROM publicaciones WHERE demo = ${demo} AND tipo = ?1 ORDER BY generado_en DESC LIMIT 1)`;
+  return db.prepare(`${uno(0)}${admiteEjemplo(env, tipo) ? ` UNION ALL ${uno(1)}` : ''} ORDER BY generado_en DESC LIMIT 1`).bind(tipo).first();
+}
 
 export const horaZ = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 

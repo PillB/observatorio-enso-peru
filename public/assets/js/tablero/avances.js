@@ -1,6 +1,7 @@
 // Quien trae y arma las líneas de tarjetas.js. Cada módulo recibe su documento público y las sedes ya cargadas, y cuenta
 // en el navegador: ninguna coordenada sale de la página. Si uno falla, su línea lo dice y las demás siguen.
 import { sedesActivas } from './contraste.js';
+import { conPlazo, ESPERA } from './espera.js';
 
 const REINTENTO = 5 * 60e3;
 
@@ -12,12 +13,12 @@ export function reparo(x) {
   return null;
 }
 
-/** ``pide(documento)`` → Response; ``avisa()`` corre cuando llega algo nuevo. ``sigue(sesion)`` se llama en cada dibujo. */
-export function avances({ lista, pide, avisa, ahora = Date.now, registra = console.error }) {
+/** ``pide(documento, signal)`` → Response; ``avisa()`` corre cuando llega algo nuevo. ``sigue(sesion)`` se llama en cada dibujo. */
+export function avances({ lista, pide, avisa, ahora = Date.now, registra = console.error, espera = ESPERA }) {
   const estado = new Map(lista.map((t) => [t.id, { doc: null, modulo: null, falla: null, listo: false, proxima: -Infinity }]));
 
-  async function traeDoc(t) {
-    const r = await pide(t.documento);
+  async function traeDoc(t, signal) {
+    const r = await pide(t.documento, signal);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return r.json();
   }
@@ -26,14 +27,14 @@ export function avances({ lista, pide, avisa, ahora = Date.now, registra = conso
     const e = estado.get(t.id);
     e.proxima = ahora() + REINTENTO;
     try {
-      e.modulo ||= await t.carga();
+      e.modulo ||= await conPlazo(() => t.carga(), { espera });
       e.falla = null;
     } catch (x) {
       e.falla = 'no cargó su módulo';
       registra(`Tablero, tarjeta «${t.id}»:`, x);
     }
     try {
-      e.doc = await traeDoc(t);
+      e.doc = await conPlazo((signal) => traeDoc(t, signal), { espera });
       if (!e.falla) e.proxima = ahora() + t.minutos * 60e3;
     } catch (x) { // queda el documento anterior: el módulo juzga su edad y, sin ninguno, recibe null
       registra(`Tablero, tarjeta «${t.id}», ${t.documento}:`, x);
