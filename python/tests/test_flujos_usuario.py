@@ -530,6 +530,7 @@ def test_saving_and_erasing_wait_for_each_other_and_a_failure_is_not_a_done(back
 # qué se contesta y qué tiene que leer la persona.
 CAIDAS = [({"status": 502, "body": "<p>Bad gateway</p>"}, "no contestó"),
           ({"status": 404, "body": "<p>Página no encontrada</p>"}, "no hay servicio de suscripción en esta dirección"),
+          ({"status": 405, "body": "<p>Método no permitido</p>"}, "no hay servicio de suscripción en esta dirección"),
           ({"status": 503, "body": '{"ok":false,"error":"La suscripción por correo todavía no está habilitada."}'}, "no funciona en este momento")]
 
 
