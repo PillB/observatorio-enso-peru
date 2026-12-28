@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.12'
-      - run: pip install -q --no-cache-dir -r python/requirements.txt jsonschema==4.26.0
+      - run: pip install -q --no-cache-dir -r python/requirements.txt -c python/requirements-dev.txt jsonschema
 
       # La memoria entre corridas: el corte de las 07:00, el último aviso y la sala de dengue ya leída. Si se pierde,
       # la corrida siguiente tarda un minuto más y no hay «desde ayer» hasta el otro día.
