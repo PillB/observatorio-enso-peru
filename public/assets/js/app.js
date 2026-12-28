@@ -22,6 +22,7 @@ import { franjaHoy } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady, markTab } from './sitio.js';
+import { holdBelow } from './lib/redibujo.js';
 
 const DATA = 'data/';
 // files: lo ya leído de cada archivo (null si no es de esta publicación); pending: lo que se está pidiendo, para que
@@ -36,6 +37,8 @@ export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted
  * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
 const ANSWER_MS = 20000;
 const RETRY_MS = 600;
+/** Lo que Noticias espera al mapa antes de mostrar la lista de avisos sin él. */
+const MAP_WAIT_MS = 4000;
 async function fetchJSON(name, bust) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
@@ -1008,6 +1011,8 @@ function placeTags(places, deps, dep) {
   return AM.tagList([...places.filter(suyos), ...places.filter((p) => !suyos(p))].map((p) => placeTag(p, deps)));
 }
 
+const hazardTags = (hazards) => AM.tagList((hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`));
+
 function feedValue(it) {
   if (it.value === undefined || it.value === null) return '';
   const per = it.periodKind === 'season' ? seasonLabel(it.period) : it.periodKind === 'date' ? `semana del ${F.fmtDate(it.period)}` : F.fmtMonth(it.period);
@@ -1029,7 +1034,7 @@ function officialItem(it, dep) {
     ${feedValue(it)}
     ${feedText(it)}${AM.copiesNote(it)}
     <div class="feed-tags">
-      ${(it.hazards || []).filter((h) => HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span> `)}${it.geo && (it.geo.places || []).length ? placeTags(it.geo.places, {}, dep) : (it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span> `)}${it.group === 'alertas' ? AM.fineTags(it) : ''}
+      ${hazardTags(it.hazards)} ${it.geo && (it.geo.places || []).length ? placeTags(it.geo.places, {}, dep) : AM.tagList((it.where || []).map((w) => html`<span class="tag tag-place">${raw(ICON.pin)}${w}</span>`))}${it.group === 'alertas' ? AM.fineTags(it) : ''}
       ${it.level ? chip(it.level, LEVEL_TXT[it.level] && it.level !== 'ok' ? `Alerta ${LEVEL_TXT[it.level].toLowerCase()}` : undefined) : ''}
       ${it.stale ? html`<span class="tag tag-prelim">vencido</span>` : ''}
       ${it.newerListed ? html`<span class="tag tag-prelim">hay un comunicado más reciente (${it.newerListed}) sin leer</span>` : ''}
@@ -1076,11 +1081,27 @@ function clusterItem(c, deps = {}, dep = '') {
     <div class="feed-meta"><time datetime="${c.first}">${F.fmtDateTime(c.first).replace(' (hora de Lima)', '')}</time> · <span class="feed-inst">${c.outlets.slice(0, 3).join(', ')}${c.outlets.length > 3 ? ` y ${c.outlets.length - 3} más` : ''}</span></div>
     <h3 class="feed-title"><a href="${safeUrl(c.links[0].url)}" rel="noopener" target="_blank">${c.title}</a></h3>
     ${c.summary ? html`<p class="feed-text">${c.summary}</p>` : ''}
-    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span> ${AM.tagList((c.hazards || []).filter((h) => h !== 'enso' && HAZARD_LABEL[h]).map((h) => html`<span class="tag tag-hazard">${HAZARD_LABEL[h]}</span>`))}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)} ${placeTags(c.places || [], deps, dep)}</div>
+    <div class="feed-tags"><span class="tag">${c.relevance === 'enso' ? 'El Niño / La Niña' : 'Impactos y peligros'}</span> ${hazardTags((c.hazards || []).filter((h) => h !== 'enso'))}${c.count > 1 ? html` <span class="tag">${c.count} notas similares</span>` : ''}${(c.kinds || []).map((k) => html` <span class="tag tag-kind tag-${KIND_GROUP[k] || 'diario'}">${KIND_LABEL[k] || k}</span>`)} ${placeTags(c.places || [], deps, dep)}</div>
     ${sourceLinks(c.links[0].url, c.links[0].archive, { liveLabel: 'Nota original', snapshot: c.links[0].snapshot })}
     ${clusterLinks(c)}
   </li>`;
 }
+
+/** El estado de cada feed en esta publicación (``feeds.json``). */
+const feedsTable = (feeds, deps) => html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
+  ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
+  <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
+  <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
+  <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
+  ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`;
+
+// «del Perú en Piura sobre lluvias»: lo que muestra la lista de los medios.
+const pressWhat = ({ tab, dep, peligro }, deps) => {
+  const haz = peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[peligro] || peligro;
+  return `${tab === 'peru' ? 'del Perú' : 'del mundo'}${dep && deps[dep] ? ` en ${deps[dep]}` : ''}${haz ? ` sobre ${haz.toLowerCase()}` : ''}`;
+};
+const noPress = (clusters) => (clusters === undefined ? '<p class="card" role="status">Cargando las noticias de los medios…</p>'
+  : '<p class="card">Las noticias no están disponibles en esta publicación.</p>');
 
 VIEWS.noticias = {
   title: 'Noticias',
@@ -1113,12 +1134,28 @@ VIEWS.noticias = {
     const body = $('#news-body');
     const owner = routeOwner('noticias'); // E26: la dirección que vio esta vista al pintarse
     const hasNews = Boolean(S.dash.news);
-    const [feed, clusters, feeds] = await Promise.all([load('feed.json'), hasNews ? load('news/clusters.json') : null, hasNews ? load('news/feeds.json') : null]);
-    const deps = clusters?.departmentNames || AM.DEP_NAMES;
+    // Los avisos oficiales no esperan a las noticias de los medios (``clusters`` sin definir: están en camino).
+    let clusters, shown = false, deps = AM.DEP_NAMES;
+    const press = Promise.resolve(hasNews ? load('news/clusters.json') : null).then((got) => {
+      clusters = got;
+      deps = clusters?.departmentNames || deps;
+      // Quien ya mira «Perú» o «Mundo» las ve al llegar. Solo la lista: redibujar el mapa cerraba lo abierto y quitaba el foco.
+      if (!shown || !body.isConnected || cur.tab === 'oficial') return;
+      const hold = holdBelow(body);
+      paint(cur);
+      viewReady(); // la versión B recorta la lista: después de medir, lo que se lee se movía media pantalla
+      hold();
+    });
+    const status = hasNews ? load('news/feeds.json') : null; // solo para la tabla del final: la lista no lo espera
+    const feed = await load('feed.json');
+    if (!body.isConnected) return; // la persona ya se fue: sus pestañas son las de la vista nueva, que tiene su propia dirección
     let cur = newsParams();
     let map = null;
     // Llega tras cargar el feed: si la persona ya se fue o siguió otro enlace, no se escribe sobre él (E26).
-    const setUrl = (p) => owner.replace(new URLSearchParams(Object.entries(p).filter(([, v]) => v)));
+    // La pestaña por defecto no se anota: no es un filtro.
+    // La vista es la que se acaba de elegir o la que anotó el mapa, que pudo llegar después de pintar la lista: con la de ``p``,
+    // un filtro la quitaba.
+    const setUrl = (p, vista = newsParams().vista) => owner.replace(new URLSearchParams(Object.entries({ ...p, vista }).filter(([k, v]) => v && !(k === 'tab' && v === 'oficial'))));
     const show = (p) => {
       // Parámetros de la URL validados: un valor desconocido no deja la lista vacía sin explicación.
       p = { ...p };
@@ -1128,24 +1165,32 @@ VIEWS.noticias = {
       if (p.peligro && p.peligro !== 'enso' && !HAZARD_LABEL[p.peligro]) p.peligro = '';
       Object.assign(p, AM.readFilter(p));
       cur = p;
+      shown = true;
       map?.update();
+      paint(p);
+    };
+    const paint = (p) => {
       const { tab } = p;
       $$('[data-tab]').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', String(on)); });
-      if (tab === 'oficial') {
-        const f = AM.readFilter(p);
-        const group = (g) => {
-          if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
-          const items = AM.filterItems(g.items, f);
-          return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
-            <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
-            ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
-        };
-        body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
-        $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
-        $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
-        return;
-      }
-      if (!clusters) { body.innerHTML = '<p class="card">Las noticias no están disponibles en esta publicación.</p>'; return; }
+      if (tab === 'oficial') paintOfficial(p);
+      else if (clusters) paintPress(p);
+      else body.innerHTML = noPress(clusters);
+    };
+    const paintOfficial = (p) => {
+      const f = AM.readFilter(p);
+      const group = (g) => {
+        if (g.id !== 'alertas' || !AM.isFiltered(f)) return html`<section class="card" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}<ul class="feed">${g.items.map((it) => officialItem(it))}</ul></section>`;
+        const items = AM.filterItems(g.items, f);
+        return html`<section class="card" id="fg-alertas-list" aria-labelledby="fg-${g.id}"><h2 id="fg-${g.id}">${g.label}</h2>${alertSources(g)}
+          <p class="notice notice-info amap-filtered">${raw(ICON.pin)}<span>Se muestran <strong>${items.length}</strong> de ${g.items.length} avisos según el filtro del mapa. <button type="button" class="linkish" data-clear-map>Quitar filtros</button></span></p>
+          ${items.length ? html`<ul class="feed">${items.map((it) => officialItem(it, f.dep))}</ul>` : html`<p class="muted">Ningún aviso con este filtro.</p>`}</section>`;
+      };
+      body.innerHTML = feed ? String(html`${feed.groups.map(group)}`) : '<p class="card">No disponible en esta publicación.</p>';
+      $('[data-clear-map]', body)?.addEventListener('click', () => { const n = { ...p, dep: '', fase: '', nivel: '', edad: '' }; setUrl(n); show(n); });
+      $$('.feed a', body).forEach((a) => a.addEventListener('click', () => map?.markDetail()));
+    };
+    const paintPress = (p) => {
+      const { tab } = p;
       const region = (clusters.clusters || []).filter((c) => c.region === tab);
       const byKind = (c) => !p.tipo || (c.kinds || ['diario']).some((k) => KIND_GROUP[k] === p.tipo);
       const byDep = (c) => (!p.dep || (c.departments || []).includes(p.dep)) && (!p.edad || Date.now() - Date.parse(c.last || c.first) <= Number(p.edad) * 36e5);
@@ -1163,8 +1208,7 @@ VIEWS.noticias = {
         ${tab === 'peru' ? html`<label class="dep-select"><span>Departamento</span><select id="news-dep"><option value="">Todo el Perú (${region.filter((c) => byKind(c) && byHaz(c)).length})</option>${depOpts.map((d) => html`<option value="${d}" ${d === p.dep ? 'selected' : ''}>${deps[d]} (${depCount[d] || 0})</option>`)}</select></label>` : ''}
         <label class="dep-select"><span>Peligro</span><select id="news-haz"><option value="">Todos (${hazBase.length})</option>${hazOpts.map(([h, l, n]) => html`<option value="${h}" ${h === p.peligro ? 'selected' : ''}>${l} (${n})</option>`)}</select></label>
       </div>`;
-      const hazWhat = p.peligro ? ` sobre ${(p.peligro === 'enso' ? 'El Niño / La Niña' : HAZARD_LABEL[p.peligro] || p.peligro).toLowerCase()}` : '';
-      const what = `${tab === 'peru' ? 'del Perú' : 'del mundo'}${p.dep && deps[p.dep] ? ` en ${deps[p.dep]}` : ''}${hazWhat}`;
+      const what = pressWhat(p, deps);
       $('#news-live').textContent = `${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what}`;
       body.innerHTML = String(html`${filters}<section class="card" aria-label="Noticias ${what}">${list.length ? html`<p class="muted small news-count">${list.length} ${list.length === 1 ? 'noticia' : 'noticias'} ${what} en los últimos ${clusters.days} días</p><ul class="feed">${list.map((c) => clusterItem(c, deps, p.dep))}</ul>` : html`<p class="muted">No hay noticias ${what} con este filtro en los últimos ${clusters.days} días.</p>`}</section>`);
       $$('.kind-chip', body).forEach((b) => b.addEventListener('click', () => {
@@ -1183,25 +1227,33 @@ VIEWS.noticias = {
       show(n);
     }));
     if (feed) {
-      map = await AM.mountAlertMap($('#alert-map'), {
+      const slot = $('#alert-map');
+      const mounted = AM.mountAlertMap(slot, {
         feed,
         getFilter: () => cur,
         onFilter: (partial) => {
           const n = { ...cur, ...partial };
           if (n.tab === 'mundo') n.tab = 'oficial';
-          setUrl(n);
+          setUrl(n, partial.vista);
           show(n);
         },
+      }).then((m) => {
+        map = m;
+        if (!m) slot.innerHTML = '';
+      }, (e) => {
+        console.error(e);
+        const hold = holdBelow(slot);
+        slot.innerHTML = String(AM.NO_MAP);
+        hold();
       });
+      // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
+      const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
+      if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
-    show(newsParams());
-    const box = $('#feeds-status .feeds-table');
-    box.innerHTML = feeds ? String(html`<div class="table-wrap"><table><thead><tr><th scope="col">Feed</th><th scope="col">Estado</th><th scope="col">Entradas</th><th scope="col">Más reciente</th></tr></thead><tbody>
-      ${feeds.feeds.map((f) => html`<tr><th scope="row"><a href="${safeUrl(f.url)}" rel="noopener" target="_blank">${f.name}</a><div class="muted small">${f.region === 'peru' ? (f.department && deps[f.department] ? deps[f.department] : 'Perú') : 'Mundo'} · ${KIND_LABEL[f.kind] || 'Diario'}${f.repairs && f.repairs.length ? ` · reparado: ${f.repairs.join(', ')}` : ''}</div></th>
-      <td>${f.skipped ? chip('na', f.skipped === 'robots' ? 'Omitido (robots.txt)' : 'Omitido') : f.ok ? (f.active ? chip('ok', 'Activo') : chip('watch', 'Sin novedades')) : chip('alert', 'No responde')}${f.error ? html`<div class="muted small">${f.error}</div>` : ''}${f.carried ? html`<div class="muted small">${f.skipped ? 'Corrida' : 'Lectura'} del ${F.fmtDateTime(f.checkedAt)}: este feed se lee una vez al día.</div>` : ''}</td>
-      <td>${f.items} (${f.relevant} sobre El Niño)</td><td>${f.latest ? F.fmtDate(f.latest.slice(0, 10)) : '—'}</td></tr>`)}</tbody></table></div>
-      <p class="muted small">${feeds.history.items} notas guardadas desde ${feeds.history.since ? F.fmtDate(feeds.history.since.slice(0, 10)) : '—'}; ${feeds.history.added} nuevas en esta corrida.</p>
-      ${feeds.carriedFrom ? html`<p class="muted small">Esta corrida no pudo leer los feeds: el estado y las noticias son los de la publicación del ${F.fmtDateTime(feeds.carriedFrom)}.</p>` : ''}`) : 'No disponible.';
+    if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
+    const [feeds] = await Promise.all([status, press]);
+    if (!body.isConnected) return; // la persona ya se fue
+    $('#feeds-status .feeds-table').innerHTML = feeds ? String(feedsTable(feeds, deps)) : 'No disponible.';
   },
 };
 
@@ -1347,10 +1399,22 @@ function shell() {
     const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = cur === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
-    storage('enso-theme', next);
+    if (!storage('enso-theme', next)) sayThemeNotKept();
     syncThemeBtn();
     document.dispatchEvent(new Event('theme:change'));
   });
+}
+
+/** El tema cambia, pero no quedará para otra visita: se dice junto al botón, una vez por visita, hasta el toque o la tecla siguiente. */
+let themeNote = null;
+function sayThemeNotKept() {
+  if (themeNote) return;
+  themeNote = document.createElement('p');
+  themeNote.className = 'ver-pop small';
+  themeNote.setAttribute('role', 'status');
+  themeNote.textContent = 'Este navegador no deja guardar el tema: vale hasta que cierre o recargue la página.';
+  $('.header-actions').append(themeNote);
+  for (const e of ['click', 'keydown']) document.addEventListener(e, () => themeNote.remove(), { capture: true, once: true });
 }
 
 function syncThemeBtn() {

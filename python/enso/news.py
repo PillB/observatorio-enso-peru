@@ -37,6 +37,7 @@ from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_ONLY_ADAPTERS, PERU_RE as PERU_WORD_RE
+from .textnorm import MORE, fit_text
 
 
 @dataclass(frozen=True)
@@ -814,7 +815,7 @@ def _similar(a: set[str], b: set[str]) -> bool:
 
 def _first_sentence(text: str) -> str:
     m = re.match(r"(.{40,320}?[.!?])(\s|$)", text)
-    return (m.group(1) if m else text[:280]).strip()
+    return m.group(1).strip() if m else fit_text(text, 281 + len(MORE))
 
 
 def _outlet(i: dict) -> str:
@@ -1011,6 +1012,26 @@ def new_lines(history: list[dict], fresh: list[dict], skipped: Optional[list] = 
         titles.setdefault(k, set()).add(t)
         out.append(f)
     return out
+
+
+def _todays(i: dict, f: dict) -> dict:
+    """Lo que ``f``, la lectura de hoy, cambia de la entrada guardada ``i``. Una pista que hoy no trae ningún lugar (una capa del
+    SENAMHI con el departamento vacío) no borra la que sí lo traía."""
+    had, has = ([k for k in PLACE_KEYS if (x.get("geoHint") or {}).get(k)] for x in (i, f))
+    return {k: f[k] for k in ("summary", "hazards", "geoHint") if k in f and (k != "geoHint" or has or not had)}
+
+
+def todays_texts(items: list[dict], found: list[dict]) -> int:
+    """Pone en memoria el resumen, los peligros y las pistas de lugar que un feed trae hoy en la misma entrada (``id``) del
+    histórico, que guarda los de la primera vez. Sin esto, los avisos vigentes el día en que cambia el lector seguían cortados
+    a media palabra, o sin un departamento que el lector ya reconoce, hasta vencer. Va antes de ``geo_overrides.apply_all``,
+    que ubica cada nota con esas pistas. El JSONL queda como se guardó, y no es una noticia nueva. Devuelve cuántas cambiaron."""
+    today = {f["id"]: f for f in found if f.get("summary")}
+    news = [(i, _todays(i, today[i["id"]])) for i in items if i["id"] in today]
+    old = [(i, new) for i, new in news if any(i.get(k) != new[k] for k in ("summary", "geoHint") if k in new)]
+    for i, new in old:
+        i.update(new)
+    return len(old)
 
 
 def latest_versions(items: list[dict], current: Iterable[dict] = ()) -> list[dict]:
@@ -1254,10 +1275,14 @@ def _foreign_outlet(f: Feed, e: dict, named_peru: bool) -> bool:
     return f.region == "peru" and not named_peru and bool(FOREIGN_TLD_RE.search(e.get("outletUrl") or ""))
 
 
+#: Lo que trae un lugar en una pista (``geoHint``), además de las categorías.
+PLACE_KEYS = ("ubigeo", "coords", "geo")
+
+
 def _geo_hint(f: Feed, e: dict) -> dict:
     """Lo que ubica la nota además del texto: códigos, coordenadas, lugares en campos propios y, en medios
     nacionales, las categorías (las de un medio regional son sus secciones: «Trujillo», «Edición Impresa»)."""
-    hint = {k: e[k] for k in ("ubigeo", "coords", "geo") if e.get(k)}
+    hint = {k: e[k] for k in PLACE_KEYS if e.get(k)}
     if e.get("categories") and not f.department:
         hint["categories"] = e["categories"]
     return hint

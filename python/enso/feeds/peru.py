@@ -7,6 +7,7 @@ import re
 from datetime import date
 from typing import Optional
 
+from ..textnorm import fit_text
 from . import COASTAL_SST_HARD, MONTHS_ES, FormatChanged, Parsed, check_series, fingerprint, period, trim_missing
 from .cpc import html_to_text
 
@@ -24,6 +25,8 @@ DATE_ES = re.compile(
     r"\b(\d{1,2})\s+(?:de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|se?tiembre|octubre|noviembre|diciembre)(?:\s+del?)?\s+(\d{4})\b",
     re.I,
 )
+#: Largo del resumen de un comunicado. Termina en una oración o en una palabra entera y dice que sigue (``fit_text``).
+SUMMARY_MAX = 700
 NUMBER_RE = re.compile(r"COMUNICADO\s+OFICIAL\s+(?:DEL?\s+)?ENFEN\s+N\s*[°ºo.]*\s*(\d{1,2})\s*[-–]\s*(\d{4})", re.I)
 
 
@@ -102,7 +105,7 @@ def _headline_summary(text: str, nm: re.Match) -> str:
         if len(lines[k].split()) >= 4 and _caps_line(lines[k]):
             end = _headline_end(lines, k)
             para = _first_sentences(lines[end: end + 11])
-            return re.sub(r"\s+([,.])", r"\1", f"{_headline_text(lines[k:end])}. {para}")[:700]
+            return fit_text(re.sub(r"\s+([,.])", r"\1", f"{_headline_text(lines[k:end])}. {para}"), SUMMARY_MAX)
     return ""
 
 
@@ -154,13 +157,15 @@ def parse_enfen_communique(text: str, *, source: str = "") -> Parsed:
             break
 
     summary = ""
-    rm = re.search(r"RESUMEN\s+EJECUTIVO\s+(.+?)(?=\s(?:Para\s+(?:este|el)|COMUNICADO\s+OFICIAL|Se\s+recomienda)|$)", flat, re.I)
+    # Hasta diciembre de 2026 también paraba en «para el», sin decirlo: el resumen del 13-2025 callaba que las condiciones
+    # cálidas eran las más probables desde abril («… de “No Activo”. Para este verano …»).
+    rm = re.search(r"RESUMEN\s+EJECUTIVO\s+(.+?)(?=\s(?:COMUNICADO\s+OFICIAL|Se\s+recomienda)|$)", flat, re.I)
     if rm:
-        summary = rm.group(1).strip()[:700]
+        summary = fit_text(rm.group(1), SUMMARY_MAX)
     else:
         body = flat[nm.end():]
         bm = re.search(r"(La\s+Comisi[oó]n\s+Multisectorial.+?\.)\s", body)
-        summary = bm.group(1)[:500] if bm else ""
+        summary = fit_text(bm.group(1), SUMMARY_MAX) if bm else ""
         if not summary:
             summary = _headline_summary(text, nm)
 
