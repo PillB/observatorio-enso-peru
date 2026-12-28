@@ -23,6 +23,7 @@ El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en b
 | **«Cómo amaneció», panel Afuera** (`#/`) | Cambia lo que se decide hoy, cabe en una línea y se actualiza solo | Un indicador del [contrato](contrato/externo.schema.json) con su `dimension`, desde un lector de `python/enso/tablero/ext_*.py`. La fila del tema lo resume (`modelo1.js`) y el detalle lo lista sin más código | Las diez filas llenan la pantalla sin desplazarse: una más, o una fila más alta, se acuerda antes |
 | **«Lo que viene»** (`#/viene`) | Es un pronóstico, con su modelo y su plazo | `python/enso/tablero/prospectiva.py` y `modelo2.js`. Un pronóstico propio se resume en una línea: `tarjetas.js`, como se explica abajo | Siempre dice «modelo» y cuánto ha acertado, si se sabe |
 | **Detalle de un tema** (`#/detalle/<tema>`) | Explica o abre un dato de la principal: un mapa, una tabla, una serie | `detalleDimension()` en `pantalla1.js`, entre la tabla y «Para mirar». Un enlace suelto, en `mirar.js` | Usa los mismos datos que la fila, para que no digan dos cosas. La ventana de la principal y esta página muestran lo mismo |
+| **«Indicadores»** (`#/indicadores`) | Siempre: es la lista de todo lo que el tablero lee | Un lector `ext_*.py` aparece solo. Un documento del sitio, en `lecturas.js` e `indicadores-sitio.js` | La clase (alerta solo si lo dijo una institución) y qué dice sin dato o atrasado |
 | **Una subpestaña con cuenta, nueva** | Es un tema propio que no cabe en los que hay | La lista de `pantalla3.js` y `tema()` en `app.js` | Lo de adentro no se dibuja sin sesión |
 | **Una subpestaña pública** (`#/publico/<id>`) | Tiene sentido por sí sola, también para quien no tiene cuenta | Una línea y un módulo, como se explica abajo | No aparece en la principal: quien solo mira esa pantalla no la verá |
 
@@ -57,7 +58,8 @@ Para un pronóstico con su propia fuente, como tormentas o dengue. Sale debajo d
 * `sedes` son las sedes activas, vacías si no hay datos internos. Se cuentan en el navegador: el módulo no las envía ni las guarda.
 * `hay` va en `false` cuando no hay nada o no se sabe; el texto distingue los dos casos.
 * `texto` lleva hasta 95 letras, para que quede en un renglón. Si el dato es de ejemplo, lo dice.
-* Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen.
+* Si el módulo falla o devuelve otra cosa, su línea dice por qué y las demás siguen. Lo mismo si su documento no llega en 20 segundos.
+* En modo sala estas líneas no salen: con letra de 24 px no entran.
 
 ## Una subpestaña pública, en tres archivos
 

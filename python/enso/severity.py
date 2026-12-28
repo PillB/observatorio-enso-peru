@@ -126,7 +126,7 @@ _RANGE_RE = re.compile(
     rf"\b(?:del|desde el)\s+{_DAY}(?P<d1>\d{{1,2}})(?:\s+de\s+(?P<m1>{_MON_RE}))?\s+(?:al|y)\s+{_DAY}(?P<d2>\d{{1,2}})"
     rf"\s+de\s+(?P<m2>{_MON_RE})(?:\s+del?\s+(?P<y>\d{{4}}))?", re.I)
 # «VIGENCIA: 21-10-2026 (13:00 h) al 22-10-2026 (13:00 h)»
-_VIGENCIA_RE = re.compile(r"VIGENCIA:\s*(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)\s*al\s*"
+_VIGENCIA_RE = re.compile(r"VIGENCIA:\s*(?:del\s+)?(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)\s*al\s*"
                           r"(\d{1,2})-(\d{1,2})-(\d{4})\s*\((\d{1,2}):(\d{2})\s*h\)", re.I)
 # COEN: «Ocurrió el 6/10/2026 a las 03:00» o «HECHOS Fecha y hora de la ocurrencia Descripción 18/10/2026 11:30 horas»
 _OCCURRED_RE = re.compile(r"(?:Ocurri[óo] el|Fecha y hora de (?:la )?ocurrencia Descripci[óo]n)\s+(\d{1,2})/(\d{1,2})/(\d{4})"

@@ -4,7 +4,6 @@ La verdad de estas pruebas se contó aparte, con un script suelto, sobre respues
 """
 
 import copy
-import gzip
 import json
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -16,21 +15,17 @@ import pytest
 np = pytest.importorskip("numpy")
 pytest.importorskip("eccodes")
 
+from capas_senamhi import FIX, capa, senamhi  # noqa: E402
 from enso.tablero import pro_archivo, pro_ecmwf, pro_lluvia, pro_red, pro_senamhi, prospectiva  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "docs" / "tablero" / "contrato"))
 import validar  # noqa: E402
 
-FIX = Path(__file__).parent / "fixtures" / "tablero" / "prospectiva"
 UTC = timezone.utc
 AHORA = datetime(2026, 12, 24, 19, 30, tzinfo=UTC)  # 14:30 en Lima
 HOY = date(2026, 12, 24)
 PIURA = (-5.1525, -80.6578)
-
-
-def _capa(nombre):
-    return gzip.decompress((FIX / f"{nombre}.json.gz").read_bytes())
 
 
 # --- 3.1.1: el número de la celda correcta --------------------------------------------------------------------------
@@ -190,11 +185,11 @@ def test_la_corrida_anterior_se_usa_rotulada_y_despues_de_48_horas_no(tmp_path, 
 # --- 3.2: SONICS y SILVIA -------------------------------------------------------------------------------------------
 
 def test_sonics_cuenta_lo_mismo_que_el_conteo_aparte():
-    eess = pro_senamhi.salud(pro_senamhi.filas(_capa("sonics-eess-01"), "x", "estubigeo,nivel"))
+    eess = pro_senamhi.salud(pro_senamhi.filas(capa("sonics-eess-01"), "x", "estubigeo,nivel"))
     pais = [sum(c[n] for c in eess.values()) for n in (3, 2, 1)]
     assert pais == [711, 262, 1396]
     assert [eess["20"][n] for n in (3, 2, 1)] == [10, 30, 53]
-    vias = pro_senamhi.vias(pro_senamhi.filas(_capa("sonics-vial-01"), "x", "longitud,coddep,nivel"))
+    vias = pro_senamhi.vias(pro_senamhi.filas(capa("sonics-vial-01"), "x", "longitud,coddep,nivel"))
     assert [round(sum(c[n] for c in vias.values()), 1) for n in (3, 2, 1)] == [747.1, 512.7, 1145.8]
 
 
@@ -209,27 +204,8 @@ def test_un_nivel_de_sonics_desconocido_detiene_la_lectura(texto):
         pro_senamhi.nivel_sonics(texto)
 
 
-def _senamhi(cambia=None):
-    """El GeoServer con las capas archivadas. La fecha de cada capa se corre un día por número, como en la real."""
-    def pide(direccion):
-        q = httpx.URL(direccion).params
-        capa, k = q["typeName"], int("".join(c for c in q["typeName"] if c.isdigit())[-1])
-        if "cuencas" in capa:
-            k = int(capa.split("prono")[1][0])
-        nombre = next(n for clave, n in (("cuencas", "silvia-1"), ("EESS", "sonics-eess-01"), ("VIAL", "sonics-vial-01"), ("SONICS-PRON", "sonics-rios-01")) if clave in capa)
-        doc = json.loads(_capa(nombre))
-        inicio = date(2026, 12, 24) if nombre == "silvia-1" else date(2026, 12, 23)
-        for f in doc["features"]:
-            if "fecha" in f["properties"]:
-                f["properties"]["fecha"] = f"{inicio + timedelta(days=k - 1)}Z"
-        if cambia:
-            doc = cambia(capa, k, doc)
-        return json.dumps(doc).encode()
-    return pide
-
-
 def test_la_capa_de_ayer_se_queda_en_ayer():
-    m = pro_senamhi.sonics(_senamhi(), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.sonics(senamhi(), HOY, prospectiva.iso(AHORA))
     assert m.ficha["estado"] == "ok" and m.ficha["corrida"] == "2026-12-23T05:00:00Z"
     dias = sorted({p["dia"] for p in m.pronosticos})
     assert dias == [(HOY + timedelta(days=k)).isoformat() for k in range(6)]
@@ -241,7 +217,7 @@ def test_el_total_no_cambia_con_las_filas_que_llegan():
             doc["features"] = [f for f in doc["features"] if f["properties"]["nivel"] != "Nivel 1"]
         return doc
 
-    m = pro_senamhi.sonics(_senamhi(recorta), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.sonics(senamhi(recorta), HOY, prospectiva.iso(AHORA))
     piura = {(e["dia"], e["total"]) for e in m.expuestos if e["ambito"]["codigo"] == "20" and e["que"] == "establecimientos_salud"}
     assert {t for _, t in piura} == {709} and len(piura) == 6
     # El padrón suma lo que publica el INEI para 2022: 594 hospitales, 2812 centros y 9009 puestos.
@@ -254,7 +230,7 @@ def test_el_total_no_cambia_con_las_filas_que_llegan():
     (lambda doc: {**doc, "features": [{**f, "properties": {"categoria": "3"}} for f in doc["features"]]}, "ya no trae"),
 ])
 def test_un_dia_danado_se_dice_y_no_se_vuelve_sin_peligro(daño, dice):
-    m = pro_senamhi.sonics(_senamhi(lambda capa, k, doc: daño(doc) if "EESS" in capa and k == 3 else doc), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.sonics(senamhi(lambda capa, k, doc: daño(doc) if "EESS" in capa and k == 3 else doc), HOY, prospectiva.iso(AHORA))
     assert m.ficha["estado"] == "error" and "Faltan 1 de 7 días" in m.ficha["detalle"] and dice in m.ficha["detalle"]
     assert "2026-12-25" not in {p["dia"] for p in m.pronosticos}
 
@@ -266,12 +242,12 @@ def test_dos_capas_con_la_misma_fecha_no_se_publican():
                 f["properties"]["fecha"] = "2026-12-24Z"
         return doc
 
-    m = pro_senamhi.silvia(_senamhi(repite), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.silvia(senamhi(repite), HOY, prospectiva.iso(AHORA))
     assert (m.pronosticos, m.ficha["estado"]) == ([], "error") and "misma fecha" in m.ficha["detalle"]
 
 
 def test_un_modelo_de_hace_tres_dias_se_dice_atrasado():
-    m = pro_senamhi.sonics(_senamhi(), HOY + timedelta(days=3), prospectiva.iso(AHORA))
+    m = pro_senamhi.sonics(senamhi(), HOY + timedelta(days=3), prospectiva.iso(AHORA))
     assert m.ficha["estado"] == "atrasado" and len({p["dia"] for p in m.pronosticos}) == 3
 
 
@@ -281,11 +257,11 @@ def test_un_departamento_toma_el_nivel_de_una_de_cada_diez_cuencas(niveles, alto
 
 
 def test_silvia_ubica_todas_las_cuencas_y_avisa_si_cambian():
-    m = pro_senamhi.silvia(_senamhi(), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.silvia(senamhi(), HOY, prospectiva.iso(AHORA))
     assert len(m.pronosticos) == 25 * 3
     piura = next(p for p in m.pronosticos if p["id"] == "movimiento_masa:20:2026-12-24")
     assert piura["lectura"] == "18 de 127 cuencas en nivel 4 o más" and piura["nivel"]["rango"] == 3
-    m = pro_senamhi.silvia(_senamhi(lambda capa, k, doc: {**doc, "features": doc["features"][:-40]}), HOY, prospectiva.iso(AHORA))
+    m = pro_senamhi.silvia(senamhi(lambda capa, k, doc: {**doc, "features": doc["features"][:-40]}), HOY, prospectiva.iso(AHORA))
     assert m.ficha["estado"] == "error" and "faltan" in m.ficha["detalle"] and not m.pronosticos
 
 
@@ -299,7 +275,7 @@ def test_el_documento_cumple_el_contrato_con_todo_y_con_todo_caido(tmp_path):
     assert validar.validar("prospectiva", copy.deepcopy(vacio)) == []
     assert [c["estado"] for c in vacio["corridas"]] == ["sin_dato", "error", "error"] and vacio["pronosticos"] == []
     pro_archivo.guardar(tmp_path, _corrida())
-    lleno = prospectiva.documento(tmp_path, AHORA, _senamhi(), True, [])
+    lleno = prospectiva.documento(tmp_path, AHORA, senamhi(), True, [])
     assert validar.validar("prospectiva", copy.deepcopy(lleno)) == []
     assert {p["peligro"] for p in lleno["pronosticos"]} == {"lluvia", "inundacion_fluvial", "movimiento_masa"}
     assert len(json.dumps(lleno, ensure_ascii=False).encode()) < 700_000
