@@ -69,7 +69,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
  * afuera. ``ids``: los temas de «Afuera», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
-export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
+export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => false, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
   let { valor: pref, aviso } = lee(almacen);
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
@@ -194,7 +194,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     },
     /** La vista que se dibuja, a partir de la completa. */
     vista(v) {
-      const suya = personaliza(v, pref, { altos, ids, apilada: apilada() });
+      const suya = personaliza(v, pref, { altos, ids, apilada: apilada(), baja: baja() });
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();

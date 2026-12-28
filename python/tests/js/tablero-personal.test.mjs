@@ -347,17 +347,17 @@ test('con 3 000 días y vistas al azar no se pierde un tema en alerta, no cambia
 
 // --- Con los datos del contrato -------------------------------------------------------------------------------------
 
-const filasDe = (texto) => new Map([...String(texto).matchAll(/<li><button type="button" class="tb-fila" data-dimension="(\w+)">[^]*?<\/li>/g)].map(([todo, id]) => [id, todo]));
+const filasDe = (texto) => new Map([...String(texto).matchAll(/<li><button type="button" class="tb-(?:fila|corta)" data-dimension="(\w+)"[^]*?<\/li>/g)].map(([todo, id]) => [id, todo]));
 
 test('quien quita todo lo que se puede sigue viendo los peligros, con las mismas palabras, y lee qué quitó', () => {
   const v = hoy(), pref = v.filas.reduce((p, f) => P.conOculto(p, 'temas', f.id, gravedad(f)), P.DE_SIEMPRE);
   const dibuja = (suya) => String(pantalla1(personaliza(v, suya, { altos: new Map(), ids: IDS }), AHORA));
   const antes = filasDe(dibuja(P.DE_SIEMPRE)), texto = dibuja(pref), quedan = filasDe(texto);
   assert.equal(antes.size, IDS.length);
-  assert.deepEqual([...quedan.keys()], ['lluvia', 'rios', 'quebradas', 'agua', 'transporte', 'impacto', 'enfen'], 'en el ejemplo, los cinco peligros están en alerta o sin dato');
+  assert.deepEqual(IDS.filter((id) => quedan.has(id)), ['lluvia', 'rios', 'quebradas', 'agua', 'transporte', 'impacto', 'enfen'], 'en el ejemplo, los cinco peligros están en alerta o sin dato');
   for (const [id, fila1] of quedan) assert.equal(fila1, antes.get(id));
   const pie = /Fuera de su vista: [^<]*/.exec(texto)[0];
-  for (const f of v.filas.filter((x) => ['salud', 'social', 'alimentos'].includes(x.id))) {
+  for (const f of v.filas.filter((x) => ['combustible', 'salud', 'medicinas', 'social', 'alimentos'].includes(x.id))) {
     assert.ok(pie.includes(f.titulo) && pie.includes(f.cifra || (f.chip === 'sin_dato' ? 'sin dato' : f.texto)), `de «${f.titulo}» falta cómo está hoy: ${pie}`);
   }
 });
@@ -677,4 +677,58 @@ test('con días que el modelo no trajo no se dice que no hay nivel, y lo que sí
   const nada = 'Nada junto a ríos con crecida prevista';
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e).expuesto), [nada, 'Sin dato: faltan días del modelo de ríos', nada], 'una corrida vieja trae todos sus días');
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e, 3).viene), ['', '; faltan días', ' atrasado'].map((x) => `ríos en rojo el mar 5 (modelo${x})`), 'la sección abierta también lo dice');
+});
+
+// --- Con «Afuera» en grupos y rojos propios ----------------------------------------------------------------------------
+
+const enPantalla = (texto) => [...texto.matchAll(/<button type="button" class="tb-(?:fila|corta)" data-dimension="(\w+)"/g)].map((m) => m[1]);
+const dibujo = (filas, pref) => String(pantalla1({ ...hoy(), ...dibujada(filas, pref), bloques: null }, AHORA));
+
+test('dentro de su grupo, a igual gravedad, manda el orden de la persona y no la hora', () => {
+  const g = (id, hora, grupo = 'crisis') => fila(id, 'r3', { grupo, hora });
+  const filas = [g('agua', '2027-01-04T11:00:00Z'), g('transporte', '2027-01-04T12:00:00Z'), g('combustible', '2027-01-04T10:00:00Z'), g('lluvia', '2027-01-04T12:05:00Z', 'riesgo')];
+  assert.deepEqual(enPantalla(dibujo(filas, P.DE_SIEMPRE)), ['transporte', 'agua', 'combustible', 'lluvia'], 'sin orden propio, lo más reciente primero');
+  assert.deepEqual(enPantalla(dibujo(filas, P.conOrden(P.DE_SIEMPRE, 'temas', ['lluvia', 'combustible', 'agua', 'transporte']))), ['combustible', 'agua', 'transporte', 'lluvia']);
+});
+
+test('una fila sin grupo se ve igual', () => {
+  assert.deepEqual(enPantalla(dibujo([fila('nuevo', 'r1')], P.DE_SIEMPRE)), ['nuevo']);
+});
+
+test('junto a un rojo del tablero van los avisos que la fila no nombra, y ningún corte suelto pasa por una cifra', () => {
+  const lista = [aviso('20', 'Piura', 2), aviso('24', 'Tumbes', 2), aviso('14', 'Lambayeque', 2), ind('agua-imprevistos', 'PE', 'Perú', { valor: 4, unidad: 'cortes', institucion: 'SUNASS' }),
+    ind('agua-imprevistos', '15', 'Lima', { valor: 3, unidad: 'cortes', institucion: 'SUNASS' }), ind('agua-imprevistos', '23', 'Tacna', { valor: 1, unidad: 'cortes', institucion: 'SUNASS' }),
+    ind('corte-imprevisto', '15', 'Lima', { valor: 1, unidad: 'cortes', institucion: 'SUNASS' })];
+  const oficial = conFila('agua', 'r2', lista);
+  const f = fila('agua', 'r3', { lista, hora: HORA, propio: true, oficial, dichos: [lista[3]] }), dice = masDatos(f, AHORA);
+  assert.deepEqual(solo(dice.niveles), [{ rango: 2, donde: 'además, Lambayeque' }], 'la fila ya dice «naranja en Piura y Tumbes»');
+  assert.deepEqual(dice.hechos.map((h) => [h.que, h.dice]), [['Donde más', 'Lima 3 y Tacna 1']]);
+});
+
+test('cuántas filas van completas depende de lo que haya abierto y del alto; las demás siguen en una línea con su nivel', () => {
+  const filas = IDS.map((id, k) => fila(id, k < 10 ? 'r3' : 'r2', { grupo: k < 3 ? 'crisis' : 'riesgo' }));
+  const van = (pref, mas = {}) => {
+    const texto = String(pantalla1({ ...hoy(), ...personaliza({ filas, bloques: null }, pref, { altos: new Map(), ids: IDS, ...mas }) }, AHORA));
+    assert.deepEqual([...enPantalla(texto)].sort(), [...IDS].sort(), 'ninguna se pierde');
+    return [...texto.matchAll(/class="tb-fila"/g)].length;
+  };
+  const abierta = { ...P.DE_SIEMPRE, plegadas: [] }, plegada = { ...P.DE_SIEMPRE, plegadas: ['nocuadra'] };
+  assert.deepEqual([van(plegada), van(abierta), van(plegada, { baja: true }), van(abierta, { baja: true })], [9, 8, 7, 6]);
+  assert.equal(van(P.conOculto(plegada, 'temas', 'agua', 2)), 8, 'decir qué se quitó ocupa un renglón');
+  assert.equal(van(abierta, { apilada: true, baja: true }), 9, 'apiladas se baja la página');
+});
+
+test('una fila en una línea dice si su color es de un modelo o del tablero, y qué dato le falta', () => {
+  const filas = [fila('agua', 'r1', { propio: true }), fila('rios', 'r1', { modelo: true, falta: 'Callao' }), fila('lluvia', 'r1')];
+  const texto = String(pantalla1({ ...hoy(), filas: filas.map((f) => ({ ...f, grupo: 'riesgo' })), disposicion: { amanecio: [['afuera']], viene: [], plegadas: [], completas: 0 } }, AHORA));
+  const dice = Object.fromEntries([...texto.matchAll(/class="tb-corta" data-dimension="(\w+)"[^>]*>(.*?)<\/button>/g)].map(([, id, x]) => [id, x.replace(/<[^>]+>/g, '')]));
+  assert.deepEqual(dice, { agua: 'r1 agua criterio del tablero', rios: 'r1 rios (modelo); sin dato: Callao', lluvia: 'r1 lluvia' });
+});
+
+test('en una ventana baja «No cuadra» muestra un caso menos y dice cuántos hay; apiladas, los de siempre', () => {
+  const [uno] = hoy().contraste.lineas, contraste = { ...hoy().contraste, sinInterno: false, lineas: Array.from({ length: 5 }, (_, k) => ({ ...uno, id: `caso-${k}`, incluye: [uno] })) };
+  const van = (mas) => String(pantalla1({ ...hoy(), ...personaliza({ ...hoy(), contraste }, { ...P.DE_SIEMPRE, plegadas: [] }, { altos: new Map(), ids: IDS, ...mas }) }, AHORA));
+  const casos = (texto) => [...texto.matchAll(/class="tb-tarjeta /g)].length;
+  assert.deepEqual([{}, { baja: true }, { baja: true, apilada: true }].map((x) => casos(van(x))), [4, 3, 4]);
+  assert.match(van({ baja: true }), /Ver todo \(5\)/);
 });

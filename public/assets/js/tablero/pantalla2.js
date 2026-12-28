@@ -1,13 +1,15 @@
 // Pantalla 2, «Lo que viene». Solo dibuja; las lecturas y el orden los decide modelo2.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
+import { cifra } from './cifras.js';
 import { AREA, comprobada, enumera, MEDIDA, PLAZO, porciento, porDecidir, urgencia } from './modelo2.js';
 import { DISPOSICION, paneles, SIN_INTERNO } from './paneles.js';
 import { chip, hora } from './piezas.js';
-import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
+import { cuando, diaLima, diaSemana, fechaCorta, hace, ms } from './tiempo.js';
 
 /** Cuántas zonas y medidas caben sin desplazarse. En la sala caben menos y con otra sección plegada, más: ``v.caben``. */
 export const CABEN = { tabla: 6, zonas: 3, medidas: 3 };
+export const AGRAVANTES = 3;
 
 const num = (v) => (v === null ? 's/d' : v < 0.01 ? '<1 %' : `${Math.round(v * 100)} %`);
 
@@ -54,6 +56,10 @@ function origen(corrida, comprobado, ahora) {
 const avance = (a) => html`<div><dt>${a.titulo}</dt><dd class="${a.hay ? '' : 'tb-falta'}">${a.texto}${a.enlace ? html` <a href="${a.enlace}">Ver detalle<span class="visually-hidden">: ${a.titulo}</span></a>` : ''}</dd></div>`;
 const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.map(avance)}</dl>` : '');
 
+const dia = (iso, ahora) => fechaCorta(diaLima(ms(iso) || ahora));
+const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>${cifra(i) ? `: ${cifra(i)}` : ''}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
+const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl>` : '');
+
 const cuantas = (n, una, varias) => [fmtNumber(n), n === 1 ? una : varias];
 
 /** La primera zona con lo que le viene y las que siguen. El orden es del modelo y provisional: lo dice también aquí. */
@@ -64,11 +70,11 @@ function primeras([primera, ...siguen]) {
 
 /** Lo que queda de «Riesgo» plegada. «Ninguna» se dice solo de la lluvia y solo si su modelo llegó; lo peor de cada modelo oficial va
  * siempre en su línea, aunque no sea de las primeras zonas, y ahí se lee también si el modelo falta. */
-function tiraZonas({ zonas, tabla, modelos }) {
+function tiraZonas({ zonas, tabla, modelos, agravantes = [] }) {
   const altas = zonas.filter(urgencia), nada = ['Ninguna', 'con lluvia fuerte probable (modelo)'];
   return [
     ...(tabla.length ? [] : [['s/d', 'proyección de lluvia']]), ...(altas.length ? primeras(altas) : tabla.length ? [nada] : []),
-    ...modelos.map((m) => [m.titulo, m.texto, m.rango >= 2]),
+    ...modelos.map((m) => [m.titulo, m.texto, m.rango >= 2]), ...(agravantes.length ? [['Agravantes', enumera(agravantes.map((x) => x.titulo.toLowerCase()), agravantes.length)]] : []),
   ];
 }
 
@@ -91,20 +97,28 @@ function cuerpoLluvia({ tabla, dias, corrida, comprobado }, caben, ahora) {
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > caben ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p>`;
 }
 
-const cuerpoZonas = ({ zonas }, caben) => html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
-      ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}`;
+const cuerpoZonas = ({ zonas, agravantes = [] }, caben, ahora) => html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
+      ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
+      ${agravantesDe(agravantes, ahora)}`;
 
 const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;
 
+/** Con agravantes que mostrar cabe una zona menos en cada tabla, también si «Riesgo» está plegada: van en su tira, que es angosta. Las
+ * demás siguen en «Ver las N zonas». Con las dos de abajo plegadas sobra alto. */
+function cuantasCaben({ caben, agravantes = [], disposicion: { plegadas } = DISPOSICION }) {
+  const son = { ...CABEN, ...caben };
+  return agravantes.length && !['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { ...son, tabla: son.tabla - 1, zonas: Math.max(1, son.zonas - 1) } : son;
+}
+
 export function pantalla2(v, ahora) {
-  const { medidas, demo, disposicion = DISPOSICION } = v, caben = { ...CABEN, ...v.caben };
+  const { medidas, demo, disposicion = DISPOSICION } = v, caben = cuantasCaben(v);
   // Las líneas de otros equipos (tormentas, dengue) van con «Riesgo»; si se pliega, pasan a la primera que quede abierta.
   const conLineas = ['zonas', 'medidas', 'lluvia'].find((id) => !disposicion.plegadas.includes(id));
   const mas = (id) => (id === conLineas ? propias(v.avances) : '');
   const son = {
     lluvia: { junto: html`<span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>`, demo: { prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoLluvia(v, caben.tabla, ahora)}${mas('lluvia')}` },
-    zonas: { junto: html`<span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>`, demo: { interno: demo.interno, prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoZonas(v, caben.zonas)}${mas('zonas')}`, resumen: () => tiraZonas(v) },
+    zonas: { junto: html`<span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>`, demo: { interno: demo.interno, prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoZonas(v, caben.zonas, ahora)}${mas('zonas')}`, resumen: () => tiraZonas(v) },
     medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas, ahora)}${mas('medidas')}`, resumen: () => tiraMedidas(v) },
   };
   return html`<div class="tb-p2">${paneles(son, disposicion, 'viene')}</div>`;
