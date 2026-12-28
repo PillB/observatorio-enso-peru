@@ -34,11 +34,12 @@ CSV_FILE = "csv/catalogo-fuentes.csv"
 HISTORICO = ROOT / "data" / "historico" / "fuentes.json"
 REPO = "github.com/PillB/"
 
-#: Pestañas del sitio donde se ve lo que sale de una fuente (ruta: nombre, como en ``public/assets/js/sitio.js``).
+#: Pestañas del sitio donde se ve lo que sale de una fuente (ruta: nombre, como en ``public/assets/js/sitio.js``). El
+#: Tablero es otra página, con su propio ingreso.
 VIEWS = {
     "": "Resumen", "boletin": "Boletín", "costero": "El Niño Costero", "pacifico": "Pacífico",
     "oceano": "Océano y atmósfera", "mapa": "Mapa", "historia": "Historia", "memoria": "Memoria de desastres",
-    "zona": "Mi zona", "noticias": "Noticias", "datos": "Datos",
+    "zona": "Mi zona", "noticias": "Noticias", "datos": "Datos", "tablero": "Tablero",
 }
 
 #: Los grupos, en el orden en que se muestran: id, título y qué hay en cada uno.
@@ -66,13 +67,14 @@ GROUPS = [
 ]
 
 _COSTA, _TODO_ALERTA = ("noticias", "zona"), ("boletin", "noticias", "zona")
+_TABLERO = ("tablero",)
 #: Para qué se usa cada fuente de ``observatory.SOURCES`` y en qué pestañas se ve.
 SOURCE_USE: dict[str, tuple[str, tuple[str, ...]]] = {
     "cpc-wksst": ("Anomalía semanal por región Niño y colores del mapa", ("", "costero", "oceano", "mapa", "datos")),
     "cpc-sstoi": ("Anomalía mensual por región Niño y señal del equipo GRD", ("", "pacifico", "oceano", "datos")),
     "psl-ersst6-nino12": ("Serie larga de Niño 1+2, desde 1950", ("oceano", "datos")),
     "psl-ersst6-nino34": ("Serie larga de Niño 3.4, desde 1950", ("oceano", "datos")),
-    "cpc-nino34-detrend": ("Contraste de la serie de Niño 3.4; no se grafica", ()),
+    "cpc-nino34-detrend": ("Contraste de la serie larga de Niño 3.4; si un mes reciente no cuadra, se publica su valor", ("oceano", "datos")),
     "cpc-rnino34": ("Contraste del RONI; no se grafica", ()),
     "cpc-roni": ("Índice oficial de la NOAA", ("", "pacifico", "datos")),
     "cpc-oni": ("Índice tradicional, como referencia", ("pacifico", "datos")),
@@ -86,7 +88,7 @@ SOURCE_USE: dict[str, tuple[str, tuple[str, ...]]] = {
     "cpc-godas-d20": ("Cálculo de la profundidad de la termoclina", ("", "oceano", "datos")),
     "igp-icen": ("Índice oficial de la costa y eventos pasados", ("", "costero", "historia", "memoria", "datos")),
     "cpc-ensodisc": ("Estado de alerta de la NOAA", ("", "boletin", "pacifico", "noticias")),
-    "enfen-comunicados": ("Estado de alerta del Perú y su perspectiva", ("", "boletin", "costero", "noticias")),
+    "enfen-comunicados": ("Estado de alerta del Perú y su perspectiva", ("", "boletin", "costero", "noticias", "tablero")),
 }
 #: Lo mismo para las demás entradas del registro que lee el pipeline (id: grupo, uso, pestañas).
 REPORT_USE: dict[str, tuple[str, str, tuple[str, ...]]] = {
@@ -127,62 +129,80 @@ SERVIDOR = {
 FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("senamhi-idesep-avisos", "alertas", "Nivel y zonas por día de los avisos meteorológicos (GeoServer IDESEP)", "SENAMHI",
      "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
-     "Nivel de cada aviso meteorológico y qué distritos cubre cada día", _TODO_ALERTA, PUBLICA),
+     "Qué distritos cubre cada día un aviso meteorológico y con qué nivel, y los avisos que la lista copiada anoche aún no trae",
+     (*_TODO_ALERTA, "tablero"), PUBLICA),
+    ("senamhi-geoserver-tablero", "alertas", "Umbrales de lluvia, estaciones de ríos, embalses y quebradas con lo expuesto", "SENAMHI",
+     "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
     ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
-     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", (), PUBLICA),
+     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", _TABLERO, PUBLICA),
     ("cdc-observatorio-clima", "alertas", "Observatorio de Clima y Salud: casos de dengue por distrito y semana desde 2018", "MINSA, CDC Perú",
-     "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/", "Ajustar y probar el modelo de dengue por distrito", (), PUBLICA),
+     "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/", "Ajustar y probar el modelo de dengue por distrito", _TABLERO, PUBLICA),
     ("cdc-dengue-distrito", "alertas", "Sala situacional diaria de dengue: casos por distrito y semana", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue",
      "Listas de distritos donde se esperan más casos o puede empezar un brote, para el tablero estratégico. Son un modelo propio, "
-     "no un aviso", (), PUBLICA),
+     "no un aviso", _TABLERO, PUBLICA),
     ("defensoria-conflictos", "alertas", "Reporte mensual de conflictos sociales, por departamento", "Defensoría del Pueblo",
-     "https://www.defensoria.gob.pe/adjuntia/prevencion-de-conflictos/", "Contexto social, en el tablero estratégico", (), PUBLICA),
+     "https://www.defensoria.gob.pe/adjuntia/prevencion-de-conflictos/", "Contexto social, en el tablero estratégico", _TABLERO, PUBLICA),
     ("mtc-vias", "alertas", "Reporte diario de vías nacionales interrumpidas y restringidas", "MTC, centro de emergencias",
      "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
-     "Transporte, en el tablero estratégico", (), PUBLICA),
+     "Transporte, en el tablero estratégico", _TABLERO, PUBLICA),
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
-     "Cortes de agua en curso por departamento, en el tablero estratégico", (), PUBLICA),
+     "Cortes de agua en curso por departamento, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("minem-emergencias", "alertas", "Resoluciones que declaran o terminan una emergencia de suministro de combustibles o gas", "MINEM",
+     "https://www.gob.pe/institucion/minem/normas-legales",
+     "Combustible y gas, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("contraloria-medicinas", "alertas", "Notas de sus visitas a establecimientos de salud: medicinas que faltan", "Contraloría",
+     "https://www.gob.pe/institucion/contraloria/noticias",
+     "Medicinas, en el tablero estratégico. Visita unos pocos establecimientos", _TABLERO, PUBLICA),
+    ("defensoria-notas", "alertas", "Notas diarias de sus intervenciones: protestas y bloqueos", "Defensoría del Pueblo",
+     "https://www.defensoria.gob.pe/noticias/", "Problemas sociales, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-diarreas", "alertas", "Boletín semanal de enfermedades diarreicas agudas, por departamento", "MINSA, CDC Perú",
-     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-respiratorias", "alertas", "Boletín semanal de infecciones respiratorias en menores de 5 años", "MINSA, CDC Perú",
-     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-leptospirosis", "alertas", "Boletín semanal de leptospirosis", "MINSA, CDC Perú",
-     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", (), PUBLICA),
+     "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", _TABLERO, PUBLICA),
     ("midagri-mercado", "alertas", "Boletín diario del Gran Mercado Mayorista de Lima: ingreso de alimentos", "MIDAGRI",
-     "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", (), PUBLICA),
+     "https://www.gob.pe/institucion/midagri/informes-publicaciones", "Alimentos, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("defunciones", "alertas", "Certificados de defunción (SINADEF): muertes por toda causa, por mes y departamento donde ocurrieron",
+     "Minsa, SINADEF", "https://www.datosabiertos.gob.pe/dataset/informaci%C3%B3n-de-fallecidos-del-"
+     "sistema-inform%C3%A1tico-nacional-de-defunciones-sinadef-ministerio",
+     "Salud, en el tablero estratégico. El archivo llega por el recolector del "
+     "Perú, que solo sube totales", _TABLERO, "Datos abiertos del Minsa; ODC-BY 1.0 según su copia en Zenodo"),
     ("cenepred-coen-fen-2027", "riesgo", "Escenario de riesgo ante El Niño 2026-2027, por manzana (Piura, Tumbes y Lambayeque)",
      "CENEPRED", "https://sigrid.cenepred.gob.pe/sigridv3/", "Manzanas en riesgo, con población y viviendas del censo 2017 "
      "(INEI)", ("memoria", "zona"), PUBLICA),
     ("ecmwf-ens-lluvia", "riesgo", "Probabilidad de lluvia a 15 días (modelo IFS, 51 pronósticos, datos abiertos)", "ECMWF",
-     "https://data.ecmwf.int/forecasts/", "Lo que viene, en el tablero estratégico. Es un modelo, no un aviso", (), "CC BY 4.0"),
+     "https://data.ecmwf.int/forecasts/", "Lo que viene, en el tablero estratégico. Es un modelo, no un aviso", _TABLERO, "CC BY 4.0"),
     ("noaa-goes19-lluvia", "riesgo", "Lluvia estimada por el satélite GOES-19, cada 10 minutos (Enterprise Rain Rate)", "NOAA / NESDIS",
      "https://registry.opendata.aws/noaa-goes/", "Tormentas de las próximas 6 horas, en el tablero estratégico: dónde llueve y hacia "
-     "dónde va. Es una estimación desde el espacio, no un pluviómetro", (), "Dominio público (EE. UU.)"),
+     "dónde va. Es una estimación desde el espacio, no un pluviómetro", _TABLERO, "Dominio público (EE. UU.)"),
     ("noaa-gfs-ambiente", "riesgo", "Humedad, energía para tormentas y lluvia del modelo GFS", "NOAA / NCEP",
      "https://registry.opendata.aws/noaa-gfs-bdp-pds/", "Tormentas de las próximas 6 horas, en el tablero estratégico. Es un modelo, "
-     "no un aviso", (), "Dominio público (EE. UU.)"),
+     "no un aviso", _TABLERO, "Dominio público (EE. UU.)"),
     ("ecmwf-ifs-ambiente", "riesgo", "Humedad, energía para tormentas y lluvia del modelo IFS (datos abiertos)", "ECMWF",
      "https://www.ecmwf.int/en/forecasts/datasets/open-data", "Tormentas de las próximas 6 horas, en el tablero estratégico. Es un "
-     "modelo, no un aviso", (), "CC BY 4.0"),
+     "modelo, no un aviso", _TABLERO, "CC BY 4.0"),
     ("senamhi-sonics-silvia", "riesgo", "Modelos SONICS (crecidas de ríos, 7 días) y SILVIA (movimientos en masa, 3 días)", "SENAMHI",
-     "https://idesep.senamhi.gob.pe/geoserver/", "Lo que viene, en el tablero estratégico. Son modelos, no avisos", (), PUBLICA),
+     "https://idesep.senamhi.gob.pe/geoserver/", "Lo que viene, en el tablero estratégico. Son modelos, no avisos", _TABLERO, PUBLICA),
     ("indeci-limites", "territorio", "Límites de distritos, provincias y departamentos", "INDECI (GEOSINPAD)",
      "https://geosinpad.indeci.gob.pe/", "Dibujar los mapas del Perú y ubicar coordenadas",
-     ("boletin", "memoria", "zona", "noticias"), PUBLICA),
+     ("boletin", "memoria", "zona", "noticias", "tablero"), PUBLICA),
     ("inei-censo-2025", "territorio", "Censos Nacionales 2025: población, viviendas y servicio de agua por distrito", "INEI",
-     "https://redatamcpv2025.inei.gob.pe/", "Listas de distritos por dengue, para el tablero estratégico", (), PUBLICA),
+     "https://redatamcpv2025.inei.gob.pe/", "Listas de distritos por dengue, para el tablero estratégico", _TABLERO, PUBLICA),
     ("idep-centros-poblados", "territorio", "Centros poblados (censo 2017)", "INEI, IGN y SDOT-PCM, vía la IDEP",
      "https://www.idep.gob.pe/", "Ubicar un aviso o un registro dentro de su distrito", ("memoria", "zona", "noticias"), PUBLICA),
     ("idep-cuencas", "territorio", "Unidades hidrográficas (cuencas)", "ANA, vía la IDEP", "https://www.idep.gob.pe/",
      "Capa de cuencas y cuenca de cada registro", ("memoria", "noticias"), PUBLICA),
     ("idep-carta-nacional", "territorio", "Carta Nacional 1:100 000: ríos, quebradas, lagunas y nevados", "IGN, vía la IDEP",
      "https://www.idep.gob.pe/", "Ubicar lo que nombra un río o una laguna, y dibujar los ríos", ("memoria", "noticias"), PUBLICA),
+    ("openstreetmap", "territorio", "Nombres y coordenadas de lugares del Perú", "Colaboradores de OpenStreetMap",
+     "https://www.openstreetmap.org/copyright", "Buscador de lugares del mapa de tormentas", _TABLERO, "ODbL 1.0"),
     ("natural-earth", "territorio", "Línea de costa y países", "Natural Earth", "https://www.naturalearthdata.com/",
      "Mapa de la temperatura del mar", ("mapa",), "Dominio público"),
     ("smithsonian-gvp", "territorio", "Coordenadas de los volcanes del sur del Perú",
@@ -201,7 +221,7 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "Unidades de cada columna de DesInventar", ("memoria",), "Se cita; no se redistribuye"),
     ("era5-land", "calculo", "ERA5-Land: temperatura habitual por distrito, tomada del Observatorio de Clima y Salud del CDC Perú",
      "Copernicus Climate Change Service, ECMWF", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
-     "Modelo de dengue por distrito: en qué época del año favorece al zancudo", (), "CC BY 4.0"),
+     "Modelo de dengue por distrito: en qué época del año favorece al zancudo", _TABLERO, "CC BY 4.0"),
     ("bom-soi", "calculo", "SOI mensual en escala Troup, copia archivada", "Bureau of Meteorology (Australia)",
      "http://www.bom.gov.au/climate/enso/soi/", "Validar el SOI que calcula el observatorio; no se publica", (),
      "No se republica"),

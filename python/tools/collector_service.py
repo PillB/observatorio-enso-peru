@@ -83,8 +83,9 @@ class Problem(Exception):
         self.code, self.hint = code, hint
 
 
-class Stopped(Exception):
-    """El sistema detuvo la corrida (apagado, cierre de sesión o reinstalación)."""
+class Stopped(BaseException):
+    """El sistema detuvo la corrida (apagado, cierre de sesión o reinstalación). No es una ``Exception``: quien sigue con las demás
+    fuentes cuando una falla no puede tomar esto por una falla."""
 
 
 # --- Rutas y configuración ---------------------------------------------------

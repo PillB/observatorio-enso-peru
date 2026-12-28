@@ -506,6 +506,27 @@ test('Los flujos que nombran el sitio usan el de Cloudflare, o el de N8N_SITE_UR
   }
 });
 
+test('Reloj del Tablero: pide a la hora lo que los flujos de GitHub escuchan, y un rechazo se nota', () => {
+  const w = JSON.parse(readFileSync(join(HERE, '..', 'dist', 'enso-n8n-reloj.json'), 'utf8'));
+  const flujo = (f) => readFileSync(join(HERE, '..', '..', '.github', 'workflows', f), 'utf8');
+  const de = (n) => w.nodes.find((x) => x.name === n).parameters;
+  const cadaUno = [['Cada hora', 'enso-tablero', 'tablero.yml'], ['Con cada corrida del ECMWF', 'enso-prospectiva', 'tablero-prospectiva.yml']];
+  for (const [reloj, evento, archivo] of cadaUno) {
+    const pedido = de(w.connections[reloj].main[0][0].node);
+    assert.ok(pedido.jsonBody.includes(`event_type: '${evento}'`), reloj);
+    assert.ok(flujo(archivo).includes(`types: [${evento}]`), `${archivo} no escucha ${evento}`);
+    assert.equal(pedido.options.response, undefined, 'con neverError un token vencido pasaría en silencio');
+  }
+  assert.equal(w.settings.timezone, 'America/Lima');
+  // Los turnos del ECMWF son los de GitHub, en hora de Lima.
+  const utc = de('Con cada corrida del ECMWF').rule.interval.flatMap(({ expression }) => {
+    const [m, h] = expression.split(' ');
+    return h.split(',').map((x) => `${m} ${(Number(x) + 5) % 24} * * *`);
+  });
+  const enGithub = [...flujo('tablero-prospectiva.yml').matchAll(/cron: '([^']+)'/g)].map((x) => x[1]);
+  assert.deepEqual(utc.sort(), enGithub.sort());
+});
+
 test('Extractor: valida el pedido y convierte la respuesta de OpenAI', async () => {
   const cfg = { 'Configuración': [{ json: { model: 'gpt-x', max_chars: 50 } }] };
   const pedido = (body) => runCode('extraer-pedido', {}, { ...cfg, 'Petición del pipeline': [{ json: { body } }] });
@@ -527,7 +548,7 @@ test('Extractor: valida el pedido y convierte la respuesta de OpenAI', async () 
 });
 
 test('docs/n8n.md cuenta los flujos de n8n/dist', () => {
-  const words = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6 };
+  const words = { uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7 };
   const m = /Hay (\w+) flujos/.exec(readFileSync(join(HERE, '..', '..', 'docs', 'n8n.md'), 'utf8'));
   assert.ok(m);
   assert.equal(words[m[1]], readdirSync(join(HERE, '..', 'dist')).filter((f) => f.endsWith('.json')).length);

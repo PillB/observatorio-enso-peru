@@ -14,7 +14,7 @@ function campo(id, etiqueta, ayuda, valor) {
 }
 
 /** La lista de peligros, que se ordena con dos botones: funciona igual con teclado, dedo o lector de pantalla. */
-function peligros(iniciales) {
+function peligros(iniciales, alMover) {
   let lista = [...iniciales].sort((a, b) => a.orden - b.orden).map((p) => ({ ...p }));
   const nodo = h('ol', { class: 'gc-list' });
   function mueve(i, d) {
@@ -22,6 +22,7 @@ function peligros(iniciales) {
     if (j < 0 || j >= lista.length) return;
     [lista[i], lista[j]] = [lista[j], lista[i]];
     dibuja();
+    alMover();
     nodo.children[j].querySelector(d < 0 ? '[data-sube]' : '[data-baja]').focus();
   }
   const dibuja = () => pon(nodo, lista.map((p, i) => h('li', { class: 'gc-item tc-fila' }, h('h3', {}, `${i + 1}. ${p.nombre}`), h('div', { class: 'gc-actions' },
@@ -47,7 +48,7 @@ export async function vistaConfig(raiz, cx, mensaje = '') {
   const { rev, config, autor, guardadoEn } = await api('config');
   const horas = Object.entries(config.maxHoras).map(([t, v]) => campo(`maxHoras.${t}`, TIPOS[t].titulo, 'Horas que vale cada dato.', v));
   const reglas = Object.entries(config.reglas).map(([k, v]) => campo(`reglas.${k}`, ...(REGLA[k] || [k, 'Número de la regla.']), v));
-  const orden = peligros(config.peligros);
+  const orden = peligros(config.peligros, cx.toca);
   const votada = h('input', { type: 'checkbox', checked: config.peligros.every((p) => p.origen === 'votacion') });
   const alerta = h('p', { class: 'gc-error', role: 'alert' });
   const lee = (campos, pre) => Object.fromEntries(campos.map((c) => [c.id.slice(pre.length), numeroDe(c.input.value.trim(), { min: 0, max: 8760 })]));
@@ -68,11 +69,12 @@ export async function vistaConfig(raiz, cx, mensaje = '') {
     }
   }
 
-  const form = h('form', { novalidate: true, onsubmit: guarda },
+  const form = h('form', { novalidate: true, onsubmit: guarda, oninput: cx.toca, onchange: cx.toca },
     h('h2', { class: 'dc-h' }, 'Cuánto vale cada dato'), h('div', { class: 'tc-campos' }, horas.map((c) => c.nodo)),
     h('h2', { class: 'dc-h' }, 'Orden de los peligros'), h('label', { class: 'tc-opcion' }, votada, h('span', {}, 'Este orden salió de la votación')), h('p', { class: 'tc-ayuda' }, 'Sin marcar, las pantallas dicen que es provisional.'), orden.nodo,
     h('h2', { class: 'dc-h' }, 'Cortes de las reglas'), h('div', { class: 'tc-campos' }, reglas.map((c) => c.nodo)),
     alerta, h('div', { class: 'tc-pie' }, h('button', { type: 'submit', class: 'btn btn-primary' }, 'Guardar la configuración')));
+  cx.muestra();
   pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Configuración'), h('p', { class: 'muted' }, rev ? `Último cambio: ${autor}, ${cuando(guardadoEn)}.` : 'Valores provisionales: nadie los confirmó todavía.')), form);
   cx.di(mensaje);
   raiz.querySelector('h1').focus();
