@@ -142,9 +142,9 @@ escribir un número de lugar. Elegida: flechas, con «Llevar al inicio» en las 
 | Qué | Cómo está |
 |---|---|
 | Que la regla de seguridad se cumpla siempre y no solo en los ejemplos | Hecho: 3 000 días y vistas al azar, con semilla fija |
-| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban y la tercera, 13 más; ya tienen la suya |
+| Que cada prueba pueda fallar | Hecho con 208 mutaciones escritas a mano: todas hacen fallar una prueba. No son todas las posibles: la segunda revisión halló 19 que pasaban, la tercera 13 y la cuarta 12; las que cambian lo que se lee ya tienen la suya |
 | Que se pruebe con datos de verdad | Hecho con un día, el 24 de diciembre, y los modelos del SENAMHI de esa semana, con ríos y deslizamientos en rojo. Falta un día tranquilo |
-| Que lo revise alguien que no lo escribió | Hecho tres veces, con cinco sesiones separadas cada una: tres vetos, después dos y después ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
+| Que lo revise alguien que no lo escribió | Hecho cuatro veces, con cinco sesiones separadas cada una: tres vetos, después dos y en las dos últimas ninguno. [Qué hallaron](../rondas/2026-12-28-vista-personal-del-tablero.md) |
 | Que se mire el error y no solo el promedio | Hecho: se buscó el mismo error en el resto del sitio y aparecieron 15 |
 | La menor cantidad de piezas | Hecho: sin servidor, sin bibliotecas y sin pedidos nuevos |
 | Que lo prueben quienes lo van a usar | Falta. Con cinco personas una mañana basta para saber si encuentran «Personalizar» y qué pliegan |

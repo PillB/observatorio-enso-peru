@@ -1,6 +1,23 @@
 # 2026-12-28 · La vista de cada persona en el Tablero: plegar, ordenar y elegir, sin perder un aviso
 
-Cuatro rondas del mismo cambio, la última arriba. Qué hace, por qué así y qué falta: [la vista de cada persona](../tablero/preferencias.md).
+Cinco rondas del mismo cambio, la última arriba. Qué hace, por qué así y qué falta: [la vista de cada persona](../tablero/preferencias.md).
+
+## La vista de cada persona, cuarta revisión: solo lo último, unido con `main`
+
+Cinco sesiones nuevas miraron nada más lo que cambió desde la tercera y la unión con `main`. Ningún veto: SEC con PRL aprobó sin hallazgos; las
+otras cuatro, con cambios. Todo lo que pidieron está corregido.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos cambios buenos por separado se leían mal juntos: `main` agregó las muertes por toda causa a la fila de «Salud», y al lado quedó «Donde más: Lima 5836», que son casos de dengue | «las muertes que ya dice la fila de Salud no se repiten al lado…» |
+| R1 | Meta: cada cifra dice de qué es, aunque la frase vecina cambie | La misma |
+| R2 | Un peligro que `QUE` no nombra dejaba sin dibujar todo el Tablero. El arreglo de la tercera quitó la salida de emergencia al hacer la tira general | «un peligro que esta página no conoce se nombra y no la deja en blanco» |
+| R3 | Para «Donde más»: buscar el asunto en el nombre del indicador (vuelve a adivinar) o que lo diga quien arma la fila, en `asunto` (elegida). Un cambio en porcentaje no se compara entre lugares: 72 % más donde mueren pocos es casi nada | La de R0 |
+| R4 | T175 lleva los máximos con el orden que cada persona ponga | `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
+| R5 | `asunto` y `masVacio` en `modelo1.js`; `queEs` y `deQuien` en `modelo2.js`; `relee` en `personalizar.js` marca como viejo el dato si otra pestaña cambió la vista | `tablero-personal.test.mjs` |
+| R6 | QRE probó 89 mutaciones nuevas y halló doce que pasaban; las que cambian lo que se lee tienen su prueba | `test_una_pestana_que_dejo_de_recibir_datos_no_deshace_lo_quitado_en_otra` |
+| R7 | Se simuló: un peligro nuevo, un aviso oficial entre los modelos, un embalse sin cifra, el texto más espaciado que permite WCAG 1.4.12 | «un aviso oficial no se llama modelo…», `test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice` |
+| R8 | La tabla abierta de «Riesgo» tampoco decía si al modelo le faltaban días; ahora lleva el mismo rótulo que la tira | «con días que el modelo no trajo no se dice que no hay nivel…» |
 
 ## La vista de cada persona, tercera revisión: lo que calla una tira, dicho por el que lo sabe
 
@@ -27,7 +44,7 @@ vetaron por un defecto que la primera ronda no vio y que los arreglos no tocaron
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | «Riesgo» plegada decía «Ninguna con lluvia fuerte o crecida probable» también cuando el modelo de ríos no había llegado o ya había vencido, y un río en rojo fuera de la primera zona no se veía. En un teléfono, «Mostrar todo» subía la página 1146 px. Al calmarse un dato, el tablero guardaba lo que tenía en memoria y borraba lo que otra pestaña acababa de cambiar | Una por hallazgo, abajo |
-| R1 | Meta: una versión corta solo niega lo que leyó, y plegar no deja la página más alta que no plegar en los tamaños que se prueban | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
+| R1 | Meta: una versión corta solo niega lo que leyó, y desde 720 px de alto plegar no deja «Lo que viene» más alta que no plegar; más bajo, T175 | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
 | R2 | Causa común: una cuenta en cero salía de `zonas`, donde «no llegó» y «no hay» valen lo mismo. `peorModelo` ya los distinguía y nadie lo usaba en esa pantalla | `test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe` |
 | R3 | Para los ríos: callar la palabra «crecida» (la falta seguiría sin verse) o una línea propia que va siempre (elegida). Para «Medidas»: ensanchar la tira otra vez, que le quita sitio a la vecina, o dejar solo qué señales tienen dato (elegida, T183) | Las mismas |
 | R4 | Objeciones nuevas en las decisiones 1 y 4 del [documento](../tablero/preferencias.md); T181 a T183 son nuevas, y T171 y T176 dicen un costo que callaban | En el documento |

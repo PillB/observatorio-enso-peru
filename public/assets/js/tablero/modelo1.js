@@ -42,6 +42,8 @@ export const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()
 
 const esEstacion = (i) => i.ambito.nivel === 'estacion';
 export const esEmbalse = (i) => i.familia === 'embalse';
+/** De dos embalses, el más vacío; uno sin cifra no es el más vacío. */
+export const masVacio = (a, b) => (a.valor === null) - (b.valor === null) || a.valor - b.valor;
 
 /** Cómo se llama un departamento: como lo escribe la fuente o, si solo dio partes de él, como está en el catálogo. */
 const nombreDep = (codigo, lista, ambito) => lista.find((i) => i.ambito.codigo === codigo)?.ambito.nombre || DEP_NAMES[codigo] || ambito.nombre;
@@ -130,7 +132,7 @@ function conNivel(lista) {
  * cortadas importan más que 13 notas o que 634 km con crecida posible. */
 export const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titulares' ? 1 : 0);
 const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional')
-  || esEmbalse(a) - esEmbalse(b) || (esEmbalse(a) ? a.valor - b.valor : (b.valor ?? 0) - (a.valor ?? 0)); // de los embalses, el más vacío, y después de lo que se cuenta
+  || esEmbalse(a) - esEmbalse(b) || (esEmbalse(a) ? masVacio(a, b) : (b.valor ?? 0) - (a.valor ?? 0)); // de los embalses, el más vacío, y después de lo que se cuenta
 
 const delPais = (lista, familia) => lista.find((i) => i.familia === familia && i.ambito.codigo === 'PE' && vivo(i) && i.valor !== null);
 
@@ -159,12 +161,12 @@ function muertes(lista) {
   return mes ? { texto: `muertes por toda causa en ${mes[1]}: ${frenteA(i.valor, 'hace un año')}`, hora: i.datosHasta, dichos: [i] } : null;
 }
 
-/** Salud: dengue y, si hay, muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */
+/** Salud: dengue y, si hay, muertes. ``asunto``: de qué es la primera cifra; junto a las muertes, sus casos se leerían como muertes. Si no hay ninguna cifra vigente de dengue se dice: es lo que esa fila muestra siempre. */
 function deSalud(lista) {
   const m = muertes(lista), d = dengue(lista, Boolean(m));
   if (!m && !d) return null;
   const texto = [d ? d.texto : 'Dengue: sin dato al día', m?.texto].filter(Boolean).join('; ');
-  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, dichos: [...(d?.dichos || []), ...(m?.dichos || [])] };
+  return { chip: 'conteo', palabra: 'Conteo', texto, hora: (d || m).hora, boletin: true, asunto: d ? 'Dengue' : '', dichos: [...(d?.dichos || []), ...(m?.dichos || [])] };
 }
 
 function soloConteo(lista) {

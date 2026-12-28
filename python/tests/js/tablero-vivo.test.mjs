@@ -350,6 +350,7 @@ test('un estado oficial sin color que no entró en la sala se nombra: ninguna cu
   assert.equal(otros([f('conteo'), enfen('vigente'), f('sin_dato'), f('sin_dato')]), 'ENFEN: Alerta de El Niño Costero. Otros 3 temas: 2 sin dato');
   assert.equal(otros([f('sin_dato'), enfen('atrasado')]), 'ENFEN: Alerta de El Niño Costero, sin actualizar. Otro tema: 1 sin dato', 'viejo se dice, y no se cuenta otra vez entre los que callan');
   assert.equal(otros([enfen('vigente')]), 'ENFEN: Alerta de El Niño Costero');
+  assert.equal(otros([{ ...enfen('vigente'), lista: ['vigente', 'atrasado'].flatMap((x) => enfen(x).lista) }]), 'ENFEN: Alerta de El Niño Costero. ENFEN: Alerta de El Niño Costero, sin actualizar', 'de un tema con dos estados se dicen los dos');
   // Si a ese tema otra fuente le da un nivel, o le falta una, eso se cuenta además de nombrar el estado.
   for (const [cambios, dice] of [[{ chip: 'r2' }, '1 en naranja'], [{ chip: 'atrasado', antes: { rango: 3 } }, '1 sin actualizar desde rojo'], [{ chip: 'sin_dato' }, '1 sin dato']])
     assert.equal(otros([enfen('vigente', cambios)]), `ENFEN: Alerta de El Niño Costero. Otro tema: ${dice}`);

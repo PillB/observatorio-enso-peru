@@ -206,7 +206,7 @@ def test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente(abre, dia_real
         "lluvia": "Rojo además, Lambayeque, Tumbes y partes de La Libertad Naranja Arequipa, partes de Áncash y Lima, y 5 más Amarillo Apurímac, partes de Puno y Cusco, y 4 más SENAMHI",  # «La Libertad» a secas serían sus doce provincias
         "rios": "Amarillo Santa María De Nanay (Loreto) y Requena (Loreto) (03:10) Donde más: Loreto 2 y Piura 1 (03:10) SENAMHI",  # por su estación, y no otra vez por su departamento
         "transporte": "Donde más: Arequipa 2, Lambayeque 2, Lima 1 y 2 más MTC, centro de emergencias",
-        "salud": "Donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",  # los casos de la semana, no las muertes del año
+        "salud": "Dengue, donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",
     }
     expect(page.locator(".tb-mas > .tb-fuente:last-child").filter(visible=True)).to_have_count(10)
 
@@ -759,6 +759,40 @@ def test_dos_pestanas_del_mismo_navegador_no_se_pisan(abre):  # noqa: F811
     expect(otra.locator(".tb-plegada")).to_have_count(2)
     otra.evaluate("localStorage.clear()")
     expect(page.locator(".tb-plegada")).to_have_count(0)
+
+
+@pytest.mark.browser
+def test_una_pestana_que_dejo_de_recibir_datos_no_deshace_lo_quitado_en_otra(abre):  # noqa: F811
+    """Se vuelve a dibujar cada minuto con lo último que tuvo: ese verde de hace horas no quiere decir que hoy esté en calma."""
+    docs = EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])}
+    page, api = abre(docs)
+    _con_salud(api, 0)
+    _llega(page, api)
+    otra = page.context.new_page()
+    otra.goto(page.url.split("/tablero/")[0] + "/favicon.svg")
+    page.route("**/api/tablero/**", lambda r: r.abort())
+    otra.evaluate(f"(x) => localStorage.setItem('{CLAVE}', x)", json.dumps(_vista(ocultos={"temas": {"salud": 2}})))
+    expect(page.locator("[data-dimension='salud']")).to_have_count(0)
+    page.clock.run_for(3 * 61_000)
+    assert _guardada(page) == _vista(ocultos={"temas": {"salud": 2}})
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice(abre, ancho):  # noqa: F811
+    """WCAG 2.2, 1.4.12: quien necesita más aire entre letras lo pone desde su navegador."""
+    page, _ = abre(ruta="#/viene", ancho=ancho, alto=844)
+    page.evaluate("""() => {
+      const hoja = new CSSStyleSheet();
+      hoja.replaceSync('* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }');
+      document.adoptedStyleSheets = [hoja];
+    }""")
+    pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-senales:not(.tb-avances) > div')].map((d) => {
+      const r = document.createRange(); r.selectNodeContents(d.querySelector('dt'));
+      return [d.querySelector('dt').textContent, d.querySelector('dd').getBoundingClientRect().left - r.getBoundingClientRect().right];
+    }).filter(([, aire]) => aire < 0)""")
+    assert page.locator(".tb-senales:not(.tb-avances) > div").count() == 4
+    assert pisan == []
 
 
 @pytest.mark.browser
