@@ -8664,7 +8664,7 @@
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://idesep.senamhi.gob.pe/",
+   "home": "https://www.senamhi.gob.pe/",
    "alt_urls": [
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json"
    ],
@@ -8746,7 +8746,7 @@
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://idesep.senamhi.gob.pe/",
+   "home": "https://www.senamhi.gob.pe/",
    "alt_urls": [
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json"
    ],
@@ -8828,7 +8828,7 @@
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://idesep.senamhi.gob.pe/",
+   "home": "https://www.senamhi.gob.pe/",
    "alt_urls": [
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"
    ],
@@ -8903,7 +8903,7 @@
    "expect": "json",
    "method": "api",
    "kind": "feed",
-   "home": "https://idesep.senamhi.gob.pe/",
+   "home": "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos",
    "alt_urls": [
     "https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson"
    ],
@@ -9297,7 +9297,7 @@
    "expect": "text",
    "method": "download",
    "kind": "feed",
-   "home": "https://tgftp.nws.noaa.gov/",
+   "home": "https://www.tsunami.gov/",
    "alt_urls": [],
    "hazards": [
     "tsunami"

@@ -22,6 +22,8 @@ import { corta, joinEs } from './lib/lista.js';
 import { DEP_NAMES } from './lib/departamentos.js';
 import { ICON } from './icons.js';
 import { ab, abReady, hasBackend } from './ab.js';
+import { opcional, espera } from './lib/archivo.js';
+import { tituloYDatos } from './lib/enlaces.js';
 
 const LV = { 3: 'r3', 2: 'r2', 1: 'r1', 0: 'un', '-1': 'ok' };
 const LEVEL_WORD = { 3: 'en rojo', 2: 'en naranja', 1: 'en amarillo', 0: 'con avisos sin nivel', '-1': 'sin avisos de El Niño' };
@@ -214,7 +216,7 @@ export function segRow(s, events, now) {
     <td data-label="Qué podría pasar">${peligros(s) || '—'}${s.places.length ? html`<div class="muted small">${joinEs(s.places, 4)}</div>` : ''}</td>
     <td data-label="Cuándo">${segWhen(s, now)}</td>
     <td data-label="Fuente">${evs.length ? html`<details class="bol-evs"><summary>${joinEs(inst) || '—'} <span class="muted small">(${evs.length} ${evs.length === 1 ? 'aviso' : 'avisos'})</span></summary>
-      <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
+      <ul>${evs.map((e) => html`<li>${evChip(s, e)} ${tituloYDatos(e, e.title)}
         <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'el aviso termina'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
     <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
@@ -297,7 +299,7 @@ function topHeader(doc, st, lead = true) {
   return html`<header class="bol-top"><div><div class="eyebrow">Boletín de eventos El Niño · Perú</div><h2 id="bol-h">Edición N° ${doc.edition}${same ? html` <span class="bol-ed-date">del ${when(doc.editionAt)}</span>` : ''}</h2>
       <p class="muted small">${same ? 'Sin cambios desde entonces · revisado' : 'Corte:'} ${when(doc.cutoff)} (hora de Lima)${doc.momentAt ? html` · <span class="bol-moment">niveles de cada departamento según esos avisos desde el ${when(doc.momentAt)}</span>` : ''} · ${sourcesLine(doc)}</p></div>
       ${counters(doc.counts, st.level)}</header>
-    <p class="bol-scope small muted no-print">Cuenta solo los avisos de lluvias, huaicos, inundaciones y oleaje. El <a href="#/noticias">mapa de alertas</a> suma calor, viento, incendios y sismos, por eso puede tener más departamentos en rojo.</p>
+    <p class="bol-scope small muted no-print">Cuenta solo los avisos de lluvias, huaicos, inundaciones y oleaje. El <a href="#/noticias?ver=mapa">mapa de alertas</a> suma calor, viento, incendios y sismos, por eso puede tener más departamentos en rojo.</p>
     ${lead && doc.summary ? html`<p class="bol-summary"><strong>En una frase:</strong> ${doc.summary}</p>` : ''}`;
 }
 
@@ -311,7 +313,7 @@ function bottom(doc, st, now) {
     </section>`;
 }
 
-const footer = html`<footer class="bol-foot small muted">Observatorio ENSO Perú · datos abiertos: <a href="data/boletin.json">boletin.json</a> · <a href="data/boletin.xml">canal Atom</a> · <a href="#/noticias">mapa de alertas de la última actualización</a></footer>`;
+const footer = html`<footer class="bol-foot small muted">Observatorio ENSO Perú · datos abiertos: <a href="data/boletin.json">boletín (archivo de datos JSON)</a> · <a href="data/boletin.xml">canal Atom</a> · <a href="#/noticias?ver=mapa">mapa de alertas de la última actualización</a></footer>`;
 
 /** A y B: la hoja clásica, con el mapa del Perú o el mosaico. */
 function sheet(doc, geo, st, now) {
@@ -323,7 +325,7 @@ function sheet(doc, geo, st, now) {
     ${changesBlock(doc)}
     <div class="bol-half" data-tour-id="boletin-map">
       <div class="bol-map"><div class="bol-map-head"><strong>Nivel más alto de los avisos oficiales</strong>${variantSwitch(st.variant)}</div>
-        ${st.variant === 'mapa' && !geo ? html`<p class="small muted">No se pudo cargar el mapa del Perú: se muestra el mosaico.</p>` : ''}
+        ${st.variant === 'mapa' && !geo ? html`<p class="small muted">${geo === null ? 'No se pudo cargar el mapa del Perú' : 'El mapa del Perú está tardando'}: se muestra el mosaico.</p>` : ''}
         ${map}<div id="bol-dep" aria-live="polite"></div>${legend(doc, now)}${useTiles ? abbrList(doc.segments) : ''}</div>
       <div class="bol-what"><h3>Qué se viene</h3>${headline(doc)}${probBars(doc)}${guidance(doc, true)}</div>
     </div>
@@ -416,7 +418,7 @@ function ficha(doc, st, now) {
 function damageReports(s, reps) {
   if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
-  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${tituloYDatos(r, r.title)}</li>`)}</ul>`;
   return html`<p class="small"><strong>Daños reportados en 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
     ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
@@ -427,7 +429,7 @@ export function depDetail(doc, code, now) {
   if (!s) return '';
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
   const evs = s.events.map((k) => events[k]).filter(Boolean), { van, faltan } = corta(evs, 5);
-  const avisos = (list) => html`<ul class="small">${list.map((e) => html`<li><a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a> <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>`;
+  const avisos = (list) => html`<ul class="small">${list.map((e) => html`<li>${tituloYDatos(e, e.title)} <span class="muted">(${e.institution}, ${lowerFirst(evLevel(s, e).label)})</span></li>`)}</ul>`;
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
@@ -740,7 +742,7 @@ async function wireSub() {
 export function expiredNote(n, doc) {
   if (!n) return '';
   const goOn = doc.momentAt && doc.segments.some((s) => s.rank >= 0 && !s.ended);
-  return html`<p class="notice notice-info">${raw(ICON.info)}<span>Desde el corte, ${n} ${n === 1 ? 'aviso de esta edición ya venció' : 'avisos de esta edición ya vencieron'}${goOn ? '; los niveles de abajo ya son los de los avisos que siguen' : ' (se ven más claros)'}. La próxima edición sale con la actualización diaria; lo de este momento está en el <a href="#/noticias">mapa de alertas</a>.</span></p>`;
+  return html`<p class="notice notice-info">${raw(ICON.info)}<span>Desde el corte, ${n} ${n === 1 ? 'aviso de esta edición ya venció' : 'avisos de esta edición ya vencieron'}${goOn ? '; los niveles de abajo ya son los de los avisos que siguen' : ' (se ven más claros)'}. La próxima edición sale con la actualización diaria; lo de este momento está en el <a href="#/noticias?ver=mapa">mapa de alertas</a>.</span></p>`;
 }
 
 /** El enlace de «Compartir por WhatsApp» con el resumen de este momento. */
@@ -767,6 +769,43 @@ export async function subState() {
 }
 
 // --------------------------------------------------------------------------------------------------------- vista
+/** Sin boletín en la publicación: se dice, y sus botones de bajar y compartir no quedan a la vista. */
+function noBulletin(root) {
+  root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>El boletín no está en esta publicación. Vea los avisos de este momento en el <a href="#/noticias?ver=mapa">mapa de alertas</a>.</p></div>`);
+  $$('.bol-actions a, .bol-actions button, .bol-actions details').forEach((b) => { b.hidden = true; });
+}
+
+/** Lo que el lector debe saber antes de la hoja: que la edición es vieja o que avisos suyos ya vencieron. */
+function editionNotes(doc, now) {
+  const old = expiredSince(doc, now);
+  return html`${isOld(doc, now) ? html`<div class="notice notice-warn">${raw(ICON.clock)}<p>Esta edición es del ${when(doc.cutoff) || 'corte sin fecha'}: la actualización diaria no corrió después. Lo de este momento está en el <a href="#/noticias?ver=mapa">mapa de alertas</a>.</p></div>` : ''}
+        ${expiredNote(old.length, doc)}`;
+}
+
+/** El botón de compartir del teléfono, donde el navegador sabe hacerlo. */
+function wireShare(current) {
+  const share = $('#bol-share');
+  if (!share || !navigator.share) return;
+  share.hidden = false;
+  // En el teléfono se comparte la imagen del mapa con el texto (WhatsApp, Telegram, correo…); si el navegador no
+  // comparte archivos, el texto y el enlace (que en WhatsApp muestra la misma imagen como vista previa).
+  // La imagen se baja antes: Safari solo deja compartir en el mismo gesto del clic, sin esperas de red de por medio.
+  const { edition } = current();
+  let file = null;
+  if (navigator.canShare) {
+    fetch(`data/boletin.png?n=${edition}`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      const f = b && new File([b], `boletin-el-nino-${edition}.png`, { type: 'image/png' });
+      if (f && navigator.canShare({ files: [f] })) file = f;
+    }).catch(() => {});
+  }
+  share.addEventListener('click', () => {
+    const doc = current();
+    const data = { title: `Boletín El Niño N° ${doc.edition}`, text: doc.whatsapp || '' };
+    // La imagen es la del corte: pasada la hora en que cambia un nivel, su mapa ya no es el del texto.
+    navigator.share(file && !doc.momentAt ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
+  });
+}
+
 export const boletinView = {
   title: 'Boletín',
   render() {
@@ -796,14 +835,13 @@ export const boletinView = {
     const edition = await load('boletin.json');
     if (!root.isConnected) return;
     if (!edition || !Array.isArray(edition.segments)) {
-      root.innerHTML = String(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>El boletín no está en esta publicación. Vea los avisos de este momento en el <a href="#/noticias">mapa de alertas</a>.</p></div>`);
-      $$('.bol-actions a, .bol-actions button, .bol-actions details').forEach((b) => { b.hidden = true; });
+      noBulletin(root);
       return;
     }
-    const [geo] = await Promise.all([
-      fetch('assets/peru-map.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      abReady(),
-    ]);
+    // Los avisos no esperan al mapa: si tarda, entra después.
+    let geo;
+    const geoLate = opcional('assets/peru-map.json').then((g) => { geo = g; });
+    const [geoOk] = await Promise.all([espera(geoLate), abReady()]);
     if (!root.isConnected) return;
     const exp = ab('boletin');
     let now = Date.now();
@@ -822,9 +860,7 @@ export const boletinView = {
     const draw = () => {
       const fk = focusKey();
       const inMap = document.activeElement?.closest?.('.bol-svg, .bol-tiles') ? (document.activeElement.closest('.bol-svg') ? '.bol-svg ' : '.bol-tiles ') : '';
-      const old = expiredSince(doc, now);
-      main.innerHTML = String(html`${isOld(doc, now) ? html`<div class="notice notice-warn">${raw(ICON.clock)}<p>Esta edición es del ${when(doc.cutoff) || 'corte sin fecha'}: la actualización diaria no corrió después. Lo de este momento está en el <a href="#/noticias">mapa de alertas</a>.</p></div>` : ''}
-        ${expiredNote(old.length, doc)}
+      main.innerHTML = String(html`${editionNotes(doc, now)}
         ${st.variant === 'ficha' ? ficha(doc, st, now) : sheet(doc, geo, st, now)}`);
       if (st.sel) $('#bol-dep').innerHTML = String(depDetail(doc, st.sel, now));
       $$('.bol-row, .fc-card', root).forEach((r) => r.classList.toggle('on', r.dataset.dep === st.sel));
@@ -891,6 +927,7 @@ export const boletinView = {
     root.innerHTML = String(html`${q.has('diagnostico') ? diagPanel() : ''}<div id="bol-main"></div>${deliveryCard(doc)}`);
     const main = $('#bol-main');
     draw();
+    if (!geoOk) geoLate.then(() => { if (root.isConnected) draw(); });
     wireSub();
     if (q.has('diagnostico')) { wireDiag(); $('#bol-diag')?.scrollIntoView({ block: 'start' }); }
     if (linked) { if (!$('#bol-link').contains(document.activeElement)) $('#bol-token').scrollIntoView({ block: 'start' }); }
@@ -912,25 +949,7 @@ export const boletinView = {
     alDia();
     // El teléfono detiene los temporizadores con la pantalla apagada: se mira otra vez al volver.
     document.addEventListener('visibilitychange', alDia);
-    const share = $('#bol-share');
-    if (share && navigator.share) {
-      share.hidden = false;
-      // En el teléfono se comparte la imagen del mapa con el texto (WhatsApp, Telegram, correo…); si el navegador no
-      // comparte archivos, el texto y el enlace (que en WhatsApp muestra la misma imagen como vista previa).
-      // La imagen se baja antes: Safari solo deja compartir en el mismo gesto del clic, sin esperas de red de por medio.
-      let file = null;
-      if (navigator.canShare) {
-        fetch(`data/boletin.png?n=${doc.edition}`).then((r) => (r.ok ? r.blob() : null)).then((b) => {
-          const f = b && new File([b], `boletin-el-nino-${doc.edition}.png`, { type: 'image/png' });
-          if (f && navigator.canShare({ files: [f] })) file = f;
-        }).catch(() => {});
-      }
-      share.addEventListener('click', () => {
-        const data = { title: `Boletín El Niño N° ${doc.edition}`, text: doc.whatsapp || '' };
-        // La imagen es la del corte: pasada la hora en que cambia un nivel, su mapa ya no es el del texto.
-        navigator.share(file && !doc.momentAt ? { ...data, files: [file] } : { ...data, url: `${location.origin}${location.pathname}#/boletin` }).catch(() => {});
-      });
-    }
+    wireShare(() => doc);
     $('#bol-print')?.addEventListener('click', () => window.print());
     wireMoreMenu($('.bol-more-act'));
     $('#bol-copy')?.addEventListener('click', async () => {

@@ -532,7 +532,8 @@ def test_live_capture_clusters_are_coherent():
     assert any(g["count"] >= 3 and g["region"] == "peru" for g in groups)
     for g in groups:
         assert not any(o.lower() in ("facebook", "instagram", "x", "youtube") for o in g["outlets"])
-        assert len({l["url"] for l in g["links"]}) == len(g["links"])
+        # Los avisos sin página propia comparten la de su institución: lo que no se repite es lo que se leyó.
+        assert len({l.get("dataUrl", l["url"]) for l in g["links"]}) == len(g["links"])
         assert not any(g["title"].endswith(f" - {o}") for o in g["outlets"])
 
 

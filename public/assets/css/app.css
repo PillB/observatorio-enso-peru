@@ -508,6 +508,7 @@ table.grd .chip { white-space: normal; }
 .feed-value { margin: 0 0 6px; }
 .feed-text { margin: 0 0 8px; color: var(--fg-2); max-width: 75ch; }
 .feed-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.feed-item .lvl { white-space: normal; }  /* «Varios niveles, hasta rojo» con el texto al 200 % en 320 px sacaba la página de la pantalla */
 .feed-more { margin-top: 8px; font-size: 0.9rem; }
 .feed-more ul { margin: 6px 0 0; padding-left: 1.1em; }
 .feed-more li { margin-bottom: 4px; }
@@ -527,7 +528,11 @@ table.grd .chip { white-space: normal; }
 .kind-chip:focus-visible, .dep-select select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dep-select { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--fg-2); }
 .dep-select select { font: inherit; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--fg); max-width: 100%; }
-.news-count { margin: 0 0 4px; }
+.lista-n { margin: 0 0 4px; }
+.lista-mas { padding-top: 12px; border-top: 1px solid var(--line-2); }
+.lista-mas p { margin: 0 0 8px; }
+/* El aviso al que llevó una barra de la cronología. */
+.feed-item.senalado { --senal: color-mix(in srgb, var(--focus) 9%, var(--bg-elev)); background: var(--senal); box-shadow: -10px 0 0 var(--senal), -13px 0 0 var(--focus); }
 .tag-place { display: inline-flex; align-items: center; gap: 3px; }
 .tag-place svg { width: 13px; height: 13px; flex: none; }
 .tag-approx { border-style: dashed; }
@@ -546,6 +551,7 @@ table.grd .chip { white-space: normal; }
   .kind-chip { flex: none; }
   .dep-select { flex-direction: column; align-items: stretch; gap: 4px; }
   .dep-select select { width: 100%; }
+  .lista-mas .btn { width: 100%; }
 }
 /* Pantallas muy pequeñas (teléfonos de tapa, pantalla externa de plegables) */
 @media (max-width: 300px) {
@@ -582,6 +588,7 @@ table.grd .chip { white-space: normal; }
    luminancias distintas para distinguirse también en escala de grises; el nivel siempre va escrito. */
 :root {
   --amap-base: #eef2f6; --amap-rep: #d3dce6; --amap-un: #8fa0b4; --amap-stroke: #ffffff;
+  --amap-queb: #10161d;  /* puntitos de los distritos con quebradas: oscuros sobre los tres colores, en los dos temas */
   --amap-r1: #f5d046; --amap-r2: #ef8a2b; --amap-r3: #c8261b; --amap-r3-chip: #c8261b; --amap-un-chip: #8fa0b4; --amap-r1-ink: #6b5200; --amap-r2-ink: #8a3d00; --amap-r3-ink: #a3141f;
 }
 :root[data-theme='dark'] {
@@ -645,21 +652,21 @@ table.grd .chip { white-space: normal; }
 .amap-svg .pulse { fill: none; stroke: var(--amap-r3); stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: amap-pulse 2.4s ease-out infinite; pointer-events: none; }
 @keyframes amap-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .amap-svg .pulse { animation: none; opacity: 0.6; transform: scale(1.5); } }
-/* Detalle de los avisos, encima del color del departamento: zonas de los avisos del SENAMHI (contorno oscuro y
-   relleno tenue), distritos con quebradas (el color del nivel, oscurecido para que se distinga del departamento) y
-   puntos con borde oscuro. Las zonas grandes no capturan el puntero: el departamento debajo sigue respondiendo. */
+/* Detalle de los avisos, encima del color del departamento y sin cambiarlo: las zonas de los avisos del SENAMHI van
+   solo con su contorno, y los distritos con quebradas con puntitos. El color de un distrito solo se pinta en el
+   departamento elegido, con los de la leyenda. Las zonas no capturan el puntero: responde lo que hay debajo. */
 .amap-svg .amap-detail { pointer-events: none; }
-.amap-svg .amap-shape { fill-opacity: 0.28; stroke: var(--fg-2); stroke-width: 1.3; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
-.amap-svg .amap-shape.soon { fill-opacity: 0.12; }
-.amap-svg .amap-area { fill-opacity: 0.95; stroke: var(--amap-stroke); stroke-width: 0.5; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
-.amap-svg .amap-shape.s-r1, .amap-svg .amap-pt.s-r1 { fill: var(--amap-r1); }
-.amap-svg .amap-shape.s-r2, .amap-svg .amap-pt.s-r2 { fill: var(--amap-r2); }
-.amap-svg .amap-shape.s-r3, .amap-svg .amap-pt.s-r3 { fill: var(--amap-r3); }
-.amap-svg .amap-shape.s-un, .amap-svg .amap-pt.s-un { fill: var(--amap-un); }
-.amap-svg .amap-area.s-r1 { fill: color-mix(in srgb, var(--amap-r1) 62%, var(--fg)); }
-.amap-svg .amap-area.s-r2 { fill: color-mix(in srgb, var(--amap-r2) 62%, var(--fg)); }
-.amap-svg .amap-area.s-r3 { fill: color-mix(in srgb, var(--amap-r3) 62%, var(--fg)); }
-.amap-svg .amap-area.s-un { fill: color-mix(in srgb, var(--amap-un) 62%, var(--fg)); }
+.amap-svg .amap-shape { fill: none; stroke: var(--fg); stroke-opacity: 0.65; stroke-width: 1.1; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.amap-svg .amap-shape.soon { stroke-dasharray: 2 3; }
+.amap-svg .amap-area { stroke: none; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
+.amap-svg .pt-queb { fill: var(--amap-queb); }
+.amap-vB, .sw-area { --amap-queb: var(--fg); }  /* sobre gris o sobre la tarjeta, sin color de nivel debajo */
+.amap-svg .amap-prov { fill: none; stroke: var(--fg); stroke-opacity: 0.5; stroke-width: 0.8; pointer-events: stroke; }
+.amap-svg .amap-zone { stroke: var(--amap-stroke); stroke-width: 0.5; }
+.amap-svg .amap-zone.s-r1, .amap-svg .amap-pt.s-r1 { fill: var(--amap-r1); }
+.amap-svg .amap-zone.s-r2, .amap-svg .amap-pt.s-r2 { fill: var(--amap-r2); }
+.amap-svg .amap-zone.s-r3, .amap-svg .amap-pt.s-r3 { fill: var(--amap-r3); }
+.amap-svg .amap-zone.s-un, .amap-svg .amap-pt.s-un { fill: var(--amap-un); }
 .amap-svg .amap-pt { stroke: var(--fg); stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
 .amap-svg .amap-pt.s-rep { fill: var(--bg-elev); }
 .amap-svg .amap-pt.k-focos { fill: var(--warm); stroke: none; fill-opacity: 0.8; }
@@ -667,18 +674,12 @@ table.grd .chip { white-space: normal; }
 /* Un río o una quebrada del reporte: el punto del cauce y, sin relleno, el círculo de su tramo en el distrito. */
 .amap-svg .amap-pt.k-cuerpo-de-agua { stroke: var(--cool); stroke-width: 2; }
 .amap-svg .amap-pt.k-cuerpo-de-agua .amap-reach { fill: none; stroke: var(--cool); stroke-width: 1.2; stroke-dasharray: 3 2; pointer-events: none; }
-/* Provincias expuestas de un aviso de corto plazo: más tenues que los distritos con quebradas, que van encima. */
-.amap-svg .amap-area.amap-prov { fill-opacity: 0.45; stroke-width: 0.8; }
-.amap-svg .amap-area.amap-zone { fill-opacity: 0.8; stroke-width: 0.35; }
-.amap-svg .amap-area.amap-zone.s-r1 { fill: var(--amap-r1); }
-.amap-svg .amap-area.amap-zone.s-r2 { fill: var(--amap-r2); }
-.amap-svg .amap-area.amap-zone.s-r3 { fill: var(--amap-r3); }
 .amap-svg .amap-pt:hover, .amap-svg .amap-area:hover { stroke: var(--focus); stroke-width: 2.4; }
 .amap-svg .amap-detail .dim { opacity: 0.3; }
 .amap-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
 .amap-legend-detail { width: 100%; margin: 2px 0 0; }
-.sw.sw-shape { background: color-mix(in srgb, var(--amap-r2) 28%, transparent); border: 1.5px dashed var(--fg-2); }
-.sw.sw-area { background: color-mix(in srgb, var(--amap-r2) 62%, var(--fg)); }
+.sw.sw-shape { background: none; border: 1.5px dashed var(--fg); }
+.sw.sw-area { background: radial-gradient(circle, var(--amap-queb) 1px, transparent 1.4px) 0 0 / 4px 4px; }
 .sw.sw-basin, .sw-basin { width: 16px; height: 0; border: 0; border-top: 2px dashed var(--cool); border-radius: 0; background: none; align-self: center; }
 .sw.sw-k-estacion { width: 10px; height: 10px; transform: rotate(45deg); background: var(--amap-r2); border: 1.3px solid var(--fg); border-radius: 1px; }
 .sw.sw-k-epicentro { width: 11px; height: 11px; border-radius: 50%; background: var(--amap-r1); border: 1.3px solid var(--fg); }
@@ -686,7 +687,7 @@ table.grd .chip { white-space: normal; }
 .sw.sw-k-focos { width: 8px; height: 8px; border-radius: 50%; background: var(--warm); border: 0; }
 .sw.sw-k-cp { width: 11px; height: 11px; border-radius: 50%; background: var(--bg-elev); border: 2px solid var(--fg); }
 .sw.sw-k-agua { width: 13px; height: 13px; border-radius: 50%; background: var(--amap-r2); border: 1.5px dashed var(--cool); box-shadow: inset 0 0 0 3px var(--bg-elev); }
-.sw.sw-area.sw-prov { opacity: 0.55; }
+.sw.sw-prov { background: none; border: 1px solid var(--fg-2); }
 .tag-basin { border-style: dashed; }
 /* Anillo del área elegida, en el mapa de avisos y en el de la memoria. Se dibuja al final del SVG,
    encima de todos los bordes; un trazo claro y otro oscuro lo hacen legible sobre cualquier color, y
@@ -1429,7 +1430,10 @@ table.grd .chip { white-space: normal; }
   .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
   .bol-count strong { font-size: 1.3rem; }
   .bol-tiles { max-width: none; }
-  .bol-more-act > div { right: auto; left: 0; }
+  /* «Más» se abre a lo ancho de la fila: colgado de su botón, salía 9 px de la pantalla y toda la página se movía de lado. */
+  .bol-actions { position: relative; }
+  .bol-actions details { position: static; }
+  .bol-more-act > div { left: 0; }
 }
 @media print {
   .bol-count { min-height: 0; }

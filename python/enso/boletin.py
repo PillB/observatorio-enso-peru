@@ -41,6 +41,7 @@ from functools import lru_cache
 from itertools import filterfalse
 from typing import Any, Optional
 
+from .enlaces import INSTITUTION, of_item, own_page_first
 from .hazardparse import DHN_NORMAL
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
 from .sourcefeed import DIRECT, REPORT_HOURS
@@ -139,6 +140,16 @@ def safe_url(u: Any) -> Optional[str]:
     """Solo enlaces http(s): un «javascript:» o «data:» de una fuente no llega al sitio, al correo ni al CSV."""
     s = str(u or "").strip()
     return s if re.match(r"^https?://[^\s<>\"']+$", s, re.I) else None
+
+
+def event_links(it: dict) -> dict:
+    """Las direcciones de un aviso (``enlaces``): su documento o su página, y la respuesta de datos si no tiene una propia."""
+    doc = safe_url(it.get("document"))
+    if doc:
+        return {"url": doc}
+    got = of_item(it)
+    page, data = safe_url(got.get("url")), safe_url(got.get("dataUrl"))
+    return {"url": page, "urlOf": INSTITUTION, "dataUrl": data} if data else {"url": page}
 
 
 def month(ym: Optional[str]) -> str:
@@ -556,7 +567,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             t = _dt(it.get("date"))
             if is_fen(it) and t and now - t <= timedelta(hours=REPORT_HOURS) and deps:
                 reports.append({"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
-                                "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))})
+                                "institution": it.get("institution"), "deps": deps, "url": safe_url(of_item(it).get("url"))})
             continue
         if ph not in (*ACTIVE, *CLOSED.values()):
             continue
@@ -576,7 +587,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
-            "places": _once(*fine.values()), "_placesIn": fine, "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
+            "places": _once(*fine.values()), "_placesIn": fine, "approx": approx, **event_links(it),
             **zf, "zoned": drawn_rank(it) > 0,
         }
         old = merged.get(key)
@@ -1320,7 +1331,7 @@ def email_html(doc: dict, site: str) -> str:
         risk = (f'{sc["muyAlto"]} muy alto · {sc["alto"]} alto de {sc["districts"]} distritos' if sc["districts"]
                 else "sin escenario")
         src = ", ".join(s.get("institutionsAll") or s["institutions"]) or "—"
-        first = next((e for e in evs if e.get("url")), None)
+        first = own_page_first(evs)
         src_html = (f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src))
         return (f'<tr><td style="padding:10px 0;border-top:1px solid #e3e7eb">'
                 f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}{_later_chip(s)}</div>'

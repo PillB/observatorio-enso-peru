@@ -5,7 +5,16 @@ ahora**, cuáles **se esperan** y dónde hubo **reportes de daños** en los últ
 (o enfocar con el teclado) muestra los avisos del departamento; hacer clic filtra la lista de avisos y
 las noticias de ese departamento. Los filtros de **momento** (vigentes, próximas, reportes y pasadas),
 **nivel** y **antigüedad** se aplican al mapa y a la lista, y quedan en la URL
-(`#/noticias?dep=20&fase=ahora&nivel=3&edad=24`).
+(`#/noticias?dep=20&fase=ahora&nivel=3&edad=24`). El resumen de arriba cuenta los mismos avisos que la lista de abajo.
+
+Los enlaces que dicen «mapa de alertas» llevan `?ver=mapa`: la página se abre con el mapa a la vista. Sin eso, el mapa
+quedaba 1414 px más abajo en un teléfono. Si la persona se mueve o filtra, la página ya no la lleva a ningún lado.
+
+El cuadro que sale al pasar el cursor nunca tapa el departamento ni sale de la ventana, y Escape lo quita
+(`public/assets/js/lib/cuadro.js`). Con el dedo no se abre: el detalle sale debajo del mapa. Al pulsar un control, el
+foco se queda en él o, si ya no existe, en el título de lo que cambió (`public/assets/js/lib/foco.js`). El control
+pulsado tampoco cambia de altura en la pantalla, y lo que estaba abierto («Cómo leer esto», «Ver el mapa como lista») sigue
+abierto.
 
 ## De dónde sale el nivel
 
@@ -79,24 +88,49 @@ precisión. Viene en `detail` de cada alerta de `feed.json` (`sourcefeed._detail
 
 | Qué | De dónde | Cómo se dibuja |
 |---|---|---|
-| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI (IDESEP, o su copia en GEOSINPAD): precipitaciones de 24 horas y peligro de incendios forestales (FWI), simplificados a unos 2 km | Con el color de su nivel, solo si el aviso está vigente o es próximo |
-| **Distritos con quebradas** (`areas`) | La capa de activación de quebradas trae cada quebrada (unas decenas de hectáreas); la consulta las cuenta por nivel, fecha y distrito | El trazo del distrito con el color del nivel. Un distrito en avisos de varios niveles se dibuja una vez, con el más alto, y su cuadro dice cuántas quebradas trae cada aviso |
+| **Zona del aviso** (`shapes`) | Polígonos de las capas del SENAMHI (IDESEP, o su copia en GEOSINPAD): precipitaciones de 24 horas y peligro de incendios forestales (FWI), simplificados a unos 2 km | Un borde de rayitas, sin relleno, solo si el aviso está vigente o es próximo |
+| **Distritos con quebradas** (`areas`) | La capa de activación de quebradas trae cada quebrada (unas decenas de hectáreas); la consulta las cuenta por nivel, fecha y distrito | Puntitos oscuros sobre el distrito. Un distrito en avisos de varios niveles se dibuja una vez, y su cuadro dice el nivel y cuántas quebradas trae cada aviso |
 | **Estación hidrológica** (`points`, rombo) | `LATITUD` y `LONGITUD` de la estación en la capa de avisos hidrológicos, con su río y la cuenca que le asigna el SENAMHI | En todas las fases |
 | **Epicentro** (círculo) | El punto de USGS, con su magnitud, su profundidad y la incertidumbre (5 km si lo revisó un sismólogo, si no 10 km) | |
 | **Volcán** (triángulo) | La cumbre según el Global Volcanism Program del Smithsonian (`hazardparse.VOLCANO_POINTS`), con su enlace | |
 | **Focos de calor** (punto chico) | FIRMS agrupado en celdas de 0,1° (unos 11 km); el tamaño crece con los focos | |
 | **Centro poblado** (anillo) | Los que nombra el reporte del COEN o su PDF, buscados solo dentro del distrito del reporte (`lugares.localities`, `documentos.table_localities`); un nombre repetido en el distrito no se elige | |
 | **Río, quebrada o laguna** (círculo con borde punteado) | El que nombra el reporte («activación de la quebrada Pedregal»), con la palabra que dice qué es, buscado solo dentro del distrito del reporte en la Carta Nacional del IGN (`aguas.waters`) cuando no nombra un centro poblado. Solo si su tramo en el distrito es corto (10 km o menos y menos de tres cuartos del radio del distrito): un río que cruza el distrito no dice dónde fue | El círculo punteado es su tramo (el radio) |
-| **Provincia expuesta** (trazo de la provincia) | Las provincias que el COEN lista como expuestas en su boletín de avisos de corto plazo (`documentos`, `sourcefeed._detail`) | Con el color del nivel, debajo de los distritos. Si el aviso ya tiene niveles por distrito, la provincia expuesta no se dibuja: su trazo gris tapaba el rojo y su cuadro no decía el nivel |
+| **Provincia expuesta** (trazo de la provincia) | Las provincias que el COEN lista como expuestas en su boletín de avisos de corto plazo (`documentos`, `sourcefeed._detail`) | Solo el borde, debajo de los distritos. Si el aviso ya tiene niveles por distrito, la provincia expuesta no se dibuja: su trazo gris tapaba el rojo y su cuadro no decía el nivel |
 
-Las formas van del nivel más bajo al más alto (el rojo queda arriba) y debajo del anillo del departamento elegido.
-Pasar el cursor por una forma o un punto muestra qué es, el aviso y, si se sabe, el río, la cuenca y la
-incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río o una cuenca lo dice con una etiqueta
+**Un color, un significado**: el relleno de un departamento es siempre su nivel, el de la leyenda. Las formas no llevan
+relleno de color, porque se mezclaban con él: el rojo se veía granate, el naranja marrón y el amarillo oliva. Los
+distritos toman su color solo dentro del departamento elegido, y es el mismo de la leyenda. La leyenda nombra solo lo que
+está dibujado. Las formas van debajo del anillo del departamento elegido. Pasar el cursor por una forma o un punto muestra
+qué es, el nivel del departamento, el aviso y, si se sabe, el río, la cuenca y la incertidumbre. En la lista de alertas, cada aviso con un centro poblado, un río o una cuenca lo dice con una etiqueta
 (`alertmap.fineTags`). La capa «Cuencas (ANA)» (apagada al abrir) dibuja las 231 cuencas e intercuencas de la ANA
 (`public/assets/cuencas-mapa.json`, `python -m tools.build_cuencas_mapa`). Para no pesar, `feed.json` lleva hasta
 400 puntos y 600 distritos por aviso.
 
+## La lista de abajo
+
+- **Orden**: primero los avisos vigentes y próximos, del nivel más alto al más bajo; al final, los reportes y los pasados
+  (`alertmap.orderItems`). Dentro de cada nivel, el más nuevo. La cronología de la versión D usa el mismo orden: antes iba
+  por fecha y dejaba avisos rojos fuera de los 14 que muestra.
+- **Por partes** (`public/assets/js/lib/lista-larga.js`): la página crea 20 filas y siempre dice cuántas son de cuántas. Si faltan
+  avisos por ver, dice de qué nivel son («Quedan 42: 1 en rojo, 15 en naranja…»). Los filtros y el buscador miran la lista
+  entera, no solo lo que se ve. Antes, «Perú» creaba sus 2466 noticias de una vez: 747 799 px en un teléfono.
+  Un doble toque en «Ver más» no abre la noticia que aparece debajo del dedo.
+- **Fecha**: cada noticia muestra la fecha de su última nota, que es la que ordena la lista. Si la primera es de otro día,
+  también lo dice («desde el 23 de diciembre»).
+- **Cronología**: una barra es un aviso, y tocarla lleva a ese aviso en la lista. No filtra por su departamento.
+- **La página abierta**: cada 5 minutos el mapa y la lista se revisan juntos. Un aviso que empieza a medianoche pasa a
+  «Vigente» en los dos.
+- **Enlaces**: el título lleva a la página del aviso. Varias capas del SENAMHI no tienen una página por aviso: su dirección
+  abre un archivo de datos que nadie entiende. En `feed.json`, `url` es la página para personas (la del aviso o, si no
+  tiene, la de la institución, y entonces `urlOf` dice `institucion`) y `dataUrl`, lo que leyó el observatorio. Las vistas
+  abren la primera y ofrecen el archivo con su nombre, «archivo de datos». Lo arma `python/enso/enlaces.py`; la misma
+  regla está en `public/assets/js/lib/enlaces.js` para las ediciones anteriores, que solo traen `url`.
+
 ## Limitaciones conocidas
+
+- La lista por partes no deja buscar con el navegador (Ctrl+F) ni imprimir lo que aún no se pidió. Por eso las noticias
+  tienen su propio buscador, que mira todas y no distingue tildes ni mayúsculas.
 
 - Los avisos meteorológicos del SENAMHI salen de su lista (desde el 25-12-2026); lo que llega por su canal de Telegram y por el COEN viene sin nivel. Desde el 17-12-2026
   el nivel y las zonas salen del GeoServer del SENAMHI (ver «Zonas por distrito»). Antes salían de la tabla de
@@ -322,7 +356,8 @@ en `tests/fixtures/ab/`. Lo que la regla y los datos pueden y no pueden decir ho
 - `public/assets/peru-map.json` se regenera con `python -m tools.build_peru_map` (límites del INDECI,
   GEOSINPAD). Tiene un punto por cada provincia y cada distrito del nomenclátor; si un aviso nombra un código
   sin punto, la versión B lo dibuja en su provincia o su departamento, nunca lo omite.
-- Pruebas: `tests/test_severity.py`, `tests/test_alert_map.py` (incluye la API, la decisión y las vistas de
+- Pruebas: `tests/test_mapa_y_noticias.py` (colores, cuentas, foco, cuadro, lista y enlaces, como se ven en la página),
+  `tests/test_enlaces.py`, `tests/test_severity.py`, `tests/test_alert_map.py` (incluye la API, la decisión y las vistas de
   detalle con `node --test`) y, en los recorridos de navegador, `test_alert_map_filters_the_news_and_remembers_the_version`,
   `test_news_detail_views_show_alerts_by_basin_and_district_with_their_history` y
   `test_a_shared_link_shows_its_view_without_changing_the_chosen_one`.

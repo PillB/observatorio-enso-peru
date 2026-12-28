@@ -356,21 +356,33 @@ def test_map_animation_and_table(site, page):
     assert page.locator("#map-table tbody tr").count() == 4
 
 
+def expect_list(page, total):
+    """La lista de noticias crea las primeras 20 y dice cuántas son en total (lib/lista-larga.js)."""
+    expect(page.locator("#news-body [data-lista-n]")).to_contain_text(f"Se muestran {min(20, total)} de {_miles(total)} ")
+    expect(page.locator("#news-body .feed-item")).to_have_count(min(20, total))
+
+
+def _miles(n):
+    """Como lo escribe la página: el español separa los miles desde diez mil."""
+    return f"{n:,}".replace(",", "\u202f") if n >= 10_000 else str(n)
+
+
 def test_news_view_shows_official_feed_and_news(site, page):
     base, root = site
     feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
     go(page, base, "noticias")
     expect(page.locator("[data-tab]")).to_have_count(3)
     expect(page.locator("#news-body section.card")).to_have_count(len(feed["groups"]), timeout=10000)
-    first = next(i for g in feed["groups"] for i in g["items"])  # el grupo de alertas puede no tener avisos
-    expect(page.locator("#news-body .feed-title").first).to_contain_text(first["title"][:30])
+    first = next(g["items"] for g in feed["groups"] if g["items"])  # el grupo de alertas puede no tener avisos
+    # Los avisos van por su nivel (test_mapa_y_noticias.py), no en el orden del archivo: es uno de ese grupo.
+    assert page.locator("#news-body .feed-title").first.inner_text() in {re.sub(r"\s+", " ", i["title"]).strip() for i in first}
     page.locator("[data-tab=peru]").click()
     expect(page.locator("[data-tab=peru]")).to_have_attribute("aria-selected", "true")
     assert "tab=peru" in page.url
     clusters = root / "data" / "news" / "clusters.json"
     if clusters.exists():
         peru = [c for c in json.loads(clusters.read_text(encoding="utf-8"))["clusters"] if c["region"] == "peru"]
-        expect(page.locator("#news-body .feed-item")).to_have_count(len(peru))
+        expect_list(page, len(peru))
     page.locator("#feeds-status summary").click()
     expect(page.locator("#feeds-status")).to_have_attribute("open", "")
     go(page, base, "metodologia")
@@ -519,7 +531,7 @@ def test_items_link_to_live_source_and_archived_copy(site, page):
     sel.select_option(value)
     expect(page).to_have_url(re.compile(rf"peligro={value}"))
     n = int(re.search(r"\((\d+)\)", label).group(1))
-    expect(page.locator("#news-body .feed-item")).to_have_count(n)
+    expect_list(page, n)
     expect(page.locator("#news-live")).to_contain_text(str(n))
     go(page, base, "noticias?tab=oficial")
     off = page.locator("#news-body .feed-item").first
@@ -1023,6 +1035,17 @@ def test_alert_map_filters_the_news_and_remembers_the_version(site, browser, var
             ctx.close()
 
 
+def _muestra_su_cuadro(pg, punto) -> None:
+    """Al cargar, el mapa se arma dos o tres veces en un segundo; en una máquina lenta la segunda se llevaba el cuadro."""
+    for _ in range(20):
+        punto.hover(force=True)
+        if pg.locator(".amap-tip").is_visible():
+            break
+        pg.mouse.move(0, 0)
+        pg.wait_for_timeout(250)
+    expect(pg.locator(".amap-tip")).to_be_visible()
+
+
 def test_maps_draw_what_is_known_finer_than_the_area(site, browser):
     """Los dos mapas dibujan lo que se sabe más fino que el departamento o el distrito: en el de alertas, las zonas,
     los distritos con quebradas y los puntos de los avisos (con su cuadro); en el de la memoria, los registros con
@@ -1044,9 +1067,7 @@ def test_maps_draw_what_is_known_finer_than_the_area(site, browser):
         pg.goto(f"{base}#/noticias")
         expect(pg.locator(".amap-svg .amap-detail")).to_have_count(1)
         assert pg.locator(".amap-svg .amap-pt").count() > 0
-        pt = pg.locator(".amap-svg .amap-pt").first
-        pt.hover(force=True)
-        expect(pg.locator(".amap-tip")).to_be_visible()
+        _muestra_su_cuadro(pg, pg.locator(".amap-svg .amap-pt").first)
         expect(pg.locator(".amap-tip strong").first).to_have_text(re.compile(r"\S"))
         pg.locator('.amap [data-layer="cuencas"]').click()
         expect(pg.locator(".amap-svg .amap-basins path")).to_have_count(231)
@@ -3723,6 +3744,12 @@ def test_boletin_more_menu_closes_on_a_tap_outside_and_on_escape(site, browser, 
         pg.keyboard.press("Escape")
         expect(more).not_to_have_attribute("open", "")
         assert pg.evaluate("document.activeElement.matches('.bol-more-act > summary')")
+        # Abierto, no ensancha la página: colgado de su botón salía 9 px de la pantalla a 390.
+        for w in (390, 320):
+            pg.set_viewport_size({"width": w, "height": 844})
+            more.locator("summary").click()
+            assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"a {w} px, «Más» sale de la pantalla"
+            pg.keyboard.press("Escape")
     finally:
         ctx.close()
 
