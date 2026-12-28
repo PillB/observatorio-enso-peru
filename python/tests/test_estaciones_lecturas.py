@@ -107,6 +107,12 @@ def test_si_no_paran_de_cambiar_no_sale_nada_y_dice_cuales():
         s.lee()
 
 
+def test_una_estacion_que_cambia_de_lugar_entre_dos_lecturas_es_un_cambio():
+    s = Servidor(lambda capa, seg: [{"geometry": s.pedidos, "properties": capa}])
+    with pytest.raises(revisa.SinDatos, match="31 capas todavía cambian"):
+        s.lee()
+
+
 def test_que_el_servidor_numere_u_ordene_distinto_las_filas_no_es_un_cambio():
     s = Servidor(lambda capa, seg: (_fila("a", id=s.pedidos) + _fila("b", id=-s.pedidos))[::1 if s.pedidos > len(TODAS) else -1])
     assert len(s.lee()[0]) == len(TODAS) and s.pedidos == 2 * len(TODAS)
@@ -117,6 +123,9 @@ def test_un_servidor_caido_o_lento_no_se_come_el_tiempo_de_la_corrida():
     assert caido.lee()[0] == {} and caido.pedidos == 2 * len(TODAS)
     lento = Servidor(lambda capa, s: None if capa in SUMAS else _fila(capa), tarda=12)      # más de seis minutos por lectura
     assert set(lento.lee()[0]) == set(DIARIAS) and lento.pedidos == 2 * len(TODAS)
+    cambia = Servidor(lambda capa, s: _fila(cambia.pedidos), tarda=12)
+    with pytest.raises(revisa.SinDatos, match="tras 2 lecturas"):
+        cambia.lee()
 
 
 def test_en_cada_lectura_se_vuelve_a_preguntar_a_un_servidor_que_fallo():
