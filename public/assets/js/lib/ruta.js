@@ -102,6 +102,13 @@ export function corrige(hash) {
   try { history.replaceState(history.state, '', hash || '#/'); } catch { /* sin historial */ }
 }
 
+/** Las señas de un paso que una vista está por agregar al historial (lib/dom.js, pushRoute): guarda dónde estaba la persona. */
+export function siguiente(toma) {
+  anota(toma());
+  [ahora, pagina] = [nueva(), nueva()];
+  return { lugar: ahora, pagina };
+}
+
 /** Alguien escribió «#una-parte» en la barra: ese paso ya existe; vuelve a decir la dirección de la vista, ``antes``. */
 export function parte(toma, antes) {
   corrige(antes);
@@ -113,19 +120,16 @@ export function parte(toma, antes) {
 // Una parte de la página
 // ---------------------------------------------------------------------------
 /** Muestra ``el`` entero a la persona: abre lo que lo pliega, lo lleva bajo la cabecera fija y le pasa el foco. */
-export function muestra(el, { suave = false } = {}) {
+export function muestra(el) {
   document.dispatchEvent(new CustomEvent('fold:reveal', { detail: el }));
-  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) if (d !== el) d.open = true;
-  if (el.localName === 'details') el.open = true;
-  el.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'instant' });
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  el.scrollIntoView({ block: 'start', behavior: 'instant' });
   const foco = el.localName === 'details' ? $('summary', el) : el;
   if (foco.tabIndex < 0 && !foco.hasAttribute('tabindex')) foco.tabIndex = -1;
   foco.focus({ preventScroll: true });
 }
 
+const A_SU_MANERA = ['defaultPrevented', 'button', 'metaKey', 'ctrlKey', 'shiftKey', 'altKey'];
 /** El enlace de esta página que se tocó, o null si es de otro tipo o el navegador debe abrirlo a su manera. */
-export function enlaceInterno(e) {
-  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
-  const a = e.target.closest?.('a[href^="#"]');
-  return a && a.target !== '_blank' && !a.hasAttribute('download') ? a : null;
-}
+export const enlaceInterno = (e) => (A_SU_MANERA.some((k) => e[k]) ? null
+  : e.target.closest?.('a[href^="#"]:not([target="_blank"], [download])') || null);

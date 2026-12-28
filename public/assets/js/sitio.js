@@ -239,7 +239,8 @@ export function keepInView(row, el, pad = 48) {
  */
 export function edgeHint(row) {
   if (!row) return;
-  const more = !row.matches('.nav-grouped, .nav-whole') && row.scrollWidth > row.clientWidth + 1;
+  const fija = row.classList.contains('nav-grouped') || row.classList.contains('nav-whole');
+  const more = !fija && row.scrollWidth > row.clientWidth + 1;
   row.classList.toggle('more-left', more && row.scrollLeft > 1);
   row.classList.toggle('more-right', more && row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
 }

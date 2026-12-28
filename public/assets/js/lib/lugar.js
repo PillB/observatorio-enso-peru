@@ -38,17 +38,19 @@ export function busca(s, raiz, exacto = true) {
 // ---------------------------------------------------------------------------
 const TITULOS = 'h1, h2, h3, h4, summary, legend';
 
+/** Cuánto le falta a un título para estar justo bajo la cabecera. Uno que ya quedó arriba cuenta cuatro veces más. */
+function lejania(dy, borde) {
+  if (dy < borde - 4) return (borde - dy) * 4;
+  return dy < innerHeight ? dy - borde : Infinity;
+}
+
 /** El título más cercano al borde de la cabecera: primero uno que se vea; si no hay, el último que quedó arriba. */
 function ancla(raiz) {
   const borde = $('.site-header')?.getBoundingClientRect().bottom || 0;
-  let mejor = null;
-  for (const el of $$(TITULOS, raiz)) {
-    if (!el.getClientRects().length) continue;
-    const dy = el.getBoundingClientRect().top;
-    const lejos = dy >= borde - 4 ? (dy < innerHeight ? dy - borde : Infinity) : (borde - dy) * 4;
-    if (lejos < (mejor?.lejos ?? Infinity)) mejor = { el, dy, lejos };
-  }
-  return mejor && { ...sena(mejor.el, raiz), dy: mejor.dy };
+  const [mejor] = $$(TITULOS, raiz).filter((el) => el.getClientRects().length)
+    .map((el) => { const dy = el.getBoundingClientRect().top; return { el, dy, lejos: lejania(dy, borde) }; })
+    .filter((x) => x.lejos < Infinity).sort((a, b) => a.lejos - b.lejos);
+  return mejor ? { ...sena(mejor.el, raiz), dy: mejor.dy } : null;
 }
 
 const ESCRIBE = ['text', 'search', 'email', 'tel', 'url', 'textarea'];
@@ -144,13 +146,18 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
   let el = null, y = null, libre = false, lista = false, cuadro = 0;
   const quita = () => { raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; if (actual === h) actual = null; };
   const suelta = () => { libre = true; cancelAnimationFrame(cuadro); oyentes.abort(); if (lista) quita(); };
-  /** Un cuadro: si alguien más movió la página (la vista, la barra de desplazamiento), se la deja; si no, a su lugar. */
+  /** Alguien más movió la página: la vista, que va a su propia meta, o la barra de desplazamiento. */
+  const movida = () => (!firme || lista) && y !== null && Math.abs(scrollY - y) > 2;
+  /** La altura que deja el título donde estaba o, si ya no está, la que tenía la página. */
+  const altura = () => {
+    if (!el?.isConnected) el = lugar.ancla && busca(lugar.ancla, raiz);
+    return el?.getClientRects().length ? scrollY + el.getBoundingClientRect().top - lugar.ancla.dy : lugar.y;
+  };
+  /** Un cuadro: si alguien más movió la página, se la deja; si no, a su lugar. */
   const lleva = () => {
     if (libre) return;
-    if ((!firme || lista) && y !== null && Math.abs(scrollY - y) > 2) { suelta(); return; }
-    if (!el?.isConnected) el = lugar.ancla && busca(lugar.ancla, raiz);
-    const visto = el?.getClientRects().length;
-    scrollTo({ top: visto ? scrollY + el.getBoundingClientRect().top - lugar.ancla.dy : lugar.y, behavior: 'instant' });
+    if (movida()) { suelta(); return; }
+    scrollTo({ top: altura(), behavior: 'instant' });
     y = scrollY;
   };
   const sigue = () => { lleva(); if (!libre) cuadro = requestAnimationFrame(sigue); };
