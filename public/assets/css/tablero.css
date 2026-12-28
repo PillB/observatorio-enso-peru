@@ -130,7 +130,8 @@
 .tb-mas .tb-que { color: var(--fg-3); }
 /* En una ventana baja los renglones se juntan. Nada se esconde: una cifra sin su fuente ni su fecha no sirve. */
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 680px) {
-  .tb-fila, .tb-bloque { padding-block: 0.06rem; }
+  .tb-fila, .tb-bloque { padding-block: 0; }
+  .tb-p1 .tb-panel { padding-block: 0.35rem; }
 }
 .tb-mas .tb-chip { min-width: 0; padding: 0 0.35rem; font-size: 0.78rem; }
 .tb-filas > .tb-otros, .tb-bloques > .tb-otros { flex: none; display: block; padding: 0.3rem 0.2rem 0; color: var(--fg-2); font-size: 0.86rem; }
@@ -188,6 +189,18 @@
 .tb-senales dt { color: var(--fg-3); }
 .tb-senales dd { margin: 0; }
 .tb-falta { color: var(--fg-3); }
+
+/* En «Lo que viene» los renglones van más juntos: con otra letra del sistema la pantalla crecía hasta 23 px (T175). */
+@media screen and (min-width: 1100px) and (min-height: 540px) {
+  .tb-p2 .tb-tabla { line-height: 1.25; }
+  .tb-p2 .tb-tabla th, .tb-p2 .tb-tabla td { padding-block: 0.15rem; }
+  .tb-p2 .tb-medidas > li { padding-block: 0.08rem; line-height: 1.2; }
+  .tb-p2 .tb-avances { margin-top: 0; }
+  .tb-p2 .tb-panel { padding-block: 0.4rem; }
+  .tb-p2 .tb-panel > header { padding-bottom: 0.2rem; }
+  .tb-p2 .tb-prob { padding-block: 0.05rem; }
+  .tb-p2 .tb-resumen { gap: 0.2rem; line-height: 1.15; margin-top: 0.2rem; }
+}
 
 /* Pantalla 3: detalle por tema */
 .tb-p3 { display: flex; flex-direction: column; gap: 0.6rem; }
