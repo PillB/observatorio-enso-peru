@@ -60,16 +60,18 @@ function dialogo(titulo, cuerpo) {
   d.querySelector('h2').focus();
 }
 
-/** «Tiene cambios sin guardar. ¿Salir igual?» Cerrar el cuadro es quedarse. */
+/** «Tiene cambios sin guardar. ¿Salir igual?» Cerrar el cuadro es quedarse.
+ * Se contesta al tocar el botón: `close` llega después, y con «Atrás» enseguida contestaría la pregunta siguiente. */
 function pregunta() {
   const d = $('t-dialogo');
   if (d.open) return Promise.resolve(false);
   return new Promise((listo) => {
-    let si = false;
-    const elige = (texto, clase, v) => h('button', { type: 'button', class: clase, onclick: () => { si = v; d.close(); } }, texto);
+    const alCerrar = () => { if (!d.open) termina(false); };
+    const termina = (si) => { d.removeEventListener('close', alCerrar); listo(si); };
+    const elige = (texto, clase, si) => h('button', { type: 'button', class: clase, onclick: () => { termina(si); d.close(); } }, texto);
     pon(d, h('h2', { id: 't-dialogo-titulo' }, 'Tiene cambios sin guardar. ¿Salir igual?'), h('p', {}, 'Lo que escribió aquí se borra.'),
       h('div', { class: 'tc-pie' }, elige('Seguir aquí', 'btn btn-primary', false), elige('Salir sin guardar', 'btn', true)));
-    d.addEventListener('close', () => listo(si), { once: true });
+    d.addEventListener('close', alCerrar);
     d.showModal();
   });
 }
@@ -194,7 +196,8 @@ const salir = salida({
 $('t-ingreso-form').addEventListener('submit', ingresar);
 $('t-salir').addEventListener('click', async () => { if (await abierto.deja()) salir.sale(); });
 // El detalle de un historial no queda en la página al cerrarlo.
-$('t-dialogo').addEventListener('close', () => pon($('t-dialogo')));
+// `close` llega tarde: si ya se abrió otra pregunta, vaciar el cuadro la dejaría en blanco y tapando la página.
+$('t-dialogo').addEventListener('close', () => { if (!$('t-dialogo').open) pon($('t-dialogo')); });
 
 if (salir.pendiente()) salir.sale();
 else {

@@ -1302,7 +1302,7 @@ def test_a_registry_that_fails_the_tests_does_not_reach_main(tmp_path):
                      issue["Close the registry issue after a registry that passes"])
     assert "steps.gate.outcome == 'failure'" in opens["if"] and "always()" in opens["if"]
     assert "steps.commit.outputs.gate == 'failure'" in opens["if"] and "registry-restricted.md" in opens["with"]["script"]
-    assert "steps.gate.outcome == 'success'" in closes["if"] and wf["permissions"]["issues"] == "write"
+    assert "steps.gate.outcome == 'success'" in closes["if"] and wf["jobs"]["probe"]["permissions"]["issues"] == "write"
     assert all("enso-fp:registry-gate" in st["with"]["script"] for st in (opens, closes))
 
     def n8n_change(seed):

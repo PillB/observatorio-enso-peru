@@ -126,6 +126,24 @@ test('lo de ayer y las líneas propias tampoco esperan para siempre', { timeout:
 
 // --- T2: la edad de lo que se ve -----------------------------------------------------------------------------------
 
+test('el minuto se cuenta desde el último pedido: quien ingresa o vuelve a la pestaña no espera hasta dos', async () => {
+  const { reloj, s, c } = mesa(async () => bien());
+  c.empieza();
+  await reloj.avanza(30e3); // escribe su clave
+  await c.consulta();
+  await reloj.avanza(MIN);
+  assert.equal(s.pedidos, 2, 'al minuto de ingresar');
+  s.visible = false;
+  await reloj.avanza(2.5 * MIN);
+  s.visible = true;
+  await c.vuelve();
+  assert.equal(s.pedidos, 3, 'al volver a mirar');
+  await reloj.avanza(MIN);
+  assert.equal(s.pedidos, 4, 'al minuto de volver');
+  await reloj.avanza(3 * MIN);
+  assert.equal(s.pedidos, 7, 'un solo turno: nunca más de uno por minuto');
+});
+
 test('cada minuto se avisa para redibujar: con el servidor colgado, sin sesión, y no si nadie mira', async () => {
   const { reloj, s, c } = mesa(async () => bien());
   await c.consulta();

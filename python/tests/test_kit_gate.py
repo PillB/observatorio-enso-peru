@@ -155,6 +155,6 @@ def test_the_mac_job_also_runs_the_collector_tests():
     steps = jobs["install"]["steps"]
     names = [s.get("name", s.get("uses")) for s in steps]
     install, tests = names.index("Install, verify, fire the task and uninstall (macOS)"), names.index("Collector tests on macOS")
-    assert names[install + 1:tests] == ["actions/checkout@v7", "actions/setup-python@v7"]
+    assert [n.split("@")[0] for n in names[install + 1:tests]] == ["actions/checkout", "actions/setup-python"]
     assert {s["if"] for s in steps[install + 1:tests + 1]} == {"${{ !cancelled() && runner.os == 'macOS' }}"}
     assert jobs["unit"]["steps"][-1]["run"] in steps[tests]["run"]

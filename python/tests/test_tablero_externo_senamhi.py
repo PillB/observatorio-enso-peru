@@ -295,7 +295,23 @@ def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-19T18:59:59Z", "vigente"), ("2026-12-19T19:00:01Z", "atrasado")])
 def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
-    assert leido(s.quebradas, ahora)["quebradas-distritos:PE"]["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
+    ctx = contexto(ahora)
+    ctx.capas.update({e[0]: [] for e in s.EXPUESTOS})  # sin nada expuesto: no hay otro aviso
+    pais = next(i for i in s.quebradas(ctx).indicadores if i["id"] == "quebradas-distritos:PE")
+    assert pais["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
+
+
+def test_si_no_se_pudo_mirar_lo_expuesto_no_se_dice_que_el_aviso_vencio():
+    ctx = contexto("2026-12-24T15:19:02Z")
+    pedir = ctx.pedir
+
+    def solo_la_primera(clave, url):
+        if clave.startswith("expuestos-"):
+            raise FuenteCaida("no respondió")
+        return pedir(clave, url)
+    ctx.pedir = solo_la_primera
+    with pytest.raises(FuenteCaida, match="del 18/12 ya terminó y no se pudo comprobar si hay uno más nuevo"):
+        s.quebradas(ctx)
 
 
 # --- 1.4.1: vías en ríos con crecida (modelo) -----------------------------------------------------------------------------------

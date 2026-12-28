@@ -2355,7 +2355,7 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
-    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log)
+    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log))
     sourcefeed.places_from_zones(_alert_items(feed), feed_now)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
@@ -2731,7 +2731,28 @@ def _answered(attempts: list[dict]) -> bool:
     return bool(status) and status != 429 and status < 500 and last.get("class") != "challenge"
 
 
-def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
+def _new_on_maps(levels, now: datetime, prev: "PreviousPublication", log: EventLog):
+    """Lo que ``senamhi_idesep.apply`` usa para agregar los avisos que ya tienen mapas y la lista aún no trae
+    (``avisos_mapas``). Si algo falla, los avisos quedan como estaban."""
+    from . import avisos_mapas, sourcefeed
+
+    def find_new(items: list[dict], reader, borrowed: dict[str, int]) -> None:
+        try:
+            out = avisos_mapas.add(items, reader, borrowed, levels, now, lambda: prev.get("feed.json", carry=True))
+        except Exception as exc:  # noqa: BLE001 — sin los nuevos, los de la lista siguen con su nivel y sus zonas
+            log.add("warning", "senamhi-idesep", "parse", "aviso-from-maps-failed",
+                    f"No se pudo buscar avisos nuevos en los mapas del SENAMHI: {type(exc).__name__}: {exc}"[:300])
+            return
+        items[:] = sorted(out, key=lambda a: sourcefeed._instant(a["date"]), reverse=True)
+        if new := [r for r in items if r.get("fromMaps")]:
+            log.add("info", "senamhi-idesep", "parse", "aviso-from-maps",
+                    f"{len(new)} aviso(s) del SENAMHI leídos de sus mapas, que la lista de avisos aún no trae: "
+                    + ", ".join(f"N° {r['aviso']['num']} ({r['severity']['label']})" for r in new))
+
+    return find_new
+
+
+def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None) -> None:
     """Nivel y zonas por distrito de los avisos meteorológicos del SENAMHI (``senamhi_idesep.apply``) y zonas de los
     boletines de corto plazo del COEN (``senamhi_idesep.short_term``). Sin conexión (pruebas, fixtures) solo lo
     segundo, que sale de las capas ya leídas."""
@@ -2743,7 +2764,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog) -> None:
     items = group.get("items") or []
     if fetcher is not None:
         try:
-            res = idesep.apply(items, _idesep_get(fetcher))
+            res = idesep.apply(items, _idesep_get(fetcher), find_new)
         except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
             res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": []}
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
@@ -3357,6 +3378,8 @@ def _link_table_copy(it: dict, rel: str) -> None:
     parte (``sourcefeed.DIRECT``), como su copia archivada, porque no tiene página en el archivo de noticias."""
     from .sourcefeed import DIRECT
 
+    if it.get("fromMaps"):  # la copia de la lista no lo trae
+        return
     sev = it.get("severity") or {}
     if it.get("aviso") and sev.get("basisUrl"):
         sev["basisArchive"] = rel

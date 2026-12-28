@@ -163,7 +163,8 @@ class Elemento extends Nodo {
 
   // --- <dialog>
   showModal() { this.open = true; }
-  close() { if (this.open) { this.open = false; this.dispatchEvent(new Evento('close', { bubbles: false })); } }
+  // Como en un navegador, `close` llega en otro turno: para entonces el cuadro puede estar abierto otra vez.
+  close() { if (this.open) { this.open = false; setTimeout(() => this.dispatchEvent(new Evento('close', { bubbles: false }))); } }
 }
 for (const k of ['hidden', 'disabled', 'open']) {
   Object.defineProperty(Elemento.prototype, k, { get() { return this.hasAttribute(k); }, set(v) { this.toggleAttribute(k, Boolean(v)); } });

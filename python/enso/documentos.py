@@ -62,7 +62,7 @@ MAX_PLACES = 25
 #: nuevo de la 2: el umbral de la estación de los avisos hidrológicos; de la 3: el umbral leído sobre el texto
 #: plegado, con «se encuentra en el umbral de color naranja» o una palabra partida al final de la línea), en vez de
 #: dejar esos avisos sin nivel.
-READ_VERSION = 3
+READ_VERSION = 4  # identifica el aviso SENAMHI, no el número del boletín COEN
 
 _PDF_RE = re.compile(r'href="(https?://portal\.indeci\.gob\.pe/wp-content/uploads/[^"]+?\.pdf)"', re.I)
 _PAGE_RE = re.compile(r"^https?://portal\.indeci\.gob\.pe/emergencias/[^?#]+", re.I)
@@ -480,6 +480,19 @@ def title_departments(title: str) -> list[str]:
     return [c for c in (_dep_code(n) for n in names) if c]
 
 
+_HIDRO_HEAD_RE = re.compile(r"^\s*AVISO\s+N[\s.°º]*(?P<num>\d+)\s*:", re.I | re.M)
+
+
+def _hydro_identity(text: str, title: str) -> dict:
+    """Identificador explícito del aviso del SENAMHI, aun cuando VIGENCIA precede al encabezado."""
+    if not title.lower().startswith("aviso hidrol"):
+        return {}
+    nums = {int(m.group("num")) for m in _HIDRO_HEAD_RE.finditer(text)}
+    if len(nums) > 1:
+        return {"hidroAmbiguous": True}
+    return {"hidroNum": nums.pop()} if nums else {}
+
+
 def read(text: str, title: str = "") -> dict:
     """Lo que el observatorio usa de un PDF del COEN: lugares (``codes``), de dónde salen (``basis``), el
     número, tema y vigencia del aviso y su texto."""
@@ -500,6 +513,7 @@ def read(text: str, title: str = "") -> dict:
     elif (codes := described_place(text)):
         out.update(codes=codes, basis="descripción del reporte del COEN")
     out.update(_threshold(text, title))
+    out.update(_hydro_identity(text, title))
     if out.get("basis", "").endswith("reporte del COEN"):
         # La página enlaza el PDF de otra publicación: «…Ccapi (Cusco)» con el reporte de Huancabamba (Piura),
         # el boletín de corto plazo N° 193 con el reporte de Mariscal Gamarra.
@@ -592,7 +606,7 @@ def _when(s: Optional[str]) -> Optional[datetime]:
         return None
 
 
-_BULLETIN_RE = re.compile(r"^(?:Aviso (?:meteorol|hidrol)\w+ N° \d+ del SENAMHI|Aviso especial de oleaje|Aviso de corto plazo)", re.I)
+_BULLETIN_RE = re.compile(r"^(?:Aviso (?:meteorol|hidrol)\w+ N° \d+ del SENAMHI|Aviso hidrológico difundido por el COEN|Aviso especial de oleaje|Aviso de corto plazo)", re.I)
 
 
 def is_bulletin(item: dict) -> bool:
@@ -679,7 +693,11 @@ def _attempt(item: dict, prev: dict, fetch, now: datetime) -> dict:
         entry.update(_read_one(item["link"], item.get("title") or "", fetch))
     except Exception as exc:  # noqa: BLE001 — un PDF raro no detiene a los demás
         entry.update(status="error", error=f"{type(exc).__name__}: {exc}"[:200])
-    before = 0 if _unanswered(prev) else int(prev.get("tries") or 0)
+    before = 0 if _unanswered(prev) or prev.get("status") == "ok" else int(prev.get("tries") or 0)
+    if entry["status"] == "error":
+        good = prev if prev.get("status") == "ok" else prev.get("lastGood")
+        if good:
+            entry["lastGood"] = good
     return {**entry, "tries": before + 1}
 
 
@@ -703,10 +721,10 @@ def _unanswered(entry: dict) -> bool:
 
 
 def _needs_read(item: dict, prev: dict) -> bool:
-    """Sin leer, con error y aún con intentos, o un aviso hidrológico leído antes de que se sacara su umbral."""
+    """Sin leer, con error y aún con intentos, o un aviso hidrológico leído antes de identificar el número SENAMHI."""
     if prev.get("status") in READ_OK:
         stale = int(prev.get("v") or 1) < READ_VERSION and (item.get("title") or "").lower().startswith("aviso hidrol")
-        return stale and prev.get("status") == "ok" and not prev.get("umbral")
+        return stale and prev.get("status") == "ok"
     return _unanswered(prev) or int(prev.get("tries") or 0) < MAX_TRIES
 
 
@@ -740,6 +758,65 @@ def _read_one(link: str, title: str, fetch) -> dict:
 _KIND_RE = re.compile(r"^Aviso (meteorol[óo]gico|hidrol[óo]gico) N° (\d+) del SENAMHI", re.I)
 
 
+_HYDRO_LEGACY_RE = re.compile(r"^Aviso hidrológico N° (\d+) del SENAMHI", re.I)
+_HYDRO_RSS_RE = re.compile(r"^Aviso hidrológico N° (\d+):", re.I)
+
+
+def _rss_hydro_num(it: dict) -> Optional[int]:
+    rss = _HYDRO_RSS_RE.match(it.get("summary") or "")
+    return int(rss.group(1)) if rss else None
+
+
+def _verified_hydro_num(it: dict, doc: dict) -> Optional[int]:
+    rss, pdf = _rss_hydro_num(it), doc.get("hidroNum")
+    # Dos identificaciones explícitas distintas: no se puede atribuir el PDF (ni su color) a ese aviso.
+    if _identity_disagrees(it, doc):
+        return None
+    return pdf or rss
+
+
+def _identity_disagrees(it: dict, doc: dict) -> bool:
+    rss, pdf = _rss_hydro_num(it), doc.get("hidroNum")
+    return bool(doc.get("hidroAmbiguous") or (rss and pdf and rss != pdf))
+
+
+def _hydro_title(it: dict, doc: dict) -> None:
+    """Repara también las notas antiguas, sin reescribir el histórico. Solo el aviso explícito se cruza."""
+    from .severity import is_coen
+
+    title = it.get("title") or ""
+    if not is_coen(it.get("feed") or "") or not title.lower().startswith("aviso hidrol"):
+        return
+    old = _HYDRO_LEGACY_RE.match(title)
+    num = _verified_hydro_num(it, doc)
+    if num:
+        # Si coincide, conservar el tema y vigencia ya leídos del RSS.
+        if not old or int(old.group(1)) != num:
+            it["title"] = f"Aviso hidrológico N° {num} del SENAMHI"
+    elif old:
+        it["title"] = _unconfirmed_hydro_title(it, old)
+
+
+def _unconfirmed_hydro_title(it: dict, old: re.Match) -> str:
+    if _rss_hydro_num(it):
+        return "Aviso hidrológico difundido por el COEN (número SENAMHI sin confirmar)"
+    return f"Aviso hidrológico difundido por el COEN (boletín N° {old.group(1)})"
+
+
+def _apply_doc(item: dict, doc: Optional[dict]) -> dict:
+    doc = doc or {}
+    if doc.get("status") != "ok":
+        doc = doc.get("lastGood") or {}
+    _hydro_title(item, doc)
+    if _identity_disagrees(item, doc):
+        return {}
+    return doc
+
+
+def _summary_kind(title: str) -> str:
+    return "hidrológico" if title.lower().startswith("aviso hidrol") else "meteorológico"
+
+
 def apply(items: list[dict], cache: dict) -> int:
     """Pasa lo leído de cada PDF a sus notas (en memoria). Devuelve cuántas notas cambiaron."""
     from .feedparse import clean_text
@@ -747,7 +824,7 @@ def apply(items: list[dict], cache: dict) -> int:
 
     n = 0
     for it in items:
-        doc = cache.get(it.get("link") or "")
+        doc = _apply_doc(it, cache.get(it.get("link") or ""))
         if not doc or doc.get("status") != "ok":
             continue
         it["document"] = doc["pdf"]
@@ -767,7 +844,7 @@ def apply(items: list[dict], cache: dict) -> int:
         k = _KIND_RE.match(title)
         oleaje = title.lower().startswith("aviso especial de oleaje")
         kind = k.group(1).lower() if k else ("especial de oleaje" if oleaje else "")
-        text = summary(doc, kind or "meteorológico")
+        text = summary(doc, kind or _summary_kind(title))
         before = it.get("summary") or ""
         if text and not any(doc.get(k) for k in ("what", "num", "when", "body", "source")):
             # Un reporte de emergencia: lo que dice el RSS (el hecho, «Ocurrió el …», que ``severity.occurred``

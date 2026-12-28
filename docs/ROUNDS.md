@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
+
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
+
 ## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
 
 Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
@@ -106,6 +123,94 @@ volver a ver el titular de una).
 3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
 4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
 5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
+## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | En [#288](https://github.com/PillB/observatorio-enso-peru/issues/288) se comparaba el PDF naranja del boletín 1960 (aviso **1967**, río Chillón, estación Pariacancha) con el aviso 1960 de la capa (amarillo, río Rímac, estación San Mateo). El mismo error ocurre con el boletín 1647: su aviso es 1654 | Con el código anterior `read` devuelve el umbral, pero no el identificador; `cross_level` usa el número del titular |
+| R1 | Distinguir los números sin suprimir conflictos de un mismo aviso. No tocar fuentes, permisos, flujos de publicación ni histórico de solo anexar. DOM/QRE/ADV pendientes de revisión independiente | `test_coen_bulletin_1647_is_senamhi_notice_1654_not_1647` |
+| R2 | [PDF público archivado](https://github.com/PillB/observatorio-enso-peru/blob/data-peru/files/1aa941052302afdc.pdf), SHA-256 `1aa941052302afdc8564b481d76833b023e2a012b3b375bbbd1a8478c84204db`; [capa archivada](https://github.com/PillB/observatorio-enso-peru/blob/data-archive/sources/news-senamhi-hidrologicos/2026-12-25-15bc2bd1b389.json). En el texto de pypdf la VIGENCIA precede al encabezado AVISO N°1967 | Reproducción local del PDF: antes únicamente umbral naranja, después `hidroNum=1967`; cinco PDF de octubre en fixtures: 1654, 1652, 1656, 1667, 1704 |
+| R3 | Alternativa 1: comparar el número del boletín (antes: 1647 y 1960, equivocado en ambos casos); alternativa 2: ignorar diferencias de colores (pierde un conflicto real); elegida 3: leer el identificador explícito, no cruzar si falta. Las dos fuentes del nivel se siguen cruzando cuando hay identidad | Prueba de 1647/1654 y del conflicto auténtico del 1654 |
+| R4 | Cinco objeciones abajo | Pruebas correspondientes |
+| R5 | `hazardparse`, `documentos`, `severity`: titular explícito solo con ID confirmado, caché v4 relee los hidrológicos; se conserva lectura anterior si falla la descarga (sin atribuirle el número del boletín). Se mantiene el tipo en-curso | Pruebas de RSS, caché y PDF |
+| R6 | Pruebas directas de módulos relevantes sin pytest (no instalado); el CI debe ejecutar la suite completa y los recorridos de navegador. Veredicto de complejidad en el PR | Pruebas con la respuesta archivada y las guardias de octubre |
+| R7 | Si no hay ID o hay dos explícitos contradictorios, no se cruzan; conservar las alertas conocidas sin asignarles otro número. El RSS con número inequívoco sigue funcionando | `test_ambiguous_or_missing_pdf_identity_is_not_guessed`, `test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined` |
+| R8 | Pendiente validación en CI y publicación posterior; no se cierra #288 solo por este cambio | Sin prueba: informe |
+
+### Decision red team
+
+1. Un RSS que solo repite el número de boletín podía tomar el umbral de otro río. Fixed: `test_unconfirmed_notice_never_borrows_the_level_of_its_coen_bulletin`.
+2. La VIGENCIA puede preceder a AVISO en pypdf. Fixed: fixture real 1647/1654 y caso archivado 1960/1967; el identificador se lee por el encabezado independiente.
+3. Un conflicto real del mismo aviso puede quedar oculto. Fixed: `test_coen_bulletin_1647_is_senamhi_notice_1654_not_1647` también exige el conflicto del 1654 con la capa naranja.
+4. Una relectura sin copia del Perú podía perder un umbral ya leído. Fixed: `test_failed_identity_migration_keeps_the_last_valid_pdf_but_not_the_false_number`.
+5. El PDF o el RSS pueden dar identificadores contradictorios. Fixed: no se cruzan ni se atribuye el PDF a la nota, `test_rss_and_pdf_with_different_explicit_identifiers_are_not_combined`. Gap: se desconoce cuál documento corresponde hasta obtener nueva evidencia; no se inventa el número.
+6. La misma presunción existe en los avisos meteorológicos que solo dan número de boletín; la lógica de tabla y mapas tiene reglas propias. Gap: fuera de este cambio hidrológico; no modificar sin verificar fuentes y pruebas de dicha familia.
+
+## 2026-12-26 · CI de la consola de lugares: búsqueda con un histórico grande (PR 287)
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cuatro corridas de observatory fallaron en `test_only_the_admin_gets_buttons_on_an_official_warning`: [51792060092](https://github.com/PillB/observatorio-enso-peru/actions/runs/51792060092), [51796908521](https://github.com/PillB/observatorio-enso-peru/actions/runs/51796908521), [51853894973](https://github.com/PillB/observatorio-enso-peru/actions/runs/51853894973) y [51881655237](https://github.com/PillB/observatorio-enso-peru/actions/runs/51881655237). El [CI del PR 287](https://github.com/PillB/observatorio-enso-peru/actions/runs/51878088938) pasó. Sin embargo, la espera por títulos literales presupone algo que `matches()` no garantiza | El modelo de la búsqueda anterior falla con «Aviso hidrologico en Ancash» al buscar «Aviso hidrológico en Áncash» |
+| R1 | Mantener las pruebas de permisos y paginación, sin ampliar plazos ni quitar controles. QRE y SEC, revisión independiente pendiente | `test_search_finds_the_official_warning_in_a_large_history` |
+| R2 | `matches()` normaliza las tildes y busca también en medio y lugar. La búsqueda tiene una espera de 150 ms y `render()` reemplaza las tarjetas | Lectura del código y prueba local del filtro y la paginación reales con 2.500 notas sintéticas (53 resultados) |
+| R3 | Esperar una coincidencia literal falla cuando el título cambia de tilde o coincide el medio. Una pausa fija supone un tiempo de máquina. Se eligió esperar a que desaparezca una marca de la tarjeta anterior usando `Locator.evaluate` y `expect(...).to_have_count(0)`, sin depender del contenido de los títulos | Simulación local de las dos rutas; la anterior falla, la nueva llega a la nota 2.500 |
+| R4 | Ver las cinco comprobaciones de la decisión, abajo | La prueba del histórico sintético |
+| R5 | Cambios solo en `tests/test_geo_console.py`, con una prueba de búsqueda sobre datos sintéticos. Se mantiene el cambio de paginación del PR | Compilación de Python y `git diff --check` |
+| R6 | 40 pruebas Node de la API de lugares y 85 de n8n pasaron. `node n8n/build.mjs --check` y el techo de complejidad pasaron. Se comprobó el error de la búsqueda anterior con una simulación; no equivale a Playwright | No se pudo instalar pytest ni Chromium en el entorno local. La suite offline y el navegador quedan para GitHub CI |
+| R7 | Se prueba un histórico de 2.500 notas donde el aviso oficial queda al final, hay 51 títulos sin tildes y coincide un medio. Si «Ver más» no agrega tarjetas, la prueba falla en ese toque | `test_search_finds_the_official_warning_in_a_large_history`; guardia sin avance verificada en la simulación |
+| R8 | No se modifica el código de producción, los workflows, las fuentes ni los permisos. La publicación sigue pendiente de validar el PR y de la decisión del propietario | Sin prueba: informe |
+
+### Decision red team
+
+Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsqueda normal de la interfaz. Alternativas: esperar títulos idénticos (la normalización y el medio invalidan esa suposición) o esperar un plazo fijo (depende de la máquina).
+
+1. Títulos con y sin tilde pueden coexistir. Fixed: la nueva prueba incluye 51 coincidencias sin tilde; la simulación local prueba que el filtro real las devuelve.
+2. Una coincidencia puede venir solo del medio. Fixed: la nueva prueba incluye una nota cuyo título no contiene la consulta, pero su medio sí.
+3. El resultado buscado puede estar tras una página de coincidencias. Fixed: la prueba exige las 53 tarjetas y que el aviso aparezca al final.
+4. Un botón que no agrega tarjetas podría dejar la prueba esperando indefinidamente. Fixed: la guardia comprueba que cada clic avance; la simulación falla al quitar el avance.
+5. Un navegador con CSP puede rechazar la evaluación de JavaScript o no completar la actualización. Gap: el recorrido real se debe comprobar en CI; se usa la API `Locator.evaluate` para marcar el nodo y las expectativas de Playwright para esperar la sustitución, sin `wait_for_function`.
+
+## 2026-12-26 · Memoria de desastres: no contar tuberías o ganado como viviendas o personas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | `public/assets/historico/eventos.zip`, SINPAD 268372 (San Luis, Áncash) contiene 5 000 viviendas destruidas. El [reporte COEN 10456, p. 2](https://portal.indeci.gob.pe/wp-content/uploads/2026/08/REPORTE-COMPLEMENTARIO-N.%C2%BA-10456-13AGO2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-SAN-LUIS-%C3%81NCASH-3.pdf) muestra 5 000 **metros de tubería destruida**, 5 viviendas afectadas y ninguna columna de vivienda destruida | `test_irrigation_and_livestock_are_not_housing_or_people` falla antes del cambio |
+| R1 | Mantener las unidades de la fuente; no publicar números por proximidad si el encabezado corresponde a otro sector. DOM, QRE y ADV pendientes de revisión independiente | La prueba anterior y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted` |
+| R2 | Se leyó visualmente la tabla original de la p. 2; la prueba recrea su disposición con números sintéticos, no afirma disponer de su extracción `pdftotext -layout`. Tres textos de PDF reales de octubre están en fixtures | Las tres pruebas de tablas de COEN en `test_coen_pdf_sections` |
+| R3 | Comparación: limitar la cifra por magnitud perdería impactos grandes reales; corregir solo un registro deja el lector defectuoso. La tabla sintética antes da 4 321 viviendas destruidas (tubería) y 10 afectadas (incluye ganado), luego no informa destruidas y da 3 afectadas, las correctas de la tabla | Prueba independiente de la cantidad, con sectores distintos |
+| R4 | Cinco objeciones abajo | Pruebas |
+| R5 | Reconocer infraestructura de riego y rubros pecuarios como sectores no catalogados. No heredar un grupo vecino si el encabezado explícito pertenece a esos sectores; cobertura natural dañada sigue en hectáreas | `test_coen_damage_columns.py` |
+| R6 | Cuatro pruebas nuevas directas y tres tablas existentes pasan; las dos reproducciones fallan antes. Techo de complejidad: 14 115 funciones, ninguna subida. CI completo pendiente (pytest no disponible localmente) | Resultados locales |
+| R7 | Hay otros registros sospechosos (270277 Puno, 272394 Alto Pichigua); no se corrigieron sus cifras sin contrastar los PDF. La asignación por proximidad sigue siendo aproximada, requiere auditar todas las tablas y reconstruir el catálogo a partir de las fuentes públicas | Gap |
+| R8 | Este cambio es del lector, no del catálogo ya generado. No se alteran datos de producción, no se despliega ni se dispara la cosecha. Tras validar CI, regenerar en un entorno autorizado y auditar las diferencias de impactos y agregados antes de publicar | Sin prueba: informe |
+
+### Decision red team
+
+1. Tuberías en metros vecinas a viviendas: Fixed: prueba de San Luis sintética con 4 321 m que no se cuentan como vivienda.
+2. Ganadería afectada, perdida o fallecida vecina a personas: Fixed: prueba de San Luis y `test_cattle_deaths_are_not_human_deaths_but_real_human_deaths_are_counted`.
+3. Eliminar todas las muertes o viviendas sería igualmente incorrecto: Fixed: estas dos pruebas conservan personas fallecidas y viviendas afectadas reales de sus tablas; `test_unknown_column_does_not_inherit_from_housing_when_leaf_is_irrigation` mantiene viviendas colapsadas.
+4. Cobertura natural y cultivos sí se cuentan en hectáreas según el esquema; vías en metros se convierten a km. Fixed: `test_agropecuary_crop_and_road_meters_keep_their_own_units` y los fixtures existentes.
+5. Otros encabezados o columnas ambiguos pueden fallar: Gap: no se dispone de los textos de todas las tablas del catálogo aquí; comprobar el rebuild completo y revisar las cifras sospechosas independientemente.
+
+### Segunda ronda de #298: contraste real, lector por columnas
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0–R1 | La primera versión pasó CI, pero al hallar los textos reales en la rama `claude/project-thread-mdqflz` se repitió la lectura: San Luis correcto, Puno confunde 119 afectados con fallecidos y Alto Pichigua confunde 16 afectados con fallecidos. No se integra esa versión. | Tres fixtures de incendios oficiales; dos fallan en `289cd9f`. |
+| R2–R3 | Comparados el lector de proximidad y el lector por columnas del [commit bcae088](https://github.com/PillB/observatorio-enso-peru/commit/bcae0883bbe90f528a0d4f611a4e0411b3e1788a). El segundo exige correspondencia entre estados, unidades y columnas, y rechaza ambigüedades; seis PDF reales contrastados (6/6 del nuevo lector; en los tres incendios, 1/3 del anterior frente a 3/3). | Transcripciones independientes, pruebas `test_coen_real_columns.py`. |
+| R4–R5 | Se reutiliza el lector existente sin incorporar otros trabajos ni flujos temporales; el adaptador mantiene el contrato de daños, omite unidades desconocidas y deja en la descripción constancia de cuadros no leídos. | Cinco controles abajo. |
+| R6 | 67 casos de prueba ejecutados mediante un arnés local sin pytest; ningún fallo; incluyen los dos conjuntos de transcripciones (500 reportes). No es la suite completa. El algoritmo de trinquete del repositorio confirma que `_column` y el lector antiguo ya no requieren baseline y `coen` baja de 32 a 31; sin funciones nuevas por encima de 10. | CI completo y revisiones pendientes; no se alteran techos ni ajustes de infraestructura. |
+| R7–R8 | El [artefacto 17836361766](https://github.com/PillB/observatorio-enso-peru/actions/runs/51751113653) de la otra rama da las tres filas corregidas; no se publica ese artefacto por provenir de otra revisión y contener cambios de enlace. Reconstruir desde el commit integrado, auditar los tres SINPAD y agregados, cotejar fuentes y pasar todas las puertas antes de publicar. | Pendiente reconstrucción y validación del sitio; DOM/QRE/ADV no revisados independientemente. |
+
+### Decision red team de la segunda ronda
+
+1. Dos estados separados por un espacio se leen como uno: Fixed: `test_each_figure_lands_in_its_column` (Puno y Alto Pichigua).
+2. Una tubería, ganado o un rubro desconocido hereda la columna vecina: Fixed: San Luis y `test_a_topic_the_reader_does_not_know_never_becomes_the_one_next_to_it`.
+3. Una unidad ausente se anuncia como hectáreas o kilómetros: Fixed: `test_unlabelled_crop_unit_is_not_published_as_hectares`; se conserva la cifra solo con unidad reconocida.
+4. Una tabla incompleta o dos lecturas incompatibles parecen daños nulos: Fixed: `test_a_table_that_is_not_understood_is_left_blank_and_says_why` y `test_unread_table_is_explicit_in_the_candidate_description`.
+5. El avance corrige solo los ejemplos mirados: Fixed: prueba de las transcripciones independientes de 140 y 360 reportes; Gap: auditoría del catálogo y atribución entre reportes aún pendiente.
+
+Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
 
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
@@ -243,6 +348,50 @@ Hallazgos T3, T4, T5 y C3 de la primera vuelta de personas simuladas.
 | R7, 2.ª vuelta | Se levantó el veto. Pidieron: que un nivel de hace semanas no tape al que calló hoy, que la hora sea la de la estación muda y no la del resumen, y que en las agencias un aviso vencido no salga como «sin leer». Y encontraron una falla anterior: el 24 de diciembre la capa de quebradas por distrito seguía en el aviso del 18, lo expuesto ya era de uno del 24 con zonas en rojo, y la fila decía «ya venció». Ahora dice que rige uno más nuevo cuyo nivel no llegó. Gap: con un rojo de lluvia confirmado, eso está en su fila y no en el titular | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy`, «lo que calló hace mucho no tapa…», «la hora de una estación muda es la suya…» |
 | R7 | Infraestructura, salud y equipo con solo una parte vencida siguen sumando lo viejo; lo dice la etiqueta «N vencidos» (T95). Un daño o un enfermo no desaparece porque pasen 24 horas, una vía cortada sí puede | Sin prueba nueva |
 
+## 2026-12-25 · Tablero: un aviso de quebradas más nuevo no se da por vencido
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El 24 de diciembre la capa por distrito del SENAMHI seguía en el aviso del 18, y las de lo expuesto ya eran de uno del 24 con zonas en rojo. La fila decía «El último aviso de quebradas publicado ya venció». Es el mismo caso que la capa vacía, que ya se comprobaba contra sus hermanas (`_vacia_de_verdad`) | `test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy` falla con el código anterior |
+| R1 | Meta: «ya venció» solo si se miró y no hay otro. Puertas: G1b, G4 y G6 | La misma |
+| R3 | Rutas: tomar el nivel de las capas de lo expuesto (no dicen el del distrito, solo el de cada vía o centro poblado) o decir que falta. Se eligió la segunda | Lectura de las capas |
+| R4 | Que la fuente quede en error y abra una incidencia: es lo que pasa, y es cierto. Que las hermanas tampoco respondan: se dice que no se pudo comprobar | `test_si_no_se_pudo_mirar_lo_expuesto_no_se_dice_que_el_aviso_vencio` |
+| R7 | Una sede cuyo distrito no estaba en el aviso viejo tampoco sale «Sin peligro»: el hueco es de todas (PR 260) | «sin ningún aviso de quebradas leído, ninguna sede sale «Sin peligro»…» |
+
+## 2026-12-25 · Los avisos que salen después de la copia nocturna se buscan en los mapas del SENAMHI
+
+Parte de lo pedido con los avisos que faltaban: la lista se copia una vez por noche, y lo que sale después no se veía.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Con la lista real cortada en el aviso 534 y los mapas del 535, el sitio no lo muestra | `test_a_red_warning_issued_after_last_nights_list_is_on_the_site` falla sin el cambio |
+| R1 | Meta: un aviso con mapas se ve en la corrida siguiente, con su nivel, sus zonas y sus días. Puertas: G1, G2, G4 y G7. Roles: DOM, QRE, SEC y ADV | La misma |
+| R2 | Los mapas traen el número, el nivel, los días y la emisión, y no el título (capturas reales del 522 y del 528) | `python/tests/fixtures/idesep` |
+| R3 | Una decisión, abajo | Abajo |
+| R4 | Las objeciones, abajo | Abajo |
+| R5 | `enso/avisos_mapas.py`, `senamhi_idesep.apply` y `observatory._new_on_maps` | `tests/test_avisos_mapas.py` |
+| R6 | Fallas puestas a propósito: de las 26 primeras, 9 no se notaron al principio y tienen prueba, o la línea sobraba. Una revisión independiente detuvo la primera versión con nueve hallazgos: ocho corregidos, abajo, y uno en T72 (un mensaje de Telegram que calza con dos avisos sale al lado de ellos). La segunda aprobó con siete cambios, también abajo | En el PR |
+| R7 | Con el GeoServer caído quedan los que ya se habían publicado y siguen vigentes; con la lista ilegible se miran también los números anteriores al último citado | `test_if_the_server_fails_the_ones_of_the_last_publication_stay`, `test_without_the_list_it_looks_around_the_last_number_someone_cited` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+### Decision red team
+
+**Una entrada propia, sin el título, hasta que llegue la lista.** Alternativas: esperar a la lista (el aviso rojo no se ve en todo
+el día) o solo anotar una incidencia (la ve quien mantiene el sitio, no quien está en la zona).
+
+1. El aviso sale dos veces cuando un mensaje también lo trae. Fixed: vale el mensaje, que trae el título, `test_a_warning_that_a_message_already_brings_is_not_repeated`.
+2. El aviso cambia de nombre al llegar la lista y el Boletín lo anuncia otra vez. Fixed: es el mismo año y número, y la entrada es la de la lista, `test_when_the_list_brings_it_the_warning_of_the_list_is_the_only_one`.
+3. Un aviso cancelado vuelve por sus mapas. Fixed si la lista dice que se canceló, `test_a_canceled_warning_of_a_partial_list_does_not_come_back_from_its_maps`. Gap: uno que se cancela antes de estar en una lista; está en T87.
+4. Un viento o una llovizna se anuncian como lluvias. Fixed: el peligro sale del código del fenómeno, `test_only_rain_is_announced_as_rain`; y la llovizna de la lista, que ya se anunciaba así, `test_a_listed_drizzle_is_not_rain_either`.
+5. Un mapa o un dibujo ilegible quita el aviso o sus zonas. Fixed: `test_a_map_or_a_drawing_that_cannot_be_read_does_not_take_the_warning_or_its_places_away`.
+6. Una fecha imposible deja sin zonas a los demás. Fixed: `test_an_odd_answer_never_touches_the_other_warnings`.
+7. Un boletín sin fechas tapa el aviso rojo, o un aviso conservado sigue amarillo cuando sus mapas ya son rojos. Fixed: `test_a_bulletin_without_dates_goes_inside_the_warning_of_the_maps`, `test_without_the_list_a_kept_warning_is_read_again`.
+8. En enero, un número de diciembre esconde los primeros. Fixed: `test_in_january_a_warning_of_december_does_not_hide_the_first_ones_nor_ask_for_more`.
+9. La búsqueda de los nuevos deja sin zonas a los de la lista, o pierde los que ya se habían publicado. Fixed: `test_the_listed_warnings_are_read_before_looking_for_new_ones`, `test_every_kept_warning_stays_however_many_fail`.
+10. Un aviso que subió a rojo sale amarillo porque faltó un dibujo, o rojo sin decir dónde. Fixed: `test_a_warning_that_rose_to_red_is_red_even_if_a_drawing_fails`, `test_without_a_drawing_the_departments_of_the_bulletin_say_where`.
+11. Un boletín con otros días lo tapa, o se pierden sus mensajes. Fixed: `test_a_bulletin_with_other_days_does_not_hide_the_warning`, `test_the_messages_of_a_kept_warning_are_not_lost`.
+12. Demasiadas peticiones. Fixed: `test_with_a_list_up_to_date_it_only_asks_for_the_next_three_numbers` y `test_it_never_asks_without_end`.
+
 ## 2026-12-25 · La lista del SENAMHI manda sobre los mensajes que repiten un aviso
 
 Encargo del coordinador, urgente: en la entrada siguiente, un aviso que alguien repetía se publicaba con los datos del mensaje.
@@ -336,6 +485,36 @@ dejaba la evaluación de la DHN dentro del detalle cerrado.
 | R1 | Meta: lo que falta por saber (la DHN evalúa, su boletín no se leyó, faltan fuentes) se ve siempre sin abrir nada | «con muchos rojos, lo que la DHN no ha dicho…» |
 | R3 | Ceden primero los rojos que vienen y después de qué peligros son los de ahora. La duda no cede | La misma y la prueba al azar, que ahora también usa boletines que evalúan |
 | R4 | Sigue entrando en un teléfono | `test_la_franja_cabe_en_un_telefono[evaluacion-de-tsunami-y-mas]` |
+
+## 2026-12-25 · Versiones fijas, permisos justos y avisos que se callaban en GitHub Actions
+
+Encargo del propietario: cerrar las debilidades abiertas del inventario de T5. Esta entrada cubre los flujos de GitHub Actions; el kit del
+recolector va aparte. Puertas: G0, G1, G2, G3a, G3b, G6, G7 y G9.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | 115 usos de acciones por etiqueta («v7»), 3 instalaciones sin versión, 7 flujos con permiso de escribir para todo el flujo, y las direcciones de las alertas en una variable y no en un secreto | Una lectura de los 17 flujos |
+| R1 | Metas: cada acción es siempre el mismo código hasta que alguien la suba (las bibliotecas de `requirements*.txt` siguen con rangos); escribe solo quien lo necesita; las direcciones de las alertas van como secreto; un flujo programado que falla o deja de correr se ve | Escritas en `test_ci_gate.py`, `test_alert_email.py` y `watchdog.test.mjs` |
+| R2 | No aplica: no cambia ningún dato ni texto del sitio | Sin prueba |
+| R3 | Fijar por commit con la versión al lado (Dependabot sube las dos), contra dejar la etiqueta o copiar las acciones al repositorio, que habría que mantener | `test_every_action_is_pinned_to_a_commit` |
+| R4 | Cinco dudas, abajo | Las de cada fila |
+| R5 | Los flujos, `watchdog.cjs` y `alert_email.py` | Las mismas |
+| R6 | Las pruebas nuevas fallan con los flujos anteriores. El commit fijado es el que la etiqueta ya usaba ese día | `git ls-remote --tags` de cada acción |
+| R7 | Qué pasa si el secreto todavía no existe: se lee la variable, como antes | Las condiciones `ALERTS_ON` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Cinco dudas:**
+
+1. ¿Y si una versión fijada tiene una falla conocida? Fixed: Dependabot propone la nueva cada mes, y el PR corre toda la CI.
+2. ¿Y si una dirección sale suelta en un registro? Fixed, una vez que estén en el secreto: cada una se tapa aparte, y el error de un envío dice solo su tipo y su
+   código (`test_the_log_never_shows_an_address`).
+3. ¿Y si un flujo programado nunca corrió, o se rompió antes de contar lo que halló? Fixed: también abre el issue (`watchdog.test.mjs`).
+4. ¿Y si el vigilante deja de correr? Does not apply: ya lo reactiva el flujo diario, y eso no cambió.
+5. ¿Y si los cuatro flujos de muestras no pueden subir su rama? El permiso pasa del `checkout` al paso que sube; se comprueba al
+   lanzarlos a mano. Sin verificar todavía.
+
+**Queda pendiente:** que quien administra pase las direcciones de la variable `ALERT_EMAILS` a un secreto con el mismo nombre y borre
+la variable.
 
 ## 2026-12-25 · Darse de baja borra, y si no borró nada lo dice
 

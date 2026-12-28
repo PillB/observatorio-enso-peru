@@ -17,7 +17,7 @@ const ACTION = { set: 'corregida', confirm: 'confirmada', none: 'sin lugar / nac
 
 const $ = (id) => document.getElementById(id);
 // `editores`: las correcciones abiertas, por nota. Se guarda el formulario mismo: sigue escrito aunque la nota no se vea.
-const state = { me: null, antes: null, items: [], gaz: null, latest: new Map(), editores: new Map(), tab: 'review', shown: PAGE, q: '', dep: '' };
+const state = { me: null, antes: null, items: [], gaz: null, latest: new Map(), editores: new Map(), tab: 'review', q: '', dep: '' };
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -194,14 +194,28 @@ function cuentas() {
   for (const [id, n] of [['review', state.items.filter(toReview).length], ['all', state.items.length], ['done', state.items.filter(hasFix).length]]) $(`count-${id}`).textContent = `(${n})`;
 }
 
-/** Las correcciones abiertas de notas que esta vista no muestra. */
-function fueraDeVista(vistas) {
-  const n = [...state.editores.keys()].filter((id) => !vistas.some((it) => it.id === id)).length;
+/** Las correcciones abiertas de notas que no tienen tarjeta en esta vista. */
+function fueraDeVista(displayed) {
+  const n = [...state.editores.keys()].filter((id) => !displayed.has(id)).length;
   return n ? ` ${n === 1 ? 'Hay una corrección sin guardar en otra vista.' : `Hay ${n} correcciones sin guardar en otra vista.`}` : '';
 }
 
-function render() {
+/** Al corregir, la tarjeta sigue en pantalla para poder deshacer, aunque ya no esté pendiente.
+ * Para paginar cuentan solo las notas de esta vista que todavía no tienen tarjeta. */
+function updatePage(limit) {
   const all = visible();
+  const list = $('list');
+  const displayed = new Set(Array.from(list.children, (li) => li.dataset.id));
+  const missing = all.filter((it) => !displayed.has(it.id));
+  const next = missing.slice(0, limit);
+  if (next.length) list.append(...next.map(tarjeta));
+  next.forEach((it) => displayed.add(it.id));
+  const shown = all.length - missing.length + next.length;
+  $('list-info').textContent = (all.length ? `${shown} de ${all.length} notas.` : 'No hay notas en esta vista.') + fueraDeVista(displayed);
+  $('more').hidden = shown === all.length;
+}
+
+function render() {
   cuentas();
   say('');
   const audit = state.tab === 'audit';
@@ -214,10 +228,8 @@ function render() {
     loadAudit();
     return;
   }
-  const vistas = all.slice(0, state.shown);
-  $('list-info').textContent = (all.length ? `${vistas.length} de ${all.length} notas.` : 'No hay notas en esta vista.') + fueraDeVista(vistas);
-  $('list').replaceChildren(...vistas.map(tarjeta));
-  $('more').hidden = all.length <= state.shown;
+  $('list').replaceChildren();
+  updatePage(PAGE);
 }
 
 // --- Acciones ------------------------------------------------------------------------
@@ -243,6 +255,7 @@ function rehace(it, li) {
   const nueva = tarjeta(it);
   viva(it, li).replaceWith(nueva);
   cuentas();
+  if (state.tab !== 'audit') updatePage(0);
   return nueva;
 }
 
@@ -407,7 +420,7 @@ async function loadLatest() {
 
 /** Lo que veía la persona anterior no pasa a la siguiente que ingrese en esta pestaña (pestaña, filtros, registro). */
 function resetView() {
-  Object.assign(state, { antes: null, tab: 'review', shown: PAGE, q: '', dep: '', latest: new Map(), editores: new Map() });
+  Object.assign(state, { antes: null, tab: 'review', q: '', dep: '', latest: new Map(), editores: new Map() });
   $('q').value = '';
   $('dep-filter').value = '';
   $('list').replaceChildren();
@@ -491,7 +504,6 @@ $('logout').addEventListener('click', () => { if (!sinGuardar() || confirm('Tien
 
 document.querySelectorAll('.gc-tabs [role=tab]').forEach((b) => b.addEventListener('click', () => {
   state.tab = b.dataset.tab;
-  state.shown = PAGE;
   document.querySelectorAll('.gc-tabs [role=tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
   render();
 }));
@@ -501,18 +513,13 @@ $('q').addEventListener('input', () => {
   clearTimeout(timer);
   timer = setTimeout(() => {
     state.q = $('q').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    state.shown = PAGE;
     render();
   }, 150);
 });
 $('dep-filter').addEventListener('change', () => {
   state.dep = $('dep-filter').value;
-  state.shown = PAGE;
   render();
 });
-$('more').addEventListener('click', () => {
-  state.shown += PAGE;
-  render();
-});
+$('more').addEventListener('click', () => updatePage(PAGE));
 
 boot();

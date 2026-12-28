@@ -77,7 +77,7 @@ def test_sin_sesion_ni_datos_nuevos_lo_de_ayer_no_pasa_por_lo_de_hoy(abre):  # n
     api.sesion = False
     page.clock.run_for(61_000)
     expect(page.locator(".tb-avisos")).to_contain_text("venció")
-    page.clock.fast_forward("18:00:00")
+    page.clock.fast_forward("18:02:00")  # el servidor de mentira da siempre la misma hora: el equipo queda un minuto adelantado
     expect(lluvia.locator(".tb-chip")).to_have_text("Atrasado")
     expect(lluvia.locator(".tb-hora")).to_have_text("ayer 07:00")
     expect(page.locator(".tb-avisos")).to_contain_text("No llega nada nuevo desde hace 18 h")
@@ -112,7 +112,7 @@ def test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve(abre, sitio,
     assert api.pedidos == ["logout"], "no se pregunta por la sesión antes de cerrarla"
     api.falla = None
     page.clock.run_for(61_000 - tarda)  # en un televisor nadie aprieta nada
-    expect(page.locator("#ingreso-motivo")).to_contain_text("Sesión cerrada")
+    expect(page.locator("#ingreso-motivo")).to_contain_text("Sesión cerrada. ")  # el aviso de pendiente también nombra «Sesión cerrada»
     assert page.evaluate(MARCA) is None
     assert page.locator("#pantallas").is_hidden()
 
@@ -263,7 +263,7 @@ CHICAS = """() => {
 
 
 def _en_sala(page) -> None:
-    page.evaluate("Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso'))")  # el tamaño lo pone la prueba
+    page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")  # el tamaño lo pone la prueba
     page.get_by_role("button", name="Modo sala").click()
     expect(page.get_by_role("button", name="Salir de sala")).to_be_visible()
 

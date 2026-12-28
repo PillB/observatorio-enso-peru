@@ -80,6 +80,7 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
     const mia = quien;
     enCurso = activo = true;
     ultimoPedido = ahora();
+    if (turno) arma(); // el minuto se cuenta desde este pedido: si no, tras ingresar o volver a la pestaña pasarían hasta dos
     const mal = await conPlazo(async (signal) => { await atiende(await pide(etag, signal), mia); }, { espera, reloj }).catch((x) => x);
     if (mia !== quien) return;
     enCurso = false;
@@ -89,11 +90,15 @@ export function consultor({ pide, visible, avisa, expira = () => null, ahora = D
 
   const toca = () => activo && visible() && ahora() - ultimoPedido >= cada - 50;
   const repasa = () => { if (visible()) avisa(e); };
+  function arma() {
+    reloj.clearInterval(turno);
+    turno = reloj.setInterval(() => { caduca(); if (toca()) consulta(); repasa(); }, cada);
+  }
   return {
     consulta,
     /** Al volver a mirar la pestaña: la hora al día y una consulta, si ya pasó su minuto. */
     vuelve() { repasa(); return toca() ? consulta() : undefined; },
-    empieza() { turno ??= reloj.setInterval(() => { caduca(); if (toca()) consulta(); repasa(); }, cada); },
+    empieza() { if (!turno) arma(); },
     para() { reloj.clearInterval(turno); turno = null; },
     olvida() { quien += 1; enCurso = false; activo = false; etag = null; e = { ...e, docs: vacio(), sesion: false, porque: null, fallo: null, ultima: null, vista: null }; },
     estado: () => e,

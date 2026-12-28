@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Optional
 from urllib.parse import quote
 
@@ -39,6 +39,7 @@ BASE_FILTER = "cod_even<>13"
 PAGE = "https://observatorio.senamhi.gob.pe/gestion-riesgo-desastres/avisos-meteorologicos"
 #: Un aviso meteorológico del SENAMHI dura hasta 7 días (un mapa por día).
 MAX_MAPS = 7
+NO_MAPS = "no tiene mapas en el GeoServer del SENAMHI"
 _META = "nro_aviso,nro_mapa,nivel,fecha_emi,fech_ini,fech_fin,cod_fen"
 LIMA = timezone(timedelta(hours=-5))
 
@@ -93,6 +94,14 @@ def _props(f) -> dict:
     return (f or {}).get("properties") or {}
 
 
+def _date(s) -> Optional[date]:
+    """El día de «2026-12-16Z», o ``None``."""
+    try:
+        return date.fromisoformat(str(s)[:10])
+    except ValueError:
+        return None
+
+
 def _times(props: list[dict], key: str) -> list[datetime]:
     return [d for d in (_when(p.get(key)) for p in props) if d]
 
@@ -102,6 +111,7 @@ def _map_meta(k: int, feats: list) -> dict:
     props = [_props(f) for f in feats]
     ranks = [_rank(p.get("nivel")) for p in props]
     return {"k": k, "fen": str(props[0].get("cod_fen") or "") if props else "",
+            "issued": _date(props[0].get("fecha_emi")) if props else None,
             "from": min(_times(props, "fech_ini"), default=None),
             "until": max(_times(props, "fech_fin"), default=None),
             "ranks": sorted({r for r in ranks if r is not None}),
@@ -123,7 +133,7 @@ def read_maps(get: Get, num: int, year: int) -> tuple[list[dict], str]:
         if not feats:
             break
         maps.append(_map_meta(k, feats))
-    return maps, ("" if maps else f"el aviso {num}-{year} no tiene mapas en el GeoServer del SENAMHI")
+    return maps, ("" if maps else f"el aviso {num}-{year} {NO_MAPS}")
 
 
 def zones_of(get: Get, num: int, year: int, k: int) -> Optional[dict[str, int]]:
@@ -212,7 +222,7 @@ FEN_WORDS = {"1": "precipitacion", "2": "lluvia", "3": "llovizna", "5": "tempera
 SCAN_BACK, SCAN_AHEAD = 15, 5
 
 
-def _same_days(maps: list[dict], valid: dict) -> bool:
+def same_days(maps: list[dict], valid: dict) -> bool:
     """El primer mapa empieza el primer día de la vigencia y el último termina el último día (en Lima)."""
     end = _when((valid or {}).get("until"))
     last = maps[-1]["until"] if maps else None
@@ -238,7 +248,7 @@ def find_number(reader: "Reader", alert: dict, known: list[int]) -> Optional[int
         if reader.down:
             return None
         maps = reader.maps_for(n, year)[0]
-        if _same_days(maps, alert["valid"]) and _fen_fits(maps, title):
+        if same_days(maps, alert["valid"]) and _fen_fits(maps, title):
             hits.append(n)
     return hits[0] if len(hits) == 1 else None
 
@@ -289,6 +299,11 @@ class Reader:
                 return [], "omitido: el GeoServer del SENAMHI no respondió antes en esta corrida"
             self.maps[(num, year)] = read_maps(self._ask, num, year)
         return self.maps[(num, year)]
+
+    def failed(self, num: int, year: int) -> bool:
+        """Sus mapas no se pudieron leer: no es lo mismo que no tenerlos."""
+        maps, why = self.maps_for(num, year)
+        return not maps and not why.endswith(NO_MAPS)
 
     def _ask(self, url: str) -> Optional[bytes]:
         """``get``, y anota si el servidor dejó de responder. Una respuesta ilegible no cuenta: es de ese mapa."""
@@ -345,7 +360,7 @@ def _numbers(alerts: list[dict], borrowed: dict[str, int]) -> list[Optional[int]
     que lo cita no es ese aviso (``sourcefeed.fold_copies`` la habría metido en él) y no toma su nivel."""
     from .sourcefeed import DIRECT
 
-    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT}
+    listed = {aviso_number(a) for a in alerts if a.get("source") == DIRECT and not a.get("fromMaps")}
     out = []
     for a in alerts:
         num = aviso_number(a) or borrowed.get(a.get("id"))
@@ -369,13 +384,22 @@ def _apply_one(a: dict, reader: Reader, num: Optional[int]) -> Optional[bool]:
     return True
 
 
-def apply(alerts: list[dict], get: Get) -> dict:
+def _apply_all(alerts: list[dict], reader: Reader, borrowed: dict[str, int], from_maps: bool) -> list[Optional[bool]]:
+    return [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed)) if bool(a.get("fromMaps")) is from_maps]
+
+
+def apply(alerts: list[dict], get: Get, find_new: Optional[Callable] = None) -> dict:
     """Da nivel y zonas a los avisos meteorológicos del SENAMHI (del COEN y de Telegram). Las zonas solo a los vigentes
-    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué."""
+    y próximos (los demás no se pintan). Devuelve un resumen: cuántos se leyeron, cuántos no y por qué. ``find_new``:
+    agrega a ``alerts`` los avisos que solo están en los mapas (``avisos_mapas``), con el mismo lector."""
     reader = Reader(get)
     borrowed = borrow_numbers(alerts)
     scan_numbers(alerts, reader, borrowed)
-    results = [_apply_one(a, reader, n) for a, n in zip(alerts, _numbers(alerts, borrowed))]
+    # Primero los avisos que ya están: si el servidor falla al buscar los nuevos, los de la lista ya tienen sus zonas.
+    results = _apply_all(alerts, reader, borrowed, from_maps=False)
+    if find_new is not None:
+        find_new(alerts, reader, borrowed)
+    results += _apply_all(alerts, reader, borrowed, from_maps=True)
     unread = sorted({u for v in reader.maps.values() for m in v[0] for u in m["unread"]})
     return {"read": sum(1 for r in results if r is True), "skipped": sum(1 for r in results if r is False),
             "problems": reader.problems[:6], "unread": unread}
