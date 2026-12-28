@@ -459,6 +459,35 @@ def test_con_la_cinta_avanzada_la_alerta_enfocada_queda_a_la_vista(abre):
     assert page.evaluate("document.querySelector('.tb-cinta-via').scrollLeft") == 0
 
 
+def _con_lluvia_callada() -> dict:
+    """Un mal día en el que el aviso rojo de lluvia dejó de llegar: la cinta sigue llena de los otros temas."""
+    docs = _lleno()
+    for i in docs["externo"]["indicadores"]:
+        if i["dimension"] == "lluvia":
+            i.update(estado="atrasado", motivo="SENAMHI: no respondió")
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_la_cinta_con_rojos_dice_que_puede_faltar_otro(abre, ancho, alto):
+    page, _ = abre(_con_lluvia_callada(), ancho=ancho, alto=alto)
+    assert page.locator(".tb-cinta ul").first.locator("button").count() > 1
+    expect(page.locator(".tb-cinta-falta")).to_contain_text("Puede faltar algún rojo: ")
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    assert ancho < 1000 or page.evaluate(DESBORDES) == []
+
+
+@pytest.mark.browser
+def test_la_marcha_llega_al_final_de_la_lista_con_la_letra_mas_grande(abre):
+    """Cambiar la letra con la cinta en marcha no la redibuja: tiene que recorrer el ancho nuevo de la lista."""
+    page, _ = abre(_lleno())
+    resto = """() => { const tren = document.querySelector('.tb-cinta-tren'), a = tren.getAnimations()[0];
+      document.querySelector('.tb-cinta').style.fontSize = '2rem'; a.pause(); a.currentTime = a.effect.getTiming().duration - 1;
+      return Math.abs(tren.lastElementChild.getBoundingClientRect().x - document.querySelector('.tb-cinta-via').getBoundingClientRect().x); }"""
+    assert page.evaluate(resto) < 5
+
+
 @pytest.mark.browser
 def test_con_movimiento_reducido_la_cinta_no_corre(abre, browser):
     page, _ = abre(_lleno())

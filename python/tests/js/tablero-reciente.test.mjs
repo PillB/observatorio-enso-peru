@@ -50,6 +50,13 @@ test('la cinta vacía solo dice «sin rojos» si no falta lo que estaba en rojo'
   assert.match(dice({ interno: null, prospectiva: null, externo: null }).rotulo, /^Sin dato/);
 });
 
+test('lo que dejó de llegar se dice aunque la cinta lleve otro rojo', () => {
+  const lluvia = i('aviso-lluvia:20', 'lluvia', dep('20', 'Piura'), null, '2026-12-25T05:00:00Z', { fuente: 'a', estado: 'atrasado', motivo: 'x', nivel: { rango: 3, texto: '', escala: '', original: 3 } });
+  const falta = (...l) => { const d = docs(...AGUA, ...l), filas = afuera(d, AHORA); return [alertasRojas(filas).every((a) => a.tema === 'agua'), sinRojos(filas, d.externo, AHORA).falta]; };
+  assert.deepEqual(falta(lluvia), [true, ['Lluvia']]);
+  assert.deepEqual(falta(), [true, undefined]);
+});
+
 test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos', () => {
   const dice = (id, dimension, estado, clase = 'reporte') => {
     const d = docs(i(`${id}:PE`, dimension, PE, null, null, { fuente: id, estado: 'sin_dato', motivo: 'no respondió' }));

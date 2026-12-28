@@ -144,6 +144,9 @@ ETIQUETADOS = [
     # Los siguientes no son títulos reales: prueban los bordes de la regla.
     (True, "Defensoría del Pueblo interviene ante protesta por el restablecimiento del servicio de agua en Talara"),
     (True, "Defensoría del Pueblo supervisa disturbios tras dictarse prisión preventiva contra dirigente"),
+    (True, "Defensoría del Pueblo exhorta a restablecer el tránsito ante bloqueo en Puno"),
+    (True, "Defensoría pide el desbloqueo de la carretera ante paro"),
+    (False, "Defensoría del Pueblo pide diálogo tras el desbloqueo de la carretera por paro en Cusco"),
     (False, "Defensoría del Pueblo: se restableció el tránsito tras bloqueo en Chala"),
     (False, "Defensoría del Pueblo participa en acciones preventivas ante paro en Cusco")]
 

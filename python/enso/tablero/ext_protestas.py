@@ -38,10 +38,16 @@ _NO = re.compile(r"\b(?:(?<!prision )(?<!detencion )preven\w+|desbloqueo|"
                  r"levantamiento|registr\w+ (?:mas de |cerca de )?\d+|victimas (?:en|de) (?:las )?protestas|a[nñ]os? 20\d\d|aniversario)\b")
 
 
+#: Pedir que se abra una vía dice que sigue cerrada: «exhorta a restablecer el tránsito», «pide el desbloqueo». «Pide diálogo tras
+#: el desbloqueo», no.
+_PIDE = re.compile(r"\b(?:pid\w+|exhort\w+|insta\w*|solicit\w+|exig\w+|invoc\w+|demand\w+|llam\w+|urg\w+|recomiend\w+) "
+                   r"(?:(?!tras\b|luego\b|despues\b|por\b)[^\s.;]+ ){0,6}(?:desbloque\w+|restablec\w+|levantamiento)\b")
+
+
 def es_protesta(titulo: str) -> bool:
     """¿El título cuenta una protesta, un bloqueo o un disturbio ya ocurrido que no dice haber terminado?"""
     t = fold(titulo).lower()
-    return bool(_HECHO.search(t)) and not _NO.search(t)
+    return bool(_HECHO.search(t)) and not _NO.search(_PIDE.sub("", t))
 
 
 def _url(ahora: datetime) -> str:
