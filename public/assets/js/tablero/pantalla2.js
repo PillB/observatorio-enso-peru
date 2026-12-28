@@ -118,7 +118,7 @@ export function pantalla2(v, ahora) {
   const mas = (id) => (id === conLineas ? propias(v.avances) : '');
   const son = {
     lluvia: { junto: html`<span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>`, demo: { prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoLluvia(v, caben.tabla, ahora)}${mas('lluvia')}` },
-    zonas: { junto: html`<span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>`, demo: { interno: demo.interno, prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoZonas(v, caben.zonas, ahora)}${mas('zonas')}`, resumen: () => tiraZonas(v) },
+    zonas: { junto: html`<span class="tb-nota">Orden provisional: por lo que viene${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>`, demo: { interno: demo.interno, prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoZonas(v, caben.zonas, ahora)}${mas('zonas')}`, resumen: () => tiraZonas(v) },
     medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas, ahora)}${mas('medidas')}`, resumen: () => tiraMedidas(v) },
   };
   return html`<div class="tb-p2">${paneles(son, disposicion, 'viene')}</div>`;
