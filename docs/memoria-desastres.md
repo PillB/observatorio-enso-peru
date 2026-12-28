@@ -645,7 +645,8 @@ año, los llamamientos de la Cruz Roja y estos avisos; la ficha de cada área, s
 - **Línea de tiempo** de lugares con daños por temporada, con las temporadas de Niño costero marcadas.
 - **Los grandes Niños uno al lado del otro** (dónde dejó registros cada uno) y la **tabla de lugares golpeados en dos
   o más**.
-- **Ranking** (la versión en tabla del mapa), con la frecuencia y su intervalo.
+- **Ranking**: las 40 primeras áreas, con la frecuencia y su intervalo. Si hay más, la tabla dice cuántas y cómo ver una:
+  el buscador o el mapa. El CSV de indicadores las trae todas, sin filtros.
 - **¿La historia anticipa lo que vino después?**: la [validación](#validación), con su lectura.
 - **¿Se sabía antes?** y **antes de 1970**: los lugares con registros de archivo y de lagunas glaciares, con sus años.
 - **Evidencia** sobre la prevención desde los años 90 y **fuentes, método, límites y descargas** (catálogo, CSV de
