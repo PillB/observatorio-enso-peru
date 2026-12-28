@@ -35,8 +35,10 @@ const filaAfuera = (f, ahora, holgada) => html`<li><button type="button" class="
 
 const GRUPOS = [['crisis', 'Crisis activa', 'ya ocurre'], ['riesgo', 'En riesgo', 'puede agravarse']];
 
-/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. */
-const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${f.estaba ? ` · ${f.texto}` : ''}</button></li>`;
+/** Una fila en una línea. Si su nivel dejó de llegar, dice cuál era: «Atrasado» solo parecería que ya pasó. Un color dice de quién es,
+ * y una lectura a medias, qué le falta: sin eso parecería un aviso oficial y completo. */
+const deQuienEs = (f) => (f.propio ? html` <small class="tb-propio">criterio del tablero</small>` : f.modelo ? ' (modelo)' : '');
+const corta = (f) => html`<li><button type="button" class="tb-corta" data-dimension="${f.id}" title="${f.texto}">${chip(f.chip, f.palabra)} <strong>${f.titulo}</strong>${deQuienEs(f)}${f.estaba ? ` · ${f.texto}` : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</button></li>`;
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 
 /** «Afuera» en tres partes: lo que ya ocurre, lo que puede agravarse y lo que viene de antes. En cada una, lo más grave

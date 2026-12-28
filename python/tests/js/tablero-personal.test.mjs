@@ -717,3 +717,10 @@ test('cuántas filas van completas depende de lo que haya abierto y del alto; la
   assert.equal(van(P.conOculto(plegada, 'temas', 'agua', 2)), 8, 'decir qué se quitó ocupa un renglón');
   assert.equal(van(abierta, { apilada: true, baja: true }), 9, 'apiladas se baja la página');
 });
+
+test('una fila en una línea dice si su color es de un modelo o del tablero, y qué dato le falta', () => {
+  const filas = [fila('agua', 'r1', { propio: true }), fila('rios', 'r1', { modelo: true, falta: 'Callao' }), fila('lluvia', 'r1')];
+  const texto = String(pantalla1({ ...hoy(), filas: filas.map((f) => ({ ...f, grupo: 'riesgo' })), disposicion: { amanecio: [['afuera']], viene: [], plegadas: [], completas: 0 } }, AHORA));
+  const dice = Object.fromEntries([...texto.matchAll(/class="tb-corta" data-dimension="(\w+)"[^>]*>(.*?)<\/button>/g)].map(([, id, x]) => [id, x.replace(/<[^>]+>/g, '')]));
+  assert.deepEqual(dice, { agua: 'r1 agua criterio del tablero', rios: 'r1 rios (modelo); sin dato: Callao', lluvia: 'r1 lluvia' });
+});
