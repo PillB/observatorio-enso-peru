@@ -1,74 +1,160 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-28 · Dos versiones del control de pluviómetros, unidas en una
+## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
-Dos sesiones siguieron a la vez la misma rama después de la cuarta revisión, sin saber una de la otra. Cada una arregló lo que
-halló esa revisión y añadió lo suyo. Aquí se compararon y se unieron, y se corrigió lo que faltaba en los ríos. Las cifras de
-la ronda del 25 son las de ese día; las de hoy están aquí y en [estaciones-y-rios.md](estaciones-y-rios.md).
+Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | Un solo encargo con dos autores a la vez no estaba en `AGENT.md` sección 6. Los dos arreglos parecían completos y cada uno perdía algo que el otro no | La comparación de R3 |
-| R1 | Meta: que ninguna noche, por mala que sea, deje un valor en el día o en el aparato que no es. Perder un día es peor que tardar, y guardar uno mal es peor que perderlo. Puertas y roles: los de la ronda del 25 | `test_tras_una_noche_mala_y_una_buena_el_archivo_es_el_de_siempre` |
-| R2 | El propio SENAMHI dio el caso. El 28 de diciembre su capa `prec_1_ac07d_all_points` faltó toda la mañana, y a las 10:56 de Lima se vio cómo rehace sus archivos: 17 de las 31 capas no estaban en una lectura y 13 segundos después sí, menos esa. Y en 2013 y 2014 publicó rojos más bajos para Contamana, Nauta y Requena que los que usa hoy | `test_el_error_del_servidor_se_dice_con_sus_palabras_y_sin_sus_carpetas` y `test_si_se_usa_el_de_la_ana_y_el_senamhi_publico_uno_se_dice_por_que` |
-| R3 | Dos comparaciones. **Una lectura y descubrir después las capas de otro día, contra leer dos veces:** la primera falló en tres rondas seguidas, cada vez por otro caso, y se volvió a R1 (D5). **Las dos versiones,** con las mismas 224 noches, cada una leída a mitad del cambio de capas. Una guardaba días con la fecha de otro si la capa 1 ya era nueva y las demás no; la otra perdía la noche con 6 a 9 capas viejas. La unida no guarda ninguno mal: en 184 guarda, y en 40 falla, no guarda nada y la noche siguiente lo recupera | `test_un_cambio_en_cualquier_momento_no_mezcla_dos_dias_ni_cuesta_la_noche`, `test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer` y `test_si_las_primeras_capas_se_leyeron_antes_del_cambio_de_dia_no_se_guarda_un_dia_por_otro` |
-| R4 | El registro propio y la doble lectura tienen su decisión con cinco objeciones cada uno (D4 y D5). Lo que más cambió: un código repetido cuenta como si faltara, y lo que no se puede fechar espera en vez de entrar solo a la sexta noche (T179) | `test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera` |
-| R5 | Se une el código, se lee dos veces, y en los ríos se corrigen dos rojos, cuatro notas, la fecha de una crecida y los rojos que se callaban | 542 pruebas en los nueve archivos de este cambio, 149 más que el 25 |
-| R6 | 227 roturas a propósito en los pluviómetros y 208 en los ríos. En marcha al escribir esto: la cuenta final va en el PR | Las mismas |
-| R7 | Quinta y sexta revisión, solo de lo nuevo, por las mismas siete sesiones de solo lectura: ningún veto en ninguna, SEC aprueba y seis piden cambios. Lo que hallaron va abajo | Las de las filas de arriba |
-| R8 | Segunda corrida real, el 28 de diciembre a las 09:23, tras cuatro días sin correr: la fecha la confirmó el archivo, entraron 1.747 valores, ninguno corrigió uno guardado, y hay 4 ceros dudosos (San Marcos, Cochabamba Grande, San Pedro y Tinajones). Sin verificar: ninguna estación visitada, y los rojos que solo están en PDF del SENAMHI | Sin prueba: es una corrida real, y el SENAMHI ya cambió esas capas |
+| R0 | «Otros 5 temas: ninguno en aviso» salía con cinco temas sin dato o con uno que estaba en rojo y calló: lo contrario de «lo que deja de llegar no mejora nada». `paraSala` cortaba zonas y medidas antes de dibujar, así que nadie podía decir de cuántas eran | «lo que quedó fuera de la sala no pasa por tranquilo…», «en la sala, «Lo que viene» dice de cuántas…» |
+| R1 | Meta: en el televisor, todo recorte dice su total, y la pantalla vuelve a girar sin que nadie la toque | Las de abajo |
+| R2 | El navegador da la pantalla completa solo tras un toque: al recargar se vuelve a la sala, pero en ventana | «un televisor que se recarga vuelve a la sala y gira…» |
+| R3 | Recorte: que `sala.js` mande listas cortas más su total (dos cifras que pueden separarse) o que mande cuántas caben y corte quien dibuja (elegida) | |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `sala.js`, `pantalla2.js` (`CABEN`) y la regla de `tablero.css` que escondía «1 vencido» y la clave de los dos porcentajes de lluvia | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
+| R6 | Quince mutaciones; todas hacen fallar una prueba | `tablero-vivo.test.mjs` |
+| R7 | Con el almacenamiento bloqueado, la sala funciona sin recuerdo | La misma del televisor que se recarga |
+| R8 | Visto en Chromium a 1920 × 1080 con todos los niveles y la pausa puesta: nada se corta | Sin prueba: es un informe |
 
-**Lo que cada prueba nueva halló, y cómo quedó:**
+### Decision red team
 
-- *Un aparato que se seguía por su lugar perdía días si otro traía su código.* Los códigos repetidos se vuelven a apartar
-  después de reconocer por lugar.
-- *Con los códigos cortados a cuatro letras, un aparato nuevo entraba con un código que no era el suyo.* Para saber si cambió la
-  red se cuentan también los repetidos.
-- *Donde hay dos aparatos, con las sumas de ayer se repartían mal de uno a cinco ceros.* Esa noche no se guarda ninguno de los
-  dos.
-- *El estudio de 45 años comparaba los desbordes del 29, 30 y 31 con el 28 de otros años.* Lo vio Codex en el PR. Cambian dos
-  cifras de detalle, Sayán y Obrajillo, y ninguna conclusión.
-- *Tres notas de ríos decían algo que su enlace no dice:* la hora de un máximo en el Rímac, lo que dijo un alcalde sobre el
-  Chicama, y que el Rímac se midió después de limpiarlo.
+**Soltar la pausa y cerrar la ventana de detalle a los 15 minutos sin uso.** Alternativas: solo avisar (de noche no hay quien lea
+el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
 
-**Lo que halló la quinta revisión, y cómo quedó:**
+1. En una reunión larga la pantalla cambia sola. Trade-off T140; la cabecera lo avisa con su plazo.
+2. El movimiento de la propia rotación cuenta como uso. Fixed: solo cuenta el mouse que cambia de lugar, «los controles se guardan a los 4 segundos…».
+3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
+4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
+5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
 
-- *Tras cinco noches malas, a la sexta entraban días equivocados.* Cinco de siete lo vieron. La salida automática suponía que la
-  fuente había cambiado, y si la falla era leer siempre a medias, guardaba mal. Se quitó: lo dudoso espera, y las capas crudas de
-  90 días se vuelven a leer.
-- *Un día publicado dos veces detenía el archivo 14 noches y después lo corría un día.* Se tomaba por una capa de ayer. Si la suma
-  de la semana cuadra, las dos capas se leyeron juntas y el SENAMHI de verdad publicó dos días iguales.
-- *Con las coordenadas redondeadas y sin códigos, siete valores iban al aparato de al lado.* Ya no se reconoce a uno por su lugar
-  si falta un vecino que no trae su propia serie.
-- *San Regis mostraba solo el rojo de la ANA, y faltaban dos rojos de la ANA que están en otra unidad.* Ahora se muestran todos los
-  que no se usan, con su motivo, y una prueba recorre la tabla entera de la ANA.
-- *El Ramis se desbordó tras las lluvias del 13 de marzo de 2025, y la medida es del 12.* La lectura decía que fue con ese caudal.
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
 
-**Lo que halló la sexta revisión, y cómo quedó:**
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
 
-- *En días secos, un cambio detenido a medio camino borraba días ya guardados.* Lo vieron cuatro de siete. Una capa se comparaba con
-  el archivo solo en los pluviómetros con lluvia en los dos días, y en seco no hay. Ahora basta con lluvia en uno. Al buscarlo salió
-  un error mío que lo agravaba: donde los días de un pluviómetro no daban la suma de la semana, se guardaba la parte que sí, y se
-  olvidaba que la semana no cuadraba. Los meses inventados eran todos lluviosos, y por eso ninguna prueba lo vio. En 40 meses secos
-  quedaba lluvia en otro día en 28; ahora, en 1 de 120, y un solo valor. Se probaron ocho reglas con las mismas noches y quedó la más corta de las que
-  daban lo mismo.
-- *La copia de una noche en que el SENAMHI no paró de cambiar se podía volver a leer, y siempre salía igual.* Lleva una marca y se
-  rechaza.
-- *Una fila vacía en una capa tumbaba la corrida con un error que no decía cuál era.* Ahora sale `capa_ilegible` con el nombre.
-- *Si faltaba un archivo se leía ocho veces.* Basta con tres lecturas seguidas iguales.
-- *El motivo por el que no se usa el rojo de San Regis no tenía enlace.* Tiene dos avisos del SENAMHI de 2025, y una prueba exige que
-  sea un enlace oficial.
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
 
-**Lo que hallaron las pruebas nuevas al corregirlo:** en meses inventados con noches malas al azar, 46 de 60 guardaban alguna vez
-un valor en otro día. Tres reglas distintas bajaron la cuenta sin llegar a cero, siempre por los días casi secos. El patrón era
-buscar el efecto. Leer dos veces quita la causa, y la regla que queda detrás se pudo hacer más corta.
+## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
 
-**Para la próxima:** antes de seguir una rama, mirar quién más la empujó y cuándo. Dos arreglos completos de lo mismo cuestan
-más que uno, porque compararlos es otra ronda. Y si una fuente puede cambiar mientras se lee, leerla dos veces antes de escribir
-reglas para adivinar qué parte era vieja.
+Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Tres causas detrás de casi todo. La vista se reemplazaba sin mirar si había algo escrito ni si la nueva había llegado (C7, C8, C12, C22). Un 409 se leía siempre como «otra persona» (C6). Y lo que la persona dejó a medio hacer se descartaba en silencio: en la consola de lugares eso grababa los lugares equivocados con su nombre (C4) | Los recorridos de abajo: 27 de 31 y 14 de 15 fallan con el código anterior; los que pasan cuidan lo que ya andaba |
+| R1 | Meta: nada escrito se borra sin preguntar, ningún envío propio aparece como ajeno, y nada se guarda con lo que la persona no eligió | Los mismos |
+| R2 | El servidor ya reconoce un envío repetido (misma revisión siguiente, cuenta, valores y hora): bastaba con no cambiar la hora. HTML: `beforeunload` solo mientras hace falta, porque impide guardar la página para volver rápido | `tablero_envio.test.mjs` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `tablero-guardia.js` (lo escrito y «Atrás»), `tablero-envio.js` (reenvío, choques y valores raros), `lugares.js` y `comun.js` (consola de lugares y las otras dos). En el servidor, solo el título de las columnas de hora del CSV | |
+| R6 | 67 mutaciones: ocho sobrevivieron, siete recibieron su prueba y la otra es equivalente (la misma fecha con otra hora del día) | `tablero_recorridos.test.mjs`, `geo_recorridos.test.mjs`, `geo_lugares.test.mjs` |
+| R7 | Un reloj adelantado hasta 5 minutos: el servidor guarda su hora y el reenvío ya no es idéntico; se reconoce por cuenta, valores y cercanía. Una lista que llega después de «Salir» se dibujaba en la página ya vacía: ya no | «con el reloj del equipo adelantado, también…», «una lista que llega después de salir…» |
+| R8 | Lo que solo ve un navegador (anchos a 320 y 390 px, foco, axe) está escrito en `test_tablero_carga.py` y `test_geo_console.py` y corre en GitHub | Sin prueba: es un informe |
+
+### Decision red team
+
+**Reconocer el envío propio en la consola, sin tocar el servidor.** Alternativas: una clave de idempotencia por envío (cambia
+el contrato y la base) o que el servidor acepte cualquier fila igual a la vigente (renovaría la hora de un dato que otra
+persona confirmó).
+
+1. Otra cuenta guardó justo lo mismo. Fixed: sigue siendo un choque, y dice «Las dos dicen lo mismo»: «con los mismos valores guardados por otra cuenta…».
+2. La misma cuenta en dos equipos. Trade-off T111.
+3. La persona corrige antes de reenviar. Fixed: se recuerda lo enviado sin respuesta y la corrección va encima, «si se corrige antes de reenviar…».
+4. El reenvío lleva una hora vieja. Trade-off T110.
+5. En un lote, otra persona cambia una fila entre los dos envíos. Fixed: se pregunta solo por esa y las demás no se guardan dos veces.
+
+**«Llenar las N que vencieron» con el mismo formulario.** Alternativas: partir de los valores de ayer (un «Guardar» sin leer
+renueva todo, que es lo que evita el límite de tres) o solo la confirmación (no sirve el día en que casi todas cambian).
+
+1. Una agencia cerrada pasa a «Abierta» sin que nadie la vea. Fixed: la que estaba distinto de la mayoría empieza sin marcar, con su último valor al lado.
+2. La mayoría estaba cerrada, o hay empate, y se elige «Abierta» para todas. Fixed: antes de guardar nombra las que cambian, «La última vez decía «Cerrada» y ahora «Abierta»».
+3. Con doscientas, la excepción no se encuentra. Fixed: búsqueda dentro de la lista, que no cuenta como escribir en el formulario.
+4. Una sola marca revisa doscientas filas. Trade-off T112.
+5. Una inspección no se repite de una sede a otra. Fixed: no se ofrece llenarlas juntas.
+
+**Al guardar con un lugar elegido y sin agregar, sumarlo y preguntar por el que queda.** Alternativas: reemplazar los de antes
+(borra uno correcto) o rechazar siempre (un paso más para quien tiene la lista vacía).
+
+1. El lugar elegido precisa el que había. Fixed: lo reemplaza y guarda.
+2. El departamento quedó en la lista tras buscar el distrito por nombre. Fixed: no reemplaza al distrito.
+3. El nombre es de varios lugares. Fixed: salen como botones; no se elige por la persona.
+4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
+5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
+
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
 
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 
@@ -496,6 +582,10 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+| R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
+| R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
+| R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
 ### Decision red team
 

@@ -59,10 +59,13 @@ Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Nev
 
 **The log: R0 to R8 in `docs/ROUNDS.md`.** The five rounds above say how to work. R0 to R8 are the same work cut into
 steps short enough to log, one line each, so the next task can start from them. They are not a second process.
+A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
+and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
+same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
-| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
+| R0 Retrospect | 0 | Read `docs/rondas/`, `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
 | R1 Plan | 0 | Goal, constraints, definition of done, and the review roles this change triggers (section 10) | An acceptance test, written first and failing |
 | R2 Research | 1 | Authoritative sources, opened; URLs in the doc that records the decision or in `docs/RESEARCH.md` | Fixtures taken from the source, with its URL |
 | R3 Alternatives | 1 | At least two routes and the reason the best expert would reject each; prototype the risky part; keep the one with no nameable rejection | A test that measures the deciding property |
@@ -72,7 +75,7 @@ steps short enough to log, one line each, so the next task can start from them. 
 | R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature. Find the root cause of whatever it turns up | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
 | R8 Report | 4 | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | — |
 
-Never skip a step silently: if one does not apply, write why in `docs/ROUNDS.md`. A step that reaches a conclusion about
+Never skip a step silently: if one does not apply, write why in its entry. A step that reaches a conclusion about
 behaviour ships a test; R0 with no past failure and R8 write "no test: <reason>" instead.
 
 **Decision red team.** For every decision: two alternatives, and five numbered ways it could be wrong, limited or
@@ -296,6 +299,7 @@ Every upstream here has already changed silently at least once (section 6). Rule
 | 25 Dec 2026: the Boletín painted 19 departments red under «Ahora» while its own table said 5, and gave the end of the whole warning as the end of the red (Cajamarca and La Libertad, red until the 24th, read «hasta sáb 26») | Third time for one cause. The level of a SENAMHI warning belongs to a place and a day; the fixes of 17 and 18 Dec each corrected the part someone had looked at, and the timeline, the end date, the shared text, the circles of version B, the basins and the «Rojo» filter kept reading the level of the whole warning | When a rule changes what a number means, list every place that reads it and make them read one count (`enso/plazos.py`). `test_nivel_del_lugar.py` counts the real warning N° 533 from its zones with other code and asks every part of the site for the same answer at every hour something changes |
 | 28 Dec 2026, rain gauges: SENAMHI rebuilds its 31 files while they are being read (17 of them missing in one reading, back 13 seconds later), so one reading can mix two days. Three rounds of rules that guessed afterwards which layers were old each left another case, and one rule let the doubtful days in by itself after five bad nights | The rules looked for the effect, not the cause; the tests repeated the shapes of failure already seen | When a source can change while it is read, read all of it twice and use it only if both readings agree (`lee_quietas` in `python/enso/estaciones/revisa.py`). What cannot be dated waits, and never enters just because time passed. Try random mixtures of bad nights, not only the ones you thought of, and in dry months as well as wet ones: every invented month had rain on half of the gauges, so nobody saw that in dry weather 28 of 40 months ended with rain stored on the wrong day |
 | 27 and 28 Dec 2026, twice in the same pull request: a new test file imported NumPy, and another needed OpenCV, with no guard. Three CI jobs that install fewer libraries failed | The author's machine has every library, so the full suite passed there | A library that only one topic needs goes behind `pytest.importorskip`. `python/tests/test_extras.py` hides each of them and collects every test file, so it fails on any machine |
+| 28 Dec 2026: 21 of the 27 river warnings shown as in force had already ended, five of them red | Each one stayed "in force" for a fixed 72 hours. The site stored every warning it saw and never asked whether SENAMHI still had it in its list or had issued a newer one for the same gauge | A stored warning needs an end: the source's own list, its printed validity, or the next message about the same thing. A fixed number of hours is only the fallback. `test_rios_en_curso.py` replays 23 real readings of the list and compares each one with what the site shows. The first repair could also turn off a red still in force (an older copy of the list, an unread replacement, a date with no hour): switching a red off needs proof from the newest source, and its tests replay late, stale and partial data. It also filed ended warnings under the type that means "damage report": before reusing a type, read every place that counts it |
 
 ## 7. Fail verbose, with clear diagnostics
 
@@ -386,14 +390,14 @@ These gates apply to work started after they reached `main`.
 
 ## 11. Trade-off ledger
 
-Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in `docs/TRADEOFFS.md` with a number
-`T<n>`. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
+Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
+(`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
 
 ## 12. Definition of done
 
 - Every command of section 3 and the gate of section 4 pass on the commit to be merged.
-- R0 to R8 are logged in `docs/ROUNDS.md`, or the entry says why a step did not apply.
+- R0 to R8 are logged in `docs/rondas/`, or the entry says why a step did not apply.
 - Every open gate has closed. A missing A is listed in the PR as "not reviewed by <role>"; a missing D or V is not a
   closed gate. After the merge, the publishing run is green and the changed value is right on the live site.
 - Trade-offs are listed. Anything unverified is listed as not verified.

@@ -1,11 +1,11 @@
 // Las tablas de lo propio en la pestaña «Detalle»: los registros de cada bloque, uno por fila. Solo dibuja.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { ACCESO, CAUSA, DANO, ESTADO, INSPECCION, sedesActivas } from './contraste.js';
+import { ACCESO, CAUSA, DANO, ESTADO, INSPECCION, nombreSede } from './contraste.js';
 import { FUNCION, personas, SISTEMA } from './modelo1.js';
-import { AREA, PLAZO } from './modelo2.js';
+import { AREA, MEDIDA, PLAZO } from './modelo2.js';
 import { chip, hora } from './piezas.js';
-import { fechaCorta, finDelDia, horasDesde } from './tiempo.js';
+import { fechaCorta, finDelDia, hace, horasDesde } from './tiempo.js';
 
 const tabla = (columnas, filas) => html`<table class="tb-tabla"><thead><tr>${columnas.map((c) => html`<th scope="col">${c}</th>`)}</tr></thead><tbody>${filas}</tbody></table>`;
 const dato = (v) => (v === null || v === undefined ? 'sin dato' : typeof v === 'number' ? fmtNumber(v) : v);
@@ -17,16 +17,26 @@ const AVANCE = { sin_iniciar: 'Sin iniciar', en_curso: 'En curso', terminado: 'T
 const ENTORNO = { inundacion: 'inundación', via_cortada: 'vía cortada', huaico: 'huaico', desague: 'desagüe', disturbio: 'disturbio', sin_transporte: 'sin transporte', otra: 'otra causa' };
 const VERIFICA = { vigilante: 'Vigilante', brigada: 'Brigada', regional: 'Regional', autoridad: 'Autoridad', prensa: 'Prensa' };
 const TURNO = { dia: 'día', noche: 'noche', unico: 'único' };
-const MEDIDA = { propuesta: 'Propuesta', aprobada: 'Aprobada', en_curso: 'En curso', terminada: 'Terminada', descartada: 'Descartada' };
 
 // --- Agencias -----------------------------------------------------------------------------------------------------
 
 const nivelDe = ({ afuera }) => html`${chip(afuera.chip, afuera.palabra)} ${afuera.texto}`;
 
-const estadoDe = (x) => (x.estado ? `${ESTADO[x.estado]}${x.causas.length ? ` por ${palabras(x.causas, CAUSA)}` : ''}` : chip('vencido', x.corte ? 'Vencido' : 'Sin reporte'));
+const estaEn = (x) => `${ESTADO[x.estado]}${x.causas.length ? ` por ${palabras(x.causas, CAUSA)}` : ''}`;
+const estadoDe = (x) => (x.estado ? [estaEn(x), x.reabre].filter(Boolean).join('; ') : chip('vencido', x.corte ? 'Vencido' : 'Sin reporte'));
 
-const tablaAgencias = (agencias, t) => tabla(['Sede', 'Atiende', 'Afuera, en su zona', 'Acceso', 'Clientes impactados', 'La atiende', 'Hora'],
-  agencias.map((x) => fila(x.nombre, estadoDe(x), nivelDe(x), ACCESO[x.acceso], dato(x.clientes), x.atiende || '—', hora(x.corte, t))));
+const conLugar = (x) => (x.departamento ? `${x.nombre} (${x.departamento})` : x.nombre);
+const CAJEROS = (n) => (n === null ? 'cajeros sin dato' : n && `${fmtNumber(n)} ${n === 1 ? 'cajero caído' : 'cajeros caídos'}`);
+
+/** Una agencia que no atiende, en una frase: dónde, por qué, cuándo reabre, quién la reemplaza y cuántos cajeros cayeron. */
+export const noAtiende = (x) => [conLugar(x), estaEn(x), x.reabre, x.atiende ? `la atiende ${x.atiende}` : 'nadie la reemplaza', CAJEROS(x.cajeros)].filter(Boolean).join(' · ');
+
+function tablaAgencias(agencias, t) {
+  const cerradas = agencias.filter((x) => x.clase === 'agencia' && ['cerrada', 'no_aperturo'].includes(x.estado));
+  return html`${cerradas.length ? html`<h3>No atienden</h3><ul>${cerradas.map((x) => html`<li>${noAtiende(x)}</li>`)}</ul>` : ''}
+    ${tabla(['Sede', 'Atiende', 'Afuera, en su zona', 'Acceso', 'Clientes impactados', 'Cajeros caídos', 'La atiende', 'Hora'],
+    agencias.map((x) => fila(conLugar(x), estadoDe(x), nivelDe(x), ACCESO[x.acceso], dato(x.clientes), dato(x.cajeros), x.atiende || '—', hora(x.corte, t))))}`;
+}
 
 // --- Los demás bloques --------------------------------------------------------------------------------------------
 
@@ -40,8 +50,21 @@ const TABLAS = {
 };
 
 function nombrador(interno, nombreZona) {
-  const sedes = new Map(sedesActivas(interno).map((s) => [s.sede, s.nombre]));
-  return (r) => (r.sede ? sedes.get(r.sede) || r.sede : nombreZona(r.departamento));
+  const sede = nombreSede(interno);
+  return (r) => (r.sede ? sede(r.sede) : nombreZona(r.departamento));
+}
+
+/** El ámbito de un reporte que falta, con palabras: una sede, un departamento, o un departamento, su función y su turno. */
+export function nombreAmbito(tipo, ambito, interno, nombreZona) {
+  if (!['salud_personal', 'equipo_seguridad'].includes(tipo)) return nombreSede(interno)(ambito);
+  const [codigo, funcion, turno] = ambito.split(':');
+  return [nombreZona(codigo), FUNCION[funcion], TURNO[turno] && `turno ${TURNO[turno]}`].filter(Boolean).join(', ');
+}
+
+/** Quién debe un reporte de este bloque. */
+export function faltantes(tipo, { docs: { interno }, t }, nombreZona) {
+  const l = interno.faltantes.filter((f) => f.tipo === tipo);
+  return l.length ? html`<h3>Vencidos o sin reporte</h3><ul>${l.map((f) => html`<li>${nombreAmbito(tipo, f.ambito, interno, nombreZona)}: ${f.ultimoCorte ? `último ${hace(horasDesde(f.ultimoCorte, t))}` : 'nunca reportó'}; el plazo es de ${f.maxHoras} h</li>`)}</ul>` : '';
 }
 
 const horaCon = (r, max, t) => html`${hora(r.corte, t)}${horasDesde(r.corte, t) > max ? html` ${chip('vencido', 'Vencido')}` : ''}`;
@@ -66,7 +89,7 @@ const vence = (m, t) => {
 export function tablaMedidas({ docs: { interno }, t }) {
   const orden = Object.keys(PLAZO), l = interno.registros.filter((r) => r.tipo === 'medida').sort((a, b) => orden.indexOf(a.plazo) - orden.indexOf(b.plazo) || (a.vence || '9').localeCompare(b.vence || '9'));
   if (!l.length) return html`<p>Ninguna medida registrada.</p>`;
-  return tabla(['Medida', 'Plazo', 'Área', 'Estado', 'Vence', 'Sedes'], l.map((m) => fila(m.titulo, PLAZO[m.plazo], AREA[m.area], MEDIDA[m.estado], vence(m, t), m.sedes.join(', ') || 'Todas')));
+  return tabla(['Medida', 'Plazo', 'Área', 'Estado', 'Vence', 'Sedes'], l.map((m) => fila(m.titulo, PLAZO[m.plazo], AREA[m.area], MEDIDA[m.estado], vence(m, t), m.sedes.map(nombreSede(interno)).join(', ') || 'Todas')));
 }
 
 export function tablaPeligros(peligros) {

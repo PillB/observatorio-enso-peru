@@ -39,6 +39,11 @@ on:
 permissions:
   contents: read
 
+# En un PR, un commit nuevo cancela la corrida del anterior. La de cada noche no se cancela: es su propio grupo.
+concurrency:
+  group: estaciones-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   pruebas:
     runs-on: ubuntu-latest

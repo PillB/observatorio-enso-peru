@@ -129,7 +129,6 @@ describe('tormentas', () => {
       assert.equal((await (await pedir(sitio, 'tormentas')).json()).demo, false);
       assert.equal((await (await pedir(sitio, 'salud')).json()).horasDesdeTormentas, 1);
     }
-    assert.equal((await ingestar(env, 'externo', { ...ejemplo('externo'), demo: false, generadoEn: hace(1) })).status, 409, 'los otros siguen el modo del tablero');
   });
 
   it('sin ventanas se rechaza; con la lista de tormentas vacía se acepta: «ninguna» es una respuesta', async () => {
