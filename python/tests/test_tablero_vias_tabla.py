@@ -222,6 +222,15 @@ def test_un_reporte_sin_ningun_tramo_deja_todo_en_cero():
     assert ids["vias:PE"]["denominador"] == 126 and "resumen del MTC" in lectura.avisos[0][1]
 
 
+@pytest.mark.parametrize("quedan, resumen, vale", [(0, (0, 0), True), (0, (1, 0), False), (0, (0, 2), False), (1, (0, 0), False), (1, (1, 1), True)])
+def test_un_cero_exige_que_la_tabla_y_el_resumen_digan_lo_mismo(quedan, resumen, vale):
+    """Entre dos conteos con tramos se tolera una diferencia de dos; entre ninguno y alguno, no."""
+    vistas = [f["codigo"] for f in csv.DictReader(io.StringIO(CUERPO.decode("utf-8-sig"))) if f["vigente"] == "si"][:quedan]
+    cuerpo = _tabla(lambda f: f if f["codigo"] in vistas else f | {"vigente": "no"})
+    ids, lectura, _ = _vias(cuerpo, resumen=_resumen(*resumen), reportes=_reportes(totales=resumen))
+    assert (ids["vias:PE"]["denominador"], lectura.avisos == []) == ((quedan, True) if vale else (126, False))
+
+
 @pytest.mark.parametrize("cuerpo, reportes, porque", [
     (_tabla(_sin_vigentes), _reportes(), "a medias"), (CUERPO, _reportes("2026-12-26 noche"), "a medias"),
     (CUERPO, _reportes(totales=(0, 0), ultimo="2026-12-26 noche"), "a medias"), (CUERPO, _reportes(fuente=ENLACE.format("26-12-26")), "a medias"),
@@ -230,6 +239,14 @@ def test_un_reporte_sin_ningun_tramo_deja_todo_en_cero():
 def test_una_tabla_que_no_es_del_ultimo_reporte_de_su_lista_no_se_usa(cuerpo, reportes, porque):
     ids, lectura, _ = _vias(cuerpo, reportes=reportes)
     assert ids["vias:PE"]["denominador"] == 126 and porque in lectura.avisos[0][1]
+
+
+def test_si_la_tabla_salto_reportes_el_cierre_lleva_el_dia_en_que_ocurrio():
+    """Atico estaba restringida en lo guardado del 25; la tabla del 26 por la noche dice que se cerró el 20, no el 26."""
+    estado: dict = {}
+    _vias(_con_atico("2026-12-25 noche", "restringido"), CAIDO, estado=estado, resumen=_resumen(5, 119))
+    _vias(_con_atico("2026-12-26 noche", "interrumpido"), CAIDO, estado=estado)
+    assert _atico(estado) == "2026-12-20"
 
 
 def test_un_telefono_en_la_causa_no_se_publica():

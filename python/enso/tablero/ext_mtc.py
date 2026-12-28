@@ -256,7 +256,8 @@ def _comprobada(ctx: Contexto, suyo: dict, guardado: Optional[dict]) -> dict:
     mismo = guardado and (guardado["url"], _cuando(guardado)) == (suyo["url"], _cuando(suyo)) and "resumen" in guardado
     resumen = guardado["resumen"] if mismo else _resumen_de(ctx.pedir("mtc-resumen.xlsx", suyo["url"]))
     pais = suyo["tramos"]["PE"]
-    if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > TOLERA_TABLA:
+    tolera = TOLERA_TABLA if any(pais) and any(resumen) else 0  # «ningún tramo» tienen que decirlo los dos
+    if len(resumen) != 2 or abs(pais[0] - resumen[0]) + abs(pais[1] - resumen[1]) > tolera:
         raise FuenteCaida(f"trae {pais[0]} interrumpidos y {pais[1]} restringidos, y el resumen del MTC dice {resumen}")
     if guardado:
         _desde_que_cambio(suyo["hechos"], guardado["hechos"], date.fromisoformat(suyo["dia"]), propia=True)

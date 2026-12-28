@@ -37,6 +37,7 @@ Encargo del equipo: conectar al Tablero la tabla de vías que un flujo de n8n de
 | R6d | La revisión del dueño halló que una tabla rechazada por sus totales todavía podía fechar tramos del libro. Ahora la tabla solo aporta fechas si se comprobó | `test_una_tabla_rechazada_no_cambia_ninguna_fecha_del_libro` |
 | R6e | También que dos tramos con el mismo número se mezclaban: al reabrirse uno, el otro cambiaba de fecha. Ahora cuentan además el departamento y el kilómetro, y las tres familias. Si no se reconoce el tramo, va la fecha del daño y se dice | `test_si_desaparece_el_tramo_cerrado_el_otro_del_mismo_numero_no_cambia_de_fecha` y `test_un_tramo_que_no_se_reconoce_queda_con_la_fecha_del_dano_y_lo_dice` |
 | R6f | Un reporte sin tramos no se distinguía de una tabla a medias. Se acordó con el PR 315 una lista de reportes leídos, `vias_mtc_reportes.csv`; mientras no exista, una tabla sin tramos no se usa | `test_un_reporte_sin_ningun_tramo_deja_todo_en_cero` |
+| R6g | La segunda revisión halló que una tabla en cero pasaba aunque el resumen dijera un tramo, y al revés. Un cero exige que coincidan | `test_un_cero_exige_que_la_tabla_y_el_resumen_digan_lo_mismo` |
 | R8 | Las coordenadas de la tabla siguen fuera del contrato (T130) | No aplica: no es un cambio de código |
 
 ## 2026-12-27 · Las vías cerradas por ruta, con mapa
