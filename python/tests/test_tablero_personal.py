@@ -31,7 +31,7 @@ from test_tablero_pantallas import (  # noqa: F401
 )
 from test_tablero_vivo import CHICAS, _en_sala
 
-from enso.tablero import ext_sunass_detalle, pro_senamhi
+from enso.tablero import ext_luz, ext_sunass_detalle, pro_senamhi
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -85,7 +85,7 @@ def dia_con_modelos(dia_real) -> dict:
 def test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar(dia_real):
     """Sin color, ninguna regla de niveles lo trae de vuelta si empeora: de «No activo» a «Alerta de El Niño» no cambia nada que se mida.
     Las horas de un corte de agua no son un estado oficial, y el tablero sí les pone color: con él vuelven."""
-    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None and i["nivel"]["escala"] != ext_sunass_detalle.ESCALA}
+    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None and i["nivel"]["escala"] not in (ext_luz.ESCALA, ext_sunass_detalle.ESCALA)}
     assert sin_color, "el día real trae al menos uno: el estado del ENFEN"
     modulo = (AQUI.parents[1] / "public/assets/js/tablero/disposicion.js").as_uri()
     r = subprocess.run([_need_node(), "--input-type=module", "-e", f"import {{ esFijo }} from '{modulo}'; console.log(JSON.stringify({json.dumps(list(sin_color))}.filter((d) => !esFijo(d))))"], capture_output=True, text=True, timeout=30)
@@ -242,7 +242,7 @@ def test_un_dia_con_textos_mas_largos_tambien_cabe_y_no_pierde_ningun_tema(abre,
     enteras = page.locator("[data-seccion='afuera'] .tb-fila").count()
     assert 3 <= enteras < (5 if sala else 9), "se acomodó: con todas las filas no entraba"
     if not sala:
-        assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12
+        assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 13
 
 
 @pytest.mark.browser
@@ -379,13 +379,13 @@ def test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar(abre): 
     expect(page.locator("#personalizar-titulo")).to_be_focused()
     subir = ventana.get_by_role("button", name="Subir Salud", exact=True)
     subir.focus()
-    for _ in range(6):
+    for _ in range(7):
         page.keyboard.press("Enter")
         expect(subir).to_be_focused()
     dice = ventana.locator("[role=status]")
     expect(dice).to_have_text("")
     page.clock.run_for(600)
-    expect(dice).to_have_text("Salud: ahora 1 de 12, antes 7.")
+    expect(dice).to_have_text("Salud: ahora 1 de 13, antes 8.")
     expect(subir).to_have_attribute("aria-disabled", "true")
     page.keyboard.press("Enter")  # en el borde no hace nada ni pierde el foco
     expect(subir).to_be_focused()
@@ -422,7 +422,7 @@ def test_la_voz_nombra_lo_que_se_movio_y_dice_por_que_algo_no_se_fue(abre):  # n
     dice = ventana.locator("[role=status]")
     ventana.get_by_role("button", name="Bajar Lluvia", exact=True).click()  # hay una sección que por dentro también se llama lluvia
     page.clock.run_for(600)
-    expect(dice).to_have_text("Lluvia: ahora 2 de 12, antes 1.")
+    expect(dice).to_have_text("Lluvia: ahora 2 de 13, antes 1.")
     ventana.get_by_role("checkbox", name="Lluvia", exact=True).uncheck()
     page.clock.run_for(600)
     expect(dice).to_have_text("Lluvia se ve igual: en alerta.")
@@ -430,7 +430,7 @@ def test_la_voz_nombra_lo_que_se_movio_y_dice_por_que_algo_no_se_fue(abre):  # n
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
     ventana.get_by_role("button", name="Bajar Salud", exact=True).click()
     page.clock.run_for(600)
-    expect(dice).to_contain_text("Salud: ahora 8 de 12, antes 7. Este navegador no deja guardar su vista")
+    expect(dice).to_contain_text("Salud: ahora 9 de 13, antes 8. Este navegador no deja guardar su vista")
     expect(ventana.locator("li", has_text="Agencias que atienden")).to_contain_text("se ve siempre")
     expect(ventana.get_by_role("checkbox", name="ENFEN")).to_have_count(0)
 
@@ -690,7 +690,7 @@ def test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre(abre):  # noqa: F
     page.click("[data-sala]")
     assert page.evaluate(EN_EL_DOCUMENTO) == ["afuera", "nocuadra", "adentro"]
     assert page.locator(".tb-plegada, .tb-mas, .tb-personal, [data-personalizar], [data-pliega]").count() == 0, "plegar en la sala no se vería ahí y le cambiaría la vista a quien venga después"
-    expect(page.locator("[data-seccion='afuera'] .tb-otros")).to_contain_text("Otros 7 temas")
+    expect(page.locator("[data-seccion='afuera'] .tb-otros")).to_contain_text("Otros 8 temas")
     page.click("[data-sala]")
     assert page.locator(".tb-plegada").count() == 2
 
@@ -709,7 +709,7 @@ def test_en_un_dia_real_la_sala_nombra_el_estado_del_enfen_aunque_no_entre_su_fi
     _en_sala(page)
     assert "enfen" not in page.evaluate(FILAS), "si su fila entra, esta prueba no mide la línea"
     linea = page.locator("[data-seccion='afuera'] .tb-otros")
-    expect(linea).to_contain_text(f"ENFEN: {enfen['nivel']['texto']}{', sin actualizar' if estado == 'atrasado' else ''}. Otros 6 temas: ")
+    expect(linea).to_contain_text(f"ENFEN: {enfen['nivel']['texto']}{', sin actualizar' if estado == 'atrasado' else ''}. Otros 7 temas: ")
     assert page.evaluate(CHICAS) == []
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
     assert page.evaluate(DESBORDES) == []
@@ -775,7 +775,7 @@ def test_una_vista_guardada_ilegible_se_dice_y_se_puede_borrar(abre):  # noqa: F
     _pon(page, '{"v":2,"tema":"nuevo"}')
     aviso = page.locator(".tb-avisos p", has_text="No se pudo leer la vista que tenía guardada")
     expect(aviso).to_be_visible()
-    assert len(page.evaluate(FILAS)) == 12
+    assert len(page.evaluate(FILAS)) == 13
     assert page.evaluate(f"localStorage.getItem('{CLAVE}')") == '{"v":2,"tema":"nuevo"}', "puede ser de una versión más nueva: no se borra sola"
     page.click("[data-sala]")
     expect(aviso).to_have_count(0)  # la sala no sigue la vista de nadie, y no tiene el botón que el aviso nombra
