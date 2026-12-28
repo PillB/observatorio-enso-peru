@@ -1,5 +1,9 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
@@ -298,6 +302,36 @@ Esperar la sustitución de la tarjeta marcada en la prueba, manteniendo la búsq
 
 Las pruebas directas a `_damage_column` de la primera ronda se sustituyen por pruebas de comportamiento del lector completo. Se especifica (ha) en la tabla sintética para no asumir la unidad omitida.
 
+## 2026-12-25 · Muertes por toda causa en el tablero
+
+Encargo del propietario: agregar muertes al tablero, después de analizar qué cifras sirven y cómo se adaptan a lo que pide
+quien lo usa: un número exacto, con corte de ayer, que se cargue solo y que se pueda comparar.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Cuatro fallas pasadas que toca (`AGENT.md`, sección 6): una fuente que cambia y publica un valor equivocado, un hueco leído como cero, un dato viejo que pasa por actual y una fuente que solo responde desde el Perú. Otras ramas tocan el tablero: se acordó qué escribe cada una | `test_ningun_cambio_pasa_callado`, `test_un_departamento_sin_un_mes_es_un_hueco_y_no_un_cero`, `test_si_deja_de_cuadrar_la_lectura_anterior_no_sigue_como_actual` |
+| R1 | Meta: decir si se muere más gente que hace un año, en el país y por departamento, sin atribuir causa ni publicar nada de una persona. Puertas: G1, G1b, G2, G3a (la rama es pública), G4 (una frase en pantalla), G5 (la cuenta de los departamentos que suben), G6, G7 y G8 (cambia el programa del equipo del Perú; para volver atrás se revierte el commit, que publica el kit anterior, y se ejecuta `ACTUALIZAR`). Roles: ARC, QRE, DOM, DSV, SEC, PRL, ADV y UXA. El mapa del Tablero no cambia: es una frase en una fila que ya existe, y `tablero_mapa --check` lo da al día | Las de `test_tablero_externo_defunciones.py` y `test_sinadef.py`, que fallaban sin el lector y sin la cuenta |
+| R2 | El registro es el SINADEF. Las cifras y sus límites, en [tablero/externo](tablero/externo.md#muertes-por-toda-causa) | Las respuestas de prueba son la cuenta del archivo oficial hecha desde el Perú el 25 de diciembre: 1 628 318 muertes. Antes salían de un sitio independiente que cuenta el mismo archivo; de 2024 a 2026 no cambió ningún número |
+| R3 | Cinco rutas medidas y siete cifras posibles, abajo | `test_noviembre_contra_noviembre` |
+| R4 | Las cinco formas de fallar están en la descripción del PR | `test_departamentos_que_suben_mas_que_en_cualquiera_de_sus_doce_meses` |
+| R5 | `sinadef.py` (la cuenta, en el equipo del Perú), `ext_defunciones.py` (la lectura) y una frase en la fila de Salud (`modelo1.js`). La primera versión leía el sitio independiente; dos revisiones hallaron, entre otras cosas, que un archivo incompleto se publicaba a la segunda lectura. La tercera, ya con el archivo oficial, halló que la celda del departamento salía tal cual a la rama pública, que un ZIP dañado podía costar la copia de todas las fuentes de esa noche y que nadie se enteraba si el equipo dejaba de contar. Al releer esos arreglos hallaron que los límites nuevos rechazaban un diciembre como el que va: se habían probado solo con los meses con que se ajustaron. Y una última lectura, que simuló cuatro meses de noches, halló que si la descarga no cabía en la memoria se perdía la copia de todas las fuentes: la prueba llamaba a la cuenta y no a la recolección entera. Medido el archivo oficial, pesaba 690 MB, más que el tope de 500 que se había supuesto: esa versión lo habría rechazado todas las noches. Ahora se cuenta mientras baja y no se baja si no cambió. Dos revisores de esa versión hallaron que un retorno de carro suelto en una celda costaba la cuenta de todas las noches y que un error de la conexión podía repetir la línea de una persona en el índice público | `test_si_no_cabe_en_la_memoria_la_noche_se_guarda_igual`, `test_un_diciembre_como_va_se_acepta_en_enero_aunque_no_haya_una_lectura_anterior`, `test_ninguna_linea_sale_de_la_cuenta`, `test_la_memoria_no_crece_con_el_archivo`, `test_el_archivo_del_minsa_se_cuenta_mientras_baja`, `test_si_el_archivo_no_cambio_no_se_baja`, `test_un_salto_raro_en_la_celda_de_una_persona_no_detiene_la_cuenta`, `test_el_error_de_la_conexion_no_repite_una_linea_del_archivo`, `test_si_el_equipo_del_peru_no_cuenta_las_muertes_mas_de_un_dia_se_abre_una_incidencia` y `test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud` |
+| R6 | Mutaciones y suite completa, en el PR | Las del PR |
+| R7 | Cambios de formato simulados con `tools.deriva_tablero`: cada uno avisa o no cambia nada | `test_deriva_tablero.py` |
+| R8 | Informe en el PR | Sin prueba: es un informe |
+
+**Rutas.** Desde fuera del Perú, el portal de datos abiertos bloquea al robot (418) y los dos servidores de archivos del Minsa
+también (403): no se rodean. La copia de Zenodo acaba en mayo de 2024. El sitio independiente respondía, pero no dice quién lo
+opera. El propietario pidió medir el archivo oficial desde el equipo del Perú,
+con el nombre propio del robot: respondió, y es el que se usa (T50).
+
+**Cifras que se dejaron fuera.** Las muertes por lluvias, porque los certificados no las nombran; el cambio desde ayer, porque
+los últimos días siempre están incompletos; el «exceso de muertes», porque depende del modelo; y las muertes por dengue de
+los certificados, porque ya se muestran las del CDC.
+
+**Queda pendiente:** medir cuánto cambia un mes después de cerrado, para confirmar o corregir los siete días y los límites de T53; y ejecutar
+`ACTUALIZAR` en el equipo del Perú cuando esto se fusione. Y algo anterior a este cambio: las demás fuentes del tablero
+no abren una incidencia si llevan más de un día caídas (`AGENT.md`, sección 5); hoy solo se vigila que llegue el documento.
+
 ## 2026-12-25 · Lluvia fuerte con 3 horas de aviso
 
 Encargo del propietario: seguir las tormentas como se sigue un huracán, con radar del SENAMHI y de la UDEP, y avisar
@@ -397,6 +431,7 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
 | R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
 | R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
 | R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
@@ -1575,3 +1610,14 @@ todas fallan, y esa fila nombra una prueba en vez de contarlas. La comprobación
 - Una herramienta de mutación: hoy cada prueba nombra a mano la mutación que atrapa.
 - Un contador de complejidad para los scripts de Shell, PowerShell y `cmd` (T8).
 - Publicar desde una etiqueta o rama de versión en todas las corridas, para que fusionar no sea publicar (T2).
+
+## 28 de diciembre de 2026 · Metodología al día
+
+- **R0.** `docs/metodologia.md`, `docs/limitaciones.md` y los diagramas los corrige el PR 320; aquí solo la página del sitio y su lista de fuentes. Fallas ya vistas que toca: enlaces que responden 200 sin contenido, y frases escritas a mano que envejecen.
+- **R1.** Cada frase de la página comparada con el código, con lo publicado hoy y con la fuente oficial. Pruebas de aceptación en `tests/test_catalogo.py`.
+- **R2.** Las categorías del ICEN coinciden con la Tabla 2 de la [Nota Técnica ENFEN 01-2024](https://enfen.imarpe.gob.pe/download/nota-tecnica-enfen-01-2024-definicion-operacional-de-los-eventos-el-nino-costero-y-la-nina-costera-en-el-peru/). El CPC sí publica [intensidades oficiales](https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/strengths/index.php) cada 0,5 °C, medidas con el RONI: la página decía que no eran oficiales.
+- **R3.** Para el Tablero: un filtro propio o solo el texto «en el tablero estratégico» en cada fuente. Con el texto, la persona no puede pedir la lista. Se eligió el filtro.
+- **R4.** Cinco formas en que podía estar mal: (1) enlazar el Tablero donde no existe: los enlaces solo salen si la copia del sitio lo tiene; (2) dar por fijas las horas de GitHub: se dice que suele empezar tarde; (3) que el portal del ENFEN vuelva a cortarse: el texto vale en los dos casos; (4) que los pronósticos propios parezcan avisos: se dice que no lo son, y sus límites; (5) que el filtro del Tablero traiga los medios de Noticias: no los trae, y la guía lo dice.
+- **R5 y R6.** Con el código anterior fallan las pruebas del filtro del Tablero, la de las horas y la del enlace que se mudó.
+- **R7.** Las horas de la página se comparan con los `cron` de `observatory.yml`, y `tools.check_links` reconoce una página que solo dice que se mudó.
+- **R8.** Sin revisar por DOM, QRE ni UXA.

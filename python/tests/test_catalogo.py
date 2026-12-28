@@ -31,6 +31,7 @@ NOT_SOURCES = {
     "rssnamespace.org": "espacio de nombres XML", "schemas.openxmlformats.org": "espacio de nombres XML",
     "jsonfeed": "expresión regular de un formato", "cdn": "expresión regular del servidor de documentos de gob.pe",
     "wa.me": "botón para compartir", "medio.pe": "ejemplo", "cdn.www.gob.pe": "los PDF de gob.pe, cuya página sí está en la lista",
+    "files.minsa.gob.pe": "el archivo del SINADEF, cuya ficha en datos abiertos sí está en la lista",
 }
 
 
@@ -124,7 +125,29 @@ def test_the_views_of_each_index_are_the_ones_that_show_it():
 def test_view_names_are_the_ones_of_the_menu():
     nav = re.search(r"const NAV = \[(.*?)\];", (JS / "sitio.js").read_text(encoding="utf-8"), re.S).group(1)
     names = {r: n for r, n in re.findall(r"\['([^']*)', '([^']*)', '[^']*'\]", nav)}
+    # El Tablero es otra página: su nombre lo pone ``tabTablero``, no NAV.
+    names["tablero"] = re.search(r"tabTablero = .*<span>([^<]+)</span></a>", (JS / "sitio.js").read_text(encoding="utf-8")).group(1)
     assert C.VIEWS == {k: names[k] for k in C.VIEWS}
+
+
+def _short(institution: str) -> str:
+    """«MTC, centro de emergencias» y «NOAA / NCEP» → «MTC» y «NOAA»."""
+    return re.split(r"[,/]", institution)[0].strip()
+
+
+def test_the_tablero_filter_lists_every_institution_it_reads(rows):
+    """Contra los lectores del Tablero. Los titulares son las Noticias del sitio, y lo que se anota a mano no se lee."""
+    from enso.tablero import externo
+
+    read = {_short(f.institucion) for f, _ in externo.LECTORES if f.clase != "manual" and f.id != "titulares"}
+    assert len(read) >= 7
+    assert read <= {_short(r["institution"]) for r in rows if "tablero" in r["views"]}
+
+
+def test_no_source_of_the_tablero_is_left_out_of_its_filter(rows):
+    shown = {r["id"] for r in rows if "tablero" in r["views"]}
+    assert {r["id"] for r in rows if "tablero estratégico" in r["use"]} <= shown
+    assert {"openstreetmap", "noaa-goes19-lluvia", "senamhi-geoserver-tablero"} <= shown
 
 
 def test_the_bulletin_lists_its_own_sources_and_no_other(rows):
@@ -133,6 +156,16 @@ def test_the_bulletin_lists_its_own_sources_and_no_other(rows):
     assert {"enfen-comunicados", "enfen-informes", "cpc-ensodisc", "cenepred-sigrid-escenarios", "senamhi-lluvias",
             "senamhi-quebradas", "senamhi-hidrologicos", "senamhi-idesep-avisos", "indeci-coen", "dhn-avisos"} <= bol
     assert not bol & {"usgs-sismos", "igp-cenvul-alertas", "firms-focos", "ptwc-mensajes", "rpp", "cpc-oni"}
+
+
+def test_metodologia_says_every_time_the_publication_is_scheduled():
+    """La página decía solo «23:37» cuando el flujo ya corría también a mediodía. Las horas salen de los ``cron`` (UTC)."""
+    flow = (REPO / ".github" / "workflows" / "observatory.yml").read_text(encoding="utf-8")
+    crons = re.findall(r"- cron: '(\d+) (\d+) \* \* \*'", flow)
+    assert crons
+    page = (JS / "app.js").read_text(encoding="utf-8").split("VIEWS.metodologia = {", 1)[1].split("</ol>", 1)[0]
+    lima = [f"{(int(h) - 5) % 24:02d}:{int(m):02d}" for m, h in crons]
+    assert [t for t in lima if t not in page] == []
 
 
 HEALTH = [{"id": "cpc-oni", "status": "ok", "channel": "direct", "retrievedAt": "2026-12-24T12:00:00Z"},
