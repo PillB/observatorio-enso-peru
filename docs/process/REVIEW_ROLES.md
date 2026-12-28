@@ -361,9 +361,9 @@ gates, and says why. Only the owner drops one that holds D or V.
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
-| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_senamhi.py`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
+| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_*.py`, `python/tools/equipo.py`, `python/enso/disco.py`, `nube/tormentas/*`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
-| `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
+| `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
 | `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md`, `docs/estaciones-y-rios.md` | DSV, DOM |
 | any new network call, storage key, permission or third-party SDK | PRL, SEC |
@@ -400,7 +400,7 @@ The trade-off of item 3 is that a useful feature waits while its numbers are in 
 
 | Likely tension | Default ruling | Who rules |
 |---|---|---|
-| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
+| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one, except as T18 says. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
 | Exact official wording against plain language | Keep the institution's level word and colour; add a plain sentence beside it | UXA at G4; DOM may veto a changed level word |
 | A simple tile against the uncertainty of its number | The number and its range or sample size stay in the same view, or one tap away | DSV at G5 |
 | More detail in logs to diagnose a failure against personal data in them | Log a code or a hash; no address, IP, name or computer name | PRL at G3a |
@@ -683,7 +683,7 @@ Alternatives: the architect decides everything and specialists advise; or every 
 
 Alternatives: correctness first with no exception; or false alarms and missed alerts weighed the same.
 
-1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one.
+1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one, except as T18 says.
 2. A hoax may pass as "better safe than sorry". Fixed: ADV holds V at G1b, where a source's trust is decided.
 3. The order may contradict the introduction of `AGENT.md`, "correctness of the data comes before everything else". Does not apply: an alert shown as "Nivel no leído" is correct; "green" would be both false and reassuring.
 4. Privacy ranks fifth, so it may look optional. Fixed: the legal minimum is in item 1; only what goes beyond it is fifth.

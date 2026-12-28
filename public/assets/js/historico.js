@@ -8,6 +8,7 @@
 
 import { html, raw, esc, safeUrl, $, $$, clearOfTour, routeOwner, pointerMoved } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { corta, joinEs } from './lib/lista.js';
 import { ICON } from './icons.js';
 import * as M from './historico-model.js';
 import * as LEC from './historico-lectura.js';
@@ -15,6 +16,7 @@ import * as EV from './historico-evidencia.js';
 import * as DT from './historico-detalle.js';
 import * as TB from './historico-tabla.js';
 import { ab, abReady } from './ab.js';
+import { SITE } from './content.js';
 
 const BASE = 'assets/historico/';
 let CACHE = null;
@@ -211,10 +213,13 @@ function areaName(D, code) {
   return `${N.distrito[code] || code} (${N.provincia[code.slice(0, 4)]}, ${N.departamento[code.slice(0, 2)]})`;
 }
 /** Los daños de un registro; los de personas y viviendas de un área mayor (AreaCifras) dicen de cuál son, no los
- * fallecidos, que son del lugar del registro. */
+ * fallecidos, que son del lugar del registro. Si los de un área mayor son otros (hectáreas, vías), que solo están en la
+ * descripción, también. */
 function damages(D, r) {
   const area = [r.afect ? `${n0(r.afect)} afectados o damnificados` : '', r.viv ? `${n0(r.viv)} viviendas destruidas` : ''].filter(Boolean).join(' · ');
-  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', area && r.ap ? `${area} (cifras de ${areaName(D, r.ap)})` : area].filter(Boolean).join(' · ');
+  const wider = r.ap ? areaName(D, r.ap) : '';
+  const theirs = area ? `${area} (cifras de ${wider})` : `${r.muertos ? 'Las demás cifras de daños son' : 'Cifras de daños'} de un área mayor: ${wider}`;
+  return [r.muertos ? `${n0(r.muertos)} fallecidos o desaparecidos` : '', wider ? theirs : area].filter(Boolean).join(' · ');
 }
 const shortName = (D, code) => (code.length === 2 ? D.sum.nombres.departamento[code] : code.length === 4 ? D.sum.nombres.provincia[code] : D.sum.nombres.distrito[code]) || code;
 
@@ -683,7 +688,7 @@ function howToSection(D) {
           <li><strong>Un distrito sin registros no es un distrito sin peligro.</strong> DesInventar se armó con prensa e informes: hay más registros donde hay más gente y acceso.</li>
           <li><strong>«1 de cada X años» y «probabilidad en 5 años» no son pronósticos.</strong> Son frecuencias del pasado con su intervalo. Por distrito anticipan poco (AUC ${auc(dist)}) y exageran en los extremos: donde marcan 0 %, uno de cada seis distritos tuvo daños en los 5 años siguientes.</li>
           <li><strong>La razón de El Niño cuenta lugares con registros, no la magnitud del daño.</strong> Y no compara grandes Niños entre sí: cada uno viene de fuentes con densidad distinta.</li>
-          <li><strong>Las cifras de impacto son las reportadas.</strong> Un vacío es «no reportado», no cero.</li>
+          <li><strong>Las cifras de impacto son las reportadas.</strong> Un vacío no es cero: casi siempre es «no reportado». En algunas fichas del SINPAD y del COEN es un cuadro de daños que nuestro programa no pudo leer; la ficha lo dice.</li>
           <li><strong>Las alertas oficiales son del ENFEN, el SENAMHI y el INDECI.</strong> Esta pestaña da contexto histórico.</li>
         </ul>
       </div>
@@ -693,7 +698,8 @@ function howToSection(D) {
 
 function nationalCard(D, st, recs, years, s) {
   const byDep = statsFor(D, s, recs, years, 'departamento');
-  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino).slice(0, 8);
+  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino)
+    .map(([c, v]) => ({ id: c, label: shortName(D, c), v: v.razonNino }));
   return html`<div class="hz-prof">
     <h3 class="hz-prof-h">Todo el Perú</h3>
     <div class="hz-tiles">
@@ -703,7 +709,7 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos'}</span></div>
     </div>
     ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
-      <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
+      ${DT.bars(top, { attr: 'data-area', fmt: x1, max: top[0].v, tope: 8 })}
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
   </div>`;
@@ -733,8 +739,6 @@ function profileShell(D, s, recs, years) {
   const typeCount = new Map();
   for (const r of greatRecs) typeCount.set(r.t, (typeCount.get(r.t) || 0) + 1);
   const greatTypes = [...typeCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => dl(t));
-  const hz = st.peligros.slice(0, 6);
-  const maxHz = hz[0]?.[1] || 1;
   const parents = code.length > 2 ? html`<p class="muted small">${code.length === 6 ? html`Provincia de <button type="button" class="linkish" data-area="${code.slice(0, 4)}">${D.sum.nombres.provincia[code.slice(0, 4)]}</button> · ` : ''}Departamento de <button type="button" class="linkish" data-area="${code.slice(0, 2)}">${D.sum.nombres.departamento[code.slice(0, 2)]}</button></p>` : '';
   const rep = st.filtrado ? '' : repeatEvidence(D, code, st);
   const expect = st.registros ? html`<div class="hz-expect"><h4 class="hz-h4">Si se repite un gran Niño</h4><p>${greatRecs.length
@@ -757,7 +761,7 @@ function profileShell(D, s, recs, years) {
     <div id="hz-ctx"></div>
     <div id="hz-prevbox"></div>
     <dl class="hz-kv"><div><dt>Fallecidos y desaparecidos</dt><dd>${n0(st.muertos)}</dd></div><div><dt>Afectados, damnificados o desplazados</dt><dd>${n0(st.afectados)}</dd></div><div><dt>Viviendas destruidas</dt><dd>${n0(st.viviendas)}</dd></div><div><dt>Lugares con daños por año con Niño costero</dt><dd>${st.filtrado ? 'Quite los filtros para verlo' : metricText(st, 'razon')}</dd></div></dl>
-    ${hz.length ? html`<h4 class="hz-h4">Peligros registrados</h4><ol class="hz-bars">${hz.map(([t, v]) => html`<li><span>${dl(t)}</span><span class="hz-bar"><span style="width:${((v / maxHz) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${n0(v)}</span></li>`)}</ol>` : ''}
+    ${st.peligros.length ? html`<h4 class="hz-h4">Peligros registrados</h4>${DT.bars(st.peligros.map(([t, v]) => ({ label: dl(t), v })), { tope: 6 })}` : ''}
     <h4 class="hz-h4">Temporadas con daños aquí</h4>
     ${raw(timeline(D, mine, { compact: true }))}
     <h4 class="hz-h4">Registros (${n0(mine.length)})</h4>
@@ -803,12 +807,12 @@ async function fillDetail(root, D, s) {
     const d = det[String(r.i)] || [];
     const [desc, , cite, url, dur] = d;
     const more = d[10] || 0, links = d[11] || [], kind = DATE_KIND[d[12]];
-    const place = fine(r, d[13]);
+    const place = fine(r, d[13]), harm = damages(D, r), told = LEC.resumen(desc || '');
     return html`<li class="hz-ev"><div class="hz-ev-top"><span class="hz-ev-d">${when(r.d)}</span>${kind ? html`<span class="muted small">(${kind})</span>` : ''}<span class="tag">${dl(r.t)}</span>${r.e && !/^(Sin asociación|Temporada)/.test(r.e) ? html`<span class="tag tag-warm">${r.e}</span>` : ''}${r.o === 'curado' ? html`<span class="tag">curado</span>` : ''}${r.e === D.ongoing ? html`<span class="tag tag-warm">en curso</span>` : ''}</div>
       <p class="hz-ev-where">${areaName(D, r.u)}${dur ? ` · ${dur} día${dur > 1 ? 's' : ''}` : ''}</p>
       ${place ? html`<p class="small hz-ev-fine">${raw(ICON.pin)}<span>${place}</span></p>` : ''}
-      ${desc ? html`<p class="hz-ev-t">${desc.length > 420 ? `${desc.slice(0, 420)}…` : desc}</p>` : ''}
-      ${r.muertos || r.afect || r.viv ? html`<p class="small">${damages(D, r)}</p>` : ''}
+      ${[told.texto, ...told.notas].map((t) => (t ? html`<p class="hz-ev-t">${t}</p>` : ''))}
+      ${harm ? html`<p class="small">${harm}</p>` : ''}
       <p class="muted small">Fuente: ${cite || 'ver enlace'} ${url ? html`· <a href="${safeUrl(url)}" rel="noopener" target="_blank">${SOURCE_LINK[r.o] || 'documento'}</a>` : ''}</p>
       ${more ? html`<p class="small hz-corr">${raw(ICON.check)}<span>También lo ${more > 1 ? `cuentan ${n0(more)} reportes o notas` : 'cuenta otro reporte o nota'}${links.length ? ': ' : '.'}${corrLinks(links)}</span></p>` : ''}</li>`;
   };
@@ -878,7 +882,7 @@ async function fillLayers(root, D, s) {
     const basin = g[5] && B.units[g[5]] ? B.units[g[5]].n : '';
     const years = [...new Set(recs.map((q) => q.y))].sort();
     const tipText = [(g[2] === 3 ? g[6] : g[3]) || (g[2] ? 'Centro poblado' : 'Punto de la fuente'),
-      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${[...new Set(recs.map((q) => dl(q.t)))].slice(0, 3).join(', ')}`,
+      `${recs.length} registro${recs.length > 1 ? 's' : ''} (${years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]}): ${joinEs([...new Set(recs.map((q) => dl(q.t)))], 3)}`,
       `${POINT_KIND[g[2]]}${g[4] ? `, ±${F.fmtNumber(g[4], g[4] % 1 ? 1 : 0)} km` : ''}`, basin].filter(Boolean).join('\n');
     if (g[2] === 3) {
       // El tramo del río o la quebrada: su círculo sin relleno y el punto del cauce.
@@ -1045,14 +1049,18 @@ function pastSection(D) {
     o.src.add(r.o === 'glof' ? 'base de GLOF' : r.o === 'curado' ? 'archivos' : r.o === 'hemeroteca' ? 'periódicos antiguos' : r.o);
   }
   const rows = [...by.entries()].sort((a, b) => b[1].years.size - a[1].years.size || a[0].localeCompare(b[0]));
+  const { van, faltan } = corta(rows, 30);
   const first = Math.min(...old.map((r) => r.y));
   return html`<section class="card hz-card" aria-labelledby="hz-past-h">
-    <div class="section-head"><h2 id="hz-past-h">Antes de 1970: los mismos lugares, una y otra vez</h2><span class="muted small">${n0(old.length)} registros desde ${first}</span></div>
+    <div class="section-head"><h2 id="hz-past-h">Antes de 1970: los mismos lugares, una y otra vez</h2><span class="muted small">${n0(old.length)} registros desde ${first}${faltan ? `. Aquí, los ${van.length} lugares con más años, de ${n0(rows.length)}` : ''}</span></div>
     <p class="muted small">Las actas del Cabildo de Trujillo y otros archivos (cronología de García-Herrera et al., 2008) registran lluvias e inundaciones de El Niño en Trujillo, Chicama, Saña, Lambayeque y Piura desde el siglo XVI, y el estudio de Eguiguren (1894), las de Piura y Paita desde 1728; los periódicos antiguos digitalizados cuentan las de los siglos XIX y XX, y la base mundial de desbordes de lagunas glaciares, los aluviones de la Cordillera Blanca y otras cordilleras. Son los mismos lugares que vuelven a aparecer en 1983, 1998, 2017 y 2023.</p>
     <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Años</th><th scope="col">Cuándo</th><th scope="col">Peligro</th><th scope="col">Fuente</th></tr></thead>
-      <tbody>${rows.slice(0, 30).map(([code, o]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${code}">${areaName(D, code)}</button></th><td class="num">${o.years.size}</td><td class="small">${[...o.years].sort((a, b) => a - b).join(', ')}</td><td class="small">${[...o.types.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => dl(t)).join(', ')}</td><td class="small">${[...o.src].join(', ')}</td></tr>`)}</tbody></table></div>
+      <tbody>${van.map(([code, o]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${code}">${areaName(D, code)}</button></th><td class="num">${o.years.size}</td><td class="small">${[...o.years].sort((a, b) => a - b).join(', ')}</td><td class="small">${[...o.types.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => dl(t)).join(', ')}</td><td class="small">${[...o.src].join(', ')}</td></tr>`)}</tbody></table></div>
   </section>`;
 }
+
+const hotHead = (D) => html`<thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Grandes Niños</th>${D.great.map((g) => html`<th scope="col" class="hz-th-g">${g}</th>`)}</tr></thead>`;
+const hotRow = (D, h) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${h.code}">${areaName(D, h.code)}</button></th><td class="num">${h.n}</td>${D.great.map((g) => html`<td class="hz-td-g">${h.hit.includes(g) ? html`<span class="hz-dot" aria-label="sí">●</span>` : html`<span class="muted" aria-label="no">·</span>`}</td>`)}</tr>`;
 
 function greatSection(D, s) {
   const lvl = s.nivel === 'departamento' ? 'departamento' : 'provincia';
@@ -1065,25 +1073,36 @@ function greatSection(D, s) {
     return html`<figure class="hz-sm"><figcaption><strong>${g}</strong> <span class="muted small">${n0(recs.length)} registros · ${n0(st.size)} ${lvl === 'provincia' ? 'provincias' : 'departamentos'}</span></figcaption>
       ${raw(mapSvg(D, { ...s, nivel: lvl, metrica: 'registros', area: '' }, st, scale, { small: true, label: `${g}: ${st.size} áreas con registros` }))}${vals.length ? '' : html`<p class="muted small">Sin registros en el catálogo con estos filtros.</p>`}</figure>`;
   });
-  const hot = M.repeatHotspots(all, s.nivel === 'departamento' ? 'provincia' : s.nivel, D.great).filter((h) => h.n >= 2).slice(0, 25);
+  const hot = M.repeatHotspots(all, s.nivel === 'departamento' ? 'provincia' : s.nivel, D.great).filter((h) => h.n >= 2);
+  const { van, faltan } = corta(hot, 25);
   return html`<section class="card hz-card" aria-labelledby="hz-great-h">
     <div class="section-head"><h2 id="hz-great-h">Los grandes Niños, uno al lado del otro</h2></div>
     <p class="muted small">En color, cada ${lvl} con al menos un registro del evento. Se muestra solo si hubo registros y no cuántos, porque cada evento viene de fuentes distintas: 1982-83 y 1997-98 de DesInventar (prensa e INDECI), 2017 del SINPAD (mucho más denso) y del Plan de Reconstrucción, y 2023 casi solo por departamento (IDMC), por eso en el mapa por provincias se ve poco.</p>
     <div class="hz-sms">${maps}</div>
     <h3 class="hz-h3">Lugares golpeados en dos o más grandes Niños</h3>
-    ${hot.length ? html`<div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Lugares con registros en varios grandes Niños</caption><thead><tr><th scope="col">Lugar</th><th scope="col" class="num">Grandes Niños</th>${D.great.map((g) => html`<th scope="col" class="hz-th-g">${g}</th>`)}</tr></thead>
-      <tbody>${hot.map((h) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${h.code}">${areaName(D, h.code)}</button></th><td class="num">${h.n}</td>${D.great.map((g) => html`<td class="hz-td-g">${h.hit.includes(g) ? html`<span class="hz-dot" aria-label="sí">●</span>` : html`<span class="muted" aria-label="no">·</span>`}</td>`)}</tr>`)}</tbody></table></div>` : html`<p class="muted">Ningún lugar con registros en dos o más grandes Niños con estos filtros.</p>`}
+    ${hot.length ? html`<div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Lugares con registros en varios grandes Niños</caption>${hotHead(D)}
+      <tbody>${van.map((h) => hotRow(D, h))}</tbody></table></div>
+      ${faltan ? html`<details class="more"><summary>Ver los otros ${n0(faltan)} lugares (son ${n0(hot.length)} en total)</summary><div class="table-wrap"><table class="hz-table"><caption class="visually-hidden">Los demás lugares con registros en varios grandes Niños</caption>${hotHead(D)}<tbody>${hot.slice(van.length).map((h) => hotRow(D, h))}</tbody></table></div></details>` : ''}` : html`<p class="muted">Ningún lugar con registros en dos o más grandes Niños con estos filtros.</p>`}
   </section>`;
+}
+
+/** Cuántos lugares ordena el ranking y cuántos se ven: «Los 0 con los filtros elegidos» no decía nada. */
+export function rankIntro(total, van) {
+  if (!total) return 'Ningún lugar tiene un valor que ordenar con los filtros elegidos. Quite alguno para verlos.';
+  const cuantos = van < total ? `Los ${van} primeros de ${n0(total)} con los filtros elegidos. Para ver otro, escríbalo en «Buscar lugar» o tóquelo en el mapa.`
+    : `${total === 1 ? 'El único' : `Los ${total}`} con los filtros elegidos. Es también la versión en tabla del mapa.`;
+  return `${cuantos} «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.`;
 }
 
 function rankingSection(D, s, stats) {
   const rows = [...stats.entries()].map(([c, st]) => [c, st, metricValue(st, s.metrica)]).filter(([, , v]) => v !== null && v > 0)
-    .sort((a, b) => b[2] - a[2] || b[1].registros - a[1].registros).slice(0, 40);
+    .sort((a, b) => b[2] - a[2] || b[1].registros - a[1].registros);
+  const { van, faltan } = corta(rows, 40);
   return html`<section class="card hz-card" aria-labelledby="hz-rank-h">
     <div class="section-head"><h2 id="hz-rank-h">Ranking por ${LEVEL_NAMES.find(([k]) => k === s.nivel)[1].toLowerCase()}: ${METRICS.find(([k]) => k === s.metrica)[1].toLowerCase()}</h2></div>
-    <p class="muted small">Los 40 primeros con los filtros elegidos. Es también la versión en tabla del mapa. «Muestra pequeña»: menos de 5 años con daños, la frecuencia es poco confiable; para ordenar áreas con pocos años, use «Años con daños, como mínimo», el límite inferior del intervalo.</p>
-    <div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
-    <tbody>${rows.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>
+    <p class="muted small">${rankIntro(rows.length, van.length)}</p>
+    ${rows.length ? html`<div class="table-wrap"><table class="hz-table"><thead><tr><th scope="col">Lugar</th><th scope="col">Valor</th><th scope="col" class="num">Años con daños</th><th scope="col">Frecuencia (IC 95 %)</th><th scope="col" class="num">Grandes Niños</th><th scope="col">Peligro principal</th><th scope="col">Último registro</th></tr></thead>
+    <tbody>${van.map(([c, st]) => html`<tr><th scope="row"><button type="button" class="linkish" data-area="${c}">${areaName(D, c)}</button></th><td>${rankText(st, s.metrica)}</td><td class="num">${st.aniosConEvento}${st.muestraPequena ? html` <span class="tag" title="Menos de 5 años con daños">muestra pequeña</span>` : ''}</td><td>${st.aniosCobertura ? pctRange(st.frecuenciaIC) : ''}</td><td class="num">${st.grandesNinos.length}</td><td>${st.peligros[0] ? dl(st.peligros[0][0]) : ''}</td><td>${st.ultimo ? when(st.ultimo.d) : ''}</td></tr>`)}</tbody></table></div>` : ''}
   </section>`;
 }
 
@@ -1212,7 +1231,7 @@ function methodSection(D) {
         <ul class="hz-method">
           <li>${S.cobertura.nota}</li>
           <li>DesInventar se arma con prensa nacional e informes del INDECI: hay más registros de ciudades y lugares accesibles, y menos antes de los años 90. Una zona sin registros no es una zona sin peligro.</li>
-          <li>Las cifras de impacto son las que publicó cada fuente; un vacío significa «no reportado», no cero. Las fuentes discrepan entre sí (Huggel et al., 2015).</li>
+          <li>Las cifras de impacto son las que publicó cada fuente. Un vacío no es cero: casi siempre es «no reportado». También queda vacío si el reporte del COEN todavía no se ha descargado (casi todos los anteriores a 2025) o si nuestro programa no pudo leer su cuadro de daños (la ficha lo dice). Los heridos de heladas, friajes, granizadas y nevadas incluyen a las personas con infecciones respiratorias, que el INDECI cuenta como lesionadas. Las fuentes discrepan entre sí (Huggel et al., 2015).</li>
           <li>Los distritos se ubican con su UBIGEO o, si el nombre de la fuente está abreviado, con el punto de la fuente dentro de los límites vigentes del INDECI; las coordenadas son las de la fuente si caen en el distrito asignado y no son un punto por defecto (la capital, o el mismo punto para todo el distrito); si no, las del centro poblado oficial que nombra el registro (INEI, IGN o SDOT, con su incertidumbre en km); si no, las del río, la quebrada o la laguna que nombra, si su tramo en el distrito es corto (Carta Nacional del IGN, con su tramo en km); y si no, las de la capital del distrito (o un punto dentro del distrito si no se conoce su capital). La cuenca es la unidad hidrográfica de la ANA del punto, la del río que nombra el registro o la del distrito si el 80 % o más de él está en una. Solo 1 de cada 17 registros tiene un punto más fino que el distrito.</li>
           <li>Desde 2019 el SINPAD se lee del portal público del INDECI, que da el peligro, el distrito, la fecha, el nivel y el estado de cada emergencia, pero no su descripción ni sus daños. Las cifras de daños (la evaluación EDAN de cada emergencia, también las de 2016-2018) y un punto vienen de la capa de emergencias del GEOSINPAD, unida por el código SINPAD; casi todos esos puntos son la capital o un mismo punto para todo el distrito, así que la mayoría de esas fichas sigue en la capital del distrito. El IDMC recopila las mismas emergencias: cuando una fila del IDMC coincide con una del SINPAD (mismo distrito, ±1 día), sus personas desplazadas y viviendas pasan a la fila del SINPAD y el IDMC queda como corroboración; las filas del IDMC por departamento son resúmenes de desplazamiento, no eventos aparte.</li>
           <li>Las filas ubicadas solo por provincia o departamento llevan las coordenadas de su capital (columna PrecisionGeo): en un mapa de puntos parecen agrupadas en las capitales.</li>
@@ -1252,8 +1271,9 @@ function tableSection(D, s) {
       <a class="btn ghost" href="${BASE}eventos.zip" download>${all ? 'Descargar todo el catálogo' : 'Catálogo completo'} (ZIP, ${n0(D.sum.registros)} registros)</a>
       <a href="${BASE}diccionario.csv">Diccionario de datos</a>
     </div>
+    <p class="small"><strong>Corrección.</strong> Los catálogos hechos antes del 28 de diciembre de 2026 tienen daños puestos en otro distrito. Los de antes del 26 tienen, además, fallecidos y viviendas destruidas que ningún reporte dice, sobre todo en incendios forestales de 2025 y 2026. Si descargó uno, descárguelo de nuevo. <a href="${SITE.repo}/blob/main/docs/memoria-desastres.md#viviendas-y-fallecidos-que-no-hubo" rel="noopener" target="_blank">Qué cambió</a>.</p>
     <details class="more"><summary>Qué trae la tabla y cada descarga</summary><ul class="hz-method">
-      <li>La tabla sigue los filtros de arriba; las casillas y las fichas de las vistas de detalle no la filtran. Fecha: solo lo que se sabe (año, mes o día). Daños: fallecidos y desaparecidos, afectados y damnificados (o desplazados) y viviendas destruidas que reporta la fuente; vacío es «no reportado». Latitud y longitud: ver PrecisionGeo en el diccionario (la mayoría es la capital del distrito).</li>
+      <li>La tabla sigue los filtros de arriba; las casillas y las fichas de las vistas de detalle no la filtran. Fecha: solo lo que se sabe (año, mes o día). Daños: fallecidos y desaparecidos, afectados y damnificados (o desplazados) y viviendas destruidas que reporta la fuente; vacío no es cero: es «no reportado», o un reporte del COEN que no se ha descargado o no se pudo leer. Latitud y longitud: ver PrecisionGeo en el diccionario (la mayoría es la capital del distrito).</li>
       <li>El CSV del filtro trae las 13 columnas del tablero del equipo de prevención (Date, DangerType, Ubicacion, Distrito, Provincia, Departamento, Descripción, DuraciónEvento, Ubigeo, TipoEvento, Fuente, Latitud, Longitud) y ${TB.EXTRA.length} de la Memoria (Id, Origen, precisión de fecha y lugar, fase ENSO, cifras de impacto por tipo, cita de la fuente, confianza y corroboración), con los mismos valores que el catálogo completo y en el orden de la tabla. Se arma en su navegador con las fichas de los departamentos del filtro (de 50 a 800 KB cada una).</li>
       <li>El ZIP es el catálogo entero con todas sus columnas. En los dos, lea Ubigeo como texto (lleva ceros a la izquierda).</li></ul></details>
     <p class="small" id="hz-tbl-st" role="status" aria-live="polite"></p>
