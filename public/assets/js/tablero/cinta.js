@@ -49,6 +49,7 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     const e = document.activeElement, via = raiz.querySelector('.tb-cinta-via');
     if (!marcha || !via.contains(e) || e.matches(':active')) return;
     via.scrollLeft = 0; // lo que el navegador haya desplazado por su cuenta dejaría un hueco al seguir la marcha
+    ajusta(); // primero se detiene: si no, avanza unos píxeles más mientras la pausa surte efecto
     const v = via.getBoundingClientRect(), a = e.getBoundingClientRect(), tren = via.firstElementChild;
     if (a.left >= v.left && a.right <= v.right) return;
     marcha.currentTime = (a.left - tren.getBoundingClientRect().left) / PX_POR_SEGUNDO * 1000;
