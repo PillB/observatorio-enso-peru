@@ -22,18 +22,22 @@ flowchart TD
 | Tabla | Junta las filas de un mismo corte, conserva los que ya salieron de los 30 días y señala los repetidos y los retirados | No borra filas: solo las señala |
 | Publicación | `cortes_luz.csv` y `estado.json` en un solo commit de la rama `data-cortes-luz`, que no se une a `main` | La rama queda como estaba. También si otra corrida publicó mientras tanto |
 
-Corre a las 7:10, 10:10, 13:10, 16:10, 19:10 y 22:10 de Lima. Las empresas registran con retraso y completan la hora de fin después, por eso no basta una vez al día. En la lectura del 28 de diciembre, la mitad de los cortes se registró en menos de 4,6 horas y uno de cada diez tardó más de 25.
+Corre a las 7:10, 10:10, 13:10, 16:10, 19:10 y 22:10 de Lima. Las empresas registran con retraso, por eso no basta una vez al día. En la lectura del 28 de diciembre, la mitad de los cortes se registró en menos de 4,6 horas y uno de cada diez tardó más de 25.
 
 `estado.json` dice cómo terminó la última corrida (`completo` o `sin_novedades`), cuántos cortes hay, cuántos son nuevos o cambiaron y el resumen de las últimas 24 horas. Una corrida con error no lo toca: si su hora tiene más de un día, el flujo no corrió o falló.
 
 ## Resultado
 
-**Falta la corrida real en n8n.** Al 28 de diciembre de 2026 se comprobó lo siguiente:
+[`cortes_luz.csv`](https://github.com/PillB/observatorio-enso-peru/blob/data-cortes-luz/cortes_luz.csv), en la rama `data-cortes-luz`. Dos corridas reales el 28 de diciembre de 2026, a las 13:36 de Lima, en un n8n local (2.47.7, Windows):
 
-- Un pedido directo a Osinergmin desde un equipo en el Perú, con Node, respondió bien y trajo 1233 filas.
-- `n8n/test/e2e-luz.mjs` corre este mismo archivo en n8n 2.47.7, con Osinergmin y GitHub falsos: crea la rama, repite sin novedades, recibe una hora de fin, falla en cada una de las tres escrituras, recibe una respuesta vacía y otra incompleta, y encuentra que otra corrida publicó a la vez.
+| Corrida | Duración | Cortes | Nuevos | Commit |
+|---|---|---|---|---|
+| Primera, creó la rama | 42 s | 701 | 701 | [`eb64c7c`](https://github.com/PillB/observatorio-enso-peru/commit/eb64c7cd6d539faef9dc73f1b0aa8aaa8612349c) |
+| Segunda | 34 s | 702 | 1, registrado a las 13:35 | [`1c4dba4`](https://github.com/PillB/observatorio-enso-peru/commit/1c4dba4834f7ea2d014115fab6e3362d5d67d8e9) |
 
-La rama `data-cortes-luz` se crea con la primera corrida real.
+Los 702 códigos son distintos y 8 están señalados como repetidos. En los 660 cortes que también estaban en una lectura hecha con otro programa a las 8:29 coinciden el inicio, el fin y los usuarios.
+
+`n8n/test/e2e-luz.mjs` corre este mismo archivo en n8n real, con Osinergmin y GitHub falsos: crea la rama, repite sin novedades, recibe una hora de fin, falla en cada una de las tres escrituras, recibe una respuesta vacía y otra incompleta, y encuentra que otra corrida publicó a la vez.
 
 Las columnas están explicadas en [`n8n/nodes/luz-leeme.md`](../nodes/luz-leeme.md), que es también el README de la rama de datos.
 
@@ -47,7 +51,7 @@ Las columnas están explicadas en [`n8n/nodes/luz-leeme.md`](../nodes/luz-leeme.
 
 ## Límites
 
-- «Sin hora de fin» no prueba que el corte siga. Muchos cortes viejos nunca la reciben.
+- «Sin hora de fin» no prueba que el corte siga. Ninguno de los cortes que estaban sin ella el 27 de diciembre a las 21:20 la recibió hasta el 28 a las 13:36.
 - `usuarios` es del corte entero y lo escribe la empresa. No se reparte entre lugares.
 - Faltan los cortes que la empresa todavía no registró. La página no dice desde qué tamaño se reporta.
 - No se publica la demanda en kW: varios valores no cuadran con los usuarios.

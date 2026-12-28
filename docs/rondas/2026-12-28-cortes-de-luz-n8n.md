@@ -10,7 +10,7 @@
 | R5 | `n8n/cortes-luz.mjs`, `n8n/lib/luz*`, `n8n/nodes/luz-*` y la nota | `node n8n/build.mjs --check` |
 | R6 | Catorce mutaciones de `n8n/lib/luz.js`. Dos sobrevivieron al inicio (el límite de los números de teléfono y contar los repetidos) y tienen ahora su prueba | `n8n/test/cortes-luz.test.mjs` |
 | R7 | Si cambian las columnas, las fechas o el tamaño de la respuesta, la corrida falla y lo publicado queda como estaba | `una respuesta vacía, vieja o con otro formato detiene la corrida` |
-| R8 | Sin verificar: que Osinergmin responda desde AWS. Sin revisión de otros roles: la hace el dueño en el PR | Sin prueba: informe |
+| R8 | Corrió dos veces con datos reales el 28 de diciembre y publicó en `data-cortes-luz`. Sin verificar: que Osinergmin responda desde AWS. Sin revisión de otros roles: la hace el dueño en el PR | Sin prueba: informe |
 
 ## Decision red team
 
