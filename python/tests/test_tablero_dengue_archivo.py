@@ -610,6 +610,13 @@ def test_la_misma_tabla_con_otra_fecha_se_queda_con_la_suya(lectura, tmp_path):
     assert dengue.arma(igual._replace(casos=corre_), tmp_path, ese_dia(igual))["corte"] == "2026-12-30"
 
 
+def test_la_misma_tabla_se_busca_entre_los_cortes_de_su_anio(lectura):
+    """En enero la sala mostró un día el año nuevo y al siguiente volvió a la tabla de diciembre. Falla si se compara con la de 2027."""
+    m = lectura._replace(corte=date(2027, 1, 6))
+    cortes = {"2027-01-04": {"anio": 2026, "huella": den_archivo._huella(lectura)}, "2027-01-05": {"anio": 2027, "huella": "otra"}}
+    assert den_archivo.sin_novedad(m, cortes)[0].corte == date(2027, 1, 4)
+
+
 def test_a_comienzos_de_enero_tambien_se_nota_la_misma_tabla_con_otra_fecha(lectura, tmp_path):
     """El 8 de enero ninguna semana del año había terminado. Falla si por eso no hay con qué comparar: el 14, la primera entraría a medias."""
     dengue.arma(lectura, tmp_path, AHORA)
@@ -639,14 +646,23 @@ def test_un_lugar_que_deja_de_traer_casos_se_avisa_hasta_que_vuelve(lectura, tmp
 
 @pytest.mark.parametrize("vuelve", [True, False])
 def test_lo_que_faltaba_en_diciembre_se_sigue_diciendo_en_enero(lectura, tmp_path, vuelve):
-    """La tabla del año nuevo empieza de cero. Falla si el cambio de año borra el aviso, si al comenzar, sin ninguna semana cerrada, se da por vuelto,
-    si se compara el total de una semana con el de doce, o si se dice que falta desde enero."""
+    """La tabla del año nuevo empieza de cero. Falla si el cambio de año borra el aviso, si al comenzar, sin ninguna semana cerrada, se da por vuelto
+    o si se compara el total de una semana con el de doce."""
     dengue.arma(lectura, tmp_path, AHORA)
     assert ausentes_de(sin_lugar(otro_dia(lectura, date(2026, 12, 28)), "20"), tmp_path) == ["Piura"]
     assert ausentes_de(sin_lugar(de_2027(lectura, date(2027, 1, 6), 1), "20"), tmp_path) == ["Piura"]
     enero = de_2027(lectura, date(2027, 1, 14), 2)
     assert ausentes_de(enero if vuelve else sin_lugar(enero, "20"), tmp_path) == ["Piura"] * (not vuelve)
-    assert vuelve or max(json.loads((tmp_path / "cortes.json").read_text()).items())[1]["faltan"]["20"]["desde"] == "2026-12-28"
+
+
+def test_el_que_ya_faltaba_no_empieza_a_faltar_otra_vez(tmp_path):
+    """Al cerrar el año, el Observatorio trajo los casos de Piura que la sala ya no traía, y en enero sigue en blanco. Falla si el aviso cambia de fecha:
+    la incidencia lo comentaría como si fuera otro."""
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 10), 2026, {"200101": [90] * 52, "150101": [900] * 52}, [990] * 52, []), {}, [])
+    antes = {"20": {"desde": "2026-12-28", "antes": "2026-12-24", "porSemana": 90.0}}
+    enero = den_sala.Lectura(date(2027, 1, 14), 2027, {"150101": [900]}, [900], [])
+    assert den_archivo.ausentes(enero, {"2027-01-08": {"faltan": antes}}, tmp_path) == antes
+    assert den_archivo.ausentes(enero, {}, tmp_path)["20"]["desde"] == "2027-01-14"
 
 
 @pytest.mark.parametrize("corte, tenia, trae, falta", [
