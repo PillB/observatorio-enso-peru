@@ -314,16 +314,20 @@ def _en(codes, **kw):
     return _item(geo={"places": [{"code": c, "level": "provincia", "name": name[c], "confidence": 0.9} for c in codes]}, **kw)
 
 
+def _segmento(d: dict, code: str) -> dict:
+    return next(s for s in d["segments"] if s["code"] == code)
+
+
 def test_a_department_keeps_every_province_and_the_mail_says_how_many_it_leaves_out():
     """Áncash tiene 20 provincias (INEI). El 28-12-2026 las 20 tenían el mismo nivel y el boletín guardaba 6: la tabla
     nombraba 4, unidas con «y», como si las otras 16 estuvieran fuera del aviso."""
     veinte = [f"02{n:02d}" for n in range(1, 21)]
     d = B.build(_en(veinte), {}, None, NOW)
-    seg = next(s for s in d["segments"] if s["code"] == "02")
+    seg = _segmento(d, "02")
     assert len(seg["places"]) == len(d["events"][0]["places"]) == 20 and {"Aija", "Santa", "Yungay"} <= set(seg["places"])
     assert "Huaraz, Aija, Antonio Raymondi, Asunción y 16 más" in d["email"]["html"]
-    fila = next(r for r in csv.DictReader(io.StringIO(B.csv_segments(d))) if r["ubigeo"] == "02")
-    assert len(fila["lugares"].split("; ")) == 20
+    filas = {r["ubigeo"]: r for r in csv.DictReader(io.StringIO(B.csv_segments(d)))}
+    assert len(filas["02"]["lugares"].split("; ")) == 20
     # Por mapas y no por nombres, el mismo caso: ninguna provincia se pierde antes de llegar a la fila.
     assert len(B.top_provinces({"zoneProvinces": dict.fromkeys(veinte, 1)}, "02", 1)) == 20
 
@@ -598,24 +602,27 @@ def _cambios(n: int) -> list[dict]:
     return [{"rule": "nuevo", "tier": "media", "text": f"Cambio {i} de la edición de ejemplo."} for i in range(1, n + 1)]
 
 
-def test_los_cambios_que_no_caben_se_cuentan_en_el_correo_y_en_la_imagen(doc):
-    """Con doce cambios, el correo listaba ocho y la imagen tres, y nada decía que hubiera más."""
+@pytest.mark.parametrize("salida", [B.email_text, B.email_html])
+@pytest.mark.parametrize("n, faltan", [(8, []), (9, ["Y 1 cambio más en el boletín"]), (12, ["Y 4 cambios más en el boletín"])])
+def test_los_cambios_que_no_caben_se_cuentan_en_el_correo(doc, salida, n, faltan):
+    """Con doce cambios, el correo listaba ocho y nada decía que hubiera más."""
+    texto = salida(copy.deepcopy(doc) | {"changes": _cambios(n)}, "https://sitio.example")
+    assert re.findall(r"Cambio (\d+) de", texto) == [str(i) for i in range(1, min(n, 8) + 1)]
+    assert re.findall(r"Y \d+ cambios? más en el boletín", texto) == faltan
+
+
+@pytest.mark.parametrize("renglones", range(1, 12))
+@pytest.mark.parametrize("n", [1, 3, 4, 12])
+def test_la_imagen_dibuja_cambios_enteros_y_cuenta_los_demas(renglones, n):
+    """La imagen para compartir dibujaba tres cambios y callaba el resto. Quepan los que quepan, entre dibujados y contados
+    salen todos."""
     from enso import boletin_img
 
-    doc = copy.deepcopy(doc)
-    for n, faltan in ((8, None), (9, "Y 1 cambio más en el boletín."), (12, "Y 4 cambios más en el boletín.")):
-        doc["changes"] = _cambios(n)
-        texto, pagina = B.email_text(doc, "https://sitio.example"), B.email_html(doc, "https://sitio.example")
-        for salida in (texto, pagina):
-            assert [i for i in range(1, n + 1) if f"Cambio {i} de" in salida] == list(range(1, min(n, 8) + 1))
-            assert (faltan in salida) if faltan else ("más en el boletín" not in salida), n
-    # En la imagen: cambios enteros o contados, nunca a medias, quepan los que quepan.
-    for renglones in range(1, 12):
-        for n in (1, 3, 4, 12):
-            lineas = boletin_img.change_lines(_cambios(n), renglones)
-            dibujados = [x for x in lineas if x.startswith("- ")]
-            contados = sum(int(x.split()[1]) for x in lineas if x.startswith("Y "))
-            assert len(lineas) <= max(1, renglones) and len(dibujados) <= 3 and len(dibujados) + contados == n, (renglones, n, lineas)
+    lineas = boletin_img.change_lines(_cambios(n), renglones)
+    dibujados = [x for x in lineas if x.startswith("- ")]
+    contados = [int(x.split()[1]) for x in lineas if x.startswith("Y ")]
+    assert len(lineas) <= renglones and len(dibujados) <= 3
+    assert len(dibujados) + sum(contados) == n, lineas
 
 
 def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():

@@ -654,37 +654,37 @@ def test_cut_lists_open_and_hold_what_was_missing(site, page):
     page.emulate_media(media="screen")
 
 
-def test_an_alert_shows_the_chosen_department_and_how_many_more(site, browser):
+def _con_avisos_del_10_de_noviembre(site, page) -> dict:
+    """Sirve las novedades del sitio con los avisos del 10-11-2026, a esa hora. Devuelve el aviso que toca más lugares."""
+    from datetime import timezone
+
+    group = json.loads((BOL_FIX / "feed-alertas-2026-11-10.json").read_text(encoding="utf-8"))["groups"][0]
+    feed = json.loads((site[1] / "data" / "feed.json").read_text(encoding="utf-8"))
+    feed["groups"] = [group, *(g for g in feed["groups"] if g["id"] != "alertas")]
+    body = json.dumps(feed, ensure_ascii=False)
+    page.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=body))
+    page.clock.install(time=datetime(2026, 11, 10, 15, 32, 50, tzinfo=timezone.utc))
+    return max(group["items"], key=lambda i: len((i.get("geo") or {}).get("places") or []))
+
+
+def test_an_alert_shows_the_chosen_department_and_how_many_more(site, page):
     """Un aviso de 24 departamentos mostraba los tres primeros por orden alfabético: con el filtro en Tumbes, ocho de
     dieciocho avisos no decían Tumbes en ninguna etiqueta."""
-    from datetime import timedelta, timezone
-
-    base, root = site
-    group = json.loads((BOL_FIX / "feed-alertas-2026-11-10.json").read_text(encoding="utf-8"))["groups"][0]
-    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
-    feed["groups"] = [group, *(g for g in feed["groups"] if g["id"] != "alertas")]
-    ctx = browser.new_context(viewport={"width": 390, "height": 900}, locale="es-PE")
-    pg = ctx.new_page()
-    errors = _errors(pg)
-    pg.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed, ensure_ascii=False)))
-    pg.clock.install(time=datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc) + timedelta(minutes=1))
-    try:
-        go(pg, base, "noticias?tab=oficial&dep=24")
-        cards = pg.locator("#fg-alertas-list .feed-item")
-        expect(cards.first).to_be_visible(timeout=20000)
-        assert cards.count() >= 10
-        for card in cards.all():
-            assert "Tumbes" in card.locator(".feed-tags").inner_text(), card.inner_text()
-        wide = max(group["items"], key=lambda i: len((i.get("geo") or {}).get("places") or []))
-        places = [p["name"] for p in wide["geo"]["places"]]
-        card = cards.filter(has_text=wide["title"]).first
-        card.locator(".tag-more summary").first.click()
-        shown = card.locator(".feed-tags").inner_text()
-        assert len(places) > 15 and [p for p in places if p not in shown] == []
-        assert pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 1
-        assert not errors, errors
-    finally:
-        ctx.close()
+    page.set_viewport_size({"width": 390, "height": 900})
+    wide = _con_avisos_del_10_de_noviembre(site, page)
+    go(page, site[0], "noticias?tab=oficial&dep=24")
+    cards = page.locator("#fg-alertas-list .feed-item")
+    expect(cards.first).to_be_visible(timeout=20000)
+    assert cards.count() >= 10
+    # A la vista: en una etiqueta suelta, no dentro de «y N más».
+    assert cards.filter(has=page.locator(".feed-tags > .tag", has_text="Tumbes")).count() == cards.count()
+    card = cards.filter(has_text=wide["title"]).first
+    card.locator(".tag-more summary").first.click()
+    shown = card.locator(".feed-tags").inner_text()
+    places = {p["name"] for p in wide["geo"]["places"]}
+    assert len(places) > 15 and {p for p in places if p in shown} == places
+    assert _overflow(page) <= 1
+    assert not page.errors, page.errors
 
 
 def test_memoria_says_which_seasons_have_no_records(site, page):

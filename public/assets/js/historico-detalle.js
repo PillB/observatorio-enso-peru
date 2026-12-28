@@ -515,6 +515,13 @@ export function pointsView(ctx) {
 // Detalle de daños y pobreza (bivariado) y manzanas del CENEPRED
 // ---------------------------------------------------------------------------
 const pctTxt = (v) => `${F.fmtNumber(v * 100, 0)} %`;
+/** Los distritos de una casilla del mapa bivariado, los de daños más frecuentes primero, y cuántos quedan solo en el mapa. */
+export function crossedList({ D, H }, all, tope = 15) {
+  const { van, faltan } = corta(all, tope);
+  return html`<ol class="hz-bars">${van.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${H.shortName(D, c)} <span class="muted small">(${D.sum.nombres.departamento[c.slice(0, 2)]})</span></button><span class="hz-bar"><span style="width:${(v.freq * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${pctTxt(v.freq)} · ${F.fmtNumber(v.pob, 0)} %</span></li>`)}</ol>
+      ${faltan ? html`<p class="muted small">Son los ${van.length} con daños más frecuentes, de ${n0(all.length)}. El mapa los pinta todos.</p>` : ''}`;
+}
+
 export function riskView(ctx) {
   const { D, s, H, K } = ctx;
   const stats = H.statsFor(D, s, ctx.recs, ctx.years, 'distrito');
@@ -560,15 +567,13 @@ export function riskView(ctx) {
   };
   if (s.area) extra = blockBox(s.area);
   else {
-    const hh = [...cells.entries()].filter(([, c]) => (s.celda ? `${c.x}${c.y}` === s.celda : c.x === 2 && c.y === 2))
-      .sort((a, b) => b[1].freq - a[1].freq || b[1].pob - a[1].pob).slice(0, 15);
     const pop = (c) => D.attrs.get(c)?.[0] || 0;
     const cellName = s.celda ? `frecuencia de daños ${xl[+s.celda[0]]} y pobreza ${yl[+s.celda[1]]}` : 'daños frecuentes y pobreza alta';
-    const all = [...cells.entries()].filter(([, c]) => (s.celda ? `${c.x}${c.y}` === s.celda : c.x === 2 && c.y === 2));
+    const all = [...cells.entries()].filter(([, c]) => `${c.x}${c.y}` === (s.celda || '22')).sort((a, b) => b[1].freq - a[1].freq || b[1].pob - a[1].pob);
     side = html`<div class="hz-prof"><h3 class="hz-prof-h">Dónde se juntan los daños y la pobreza</h3>
       ${tiles([[n0(all.length), `distritos con ${cellName}`], [n0(all.reduce((t, [c]) => t + pop(c), 0)), 'personas viven en ellos (2020)']])}
       <h4 class="hz-h4">Distritos con ${cellName}</h4>
-      <ol class="hz-bars">${hh.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${H.shortName(D, c)} <span class="muted small">(${D.sum.nombres.departamento[c.slice(0, 2)]})</span></button><span class="hz-bar"><span style="width:${(v.freq * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${pctTxt(v.freq)} · ${F.fmtNumber(v.pob, 0)} %</span></li>`)}</ol>
+      ${crossedList(ctx, all)}
       <p class="muted small">Barra y primera cifra: parte de los años de DesInventar (1970-2015) con daños registrados, con los filtros elegidos; segunda: pobreza monetaria. Un mapa bivariado muestra dónde coinciden dos cosas; no es un índice de riesgo oficial. Toque una casilla de la leyenda para ver otros grupos.</p>
       ${blockBox('')}</div>`;
   }

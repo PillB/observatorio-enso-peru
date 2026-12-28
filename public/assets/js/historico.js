@@ -694,7 +694,8 @@ function howToSection(D) {
 
 function nationalCard(D, st, recs, years, s) {
   const byDep = statsFor(D, s, recs, years, 'departamento');
-  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino).slice(0, 8);
+  const top = [...byDep.entries()].filter(([, v]) => rrSign(v) === 1).sort((a, b) => b[1].razonNino - a[1].razonNino)
+    .map(([c, v]) => ({ id: c, label: shortName(D, c), v: v.razonNino }));
   return html`<div class="hz-prof">
     <h3 class="hz-prof-h">Todo el Perú</h3>
     <div class="hz-tiles">
@@ -704,7 +705,7 @@ function nationalCard(D, st, recs, years, s) {
       <div class="hz-tile"><span class="hz-tile-v">${st.razonNino ? x1(st.razonNino) : 'N/D'}</span><span class="hz-tile-l">${st.razonNino ? `lugares con daños por año en temporadas con Niño costero frente a las demás (1970-2015; IC 95 %: ${LEC.rangoRazon(st.razonNinoIC)}${rrSign(st) === 0 ? ': faltan años para saber si hay diferencia' : ''})` : 'razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos'}</span></div>
     </div>
     ${top.length ? html`<h4 class="hz-h4">Donde hubo claramente más lugares con daños en temporadas con Niño costero</h4>
-      <ol class="hz-bars">${top.map(([c, v]) => html`<li><button type="button" class="linkish" data-area="${c}">${shortName(D, c)}</button><span class="hz-bar"><span style="width:${Math.min(100, (v.razonNino / top[0][1].razonNino) * 100).toFixed(0)}%"></span></span><span class="hz-bar-v">${x1(v.razonNino)}</span></li>`)}</ol>
+      ${DT.bars(top, { attr: 'data-area', fmt: x1, max: top[0].v, tope: 8 })}
       <p class="muted small">Razón entre los lugares con daños por año en temporadas con Niño costero (enero a marzo) y en las demás, solo donde todo su intervalo al 95 % queda sobre 1. El intervalo tiene en cuenta que los distritos de un mismo año no son independientes (cuasi-Poisson).</p>` : ''}
     <p class="muted small">Elija un área en el mapa, en la tabla o con el buscador para ver su historia, sus indicadores y qué esperar si se repite un gran Niño.</p>
   </div>`;

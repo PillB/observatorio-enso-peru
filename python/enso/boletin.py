@@ -1388,6 +1388,14 @@ def _mail_changes(changes: list[dict], limit: int = 8) -> list[str]:
     return [x["text"] for x in changes[:limit]] + ([f"{more_changes(left)}."] if left > 0 else [])
 
 
+def _critical_text(doc: dict) -> list[str]:
+    """Los primeros departamentos con aviso, uno por línea, y cuántos más tienen."""
+    rated = [s for s in doc["segments"] if s["rank"] >= 0]
+    out = [f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'], 3)} — {_when_seg(s)}"
+           for s in rated[:TOP]]
+    return out + ([f"Y {_departments(len(rated) - TOP)} más con avisos."] if len(rated) > TOP else [])
+
+
 def email_text(doc: dict, site: str) -> str:
     out = [f"Boletín de eventos El Niño · Perú — Edición N° {doc['edition']}, corte {when(doc['cutoff'])} (hora de Lima)", ""]
     if doc.get("summary"):
@@ -1397,12 +1405,7 @@ def email_text(doc: dict, site: str) -> str:
         out += ["Qué cambió:"] + [f"- {x}" for x in _mail_changes(ch)] + [""]
     out += [f"{x['title']}: {x.get('brief', x['text']) if x['id'] == 'avisos' else x['text']}" for x in doc["headline"]
             if x["id"] != "avisos" or x.get("brief", x["text"])] + ["", "Los más críticos:"]
-    rated = [s for s in doc["segments"] if s["rank"] >= 0]
-    for s in rated[:TOP]:
-        out.append(f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'], 3)} — {_when_seg(s)}")
-    if len(rated) > TOP:
-        out.append(f"Y {_departments(len(rated) - TOP)} más con avisos.")
-    out += ["", f"Detalle: {site.rstrip('/')}/#/boletin",
+    out += [*_critical_text(doc), "", f"Detalle: {site.rstrip('/')}/#/boletin",
             "Este boletín no es una alerta oficial: los niveles son los de cada institución."]
     return "\n".join(out)
 

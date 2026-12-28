@@ -180,6 +180,16 @@ describe('listas cortadas de la ficha', () => {
     assert.doesNotMatch(String(DT.bars(filas(7), { tope: 6 })), /<details/, 'si sobra una, se muestra');
   });
 
+  it('los distritos de una casilla que no caben se cuentan, y el mapa los tiene', () => {
+    const ctx = { D: { sum: { nombres: { departamento: { '02': 'Áncash' } } } }, H: { shortName: (_, c) => `Distrito ${+c.slice(2)}` } };
+    const lista = (n) => Array.from({ length: n }, (_, i) => [`02${String(i + 1).padStart(4, '0')}`, { freq: 0.9, pob: 50 }]);
+    const texto = (n) => String(DT.crossedList(ctx, lista(n), 15));
+    assert.equal(texto(40).match(/data-area/g).length, 15);
+    assert.match(texto(40), /Son los 15 con daños más frecuentes, de 40\./);
+    assert.equal(texto(16).match(/data-area/g).length, 16);
+    assert.doesNotMatch(texto(16), /Son los/);
+  });
+
   it('la leyenda dice cuántos ríos no se dibujan', () => {
     const de = (min) => R.reaches.filter((r) => r.r >= min).length;
     assert.ok(de(3) < de(2) && de(2) < R.reaches.length);
