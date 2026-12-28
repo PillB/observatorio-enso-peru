@@ -172,6 +172,23 @@ def test_identical_figures_count_once(T, cal):
     assert all(r["ImpactoEnTotales"] == "si" and not r["Conciliacion"] for r in rows)
 
 
+def test_roads_only_the_coen_reports_do_not_make_two_emergencies(T, cal):
+    # Iray, 23 de enero de 2026: la misma evaluación en dos fichas, y las vías solo en la que trae el cuadro del COEN.
+    def pair(origin, a, b, **imp):
+        return [rec(T, cal, "040605", "2026-01-23", n, origin=origin, danger="Lluvias intensas", **imp, **km)
+                for n, km in (("251197", a), ("251216", b))]
+    iray = dict(Afectados=192, ViviendasAfectadas=87)
+    rows = pair("sinpad", {}, {"KmVias": 0.75}, **iray)
+    # Cuenta la que trae las vías, aunque no sea la primera: 0,75 km no se pierden de los totales.
+    assert CO.duplicates(rows) == 1 and [r["ImpactoEnTotales"] for r in rows] == ["no", "si"]
+    # Con vías distintas en las dos, son dos; y en DesInventar una columna que falta sí las distingue.
+    assert CO.duplicates(pair("sinpad", {"KmVias": 2}, {"KmVias": 0.75}, **iray)) == 0
+    assert CO.duplicates(pair("desinventar", {}, {"KmVias": 0.75}, **iray)) == 0
+    # Tres fichas: la que no trae vías se une a una sola, y las otras dos siguen siendo distintas.
+    three = pair("sinpad", {}, {"KmVias": 2}, **iray) + pair("sinpad", {"KmVias": 0.75}, {}, **iray)[:1]
+    assert CO.duplicates(three) == 1
+
+
 def test_same_day_overlap(T, cal):
     # Cocas, 15 de marzo de 2017: la ficha del distrito (704 + 142) y la de algunas de sus localidades (108 + 42).
     big = rec(T, cal, "090406", "2017-03-15", "00085243", origin="sinpad", danger="Lluvias intensas", Afectados=704,
@@ -191,6 +208,29 @@ def test_hectares_beyond_the_surface(T, cal):
     assert CO.inconsistent([r], T) == [r["Id"]]
     assert CO.surfaces([r], T) == 1
     assert r["AreaCifras"] == "1401" and T.surface("1401") * 100 >= 36000 and CO.inconsistent([r], T) == []
+
+
+def test_a_report_of_a_whole_province_does_not_count_in_one_district(T, cal, tmp_path):
+    # Quispicanchi, julio de 2025: el reporte da 110 ha, 60 en Quiquijana y 50 en Cusipata; la ficha es la de Quiquijana.
+    cite = ("SINPAD (INDECI), emergencia 239933; cifras de daños: COEN (INDECI), REPORTE COMPLEMENTARIO N.º 7497 (Reporte N.º 4) "
+            "INCENDIO FORESTAL EN {} – CUSCO")
+    of = lambda where, **kw: rec(T, cal, "081212", "2025-07-16", "239933", origin="sinpad", danger="Incendio forestal",  # noqa: E731
+                                 cite=cite.format(where), **{"HectareasCultivo": 110, "Fallecidos": 1, **kw})
+    r, own = of("LA PROVINCIA DE QUISPICANCHI"), of("EL DISTRITO DE QUIQUIJANA")
+    dead = of("LA PROVINCIA DE QUISPICANCHI", HectareasCultivo=None)
+    assert CO.provinces([r, own, dead], T) == 1
+    assert (r["AreaCifras"], r["Conciliacion"], own["AreaCifras"], dead["AreaCifras"]) == ("0812", "cifra-de-area", "", "")
+    assert "se suman en Quispicanchi, Cusco y no en Quiquijana, Quispicanchi, Cusco" in r["Descripción"]
+    # El motivo publicado dice esta regla y no solo la de la superficie: 110 ha sí caben en Quiquijana.
+    assert "el reporte del COEN da las cifras de toda la provincia" in CO.log([r], T, write(tmp_path, []))[0][-3]
+    at = lambda level, k="HectareasCultivo": summarize([r], range(2020, 2027), set(), level=level)["impactos"].get(k, 0)  # noqa: E731
+    assert (at(6), at(4), at(None), at(6, "Fallecidos")) == (0, 110, 110, 1)  # el fallecido es del lugar
+    assert CO.provinces([r, own], T) == 0  # una sola vez
+    whole = rec(T, cal, "0812", "2025-07-16", "c7497-2025", origin="coen", danger="Incendio forestal", HectareasCultivo=110,
+                cite=cite.format("LA PROVINCIA DE QUISPICANCHI"))
+    assert CO.provinces([whole], T) == 0 and whole["AreaCifras"] == ""  # ya es de la provincia
+    CO.restore([r], T)
+    assert (r["AreaCifras"], r["Descripción"]) == ("", own["Descripción"])
 
 
 def test_figures_of_a_larger_area_count_there_only(T, cal):
