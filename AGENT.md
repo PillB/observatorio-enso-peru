@@ -59,10 +59,13 @@ Scratch worktrees: `git worktree add <scratch>/wt-<name> <branch> --detach`. Nev
 
 **The log: R0 to R8 in `docs/ROUNDS.md`.** The five rounds above say how to work. R0 to R8 are the same work cut into
 steps short enough to log, one line each, so the next task can start from them. They are not a second process.
+A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
+and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
+same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
-| R0 Retrospect | 0 | Read `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
+| R0 Retrospect | 0 | Read `docs/rondas/`, `docs/ROUNDS.md`, `docs/TRADEOFFS.md`, section 6, the open issues and the open pull requests; list past failures this task touches, and who else is building the same thing | A regression test for each one touched |
 | R1 Plan | 0 | Goal, constraints, definition of done, and the review roles this change triggers (section 10) | An acceptance test, written first and failing |
 | R2 Research | 1 | Authoritative sources, opened; URLs in the doc that records the decision or in `docs/RESEARCH.md` | Fixtures taken from the source, with its URL |
 | R3 Alternatives | 1 | At least two routes and the reason the best expert would reject each; prototype the risky part; keep the one with no nameable rejection | A test that measures the deciding property |
@@ -72,7 +75,7 @@ steps short enough to log, one line each, so the next task can start from them. 
 | R7 Future-proof | 3 | Simulate drift: a renamed API, a changed format, a new browser, a new attacker, a new model, an official site shipping the same feature. Find the root cause of whatever it turns up | The feature falls to the safe failure state of `docs/process/REVIEW_ROLES.md` section 0, never silently |
 | R8 Report | 4 | What was done, every trade-off, what is not verified, each review role's verdict or "not reviewed by <role>" | — |
 
-Never skip a step silently: if one does not apply, write why in `docs/ROUNDS.md`. A step that reaches a conclusion about
+Never skip a step silently: if one does not apply, write why in its entry. A step that reaches a conclusion about
 behaviour ships a test; R0 with no past failure and R8 write "no test: <reason>" instead.
 
 **Decision red team.** For every decision: two alternatives, and five numbered ways it could be wrong, limited or
@@ -391,14 +394,14 @@ These gates apply to work started after they reached `main`.
 
 ## 11. Trade-off ledger
 
-Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in `docs/TRADEOFFS.md` with a number
-`T<n>`. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
+Every trade-off goes in the PR description (section 1.4) and, if it outlives the PR, in the file of its round
+(`docs/rondas/`, section 2) with a number `T<n>`; `docs/TRADEOFFS.md` holds the ones up to 28 December 2026. An absorbed trade-off is a review failure. When a merge with `main` leaves two rows with the same number,
 renumber yours: `tests/test_review_roles.py` fails on a repeated one.
 
 ## 12. Definition of done
 
 - Every command of section 3 and the gate of section 4 pass on the commit to be merged.
-- R0 to R8 are logged in `docs/ROUNDS.md`, or the entry says why a step did not apply.
+- R0 to R8 are logged in `docs/rondas/`, or the entry says why a step did not apply.
 - Every open gate has closed. A missing A is listed in the PR as "not reviewed by <role>"; a missing D or V is not a
   closed gate. After the merge, the publishing run is green and the changed value is right on the live site.
 - Trade-offs are listed. Anything unverified is listed as not verified.
