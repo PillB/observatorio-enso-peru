@@ -3,7 +3,7 @@
 El MIDAGRI sube un PDF por día hábil a una página que cambia cada mes. Se lee una sola frase del boletín, la que da el
 ingreso total y el de papa y los compara con el promedio de los cuatro últimos días iguales (lunes con lunes): los mercados
 reciben mucho más unos días que otros y comparar con la víspera engañaría. «Similar al promedio» no trae porcentaje: el
-indicador queda sin número y lo dice.
+indicador no lleva número y su nombre dice «similar». No es un dato que falte: el boletín lo dijo.
 
 Mide Lima, no el país: un camino cortado en el norte puede notarse aquí tarde o nada.
 """
@@ -15,7 +15,7 @@ from datetime import date, datetime, time
 from typing import Callable, Optional
 
 from ..documentos import pdf_text
-from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, horas, hueco, indicador
+from .ext_base import LIMA, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, horas, indicador
 
 PAGINA = "https://www.gob.pe/institucion/midagri/informes-publicaciones"
 #: Sale de lunes a viernes, uno o dos días después. El del viernes puede ser lo último hasta el martes o, con un feriado, el
@@ -97,9 +97,9 @@ def mercado(ctx: Contexto) -> Lectura:
         nombre = f"Ingreso de {que} frente a los cuatro {b['dias']} anteriores"
         out.append(indicador(f"mercado-{clave}:15", "alimentos", f"Ingreso de {que} al Gran Mercado Mayorista de Lima el {corto}",
                              "toneladas", MIDAGRI, donde, toneladas, hasta, enlace=b["url"], atrasado=tarde))
-        out.append(hueco(f"mercado-{clave}-cambio:15", "alimentos", nombre, "%", MIDAGRI, donde,
-                         "El boletín dice «similar al promedio», sin porcentaje") if pct is None else
-                   indicador(f"mercado-{clave}-cambio:15", "alimentos", nombre, "%", MIDAGRI, donde, pct, hasta, atrasado=tarde))
+        if pct is None:
+            nombre = f"Ingreso de {que}: similar al promedio de los cuatro {b['dias']} anteriores (el boletín no da el porcentaje)"
+        out.append(indicador(f"mercado-{clave}-cambio:15", "alimentos", nombre, "%", MIDAGRI, donde, pct, hasta, atrasado=tarde))
     return Lectura(out, hasta, None, tarde or "Mide lo que llega a Lima, no al país", dichos)
 
 

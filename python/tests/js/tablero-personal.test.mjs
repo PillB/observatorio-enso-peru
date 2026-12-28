@@ -429,7 +429,7 @@ test('de varias estaciones en el mismo nivel, la fila da la hora de la que se le
 test('el titular y la columna nombran primero los departamentos enteros, que detrás de «partes de» no se leerían así', () => {
   for (const [dado, dice] of [
     ['Piura (3 de 8 provincias)', 'partes de Piura'], ['Piura (3 de 8 provincias) y Tumbes', 'Tumbes y partes de Piura'],
-    ['Cajamarca (4 de 13 provincias), Áncash (2 de 20 provincias), Tumbes y 5 más', 'Tumbes, partes de Cajamarca y Áncash, y 5 más'], ['Piura (3 de 8 provincias) y 3 más', 'partes de Piura, y 3 más'],
+    ['Cajamarca (4 de 13 provincias), Áncash (2 de 20 provincias), Tumbes y 5 más', 'Tumbes, partes de Cajamarca y Áncash, y 5 más'], ['Piura (3 de 8 provincias), Ica y 5 departamentos más', 'Ica, partes de Piura, y 5 más'], ['Piura (3 de 8 provincias) y 3 más', 'partes de Piura, y 3 más'],
     ['Piura (3 de 8 provincias) y Áncash (13 de 20 provincias)', 'partes de Piura y Áncash'], ['Talara (Piura) y Lima (2 de 10 provincias)', 'Talara (Piura) y partes de Lima'], ['Tumbes y Piura', 'Tumbes y Piura'], ['Cajamarca (4 de 13 provincias), Áncash (2 de 20 provincias) y 12 más', 'partes de Cajamarca y Áncash, y 12 más'], ['Tumbes, Piura y 12 más', 'Tumbes, Piura y 12 más'],
   ]) assert.equal(corta(dado), dice);
 });
@@ -543,7 +543,7 @@ test('lo del mismo asunto que la fila va antes que lo de otro', () => {
 test('si de la fila hablan tres instituciones y solo se nombran dos, lo de la tercera dice de quién es', () => {
   const de = (institucion, codigo, rango, nombre = `D${codigo}`) => aviso(codigo, nombre, rango, { institucion });
   const { niveles, fuente } = masDatos(conFila('lluvia', 'r3', [de('A', '20', 3), de('B', '14', 3), de('C', '24', 3), de('C', '13', 2)]), AHORA);
-  assert.deepEqual([fuente, niveles.map((n) => [n.donde, n.quien])], ['A, B y 1 más', [['además, D24', 'C'], ['D13', 'C']]]);
+  assert.deepEqual([fuente, niveles.map((n) => [n.donde, n.quien])], ['A, B y 1 institución más', [['además, D24', 'C'], ['D13', 'C']]]);
 });
 
 test('de los lugares que comparten el nivel de la fila no se nombra uno que solo dice un modelo', () => {

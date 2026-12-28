@@ -14,7 +14,8 @@ import pytest
 from enso.tablero import ext_mtc, ext_protestas, ext_sunass, externo
 from enso.tablero.ext_base import FuenteCaida, ListaAtrasada, desde_iso
 from tests.test_tablero_externo import FIXTURES, contexto
-from tests.test_tablero_externo_servicios import AGUA, AHORA, LIBRO, PAGINA, _libro
+from tests.test_tablero_externo_servicios import AHORA, LIBRO, PAGINA, _libro
+from tests.test_tablero_externo_servicios import SIN_FICHAS as AGUA
 
 NOTAS = json.loads((FIXTURES / "defensoria-notas.json").read_text(encoding="utf-8"))
 

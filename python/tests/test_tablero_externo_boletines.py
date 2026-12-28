@@ -159,7 +159,7 @@ def test_menor_resta_y_similar_no_inventa_un_cero(monkeypatch):
     monkeypatch.undo()
     ids = _con_texto(monkeypatch, "toneladas de papa, cantidad mayor en 45% respecto al", "toneladas de papa, cantidad similar al")
     papa = ids["mercado-papa-cambio:15"]
-    assert (papa["valor"], papa["estado"], ids["mercado-papa:15"]["valor"]) == (None, "sin_dato", 2255) and "similar" in papa["motivo"]
+    assert (papa["valor"], papa["estado"], ids["mercado-papa:15"]["valor"]) == (None, "vigente", 2255) and "similar al promedio" in papa["nombre"]
 
 
 @pytest.mark.parametrize("antes, despues, dice", [
