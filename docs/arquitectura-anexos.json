@@ -6278,8 +6278,8 @@
    "id": "a15",
    "title_es": "Tablero: datos externos, lo que viene y dengue",
    "title_en": "Tablero: external data, what is coming and dengue",
-   "subtitle_es": "Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos primeras se envían a la API del Tablero y la tercera se guarda en una rama, de donde cada publicación del sitio la lleva a una página abierta a cualquiera. El cálculo de tormentas va aparte: lo envía una computadora personal, no GitHub Actions (A17).",
-   "subtitle_en": "How the data nobody types in reaches the Tablero: what the agencies say today, the rain, river and landslide forecasts, and the dengue lists by district. Each part has its own robot in GitHub Actions; the first two are sent to the Tablero API and the third is kept in a branch, from which every publication of the site takes it to a page open to anyone. The storm calculation goes separately: a personal computer sends it, not GitHub Actions (A17).",
+   "subtitle_es": "Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos primeras se envían a la API del Tablero y la tercera se guarda en una rama, de donde cada publicación del sitio la lleva a una página abierta a cualquiera. El cálculo de tormentas va aparte: lo envía otro programa, que no corre en GitHub Actions (A17).",
+   "subtitle_en": "How the data nobody types in reaches the Tablero: what the agencies say today, the rain, river and landslide forecasts, and the dengue lists by district. Each part has its own robot in GitHub Actions; the first two are sent to the Tablero API and the third is kept in a branch, from which every publication of the site takes it to a page open to anyone. The storm calculation goes separately: another program sends it, which does not run on GitHub Actions (A17).",
    "desc_es": "La mitad externa del Tablero: fuentes que se leen, los cuatro robots, el contrato de cada documento, las ramas data-ecmwf y data-dengue, el envío a la API, la página pública del dengue y qué pasa cuando algo falla.",
    "desc_en": "The external half of the Tablero: sources read, the four robots, each document's contract, the data-ecmwf and data-dengue branches, the delivery to the API, the public dengue page and what happens when something fails.",
    "covers": [
@@ -7612,9 +7612,9 @@
     },
     {
      "if_es": "No hay un cálculo de tormentas vigente",
-     "then_es": "La página dice que no se sabe si hay tormentas, no dibuja ninguna proyección y envía a los avisos del SENAMHI. Pasa cada vez que la Mac que calcula está apagada o dormida, o no puede enviar: un cálculo vence a los 90 minutos de su imagen.",
+     "then_es": "La página dice que no se sabe si hay tormentas, no dibuja ninguna proyección y envía a los avisos del SENAMHI. Pasa cuando ningún equipo que calcula está encendido y puede enviar: un cálculo vence a los 90 minutos de su imagen.",
      "if_en": "There is no current storm calculation",
-     "then_en": "The page says it is not known whether there are storms, draws no projection and points to SENAMHI's warnings. It happens whenever the Mac that computes it is off or asleep, or cannot send: a calculation expires 90 minutes after its image."
+     "then_en": "The page says it is not known whether there are storms, draws no projection and points to SENAMHI's warnings. It happens when no machine that computes it is on and able to send: a calculation expires 90 minutes after its image."
     }
    ]
   },
@@ -7622,10 +7622,10 @@
    "id": "a17",
    "title_es": "Tablero: tormentas, lluvia fuerte en las próximas 6 horas",
    "title_en": "Tablero: storms, heavy rain in the next 6 hours",
-   "subtitle_es": "Cómo se calcula, distrito por distrito, la probabilidad de lluvia fuerte: 5 mm por hora o más a menos de 10 km. Corre cada 15 minutos en una Mac del propietario, no en GitHub Actions, mientras está encendida, y el resultado se lee sin cuenta. Es experimental y no es un aviso oficial: esos los emite el SENAMHI.",
-   "subtitle_en": "How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes on the owner's Mac, not on GitHub Actions, while it is on, and the result can be read without an account. It is experimental and not an official warning: SENAMHI issues those.",
-   "desc_es": "La lluvia del satélite GOES-19 y dos modelos del tiempo, el cálculo en una computadora personal, el contrato y el envío con su propio token, lo que se guarda solo ahí, la página pública con los lugares propios y qué pasa cuando el cálculo se atrasa o falta.",
-   "desc_en": "Rain from the GOES-19 satellite and two weather models, the computation on a personal computer, the contract and the delivery with its own token, what is stored only there, the public page with one's own places, and what happens when the computation is late or missing.",
+   "subtitle_es": "Cómo se calcula, distrito por distrito, la probabilidad de lluvia fuerte: 5 mm por hora o más a menos de 10 km. Corre cada 15 minutos fuera de GitHub Actions: en una Mac del propietario mientras está encendida y, cuando se instale ahí, en Google Cloud, con la Mac de respaldo. El resultado se lee sin cuenta. Es experimental y no es un aviso oficial: esos los emite el SENAMHI.",
+   "subtitle_en": "How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes outside GitHub Actions: on the owner's Mac while it is on and, once installed there, on Google Cloud, with the Mac as backup. The result can be read without an account. It is experimental and not an official warning: SENAMHI issues those.",
+   "desc_es": "La lluvia del satélite GOES-19 y dos modelos del tiempo, el cálculo en una Mac o en Google Cloud, el contrato y el envío con su propio token, lo que guarda cada equipo, la página pública con los lugares propios y qué pasa cuando el cálculo se atrasa o falta.",
+   "desc_en": "Rain from the GOES-19 satellite and two weather models, the computation on a Mac or on Google Cloud, the contract and the delivery with its own token, what each machine stores, the public page with one's own places, and what happens when the computation is late or missing.",
    "covers": [
     "tablero-storms"
    ],
@@ -7646,16 +7646,16 @@
      "w": 300,
      "title_es": "Calcular",
      "title_en": "Compute",
-     "sub_es": "Una Mac del propietario · Python",
-     "sub_en": "The owner's Mac · Python"
+     "sub_es": "Google Cloud o una Mac del propietario · Python",
+     "sub_en": "Google Cloud or the owner's Mac · Python"
     },
     {
      "id": "c3",
      "w": 300,
      "title_es": "Comprobar, guardar y enviar",
      "title_en": "Check, store and send",
-     "sub_es": "La misma Mac · no hay otra copia",
-     "sub_en": "The same Mac · there is no other copy"
+     "sub_es": "En el mismo equipo que calcula",
+     "sub_en": "On the same machine that computes"
     },
     {
      "id": "c4",
@@ -7672,16 +7672,16 @@
      "col": "c1",
      "icon": "user",
      "group": "people",
-     "name_es": "Propietario de la Mac",
-     "name_en": "Owner of the Mac",
-     "what_es": "Instala el programa con una orden y pega su clave en Cloudflare. Sin lo primero no hay cálculo; sin lo segundo nada llega al Tablero. Una versión nueva también se instala a mano.",
-     "what_en": "Installs the program with one command and pastes its key in Cloudflare. Without the first there is no computation; without the second nothing reaches the Tablero. A new version is also installed by hand.",
+     "name_es": "Propietario",
+     "name_en": "Owner",
+     "what_es": "Instala el programa con una orden en cada equipo: en la Mac, y en Google Cloud desde su terminal web. Pega la misma clave en Cloudflare y en Google. Una versión nueva también se instala a mano.",
+     "what_en": "Installs the program with one command on each machine: on the Mac, and on Google Cloud from its web terminal. Pastes the same key into Cloudflare and Google. A new version is also installed by hand.",
      "tech": [
       "--instalar",
       "--clave",
-      "--estado"
+      "instala.sh"
      ],
-     "evidence": "python/tools/tormentas_equipo.py#instala, #copia_clave; docs/tormentas.md"
+     "evidence": "python/tools/tormentas_equipo.py#instala, #copia_clave; nube/tormentas/instala.sh; docs/tormentas.md"
     },
     {
      "id": "goes",
@@ -7720,29 +7720,47 @@
      "group": "sources",
      "name_es": "SENAMHI: radares de Piura, Ica y Lima",
      "name_en": "SENAMHI: Piura, Ica and Lima radars",
-     "what_es": "Una imagen de cada radar cada 5 minutos. La lista solo trae las últimas 3 horas y el servidor corta los pedidos de GitHub.",
-     "what_en": "One image from each radar every 5 minutes. The list only covers the last 3 hours and the server cuts off requests from GitHub.",
+     "what_es": "Una imagen de cada radar cada 5 minutos. La lista solo trae las últimas 3 horas; las anteriores siguen un tiempo en su servidor y se piden por su nombre. Corta los pedidos de GitHub.",
+     "what_en": "One image from each radar every 5 minutes. The list only covers the last 3 hours; earlier ones stay on its server for a while and are requested by name. It cuts off requests from GitHub.",
      "tech": [
       "PNG"
      ],
-     "evidence": "python/tools/radar_senamhi.py#RADARES, #LISTA; docs/tormentas.md"
+     "evidence": "python/tools/radar_plan.py#RADARES, #EN_LISTA; python/tools/radar_senamhi.py#LISTA; docs/tormentas.md"
+    },
+    {
+     "id": "nube",
+     "col": "c2",
+     "icon": "cloud",
+     "group": "operations",
+     "name_es": "Google Cloud: el principal, al instalarlo",
+     "name_en": "Google Cloud: the main one, once installed",
+     "what_es": "Enciende un contenedor, hace la misma vuelta que la Mac en unos 10 segundos y lo apaga. No se duerme. Al 28 de diciembre de 2026 el programa está listo y falta que el propietario lo instale: hasta entonces calcula solo la Mac.",
+     "what_en": "Starts a container, does the same round as the Mac in about 10 seconds and shuts it down. It does not sleep. As of 28 December 2026 the program is ready and the owner has yet to install it: until then only the Mac computes.",
+     "meta_es": "minutos 3, 18, 33 y 48",
+     "meta_en": "minutes 3, 18, 33 and 48",
+     "tech": [
+      "Cloud Run",
+      "Cloud Scheduler",
+      "tormentas_nube.py"
+     ],
+     "evidence": "nube/tormentas/instala.sh; nube/tormentas/Dockerfile; python/tools/tormentas_nube.py#una_vuelta; docs/tormentas.md"
     },
     {
      "id": "reloj",
      "col": "c2",
      "icon": "clock",
      "group": "operations",
-     "name_es": "El reloj: cada 15 minutos",
-     "name_en": "The clock: every 15 minutes",
-     "what_es": "Cada vuelta calcula, envía, cuenta un día ya terminado y borra lo viejo; si un paso falla, los otros siguen. Con la Mac dormida no corre, y al despertar hace la vuelta que se perdió.",
-     "what_en": "Each round computes, sends, tallies one finished day and deletes what is old; if one step fails, the others go on. While the Mac sleeps it does not run, and on waking it does the round it missed.",
+     "name_es": "La Mac: calcula, o queda de respaldo",
+     "name_en": "The Mac: computes, or stands by",
+     "what_es": "Cada vuelta calcula, envía, cuenta un día terminado, rehace las horas apagada y ordena lo guardado; si un paso falla, los otros siguen. Dormida no corre. Puesta de respaldo, envía solo si lo publicado se atrasa media hora.",
+     "what_en": "Each round computes, sends, tallies a finished day, redoes the hours it was off and tidies what is stored; if one step fails, the others go on. Asleep it does not run. As a backup, it sends only if what is published falls half an hour behind.",
      "meta_es": "minutos 0, 15, 30 y 45, y al iniciar sesión",
      "meta_en": "minutes 0, 15, 30 and 45, and at login",
      "tech": [
       "launchd",
       "tormentas_equipo.py"
      ],
-     "evidence": "python/tools/tormentas_equipo.py#CADA_S, #una_vuelta; python/enso/tormentas/vuelta.py#Vuelta.corre; python/tools/radar_senamhi.py#plist"
+     "evidence": "python/tools/tormentas_equipo.py#CADA_S, #una_vuelta, #elige_respaldo; python/enso/tormentas/vuelta.py#Vuelta.corre, #ATRASO; python/tools/equipo.py#plist"
     },
     {
      "id": "movimiento",
@@ -7797,13 +7815,14 @@
      "group": "channels",
      "name_es": "Archivo de radar: otro programa",
      "name_en": "Radar archive: another program",
-     "what_es": "Guarda esas imágenes en una computadora en el Perú: hasta 10 GB, unos 20 días. No sube nada y nada del sitio lo usa todavía. Servirá para medir si el radar mejora las primeras horas.",
-     "what_en": "Stores those images on a computer in Peru: up to 10 GB, about 20 days. It uploads nothing and nothing on the site uses it yet. It will serve to measure whether radar improves the first hours.",
+     "what_es": "Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo. No sube nada y nada del sitio lo usa todavía. Servirá para medir si el radar mejora el pronóstico.",
+     "what_en": "Keeps those images on a computer in Peru: one per half hour, and all of them when it rains. Up to 5 GB; old ones can move to an external disk. It uploads nothing and nothing on the site uses it yet. It will serve to measure whether radar improves the forecast.",
      "tech": [
       "radar_senamhi.py",
+      "radar_archivo.py",
       "launchd"
      ],
-     "evidence": "python/tools/radar_senamhi.py#TOPE_BYTES, #CADA_S, #una_vuelta; docs/servidor-peru.md"
+     "evidence": "python/tools/radar_archivo.py#TOPE_BYTES, #Archivo; python/tools/radar_plan.py#MEDIA; python/tools/radar_senamhi.py#CADA_S, #una_vuelta; docs/servidor-peru.md"
     },
     {
      "id": "contrato",
@@ -7830,28 +7849,30 @@
      "group": "pipeline",
      "name_es": "Envío con su propia clave",
      "name_en": "Delivery with its own key",
-     "what_es": "El programa inventa la clave y la guarda en el llavero de macOS: no la imprime ni la escribe en un archivo. Abre solo la entrada de las tormentas. Lo que no se pudo enviar espera a la vuelta siguiente mientras no venza.",
-     "what_en": "The program makes up the key and keeps it in the macOS keychain: it never prints it or writes it to a file. It only opens the storms entry. What could not be sent waits for the next round as long as it has not expired.",
+     "what_es": "El programa inventa la clave y la guarda en el llavero de macOS: no la imprime ni la escribe en un archivo. En Google va como secreto del proyecto. Abre solo la entrada de las tormentas. Lo que no se pudo enviar espera a la vuelta siguiente mientras no venza.",
+     "what_en": "The program makes up the key and keeps it in the macOS keychain: it neither prints it nor writes it to a file. On Google it is a secret of the project. It opens only the storms entry. What could not be sent waits for the next round while it is still valid.",
      "tech": [
       "Llavero de macOS",
+      "Secret Manager",
       "ext_envio.py"
      ],
-     "evidence": "python/tools/tormentas_equipo.py#asegura_clave, #lee_clave, #_envia; python/enso/tormentas/vuelta.py#Vuelta.envia; python/enso/tablero/ext_envio.py#envia"
+     "evidence": "python/tools/tormentas_equipo.py#asegura_clave, #lee_clave, #_envia; nube/tormentas/instala.sh; python/enso/tormentas/vuelta.py#Vuelta.envia; python/enso/tablero/ext_envio.py#envia"
     },
     {
      "id": "carpeta",
      "col": "c3",
      "icon": "archive",
      "group": "stores",
-     "name_es": "Carpeta local, sin otra copia",
-     "name_en": "Local folder, no other copy",
-     "what_es": "Pronósticos: 21 días, y uno guardado no se reemplaza. Imágenes ya leídas: 9 días. Modelos del tiempo: las tres últimas corridas de cada uno. La cuenta de los aciertos, una línea por día, para siempre.",
-     "what_en": "Forecasts: 21 days, and a stored one is never replaced. Images already read: 9 days. Weather models: the last three runs of each. The tally of hits, one line a day, forever.",
+     "name_es": "Lo guardado, en cada equipo",
+     "name_en": "What is stored, on each machine",
+     "what_es": "Todos los pronósticos por 21 días y después uno por hora, hasta 500 MB; la cuenta de los aciertos, para siempre. Cada uno con su huella: si cambia, no se cuenta. La Mac lo copia a un disco externo si se conecta; Google, en un depósito privado, con copia de los últimos siete días.",
+     "what_en": "Every forecast for 21 days and then one per hour, up to 500 MB; the tally of how often it was right, forever. Each with its fingerprint: if it changes, it is not counted. The Mac copies it to an external disk if one is connected; Google keeps it in a private bucket, with copies of the last seven days.",
      "tech": [
       "NPZ",
-      "comprobacion.jsonl"
+      "comprobacion.jsonl",
+      "tormentas.tar"
      ],
-     "evidence": "python/enso/tormentas/archivo.py#DIAS, #guardar, #poda; python/enso/tormentas/vuelta.py#IMAGENES; python/enso/tormentas/ambiente.py#CONSERVA; python/enso/tormentas/comprueba.py#NOMBRE; docs/TRADEOFFS.md"
+     "evidence": "python/enso/tormentas/archivo.py#DIAS, #TOPE_BYTES, #guardar, #poda, #muda; python/enso/tormentas/ambiente.py#CONSERVA; python/enso/tormentas/comprueba.py#NOMBRE, #respalda; python/tools/tormentas_nube.py#Deposito, #MEMORIA; docs/TRADEOFFS.md"
     },
     {
      "id": "cuenta",
@@ -7860,13 +7881,14 @@
      "group": "pipeline",
      "name_es": "Cuenta diaria de aciertos",
      "name_en": "Daily tally of hits",
-     "what_es": "Desde las 02:00 de Lima compara el día UTC que terminó con lo que después vio el mismo satélite, no con pluviómetros. Un día sin pronósticos también se anota.",
-     "what_en": "From 02:00 in Lima it compares the UTC day that ended with what the same satellite saw afterwards, not with rain gauges. A day with no forecasts is written down too.",
+     "what_es": "Desde las 02:00 de Lima compara el día UTC que terminó con lo que después vio el mismo satélite, no con pluviómetros. Un día sin pronósticos también se anota. Las horas apagada se rehacen en una cuenta aparte, que la página no usa.",
+     "what_en": "From 02:00 in Lima it compares the UTC day that ended with what the same satellite saw afterwards, not with rain gauges. A day with no forecasts is written down too. Hours it was off are redone in a separate tally, which the page does not use.",
      "tech": [
       "comprueba.py",
+      "reconstruye.py",
       "recalibra.py"
      ],
-     "evidence": "python/enso/tormentas/comprueba.py#CIERRE, #comprobar_dia, #pendientes; python/enso/tormentas/recalibra.py#puntaje; python/enso/tormentas/ciclo.py#poner_al_dia"
+     "evidence": "python/enso/tormentas/comprueba.py#CIERRE, #comprobar_dia, #pendientes; python/enso/tormentas/recalibra.py#puntaje; python/enso/tormentas/ciclo.py#poner_al_dia; python/enso/tormentas/reconstruye.py#CARPETA, #ATRAS"
     },
     {
      "id": "ingesta",
@@ -7953,6 +7975,18 @@
    "edges": [
     {
      "from": "propietario",
+     "to": "nube",
+     "kind": "human",
+     "label_es": "instala con una orden",
+     "label_en": "installs with one command",
+     "explain_es": "Crea un proyecto aparte, con aviso por correo desde el primer centavo y un tope de 10 dólares al mes. Se puede repetir: así también se actualiza.",
+     "explain_en": "It creates a separate project, with an email from the first cent and a cap of 10 dollars a month. It can be repeated: that is also how it is updated.",
+     "when_es": "falta hacerlo (28-12-2026)",
+     "when_en": "yet to be done (28-12-2026)",
+     "evidence": "nube/tormentas/instala.sh"
+    },
+    {
+     "from": "propietario",
      "to": "reloj",
      "kind": "human",
      "label_es": "instala el programa",
@@ -7962,6 +7996,16 @@
      "when_es": "una vez, y con cada versión nueva",
      "when_en": "once, and with every new version",
      "evidence": "python/tools/tormentas_equipo.py#copia_programa, #pone_bibliotecas"
+    },
+    {
+     "from": "nube",
+     "to": "movimiento",
+     "kind": "trigger",
+     "label_es": "hay una imagen nueva",
+     "label_en": "there is a new image",
+     "explain_es": "Es el mismo programa. Lo que una vuelta deja para la siguiente se baja del depósito al empezar y se sube al terminar.",
+     "explain_en": "It is the same program. What one round leaves for the next is downloaded from the bucket at the start and uploaded at the end.",
+     "evidence": "python/tools/tormentas_nube.py#una_vuelta, #empaca, #desempaca"
     },
     {
      "from": "reloj",
@@ -8140,8 +8184,8 @@
      "kind": "data",
      "label_es": "resumen de los últimos 60 días",
      "label_en": "summary of the last 60 days",
-     "explain_es": "La página dice cuántos cálculos salieron de los esperados.",
-     "explain_en": "The page says how many results came out of those expected.",
+     "explain_es": "La página dice cuántos pronósticos llegaron de los 96 esperados en un día.",
+     "explain_en": "The page says how many forecasts arrived of the 96 expected in a day.",
      "evidence": "python/enso/tormentas/ciclo.py#resumen; public/assets/js/tablero/tormentas/aciertos.js (enVivo)"
     },
     {
@@ -8159,17 +8203,17 @@
    ],
    "fails": [
     {
-     "if_es": "La Mac está apagada, dormida o sin internet",
-     "then_es": "No hay cálculo nuevo. A los 90 minutos de la última imagen la página quita la proyección, dice desde qué hora no hay datos y manda a los avisos del SENAMHI. Lo más probable es que falte de noche, que es cuando más llueve en la costa norte.",
-     "if_en": "The Mac is off, asleep or offline",
-     "then_en": "There is no new result. 90 minutes after the last image the page removes the projection, says since when there is no data and points to SENAMHI's warnings. It is most likely to be missing at night, which is when it rains most on the north coast.",
-     "evidence": "public/assets/js/tablero/tormentas/lectura.js (vigencia); docs/TRADEOFFS.md"
+     "if_es": "El equipo que calcula está apagado, dormido o sin internet",
+     "then_es": "Con Google y la Mac instalados, la Mac envía en cuanto lo publicado se atrasa media hora. Si no calcula ninguno, a los 90 minutos de la última imagen la página quita la proyección, dice desde qué hora no hay datos y manda a los avisos del SENAMHI. Mientras solo esté la Mac, lo más probable es que falte de noche, que es cuando más llueve en la costa norte.",
+     "if_en": "The machine that computes is off, asleep or offline",
+     "then_en": "With Google and the Mac installed, the Mac sends as soon as what is published falls half an hour behind. If neither computes, 90 minutes after the last image the page removes the projection, says since when there is no data and points to SENAMHI's warnings. While there is only the Mac, it is most likely to be missing at night, which is when it rains most on the north coast.",
+     "evidence": "python/enso/tormentas/vuelta.py#ATRASO; public/assets/js/tablero/tormentas/lectura.js (vigencia); docs/TRADEOFFS.md"
     },
     {
      "if_es": "Pasan más de 24 horas sin un cálculo nuevo",
-     "then_es": "El vigilante, programado cada 6 horas, abre «No se calculan las tormentas» y la cierra cuando vuelve a llegar uno. Antes no avisa: de noche es normal que duerma. Si se detuvo a propósito, el aviso se cierra con la variable TORMENTAS=no.",
+     "then_es": "El vigilante, programado cada 6 horas, abre «No se calculan las tormentas» y la cierra cuando vuelve a llegar uno. Antes no avisa: de noche es normal que la Mac duerma. Si se detuvo a propósito, el aviso se cierra con la variable TORMENTAS=no.",
      "if_en": "More than 24 hours go by without a new result",
-     "then_en": "The watchdog, scheduled every 6 hours, opens “No se calculan las tormentas” and closes it when one arrives again. It says nothing earlier: sleeping at night is normal. If it was stopped on purpose, the TORMENTAS=no variable closes the alert.",
+     "then_en": "The watchdog, scheduled every 6 hours, opens “No se calculan las tormentas” and closes it when one arrives again. It says nothing earlier: it is normal for the Mac to sleep at night. If it was stopped on purpose, the TORMENTAS=no variable closes the alert.",
      "evidence": ".github/scripts/tablero-vigila.cjs"
     },
     {
@@ -8223,17 +8267,31 @@
     },
     {
      "if_es": "Faltan imágenes para contar un día",
-     "then_es": "Se intenta cada 3 horas sin detener a los días que siguen. Al sexto día se cuenta con las que haya. Con más de 3 días de atraso se abre una incidencia.",
+     "then_es": "Se intenta cada 3 horas sin detener a los días que siguen. Después de 40 intentos se cuenta con las que haya. Con más de 3 días de atraso se abre una incidencia.",
      "if_en": "Images are missing to tally a day",
-     "then_en": "It tries every 3 hours without holding up the days after it. On the sixth day it is tallied with whatever images there are. When more than 3 days behind, an incident is opened.",
-     "evidence": "python/enso/tormentas/vuelta.py#CUENTA_CADA; python/enso/tormentas/comprueba.py#ESPERA, #PLAZO; .github/scripts/tablero-vigila.cjs"
+     "then_en": "It tries every 3 hours without holding up the days after it. After 40 tries it is tallied with whatever images there are. When more than 3 days behind, an incident is opened.",
+     "evidence": "python/enso/tormentas/intentos.py#CADA, #Intentos; python/enso/tormentas/comprueba.py#ESPERA, #PLAZO; .github/scripts/tablero-vigila.cjs"
     },
     {
-     "if_es": "Se pierde el disco de la Mac",
-     "then_es": "Se pierde la cuenta entera de los aciertos y la corrección empieza de cero. Con el disco sano tampoco hay forma de que alguien de afuera revise un pronóstico viejo.",
-     "if_en": "The Mac's disk is lost",
-     "then_en": "The whole tally is lost and the correction starts from zero. Even with a healthy disk, nobody outside can check an old forecast.",
-     "evidence": "docs/TRADEOFFS.md; docs/tormentas.md"
+     "if_es": "Se pierde lo guardado en un equipo",
+     "then_es": "En Google queda una copia de cada uno de los últimos siete días, y sigue sola con la más nueva. En la Mac, solo la del disco externo, si se conecta. Sin copia, la cuenta de los aciertos y la corrección empiezan de cero. Nadie de afuera puede revisar un pronóstico viejo.",
+     "if_en": "What a machine had stored is lost",
+     "then_en": "On Google there is a copy from each of the last seven days, and it carries on by itself with the newest. On the Mac, only the one on the external disk, if connected. Without a copy, the tally and the correction start from zero. Nobody outside can check an old forecast.",
+     "evidence": "python/tools/tormentas_nube.py#Deposito.ultima_copia; python/enso/tormentas/comprueba.py#respalda; docs/TRADEOFFS.md; docs/tormentas.md"
+    },
+    {
+     "if_es": "Google no puede leer o guardar lo suyo",
+     "then_es": "El pronóstico sale igual, sin la cuenta de los aciertos, y esa vuelta no guarda nada: nunca escribe encima de lo que no pudo leer.",
+     "if_en": "Google cannot read or store its own data",
+     "then_en": "The forecast goes out anyway, without the tally, and that round stores nothing: it never writes over what it could not read.",
+     "evidence": "python/tools/tormentas_nube.py#SinDeposito, #_recuerda"
+    },
+    {
+     "if_es": "El gasto de Google llega a 10 dólares en un mes",
+     "then_es": "Google detiene el cálculo en ese proyecto hasta el mes siguiente y avisa solo la Mac. Un mes normal no paga nada. Google no aclara si ese tope alcanza a los trabajos programados, como este: por eso avisa también por correo desde el primer centavo.",
+     "if_en": "Google's spending reaches 10 dollars in a month",
+     "then_en": "Google stops the calculation in that project until the next month and only the Mac sends. A normal month costs nothing. Google does not say whether that cap covers scheduled jobs like this one: that is why it also emails from the first cent.",
+     "evidence": "nube/tormentas/instala.sh; docs/tormentas.md; docs/TRADEOFFS.md"
     }
    ]
   }

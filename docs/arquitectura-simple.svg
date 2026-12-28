@@ -262,7 +262,7 @@
     <text class="ar-t" x="960" y="1011.8" font-size="10.5" text-anchor="middle">S</text>
   </g>
   <g class="ar-edge" id="as-e-T" data-edge="T" data-from="s-sitio" data-to="s-tablero" tabindex="0">
-    <title>T. Sitio → Tablero: ENFEN, titulares y listas de dengue. El Tablero toma del sitio el estado del ENFEN, los titulares y las listas de dengue, que salen con cada publicación. Lo demás llega por otros caminos: sus robots leen otras instituciones varias veces al día, una computadora personal calcula las tormentas y cada área carga lo suyo.</title>
+    <title>T. Sitio → Tablero: ENFEN, titulares y listas de dengue. El Tablero toma del sitio el estado del ENFEN, los titulares y las listas de dengue, que salen con cada publicación. Lo demás llega por otros caminos: sus robots leen otras instituciones varias veces al día, otro programa calcula las tormentas y cada área carga lo suyo.</title>
     <path class="ar-e ar-e-data" d="M420 1164 L330 1164 Q324 1164 324 1170 L324 1206 Q324 1212 318 1212 L300 1212" marker-end="url(#as-m-data)"/>
     <circle class="ar-badge ar-e-data" cx="372" cy="1164" r="9"/>
     <text class="ar-t" x="372" y="1167.8" font-size="10.5" text-anchor="middle">T</text>
@@ -656,5 +656,5 @@
   <text class="ar-m" x="646" y="2830.2" font-size="10.5">Sitio → Tablero</text>
   <text class="ar-s" x="646" y="2845.2" font-size="11">El Tablero toma del sitio el estado del ENFEN, los titulares y las listas de dengue, que salen con</text>
   <text class="ar-s" x="646" y="2860.2" font-size="11">cada publicación. Lo demás llega por otros caminos: sus robots leen otras instituciones varias</text>
-  <text class="ar-s" x="646" y="2875.2" font-size="11">veces al día, una computadora personal calcula las tormentas y cada área carga lo suyo.</text>
+  <text class="ar-s" x="646" y="2875.2" font-size="11">veces al día, otro programa calcula las tormentas y cada área carga lo suyo.</text>
 </svg>

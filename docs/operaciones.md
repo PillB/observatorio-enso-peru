@@ -97,7 +97,7 @@ Los demás códigos salen como avisos en la página y en la corrida; su tabla es
 
 ## Tormentas
 
-Las calcula una Mac, no GitHub. `tablero.yml` y `watchdog.yml` abren y cierran cuatro incidencias:
+Las calcula una Mac o, cuando se instale ahí, Google Cloud; no GitHub. `tablero.yml` y `watchdog.yml` abren y cierran cuatro incidencias:
 
 | Incidencia | Cuándo se abre |
 |---|---|
@@ -107,7 +107,8 @@ Las calcula una Mac, no GitHub. `tablero.yml` y `watchdog.yml` abren y cierran c
 | «Las tormentas aciertan menos que lo habitual» | En los días comprobados, decir lo habitual a esa hora acertó más, y todo el intervalo del 90 % lo confirma |
 
 Ninguna se abre antes del primer cálculo. Qué hacer con cada una: [tormentas](tormentas.md#el-reloj). La variable `TORMENTAS`
-con `no` las cierra, pero no detiene el cálculo: eso se hace en la Mac, con `tormentas_equipo.py --quitar`.
+con `no` las cierra, pero no detiene el cálculo: eso se hace en la Mac, con `tormentas_equipo.py --quitar`,
+y en Google, desde Cloud Shell, con `nube/tormentas/instala.sh --quitar`.
 
 ## Registro de incidencias
 

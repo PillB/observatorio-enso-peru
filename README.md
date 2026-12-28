@@ -53,7 +53,7 @@ Con `urllib` es `urllib.request.Request(url, headers=ua)`.
 | `python/enso/feeds/` | Lectores de cada formato (NOAA/CPC, IGP, ENFEN) |
 | `python/enso/historico/` | Catálogo de la Memoria de desastres |
 | `python/enso/tablero/` | Lo que alimenta el Tablero: indicadores externos, prospectiva y dengue por distrito |
-| `python/enso/tormentas/` | El cálculo de lluvia fuerte de las próximas 6 horas. Corre en una Mac, no en GitHub ([tormentas](docs/tormentas.md)) |
+| `python/enso/tormentas/` | El cálculo de lluvia fuerte de las próximas 6 horas. Corre en una Mac y puede correr en Google Cloud (`nube/tormentas/`), no en GitHub ([tormentas](docs/tormentas.md)) |
 | `python/tests/` | Pruebas unitarias, backtesting de formatos y recorridos de navegador |
 | `python/tests/fixtures/` | Respuestas reales capturadas de las fuentes, actuales e históricas |
 | `python/tools/` | Captura de fuentes, verificación del sitio en vivo, sincronización de incidencias |

@@ -937,7 +937,7 @@
   <g class="ar-warn" transform="translate(972 3281.6) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="3296.6" font-size="11.5">There is no current storm calculation</text>
   <text class="ar-s" x="1002" y="3311.6" font-size="11">The page says it is not known whether there are storms, draws no</text>
-  <text class="ar-s" x="1002" y="3326.6" font-size="11">projection and points to SENAMHI&#x27;s warnings. It happens whenever the Mac</text>
-  <text class="ar-s" x="1002" y="3341.6" font-size="11">that computes it is off or asleep, or cannot send: a calculation expires 90</text>
-  <text class="ar-s" x="1002" y="3356.6" font-size="11">minutes after its image.</text>
+  <text class="ar-s" x="1002" y="3326.6" font-size="11">projection and points to SENAMHI&#x27;s warnings. It happens when no machine</text>
+  <text class="ar-s" x="1002" y="3341.6" font-size="11">that computes it is on and able to send: a calculation expires 90 minutes</text>
+  <text class="ar-s" x="1002" y="3356.6" font-size="11">after its image.</text>
 </svg>

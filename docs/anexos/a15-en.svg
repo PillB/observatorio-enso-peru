@@ -117,7 +117,7 @@
   <text class="ar-big" x="20" y="38" font-size="20">Annex A15 · Tablero: external data, what is coming and dengue</text>
   <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">How the data nobody types in reaches the Tablero: what the agencies say today, the rain, river and landslide forecasts, and the dengue lists by district. Each part has its own robot in GitHub Actions; the first two are sent to the</text>
-  <text class="ar-s" x="20" y="77" font-size="12">Tablero API and the third is kept in a branch, from which every publication of the site takes it to a page open to anyone. The storm calculation goes separately: a personal computer sends it, not GitHub Actions (A17).</text>
+  <text class="ar-s" x="20" y="77" font-size="12">Tablero API and the third is kept in a branch, from which every publication of the site takes it to a page open to anyone. The storm calculation goes separately: another program sends it, which does not run on GitHub Actions (A17).</text>
   <text class="ar-m" x="20" y="96" font-size="11">Details these boxes of the full diagram: Tablero sources, Tablero robot: today, What is coming: rain, rivers, landslides and dengue, data-ecmwf and data-dengue branches.</text>
   <text class="ar-t" x="20" y="121" font-size="11.5">Lines:</text>
   <path class="ar-e ar-e-data" d="M70.7 117 L104.7 117" marker-end="url(#a15-m-data)"/>

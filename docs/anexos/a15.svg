@@ -117,7 +117,7 @@
   <text class="ar-big" x="20" y="38" font-size="20">Anexo A15 · Tablero: datos externos, lo que viene y dengue</text>
   <a class="ar-annex" href="../arquitectura.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Volver al diagrama completo</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">Cómo llegan al Tablero los datos que no carga nadie a mano: lo que dicen hoy las instituciones, los pronósticos de lluvia, ríos y deslizamientos, y las listas de dengue por distrito. Cada parte tiene su robot en GitHub Actions; las dos</text>
-  <text class="ar-s" x="20" y="77" font-size="12">primeras se envían a la API del Tablero y la tercera se guarda en una rama, de donde cada publicación del sitio la lleva a una página abierta a cualquiera. El cálculo de tormentas va aparte: lo envía una computadora personal, no</text>
+  <text class="ar-s" x="20" y="77" font-size="12">primeras se envían a la API del Tablero y la tercera se guarda en una rama, de donde cada publicación del sitio la lleva a una página abierta a cualquiera. El cálculo de tormentas va aparte: lo envía otro programa, que no corre en</text>
   <text class="ar-s" x="20" y="94" font-size="12">GitHub Actions (A17).</text>
   <text class="ar-m" x="20" y="113" font-size="11">Detalla estas cajas del diagrama completo: Fuentes del Tablero, Robot del Tablero: lo de hoy, Lo que viene: lluvia, ríos, deslizamientos y dengue, Ramas data-ecmwf y data-dengue.</text>
   <text class="ar-t" x="20" y="138" font-size="11.5">Líneas:</text>

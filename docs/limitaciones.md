@@ -39,10 +39,12 @@ El Tablero sí muestra pronósticos. Ninguno es un aviso oficial.
 - **Tormentas** (próximas 6 horas, sin cuenta): es experimental y de este
   proyecto. De cada 10 marcas con 3 horas, 6 o 7 en todo el Perú no ven lluvia
   fuerte en ese punto; en la costa, 8 en el examen. Pronostica lluvia, no
-  inundación ni huaico. Se calcula en una sola computadora: apagada, dormida o
-  sin instalar, no hay cálculo y la página lo dice. Los pronósticos anteriores
-  y la cuenta de aciertos día por día están solo ahí, sin otra copia; el sitio
-  guarda el último cálculo, con el resumen de aciertos
+  inundación ni huaico. Al 28 de diciembre de 2026 se calcula en una sola
+  computadora: apagada o dormida, no hay cálculo y la página lo dice. El mismo
+  programa puede correr en Google Cloud, que no se duerme, cuando el
+  propietario lo instale. Los pronósticos anteriores y la cuenta de aciertos día
+  por día están solo en el equipo que calcula; el sitio guarda el último
+  cálculo, con el resumen de aciertos
   ([tormentas](tormentas.md#qué-se-guarda-y-cómo-se-corrige)).
 - **Dengue por distrito** (próximas 4 semanas, sin cuenta): también es de este
   proyecto. Dice dónde mirar primero; estar fuera de sus listas no es estar

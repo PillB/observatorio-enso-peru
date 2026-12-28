@@ -921,7 +921,7 @@
   <g class="ar-warn" transform="translate(972 3252.6) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
   <text class="ar-t" x="1002" y="3267.6" font-size="11.5">No hay un cálculo de tormentas vigente</text>
   <text class="ar-s" x="1002" y="3282.6" font-size="11">La página dice que no se sabe si hay tormentas, no dibuja ninguna</text>
-  <text class="ar-s" x="1002" y="3297.6" font-size="11">proyección y envía a los avisos del SENAMHI. Pasa cada vez que la Mac</text>
-  <text class="ar-s" x="1002" y="3312.6" font-size="11">que calcula está apagada o dormida, o no puede enviar: un cálculo vence a</text>
-  <text class="ar-s" x="1002" y="3327.6" font-size="11">los 90 minutos de su imagen.</text>
+  <text class="ar-s" x="1002" y="3297.6" font-size="11">proyección y envía a los avisos del SENAMHI. Pasa cuando ningún equipo</text>
+  <text class="ar-s" x="1002" y="3312.6" font-size="11">que calcula está encendido y puede enviar: un cálculo vence a los 90</text>
+  <text class="ar-s" x="1002" y="3327.6" font-size="11">minutos de su imagen.</text>
 </svg>
