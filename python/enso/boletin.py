@@ -59,7 +59,7 @@ FEN_HAZARDS = {
     "lluvias": "lluvias intensas", "huaico": "huaicos y activación de quebradas", "inundacion": "inundaciones",
     "oleaje": "oleaje anómalo", "sequia": "caudal de ríos", "emergencia": "lluvias en curso",
 }
-FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\brío\b|crecida", re.I)
+FEN_TITLE_RE = re.compile(r"precipitaci|lluvi|quebrad|huai?co|inunda|desborde|oleaje|caudal|\brío\b|crecida|hidrol[óo]gic", re.I)
 LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 1: ("amarillo", "Amarillo", "#f5d046"),
           0: ("sin-nivel", "Sin nivel", "#8fa0b4"), -1: ("verde", "Sin avisos", "#1f7a4c")}
 TOP = 10
@@ -155,18 +155,25 @@ def _closed(aviso: dict) -> Optional[str]:
     return next((name for mark, name in CLOSED.items() if aviso.get(mark)), None)
 
 
+def _phase_of_forecast(it: dict, now: datetime, lasts: timedelta) -> str:
+    if closed := _closed(it.get("aviso") or {}):
+        return closed
+    v = it.get("valid") or {}
+    a, b = _dt(v.get("from")), end_moment(v.get("until"))
+    if a and b:
+        return "proxima" if now < a else "vigente" if now <= b else "vencida"
+    t = _dt(it.get("date"))
+    return "vigente" if t and now - t <= lasts else "vencida"
+
+
 def phase(it: dict, now: datetime) -> str:
     """La misma regla que ``phaseOf`` del mapa de alertas (alertmap.js) y ``severity.phase``."""
+    if it.get("ended"):
+        return "terminado"
     t = _dt(it.get("date"))
     kind, lasts = it.get("kind"), timedelta(hours=it.get("currentHours") or 24)
     if kind == "pronostico":
-        if closed := _closed(it.get("aviso") or {}):
-            return closed
-        v = it.get("valid") or {}
-        a, b = _dt(v.get("from")), end_moment(v.get("until"))
-        if a and b:
-            return "proxima" if now < a else "vigente" if now <= b else "vencida"
-        return "vigente" if t and now - t <= lasts else "vencida"
+        return _phase_of_forecast(it, now, lasts)
     if kind in ("en-curso", "deteccion"):
         return "en-curso" if t and now - t <= lasts else "reciente"
     if kind == "reporte":
@@ -348,7 +355,7 @@ def hazard_words(hz: list[str], title: str = "") -> list[str]:
         t = title.lower()
         words = ["lluvias intensas" if re.search(r"precipitaci|lluvi", t) else
                  "huaicos y activación de quebradas" if re.search(r"quebrad|huai?co", t) else
-                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\brío\b|caudal|crecida", t)
+                 "oleaje anómalo" if "oleaje" in t else "caudal de ríos" if re.search(r"\brío\b|caudal|crecida|hidrol[óo]gic", t)
                  else "inundaciones"]
     return list(dict.fromkeys(words))
 

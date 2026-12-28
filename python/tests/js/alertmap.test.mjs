@@ -25,7 +25,9 @@ it('un aviso sin fechas legibles rige las horas que dice la publicación, o un d
 
 // safeUrl resuelve contra la página; en node no hay documento.
 globalThis.document ??= { baseURI: 'https://observatorio.example/' };
-const { copiesNote, itemBadges, levelsNote, prepare, hasNivel, aggregate, matches, nivelKey } = await import('../../../public/assets/js/alertmap.js');
+const { copiesNote, depState, itemBadges, levelsNote, phaseText, prepare, hasNivel, aggregate, matches, nivelKey, tipHtml } = await import('../../../public/assets/js/alertmap.js');
+
+const SIN_FILTRO = { dep: '', fase: '', nivel: '', edad: '' };
 
 it('la etiqueta de un aviso cancelado dice «Cancelado», no «Vencido» ni una hora en que no venció', () => {
   const it = { ...AVISO, title: 'x', severity: null, aviso: { num: 425, cancelled: true } };
@@ -43,6 +45,24 @@ it('la etiqueta de un aviso cancelado dice «Cancelado», no «Vencido» ni una 
 const RATED = { ...AVISO, title: 'Aviso del SENAMHI N° 429', severity: { scale: 'senamhi-colores', rank: 3, label: 'Rojo', scaleLabel: 'SENAMHI',
   basisUrl: 'https://www.senamhi.gob.pe/?p=aviso-meteorologico-detalle&a=2026&b=29296&c=00&d=SENA',
   basisArchive: 'archive/sources/senamhi-avisos/0123456789ab.txt' } };
+
+it('un aviso que terminó antes de su plazo dice «terminado», no cuenta como vigente ni como reporte de daños', () => {
+  // Sintético: el del río Chira que otro reemplazó, un reporte de daños del COEN y uno en curso, en Piura (20).
+  const geo = { places: [{ code: '20', level: 'departamento', name: 'Piura' }] };
+  const rio = { ...RATED, kind: 'en-curso', valid: null, date: '2026-10-21T15:00:00Z', currentHours: 24, geo };
+  const items = [{ ...rio, id: 'a' }, { ...rio, id: 'b', title: 'Aviso hidrológico N° 1978', ended: true, currentHours: 0.01 },
+    { ...rio, id: 'c', title: 'Huaico en Piura', kind: 'reporte', severity: null }];
+  // Uno de tsunami del PTWC es un pronóstico: también termina con el mensaje siguiente.
+  assert.equal(phaseOf({ ...AVISO, valid: null, date: '2026-10-21T20:00:00Z', ended: true }, NOW), 'terminado');
+  const { alerts } = prepare({ groups: [{ id: 'alertas', items }] }, NOW);
+  assert.deepEqual(Object.fromEntries(alerts.map((a) => [a.id, a.phase])), { a: 'en-curso', b: 'terminado', c: 'ocurrido' });
+  const b = alerts.find((a) => a.id === 'b');
+  assert.match(phaseText(b), /^terminado · del .*21 oct/);
+  assert.deepEqual([matches(b, { ...SIN_FILTRO, fase: 'pasado' }), matches(b, { ...SIN_FILTRO, fase: 'ahora' })], [true, false]);
+  assert.equal(depState([b], '20').rank, -1); // no pinta el departamento de rojo
+  const tip = String(tipHtml('Piura', alerts, { code: '20' }));
+  assert.match(tip, /<b>1<\/b> vigentes.*<b>2<\/b> reportes y pasados/);
+});
 
 it('el filtro de nivel mira el del departamento, hoy o en los próximos días', () => {
   // Sintético: hoy rojo en Piura (20) y amarillo en Lima (15); mañana rojo en Tumbes (24), amarillo hoy.
@@ -465,7 +485,7 @@ it('un aviso sin nivel vigente hoy con uno rojo próximo: gris con rayas rojas; 
 // por zonas, rojo (nivel 4) solo en parte del norte y amarillo u naranja en otros 11 departamentos. Las zonas rojas del
 // 20 de diciembre (hora de Lima), leídas a mano en el archivo: 06 Cajamarca, 14 Lambayeque, 20 Piura, 24 Tumbes.
 const { sinMapaHoy } = await import('../../../public/assets/js/lib/zones.js');
-const { depShapes, peakDeps, highestText, scopeNote, tipHtml, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
+const { depShapes, peakDeps, highestText, scopeNote, timeline, filterItems } = await import('../../../public/assets/js/alertmap.js');
 const fs = await import('node:fs');
 const A522 = JSON.parse(fs.readFileSync(new URL('../fixtures/alertas-mapa/aviso-senamhi-522-2026-zonas.json', import.meta.url)));
 

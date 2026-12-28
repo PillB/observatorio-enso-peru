@@ -29,6 +29,12 @@ def _no_live_console(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _sin_esperas(monkeypatch):
+    """Volver a pedir una capa vacía (``news._ask_again``) espera unos segundos; en las pruebas, nada."""
+    monkeypatch.setattr("enso.rios.VACIA_PAUSA_S", 0)
+
+
 @pytest.fixture
 def no_public_peru(monkeypatch):
     """Sin la excepción de las entidades públicas del Perú (``reach.PUBLIC_PERU_SUFFIXES``): para las pruebas de

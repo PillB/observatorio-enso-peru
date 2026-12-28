@@ -19,9 +19,10 @@ const AHORA = new Set(['vigente', 'en-curso']);
 export const HORAS_VIEJA = 12;
 /** Lo que llega por una copia del recolector del Perú, que corre una vez al día: el límite de ``observatory.py``
  * (``RELAY_STALE_HOURS``). El sitio acepta copias de hasta 7 días y la fuente sigue figurando como leída. Los avisos de
- * estas dos fuentes valen 24 horas: en una copia más vieja que eso no puede haber ninguno vigente. */
+ * quebradas y de lluvias valen 24 horas, y la lista de avisos de ríos también (``rios.LECTURA_HORAS``): en una copia más
+ * vieja que eso no puede haber ninguno vigente. */
 const HORAS_COPIA = 36;
-const HORAS_COPIA_DE = { 'senamhi-quebradas': 24, 'senamhi-lluvias': 24 };
+const HORAS_COPIA_DE = { 'senamhi-quebradas': 24, 'senamhi-lluvias': 24, 'senamhi-hidrologicos': 24 };
 /** Cuánto importa el último boletín de la DHN sobre un sismo, contado desde el sismo: si todavía evalúa, un día; si dio
  * una alerta o una alarma, dos (la de Kamchatka, en julio de 2025, duró más de uno). */
 const HORAS_EVALUA = 24;
@@ -35,7 +36,7 @@ const SIN_AVISOS = new Set(['firms-focos', 'usgs-sismos']);
 export const TSUNAMI = 'Tsunami';
 const MOTIVOS = [
   [TSUNAMI, [], /tsunami/i], ['Sismo', ['sismo'], /sismo/i], ['Volcán', ['volcan'], /volc[aá]n/i], ['Huaicos', ['huaico'], /quebrada|hua[iy]co/i],
-  ['Ríos e inundaciones', ['inundacion'], /\br[ií]o\b|caudal|desborde/i], ['Lluvias', ['lluvias'], /lluvia|precipitaci/i], ['Oleaje', ['oleaje'], /oleaje/i],
+  ['Ríos e inundaciones', ['inundacion'], /\br[ií]o\b|caudal|desborde|hidrol[oó]gic/i], ['Lluvias', ['lluvias'], /lluvia|precipitaci/i], ['Oleaje', ['oleaje'], /oleaje/i],
   ['Viento', ['viento'], /viento/i], ['Incendios forestales', ['incendio'], /incendio/i], ['Calor', ['calor'], /calor/i], ['Frío', ['frio'], /fr[ií]o|friaje|helada/i],
   ['Falta de agua', ['sequia'], /sequ[ií]a/i],
 ];
@@ -196,6 +197,9 @@ function dudasDeLectura(n, now) {
     viejas.length ? `lo último de ${cuantos(viejas.length, 'una fuente', 'fuentes')}${cuales(viejas)} es ${del(copia, now)}` : '',
   ];
 }
+
+/** Lo mismo para una página que solo tiene la publicación (Mi zona): por qué puede faltarle un aviso. */
+export const faltaPorLectura = (feed, now) => dudasDeLectura({ fuentes: fuentesDe(feed, now), generatedAt: feed.generatedAt }, now).filter(Boolean);
 
 /** Por qué el sitio no puede decir que no hay otro rojo: por la lectura, o por un aviso cuyo nivel no se conoce. */
 export function dudas(n, now) {
