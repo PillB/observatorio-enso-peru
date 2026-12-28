@@ -17,6 +17,7 @@ También manda por Gmail el boletín de eventos El Niño que publica el sitio
 | `nodes/` | Cuerpo de cada nodo Code |
 | `build.mjs` | Arma `dist/*.json` (los flujos a importar) desde `lib/`, `nodes/` y el registro |
 | `dist/` | Flujos listos para importar. **No editar**: se regeneran con `node n8n/build.mjs` |
+| `cortes-luz/` | Propuesta en revisión: cortes de luz de Osinergmin. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](cortes-luz/README.md)) |
 | `test/` | Pruebas (`node --test n8n/test/*.test.mjs`), API de GitHub falsa y prueba de punta a punta con n8n real (`test/e2e.sh`) |
 | `tools/probe.mjs` | El mismo sondeo, sin n8n, desde cualquier máquina con Node |
 
