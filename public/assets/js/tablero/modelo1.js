@@ -310,19 +310,20 @@ const rojoCallado = (ahora) => (f) => f.antes?.rango === 3
 
 /** Las fuentes de los rojos propios. Las oficiales se reconocen por ``daNivel``. */
 const DAN_ROJO = new Set(['mtc-vias', 'mtc-tramos', 'sunass-cortes', 'sunass-detalle']);
-/** ¿Falló la lectura de una fuente que puede dar rojo a este tema? No se sabe entonces si hay uno. Un hueco suelto de una fuente
- * que sí respondió, como una estación muda, no cuenta: los hay siempre. */
-const sinRespuesta = (externo) => {
-  const caidas = new Set(externo.fuentes.filter((f) => f.estado === 'error').map((f) => f.id));
+const calla = (ahora) => (f) => f.estado === 'error' || f.estado === 'atrasado' || (f.datosHasta && horasDesde(f.datosHasta, ahora) > f.maxAtrasoHoras);
+/** ¿Falló o está vencida una fuente que puede dar rojo a este tema? No se sabe entonces si hay uno. Se mira la fuente: un hueco
+ * suelto de una que sí está al día, como una estación muda, no cuenta, porque los hay siempre. */
+const sinRespuesta = (externo, ahora) => {
+  const caidas = new Set(externo.fuentes.filter(calla(ahora)).map((f) => f.id));
   return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
 };
 
 /** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. */
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
   if (callados.length) return { rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados)}: su hora va en cada fila.` };
-  if (caidos.length) return { rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió una fuente que puede darlos.` };
+  if (caidos.length) return { rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos)}: no respondió o está atrasada una fuente que puede darlos.` };
   return { rotulo: 'Sin avisos ni eventos en rojo', texto: 'Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.' };
 }
 

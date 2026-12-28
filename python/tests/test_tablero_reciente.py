@@ -180,5 +180,25 @@ def test_cero_protestas_es_cero_y_ninguna_nota_es_una_falla():
 def test_si_la_defensoria_deja_de_publicar_se_dice():
     lectura, ctx = _protestas(NOTAS, "2026-12-29T15:00:00Z")
     assert lectura.indicadores[0]["estado"] == "atrasado"
-    with pytest.raises(FuenteCaida):
-        ext_protestas.una_por_una(ctx)
+    assert externo.lee_fuente(ext_protestas.UNA, ext_protestas.una_por_una, ctx)[0]["estado"] == "atrasado"
+
+
+def _mtc_del_martes():
+    ctx = contexto("2026-12-29T23:00:00Z")
+    ext_mtc.vias(ctx)
+    return ctx, ext_mtc.TRAMOS, ext_mtc.uno_por_uno
+
+
+def _agua_tres_dias_despues():
+    ctx = _ctx(AGUA, "2026-12-29T23:00:00Z")
+    ext_sunass.cortes_de_agua(ctx)
+    return ctx, ext_sunass.DETALLE, ext_sunass.uno_por_uno
+
+
+@pytest.mark.parametrize("prepara", [_mtc_del_martes, _agua_tres_dias_despues])
+def test_un_reporte_viejo_pero_leido_no_se_anota_como_caida(prepara):
+    """La lista de hechos queda atrasada, sin hechos y sin aviso de falla: la fuente sí respondió."""
+    ctx, fuente, lector = prepara()
+    ficha, filas, eventos = externo.lee_fuente(fuente, lector, ctx)
+    assert (ficha["estado"], filas, eventos) == ("atrasado", [], [])
+    assert ficha["leidoEn"] and ficha["datosHasta"] and "no se pudo leer" not in ficha["detalle"]

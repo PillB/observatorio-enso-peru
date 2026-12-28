@@ -17,7 +17,7 @@ from typing import Callable, Optional
 from ..cenepred_escenario import sheets
 from ..feeds import FormatChanged
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ambito, codigo_dep, departamentos,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, codigo_dep, departamentos,
                        de_esta_corrida, horas, indicador)
 
 PAGINA = "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos"
@@ -150,8 +150,7 @@ def vias(ctx: Contexto) -> Lectura:
         out.append(indicador(f"vias:{codigo}", "transporte", "Vías nacionales interrumpidas", "tramos afectados", MTC,
                              dict(PERU) if codigo == "PE" else ambito(codigo), cerradas, hasta,
                              denominador=cerradas + a_medias, enlace=r["url"] if codigo == "PE" else None, atrasado=tarde))
-    if not tarde:
-        ctx.capas["mtc"] = r, hasta
+    ctx.capas["mtc"] = ListaAtrasada(hasta, tarde) if tarde else (r, hasta)
     detalle = f"Reporte de la mañana del {dia.day:02d}/{dia.month:02d}. Solo la red vial nacional"
     return Lectura(out, hasta, None, tarde or detalle)
 

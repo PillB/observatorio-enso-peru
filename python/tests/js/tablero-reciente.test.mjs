@@ -62,6 +62,17 @@ test('si falló una fuente que puede dar rojo, la cinta no dice que no hay rojos
   assert.match(dice('inei', 'alimentos', 'error').rotulo, /^Sin avisos/, 'esa fuente no da rojos');
 });
 
+test('con los datos vencidos de una fuente que puede dar rojo, la cinta no dice que no hay rojos', () => {
+  const dice = (horas, mas = {}) => {
+    const d = docs({ ...imprevistos('PE', PE, 0, 4), fuente: 'sunass-cortes', datosHasta: new Date(AHORA - horas * 3600e3).toISOString() });
+    d.externo.fuentes.push({ ...fuente('sunass-cortes'), estado: 'ok', maxAtrasoHoras: 24, datosHasta: d.externo.indicadores[0].datosHasta, ...mas });
+    return sinRojos(afuera(d, AHORA), d.externo, AHORA).rotulo;
+  };
+  assert.match(dice(23), /^Sin avisos/);
+  assert.match(dice(25), /^No se sabe/);
+  assert.match(dice(23, { estado: 'atrasado' }), /^No se sabe/);
+});
+
 test('en «Lo que viene», un aviso oficial de quebradas va antes que los cortes imprevistos', () => {
   const aviso = (rango) => i('aviso-quebradas:24', 'quebradas', dep('24', 'Tumbes'), null, '2026-12-25T05:00:00Z', { fuente: 'a', nombre: 'Quebradas', nivel: { rango, texto: '', escala: '', original: rango } });
   const dice = (rango) => senales(docs(imprevistos('PE', PE, 8, 10), aviso(rango)), AHORA).find((s) => s.titulo === 'Ambientales').texto;
@@ -75,10 +86,10 @@ test('si solo queda información antigua, la fila lo dice y no la muestra como d
   assert.match(f.texto, /en su detalle/); // «Lo que viene» solo muestra algunos
 });
 
-test('salud tiene 14 días y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
+test('salud tiene 21 días, como su boletín, y los demás 7; el ENFEN rige hasta su próximo comunicado', () => {
   const hace = (dias) => new Date(AHORA - dias * 86400e3).toISOString();
   const antiguo = (dimension, dias) => fila(docs(i('x:PE', dimension, PE, 5, hace(dias))), dimension).antiguos.length === 1;
-  assert.deepEqual([antiguo('salud', 13.9), antiguo('salud', 14.1)], [false, true]);
+  assert.deepEqual([17, 20.9, 21.1].map((dias) => antiguo('salud', dias)), [false, false, true]);
   assert.deepEqual([antiguo('alimentos', 6.9), antiguo('alimentos', 7.1)], [false, true]);
   assert.equal(antiguo('enfen', 19), false);
 });

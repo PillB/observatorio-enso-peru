@@ -92,7 +92,7 @@ Los datos son de EMMSA; el boletín, del MIDAGRI.
 
 Un corte de agua, una vía cortada o una protesta van uno por uno en una fuente aparte (`HORAS_HECHO`): su hora es la de inicio, y
 un corte del día 8 que sigue abierto no está atrasado. Solo se listan los que la corrida acaba de leer: si el registro no
-responde, no se muestra ninguno. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
+responde, no se muestra ninguno; si respondió con datos viejos, la lista queda «atrasada», sin hechos y sin contarse como falla. El registro de la SUNASS da departamento, empresa y oficina zonal, **no provincia**.
 Los cortes del último mes (al 25 de diciembre de 2026) fueron imprevistos en 7 de cada 10 casos: 969 de 1 374.
 
 El reporte mensual de conflictos sale con uno o dos meses de atraso, así que un conflicto nuevo no se ve en él. Las notas diarias

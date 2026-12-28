@@ -10,9 +10,9 @@ export const esCorte = (i) => esEvento(i) && i.familia !== 'protesta';
 /** Los que se pintan de rojo por acuerdo del equipo. No es un nivel oficial, y por eso no entra en «No cuadra». */
 export const esRojoPropio = (i) => i.familia === 'corte-imprevisto' || i.familia === 'tramo';
 
-/** Días en que un dato todavía es nuevo. Las cifras de salud salen por semana cerrada, varios días después: con siete no
- * quedaría ninguna. El estado del ENFEN rige hasta su próximo comunicado y lo anotado a mano trae su propio término. */
-const DIAS = { salud: 14 }, DIAS_COMUN = 7;
+/** Días en que un dato todavía es nuevo. El boletín de salud sale 10 a 12 días después de cerrar su semana, así que lo
+ * normal es verlo con hasta 19: tiene el mismo plazo que su fuente (``ext_boletines.MAX_HORAS``). El estado del ENFEN rige hasta su próximo comunicado y lo anotado a mano trae su propio término. */
+const DIAS = { salud: 21 }, DIAS_COMUN = 7;
 const conPlazoPropio = (i) => i.clase === 'manual' || i.dimension === 'enfen' || esEvento(i) || i.rango !== null;
 
 export const esAntiguo = (i, ahora) => i.estado === 'vigente' && !conPlazoPropio(i)

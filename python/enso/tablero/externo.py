@@ -24,7 +24,7 @@ from typing import Callable, Optional
 
 from . import (ext_boletines, ext_cdc, ext_corte, ext_defensoria, ext_manual, ext_midagri, ext_mtc, ext_protestas, ext_salud,
                ext_senamhi, ext_sitio, ext_sunass)
-from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, desde_iso, hueco, iso, no_futura, pedir_de,
+from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, desde_iso, hueco, iso, no_futura, pedir_de,
                        pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -89,6 +89,8 @@ def lee_fuente(fuente: Fuente, lector: Callable, ctx: Contexto) -> tuple[dict, l
     """(ficha, indicadores, eventos) de una fuente. Una fuente que falla no toca a las demás."""
     try:
         lectura = _sin_futuro(lector(ctx), ctx.ahora)
+    except ListaAtrasada as exc:
+        return _ficha(fuente, "atrasado", ctx.ahora, Lectura([], exc.hasta), str(exc)), [], []
     except FuenteCaida as exc:
         motivo, tecnico, codigo = str(exc), exc.tecnico, "tablero-fuente-caida"
     except Exception as exc:  # noqa: BLE001 — un error del lector también es un hueco: nunca un valor a medias
