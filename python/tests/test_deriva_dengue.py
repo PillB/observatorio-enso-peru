@@ -94,12 +94,12 @@ def test_una_provincia_falta_en_todas_las_tablas_que_la_suman():
 
 
 def test_lo_que_se_ve_a_medias_hecho_a_mano():
-    """Un tercio de cada casilla, y el doble de todas menos una. Falla si la casilla impar no queda, o si es una de las que se tapan, que lo vería la comprobación de los múltiplos, si se
+    """Un tercio de los casos de cada semana, y el doble de todas menos una. Falla si la casilla impar no queda, o si es una de las que se tapan, que lo vería la comprobación de los múltiplos, si se
     cambia otro departamento o si el total del país se queda como estaba: el cambio se notaría por no cuadrar."""
     casos = {"150101": [7, 7, 7, 7], "200101": [10, 0, 6, 9], "200601": [4, 2, 1, 5]}
     m = den_sala.Lectura(date(2026, 12, 24), 2026, casos, [21, 9, 14, 21], [])
     tercio, casi = (d._solo_en(m, "20", d.A_MEDIAS[n]) for n in ("a-un-tercio", "doble-salvo-uno"))
-    assert (tercio.casos, tercio.pais) == ({"150101": [7] * 4, "200101": [3, 0, 2, 3], "200601": [1, 0, 0, 1]}, [11, 7, 9, 11])
+    assert (tercio.casos, tercio.pais) == ({"150101": [7] * 4, "200101": [3, 0, 2, 3], "200601": [2, 1, 0, 2]}, [12, 8, 9, 12])
     assert casi.casos == {"150101": [7] * 4, "200101": [21, 0, 12, 18], "200601": [8, 4, 2, 10]} and casi.pais == [36, 11, 21, 35]
     assert d.A_MEDIAS["doble-salvo-uno"]({"200101": [0, 1, 4], "200601": [2, 3, 1]}) == {"200101": [0, 2, 9], "200601": [4, 6, 2]}
     todos = {"200101": [10, 3, 6, 9], "200601": [4, 3, 3, 5]}
@@ -108,7 +108,7 @@ def test_lo_que_se_ve_a_medias_hecho_a_mano():
 
 def test_en_diciembre_casi_todos_los_departamentos_a_medias_se_notan():
     """Son las cifras de ``docs/tablero/dengue.md``. Falla si se ve menos de lo que dice, o más y nadie lo corrige."""
-    assert d.a_medias("diciembre") == {"a-un-quinto": {"callan": "3 de 23", "mueven": 2}, "a-un-tercio": {"callan": "5 de 23", "mueven": 3},
+    assert d.a_medias("diciembre") == {"a-un-quinto": {"callan": "5 de 23", "mueven": 3}, "a-un-tercio": {"callan": "5 de 23", "mueven": 3},
                                        "doble-salvo-uno": {"callan": "6 de 23", "mueven": 7}}
 
 
@@ -121,7 +121,7 @@ def test_la_cuenta_de_avisos_sobre_la_historia_hecha_a_mano():
     r = d.umbrales(SEMANAS, {"200101": [20] * 11 + [110, 0], "150101": [100 - s for s in range(11)] + [10, 60]})
     assert r.pop("loVe").keys() == d.FACTORES.keys() and r.pop("conFeriados")["0.5"] == "0 de 0"
     assert r.pop("sinEseAnio")[0].endswith(" de 12") and r.pop("dobles").keys() == {"departamentos", "provincias"}
-    assert r.pop("cruzaElAnio")["provincias"] == {"siguen": ["0 de 0"] * 4, "dejan": ["0 de 0"] * 4}
+    assert r.pop("cruzaElAnio")["provincias"]["entero"] == ["0 de 0"] * 4
     assert r.pop("callaEnFeriados")["0.5"] == "0 de 0" and r.pop("noEmpiezan") == {"departamentos": "0 de 0", "provincias": "0 de 0"}
     assert r == {"semanas": 2, "den-pais-salta": 1, "den-silencio": 1, "den-salto": 2, "semana-rara": 0, "pais-doble": 0,
                  "elPaisCambio": [2.0, 1.83, 1.85], "menosCasos": 60, "menosDistritos": 1}
@@ -161,15 +161,27 @@ def test_cuantos_no_empezarian_el_anio_hecho_a_mano():
     assert d.no_empiezan(semanas, casos) == {"departamentos": "0 de 3", "provincias": "1 de 5"}
 
 
-def test_cuantos_lugares_que_faltaban_se_verian_mal_al_cambiar_el_anio_hecho_a_mano():
-    """Piura terminaba 2025 con 100 casos por semana y en enero trae 40 en las dos primeras y 450 después: con dos parece que falta todavía, y con ocho su
-    quinta parte, 556, ya pasa de la mitad de 800; con cuatro no llega, por 4 casos, y con una cuarta parte sí llegaría. Lima trae siempre 100; Tacna no se mira, con 39 en doce semanas. Falla si se cuentan los casos de
-    otras semanas, si se mira a los que no se habrían notado o si el límite de doce semanas los da por vueltos."""
+def test_cuantos_lugares_que_faltaban_se_seguirian_diciendo_hecho_a_mano():
+    """Piura traía 100 por semana y en enero trae 90, 90 y 850, mientras el resto del país casi se duplica: con una y con dos semanas parece que falta, y con
+    tres ya no. Su quinta parte no llega a la mitad de lo que tocaba en cuatro semanas, 376 de 378, y con cinco sí. Loreto pasa en la tercera, y en la cuarta
+    otra vez no: ya se olvidó. Lima e Ica traen todo desde la primera. A Tumbes, que tuvo 40 casos y ninguno en las cuatro últimas, no se le espera nada;
+    Tacna, con 39, no se mira. Con la mitad de los casos en todo el país no le falta a nadie más."""
     semanas = [(2025, s) for s in range(41, 53)] + [(2026, s) for s in range(1, 9)]
-    casos = {"200101": [500] * 8 + [100] * 4 + [40, 40] + [450] * 6, "150101": [100] * 20, "230101": [0] * 11 + [39] + [500] * 8}
-    esperado = {"siguen": ["1 de 2", "1 de 2", "0 de 2", "0 de 2"], "dejan": ["0 de 2", "0 de 2", "0 de 2", "1 de 2"]}
+    casos = {"110101": [100] * 12 + [180] * 8, "150101": [1000] * 12 + [2000] * 8, "160101": [100] * 12 + [90, 90, 180] + [0] * 5,
+             "200101": [500] * 8 + [100] * 4 + [90, 90] + [850] * 6, "230101": [39] + [0] * 19, "240101": [40] + [0] * 19}
+    esperado = {"entero": ["2 de 5", "2 de 5", "0 de 5", "0 de 5"], "a un quinto": ["4 de 5", "4 de 5", "4 de 5", "3 de 5"],
+                "entero, y llega 0.8": ["2 de 5"], "entero, y llega 0.7": ["2 de 5"], "entero, y llega 0.5": ["2 de 5"]}
     assert d.cruza_el_anio(semanas, casos) == {"departamentos": esperado, "provincias": esperado}
-    assert d.cruza_el_anio(semanas[1:], {c: v[1:] for c, v in casos.items()})["departamentos"]["siguen"] == ["0 de 0"] * 4
+    for corta in (slice(1, None), slice(None, -1)):  # sin doce semanas antes, u ocho después, ese año no se mira
+        assert d.cruza_el_anio(semanas[corta], {c: v[corta] for c, v in casos.items()})["departamentos"]["entero"] == ["0 de 0"] * 4
+
+
+def test_un_quinto_de_los_casos_es_un_quinto():
+    """Diez distritos con un caso, y uno con 90. Falla si se divide cada casilla: de los diez no quedaría ninguno, y no se sabría cuánto se perdió."""
+    casos = {**{f"20010{n}": [1, 0] for n in range(10)}, "200201": [90, 4]}
+    quinto = d._parte(casos, 1, 5)
+    assert [sum(v) for v in zip(*quinto.values())] == [20, 1] and sum(v[0] for v in list(quinto.values())[:10]) == 2
+    assert d._parte(casos, 1, 1) == casos
 
 
 def test_cuantas_veces_avisaria_el_pais_con_un_limite_que_no_lo_vio_hecho_a_mano(monkeypatch):
