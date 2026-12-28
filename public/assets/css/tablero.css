@@ -199,7 +199,7 @@
 .tb-lluvia th, .tb-tabla th { background: none; }
 .tb-lluvia th { font-weight: 600; padding: 0.1rem 0.2rem; font-size: 0.88rem; }
 .tb-lluvia tr > :first-child { width: 11%; text-align: left; }
-.tb-lluvia tr > :last-child { width: 25%; }
+.tb-lluvia tr > :last-child { width: 27%; }
 .tb-lluvia thead tr:first-child th { color: var(--fg-2); font-weight: 500; border-bottom: 2px solid var(--fg-3); }
 .tb-prob, .tb-semana { vertical-align: middle; }
 .tb-prob { text-align: center; border-radius: 5px; padding: 0.12rem 0; line-height: 1.12; }

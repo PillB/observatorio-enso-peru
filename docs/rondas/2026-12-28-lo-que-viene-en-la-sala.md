@@ -7,7 +7,8 @@
 | R3 | Quitar una zona o las vías: esconde un dato. Achicar la letra: no se lee de lejos. Elegida: dar más ancho a la tabla de zonas, que se estiraba a cuatro líneas mientras al panel de medidas le sobraba espacio. La nota del orden dice «por lo que viene», el nombre de su columna | |
 | R4 | ¿Y si las medidas ya no caben? En la sala su título se corta a dos líneas, como antes, y entran las dos | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
 | R5 | `tablero.css` y la nota de `pantalla2.js` | `test_lo_que_viene_entra_en_la_sala_con_los_textos_mas_largos`, `test_lo_que_viene_cabe_con_los_textos_mas_largos` |
-| R6 | Volver al ancho anterior en la sala hace fallar una prueba. Fuera de la sala el reparto es el del PR 332, que ya entra con estos textos | Las mismas |
+| R6 | Volver al ancho anterior en la sala hace fallar una prueba. Volver la columna de la semana de 27 % a 25 % hace fallar la de fuera de la sala con letra ancha | Las mismas |
+| R8 | La CI halló 20 px de más fuera de la sala, a 1366 × 768: con su letra, «entre 43 y 55 % cada día» se partía en dos líneas en cada fila. Aquí entraba porque la letra es otra. La columna de la semana pasa a 27 % y la prueba corre con las dos letras | `test_lo_que_viene_cabe_con_los_textos_mas_largos` |
 
 ## «Quebradas» contaba distritos como si fueran departamentos
 

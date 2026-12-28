@@ -831,8 +831,10 @@ def test_sin_sesion_la_cinta_no_se_ve_ni_queda_en_la_pagina(abre):
 
 
 @pytest.mark.browser
-def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre):
-    page, _ = abre(_textos_reales(), "#/viene")
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
+    """Con la letra propia de cada máquina entraba aquí y no en CI: la prueba lleva las dos."""
+    page, _ = abre(_textos_reales(), "#/viene", nav=request.getfixturevalue(letra))
     assert "km de vía" in page.locator(".tb-zonas").inner_text()
     assert page.evaluate(DESBORDES) == []
 
