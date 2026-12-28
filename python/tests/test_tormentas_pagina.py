@@ -269,7 +269,7 @@ def test_borrar_todos_se_puede_deshacer(abre):
     page.locator(".to-mios li", has_text="Local inventado").wait_for()
     page.locator("[data-borra]").click()
     assert page.locator(".to-mios li").count() == 0
-    assert page.evaluate("Object.keys(localStorage).filter((k) => k.startsWith('tormentas'))") == []
+    assert "Local inventado" not in page.evaluate("JSON.stringify(localStorage)")
     page.locator("[data-deshaz]").click()
     assert page.locator(".to-mios li").count() == 1
     assert "Local inventado" in page.evaluate("JSON.stringify(localStorage)")
@@ -474,7 +474,101 @@ def test_un_csv_dice_que_filas_no_uso(abre):
     page.set_input_files("#to-csv", files=[{"name": "x.csv", "mimeType": "text/csv", "buffer": csv.encode()}])
     page.locator(".to-mensaje", has_text="Filas sin usar").wait_for()
     assert page.locator(".to-mios li").count() == 1
-    assert page.locator(".to-mensaje").inner_text().rstrip(".").endswith("3, 4, 5")
+    assert page.locator(".to-mensaje").inner_text() == "Agregado a sus lugares. 3 filas sin usar (falta el nombre o el punto no cae en el Perú): 3, 4 y 5."
+
+
+@pytest.mark.browser
+def test_un_csv_que_no_cabe_dice_cuantos_no_se_vigilan_y_cuantas_filas_no_sirvieron(abre):
+    """Una empresa sube sus 800 agencias y caben 500: el mensaje decía «Agregados 500 lugares» y nombraba 10 de las 50 filas malas."""
+    page, _ = abre()
+    csv = "nombre,latitud,longitud\n" + "".join(f"Agencia {i},-5.19,-80.63\n" for i in range(1, 801)) + "Sin punto,,\n" * 50
+    page.set_input_files("#to-csv", files=[{"name": "x.csv", "mimeType": "text/csv", "buffer": csv.encode()}])
+    pw.expect(page.locator(".to-mensaje")).to_have_text(
+        "Entraron 500 de 800. Su lista llegó a 500 lugares, el máximo: 300 no se vigilan, desde «Agencia 501». "
+        "50 filas sin usar (falta el nombre o el punto no cae en el Perú): 802, 803, 804, 805, 806, 807, 808, 809, 810, 811 y 40 más.")
+    assert page.locator(".to-mios li").count() == 500
+
+
+def _agrega_punto(page, nombre: str) -> None:
+    page.fill("#to-c-nombre", nombre)
+    page.fill("#to-c-punto", "-5.19, -80.63")
+    page.locator(".to-coordenadas button").click()
+    page.locator(".to-mios li", has_text=nombre).wait_for()
+
+
+def _guardado(page) -> dict:
+    return json.loads(page.evaluate("localStorage.getItem('tormentas-lugares/1')"))
+
+
+@pytest.mark.browser
+def test_el_departamento_elegido_queda_en_la_direccion(abre):
+    """Al recargar o al enviar el enlace se ve el mismo mapa; al volver a todo el Perú, también."""
+    page, _ = abre()
+    for codigo, direccion in (("20", "#/publico/tormentas/20"), ("", "#/publico/tormentas")):
+        page.select_option("#to-dep", codigo)
+        assert page.evaluate("location.hash") == direccion
+        page.reload()
+        page.locator("[data-clase]").wait_for()
+        assert page.locator("#to-dep").input_value() == codigo
+
+
+@pytest.mark.browser
+def test_borrar_los_lugares_no_borra_el_umbral_ni_los_minutos(abre):
+    page, _ = abre()
+    page.select_option("#to-umbral", "40")
+    page.select_option("#to-minutos", "60")
+    _agrega_punto(page, "Local inventado")
+    page.locator("[data-borra]").click()
+    page.reload()
+    page.locator("[data-clase]").wait_for()
+    assert page.locator(".to-mios li").count() == 0
+    assert [page.locator(x).input_value() for x in ("#to-umbral", "#to-minutos")] == ["40", "60"]
+
+
+@pytest.mark.browser
+def test_dos_pestanias_abiertas_no_se_borran_los_lugares(abre):
+    """Cada una guardaba la lista entera como la leyó al abrir: la última en guardar borraba lo que agregó la otra."""
+    a, api = abre()
+    b = a.context.new_page()
+    b.clock.install(time=AHORA)
+    b.route("**/api/tablero/**", api.atiende)
+    b.goto(a.url)
+    b.locator("[data-clase]").wait_for()
+    _agrega_punto(a, "Bodega de la primera")
+    b.locator(".to-mios li", has_text="Bodega de la primera").wait_for()
+    b.select_option("#to-umbral", "40")
+    pw.expect(a.locator("#to-umbral")).to_have_value("40")
+    _agrega_punto(b, "Bodega de la segunda")
+    pw.expect(a.locator(".to-mios li")).to_have_count(2)
+    a.locator(".to-mios li", has_text="segunda").locator("[data-quita]").click()
+    pw.expect(b.locator(".to-mios li")).to_have_count(1)
+    a.locator("[data-deshaz]").click()
+    pw.expect(b.locator(".to-mios li")).to_have_count(2)
+
+
+@pytest.mark.browser
+def test_un_cambio_que_no_se_llego_a_ver_no_se_pisa(abre):
+    """El navegador no avisa a una pestaña dormida: el cambio se hace sobre lo guardado, no sobre lo que ella recuerda. Escribir desde
+    la misma página tampoco avisa, y por eso sirve de ensayo."""
+    page, _ = abre()
+    _agrega_punto(page, "Bodega uno")
+    page.evaluate("""() => { const k = 'tormentas-lugares/1', d = JSON.parse(localStorage.getItem(k));
+      d.lugares.push({ nombre: 'Bodega ajena', lat: -5, lon: -80 }); d.minutos = 60; localStorage.setItem(k, JSON.stringify(d)); }""")
+    _agrega_punto(page, "Bodega dos")
+    assert [x["nombre"] for x in _guardado(page)["lugares"]] == ["Bodega uno", "Bodega ajena", "Bodega dos"]
+    assert _guardado(page)["minutos"] == 60 and page.locator("#to-minutos").input_value() == "60"
+
+
+@pytest.mark.browser
+def test_lo_que_no_se_pudo_guardar_no_se_pierde_en_el_cambio_siguiente(abre):
+    """Con el almacenamiento lleno, releer lo guardado traería la lista de antes."""
+    page, _ = abre()
+    _agrega_punto(page, "Bodega uno")
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
+    _agrega_punto(page, "Bodega dos")
+    _agrega_punto(page, "Bodega tres")
+    assert page.locator(".to-mios li").count() == 3
+    assert "no deja guardar" in page.locator(".to-mensaje").inner_text()
 
 
 @pytest.mark.browser

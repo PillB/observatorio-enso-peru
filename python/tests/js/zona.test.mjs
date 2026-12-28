@@ -382,7 +382,10 @@ it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y preg
   assert.deepEqual(matchPlace(L, 'Piura · Piura, Piura'), { code: '200101' }); // la etiqueta exacta manda
   assert.deepEqual(matchPlace(L, 'ancash'), { code: '02' });
   assert.deepEqual(matchPlace(L, 'castilla').choices.map(([, c]) => c), ['0404', '200104']);
-  assert.equal(matchPlace(L, 'santa rosa').choices.length, 8); // hay más de ocho distritos con ese nombre
+  // Los diez distritos «Santa Rosa» del INEI, de Amazonas a San Martín: con un tope de ocho, quien vive en el de Pallasca
+  // (021510) no se encontraba entre las opciones.
+  assert.deepEqual(matchPlace(L, 'santa rosa').choices.map(([, c]) => c).sort(),
+    ['010610', '021510', '030710', '050507', '060812', '140114', '150139', '210504', '210808', '220304']);
   assert.ok(matchPlace(L, 'santa rosa').choices.every(([l]) => l.startsWith('Santa Rosa · ')));
   assert.deepEqual(matchPlace(L, 'catacaos'), { code: '200105' });
   assert.deepEqual(matchPlace(L, 'cataca'), { code: '200105' }); // un solo nombre empieza así
@@ -390,6 +393,14 @@ it('el buscador toma un nombre escrito a mano, sin tildes ni mayúsculas, y preg
   assert.deepEqual(matchPlace(L, 'zzzz'), {});
   assert.match(String(pickMessage('castilla', matchPlace(L, 'castilla').choices)), /href="#\/zona\?area=200104">Castilla · Piura, Piura<\/a>/);
   assert.match(String(pickMessage('zzzz', [])), /No encontramos «zzzz»/);
+  // Lo que no se ofrece se cuenta. «San Juan» se llaman 4 lugares; «San Juan de Lurigancho» y otros empiezan igual.
+  const dice = (t) => { const m = matchPlace(L, t); return String(pickMessage(t, m.choices, m.faltan)).replace(/<[^>]+>/g, ''); };
+  const llano = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const empiezan = (t) => [...L.keys()].filter((l) => llano(l).startsWith(t)).length;
+  assert.equal(matchPlace(L, 'san juan').choices.length, 4);
+  assert.match(dice('san juan'), new RegExp(`Hay ${empiezan('san juan') - 4} más que empiezan así: escriba más del nombre`));
+  assert.match(dice('san '), new RegExp(`Hay ${empiezan('san') - 8} más que empiezan así`));
+  assert.doesNotMatch(dice('castilla'), /más que/);
   assert.equal(String(pickMessage('  ', [])), '');
 });
 
@@ -468,6 +479,20 @@ it('Mi zona nombra los peligros con tildes', async () => {
   assert.match(out, />Inundación fluvial</);
   assert.match(out, />Desborde de río</);
   assert.doesNotMatch(out, /Inundacion|de rio/);
+});
+
+// En Piura «Huayco/Alud» (86 registros) es el noveno peligro: la tabla mostraba ocho y callaba los otros doce.
+it('la tabla de meses nombra todos los peligros, también los que no caben a la vista', async () => {
+  const { seasonTable } = await import('../../../public/assets/js/zona.js');
+  const fila = (t, n) => ({ t, n, m: [n, ...new Array(11).fill(0)] });
+  const filas = [...Array.from({ length: 8 }, (_, i) => fila(`Peligro ${i + 1}`, 900 - i)), fila('Huayco/Alud', 86), ...Array.from({ length: 11 }, (_, i) => fila(`Raro ${i + 1}`, 20 - i))];
+  const out = String(seasonTable(filas));
+  assert.equal(out.match(/<tr><th scope="row">/g).length, 20);
+  const aLaVista = out.replace(/<tbody id="zn-season-resto".*?<\/tbody>/s, '').replace(/<[^>]+>/g, ' ');
+  assert.match(aLaVista, /Otros 12 peligros con menos registros: Huayco o alud,/);
+  assert.match(aLaVista, /Ver sus meses/);
+  // Con nueve no sobra más que uno: van todos y no hay nada que abrir.
+  assert.doesNotMatch(String(seasonTable(filas.slice(0, 9))), /Otros|zn-season-resto|Ver sus/);
 });
 
 // Las tarjetas de Mi zona decían «72 %» y «×6,5»: se leían como pronósticos (informe UX del 21-12-2026).

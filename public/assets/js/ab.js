@@ -70,12 +70,44 @@ const hasBackend = () => globalThis.ENSO_BACKEND === true || (location.protocol 
 
 /** La persona pidió no participar (selector de versiones), o su navegador pide no rastrear. */
 export const OPT_OUT_KEY = 'enso-medicion-no';
-export function optedOut() {
-  return Boolean(navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1' || storage(OPT_OUT_KEY) === '1');
+let unsaved = false; // un «no» de esta visita que no se pudo guardar
+
+/** La persona marcó «No participar en la medición», ahora o en otra visita. Un «no» sin guardar se reintenta cada vez. */
+export function choseOut() {
+  if (unsaved) unsaved = !storage(OPT_OUT_KEY, '1');
+  return unsaved || storage(OPT_OUT_KEY) === '1';
+}
+
+/** El «no» vale desde ya, aunque no se pueda guardar. */
+export function setOptOut(no) {
+  unsaved = !storage(OPT_OUT_KEY, no ? '1' : null) && no;
+}
+
+const PROBE_KEY = 'enso-prueba-de-guardado'; // más larga que OPT_OUT_KEY: si esta cabe, el «no» también
+/** ¿Este navegador puede recordar un «no»? Se prueba cada vez: el espacio puede acabarse con la página abierta. */
+function remembers() {
+  const ok = storage(PROBE_KEY, '1');
+  storage(PROBE_KEY, null);
+  return ok;
+}
+
+const asksNotToTrack = () => Boolean(navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1');
+
+/**
+ * Por qué no se mide, o '' si se mide:
+ *   navegador    pide no rastrear
+ *   persona      marcó la casilla, y quedó guardado
+ *   sin-memoria  no puede guardar la elección: quien diga que no tendría que repetirlo en cada visita, así que ahí no se
+ *                mide a nadie. Además, sin memoria cada visita contaría como la primera de otra persona.
+ */
+export function whyNotMeasured() {
+  if (asksNotToTrack()) return 'navegador';
+  if (choseOut()) return unsaved ? 'sin-memoria' : 'persona';
+  return remembers() ? '' : 'sin-memoria';
 }
 
 function allowed() {
-  return !optedOut() && hasBackend();
+  return !whyNotMeasured() && hasBackend();
 }
 export { hasBackend, allowed as canSend };
 

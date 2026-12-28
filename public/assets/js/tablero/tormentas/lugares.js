@@ -1,7 +1,7 @@
 // Los lugares que una persona vigila en el mapa de tormentas. Se guardan solo en su navegador: este módulo no conoce
 // ninguna dirección a la que mandarlos. Buscar tampoco pregunta a nadie: baja la lista del departamento y filtra aquí.
 
-const CLAVE = 'tormentas-lugares/1';
+export const CLAVE = 'tormentas-lugares/1';
 export const MAXIMO = 500;
 /** Cada uno tiene su fila en la tabla de aciertos (``UMBRALES`` en tools/tormentas_ajuste.py): no se ofrece uno sin decir cuánto acierta. */
 export const UMBRALES = [10, 15, 20, 30, 40, 50];
@@ -24,13 +24,36 @@ export function coordenadas(texto) {
   return partes_.length === 2 ? { lat: partes_[0], lon: partes_[1] } : { lat: NaN, lon: NaN };
 }
 
-const id = (l) => `${l.nombre}|${l.lat}|${l.lon}`;
+export const id = (l) => `${l.nombre}|${l.lat}|${l.lon}`;
 
-/** Agrega sin repetir. Devuelve la lista nueva y cuántos entraron. */
+/** Agrega sin repetir. Devuelve la lista nueva, cuántos entraron, cuántos ya estaban y los que no cupieron. */
 export function agrega(lista, nuevos) {
-  const hay = new Map(lista.map((l) => [id(l), l]));
-  for (const l of nuevos) if (hay.size < MAXIMO && !hay.has(id(l))) hay.set(id(l), l);
-  return { lugares: [...hay.values()], entraron: hay.size - lista.length };
+  const hay = new Map(lista.map((l) => [id(l), l])), sobran = new Map();
+  let entraron = 0;
+  for (const l of nuevos) {
+    if (hay.has(id(l)) || sobran.has(id(l))) continue;
+    if (hay.size >= MAXIMO) { sobran.set(id(l), l); continue; }
+    hay.set(id(l), l);
+    entraron += 1;
+  }
+  return { lugares: [...hay.values()], entraron, repetidos: nuevos.length - entraron - sobran.size, sobran: [...sobran.values()] };
+}
+
+export function quita(lista, fuera) {
+  const van = new Set(fuera.map(id));
+  return lista.filter((l) => !van.has(id(l)));
+}
+
+/** Qué pasó con cada lugar que se quiso agregar: el que no entró no se vigila, y su dueño tiene que saberlo. */
+export function resumen({ entraron, repetidos, sobran }) {
+  const total = entraron + repetidos + sobran.length;
+  if (total === entraron) return ['No se agregó ningún lugar.', 'Agregado a sus lugares.'][total] ?? `Agregados ${total} lugares a sus lugares.`;
+  if (total === 1) return repetidos ? 'No se agregó: ya estaba en su lista.' : `No se agregó: su lista llegó a ${MAXIMO} lugares, el máximo. Quite alguno para agregar otro.`;
+  return [
+    `Entraron ${entraron} de ${total}.`,
+    repetidos && (repetidos === 1 ? '1 ya estaba en su lista.' : `${repetidos} ya estaban en su lista.`),
+    sobran.length && `Su lista llegó a ${MAXIMO} lugares, el máximo: ${sobran.length === 1 ? 'no se vigila' : `${sobran.length} no se vigilan, desde`} «${sobran[0].nombre}».`,
+  ].filter(Boolean).join(' ');
 }
 
 const elegido = (v, lista, sino) => (lista.includes(v) ? v : sino);
@@ -58,10 +81,6 @@ export function guarda(estado, caja = almacen()) {
   } catch {
     return false;
   }
-}
-
-export function borraTodo(caja = almacen()) {
-  try { caja.removeItem(CLAVE); } catch { /* sin almacenamiento no hay nada que borrar */ }
 }
 
 // --- Archivo CSV --------------------------------------------------------------------------------------------------

@@ -260,11 +260,13 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     assert.deepEqual(beacons(), [`${s.own}:rview,view`]);
   });
 
-  it('sin almacenamiento cada carga sortea de nuevo: esas visitas no entran en la decisión', async () => {
-    globalThis.localStorage = { getItem: () => null, setItem: () => { throw new Error('bloqueado'); }, removeItem: () => {} };
+  it('una versión que no quedó guardada no entra en la decisión, aunque después se pueda guardar', async () => {
+    const sano = globalThis.localStorage;
     for (let i = 0; i < 2; i++) {
+      globalThis.localStorage = { ...sano, setItem: () => { throw new Error('lleno'); } };
       const { ab } = await fresh();
       const s = ab('memoria');
+      globalThis.localStorage = sano; // otra pestaña liberó espacio antes de salir
       s.mark('view');
       s.mark('select');
       s.flush();
@@ -272,5 +274,68 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     await settle();
     assert.equal(count('view'), 2);
     assert.equal(count('rview') + count('ruse'), 0, beacons().join(' '));
+  });
+});
+
+// La casilla «No participar en la medición». El error (28-12-2026): el almacenamiento fallaba en silencio, la casilla se veía
+// marcada y los dos envíos (la versión de cada mapa y el uso de las pestañas) seguían saliendo.
+describe('quien no quiere que lo midan', () => {
+  const lanza = () => { throw new Error('no se puede'); };
+  /** Usa el sitio, sale de la página y devuelve a qué direcciones se mandó algo. */
+  async function visita(antes = () => {}) {
+    const { ab, setOptOut, choseOut, whyNotMeasured } = await fresh();
+    const { _usage } = await import('../../../public/assets/js/sitio.js');
+    antes(setOptOut);
+    const a = [];
+    navigator.sendBeacon = (u) => { a.push(u); return true; };
+    const s = ab('memoria');
+    s.mark('view');
+    s.flush();
+    _usage.v = { resumen: 1 };
+    _usage.flush();
+    return { a, choseOut: choseOut(), why: whyNotMeasured() };
+  }
+
+  it('con un navegador que guarda y nadie que se niegue, se mandan los dos', async () => {
+    env();
+    assert.deepEqual((await visita()).a, ['api/ab/e', 'api/uso/e']);
+    assert.deepEqual([...store.keys()].filter((k) => k.startsWith('enso-prueba')), [], 'la prueba de guardado no deja rastro');
+  });
+
+  it('el «no» se guarda y vale en la visita siguiente; desmarcarla vuelve a medir', async () => {
+    env();
+    assert.deepEqual(await visita((pon) => pon(true)), { a: [], choseOut: true, why: 'persona' });
+    assert.deepEqual(await visita(), { a: [], choseOut: true, why: 'persona' });
+    assert.equal((await visita((pon) => pon(false))).a.length, 2);
+  });
+
+  for (const [caso, roto] of [
+    ['bloqueado del todo', { getItem: lanza, setItem: lanza, removeItem: lanza }],
+    ['lleno: se lee y no se escribe', { getItem: () => null, setItem: lanza, removeItem: () => {} }],
+    ['que acepta y no guarda', { getItem: () => null, setItem: () => {}, removeItem: () => {} }],
+  ]) {
+    it(`almacenamiento ${caso}: nada sale, ni con la casilla marcada ni en la visita siguiente`, async () => {
+      env();
+      globalThis.localStorage = roto;
+      assert.deepEqual(await visita((pon) => pon(true)), { a: [], choseOut: true, why: 'sin-memoria' });
+      assert.deepEqual(await visita(), { a: [], choseOut: false, why: 'sin-memoria' });
+    });
+  }
+
+  it('un «no» que no cupo se guarda apenas hay espacio, sin volver a marcarlo', async () => {
+    env();
+    const sano = globalThis.localStorage;
+    globalThis.localStorage = { ...sano, setItem: lanza };
+    const r = await visita((pon) => { pon(true); globalThis.localStorage = sano; });
+    assert.deepEqual(r, { a: [], choseOut: true, why: 'persona' });
+    assert.equal(store.get('enso-medicion-no'), '1');
+  });
+
+  it('desmarcarla en otra pestaña vale: la que la marcó no la vuelve a poner', async () => {
+    env();
+    const { setOptOut, choseOut } = await fresh();
+    setOptOut(true);
+    store.delete('enso-medicion-no');
+    assert.equal(choseOut(), false);
   });
 });

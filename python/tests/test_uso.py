@@ -252,6 +252,39 @@ def test_usage_is_measured_anonymously_and_shown_in_the_console(console, browser
         ctx.close()
 
 
+@pytest.mark.browser
+@pytest.mark.parametrize("caso, roto", [
+    ("bloqueado", "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } });"),
+    ("lleno", "Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); };"),
+])
+def test_a_refusal_that_cannot_be_saved_still_stops_the_measurement_and_says_so(site, browser, caso, roto):
+    """La casilla se veía marcada y el uso se seguía mandando, en esa visita y en las siguientes (28-12-2026)."""
+    from playwright.sync_api import expect
+
+    base, _ = site
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    ctx.add_init_script("globalThis.ENSO_BACKEND = true; Object.defineProperty(Navigator.prototype, 'sendBeacon', {value: undefined});" + roto)
+    pg, sent = ctx.new_page(), []
+    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    sale = "window.dispatchEvent(new Event('pagehide'))"
+    try:
+        go(pg, base)
+        pg.locator("#ver-btn").click()
+        casilla = pg.get_by_label(re.compile("No participar en la medición"))
+        casilla.check()
+        expect(casilla).to_be_checked()
+        expect(pg.get_by_role("status").filter(has_text="no deja guardar su elección")).to_be_visible()
+        go(pg, base, "datos")
+        pg.evaluate(sale)
+        pg.reload()  # la visita siguiente, en la que nadie vuelve a marcarla
+        go(pg, base, "metodologia")
+        pg.evaluate(sale)
+        pg.wait_for_timeout(300)
+        assert sent == []
+    finally:
+        ctx.close()
+
+
 # --- «Cómo leer esto» ---------------------------------------------------------------------------------------------
 
 def test_every_reading_guide_hangs_from_a_title_that_exists():

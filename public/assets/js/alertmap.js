@@ -716,7 +716,7 @@ function national(alerts, f) {
   if (!list.length) return '';
   const inst = [...new Set(list.map((a) => a.inst))].join(', ');
   return html`<details class="amap-nat"><summary><strong>${list.length}</strong> ${list.length === 1 ? 'aviso vigente o próximo' : 'avisos vigentes o próximos'} sin departamento en su fuente <span class="muted">(${inst}): no aparecen en el mapa</span></summary>
-    <ul>${list.slice(0, 8).map((a) => html`<li>${levelChip(a, { small: true })} <a href="${safeUrl(a.url)}" rel="noopener" target="_blank" data-detail>${shortTitle(a.title)}</a> <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
+    <ul>${list.map((a) => html`<li>${levelChip(a, { small: true })} <a href="${safeUrl(a.url)}" rel="noopener" target="_blank" data-detail>${shortTitle(a.title)}</a> <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
 }
 
 /** Titulares en mayúsculas (boletines del COEN) en tipo oración, y recortados. */

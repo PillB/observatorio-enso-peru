@@ -308,6 +308,43 @@ def test_csv_cells_never_start_a_formula():
             assert not any(re.match(r"^[=+\-@\t\r]", c) for c in row if not re.match(r"^-?\d", c)), row
 
 
+def _en(codes, **kw):
+    ub = json.loads((ROOT / "python" / "enso" / "data" / "ubigeo.json").read_text(encoding="utf-8"))
+    name = {p["ubigeo"]: p["name"] for p in ub["provinces"]}
+    return _item(geo={"places": [{"code": c, "level": "provincia", "name": name[c], "confidence": 0.9} for c in codes]}, **kw)
+
+
+def test_a_department_keeps_every_province_and_the_mail_says_how_many_it_leaves_out():
+    """Áncash tiene 20 provincias (INEI). El 28-12-2026 las 20 tenían el mismo nivel y el boletín guardaba 6: la tabla
+    nombraba 4, unidas con «y», como si las otras 16 estuvieran fuera del aviso."""
+    veinte = [f"02{n:02d}" for n in range(1, 21)]
+    d = B.build(_en(veinte), {}, None, NOW)
+    seg = next(s for s in d["segments"] if s["code"] == "02")
+    assert len(seg["places"]) == len(d["events"][0]["places"]) == 20 and {"Aija", "Santa", "Yungay"} <= set(seg["places"])
+    assert "Huaraz, Aija, Antonio Raymondi, Asunción y 16 más" in d["email"]["html"]
+    fila = next(r for r in csv.DictReader(io.StringIO(B.csv_segments(d))) if r["ubigeo"] == "02")
+    assert len(fila["lugares"].split("; ")) == 20
+    # Por mapas y no por nombres, el mismo caso: ninguna provincia se pierde antes de llegar a la fila.
+    assert len(B.top_provinces({"zoneProvinces": dict.fromkeys(veinte, 1)}, "02", 1)) == 20
+
+
+def test_a_cut_list_says_how_many_are_missing():
+    assert B.join_es(["A", "B", "C", "D", "E", "F"], 4) == "A, B, C, D y 2 más"
+    assert B.join_es(["A", "B", "C", "D", "E"], 4) == "A, B, C, D y E"  # uno solo de más se nombra
+    assert B.join_es(["A", "", "B"], 1) == "A y B" and B.join_es(["A"], 1) == "A" and B.join_es([], 3) == ""
+
+
+def test_every_damage_report_of_the_last_72_hours_reaches_the_page():
+    """Con más de 30 reportes en el país, un departamento con reportes podía decir «Sin reportes de daños»."""
+    feed = _en(["2001"])
+    base = feed["groups"][0]["items"][0]
+    feed["groups"][0]["items"] += [{**base, "id": f"r{i}", "kind": "reporte", "title": f"Lluvias intensas afectan viviendas, reporte {i}",
+                                    "date": (NOW - timedelta(hours=i)).isoformat()} for i in range(35)]
+    d = B.build(feed, {}, None, NOW)
+    seg = next(s for s in d["segments"] if s["code"] == "20")
+    assert seg["reports"] == 35 == sum("20" in r["deps"] for r in d["reports"])
+
+
 def test_quick_reading_fields(doc):
     assert doc["summary"].startswith("19 departamentos en rojo") and "ENFEN" in doc["summary"]
     assert [w["id"] for w in doc["timeline"]] == ["ahora", "24h", "72h", "despues"]
@@ -316,7 +353,7 @@ def test_quick_reading_fields(doc):
     assert p["other"] == round(sum(x["pct"] for x in p["all"]) - sum(x["pct"] for x in p["summer"]), 1)
     assert doc["enso"]["enfen"]["step"] == 2 and doc["enso"]["enfen"]["phase"] == "nino"
     # «… y Tumbes y otros» era un error de redacción.
-    assert not re.search(r" y [A-ZÁÉÍÓÚ][a-záéíóú]+ y otros", " ".join(h["text"] for h in doc["headline"]))
+    assert not re.search(r" y [A-ZÁÉÍÓÚ][a-záéíóú]+ y (otros|\d+ más)", " ".join(h["text"] for h in doc["headline"]))
     seg = next(s for s in doc["segments"] if s["code"] == "15")
     assert set(seg["institutions"]) <= set(seg["institutionsAll"])
 

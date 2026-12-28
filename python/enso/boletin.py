@@ -300,7 +300,7 @@ def top_provinces(ev: dict, dep: str, rank: int, key: str = "zoneProvinces") -> 
     ``key`` ``zoneProvincesNow``: solo las zonas de hoy."""
     names = province_names()
     return [names.get(p, p) for p, r in sorted((ev.get(key) or {}).items())
-            if p.startswith(dep) and r == rank][:6]
+            if p.startswith(dep) and r == rank]
 
 
 @lru_cache(maxsize=1)
@@ -454,10 +454,11 @@ def _dates(start: Optional[datetime], end: Optional[datetime]) -> str:
 
 
 def join_es(xs: list[str], limit: int = 0) -> str:
-    """«A, B y C»; con ``limit``, «A, B, C y otros» si hay más."""
+    """«A, B y C»; con ``limit``, «A, B, C y 5 más»: una lista cortada sin decirlo se lee como completa. Si sobra uno solo se
+    nombra, que ocupa lo mismo. Igual que ``joinEs`` (public/assets/js/lib/lista.js)."""
     xs = [x for x in xs if x]
-    if limit and len(xs) > limit:
-        return f"{', '.join(xs[:limit])} y otros"
+    if limit and len(xs) > limit + 1:
+        return f"{', '.join(xs[:limit])} y {len(xs) - limit} más"
     return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} y {xs[-1]}" if xs else ""
 
 
@@ -508,7 +509,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
             "rank": rank, "level": level_label(it) if rank == rank_of(it) else LEVELS[rank][1], "scale": sev.get("scaleLabel") or None,
             "kind": it.get("kind"), "phase": ph, "from": iso((it.get("valid") or {}).get("from")),
             "until": iso((it.get("valid") or {}).get("until")), "date": iso(it.get("date")), "deps": deps,
-            "places": fine[:8], "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
+            "places": fine, "approx": approx, "url": safe_url(it.get("document")) or safe_url(it.get("url")),
             **zf, "zoned": drawn_rank(it) > 0,
         }
         old = merged.get(key)
@@ -522,7 +523,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         _merge_level(main, other)
         main["deps"] = list(dict.fromkeys(main["deps"] + other["deps"]))
         merge_zone_ranks(main, other)
-        main["places"] = list(dict.fromkeys(main["places"] + other["places"]))[:8]
+        main["places"] = list(dict.fromkeys(main["places"] + other["places"]))
         if "cancelado" in (main["phase"], other["phase"]):
             main["phase"] = "cancelado"
         merged[key] = main
@@ -634,7 +635,7 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: dat
             # Cada aviso con el nivel que tiene aquí, no el más alto que tiene en otra parte.
             "events": [e["key"] for e in listed], "eventRanks": [_rank_shown(e, code) for e in listed],
             "eventsActive": len(mine),
-            "eventsAtTop": len(at_top), "hazards": hz, "places": places[:6],
+            "eventsAtTop": len(at_top), "hazards": hz, "places": places,
             "institutions": sorted({e["institution"] for e in at_top}),
             # Todas las instituciones con avisos aquí: la columna «Fuente» del sitio y del correo (antes el correo
             # mostraba solo las del nivel más alto y el sitio todas, y no coincidían).
@@ -837,7 +838,7 @@ def _dep_change(s: dict, a: int, b: int) -> str:
     rojo anunciado para pasado mañana salía como «baja de rojo a amarillo» la víspera."""
     if b < a and s.get("rankLater"):
         return f"{s['name']}: {LEVELS[b][1].lower()} hoy y {s['labelLater'].lower()} en los próximos días."
-    why = f": {join_es(s['hazards'][:3])}" if b > a and s["hazards"] else ""
+    why = f": {join_es(s['hazards'], 3)}" if b > a and s["hazards"] else ""
     if b > a and not s.get("now", True):
         # Aún no rige: «sube a rojo» se leía como que ya está en rojo.
         return f"{s['name']} llega a {LEVELS[b][1].lower()}{_from_when(s)}{why}."
@@ -1199,8 +1200,8 @@ def email_html(doc: dict, site: str) -> str:
         src_html = (f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src))
         return (f'<tr><td style="padding:10px 0;border-top:1px solid #e3e7eb">'
                 f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}{_later_chip(s)}</div>'
-                f'<div class="tx" style="font:14px/1.45 {FONT};color:#1f1f1f">{_e(join_es(s["hazards"][:3]) or "—")}'
-                f'{" · " + _e(join_es(s["places"][:4])) if s["places"] else ""}</div>'
+                f'<div class="tx" style="font:14px/1.45 {FONT};color:#1f1f1f">{_e(join_es(s["hazards"], 3) or "—")}'
+                f'{" · " + _e(join_es(s["places"], 4)) if s["places"] else ""}</div>'
                 f'<div class="tx" style="font:13px/1.45 {FONT};color:{MUTED}"><strong>Cuándo:</strong> {_e(_when_seg(s))} · '
                 f'<strong>Fuente:</strong> {src_html} ({len(evs)} {"aviso" if len(evs) == 1 else "avisos"})<br>'
                 f'<strong>Riesgo CENEPRED:</strong> {_e(risk)} · <strong>Daños 72 h:</strong> {s["reports"]}</div></td></tr>')
@@ -1344,7 +1345,7 @@ def whatsapp_text(doc: dict, site: str) -> str:
     lines.append(f"Departamentos: {c['rojo']} en rojo, {c['naranja']} en naranja, {c['amarillo']} en amarillo"
                  f"{_unrated(c)}{_not_yet(rated)}.{_rising(doc['segments'])} {expired_text(c)}".strip())
     for s in rated[:5]:
-        lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'][:2])} · {_when_seg(s).lower()}{later_text(s).lower()}")
+        lines.append(f"{emo[s['rank']]} {s['name']}: {join_es(s['hazards'], 2)} · {_when_seg(s).lower()}{later_text(s).lower()}")
     if len(rated) > 5:
         lines.append(f"… y {len(rated) - 5} departamentos más con avisos.")
     lines.append("No es una alerta oficial: siga al SENAMHI, al INDECI y a su municipalidad.")
@@ -1388,7 +1389,7 @@ def email_text(doc: dict, site: str) -> str:
     out += [f"{x['title']}: {x.get('brief', x['text']) if x['id'] == 'avisos' else x['text']}" for x in doc["headline"]
             if x["id"] != "avisos" or x.get("brief", x["text"])] + ["", "Los más críticos:"]
     for s in [s for s in doc["segments"] if s["rank"] >= 0][:TOP]:
-        out.append(f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'][:3])} — {_when_seg(s)}")
+        out.append(f"{s['position']}. {s['name']} — {s['label']}{later_text(s)} — {join_es(s['hazards'], 3)} — {_when_seg(s)}")
     out += ["", f"Detalle: {site.rstrip('/')}/#/boletin",
             "Este boletín no es una alerta oficial: los niveles son los de cada institución."]
     return "\n".join(out)
@@ -1516,7 +1517,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
         "schema": SCHEMA, "cutoff": now.isoformat(timespec="seconds"), "feedAt": (feed or {}).get("generatedAt"),
         "sources": {"ok": sum(1 for s in src if s.get("ok")), "total": len(src),
                     "failed": sorted({str(s.get("name") or s.get("id")) for s in src if not s.get("ok") and (s.get("name") or s.get("id"))})[:10]},
-        "enso": enso, "scenario": scen, "counts": counts, "segments": segs, "events": evs, "reports": reports[:30],
+        "enso": enso, "scenario": scen, "counts": counts, "segments": segs, "events": evs, "reports": reports,
         "top": TOP, "legend": [{"rank": r, "color": LEVELS[r][0], "label": LEVELS[r][1], "text": t} for r, t in LEGEND],
         "order": ORDER, "rules": RULES, "guidance": GUIDANCE, "guidanceSource": GUIDANCE_SOURCE,
         "timeline": timeline(evs, now),

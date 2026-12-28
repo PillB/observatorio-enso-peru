@@ -290,11 +290,19 @@ describe('lugares propios', () => {
     for (const zona of ['costa', 'peru']) assert.deepEqual(ejemplo.modelo.conTiempo[zona].map((x) => x.desdePct), L.UMBRALES);
   });
 
-  it('no repite ni pasa del máximo', () => {
-    const uno = L.lugar({ nombre: 'A', lat: -5, lon: -80 });
-    assert.deepEqual([L.agrega([uno], [uno]).entraron, L.agrega([uno], [{ ...uno, lat: -5.1 }]).entraron], [0, 1]);
-    const muchos = Array.from({ length: L.MAXIMO + 5 }, (_, i) => ({ nombre: `L${i}`, lat: -5, lon: -80 }));
-    assert.equal(L.agrega([uno], muchos).lugares.length, L.MAXIMO);
+  it('cada lugar que se quiso agregar entró, ya estaba o no cupo, y el mensaje cuenta los tres', () => {
+    const agencia = (i) => ({ nombre: `Agencia ${i}`, lat: -5, lon: -80 });
+    const uno = agencia(1), archivo = Array.from({ length: 800 }, (_, i) => agencia(i + 1));
+    const dice_ = (lista, nuevos) => { const r = L.agrega(lista, nuevos); return [r.lugares.length, L.resumen(r)]; };
+    assert.deepEqual(dice_([], [uno]), [1, 'Agregado a sus lugares.']);
+    assert.deepEqual(dice_([], archivo.slice(0, 3)), [3, 'Agregados 3 lugares a sus lugares.']);
+    assert.deepEqual(dice_([uno], [uno]), [1, 'No se agregó: ya estaba en su lista.']);
+    assert.deepEqual(dice_([uno], [uno, { ...uno, lat: -5.1 }]), [2, 'Entraron 1 de 2. 1 ya estaba en su lista.']);
+    assert.deepEqual(dice_([], archivo), [500, 'Entraron 500 de 800. Su lista llegó a 500 lugares, el máximo: 300 no se vigilan, desde «Agencia 501».']);
+    assert.deepEqual(dice_(archivo.slice(0, 499), archivo.slice(490, 501)), [500, 'Entraron 1 de 11. 9 ya estaban en su lista. Su lista llegó a 500 lugares, el máximo: no se vigila «Agencia 501».']);
+    assert.deepEqual(dice_(archivo.slice(0, 500), [agencia(501)]), [500, 'No se agregó: su lista llegó a 500 lugares, el máximo. Quite alguno para agregar otro.']);
+    assert.deepEqual(dice_(archivo.slice(0, 500), [uno]), [500, 'No se agregó: ya estaba en su lista.'], 'con la lista llena, lo que ya estaba no es una falta de sitio');
+    assert.deepEqual(dice_([uno], []), [1, 'No se agregó ningún lugar.']);
   });
 
   it('busca sin tildes, por varias palabras y primero lo que empieza así', () => {
