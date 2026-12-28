@@ -1,30 +1,56 @@
-// Vigilancia del tablero estratégico: ¿hace cuánto que no recibe un documento externo nuevo?
+// Vigilancia del tablero estratégico: ¿hace cuánto que no recibe un documento externo nuevo, o un cálculo de tormentas?
 //
 // Pregunta a GET /api/tablero/salud, que cuenta las horas desde el último documento guardado, no desde el inicio de una
-// corrida. Con más de MAX_HORAS abre el issue enso-fp:tablero-callado; lo cierra cuando vuelve a llegar uno. Lo corren
+// corrida. Con más de MAX_HORAS (o MAX_HORAS_TORMENTAS) abre un issue por cada documento que falta y lo cierra cuando vuelve. Lo corren
 // tablero.yml al final de cada envío (ve un envío que falla) y watchdog.yml cada 6 horas (ve que tablero.yml no corre).
-// Un tablero sin configurar no se vigila.
+// Un tablero sin configurar no se vigila, ni las tormentas si alguien las detuvo a propósito (variable TORMENTAS=no).
 //
 // Las pruebas (python/tests/js/tablero-vigila.test.mjs) le pasan un `github` y un `fetch` de mentira.
 'use strict';
 
 const LABEL = 'incidente-datos';
-const MARCA = '<!-- enso-fp:tablero-callado -->';
 const MAX_HORAS = 3;
+// Las tormentas se calculan en la computadora de una persona, que de noche duerme: unas horas sin cálculo no son una falla.
+const MAX_HORAS_TORMENTAS = 24;
+const MAX_DIAS_SIN_CONTAR = 3;
+
+const EXTERNO = { marca: '<!-- enso-fp:tablero-callado -->', titulo: '[datos] El tablero no recibe datos externos',
+  revisar: 'Revisar las corridas de `tablero.yml` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.',
+  volvio: 'El tablero volvió a recibir documentos.' };
+const TORMENTAS = { marca: '<!-- enso-fp:tormentas-calladas -->', titulo: '[datos] No se calculan las tormentas',
+  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Mientras tanto la página dice que no hay dato y no muestra ninguna proyección. Si se detuvo a propósito, la variable `TORMENTAS=no` cierra este aviso.',
+  volvio: 'Volvieron a llegar cálculos de tormentas.' };
+
+const MODELOS = { marca: '<!-- enso-fp:tormentas-sin-modelo -->', titulo: '[datos] A las tormentas les falta un modelo del tiempo',
+  revisar: 'En la computadora que las calcula, los avisos de `tormentas_equipo.py --estado` dicen por qué (docs/tormentas.md, «Si se detiene»). Se sigue calculando sin él, con más error a 3 horas o más.',
+  volvio: 'El último cálculo ya usó todos los modelos del tiempo.' };
+
+const CUENTA = { marca: '<!-- enso-fp:tormentas-sin-contar -->', titulo: '[datos] No se comprueban los pronósticos de tormentas',
+  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Los pronósticos guardados se borran a los 21 días: lo que no se cuente antes se pierde.',
+  volvio: 'Se volvió a contar un día reciente.' };
+
+const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las tormentas aciertan menos que lo habitual',
+  revisar: 'La página lo dice. Revisar si cambió una fuente o el modelo (docs/tormentas.md, «Qué se guarda y cómo se corrige»); si no mejora, detener el cálculo con `tormentas_equipo.py --quitar`.',
+  volvio: 'Los pronósticos de tormentas ya no aciertan menos que lo habitual.' };
+
+// Por qué nadie espera datos. No es lo mismo que haber vuelto, y el issue tiene que decirlo.
+const SIN_TABLERO = 'El tablero ya no está configurado en este sitio.';
+const DETENIDAS = 'Alguien detuvo el cálculo de tormentas a propósito (variable `TORMENTAS=no`).';
 
 /** Un sitio que acepta la conexión y no responde cuenta como error, no como espera sin fin. */
 const LIMITE_MS = 20_000;
+const pide = (fetch, sitio, ruta, limite = LIMITE_MS) => fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/${ruta}`, {
+  headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
+});
 
-/** {configurado, horas} o {error}. */
+/** {configurado, horas, tormentas} o {error}. */
 async function salud(fetch, sitio, limite = LIMITE_MS) {
   try {
-    const r = await fetch(`${sitio.replace(/\/?$/, '/')}api/tablero/salud`, {
-      headers: { 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(limite),
-    });
+    const r = await pide(fetch, sitio, 'salud', limite);
     if (!r.ok) return { error: `HTTP ${r.status}` };
     const d = await r.json();
     if (typeof d?.configurado !== 'boolean') return { error: 'la respuesta no es la del tablero' };
-    return { configurado: d.configurado, horas: d.horasDesdeExterno };
+    return { configurado: d.configurado, horas: d.horasDesdeExterno, tormentas: d.horasDesdeTormentas };
   } catch (e) { return { error: e.message }; }
 }
 
@@ -36,28 +62,78 @@ function motivo(s) {
   return s.horas > MAX_HORAS ? `El tablero no recibe un documento externo nuevo hace ${s.horas.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
 }
 
-async function abierto(github, context) {
-  const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL, per_page: 100 });
-  return data.find((i) => (i.body || '').includes(MARCA));
+/** Lo mismo para las tormentas; null si no se puede saber: ni abre ni cierra. */
+function motivoTormentas(s, detenidas) {
+  if (s.error) return null;
+  if (detenidas) return '';
+  if (typeof s.tormentas !== 'number' || s.tormentas <= MAX_HORAS_TORMENTAS) return ''; // sin ninguno, nadie lo instaló todavía
+  return `No llega un cálculo de tormentas hace ${s.tormentas.toFixed(1)} horas (con la computadora encendida sale uno cada 15 minutos; el límite es ${MAX_HORAS_TORMENTAS} horas).`;
 }
 
-async function cerrar(github, context, issue) {
+/** Los modelos del tiempo que faltaron en el último cálculo. Uno falta cuando ninguna corrida suya de las últimas 13 horas o
+    más se pudo leer (enso/tormentas/ambiente.py): no es una falla de un momento. */
+function motivoModelos(doc) {
+  const faltan = doc.ambiente.filter((a) => a.corrida === null).map((a) => a.fuente);
+  return faltan.length ? `El último cálculo de tormentas se hizo sin ${faltan.join(' ni ')}.` : '';
+}
+
+/** Si la cuenta de aciertos se quedó atrás. Un día se cuenta al siguiente; `hasta` es el último contado. */
+function motivoCuenta(doc, ahora) {
+  if (doc.comprobacion === null) return 'Todavía no se contó cuánto aciertan los pronósticos de tormentas en ningún día. Si se acaba de encender, el primero se cuenta mañana y este aviso se cierra solo.';
+  const dias = (ahora - Date.parse(doc.comprobacion.hasta)) / 864e5 - 1;
+  return dias > MAX_DIAS_SIN_CONTAR ? `El último día contado es el ${doc.comprobacion.hasta} (el límite es ${MAX_DIAS_SIN_CONTAR} días de atraso).` : '';
+}
+
+/** Si decir lo habitual a esa hora acierta más. Todo el intervalo del 90 % bajo cero: un par de días malos no alcanza. */
+function motivoAcierto(doc) {
+  const c = doc.comprobacion;
+  return c?.mejoraRango && c.mejoraRango[1] < 0
+    ? `Del ${c.desde} al ${c.hasta}, los pronósticos de tormentas acertaron ${-c.mejoraPct} % menos que decir lo habitual a esa hora (entre ${-c.mejoraRango[1]} y ${-c.mejoraRango[0]} %).` : '';
+}
+
+/** Lo que dice cada función del último cálculo; null si no se pudo leer o es viejo: ni abre ni cierra. En uno viejo la cuenta
+    parece atrasada aunque siga al día, y de la falta de cálculos ya avisa TORMENTAS. */
+async function motivosDelCalculo(fetch, sitio, s, apagado, ahora) {
+  if (apagado) return ['', '', ''];
+  if (!(typeof s.tormentas === 'number' && s.tormentas <= MAX_HORAS)) return [null, null, null];
+  try {
+    const doc = await (await pide(fetch, sitio, 'tormentas')).json();
+    return [motivoModelos(doc), motivoCuenta(doc, ahora), motivoAcierto(doc)];
+  } catch { return [null, null, null]; }
+}
+
+async function abiertos(github, context) {
+  const { data } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL, per_page: 100 });
+  return (marca) => data.find((i) => (i.body || '').includes(marca));
+}
+
+async function cerrar(github, context, issue, porque) {
   const cual = { ...context.repo, issue_number: issue.number };
-  await github.rest.issues.createComment({ ...cual, body: 'El tablero volvió a recibir documentos. Se cierra automáticamente.' });
+  await github.rest.issues.createComment({ ...cual, body: `${porque} Se cierra automáticamente.` });
   await github.rest.issues.update({ ...cual, state: 'closed', state_reason: 'completed' });
 }
 
-async function run({ github, context, core, fetch = globalThis.fetch, env = process.env }) {
+/** `apagado`: por qué nadie espera datos, o ''. Con él se cierra lo que hubiera, sin decir que los datos volvieron. */
+async function atiende(github, context, { marca, titulo, revisar, volvio }, porque, previo, apagado) {
+  if (porque && !previo) {
+    await github.rest.issues.create({ ...context.repo, title: titulo, body: `${porque}\n\n${revisar}\n\n${marca}`, labels: [LABEL] });
+  }
+  if (porque === '' && previo) await cerrar(github, context, previo, apagado || volvio);
+}
+
+async function run({ github, context, core, fetch = globalThis.fetch, env = process.env, ahora = Date.now() }) {
   if (!env.SITE_URL) return;
   const s = await salud(fetch, env.SITE_URL);
-  const porque = motivo(s);
   core.info(`tablero: ${JSON.stringify(s)}`);
-  const previo = await abierto(github, context);
-  if (porque && !previo) {
-    const body = `${porque}\n\nRevisar las corridas de \`tablero.yml\` (docs/tablero/externo.md). Mientras tanto la pantalla muestra la hora de cada dato.\n\n${MARCA}`;
-    await github.rest.issues.create({ ...context.repo, title: '[datos] El tablero no recibe datos externos', body, labels: [LABEL] });
-  }
-  if (!porque && previo) await cerrar(github, context, previo);
+  const previo = await abiertos(github, context);
+  const sinTablero = s.configurado === false ? SIN_TABLERO : '';
+  const detenidas = sinTablero || (env.TORMENTAS === 'no' ? DETENIDAS : '');
+  const [modelos, cuenta, acierto] = await motivosDelCalculo(fetch, env.SITE_URL, s, detenidas, ahora);
+  await atiende(github, context, EXTERNO, motivo(s), previo(EXTERNO.marca), sinTablero);
+  await atiende(github, context, TORMENTAS, motivoTormentas(s, detenidas), previo(TORMENTAS.marca), detenidas);
+  await atiende(github, context, MODELOS, modelos, previo(MODELOS.marca), detenidas);
+  await atiende(github, context, CUENTA, cuenta, previo(CUENTA.marca), detenidas);
+  await atiende(github, context, PEOR, acierto, previo(PEOR.marca), detenidas);
 }
 
 module.exports = { run, salud, MAX_HORAS };
