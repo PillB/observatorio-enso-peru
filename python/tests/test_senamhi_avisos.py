@@ -91,12 +91,16 @@ def test_a_current_report_does_not_take_the_level_of_the_aviso_it_cites(table, t
     assert a["valid"] is None  # la vigencia del aviso no es la del mensaje
 
 
-def _color_named(table) -> Optional[str]:
+RED = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
+               end=date(2026, 12, 26), level="rojo")
+CAMANA = "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa."
+
+
+def _color_named(table, title: str = CAMANA, feed: str = "senamhi-telegram", published: str = "2026-12-25T19:15:32Z") -> Optional[str]:
     """El nivel del mensaje del 25-12-2026, que nombra el color de un aviso de toda la costa sur y no enlaza ninguno."""
-    a = SV.assess("senamhi-telegram", "SENAMHI, en este momento: se registran lluvias en el valle de Camaná, Arequipa.",
-                  "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur.",
-                  "2026-12-25T19:15:32Z", NOW, table)
-    assert a["kind"] == "en-curso"
+    a = SV.assess(feed, title, "Recuerda que está vigente el aviso de precipitaciones en la costa centro y sur, nivel rojo para la costa sur.",
+                  published, NOW, table)
+    assert a.get("aviso") is None
     return (a["severity"] or {}).get("label")
 
 
@@ -105,10 +109,22 @@ def _color_named(table) -> Optional[str]:
     ({"end": date(2026, 12, 24)}, "Rojo"), ({"issued": date(2026, 12, 26)}, "Rojo")])
 def test_a_current_report_keeps_the_color_it_names_only_if_that_warning_is_not_listed(changes, label):
     """Si ese aviso no está en la lista, no sale por su lado, y ese color es lo único que avisa del peligro."""
-    aviso = SA.Aviso(id=1, year=2026, num=538, title="LLUVIA EN LA COSTA SUR", issued=date(2026, 12, 24), start=date(2026, 12, 25),
-                     end=date(2026, 12, 26), level="rojo")
-    assert _color_named(SA.Table([replace(aviso, **changes)])) == label
+    assert _color_named(SA.Table([replace(RED, **changes)])) == label
     assert _color_named(None) == _color_named(SA.Table([])) == "Rojo"
+
+
+def test_the_day_of_a_current_report_is_the_one_in_lima():
+    """A las 22:00 del 26 en Lima el aviso rige, y en UTC ya es 27."""
+    assert _color_named(SA.Table([RED]), published="2026-12-27T03:00:00Z") is None
+    assert _color_named(SA.Table([RED]), published="2026-12-27T06:00:00Z") == "Rojo"
+
+
+@pytest.mark.parametrize("feed,title,kind", [
+    ("senamhi-telegram", "Aviso de lluvias en la selva norte", "pronostico"),
+    ("indeci-coen-boletines", "Aviso hidrológico N° 12 del SENAMHI: río Ocoña", "en-curso")])
+def test_only_a_current_report_loses_the_color_it_names(feed, title, kind):
+    """Un aviso que no está en la lista, o el de un río, no pierde su nivel porque otro del mismo color esté en curso."""
+    assert SV.kind_of(feed, title) == kind and _color_named(SA.Table([RED]), title, feed) == "Rojo"
 
 
 def test_coen_repost_matches_number_and_year(table):

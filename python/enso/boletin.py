@@ -495,14 +495,14 @@ def _peak(ev: dict, now: datetime) -> tuple[int, dict[tuple, list[str]]]:
 
 def _starts(e: dict, cutoff: Optional[datetime]) -> str:
     """La línea de un aviso que empieza. Si su nivel más alto llega después, primero va el de hoy: «Empieza el aviso del
-    SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.»"""
+    SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.» El de cada día lo dan los mapas."""
     today = {d: rank_now_in(e, d) for d in e["deps"]}
     top = max(today.values(), default=0)
     if top in (0, _reach(e)):
         return aviso_line(e, "Empieza el aviso", cutoff)
     here = join_es([DEP_NAMES[d] for d, r in today.items() if r == top], 3)
     return (f"Empieza el aviso {issued_by(e)}: {e['what']}, hoy {LEVELS[top][1].lower()} en {here}; "
-            f"{lower_first(e['level'])}{where_when(e, cutoff)}{_level_from(e)}.")
+            f"{lower_first(e['level'])}{where_when(e, cutoff)}{_level_from({**e, 'levelIn': SENAMHI_MAPS})}.")
 
 
 def where_when(ev: dict, now: datetime) -> str:

@@ -36,7 +36,7 @@ rojo 25 departamentos por un aviso de la sierra es la falla 1 en grande.
    `test_the_highest_warning_without_a_place_is_named_and_the_rest_are_counted`.
 5. La frase queda cuando el aviso ya terminó y la pestaña sigue abierta. Fixed: `test_the_note_leaves_when_the_warning_ends`.
 
-**Cada cambio enlaza el aviso que lo explica.** Alternativa: enlazar la página de avisos de cada institución. No cambia ni se rompe,
+**Un cambio enlaza el aviso que lo explica, si tiene una página para leer.** Alternativa: enlazar la página de avisos de cada institución. No cambia ni se rompe,
 y obliga a quien lee a buscar entre decenas de avisos cuál es el suyo.
 
 6. Una fuente alterada mete un enlace que no es de una página. Fixed: solo `http` y `https`, y se mira otra vez al armar cada correo:
@@ -45,6 +45,7 @@ y obliga a quien lee a buscar entre decenas de avisos cuál es el suyo.
    ninguno: `test_a_department_links_the_highest_of_its_warnings_that_has_a_link`.
 8. El enlace abre datos y no una página. Fixed: los avisos de ríos, quebradas y lluvias de 24 horas salen del GeoServer del SENAMHI, y su
    dirección es una consulta que devuelve un JSON; esos cambios van sin enlace: `test_a_data_query_is_not_a_link_for_a_reader`.
+   En las 60 horas repetidas, 20 de 61 cambios lo llevan; de los otros, 26 son bajas y 15 solo tienen esa consulta.
 
 **Un aviso que empieza por debajo de su nivel más alto dice primero el de hoy.** 9. «Empieza el aviso rojo en Piura, desde mañana» calla
 que hoy rige en Tumbes. Fixed: «Empieza el aviso del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov»:

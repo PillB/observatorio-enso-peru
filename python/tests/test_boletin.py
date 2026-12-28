@@ -651,6 +651,7 @@ def test_a_warning_whose_maps_are_over_is_not_one_without_a_place():
     """Sus mapas se leyeron: dieron un lugar hasta ayer y para hoy ninguno."""
     row = {**_with_days(_no_place(), "3"), "valid": {"from": "2026-11-09T05:00:00Z", "until": "2026-11-12T04:59:00Z"}}
     doc = _edition(None, row)
+    assert "Sin avisos relacionados con El Niño: Amazonas" in doc["email"]["html"]
     assert doc["events"][0]["deps"] == [] and doc["unplaced"] == "" and "no se pudieron leer" not in _new_aviso_text(row)
 
 
@@ -759,6 +760,13 @@ def test_a_warning_that_starts_below_its_highest_level_says_todays_first():
     assert line["tier"] == "inmediata"
 
 
+def test_a_warning_that_starts_lower_says_who_gave_todays_level():
+    row = _with_days(_read("senamhi-telegram"), "1", "2", "3")
+    row["detail"]["zones"][2]["levels"] = {"2": ["240101"], "3": ["200101"]}
+    line = B._starts(_edition(None, row)["events"][0], NOW)
+    assert "hoy naranja en Tumbes; rojo en Piura" in line and line.endswith(f"{BY_MAPS}."), line
+
+
 OFFICIAL = {"aviso-nuevo": "https://x.pe/aviso?a=1&b=2", "enfen-estado": "https://enfen.pe/22", "noaa-estado": "https://noaa.gov/x",
             "escenario-nuevo": "https://cenepred.pe/e"}
 
@@ -788,6 +796,7 @@ def test_each_change_links_what_the_institution_published():
     doc = _with_every_change()
     links = {c["rule"]: c.get("url") for c in doc["changes"]}
     assert links == {**OFFICIAL, "departamento-sube": "https://x.pe/viejo"}
+    assert B._behind({"rule": "aviso-nuevo", "key": doc["events"][1]["key"]}, doc["events"]) == [doc["events"][1]]
     for url in links.values():
         said = url.replace("&", "&amp;")
         assert f'<a href="{said}"' in doc["email"]["html"].split("<!--cambios-->")[1].split("<!--/cambios-->")[0]

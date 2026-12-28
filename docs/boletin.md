@@ -71,11 +71,11 @@ dice cada canal ni se cuenta cuántos lo traen. Las líneas que no lo dicen, y p
 
 El aviso que empieza se anuncia igual que uno nuevo, con su nivel y su lugar: «Empieza el aviso rojo del SENAMHI: lluvias intensas
 en Arequipa, Moquegua y Tacna, hasta mar 29 dic, 23:59». Si su nivel más alto llega otro día, primero va el de hoy: «Empieza el aviso
-del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00» (`_starts`). Cada cambio enlaza lo que
-publicó la institución («Fuente oficial», `_official_link`) en la página, en los correos y en el canal Atom; en WhatsApp no, porque la
-vista previa del mapa sale del único enlace del mensaje ([T156](rondas/2026-12-28-el-boletin-dice-donde-y-cuanto.md)). Van sin enlace
-un departamento que baja, porque el aviso ya no está, y los avisos de ríos, quebradas y lluvias de 24 horas, cuya dirección abre un
-archivo de datos.
+del SENAMHI: lluvias intensas, hoy naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00» (`_starts`). Un cambio enlaza lo que
+publicó la institución («Fuente oficial», `_official_link`) en la página, en los correos y en el canal Atom; en WhatsApp no, porque
+la vista previa del mapa sale del único enlace del mensaje ([T156](rondas/2026-12-28-el-boletin-dice-donde-y-cuanto.md)). Van sin
+enlace un departamento que baja, porque el aviso ya no está, y los avisos de ríos, quebradas y lluvias de 24 horas, cuya dirección
+abre un archivo de datos.
 
 **Un aviso sin un departamento legible.** El SENAMHI escribe a veces «la sierra», y sin sus mapas no se sabe qué departamentos son.
 Ese aviso no está en ninguna fila ni pinta el mapa, así que el boletín lo nombra aparte (`unplaced_text`, `unplaced` en el JSON):
