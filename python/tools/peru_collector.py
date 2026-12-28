@@ -102,7 +102,8 @@ REGISTRY_OLD_DAYS = 14
 #: 4: la página y el PDF de cada publicación reciente del COEN (``coen_documents``): desde el 21-12-2026 el portal del
 #: INDECI no responde fuera del Perú y sin ellos los avisos quedan sin departamentos, vigencia ni nivel (#217, #218).
 #: 5: las muertes por mes y departamento, contadas en este equipo sobre el archivo del SINADEF (``sinadef_totals``).
-COLLECTOR_CONTRACT = 5
+#: 6: lo mismo, pero leyendo de verdad ese archivo: un kit 5 lo baja entero y no lo sabe leer (``zip_corrido._peso``).
+COLLECTOR_CONTRACT = 6
 
 #: Publicaciones del COEN que se bajan por noche (dos pedidos cada una): las de sus dos feeds y las páginas anteriores,
 #: avisos primero, sin las que la copia publicada ya tiene. El COEN publica unas 40 al día (20 a 24-12-2026).
@@ -594,12 +595,6 @@ def _contador() -> str:
 CONTADOR = _contador()
 
 
-def _se_corto(r: httpx.Response) -> Iterator[bytes]:
-    """Va después de lo último que llegó: solo se llega aquí si al ZIP le falta una parte, y ``fetch`` lo pide otra vez."""
-    raise httpx.RemoteProtocolError("la descarga se cortó antes de terminar", request=r.request)
-    yield
-
-
 class _Contador:
     """El cliente de siempre, para el archivo del SINADEF: cuenta las muertes mientras baja (``hecho``) y devuelve solo el principio
     de la respuesta, que basta para saber si es un ZIP o una página de error. El archivo pesa 690 MB. ``timeout`` vale por lectura:
@@ -607,6 +602,7 @@ class _Contador:
 
     def __init__(self, client: httpx.Client, left: Callable[[], float], before: dict):
         self.client, self.left, self.before, self.hecho = client, left, before, {}
+        self.cola = b""  # lo último que llegó en este intento: un ZIP entero acaba con su cierre, de 22 bytes
 
     def _partes(self, r: httpx.Response) -> Iterator[bytes]:
         for parte in r.iter_raw():
@@ -615,18 +611,27 @@ class _Contador:
                 raise sinadef.NoSeCuenta(f"se acabó el plazo con {r.num_bytes_downloaded // 1_000_000} MB bajados")
             if r.num_bytes_downloaded > sinadef.MAX_BYTES:
                 raise sinadef.NoSeCuenta(f"la descarga pasa de {sinadef.MAX_BYTES // 1_000_000} MB")
+            self.cola = (self.cola + parte[-22:])[-22:]
             yield parte
+
+    def _se_acabo(self, r: httpx.Response) -> Iterator[bytes]:
+        """Va después de lo último que llegó: solo se llega aquí si el lector del ZIP pide más. Si llegó entero, no se supo leer, y
+        bajarlo otra vez daría lo mismo. Si no, se cortó, y ``fetch`` lo pide de nuevo."""
+        if self.cola.startswith(zip_corrido.VACIO):
+            raise sinadef.NoSeCuenta(f"llegaron sus {r.num_bytes_downloaded // 1_000_000} MB completos y no se supo leer el ZIP")
+        raise httpx.RemoteProtocolError("la descarga se cortó antes de terminar", request=r.request)
+        yield
 
     def get(self, url: str, headers: dict | None = None, **kw) -> httpx.Response:
         # Sin comprimir: descomprimido por ``httpx``, un pedazo chico puede volverse enorme antes de que se mire el plazo.
         with self.client.stream("GET", url, headers={**(headers or {}), "Accept-Encoding": "identity"}, **kw) as r:
-            self.hecho = {"status": r.status_code}
+            self.hecho, self.cola = {"status": r.status_code}, b""
             partes, inicio = self._partes(r), b""
             while len(inicio) < 65_536 and (parte := next(partes, b"")):
                 inicio += parte
             if r.status_code == 200 and detect(inicio) == "zip":
                 self.hecho["last_modified"] = r.headers.get("last-modified", "")
-                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes, _se_corto(r))))
+                self.hecho.update(self._igual() or self._cuenta(chain([inicio], partes, self._se_acabo(r))))
                 inicio = inicio[:4]  # la firma: lo demás ya son líneas de personas
             suyas = [(k, v) for k, v in r.headers.raw if k.lower() not in (b"content-encoding", b"content-length",
                                                                           b"transfer-encoding")]

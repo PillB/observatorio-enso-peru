@@ -475,13 +475,14 @@ Si sigue sin funcionar, enviar a quien mantiene el sitio el último
   plazo en una sola corrida, para recuperar días perdidos. Un kit anterior no trae esas
   páginas y el sitio lo avisa (`coen-feed-gap`).
   El sitio sí lo exige, porque sin esos PDF los avisos quedan sin departamentos, vigencia ni nivel.
-  Desde el kit 5, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
+  Desde el kit 6, el equipo cuenta las muertes por mes y departamento en el archivo del SINADEF
   (grupo `minsa-defunciones`). Son 690 MB, porque el Minsa los manda en un ZIP sin comprimir: se cuentan
   mientras bajan, sin guardarlos en la memoria ni en el disco, con un plazo de 10 minutos y un tope de
   2 GB: hacen falta unos 10 Mbit/s sostenidos. Si la descarga se corta, empieza de nuevo dentro del mismo
-  plazo. Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), se cierra
+  plazo. Si llega entera y el programa no sabe leerla, lo dice y no la baja otra vez en esa corrida (le pasó al
+  kit 5 el 28-12-2026, con la forma en que el Minsa escribe la carpeta del ZIP). Si el servidor dice que el archivo no cambió desde la última cuenta (`Last-Modified`), se cierra
   al empezar y vale esa cuenta, hasta 72 horas, salvo que el programa que cuenta sea otro. A la rama suben unos 25 kB, 6 comprimidos.
-  El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 5):
+  El sitio también lo exige (`MIN_COLLECTOR_CONTRACT` en 6):
   el Minsa no responde fuera del Perú y sin esa cuenta el tablero no tiene muertes. Si el equipo sube
   su copia pero lleva más de 36 horas sin contarlas, se abre `relay-sinadef-missing`.
   Lo que el registro marca `robots-disallowed` (el robots.txt del servidor
