@@ -11,6 +11,7 @@ import { capitales, CON_TIEMPO, decide, dice, distritosDe, dura, enPunto, espera
 import * as L from '../tormentas/lugares.js';
 import { acerca, CON_RECORRIDO, describe, deshace, leyenda, mapa, mueve, recuadro } from '../tormentas/mapa.js';
 import { aciertos, costo } from '../tormentas/aciertos.js';
+import { Radar } from './tormentas-radar.js';
 
 const API = '/api/tablero/tormentas';
 const BASE = new URL('../../../peru-map.json', import.meta.url);
@@ -26,6 +27,8 @@ const ORDENADOS = Object.entries(DEP_NAMES).sort((a, b) => a[1].localeCompare(b[
 const departamentos = (elegido) => ORDENADOS.map(([c, n]) => html`<option value="${c}" ${c === elegido ? html`selected` : ''}>${n}</option>`);
 
 const PARTES = html`<p class="to-que"><b>Proyección experimental del Observatorio ENSO Perú. No es un aviso oficial.</b> ${SENAMHI}</p>
+  <section class="ra" aria-labelledby="ra-h"></section>
+  <h2>Satélite: lluvia fuerte en las próximas 6 horas, en todo el Perú</h2>
   <p class="to-estado"></p>
   <div class="to-cuerpo"><section class="to-izq" aria-label="Mapa"><div class="to-pasos" role="group" aria-label="Qué hora se muestra"></div>
     <div class="to-mapa"></div><div class="to-pie"></div></section>
@@ -97,6 +100,7 @@ class Pagina {
   constructor(caja, base, dep, anota) {
     Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
     this.vista = recuadro(base, dep);
+    this.radar = new Radar(this.$('.ra'), base);
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
 
@@ -157,11 +161,13 @@ class Pagina {
       }
       this.dibuja();
       siToca();
+      this.radar.minuto();
     }, MINUTO);
-    const alVolver = () => { if (!doc.hidden && this.caja.isConnected) { this.relee(); siToca(); } };
+    const alVolver = () => { if (!doc.hidden && this.caja.isConnected) { this.relee(); siToca(); this.radar.minuto(); } };
     doc.addEventListener('visibilitychange', alVolver);
     doc.defaultView.addEventListener('storage', alGuardarOtra); // solo avisa de lo que guardan las otras pestañas
     doc.defaultView.addEventListener('hashchange', () => { doc.title = this.titulo; }, { once: true }); // al irse, sin esperar al minuto
+    this.radar.minuto();
     return siToca(true);
   }
 
@@ -308,11 +314,11 @@ class Pagina {
     };
     const cual = Object.keys(dataset).find((x) => acciones[x]);
     if (cual) acciones[cual]();
-    else if (e.target.closest('.to-svg')) this.tocaMapa(e);
+    else if (e.target.closest('.to-mapa svg')) this.tocaMapa(e);
   }
 
   tocaMapa(e) {
-    const svg = this.$('.to-svg'), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const svg = this.$('.to-mapa svg'), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
     const [lat, lon] = deshace(this.base, q.x, q.y);
     if (valorEn(this.vs[0].malla, this.vs[0].celdas, lat, lon) === null) return;
     this.elegido = { nombre: 'Punto elegido', lat, lon };

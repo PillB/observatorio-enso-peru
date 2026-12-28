@@ -72,6 +72,7 @@ class Api:
         self.docs, self.sesion, self.pedidos = docs, sesion, []
         self.ayer = None  # sin otro documento, ayer fue igual que hoy
         self.falla = None  # «red» corta la conexión; «cuelga» no contesta nunca; un número es el código de error
+        self.falla_en: dict[str, int] = {}  # una sola ruta que falla, con su código
 
     def atiende(self, route):
         ruta = route.request.url.split("/api/tablero/")[1]
@@ -80,18 +81,21 @@ class Api:
             route.abort("internetdisconnected")
         elif self.falla == "cuelga":
             return
-        elif self.falla:
-            route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":  # la única que se lee sin cuenta
-            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif self.falla or ruta in self.falla_en:
+            route.fulfill(status=self.falla or self.falla_en[ruta], headers=CABECERAS, body="<h1>Error interno</h1>")
+        elif ruta in ("tormentas", "radar"):  # las que se leen sin cuenta
+            route.fulfill(status=200, headers=CABECERAS, body=json.dumps(self.docs.get(ruta)))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
-        elif ruta == "estado":
-            route.fulfill(status=200, headers=CABECERAS, json=self.docs)
-        elif ruta == "ayer":
-            route.fulfill(status=200, headers=CABECERAS, json=self.ayer or self.docs["interno"])
         else:
-            route.fulfill(status=200, headers=CABECERAS, json={"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"})
+            route.fulfill(status=200, headers=CABECERAS, json=self.con_cuenta(ruta))
+
+    def con_cuenta(self, ruta: str) -> dict:
+        if ruta == "estado":
+            return self.docs
+        if ruta == "ayer":
+            return self.ayer or self.docs["interno"]
+        return {"usuario": "jefatura", "veTablero": True, "expiresAt": "2027-01-04T23:00:00Z"}
 
 
 def documentos_publicos(route):
