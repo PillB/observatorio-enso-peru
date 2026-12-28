@@ -76,8 +76,10 @@ versión del sitio en la tabla `uso_daily` de la base D1 de la consola.
   su propio origen (`connect-src 'self'`).
 - Con «No rastrear», Global Privacy Control o la casilla **No participar en
   la medición** del selector no se manda nada. Al desmarcarla se vuelve a medir
-  desde la siguiente carga de la página: lo que se hizo mientras valía el «no»
-  no se manda.
+  desde la siguiente carga de la página: lo que se hizo mientras valía el «no»,
+  también en otra pestaña abierta, no se manda, y esas visitas no entran en la
+  cuenta de cuántas van. La versión que se eligió entonces sí se cuenta
+  después, como la de cualquiera que la usa.
 - Un navegador que no deja guardar (los datos de sitios bloqueados, o sin
   espacio) tampoco se mide: quien dijera que no tendría que repetirlo en cada
   visita, y cada visita contaría como la primera de otra persona. Por eso los

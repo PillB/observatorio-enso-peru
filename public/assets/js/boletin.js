@@ -410,7 +410,7 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json (60 entradas como máximo); la lista
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json, que deja fuera los más viejos si no caben; la lista
  * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
 function damageReports(s, reps) {
   if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;

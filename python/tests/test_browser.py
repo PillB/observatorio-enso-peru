@@ -711,10 +711,16 @@ def test_memoria_lists_that_do_not_fit_say_how_many_there_are(site, page):
     go(page, base, "memoria?vista=resumen&nivel=distrito")
     expect(ranking).to_contain_text(re.compile(r"Los 40 primeros de 1\s?\d{3} con los filtros elegidos"), timeout=20000)
     expect(ranking.locator("tbody tr")).to_have_count(40)
+    grandes = page.locator("section", has=page.locator("#hz-great-h"))
+    resto = grandes.locator("details.more")
+    expect(resto.locator("summary")).to_have_text(re.compile(r"^Ver los otros \d[\d\s]* lugares \(son \d[\d\s]* en total\)$"))
+    otros, total = (int(re.sub(r"\s", "", n)) for n in re.findall(r"\d[\d\s]*\d", resto.locator("summary").inner_text()))
+    assert resto.locator("tbody tr").count() == otros and grandes.locator("tbody tr").count() == total
     go(page, base, "memoria?vista=puntos&nivel=distrito")
     for que in ("Ríos, quebradas y lagunas", "Centros poblados"):
         expect(page.locator(".hz-prof")).to_contain_text(re.compile(rf"{que} más nombrados \(10 de \d[\d\s]*\)"), timeout=20000)
     expect(page.locator(".hz-prof [data-foco]")).to_have_count(20)
+    expect(page.locator(".hz-prof")).to_contain_text("Los que no están en estas listas se ven en el mapa al elegir su departamento.")
 
 
 def test_memoria_says_which_seasons_have_no_records(site, page):

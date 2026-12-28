@@ -73,21 +73,18 @@ export function lee(caja = almacen()) {
   }
 }
 
-/** Devuelve si quedó guardado: con los datos de sitios bloqueados o sin espacio, no; y hay navegadores que lo aceptan y no lo guardan. */
+/** Devuelve si quedó guardado: con los datos de sitios bloqueados o sin espacio, no; y hay navegadores que lo aceptan y no lo
+ * guardan. Si no se pudo escribir una lista ya vacía, se borra la clave, que no pide espacio: esos lugares no pueden volver. */
 export function guarda(estado, caja = almacen()) {
   const texto = JSON.stringify(estado);
   try {
     caja.setItem(CLAVE, texto);
-    return caja.getItem(CLAVE) === texto;
-  } catch {
-    return false;
+    if (caja.getItem(CLAVE) === texto) return true;
+  } catch { /* sigue abajo */ }
+  if (!estado.lugares.length && lee(caja).lugares.length) {
+    try { caja.removeItem(CLAVE); } catch { /* tampoco deja borrar: `lee` lo dice */ }
   }
-}
-
-/** Para borrar los lugares donde ya no se puede escribir: quitar la clave no pide espacio. Devuelve si ya no queda ninguno. */
-export function olvida(caja = almacen()) {
-  try { caja.removeItem(CLAVE); } catch { /* sin almacenamiento tampoco hay nada guardado */ }
-  return !lee(caja).lugares.length;
+  return false;
 }
 
 /** Une lo que cambió esta pestaña desde que leyó (`leido`) con lo que hay guardado ahora (`hay`), que otra pestaña pudo cambiar.

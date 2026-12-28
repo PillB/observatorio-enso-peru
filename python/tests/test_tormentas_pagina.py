@@ -444,11 +444,18 @@ def test_un_calculo_nuevo_no_cierra_lo_que_alguien_esta_leyendo(abre):
 def test_si_el_navegador_no_deja_guardar_quitar_todavia_se_puede_deshacer(abre):
     page, _ = abre()
     _guarda_el_mas_probable(page)
+    _agrega_punto(page, "Bodega dos")
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
-    page.locator("[data-quita]").click()
-    assert "no deja guardar" in page.locator(".to-mensaje").inner_text()
+    page.locator("[data-quita]").last.click()
+    assert "no deja guardar el cambio: lo que quitó volverá" in page.locator(".to-mensaje").inner_text()
     page.locator("[data-deshaz]").click()
-    assert page.locator(".to-mios li").count() == 1
+    assert page.locator(".to-mios li").count() == 2
+    page.locator("[data-quita]").last.click()
+    page.locator("[data-quita]").click()  # el último: una lista vacía sí se puede dejar, borrando la clave
+    assert "volverá" not in page.locator(".to-mensaje").inner_text()
+    page.reload()
+    page.locator("[data-clase]").wait_for()
+    assert page.locator(".to-mios li").count() == 0
 
 
 @pytest.mark.browser
@@ -606,6 +613,20 @@ def test_borrar_todos_sin_espacio_borra_de_verdad_o_dice_que_no(abre):
     page.locator("[data-borra]").click()
     dicho = page.locator(".to-mensaje").inner_text()
     assert "no deja borrar lo guardado" in dicho and "Se borraron" not in dicho, dicho
+
+
+@pytest.mark.browser
+def test_pulsar_dos_veces_borrar_todos_no_los_trae_de_vuelta(abre):
+    """El foco pasaba a «Deshacer», fuera de la vista: el segundo Enter, o dejarlo apretado, devolvía los lugares a un equipo compartido."""
+    page, _ = abre()
+    for n in ("uno", "dos"):
+        _agrega_punto(page, f"Bodega {n}")
+    page.locator("[data-borra]").focus()
+    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")
+    assert page.locator(".to-mios li").count() == 0 and _guardado(page)["lugares"] == []
+    page.locator("[data-deshaz]").click()
+    assert page.locator(".to-mios li").count() == 2
 
 
 @pytest.mark.browser

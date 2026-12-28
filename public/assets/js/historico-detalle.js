@@ -511,7 +511,7 @@ export function pointsView(ctx) {
         [n0(aguas.length), 'ríos, quebradas y lagunas nombrados (por cuenca)']])}
       ${masNombrados('Ríos, quebradas y lagunas', aguas, (w) => `${w.name}${basinTag(w)}`)}
       ${masNombrados('Centros poblados', named(recs, X, 'lugar'), (w) => `${w.name} (${H.shortName(D, w.where)})`)}
-      <p class="muted small">Un punto de campo es el que trae la ficha de la fuente (SINPAD, DesInventar) cuando no es uno por defecto; un centro poblado o un río salen del texto del registro, dentro de su distrito (ver «Cómo se ubicó cada registro» en la metodología). Toque un río o un centro poblado para ver sus registros.</p></div>`;
+      <p class="muted small">Un punto de campo es el que trae la ficha de la fuente (SINPAD, DesInventar) cuando no es uno por defecto; un centro poblado o un río salen del texto del registro, dentro de su distrito (ver «Cómo se ubicó cada registro» en la metodología). Toque un río o un centro poblado para ver sus registros. Los que no están en estas listas se ven en el mapa al elegir su departamento.</p></div>`;
   }
   return { svg, legend, control: '', side, extra: '', label };
 }

@@ -52,6 +52,7 @@ export async function montar(caja, { resto, anota }) {
 }
 
 const NO_GUARDA = 'Este navegador no deja guardar: sus lugares se perderán al cerrar la página.';
+const NO_QUITA = 'Este navegador no deja guardar el cambio: lo que quitó volverá al abrir otra vez la página.';
 /** El título de la pestaña sin lo que esta página le puso delante: al volver, la anterior puede no haberlo quitado todavía. */
 const sinPrefijo = (titulo) => titulo.replace(/^(?:\([^)]*\) )+/, '');
 
@@ -345,13 +346,13 @@ class Pagina {
 
   /** Cada cambio se hace sobre lo guardado ahora, no sobre lo que esta pestaña leyó al abrir: si no, la última en guardar borra lo
    * que agregó la otra. `hace` cambia lo propio y devuelve qué decir. Si el navegador no deja guardar, se dice después: en lo ya
-   * dicho puede estar el botón de deshacer. */
-  cambia(hace) {
+   * dicho puede estar el botón de deshacer. `aviso`: qué falta decir si no quedó guardado. */
+  cambia(hace, aviso = () => NO_GUARDA) {
     this.junta();
     this.dicho = hace(this.propio) || this.dicho;
     this.sinGuardar = !L.guarda(this.propio);
     this.leido = L.lee();
-    this.pon('.to-mensaje', this.sinGuardar ? html`${this.dicho} ${NO_GUARDA}` : this.dicho);
+    this.pon('.to-mensaje', this.sinGuardar ? html`${this.dicho} ${aviso(this.leido.lugares)}` : this.dicho);
     this.dibuja();
   }
 
@@ -361,17 +362,17 @@ class Pagina {
     this.cambia((p) => {
       p.lugares = L.quita(p.lugares, fuera);
       return html`${texto} <button type="button" class="tb-link" data-deshaz>Deshacer</button>`;
-    });
-    if (!this.propio.lugares.length) this.$('[data-deshaz]')?.focus({ preventScroll: true }); // ya no hay otro «Quitar» donde seguir
+    }, (guardados) => (L.quita(guardados, fuera).length < guardados.length ? NO_QUITA : ''));
+    // Solo si el foco se perdió: quien pulsa Enter dos veces en «Borrar todos» no debe caer en «Deshacer» y traerlos de vuelta.
+    const { body, activeElement } = this.caja.ownerDocument;
+    if (activeElement === body) this.$('[data-deshaz]')?.focus({ preventScroll: true });
   }
 
   borraTodos() {
     this.relee(); // también los que otra pestaña acaba de agregar: así «Deshacer» los devuelve
     if (!this.propio.lugares.length) return;
     this.quita(this.propio.lugares, 'Se borraron todos los lugares de este navegador.');
-    if (this.sinGuardar && !L.olvida()) this.mensaje('Este navegador no deja borrar lo guardado: sus lugares volverán al abrir otra vez la página. Bórrelos desde los ajustes del navegador, en los datos de este sitio.');
-    else if (this.sinGuardar) this.pon('.to-mensaje', this.dicho); // quedaron borrados: no va que «se perderán»
-    this.leido = L.lee();
+    if (this.leido.lugares.length) this.mensaje('Este navegador no deja borrar lo guardado: sus lugares volverán al abrir otra vez la página. Bórrelos desde los ajustes del navegador, en los datos de este sitio.');
   }
 
   /** `bien`: qué decir si entraron todos. */

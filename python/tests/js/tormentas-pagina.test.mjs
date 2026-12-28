@@ -265,12 +265,23 @@ describe('lugares propios', () => {
     assert.equal(L.guarda(estado, { setItem() {}, getItem: () => null }), false, 'hay navegadores que aceptan y no guardan');
   });
 
-  it('olvidar los lugares no pide espacio, y dice si alguno se quedó', () => {
-    const c = caja(JSON.stringify({ lugares: [{ nombre: 'Bodega', lat: -5.2, lon: -80.6 }] }));
-    const lleno = () => { throw new Error('lleno'); };
-    assert.equal(L.olvida({ ...c, removeItem: lleno }), false);
-    assert.equal(L.olvida({ ...c, setItem: lleno }), true);
-    assert.deepEqual(L.lee(c).lugares, []);
+  it('una lista vacía que no se pudo escribir borra la que había; lo demás se queda como estaba', () => {
+    const con = JSON.stringify({ umbral: 40, minutos: 60, lugares: [{ nombre: 'Bodega', lat: -5.2, lon: -80.6 }] });
+    const lleno = () => { throw new Error('lleno'); }, vacia = { umbral: 40, minutos: 60, lugares: [] };
+    for (const setItem of [lleno, () => {}]) {
+      const c = caja(con);
+      assert.equal(L.guarda(vacia, { ...c, setItem }), false);
+      assert.deepEqual(L.lee(c).lugares, []);
+      const d = caja(con);
+      assert.equal(L.guarda({ ...vacia, lugares: [{ nombre: 'Otra', lat: -5, lon: -80 }] }, { ...d, setItem }), false);
+      assert.equal(L.lee(d).lugares[0].nombre, 'Bodega');
+    }
+    const sin = caja(JSON.stringify({ ...vacia, minutos: 120 }));
+    L.guarda(vacia, { ...sin, setItem: lleno });
+    assert.equal(L.lee(sin).umbral, 40, 'sin lugares que borrar, el porcentaje guardado no se pierde');
+    const terco = caja(con);
+    assert.equal(L.guarda(vacia, { ...terco, setItem: lleno, removeItem: lleno }), false);
+    assert.equal(L.lee(terco).lugares.length, 1);
   });
 
   it('dos pestañas: vale lo que hizo cada una, se haya podido guardar o no', () => {

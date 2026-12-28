@@ -294,15 +294,22 @@ def test_the_box_shows_the_refusal_that_is_in_force(site, browser):
     base, _ = site
     ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
     ctx.add_init_script("globalThis.ENSO_BACKEND = true; Object.defineProperty(Navigator.prototype, 'sendBeacon', {value: undefined});")
-    pg, sent = ctx.new_page(), []
-    pg.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
+    pg, otra, sent = ctx.new_page(), ctx.new_page(), []
+    ctx.on("request", lambda r: sent.append(r.url) if r.method == "POST" else None)
     sale = "window.dispatchEvent(new Event('pagehide'))"
+    visitas = "JSON.parse(localStorage.getItem('enso-uso-visitas')).n"
     casilla, dice = pg.get_by_label(re.compile("No participar en la medición")), pg.locator("#ver-optout-st")
     try:
+        go(otra, base)
         go(pg, base)
+        assert pg.evaluate(visitas) == 2
         pg.locator("#ver-btn").click()
         casilla.check()
         expect(dice).to_have_text("")
+        go(otra, base, "zona")  # con el «no» puesto en la otra pestaña
+        tercera = ctx.new_page()
+        go(tercera, base)
+        assert tercera.evaluate(visitas) == 2, "una visita con el «no» no se cuenta para después"
         go(pg, base, "datos")
         pg.locator("#ver-btn").click()
         pg.evaluate("() => { window.quita = Storage.prototype.removeItem; Storage.prototype.removeItem = () => { throw new DOMException('no', 'SecurityError'); }; }")
@@ -311,8 +318,9 @@ def test_the_box_shows_the_refusal_that_is_in_force(site, browser):
         pg.evaluate("() => { Storage.prototype.removeItem = window.quita; }")
         casilla.uncheck()
         expect(casilla).not_to_be_checked()
-        expect(dice).to_have_text("Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo hasta ahora no se manda.")
+        expect(dice).to_have_text("Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo mientras la casilla estaba marcada no se manda.")
         pg.evaluate(sale)
+        otra.evaluate(sale)
         pg.wait_for_timeout(300)
         assert sent == []
         pg.reload()

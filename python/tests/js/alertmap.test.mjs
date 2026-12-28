@@ -613,6 +613,8 @@ describe('en el nivel más alto, cada institución con sus departamentos', () =>
   it('la que no dice departamento va primero y no se queda con el de otra', () => {
     assert.equal(dice([rojo('SENAMHI', ['08']), alarma]), 'Alarma de tsunami de DHN (sin departamento en su fuente); Rojo de SENAMHI en Cusco.');
     assert.equal(dice([alarma]), 'Alarma de tsunami de DHN.');
+    // Y si la misma institución tiene otro aviso con departamento, el nacional tampoco se queda con él.
+    assert.equal(dice([rojo('DHN', ['23']), rojo('DHN', [])]), 'Rojo de DHN (sin departamento en su fuente); Rojo de DHN en Tacna.');
   });
 
   it('dos instituciones en departamentos distintos no se mezclan, y en los mismos se nombran juntas', () => {

@@ -402,7 +402,7 @@ function panelHtml() {
 const optOutState = () => ({
   navegador: 'Su navegador ya pide no rastrear: no se manda nada.',
   'sin-memoria': `Este navegador no deja guardar su elección. Mientras siga así, no se manda nada.${choseOut() ? ' Si en otra visita ve la casilla vacía, márquela otra vez.' : ''}`,
-  recargar: 'Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo hasta ahora no se manda.',
+  recargar: 'Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo mientras la casilla estaba marcada no se manda.',
 })[whyNotMeasured()] || '';
 
 function toggleOptOut(box) {
@@ -546,20 +546,24 @@ const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(
 const usage = {
   t: {}, v: {}, u: {}, c: [], fresh: false, vb: '', rb: '', last: Date.now(), tick: Date.now(), route: null, tabs: new Set(),
 
+  /** Suma una visita en este navegador y guarda en qué tramo cae, para mandarlo una vez. */
+  visit(now) {
+    let st = null;
+    try { st = JSON.parse(storage(VISITS_KEY) || 'null'); } catch { /* nada */ }
+    const n = (st?.n || 0) + 1;
+    const gap = st?.at ? (now - st.at) / 864e5 : null;
+    storage(VISITS_KEY, JSON.stringify({ n, at: now }));
+    this.fresh = true;
+    this.vb = visitBucket(n);
+    this.rb = n > 1 ? gapBucket(gap) : '';
+  },
+
   start() {
     const now = Date.now();
     let ses = null;
     try { ses = JSON.parse(ss(SESSION_KEY) || 'null'); } catch { /* nada */ }
-    if (!ses || now - ses.at > SESSION_GAP_MS) {
-      let st = null;
-      try { st = JSON.parse(storage(VISITS_KEY) || 'null'); } catch { /* nada */ }
-      const n = (st?.n || 0) + 1;
-      const gap = st?.at ? (now - st.at) / 864e5 : null;
-      storage(VISITS_KEY, JSON.stringify({ n, at: now }));
-      this.fresh = true;
-      this.vb = visitBucket(n);
-      this.rb = n > 1 ? gapBucket(gap) : '';
-    }
+    addEventListener('storage', choseOut); // un «no» marcado en otra pestaña vale aquí desde ya
+    if (!choseOut() && (!ses || now - ses.at > SESSION_GAP_MS)) this.visit(now); // con un «no», tampoco se cuenta para después
     ss(SESSION_KEY, JSON.stringify({ at: now }));
     const act = () => { this.last = Date.now(); };
     for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) addEventListener(ev, act, { passive: true, capture: true });

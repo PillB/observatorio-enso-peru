@@ -55,8 +55,9 @@ atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actua
 momentos: llevan los niveles del corte de su edición.
 
 **Lo que no cabe se cuenta.** `boletin.json` trae todas las provincias de cada departamento y todos los reportes de daños
-de las 72 horas que hay en `feed.json`, que guarda como máximo 60 avisos y reportes (`ALERTS_MAX`): en una emergencia grande
-puede faltar alguno, y eso todavía no se dice. Los lugares de un aviso van en la fila de su departamento, no en la de todos los
+de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo y, en los lugares que queden hasta 60
+(15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`): en una emergencia grande puede faltar un reporte de daños, y eso
+todavía no se dice. Los lugares de un aviso van en la fila de su departamento, no en la de todos los
 que toca. Cada salida recorta a su medida y dice cuántos faltan: la tabla, cuatro provincias «y 16 más»; la tarjeta
 de un departamento, los avisos y reportes detrás de «Ver N más»; el correo, ocho cambios y «Y 4 cambios más en el
 boletín»; la imagen, los cambios enteros que entran y la cuenta de los demás; la hoja impresa, los nombres de los

@@ -20,11 +20,11 @@ JS = REPO / "public/assets/js"
 #: Un UBIGEO, una fecha ISO o una inicial: se reconocen por el nombre de lo que se corta y no solo por el largo, porque
 #: ``places.slice(0, 4)`` también corta en 4.
 DE_TEXTO = re.compile(r"""
-    (code|codigo|ubigeo|area|[cu]) (\)?\[:|\??\.slice\(0,\ ) [24] \D
-  | (start|end|period|observed|\w+[aA]t|published|latest|since|from|until|fecha|iso|'9999'|[dst]) \)? (\[:|\??\.slice\(0,\ ) (1|4|7|10|13|16|19) \D""", re.X)
-LARGO = r"([A-Za-z_][\w.]*(?:\[\w+\])?(?:\s*[-+*]\s*\d+)?|\d+(?:\s*[-+*]\s*\d+)?)"
-CORTE_JS = re.compile(rf"[\w\])}}']+\s*\??\.\s*slice\(\s*0\s*,\s*{LARGO}\s*\)")
-CORTE_PY = re.compile(rf"[\w\])}}\"']+\[\s*:\s*{LARGO}\s*\]")
+    (code|codigo|ubigeo|area|[cu]) (\)?\[:|\??\.slice\(0,\ ) [24] [])]
+  | (start|end|period|observed|\w+[aA]t|published|latest|since|from|until|date|fecha|corte|iso|toISOString\(|'9999'|[dst]) \)? (\[:|\??\.slice\(0,\ ) (1|4|7|10|13|16|19) [])]""", re.X)
+#: Desde el principio y hasta un tope, que puede ser una cuenta («n || 5»). «Hasta el penúltimo» (-1) no es un tope.
+CORTE_JS = re.compile(r"(?:toISOString\(\)|[\w\])}'])+\s*\??\.\s*slice\(\s*0\s*,(?!\s*-)\s*((?:[^(),]|\((?:[^()]|\([^()]*\))*\))+?)\s*\)")
+CORTE_PY = re.compile(r"[\w\])}\"']+\[\s*0?\s*:(?!\s*-)\s*([^\[\]:]+(?:\[[^\[\]]*\][^\[\]:]*)?)\]")
 
 #: archivo -> {corte: lo que dice cuántos faltan, tal como está escrito en ese archivo}
 SE_CUENTAN = {
@@ -48,7 +48,6 @@ SE_CUENTAN = {
 }
 #: archivo -> {corte: por qué no esconde nada}
 NO_SON_LISTA = {
-    "ab.js": {").slice(0, 10)": "la fecha de hoy"},
     "alertmap.js": {"s.slice(0, max - 1)": "texto con «…»"},
     "avisos-hoy.js": {"PHONES.slice(0, 2)": "Defensa Civil y Bomberos, en una frase; los cuatro teléfonos están en el Asistente"},
     "historico-detalle.js": {"1]).slice(0, n)": "topEntries: quien la llama elige n y titula «los más»",
@@ -65,12 +64,12 @@ NO_SON_LISTA = {
     "tablero/tormentas/lugares.js": {"'').slice(0, 80)": "el largo de un nombre escrito por la persona"},
     "tablero/tormentas/mapa.js": {"tormentas.slice(0, CON_RECORRIDO)": "las flechas de las tormentas más grandes; el mapa pinta todas"},
     "zona.js": {"out.slice(0, n)": "los distritos más cercanos que se piden", "0])).slice(0, 5)": "bajo «con más personas en riesgo»",
-                "m.slice(0, 3)": "abreviatura de un mes", ").slice(0, 7)": "el mes de hoy", "by.slice(0, 2)": "suma los dos niveles más altos, riesgo alto y muy alto"},
+                "m.slice(0, 3)": "abreviatura de un mes", "by.slice(0, 2)": "suma los dos niveles más altos, riesgo alto y muy alto"},
     "boletin.py": {"t[: n - 1]": "texto con «…»", '")[:2]': "año y mes de «2026-12»", ")[:16]": "la huella del estado", '"")[:1]': "la inicial de un texto", "True)[:2]": "las dos categorías más probables del ENFEN, con su porcentaje",
                    "1][:3]": "abreviatura de un mes", "'top'][:3]": "los tres primeros tras «sobre todo en»", "rep[:3]": "titulares de muestra; la cuenta va en ``reports``",
                    "0][:300]": "la primera frase de un resumen", '"muyAlto"])[:5]': "los distritos «sobre todo en» del CENEPRED",
                    "recent[:KEEP_RECENT]": "las ediciones que guarda el canal Atom"},
-    "boletin_img.py": {"t[:n]": "texto con «...» en la imagen"},
+    "boletin_img.py": {"h[0:2]": "el rojo de un color «#rrggbb»", "t[:n]": "texto con «...» en la imagen"},
 }
 
 
@@ -84,11 +83,17 @@ def _archivos() -> dict[str, tuple[Path, re.Pattern]]:
     return paginas | {n: (REPO / "python/enso" / n, CORTE_PY) for n in ("boletin.py", "boletin_img.py")}
 
 
+def _anotados(nombre: str) -> Counter:
+    """Los cortes anotados de un archivo. El mismo texto varias veces se anota una, con su cuenta: «corte.slice(0, 5) ×3»."""
+    partes = [k.partition(" ×") for k in [*SE_CUENTAN.get(nombre, {}), *NO_SON_LISTA.get(nombre, {})]]
+    return Counter({texto: int(veces or 1) for texto, _, veces in partes})
+
+
 @pytest.mark.parametrize("nombre", _archivos())
 def test_cada_corte_dice_cuantos_faltan_o_por_que_no_es_una_lista(nombre):
     hay = _cortes(*_archivos()[nombre])
-    anotados = Counter([*SE_CUENTAN.get(nombre, {}), *NO_SON_LISTA.get(nombre, {})])
-    assert not hay - anotados, f"{nombre}: corte sin anotar {dict(hay - anotados)}: diga cuántos faltan (corta, joinEs, join_es) y anótelo aquí"
+    anotados = _anotados(nombre)
+    assert not hay - anotados, f"{nombre}: corte sin anotar {dict(hay - anotados)}: diga cuántos faltan (corta, joinEs, join_es) y anótelo aquí; si se repite, con « ×3»"
     assert not anotados - hay, f"{nombre}: ya no existe {dict(anotados - hay)}: quítelo de la lista"
 
 
@@ -100,6 +105,8 @@ def test_el_texto_que_cuenta_los_que_faltan_sigue_en_el_archivo(nombre, corte, d
 @pytest.mark.parametrize("texto, patron, halla", [
     ("rows.slice(0, 14)", CORTE_JS, ["14"]), ("[...m].sort().slice(0, TOP).map(f)", CORTE_JS, ["TOP"]), ("x.slice(0, T.shown)", CORTE_JS, ["T.shown"]),
     ("s.places?.slice(0, 5)", CORTE_JS, ["5"]), ("rows\n    .slice(0, 5)", CORTE_JS, ["5"]), ("x.slice(0, TOPE - 1)", CORTE_JS, ["TOPE - 1"]), ("x.slice(0, 3 * 4)", CORTE_JS, ["3 * 4"]),
+    ("x.slice(0, n || 5)", CORTE_JS, ["n || 5"]), ("x.slice(0, chico ? 4 : 8)", CORTE_JS, ["chico ? 4 : 8"]), ("x.slice(0, Math.min(5, n))", CORTE_JS, ["Math.min(5, n)"]),
+    ('s["places"][0:4]', CORTE_PY, ["4"]), ("x[:limit or 5]", CORTE_PY, ["limit or 5"]), ("x[:len(y) + 1]", CORTE_PY, ["len(y) + 1"]), ("x[:-1]", CORTE_PY, []), ("x[0]", CORTE_PY, []),
     ("x.slice(1, 3)", CORTE_JS, []), ("x.slice(0, -1)", CORTE_JS, []), ('s["places"][:6]', CORTE_PY, ["6"]), ("x[1:6]", CORTE_PY, [])])
 def test_el_buscador_ve_los_cortes_y_no_otra_cosa(texto, patron, halla):
     assert [m.group(1) for m in patron.finditer(texto)] == halla
@@ -107,7 +114,7 @@ def test_el_buscador_ve_los_cortes_y_no_otra_cosa(texto, patron, halla):
 
 @pytest.mark.parametrize("texto, patron, se_anota", [
     ("joinEs(s.places.slice(0, 4))", CORTE_JS, True), ("deps.slice(0, 2).map(f)", CORTE_JS, True), ('join_es(s["places"][:4])', CORTE_PY, True), ("sorted(x)[:10]", CORTE_PY, True),
-    ("r.code.slice(0, 4)", CORTE_JS, False), ("doc.generatedAt.slice(0, 10)", CORTE_JS, False), ("String(iso).slice(0, 10)", CORTE_JS, False), ("code[:2]", CORTE_PY, False),
+    ("r.code.slice(0, 4)", CORTE_JS, False), ("doc.generatedAt.slice(0, 10)", CORTE_JS, False), ("String(iso).slice(0, 10)", CORTE_JS, False), ("new Date().toISOString().slice(0, 10)", CORTE_JS, False), ("f(x).slice(0, 10)", CORTE_JS, True), ("code[:2]", CORTE_PY, False),
     ("codes.slice(0, 2)", CORTE_JS, True), ("fechas.slice(0, 10)", CORTE_JS, True), ("code.slice(0, 20)", CORTE_JS, True)])
 def test_un_largo_de_fecha_o_de_codigo_no_disculpa_a_una_lista(texto, patron, se_anota):
     (m,) = patron.finditer(texto)
