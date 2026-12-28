@@ -96,7 +96,7 @@ medio, o noticias de impactos sin lugar.
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de
   Ica» sí ubican. En «los ríos Chillón, Rímac y Lurín» ninguno es el distrito del mismo
   nombre; los que están en `LANDMARKS` dan su departamento (Lima), salvo el Santa
-  junto a ríos de La Libertad: desemboca en el límite de los dos. «B.A.P. Tacna» es un
+  junto a ríos de otro departamento: desemboca en el límite de Áncash con La Libertad. «B.A.P. Tacna» es un
   buque.
 - **Homónimos extranjeros**: Jaén (España), Loreto (Hidalgo), Junín
   (Ecuador y Argentina), Cañete (Chile)… Se descartan por la lista de

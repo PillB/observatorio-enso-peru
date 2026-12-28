@@ -82,6 +82,7 @@ def test_reported_misplacements(title, codes):
     # … salvo el Santa, que desemboca en el límite de La Libertad con Áncash.
     ("Inspeccionan puentes de La Libertad sobre los ríos Moche, Virú, Chao y Santa", ["13"]),
     ("Alertan por la crecida de los ríos Santa, Nepeña y Casma", ["02"]),
+    ("La Libertad: crecida de los ríos Chao y Santa", ["13"]),
     ("Piura: alertan de crecidas en los ríos Chira, Piura y Tumbes", ["20", "24"]),
     # … y ubican la nota en su departamento, como «el río Piura»…
     ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
@@ -167,6 +168,9 @@ def test_reported_misplacements(title, codes):
     # Un buque no es el puerto cuyo nombre lleva, y lo que sigue a la coma sí es un lugar.
     ("El B.A.P. Chimbote y el BAP Talara llevan ayuda a Tumbes", ["24"]),
     ("El BAP «Tacna» y el B. A. P. Pisco llevan ayuda a Tumbes", ["24"]),
+    ("Llega el BAP Tacna y Piura recibe la ayuda", ["20"]),
+    ("Los BAP Chimbote y Talara llevan ayuda a Tumbes", ["24"]),
+    ("Los buques B.A.P. Tacna, Paita y Pisco llevan ayuda a Tumbes", ["24"]),
     ("Con el BAP Paita, Tumbes y Piura reciben ayuda", ["24", "20"]),
     # Un nombre que también es una palabra no basta con un vecino cualquiera: ni con otro igual, ni con uno de otra frase.
     ("Vecinos de Canta y Supe piden ayuda", []),

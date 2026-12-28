@@ -167,8 +167,9 @@ ANTI_RE = re.compile(
     r"\b(?P<w>" + _ANTI_WORDS + r")"
     r"\)?\.?\s+(?:(?:de|del|la|el|los|las|a|usuarios de|campesina de|nativa de|nacional de|regional de|"
     r"de apoyo de|docente de|de salud de|de armas de)\s+){0,2}$", re.I)
-#: «B.A.P. Tacna», «BAP Chimbote y Talara»: buques, y no los puertos cuyo nombre llevan.
-SHIP_RE = re.compile(r"\b[Bb]\.?\s?[Aa]\.?\s?[Pp]\.?\s*[\"“«'‘]?(?:[A-Z]\w+[\"”»'’]?\s+[yYeE]\s+)?$")
+#: «B.A.P. Tacna», «los BAP Chimbote y Talara»: buques, y no los puertos cuyo nombre llevan.
+_BAP = r"[Bb]\.?\s?[Aa]\.?\s?[Pp]\.?\s*"
+SHIP_RE = re.compile(rf"\b(?:{_BAP}|(?i:los|buques)\s+{_BAP}(?:[\"“«'‘]?[A-Z]\w+[\"”»'’]?(?:\s*,\s*|\s+[yYeE]\s+))+)[\"“«'‘]?$")
 #: «los ríos Chillón, Rímac y Lurín»: siguen siendo ríos aunque el primero no esté en el nomenclátor.
 RIVERS_RE = re.compile(
     r"\b(?P<w>(?i:rios|quebradas|cuencas|subcuencas))\s+(?:(?i:de|del|los|las|rios)\s+){0,3}"
@@ -293,7 +294,7 @@ LANDMARKS = {
     "huaytapallana": "1201", "lomas de lachay": "1508", "rio piura": "20", "rio chira": "20", "rio tumbes": "24",
     "rio zarumilla": "24", "rio rimac": "15", "rio chillon": "15", "rio lurin": "15", "rio santa": "02",
     "rio la leche": "14", "rio chancay-lambayeque": "14", "rio ica": "11", "rio pisco": "11", "rio moche": "13",
-    "rio chicama": "13", "rio jequetepeque": "13", "rio viru": "13", "rio chili": "04",
+    "rio chicama": "13", "rio jequetepeque": "13", "rio viru": "13", "rio chao": "13", "rio chili": "04",
     "rio camana": "04", "rio majes": "04", "rio caplina": "23", "rio tambo": None, "quebrada del diablo": "2301",
     "volcan misti": "04", "el misti": "04", "volcan ubinas": "1802", "volcan sabancaya": "0405",
     "volcan huaynaputina": "18", "quebrada huaycoloro": "150118", "quebrada de huaycoloro": "150118",
@@ -670,11 +671,15 @@ class Gazetteer:
         """Los de ``WEAK_WITH_DEPARTMENT`` al final: «en Canta, sierra de Lima» nombra el departamento después."""
         return sorted(found, key=lambda m: m.name in WEAK_WITH_DEPARTMENT)
 
-    def _beside(self, m: Match, found: list[Match]) -> set[str]:
-        """Los departamentos de los otros nombres de su enumeración: «en las zonas de Canta y Matucana»."""
-        lists = list(accumulate(not x.chained for x in found))
-        near = [self._resolve(x.codes, x.hint) for x in found if lists[x.pos] == lists[m.pos] and x.name not in WEAK]
-        return {c[:2] for codes in near if len(codes) == 1 for c in codes}
+    def _beside(self, found: list[Match]) -> list[set[str]]:
+        """Por cada nombre, los departamentos de los otros de su enumeración: «en las zonas de Canta y Matucana»."""
+        lists = list(accumulate(not m.chained for m in found))
+        near: dict[int, set[str]] = {n: set() for n in lists}
+        for n, m in zip(lists, found):
+            codes = self._resolve(m.codes, m.hint)
+            if len(codes) == 1 and m.name not in WEAK:
+                near[n].add(min(codes)[:2])
+        return [near[n] for n in lists]
 
     @staticmethod
     def national(text: str) -> bool:
@@ -722,6 +727,7 @@ class Gazetteer:
         deps: list[str] = []
         provs: list[str] = []
         named: set[tuple[str, str]] = set()  # (nombre, código): «Chota» ya es la provincia
+        beside = self._beside(found)
         for m in self._in_order(found):
             codes = self._resolve(m.codes, m.hint)
             if len(codes) != 1:
@@ -745,7 +751,7 @@ class Gazetteer:
                         or (c == default_dep and m.cue in ("start", "prep") and m.name in WEAK_DEPARTMENTS)
                     conf = 0.85
                 else:  # «Grau», «Jorge Basadre»: provincia de nombre común, con palabra de nivel o su departamento
-                    ok = m.cue == "level" or (m.cue == "prep" and c[:2] in {*deps, *self._beside(m, found)})
+                    ok = m.cue == "level" or (m.cue == "prep" and c[:2] in {*deps, *beside[m.pos]})
                     conf = 0.85
                 if not ok:
                     continue

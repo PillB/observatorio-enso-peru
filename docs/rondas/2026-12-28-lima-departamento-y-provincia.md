@@ -64,7 +64,7 @@ DOM y DSV, ARC y QRE leyeron el commit 9e2e9c93 y aprobaron con cambios. Cada pu
     primer nombre, o a lo que se le une con «y».
 17. DOM: una lista de ríos en mayúsculas daba el distrito de Lurín. Fixed.
 18. ARC: ordenar todos los nombres comunes al final ubicaba «Luya Urco», un barrio de Chachapoyas, en la provincia de Luya. Fixed.
-19. QRE: dos objeciones de arriba no tenían una prueba que pudiera fallar. Fixed: 34 cambios deliberados de estas reglas, todos notados.
+19. QRE: dos objeciones de arriba no tenían una prueba que pudiera fallar. Fixed: 45 cambios deliberados de estas reglas, todos notados.
 20. DOM: las tres muestras etiquetadas casi no contienen estos casos, así que su 0 % dice poco de este cambio. Fixed: dos lectores, sin ver
     las reglas ni su resultado y cada uno por su lado, etiquetaron 110 notas (70 de las que cambiaban y 40 que no); coinciden en 99. Notas
     con un lugar equivocado según los dos, de las 110: 12 con las reglas de antes y 5 con las nuevas. Con un lugar que falta: 29 y 12. La
@@ -72,11 +72,11 @@ DOM y DSV, ARC y QRE leyeron el commit 9e2e9c93 y aprobaron con cambios. Cada pu
     Pucallpa y mostró el punto 21; con las reglas finales son 4 y 4, pero esa cifra ya no es a ciegas. Las etiquetas no se guardan aquí
     porque los titulares nombran a personas.
 21. «Lluvias en Piura y Chimbote» perdía Chimbote, y toda ciudad cuyo nombre no es el de su provincia (Pucallpa, Tarapoto, Iquitos), si la
-    nota nombraba otro departamento. Es una falla anterior a este cambio. Fixed: 63 capitales de provincia cuentan. No, las que también son
+    nota nombraba otro departamento. Es una falla anterior a este cambio. Fixed: 64 capitales de provincia cuentan. No, las que también son
     un apellido o una palabra (Yauri, Puquio, Mendoza; DOM y QRE). Se leyeron las 243 notas que cambian; una queda mal («Chincha Alta», un
     centro poblado de Picota). Accepted: T159.
 22. La misma lectura mostró que los buques «B.A.P. Tacna» y «B.A.P. Paita» ponían en Tacna o en Paita las notas de su ayuda a Piura y
-    Arequipa. Fixed: «B.A.P.» anula el nombre, y no lo que sigue a la coma.
+    Arequipa. Fixed: «B.A.P.» anula el nombre, y en plural («los BAP Chimbote y Talara»), la enumeración.
 23. DOM y los dos lectores: los ríos «Moche, Virú, Chao y Santa» agregaban Áncash a una nota de puentes de La Libertad. Fixed: junto a ríos
     de otro departamento, el Santa no dice Áncash.
 
