@@ -676,7 +676,7 @@
       "id": "65ec1f88-a7cd-4e12-824d-778bfc67c72a",
       "name": "Agente investigador",
       "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
+      "typeVersion": 3,
       "position": [
         2960,
         -420

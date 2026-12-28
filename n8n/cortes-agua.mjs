@@ -74,7 +74,7 @@ const modeloSolo = (nombre, pos) => nodo(nombre, lc('chainLlm'), 1.7, pos, {
   promptType: 'define', text: '={{ $json.cortes }}', messages: { messageValues: [{ message: `=${COMUN}\n${FORMATO}` }] }, batching: { batchSize: 2, delayBetweenBatches: 9000 },
 }, SIGUE);
 
-const agente = (nombre, pos) => nodo(nombre, lc('agent'), 3.1, pos, {
+const agente = (nombre, pos) => nodo(nombre, lc('agent'), 3, pos, {
   promptType: 'define', text: '={{ $json.cortes }}', options: { systemMessage: `=${COMUN}\n${USO}\n${FORMATO}`, maxIterations: 12, batching: TANDAS },
 }, SIGUE);
 

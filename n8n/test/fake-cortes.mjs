@@ -34,11 +34,15 @@ function filaDe(c) {
 const registro = (cortes) => `${HTML.slice(0, HTML.search(/<tr\b[^>]*>(?:(?!<\/tr>)[\s\S])*?<td/))}${cortes.map(filaDe).join('')}</table>
   Mostrando 1 - ${cortes.length} de ${cortes.length} registros`;
 
-const gemini = (cuerpo) => {
-  const codigos = [...new Set([...JSON.stringify(cuerpo).matchAll(/codigo\\+":\\+"(\d{6})/g)].map((m) => m[1]))].filter((c) => c !== '000000');
-  const text = JSON.stringify(codigos.map((codigo) => ({ codigo, causa: 'Cambio de válvula' })));
-  return { candidates: [{ content: { role: 'model', parts: [{ text }] }, finishReason: 'STOP', index: 0 }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } };
-};
+const respuesta = (part) => ({ candidates: [{ content: { role: 'model', parts: [part] }, finishReason: 'STOP', index: 0 }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1, totalTokenCount: 2 } });
+
+/** Sin herramientas resuelve un solo corte, para que el resto pase al agente. Con herramientas usa una y luego los resuelve todos. */
+function gemini(cuerpo) {
+  const pedido = JSON.stringify(cuerpo);
+  const codigos = [...new Set([...pedido.matchAll(/codigo\\+":\\+"(\d{6})/g)].map((m) => m[1]))].filter((c) => c !== '000000');
+  if (cuerpo.tools && !pedido.includes('functionResponse')) return respuesta({ functionCall: { name: 'cortes_cercanos', args: { codigo: codigos[0] } }, thoughtSignature: 'ZmlybWE=' });
+  return respuesta({ text: JSON.stringify((cuerpo.tools ? codigos : codigos.slice(0, 1)).map((codigo) => ({ codigo, causa: 'Cambio de válvula' }))) });
+}
 
 /** `estado` se cambia entre corridas: `caidas` son las fichas que responden 500 y `conflicto`, un archivo que GitHub rechaza con 409. */
 export function servidorFalso() {
