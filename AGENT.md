@@ -24,7 +24,7 @@ For every feature and every decision:
 4. **State every trade-off** in the PR description and, if it lasts, in `docs/`. A trade-off that is absorbed
    silently is a bug report waiting to be written.
 
-The owner's words, kept as the rule (November 2026):
+The owner's words, kept as the rule (November 2026; repeated on 28 December 2026 with the last three lines):
 
 > Are all features perfect and prod ready? For every feature and for every decision, research online and ask what
 > the best expert in that field would do (supported by evidence or preponderance of research or authoritative
@@ -34,6 +34,13 @@ The owner's words, kept as the rule (November 2026):
 > the user, never absorbed. Give particular focus to methodological and scientific correctness and SOTA techniques
 > and practices and usability and intuitiveness of the user flow and QOL features. Tautological tests considered
 > harmful.
+>
+> - Reconsider the approach after 3 failed rounds
+> - Focus subsequent reviews on newly modified code
+> - Flag similar bugs together
+
+They also asked for a test in every task and every round, and for a `chore(lint)` that enforces a complexity ceiling in every
+round with code. Section 2 says how each of these is done, and section 4 has the ceiling.
 
 Focus areas, in order: methodological and scientific correctness (index definitions, base periods, units,
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
@@ -62,6 +69,8 @@ steps short enough to log, one line each, so the next task can start from them. 
 A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writing at the top of one file always conflict,
 and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
 same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
+`tests/test_rondas_registradas.py` fails if an entry leaves out a step of R0 to R8, leaves the test column of a step empty, or
+names no test that exists. Its list of older entries (`ANTERIORES`) only gets shorter: never add a file to it.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
