@@ -63,12 +63,13 @@ test('un aviso que se arregla solo no molesta y uno desconocido sí', async () =
   const unaNoche = ['satelite_incompleto', 'satelite_ilegible', 'capa_sin_respuesta', 'capas_a_medias', 'sumas_no_cuadran',
     'faltan_codigos', 'sin_dueno'];
   const pasajero = mundo(doc(1, unaNoche.map((c) => `${c}: 2027-01-08 trae 30 de 48`)));
-  const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira ##[error]y']));
+  const nuevo = mundo(doc(1, ['satelite_incompleto: x', 'algo_nuevo: `@todos`\nmira ##[error]y', 'otro: enso-fp:site-stale']));
   await pasajero.mira();
   await nuevo.mira();
   assert.deepEqual([pasajero.hechos, nuevo.hechos], [[], ['abre']]);
   assert.match(nuevo.issues[0].body, /^- `algo_nuevo: {2}@todos {2}mira # #\[error\]y`$/m);
   assert.doesNotMatch(nuevo.issues[0].body, /satelite_incompleto/);
+  assert.deepEqual(nuevo.issues[0].body.match(/enso-fp:[\w-]+/g), ['enso-fp:estaciones'], 'solo su propia marca: con otra, el vigilante del sitio lo cerraría');
 });
 
 test('una falla pequeña que ya salió varias noches sí avisa', async () => {

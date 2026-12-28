@@ -84,6 +84,11 @@ def _enlace(u: Any) -> bool:
     return isinstance(u, str) and u.startswith("https://") and not set(u) & set(" \\@")
 
 
+def _oficial(u: Any) -> bool:
+    """Un enlace a una página del Estado. Un rojo que se atribuye a la autoridad sale de una, o dice quién la cita."""
+    return _enlace(u) and (urlsplit(u).hostname or "").endswith(".gob.pe")
+
+
 def _sin_no(texto: str | None, quien: str) -> None:
     _exige(not DICE_NO.search(texto or ""), quien, "ningún texto dice que no se desbordó: solo hay «se desbordó» o «no se sabe»")
 
@@ -107,8 +112,9 @@ def revisa_estacion(e: dict[str, Any]) -> None:
 def _revisa_no_sirve(e: dict[str, Any], quien: str) -> None:
     for r in e.get("noSirve", []):
         _sin_no(r["motivo"], quien)
-        _exige(r["valor"] > 0 and r["unidad"] in UNIDADES and r["emisor"] in EMISOR and bool(r["motivo"]) and _enlace(r["fuente"]), quien,
-               "un rojo que no se usa lleva valor, unidad, emisor, motivo y fuente")
+        _exige(r["valor"] > 0 and r["unidad"] in UNIDADES and r["emisor"] in EMISOR and bool(r["motivo"]), quien,
+               "un rojo que no se usa lleva valor, unidad, emisor y motivo")
+        _exige(all(map(_oficial, [r["fuente"], *r.get("otras", [])])), quien, "un rojo que no se usa sale de una página de la autoridad")
         date.fromisoformat(f"{r['publicado']}-01"[:10])
 
 
@@ -118,7 +124,7 @@ def _revisa_rojo(rojo: dict[str, Any], quien: str) -> None:
         _sin_no(r["citado"], quien)
         _exige(r["valor"] > 0 and _enlace(r["fuente"]), quien, "el rojo necesita valor y fuente")
         _exige(r["emisor"] in EMISOR or r["emisor"] is None and bool(r["citado"]), quien, f"no se sabe quién publica el rojo: {r['emisor']!r}")
-        _exige(bool(r["citado"]) or (urlsplit(r["fuente"]).hostname or "").endswith(".gob.pe"), quien,
+        _exige(bool(r["citado"]) or _oficial(r["fuente"]), quien,
                f"{r['fuente']} no es de la autoridad: falta decir quién la cita")
         _exige(isinstance(r["critico"], bool), quien, "«critico» dice sí o no")
         date.fromisoformat(f"{r['publicado']}-01"[:10])

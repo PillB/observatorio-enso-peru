@@ -51,10 +51,11 @@ function porMirar(doc) {
 
 /**
  * Un aviso puede traer nombres de la fuente: va como código, sin nada que Markdown o GitHub interpreten. En la bitácora,
- * Actions todavía obedece `##[orden]` en medio de una línea.
+ * Actions todavía obedece `##[orden]` en medio de una línea. Tampoco puede traer la marca con que `watchdog.cjs` reconoce
+ * sus issues: con ella, cerraría este.
  */
 function cita(aviso) {
-  return `- \`${aviso.replace(/[`\r\n]/g, ' ').replace(/##\[/g, '# #[').slice(0, 300)}\``;
+  return `- \`${aviso.replace(/[`\r\n]/g, ' ').replace(/##\[/g, '# #[').replace(/enso-fp:/gi, 'enso-fp ').slice(0, 300)}\``;
 }
 
 /** Los trabajos de la corrida que no terminaron bien. Vacío si quien llama es el vigilante. */

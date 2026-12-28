@@ -54,6 +54,7 @@ MIN_ESPERADAS = 20       # con menos lluvias esperadas, un día no se puede juzg
 MAX_FALLAS = 6           # respuestas malas seguidas antes de dejar de pedirle a un servidor
 ENTRE_LECTURAS_S = 60    # el SENAMHI rehace sus archivos varias veces al día; el 28-12-2026 tardó segundos
 LECTURAS = 8             # si no hay dos seguidas iguales, se deja para mañana: las capas duran 15 días en línea
+MISMO_HUECO = 3          # lecturas seguidas sin las mismas capas: no se están rehaciendo, no están
 PLAZO_S = 600            # con el servidor lento, la que pase de aquí es la última
 DESCANSO_S = 50          # menos que la espera entre lecturas, para que cada una vuelva a preguntar
 MODELO = Path(__file__).with_name("datos") / "modelo_lluvia.json"
@@ -62,8 +63,15 @@ Trae = Callable[[str], "bytes | None"]
 Capas = dict[tuple[str, int], list[dict[str, Any]]]
 
 
+NO_QUIETAS = "no-quietas.txt"      # en la copia de una noche en que no hubo dos lecturas iguales
+
+
 class SinDatos(Exception):
     """No hay con qué hacer el documento de hoy."""
+
+
+class EnMovimiento(SinDatos):
+    """El SENAMHI cambiaba sus capas mientras se leían: lo que quedó en la copia puede mezclar dos días."""
 
 
 def _que_dice(cuerpo: bytes) -> str:
@@ -82,11 +90,12 @@ def _capa(nombre: str, trae: Trae, avisos: list[str], minimo: int) -> list[dict[
         return None
     try:
         rasgos = json.loads(cuerpo)["features"]
+        trae_filas = len(rasgos)
     except (ValueError, KeyError, TypeError):
         avisos.append(f"capa_ilegible: {nombre} no es GeoJSON; {_que_dice(cuerpo)}")
         return None
-    if len(rasgos) < minimo:
-        avisos.append(f"capa_corta: {nombre} trae {len(rasgos)} estaciones y se esperaban al menos {minimo}")
+    if trae_filas < minimo:
+        avisos.append(f"capa_corta: {nombre} trae {trae_filas} estaciones y se esperaban al menos {minimo}")
         return None
     return rasgos
 
@@ -107,10 +116,12 @@ def _dicen_lo_mismo(una: list[dict[str, Any]], otra: list[dict[str, Any]]) -> bo
     return una == otra or filas(una) == filas(otra)
 
 
-def _compara(antes: Capas, ahora: Capas) -> tuple[list[str], list[str]]:
-    """Las capas que cambiaron entre dos lecturas, y un aviso por cada una que solo llegó en la segunda."""
+def _compara(antes: Capas, ahora: Capas) -> tuple[list[str], list[str], bool]:
+    """Las capas que cambiaron entre dos lecturas, un aviso por cada una que solo llegó en la segunda, y si todo sigue igual,
+    también lo que falta."""
     cambian = [m.format(i=i) for m, i in sorted(ahora.keys() & antes.keys()) if not _dicen_lo_mismo(antes[m, i], ahora[m, i])]
-    return cambian, [f"capa_sin_respuesta: {m.format(i=i)} llegó una sola vez" for m, i in sorted(ahora.keys() - antes.keys())]
+    solas = [f"capa_sin_respuesta: {m.format(i=i)} llegó una sola vez" for m, i in sorted(ahora.keys() - antes.keys())]
+    return cambian, solas, not cambian and ahora.keys() == antes.keys()
 
 
 def lee_quietas(trae: Trae, espera: Callable[[float], None], reloj: Callable[[], float] = time.monotonic) -> tuple[Capas, list[str]]:
@@ -118,32 +129,34 @@ def lee_quietas(trae: Trae, espera: Callable[[float], None], reloj: Callable[[],
 
     La primera lectura termina antes de que empiece la segunda. Entonces, todo lo que salió igual en las dos estaba a la vez
     en el servidor en ese momento. Si falta alguna capa también se vuelve a leer, porque suele ser un archivo que se está
-    rehaciendo; si no vuelve, se sigue sin ella. Si no llega ninguna dos veces, el servidor no contesta y no se insiste más.
+    rehaciendo; si faltan las mismas tres veces seguidas, se sigue sin ellas. Si no llega ninguna dos veces, el servidor no
+    contesta y no se insiste más.
     """
-    empezo, (ahora, _) = reloj(), _lee_todo(trae)
+    empezo, (ahora, _), iguales = reloj(), _lee_todo(trae), 1
     for vez in range(2, LECTURAS + 1):
         espera(ENTRE_LECTURAS_S)
         antes, (ahora, avisos) = ahora, _lee_todo(trae)
-        cambian, solas = _compara(antes, ahora)
+        cambian, solas, igual = _compara(antes, ahora)
         avisos += solas
-        ultima = vez == LECTURAS or reloj() - empezo > PLAZO_S or not (antes or ahora)
-        if not cambian and (ultima or not avisos):
-            return {c: ahora[c] for c in sorted(ahora.keys() & antes.keys())}, avisos
-        if ultima:
+        iguales = iguales + 1 if igual else 1
+        no_mas = any((vez == LECTURAS, reloj() - empezo > PLAZO_S, not {**antes, **ahora}))
+        if no_mas or not cambian and (not avisos or iguales == MISMO_HUECO):
             break
-    raise SinDatos(f"capas_en_movimiento: tras {vez} lecturas, {len(cambian)} capas todavía cambian de una a otra: "
-                   f"{', '.join(cambian[:4])}. No se guarda nada; mañana siguen en línea")
+    if cambian:
+        raise EnMovimiento(f"capas_en_movimiento: tras {vez} lecturas, {len(cambian)} capas todavía cambian de una a otra: "
+                           f"{', '.join(cambian[:4])}. No se guarda nada; mañana siguen en línea")
+    return {c: ahora[c] for c in sorted(ahora.keys() & antes.keys())}, avisos
 
 
 def baja_capas(trae: Trae, avisos: list[str], conocidos: dict[lluvia.Sitio, set[str]],
                espera: Callable[[float], None]) -> lluvia.Lectura:
     """Las 15 capas diarias y las 16 de sumas. Una capa que falla deja un hueco, no tumba a las demás."""
-    llegaron, dichos = lee_quietas(trae, espera)
-    avisos.extend(dichos)
-    capas, sumas = ({i: r for (m, i), r in llegaron.items() if m == molde} for molde in (lluvia.CAPA_DIA, lluvia.CAPA_SUMA))
-    if not capas:
-        raise SinDatos("no llegó ninguna capa diaria del SENAMHI: " + "; ".join(avisos[:3]))
     try:
+        llegaron, dichos = lee_quietas(trae, espera)
+        avisos.extend(dichos)
+        capas, sumas = ({i: r for (m, i), r in llegaron.items() if m == molde} for molde in (lluvia.CAPA_DIA, lluvia.CAPA_SUMA))
+        if not capas:
+            raise SinDatos("no llegó ninguna capa diaria del SENAMHI: " + "; ".join(avisos[:3]))
         lectura = lluvia.arma(capas, sumas, conocidos)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise SinDatos(f"las capas del SENAMHI cambiaron de forma: {e!r}") from e
@@ -208,7 +221,7 @@ def aparta(lectura: lluvia.Lectura, capas: list[int], porque: str, avisos: list[
 def archiva(lectura: lluvia.Lectura, carpeta: Path, ultimo: date, hoy: date, avisos: list[str]) -> None:
     """Aparta las capas que no cuadran con lo archivado y guarda el resto."""
     primera, todas = not (carpeta / "aparatos.csv").exists(), {c for s in lectura.series for c in s.mm}
-    corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo, buenas=lectura.buenas, malas=lectura.malas,
+    corridas = archivo.capas_corridas(lectura.series, carpeta, ultimo, firmes=lectura.firmes, malas=lectura.malas,
                                       es_ayer=(hoy - ultimo).days == 1)
     if primera and set(corridas) == todas:                     # sin archivo, esperar dejaría la red vacía si nunca cuadran
         corridas = []
@@ -364,7 +377,7 @@ def corre(carpeta: Path, ahora: datetime, trae: Trae, trae_satelite: Trae,
         conocidos[a.lat, a.lon].add(a.codigo)
     lectura = baja_capas(trae, avisos, conocidos, espera)
     reconoce(lectura, carpeta, hoy, avisos)
-    aparta(lectura, archivo.capas_repetidas(lectura.series, lectura.buenas), "son todavía de ayer", avisos)
+    aparta(lectura, archivo.capas_repetidas(lectura.series, lectura.firmes), "son todavía de ayer", avisos)
     vacio = not (carpeta / "aparatos.csv").exists()
     dias = [hoy - timedelta(days=k) for k in range(1, lluvia.DIAS + (6 if vacio else 1))]
     ultimo = archivo.fecha_por_archivo(lectura.series, carpeta, hoy)
@@ -413,6 +426,7 @@ def red(cliente: Any, espera: Callable[[float], None] = time.sleep, reloj: Calla
 def con_copia(trae: Trae, carpeta: Path) -> Trae:
     """Lo mismo que `trae`, y deja la última respuesta de cada capa, tal como llegó, en `carpeta`."""
     carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / NO_QUIETAS).unlink(missing_ok=True)
 
     def f(url: str) -> bytes | None:
         cuerpo, p = trae(url), carpeta / f"{url.rsplit(':', 1)[-1]}.json.gz"
@@ -425,7 +439,15 @@ def con_copia(trae: Trae, carpeta: Path) -> Trae:
 
 
 def de_copia(carpeta: Path) -> Trae:
-    """Las capas que `con_copia` dejó otra noche, en vez de las del servidor."""
+    """Las capas que `con_copia` dejó otra noche, en vez de las del servidor.
+
+    Una copia leída dos veces siempre sale igual. Por eso la de una noche sin dos lecturas iguales lleva su marca, y no se lee.
+    """
+    marca = carpeta / NO_QUIETAS
+    if marca.exists():
+        raise EnMovimiento(f"la copia {carpeta.name} no se puede usar: esa noche no hubo dos lecturas iguales. "
+                           f"{marca.read_text(encoding='utf-8')}")
+
     def f(url: str) -> bytes | None:
         p = carpeta / f"{url.rsplit(':', 1)[-1]}.json.gz"
         return gzip.decompress(p.read_bytes()) if p.exists() else None
@@ -461,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
             doc = corre(a.archivo, a.ahora, _de_donde(a, cliente), red(cliente), (lambda s: None) if a.capas else time.sleep)
             escribe(a.salida, doc)
         except (SinDatos, FechaDudosa, registro.CodigosPerdidos, ValueError) as e:
+            if a.crudo and isinstance(e, EnMovimiento):
+                (a.crudo / NO_QUIETAS).write_text(str(e), encoding="utf-8")
             anota("error", f"pluviómetros: {type(e).__name__}: {e}")
             return 2
     print(f"{doc['hasta']}: {doc['resumen']}")

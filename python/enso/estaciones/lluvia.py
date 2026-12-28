@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable, Mapping, Sized
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -32,6 +32,7 @@ CAPA_SUMA = "monitoreo_meteorologico:prec_{i}_ac07d_all_points"
 TOLERANCIA_MM = 0.06     # las capas redondean a 0,1 mm
 MAX_MM = 700.0           # por encima no hay registro diario creíble en el país
 MUCHOS = 0.02            # si le pasa a más de esta parte de la red, cambió la fuente; el 24-12-2026 no traían código 2 de 669
+FIRME = 0.005            # para fiarse de una semana: en 5.247 sumas bien leídas no falló ninguna
 LUGAR = 0.001            # grados, unos 110 m: los dos aparatos de un pueblo salen a 0 a 70 m uno del otro
 Sitio = tuple[float, float]
 
@@ -52,8 +53,9 @@ class Punto:
 class Serie:
     """Los días de un aparato. `mm[i]` es la capa `i` (1 = el último día completo); `None` es hueco.
 
-    `cuadra` dice si esos días dan las sumas que el SENAMHI publica para él, y `semanas_mal`, cuáles no. En un sitio con dos
-    aparatos no se sabe cuál es la que falla.
+    `cuadra` dice si esos días dan las sumas que el SENAMHI publica para él. `semanas_mal` son las que no daban todos los
+    valores de su sitio, sin que se sepa de otro aparato que lo explique: se recuerdan aunque después se guarde solo la parte
+    que sí cuadra. En un sitio con dos códigos no se sabe cuál es la que falla.
     """
 
     codigo: str
@@ -81,6 +83,15 @@ class Lectura:
     notas: list[str]
     buenas: set[int] = field(default_factory=set)
     malas: set[int] = field(default_factory=set)
+
+    @property
+    def firmes(self) -> set[int]:
+        """Las semanas que fallan en 5 de cada mil aparatos o menos: sus siete días se leyeron juntos.
+
+        No basta con `buenas`. En una semana seca, juntar días de dos lecturas solo cambia la suma de los pocos aparatos con
+        lluvia, y menos del 2 % de la red falla. Entre semanas bien leídas no falló ninguno (24 y 28 de diciembre de 2026).
+        """
+        return {i for i in self.buenas if sum(i in s.semanas_mal for s in self.series) <= FIRME * len(self.series)}
 
 
 def estan_cerca(uno: Sitio, otro: Sitio, grados: float) -> bool:
@@ -243,13 +254,20 @@ def _de_uno(dias: dict[int, list[Punto]], codigo: str, suma: Sumas, semanas: Col
     return Serie(codigo, next(iter(dias.values()))[0], mm, suma is None or None not in mm.values() and not mal, mal)
 
 
+def _con_un_codigo(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: list[str],
+                   semanas: Collection[int], falta_otro: bool) -> list[Serie]:
+    """Puede haber otro aparato: porque se le conoce y `falta_otro`, o porque lo delata una semana que no da la suma. Entonces
+    se guarda lo que la suma confirma y el resto queda sin dato."""
+    sola = _de_uno(dias, *next(iter(sumas.items())), semanas)
+    if sola.cuadra and not falta_otro:
+        return [sola]
+    repartidas = _de_dos(dias, {**sumas, "otro sin código": None}, notas, semanas) or [sola]
+    return [replace(s, semanas_mal=frozenset() if falta_otro else sola.semanas_mal) for s in repartidas]
+
+
 def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: list[str],
                semanas: Collection[int], falta_otro: bool) -> list[Serie]:
-    """Series de un sitio: directa si hay un aparato, repartida si hay dos, sin dato donde no se puede saber.
-
-    Con un solo código, puede haber otro aparato: porque se le conoce y `falta_otro`, o porque lo delata una semana que no
-    da la suma. Entonces se guarda lo que la suma confirma y el resto queda sin dato.
-    """
+    """Series de un sitio: directa si hay un aparato, repartida si hay dos, sin dato donde no se puede saber."""
     if len(sumas) == 2:
         return _de_dos(dias, sumas, notas, semanas) or [Serie(c, next(iter(dias.values()))[0], {}, False) for c in sumas]
     if len(sumas) > 2:
@@ -257,11 +275,7 @@ def _del_sitio(dias: dict[int, list[Punto]], sumas: dict[str, Sumas], notas: lis
                      f"quién es cada valor")
     if len(sumas) != 1:
         return [_de_uno(dias, "", None, semanas)]
-    codigo, suma = next(iter(sumas.items()))
-    sola = _de_uno(dias, codigo, suma, semanas)
-    if sola.cuadra and not falta_otro:
-        return [sola]
-    return _de_dos(dias, {**sumas, "otro sin código": None}, notas, semanas) or [sola]
+    return _con_un_codigo(dias, sumas, notas, semanas, falta_otro)
 
 
 def _dias_por_sitio(capas: dict[int, list[dict[str, Any]]], avisos: list[str]) -> dict[Sitio, dict[int, list[Punto]]]:
@@ -328,7 +342,7 @@ def arma(capas: dict[int, list[dict[str, Any]]], sumas: dict[int, list[dict[str,
         return Lectura([s for ellas in por_sitio for s in ellas], avisos, notas, cuales)
 
     lectura = lee(semanas)
-    no_cuadran, malas = [s for s in lectura.series if not s.cuadra], _semanas_malas(lectura)
+    no_cuadran, malas = [s for s in lectura.series if s.semanas_mal or not s.cuadra], _semanas_malas(lectura)
     if malas:
         lectura = lee(semanas - malas)
         lectura.malas = malas

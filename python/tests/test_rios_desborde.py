@@ -408,7 +408,8 @@ def test_el_desborde_que_no_cuenta_dice_de_que_rio_es_y_cuando_se_midio(cambio, 
 
 
 @pytest.mark.parametrize("cambio", [{"tramo": "otro_rio", "km": None}, {"tramo": "otro_rio", "otroRio": "Ramis", "otras": ["https://a.pe/r"]},
-                                    {"tramo": "otro_rio", "otroRio": "Ramis", "km": None}, {"otras": ["http://a.pe"]}])
+                                    {"tramo": "otro_rio", "otroRio": "Ramis", "km": None}, {"otras": ["http://a.pe"]},
+                                    {"tramo": "otro_rio", "otras": ["https://a.pe/r"], "km": None}])
 def test_el_otro_rio_y_las_otras_fuentes_se_revisan(cambio):
     with pytest.raises(rios.DatoMalo, match="otro río|otras fuentes"):
         rios.revisa_caso(_caso(120, **cambio), {"x": _estacion()})
@@ -418,18 +419,28 @@ def test_un_rojo_publicado_que_no_sirve_para_comparar_se_dice():
     """San Regis decía «no se halló», y hay dos: uno de la ANA, menor que su naranja, y otro del SENAMHI, de 2014."""
     fichas = {e["codigo"]: e["texto"] for e in rios.documento()["estaciones"]}
     assert ("empieza hoy su rojo. Hay uno que no se usa: 115,91 m s.n.m., según la ANA (leído el 24 dic 2026); es menor que su propio "
-            "naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); el 26 de marzo de 2025 puso 125,32 en naranja "
-            "(aviso 1509), así que hoy su rojo es más alto.") in fichas["220105"]
+            "naranja, 117,02. Tampoco se usa 123,5 m s.n.m., según el SENAMHI (28 mar 2014); en 2025 puso 125,32 en naranja (aviso 1509) y "
+            "125,77 en rojo (aviso 1773), así que su rojo ya estaba entre los dos.") in fichas["220105"]
     assert "12,8 m, según la ANA" in fichas["472B607A"] and "9.883 m³/s, según la ANA" in fichas["230715"]
 
 
 @pytest.mark.parametrize("malo", [{"unidad": "m (con eso no pasa nada)"}, {"valor": 0}, {"emisor": "La República"}, {"motivo": ""},
-                                  {"fuente": "http://a.pe"}, {"publicado": "ayer"}])
+                                  {"fuente": "http://a.gob.pe"}, {"fuente": "https://blog.example/nota"}, {"fuente": "https://a.gob.pe.example/n"},
+                                  {"otras": ["https://a.gob.pe/m", "https://blog.example/nota"]}, {"publicado": "ayer"}])
 def test_un_rojo_que_no_se_usa_tambien_se_revisa(malo):
-    bueno = {"valor": 1, "unidad": "m", "emisor": "ANA", "publicado": "2026-12-24", "motivo": "x", "fuente": "https://a.pe/n"}
-    rios.revisa_estacion(_estacion(noSirve=[bueno]))
+    """Va escrito junto al que sí se usa: con el enlace de cualquiera, se podía publicar uno falso como si fuera del SENAMHI."""
+    bueno = {"valor": 1, "unidad": "m", "emisor": "ANA", "publicado": "2026-12-24", "motivo": "x", "fuente": "https://a.gob.pe/n"}
+    rios.revisa_estacion(_estacion(noSirve=[{**bueno, "otras": ["https://b.gob.pe/m"]}]))
     with pytest.raises(ValueError, match="no se usa|isoformat"):
         rios.revisa_estacion(_estacion(noSirve=[bueno, {**bueno, **malo}]))
+
+
+def test_los_rojos_que_no_se_usan_salen_todos_en_el_texto_y_en_el_documento():
+    """También donde hay otro que sí se usa."""
+    dos = [{"valor": v, "unidad": "m", "emisor": "ANA", "publicado": "2026-12-24", "motivo": f"es el {v}", "fuente": "https://a.gob.pe/n"} for v in (7, 8)]
+    f = rios.ficha(_estacion(noSirve=dos), [_caso(120)], None)
+    assert f["noSirve"] == dos and "se compara es 100 m³/s" in f["texto"]
+    assert " Hay uno que no se usa: 7 m, según la ANA (leído el 24 dic 2026); es el 7. Tampoco se usa 8 m, según la ANA " in f["texto"]
 
 
 def _tabla_ana():

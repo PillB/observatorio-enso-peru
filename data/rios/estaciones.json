@@ -1505,7 +1505,11 @@
      "emisor": "SENAMHI",
      "publicado": "2014-03-28",
      "fuente": "https://sinia.minam.gob.pe/sites/default/files/siar-loreto/archivos/public/docs/1520.pdf",
-     "motivo": "el 26 de marzo de 2025 puso 125,32 en naranja (aviso 1509), así que hoy su rojo es más alto"
+     "motivo": "en 2025 puso 125,32 en naranja (aviso 1509) y 125,77 en rojo (aviso 1773), así que su rojo ya estaba entre los dos",
+    "otras": [
+     "https://cdn.www.gob.pe/uploads/document/file/8493828/7043116-31mar2025_aviso_hidro1509.pdf",
+     "https://cdn.www.gob.pe/uploads/document/file/8545811/7079600-07abr2025_aviso_hidro1773.pdf"
+    ]
     }
    ]
   },

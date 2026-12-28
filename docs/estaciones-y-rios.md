@@ -179,14 +179,27 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   aparecía por primera vez.
 - **Se lee mientras el SENAMHI cambia sus archivos.** Los rehace mientras uno lee: el 28 de diciembre de 2026, a las 10:56
   de Lima, 17 de las 31 capas no existían en una lectura, y 13 segundos después 16 ya estaban, con lo mismo de antes. Y cada
-  mañana pone el día nuevo en la capa 1 y corre las demás. Por eso se lee todo dos veces, con un minuto en medio, y solo se usa si las dos lecturas dicen lo mismo. Si
-  no, se sigue leyendo, hasta ocho veces. Si nunca hay dos iguales, esa noche no se guarda nada y la corrida falla.
+  mañana pone el día nuevo en la capa 1 y corre las demás. Por eso se lee todo dos veces, con un minuto en medio, y solo se
+  usa si las dos lecturas dicen lo mismo. Si no, se sigue leyendo, hasta ocho veces. A la tercera lectura igual se acepta que
+  falte una capa. Si nunca hay dos iguales, esa noche no se guarda nada y la corrida falla.
 - **El cambio se queda a medio camino más de un minuto.** Las dos lecturas son iguales, y unas capas son de hoy y otras de ayer.
-  Las que contradicen al archivo no se guardan. Las que el archivo no puede juzgar, como la del día nuevo, solo se guardan si las
-  sumas de 7 días dicen que se leyeron junto a otras que sí coinciden, o si no hay ninguna señal de lectura a medias. En un sitio
-  con dos aparatos, la semana que no da la suma no sirve para repartir. La misma falla, en 9 formas y 20 noches seguidas, no dejó
-  ningún valor en otro día, y tampoco meses enteros de noches así al azar
-  (`test_un_mes_de_noches_a_medias_al_azar_no_guarda_un_dia_por_otro`).
+  Las que contradicen al archivo no se guardan. Se miran los pluviómetros con lluvia en la capa o en el archivo, no solo en los
+  dos: en días secos casi no hay con lluvia en los dos, y lo guardado se podía borrar. Las que el archivo no puede juzgar, como
+  la del día nuevo, solo se guardan si las sumas de 7 días dicen que se leyeron junto a otras que sí coinciden, o si no hay
+  ninguna señal de lectura a medias. En un sitio con dos aparatos, la semana que no da la suma no sirve para repartir. La misma
+  falla, en 9 formas y 20 noches seguidas, no dejó ningún valor en otro día.
+
+  También se probó con meses inventados en 300 sitios reales, con el cambio a medio camino en unas 6 de cada 10 noches, muchas
+  más de las que cabe esperar. Se cuentan los meses en que, tras dos noches buenas, queda algún valor en otro día:
+
+  | Cómo fueron los meses | Con la regla anterior (`93e6623a`) | Con esta |
+  |---|---|---|
+  | Unos días casi sin lluvia y otros no | 9 de 20 (6.609 valores) | 1 de 60 (1 valor) |
+  | Siempre secos: 2 de cada 100 con lluvia | 19 de 20 (1.182 valores) | 0 de 60 |
+  | Los dos anteriores, y además faltan de 1 a 3 archivos muchas noches | No se midió | 5 de 40 (224 valores) |
+
+  Las dos primeras filas se repiten con `SEMILLAS_SECAS=60 python -m pytest tests/test_estaciones_noches.py -k mes_seco`: falla
+  la semilla 32. La tercera pide dos fallas a la vez: que falten archivos y que el cambio se detenga, y en días secos (T179).
 - **El SENAMHI cambia para siempre su forma de sumar la semana.** Los días dejan de dar la suma y esperan, hasta que alguien
   corrija el lector: no se distingue de una lectura a medias. Las capas crudas duran 90 días y se vuelven a leer, así que no se
   pierde ninguno (T179).
@@ -205,8 +218,11 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   los dos nombres. Pasa lo mismo si su código cambia de ida y vuelta varias noches. No se ha visto ninguno de los dos casos
   (T177).
 - Uno que nadie conocía y llega sin código, o con el de otro, espera hasta traer el suyo, y puede perder los dos días más viejos.
-- Si el SENAMHI se detiene más de un minuto justo a mitad de correr las capas, y ese día casi no llovió en el país, no hay con qué
-  notarlo: una semana suma lo mismo con un día seco o con otro. Ese día puede quedar con la lluvia del de al lado (T179).
+- Si el SENAMHI se detiene más de un minuto justo a mitad de correr las capas, y en esos días llovió en menos de 5 pluviómetros
+  del país, no hay con qué notarlo. Esos pocos valores pueden quedar en el día de al lado (T179).
+- Si corrige de verdad la lluvia de más de 1 de cada 5 pluviómetros mojados de un día, la corrección no entra: se toma por una
+  mezcla de dos días, y `capas_a_medias` lo dice. No se ha visto: del 24 al 28 de diciembre de 2026 no cambió ninguno de los
+  5.301 valores que seguían en línea (T179).
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T170).
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
@@ -227,7 +243,7 @@ No se halló una tabla vigente con todos. Dos lectores buscaron por separado, y 
 estación se guarda un rojo, con quién lo publica, quién lo cita, cuándo y el enlace, y los demás que siguen publicados. El
 orden es:
 
-1. El último que publica el propio SENAMHI. En el río Piura es su [nota del 2 de noviembre de
+1. El último que publica el propio SENAMHI, menos en tres estaciones de la selva (abajo se dice por qué). En el río Piura es su [nota del 2 de noviembre de
    2026](https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura).
 2. Si no hay, el último que la prensa le atribuye.
 3. Si no hay, el de la ANA.
@@ -242,7 +258,7 @@ vigila una prueba. También si una nota posterior le atribuye otro número. Pas�
 | Tambogrande | 1.200 (SENAMHI, 2 nov 2026) | El 9 de diciembre de 2026 puso en naranja 1.274 | 1.600 (SENAMHI, citado por Andina) |
 | Yurimaguas | 134,7 m s.n.m. (SENAMHI, 2022) | En marzo de 2026 puso en rojo 134,2 | 134,2 (SENAMHI, citado por Exitosa) |
 | Ocoña | 580 (SENAMHI, ene 2024) | El 16 de febrero de 2025 la prensa [le atribuye 950](https://diarioelpueblo.com.pe/2025/02/16/rios-ocona-y-majes-en-alerta-roja-por-incremento-de-caudal/), y ocho días después da 748 en naranja | 950 (SENAMHI, citado por El Pueblo) |
-| San Regis | 123,5 m s.n.m. (SENAMHI, 2014) | En marzo de 2025 puso en naranja 125,32 | Ninguno: solo el color de cada aviso |
+| San Regis | 123,5 m s.n.m. (SENAMHI, 2014) | En marzo de 2025 puso en naranja [125,32](https://cdn.www.gob.pe/uploads/document/file/8493828/7043116-31mar2025_aviso_hidro1509.pdf), y en abril en rojo [125,77](https://cdn.www.gob.pe/uploads/document/file/8545811/7079600-07abr2025_aviso_hidro1773.pdf) | Ninguno: solo el color de cada aviso |
 
 **En tres se usa el de la ANA aunque el SENAMHI publicó uno más bajo**, en 2013 o 2014: Contamana (131,2 m s.n.m.), Nauta
 (122,5) y Requena (128,5). En enero de 2026 el SENAMHI puso en rojo Contamana con 132,62, Nauta con 123,99 y Requena con
@@ -364,8 +380,10 @@ En Ocoña no es que el rojo estuviera mal puesto ese día: era 580, y la autorid
 
 - Ya estaba afuera cuando se midió (`antes_de_la_medida`). No se puede decir que el río aguantó hasta el rojo. Pasa en 6
   estaciones: Amaru Mayu (Puerto Maldonado), Contamana, Corral Quemado, Lampa, Puchaca y Puente Unocolla.
-- Salió horas o días después (`despues_de_la_medida`), con el río todavía subiendo. Pasa en 3 estaciones: Puente Ramis,
-  Puente Simón Rodríguez y Puerto Inca.
+- Salió horas o días después (`despues_de_la_medida`). Pasa en 3 estaciones: Puente Ramis, Puente Simón Rodríguez y Puerto
+  Inca. En las dos últimas se midió con el río todavía subiendo. En el Ramis no consta: el SENAMHI dijo el 14 de marzo de 2025
+  que lo del 12 era [el máximo de la temporada](https://www.gob.pe/institucion/senamhi/noticias/1126714-rios-de-la-region-hidrografica-del-titicaca-en-umbral-rojo),
+  y el agua salió tras las lluvias del 13.
 
 **El cauce cambia.** Donde se dragó después de los casos, se dice. En la ciudad de Piura se saca sedimento desde setiembre
   de 2026, y en el Rímac se limpió en 2025.
@@ -488,7 +506,8 @@ no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archi
    códigos (`test_la_primera_noche_sin_codigos_falla_y_no_empieza_un_archivo_por_nombres`).
 3. Un aparato que cambia de código de verdad podría quedar fuera o repetir días. `Fixed:` entra a la tercera noche, solo con los
    días que faltaban (`test_un_codigo_que_no_calza_espera_tres_noches_y_trae_solo_los_dias_que_no_estaban`). `Trade-off T177:` se
-   ve tres días tarde.
+   ve tres días tarde, y su racha de ceros
+   empieza otra vez: el código viejo puede seguir señalado hasta 15 días, y el nuevo no.
 4. Un código repetido por error podría juntar la lluvia de dos aparatos. `Fixed:`
    `test_un_codigo_en_dos_lugares_no_mezcla_dos_aparatos`.
 5. Uno que se muda lejos y cambia de código a la vez no se reconoce. `Trade-off T177:` haría falta una lista del SENAMHI que diga
@@ -496,21 +515,26 @@ no pierde nada, pero deja para cada lectura la misma duda, y quien baje el archi
 
 ### D5. Leer dos veces, y que lo dudoso espere
 
-Alternativas: leer una vez y descubrir después las capas de otro día, y pedirle al servidor la fecha de cada archivo. La primera
+Alternativas: leer una vez y descubrir después las capas de otro día, y pedir las 15 capas diarias en un solo pedido. La primera
 era lo que había. Tres rondas de arreglos dejaron siempre algún caso, porque buscaba el efecto y no la causa: con los días casi
-secos, dos lecturas distintas suman lo mismo. La segunda no se puede: el servidor no dice cuándo cambió cada capa.
+secos, dos lecturas distintas suman lo mismo. La segunda sí se puede, y tarda 4 segundos. Pero nada
+asegura que el servidor abra los 15 archivos en el mismo instante, y si falta uno no devuelve ninguno: el 28 de diciembre no
+habría llegado ninguna suma. Preguntarle la fecha de cada archivo no se puede: no la da.
 
 1. El SENAMHI podría cambiar las capas entre un pedido y otro. `Fixed:` empezando en cada una de las 31 respuestas, en tres
    órdenes y a cinco velocidades, nunca salen juntas capas de antes y de después, ni se pierde la noche
    (`test_un_cambio_en_cualquier_momento_no_mezcla_dos_dias_ni_cuesta_la_noche`).
-2. El cambio podría detenerse a medio camino más de lo que duran las dos lecturas. `Trade-off T179:` lo atrapan las sumas y el
-   archivo, menos en días casi secos.
+2. El cambio podría detenerse a medio camino más de lo que duran las dos lecturas. `Fixed:` lo atrapan el archivo y las sumas
+   (`test_un_mes_seco_de_noches_a_medias_no_deja_un_dia_por_otro`). `Trade-off T179:` menos si llovió en menos de 5
+   pluviómetros del país.
 3. Algo podría cambiar en cada respuesta, y nunca habría dos iguales. `Fixed:` no cuentan el orden ni el número de las filas
    (`test_que_el_servidor_numere_u_ordene_distinto_las_filas_no_es_un_cambio`), y si aun así no paran, la corrida falla, dice
    cuáles y abre un issue la primera noche (`test_si_no_paran_de_cambiar_no_sale_nada_y_dice_cuales`).
 4. Con el servidor lento, leer varias veces podría comerse el tiempo de la corrida. `Fixed:` pasados diez minutos, la lectura en
    curso es la última, y a un servidor que dos veces no da nada no se le insiste
    (`test_un_servidor_caido_o_lento_no_se_come_el_tiempo_de_la_corrida`).
-5. Lo que espera podría no entrar nunca. `Trade-off T179:` si las sumas cambian para siempre, hace falta que alguien corrija el
+5. Lo que espera, o la copia de una noche que falló, podría entrar después sin cuidado, o no entrar nunca. `Fixed:` la copia de
+   una noche sin dos lecturas iguales lleva una marca y no se vuelve a leer
+   (`test_la_copia_de_una_noche_en_que_no_paraban_de_cambiar_no_se_puede_leer`). `Trade-off T179:` si las sumas cambian para siempre, hace falta que alguien corrija el
    lector antes de 90 días (`test_si_el_senamhi_suma_de_otra_forma_se_espera_a_corregir_el_lector_y_no_se_pierde_ningun_dia`).
    Antes entraban solas a la sexta noche, y si la falla era otra, entraban en el día equivocado.

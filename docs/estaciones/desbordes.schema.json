@@ -68,7 +68,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["valor", "unidad", "emisor", "publicado", "fuente", "motivo"],
-            "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "unidad": { "$ref": "#/$defs/unidad" }, "emisor": { "$ref": "#/$defs/emisor" }, "publicado": { "$ref": "#/$defs/dia" }, "fuente": { "$ref": "#/$defs/enlace" }, "motivo": { "type": "string", "minLength": 1 } }
+            "properties": { "valor": { "type": "number", "exclusiveMinimum": 0 }, "unidad": { "$ref": "#/$defs/unidad" }, "emisor": { "$ref": "#/$defs/emisor" }, "publicado": { "$ref": "#/$defs/dia" }, "fuente": { "$ref": "#/$defs/enlace" }, "motivo": { "type": "string", "minLength": 1 }, "otras": { "type": "array", "description": "De dónde sale el motivo, si no es de la misma página.", "items": { "$ref": "#/$defs/enlace" } } }
           }
         },
         "dicho": {

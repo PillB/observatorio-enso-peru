@@ -34,7 +34,7 @@ CAMPOS_NOCHE = ("noche", "avisos")
 CAMPOS_ESPERA = ("clave", "desde", "noches")
 NOCHES, SE_REPITE = 5, 3  # un aviso en tres de las últimas cinco noches ya no es pasajero
 MIN_COMUNES = 100        # valores con lluvia que deben coincidir para fiarse del archivo
-MIN_POR_CAPA = 15        # con menos valores comunes no se juzga una capa suelta
+MIN_POR_CAPA = 5         # aparatos con lluvia: con menos no se juzga una capa suelta. Con 15, un mes seco de 40 quedaba con 7 valores mal
 ARCHIVO_VIEJO = 10       # días: con el último día guardado más atrás, decide el satélite
 CONCUERDA = 0.8          # el corrimiento correcto dio 1,00 y los demás 0,02 (24-12-2026)
 MIN_SATELITE = 8         # días con satélite para confirmar la fecha con él
@@ -113,8 +113,23 @@ def _concordancia(series: list[Serie], ultimo: date, guardado: dict[tuple[date, 
     return salida
 
 
-def _calzan(cuentas: dict[int, list[int]]) -> set[int]:
-    return {c for c, (iguales, n) in cuentas.items() if n >= MIN_POR_CAPA and iguales >= CONCUERDA * n}
+def _compara(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> tuple[set[int], set[int]]:
+    """Qué capas traen lo mismo que el archivo si la 1 es `ultimo`, y cuáles otra cosa. La que casi no tiene lluvia no está.
+
+    Se miran los aparatos con lluvia en la capa **o** en el archivo. Si se pide en los dos, un día seco leído con la lluvia del
+    de al lado no tiene con qué contradecirse, y borraba un día ya guardado. Se puede pedir eso porque el SENAMHI casi no
+    corrige: del 24 al 28 de diciembre de 2026 no cambió ninguno de los 5.301 valores que seguían en línea.
+    """
+    cuentas: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for s in series:
+        for capa, mm in s.mm.items():
+            antes = guardado.get((ultimo - timedelta(days=capa - 1), s.clave))
+            if None not in (mm, antes) and (mm or antes):
+                cuentas[capa][0] += mm == antes
+                cuentas[capa][1] += 1
+    juzgadas = {c for c, (_, n) in cuentas.items() if n >= MIN_POR_CAPA}
+    coinciden = {c for c in juzgadas if cuentas[c][0] >= CONCUERDA * cuentas[c][1]}
+    return coinciden, juzgadas - coinciden
 
 
 def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[date, str], float]) -> bool:
@@ -123,10 +138,8 @@ def _leidas_a_medias(series: list[Serie], ultimo: date, guardado: dict[tuple[dat
     Con el día anterior solo se compara la capa 1. Un día mal guardado se parece al de al lado todas las noches, y comparar las
     demás hacía rechazar cada vez más capas buenas hasta correr un día el archivo entero.
     """
-    dia = timedelta(days=1)
-    buenas = _calzan(_concordancia(series, ultimo, guardado))
-    otras = {1} & _calzan(_concordancia(series, ultimo - dia, guardado)) | _calzan(_concordancia(series, ultimo + dia, guardado))
-    return bool(otras - buenas)
+    buenas, antes, despues = (_compara(series, ultimo + timedelta(days=k), guardado)[0] for k in (0, -1, 1))
+    return bool(({1} & antes | despues) - buenas)
 
 
 def _tramos(semanas: Collection[int]) -> list[set[int]]:
@@ -154,7 +167,7 @@ def _seguras(tramos: list[set[int]], coinciden: set[int], mal: set[int]) -> set[
     return {c for t in tramos if len(t & coinciden) > len(t & mal) or sin_archivo and len(t) > DIAS // 2 for c in t}
 
 
-def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, buenas: Collection[int] = (), malas: Collection[int] = (),
+def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, firmes: Collection[int] = (), malas: Collection[int] = (),
                    es_ayer: bool = True) -> list[int]:
     """Capas que no se guardan esta noche, porque pueden traer el día de al lado.
 
@@ -167,22 +180,21 @@ def capas_corridas(series: list[Serie], carpeta: Path, ultimo: date, *, buenas: 
     una con la fecha de otra, la buena la contradiría desde entonces y no entraría nunca.
     """
     guardado = lluvia(carpeta, ultimo - timedelta(days=DIAS + 1), ultimo + timedelta(days=1))
-    suya, presentes = _concordancia(series, ultimo, guardado), {c for s in series for c, mm in s.mm.items() if mm is not None}
-    juzgadas, coinciden = {c for c, (_, n) in suya.items() if n >= MIN_POR_CAPA}, _calzan(suya)
-    mal = juzgadas - coinciden
+    coinciden, mal = _compara(series, ultimo, guardado)
+    presentes = {c for s in series for c, mm in s.mm.items() if mm is not None}
     dudosas = _dudosas(mal, bool(malas) or not es_ayer or _leidas_a_medias(series, ultimo, guardado))
-    dudosas -= _seguras(_tramos(buenas), coinciden, mal)
-    return sorted(mal | dudosas & presentes - juzgadas)
+    dudosas -= _seguras(_tramos(firmes), coinciden, mal)
+    return sorted(mal | dudosas & presentes - coinciden)
 
 
-def capas_repetidas(series: list[Serie], buenas: Collection[int] = ()) -> list[int]:
+def capas_repetidas(series: list[Serie], firmes: Collection[int] = ()) -> list[int]:
     """Capas que todavía son de ayer. Si el SENAMHI corre las capas después de leer la 3, la 4 trae el mismo día que la 3.
 
     Dos días distintos coinciden en el 2 % de los valores con lluvia. Se quitan antes de poner la fecha: con la mitad de las
     capas corridas, ninguna fecha coincide con el archivo y se perdería la noche. Si las sumas dicen que las dos se leyeron
     juntas, no son de ayer: el SENAMHI publicó dos días iguales, y quitarlas detenía el archivo dos semanas.
     """
-    juntas = _tramos(buenas)
+    juntas = _tramos(firmes)
 
     def igual(i: int) -> bool:
         if any({i, i + 1} <= t for t in juntas):

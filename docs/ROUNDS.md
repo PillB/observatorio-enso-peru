@@ -16,9 +16,9 @@ la ronda del 25 son las de ese día; las de hoy están aquí y en [estaciones-y-
 | R2 | El propio SENAMHI dio el caso. El 28 de diciembre su capa `prec_1_ac07d_all_points` faltó toda la mañana, y a las 10:56 de Lima se vio cómo rehace sus archivos: 17 de las 31 capas no estaban en una lectura y 13 segundos después sí, menos esa. Y en 2013 y 2014 publicó rojos más bajos para Contamana, Nauta y Requena que los que usa hoy | `test_el_error_del_servidor_se_dice_con_sus_palabras_y_sin_sus_carpetas` y `test_si_se_usa_el_de_la_ana_y_el_senamhi_publico_uno_se_dice_por_que` |
 | R3 | Dos comparaciones. **Una lectura y descubrir después las capas de otro día, contra leer dos veces:** la primera falló en tres rondas seguidas, cada vez por otro caso, y se volvió a R1 (D5). **Las dos versiones,** con las mismas 224 noches, cada una leída a mitad del cambio de capas. Una guardaba días con la fecha de otro si la capa 1 ya era nueva y las demás no; la otra perdía la noche con 6 a 9 capas viejas. La unida no guarda ninguno mal: en 184 guarda, y en 40 falla, no guarda nada y la noche siguiente lo recupera | `test_un_cambio_en_cualquier_momento_no_mezcla_dos_dias_ni_cuesta_la_noche`, `test_la_capa_nueva_con_las_demas_de_ayer_no_entra_con_la_fecha_de_ayer` y `test_si_las_primeras_capas_se_leyeron_antes_del_cambio_de_dia_no_se_guarda_un_dia_por_otro` |
 | R4 | El registro propio y la doble lectura tienen su decisión con cinco objeciones cada uno (D4 y D5). Lo que más cambió: un código repetido cuenta como si faltara, y lo que no se puede fechar espera en vez de entrar solo a la sexta noche (T179) | `test_un_codigo_nuevo_a_un_kilometro_de_uno_que_hoy_falta_espera` |
-| R5 | Se une el código, se lee dos veces, y en los ríos se corrigen dos rojos, cuatro notas, la fecha de una crecida y los rojos que se callaban | 507 pruebas en los ocho archivos de este cambio, 114 más que el 25 |
+| R5 | Se une el código, se lee dos veces, y en los ríos se corrigen dos rojos, cuatro notas, la fecha de una crecida y los rojos que se callaban | 542 pruebas en los nueve archivos de este cambio, 149 más que el 25 |
 | R6 | 227 roturas a propósito en los pluviómetros y 208 en los ríos. En marcha al escribir esto: la cuenta final va en el PR | Las mismas |
-| R7 | Quinta revisión, solo de lo nuevo, por las mismas siete sesiones de solo lectura: ningún veto, SEC aprueba y seis piden cambios. Lo que hallaron va abajo | Las de las filas de arriba |
+| R7 | Quinta y sexta revisión, solo de lo nuevo, por las mismas siete sesiones de solo lectura: ningún veto en ninguna, SEC aprueba y seis piden cambios. Lo que hallaron va abajo | Las de las filas de arriba |
 | R8 | Segunda corrida real, el 28 de diciembre a las 09:23, tras cuatro días sin correr: la fecha la confirmó el archivo, entraron 1.747 valores, ninguno corrigió uno guardado, y hay 4 ceros dudosos (San Marcos, Cochabamba Grande, San Pedro y Tinajones). Sin verificar: ninguna estación visitada, y los rojos que solo están en PDF del SENAMHI | Sin prueba: es una corrida real, y el SENAMHI ya cambió esas capas |
 
 **Lo que cada prueba nueva halló, y cómo quedó:**
@@ -46,6 +46,21 @@ la ronda del 25 son las de ese día; las de hoy están aquí y en [estaciones-y-
 - *San Regis mostraba solo el rojo de la ANA, y faltaban dos rojos de la ANA que están en otra unidad.* Ahora se muestran todos los
   que no se usan, con su motivo, y una prueba recorre la tabla entera de la ANA.
 - *El Ramis se desbordó tras las lluvias del 13 de marzo de 2025, y la medida es del 12.* La lectura decía que fue con ese caudal.
+
+**Lo que halló la sexta revisión, y cómo quedó:**
+
+- *En días secos, un cambio detenido a medio camino borraba días ya guardados.* Lo vieron cuatro de siete. Una capa se comparaba con
+  el archivo solo en los pluviómetros con lluvia en los dos días, y en seco no hay. Ahora basta con lluvia en uno. Al buscarlo salió
+  un error mío que lo agravaba: donde los días de un pluviómetro no daban la suma de la semana, se guardaba la parte que sí, y se
+  olvidaba que la semana no cuadraba. Los meses inventados eran todos lluviosos, y por eso ninguna prueba lo vio. En 40 meses secos
+  quedaba lluvia en otro día en 28; ahora, en 1 de 120, y un solo valor. Se probaron ocho reglas con las mismas noches y quedó la más corta de las que
+  daban lo mismo.
+- *La copia de una noche en que el SENAMHI no paró de cambiar se podía volver a leer, y siempre salía igual.* Lleva una marca y se
+  rechaza.
+- *Una fila vacía en una capa tumbaba la corrida con un error que no decía cuál era.* Ahora sale `capa_ilegible` con el nombre.
+- *Si faltaba un archivo se leía ocho veces.* Basta con tres lecturas seguidas iguales.
+- *El motivo por el que no se usa el rojo de San Regis no tenía enlace.* Tiene dos avisos del SENAMHI de 2025, y una prueba exige que
+  sea un enlace oficial.
 
 **Lo que hallaron las pruebas nuevas al corregirlo:** en meses inventados con noches malas al azar, 46 de 60 guardaban alguna vez
 un valor en otro día. Tres reglas distintas bajaron la cuenta sin llegar a cero, siempre por los días casi secos. El patrón era

@@ -91,7 +91,7 @@ CASOS = {
     "en minúsculas": (_codigo(str.lower), {"codigos_cambiados"}, 408),
     "código cortado a cuatro": (_codigo(lambda c: c[:5]), {"faltan_codigos", "sin_dueno"}, 284),
     "códigos corridos siete filas": (_corre_codigos, {"codigos_cambiados"}, None),
-    "sumas cortadas a 300 filas": (_sumas(lambda v: v[:300]), {"faltan_codigos"}, 528),
+    "sumas cortadas a 300 filas": (_sumas(lambda v: v[:300]), {"faltan_codigos", "sumas_no_cuadran"}, 528),
     "sumas sin el sur": (_sumas(lambda v: [r for r in v if r["geometry"]["coordinates"][1] > -12]), {"faltan_codigos"}, 532),
     "sumas sin los automáticos": (_sumas(lambda v: [r for r in v if len(r["properties"]["codigo"]) == 7]), {"faltan_codigos"}, 532),
     "ninguna suma": (_sin_capas(range(1, 17)), {"capa_sin_respuesta", "faltan_codigos", "sin_dueno"}, 511),
@@ -398,7 +398,7 @@ def test_un_dia_mal_guardado_no_corre_el_archivo_entero(tmp_path, sumas):
     for dia in range(3, 25):
         ultimo, series = archivo.fecha_por_archivo(_capas(verdad, dia), tmp_path, HOY + timedelta(days=dia + 1)), _capas(verdad, dia)
         assert ultimo == HOY + timedelta(days=dia)
-        malas = archivo.capas_corridas(series, tmp_path, ultimo, buenas=sumas)
+        malas = archivo.capas_corridas(series, tmp_path, ultimo, firmes=sumas)
         # La capa que contradice al día malo. Sin sumas también espera la de al lado, que es la del día que se perdió.
         assert malas == ([] if dia > 15 else [dia] if sumas else [dia - 1, dia])
         _quita(series, malas)
