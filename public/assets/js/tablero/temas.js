@@ -1,21 +1,20 @@
 // Los cinco temas de «Afuera» y sus números grandes. Agrupa las filas de modelo1.js, que siguen siendo el modelo: aquí no se
 // calcula ningún nivel. Funciones puras, sin HTML.
 //
-// Cada dato va en un solo tema. El dengue va en «Sistema sanitario», al que satura, y las demás enfermedades en
-// «Enfermedades», como lo pidió el dueño.
+// Cada dato va en un solo tema. El dengue va en «Enfermedades», con las respiratorias y las diarreas, como lo pidió el dueño; en
+// «Sistema sanitario» va lo que dice si alcanza la atención: camas, medicinas y víctimas.
 import { fmtNumber } from '../lib/format.js';
 import { frenteA, semanaDe } from './cifras.js';
-import { POBLACION } from './lugares-peru.js';
 import { rangoDe } from './modelo1.js';
 
 /** ``filas``: los temas de detalle que lleva cada uno; ``capas``: las suyas en el mapa; ``corto``: su nombre donde no cabe el
  * entero. ``luz`` llega con su propio lector. */
 export const TEMAS = [
-  { id: 'enfermedades', titulo: 'Enfermedades', corto: 'Enfermedades', filas: ['enfermedades'], capas: ['diarreas'] },
+  { id: 'enfermedades', titulo: 'Enfermedades', corto: 'Enfermedades', filas: ['enfermedades', 'salud'], capas: ['dengue', 'diarreas'] },
   { id: 'inundacion', titulo: 'Inundación pluvial', corto: 'Inundación', filas: ['lluvia', 'rios'], capas: ['lluvia', 'rios'] },
   { id: 'huaicos', titulo: 'Movimiento en masa (huaicos)', corto: 'Huaicos', filas: ['quebradas'], capas: ['quebradas'] },
   { id: 'servicios', titulo: 'Servicios esenciales', corto: 'Servicios', filas: ['agua', 'luz', 'transporte', 'combustible', 'alimentos', 'social'], capas: ['agua', 'transporte', 'combustible'] },
-  { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['salud', 'medicinas', 'impacto'], capas: ['dengue', 'medicinas'] },
+  { id: 'sanitario', titulo: 'Sistema sanitario', corto: 'Sanitario', filas: ['medicinas', 'impacto'], capas: ['medicinas'] },
 ];
 const DE_TEMA = new Map(TEMAS.flatMap((t) => t.filas.map((f) => [f, t.id])));
 /** El tema de una fila, o ``null``: el ENFEN es el estado del país, y una fila que esta página no conoce se ve aparte. */
@@ -47,7 +46,7 @@ function porNivel(lista) {
 }
 
 /** Lo mismo en pocas palabras, para el televisor. */
-const DE_LEJOS = { diarreas: 'diarreas', respiratorias: 'respiratorias', rios: 'ríos en alerta', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'casos de dengue', 'dengue-alto': 'departamentos con dengue alto' };
+const DE_LEJOS = { diarreas: 'diarreas en un año', respiratorias: 'respiratorias en un año', rios: 'ríos en alerta', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'casos de dengue', camas: 'camas libres', medicinas: 'faltas de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que }) => (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 const CAMBIO = { diarreas: 'episodios de diarrea', respiratorias: 'infecciones respiratorias en menores de 5' };
@@ -55,8 +54,9 @@ const conSigno = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmtNumber(Math.abs
 function cambioAnual(id, { lista }) {
   const base = { id, que: CAMBIO[id], certeza: 'ocurre', boletin: true }, i = dePais(lista, `${id}-cambio`) || lista.find((x) => x.familia === `cdc-${id}`);
   if (!i || i.valor === null) return falta(base, i);
-  if (!vivo(i)) return viejo(base, conSigno(i.valor), i);
-  return dado(base, conSigno(i.valor), 'frente al mismo periodo del año pasado', i);
+  const contra = 'frente a hace un año';
+  if (!vivo(i)) return { ...viejo(base, conSigno(i.valor), i), extra: `${contra}; dato atrasado` };
+  return dado(base, conSigno(i.valor), contra, i);
 }
 
 /** Provincias con aviso de lluvia. Sin provincias, los departamentos: es lo que llega cuando no hay ningún aviso. */
@@ -103,7 +103,7 @@ function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos de vía nacional dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
-  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), aMano ? `y ${n(aMano, 'registrado', 'registrados')} a mano` : 'no hay lista oficial de huaicos', pais);
+  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('de esta semana o aún cerrados', aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : 'no hay lista oficial de huaicos'), pais);
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */
@@ -120,34 +120,37 @@ function enAgua({ lista }) {
 function enVias({ lista }) {
   const i = dePais(lista, 'vias'), base = { id: 'transporte', que: 'vías nacionales cerradas', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
-  const con = lista.filter((x) => vivo(x) && ['via-limitada', 'via-demora'].includes(x.familia)).length;
-  return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'vias'), con && `${fmtNumber(con)} más con paso restringido`), i);
+  const con = (i.denominador ?? 0) - i.valor; // el total del reporte: una por una solo llegan las restringidas de la última semana
+  return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'vias'), con > 0 && `${fmtNumber(con)} más con paso restringido`), i);
 }
 
 function enDengue({ lista }) {
   const i = dePais(lista, 'dengue-se'), cambia = dePais(lista, 'dengue-cambio'), base = { id: 'dengue', que: 'casos de dengue en una semana', certeza: 'ocurre', boletin: true };
   if (!i || i.valor === null) return falta(base, i || lista.find((x) => x.fuente === 'cdc-dengue'));
-  if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
-  return dado(base, fmtNumber(i.valor), cambia && vivo(cambia) && cambia.valor !== null ? frenteA(cambia.valor, 'la anterior') : semanaDe(i.nombre), i);
+  // El boletín llega hasta una semana que todavía se completa, y los casos son de la anterior: sus días van en vez de la fecha del boletín.
+  const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
+  if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana };
+  return dado(base, fmtNumber(i.valor), juntos(semana, cambia && vivo(cambia) && cambia.valor !== null ? frenteA(cambia.valor, 'la anterior') : ''), i, { deSemana });
 }
 
-/** Desde cuántos casos por 100 mil habitantes en una semana se cuenta un departamento. Es un acuerdo del Tablero: el CDC no pone nivel. */
-export const DENGUE_ALTO = 50;
-function dengueAlto({ lista }) {
-  const suyos = lista.filter((i) => i.familia === 'dengue-se' && i.ambito.nivel === 'departamento' && i.valor !== null && POBLACION[i.ambito.codigo]);
-  const base = { id: 'dengue-alto', que: `departamentos con ${DENGUE_ALTO} casos o más por 100 000 habitantes`, certeza: 'ocurre', boletin: true };
-  if (!suyos.length) return falta(base, lista.find((i) => i.fuente === 'cdc-dengue'));
-  const altos = suyos.map((i) => [i.ambito.nombre, i.valor / POBLACION[i.ambito.codigo] * 1e5]).filter(([, v]) => v >= DENGUE_ALTO).sort((a, b) => b[1] - a[1]);
-  const dice = altos.length ? `el más alto, ${altos[0][0]}` : 'ninguno llega';
-  return vivo(suyos[0]) ? dado(base, fmtNumber(altos.length), dice, suyos[0]) : viejo(base, fmtNumber(altos.length), suyos[0]);
+/** Las camas las publica quien las anota a mano: mientras nadie lo haga, el número dice que falta y no se queda callado. */
+function enCamas(_, filas) {
+  const i = dePais(filas.find((f) => f.id === 'salud')?.lista || [], 'camas-disponibles'), base = { id: 'camas', que: 'camas de hospital libres', certeza: 'ocurre' };
+  if (!i || !vivo(i) || i.valor === null) return { ...falta(base, i), extra: 'ninguna institución las publica' };
+  return dado(base, fmtNumber(i.valor), '', i);
+}
+function enMedicinas({ lista }) {
+  const i = dePais(lista, 'medicinas'), base = { id: 'medicinas', que: 'notas de la Contraloría por falta de medicinas', certeza: 'ocurre' };
+  if (!i || !vivo(i) || i.valor === null) return falta(base, i || lista[0]);
+  return dado(base, fmtNumber(i.valor), 'en 30 días; visita pocos lugares', i);
 }
 
 const NUMEROS = {
-  enfermedades: [['enfermedades', (f) => cambioAnual('diarreas', f)], ['enfermedades', (f) => cambioAnual('respiratorias', f)]],
+  enfermedades: [['salud', enDengue], ['enfermedades', (f) => cambioAnual('respiratorias', f)], ['enfermedades', (f) => cambioAnual('diarreas', f)]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas]],
   servicios: [['agua', enAgua], ['transporte', enVias]],
-  sanitario: [['salud', enDengue], ['salud', dengueAlto]],
+  sanitario: [['salud', enCamas], ['medicinas', enMedicinas]],
 };
 
 // --- Lo que falta y lo que no cabe en un número -----------------------------------------------------------------------
@@ -155,7 +158,7 @@ const NUMEROS = {
 /** Lo que se espera ver en un tema y hoy nadie publica o nadie anotó. Se dice siempre: un hueco callado se lee como calma. */
 const AUSENTES = {
   servicios: [['luz', 'Electricidad', () => true, 'sin dato: su lector aún no está encendido']],
-  sanitario: [['salud', 'Camas libres', (i) => i.familia === 'camas-disponibles', 'sin dato público'], ['impacto', 'Fallecidos por las lluvias', (i) => i.familia === 'impacto-fallecidos', 'nadie los anotó hoy']],
+  sanitario: [['impacto', 'Fallecidos por las lluvias', (i) => i.familia === 'impacto-fallecidos', 'nadie los anotó hoy']],
 };
 const ausentes = (id, filas) => (AUSENTES[id] || []).filter(([de, , es]) => !filas.find((f) => f.id === de)?.lista.some((i) => es(i) && vivo(i) && i.valor !== null)).map(([de, titulo, , texto]) => ({ de, titulo, texto, falta: true }));
 

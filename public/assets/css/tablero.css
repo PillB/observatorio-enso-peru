@@ -163,6 +163,10 @@
 .tb-tema-cab .tb-chip { position: relative; z-index: 1; font-family: inherit; min-height: 24px; }
 button.tb-chip { cursor: help; }
 .tb-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 0.9rem; }
+/* Tres números en una tarjeta: el texto va debajo, y así caben en un renglón. */
+.tb-nums-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tb-nums-3 > .tb-num { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+.tb-nums-3 > .tb-num > b { font-size: 1.9rem; }
 .tb-num { display: flex; align-items: center; gap: 0.5rem; line-height: 1.15; font-size: 0.86rem; }
 .tb-num > b { flex: none; font-size: 2.5rem; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tb-num[data-explica] { position: relative; z-index: 1; pointer-events: auto; cursor: pointer; }
@@ -481,7 +485,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-banda { flex-wrap: wrap; }
 }
 @media screen and (max-width: 719px) {
-  .tb-nums { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .tb-nums, .tb-nums-3 { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .tb-nums-3 > .tb-num { flex-direction: row; align-items: center; gap: 0.5rem; }
   .tb-panel h2 { white-space: normal; }
   .tb-zonas-agua { columns: auto; }
   .tb-zona li { grid-template-columns: auto minmax(0, 1fr) auto; }

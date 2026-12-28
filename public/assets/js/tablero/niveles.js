@@ -52,9 +52,10 @@ export const SENTIDO = {
 const JUNTAS = {
   coinciden: { titulo: 'Dónde coinciden más temas', lineas: [
     ['Qué dice', 'En cuántos de los cinco temas hay alerta en cada lugar. Donde coinciden más, hay más frentes abiertos a la vez.'],
-    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo. Dengue, desde 50 casos por 100 000 habitantes en la semana; diarreas, desde 55 episodios por 1 000 habitantes en el año.'],
-    ['En qué orden', 'Primero, donde hay más temas en alerta; si empatan, donde más están en rojo; luego, donde abarcan más provincias; y al final, donde vive más gente.'],
-    ['Qué no dice', 'No suma niveles ni mide el daño: cuatro temas en naranja no son peores que uno en rojo.'],
+    ['Cuándo cuenta un tema', 'Con un nivel naranja o rojo en alguna parte del lugar. Enfermedades, con 50 casos de dengue o más por 100 000 habitantes en la semana, o 55 episodios de diarrea por 1 000 en el año.'],
+    ['Por provincia', 'Se cuentan lluvia, huaico, agua y vías. Dengue, diarreas, ríos y combustible solo se saben por departamento. El sistema sanitario no se cuenta: nadie publica un dato por lugar.'],
+    ['En qué orden', 'Primero, donde hay más temas en alerta; si empatan, donde más están en rojo; luego, donde más provincias tienen alguno; y al final, donde vive más gente.'],
+    ['Qué no dice', 'No suma niveles ni mide el daño. En un departamento, los temas pueden estar en provincias distintas: acérquese para ver cuáles coinciden.'],
     ['De quién es', `${ACUERDO} Junta avisos, que pueden pasar, con hechos, que ya pasan.`]] },
   grave: { titulo: 'Lo más grave', lineas: [
     ['Qué dice', 'El nivel más alto que el SENAMHI puso hoy en cada lugar, entre lluvia, posible huaico y ríos.'],
