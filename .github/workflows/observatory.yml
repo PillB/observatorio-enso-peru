@@ -384,6 +384,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Sin esto, la acción instala en cada corrida el último 4.x en el paso que tiene el token. Esta versión fija también
+          # las que ella trae. Dependabot no la sube: se cambia a mano, y se mira que la corrida de main publique.
+          wranglerVersion: '4.177.0'
           command: pages deploy public --project-name=${{ env.CF_PROJECT }} --branch=${{ steps.cf.outputs.branch }} --commit-message="publicación ${{ needs.build.outputs.publication_id }}" --commit-dirty=true
       - name: Verify the live site serves this publication
         working-directory: python

@@ -3,6 +3,28 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Corridas: versiones exactas de lo que se instala, y cómo avisar de una falla de seguridad
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El PR #282 fijó las acciones, pero no lo que ellas y `pip` instalan. En la publicación del 28 de diciembre (corrida 52207076531) el registro dice `npm i wrangler@4`: el último del día, en el paso que tiene el token de Cloudflare. `requirements.txt` aceptaba cualquier httpx por debajo del 1 | `test_the_tool_that_publishes_the_site_has_a_version` y `test_every_python_package_has_an_exact_version`, que fallan con los archivos anteriores |
+| R1 | Que lo que corre al publicar sea lo que probó el PR. Sin cambiar qué se publica ni cómo | Las mismas |
+| R2 | El registro de las dos últimas publicaciones: Wrangler 4.177.0. Sus dependencias van con versión exacta en el paquete publicado en npm | Sin prueba: lectura del registro |
+| R3 | 1: instalar Wrangler con un `package-lock.json` propio, que fija también el contenido, y cambiar la orden de despliegue; ninguna prueba despliega, y un error ahí deja el sitio sin publicar. 2: `pip` con `--require-hashes`; el recolector instala en tres sistemas, y cada subida reescribe todos los hashes. Elegida, 3: la versión exacta, en el mismo paso de siempre (T24) | Sin prueba: decisión |
+| R4 | Cinco objeciones, abajo | Las pruebas que nombran |
+| R5 | `requirements*.txt`, una línea en `observatory.yml`, `browser-checks.sh`, `SECURITY.md` | `test_ci_gate.py` |
+| R6 | Los cuatro archivos se resolvieron para Linux, macOS y Windows, con Python 3.12 y 3.14, y `requirements.txt` también con 3.11: nada queda sin fijar. En Mac y Windows, `requirements-tablero.txt` no: solo lo usan las corridas | Sin prueba: informe |
+| R7 | `requirements-dengue.txt` no nombraba `et_xmlfile`, que trae openpyxl, y la prueba no lo ve si openpyxl no está instalado; sí en la corrida que lo instala | `test_what_a_package_brings_has_an_exact_version_too` |
+| R8 | La primera publicación después de fusionar se mira a mano | Sin prueba: informe |
+
+### Decision red team
+
+1. Una versión fija con una falla conocida se queda. Trade-off T24; las alertas de Dependabot las enciende quien administra.
+2. Un paquete nuevo entra sin versión, o lo trae otro. Fixed: `test_what_a_package_brings_has_an_exact_version_too`.
+3. La imagen del navegador trae otra versión de Playwright que la fijada, y `pip` rechaza las dos juntas. Fixed: `browser-checks.sh` instala la de la imagen después, en otra orden.
+4. El recolector del Perú no puede instalar una versión en su sistema. Fixed: resueltas para macOS y Windows; si aun así falla, su instalación anterior sigue.
+5. Alguien describe una falla en un issue público. Fixed: `SECURITY.md` pide avisar en privado y da la vía si el botón no está. Gap: el botón lo enciende quien administra.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |

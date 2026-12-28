@@ -1,6 +1,18 @@
 # Dependencias del pipeline Python del Observatorio ENSO Perú (Python >= 3.11).
-httpx>=0.29.0,<1
-PyYAML>=6.0.5
-pypdf>=7.4.2
-tzdata>=2026.6; sys_platform == "win32"  # zona America/Lima en Windows (recolector)
-truststore>=0.10.5; sys_platform == "win32" or sys_platform == "darwin"  # certificados del sistema (antivirus o proxy con HTTPS inspeccionado)
+#
+# Versiones exactas, también las de lo que cada una trae: la corrida que publica los avisos y el recolector del Perú
+# instalan lo mismo que probó la CI, y una versión publicada hoy no entra sola. Dependabot propone las nuevas una vez al
+# mes y sus pruebas corren en ese PR. `tests/test_supply_chain.py` falla si falta una.
+httpx==0.29.0
+PyYAML==6.0.5
+pypdf==7.4.2
+tzdata==2026.6; sys_platform == "win32"  # zona America/Lima en Windows (recolector)
+truststore==0.10.5; sys_platform == "win32" or sys_platform == "darwin"  # certificados del sistema (antivirus o proxy con HTTPS inspeccionado)
+
+# Lo que trae httpx.
+anyio==4.16.0
+certifi==2026.11.20
+h11==0.16.0
+httpcore==1.0.9
+idna==3.22
+typing_extensions==4.16.0; python_version < "3.15"
