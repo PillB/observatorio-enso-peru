@@ -64,8 +64,7 @@ horas; dos revisores lo encontraron con el aviso rojo N° 462. Ahora cuentan tod
 descartan un nivel (`WITHOUT_LEVEL`, la misma lista que `SIN_NIVEL` de `zona.js`): `test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known`
 y `test_the_site_and_the_bulletin_agree_on_what_has_no_level`. Va también al lado de «0 en rojo, 1 en naranja», que tampoco se sabe.
 
-**Lo que queda.** El nomenclátor lee «Canta, sierra de Lima» como la provincia de Lima y no como la de Canta. Ya sin color, el mensaje
-sigue marcando la provincia equivocada. Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.
+**Lo que queda.** Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.
 
 ## Compensaciones
 
