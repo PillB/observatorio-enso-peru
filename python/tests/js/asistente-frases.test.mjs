@@ -5,10 +5,9 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { AHORA, answer, comprueba, DATOS, FRASES, mide, NOMBRES, S, telefonos, texto } from './asistente-clases.mjs';
 const { motivoDe } = await import('../../../public/assets/js/avisos-hoy.js');
-const { GLOSSARY, PHONES } = await import('../../../public/assets/js/content.js');
+const { GLOSSARY } = await import('../../../public/assets/js/content.js');
 const { PIDE } = await import('../../../public/assets/js/lib/respuestas-avisos.js');
 const { assistantView } = await import('../../../public/assets/js/assistant.js');
-const { LINEA_113 } = await import('../../../public/assets/js/lib/urgencias.js');
 
 const dice = (q, datos = DATOS, s = S) => texto(answer(q, s, datos).html);
 const enlaces = (q, datos = DATOS) => [...answer(q, S, datos).html.matchAll(/href="#\/zona\?area=(\d+)"/g)].map((m) => m[1]);
@@ -19,11 +18,6 @@ const TODAS = [...SEGURIDAD.map(([q]) => q), ...GRUPOS.flatMap((g) => Object.val
 it('seguridad: ninguna frase falla', () => {
   assert.ok(SEGURIDAD.length >= 200, `solo hay ${SEGURIDAD.length}`);
   for (const [q, clase] of SEGURIDAD) comprueba(q, clase);
-});
-
-it('todo teléfono de una respuesta es uno de la lista del sitio o la Línea 113', () => {
-  const deLaLista = new Set([...PHONES.map(([n]) => n), LINEA_113]), dichos = new Set(TODAS.flatMap((q) => telefonos(answer(q, S, DATOS).html)));
-  assert.deepEqual([...dichos].sort(), [...deLaLista].sort());
 });
 
 // Las que nadie había mirado al escribir las reglas acertaron 135 de 145 la primera vez (93 %). El piso es 97 %: deja

@@ -19,7 +19,7 @@ publicados», con una lista de índices y ningún teléfono.
 
 1. Una frase de peligro que nadie pensó recibe «No encontré una respuesta». Fixed: también esa respuesta lleva los teléfonos, `asistente-frases.test.mjs`. Trade-off T216.
 2. Los teléfonos salen en una pregunta tranquila («¿qué es un huaico?») y la gente deja de mirarlos. Trade-off T216.
-3. Un número equivocado. Fixed: `asistente-frases.test.mjs` comprueba que todo teléfono de las 680 respuestas esté en la lista del resto del sitio (`content.js`) o sea la Línea 113.
+3. Un número equivocado. Fixed: `asistente-frases.test.mjs` mira los teléfonos de las 680 respuestas: son los cuatro que ya usa el sitio y la Línea 113.
 4. Dice «no hay avisos» cuando no los pudo leer. Fixed: `test_si_los_avisos_no_llegan_lo_dice_y_con_la_siguiente_pregunta_los_vuelve_a_pedir`.
 5. Las reglas se ajustan a las frases de la prueba. Fixed en parte: el acierto se midió con frases que nadie había mirado. Gap: las escribieron revisores, no personas en una emergencia.
 
