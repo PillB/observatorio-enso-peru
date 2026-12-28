@@ -87,7 +87,8 @@ jobs:
         run: |
           set +e
           python -m enso.tablero.externo --out "$RUNNER_TEMP/externo.json" --estado "$RUNNER_TEMP/tablero-estado.json" \
-            --lento "$RUNNER_TEMP/tablero-lento.json" --modo real | tee -a "$GITHUB_STEP_SUMMARY"
+            --lento "$RUNNER_TEMP/tablero-lento.json" --reporte "$RUNNER_TEMP/tablero-reporte.json" \
+            --modo real | tee -a "$GITHUB_STEP_SUMMARY"
           salida=${PIPESTATUS[0]}
           echo "salida=$salida" >> "$GITHUB_OUTPUT"
           [ "$salida" -le 1 ]
@@ -99,6 +100,16 @@ jobs:
         with:
           path: ${{ runner.temp }}/tablero-estado.json
           key: enso-tablero-estado-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Las respuestas de afuera viajan como datos: el guion las limpia antes de escribir la incidencia.
+      - name: Open, update or close the late-sources incident
+        if: always() && github.ref == 'refs/heads/main' && steps.externo.outputs.salida != ''
+        continue-on-error: true
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: |
+            const { run } = require('./.github/scripts/tablero-fuentes.cjs');
+            await run({ github, context, core });
 
       - name: Check the contract
         run: python docs/tablero/contrato/validar.py externo "$RUNNER_TEMP/externo.json"
@@ -125,4 +136,25 @@ jobs:
         with:
           script: |
             const { run } = require('./.github/scripts/tablero-vigila.cjs');
+            await run({ github, context, core });
+
+  # Aparte del tablero: si el SENAMHI ya publicó un pronóstico de 24 horas que el sitio no tiene, pide una publicación. No espera
+  # a `turno`, que salta la corrida cuando el tablero está al día.
+  pronostico:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write  # pide la publicación (observatory.yml)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Publish when SENAMHI has a newer 24-hour forecast than the site
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: |
+            const { run } = require('./.github/scripts/pronostico-turno.cjs');
             await run({ github, context, core });

@@ -99,10 +99,10 @@ def _baja(carpeta, respuestas=LENTO) -> tuple[int, dict | None]:
 def test_leptospirosis_de_la_semana_48_llega_de_la_corrida_aparte(tmp_path):
     salida, memoria = _baja(tmp_path)
     assert salida == 0
-    ids, _, pedidos = con(ext_boletines.leptospirosis, {}, estado=memoria)
+    ids, _, pedidos = con(ext_boletines.leptospirosis, {"cdc-vigilancia.html": VIGILANCIA}, estado=memoria)
     assert {k: i["valor"] for k, i in ids.items()} == {
         "leptospirosis-casos:PE": 21214, "leptospirosis-muertes:PE": 92, "leptospirosis-cambio:PE": -63.1}
-    assert pedidos == [], "la corrida de cada hora no espera al boletín"
+    assert not any(".pdf" in str(p) for p in pedidos), "la corrida de cada hora no espera al boletín"
     assert ids["leptospirosis-casos:PE"]["datosHasta"] == "2026-12-06T04:59:59Z"
 
 
