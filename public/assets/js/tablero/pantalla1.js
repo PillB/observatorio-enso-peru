@@ -160,7 +160,7 @@ function detalleVias(fila, ahora, vista) {
 
 const PROPIOS = { agua: detalleAgua, transporte: detalleVias };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
-export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] || comun)(fila, ahora, vista);
+export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 
 /** Un lugar en cero o sin aviso: no pide nada, y su fila tapa a los que sí. Lo que falta, el total del país y lo escrito a mano se
  * ven siempre; un cambio de 0 % no es un cero. */
