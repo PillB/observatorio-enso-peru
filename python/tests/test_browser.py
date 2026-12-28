@@ -2373,3 +2373,9 @@ def test_metodologia_lists_every_source_with_search_and_tab_filter(site, page):
     expect(shown).to_have_count(len(want))
     assert {shown.nth(k).get_attribute("data-fuente") for k in range(len(want))} == want
     expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_visible()
+    # El párrafo del Tablero abre la lista con sus fuentes, y dice que hay dos páginas que no piden cuenta.
+    page.locator("a[href='#/metodologia?fuentes=tablero']").click()
+    expect(page.locator("#src-v")).to_have_value("tablero", timeout=10000)
+    expect(page.locator("tr[data-fuente=mtc-vias]")).to_be_visible()
+    expect(page.locator("tr[data-fuente=senamhi-lluvias]")).to_be_hidden()
+    assert page.locator("main a[href^='tablero/#/publico/']").count() == 2 * page.locator("#admin-link").count()
