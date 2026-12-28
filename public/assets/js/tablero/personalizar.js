@@ -14,7 +14,6 @@ const CALLA = 500;
 /** Con tantos elementos o más, llevar el último al principio pide un botón propio. */
 const LARGA = 6;
 
-const NADA = { fuera: [], siguen: [] };
 /** Las listas que se ordenan en cada pantalla. */
 const DE_CADA = { amanecio: ['amanecio', 'temas', 'bloques'], viene: ['viene'] };
 
@@ -72,7 +71,8 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
  */
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
   let { valor: pref, aviso } = lee(almacen);
-  let altos = new Map(), entera = null, quitado = { temas: NADA, bloques: NADA }, antes = pref, espera = null, desde = null, porDecir = '';
+  let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
+  let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
   const cuerpo = pintor(dialogo.querySelector('.tb-pinta')), voz = dialogo.querySelector('[role=status]');
 
   function pinta() {
@@ -143,24 +143,27 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!doc.activeElement || doc.activeElement === doc.body) doc.querySelector('[data-personalizar="boton"]')?.focus();
   }
 
-  /** Devuelve lo que se quitó de una lista y sigue desde lo primero que volvió: el botón está al pie, y en un teléfono ir a la
-   * cabecera sube toda la página. */
+  /** Devuelve lo que se quitó de una lista y sigue desde lo primero que volvió. Si nada volvió porque todo estaba a la vista, desde lo
+   * último: el botón está al pie, y en un teléfono ir a la cabecera, o a un tema que nunca se fue, sube toda la página. */
   function muestra(lista) {
-    const { fuera, siguen } = quitado[lista], son = [...fuera, ...siguen].map((x) => x.id);
+    const volvieron = fuera[lista];
     cambia((p) => conTodos(p, lista));
     const filas = [...dialogo.ownerDocument.querySelectorAll(lista === 'temas' ? '[data-dimension]' : '[data-bloque]')];
-    filas.find((x) => son.includes(x.dataset.dimension || x.dataset.bloque))?.focus();
-    conFoco();
+    (filas.find((x) => volvieron.includes(x.dataset.dimension || x.dataset.bloque)) || filas.at(-1)).focus();
   }
 
-  /** Lo que se quitó pesando algo y hoy no pesa se anota, también en lo que «Deshacer» devuelve. */
+  /** Lo que se quitó pesando algo y hoy no pesa se anota, también en lo que «Deshacer» devuelve. Solo con un dato que llegó después de
+   * que otra pestaña cambiara la vista: la que quedó atrás no pide datos, y con su verde de hace horas deshacía lo que en la otra se
+   * acababa de quitar en amarillo. */
   function calma(v) {
-    const menos = (p) => aligera(p, v, altos);
+    const menos = (p) => aligera(p, v, altos), era = JSON.stringify(pref);
+    if (llegada === vieja) return;
+    antes = menos(antes);
     if (menos(pref) === pref) return;
     relee();
-    antes = menos(antes);
-    const alDia = menos(pref);
-    if (alDia !== pref) { pref = alDia; aviso = guarda(almacen, pref); }
+    if (JSON.stringify(pref) !== era) { vieja = llegada; return; } // la cambió otra pestaña y su aviso viene en camino
+    pref = menos(pref);
+    aviso = guarda(almacen, pref);
   }
 
   function abre() {
@@ -173,26 +176,28 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { if (ev.target.dataset.casilla) casilla(ev.target); });
-  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); redibuja(); } }); // lo cambió otra pestaña
+  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
 
   return {
     /** Cada dibujo, también en la sala: qué estuvo en alerta y qué dejó de estarlo. En la sala nadie ve esta vista, pero lo que pasa
-     * mientras tanto cuenta al volver. */
-    sigue(v) {
+     * mientras tanto cuenta al volver. ``cuando``: la hora del último dato que llegó. */
+    sigue(v, cuando) {
       entera = v;
+      llegada = cuando;
       altos = recuerda(v.filas, altos);
       calma(v);
     },
     /** La vista que se dibuja, a partir de la completa. */
     vista(v) {
       const suya = personaliza(v, pref, { altos, ids, apilada: apilada() });
-      ({ quitado } = suya);
+      // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
+      fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
       return suya;
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
     marca() {
-      const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? quitado.temas.fuera.length + quitado.bloques.fuera.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id)).length;
+      const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id)).length;
       const que = [p && `${p} ${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n} ${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
       return que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : '';
     },

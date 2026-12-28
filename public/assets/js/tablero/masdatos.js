@@ -2,7 +2,7 @@
 // lugares y las palabras son los de la fila (modelo1.js), y lo que no sale de su misma fuente o de su misma hora lo dice al
 // lado: una cifra sin quién ni cuándo no se puede usar. Funciones puras, sin HTML.
 import { fmtNumber } from '../lib/format.js';
-import { cifra, deBoletin, nombreDe } from './cifras.js';
+import { cifra, deBoletin, deModelo, nombreDe } from './cifras.js';
 import { conUbigeo, corta, enumera, esEmbalse, lugaresDe, masViejo, NOMBRADOS, rangoDe, respaldo } from './modelo1.js';
 import { cuando } from './tiempo.js';
 
@@ -85,7 +85,7 @@ function otras(f, ahora) {
   const dichas = f.dichos.map((i) => i.familia), familias = new Map();
   for (const i of f.lista) if (vivo(i) && i.rango === null && cifra(i) && !dichas.includes(i.familia)) familias.set(i.familia, [...(familias.get(i.familia) || []), i]);
   return [...familias.values()].map(representa).sort((a, b) => turno(a.i, f.dichos[0]) - turno(b.i, f.dichos[0]))
-    .map(({ i, que, dice }) => ({ que: `${que}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}`, dice, ...deQuien([i], i.datosHasta, f, ahora) }));
+    .map(({ i, que, dice }) => ({ que: deModelo(que, i.clase === 'modelo'), dice, ...deQuien([i], i.datosHasta, f, ahora) }));
 }
 
 /** Lo que ocupa cada agregado, con su color (la palabra del nivel) o su nombre, su fuente y su fecha. */

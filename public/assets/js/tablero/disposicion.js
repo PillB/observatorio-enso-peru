@@ -84,8 +84,9 @@ export function porQueSigueBloque(b, peso = 0) {
   return gravedad(b) > peso ? 'tiene datos vencidos' : '';
 }
 
-/** Las filas que entran de más en «Lo que viene» cuando otra sección se pliega. Medido a 1366 × 768 con un mal día. */
-const deMas = (plegadas) => (!plegadas.includes('medidas') ? {} : plegadas.includes('zonas') ? { tabla: 10 } : { zonas: 4 });
+/** Las filas que entran de más en «Lo que viene» cuando las dos de abajo se pliegan. Medido a 1366 × 768 con un mal día. Con una sola, no: con
+ * los modelos del SENAMHI de verdad, otra zona ya no entraba. */
+const deMas = (plegadas) => (['zonas', 'medidas'].every((id) => plegadas.includes(id)) ? { tabla: 9 } : {});
 
 /** La vista que se dibuja en pantalla. ``quitado`` lleva lo que la persona quitó, para decirlo donde estaba. */
 export function personaliza(v, pref, { altos, ids, apilada = false }) {

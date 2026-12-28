@@ -1,5 +1,6 @@
 // Los paneles de las pantallas 1 y 2: su orden, su pliegue y lo que se quitó de cada uno. Qué va adentro lo dibuja cada pantalla.
 import { html } from '../lib/dom.js';
+import { deModelo } from './cifras.js';
 import { enumera } from './modelo1.js';
 import { ejemplo } from './piezas.js';
 import { DE_SIEMPRE, renglones, SE_PLIEGAN, SECCION } from './preferencias.js';
@@ -26,7 +27,6 @@ export const paneles = (son, { plegadas, pliega, ...disposicion }, cual) => disp
   .map((ids) => html`<div class="tb-cols">${ids.map((id) => (plegadas.includes(id) ? tira : abierta)({ id, pliega, ...son[id] }))}</div>`);
 
 export const vencidos = (n) => `${n} ${n === 1 ? 'vencido' : 'vencidos'}`;
-const deModelo = (dice, es) => (es && !dice.includes('modelo') ? `${dice} (modelo)` : dice);
 /** Lo que hay que saber de algo que no se ve: su nivel o su falta, y su cifra con lo que cambió o, si no lleva cifra aparte, lo que
  * dice su fila. Que «es un conteo» no dice nada, y por qué falta un dato está en su detalle. */
 const hoy = (x) => [

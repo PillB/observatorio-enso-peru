@@ -11,7 +11,7 @@ import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from 
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { adentro, afuera, conAyer, DIMENSIONES, titular } from './modelo1.js';
-import { comprobado, corridaDe, diasTabla, lluvia, medidas, peorModelo, proximo, senales, zonas } from './modelo2.js';
+import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -74,7 +74,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), rios: peorModelo(docs.prospectiva, 'inundacion_fluvial', t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno),
   };
 }
@@ -151,7 +151,7 @@ function dibuja(e) {
   if (!e.sesion && vista?.hayInterno) cierraDetalle($('#detalle')); // el detalle también es interno
   if (nadie) { dibujaIngreso(e); return; }
   vista = calcula(e);
-  propia.sigue(vista);
+  propia.sigue(vista, e.ultima);
   const v = paraDibujar(); // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}

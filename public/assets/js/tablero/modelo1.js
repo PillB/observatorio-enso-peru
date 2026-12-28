@@ -21,7 +21,7 @@ export const NOMBRADOS = 2;
 export function enumera(nombres, max = NOMBRADOS) {
   const u = [...new Set(nombres)];
   const visibles = u.slice(0, max), resto = u.length - visibles.length;
-  if (resto > 0) return `${visibles.join(', ')} y ${fmtNumber(resto)} más`;
+  if (resto > 0) return `${visibles.join(', ')} y ${resto} más`;
   return visibles.length > 1 ? `${visibles.slice(0, -1).join(', ')} y ${visibles.at(-1)}` : visibles[0] || '';
 }
 
@@ -39,10 +39,9 @@ function porExtension(lista, interno) {
 
 const vivo = (i) => i.estado === 'vigente';
 export const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()[0] || null;
-export const masNuevo = (l) => l.reduce((a, i) => (i.datosHasta && (!a || i.datosHasta > a) ? i.datosHasta : a), null);
 
 const esEstacion = (i) => i.ambito.nivel === 'estacion';
-export const esEmbalse = (i) => i.familia === 'embalse' && i.valor !== null;
+export const esEmbalse = (i) => i.familia === 'embalse';
 
 /** Cómo se llama un departamento: como lo escribe la fuente o, si solo dio partes de él, como está en el catálogo. */
 const nombreDep = (codigo, lista, ambito) => lista.find((i) => i.ambito.codigo === codigo)?.ambito.nombre || DEP_NAMES[codigo] || ambito.nombre;
@@ -67,7 +66,7 @@ export const conUbigeo = (i) => /^\d+$/.test(i.ambito.codigo) && !['estacion', '
  * El total nacional no es un lugar si hay otros más finos. */
 export function lugaresDe(peores, lista) {
   const hayEstacion = peores.some(esEstacion);
-  const finos = peores.filter((i) => (hayEstacion ? esEstacion(i) || i.clase === 'manual' : i.ambito.nivel !== 'nacional'));
+  const finos = peores.filter((i) => i.ambito.nivel !== 'nacional' && (!hayEstacion || esEstacion(i) || i.clase === 'manual'));
   const son = new Map();
   for (const i of finos.length ? finos : peores) {
     const nombre = conUbigeo(i) ? parte(i, peores, lista) : i.ambito.nombre;
@@ -124,14 +123,14 @@ function conNivel(lista) {
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const texto = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista);
-  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masNuevo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
+  return { chip: `r${rango}`, palabra: PALABRA[rango], texto, hora: masViejo(peores), peores, falta: sinLeer(lista), modelo: peores.every((i) => i.clase === 'modelo') };
 }
 
 /** Un reporte oficial antes que un recuento de notas de prensa, y lo que ya pasó antes que lo que un modelo prevé: 7 vías
  * cortadas importan más que 13 notas o que 634 km con crecida posible. */
 export const respaldo = (i) => (i.clase === 'modelo' ? 2 : i.fuente === 'titulares' ? 1 : 0);
 const nacionalPrimero = (a, b) => respaldo(a) - respaldo(b) || (b.ambito.nivel === 'nacional') - (a.ambito.nivel === 'nacional')
-  || (esEmbalse(a) && esEmbalse(b) ? a.valor - b.valor : (b.valor ?? 0) - (a.valor ?? 0)); // de los embalses, el más vacío
+  || esEmbalse(a) - esEmbalse(b) || (esEmbalse(a) ? a.valor - b.valor : (b.valor ?? 0) - (a.valor ?? 0)); // de los embalses, el más vacío, y después de lo que se cuenta
 
 /** Dengue: cuánto cambió en la última semana cerrada. El total del año solo crece y no dice si hoy está peor. */
 function dengue(lista) {
@@ -151,7 +150,7 @@ function soloConteo(lista) {
 /** Los estados que una institución nombra sin darles color, como el del ENFEN: ninguna cuenta de niveles los ve. */
 export const sinColor = (lista) => lista.filter((i) => i.nivel?.texto && i.rango === null);
 
-const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+export const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** El indicador de un nivel que ya no llega, si es de un solo lugar: solo entonces su cifra es la de ese nivel. */
 const unLugar = (peores) => (peores.length === 1 && peores[0].ambito.nivel !== 'nacional' ? peores[0] : null);
@@ -384,7 +383,7 @@ const EN_PARTE = / \(\d+ de \d+ provincias\)$/;
 /** «Tumbes y partes de Piura»: en el titular no cabe cuántas provincias son. Los que están enteros van antes, que detrás de «partes
  * de» se leería que no lo están. */
 export function corta(texto) {
-  const resto = / y [\d\s]+ más$/.exec(texto)?.[0] || '', nombres = texto.slice(0, texto.length - resto.length).split(/, | y /);
+  const resto = / y \d+ más$/.exec(texto)?.[0] || '', nombres = texto.slice(0, texto.length - resto.length).split(/, | y /);
   const enteros = nombres.filter((n) => !EN_PARTE.test(n)), partidos = nombres.filter((n) => EN_PARTE.test(n)).map((n) => n.replace(EN_PARTE, ''));
   if (!partidos.length) return texto;
   const grupo = `partes de ${enumera(partidos, partidos.length)}`;

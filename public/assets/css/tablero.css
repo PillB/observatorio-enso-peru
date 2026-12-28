@@ -93,11 +93,13 @@
 .tb-pliega { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-align: left; }
 .tb-pliega::before { content: ''; flex: none; width: 0.42em; height: 0.42em; margin: 0 0.1em 0 0.15em; border: solid var(--brand); border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .tb-pliega[aria-expanded='false']::before { transform: rotate(-135deg); }
+/* Abierta, la flecha va en el margen del panel: dentro del renglón, con letra ancha, partía en dos el título de «Medidas». */
+.tb-panel:not(.tb-plegada) .tb-pliega::before { margin: 0 -0.22rem 0 -0.66rem; }
 .tb-pliega:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 /* Plegada, toda la tira abre la sección: el botón del título la cubre. */
 .tb-cols > .tb-panel.tb-plegada { position: relative; flex: 0 0 8.2rem; padding-inline: 0.6rem; }
-/* En «Lo que viene» la tira lleva frases: más ancha y corrida, para no ser más alta que la sección de al lado. */
-.tb-p2 > .tb-cols > .tb-panel.tb-plegada { flex-basis: 11rem; }
+/* La de «Riesgo» lleva frases: más ancha, para no ser más alta que la sección de al lado. */
+.tb-p2 > .tb-cols > .tb-panel.tb-plegada[data-seccion='zonas'] { flex-basis: 18rem; }
 .tb-cols > .tb-plegada:hover { border-color: var(--focus); }
 .tb-plegada h2 { font-size: 1rem; white-space: normal; }
 .tb-plegada h2, .tb-plegada .tb-resumen { overflow-wrap: anywhere; hyphens: auto; }
@@ -106,7 +108,6 @@
 .tb-resumen { list-style: none; margin: 0; padding: 0.3rem 0 0; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; line-height: 1.2; color: var(--fg-2); }
 .tb-resumen b { display: block; font-size: 1.25rem; color: var(--fg); }
 .tb-resumen .tb-largo b { font-size: 0.95rem; }
-.tb-p2 .tb-resumen { gap: 0.35rem; }
 .tb-p2 .tb-resumen b { display: inline; font-size: 1rem; }
 .tb-resumen .tb-ojo span { color: var(--fg); font-weight: 600; }
 .tb-filas, .tb-bloques, .tb-medidas, .tb-tarjetas { list-style: none; margin: 0; padding: 0; }
@@ -120,8 +121,6 @@
 .tb-fila-txt .tb-linea:not(.tb-cifra) { display: inline; }
 .tb-fila-txt strong::after { content: ' ·'; color: var(--fg-3); }
 .tb-holgada .tb-fila { grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr) minmax(4.6rem, auto); }
-/* Sin nada que agregar queda la fuente en lo que ocupe, y el ancho es del texto. */
-.tb-holgada .tb-fila:has(.tb-solo) { grid-template-columns: auto minmax(0, 1fr) auto minmax(4.6rem, auto); }
 /* Corrido, no en renglones: con letra ancha, la fuente en su propio renglón pasaba un mal día de la pantalla. */
 .tb-mas { font-size: 0.88rem; line-height: 1.25; padding-left: 0.75rem; border-left: 1px solid var(--line); }
 .tb-mas > span:not(:last-child) { margin-right: 0.55rem; }
@@ -152,7 +151,7 @@
 /* Pantalla 2 */
 .tb-p2 > .tb-cols:has([data-seccion='zonas']) { flex: 1; }
 .tb-p2 [data-seccion='zonas'] { flex: 999 1 0; }
-.tb-p2 [data-seccion='medidas'] { flex: 1 0 calc((100% - 0.6rem) * 0.3636); }
+.tb-p2 [data-seccion='medidas'] { flex: 1 0 calc((100% - 0.6rem) * 0.4); }
 /* Con las dos de abajo plegadas quedan en un renglón bajo, y la altura es para la lluvia. */
 .tb-p2 > .tb-cols:not(:has(> :not(.tb-plegada))) { flex: none; }
 .tb-p2 > .tb-cols:not(:has(> :not(.tb-plegada))) > .tb-panel.tb-plegada { flex: 1 1 0; }
@@ -180,8 +179,8 @@
 .tb-tabla th, .tb-tabla td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem 0.35rem 0; border-bottom: 1px solid var(--line-2); }
 .tb-tabla thead th { color: var(--fg-3); font-weight: 500; }
 .tb-medidas > li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.93rem; }
-.tb-senales { margin: 0.3rem 0 0; font-size: 0.88rem; }
-.tb-senales > div { display: grid; grid-template-columns: 7em 1fr; gap: 0.4rem; padding: 0.08rem 0; }
+.tb-senales { margin: 0.2rem 0 0; font-size: 0.88rem; }
+.tb-senales > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 0.4rem; padding: 0.05rem 0; line-height: 1.2; }
 .tb-avances > div { grid-template-columns: 12em 1fr; }
 .tb-senales dt { color: var(--fg-3); }
 .tb-senales dd { margin: 0; }
@@ -223,8 +222,8 @@
 .tb-grupo-p { margin-top: 0.9rem; }
 .tb-grupo-p h3 { font-size: 1rem; }
 .tb-orden { list-style: none; margin: 0.25rem 0 0; padding: 0; }
-.tb-orden > li { display: flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.92rem; }
-.tb-ver { flex: 1; min-width: 0; font-weight: 600; }
+.tb-orden > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; padding: 0.15rem 0; border-bottom: 1px solid var(--line-2); font-size: 0.92rem; }
+.tb-ver { flex: 1 1 8.5rem; min-width: 0; font-weight: 600; }
 label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min-height: 1.9rem; cursor: pointer; }
 .tb-orden input { width: 1.1rem; height: 1.1rem; margin: 0; flex: none; accent-color: var(--brand); }
 .tb-porque { color: var(--fg-2); font-size: 0.8rem; text-align: right; }
@@ -258,7 +257,6 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-plegada h2 { font-size: 1.15rem; }
   .tb-resumen { flex-flow: row wrap; gap: 0.3rem 1rem; }
   .tb-resumen b { display: inline; font-size: 1rem; }
-  .tb-orden > li { flex-wrap: wrap; }
   .tb-orden .tb-ver { flex: 1 1 8.5rem; min-height: 44px; display: flex; align-items: center; }
   .tb-mueven { margin-left: auto; }
   .tb-mueve { min-width: 44px; }

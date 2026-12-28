@@ -3,6 +3,23 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · La vista de cada persona, tercera revisión: lo que calla una tira, dicho por el que lo sabe
+
+Otras cinco sesiones, sobre los arreglos de abajo. Ningún veto: SEC con PRL aprobó, y ARC, QRE, DOM con DSV y ADV con UXA aprobaron con
+cambios. Todo lo que hallaron se corrigió aquí, también lo que ya fallaba antes.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | «Riesgo» plegada callaba los deslizamientos, en rojo en doce departamentos el 4 de enero; la línea de ríos no decía que al modelo le faltaban días; una pestaña que quedó atrás deshacía lo que en otra se acababa de quitar; en la ventana, el motivo tapaba el nombre y la casilla. El Modo sala no nombraba «Alerta de El Niño Costero» | Una por hallazgo, abajo |
+| R1 | Meta: plegada, la tira nombra todo peligro con nivel que la sección abierta nombra, y lo que falta de una corrida se dice donde se lea su resultado | «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla` |
+| R2 | Tres revisiones seguidas hallaron algo que esa tira callaba: primero la crecida, después si faltaba su modelo, ahora los deslizamientos. Cada arreglo agregaba una línea para un peligro. La causa es la lista escrita a mano | La primera de R1 recorre todos los peligros del contrato |
+| R3 | Reconsider: en vez de otra línea, la tira sale de lo que llegó en `prospectiva`. Para la pestaña de atrás: que no guarde si está oculta (dos ventanas lado a lado siguen fallando), no guardar nunca al dibujar (el peso viejo vuelve al recargar) o anotar solo con un dato que llegó después del cambio (elegida) | «una pestaña que quedó atrás, con un verde de hace horas…» |
+| R4 | Objeciones nuevas en las decisiones 1, 4 y 5 del [documento](tablero/preferencias.md); T175 lleva los píxeles medidos también con los modelos y con la letra ancha; T184 es nueva | En el documento |
+| R5 | `modelos` y `reparo` en `modelo2.js`; `calma`, `muestra` y lo quitado, que ahora son solo identificadores, en `personalizar.js`; `estados` en `sala.js`; `deModelo` en `cifras.js`, que estaba escrito dos veces | `tablero-personal.test.mjs`, `tablero-vivo.test.mjs` |
+| R6 | 207 mutaciones, con las de QRE; todas hacen fallar una prueba. En la primera pasada quedaron siete: tres eran reglas de estilo que no cambiaban nada, medidas con tres tamaños y dos letras, y se borraron; las otras cuatro mostraron pruebas que no podían fallar | `test_tablero_personal.py` |
+| R7 | Se simuló: un modelo con días que faltan, uno atrasado, uno nuevo con cualquier peligro del contrato; dos pestañas con datos de distinta hora y el aviso entre ellas perdido; la memoria de la página después de salir | «con días que el modelo no trajo no se dice que no hay nivel…», «al salir no queda en la memoria de la página ningún dato de adentro» |
+| R8 | Errores parecidos corregidos: «0 no cuadran» cuando no se pudo comparar nada; las señales no decían quién ni cuándo; la fila de ríos daba la hora de la estación más nueva y no la de la más vieja; «Nada junto a ríos con crecida» con días que faltan; qué daba «Agua» dependía del orden en que llegaban los datos | «qué da «Agua» no depende del orden…», «de varias estaciones en el mismo nivel…» |
+
 ## 2026-12-28 · La vista de cada persona, segunda revisión: «Ninguna» dicho sin dato
 
 Otras cinco sesiones revisaron los arreglos de abajo. Lo de la primera quedó bien, salvo tres cosas a medias. DOM con DSV y ADV con UXA
@@ -11,12 +28,12 @@ vetaron por un defecto que la primera ronda no vio y que los arreglos no tocaron
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
 | R0 | «Riesgo» plegada decía «Ninguna con lluvia fuerte o crecida probable» también cuando el modelo de ríos no había llegado o ya había vencido, y un río en rojo fuera de la primera zona no se veía. En un teléfono, «Mostrar todo» subía la página 1146 px. Al calmarse un dato, el tablero guardaba lo que tenía en memoria y borraba lo que otra pestaña acababa de cambiar | Una por hallazgo, abajo |
-| R1 | Meta: una versión corta solo niega lo que leyó, y plegar nunca deja la página más alta que no plegar | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_nunca_hace_mas_alto_lo_que_viene` |
+| R1 | Meta: una versión corta solo niega lo que leyó, y plegar no deja la página más alta que no plegar en los tamaños que se prueban | «plegada, «Riesgo» no dice «Ninguna» de algo que no llegó o que venció», `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene` |
 | R2 | Causa común: una cuenta en cero salía de `zonas`, donde «no llegó» y «no hay» valen lo mismo. `peorModelo` ya los distinguía y nadie lo usaba en esa pantalla | `test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe` |
 | R3 | Para los ríos: callar la palabra «crecida» (la falta seguiría sin verse) o una línea propia que va siempre (elegida). Para «Medidas»: ensanchar la tira otra vez, que le quita sitio a la vecina, o dejar solo qué señales tienen dato (elegida, T183) | Las mismas |
 | R4 | Objeciones nuevas en las decisiones 1 y 4 del [documento](tablero/preferencias.md); T181 a T183 son nuevas, y T171 y T176 dicen un costo que callaban | En el documento |
 | R5 | `tiraZonas` y `cualesSenales` en `pantalla2.js`; `relee` y `calma` en `personalizar.js`; `corta` y `lugaresDe` en `modelo1.js`. Cada tira se calcula solo si se dibuja | `tablero-personal.test.mjs` |
-| R6 | 138 mutaciones. QRE halló seis que pasaban, y al ampliar la lista apareció otra: las siete tienen su prueba. Las 25 pruebas nuevas o cambiadas para corregir algo fallan con el código anterior | `test_tablero_personal.py` |
+| R6 | 138 mutaciones. QRE halló 19 que pasaban; aquí se probaron ocho y se escribió «seis, y todas tienen su prueba», que no era cierto: las otras once, arriba. Las 25 pruebas nuevas o cambiadas para corregir algo fallan con el código anterior | `test_tablero_personal.py` |
 | R7 | Se simuló: sin modelo de lluvia, sin modelo de ríos, con el de ríos vencido, el navegador que deja de guardar y vuelve, y la ventana que se abre apenas se cierra | `test_el_aviso_de_que_no_se_guarda_se_va_cuando_vuelve_a_guardar`, `test_abrir_la_ventana_apenas_se_cierra_no_la_deja_vacia` |
 | R8 | Errores parecidos que ya estaban en el Tablero y se corrigieron aquí: un desborde escrito a mano desaparecía si una estación tenía el mismo nivel; sin el dato de cortes, «Agua» daba el embalse más lleno; «lleno al 0 %» por 0,4 %; y «partes de» dicho de Tumbes, que estaba entero en rojo, también en el titular | «un desborde escrito a mano no desaparece…», «el titular y la columna nombran primero los departamentos enteros…» |
 

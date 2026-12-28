@@ -3,7 +3,8 @@
 import { fmtNumber } from '../lib/format.js';
 import { indicadores, internoQueCuenta } from './afuera.js';
 import { porLugar, sedesActivas } from './contraste.js';
-import { cifra, enumera, esEmbalse, nombreDe, PALABRA } from './modelo1.js';
+import { deBoletin } from './cifras.js';
+import { cifra, enumera, esEmbalse, mayuscula, nombreDe, PALABRA } from './modelo1.js';
 import { diaLima, diaSemana, fechaCorta, finDelDia, horasDesde, ms, sumaDias } from './tiempo.js';
 
 export const FUERTE = 'lluvia24h>20mm';
@@ -57,15 +58,35 @@ export function lluvia(docs, ahora) {
     .sort((a, b) => b.max - a.max || b.maxExtrema - a.maxExtrema || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
-/** El peor nivel que un modelo oficial prevé para un peligro: cuándo empieza y dónde. */
+/** Lo que hay que saber de la corrida de un modelo que no llegó entera o a su hora. */
+const REPARO = { error: 'modelo; faltan días', atrasado: 'modelo atrasado' };
+const SIN_DIAS = 'Sin dato: faltan días del modelo';
+function reparo(doc, fuentes, ahora) {
+  const estados = fuentes.map((f) => corridaDe(doc, f, ahora)?.estado);
+  return Object.keys(REPARO).find((x) => estados.includes(x));
+}
+
+/** El peor nivel que un modelo oficial prevé para un peligro: cuándo empieza y dónde. Con días que faltan no se puede decir que no hay
+ * ninguno: el SENAMHI publica una capa por día, y un día que no se leyó puede ser el peor. */
 export function peorModelo(doc, peligro, ahora) {
   const suyos = pronosticos(doc, ahora).filter((x) => x.peligro === peligro && x.nivel);
   if (!suyos.length) return { texto: 'Sin dato: no llegó un pronóstico vigente', rango: null };
-  const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0));
-  if (!rango) return { texto: 'Ninguna zona con nivel (modelo)', rango };
+  const rango = Math.max(...suyos.map((x) => x.nivel.rango ?? 0)), como = reparo(doc, suyos.map((x) => x.fuente), ahora);
+  if (!rango && como === 'error') return { texto: SIN_DIAS, rango: null };
+  if (!rango) return { texto: `Ninguna zona con nivel (${REPARO[como] || 'modelo'})`, rango };
   const enNivel = suyos.filter((x) => x.nivel.rango === rango).sort((a, b) => a.en - b.en);
   const primero = enNivel.filter((x) => x.en === enNivel[0].en);
-  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)} (modelo)`, rango };
+  return { texto: `${PALABRA[rango]} ${elDia(primero[0].dia, ahora)} en ${enumera(primero.map((x) => x.ambito.nombre), 3)} (${REPARO[como] || 'modelo'})`, rango };
+}
+
+const QUE = { lluvia: 'lluvia', inundacion_fluvial: 'ríos', movimiento_masa: 'deslizamientos', quebrada: 'quebradas', dengue: 'dengue' };
+/** Los dos modelos del SENAMHI: si uno no llegó, también se dice. */
+const SE_ESPERAN = ['inundacion_fluvial', 'movimiento_masa'];
+/** El peor nivel de cada peligro que trae alguno: [{titulo, texto, rango}]. Salen de lo que llegó y no de una lista escrita: así un modelo
+ * nuevo se lee sin que nadie se acuerde de agregarlo. */
+export function modelos(doc, ahora) {
+  const conNivel = pronosticos(doc, ahora).filter((x) => x.nivel?.rango).map((x) => x.peligro);
+  return [...new Set([...SE_ESPERAN, ...conNivel])].map((id) => ({ titulo: mayuscula(QUE[id]), ...peorModelo(doc, id, ahora) }));
 }
 
 // --- Riesgo, capacidad y recuperación por zona --------------------------------------------------------------------
@@ -73,14 +94,13 @@ export function peorModelo(doc, peligro, ahora) {
 const depto = (codigo) => codigo.slice(0, 2);
 /** Si una fuente dejó algo utilizable: una que falló del todo no cuenta como «nada que mostrar». */
 const llego = (doc, fuente) => (doc?.corridas || []).some((c) => c.fuente === fuente && (c.estado === 'ok' || doc.pronosticos.some((x) => x.fuente === fuente)));
-const QUE = { inundacion_fluvial: 'ríos', movimiento_masa: 'deslizamientos', quebrada: 'quebradas', dengue: 'dengue' };
 
 function queViene(codigo, zona, oficiales, ahora) {
   const partes = [];
   const mejor = zona?.dias.filter((c) => c && c.fuerte !== null).sort((a, b) => b.fuerte - a.fuerte)[0];
   if (mejor) partes.push(`${porciento(mejor.fuerte)} de más de 20 mm ${elDia(mejor.x.dia, ahora)}${zona.codigo.length > 2 ? ` en ${zona.nombre}` : ''}`);
   const [peor] = oficiales.filter((x) => depto(x.ambito.codigo) === codigo && x.nivel?.rango).sort((a, b) => b.nivel.rango - a.nivel.rango || a.en - b.en);
-  if (peor) partes.push(`${QUE[peor.peligro] || 'lluvia'} en ${PALABRA[peor.nivel.rango].toLowerCase()} ${elDia(peor.dia, ahora)}${peor.clase === 'aviso_oficial' ? '' : ' (modelo)'}`);
+  if (peor) partes.push(`${QUE[peor.peligro]} en ${PALABRA[peor.nivel.rango].toLowerCase()} ${elDia(peor.dia, ahora)}${peor.clase === 'aviso_oficial' ? '' : ' (modelo)'}`);
   return { texto: partes.join('; ') || 'Sin proyección para esta zona', p: mejor ? mejor.fuerte : 0, rango: peor ? peor.nivel.rango : 0 };
 }
 
@@ -95,7 +115,7 @@ function expuesto(codigo, doc, ahora) {
   const hoy = diaLima(ahora), mayor = new Map();
   const suyos = doc.expuestos.filter((x) => depto(x.ambito.codigo) === codigo && x.dia >= hoy && x.cantidad > 0);
   for (const e of suyos.sort((a, b) => b.nivelMinimo - a.nivelMinimo || b.cantidad - a.cantidad)) if (!mayor.has(e.que)) mayor.set(e.que, e);
-  if (!mayor.size) return 'Nada junto a ríos con crecida prevista';
+  if (!mayor.size) return reparo(doc, ['senamhi-sonics'], ahora) === 'error' ? 'Sin dato: faltan días del modelo de ríos' : 'Nada junto a ríos con crecida prevista';
   const alto = Math.max(...[...mayor.values()].map((e) => e.nivelMinimo));
   const orden = Object.keys(EXPUESTO); // siempre en el mismo orden: primero las personas
   const partes = [...mayor.values()].filter((e) => e.nivelMinimo === alto).sort((x, y) => orden.indexOf(x.que) - orden.indexOf(y.que)).map((e) => `${fmtNumber(Math.round(e.cantidad))} de ${fmtNumber(Math.round(e.total))} ${EXPUESTO[e.que] || e.que.replaceAll('_', ' ')}`);
@@ -172,7 +192,7 @@ function dichoSenal(i) {
   if (esEmbalse(i)) return `Embalse ${i.ambito.nombre}: lleno al ${fmtNumber(i.valor, 1)} %`;
   const calla = i.clase === 'modelo' && i.unidad.includes('%');
   const numero = calla ? '' : cifra(i), nombre = calla ? i.nombre.replace(/\s*%/g, '') : nombreDe(i);
-  return `${nombre}${numero ? `: ${numero}` : ''} (${i.ambito.nombre})`;
+  return `${nombre}${numero ? `: ${numero}` : ''}${nombre.includes(i.ambito.nombre) ? '' : ` (${i.ambito.nombre})`}`;
 }
 
 /** Señales que no tienen un modelo detrás: se cuenta lo que hay, sin probabilidad. */
@@ -182,7 +202,7 @@ export function senales(docs, ahora) {
     if (!dimensiones.length) return { titulo, texto: 'Sin fuente todavía', hay: false };
     const [i] = todos.filter((x) => dimensiones.includes(x.dimension) && x.estado === 'vigente').sort(primeroSenal);
     if (!i) return { titulo, texto: 'Sin dato: se registra a mano', hay: false };
-    return { titulo, texto: dichoSenal(i), hay: true };
+    return { titulo, texto: dichoSenal(i), hay: true, quien: i.institucion, hora: i.datosHasta, boletin: deBoletin(i) };
   });
 }
 

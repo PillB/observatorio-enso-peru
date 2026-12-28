@@ -1,7 +1,7 @@
 // Pantalla 1, «Cómo amaneció»: afuera, no cuadra, adentro. Solo dibuja; qué dice cada fila lo decide modelo1.js.
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
-import { cambioNivel, cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
+import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
 import { masDatos } from './masdatos.js';
 import { mirar } from './mirar.js';
 import { enumera } from './modelo1.js';
@@ -18,12 +18,12 @@ function mas(f, ahora) {
   const { niveles, hechos, fuente } = masDatos(f, ahora);
   // Quién y de cuándo, junto a su cifra y solo si no es lo de la fila.
   const suya = (x) => (x.quien || x.hora ? html` <span class="tb-fuente">(${x.quien}${x.quien && x.hora ? ', ' : ''}${x.hora ? hora(x.hora, ahora, x.boletin) : ''})</span>` : '');
-  return html`<span class="${niveles.length || hechos.length ? 'tb-mas' : 'tb-mas tb-solo'}">${niveles.map((n) => html`<span>${chip(`r${n.rango}`, PALABRA[n.rango])} ${n.donde}${suya(n)}</span> `)}${hechos.map((h) => html`<span><span class="tb-que">${h.que}:</span> ${h.dice}${suya(h)}</span> `)}<span class="tb-fuente">${fuente}</span></span>`;
+  return html`<span class="tb-mas">${niveles.map((n) => html`<span>${chip(`r${n.rango}`, PALABRA[n.rango])} ${n.donde}${suya(n)}</span> `)}${hechos.map((h) => html`<span><span class="tb-que">${h.que}:</span> ${h.dice}${suya(h)}</span> `)}<span class="tb-fuente">${fuente}</span></span>`;
 }
 
 const filaAfuera = (f, ahora, holgada) => html`<li><button type="button" class="tb-fila" data-dimension="${f.id}">
   ${chip(f.chip, f.palabra)}
-  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${f.texto}${f.modelo && !f.texto.includes('modelo') ? ' (modelo)' : ''}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
+  <span class="tb-fila-txt"><strong>${f.titulo}</strong> <span class="tb-linea">${deModelo(f.texto, f.modelo)}${f.falta ? `; sin dato: ${f.falta}` : ''}</span>
   ${f.nivelAntes || f.cifra || f.cambio ? html`<span class="tb-linea tb-cifra">${une(f.nivelAntes, f.cifra, f.nivelAntes ? '' : f.cambio)}</span>` : ''}</span>${holgada ? mas(f, ahora) : ''}
   ${hora(f.hora, ahora, f.boletin)}</button></li>`;
 
@@ -53,6 +53,7 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque" da
 function tiraCentro(c) {
   if (c.sinInterno) return SIN_INTERNO;
   const quienes = [...new Set(c.lineas.filter((x) => x.resultado === 'no_cuadra').map((x) => (x.incluye.length > 1 ? x.zona : x.titulo)))];
+  if (!c.noCuadran && !c.cuadran) return [['s/d', c.faltan ? `${fmtNumber(c.faltan)} sin dato para comparar` : 'nada que comparar', true]]; // «0 no cuadran» diría que todo cuadra
   return [
     [fmtNumber(c.noCuadran), c.noCuadran === 1 ? 'no cuadra' : 'no cuadran', c.noCuadran > 0], ...(quienes.length ? [[enumera(quienes, CABEN), 'por verificar']] : []),
     [fmtNumber(c.faltan), 'sin dato para comparar'], [fmtNumber(c.cuadran), c.cuadran === 1 ? 'cuadra' : 'cuadran'],
@@ -89,7 +90,7 @@ function lugar(i, ahora) {
   const nivel = i.estado !== 'vigente' ? chip(i.estado, ESTADO[i.estado]) : i.rango === null ? chip('conteo', 'Conteo') : chip(`r${i.rango}`, PALABRA[i.rango]);
   const nivelDicho = i.nivel ? `${i.estado === 'atrasado' ? 'Lo último: ' : ''}${i.nivel.texto}` : '';
   const texto = [nivelDicho, cambioNivel([i], ahora).texto, cifra(i), i.motivo].filter(Boolean).join('. ');
-  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${nombreDe(i)}${i.clase === 'modelo' && !i.nombre.includes('modelo') ? ' (modelo)' : ''}. ${texto}</td><td>${hora(i.datosHasta, ahora, deBoletin(i))}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
+  return html`<tr data-id="${i.id}"><td>${nivel}</td><th scope="row">${i.ambito.nombre}${CLASE[i.ambito.nivel] ? html` <span class="tb-fuente">${CLASE[i.ambito.nivel]}</span>` : ''}</th><td>${deModelo(nombreDe(i), i.clase === 'modelo')}. ${texto}</td><td>${hora(i.datosHasta, ahora, deBoletin(i))}</td><td>${enlace(i.enlace, i.institucion) || i.institucion}</td></tr>`;
 }
 
 /** Cuántas filas se ven de entrada: un aviso de lluvia nacional trae más de setecientos lugares. */

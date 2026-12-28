@@ -264,9 +264,11 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 - **A short version says "s/d" when there is no data, never 0 or nothing.** "None" covers only the sources that answered:
   a folded panel said "none with heavy rain or floods" when the river model had not arrived. It takes its figure and its level
   from the model that drew the full version, and never recomputes them from the raw list or finds them by matching digits in a sentence.
+- **A short version lists what arrived, not a hand-written list of cases.** Three reviews in a row found something the folded
+  risk panel left out: floods, then their missing model, then landslides in red. Test it against every value the contract allows.
 - **Every added figure keeps its source and its date** when they are not the ones beside it.
 - **Unreadable or blocked storage shows the full view and says so.** Read it again before each write: another tab may have
-  changed it.
+  changed it. What the page writes by itself must come from data newer than that change, or a tab left behind undoes it.
 - **Measure the layout, not the class**: width gained in pixels, no overflow in every order and fold, on the worst day, with
   the wide fonts, at the height the browser leaves (on a 1366 × 768 laptop, about 600 to 650 px), and with a source silent.
 - **Test with an archived real day besides the invented ones** (`dia_real` in `test_tablero_personal.py`): long names, 1,255

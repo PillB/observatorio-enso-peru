@@ -23,7 +23,7 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
 * **«Ayer» es ayer.** «Desde ayer» solo acompaña a un dato de hoy; junto a uno más viejo se dice «el día anterior». Una misma lectura repetida no es un cambio.
 * **Un boletín por semana o por mes** (salud y conflictos) lleva «corte» sobre su fecha: es hasta dónde llega la edición, no cuándo pasó ni cuándo se publicó. La fila del dengue dice de qué días son sus casos.
 * **Una comparación** se lee con su sentido: «38 % más que los cuatro miércoles anteriores», no «38 %».
-* **Señales.** De los embalses va el más vacío, con su porcentaje. El de un modelo no se dice: se leería como una probabilidad.
+* **Señales.** De los embalses va el más vacío, con su porcentaje. El de un modelo no se dice: se leería como una probabilidad. Cada una dice quién la da y de cuándo es.
 * **Agencias que no atienden.** Su frase lleva departamento, causa, cuándo reabre, quién la reemplaza y sus cajeros caídos. Una reapertura que ya pasó con la agencia cerrada se reclama («debió reabrir el lun 4»). Las sedes salen con su nombre, nunca con su código.
 * **Medidas.** Primero las que esperan una decisión (vencidas y propuestas), de la que vence antes a la que vence después. El título dice cuántas propuestas quedan por decidir y las abre todas.
 * **Fuentes al día.** Solo cuenta las que lee el robot; las de clase `manual` no, porque nadie espera que respondan solas. Se toca para ver cuáles faltan, su último dato, su plazo y qué tema afectan; lo mismo con «Datos internos vencidos».

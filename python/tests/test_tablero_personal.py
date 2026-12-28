@@ -11,10 +11,11 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
+from capas_senamhi import senamhi
 from test_geo_console import _need_node
 from test_tablero_pantallas import (  # noqa: F401
     AHORA,
@@ -27,6 +28,8 @@ from test_tablero_pantallas import (  # noqa: F401
     sitio,
 )
 from test_tablero_vivo import CHICAS, _en_sala
+
+from enso.tablero import pro_senamhi
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -63,6 +66,17 @@ def dia_real(tmp_path_factory) -> dict:
     pasa = AHORA - datetime.fromisoformat(corte)
     texto = re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", lambda m: (datetime.fromisoformat(m[0]) + pasa).strftime("%Y-%m-%dT%H:%M:%SZ"), salida.read_text(encoding="utf-8"))
     return {**_lleno(), "externo": json.loads(texto)}
+
+
+@pytest.fixture(scope="session")
+def dia_con_modelos(dia_real) -> dict:
+    """El mismo día con las capas de crecidas y deslizamientos que el SENAMHI publicaba, leídas por el robot."""
+    hoy, iso = date(2027, 1, 4), "2027-01-04T12:00:00Z"
+    modelos = [lee(senamhi(hoy=hoy), hoy, iso) for lee in (pro_senamhi.sonics, pro_senamhi.silvia)]
+    antes = dia_real["prospectiva"]
+    return {**dia_real, "prospectiva": {
+        **antes, "pronosticos": [x for x in antes["pronosticos"] if x["peligro"] == "lluvia"] + [x for m in modelos for x in m.pronosticos],
+        "expuestos": [e for m in modelos for e in m.expuestos], "corridas": [c for c in antes["corridas"] if c["fuente"] == "ecmwf-ens"] + [m.ficha for m in modelos]}}
 
 
 def test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar(dia_real):
@@ -231,8 +245,8 @@ def test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan(abre, r
         if desborda := page.evaluate(DESBORDES):
             malos[f"{'-'.join(orden)} plegadas {plegadas}"] = desborda
         expect(page.locator("[data-tabla]")).to_have_text("Ver las 14 zonas")
-        assert page.locator(".tb-lluvia tbody tr").count() == (10 if len(plegadas) == 2 else 6)
-        assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 4 if plegadas else 3)
+        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 6)
+        assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 3)
     assert malos == {}
 
 
@@ -249,18 +263,59 @@ def test_riesgo_plegada_dice_donde_esta_el_peor_rio_o_que_no_se_sabe(abre):  # n
 
 
 @pytest.mark.browser
+def test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla(abre, dia_con_modelos):  # noqa: F811
+    """Tres revisiones hallaron un nivel que la tira callaba. La última, los deslizamientos: rojo en doce departamentos."""
+    page, _ = abre(copy.deepcopy(dia_con_modelos), "#/viene")
+    page.locator("[data-zonas]").click()
+    en_la_tabla = {tuple(x) for x in re.findall(r"(ríos|deslizamientos) en (rojo|naranja|amarillo)", page.locator("#detalle").inner_text())}
+    assert {("ríos", "rojo"), ("deslizamientos", "rojo")} <= en_la_tabla, "si no, el día archivado no prueba nada"
+    _pon(page, _vista(plegadas=["zonas"]))
+    lineas = page.locator("[data-seccion='zonas'] .tb-ojo").all_inner_texts()
+    assert [x.split(" en ")[0] for x in lineas] == ["Ríos Rojo hoy", "Deslizamientos Rojo hoy"]
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
-@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (1366, 600)])
-def test_en_un_dia_real_plegar_nunca_hace_mas_alto_lo_que_viene(abre, request, dia_real, letra, ancho, alto):  # noqa: F811
-    """Con las frases de las señales en su tira, plegar «Medidas» dejaba 21 px fuera de la pantalla, y sin plegar entraba todo."""
-    page, _ = abre(copy.deepcopy(dia_real), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1280, 720), (1920, 1080), (1366, 600)])
+@pytest.mark.parametrize("dia", ["dia_real", "dia_con_modelos"])
+def test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene(abre, request, dia, letra, ancho, alto):  # noqa: F811
+    """Con las frases de las señales en su tira, plegar «Medidas» dejaba 21 px fuera de la pantalla, y sin plegar entraba todo. En
+    una ventana baja no entra de ningún modo (T175): ahí se admite un renglón más."""
+    page, _ = abre(copy.deepcopy(request.getfixturevalue(dia)), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     sobra = {}
     for plegadas in ([], ["zonas"], ["medidas"], ["zonas", "medidas"]):
         _pon(page, _vista(plegadas=plegadas))
         sobra["-".join(plegadas) or "nada"] = page.evaluate("document.documentElement.scrollHeight - innerHeight")
-    assert max(sobra.values()) == sobra["nada"], sobra
+    assert max(sobra.values()) <= sobra["nada"] + (18 if alto == 600 else 0), sobra
     if letra == "browser" and alto != 600:
         assert sobra["nada"] == 0, sobra
+
+
+@pytest.mark.browser
+def test_en_una_tira_resalta_lo_que_preocupa_y_un_nombre_largo_no_va_en_letra_de_cifra(abre):  # noqa: F811
+    page, _ = abre()
+    _pon(page, _vista(plegadas=["nocuadra"]))
+    estilo = page.evaluate("""() => [...document.querySelectorAll("[data-seccion='nocuadra'] .tb-resumen li")].map((l) => {
+      const [b, que] = [l.querySelector('b'), l.querySelector('span')].map((e) => getComputedStyle(e));
+      return { ojo: l.matches('.tb-ojo'), largo: l.querySelector('b').textContent.length > 14, cifra: parseFloat(b.fontSize), peso: Number(que.fontWeight) };
+    })""")
+    assert {x["peso"] for x in estilo if x["ojo"]} == {600} != {x["peso"] for x in estilo if not x["ojo"]}
+    assert {x["largo"] for x in estilo} == {True, False}, "si no hay un nombre largo y una cifra, no se compara nada"
+    assert max(x["cifra"] for x in estilo if x["largo"]) < min(x["cifra"] for x in estilo if not x["largo"])
+
+
+@pytest.mark.browser
+def test_la_flecha_de_plegar_no_le_quita_sitio_al_titulo(abre):  # noqa: F811
+    """Con letra ancha partía en dos el título de «Medidas y señales» y «Lo que viene» no entraba."""
+    page, _ = abre()
+    sangria = page.evaluate("""() => [...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => {
+      const r = document.createRange(), letras = document.createTreeWalker(s.querySelector('h2'), NodeFilter.SHOW_TEXT);
+      while (!letras.nextNode().data.trim());
+      r.selectNodeContents(letras.currentNode);
+      return [s.dataset.seccion, Math.round(r.getBoundingClientRect().left - s.getBoundingClientRect().left)];
+    })""")
+    sin_flecha = dict(sangria).pop("afuera")
+    assert all(abs(x - sin_flecha) <= 1 for _, x in sangria), sangria
 
 
 # --- Elegir y ordenar -------------------------------------------------------------------------------------------------
@@ -298,7 +353,7 @@ def test_bajar_algo_y_volver_a_subirlo_es_volver_a_la_vista_original(abre, ancho
     page, _ = abre(ancho=ancho, alto=844)
     filas, secciones = page.evaluate(FILAS), page.evaluate(EN_EL_DOCUMENTO)
     ventana = _abre_ventana(page)
-    for que in ("Salud", "Afuera"):
+    for que in ("Salud", "Afuera", "Infraestructura"):
         for hacia in ("Bajar", "Subir"):
             assert (_guardada(page) is None) == (hacia == "Bajar")
             ventana.get_by_role("button", name=f"{hacia} {que}", exact=True).click()
@@ -329,6 +384,44 @@ def test_la_voz_nombra_lo_que_se_movio_y_dice_por_que_algo_no_se_fue(abre):  # n
 
 
 @pytest.mark.browser
+def test_si_no_se_pudo_guardar_la_voz_lo_dice_tambien_al_tocar_una_casilla(abre):  # noqa: F811
+    page, _ = abre()
+    ventana = _abre_ventana(page)
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
+    ventana.get_by_role("checkbox", name="Salud", exact=True).uncheck()
+    page.clock.run_for(600)
+    expect(ventana.locator("[role=status]")).to_contain_text("Este navegador no deja guardar su vista")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
+def test_en_la_ventana_el_motivo_no_tapa_ni_el_nombre_ni_la_casilla(abre, ancho, alto):  # noqa: F811
+    """«se ve igual: empeoró desde que lo quitó» dejaba el nombre en 0 px, y al tocar la casilla se tocaba el motivo."""
+    page, api = abre(EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])}, ancho=ancho, alto=alto)
+    _con_salud(api, 1)
+    _pon(page, _vista(ocultos={"temas": {"salud": 0, "lluvia": 0, "quebradas": 0, "transporte": 0}}))
+    ventana = _abre_ventana(page)
+    expect(ventana.locator("li", has_text="Salud").first).to_contain_text("se ve igual: empeoró desde que lo quitó")
+    tapados = page.evaluate("""() => [...document.querySelectorAll('#personalizar label.tb-ver')].filter((l) => {
+      l.scrollIntoView({ block: 'center' });
+      const caja = l.querySelector('input').getBoundingClientRect(), nombre = l.querySelector('span').getBoundingClientRect();
+      const toca = (x, y) => l.contains(document.elementFromPoint(x, y));
+      return !toca(caja.left + caja.width / 2, caja.top + caja.height / 2) || !toca(nombre.left + 1, nombre.top + nombre.height / 2) || !toca(nombre.right - 1, nombre.top + nombre.height / 2);
+    }).map((l) => l.textContent.trim())""")
+    assert tapados == []
+
+
+@pytest.mark.browser
+def test_la_cabecera_cuenta_tambien_un_bloque_quitado(abre):  # noqa: F811
+    """Es lo que avisa a quien recibe una captura que ahí falta algo."""
+    page, _ = abre()
+    _pon(page, _vista(ocultos={"bloques": {"infraestructura": 1}}))
+    expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 quitado")
+    _pon(page, _vista(ocultos={"bloques": {"infraestructura": 1}, "temas": {"salud": 2}}))
+    expect(page.locator(".tb-personal")).to_have_text("Vista personal: 2 quitados")
+
+
+@pytest.mark.browser
 def test_el_teclado_no_se_pierde_cuando_el_boton_que_se_uso_desaparece(abre):  # noqa: F811
     page, _ = abre()
     boton = page.locator("[data-personalizar='boton']")
@@ -346,16 +439,22 @@ def test_el_teclado_no_se_pierde_cuando_el_boton_que_se_uso_desaparece(abre):  #
 
 
 @pytest.mark.browser
-def test_en_un_telefono_mostrar_todo_no_sube_la_pagina(abre):  # noqa: F811
+@pytest.mark.parametrize("quitados, sigue_en", [
+    (["salud", "social"], "salud"),
+    (["lluvia", "salud", "social"], "salud"),  # Lluvia está en alerta y nunca se fue: no es lo que volvió
+    (["lluvia"], "enfen"),  # no volvió nada: sigue donde estaba, en lo último de la lista
+])
+def test_en_un_telefono_mostrar_todo_no_sube_la_pagina(abre, quitados, sigue_en):  # noqa: F811
     page, _ = abre(ancho=390, alto=844)
-    _pon(page, _vista(ocultos={"temas": {"salud": 2, "social": 2}}))
+    _pon(page, _vista(ocultos={"temas": dict.fromkeys(quitados, 2)}))
     boton = page.locator("[data-muestra='temas']")
     boton.scroll_into_view_if_needed()
     antes = page.evaluate("scrollY")
     boton.click()
-    vuelta = page.locator("[data-dimension='salud']")
-    expect(vuelta).to_be_in_viewport()
-    assert antes - page.evaluate("scrollY") < 844, "la página subió más de una pantalla: quien tocó el botón perdió su lugar"
+    sigue = page.locator(f"[data-dimension='{sigue_en}']")
+    expect(sigue).to_be_focused()
+    expect(sigue).to_be_in_viewport()
+    assert antes - page.evaluate("scrollY") < 844 / 2, "la página subió más de media pantalla: quien tocó el botón perdió su lugar"
 
 
 @pytest.mark.browser
@@ -457,6 +556,21 @@ def test_deshacer_no_trae_de_vuelta_el_peso_de_un_amarillo_que_ya_termino(abre):
 
 
 @pytest.mark.browser
+def test_deshacer_no_trae_ese_peso_aunque_la_persona_ya_hubiera_devuelto_el_tema(abre):  # noqa: F811
+    page, api = abre(EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])})
+    _con_salud(api, 1)
+    _pon(page, _vista(ocultos={"temas": {"salud": 2}}))
+    ventana = _abre_ventana(page)
+    ventana.get_by_role("checkbox", name="Salud", exact=True).check()
+    for minuto, chip in ((1, 0), (2, 1)):
+        _con_salud(api, chip)
+        _llega(page, api, minuto)
+    ventana.get_by_role("button", name="Deshacer estos cambios").click()
+    assert _guardada(page) == _vista(ocultos={"temas": {"salud": 0}})
+    expect(page.locator("[data-dimension='salud']")).to_have_count(1)  # es un amarillo nuevo
+
+
+@pytest.mark.browser
 def test_deshacer_y_volver_a_la_vista_de_siempre(abre):  # noqa: F811
     page, _ = abre()
     _pon(page, _vista(plegadas=["adentro"]))
@@ -479,13 +593,16 @@ def test_deshacer_y_volver_a_la_vista_de_siempre(abre):  # noqa: F811
 
 @pytest.mark.browser
 def test_con_la_ventana_abierta_el_cambio_de_cada_minuto_no_la_molesta(abre):  # noqa: F811
-    page, api = abre()
+    page, api = abre(EJEMPLOS | {"externo": copy.deepcopy(EJEMPLOS["externo"])})
     ventana = _abre_ventana(page)
+    salud = ventana.locator(".tb-orden > li", has_text="Salud").locator(".tb-chip")
+    expect(salud).not_to_have_text("Naranja")
     bajar = ventana.get_by_role("button", name="Bajar Transporte")
     bajar.focus()
     antes = ventana.locator(".tb-dialogo-cuerpo").evaluate("(e) => { e.scrollTop = 80; return e.scrollTop; }")
-    api.docs["externo"]["indicadores"][0]["valor"] = 2
+    _con_salud(api, 2)
     _llega(page, api)
+    expect(salud).to_have_text("Naranja")  # y dice cómo está hoy lo que se va a quitar, no cómo estaba al abrirla
     expect(bajar).to_be_focused()
     assert ventana.locator(".tb-dialogo-cuerpo").evaluate("(e) => e.scrollTop") == antes > 0
 
@@ -663,6 +780,7 @@ def test_cuando_un_dato_se_calma_no_se_pisa_lo_que_cambio_otra_pestana(abre, otr
     page.evaluate(f"(x) => localStorage.setItem('{CLAVE}', x)", json.dumps(_vista(**otra)))  # sin evento: es la misma página
     _con_salud(api, 0)
     _llega(page, api)
+    _llega(page, api, 2)  # el primer verde pudo salir antes de que la otra la cambiara: se anota con el siguiente
     assert _guardada(page) == _vista(**queda)
     expect(page.locator("[data-dimension='salud']")).to_have_count(se_ve)
 

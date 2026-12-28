@@ -3,7 +3,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { AREA, comprobada, enumera, MEDIDA, PLAZO, porciento, porDecidir, urgencia } from './modelo2.js';
 import { DISPOSICION, paneles, SIN_INTERNO } from './paneles.js';
-import { chip } from './piezas.js';
+import { chip, hora } from './piezas.js';
 import { cuando, diaSemana, fechaCorta, hace } from './tiempo.js';
 
 /** Cuántas zonas y medidas caben sin desplazarse. En la sala caben menos y con otra sección plegada, más: ``v.caben``. */
@@ -62,13 +62,13 @@ function primeras([primera, ...siguen]) {
   return [[primera.nombre, primera.viene], ...(siguen.length ? [[enumera(siguen.map((z) => z.nombre)), orden]] : [])];
 }
 
-/** Lo que queda de «Riesgo» plegada. «Ninguna» se dice solo de la lluvia y solo si su modelo llegó; el peor río va siempre en su
- * línea, aunque no sea de las primeras zonas, y ahí se lee también si su modelo falta. */
-function tiraZonas({ zonas, tabla, rios }) {
-  const altas = zonas.filter(urgencia).slice(0, CABEN.zonas), nada = ['Ninguna', 'con lluvia fuerte probable (modelo)'];
+/** Lo que queda de «Riesgo» plegada. «Ninguna» se dice solo de la lluvia y solo si su modelo llegó; lo peor de cada modelo oficial va
+ * siempre en su línea, aunque no sea de las primeras zonas, y ahí se lee también si el modelo falta. */
+function tiraZonas({ zonas, tabla, modelos }) {
+  const altas = zonas.filter(urgencia), nada = ['Ninguna', 'con lluvia fuerte probable (modelo)'];
   return [
     ...(tabla.length ? [] : [['s/d', 'proyección de lluvia']]), ...(altas.length ? primeras(altas) : tabla.length ? [nada] : []),
-    ['Ríos', rios.texto, rios.rango >= 2], ...(zonas.length ? [cuantas(zonas.length, 'zona en total', 'zonas en total')] : []),
+    ...modelos.map((m) => [m.titulo, m.texto, m.rango >= 2]),
   ];
 }
 
@@ -94,8 +94,8 @@ function cuerpoLluvia({ tabla, dias, corrida, comprobado }, caben, ahora) {
 const cuerpoZonas = ({ zonas }, caben) => html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
       ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}`;
 
-const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
-      <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}</dd></div>`)}</dl>`;
+const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
+      <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;
 
 export function pantalla2(v, ahora) {
   const { medidas, demo, disposicion = DISPOSICION } = v, caben = { ...CABEN, ...v.caben };
@@ -105,7 +105,7 @@ export function pantalla2(v, ahora) {
   const son = {
     lluvia: { junto: html`<span class="tb-nota tb-clave">Arriba, de pasar de 20 mm; abajo, de 50 mm. Cada día va de 07:00 a 07:00</span>`, demo: { prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoLluvia(v, caben.tabla, ahora)}${mas('lluvia')}` },
     zonas: { junto: html`<span class="tb-nota">Orden provisional: por lluvia o por el modelo, lo que dé más${demo.interno && !demo.externo ? '' : '; luego, donde falta más capacidad'}</span>`, demo: { interno: demo.interno, prospectiva: demo.prospectiva }, cuerpo: html`${cuerpoZonas(v, caben.zonas)}${mas('zonas')}`, resumen: () => tiraZonas(v) },
-    medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas)}${mas('medidas')}`, resumen: () => tiraMedidas(v) },
+    medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas, ahora)}${mas('medidas')}`, resumen: () => tiraMedidas(v) },
   };
   return html`<div class="tb-p2">${paneles(son, disposicion, 'viene')}</div>`;
 }
