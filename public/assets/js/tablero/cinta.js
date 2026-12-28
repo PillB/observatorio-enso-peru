@@ -19,6 +19,12 @@ const cuerpo = (alertas, corre, ahora) => html`<strong class="tb-cinta-rotulo">A
 
 const VACIA = html`<strong class="tb-cinta-rotulo tb-cinta-nada">Sin avisos ni eventos en rojo</strong><span>Ninguno en lo que se pudo leer. Lo que falta se dice en cada fila.</span>`;
 
+/** En qué lugar de otra lista está una alerta, o -1. */
+function lugarDe(a, lista) {
+  const igual = lista.findIndex((b) => JSON.stringify(b) === JSON.stringify(a));
+  return igual >= 0 ? igual : lista.findIndex((b) => ['tema', 'tipoOrigen', 'emisor'].every((c) => b[c] === a[c]));
+}
+
 export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: reduce)') }) {
   let clave = null, marcha = null, detenida = false, puesto = null;
 
@@ -47,12 +53,13 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     b.setAttribute('aria-pressed', String(detenida));
   }
 
-  /** Qué tenía el foco, para devolverlo después de redibujar: una alerta por su lugar en la lista, o el resto de la cinta. */
-  function enfocado() {
+  /** Qué tenía el foco, para devolverlo después de redibujar: la misma alerta en la lista ``siguientes`` o, si solo cambió su
+   * texto o su hora, la de su tema y origen; si ya no está, o no era una alerta, el botón o la región de la cinta. */
+  function enfocado(siguientes = puesto.alertas) {
     const e = document.activeElement;
     if (!raiz.contains(e)) return () => {};
-    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e) % (puesto.alertas.length || 1);
-    return () => (raiz.querySelectorAll('[data-alerta]')[k] || raiz.querySelector('[data-detiene], .tb-cinta-via'))?.focus();
+    const k = [...raiz.querySelectorAll('[data-alerta]')].indexOf(e), n = k < 0 ? -1 : lugarDe(puesto.alertas[k % puesto.alertas.length], siguientes);
+    return () => (raiz.querySelectorAll('[data-alerta]')[n] || raiz.querySelector('[data-detiene]') || raiz.querySelector('.tb-cinta-via'))?.focus();
   }
 
   quieto.addEventListener('change', () => {
@@ -70,11 +77,14 @@ export function cinta({ raiz, quieto = matchMedia('(prefers-reduced-motion: redu
     pone(alertas, ahora) {
       const nueva = alertas && JSON.stringify(alertas);
       raiz.hidden = !alertas;
+      const devuelve = alertas && puesto && nueva !== clave ? enfocado(alertas) : () => {};
       puesto = alertas && { alertas, ahora };
       if (nueva === clave) return;
       clave = nueva;
-      if (alertas) dibuja(alertas, ahora);
-      else raiz.replaceChildren();
+      if (!alertas) { raiz.replaceChildren(); return; }
+      dibuja(alertas, ahora);
+      devuelve();
+      ajusta();
     },
     pausa() { detenida = !detenida; rotula(); ajusta(); },
   };
