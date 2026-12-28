@@ -41,6 +41,7 @@ from functools import lru_cache
 from typing import Any, Optional
 
 from .plazos import days_over, drawn_rank, end_moment, level_run, level_span, moment as _dt, transitions, windows, zone_days
+from .severity import STATUS, WITHOUT_LEVEL
 from .sourcefeed import DIRECT
 from .zonas import active_levels, by_unit, later_starts, split_levels
 
@@ -1599,44 +1600,57 @@ def whatsapp_text(doc: dict, site: str) -> str:
 
 
 CALM = "sin avisos rojos ni naranjas"
-#: El nivel de un aviso que el observatorio no leyó, cuyos mapas ya terminaron o que reúne varios: no se sabe si es rojo. Uno «sin
-#: escala» no lo es.
-UNKNOWN = (LEVELS[0][1], "Nivel no leído", "Varios niveles")
+#: Las etiquetas de un nivel que puede ser rojo y no se sabe: la de un aviso cuyos mapas ya terminaron y todas las razones de
+#: ``severity.STATUS`` que no descartan un nivel. Una razón nueva entra sola.
+UNKNOWN = frozenset({LEVELS[0][1], *(x[0] for code, x in STATUS.items() if code not in WITHOUT_LEVEL)})
 
 
-def _level_unknown(evs: list[dict]) -> str:
-    """«un aviso de nivel desconocido en Piura»: con él, «sin avisos rojos ni naranjas» afirma lo que nadie leyó. Uno con el nivel
-    de cada departamento en sus mapas no cuenta, y uno sin departamentos lo dice ``_with_unplaced``."""
-    lost = [e for e in evs if e["phase"] in ACTIVE and e["deps"] and not _reach(e) and e["level"] in UNKNOWN]
+def _not_started(evs: list[dict]) -> str:
+    """«, que todavía no empieza», si ninguno empezó."""
+    if any(e["phase"] != "proxima" for e in evs):
+        return ""
+    return f", que todavía no {'empieza' if len(evs) == 1 else 'empiezan'}"
+
+
+def _unknown_in(e: dict, red: set[str]) -> list[str]:
+    """Los departamentos donde un aviso que rige puede ser rojo y no se sabe. No cuenta el que trae en sus mapas el nivel de cada
+    uno, ni un departamento que ya está en rojo."""
+    if e["phase"] not in ACTIVE or e["level"] not in UNKNOWN or _reach(e):
+        return []
+    return [d for d in e["deps"] if d not in red]
+
+
+def _level_unknown(segs: list[dict], evs: list[dict]) -> str:
+    """«un aviso de nivel desconocido en Piura»: sin él, «0 en rojo» o «sin avisos rojos ni naranjas» afirma lo que nadie sabe. El
+    que no tiene departamentos lo dice ``_unplaced_words``."""
+    red = {s["code"] for s in segs if s["rank"] == 3}
+    where = [_unknown_in(e, red) for e in evs]
+    lost = [e for e, deps in zip(evs, where) if deps]
     if not lost:
         return ""
-    names = dict.fromkeys(DEP_NAMES[d] for e in lost for d in e["deps"])
-    return f"{'un aviso' if len(lost) == 1 else 'avisos'} de nivel desconocido en {join_es(list(names), 3)}"
+    names = dict.fromkeys(DEP_NAMES[d] for deps in where for d in deps)
+    return f"{'un aviso' if len(lost) == 1 else 'avisos'} de nivel desconocido en {join_es(list(names), 3)}{_not_started(lost)}"
 
 
-def _calm_head(segs: list[dict], evs: list[dict]) -> str:
-    """El asunto sin rojos ni naranjas hoy: si alguno llega en los próximos días, eso es lo que hay que decir; si no, si algún
-    aviso puede serlo."""
+def _calm_head(segs: list[dict]) -> str:
+    """El asunto sin rojos ni naranjas hoy: si alguno llega en los próximos días, eso es lo que hay que decir."""
     top = max((s.get("rankLater") or 0 for s in segs), default=0)
     if top < 2:
-        return _level_unknown(evs) or CALM
+        return CALM
     n = sum(1 for s in segs if s.get("rankLater") == top)
     return f"{n} {'llega' if n == 1 else 'llegan'} a {LEVELS[top][1].lower()} en los próximos días"
 
 
-def _with_unplaced(head: str, evs: list[dict]) -> str:
-    """El asunto con el aviso naranja o rojo que no está en ningún departamento: sin él decía «sin avisos rojos»."""
-    said = _unplaced_words(unplaced(evs))
-    if not said:
-        return head
-    return said if head == CALM else f"{head} y {said}"
+def _with_unread(head: str, segs: list[dict], evs: list[dict]) -> str:
+    """El asunto con el aviso de nivel desconocido y con el naranja o rojo que no está en ningún departamento."""
+    said = [x for x in (_level_unknown(segs, evs), _unplaced_words(unplaced(evs))) if x]
+    return join_es(said if said and head == CALM else [head, *said])
 
 
 def _unplaced_words(lost: list[dict]) -> str:
     top = next((e for e in lost if e["rank"] >= 2), None)
     if top:
-        wait = ", que todavía no empieza" if top["phase"] == "proxima" else ""
-        return f"un aviso {LEVELS[top['rank']][1].lower()} sin departamento legible{wait}"
+        return f"un aviso {LEVELS[top['rank']][1].lower()} sin departamento legible{_not_started([top])}"
     return "un aviso sin nivel ni lugar conocidos" if any(e["level"] in UNKNOWN for e in lost) else ""
 
 
@@ -1653,8 +1667,8 @@ def subject(doc: dict) -> str:
     c = doc["counts"]
     worst = next((s for s in doc["segments"] if s["rank"] >= 1), None)
     segs = doc["segments"]
-    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs, doc["events"])
-    head = _with_unplaced(head, doc["events"])
+    head = f"{c['rojo']} en rojo, {c['naranja']} en naranja{_not_yet([s for s in segs if s['rank'] >= 2])}{_red_coming(segs)}" if (c["rojo"] or c["naranja"]) else _calm_head(segs)
+    head = _with_unread(head, segs, doc["events"])
     out = (f"Boletín El Niño N° {doc['edition']}: {head}{_unconfirmed_tail(c)}"
            + (f" · {worst['name']} {worst['label'].lower()}{'' if worst.get('now', True) else _from_when(worst)}" if worst and worst["rank"] >= 2 else ""))
     return re.sub(r"[\r\n]+", " ", out)  # una cabecera nunca lleva saltos de línea

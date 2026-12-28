@@ -327,6 +327,10 @@ STATUS = {
                   True),
 }
 
+#: Las razones que descartan un nivel: la institución no lo asigna a ese aviso. Con cualquier otra puede ser rojo y no se sabe.
+#: ``zona.js`` (``SIN_NIVEL``) tiene la misma lista.
+WITHOUT_LEVEL = frozenset({"sin-escala", "no-aplica", "no-calculado"})
+
 #: La DHN aún evalúa: «se intensifica vigilancia», «se intensificará la vigilancia», «se mantendrá en constante vigilancia».
 _VIGILANCIA_RE = re.compile(r"intensific\w*\s+(?:la\s+)?vigilancia|constante\s+vigilancia", re.I)
 _COEN_RULES = (  # (comienzo del titular en minúsculas, razón) para lo que el COEN difunde sin nivel
