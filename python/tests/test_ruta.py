@@ -272,3 +272,33 @@ def test_quien_llega_de_un_correo_ve_el_titulo_y_el_formulario(abre, vp, version
     assert p.evaluate(visto, "#bol-sub-h")
     expect(p.locator("#bol-sub button[type=submit]")).to_be_visible()
     assert p.locator("#bol-rules-h").evaluate("e => !e.closest('.folded')")
+
+
+#: Las cajas con su propio desplazamiento a las que el teclado no llega: ni entran en el orden de tabulación ni tienen
+#: dentro nada que entre. Chromium las enfoca solo; otros navegadores no.
+CAJAS = """() => [...document.querySelectorAll('#main *')].filter((e) => {
+  const c = getComputedStyle(e), alto = e.scrollHeight > e.clientHeight + 1, ancho = e.scrollWidth > e.clientWidth + 1;
+  const mueve = (o, m) => m && (o === 'auto' || o === 'scroll');
+  return e.getClientRects().length && (mueve(c.overflowY, alto) || mueve(c.overflowX, ancho))
+    && !e.hasAttribute('tabindex') && !e.querySelector('a[href], button, input, select, summary, [tabindex="0"]');
+}).map((e) => e.className || e.localName)"""
+
+
+@pytest.mark.parametrize("ruta", ["#/noticias?version=A&vista=resumen&dep=20", "#/zona?area=20", "#/memoria?area=20", "#/historia", "#/boletin"])
+def test_lo_que_se_desplaza_se_alcanza_con_el_teclado_y_tiene_su_nombre(abre, ruta):  # noqa: F811
+    p = abre(TELEFONO)
+    _abre(p, ruta)
+    p.evaluate("document.querySelectorAll('#main details').forEach((d) => { d.open = true; })")
+    p.wait_for_timeout(600)
+    assert p.evaluate(CAJAS) == []
+    nombres = p.locator("#main [role='region'][aria-label]").evaluate_all("l => l.filter((e) => e.getClientRects().length).map((e) => e.getAttribute('aria-label'))")
+    assert not [x for x in nombres if x.startswith("Tabla (")], nombres
+    assert len(nombres) == len(set(nombres)), nombres
+
+
+def test_el_panel_de_versiones_no_lee_nombres_de_codigo(abre):  # noqa: F811
+    p = abre()
+    _abre(p, "#/noticias")
+    p.locator("#ver-btn").click()
+    grupos = p.locator("[role='radiogroup']").evaluate_all("l => l.map((e) => e.getAttribute('aria-label'))")
+    assert len(grupos) >= 2 and not [g for g in grupos if not g or not g[0].isupper()], grupos

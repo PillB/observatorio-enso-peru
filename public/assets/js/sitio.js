@@ -377,14 +377,15 @@ function clipLists(main) {
  * entera (WCAG 2.1.1; axe «scrollable-region-focusable»). Solo la que de verdad se desplaza entra en el orden de
  * tabulación, con un nombre (su leyenda); si deja de desplazarse (pantalla más ancha), sale.
  */
-/** El nombre de una tabla que se desplaza: su leyenda o, si no tiene, el título de su parte de la página. Todas las
- * que no tenían leyenda se llamaban «Tabla», y un lector de pantalla las lee en una lista. */
+/** El nombre de una tabla que se desplaza: su leyenda o, si no tiene, el último título que se lee antes de ella (o el del
+ * detalle que la guarda). Todas las que no tenían leyenda se llamaban «Tabla», y un lector de pantalla las lee en una lista. */
 function scrollName(w) {
   const own = w.querySelector('caption')?.textContent.trim();
   if (own) return own;
-  const box = w.closest('details:has(> summary), section, .card');
-  const title = $('summary, h2, h3, h4', box || w)?.textContent.trim();
-  return title ? `Tabla: ${title}` : 'Tabla';
+  const antes = (t) => t.compareDocumentPosition(w) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const titulo = $$('h1, h2, h3, h4, summary', $('#main') || document)
+    .filter((t) => antes(t) && (t.localName !== 'summary' || t.parentElement.contains(w))).pop();
+  return titulo ? `Tabla: ${titulo.textContent.trim().replace(/^Tabla (de |por )/, '$1')}` : 'Tabla';
 }
 const SCROLL_ATTRS = ['tabindex', 'role', 'aria-label', 'data-scroll-focus'];
 function markScroll(w) {

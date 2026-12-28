@@ -18,7 +18,7 @@ Los diagramas son Mermaid (GitHub los dibuja). Las rutas de archivo son del repo
 | # | Máquina | Dónde | Estados | Se guarda en | Lo cambian |
 |---|---|---|---|---|---|
 | 1 | [Arranque y publicación](#1-arranque-y-publicación) | `public/assets/js/app.js` `boot`, `load` | cargando → lista · error de carga; por archivo: sin pedir → pidiendo → leído · de otra publicación · fallo de red | memoria (`S`) | la red, el pipeline |
-| 2 | [Ruta y ciclo de una vista](#2-ruta-y-ciclo-de-una-vista) | `app.js` `render`, `sitio.js` `enterView`/`viewReady` | entrar → pintada → `after` (datos) → lista (`view:ready`) · reemplazada | el enlace (`#/ruta`), contador `rendering` | la persona, el tutorial, el selector de versiones |
+| 2 | [Ruta y ciclo de una vista](#2-ruta-y-ciclo-de-una-vista) | `app.js` `render`, `onAddress`; `lib/ruta.js`, `lib/lugar.js`; `sitio.js` `enterView`/`viewReady` | entrar → pintada → `after` (datos) → lista (`view:ready`) · reemplazada; cómo llega la persona: nueva · estado · vuelve · repinta | el enlace (`#/ruta`), contador `rendering`, `history.state`; en `sessionStorage` `enso-lugares`, la altura de cada paso y el título que tenía delante | la persona, el tutorial, el selector de versiones |
 | 3 | [Vigencia de cada dato](#3-vigencia-de-cada-dato) | `python/enso/freshness.py`, `app.js` `freshnessPanel` | al día · atrasado · vencido · sin dato (+ no aplica) | `dashboard.json` | el calendario de cada institución |
 | 4 | [Versión de un experimento](#4-versión-de-un-experimento) | `public/assets/js/ab.js` `Session` | sin asignar → asignada → (vista previa) → elegida; eventos por visita | `localStorage` (`enso-*-version`, `enso-vista-*`), el enlace (`?sitio=`, `?version=`, `?vista=`) | la persona, un enlace, el tutorial, `/api/ab/defaults` |
 | 5 | [Versión del sitio y selector](#5-versión-del-sitio-y-selector) | `public/assets/js/sitio.js` | A · B (· vista previa); panel cerrado · abierto | `localStorage` `enso-version-sitio`, `data-sitio` en `<html>` | el selector, `?sitio=` |
@@ -122,6 +122,25 @@ stateDiagram-v2
 Un contador (`rendering`) marca la vista actual. La rama **Reemplazada** no anunciaba nada distinto: también
 disparaba `view:ready` con su nombre viejo, y el tutorial, que espera ese evento para seguir, buscaba el paso en la
 pestaña que se estaba yendo (E4).
+
+Una dirección pide tres cosas distintas (`lib/ruta.js`), y cada una deja a la persona en un sitio distinto:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Nueva: la primera, u otra pestaña
+  Nueva --> Nueva: arriba, con el foco en su contenido
+  Nueva --> Estado: otra dirección de la misma pestaña (otro lugar en Mi zona)
+  Estado --> Estado: la página se queda como está
+  Nueva --> Parte: «Saltar al contenido», «#bol-privacy»
+  Parte --> Nueva: Atrás
+  Estado --> Vuelve: Atrás, Adelante, recargar
+  Vuelve --> Estado: a la altura, lo abierto, lo escrito y el foco de antes
+```
+
+`history.state` lleva dos señas: `lugar`, una por paso del historial, y `pagina`, la misma para los pasos que comparten
+lo pintado. El lugar de la persona (`lib/lugar.js`) es el título o el control que tiene delante y a qué altura; se
+sostiene mientras llegan los datos y se suelta con su primer gesto. Al recargar solo queda la altura: lo escrito no se
+guarda. Una dirección que no existe muestra el Resumen y lo dice.
 
 ### 3. Vigencia de cada dato
 
@@ -580,8 +599,8 @@ de un día para otro seguía sin aviso con la publicación vieja, y la primera v
 - **Una nota deshecha sigue fuera de «Por revisar» hasta la próxima actualización.** La publicación todavía trae la
   revisión aplicada (`geo.review`). La tarjeta lo dice: «Se aplicará en la próxima actualización del sitio».
 - **El tema no sigue al sistema después de elegirlo.** Es a propósito: la elección de la persona manda.
-- **Volver a pintar al cambiar de versión sube la página al principio.** El selector queda abierto y con el foco; la
-  vista cambia de forma (B pliega), así que conservar la posición llevaría a un lugar distinto.
+- **Al cambiar de versión, el orden de la vista puede cambiar.** Desde el 28 de diciembre de 2026 la página ya no sube
+  al principio: la persona sigue delante del mismo título, aunque la versión B lo ponga a otra altura (T218).
 
 ## Cuatro revisiones adversarias
 
