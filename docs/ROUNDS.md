@@ -3,6 +3,32 @@
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
+## 2026-12-28 · Propuesta: cortes de luz de Osinergmin con n8n
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | No hay otro lector de cortes de luz en `main`. De las propuestas de agua y vías (PR 314 y 315) se tomó lo que pidió su revisión: código en `n8n/lib` y `n8n/nodes`, un solo commit, estado de cada corrida y prueba con n8n real | `n8n/test/e2e-luz.mjs` |
+| R1 | Dejar el flujo y su nota para que se revisen y pasen al n8n del proyecto. No cambia el sitio, los otros flujos ni la publicación | `n8n/test/cortes-luz.test.mjs` |
+| R2 | [Monitoreo de Interrupciones](https://gisem.osinergmin.gob.pe/InterrupcionesxSE/), respuesta del 28 de diciembre a las 8:29: 1230 filas, 662 cortes | Extracto real en `n8n/test/fixtures/cortes-luz/` |
+| R3 | Una fila por lugar, como la fuente (invita a sumar varias veces los mismos usuarios); solo la foto de 30 días (pierde la historia); elegido: una fila por corte, unida a lo ya publicado | `un corte con varios lugares es una sola fila y sus usuarios no se suman` |
+| R4 | Siete objeciones abajo | Las pruebas de cada una |
+| R5 | `n8n/cortes-luz.mjs`, `n8n/lib/luz*`, `n8n/nodes/luz-*` y la nota | `node n8n/build.mjs --check` |
+| R6 | Catorce mutaciones de `n8n/lib/luz.js`. Dos sobrevivieron al inicio (el límite de los números de teléfono y contar los repetidos) y tienen ahora su prueba | `n8n/test/cortes-luz.test.mjs` |
+| R7 | Si cambian las columnas, las fechas o el tamaño de la respuesta, la corrida falla y lo publicado queda como estaba | `una respuesta vacía, vieja o con otro formato detiene la corrida` |
+| R8 | Sin verificar: que Osinergmin responda desde AWS. Sin revisión de otros roles: la hace el dueño en el PR | Sin prueba: informe |
+
+### Decision red team
+
+Alternativas: sumarlo a `ext_*.py` (no está medido que Osinergmin responda fuera del Perú) o clasificar las causas con un modelo (la fuente ya da motivo y causa).
+
+1. Un corte abierto podía darse por vigente. Fixed: `la hora de fin en blanco queda vacía, nunca en cero`, y la nota dice que no prueba que siga.
+2. Una respuesta cortada podía marcar cortes como retirados. Fixed: `lo que sale de los 30 días se conserva y lo que la empresa retira se señala`.
+3. El mismo corte anotado dos veces inflaba el conteo. Fixed: `el registro doble se señala y no se cuenta dos veces`.
+4. El detalle podía llevar un dato personal a un repositorio público. Trade-off T141.
+5. Dos equipos podían escribir a la vez. Fixed: caso «otra-corrida-publica» de `n8n/test/e2e-luz.mjs`.
+6. Si faltaba el CSV en una rama que existe, se podía empezar de cero y perder la historia. Fixed: `solo se crea la rama si no existe; otra falla de GitHub detiene la corrida`.
+7. Osinergmin puede no responder a AWS. Gap: se mide en ese n8n antes de publicar; un bloqueo no se evade.
+
 ## 2026-12-26 · Incidencia 288: distinguir el boletín hidrológico del COEN del aviso del SENAMHI
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
