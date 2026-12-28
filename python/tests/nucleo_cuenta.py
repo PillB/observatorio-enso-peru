@@ -47,13 +47,14 @@ def _publicados(feed: dict) -> list[dict]:
     return next((g.get("items") or [] for g in feed["groups"] if g["id"] == "alertas"), [])
 
 
-def avisos(feed: dict) -> list[dict]:
+def avisos(feed: dict, el_mas_alto: bool = False) -> list[dict]:
     """Los avisos del archivo. Uno que llega por varias vías es uno solo: quién manda lo dice ``_autoridad``; sus mapas dicen
-    dónde y qué día; si ninguna copia los trae, vale en los lugares que nombra cualquiera."""
+    dónde y qué día; si ninguna copia los trae, vale en los lugares que nombra cualquiera. ``el_mas_alto``: si además no dicen el
+    mismo nivel, el más alto, que es el que da el Boletín (y dice de quién es); el mapa da el de quien manda."""
     juntos: dict = {}
     for n, a in enumerate(_publicados(feed)):
         juntos.setdefault(_numero(a) or n, []).append(a)
-    return [_uno(copias) if len(copias) > 1 else copias[0] for copias in juntos.values()]
+    return [_uno(copias, el_mas_alto) if len(copias) > 1 else copias[0] for copias in juntos.values()]
 
 
 def _autoridad(aviso: dict) -> int:
@@ -61,13 +62,19 @@ def _autoridad(aviso: dict) -> int:
     return 2 if aviso.get("source") == DEL_SENAMHI else int(aviso.get("institution") == "SENAMHI")
 
 
-def _uno(copias: list[dict]) -> dict:
+def _nivel(aviso: dict) -> int:
+    return (aviso.get("severity") or {}).get("rank") or 0
+
+
+def _uno(copias: list[dict], el_mas_alto: bool = False) -> dict:
     manda = max(copias, key=_autoridad)
     con_mapas = [a for a in copias if _con_mapas(a)]
     con_nivel = [a for a in copias if a.get("severity")] or [manda]
     aviso = {**manda, "valid": _plazo(manda, copias), "severity": max(con_nivel, key=_autoridad).get("severity")}
     if con_mapas:
         return {**aviso, "detail": max(con_mapas, key=_autoridad)["detail"]}
+    if el_mas_alto:
+        aviso["severity"] = max(con_nivel, key=_nivel).get("severity")
     return {**aviso, "geo": {"places": [p for a in copias for p in _lugares(a)]}}
 
 
@@ -122,8 +129,7 @@ def _de_las_zonas(zonas: list[dict], ahora: datetime) -> list[tuple[str, int]]:
 
 
 def _de_los_lugares(aviso: dict) -> list[tuple[str, int]]:
-    n = (aviso.get("severity") or {}).get("rank") or 0
-    return [(p["code"], n) for p in _lugares(aviso) if p.get("code")]
+    return [(p["code"], _nivel(aviso)) for p in _lugares(aviso) if p.get("code")]
 
 
 def niveles_de(aviso: dict, ahora: datetime) -> dict[str, int]:
@@ -135,10 +141,10 @@ def niveles_de(aviso: dict, ahora: datetime) -> dict[str, int]:
     return alto
 
 
-def por_departamento(feed: dict, ahora: datetime, cuales=lambda aviso: True) -> dict[str, int]:
+def por_departamento(feed: dict, ahora: datetime, cuales=lambda aviso: True, el_mas_alto: bool = False) -> dict[str, int]:
     """El nivel más alto que rige ahora en cada uno de los 25 departamentos (0: ninguno con nivel)."""
     alto = {f"{d:02d}": 0 for d in range(1, 26)}
-    for a in avisos(feed):
+    for a in avisos(feed, el_mas_alto):
         if not rige(a, ahora) or not cuales(a):
             continue
         for codigo, n in niveles_de(a, ahora).items():
@@ -187,5 +193,5 @@ def rojos_que_vienen(feed: dict, ahora: datetime) -> set[str]:
 
 def rojo_sin_lugar(feed: dict, ahora: datetime) -> bool:
     """¿Rige un rojo cuya fuente no dice dónde? Una amenaza de tsunami del PTWC, por ejemplo, para todo el litoral."""
-    return any(rige(a, ahora) and not _con_mapas(a) and not _de_los_lugares(a) and (a.get("severity") or {}).get("rank") == 3
+    return any(rige(a, ahora) and not _con_mapas(a) and not _de_los_lugares(a) and _nivel(a) == 3
                for a in avisos(feed))
