@@ -342,7 +342,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 |---|---|
 | `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
 | `python/enso/feeds/*.py`, `python/enso/registry.py`, `python/enso/archive.py`, `python/enso/manual.py`, `python/enso/signals.py`, `python/enso/drift.py`, `python/tools/drift_*`, `config/threshold-policies/*`, `registry/*` | DOM, DSV |
-| `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/plazos.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/senamhi_*.py`, `python/enso/avisos_mapas.py`, `python/enso/avisos_cerrados.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py` | DOM, ADV |
+| `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/plazos.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/senamhi_*.py`, `python/enso/avisos_mapas.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py`, `python/enso/rios.py`, `python/enso/avisos_cerrados.py` | DOM, ADV |
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
 | `public/assets/js/lib/dom.js`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/distritos/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py`, `python/tools/dengue_*.py` | DSV, DOM |
@@ -359,7 +359,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
 | `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/kit_origin.py`, `python/enso/red_publica.py`, `python/tools/radar_senamhi.py`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
-| `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
+| `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
 | `docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`, `docs/limitaciones.md`, `docs/niveles-de-aviso.md` | DSV, DOM |
 | any new network call, storage key, permission or third-party SDK | PRL, SEC |
@@ -396,7 +396,7 @@ The trade-off of item 3 is that a useful feature waits while its numbers are in 
 
 | Likely tension | Default ruling | Who rules |
 |---|---|---|
-| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
+| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one, except as T18 says. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
 | Exact official wording against plain language | Keep the institution's level word and colour; add a plain sentence beside it | UXA at G4; DOM may veto a changed level word |
 | A simple tile against the uncertainty of its number | The number and its range or sample size stay in the same view, or one tap away | DSV at G5 |
 | More detail in logs to diagnose a failure against personal data in them | Log a code or a hash; no address, IP, name or computer name | PRL at G3a |
@@ -679,7 +679,7 @@ Alternatives: the architect decides everything and specialists advise; or every 
 
 Alternatives: correctness first with no exception; or false alarms and missed alerts weighed the same.
 
-1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one.
+1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one, except as T18 says.
 2. A hoax may pass as "better safe than sorry". Fixed: ADV holds V at G1b, where a source's trust is decided.
 3. The order may contradict the introduction of `AGENT.md`, "correctness of the data comes before everything else". Does not apply: an alert shown as "Nivel no leído" is correct; "green" would be both false and reassuring.
 4. Privacy ranks fifth, so it may look optional. Fixed: the legal minimum is in item 1; only what goes beyond it is fifth.
