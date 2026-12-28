@@ -281,7 +281,9 @@ def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remo
                            check=True).stdout.split()
     assert pc.HEARTBEAT in files and ("index.json" in files) is answers
     # Todo lo que se ve en GitHub: cada archivo de la rama y el autor, la fecha y el mensaje de cada commit.
-    seen = subprocess.run([*git, "log", "-p", "--text", "--format=fuller", pc.BRANCH], capture_output=True,
+    # «--no-textconv»: el git de Windows trae configurado pasar cada PDF por ``pdftotext``, que el 28-12-2026 se colgó, dejó la
+    # prueba 15 minutos parada y el kit sin publicar.
+    seen = subprocess.run([*git, "log", "-p", "--text", "--no-textconv", "--format=fuller", pc.BRANCH], capture_output=True,
                           check=True).stdout.decode("utf-8", "replace")
     # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
     assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
