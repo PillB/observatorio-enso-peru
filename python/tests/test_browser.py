@@ -1878,6 +1878,196 @@ def test_boletin_subscription_form_talks_to_the_api(site, browser, bol, site_ver
     ctx.close()
 
 
+AVISO_AJENO = "<!doctype html><title>Aviso</title><p>Servicio no disponible</p>"  # lo que llega cuando contesta otro
+
+
+def _bol_con_servicio(browser, bol, servicio=True):
+    """El Boletín en un sitio con servicio de suscripción: cada prueba contesta sus pedidos."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 800}, locale="es-PE")
+    ctx.add_init_script(f"window.ENSO_BACKEND = {str(servicio).lower()};")
+    pg = ctx.new_page()
+    pg.errors = []
+    pg.on("pageerror", lambda e: pg.errors.append(str(e)))
+    pg.route("**/data/boletin.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(bol, ensure_ascii=False)))
+    pg.route(re.compile(r".*/api/(ab|uso)/.*"), lambda r: r.fulfill(status=204, body=""))
+    return ctx, pg
+
+
+def _llena(pg):
+    form = pg.locator("#bol-sub")
+    form.locator("input[name='email']").fill("ana@example.pe")
+    form.locator("input[value='importantes']").check()
+    form.locator("summary").click()
+    form.locator("input[name='deps'][value='20']").check()
+    form.locator("input[name='acepto']").check()
+    pg.wait_for_timeout(1600)  # un formulario llenado en menos de 1,5 s se toma por un programa
+    return form, form.locator("button[type='submit']"), pg.locator("#bol-sub-st")
+
+
+def test_boletin_keeps_the_form_open_and_filled_when_the_service_does_not_answer(site, browser, bol):
+    """Un 503 de un instante apagaba el formulario toda la visita y decía «La suscripción funciona en el sitio publicado»."""
+    ctx, pg = _bol_con_servicio(browser, bol)
+    asked, sent = [], []
+    pg.route("**/api/boletin/estado", lambda r: (asked.append(1), r.fulfill(status=503, content_type="text/html", body=AVISO_AJENO)))
+
+    def sub(r):
+        sent.append(json.loads(r.request.post_data))
+        r.fulfill(**({"status": 502, "body": AVISO_AJENO} if len(sent) == 1 else {"status": 202, "body": '{"ok":true}'}))
+
+    pg.route("**/api/boletin/suscribir", sub)
+    try:
+        go(pg, site[0], "boletin")
+        note = pg.locator("#bol-sub-note")
+        expect(note).to_contain_text("no contestó. Llene el formulario", timeout=15000)
+        assert note.bounding_box()["y"] < pg.locator("#bol-sub input[name='email']").bounding_box()["y"], "se avisa antes de llenar"
+        expect(pg.locator("#bol-sub")).not_to_contain_text("sitio publicado")
+        form, send, said = _llena(pg)
+        send.focus()
+        pg.keyboard.press("Enter")
+        expect(said).to_contain_text("El servicio de suscripción no contestó y no se sabe si el pedido se hizo")
+        # El segundo intento manda lo mismo sin volver a escribir ni a buscar el botón, y nadie pregunta de más por su cuenta.
+        pg.keyboard.press("Enter")
+        expect(said).to_contain_text("Listo. Revise ana@example.pe")
+        expect(note).to_have_text("")
+        assert [(x["email"], x["frecuencia"], x["deps"], x["acepto"]) for x in sent] == [("ana@example.pe", "importantes", ["20"], True)] * 2
+        assert len(asked) == 1
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("servicio,says,never", [
+    (False, "La suscripción funciona en el sitio publicado", "apagada"),
+    (True, "apagada por ahora", "sitio publicado"),
+], ids=["sin-servicio", "apagada"])
+def test_boletin_closes_the_form_only_with_its_true_cause(site, browser, bol, servicio, says, never):
+    ctx, pg = _bol_con_servicio(browser, bol, servicio)
+    pg.route("**/api/boletin/estado", lambda r: r.fulfill(status=200, body='{"ok":true,"enabled":false}'))
+    try:
+        go(pg, site[0], "boletin")
+        form = pg.locator("#bol-sub")
+        expect(form).to_contain_text(says, timeout=15000)
+        expect(form).not_to_contain_text(never)
+        expect(form).to_contain_text("canal Atom")
+        expect(form.locator("input[name='email']")).to_be_disabled()
+        expect(form.locator("button[type='submit']")).to_be_disabled()
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_boletin_that_closes_while_the_person_types_says_so_where_they_are(site, browser, bol):
+    """«Apagada» llega tarde: el campo se cerraba sin decir nada a quien escribía, y la respuesta a un pedido en camino volvía
+    a encender «Suscribirme» en un formulario cerrado."""
+    ctx, pg = _bol_con_servicio(browser, bol)
+    held, sent = [], []
+    pg.route("**/api/boletin/estado", held.append)
+    pg.route("**/api/boletin/suscribir", sent.append)
+    try:
+        go(pg, site[0], "boletin")
+        expect(pg.locator("#bol-sheet")).to_be_visible(timeout=15000)
+        form, send, said = _llena(pg)
+        send.click()
+        expect(said).to_have_text("Enviando…")
+        form.locator("input[name='email']").focus()
+        held.pop().fulfill(status=200, body='{"ok":true,"enabled":false}')
+        note = pg.locator("#bol-sub-note")
+        expect(note).to_contain_text("apagada por ahora")
+        expect(note).to_have_attribute("role", "status")
+        expect(note).to_be_focused()
+        sent.pop().fulfill(status=503, body='{"ok":false,"error":"La suscripción por correo todavía no está habilitada."}')
+        expect(said).to_contain_text("todavía no está habilitada")
+        expect(send).to_be_disabled()
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+@pytest.mark.parametrize("falla", ["corte", "colgado"])
+def test_an_unsubscribe_link_works_without_the_boletin_data(site, browser, bol, falla):
+    """Si no llegaba data/boletin.json, quien venía a darse de baja leía «El boletín no está en esta publicación» y no tenía el
+    botón; si el archivo no terminaba de llegar, no veía nada."""
+    ctx, pg = _bol_con_servicio(browser, bol)
+    held, asked = [], []
+    pg.route("**/data/boletin.json*", lambda r: r.abort() if falla == "corte" else held.append(r))
+    pg.route("**/api/boletin/estado", lambda r: r.fulfill(status=200, body='{"ok":true,"enabled":true,"via":"resend"}'))
+    pg.route("**/api/boletin/baja", lambda r: (asked.append(json.loads(r.request.post_data)), r.fulfill(status=200, body='{"ok":true}')))
+    try:
+        key = "a" * 32 + "B" * 43
+        pg.goto(f"{site[0]}#/boletin?baja={key}")
+        pg.locator("#bol-token-go").click(timeout=15000)
+        expect(pg.locator("#bol-token-st")).to_contain_text("No recibirá más boletines")
+        assert asked == [{"t": key}] and "baja=" not in pg.url
+        if held:  # la hoja llega después y no borra lo que se dijo
+            held.pop().fulfill(status=200, content_type="application/json", body=json.dumps(bol, ensure_ascii=False))
+            expect(pg.locator("#bol-sheet")).to_be_visible(timeout=15000)
+            expect(pg.locator("#bol-via")).to_contain_text("sale por Resend")
+        expect(pg.locator("#bol-token-st")).to_contain_text("No recibirá más boletines")
+        assert not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_boletin_shows_and_subscribes_while_the_service_status_hangs(site, browser, bol):
+    """El Boletín entero esperaba la respuesta de «estado»: con el servicio colgado no se veían los avisos."""
+    ctx, pg = _bol_con_servicio(browser, bol)
+    held = []
+    pg.route("**/api/boletin/estado", held.append)
+    pg.route("**/api/boletin/suscribir", lambda r: r.fulfill(status=202, body='{"ok":true}'))
+    try:
+        go(pg, site[0], "boletin")
+        expect(pg.locator("#bol-sheet")).to_be_visible(timeout=15000)
+        expect(pg.locator("#bol-via")).to_contain_text("puede salir por Resend")  # no se sabe por dónde sale: se dice
+        _, send, said = _llena(pg)
+        send.click()
+        expect(said).to_contain_text("Listo. Revise ana@example.pe")
+        # La falla llega cuando la persona ya tiene su respuesta: no la tapa.
+        held.pop().abort()
+        pg.wait_for_timeout(300)
+        expect(said).to_contain_text("Listo. Revise ana@example.pe")
+        # Se pregunta otra vez al volver a entrar; la respuesta llega con la persona ya en otra pestaña.
+        go(pg, site[0], "metodologia")
+        with pg.expect_request("**/api/boletin/estado"):
+            go(pg, site[0], "boletin")
+        go(pg, site[0], "metodologia")
+        held.pop().fulfill(status=200, body='{"ok":true,"enabled":true,"via":"webhook"}')
+        pg.wait_for_timeout(300)
+        go(pg, site[0], "boletin")
+        expect(pg.locator("#bol-via")).to_have_text("")
+        assert not held and not pg.errors, pg.errors
+    finally:
+        ctx.close()
+
+
+def test_boletin_preferences_do_not_wait_forever_for_a_hung_service(site, browser, bol):
+    """Con el servicio colgado, el panel quedaba mudo y con el botón apagado. A los 20 segundos lo dice y deja reintentar."""
+    ctx, pg = _bol_con_servicio(browser, bol)
+    ctx.add_init_script("{ const t = AbortSignal.timeout.bind(AbortSignal); AbortSignal.timeout = (ms) => t(ms / 20); }")  # 20 s en 1 s
+    held = []
+    pg.route("**/api/boletin/**", held.append)
+    try:
+        pg.goto(f"{site[0]}#/boletin?preferencias={'a' * 32 + 'B' * 43}")
+        expect(pg.locator("#bol-token-st")).to_have_text("El servicio de suscripción no contestó. Inténtelo de nuevo en un momento.", timeout=15000)
+        expect(pg.get_by_role("button", name="Reintentar")).to_be_enabled()
+        assert len(held) == 2 and not pg.errors, (held, pg.errors)  # «estado» y las preferencias, una vez cada uno
+        # Con teclado: el botón conserva el foco tras la falla, y al cargar sigue en la primera opción, no fuera del panel.
+        retry, prefs = pg.locator("#bol-token-go"), lambda: [r for r in held if "preferencias" in r.request.url]
+        retry.focus()
+        pg.keyboard.press("Enter")
+        expect(retry).to_be_disabled()
+        prefs()[-1].abort()
+        expect(pg.locator("#bol-token-st")).to_contain_text("No hay conexión")
+        expect(retry).to_be_focused()
+        pg.keyboard.press("Enter")
+        expect(retry).to_be_disabled()
+        prefs()[-1].fulfill(status=200, body='{"ok":true,"email":"ana@example.pe","since":"2026-12-01T00:00:00Z","frecuencia":"semanal","deps":["20"]}')
+        expect(pg.locator("#bol-token-body input[value='semanal']")).to_be_focused()
+        expect(pg.locator("#bol-token-body input[value='20']")).to_be_checked()
+        expect(pg.locator("#bol-token-body input[name='deps']")).to_have_count(25)
+    finally:
+        ctx.close()
+
+
 @pytest.mark.parametrize("kind,done", [("confirmar", "Suscripción confirmada"), ("baja", "No recibirá más boletines")])
 def test_boletin_email_links_need_a_click(site, browser, bol, kind, done):
     base, _ = site

@@ -446,7 +446,13 @@ stateDiagram-v2
 
 En la página, el panel del enlace (`wireToken`) tiene su propia máquina: enlace incompleto · listo → enviando → hecho
 · error. Al terminar «Confirmar» o «Darme de baja», la clave sale de la dirección (`dropToken`); las preferencias se
-quedan, porque se pueden volver a cambiar.
+quedan, porque se pueden volver a cambiar. Antes de «listo», las preferencias se piden (`askPrefs`): pidiendo → listo · no
+hay suscripción (solo un 404 del propio servicio) · no contestó → «Reintentar» → pidiendo.
+
+El formulario (`subState`, `showSub`) tiene cuatro: abierta · apagada (`enabled: false`) · sin servicio (GitHub Pages, local) ·
+sin respuesta (también un 404 que no es del servicio). Las tres primeras se guardan toda la visita. «Sin respuesta» no cierra el formulario ni se guarda: se
+vuelve a preguntar al entrar otra vez, y «Suscribirme» no espera a saberlo. Antes era un solo «no», y un corte de un segundo lo
+dejaba apagado hasta recargar (la misma causa de E5).
 
 ### 20. Envío del boletín (n8n)
 

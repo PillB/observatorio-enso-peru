@@ -85,7 +85,7 @@
   "public/assets/js/app.js::statusCard": 23,
   "public/assets/js/assistant.js::answer": 35,
   "public/assets/js/assistant.js::seriesAnswer": 11,
-  "public/assets/js/boletin.js::after": 23,
+  "public/assets/js/boletin.js::after": 22,
   "public/assets/js/boletin.js::after.(addEventListener 'click' callback)": 18,
   "public/assets/js/boletin.js::after.(addEventListener 'keydown' callback)": 12,
   "public/assets/js/boletin.js::after.draw": 13,
