@@ -1841,10 +1841,10 @@
       "tipo": "referencia"
     }
   ],
-  "generado": "2026-12-28T14:36:12Z",
+  "generado": "2026-12-28T15:44:34Z",
   "enlace": {
-    "coen: corrobora (código SINPAD)": 5683,
-    "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 54,
+    "coen: corrobora (código SINPAD)": 5679,
+    "coen: corrobora (lugar y fecha (su código SINPAD es de otra emergencia))": 58,
     "coen: corrobora (lugar y fecha)": 12340,
     "coen: corrobora (lugar y mes)": 38,
     "coen: fila propia": 4225,
@@ -1861,7 +1861,7 @@
     "confianza alta → media (fecha de reporte o publicación)": 3211,
     "idmc unidas a su emergencia del SINPAD": 4940,
     "punto de la fuente fuera del área asignada: capital": 2366,
-    "punto del centro poblado que nombra la fuente": 5223,
+    "punto del centro poblado que nombra la fuente": 5225,
     "punto del río, la quebrada o la laguna que nombra la fuente": 396,
     "punto por defecto de la fuente (capital): no es el lugar del evento": 104358,
     "punto por defecto de la fuente (repetido): no es el lugar del evento": 9893

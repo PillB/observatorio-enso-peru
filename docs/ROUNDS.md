@@ -9,7 +9,7 @@ Encargo del propietario: corregir las debilidades abiertas. Esta entrada cubre e
 publicaba 119 fallecidos y 3 175 viviendas destruidas en un incendio forestal con 1 fallecido y 3 viviendas destruidas.
 El lector de esta rama y sus muestras se publicaron antes, el 26 de diciembre (#298 y #303, entrada propia más abajo). Lo que esta
 entrega agrega a ese catálogo: a qué lugar y a qué emergencia va cada reporte, lo que solo cuenta un segundo reporte, las viviendas
-contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 190 filas.
+contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian las cifras de 191 filas.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -18,8 +18,8 @@ contadas dos veces y lo que la fila y la página dicen de cada cifra. Cambian la
 | R2 | Se leyeron los PDF originales de las siete emergencias sospechosas y se midieron los 7 662 textos: cada columna termina en una sola palabra de estado o en su unidad, y cada rubro está centrado sobre sus columnas | Sin prueba: son mediciones |
 | R3 | Cuatro rutas, abajo | Abajo |
 | R4 | Ocho objeciones, abajo | Abajo |
-| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito; catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
-| R6 | 115 mutaciones: las reglas del lector y de la unión se quitaron o se movieron por separado, y con cada una falla una prueba. Las primeras corridas dejaron vivas siete, y la segunda revisión encontró tres más; todas tienen hoy su prueba. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
+| R5 | `coen_cuadro.py` reemplaza la lectura por cercanía; `cuadrosSinLeer` y `reportesLeidos` en `fuentes.json` y en el informe de cada cosecha; «sin leer» en `ImpactoReportado`; lo que solo cuenta un segundo reporte se agrega; el código del SINPAD de un reporte solo vale en el lugar de su ficha; el PDF corrige el distrito que el listado escribe mal; las cifras de toda una provincia no cuentan en un distrito (menos los fallecidos, desaparecidos y heridos: siguen en el de la ficha, y hoy no hay ninguna así); catálogo reconstruido | `test_coen_cuadro.py`, `test_historico_cosecha.py` |
+| R6 | 143 mutaciones: se quitó o se movió por separado cada regla de una lista escrita a mano, y con cada una falla una prueba. La lista no es completa: las revisiones encontraron cinco cambios que ninguna prueba veía, y hoy tienen la suya. Con el lector ya terminado, cuatro sesiones que no lo vieron copiaron 360 reportes al azar: coinciden las 723 cifras (el anterior daba otras en 174 de los 315 con cifras) | `test_a_random_sample_matches_a_transcription_made_without_the_reader` |
 | R7 | Si el INDECI cambia el cuadro o el título de la sección, el reporte queda sin cifras, su fila dice «sin leer» y el número sube en el informe de la cosecha siguiente | `test_a_new_harvest_says_how_many_reports_were_left_without_figures` |
 | R8 | Informe en el PR | Sin prueba: es un informe |
 
@@ -80,11 +80,28 @@ defecto que el del código: tomar una sola señal del lugar sin compararla con l
 porque todas usaban reportes cuyo título, cuadro y código coinciden; ahora
 `test_no_published_row_takes_its_damages_from_a_report_of_another_place` recorre el catálogo entero.
 
+**Lo que halló la tercera revisión** (cuatro sesiones nuevas; ninguna vetó) y se corrigió:
+
+- La regla de que un incendio solo se une a otro incendio cambiaba también, sin decirlo, los indicadores de prevención, que usan la
+  misma función: 1 581 emergencias menos con el peligro ya documentado, y 648 menos tras una declaratoria en 2024. Ahora cada uso
+  tiene la suya y esos indicadores se cuentan como antes.
+- Un reporte de dos distritos daba a uno las viviendas del otro, por su cuadro de ubicación.
+- Un segundo reporte con el código de otra emergencia sumaba sus cifras a la fila. Ahora solo se dicen.
+- Un incendio de octubre en Langui iba a la fila de uno de julio porque el reporte repite el código. Lo mismo en Huancavelica, San
+  Pedro y Omate.
+- La fila decía que otro reporte «agrega» una cifra que la EDAN reemplazó después, o que una cifra «no está» cuando sí está. Las
+  frases dicen ahora solo qué cuenta el otro reporte.
+- Los reportes que marcan daños en cultivos o en una lista se veían igual que uno sin daños, y las hectáreas de toda una provincia
+  salían en la ficha de un distrito sin que se viera la explicación.
+- Los 350 km de vías dañadas en Celendín se publican como 350 metros: el camino entero tiene unos 20 km.
+
 **Queda pendiente:**
 
 - Que una persona compare una muestra de cuadros con el PDF (las sesiones copiaron del texto; de los PDF solo se abrieron siete,
   porque el 25-12 el portal del INDECI no respondía) y diga si las cifras son las mismas (sección 7 de
   [REVIEW_ROLES.md](process/REVIEW_ROLES.md): la lectura de una IA no cierra del todo G5).
+- 343 filas propias del COEN, casi todas de antes de 2025, nombran un distrito mal escrito o con un nombre que se repite, y quedan
+  en su provincia o departamento. Falta sumar a los alias los que no dejan duda.
 - Una copia más nueva de la capa del GEOSINPAD: la que se usa termina en mayo de 2026.
 - `obtenido` de una fuente a medias dice la fecha en que se armó el catálogo y no la de la descarga
   (`snapshot` en `build_historico.py`). Aquí se dejó a mano la fecha verdadera, 12 de noviembre.
