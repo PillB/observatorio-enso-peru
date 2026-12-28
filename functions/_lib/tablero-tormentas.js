@@ -5,10 +5,9 @@
 // misma tormenta no gasten mil lecturas de la base. Si esa caché falla, se responde desde la base. La página compara la hora
 // del documento con la suya: aunque esta respuesta llegara vieja, no mostraría como vigente algo vencido.
 
-import { demoDe } from './tablero-base.js';
+import { ultimoDocumento } from './tablero-base.js';
 import { json } from './sesion.js';
 
-const ULTIMA = "SELECT cuerpo, sha256 FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' ORDER BY generado_en DESC LIMIT 1";
 const SEGUNDOS = 60;
 
 /** La caché del centro de datos, o null donde no existe (pruebas, copia local). */
@@ -18,7 +17,7 @@ const cache = () => globalThis.caches?.default ?? null;
 const clave = (request) => new Request(new URL('/api/tablero/tormentas', request.url).href);
 
 async function deLaBase(env) {
-  const fila = env.TABLERO_DB ? await env.TABLERO_DB.prepare(ULTIMA).bind(demoDe(env, 'tormentas')).first() : null;
+  const fila = env.TABLERO_DB ? await ultimoDocumento(env.TABLERO_DB, env, 'tormentas') : null;
   // `set` y no un objeto combinado: las demás rutas dicen «no-store», y con los dos valores juntos nada se guardaría.
   const cabeceras = new Headers(json({}).headers);
   cabeceras.set('Cache-Control', `public, max-age=${SEGUNDOS}`);

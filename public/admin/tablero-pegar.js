@@ -21,6 +21,12 @@ export function leerTabla(texto) {
 
 export const llano = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
+/** ¿Está en `texto` cada palabra de lo buscado? Sin mayúsculas, acentos ni signos. */
+export function coincide(texto, buscado) {
+  const t = llano(texto);
+  return buscado.split(/\s+/).every((p) => t.includes(llano(p)));
+}
+
 const OTROS_NOMBRES = {
   sede: ['codigo', 'cod', 'codigosede', 'codigoagencia', 'codigodesede', 'codigodeagencia'], nombre: ['agencia', 'nombresede', 'nombreagencia', 'nombredelasede'],
   clase: ['tipo'], ubigeo: ['codigoubigeo', 'distritoubigeo'], lat: ['latitud', 'coordenadalatitud'], lon: ['long', 'lng', 'longitud', 'coordenadalongitud'],
@@ -119,9 +125,13 @@ function fallasDeSede(r, { distritos, codigos, vistas }) {
   return fallas;
 }
 
-const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-const enOrden = (c, v) => (c.campos && v ? c.campos.map((x) => v[x.id]) : v);
-const cambiosDe = (antes, r) => camposEditables('sede').filter((c) => c.id !== 'corte' && !igual(enOrden(c, antes[c.id]), enOrden(c, r[c.id])));
+const igual = (c, a, b) => JSON.stringify(enOrden(c, a) ?? null) === JSON.stringify(enOrden(c, b) ?? null);
+const enOrden = (c, v) => {
+  if (c.campos && v) return c.campos.map((x) => v[x.id]);
+  return c.tipo === 'varias' && v ? c.opciones.map((o) => o.id).filter((o) => v.includes(o)) : v;
+};
+/** Los campos que no dicen lo mismo. La hora del dato no cuenta: cambia en cada envío. */
+export const distintos = (tipo, a, b) => camposEditables(tipo).filter((c) => c.id !== 'corte' && !igual(c, a[c.id], b[c.id]));
 
 /**
  * Lo pegado contra lo guardado. No guarda nada.
@@ -141,7 +151,7 @@ export function revisar(texto, { vigentes, distritos = null, cajas = null }) {
   const filas = leidas.map(({ antes, rev, registro }, i) => {
     const fallas = fallasDeSede(registro, { distritos, codigos, vistas });
     vistas.add(registro.sede);
-    const cambios = antes ? cambiosDe(antes, registro) : [];
+    const cambios = antes ? distintos('sede', antes, registro) : [];
     const que = fallas.length ? 'error' : !antes ? 'nueva' : cambios.length ? 'cambia' : 'igual';
     return { linea: i + 2, registro, antes, rev, fallas, cambios, que, aviso: fueraDeDistrito(registro, cajas) ? 'El punto cae fuera del distrito declarado. Revise las coordenadas o el UBIGEO.' : null };
   });

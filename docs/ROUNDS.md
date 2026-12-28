@@ -1,86 +1,160 @@
 # Registro de rondas
 
+**Desde el 28-12-2026, cada entrada nueva es un archivo en [`docs/rondas/`](rondas/)**, con la fecha y el tema en el nombre
+(`2026-12-28-menos-maquinas-por-pr.md`). Aquí quedan las anteriores. Dos ramas que escribían arriba de este archivo chocaban
+siempre, y resolverlo repetía todas las pruebas.
+
 Una entrada por tarea, la más nueva arriba, con los pasos R0 a R8 de [AGENT.md](../AGENT.md), sección 2. Sirve para que
 la tarea siguiente empiece por lo que ya falló. Si un paso no aplica, se escribe por qué.
 
-## 2026-12-28 · El archivo de radar, más liviano
+## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 
-Encargo del propietario: comprimir, guardar huellas, dejar imágenes clave, poner un tope al espacio, pasar lo viejo a un disco
-externo, recuperar solo lo que faltó con la laptop apagada, y averiguar cada tanto cuánto guarda el SENAMHI para ajustarse.
+Seis hallazgos de una revisión del código en busca de listas que se cortan sin decirlo y de elecciones que se pierden.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| R0 | La primera versión guardaba todo (580 MB al día) porque se creyó que lo que el SENAMHI deja de listar se pierde. Se había mirado la lista y no el servidor: las imágenes de hace 30 días siguen ahí con su nombre | `test_despues_de_una_noche_apagada_tiene_lo_mismo_que_si_no_se_hubiera_apagado` |
-| R1 | Meta: ninguna tormenta que dure media hora queda sin sus imágenes de cada 5 minutos; no más de 500 MB al día ni 5 GB; nada se borra sin comprobar la copia. Roles: SEC, ADV, PRL, DSV | Las de `test_radar_senamhi.py` y `test_radar_archivo.py` |
-| R2 | Medido con imágenes de verdad de los tres radares: gzip ahorra de 2 a 4 %; una sola en `.xz`, 29 a 43 %; seis seguidas juntas, 72 a 82 %. Ningún ajuste de zlib rehace el archivo original byte por byte. Preguntas sin bajar nada: Piura e Ica tienen lo de hace 30 días y Piura no lo de hace 90 | Figuran en `servidor-peru.md` |
-| R3 | Qué guardar, cómo juntarlo y dónde anotarlo, abajo | Abajo |
-| R4 | Cinco objeciones por decisión, abajo | Abajo |
-| R5 | `radar_plan.py`, `radar_dibujo.py`, `radar_archivo.py` y `equipo.py`, este último compartido con el cálculo de tormentas | `test_no_necesita_instalar_nada_y_corre_con_el_python_del_sistema` |
-| R6 | Los filtros del PNG se leen igual que OpenCV con los cinco tipos; días enteros simulados con un SENAMHI de mentira; mutaciones, en el PR | `test_los_puntos_salen_iguales_a_los_de_otro_programa_con_los_cinco_filtros` |
-| R7 | Si cambia la lista, el nombre, el tamaño o los colores; si el servidor dice que no, falla o contesta una página; si el radar estuvo apagado; si se corta la luz a mitad de un paquete; si se pierde o se daña el índice; si el reloj estuvo adelantado; si el disco externo guarda mal, se desconecta o es otro con el mismo nombre | `DERIVAS` y las de «Cortes de luz», «El reloj» y «El disco externo» |
-| R7, revisión | Otro agente, que no lo había escrito, lo probó antes de instalarlo y encontró 14 fallas y varias reglas sin prueba, abajo | Abajo |
-| R8 | Lo que se pierde, en T42. Falta contar cuántas tormentas cortas se escapan mirando cada 30 minutos: se hará con días enteros que el SENAMHI todavía guarda | Sin prueba: es un informe |
+| R0 | «Otros 5 temas: ninguno en aviso» salía con cinco temas sin dato o con uno que estaba en rojo y calló: lo contrario de «lo que deja de llegar no mejora nada». `paraSala` cortaba zonas y medidas antes de dibujar, así que nadie podía decir de cuántas eran | «lo que quedó fuera de la sala no pasa por tranquilo…», «en la sala, «Lo que viene» dice de cuántas…» |
+| R1 | Meta: en el televisor, todo recorte dice su total, y la pantalla vuelve a girar sin que nadie la toque | Las de abajo |
+| R2 | El navegador da la pantalla completa solo tras un toque: al recargar se vuelve a la sala, pero en ventana | «un televisor que se recarga vuelve a la sala y gira…» |
+| R3 | Recorte: que `sala.js` mande listas cortas más su total (dos cifras que pueden separarse) o que mande cuántas caben y corte quien dibuja (elegida) | |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `sala.js`, `pantalla2.js` (`CABEN`) y la regla de `tablero.css` que escondía «1 vencido» y la clave de los dos porcentajes de lluvia | `test_en_la_sala_todo_se_lee_de_lejos_y_entra` |
+| R6 | Quince mutaciones; todas hacen fallar una prueba | `tablero-vivo.test.mjs` |
+| R7 | Con el almacenamiento bloqueado, la sala funciona sin recuerdo | La misma del televisor que se recarga |
+| R8 | Visto en Chromium a 1920 × 1080 con todos los niveles y la pausa puesta: nada se corta | Sin prueba: es un informe |
 
 ### Decision red team
 
-**1. Una imagen por media hora, y todas cuando llueve.** Alternativas: guardar todas (580 MB al día, casi todo mapa seco), una por hora
-(pierde las tormentas de menos de una hora) o pedirle al satélite cuándo mirar (dejaría de ver justo lo que el satélite no ve).
+**Soltar la pausa y cerrar la ventana de detalle a los 15 minutos sin uso.** Alternativas: solo avisar (de noche no hay quien lea
+el aviso) o soltarlas a los 30 segundos (nadie alcanza a leer).
 
-1. Una tormenta nace y termina entre dos miradas. Trade-off T42.
-2. El eco de los cerros parece lluvia y se baja todo. Fixed: `test_los_cerros_se_aprenden_en_un_dia_y_una_tormenta_quieta_se_guarda_entera`. El primer día se baja de más.
-3. Una lluvia de todo el día en el mismo sitio pasa por cerro. Does not apply: le hacen falta 24 horas sin parar en el mismo punto, `test_una_lluvia_que_no_se_mueve_tarda_un_dia_en_parecer_un_cerro`.
-4. Cambian los colores, se lee «seco» y se pierde la temporada. Fixed: si la barra no es la conocida no se lee, y entonces se guardan todas, `test_si_cambia_el_dibujo_la_imagen_se_guarda_se_avisa_y_desde_ahi_se_guardan_todas`.
-5. El SENAMHI deja de guardar las viejas. Fixed: lo que importa se baja mientras está en la lista; lo guardado allá solo sirve para ponerse al día.
+1. En una reunión larga la pantalla cambia sola. Trade-off T140; la cabecera lo avisa con su plazo.
+2. El movimiento de la propia rotación cuenta como uso. Fixed: solo cuenta el mouse que cambia de lugar, «los controles se guardan a los 4 segundos…».
+3. Alguien vuelve en el minuto 14. Fixed: el plazo se cuenta de nuevo, «una pausa se dice en la cabecera…».
+4. Se cierra una ventana con algo escrito. Does not apply: el detalle solo se lee.
+5. En un equipo compartido, la siguiente persona entra en la sala. Trade-off T141.
+6. Sin sesión no hay botón para salir, y la sala recordada sacaba a la gente de las páginas públicas (lo halló la revisión de otro hilo). Fixed: ahí la sala espera, `test_la_sala_recordada_no_saca_a_nadie_de_lo_publico`.
 
-**2. Seis horas juntas en un `.xz`, con el dibujo y no el archivo.** Alternativas: gzip (no ahorra), WebP o AVIF sin pérdida (hay que instalar
-bibliotecas), o guardar solo los milímetros leídos (si la lectura tenía un error no se puede repetir).
+## 2026-12-28 · Consolas y tablero: lo que solo se vio al correr las pruebas en un navegador
 
-1. El archivo del SENAMHI no se puede rehacer. Trade-off T42: queda su huella SHA-256.
-2. Un paquete dañado se lleva seis horas. Fixed: se nota siempre, `test_un_paquete_danado_se_nota_y_no_da_otra_imagen`, y si estaba en la computadora se aparta y sus imágenes se piden otra vez, `test_un_paquete_malo_se_aparta_y_los_demas_siguen`. Gap: uno que se dañe en el disco externo se nota recién al leerlo.
-3. Se borran los originales y el paquete estaba mal. Fixed: `test_si_el_paquete_no_devuelve_lo_que_se_guardo_no_se_borra_nada`.
-4. Llegan imágenes de esas horas después de armarlo. Fixed: van en otro, `test_las_que_llegan_despues_van_en_otro_paquete_y_no_pisan_al_primero`.
-5. Dentro de unos años nadie sabe abrirlo. Does not apply: es un `.xz` con una línea de JSON y las filas del PNG por imagen, descrito en `radar_dibujo.py`, y `--sacar` devuelve PNG.
+Las dos rondas de abajo se escribieron en una máquina sin navegador. Al unirlas con el PR 260 y correrlas en Chromium fallaron
+catorce pruebas: dos fallas eran de la página y las demás, de las pruebas o del sitio sintético con que se corrieron.
 
-**3. Un índice en SQLite.** Alternativas: leer las carpetas en cada vuelta (no dice qué faltaba en el SENAMHI ni qué está en el disco externo) o
-un JSON (se reescribe entero cada 5 minutos).
-
-1. Se daña o se borra. Fixed: `test_con_el_indice_danado_se_rehace_solo_y_no_se_baja_todo_de_nuevo`. Antes decía «Fixed» con una prueba que solo lo borraba; dañado, el programa no volvía a andar. Gap: lo que estaba en el disco externo no se anota otra vez, y `--sacar` no lo encuentra.
-2. Dice una cosa y la carpeta otra. Fixed: `test_una_imagen_que_falta_no_traba_a_las_demas` y `test_un_corte_despues_de_empacar_no_deja_la_imagen_dos_veces`.
-3. Dos vueltas escriben a la vez. Fixed: `test_dos_vueltas_a_la_vez_no_piden_lo_mismo`.
-4. Crece sin fin. Does not apply: unos 200 bytes por imagen, menos de 20 MB al año.
-5. El Python del sistema no lo trae. Does not apply: SQLite viene con Python; las instrucciones usadas existen desde la versión 3.24, de 2018.
-
-**4. Pasar al disco externo en dos vueltas: una copia y otra comprueba y borra.** Alternativas: copiar, releer y borrar en el momento
-(la relectura puede salir de la memoria de la computadora, y el disco no haberlo guardado todavía) o dejar siempre las dos copias (no libera espacio).
-
-1. Se desconecta entre las dos. Fixed: `test_si_se_desconecta_a_la_mitad_no_se_pierde_nada_y_despues_sigue`.
-2. Se corta la luz en cualquier paso. Fixed: se cortó en cada cambio de nombre y en cada borrado, `test_un_corte_en_cualquier_momento_no_pierde_ni_repite_ninguna_imagen`.
-3. En el disco ya hay otro con ese nombre. Fixed: `test_un_paquete_no_pisa_a_otro_ni_aqui_ni_en_el_disco`.
-4. Lo expulsan pronto porque ya copió. Fixed: el aviso sale recién cuando no queda nada por comprobar, `test_si_se_desconecta_a_la_mitad_no_se_pierde_nada_y_despues_sigue`.
-5. Cinco minutos después la relectura también sale de la memoria. Gap: antes se le pide al disco que lo guarde de verdad, `test_en_el_disco_externo_se_guarda_otra_vez_con_su_nombre`, pero con un disco de verdad no se probó.
-
-### Qué encontró la revisión
-
-Las pruebas de la primera versión pasaban por el camino previsto: un disco vacío, un servidor que falla entero, un índice borrado y no dañado.
-Cada falla se repitió primero en una prueba que con el código anterior no pasaba.
-
-| Qué pasaba | Qué hace ahora | Prueba |
+| Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
-| Un paquete pisaba a otro distinto del mismo nombre en el disco externo | Toma el siguiente nombre libre | `test_lo_que_ya_esta_en_el_disco_no_se_pisa` |
-| Una imagen rara, una carpeta ajena o un índice dañado detenían el programa en todas las vueltas | Lo malo se aparta, se dice con su rastro y lo demás sigue | `test_una_imagen_que_no_se_puede_leer_no_detiene_el_programa`, `test_lo_ajeno_en_la_carpeta_no_se_toca_ni_molesta`, `test_con_el_indice_danado_se_rehace_solo_y_no_se_baja_todo_de_nuevo`, `test_lo_que_nadie_previo_queda_anotado_con_su_rastro_y_lo_demas_se_hace` |
-| Lo que llegaba mal no contaba para los 500 MB | Se cuenta al llegar | `test_lo_que_llega_y_no_sirve_tambien_cuenta_para_el_tope_del_dia`, `test_nunca_pasa_de_500_mb_en_24_horas` |
-| Una falla del servidor daba por perdidas imágenes que el SENAMHI tenía, y un radar con fallas dejaba sin nada a los otros | Solo un 404 dice que no está, y cada radar y cada imagen espera por su cuenta | `test_horas_de_fallas_del_servidor_no_pierden_ninguna_imagen_de_la_tormenta`, `test_una_imagen_que_tarda_en_aparecer_no_se_pierde`, `test_una_imagen_que_siempre_falla_no_deja_sin_imagenes_a_su_radar` |
-| Un paquete dañado o el disco externo con problemas dejaban sin cumplir los 5 GB | Cada paso va por separado | `test_un_paquete_malo_se_aparta_y_los_demas_siguen`, `test_si_el_disco_externo_falla_se_dice_y_el_tope_se_cumple_igual` |
-| Lo de la computadora se borraba apenas copiado | Decisión 4 | `test_lo_de_aqui_se_borra_recien_cuando_otra_vuelta_vuelve_a_leer_la_copia`, `test_si_falta_un_paquete_en_el_disco_se_dice` |
-| Un corte después de un «no» lo olvidaba, y un 503 no se respetaba | La pausa se anota apenas se sabe | `test_el_no_queda_anotado_aunque_despues_se_corte_la_vuelta`, `test_si_el_servidor_esta_ocupado_se_espera_lo_que_pide_y_nada_mas` |
-| Si averiguar cuánto guarda fallaba en un radar, se repetía cada 5 minutos y no se sabía de ninguno | Una vez al día y por radar, y sigue donde quedó | `test_si_no_puede_averiguar_en_un_radar_no_insiste_y_los_otros_no_se_enteran`, `test_con_el_servidor_lento_la_vuelta_no_se_alarga_y_termina_de_averiguar_en_otra` |
-| Muchos «no la tengo» se tomaban por falta de internet | Cualquier respuesta por debajo de 500 dice que hay servidor | `test_que_no_tenga_ninguna_de_las_viejas_no_es_que_no_haya_internet` |
-| Un paquete que cambiaba en el disco, con su índice sano, se notaba recién al abrirlo, meses después (lo vio Codex) | Cada vuelta lee uno entero, primero los nuevos, y lo compara con su suma | `test_un_paquete_que_se_dana_se_vuelve_a_pedir_mientras_el_senamhi_lo_tiene`, `test_el_paquete_que_cambio_se_dice_se_olvida_y_no_se_lee_mas` |
-| Una imagen dañada en la carpeta se perdía callada | Se dice y se pide otra vez | `test_una_imagen_guardada_que_se_dana_se_vuelve_a_pedir_y_se_dice` |
-| Sin permiso de macOS, el disco parecía desconectado | Dice dónde dar el permiso | `test_un_disco_que_no_se_deja_leer_no_es_un_disco_desconectado` |
-| Un reloj adelantado dejaba pausas y medidas que seguían valiendo después de corregirlo | Lo anotado en el futuro no vale | `test_despues_de_corregir_un_reloj_adelantado_todo_sigue_como_antes` |
-| Con dos discos no decía cuál conectar | Dice la ruta y qué hay en cada uno | `test_con_dos_discos_dice_cual_hay_que_conectar` |
-| Una tormenta que ya estaba al instalarlo pasaba por cerro | Un punto es cerro recién con 24 horas vistas | `test_la_tormenta_que_ya_estaba_al_instalarlo_no_se_toma_por_un_cerro` |
+| R0 | **El cuadro vacío.** `close` de un `<dialog>` llega después de cerrarlo. Con «Seguir aquí» y «Atrás» enseguida ya había otra pregunta abierta: ese aviso tardío la vaciaba y quedaba un cuadro en blanco tapando la página. **El minuto que se saltaba.** El turno corre desde que se abre la página y el primer pedido sale al ingresar; como se exigía el minuto exacto, el primer turno no pedía nada y lo nuevo tardaba dos | `test_lo_escrito_no_se_borra_sin_preguntar`, «el minuto se cuenta desde el último pedido…» |
+| R1 | Meta: ningún cuadro queda sin contenido, y lo nuevo llega al minuto de ingresar o de volver a la pestaña | Las mismas |
+| R2 | La norma HTML pone `close` en la cola de tareas, así que el orden visto es el previsto y no un defecto del navegador | |
+| R3 | Turno: aceptar medio minuto (una línea, pero quien ingresa a los 40 s espera 80) o rearmar el turno con cada pedido (elegida: siempre 60 s) | La misma |
+| R4 | Más pedidos a la base. Does not apply: rearmar deja un solo turno, nunca más de un pedido por minuto, misma prueba | |
+| R5 | `tablero.js` contesta la pregunta al tocar el botón; `consulta.js` rearma el turno con cada pedido | |
+| R6 | No rearmar el turno, no soltar el anterior y vaciar el cuadro siempre: las tres fallan | Las mismas |
+| R7 | Las pruebas de navegador que esperan un turno fallaban a veces con la máquina cargada: no eran inestables, medían esta falla | `test_una_falla_se_dice_y_conserva_lo_ultimo_valido` |
+| R8 | Firefox y WebKit los corre la CI | Sin prueba: es un informe |
+
+## 2026-12-25 · Consolas de carga: no perder lo escrito ni firmar lo que nadie dijo
+
+Hallazgos C4 a C22 de la primera vuelta de personas simuladas (C1, C2 y «Salir» ya estaban). C11 queda en diseño.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Tres causas detrás de casi todo. La vista se reemplazaba sin mirar si había algo escrito ni si la nueva había llegado (C7, C8, C12, C22). Un 409 se leía siempre como «otra persona» (C6). Y lo que la persona dejó a medio hacer se descartaba en silencio: en la consola de lugares eso grababa los lugares equivocados con su nombre (C4) | Los recorridos de abajo: 27 de 31 y 14 de 15 fallan con el código anterior; los que pasan cuidan lo que ya andaba |
+| R1 | Meta: nada escrito se borra sin preguntar, ningún envío propio aparece como ajeno, y nada se guarda con lo que la persona no eligió | Los mismos |
+| R2 | El servidor ya reconoce un envío repetido (misma revisión siguiente, cuenta, valores y hora): bastaba con no cambiar la hora. HTML: `beforeunload` solo mientras hace falta, porque impide guardar la página para volver rápido | `tablero_envio.test.mjs` |
+| R3 | Rutas, abajo | Abajo |
+| R4 | Objeciones, abajo | Abajo |
+| R5 | `tablero-guardia.js` (lo escrito y «Atrás»), `tablero-envio.js` (reenvío, choques y valores raros), `lugares.js` y `comun.js` (consola de lugares y las otras dos). En el servidor, solo el título de las columnas de hora del CSV | |
+| R6 | 67 mutaciones: ocho sobrevivieron, siete recibieron su prueba y la otra es equivalente (la misma fecha con otra hora del día) | `tablero_recorridos.test.mjs`, `geo_recorridos.test.mjs`, `geo_lugares.test.mjs` |
+| R7 | Un reloj adelantado hasta 5 minutos: el servidor guarda su hora y el reenvío ya no es idéntico; se reconoce por cuenta, valores y cercanía. Una lista que llega después de «Salir» se dibujaba en la página ya vacía: ya no | «con el reloj del equipo adelantado, también…», «una lista que llega después de salir…» |
+| R8 | Lo que solo ve un navegador (anchos a 320 y 390 px, foco, axe) está escrito en `test_tablero_carga.py` y `test_geo_console.py` y corre en GitHub | Sin prueba: es un informe |
+
+### Decision red team
+
+**Reconocer el envío propio en la consola, sin tocar el servidor.** Alternativas: una clave de idempotencia por envío (cambia
+el contrato y la base) o que el servidor acepte cualquier fila igual a la vigente (renovaría la hora de un dato que otra
+persona confirmó).
+
+1. Otra cuenta guardó justo lo mismo. Fixed: sigue siendo un choque, y dice «Las dos dicen lo mismo»: «con los mismos valores guardados por otra cuenta…».
+2. La misma cuenta en dos equipos. Trade-off T111.
+3. La persona corrige antes de reenviar. Fixed: se recuerda lo enviado sin respuesta y la corrección va encima, «si se corrige antes de reenviar…».
+4. El reenvío lleva una hora vieja. Trade-off T110.
+5. En un lote, otra persona cambia una fila entre los dos envíos. Fixed: se pregunta solo por esa y las demás no se guardan dos veces.
+
+**«Llenar las N que vencieron» con el mismo formulario.** Alternativas: partir de los valores de ayer (un «Guardar» sin leer
+renueva todo, que es lo que evita el límite de tres) o solo la confirmación (no sirve el día en que casi todas cambian).
+
+1. Una agencia cerrada pasa a «Abierta» sin que nadie la vea. Fixed: la que estaba distinto de la mayoría empieza sin marcar, con su último valor al lado.
+2. La mayoría estaba cerrada, o hay empate, y se elige «Abierta» para todas. Fixed: antes de guardar nombra las que cambian, «La última vez decía «Cerrada» y ahora «Abierta»».
+3. Con doscientas, la excepción no se encuentra. Fixed: búsqueda dentro de la lista, que no cuenta como escribir en el formulario.
+4. Una sola marca revisa doscientas filas. Trade-off T112.
+5. Una inspección no se repite de una sede a otra. Fixed: no se ofrece llenarlas juntas.
+
+**Al guardar con un lugar elegido y sin agregar, sumarlo y preguntar por el que queda.** Alternativas: reemplazar los de antes
+(borra uno correcto) o rechazar siempre (un paso más para quien tiene la lista vacía).
+
+1. El lugar elegido precisa el que había. Fixed: lo reemplaza y guarda.
+2. El departamento quedó en la lista tras buscar el distrito por nombre. Fixed: no reemplaza al distrito.
+3. El nombre es de varios lugares. Fixed: salen como botones; no se elige por la persona.
+4. Enter elige una sugerencia y además envía. Fixed: solo agrega.
+5. La nota no se ve al vencer la sesión. Fixed: la corrección espera a la misma cuenta.
+
+## 2026-12-25 · Tablero: la pantalla que se queda quieta, y los números que no dicen cuáles
+
+Los demás hallazgos de la primera vuelta de personas simuladas: T1, T2, T6 a T16, T18 y T19.
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Dos causas repetidas. Una: nada corría si no llegaba una respuesta (ni la hora, ni el siguiente pedido, ni la salida). Otra: un resumen que cuenta y no deja ver qué contó (fuentes, vencidos, medidas, cajeros, cierres). La salida que calla un error ya se había arreglado en las consolas y no aquí | Las pruebas de abajo fallan con el código anterior |
+| R1 | Meta: con el servidor caído, colgado o con la sesión vencida, la pantalla dice de cuándo es lo que muestra; y todo número se puede abrir | `test_tablero_vivo.py` |
+| R2 | La API responde 401, 409 `otraCuenta` y 503 (`functions/_lib/tablero.js`); la marca de salida pendiente es la de `public/admin/salida.js`. Los nombres y unidades se tomaron del documento que arma el programa con las capturas del 24 de diciembre, no de los ejemplos | «la marca de salida es la misma de las consolas» |
+| R3 | Rutas comparadas, abajo | Abajo |
+| R4 | Cinco objeciones por decisión, abajo | Abajo |
+| R5 | Nuevos: `espera.js` (plazo), `salida.js`, `avisos.js`, `redibujo.js`, `cifras.js` (cómo se dice un número y su cambio) y `fuentes.js` (qué hay detrás de la franja) | `tablero-vivo`, `tablero-cifras` y `tablero-listas.test.mjs` |
+| R6 | 81 mutaciones a mano; seis sobrevivieron al principio. Una mostró que el reloj de prueba vencía el plazo antes de entregar la respuesta, y tres pruebas de la salida pasaban por eso: se corrigió. Ahora mueren todas. Sin navegador en esta máquina, se corrió `app.js` entero con un documento de mentira y se estimó el alto con las medidas de DejaVu Sans, la letra más ancha de la CI: «Cómo amaneció», 489 de 569 px de filas; «Lo que viene», 743 de 768 (752 antes) | `test_un_mal_dia_cabe_en_una_vista_sin_texto_cortado`, con todos los niveles nuevos y seis propuestas vencidas |
+| R7 | Un campo nuevo del contrato interno que ninguna pantalla lea hace fallar una prueba | «cada campo que el contrato interno pide cambia algo en alguna pantalla…» |
+| R8 | Informe en el PR. No se vio en un navegador: lo confirma la CI | Sin prueba: es un informe |
+
+De paso aparecieron tres fallas que nadie había contado: una misma lectura repetida decía «igual que hace 0 días»; «desde ayer»
+acompañaba a datos que no eran de hoy; y un reporte de seguridad vencido contaba dos veces en «Datos internos vencidos».
+
+### Decision red team
+
+**Redibujar comparando elementos.** Alternativas: guardar y devolver el desplazamiento, el foco y lo abierto después de rehacer
+todo (cada cosa nueva que se pueda abrir o desplazar habría que recordarla, y la selección de texto se pierde igual) o no
+redibujar si el HTML es el mismo (la hora de impresión cambia cada minuto: nunca es el mismo).
+
+1. Dos elementos distintos se toman por el mismo y uno hereda lo abierto del otro. Fixed: cada tema lleva su `data-tema`, «al elegir otro tema el enlace sigue con el foco y el tema nuevo sale plegado».
+2. Una fila que cambia de lugar pierde el foco. Fixed: se busca por su clave, «si el elemento con foco cambió de lugar, el foco lo sigue».
+3. Cuesta más que rehacer. Does not apply: armar el texto toma unos 20 ms con el documento de 1 368 indicadores, y se compara una vez por minuto.
+4. Una ventana abierta no se pone al día. Gap: queda como al abrirla, igual que antes; sus filas llevan su hora.
+5. Un aviso que se relee cada minuto cansa a quien usa lector de pantalla. Fixed: «no llega nada nuevo desde…» cambia por hora, no por minuto.
+
+**Insistir en la salida.** Alternativas: un botón «Cerrar otra vez», como en las consolas (en un televisor no hay quien lo apriete),
+o dar la sesión por cerrada al vaciar la página (es lo que hacía, y recargar la devolvía).
+
+1. Insistir cierra la sesión de quien entró después. Fixed: ingresar borra la marca y corta el cierre en camino; si la borró otra pestaña, se deja de insistir; y el pedido lleva la cuenta, así que el servidor no cierra la de otra.
+2. Al recargar no se sabe de qué cuenta era. Trade-off T116: se cierra la que haya, porque la marca solo está si nadie ingresó después.
+3. El almacenamiento está bloqueado. Trade-off T116: se insiste mientras la página siga abierta.
+4. El servidor responde 409 por otra cosa. Fixed: solo cuenta como cerrada con `otraCuenta`.
+5. Se cuelga al salir y lo interno sigue a la vista. Fixed: se oculta antes de pedir nada, `test_si_el_servidor_no_cierra_la_sesion_recargar_no_la_devuelve`.
+
+**Decir qué subió desde ayer.** Alternativas: comparar el nivel de toda la fila con el de ayer (faltan los lugares que ayer estaban
+en rojo y hoy ya no vienen en la lista: diría «nuevo» de más) o marcar solo el titular (no dice desde qué nivel).
+
+1. Se compara mal la escala de cada fuente. Fixed: los avisos van de 1 a 4 y las estaciones de −1 a 3, «ríos y quebradas: la escala de las estaciones empieza en 0».
+2. Un lugar sin dato de ayer se toma por nuevo. Fixed: sin dato no se dice nada, «no hubo corte de ayer».
+3. A las 23:00 «ayer» eran dos días. Fixed: se cuentan días de Lima, no horas.
+4. El ENFEN y los distritos nuevos quedan sin marca. Trade-off T117.
+5. Alarga la fila. Fixed: ocupa el lugar del cambio de la cifra, y el peor caso cabe.
+
+**Menos filas en la sala.** Alternativas: agrandar todo (se desborda) o partir cada pantalla en dos y rotar cuatro (dos minutos para
+volver a ver el titular de una).
+
+1. Lo que no entra es lo grave. Fixed: van primero las de más nivel y una línea dice qué niveles quedaron fuera.
+2. Los controles se esconden y nadie sabe salir. Fixed: vuelven con el mouse o una tecla, y Escape también termina el modo.
+3. El cambio de pantalla mueve el contenido debajo del mouse y los controles parpadean. Fixed: solo cuentan los movimientos que cambian de lugar.
+4. Se imprime desde la sala y faltan filas. Fixed: la hoja las lleva todas.
+5. Un televisor de otra forma corta algo. Trade-off T120: se probó a 1920 × 1080; en 1366 × 768 y 3840 × 2160 solo está estimado.
 
 ## 2026-12-28 · Un día que el SENAMHI reemplazó por otro aviso no cuenta
 
@@ -262,7 +336,7 @@ no abren una incidencia si llevan más de un día caídas (`AGENT.md`, sección 
 
 Encargo del propietario: seguir las tormentas como se sigue un huracán, con radar del SENAMHI y de la UDEP, y avisar
 con tiempo de actuar («al menos 3 horas»). El método, los aciertos y las nueve vueltas de prueba están en
-[tormentas.md](tormentas.md); lo que se pierde, en [TRADEOFFS.md](TRADEOFFS.md) (T30 a T44).
+[tormentas.md](tormentas.md); lo que se pierde, en [TRADEOFFS.md](TRADEOFFS.md) (T30 a T42).
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -270,66 +344,13 @@ con tiempo de actuar («al menos 3 horas»). El método, los aciertos y las nuev
 | R1 | Meta: de cada 10 lluvias fuertes que empiezan, cuántas se anuncian con 3 horas o más, y cuántas marcas sobran. Se fijó antes de elegir el modelo | `test_cuenta_a_mano_las_que_empiezan_y_las_que_se_anunciaron_a_tiempo` |
 | R2 | Fuentes medidas: radar del SENAMHI (una imagen cada 5 minutos para Piura, Ica y Lima, con permiso si se lo cita; GitHub no la alcanza y no hay archivo para probar. Hasta el último día se creyó que solo había un informe por hora: se había mirado la página de avisos y no la de investigadores) y de la UDEP (sin permiso escrito), IMERG (pide cuenta, llega tarde), GOES-19 (abierto, cada 10 minutos), y el pronóstico satelital del SENAMHI (abierto; 11 días comparados, no suma). El ángulo del satélite se comprobó con el ejemplo resuelto de la guía de la NOAA | `test_el_angulo_del_satelite_cae_donde_dice_la_noaa` |
 | R3 | Rutas comparadas con los mismos días: lo habitual, quieta, movida, regresión logística, solo modelos del tiempo, árboles, y la mezcla. La regla para adoptar la mezcla se escribió antes de ver el resultado, y no la pasó | `python -m tools.tormentas_ajuste comparar` |
-| R4 | Nueve decisiones con cinco objeciones cada una, en `tormentas.md` | `test_every_decision_red_team_in_docs_process_is_complete` no llega a ese archivo: se revisó a mano |
+| R4 | Siete decisiones con cinco objeciones cada una, en `tormentas.md` | `test_every_decision_red_team_in_docs_process_is_complete` no llega a ese archivo: se revisó a mano |
 | R5 | Motor, contrato, API, página, tarjeta, flujos y vigilancia | `test_tormentas_*.py`, `tormentas-pagina.test.mjs`, `tablero_tormentas.test.mjs`, `tablero-vigila.test.mjs` |
 | R6 | La primera corrida con datos reales mostró un hueco gris en el centro de la tormenta de Piura: la marca de calidad de la NOAA se leía mal y la mitad de los núcleos se perdía. Se bajaron otra vez los 111 días, se volvió a ajustar y a medir. Cinco revisiones por roles sobre todo el cambio y tres más solo sobre lo corregido. Lo más serio que hallaron las primeras: donde el satélite no veía se decía «0 %», las marcas falsas se contaban distinto que las anunciadas, y el trabajo que lee archivos de internet tenía permiso de escribir. Las segundas (25 hallazgos): a 100 km de un hueco del satélite la probabilidad seguía saliendo baja; la cuenta de aciertos se habría detenido sola a los cinco meses por un tope de tamaño; un día sin imágenes detenía la cuenta de los siguientes; y cinco pruebas de la corrección pasaban aunque se quitara lo que decían cuidar. Un tercer repaso, solo sobre esos arreglos, halló catorce defectos menores: cerca de la medianoche se aceptaba un pronóstico de las 24:30, que después detenía el servicio; si a un departamento le faltaba solo la última ventana, la página decía que no había dato de ninguna; una franja sin dato de 16 km no activaba la segunda cuenta; y una falla de un rato podía dejar un día sin comprobar para siempre | `test_cerca_de_un_hueco_no_se_da_un_numero_bajo_que_sale_de_no_haber_visto`; `test_un_dia_sin_satelite_no_detiene_la_cuenta_de_los_que_siguen`; `test_la_marca_de_calidad_es_de_bits_y_la_de_coeficientes_vecinos_no_borra_el_nucleo`; `RedDeMentira` y `ConHueco` en `test_tormentas_comprobacion.py`; `test_si_solo_falta_la_ultima_ventana_las_otras_se_leen` |
 | R7 | Qué pasa si la NOAA cambia unidad, escala, satélite, borde o el sentido de los bits; si el ECMWF cambia unidad o grilla; si faltan los modelos del tiempo; si la computadora que calcula duerme, vuelve sin red, tiene el llavero cerrado o corre dos vueltas a la vez; si se instala a mitad de una vuelta | `DERIVAS` en `test_tormentas_fuentes.py`; `test_tormentas_equipo.py`; `tormentas.md`, «Si se detiene» |
 | R7, otra vez | El reloj cambió de lugar antes de publicar. La primera versión corría en GitHub, con cada corrida pidiendo la siguiente, y guardaba los pronósticos en una rama. Los términos de GitHub no lo permiten y arriesgaba la cuenta que publica el sitio. El propietario eligió calcular en su Mac sabiendo que no hay pronóstico mientras duerme (T34, T37). Se retiraron esa cadena, su rama y sus pruebas. La instalación entera se prueba en una Mac de GitHub, con launchd y el llavero de verdad | Paso «Instalar, esperar la primera vuelta y quitar» de `tablero-tormentas.yml`; `test_con_el_llavero_de_verdad` |
 | R7, tercera vez | Una revisión independiente del programa de la Mac, antes de instalarlo, con fallas provocadas a propósito: 11 hallazgos, 10 corregidos. Lo más serio: una línea dañada en la cuenta de los aciertos, o un modelo del tiempo guardado a medias, detenían el pronóstico; un reloj adelantado borraba lo guardado; dormida, macOS se saltaba la vuelta; y nada probaba a qué entrada del tablero se envía. El que queda: si la clave nunca se pega en Cloudflare no se abre ninguna incidencia, porque sin un primer envío no se sabe si alguien instaló el programa; se mira `--estado` una vez al instalar | `test_un_reloj_adelantado_no_borra_nada_ni_anota_dias_que_no_pasaron`, `test_una_linea_danada_en_la_cuenta_no_detiene_el_pronostico_y_ese_dia_se_cuenta_otra_vez`, `test_la_vuelta_programada_calcula_envia_a_su_entrada_con_su_clave_y_deja_el_estado` y otras 10; 19 mutaciones, todas detectadas |
-| R7, cuarta vez | El propietario pidió que aguante reinicios y estar apagada, y que recupere lo de esas horas. Se leyó qué hace macOS al dormirse, apagarse y con FileVault. Una vuelta que hace de todo se mata en cada uno de sus pasos: aparecieron dos cortes que perdían algo (un pronóstico guardado que no se enviaba, y un envío que se olvidaba) y se corrigieron. Las horas apagada se rehacen aparte (D8). Volver de un viaje bajaba 314 imágenes en un día: ahora hay un tope de 160. 33 errores puestos a propósito, los 33 vistos; tres pasaron la primera vez y hubo que mejorar sus pruebas | `test_tormentas_apagada.py`; `tools/tormentas_aguante.py`, con la NOAA de verdad |
-| R7, revisión | Otro agente, que no lo había escrito, lo probó antes de instalarlo con archivos dañados, una red lenta, el disco lleno y el reloj corrido, y encontró diez fallas, abajo. Las reprodujo con el código anterior, y cada una quedó con su prueba | Abajo |
-| R7, quinta vez | Tres días de uso real en la Mac: 168 vueltas de unas 315 y hasta 5 horas sin un pronóstico nuevo. Se recuperaba sola al despertar, pero dormida no avisa a nadie. El propietario eligió Google Cloud, gratis, con la Mac de respaldo (D10, T45). No se pudo probar en Google de verdad antes de instalarlo: se corre el mismo contenedor contra un depósito de mentira y la NOAA de verdad, y cada orden del instalador se pasó por el lector de órdenes de `gcloud` | `test_tormentas_nube.py`, `test_tormentas_instala_nube.py`; `nube/tormentas/prueba.sh`, en GitHub con cada cambio |
-| R7, revisión de la nube | Otro agente la revisó antes de instalarla y encontró 15 cosas, abajo. Lo más serio: en una cuenta nueva la primera orden que Google todavía no reconoce detenía la instalación, y una vuelta trabada en el mismo paso cobraba 9 minutos cada vez sin guardar nada | Abajo |
-| R1, radar | Cómo se va a decidir si el radar mejora el pronóstico, escrito antes de leer la lluvia de una sola imagen del mes (D9) | `test_radar_estudio.py`, con un radar inventado que sabe y otro que no |
-| R8, en vivo | El primer pronóstico real, el 28 de diciembre a mediodía, dio 60 % a la costa de Piura, y la tabla de la página decía que en la costa todas las marcas de 50 % o más habían fallado. Salía de una sola tarde del examen (2 de marzo). Con un modelo ajustado solo con lo anterior a noviembre, del 25 de noviembre al 23 de diciembre y a menos de 200 km del radar de Piura, cuando dijo 50 % o más llovió fuerte el 67 % de las veces (entre 57 y 74 %, 23 días), según el satélite. La página ya no da por medido lo que casi nunca se marcó, y al lado de los porcentajes dice cuánto se cumplen los altos | `tormentas-pagina.test.mjs` |
-| R7, radar | Codex vio, antes de mirar un solo resultado, que un pronóstico muy bajo del satélite se guardaba igual que uno que falta. Eran 589 521 de 5 078 376 casos (12 %) y no se habrían contado, justo donde el satélite decía «casi seguro que no». Se corrigieron el programa y el archivo ya hecho; la regla escrita no cambió | `test_un_casi_seguro_que_no_se_guarda_distinto_de_uno_que_falta`, `test_lo_que_el_satelite_daba_por_imposible_tambien_se_cuenta` |
 | R8 | Informe en el PR, con un examen único en 26 días que no se usaron para nada. Salió por debajo de la validación (54 % contra 59 % en el país; 38 % contra 70 % en la costa, con solo 8 lluvias) y por la regla escrita antes la página muestra la cifra peor. Falta la revisión de una persona que haga pronóstico del tiempo y la consulta legal (T38) | Sin prueba: es un informe |
-
-### Qué encontró la revisión de las tormentas
-
-| Qué pasaba | Qué hace ahora | Prueba (`test_tormentas_revision.py`) |
-|---|---|---|
-| Una cuenta de aciertos dañada, o de una instalación nueva, pisaba la única copia buena, la del disco externo | Las dos se completan entre sí y nunca pierden un día | `test_la_cuenta_danada_o_perdida_se_recupera_del_disco_y_nunca_lo_pisa`, `test_si_un_dia_no_es_igual_en_los_dos_lados_vale_el_del_disco` |
-| Un día de imágenes malas, o una sola con la hora escrita de otra forma, detenía para siempre la cuenta de todos los días | La que no se puede leer se baja dos veces y no más; el día que falla espera y los demás siguen | `test_un_dia_de_imagenes_que_no_se_leen_no_se_baja_mil_veces_ni_traba_a_los_que_siguen`, `test_un_dia_que_hace_fallar_al_programa_espera_y_los_demas_se_cuentan` |
-| Un byte cambiado en la cuenta, un documento a medias o el estado sin poder guardarse detenían el pronóstico | Cada línea lleva su huella; lo dañado se aparta y se dice | `test_un_bit_cambiado_en_la_cuenta_nunca_da_otro_numero`, `test_un_documento_danado_en_la_carpeta_no_detiene_el_siguiente`, `test_sin_poder_guardar_el_estado_igual_calcula_envia_y_ordena` |
-| Con mala conexión, contar un día pasaba de 40 minutos: el programa se mataba solo y no recordaba cuántas imágenes había bajado | Cuatro minutos por vuelta para el pasado, y cada imagen queda anotada antes de pedirla | `test_con_mala_conexion_el_pasado_no_quita_mas_de_cuatro_minutos_y_se_avanza_igual`, `test_varios_hilos_a_la_vez_no_pasan_del_tope` |
-| Lo calculado con el tablero caído se publicaba como emitido | La página dice cuántos llegaron | `test_lo_que_el_tablero_no_recibio_no_se_dice_como_publicado`, `test_lo_publicado_dice_cuantos_llegaron_y_empieza_el_dia_en_que_llego_el_primero` |
-| Una página de error en vez de un modelo del tiempo dejaba sin pronóstico | Se calcula sin ese modelo | `test_un_modelo_que_contesta_cualquier_cosa_es_como_si_no_estuviera` |
-| El tope de 500 MB no miraba las imágenes, y borraba días guardados con el disco externo puesto | Primero pasa al disco lo que pueda, después borra lo que se puede volver a bajar | `test_la_vuelta_cumple_el_tope_y_antes_pasa_al_disco_lo_que_pueda` |
-| Al rehacer una hora podía usar una imagen creada después, y si se interrumpía semanas olvidaba cuántas horas estuvo callada | Solo lo que ya estaba publicado; los pronósticos de ese día se quedan hasta terminar | `test_al_rehacer_una_hora_no_se_usa_una_imagen_que_se_creo_despues`, `test_un_dia_a_medio_rehacer_no_olvida_cuantas_horas_estuvo_callada` |
-| Con el reloj tres días atrasado salía, sin fallas, el pronóstico de hace tres días | Se compara con la hora que dice la NOAA | `test_con_el_reloj_corrido_no_se_calcula_ni_se_cuenta` |
-| Con muchos días por contar, los 56 intentos se gastaban en 14 horas; un error de lectura de un momento quedaba para siempre como un día sin pronósticos; con el disco externo lleno tampoco se copiaba la cuenta | Tres horas entre intentos de un mismo día; se vuelve a leer; la cuenta se copia primero | `test_los_intentos_se_separan_tres_horas_aunque_haya_muchos_dias_por_contar`, `test_cuando_el_disco_no_entrega_un_pronostico_ese_dia_se_cuenta_despues`, `test_con_el_disco_externo_lleno_se_dice_y_la_cuenta_se_copia_igual` |
-
-El mismo agente revisó después esos arreglos. Nueve de los diez alcanzaban; el del día que traba a los demás, solo a medias. Y halló
-seis cosas más, casi todas en lo recién escrito:
-
-| Qué pasaba | Qué hace ahora | Prueba |
-|---|---|---|
-| Un día cuyas imágenes están en la lista de la NOAA y no se pueden bajar tenía siempre el primer turno: no se contaba ninguno más | Se deja de pedir apenas ya no alcanzarían, la que no llegó no gasta del tope, y cuatro minutos sin bajar nada son un intento | `test_un_dia_que_la_noaa_lista_y_no_entrega_no_traba_a_los_que_siguen` |
-| Si el disco no entregaba la cuenta de los aciertos, no había pronóstico | Sale sin corregir, y la cuenta no se toca | `test_si_el_disco_no_entrega_la_cuenta_el_pronostico_sale_y_la_cuenta_no_se_toca` |
-| Las líneas que dejó la primera versión, sin huella, seguían sin protección | Se les pone en la primera vuelta | `test_a_lo_que_dejo_la_primera_version_se_le_pone_huella_en_la_primera_vuelta` |
-| Una línea dañada pasaba al disco externo, y por ella 39 días sin pronósticos no se anotaban | Se aparta, y solo quedan sin anotar tantos días como líneas así | `test_las_lineas_danadas_se_apartan_hasta_que_se_recupera_su_dia` |
-| Los cuatro minutos no contaban lo que tardan los modelos del tiempo | También | `test_los_modelos_del_pasado_tampoco_se_piden_pasado_el_tiempo_y_no_se_da_por_que_no_estaban` |
-| Si la matan entre enviar un pronóstico y anotarlo, falta uno en la cuenta de los recibidos | Se acepta: la página dice de menos, nunca de más | Sin prueba: está dicho en `envia` |
-
-Después se pusieron errores a propósito en 85 lugares del programa. Las pruebas no vieron 12 la primera vez: 10 pedían una prueba mejor y 2 estaban en código
-que sobraba, y se quitó. Ahora ven los 85.
-
-Lo que encontró la revisión de la versión para Google Cloud:
-
-| Qué pasaba | Qué hace ahora | Prueba |
-|---|---|---|
-| Un paso trabado en cada vuelta cobraba 9 minutos cada vez, no guardaba ni el intento, y `--estado` no lo decía | A los 8 minutos lo suelta y guarda; `--estado` muestra también lo que cortó Google | `test_una_vuelta_que_se_traba_deja_guardado_lo_que_hizo`, `test_el_registro_dice_tambien_lo_que_google_corto` |
-| Un servicio recién activado que todavía no contesta detenía la instalación | Cada orden espera hasta 4 minutos | `test_en_una_cuenta_nueva_lo_recien_activado_se_espera`, una vez por orden |
-| Al quitarlo y volver a instalar no había aviso de gasto; con crédito de bienvenida no avisaba; no había tope | Aviso y tope con el nombre de cada proyecto, sin descontar ese crédito | `test_despues_de_quitarlo_y_volver_a_instalar_hay_aviso_y_tope_del_proyecto_nuevo`, `test_el_tope_deja_pasar_un_mes_normal_y_corta_a_uno_que_se_traba` |
-| Con Google callado, la Mac enviaba una vuelta sí y otra no: tomaba lo suyo por lo de la otra | Reconoce lo suyo | `test_mientras_la_otra_siga_callada_el_respaldo_envia_cada_vez` |
-| Sin la copia del día no se guardaba lo nuevo; y si alguien borraba la memoria, la cuenta empezaba de cero | Guarda igual; sigue con la copia más nueva | `test_si_falla_la_copia_del_dia_lo_nuevo_se_guarda_igual_y_la_copia_se_intenta_otra_vez`, `test_si_alguien_borro_la_memoria_se_sigue_con_la_copia_mas_nueva` |
-| La orden escrita para instalar fallaba la segunda vez; sin registro no quedaba puesto el reloj | Corregido | `test_si_el_registro_no_contesta_el_reloj_queda_puesto` |
-| 15 errores puestos a propósito que ninguna prueba veía: la clave para la cuenta equivocada, un aviso de 1000 dólares, terminar siempre bien | Una prueba para cada uno | `test_tormentas_instala_nube.py`, `test_tormentas_nube.py` |
-
-El mismo agente revisó los arreglos: las 15 quedaron cerradas, y encontró 7 cosas menores en lo recién escrito. Dos eran serias: si el corte de los 8 minutos caía justo al
-leer un archivo, lo tomaba por dañado y apartaba un día bueno (`test_el_corte_no_se_toma_por_un_archivo_danado`); y una vuelta cortada
-decía «bien» en el registro (`test_una_vuelta_que_se_paso_del_tiempo_no_pasa_por_buena`). En esta versión se pusieron 110 errores a propósito; 29 no los vio ninguna prueba la primera vez, y ahora se ven todos.
 
 ## 2026-12-25 · Dengue: la página y la línea del tablero
 
@@ -409,6 +430,10 @@ Hallazgos C1, C2 y el de «Salir» de la primera vuelta de personas simuladas, e
 | R4 | Las objeciones, abajo | Abajo |
 | R5 | `public/admin/salida.js` para las cuatro consolas; `suprimidos` en el contrato interno y `conSuprimidos` al leer lo viejo | `test_tablero_carga.py`, `tablero_documento.test.mjs`, `salida-consolas.test.mjs` |
 | R7, revisión | Cinco revisores en sesiones aparte. Quien entraba en `/tablero/` después de una salida fallida perdía su sesión al abrir la consola; el aviso no se anunciaba en un lector de pantalla; la respuesta tardía movía el foco mientras alguien escribía su contraseña; y Documentos decía que nada quedaba en el equipo, aunque deja bajar un PDF. Corregido. «Salir» de las pantallas todavía calla un fallo: está en `claude/tablero-vuelta-2` | `salida-consolas.test.mjs`, `test_entrar_en_las_pantallas_tambien_reemplaza_la_salida_pendiente` |
+| R7, lugares | «Dejar solo estas N» no contaba como cambio, y un lugar agregado por error y quitado con «×» volvía al guardar, porque las listas seguían elegidas. Corregidos. Pedir «Agregar» otra vez sí lo agrega | `geo_recorridos.test.mjs`; falla sin el arreglo, y las tres mutaciones mueren |
+| R7, Codex | Una corrección abierta que sobrevivía a una sesión vencida tomaba la revisión nueva de la lista y pisaba sin aviso la que otra persona había guardado en el medio. El formulario conserva la revisión con la que se abrió. La consola del Tablero ya lo hacía | `geo_recorridos.test.mjs`, «mientras la sesión estaba vencida» |
+| R7, rótulos | La API obligaba a los robots a marcar como ejemplo los datos reales de las instituciones, y la sala escondía el rótulo de cada panel. Ahora `demo` es de cada documento, y cada pantalla, ventana y hoja impresa nombra la parte inventada (T142, T143) | `test_tablero_pantallas.py` en escritorio, celular y sala; `tablero_ingesta.test.mjs`; `tablero-contraste.test.mjs` |
+| R7, el PR 323 | Otra sesión corrigió lo mismo a la vez. Se trajo lo que hacía mejor: lo inventado no ordena, no cuenta y no entra en lo de afuera. No se trajo cambiar la API y los robots juntos: hasta publicar, cada envío daría 409 | `tablero-pantallas.test.mjs`, «Lo de afuera de verdad con lo interno de ejemplo» |
 
 ### Decision red team
 

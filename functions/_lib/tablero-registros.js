@@ -292,11 +292,17 @@ export function celda(v) {
 /** Los campos de un tipo en columnas; los de un objeto, uno por columna («umbralRio.estacion»). */
 export const columnas = (tipo) => camposEditables(tipo).flatMap((c) => (c.tipo === 'objeto' ? c.campos.map((x) => `${c.id}.${x.id}`) : [c.id]));
 
+/** Las horas del CSV van en UTC, para que otro programa las lea sin dudar: el título de la columna lo dice. */
+const titulos = (tipo) => {
+  const utc = new Set(camposEditables(tipo).filter((c) => c.tipo === 'utc').map((c) => c.id));
+  return columnas(tipo).map((c) => (utc.has(c) ? `${c} (UTC)` : c));
+};
+
 const valorEn = (r, ruta) => ruta.split('.').reduce((x, k) => (x === null || x === undefined ? null : x[k]), r);
 
 export const aCsv = (tipo, registros) => {
   const cols = columnas(tipo);
-  return `\ufeff${[cols.join(','), ...registros.map((r) => cols.map((c) => celda(valorEn(r, c))).join(','))].join('\r\n')}\r\n`;
+  return `\ufeff${[titulos(tipo).join(','), ...registros.map((r) => cols.map((c) => celda(valorEn(r, c))).join(','))].join('\r\n')}\r\n`;
 };
 
 export async function exportar({ db, env, url, session, ip, consola }) {
