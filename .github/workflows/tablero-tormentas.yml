@@ -1,0 +1,70 @@
+# Tormentas del tablero (docs/tormentas.md): solo las pruebas, con las bibliotecas que el sitio no instala.
+#
+# El cálculo no corre aquí. Pide una corrida cada pocos minutos, todos los días, y los términos de GitHub no permiten ese uso de
+# Actions: arriesgaba la cuenta del propietario (docs/TRADEOFFS.md, T34). Corre en una computadora, con `tools/tormentas_equipo.py`.
+name: tablero-tormentas
+
+on:
+  pull_request:
+    paths:
+      - 'python/enso/tormentas/**'
+      - 'python/enso/tablero/pro_red.py'
+      - 'python/enso/tablero/ext_envio.py'
+      - 'python/tools/tormentas_*.py'
+      - 'python/tools/radar_senamhi.py'
+      - 'python/tests/test_tormentas*.py'
+      - 'python/tests/fixtures/tormentas/**'
+      - 'python/requirements-t*.txt'
+      - 'docs/tablero/contrato/**'
+      - '.github/workflows/tablero-tormentas.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablero-tormentas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ${{ matrix.equipo }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # La que calcula de verdad es una Mac con procesador Intel y Python 3.12.
+        equipo: [ubuntu-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: python/requirements*.txt
+      - run: pip install -q -r python/requirements-tormentas-ajuste.txt -r python/requirements-dev.txt
+      # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
+      - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
+      # A la vez: cada vuelta de mentira hace el cálculo entero, y una por una pasaban de 13 minutos en la Mac.
+      - working-directory: python
+        run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal tests/test_tormentas*.py tests/test_radar_senamhi.py
+      # La instalación entera, con launchd y el llavero de verdad. El tablero al que envía no existe: aquí solo importa que la
+      # tarea corra desde su carpeta, sin la copia del repositorio.
+      - name: Instalar, esperar la primera vuelta y quitar
+        if: runner.os == 'macOS'
+        env:
+          ENSO_SITIO: http://localhost:9
+        run: |
+          raiz="$HOME/Library/Application Support/ObservatorioENSO/tormentas"
+          python python/tools/tormentas_equipo.py --instalar
+          mv python python-no-esta
+          for _ in $(seq 60); do [ ! -f "$raiz/estado.json" ] || break; sleep 5; done
+          corre=("$raiz/venv/bin/python" "$raiz/programa/python/tools/tormentas_equipo.py")
+          "${corre[@]}" --estado || true
+          cat "$raiz/launchd.log"
+          "${corre[@]}" --quitar
+          grep -q ultimaVuelta "$raiz/estado.json"
+          # Una fuente caída no es culpa de este cambio. Una biblioteca que falta o un error del programa, sí, y deja su rastro.
+          if grep '"rastros"' "$raiz"/registro/*.jsonl; then exit 1; fi
+          ! launchctl print "gui/$(id -u)/io.github.pillb.observatorio-enso.tormentas"

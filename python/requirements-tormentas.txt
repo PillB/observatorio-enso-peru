@@ -1,0 +1,5 @@
+# Extras del cálculo de tormentas (enso/tormentas). El pipeline del sitio no los necesita.
+# Fijos: el mismo número en cada corrida, y una versión nueva entra por un PR con sus pruebas.
+-r requirements-tablero.txt
+h5py==3.16.0  # leer los NetCDF4 del GOES-19 (son HDF5)
+opencv-python-headless==5.1.0.95  # flujo óptico, vecindades y manchas; sin interfaz gráfica

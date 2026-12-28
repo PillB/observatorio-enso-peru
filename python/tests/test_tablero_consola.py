@@ -66,7 +66,7 @@ def _sin_i0(reglas: list[str]) -> list[str]:
 def test_los_danos_del_contrato_dan_el_mismo_veredicto():
     contrato = _contrato()
     casos = _danados_del_contrato(contrato)
-    assert [r for r, _ in casos] == ["I1", "I2", "I3", "I4", "I5", "I6", "ESQUEMA"]
+    assert [r for r, _ in casos] == ["I1", "I1", "I1", "I1", "I2", "I3", "I4", "I5", "I6", "ESQUEMA"]
     assert all(contrato.validar("interno", d) for _, d in casos) and not contrato.validar("interno", EJEMPLO)
     obtenido = _veredictos(documentos=[EJEMPLO, *(d for _, d in casos)])["documentos"]
     assert list(map(_sin_i0, obtenido)) == [[], *([r] for r, _ in casos)]

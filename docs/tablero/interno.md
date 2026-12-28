@@ -22,8 +22,9 @@ y nunca repiten lo enviado.
 | `POST registros/lote` `{tipo, demo, filas: [{expectedRev, registro, clave?, revisado?}]}` | Quien escribe ese tipo | Hasta 500 filas, todas o ninguna |
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
-| `POST ingesta/externo`, `POST ingesta/prospectiva` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo |
-| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva"}` |
+| `POST ingesta/externo`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los dos primeros llevan el `demo` del modo del sitio; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardarlo se borra el anterior |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
+| `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 
 `registro` lleva solo lo que escribe la persona (`corte`, `nota` y los campos del tipo). El servidor pone `tipo`, `id`,
 `rev` y `autor`. `clave` hace falta en `medida` y `registro_externo`, que no cuelgan de una sede: de 1 a 40 letras
@@ -52,6 +53,9 @@ los siguientes) o si le falta la forma mínima (400): `fuentes` e `indicadores`,
 conocidos y rangos de 0 a 3 o `null`. Así un robot roto no reemplaza al último documento bueno. El esquema completo lo
 valida cada robot antes de enviar. El token no lee nada ni toca lo que cargan las áreas.
 
+`ingesta/tormentas` tiene su propio token, `TABLERO_TORMENTAS_TOKEN`: vive en la computadora que las calcula
+([tormentas](../tormentas.md#el-reloj)) y no abre las otras dos. Si falta, solo esa entrada responde 503.
+
 ### Cómo leer `faltantes`
 
 El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registros`** y además está en `faltantes` con
@@ -60,17 +64,22 @@ su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ulti
 
 Pasados 7 días se conserva un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
 
-En salud, `null` con `suprimido: true` se lee «menos de 5»; con `suprimido: false`, «no se sabe».
+En salud, `suprimidos` lista los totales que son de 1 a 4: su `null` se lee «menos de 5». Un `null` que no está en la
+lista se lee «no se sabe». `suprimido` dice si la lista lleva algo. Los registros de antes del 25 de diciembre de 2026 no
+guardaron la lista: al leerlos, todos sus `null` cuentan como «menos de 5» si `suprimido` era `true` (T96). El
+documento entero siempre sale con la lista; una copia guardada antes de ese día no la trae, y `validar.py` la rechaza.
 
 ### Levantarlo en local
 
 `node python/tests/js/dev-server.mjs --site public --port 8788` atiende también `/api/tablero/*`, con una base en
-memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` (32 caracteres o más) y `TABLERO_MODO`.
+memoria. Lee del entorno `TABLERO_USERS`, `TABLERO_INGESTA_TOKEN` y `TABLERO_TORMENTAS_TOKEN` (32 caracteres o más cada uno) y
+`TABLERO_MODO`.
 
 ## La consola
 
-`/admin/tablero.html`. Cada cuenta ve solo lo que puede cargar. No guarda nada en el navegador y, al salir, vacía la
-página.
+`/admin/tablero.html`. Cada cuenta ve solo lo que puede cargar. Al salir vacía la página, y dice «Sesión cerrada» solo si
+el servidor lo confirma. Mientras no lo confirme queda en el navegador la marca `salida-pendiente-tablero`, sin cuenta ni
+datos: con ella, al recargar se cierra la sesión. No guarda nada más.
 
 | Situación | Qué hace |
 |---|---|
