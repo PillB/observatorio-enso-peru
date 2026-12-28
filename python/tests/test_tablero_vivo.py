@@ -13,6 +13,7 @@ from test_tablero_pantallas import (  # noqa: F401
     DESBORDES,
     EJEMPLOS,
     _lleno,
+    _textos_reales,
     abre,
     sitio,
 )
@@ -62,7 +63,7 @@ def test_las_estaciones_colgadas_no_frenan_el_primer_dibujo(abre, sitio):  # noq
     page, _ = abre()
     page.route("**/estaciones.json", lambda route: None)
     page.goto(f"{sitio}/tablero/?otra")
-    page.locator("[data-pantalla='1'] .tb-filas:visible").wait_for()
+    page.locator("[data-pantalla='1'] .tb-filas:visible").first.wait_for()
 
 
 # --- La edad de lo que se ve --------------------------------------------------------------------------------------------
@@ -284,6 +285,17 @@ def test_en_la_sala_todo_se_lee_de_lejos_y_entra(abre, request, letra, ruta):  #
     assert page.evaluate(DESBORDES) == []
 
 
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize(("ancho", "alto"), [(1366, 768), (1920, 1080), (3840, 2160)])
+def test_lo_que_viene_entra_en_la_sala_con_los_textos_mas_largos(abre, request, letra, ancho, alto):  # noqa: F811
+    page, _ = abre(_textos_reales(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    _en_sala(page)
+    page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")
+    assert "hay una más nueva que no llegó" in page.locator("[aria-labelledby='t-lluvia'] .tb-pie").inner_text()
+    assert "km de vía" in page.locator(".tb-zonas").inner_text() and "deslizamientos en rojo" in page.locator(".tb-zonas").inner_text()
+    assert page.evaluate(DESBORDES) == []
+
+
 def test_la_sala_recordada_no_saca_a_nadie_de_lo_publico(abre, sitio):  # noqa: F811
     page, _ = abre(sesion=False)
     page.evaluate("localStorage.setItem('tablero-sala', '1')")
@@ -298,7 +310,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
     assert page.locator(".tb-fila").count() == 5
-    assert "Otros 5 temas: " in page.locator(".tb-otros").inner_text()
+    assert "Otros 7 temas: " in page.locator(".tb-otros").inner_text()
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
     expect(botones).to_have_css("opacity", "0")
@@ -306,7 +318,7 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator(".tb-fila").count() == 10, "la hoja impresa lleva todas las filas"
+    assert page.locator("[data-seccion='afuera'] [data-dimension]").count() == 12, "la hoja impresa lleva todos los temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
     assert page.locator(".tb-fila").count() == 5
     page.reload()
@@ -316,4 +328,4 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")
     page.get_by_role("button", name="Salir de sala").click()
     expect(page.get_by_role("button", name="Modo sala")).to_be_visible()
-    assert page.locator(".tb-fila").count() == 10
+    assert page.locator(".tb-fila").count() == 9

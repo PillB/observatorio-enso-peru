@@ -4,10 +4,11 @@
 
 | Flujo | Cuándo | Qué hace |
 |---|---|---|
-| `observatory.yml` | Todos los días a las 04:37 UTC (23:37 en Lima) y a las 17:17 UTC (12:17 en Lima, para que los avisos no lleguen a tener un día), al fusionar en `main` (salvo cambios solo en `.md` o `docs/`), al recibir `enso-refresh` (lo manda el recolector del Perú tras subir su copia; la consola de documentos tras cada subida; n8n, si se activa su aviso), a pedido del vigilante o a mano | Pruebas → pipeline con datos en vivo → recorridos de navegador → despliegue en GitHub Pages o Cloudflare Pages ([despliegue-cloudflare](despliegue-cloudflare.md)) y verificación del sitio en vivo, a la par del archivo de respuestas originales (solo en `main`) → sincronización de incidencias |
+| `observatory.yml` | Todos los días a las 04:37 UTC (23:37 en Lima) y a las 17:17 UTC (12:17 en Lima, para que los avisos no lleguen a tener un día), al fusionar en `main` (salvo cambios solo en `.md` o `docs/`), al recibir `enso-refresh` (lo manda el recolector del Perú tras subir su copia; la consola de documentos tras cada subida; n8n, si se activa su aviso), a pedido del vigilante o a mano | Control de acceso → pipeline con datos en vivo → revisión corta del sitio ([qué puede frenar una publicación](#qué-puede-frenar-una-publicación)) → despliegue en GitHub Pages o Cloudflare Pages ([despliegue-cloudflare](despliegue-cloudflare.md)) y verificación del sitio en vivo, a la par del archivo de respuestas originales (solo en `main`) |
+| `despues-de-publicar.yml` | Al terminar cada corrida de `observatory.yml` en `main` | Sincroniza las incidencias con issues, avisa si la corrida falló y manda el correo; si se publicó, corre la suite entera sobre el sitio publicado y abre «[pruebas] El sitio se actualizó, pero hay pruebas que fallan» si algo no pasa. Va aparte para no tener esperando a la publicación siguiente |
 | `watchdog.yml` | Cada 6 horas (minuto 17) | Reactiva `observatory.yml`, `watchdog.yml` y `probe-sources.yml` (no `n8n.yml`, que también es programado) y lee el sitio en vivo; si la publicación tiene más de 30 horas, relanza el flujo diario y abre un issue. También lee el `heartbeat.json` de `data-peru` y de `data-n8n`: si un recolector lleva más de 36 h sin latido (o el latido no se puede leer), abre «[datos] … no da señales» (huella `collector-silent-<rama>`), lo recuerda una vez al día y lo cierra cuando el recolector vuelve a latir. Una rama que todavía no existe (404) no se revisa. Si `probe-sources.yml` no terminó bien en `main` en 8 días (GitHub puede saltarse una corrida programada), la relanza en `main`, como mucho una vez al día, sin abrir issue; si la relanzada falla, lo dice en el registro del vigilante. Si otro flujo programado (`n8n.yml`, `drift-audit.yml`, `memoria-cosecha.yml`, `tablero-lento.yml` o `tablero-prospectiva.yml`) falló o no corre en su plazo, abre «[datos] … necesita revisión» (huella `scheduled-<flujo>`) y lo cierra cuando vuelve |
 | `tablero-lento.yml` | Cada día (04:34 de Lima) y a mano | Baja el boletín semanal de leptospirosis si hay uno nuevo (5,4 MB, más de 7 minutos) y lo deja en la caché de `tablero.yml`. Falla si la edición nueva no llega o no se entiende: el tablero sigue con la anterior ([externo](tablero/externo.md)) |
-| `tablero.yml` | Cuatro turnos por hora (minutos 4, 19, 34 y 49), de los que envía uno, y a mano | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a su API; sin el secreto `TABLERO_INGESTA_TOKEN` no envía ([externo](tablero/externo.md)) |
+| `tablero.yml` | Cuatro turnos por hora (minutos 4, 19, 34 y 49), de los que envía uno, y a mano | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a su API; sin el secreto `TABLERO_INGESTA_TOKEN` no envía ([externo](tablero/externo.md)). En cada corrida, aparte, `.github/scripts/pronostico-turno.cjs` compara la fecha de los pronósticos de 24 horas del SENAMHI (lluvia y quebradas) con la del sitio: si el SENAMHI tiene uno más nuevo y no hay una publicación en curso o en espera, lanza `observatory.yml`, hasta 3 veces por pronóstico. No abre incidencias: el motivo queda en la corrida |
 | `tablero-dengue.yml` | 14:20 y 20:40 de Lima, y a mano | Lee la sala diaria de dengue del CDC, arma las listas de distritos y las guarda en `data-dengue`; el sitio las recoge en su corrida siguiente. Desde el 16 de enero completa el año anterior con el Observatorio del CDC, en unos 13 minutos cada vez que hay una edición más nueva, hasta que una sirva para cerrarlo. Si la sala no responde o su lectura no es creíble, falla y queda la lista anterior ([dengue](tablero/dengue.md)) |
 | `ci.yml` | En cada PR, también en borrador (un push a una rama sin PR no lo lanza), y a mano (`memoria-cosecha.yml` lo lanza en el PR que abre) | Pruebas, publicación sin red con las respuestas capturadas y recorridos de navegador |
 | `revision-ia.yml` | Al abrir, reabrir, subir commits o marcar como listo un PR de Mirloct; a mano, con el número de cualquier PR | Claude lee el diff y comenta en el PR, sin aprobarlo ni bloquearlo ([revision-ia](revision-ia.md)) |
@@ -87,7 +88,7 @@ Los demás códigos salen como avisos en la página y en la corrida; su tabla es
 Cada corrida escribe `run-report.json` con todas las incidencias:
 severidad (`info`, `warning`, `error`, `critical`), fuente, etapa
 (`fetch`, `parse`, `validate`, `derive`, `publish`), código y huella.
-El trabajo `incidents` las convierte en issues con la etiqueta
+El flujo `despues-de-publicar.yml` las convierte en issues con la etiqueta
 `incidente-datos`:
 
 - Una incidencia nueva abre un issue con el mensaje, la corrida y la
@@ -119,12 +120,57 @@ El trabajo `incidents` las convierte en issues con la etiqueta
   cierra sola con la siguiente corrida buena. Vale para todas las corridas
   de `observatory.yml`, también la que se lanza al fusionar en `main`. También si un job pasó su
   límite de tiempo (GitHub lo marca «cancelled»): el pipeline tiene 26 min
-  y el build 36. También si solo falló el job
+  y el build 50. También si solo falló el job
   `archive`: el sitio se actualizó, pero `data-archive` y su copia del
   histórico de noticias no. El despliegue no espera al archivo a propósito:
   los datos y avisos oficiales salen aunque `data-archive` falle; a cambio,
   si en la corrida siguiente el sitio tampoco responde, el histórico se
   rehace con una copia a la que le faltan las notas de esa corrida.
+
+### Qué puede frenar una publicación
+
+Los avisos nuevos salen salvo que el pipeline encuentre un error crítico en los datos o falle una de estas pruebas (marca
+`nucleo`). La pregunta para poner una aquí es una sola: si falla, ¿es mejor que la gente siga viendo los avisos de la
+edición anterior? Si no lo es, la prueba no lleva la marca: corre en el PR y otra vez después de publicar.
+
+| Prueba | Qué evita que salga |
+|---|---|
+| `test_nucleo.py::test_las_paginas_de_los_avisos_abren_y_son_de_esta_edicion` | Resumen, Noticias, Boletín o Mi zona que no abren, en las versiones A y B |
+| `test_nucleo.py::test_el_mapa_dice_el_nivel_de_cada_departamento` | Un mapa con un nivel que no es el de los avisos, en cualquiera de sus cuatro versiones |
+| `test_nucleo.py::test_el_mapa_pinta_el_nivel_con_el_color_de_la_leyenda` | Un mapa que no se ve, o con un color que no es el del nivel |
+| `test_nucleo.py::test_el_boletin_no_dice_ni_mas_ni_menos_que_los_avisos` | Un Boletín que calla un rojo o lo inventa |
+| `test_nucleo.py::test_lo_que_se_manda_cuenta_los_departamentos_en_rojo` | Un correo o un texto de WhatsApp con otra cuenta de departamentos en rojo |
+| `test_nucleo.py::test_la_portada_nombra_cada_departamento_en_rojo_y_ninguno_mas` | Una portada sin un departamento en rojo, o con uno que no lo está |
+| `test_nucleo.py::test_mi_zona_dice_el_nivel_del_distrito` | Un distrito con el nivel de otro lugar o del aviso entero, o un aviso que no dice quién lo dio ni hasta cuándo |
+| `test_geo_console.py::test_api_with_node` | Correcciones de lugares y avisos sin permiso |
+| `test_doc_uploads.py::test_upload_api_with_node` | Subir documentos sin permiso |
+| `test_doc_uploads.py::test_documents_page_is_private_and_reuses_the_console_session` | La consola de documentos abierta a cualquiera |
+| `test_tablero_consola.py::test_api_con_node` | Leer o escribir en el Tablero sin cuenta o con el rol de otro |
+| `test_tablero_consola.py::test_las_contrasenas_no_se_escriben_en_el_repositorio` | Contraseñas en el repositorio, que es público |
+| `test_boletin.py::test_subscription_api_with_node` | Ver o cambiar la suscripción de otra persona |
+| `test_uso.py::test_usage_api_with_node` | Guardar datos que identifiquen a quien visita el sitio |
+| `test_alert_map.py::test_ab_api_with_node` | Que otra página envíe datos a la comparación de versiones |
+| `test_browser.py::test_no_inline_scripts_and_strict_csp` | Un sitio que deja correr código puesto en un titular |
+| `test_boletin.py::test_email_escapes_hostile_text` | Un correo que lleva código de un titular |
+| `test_boletin.py::test_links_from_sources_are_http_only_and_dates_are_iso` | Un enlace de una fuente que ejecuta código |
+| `test_boletin.py::test_csv_cells_never_start_a_formula` | Un archivo CSV que ejecuta una fórmula al abrirlo |
+| `test_news.py::test_history_is_append_only_and_csv_is_safe` | Lo mismo en el CSV del histórico de noticias |
+| `test_boletin.py::test_the_share_page_escapes_hostile_text` | Una vista previa del Boletín que lleva código de un titular |
+| `test_archive.py::test_news_day_page_escapes_feed_text` | Una página del archivo de noticias que lleva código de un titular |
+| `test_reports.py::test_llm_error_never_publishes_the_secret_webhook_url` | Una dirección secreta en el informe de la corrida, que es público |
+| `test_datos_internos.py::test_no_hay_datos_internos_en_los_archivos_que_sigue_git` | Datos internos de una institución |
+| `test_prepare_site.py::test_rewrites_address_and_hides_repo` | Direcciones equivocadas en el sitio publicado |
+| `test_prepare_site.py::test_private_pages_are_not_indexed_cached_or_framed` | Las páginas privadas en los buscadores o dentro de otra página |
+| `test_prepare_site.py::test_code_leak_fails` | Un sitio publicado que enlaza lo que no debe |
+
+Los niveles se comparan con una cuenta aparte (`python/tests/nucleo_cuenta.py`), que sale del archivo de avisos y de la hora,
+sin usar el código del sitio. Se miran a la hora de la edición y ocho horas después: la de la noche se lee casi toda al día
+siguiente, y los niveles del SENAMHI cambian a medianoche. Si esa cuenta y el sitio no coinciden, no se publica y se abre «La actualización diaria falló».
+
+**Una prueba falla después de publicar.** El sitio ya está al día; el issue «[pruebas] El sitio se actualizó, pero hay pruebas
+que fallan» trae la lista y se cierra solo cuando pasan todas. Baje el artefacto `pruebas-tras-publicar` de la corrida y
+decida (este issue no se manda a `ALERT_EMAILS`: GitHub avisa por correo a quien sigue el repositorio): si el sitio está mal, corríjalo, o revierta el PR que lo cambió (la reversión se publica sola al fusionarse); si está
+mal la prueba, corrija la prueba. Una falla que puede engañar a alguien sobre un aviso se atiende el mismo día.
 
 ### Avisos por correo a otras direcciones
 

@@ -21,9 +21,10 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("cv2")
 pytest.importorskip("h5py")
 
+from enso import disco  # noqa: E402
 from enso.tablero.ext_envio import NoGuardado  # noqa: E402
 from enso.tablero.pro_red import FuenteError  # noqa: E402
-from enso.tormentas import ambiente, archivo, ciclo, comprueba, documento, gfs, goes, malla, vuelta  # noqa: E402
+from enso.tormentas import ambiente, archivo, ciclo, comprueba, documento, gfs, goes, malla, reconstruye, vuelta  # noqa: E402
 from tests.test_tormentas_comprobacion import AHORA, RedDeMentira, pronostico  # noqa: E402
 from tools import tormentas_equipo as te  # noqa: E402
 
@@ -58,18 +59,21 @@ class Mac:
         self.enviados.append(json.loads(cuerpo)["imagen"]["hora"])
         return "guardado"
 
+    def red(self) -> ciclo.Red:
+        return ciclo.Red(self.noaa.imagen, self.noaa.modelo, goes.Memoria(self.raiz / "datos/imagenes"))
+
     def da(self, minutos: int = 0, imagen: bool = False) -> dict:
         self.hora += timedelta(minutes=minutos)
         if imagen:
             self.noaa.ultima += timedelta(minutes=10)
-        red = ciclo.Red(self.noaa.imagen, self.noaa.modelo, goes.Memoria(self.raiz / "datos/imagenes"))
-        self.vuelta = vuelta.Vuelta(self.raiz, red, self.envia, self.estado, lambda: self.hora, self.esperas.append)
+        self.vuelta = vuelta.Vuelta(self.raiz, self.red(), self.envia, self.estado, lambda: self.hora, self.esperas.append)
         self.estado = self.vuelta.corre()
         return self.estado
 
     def pasa(self, minutos: int) -> dict:
-        """Pasa el tiempo con el satélite andando."""
-        self.noaa.ultima += timedelta(minutes=minutos // 10 * 10)
+        """Pasa el tiempo con el satélite andando: cada imagen se publica unos 20 minutos después de su hora."""
+        t = self.hora + timedelta(minutes=minutos - 21)
+        self.noaa.ultima = t.replace(minute=t.minute // 10 * 10)
         return self.da(minutos)
 
     def bajadas(self) -> list[str]:
@@ -80,7 +84,10 @@ class Mac:
 
 
 @pytest.fixture
-def mac(tmp_path) -> Mac:
+def mac(tmp_path, monkeypatch) -> Mac:
+    """Sin reconstruir las horas en que estuvo apagada ni límite de imágenes viejas: eso está en ``test_tormentas_apagada.py``."""
+    monkeypatch.setattr(reconstruye, "avanza", lambda *_: None)
+    monkeypatch.setattr(reconstruye, "TOPE", 10_000)
     return Mac(tmp_path)
 
 
@@ -172,16 +179,21 @@ def test_un_documento_que_no_cumple_el_contrato_no_se_envia(mac, monkeypatch):
     assert not (mac.raiz / "por-enviar.json").exists()
 
 
+def _faltas(mac: Mac, estado: dict) -> list[str]:
+    te.equipo.guarda_estado(mac.raiz, estado)
+    return [x for x in te.informe(mac.raiz, mac.hora)[0] if x.startswith("aviso: falta")]
+
+
 def test_cuenta_el_dia_cerrado_una_vez_y_si_no_puede_espera_tres_horas(mac, monkeypatch):
     archivo.guardar(mac.raiz / "datos", pronostico(datetime(2026, 12, 23, 5, tzinfo=UTC)))
     veces, sirve = [], comprueba.comprobar_dia
     monkeypatch.setattr(comprueba, "comprobar_dia", lambda *a: veces.append(a[1]) or (_ for _ in ()).throw(FuenteError("faltan imágenes")))
-    assert "no se pudo comprobar el 2026-12-23: faltan imágenes" in mac.da()["avisos"] and len(veces) == 1
-    e = mac.pasa(179)
-    assert len(veces) == 1 and "comprobar" not in " ".join(e["avisos"]) and e["sinContar"] == "no se pudo comprobar el 2026-12-23: faltan imágenes"
+    for minutos in (0, 179):  # el motivo se sigue viendo en las vueltas de en medio
+        e = mac.pasa(minutos)
+        assert len(veces) == 1 and _faltas(mac, e) == ["aviso: falta contar 2026-12-23, van 1 intentos: faltan imágenes"]
     monkeypatch.setattr(comprueba, "comprobar_dia", sirve)
     e = mac.pasa(1)
-    assert e["contado"] == {"dia": "2026-12-23", "emitidos": 1, "esperados": 96, "sinSaber": 0} and "sinContar" not in e
+    assert e["contado"] == {"dia": "2026-12-23", "emitidos": 1, "recibidos": 0, "esperados": 96, "sinSaber": 0} and _faltas(mac, e) == []
     monkeypatch.setattr(comprueba, "comprobar_dia", lambda *a: pytest.fail("ya no hay días que contar"))
     assert mac.pasa(200)["fallas"] == [] and mac.estado["contado"] == e["contado"]
 
@@ -195,10 +207,8 @@ def test_los_dias_atrasados_se_cuentan_uno_por_vuelta_sin_esperar_tres_horas(mac
 def test_si_contar_falla_por_algo_que_nadie_previo_el_motivo_se_sigue_viendo(mac, monkeypatch):
     archivo.guardar(mac.raiz / "datos", pronostico(datetime(2026, 12, 23, 5, tzinfo=UTC)))
     monkeypatch.setattr(comprueba, "comprobar_dia", lambda *a: {}["no está"])
-    assert mac.da()["fallas"] == ["no se pudo contar los aciertos: KeyError: 'no está'"]
-    e = mac.pasa(15)
-    te.equipo.guarda_estado(mac.raiz, e)
-    assert e["fallas"] == [] and "KeyError: 'no está'" in "\n".join(te.informe(mac.raiz, mac.hora)[0])
+    for minutos in (0, 15):
+        assert _faltas(mac, mac.pasa(minutos)) == ["aviso: falta contar 2026-12-23, van 1 intentos: KeyError: 'no está'"]
 
 
 @pytest.mark.parametrize("dias", [1, 8, 60])
@@ -213,7 +223,7 @@ def test_un_reloj_adelantado_no_borra_nada_ni_anota_dias_que_no_pasaron(mac, dia
     mac.da()
     assert quedan() == ([22, 23, 24], ["22"])
     assert len(mac.da(minutos=dias * 1440)["fallas"]) == 1 and quedan() == ([22, 23, 24], ["22"])
-    mac.estado["intentoDeContar"] = f"{mac.hora:%Y-%m-%dT%H:%M:%SZ}"
+    mac.estado["intentos"] = {"contar 2026-12-23": {"van": 1, "ultimo": f"{mac.hora:%Y-%m-%dT%H:%M:%SZ}", "motivo": "x"}}
     assert mac.da(minutos=-dias * 1440)["fallas"] == [] and quedan() == ([22, 23, 24], ["22", "23"])
 
 
@@ -277,27 +287,13 @@ def test_al_repetir_se_usa_la_hora_de_ese_intento_y_no_se_repiten_los_avisos(mac
 
 
 def test_un_archivo_a_medio_escribir_no_reemplaza_al_bueno(tmp_path, monkeypatch):
-    donde = tmp_path / "comprobacion.jsonl"
-    archivo.escribe(donde, b"lo de antes")
-    orden = []
-    monkeypatch.setattr(archivo.os, "fsync", lambda _: orden.append("al disco"))
-    monkeypatch.setattr(archivo.os, "replace", lambda a, _: orden.append(Path(a).read_bytes()))
-    archivo.escribe(donde, b"lo nuevo")
+    """El contenido llega al disco antes que el cambio de nombre."""
+    donde, orden = tmp_path / "comprobacion.jsonl", []
+    disco.escribe(donde, b"lo de antes")
+    monkeypatch.setattr(disco, "al_disco", lambda f: orden.append("al disco") or f.flush())
+    monkeypatch.setattr(disco.os, "replace", lambda a, _: orden.append(Path(a).read_bytes()))
+    disco.escribe(donde, b"lo nuevo")
     assert donde.read_bytes() == b"lo de antes" and orden == ["al disco", b"lo nuevo"]
-
-
-def test_borra_los_pronosticos_de_mas_de_21_dias_y_nunca_la_cuenta(mac):
-    datos = mac.raiz / "datos"
-    for dias in (21, 22):
-        archivo.guardar(datos, pronostico(AHORA - timedelta(days=dias)))
-    (datos / comprueba.NOMBRE).write_text("")
-    memoria = goes.Memoria(datos / "imagenes")
-    for horas in (9 * 24, 9 * 24 + 1):  # un día se puede contar hasta una semana después
-        memoria.guarda(RedDeMentira.clave(AHORA.replace(minute=0) - timedelta(hours=horas - 1)), goes.Imagen(AHORA, np.zeros((malla.FILAS, malla.COLUMNAS), np.float32)))
-    mac.da()
-    assert archivo.dias(datos) == [(AHORA - timedelta(days=21)).date(), AHORA.date()] and (datos / comprueba.NOMBRE).exists()
-    assert not (datos / f"pronosticos/{AHORA - timedelta(days=22):%Y/%m/%d}").exists()
-    assert sum("_s202612" in p.name and p.stem < "RRQPEF_v3r0_g19_s2026122400" for p in (datos / "imagenes").glob("*.npz")) == 1
 
 
 # --- Con quién habla y cómo se presenta -------------------------------------------------------------------------------
@@ -497,10 +493,25 @@ def test_si_falta_una_parte_la_que_estaba_corriendo_sigue(tmp_path, monkeypatch)
 def test_no_se_instala_a_mitad_de_una_vuelta_ni_corren_dos_a_la_vez(tmp_path, monkeypatch):
     monkeypatch.setattr(te, "pone_bibliotecas", lambda lugar: Path(sys.executable))
     monkeypatch.setattr(te, "_cliente", lambda: pytest.fail("empezó una segunda vuelta"))
+    monkeypatch.setattr(te.equipo, "ESPERA_TURNO_S", 0)
     with te.equipo.turno(tmp_path) as mio:
         assert mio and te.una_vuelta(tmp_path) == 0
         with pytest.raises(RuntimeError, match="hay una vuelta en marcha"):
             te.instala(tmp_path)
+
+
+def test_una_orden_espera_a_que_termine_la_vuelta_en_marcha(tmp_path, monkeypatch, capsys):
+    """Recién instalado siempre hay una: elegir el disco o dejarla de respaldo justo después no puede fallar."""
+    en_marcha, esperas = te.equipo.turno(tmp_path), []
+    assert en_marcha.__enter__()
+
+    def pasa(segundos):
+        esperas.append(segundos)
+        if len(esperas) == 3:
+            en_marcha.__exit__(None, None, None)
+    monkeypatch.setattr(te.equipo.time, "sleep", pasa)
+    te.elige_respaldo(tmp_path, True)
+    assert te.equipo.lee_estado(tmp_path)["respaldo"] and esperas == [5, 5, 5] and capsys.readouterr().err.count("Se espera") == 1
 
 
 @pytest.fixture
@@ -518,7 +529,7 @@ def test_instalar_programa_su_propia_copia_cada_15_minutos(instalada, llavero):
     raiz, dice, ordenes = instalada
     tarea = te.equipo.ruta_plist(te.ETIQUETA).read_bytes()
     x = plistlib.loads(tarea)
-    assert (x["StartCalendarInterval"], x["RunAtLoad"], x["Label"]) == ([{"Minute": m} for m in (0, 15, 30, 45)], True, te.ETIQUETA) and te.ETIQUETA != te.equipo.ETIQUETA
+    assert (x["StartCalendarInterval"], x["RunAtLoad"], x["Label"]) == ([{"Minute": m} for m in (0, 15, 30, 45)], True, te.ETIQUETA)
     assert x["ProgramArguments"] == [str(raiz / "venv/bin/python"), str(raiz / "programa/python/tools/tormentas_equipo.py")]
     assert x["EnvironmentVariables"] == {"PYTHONUTF8": "1", "ENSO_TORMENTAS": str(raiz)} and ordenes == ["bootout", "bootstrap"]
     (clave,) = llavero.claves.values()
@@ -557,11 +568,3 @@ def test_el_estado_dice_si_anda_bien_con_la_hora_del_peru(tmp_path):
     te.equipo.guarda_estado(tmp_path, {**e, "fallas": ["no se pudo enviar: HTTP 401"]})
     lineas, bien = te.informe(tmp_path, ahora)
     assert not bien and "falló: no se pudo enviar: HTTP 401" in lineas
-
-
-def test_el_registro_guarda_90_dias(tmp_path):
-    ahora = datetime(2026, 12, 25, 6, 0, tzinfo=UTC)
-    for dias in (90, 91):
-        te.equipo.anota(tmp_path, ahora - timedelta(days=dias))
-    te._poda_registro(tmp_path, ahora)
-    assert [f.stem for f in (tmp_path / "registro").iterdir()] == ["2026-09-26"]

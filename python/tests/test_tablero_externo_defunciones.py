@@ -244,7 +244,7 @@ def _con_indice(**cambia) -> dict:
     (cuenta(esquema="enso-defunciones/2"), "cambió de forma"),
     ({**cuenta(), DOS[0]: "<html>Mantenimiento</html>"}, "índice .* no se puede leer"),
     ({**cuenta(), DOS[0]: json.dumps({**INDICE, "entries": INDICE["entries"][:1]})}, "falta actualizar su programa"),
-    (_con_indice(file=None, error="HTTP 403"), "no pudo traer el archivo del Minsa"),
+    (_con_indice(file=None, error="HTTP 403"), "no pudo traer o contar el archivo del Minsa"),
     (_con_indice(sha256="0" * 64), "no son de la misma noche"),
     (cuenta(cambia=lambda series: series["LIMA"].update({"2026-13": 1})), "no sabe leer"),
     (cuenta(cambia=lambda series: series["LIMA"].update({"\ud800": 1})), "no sabe leer"),

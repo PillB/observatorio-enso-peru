@@ -26,7 +26,7 @@ const MODELOS = { marca: '<!-- enso-fp:tormentas-sin-modelo -->', titulo: '[dato
   volvio: 'El último cálculo ya usó todos los modelos del tiempo.' };
 
 const CUENTA = { marca: '<!-- enso-fp:tormentas-sin-contar -->', titulo: '[datos] No se comprueban los pronósticos de tormentas',
-  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Los pronósticos guardados se borran a los 21 días: lo que no se cuente antes se pierde.',
+  revisar: 'En la computadora que las calcula, `tormentas_equipo.py --estado` dice qué pasa (docs/tormentas.md, «Si se detiene»). Los pronósticos sin contar no se borran: se cuentan cuando se arregle.',
   volvio: 'Se volvió a contar un día reciente.' };
 
 const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las tormentas aciertan menos que lo habitual',

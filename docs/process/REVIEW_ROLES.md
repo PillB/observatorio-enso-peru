@@ -35,8 +35,10 @@ dashboard and the automatic review of pull requests had reached `main`.
    expert team's traffic light (`docs/metodologia.md`, `docs/memoria-desastres.md`, `docs/georreferenciacion.md`).
 6. **Platforms and gatekeepers.** No store. Gmail's sender rules and the Windows and macOS warnings for the collector
    kit are the nearest thing; `QRE` checks them at G8.
-7. **How code reaches users.** A merge to `main` publishes the site, about an hour later, unless it touches only
-   Markdown or `docs/` (`.github/workflows/observatory.yml`). Scheduled runs, `enso-refresh` calls (the Peru collector,
+7. **How code reaches users.** A merge to `main` publishes the site, about 40 minutes later, unless it touches only
+   Markdown or `docs/` (`.github/workflows/observatory.yml`). Before the upload only the core tests run (marker `nucleo`,
+   listed in `docs/operaciones.md`); the whole suite runs on the published site afterwards and opens an issue, so a merge
+   with a screen fault that `ci.yml` missed does reach people (T260). Scheduled runs, `enso-refresh` calls (the Peru collector,
    the documents console, n8n), the watchdog and runs by hand also publish whatever is on `main`. A merge that touches a
    path listed in `.github/workflows/recolector-kit.yml` (among them `python/enso/`, `registry/`, `collector/`,
    `python/requirements.txt` and `docs/servidor-peru.md`) also overwrites the downloadable collector kit. GitHub does
@@ -293,7 +295,7 @@ asked only when the decider wants it. Any other cell is empty for that change.
 | G6 | Code or tests change, or section 5 gains a path | The code: nobody could make it give a wrong result or crash by changing the input, the order of events, or what an earlier run left behind. The tests: `AGENT.md` section 3. A new file is in the row of section 5 that fits it |
 | G7 | Every merge | Every open gate has closed, and the owner says yes. A missing A is listed as "not reviewed by <role>"; a missing D or V keeps its gate open. No specialist veto is repeated here |
 | G8 | A change to the collector kit's own code, importing n8n flows, production settings or the database, turning on or changing a mailing, a message outside the project | QRE's clauses hold, the way back is written, and the owner says yes. For a mailing or the kit, also Gmail's sender rules and the system warnings people will see |
-| G9 | A merge that publishes; a data-incident issue, a failed publishing run or a wrong value on the live site, with or without a PR; and once a week | The publishing run is green and the changed value is right on the live site. For the rest, QRE rules the same day: label it on the site, fix it, or open G10 |
+| G9 | A merge that publishes; a data-incident issue, a failed publishing run or a wrong value on the live site, with or without a PR; and once a week | The publishing run and the `despues-de-publicar.yml` run after it are green, and the changed value is right on the live site. For the rest, QRE rules the same day: label it on the site, fix it, or open G10 |
 | G10 | A hazard alert or official status is wrong, hidden or misdated on the site or in an email; personal data got out; or the site has not published for 30 hours | The live site shows the corrected state, everyone who was mailed the wrong one has been told it was wrong, a test fails on the old code, and the entry is in `AGENT.md` section 6 |
 
 Notes:
@@ -354,10 +356,11 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
 | `public/*.html`, `public/*.svg`, `public/*.png`, `public/*.xml`, `public/*.txt`, `public/*.webmanifest`, `public/.nojekyll`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
 | `public/assets/js/alertmap.js`, `public/assets/js/avisos-hoy.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
+| `python/tests/test_nucleo.py`, `python/tests/nucleo_cuenta.py`, `python/tests/test_despues_de_publicar.py`, `.github/workflows/despues-de-publicar.yml`, `python/tools/aviso_pruebas.py` | DOM, ADV, ARC, SEC |
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
 | `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
-| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_senamhi.py`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
+| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_*.py`, `python/tools/equipo.py`, `python/enso/disco.py`, `nube/tormentas/*`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
@@ -396,7 +399,7 @@ The trade-off of item 3 is that a useful feature waits while its numbers are in 
 
 | Likely tension | Default ruling | Who rules |
 |---|---|---|
-| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
+| A single source reports a red alert and nothing confirms it: publish now or wait? | Publish at once, name the source and say it is the only one, except as T18 says. Waiting could hide a true warning (2 over 4) | DOM at G1b; ADV may veto how a source is trusted |
 | Exact official wording against plain language | Keep the institution's level word and colour; add a plain sentence beside it | UXA at G4; DOM may veto a changed level word |
 | A simple tile against the uncertainty of its number | The number and its range or sample size stay in the same view, or one tap away | DSV at G5 |
 | More detail in logs to diagnose a failure against personal data in them | Log a code or a hash; no address, IP, name or computer name | PRL at G3a |
@@ -679,7 +682,7 @@ Alternatives: the architect decides everything and specialists advise; or every 
 
 Alternatives: correctness first with no exception; or false alarms and missed alerts weighed the same.
 
-1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one.
+1. Showing every unconfirmed alert may tire people until they ignore the site. Trade-off T7: friction ranks fourth; the text says the source is the only one, except as T18 says.
 2. A hoax may pass as "better safe than sorry". Fixed: ADV holds V at G1b, where a source's trust is decided.
 3. The order may contradict the introduction of `AGENT.md`, "correctness of the data comes before everything else". Does not apply: an alert shown as "Nivel no leído" is correct; "green" would be both false and reassuring.
 4. Privacy ranks fifth, so it may look optional. Fixed: the legal minimum is in item 1; only what goes beyond it is fifth.

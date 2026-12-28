@@ -117,6 +117,31 @@ vez por versión.
 ahí muestra los del examen y dice los otros al lado. La regla se escribió antes de correr el examen. Con el modelo de hoy pasó en
 las dos zonas.
 
+### Radar: cómo se va a decidir
+
+Escrito el 25 de diciembre de 2026, antes de leer la lluvia de una sola imagen del mes que se estudia. `tools/radar_estudio.py` hace la cuenta y
+`python/tests/test_radar_estudio.py` la prueba con radares inventados: uno que sabe algo, uno que no sabe nada y uno corrido de lugar.
+
+**La pregunta.** ¿Las imágenes de radar del SENAMHI que hay hasta la hora de la imagen del satélite mejoran el pronóstico que ya se publica?
+
+- **Con qué.** Los 30 días que el SENAMHI conserva, desde el 25 de noviembre. Decide Piura; Ica y Lima se informan y no deciden, porque
+  en Ica casi no llovió y Lima publica la fuerza del eco y no la lluvia.
+- **Contra qué.** El pronóstico de hoy, ajustado solo con lo anterior a noviembre de 2026, porque el publicado vio estos días. A
+  los dos se les corrige igual, con los otros días: sin eso, el radar ganaría puntos por arreglar lo que cualquier corrección arregla.
+- **Qué se le suma.** Siete números por lugar y ventana, con las mismas cuentas que se hacen con el satélite: cuánto llueve donde viene el
+  aire y en el lugar mismo, en qué parte llueve fuerte, y si crece o se apaga.
+- **Qué «ocurrió».** Dos respuestas: lluvia de 5 mm/h o más a menos de 10 km según el radar, y según el satélite. La primera favorece al
+  radar, la segunda al satélite. Si entre dos imágenes de radar pasó más de 65 minutos, no se sabe y no se cuenta.
+- **La vara.** En cada ventana, suma si mejora 2 puntos o más según el radar (con todo su intervalo del 90 % encima de cero) y no empeora más de medio punto
+  según el satélite. Es la misma vara de 2 puntos con que se decidió no mezclar árboles y logística (vuelta 8).
+- **Cuándo no se dice nada.** Con menos de 8 días de lluvia, «no concluye», sin números: uno que sale bueno por suerte se queda en la
+  memoria. Si el mapa del radar aparece corrido más de 2 celdas frente al del satélite, tampoco se juzga.
+- **Los cerros.** Un punto que marca lluvia en más del 40 % de las horas del mes es un cerro y se quita. Una celda donde el radar casi nunca marcó nada
+  no se ve desde ahí y no se cuenta.
+
+Lo que una respuesta favorable no diría: que sirva en otros meses. Son 30 días de una sola temporada; si suma, entra a prueba en paralelo un mes
+antes de cambiar lo que se publica.
+
 El intervalo sale de sortear bloques de 5 días y no celdas: dos celdas de la misma tormenta no son dos pruebas. «Empieza»
 quiere decir 3 horas sin lluvia fuerte antes: acertar que sigue lloviendo es lo fácil. Una marca es una racha de horas
 marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovió fuerte ahí.
@@ -140,25 +165,123 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 ## Qué se guarda y cómo se corrige
 
 - En la carpeta del programa, dentro de `datos/`: `pronosticos/`, cada uno guardado **antes** de enviarlo y sin reemplazarse
-  después, 21 días; y `comprobacion.jsonl`, una línea por día con cuántas veces ocurrió lo que se dijo, para siempre. No hay otra
-  copia (T37).
+  después, con su huella SHA-256 al lado (`SHA256SUMS`): si el archivo cambia, no se cuenta. Al lado queda también cuáles recibió el
+  tablero (`ENVIADOS`). Y `comprobacion.jsonl`, una línea por día con cuántas veces ocurrió lo que se dijo, para siempre y con su huella.
+  Una línea que no se entiende se aparta en `comprobacion.danadas`: ni se usa ni se pierde, y su día no pasa por un día sin
+  pronósticos.
+- **Calcular no es haber avisado.** Se cuentan los aciertos de todo lo que se calculó a su hora, lo haya recibido el tablero o no, y la página dice
+  cuántos llegaron de los 96 del día, desde el primer día en que llegó alguno.
+- A los 21 días, si el día ya se contó, queda un pronóstico por hora en `dias/AAAA-MM-DD.zip` (0,4 MB) con las huellas de todos. Las
+  imágenes del satélite se borran apenas su día está contado: la NOAA las guarda. Todo junto son unos 40 MB y crece 0,4 MB al
+  día, con un tope de 500 MB: si se pasa, se borran primero las imágenes más viejas, después los `.zip` más viejos y nunca la cuenta.
+- Con `--disco /Volumes/NOMBRE`, cada vez que ese disco está conectado los `.zip` se mudan a él (se borran de la Mac cuando se
+  leyeron de allá y son iguales), y la cuenta queda igual en los dos lados, con los días que tenga cualquiera: una copia dañada o una
+  instalación nueva no pisan a la buena, se completan con ella. Sin disco externo no hay otra copia (T37).
 - Cada día ya cerrado (7 horas después de la medianoche UTC) se cuenta contra las imágenes de lo que pasó. Un lugar que el
   satélite no vio no cuenta ni como seco ni como mojado, y un día sin pronósticos se anota como día sin pronósticos. Un día al
-  que le faltan imágenes espera 5 días sin detener a los que siguen; después se cuenta con las que haya.
+  que le faltan imágenes se intenta 40 veces, una cada 3 horas de computadora prendida, sin detener a los que siguen; después se
+  cuenta con las que haya. Si la NOAA tiene la imagen en su lista y no la entrega, es lo mismo; la que no llegó no gasta del tope de 160.
 - Con 20 días de lluvia o más, una corrección de dos números por ventana ajusta la probabilidad. Se usa solo si, en bloques de
   días que no vio, mejora con 9 de cada 10 de confianza y no empeora ni la costa ni ninguna región.
 - El ajuste completo se rehace a mano (`tools/tormentas_ajuste.py`): un modelo que se cambia solo no se puede revisar.
 
 ## El reloj
 
-`tools/tormentas_equipo.py` corre en una Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
-el documento contra el contrato, lo envía, cuenta un día terminado si toca y borra lo viejo. Son unos 7 segundos y, con las
-imágenes y los modelos ya guardados, 2 MB por imagen nueva: unos 300 MB al día. **Con la computadora apagada o dormida no hay cálculo**, y
-la página lo dice. Al despertar corre enseguida la vuelta que se perdió. Después de varios días apagada, contar los aciertos baja
-hasta 370 MB por cada día pendiente, uno por vuelta. Por qué así, en D5 y T34.
+Corre en dos lugares: en Google Cloud, que no se duerme, y en una Mac que queda de respaldo. En los dos es el mismo programa.
 
-Lo viejo se borra y los días se cuentan solo si hay una imagen de la NOAA de hace menos de 2 horas: es la prueba de que el reloj de
-la computadora anda bien. Con el reloj adelantado se borraría todo lo guardado.
+`tools/tormentas_equipo.py` corre en la Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
+el documento contra el contrato, lo envía, cuenta un día terminado si toca, rehace las horas que faltaron y ordena lo guardado. Son
+unos 7 segundos y 2 MB por imagen nueva, más 14 MB por cada corrida de los modelos: unos 330 MB al día. **Con la computadora apagada o
+dormida no hay cálculo**, y la página lo dice. Por qué así, en D5 y T34.
+
+**El reloj de la computadora.** Se compara con el que trae cada respuesta de la NOAA: con más de 10 minutos de diferencia no se calcula y
+`--estado` lo dice. Atrasado tres días, saldría sin ninguna falla el pronóstico de hace tres días. Además, lo viejo se borra y los días se
+cuentan solo si hay una imagen de hace menos de 2 horas: con el reloj adelantado se borraría todo lo guardado.
+
+### En Google Cloud, y la Mac de respaldo
+
+Entre el 25 y el 28 de diciembre la Mac hizo 168 vueltas de unas 315: se duerme al cerrar la tapa, y estuvo hasta 5 horas sin un pronóstico
+nuevo. Para avisar con 3 horas eso no sirve. Desde entonces el mismo programa puede correr en Google Cloud Run, a los minutos 3, 18, 33 y 48 de cada hora, y
+la Mac queda de respaldo. Por qué ahí, en D10 y T45.
+
+**Cómo anda.** Google enciende una máquina nueva, corre `tools/tormentas_nube.py` en un contenedor (`nube/tormentas/Dockerfile`) y la apaga: unos 10
+segundos. Lo que una vuelta deja para la siguiente es la misma carpeta de siempre, en un solo archivo de un depósito privado: se baja al empezar y
+se sube al terminar.
+
+| Qué pasa | Qué hace |
+|---|---|
+| No se puede leer lo guardado | El pronóstico sale igual, sin la cuenta de los aciertos, y esa vuelta no guarda nada: nunca se escribe encima de lo que no se pudo leer |
+| La cortan a la mitad | Lo guardado sigue siendo lo de la vuelta anterior, entero. La siguiente parte de ahí |
+| Un paso se traba | A los 8 minutos lo suelta, lo anota como un intento y guarda. Ese día se vuelve a contar 3 horas después |
+| Se queda sin memoria | Google la mata y no se guarda nada, aunque el pronóstico ya salió. `--estado` lo dice. Si pasara en todas, a los 3 días se abre la incidencia de la cuenta atrasada |
+| Dos vueltas a la vez | No debería: cada una dura 10 minutos como mucho y son cada 15. Si pasa, la segunda en terminar no guarda y lo dice |
+| Un error del programa arruina lo guardado | Hay una copia de cada uno de los últimos siete días (`copia-lunes.tar`…), hecha antes de la primera vuelta del día. Se vuelve a una con `gcloud storage cp gs://…-memoria/copia-lunes.tar gs://…-memoria/tormentas.tar` |
+| Alguien borra lo guardado | Sigue sola con la copia más nueva, y lo dice |
+| Google se detiene | La Mac, si está despierta, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
+
+**Instalarla.** En [Cloud Shell](https://shell.cloud.google.com), la terminal que Google da en el navegador, con una cuenta que tenga la facturación
+activada y, si estaba en el periodo de prueba, pasada a cuenta completa: si no, a los 90 días Google detiene todo.
+
+```bash
+cd && rm -rf observatorio-enso-peru && git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && bash observatorio-enso-peru/nube/tormentas/instala.sh
+```
+
+Pide la clave del tablero, la misma de Cloudflare. Crea un proyecto aparte y se puede repetir: si algo falla a la mitad, sigue desde ahí, y también
+así se actualiza. En una cuenta nueva Google tarda en reconocer lo recién activado; el instalador espera y lo dice. `--estado` dice cómo fueron las
+últimas vueltas, `--clave` cambia la clave y `--quitar` borra el proyecto.
+
+**Dejar la Mac de respaldo.** Primero se instala ahí esta misma versión, que las anteriores no saben serlo; hasta entonces las dos envían y la
+cuenta de los aciertos de la página cambia de una a otra. Desde la copia de este repositorio en la Mac:
+
+```bash
+git pull
+python3.12 python/tools/tormentas_equipo.py --instalar
+cd ~/"Library/Application Support/ObservatorioENSO/tormentas" && venv/bin/python programa/python/tools/tormentas_equipo.py --respaldo si
+```
+
+**Lo que gasta**, contra lo que Google da gratis cada mes (páginas de precios leídas el 28 de diciembre de 2026):
+
+| | Usa | Gratis |
+|---|---|---|
+| Procesador, con el mínimo de un minuto por vuelta (hasta 80 segundos de promedio es gratis; cada línea del registro dice los suyos) | 178 560 segundos | 240 000 |
+| Memoria, 2 GiB | 357 120 GiB por segundo | 450 000 |
+| Escrituras en el depósito | 3 007 | 5 000 |
+| Salida a internet: el documento que se envía, 0,22 MB | 0,65 GB | 1 GB |
+| Programa guardado, dos versiones | 0,4 GB | 0,5 GB |
+| Reloj y clave | 1 y 1 | 3 y 6 |
+
+Si algo se cobrara, Google avisa por correo desde el primer centavo, aunque lo pague el crédito de bienvenida; puede tardar unas horas. Y hay un
+tope: a los 10 dólares del mes (36 soles) detiene Cloud Run en ese proyecto hasta el mes siguiente. Cuenta a precio de lista, sin descontar lo
+gratis, así que un mes normal son 4 de esos 10 y se paga cero. Google tarda en enterarse de lo gastado, y lo que pase de ahí mientras tanto se paga. Sus páginas nombran Cloud Run sin
+decir si el tope alcanza a los trabajos programados, como este. `nube/tormentas/prueba.sh` corre el contenedor entero en cualquier computadora con docker, con la
+NOAA de verdad y un depósito y un tablero de mentira.
+
+### Si se apaga, se duerme o se corta
+
+La computadora es de una persona y se puede cortar en cualquier momento. Todo se escribe entero o nada, el estado se guarda después de
+cada paso y cada vuelta parte de lo que encuentra.
+
+| Qué pasa | Qué hace el programa |
+|---|---|
+| Se duerme y despierta | macOS corre enseguida la vuelta que se perdió. Dormida, a veces despierta sola menos de un minuto: ahí no alcanza a terminar, y sigue en la siguiente con las imágenes que ya bajó |
+| Se duerme a la mitad de un cálculo | Si pasaron más de 15 minutos lo descarta y lo hace otra vez con la imagen de ahora; si la vuelta entera pasó de 15, da otra enseguida |
+| Se reinicia o se corta la luz | Vuelve a correr cuando la persona inicia sesión. Con FileVault, antes de eso macOS no corre nada |
+| No hay internet | Prueba tres veces y queda para la vuelta siguiente. Un pronóstico sin enviar sale mientras no venza |
+| La conexión es lenta | Al pasado (contar y rehacer) le dedica 4 minutos por vuelta y lo ya bajado queda para la siguiente. El pronóstico de ahora no espera |
+| El disco está lleno | Lo dice, y sigue con lo que no necesita escribir. Al hacer lugar se arregla solo |
+| Un archivo se daña | Se aparta y se dice. El pronóstico no depende de ninguno de los guardados |
+| Se traba | A los 40 minutos el programa se mata solo, con el motivo en `launchd.log`, y la vuelta siguiente empieza |
+| Vuelve después de horas o semanas | Primero el pronóstico de ahora. Después cuenta los días con pronósticos que faltaban, por mucho que haya pasado, y anota los días callados |
+
+**Las horas apagada** se rehacen con las imágenes y los modelos de entonces, que siguen en los archivos públicos
+(`enso/tormentas/reconstruye.py`): un cálculo por hora, solo con las imágenes y las corridas que ya estaban publicadas a esa hora, de hasta una semana atrás. A nadie le avisaron de nada, así
+que van en su propia cuenta (`datos/reconstruidos/comprobacion.jsonl`) y no entran en los aciertos de la página ni en la corrección.
+Dicen cuánto cuesta no estar prendida, y cómo acierta el cálculo de noche. Se hace de a poco: entre esto y contar los aciertos son hasta
+4 minutos por vuelta y 160 imágenes viejas (300 MB) por día, más unos 56 MB de modelos del tiempo por cada día que se rehace.
+
+Cada caso está en `python/tests/test_tormentas_apagada.py`: una vuelta que hace de todo se mata en cada uno de sus pasos, y las dos
+siguientes tienen que dejar todo como si nada. Lo dañado, lo lento y lo que no cuadra, en `test_tormentas_revision.py`. `tools/tormentas_aguante.py` hace lo mismo con el programa instalado, la NOAA de verdad y
+una carpeta de paso: corre en la Mac de GitHub con cada cambio, y se puede correr en la propia.
 
 **Instalarla.** Con Python 3.12, 3.13 o 3.14, desde una copia de este repositorio:
 
@@ -180,8 +303,8 @@ llavero y repetir los dos pasos.
 la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla apagada*. Con batería se duerme.
 
 **Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
-horas se abre la incidencia «No se calculan las tormentas»; antes no, porque de noche es normal que duerma. En la computadora,
-`--estado` dice qué falla. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
+horas se abre la incidencia «No se calculan las tormentas»; antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
+baja). `--estado` dice qué falla: el de `tormentas_equipo.py` en la Mac y el de `instala.sh` en Cloud Shell. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
 
 **Otras incidencias que se abren y se cierran solas:** falta un modelo del tiempo; la cuenta de aciertos se atrasa más de 3
 días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con todo el intervalo del 90 % bajo cero.
@@ -196,9 +319,16 @@ días; y los pronósticos aciertan menos que decir lo habitual a esa hora, con t
 | `solo N % de la malla tiene dato bueno` | Imagen incompleta | Nada, salvo que se repita más de una hora |
 | `modelos del tiempo que llegaron: gfs` (o `ec`, o `ninguno`) | Falta un modelo; se usa el ajuste hecho para ese caso | Nada; si dura un día, revisar el aviso de más arriba, que dice qué falló |
 | `modelo: la ficha dice … y el código usa …` | Se cambió un rasgo sin volver a ajustar | Volver a ajustar |
-| `no se pudo comprobar el …` | Faltaron imágenes de ese día | Se reintenta cada 3 horas; al sexto día se cuenta con las que haya. El motivo se sigue viendo hasta que se pueda |
-| `comprobacion.jsonl: N líneas dañadas` | Un corte dañó el archivo de los aciertos | Nada: los días de la última semana se cuentan otra vez. Los anteriores se pierden, salvo que haya copia |
+| `falta contar AAAA-MM-DD, van N intentos: …` | Faltaron imágenes de ese día, o algo falló al contarlo | Se reintenta cada 3 horas, sin detener a los demás; después de 40 intentos se cuenta con las que haya. El motivo se sigue viendo hasta que se pueda |
+| `falta reconstruir AAAA-MM-DD, van N intentos: …` | No salieron todas las horas en que estuvo apagada | Nada: al tercer intento queda con las que salieron |
+| `el reloj de esta computadora está atrasado N minutos` (o `adelantado`) | La hora del sistema no es la de la NOAA | Ajustes del Sistema, General, Fecha y hora, automática. No se publica nada hasta entonces |
+| `los datos pasan de 500 MB y no es por lo que guarda este programa` | Hay algo ajeno en la carpeta de datos | Mirar qué es y sacarlo: el programa no lo borra |
+| `ya se bajaron las 160 imágenes viejas de hoy` | Estuvo apagada y hay días por contar | Nada: sigue al día siguiente |
+| `no es el que se guardó al calcular: su huella cambió` | Un pronóstico guardado se dañó o alguien lo cambió | Nada: ese no se cuenta |
+| `comprobacion.jsonl: N líneas dañadas, apartadas en comprobacion.danadas` | Un corte dañó el archivo de los aciertos | Nada: los días de las últimas tres semanas se cuentan otra vez. Los anteriores vuelven al conectar el disco externo; sin él, se pierden |
 | `ECMWF, …: campo, corrida, grilla o unidad distinta` | El ECMWF cambió el archivo | Revisar `enso/tormentas/ecmwf.py`; mientras, se calcula sin él |
+| `el disco no entregó la cuenta de los aciertos` | El archivo está y no se puede leer | Si se repite, revisar el disco con la Utilidad de Discos. El pronóstico sale igual, sin corregir y sin decir cuánto acierta |
+| `4 minutos no alcanzaron para bajar nada` | La NOAA está lenta o la conexión falla, y hay días por contar | Nada: ese día espera 3 horas y siguen los demás |
 | `el documento no cumple el contrato` | El programa y el contrato no son de la misma versión, o hay un error en el cálculo | Instalar la versión de `main`; no se envió nada |
 
 ## Privacidad
@@ -217,9 +347,9 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
   7 minutos después de medir: en Piura e Ica, la lluvia estimada en mm/h (dice «producto experimental»); en Lima, solo la fuerza
   del eco. También publica cada hora un informe en PDF con lo que espera en las dos horas siguientes. Sus términos permiten
   usarlos citándolo, sin venderlos y sin presentar una versión cambiada como oficial. Su servidor corta los pedidos de GitHub y
-  la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12. `tools/radar_senamhi.py` las junta desde una
-  computadora en el Perú ([servidor-peru.md](servidor-peru.md)). Falta leer la lluvia de esas imágenes y medir si mejora las
-  primeras horas; hasta entonces se enlazan. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
+  la lista solo trae las últimas 36 imágenes (3 horas), aunque la página ofrezca 12; las anteriores siguen en su servidor un mes o más y
+  se abren por su nombre. `tools/radar_senamhi.py` las junta desde una computadora en el Perú ([servidor-peru.md](servidor-peru.md)). Falta correr
+  la cuenta de «Radar: cómo se va a decidir»; hasta entonces se enlazan. Los datos sin dibujar se pueden pedir al SENAMHI y a la UDEP.
 - **Avisar con la página cerrada.** Hoy avisa solo con la página abierta: en el título de la pestaña y al lector de pantalla.
 
 ## Fuentes
@@ -270,10 +400,15 @@ Alternativas: una cuenta con la lista en el servidor; o un correo con cada alert
 1. Quien cierra la página no recibe nada. Trade-off T35.
 2. Un nombre copiado de OpenStreetMap podría traer código o una fórmula. Fixed: se escribe como texto y se le quitan los signos con que empieza una fórmula.
 3. Buscar en un servicio ajeno diría qué lugares le importan a cada quien. Fixed: la búsqueda ocurre en el navegador.
-4. En una computadora compartida otro vería la lista. Fixed: «Borrar todos» y descargar en CSV.
-5. OpenStreetMap no tiene todos los negocios. Fixed: se puede tocar el mapa o cargar un CSV.
+4. En una computadora compartida otro vería la lista. Fixed: «Borrar todos» y descargar en CSV. «Borrar todos» deja el porcentaje y los minutos que la persona eligió: son de la página, no de un lugar.
+5. OpenStreetMap no tiene todos los negocios. Fixed: se puede tocar el mapa o cargar un CSV. Si el archivo trae filas repetidas, sin coordenadas o más de 500 lugares, la página dice cuántas quedaron fuera y cuáles.
+6. Con dos pestañas abiertas, la segunda borraba los lugares que la primera acababa de guardar. Fixed: cada cambio se suma a lo guardado antes de escribir, también si esta pestaña tiene algo que no pudo guardar, y la otra se actualiza sola (`junta`; `test_tormentas_pagina.py`).
+7. Con los datos de sitios bloqueados o sin espacio, un lugar parecía guardado y se perdía al cerrar. Fixed: la página lo comprueba leyendo de vuelta, dice que no quedó guardado y ofrece descargarlo. «Borrar todos» también lo comprueba.
+8. Al quitar un lugar, el foco del teclado caía en el desplegable del porcentaje, y la flecha para bajar por la página cambiaba el umbral de los avisos. Fixed: pasa al «Quitar» siguiente, o a «Deshacer» si no queda ninguno.
 
 ### D5. El reloj: una Mac personal, cada 15 minutos
+
+Desde el 28 de diciembre es el respaldo; el principal está en D10.
 
 Alternativas: GitHub Actions, con cada corrida pidiendo la siguiente, que fue la primera versión; un contenedor de Cloudflare que
 calcule (plan pagado, desde 5 dólares al mes); o el n8n que ya copia las fuentes.
@@ -289,10 +424,10 @@ calcule (plan pagado, desde 5 dólares al mes); o el n8n que ya copia las fuente
 Alternativas: una rama del repositorio, como en la primera versión; o la base D1 del tablero.
 
 1. Quien calcula también guarda y cuenta: podría cambiar un pronóstico después de saber qué pasó. Fixed: el programa no reemplaza uno que ya está. Trade-off T37: nadie de afuera lo puede comprobar.
-2. Un disco que falla se lleva la cuenta de los aciertos. Trade-off T37.
+2. Un disco que falla se lleva la cuenta de los aciertos. Trade-off T37. Y un archivo dañado podía pisar la única copia buena. Fixed: `test_la_cuenta_danada_o_perdida_se_recupera_del_disco_y_nunca_lo_pisa`.
 3. Dos vueltas a la vez se pisarían. Fixed: la segunda no empieza, y tampoco se instala una versión nueva a mitad de una.
-4. Contar un día pide 187 imágenes, 300 MB. Fixed: las que ya se leyeron se guardan 9 días, solo con la malla del Perú (40 kB cada una).
-5. A los 21 días ya no se puede volver a contar. Trade-off T37.
+4. Contar un día pide 187 imágenes, 350 MB. Fixed: las que ya se leyeron se guardan hasta que su día se cuente, solo con la malla del Perú (34 kB cada una).
+5. A los 21 días ya no se puede volver a contar todo. Trade-off T37: queda uno por hora.
 
 ### D7. Un documento que se lee sin cuenta
 
@@ -303,3 +438,34 @@ Alternativas: pedir la cuenta del tablero; o publicarlo como archivo del sitio.
 3. Mucha gente mirando gastaría el cupo gratis del sitio. Trade-off T39: se guarda un minuto en la caché y la página pide solo cuando toca un cálculo nuevo.
 4. Una respuesta guardada podría mostrarse como de ahora. Fixed: la página compara la hora del documento con la suya y lo retira cuando vence.
 5. Otro programa podría leerlo y presentarlo como aviso. Trade-off T38: el documento dice que es experimental y no oficial.
+
+### D8. Qué se recupera de las horas apagada
+
+Alternativas: nada, solo calcular lo de ahora, como en la primera versión; rehacer los cálculos y sumarlos a los aciertos; o rehacerlos aparte.
+
+1. Un pronóstico rehecho no le avisó a nadie: contarlo como acierto infla la nota justo cuando el servicio falló. Fixed: tiene su propia cuenta, y el día sigue diciendo cuántos salieron de 96 (`test_lo_reconstruido_no_entra_en_los_aciertos_que_se_publican`).
+2. Al rehacerlo días después es fácil que use algo que a esa hora no existía. Fixed: con las mismas imágenes sale igual, celda por celda, al que se calculó a tiempo (`test_lo_reconstruido_es_lo_mismo_que_se_habria_calculado_a_esa_hora`); no usa imágenes que la NOAA creó después (`test_al_rehacer_una_hora_no_se_usa_una_imagen_que_se_creo_despues`) ni corridas que no habían salido (`test_al_rehacer_una_hora_se_piden_los_modelos_que_ya_estaban_publicados`), y la corrección usa solo los días que ya se habían contado.
+3. Al volver de un viaje bajaría varios GB. Fixed: 160 imágenes viejas al día y una semana hacia atrás. Trade-off T43.
+4. Rehacer podría demorar el pronóstico de ahora. Fixed: va al final de la vuelta, y entre contar y rehacer no se pide nada más pasados 4 minutos (`test_con_mala_conexion_el_pasado_no_quita_mas_de_cuatro_minutos_y_se_avanza_igual`).
+5. Si nadie lo mira, es trabajo de más. Gap: por ahora solo lo dice `--estado`. Con un mes de datos se decide si entra en la corrección, que hoy aprende sobre todo de las horas en que la persona usa la computadora.
+
+### D9. Cómo se decide si el radar entra
+
+Alternativas: agregarlo ya, como hacen los servicios que tienen radar; o esperar un año de imágenes y ajustar todo de nuevo con ellas.
+
+1. Treinta días de una temporada pueden dar la razón por suerte. Fixed: la regla está escrita antes de mirar, con intervalo sorteando bloques de días y 8 días de lluvia como mínimo. Trade-off T44.
+2. Si «lo que ocurrió» lo dice el radar, el radar se examina a sí mismo. Fixed: también tiene que no empeorar según el satélite.
+3. Los cerros y lo que el radar no alcanza a ver contarían como aciertos seguros. Fixed: se quitan antes de contar (`test_radar_estudio.py`).
+4. En una computadora sin red, o si el SENAMHI cambia el dibujo, el pronóstico quedaría esperando al radar. Gap: hoy no lo usa; si entra, el pronóstico tiene que salir igual sin él.
+5. Las imágenes de Lima llegan entre 6 y 22 minutos después de medir, y las de Piura entre 6 y 8. Gap: la cuenta supone que ya llegaron. Para Piura es así, porque el pronóstico sale 16 minutos después de su imagen; para Lima, no siempre.
+
+### D10. Una computadora que no se duerme: Google Cloud Run
+
+Alternativas: un contenedor de Cloudflare, donde ya está el sitio (desde 5 dólares al mes); una máquina virtual siempre prendida, que Google también da gratis;
+solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver cuántas vueltas había perdido la Mac.
+
+1. Gratis hoy no es gratis siempre: Google puede cambiar los límites avisando 30 días antes. Trade-off T45. El programa es un contenedor común: se lleva a otro lado cambiando solo dónde guarda.
+2. Un error que corra sin parar gastaría dinero. Fixed: una vuelta no se reintenta y se corta a los 10 minutos, y Google avisa desde el primer centavo. `test_lo_que_se_pide_cabe_en_lo_gratis_y_nunca_hay_dos_vueltas_a_la_vez` hace la cuenta con lo que pide el instalador. Además hay un tope de 10 dólares al mes que detiene el cálculo. Trade-off T45: si se llega a él en plena temporada, queda solo la Mac hasta levantarlo a mano (*Lift spend cap*; ese mes ya no vuelve a saltar) o hasta el mes siguiente.
+3. Montar el depósito como si fuera un disco habría dejado el programa igual. Does not apply: Google dice que ahí no hay turnos entre dos que escriben, y serían unas 100 000 escrituras al mes. Un solo archivo, y solo encima de la versión que se leyó.
+4. Una máquina virtual tendría su disco y el programa no cambiaría. Does not apply: tiene 1 GB de memoria y el cálculo usa hasta 0,7, y alguien tendría que mantenerla al día.
+5. Con dos que calculan, la página podría mostrar una cuenta de aciertos un rato y otra después. Fixed: la de respaldo calla mientras la otra vaya al día, y si envía lleva la cuenta de la otra (`test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra`).

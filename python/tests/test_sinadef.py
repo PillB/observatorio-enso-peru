@@ -11,6 +11,7 @@ import io
 import itertools
 import json
 import socket
+import struct
 import threading
 import time
 import tracemalloc
@@ -443,6 +444,20 @@ def test_si_se_corta_a_la_mitad_se_baja_otra_vez_desde_el_principio(grande, monk
     assert sinadef.motivo(r) == r["error"] and r["error"].startswith("la descarga se cortó con 1 MB bajados (R")
 
 
+def _carpeta_sin_su_peso(zip_: bytes) -> bytes:
+    """La carpeta del principio dice que pesa 1 GB: el lector sigue de largo hasta el final, como el 28 de diciembre."""
+    return zip_[:22] + struct.pack("<L", 2**30) + zip_[26:]
+
+
+@pytest.mark.parametrize("de_a", [65_536, 10, 1])
+def test_si_llego_entero_y_no_se_supo_leer_se_dice_y_no_se_baja_otra_vez(de_a):
+    """El servidor no dice cuánto pesa, pero un ZIP entero acaba con su cierre."""
+    zip_ = _carpeta_sin_su_peso(como_el_del_minsa({"S/": b"", "S/SINADEF.csv": tabla(MUERTES).getvalue().encode()}))
+    r = pide(**del_minsa(httpx.Response(200, content=(zip_[i:i + de_a] for i in range(0, len(zip_), de_a)))))  # una sola respuesta
+    assert not r["body"] and r["class"] != "ok" and r["downloaded"] == len(zip_) and SECRETO not in repr(r)
+    assert r["error"] == "no se pudo contar: llegaron sus 0 MB completos y no se supo leer el ZIP"
+
+
 def test_el_error_de_la_conexion_no_repite_una_linea_del_archivo(monkeypatch):
     """Si el servidor cuenta mal un pedazo, ``httpx`` cita en su error lo que encontró: ahí iba la línea de una persona, y de ahí
     pasaba al índice, que es público."""
@@ -585,7 +600,7 @@ def test_la_recoleccion_la_incluye_y_el_sitio_la_exige(solo_minsa, tmp_path):
     assert pc.usable(e) and json.loads((tmp_path / "copia" / e["file"]).read_text(encoding="utf-8"))["filas"] == 8
     for f in (tmp_path / "copia").rglob("*"):
         assert f.is_dir() or SECRETO.encode() not in f.read_bytes(), "la rama data-peru es pública"
-    assert pc.COLLECTOR_CONTRACT == MIN_COLLECTOR_CONTRACT == 5
+    assert pc.COLLECTOR_CONTRACT == MIN_COLLECTOR_CONTRACT == 6
 
 
 def test_la_segunda_corrida_del_dia_no_baja_otra_vez_el_mismo_archivo(solo_minsa, minsa, grande, tmp_path, monkeypatch):

@@ -122,6 +122,7 @@ _PERU = {
 
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
 SERVIDOR = {
+    "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
     "ecmwf-ifs-ambiente": ["storage.googleapis.com"],
 }
@@ -133,6 +134,8 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      (*_TODO_ALERTA, "tablero"), PUBLICA),
     ("senamhi-geoserver-tablero", "alertas", "Umbrales de lluvia, estaciones de ríos, embalses y quebradas con lo expuesto", "SENAMHI",
      "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("autodema-embalses", "alertas", "Volumen diario de ocho represas de las cuencas Chili y Colca (SIMHEI)", "AUTODEMA",
+     "https://simhei.autodema.gob.pe/", "Llenado de los embalses de Arequipa, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
@@ -153,6 +156,14 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "Cortes de agua en curso por departamento, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("minem-emergencias", "alertas", "Resoluciones que declaran o terminan una emergencia de suministro de combustibles o gas", "MINEM",
+     "https://www.gob.pe/institucion/minem/normas-legales",
+     "Combustible y gas, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("contraloria-medicinas", "alertas", "Notas de sus visitas a establecimientos de salud: medicinas que faltan", "Contraloría",
+     "https://www.gob.pe/institucion/contraloria/noticias",
+     "Medicinas, en el tablero estratégico. Visita unos pocos establecimientos", _TABLERO, PUBLICA),
+    ("defensoria-notas", "alertas", "Notas diarias de sus intervenciones: protestas y bloqueos", "Defensoría del Pueblo",
+     "https://www.defensoria.gob.pe/noticias/", "Problemas sociales, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-diarreas", "alertas", "Boletín semanal de enfermedades diarreicas agudas, por departamento", "MINSA, CDC Perú",
      "https://www.dge.gob.pe/portalnuevo/vigilancia-epidemiologica/", "Salud, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-respiratorias", "alertas", "Boletín semanal de infecciones respiratorias en menores de 5 años", "MINSA, CDC Perú",

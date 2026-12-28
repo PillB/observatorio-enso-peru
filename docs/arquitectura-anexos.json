@@ -1854,8 +1854,8 @@
      "w": 300,
      "title_es": "Preparación (job build)",
      "title_en": "Preparation (build job)",
-     "sub_es": "ubuntu-latest · Python 3.12 · Node 22 · 36 min",
-     "sub_en": "ubuntu-latest · Python 3.12 · Node 22 · 36 min"
+     "sub_es": "ubuntu-latest · Python 3.12 · Node 22 · 50 min",
+     "sub_en": "ubuntu-latest · Python 3.12 · Node 22 · 50 min"
     },
     {
      "id": "c3",
@@ -1939,8 +1939,8 @@
      "group": "pipeline",
      "name_es": "Pruebas",
      "name_en": "Tests",
-     "what_es": "pytest sin navegador: lectores contra respuestas reales e históricas, umbrales y una publicación completa sin red. Si fallan, no se publica.",
-     "what_en": "pytest without a browser: readers against real and historical answers, thresholds and a full offline publication. If they fail, nothing is published.",
+     "what_es": "Solo las marcadas «nucleo»: quién entra a las páginas privadas y qué dato interno o código ajeno no puede salir. Si fallan, no se publica. La suite entera corre en cada PR y después de publicar.",
+     "what_en": "Only those marked «nucleo»: who can open the private pages, and which internal data or foreign code must not get out. If they fail, nothing is published. The whole suite runs on every PR and after publishing.",
      "tech": [
       "pytest"
      ]
@@ -3294,8 +3294,8 @@
      "group": "publication",
      "name_es": "Pruebas en Chromium",
      "name_en": "Chromium checks",
-     "what_es": "pytest -m browser contra el sitio ya armado: vistas, accesibilidad y datos. WebKit y Firefox se prueban en ci.yml para no frenar los datos oficiales.",
-     "what_en": "pytest -m browser against the built site: views, accessibility and data. WebKit and Firefox are tested in ci.yml so they never hold back official data.",
+     "what_es": "Revisión corta del sitio ya armado (test_nucleo.py): el nivel de cada lugar en el mapa, la portada, el Boletín y Mi zona. Si falla, no se publica. Las demás vistas y la accesibilidad se prueban en cada PR y después de publicar.",
+     "what_en": "Short check of the built site (test_nucleo.py): the level of each place on the map, the front page, the bulletin and Mi zona. If it fails, nothing is published. The other views and accessibility are tested on every PR and after publishing.",
      "tech": [
       "Playwright",
       "pytest"
@@ -3560,9 +3560,9 @@
    "fails": [
     {
      "if_es": "La validación de la publicación falla",
-     "then_es": "No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y el job incidents abre un issue.",
+     "then_es": "No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y despues-de-publicar.yml abre un issue.",
      "if_en": "Publication validation fails",
-     "then_en": "Nothing is replaced: the site keeps serving the previous publication and the incidents job opens an issue."
+     "then_en": "Nothing is replaced: the site keeps serving the previous publication and despues-de-publicar.yml opens an issue."
     },
     {
      "if_es": "Una prueba en Chromium falla",
@@ -3948,8 +3948,8 @@
      "w": 300,
      "title_es": "Automático en GitHub",
      "title_en": "Automatic on GitHub",
-     "sub_es": "jobs incidents y keepalive · watchdog.yml y watchdog.cjs",
-     "sub_en": "incidents and keepalive jobs · watchdog.yml and watchdog.cjs"
+     "sub_es": "despues-de-publicar.yml · job keepalive · watchdog.yml y watchdog.cjs",
+     "sub_en": "despues-de-publicar.yml · keepalive job · watchdog.yml and watchdog.cjs"
     },
     {
      "id": "c3",
@@ -4721,8 +4721,8 @@
      "kind": "data",
      "label_es": "eventos.csv y CSV",
      "label_en": "eventos.csv and CSVs",
-     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío es «no reportado», no cero.",
-     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact means «not reported», not zero."
+     "explain_es": "UTF-8 con BOM para que Excel lea las tildes; un impacto vacío no es cero: no se reportó, o no se pudo leer (ImpactoReportado).",
+     "explain_en": "UTF-8 with BOM so Excel reads accents; an empty impact is not zero: it was not reported, or could not be read (ImpactoReportado)."
     },
     {
      "from": "tab",
@@ -5865,8 +5865,8 @@
      "kind": "trigger",
      "label_es": "avisos de la corrida",
      "label_en": "the run's warnings",
-     "explain_es": "Por run-report.json y el job incidents, solo en main.",
-     "explain_en": "Through run-report.json and the incidents job, on main only."
+     "explain_es": "Por run-report.json y despues-de-publicar.yml, solo en main.",
+     "explain_en": "Through run-report.json and despues-de-publicar.yml, on main only."
     },
     {
      "from": "contraste",

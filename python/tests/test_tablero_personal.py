@@ -29,7 +29,7 @@ from test_tablero_pantallas import (  # noqa: F401
 )
 from test_tablero_vivo import CHICAS, _en_sala
 
-from enso.tablero import pro_senamhi
+from enso.tablero import ext_sunass_detalle, pro_senamhi
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -81,8 +81,9 @@ def dia_con_modelos(dia_real) -> dict:
 
 
 def test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar(dia_real):
-    """Sin color, ninguna regla de niveles lo trae de vuelta si empeora: de «No activo» a «Alerta de El Niño» no cambia nada que se mida."""
-    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None}
+    """Sin color, ninguna regla de niveles lo trae de vuelta si empeora: de «No activo» a «Alerta de El Niño» no cambia nada que se mida.
+    Las horas de un corte de agua no son un estado oficial, y el tablero sí les pone color: con él vuelven."""
+    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None and i["nivel"]["escala"] != ext_sunass_detalle.ESCALA}
     assert sin_color, "el día real trae al menos uno: el estado del ENFEN"
     modulo = (AQUI.parents[1] / "public/assets/js/tablero/disposicion.js").as_uri()
     r = subprocess.run([_need_node(), "--input-type=module", "-e", f"import {{ esFijo }} from '{modulo}'; console.log(JSON.stringify({json.dumps(list(sin_color))}.filter((d) => !esFijo(d))))"], capture_output=True, text=True, timeout=30)
@@ -223,14 +224,14 @@ def test_un_dia_real_cabe_con_cada_pliegue_y_con_todo_quitado(abre, request, dia
 def test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente(abre, dia_real, alto):  # noqa: F811
     page, _ = abre(copy.deepcopy(dia_real), alto=alto)
     _pon(page, _vista(plegadas=["nocuadra"]))
-    agregado = page.evaluate("() => Object.fromEntries([...document.querySelectorAll('[data-dimension]')].map((f) => [f.dataset.dimension, f.querySelector('.tb-mas').innerText.replace(/\\s+/g, ' ').trim()]))")
+    agregado = page.evaluate("() => Object.fromEntries([...document.querySelectorAll('.tb-fila[data-dimension]')].map((f) => [f.dataset.dimension, f.querySelector('.tb-mas').innerText.replace(/\\s+/g, ' ').trim()]))")
     assert {d: agregado[d] for d in ("lluvia", "rios", "transporte", "salud")} == {
         "lluvia": "Rojo además, Lambayeque, Tumbes y partes de La Libertad Naranja Arequipa, partes de Áncash y Lima, y 5 más Amarillo Apurímac, partes de Puno y Cusco, y 4 más SENAMHI",  # «La Libertad» a secas serían sus doce provincias
         "rios": "Amarillo Santa María De Nanay (Loreto) y Requena (Loreto) (03:10) Donde más: Loreto 2 y Piura 1 (03:10) SENAMHI",  # por su estación, y no otra vez por su departamento
-        "transporte": "Donde más: Arequipa 2, Lambayeque 2, Lima 1 y 2 más MTC, centro de emergencias",
+        "transporte": "Donde más: Arequipa 2, Lambayeque 2, Lima 1 y 2 más (ayer 21:10) MTC, centro de emergencias",
         "salud": "Dengue, donde más: Lima 5836, La Libertad 3469, Piura 3021 y 19 más MINSA, CDC Perú y Minsa, SINADEF",
     }
-    expect(page.locator(".tb-mas > .tb-fuente:last-child").filter(visible=True)).to_have_count(10)
+    expect(page.locator(".tb-mas > .tb-fuente:last-child").filter(visible=True)).to_have_count(9 if alto == 768 else 7)
 
 
 @pytest.mark.browser
@@ -268,8 +269,8 @@ def test_lo_que_viene_cabe_en_cada_orden_y_pliegue_y_dice_cuantas_faltan(abre, r
         if desborda := page.evaluate(DESBORDES):
             malos[f"{'-'.join(orden)} plegadas {plegadas}"] = desborda
         expect(page.locator("[data-tabla]")).to_have_text("Ver las 14 zonas")
-        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 6)
-        assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 3)
+        assert page.locator(".tb-lluvia tbody tr").count() == (9 if len(plegadas) == 2 else 5), "con los agravantes a la vista cabe una zona menos"
+        assert page.locator(".tb-zonas tbody tr").count() == (0 if "zonas" in plegadas else 2)
     assert malos == {}
 
 
@@ -352,13 +353,13 @@ def test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar(abre): 
     expect(page.locator("#personalizar-titulo")).to_be_focused()
     subir = ventana.get_by_role("button", name="Subir Salud", exact=True)
     subir.focus()
-    for _ in range(5):
+    for _ in range(6):
         page.keyboard.press("Enter")
         expect(subir).to_be_focused()
     dice = ventana.locator("[role=status]")
     expect(dice).to_have_text("")
     page.clock.run_for(600)
-    expect(dice).to_have_text("Salud: ahora 1 de 10, antes 6.")
+    expect(dice).to_have_text("Salud: ahora 1 de 12, antes 7.")
     expect(subir).to_have_attribute("aria-disabled", "true")
     page.keyboard.press("Enter")  # en el borde no hace nada ni pierde el foco
     expect(subir).to_be_focused()
@@ -367,7 +368,7 @@ def test_se_ordena_con_el_teclado_sin_perder_el_foco_y_queda_al_recargar(abre): 
     expect(page.locator("[data-personalizar='boton']")).to_be_focused()
     page.reload()
     page.wait_for_selector("[data-dimension]")
-    assert list(page.evaluate(FILAS))[:4] == ["lluvia", "rios", "agua", "salud"], "lo rojo y lo naranja va arriba; después, su orden"
+    assert list(page.evaluate(FILAS))[:4] == ["agua", "lluvia", "rios", "salud"], "primero la crisis, después el riesgo con lo rojo arriba; lo demás, en su orden"
     assert page.evaluate(A_LA_VISTA) == ["nocuadra", "afuera", "adentro"]
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: orden propio")
 
@@ -395,7 +396,7 @@ def test_la_voz_nombra_lo_que_se_movio_y_dice_por_que_algo_no_se_fue(abre):  # n
     dice = ventana.locator("[role=status]")
     ventana.get_by_role("button", name="Bajar Lluvia", exact=True).click()  # hay una sección que por dentro también se llama lluvia
     page.clock.run_for(600)
-    expect(dice).to_have_text("Lluvia: ahora 2 de 10, antes 1.")
+    expect(dice).to_have_text("Lluvia: ahora 2 de 12, antes 1.")
     ventana.get_by_role("checkbox", name="Lluvia", exact=True).uncheck()
     page.clock.run_for(600)
     expect(dice).to_have_text("Lluvia se ve igual: en alerta.")
@@ -403,7 +404,7 @@ def test_la_voz_nombra_lo_que_se_movio_y_dice_por_que_algo_no_se_fue(abre):  # n
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new DOMException('lleno', 'QuotaExceededError'); }; }")
     ventana.get_by_role("button", name="Bajar Salud", exact=True).click()
     page.clock.run_for(600)
-    expect(dice).to_contain_text("Salud: ahora 7 de 10, antes 6. Este navegador no deja guardar su vista")
+    expect(dice).to_contain_text("Salud: ahora 8 de 12, antes 7. Este navegador no deja guardar su vista")
     expect(ventana.locator("li", has_text="Agencias que atienden")).to_contain_text("se ve siempre")
     expect(ventana.get_by_role("checkbox", name="ENFEN")).to_have_count(0)
 
@@ -663,7 +664,7 @@ def test_el_papel_y_la_sala_llevan_todo_en_su_orden_de_siempre(abre):  # noqa: F
     page.click("[data-sala]")
     assert page.evaluate(EN_EL_DOCUMENTO) == ["afuera", "nocuadra", "adentro"]
     assert page.locator(".tb-plegada, .tb-mas, .tb-personal, [data-personalizar], [data-pliega]").count() == 0, "plegar en la sala no se vería ahí y le cambiaría la vista a quien venga después"
-    expect(page.locator("[data-seccion='afuera'] .tb-otros")).to_contain_text("Otros 5 temas")
+    expect(page.locator("[data-seccion='afuera'] .tb-otros")).to_contain_text("Otros 7 temas")
     page.click("[data-sala]")
     assert page.locator(".tb-plegada").count() == 2
 
@@ -682,7 +683,7 @@ def test_en_un_dia_real_la_sala_nombra_el_estado_del_enfen_aunque_no_entre_su_fi
     _en_sala(page)
     assert "enfen" not in page.evaluate(FILAS), "si su fila entra, esta prueba no mide la línea"
     linea = page.locator("[data-seccion='afuera'] .tb-otros")
-    expect(linea).to_contain_text(f"ENFEN: {enfen['nivel']['texto']}{', sin actualizar' if estado == 'atrasado' else ''}. Otros 4 temas: ")
+    expect(linea).to_contain_text(f"ENFEN: {enfen['nivel']['texto']}{', sin actualizar' if estado == 'atrasado' else ''}. Otros 6 temas: ")
     assert page.evaluate(CHICAS) == []
     page.evaluate("document.querySelectorAll('.tb-nav, .tb-botones').forEach((e) => { e.hidden = true; })")  # flotan sobre la pantalla
     assert page.evaluate(DESBORDES) == []
@@ -748,7 +749,7 @@ def test_una_vista_guardada_ilegible_se_dice_y_se_puede_borrar(abre):  # noqa: F
     _pon(page, '{"v":2,"tema":"nuevo"}')
     aviso = page.locator(".tb-avisos p", has_text="No se pudo leer la vista que tenía guardada")
     expect(aviso).to_be_visible()
-    assert len(page.evaluate(FILAS)) == 10
+    assert len(page.evaluate(FILAS)) == 12
     assert page.evaluate(f"localStorage.getItem('{CLAVE}')") == '{"v":2,"tema":"nuevo"}', "puede ser de una versión más nueva: no se borra sola"
     page.click("[data-sala]")
     expect(aviso).to_have_count(0)  # la sala no sigue la vista de nadie, y no tiene el botón que el aviso nombra

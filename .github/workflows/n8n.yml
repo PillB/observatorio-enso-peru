@@ -68,7 +68,7 @@ jobs:
         run: |
           docker run --rm -u root -v "$PWD:/w" --entrypoint sh "${{ matrix.image }}" -c \
             "n8n export:nodes --output=/w/nodes.json >/dev/null 2>&1"
-          node n8n/test/check-node-types.mjs nodes.json n8n/dist/*.json n8n/cortes-agua/*.json n8n/cortes-luz/*.json
+          node n8n/test/check-node-types.mjs nodes.json n8n/dist/*.json n8n/cortes-agua/*.json n8n/cortes-luz/*.json n8n/probar-fuentes/*.json
       - name: Extractor end to end (webhook with token, fake OpenAI)
         run: n8n/test/e2e-extractor.sh "${{ matrix.image }}" "$RUNNER_TEMP/extractor"
       - name: Bulletin by e-mail end to end (fake site, dry run, Gmail reached with a fake credential; nothing is sent)

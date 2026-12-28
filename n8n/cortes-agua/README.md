@@ -95,7 +95,7 @@ El rojo, el amarillo desde 6 horas y el uso de la densidad los pidió el respons
 
 ## Para que corra en la nube
 
-1. **Probar la Sunass desde ese n8n.** Importar el flujo y ejecutar solo hasta «Buscar en la Sunass». No está medido si responde desde AWS. Si responde con un bloqueo no se evade: tendría que correr en el [servidor del Perú](../../docs/servidor-peru.md).
+1. **Probar la Sunass desde ese n8n.** Es la línea «Sunass, cortes de agua» del flujo de una sola vez [`probar-fuentes`](../probar-fuentes/enso-n8n-probar-fuentes.json), en el [paso 10 de la guía](../../docs/n8n.md#puesta-al-día-en-una-sola-sesión). No está medido si responde desde AWS. Si responde con un bloqueo no se evade: tendría que correr en el [servidor del Perú](../../docs/servidor-peru.md).
 2. **Decidir si se usa un modelo.** Sin él, las causas que la ficha no deja claras quedan `pendiente`; en la tabla de hoy las resolvió el modelo en 121 de 1184 cortes. Para usarlo hay que poner `usar_modelo` en `si` y aceptar que el texto libre de esas fichas sale hacia el proveedor. El flujo trae `gemini-3.5-flash-lite`, solo para la prueba. Se puede reemplazar el nodo «Gemini» por otro modelo de chat que admita herramientas, por ejemplo con la credencial `OpenAI ENSO (n8n)`, y se conecta a «Preguntar la causa» y a «Agente investigador». Con otro modelo hay que volver a medir los aciertos.
 3. **Revisar las credenciales.** Los cinco nodos de GitHub deben mostrar `GitHub ENSO (n8n)`. Las claves se escriben solo en n8n.
 4. **Python es opcional.** Si ese n8n tiene ejecutor de Python, actúan las reglas en Python. Si no, actúa el respaldo en JavaScript, con las mismas reglas. El campo `reglas` del resumen dice cuál actuó.

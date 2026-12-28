@@ -7,7 +7,7 @@ const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { aceptar, consultor, vacio } = await import(new URL('consulta.js', JS));
 const { deAyer } = await import(new URL('ayer.js', JS));
 const { agencias, enSuZona, peligros } = await import(new URL('modelo3.js', JS));
-const { adentro, afuera, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
+const { adentro, afuera, alertasRojas, conAyer, fuentesAlDia, personas, titular } = await import(new URL('modelo1.js', JS));
 const { comprobado, corridaDe, lluvia, medidas, proximo, semana, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { contrastar } = await import(new URL('contraste.js', JS));
 const { ms } = await import(new URL('tiempo.js', JS));
@@ -243,21 +243,28 @@ test('«nada se contradice» solo si se pudo comparar todo', () => {
     ['nada se contradice', '3 comparaciones sin dato', 'una comparación sin dato', 'nada que comparar todavía', 'un dato no cuadra']);
 });
 
-test('un total del país que falta se ve de entrada, después de los niveles y antes de los departamentos sin nivel', () => {
+test('un total del país que falta se ve de entrada, aunque haya más lugares de los que se muestran', () => {
   const base = { nombre: 'x', valor: 1, unidad: 'casos', nivel: null, rango: null, estado: 'vigente', clase: 'reporte', institucion: 'CDC', datosHasta: null };
   const lista = [
     ...Array.from({ length: 60 }, (_, n) => ({ ...base, id: `d${n}`, ambito: { nivel: 'departamento', nombre: `Dep ${n}` } })),
     { ...base, id: 'pais', valor: null, estado: 'sin_dato', motivo: 'no llegó', ambito: { nivel: 'nacional', nombre: 'Perú' } },
     { ...base, id: 'rojo', rango: 3, nivel: { rango: 3, texto: 'Rojo' }, ambito: { nivel: 'departamento', nombre: 'Tumbes' } },
   ];
-  const ids = [...detalleDimension({ lista, texto: '' }, AHORA).toString().matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids.slice(0, 2), ['rojo', 'pais']);
+  const [deEntrada, plegado] = detalleDimension({ lista, texto: '' }, AHORA).toString().split('<details');
+  const ids = [...deEntrada.matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual([ids[0], ids.includes('pais'), ids.length < lista.length], ['rojo', true, true]);
+  assert.doesNotMatch(plegado, /data-id="pais"/);
 });
 
 test('lo plegado de un tema dice cuántos hay en cada nivel', () => {
   const lugar = (k, rango, estado = 'vigente') => ({ ...structuredClone(PLANTILLA), id: `aviso-lluvia:${1000 + k}`, ambito: { nivel: 'provincia', codigo: String(1000 + k), nombre: `P${k}` }, rango, estado });
   const lista = [...Array.from({ length: 60 }, (_, k) => lugar(k, 3)), ...Array.from({ length: 5 }, (_, k) => lugar(100 + k, null, 'sin_dato'))];
   assert.match(detalleDimension({ lista, texto: '' }, AHORA).toString(), /Ver los otros 25 lugares: 20 en rojo, 5 sin dato</);
+});
+
+test('lo plegado cuenta como rojo lo mismo que se pinta de rojo', () => {
+  const lista = Array.from({ length: 41 }, (_, k) => ({ ...structuredClone(PLANTILLA), id: `corte-imprevisto:${k}`, familia: 'corte-imprevisto', rango: null, nivel: null, estado: 'vigente' }));
+  assert.match(detalleDimension({ id: 'agua', lista, texto: '' }, AHORA).toString(), /Ver un lugar más: 1 en rojo</);
 });
 
 test('las notas y nombres con código adentro salen escapados', () => {
@@ -403,7 +410,7 @@ test('una vía cortada hoy va antes que las notas de prensa y que los kilómetro
   d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'titulares', clase: 'reporte' });
   const via = (id, clase, nombre, valor) => ({ ...structuredClone(PLANTILLA), id, fuente: `vias-${clase}`, dimension: 'transporte', nombre, valor, nivel: null, ambito: pais });
   d.externo.indicadores = [via('vias-crecida:PE', 'modelo', 'Kilómetros con crecida', 634.8), { ...via('titulares-transporte:PE', 'reporte', 'Notas de prensa', 13), fuente: 'titulares' }, via('vias:PE', 'reporte', 'Vías interrumpidas', 6)];
-  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías interrumpidas');
+  assert.equal(fila({ ...d, interno: null }, 'transporte').texto, 'Vías nacionales interrumpidas');
 });
 
 test('un estado oficial sin número ni color se llama «Estado» y no «Conteo»', () => {
@@ -506,6 +513,27 @@ test('los peligros salen en el orden votado y el que nadie mide lo dice', () => 
   const l = deHoy(d);
   assert.deepEqual([l[0].id, l[0].ahora.palabra, l.at(-1).id], ['aniegos', 'Sin dato', 'lluvias']);
   assert.match(l[0].ahora.texto, /Ninguna fuente oficial/);
+});
+
+test('los derrumbes y deslizamientos salen de las vías que cortaron, y sin reporte no se dice que no haya', () => {
+  const tramo = (id, causa, familia = 'tramo') => ({ id: `${familia}:${id}`, dimension: 'transporte', nombre: `Panamericana Sur, km 10+000, ${familia === 'tramo' ? 'cerrada' : 'paso restringido'} por ${causa}`, unidad: 'tramo', fuente: 'mtc-vias',
+    ambito: { nivel: 'departamento', codigo: '15', nombre: 'Lima' }, valor: null, denominador: null, nivel: null, datosHasta: '2027-01-04T12:00:00Z', estado: 'vigente', motivo: null, anterior: null, enlace: null });
+  const con = (...tramos) => {
+    const d = copia();
+    d.externo.fuentes.push({ ...d.externo.fuentes[0], id: 'mtc-vias', maxAtrasoHoras: 36 });
+    const pais = { ...tramo('PE', ''), id: 'vias:PE', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: 1, denominador: 9 };
+    d.externo.indicadores = [...d.externo.indicadores.filter((i) => !/^(tramo|via-|vias:PE)/.test(i.id)), pais, ...tramos];
+    const l = deHoy(d);
+    return (id) => l.find((x) => x.id === id).ahora;
+  };
+  const hay = con(tramo(1, 'derrumbe'), tramo(2, 'derrumbe', 'via-limitada'), tramo(3, 'derrumbe', 'via-demora'), tramo(4, 'huaico'), tramo(5, 'vuelco'));
+  assert.deepEqual([hay('derrumbes').palabra, hay('derrumbes').texto], ['Conteo', 'Tramos de vías nacionales afectados por esta causa: 3; cerrados: 1 (MTC)']);
+  assert.match(hay('deslizamientos').texto, /^Ninguna vía nacional cerrada/);
+  assert.equal(hay('deslizamientos').palabra, 'Sin dato', 'ninguna vía cortada no es «sin peligro»');
+  assert.match(con()('derrumbes').texto, /sin la lista de tramos/, 'el total llegó y los tramos no');
+  const sin = copia();
+  sin.externo.indicadores = sin.externo.indicadores.filter((i) => !i.id.startsWith('vias:'));
+  assert.match(deHoy(sin).find((x) => x.id === 'derrumbes').ahora.texto, /^No llegó el reporte de vías/);
 });
 
 test('un entorno sin revisar no se lee como «0 sedes con inundación»', () => {
@@ -681,7 +709,7 @@ test('un hecho a mano muestra su propia cifra, nunca la cuenta de otro indicador
   const d = conAvisos(['20', 'Piura', 'departamento', 3]);
   d.externo.indicadores[0].dimension = 'quebradas';
   d.externo.indicadores.push({ ...d.externo.indicadores[0], id: 'quebradas-distritos:PE', unidad: 'distritos', valor: 42, ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' } });
-  assert.equal(fila(d, 'quebradas').cifra, '42 distritos en todo el Perú', 'sin nada a mano, la cuenta del país dice que lo es');
+  assert.equal(fila(d, 'quebradas').cifra, '42 distritos con aviso en todo el Perú', 'sin nada a mano, la cuenta del país dice que lo es');
   const hecho = structuredClone(d.interno.registros.find((r) => r.tipo === 'registro_externo'));
   d.interno.registros.push({ ...hecho, dimension: 'quebradas', hecho: 'Huaico en Chosica', valor: 3, unidad: 'fallecidos', rango: 3, vigenteHasta: '2027-01-09T00:00:00Z' });
   assert.deepEqual([fila(d, 'quebradas').cifra, fila(d, 'quebradas').cambio], ['Huaico en Chosica: 3 fallecidos', '']);
@@ -847,4 +875,47 @@ test('el titular cuenta lo que no cuadra entre dos datos de verdad, y no lo de a
   d.externo.indicadores = [{ ...aviso, nivel: { ...aviso.nivel, rango: 1 } }, { ...aviso, id: 'umbral-lluvia:20', nivel: null, unidad: 'estaciones', valor: 50, denominador: 60 }];
   assert.ok(contrastar(d, AHORA).noCuadran > 1, 'hay otras, con agencias inventadas');
   assert.match(dice(d), /; un dato no cuadra$/);
+});
+
+test('un aviso de quebradas en muchos distritos nombra departamentos, también si llegó resumido por provincia', () => {
+  const aviso = DOCS.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  const dice = (lugares, mas = []) => {
+    const d = copia();
+    d.interno.demo = false; d.externo.demo = false;
+    d.interno.registros = [...d.interno.registros.filter((r) => r.tipo !== 'registro_externo'), ...mas];
+    d.externo.indicadores = lugares.map(([codigo, rango]) => ({
+      ...aviso, id: `aviso-quebradas:${codigo}`, dimension: 'quebradas', nivel: { ...aviso.nivel, rango },
+      ambito: { nivel: codigo.length === 4 ? 'provincia' : 'distrito', codigo, nombre: `Lugar ${codigo}` },
+    }));
+    return afuera(d, AHORA).find((f) => f.id === 'quebradas').texto;
+  };
+  const AVISO = 'Aviso de posible huaico en ';
+  const distritos = ['040101', '040102', '040501', '060101', '060201', '200101'].map((c) => [c, 3]);
+  assert.equal(dice(distritos), `${AVISO}Piura, Arequipa y 1 departamento más`, 'primero donde hay sedes propias');
+  assert.equal(dice([['0401', 3], ['0405', 3], ['0406', 1], ['060101', 3]]), `${AVISO}Arequipa y Cajamarca`);
+  assert.equal(dice([['0401', 3], ['040501', 3]]), `${AVISO}Arequipa`, 'no «Lugar 0401 (Arequipa)»: hay otra provincia en ese nivel');
+  const huaico = { ...DOCS.interno.registros.find((r) => r.tipo === 'registro_externo'), id: 'registro_externo:h', dimension: 'quebradas', hecho: 'Huaico', rango: 3,
+    vigenteHasta: '2027-01-09T00:00:00Z', ambito: { nivel: 'distrito', codigo: '150118', nombre: 'Lurigancho' } };
+  assert.equal(dice([['040101', 1]], [huaico]), 'Lurigancho (Lima)');
+  assert.equal(dice([['040101', 3]], [huaico]), 'Registrado en Lurigancho (Lima); aviso de posible huaico en Arequipa', 'un aviso y un huaico que ya bajó no van en la misma lista');
+  const varios = ['150118', '150103', '150106'].map((codigo) => ({ ...huaico, id: `registro_externo:${codigo}`, ambito: { nivel: 'distrito', codigo, nombre: `D${codigo}` } }));
+  assert.match(dice([['040101', 3]], varios), /^Registrado en .+ y 1 lugar más; aviso /, 'tres distritos de Lima no son departamentos');
+});
+
+test('el aviso de quebradas no se lee como un huaico: ni en la fila, ni en la cinta, ni en su detalle; el titular sigue corto', () => {
+  const d = copia(), aviso = d.externo.indicadores.find((i) => i.id === 'aviso-lluvia:20');
+  d.interno.registros = d.interno.registros.filter((r) => r.tipo !== 'registro_externo');
+  d.externo.indicadores = [{ ...aviso, id: 'aviso-quebradas:200101', dimension: 'quebradas', nivel: { ...aviso.nivel, rango: 3 } }];
+  const filas = afuera(d, AHORA), f = filas.find((x) => x.id === 'quebradas');
+  assert.equal(f.texto, 'Aviso de posible huaico en Piura');
+  assert.equal(f.grupo, 'riesgo');
+  const tarde = structuredClone(d);
+  tarde.externo.indicadores[0].estado = 'atrasado';
+  assert.equal(afuera(tarde, AHORA).find((x) => x.id === 'quebradas').texto, 'El aviso estaba en rojo en Piura');
+  assert.ok(alertasRojas(filas).find((a) => a.tema === 'quebradas').texto.startsWith(f.texto));
+  assert.match(titular(filas, TODO_CUADRA), /^Rojo en Piura por quebradas/);
+  const detalle = String(detalleDimension(f, AHORA));
+  assert.match(detalle, /no un huaico confirmado/);
+  assert.deepEqual([...detalle.matchAll(/Nivel (\d):<\/strong> ([^<,.]+)/g)].map((m) => [m[1], m[2].split(' ').at(-1)]), [['4', 'extrema'], ['3', 'fuerte'], ['2', 'moderada'], ['1', 'aviso']]);
+  assert.doesNotMatch(String(detalleDimension(filas.find((x) => x.id === 'lluvia'), AHORA)), /Qué significa cada nivel/);
 });

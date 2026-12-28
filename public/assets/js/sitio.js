@@ -19,7 +19,7 @@
 
 import { html, raw, esc, $, $$, storage } from './lib/dom.js';
 import { ICON } from './icons.js';
-import { ab, EXPERIMENTS, OPT_OUT_KEY, optedOut, canSend } from './ab.js';
+import { ab, EXPERIMENTS, canSend, choseOut, remembers, setOptOut, whyNotMeasured } from './ab.js';
 import { applyGuides } from './leer.js';
 
 // Pestañas (ruta, nombre, icono). La versión A las muestra todas en este orden.
@@ -388,13 +388,27 @@ function panelHtml() {
   const exps = (TAB_EXPS[currentRoute] || []).filter((x) => EXPERIMENTS[x]);
   const prev = site().preview;
   return html`<div class="ver-head"><h2 id="ver-h">Versiones del sitio</h2><button type="button" class="icon-btn ver-close" aria-label="Cerrar">${raw(ICON.close)}</button></div>
-    <p class="small muted">Estamos probando dos formas de ordenar el mismo contenido. Elija la que le resulte más cómoda: queda guardada en este navegador. Nada se quita al cambiar.</p>
+    <p class="small muted">Estamos probando dos formas de ordenar el mismo contenido. Elija la que le resulte más cómoda: ${remembers() ? 'queda guardada en este navegador' : 'este navegador no deja guardarla, así que vale hasta que cierre o recargue la página'}. Nada se quita al cambiar.</p>
     ${prev ? html`<p class="notice notice-info small">${raw(ICON.info)}<span>Está viendo la versión ${prev} desde un enlace. Su versión elegida es la ${site().own}. ${adopt('sitio', prev, `la versión ${prev}`)}</span></p>` : ''}
     <fieldset class="ver-set"><legend>Todo el sitio</legend>
       ${radios('sitio', EXPERIMENTS.sitio.variants, v, (x) => x[1].split(': ')[1] || x[1])}</fieldset>
     ${exps.length ? html`<fieldset class="ver-set"><legend>Esta pestaña: ${NAME[currentRoute]}</legend>
       ${exps.map((x) => html`<p class="ver-sub">${EXP_LABEL[x]}</p>${radios(x, EXPERIMENTS[x].variants, ab(x).variant, (o) => (o[0].length <= 2 ? o[1] : o[1].split(': ')[1] || ''))}${ab(x).preview ? html`<p class="small muted ver-preview">Esta vista viene de un enlace o del tutorial; la suya es «${variantLabel(x, ab(x).own)}». ${adopt(x, ab(x).preview, 'esta')}</p>` : ''}`)}</fieldset>` : ''}
-    <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${storage(OPT_OUT_KEY) === '1' ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión, sin cookies ni datos de quien visita.${optedOut() && storage(OPT_OUT_KEY) !== '1' ? ' Su navegador ya pide no rastrear: no se manda nada.' : ''}</span></span></label>`;
+    <label class="ver-opt ver-optout"><input type="checkbox" id="ver-optout" ${choseOut() ? 'checked' : ''}><span class="ver-opt-l"><strong>No participar en la medición</strong><span class="muted small">La medición es anónima: cuenta, por día, cuánto se usa cada pestaña en cada versión y, en tramos, cuántas veces vino este navegador y hace cuánto. No usa cookies ni guarda quién es.</span></span></label>
+    <p class="muted small" id="ver-optout-st" role="status">${optOutState()}</p>`;
+}
+
+/** Lo que la casilla no dice sola: que no se manda nada por otra causa, y hasta cuándo. */
+const optOutState = () => ({
+  navegador: 'Su navegador ya pide no rastrear: no se manda nada.',
+  'sin-memoria': `Este navegador no deja guardar su elección. Mientras siga así, no se manda nada.${choseOut() ? ' Si en otra visita ve la casilla vacía, márquela otra vez.' : ''}`,
+  recargar: 'Se vuelve a medir la próxima vez que abra o recargue el sitio. Lo que hizo mientras la casilla estaba marcada no se manda.',
+})[whyNotMeasured()] || '';
+
+function toggleOptOut(box) {
+  setOptOut(box.checked);
+  box.checked = choseOut(); // un «no» que no se pudo borrar sigue valiendo, y se ve
+  $('#ver-optout-st').textContent = optOutState();
 }
 
 function openPanel() {
@@ -471,8 +485,7 @@ function wirePanel() {
   pop.addEventListener('change', (e) => {
     const t = e.target;
     if (t.id === 'ver-optout') {
-      storage(OPT_OUT_KEY, t.checked ? '1' : null);
-      if (t.checked) usage.drop();
+      toggleOptOut(t);
       return;
     }
     if (t.name === 'sitio') { chooseSite(t.value); return; }
@@ -533,20 +546,24 @@ const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(
 const usage = {
   t: {}, v: {}, u: {}, c: [], fresh: false, vb: '', rb: '', last: Date.now(), tick: Date.now(), route: null, tabs: new Set(),
 
+  /** Suma una visita en este navegador y guarda en qué tramo cae, para mandarlo una vez. */
+  visit(now) {
+    let st = null;
+    try { st = JSON.parse(storage(VISITS_KEY) || 'null'); } catch { /* nada */ }
+    const n = (st?.n || 0) + 1;
+    const gap = st?.at ? (now - st.at) / 864e5 : null;
+    storage(VISITS_KEY, JSON.stringify({ n, at: now }));
+    this.fresh = true;
+    this.vb = visitBucket(n);
+    this.rb = n > 1 ? gapBucket(gap) : '';
+  },
+
   start() {
     const now = Date.now();
     let ses = null;
     try { ses = JSON.parse(ss(SESSION_KEY) || 'null'); } catch { /* nada */ }
-    if (!ses || now - ses.at > SESSION_GAP_MS) {
-      let st = null;
-      try { st = JSON.parse(storage(VISITS_KEY) || 'null'); } catch { /* nada */ }
-      const n = (st?.n || 0) + 1;
-      const gap = st?.at ? (now - st.at) / 864e5 : null;
-      storage(VISITS_KEY, JSON.stringify({ n, at: now }));
-      this.fresh = true;
-      this.vb = visitBucket(n);
-      this.rb = n > 1 ? gapBucket(gap) : '';
-    }
+    addEventListener('storage', choseOut); // un «no» marcado en otra pestaña vale aquí desde ya
+    if (!choseOut() && (!ses || now - ses.at > SESSION_GAP_MS)) this.visit(now); // con un «no», tampoco se cuenta para después
     ss(SESSION_KEY, JSON.stringify({ at: now }));
     const act = () => { this.last = Date.now(); };
     for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) addEventListener(ev, act, { passive: true, capture: true });

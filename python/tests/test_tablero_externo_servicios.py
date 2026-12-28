@@ -46,7 +46,8 @@ def con(lector, respuestas: dict, ahora: str = AHORA, estado: dict | None = None
 
 # --- Carreteras ----------------------------------------------------------------------------------------------------------
 
-MTC = {"mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
+SIN_TABLA = {"vias-mtc.csv": FuenteCaida("sin tabla"), "vias-mtc-reportes.csv": FuenteCaida("HTTP 404")}
+MTC = {**SIN_TABLA, "mtc-pagina.html": PAGINA, "mtc-reporte.xlsx": LIBRO}
 
 
 def _libro(cambia) -> bytes:
@@ -75,8 +76,8 @@ def test_se_lee_el_reporte_mas_nuevo_aunque_no_sea_el_primero():
 def test_el_mismo_reporte_no_se_baja_dos_veces():
     estado: dict = {}
     con(ext_mtc.vias, MTC, estado=estado)
-    ids, _, pedidos = con(ext_mtc.vias, {"mtc-pagina.html": PAGINA}, "2026-12-24T16:00:00Z", estado)
-    assert (pedidos, ids["vias:PE"]["valor"]) == (["mtc-pagina.html"], 7)
+    ids, _, pedidos = con(ext_mtc.vias, {**SIN_TABLA, "mtc-pagina.html": PAGINA}, "2026-12-24T16:00:00Z", estado)
+    assert (pedidos, ids["vias:PE"]["valor"]) == (["vias-mtc.csv", "mtc-pagina.html"], 7)
 
 
 @pytest.mark.parametrize("ahora, estado", [("2026-12-25T17:00:00Z", "vigente"), ("2026-12-25T17:00:01Z", "atrasado")])
@@ -94,14 +95,46 @@ def test_un_libro_que_cambio_no_da_cifras(de, a, porque):
         ext_mtc.lee_libro(_libro(lambda _, texto: texto.replace(de, a)))
 
 
+@pytest.mark.parametrize("titulo", ["VER MAPA", "FECHA DEL EVENTO", "AFECTACIÓN", "EVENTO - OCURRENCIA"])
+def test_si_se_mueve_una_columna_del_libro_no_se_publica_nada(titulo):
+    """A su lado están las de nombres y teléfonos: los totales podrían cuadrar igual y el texto ser el de otra columna."""
+    with pytest.raises(FuenteCaida, match="cambió de columnas"):
+        ext_mtc.lee_libro(_libro(lambda _, texto: texto.replace(titulo, "RESPONSABLE")))
+
+
 def test_un_tramo_que_volvio_a_la_normalidad_no_cuenta():
     """Los libros del 20 al 22 de diciembre traían tramos en «TRÁNSITO NORMAL», fuera de su propio total."""
     def cambia(nombre: str, t: str) -> str:
         t = t.replace("TRÁNSITO INTERRUMPIDO", "TRÁNSITO NORMAL")
         return re.sub(r'(<c r="G\d+" s="\d+">(?:<f>.*?</f>)?)<v>7</v>', r"\1<v>0</v>", t) if "sheet1" in nombre else t
     libro = _libro(cambia)
-    tramos = ext_mtc.lee_libro(libro)
-    assert (tramos["PE"], tramos["15"]) == ([0, 119], [0, 2])
+    tramos, hechos = ext_mtc.lee_libro(libro)
+    assert (tramos["PE"], tramos["15"], len(hechos)) == ([0, 119], [0, 2], 119)
+    assert not any(h["familia"] == "tramo" for h in hechos)
+
+
+def _con_totales(cerradas: int, restringidas: int) -> bytes:
+    """El libro con esos totales en su resumen y todos sus tramos ya en «TRÁNSITO NORMAL»."""
+    def cambia(nombre: str, t: str) -> str:
+        t = t.replace("TRÁNSITO RESTRINGIDO", "TRÁNSITO NORMAL").replace("TRÁNSITO INTERRUMPIDO", "TRÁNSITO NORMAL")
+        for de, a in ((7, cerradas), (119, restringidas)):
+            t = re.sub(rf'(<c r="[GH]\d+" s="\d+">(?:<f>.*?</f>)?)<v>{de}</v>', rf"\g<1><v>{a}</v>", t) if "sheet1" in nombre else t
+        return t
+    return _libro(cambia)
+
+
+def test_un_libro_sin_tramos_exige_un_resumen_en_cero():
+    """La fila de diferencia que se tolera entre dos conteos no vale para decir que no hay ninguna vía afectada."""
+    assert ext_mtc.lee_libro(_con_totales(0, 0))[0]["PE"] == [0, 0]
+    for cerradas, restringidas in ((1, 0), (0, 1)):
+        with pytest.raises(FuenteCaida, match="no coinciden con su resumen"):
+            ext_mtc.lee_libro(_con_totales(cerradas, restringidas))
+
+
+@pytest.mark.parametrize("pais, resumen, cuadra", [
+    ([1, 0], [0, 0], False), ([0, 0], [0, 1], False), ([0, 0], [0, 0], True), ([1, 0], [1, 1], True), ([1, 0], [1, 2], False), ([1, 0], [1], False)])
+def test_cuando_cuadra_un_conteo_con_el_resumen_del_mtc(pais, resumen, cuadra):
+    assert ext_mtc._cuadra(pais, resumen, 1) is cuadra
 
 
 @pytest.mark.parametrize("pagina, ahora, porque", [(b"<html>", AHORA, "ya no enlaza"), (PAGINA, "2026-12-24T04:00:00Z", "futura")])
@@ -112,7 +145,9 @@ def test_una_pagina_del_mtc_que_no_sirve(pagina, ahora, porque):
 
 # --- Agua ----------------------------------------------------------------------------------------------------------------
 
-AGUA = {"sunass-cortos.html": CORTOS, "sunass-largos.html": LARGOS}
+FICHAS = gzip.decompress((FIXTURES / "cortes-agua.csv.gz").read_bytes()).decode("utf-8-sig")
+SIN_FICHAS = {"sunass-cortos.html": CORTOS, "sunass-largos.html": LARGOS}
+AGUA = {**SIN_FICHAS, "cortes-agua.csv": FICHAS}
 
 
 def _cuantos(pagina: str, n: int) -> str:
@@ -121,10 +156,48 @@ def _cuantos(pagina: str, n: int) -> str:
 
 def test_cortes_en_curso_a_las_10_de_la_manana():
     ids, lectura, _ = con(ext_sunass.cortes_de_agua, AGUA)
-    abiertos = {k[-2:]: i["valor"] for k, i in ids.items() if i["valor"]}
+    abiertos = {k[-2:]: i["valor"] for k, i in ids.items() if i["valor"] and k.startswith("agua-cortes")}
     assert abiertos == {"PE": 23, "15": 13, "13": 4, "24": 2, "14": 1, "08": 1, "25": 1, "18": 1}
-    assert ids["agua-cortes:20"]["valor"] == 0 and ids["agua-cortes:07"]["estado"] == "sin_dato"
+    assert ids["agua-cortes:20"]["valor"] == 0
     assert "sin confirmar" in lectura.detalle
+
+
+def _de_lima() -> list[str]:
+    """Los códigos de los cortes de agua de Lima en curso a esa hora."""
+    ctx = contexto(AHORA, estado={})
+    ext_sunass.cortes_de_agua(ctx)
+    return sorted(k for k, c in ctx.capas["sunass"][0].items() if c["dep"] == "15" and c["servicio"] == "agua potable")
+
+
+def _tabla(ubigeos: dict[str, str]) -> str:
+    """La tabla archivada, con esos cortes en esos distritos y sin los demás de Lima."""
+    titulos, *filas = FICHAS.splitlines()
+    columnas = titulos.split(",")
+    otras = [f for f in filas if f.split(",")[columnas.index("codigo")] not in _de_lima()]
+    nuevas = [",".join({"codigo": k, "ubigeo": u}.get(c, "") for c in columnas) for k, u in ubigeos.items()]
+    return "\n".join([titulos, *otras, *nuevas])
+
+
+def test_los_cortes_del_callao_salen_de_lima_y_no_se_cuentan_dos_veces():
+    lima = _de_lima()
+    assert len(lima) == 13
+    ids = con(ext_sunass.cortes_de_agua, {**AGUA, "cortes-agua.csv": _tabla({k: "070106" if n < 2 else "150101" for n, k in enumerate(lima)})})[0]
+    assert [ids[f"agua-cortes:{c}"]["valor"] for c in ("07", "15", "PE")] == [2, 11, 23]
+
+
+@pytest.mark.parametrize("zonal, sin_distrito, dice", [
+    ("Callao", False, 0), ("Callao", True, None), ("Equipo De Distribución Primaria", True, None), ("ATE", True, 0)])
+def test_el_callao_solo_dice_cero_si_ningun_corte_de_lima_puede_ser_suyo(zonal, sin_distrito, dice):
+    """Los 13 cortes de agua de Lima, con uno puesto en esa zonal de SEDAPAL y, según el caso, sin su distrito."""
+    ctx, lima = contexto(AHORA, estado={}), _de_lima()
+    ext_sunass.cortes_de_agua(ctx)
+    en_curso, hasta, _ = ctx.capas["sunass"]
+    en_curso[lima[0]] = {**en_curso[lima[0]], "empresa": f"SEDAPAL, {zonal}"}
+    ctx.capas["sunass-fichas"] = {k: {"ubigeo": "150101"} for k in lima if not (sin_distrito and k == lima[0])}, []
+    cortes, dudosos = ext_sunass._del_callao(ctx, en_curso)
+    callao = ext_sunass._callao(list(cortes.values()), dudosos, hasta, None)
+    assert (callao["valor"], callao["estado"]) == (dice, "sin_dato" if dice is None else "vigente")
+    assert dice is not None or "de 1 de esos cortes" in callao["motivo"]
 
 
 def test_un_corte_termina_a_la_hora_prevista_mas_tardia():
@@ -136,8 +209,8 @@ def test_un_corte_termina_a_la_hora_prevista_mas_tardia():
 def test_el_mes_entero_se_pide_una_vez_al_dia_y_los_viejos_abiertos_se_conservan():
     estado: dict = {}
     con(ext_sunass.cortes_de_agua, AGUA, estado=estado)
-    ids, _, pedidos = con(ext_sunass.cortes_de_agua, {"sunass-cortos.html": CORTOS}, "2026-12-25T14:59:59Z", estado)
-    assert pedidos == ["sunass-cortos.html"]
+    ids, _, pedidos = con(ext_sunass.cortes_de_agua, {"sunass-cortos.html": CORTOS, "cortes-agua.csv": FICHAS}, "2026-12-25T14:59:59Z", estado)
+    assert pedidos == ["sunass-cortos.html", "cortes-agua.csv"]
     assert ids["agua-cortes:24"]["valor"] == 2
     assert con(ext_sunass.cortes_de_agua, AGUA, "2026-12-25T15:00:00Z", estado)[2][0] == "sunass-largos.html"
 
@@ -146,7 +219,7 @@ def test_un_corte_reciente_que_se_anula_deja_de_contar():
     estado: dict = {}
     con(ext_sunass.cortes_de_agua, AGUA, estado=estado)
     anulados = CORTOS.replace("COMPLETO", "ANULADO")
-    ids = con(ext_sunass.cortes_de_agua, {"sunass-cortos.html": anulados}, "2026-12-24T16:00:00Z", estado)
+    ids = con(ext_sunass.cortes_de_agua, {**AGUA, "sunass-cortos.html": anulados}, "2026-12-24T16:00:00Z", estado)
     assert ids[0]["agua-cortes:13"]["valor"] == 0
 
 
@@ -162,7 +235,7 @@ def test_si_falla_el_mes_entero_se_sigue_con_lo_conocido_y_se_avisa():
 
 def test_huaraz_y_chimbote_son_de_ancash():
     for oficina in ("HUARAZ", "CHIMBOTE"):
-        ids = con(ext_sunass.cortes_de_agua, {k: p.replace("TUMBES", oficina) for k, p in AGUA.items()})[0]
+        ids = con(ext_sunass.cortes_de_agua, {**{k: p.replace("TUMBES", oficina) for k, p in AGUA.items()}, "cortes-agua.csv": FICHAS})[0]
         assert ids["agua-cortes:02"]["valor"] == 2
 
 
