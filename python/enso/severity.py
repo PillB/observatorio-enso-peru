@@ -109,10 +109,11 @@ _FWI_RE = re.compile(r"\bpeligro\s+((?:muy\s+)?\w+)\s+de\s+incendios\b")
 #: deja ``documentos.summary``: «Umbral de la estación según el PDF del COEN: amarillo.»
 _UMBRAL_RE = re.compile(r"\bumbral de la estacion segun el pdf del coen:\s+(\w+)")
 #: Un color del SENAMHI citado en el texto de un aviso («aviso naranja», «nivel rojo», «alertas amarillas», «aviso de nivel rojo»).
-_TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:de\s+(?:(?:color|nivel)\s+)?)?(\w+)")
-#: «baja de alerta roja a alerta naranja», «sube de nivel amarillo a rojo», sobre el texto plegado: el color vigente es el segundo.
+_TEXT_COLOR_RE = re.compile(r"\b(?:avisos?|nivel(?:es)?|alertas?)\s+(?:(?:de|color|nivel|aviso|alerta)\s+){0,4}(\w+)")
+#: «baja de alerta roja a alerta naranja», «el aviso amarillo sube a rojo», sobre el texto plegado: el color vigente es el segundo.
+_COLOR = r"(?:verde|amarill[oa]|naranja|roj[oa])"
 _COLOR_WORDS = r"(?:(?:la|el|aviso|nivel|color|alerta) )*"
-_FROM_TO_RE = re.compile(rf"\bdel? {_COLOR_WORDS}(?:verde|amarill[oa]|naranja|roj[oa]) al? {_COLOR_WORDS}(?=(?:verde|amarill[oa]|naranja|roj[oa])\b)")
+_FROM_TO_RE = re.compile(rf"\b(?:del? {_COLOR_WORDS}{_COLOR}|{_COLOR} (?:se )?(?:baj|pas|sub|cambi)\w+) al? {_COLOR_WORDS}(?={_COLOR}\b)")
 
 #: Vocabulario de cada escala para ``textnorm.lookup``: las claves de ``SCALES``, y las variantes que no son flexión.
 _COLORS = {"verde": "verde", "amarillo": "amarillo", "naranja": "naranja", "rojo": "rojo"}

@@ -1,8 +1,7 @@
 # 2026-12-28 · «Canta, sierra de Lima» se ubicaba en la provincia de Lima
 
 Encargo del propietario: ordenar por prioridad las fallas que encontraron las revisiones y arreglarlas. Puertas: G1, G1b, G2,
-G3b, G4 y G6. Roles: DOM y DSV (en una sesión), ARC y QRE. ADV (`severity.py`) y SEC (la lista de complejidad, que solo baja) no lo
-revisaron en sesiones aparte.
+G3b, G4 y G6. Roles, cada uno en su sesión: DOM y DSV, ARC, QRE, ADV y UXA, SEC y PRL.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -61,10 +60,10 @@ DOM y DSV, ARC y QRE leyeron el commit 9e2e9c93 y aprobaron con cambios. Cada pu
 15. DOM: el mensaje que motivó este cambio perdía «los distritos ubicados al norte de Lima Metropolitana». Fixed: `WITHIN_RE`, solo
     para Lima.
 16. QRE: «A 35 km al este de Lima, Chosica amanece bajo el lodo» perdía Chosica. Fixed: la distancia pasa solo a lo que contiene al
-    primer nombre, o a lo que se le une con «y».
+    primer nombre, o, tras «frente a», a lo que se le une con «y» (punto 26).
 17. DOM: una lista de ríos en mayúsculas daba el distrito de Lurín. Fixed.
 18. ARC: ordenar todos los nombres comunes al final ubicaba «Luya Urco», un barrio de Chachapoyas, en la provincia de Luya. Fixed.
-19. QRE: dos objeciones de arriba no tenían una prueba que pudiera fallar. Fixed: 45 cambios deliberados de estas reglas, todos notados.
+19. QRE: dos objeciones de arriba no tenían una prueba que pudiera fallar. Fixed: 56 cambios deliberados de estas reglas, todos notados.
 20. DOM: las tres muestras etiquetadas casi no contienen estos casos, así que su 0 % dice poco de este cambio. Fixed: dos lectores, sin ver
     las reglas ni su resultado y cada uno por su lado, etiquetaron 110 notas (70 de las que cambiaban y 40 que no); coinciden en 99. Notas
     con un lugar equivocado según los dos, de las 110: 12 con las reglas de antes y 5 con las nuevas. Con un lugar que falta: 29 y 12. La
@@ -79,6 +78,16 @@ DOM y DSV, ARC y QRE leyeron el commit 9e2e9c93 y aprobaron con cambios. Cada pu
     Arequipa. Fixed: «B.A.P.» anula el nombre, y en plural («los BAP Chimbote y Talara»), la enumeración.
 23. DOM y los dos lectores: los ríos «Moche, Virú, Chao y Santa» agregaban Áncash a una nota de puentes de La Libertad. Fixed: junto a ríos
     de otro departamento, el Santa no dice Áncash.
+24. ADV: el reporte 15589 del COEN, un incendio «en la localidad de Sicuani, … distrito de Ichuña» (Moquegua), ganaba la ciudad de Sicuani,
+    en Cusco, sin el «≈». Fixed: tras «localidad de», la excepción de las ciudades no vale.
+25. ADV: «aviso de nivel rojo baja a nivel naranja» se leía rojo, y antes de este cambio «el aviso naranja sube a rojo» se leía naranja y
+    «aviso nivel rojo» no daba nivel. Fixed: vale el color al que pasa. «Finaliza el aviso rojo; queda aviso amarillo» sigue siendo rojo:
+    se prefiere el más alto. Con los 1284 mensajes archivados del canal y del COEN cambia uno, y es correcto.
+26. ADV: «Huaico al este de Lima y Matucana queda aislada» perdía Matucana. Fixed: la distancia pasa con «y» solo tras «frente a».
+27. SEC: en «Alcalde Juan Ríos Vega, Cusco en emergencia», el apellido se leía como una lista de ríos y la nota perdía Cusco. Fixed.
+28. SEC y ADV midieron el costo con textos hostiles: con los límites de los lectores (300 y 600 caracteres), 0,04 segundos en el peor caso.
+29. ADV: el departamento sale como «Lima» y la capital como «Lima (Lima)», y no se distinguen. Es anterior a este cambio y está en cuatro
+    sitios de la página. Pendiente, en su propio cambio.
 
 ## Compensaciones
 

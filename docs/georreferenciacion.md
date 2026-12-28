@@ -74,8 +74,9 @@ medio, o noticias de impactos sin lugar.
   personas (Grau, Jorge Basadre), solo si el departamento va antes.
 - **Ciudades**: una capital de provincia con nombre propio (Pucallpa, Chimbote, Tarapoto)
   cuenta aunque la nota nombre otro departamento: «lluvias en Piura y Chimbote». No si
-  también es un apellido o una palabra (Yauri, Puquio, Pausa), ni en un medio regional de
-  otro departamento. Los demás distritos no cuentan, porque suelen ser un homónimo.
+  también es un apellido o una palabra (Yauri, Puquio, Pausa), ni tras «localidad de» («la
+  localidad de Sicuani, distrito de Ichuña»), ni en un medio regional de otro
+  departamento. Los demás distritos no cuentan, porque suelen ser un homónimo.
 - **Enumeraciones**: «Pampas, Colcabamba y Huachocolpa (Huancavelica)»:
   el departamento entre paréntesis o tras guion respalda a toda la
   lista, aunque el último nombre no esté en el nomenclátor; si el nombre
@@ -86,7 +87,8 @@ medio, o noticias de impactos sin lugar.
   costas de Pisco», «al suroeste de Zorritos»: se afirma el departamento
   (o la provincia si está a 10 km o menos) con menos confianza. En «a 72 km al O de
   Chimbote, Santa – Áncash» los tres nombres son la referencia, porque cada uno contiene al
-  anterior; en «a 35 km al este de Lima, Chosica amanece…» Chosica es el lugar. Si la nota
+  anterior, y en «frente a Talara y Paita», los dos; en «a 35 km al este de Lima, Chosica
+  amanece…» Chosica es el lugar. Si la nota
   también ubica algo en otra provincia del departamento, queda la provincia de la referencia
   («Temblor en Lima: a 25 km al oeste de Mala, Cañete» da Lima y Cañete). «Los distritos al
   norte de Lima Metropolitana» están en ella; en los demás lugares no se sabe, y se afirma

@@ -170,12 +170,19 @@ ANTI_RE = re.compile(
 #: «B.A.P. Tacna», «los BAP Chimbote y Talara»: buques, y no los puertos cuyo nombre llevan.
 _BAP = r"[Bb]\.?\s?[Aa]\.?\s?[Pp]\.?\s*"
 SHIP_RE = re.compile(rf"\b(?:{_BAP}|(?i:los|buques)\s+{_BAP}(?:[\"“«'‘]?[A-Z]\w+[\"”»'’]?(?:\s*,\s*|\s+[yYeE]\s+))+)[\"“«'‘]?$")
+#: «localidad de Sicuani»: un centro poblado, que puede llamarse como una ciudad de otro departamento.
+LOCALITY_RE = re.compile(r"\blocalidad(?:es)?\b", re.I)
+#: «frente a las costas de Talara y Paita»: las dos son la referencia.
+FACING_RE = re.compile(r"\bfrente\s+a\b", re.I)
+#: La palabra «ríos» en el texto sin tildes, y no el apellido de «Alcalde Juan Ríos Vega».
+_RIOS = r"(?:rios|RIOS|(?<![a-z] )Rios|(?<=[Ll]os )Rios)"
 #: «los ríos Chillón, Rímac y Lurín»: siguen siendo ríos aunque el primero no esté en el nomenclátor.
 RIVERS_RE = re.compile(
-    r"\b(?P<w>(?i:rios|quebradas|cuencas|subcuencas))\s+(?:(?i:de|del|los|las|rios)\s+){0,3}"
+    rf"\b(?P<w>{_RIOS}|(?i:quebradas|cuencas|subcuencas))"
+    r"\s+(?:(?i:de|del|los|las|rios)\s+){0,3}"
     r"(?:[A-Z][\w'’]+(?:\s+[A-Z][\w'’]+)?\s*(?:,|\s[yYeE]\s)\s*)+$")
 #: Los ríos de una enumeración, para buscar cada uno en ``LANDMARKS``.
-RIVER_LIST_RE = re.compile(r"\b(?i:rios)\s+([A-Z][\w'’]+(?:(?:\s*,\s*|\s+[yeYE]\s+|\s+)[A-Z][\w'’]+)*)")
+RIVER_LIST_RE = re.compile(rf"\b{_RIOS}\s+([A-Z][\w'’]+(?:(?:\s*,\s*|\s+[yeYE]\s+|\s+)[A-Z][\w'’]+)*)")
 #: Sedes que están en el lugar que nombran: «Hospital de Chosica», «Universidad de Piura», «valle de Ica».
 LOCATED_RE = re.compile(
     r"^(?:plaza|parque|malec[oó]n|estadio|coliseo|mercados?|hospital|colegio|aeropuerto|terminal|universidad|"
@@ -596,15 +603,16 @@ class Gazetteer:
     @staticmethod
     def _distance(before: str, codes: set[str], prev: Optional[Match], gap: Optional[str]) -> Optional[float]:
         """Los kilómetros de «a 71 km al S de Camaná». En «a 72 km al O de Chimbote, Santa – Áncash» valen para los tres, porque
-        cada uno contiene al anterior, y en «frente a Talara y Paita», para los dos; en «a 35 km al este de Lima, Chosica
-        amanece…» Chosica es el lugar."""
+        cada uno contiene al anterior, y en «frente a Talara y Paita», para los dos; en «al este de Lima, Chosica amanece…» y
+        «al este de Lima y Matucana queda…», el segundo es el lugar."""
         rel = RELATIVE_RE.search(before)
         if rel:
             within = codes == {"1501"} and WITHIN_RE.search(before)
             return None if within else float((rel.group("km") or "30").replace(",", "."))
         if prev is None:
             return None
-        shared = gap.strip().lower() in ("y", "e") or Gazetteer._contains(codes, prev.codes)
+        both = gap.strip().lower() in ("y", "e") and FACING_RE.search(prev.evidence)
+        shared = both or Gazetteer._contains(codes, prev.codes)
         return prev.relative_km if shared else None
 
     @staticmethod
@@ -654,9 +662,11 @@ class Gazetteer:
         if pl:
             picked.setdefault("15", Place("15", pl.confidence, "texto", pl.evidence))
 
-    def _own_place(self, name: str, code: str, mentioned: set[str]) -> bool:
-        """Un nombre único vale si la nota no nombra otro departamento, o si es una ciudad («Lluvias en Piura y Chimbote»)."""
-        return not mentioned or code[:2] in mentioned or name in self.cities
+    def _own_place(self, m: Match, code: str, mentioned: set[str]) -> bool:
+        """Un nombre único vale si la nota no nombra otro departamento, o si es una ciudad («Lluvias en Piura y Chimbote»). No,
+        «localidad de Sicuani, distrito de Ichuña»."""
+        city = m.name in self.cities and not LOCALITY_RE.search(m.evidence)
+        return not mentioned or code[:2] in mentioned or city
 
     @staticmethod
     def _referred_provinces(picked: dict[str, Place], away: dict[str, Place]) -> None:
@@ -850,7 +860,7 @@ class Gazetteer:
             if len(cands) != 1 or not m.cue:
                 continue
             c = cands[0]
-            if not self._own_place(m.name, c, mentioned):
+            if not self._own_place(m, c, mentioned):
                 continue  # el texto nombra otro departamento: es un homónimo (un anexo, un estadio…)
             if m.cue != "level":
                 if default_dep and c[:2] != default_dep:

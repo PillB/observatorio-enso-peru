@@ -355,6 +355,9 @@ def test_a_message_that_names_more_parts_of_a_region_is_not_a_repeat(said, fits)
     ("del nivel rojo al naranja", "Naranja", True), ("aviso rojo", "Rojo", False), ("baja de nivel naranja a verde", "Verde", True),
     # «El SENAMHI mantiene un aviso de nivel rojo para Tumbes» (canal, 4-12-2026) quedaba sin nivel.
     ("aviso de nivel rojo", "Rojo", False), ("aviso de nivel naranja", "Naranja", True),
+    ("aviso nivel rojo", "Rojo", False), ("baja de aviso de nivel rojo a nivel naranja", "Naranja", True),
+    # El color al que pasa, sin «de … a …»: «el aviso amarillo sube a rojo» se leía amarillo.
+    ("el aviso de nivel rojo baja a nivel naranja", "Naranja", True), ("el aviso amarillo sube a rojo", "Rojo", False),
 ])
 def test_a_message_that_changes_the_color_counts_the_new_one(said, label, fits):
     """«Baja de alerta roja a alerta naranja» se leía rojo: salía una segunda entrada, roja, del mismo aviso naranja."""

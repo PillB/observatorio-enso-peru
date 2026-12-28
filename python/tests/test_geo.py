@@ -88,6 +88,11 @@ def test_reported_misplacements(title, codes):
     ("Senamhi alerta del riesgo de desbordes de los ríos Chira, Piura y Tumbes por lluvias intensas", ["20", "24"]),
     ("DESBORDE DE LOS RÍOS RÍMAC Y LURÍN", ["15"]),
     ("Ríos Chira y Tumbes superan umbrales rojos de caudal", ["20", "24"]),
+    ("CRECIDA DE RÍOS CHIRA Y TUMBES", ["20", "24"]),
+    ("Los Ríos Chillón, Rímac y Lurín aumentan su caudal", ["15"]),
+    # Ríos también es un apellido.
+    ("Alcalde Juan Ríos Vega, Cusco en emergencia por huaicos", ["08"]),
+    ("Alcalde Ríos Piura declara emergencia en Cusco", ["08"]),
     ("Los ríos Chillón, Rímac y Lurín superaron los valores normales", ["15"]),
     # «a 72 km al O de Chimbote, Santa – Áncash»: todos son la referencia, y no el lugar del sismo.
     ("Sismo de magnitud 3.6: referencia 72 km al O de Chimbote, Santa - Áncash", ["02"]),
@@ -101,6 +106,8 @@ def test_reported_misplacements(title, codes):
     ("Al sur de Ica, Nasca reporta huaicos", ["1103"]),
     ("Lluvias al norte de Lima, Huaral y Barranca", ["1506", "1502"]),
     ("Mar frente a Talara y Paita supera en 10 °C su temperatura habitual", ["20"]),
+    ("Mar cálido frente a las costas de Talara y Paita", ["20"]),
+    ("Huaico al este de Lima y Matucana queda aislada", ["150701"]),
     # … y no si solo da la distancia.
     ("Choque en Huaral, a 80 km de Lima", ["1506"]),
     ("Temblor en Camaná: sismo de 4.5 a 71 km al sur de Camaná, Arequipa", ["0402"]),
@@ -155,6 +162,9 @@ def test_reported_misplacements(title, codes):
     # Una ciudad que es capital de provincia no es un homónimo, aunque la nota nombre otros departamentos.
     ("Emergencia por lluvias en Pucallpa, Piura y Tumbes", ["250101", "20", "24"]),
     ("Lluvias en Piura y Chimbote", ["20", "021801"]),
+    # … y no si es una localidad: su nombre se repite (reporte 15589 del COEN, 6-11-2026).
+    ("Incendio en la localidad de Sicuani, sector de Qala Qala, distrito de Ichuña, provincia de General Sánchez Cerro", ["180204"]),
+    ("Lluvias en la localidad de Iquitos, distrito de Tambogrande, Piura", ["200114"]),
     ("Chimbote: trasladan a Lima a una niña con dengue", ["021801", "1501"]),
     ("Lluvias en Arequipa: colapsa un puente en Chaglla", ["04"]),
     ("Verónika Mendoza asume en Cusco. Para Mendoza, lo primero son las lluvias", ["08"]),
