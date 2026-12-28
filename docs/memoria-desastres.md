@@ -915,9 +915,9 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   publica la serie, debe reemplazarla.
 - **Cuadros del COEN que no se entienden.** 116 reportes quedan sin cifras de daños (`cuadrosSinLeer` en
   `fuentes.json`): sus daños existen y no están en los totales. Se prefiere eso a publicar una cifra en la columna
-  equivocada (T150 en [TRADEOFFS.md](TRADEOFFS.md)). 64 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
+  equivocada (T160 en [TRADEOFFS.md](TRADEOFFS.md)). 64 filas que no tienen cifras de otra fuente lo dicen («sin leer»). Casi
   un tercio son fichas rápidas con «SI/NO» y cantidades, que no son un cuadro.
-- **Reportes del COEN en la fila de otra emergencia** (T153). Un reporte que se une por lugar y fecha puede ser de otro evento del
+- **Reportes del COEN en la fila de otra emergencia** (T163). Un reporte que se une por lugar y fecha puede ser de otro evento del
   mismo distrito en esos días. En Tambo (La Mar, Ayacucho) hubo un incendio el 11 de octubre de 2026 en Santanhuaylla y otro el 13
   en Osno, y el SINPAD solo tiene una ficha de esos días: la fila trae las 8 hectáreas del primero y el fallecido del segundo. De
   las 17 filas que suman lo que cuenta un segundo reporte, en 11 los dos reportes dan días distintos, con 3 días de diferencia
@@ -929,8 +929,8 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   reportes de 2025 y 2026, que sí tienen el PDF, le pasa a 39 de 7 511.
 - **Totales de provincia que incluyen a sus distritos.** En diciembre de 2025 el COEN dio el total de cultivos dañados por las
   heladas en cuatro provincias de Huánuco (Huamalíes, Huánuco, Ambo y Marañón), y ocho fichas de sus distritos traen su propia
-  evaluación. Una parte de esas hectáreas está contada dos veces; los reportes no permiten saber cuánta (T154).
-- **Fallecidos que cuenta el COEN y no la evaluación oficial** (T155). En 10 emergencias de 2025 y 2026 el reporte del COEN cuenta 20
+  evaluación. Una parte de esas hectáreas está contada dos veces; los reportes no permiten saber cuánta (T164).
+- **Fallecidos que cuenta el COEN y no la evaluación oficial** (T165). En 10 emergencias de 2025 y 2026 el reporte del COEN cuenta 20
   fallecidos y la EDAN del SINPAD, ninguno (6 en Anco, 4 en Cachachi). Manda la EDAN, como en las demás cifras, así que no están
   en los totales; el enlace al reporte sí está en la fila.
 - **Prensa.** Hay más notas de las ciudades con medios en línea y de los últimos años (los archivos en línea de la

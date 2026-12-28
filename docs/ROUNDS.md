@@ -37,14 +37,14 @@ personas que habitantes» bajaba a 750 los 1 950 afectados de Yunga, que en el r
 |---|---|
 | Agregar al lector anterior los rubros que faltan | Es lo mínimo, pero sigue adivinando por cercanía: el próximo rubro desconocido vuelve a caer en «VIVIENDA», y nadie se entera |
 | No publicar daños del COEN | Quita también los ciertos: 36 fallecidos que no estaban en ninguna fila, y casi todos los daños desde junio de 2026, cuando termina la copia de la EDAN |
-| Leer el PDF con la posición de cada palabra (`pdftotext -bbox`) | Da coordenadas exactas, pero la cosecha guarda solo el texto: habría que volver a bajar los 7 662 PDF, unas 11 horas a uno cada 5 s. El texto con columnas basta para el 98,5 %. Trade-off T152 |
+| Leer el PDF con la posición de cada palabra (`pdftotext -bbox`) | Da coordenadas exactas, pero la cosecha guarda solo el texto: habría que volver a bajar los 7 662 PDF, unas 11 horas a uno cada 5 s. El texto con columnas basta para el 98,5 %. Trade-off T162 |
 | **Contar las columnas, repartirlas entre los rubros y dejar en blanco lo que no calza** | Elegida: lo desconocido ocupa su columna en vez de prestársela a la vecina |
 
 1. Un cuadro con otro orden o un rubro nuevo se lee mal con seguridad. Fixed: una palabra desconocida es un rubro que no se publica;
    si dos lecturas que dan cifras distintas quedan casi igual de centradas, no vale ninguna; y nunca se publican más viviendas destruidas que personas.
-2. Los fallecidos no tienen una comprobación como la de las viviendas. Trade-off T151.
+2. Los fallecidos no tienen una comprobación como la de las viviendas. Trade-off T161.
 3. Un reporte sin cifras se lee como «no hubo daños». Fixed: la fila dice «sin leer» en `ImpactoReportado` y en su descripción, la
-   página lo explica, y se cuenta en `cuadrosSinLeer` y en el informe de la cosecha. Trade-off T150.
+   página lo explica, y se cuenta en `cuadrosSinLeer` y en el informe de la cosecha. Trade-off T160.
 4. El lector se ajustó mirando los mismos cuadros con que se prueba. Fixed: la muestra de 360 se sacó después del último cambio del
    lector y sin los reportes ya mirados; sin ninguna diferencia, los mal leídos pueden ser todavía hasta el 1,3 % (límite
    superior de una cola, 95 % de confianza, con el peso de cada grupo), de los 7 277 reportes que se leen y nadie había mirado. La primera muestra, de 140, tenía ese defecto. Las coincidencias exactas con la EDAN
