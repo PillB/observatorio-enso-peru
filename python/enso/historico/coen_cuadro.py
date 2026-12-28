@@ -624,11 +624,18 @@ def read(block: str) -> dict[str, dict[str, float]]:
     return out
 
 
-#: Los renglones de la ficha «SI/NO» de los primeros reportes que cuentan daños que el catálogo guarda.
-_FORM = re.compile(r"^\s*(?:Lesionados|Desaparecidos|Fallecidos|Viviendas|V[ií]as|Establecimientos de Salud|"
-                   r"Instituciones Educativas)\b.*?\s{2,}(S[ÍI]|NO)\b", re.M)
+#: Los renglones de la ficha «SI/NO» de los primeros reportes que cuentan daños que el catálogo guarda. Los cultivos y la
+#: cobertura natural están en la segunda mitad de la ficha, a la derecha de otro renglón.
+_FORM = re.compile(r"(?:^\s*(?:Lesionados|Desaparecidos|Fallecidos|Viviendas|V[ií]as|Establecimientos de Salud|"
+                   r"Instituciones Educativas)|\s(?:Agricultura|Cobertura Natural))\b.*?\s{2,}(S[ÍI]|NO)\b", re.M)
+
+
+#: La lista de lo dañado que traen otros mientras se evalúa: «• Cobertura natural destruida».
+_LISTED = re.compile(r"^\s*[•·–-]\s*(?:Cobertura natural|Pastos?|Cultivos?|Agricultura|Viviendas?|V[ií]as?|Personas?|"
+                     r"Instituci[oó]n(?:es)? educativas?|Establecimientos? de salud|Infraestructura de transporte|"
+                     r"Daños a la salud)\b", re.M | re.I)
 
 
 def marked(block: str) -> bool:
-    """Si el reporte trae la ficha «SI/NO» y marca con «SI» algún daño que el catálogo guarda, sin decir cuántos."""
-    return any(m.group(1) != "NO" for m in _FORM.finditer(block))
+    """Si el reporte marca con «SI» en su ficha, o nombra en una lista, algún daño que el catálogo guarda, sin decir cuántos."""
+    return bool(_LISTED.search(block)) or any(m.group(1) != "NO" for m in _FORM.finditer(block))
