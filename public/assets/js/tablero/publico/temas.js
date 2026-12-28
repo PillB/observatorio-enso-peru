@@ -7,6 +7,7 @@ import { geografia } from '../cortes-geo.js';
 import { afuera } from '../modelo1.js';
 import { detalleDimension } from '../pantalla1.js';
 import { chip, enlace, hora } from '../piezas.js';
+import { horasDesde } from '../tiempo.js';
 
 const API = '/api/tablero/publico';
 const PACIENCIA = 20e3;
@@ -25,7 +26,21 @@ export const TEMAS = {
 const PESTANAS = ['resumen', 'mapa'];
 const ESTADO = { ok: ['conteo', 'Al día'], atrasado: ['atrasado', 'Atrasado'], sin_dato: ['sin_dato', 'Sin dato'], error: ['sin_dato', 'No respondió'] };
 
-const fuente = (ahora) => (f) => html`<li>${chip(...ESTADO[f.estado])} ${enlace(f.url, f.institucion)}: ${f.producto}. ${f.datosHasta ? html`Datos hasta: ${hora(f.datosHasta, ahora)}` : 'Sin fecha'}</li>`;
+/** El documento trae el estado de cuando se armó: si el robot se detiene, una fuente vence y ahí sigue «ok». Se mira otra vez con la hora de
+ * quien lee. Las que listan hechos pueden venir sin ``datosHasta``: de esas cuenta cuándo se leyeron. */
+function estadoDe(f, ahora) {
+  const desde = f.datosHasta ?? f.leidoEn;
+  if (f.estado !== 'ok') return ESTADO[f.estado];
+  if (!desde) return ['sin_dato', 'Sin fecha'];
+  return ESTADO[horasDesde(desde, ahora) <= f.maxAtrasoHoras ? 'ok' : 'atrasado'];
+}
+
+function deCuando(f, ahora) {
+  if (f.datosHasta) return html`Datos hasta: ${hora(f.datosHasta, ahora)}`;
+  return f.leidoEn ? html`Leído: ${hora(f.leidoEn, ahora)}` : 'Sin fecha';
+}
+
+const fuente = (ahora) => (f) => html`<li>${chip(...estadoDe(f, ahora))} ${enlace(f.url, f.institucion)}: ${f.producto}. ${deCuando(f, ahora)}</li>`;
 
 /** Una página entera. ``vista``: la pestaña abierta y los límites del mapa, si el tema los usa. */
 export function pagina(id, doc, ahora, vista = {}) {
@@ -46,27 +61,34 @@ async function pide() {
   return r.json();
 }
 
+/** Los enlaces y desplegables que se leen igual que ``e``: con su lugar entre ellos se vuelve a encontrar el mismo. */
+const iguales = (caja, { tagName, href, textContent }) => [...caja.querySelectorAll('a[href], summary')].filter((x) => x.tagName === tagName && x.href === href && x.textContent === textContent);
+
 /** Lo que la persona tiene abierto y dónde está su foco: se repone al dibujar otra vez. */
 function enUso(caja) {
-  const activo = caja.ownerDocument.activeElement, boton = caja.contains(activo) ? Object.entries(activo.dataset)[0] : null;
-  return { boton, abiertos: [...caja.querySelectorAll('details')].map((d) => d.open) };
+  const activo = caja.ownerDocument.activeElement, dentro = caja.contains(activo), boton = dentro ? Object.entries(activo.dataset)[0] : null;
+  const otro = dentro && !boton && { tagName: activo.tagName, href: activo.href, textContent: activo.textContent, lugar: iguales(caja, activo).indexOf(activo) };
+  return { boton, otro, abiertos: [...caja.querySelectorAll('details')].map((d) => d.open) };
 }
 
-function repone(caja, { boton, abiertos }) {
+function repone(caja, { boton, otro, abiertos }) {
   const ahora = [...caja.querySelectorAll('details')];
   if (ahora.length === abiertos.length) ahora.forEach((d, k) => { d.open = abiertos[k]; });
   if (boton) caja.querySelector(`[data-${boton[0]}="${CSS.escape(boton[1])}"]`)?.focus({ preventScroll: true });
+  if (otro) iguales(caja, otro)[otro.lugar]?.focus({ preventScroll: true });
 }
 
 export async function montar(caja, { resto, anota }) {
   const id = caja.dataset.subpestana, { tema } = TEMAS[id];
-  let doc = await pide(), pestana = PESTANAS.includes(resto) ? resto : 'resumen', falla = false;
+  let doc = await pide(), pestana = PESTANAS.includes(resto) ? resto : 'resumen', falla = false, dibujado = null;
   const limites = geografia({ avisa: () => dibuja() });
 
   function dibuja() {
     if (!caja.isConnected) return;
+    const nuevo = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos })}`);
+    if (nuevo === dibujado) return; // quien lee con teclado o con lector de pantalla no pierde su lugar
     const antes = enUso(caja);
-    caja.innerHTML = String(html`${falla ? html`<p class="tb-nota" role="status">No llegó la última actualización. Se muestra lo anterior, con su hora.</p>` : ''}${pagina(id, doc, Date.now(), { pestana, geo: limites.datos })}`);
+    caja.innerHTML = dibujado = nuevo;
     repone(caja, antes);
   }
 

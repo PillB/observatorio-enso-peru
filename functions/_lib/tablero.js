@@ -96,10 +96,10 @@ async function estado({ db, env, request }) {
 const horasDesde = (f) => (f ? Math.max(0, Math.round((Date.now() - Date.parse(f.generado_en)) / 36e3) / 100) : null); // centésimas: la vigilancia avisa a las 3 h 01 min
 
 async function salud(env) {
-  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdeTormentas: null };
+  const nada = { configurado: false, horasDesdeExterno: null, horasDesdeProspectiva: null, horasDesdePublico: null, horasDesdeTormentas: null };
   if (!env.TABLERO_DB || !Object.keys(cuentas(env)).length || !tokenListo(env)) return json(nada);
-  const [e, p, t] = await Promise.all(['externo', 'prospectiva', 'tormentas'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
-  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdeTormentas: horasDesde(t) });
+  const [e, p, u, t] = await Promise.all(['externo', 'prospectiva', 'publico', 'tormentas'].map((tipo) => ultimoDocumento(env.TABLERO_DB, env, tipo, 'generado_en')));
+  return json({ configurado: true, horasDesdeExterno: horasDesde(e), horasDesdeProspectiva: horasDesde(p), horasDesdePublico: horasDesde(u), horasDesdeTormentas: horasDesde(t) });
 }
 
 const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : fail(403, 'Solo quien administra el tablero puede hacer esto.'));

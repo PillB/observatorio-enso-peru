@@ -33,6 +33,16 @@ test('una fuente que no respondió se dice en la página de su tema', () => {
   assert.match(dice('combustible', doc([ficha('minem-emergencias', { estado: 'error', datosHasta: null })])), /No respondió[\s\S]*Sin fecha/);
 });
 
+test('si el robot se detiene, a los tres días ninguna fuente sigue «Al día», aunque el documento diga que lo estaba', () => {
+  const plazo = { maxAtrasoHoras: 24, leidoEn: '2026-12-28T17:30:00Z' };
+  const d = doc([ficha('sunass-cortes', plazo), ficha('sunass-detalle', { ...plazo, datosHasta: null })]);
+  const estados = (ahora, x = d) => [...pagina('agua', x, ahora, { pestana: 'resumen', geo: {} }).toString().split('De cuándo son los datos')[1].matchAll(/<li><span[^>]*>([^<]*)/g)].map((m) => m[1].trim());
+  assert.deepEqual(estados(AHORA), ['Al día', 'Al día']);
+  assert.deepEqual(estados(AHORA + 3 * 864e5), ['Atrasado', 'Atrasado']);
+  assert.deepEqual(estados(Date.parse('2026-12-29T17:15:00Z')), ['Atrasado', 'Al día'], 'sin fecha del dato cuenta cuándo se leyó');
+  assert.deepEqual(estados(AHORA, doc([ficha('sunass-detalle', { datosHasta: null, leidoEn: null })])), ['Sin fecha']);
+});
+
 test('un documento de ejemplo se rotula; uno real no', () => {
   assert.match(dice('vias', doc(TODAS, [], true)), /Datos de ejemplo/);
   assert.doesNotMatch(dice('vias', doc(TODAS)), /Datos de ejemplo/);

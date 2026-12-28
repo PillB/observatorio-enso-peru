@@ -82,4 +82,15 @@ def test_la_pestana_del_mapa_queda_en_la_direccion_y_una_falla_no_borra_lo_que_s
     page.goto(f"{sitio}/tablero/#/publico/medicinas")
     fila = page.locator("tr", has_text="Hospital sin sueros")
     assert fila.get_by_role("link").get_attribute("href") == "https://www.gob.pe/nota-1"
+    enfocado = "() => [document.activeElement.tagName, document.activeElement.href, document.activeElement.isConnected]"
+    fila.get_by_role("link").focus()
+    page.evaluate("() => { window.mismo = document.activeElement; }")
+    with page.expect_response("**/api/tablero/publico"):
+        page.clock.run_for(301_000)
+    assert page.evaluate("() => document.activeElement === window.mismo"), "si nada cambió, no se dibuja otra vez"
+    falla.append(1)
+    with page.expect_response("**/api/tablero/publico"):
+        page.clock.run_for(301_000)
+    page.get_by_text("No llegó la última actualización").wait_for()
+    assert page.evaluate(enfocado) == ["A", "https://www.gob.pe/nota-1", True] and not page.evaluate("() => window.mismo.isConnected")
     ctx.close()

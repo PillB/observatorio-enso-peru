@@ -25,7 +25,9 @@ from test_tablero_pantallas import (  # noqa: F401
     _callan,
     _lleno,
     abre,
+    firefox,
     sitio,
+    webkit,
 )
 from test_tablero_vivo import CHICAS, _en_sala
 

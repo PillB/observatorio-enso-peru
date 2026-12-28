@@ -18,7 +18,11 @@
 | R3 | `main` ya no separa lo público por el modo del sitio. «publico» sigue la misma regla que «externo»: vale el último documento de verdad, y un ejemplo solo en demostración | Las de `tablero_ingesta.test.mjs` y `tablero_tormentas.test.mjs` |
 | R5 | La primera pantalla mide lo dibujado y se acomoda (`encaja.js`): se pasaba 15 px con los datos de esa tarde | `test_un_dia_con_textos_mas_largos_tambien_cabe_y_no_pierde_ningun_tema` |
 | R6, revisión automática de #293 | En la sala, cada corte de agua que no entraba salía como un estado oficial. La ventana de «Indicadores» decía «En rojo, .» y, en el celular, un corte sin cifra decía «sin dato conexiones» | Las tres últimas de `tablero-cortes.test.mjs` |
-| R8 | El acomodo no se probó con los datos públicos de ese día: el sitio no se lee desde la máquina de trabajo | Sin prueba: es un informe |
+| R6, revisión de #337 | «De cuándo son los datos» repetía el estado de cuando se armó el documento: con el robot detenido, una fuente vencida seguía «Al día». Ahora se calcula con la hora de quien mira | `si el robot se detiene, a los tres días…` |
+| R6, revisión de #337 | Si solo fallaba el envío de la parte pública, nadie se enteraba. `salud` da sus horas y la vigilancia abre su aviso; antes del primer envío, no | `si solo falla el envío de la parte pública…` |
+| R6, revisión de #337 | Cada cinco minutos se perdía el foco. No se redibuja lo que no cambió, y si cambió, el foco vuelve al mismo enlace o desplegable | `test_la_pestana_del_mapa_queda_en_la_direccion…` |
+| R6, revisión de #344 | Con la tabla y la página del MTC caídas a la vez se perdían los tramos ya conocidos. Siguen con su fecha | `test_si_fallan_las_dos_siguen_los_tramos_del_reporte_guardado_con_su_fecha` |
+| R8 | El equipo dueño abrió las páginas y «Cómo amaneció» con los datos públicos de las 15:54: caben a 1366 × 768, a 1920 × 1080 y en la sala | Sin prueba: es un informe |
 
 ## Compensaciones
 

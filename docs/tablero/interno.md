@@ -23,7 +23,7 @@ y nunca repiten lo enviado.
 | `GET historial?id=`, `GET exportar?tipo=` | Quien escribe ese tipo | Las revisiones con autor y hora; un CSV, con las horas en UTC y el título de esas columnas que lo dice |
 | `GET config`, `POST config` `{expectedRev, config}` | `admin` | Vencimientos, peligros, reglas y cortes de acción |
 | `POST ingesta/externo`, `POST ingesta/publico`, `POST ingesta/prospectiva`, `POST ingesta/tormentas` | El robot | 201 si es más nuevo; 200 si es idéntico; 409 si no es más nuevo. Los tres primeros dicen con `demo` si son un ejemplo, que en modo `real` se rechaza; el de tormentas, siempre `false`: son datos públicos y de verdad en cualquier modo. Al guardar ese y el público se borra el anterior |
-| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdeTormentas"}` |
+| `GET salud` | Público | `{"configurado", "horasDesdeExterno", "horasDesdeProspectiva", "horasDesdePublico", "horasDesdeTormentas"}` |
 | `GET tormentas` | Público | El último documento `tablero-tormentas/1` ([tormentas](../tormentas.md)) o `null`; se guarda 60 s en la caché de Cloudflare |
 | `GET publico` | Público | El último `tablero-publico/1` tal cual: agua, vías, combustible, medicinas, precios y protestas. Lo arma el robot (`ext_publico.py`) y, al recibirlo, se rechaza entero si trae una fuente fuera de la lista de `functions/_lib/tablero-publico.js`, algo anotado a mano o un campo fuera del contrato. `null` si no hay documento; se guarda 60 s |
 
