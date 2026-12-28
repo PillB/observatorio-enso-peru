@@ -335,11 +335,11 @@ SOURCES: list[Source] = [
     Source("cpc-rnino34", "NOAA / CPC", "Anomalía mensual relativa de TSM Niño 3.4 (ERSSTv6, serie mensual del RONI)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/Rnino34.ascii.txt"],
            _txt(lambda t: cpc.parse_monthly_anom(t, name="rnino34")), 31, 50, "index", "cpc-rnino34.txt",
-           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"),
     Source("cpc-roni", "NOAA / CPC", "RONI — Índice Oceánico Relativo de El Niño (oficial)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="roni")),
            31, 80, "index", "cpc-roni.txt", critical=True,
-           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"),
+           docs="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"),
     Source("cpc-oni", "NOAA / CPC", "ONI — Índice Oceánico de El Niño (tradicional)",
            ["https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"], _txt(lambda t: cpc.parse_seasonal(t, name="oni")),
            31, 80, "index", "cpc-oni.txt"),
@@ -2355,7 +2355,7 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
     rain_layer_vs_table(feed_status, levels, today, log, _alert_items(feed))
     # Nivel y zonas de los avisos del SENAMHI desde su GeoServer (IDESEP): responde desde fuera del Perú, a diferencia
     # de la tabla de avisos y de la copia del INDECI (docs/niveles-de-aviso.md, «diciembre de 2026»).
-    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log))
+    zone_levels(feed, _live_fetcher(fetcher, fixtures, offline), log, _new_on_maps(levels, feed_now, prev, log), feed_now)
     sourcefeed.places_from_zones(_alert_items(feed), feed_now)
     # Un aviso sin nivel de una fuente que sí los asigna es un cambio de formato, no «sin nivel» (docs/niveles-de-aviso.md).
     sourcefeed.audit_feed_levels(feed, log, feed_now)
@@ -2752,7 +2752,7 @@ def _new_on_maps(levels, now: datetime, prev: "PreviousPublication", log: EventL
     return find_new
 
 
-def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None) -> None:
+def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None, now: Optional[datetime] = None) -> None:
     """Nivel y zonas por distrito de los avisos meteorológicos del SENAMHI (``senamhi_idesep.apply``) y zonas de los
     boletines de corto plazo del COEN (``senamhi_idesep.short_term``). Sin conexión (pruebas, fixtures) solo lo
     segundo, que sale de las capas ya leídas."""
@@ -2764,7 +2764,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None) -> None:
     items = group.get("items") or []
     if fetcher is not None:
         try:
-            res = idesep.apply(items, _idesep_get(fetcher), find_new)
+            res = idesep.apply(items, _idesep_get(fetcher), find_new, now)
         except Exception as exc:  # noqa: BLE001 — sin zonas, los avisos quedan con lo que tenían
             res = {"read": 0, "skipped": 0, "problems": [f"{type(exc).__name__}: {exc}"[:200]], "unread": []}
         group["zonesFrom"] = {"source": "idesep", "read": res["read"], "skipped": res["skipped"]}
@@ -2787,7 +2787,8 @@ def _guarded(what: str, give_zones, items: list[dict], log: EventLog) -> None:
 
 def _log_idesep(res: dict, log: EventLog) -> None:
     """``idesep-unread``: avisos que citan su número y cuyos mapas no se pudieron leer o no coinciden con su vigencia;
-    ``idesep-level-vocab``: un nivel fuera de la escala (``Nivel 1`` a ``Nivel 4``)."""
+    ``idesep-level-vocab``: un nivel fuera de la escala (``Nivel 1`` a ``Nivel 4``); ``idesep-replaced-unseen``: días que el
+    SENAMHI reemplazó por los de un aviso que aquí no se ve."""
     if res["problems"] or res["skipped"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-unread",
                 f"{res['skipped']} aviso(s) meteorológico(s) del SENAMHI sin mapas legibles en su GeoServer (IDESEP), "
@@ -2795,6 +2796,10 @@ def _log_idesep(res: dict, log: EventLog) -> None:
                 + ("; ".join(res["problems"]) or "Sin la vigencia del aviso (la da el PDF del COEN) no se sabe qué mapa "
                    "es el suyo") + ". Esos avisos quedan «Nivel pendiente» en el "
                 "mapa. Revisar la capa g_aviso:view_aviso (enso/senamhi_idesep.py, docs/niveles-de-aviso.md).")
+    if res.get("kept"):
+        log.add("warning", "senamhi-idesep", "parse", "idesep-replaced-unseen",
+                f"El SENAMHI reemplazó {', '.join(res['kept'][:6])} por otro aviso que aquí no se ve o no se pudo dibujar: siguen "
+                "pintados hasta que se vea. Revisar enso/avisos_cerrados.py y los mapas de los avisos siguientes.")
     if res["unread"]:
         log.add("warning", "senamhi-idesep", "parse", "idesep-level-vocab",
                 f"Los mapas de avisos del SENAMHI traen niveles fuera de la escala «Nivel 1» a «Nivel 4»: "
