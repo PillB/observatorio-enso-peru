@@ -12,7 +12,7 @@ const { contrastar } = await import(new URL('contraste.js', JS));
 const { faltantes, noAtiende, nombreAmbito, registros, tablaMedidas, tablaPeligros } = await import(new URL('detalle.js', JS));
 const { agrupa, detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
 const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
-const { diasTabla, lluvia, medidas, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { diasTabla, lluvia, medidas, modelos, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
 const { filaMedida, pantalla2 } = await import(new URL('pantalla2.js', JS));
@@ -98,7 +98,7 @@ function todo(docs) {
   for (const x of contraste.lineas) x.zona = x.lugar;
   return [
     pantalla1({ ...deDocs(docs, t, tabla), proximo: v.proximo }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
-    pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
+    pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
     ...['continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion'].map((x) => registros(x, v, zona)), ...filas.map((f) => detalleDimension(f, t)),
     tablaMedidas(v), tablaPeligros(peligros(v)), detalleVencidos(bloques, t, (tipo, a) => a),
   ].join('\n');
@@ -139,7 +139,7 @@ test('medidas: primero lo que espera decisión, de lo que vence antes a lo que v
   assert.equal(porDecidir(l), 3);
   assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Propuesta · largo plazo · Canales/);
   assert.match(texto(filaMedida(l[0])), /Vencida vencida Aprobada · corto plazo · Canales · 2 ene/);
-  const titulo = (lista) => texto(pantalla2({ tabla: [], dias: [], zonas: [], medidas: lista, senales: [], avances: [], corrida: null, demo: {}, hayInterno: true }, AHORA));
+  const titulo = (lista) => texto(pantalla2({ tabla: [], dias: [], zonas: [], modelos: [], medidas: lista, senales: [], avances: [], corrida: null, demo: {}, hayInterno: true }, AHORA));
   assert.match(titulo(l), /Medidas y señales Por decidir: 3 de 5 /);
   assert.match(titulo(Array(4).fill(l[4])), /Medidas y señales Ver las 4 /);
   assert.doesNotMatch(titulo(Array(3).fill(l[4])), /Por decidir|Ver las/);

@@ -321,6 +321,32 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
         assert p.evaluate("document.documentElement.scrollHeight <= innerHeight"), "el diagrama ya no cabe entero en 1366 × 768"
 
 
+class _ConVista:
+    """Un navegador donde alguien ya dejó dos secciones plegadas, y con ``traba`` ninguna se abre."""
+
+    def __init__(self, navegador, traba=False):
+        self.navegador, self.traba = navegador, traba
+
+    def new_context(self, **como):
+        contexto = self.navegador.new_context(**como)
+        vista = json.dumps({"v": 1, "orden": {}, "plegadas": ["zonas", "medidas"], "ocultos": {}})
+        contexto.add_init_script(f"localStorage.setItem('enso-tablero-preferencias-v1', {json.dumps(vista)})")
+        if self.traba:
+            contexto.add_init_script("addEventListener('click', (e) => e.stopImmediatePropagation(), true)")
+        return contexto
+
+
+@pytest.mark.browser
+def test_el_mapa_abre_todo_lo_que_empieza_plegado_o_dice_que_no_pudo(motores):
+    with camara.servidor(RAIZ / "public") as base:
+        def copia(navegador):
+            c = camara.Camara(navegador, RAIZ, base, (mapa.FUENTE / "captura.js").read_text(encoding="utf-8").rstrip().rstrip(";"))
+            return c.una("escritorio", {"id": "viene", "ruta": "#/viene", "cuenta": True, "espera": ".tb-p2", "lugares": []})["html"]
+        assert copia(_ConVista(motores("chromium"))).count('aria-expanded="true"') == 2
+        with pytest.raises(RuntimeError, match="viene: no se abre zonas, medidas"):
+            copia(_ConVista(motores("chromium"), traba=True))
+
+
 @pytest.mark.browser
 def test_las_pantallas_de_verdad_tienen_esos_lugares(motores):
     """Los selectores del mapa contra el Tablero de hoy: si alguien mueve o quita un panel, el mapa mentiría."""
