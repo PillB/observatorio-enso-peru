@@ -250,7 +250,9 @@
 
 /* «Indicadores»: cuatro listas, una por clase. Cada fila abre su ventana; a su lado, la página donde se ve completo. */
 .tb-p4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; align-items: start; }
-.tb-p4 .tb-clase-metrica { grid-column: 1 / -1; }
+.tb-p4 .tb-clase-metrica, .tb-p4 .tb-clase-ciudad { grid-column: 1 / -1; }
+.tb-ciudades { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+.tb-p4 .tb-ciudades h3 { font-size: 1.15rem; }
 .tb-p4 .tb-panel > header { flex-wrap: wrap; }
 .tb-p4 .tb-cuantos { margin-left: auto; }
 .tb-p4 .tb-filas > li { align-items: center; gap: 0.6rem; }
@@ -261,12 +263,12 @@
 .tb-p4 .tb-filas > li { break-inside: avoid; }
 .tb-ir { flex: none; width: 7.5em; padding: 0.3rem 0; text-align: right; font-size: 0.85rem; font-weight: 600; color: var(--brand); }
 @media screen and (max-width: 1099px) {
-  .tb-p4 { grid-template-columns: minmax(0, 1fr); }
+  .tb-p4, .tb-ciudades { grid-template-columns: minmax(0, 1fr); }
   .tb-grupos { columns: 1; }
   .tb-ir { min-height: 44px; display: grid; place-items: center end; }
 }
 @media screen and (max-width: 719px) {
-  .tb-nav:not(.tb-nav-pub) a { padding: 0.4rem 0.2rem; font-size: 0.78rem; min-width: 0; }
+  .tb-nav:not(.tb-nav-pub) a { flex: 1 1 auto; padding: 0.4rem 0.2rem; font-size: 0.78rem; min-width: 0; }
   .tb-p4 .tb-filas > li { flex-wrap: wrap; gap: 0; }
   .tb-ir { width: 100%; }
 }

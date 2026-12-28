@@ -29,7 +29,8 @@ se sale de la pantalla) o una fila más en «Afuera» (no se ve en «Lo que vien
 2. Un documento viejo se lee como «no hay avisos». Fixed: dice «sin dato», «sin documento, viejo o sin fuentes…».
 3. Se pierde la hora del corte. Fixed: está en «Fuentes al día», y en papel van los dos, «en pantalla el aviso ocupa el lugar del corte…». Trade-off T153.
 4. Un pronóstico propio pasa por aviso. Fixed: van en «Riesgos», con «no aviso» y sin color, «las señales en borrador no llevan el color…».
-5. Un documento del sitio con otra forma deja sin pantallas. Fixed: «un documento con otra forma cuesta sus filas, no la pestaña».
+5. En Piura y Lima el pronóstico del satélite se toma por el del radar. Fixed: son dos líneas, «la línea del radar no toma nunca el número del satélite».
+6. Un documento del sitio con otra forma deja sin pantallas. Fixed: «un documento con otra forma cuesta sus filas, no la pestaña».
 
 ## 2026-12-28 · Modo sala: lo que quedó fuera, y un televisor que nadie toca
 

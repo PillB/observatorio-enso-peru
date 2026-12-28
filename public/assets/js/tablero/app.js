@@ -80,7 +80,7 @@ function calcula(e) {
   return {
     t, docs, contraste, filas, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
-    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t),
+    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
 
@@ -220,7 +220,7 @@ const abreTema = (id) => { const t = tema(id); abre(t.titulo, t.cuerpo, t.demo);
 
 function abreIndicador(id) {
   const f = indicadores().find((x) => x.id === id);
-  if (f) abre(f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
+  if (f) abre(f.ciudad ? `${f.ciudad} · ${f.titulo}` : f.titulo, f.cuerpo(), f.ejemplo ? vista.demo : {});
 }
 
 const zonaDe = (codigo) => vista.tabla.find((z) => z.codigo === codigo || z.codigo.slice(0, 2) === codigo);

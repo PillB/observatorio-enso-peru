@@ -84,7 +84,7 @@ test('cada tema, bloque y familia de lectores tiene su fila, con id propio, clas
   assert.equal(new Set(ids).size, ids.length, 'ids repetidos');
   for (const id of [...v.filas.map((f) => `tema-${f.id}`), ...v.bloques.map((b) => `bloque-${b.id}`), ...v.docs.externo.indicadores.map((i) => `familia-${i.id.split(':')[0]}`), 'avance-dengue']) assert.ok(ids.includes(id), id);
   for (const f of filas) {
-    assert.ok(['alerta', 'riesgo', 'desempeno', 'metrica'].includes(f.clase), f.id);
+    assert.ok(['ciudad', 'alerta', 'riesgo', 'desempeno', 'metrica'].includes(f.clase), f.id);
     if (f.abre[0] === 'indicador') assert.ok(String(f.cuerpo()).length > 20, f.id);
   }
 });
@@ -143,6 +143,34 @@ test('un documento con otra forma cuesta sus filas, no la pestaña', (t) => {
   t.mock.method(console, 'error', () => {});
   const filas = reune(vista(), { boletin: { generatedAt: iso(-1) }, series: { generatedAt: iso(-1) }, memoria: {} });
   for (const id of ['escenario', 'series', 'memoria']) assert.equal(filas.find((f) => f.id === id).chip[1], 'Sin dato', id);
+});
+
+// --- Piura y Lima --------------------------------------------------------------------------------------------------
+
+/** Un documento de tormentas de verdad en su forma, sin el rótulo de ejemplo. */
+const TORMENTAS = { ...ejemplo('tormentas'), demo: false };
+const ciudad = (doc, id, t = AHORA) => reune({ ...vista(), tormentas: doc, t }, NADA).find((f) => f.id === `ciudad-${id}`);
+
+test('Piura y Lima tienen cada una su línea de satélite y su línea de radar', () => {
+  const ids = reune(vista(), NADA).filter((f) => f.clase === 'ciudad').map((f) => `${f.ciudad}:${f.id}`);
+  assert.deepEqual(ids, ['Piura:ciudad-piura-satelite', 'Piura:ciudad-piura-radar', 'Lima:ciudad-lima-satelite', 'Lima:ciudad-lima-radar']);
+});
+
+test('la línea del radar no toma nunca el número del satélite', () => {
+  assert.match(ciudad(TORMENTAS, 'piura-satelite').texto, /^\d+ % de probabilidad de lluvia fuerte/);
+  for (const id of ['piura-radar', 'lima-radar']) {
+    const f = ciudad(TORMENTAS, id);
+    assert.equal(f.texto, 'Todavía no hay predicción con radar');
+    assert.ok(!/%/.test(f.texto + f.cuerpo()), id);
+  }
+});
+
+test('sin documento, vencido o de ejemplo, la línea del satélite dice que no se sabe', () => {
+  for (const [doc, t] of [[null, AHORA], [TORMENTAS, AHORA + 3 * H], [ejemplo('tormentas'), AHORA]]) {
+    const f = ciudad(doc, 'piura-satelite', t);
+    assert.equal(f.chip[1], 'Sin dato');
+    assert.ok(!/%/.test(f.texto), f.texto);
+  }
 });
 
 // --- Leer los documentos -------------------------------------------------------------------------------------------

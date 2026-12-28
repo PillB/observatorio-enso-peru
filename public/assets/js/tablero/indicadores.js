@@ -4,6 +4,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { indicadores } from './afuera.js';
+import { filasDeCiudades } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
@@ -137,7 +138,7 @@ function seguro(filasDe, doc, t) {
 /** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...deAvisos(v.oficiales, v.t), ...v.filas.map(deTema(v.demo)), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeCiudades, v.tormentas, v.t), ...deAvisos(v.oficiales, v.t), ...v.filas.map(deTema(v.demo)), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
     deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), deContraste(v),
     ...interno(v), ...deCalidad(v), ...seguro(deMemoria, sitio.memoria),
   ];

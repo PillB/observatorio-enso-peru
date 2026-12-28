@@ -24,4 +24,9 @@ const panel = (filas, ahora) => ([id, titulo, nota]) => {
   return html`<section class="tb-panel tb-clase-${id}" aria-labelledby="t-${id}"><header><h2 id="t-${id}">${titulo}</h2><span class="tb-nota">${nota}</span><b class="tb-cuantos">${fmtNumber(suyas.length)}</b></header>${porGrupo(suyas, ahora)}</section>`;
 };
 
-export const pantalla4 = (filas, ahora) => html`<div class="tb-p4">${CLASES.map(panel(filas, ahora))}</div>`;
+/** Piura y Lima van arriba y a todo el ancho: son las ciudades con radar. */
+const ciudades = (filas, ahora) => html`<section class="tb-panel tb-clase-ciudad" aria-labelledby="t-ciudad"><header><h2 id="t-ciudad">Piura y Lima: lluvia en las próximas horas</h2><span class="tb-nota">Lo que ve el satélite y lo que verá el radar, cada uno en su línea</span></header>
+  <div class="tb-ciudades">${porCiudad(filas).map(([nombre, suyas]) => html`<div><h3>${nombre}</h3>${lista(suyas, ahora)}</div>`)}</div></section>`;
+const porCiudad = (filas) => [...new Set(filas.map((f) => f.ciudad).filter(Boolean))].map((c) => [c, filas.filter((f) => f.ciudad === c)]);
+
+export const pantalla4 = (filas, ahora) => html`<div class="tb-p4">${ciudades(filas, ahora)}${CLASES.map(panel(filas, ahora))}</div>`;

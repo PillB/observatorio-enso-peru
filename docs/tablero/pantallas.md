@@ -43,6 +43,7 @@ Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (`lecturas.js`); no calcula ningún nivel.
 
 * **Clase.** *Alerta*: un aviso o estado de una institución. *Riesgo (KRI)*: un conteo, un modelo o un criterio propio que puede empeorar. *Desempeño (KPI)*: lo propio y qué tan al día llegan los datos. *Métrica*: cada medida, sin juzgarla.
+* **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene una línea para la proyección con satélite y otra para la del radar. La del radar dice «Todavía no hay predicción con radar» hasta que exista: el número del satélite no se muestra ahí.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».
 * **El aviso oficial más alto** va en la cabecera de todas las pantallas, también en la sala, si es naranja o rojo y ninguna fila de «Cómo amaneció» lo dice con ese nivel. Ocupa el lugar de «Corte de afuera», que está también en «Fuentes al día». A igual nivel va primero el peligro que deja menos tiempo, y el tsunami antes que todos. Si los avisos no se pudieron leer o tienen más de 12 horas, dice «sin dato»: nunca que no hay.
