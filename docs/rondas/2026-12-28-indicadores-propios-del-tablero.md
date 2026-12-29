@@ -183,3 +183,14 @@ La cuarta ronda externa miró esos arreglos, el diseño, el teléfono, el papel 
 Pidió volver a escribir «Oficial» o «Equipo» junto a cada luz. No se hizo: es la compensación T425.
 
 La quinta ronda externa comparó el conjunto con los pedidos, uno por uno, y halló dos, los dos en «Lo que viene». Uno no ocurría: el código 99 ya se descarta, y ahora una prueba lo fija. El otro se corrigió: si una capa no trae el día elegido, el título del mapa lo dice (T426).
+
+En GitHub fallaron tres pruebas que aquí pasaban, todas por la que mide el contraste: pedía numpy, que ese trabajo no instala, y esperaba con `wait_for_function`, que la CSP del sitio prohíbe. Saltarla donde falta numpy la dejaba sin correr justo en GitHub, así que la medida se rehizo sin esa biblioteca: da lo mismo que antes en 3300 casos al azar. Al cerrar una rama se corren también `test_extras.py` y `test_ci_gate.py`.
+
+La primera corrida completa de navegador en GitHub halló dos fallas de la página que aquí no se veían:
+
+- **Botones con el mismo nombre.** «Borrar» y «Agregar» de Tormentas llamaban a los de «Personalizar», porque la página escucha todos los clics. Ahora los de esa ventana no responden dentro de los datos públicos. «Mover» también se repetía. Las pruebas de Tormentas ya lo cubrían, pero aquí solo se corrían las del Tablero.
+- **Pantallas que no entraban con otra letra.** Cada equipo pone la suya, y con DejaVu la pantalla se pasaba hasta 69 px. Ahora toda letra se muestra del tamaño de Arial (`font-size-adjust`), y se recortaron unos píxeles en la sala y en pantallas bajas. **T428, lo que cuesta:** en un equipo con letra de minúsculas grandes, como DejaVu o Inter, el texto se ve 5 % más chico que antes; con Segoe, la de Windows, 4 % más grande. No se midió en Windows. Un navegador anterior a 2024 no lo aplica y queda como estaba.
+
+- **Botones del desglose.** Con la letra más pareja quedaban a menos de 24 px de sus vecinos; ahora cada fila mide 24.
+
+Desde ahora, antes de entregar se corre el navegador con las dos letras y con las páginas públicas.

@@ -401,7 +401,6 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
   imprimir: () => window.print(),
-  ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
@@ -411,7 +410,9 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  if (ACCIONES[accion]) ACCIONES[accion](valor);
+  // Lo público escucha sus propios botones, y algunos se llaman igual que los de «Personalizar»: «Borrar» o «Mover» de Tormentas no son de esa ventana.
+  const hace = ACCIONES[accion] || (!el?.closest('#publica') && propia.acciones[accion]);
+  if (hace) hace(valor);
 }
 
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */
