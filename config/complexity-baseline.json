@@ -155,7 +155,7 @@
   "python/enso/boletin.py::fold_departments": 20,
   "python/enso/boletin.py::headline": 33,
   "python/enso/boletin.py::scenario_by_dep": 14,
-  "python/enso/boletin.py::segments": 23,
+  "python/enso/boletin.py::segments": 22,
   "python/enso/boletin.py::tile_map": 12,
   "python/enso/boletin_img.py::share_png": 28,
   "python/enso/cenepred_escenario.py::choose": 18,

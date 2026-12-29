@@ -955,12 +955,18 @@ def _rank_shown(ev: dict, code: str) -> int:
     return rank_now_in(ev, code) or rank_in(ev, code)
 
 
+def _damage_fields(rep: list[dict]) -> dict:
+    """Los reportes de un departamento: los de hechos de estas horas, los demás y, de esos, los que no tienen fecha legible."""
+    recent = _recent(rep)
+    return {"reports": len(recent), "reportsOther": len(rep) - len(recent), "reportsUndated": sum(r["fact"] == "sin-fecha" for r in rep),
+            "reportTitles": [r["title"] for r in recent[:3]]}
+
+
 def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: datetime) -> list[dict]:
     sc = scenario_by_dep(esc)
     rows = []
     for code, name in DEP_NAMES.items():
         mine = [e for e in evs if code in e["deps"] and e["phase"] in ACTIVE]
-        rep = [r for r in reports if code in r["deps"]]
         top, at_top, now_, later = _dep_level(mine, code)
         hz = []
         for e in mine:
@@ -987,9 +993,7 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: dat
             # Todas las instituciones con avisos aquí: la columna «Fuente» del sitio y del correo (antes el correo
             # mostraba solo las del nivel más alto y el sitio todas, y no coincidían).
             "institutionsAll": sorted({i for e in mine for i in [e["institution"], *e["alsoBy"]] if i}),
-            "scenario": sc[code], "reports": len(_recent(rep)), "reportsOther": len(rep) - len(_recent(rep)),
-            "reportsUndated": sum(r["fact"] == "sin-fecha" for r in rep),
-            "reportTitles": [r["title"] for r in _recent(rep)[:3]],
+            "scenario": sc[code], **_damage_fields([r for r in reports if code in r["deps"]]),
         })
     return in_order(rows)
 
