@@ -152,6 +152,56 @@ SIN_FICHAS = {"sunass-cortos.html": CORTOS, "sunass-largos.html": LARGOS}
 AGUA = {**SIN_FICHAS, "cortes-agua.csv": FICHAS}
 
 
+GRAU = {"dep": "20", "ultimo": "2026-12-10T16:00:00Z", "cortes": 37}
+
+
+@pytest.mark.parametrize("cambia, ahora, calla", [
+    ({}, "2026-12-24T16:00:00Z", True), ({}, "2026-12-24T15:59:59Z", False), ({"cortes": 8}, "2026-12-24T16:00:00Z", True),
+    ({"cortes": 7}, "2026-12-24T16:00:00Z", False), ({"ultimo": "2025-12-24T16:00:00Z"}, "2026-12-24T16:00:00Z", True),
+    ({"ultimo": "2025-12-23T16:00:00Z"}, "2026-12-24T16:00:00Z", False)])
+def test_el_cero_de_una_empresa_que_dejo_de_anotar_no_es_un_cero(cambia, ahora, calla):
+    """Piura, diciembre de 2026: 0 cortes en el registro y miles de familias sin agua."""
+    estado = {}
+    con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T15:00:00Z", estado)
+    estado["sunass"]["empresas"]["EPS GRAU"] = {**GRAU, **cambia}
+    ids, lectura, _ = con(ext_sunass.cortes_de_agua, AGUA, ahora, estado)
+    piura = ids["agua-cortes:20"]
+    if calla:
+        assert (piura["valor"], piura["estado"]) == (None, "sin_dato") and "EPS GRAU no anota cortes desde el" in piura["motivo"]
+        assert "No anotan: EPS GRAU" in lectura.detalle
+    else:
+        assert piura["valor"] == 0 and "EPS GRAU" not in lectura.detalle
+    assert ids["agua-cortes:PE"]["valor"] > 0
+    assert estado["sunass"]["empresas"]["EPS GRAU"] == {**GRAU, **cambia}, "la corrida que sigue también debe saberlo"
+
+
+def test_una_memoria_sin_empresas_se_rehace():
+    estado = {}
+    con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T15:00:00Z", estado)
+    assert "sunass-largos.html" not in con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T16:00:00Z", estado)[2]
+    del estado["sunass"]["empresas"]
+    assert "sunass-largos.html" in con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T16:00:00Z", estado)[2]
+
+
+def test_una_empresa_callada_con_un_corte_abierto_o_que_volvio_a_anotar_da_su_numero():
+    estado = {}
+    vistos = con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T16:00:00Z", estado)[0]
+    con_cortes = next(k[-2:] for k, i in vistos.items() if k.startswith("agua-cortes:") and k[-2:] not in ("PE", "07") and i["valor"])
+    estado["sunass"]["empresas"]["OTRA EPS"] = {**GRAU, "dep": con_cortes}
+    assert con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T16:00:00Z", estado)[0][f"agua-cortes:{con_cortes}"]["valor"] > 0
+    habla = next(iter(ext_sunass.tabla(CORTOS.encode()).values()))["empresa"].split(", ")[0]
+    estado["sunass"]["empresas"][habla] = GRAU
+    assert con(ext_sunass.cortes_de_agua, AGUA, "2026-12-24T16:00:00Z", estado)[0]["agua-cortes:20"]["valor"] == 0
+
+
+def test_de_una_empresa_que_calla_se_recuerda_cuanto_anotaba():
+    corte = {"dep": "20", "empresa": "EPS GRAU, Talara", "anotado": "2026-12-11T16:00:00Z"}
+    antes = ext_sunass._empresas({}, {"1": {**corte, "anotado": "2026-12-01T16:00:00Z"}, "2": corte, "3": corte})
+    assert antes == {"EPS GRAU": {"dep": "20", "ultimo": corte["anotado"], "cortes": 3}}
+    assert ext_sunass._empresas(antes, {"2": corte}) == antes and ext_sunass._empresas(antes, {}) == antes
+    assert ext_sunass._empresas(antes, {"4": {**corte, "anotado": "2026-12-12T16:00:00Z"}})["EPS GRAU"]["cortes"] == 1
+
+
 def _cuantos(pagina: str, n: int) -> str:
     return re.sub(r"Mostrando 1 - \d+ de \d+", f"Mostrando 1 - {n} de {n}", pagina)
 
