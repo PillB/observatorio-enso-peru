@@ -3,6 +3,7 @@
 //
 //   GET  cuentas                      {cuentas, porRevisarDias}
 //   POST cuentas {accion, usuario, expectedRev, cuenta?}     crear, cambiar, suspender, reactivar, baja, invitar, revisar, cerrar-sesiones
+//   GET  cuentas/ingresos?usuario=                           desde dónde y cuándo entró en el último mes
 //   GET  cuentas/registro?usuario=&evento=&antes=            50 filas del registro, de la más nueva a la más vieja
 //   GET  cuentas/exportar?que=cuentas|registro               CSV
 //
@@ -15,6 +16,7 @@
 
 import { fallasDeCuenta, IDS_PERMISOS, normaliza, USUARIO_RE } from '../../public/admin/tablero-accesos.js';
 import { delSecreto, esRescate, sinPermisoDeAdmin, situacion } from './tablero-cuentas.js';
+import { resumenDeIngresos, verIngresos } from './tablero-ingresos.js';
 import { nuevaInvitacion } from './tablero-invitaciones.js';
 import { celda } from './tablero-registros.js';
 import { epoch, fail, json, nowIso } from './sesion.js';
@@ -48,18 +50,19 @@ const porUsuario = ({ results }, campo) => new Map(results.map((r) => [r.usuario
 
 async function todas({ db, env }) {
   const secretas = delSecreto(env);
-  const [filas, ingresos, abiertas, invitaciones] = await Promise.all([
+  const [filas, ingresos, abiertas, invitaciones, delMes] = await Promise.all([
     db.prepare('SELECT * FROM cuentas ORDER BY usuario').all(),
     db.prepare("SELECT username AS usuario, MAX(at) AS en FROM auditoria WHERE event = 'login' GROUP BY username").all(),
     db.prepare('SELECT username AS usuario, COUNT(*) AS n FROM sesiones WHERE expires_at > ? GROUP BY username').bind(nowIso()).all(),
     db.prepare('SELECT usuario, vence_en FROM invitaciones').all(),
+    resumenDeIngresos(db),
   ]);
   const delPanel = filas.results.filter((f) => !esRescate(secretas, f.usuario)).map((f) => filaDelPanel(f, secretas));
   const ya = new Set(delPanel.map((c) => c.usuario));
   const soloSecretas = Object.entries(secretas).filter(([n]) => !ya.has(n)).map(([n, u]) => filaSecreta(n, u, secretas));
   const ultimo = porUsuario(ingresos, 'en'), sesiones = porUsuario(abiertas, 'n'), invitada = porUsuario(invitaciones, 'vence_en');
   return [...delPanel, ...soloSecretas].sort((a, b) => (a.usuario < b.usuario ? -1 : 1)).map((c) => ({
-    ...c, ultimoIngreso: ultimo.get(c.usuario) ?? null, sesiones: sesiones.get(c.usuario) ?? 0, invitacionVence: invitada.get(c.usuario) ?? null }));
+    ...c, ...delMes(c.usuario), ultimoIngreso: ultimo.get(c.usuario) ?? null, sesiones: sesiones.get(c.usuario) ?? 0, invitacionVence: invitada.get(c.usuario) ?? null }));
 }
 
 const verCuentas = async (c) => json({ cuentas: await todas(c), porRevisarDias: REVISAR_DIAS });
@@ -236,7 +239,7 @@ async function verRegistro({ db, url }) {
 
 const EXPORTA = {
   cuentas: {
-    columnas: ['usuario', 'nombre', 'correo', 'situacion', 'origen', 'pantallas', 'interno', 'roles', 'desde', 'vence', 'ultimoIngreso', 'revisadaEn', 'creadaEn', 'creadaPor'],
+    columnas: ['usuario', 'nombre', 'correo', 'situacion', 'origen', 'pantallas', 'interno', 'roles', 'desde', 'vence', 'ultimoIngreso', 'ingresosMes', 'fallidosMes', 'revisadaEn', 'creadaEn', 'creadaPor'],
     filas: todas,
   },
   registro: {
@@ -265,6 +268,7 @@ const soloAdmin = (f) => (c) => (c.session.roles.includes('admin') ? f(c) : sinP
 /** Método → función de cada ruta, para el enrutador de tablero.js. */
 export const RUTAS_CUENTAS = {
   cuentas: { GET: soloAdmin(verCuentas), POST: soloAdmin(cambiarCuenta) },
+  'cuentas/ingresos': { GET: soloAdmin(verIngresos) },
   'cuentas/registro': { GET: soloAdmin(verRegistro) },
   'cuentas/exportar': { GET: soloAdmin(descargar) },
 };

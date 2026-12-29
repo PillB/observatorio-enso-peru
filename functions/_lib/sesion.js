@@ -266,7 +266,7 @@ export function createConsole({
       bumpStmt(base, t.ipKey, LOGIN_WINDOW_S, t.now),
       ...(t.known ? [bumpStmt(base, t.userKey, LOGIN_WINDOW_S, t.now)] : []),
       // El nombre, solo si la cuenta existe: en la casilla del usuario se escribe a veces la contraseña.
-      auditStmt(base, t.known ? t.username : null, blocked ? 'login-bloqueado' : 'login-fallido', t.ip),
+      auditStmt(base, t.known ? t.username : null, blocked ? 'login-bloqueado' : 'login-fallido', t.ip, null, t.seen),
     ]);
     return fail(401, 'Usuario o contraseña incorrectos.');
   }
@@ -282,7 +282,7 @@ export function createConsole({
       base.prepare(`DELETE FROM ${attempts} WHERE key = ?`).bind(t.userKey),
       base.prepare(`INSERT INTO ${sessions} (token_hash, username, role, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
         .bind(await sha256(mark(u) + token), t.username, sessionRole(u), nowIso(), zulu(end)),
-      auditStmt(base, t.username, 'login', t.ip),
+      auditStmt(base, t.username, 'login', t.ip, null, t.seen),
     ]);
     await purge(env);
     const secure = url.protocol === 'https:' || isLocal(url);
@@ -296,16 +296,16 @@ export function createConsole({
   // el registro una vez, con el fallo que lo provoca.
   /** Con la contraseña correcta se puede decir por qué no entra: solo lo lee quien ya la sabe. */
   async function refuseClosed(env, t, u) {
-    await auditStmt(db(env), t.username, 'login-cuenta-cerrada', t.ip).run();
+    await auditStmt(db(env), t.username, 'login-cuenta-cerrada', t.ip, null, t.seen).run();
     return fail(403, u.closed);
   }
 
   const admit = (env, url, t, u) => (u.closed ? refuseClosed(env, t, u) : openSession(env, url, t, u));
 
-  /** `previous`: las huellas posibles de la sesión que este navegador ya tenía (`tokenHashes`). */
-  async function login(env, url, body, ip, previous = []) {
+  /** `previous`: las huellas posibles de la sesión que este navegador ya tenía (`tokenHashes`). `seen`: lo que se anota además de la IP. */
+  async function login(env, url, body, ip, { previous = [], seen = null } = {}) {
     const username = String(body.username || '').trim().toLowerCase().slice(0, 40);
-    const t = { username, ip, previous, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
+    const t = { username, ip, previous, seen, ipKey: `ip:${ip}`, userKey: `user:${username}`, now: epoch() };
     t.fails = await readFails(db(env), t.ipKey, t.userKey, t.now);
     if (t.fails.ip >= LOGIN_MAX_IP || t.fails.user >= LOGIN_MAX_USER) {
       return fail(429, 'Demasiados intentos. Espere 15 minutos.', { 'Retry-After': String(LOGIN_WINDOW_S) });

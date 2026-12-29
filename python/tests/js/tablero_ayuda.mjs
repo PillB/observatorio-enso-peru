@@ -28,11 +28,12 @@ export async function entorno(otras = {}, extra = {}) {
 
 const enTexto = (body) => (typeof body === 'string' || body === undefined ? body : JSON.stringify(body));
 
-export function pedir(env, ruta, { method = 'GET', body, cookie, origen = ORIGEN, headers = {}, sitio = ORIGEN } = {}) {
+export function pedir(env, ruta, { method = 'GET', body, cookie, origen = ORIGEN, headers = {}, sitio = ORIGEN, cf } = {}) {
   const h = { 'CF-Connecting-IP': '203.0.113.9', Origin: origen, ...headers };
   if (cookie) h.Cookie = `${COOKIE}=${cookie}`;
   if (body !== undefined) h['Content-Type'] ??= 'application/json';
-  return handle(new Request(`${sitio}/api/tablero/${ruta}`, { method, headers: h, body: enTexto(body) }), env);
+  const r = new Request(`${sitio}/api/tablero/${ruta}`, { method, headers: h, body: enTexto(body) });
+  return handle(cf ? Object.assign(r, { cf }) : r, env); // `cf`: lo que Cloudflare agrega a cada solicitud
 }
 
 export async function entrar(env, usuario, clave = 'clave-1') {
