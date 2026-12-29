@@ -465,7 +465,7 @@ const abre = (...lista) => hechosGraves([{ lista: lista.slice(0, 1) }, { lista: 
 test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
   const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = [1, 2, 3].map((k) => tramoEn('040307', 'Panamericana Sur', k));
   assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
-    { texto: 'Al menos 90 fallecidos por huaicos. 3 tramos de la Panamericana Sur cerrados en Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+    { texto: 'Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en Arequipa, en 3 tramos', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
 });
 
 test('no nombra una sola vía si son varias, si falta alguna en la lista o si es solo un código', () => {
