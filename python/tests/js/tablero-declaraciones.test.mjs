@@ -25,6 +25,11 @@ test('van las de tres días, la más nueva primero; con el robot callado un día
   assert.deepEqual(declaracionesDe({ externo: null }, AHORA), []);
 });
 
+test('las de vías y evacuaciones no salen: ahí la regla no se ha medido', () => {
+  const de = (unidad) => declaracionesDe(docs({ ...UNA, unidad }), AHORA).length;
+  assert.deepEqual(['cifras', 'emergencia', 'vias', 'evacuacion'].map(de), [1, 1, 0, 0]);
+});
+
 test('lo que dijo una autoridad, o su hueco, no cambia ninguna fila de «Afuera»', () => {
   const hueco = fila('declaraciones:PE', null, { estado: 'sin_dato', motivo: 'no llegó' });
   assert.deepEqual(afuera(docs(UNA, hueco, { ...UNA, id: 'declaracion:v', dimension: 'transporte' }), AHORA), afuera(docs(), AHORA));

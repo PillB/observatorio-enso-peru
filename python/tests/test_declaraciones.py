@@ -243,11 +243,26 @@ def test_si_la_copia_no_llega_no_queda_un_hueco_por_cada_declaracion():
     assert ficha["estado"] == "error" and [i["id"] for i in filas] == ["declaraciones:PE"]
 
 
-def test_la_regla_acierta_en_85_de_cada_100_titulares_etiquetados():
-    etiquetas = json.loads((FIXTURES.parent / "declaraciones-etiquetadas.json").read_text(encoding="utf-8"))["titulares"]
-    elige = [e["acierta"] for e in etiquetas if D.tema(e["titular"])]
-    assert len(elige) >= 60 and sum(elige) / len(elige) >= 0.85
-    assert sum(elige) == sum(e["acierta"] for e in etiquetas)  # mejorarla no deja fuera ninguno bueno
+def _etiquetados(archivo: str) -> list[dict]:
+    return json.loads((FIXTURES.parent / archivo).read_text(encoding="utf-8"))["titulares"]
+
+
+def test_con_titulares_que_no_conocia_la_regla_acierta_en_nueve_de_cada_diez():
+    """La tanda 4 se bajó con la regla ya cerrada. Solo trae emergencias y cifras: las demás no se midieron."""
+    nuevos = [e for e in _etiquetados("declaraciones-otros-anios.json") if e["tanda"] == 4]
+    elige = [e["acierta"] for e in nuevos if D.tema(e["titular"])]
+    assert len(elige) >= 25 and sum(elige) / len(elige) >= 0.9
+    assert {D.tema(e["titular"]) for e in nuevos} == {"emergencia", "cifras"}
+
+
+def test_no_elige_lo_que_ya_se_sabe_que_es_un_error():
+    """Pedidos, paros, sismos y obras que la regla eligió antes, en titulares de 2015 a 2025."""
+    assert [e["titular"] for e in _etiquetados("declaraciones-otros-anios.json") if not e["acierta"] and D.tema(e["titular"])] == []
+
+
+def test_cerrar_la_regla_no_dejo_fuera_mas_de_unos_pocos_buenos():
+    buenos = [e for e in _etiquetados("declaraciones-etiquetadas.json") + _etiquetados("declaraciones-otros-anios.json") if e["acierta"]]
+    assert sum(bool(D.tema(e["titular"])) for e in buenos) / len(buenos) >= 0.9
 
 
 def test_un_grupo_grande_enlaza_la_primera_nota_y_las_siete_mas_nuevas():

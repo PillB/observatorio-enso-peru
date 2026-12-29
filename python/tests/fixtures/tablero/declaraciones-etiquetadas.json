@@ -1,6 +1,6 @@
 {
- "criterio": "El titular cuenta lo que una autoridad peruana dijo o decidió sobre un daño que ya ocurre o una emergencia declarada",
- "como": "Todos los que eligió la primera regla entre el 1 de octubre y el 9 de diciembre de 2026, sin repetir; esa regla se escribió con los del 10 al 28 de diciembre. Los etiquetó Claude, no una persona",
+ "criterio": "El titular cuenta lo que una autoridad peruana dijo o decidió sobre un daño que ya ocurre por lluvias o huaicos, o una emergencia declarada",
+ "como": "Todos los que eligió la primera regla entre el 1 de octubre y el 9 de diciembre de 2026, sin repetir; esa regla se escribió con los del 10 al 28 de diciembre. Los etiquetó Claude, no una persona. Los ocho de un sismo se cambiaron a error el 28 de diciembre, cuando el criterio pasó a pedir lluvias o huaicos",
  "titulares": [
   {
    "titular": "Keiko Fujimori En Arequipa: Supervisa Evacuación De Pasajeros Tras Bloqueo En Panamericana Sur",
@@ -148,35 +148,35 @@
   },
   {
    "titular": "Sismo de magnitud 6.7 en Junín deja un fallecido y 853 damnificados, informa el INDECI - Entrevistas ADN",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sismo de 6.7 en Junín: Indeci y Gore reportan viviendas afectadas, cortes de luz y bloqueo parcial en vía San Ramón–Tarma",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sismo en Junín: Indeci y Gore reportan viviendas afectadas, cortes de luz y bloqueo parcial en vía San Ramón–Tarma",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sismo de 6,7 en Junín: Indeci reporta daños en cuatro regiones, afectaciones en un hospital y carreteras bloqueadas por rocas",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "¡ALERTA EN PERÚ! Revelan IMPACTANTES FOTOS de los DAÑOS tras el fuerte SISMO de 6.7 en Junín: INDECI confirma casas afectadas y vías bloqueadas",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sismos en Junín dejan 127 viviendas dañadas, ocho heridos y vías afectadas, reporta Indeci",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Indeci: Sismo de magnitud 6.7 en Junín ha dejado un fallecido y más de 800 damnificados",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sismos en Junín dejan más de 850 damnificados, 612 afectados y un fallecido, reporta Indeci",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Lluvias afectan Sullana: alcalde reporta al menos 2 000 damnificados en el Canal Vía",

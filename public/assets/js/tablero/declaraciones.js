@@ -7,6 +7,8 @@ export const esDeclaracion = (i) => /^declaracion(?:es)?:/.test(i.id);
 
 /** Con más de tres días, o con el robot callado un día, ya no se muestra como lo que se dice hoy. */
 const HORAS = 72, HORAS_SIN_ROBOT = 24;
+/** Las vías y evacuaciones no se muestran: la regla no se ha medido en ellas con titulares que no conocía (T310). */
+const MEDIDOS = ['emergencia', 'cifras'];
 /** ``_declaracion`` en ext_sitio.py lo escribe siempre igual: ««titular» (medio). Autoridad: quién». */
 const TEXTO = /^«(.+)» \((.*)\)\. Autoridad: (.+)$/s;
 
@@ -16,9 +18,9 @@ function deUna(i) {
 }
 
 /** ``[{ quien, titular, medio, tema, lugar, hora, enlace }]``, la más nueva primero. ``hora`` es la de la nota, no la de la
- * declaración. ``tema``: vias, evacuacion, cifras o emergencia. */
+ * declaración. ``tema``: cifras o emergencia. */
 export function declaracionesDe({ externo }, ahora) {
   if (!externo || horasDesde(externo.generadoEn, ahora) > HORAS_SIN_ROBOT) return [];
-  return externo.indicadores.filter((i) => esDeclaracion(i) && i.estado === 'vigente' && horasDesde(i.datosHasta, ahora) <= HORAS)
+  return externo.indicadores.filter((i) => esDeclaracion(i) && MEDIDOS.includes(i.unidad) && i.estado === 'vigente' && horasDesde(i.datosHasta, ahora) <= HORAS)
     .map(deUna).filter(Boolean).sort((a, b) => b.hora.localeCompare(a.hora));
 }

@@ -22,21 +22,21 @@ _AUTORIDAD = (
     r"alcalde(?:sa)?(?: de (?:(?:san|santa|santo|la|el|los|las|villa|nuev[oa]) )?\w+)?|comando fen|poder ejecutivo|ejecutivo|gobierno|mtc|pcm|mvcs|midagri|minem|mindef"
     r"|provias|sutran|indeci|coer(?: \w+)?|fiscalia|marina|ejercito|fuerzas armadas|ff ?aa|pnp|policia)")
 _DICE = (r"(?:report|inform|confirm|alert|adviert|advirti|anunci|afirm|dijo|dice|senal|precis|asegur|elev|lament|estim|ratific|explic|pide)\w*")
-_HACE = (r"(?!cerrad[oa]s?\b|restringid[oa]s?\b)(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
+_HACE = (r"(?!cerrad[oa]s?\b|restringid[oa]s?\b)(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|rescat|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
          r"|atiend|continu|avanz|inici|trabaj|realiz|restring)\w*")
 #: Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Tiene que ser quien
 #: habla («Indeci reporta», «según el COER», «MTC: …»). Para lo que decide, no para una cifra, también vale lo que hace.
 _HABLA = (
-    re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al|no)\b)\w+){{0,3}}? {_DICE}\b"),
+    re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD}) {_DICE}\b"),
     re.compile(rf"(?:^|: )(?P<quien>{_AUTORIDAD}):"),
-    re.compile(rf"\b(?:segun|{_DICE})(?: (?!(?:al?|contra|que|si|no|muerte|desaparicion)\b)[^\W\d]+,?){{0,4}}? (?P<quien>{_AUTORIDAD})\b"))
-_DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al|no)\b)\w+){{0,3}}? {_HACE}\b"))
+    re.compile(rf"\b(?:segun|{_DICE})(?: (?!(?:al?|contra|que|si|no|muerte|desaparicion)\b)[^\W\d]+)?? (?P<quien>{_AUTORIDAD})\b"))
+_DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD}) {_HACE}\b"))
 _GENERICAS = ("gobierno", "ejecutivo", "poder ejecutivo")
 #: De qué habla: el primero que calza, y en el que la autoridad habla o decide, da el tema.
 _DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|cuerpos|desaparecid[oa]s?|damnificad[oa]s?|personas afectadas|vias?|tramos?|viviendas)"
 _N = r"\b(?:\d[\d.,]*(?: mil)?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
 _TEMAS = (
-    ("emergencia", _DECIDE, re.compile(r"\b(?:declar\w+|declaratoria|decret\w+|oficializ\w+|ampli\w+|prorrog\w+)\b.{0,60}\bemergencia\b")),
+    ("emergencia", _DECIDE, re.compile(r"^(?!.*\b(?:pide|pedira|pidio|gestiona\w*|clama\w*|espera\w*)\b).*\b(?:declar\w+|declaratoria|decret\w+|oficializ\w+|ampli\w+|prorrog\w+)\b.{0,60}\bemergencia\b")),
     ("cifras", _HABLA, re.compile(rf"{_N} (?:la cifra de )?(?:personas )?{_DANIO}\b|\b{_DANIO} (?:\w+ ){{0,2}}?(?:suben?|suman|asciend\w+) (?:a )?\d")),
     ("evacuacion", _DECIDE, re.compile(r"\bevacu\w+ (?!(?:de |del |las? |el )*(?:aguas?|lluvias?|zonas)\b)(?:a|de|por|aere\w+) |\bevacuad[oa]s\b|\bvarad[oa]s\b|\bpuente (?:aereo|maritimo)\b")),
     ("vias", _DECIDE, re.compile(r"\b(?:cierre|cerrad[oa]s?|bloque\w+|interrumpid[oa]s?|restringid[oa]s?|restriccion|no viajar|ruta alterna|puente modular|demorara\w*)\b")),
@@ -45,10 +45,10 @@ _TEMAS = (
 _CUAL = re.compile(r"\b(?:electric|sanitari|combustible|hidrocarburo|pesca|aeropuerto|hidric)")
 _MISMO = re.compile(r"\b(?:coer|alcalde|gobernador|fujimori|gobierno regional)")
 _MUERTOS = re.compile(r"\b(?:muert[oa]s?|fallecid[oa]s?)\b")
-_DE_QUE = re.compile(r"\b(?:hua[iy]cos?|derrumbes?|deslizamientos?|desbordes?|inunda\w+|lluvias?|el nino|fen|panamericana|carreteras?|tramos?|vias?|puentes?"
-                     r"|quebradas?|damnificad\w+|varad\w+|sistema electrico|emergencia electrica|agua potable)\b")
+#: El titular tiene que nombrar la causa. Con «vías» o «tramos» bastaba, y salían los bloqueos de un paro, un sismo o una obra.
+_DE_QUE = re.compile(r"\b(?:hua[iy]cos?|aludes?|derrumbes?|deslizamientos?|desbordes?|inunda\w+|lluvias?|(?:fenomeno )?el nino|fen|quebradas?|sistema electrico|emergencia electrica)\b")
 #: Lo que se teme o se aconseja, lo de otro país, lo que pide un tercero y la disputa sobre los hechos.
-_NO = re.compile(r"\b(?:podria\w*|preven\w*|riesgos?|peligro|posibles?|eventual|consejos?|recomienda\w*|que hacer|bonos?|critic\w+|cuestiona\w*|exig\w+|reclama\w*"
+_NO = re.compile(r"\b(?:podria\w*|preven\w*|riesgos?|peligro|posibles?|eventual|consejos?|recomienda\w*|paros?|huelgas?|manifesta\w+|protestas?|sismos?|terremoto|plantea\w*|no amerita|necesari[oa]s?|que hacer|bonos?|critic\w+|cuestiona\w*|exig\w+|reclama\w*"
                  r"|piden (?!no )|evalua\w*|solicita\w*|congreso|congresistas?|versiones|simulacro|exhort\w+|prepara\w*|culmin\w+|colombia|ecuador|bolivia|chile|argentina|brasil|mexico"
                  r"|venezuela|paraguay|reabre|restablec\w*|rehabilit\w*)\b|\?|\ben vivo\b")
 

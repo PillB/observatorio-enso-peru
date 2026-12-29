@@ -305,11 +305,12 @@ Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega re
 reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»). A veces la autoridad habla de otra cosa: en «deja 34 fallecidos y alcalde advierte que los desaparecidos superarían
 el centenar», los 34 son del medio.
 
-La regla se escribió con los titulares del 10 al 28 de diciembre y se midió con los 74 que eligió entre el 1 de octubre y el 9 de diciembre: acertó 63 (85 %;
-intervalo del 95 %, de 75 a 92 %; el real es más ancho, porque varios titulares cuentan el mismo hecho). Los etiquetó Claude, no una persona
-(`python/tests/fixtures/tablero/declaraciones-etiquetadas.json`). Esa medida es de la primera regla, con dos etiquetas de «evacuación de aguas» cambiadas
-después a error (antes eran 65). La de hoy se corrigió mirando esos errores y titulares mal atribuidos,
-y no se ha medido con titulares nuevos. No se midió cuántas declaraciones deja fuera (T310).
+La primera regla acertó en unos seis de cada siete titulares: 63 de 74 entre el 1 de octubre y el 9 de diciembre, y 25 de 29 de las lluvias de 2017 y 2023 a 2025. Fuera de
+las lluvias elegía además paros, sismos y obras. Se cerró: el titular tiene que nombrar la lluvia, el huaico o la emergencia eléctrica, y la autoridad tiene que ir junto a lo
+que dice o hace. Con esa regla ya cerrada se bajaron otros titulares de 2015 a 2025: eligió 27 y acertó en los 27 (intervalo del 95 %, de 88 a 100 %; el real es más ancho, porque
+varios cuentan el mismo decreto). De esos, 22 son emergencias declaradas y 5, cifras. **No se midió en vías ni evacuaciones**, y por eso `declaracionesDe` no las entrega,
+aunque vayan en los datos. Etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json` y `declaraciones-otros-anios.json`). No se sabe
+cuántas declaraciones deja fuera (T310). Ninguna debe ir en el titular principal de una pantalla sin un dato oficial que la respalde.
 
 ## Tamaño
 
