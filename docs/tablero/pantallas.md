@@ -129,7 +129,7 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
 Junta lo que ya dicen las otras pantallas y los documentos públicos del sitio (`lecturas.js`); no calcula ningún nivel.
 
 * **Clase.** *Alerta*: un aviso o estado de una institución. *Riesgo (KRI)*: un conteo, un modelo o un criterio propio que puede empeorar. *Desempeño (KPI)*: lo propio y qué tan al día llegan los datos. *Métrica*: cada medida, sin juzgarla.
-* **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene una línea para la proyección con satélite, que lo dice en su nombre. La del radar se agrega cuando exista, en su propia línea: el número del satélite no se muestra ahí, y no se anuncia lo que falta.
+* **Piura y Lima** van arriba, a todo el ancho, porque son las ciudades con radar (`ciudades.js`). Cada una tiene primero la línea del radar, hasta 2 horas, y después la del satélite, hasta 6: lo de uno no se muestra en la línea del otro. La del radar sale desde que hay un pronóstico suyo; si venció o no se pudo leer, lo dice y aclara que eso no significa que no llueva.
 * **Las aclaraciones van una vez.** Que no son avisos oficiales lo dice el título del panel, y lo de ejemplo, un rótulo en el panel que lo usa. En la fila queda solo lo que cambia cómo se lee ese número: «Modelo propio», «Criterio del tablero», «Borrador», «Atrasado» con su fecha. El motivo entero está en la ventana.
 * **Lo nuevo aparece solo.** Un indicador de un lector nuevo sale en «Métricas», bajo su tema, sin tocar el código. Un documento nuevo del sitio pide una línea en `LECTURAS` y su función en `indicadores-sitio.js`.
 * **Lo que falta queda en su lugar**, como «Sin dato»; lo viejo, como «Atrasado».

@@ -5,7 +5,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { acierto } from './acierto.js';
 import { indicadores } from './afuera.js';
-import { filasDeCiudades } from './ciudades.js';
+import { filasDeCiudades, filasDeRadar, SIN_LEER } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
@@ -171,19 +171,19 @@ function deCalidad({ docs, demo, t }) {
 }
 
 /** Un documento del sitio con otra forma cuesta sus filas, no la pestaña: salen como si no hubiera llegado. */
-function seguro(filasDe, doc, t) {
+function seguro(filasDe, doc, t, enSuLugar = null) {
   try {
     return filasDe(doc, t);
   } catch (x) {
     console.error('Tablero, indicadores:', x);
-    return filasDe(null, t);
+    return filasDe(enSuLugar, t);
   }
 }
 
-/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria}, los documentos públicos leídos. */
+/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
     deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), deContraste(v),
     ...interno(v), ...deCalidad(v), ...seguro(deMemoria, sitio.memoria),
   ];

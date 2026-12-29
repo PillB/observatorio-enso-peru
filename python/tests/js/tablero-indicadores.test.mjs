@@ -163,6 +163,40 @@ test('un documento con otra forma cuesta sus filas, no la pestaña', (t) => {
 const TORMENTAS = { ...ejemplo('tormentas'), demo: false };
 const ciudad = (doc, id, t = AHORA) => reune({ ...vista(), tormentas: doc, t }, NADA).find((f) => f.id === `ciudad-${id}`);
 
+const RADAR = { ...ejemplo('radar'), demo: false }, IMAGEN = Date.parse(RADAR.radares[0].imagen);
+const deRadar = (radar, t = IMAGEN + 12 * 60e3) => reune({ ...vista(), t }, { ...NADA, radar }).filter((f) => f.titulo.startsWith('Radar'));
+
+test('con un pronóstico de radar, cada ciudad dice primero lo del radar y después lo del satélite, cada uno en su fila', () => {
+  const vistaDeAhora = { ...vista(), tormentas: TORMENTAS, t: IMAGEN + 12 * 60e3 };
+  const filas = reune(vistaDeAhora, { ...NADA, radar: RADAR }).filter((f) => f.clase === 'ciudad');
+  assert.deepEqual(['Piura', 'Lima'].map((c) => filas.filter((f) => f.ciudad === c).map((f) => f.id)), [['ciudad-piura-radar', 'ciudad-piura-satelite'], ['ciudad-lima-radar', 'ciudad-lima-satelite']]);
+  const [piura, lima] = filas.filter((f) => f.id.endsWith('-radar'));
+  assert.match(piura.texto, /mm\/h/);
+  assert.doesNotMatch(lima.texto + lima.cuerpo(), /mm\/h/, 'el radar de Lima da la fuerza del eco, no milímetros');
+  for (const f of [piura, lima]) {
+    assert.doesNotMatch(f.texto, /%/, 'el porcentaje es del satélite');
+    assert.match(String(f.cuerpo()), /no un aviso oficial.*radar del SENAMHI.*Todavía no está medido cuánto acierta/s);
+  }
+  assert.match(String(lima.cuerpo()), /ve tormentas, no garúa/);
+  assert.match(String(pantalla4(reune(vistaDeAhora, { ...NADA, radar: RADAR }), IMAGEN)), /con radar y con satélite: no son avisos oficiales/);
+  assert.match(String(pantalla4(reune(vistaDeAhora, NADA), IMAGEN)), /Modelo propio con imágenes de satélite: no es un aviso oficial/);
+});
+
+test('sin radar que sirva, la fila lo dice y no dice que no llueve', () => {
+  const casos = [['sin leer', undefined, 'No se pudo leer el pronóstico de radar'], [ejemplo('radar'), undefined, 'Documento de ejemplo: no es una proyección'], [{ demo: false, radares: [{ clave: 'PIU' }] }, undefined, 'No se pudo leer el pronóstico de radar']];
+  for (const [doc, t, texto] of casos) assert.deepEqual(deRadar(doc, t).map((f) => [f.chip[1], f.texto]), Array(2).fill(['Sin dato', texto]));
+  for (const f of deRadar(RADAR, IMAGEN + 5 * H)) {
+    assert.match(f.texto, /^Sin radar desde las \d\d:\d\d$/);
+    assert.match(String(f.cuerpo()), /No quiere decir que no llueva/);
+  }
+  const [piura, lima] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU') });
+  assert.deepEqual([piura.chip[1], lima.chip[1], lima.texto], ['Modelo', 'Sin dato', 'Este radar no tiene imágenes recientes']);
+  const [, dudosa] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU'), sinComprobar: ['LIM'] });
+  assert.deepEqual([dudosa.chip[1], dudosa.texto], ['Sin dato', 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna']);
+  assert.match(String(dudosa.cuerpo()), /mire la línea del satélite/);
+  assert.deepEqual([deRadar(null), deRadar(undefined)], [[], []], 'mientras nadie calcula con radar no se anuncia');
+});
+
 test('Piura y Lima tienen cada una su línea, que dice que sale del satélite; la del radar no se anuncia mientras no existe', () => {
   const filas = reune({ ...vista(), tormentas: TORMENTAS }, NADA).filter((f) => f.clase === 'ciudad');
   assert.deepEqual(filas.map((f) => `${f.ciudad}:${f.id}`), ['Piura:ciudad-piura-satelite', 'Lima:ciudad-lima-satelite']);
@@ -198,10 +232,25 @@ test('sin sesión no se pide nada; si una lectura falla queda la anterior y se r
   assert.equal(pedidos, 3);
 });
 
+test('que no haya documento es una respuesta; solo no poder leerlo es una falla, y otra lectura buena la borra', async () => {
+  let t = 0, responde = () => new Response('null');
+  const l = lecturas({ lista: [{ id: 'x', documento: 'x', minutos: 5 }], ahora: () => t, avisa: () => {}, registra: () => {}, pide: async () => responde() });
+  const lee = async (r) => { responde = r; t += 5 * 60e3; await l.sigue(true); return [l.doc('x'), l.fallo('x')]; };
+  const cae = () => new Response('', { status: 500 });
+  assert.deepEqual(await lee(responde), [null, false]);
+  assert.deepEqual(await lee(cae), [null, false], 'ya se sabía que no hay');
+  assert.deepEqual(await lee(() => new Response('{"n":1}')), [{ n: 1 }, false]);
+  assert.deepEqual(await lee(cae), [{ n: 1 }, false], 'queda el anterior');
+  const otra = lecturas({ lista: [{ id: 'x', documento: 'x', minutos: 5 }], ahora: () => t, avisa: () => {}, registra: () => {}, pide: async () => responde() });
+  const vuelve = async (r) => { responde = r; t += 5 * 60e3; await otra.sigue(true); return otra.fallo('x'); };
+  assert.deepEqual([await vuelve(cae), await vuelve(cae), await vuelve(() => new Response('null'))], [true, true, false]);
+});
+
 test('un documento que nunca llegó es null, no «leyendo»', async () => {
   const l = lecturas({ lista: [{ id: 'x', documento: 'x.json', minutos: 10 }], avisa: () => {}, registra: () => {}, pide: async () => { throw new Error('red'); } });
   await l.sigue(true);
   assert.equal(l.doc('x'), null);
+  assert.equal(l.fallo('x'), true);
 });
 
 test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad lo reemplaza igual', () => {

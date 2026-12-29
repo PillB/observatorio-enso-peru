@@ -15,6 +15,7 @@ const LISTAS = {
   publico: { fuentes: false, indicadores: false },
   prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
   tormentas: { ventanas: false, tormentas: true, distritos: true },
+  radar: { radares: false },
 };
 const CON_NIVEL = new Set(['indicadores', 'pronosticos']);
 
@@ -45,8 +46,20 @@ function fallaDeHoras(doc) {
   return vale > 0 && vale <= VALE_MS ? null : 'venceEn: debe ser posterior a generadoEn, por dos horas como mucho.';
 }
 
+/** Cada radar con su hora y su vencimiento: el motor le da 2 horas y cuarto desde la imagen. */
+const RADAR_MS = 2.25 * 3600e3;
+const RADARES = new Set(['PIU', 'ICA', 'LIM']);
+
+function fallaDeRadares({ radares, ventanas, generadoEn }) {
+  if (!Array.isArray(ventanas) || !ventanas.length) return 'ventanas: falta la lista.';
+  const generado = Date.parse(generadoEn);
+  const vigente = ({ imagen, venceEn }) => horaValida(imagen) && horaValida(venceEn) && Date.parse(imagen) <= generado && generado < Date.parse(venceEn) && Date.parse(venceEn) - Date.parse(imagen) <= RADAR_MS;
+  const i = radares.findIndex((r) => !RADARES.has(r.clave) || !vigente(r));
+  return i < 0 ? null : `radares[${i}]: debe ser PIU, ICA o LIM, con la imagen anterior a generadoEn y vencer después, a 2 horas y cuarto de la imagen como mucho.`;
+}
+
 /** Lo que solo se le pide a un tipo de documento. */
-const PROPIAS = { tormentas: fallaDeHoras, publico: noEsPublico };
+const PROPIAS = { tormentas: fallaDeHoras, radar: fallaDeRadares, publico: noEsPublico };
 
 /** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
 export function fallaDeForma(tipo, doc) {

@@ -168,3 +168,45 @@ describe('tormentas', () => {
     assert.deepEqual([...guardado.keys()], [`${ORIGEN}/api/tablero/tormentas`]);
   });
 });
+
+describe('radar', () => {
+  const MIN = 60e3, z = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
+  /** El ejemplo, con la imagen de cada radar de hace unos minutos. */
+  const docRadar = (minutos = 10, cambia = (r) => r) => {
+    const imagen = Date.now() - minutos * MIN, radares = ejemplo('radar').radares.map((r) => cambia({ ...r, imagen: z(imagen), venceEn: z(imagen + 135 * MIN) }));
+    return { ...ejemplo('radar'), demo: false, generadoEn: z(imagen + 9 * MIN), venceEn: radares[0].venceEn, radares };
+  };
+
+  it('se lee sin cuenta y no se mezcla con el de satélite, que llega más nuevo', () => enLosDosModos(async (sitio) => {
+    const lee = async (ruta) => (await pedir(sitio, ruta)).json();
+    assert.equal(await lee('radar'), null);
+    const viejo = docRadar(40), nuevo = docRadar(20), satelite = doc(hace(0.1));
+    for (const d of [viejo, nuevo]) assert.equal((await ingestar(sitio, 'radar', d)).status, 201);
+    assert.equal((await ingestar(sitio, 'tormentas', satelite)).status, 201);
+    assert.deepEqual([await lee('radar'), await lee('tormentas')], [nuevo, satelite]);
+    assert.equal(filas(sitio, "SELECT COUNT(*) AS n FROM publicaciones WHERE tipo = 'radar'")[0].n, 1, 'solo el último');
+  }));
+
+  it('cada uno tiene su lugar en la caché', async () => {
+    const guardado = conCache(), satelite = doc(hace(0.1)), radar = docRadar();
+    await ingestar(env, 'tormentas', satelite);
+    await ingestar(env, 'radar', radar);
+    for (let i = 0; i < 2; i += 1) assert.deepEqual([await leer('radar'), await leer('tormentas')], [radar, satelite]);
+    assert.equal(guardado.size, 2);
+  });
+
+  it('entra con el token de las tormentas y con ningún otro', async () => {
+    assert.equal((await ingestar(env, 'radar', docRadar(), { token: TOKEN })).status, 401);
+    assert.equal((await ingestar(env, 'radar', docRadar(), { token: TOKEN_TORMENTAS })).status, 201);
+  });
+
+  it('no reemplaza al último bueno con uno de ejemplo, sin radares, sin hora, de otra hora ni que valga más de 2 horas y cuarto', async () => {
+    const bueno = docRadar(40), corrido = (horas) => docRadar(10, (r) => ({ ...r, imagen: z(Date.now() + horas * 60 * MIN), venceEn: z(Date.now() + (horas * 60 + 135) * MIN) }));
+    assert.equal((await ingestar(env, 'radar', bueno)).status, 201);
+    const malos = [[409, { ...docRadar(), demo: true }], [400, { ...docRadar(), radares: [] }], [400, docRadar(10, (r) => ({ ...r, imagen: 'ayer' }))],
+      [400, docRadar(10, (r) => ({ ...r, venceEn: z(Date.now() + 126 * MIN) }))], [400, docRadar(10, (r) => ({ ...r, venceEn: r.imagen }))],
+      [400, corrido(3)], [400, corrido(-240)], [400, { ...docRadar(), ventanas: undefined }], [400, docRadar(10, (r) => ({ ...r, clave: 'XXX' }))]];
+    for (const [codigo, d] of malos) assert.equal((await ingestar(env, 'radar', d)).status, codigo, JSON.stringify(d).slice(-80));
+    assert.deepEqual(await leer('radar'), bueno);
+  });
+});

@@ -1,12 +1,12 @@
-// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
-// interpretarlos.
+// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1`, `tablero-tormentas/1` y `tablero-radar/1`): se
+// guardan tal cual, sin interpretarlos.
 //
 // El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
 // agregar un documento más nuevo: no lee nada, ni borra, ni toca lo que cargan las áreas. Hay tres, y cada uno abre solo lo suyo:
 // las tormentas se calculan en la computadora de una persona, y lo que se pierda ahí no puede alcanzar para nada más. El del respaldo
 // está en un servidor ajeno: es aparte para poder anularlo sin parar a los otros.
 
-import { admiteEjemplo, enLima, horaValida, horaZ, modo, ultimoDocumento } from './tablero-base.js';
+import { admiteEjemplo, enLima, ES_DE_TORMENTAS, horaValida, horaZ, modo, ultimoDocumento } from './tablero-base.js';
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
@@ -18,7 +18,7 @@ const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
 
 /** Los que abren cada tipo de documento. El primero es el de siempre. */
-const TOKENS = { tormentas: ['TABLERO_TORMENTAS_TOKEN', 'TABLERO_TORMENTAS_RESPALDO_TOKEN'] };
+const TOKENS = { tormentas: ['TABLERO_TORMENTAS_TOKEN', 'TABLERO_TORMENTAS_RESPALDO_TOKEN'], radar: ['TABLERO_TORMENTAS_TOKEN'] };
 const nombresDe = (tipo) => TOKENS[tipo] || ['TABLERO_INGESTA_TOKEN'];
 /** Los que están puestos. Uno demasiado corto no vale. */
 const tokensDe = (env, tipo) => nombresDe(tipo).map((n) => String(env[n] || '')).filter((t) => t.length >= TOKEN_MIN);
@@ -69,9 +69,9 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
-/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
+/** De las tormentas y del radar solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
  * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. */
-const SOLO_LA_ULTIMA = new Set(['tormentas', 'publico']);
+const SOLO_LA_ULTIMA = new Set([...ES_DE_TORMENTAS, 'publico']);
 const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicaciones WHERE demo = ? AND tipo = ? AND generado_en < ?').bind(demo, tipo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
