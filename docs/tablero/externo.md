@@ -66,10 +66,11 @@ consola va aparte, como «Hecho externo a mano» ([interno](interno.md)): quien 
 
 ## Rutas comparadas
 
-Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. El dengue y el impacto humano se midieron otra vez el 28, con
-el mismo resultado: la sala del CDC respondió en 9 s (total del país y un departamento) y seguía en la SE 50; el PDF seguía en la
-SE 49, a 14 kB/s. En las 20 noticias que lista el INDECI ese día, los fallecidos y damnificados son de un solo hecho. Falta una
-tercera medición del dengue.
+Medido el 24 de diciembre de 2026 desde un servidor fuera del Perú. El dengue y el impacto humano se midieron otra vez el 28 y el
+29, con el mismo resultado. El 29, la sala del CDC entregó los 25 departamentos y el total en 52 s (64 kB, SE 50); el PDF seguía en
+la SE 49, a 9 kB/s, y el de la SE 50 no estaba publicado. Son tres mediciones y la decisión no cambia. Los títulos de las 20
+noticias que lista el INDECI no anuncian un acumulado nacional, la primera página de publicaciones del CENEPRED no trae otro
+seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 
 | Dato | Ruta | Resultado | Decisión |
 |---|---|---|---|
@@ -77,7 +78,7 @@ tercera medición del dengue.
 | Dengue | Sala interactiva del CDC | 60 s para los 25 departamentos, 66 kB, SE 50; los departamentos suman el total nacional | **Sí**, solo cuando cambia su fecha de corte |
 | Impacto humano | Portal del INDECI | No responde fuera del Perú | No |
 | Impacto humano | Reportes del COEN que baja el recolector del Perú | Desde diciembre trae los de las últimas 36 horas: 76 de lluvias y huaicos del 24 al 28 de diciembre, 63 emergencias. No están todas las anteriores | **Sí**, como mínimo: el nombre dice «al menos» y desde qué día |
-| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | El 28 de diciembre respondió al recolector del Perú; falta bajar sus cifras para saber si está al día |
+| Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | **No**: el 28 de diciembre, en dos lecturas, respondió 200 al recolector del Perú con 0 emergencias desde el 1 de junio de 2026. Sirve para el histórico, no para esta temporada |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
