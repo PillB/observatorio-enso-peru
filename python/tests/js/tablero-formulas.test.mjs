@@ -757,6 +757,17 @@ test('de lo que nadie eligió, falta el que vino sin dato y no el que no vino', 
   assert.deepEqual([falta(), falta(camasDe('camas-uci-disponibles', 'PE', null, null, { estado: 'sin_dato' }))], [0, 1]);
 });
 
+test('si no llegó el total del país, o está vencido, un departamento en rojo se sigue viendo en su tarjeta', () => {
+  const uci = (codigo, libres, camas, mas) => camasDe('camas-uci-disponibles', codigo, libres, camas, mas), sube = (codigo) => SEMANAL(codigo, [100, 100, 100, 100, 100, 100, 100, 300, 300]);
+  const tarjetaDe = (id, ...l) => { const t = temaCon(filas(...l), id); return [String(tarjeta(t, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), t.color.palabra]; };
+  const [dengue, color] = tarjetaDe('enfermedades', sube('20'), deGente('20', 1e5)), [uciSola] = tarjetaDe('sanitario', uci('20', 1, 100)), [vencida] = tarjetaDe('sanitario', uci('PE', 500, 1000, { estado: 'atrasado' }), uci('20', 1, 100));
+  assert.match(dengue, /s\/d casos de dengue dengue En rojo: 1 dep\. No llegó/);
+  assert.equal(color, 'Incompleto', 'un departamento no le pone color al país');
+  for (const dice of [uciSola, vencida]) assert.match(dice, /En rojo: UCI ocupada, 1 dep\./);
+  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 60, 100))[0], /En rojo|UCI/, 'sin ninguno en rojo no se agrega un hueco');
+  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 1, 100, { estado: 'atrasado' }))[0], /En rojo/, 'el dato vencido de un departamento tampoco pinta');
+});
+
 test('elegir números no quita del tema lo que ya se veía al abrirlo', () => {
   const con = filas(SEMANAL('PE', ONCE)), ids = (t) => [...t.numeros, ...t.despues].map((x) => x.id), antes = ids(temaCon(con, 'enfermedades')), ahora = ids(temaCon(con, 'enfermedades', ['dengue-casos']));
   assert.ok(antes.includes('respiratorias'));

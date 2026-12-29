@@ -97,3 +97,9 @@ Un revisor que no escribió el código halló 18 puntos en la versión conjunta 
 | Con dos pestañas, cambiar un número podía borrar otro | Se busca el número por su nombre; si ya no está, no se cambia nada y se dice | `test_cambiar_un_numero_no_borra_otro…` |
 | «Subió 39 % en 2 sem», junto a una semana posterior a las que compara | Lleva su día: «al 12 dic» | `cuánto creció dice hasta qué día…` |
 | Decía «subió 0 %», o que subió con pocos casos | «Sin cambio», o nada si no llega al mínimo de su corte | La misma |
+
+La segunda ronda se cortó antes de entregar sus hallazgos, pero dejó una pista de esta parte, que se reprodujo:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Si no llegaba el total del país, o estaba vencido, un departamento en rojo desaparecía de la tarjeta | Se sigue viendo «En rojo: 1 dep.», si el dato de ese departamento es de hoy. El tema queda «Incompleto»: un departamento no le pone color al país | `si no llegó el total del país…` |

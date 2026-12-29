@@ -33,11 +33,14 @@ function porDepto(id, filas, cortes) {
 /** Si al país le falta un dato pero hay departamentos en rojo o en ámbar, se dice: callarlo los escondería. */
 const SIN_PAIS = { color: 'nada', dice: 'le falta un dato', corte: 'no se puede comparar', mejora: null, quien: 'una comparación del equipo', porque: '', ojo: null };
 
-/** El semáforo de un número: lo de gravedadDe en el país y ``en``: {rojo, ambar}, con sus departamentos. ``null`` si no tiene. */
+const hayPeores = (en) => en.rojo.length + en.ambar.length > 0;
+
+/** El semáforo de un número: lo de gravedadDe en el país y ``en``: {rojo, ambar}, con sus departamentos. ``null`` si no tiene. Que el total del país
+ * no haya llegado, o esté vencido, no calla a los departamentos: gravedadDe mira en cada uno si su dato es de hoy. */
 export function semaforoDe(x, filas, cortes = CORTES) {
-  const id = x.hay && !x.viejo && medidaDelNumero(x);
+  const id = medidaDelNumero(x);
   if (!id) return null;
-  const en = porDepto(id, filas, cortes), pais = gravedadDe(id, null, filas, cortes) || (en.rojo.length + en.ambar.length ? SIN_PAIS : null);
+  const en = porDepto(id, filas, cortes), pais = (x.hay && !x.viejo && gravedadDe(id, null, filas, cortes)) || (hayPeores(en) ? SIN_PAIS : null);
   return pais && { ...pais, en, fuente: x.quien || '', hora: x.hora || null };
 }
 /** Qué tan rápido va, «subió 39 % en 2 sem al 12 dic», y cuánto suma, «113.340 desde nov». Lo que suma llega hasta la semana que
@@ -56,10 +59,10 @@ export function ritmoDe(x, filas, cortes = CORTES) {
   };
 }
 /** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto
- * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que ni siquiera vino en el documento no entra: que falta su
+ * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que ni siquiera vino en el documento no entra, salvo que algún departamento esté en rojo o en ámbar: que falta su
  * fuente ya lo dice el número de siempre que sale de ella. */
 function conLosDemas(t, filas, cortes) {
-  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id) && indicadorDe(m, m.sitio || 'PE', filas));
+  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id) && (indicadorDe(m, m.sitio || 'PE', filas) || hayPeores(porDepto(m.id, filas, cortes))));
   return [...t.despues, ...faltan.map((m) => listo(m, filas))];
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
