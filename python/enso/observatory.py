@@ -2061,6 +2061,7 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
         bol_site = os.environ.get("SITE_URL") or BOL.SITE
         bol = BOL.build(feed, official, escenario, now, prev_bol, freshness, site=bol_site, corrections=bulletin_corrections(log))
         warn_held_corrections(log, bol)
+        warn_undated_reports(log, bol)
         dump("boletin.json", bol)
         (tmp / "boletin-correo.html").write_text(bol["email"]["html"], encoding="utf-8")
         (tmp / "boletin.xml").write_text(BOL.atom_feed(bol, bol_site), encoding="utf-8")
@@ -2493,6 +2494,16 @@ def warn_held_corrections(log: EventLog, bol: dict) -> None:
         else:
             log.add("error", "boletin", "build", "correccion-sin-arreglo",
                     f"{key}: la corrección no se publicó: el boletín todavía muestra ese aviso con el nivel equivocado.")
+
+
+def warn_undated_reports(log: EventLog, bol: dict) -> None:
+    """Los reportes de daños sin una fecha legible del hecho: el Boletín no los cuenta como de estas horas ni dice que no lo sean."""
+    undated = [r for r in bol["reports"] if r["fact"] == "sin-fecha"]
+    if undated:
+        log.add("warning", "boletin", "build", "reporte-sin-fecha",
+                f"{len(undated)} de {len(bol['reports'])} reportes del INDECI sin una fecha legible del hecho, fuera de la cuenta de 72 horas: "
+                + "; ".join(f"{r['title']} ({r['url']})" for r in undated[:5])
+                + (f"; y {len(undated) - 5} más" if len(undated) > 5 else "") + ".")
 
 
 def withdrawn_notes(log: EventLog, offline: bool) -> retiradas.Withdrawn:

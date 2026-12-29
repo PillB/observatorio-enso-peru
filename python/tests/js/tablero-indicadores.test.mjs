@@ -136,6 +136,16 @@ test('las emergencias se cuentan en 72 horas desde ahora, no desde que se armó 
   assert.ok(!String(f.cuerpo()).includes('Lluvia vieja'));
 });
 
+test('las emergencias se cuentan por la fecha del hecho, como en el Boletín', () => {
+  const rep = (title, fact, occurred) => ({ title, date: iso(-5), deps: ['04'], url: 'https://portal.indeci.gob.pe/', fact, occurred });
+  const reports = [rep('De noviembre', 'anterior', iso(-800)), rep('De ayer', 'reciente', iso(-20)), rep('Ya salió del plazo', 'reciente', iso(-73)), rep('Quebrada', 'inminente', null)];
+  const f = reune(vista(), { ...NADA, boletin: { ...BOLETIN, reports } }).find((x) => x.id === 'emergencias');
+  assert.match(f.texto, /^1 reporte\. El último: De ayer/);
+  assert.doesNotMatch(String(f.cuerpo()), /De noviembre|Ya salió|Quebrada/);
+  const solo = reune(vista(), { ...NADA, boletin: { ...BOLETIN, reports: [rep('Huaico', 'sin-fecha', null)] } }).find((x) => x.id === 'emergencias');
+  assert.match(solo.texto, /ningún reporte con fecha de ese plazo\. Hay 1 sin fecha legible/);
+});
+
 test('el escenario de una temporada que pasó sale «Atrasado»', () => {
   const chip = (until) => reune(vista(), { ...NADA, boletin: { ...BOLETIN, scenario: { ...BOLETIN.scenario, until } } }).find((x) => x.id === 'escenario').chip[1];
   assert.deepEqual([chip('2027-02'), chip('2027-01'), chip('2026-12')], ['Escenario', 'Escenario', 'Atrasado']);

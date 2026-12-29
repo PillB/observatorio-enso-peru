@@ -44,6 +44,8 @@ const FREQ = [
 ];
 
 const fmtWhen = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+/** La celda «Daños 72 h». Un reporte sin fecha legible puede ser de hoy: un 0 solo se leería como calma. Igual que ``damage_count``. */
+export const damageCount = (s) => `${s.reports}${s.reportsUndated ? ` + ${s.reportsUndated} sin fecha` : ''}`;
 /** «mié 11 nov 23:59» en hora de Lima; vacío si la fecha no se entiende (una fecha rota no tumba la pestaña). */
 export const when = (iso) => {
   const t = iso ? Date.parse(iso) : NaN;
@@ -226,7 +228,7 @@ export function segRow(s, events, now) {
       <ul>${evs.map((e) => html`<li>${evChip(s, e)} <a href="${safeUrl(e.url)}" rel="noopener" target="_blank">${e.title}</a>
         <span class="muted small">${e.institution}${e.alsoBy?.length ? ` (también ${e.alsoBy.join(', ')})` : ''} · ${e.phase === 'proxima' && Date.parse(e.from) > now ? `desde ${when(e.from)}` : e.until ? `${Date.parse(e.until) < now ? 'venció' : 'el aviso termina'} ${when(e.until)}` : 'en curso'}${e.approx ? ' · ≈ lugar aproximado' : ''}</span></li>`)}</ul></details>` : '—'}</td>
     <td data-label="Riesgo CENEPRED" class="small">${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % de sus distritos en riesgo muy alto"><span style="width:${pct}%"></span></span>${F.fmtNumber(sc.muyAlto)} muy alto · ${F.fmtNumber(sc.alto)} alto <span class="muted">de ${F.fmtNumber(sc.districts)}</span>` : html`<span class="muted">sin escenario</span>`}</td>
-    <td data-label="Daños 72 h" class="num">${s.reports}</td></tr>`;
+    <td data-label="Daños 72 h" class="num">${damageCount(s)}</td></tr>`;
 }
 
 /** Qué filas se muestran: las diez primeras con aviso, las 25, o las de un nivel (contadores). */
@@ -403,7 +405,7 @@ function depCards(doc, st, now) {
       <dl class="fc-facts small"><div><dt>Cuándo</dt><dd>${segWhen(s, now)}</dd></div>
         <div><dt>Fuente</dt><dd>${joinEs(s.institutionsAll || s.institutions) || '—'}${n ? ` (${n})` : ''}</dd></div>
         <div><dt>Riesgo CENEPRED</dt><dd>${sc.districts ? html`<span class="bol-risk" role="img" aria-label="${pct} % muy alto"><span style="width:${pct}%"></span></span>${pct} % muy alto` : 'sin escenario'}</dd></div>
-        <div><dt>Daños 72 h</dt><dd>${s.reports}</dd></div></dl></li>`;
+        <div><dt>Daños 72 h</dt><dd>${damageCount(s)}</dd></div></dl></li>`;
   })}</ol>`;
 }
 
@@ -432,15 +434,32 @@ function ficha(doc, st, now) {
 }
 
 // ---------------------------------------------------------------------------------------------- tarjeta y correo
-/** Los reportes de daños de un departamento. ``s.reports`` cuenta los que hay en feed.json, que deja fuera los más viejos si no caben; la lista
- * de una edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
-function damageReports(s, reps) {
-  if (!s.reports) return html`<p class="small muted">Sin reportes de daños del INDECI en 72 h.</p>`;
+const fmtDay = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'long', year: 'numeric' });
+/** De qué es un reporte que no es de una emergencia de estas horas. Solo el día, con su año: la hora puede no venir en el reporte. */
+const factText = (r) => (r.fact === 'inminente' ? 'peligro inminente: todavía no ocurre' : r.occurred ? `ocurrió el ${fmtDay.format(new Date(r.occurred))}` : 'no se leyó cuándo ocurrió; puede ser reciente');
+
+const OTHER_FACTS = new Set(['anterior', 'inminente', 'sin-fecha']);
+
+/** Los reportes que publicó el INDECI en estas horas y no son de una emergencia ocurrida en ellas: primero lo que viene o puede ser de hoy. */
+function otherReports(all) {
+  if (!all.length) return '';
+  const viejo = (r) => r.fact === 'anterior', reps = [...all.filter((r) => !viejo(r)), ...all.filter(viejo)], { van, faltan } = corta(reps, 4);
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title} <span class="muted">(${factText(r)})</span></li>`)}</ul>`;
+  return html`<p class="small"><strong>${reps.length === 1 ? 'Otro reporte publicado' : 'Otros reportes publicados'} en esas horas: ${reps.length}</strong></p>${lista(van)}
+    ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}`;
+}
+
+/** Los reportes de daños de un departamento. ``s.reports`` cuenta los de hechos ocurridos en 72 h que hay en feed.json; la lista de una
+ * edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
+function damageReports(s, all) {
+  const reps = all.filter((r) => !OTHER_FACTS.has(r.fact)), resto = all.filter((r) => OTHER_FACTS.has(r.fact)), otros = otherReports(resto);
+  const ninguna = resto.some((r) => r.fact === 'sin-fecha') ? 'Ninguna emergencia con fecha' : 'Sin emergencias ocurridas';
+  if (!s.reports) return html`<p class="small muted">${ninguna} en las 72 h anteriores al corte, según los reportes del INDECI.</p>${otros}`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
   const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${r.url ? html`<a href="${safeUrl(r.url)}" rel="noopener" target="_blank">${r.title}</a>` : r.title}</li>`)}</ul>`;
-  return html`<p class="small"><strong>Daños reportados en 72 h (INDECI): ${s.reports}</strong></p>${lista(van)}
+  return html`<p class="small"><strong>Emergencias ocurridas en las 72 h anteriores al corte (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
-    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}`;
+    ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}${otros}`;
 }
 
 export function depDetail(doc, code, now) {
