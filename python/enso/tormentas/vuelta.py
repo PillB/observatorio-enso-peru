@@ -141,12 +141,14 @@ class Vuelta:
         self.por_enviar.unlink()
 
     def _manda(self, cuerpo: bytes, imagen: datetime, hecho: str) -> bool:
-        """Si el tablero lo recibió. Con dos respaldos, el otro pudo enviar uno igual de nuevo mientras tanto, y no es una falla. Para la principal sí: si
-        siempre le ganan, lo que se ve no es lo suyo. Cuál tiene lo dice el tablero al rechazarlo; leerlo otra vez daría la copia de hace un minuto."""
+        """Si el tablero lo recibió. Que ya tenga uno igual de nuevo no es una falla si este quedó de una vuelta anterior, ni para un respaldo, porque
+        otro pudo enviar mientras tanto. Para la principal, con uno recién calculado, sí: si siempre le ganan, lo que se ve no es lo suyo. Cuál
+        tiene lo dice el tablero al rechazarlo; leerlo otra vez daría la copia de hace un minuto."""
         try:
             self._envia(cuerpo)
         except NoGuardado as e:
-            if not self.estado.get("respaldo") or e.guardado < hecho:
+            le_pueden_ganar = self.estado.get("respaldo") or hecho < _escrita(self.inicio)
+            if not le_pueden_ganar or e.guardado < hecho:
                 raise
             return False
         self.estado.update(enviado=_escrita(imagen), mio=hecho)

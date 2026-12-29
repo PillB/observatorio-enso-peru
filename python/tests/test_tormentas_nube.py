@@ -586,6 +586,17 @@ def test_que_le_ganen_es_una_falla_salvo_para_un_respaldo(dos, respaldo, motivo,
     assert len(tablero.docs) == 1 and (uno.raiz / "por-enviar.json").exists() is falla
 
 
+def test_uno_que_quedo_de_antes_se_descarta_si_ya_hay_otro_mas_nuevo(dos):
+    """Pasa cuando se pierde lo guardado y se sigue con la copia: trae un pronóstico sin enviar, y el tablero ya tiene los de después."""
+    uno, _, tablero = dos
+    uno.estado["respaldo"], uno.caido, uno.envia = False, True, Mac.envia.__get__(uno)
+    assert uno.da()["fallas"] and (uno.raiz / "por-enviar.json").exists()
+    tablero.docs.append(_titular("2026-12-24T22:10:00Z", hecho=f"{uno.hora + timedelta(minutes=1):%Y-%m-%dT%H:%M:%SZ}"))
+    uno.envia = tablero.recibe
+    e = uno.da(2)
+    assert (e["fallas"], e["hizo"], len(tablero.docs)) == ([], "callo", 2) and not (uno.raiz / "por-enviar.json").exists()
+
+
 def test_quien_no_es_respaldo_no_pregunta(liviana, monkeypatch):  # noqa: F811
     from enso.tormentas import vuelta
     corre = vuelta.Vuelta

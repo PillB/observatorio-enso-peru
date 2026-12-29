@@ -18,7 +18,8 @@ en [tormentas.md](../tormentas.md#el-respaldo-al-lado-de-n8n); las seis objecion
 
 - **La prueba no se parecía al sitio.** El tablero de mentira contestaba siempre lo último, y el de verdad guarda lo leído un minuto. Por eso pasaba la de los dos respaldos, y en el sitio el segundo habría dicho
   «falla». Ahora el tablero de mentira guarda lo leído, y la respuesta sale del propio rechazo, sin leer otra vez.
-- **Un «no» del tablero se tomaba por bueno sin mirar cuál.** Una clave rechazada podía pasar por «hay uno más nuevo», y a Google también se le perdonaba. Solo vale el que dice qué documento más nuevo tiene, y solo para un respaldo.
+- **Un «no» del tablero se tomaba por bueno sin mirar cuál.** Una clave rechazada podía pasar por «hay uno más nuevo», y a Google también se le perdonaba. Solo vale el que dice qué documento más nuevo tiene, y solo para un respaldo, o para un pronóstico que quedó sin enviar de una vuelta anterior. Eso último lo mostró
+  `prueba.sh` en GitHub: al perder su memoria y seguir con la copia, Google reenvía uno viejo (`test_uno_que_quedo_de_antes_se_descarta_si_ya_hay_otro_mas_nuevo`).
 - **«No pude leer» era lo mismo que «no hay nada».** Una lectura fallida reemplazaba la cuenta de aciertos publicada por la del respaldo, y así quedaba. Ahora se prueba tres veces y vale lo último leído
   (`test_si_no_se_puede_leer_lo_publicado_vale_lo_de_la_vuelta_anterior`).
 - **Encenderlo dos veces seguidas decía que Google se había detenido** (`test_despues_de_un_ensayo_calla_aunque_lo_publicado_sea_suyo`).
