@@ -79,7 +79,7 @@ def test_a_new_commit_cancels_the_older_run_of_its_pull_request():
     flujos = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github" / "workflows").glob("*.yml")}
     sin_cancelar = {n for n, wf in flujos.items() if _corre_en_pr(wf) and (wf.get("concurrency") or {}).get("cancel-in-progress") is not True}
     assert sin_cancelar == set()
-    for n in ("tablero-prospectiva", "tablero-dengue"):
+    for n in ("tablero-prospectiva", "tablero-dengue", "estaciones"):
         assert flujos[n]["concurrency"]["group"] == f"{n}-${{{{ github.head_ref || github.run_id }}}}"
 
 

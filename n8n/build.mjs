@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { cortesAgua } from './cortes-agua.mjs';
 import { cortesLuz } from './cortes-luz.mjs';
 import { probarFuentes } from './probar-fuentes.mjs';
+import { tormentasRespaldo } from './tormentas-respaldo.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -502,11 +503,13 @@ export const WORKFLOWS = {
 /** {flujo: versión}, para comparar con lo que corre en n8n. */
 export const VERSIONS = Object.fromEntries(Object.entries(WORKFLOWS).map(([file, wf]) => [file.replace('.json', ''), wf.meta.ensoVersion]));
 
-/** Flujos que se construyen y comprueban igual, pero no están en dist/ porque no se activan: dos en revisión y uno de una sola vez. */
+/** Flujos que se construyen y comprueban igual, pero no están en dist/: dos en revisión, uno de una sola vez y el respaldo de las tormentas, que necesita
+ * un contenedor al lado. */
 export const PROPOSALS = {
   'cortes-agua/enso-n8n-cortes-agua.json': cortesAgua,
   'cortes-luz/enso-n8n-cortes-luz.json': cortesLuz,
   'probar-fuentes/enso-n8n-probar-fuentes.json': probarFuentes,
+  'tormentas-respaldo/enso-n8n-tormentas-respaldo.json': tormentasRespaldo,
 };
 
 if (import.meta.url === `file://${process.argv[1]}`) {

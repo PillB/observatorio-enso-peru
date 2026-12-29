@@ -77,6 +77,24 @@ describe('tormentas', () => {
     assert.equal((await ingestar({ ...env, TABLERO_TORMENTAS_TOKEN: 'x'.repeat(32) }, 'tormentas', doc(hace(1)), { token: 'x'.repeat(32) })).status, 201);
   });
 
+  it('el respaldo tiene su propio token: abre solo las tormentas, y quitarlo no para a los otros ni al revés', async () => {
+    const RESPALDO = 'token-de-prueba-para-el-respaldo-0123456789';
+    const con = { ...env, TABLERO_TORMENTAS_RESPALDO_TOKEN: RESPALDO };
+    const manda = async (sitio, token, horas, tipo = 'tormentas') => (await ingestar(sitio, tipo, doc(hace(horas)), { token })).status; // la clave se mira antes que el documento
+    assert.equal(await manda(env, RESPALDO, 9), 401, 'sin ponerlo en Cloudflare no vale');
+    assert.equal(await manda({ ...env, TABLERO_TORMENTAS_RESPALDO_TOKEN: 'corto' }, 'corto', 9), 401);
+    assert.equal(await manda({ ...env, TABLERO_TORMENTAS_RESPALDO_TOKEN: '' }, '', 9), 401);
+    assert.deepEqual([await manda(con, RESPALDO, 8), await manda(con, TOKEN_TORMENTAS, 7), await manda(con, 'x'.repeat(43), 6)], [201, 201, 401]);
+    for (const tipo of ['radar', 'externo', 'prospectiva', 'publico']) assert.equal(await manda(con, RESPALDO, 5, tipo), 401, tipo);
+    assert.equal(await manda({ ...con, TABLERO_TORMENTAS_TOKEN: '' }, RESPALDO, 4), 201, 'el respaldo no depende del otro');
+  });
+
+  it('en la dirección de un despliegue anterior, que guarda los secretos de su día, no entra ningún documento', async () => {
+    const d = doc(hace(1)), manda = async (sitio) => (await ingestar(env, 'tormentas', d, { sitio: `https://${sitio}` })).status;
+    assert.deepEqual([await manda('abc12345.enso-peru.pages.dev'), await manda('una-rama.enso-peru.pages.dev')], [403, 403]);
+    assert.deepEqual([await manda('enso-peru.pages.dev'), await manda('tablero.ejemplo.pe')], [201, 200], 'la del sitio, sea de Cloudflare o propia, sí');
+  });
+
   it('guarda solo la última tormenta y no toca los otros documentos', () => enLosDosModos(async (sitio, demo) => {
     assert.equal((await ingestar(sitio, 'externo', { ...ejemplo('externo'), demo, generadoEn: hace(5) })).status, 201);
     for (const h of [3, 2, 1]) assert.equal((await ingestar(sitio, 'tormentas', doc(hace(h)))).status, 201);

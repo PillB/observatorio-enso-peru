@@ -76,6 +76,14 @@ test('lo que sigue cuando termina el nivel de hoy se dice, y la tabla vacía por
   assert.match(emptyText({ level: null }), /Ningún departamento tiene avisos oficiales/);
 });
 
+test('la tabla vacía no dice que no hay avisos si de uno no se pudo leer el lugar, y la nota se va cuando termina', () => {
+  const unplaced = 'Hay un aviso rojo del SENAMHI: lluvias intensas en departamentos que no se pudieron leer.';
+  const doc = { segments: [], unplaced, moments: [{ at: '2026-12-26T05:00:00Z', unplaced: '' }] };
+  assert.equal(emptyText({ level: null }, alMomento(doc, T('26T04:00:00'))), unplaced);
+  assert.match(emptyText({ level: null }, alMomento(doc, T('26T06:00:00'))), /Ningún departamento tiene avisos oficiales/);
+  assert.match(emptyText({ level: 'rojo' }, doc), /ahora el nivel elegido/);
+});
+
 test('en la fila de un departamento cada aviso lleva el nivel que tiene allí', () => {
   const e = { key: 'a', rank: 3, level: 'Nivel 4' };
   const at = (rank) => evLevel({ events: ['z', 'a'], eventRanks: [3, rank] }, e);
