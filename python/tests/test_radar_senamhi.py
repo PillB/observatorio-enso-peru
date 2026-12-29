@@ -199,18 +199,68 @@ def test_encuentra_el_dia_mas_viejo_con_pocas_preguntas(hasta, pista):
     assert len(preguntas) == len(set(preguntas)) <= (2 if pista in (hasta, hasta + 1) else 18)
 
 
+@pytest.mark.parametrize("apagado", [range(8, 9), range(6, 21), [8, 25]])
+def test_unos_dias_con_el_radar_apagado_no_son_el_final_de_lo_que_guarda(tmp_path, monkeypatch, apagado):
+    """El 28 de diciembre de 2026 dijo «Lima, 7 días» después de preguntar por un solo día más. Era cierto, pero no se podía saber."""
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi()
+    s.guarda = {"PIU": 30, "ICA": 41, "LIM": 40}
+    preguntas = _con_head(s, lambda url: rs.Respuesta(404, b"") if "/LIM/" in url and _hace(url) in apagado else None)
+    por_vuelta = []
+    for _ in range(36):
+        antes = len(preguntas)
+        s.pasan(tmp_path, 1 / 12)
+        por_vuelta.append(len(preguntas) - antes)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert {r: a.retencion(r, s.ahora)[-1][1] for r in plan.RADARES} == s.guarda
+    a.cierra()
+    assert por_vuelta[-1] == 0 and len(preguntas) == len(set(preguntas)), "al final del día ya no pregunta, y nada dos veces"
+
+
+def test_con_el_servidor_lento_lo_de_mas_atras_sigue_donde_quedo(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi(solo="LIM")
+    s.guarda = {"LIM": 40}
+    sirve = s.pide
+
+    def lenta(url, maximo, metodo="GET"):
+        s.ahora += timedelta(seconds=8 if metodo == "HEAD" else 0)
+        return rs.Respuesta(404, b"") if metodo == "HEAD" and _hace(url) == 8 else sirve(url, maximo, metodo)
+    s.pide = lenta
+    s.pasan(tmp_path, 3)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert a.retencion("LIM", s.ahora)[-1][1] == 40
+    a.cierra()
+
+
+def test_si_preguntar_mas_atras_falla_no_insiste_y_vale_lo_medido(tmp_path, monkeypatch):
+    monkeypatch.setattr(rs, "RECUPERA", 1)
+    s = Senamhi()
+    s.guarda = {"PIU": 30, "ICA": 41, "LIM": 8}
+    preguntas = _con_head(s, lambda url: rs.Respuesta(500, b"") if "/LIM/" in url and _hace(url) > 10 else None)
+    s.pasan(tmp_path, 4)
+    a = rs.radar_archivo.Archivo(tmp_path)
+    assert a.retencion("LIM", s.ahora)[-1][1] == 8
+    a.cierra()
+    assert [_hace(u) for u in preguntas if "/LIM/" in u and _hace(u) > 10] == [12, 16, 24], "una vez cada día, y el de 10 ya se sabía"
+
+
 def test_mira_una_vez_al_dia_sin_bajar_nada_y_aprende_si_cambia(tmp_path, monkeypatch):
     monkeypatch.setattr(rs, "RECUPERA", 1)
     s = Senamhi()
     s.guarda = {"PIU": 30, "ICA": 41, "LIM": 3}
     preguntas = [u for u in s.pasan(tmp_path, 24 * 1.5) if u.startswith("HEAD")]
-    assert 0 < len(preguntas) < 200
+    assert 0 < len(preguntas) < 280  # unas 125 por día entre los tres radares; ninguna baja nada
     s.guarda["PIU"] = 12
     s.pasan(tmp_path, 24)
     a = rs.radar_archivo.Archivo(tmp_path)
     assert {r: [n for _, n in a.retencion(r, s.ahora)] for r in plan.RADARES} == {"PIU": [30, 30, 12], "ICA": [41] * 3, "LIM": [3] * 3}
     a.cierra()
     assert "Piura" in (linea := rs.informe(tmp_path, s.ahora)[0][0]) and "guarda 12 días; entre 12 y 30 en 3 días de mirar" in linea
+
+
+def _hace(url: str) -> int:
+    return (AHORA.date() - datetime.strptime(re.search(r"_(\d{8})-", url)[1], "%Y%m%d").date()).days
 
 
 def _con_head(s: Senamhi, responde) -> list[str]:

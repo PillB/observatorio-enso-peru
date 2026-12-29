@@ -136,6 +136,10 @@ def mas_vieja(hay: Callable[[int], bool], pista: int, tope: int = 400) -> int:
     return tiene
 
 
+#: Un radar apagado unos días se ve igual que imágenes borradas: detrás de donde parece terminar se mira también a estos días. Un hueco de 16 o más pasa por el final.
+SALTOS = (2, 4, 8, 16)
+
+
 def dias_de_mirar(serie: Iterable[tuple[str, int]]) -> str:
     """Lo aprendido de cuánto guarda, en palabras."""
     dias = [n for _, n in serie]

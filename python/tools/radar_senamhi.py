@@ -471,6 +471,25 @@ class Vuelta:
             for clave in [k for k in self.moldes if k not in self.fuera and not self.archivo.miro_retencion(hoy, k)]:
                 self.archivo.anota_retencion(hoy, clave, self.paso(self._averigua, hoy, clave))
 
+    def _por_mirar(self, hoy: str) -> Iterator[tuple[str, int, str]]:
+        """Los días detrás de donde parece terminar, de los radares que hoy se pudieron medir."""
+        for clave in [k for k in self.moldes if k not in self.fuera]:
+            dia, guarda = (self.archivo.retencion(clave, self.ahora()) or [("", 0)])[-1]
+            yield from ((clave, guarda + s, f"{hoy} {clave} {guarda + s}") for s in plan.SALTOS if dia == hoy)
+
+    def _detras(self, hoy: str, clave: str, dias: int) -> bool:
+        if self._tiene_de_hace(hoy, clave, dias):
+            self.archivo.anota_retencion(hoy, clave, plan.mas_vieja(lambda n: self._tiene_de_hace(hoy, clave, n), dias))
+        return True
+
+    def mira_detras(self) -> None:
+        """Si lo que parecía el final era un radar apagado. Un día de un radar por vuelta y con el tiempo que sobra, para no demorar nada."""
+        hoy = f"{self.ahora():%Y-%m-%d}"
+        clave, dias, que = next((x for x in self._por_mirar(hoy) if self.contesto.get(x[2]) is not False), ("", 0, ""))
+        with contextlib.suppress(SinTiempo):
+            if clave and not self.paso(self._detras, hoy, clave, dias):
+                self.contesto[que] = False  # falló: hoy no se vuelve a preguntar
+
     def corre(self) -> None:
         self.baja_nuevas()
         if self.pedidos and not self.respondio:
@@ -478,6 +497,7 @@ class Vuelta:
         self.mira_retencion()
         if self.leido:  # una vieja que falta en el índice puede estar en la carpeta, suelta o en un paquete
             self.recupera()
+        self.mira_detras()
 
     def recuerda(self) -> dict:
         """Lo que la vuelta siguiente necesita saber de esta."""
