@@ -8,8 +8,9 @@ Qué ventanas se usan: las que van de las 12z a las 12z, es decir de las 07:00 a
 día de lluvia el SENAMHI. Las corridas traen ventanas cada 12 horas y la mitad va de 00z a 00z: esas no se pueden
 comparar con ninguna medición y se descartan (``dia_de_ventana``).
 
-Licencia CC-BY-4.0 (https://www.ecmwf.int/en/forecasts/datasets/open-data). El archivo en línea guarda pocas corridas:
-lo que no se archiva (``pro_archivo.py``) no se puede verificar después.
+Licencia CC-BY-4.0 (https://www.ecmwf.int/en/forecasts/datasets/open-data). El servidor del ECMWF guarda pocas corridas. La copia
+que el propio ECMWF mantiene en Google Cloud trae los mismos archivos y el 28 de diciembre de 2026 tenía los de octubre de 2025:
+se usa si el primero falla. Nadie promete cuánto los conserva, así que igual se archiva cada corrida (``pro_archivo.py``).
 """
 
 from __future__ import annotations
@@ -25,6 +26,9 @@ import httpx
 from .pro_red import FuenteError, pide
 
 BASE = "https://data.ecmwf.int/forecasts"
+ESPEJO = "https://storage.googleapis.com/ecmwf-open-data"
+#: En el orden en que se prueban. Los mismos archivos: a los dos se les exige la misma corrida, grilla y umbrales.
+ORIGENES = (BASE, ESPEJO)
 #: Los umbrales que publica el ECMWF, en mm por 24 h.
 UMBRALES = (1, 5, 10, 20, 25, 50, 100)
 PARAMS = {f"tpg{u}": u for u in UMBRALES}
@@ -49,9 +53,9 @@ class Mensaje:
     largo: int
 
 
-def url(corrida: datetime, parte: str, extension: str) -> str:
+def url(corrida: datetime, parte: str, extension: str, origen: str = BASE) -> str:
     d, h = corrida.strftime("%Y%m%d"), corrida.strftime("%H")
-    return f"{BASE}/{d}/{h}z/ifs/0p25/enfo/{d}{h}0000-{parte}h-enfo-ep.{extension}"
+    return f"{origen}/{d}/{h}z/ifs/0p25/enfo/{d}{h}0000-{parte}h-enfo-ep.{extension}"
 
 
 def dia_de_ventana(corrida: datetime, paso: str) -> Optional[date]:
@@ -94,25 +98,25 @@ def comprobar(corrida: datetime, mensajes: list[Mensaje]) -> None:
 
 # --- Decodificar --------------------------------------------------------------------------------------------------
 
-def ejes() -> tuple[list[float], list[float]]:
+def ejes(caja: tuple[float, float, float, float] = CAJA) -> tuple[list[float], list[float]]:
     """Latitudes (de norte a sur) y longitudes (de oeste a este) del recorte, en grados."""
-    norte, sur, oeste, este = CAJA
+    norte, sur, oeste, este = caja
     return ([norte - i * PASO for i in range(round((norte - sur) / PASO) + 1)],
             [oeste + j * PASO for j in range(round((este - oeste) / PASO) + 1)])
 
 
-def _origen(ec, g) -> tuple[int, int]:
+def _origen(ec, g, caja: tuple[float, float, float, float]) -> tuple[int, int]:
     """Fila y columna del recorte en la grilla del mensaje, comprobando que la grilla es la que creemos."""
     claves = ("Ni", "Nj", "latitudeOfFirstGridPointInDegrees", "longitudeOfFirstGridPointInDegrees",
               "iDirectionIncrementInDegrees", "jDirectionIncrementInDegrees", "iScansNegatively", "jScansPositively", "units")
     dada = tuple(ec.codes_get(g, k) for k in claves)
     if dada != (1440, 721, 90.0, 180.0, PASO, PASO, 0, 0, "%"):
         raise FuenteError(f"la grilla del ECMWF cambió: {dict(zip(claves, dada))}")
-    return round((90.0 - CAJA[0]) / PASO), round((CAJA[2] + 180.0) / PASO)
+    return round((90.0 - caja[0]) / PASO), round((caja[2] + 180.0) / PASO)
 
 
-def recortar(contenido: bytes, m: Mensaje, corrida: datetime):
-    """El recorte del Perú de un mensaje, en % tal como lo da el ECMWF (fila 0 al norte, columna 0 al oeste)."""
+def recortar(contenido: bytes, m: Mensaje, corrida: datetime, caja: tuple[float, float, float, float] = CAJA):
+    """El recorte de un mensaje (el Perú, si no se pide otro), en % tal como lo da el ECMWF (fila 0 al norte, columna 0 al oeste)."""
     import eccodes as ec
 
     g = ec.codes_new_from_message(contenido)
@@ -121,11 +125,11 @@ def recortar(contenido: bytes, m: Mensaje, corrida: datetime):
         pedido = (f"tpg{m.umbral}", m.paso, int(corrida.strftime("%Y%m%d")), corrida.hour * 100)
         if dicho != pedido:
             raise FuenteError(f"el mensaje bajado es {dicho} y se pidió {pedido}")
-        fila, columna = _origen(ec, g)
+        fila, columna = _origen(ec, g, caja)
         valores = ec.codes_get_values(g).reshape(721, 1440)
     finally:
         ec.codes_release(g)
-    lats, lons = ejes()
+    lats, lons = ejes(caja)
     corte = valores[fila:fila + len(lats), columna:columna + len(lons)]
     if not (corte.min() >= 0 and corte.max() <= 100):
         raise FuenteError(f"probabilidad fuera de 0 a 100 en {pedido}: de {corte.min()} a {corte.max()}")
@@ -154,18 +158,29 @@ class Corrida:
 
 
 def bajar(corrida: datetime, cliente: httpx.Client) -> Corrida:
+    """Una corrida del ECMWF o, si no la entrega completa, de su copia. Si fallan las dos, dice por qué cada una."""
+    fallas = []
+    for origen in ORIGENES:
+        try:
+            return _de(origen, corrida, cliente)
+        except (FuenteError, ValueError, KeyError) as e:  # un índice que no es JSON o al que le falta un campo también es una falla del origen
+            fallas.append(f"{origen}: {e!r}")
+    raise FuenteError(" | ".join(fallas))
+
+
+def _de(origen: str, corrida: datetime, cliente: httpx.Client) -> Corrida:
     """Baja y recorta una corrida entera. O llega completa o falla: nunca una corrida con huecos."""
     import numpy as np
 
     mensajes = [m for parte in PARTES
-                for m in leer_indice(corrida, parte, pide(cliente, url(corrida, parte, "index")).decode("utf-8"))]
+                for m in leer_indice(corrida, parte, pide(cliente, url(corrida, parte, "index", origen)).decode("utf-8"))]
     comprobar(corrida, mensajes)
     dias = sorted({m.dia for m in mensajes})
     lats, lons = ejes()
     p = np.zeros((len(dias), len(UMBRALES), len(lats), len(lons)), dtype="uint8")
 
     def uno(m: Mensaje) -> int:
-        contenido = pide(cliente, url(corrida, m.parte, "grib2"), (m.inicio, m.largo))
+        contenido = pide(cliente, url(corrida, m.parte, "grib2", origen), (m.inicio, m.largo))
         p[dias.index(m.dia), UMBRALES.index(m.umbral)] = np.rint(recortar(contenido, m, corrida))
         return len(contenido)
 

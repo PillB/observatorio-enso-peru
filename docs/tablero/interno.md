@@ -64,7 +64,8 @@ El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registr
 su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ultimoCorte: null`. Quien dibuja debe mirar
 `faltantes` antes de dar un registro por vigente. Los registros de una sede inactiva no salen.
 
-Pasados 7 días se conserva un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
+Pasados 2 días se conserva un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
+El más nuevo no se borra nunca. La ingesta responde en `baseMB` cuánto ocupa la base, y `tablero-vigila.cjs` abre una incidencia si pasa de 350 MB.
 
 En salud, `suprimidos` lista los totales que son de 1 a 4: su `null` se lee «menos de 5». Un `null` que no está en la
 lista se lee «no se sabe». `suprimido` dice si la lista lleva algo. Los registros de antes del 25 de diciembre de 2026 no
@@ -155,10 +156,14 @@ de entorno y 357 de infraestructura.
 | Qué | A 180 días |
 |---|---|
 | 500 sedes al ritmo de los vencimientos (2 de continuidad, 4 de entorno y 1 de infraestructura al día) | 210 MB |
-| Documentos de los robots: 168 completos y 173 cortes por cada uno de los dos, a 100 KB | 68 MB |
-| **Total** | **278 MB de 500** |
+| El documento externo: 52 de los últimos 2 días y 58 cortes, a 1,1 MB (el 28 de diciembre pesaba eso) | 121 MB |
+| La prospectiva: 8 y 58, a 370 KB | 25 MB |
+| **Total** | **356 MB de 500** |
 
-El margen se acaba si los documentos promedian más de 420 KB. En filas son unas 14 000 escritas al día de 100 000.
+Hasta el 28 de diciembre se contaba con 100 KB por documento, y se guardaban 7 días completos y un corte diario sin fin: con 1,1 MB
+eran 375 MB a los 180 días, 585 con lo de las áreas, y crecía. Ahora los documentos dejan de crecer a los 60 días; lo que sigue
+creciendo es lo de las áreas. Con el documento en su tope (1,45 MB) serían 395 MB. **Se cede** la historia de hace más de 60 días y las horas de hace más de
+2: ninguna pantalla las lee, y lo que se borre se recupera solo 7 días (*Time Travel*). En filas son unas 14 000 escritas al día de 100 000.
 
 ## Puesta en marcha
 

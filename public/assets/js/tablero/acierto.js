@@ -7,6 +7,9 @@ const CERCA = '1-3';
 
 const deAltas = ({ desde, ocurrio, dias }) => `Cuando dijo ${Math.round(desde * 100)} % o más de pasar de 20 mm, pasó en el pluviómetro ${Math.round(ocurrio * 100)} de cada 100 veces (${dias} días medidos)`;
 
+/** ¿Lleva este documento la corrección de más de 20 mm? El robot la quita solo si deja de mejorar, y uno de antes no la trae. */
+export const corregida = (doc) => (doc?.pronosticos || []).some((x) => (x.probabilidades || []).some((q) => typeof q.pModelo === 'number'));
+
 /** ``medido``: si ya hay casos. ``texto``: la cifra de los días 1 a 3, que es con la que se decide; sin ella, por qué falta. */
 export function acierto(doc) {
   const altas = (doc?.verificacion || []).find((v) => v.evento === FUERTE && v.tramo === CERCA)?.altas;

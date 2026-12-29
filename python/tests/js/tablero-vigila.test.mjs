@@ -1,9 +1,10 @@
 // Vigilancia de las 3 horas (.github/scripts/tablero-vigila.cjs) con un `github` y un `fetch` de mentira.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
-const { run, salud: lee } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
+const { run, salud: lee, PERMISO_VENCE } = createRequire(import.meta.url)('../../../.github/scripts/tablero-vigila.cjs');
 const context = { repo: { owner: 'o', repo: 'r' } };
 const AHORA = Date.parse('2026-12-25T03:00:00Z');
 const conModelos = (gfs, ec, comprobacion = { hasta: '2026-12-23' }) =>
@@ -46,6 +47,30 @@ test('no abre dos veces y se cierra sola al volver', async () => {
   const vuelve = mundo(salud(0.2), issues);
   await vuelve.mira();
   assert.deepEqual(vuelve.hechos, ['comenta', 'closed']);
+});
+
+test('la base avisa pasados los 350 MB, y sin el dato ni abre ni cierra', async () => {
+  const con = async (BASE_MB, issues = []) => { const m = mundo(salud(0.2), issues); await m.mira({ SITE_URL: 'https://t.test', BASE_MB }); return m; };
+  for (const [mb, hechos] of [['350', []], ['350.1', ['abre']], ['', []], [undefined, []], ['0', []]]) assert.deepEqual((await con(mb)).hechos, hechos, String(mb));
+  const issues = [];
+  await con('412.7', issues);
+  assert.match(issues[0].body, /ocupa 413 MB de 500/);
+  for (const mb of ['', undefined, '500']) assert.deepEqual((await con(mb, issues)).hechos, [], String(mb));
+  assert.deepEqual((await con('120', issues)).hechos, ['comenta', 'closed']);
+});
+
+test('el permiso del reloj de respaldo avisa 14 días antes y se cierra al renovarlo', async () => {
+  // Vence el 28 de marzo de 2027: 14 días antes justos es el 14 a las 00:00Z.
+  const el = async (cuando, issues = []) => { const m = mundo(salud(0.2), issues, new Error('sin tormentas')); await m.mira({ SITE_URL: 'https://t.test' }, Date.parse(cuando)); return [m.hechos, issues]; };
+  assert.deepEqual((await el('2027-03-14T00:00:00Z'))[0], []);
+  const [abre, issues] = await el('2027-03-14T00:00:01Z');
+  assert.deepEqual([abre, /vence el 2027-03-28\./.test(issues[0].body)], [['abre'], true]);
+  assert.deepEqual((await el('2027-03-20T00:00:00Z', issues))[0], [], 'no abre dos veces');
+  assert.match((await el('2027-03-29T00:00:00Z'))[1][0].body, /venció el 2027-03-28/);
+  assert.deepEqual((await el('2027-01-05T00:00:00Z', issues))[0], ['comenta', 'closed']);
+  const doc = readFileSync(new URL('../../../docs/tablero/reloj-respaldo.md', import.meta.url), 'utf8');
+  const [, dia, mes, anio] = doc.match(/permiso de GitHub vence el (\d+) de (\S+) de (\d{4})/);
+  assert.equal(`${anio}-${{ enero: '01', febrero: '02', marzo: '03', abril: '04', junio: '06', septiembre: '09', diciembre: '12' }[mes]}-${dia.padStart(2, '0')}`, PERMISO_VENCE);
 });
 
 test('no toca los issues de otras vigilancias', async () => {

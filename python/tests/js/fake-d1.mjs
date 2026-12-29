@@ -32,7 +32,7 @@ class Statement {
   }
 
   _rows() {
-    return { results: this._stmt().all(...this.args).map((r) => ({ ...r })), success: true };
+    return { results: this._stmt().all(...this.args).map((r) => ({ ...r })), success: true, meta: { size_after: this.db.bytes() } };
   }
 
   async run() {
@@ -42,7 +42,7 @@ class Statement {
 
   _run() {
     const r = this._stmt().run(...this.args);
-    return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
+    return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid), size_after: this.db.bytes() } };
   }
 }
 
@@ -50,6 +50,11 @@ export class FakeD1 {
   constructor() {
     this.sqlite = new DatabaseSync(':memory:');
     this.trips = 0;
+  }
+
+  /** Como D1: las páginas del archivo por su tamaño. */
+  bytes() {
+    return this.sqlite.prepare('SELECT page_count * page_size AS b FROM pragma_page_count(), pragma_page_size()').get().b;
   }
 
   prepare(sql) {

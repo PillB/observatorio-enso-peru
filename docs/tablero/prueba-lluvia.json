@@ -1,0 +1,480 @@
+{
+ "curva": {
+  "umbral": 20,
+  "a": -4.552,
+  "b": 4.551,
+  "ajuste": {
+   "desde": "2026-12-13",
+   "hasta": "2026-12-27",
+   "dias": 15,
+   "casos": 200452
+  }
+ },
+ "peru": {
+  "publicada": {
+   "1-3": {
+    "casos": 42954,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0559,
+    "brierCorregido": 0.0398,
+    "mejoraPct": 28.8,
+    "intervalo95": [
+     23.8,
+     33.6
+    ],
+    "diasMejor": 15,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 2204,
+     "dicho": 0.75,
+     "ocurrio": 0.31
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 536,
+     "dicho": 0.49,
+     "ocurrio": 0.41
+    }
+   },
+   "4-7": {
+    "casos": 57272,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0532,
+    "brierCorregido": 0.0408,
+    "mejoraPct": 23.3,
+    "intervalo95": [
+     17.2,
+     30.5
+    ],
+    "diasMejor": 15,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 2035,
+     "dicho": 0.72,
+     "ocurrio": 0.32
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 405,
+     "dicho": 0.45,
+     "ocurrio": 0.41
+    }
+   },
+   "8-14": {
+    "casos": 100226,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0534,
+    "brierCorregido": 0.0422,
+    "mejoraPct": 20.9,
+    "intervalo95": [
+     11.0,
+     31.5
+    ],
+    "diasMejor": 13,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 2073,
+     "dicho": 0.69,
+     "ocurrio": 0.28
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 357,
+     "dicho": 0.46,
+     "ocurrio": 0.35
+    }
+   }
+  },
+  "formas": {
+   "raiz": {
+    "casos": 200452,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0539,
+    "brierCorregido": 0.0416,
+    "mejoraPct": 22.7,
+    "intervalo95": [
+     15.7,
+     31.0
+    ],
+    "diasMejor": 15
+   },
+   "logit": {
+    "casos": 200452,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0539,
+    "brierCorregido": 0.0417,
+    "mejoraPct": 22.6,
+    "intervalo95": [
+     15.2,
+     31.3
+    ],
+    "diasMejor": 15
+   },
+   "factor": {
+    "casos": 200452,
+    "dias": 15,
+    "ocurrio": 0.0478,
+    "brierModelo": 0.0539,
+    "brierCorregido": 0.0416,
+    "mejoraPct": 22.8,
+    "intervalo95": [
+     16.5,
+     30.1
+    ],
+    "diasMejor": 15
+   }
+  },
+  "otrosUmbrales": {
+   "50 mm": {
+    "altasModelo": {
+     "desde": 0.4,
+     "casos": 347,
+     "dicho": 0.51,
+     "ocurrio": 0.23
+    },
+    "formas": {
+     "raiz": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.0107,
+       "mejoraPct": -1.4,
+       "intervalo95": [
+        -5.7,
+        4.5
+       ],
+       "diasMejor": 8
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.0106,
+       "mejoraPct": -0.0,
+       "intervalo95": [
+        -4.3,
+        7.0
+       ],
+       "diasMejor": 8
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0107,
+       "brierCorregido": 0.0108,
+       "mejoraPct": -0.7,
+       "intervalo95": [
+        -4.0,
+        5.0
+       ],
+       "diasMejor": 9
+      }
+     },
+     "logit": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.0103,
+       "mejoraPct": 2.8,
+       "intervalo95": [
+        -2.1,
+        10.1
+       ],
+       "diasMejor": 9
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.0104,
+       "mejoraPct": 2.2,
+       "intervalo95": [
+        -1.9,
+        9.2
+       ],
+       "diasMejor": 9
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0107,
+       "brierCorregido": 0.0106,
+       "mejoraPct": 0.9,
+       "intervalo95": [
+        -2.2,
+        6.7
+       ],
+       "diasMejor": 10
+      }
+     },
+     "factor": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.01,
+       "mejoraPct": 4.9,
+       "intervalo95": [
+        0.1,
+        12.2
+       ],
+       "diasMejor": 11
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0106,
+       "brierCorregido": 0.0103,
+       "mejoraPct": 3.1,
+       "intervalo95": [
+        -0.4,
+        9.0
+       ],
+       "diasMejor": 9
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.0115,
+       "brierModelo": 0.0107,
+       "brierCorregido": 0.0105,
+       "mejoraPct": 1.7,
+       "intervalo95": [
+        -0.9,
+        6.4
+       ],
+       "diasMejor": 12
+      }
+     }
+    }
+   },
+   "100 mm": {
+    "altasModelo": {
+     "desde": 0.4,
+     "casos": 6,
+     "dicho": 0.44,
+     "ocurrio": 0.33
+    },
+    "formas": {
+     "raiz": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.002,
+       "mejoraPct": -1.5,
+       "intervalo95": [
+        -4.0,
+        5.0
+       ],
+       "diasMejor": 11
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.0019,
+       "mejoraPct": 1.0,
+       "intervalo95": [
+        -1.6,
+        9.8
+       ],
+       "diasMejor": 11
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.002,
+       "brierCorregido": 0.002,
+       "mejoraPct": 1.7,
+       "intervalo95": [
+        -1.4,
+        11.1
+       ],
+       "diasMejor": 12
+      }
+     },
+     "logit": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.0019,
+       "mejoraPct": 0.7,
+       "intervalo95": [
+        -2.8,
+        8.8
+       ],
+       "diasMejor": 13
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.0019,
+       "mejoraPct": 0.8,
+       "intervalo95": [
+        -1.6,
+        8.6
+       ],
+       "diasMejor": 11
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.002,
+       "brierCorregido": 0.002,
+       "mejoraPct": 1.5,
+       "intervalo95": [
+        -1.3,
+        10.2
+       ],
+       "diasMejor": 12
+      }
+     },
+     "factor": {
+      "1-3": {
+       "casos": 42954,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.0019,
+       "mejoraPct": 1.8,
+       "intervalo95": [
+        -1.0,
+        8.3
+       ],
+       "diasMejor": 13
+      },
+      "4-7": {
+       "casos": 57272,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.0019,
+       "brierCorregido": 0.0019,
+       "mejoraPct": 1.0,
+       "intervalo95": [
+        -0.2,
+        5.2
+       ],
+       "diasMejor": 13
+      },
+      "8-14": {
+       "casos": 100226,
+       "dias": 15,
+       "ocurrio": 0.002,
+       "brierModelo": 0.002,
+       "brierCorregido": 0.002,
+       "mejoraPct": 0.9,
+       "intervalo95": [
+        -0.4,
+        5.0
+       ],
+       "diasMejor": 12
+      }
+     }
+    }
+   }
+  }
+ },
+ "colombia": {
+  "publicada": {
+   "1-3": {
+    "casos": 39582,
+    "dias": 81,
+    "ocurrio": 0.0736,
+    "brierModelo": 0.084,
+    "brierCorregido": 0.067,
+    "mejoraPct": 20.3,
+    "intervalo95": [
+     17.4,
+     23.4
+    ],
+    "diasMejor": 76,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 1382,
+     "dicho": 0.71,
+     "ocurrio": 0.22
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 174,
+     "dicho": 0.44,
+     "ocurrio": 0.28
+    }
+   },
+   "4-7": {
+    "casos": 39582,
+    "dias": 81,
+    "ocurrio": 0.0736,
+    "brierModelo": 0.0802,
+    "brierCorregido": 0.0674,
+    "mejoraPct": 16.0,
+    "intervalo95": [
+     12.8,
+     19.4
+    ],
+    "diasMejor": 69,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 822,
+     "dicho": 0.7,
+     "ocurrio": 0.22
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 54,
+     "dicho": 0.45,
+     "ocurrio": 0.28
+    }
+   },
+   "8-14": {
+    "casos": 39582,
+    "dias": 81,
+    "ocurrio": 0.0736,
+    "brierModelo": 0.076,
+    "brierCorregido": 0.0674,
+    "mejoraPct": 11.2,
+    "intervalo95": [
+     8.4,
+     14.3
+    ],
+    "diasMejor": 69,
+    "altasModelo": {
+     "desde": 0.6,
+     "casos": 373,
+     "dicho": 0.67,
+     "ocurrio": 0.19
+    },
+    "altasCorregido": {
+     "desde": 0.4,
+     "casos": 13,
+     "dicho": 0.44,
+     "ocurrio": 0.0
+    }
+   }
+  }
+ }
+}
