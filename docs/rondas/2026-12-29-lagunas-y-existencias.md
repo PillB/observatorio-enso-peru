@@ -42,4 +42,4 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | Un color alto cuya medición tenía casi 3 horas al leerse | El navegador lo daba por atrasado minutos después y salía del mapa y de la cinta | Lleva la hora de la lista del INAIGEM; la de la medición va en el texto | `test_un_color_alto_no_se_vence_en_el_navegador…` |
 | Un apagón en rojo anotado a mano | Estaba en la cinta y el titular lo negaba | El titular lo dice; los cortes automáticos siguen sin contar | `tablero-luz` |
 
-Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo y de 768 a 772 con la lectura del 28 de diciembre.
+Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo, también con las letras de la CI. Con la lectura del 28 de diciembre, 773, y 808 con las letras de la CI: sus textos son más largos. Queda pendiente con lo que ya se pasa en `main`.

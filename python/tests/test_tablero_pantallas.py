@@ -606,8 +606,9 @@ def _con_luz_y_rojos(*rojos: str) -> dict:
 @pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
 @pytest.mark.parametrize("rojos", [("energia",), ("energia", "alimentos"), ("energia", "alimentos", "social")])
-def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, rojos, ancho, alto):
-    page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto)
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_la_luz_y_los_rojos_que_ningun_numero_explica_caben_a_la_vez(abre, request, letra, rojos, ancho, alto):
+    page, _ = abre(_con_luz_y_rojos(*rojos), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     tarjeta = page.locator(".tb-tema", has=page.locator("[data-tema=servicios]"))
     assert tarjeta.locator("[data-kpi=luz]").is_visible() and tarjeta.locator(".tb-tema-mas > span").count() == len(rojos) + 1
     assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
