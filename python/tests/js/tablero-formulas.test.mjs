@@ -12,7 +12,7 @@ const { calcula, CUANTAS, FORMULAS, formulasDe, listo, revisaFormula, tituloDe }
 const { medidaDe, MEDIDAS } = await trae('medidas.js');
 const { conNumeros, enSuLugar, idsDe, opciones } = await trae('elegidos.js');
 const { conCampo, deBorrador, explicaElegido, grupoNumeros, nuevoBorrador } = await trae('elegir.js');
-const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
+const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, EN_PARTE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
 const { DISENOS, disenoDe, renglonesDe, vecino } = await trae('disenos.js');
 const { claveSemaforo, detalleSemaforo, explicaTema, tarjeta } = await trae('temas-vista.js');
 const { nivelTema } = await trae('nivel-tema.js');
@@ -196,7 +196,8 @@ test('se guarda solo lo que no es de siempre, y lo de una visita vieja se sigue 
 test('una fórmula rota o un diseño que ya no existe no se llevan la vista entera', () => {
   const buena = { id: 'f2', formula: 'maximo', medida: 'vias', donde: [] };
   const leida = lee(() => ({ getItem: () => JSON.stringify({ v: 1, orden: {}, plegadas: ['mapa'], ocultos: {}, diseno: 'foco', numeros: { servicios: ['f1', 'f2'] }, formulas: [{ id: 'f1', formula: 'borrada' }, buena, buena] }) }));
-  assert.deepEqual([leida.aviso, leida.valor.diseno, leida.valor.plegadas, leida.valor.formulas], ['', 'temas', ['mapa'], [buena]]);
+  assert.deepEqual([leida.aviso, leida.valor.diseno, leida.valor.plegadas, leida.valor.formulas, leida.valor.numeros], [EN_PARTE, 'temas', ['mapa'], [buena], { servicios: ['f2'] }]);
+  assert.equal(conFormula(leida.valor, { formula: 'maximo', medida: 'vias', donde: [] }).pref.numeros.servicios.includes('f1'), false, 'la próxima «f1» no aparece donde estaba la rota');
   assert.equal(revisa({ ...DE_SIEMPRE, numeros: { x: 'f1' } }), null);
 });
 

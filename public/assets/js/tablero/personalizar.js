@@ -2,7 +2,8 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conAnchos, conDiseno, conFormula, conHecho, conMetodo, conNumerosDe, conOculto, conOrden, conPendiente, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, deshace, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
+import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -83,7 +84,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borr
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
-    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
+    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${mismaVista(pref, deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */

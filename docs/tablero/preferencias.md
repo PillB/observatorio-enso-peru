@@ -120,6 +120,7 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 | `cortes-gravedad.js` | Los cortes del semáforo: solo datos |
 | `gravedad.js`, `semaforo.js` | El color de un indicador en un lugar; qué indicador es cada número y en qué departamentos está peor |
 | `color-tema.js`, `nivel-tema.js`, `elegir-nivel.js` | Qué lleva dentro el color de un tema; cómo se junta y se explica; la parte de la ventana donde se elige |
+| `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
 

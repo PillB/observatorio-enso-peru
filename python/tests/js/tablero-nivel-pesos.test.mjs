@@ -217,4 +217,6 @@ test('un indicador con regla del equipo y nivel de una institución se cuenta un
   const dice = explicaNivel('Tema', c, () => '');
   assert.equal(dice.titulo, 'Tema: rojo');
   assert.deepEqual(dice.lineas.map(([q]) => q).filter((q) => /Agua/.test(q)), ['Manda: Agua, criterio del Tablero', 'Agua, nivel de la institución']);
+  const sin = explicaNivel('Tema', nivelTema(componentesDe({ filas: [fila], numeros: [], despues: [] }), SIN, con('peor', { agua: 0 })), () => '');
+  assert.match(JSON.stringify(sin), /usted les puso 0.*Agua, criterio del Tablero \(rojo\)/);
 });

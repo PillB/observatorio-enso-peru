@@ -79,3 +79,16 @@ Nada que bloquee: tres importantes y dos menores, arregladas con su prueba. Las 
 - **Un dedo que se suelta fuera de la hoja** dejaba la pantalla a medio arrastrar (`test_un_dedo_que_se_suelta…`).
 - **Un indicador con dos niveles**, el del equipo y el de una institución, se contaba dos veces: «1 de 2» donde el sitio decía «1 de 1». Se cuenta una vez y se explica en dos renglones (`un indicador con regla del equipo…`).
 - **Con todos los temas en verde**, la tira angosta no decía nada (`con dos secciones plegadas y todos los temas en verde…`).
+
+## Ronda 5 de Codex
+
+No lo publicaría sin arreglar tres fallas importantes, todas de ajustes personales y ninguna de un color o una cifra; más una menor. Arregladas con su prueba.
+
+- **Dos pestañas sobre el mismo tema** perdían un peso, o «Deshacer» lo dejaba puesto. El método y cada peso se juntan ahora por separado (`dos pestañas que tocan el mismo tema…`).
+- **Dos fórmulas con el mismo nombre**, armadas en dos pestañas, se confundían. Se juntan una por una, y la que llega después toma un nombre libre (`las fórmulas se juntan una por una…`).
+- **Una fórmula guardada que esta versión no entiende** dejaba su lugar en el tema, y la siguiente aparecía ahí sin que nadie la eligiera. Ya estaba en el sitio (`una fórmula rota…`).
+- **La lista «No cuentan»** no decía si lo apagado era el criterio del Tablero o el nivel de la institución (`un indicador con regla del equipo…`).
+
+Todo lo de juntar vistas pasó a `deshacer.js`, con 4000 casos al azar: con una sola pestaña, «Deshacer» deja la vista de antes; con dos, lo que queda siempre se puede leer.
+
+- **T430.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».

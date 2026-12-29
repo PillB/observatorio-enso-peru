@@ -12,7 +12,7 @@ const CLAVE = 'enso-tablero-preferencias-v1';
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
-export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer y quedó como la original: revise en «Personalizar» el cálculo del color y el ancho de las secciones.';
+export const EN_PARTE = 'Una parte de la vista que tenía guardada no se pudo leer y quedó como la original: revise en «Personalizar» los indicadores, el cálculo del color y el ancho de las secciones.';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
@@ -76,9 +76,9 @@ export function conNumerosDe(pref, tema, ids, original) {
   const { [tema]: _, ...demas } = pref.numeros;
   return { ...pref, numeros: !ids.length || ids.join() === original.join() ? demas : { ...demas, [tema]: ids } };
 }
-const nivelDe = (pref, tema) => ({ metodo: DE_BASE_NIVEL, pesos: {}, ...pref.niveles[tema] });
+export const nivelDe = (pref, tema) => ({ metodo: DE_BASE_NIVEL, pesos: {}, ...pref.niveles[tema] });
 /** Lo de siempre no se guarda. */
-function conNivel(pref, tema, { metodo, pesos }) {
+export function conNivel(pref, tema, { metodo, pesos }) {
   const { [tema]: _, ...demas } = pref.niveles, son = Object.fromEntries(Object.entries(pesos).filter(([, w]) => w !== 1));
   return { ...pref, niveles: metodo === DE_BASE_NIVEL && !Object.keys(son).length ? demas : { ...demas, [tema]: { metodo, pesos: son } } };
 }
@@ -119,19 +119,21 @@ function deHoy({ temas: _, ...queda }) {
 
 /** Un tema cuyo cálculo no se entiende vuelve al de siempre, que es el más prudente; los demás quedan. */
 const esNivel = ([t, x]) => TEMAS.some((y) => y.id === t) && esObjeto(x) && typeof x.metodo === 'string' && Object.hasOwn(METODOS, x.metodo) && esObjeto(x.pesos) && esLista(Object.keys(x.pesos)) && Object.values(x.pesos).every((w) => PESOS.includes(w));
-/** El peso de una fórmula que ya no está no se guarda: la próxima toma ese mismo lugar («f1») y nacería sin contar. */
-const sinHuerfanos = (pesos, formulas) => Object.fromEntries(Object.entries(pesos).filter(([id]) => !/^f\d+$/.test(id) || formulas.some((f) => f.id === id)));
-const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }])) : {});
+/** Una fórmula que ya no está no deja ni su lugar ni su peso: la próxima toma ese mismo nombre («f1»), y saldría en un tema que nadie eligió o nacería sin contar. */
+export const quedaEn = (formulas) => (id) => !/^f\d+$/.test(id) || formulas.some((f) => f.id === id);
+const sinHuerfanos = (pesos, formulas) => Object.fromEntries(Object.entries(pesos).filter(([id]) => quedaEn(formulas)(id)));
+export const numerosDe = (numeros, formulas) => Object.fromEntries(Object.entries(numeros).map(([t, ids]) => [t, TEMAS.some((x) => x.id === t) ? ids.filter(quedaEn(formulas)) : []]).filter(([, ids]) => ids.length));
+const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }]).filter(([, x]) => x.metodo !== DE_BASE_NIVEL || Object.keys(x.pesos).length)) : {});
 
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
 function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {} }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
-  const son = formulas.map(revisaFormula).filter(Boolean);
-  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS), niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos) };
+  const validas = formulas.map(revisaFormula).filter(Boolean), son = validas.filter((f, k) => validas.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS);
+  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos) };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */
-const abreUna = (plegadas) => (SECCIONES.amanecio.every((id) => plegadas.includes(id)) ? plegadas.filter((id) => id !== 'afuera') : plegadas);
+export const abreUna = (plegadas) => (SECCIONES.amanecio.every((id) => plegadas.includes(id)) ? plegadas.filter((id) => id !== 'afuera') : plegadas);
 
 /** Lo guardado, ya revisado, o null si no se entiende. Se guarda lo oculto y no lo visible: así un tema nuevo se ve. */
 export function revisa(x) {
@@ -142,8 +144,9 @@ export function revisa(x) {
 
 const cuantas = (x) => (esObjeto(x) ? Object.keys(x).length : 1);
 const menosPesos = (niveles, quedan) => Object.entries(quedan).some(([t, { pesos }]) => cuantas(niveles[t].pesos) > cuantas(pesos));
+const cuantosIds = (numeros) => Object.values(numeros).flat().length;
 /** ¿Se dejó algo de lo guardado porque no se entiende? */
-const perdio = ({ niveles = {}, anchos = {} }, valor) => cuantas(niveles) > cuantas(valor.niveles) || menosPesos(niveles, valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
+const perdio = ({ niveles = {}, anchos = {}, formulas = [], numeros = {} }, valor) => new Set(formulas.map((f) => f?.id)).size > valor.formulas.length || cuantosIds(numeros) > cuantosIds(valor.numeros) || cuantas(niveles) > cuantas(valor.niveles) || menosPesos(niveles, valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */
 export function lee(almacen) {
@@ -155,35 +158,6 @@ export function lee(almacen) {
     if (valor) return { valor, aviso: perdio(guardado, valor) ? EN_PARTE : '' };
   } catch { /* Una vista ilegible no puede impedir ver el tablero. */ }
   return { valor: DE_SIEMPRE, aviso: NO_SE_LEE };
-}
-
-// --- Deshacer ------------------------------------------------------------------------------------------------------
-
-/** Una lista de cambios vacía y una que no está son lo mismo: al releer lo guardado, la vacía desaparece. */
-const lleno = (x) => (esObjeto(x) && !Object.keys(x).length ? undefined : x);
-const igual = (a, b) => JSON.stringify(lleno(a)) === JSON.stringify(lleno(b));
-/** Quita de ``ahora`` lo que cambió de ``de`` a ``a``, y deja lo demás: otra pestaña pudo tocar otra cosa. Lo que ya no está como quedó en
- * ``a`` lo cambió alguien después, y no se toca. */
-function sinCambio(ahora, de, a) {
-  if (igual(de, a)) return ahora;
-  if ([ahora, de, a].every(esObjeto)) {
-    const claves = [...new Set([...Object.keys(ahora), ...Object.keys(de)])];
-    return Object.fromEntries(claves.map((k) => [k, sinCambio(ahora[k], de[k], a[k])]).filter(([, x]) => x !== undefined));
-  }
-  return igual(ahora, a) ? de : ahora;
-}
-const sinPliegues = (ahora, de, a) => [...ahora.filter((id) => de.includes(id) || !a.includes(id)), ...de.filter((id) => !a.includes(id) && !ahora.includes(id))];
-/** ``hechos``: [[de, a], …], cada cambio de una persona en orden. Devuelve ``pref`` sin ellos. */
-export const deshace = (pref, hechos) => hechos.reduceRight((p, [de, a]) => {
-  const plegadas = sinPliegues(p.plegadas, de.plegadas, a.plegadas);
-  return { ...sinCambio(p, de, a), plegadas: igual([...plegadas].sort(), [...de.plegadas].sort()) ? de.plegadas : abreUna(plegadas) };
-}, pref);
-/** Lo que aquí cambió desde ``base`` y no se pudo guardar, puesto sobre lo que hay guardado ahora. Son solo preferencias: ningún dato de adentro espera aquí. */
-export const conPendiente = (guardado, base, pref) => deshace(guardado, [[pref, base]]);
-/** Suma un cambio a los hechos: los seguidos se juntan en uno. */
-export function conHecho(hechos, de, a) {
-  const ultimo = hechos.at(-1);
-  return ultimo && JSON.stringify(ultimo[1]) === JSON.stringify(de) ? [...hechos.slice(0, -1), [ultimo[0], a]] : [...hechos, [de, a]];
 }
 
 /** Devuelve qué decirle a la persona: nada si quedó guardado. La vista de siempre se borra en vez de guardarse. */

@@ -10,6 +10,7 @@ import { deDocs, deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const P = await import(new URL('preferencias.js', JS));
+const D = await import(new URL('../../../public/assets/js/tablero/deshacer.js', import.meta.url));
 const { aligera, gravedad, personaliza, porQueSigue, recuerda } = await import(new URL('disposicion.js', JS));
 const { cincoTemas, TEMAS } = await import(new URL('temas.js', JS));
 const { quitado } = await import(new URL('paneles.js', JS));
@@ -282,10 +283,50 @@ test('salir con algo sin guardar no deja datos de adentro en la memoria, y el av
   assert.deepEqual(plegadasDe(una).toSorted(), ['adentro', 'mapa']);
 });
 
+test('dos pestañas que tocan el mismo tema: quedan los dos cambios, y deshacer quita solo el de esta', () => {
+  const d = P.DE_SIEMPRE, mio = P.conPeso(d, 'servicios', 'papa', 0), otro = P.conPeso(d, 'servicios', 'transporte', 0.5), metodo = P.conMetodo(d, 'servicios', 'medio');
+  assert.deepEqual(D.conPendiente(otro, d, mio).niveles.servicios, { metodo: 'peor', pesos: { transporte: 0.5, papa: 0 } });
+  assert.deepEqual(D.conPendiente(metodo, d, mio).niveles.servicios, { metodo: 'medio', pesos: { papa: 0 } });
+  assert.deepEqual(D.deshace(P.conPeso(mio, 'servicios', 'transporte', 0.5), D.conHecho([], d, mio)), otro);
+  const quito = P.conOculto(d, 'tarjetas', 'salud', 1), dos = P.conOculto(quito, 'tarjetas', 'agua', 0);
+  assert.deepEqual(D.deshace(dos, [[d, quito]]).ocultos, { tarjetas: { agua: 0 } });
+});
+
+test('las fórmulas se juntan una por una: dos con el mismo nombre quedan las dos, y deshacer borra solo la suya', () => {
+  const arma = (p, limite, tema) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite, donde: [] }); return P.conNumerosDe(pref, tema, [id], []); };
+  const d = P.DE_SIEMPRE, mia = arma(d, 3, 'inundacion'), otra = arma(d, 1, 'huaicos'), juntas = D.conPendiente(otra, d, mia);
+  const limiteDe = (p, tema) => p.formulas.find((f) => f.id === p.numeros[tema][0]).limite;
+  assert.deepEqual([limiteDe(juntas, 'inundacion'), limiteDe(juntas, 'huaicos'), juntas.formulas.length], [3, 1, 2]);
+  const luego = arma(mia, 1, 'huaicos'), sin = D.deshace(luego, [[d, mia]]);
+  assert.deepEqual([sin.formulas.map((f) => f.limite), Object.keys(sin.numeros)], [[1], ['huaicos']]);
+  assert.deepEqual(D.conPendiente(luego, mia, P.sinFormula(mia, 'f1')).formulas.map((f) => f.limite), [1], 'una baja pendiente también se aplica');
+  assert.ok(P.revisa(JSON.parse(JSON.stringify(juntas))), 'y lo que queda se puede volver a leer');
+});
+
+test('al azar, con una sola pestaña deshacer deja la vista de antes, y con otra al lado lo que queda siempre se puede leer', () => {
+  let s = 7; const azar = (n) => { s = (s * 1103515245 + 12345) % 2147483648; return Math.floor(s / 65536) % n; };
+  const temas = ['servicios', 'inundacion', 'sanitario'];
+  const PASOS = [
+    (p) => P.conPliegue(p, ['afuera', 'mapa', 'adentro'][azar(3)], azar(2) === 0), (p) => P.conPeso(p, temas[azar(3)], ['agua', 'luz', 'f1', 'f2'][azar(4)], [0, 0.5, 1][azar(3)]),
+    (p) => P.conMetodo(p, temas[azar(3)], ['peor', 'medio', 'promedio'][azar(3)]), (p) => P.conOculto(p, 'tarjetas', ['agua', 'salud'][azar(2)], [null, 0, 1][azar(3)]),
+    (p) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite: 1 + azar(5), donde: [] }); return id ? P.conNumerosDe(pref, temas[azar(3)], [id], []) : p; },
+    (p) => (p.formulas.length ? P.sinFormula(p, p.formulas[azar(p.formulas.length)].id) : p), (p) => P.original(p),
+  ];
+  const pasos = (p, n) => Array.from({ length: n }).reduce((q) => P.revisa(JSON.parse(JSON.stringify(PASOS[azar(PASOS.length)](q)))), p);
+  for (let k = 0; k < 4000; k += 1) {
+    const base = pasos(P.DE_SIEMPRE, azar(5)), a = pasos(base, 1 + azar(4));
+    assert.ok(D.mismaVista(D.deshace(a, [[base, a]]), base));
+    for (const x of [D.deshace(pasos(a, 2), [[base, a]]), D.conPendiente(pasos(base, 2), base, a)]) {
+      assert.ok(D.mismaVista(P.revisa(JSON.parse(JSON.stringify(x))), x), JSON.stringify(x));
+      assert.equal(new Set(x.formulas.map((f) => f.id)).size, x.formulas.length);
+    }
+  }
+});
+
 test('los cambios seguidos de una ventana se guardan como uno solo', () => {
   const uno = P.conPliegue(P.DE_SIEMPRE, 'mapa', true), dos = P.conMetodo(uno, 'servicios', 'medio');
-  assert.deepEqual(P.conHecho(P.conHecho([], P.DE_SIEMPRE, uno), uno, dos), [[P.DE_SIEMPRE, dos]]);
-  assert.equal(P.conHecho([[P.DE_SIEMPRE, uno]], dos, uno).length, 2, 'otra pestaña cambió algo en el medio');
+  assert.deepEqual(D.conHecho(D.conHecho([], P.DE_SIEMPRE, uno), uno, dos), [[P.DE_SIEMPRE, dos]]);
+  assert.equal(D.conHecho([[P.DE_SIEMPRE, uno]], dos, uno).length, 2, 'otra pestaña cambió algo en el medio');
 });
 
 test('si un momento no se puede leer, un cambio no borra la vista que ya se conocía', () => {
@@ -299,11 +340,11 @@ test('si un momento no se puede leer, un cambio no borra la vista que ya se cono
 test('deshacer quita lo de esta ventana y deja lo que otra pestaña cambió', () => {
   const de = P.DE_SIEMPRE, a = P.conPeso(P.conPliegue(de, 'mapa', true), 'servicios', 'agua', 0), b = P.conMetodo(a, 'sanitario', 'medio');
   const hechos = [[de, P.conPliegue(de, 'mapa', true)], [P.conPliegue(de, 'mapa', true), a]];
-  assert.deepEqual(P.deshace(a, hechos), de);
-  assert.deepEqual(P.deshace(P.conPliegue(b, 'adentro', true), hechos), P.conPliegue(P.conMetodo(de, 'sanitario', 'medio'), 'adentro', true));
+  assert.deepEqual(D.deshace(a, hechos), de);
+  assert.deepEqual(D.deshace(P.conPliegue(b, 'adentro', true), hechos), P.conPliegue(P.conMetodo(de, 'sanitario', 'medio'), 'adentro', true));
   const despues = P.conPeso(a, 'servicios', 'agua', 0.5);
-  assert.deepEqual(P.deshace(despues, hechos).niveles.servicios.pesos, { agua: 0.5 }, 'lo que otra pestaña volvió a cambiar no se toca');
-  assert.deepEqual(P.deshace(P.original(b), [[b, P.original(b)]]), b, 'y «Volver a la vista original» también se deshace');
+  assert.deepEqual(D.deshace(despues, hechos).niveles.servicios.pesos, { agua: 0.5 }, 'lo que otra pestaña volvió a cambiar no se toca');
+  assert.deepEqual(D.deshace(P.original(b), [[b, P.original(b)]]), b, 'y «Volver a la vista original» también se deshace');
 });
 
 test('al salir no queda en la memoria de la página ningún dato de adentro', async () => {
