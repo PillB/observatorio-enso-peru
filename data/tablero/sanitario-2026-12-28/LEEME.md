@@ -20,7 +20,7 @@ Las columnas de los `cdc_*.csv` y de los candidatos están explicadas en [`n8n/n
 - **«Disponibles» de emergencia no quiere decir holgura.** Lambayeque tiene 7 y, a la vez, 111 de sobredemanda. La sobredemanda está en `camas_matrices_disa.csv`, por DISA, en el indicador `SOBRE DEMANDA`.
 - Una DISA no es un departamento: Lima tiene varias.
 - **De Madre de Dios no hay dato de camas**, ni está en los totales nacionales: el informe no lo trae. Eso no es cero camas. Tampoco están todos los servicios de todos los departamentos: si falta la fila, falta el dato.
-- **En UCI, `ocupadas_fuente` no incluye las camas de dengue**; en hospitalización y emergencia, sí. En la UCI de Piura son 42 más 12 de 54: no queda ninguna. Para comparar servicios, usar `ocupadas_totales` y `disponibles`.
+- **En UCI, `ocupadas_fuente` no incluye las camas de dengue**; en hospitalización y emergencia, sí. En la UCI de Piura están ocupadas las 54: no queda ninguna. Para comparar servicios, usar `ocupadas_totales` y `disponibles`.
 
 ## Cómo se leyeron las camas
 
