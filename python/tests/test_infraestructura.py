@@ -100,9 +100,26 @@ def test_every_actions_secret_and_variable_is_named_but_no_value():
     assert not re.search(r"\b(ghp_|github_pat_|sk-)[A-Za-z0-9_]{10,}", doc)
 
 
-def test_data_branches_written_by_workflows_are_listed():
+#: Dónde nombra el código una rama de datos: como referencia de git, en una dirección de este repositorio o en la configuración de un flujo
+#: de n8n. No basta con «data-algo»: en una página web eso es un atributo.
+RAMA = re.compile(r"""(?:origin[ /]|heads/|observatorio-enso-peru/|\brama['"]?\s*[:,]\s*['"]|\b(?:BRANCH|RAMA)\s*=\s*['"])(data-[a-z0-9]+(?:-[a-z0-9]+)*)""")
+CODIGO = (".github/workflows/*.yml", ".github/scripts/*.*", "python/enso/**/*.py", "python/tools/*.py", "functions/**/*.js", "n8n/*.mjs", "n8n/lib/*.*", "collector/*.*")
+
+
+def _ramas(texto: str) -> set[str]:
+    return set(RAMA.findall(texto))
+
+
+def test_se_reconoce_una_rama_y_no_un_atributo_de_la_pagina():
+    assert _ramas("git push origin data-ecmwf && x\nCSV = 'https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-vias-mtc/v.csv'") == {"data-ecmwf", "data-vias-mtc"}
+    assert _ramas("const C = { rama: 'data-cortes-luz' }; ['rama', 'data-cortes-agua']; const BRANCH = 'data-manual';") == {"data-cortes-luz", "data-cortes-agua", "data-manual"}
+    assert _ramas('<button data-zona="20" data-ver-mas>') == set()
+
+
+def test_every_data_branch_named_in_the_code_is_listed():
     doc = _doc()
-    text = "\n".join(wf.read_text(encoding="utf-8") for wf in WORKFLOWS.glob("*.yml"))
-    branches = set(re.findall(r"\b(data-(?:archive|ecmwf|peru|n8n|manual))\b", text))
-    assert {"data-archive", "data-peru", "data-n8n"} <= branches, branches
-    assert sorted(b for b in branches if f"| `{b}` |" not in doc) == []
+    branches = _ramas("\n".join(p.read_text(encoding="utf-8", errors="replace") for g in CODIGO for p in ROOT.glob(g) if p.is_file()))
+    # Las que existían el 29 de diciembre de 2026, contadas con `git ls-remote`, más la de los PDF a mano.
+    assert {"data-archive", "data-cortes-agua", "data-cortes-luz", "data-dengue", "data-ecmwf", "data-estaciones", "data-manual", "data-n8n", "data-peru",
+            "data-vias-mtc"} <= branches, sorted(branches)
+    assert sorted(b for b in branches if f"| `{b}` |" not in doc) == [], "ramas de datos sin fila en docs/infraestructura.md"

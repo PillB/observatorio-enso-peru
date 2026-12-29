@@ -21,6 +21,7 @@ import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
+import { corregida } from './acierto.js';
 import { comprobado, corridaDe, diasTabla, lluvia, medidas, modelos, proximo, senales, zonas } from './modelo2.js';
 import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
@@ -395,7 +396,7 @@ const ACCIONES = {
   zonas: () => abre('Todas las zonas', tablaZonas(vista.zonas, vista.modelos), partes('prospectiva', 'interno')),
   tabla: () => abre('Probabilidad de más de 20 mm, todas las zonas', detalleTabla(vista.tabla, vista.dias), partes('prospectiva')),
   medidas: () => abre('Todas las medidas', html`<ul class="tb-medidas">${vista.medidas.map(filaMedida)}</ul>`, partes('interno')),
-  verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || []), partes('prospectiva')),
+  verificacion: () => abre('Qué significa la probabilidad', detalleVerificacion(vista.docs.prospectiva?.verificacion || [], corregida(vista.docs.prospectiva)), partes('prospectiva')),
   fuentes: () => abre('Fuentes del frente externo', detalleFuentes(vista.docs.externo, vista.t), partes('externo')),
   vencidos: () => abre('Datos internos vencidos', detalleVencidos(vista.bloques, vista.t, (tipo, ambito) => nombreAmbito(tipo, ambito, vista.docs.interno, zona)), partes('interno')),
   sala: () => modo.cambia(),

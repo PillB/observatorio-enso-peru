@@ -44,6 +44,20 @@ const PEOR = { marca: '<!-- enso-fp:tormentas-peor -->', titulo: '[datos] Las to
   revisar: 'La página lo dice. Revisar si cambió una fuente o el modelo (docs/tormentas.md, «Qué se guarda y cómo se corrige»); si no mejora, detener el cálculo con `tormentas_equipo.py --quitar`.',
   volvio: 'Los pronósticos de tormentas ya no aciertan menos que lo habitual.' };
 
+const BASE = { marca: '<!-- enso-fp:tablero-base -->', titulo: '[datos] La base del tablero se está llenando',
+  revisar: 'Llena, no guarda ni los documentos ni lo que cargan las áreas. Qué ocupa y qué se puede quitar está en docs/tablero/interno.md, «Cuánto ocupa».',
+  volvio: 'La base del tablero volvió a tener espacio.' };
+// El plan gratuito de D1 admite 500 MB por base. A lo que crece hoy (unos 2,5 MB al día), desde 350 quedan cerca de dos meses.
+const BASE_MAXIMA_MB = 500;
+const BASE_AVISA_MB = 350;
+
+// El reloj de Cloudflare no puede avisar de su propio permiso: vencido, solo deja de pedir. Con n8n al día no se notaría hasta que fallara n8n.
+const PERMISO_VENCE = '2027-03-28';
+const PERMISO_DIAS = 14;
+const PERMISO = { marca: '<!-- enso-fp:reloj-permiso -->', titulo: '[datos] Vence el permiso del reloj de respaldo del tablero',
+  revisar: 'Crear otro y guardarlo como dice docs/tablero/reloj-respaldo.md. Después, poner su fecha en `PERMISO_VENCE` (.github/scripts/tablero-vigila.cjs) y en ese documento: con eso se cierra este aviso.',
+  volvio: 'El reloj de respaldo tiene un permiso vigente.' };
+
 // Por qué nadie espera datos. No es lo mismo que haber vuelto, y el issue tiene que decirlo.
 const SIN_TABLERO = 'El tablero ya no está configurado en este sitio.';
 const SIN_RADAR = 'Alguien detuvo el pronóstico de radar a propósito (variable `RADAR=no`).';
@@ -72,6 +86,19 @@ function motivo(s) {
   if (!s.configurado) return '';
   if (typeof s.horas !== 'number') return 'El tablero está configurado y todavía no recibió ningún documento externo.';
   return s.horas > MAX_HORAS ? `El tablero no recibe un documento externo nuevo hace ${s.horas.toFixed(1)} horas (el límite es ${MAX_HORAS}).` : '';
+}
+
+function motivoPermiso(ahora) {
+  const dias = Math.floor((Date.parse(`${PERMISO_VENCE}T00:00:00Z`) - ahora) / 864e5);
+  if (dias >= PERMISO_DIAS) return '';
+  return dias < 0 ? `El permiso de GitHub del reloj de Cloudflare venció el ${PERMISO_VENCE}: si n8n se detiene, nadie lo cubre.` : `El permiso de GitHub del reloj de Cloudflare vence el ${PERMISO_VENCE}.`;
+}
+
+/** `mb` es lo que respondió el tablero al guardar en esta corrida. Sin ese dato (watchdog.yml, un envío que falló) null: ni abre ni cierra. */
+function motivoBase(mb) {
+  const n = Number.parseFloat(mb);
+  if (!Number.isFinite(n)) return null;
+  return n > BASE_AVISA_MB ? `La base del tablero ocupa ${Math.round(n)} MB de ${BASE_MAXIMA_MB} (avisa desde ${BASE_AVISA_MB}).` : '';
 }
 
 /** Lo mismo para la parte pública, que se envía aparte. null si no se puede saber o si tampoco llega el documento entero, que ya tiene su aviso: ni
@@ -164,6 +191,12 @@ async function atiende(github, context, { marca, titulo, revisar, volvio }, porq
   if (porque === '' && previo) await cerrar(github, context, previo, apagado || volvio);
 }
 
+/** Lo que hace falta para seguir: espacio en la base y un permiso vigente para el reloj de respaldo. */
+async function atiendeLaCasa(github, context, previo, { baseMb, ahora, sinTablero }) {
+  await atiende(github, context, BASE, motivoBase(baseMb), previo(BASE.marca), '');
+  await atiende(github, context, PERMISO, sinTablero ? '' : motivoPermiso(ahora), previo(PERMISO.marca), sinTablero);
+}
+
 async function run({ github, context, core, fetch = globalThis.fetch, env = process.env, ahora = Date.now() }) {
   if (!env.SITE_URL) return;
   const s = await salud(fetch, env.SITE_URL);
@@ -174,6 +207,7 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   const [modelos, cuenta, acierto] = await motivosDelCalculo(fetch, env.SITE_URL, s, detenidas, ahora);
   await atiende(github, context, EXTERNO, motivo(s), previo(EXTERNO.marca), sinTablero);
   await atiende(github, context, PUBLICO, motivoPublico(s), previo(PUBLICO.marca), sinTablero);
+  await atiendeLaCasa(github, context, previo, { baseMb: env.BASE_MB, ahora, sinTablero });
   await atiende(github, context, TORMENTAS, motivoDeCasa(s, s.tormentas, detenidas, ['un cálculo de tormentas', 15]), previo(TORMENTAS.marca), detenidas);
   const sinRadar = sinTablero || (env.RADAR === 'no' ? SIN_RADAR : '');
   await atiendeRadar(github, context, previo, s, { fetch, sitio: env.SITE_URL, ahora, sinRadar });
@@ -182,4 +216,4 @@ async function run({ github, context, core, fetch = globalThis.fetch, env = proc
   await atiende(github, context, PEOR, acierto, previo(PEOR.marca), detenidas);
 }
 
-module.exports = { run, salud, MAX_HORAS };
+module.exports = { run, salud, MAX_HORAS, PERMISO_VENCE };

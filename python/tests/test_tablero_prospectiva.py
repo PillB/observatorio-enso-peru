@@ -16,7 +16,7 @@ np = pytest.importorskip("numpy")
 pytest.importorskip("eccodes")
 
 from capas_senamhi import FIX, capa, senamhi  # noqa: E402
-from enso.tablero import pro_archivo, pro_ecmwf, pro_lluvia, pro_red, pro_senamhi, prospectiva  # noqa: E402
+from enso.tablero import pro_archivo, pro_correccion, pro_ecmwf, pro_lluvia, pro_red, pro_senamhi, prospectiva  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "docs" / "tablero" / "contrato"))
@@ -176,7 +176,7 @@ def test_una_corrida_que_falla_no_impide_guardar_las_demas(tmp_path):
 def test_la_corrida_anterior_se_usa_rotulada_y_despues_de_48_horas_no(tmp_path, ahora, ultima, estado, dice):
     cuando = datetime.fromisoformat(f"{ultima}:00+00:00")
     pro_archivo.guardar(tmp_path, _corrida(cuando))
-    ficha, pronosticos = prospectiva.lluvia(tmp_path, datetime.fromisoformat(f"{ahora}:00+00:00"))
+    ficha, pronosticos = prospectiva.lluvia(tmp_path, datetime.fromisoformat(f"{ahora}:00+00:00"), pro_correccion.vigente())
     assert ficha["estado"] == estado and ficha["corrida"] == f"{ultima}:00:00Z"
     assert (ficha["detalle"] or "").startswith(dice or "") and bool(ficha["detalle"]) == bool(dice)
     assert bool(pronosticos) == (estado != "sin_dato")
