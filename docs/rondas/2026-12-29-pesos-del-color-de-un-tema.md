@@ -9,7 +9,7 @@
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `nivel-tema.js` recibe `{metodo, pesos}`; sin ellos da lo de siempre. `elegir-nivel.js` dibuja la parte de la ventana | `sin elegir nada, manda el peor…` |
 | R6 | Todas las combinaciones de tres indicadores, cuatro pesos y tres métodos | `ningún método da un color peor que el peor…` |
-| R7 | T390 a T395 | Ver abajo |
+| R7 | T465 a T470 | Ver abajo |
 | R8 | Falta que alguien que no la hizo la use sin ayuda | Ninguna |
 
 ## Qué dicen las fuentes
@@ -23,14 +23,14 @@
 
 ## Compensaciones
 
-- **T390.** El promedio pone números a los colores: verde 0, amarillo 0,5, ámbar 1 y rojo 2. Esa distancia la elegimos nosotros. Por eso no es lo de siempre.
-- **T391.** Con «El peor de todos», una fracción no cambia nada: el indicador cuenta o no cuenta. La ventana lo dice y no la ofrece.
-- **T392.** Lo que pone una institución no lleva peso ni entra en el promedio: si es peor que el resultado, manda.
-- **T393.** Un peso de 0 sí puede dejar un tema en verde con un indicador en rojo. Se dice en la cuenta y en la ventana, y la franja de avisos, el titular, el mapa, la sala y el papel no
+- **T465.** El promedio pone números a los colores: verde 0, amarillo 0,5, ámbar 1 y rojo 2. Esa distancia la elegimos nosotros. Por eso no es lo de siempre.
+- **T466.** Con «El peor de todos», una fracción no cambia nada: el indicador cuenta o no cuenta. La ventana lo dice y no la ofrece.
+- **T467.** Lo que pone una institución no lleva peso ni entra en el promedio: si es peor que el resultado, manda.
+- **T468.** Un peso de 0 sí puede dejar un tema en verde con un indicador en rojo. Se dice en la cuenta y en la ventana, y la franja de avisos, el titular, el mapa, la sala y el papel no
   siguen la vista de nadie.
-- **T394.** Si falta el dato de más de la mitad del peso, se usa el peor de todos y se dice: lo que queda no representa al tema.
-- **T395.** Los pesos son de cada navegador: dos personas pueden ver el mismo tema con distinto color. La cabecera dice «color propio en 1 tema».
-- **T427.** Los seis precios de alimentos se reparten el peso de un solo indicador, porque miden casi lo mismo. Contados uno por uno, en un promedio valían más que la energía, el agua y las
+- **T469.** Si falta el dato de más de la mitad del peso, se usa el peor de todos y se dice: lo que queda no representa al tema.
+- **T470.** Los pesos son de cada navegador: dos personas pueden ver el mismo tema con distinto color. La cabecera dice «color propio en 1 tema».
+- **T473.** Los seis precios de alimentos se reparten el peso de un solo indicador, porque miden casi lo mismo. Contados uno por uno, en un promedio valían más que la energía, el agua y las
   vías juntas, y si no llegaban se dejaba de promediar. Los casos y los hospitalizados por una misma enfermedad sí cuentan por separado: quien no lo quiera les baja el peso.
 
 ## Decision red team
@@ -91,4 +91,4 @@ No lo publicaría sin arreglar tres fallas importantes, todas de ajustes persona
 
 Todo lo de juntar vistas pasó a `deshacer.js`, con 4000 casos al azar: con una sola pestaña, «Deshacer» deja la vista de antes; con dos, lo que queda siempre se puede leer.
 
-- **T470.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».
+- **T474.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».

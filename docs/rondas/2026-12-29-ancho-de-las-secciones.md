@@ -9,16 +9,16 @@
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | `anchos.js` lleva las cuentas y el borde. Los anchos van en el contenedor, que no se redibuja: la página no admite estilos en el HTML | La misma de R0 |
 | R6 | Diez repartos en tres pantallas. Al mirarlos aparecieron un tercio de pantalla vacío con «Frente externo» plegado y palabras partidas con él angosto | `test_con_ningun_ancho_se_corta…` |
-| R7 | T386 a T389 y T397 | Ver abajo |
+| R7 | T461 a T464 y T472 | Ver abajo |
 | R8 | Falta probarlo con el dedo en una tableta de verdad | Ninguna |
 
 ## Compensaciones
 
-- **T386.** Con «Frente externo» en su mínimo, sus números van en una columna y la página se desplaza un poco hacia abajo en una portátil. Cortar un texto sería peor.
-- **T387.** Con dos plegadas, cada tira dice solo su nombre y su peor color. Lo demás se ve al abrirla.
-- **T388.** El Modo sala, el papel y las pantallas de menos de 1100 px no siguen los anchos: la sala es de todos, y en un teléfono las secciones van una debajo de otra.
-- **T389.** Solo en «Cómo amaneció». «Lo que viene» se pliega como antes.
-- **T397.** En «Tabla por departamento» los anchos no se cambian: con menos ancho, la tabla se corre de lado y se pierden columnas de vista. Los demás diseños parten de su propio reparto.
+- **T461.** Con «Frente externo» en su mínimo, sus números van en una columna y la página se desplaza un poco hacia abajo en una portátil. Cortar un texto sería peor.
+- **T462.** Con dos plegadas, cada tira dice solo su nombre y su peor color. Lo demás se ve al abrirla.
+- **T463.** El Modo sala, el papel y las pantallas de menos de 1100 px no siguen los anchos: la sala es de todos, y en un teléfono las secciones van una debajo de otra.
+- **T464.** Solo en «Cómo amaneció». «Lo que viene» se pliega como antes.
+- **T472.** En «Tabla por departamento» los anchos no se cambian: con menos ancho, la tabla se corre de lado y se pierden columnas de vista. Los demás diseños parten de su propio reparto.
 
 ## Decision red team
 
