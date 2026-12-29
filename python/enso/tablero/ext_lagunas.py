@@ -107,16 +107,18 @@ def _falta(codigo: str, motivo: str) -> dict:
     return hueco(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), motivo)
 
 
+def _una(ctx: Contexto, codigo: str, e: Optional[dict]) -> dict:
+    if e is None:
+        return _falta(codigo, "El INAIGEM no la incluye en su lista")
+    return _falta(codigo, "El INAIGEM la da por inactiva") if e.get("activa") is False else _fila(ctx, e)
+
+
 def lagunas(ctx: Contexto) -> Lectura:
     por_codigo = {e["codigo"]: e for e in _estaciones(ctx)}
-    filas = []
-    for codigo in LAGUNAS:
-        e = por_codigo.get(codigo)
-        filas.append(_falta(codigo, "El INAIGEM no la incluye en su lista") if e is None else
-                     _falta(codigo, "El INAIGEM la da por inactiva") if e.get("activa") is False else _fila(ctx, e))
-    leidas = [f for f in filas if f["estado"] == "vigente"]
-    if not any(c in por_codigo for c in LAGUNAS):
+    if not set(por_codigo) & set(LAGUNAS):
         raise FuenteCaida("la lista de lagunas no trae ninguna de las conocidas")
+    filas = [_una(ctx, codigo, por_codigo.get(codigo)) for codigo in LAGUNAS]
+    leidas = [f for f in filas if f["estado"] == "vigente"]
     nuevas = sorted(set(por_codigo) - set(LAGUNAS))
     avisos = [("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else []
     hasta = max((f["datosHasta"] for f in filas if f["datosHasta"]), default=iso(ctx.ahora))
