@@ -41,7 +41,7 @@ const YA_NO = 'Esta invitación ya se usó, venció o fue reemplazada por otra. 
 
 /** Crea la contraseña y gasta la invitación, todo o nada. Dos toques a la vez: el segundo ya no encuentra la invitación. */
 async function gasta({ db, consola, request }, usuario, huella) {
-  const clave = contrasena(), ahora = nowIso();
+  const clave = contrasena(), ahora = nowIso(), ip = clientIp(request);
   const [r] = await db.batch([
     db.prepare(`UPDATE cuentas SET hash = ?, clave_en = ? WHERE usuario = ? AND estado = 'activa'
       AND EXISTS (SELECT 1 FROM invitaciones i WHERE i.usuario = cuentas.usuario AND i.token_hash = ? AND i.vence_en > ?)`)
@@ -49,7 +49,7 @@ async function gasta({ db, consola, request }, usuario, huella) {
     db.prepare('DELETE FROM invitaciones WHERE usuario = ? AND token_hash = ?').bind(usuario, huella),
   ]);
   if (!r.meta.changes) return fail(410, YA_NO);
-  await consola.auditStmt(db, usuario, 'clave-creada', clientIp(request), `cuenta:${usuario}`, desdeDonde(request)).run();
+  await consola.auditStmt(db, usuario, 'clave-creada', ip, `cuenta:${usuario}`, desdeDonde(request)).run();
   return json({ usuario, clave });
 }
 
