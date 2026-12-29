@@ -258,8 +258,9 @@ def _con_indice(**cambia) -> dict:
      "trae 51 muertes de noviembre de 2026 sin un departamento"),
 ])
 def test_lo_que_no_cuadra_no_se_publica(respuestas, dice):
-    with pytest.raises(FuenteCaida, match=dice):
+    with pytest.raises(FuenteCaida) as cae:
         lee(respuestas)
+    assert re.search(dice, f"{cae.value} {cae.value.tecnico}")
 
 
 @pytest.mark.parametrize("filas", [1_500_000, 10_000_000])
@@ -718,3 +719,10 @@ def test_si_no_hay_cuenta_nueva_sigue_lo_anterior_con_su_fecha_hasta_que_vence()
 def test_si_nunca_respondio_no_hay_nada_que_seguir_mostrando():
     with pytest.raises(FuenteCaida, match="a tiempo"):
         lee(dict.fromkeys(DOS, FuenteCaida("no respondió a tiempo")))
+
+
+def test_en_pantalla_no_se_cuenta_que_paso_nuestro_fallo():
+    for respuestas in ({"peru-indice": json.dumps({"entries": []})}, {"peru-indice": json.dumps({"entries": [{"url": sinadef.TOTALES}]})}):
+        with pytest.raises(FuenteCaida) as cae:
+            con(d.muertes, respuestas)
+        assert str(cae.value) == "no llegó la última edición" and "recolector del Perú" in cae.value.tecnico

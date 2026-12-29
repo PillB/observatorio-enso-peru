@@ -102,11 +102,11 @@ describe('ingesta', () => {
     assert.equal((await ingestar(env, 'prospectiva', { ...p, corridas: caidas, pronosticos: [], expuestos: [] })).status, 201);
   });
 
-  it('1 MB entra y un byte más no, diga lo que diga la cabecera', async () => {
+  it('1,5 MB entran y un byte más no, diga lo que diga la cabecera', async () => {
     const base = JSON.stringify(doc(hace(1), { relleno: '' }));
     const de = (n) => base.replace('"relleno":""', `"relleno":"${'x'.repeat(n - Buffer.byteLength(base))}"`);
-    assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024 + 1) })).status, 413);
-    assert.equal((await ingestar(env, 'externo', null, { texto: de(1024 * 1024) })).status, 201);
+    assert.equal((await ingestar(env, 'externo', null, { texto: de(1536 * 1024 + 1) })).status, 413);
+    assert.equal((await ingestar(env, 'externo', null, { texto: de(1536 * 1024) })).status, 201);
   });
 
   it('lo de las instituciones entra como verdad también en demostración; un ejemplo, solo en demostración', async () => {

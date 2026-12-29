@@ -9,7 +9,7 @@ import { admiteEjemplo, enLima, horaValida, horaZ, modo, ultimoDocumento } from 
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
-export const MAX_DOCUMENTO = 1024 * 1024;
+export const MAX_DOCUMENTO = 1536 * 1024; // una fila de D1 admite 2 MB
 const TOKEN_MIN = 32;
 const ADELANTO_MS = 2 * 60e3;
 const DIAS_COMPLETOS = 7;
@@ -25,7 +25,7 @@ function tokenDe(env, tipo) {
 
 export const tokenListo = (env) => Boolean(tokenDe(env, 'externo'));
 
-/** Lee el cuerpo sin pasar de 1 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
+/** Lee el cuerpo sin pasar de 1,5 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
 async function leerHasta(request, max) {
   if (Number(request.headers.get('Content-Length') || 0) > max || !request.body) return request.body ? null : new Uint8Array();
   const partes = [];
@@ -106,7 +106,7 @@ export async function recibir(request, env, tipo) {
   if (!token) return { no: fail(503, `La ingesta no está configurada (${nombreDelToken(tipo)}).`) };
   if (!await autorizado(request, token)) return { no: fail(401, 'No autorizado.') };
   const bytes = await leerHasta(request, MAX_DOCUMENTO);
-  if (!bytes) return { no: fail(413, 'El documento pasa de 1 MB.') };
+  if (!bytes) return { no: fail(413, 'El documento pasa de 1,5 MB.') };
   const hash = await sha256(bytes);
   if ((request.headers.get('X-Tablero-Sha256') || '').toLowerCase() !== hash) return { no: fail(400, 'El sha256 no coincide con el cuerpo.') };
   return { tipo, hash, texto: bytes, ...abrir(bytes, tipo, env) };
