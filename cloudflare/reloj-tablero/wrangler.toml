@@ -1,11 +1,11 @@
-# Reloj de respaldo del Tablero (docs/tablero/reloj-respaldo.md). Ninguna corrida de GitHub lo instala: se hace a mano.
-name = "enso-reloj-respaldo"
+# Reloj del Tablero en Cloudflare (docs/tablero/reloj-respaldo.md). Ninguna corrida de GitHub lo instala: se hace a mano.
+name = "enso-reloj-tablero"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [triggers]
-crons = ["12,42 * * * *"]
+crons = ["*/15 * * * *"]
 
 [observability]
 enabled = true
