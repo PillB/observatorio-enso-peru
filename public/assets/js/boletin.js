@@ -454,6 +454,11 @@ function otherReports(all) {
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}`;
 }
 
+/** Dos huaicos del mismo distrito salen del COEN con el mismo título, y en la tarjeta parecían uno repetido. */
+function dayIfRepeated(r, reps) {
+  return r.occurred && reps.some((x) => x !== r && x.title === r.title) ? html` <span class="muted">(${fmtDay.format(new Date(r.occurred))})</span>` : '';
+}
+
 /** Los reportes de daños de un departamento. ``s.reports`` cuenta los de hechos ocurridos en 72 h que hay en feed.json; la lista de una
  * edición de antes traía solo los 30 más nuevos del país, y un departamento con reportes podía decir que no tenía. */
 function damageReports(s, all) {
@@ -461,7 +466,7 @@ function damageReports(s, all) {
   const ninguna = resto.some((r) => r.fact === 'sin-fecha') ? 'Ninguna emergencia con fecha' : 'Sin emergencias ocurridas';
   if (!s.reports) return html`<p class="small muted">${ninguna} en las 72 h anteriores al corte, según los reportes del INDECI.</p>${otros}`;
   const { van, faltan } = corta(reps, 4), fuera = s.reports - reps.length;
-  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${tituloYDatos(r, r.title)}</li>`)}</ul>`;
+  const lista = (rs) => html`<ul class="small">${rs.map((r) => html`<li>${tituloYDatos(r, r.title)}${dayIfRepeated(r, reps)}</li>`)}</ul>`;
   return html`<p class="small"><strong>Emergencias ocurridas en las 72 h anteriores al corte (INDECI): ${s.reports}</strong></p>${lista(van)}
     ${faltan ? html`<details class="small"><summary>Ver ${faltan} reportes más</summary>${lista(reps.slice(van.length))}</details>` : ''}
     ${fuera > 0 ? html`<p class="small muted">Y ${fuera} más en <a href="#/noticias">Noticias</a>.</p>` : ''}${otros}`;

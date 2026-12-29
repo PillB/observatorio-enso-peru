@@ -164,6 +164,13 @@ test('los reportes de daños que no se ven se cuentan, también los que la edici
   assert.doesNotMatch(dice(2, 0), /Sin emergencias|Ninguna emergencia/);
 });
 
+// Sintético, como los dos huaicos de San Ramón del 26 y el 28 de diciembre.
+test('dos reportes con el mismo título dicen de qué día es cada uno, y uno solo no', () => {
+  const rep = (title, occurred) => ({ title, deps: ['20'], occurred });
+  const t = texto(depDetail({ segments: [{ ...PIURA, reports: 3 }], reports: [rep('Huaico en San Ramón', '2026-12-28T02:00:00Z'), rep('Huaico en San Ramón', '2026-12-26T12:18:00Z'), rep('Otro', '2026-12-25T12:00:00Z')] }, '20', T('28T20:00:00')));
+  assert.match(t, /Huaico en San Ramón \(27 de diciembre de 2026\) Huaico en San Ramón \(26 de diciembre de 2026\) Otro(?! \()/);
+});
+
 test('los reportes que no son de una emergencia de estas horas van aparte y dicen de qué son', () => {
   const rep = (title, fact, occurred = null) => ({ title, deps: ['20'], fact, occurred });
   const ayer = rep('De ayer', 'reciente', '2026-12-24T01:00:00+00:00'), nov = rep('De noviembre', 'anterior', '2026-11-29T02:00:00+00:00'),

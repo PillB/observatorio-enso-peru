@@ -349,7 +349,7 @@
     <text class="ar-s" x="796.7" y="559.4" font-size="11">cambia o cae.</text>
   </g>
   <g class="ar-node-g" id="a9-n-assistant" data-node="assistant">
-    <title>Asistente de datos. No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona. Tecnología: assistant.js.</title>
+    <title>Asistente de datos. No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Si la persona está en peligro, primero da los teléfonos de emergencia; si nombra un lugar, dice sus avisos. Tecnología: assistant.js.</title>
     <rect class="ar-node ar-g-site" x="784.7" y="603.2" width="280" height="190.3" rx="8"/>
     <rect class="ar-f-site" x="784.7" y="611.2" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-site" x="796.7" y="613.2" width="30" height="30" rx="7"/>
@@ -358,10 +358,10 @@
     <text class="ar-s" x="796.7" y="664.6" font-size="11">No es un modelo de lenguaje: reconoce la</text>
     <text class="ar-s" x="796.7" y="679.8" font-size="11">pregunta con reglas y responde solo con</text>
     <text class="ar-s" x="796.7" y="694.9" font-size="11">valores de la publicación, citando serie,</text>
-    <text class="ar-s" x="796.7" y="710.1" font-size="11">periodo, fuente y publicación. Ante una</text>
-    <text class="ar-s" x="796.7" y="725.3" font-size="11">emergencia da los teléfonos 115, 116, 105 y</text>
-    <text class="ar-s" x="796.7" y="740.5" font-size="11">106; una pregunta de un lugar lleva a Mi</text>
-    <text class="ar-s" x="796.7" y="755.7" font-size="11">zona.</text>
+    <text class="ar-s" x="796.7" y="710.1" font-size="11">periodo, fuente y publicación. Si la persona</text>
+    <text class="ar-s" x="796.7" y="725.3" font-size="11">está en peligro, primero da los teléfonos de</text>
+    <text class="ar-s" x="796.7" y="740.5" font-size="11">emergencia; si nombra un lugar, dice sus</text>
+    <text class="ar-s" x="796.7" y="755.7" font-size="11">avisos.</text>
     <rect class="ar-chip" x="796.7" y="765.4" width="68" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="802.7" y="777.4" font-size="10">assistant.js</text>
   </g>

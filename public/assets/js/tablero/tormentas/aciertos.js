@@ -42,10 +42,44 @@ function cumplen(filas) {
 /** «7 de cada 10 marcas en la costa y 6 de cada 10 en todo el Perú». Donde no hubo casos no se dice nada. */
 const juntas = (zonas) => zonas.filter(([pct]) => pct !== null).map(([pct, que, donde], i) => `${de10(pct)}${i ? '' : ` ${que}`} ${donde}`).join(' y ');
 
-/** Lo que se dijo contra lo que ocurrió. Los tramos con pocos casos se callan. */
+/** Un punto con menos casos que estos no se dibuja: movería la vista por azar. */
+const CASOS_MINIMOS = 1000;
+const LADO = 100, MARGEN = { izq: 13, abajo: 13, arriba: 3, der: 4 };
+const enX = (pct) => MARGEN.izq + pct, enY = (pct) => MARGEN.arriba + LADO - pct;
+const MARCAS = [0, 25, 50, 75, 100];
+const veces = (n) => n.toLocaleString('es-PE');
+
+const reticula = html`${MARCAS.map((m) => html`<path class="to-f-linea" d="M${enX(0)} ${enY(m)}h${LADO}"/><text x="${enX(0) - 1.5}" y="${enY(m) + 1.3}" text-anchor="end">${m}</text><text x="${enX(m)}" y="${enY(0) + 5}" text-anchor="middle">${m}</text>`)}
+  <path class="to-f-justo" d="M${enX(0)} ${enY(0)}L${enX(100)} ${enY(100)}"/><text x="${enX(50)}" y="${enY(0) + 10.5}" text-anchor="middle">Lo que se dijo (%)</text>
+  <text transform="translate(3.5 ${enY(50)}) rotate(-90)" text-anchor="middle">Lo que ocurrió (%)</text>`;
+
+const dicePunto = ([dicho, ocurrio, casos]) => `Dijo ${Math.round(dicho)} %, ocurrió ${Math.round(ocurrio)} % (${veces(casos)} casos)`;
+
+/** Lo que se dijo contra lo que ocurrió: un diagrama de confiabilidad. En la diagonal, se cumple justo;
+ * por debajo, dijo de más. Los tramos con pocos casos se callan, y los mismos números van en una tabla. */
 function fiabilidad(filas) {
-  const dicen = filas.filter(([dicho, , casos]) => dicho >= 5 && casos >= 1000).map(([dicho, ocurrio]) => `${Math.round(dicho)} % y ocurrió ${Math.round(ocurrio)} %`);
-  return dicen.length ? html`<p>¿Los porcentajes se cumplen? En promedio, cuando dijo ${dicen.join('; ')}.</p>` : '';
+  const hay = filas.filter(([, , casos]) => casos >= CASOS_MINIMOS);
+  if (hay.length < 2) return '';
+  const puntos = hay.map(([dicho, ocurrio]) => `${enX(dicho)} ${enY(ocurrio)}`);
+  const peor = hay.reduce((a, b) => (Math.abs(b[0] - b[1]) > Math.abs(a[0] - a[1]) ? b : a));
+  return html`<h3>¿Los porcentajes se cumplen?</h3>
+    <figure class="to-fiable"><svg viewBox="0 0 ${MARGEN.izq + LADO + MARGEN.der} ${MARGEN.arriba + LADO + MARGEN.abajo}" role="img" aria-label="Lo que se dijo contra lo que ocurrió, de 3 a 6 horas antes. Los números están en la tabla de abajo.">
+      ${reticula}<path class="to-f-serie" d="M${puntos.join('L')}"/>${hay.map((f) => html`<g><title>${dicePunto(f)}</title><circle class="to-f-toca" cx="${enX(f[0])}" cy="${enY(f[1])}" r="5"/><circle class="to-f-punto" cx="${enX(f[0])}" cy="${enY(f[1])}" r="1.7"/></g>`)}</svg>
+    <figcaption>Cada punto junta las veces que dijo un porcentaje parecido, de 3 a 6 horas antes. Sobre la línea punteada, se cumple; por debajo, dijo de más. Donde más se aparta, dijo ${Math.round(peor[0])} % y ocurrió ${Math.round(peor[1])} %.</figcaption></figure>
+    <details><summary>Ver los números</summary><div class="to-tabla" id="to-t-fiable" role="region" tabindex="0" aria-label="Lo que se dijo y lo que ocurrió"><table class="tb-tabla"><thead><tr><th scope="col">Dijo</th><th scope="col">Ocurrió</th><th scope="col">Casos</th></tr></thead>
+      <tbody>${hay.map(([dicho, ocurrio, casos]) => html`<tr><th scope="row">${Math.round(dicho)} %</th><td>${Math.round(ocurrio)} %</td><td>${veces(casos)}</td></tr>`)}</tbody></table></div></details>`;
+}
+
+/** Lo mismo, medido con pluviómetros y no con el satélite. Sale de ``docs/tablero/prueba-tormentas.json`` («senamhi»): una prueba lo compara. */
+export const PLUVIOMETROS = { estaciones: 546, desde: '2026-12-13', hasta: '2026-12-26', fuertes: 284, vioElSatelite: 79,
+  marcadas: { 10: [98, 50], 15: [97, 36], 20: [93, 24], 30: [84, 11], 40: [70, 5], 50: [49, 2] } };
+
+function conPluviometros(umbral) {
+  const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
+  if (vistas === undefined) return '';
+  return html`<h3>¿Y si lo mide un pluviómetro?</h3>
+    <p>Del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}, ${p.estaciones} pluviómetros del SENAMHI midieron 20 mm o más en ${p.fuertes} casos (un pluviómetro en un día). Marcando desde ${umbral} %, en ${de10(vistas)} hubo una marca ahí 3 horas antes en algún momento del día. También la hubo en ${de10(secos)} casos sin lluvia. El satélite vio lluvia fuerte cerca en ${de10(p.vioElSatelite)}.</p>
+    <p class="tb-nota">Son dos semanas de una sola temporada, con el modelo ajustado solo hasta octubre. El pluviómetro da la lluvia de todo el día: no dice si la hora de la marca fue la correcta.</p>`;
 }
 
 /** Un número negativo es peor, y se dice con esa palabra. */
@@ -77,5 +111,6 @@ export function aciertos(doc, umbral) {
     ${ZONAS.map(([z, nombre]) => tabla(z, nombre, m.conTiempo[z], umbral))}${peores(m, umbral)}
     ${fiabilidad(m.fiabilidad)}
     ${enVivo(doc.comprobacion, doc.ventanas[3])}
+    ${conPluviometros(umbral)}
     <p class="tb-nota">«Lluvia fuerte» es ${doc.evento.mmH} mm por hora o más a menos de ${doc.evento.radioKm} km según el satélite: una definición de este observatorio, no del SENAMHI. El satélite no ve toda la lluvia fuerte, así que puede llover fuerte sin que aparezca aquí.</p>`;
 }
