@@ -241,7 +241,7 @@ def test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas(ab
     malos = {}
     for plegadas in ([], ["mapa"]):
         _pon(page, _vista(plegadas=plegadas))
-        assert page.evaluate("new Set([...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => Math.round(s.getBoundingClientRect().top))).size") == 1
+        assert page.evaluate("new Set([...document.querySelectorAll('.tb-p1:not(.tb-p2) [data-seccion]')].map((s) => Math.round(s.getBoundingClientRect().top))).size") == 1
         if desborda := page.evaluate(DESBORDES):
             malos[str(plegadas)] = desborda
     assert malos == {}
@@ -365,7 +365,7 @@ def test_la_flecha_de_plegar_no_le_quita_sitio_al_titulo(abre):  # noqa: F811
     """Con letra ancha partía en dos el título de «Medidas y señales» y «Lo que viene» no entraba."""
     page, _ = abre()
     _pon(page, _vista())
-    sangria = page.evaluate("""() => [...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => {
+    sangria = page.evaluate("""() => [...document.querySelectorAll('.tb-p1:not(.tb-p2) [data-seccion]')].map((s) => {
       const r = document.createRange(), letras = document.createTreeWalker(s.querySelector('h2'), NodeFilter.SHOW_TEXT);
       while (!letras.nextNode().data.trim());
       r.selectNodeContents(letras.currentNode);
@@ -925,7 +925,7 @@ def test_al_girar_o_achicar_la_ventana_las_secciones_se_acomodan_en_el_acto(abre
     page, _ = abre()
     assert page.evaluate(A_LA_VISTA) == ["afuera", "mapa", "adentro"]
     page.set_viewport_size({"width": 390, "height": 844})
-    arriba = "[...document.querySelectorAll('.tb-p1 [data-seccion]')].map((s) => Math.round(s.getBoundingClientRect().top))"
+    arriba = "[...document.querySelectorAll('.tb-p1:not(.tb-p2) [data-seccion]')].map((s) => Math.round(s.getBoundingClientRect().top))"
     assert len(set(page.evaluate(arriba))) == 3, "una debajo de otra"
     assert page.evaluate(A_LA_VISTA) == ["afuera", "mapa", "adentro"]
 
@@ -938,7 +938,7 @@ def test_el_programa_y_el_estilo_apilan_las_secciones_en_la_misma_ventana(abre, 
     page, _ = abre(ancho=ancho, alto=alto)
     if sala:
         page.click("[data-sala]")
-    arriba = page.locator(".tb-p1 [data-seccion]").evaluate_all("(l) => new Set(l.map((s) => Math.round(s.getBoundingClientRect().top))).size")
+    arriba = page.locator(".tb-p1:not(.tb-p2) [data-seccion]").evaluate_all("(l) => new Set(l.map((s) => Math.round(s.getBoundingClientRect().top))).size")
     assert (arriba == 1) == juntas
     if not sala:
         assert (page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") < 16) == juntas, "tres columnas en una ventana chica solo entran con la letra que se mide con ella"
