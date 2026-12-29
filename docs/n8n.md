@@ -86,6 +86,10 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
 Los flujos de cortes de agua (PR 314), de vías (PR 315) y de cortes de luz siguen en revisión: no se instalan en esta sesión.
 
+**El pronóstico de tormentas corre aparte, en Google Cloud**, desde el 28 de diciembre de 2026: cada 15 minutos, y si se atrasa media hora
+lo cubre una computadora nuestra. No pasa por n8n y no cambia ninguno de estos pasos. La cuenta es de prueba hasta el 29 de marzo de 2027;
+revisarla antes de esa fecha nos toca a nosotros. Cómo funciona: [tormentas.md](tormentas.md).
+
 ## Qué mide y cómo decide
 
 Cada respuesta pasa por el clasificador `n8n/lib/classify.js`, en n8n y en
