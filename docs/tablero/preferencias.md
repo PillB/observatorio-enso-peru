@@ -139,6 +139,7 @@ Lo que pone una institución no se puede bajar. Lo que falta no cuenta como verd
 | `deshacer.js` | Juntar dos vistas: deshacer lo de una ventana sin borrar lo que otra pestaña cambió, y volver a poner lo que no se pudo guardar |
 | `disenos.js` | Los seis diseños |
 | `anchos.js` | Cuánto ancho lleva cada sección, sus mínimos, las vistas listas y el borde |
+| `fuera-de-vista.js` | Qué temas de «Frente externo» no se ven con la sección angosta, hacia dónde están y cómo se llega ([ronda](../rondas/2026-12-29-temas-fuera-de-la-vista.md)) |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
 `{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}],"niveles":{"servicios":{"metodo":"promedio","pesos":{"agua":0.5}}},"anchos":{"afuera":50,"mapa":30,"adentro":20},"marcas":true}`.

@@ -27,6 +27,7 @@ import { agencias, peligros } from './modelo3.js';
 import { detalleOficiales, SIN_LEER } from './oficiales.js';
 import { detalleElegido } from './elegir.js';
 import { explicador } from './explica.js';
+import { fueraDeVista } from './fuera-de-vista.js';
 import { mapaVivo } from './mapa-vivo.js';
 import { detalleDimension, detalleGrupo, pantalla1 } from './pantalla1.js';
 import { AGRAVANTES, detalleTabla, detalleVerificacion, detalleZona, filaMedida, pantalla2, tablaZonas } from './pantalla2.js';
@@ -95,7 +96,7 @@ const mapa = mapaVivo({ raiz: () => $('#pantallas [data-aparte="mapa"]'), limite
 let previsto = { capa: 'lluvia-viene', dia: JUNTOS };
 const prevee = (cambio) => { previsto = { ...previsto, ...cambio }; alDia(); };
 const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
-const pantallas = pintor($('#pantallas'));
+const pantallas = pintor($('#pantallas')), temasLejos = fueraDeVista({ raiz: $('#pantallas') });
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
 const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
@@ -239,6 +240,7 @@ function dibuja(e) {
   pantallas.pinta(html`${cabecera(vista, e, enPanel)}
     ${hoja(1, pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
+  temasLejos.mira(); // antes que nadie mida la página: recién dibujado, el renglón nombra todos
   mapa.pinta();
 }
 

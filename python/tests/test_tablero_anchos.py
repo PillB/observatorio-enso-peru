@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -20,8 +21,9 @@ SALIDOS = """() => [...document.querySelectorAll('.tb-p1 .tb-panel')].flatMap((p
   return [...p.querySelectorAll('*')].filter((e) => !e.closest('.visually-hidden, svg') && ![...function* () { for (let c = e.parentElement; c && c !== p; c = c.parentElement) yield c; }()].some((c) => ['auto', 'scroll'].includes(getComputedStyle(c).overflowX) && c.getBoundingClientRect().right <= r.right + 1) && e.getClientRects().length && (e.getBoundingClientRect().right > r.right + 1 || e.getBoundingClientRect().left < r.left - 9)).map((e) => `${p.dataset.seccion}: ${e.className || e.tagName}`); })"""
 
 
-def test_la_logica_con_node():
-    archivo = Path(__file__).parent / "js" / "tablero-anchos.test.mjs"
+@pytest.mark.parametrize("cual", ["tablero-anchos", "tablero-fuera-de-vista"])
+def test_la_logica_con_node(cual):
+    archivo = Path(__file__).parent / "js" / f"{cual}.test.mjs"
     r = subprocess.run([_need_node(), "--test", str(archivo)], capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stdout[-6000:] + r.stderr[-2000:]
     assert "# fail 0" in r.stdout and "# skipped 0" in r.stdout
@@ -443,7 +445,7 @@ def test_con_el_teclado_se_llega_al_ultimo_tema_aunque_no_se_vea(abre, dia_real)
 def _se_ve_la_sombra(page, caja) -> bool:
     """La sombra es un fondo: se compara lo pintado al pie de la caja con ella y sin ella."""
     r = caja.bounding_box()
-    pie = {"x": r["x"], "y": r["y"] + r["height"] - 8, "width": r["width"], "height": 8}
+    pie = {"x": int(r["x"]) - 1, "y": int(r["y"] + r["height"]) - 8, "width": int(r["width"]) + 4, "height": 10}  # un píxel más por lado: ahí queda la raya
     con = page.screenshot(clip=pie, animations="disabled")
     caja.evaluate("(e) => e.style.setProperty('background', 'none', 'important')")
     sin = page.screenshot(clip=pie, animations="disabled")
@@ -521,3 +523,156 @@ def test_el_marco_del_teclado_se_ve_entero_en_lo_que_se_corre(abre, dia_real):  
         page.keyboard.press("Shift+Tab")
         ancho, corre, visible = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return [parseFloat(c.outlineWidth), parseFloat(c.outlineOffset), e.matches(':focus-visible')]; }")
         assert visible and ancho > 0 and ancho + corre <= 0, (caja, ancho, corre)
+
+
+#: Los temas que de verdad no se ven, medidos aparte del código que los nombra, y los que dice el renglón.
+LEJOS = """() => { const h = document.querySelector('.tb-hoja:not([hidden]) .tb-p1'), l = h.querySelector('.tb-temas').getBoundingClientRect();
+  const hacia = (e) => { const t = e.querySelector('.tb-tema-cab').getBoundingClientRect(), n = (e.querySelector('.tb-kpi') || e).getBoundingClientRect(); return t.top < l.top - 2 ? '↑' : n.bottom > l.bottom + 2 ? '↓' : ''; };
+  const no = Object.fromEntries([...h.querySelectorAll('.tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, hacia(e)]).filter(([, x]) => x));
+  const r = h.querySelector('.tb-saltos'), dice = Object.fromEntries((r.hidden || getComputedStyle(r).visibility === 'hidden' ? [] : [...r.querySelectorAll('[data-salta]:not([hidden])')]).map((b) => [b.dataset.salta, b.querySelector('.tb-hacia').textContent]));
+  return { no, dice }; }"""
+ANGOSTA = {"anchos": {"afuera": 34, "mapa": 46, "adentro": 20}}
+
+
+def _cuadra(page, donde: str) -> dict:
+    """Lo que el renglón nombra es lo que no se ve. Se entera al dibujar el cuadro siguiente: se le dan hasta 60."""
+    for _ in range(60):
+        page.evaluate("() => new Promise((ya) => requestAnimationFrame(() => requestAnimationFrame(ya)))")
+        m = page.evaluate(LEJOS)
+        if m["dice"] == m["no"]:
+            return m["dice"]
+    raise AssertionError(f"{donde}: el renglón dice {m['dice']} y no se ven {m['no']}")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra, ancho, alto", [("browser", 1366, 768), ("browser_letras_anchas", 1920, 1080), ("browser_letras_anchas", 1280, 600)])
+@pytest.mark.parametrize("diseno", ["temas", "columnas", "certeza", "desglose"])
+def test_el_renglon_nombra_los_temas_que_no_se_ven_y_ninguno_mas(abre, request, dia_real, diseno, letra, ancho, alto):  # noqa: F811
+    """Con la sección angosta, «Servicios esenciales» en rojo quedaba debajo y nada lo decía."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    _pon(page, _vista(diseno=diseno, **ANGOSTA))
+    lista = page.locator("[data-seccion='afuera'] .tb-temas")
+    assert "↓" in _cuadra(page, "al entrar").values(), "si todo entra, esta medida no prueba nada"
+    altos = {lista.evaluate("(e) => e.clientHeight")}
+    for donde in (0.3, 0.6, 1):
+        lista.evaluate("(e, d) => { e.scrollTop = d * (e.scrollHeight - e.clientHeight); }", donde)
+        dice = _cuadra(page, f"corrida al {donde:.0%}")
+        altos.add(lista.evaluate("(e) => e.clientHeight"))
+    assert len(altos) == 1, f"al correrla, la lista cambia de alto y su final se mueve: {altos}"
+    assert set(dice.values()) == {"↑"}, dice
+    assert page.evaluate(CORRE)["pagina"] <= 0
+
+
+@pytest.mark.browser
+def test_el_renglon_muestra_el_rojo_que_no_se_ve_y_lleva_hasta_el(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(**ANGOSTA))
+    renglon, tema = page.locator(".tb-saltos"), page.locator("[data-seccion='afuera'] [data-tema='servicios']")
+    boton = renglon.locator("[data-salta='servicios']")
+    expect(boton).to_be_visible()
+    expect(boton.locator(".tb-luz")).to_have_class(re.compile("tb-luz-r?3"))
+    expect(boton).to_have_attribute("title", "Ir a este tema, más abajo")
+    assert boton.bounding_box()["height"] >= 24
+    assert renglon.locator("[data-salta]:visible").first.get_attribute("data-salta") == "servicios", "el peor va primero"
+    boton.focus()
+    page.keyboard.press("Enter")
+    expect(tema).to_be_focused()
+    expect(tema).to_be_in_viewport(ratio=1)
+    expect(boton).to_be_hidden()
+    assert page.evaluate("() => scrollY") == 0, "se corre la lista y no la página"
+    assert "↑" in _cuadra(page, "después del salto").values()
+
+
+@pytest.mark.browser
+def test_el_renglon_no_sale_si_todo_se_ve_y_se_va_cuando_vuelve_a_entrar(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=1879, alto=996)
+    renglon = page.locator(".tb-saltos")
+    expect(renglon).to_be_hidden()
+    _pon(page, _vista(**ANGOSTA))
+    assert _cuadra(page, "angosta") and renglon.is_visible()
+    # Más ventana, sin dibujar de nuevo: solo cambió el alto de la lista.
+    page.set_viewport_size({"width": 1879, "height": 1500})
+    expect(renglon).to_be_hidden()
+    assert _cuadra(page, "con más alto") == {}
+    page.set_viewport_size({"width": 1879, "height": 996})
+    expect(renglon).to_be_visible()
+    assert _cuadra(page, "de vuelta")
+
+
+@pytest.mark.browser
+def test_el_renglon_sigue_al_borde_que_se_arrastra_y_un_dato_nuevo_no_lo_borra(abre, dia_real):  # noqa: F811
+    page, api = abre(copy.deepcopy(dia_real))
+    _arrastra(page, "afuera:mapa", -170, suelta=False)
+    antes = _cuadra(page, "a medio arrastrar")
+    assert antes
+    page.mouse.up()
+    assert _cuadra(page, "al soltar") == antes
+    fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
+    fila["valor"] = 77_777
+    _llega(page, api)
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    assert _cuadra(page, "con el dato nuevo") == antes
+    # Leyendo el final de la lista, con el foco en el renglón: otro dato no mueve nada ni quita el foco.
+    lista = page.locator("[data-seccion='afuera'] .tb-temas")
+    lista.evaluate("(e) => { e.scrollTop = e.scrollHeight; }")
+    _cuadra(page, "al final")
+    arriba = page.locator(".tb-saltos [data-salta='enfermedades']")
+    arriba.focus()
+    donde = lista.evaluate("(e) => e.scrollTop")
+    fila["valor"] = 88_888
+    _llega(page, api)
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("88.888")
+    assert lista.evaluate("(e) => e.scrollTop") == pytest.approx(donde, abs=1)
+    expect(arriba).to_be_focused()
+
+
+#: Con los temas arriba: lo que crece la página, si alguna plegada se corta y cuánto ancho queda sin nada a la derecha de la última caja.
+ARRIBA = """() => { const p = document.querySelector('.tb-hoja:not([hidden]) .tb-p1'), r = p.getBoundingClientRect(); return { crece: document.documentElement.scrollHeight - innerHeight,
+  corta: [...p.querySelectorAll('.tb-plegada')].map((e) => Math.max(e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth)),
+  vacio: [...p.querySelectorAll('.tb-cols')].map((c) => r.right - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().right))) }; }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra, ancho, alto", [("browser", 1366, 768), ("browser_letras_anchas", 1366, 768), ("browser", 1280, 600)])
+@pytest.mark.parametrize("diseno", ["tira", "matriz"])
+def test_con_los_temas_arriba_la_pagina_no_crece_ni_deja_un_hueco_al_plegar(abre, request, dia_real, diseno, letra, ancho, alto):  # noqa: F811
+    """«Números arriba» crecía hasta 181 px sin tocar nada, y hasta 514 px con «Frente externo» plegada, con una franja vacía al lado."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    for plegadas in ([], ["afuera"], ["adentro"], ["mapa", "adentro"], ["afuera", "mapa"]):
+        _pon(page, _vista(diseno=diseno, plegadas=plegadas))
+        m = page.evaluate(ARRIBA)
+        assert m["crece"] <= 0, (plegadas, m)
+        assert all(x <= 2 for x in m["corta"]), (plegadas, m)
+        assert all(x <= 2 for x in m["vacio"]), (plegadas, m)
+
+
+@pytest.mark.browser
+def test_donde_no_falta_nada_no_queda_una_raya_al_pie(abre, dia_real):  # noqa: F811
+    """La capa que tapa la sombra se redondea: con una caja de 574,33 px quedaba a la vista una columna de un píxel."""
+    page, _ = abre(dia_real)
+    rayas, medidas = [], 0
+    for ancho in (1366, 1440, 1500, 1920):
+        page.set_viewport_size({"width": ancho, "height": 900})
+        for reparto in ((34, 46, 20), (45, 33, 22)):
+            _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), reparto, strict=True))))
+            for clase in (".tb-mapa-y", ".tb-bloques"):
+                caja = page.locator(f".tb-hoja:not([hidden]) {clase}")
+                if caja.evaluate("(e) => e.scrollHeight - e.clientHeight") > 0:
+                    continue
+                medidas += 1
+                if _se_ve_la_sombra(page, caja):
+                    rayas.append((ancho, reparto, clase))
+    assert medidas >= 8, "si casi todo se corre, esta medida no prueba nada"
+    assert rayas == []
+
+
+@pytest.mark.browser
+def test_al_imprimir_con_la_seccion_angosta_salen_todos_los_temas_y_no_el_renglon(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(**ANGOSTA))
+    expect(page.locator(".tb-saltos")).to_be_visible()
+    page.emulate_media(media="print")
+    expect(page.locator(".tb-saltos")).to_be_hidden()
+    # Al imprimir de verdad no se espera a que la página se entere: tampoco sale si nadie lo escondió.
+    assert page.locator(".tb-saltos").evaluate("(e) => { e.hidden = false; return getComputedStyle(e).display; }") == "none"
+    assert page.locator("[data-seccion='afuera'] .tb-temas").evaluate("(e) => e.scrollHeight - e.clientHeight") <= 1, "en el papel nada se corre"
