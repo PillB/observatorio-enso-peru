@@ -11,9 +11,9 @@ muestra cada vista.
 | Comunicado oficial del ENFEN | PDF (texto) | Sí | Estado, número, fecha de emisión, próximo comunicado y la **perspectiva** por región (magnitud esperada y hasta cuándo). Las probabilidades del comunicado son imágenes: se toman del informe técnico. |
 | Informe técnico del ENFEN | PDF de 10–17 MB (texto) | Sí | **ICEN temporal** (estimado del ENFEN antes del ICEN oficial del IGP), el **último ICEN oficial** de su tabla (se publica aparte, con su cita, mientras el archivo del IGP no trae ese mes: `icen-from-informe`) y **probabilidades mensuales** por región (Niño 1+2 y Niño 3.4). |
 | ICEN del IGP | `ICEN.txt` | Sí, ya estructurado | Serie mensual oficial. |
-| Avisos del SENAMHI | Telegram, capas WFS del GeoServer del SENAMHI (IDESEP) y, de respaldo, ArcGIS de GEOSINPAD | Sí, ya estructurado | Se leen como alertas con su vigencia; el nivel y las zonas por día de los avisos meteorológicos salen de la capa `g_aviso:view_aviso` ([niveles-de-aviso](niveles-de-aviso.md)). |
-| COEN / INDECI | RSS | Sí, ya estructurado | Alertas y reportes. |
-| Escenarios de riesgo del CENEPRED | PDF | No como dato | El comunicado los cita; el sitio enlaza el comunicado. |
+| Avisos del SENAMHI | Lista de avisos en JSON (solo desde el Perú), Telegram, capas WFS del GeoServer del SENAMHI (IDESEP) y, de respaldo, ArcGIS de GEOSINPAD | Sí, ya estructurado | Se leen como alertas con su vigencia; la lista de avisos meteorológicos, con su nivel y sus fechas, es la del servicio del SENAMHI (copia del recolector del Perú); las zonas por distrito y día, de la capa `g_aviso:view_aviso` ([niveles-de-aviso](niveles-de-aviso.md)). |
+| COEN / INDECI | RSS y el PDF de cada publicación (desde el 21-12-2026, por el recolector del Perú) | Sí | Alertas y reportes; del PDF, los lugares y la vigencia (`python/enso/documentos.py`) y, para la Memoria, su cuadro de daños (`python/enso/historico/coen_cuadro.py`). |
+| Escenarios de riesgo por lluvias del CENEPRED | PDF y ZIP con la tabla por distrito (SIGRID) | La tabla, sí; el PDF, no | El nivel de cada distrito por movimientos en masa y por inundaciones ([mi-zona](mi-zona.md)). |
 | Boletines de la ANA y del SENAMHI (hidrológicos) | PDF, solo desde el Perú | No como dato | Fuera del alcance de las vistas actuales; si se agregan, van por el recolector del Perú. |
 
 ## Cómo se leen (`python/enso/reports.py`)
@@ -37,7 +37,7 @@ muestra cada vista.
    `informe-reread-failed`. Antes un comunicado se leía una sola vez: el N° 22-2026 siguió publicado con el resumen
    cortado («podría. EXTENDERSE…») y sin la perspectiva de Niño 1+2 del 14 al 22 de diciembre de 2026, aunque el
    lector ya los leía bien desde el 14.
-3. **De dónde se baja.** El portal del ENFEN no responde desde GitHub Actions ni desde n8n (DNS). Se prueba,
+3. **De dónde se baja.** El portal del ENFEN hoy responde a GitHub Actions; en octubre de 2026 no (DNS). Se prueba,
    en orden: cada URL del informe (el portal y la réplica de la DHN, `informe-tecnico/NN-AAAA.pdf`), primero
    directa y luego su copia del recolector del Perú, de n8n o de la consola (una URL que el registro no da a
    Actions se lee primero de las copias); después gob.pe (el SENAMHI publica el mismo PDF el mismo día en

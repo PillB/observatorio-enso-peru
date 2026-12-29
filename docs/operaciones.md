@@ -11,14 +11,15 @@
 | `tablero.yml` | Cuatro turnos por hora (minutos 4, 19, 34 y 49), de los que envía uno, y a mano | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a su API; sin el secreto `TABLERO_INGESTA_TOKEN` no envía ([externo](tablero/externo.md)). En cada corrida, aparte, `.github/scripts/pronostico-turno.cjs` compara la fecha de los pronósticos de 24 horas del SENAMHI (lluvia y quebradas) con la del sitio: si el SENAMHI tiene uno más nuevo y no hay una publicación en curso o en espera, lanza `observatory.yml`, hasta 3 veces por pronóstico. No abre incidencias: el motivo queda en la corrida |
 | `estaciones.yml` | Cada día (20:17 de Lima) y a mano; en un PR que toca `enso/estaciones/` o `data/rios/`, solo sus pruebas | Archiva la lluvia medida y revisa los pluviómetros. Sus avisos están en [Control de estaciones](#control-de-estaciones) |
 | `tablero-dengue.yml` | 14:20 y 20:40 de Lima, y a mano | Lee la sala diaria de dengue del CDC, arma las listas de distritos y las guarda en `data-dengue`; el sitio las recoge en su corrida siguiente. Desde el 16 de enero completa el año anterior con el Observatorio del CDC, en unos 13 minutos cada vez que hay una edición más nueva, hasta que una sirva para cerrarlo. Si la sala no responde o su lectura no es creíble, falla y queda la lista anterior ([dengue](tablero/dengue.md)) |
-| `ci.yml` | En cada PR, también en borrador (un push a una rama sin PR no lo lanza), y a mano (`memoria-cosecha.yml` lo lanza en el PR que abre) | Pruebas, publicación sin red con las respuestas capturadas y recorridos de navegador |
-| `revision-ia.yml` | Al abrir, reabrir, subir commits o marcar como listo un PR de Mirloct; a mano, con el número de cualquier PR | Claude lee el diff y comenta en el PR, sin aprobarlo ni bloquearlo ([revision-ia](revision-ia.md)) |
+| `tablero-tormentas.yml` | En los PR que cambian el cálculo de tormentas, sus herramientas, el programa del radar o los contratos del tablero | Solo pruebas, en Linux y en una Mac. El cálculo no corre en GitHub ([tormentas](tormentas.md#el-reloj)) |
+| `ci.yml` | En cada PR, también en borrador (un push a una rama sin PR no lo lanza), y a mano (`memoria-cosecha.yml` lo lanza en el PR que abre) | `lint` (compila con Python 3.11, ESLint y complejidad), pruebas sin navegador (`non-browser`) y navegador (`browser`: recorridos y accesibilidad, en el mismo equipo) corren en paralelo; el de navegador usa el sitio armado sin red con las respuestas capturadas. `test` queda en verde solo si pasan los tres |
+| `revision-ia.yml` | Al abrir, reabrir, subir commits o marcar como listo un PR de los colaboradores de su lista; a mano, con el número de cualquier PR | Claude lee el diff y comenta en el PR, sin aprobarlo ni bloquearlo ([revision-ia](revision-ia.md)) |
 | `probe-sources.yml` | Lunes 09:17 UTC, a mano y, en ramas `claude/**`, al cambiar el medidor con «[medir]» en el mensaje del commit | Mide desde GitHub Actions qué URL del registro responden, suma lo que bajaron el recolector del Perú (`data-peru`) y n8n (`data-n8n`) y regenera `registry/sources.json` con los canales de cada URL (en `main`; en otras ramas, en `bot/registry/<rama>`). Antes de escribir, corre con el registro nuevo `build_registry --check`, las pruebas sin navegador y las de `n8n/`: si alguna falla, el registro no llega a `main`, queda en `bot/registry/main`, la corrida termina en rojo y se abre «[datos] El registro medido no pasa las pruebas» (huella `registry-gate`), que se cierra solo con el próximo registro que las pasa. Si `main` cambió mientras se medía, `registry/sources.json` y `n8n/dist` se regeneran sobre lo rebasado con el código de `main`, choquen o no (salen de `reachability.json` y del código; si choca `reachability.json`, se aborta), y las pruebas corren otra vez antes de escribir (`.github/scripts/registry-gate.sh`). Lo que la medición restringe por robots.txt (una URL que pasa a `robots-disallowed`, a `unknown` o con un `hop` nuevo) llega igual a `main`, y solo eso: `tools/registry_restrict.py` toma la `reachability.json` de `main` con las mediciones nuevas de esas URL (y de las que, si no, quedarían menos restringidas que en `main` porque lo de `main` tiene más de 45 días; las demás quedan como en `main`, aunque esta semana su robots.txt no respondiera), porque n8n pide sin leer robots.txt lo que el registro de `main` da por permitido; el issue las lista, y también las que con su medición nueva piden más que en `main` (otro canal, como `peru-server` cuando no respondió el robots.txt del destino de su redirección). Si con el código nuevo de `main` el registro medido no valida, haya chocado el rebase o no, la corrida sigue ese mismo camino. Si GitHub no acepta el push a `main` (la rama está protegida), lo que iba a `main` queda en `bot/registry-pr/main` y un issue trae el enlace para abrir el PR: «[datos] El registro medido espera un pull request» (huella `registry-pr`), que se cierra al fusionarlo. Es una sola rama y lo nuevo reemplaza a lo que esperaba: si una semana el registro no pasa las pruebas y la medición restringe algo, el PR pasa a llevar solo eso, y el issue lo dice. Hasta fusionarlo, la corrida diaria, el recolector del Perú y n8n siguen con el registro anterior, también con las URL que la medición restringe por robots.txt (solo el del Perú vuelve a leerlo antes de pedir): el issue las lista para no dejarlo pasar. La corrida no abre el PR ella misma porque el ajuste que lo permite (*Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*) también le deja aprobarlos. Las mediciones del flujo de validación de n8n (el CSV que baja n8n o el `validacion-actions.json` que deja `n8n.yml`) se suman con `python -m tools.probe_sources --no-probe --import <archivo> --import-vantage n8n-aws` (`n8n-actions-azure` para el de `n8n.yml`) |
 | `capture-fixtures.yml` | A mano o al cambiar la herramienta de captura con «[medir]» en el mensaje del commit | Captura las respuestas reales usadas en el backtesting, en la rama `bot/fixtures/<rama>` y como artefacto |
 | `probe-feeds.yml` | A mano o al cambiar el sondeo o la lista de feeds candidatos con «[medir]» en el mensaje del commit | Sondea feeds candidatos; informe en `bot/news-probe/<rama>` y como artefacto |
 | `scrape-ladder.yml` | A mano o al cambiar la escalera o sus candidatos con «[medir]» en el mensaje del commit | Para fuentes sin API ni feed: prueba `robots.txt`, una petición simple, cabeceras de navegador, Chromium y (si hay clave, y Chromium no tocó rutas que robots.txt prohíbe) Firecrawl, en ese orden, y se detiene en el primer paso que funciona o ante una verificación anti-robots; informe en `bot/scrape-ladder/<rama>` y como artefacto |
 | `device-screens.yml` | A mano o al cambiar la herramienta de capturas con «[medir]» en el mensaje del commit | Capturas de Noticias en los dispositivos de referencia, en `bot/screens/<rama>` y como artefacto |
-| `n8n.yml` | Lunes 13:17 UTC (08:17 en Lima), a mano y al cambiar `n8n/`, el registro o `fetch.py` (con PR abierto, el push no repite lo que corre el PR) | Pruebas de los nodos de n8n, armado de `n8n/dist/` y una corrida real del flujo de validación en un n8n en Docker ([n8n](n8n.md)) |
+| `n8n.yml` | Lunes 13:17 UTC (08:17 en Lima), a mano y en los PR que cambian `n8n/`, el registro, `fetch.py`, `boletin.py` o el correo de confirmación (un push a una rama sin PR no lo lanza) | Pruebas de los nodos de n8n, armado de `n8n/dist/` y una corrida real del flujo de validación en un n8n en Docker ([n8n](n8n.md)) |
 | `memoria-cosecha.yml` | Cada 6 horas (minuto 41), a mano y, como prueba corta sin PR, al cambiar la herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | Cosecha larga del catálogo histórico ([memoria-desastres](memoria-desastres.md#cosecha-en-github-actions)): baja lo que falte de cada fuente hasta un plazo de 300 min, guarda lo bajado en la caché de Actions y sigue en la corrida siguiente; cuando no falta nada, construye el catálogo sin red y abre un PR desde `bot/memoria-desastres/<inicio>`. Con el PR abierto no baja nada. A mano: «reconstruir» (PR con lo bajado hasta ahora) y «renovar» (cosecha nueva desde cero) |
 | `recolector-kit.yml` | Al cambiar el kit, el recolector, `python/enso/` o el registro (en PR y en `main`) | Arma el kit del recolector del Perú, lo instala de verdad en Windows, macOS y Linux y, en `main`, publica el zip en la versión «recolector-kit» ([servidor-peru](servidor-peru.md)) |
 
@@ -31,6 +32,14 @@ cancelar la que está en curso. Una corrida a mano en otra rama (que no desplieg
 `enso-test-<rama>`: en el de producción, al quedar en espera, cancelaría la de `main` que esperaba.
 Una copia que llega tarde espera a que termine la publicación y la siguiente
 corrida la usa.
+
+**La hora programada no es la hora en que empieza.** GitHub atrasa las corridas
+programadas. Entre el 20 y el 28 de diciembre de 2026, la de las 23:37 empezó
+entre las 05:21 y las 08:36 de Lima, y la de las 12:17, entre las 15:52 y las
+16:58. La edición de la noche salió antes porque el recolector del Perú la pide
+al subir su copia (`enso-refresh`, hacia las 21:05). Los turnos de `tablero.yml`
+también llegan espaciados: por eso el tablero puede pasar de 3 horas sin datos
+nuevos sin que nada haya fallado.
 
 Los flujos de desarrollo nunca escriben en la rama de trabajo: sus commits
 dejaban las comprobaciones del PR en «action_required» y llenaban el diff.
@@ -50,8 +59,10 @@ anterior (sin corridas desde el 2026-10-08). Defensas:
 
 - El trabajo `keepalive` del flujo diario reactiva por API `observatory.yml`,
   `watchdog.yml` y `probe-sources.yml` en cada corrida programada; reactivar
-  reinicia el plazo. La validación semanal de `n8n.yml` no está en esa lista:
-  si GitHub la apaga, solo deja de correr esa validación.
+  reinicia el plazo. Los demás flujos programados no están en esa lista: si
+  GitHub apaga uno, el vigilante lo nota al vencer su plazo (de 2 a 8 días,
+  `SCHEDULED` en `.github/scripts/watchdog.cjs`; más de 3 horas sin datos en el
+  caso de `tablero.yml`) y abre un issue. Hay que reactivarlo a mano.
 - El vigilante (cada 6 horas) reactiva los mismos tres, incluido él mismo.
   Basta con que uno de los dos siga corriendo para que el otro vuelva.
 - Fuera de GitHub, el recolector del Perú deja de ver la actualización de
@@ -89,6 +100,21 @@ La cierra sola la siguiente corrida que termina bien y sin motivos.
 | Aviso `den-modelo-viejo` | Reajuste el modelo |
 
 Los demás códigos salen como avisos en la página y en la corrida; su tabla está en [dengue](tablero/dengue.md#cuando-algo-falla).
+
+## Tormentas
+
+Las calcula Google Cloud, con una Mac de respaldo; no GitHub. `tablero.yml` y `watchdog.yml` abren y cierran cuatro incidencias:
+
+| Incidencia | Cuándo se abre |
+|---|---|
+| «No se calculan las tormentas» | Pasan más de 24 horas sin un cálculo. Antes no: de noche es normal que la Mac duerma |
+| «A las tormentas les falta un modelo del tiempo» | El último cálculo se hizo sin GFS o sin IFS |
+| «No se comprueban los pronósticos de tormentas» | La cuenta de aciertos lleva más de 3 días de atraso o todavía no empieza: el primer día de uso es normal |
+| «Las tormentas aciertan menos que lo habitual» | En los días comprobados, decir lo habitual a esa hora acertó más, y todo el intervalo del 90 % lo confirma |
+
+Ninguna se abre antes del primer cálculo. Qué hacer con cada una: [tormentas](tormentas.md#el-reloj). La variable `TORMENTAS`
+con `no` las cierra, pero no detiene el cálculo: eso se hace en la Mac, con `tormentas_equipo.py --quitar`,
+y en Google, desde Cloud Shell, con `nube/tormentas/instala.sh --quitar`.
 
 ## Registro de incidencias
 

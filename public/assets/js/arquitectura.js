@@ -63,6 +63,16 @@
     });
   }
 
+  // El menú de anexos es más alto que una pantalla de portátil: se corre él, no la página, hasta la vista abierta.
+  function showInMenu(b) {
+    const nav = b.closest('.ax-nav');
+    if (!nav) return;
+    const r = b.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom;
+    else if (r.top < n.top) nav.scrollTop -= n.top - r.top;
+  }
+
   function chrome(view, lang) {
     document.documentElement.lang = lang === 'en' ? 'en' : 'es-PE';
     document.title = `${label(view, lang)} · ${UI[lang].page}`;
@@ -71,6 +81,7 @@
     $$('[data-view]').forEach((b) => {
       const on = b.dataset.view === view;
       b.setAttribute('aria-current', on ? 'page' : 'false');
+      if (on) showInMenu(b);
       const t = b.querySelector('.ax-nav-t');
       if (t) t.textContent = b.dataset.view.startsWith('a') ? annex(b.dataset.view)[`title_${lang}`] : UI[lang][b.dataset.view];
     });
