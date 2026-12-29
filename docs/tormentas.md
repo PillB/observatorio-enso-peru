@@ -26,7 +26,7 @@ dice «Todavía no llega ningún cálculo».
    manda la tormenta que se ve, sino si la noche da para otra.
 5. **Probabilidad.** Árboles de decisión sumados, unos por ventana, con el sentido de cada rasgo impuesto: más lluvia cerca
    nunca baja la probabilidad. Hay un juego por cada combinación de modelos que haya llegado, también para ninguno. Con los dos
-   modelos, a los árboles se les promedian tres redes neuronales chicas, que miran la forma de la lluvia alrededor (D13).
+   modelos, a los árboles se les promedian tres redes neuronales chicas, que miran la forma de la lluvia alrededor (D13; en prueba, todavía no en la página).
 6. **Tormentas.** Cada mancha de 5 mm/h o más se sigue hacia atrás por superposición. La posición futura se dibuja solo
    para la primera hora, con el círculo que contuvo a 9 de cada 10 de las que seguían vivas: 6 de cada 10 a la media hora y 4
    de cada 10 a la hora. Las demás se apagaron o se juntaron con otra.
@@ -294,7 +294,7 @@ corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
   20 %, justo debajo de la marca. En toda la costa anuncian lo mismo, y todas son de ese mismo día. De los otros tres días ninguno anunció nada: el examen dice que en
   la costa se escapan muchas, no cuál de los dos es mejor. Las dos primeras filas siguen siendo de una muestra, la misma para los dos.
 - **Corregir los porcentajes con lo de antes de noviembre no ayudó:** desde noviembre la mezcla sola dijo 24 y ocurrió 25; corregida, dijo 24 y ocurrió 20.
-- **Está en uso desde la versión 2026-12-29** (D13).
+- **Todavía no está en uso.** La página sigue con los árboles solos hasta que se cumpla la regla de [los dos modelos en la temporada](#los-dos-modelos-en-la-temporada-la-regla-antes-de-mirar) (D13).
 
 **Contra los pluviómetros del SENAMHI** (546 en todo el Perú, del 13 al 26 de diciembre de 2026, con árboles ajustados solo hasta octubre). De los 284
 casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % (72 a 82):
@@ -308,7 +308,7 @@ casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % 
 | 40 % | 70 % (59 a 76) | 5 % | 23 % |
 | 50 % | 49 % (42 a 53) | 2 % | 34 % |
 
-La mezcla con la red, también ajustada solo con lo anterior a noviembre, es lo que muestra la página. Con 20 % anuncia lo mismo y marca algo menos en seco:
+La mezcla con la red, también ajustada solo con lo anterior a noviembre, es lo que mostraría la página si se adopta. Con 20 % anuncia lo mismo y marca algo menos en seco:
 
 | Marcando desde | De los días con 20 mm o más, tenían marca | De los días secos, tenían marca | De las marcas, midieron 20 mm o más |
 |---|---|---|---|
@@ -335,7 +335,8 @@ Escrita el 29 de diciembre de 2026, antes de contar ningún día. Los árboles s
 archivos de satélite y de los modelos del tiempo que quedan guardados en sus fuentes: no cuesta nada y no toca lo que está en marcha.
 
 - **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros. A la mezcla se
-  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T647).
+  le suma 0,1 en escala logarítmica: su 18,5 % pasa a ser 20 %, y así marca tanto como los árboles (T647). Ese 0,1
+  es solo para la ventana de 3 a 6 horas, la única que se prueba. Las otras tres necesitan su propia comprobación antes de ponerla en la página.
 - **En qué días.** Todos desde el 30 de diciembre de 2026, sin saltar ninguno. En cada hora se usa solo la corrida que ya se habría publicado.
 - **Si faltan archivos.** El día que no aparece tras 15 días de intentos, en tres fechas o más, queda fuera para los dos, y el resultado lo nombra. Si quedan fuera más de
   1 de cada 10, no se adopta.
@@ -376,7 +377,7 @@ de los dos (T646).
 | 9. SENAMHI | Su pronóstico satelital a 1 y 2 horas, 11 días en común | A igual cantidad de marcas, en todo el Perú a la primera hora ve 57 de cada 100 lluvias fuertes, con 76 % de marcas falsas; el nuestro, 85 y 65 %. En la costa, 61 y 60 % contra 86 y 43 %. Sumarlo al nuestro cambia entre −0,1 y +0,4 puntos, dentro del azar. La verdad es el mismo satélite que usamos, y eso nos favorece | Se enlaza. T40 |
 | 10. Huecos en la imagen | Decir «sin dato» solo a 25 km del hueco; también donde falte algo a 100 km; hacer la cuenta con el hueco seco y con el hueco lloviendo. Con un hueco de 330 km puesto sobre la mayor tormenta de 5 días reales | De 26 837 casos con 20 % o más, seguían con un número a la mitad o menos 853, 2 a 32 y 100. Se callaban sin necesidad 4 958, 12 510 a 17 938 y 7 921 | La doble cuenta. En 431 imágenes reales no hubo ningún hueco así cerca del Perú: es un seguro, no algo de todos los días |
 | 11. Huecos más chicos | Sumar a la doble cuenta «sin dato» donde falte más del 5 % a menos de 50 km en alguna de las imágenes usadas. Con huecos de 160 km y franjas de 18 km puestos sobre la mayor tormenta de 8 días | De 97 471 casos con 20 % o más, los que seguían a la mitad o menos bajaron de 292 a 74 con el hueco y de 61 a 10 con la franja. Se callan 18 % y 67 % más celdas que antes | Se suma. En 810 cálculos con imágenes reales no calló ninguna celda. Queda algún número bajo: el peor bajó 52 puntos |
-| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa la regla y se adopta (D13) |
+| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa esa regla. Falta la de la temporada para ponerla en la página (D13) |
 
 ## Qué se guarda y cómo se corrige
 
@@ -671,7 +672,7 @@ Alternativas: dibujar el recorrido a 4 horas, como en los huracanes; o dar solo 
 
 Alternativas: una red convolucional como las de radar (MetNet, DGMR); o mover la lluvia sin cambiarla.
 
-1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Fixed: con esos mismos días una red sola no basta, y mezclada con los árboles sí gana. Desde el 29 de diciembre de 2026 se usan juntas (D13).
+1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Fixed: con esos mismos días una red sola no basta, y mezclada con los árboles sí gana. Se usarán juntas si cumplen la regla de la temporada (D13).
 2. Los árboles podrían aprender un capricho de pocos días. Fixed: sentido impuesto, y prueba por bloques de días y hacia adelante.
 3. Una regresión logística da casi lo mismo con menos piezas. Fixed: se midió hacia adelante. En la costa empata; en todo el país anuncia menos con las mismas marcas falsas.
 4. El clima de 2026-2027 no se parece al de 2025. Fixed: la prueba hacia adelante ajusta antes de noviembre y prueba en la temporada de lluvias.

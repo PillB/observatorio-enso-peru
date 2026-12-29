@@ -9,8 +9,8 @@ ninguna persona. **Respuesta corta: en medir y contar lo que acierta, casi. En l
 
 | Lo que se pide | De dónde sale | Dónde estamos | |
 |---|---|---|---|
-| Pronosticar la lluvia de las próximas horas con una red entrenada con satélite, radar y modelos de todo el mundo, hasta 12 horas | [Global MetNet](https://arxiv.org/abs/2510.13050) | Árboles y tres redes chicas, con satélite y dos modelos del tiempo, hasta 6 horas. No tenemos sus años de datos ni sus máquinas | No |
-| Compararse con la referencia abierta y con una red neuronal, en días que nadie vio | [pySTEPS](https://doi.org/10.5194/gmd-12-4185-2019), [Global MetNet](https://arxiv.org/abs/2510.13050) | Hecho, con la regla escrita antes. pySTEPS pierde; una red mezclada con nuestros árboles gana 2,9 puntos y es la que se usa: [resultado](../tormentas.md#lo-que-salió). Los días del examen ya se habían mirado al comparar | En parte |
+| Pronosticar la lluvia de las próximas horas con una red entrenada con satélite, radar y modelos de todo el mundo, hasta 12 horas | [Global MetNet](https://arxiv.org/abs/2510.13050) | Árboles, con satélite y dos modelos del tiempo, hasta 6 horas. No tenemos sus años de datos ni sus máquinas | No |
+| Compararse con la referencia abierta y con una red neuronal, en días que nadie vio | [pySTEPS](https://doi.org/10.5194/gmd-12-4185-2019), [Global MetNet](https://arxiv.org/abs/2510.13050) | Hecho, con la regla escrita antes. pySTEPS pierde; una red mezclada con nuestros árboles gana 2,9 puntos, y se compara en esta temporada antes de usarla: [resultado](../tormentas.md#lo-que-salió). Los días del examen ya se habían mirado al comparar | En parte |
 | Usar el radar donde lo hay | [Cómo se va a decidir](../tormentas.md#radar-cómo-se-va-a-decidir) | Hay una propuesta en la PR 348. Todavía no está en la página | En parte |
 | Que el modelo de dengue gane a lo que cualquiera haría con un mapa | [Bracher y otros](https://doi.org/10.1371/journal.pcbi.1008618) | Su error es 23 % menor que repetir las últimas semanas. Para «más casos» la ventaja sobre un mapa es chica, y para «puede empezar» sale de dos años. Ver [dengue](dengue.md#cuánto-acierta) | Sí |
 
