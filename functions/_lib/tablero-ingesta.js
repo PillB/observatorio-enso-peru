@@ -13,7 +13,10 @@ import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 export const MAX_DOCUMENTO = 1536 * 1024; // una fila de D1 admite 2 MB
 const TOKEN_MIN = 32;
 const ADELANTO_MS = 2 * 60e3;
-const DIAS_COMPLETOS = 7;
+// Con 7 días completos y un corte diario para siempre, la base gratuita (500 MB) se llenaba en unos cinco meses: cada documento pesa
+// 1,1 MB y no 100 kB (docs/tablero/interno.md, «Cuánto ocupa»). Ninguna pantalla lee un documento que no sea el último.
+const DIAS_COMPLETOS = 2;
+const DIAS_CORTES = 60;
 const CORTE_LIMA = '07:00:00';
 const SALUD_DIAS = 90;
 
@@ -62,20 +65,29 @@ function abrir(bytes, tipo, env) {
   return falla ? { no: fail(400, `El documento no tiene la forma del contrato. ${falla}`) } : { doc };
 }
 
-/** Pasados 7 días queda un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
- * amaneció»), o, si después no llegó ninguno, el último de la madrugada. */
+/** Pasados 2 días queda un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00 («cómo
+ * amaneció»), o, si después no llegó ninguno, el último de la madrugada. El más nuevo no se borra nunca, por viejo que sea. */
 const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en <= ?3 AND n NOT IN (
-  SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima < ?4,
+  SELECT n FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en = (SELECT MAX(generado_en) FROM publicaciones WHERE demo = ?1 AND tipo = ?2)
+  UNION SELECT n FROM (SELECT n, ROW_NUMBER() OVER (PARTITION BY dia_lima ORDER BY hora_lima < ?4,
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
-    FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
+    FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND generado_en > ?5) WHERE puesto = 1)`;
 
 /** De las tormentas y del radar solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
  * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. */
 const SOLO_LA_ULTIMA = new Set([...ES_DE_TORMENTAS, 'publico']);
 const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicaciones WHERE demo = ? AND tipo = ? AND generado_en < ?').bind(demo, tipo, doc.generadoEn);
 
+const haceDias = (dias) => horaZ(Date.now() - dias * 24 * 3600e3);
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
-  .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
+  .bind(demo, tipo, haceDias(DIAS_COMPLETOS), CORTE_LIMA, haceDias(DIAS_CORTES));
+
+/** Lo que ocupa la base después de guardar, en MB. Va en la respuesta al robot, que tiene el token; `salud` es pública y no lo dice.
+ * null: D1 no lo informó, que no es lo mismo que poco. */
+function ocupa(resultados) {
+  const bytes = resultados.at(-1)?.meta?.size_after;
+  return Number.isFinite(bytes) ? Math.round(bytes / 1e5) / 10 : null;
+}
 
 /**
  * La salud del personal se borra a los 90 días de la hora del dato (`corte`), no de cuándo se cargó. Si lo vigente venció,
@@ -120,8 +132,9 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
   const antes = yaGuardado(await ultima(db, env, tipo), doc, hash);
   if (antes) return antes;
   const { dia, hora } = enLima(doc.generadoEn);
+  let hecho;
   try {
-    await db.batch([
+    hecho = await db.batch([
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
       ...(SOLO_LA_ULTIMA.has(tipo) ? [soloLaUltima(db, demo, tipo, doc)]
@@ -131,5 +144,5 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
     if (!/UNIQUE|constraint/i.test(String(e?.message))) throw e;
     return yaGuardado(await ultima(db, env, tipo), doc, hash);
   }
-  return json({ ok: true, generadoEn: doc.generadoEn }, 201);
+  return json({ ok: true, generadoEn: doc.generadoEn, baseMB: ocupa(hecho) }, 201);
 }
