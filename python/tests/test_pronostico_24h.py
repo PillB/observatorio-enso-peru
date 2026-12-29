@@ -1000,24 +1000,67 @@ def test_lo_que_no_se_pudo_confirmar_tampoco_da_por_actual_lo_que_no_empieza():
     assert B.dep_change({**luego, "hazards": []}, 3, [], unread=3)["text"].endswith("Con lo que sí se leyó, naranja desde mar 29 dic, 00:00.")
 
 
-def _corregida(id_: str, decia: str, dice: str, clave: str, doc: dict) -> dict:
-    """La corrección de lo que el Boletín dijo de Cusco hasta esa edición."""
+# --- Con una corrección (enso/correcciones.py) --------------------------------------------------------------------------------
+
+
+def _corregida(fila: dict, decia: str, dice: str, doc: dict) -> dict:
+    """La corrección de lo que el Boletín dijo de Cusco por ese aviso hasta esa edición."""
     dicho = doc["editionAt"]
     lugar = {"decia": decia, "dice": dice, "edicion": doc["edition"], "fecha": dicho, "enviado": dicho, "importante": True}
-    return {"id": id_, "clave": clave, "aviso": "aviso N° 540", "institucion": "SENAMHI", "motivo": "lectura", "enlace": "https://www.senamhi.gob.pe/",
-            "revisado": dicho, "hasta": dicho, "parcial": False, "lugares": {CUSCO: lugar}}
+    return {"id": "2026-12-28-fix-x", "clave": B._event_key(fila), "aviso": "aviso N° 540", "institucion": "SENAMHI", "motivo": "lectura",
+            "enlace": "https://www.senamhi.gob.pe/", "revisado": dicho, "hasta": dicho, "parcial": False, "lugares": {CUSCO: lugar}}
+
+
+def _del_540(rank: int) -> dict:
+    return _numero(540, rank, {str(rank): [CUSCO]}, -12, 72)
+
+
+def _con(horas: float, filas: list[dict], previa: dict | None = None, *fijas: dict) -> dict:
+    return B.build({"groups": [{"id": "alertas", "items": filas}]}, None, None, FIN + timedelta(hours=horas), previa, corrections=fijas)
 
 
 def test_corregir_otro_aviso_no_calla_la_baja_de_un_pronostico_que_termino():
     """El naranja del aviso 540 fue un error, y el rojo lo daba el pronóstico que terminó a las 12:00. La baja se cuenta desde el rojo, con su
-    porqué, también cuando después se corrige el 540: el pronóstico ya no estaba entre los avisos de la edición anterior."""
-    mal, bien = _numero(540, 2, {"2": [CUSCO]}, -12, 72), _numero(540, 1, {"1": [CUSCO]}, -12, 72)
-    armar = lambda t, filas, previa, fijas=(): B.build({"groups": [{"id": "alertas", "items": filas}]}, None, None, t, previa, corrections=fijas)  # noqa: E731
-    antes = armar(ANTES, [_viejo(3, [CUSCO]), mal], None)
-    falta = armar(DESPUES, [_viejo(3, [CUSCO]), mal], antes)
-    fija = _corregida("2026-12-28-aviso-540", "naranja", "amarillo", next(e["key"] for e in falta["events"] if e["phase"] == "vigente"), falta)
-    doc = armar(DESPUES + timedelta(hours=2), [_viejo(3, [CUSCO]), _nuevo(1, [CUSCO]), bien], falta, [fija])
+    porqué, también cuando a la vez se corrige el 540: el pronóstico ya no estaba entre los avisos de la edición anterior."""
+    rojo = _viejo(3, [CUSCO])
+    falta = _con(1.3, [rojo, _del_540(2)], _con(-.25, [rojo, _del_540(2)]))
+    doc = _con(3, [rojo, _nuevo(1, [CUSCO]), _del_540(1)], falta, _corregida(_del_540(2), "naranja", "amarillo", falta))
     assert doc["corrections"] and _cambios(doc) == ["Cusco baja de rojo a amarillo." + ERA_ROJO]
+
+
+@pytest.mark.parametrize("nuevo", [[], [_nuevo(0, [PIURA])]])
+def test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja(nuevo):
+    """Leímos rojo y el pronóstico decía amarillo: «baja de rojo a amarillo. Hasta…, le daba rojo» repetía el error que la corrección quita."""
+    leido = lambda rank: {**_viejo(rank, [CUSCO]), "id": "viejo"}  # noqa: E731
+    sigue = _fila("sigue", "news-senamhi-avisos", 1, [CUSCO], FIN - timedelta(hours=30), 120)
+    antes = _con(-.25, [leido(3), sigue], _con(-20, [sigue]))
+    falta = _con(1.3, [leido(3), sigue], antes)
+    doc = _con(3, [leido(1), sigue, *nuevo], falta, _corregida(leido(3), "rojo", "amarillo", antes))
+    assert falta["state"]["told"] == {CUSCO: 3} and doc["corrections"] and _cambios(doc) == []
+
+
+def test_corregir_el_nivel_que_quedo_no_repite_una_baja_que_ya_se_dijo():
+    """«Baja de rojo a naranja» ya salió cuando llegó el siguiente. El naranja era un error del 540: al corregirlo, Cusco no baja otra vez."""
+    rojo, amarillo = _viejo(3, [CUSCO]), _nuevo(1, [CUSCO])
+    baja = _con(3, [rojo, amarillo, _del_540(2)], _con(-.25, [rojo, _del_540(2)]))
+    assert _cambios(baja) == ["Cusco baja de rojo a naranja." + ERA_ROJO]
+    doc = _con(5, [rojo, amarillo, _del_540(1)], baja, _corregida(_del_540(2), "naranja", "amarillo", baja))
+    assert doc["corrections"] and _cambios(doc) == []
+    assert "Cusco baja de rojo a amarillo." + ERA_ROJO in [c["text"] for c in doc["recent"][1]["changes"]]
+
+
+def test_un_nivel_sin_empezar_se_dice_igual_al_corregir_el_aviso_que_no_se_pudo_leer():
+    """La edición guardada seguía diciendo «estaba en rojo y no se pudo confirmar», y el rojo ya se había corregido."""
+    otro = _numero(539, 3, {"3": [CUSCO]}, -12, 72)
+    manana = _fila("manana", "news-senamhi-avisos", 2, [CUSCO], FIN + timedelta(hours=12))
+    antes = _con(-10, [_del_540(3), otro, manana])
+    baja = _con(-8, [manana], antes)
+    c = next(c for c in baja["changes"] if c.get("dep") == CUSCO)
+    assert c["left"] == "naranja desde mar 29 dic, 00:00"
+    assert B.drop_from(c, 2)["text"] == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
+    dudosa = B.dep_change({**next(s for s in baja["segments"] if s["code"] == CUSCO)}, 3, [], unread=3)
+    sin_duda = {k: v for k, v in dudosa.items() if k != "unread"}
+    assert B.drop_from(sin_duda, 3)["text"] == "Cusco: sin avisos hoy y naranja desde mar 29 dic, 00:00."
 
 
 @pytest.mark.parametrize("fuente, titulo, capa", [

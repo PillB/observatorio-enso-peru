@@ -276,7 +276,8 @@ function unreadSentence(last, segment, { from, to, lost }) {
   const name = segment.name || String(last.text).split(/[ :]/)[0];
   const what = lost >= from ? `${name}: estaba en ${LEVEL_WORD[from]} y no se pudo confirmar si el aviso sigue` :
     `${name} estaba en ${LEVEL_WORD[from]}, y no se pudo confirmar si sigue su aviso ${LEVEL_WORD[lost]}`;
-  const read = to >= 0 ? ` Con lo que sí se leyó, ${LEVEL_WORD[to]}.` : '';
+  const starts = segment.now === false && segment.told === undefined ? String(segment.coming || '').match(/ (desde .+)$/) : null;
+  const read = to >= 0 ? ` Con lo que sí se leyó, ${LEVEL_WORD[to]}${starts ? ` ${starts[1]}` : ''}.` : '';
   const later = segment.rankLater ? ` En los próximos días, ${LEVEL_WORD[segment.rankLater]}.` : '';
   return { ...last, from, rank: to, unread: lost, rule: 'departamento-baja', tier: 'resumen', text: `${what}.${read}${later}${afterLevel(last)}` };
 }

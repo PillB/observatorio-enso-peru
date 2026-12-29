@@ -618,7 +618,7 @@ def _fen_rows(feed: Optional[dict]) -> list[dict]:
 def _past(feed: Optional[dict], now: datetime) -> dict[str, dict]:
     """Capa → el último pronóstico que terminó, haya llegado o no el siguiente."""
     olds = {layer: _layer_forecasts(_fen_rows(feed), layer, now)[1] for layer in DAILY}
-    return {layer: {"until": _ended(old), "ranks": _ranks(old)} for layer, old in olds.items() if old}
+    return {layer: {"until": _ended(old), "ranks": _ranks(old), "key": _event_key(old[0])} for layer, old in olds.items() if old}
 
 
 def _half_read(feed: Optional[dict], now: datetime, prev: Optional[dict], daily: dict[str, dict]) -> dict[str, dict]:
@@ -1187,15 +1187,23 @@ def drop_from(c: dict, level: int) -> dict:
     return with_why({**c, "from": level, "text": _back_later(c) if c.get("ahead") else drop_text(c["dep"], level, c["rank"])}, c)
 
 
+def without_why(c: dict) -> dict:
+    """El cambio sin la explicación, que resultó falsa."""
+    why = c.get("why")
+    return {**{k: v for k, v in c.items() if k != "why"}, "text": c["text"].replace(f" {why}", "")} if why else c
+
+
 def with_why(c: dict, was: dict) -> dict:
     """La frase nueva de un cambio con la explicación (``why``) que ya tenía al final, si no la trae."""
     why = was.get("why")
-    return {**c, **{k: was[k] for k in ("why", "whyRank") if k in was}, "text": f"{c['text'].removesuffix(why).rstrip()} {why}"} if why else c
+    return {**c, "why": why, "text": f"{c['text'].removesuffix(why).rstrip()} {why}"} if why else c
 
 
 def _back_later(c: dict) -> str:
     """«Piura: amarillo; llega a rojo desde…», de una baja que después vuelve a subir. No dice de qué nivel bajó."""
-    return f"{DEP_NAMES[c['dep']]}: {LEVELS[c['rank']][1].lower()}; {c['later']['text']}." if "later" in c else c["text"]
+    if "later" in c:
+        return f"{DEP_NAMES[c['dep']]}: {LEVELS[c['rank']][1].lower()}; {c['later']['text']}."
+    return f"{DEP_NAMES[c['dep']]}: sin avisos hoy y {c['left']}." if "left" in c else c["text"]
 
 
 def _left(s: dict) -> str:
@@ -1305,11 +1313,12 @@ def _ahead(s: dict, up: bool, mine: list[dict]) -> dict:
 
 def _said(s: dict, before: int, unread: int) -> dict:
     """La frase del cambio. ``unread``: el nivel de allí que nadie pudo volver a leer; si es más alto que el de ahora, el cambio lo guarda y
-    no dice «baja»."""
+    no dice «baja». ``left``: el nivel que le queda, si aún no empieza."""
+    later = {"left": _left(s)} if _announced(s) else {}
     if unread > s["rank"] <= before:
         left = _left(s) if s["rank"] >= 0 else ""
-        return {"text": _unread_change(s["name"], before, left, unread, s.get("rankLater")), "unread": unread, **({"left": left} if _announced(s) else {})}
-    return {"text": _dep_change(s, before, s["rank"])}
+        return {"text": _unread_change(s["name"], before, left, unread, s.get("rankLater")), "unread": unread, **later}
+    return {"text": _dep_change(s, before, s["rank"]), **(later if s["rank"] < before else {})}
 
 
 def dep_change(s: dict, before: int, evs: list[dict], unread: int = -1) -> dict:
@@ -1340,8 +1349,23 @@ def _steps(prev: dict, cur: dict, doc: dict) -> tuple[list[tuple[dict, Step]], d
 
 
 def _ended_forecasts(prev: dict, cur: dict) -> list[dict]:
-    """Los últimos pronósticos que se conocen: los que guardó la edición anterior y los terminados que trae el feed."""
-    return [f for by in (prev.get("daily"), cur.get("past")) for f in (by or {}).values()]
+    """Los últimos pronósticos que se conocen: los que guardó la edición anterior y los terminados que trae el feed, que son los que traen su
+    clave (``key``)."""
+    past = cur.get("past") or {}
+    same = lambda layer, f: past.get(layer, {}).get("until") == f["until"]  # noqa: E731
+    kept = [{**f, "key": past[layer]["key"] if same(layer, f) else layer} for layer, f in (prev.get("daily") or {}).items()]
+    return [*kept, *past.values()]
+
+
+def _gave(code: str, told: int, old: list[dict], now: datetime) -> dict:
+    """``gave``: {clave: nivel} que daban ahí los pronósticos que ya terminaron, para una baja: no están entre los avisos de la edición anterior, y si
+    se corrige otro aviso hay que saber desde qué nivel bajó. Uno más alto que lo último que se dijo no cuenta: esa baja ya se dijo."""
+    out: dict[str, int] = {}
+    for f in old:
+        rank = f["ranks"].get(code, -1)
+        if _dt(f["until"]) <= now and 0 < rank <= told:
+            out[f["key"]] = max(rank, out.get(f["key"], -1))
+    return {"gave": out} if out else {}
 
 
 def _dep_changes(prev: dict, cur: dict, doc: dict, avisos: list[dict]) -> list[dict]:
@@ -1357,24 +1381,25 @@ def _dep_changes(prev: dict, cur: dict, doc: dict, avisos: list[dict]) -> list[d
 def _dep_line(s: dict, x: Step, unread: int, over: dict[str, dict], old: list[dict], doc: dict) -> Optional[dict]:
     """El cambio de nivel de un departamento desde lo último que se dijo, si lo hay. ``why`` va también aparte: el correo que junta varias
     ediciones escribe la frase de nuevo, y la pone al final."""
+    now = _dt(doc["cutoff"])
     if x.now < min(x.was, unread):
-        return dep_change(s, x.told, doc["events"], unread)
+        return {**dep_change(s, x.told, doc["events"], unread), **_gave(s["code"], x.told, old, now)}
     if not x.change:
         return None
-    why, rank = _by_forecast(s["code"], x, over, old, _dt(doc["cutoff"]))
-    return with_why(dep_change(s, x.told, doc["events"]), {"why": why, "whyRank": rank})
+    c = with_why(dep_change(s, x.told, doc["events"]), {"why": _by_forecast(s["code"], x, over, old, now)})
+    return {**c, **_gave(s["code"], x.told, old, now)} if x.now < x.told else c
 
 
-def _by_forecast(code: str, x: Step, over: dict[str, dict], old: list[dict], now: datetime) -> tuple[str, int]:
-    """(la frase, el nivel): qué daba el pronóstico de 24 horas que terminó, si un departamento baja: el que falta o, si ya llegó el siguiente, el que daba
+def _by_forecast(code: str, x: Step, over: dict[str, dict], old: list[dict], now: datetime) -> str:
+    """Qué daba el pronóstico de 24 horas que terminó, si un departamento baja: el que falta o, si ya llegó el siguiente, el que daba
     el nivel que se había dicho. Con su fecha y en pasado, sigue siendo cierto en un correo que lo copia días después."""
     if x.now > x.told:
-        return "", -1
+        return ""
     if x.due:
         rank, until, layers = _highest({layer: (r, over[layer]["until"]) for layer, r in x.due.items()})
-        return f"Hasta {when(until)}, el pronóstico de {_which(layers)} le daba {LEVELS[rank][1].lower()}, y el siguiente aún no había llegado.", rank
+        return f"Hasta {when(until)}, el pronóstico de {_which(layers)} le daba {LEVELS[rank][1].lower()}, y el siguiente aún no había llegado."
     rank, until = max(((f["ranks"].get(code, -1), f["until"]) for f in old if _dt(f["until"]) <= now), default=(-1, ""))
-    return (f"Hasta {when(until)}, el pronóstico de 24 horas del SENAMHI le daba {LEVELS[rank][1].lower()}.", rank) if rank >= x.told else ("", -1)
+    return f"Hasta {when(until)}, el pronóstico de 24 horas del SENAMHI le daba {LEVELS[rank][1].lower()}." if rank >= x.told else ""
 
 
 def _highest(gave: dict[str, tuple[int, str]]) -> tuple[int, str, list[str]]:

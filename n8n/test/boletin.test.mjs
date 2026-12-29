@@ -1301,6 +1301,12 @@ test('lo que pasó mientras faltaba un pronóstico se copia tal cual, al final y
   assert.deepEqual(texts, ['Otra cosa.', first.text, then.text]);
 });
 
+test('lo que no se pudo confirmar dice desde cuándo empieza lo que queda', () => {
+  const next = { code: '20', name: 'Piura', rank: 2, now: false, coming: 'llega a naranja desde mié 30 dic, 00:00' };
+  const lost = doc(10, [ed(5, [D('baja', 3, 2, { unread: 3 })]), ed(4, [D('sube', 1, 3)])], { segments: [next], unconfirmed: [{ key: 'rio', rank: 3, deps: ['20'] }] });
+  assert.deepEqual(L.pendingChanges(lost, 4).changes.map((c) => c.text), ['Piura: estaba en rojo y no se pudo confirmar si el aviso sigue. Con lo que sí se leyó, naranja desde mié 30 dic, 00:00.']);
+});
+
 test('un departamento sin nada hoy y con un nivel que empieza otro día no «baja a naranja»', () => {
   const later = { rank: 2, now: false, coming: 'llega a naranja desde mié 30 dic, 00:00' };
   const fell = D('baja', 3, 2, { ahead: true, text: 'Piura: sin avisos hoy y naranja desde mié 30 dic, 00:00.' });

@@ -12,6 +12,25 @@
 | R7 | T291, abajo | La misma |
 | R8 | Las bajas de las ediciones anteriores no guardan `toldRanks` y se quedan como estaban | `test_a_drop_from_before_we_kept_what_was_told_stays_as_it_was` |
 
+## Al unirla con el cambio de los pronósticos de 24 horas (#368)
+
+Los dos cambios tocan las mismas frases. Un revisor aparte rechazó la primera unión, y se corrigió:
+
+- Un pronóstico que terminó ya no está entre los avisos de la edición anterior. Al corregir otro aviso a la vez, una baja cierta se callaba. La baja
+  guarda ahora qué daba cada pronóstico terminado (`gave`; `test_corregir_otro_aviso_no_calla_la_baja_de_un_pronostico_que_termino`).
+- Si el error era del propio pronóstico, el correo repetía «baja de rojo… le daba rojo» junto a la corrección
+  (`test_si_el_error_era_del_pronostico_que_termino_no_hubo_baja`).
+- Una baja ya dicha se volvía a decir desde el nivel equivocado que había quedado
+  (`test_corregir_el_nivel_que_quedo_no_repite_una_baja_que_ya_se_dijo`).
+- Lo que aún no empieza se dice con su fecha, en la edición y en el correo
+  (`test_un_nivel_sin_empezar_se_dice_igual_al_corregir_el_aviso_que_no_se_pudo_leer`).
+
+Gap: si se corrige un aviso mientras falta el pronóstico siguiente, sale «baja de naranja a amarillo… y el siguiente aún no había llegado». Si el
+siguiente vuelve a dar naranja, se dice que sube.
+
+En otras 3.000 secuencias (`ENSO_SIMULA=86000:89000`) hubo 4 con una falla antes de unirlos y 3 después: cerca de una de cada mil, todas con dos
+correcciones o con un río que nadie pudo leer. Esa simulación no trae pronósticos de 24 horas.
+
 ## Decision red team
 
 1. El nivel más alto se dijo y también era un error, y quien corrige nombró solo el otro. Gap: `--listar` muestra todo lo que se dijo de ese aviso,

@@ -396,7 +396,7 @@ class Fixes:
         """El cambio, sin lo que estaba mal: el nivel del que bajó un departamento y el que dijo."""
         real = self._real_drop(c, at, before)
         if not real:
-            return _stub(c, self._note(c, next(r for r in self.rows if c["dep"] in self._in_sight(r, at, before))))
+            return _stub(c, self._note(c, (self._seen_errors(c, at, before) or self._errors(c, at))[0][0]))
         wrong = next((r for r in self.rows if self._overstates(real, r, at)), None)
         return self._corrected(real, wrong) if wrong else real
 
@@ -407,14 +407,26 @@ class Fixes:
     def _real_drop(self, c: dict, at: datetime, before: datetime) -> Optional[dict]:
         """Una baja, desde el nivel que el departamento tenía de verdad: «baja de rojo a amarillo» es falso si el rojo fue un error. None
         si, sin el error, no bajó. Un aviso que ese día nadie pudo volver a leer cuenta con su nivel: el error lo tapaba. También
-        el pronóstico de 24 horas que daba ese nivel y ya terminó (``whyRank``): no está entre los avisos de antes."""
-        caps = {r["clave"]: (RANKS[p.said], RANKS.get(p.says, -1)) for r in self.rows if not self._lost_later(c, r)
-                for d, p in self._in_sight(r, at, before).items() if d == c.get("dep")}
-        if c["rule"] != DROP or not caps:
+        el pronóstico de 24 horas que daba ese nivel y ya terminó (``gave``): no está entre los avisos de antes."""
+        if c["rule"] != DROP:
             return c
-        c = _unread_right(c, caps)
-        level = min(c["from"], max(_level_before(c, caps), _still_unread(c), c.get("whyRank", -1)))
+        caps, gave = self._caps(c, self._seen_errors(c, at, before)), self._caps(c, self._errors(c, at))
+        if not caps and not set(gave).intersection(c.get("gave") or {}):
+            return c
+        c = _unread_right(_forecast_right(c, gave), caps)
+        level = min(c["from"], max(_level_before(c, caps), _still_unread(c), *(c.get("gave") or {}).values(), -1))
         return B.drop_from(c, level) if level > c["rank"] else None
+
+    def _errors(self, c: dict, at: datetime) -> list[tuple[dict, Place]]:
+        """Los errores que se dijeron de ese departamento antes de la edición ``at``."""
+        return [(r, p) for r in self.rows for p in _of_kind(self.table[r["id"]], "error") if p.dep == c.get("dep") and p.first < at]
+
+    def _seen_errors(self, c: dict, at: datetime, before: datetime) -> list[tuple[dict, Place]]:
+        return [(r, p) for r, p in self._errors(c, at) if p.dep in self._in_sight(r, at, before)]
+
+    def _caps(self, c: dict, errors: list[tuple[dict, Place]]) -> dict[str, tuple[int, int]]:
+        """{clave: (nivel que dijimos, el que decía el aviso)}."""
+        return {r["clave"]: (RANKS[p.said], RANKS.get(p.says, -1)) for r, p in errors if not self._lost_later(c, r)}
 
     def _lost_later(self, c: dict, row: dict) -> bool:
         """¿Dice esa baja que no se pudo leer el aviso de la corrección, y su última lectura es de después de comprobarla?"""
@@ -455,7 +467,7 @@ class Fixes:
         equivocado tampoco se enteraba del naranja, que es cierto."""
         moved = (lambda s: s["rank"] < c["from"]) if c["rule"] == DROP else (lambda s: s["rank"] > c["from"])
         s = next((s for s in self.segs if c["rule"] in LEVEL and s["code"] == c.get("dep") and moved(s)), None)
-        kept = {k: c[k] for k in ("was", "toldRanks", "unreadKeys") if k in c}
+        kept = {k: c[k] for k in ("was", "toldRanks", "unreadKeys", "gave") if k in c}
         return B.with_why({**B.dep_change(s, c["from"], list(self.evs.values()), B.unread_in(c)), **kept}, c) if s else None
 
 
@@ -536,6 +548,16 @@ def _true_ranks(ranks: list[int], said: int, says: int, told: int) -> list[int]:
     """[hoy, lo más alto] de un aviso corregido, sin el error. Si ese día regía en un nivel más alto que el error, y alguna frase lo dijo (``told``),
     ese era cierto: quien corrigió eligió el otro (``--decia``). Uno que ninguna frase dijo pudo ser del mismo error."""
     return ranks if min(ranks[0], told) > said else [min(rank, says) for rank in ranks]
+
+
+def _forecast_right(c: dict, caps: dict[str, tuple[int, int]]) -> dict:
+    """La baja, con lo que daban de verdad los pronósticos que ya habían terminado. Si el error era de uno de ellos, «le daba rojo» (``why``)
+    también lo era. ``caps``: todos los errores de ese departamento, porque un pronóstico que terminó ya no está en la edición anterior."""
+    gave = c.get("gave") or {}
+    if not set(gave).intersection(caps):
+        return c
+    right = {key: min(rank, caps[key][1]) if key in caps and rank <= caps[key][0] else rank for key, rank in gave.items()}
+    return {**B.without_why(c), "gave": right} if right != gave else c
 
 
 def _hidden(c: dict, caps: dict[str, tuple[int, int]]) -> int:
