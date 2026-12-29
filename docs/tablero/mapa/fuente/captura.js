@@ -11,8 +11,8 @@
   function ponLista(el, l, puestos) {
     for (const cada of visibles(el, l.lista.sel)) {
       const id = `${l.id}/${cada.getAttribute(l.lista.attr)}`;
-      cada.dataset.lugar = id;
-      puestos.push({ id, de: l.id, nombre: texto(cada.querySelector('strong')), clave: cada.getAttribute(l.lista.attr) });
+      (cada.closest('.tb-tema') || cada).dataset.lugar = id; // de una tarjeta se toca toda, no solo su título
+      puestos.push({ id, de: l.id, nombre: texto(cada.querySelector('strong') || cada), clave: cada.getAttribute(l.lista.attr) });
     }
   }
 

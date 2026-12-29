@@ -43,6 +43,9 @@ LABEL = "incidente-datos"
 RECURRING = re.compile(r"<!-- enso-fp:(run-failed|site-stale|collector-silent-[a-z0-9-]+) -->")
 #: Un ``format-drift`` que volvió con el issue abierto (``tools.sync_issues``): la marca solo queda esa corrida.
 AGAIN = re.compile(r"<!-- enso-again:[^ ]* -->")
+#: El de las pruebas que fallan sobre el sitio ya publicado (``tools.aviso_pruebas``) es para quien corrige el código: lo
+#: escribe otro trabajo, que puede coincidir en el tiempo con este correo.
+NOT_MAILED = "<!-- enso-fp:pruebas-tras-publicar -->"
 _EMAIL = re.compile(r"^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$")
 
 
@@ -56,20 +59,29 @@ def recipients(raw: Optional[str]) -> list[str]:
     return out
 
 
+def _since(issue: dict, campo: str, since: str) -> bool:
+    return (issue.get(campo) or "") >= since
+
+
+def _repeats(body: str) -> bool:
+    return bool(RECURRING.search(body) or AGAIN.search(body))
+
+
+def _change(i: dict, since: str) -> Optional[str]:
+    """Qué le pasó a un issue desde ``since``: «new», «resolved», «again» o ``None`` (nada que mandar)."""
+    body = i.get("body") or ""
+    if "pull_request" in i or NOT_MAILED in body:
+        return None
+    if _since(i, "created_at", since):
+        return "new"
+    if i.get("state") == "closed":
+        return "resolved" if _since(i, "closed_at", since) else None
+    return "again" if _repeats(body) and _since(i, "updated_at", since) else None
+
+
 def changes(issues: list[dict], since: str) -> dict:
     """Clasifica los issues de incidencias que cambiaron desde ``since`` (ISO 8601, UTC)."""
-    new, resolved, again = [], [], []
-    for i in issues:
-        if "pull_request" in i:
-            continue
-        if (i.get("created_at") or "") >= since:
-            new.append(i)
-        elif i.get("state") == "closed" and (i.get("closed_at") or "") >= since:
-            resolved.append(i)
-        elif (i.get("state") == "open" and (RECURRING.search(i.get("body") or "") or AGAIN.search(i.get("body") or ""))
-              and (i.get("updated_at") or "") >= since):
-            again.append(i)
-    return {"new": new, "resolved": resolved, "again": again}
+    return {que: [i for i in issues if _change(i, since) == que] for que in ("new", "resolved", "again")}
 
 
 def _detail(body: str) -> str:

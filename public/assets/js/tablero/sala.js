@@ -2,8 +2,6 @@
 // las de más nivel. Cambia de pantalla cada 30 s, se puede pausar, guarda los controles mientras nadie mueve el mouse, y
 // avisa 15 minutos antes de que venza la sesión para que alguien ingrese de nuevo antes de la reunión. Como nadie lo toca,
 // vuelve solo: tras un corte de luz, si quedó en pausa o si alguien dejó una ventana abierta.
-import { PALABRA } from './cifras.js';
-import { rangoDe, sinColor } from './modelo1.js';
 import { reloj as horaDe } from './tiempo.js';
 
 export const CADA_PANTALLA = 30e3;
@@ -17,48 +15,11 @@ export const RECUERDO = 'tablero-sala';
 
 // --- Qué entra -----------------------------------------------------------------------------------------------------
 
-/** Cuántas líneas de cada lista entran a 1920 × 1080 con ninguna letra menor de 24 px. */
-export const ENTRAN = { filas: 5, tarjetas: 2, lluvia: 3, zonas: 2, medidas: 2 };
+/** Cuántas líneas de cada lista entran a 1920 × 1080 con ninguna letra menor de 24 px. Los cinco temas entran siempre. */
+export const ENTRAN = { lugares: 5, lluvia: 3, zonas: 2, medidas: 2 };
 
-/** Primero el nivel confirmado; después, lo que calló estando alto; después lo que tiene algo que decir, y al final los
- * huecos. A igual peso, el orden de siempre. */
-const peso = (f) => rangoDe(f) * 10 + (f.antes?.rango || 0) + (f.chip === 'sin_dato' ? 0 : 0.5);
-
-const enNivel = (r) => PALABRA[r].toLowerCase();
-/** Qué se dice de una fila que no entró; '' si no hay nada que advertir. Lo que no se sabe también se dice. */
-function advierte(f) {
-  if (rangoDe(f)) return `en ${enNivel(rangoDe(f))}`;
-  if (f.chip === 'sin_dato') return 'sin dato';
-  if (f.chip !== 'atrasado') return '';
-  return f.antes?.rango ? `sin actualizar desde ${enNivel(f.antes.rango)}` : 'sin actualizar';
-}
-
-/** «ENFEN: Alerta de El Niño Costero». No tiene color, así que ninguna cuenta de niveles lo diría. */
-const estados = (f) => sinColor(f.lista).map((i) => `${f.titulo}: ${i.nivel.texto}${i.estado === 'vigente' ? '' : ', sin actualizar'}`);
-/** ¿De la fila no hay nada más que decir que su estado? Si otra fuente le da un nivel o le falta, también se cuenta. */
-const soloEstado = (f) => sinColor(f.lista).length > 0 && !rangoDe(f) && !f.antes?.rango && f.chip !== 'sin_dato';
-
-function cuentan(filas) {
-  if (!filas.length) return [];
-  const cuenta = new Map();
-  for (const dice of filas.map(advierte).filter(Boolean)) cuenta.set(dice, (cuenta.get(dice) || 0) + 1);
-  const quienes = filas.length === 1 ? 'Otro tema' : `Otros ${filas.length} temas`;
-  return [`${quienes}: ${[...cuenta].map(([dice, n]) => `${n} ${dice}`).join(', ') || 'ninguno en aviso'}`];
-}
-
-/** Lo que no entró, sin esconder un estado, un nivel ni un hueco: «ENFEN: Alerta de El Niño Costero. Otros 4 temas: 1 en rojo, 2
- * sin dato». `filas` viene ordenada. */
-export const otros = (filas) => [...filas.flatMap(estados), ...cuentan(filas.filter((f) => !soloEstado(f)))].join('. ');
-
-/** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. */
-export function paraSala(v) {
-  const filas = [...v.filas].sort((a, b) => peso(b) - peso(a));
-  return {
-    ...v, filas: filas.slice(0, ENTRAN.filas), otros: otros(filas.slice(ENTRAN.filas)), contraste: { ...v.contraste, caben: ENTRAN.tarjetas },
-    // Las listas van enteras: quien las dibuja corta, y así dice de cuántas.
-    caben: { tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas },
-  };
-}
+/** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. Las listas van enteras: quien las dibuja corta, y así dice de cuántas. */
+export const paraSala = (v) => ({ ...v, caben: { lugares: ENTRAN.lugares, tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas } });
 
 // --- El modo -------------------------------------------------------------------------------------------------------
 

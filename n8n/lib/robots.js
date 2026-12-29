@@ -3,7 +3,7 @@
 // pudo leer al medir («robots: unknown» en el registro): las pide si sus
 // reglas lo permiten, y si no se sabe, no las pide.
 
-/* global utf8Decode, classify */
+/* global utf8Decode, latin1, classify */
 
 const ROBOTS_AGENT = 'observatorio-enso-peru';
 /** Entidades públicas del Perú, como reach.PUBLIC_PERU_SUFFIXES: decisión del
@@ -77,6 +77,17 @@ function robotsAllowed(rules, url) {
   return allow;
 }
 
+/** Si un 401, 403 o 407 en lugar del robots.txt es una verificación. El 403 de fábrica de Apache no lo es
+ * (reach._APACHE_403): Akamai usa la misma frase, pero con una referencia. */
+function challenge403(r, status) {
+  let body = r.body;
+  if (status === 403 && body) {
+    const text = latin1(body, 65536).replace(/you don't have permission to access/gi, '');
+    body = Uint8Array.from(text, (c) => c.charCodeAt(0));
+  }
+  return classify({ url: '', expect: 'any', status: 403, headers: r.headers || {}, body }).reach === 'challenge';
+}
+
 /**
  * Qué dice el robots.txt descargado de cada URL de ``urls``.
  * @param {object} r  {status, headers (en minúsculas), body: Uint8Array|null, error, cls}
@@ -93,10 +104,9 @@ function robotsVerdicts(r, urls) {
   if (mitigated.includes('challenge')) return all('unreachable', true);
   if (r.error || status == null) return all('unreachable');
   // Una página de verificación con cualquier código (también 429 o 503): se anota como tal.
-  if (cls.reach === 'challenge') return all('unreachable', true);
+  if (status !== 403 && cls.reach === 'challenge') return all('unreachable', true);
   // 401, 403 o 407: una página de verificación no dice nada; otra, como un 4xx cualquiera.
-  if ((status === 401 || status === 403 || status === 407)
-    && classify({ url: '', expect: 'any', status: 403, headers: r.headers || {}, body: r.body }).reach === 'challenge') return all('unreachable', true);
+  if ([401, 403, 407].includes(status) && challenge403(r, status)) return all('unreachable', true);
   if (status === 429 || status >= 500) return all('unreachable');
   // Otro 3xx o 4xx: no hay reglas, se permite todo (§2.3.1.3).
   if (status >= 300) return all('absent');

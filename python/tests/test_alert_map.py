@@ -7,6 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from enso.geo import department_names, gazetteer
 from test_geo_console import JS, _need_node
 
@@ -29,9 +31,16 @@ def test_map_asset_has_every_department_and_place_point():
     assert (ROOT / "public" / "assets" / "peru-map.json").stat().st_size < 150_000
 
 
-def test_ab_analytics_api_and_map_phase_with_node():
-    node = _need_node()
-    r = subprocess.run([node, "--test", str(JS / "ab.test.mjs"), str(JS / "ab-session.test.mjs"), str(JS / "alertmap.test.mjs"), str(JS / "map.test.mjs"), str(JS / "assistant.test.mjs"), str(JS / "format.test.mjs")],
-                       capture_output=True, text=True, timeout=300)
+@pytest.mark.nucleo
+def test_ab_api_with_node():
+    _con_node("ab.test.mjs")
+
+
+def test_ab_session_and_map_phase_with_node():
+    _con_node("ab-session.test.mjs", "alertmap.test.mjs", "map.test.mjs", "assistant.test.mjs", "format.test.mjs", "compat.test.mjs")
+
+
+def _con_node(*archivos):
+    r = subprocess.run([_need_node(), "--test", *(str(JS / a) for a in archivos)], capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
     assert re.search(r"# fail 0", r.stdout) and not re.search(r"# skipped [1-9]", r.stdout), r.stdout[-2000:]

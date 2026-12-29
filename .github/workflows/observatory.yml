@@ -3,12 +3,14 @@
 # Un solo flujo publica el sitio: cada noche a las 23:37 hora de Lima
 # (04:37 UTC; Perú no tiene horario de verano) y a mediodía, a las 12:17
 # (17:17 UTC), para que los avisos no lleguen a tener un día; al fusionar en main, a
-# pedido del vigilante o manualmente. Si el pipeline o las pruebas fallan,
-# el sitio anterior sigue publicado. Después de desplegar, comprueba que
-# el sitio en vivo sirve la nueva publicación y sincroniza las incidencias
-# con issues de GitHub. Solo desde main: una corrida de prueba en otra rama
-# (workflow_dispatch) construye y prueba, pero no despliega ni toca los
-# issues; muestra lo que haría con ellos.
+# pedido del vigilante o manualmente. Si el pipeline o la revisión corta
+# (marca «nucleo»: python/tests/test_nucleo.py) fallan, el sitio anterior
+# sigue publicado. Después de desplegar, comprueba que el sitio en vivo
+# sirve la nueva publicación. La suite entera y las incidencias van en
+# despues-de-publicar.yml, que empieza cuando esta corrida termina: una
+# prueba de otra pantalla no frena los avisos nuevos. Solo desde main: una
+# corrida de prueba en otra rama (workflow_dispatch) construye y revisa,
+# pero no despliega ni toca los issues; muestra lo que haría con ellos.
 #
 # Destino del sitio (variables del repositorio, ver docs/despliegue-cloudflare.md):
 #   DEPLOY_TARGET       github-pages (por omisión) o cloudflare
@@ -50,9 +52,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # Presupuesto: pipeline 26 min + navegador 40 min + unitarias, instalación y artefactos.
-    # La corrida 47033467026 consumió casi los 36 min previos aun sin agotar el pipeline.
-    timeout-minutes: 85
+    # Presupuesto: pipeline 26 min + revisión corta 10 min + instalación y artefactos.
+    timeout-minutes: 50
     outputs:
       publication_id: ${{ steps.pipeline.outputs.publication_id }}
       worst: ${{ steps.pipeline.outputs.worst }}
@@ -91,6 +92,7 @@ jobs:
             echo "ENSO_CONTACT_URL=${url%/}/" >> "$GITHUB_ENV"
             # Correcciones de la consola de lugares (Pages Function); si no responde, se usan las anteriores.
             echo "GEO_OVERRIDES_URL=${GEO_OVERRIDES_URL_VAR:-${url%/}/api/geo/overrides}" >> "$GITHUB_ENV"
+            echo "BOLETIN_ESTADO_URL=${url%/}/api/boletin/estado" >> "$GITHUB_ENV"
           elif [ "$DEPLOY_TARGET" != github-pages ]; then
             echo "::error::DEPLOY_TARGET debe ser github-pages o cloudflare (es «$DEPLOY_TARGET»)"; exit 1
           fi
@@ -98,79 +100,75 @@ jobs:
           echo "SITE_URL=$url" >> "$GITHUB_ENV"
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
-      # Sin las pruebas de los documentos de trabajo («proceso»): una ruta vieja en AGENT.md no debe frenar un aviso. Esas
-      # corren en ci.yml, en cada PR.
-      - name: Unit and backtest suite
+      # Quién entra y qué puede hacer en las consolas, el Tablero y la suscripción, y que no salgan datos internos: segundos.
+      # Las demás pruebas pasaron en el PR y corren otra vez después de publicar (despues-de-publicar.yml).
+      - name: Access control checks
         working-directory: python
-        run: python -m pytest -q -n auto --dist worksteal -m "not browser and not proceso"
+        run: python -m pytest -q -n auto --dist worksteal -m "nucleo and not browser"
 
       # Copias que el recolector del Perú (python/tools/peru_collector.py)
       # sube a la rama data-peru. Si la rama no existe, la carpeta tampoco y
       # el pipeline lo registra como incidencia (relay-missing): sin ella, lo
       # geobloqueado solo llega por réplicas y archivo.
       - name: Fetch the Peru relay copies
+        timeout-minutes: 3
         id: relay
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: lo anota como incidencia; aquí queda el motivo.
           echo "dir=$RUNNER_TEMP/relay" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-peru >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-peru && git worktree add --detach "$RUNNER_TEMP/relay" FETCH_HEAD \
-              || echo "::warning::La rama data-peru existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "::warning::La rama data-peru no existe: sin copias desde el Perú."
-          else
-            echo "::warning::No se pudo consultar la rama data-peru (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-peru "$RUNNER_TEMP/relay" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "::warning::La rama data-peru no existe: sin copias desde el Perú." ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-peru en esta corrida." ;;
+          esac
 
       # Copias que el flujo de n8n (n8n/, docs/n8n.md) sube a la rama data-n8n:
       # un segundo canal fuera de Actions para las fuentes no geobloqueadas.
       - name: Fetch the n8n relay copies
+        timeout-minutes: 3
         id: n8n
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: lo anota como incidencia; aquí queda el motivo.
           echo "dir=$RUNNER_TEMP/n8n" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-n8n >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-n8n && git worktree add --detach "$RUNNER_TEMP/n8n" FETCH_HEAD \
-              || echo "::warning::La rama data-n8n existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "::warning::La rama data-n8n no existe: sin copias de n8n."
-          else
-            echo "::warning::No se pudo consultar la rama data-n8n (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-n8n "$RUNNER_TEMP/n8n" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "::warning::La rama data-n8n no existe: sin copias de n8n." ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-n8n en esta corrida." ;;
+          esac
 
       # Documentos subidos a mano en la consola de documentos (rama data-manual,
       # python/enso/manual.py). Que la rama no exista es lo normal: se crea con
       # la primera subida.
       - name: Fetch the manually uploaded documents
+        timeout-minutes: 3
         id: manual
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: si la rama existe y no se pudo bajar, lo anota como
           # incidencia (manual-unreadable); «absent» es que todavía nadie subió nada.
           echo "dir=$RUNNER_TEMP/manual" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-manual >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-manual && git worktree add --detach "$RUNNER_TEMP/manual" FETCH_HEAD \
-              || echo "::warning::La rama data-manual existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "absent=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::No se pudo consultar la rama data-manual (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-manual "$RUNNER_TEMP/manual" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "absent=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-manual en esta corrida." ;;
+          esac
 
       # Las listas de dengue por distrito que arma tablero-dengue.yml (docs/tablero/dengue.md). Se copian los dos documentos
       # o ninguno. Sin ellos el tablero dice que no hay dato, y watchdog.yml abre la incidencia si la rama sí los tiene.
       - name: Fetch the dengue lists
+        timeout-minutes: 3
         continue-on-error: true
         run: |
           trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
-          rc=0; git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
+          plazo=${TRAE_RAMA_PLAZO:-50}
+          rc=0; timeout "$plazo" git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
           if [ "$rc" = 2 ]; then echo "::notice::La rama data-dengue no existe todavía."; exit 0; fi
-          for i in 1 2 3; do git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * 5)); done
+          for i in 1 2 3; do timeout "$plazo" git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * ${TRAE_RAMA_PAUSA:-5})); done
           for d in lista resumen; do
             git show "FETCH_HEAD:publico/$d.json" > "$RUNNER_TEMP/dengue-$d.json"
             python -m json.tool "$RUNNER_TEMP/dengue-$d.json" > /dev/null
@@ -186,6 +184,7 @@ jobs:
       # descarga falle: vacía, el pipeline sabe que la copia no se pudo bajar;
       # «absent» (HTTP 404) es que todavía no hay ninguna.
       - name: News history backup
+        timeout-minutes: 3
         id: history
         continue-on-error: true
         env:
@@ -195,7 +194,8 @@ jobs:
           echo "dir=$RUNNER_TEMP/history" >> "$GITHUB_OUTPUT"
           f="$RUNNER_TEMP/history/items.jsonl.gz"
           # «raw», no «raw+json»: con este gh lo trata como JSON y daña cualquier archivo binario.
-          if gh api -H "Accept: application/vnd.github.raw" \
+          # Con plazo aquí y no solo en el paso: una descarga cortada entra en el «else» y no deja medio archivo.
+          if timeout "${TRAE_RAMA_PLAZO:-150}" gh api -H "Accept: application/vnd.github.raw" \
               "repos/$GITHUB_REPOSITORY/contents/sources/news/items.jsonl.gz?ref=data-archive" \
               > "$f" 2> "$RUNNER_TEMP/history.err"; then
             if gzip -t "$f"; then
@@ -241,6 +241,9 @@ jobs:
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
           # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
+          # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
+          # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
           RELAY_DIR: ${{ steps.relay.outputs.dir }}
           N8N_DIR: ${{ steps.n8n.outputs.dir }}
           MANUAL_DIR: ${{ steps.manual.outputs.dir }}
@@ -274,14 +277,13 @@ jobs:
         working-directory: python
         run: python -m tools.prepare_site --site-dir ../public --site-url "$SITE_URL" ${{ env.DEPLOY_TARGET == 'cloudflare' && '--hide-repo --cloudflare' || '' }}
 
-      # Solo Chromium: WebKit y Firefox se prueban en ci.yml y en device-screens.yml. Un problema al instalar o
-      # abrir esos motores no debe detener la publicación de los datos oficiales.
-      - name: Browser checks against the built site
-        timeout-minutes: 40
-        # En la misma imagen de Playwright y con el mismo guion que el PR (ci.yml): con «playwright install
-        # --with-deps» en el runner, las letras del sistema eran otras y tres pruebas que pasaron en el PR #153
-        # detuvieron la publicación tres días (docs/rca-build-47033467026.md).
-        run: scripts/ci/browser-checks.sh -m browser --site-dir=../public -k "not webkit and not firefox"
+      # La revisión corta que decide si se publica: las páginas de los avisos abren y dicen los niveles que salen de una
+      # cuenta aparte (python/tests/test_nucleo.py). En la misma imagen de Playwright y con el mismo guion que el PR
+      # (docs/rca-build-47033467026.md). Hasta el 28-12-2026 iba aquí la suite entera: diez de las 91 corridas de main desde
+      # el 20 de diciembre no publicaron por una prueba, y ninguna por los datos.
+      - name: Core checks against the built site
+        timeout-minutes: 10
+        run: scripts/ci/browser-checks.sh -m "nucleo and browser" --site-dir=../public
 
       - name: Upload browser failure evidence
         if: failure()
@@ -294,7 +296,7 @@ jobs:
           retention-days: 7
 
       # Las dos subidas auxiliares no detienen el despliegue de los datos oficiales si fallan: el job
-      # «archive» avisa si le falta raw-sources, y «incidents» sigue sin informe.
+      # «archive» avisa si le falta raw-sources, y las incidencias siguen sin informe.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         continue-on-error: true
@@ -318,8 +320,10 @@ jobs:
         if: env.DEPLOY_TARGET == 'github-pages'
         with:
           path: public
+      # Lo que se despliega en Cloudflare, y lo que prueba despues-de-publicar.yml en cualquiera de los dos destinos. En
+      # GitHub Pages solo lo usa la suite de después: si no se puede subir, el sitio se publica igual.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        if: env.DEPLOY_TARGET == 'cloudflare'
+        continue-on-error: ${{ env.DEPLOY_TARGET != 'cloudflare' }}
         with:
           name: site
           path: public
@@ -385,7 +389,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           # Sin esto, la acción instala en cada corrida el último 4.x en el paso que tiene el token. Esta versión fija también
-          # los paquetes que ella pide; los que piden esos, no todos (T24). Dependabot no la sube: se cambia a mano, y se mira que la
+          # los paquetes que ella pide; los que piden esos, no todos (T168). Dependabot no la sube: se cambia a mano, y se mira que la
           # corrida de main publique.
           wranglerVersion: '4.177.0'
           command: pages deploy public --project-name=${{ env.CF_PROJECT }} --branch=${{ steps.cf.outputs.branch }} --commit-message="publicación ${{ needs.build.outputs.publication_id }}" --commit-dirty=true
@@ -400,21 +404,18 @@ jobs:
           echo "estado: $r"
           case "$r" in *'"enabled":true'*) ;; *) echo "::warning title=Boletín::la suscripción al boletín está apagada en este despliegue (falta un secreto; ver el aviso del paso anterior o #/boletin?diagnostico)";; esac
 
-  incidents:
-    # Corre siempre que el build haya llegado a producir un informe; también al fusionar en main, que publica.
-    needs: [build, deploy, archive]
-    if: always() && needs.build.result != 'skipped'
+  # Las incidencias de main las lleva despues-de-publicar.yml, fuera del grupo de publicación. Aquí, solo el ensayo de otra
+  # rama: muestra lo que haría, sin escribir. Otra rama no tiene por qué emitir las mismas incidencias, y cerraría issues
+  # que main volvería a abrir sin su historia.
+  incidents-plan:
+    needs: build
+    if: always() && needs.build.result != 'skipped' && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      issues: write
+      issues: read
       contents: read
-    env:
-      # Las direcciones van en un secreto (docs/operaciones.md); la variable se lee mientras exista.
-      ALERTS_ON: ${{ secrets.ALERT_EMAILS != '' || vars.ALERT_EMAILS != '' }}
     steps:
-      - name: Note when the job started (for the alert email)
-        run: echo "ALERT_SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           sparse-checkout: python
@@ -427,20 +428,7 @@ jobs:
           name: run-report
           path: report
         continue-on-error: true
-      # Solo en main: otra rama no tiene por qué emitir las mismas incidencias, y cerraría (o abriría) issues
-      # que main volvería a abrir sin su historia. Fuera de main se muestra el plan, sin escribir.
-      - name: Sync incidents with issues
-        if: github.ref == 'refs/heads/main'
-        working-directory: python
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -f ../report/run-report.json ]; then
-            python -m tools.sync_issues --report ../report/run-report.json --run-url "$RUN_URL"
-          fi
-      - name: Show what the incident sync would do (branches other than main)
-        if: github.ref != 'refs/heads/main'
+      - name: Show what the incident sync would do
         continue-on-error: true
         working-directory: python
         env:
@@ -450,46 +438,6 @@ jobs:
           if [ -f ../report/run-report.json ]; then
             python -m tools.sync_issues --report ../report/run-report.json --run-url "$RUN_URL" --dry-run
           fi
-      # always(): aunque falle la sincronización de incidencias (API de GitHub, PyPI), la falla de la corrida se avisa.
-      # «cancelled» también: un job que pasa su límite de tiempo termina así, y el sitio queda igual de atrasado.
-      - name: Open an issue when the run itself failed
-        if: always() && github.ref == 'refs/heads/main' && (contains(fromJSON('["failure","cancelled"]'), needs.build.result) || contains(fromJSON('["failure","cancelled"]'), needs.deploy.result) || contains(fromJSON('["failure","cancelled"]'), needs.archive.result))
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
-        with:
-          script: |
-            const title = '[datos] La actualización diaria falló';
-            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'incidente-datos', per_page: 100 });
-            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `La corrida ${url} terminó con error (build: ${{ needs.build.result }}, despliegue: ${{ needs.deploy.result }}, archivo: ${{ needs.archive.result }}). Si falló el build o el despliegue, el sitio sigue mostrando la publicación anterior; si falló el archivo, el sitio se actualizó pero data-archive (y su copia del histórico de noticias) no.\n\n<!-- enso-fp:run-failed -->`;
-            const prev = open.find(i => (i.body || '').includes('enso-fp:run-failed'));
-            if (prev) await github.rest.issues.createComment({ ...context.repo, issue_number: prev.number, body: `Volvió a fallar: ${url}` });
-            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['incidente-datos'] });
-      - name: Close the run-failure issue after a good run
-        if: always() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.deploy.result == 'success' && needs.archive.result == 'success'
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
-        with:
-          script: |
-            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'incidente-datos', per_page: 100 });
-            for (const i of open.filter(i => (i.body || '').includes('enso-fp:run-failed'))) {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: i.number, body: 'La actualización volvió a funcionar. Se cierra automáticamente.' });
-              await github.rest.issues.update({ ...context.repo, issue_number: i.number, state: 'closed', state_reason: 'completed' });
-            }
-      # Correo a las direcciones del secreto ALERT_EMAILS (además del aviso de GitHub a quien sigue el
-      # repositorio): una vez por corrida, solo con las incidencias que se abrieron, cerraron o repitieron en ella.
-      # Va al final del job, después de cerrar el issue de la corrida fallida, para que ese cierre salga como resuelto.
-      - name: Email the configured addresses
-        if: always() && github.ref == 'refs/heads/main' && env.ALERTS_ON == 'true'
-        working-directory: python
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ALERT_EMAILS: ${{ secrets.ALERT_EMAILS || vars.ALERT_EMAILS }}
-          ALERT_FROM: ${{ vars.ALERT_FROM }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT }}
-          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-        run: python -m tools.alert_email --since "$ALERT_SINCE" --run-url "$RUN_URL"
 
   archive:
     # Corpus de respuestas originales para backtesting de los lectores.
@@ -512,6 +460,7 @@ jobs:
       - name: Commit new raw responses to the data-archive branch
         env:
           RAW_OUTCOME: ${{ steps.raw.outcome }}
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
         run: |
           # Una descarga que falló a medias deja archivos cortados: se mira el resultado, no la carpeta.
           if [ "$RAW_OUTCOME" != success ] || [ ! -d raw ]; then

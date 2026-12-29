@@ -1,4 +1,4 @@
-"""Lo nuevo en «Afuera»: cortes con su tipo, vías cortadas una por una y protestas informadas por la Defensoría.
+"""Lo nuevo en «Frente externo»: cortes con su tipo, vías cortadas una por una y protestas informadas por la Defensoría.
 
 Las respuestas son las reales del 24 de diciembre de 2026; los valores esperados se contaron en ellas a mano.
 """
@@ -14,7 +14,8 @@ import pytest
 from enso.tablero import ext_mtc, ext_protestas, ext_sunass, externo
 from enso.tablero.ext_base import FuenteCaida, ListaAtrasada, desde_iso
 from tests.test_tablero_externo import FIXTURES, contexto
-from tests.test_tablero_externo_servicios import AGUA, AHORA, LIBRO, PAGINA, _libro
+from tests.test_tablero_externo_servicios import AHORA, LIBRO, PAGINA, _libro
+from tests.test_tablero_externo_servicios import SIN_FICHAS as AGUA
 
 NOTAS = json.loads((FIXTURES / "defensoria-notas.json").read_text(encoding="utf-8"))
 

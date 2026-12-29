@@ -39,6 +39,7 @@ Uso (en GitHub Actions; el contenedor de desarrollo no tiene salida a estas fuen
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -54,7 +55,7 @@ from urllib.parse import urlparse
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from enso.reach import CHALLENGE_RE, Robots, classify, get_checked  # noqa: E402
+from enso.reach import CHALLENGE_RE, Robots, classify, get_checked, public_peru  # noqa: E402
 
 CONTACT = os.environ.get("ENSO_CONTACT_URL") or "https://github.com/PillB/observatorio-enso-peru"
 UA = f"Observatorio-ENSO-Peru/4.0 (scrape-ladder; +{CONTACT})"
@@ -69,19 +70,23 @@ CANDIDATES = Path(__file__).with_name("scrape_candidates.json")
 DELAY_S = 1.0
 #: Plazo para leer el robots.txt de cada servidor que la página carga y que los GET no tocaron (scripts, CDN), y
 #: tope de todas esas lecturas juntas por página: mientras se lee uno, el navegador no avanza con los demás
-#: pedidos. Sin respuesta a tiempo, el servidor cuenta como «robots.txt sin respuesta» y no se le pide nada.
+#: pedidos. Sin respuesta a tiempo, el servidor cuenta como «robots.txt sin respuesta» y no se le pide nada, salvo a
+#: una entidad pública del Perú, donde robots.txt no decide (``reach.public_peru``).
 SUB_ROBOTS_TIMEOUT_S = 5.0
 SUB_ROBOTS_BUDGET_S = 20.0
+#: Plazo para cargar una página, y el de una cuyo servidor pide una pausa entre pedidos (``Crawl-delay``).
+PAGE_TIMEOUT_MS = {False: 60_000, True: 240_000}
 #: Recursos que no traen datos (tipos del protocolo de Chromium): no se piden, menos carga para servidores con
 #: pocos recursos.
 SKIP_TYPES = ("Image", "Media", "Font")
 #: Reglas de precarga («speculation rules»): Chromium hace esas precargas por fuera de la sesión ``Fetch``, así que
 #: no deben llegar a leerse. Las de la cabecera ``Speculation-Rules`` se quitan de la respuesta; las de un
 #: ``<script type=speculationrules>`` las saca este guion, que corre en cada página y marco antes que los de la
-#: página, apenas el elemento entra al documento (o a una sombra abierta, o a una creada con ``attachShadow``) y
-#: antes de que Chromium las procese, que lo hace en una microtarea posterior. Reescribir el HTML en la sesión
-#: ``Fetch`` (``fulfillRequest``) no sirve: deja colgados los iframes de otro sitio. Lo que escape (una sombra
-#: declarativa cerrada, una página que lo esquive a propósito) aparece en ``unchecked``.
+#: página, apenas el elemento entra al documento (o a una sombra creada con ``attachShadow``) y antes de que Chromium
+#: las procese, que lo hace en una microtarea posterior. Una sombra declarativa (``<template shadowrootmode>``) no
+#: avisa cuando aparece: si el HTML se corta justo antes de ella, el guion no la ve. Por eso solo a esas páginas se les
+#: cambia el HTML al llegar (``without_shadow_rules``); las demás pasan tal cual. Lo que escape (una página que lo
+#: esquive a propósito) aparece en ``unchecked``.
 SPECULATION_GUARD_JS = """(() => {
   const rules = e => e.localName === 'script' && (e.getAttribute('type') || '').trim().toLowerCase() === 'speculationrules';
   const watched = new WeakSet();
@@ -106,6 +111,20 @@ SPECULATION_GUARD_JS = """(() => {
   Element.prototype.attachShadow = function (...a) { const r = attach.apply(this, a); watch(r); return r; };
   watch(document);
 })();"""
+
+
+def without_shadow_rules(html: bytes) -> bytes:
+    """El HTML sin reglas de precarga si trae una sombra declarativa: con otro nombre, Chromium no las reconoce."""
+    return re.sub(rb"(?i)speculationrules", b"speculation-rules", html) if re.search(rb"(?i)shadowrootmode", html) else html
+
+
+def _paused_html(cdp, ev: dict) -> bytes:
+    """El HTML de una página detenida al llegar; vacío si es una redirección u otro tipo de archivo."""
+    kind = next((h["value"] for h in ev.get("responseHeaders") or [] if h["name"].lower() == "content-type"), "html")
+    if 300 <= ev["responseStatusCode"] < 400 or "html" not in kind.lower():
+        return b""
+    got = cdp.send("Fetch.getResponseBody", {"requestId": ev["requestId"]})
+    return base64.b64decode(got["body"]) if got.get("base64Encoded") else got["body"].encode("utf-8")
 
 
 def _ext(content_type: str, body: bytes) -> str:
@@ -161,8 +180,9 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
     el navegador, y solo sigue si el robots.txt de su servidor lo permite. ``page.route`` no sirve para esto: solo
     ve el primer pedido de una cadena de redirecciones y nada de otras ventanas. Para los servidores que los GET
     no tocaron se usa ``sub_robots`` con un plazo corto. Como en el resto del observatorio (RFC 9309 §2.3.1.4), un
-    robots.txt que no responde equivale a «todo prohibido». No se abren WebSocket ni service workers, y se quitan
-    las reglas de precarga, que saldrían por fuera de esta revisión. Lo que igual llegue a responder sin haber
+    robots.txt que no responde equivale a «todo prohibido», y en una entidad pública del Perú robots.txt no decide:
+    solo se espera su ``Crawl-delay`` entre un pedido y otro. No se abren WebSocket ni service workers, y se quitan las
+    reglas de precarga, que saldrían por fuera de esta revisión. Lo que igual llegue a responder sin haber
     pasado por ella queda en ``unchecked``."""
     t = time.monotonic()
     calls: list[dict] = []
@@ -180,21 +200,26 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
 
     def allowed(u: str) -> Optional[bool]:
         if sub_robots is None or robots.known(u) or sub_robots.known(u):
-            r = robots if sub_robots is None or robots.known(u) else sub_robots
-            # El navegador no espera el Crawl-delay entre los pedidos de una página: la excepción de las entidades
-            # públicas del Perú (``reach.public_peru``) vale para los GET, que sí lo esperan, y no aquí.
-            return False if r.overridden(u) else r.allowed(u)
+            return (robots if sub_robots is None or robots.known(u) else sub_robots).allowed(u)
+        unread = True if public_peru(u) else None  # sin tiempo de leerlo
         if base(u) in gave_up or budget[0] <= 0:
-            return None
+            return unread
         started = time.monotonic()
         try:
-            ok = pool.submit(sub_robots.allowed, u).result(timeout=min(SUB_ROBOTS_TIMEOUT_S, budget[0]))
-            return False if ok and sub_robots.overridden(u) else ok
+            return pool.submit(sub_robots.allowed, u).result(timeout=min(SUB_ROBOTS_TIMEOUT_S, budget[0]))
         except FutureTimeout:
             gave_up.add(base(u))
-            return None
+            return unread
         finally:
             budget[0] -= time.monotonic() - started
+
+    def paced(u: str) -> list[Robots]:
+        """Quien lleva la cuenta de los pedidos a un servidor público del Perú con ``Crawl-delay`` (``Robots.pace``)."""
+        return [r for r in (robots, sub_robots) if r is not None and public_peru(u) and r.known(u) and r.crawl_delay(u)][:1]
+
+    def wait_turn(u: str) -> None:
+        for turns in paced(u):
+            turns.pace(u)
 
     cdp = browser.new_browser_cdp_session()
 
@@ -202,7 +227,12 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
         rid, code = ev["requestId"], ev["responseStatusCode"]
         all_headers = ev.get("responseHeaders") or []
         headers = [h for h in all_headers if h["name"].lower() != "speculation-rules"]
-        if len(headers) == len(all_headers):
+        html = _paused_html(cdp, ev)
+        safe = without_shadow_rules(html)
+        if safe != html:
+            cdp.send("Fetch.fulfillRequest", {"requestId": rid, "responseCode": code, "responseHeaders": headers,
+                                              "body": base64.b64encode(safe).decode("ascii")})
+        elif len(headers) == len(all_headers):
             cdp.send("Fetch.continueRequest", {"requestId": rid})
         else:  # solo cambian las cabeceras: el cuerpo sigue tal cual
             cdp.send("Fetch.continueResponse", {"requestId": rid, "responseCode": code, "responseHeaders": headers})
@@ -229,6 +259,7 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
                 except Exception:  # noqa: BLE001 — sin veredicto no se pide
                     verdict = None
             if verdict is True:
+                wait_turn(req_url)
                 cdp.send("Fetch.continueRequest", {"requestId": rid})
                 return
             cdp.send("Fetch.failRequest", {"requestId": rid, "errorReason": "BlockedByClient"})
@@ -268,7 +299,7 @@ def browser_step(browser, url: str, expect: str, robots: Robots, sub_robots: Opt
     page = ctx.new_page()
     out: dict = {}
     try:
-        resp = page.goto(url, wait_until="load", timeout=60_000)
+        resp = page.goto(url, wait_until="load", timeout=PAGE_TIMEOUT_MS[bool(paced(url))])
         try:
             # Una página que nunca queda quieta (sondeo periódico, un worker compartido) no debe costar el paso.
             page.wait_for_load_state("networkidle", timeout=15_000)

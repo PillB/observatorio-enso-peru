@@ -27,7 +27,12 @@ from typing import Optional
 from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
 
+from .textnorm import MORE, fit_text
+
 MAX_FEED_BYTES = 5_000_000
+#: Largo de un resumen publicado (600 de texto, y lo que ocupa decir que sigue: de él salen los peligros y los lugares), y el
+#: de uno que otro lector vuelve a leer antes de recortarlo (``hazardparse.parse_coen``).
+SUMMARY_MAX, SUMMARY_FULL = 601 + len(MORE), 4000
 LIMA = timezone(timedelta(hours=-5))  # el Perú no usa horario de verano
 
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -60,18 +65,28 @@ _BOILER_RE = re.compile(
 
 
 def clean_text(text: Optional[str], limit: int = 600) -> str:
+    """El texto sin etiquetas ni espacios de más, cortado en ``limit``: para un campo, un titular o un texto que se vuelve a
+    leer. El que lee una persona sale de ``clean_summary``, que dice si no entró completo."""
     text = html.unescape(TAG_RE.sub(" ", html.unescape(text or "")))
     return re.sub(r"\s+", " ", text).strip()[:limit]
 
 
-def clean_summary(text: Optional[str], limit: int = 600) -> str:
-    """Resumen sin etiquetas ni coletillas («La entrada … se publicó primero en …», «Leer más»)."""
-    text = clean_text(text, 4000)
+def _boiler(m: re.Match) -> str:
+    """Una coletilla se quita; «[…]» dice que el feed trae el texto recortado y queda como «…»."""
+    if not m.start() or "[" not in m.group(0)[:2]:
+        return ""
+    return " …" if m.string[m.start() - 1] in ".!?" else "…"
+
+
+def clean_summary(text: Optional[str], limit: int = SUMMARY_MAX, tail: str = "") -> str:
+    """Resumen que lee una persona: sin etiquetas ni coletillas («La entrada … se publicó primero en …», «Leer más») y, si no
+    entra en ``limit``, recortado por una oración o una palabra entera y con «… (sigue en la fuente)» (``textnorm.fit_text``)."""
+    text = clean_text(text, SUMMARY_FULL)
     for _ in range(3):
-        text, n = _BOILER_RE.subn("", text)
+        text, n = _BOILER_RE.subn(_boiler, text)
         if not n:
             break
-    return text.strip()[:limit]
+    return fit_text(text, limit, tail)
 
 
 # --- Fechas --------------------------------------------------------------------
@@ -284,6 +299,8 @@ def truncated(body: bytes, adapter: str = "feed") -> str:
         return _csv_unfinished(body)
     if adapter == "arcgis":
         return _layer_short(body)
+    if adapter == "ptwc-text":
+        return "" if re.search(rb"^\$\$\s*$", body, re.M) else "el mensaje no trae su línea final («$$»)"
     return ""
 
 
@@ -481,7 +498,7 @@ def _abs(link: str, base: str) -> str:
     return urljoin(base, link) if base and not link.startswith(("http://", "https://")) else link
 
 
-def _rss_item(e: ET.Element, base: str, tz: timezone, now: datetime) -> dict:
+def _rss_item(e: ET.Element, base: str, tz: timezone, now: datetime, summary_max: int = SUMMARY_MAX) -> dict:
     link = _first(e, "origLink")
     if not link:
         link = _first(e, "link")
@@ -497,7 +514,7 @@ def _rss_item(e: ET.Element, base: str, tz: timezone, now: datetime) -> dict:
         "link": _abs(link, base),
         "published": parse_date(_first(e, "pubDate", "date", "published", "issued", "updated", "modified"), tz, now),
         "summary": clean_summary(_first(e, "description", "summary", "encoded", "content")
-                                 or next((_text(c) for c in e.iter() if _local(c.tag) == "description"), "")),
+                                 or next((_text(c) for c in e.iter() if _local(c.tag) == "description"), ""), summary_max),
         "categories": [clean_text(_text(c), 80) for c in _children(e, "category", "subject") if _text(c).strip()][:12],
     }
     src = _children(e, "source")
@@ -518,12 +535,12 @@ def _atom_link(e: ET.Element) -> str:
     return link or next((l.get("href") for l in links if l.get("href")), "") or _first(e, "id")
 
 
-def _atom_entry(e: ET.Element, base: str, tz: timezone, now: datetime) -> dict:
+def _atom_entry(e: ET.Element, base: str, tz: timezone, now: datetime, summary_max: int = SUMMARY_MAX) -> dict:
     item = {
         "title": clean_text(_first(e, "title"), 300),
         "link": _abs(_atom_link(e), base),
         "published": parse_date(_first(e, "published", "issued", "updated", "modified"), tz, now),
-        "summary": clean_summary(_first(e, "summary", "content", "description")),
+        "summary": clean_summary(_first(e, "summary", "content", "description"), summary_max),
         "categories": [clean_text(c.get("term") or c.get("label") or _text(c), 80) for c in _children(e, "category")][:12],
     }
     # El medio original (RFC 4287 §4.2.11, ``atom:source``), como ``<source>`` en RSS: sin él, un agregador que pasara
@@ -548,7 +565,7 @@ def _atom_source(src: ET.Element) -> dict:
     return out
 
 
-def _json_feed(body: bytes, base: str, tz: timezone, now: datetime) -> Parsed:
+def _json_feed(body: bytes, base: str, tz: timezone, now: datetime, summary_max: int = SUMMARY_MAX) -> Parsed:
     try:
         data = json.loads(body.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError, RecursionError) as exc:
@@ -564,7 +581,7 @@ def _json_feed(body: bytes, base: str, tz: timezone, now: datetime) -> Parsed:
             "title": clean_text(str(it.get("title") or ""), 300),
             "link": _abs(str(it.get("url") or it.get("external_url") or ""), base),
             "published": parse_date(str(it.get("date_published") or it.get("date_modified") or ""), tz, now),
-            "summary": clean_summary(str(it.get("summary") or it.get("content_text") or it.get("content_html") or "")),
+            "summary": clean_summary(str(it.get("summary") or it.get("content_text") or it.get("content_html") or ""), summary_max),
             "categories": [clean_text(str(t), 80) for t in tags if isinstance(t, (str, int, float)) and t][:12],
         })
     return Parsed("jsonfeed", items, title=clean_text(str(data.get("title") or ""), 200),
@@ -624,12 +641,14 @@ _ENTITY_DECL_RE = re.compile(r"<!ENTITY", re.I)
 
 
 def parse(body: bytes, base_url: str = "", default_tz: timezone = timezone.utc,
-          now: Optional[datetime] = None, adapter: str = "feed", max_bytes: int = MAX_FEED_BYTES) -> Parsed:
+          now: Optional[datetime] = None, adapter: str = "feed", max_bytes: int = MAX_FEED_BYTES,
+          summary_max: int = SUMMARY_MAX) -> Parsed:
     """Lee un feed en cualquiera de los formatos admitidos, reparando lo reparable.
 
     ``adapter="gobpe"`` lee en cambio un listado de noticias de gob.pe, y los de
     ``hazardparse.ADAPTERS`` (más ``geojson``) las fuentes de peligros sin RSS. ``max_bytes`` acota esas fuentes
-    (una capa de polígonos de todo el Perú pesa más que un feed)."""
+    (una capa de polígonos de todo el Perú pesa más que un feed). ``summary_max``: ``SUMMARY_FULL`` si quien llama
+    vuelve a leer los resúmenes."""
     now = now or datetime.now(timezone.utc)
     if adapter == "gobpe":
         return parse_gobpe(body, base_url, now)
@@ -644,7 +663,7 @@ def parse(body: bytes, base_url: str = "", default_tz: timezone = timezone.utc,
     if not body.strip():
         raise FeedError("respuesta vacía")
     if body.lstrip(b"\xef\xbb\xbf \t\r\n")[:1] in (b"{", b"["):
-        p = _json_feed(body, base_url, default_tz, now)
+        p = _json_feed(body, base_url, default_tz, now, summary_max)
         return _finish(p)
     repairs: list[str] = []
     text = _decode(body, repairs)
@@ -668,13 +687,13 @@ def parse(body: bytes, base_url: str = "", default_tz: timezone = timezone.utc,
         title, base = _first(root, "title"), next((l.get("href", "") for l in _children(root, "link")
                                                     if l.get("rel", "alternate") == "alternate"), "")
         base = _abs(base, base_url) or base_url
-        items = [_atom_entry(e, base, default_tz, now) for e in _children(root, "entry")]
+        items = [_atom_entry(e, base, default_tz, now, summary_max) for e in _children(root, "entry")]
         fmt = "atom"
     elif tag in ("rss", "RDF"):
         chan = (_children(root, "channel") or [root])[0]
         title = _first(chan, "title")
         base = _abs(_first(chan, "link"), base_url) or base_url
-        items = [_rss_item(e, base, default_tz, now) for e in root.iter() if _local(e.tag) == "item"]
+        items = [_rss_item(e, base, default_tz, now, summary_max) for e in root.iter() if _local(e.tag) == "item"]
         fmt = "rss1" if tag == "RDF" else f"rss{root.get('version', '2.0')}"
     else:
         raise FeedError(f"raíz XML inesperada: {root.tag[:60]}")

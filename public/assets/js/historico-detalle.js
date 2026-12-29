@@ -80,7 +80,12 @@ export function prepRivers(R) {
   return R;
 }
 export const rivers = () => load('assets/capas/rios-mapa.json', prepRivers);
-export const blocks = () => load('assets/capas/manzanas-riesgo.json').catch(() => ({ levels: [], blocks: [] }));
+/** Con otra forma no queda recordado: «Reintentar» lo pide de nuevo. */
+function prepBlocks(K) {
+  if (!K.levels || !K.blocks) throw new Error('manzanas-riesgo.json: llegó con otra forma');
+  return K;
+}
+export const blocks = () => load('assets/capas/manzanas-riesgo.json', prepBlocks).catch(() => ({ levels: [], blocks: [] }));
 
 /** La misma clave que ``tools.build_capas_mapa.norm``: sin tildes, en minúsculas, un espacio entre palabras. */
 export const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
@@ -383,7 +388,7 @@ export function basinView(ctx) {
   for (const e of agg.values()) e.st = M.summarize(e.recs, ctx.years, D.nino, D.great, D.hom, Infinity);
   const value = (code) => (metric === 'anios' && !ctx.years.length ? null : basinValue(agg.get(code), metric, basinArea(B, code)));
   const vals = Object.keys(B.units).map(value).filter((v) => v !== null);
-  const scale = metric === 'anios' ? H.scaleFor('anios', vals, 'provincia') : H.scaleFor(metric === 'grandes' ? 'grandes' : 'registros', vals);
+  const scale = metric === 'anios' ? H.scaleFor('anios', vals, 'provincia', H.hasFilters(s)) : H.scaleFor(metric === 'grandes' ? 'grandes' : 'registros', vals);
   const fmt = metric === 'anios' ? (v) => (v === null ? 'N/D' : `${F.fmtNumber(v * 100, 0)} %`) : metric === 'densidad' ? (v) => F.fmtNumber(v, v < 10 ? 1 : 0) : n0;
   const sel = s.cuenca && B.units[s.cuenca] ? s.cuenca : '';
   const focus = s.foco ? focusRecords(recs, X, s.foco, R) : null;

@@ -42,7 +42,7 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
    `test_a_public_address_of_this_computer_or_its_network_is_also_local`. La del router y la de un vecino en una IPv4 de internet no se
    reconocen. Trade-off T167.
 5. ¿Y si la primera dirección de una fuente no contesta? Fixed: se prueba la siguiente (`test_the_next_address_is_tried_when_the_first_does_not_answer`).
-6. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio, y su versión es exacta (T24).
+6. ¿Y si httpx cambia por dentro? Fixed: la protección falla con un error, no deja de proteger en silencio, y su versión es exacta (T168).
 7. ¿Y si el kit publicado no pasa su propia comprobación? Fixed: se corre también antes de publicarlo.
 8. ¿Y si al kit le falta un programa? Todo lo demás es del repositorio y el recolector no arrancaría. Fixed:
    `test_a_kit_that_lacks_one_file_of_its_commit_stops_the_update`, y la lista se compara con la que arma el kit. Uno que la instalada no
