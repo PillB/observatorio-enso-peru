@@ -44,7 +44,7 @@ export const FORMULAS = {
   crece: { titulo: 'Cuánto creció en 1, 2 o 4 semanas', excel: '(AHORA − ANTES) ÷ ANTES', serie: true, semanas: true, vale: (m) => Boolean(m.serie) },
   crecen: { titulo: 'En cuántos departamentos creció tanto', excel: 'CONTAR.SI', serie: true, semanas: true, condicion: true, vale: seriePorLugar },
   creceMas: { titulo: 'Dónde crece más', excel: 'MAX', serie: true, semanas: true, vale: seriePorLugar },
-  anual: { titulo: 'Cambio contra el año pasado', excel: 'SAMEPERIODLASTYEAR', serie: true, semanas: true, vale: (m) => Boolean(m.anual) },
+  anual: { titulo: 'Cambio contra el año pasado', excel: '(ESTE AÑO − EL PASADO) ÷ EL PASADO', serie: true, semanas: true, vale: (m) => Boolean(m.anual) },
   temporada: { titulo: 'Acumulado desde el 1 de noviembre', excel: 'SUMAR.SI', serie: true, vale: (m) => m.serie === true },
   maximo: { titulo: 'Lo más alto, y dónde', excel: 'MAX', vale: (m) => deTipo(m, 'conteo', 'porcentaje', 'tasa') },
   minimo: { titulo: 'Lo más bajo, y dónde', excel: 'MIN', vale: (m) => deTipo(m, 'porcentaje', 'tasa') },

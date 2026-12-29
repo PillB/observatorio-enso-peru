@@ -5,7 +5,7 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { CAPAS, enLugar, n, provinciasDe, ranking, TEMAS_CON_LUGAR } from './capas.js';
 import { porZona } from './zonas-pais.js';
-import { giro, PALABRA, sinSubir } from './cifras.js';
+import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
@@ -59,7 +59,7 @@ const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCor
   : html`${peores(x.semaforo)}<small>${sinPartir([x.extra, conSigno(x.velocidad)].filter(Boolean).join('; '))}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
-  <span>${queEs(x)}<span class="tb-que">${x.corto || x.que}</span><span class="tb-lejos">${deLejos(x)}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
+  <span>${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
@@ -80,7 +80,7 @@ function subfila(x, filas) {
   const { hay, que, lugares, callado } = desglosa(x, filas), quedan = lugares.length - TOPES;
   if (callado) return '';
   if (!hay) return html`<p class="tb-desglose tb-falta">Por departamento: sin dato</p>`;
-  if (!lugares.length) return x.hay ? html`<p class="tb-desglose">Ningún departamento</p>` : '';
+  if (!lugares.length) return x.hay ? html`<p class="tb-desglose">${x.grande === '0' ? 'Ningún departamento' : 'No se publica por departamento'}</p>` : '';
   return html`<p class="tb-desglose">${que ? html`<span>${que}:</span> ` : ''}${lugares.slice(0, TOPES).map((l) => html`<button type="button" data-lugar="${l.codigo}">${l.nombre} <b>${l.dice}</b></button> `)}${quedan > 0 ? html`<span>y ${fmtNumber(quedan)} más</span>` : ''}</p>`;
 }
 const conSubfila = (x, ahora, filas, puesto) => (filas ? html`<div class="tb-con-sub">${numero(x, ahora, puesto)}${subfila(x, filas)}</div>` : numero(x, ahora, puesto));
@@ -94,8 +94,8 @@ function porQue(c, ahora) {
   return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo}" title="${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}${c.parcial ? html` · <span class="tb-parcial">falta otro dato</span>` : ''}</small>`;
 }
 /** «2 de 5» y el color: cuántos indicadores están así. Al tocarlo sale el cálculo. Sin color no hay nada que mostrar, y se dice con su palabra. */
-function etiqueta({ id, color: c }, ahora) {
-  const como = html`<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula</span>`;
+function etiqueta({ id, titulo, color: c }, ahora) {
+  const como = html`<span class="visually-hidden">${c.equipo ? ', según el equipo' : ''}: cómo se calcula ${titulo}</span>`; // sin el tema, en una lista de botones serían cinco iguales
   if (c.rango === null) return html`<button type="button" class="tb-chip tb-${c.chip}" data-explica="tema:${id}">${c.palabra}${como}</button>`;
   return html`${porQue(c, ahora)}<button type="button" class="tb-tono" data-explica="tema:${id}">${c.mandan.length && c.cuentan.length > 1 ? html`<span>${cuantosMandan(c).cuantos}</span> ` : ''}${luz(c.rango, c.palabra, c.equipo)}${como}</button>`;
 }

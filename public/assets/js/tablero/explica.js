@@ -12,15 +12,17 @@ export function textoDe(clave) {
 
 export const cuerpoExplica = ({ titulo, lineas }) => html`<b>${titulo}</b><dl>${lineas.map(([que, dice]) => html`<div><dt>${que}</dt><dd>${dice}</dd></div>`)}</dl>`;
 
-const SEPARA = 6, CIERRA = 180, TOQUE = 12;
-/** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Encima de lo que explica le quitaría el
- * puntero y el toque; solo pasa en un teléfono, donde no hay otro sitio y se cierra al tocar afuera. */
+const SEPARA = 6, CIERRA = 180, TOQUE = 12, POCO = 100;
+/** Dentro de la ventana: debajo de lo que explica, encima o, si es más alta que esos dos sitios, al lado. Si tampoco cabe al lado, en el mayor de los dos, con ``alto``: se corre
+ * por dentro. Encima de lo que explica le quitaría el puntero y el toque; solo pasa si no queda ningún sitio, y se cierra al tocar afuera. */
 export function lugar(ancla, caja, ventana) {
   const dentro = (v, mide, cabe) => Math.max(SEPARA, Math.min(v, cabe - mide - SEPARA)), x = dentro(ancla.left, caja.width, ventana.ancho), abajo = ancla.bottom + SEPARA, encima = ancla.top - caja.height - SEPARA;
   if (abajo + caja.height <= ventana.alto) return { x, y: abajo };
   if (encima >= SEPARA) return { x, y: encima };
   const lados = [ancla.right + SEPARA, ancla.left - caja.width - SEPARA], cabe = lados.find((l) => l >= SEPARA && l + caja.width <= ventana.ancho);
-  return { x: cabe ?? x, y: dentro(ancla.top, caja.height, ventana.alto) };
+  if (cabe !== undefined) return { x: cabe, y: dentro(ancla.top, caja.height, ventana.alto) };
+  const [debajo, sobre] = [ventana.alto - abajo - SEPARA, ancla.top - 2 * SEPARA], alto = Math.max(debajo, sobre);
+  return alto >= POCO ? { x, y: debajo >= sobre ? abajo : SEPARA, alto } : { x, y: dentro(ancla.top, caja.height, ventana.alto) };
 }
 
 /** ``propio``: qué dice un número que eligió la persona («mio:…»); null si ya no está. */
@@ -38,6 +40,21 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     de = null;
     globo.hidden = true;
   }
+  const ventana = () => ({ ancho: doc.documentElement.clientWidth, alto: doc.documentElement.clientHeight });
+  function coloca() {
+    globo.style.maxHeight = '';
+    const { x, y, alto } = lugar(de.getBoundingClientRect(), globo.getBoundingClientRect(), ventana());
+    globo.style.left = `${x}px`;
+    globo.style.top = `${y}px`;
+    if (alto) globo.style.maxHeight = `${alto}px`;
+  }
+  /** Al llegar con el teclado a algo que estaba fuera de la vista, la página se corre sola: cerrar ahí la explicación la escondía siempre. Sigue a lo que explica, y se
+   * cierra cuando eso sale de la vista. Correrla por dentro no cuenta. */
+  function alCorrer(ev) {
+    if (!de || ev.target === globo) return;
+    const { top, bottom } = de.getBoundingClientRect();
+    if (bottom > 0 && top < ventana().alto) coloca(); else cierra();
+  }
   function abre(el) {
     reloj.clearTimeout(espera);
     if (el === de) return;
@@ -48,9 +65,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     globo.innerHTML = cuerpoExplica(dice).toString();
     (el.closest('dialog') || doc.body).append(globo); // con una ventana abierta, lo de afuera queda debajo
     globo.hidden = false;
-    const { x, y } = lugar(el.getBoundingClientRect(), globo.getBoundingClientRect(), { ancho: doc.documentElement.clientWidth, alto: doc.documentElement.clientHeight });
-    globo.style.left = `${x}px`;
-    globo.style.top = `${y}px`;
+    coloca();
     el.setAttribute('aria-describedby', 'explica');
   }
   /** La luz del equipo va dentro del botón que lleva al mapa: tocarla la explica y no toca el mapa; con el teclado, la explica el foco del botón. La luz
@@ -78,7 +93,7 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
   doc.addEventListener('focusout', (ev) => { if (ev.target.getAttribute?.('aria-describedby') === 'explica') ev.target.removeAttribute('aria-describedby'); });
   doc.addEventListener('click', (ev) => { const el = tocaLuz(ev); if (el) { ev.preventDefault(); ev.stopPropagation(); abre(el); } }, true);
   doc.addEventListener('click', (ev) => { const el = suyo(ev); if (el?.matches('button')) abre(el); else if (!globo.contains(ev.target)) cierra(); });
-  doc.addEventListener('scroll', cierra, true);
+  doc.addEventListener('scroll', alCorrer, true);
   doc.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && de) { ev.preventDefault(); ev.stopPropagation(); cierra(); } }, true);
   return { cierra };
 }

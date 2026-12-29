@@ -125,3 +125,14 @@ Una revisión separada de la versión conjunta, con un revisor que no la escribi
 | Desde noviembre de 2027, «desde nov» sumaría dos temporadas | Se calla y dice que falta actualizar la fecha | `pasado un año, lo que suma la temporada…` |
 
 Con los datos del 28 de diciembre cambian 4 de 624 colores. Callao, en hospitalizados por dengue, pasa de ámbar a rojo: de 19 a 45 en dos semanas.
+
+Otra revisión separada, solo de las pantallas y con el navegador, halló doce; seis eran de esta parte y se reprodujeron:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Con zoom o en un teléfono, el cálculo de un tema se cortaba abajo, y correr la página lo cerraba | Se corre por dentro, sigue a lo que explica mientras está a la vista y no lo tapa | `test_el_calculo_de_un_tema_se_lee_entero_en_una_ventana_baja` |
+| «Con departamentos», un número sin reparto quedaba sin nada debajo, y uno que ya cuenta departamentos los repetía | «No se publica por departamento», o nada si ya los cuenta | `con departamentos…` |
+| El botón apagado del armador casi no se leía y no decía qué faltaba | Se lee en claro y en oscuro, y al tocarlo anuncia qué falta | `test_el_boton_del_armador_sin_datos_se_lee_y_dice_que_falta` |
+| Los cinco botones de color se llamaban igual para quien no ve la pantalla | Cada uno termina con el nombre de su tema | `los botones del cálculo…` |
+| «1 departamentos», seis precios repetidos uno por uno, «¿Ya pasa?» en un indicador sin dato y una fórmula de Excel sin paréntesis | «1 departamento», «precios al por mayor de 6 alimentos en Lima», y lo demás corregido | Las de singular, de precios y de sin dato |
+| En «Números arriba» y en la tabla, la cifra pisaba su texto | Tiene su espacio | `test_con_los_temas_arriba_la_cifra_no_pisa_su_texto` |

@@ -318,7 +318,7 @@ button.tb-chip { cursor: help; }
   .tb-d-tira .tb-num, .tb-d-matriz .tb-num { display: block; } /* el texto va debajo de la cifra: al lado le quedarían tres palabras por renglón */
   .tb-d-tira, .tb-d-matriz { --tb-n: 1.35rem; --tb-t: 0.8rem; --tb-s: 0.78rem; } .tb-d-tira .tb-kpi .tb-num > b, .tb-d-matriz .tb-kpi .tb-num > b { display: block; text-align: left; }
   .tb-d-tira .tb-num .tb-lejos, .tb-d-matriz .tb-num .tb-lejos { display: none; } .tb-d-tira .tb-muertes, .tb-d-matriz .tb-muertes { display: inline; }
-  .tb-d-tira .tb-kpi, .tb-d-matriz .tb-kpi { align-items: flex-start; }
+  .tb-d-tira .tb-kpi, .tb-d-matriz .tb-kpi { align-items: flex-start; } :is(.tb-d-tira, .tb-d-matriz) .tb-kpi .tb-num > b { margin-left: 0; padding-bottom: 0.2rem; }
   .tb-d-tira .tb-mapa-caja, .tb-d-matriz .tb-mapa-caja { min-height: 7.5rem; }
   .tb-d-tira .tb-tema-mas .tb-mas-texto, .tb-d-matriz .tb-tema-mas .tb-mas-texto { display: none; } /* queda qué está en rojo; el detalle, al abrir el tema */
   .tb-d-tira .tb-tema-cab .tb-propio, .tb-d-matriz .tb-tema-cab .tb-propio { order: 3; }
@@ -389,7 +389,7 @@ button.tb-chip { cursor: help; }
 .tb-leyenda-m i { width: 1.1em; height: 0.9em; margin-right: 0.3em; border: 1px solid var(--fg-3); }
 
 /* La explicación de un nivel */
-.tb-explica { position: fixed; z-index: 20; inset: auto; width: max-content; max-width: min(24rem, calc(100vw - 12px)); padding: 0.6rem 0.8rem; background: var(--bg-elev); color: var(--fg); border: 1px solid var(--fg-3); border-radius: 8px; box-shadow: 0 0.3rem 1.4rem rgba(8, 18, 29, 0.3); font-size: 0.92rem; line-height: 1.3; }
+.tb-explica { position: fixed; z-index: 20; inset: auto; box-sizing: border-box; max-height: calc(100dvh - 12px); overflow: auto; overscroll-behavior: contain; width: max-content; max-width: min(24rem, calc(100vw - 12px)); padding: 0.6rem 0.8rem; background: var(--bg-elev); color: var(--fg); border: 1px solid var(--fg-3); border-radius: 8px; box-shadow: 0 0.3rem 1.4rem rgba(8, 18, 29, 0.3); font-size: 0.92rem; line-height: 1.3; }
 .tb-explica dl, .tb-que-es dl { margin: 0.2rem 0 0; }
 .tb-explica dt, .tb-que-es dt { font-weight: 700; margin-top: 0.3rem; }
 .tb-explica dd, .tb-que-es dd { margin: 0; color: var(--fg-2); }
@@ -644,7 +644,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-lugar { min-width: 1.4em; text-align: right; color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .tb-mueven { display: flex; gap: 0.2rem; }
 .tb-mueve { min-width: 1.9rem; min-height: 1.9rem; padding: 0; }
-.tb-btn[aria-disabled='true'] { color: var(--fg-3); border-style: dashed; cursor: default; }
+.tb-btn[aria-disabled='true'] { background: none; color: var(--fg-2); border-style: dashed; cursor: default; }
 .tb-btn[aria-disabled='true']:hover { border-color: var(--line); }
 
 /* Teléfono y ventanas bajas: todo se apila y se desplaza. */

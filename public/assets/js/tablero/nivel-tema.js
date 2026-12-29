@@ -46,6 +46,12 @@ const PARCIAL = 'Falta un dato: el color podría ser más alto.';
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const frase = (...partes) => partes.filter(Boolean).map((p) => `${mayuscula(p.replace(/\.$/, ''))}.`).join(' ');
 const enLista = (titulo, l) => (l.length ? [[titulo, frase(l.join('; '))]] : []);
+/** Seis precios que faltan son una sola fuente caída: nombrarlos uno por uno llenaba la explicación. */
+const DE_PRECIO = /al por mayor en Lima/;
+function agrupa(l) {
+  const precios = l.filter((x) => DE_PRECIO.test(x));
+  return precios.length > 1 ? [...l.filter((x) => !DE_PRECIO.test(x)), `precios al por mayor de ${precios.length} alimentos en Lima`] : l;
+}
 /** El cálculo, para mostrarlo al pasar el puntero o al tocar: {titulo, lineas}. ``cuando(componente)``: su fecha en palabras. */
 export function explicaNivel(titulo, c, cuando, ahora) {
   const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '';
@@ -54,6 +60,6 @@ export function explicaNivel(titulo, c, cuando, ahora) {
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && c.cuentan.length > 1 ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
     lineas: [['Cómo se calcula', c.mandan.length ? frase(c.parcial ? PARCIAL : '', REGLA) : frase(SIN[c.palabra], REGLA)], ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
-      ...enLista('Falta el dato, y no cuenta como verde', c.falta), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
+      ...enLista('Falta el dato, y no cuenta como verde', agrupa(c.falta)), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
   };
 }

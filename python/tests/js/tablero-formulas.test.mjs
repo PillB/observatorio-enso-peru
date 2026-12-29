@@ -14,7 +14,7 @@ const { conNumeros, enSuLugar, idsDe, opciones } = await trae('elegidos.js');
 const { conCampo, deBorrador, explicaElegido, grupoNumeros, nuevoBorrador } = await trae('elegir.js');
 const { conDiseno, conFormula, conNumerosDe, DE_SIEMPRE, esDeSiempre, lee, original, revisa, seVeDeSiempre, sinFormula } = await trae('preferencias.js');
 const { DISENOS, disenoDe, renglonesDe, vecino } = await trae('disenos.js');
-const { claveSemaforo, detalleSemaforo, tarjeta } = await trae('temas-vista.js');
+const { claveSemaforo, detalleSemaforo, explicaTema, tarjeta } = await trae('temas-vista.js');
 const { desglosa, dondeDe, loDelMapa, noSuma } = await trae('donde.js');
 const { esCorte, gravedadDe } = await trae('gravedad.js');
 const { CORTES } = await trae('cortes-gravedad.js');
@@ -847,6 +847,39 @@ test('pasado un año, lo que suma la temporada se calla en vez de juntar dos', a
   const { desdeInicio } = await trae('serie.js');
   const de = (n) => desdeInicio({ desde: '2026-11-01', dias: 7, valores: Array(n).fill(10), incompletos: 0 });
   assert.deepEqual([de(52).valor, de(53).falta], [520, 'Ya empezó otra temporada y no se actualizó desde cuándo sumar']);
+});
+
+test('un 1 va con su nombre en singular, en cada número de siempre', () => {
+  const con = filas(PE('agua-cortes', 'agua', { valor: 1 }), PE('vias', 'transporte', { valor: 1 })), dice = (id) => String(tarjeta(cincoTemas(con).find((t) => t.id === id), AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(dice('servicios'), / 1 corte de agua /);
+  assert.match(dice('servicios'), / 1 tramo de vía cerrado /);
+  assert.doesNotMatch(dice('servicios'), / 1 (cortes|tramos|vías)/);
+});
+
+test('los botones de color se distinguen por su tema, y seis precios que faltan se dicen de una vez', () => {
+  const temas = conSemaforo(cincoTemas(filas()), filas()), nombre = (t) => /data-explica="tema:.*?<\/button>/.exec(String(tarjeta(t, AHORA)))[0].replace(/^[^>]*>|<[^>]+>/g, '');
+  assert.equal(new Set(temas.map(nombre)).size, 5);
+  const falta = Object.fromEntries(explicaTema(temas.find((t) => t.id === 'servicios'), AHORA).lineas)['Falta el dato, y no cuenta como verde'];
+  assert.match(falta, /precios al por mayor de 6 alimentos en Lima/);
+  assert.doesNotMatch(falta, /cebolla|limón/);
+});
+
+test('con departamentos: lo que ya los cuenta no se reparte, y lo que no se publica por lugar no dice «ninguno»', () => {
+  const con = filas(PE('agua-cortes', 'agua', { valor: 14 }), ind('agua-cortes', '20', 'agua', { valor: 9 }), ind('agua-cortes', '24', 'agua', { valor: 5 }), PE('leptospirosis-casos', 'salud', { valor: 21214 }));
+  const cuenta = (limite) => calcula(F('contar', 'agua-cortes', { op: 'min', limite }), con);
+  assert.match(cuenta(1).que, /^departamentos /);
+  assert.equal(desglosa(cuenta(1), con).callado, true);
+  assert.match(cuenta(9).que, /^departamento /);
+  assert.equal(desglosa(cuenta(9), con).callado, true);
+  const lepto = cincoTemas(con).find((t) => t.id === 'enfermedades'), ve = String(tarjeta(lepto, AHORA, { filas: con }));
+  assert.match(ve, /No se publica por departamento/);
+  assert.doesNotMatch(ve, /Ningún departamento/);
+});
+
+test('sin dato no se responde si ya pasa', () => {
+  const lineas = (x) => explicaElegido(x, AHORA).lineas.map(([que]) => que);
+  assert.equal(lineas(calcula(F('contar', 'agua-cortes', { op: 'min', limite: 1 }), filas())).includes('¿Ya pasa?'), false);
+  assert.equal(lineas(calcula(F('contar', 'agua-cortes', { op: 'min', limite: 1 }), filas(PE('agua-cortes', 'agua', { valor: 7 }), ind('agua-cortes', '20', 'agua', { valor: 7 })))).includes('¿Ya pasa?'), true);
 });
 
 test('la explicación del semáforo dice quién dio el dato y hasta qué día llega, en hora de Lima', () => {

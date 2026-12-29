@@ -111,18 +111,20 @@ export function porDepartamento(lugares) {
   return [...m].map(([codigo, { valor, dice }]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor, dice: dice || enCuenta(valor) })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
+/** «7 departamentos con…» y «1 departamento con…»: ya los cuenta. */
+const CUENTA_DEPTOS = /^departamentos? /;
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
  * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
-  if (numero.donde && !numero.donde.reparte) return { hay: false, que: '', lugares: [], callado: true };
-  const hay = Boolean(numero.donde || capaDe(numero)) && !/^departamentos/.test(numero.que);
+  if ((numero.donde && !numero.donde.reparte) || CUENTA_DEPTOS.test(numero.que)) return { hay: false, que: '', lugares: [], callado: true };
+  const hay = Boolean(numero.donde || capaDe(numero));
   return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */
 export function noSuma(numero, { lugares, porValor }) {
   const dice = Number(String(numero.grande).replace(/\D/g, ''));
-  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || /^departamentos/.test(numero.que) || dice === lugares.length) return '';
+  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
   return `El número dice ${numero.grande} y la fuente detalla ${fmtNumber(lugares.length)}.`;
 }
 

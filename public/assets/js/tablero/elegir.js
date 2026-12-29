@@ -93,7 +93,7 @@ function donde(b, m) {
 }
 
 /** Por qué todavía no hay resultado. */
-function queFalta(b, m) {
+export function queFalta(b, m = medidaDe(b.medida)) {
   if (FORMULAS[b.formula].elige && !b.donde.length) return 'Elija en «Dónde» los departamentos que quiere sumar.';
   if (b.limite === null || Number.isNaN(b.limite)) return 'Escriba el valor.';
   if (!unDecimal(b.limite)) return 'Escriba el valor con un decimal como máximo.';
@@ -157,7 +157,7 @@ function lineas(x, ahora) {
     cuenta,
     ['Salió de', x.hay ? x.extra || 'todos los lugares' : `Sin dato: ${x.motivo}`],
     ['Fuente', [x.quien, x.hora && `datos hasta ${cuando(x.hora, ahora)}`].filter(Boolean).join(', ')],
-    ['¿Ya pasa?', CERTEZA[x.certeza]],
+    ['¿Ya pasa?', x.hay && CERTEZA[x.certeza]],
     ['Qué incluye', m.nota],
     ...avisos,
   ].filter(([, dice]) => dice);

@@ -6,7 +6,7 @@ import { conDiseno, conFormula, conNumerosDe, conOculto, conOrden, conPliegue, c
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { CABEN, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
-import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador } from './elegir.js';
+import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
 import { pintor } from './redibujo.js';
@@ -190,7 +190,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   /** La fórmula armada se guarda y se pone en su tema: en el primer lugar libre o, si no hay, en el último. */
   function agrega(tema) {
     const f = deBorrador(borrador);
-    if (!f) return;
+    if (!f) { dice(`No se agregó. ${queFalta(borrador)}`); return; }
     let id = '';
     cambia((p) => {
       const con = conFormula(p, f);

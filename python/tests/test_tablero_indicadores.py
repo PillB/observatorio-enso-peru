@@ -285,3 +285,50 @@ def test_cambiar_un_numero_no_borra_otro_si_la_lista_cambio_en_otra_pestana(abre
       const v = JSON.parse(localStorage.getItem(k)); v.numeros.servicios = ['transporte', 'agua-imprevistos']; localStorage.setItem(k, JSON.stringify(v)); }""")
     page.locator("[data-numero='servicios:1']").select_option("combustible")
     assert _guardada(page)["numeros"]["servicios"] == ["combustible", "agua-imprevistos"]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(683, 384), (320, 640), (844, 390)])
+def test_el_calculo_de_un_tema_se_lee_entero_en_una_ventana_baja(abre, dia_real, ancho, alto):  # noqa: F811
+    """683 × 384 es una portátil al 200 %. Lo último que dice es qué falta: cortado, un color parcial parece completo."""
+    page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
+    page.locator("[data-explica='tema:servicios']").click()
+    globo = page.locator("#explica")
+    expect(globo).to_be_visible()
+    caja = globo.bounding_box()
+    assert caja["y"] >= 0 and caja["y"] + caja["height"] <= alto and globo.evaluate("(e) => e.scrollHeight > e.clientHeight"), "cabe y se corre por dentro"
+    page.mouse.move(caja["x"] + 20, caja["y"] + 40)
+    page.mouse.wheel(0, 5000)
+    ultima = globo.locator("dd").last
+    expect(ultima).to_be_in_viewport()
+    expect(globo).to_be_visible()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_el_boton_del_armador_sin_datos_se_lee_y_dice_que_falta(abre, dia_real, tema):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.emulate_media(color_scheme=tema)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-arma='servicios']").click()
+    ventana.locator("[data-campo='formula']").select_option("contar")
+    ventana.locator("[data-campo='limite']").fill("")
+    boton = ventana.locator("[data-agrega='servicios']")
+    expect(boton).to_have_attribute("aria-disabled", "true")
+    boton.press("Enter")
+    expect(page.locator("#personalizar [role=status], [role=status]").filter(has_text="No se agregó. Escriba el valor.")).to_have_count(1)
+    contraste = boton.evaluate("""(e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), f = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+      const lum = (color) => { c.fillStyle = color; c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      let de = e; while (de && ['rgba(0, 0, 0, 0)', 'transparent'].includes(getComputedStyle(de).backgroundColor)) de = de.parentElement;
+      const [a, b] = [lum(getComputedStyle(e).color), lum(getComputedStyle(de || document.body).backgroundColor)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); }""")
+    assert contraste >= 4.5
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("diseno", ["tira", "matriz"])
+def test_con_los_temas_arriba_la_cifra_no_pisa_su_texto(abre, dia_real, diseno):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(diseno=diseno))
+    pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-kpi:not(.tb-kpi-r) .tb-num')].filter((n) => n.offsetHeight).flatMap((n) => { const b = n.querySelector(':scope > b').getBoundingClientRect(), s = n.querySelector(':scope > span:last-child').getBoundingClientRect();
+      return Math.abs(b.left - s.left) > 1.5 || s.top < b.bottom - parseFloat(getComputedStyle(n.querySelector(':scope > b')).paddingBottom) + 1 ? [[n.innerText.slice(0, 40), b.left, s.left, b.bottom, s.top]] : []; })""")
+    assert page.locator(".tb-kpi").count() >= 5 and pisan == [], str(pisan)
