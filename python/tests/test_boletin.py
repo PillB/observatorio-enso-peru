@@ -480,7 +480,7 @@ def test_an_emergency_counts_by_when_it_happened_and_not_by_when_it_was_publishe
                             ("Lluvias intensas de noviembre", NOW - timedelta(days=30)), ("Peligro inminente por lluvias intensas", None))
     assert (piura["reports"], piura["reportsOther"]) == (2, 3) == (d["counts"]["reportes72h"], d["counts"]["reportesOtros"])
     assert piura["reportTitles"] == ["Lluvias de ayer", "Huaico justo a las 72 horas"]
-    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las 72 horas anteriores a esta edición (Piura); "
+    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las 72 horas anteriores al corte (Piura); "
                     "también publicó 2 reportes de hechos anteriores y 1 de peligro inminente.")
     assert sorted(r["fact"] for r in d["reports"]) == ["anterior", "anterior", "inminente", "reciente", "reciente"]  # ninguno se pierde
 
@@ -490,11 +490,12 @@ def test_a_date_that_cannot_be_is_unread_and_never_told_as_old(occurred):
     """Sin fecha, con una que no llega, con el año pasado escrito en enero o posterior al propio reporte: puede ser de hoy."""
     d, piura, text = _danos(("Lluvias intensas", occurred))
     assert (piura["reports"], piura["reportsOther"], d["reports"][0]["occurred"], d["reports"][0]["fact"]) == (0, 1, None, "sin-fecha")
-    assert text == "El INDECI publicó 1 reporte sin fecha legible del hecho en las 72 horas anteriores a esta edición."
+    assert text == "El INDECI publicó 1 reporte sin fecha legible del hecho en las 72 horas anteriores al corte."
 
 
-@pytest.mark.parametrize("days,fact", [(333, "anterior"), (334, "sin-fecha"), (366, "sin-fecha"), (367, "anterior")])
+@pytest.mark.parametrize("days,fact", [(364, "anterior"), (365, "sin-fecha"), (367, "sin-fecha"), (368, "sin-fecha"), (396, "sin-fecha"), (397, "anterior")])
 def test_only_a_date_a_year_back_is_taken_for_a_wrong_year(days, fact):
+    """El INDECI publica hasta un mes después del hecho: el año equivocado suma 365 días a esa demora."""
     it = {"date": NOW.isoformat(), "occurred": (NOW - timedelta(days=days)).isoformat()}
     assert B._fact(it, NOW) == fact
 
@@ -508,6 +509,19 @@ def test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_dang
     assert "7 de 7" in log.events[0].message and "y 2 más" in log.events[0].message
 
 
+def test_an_imminent_danger_is_not_an_emergency_even_with_a_date():
+    d, piura, _ = _danos(("Peligro inminente por lluvias intensas", NOW - timedelta(hours=9)))
+    assert (piura["reports"], d["reports"][0]["fact"]) == (0, "inminente")
+
+
+def test_a_zero_never_stands_alone_when_a_report_has_no_readable_date():
+    """En la tabla, el correo y el CSV: un 0 se lee como calma, y ese reporte puede ser de hoy."""
+    d, piura, _ = _danos(("Huaico", None), ("Lluvias de ayer", NOW - timedelta(days=10)))
+    assert B.damage_count(piura) == "0 + 1 sin fecha" and B.damage_count({"reports": 4, "reportsUndated": 0}) == "4"
+    row = next(r for r in csv.DictReader(io.StringIO(B.csv_segments(d))) if r["departamento"] == "Piura")
+    assert (row["reportes_danos_72h"], row["reportes_sin_fecha"]) == ("0", "1")
+
+
 def test_each_kind_of_report_is_told_in_singular_and_plural():
     say = lambda **n: B._others_text([{"fact": k.replace("_", "-")} for k, x in n.items() for _ in range(x)])  # noqa: E731
     assert say(anterior=1) == "1 reporte de un hecho anterior"
@@ -515,7 +529,7 @@ def test_each_kind_of_report_is_told_in_singular_and_plural():
     assert say(anterior=15, inminente=2, sin_fecha=1) == "15 reportes de hechos anteriores, 2 de peligro inminente y 1 sin fecha legible del hecho"
     assert say(inminente=2) == "2 reportes de peligro inminente" and say() == ""
     assert _danos(("Lluvias intensas", NOW - timedelta(hours=2)))[2] == \
-        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las 72 horas anteriores a esta edición (Piura)."
+        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las 72 horas anteriores al corte (Piura)."
     assert _danos()[2] is None
 
 

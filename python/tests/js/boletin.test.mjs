@@ -136,7 +136,7 @@ test('la fila del boletín dice cuántas provincias y peligros no nombra, y la t
   assert.match(texto(segRow(PIURA, {}, T('25T04:00:00'))), /lluvias · huaicos · oleaje · y 2 más Piura, Ayabaca, Huancabamba, Morropón y 4 más /);
   const tarjeta = texto(depDetail({ segments: [PIURA] }, '20', T('25T04:00:00')));
   assert.match(tarjeta, /Paita, Sullana, Talara y Sechura/);
-  assert.match(tarjeta, /Sin emergencias ocurridas en las 72 h anteriores a esta edición/);
+  assert.match(tarjeta, /Sin emergencias ocurridas en las 72 h anteriores al corte/);
 });
 
 test('la tarjeta de un departamento tiene todos sus avisos, los que pasan de cinco detrás de un botón', () => {
@@ -167,6 +167,7 @@ test('los reportes que no son de una emergencia de estas horas van aparte y dice
   assert.match(dice(0, [nov, sinFecha]), /Ninguna emergencia con fecha en las 72 h.*: 2 Huaico \(no se leyó cuándo ocurrió; puede ser reciente\) De noviembre/);
   assert.doesNotMatch(dice(0, [nov, sinFecha]), /Sin emergencias/);
   assert.doesNotMatch(dice(1, [ayer]), /Otro/);
+  assert.match(texto(segRow({ ...PIURA, reports: 0, reportsUndated: 2 }, {}, T('25T04:00:00'))), / 0 \+ 2 sin fecha/);
 });
 
 test('la nota de empate nombra, para el papel, los que quedaron fuera de la hoja', () => {

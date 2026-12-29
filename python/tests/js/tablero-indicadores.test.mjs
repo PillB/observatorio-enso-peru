@@ -140,6 +140,8 @@ test('las emergencias se cuentan por la fecha del hecho, como en el Boletín', (
   const f = reune(vista(), { ...NADA, boletin: { ...BOLETIN, reports } }).find((x) => x.id === 'emergencias');
   assert.match(f.texto, /^1 reporte\. El último: De ayer/);
   assert.doesNotMatch(String(f.cuerpo()), /De noviembre|Ya salió|Quebrada/);
+  const solo = reune(vista(), { ...NADA, boletin: { ...BOLETIN, reports: [rep('Huaico', 'sin-fecha', null)] } }).find((x) => x.id === 'emergencias');
+  assert.match(solo.texto, /ningún reporte con fecha de ese plazo\. Hay 1 sin fecha legible/);
 });
 
 test('el escenario de una temporada que pasó sale «Atrasado»', () => {
