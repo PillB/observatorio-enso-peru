@@ -37,3 +37,10 @@ recolector: esperaba 1 682 026 bytes bajados y hubo 1 681 920. El lector cuenta 
 al final (189 bytes en ese archivo). Si la red entrega aparte los últimos 106, no se cuentan. La cuenta de muertes no cambia. La prueba nueva
 corta el archivo en ese punto y falla con la condición anterior; las tres que pedían el peso exacto exigen ahora todos los archivos del ZIP,
 con su índice como único margen.
+
+## Después: el primer enlace de Noticias
+
+La corrida 52525811250 falló en `test_items_link_to_live_source_and_archived_copy`: buscaba «Nota original» en la primera entrada, y ese día
+la primera era un aviso hidrológico del SENAMHI, que solo existe como datos y enlaza bien a «Página del SENAMHI» y a sus datos. La página
+estaba bien. La prueba mira ahora todas las entradas a la vista: cada una enlaza a su nota, o a la página de la institución y al archivo de
+datos. Falla si a un aviso así le falta su archivo de datos o su página.

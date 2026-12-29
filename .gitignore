@@ -2,6 +2,7 @@
 # no se versiona en main (ver docs/operaciones.md).
 /public/data/
 /public/tablero/dengue/
+/public/tablero/estaciones/
 
 # Python
 __pycache__/

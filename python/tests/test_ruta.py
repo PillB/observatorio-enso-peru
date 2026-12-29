@@ -479,3 +479,80 @@ def test_con_la_letra_agrandada_despues_de_abrir_el_menu_no_se_sale(abre):  # no
     p.wait_for_timeout(600)
     assert p.evaluate("() => { const n = document.querySelector('#nav'); return n.scrollWidth - n.clientWidth; }") <= 1
     expect(p.locator("#nav .nav-more > button")).to_be_visible()
+
+
+#: Una vista de mentira, sintética, para mover los tiempos a mano: el alto sostenido y lo que se repone al terminar.
+VISTA = """async () => { window.lugar = await import('/assets/js/lib/lugar.js');
+  const raiz = window.raiz = document.querySelector('#main');
+  raiz.innerHTML = `<form><input id="t-texto" value=""><button type="submit">Enviar</button></form>
+    <select id="t-lista"><option value="a" selected>a</option><option value="b">b</option></select>
+    <button type="button" id="t-uno" aria-pressed="false">Uno</button><button type="button" id="t-dos" aria-pressed="true">Dos</button>
+    <details id="t-caja"><summary>Caja</summary>dentro</details>`;
+  for (const b of raiz.querySelectorAll('button[aria-pressed]')) b.addEventListener('click', () => {
+    raiz.querySelectorAll('button[aria-pressed]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); }); }"""
+
+
+def test_el_reloj_de_una_vista_anterior_no_suelta_la_de_ahora(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("() => { lugar.sostiene(raiz, { y: 0, alto: 900 }).termina({}); }")
+    p.wait_for_timeout(700)
+    p.evaluate("() => { lugar.sostiene(raiz, { y: 0, alto: 1500 }); }")
+    p.wait_for_timeout(900)  # aquí venció el reloj de 1,2 s de la primera
+    assert p.evaluate("raiz.style.minHeight") == "1500px"
+    assert p.evaluate("lugar.sostenido()")
+
+
+@pytest.mark.parametrize("toca", [True, False])
+def test_lo_que_la_persona_cambia_mientras_carga_no_lo_pisa_lo_guardado(abre, toca):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("""() => { raiz.querySelector('#t-texto').value = 'viejo'; raiz.querySelector('#t-lista').value = 'b';
+      raiz.querySelector('#t-caja').open = true; const l = lugar.tomaLugar(raiz);
+      raiz.querySelector('#t-texto').value = ''; raiz.querySelector('#t-lista').value = 'a'; raiz.querySelector('#t-caja').open = false;
+      raiz.querySelector('#t-dos').click(); l.pulsados = [{ camino: '#t-uno', etiqueta: 'button', texto: 'Uno' }];
+      window.h = lugar.sostiene(raiz, l); }""")
+    if toca:
+        p.locator("#t-texto").fill("nuevo")
+        p.locator("#t-lista").press("ArrowDown")  # con el teclado: select_option no cuenta como un toque de la persona
+        p.locator("#t-lista").press("ArrowUp")
+        p.locator("#t-caja summary").click()
+        p.locator("#t-caja summary").click()
+        p.locator("#t-dos").click()
+        p.locator("#t-texto").blur()
+    p.evaluate("() => h.termina({})")
+    visto = p.evaluate("""() => [raiz.querySelector('#t-texto').value, raiz.querySelector('#t-lista').value,
+      raiz.querySelector('#t-caja').open, raiz.querySelector('#t-dos').getAttribute('aria-pressed')]""")
+    assert visto == (["nuevo", "a", False, "true"] if toca else ["viejo", "b", True, "false"])
+
+
+def test_lo_que_se_toca_despues_de_soltar_la_pagina_tampoco_se_pisa(abre):  # noqa: F811
+    """Un enlace dentro de la página suelta el desplazamiento antes de que la vista termine de cargar."""
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("""() => { raiz.querySelector('#t-texto').value = 'viejo'; const l = lugar.tomaLugar(raiz);
+      raiz.querySelector('#t-texto').value = ''; window.h = lugar.sostiene(raiz, l); lugar.sueltaTodo(); }""")
+    p.locator("#t-texto").fill("nuevo")
+    p.locator("#t-texto").blur()
+    p.evaluate("() => h.termina({})")
+    assert p.locator("#t-texto").input_value() == "nuevo"
+
+
+def test_una_seccion_que_la_persona_plego_y_una_opcion_que_cambio_se_quedan_asi(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/zona")
+    p.evaluate(VISTA)
+    p.evaluate("""() => { raiz.insertAdjacentHTML('beforeend', `<label><input type="radio" name="g" id="t-r1">1</label>
+        <label><input type="radio" name="g" id="t-r2">2</label><section id="t-sec" class="foldable">
+        <button type="button" class="fold-btn">Plegar</button></section>`);
+      document.addEventListener('fold:reveal', (e) => e.detail.classList.remove('folded'));
+      raiz.querySelector('#t-r1').checked = true; const l = lugar.tomaLugar(raiz);
+      raiz.querySelector('#t-r1').checked = false; raiz.querySelector('#t-sec').classList.add('folded');
+      window.h = lugar.sostiene(raiz, l); }""")
+    p.locator("#t-r2").check()
+    p.locator("#t-sec .fold-btn").press("Enter")
+    p.evaluate("() => h.termina({})")
+    assert p.evaluate("() => [raiz.querySelector('#t-r2').checked, raiz.querySelector('#t-sec').classList.contains('folded')]") == [True, True]
