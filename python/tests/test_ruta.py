@@ -108,12 +108,13 @@ def test_una_parte_abierta_en_otra_ventana_abre_su_pestana(abre):  # noqa: F811
 def test_una_pagina_que_no_existe_lo_dice(abre):  # noqa: F811
     p = abre(TELEFONO)
     _abre(p, "#/avisos-de-hoy")
-    expect(p.locator("#banner")).to_contain_text("Este sitio no tiene una página «avisos-de-hoy»")
+    expect(p.locator("#banner")).to_contain_text("no tiene la página")
+    assert "avisos-de-hoy" not in p.locator("#banner").inner_text()
     p.evaluate("location.hash = '#/datos'")
-    expect(p.locator("#banner")).not_to_contain_text("no tiene una página")
+    expect(p.locator("#banner")).not_to_contain_text("no tiene la página")
     p.evaluate("location.hash = '#/<img src=x onerror=window.mal=1>'")
-    expect(p.locator("#banner")).to_contain_text("<img src=x onerror=window.mal=1>")
-    assert p.evaluate("window.mal") is None
+    expect(p.locator("#banner")).to_contain_text("no tiene la página")
+    assert p.evaluate("window.mal") is None and p.locator("#banner img").count() == 0
 
 
 def test_elegir_en_las_listas_no_sube_la_pagina_y_atras_vuelve(abre):  # noqa: F811
@@ -420,3 +421,61 @@ def test_lo_que_se_toma_de_una_vista_vuelve_a_su_sitio_aunque_no_tenga_id(abre):
     assert r["misma"] == r["antes"]
     assert r["otra"]["pulsados"] == ["false", "false"]
     assert r["otra"]["listas"] == ["b", "y"] and r["otra"]["texto"] == "escrito"
+
+
+def test_ir_de_b_a_a_y_volver_no_esconde_avisos(abre):  # noqa: F811
+    """Pasar a la A borraba la marca de las listas que se cortan solas, y al volver a la B se escondían sus avisos."""
+    p = abre(COMPUTADORA)
+    _abre(p, "?sitio=A#/noticias?ver=mapa")
+    propias = p.locator("#main ul.feed[data-clip='1'] > li:visible")
+    expect(propias.first).to_be_visible()
+    antes = propias.count()
+    for version in ("B", "A", "B"):
+        p.locator("#ver-btn").click()
+        p.locator(f"#ver-pop input[name=sitio][value={version}]").check()
+        p.keyboard.press("Escape")
+        p.wait_for_timeout(500)
+        assert propias.count() == antes, version
+        assert p.locator("#main ul.feed[data-clip='1'].clipped").count() == 0
+
+
+def test_una_direccion_inventada_no_escribe_su_texto_en_el_aviso(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/ALERTA%20ROJA%20DE%20TSUNAMI")
+    expect(p.locator("#banner")).to_contain_text("no tiene la página")
+    assert "TSUNAMI" not in p.locator("#banner").inner_text()
+
+
+def test_una_parte_escrita_en_la_barra_deja_la_direccion_de_la_pestana(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/boletin")
+    p.evaluate("location.hash = '#bol-sub'")
+    p.wait_for_timeout(600)
+    assert p.url.endswith("#/boletin")
+    expect(p.locator("#main h1")).to_contain_text("Boletín")
+
+
+def test_volver_no_repone_la_aceptacion_ni_una_respuesta_a_medias_ni_guarda_el_titulo(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/boletin")
+    casilla = p.locator("#main input[name=acepto]")
+    casilla.evaluate("e => { e.checked = true; }")
+    _va_y_vuelve(p)
+    expect(casilla).not_to_be_checked()
+    _abre(p, "#/asistente")
+    p.locator("#qa-log").evaluate("e => { e.innerHTML = '<div class=\\'qa-turn\\'><p class=\\'qa-wait\\'>Buscando</p></div>'; }")
+    _va_y_vuelve(p)
+    expect(p.locator("#qa-log .qa-wait")).to_have_count(0)
+    p.reload()
+    expect(p.locator("#main h1")).to_be_visible()
+    guardado = p.evaluate("sessionStorage.getItem('enso-lugares')")
+    assert guardado and "texto" not in guardado
+
+
+def test_con_la_letra_agrandada_despues_de_abrir_el_menu_no_se_sale(abre):  # noqa: F811
+    p = abre((1920, 900))
+    _abre(p, "?sitio=A#/metodologia")
+    p.evaluate("document.documentElement.style.fontSize = '200%'")
+    p.wait_for_timeout(600)
+    assert p.evaluate("() => { const n = document.querySelector('#nav'); return n.scrollWidth - n.clientWidth; }") <= 1
+    expect(p.locator("#nav .nav-more > button")).to_be_visible()

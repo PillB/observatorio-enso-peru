@@ -116,7 +116,8 @@ function fitNav(nav = $('#nav')) {
 
 /** Al cambiar el ancho (no el alto: la barra del teléfono aparece y se va al desplazar), la fila se vuelve a repartir. */
 function refit() {
-  const nav = $('#nav'), w = String(document.documentElement.clientWidth);
+  // El ancho, y el tamaño de la letra: con la letra agrandada con la página abierta, la fila se salía de la pantalla.
+  const nav = $('#nav'), w = `${document.documentElement.clientWidth}/${getComputedStyle(document.documentElement).fontSize}`;
   if (nav.dataset.w === w) return;
   nav.dataset.w = w;
   fitNav(nav);
@@ -248,6 +249,7 @@ export function edgeHint(row) {
 function watchRow(row) {
   if (!row || row.dataset.edge) return;
   row.dataset.edge = '1';
+  if (window.ResizeObserver) new ResizeObserver(() => refit()).observe(row);
   row.addEventListener('scroll', () => edgeHint(row), { passive: true });
   // Con el teclado, la pestaña enfocada sale del borde desvanecido (WCAG 2.2, 2.4.11: el foco no queda tapado).
   // Solo con el teclado (:focus-visible): un toque también enfoca, y mover la fila entre el «bajar» y el «subir» del dedo
@@ -346,14 +348,15 @@ function unfoldAll(main) {
     delete sec.dataset.fold;
     $(':scope > .fold-btn', sec)?.remove();
   });
-  $$('ul.feed[data-clip]', main).forEach((ul) => { reveal(ul); delete ul.dataset.clip; });
+  // «b» es la marca de lo cortado aquí; «1» la usan las listas que se cortan solas y no quieren que se toquen.
+  $$('ul.feed[data-clip="b"]', main).forEach((ul) => { reveal(ul); delete ul.dataset.clip; });
 }
 
 function clipLists(main) {
   for (const ul of $$('ul.feed', main)) {
     const n = ul.children.length;
     if (ul.dataset.clip || n <= LIST_MAX + 3) continue;
-    ul.dataset.clip = '1';
+    ul.dataset.clip = 'b';
     ul.classList.add('clipped');
     const b = document.createElement('button');
     b.type = 'button';

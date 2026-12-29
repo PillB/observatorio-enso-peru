@@ -42,8 +42,9 @@ function marca(que) {
   try { history[que]({ lugar: ahora, pagina }, ''); } catch { /* sin historial (un marco de pruebas) */ }
 }
 
-/** Lo que sobrevive a recargar o a salir del sitio y volver: solo la altura de la página, nunca lo escrito. */
-const ligero = ({ y, alto, ancla }) => ({ y, alto, ancla });
+/** Lo que sobrevive a recargar o a salir del sitio y volver: solo la altura de la página. Nunca lo escrito, ni el título
+ * que había delante, que puede ser el nombre del distrito de la persona. */
+const ligero = ({ y, alto }) => ({ y, alto, ancla: null });
 
 function anota(lugar) {
   if (!ahora || !lugar) return;

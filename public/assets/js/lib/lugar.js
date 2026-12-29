@@ -72,7 +72,8 @@ const valor = (el) => (deMarcar(el) ? el.checked : el.value);
 /** Un formulario que se envía (la suscripción, la pregunta): lo suyo lo escribió la persona, no sale de la dirección. */
 const deFormulario = (el) => Boolean(el.form && $('[type="submit"]', el.form));
 
-const campos = (raiz) => $$('input, select, textarea', raiz).filter((el) => !SIN_GUARDAR.includes(el.type))
+// La casilla de aceptación no se repone: aceptar es cosa de cada persona, cada vez.
+const campos = (raiz) => $$('input, select, textarea', raiz).filter((el) => !SIN_GUARDAR.includes(el.type) && el.name !== 'acepto')
   .map((el) => ({ sena: sena(el, raiz), v: valor(el), propio: deFormulario(el) }));
 
 const PULSADOS = 'button[aria-pressed="true"], button[aria-expanded="true"]:not(.fold-btn, .clip-btn)';
@@ -211,7 +212,12 @@ const VISITA = new Map();
 /** Guarda y repone lo que una vista marca con ``data-conserva`` (la conversación del Asistente) mientras dure la visita,
  * también si la persona vuelve por el menú y no con Atrás. Es HTML que la propia vista ya escribió con sus escapes. */
 export function conserva(raiz, vista) {
-  $$('[data-conserva][id]', raiz).forEach((el) => VISITA.set(`${vista}#${el.id}`, el.innerHTML));
+  $$('[data-conserva][id]', raiz).forEach((el) => {
+    // Una respuesta que aún se buscaba no llegará nunca a la copia: se quita la pregunta, no queda «Buscando…».
+    const copia = el.cloneNode(true);
+    $$('.qa-wait', copia).forEach((w) => w.closest('.qa-turn')?.remove());
+    VISITA.set(`${vista}#${el.id}`, copia.innerHTML);
+  });
 }
 export function reponeVisita(raiz, vista) {
   $$('[data-conserva][id]', raiz).forEach((el) => { const v = VISITA.get(`${vista}#${el.id}`); if (v) el.innerHTML = v; });

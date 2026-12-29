@@ -17,7 +17,8 @@ SITE_JS = ROOT / "public" / "assets" / "js"
 # subpestañas del tablero, que escribe solo si la dirección sigue siendo la que abrió: ``anota`` separa las partes con
 # «/», y ``routeOwner`` escribe filtros con «?». Lo prueba tablero-publico.test.mjs y, en el navegador,
 # test_anotar_despues_de_irse_no_devuelve_a_la_persona. Y el enrutador (lib/ruta.js), que no es una vista: una sola
-# escritura, para un enlace a una parte de la página, al abrir y antes de que nadie escuche los cambios de dirección.
+# escritura, para un enlace a una parte de la página («#bol-sub»): al abrir pone la de su pestaña, y si se escribe con el
+# sitio abierto, devuelve la que había.
 ALLOWED = {"lib/dom.js", "sitio.js", "tablero/publico.js", "lib/ruta.js"}
 
 
@@ -54,13 +55,15 @@ def test_el_anfitrion_del_tablero_mira_de_quien_es_la_direccion_antes_de_escribi
     assert re.search(r"direccion\.hash !== abierta\) return;\s*historia\.replaceState\(", texto)
 
 
-def test_el_enrutador_solo_corrige_la_direccion_al_abrir():
-    """Lo que justifica que lib/ruta.js esté en ALLOWED: una sola escritura, la llama solo ``openAnchor``, y ``openAnchor``
-    corre una vez al arrancar, antes de escuchar «hashchange»: no hay otra pestaña a la que quitarle la dirección."""
+def test_el_enrutador_solo_corrige_la_direccion_por_una_parte_de_la_pagina():
+    """Lo que justifica que lib/ruta.js esté en ALLOWED: una sola escritura (``corrige``), y solo la piden quien abre el
+    sitio en una parte (``openAnchor``) y quien escribe una parte con el sitio abierto (``onAnchor``, por ``parte``, que
+    devuelve la dirección que había). Ninguna de las dos pone una pestaña fija sobre otra que la persona haya pedido.
+    En el navegador: test_una_parte_escrita_en_la_barra_deja_la_direccion_de_la_pestana."""
     ruta = (SITE_JS / "lib" / "ruta.js").read_text(encoding="utf-8")
     assert ruta.count("replaceState(") == 1
+    assert ruta.count("corrige(") == 2  # su declaración y ``parte``
     app = (SITE_JS / "app.js").read_text(encoding="utf-8")
-    assert app.count("RUTA.corrige(") == 1
-    assert re.search(r"function openAnchor\(\) \{[^}]*\}?[^}]*RUTA\.corrige\(", app)
+    assert app.count("RUTA.corrige(") == 1 and app.count("RUTA.parte(") == 1
     assert app.count("openAnchor()") == 2  # su declaración y la llamada del arranque
     assert app.index("\n  openAnchor();") < app.index("window.addEventListener('hashchange'")

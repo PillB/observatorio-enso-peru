@@ -1601,7 +1601,7 @@ function renderBanner() {
   if (S.newer) parts.push(html`<div class="notice notice-info" role="status">${raw(ICON.info)}<p>Hay una actualización más reciente (${F.fmtDateTime(S.newer.generatedAt)}). <button type="button" class="linkish" id="pub-reload">Ver los datos nuevos</button></p></div>`);
   if (S.mismatch.length && !S.newer) parts.push(html`<div class="notice notice-alert" role="alert">${raw(ICON.octagon)}<p>Algunos archivos (${S.mismatch.join(', ')}) pertenecen a otra publicación y no se muestran. <button type="button" class="linkish" id="pub-reload">Recargar la página</button></p></div>`);
   if (S.failed.size) parts.push(failedNote());
-  if (S.unknown) parts.push(html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>Este sitio no tiene una página «${S.unknown}». El enlace puede ser antiguo o estar mal copiado. Esto es el Resumen; el resto está en el menú.</p></div>`);
+  if (S.unknown) parts.push(html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>Este sitio no tiene la página que pide ese enlace. El enlace puede ser antiguo o estar mal copiado. Esto es el Resumen; el resto está en el menú.</p></div>`);
   const h = unhealthy();
   if (h) parts.push(html`<div class="notice notice-warn">${raw(ICON.triangle)}<p>En la última actualización ${h.sourcesTotal - h.sourcesOk} de ${h.sourcesTotal} fuentes no respondieron con normalidad. Los datos afectados muestran su fecha real. <a href="#/metodologia">Ver detalle</a></p></div>`);
   const age = pubAgeHours();
