@@ -183,12 +183,14 @@ export const CAPAS = {
 /** De qué filas de modelo1.js lee cada capa. */
 const DE_SALUD = ['salud', 'enfermedades'], FILAS = { 'lluvia-gente': ['lluvia'], 'quebradas-gente': ['quebradas'], 'agua-gente': ['agua'], 'dengue-pico': DE_SALUD, 'lluvia-medida': ['lluvia'], respiratorias: DE_SALUD, camas: ['salud'], uviclin: ['salud'], uci: ['salud'], dengue: DE_SALUD, leptospirosis: DE_SALUD, muertes: DE_SALUD, diarreas: DE_SALUD };
 
+/** De qué indicadores es cada capa de salud: el motivo de una que falta sale de los suyos, y no del dengue atrasado de su misma fila. */
+const SUYOS = { camas: 'camas-', uviclin: 'camas-', uci: 'camas-', dengue: 'dengue-', 'dengue-pico': 'dengue-', muertes: 'dengue-', leptospirosis: 'leptospirosis-', respiratorias: 'respiratorias-', diarreas: 'diarreas-' };
 function lee(id, filas) {
   const { lee: lector, ...capa } = CAPAS[id], lista = filas.filter((f) => (FILAS[id] || [id]).includes(f.id)).flatMap((f) => f.lista);
   const { de, ...dado } = lector(lista);
   const falta = !dado.deptos.size;
   return { id, ...capa, ...dado, falta, atrasada: de.length > 0 && de.every((i) => !vivo(i)), hora: masViejo(de), quien: de[0]?.institucion || '',
-    motivo: falta ? lista.find((i) => !vivo(i) && i.motivo)?.motivo || 'No llegó su fuente' : '' };
+    motivo: falta ? lista.find((i) => !vivo(i) && i.motivo && i.familia.startsWith(SUYOS[id] || ''))?.motivo || 'No llegó su fuente' : '' };
 }
 
 /** «Lo más grave»: el nivel oficial más alto de cada departamento y de qué peligro es. Los colores que el Tablero pone por acuerdo no

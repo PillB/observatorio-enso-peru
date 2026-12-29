@@ -37,9 +37,14 @@ const hoy = (x) => [
 const nombra = (x, extra) => `${x.titulo}${extra ? ` (${extra})` : ''}`;
 const seguidos = (l) => enumera(l, l.length);
 
+/** Con tres o más, la lista ocupaba dos renglones para nombrar lo que ya se ve arriba. */
+const loQueSigue = (siguen) => {
+  if (!siguen.length) return '';
+  return siguen.length < 3 ? `Sigue a la vista: ${seguidos(siguen.map((x) => nombra(x, x.porque)))}. ` : `Siguen a la vista ${siguen.length} que quitó: están en alerta o no se quitan. `;
+};
 /** Lo que la persona quitó de una lista, con su nivel de hoy, y lo que se ve igual, con su motivo. */
 export function quitado(que, lista) {
   const { fuera, siguen } = que || { fuera: [], siguen: [] };
   if (!fuera.length && !siguen.length) return '';
-  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${siguen.length ? html`Sigue a la vista: ${seguidos(siguen.map((x) => nombra(x, x.porque)))}. ` : ''}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'tarjetas' ? 'Afuera' : 'Adentro'}</span></button></li>`;
+  return html`<li class="tb-otros">${fuera.length ? html`Fuera de su vista: ${seguidos(fuera.map((x) => nombra(x, hoy(x))))}. ` : ''}${loQueSigue(siguen)}<button type="button" class="tb-link" data-muestra="${lista}">Mostrar todo<span class="visually-hidden"> lo que quité de ${lista === 'tarjetas' ? 'Afuera' : 'Adentro'}</span></button></li>`;
 }

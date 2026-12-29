@@ -60,7 +60,7 @@ function cuentaAntes(lista) {
 /** Lo mismo en pocas palabras, para el televisor. */
 const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'ocupadas por dengue', medicinas: 'faltas de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
-export const deLejos = ({ id, que }) => (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
+export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
 /** Provincias con aviso de lluvia. Sin provincias, los departamentos: es lo que llega cuando no hay ningún aviso. */
 function enLluvia({ lista }) {
   const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), vivos = suyos.filter(vivo);
@@ -142,8 +142,12 @@ function fallecidosDe(lista, id) {
 /** Sin la semana, lo acumulado del año: dice menos, pero no es un hueco. */
 function delAnio(base, id, lista) {
   const i = dePais(lista, `${id}-casos`);
-  return i && i.valor !== null ? { ...(vivo(i) ? dado : viejo)({ ...base, que: `${CASOS[id]} en ${i.datosHasta.slice(0, 4)}` }, fmtNumber(i.valor), vivo(i) ? '' : i, i), extra: 'acumulado del año' } : null;
+  if (!i || i.valor === null) return null;
+  const [grande, de] = enMillones(i.valor), va = { ...base, que: `${de}${CASOS[id]} en ${i.datosHasta.slice(0, 4)}`, lejos: `${de}${DE_LEJOS[id]} en ${i.datosHasta.slice(0, 4)}` };
+  return { ...(vivo(i) ? dado(va, grande, '', i) : viejo(va, grande, i)), extra: 'acumulado' };
 }
+/** [cifra, lo que va delante de qué se cuenta]. Siete cifras no caben en la tarjeta: «1,4» y «millones de episodios». */
+const enMillones = (v) => (v < 1e6 ? [fmtNumber(v), ''] : [fmtNumber(v / 1e6, 1), 'millones de ']);
 /** «casos» o, en las diarreas, «episodios»: una persona puede tener varios en el año. */
 const CASOS = { dengue: 'casos de dengue', leptospirosis: 'casos de leptospirosis', diarreas: 'episodios de diarrea', neumonias: 'neumonías en toda la población', respiratorias: 'infecciones respiratorias en menores de 5' };
 const frenteALaAnterior = (v) => (v === 0 ? 'sin cambio' : `${v > 0 ? 'subió' : 'bajó'} ${fmtNumber(Math.abs(v))} %`);
@@ -190,15 +194,7 @@ const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
 const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const f = todas.find((x) => x.id === de); return { de, ...cuenta(f || { lista: [] }, todas) }; });
 
-// --- Lo que falta y lo que no cabe en un número -----------------------------------------------------------------------
-
-/** Lo que se espera ver en un tema y hoy nadie publica o nadie anotó. Por decisión del dueño
- * no ocupa la primera vista: se dice al abrir el tema. */
-const AUSENTES = {
-  servicios: [['luz', 'Electricidad', () => true, 'sin dato: su lector aún no está encendido']],
-  inundacion: [['impacto', 'Fallecidos por lluvias y huaicos', (i) => i.familia === 'impacto-fallecidos', 'nadie los anotó hoy']],
-};
-const ausentes = (id, filas) => (AUSENTES[id] || []).filter(([de, , es]) => !filas.find((f) => f.id === de)?.lista.some((i) => es(i) && vivo(i) && i.valor !== null)).map(([de, titulo, , texto]) => ({ de, titulo, texto, falta: true }));
+// --- Lo que no cabe en un número -----------------------------------------------------------------------
 
 /** ¿Ese número dice por qué la fila está alta? Uno que falta, no; uno sin nivel, solo si el nivel lo puso el Tablero contando. */
 const explica = (x, f) => x.de === f.id && x.hay && ((x.rango ?? 0) >= rangoDe(f) || Boolean(f.propio));
@@ -232,7 +228,7 @@ export function cincoTemas(todas) {
     const numeros = cuentan(NUMEROS[id], todas);
     const nivel = peorDe(suyas) || sinNivel(suyas, numeros);
     return {
-      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas, numeros), sinDato: ausentes(id, todas), despues: cuentan(DESPUES[id], todas),
+      id, titulo, capas, filas: suyas, nivel, numeros, mas: otrosAltos(suyas, numeros), despues: cuentan(DESPUES[id], todas),
       chip: nivel.chip, palabra: nivel.palabra, lista: suyas.flatMap((f) => f.lista), grupo: suyas.length && suyas.every((f) => f.grupo === 'calma') ? 'calma' : CHIP[suyas.some((f) => f.grupo === 'crisis')],
       texto: numeros.filter((x) => x.hay).map((x) => `${x.grande} ${x.que}`).join('; '),
       falta: suyas.filter((f) => sinLeer(f) || f.falta).map((f) => f.titulo).join(', '),

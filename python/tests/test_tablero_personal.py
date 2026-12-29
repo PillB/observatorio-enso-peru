@@ -543,7 +543,7 @@ def test_un_tema_quitado_vuelve_solo_cuando_sube_a_naranja_y_no_se_va_si_la_fuen
 def _con_enfermedades(api, chip: int | None) -> None:
     """Deja a Enfermedades con el nivel que se pide, o sin ninguna fuente. Es el único tema del ejemplo que se puede quitar hoy: los tres
     peligros están en alerta o sin dato, y el sanitario se ve siempre."""
-    otros = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] != "enfermedades"]
+    otros = [i for i in api.docs["externo"]["indicadores"] if i["dimension"] not in ("enfermedades", "salud")]
     uno = {**next(i for i in EJEMPLOS["externo"]["indicadores"] if i["dimension"] == "salud"), "id": "x-enfermedades:PE", "dimension": "enfermedades"}
     nivel = {"rango": chip, "texto": "x", "escala": "CDC", "original": chip}
     api.docs["externo"]["indicadores"] = otros + ([] if chip is None else [{**uno, "estado": "vigente", "datosHasta": "2027-01-04T12:00:00Z", "nivel": nivel}])

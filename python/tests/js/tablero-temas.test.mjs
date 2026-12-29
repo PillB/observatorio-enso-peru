@@ -90,14 +90,19 @@ test('de lejos, un aviso se cuenta con la palabra de hoy: provincias, o departam
   assert.deepEqual([dice('2001'), dice('20')], ['provincias con aviso', 'departamentos con aviso']);
 });
 
-test('electricidad y fallecidos por lluvias, sin dato: no ocupan la primera vista y se dicen al abrir el tema', () => {
-  for (const [id, titulo] of [['servicios', 'Electricidad'], ['inundacion', 'Fallecidos por lluvias']]) {
-    const f = filas(lluvia('20', 1)), t = cincoTemas(f).find((x) => x.id === id);
-    assert.doesNotMatch(texto(tarjeta(t, AHORA)), new RegExp(titulo));
-    assert.match(texto(detalleTema(t, leeCapas(f), AHORA, f)), new RegExp(titulo));
-  }
-  const con = filas(ind('impacto-fallecidos', 'PE', 'impacto', { valor: 3 }));
-  assert.deepEqual(cincoTemas(con).find((t) => t.id === 'inundacion').sinDato, [], 'con el dato, el aviso se va solo');
+test('electricidad y fallecidos por lluvias, sin dato: no se nombran ni en la tarjeta ni al abrir el tema, como lo pidió el dueño', () => {
+  const f = filas(lluvia('20', 1));
+  for (const t of cincoTemas(f)) assert.doesNotMatch(texto(tarjeta(t, AHORA)) + texto(detalleTema(t, leeCapas(f), AHORA, f)), /Electricidad|Fallecidos por lluvias|lector/);
+});
+
+test('más de un millón se dice en millones, con su palabra', () => {
+  const [, , , x] = tema('enfermedades', ind('diarreas-casos', 'PE', 'salud', { valor: 1435435 })).numeros;
+  assert.deepEqual([x.grande, x.que], ['1,4', `millones de episodios de diarrea en ${HOY.slice(0, 4)}`]);
+});
+
+test('una capa que falta dice su motivo, y no el de otro dato de su misma fila', () => {
+  const { camas } = capasDe(ind('dengue-se', 'PE', 'salud', { estado: 'atrasado', motivo: 'boletín viejo' }), ind('camas-disponibles', 'PE', 'salud', { estado: 'sin_dato', motivo: 'el panel no respondió' }));
+  assert.equal(camas.motivo, 'el panel no respondió');
 });
 
 test('un número se nombra aunque no haya llegado nada de su tema, y ninguno sale dos veces', () => {

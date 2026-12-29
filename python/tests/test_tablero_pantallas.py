@@ -872,7 +872,7 @@ def _salud_larga() -> dict:
 def test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud(abre, request, letra, ancho, alto):
     page, _ = abre(_salud_larga(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     assert page.evaluate(DESBORDES if ancho > 390 else "[]") == []
-    page.click("[data-tema='sanitario']")
+    page.click("[data-tema='enfermedades']")
     fila = page.locator("#detalle [data-dimension='salud'] .tb-linea").first
     assert fila.inner_text() == ("Dengue: 20.849 casos del 29 nov al 5 dic, igual que la anterior; muertes por toda causa en setiembre: 20 % menos "
                                  "que hace un año")
