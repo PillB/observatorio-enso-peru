@@ -94,7 +94,7 @@ const publico = anfitrion({ raiz: $('#publica'), lista: SUBPESTANAS });
 const pantallas = pintor($('#pantallas'));
 /** Las secciones van una debajo de otra: la misma regla con que tablero.css las apila. */
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
-const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id) });
+const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, ids: TEMAS.map((t) => t.id), raiz: $('#pantallas') });
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -275,9 +275,14 @@ function detalleBloque(id, b) {
     ${suyas.length ? html`<h3>Por verificar</h3>${detalleGrupo(suyas, vista.t)}` : html`<p>Nada por verificar en este bloque.</p>`}`;
 }
 
+/** Un tema como se ve ahora: en la sala no se siguen los números ni el cálculo de nadie, y su explicación tampoco. */
+function temaDe(id) {
+  const t = vista.temas.find((x) => x.id === id);
+  return modo.activo() ? t : propia.conSuyos(t, vista.filas);
+}
 /** Uno de los cinco temas: sus números, qué significan y dónde. */
 function abreUnTema(id) {
-  const t = propia.conSuyos(vista.temas.find((x) => x.id === id), vista.filas);
+  const t = temaDe(id);
   abre(t.titulo, detalleTema(t, vista.mapa.capas, vista.t, vista.filas), partes('externo'));
 }
 function numeroDe(id) {
@@ -559,7 +564,7 @@ function siTarda() {
 }
 
 async function empieza() {
-  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), tema: (id) => explicaTema(propia.conSuyos(vista.temas.find((t) => t.id === id), vista.filas), vista.t) } });
+  explicador({ propias: { mio: propia.explica, semaforo: (id) => explicaSemaforo(numeroDe(id)), tema: (id) => explicaTema(temaDe(id), vista.t) } });
   usaTema();
   escucha();
   $('#ingreso-publico').hidden = !SUBPESTANAS.length;

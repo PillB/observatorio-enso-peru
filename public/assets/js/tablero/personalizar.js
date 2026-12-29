@@ -2,10 +2,13 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conDiseno, conFormula, conNumerosDe, conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { CABEN, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
+import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
+import { grupoNivel } from './elegir-nivel.js';
+import { METODOS } from './nivel-tema.js';
+import { CABEN, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
@@ -37,7 +40,7 @@ const grupo = (titulo, nota, cosas) => html`<section class="tb-grupo-p"><h3>${ti
 
 const seccionesDe = (pref, pantalla) => renglones(pref, pantalla).flat().map((id) => ({
   lista: pantalla, id, nombre: SECCION[id],
-  nota: SE_PLIEGAN.includes(id) ? html`<label class="tb-plegar"><input type="checkbox" data-casilla="plegadas:${id}" aria-label="Plegada: ${SECCION[id]}" ${pref.plegadas.includes(id) ? html`checked` : ''}> Plegada</label>` : '',
+  nota: SE_PLIEGAN.includes(id) ? html`<label class="tb-plegar"><input type="checkbox" data-casilla="plegadas:${id}" aria-label="Plegada: ${SECCION[id]}" ${pref.plegadas.includes(id) ? html`checked` : ''} ${esLaUltima(pref.plegadas, id) ? html`disabled title="Es la única abierta"` : ''}> Plegada</label>` : '',
 }));
 
 /** Los elementos de una lista en el orden de la persona, con su casilla y lo que hay que saber antes de quitarlos. */
@@ -55,13 +58,28 @@ function listas(v, pref, altos, ids) {
     ${v.bloques ? grupo('Bloques de «Frente interno»', 'Un bloque que quitó vuelve solo cuando sus datos vencen.', elementos('bloques', v.bloques, v.bloques.map((b) => b.id), pref, notaBloque)) : ''}`;
 }
 
+/** Las secciones abiertas de cada renglón del diseño: solo las que van juntas se reparten el ancho. */
+const deVecinas = (pref, diseno = pref.diseno) => renglonesDe(disenoDe(diseno), renglones(pref, 'amanecio')).map((ids) => ids.filter((id) => !pref.plegadas.includes(id)));
+const partesDe = (pref, ids, diseno = pref.diseno) => partes(ids, pref.anchos, disenoDe(diseno).normal);
+
+/** Vistas ya hechas y, para quien no arrastra, un botón de menos y uno de más por cada sección abierta. */
+function grupoAnchos(pref, apilada) {
+  if (apilada) return '';
+  const va = repartoDe(pref.plegadas, pref.anchos), { fijo } = disenoDe(pref.diseno), son = fijo ? [] : deVecinas(pref).filter((x) => x.length > 1).flatMap((x) => Object.entries(partesDe(pref, x)));
+  const paso = (id, n, signo, dice) => html`<button type="button" class="tb-btn tb-mueve" data-ensancha="${id}:${n}" aria-label="${dice}: ${SECCION[id]}"><span aria-hidden="true">${signo}</span></button>`;
+  return html`<section class="tb-grupo-p"><h3>Ancho de las secciones</h3><p class="tb-nota">${fijo ? 'Elija una vista. En este diseño los bordes no se arrastran: la tabla necesita todo su ancho.' : 'Elija una vista, o arrastre en la pantalla el borde entre dos secciones. Doble clic en el borde vuelve al ancho normal.'}</p>
+    <div class="tb-disenos" role="radiogroup" aria-label="Ancho de las secciones">${REPARTOS.map((r) => html`<label class="tb-diseno"><input type="radio" name="reparto" data-reparto="${r.id}" ${r.id === va ? html`checked` : ''}> <span><strong>${r.nombre}</strong></span></label>`)}</div>
+    ${son.length ? html`<ul class="tb-armadas" aria-label="Ancho de cada sección">${son.map(([id, n]) => html`<li><span>${SECCION[id]}: ${Math.round(n)} de 100</span><span class="tb-mueven">${paso(id, -5, '−', 'Más angosta')}${paso(id, 5, '+', 'Más ancha')}</span></li>`)}</ul>` : ''}</section>`;
+}
+
 function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso, borrador }) {
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
       <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
-      ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}` : ''}
+      ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
+      ${amanecio ? grupoAnchos(pref, apilada) : ''}
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
@@ -69,9 +87,9 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso, borrado
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
-function suyos({ diseno, numeros }) {
-  const n = Object.keys(numeros).length;
-  return [diseno !== DE_BASE && `diseño «${disenoDe(diseno).nombre}»`, n && `números propios en ${n} ${n === 1 ? 'tema' : 'temas'}`].filter(Boolean);
+function suyos({ diseno, numeros, niveles, anchos }) {
+  const n = Object.keys(numeros).length, c = Object.keys(niveles).length;
+  return [diseno !== DE_BASE && `diseño «${disenoDe(diseno).nombre}»`, n && `números propios en ${n} ${n === 1 ? 'tema' : 'temas'}`, c && `color propio en ${c} ${c === 1 ? 'tema' : 'temas'}`, Object.keys(anchos).length > 0 && 'anchos propios'].filter(Boolean);
 }
 
 // --- El estado de la vista ------------------------------------------------------------------------------------------
@@ -81,7 +99,7 @@ function suyos({ diseno, numeros }) {
  * afuera. ``ids``: los temas de «Frente externo», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
-export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
+export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
   let { valor: pref, aviso } = lee(almacen);
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
   let prueba = null, borrador = null; // el diseño que se está comparando y la fórmula a medio armar: ninguno se guarda
@@ -172,6 +190,20 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
     dice(`${puso ? '' : 'No se cambió: esa lista ya es otra en otra pestaña. '}${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
   }
+  /** Cómo queda el color de un tema después de tocar su cálculo: cambia detrás de la ventana. */
+  function diceColor(tema, antes) {
+    const { color } = conNiveles(conNumeros([temaDe(tema)], entera.filas, pref), pref)[0];
+    dice(`${temaDe(tema).titulo}: ${antes} Su color: ${color.palabra.toLowerCase()}.`);
+  }
+  function metodo({ dataset, value }) {
+    cambia((p) => conMetodo(p, dataset.metodo, value));
+    diceColor(dataset.metodo, `${METODOS[value].nombre}.`);
+  }
+  function peso({ dataset, value }) {
+    const [tema, id] = dataset.peso.split(':');
+    cambia((p) => conPeso(p, tema, id, Number(value)));
+    diceColor(tema, Number(value) ? 'cuenta.' : 'no cuenta.');
+  }
   function campo({ dataset, value }) {
     borrador = dataset.campo === 'nivel' ? conCampo(borrador, 'limite', value) : conCampo(borrador, dataset.campo, value);
     alArmar();
@@ -210,6 +242,22 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     dice(`Borrado: ${tituloDe({ medida, ...f })}. Su lugar quedó libre. Con «Deshacer estos cambios» vuelve, mientras no cierre esta ventana.`);
   }
 
+  /** Le da a una sección lo que le quita a la de al lado: la que sigue o, si es la última, la anterior. */
+  function ensancha(cual) {
+    const [id, paso] = cual.split(':');
+    const suyas = (p) => deVecinas(p).find((x) => x.length > 1 && x.includes(id));
+    cambia((p) => {
+      const van = suyas(p);
+      if (!van) return p; // otra pestaña la plegó
+      const k = van.indexOf(id), son = partesDe(p, van);
+      return conAnchos(p, junta(p.anchos, conAncho(son, id, van[k + 1] ?? van[k - 1], son[id] + Number(paso)), disenoDe(p.diseno).normal));
+    });
+    if (suyas(pref)) dice(`${SECCION[id]}: ${Math.round(partesDe(pref, suyas(pref))[id])} de 100.`);
+  }
+  if (raiz) {
+    bordes({ raiz, lee: (ids) => partesDe(pref, ids, prueba || pref.diseno), guarda: (nuevos) => { cambia((p) => conAnchos(p, junta(p.anchos, nuevos, disenoDe(prueba || p.diseno).normal))); }, pliega: (id) => { cambia((p) => conPliegue(p, id, true)); raiz.querySelector(`[data-pliega="${id}"]`)?.focus(); } });
+  }
+
   /** Comparar cambia lo que se ve y nada más: se guarda solo al decir «Quedarme con este». */
   function compara(id) {
     prueba = id;
@@ -222,6 +270,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     casilla,
     numero: eligeNumero,
     campo,
+    metodo,
+    peso,
+    reparto: ({ dataset }) => { const r = REPARTOS.find((x) => x.id === dataset.reparto); cambia((p) => conReparto(p, r), `${r.nombre}.`); },
     diseno: ({ dataset }) => cambia((p) => conDiseno(p, dataset.diseno), `Diseño: ${disenoDe(dataset.diseno).nombre}.`),
     donde: ({ dataset, checked }) => { borrador = conLugar(borrador, dataset.donde, checked); alArmar(); },
   };
@@ -291,9 +342,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
       const diseno = disenoDe(prueba || pref.diseno), { disposicion } = suya;
+      if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(pref, diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
-        ...suya, temas: conNumeros(suya.temas, v.filas, pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
-        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio) },
+        ...suya, temas: conNiveles(conNumeros(suya.temas, v.filas, pref), pref), diseno, compara: prueba, desglose: diseno.desglose ? v.filas : null,
+        disposicion: { ...disposicion, amanecio: renglonesDe(diseno, disposicion.amanecio), normal: diseno.normal, ...(diseno.fijo && { anchos: null }) },
       };
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
@@ -311,13 +363,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     /** El número elegido o armado por la persona con ese id, calculado con ``filas``; null si es uno de los de siempre. */
     numero: (id, filas) => numeroPor(id, filas, pref.formulas),
     /** Un tema para su ventana: primero los números de la persona y después los que no se ven en la tarjeta. */
-    conSuyos: (t, filas) => conNumeros([t], filas, pref)[0],
+    conSuyos: (t, filas) => conNiveles(conNumeros([t], filas, pref), pref)[0],
     cierra() { entera = null; prueba = null; pinta(); },
     acciones: {
       personalizar: abre,
       listo: () => dialogo.close(),
       deshacer: () => cambia(() => antes, 'Deshecho: la vista volvió a como estaba al abrir esta ventana.'),
       siempre: () => cambia(original, 'Volvió la vista original.'),
+      ensancha,
       arma,
       agrega,
       borra,

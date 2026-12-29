@@ -1,0 +1,43 @@
+# 2026-12-29 · Elegir cómo se calcula el color de un tema
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | El color de un tema es siempre el peor de sus indicadores. El propietario pidió poder usar el promedio u otra cuenta, dar a cada indicador un peso de 0 a 1 y ver la cuenta al pasar el puntero | `los tres métodos dan lo que sale a mano` |
+| R1 | Que cada persona ajuste su vista sin que una alerta desaparezca sin decirlo. Papeles: DAT, UX, QRE | `un rojo que no cuenta o queda promediado se dice…` |
+| R2 | Se leyó cómo juntan niveles el JRC de la Comisión Europea, INFORM y los tableros de gestión; abajo | Ninguna |
+| R3 | 1: un puntaje de 0 a 100 por tema (parece más exacto de lo que es). 2: «al menos N en rojo» (con temas de 2 a 5 indicadores, N no significa lo mismo). 3: media geométrica (con verde igual a 0, un solo verde lo borra todo). Elegida 4: el peor, el del medio y el promedio, sobre la misma función | La misma de R0 |
+| R4 | Abajo | Las pruebas que se nombran |
+| R5 | `nivel-tema.js` recibe `{metodo, pesos}`; sin ellos da lo de siempre. `elegir-nivel.js` dibuja la parte de la ventana | `sin elegir nada, manda el peor…` |
+| R6 | Todas las combinaciones de tres indicadores, cuatro pesos y tres métodos | `ningún método da un color peor que el peor…` |
+| R7 | T390 a T395 | Ver abajo |
+| R8 | Falta que alguien que no la hizo la use sin ayuda | Ninguna |
+
+## Qué dicen las fuentes
+
+- Un promedio deja que lo bueno tape lo malo, siempre en la misma medida, y necesita cantidades, no solo un orden; sus pesos dicen cuánto de uno compensa a otro, y no
+  cuánto importa ([JRC, *Aggregation*, 2023](https://knowledge4policy.ec.europa.eu/sites/default/files/COIN_2023_Step%206.%20Aggregation.pdf), láminas 4, 8 y 9). La mediana con pesos usa
+  solo el orden (lámina 13).
+- [INFORM Severity](https://drmkc.jrc.ec.europa.eu/inform-index/INFORM-Severity/Methodology) usa el mínimo, el máximo y dos medias según el paso, y no da resultado si falta una de sus tres dimensiones.
+- No se halló una fuente sobre promediar rojo, ámbar y verde, ni sobre cuánto exagera «el peor» al sumar indicadores. Dos páginas que se buscaron no abrieron: la de un
+  programa de tableros y el estudio del JRC sobre la regla «si uno falla, fallan todos».
+
+## Compensaciones
+
+- **T390.** El promedio pone números a los colores: verde 0, amarillo 0,5, ámbar 1 y rojo 2. Esa distancia la elegimos nosotros. Por eso no es lo de siempre.
+- **T391.** Con «El peor de todos», una fracción no cambia nada: el indicador cuenta o no cuenta. La ventana lo dice y no la ofrece.
+- **T392.** Lo que pone una institución no lleva peso ni entra en el promedio: si es peor que el resultado, manda.
+- **T393.** Un peso de 0 sí puede dejar un tema en verde con un indicador en rojo. Se dice en la cuenta y en la ventana, y la franja de avisos, el titular, el mapa, la sala y el papel no
+  siguen la vista de nadie.
+- **T394.** Si falta el dato de más de la mitad del peso, se usa el peor de todos y se dice: lo que queda no representa al tema.
+- **T395.** Los pesos son de cada navegador: dos personas pueden ver el mismo tema con distinto color. La cabecera dice «color propio en 1 tema».
+- **T427.** Los seis precios de alimentos se reparten el peso de un solo indicador, porque miden casi lo mismo. Contados uno por uno, en un promedio valían más que la energía, el agua y las
+  vías juntas, y si no llegaban se dejaba de promediar. Los casos y los hospitalizados por una misma enfermedad sí cuentan por separado: quien no lo quiera les baja el peso.
+
+## Decision red team
+
+1. Un promedio esconde un rojo. Fixed: «1 en rojo no se refleja» (`un rojo que no cuenta o queda promediado se dice…`).
+2. Alguien baja un aviso oficial. Fixed: `lo de una institución no se baja…`, `test_lo_que_pone_una_institucion_no_ofrece_peso`.
+3. Un indicador sin dato cuenta como verde y mejora el promedio. Fixed: `sin dato no es verde…`.
+4. Se quitan todos los que tienen color y el tema dice «Sin aviso». Fixed: dice «Sin color» (`si se quita todo lo que tiene color…`).
+5. Lo guardado está roto y deja un tema más calmado. Fixed: vuelve al peor de todos (`un cálculo guardado que no se entiende…`).
+6. Nadie puede rehacer la cuenta. Fixed: sale escrita con sus números (`la cuenta del promedio se muestra entera…`).

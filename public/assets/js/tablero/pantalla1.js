@@ -13,8 +13,9 @@ import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
 import { leyendaMapa } from './mapa.js';
 import { mirar } from './mirar.js';
+import { loTapado } from './nivel-tema.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
-import { chip, chipResultado, enlace, hora } from './piezas.js';
+import { chip, chipResultado, enlace, hora, luz } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
 import { claveSemaforo, panelMapa, tarjeta, tiraMapa } from './temas-vista.js';
 import { sinCierres, sinVias, viasDe } from './vias.js';
@@ -29,6 +30,22 @@ const bloque = (b, ahora) => html`<li><button type="button" class="tb-bloque${b.
 
 /** Lo que dice «Frente interno» plegada: todos sus bloques, también los que la persona quitó. Plegada y sin ellos, un cierre no se vería en ninguna parte. */
 const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b) => [b.grande, `${b.titulo}${b.vencidos ? `, ${vencidos(b.vencidos)}` : ''}`, b.vencidos > 0]));
+
+const peorPrimero = (temas) => [...temas].sort((a, b) => (b.color.rango ?? -1) - (a.color.rango ?? -1));
+/** Lo que dice «Frente externo» plegada: el color de cada tema, el peor primero, lo que ese color no refleja y lo que no es de ninguno, como el estado de El Niño. */
+const tiraAfuera = (temas, sueltas) => [
+  ...peorPrimero(temas).map((t) => [luz(t.color.rango, `${t.color.palabra}:`, t.color.equipo), `${t.titulo}${t.color.rango === null ? `: ${t.color.palabra.toLowerCase()}` : ''}${loTapado(t.color) ? `. ${loTapado(t.color)}` : ''}`, false]),
+  ...sueltas.map((f) => [f.titulo, f.texto, false]),
+];
+const cuantosTemas = (n) => `${n} ${n === 1 ? 'tema' : 'temas'}`;
+/** Lo que cabe en una tira angosta: el peor color y en cuántos temas; si algo en rojo no se refleja; cuántos temas no se saben, para que callar no parezca calma; y el estado de El Niño. */
+function peorDe(temas, sueltas) {
+  const [peor] = peorPrimero(temas), rango = peor?.color.rango, son = temas.filter((t) => t.color.rango === rango).length;
+  const tapan = temas.filter((t) => t.color.tapados[0]?.rango === 3).length, faltan = temas.filter((t) => ['sin_dato', 'atrasado'].includes(t.color.chip)).length;
+  return html`<span class="tb-peor">${rango ? html`${luz(rango, `${peor.color.palabra}:`, peor.color.equipo)} <span class="tb-peor-n">${cuantosTemas(son)}</span>` : ''}
+    ${tapan ? html`<span class="tb-peor-n">Rojo sin reflejar: ${cuantosTemas(tapan)}</span>` : ''}${faltan ? html`<span class="tb-peor-n">Falta dato: ${cuantosTemas(faltan)}</span>` : ''}${sueltas.map((f) => html`<span class="tb-peor-n tb-peor-suelta">${f.titulo}: ${f.texto.replace(/ \(.*$/, '')}</span>`)}</span>`;
+}
+const conVencidos = (bloques) => { const n = (bloques || []).reduce((t, b) => t + b.vencidos, 0); return n ? html`<span class="tb-peor">${chip('vencido', vencidos(n))}</span>` : ''; };
 
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 /** Lo que no es de ninguno de los cinco: el estado de El Niño, un tema que esta página no conoce y lo que viene de antes. */
@@ -49,19 +66,25 @@ const botonDesglose = (desglose, { pliega }, diseno, compara) => (pliega && !com
 const queMira = ({ capa, depto, numero }) => html`<span class="tb-nota tb-clave">${numero ? loDelMapa(numero) : capa.titulo}${depto ? `, ${DEP_NAMES[depto]}` : ''}</span>`;
 const deAdentro = (bloques, fuera, ahora) => (bloques ? html`<ul class="tb-bloques">${bloques.map((b) => bloque(b, ahora))}${quitado(fuera, 'bloques')}</ul>` : html`<p class="tb-vacio">Sin datos internos. Ingrese para verlos.</p>`);
 
+/** Las clases de la pantalla: de ellas dependen los tamaños (tablero.css). */
+function clasesDe(temas, diseno, disposicion, desglose) {
+  const alguno = (que) => temas.some((t) => t.numeros.some((x) => x[que])), conAnchos = !diseno.fijo && (Object.keys(disposicion.anchos || {}).length > 0 || disposicion.plegadas.includes('afuera'));
+  return ['tb-p1', `tb-d-${diseno.id}`, conAnchos && 'tb-anchos', desglose && 'tb-con-desglose', alguno('elegido') && 'tb-con-propios', alguno('semaforo') && 'tb-con-sem'].filter(Boolean).join(' ');
+}
 /** ``diseno``: uno de disenos.js. ``compara``: el que se está probando, si la persona los compara. Sin vista de nadie, el de siempre. */
 const DE_NADIE = { sueltas: [], agravantes: [], dichos: [], desglose: null, diseno: DISENOS[0], compara: null, caben: {}, quitado: {}, disposicion: DISPOSICION };
 export function pantalla1(vista, ahora) {
   const { temas, sueltas, agravantes, dichos, mapa: del, bloques, contraste, proximo, demo, desglose, diseno, compara, caben, quitado: fuera, disposicion } = { ...DE_NADIE, ...vista };
   const mapa = { ...del, numero: temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === del.kpi) || null };
+  const deAfuera = [...temas, ...(fuera.temas?.fuera || [])]; // plegada, lo que la persona quitó no se vería en ninguna parte
   const son = {
-    afuera: { junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}`, demo: { externo: demo.externo },
+    afuera: { resumen: () => tiraAfuera(deAfuera, sueltas), peor: peorDe(deAfuera, sueltas), junto: html`${claveSemaforo(temas)}${botonDesglose(desglose, disposicion, diseno, compara)}`, demo: { externo: demo.externo },
       cuerpo: html`<ul class="tb-temas">${temas.map((t) => tarjeta(t, ahora, { filas: desglose, partido: diseno.partido, puesto: mapa.kpi }))}</ul>${alPie(sueltas, agravantes, dichos, quitado(fuera.temas, 'tarjetas'))}` },
     mapa: { junto: queMira(mapa), demo: { externo: demo.externo }, resumen: () => tiraMapa(mapa),
       cuerpo: panelMapa(mapa, leyendaMapa(mapa.capa, mapa.numero), ahora, { caben: diseno.caben || caben.lugares, lista: diseno.lista }) },
-    adentro: { junto: '', demo: { interno: demo.interno }, resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) },
+    adentro: { junto: '', demo: { interno: demo.interno }, peor: conVencidos(bloques), resumen: () => tiraAdentro([...(bloques || []), ...(fuera.bloques?.fuera || [])]), cuerpo: deAdentro(bloques, fuera.bloques, ahora) },
   };
-  const clases = ['tb-p1', `tb-d-${diseno.id}`, desglose && 'tb-con-desglose', temas.some((t) => t.numeros.some((x) => x.elegido)) && 'tb-con-propios', temas.some((t) => t.numeros.some((x) => x.semaforo)) && 'tb-con-sem'].filter(Boolean).join(' ');
+  const clases = clasesDe(temas, diseno, disposicion, desglose);
   return html`<div class="${clases}">${paneles(son, disposicion, 'amanecio')}
     ${compara ? barraCompara(compara) : alPieDe(proximo, contraste)}
   </div>`;

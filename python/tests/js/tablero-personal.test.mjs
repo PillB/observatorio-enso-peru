@@ -86,7 +86,7 @@ test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () 
 test('una vista guardada con las doce filas de antes se lee: el mapa toma el lugar de «No cuadra» y lo de las filas no estorba', () => {
   const de = (x) => P.lee(almacen(JSON.stringify(x)).f);
   const vieja = { v: 1, orden: { amanecio: ['adentro', 'nocuadra', 'afuera'], temas: ['salud', 'agua'] }, plegadas: ['nocuadra', 'adentro'], ocultos: { temas: { lluvia: 2 }, bloques: { entorno: 0 } } };
-  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [] }, aviso: '' });
+  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [], niveles: {}, anchos: {} }, aviso: '' });
 });
 
 const BUENA = { v: 1, orden: { tarjetas: ['agua'] }, plegadas: ['mapa'], ocultos: { tarjetas: { salud: 0 } } };
@@ -104,12 +104,14 @@ for (const [caso, valor] of Object.entries(ILEGIBLES)) {
   });
 }
 
-test('«Frente externo» no se pliega aunque lo diga lo guardado, y un tema desconocido no estorba', () => {
+test('en «Cómo amaneció» queda siempre una sección abierta, aunque lo guardado las pliegue todas, y un tema desconocido no estorba', () => {
   const a = almacen(JSON.stringify({ ...BUENA, plegadas: ['afuera', 'mapa', 'lluvia'], ocultos: { tarjetas: { volcanes: 0 } } }));
   const { valor, aviso } = P.lee(a.f);
-  assert.deepEqual([valor.plegadas, aviso], [['mapa'], '']);
+  assert.deepEqual([valor.plegadas, aviso], [['afuera', 'mapa'], '']);
+  assert.deepEqual(P.lee(almacen(JSON.stringify({ ...BUENA, plegadas: ['afuera', 'mapa', 'adentro', 'medidas'] })).f).valor.plegadas, ['mapa', 'adentro', 'medidas']);
   assert.deepEqual(ve(dibujada([fila('agua'), fila('salud')], valor)), ['agua', 'salud']);
-  assert.deepEqual(P.conPliegue(P.DE_SIEMPRE, 'afuera', true).plegadas, []);
+  const dos = P.conPliegue(P.conPliegue(P.DE_SIEMPRE, 'afuera', true), 'mapa', true);
+  assert.deepEqual([dos.plegadas, P.conPliegue(dos, 'adentro', true).plegadas], [['afuera', 'mapa'], ['afuera', 'mapa']]);
 });
 
 test('un navegador que no deja guardar lo dice, al leer y al escribir', () => {

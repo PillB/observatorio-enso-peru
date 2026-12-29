@@ -9,7 +9,7 @@ import { enUno, giro, PALABRA, sinSubir } from './cifras.js';
 import { desglosa, dondeDe, loDelMapa, noSuma, porDepartamento } from './donde.js';
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
-import { cuantosMandan, explicaNivel, rumboDelTema } from './nivel-tema.js';
+import { cuantosMandan, explicaNivel, loTapado, rumboDelTema } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { cuandoFue, esDe, turnoDe } from './tiempo.js';
@@ -138,6 +138,9 @@ const rojosAparte = (t) => {
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
 
+/** Con el método o los pesos de la persona, algo puede estar peor que el color del tema: se dice en la tarjeta y no solo al tocar. */
+const tapado = (c) => (loTapado(c) ? html`<p class="tb-tema-mas tb-tapado">${luz(c.tapados[0].rango, '', !c.tapados[0].oficial)} ${loTapado(c)} en el color del tema</p>` : '');
+
 /** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
  * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
@@ -161,7 +164,7 @@ const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-lin
 export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
   const grandes = t.numeros.filter((x) => !x.linea);
   return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${deQueFecha(grandes)}<div class="tb-renglones">${renglones(t.numeros.filter((x) => x.linea), ahora)}${masDe(t)}</div>${rojosAparte(t)}</li>`;
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${deQueFecha(grandes)}<div class="tb-renglones">${renglones(t.numeros.filter((x) => x.linea), ahora)}${masDe(t)}</div>${rojosAparte(t)}${tapado(t.color)}</li>`;
 };
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------

@@ -1,8 +1,10 @@
 // Lo que cada persona elige ver y en qué orden. Solo presentación: nunca los datos, los permisos ni las reglas de gravedad.
-// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, un peso de 0 a 2 de lo que se quitó, y de cada
+// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, un peso de 0 a 2 de lo que se quitó, cómo se calcula el color de cada tema, y de cada
 // fórmula, su límite y los departamentos que elige. Nunca un dato, un resultado ni un nombre (docs/tablero/preferencias.md).
+import { revisaAnchos } from './anchos.js';
 import { DE_BASE, disenoDe } from './disenos.js';
 import { CUANTAS, revisaFormula } from './formulas.js';
+import { DE_BASE_NIVEL, METODOS, PESOS } from './nivel-tema.js';
 import { TEMAS } from './temas.js';
 
 const CLAVE = 'enso-tablero-preferencias-v1';
@@ -13,15 +15,19 @@ export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muest
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
 export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
 export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', previstos: 'Frente externo', 'mapa-viene': 'Mapa', medidas: 'Medidas y señales' };
-/** Las que se pliegan a un lado. «Frente externo» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
-export const SE_PLIEGAN = ['mapa', 'adentro', 'mapa-viene', 'medidas'];
+/** Las que se pliegan a un lado. En «Cómo amaneció» queda siempre una abierta. */
+export const SE_PLIEGAN = ['afuera', 'mapa', 'adentro', 'mapa-viene', 'medidas'];
+/** ¿Es la única abierta de «Cómo amaneció»? Plegarla dejaría la pantalla sin nada. */
+export const esLaUltima = (plegadas, id) => SECCIONES.amanecio.includes(id) && SECCIONES.amanecio.every((x) => x === id || plegadas.includes(x));
 
 /** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */
 const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
 const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
+/** ``anchos``: las partes de cada sección de «Cómo amaneció» (anchos.js); vacío, los de siempre. */
+/** ``niveles``: de cada tema, cómo se calcula su color y los pesos que no son 1; solo si no es lo de siempre. */
 /** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [] });
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {} });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -50,8 +56,11 @@ export const conOrden = (pref, lista, ids, original = []) => ({ ...pref, orden: 
 /** Los dos que siguen reciben cómo tiene que quedar, y no «lo contrario de antes»: con dos pestañas, lo de antes pudo cambiar. */
 export function conPliegue(pref, id, plegada) {
   const demas = pref.plegadas.filter((x) => x !== id);
-  return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) ? [...demas, id] : demas };
+  return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) && !esLaUltima(demas, id) ? [...demas, id] : demas };
 }
+export const conAnchos = (pref, anchos) => ({ ...pref, anchos });
+/** Una vista ya hecha (anchos.js, REPARTOS). Lo plegado en «Lo que viene» no cambia. */
+export const conReparto = (pref, { plegadas, anchos }) => ({ ...pref, anchos, plegadas: [...pref.plegadas.filter((id) => !SECCIONES.amanecio.includes(id)), ...plegadas] });
 /** Quita ``id`` de la vista, con lo que pesa hoy; con ``peso`` nulo, lo devuelve. */
 export function conOculto(pref, lista, id, peso) {
   const { [id]: _, ...demas } = pref.ocultos[lista] || {};
@@ -65,6 +74,14 @@ export function conNumerosDe(pref, tema, ids, original) {
   const { [tema]: _, ...demas } = pref.numeros;
   return { ...pref, numeros: !ids.length || ids.join() === original.join() ? demas : { ...demas, [tema]: ids } };
 }
+const nivelDe = (pref, tema) => ({ metodo: DE_BASE_NIVEL, pesos: {}, ...pref.niveles[tema] });
+/** Lo de siempre no se guarda. */
+function conNivel(pref, tema, { metodo, pesos }) {
+  const { [tema]: _, ...demas } = pref.niveles, son = Object.fromEntries(Object.entries(pesos).filter(([, w]) => w !== 1));
+  return { ...pref, niveles: metodo === DE_BASE_NIVEL && !Object.keys(son).length ? demas : { ...demas, [tema]: { metodo, pesos: son } } };
+}
+export const conMetodo = (pref, tema, metodo) => conNivel(pref, tema, { ...nivelDe(pref, tema), metodo });
+export const conPeso = (pref, tema, id, peso) => { const { metodo, pesos } = nivelDe(pref, tema); return conNivel(pref, tema, { metodo, pesos: { ...pesos, [id]: peso } }); };
 /** Una fórmula nueva, con el primer id libre. Devuelve también ese id; '' si no se entiende o ya hay muchas. */
 export function conFormula(pref, x) {
   const usados = pref.formulas.map((f) => f.id), n = Array.from({ length: CUANTAS + 1 }, (_, k) => k + 1).find((k) => !usados.includes(`f${k}`)), f = revisaFormula({ ...x, id: `f${n}` });
@@ -73,11 +90,12 @@ export function conFormula(pref, x) {
 /** La fórmula se va de la lista y del tema que la mostraba. */
 export function sinFormula(pref, id) {
   const numeros = Object.entries(pref.numeros).map(([t, ids]) => [t, ids.filter((x) => x !== id)]).filter(([, ids]) => ids.length);
-  return { ...pref, numeros: Object.fromEntries(numeros), formulas: pref.formulas.filter((f) => f.id !== id) };
+  const sin = { ...pref, numeros: Object.fromEntries(numeros), formulas: pref.formulas.filter((f) => f.id !== id) };
+  return Object.keys(pref.niveles).reduce((p, tema) => conPeso(p, tema, id, 1), sin); // la próxima fórmula toma este id, y no su peso
 }
 
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
-export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !Object.keys(pref.numeros).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
 
 export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length;
 /** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
@@ -97,18 +115,25 @@ function deHoy({ temas: _, ...queda }) {
   return queda.amanecio ? { ...queda, amanecio: queda.amanecio.map((id) => (id === 'nocuadra' ? 'mapa' : id)) } : queda;
 }
 
+/** Un tema cuyo cálculo no se entiende vuelve al de siempre, que es el más prudente; los demás quedan. */
+const esNivel = ([t, x]) => TEMAS.some((y) => y.id === t) && esObjeto(x) && Object.hasOwn(METODOS, x.metodo) && esObjeto(x.pesos) && esLista(Object.keys(x.pesos)) && Object.values(x.pesos).every((w) => PESOS.includes(w));
+const nivelesDe = (x) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos }])) : {});
+
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
-function agregado({ diseno, numeros = {}, formulas = [] }) {
+function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {} }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const son = formulas.map(revisaFormula).filter(Boolean);
-  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS) };
+  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS), niveles: nivelesDe(niveles), anchos: revisaAnchos(anchos) };
 }
+
+/** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */
+const abreUna = (plegadas) => (SECCIONES.amanecio.every((id) => plegadas.includes(id)) ? plegadas.filter((id) => id !== 'afuera') : plegadas);
 
 /** Lo guardado, ya revisado, o null si no se entiende. Se guarda lo oculto y no lo visible: así un tema nuevo se ve. */
 export function revisa(x) {
   if (x?.v !== 1 || !esLista(x.plegadas) || !cada(x.orden, CON_ORDEN, esLista) || !cada(x.ocultos, SE_OCULTAN, sonPesos)) return null;
   const mas = agregado(x);
-  return mas && { v: 1, orden: deHoy(x.orden), plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: deHoy(x.ocultos), ...mas };
+  return mas && { v: 1, orden: deHoy(x.orden), plegadas: abreUna(x.plegadas.filter((id) => SE_PLIEGAN.includes(id))), ocultos: deHoy(x.ocultos), ...mas };
 }
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */

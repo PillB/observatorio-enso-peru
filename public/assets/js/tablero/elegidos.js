@@ -2,8 +2,9 @@
 // en su tema: uno guardado en otro se salta. Funciones puras, sin HTML.
 import { calcula, listo } from './formulas.js';
 import { medidaDe, medidasDe } from './medidas.js';
+import { colorDe } from './color-tema.js';
 import { conSemaforo, medidaDelNumero } from './semaforo.js';
-import { cincoTemas, NUMEROS } from './temas.js';
+import { cincoTemas, deLejos, NUMEROS } from './temas.js';
 
 /** Cuántos números caben en un tema sin que la pantalla pase de alto. */
 export const CABEN = 4;
@@ -32,6 +33,9 @@ export function idsDe(tema, son, guardados = []) {
   const hay = new Set(son.map((x) => x.id)), ids = guardados.filter((id) => hay.has(id)).slice(0, CABEN);
   return { ids: ids.length ? ids : tema.numeros.map((x) => x.id), perdidos: guardados.filter((id) => !hay.has(id)) };
 }
+
+/** El color de cada tema con el método y los pesos de la persona. Va aparte: los números, el orden y los avisos no lo siguen. */
+export const conNiveles = (temas, { niveles }) => temas.map((t) => (niveles[t.id] ? { ...t, color: colorDe(t, deLejos, niveles[t.id]) } : t));
 
 /** ``ids`` con ``nuevo`` donde estaba ``era``; sin ``nuevo``, lo quita, y sin ``era``, lo agrega al final. Se busca por su nombre y no por su lugar: otra pestaña
  * pudo quitar uno, y el lugar sería de otro. ``null`` si ya no está, si el nuevo ya se ve o si no cabe. */
