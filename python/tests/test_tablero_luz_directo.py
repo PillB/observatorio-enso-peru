@@ -86,7 +86,7 @@ def test_el_pedido_no_gasta_el_tiempo_de_las_demas_fuentes():
     cliente.client = httpx.Client(transport=httpx.MockTransport(lambda p: plazos.append(p.extensions["timeout"]["connect"]) or httpx.Response(200, content=CUERPO)))
     cliente.max_seconds = 90
     ext_luz_directo.dialogo(cliente, "x")
-    assert len(plazos) == 1 and plazos[0] <= 20
+    assert len(plazos) == 1 and round(plazos[0], 6) <= 20
 
 
 def test_si_tampoco_hay_copia_dice_por_que_fallo_la_fuente():

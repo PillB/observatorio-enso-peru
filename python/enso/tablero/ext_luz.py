@@ -136,9 +136,9 @@ def _sin_cuenta(motivo: str) -> list[dict]:
     return [hueco(f"{familia}:PE", "transporte", nombre, "cortes", LUZ, dict(PERU), motivo) for familia, nombre in (("luz-cortes", CUANTOS), ("luz-abiertos", ABIERTOS))]
 
 
-def _copia(avisos: list, hasta: datetime) -> Optional[str]:
+def _copia(avisos: list, hasta: datetime, que: str = "con datos") -> Optional[str]:
     """Lo que se dice en el sitio si los cortes no vinieron de la fuente, sino del último archivo del flujo."""
-    return f"Copia con datos hasta el {hasta.astimezone(LIMA):%d/%m a las %H:%M}: OSINERGMIN no se pudo leer" if avisos else None
+    return f"Copia {que} hasta el {hasta.astimezone(LIMA):%d/%m a las %H:%M}: OSINERGMIN no se pudo leer" if avisos else None
 
 
 def _empezados(cuerpo: bytes, ahora: datetime) -> tuple[list[dict], datetime]:
@@ -147,7 +147,8 @@ def _empezados(cuerpo: bytes, ahora: datetime) -> tuple[list[dict], datetime]:
 
 
 def _cuentas(todos: list[dict], ahora: datetime, hasta: datetime, copia: Optional[str]) -> list[dict]:
-    hoy = [c for c in todos if _edad(c, ahora) <= HORAS_DIA]
+    """De una copia se cuentan las 24 horas que terminan con ella: medidas desde ahora, una de 23 horas miraba una sola y podía dar 0."""
+    hoy = [c for c in todos if _edad(c, hasta if copia else ahora) <= HORAS_DIA]
     return [_cuenta("PE", hoy, hasta, copia), _abiertos([c for c in todos if _sin_retorno(c, ahora)], hasta, copia),
             *_por_departamento(hoy, hasta, copia)]
 
@@ -162,8 +163,8 @@ def cortes_de_luz(ctx: Contexto) -> Lectura:
     if vieja:
         ctx.capas["luz"] = ListaAtrasada(hasta, copia or vieja)
         return Lectura(_sin_cuenta(copia or vieja), hasta, None, copia or vieja, avisos)
-    ctx.capas["luz"] = [c for c in todos if _se_lista(c, ctx.ahora)], hasta, copia
-    return Lectura(_cuentas(todos, ctx.ahora, hasta, copia), hasta, None,
+    ctx.capas["luz"] = [c for c in todos if _se_lista(c, hasta if copia else ctx.ahora)], hasta, copia
+    return Lectura(_cuentas(todos, ctx.ahora, hasta, _copia(avisos, hasta, "de las 24 horas")), hasta, None,
                    copia or "Las empresas registran con retraso: los de las últimas horas pueden faltar", avisos)
 
 
