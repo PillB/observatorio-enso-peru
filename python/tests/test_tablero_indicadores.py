@@ -186,6 +186,22 @@ def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1280, 720), (1366, 768), (1920, 1080), (390, 844)])
+def test_un_tema_en_ambar_con_un_dato_sin_llegar_dice_que_podria_ser_mas_alto(abre, dia_real, ancho, alto):  # noqa: F811
+    """Tiene que verse en la tarjeta, y no puede empujar nada fuera de la pantalla."""
+    docs = _con_dengue_en_alza(dia_real)
+    medicinas = next(i for i in docs["externo"]["indicadores"] if i["id"] == "medicinas:PE")
+    docs["externo"]["indicadores"].append(medicinas | {"id": "camas-disponibles:PE", "valor": 6000, "denominador": 50000, "unidad": "camas"})  # 88 % ocupadas
+    page, _ = abre(docs, ancho=ancho, alto=alto)
+    tema = page.locator(".tb-tema", has=page.locator("[data-tema='sanitario']"))
+    expect(tema.locator(".tb-parcial")).to_have_text("falta otro dato")
+    assert _sobresale(page, ancho) == []
+    assert ancho < 640 or page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
+    tema.locator(".tb-tono").click()
+    expect(page.locator("#explica")).to_contain_text("el color podría ser más alto")
+
+
+@pytest.mark.browser
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1280, 720), (1920, 1080)])
 def test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo(abre, dia_real, ancho, alto):  # noqa: F811
     page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)

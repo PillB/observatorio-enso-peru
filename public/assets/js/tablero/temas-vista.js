@@ -86,7 +86,7 @@ const RUMBO = { peor: ['▲', 'empeora'], mejor: ['▼', 'mejora'] };
 function porQue(c, ahora) {
   if (!c.mandan.length) return '';
   const rumbo = rumboDelTema(c, ahora), [signo, dice] = RUMBO[rumbo] || [];
-  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo}" title="${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}</small>`;
+  return html`<small class="tb-manda"><span class="tb-manda-que">${c.mandan[0].corto}</span>${signo ? html` <b class="tb-rumbo-${rumbo}" title="${dice}"><span aria-hidden="true">${signo}</span><span class="visually-hidden"> ${dice}</span></b>` : ''}${c.parcial ? html` · <span class="tb-parcial">falta otro dato</span>` : ''}</small>`;
 }
 /** «2 de 5» y el color: cuántos indicadores están así. Al tocarlo sale el cálculo. Sin color no hay nada que mostrar, y se dice con su palabra. */
 function etiqueta({ id, color: c }, ahora) {

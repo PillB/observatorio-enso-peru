@@ -635,6 +635,14 @@ test('un rojo que no es un número grande cuenta y siempre se ve en su tema', ()
   assert.match(texto(tarjeta(t, AHORA)), /energía 1 de 3 Rojo[^]*Rojo: Energía/);
 });
 
+test('un color que lo que falta podría subir lo dice en la tarjeta y en su cálculo; el rojo no, porque ya no sube', () => {
+  const base = { rango: null, chip: 'conteo', palabra: 'Sin color' }, c = (rango, mas) => ({ id: 'x', titulo: 'x', corto: 'x', rango, oficial: false, motivo: '', dice: '', corte: '', quien: '', ...mas }), f = filas(vias(15), cortes(60)), t = cincoTemas(f).find((x) => x.id === 'servicios');
+  const ve = (...l) => { const con = { ...t, color: nivelTema(l, base) }; return [/falta otro dato/.test(String(tarjeta(con, AHORA))), /podría ser más alto/.test(explicaTema(con, AHORA).lineas[0][1])]; };
+  const sinLlegar = c(null, { motivo: 'dato' });
+  assert.deepEqual([ve(c(2), sinLlegar), ve(c(1), sinLlegar), ve(c(3), sinLlegar), ve(c(2), c(null, { motivo: 'corte' })), ve(c(2), c(0))], [[true, true], [true, true], [false, false], [false, false], [false, false]]);
+  assert.doesNotMatch(explicaTema({ ...t, color: nivelTema([c(0), sinLlegar], base) }, AHORA).lineas[0][1], /más alto/, '«Incompleto» ya lo dice');
+});
+
 test('lo que falta no cuenta como verde: sin nada en alerta queda «Incompleto» y dice qué falta', () => {
   const t = temaCon('servicios', vias(1));
   assert.equal(t.color.palabra, 'Incompleto');

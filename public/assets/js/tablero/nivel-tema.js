@@ -18,13 +18,14 @@ function enCalma(cuentan, falta, nivel) {
   return nivel.rango === 0 ? nivel : { rango: null, chip: 'conteo', palabra: 'Sin color' };
 }
 
-/** {rango, chip, palabra, equipo, mandan, cuentan, falta, sinCorte}: el peor de todos. ``mandan``: los que tienen ese color, si pide atención;
- * ``cuentan``: todo lo que tiene color, del peor al mejor; ``equipo``: ninguna institución lo puso en ese color. */
+/** {rango, chip, palabra, equipo, mandan, cuentan, falta, sinCorte, parcial}: el peor de todos. ``mandan``: los que tienen ese color, si pide atención;
+ * ``cuentan``: todo lo que tiene color, del peor al mejor; ``equipo``: ninguna institución lo puso en ese color;
+ * ``parcial``: es lo peor de lo que llegó, y lo que falta podría subirlo. En rojo nunca: ya no puede subir. */
 export function nivelTema(componentes, nivel) {
   const cuentan = componentes.filter((x) => x.rango !== null).sort(peorPrimero), sin = (motivo) => componentes.filter((x) => x.rango === null && x.motivo === motivo).map((x) => x.titulo);
   const [peor] = cuentan, falta = sin('dato'), mandan = peor?.rango ? cuentan.filter((x) => x.rango === peor.rango) : [];
   const es = mandan.length ? { rango: peor.rango, chip: `r${peor.rango}`, palabra: palabraDe(peor), equipo: !peor.oficial } : enCalma(cuentan, falta, nivel);
-  return { rango: es.rango, chip: es.chip, palabra: es.palabra, equipo: Boolean(es.equipo), mandan, cuentan, falta, sinCorte: sin('corte') };
+  return { rango: es.rango, chip: es.chip, palabra: es.palabra, equipo: Boolean(es.equipo), mandan, cuentan, falta, sinCorte: sin('corte'), parcial: mandan.length > 0 && es.rango < 3 && falta.length > 0 };
 }
 /** Hacia dónde va un componente: lo que dice su serie o, si no la tiene, lo que cambió desde la lectura anterior. */
 const rumboDe = (x, ahora) => x.rumbo || giro(x.cambio, ahora)?.tono || null;
@@ -41,6 +42,7 @@ export const cuantosMandan = ({ mandan, cuentan, palabra }) => ({ cuantos: `${ma
 const REGLA = 'El tema toma el peor color de lo que lleva dentro. Quitar un indicador de su vista no lo baja.';
 const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato y no se puede dar por verde.', 'Sin dato': 'No llegó ningún dato de este tema. No quiere decir que esté bien.', Atrasado: 'Lo último que llegó ya venció. No quiere decir que esté bien.',
   'Sin color': 'Nadie fija desde cuánto alertarse en estos indicadores. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
+const PARCIAL = 'Falta un dato: el color podría ser más alto.';
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const frase = (...partes) => partes.filter(Boolean).map((p) => `${mayuscula(p.replace(/\.$/, ''))}.`).join(' ');
 const enLista = (titulo, l) => (l.length ? [[titulo, frase(l.join('; '))]] : []);
@@ -51,7 +53,7 @@ export function explicaNivel(titulo, c, cuando, ahora) {
   const otro = (x) => [mayuscula(x.titulo), frase(palabraDe(x), x.dice)];
   return {
     titulo: `${titulo}: ${c.palabra.toLowerCase()}${c.mandan.length && c.cuentan.length > 1 ? `, ${cuantosMandan(c).cuantos} ${cuantosMandan(c).color}` : ''}`,
-    lineas: [['Cómo se calcula', c.mandan.length ? REGLA : frase(SIN[c.palabra], REGLA)], ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
+    lineas: [['Cómo se calcula', c.mandan.length ? frase(c.parcial ? PARCIAL : '', REGLA) : frase(SIN[c.palabra], REGLA)], ...c.mandan.map(manda), ...c.cuentan.filter((x) => !c.mandan.includes(x)).map(otro),
       ...enLista('Falta el dato, y no cuenta como verde', c.falta), ...enLista('Sin color: nadie fijó un corte', c.sinCorte)],
   };
 }

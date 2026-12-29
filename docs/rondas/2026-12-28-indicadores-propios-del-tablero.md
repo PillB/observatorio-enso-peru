@@ -103,3 +103,9 @@ La segunda ronda se cortó antes de entregar sus hallazgos, pero dejó una pista
 | Qué pasaba | Qué hace ahora | Prueba |
 |---|---|---|
 | Si no llegaba el total del país, o estaba vencido, un departamento en rojo desaparecía de la tarjeta | Se sigue viendo «En rojo: 1 dep.», si el dato de ese departamento es de hoy. El tema queda «Incompleto»: un departamento no le pone color al país | `si no llegó el total del país…` |
+
+Al quitar una por una las fuentes de un documento real salió otra, que también se reprodujo:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Si faltaba el dato que tenía a un tema en rojo, el tema pasaba a ámbar y la tarjeta no decía que ese color podía ser más alto | Junto a lo que manda dice «falta otro dato», y el cálculo empieza con «Falta un dato: el color podría ser más alto». En rojo no lo dice: ya no puede subir | `un color que lo que falta podría subir…` y `test_un_tema_en_ambar_con_un_dato_sin_llegar…` |
