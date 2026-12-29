@@ -67,7 +67,7 @@ NO_SON_LISTA = {
                 "m.slice(0, 3)": "abreviatura de un mes", "by.slice(0, 2)": "suma los dos niveles más altos, riesgo alto y muy alto"},
     "boletin.py": {"t[: n - 1]": "texto con «…»", '")[:2]': "año y mes de «2026-12»", ")[:16]": "la huella del estado", '"")[:1]': "la inicial de un texto", "True)[:2]": "las dos categorías más probables del ENFEN, con su porcentaje",
                    "1][:3]": "abreviatura de un mes", "'top'][:3]": "los tres primeros tras «sobre todo en»", "rep[:3]": "titulares de muestra; la cuenta va en ``reports``",
-                   "0][:300]": "la primera frase de un resumen", '"muyAlto"])[:5]': "los distritos «sobre todo en» del CENEPRED",
+                   '"muyAlto"])[:5]': "los distritos «sobre todo en» del CENEPRED",
                    "recent[:KEEP_RECENT]": "las ediciones que guarda el canal Atom"},
     "boletin_img.py": {"h[0:2]": "el rojo de un color «#rrggbb»", "t[:n]": "texto con «...» en la imagen"},
 }
