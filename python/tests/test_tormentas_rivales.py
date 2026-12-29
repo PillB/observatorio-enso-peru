@@ -105,6 +105,7 @@ def test_se_quitan_el_tapado_y_el_descompuesto_pero_no_el_mas_lluvioso():
     normales = {str(i): (1 + i / 100, -77.0, 0.1) for i in range(10)}
     otros = {"tapado": (1.05, -77.01, 0.0), "descompuesto": (1.02, -77.01, 2.0), "lluvioso": (1.08, -77.01, 0.4)}
     assert set(rivales.fiables(normales | otros)) == {*normales, "lluvioso"}
+    assert rivales.fiables({k: (*v[:2], 0.0) for k, v in normales.items()}) == []  # todas en cero: ninguna dice nada
 
 
 SECO = {str(m): 0.0 for m in range(0, 600, 10)}
@@ -164,6 +165,7 @@ def test_con_los_del_senamhi_a_mano():
     vio = np.array([[True, True], [True, False], [True, True]])
     x = rivales.contra_senamhi(mm, vio, np.array([1, 1, 3]), [date(2026, 12, 20), date(2026, 12, 21)])
     assert (x["costa"]["fuertes"], x["costa"]["vistasPct"], x["costa"]["secos"]) == (3, 67, 0)
+    assert (x["costa"]["marcas"], x["costa"]["cumplePct"]) == (3, 67)  # la de 19,9 mm se marcó y no llegó
     assert (x["selva"]["fuertes"], x["selva"]["secos"], x["selva"]["vioEnSecoPct"]) == (0, 1, 100)
 
 

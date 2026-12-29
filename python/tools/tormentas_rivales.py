@@ -535,15 +535,18 @@ def maxima_del_dia(cache: Path, dia: date) -> Optional[np.ndarray]:
 
 
 def contra_senamhi(mm: np.ndarray, vio: np.ndarray, region: np.ndarray, dias: list[date]) -> dict:
-    """``[aparato, día]``. De los días con 20 mm o más, en cuántos el satélite vio lluvia fuerte cerca; y en cuántos de los de menos de 1 mm."""
+    """``[aparato, día]``. De los días con 20 mm o más, en cuántos se vio (o se anunció) lluvia fuerte cerca; en cuántos de los de menos de 1 mm;
+    y de todo lo visto o anunciado, qué parte midió 20 mm o más."""
     j = np.broadcast_to(np.arange(len(dias)), mm.shape)
     salen = {}
     for nombre, cuales in (("peru", (0, 1, 2, 3)), ("costa", (0, 1)), ("sierra", (2,)), ("selva", (3,))):
         suyos = np.isfinite(mm) & np.isin(region, cuales)[:, None]
         fuerte, seco = suyos & (mm >= FUERTE_DIA), suyos & (mm < SECO_DIA)
+        marcas = suyos & vio
         total, vistos = (np.bincount(j[q], minlength=len(dias)).astype(float) for q in (fuerte, fuerte & vio))
         salen[nombre] = {"fuertes": int(total.sum()), "diasConFuerte": int((total > 0).sum()), "vistasPct": round(100 * vistos.sum() / max(total.sum(), 1)),
-                         "rango": ajuste._por_dias(vistos, total, dias), "secos": int(seco.sum()), "vioEnSecoPct": round(100 * float(vio[seco].mean())) if seco.any() else None}
+                         "rango": ajuste._por_dias(vistos, total, dias), "secos": int(seco.sum()), "vioEnSecoPct": round(100 * float(vio[seco].mean())) if seco.any() else None,
+                         "marcas": int(marcas.sum()), "cumplePct": round(100 * float((mm[marcas] >= FUERTE_DIA).mean())) if marcas.any() else None}
     return salen
 
 
