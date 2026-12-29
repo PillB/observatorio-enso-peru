@@ -300,6 +300,14 @@ test('un peligro con avisos oficiales y tema propio es una sola fila: manda el n
   assert.deepEqual(avisos(con('r3', { externo: true })).sort(), ['aviso-Calor', 'aviso-Lluvias'], 'con datos de ejemplo no se juntan');
 });
 
+test('un aviso oficial sin nivel no se vuelve «Sin aviso» al unirse con su tema, ni baja el nivel que el tema ya dice', () => {
+  const o = lee(feed([aviso('l', 'lluvias', 1, { severity: null })]), AHORA), v = vista({ oficiales: o });
+  const con = (chip, palabra) => reune({ ...v, filas: v.filas.map((f) => (f.id === 'lluvia' ? { ...f, chip, palabra } : f)) }, NADA).find((f) => f.id === 'tema-lluvia');
+  for (const [chip, palabra] of [['sin_dato', 'Sin dato'], ['atrasado', 'Atrasado'], ['r0', 'Sin aviso']]) assert.deepEqual(con(chip, palabra).chip, ['conteo', 'Sin nivel'], chip);
+  assert.deepEqual(con('r2', 'Naranja').chip, ['r2', 'Naranja']);
+  assert.match(con('sin_dato', 'Sin dato').texto, /1 aviso oficial/);
+});
+
 test('en «Alertas» va primero el resumen y después cada peligro, del nivel más alto al más bajo', () => {
   const v = vista({ oficiales: lee(feed([aviso('v', 'viento', 1), aviso('c', 'calor', 3)]), AHORA) });
   const [todos, ...resto] = reune(v, NADA).filter((f) => f.clase === 'alerta' && !f.id.startsWith('noaa')), n = resto.map((f) => (/^r\d$/.test(f.chip[0]) ? Number(f.chip[0][1]) : -1));
