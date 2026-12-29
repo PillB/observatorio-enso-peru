@@ -110,20 +110,32 @@ function pon(el, v, avisar) {
 
 /** ``misma``: es la misma dirección, así que vuelve todo. Si es otra, lo que sale de ella manda (el lugar elegido, los
  * filtros) y solo vuelve lo que la persona escribió en un formulario y sigue sin tocar. */
-function vuelveCampo({ sena: s, v, propio }, raiz, misma) {
+function vuelveCampo({ sena: s, v, propio }, raiz, misma, tocados) {
   const el = busca(s, raiz, false);
-  if (!el || el === document.activeElement || valor(el) === v) return;
+  if (!el || el === document.activeElement || valor(el) === v || tocados.has(sena(el, raiz).camino) || tocados.has(`grupo:${el.name}`)) return;
   if (misma || (propio && valor(el) === deFabrica(el))) pon(el, v, propio || !ESCRIBE.includes(el.type)); // un buscador no vuelve a buscar solo
 }
 
 const apagado = (b) => b.getAttribute('aria-pressed') === 'false' || b.getAttribute('aria-expanded') === 'false';
 
-function vuelveLoAbierto(lugar, raiz) {
-  for (const s of lugar.abiertos || []) { const d = busca(s, raiz); if (d) d.open = true; }
-  for (const s of lugar.desplegados || []) {
+/** Abre un detalle que estaba abierto, salvo que la persona ya haya tocado su título. */
+function reabre(d, raiz, tocados) {
+  const titulo = d && $(':scope > summary', d);
+  if (d && !(titulo && tocados.has(sena(titulo, raiz).camino))) d.open = true;
+}
+
+function vuelveLoAbierto(lugar, raiz, tocados) {
+  for (const s of lugar.abiertos || []) reabre(busca(s, raiz), raiz, tocados);
+  for (const s of tocados.has('plegado') ? [] : lugar.desplegados || []) {
     const el = busca(s, raiz, false);
     if (el) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: el }));
   }
+}
+
+/** Vuelve a pulsar los filtros y pestañas, salvo que la persona ya haya pulsado un botón mientras cargaba. */
+function vuelvePulsados(lugar, raiz, tocados) {
+  if (tocados.has('boton')) return;
+  for (const s of lugar.pulsados || []) { const b = busca(s, raiz); if (b && apagado(b)) b.click(); }
 }
 
 /** Con el dedo no se enfoca una casilla de texto: abriría el teclado del teléfono sin que nadie lo pida. */
@@ -138,11 +150,29 @@ function vuelveFoco(s, raiz) {
 }
 
 /** Repone en la vista ya lista lo que la persona había abierto, escrito y elegido, y su foco. */
-export function repone(lugar, raiz, { misma = true } = {}) {
-  for (const c of lugar.campos || []) vuelveCampo(c, raiz, misma);
-  if (misma) for (const s of lugar.pulsados || []) { const b = busca(s, raiz); if (b && apagado(b)) b.click(); }
-  vuelveLoAbierto(lugar, raiz);
+export function repone(lugar, raiz, { misma = true, tocados = new Set() } = {}) {
+  for (const c of lugar.campos || []) vuelveCampo(c, raiz, misma, tocados);
+  if (misma) vuelvePulsados(lugar, raiz, tocados);
+  vuelveLoAbierto(lugar, raiz, tocados);
   vuelveFoco(lugar.foco, raiz);
+}
+
+/** Qué cambió la persona con un toque: el control, y si fue un botón, uno de plegar o una opción de un grupo. */
+function marcas(el, tipo, raiz) {
+  const control = el.closest('input, select, textarea, button, summary');
+  if (!control) return [];
+  const otras = [];
+  if (tipo === 'click' && control.localName === 'button') otras.push(control.matches('.fold-btn, .clip-btn') ? 'plegado' : 'boton');
+  if (control.type === 'radio') otras.push(`grupo:${control.name}`);
+  return [sena(control, raiz).camino, ...otras];
+}
+
+/** Lo que la persona cambia mientras la vista se termina de cargar: eso ya no se repone, manda lo último que hizo. */
+function anotaToques(raiz) {
+  const tocados = new Set(), fin = new AbortController();
+  const anota = (e) => { if (e.isTrusted) marcas(e.target, e.type, raiz).forEach((m) => tocados.add(m)); };
+  for (const t of ['input', 'change', 'click']) raiz.addEventListener(t, anota, { capture: true, signal: fin.signal });
+  return { tocados, fin: () => fin.abort() };
 }
 
 const GESTOS = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -156,9 +186,10 @@ let actual = null;
  */
 export function sostiene(raiz, lugar, { firme = true } = {}) {
   actual?.suelta();
-  const oyentes = new AbortController();
+  const oyentes = new AbortController(), toques = anotaToques(raiz);
   let el = null, y = null, libre = false, lista = false, cuadro = 0;
-  const quita = () => { raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; if (actual === h) actual = null; };
+  // Solo quita lo suyo: el reloj de una vista anterior no puede soltar el alto de la que se está sosteniendo ahora.
+  const quita = () => { if (actual !== h) return; raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; actual = null; };
   // Con el ratón o el dedo, el alto se quita después del clic: quitarlo al apoyar movía el botón bajo el puntero y el
   // clic caía al lado.
   const trasElClic = () => ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => setTimeout(quita), { capture: true, once: true }));
@@ -182,13 +213,14 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
     /** La vista terminó: vuelve lo abierto, lo escrito y el foco. Lo que eso mueva también se acomoda. */
     termina(opts) {
       if (!libre && lugar.ancla) { const a = busca(lugar.ancla, raiz); if (a) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: a })); }
-      repone(lugar, raiz, opts);
+      toques.fin();
+      repone(lugar, raiz, { ...opts, tocados: toques.tocados });
       lleva();
       lista = true;
       if (libre) quita(); else setTimeout(suelta, 1200);
     },
     /** Otra vista ocupa su lugar: no queda nada de esta. */
-    suelta() { lista = true; suelta(); },
+    suelta() { lista = true; toques.fin(); suelta(); },
   };
   actual = h;
   raiz.style.minHeight = `${lugar.alto || 0}px`;
