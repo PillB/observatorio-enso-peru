@@ -1481,7 +1481,7 @@ table.grd .chip { white-space: normal; }
 @media screen and (max-width: 760px) {
   .bol-deliver-grid, .fc-grid, .fc-grid2, .fc-status { grid-template-columns: minmax(0, 1fr); }
   .fc-ladder li span { display: none; }
-  .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
+  .bol-count { min-width: min-content; flex: 1 1 54px; padding: 5px 4px; } /* nunca más angosto que su palabra: con la letra al doble, «avisos» se salía */
   .bol-count strong { font-size: 1.3rem; }
   .bol-tiles { max-width: none; }
   /* «Más» se abre a lo ancho de la fila: colgado de su botón, salía 9 px de la pantalla y toda la página se movía de lado. */
