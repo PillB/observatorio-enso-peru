@@ -184,6 +184,7 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
   horas y su retorno previsto no ha llegado; naranja si no. Sin hora de retorno, las horas solas no lo llevan a rojo. Uno terminado o programado no lleva color.
 * **Las empresas registran tarde.** La mitad de los cortes se anotó en menos de 4,6 horas y uno de cada diez tardó más de 25. Sin ninguno, la
   fila dice que no se registraron, no que no hubo.
+* **Con datos de más de 24 horas no se dice cuántos hubo.** Sale sin dato, con su motivo: un cero diría que no hubo ninguno.
 * El detalle que escribe la empresa es texto libre y no se muestra.
 
 ## Combustible, medicinas y precios por ciudad

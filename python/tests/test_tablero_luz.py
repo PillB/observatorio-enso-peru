@@ -3,9 +3,11 @@
 La tabla de ejemplo es inventada, con las columnas que escribe ``n8n/lib/luz.js``. La corrida es del 24 de diciembre, 10:19 de Lima.
 """
 
+from datetime import timedelta
+
 import pytest
-from enso.tablero import ext_luz, externo
-from enso.tablero.ext_base import FuenteCaida
+from enso.tablero import ext_luz, ext_ritmo, externo
+from enso.tablero.ext_base import FuenteCaida, desde_iso
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-24T15:19:00Z"
@@ -67,9 +69,21 @@ def test_una_copia_se_dice_en_las_cuentas_y_en_las_dos_fichas_y_sigue_listando()
     assert ficha["detalle"] == dice and "luz-sin-retorno:90000006-14" in cortes
 
 
-def test_una_copia_de_mas_de_un_dia_no_lista_cortes():
+def test_una_copia_de_mas_de_un_dia_no_lista_cortes_ni_dice_cuantos_hubo():
+    """Un 0 diría que no hubo ninguno en las últimas 24 horas, y no se sabe."""
     conteos, cortes, ficha = _lee("# por copia: no respondió\n" + CUERPO, ahora="2026-12-25T15:19:00Z")
+    assert {k: (i["valor"], i["estado"]) for k, i in conteos.items()} == {"luz-cortes:PE": (None, "sin_dato"), "luz-abiertos:PE": (None, "sin_dato")}
     assert conteos["luz-cortes:PE"]["motivo"].startswith("Copia con datos hasta el 24/12") and (cortes, ficha["estado"]) == ({}, "atrasado")
+
+
+@pytest.mark.parametrize("ahora, fichas", [(AHORA, {"osinergmin-luz"}), ("2026-12-25T15:19:00Z", {"osinergmin-luz", "osinergmin-cortes"})])
+def test_si_se_uso_la_copia_la_incidencia_no_culpa_a_la_institucion(ahora, fichas):
+    ctx = contexto(ahora, estado={})
+    ctx.pedir = lambda clave, url: ("# por copia: no respondió\n" + CUERPO).encode()
+    leidas = [externo.lee_fuente(f, lee, ctx)[0] for f, lee in ext_luz.LECTORES]
+    ext_ritmo.por_avisar(ctx, leidas, ctx.atrasos)
+    ctx.ahora = desde_iso(ahora) + timedelta(days=2)  # sigue igual dos días después
+    assert {a["fuente"]: a["causa"] for a in ext_ritmo.por_avisar(ctx, leidas, ctx.atrasos)} == dict.fromkeys(fichas, ext_ritmo.LECTURA)
 
 
 def test_el_texto_libre_de_la_empresa_no_se_publica():
@@ -79,7 +93,7 @@ def test_el_texto_libre_de_la_empresa_no_se_publica():
 
 def test_una_tabla_vieja_no_lista_cortes_como_de_hoy():
     conteos, cortes, ficha = _lee(ahora="2026-12-25T15:19:00Z")
-    assert conteos["luz-cortes:PE"]["estado"] == "atrasado" and "24/12 a las 09:40" in conteos["luz-cortes:PE"]["motivo"]
+    assert conteos["luz-cortes:PE"]["valor"] is None and "24/12 a las 09:40" in conteos["luz-cortes:PE"]["motivo"]
     assert (cortes, ficha["estado"]) == ({}, "atrasado")
 
 

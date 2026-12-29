@@ -169,6 +169,13 @@ const quebradas = (cambia = () => {}) => {
   return d;
 };
 
+test('fuentes: lo que viaja en una dimensión prestada dice su propio tema', () => {
+  const d = structuredClone(DOCS.externo), base = d.indicadores.find((i) => i.fuente === 'sutran');
+  d.fuentes.push({ ...d.fuentes[0], id: 'osinergmin-luz' });
+  d.indicadores.push({ ...base, id: 'luz-cortes:PE', fuente: 'osinergmin-luz', dimension: 'transporte' });
+  assert.deepEqual(estadoFuentes(d, AHORA).find((f) => f.id === 'osinergmin-luz').afecta, ['Electricidad']);
+});
+
 test('fuentes: cinco capas del mismo aviso son una fila que dice cuántas junta, y la cuenta sigue cuadrando', () => {
   const d = quebradas(), filas = agrupa(estadoFuentes(d, AHORA)), junta = filas.find((g) => g.length > 1);
   assert.deepEqual(junta.map((f) => f.id), ['q1', 'q2', 'q3', 'q4', 'q5']);
