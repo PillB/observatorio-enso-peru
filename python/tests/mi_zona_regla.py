@@ -51,8 +51,8 @@ def _warning(a: dict):
 
 
 def count(alerts: list[dict], code: str, now: datetime) -> int:
-    """Los avisos que rigen o vienen en un lugar, cada uno una vez."""
-    return len({_warning(a) for a in alerts if boletin.phase(a, now) in OPEN and touches(a, code, now)})
+    """Los avisos que rigen o vienen en un lugar, cada uno una vez. Una detección de satélite no es un aviso: va aparte."""
+    return len({_warning(a) for a in alerts if a.get("kind") != "deteccion" and boletin.phase(a, now) in OPEN and touches(a, code, now)})
 
 
 def busiest_department(alerts: list[dict], now: datetime) -> str:
