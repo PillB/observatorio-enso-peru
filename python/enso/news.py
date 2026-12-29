@@ -35,8 +35,10 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from . import rios, tsunami
 from .archive import news_page
 from .documentos import COEN_FEED, MAX_FEED_PAGES, feed_page
+from .enlaces import addresses, home_page
 from .feedparse import LIMA, MAX_FEED_BYTES, FeedError, parse as parse_any, truncated
 from .geo import FOREIGN_RE, PERU_ONLY_ADAPTERS, PERU_RE as PERU_WORD_RE
+from .senamhi_idesep import PAGE as SENAMHI_AVISOS_PAGE
 from .textnorm import MORE, fit_text
 
 
@@ -101,6 +103,8 @@ _GN = "https://news.google.com/rss/search?q="
 #: Pedido WFS al GeoServer del SENAMHI (IDESEP) en GeoJSON; cada feed agrega la capa y los campos.
 IDESEP_WFS = ("https://idesep.senamhi.gob.pe/geoserver/ows?service=WFS&version=1.0.0&request=GetFeature"
               "&outputFormat=application/json")
+#: Página del SENAMHI para personas. Sus capas de ríos, quebradas e incendios no dan una página por aviso (``enlaces``).
+SENAMHI_HOME = "https://www.senamhi.gob.pe/"
 
 #: Catálogo de feeds verificado en vivo desde GitHub Actions el 21 de octubre
 #: de 2026 (los nacionales y del mundo con ``tools.capture_sources``; los de
@@ -467,27 +471,29 @@ FEEDS: list[Feed] = [
     # Los dos dan el mismo aviso (``hazardparse._WFS_FIELDS``; ``tests/test_idesep.py``).
     Feed("senamhi-quebradas", "SENAMHI · avisos de activación de quebradas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_acti_quebrada:view_av_activ_qdra&propertyName=nivel,fecha,nombdep,nombprov,nombdist",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoActQuebrada24H",
-         covers=("huaico", "lluvias"),
+         home=SENAMHI_HOME, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
+         layer="SDE.SENAMHI_AvisoActQuebrada24H", covers=("huaico", "lluvias"),
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/2"
               "/query?where=1%3D1&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22OBJECTID%22%2C%22outStatisticFieldName%22%3A%22n%22%7D%5D&groupByFieldsForStatistics=NIVEL%2CNOMBDEP%2CNOMBPROV%2CNOMBDIST%2CFECHA&f=json",)),
     Feed("senamhi-hidrologicos", "SENAMHI · avisos hidrológicos (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_dbphisis:aviso_hidro_pub",
-         kind="gobierno", scope="hazard", stale_days=10, adapter="arcgis", layer="SDE.SENAMHI_AvisoHidrologico24H",
-         covers=("inundacion", "sequia"),
+         home=SENAMHI_HOME, kind="gobierno", scope="hazard", stale_days=10, adapter="arcgis",
+         layer="SDE.SENAMHI_AvisoHidrologico24H", covers=("inundacion", "sequia"),
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/4/query?where=1%3D1&outFields=*&returnGeometry=false&f=json",)),
     # El índice FWI del día (bajo a extremo) está en la capa «FWI actual» del GeoServer del SENAMHI, con los mismos
     # campos (rango, intensidad, fecha) que la copia de GEOSINPAD; se pide sin el nivel bajo (transparente en el mapa,
     # 4 de los 10 MB de la capa). Con geometría completa pesa unos 6 MB (diciembre de 2026): más en temporada seca.
     Feed("senamhi-incendios", "SENAMHI · peligro de incendios forestales, índice FWI (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_09_03:09_03_999_03_001_513_0000_00_00&CQL_FILTER=intensidad%3C%3E%27BAJO%27",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",),
+         home=SENAMHI_HOME, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
+         layer="SDE.SENAMHI_AvisoFWI24H", covers=("incendio",),
          max_bytes=20_000_000,
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/3/query?where=1%3D1"
               "&outFields=*&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
     Feed("senamhi-lluvias", "SENAMHI · avisos de precipitaciones para 24 horas (GeoServer IDESEP del SENAMHI)", "peru",
          IDESEP_WFS + "&typeName=g_prono_pp_24h:view_aviso24h&propertyName=nivel,fecha,geom",
-         kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis", layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",),
+         home=SENAMHI_AVISOS_PAGE, kind="gobierno", scope="hazard", stale_days=4, adapter="arcgis",
+         layer="SDE.SENAMHI_AvisoPP24H", covers=("lluvias",),
          alt=("https://geosinpad.indeci.gob.pe/indeci/rest/services/Ent_Tecnico_Cientificas/SENAMHI/MapServer/5/query?where=1%3D1"
               "&outFields=NIVEL,FECHA&returnGeometry=true&outSR=4326&maxAllowableOffset=0.02&geometryPrecision=3&f=geojson",)),
     Feed("firms-focos", "NASA FIRMS · focos de calor (VIIRS, NOAA-20)", "peru",
@@ -509,7 +515,8 @@ FEEDS: list[Feed] = [
          covers=("tsunami",)),
     Feed("ptwc-wepa40", "PTWC · último mensaje de tsunami (texto)", "mundo",
          "https://tgftp.nws.noaa.gov/data/raw/we/wepa40.pheb.tsu.pac.txt",
-         lang="en", kind="organismo", scope="hazard", stale_days=365, adapter="ptwc-text", max_age_days=30,
+         home="https://www.tsunami.gov/", lang="en", kind="organismo", scope="hazard", stale_days=365,
+         adapter="ptwc-text", max_age_days=30,
          covers=("tsunami",)),
     Feed("igp-cenvul-boletines", "IGP · boletines vulcanológicos (CENVUL)", "peru",
          "https://cenvul.igp.gob.pe/productos/boletines-vulcanologicos",
@@ -883,7 +890,8 @@ def official(feed_id: Optional[str]) -> bool:
 
 def _cluster_link(i: dict) -> dict:
     """Una nota de un grupo. ``official`` marca los avisos oficiales, que nunca se retiran a pedido (``enso/retiradas.py``)."""
-    return {"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i), "published": i.get("published"),
+    return {"id": i["id"], "title": i["title"], "outlet": _outlet(i), **addresses(i["link"], FEED_BY_ID.get(i.get("feed"))),
+            "published": i.get("published"),
             "kind": i.get("kind") or _kind(i), "archive": news_page(i), **({"official": True} if official(i.get("feed")) else {})}
 
 
@@ -1169,9 +1177,10 @@ def longest_gap_days(dates: list[str]) -> Optional[int]:
 
 
 def _status(f: Feed, now: datetime, error: str = "") -> dict:
-    return {"id": f.id, "name": f.name, "region": f.region, "url": f.url, "lang": f.lang, "scope": f.scope,
-            "kind": f.kind, "department": f.department, "checkedAt": now.isoformat(timespec="seconds"), "ok": False,
-            "items": 0, "relevant": 0, "latest": None, "active": False, "error": error, "format": None, "repairs": []}
+    return {"id": f.id, "name": f.name, "region": f.region, "url": f.url, "page": home_page(f), "lang": f.lang,
+            "scope": f.scope, "kind": f.kind, "department": f.department,
+            "checkedAt": now.isoformat(timespec="seconds"), "ok": False, "items": 0, "relevant": 0, "latest": None,
+            "active": False, "error": error, "format": None, "repairs": []}
 
 
 def _layer_listing_url(url: str) -> Optional[str]:

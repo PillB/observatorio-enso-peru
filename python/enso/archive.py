@@ -190,14 +190,30 @@ _DAY_CSS = ("body{font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-s
             ".m{color:#9198a1}article{border-color:#30363d}:target{background:#3b2e00}}")
 
 
+def _live_links(item: dict, feed) -> list[str]:
+    """Los enlaces a la fuente en vivo. Un archivo de datos se nombra como tal: quien lo abre no ve una página."""
+    from .enlaces import addresses, is_data
+
+    def a(url: str, text: str) -> str:
+        return f'<a href="{html.escape(url)}" rel="noopener noreferrer">{html.escape(text)}</a>'
+
+    at = addresses(item["link"], feed)
+    if "dataUrl" in at:
+        quien = f" ({feed.name.split('·')[0].strip()})" if feed else ""  # una fuente ya retirada del catálogo
+        return [a(at["url"], f"Página de la institución{quien}"),
+                a(at["dataUrl"], "Datos de la fuente (archivo JSON, en vivo)")]
+    note = [a(at["url"], "Nota original (en vivo)")]
+    if feed is None:
+        return note
+    return [*note, a(feed.url, f"{'Archivo de datos' if is_data(feed.url) else 'Feed'} de {feed.name} (en vivo)")]
+
+
 def _day_html(day: str, items: list[dict], feeds: dict, snapshots: dict[str, str], live_ids: set[str]) -> str:
     e = html.escape
     rows = []
     for i in sorted(items, key=lambda i: i.get("published") or i["first_seen"], reverse=True):
         f = feeds.get(i.get("feed"))
-        links = [f'<a href="{e(i["link"])}" rel="noopener noreferrer">Nota original (en vivo)</a>']
-        if f is not None:
-            links.append(f'<a href="{e(f.url)}" rel="noopener noreferrer">Feed de {e(f.name)} (en vivo)</a>')
+        links = _live_links(i, f)
         snap = snapshots.get(i.get("feed"))
         if snap and i["id"] in live_ids:
             links.append(f'<a href="../feeds/{e(Path(snap).name)}">Copia del feed bajada hoy</a>')
