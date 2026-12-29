@@ -509,7 +509,7 @@ def test_the_subject_says_the_red_that_is_coming_next_to_the_orange_of_today():
 
 def test_a_moment_keeps_every_field_of_a_department(doc):
     """``coming`` y ``laterSince`` son nuevos: sin ellos en la lista, el sitio seguía diciendo a medianoche lo del corte."""
-    fixed = {"code", "name", "scenario", "reports", "reportTitles"}
+    fixed = {"code", "name", "scenario", "reports", "reportsOther", "reportsUndated", "reportTitles"}
     assert set(doc["segments"][0]) - fixed <= set(B._SEG_KEYS)
 
 

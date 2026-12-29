@@ -194,9 +194,20 @@ def _client(timeout: float = 20.0):
     import httpx
 
     from enso.fetch import UA, ssl_context
+    from enso.red_publica import only_public
 
     # Los mismos certificados que la recolección (con los intermedios que algunos servidores oficiales no envían).
-    return httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
+    return only_public(httpx.Client(timeout=timeout, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()))
+
+
+def _github_client():
+    """El de la API de GitHub, sin mirar si su dirección es de internet: una red puede darle una interna, y el recolector publica por ahí
+    igual. La dirección es fija, no sale del registro, y quién contesta lo prueba su certificado."""
+    import httpx
+
+    from enso.fetch import UA, ssl_context
+
+    return httpx.Client(timeout=20.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())
 
 
 def check_internet(ctx: dict) -> list[Result]:
@@ -212,7 +223,7 @@ def check_internet(ctx: dict) -> list[Result]:
         headers["Authorization"] = f"Bearer {token}"
     t0 = time.time()
     try:
-        with _client() as c:
+        with _github_client() as c:
             r = c.get(url, headers=headers)
             if r.status_code == 401 and token:  # token malo: lo explica «token»; aquí importa la conexión
                 headers.pop("Authorization")

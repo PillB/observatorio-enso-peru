@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from enso import boletin as B
+from enso import observatory as O
 
 FIX = Path(__file__).parent / "fixtures" / "boletin"
 NOW = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
@@ -455,10 +456,93 @@ def test_every_damage_report_of_the_last_72_hours_reaches_the_page():
     feed = _en(["2001"])
     base = feed["groups"][0]["items"][0]
     feed["groups"][0]["items"] += [{**base, "id": f"r{i}", "kind": "reporte", "title": f"Lluvias intensas afectan viviendas, reporte {i}",
-                                    "date": (NOW - timedelta(hours=i)).isoformat()} for i in range(35)]
+                                    "date": (NOW - timedelta(hours=i)).isoformat(), "occurred": (NOW - timedelta(hours=i + 1)).isoformat()}
+                                   for i in range(35)]
     d = B.build(feed, {}, None, NOW)
     seg = next(s for s in d["segments"] if s["code"] == "20")
     assert seg["reports"] == 35 == sum("20" in r["deps"] for r in d["reports"])
+
+
+def _danos(*hechos, now=NOW):
+    """El Boletín con un reporte publicado hace una hora por cada hecho: (título, cuándo ocurrió o None)."""
+    feed = _en(["2001"])
+    base = feed["groups"][0]["items"][0]
+    feed["groups"][0]["items"] = [{**base, "id": f"r{i}", "kind": "reporte", "title": t, "date": (now - timedelta(hours=1)).isoformat(),
+                                   **({"occurred": at.isoformat()} if at else {})} for i, (t, at) in enumerate(hechos)]
+    d = B.build(feed, {}, None, now)
+    return d, next(s for s in d["segments"] if s["code"] == "20"), next((h["text"] for h in d["headline"] if h["id"] == "danos"), None)
+
+
+def test_an_emergency_counts_by_when_it_happened_and_not_by_when_it_was_published():
+    """El 28-12-2026 el INDECI publicó reportes de hechos de noviembre, y el Boletín los contaba como de las últimas 72 horas."""
+    justo, antes = NOW - timedelta(hours=72), NOW - timedelta(hours=72, minutes=1)
+    d, piura, text = _danos(("Lluvias de ayer", NOW - timedelta(hours=20)), ("Huaico justo a las 72 horas", justo), ("Huaico un minuto antes", antes),
+                            ("Lluvias intensas de noviembre", NOW - timedelta(days=30)), ("Peligro inminente por lluvias intensas", None))
+    assert (piura["reports"], piura["reportsOther"]) == (2, 3) == (d["counts"]["reportes72h"], d["counts"]["reportesOtros"])
+    assert piura["reportTitles"] == ["Lluvias de ayer", "Huaico justo a las 72 horas"]
+    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las 72 horas anteriores al corte (Piura); "
+                    "también publicó 2 reportes de hechos anteriores y 1 de peligro inminente.")
+    assert sorted(r["fact"] for r in d["reports"]) == ["anterior", "anterior", "inminente", "reciente", "reciente"]  # ninguno se pierde
+
+
+@pytest.mark.parametrize("occurred", [None, NOW + timedelta(days=30), NOW - timedelta(days=365, hours=2), NOW - timedelta(minutes=30)])
+def test_a_date_that_cannot_be_is_unread_and_never_told_as_old(occurred):
+    """Sin fecha, con una que no llega, con el año pasado escrito en enero o posterior al propio reporte: puede ser de hoy."""
+    d, piura, text = _danos(("Lluvias intensas", occurred))
+    assert (piura["reports"], piura["reportsOther"], d["reports"][0]["occurred"], d["reports"][0]["fact"]) == (0, 1, None, "sin-fecha")
+    assert text == "El INDECI publicó 1 reporte sin fecha legible del hecho en las 72 horas anteriores al corte."
+
+
+@pytest.mark.parametrize("days,fact", [(364, "anterior"), (365, "sin-fecha"), (367, "sin-fecha"), (368, "sin-fecha"), (396, "sin-fecha"), (397, "anterior")])
+def test_only_a_date_a_year_back_is_taken_for_a_wrong_year(days, fact):
+    """El INDECI publica hasta un mes después del hecho: el año equivocado suma 365 días a esa demora."""
+    it = {"date": NOW.isoformat(), "occurred": (NOW - timedelta(days=days)).isoformat()}
+    assert B._fact(it, NOW) == fact
+
+
+def test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not():
+    log = O.EventLog()
+    O.warn_undated_reports(log, _danos(("Peligro inminente por lluvias intensas", None), ("Huaico de ayer", NOW - timedelta(hours=9)))[0])
+    assert not log.events
+    O.warn_undated_reports(log, _danos(*[(f"Huaico {i}", None) for i in range(7)])[0])
+    assert [(e.code, e.severity) for e in log.events] == [("reporte-sin-fecha", "warning")]
+    assert "7 de 7" in log.events[0].message and "y 2 más" in log.events[0].message
+
+
+def test_an_imminent_danger_is_not_an_emergency_even_with_a_date():
+    d, piura, _ = _danos(("Peligro inminente por lluvias intensas", NOW - timedelta(hours=9)))
+    assert (piura["reports"], d["reports"][0]["fact"]) == (0, "inminente")
+
+
+def test_a_zero_never_stands_alone_when_a_report_has_no_readable_date():
+    """En la tabla, el correo y el CSV: un 0 se lee como calma, y ese reporte puede ser de hoy."""
+    d, piura, _ = _danos(("Huaico", None), ("Lluvias de ayer", NOW - timedelta(days=10)))
+    assert B.damage_count(piura) == "0 + 1 sin fecha" and B.damage_count({"reports": 4, "reportsUndated": 0}) == "4"
+    row = next(r for r in csv.DictReader(io.StringIO(B.csv_segments(d))) if r["departamento"] == "Piura")
+    assert (row["reportes_danos_72h"], row["reportes_sin_fecha"]) == ("0", "1")
+
+
+def test_each_kind_of_report_is_told_in_singular_and_plural():
+    say = lambda **n: B._others_text([{"fact": k.replace("_", "-")} for k, x in n.items() for _ in range(x)])  # noqa: E731
+    assert say(anterior=1) == "1 reporte de un hecho anterior"
+    assert say(inminente=1, sin_fecha=2) == "1 reporte de peligro inminente y 2 sin fecha legible del hecho"
+    assert say(anterior=15, inminente=2, sin_fecha=1) == "15 reportes de hechos anteriores, 2 de peligro inminente y 1 sin fecha legible del hecho"
+    assert say(inminente=2) == "2 reportes de peligro inminente" and say() == ""
+    assert _danos(("Lluvias intensas", NOW - timedelta(hours=2)))[2] == \
+        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las 72 horas anteriores al corte (Piura)."
+    assert _danos()[2] is None
+
+
+def test_the_sentence_names_only_where_the_emergencies_happened():
+    text = B._damage_text([{"fact": "reciente", "deps": ["20"]}, {"fact": "anterior", "deps": ["02"]}])
+    assert "(Piura)" in text and "Áncash" not in text
+
+
+def test_old_reports_do_not_move_a_department_up():
+    """El orden de los departamentos desempata con las emergencias ocurridas, no con los reportes publicados."""
+    dep = {s["code"]: s for s in B.build(_en(["2001"]), {}, None, NOW)["segments"]}["20"]
+    viejos, nuevo = {**dep, "name": "A", "reports": 0, "reportsOther": 9}, {**dep, "name": "B", "reports": 1, "reportsOther": 0}
+    assert [r["name"] for r in B.in_order([viejos, nuevo])] == ["B", "A"]
 
 
 def test_quick_reading_fields(doc):

@@ -123,10 +123,17 @@ export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${te
     <div class="tb-mapa-l">${m.numero && !m.depto ? listaNumero(m, caben) : m.depto ? listaDepto(m) : listaPais(m, caben)}</div></div>`;
 
 /** Lo que dice el mapa plegado. */
+/** Los temas que no se pudieron leer en ningún departamento: sin decirlos, un cero se lee como calma. */
+function sinLlegar({ deptos, activos }) {
+  const son = [...deptos.values()];
+  return TEMAS.filter((t) => activos.includes(t.id) && son.every((v) => v.faltan.includes(t.id))).map((t) => t.corto.toLowerCase());
+}
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];
-  const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3);
-  return peores.length ? peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]) : [['0', 'departamentos con un tema en alerta']];
+  const peores = ranking(coinciden).filter((x) => x.temas.length).slice(0, 3), { size } = coinciden.deptos;
+  if (peores.length) return peores.map((x) => [x.nombre, x.dice, x.tramo > 2 || x.rojos > 0]);
+  const faltan = sinLlegar(coinciden);
+  return [['0', `departamentos con un tema en alerta${size < 25 ? `, de ${fmtNumber(size)} con dato` : ''}`], ...(faltan.length ? [['s/d', faltan.join(', ')]] : [])];
 }
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------

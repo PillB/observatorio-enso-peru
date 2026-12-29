@@ -91,5 +91,5 @@ jobs:
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
-          pip install -q httpx==0.29.0
+          pip install -q -r requirements.txt
           python -m tools.alert_email --since "$ALERT_SINCE" --run-url "$RUN_URL"

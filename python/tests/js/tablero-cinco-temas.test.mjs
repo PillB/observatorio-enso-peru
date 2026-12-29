@@ -13,7 +13,7 @@ const { dondeDe } = await import(new URL('donde.js', JS));
 const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
-const { detalleLugar, detalleTema, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
+const { detalleLugar, detalleTema, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
 const { leyendaMapa } = await import(new URL('mapa.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -352,6 +352,25 @@ test('sin los límites del mapa quedan la lista y el motivo; al llegar, se dibuj
   assert.ok(luego.caja.innerHTML.includes('<svg'));
 });
 
+test('una cifra que cambia dentro de su tramo también cambia en el mapa', () => {
+  const con = (casos) => filas(ind('dengue-se', '24', 'salud', { valor: casos, nombre: 'Casos de dengue de la SE 48, del 29/11 al 05/12' }));
+  const { m, caja } = mapa({ pais: PAIS, distritos: {}, falla: false }, con(150)), antes = m.sigue(con(150));
+  m.pinta();
+  const dibujo = caja.innerHTML; caja.childElementCount = 1;
+  const luego = m.sigue(con(300));
+  assert.equal(luego.capa.deptos.get('24').tramo, antes.capa.deptos.get('24').tramo, 'el color es el mismo');
+  assert.notEqual(luego.capa.deptos.get('24').valor, antes.capa.deptos.get('24').valor);
+  m.pinta();
+  assert.notEqual(caja.innerHTML, dibujo);
+});
+
+test('el mapa plegado nombra los temas que no llegaron, y un cero dice sobre cuántos departamentos', () => {
+  const tira = tiraMapa({ capas: capasDe(ind('dengue-se', '24', 'salud', { valor: 1, nombre: 'Casos de dengue de la SE 48, del 29/11 al 05/12' })) });
+  assert.deepEqual(tira[0], ['0', 'departamentos con un tema en alerta, de 1 con dato']);
+  assert.equal(tira[1][0], 's/d');
+  assert.equal(tira[1][1].split(', ').length, 4, tira[1][1]);
+});
+
 test('sin los distritos se pinta por departamento, y se dice', () => {
   const f = filas(...tranquilo(lluvia('20', 3), lluvia('2001', 3))), { m, caja } = mapa({ pais: PAIS, distritos: {}, falla: true }, f);
   m.acciones.capa('lluvia');
@@ -489,4 +508,11 @@ test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir a
   const viejo = { estado: 'atrasado' };
   assert.equal(abre(hecho('fallecidos-huaicos:PE', 90, viejo), hecho('vias:04', 7, viejo), hecho('fallecidos-lluvias:PE', null), hecho('fallecidos-lluvias:PE', 9), hecho('vias:20', 2), hecho('vias:PE', 40), hecho('fallecidos-huaicos:04', 50)), null);
   assert.equal(hechosGraves([], T_HECHO), null);
+});
+
+test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calma si no llegó la lluvia', () => {
+  const quieto = ind('rio-umbral', '20', 'rios', { rango: 0, valor: 0 });
+  const solo = leeCapas(filas(quieto)), con = leeCapas(filas(quieto, lluvia('20', 0)));
+  assert.match(solo.coinciden.nota, /Falta: aviso de lluvia\./);
+  assert.doesNotMatch(con.coinciden.nota, /lluvia/);
 });
