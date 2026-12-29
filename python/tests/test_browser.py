@@ -2013,7 +2013,9 @@ def test_a_late_answer_keeps_open_every_kind_of_box(site, browser, sitio):
         por_anio = pg.locator("#hz-prev details", has=pg.locator("summary", has_text="Tabla por año"))
         por_anio.locator("summary").first.click()
         guias = pg.locator("details.leer")
-        expect(guias.nth(2)).to_be_attached()  # el sitio las agrega con una pausa, después del dibujo
+        expect(guias.nth(2)).to_be_attached()                        # se ponen un momento después del dibujo
+        n = guias.count()
+        assert n >= 3
         guias.nth(1).locator("summary").click()
         larga = pg.locator("#hz-tbl-body details").first
         pg.locator("#hz-tbl").scroll_into_view_if_needed()

@@ -10,7 +10,7 @@ Para verlas todas, cómo se llega de una a otra y señalar dónde va algo nuevo:
 | Lo que viene | `#/viene` | Lluvia por ciudad a 14 días, riesgo por departamento, señales y medidas |
 | Detalle | `#/detalle/<tema>` | Una subpestaña por tema: doce de afuera, seis de adentro y dos para decidir |
 | Indicadores | `#/indicadores` | Todo lo que se lee, por clase: alertas, riesgos, desempeño y métricas. Cada fila abre su ventana y enlaza su página |
-| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta. Hoy no hay ninguna y el enlace no sale. |
+| Datos públicos | `#/publico/<id>` | Subpestañas sin cuenta: tormentas, dengue, agua, vías, combustible, medicinas, precios y protestas. Ver [subpestañas](subpestanas.md) |
 
 Para agregar algo, en cualquiera de ellas: [dónde va y cómo](subpestanas.md).
 
@@ -26,7 +26,8 @@ En las dos primeras, cada persona pliega, ordena y quita secciones y temas, sin 
   suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos, pronósticos,
   dengue, precios, medicinas). Por eso un aviso rojo del SENAMHI va en riesgo, el primero, y sigue en la cinta y en el titular. En cada
   parte, lo más grave primero y, a igual gravedad, lo más reciente. Se leen hasta nueve filas enteras: una menos con
-  «No cuadra» abierta, otra si se quitó algo y dos si la ventana mide 680 px o menos de alto (`completas`). Lo menos grave, lo que no
+  «No cuadra» abierta, otra si se quitó algo y dos si la ventana mide 680 px o menos de alto (`completas`). Si con los textos de ese día aún no
+  entra, se dibuja con una menos hasta que entre, también en la sala, y nunca menos de tres (`encaja.js`). Lo menos grave, lo que no
   tiene novedad y lo que no tiene dato van en una línea, «Además», con su nivel. Las funciones son `grupoDe` y `delGrupo`.
 * **Protestas.** Van en crisis solo las ligadas a la emergencia: su título nombra el agua, las lluvias, una vía o un bloqueo, el
   combustible, los alimentos, un saqueo o las medicinas (`ligada`). Las demás van en «Además», y todas siguen en el detalle. Lo pidió el
