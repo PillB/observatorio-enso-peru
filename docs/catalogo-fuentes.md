@@ -401,7 +401,7 @@ Evaluadas y pendientes:
 
 ## Fuentes del tablero estratégico
 
-El tablero lee cada hora varias capas del SENAMHI, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
+El tablero lee cada hora varias capas del SENAMHI, el informe diario del Proyecto Especial Chira Piura, la sala de dengue y los boletines de diarreas y respiratorias del CDC, el
 reporte de vías del MTC, el registro de cortes de agua de la SUNASS, el boletín del mercado mayorista del MIDAGRI,
 el reporte de conflictos de la Defensoría y las muertes por toda causa del SINADEF (Minsa), que llegan por el recolector del Perú.
 Su lista, con clase, vencimiento y las rutas que se compararon, está en [tablero/externo](tablero/externo.md#fuentes).

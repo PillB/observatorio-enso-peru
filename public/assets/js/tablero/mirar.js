@@ -10,7 +10,7 @@ const PAGINAS = {
     ['https://ecrmm.udep.edu.pe/Radar/lluvia.html', 'Radar de la UDEP', 'lluvia de ahora en Piura y alrededores'],
     ['https://www.windy.com/-5.19/-80.63?rain', 'Windy', 'pronóstico por hora; segunda opinión, no es un aviso oficial'],
     ['https://www.ventusky.com/?p=-5.2;-80.6;7&l=rain-3h', 'Ventusky', 'pronóstico por hora; segunda opinión, no es un aviso oficial']],
-  rios: [SENAMHI],
+  rios: [SENAMHI, ['https://servicios.regionpiura.gob.pe/datosh', 'Chira Piura', 'informe diario de los ríos Chira y Piura y de Poechos, desde 2015']],
   quebradas: [SENAMHI],
   lagunas: [['https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real', 'INAIGEM', 'visor en tiempo real de las lagunas, con cámaras y niveles']],
   agua: [['https://www.gob.pe/sunass', 'SUNASS', 'regulador del agua en todo el país'], ['https://www.sedapal.com.pe/', 'SEDAPAL', 'cortes, solo de Lima y Callao']],

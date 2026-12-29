@@ -56,7 +56,7 @@ semana se corrigió después cerca de 10 % hacia arriba.
 | Ritmo de la fuente | Cuáles |
 |---|---|
 | Varias veces al día | Avisos, lluvia y ríos del SENAMHI; cortes de agua de la SUNASS; vías del MTC; reportes del COEN; notas de la Defensoría; normas del MINEM; notas de la Contraloría; titulares |
-| Una vez al día | Quebradas y lo expuesto (SENAMHI); embalses de la AUTODEMA; camas para dengue (MINSA); defunciones (SINADEF) |
+| Una vez al día | Quebradas y lo expuesto (SENAMHI); embalses de la AUTODEMA; caudales, Poechos y lluvia del Chira Piura (PECHP); camas para dengue (MINSA); defunciones (SINADEF) |
 | De lunes a viernes | Dengue y leptospirosis (CDC); ingreso y precios del mercado mayorista (MIDAGRI) |
 
 ## Lo que una persona en Lima puede revisar a mano

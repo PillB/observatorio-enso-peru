@@ -33,6 +33,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
@@ -80,6 +81,10 @@ tercera medición del dengue.
 | Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | El 28 de diciembre respondió al recolector del Perú; falta bajar sus cifras para saber si está al día |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
+| Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
+| Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
+| Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto; el 29 de diciembre tenía hechos hasta el 28, con heridos, fallecidos y establecimientos de salud inoperativos por distrito. Tiene una columna con el nombre de quien registra, que no se pide | Todavía no: hay que ver primero cuánto repite de los reportes del COEN |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
@@ -138,6 +143,22 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 | Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
 
 El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+
+## Caudales del Chira y del Piura
+
+El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos lleva el río ni cuánto suelta Poechos. Eso lo publica cada día quien
+opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
+2 100 saliendo de Poechos.
+
+- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
+  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+  (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
+- **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
+  van las dos, cada una con su fuente.
+- **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
+- **Poechos tiene que cuadrar.** Entrada menos salida es el cambio de volumen. Si difieren en más de 1 hm³, la entrada sale sin dato y el robot avisa.
+- **Lo que no detecta.** El 28 de diciembre el informe dio 4 200 m³/s en Ardilla a las 07:00; el del 29 dice que el máximo de esas 24 horas fue 3 178.
+  Ninguna regla de un solo informe lo ve.
 
 ## Ríos y lluvia donde no hay estación
 

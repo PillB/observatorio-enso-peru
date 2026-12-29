@@ -94,21 +94,27 @@ export function tocan(sede, lista, { estaciones = {}, radio = RADIO_KM, amplio =
   return conPeso.filter(({ i, peso }) => peso === mejor.get(i.familia)).map(({ i }) => i);
 }
 
-/** El umbral de caudal acordado para la sede, solo si alguien lo confirmó: es un cálculo propio y así se rotula. */
+/** ¿Es el caudal que se compara con el umbral acordado para la sede? Solo si alguien lo confirmó. */
+const delAcuerdo = ({ umbralRio: u }, i) => Boolean(u?.confirmadoPor) && i.ambito.codigo === u.estacion && i.unidad === u.unidad;
+
+/** El umbral de caudal acordado para la sede: es un cálculo propio y así se rotula. */
 function porCaudal(sede, i) {
+  if (!delAcuerdo(sede, i) || i.valor === null) return i;
   const u = sede.umbralRio;
-  if (!u?.confirmadoPor || i.ambito.codigo !== u.estacion || i.unidad !== u.unidad || i.valor === null) return i;
   const propio = i.valor >= u.caudalDesborde ? 3 : i.valor >= u.caudalAlerta ? 2 : 0;
   if (propio <= (i.rango ?? -1)) return i;
-  return { ...i, rango: propio, nivel: { rango: propio, texto: 'Sobre el umbral de la sede (cálculo propio)' } };
+  return { ...i, rango: propio, nivel: { rango: propio, texto: `${propio ? 'Sobre' : 'Bajo'} el umbral de la sede (cálculo propio)` } };
 }
 
 /** Un aviso que llegó a su término no es una fuente que calla: se dice que venció. El motivo lo pone el robot. */
 export const termino = (i) => /ya venció$/.test(i.motivo || '');
 
+/** El informe del PECHP da el caudal de los ríos sin ningún umbral: si falta, no falta un nivel, salvo a la sede que acordó uno. */
+const SIN_UMBRAL = 'pechp-chira-piura';
+
 /** Fuentes que normalmente dan nivel: si una de estas falta, un nivel bajo de las demás no alcanza para decir nada. Lo
  * escrito a mano que venció no falta: tenía su propio término. */
-export const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
+export const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || (i.dimension === 'rios' && i.fuente !== SIN_UMBRAL));
 
 /** Si no se pudo leer ningún aviso de quebradas, no se sabe en qué distritos rige: le falta a toda sede, no solo a las del aviso
  * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin aviso». */
@@ -123,7 +129,7 @@ const queFalta = (a, b) => termino(a) - termino(b) || (b.rango ?? -1) - (a.rango
 export function afueraDe(sede, lista, opciones) {
   const suyos = tocan(sede, lista.filter((i) => FISICAS.includes(i.dimension) && i.clase !== 'modelo'), opciones).map((i) => porCaudal(sede, i));
   const vivos = suyos.filter((i) => i.estado === 'vigente' && i.rango !== null).sort((a, b) => b.rango - a.rango);
-  const [falta = null] = [...suyos.filter((i) => i.estado !== 'vigente' && daNivel(i)), ...sinQuebradas(lista)].sort(queFalta);
+  const [falta = null] = [...suyos.filter((i) => i.estado !== 'vigente' && (daNivel(i) || delAcuerdo(sede, i))), ...sinQuebradas(lista)].sort(queFalta);
   return { peor: vivos[0] || null, falta };
 }
 
