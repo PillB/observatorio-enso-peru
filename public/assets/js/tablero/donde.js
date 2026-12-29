@@ -2,7 +2,7 @@
 // El número y su lista salen de las mismas filas; si no suman igual, se dice. Funciones puras, sin HTML.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { sonPocos } from './capas.js';
+import { n, sonPocos } from './capas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
 import { danadaPorHuaico } from './temas.js';
@@ -44,6 +44,20 @@ function hospitales(lista) {
   }).sort((a, b) => b.valor - a.valor);
 }
 
+/** Fallecidos y desaparecidos por distrito y, donde el reporte no lo dice, por departamento. */
+const victimas = (peligro) => (lista) => {
+  const de = (familia) => lista.filter((i) => i.familia === `${familia}-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
+  const lugares = new Map();
+  for (const [familia, dice] of [['fallecidos', ['fallecido', 'fallecidos']], ['desaparecidos', ['desaparecido', 'desaparecidos']]]) for (const i of de(familia)) {
+    const x = lugares.get(i.ambito.codigo) || lugares.set(i.ambito.codigo, { ...suelto(i), valor: 0, dichos: [] }).get(i.ambito.codigo);
+    if (familia === 'fallecidos') x.valor = i.valor;
+    x.dichos.push(n(i.valor, ...dice));
+  }
+  const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
+  return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
+};
+const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde la fecha que dice, y no toda la temporada.';
+
 /** Por número: la capa que va debajo de los pines, qué se lista y qué hay que saber de esa lista. */
 const DE = {
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
@@ -51,9 +65,11 @@ const DE = {
   diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
   neumonias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
   respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
+  'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), nota: `${DEL_COEN} Debajo va el aviso de posible huaico.` },
+  'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), nota: DEL_COEN },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
-  'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: 'Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.' },
+  'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: 'El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.' },
   quebradas: { capa: 'quebradas', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-quebradas' && alta(i)) },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: 'Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.' },

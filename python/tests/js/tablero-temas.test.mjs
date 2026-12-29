@@ -9,6 +9,8 @@ import { deDocs } from './tablero_vista.mjs';
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { CAPAS, deCoinciden, enDistrito, leeCapas, provinciasDe, ranking, TEMAS_CON_LUGAR } = await import(new URL('capas.js', JS));
 const { sinSubir, todaviaSube } = await import(new URL('cifras.js', JS));
+const { dondeDe } = await import(new URL('donde.js', JS));
+const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
 const { detalleLugar, detalleTema, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
@@ -74,7 +76,7 @@ test('una cifra semanal que se atrasó se sigue viendo con su fecha, y el tema d
 test('un rojo que ninguno de los dos números cuenta se nombra en la tarjeta', () => {
   const gas = ind('emergencia-suministro', '04', 'transporte', { nombre: 'Suministro de gas natural en emergencia, 040' });
   const t = tema('servicios', ind('combustible', 'PE', 'transporte', { valor: 1 }), gas);
-  assert.match(texto(tarjeta(t, AHORA)), /Rojo Combustible y gas : Suministro de gas natural en emergencia: 04/);
+  assert.match(texto(tarjeta(t, AHORA)), /Rojo Energía : Suministro de gas natural en emergencia: 04/);
 });
 
 test('un rojo se nombra también cuando su número falta, se atrasó o cuenta otra cosa; si el número ya lo explica, no se repite', () => {
@@ -400,11 +402,11 @@ test('dengue y leptospirosis: con la semana sin completar no hay marca ni «sin 
   const de = (id, cambio, dias) => tema('enfermedades', ind(`${id}-se`, 'PE', 'salud', { valor: 21620, nombre: `Casos, ${dias}` }), ind(cambio, 'PE', 'salud', { valor: 0, unidad: '%' })).numeros.find((x) => x.id === id);
   for (const [id, cambio] of [['dengue', 'dengue-cambio'], ['leptospirosis', 'leptospirosis-se-cambio']]) {
     const abierta = de(id, cambio, 'del 20/12 al 26/12'), cerrada = de(id, cambio, 'del 13/12 al 19/12');
-    assert.deepEqual([abierta.cambio, abierta.extra], [null, 'del 20 al 26 dic; todavía puede subir'], id);
+    assert.deepEqual([abierta.cambio, abierta.extra], [null, 'del 20 al 26 dic; puede subir'], id);
     assert.deepEqual([cerrada.cambio.delta, cerrada.extra], [0, 'del 13 al 19 dic; sin cambio'], id);
   }
   const f = filas(ind('dengue-se', 'PE', 'salud', { valor: 620, nombre: 'Casos, del 20/12 al 26/12' }), ind('dengue-cambio', 'PE', 'salud', { valor: 0, unidad: '%' })).find((x) => x.id === 'salud');
-  assert.equal(f.texto, 'Dengue: 620 casos del 20 al 26 dic, todavía puede subir');
+  assert.equal(f.texto, 'Dengue: 620 casos del 20 al 26 dic, puede subir');
 });
 
 test('menos de 5 personas no es «sin dato»: se pinta en el tramo más bajo posible y se dice', () => {
@@ -431,4 +433,23 @@ test('coinciden: «en rojo» es cualquier tema en 3, también dengue y camas; cu
 test('huaicos: el número no se lee como que no pasa nada, y el aviso de lluvia dice que su hora es la de lectura', () => {
   assert.doesNotMatch(readFileSync(new URL('temas.js', JS), 'utf8'), /no hay lista oficial/);
   assert.match(texto(tarjeta(tema('inundacion', lluvia('2001', 3), lluvia('20', 3)), AHORA)), /leído/);
+});
+
+const reporte = (familia, codigo, valor) => ind(familia, codigo, 'impacto', { valor, nombre: 'Al menos: fallecidos por huaicos, en reportes del COEN desde el 24/12' });
+test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito no se suma otra vez en su departamento', () => {
+  const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('fallecidos-huaicos', '21', 64), reporte('fallecidos-huaicos', '210309', 64), reporte('desaparecidos-huaicos', '210309', 44), reporte('fallecidos-huaicos', '09', 26), reporte('fallecidos-lluvias', 'PE', 3));
+  const de = (t) => cincoTemas(con).find((x) => x.id === t).numeros.filter((x) => x.id.startsWith('victimas')).map((x) => [x.grande, x.que, x.extra]);
+  assert.deepEqual([de('huaicos'), de('inundacion'), de('servicios')], [[['90', 'fallecidos, al menos', '44 desaparecidos; COEN, desde el 24/12']], [['3', 'fallecidos, al menos', 'COEN, desde el 24/12']], []]);
+  assert.deepEqual(dondeDe('victimas-huaicos', con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
+});
+
+test('sin reporte de víctimas no hay renglón, ni un cero', () => {
+  for (const t of cincoTemas(filas(lluvia('20', 3), huaico('PE', 2)))) assert.ok(!t.numeros.some((x) => x.id.startsWith('victimas')), t.id);
+});
+
+test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', () => {
+  assert.deepEqual([turnoDe('2026-12-28T17:00:00Z'), turnoDe('2026-12-28T05:00:00Z')], ['noche del 28 dic', 'mañana del 28 dic']);
+  const dice = texto(tarjeta(tema('servicios', ind('vias', 'PE', 'transporte', { valor: 15, denominador: 139, datosHasta: '2027-01-03T17:00:00Z' })), AHORA));
+  assert.match(dice, /15 .*124 más restringidos · noche del 3 ene/);
+  assert.doesNotMatch(dice, /12:00/);
 });

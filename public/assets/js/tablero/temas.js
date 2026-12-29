@@ -108,7 +108,7 @@ function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos de vía nacional dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
-  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('de esta semana o aún cerrados', aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : 'el MTC cuenta tramos, no huaicos'), pais);
+  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`), pais, { turno: true });
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */
@@ -126,7 +126,7 @@ function enVias({ lista }) {
   const i = dePais(lista, 'vias'), base = { id: 'transporte', que: 'tramos de vía nacional cerrados', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   const con = (i.denominador ?? 0) - i.valor; // el total del reporte: una por una solo llegan las restringidas de la última semana
-  return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'vias'), con > 0 && `${fmtNumber(con)} más con paso restringido`), i, { cambio: desdeAntes(i) });
+  return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'vias'), con > 0 && n(con, 'más restringido', 'más restringidos')), i, { turno: true, cambio: desdeAntes(i) });
 }
 
 /** De qué familia salen los fallecidos de cada enfermedad. En las respiratorias, el CDC cuenta los de neumonía. */
@@ -158,7 +158,7 @@ const frenteAlPico = (valor, pico, sube) => (pico?.valor ? `equivale ${sube ? 'a
 /** Las que se notifican caso por caso, y cuya última semana sigue creciendo cuando ya terminó. Mientras crece no se compara con la anterior,
  * que ya está completa: en diciembre de 2026 daba «sin cambio» con una semana que subió 39 % en cinco días. */
 const CASO_POR_CASO = ['dengue', 'leptospirosis'];
-const SUBE = 'todavía puede subir';
+const SUBE = 'puede subir';
 /** El cambio en %, ``SUBE`` si la semana se está completando, o ``null`` si no se sabe. */
 const cambioDeSemana = (lista, id, i) => (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta) ? SUBE : cambioDe(lista, id));
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
@@ -185,10 +185,20 @@ function enMedicinas({ lista }) {
   return dado(base, fmtNumber(i.valor), 'Contraloría, 30 días', i, { cambio: desdeAntes(i) });
 }
 
+/** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
+ * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. */
+const enVictimas = (peligro) => (_, filas) => {
+  const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`), faltan = dePais(lista, `desaparecidos-${peligro}`);
+  if (!i || !vivo(i) || i.valor === null) return null;
+  const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
+  return dado({ id: `victimas-${peligro}`, que: 'fallecidos, al menos', lejos: 'fallecidos, al menos', certeza: 'ocurre', renglon: true }, fmtNumber(i.valor),
+    juntos(faltan?.valor && n(faltan.valor, 'desaparecido', 'desaparecidos'), desde && `COEN, desde el ${desde}`), i, { cambio: desdeAntes(i) });
+};
+
 const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
-  inundacion: [['rios', enRios], ['lluvia', enLluvia]],
-  huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas]],
+  inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
+  huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias]],
   sanitario: [['salud', enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres solo para dengue')],
     ['salud', enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas ocupadas por dengue', '', true)], ['medicinas', enMedicinas]],
@@ -198,7 +208,7 @@ const NUMEROS = {
  * neumonía, y esa va en la primera vista, como lo pidió el dueño. */
 const DESPUES = { enfermedades: [['enfermedades', semanal('respiratorias')]] };
 /** Si su fila no llegó, el número igual se nombra: «casos de dengue, sin dato» dice más que un hueco con el nombre del tema. */
-const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const f = todas.find((x) => x.id === de); return { de, ...cuenta(f || { lista: [] }, todas) }; });
+const cuentan = (lista = [], todas) => lista.map(([de, cuenta]) => { const x = cuenta(todas.find((f) => f.id === de) || { lista: [] }, todas); return x && { de, ...x }; }).filter(Boolean);
 
 // --- Lo que no cabe en un número -----------------------------------------------------------------------
 

@@ -9,7 +9,7 @@ import { enCuenta, desglosa, dondeDe, noSuma, porDepartamento } from './donde.js
 import { cuerpoExplica, textoDe } from './explica.js';
 import { delGrupo } from './modelo1.js';
 import { chip, enlace, hora } from './piezas.js';
-import { esDe } from './tiempo.js';
+import { esDe, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, TEMAS } from './temas.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
@@ -17,12 +17,14 @@ const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
 // --- Las tarjetas ---------------------------------------------------------------------------------------------------------
 
 /** Qué capa explica cada número. */
-const EXPLICA = { rios: 'rios', lluvia: 'lluvia', quebradas: 'quebradas', agua: 'agua', transporte: 'transporte', 'huaicos-vias': 'transporte', dengue: 'dengue', leptospirosis: 'leptospirosis', diarreas: 'diarreas', respiratorias: 'respiratorias', neumonias: 'neumonias', medicinas: 'medicinas', camas: 'camas', uviclin: 'uviclin', 'camas-dengue': 'uviclin' };
+const EXPLICA = { 'victimas-huaicos': 'victimas', 'victimas-lluvias': 'victimas', rios: 'rios', lluvia: 'lluvia', quebradas: 'quebradas', agua: 'agua', transporte: 'transporte', 'huaicos-vias': 'transporte', dengue: 'dengue', leptospirosis: 'leptospirosis', diarreas: 'diarreas', respiratorias: 'respiratorias', neumonias: 'neumonias', medicinas: 'medicinas', camas: 'camas', uviclin: 'uviclin', 'camas-dengue': 'uviclin' };
 const claveDe = (x) => (EXPLICA[x.id] ? `${EXPLICA[x.id]}${x.rango ? `:${x.rango}` : ''}` : '');
 
+/** De cuándo es. Un aviso rige hoy, y su hora es la de lectura; el MTC dice de qué turno es su reporte, y no a qué hora salió. */
+const sello = (x, ahora) => (x.turno ? turnoDe(x.hora) : html`${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}`);
 /** Un número grande: primero la cifra, después qué cuenta, si ya pasa, y de cuándo es. */
-const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> ${texto} <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
-const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html` · ${x.leido ? 'leído ' : ''}${hora(x.hora, ahora, x.boletin)}` : '');
+const fallecidos = ({ grande, texto, anio, resto, largo }) => html`<span class="tb-muertes"><b>${grande}</b> <span class="tb-que">${texto}</span><span class="tb-lejos">muertes</span> <span class="tb-anio">${anio}</span>${largo && resto ? `; ${resto}` : ''}</span>`;
+const deCuando = (x, ahora) => (x.hora && !x.deSemana ? html` · ${sello(x, ahora)}` : '');
 const claseNumero = (x) => `tb-num${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
 /** Subió o bajó desde la lectura anterior. La flecha dice hacia dónde va el número y el color, si eso es peor o mejor. Va fuera del flujo:
  * con marca o sin ella, nada cambia de sitio. */
@@ -31,7 +33,7 @@ function marca(x, ahora) {
   return g ? html`<span class="tb-giro tb-giro-${g.tono}" role="img" aria-label="${g.dice}" title="${g.dice}">${g.signo}</span>` : '';
 }
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
-const numero = (x, ahora, puesto = '') => html`<div class="tb-kpi${x.fallecidos ? ' tb-kpi-f' : ''}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>
+const numero = (x, ahora, puesto = '') => html`<div class="tb-kpi${x.fallecidos ? ' tb-kpi-f' : ''}${x.renglon ? ' tb-kpi-r' : ''}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><b${String(x.grande).length > 5 ? html` class="tb-ancho"` : ''}>${x.grande}</b>
   <span>${x.hay ? html`<em class="tb-certeza tb-c-${x.certeza}">${CERTEZA[x.certeza]}</em> ` : ''}<span class="tb-que">${x.que}</span><span class="tb-lejos">${deLejos(x)}</span> <small>${x.extra}${deCuando(x, ahora)}</small>${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="Lista: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
 
 /** Cuántos departamentos nombra cada número en la versión con desglose. */
@@ -55,7 +57,7 @@ function etiqueta(t) {
 
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. */
 export const tarjeta = (t, ahora, filas = null, puesto = '') => html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
-  <div class="tb-nums${t.numeros.length > 2 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}</div>${t.mas.length ? html`<p class="tb-tema-mas${t.mas.length > 1 ? ' tb-mas-corto' : ''}">${t.mas.map(aparte)}</p>` : ''}</li>`;
+  <div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}</div>${t.mas.length ? html`<p class="tb-tema-mas${t.mas.length > 1 ? ' tb-mas-corto' : ''}">${t.mas.map(aparte)}</p>` : ''}</li>`;
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
 
@@ -111,7 +113,7 @@ function listaNumero({ numero: x, donde }, caben) {
 }
 
 /** La hora de una capa; de la que junta varias, cómo se cuenta. */
-const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button type="button" class="tb-link" data-explica="${capa.solo || 'coinciden'}">Cómo se cuenta</button>` : html`${capa.leido ? 'leído ' : ''}${hora(capa.hora, ahora)}`);
+const deCuandoCapa = (capa, ahora) => (capa.id === 'coinciden' ? html`<button type="button" class="tb-link" data-explica="${capa.solo || 'coinciden'}">Cómo se cuenta</button>` : capa.turno && capa.hora ? turnoDe(capa.hora) : html`${capa.leido ? 'leído ' : ''}${hora(capa.hora, ahora)}`);
 /** El panel del mapa. El dibujo entra aparte (mapa-vivo.js). ``leyenda``: la de mapa.js. */
 export const panelMapa = (m, leyenda, ahora, caben = CABEN_LUGARES) => html`${temasDelMapa(m)}${segundoRenglon(m)}
   <div class="tb-mapa-y"><div class="tb-mapa-c"><div class="tb-mapa-caja" data-aparte="mapa"></div>

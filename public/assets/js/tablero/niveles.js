@@ -28,6 +28,7 @@ export const SENTIDO = {
     que: ['', 'Es probable que se activen quebradas. Es el nivel 2 de 4.', 'Es probable que se activen quebradas. Es el nivel 3 de 4.', 'Es probable que se activen quebradas, con magnitud extrema: es el nivel 4, el más alto.'],
     pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
+  victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.', probable: MEDIDO },
   agua: {
     titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
     que: ['', 'Hay un corte de 4 a 8 horas, según cuánta gente viva ahí.', 'Hay un corte de 6 a 8 horas en un distrito muy poblado.', 'Hay un corte de más de 8 horas seguidas, o uno imprevisto sin hora de retorno conocida.'],
@@ -39,7 +40,7 @@ export const SENTIDO = {
     pasa: 'Sí, según el último reporte. Puede haberse abierto después.', probable: `${MEDIDO} ${ACUERDO}`,
   },
   combustible: {
-    titulo: 'Combustible y gas', quien: 'MINEM', certeza: 'ocurre',
+    titulo: 'Energía', quien: 'MINEM', certeza: 'ocurre',
     que: ['', '', '', 'Hay una emergencia de suministro declarada: puede faltar, y se prioriza a los hogares.'],
     pasa: 'Sí: la declaratoria está vigente. No quiere decir que ya no haya.', probable: `${MEDIDO} ${ACUERDO}`,
   },

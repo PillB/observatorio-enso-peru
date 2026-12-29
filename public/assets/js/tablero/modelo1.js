@@ -12,7 +12,7 @@ export { cifra, nombreDe, PALABRA };
 
 export const DIMENSIONES = [
   ['lluvia', 'Lluvia'], ['rios', 'Ríos y embalses'], ['quebradas', 'Quebradas'], ['agua', 'Agua'], ['transporte', 'Transporte'],
-  ['combustible', 'Combustible y gas'], ['enfermedades', 'Enfermedades'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
+  ['combustible', 'Energía'], ['enfermedades', 'Enfermedades'], ['salud', 'Salud'], ['medicinas', 'Medicinas'], ['impacto', 'Impacto humano'], ['social', 'Problemas sociales'], ['alimentos', 'Alimentos'], ['enfen', 'ENFEN'],
 ];
 
 /** Cuántos lugares nombra una fila. */
@@ -177,7 +177,7 @@ function dengue(lista, corto) {
   if (!semana) return dengueDelAnio(lista);
   const texto = `Dengue: ${fmtNumber(semana.valor)} casos ${semanaDe(semana.nombre) || 'en una semana'}`;
   const sube = todaviaSube(semana.nombre, semana.datosHasta);
-  if (sube || !cambia) return { texto: `${texto}${sube ? ', todavía puede subir' : ''}`, hora: semana.datosHasta, dichos: [semana] };
+  if (sube || !cambia) return { texto: `${texto}${sube ? ', puede subir' : ''}`, hora: semana.datosHasta, dichos: [semana] };
   const contra = frenteA(cambia.valor, !corto ? 'la semana anterior' : cambia.valor === 0 && 'la anterior');
   return { texto: `${texto}, ${contra}${corto ? '' : dondeSube(lista)}`, hora: semana.datosHasta, dichos: [semana, cambia] };
 }

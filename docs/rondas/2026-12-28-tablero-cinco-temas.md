@@ -87,6 +87,10 @@ peor, como hace [Meteoalarm](https://www.meteoalarm.org/), pintando provincias o
 | T281 | 2026-12-28 | «Dónde coinciden» abre por departamento, y las demás capas con su detalle | Una provincia tranquila comparte color con la grave hasta tocar el departamento | Por provincia el mapa salía más pálido que la lista de al lado y parecían contradecirse | Con la primera semana de uso |
 | T282 | 2026-12-28 | Se quitan los renglones de electricidad y de fallecidos por lluvias mientras no haya cifra | El Tablero ya no dice que eso falta | Lo pidió el propietario; un aviso fijo se deja de leer | Al llegar cada cifra |
 | T283 | 2026-12-28 | En ventanas bajas se esconden los agravantes menores de la tarjeta, que siguen al abrirla | Hay que tocar para verlos | La alternativa era bajar la página; un rojo que ningún número explica sigue a la vista | Si alguien pasa por alto uno |
+| T284 | 2026-12-29 | Dengue y leptospirosis no se comparan con la semana anterior hasta 14 días después de cerrar la semana | Casi todos los días la cifra más nueva sale sin flecha | A los 9 días faltaba cerca de una décima parte de los casos: decía «sin cambio» de una semana que subió 39 % en cinco días | Cuando haya umbrales de crecimiento |
+| T285 | 2026-12-29 | Los fallecidos por huaicos y lluvias van con «al menos» y desde qué día se cuentan; sin reporte no hay renglón | No es el total de la temporada, y quien lo lea fuera de contexto puede creerlo | Es lo que dice la fuente oficial. La alternativa era no decir nada | Cuando se publique un acumulado |
+| T286 | 2026-12-29 | Queda la rejilla de 2,2 km que reparte los avisos de lluvia entre distritos | 11 de 1 891 distritos salen un nivel arriba o abajo de lo que daría un corte exacto; Barranco, Rímac, La Punta y San Luis salen sin aviso y tienen amarillo | Ningún departamento, provincia ni número grande cambia. La usa todo el sitio (`zonas.py`) y cambiarla pide su propia prueba | En un PR aparte |
+| T287 | 2026-12-29 | Un distrito cuenta en aviso si el 5 % de su área lo está | Con 10 % serían 94 provincias y no 97, y Pasco bajaría a amarillo | Es la regla del sitio, y se queda corta menos veces de las que exagera | Con T286 |
 
 ## Segunda vuelta: lo que cambió al ver la vista previa
 
@@ -98,3 +102,21 @@ peor, como hace [Meteoalarm](https://www.meteoalarm.org/), pintando provincias o
 | Datos fijos | La gente por distrito y las viviendas se comparan con el censo del que salen | `test_la_gente_por_distrito_y_las_viviendas_son_las_de_sus_fuentes` |
 
 Cambios a propósito en el código nuevo: trece, y los trece hacen caer una prueba; uno pidió una prueba más fuerte.
+
+## Tercera vuelta: revisión de datos por dos sesiones que no escribieron el código
+
+Compararon con la fuente los avisos, ríos, quebradas, los 1 891 distritos del mapa, salud, camas, vías, agua, energía y medicinas, y
+recalcularon la suma de intensidad desde su texto. Coincidió: los 738 distritos en aviso de huaico, los 142 ríos, los casos y fallecidos de dengue y
+leptospirosis, diarreas, respiratorias, camas y diez capas de tramos. Lo que estaba mal:
+
+| Qué | Arreglo | Prueba |
+|---|---|---|
+| «Sin cambio» en dengue con una semana sin completar | T284 | «dengue y leptospirosis: con la semana sin completar…» |
+| Con menos de 5 casos el mapa decía «sin dato», y el texto culpaba al CDC | Se pinta el tramo mínimo y se dice «menos de 5» | «menos de 5 personas no es «sin dato»…» |
+| La leyenda de leptospirosis decía «0 a 1» | Muestra sus decimales, y ninguna cifra se redondea al tramo de arriba | «la leyenda dice los cortes…» |
+| «En rojo» no contaba dengue ni camas en lo más alto | Cuenta cualquier tema en 3 | «coinciden: «en rojo» es cualquier tema en 3…» |
+| Vías a las «12:00», una hora que el MTC no da; lluvia con la hora de lectura como si fuera del aviso | «noche del 28 dic» y «leído» | «el reporte de vías se fecha por su turno…» |
+| «No hay lista oficial de huaicos» se leía como que no pasaba nada | Se quitó, y la lista explica qué cuenta el MTC | «huaicos: el número no se lee…» |
+
+No se pudo comprobar: los umbrales de los ríos (la fuente solo da el nivel), la página de definiciones del SENAMHI (cerró la conexión) y que las
+camas excluyan a EsSalud más allá de lo que dice la página.

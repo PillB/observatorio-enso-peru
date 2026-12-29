@@ -192,6 +192,8 @@ button.tb-chip { cursor: help; }
 .tb-giro { position: absolute; right: 0; top: 26px; width: 24px; text-align: center; font: 700 0.9rem/1 system-ui, sans-serif; cursor: help; }
 .tb-giro-peor { color: var(--alert); } .tb-giro-mejor { color: var(--ok); } .tb-giro-igual { color: var(--watch); }
 .tb-muertes { display: block; } .tb-muertes b { font-size: 1.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Las víctimas van en un renglón entero debajo de los otros dos números, a todo el ancho. */
+.tb-kpi-r { grid-column: 1 / -1; } .tb-kpi-r .tb-num > b { font-size: 1.6rem; color: var(--alert); } .tb-kpi-r .tb-i { margin-block: -2px; } .tb-kpi-r .tb-giro { right: 26px; top: 5px; }
 /* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
    para que sus textos empiecen en la misma línea. */
 .tb-nums-4 { row-gap: 0.4rem; } .tb-nums-4 .tb-num > b { font-size: 2.1rem; }
@@ -201,6 +203,7 @@ button.tb-chip { cursor: help; }
 .tb-kpi-f .tb-num > b, .tb-kpi-f .tb-num > .tb-ancho { flex: none; width: 5.35ch; font-size: 1.7rem; white-space: nowrap; }
 .tb-sala .tb-nums-4 .tb-kpi-f .tb-num > b { width: 5.35ch; font-size: 1.55rem; } .tb-sala .tb-kpi-f .tb-num { gap: 0.55rem; line-height: 1.1; } .tb-sala .tb-kpi-f .tb-num > span { font-size: 0.86em; }
 .tb-sala :is(.tb-num small, .tb-kpi-f .tb-certeza, .tb-anio, .tb-nums-4 > .tb-kpi:not(.tb-kpi-f):nth-child(n+3)) { display: none; }
+.tb-sala .tb-kpi-r .tb-num > b { font-size: 1.7rem; line-height: 0.9; } .tb-sala .tb-nums .tb-kpi-r .tb-num .tb-certeza { display: none; }
 .tb-frase::first-letter { text-transform: uppercase; }
 .tb-sala .tb-i { display: none; }
 /* Los pines de un número: un color que no es de ningún nivel. */
@@ -318,6 +321,7 @@ button.tb-chip { cursor: help; }
   .tb-p1 .tb-panel { padding-block: 0.35rem; }
   .tb-tema { padding-block: 0; }
   .tb-num > b { font-size: 2.1rem; }
+  .tb-p1 .tb-kpi-r .tb-num > b { font-size: 1.35rem; } .tb-kpi-r .tb-i { margin-block: -3px; }
   .tb-p1 .tb-nums-4 .tb-num > b { font-size: 1.6rem; } .tb-nums-4 { row-gap: 0.1rem; }
   .tb-p1 .tb-num-sd > b { font-size: 1.2rem; }
   .tb-p1 [data-seccion='mapa']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.335); }
@@ -611,6 +615,8 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-num > .tb-ancho { font-size: 1.9rem; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-certeza, .tb-sala .tb-num .tb-lejos { display: block; }
+  .tb-sala .tb-nums:has(.tb-kpi-r) :is(.tb-certeza, .tb-lejos) { display: inline; }
+  .tb-sala .tb-nums { row-gap: 0; } .tb-sala .tb-muertes :is(.tb-que, .tb-lejos) { display: none; } .tb-sala .tb-muertes .tb-lejos { display: inline; }
   .tb-sala .tb-num > span, .tb-sala .tb-bloque { line-height: 1.12; }
   .tb-sala .tb-tema-mas .tb-mas-texto { display: none; } /* dónde, lo dicen la franja y el mapa */
   .tb-sala .tb-p1 [data-seccion='mapa'] { flex-basis: calc((100% - 1.2rem) * 0.38); }

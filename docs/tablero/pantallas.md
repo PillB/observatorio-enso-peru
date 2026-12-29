@@ -25,7 +25,7 @@ Pedido del propietario del 28 de diciembre de 2026: «Afuera» se lee de un vist
 | Enfermedades | Dengue y leptospirosis, y las demás enfermedades | Casos de la última semana cerrada de dengue, leptospirosis, neumonía de toda la población y diarreas, con sus fallecidos del año. Al abrir: respiratorias en menores de 5 | Dengue frente a su peor semana, casos y fallecidos |
 | Inundación pluvial | Lluvia, Ríos y embalses | Estaciones de río en naranja o rojo; provincias con aviso de lluvia | Gente en aviso, Lluvia, Ríos |
 | Movimiento en masa (huaicos) | Quebradas | Tramos de vía dañados por huaico; distritos con aviso | Gente en aviso, Posible huaico |
-| Servicios esenciales | Agua, Transporte, Combustible y gas, Alimentos, Problemas sociales | Cortes de agua en curso; vías nacionales cerradas | Conexiones sin agua, Agua, Vías, Combustible |
+| Servicios esenciales | Agua, Transporte, Energía (combustible, gas y electricidad), Alimentos, Problemas sociales | Cortes de agua en curso; vías nacionales cerradas | Conexiones sin agua, Agua, Vías, Combustible |
 | Sistema sanitario | Camas, Medicinas, Impacto humano | Camas libres, libres solo para dengue y ocupadas por dengue; notas por falta de medicinas | Camas ocupadas, Medicinas |
 
 * **Lo que no es de ninguno** (hoy, el estado del ENFEN) va al pie, y ahí cae también una fila que esta página todavía no conoce.
