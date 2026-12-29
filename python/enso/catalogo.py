@@ -139,6 +139,9 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
     ("autodema-embalses", "alertas", "Volumen diario de ocho represas de las cuencas Chili y Colca (SIMHEI)", "AUTODEMA",
      "https://simhei.autodema.gob.pe/", "Llenado de los embalses de Arequipa, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("pechp-chira-piura", "alertas", "Informe hidrometeorológico diario de los ríos Chira y Piura", "PECHP, Gobierno Regional de Piura",
+     "https://servicios.regionpiura.gob.pe/datosh", "Caudal de los ríos Chira y Piura, lo que suelta y guarda Poechos y lluvia de las "
+     "estaciones del operador, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
