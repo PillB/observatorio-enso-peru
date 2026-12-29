@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from . import rios
+from .pronosticos import just_ended
 
 GROUPS = [
     ("alertas", "Alertas y reportes de peligros (últimos 7 días)"),
@@ -141,6 +142,12 @@ def _recent(news_items: list[dict], now: datetime, rivers=None) -> list[tuple[di
     return out
 
 
+def _awaits_next(row: tuple[tuple, dict], now: datetime) -> bool:
+    """Un pronóstico de 24 horas recién terminado: hasta que llega el siguiente, el Boletín dice que falta (``boletin.lapsed``)."""
+    (i, f, _), level = row
+    return just_ended(f"news-{f.id}", i["title"], level.get("valid"), now)
+
+
 def _magnitude(row: tuple[tuple, dict]) -> float:
     """La de un reporte de sismo («Sismo de magnitud 6.1 a 48 km al SO de…»), o 0."""
     m = re.match(r"Sismo de magnitud (\d+(?:\.\d+)?)", row[0][0]["title"])
@@ -148,8 +155,8 @@ def _magnitude(row: tuple[tuple, dict]) -> float:
 
 
 def _counted(rows: list[tuple[tuple, dict]], now: datetime):
-    """Qué hechos no se recortan aunque haya otros más nuevos: los reportes de daños de ``REPORT_HOURS`` horas y el sismo mayor de
-    la semana. Con 203 reportes en tres días, el Boletín decía 60; y 60 réplicas sacaban de la lista al sismo que las causó."""
+    """Qué hechos no se recortan aunque haya otros más nuevos: los reportes de daños de ``REPORT_HOURS`` horas, el sismo mayor de
+    la semana y los pronósticos de 24 horas que esperan el siguiente (``_awaits_next``). Con 203 reportes en tres días, el Boletín decía 60; y 60 réplicas sacaban de la lista al sismo que las causó."""
     from .severity import is_coen
 
     since = _instant((now - timedelta(hours=REPORT_HOURS)).isoformat())
@@ -157,7 +164,7 @@ def _counted(rows: list[tuple[tuple, dict]], now: datetime):
 
     def stays(row) -> bool:
         (_, f, when), level = row
-        return level["kind"] == "reporte" and (is_coen(f.id) and _instant(when) >= since or row is biggest)
+        return _awaits_next(row, now) or level["kind"] == "reporte" and (is_coen(f.id) and _instant(when) >= since or row is biggest)
     return stays
 
 
