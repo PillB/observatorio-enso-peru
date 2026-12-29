@@ -121,9 +121,9 @@ def dia_29(dia_real, monkeypatch) -> dict:  # noqa: F811
 
 
 @pytest.mark.parametrize("periodo", ["temporada", "mes", "semana"])
-@pytest.mark.parametrize(("ancho", "alto"), [(1366, 600), (1366, 768), (1536, 730), (1920, 1080)])
-def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, dia_29, ancho, alto, periodo):  # noqa: F811
-    page, _ = abre(dia_29, ancho=ancho, alto=alto, periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+@pytest.mark.parametrize(("ancho", "alto", "letra"), [*((a, h, x) for a, h in ((1366, 600), (1366, 768), (1536, 730)) for x in ("browser", "browser_letras_anchas")), (1920, 1080, "browser")])
+def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, request, dia_29, ancho, alto, letra, periodo):  # noqa: F811
+    page, _ = abre(dia_29, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), periodo=periodo, ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
     assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
     assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
