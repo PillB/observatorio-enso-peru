@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from enso.limites import locate
-from enso.tablero import ext_lagunas, externo
+from enso.tablero import ext_lagunas, ext_ritmo, externo
 from enso.tablero.ext_base import Contexto, EscalaCambiada, FuenteCaida, desde_iso
 
 CARPETA = Path(__file__).parent / "fixtures" / "tablero" / "lagunas"
@@ -111,8 +111,9 @@ ROJA = estaciones(lambda l: [{**e, "semaforo": "rojo" if "LAZUN" in e["codigo"] 
     estaciones(lambda l: [{**e, "activa": "LAZUN" not in e["codigo"], "semaforo": "verde"} for e in l]),
     estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l if "LAZUN" not in e["codigo"]]),
     {**estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l]), "laguna_lazohuntay": FuenteCaida("no respondió")},
+    {**estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l]), "laguna_lazohuntay": lambda d: {**d, "value": None}},
     {"lagunas_estaciones": FuenteCaida("no respondió")},
-], ids=["inactiva", "fuera de la lista", "verde sin comprobar", "nada responde"])
+], ids=["inactiva", "fuera de la lista", "verde sin comprobar", "verde sin nivel", "nada responde"])
 def test_una_que_estaba_en_rojo_no_se_olvida_si_deja_de_leerse(despues):
     """El aluvión puede dañar la estación: sin esto, la cinta decía que no hay rojos."""
     estado: dict = {}
@@ -130,6 +131,23 @@ def test_la_que_estaba_en_rojo_se_olvida_a_los_tres_dias_o_con_un_verde_comproba
     lee("2026-12-29T05:30:00Z", estado, **estaciones(lambda l: [{**e, "semaforo": "verde"} for e in l]))
     with pytest.raises(FuenteCaida):
         lee("2026-12-29T06:30:00Z", estado, lagunas_estaciones=FuenteCaida("no respondió"))
+
+
+def test_la_que_nunca_publico_su_nivel_si_baja_con_un_verde_sin_nivel():
+    """Palcacocha no lo publica ni en verde: si no, un amarillo suyo duraría 72 horas."""
+    estado: dict = {}
+    lee(AHORA, estado, **estaciones(lambda l: [{**e, "semaforo": "amarillo" if "PALC" in e["codigo"] else e["semaforo"]} for e in l]))
+    fila = filas(lee("2026-12-29T05:30:00Z", estado))["Palcacocha (Áncash)"]
+    assert (fila["estado"], fila["valor"]) == ("vigente", 0)
+
+
+def test_si_solo_queda_la_memoria_la_incidencia_no_culpa_al_inaigem():
+    estado: dict = {}
+    lee(AHORA, estado, **ROJA)
+    despues = "2026-12-29T09:30:00Z"
+    lectura = lee(despues, estado, lagunas_estaciones=FuenteCaida("no respondió"))
+    atraso = ext_ritmo.explica(ext_lagunas.INAIGEM, lectura, desde_iso(despues))
+    assert (atraso.causa, atraso.dice) == ("lectura", "No se pudo leer: no respondió")
 
 
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])

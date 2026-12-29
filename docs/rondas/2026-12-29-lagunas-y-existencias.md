@@ -44,7 +44,7 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | «Interrumpida la energía: Puente Piedra sin luz» | Transporte | Electricidad | `tablero-luz` |
 | Qué significa «Sin reporte» en la luz | Negaba cortes sin retorno que el detalle lista | Dice cuáles pueden quedar | Solo texto |
 | Un color alto cuya medición tenía casi 3 horas al leerse | El navegador lo daba por atrasado minutos después y salía del mapa y de la cinta | Lleva la hora de la lista del INAIGEM; la de la medición va en el texto | `test_un_color_alto_no_se_vence_en_el_navegador…` |
-| Una laguna en rojo que sale de la lista, figura inactiva o no responde | Se olvidaba, y la cinta decía que no hay rojos | «Estaba en rojo», con su hora, por 72 horas o hasta un verde comprobado | `test_una_que_estaba_en_rojo_no_se_olvida_si_deja_de_leerse` y la siguiente |
+| Una laguna en rojo que sale de la lista, figura inactiva o no responde | Se olvidaba, y la cinta decía que no hay rojos | «Estaba en rojo», con su hora, por 72 horas o hasta un verde con su nivel; si solo queda esa memoria, la incidencia dice que falló nuestra lectura | `test_una_que_estaba_en_rojo_no_se_olvida_si_deja_de_leerse` y la siguiente |
 | «Carretera Central cortada y Matucana sin luz» | Electricidad | Transporte | `tablero-luz` |
 | Un apagón en rojo anotado a mano | Estaba en la cinta y el titular lo negaba | El titular lo dice; los cortes automáticos siguen sin contar | `tablero-luz` |
 

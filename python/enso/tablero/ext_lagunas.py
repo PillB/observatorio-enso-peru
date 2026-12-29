@@ -27,8 +27,11 @@ ESCALA = "INAIGEM, semáforo de lagunas glaciares"
 SIN_COLOR = "El INAIGEM le pone un color que el Tablero no conoce"
 SIN_COMPROBAR = "No se pudo leer su nivel: su verde no está comprobado"
 SIN_LEER = "no se pudo leer su nivel"
+SIN_NIVEL = "sin nivel publicado"
 #: Memoria de las lagunas que no estaban en verde, y por cuántas horas se sigue diciendo si dejan de poder leerse.
 ALTAS, HORAS_ALTA = "lagunas-altas", 72
+#: El aviso de que nada respondió y solo se muestra esa memoria.
+POR_MEMORIA = "tablero-lagunas-por-memoria"
 COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
 
 
@@ -85,7 +88,7 @@ def _lee_medida(ctx: Contexto, e: dict) -> tuple[Optional[datetime], str]:
     """(hora de la medición, si la hay; lo que dice)."""
     clave = f"laguna-{LAGUNAS[e['codigo']].nombre.lower()}.json"
     try:
-        return _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora) or (None, "sin nivel publicado")
+        return _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora) or (None, SIN_NIVEL)
     except FuenteCaida:
         return None, SIN_LEER
 
@@ -146,21 +149,29 @@ def _comprueba(por_codigo: dict[str, dict]) -> None:
         raise EscalaCambiada("el semáforo de las lagunas trae colores que no conocemos", repr(conocidas[0].get("semaforo"))[:40])
 
 
+def _sabida(fila: dict, antes: dict) -> bool:
+    """Si la lectura de hoy vale por sí sola. Un verde sin nivel no baja a una alta que sí lo publicaba: su estación puede estar dañada."""
+    if fila["estado"] != "vigente":
+        return False
+    return bool(fila["valor"]) or not antes.get("medida") or not fila["nivel"]["texto"].endswith(SIN_NIVEL)
+
+
 def _estaba(ctx: Contexto, fila: dict) -> dict:
     """Una que estaba alta y hoy no se puede saber sigue diciendo cómo estaba, con su hora: el aluvión puede dañar la estación o hacer que
-    salga de la lista. Solo un verde comprobado la baja."""
+    salga de la lista. La baja un verde con su nivel, o uno sin nivel si tampoco lo publicaba estando alta."""
     memoria, codigo = ctx.estado.setdefault(ALTAS, {}), fila["ambito"]["codigo"]
-    if fila["estado"] == "vigente":
+    antes = memoria.get(codigo) or {}
+    if _sabida(fila, antes):
         memoria.pop(codigo, None)
         if fila["valor"]:
-            memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"]}
+            medida = "m s. n. m." in fila["nivel"]["texto"] or antes.get("medida", False)
+            memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"], "medida": medida}
         return fila
-    antes = memoria.get(codigo)
     if not antes or horas(ctx.ahora, desde_iso(antes["hora"])) > HORAS_ALTA:
         memoria.pop(codigo, None)
         return fila
     hora = desde_iso(antes["hora"])
-    motivo = f"Estaba en {antes['nivel']['original']} el {hora.astimezone(LIMA):%d/%m a las %H:%M}. {fila['motivo']}"
+    motivo = f"Estaba en {antes['nivel']['original']} el {hora.astimezone(LIMA):%d/%m a las %H:%M}. {fila['motivo'] or 'Ahora sale en verde, sin su nivel'}"
     return indicador(fila["id"], "rios", NOMBRE, "nivel", INAIGEM, fila["ambito"], antes["nivel"]["rango"], hora, nivel_=antes["nivel"], atrasado=motivo)
 
 
@@ -170,7 +181,7 @@ def _de_antes(ctx: Contexto, exc: FuenteCaida) -> Lectura:
     altas = [desde_iso(f["datosHasta"]) for f in filas if f["datosHasta"]]
     if not altas:
         raise exc
-    return Lectura(filas, max(altas), (len(filas), 0), f"No se pudo leer: {exc}", [("tablero-fuente-caida", f"no llegaron las lagunas: {exc}")])
+    return Lectura(filas, max(altas), (len(filas), 0), f"No se pudo leer: {exc}", [(POR_MEMORIA, f"no llegaron las lagunas: {exc}")])
 
 
 def _de_hoy(ctx: Contexto) -> Lectura:

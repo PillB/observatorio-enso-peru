@@ -168,7 +168,7 @@ su nivel es crítico y podría desbordarse; rojo, que el desborde es inminente.
 
 * **Son cinco: Palcacocha, Carhuacocha, Gangrajanca, Lazohuntay y Upiscocha.** De las demás no se sabe, y el mapa las deja sin dato.
 * **Un verde sin nivel no está comprobado.** El 28 de diciembre de 2026 Palcacocha y Carhuacocha salían en verde sin publicar su nivel, y se dice.
-* **Una que falta en la lista, que figura inactiva o que trae un color desconocido queda sin dato**, no en verde. Un verde con medición de más de 3 horas queda atrasado. Un color alto se mantiene mientras el INAIGEM lo mantenga, y dice de cuándo es su medición. Si después no se puede saber (sale de la lista, figura inactiva o el INAIGEM no responde), la fila dice cómo estaba y a qué hora, por 72 horas; solo la baja antes un verde comprobado. Una estación nueva se avisa (`tablero-laguna-nueva`).
+* **Una que falta en la lista, que figura inactiva o que trae un color desconocido queda sin dato**, no en verde. Un verde con medición de más de 3 horas queda atrasado. Un color alto se mantiene mientras el INAIGEM lo mantenga, y dice de cuándo es su medición. Si después no se puede saber (sale de la lista, figura inactiva o el INAIGEM no responde), la fila dice cómo estaba y a qué hora, por 72 horas; solo la baja antes un verde con su nivel, o uno sin nivel si tampoco lo publicaba estando alta. Una estación nueva se avisa (`tablero-laguna-nueva`).
 * **No reemplaza la alerta del INAIGEM ni la del INDECI.** El Tablero se actualiza cada hora; un aluvión tarda minutos.
 * Gangrajanca pasa a amarillo seguido por el oleaje: 14 veces en noviembre, según su informe mensual.
 
@@ -456,6 +456,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-luz-por-copia` | OSINERGMIN no respondió o cambió de forma, y los cortes de luz salieron de la copia del flujo `n8n/cortes-luz`. El sitio lo dice con su hora | Si se repite, leer el motivo: si cambió de forma, corregir `ext_luz_directo.py` |
+| `tablero-lagunas-por-memoria` | El INAIGEM no respondió y se muestran las lagunas que estaban altas, con su hora, hasta 72 horas | Si se repite, abrir su visor: si abre, revisar la lectura en `ext_lagunas.py` |
 | `tablero-laguna-nueva` | El INAIGEM vigila una laguna que el Tablero no conoce, y no se muestra | Agregarla en `ext_lagunas.py`, con su distrito |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
