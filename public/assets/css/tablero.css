@@ -419,9 +419,9 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg .tb-en-1 { fill: #1d1600; stroke: var(--amap-r1); } .tb-mapa-svg .tb-en-2 { fill: #1d0d00; stroke: var(--amap-r2); } .tb-mapa-svg .tb-en-3 { fill: #ffffff; stroke: var(--amap-r3-chip); }
 .tb-mapa-svg .tb-z0 { fill: var(--bg-sunk); }
 /* Las enfermedades no van en azules: en una sola tinta los tonos se veían iguales. Cada tramo cambia de color y de luz, sin usar el amarillo, el naranja ni el rojo de los avisos. */
-.tb-de-salud { --tb-b0: #f1f4f3; --tb-b1: #c9ecd9; --tb-b2: #58bfb0; --tb-b3: #2a6cba; --tb-b4: #6d0f73; }
-:root[data-theme='dark'] .tb-de-salud { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tb-de-salud { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; } }
+.tb-de-salud > :not(.tb-mapa-t) { --tb-b0: #f1f4f3; --tb-b1: #c9ecd9; --tb-b2: #58bfb0; --tb-b3: #2a6cba; --tb-b4: #6d0f73; }
+:root[data-theme='dark'] .tb-de-salud > :not(.tb-mapa-t) { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tb-de-salud > :not(.tb-mapa-t) { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; } }
 .tb-mapa-svg path.tb-lider { stroke: var(--fg); stroke-width: 3.5px; }
 .tb-dibujos { position: absolute; } .tb-tr-f { fill: var(--bg-elev); } .tb-tr-l { fill: var(--na); opacity: 0.45; }
 .tb-zt0 { fill: var(--tb-b0); } .tb-zt1 { fill: var(--tb-b1); } .tb-zt2 { fill: var(--tb-b2); } .tb-zt3 { fill: var(--tb-b3); } .tb-zt4 { fill: var(--tb-b4); } .tb-zt5 { fill: var(--tb-b5); }

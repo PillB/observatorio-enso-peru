@@ -119,6 +119,13 @@ test('unas muertes elegidas en «Personalizar» conservan sus lugares: no se cam
   assert.equal(en({ id: 'dengue', donde: suyo })[1].includes(6009), true);
 });
 
+test('si la fuente solo da el país, la ventana no inventa 25 departamentos sin número', () => {
+  const de = (id, que) => String(detalleVariacion({ id, que, variacion: variacionDe(serie(), 15), semaforo: null }, filasDe([fila(id === 'dengue' ? 'dengue-se' : 'neumonias-se', PAIS, 21620, { serie: serie() }), LIMA])));
+  assert.match(de('neumonias', 'casos de neumonía'), /solo da el total del país/);
+  assert.doesNotMatch(de('neumonias', 'casos de neumonía'), /Por departamento/);
+  assert.match(de('dengue', 'casos de dengue'), /Por departamento, semana al 12 dic/);
+});
+
 test('las muertes no van en porcentaje, y los casos sí', () => {
   const pais = (id) => variacionPais(medidaDe(id), filasDe([fila(id, PAIS, 3, { serie: serie({ valores: [90, 90, 90, 90, 90, 90, 90, 100, 300, 1, 1] }) })]));
   const filas = filasDe(['PE', '15'].map((c) => fila('dengue-muertes', c === 'PE' ? PAIS : depto(c), 300, { serie: serie({ valores: [90, 90, 90, 90, 90, 90, 90, 100, 300, 1, 1] }) }))), m = medidaDe('dengue-muertes');

@@ -12,6 +12,7 @@
 | R6 | «Dengue frente a su peor semana» ponía primero a Arequipa, con 14 casos y 5 en su peor semana. Si ninguna de las dos semanas llega a 30, ya no se comparan | `frente a su peor semana, 14 casos contra 5 no se comparan, y 30 contra 5 sí` |
 | R6 | La revisión automática y pillb1 hallaron que «menos de 5» se decía sin saberlo, que sin Lima se nombraba a otro como el primero, que las muertes elegidas saldrían en %, y que el círculo (7218) y el color (6009) eran de semanas distintas. Se corrigieron los cuatro | `sin número no se dice «menos de 5»…`, `si no llegó el departamento con más casos…`, `las muertes no van en porcentaje…`, `el círculo del número elegido…` |
 | R6 | La segunda revisión halló que unas muertes elegidas en «Personalizar» salían en el mapa con los casos de la semana, que al tocar un departamento faltaba su cantidad y que la sala no decía hasta qué día llegaba cada cambio. Se corrigieron | `unas muertes elegidas en «Personalizar» conservan sus lugares…`, `test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas`, `test_en_la_sala_va_el_cambio_de_la_semana_y_no_alarga_la_pantalla` |
+| R6 | La tercera revisión halló que la ventana de la neumonía mostraba 25 departamentos «sin número» cuando la fuente solo da el país, y que se perdía cuántos departamentos están en rojo. Se corrigieron | `si la fuente solo da el país, la ventana no inventa 25 departamentos…`, `test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo` |
 | R7 | T560 a T566. Se saltan los que ya usan otros cambios abiertos: T530 a T542, T550 y T551 | Ver abajo |
 | R8 | Falta el mapa por casos de las respiratorias: el CDC no da su historia semanal por departamento, y siguen por habitante | Ninguna |
 
@@ -34,7 +35,7 @@ Lima tiene 6009 casos de dengue en esa semana, 28 % del país, y subió 35 %. El
 - **T563.** El cambio contra 2025, de donde sale el color desde noviembre, pasa al primer renglón de la ventana. En la tarjeta no cabe con los otros dos.
 - **T564.** Contar casos favorece a los departamentos con más gente. Es la pregunta que se hizo; «Por habitante» queda a un toque.
 - **T565.** Los tonos se miden contra el que tiene más: el mismo color no vale lo mismo otro día. La leyenda escribe los cortes de hoy, y cada departamento desde el segundo tono lleva su cifra.
-- **T566.** Cuántos departamentos están en rojo sale de la tarjeta de una enfermedad y queda en su ventana y en el tema. En la sala no se ve el cambio desde noviembre: con un renglón más, la pantalla se pasaba 38 px. Con una letra más ancha se pasa 31; sin este cambio, 33.
+- **T566.** Cuántos departamentos están en rojo sale de la tarjeta de una enfermedad y va al pie del tema; en una ventana de menos de 800 px de alto, en el botón del tema. En la sala no se ve el cambio desde noviembre: con un renglón más, la pantalla se pasaba 38 px. Con una letra más ancha se pasa 31; sin este cambio, 33.
 
 ## Decision red team
 

@@ -161,8 +161,10 @@ function rojosDeSala({ numeros, despues }) {
   return [...nombrados.map(([que, k]) => `${que}, ${k} dep.`), mas && `${mas} más, solo en algunos dep.`].filter(Boolean).join('; ');
 }
 const DICE_ROJO = enPalabras('En rojo:');
+/** Una enfermedad con sus dos cambios ya no tiene sitio para decir cuántos departamentos están en rojo: van al pie del tema. */
+const enSusDeptos = (numeros) => numeros.filter((x) => x.variacion && x.semaforo && peorAdentro(x.semaforo)).map((x) => `${deLejos(x)}, ${peorAdentro(x.semaforo)} dep.`);
 const rojosAparte = (t) => {
-  const l = enRojo(t.despues), sala = rojosDeSala(t);
+  const l = [...enSusDeptos(t.numeros), ...enRojo(t.despues)], sala = rojosDeSala(t);
   return html`${l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>` : ''}${sala ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)}${DICE_ROJO} ${sala}</p>` : ''}`;
 };
 

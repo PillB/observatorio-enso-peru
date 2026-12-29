@@ -72,6 +72,11 @@ def test_la_primera_vez_abre_con_lo_que_suma_desde_noviembre_y_cada_boton_cambia
     expect(ventana).to_contain_text("+16.000 (+32 %) vs. 4 sem. antes")
 
 
+def test_al_pie_del_tema_se_dice_en_cuantos_departamentos_esta_en_rojo(abre, dia_29):  # noqa: F811
+    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    expect(page.locator(".tb-tema").first.locator(".tb-de-cerca")).to_contain_text("diarrea, 5 dep.; hospitalizados por dengue")
+
+
 def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(_numero(page, "dengue").locator("> b")).to_have_text("21.620")
