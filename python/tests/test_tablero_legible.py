@@ -249,7 +249,7 @@ def _con_textos_largos(dia: dict) -> dict:
     dia = copy.deepcopy(dia)
     for i in dia["externo"]["indicadores"]:
         i["ambito"]["nombre"] += " de Todos los Santos y Alrededores" if i["ambito"]["nivel"] != "nacional" else ""
-        if i["motivo"]:
+        if i.get("motivo"):
             i["motivo"] = "El servidor de la institución contestó con una página de mantenimiento sin fecha de retorno, y se conserva la última lectura"
     return dia
 
