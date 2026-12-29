@@ -42,6 +42,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
 | `mtc-tramos` | reporte | mientras el tramo siga afectado | Del mismo libro: un hecho por vía nacional cerrada (`tramo`), con paso limitado (`via-limitada`) o restringida sin más detalle (`via-demora`, solo las de los últimos 7 días). De las dos primeras, también el tramo y la ruta alterna que escribe. Si el reporte se atrasa, la lista sigue hasta 72 h con su fecha |
+| `mtc-notas` | reporte | mientras el reporte dé el tramo por cerrado | Las nueve últimas notas de prensa del MTC, en `noticias.json` de gob.pe: las que nombran juntos los dos extremos de un tramo cerrado (`via-nota`) |
 | `defensoria-notas`, `defensoria-protestas` | reporte | 96 h sin una nota nueva | Notas diarias de la Defensoría, por la API pública de su WordPress |
 | `midagri-mercado` | reporte | 6 días | Boletín en PDF de cada día hábil, en la página del mes de gob.pe |
 | `midagri-precios` | reporte | 6 días | Dos boletines en PDF de cada día hábil: el del Gran Mercado Mayorista y el de aves |
@@ -54,6 +55,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
+| `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
 | `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos y desaparecidos por distrito; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
@@ -302,6 +304,49 @@ midió con todos los que eligió entre el 18 y el 24:
 
 Son 44 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
 que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
+
+## Un reporte de vías con otro ya vencido
+
+El MTC publica dos reportes al día. Si el siguiente debía estar hace más de tres horas, `mtc-vias` y `mtc-tramos` pasan a «Atrasado» en su ficha y dicen desde cuándo
+falta. Sus cifras siguen a la vista hasta las 36 horas: una vía cerrada no se abre porque falte un reporte (T313).
+
+## Lo que dice el MTC de un tramo cerrado
+
+El reporte trae el kilómetro y la causa, pero casi nunca el plazo ni la ruta alterna. Esos salen en las notas de prensa del ministerio: la del 27 de diciembre de 2026
+decía que Atico-Ocoña «estará cerrada unos 15 días» y daba la ruta por Nazca. La familia `via-nota` lleva el título y el resumen de cada nota, sin cambiarles nada, cada uno en su línea. El plazo y la ruta no van en campos aparte: gob.pe corta el resumen y la ruta entera está solo en la nota, que va enlazada (T314).
+
+Una nota sale si nombra el tramo («Atico-Ocoña» o «entre Atico y Ocoña»), si no es de antes del cierre y mientras el reporte lo dé por cerrado (T315). Gob.pe la quita de su lista en unos dos
+días, así que el robot la guarda hasta 30 (T317). No lleva valor ni nivel y no entra en ningún conteo ni color: la pantalla la pide aparte con `notasMtcDe` (`notas-mtc.js`).
+
+## Lo dicho por autoridades
+
+El 27 de diciembre de 2026 un ministro habló de 47 huaicos entre Atico y Ocoña. Ningún reporte oficial de los que se leen cuenta huaicos y el tablero
+no lo decía en ninguna parte. La familia `declaracion` lista lo que dijo o decidió una autoridad, con esta forma: ««titular» (medio). Autoridad: Ministro Arnillas». Lleva la
+hora de la nota, que no es la de la declaración, y su enlace. El texto es del medio, no una cita.
+
+No es un dato comprobado: va sin valor ni nivel, no entra en ningún conteo, color ni titular de «Afuera», y la pantalla lo pide aparte con
+`declaracionesDe` (`declaraciones.js`). Mientras una pantalla no la pida, no se ve en ninguna. Sale una por tema (vías, evacuación, cifras, emergencia) y lugar, la más nueva, y hasta 15; en las
+cifras, además, una por autoridad (y un conteo de muertos con más de un día de atraso frente a otro del mismo lugar ya no sale), y en las emergencias, una por asunto (eléctrica, sanitaria, pesca). El lugar es el que nombra el titular; si nombra varios
+o ninguno, el país. Si el medio corrige su titular, sale el corregido.
+
+Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Una cifra sale solo si la autoridad habla en el titular («Indeci
+reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»). A veces la autoridad habla de otra cosa: en «deja 34 fallecidos y alcalde advierte que los desaparecidos superarían
+el centenar», los 34 son del medio.
+
+La primera regla acertó en unos seis de cada siete titulares: 63 de 74 (55 desde que un sismo cuenta como error) entre el 1 de octubre y el 9 de diciembre, y 25 de 29 de las lluvias de 2017 y 2023 a 2025. Fuera de
+las lluvias elegía además paros, sismos y obras. Se cerró: el titular tiene que nombrar la lluvia, el huaico o la emergencia eléctrica, y la autoridad tiene que ir junto a lo
+que dice o hace. Con esa regla ya cerrada se bajaron otros titulares de 2015 a 2025, con búsquedas como «Indeci lluvias» o «Gobierno
+emergencia lluvias», que traen titulares fáciles. Eligió 27 y acertó en 26:
+
+| Tema | Aciertos | Intervalo del 95 % |
+|---|---|---|
+| Emergencia declarada | 21 de 22 | 78 a 99 % |
+| Cifras | 5 de 5 | 57 a 100 % |
+| Vías y evacuaciones | Sin medir | |
+
+El intervalo real es más ancho, porque varios cuentan el mismo decreto. Ninguno de los 27 trata de la emergencia eléctrica, que en diciembre de 2026 es más de la mitad de las
+emergencias. `declaracionesDe` no entrega las de vías (tampoco los conteos de tramos) ni las de evacuaciones, aunque vayan en los datos. Etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json` y `declaraciones-otros-anios.json`). No se sabe
+cuántas declaraciones deja fuera (T310). Ninguna debe ir en el titular principal de una pantalla sin un dato oficial que la respalde.
 
 ## Tamaño
 

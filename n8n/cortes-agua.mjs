@@ -81,6 +81,8 @@ const agente = (nombre, pos) => nodo(nombre, lc('agent'), 3, pos, {
 // ---- Flujo ----
 
 const SUNASS = 'https://aplicaciones.sunass.gob.pe/Interrupciones';
+// El nombre con el que se presentan todos los flujos del proyecto.
+const UA = { sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: 'Observatorio-ENSO-Peru/4.0 (+https://github.com/PillB/observatorio-enso-peru; datos abiertos; n8n)' }] } };
 
 const campos = (pares) => ({ assignments: { assignments: pares.map(([name, value]) => ({ id: huella(name).slice(0, 8), name, value, type: 'string' })) }, options: {} });
 const REINTENTA = { retryOnFail: true, maxTries: 3, waitBetweenTries: 5000 };
@@ -128,8 +130,9 @@ const nodos = [
   codigo('Comprobar pedido', 'comprobar-pedido.js', [-180, 0]),
   github('Leer rama', [40, 0], 'GET', `${REPO}/branches/${CFG('rama')}`),
   github('Leer CSV publicado', [260, 0], 'GET', `${REPO}/contents/${CFG('archivo')}?ref={{ $json.body.commit?.sha }}`, { accept: 'application/vnd.github.raw+json', formato: 'text' }),
+  github('Leer estado publicado', [370, 0], 'GET', `${REPO}/contents/${CFG('archivo_estado')}?ref={{ $('Leer rama').first().json.body.commit?.sha }}`, { accept: 'application/vnd.github.raw+json', formato: 'text' }),
   nodo('Buscar en la Sunass', base('httpRequest'), 4.2, [480, 0], {
-    method: 'POST', url: `${SUNASS}/buscarInterrupcion.html`,
+    method: 'POST', url: `${SUNASS}/buscarInterrupcion.html`, ...UA,
     ...formulario([['pagina', '1'], ['limite', '5000'], ['txtFilter', ''], ...TODOS, ['tipoServicioBusqueda', '1'], ['fechaRegistroDesde', ''],
       ['fechaRegistroHasta', ''], ['fechaInicioDesde', PEDIDO('desdeSunass')], ['fechaInicioHasta', PEDIDO('hastaSunass')]]),
     options: { timeout: 120000, response: { response: { responseFormat: 'text' } } },
@@ -141,7 +144,7 @@ const nodos = [
   // Una ficha por segundo: «Pausa» separa un grupo del siguiente y «batching», las ocho de cada grupo.
   nodo('Pausa', base('wait'), 1.1, [1580, 100], { resume: 'timeInterval', amount: 1, unit: 'seconds' }, { webhookId: '0b6f7a52-3c1e-4f0d-8a7e-9d2c41b7e530' }),
   nodo('Bajar ficha', base('httpRequest'), 4.2, [1690, -60], {
-    method: 'POST', url: `${SUNASS}/reporteInterrupcion.html`, ...formulario([['int', '={{ $json.id }}'], ['format', '={{ $json.codigo }}'], ['documentoId', '']]),
+    method: 'POST', url: `${SUNASS}/reporteInterrupcion.html`, ...UA, ...formulario([['int', '={{ $json.id }}'], ['format', '={{ $json.codigo }}'], ['documentoId', '']]),
     options: { timeout: 60000, batching: { batch: { batchSize: 1, batchInterval: 1000 } }, response: { response: { responseFormat: 'file', outputPropertyName: 'data' } } },
   }, { ...REINTENTA, onError: 'continueRegularOutput' }),
   codigo('Leer ficha', 'leer-ficha.js', [1860, -60], { extra: 'ficha' }),
@@ -173,7 +176,7 @@ const nodos = [
 // Cada línea: origen, destino y la salida del origen que se usa.
 const CONEXIONES = [
   ['Formulario', 'Configuración'], ['Ejecutar a mano', 'Configuración'], ['Cada día a las 7', 'Configuración'], ['Configuración', 'Comprobar pedido'], ['Comprobar pedido', 'Leer rama'],
-  ['Leer rama', 'Leer CSV publicado'], ['Leer CSV publicado', 'Buscar en la Sunass'], ['Buscar en la Sunass', 'Elegir fichas'],
+  ['Leer rama', 'Leer CSV publicado'], ['Leer CSV publicado', 'Leer estado publicado'], ['Leer estado publicado', 'Buscar en la Sunass'], ['Buscar en la Sunass', 'Elegir fichas'],
   ['Elegir fichas', '¿Hay fichas por leer?'], ['¿Hay fichas por leer?', 'Repartir fichas'], ['¿Hay fichas por leer?', 'Reunir filas', 1],
   ['Repartir fichas', 'De ocho en ocho'], ['De ocho en ocho', 'Juntar fichas'], ['De ocho en ocho', 'Pausa', 1], ['Pausa', 'Bajar ficha'],
   ['Bajar ficha', 'Leer ficha'], ['Leer ficha', 'De ocho en ocho'],

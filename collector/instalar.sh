@@ -31,6 +31,7 @@ set -u
 
 REPO="PillB/observatorio-enso-peru"
 KIT_URL="https://github.com/$REPO/releases/download/recolector-kit/recolector-peru.zip"
+API_URL="https://api.github.com/repos/$REPO"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 KIT_ROOT="$(cd "$HERE/.." && pwd -P)"
 OS="$(uname -s)"
@@ -206,8 +207,8 @@ copy_kit() {
   [ "$ok" = 1 ] || die "No se pudieron poner los archivos nuevos en $DEST." \
     "Revisar los permisos de la carpeta y volver a ejecutar INSTALAR."
   find "$DEST" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
-  # Un zip abierto con «python -m zipfile» (ACTUALIZAR), una memoria USB o una
-  # carpeta en la nube pierden el permiso de ejecución de los lanzadores.
+  # El kit que escribe ACTUALIZAR, o el que pasó por una memoria USB o por una
+  # carpeta en la nube, llega sin el permiso de ejecución de los lanzadores.
   chmod +x "$DEST"/*.command "$DEST"/otras-acciones/*.command "$DEST"/collector/*.sh 2>/dev/null || true
   if [ "$OS" = "Darwin" ]; then xattr -dr com.apple.quarantine "$DEST" 2>/dev/null || true; fi
   say "Archivos copiados a $DEST"
@@ -401,6 +402,9 @@ require_free_dest() {
     "Elegir una carpeta nueva o vacía con --destino: DESINSTALAR borra la carpeta entera."
 }
 
+# curl lee de aquí la cabecera (-H @-): como argumento, el token se vería en la lista de procesos.
+auth_header() { printf 'Authorization: Bearer %s\n' "$1"; }
+
 # Con el repositorio privado la descarga pública da 404: se pide con el token, por la API.
 download_with_token() {  # carpeta
   local token api name url py=python3
@@ -408,12 +412,29 @@ download_with_token() {  # carpeta
   token="$(sed -n 's/^[[:space:]]*GITHUB_TOKEN[[:space:]]*=[[:space:]]*//p' "$ENV_FILE" 2>/dev/null | head -1 | tr -d '"'"'"'\r')"
   [ -n "$token" ] || return 1
   say "Descarga pública no disponible; se usa el token."
-  api="$(curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/vnd.github+json" \
+  api="$(auth_header "$token" | curl -fsSL -H @- -H "Accept: application/vnd.github+json" \
     "https://api.github.com/repos/$REPO/releases/tags/recolector-kit")" || return 1
   for name in recolector-peru.zip recolector-peru.zip.sha256; do
     url="$(printf '%s' "$api" | "$py" -c 'import json,sys; n=sys.argv[1]; print(next(a["url"] for a in json.load(sys.stdin)["assets"] if a["name"]==n))' "$name" 2>/dev/null)" || return 1
-    curl -fsSL -H "Authorization: Bearer $token" -H "Accept: application/octet-stream" -o "$1/$name" "$url" || return 1
+    auth_header "$token" | curl -fsSL -H @- -H "Accept: application/octet-stream" -o "$1/$name" "$url" || return 1
   done
+}
+
+# El kit nuevo tiene que ser, archivo por archivo, el de un commit de la rama principal. Lo comprueba el programa de la
+# instalación que ya está, no el del kit que se acaba de bajar.
+check_origin() {  # carpeta python
+  local tool="$HERE/../python/tools/kit_origin.py" commit token="" name path
+  [ -f "$tool" ] || die "Falta $tool: no se puede comprobar el kit descargado." "Instalar con el .zip de la página del recolector."
+  commit="$("$2" "$tool" commit "$1/recolector-peru.zip")" || return 1
+  token="$(sed -n 's/^[[:space:]]*GITHUB_TOKEN[[:space:]]*=[[:space:]]*//p' "$ENV_FILE" 2>/dev/null | head -1 | tr -d '"'"'"'\r')"
+  for name in compare tree; do
+    path="compare/$commit...main"; [ "$name" = tree ] && path="git/trees/$commit?recursive=1"
+    curl -fsSL -H "Accept: application/vnd.github+json" -o "$1/$name.json" "$API_URL/$path" ||
+      { [ -n "$token" ] && auth_header "$token" | curl -fsSL -H @- -H "Accept: application/vnd.github+json" -o "$1/$name.json" "$API_URL/$path"; } ||
+      { say "GitHub no respondió a la comprobación del kit."; return 1; }
+  done
+  # Escribe ella misma los archivos que comprobó: el .zip no se vuelve a abrir.
+  "$2" "$tool" comprobar "$1/recolector-peru.zip" "$1/compare.json" "$1/tree.json" "$1/recolector-peru" "$DEST"
 }
 
 do_update() {
@@ -427,7 +448,7 @@ do_update() {
   sha256_check "$tmp" recolector-peru.zip.sha256 || { rm -rf "$tmp"; die "El kit descargado no coincide con su sha256."; }
   local py="$VPY"
   [ -x "$py" ] || py="$(command -v python3)"
-  "$py" -m zipfile -e "$tmp/recolector-peru.zip" "$tmp" || { rm -rf "$tmp"; die "No se pudo descomprimir el kit."; }
+  check_origin "$tmp" "$py" || { rm -rf "$tmp"; die "El kit descargado no pasó la comprobación, por lo que dice arriba: no se instaló nada." "Si GitHub no respondió, repetir más tarde. Si no, ver «Mantenimiento» en docs/servidor-peru.md o avisar a quien mantiene el sitio. El recolector sigue como estaba."; }
   bash "$tmp/recolector-peru/collector/instalar.sh" --destino "$DEST" --no-interactivo; code=$?
   rm -rf "$tmp"
   return $code

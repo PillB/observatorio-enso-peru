@@ -115,5 +115,18 @@ r = await corrida('con-modelo');
 for (const quien of ['modelo', 'agente']) assert.match(r.csv, new RegExp(`^9000\\d\\d,.*Cambio de válvula.*,${quien},`, 'm'), quien);
 assert.ok(estado.modelo.some((p) => p.includes('functionResponse')), 'el agente usó su herramienta');
 assert.doesNotMatch(estado.modelo.join(''), /QUISPE|JUANA|@/, 'llegó un nombre o un correo al modelo');
+
+// La ficha de un corte ya publicado falla justo cuando llega su duplicado: salen los dos, y la corrida siguiente los une.
+estado.cortes.push({ ...estado.cortes[4], codigo: '900011' });
+for (const i of [5, 6, 7, 8]) estado.cortes[i].motivo = 'CAMBIO DE VALVULA';
+estado.caidas.add('900005');
+r = await corrida('duplicado-con-ficha-caida');
+assert.deepEqual([r.guardado.resultado, r.guardado.por_releer, r.codigos], ['parcial', ['900005'], [...TODOS, '900011']]);
+r = await corrida('la-misma-ficha-falla-otra-vez');
+assert.deepEqual([r.pedidas, r.guardado.resultado, r.guardado.fichas_pedidas, r.guardado.por_releer], [['900005', '900011'], 'parcial', 2, ['900005']], r.texto.slice(-2000));
+estado.caidas.clear();
+r = await corrida('duplicado-unido');
+assert.deepEqual([r.pedidas, r.guardado.por_releer, r.codigos], [['900005', '900011'], [], [...TODOS, '900011'].filter((c) => c !== '900005')]);
+assert.deepEqual([...estado.agentes].filter((a) => !a.startsWith('Observatorio-ENSO-Peru/')), [], 'la Sunass sabe quién pregunta');
 servidor.close();
 console.log('OK: el flujo de cortes de agua se comporta como dice su nota');

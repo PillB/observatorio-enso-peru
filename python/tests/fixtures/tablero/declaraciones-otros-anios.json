@@ -1,0 +1,615 @@
+{
+ "criterio": "El titular cuenta lo que una autoridad peruana dijo o decidió sobre un daño que ya ocurre por lluvias o huaicos, o una emergencia declarada, y la autoridad es la que sale",
+ "como": "Titulares de 2015 a 2025 de medios peruanos, por la API pública de su WordPress. En cada tanda están todos los que eligió la regla de ese momento, sin repetir los de antes; la regla se corrigió después de mirar las tandas 1 a 3, y la 4 se midió con la regla de hoy. Los etiquetó Claude, no una persona; la tanda 4, dos veces por separado",
+ "titulares": [
+  {
+   "tanda": 1,
+   "fecha": "2017-02-01",
+   "medio": "www.cutivalu.pe",
+   "titular": "COER: casi 7 mil personas afectadas por lluvias en la región",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2017-03-17",
+   "medio": "reinadelaselva.pe",
+   "titular": "Gobierno habilita ‘puente aéreo’ entre Trujillo y Piura",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2017-03-19",
+   "medio": "reinadelaselva.pe",
+   "titular": "PNP: 17 ví­as bloqueadas y 10 con tránsito restringido en el paí­s por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-02-20",
+   "medio": "elbuho.pe",
+   "titular": "Sutran alerta de carreteras bloqueadas en 35 puntos de tránsito este 20 de febrero",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-02-23",
+   "medio": "www.cutivalu.pe",
+   "titular": "COER Piura reporta 34 personas damnificadas tras fuertes lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-03-09",
+   "medio": "radioyaravi.org.pe",
+   "titular": "Gobierno declara en estado de emergencia algunos distritos de Arequipa por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-03-10",
+   "medio": "altavoz.pe",
+   "titular": "Indeci: lluvias intensas dejan hasta el momento 58 muertos y 23,000 afectados",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-03-13",
+   "medio": "pachamamaradio.org",
+   "titular": "Gobierno declara en emergencia distritos de Mazocruz y Santa Lucía por intensas lluvias, pero región clama por la ausencia de precipitaciones",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-04-18",
+   "medio": "eltiempo.pe",
+   "titular": "Indeci: 85 fallecidos y 51 000 damnificados por las lluvias en lo que va del año",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2023-04-19",
+   "medio": "www.cutivalu.pe",
+   "titular": "Indeci reporta 85 fallecidos y 51 mil damnificados por las lluvias en Perú",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2024-01-25",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "Gobierno Regional de Huánuco pide declarar estado de emergencia en 23 distritos afectados por lluvias",
+   "acierta": false
+  },
+  {
+   "tanda": 1,
+   "fecha": "2024-01-30",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "Ejecutivo declara en emergencia 63 distritos ante impacto de lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2024-02-02",
+   "medio": "altavoz.pe",
+   "titular": "Ejecutivo declara estado de emergencia en diversos distritos ante lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2024-02-27",
+   "medio": "altavoz.pe",
+   "titular": "Gobierno declara el estado de emergencia en 100 distritos por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2024-03-15",
+   "medio": "elbuho.pe",
+   "titular": "Ejecutivo declara estado de emergencia por lluvias en 66 distritos",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-14",
+   "medio": "reinadelaselva.pe",
+   "titular": "Indeci: lluvias intensas en Ica dejan al menos 2,817 viviendas afectadas y 14 destruidas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-20",
+   "medio": "reinadelaselva.pe",
+   "titular": "Indeci: lluvias intensas en Perú dejan 47 fallecidos y 48,627 personas afectadas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-20",
+   "medio": "diariosinfronteras.com.pe",
+   "titular": "Gobernador regional de Tacna pide declaración de emergencia por lluvias",
+   "acierta": false
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-20",
+   "medio": "reinadelaselva.pe",
+   "titular": "Gobierno declaró en emergencia 157 distritos de 20 regiones del país por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-20",
+   "medio": "eltiempo.pe",
+   "titular": "Gobierno declara en emergencia cuatro distritos de la región Piura por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-20",
+   "medio": "diariosinfronteras.com.pe",
+   "titular": "Puno: Gobierno declara en emergencia el distrito de Sandia por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-26",
+   "medio": "radioondaazul.com",
+   "titular": "Gobierno declara estado de emergencia en 164 distritos por lluvias intensas y refuerza medidas ante tragedias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-02-27",
+   "medio": "eltiempo.pe",
+   "titular": "Gobierno declara en emergencia 17 distritos de la región Piura por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-03-02",
+   "medio": "eltiempo.pe",
+   "titular": "Tumbes: desborde de río afecta cerca de 200 familias y alcalde pide declarar en emergencia a la región",
+   "acierta": false
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-03-03",
+   "medio": "caretas.pe",
+   "titular": "Gobierno declarará estado de emergencia en 90 distritos más por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-03-11",
+   "medio": "diariolaregion.com",
+   "titular": "Ante problemas de inundación alcalde Rodolfo Lovo gestiona ampliación de declaratoria de Emergencia",
+   "acierta": false
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-03-13",
+   "medio": "radioondaazul.com",
+   "titular": "Gobierno declara estado de emergencia en 545 distritos por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-03-24",
+   "medio": "diariolaregion.com",
+   "titular": "Gobierno amplía estado de emergencia en distritos de Loreto por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 1,
+   "fecha": "2025-04-04",
+   "medio": "elbuho.pe",
+   "titular": "Gobierno declara estado de emergencia en 57 distritos por ‘impacto de daños’ tras intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2020-04-24",
+   "medio": "radiouno.pe",
+   "titular": "Indeci confirma retorno de 240 tacneños varados en Lima",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-03-10",
+   "medio": "pachamamaradio.org",
+   "titular": "Ejecutivo declara en emergencia al distrito de Machu Picchu por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-03-17",
+   "medio": "eltiempo.pe",
+   "titular": "Pataz: Indeci reporta 3 fallecidos,14 damnificados y 30 afectados",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-04-01",
+   "medio": "reinadelaselva.pe",
+   "titular": "PCM: Hay derecho de huelga, pero afectar propiedad y bloquear carreteras es delito",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-05-26",
+   "medio": "pachamamaradio.org",
+   "titular": "COER Puno reporta afectación en dos centros educativos, un puente, un centro de salud y 15 viviendas tras sismo",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-07-01",
+   "medio": "eltiempo.pe",
+   "titular": "Áncash: Indeci reportan 70 viviendas inhabitables tras deslizamiento",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2022-12-19",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "Según la Sutran, hay 31 carreteras del país que permanecen interrumpidas",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-01-05",
+   "medio": "elbuho.pe",
+   "titular": "Segundo día de manifestaciones registra 40 carreteras bloqueadas a nivel nacional, informa Sutran",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-01-05",
+   "medio": "www.cutivalu.pe",
+   "titular": "Paro nacional: hay seis regiones afectadas por el bloqueo de carreteras, según Sutran",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-01-13",
+   "medio": "diariosinfronteras.com.pe",
+   "titular": "Sutran reporta 22 vías bloqueadas en la región",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-01-19",
+   "medio": "altavoz.pe",
+   "titular": "Sutran: sube a 127 el número de tramos afectados por el bloqueo de carreteras en el país",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-01-31",
+   "medio": "reinadelaselva.pe",
+   "titular": "MTC: Se desbloquearon 47 ví­as nacionales",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-02-19",
+   "medio": "altavoz.pe",
+   "titular": "Sutran: solo en Puno hay carreteras con tránsito interrumpido por manifestaciones",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-03-22",
+   "medio": "www.cutivalu.pe",
+   "titular": "Ministerio de Transportes plantea instalación de puente modular en carretera Bayóvar-Chiclayo",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2023-12-20",
+   "medio": "elbuho.pe",
+   "titular": "Sismo en Arequipa: reportan derrumbes y vías bloqueadas en varias provincias, informa jefe del COER",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2024-11-13",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "Ministro de Vivienda anunció declarar en emergencia a Huánuco por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2025-02-14",
+   "medio": "eltiempo.pe",
+   "titular": "Indeci informa dos fallecidos y varios heridos tras colapso del puente Chancay",
+   "acierta": true
+  },
+  {
+   "tanda": 2,
+   "fecha": "2025-05-12",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "MTC declarará en emergencia vía Cerro de Pasco – Pumahuasi para mejorar transitabilidad",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2025-07-07",
+   "medio": "altavoz.pe",
+   "titular": "Ministro César Sandoval advierte a mineros artesanales que bloquearon carreteras: «Vamos a imponer la autoridad»",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2025-07-10",
+   "medio": "altavoz.pe",
+   "titular": "Paro de mineros: estas son las vías nacionales restringidas por bloqueo de carreteras, según Sutran",
+   "acierta": false
+  },
+  {
+   "tanda": 2,
+   "fecha": "2025-10-28",
+   "medio": "pachamamaradio.org",
+   "titular": "MTC declara en emergencia la carretera Cochabamba–Cutervo–Puerto Chiple para agilizar reinicio de obras",
+   "acierta": false
+  },
+  {
+   "tanda": 3,
+   "fecha": "2016-04-04",
+   "medio": "www.cutivalu.pe",
+   "titular": "COER Piura: últimas lluvias hacen necesaria la declaratoria de emergencia en la región",
+   "acierta": false
+  },
+  {
+   "tanda": 3,
+   "fecha": "2017-01-17",
+   "medio": "diariolaregion.com",
+   "titular": "Gobierno declarará en emergencia la selva por incremento de lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2020-01-22",
+   "medio": "radiouno.pe",
+   "titular": "Gobierno declarará en emergencia a 16 distritos de Tacna por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2021-01-30",
+   "medio": "radioondaazul.com",
+   "titular": "Puno: Gobierno declara estado de emergencia en 6 distritos, por constantes lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2021-03-04",
+   "medio": "eltiempo.pe",
+   "titular": "Piura: Indeci reporta 5 viviendas destruidas y 182 afectadas por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2023-04-20",
+   "medio": "www.cutivalu.pe",
+   "titular": "Piura: Indeci reporta 15 personas fallecidas y 2 desaparecidas debido a las lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2023-05-25",
+   "medio": "www.cutivalu.pe",
+   "titular": "Gobierno amplía estado de emergencia en distritos de Piura a causa de intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2025-01-07",
+   "medio": "altavoz.pe",
+   "titular": "Nivel de lluvias no amerita declaratoria de emergencia, señala ministro del Ambiente",
+   "acierta": false
+  },
+  {
+   "tanda": 3,
+   "fecha": "2025-01-11",
+   "medio": "radioondaazul.com",
+   "titular": "Gobierno declara Estado de Emergencia en 338 distritos por fuertes lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 3,
+   "fecha": "2025-05-17",
+   "medio": "diariosinfronteras.com.pe",
+   "titular": "Gobierno prorroga estado de emergencia en cuatro regiones por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2018-02-22",
+   "medio": "rcrperu.com",
+   "titular": "EJECUTIVO PRORROGÓ ESTADO DE EMERGENCIA EN VARIAS REGIONES POR LLUVIAS",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2019-02-26",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO DECLARA EN EMERGENCIA HUANCAVELICA POR DESASTRES CAUSADOS POR INTENSAS LLUVIAS",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2019-03-22",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO DECLARA EN EMERGENCIA A 29 DISTRITOS DE AMAZONAS POR LLUVIAS INTENSAS",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2020-01-23",
+   "medio": "prensaregional.pe",
+   "titular": "COER Arequipa: más de 200 viviendas afectadas por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2020-09-16",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO REGIONAL DECLARA EN EMERGENCIA 41 DISTRITOS DE CAJAMARCA POR FALTA DE LLUVIAS",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2021-03-25",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO DECLARA EN EMERGENCIA 32 DISTRITOS DE 11 PROVINCIAS DE CAJAMARCA POR LLUVIAS INTENSAS Y HUAICOS",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-03-11",
+   "medio": "lahora.pe",
+   "titular": "Lluvias en Piura dejan 6 fallecidos, según COER",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-04-01",
+   "medio": "walac.pe",
+   "titular": "Indeci: se reportan 13 fallecidos por las lluvias hasta la fecha",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-04-23",
+   "medio": "walac.pe",
+   "titular": "COER reporta 19 personas fallecidas a consecuencia de las lluvias en la región Piura",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-08-04",
+   "medio": "www.cutivalu.pe",
+   "titular": "Gobierno prorroga estado de emergencia en 18 regiones ante Fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-10-03",
+   "medio": "walac.pe",
+   "titular": "Ejecutivo amplía estado de emergencia por fuertes lluvias en Piura y otras 17 regiones",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-10-24",
+   "medio": "lahora.pe",
+   "titular": "Gobierno incluye a 138 distritos a declaratoria de emergencia por fenómeno El Niño",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2023-11-29",
+   "medio": "www.cutivalu.pe",
+   "titular": "Ejecutivo prorroga estado de emergencia en Piura y 17 regiones por lluvias, pero sin presupuesto",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2024-02-10",
+   "medio": "diariouno.pe",
+   "titular": "Por fuertes lluvias PCM declara estado de emergencia en 96 distritos de 15 regiones",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2024-02-22",
+   "medio": "walac.pe",
+   "titular": "COER reporta 340 damnificados y afectados por fuertes lluvias en Huancabamba",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-01-11",
+   "medio": "lahora.pe",
+   "titular": "Gobierno declara estado de emergencia en 338 distritos del país por fuertes lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-02-20",
+   "medio": "diariouno.pe",
+   "titular": "¡Atención! Gobierno declara en emergencia 157 distritos en 20 departamentos del país por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-02-20",
+   "medio": "lahora.pe",
+   "titular": "Lluvias en Perú: Gobierno declara emergencia en 157 distritos por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-02-23",
+   "medio": "diariouno.pe",
+   "titular": "Gobierno coordina intervenciones ante declaratoria de emergencia por lluvias en Arequipa",
+   "acierta": false
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-02-27",
+   "medio": "lahora.pe",
+   "titular": "Piura: Gobierno declara en emergencia 17 distritos de la región Piura por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-03-05",
+   "medio": "diariouno.pe",
+   "titular": "Gobierno declara a otros 90 distritos en estado de emergencia ante lluvias intensas en el país",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-03-06",
+   "medio": "diarioelpueblo.com.pe",
+   "titular": "PCM declara en emergencia otros 90 distritos afectados por lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-03-06",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO AMPLÍA ESTADO DE EMERGENCIA POR LLUVIAS, DELINCUENCIA Y PROBLEMAS EN EL AGUA",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-03-13",
+   "medio": "walac.pe",
+   "titular": "Poder Ejecutivo declara en emergencia a 35 distritos de la región Piura por intensas lluvias",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-03-22",
+   "medio": "diariouno.pe",
+   "titular": "Gobierno declara estado de emergencia en 54 distritos por lluvias intensas",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-05-22",
+   "medio": "tudiariohuanuco.pe",
+   "titular": "Gobierno prorroga estado de emergencia en 19 distritos de Huánuco ‘por lluvias intensas’",
+   "acierta": true
+  },
+  {
+   "tanda": 4,
+   "fecha": "2025-05-29",
+   "medio": "rcrperu.com",
+   "titular": "GOBIERNO PRORROGÓ EL ESTADO DE EMERGENCIA POR LLUVIAS EN LIMA Y OTRAS CUATRO REGIONES",
+   "acierta": true
+  }
+ ]
+}
