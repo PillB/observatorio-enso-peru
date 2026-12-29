@@ -79,7 +79,7 @@ function vista({ externo = ejemplo('externo'), interno = ejemplo('interno'), ofi
   const docs = { externo, interno, prospectiva: null };
   return { t: AHORA, docs, filas: afuera(docs, AHORA), bloques: adentro(interno, AHORA), contraste: contrastar(docs, AHORA), medidas: [], avances: [{ id: 'dengue', titulo: 'Dengue', texto: 'Más casos', hay: true, enlace: '#/publico/dengue' }], proximo: null, comprobado: false, demo: {}, hayInterno: Boolean(interno), oficiales };
 }
-const NADA = { boletin: null, series: null, memoria: null };
+const NADA = { boletin: null, series: null, memoria: null, pluviometros: null, desbordes: null };
 
 test('cada tema, bloque y familia de lectores tiene su fila, con id propio, clase conocida y algo que abrir', () => {
   const v = vista(), filas = reune(v, NADA), ids = filas.map((f) => f.id);
@@ -100,7 +100,7 @@ test('el indicador de un lector nuevo aparece sin tocar el código', () => {
 
 test('lo que no llegó queda en su lugar como «Sin dato», y lo interno no sale sin sesión', () => {
   const filas = reune(vista({ interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
-  for (const id of ['oficiales', 'noaa', 'escenario', 'emergencias', 'series', 'memoria', 'interno', 'contraste']) assert.equal(de(id).chip[1], 'Sin dato', id);
+  for (const id of ['oficiales', 'noaa', 'escenario', 'emergencias', 'series', 'memoria', 'pluviometros', 'desbordes', 'interno', 'contraste']) assert.equal(de(id).chip[1], 'Sin dato', id);
   assert.equal(filas.filter((f) => f.id.startsWith('bloque-')).length, 0);
 });
 
@@ -153,8 +153,8 @@ test('el escenario de una temporada que pasó sale «Atrasado»', () => {
 
 test('un documento con otra forma cuesta sus filas, no la pestaña', (t) => {
   t.mock.method(console, 'error', () => {});
-  const filas = reune(vista(), { boletin: { generatedAt: iso(-1) }, series: { generatedAt: iso(-1) }, memoria: {} });
-  for (const id of ['escenario', 'series', 'memoria']) assert.equal(filas.find((f) => f.id === id).chip[1], 'Sin dato', id);
+  const filas = reune(vista(), { boletin: { generatedAt: iso(-1) }, series: { generatedAt: iso(-1) }, memoria: {}, pluviometros: {}, desbordes: {} });
+  for (const id of ['escenario', 'series', 'memoria', 'pluviometros', 'desbordes']) assert.equal(filas.find((f) => f.id === id).chip[1], 'Sin dato', id);
 });
 
 // --- Piura y Lima --------------------------------------------------------------------------------------------------
@@ -372,4 +372,48 @@ test('en «Alertas» va primero el resumen y después cada peligro, del nivel m�
   const [todos, ...resto] = reune(v, NADA).filter((f) => f.clase === 'alerta' && !f.id.startsWith('noaa')), n = resto.map((f) => (/^r\d$/.test(f.chip[0]) ? Number(f.chip[0][1]) : -1));
   assert.equal(todos.id, 'oficiales');
   assert.deepEqual(n, [...n].sort((a, b) => b - a));
+});
+
+test('cada lista de hechos sueltos tiene el nombre del conjunto: ninguno sale con el texto de uno solo', () => {
+  const familias = readFileSync(new URL('reciente.js', JS), 'utf8').match(/EVENTOS = new Set\(\[(.*?)\]\)/)[1].match(/[a-z-]+/g).filter((f) => f !== 'cortes-anunciados'); // esa es un conteo
+  assert.ok(familias.includes('luz-otro'));
+  const externo = ejemplo('externo'), uno = externo.indicadores.find((i) => i.estado !== 'atrasado' && !i.nivel) || externo.indicadores[0];
+  externo.indicadores = familias.map((f) => ({ ...uno, id: `${f}:1`, dimension: 'transporte', nombre: 'Jr. Uno, cuadra 2', nivel: null }));
+  const filas = reune(vista({ externo }), NADA);
+  for (const f of familias) assert.notEqual(filas.find((x) => x.id === `familia-${f}`).titulo, 'Jr. Uno, cuadra 2', f);
+});
+
+// --- La red de medición --------------------------------------------------------------------------------------------
+
+// Recorte de lo que publicó data-estaciones el 29-12-2026; test_tablero_red_de_medicion.py lo compara con su esquema.
+const estaciones = (n) => JSON.parse(readFileSync(new URL(`../fixtures/estaciones/sitio-${n}.json`, import.meta.url), 'utf8'));
+const deEstaciones = (id, doc) => reune(vista(), { ...NADA, [id]: doc }).find((f) => f.id === id);
+
+test('un pluviómetro que marca cero es una duda: la fila cuenta también los que no se pueden juzgar', () => {
+  const doc = { ...estaciones('pluviometros'), generadoEn: iso(-20) }, f = deEstaciones('pluviometros', doc), dice = String(f.cuerpo());
+  assert.equal(f.texto, '3 con cero dudoso y 2 en observación, de 11. De 3 no se puede saber');
+  assert.deepEqual([f.clase, f.chip], ['desempeno', ['conteo', 'Conteo']]);
+  for (const e of doc.estaciones) assert.equal(dice.includes(e.texto), ['cero_dudoso', 'en_observacion'].includes(e.estado), e.nombre);
+  assert.match(dice, /no una falla comprobada/);
+  assert.doesNotMatch(f.titulo + f.texto + dice, /malogrado|averiado|>NN/);
+});
+
+test('la revisión de pluviómetros con más de dos días se marca atrasada', () => {
+  const chip = (horas) => deEstaciones('pluviometros', { ...estaciones('pluviometros'), generadoEn: iso(horas) }).chip[1];
+  assert.deepEqual([chip(-47), chip(-49)], ['Conteo', 'Atrasado']);
+});
+
+test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la fuente al lado, y «no se halló» no es «ninguno»', () => {
+  const doc = estaciones('desbordes'), f = deEstaciones('desbordes', doc), dice = String(f.cuerpo());
+  assert.match(f.texto, /^2 de 5 estaciones revisadas\. En 2 no se halló un desborde confirmado, que no es lo mismo que ninguno$/);
+  assert.deepEqual([f.clase, f.chip], ['riesgo', ['conteo', 'Historia']], 'nunca un nivel de aviso');
+  assert.match(dice, /1\.?249 m³\/s/);
+  assert.match(dice, /1\.?600 m³\/s/);
+  assert.ok(dice.includes(doc.aviso) && doc.fuentes.every((x) => dice.includes(x.slice(0, 20))));
+  const conPropuesta = doc.estaciones.filter((e) => e.lectura === 'bajo_el_rojo' && e.propuesta);
+  assert.ok(conPropuesta.length && dice.split('Propuesta de este observatorio, no oficial').length === conPropuesta.length + 1);
+  const callada = { ...doc, estaciones: doc.estaciones.map((e) => ({ ...e, propuesta: null })) };
+  assert.doesNotMatch(String(deEstaciones('desbordes', callada).cuerpo()), /Propuesta/);
+  assert.doesNotMatch(f.titulo + f.texto, /ropuesta/, 'la propuesta no sale de la ventana');
+  assert.doesNotMatch(dice, /Charcani/, 'sin rojo publicado no hay con qué comparar');
 });
