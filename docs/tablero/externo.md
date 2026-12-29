@@ -173,6 +173,10 @@ opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chi
 - **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
   el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
   (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
+- **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
+  a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La
+  lluvia es siempre un mínimo, porque el informe deja en blanco igual el día seco y el que no se leyó. Un periodo al que le falta un informe por leer no sale.
+  Los 4200 m³/s de La Ardilla del 28 de diciembre van con la nota «sin confirmar».
 - **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
   van las dos, cada una con su fuente.
 - **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
