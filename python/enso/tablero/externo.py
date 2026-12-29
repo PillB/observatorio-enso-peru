@@ -25,11 +25,11 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from . import (ext_acumulado, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
-               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
+               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_publico, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
-ESQUEMA = "tablero-externo/1"
+ESQUEMA = "tablero-externo/2"
 #: Tiempo para todos los pedidos de una corrida. El 28 de diciembre de 2026 usó 167 s en GitHub y más de 240 en otras dos máquinas:
 #: los avisos del SENAMHI gastaron 106 y las fuentes de salud, que van después, se quedaron sin tiempo.
 PRESUPUESTO_S = 300
@@ -193,6 +193,11 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     return doc, eventos
 
 
+def _sin_vacios(filas: list[dict]) -> list[dict]:
+    """Las filas como van en ``tablero-externo/2``: sin los campos que serían ``null``. ``valor`` y ``datosHasta`` se escriben siempre: que falte un dato se dice."""
+    return [{k: v for k, v in i.items() if v is not None or k not in ext_publico.VACIOS} for i in filas]
+
+
 def _pesa(doc) -> int:
     return len(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode())
 
@@ -236,15 +241,16 @@ def _a_quitar(filas: list[dict], sobra: int) -> tuple[list[list[dict]], list[dic
 
 
 def recorta(doc: dict, eventos: list[dict]) -> None:
-    """Si el documento no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
+    """Le quita los campos vacíos y, si aun así no cabe, los avisos pierden distritos, de a una provincia entera y solo las que hagan falta: primero los
     de lluvia y después los de quebradas. Cada distrito queda con el nivel de su provincia, que es el más alto de los suyos:
     exagera, nunca calla. Un documento rechazado dejaría la pantalla vieja."""
+    doc["indicadores"] = _sin_vacios(doc["indicadores"])
     sobra = _pesa(doc) - TOPE_BYTES
     if sobra <= 0:
         return
     quita, pone = _a_quitar(doc["indicadores"], sobra + 400)  # 400: lo que ocupa decirlo
     fuera = {i["id"] for provincia in quita for i in provincia}
-    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + pone
+    doc["indicadores"] = [i for i in doc["indicadores"] if i["id"] not in fuera] + _sin_vacios(pone)
     ficha = next(f for f in doc["fuentes"] if f["id"] == ext_senamhi.AVISOS.id)
     ficha["detalle"] = f"{ficha['detalle']}. Hoy, en {len(quita)} provincias, sin el detalle por distrito: no cabe"
     eventos.append(_evento(ext_senamhi.AVISOS, "tablero-recortado",

@@ -12,7 +12,8 @@ from jsonschema import Draft202012Validator
 from enso.tablero import ext_acumulado, ext_serie
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso
 
-AGUA = "codigo,inicio,tipo\n1,2026-12-01 11:00,imprevista\n1,2026-12-01 11:00,imprevista\n2,2026-12-03 08:00,programada\n3,2027-01-11 07:00,programada\n4,2026-12-29 01:00,imprevista\n"
+AGUA = "codigo,inicio,tipo\n1,2026-12-01 11:00,imprevista\n1,2026-12-01 11:00,imprevista\n2,2026-12-03 08:00,programada\n3,2027-01-11 07:00,programada\n4,2026-12-29 01:00,imprevista\n".replace("\n", ",E,1,x,m,completo\n").replace(
+    "tipo,E,1,x,m,completo", "tipo,empresa,ubigeo,retorno_previsto,motivo,estado_registro")
 VIAS = "reporte,codigo,estado\n2026-12-20 18:00,A,interrumpido\n2026-12-21 18:00,A,interrumpido\n2026-12-21 18:00,B,restringido\n2026-12-22 18:00,B,interrumpido\n2026-12-29 08:00,A,normal\n"
 TABLA = """codigo,evento,fecha_evento,ocurrencia,ultimo_reporte
 A,HUAICO,2026-12-02,cayó en la vía,2026-12-29 dia
@@ -52,6 +53,15 @@ def test_la_referencia_completa_noviembre_y_no_se_suma_a_los_dias_de_la_tabla(mo
     serie = _suma("agua-cortes:PE/nuevos", ext_acumulado.agua, AGUA)
     assert (serie["desde"], len(serie["valores"]), sum(serie["valores"])) == ("2026-11-01", 58, 7)
     assert serie["haceUnAno"][0] == 7 and serie["haceUnAno"][1] is None
+
+
+def test_el_corte_que_su_empresa_volvio_a_anotar_cuenta_una_vez_desde_noviembre():
+    """El 079644 (incompleto, «desde el 25») y el 079645 (completo, «desde el 27») son uno: queda el del 27."""
+    otra_vez = AGUA + "79644,2026-12-25 13:45,imprevista,S,8,y,m,incompleto\n79645,2026-12-27 13:45,imprevista,S,8,y,m,completo\n"
+    dias = ext_acumulado.agua(otra_vez.encode(), HOY).dias
+    assert (dias.count(date(2026, 12, 25)), dias.count(date(2026, 12, 27))) == (0, 1)
+    dos = ext_acumulado.agua(otra_vez.replace("m,incompleto", "m,completo").encode(), HOY).dias
+    assert len(dos) == len(dias) + 1, "dos completos son dos cortes"
 
 
 def test_la_referencia_guardada_llega_desde_noviembre_y_trae_el_ano_pasado():

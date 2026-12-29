@@ -17,7 +17,7 @@ import csv
 import io
 import re
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Callable, Optional
 
 from ..textnorm import fold
 from .ext_base import LIMA, PERU, UTC, Fuente, FuenteCaida, ambito, desde_iso, horas, indicador
@@ -25,7 +25,7 @@ from .ext_base import LIMA, PERU, UTC, Fuente, FuenteCaida, ambito, desde_iso, h
 CSV = "https://raw.githubusercontent.com/PillB/observatorio-enso-peru/data-cortes-agua/cortes_sunass.csv"
 CLAVE = "cortes-agua.csv"
 _COLUMNAS = {"codigo", "ubigeo", "distrito", "direccion", "inicio", "retorno_previsto", "tipo", "causa", "motivo", "conexiones",
-             "cifra_dudosa", "horario_dudoso", "empresa", "causa_origen", "horas_seguidas", "densidad"}
+             "cifra_dudosa", "horario_dudoso", "empresa", "estado_registro", "causa_origen", "horas_seguidas", "densidad"}
 #: Habitantes por km² desde los que un distrito es denso.
 DENSO = 1500
 ESCALA = "Acuerdo del equipo: horas seguidas sin agua y densidad del distrito"
@@ -36,6 +36,30 @@ LARGO_DIRECCION = 90
 HORAS_TABLA = 36
 #: Con una hora o menos de agua entre dos tramos, la zona los vive como un solo corte.
 PAUSA = timedelta(hours=1)
+#: Cuántos códigos después puede estar la corrección. Los códigos siguen el orden en que se anota: de septiembre de 2025 a diciembre
+#: de 2026, 33 de los 137 registros incompletos tienen otro completo e igual entre los 12 siguientes; el que sigue, 33 después (un
+#: día). Al revés, uno completo que otro incompleto repite, hay 2: esos se cuentan los dos.
+CERCA = 20
+#: En la tabla de fichas, lo que tiene que coincidir para que sean el mismo corte.
+IGUALES = ("empresa", "ubigeo", "retorno_previsto", "tipo", "motivo")
+
+
+def repetidos(cortes: dict[str, dict], estado: str, iguales: Callable[[dict], tuple]) -> set[str]:
+    """Los registros que la empresa dejó incompletos y volvió a anotar enseguida, completos, con un código nuevo. Con el 079644
+    (SEDAPAL, 86 586 conexiones, «desde el 25/12») y el 079645 (igual, «desde el 27/12», ocho minutos después), contarlos a los
+    dos duplicaba las conexiones y ponía en rojo un corte de menos de dos horas."""
+    completos: dict[tuple, list[int]] = {}
+    for k, c in cortes.items():
+        if c[estado] == "completo":
+            completos.setdefault(iguales(c), []).append(int(k))
+    return {k for k, c in cortes.items()
+            if c[estado] == "incompleto" and any(0 < n - int(k) <= CERCA for n in completos.get(iguales(c), []))}
+
+
+def sin_repetidos(filas: dict[str, dict]) -> dict[str, dict]:
+    """La tabla sin ellos."""
+    fuera = repetidos(filas, "estado_registro", lambda f: tuple(f[c] for c in IGUALES))
+    return {k: f for k, f in filas.items() if k not in fuera}
 
 
 def tabla(cuerpo: bytes) -> dict[str, dict]:
@@ -44,7 +68,7 @@ def tabla(cuerpo: bytes) -> dict[str, dict]:
     faltan = _COLUMNAS - set(lector.fieldnames or [])
     if faltan:
         raise FuenteCaida(f"la tabla de cortes ya no trae {sorted(faltan)[:3]}")
-    return {f["codigo"]: f for f in lector}
+    return sin_repetidos({f["codigo"]: f for f in lector})
 
 
 def _numero(texto: Optional[str]) -> Optional[float]:

@@ -1,5 +1,5 @@
 # Tablero estratégico, mitad externa: cada hora lee al SENAMHI, al CDC, a la Defensoría y la copia publicada del
-# observatorio, arma el documento tablero-externo/1, comprueba el contrato y lo envía a la API del tablero.
+# observatorio, arma el documento tablero-externo/2, comprueba el contrato y lo envía a la API del tablero.
 # Sin el secreto TABLERO_INGESTA_TOKEN no envía nada: el tablero aún no está configurado. Un documento donde ninguna
 # fuente respondió también se envía (la pantalla tiene que decirlo) y después la corrida falla.
 # Fuera de main (a pedido) lee y comprueba, sin enviar. Ver docs/tablero/externo.md.

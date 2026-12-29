@@ -12,7 +12,7 @@ import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
 import { detalleOficiales, TEMA } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
-import { enSuPeriodo } from './periodo-filas.js';
+import { dicePico, enSuPeriodo, picosDe } from './periodo-filas.js';
 import { esEvento, temaDe } from './reciente.js';
 import { SUBPESTANAS } from './subpestanas.js';
 
@@ -118,13 +118,16 @@ function enSuTitulo(nombre, suyo) {
   return { titulo: nombre.replace(dias, ''), ultimo: `. Lo último${dias && `,${dias}`}: ` };
 }
 
+/** De cada estación, su mayor del periodo. Lo de hoy va debajo. */
+const losPicos = (picos) => (picos.length ? html`<h3>El mayor de cada estación en el periodo</h3><ul>${picos.map((x) => html`<li><strong>${x.i.ambito.nombre}</strong>: ${dicePico(x)}</li>`)}</ul>` : '');
+
 function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   const suyo = enSuPeriodo(lista, filas, periodo), { titulo, ultimo } = enSuTitulo(CONJUNTO[i.familia] || nombreDe(i), suyo);
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${titulo}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
     texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
-    cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
+    cuerpo: () => html`${losPicos(picosDe(lista, periodo))}${detalleDimension({ id: 'familia', lista, texto: '' }, t)}`,
   };
 }
 
