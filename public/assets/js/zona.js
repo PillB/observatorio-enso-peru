@@ -733,7 +733,9 @@ class Zona {
     this.labels = placeLabels(this.names);
     this.etiquetas = new Map([...this.labels].map(([l, c]) => [c, l]));
     $('#zn-list').innerHTML = [...this.labels.keys()].map((l) => `<option value="${esc(l)}"></option>`).join('');
+    const eligiendo = this.reloj ? this.elegido() : '';
     this.reponLugar();
+    if (eligiendo) this.llena(eligiendo); // la persona ya movió la lista y el lugar aún no se abre: no vuelve al de antes
     const texto = this.pendiente;
     this.pendiente = '';
     if (texto) this.busca(texto);
@@ -894,8 +896,13 @@ class Zona {
   abreLista() {
     clearTimeout(this.reloj);
     this.reloj = 0;
+    if (this.viva()) this.quieto(() => this.elige(this.elegido(), false));
+  }
+
+  /** Lo que marcan las tres listas: lo más preciso. */
+  elegido() {
     const { dep, prov, dist } = this.sel;
-    if (this.viva()) this.quieto(() => this.elige(dist.value || prov.value || dep.value, false));
+    return dist.value || prov.value || dep.value;
   }
 
   // --- la ubicación ---------------------------------------------------------------------------------------------------
