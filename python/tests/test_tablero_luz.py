@@ -65,8 +65,15 @@ def test_uno_de_hace_mas_de_un_dia_sigue_mientras_su_retorno_previsto_no_llegue(
 def test_una_copia_se_dice_en_las_cuentas_y_en_las_dos_fichas_y_sigue_listando():
     conteos, cortes, ficha = _lee("# por copia: no respondió (HTTP 503)\n" + CUERPO)
     dice = "Copia con datos hasta el 24/12 a las 09:40: OSINERGMIN no se pudo leer"
-    assert {(i["estado"], i["motivo"]) for i in conteos.values()} == {("atrasado", dice)}
+    assert {(i["estado"], i["motivo"]) for i in conteos.values()} == {("atrasado", "Copia de las 24 horas hasta el 24/12 a las 09:40: OSINERGMIN no se pudo leer")}
     assert ficha["detalle"] == dice and "luz-sin-retorno:90000006-14" in cortes
+
+
+def test_de_una_copia_de_casi_un_dia_se_cuentan_las_24_horas_que_terminan_con_ella():
+    """Con datos hasta las 09:40 del 24 y leída 23 horas después: medidas desde ahora, las 24 horas solo miraban una y daban 0."""
+    conteos, cortes, _ = _lee("# por copia: no respondió\n" + CUERPO, ahora="2026-12-25T13:40:00Z")
+    assert (conteos["luz-cortes:PE"]["valor"], conteos["luz-cortes:PE"]["estado"]) == (4, "atrasado")
+    assert len({k.split(":")[1][:8] for k in cortes} & {f"9000000{n}" for n in (6, 7, 8, 9)}) == 4, "los que cuenta también se listan"
 
 
 def test_una_copia_de_mas_de_un_dia_no_lista_cortes_ni_dice_cuantos_hubo():
