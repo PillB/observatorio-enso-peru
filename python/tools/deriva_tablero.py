@@ -30,14 +30,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_contraloria, ext_minem, ext_mtc, ext_protestas, ext_salud, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_minem, ext_mtc, ext_protestas, ext_salud, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
 AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
-DE_SALAS = (ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee)
+COEN = ROOT / "tests/fixtures/tablero/externo-coen"
+DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee)
 LOUD, BENIGN, SILENT = "LOUD", "BENIGN", "SILENT-WRONG"
 #: (respuesta, cambio) → por qué se acepta.
 ALLOWLIST: dict[tuple[str, str], str] = {}
@@ -160,6 +161,8 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
+    if clave.startswith("coen"):
+        return pedir_de(COEN)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)
     except FuenteCaida:
@@ -179,8 +182,8 @@ def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None)
 
 
 def _familia(clave: str) -> str:
-    """Todos los mapas de avisos cambian juntos: son una sola capa."""
-    return "avisos" if clave.startswith("avisos/") else clave
+    """Todos los mapas de avisos cambian juntos: son una sola capa. Los reportes del COEN, también."""
+    return next((f for f in ("avisos", "coen") if clave.startswith(f"{f}/")), clave)
 
 
 def _dice(i: dict) -> tuple:
@@ -213,6 +216,8 @@ def _por_familia() -> dict[str, list]:
 
 
 def _muestra(familia: str) -> bytes:
+    if familia == "coen":
+        return b""
     archivo = next((FIXTURES / "avisos").glob("*-1.json*")).name.split(".")[0] if familia == "avisos" else None
     return _archivada(f"avisos/{archivo}" if archivo else familia, "")
 
