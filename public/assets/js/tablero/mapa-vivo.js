@@ -42,8 +42,8 @@ export function faltaDe(estado, capa, { pais, distritos, falla }) {
   return falla ? 'El detalle por provincia no cargó: va por departamento.' : 'Cargando el detalle por provincia…';
 }
 
-/** Una huella de lo que pinta una capa: si es la misma, el dibujo también. */
-const huella = (m) => [...m].map(([k, v]) => `${k}${v.rango ?? ''}${v.tramo ?? ''}`).join();
+/** Una huella de lo que pinta y dice una capa: si es la misma, el dibujo también. */
+const huella = (m) => [...m].map(([k, v]) => `${k}${v.rango ?? ''}${v.tramo ?? ''}${v.dice ?? ''}`).join();
 
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
 function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) {

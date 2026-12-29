@@ -13,7 +13,7 @@ const { dondeDe } = await import(new URL('donde.js', JS));
 const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
-const { detalleLugar, detalleTema, tablaLugares, tarjeta } = await import(new URL('temas-vista.js', JS));
+const { detalleLugar, detalleTema, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
 const { leyendaMapa } = await import(new URL('mapa.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -489,4 +489,24 @@ test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir a
   const viejo = { estado: 'atrasado' };
   assert.equal(abre(hecho('fallecidos-huaicos:PE', 90, viejo), hecho('vias:04', 7, viejo), hecho('fallecidos-lluvias:PE', null), hecho('fallecidos-lluvias:PE', 9), hecho('vias:20', 2), hecho('vias:PE', 40), hecho('fallecidos-huaicos:04', 50)), null);
   assert.equal(hechosGraves([], T_HECHO), null);
+});
+
+test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calma si no llegó la lluvia', () => {
+  const quieto = ind('rio-umbral', '20', 'rios', { rango: 0, valor: 0 });
+  const solo = leeCapas(filas(quieto)), con = leeCapas(filas(quieto, lluvia('20', 0)));
+  assert.match(solo.coinciden.nota, /Falta: aviso de lluvia\./);
+  assert.doesNotMatch(con.coinciden.nota, /lluvia/);
+  const [cero, falta] = tiraMapa({ capas: solo });
+  assert.deepEqual(cero, ['0', 'departamentos con un tema en alerta, en lo que sí llegó']);
+  assert.match(falta.join(' '), /^s\/d no llegó: .*aviso de lluvia.*posible huaico/);
+});
+
+test('una cifra que cambia sin cambiar de color también se ve al señalar su departamento', () => {
+  const de = (v) => filas(ind('rio-umbral', '20', 'rios', { rango: 3, valor: v }));
+  const caja = { innerHTML: '', childElementCount: 0 }, m = mapaVivo({ raiz: () => caja, limites: { datos: { pais: PAIS, distritos: {} }, trae() {} }, avisa() {} });
+  const dice = (v) => { m.sigue(de(v)); m.pinta(); caja.childElementCount = 1; return caja.innerHTML; };
+  m.sigue(de(2));
+  m.acciones.capa('rios');
+  assert.match(dice(2), /Piura[^<]*2 estaciones/);
+  assert.match(dice(5), /Piura[^<]*5 estaciones/);
 });

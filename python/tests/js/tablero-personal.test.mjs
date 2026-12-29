@@ -387,7 +387,9 @@ test('sin sesión o sin proyección, una tira dice que no hay dato: nunca cero n
 
 test('la tira del mapa nombra los departamentos donde coinciden más temas, y sin ninguna capa dice que no hay dato', () => {
   const v = hoy(), dice = tiraDe(pantalla1({ ...v, disposicion: PLEGADA }, AHORA), 'mapa');
+  const falta = dice.pop();
   assert.ok(dice.length > 0 && dice.length <= 3 && dice.every((x) => /\d temas? en alerta/.test(x)), dice.join(' | '));
+  assert.equal(falta, 's/d no llegó: leptospirosis, ríos', 'el ejemplo trae el dengue y la lluvia, y no las otras capas de sus temas');
   assert.deepEqual(tiraDe(pantalla1({ ...hoy({ externo: null, interno: null, prospectiva: null }), disposicion: PLEGADA }, AHORA), 'mapa'), ['s/d no llegó ninguna capa']);
 });
 
