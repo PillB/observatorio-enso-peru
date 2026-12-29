@@ -43,6 +43,7 @@ Es para no partir de cero. No reemplaza la revisión.
 ## Desde la entrega de las 7:57 de esta mañana
 
 - En la página: el gráfico pasó arriba, con su banda, y el texto se revisó en español del Perú. Se corrigieron tres textos: cuántos días usa la banda, «60 años o más» en neumonías (decía «mayores de 60») y la fecha de las 15 estaciones de río.
+- En la página, después de la revisión de las 10 dudas: diarreas, neumonías y respiratorias dejan fuera de los cambios sus dos últimas semanas, como el Tablero; se corrigieron los motivos de dengue, leptospirosis, camas con dengue y UVICLIN, y se nombra a EMAPICA en los cortes de agua. Ninguna regla de color cambió.
 - En el sitio: #399 (lluvia de más de 20 mm corregida), #408 (electricidad, lagunas y radar) y #414 (viviendas destruidas y revisión de estaciones). **No cambian las series de esta página**, que se leyeron el 28 de diciembre.
 
 ## Cómo leer las fichas
@@ -66,7 +67,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 50 **o** casos por 100 000 en 2 semanas ≥ 10 y crecimiento en 2 semanas, % ≥ 25 **o** crecimiento en 2 semanas, % ≥ 100
 - **Mejora:** crecimiento en 2 semanas, % ≤ -20
 - **Mínimo para medir crecimiento:** 30
-- **Por qué ese corte** (sustento publicado): Junta cuánto hay y qué tan rápido sube, para que pasar de 1 a 2 casos no salga en rojo. El boletín de salud de Mato Grosso del Sur (Brasil) llama alta a una incidencia de más de 300 casos por 100 mil habitantes y media desde 100. Pasarlo a dos semanas es juicio nuestro. Con estos cortes, el país habría estado en rojo 4 semanas en 2023 y 5 en 2024, los años de las epidemias, y ninguna entre 2018 y 2022. Llevarlo a dos semanas (150 y 50) es juicio nuestro, igual que los cortes de crecimiento.
+- **Por qué ese corte** (sustento nuestro): Junta cuánto hay y qué tan rápido sube, para que pasar de 1 a 2 casos no salga en rojo. No hallamos un corte publicado para dos semanas: 150 y 50, igual que los de crecimiento, son juicio nuestro. Como referencia, el boletín de salud de Mato Grosso del Sur (Brasil) llama alta a una incidencia de más de 300 casos por 100 mil habitantes y media desde 100, pero suma todo lo que va del año. Con estos cortes, el país habría estado en rojo 4 semanas en 2023 y 5 en 2024, los años de las epidemias, y ninguna entre 2018 y 2022.
 - **Citas del corte:** Boletín de Mato Grosso del Sur, https://agenciadenoticias.ms.gov.br/wp-content/uploads/2026/08/Boletim-Epidemiologico-Dengue-SE32-2026.pdf
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió dos semanas antes, el 27 de setiembre. El rojo salió el 1 de noviembre, cuando ya morían 19 personas por semana. Los datos se completan con unas dos semanas de atraso, así que en la práctica cada color se ve más tarde. Es un solo brote, así que orienta y no prueba. ¿Actuamos desde el ámbar, o adelantamos el rojo? Abajo hay un corte más temprano para comparar.
 - **Límites que ya declara:** De 2018 a 2025, del Observatorio de Clima y Salud del CDC; 2026, de la sala diaria. Las dos últimas semanas todavía suben. En departamentos, los conteos de 1 a 4 casos no se publican.
@@ -200,7 +201,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Ámbar:** casos por 100 000 en 2 semanas ≥ 1
 - **Mejora:** crecimiento en 2 semanas, % ≤ -20
 - **Mínimo para medir crecimiento:** 30
-- **Por qué ese corte** (sustento publicado): Un estudio mundial estima 21,9 casos por 100 mil al año en la región andina: cerca de 0,8 cada dos semanas. Ámbar es pasar de eso; rojo, unas 6 veces. El múltiplo es juicio nuestro.
+- **Por qué ese corte** (sustento nuestro): Un estudio mundial de 2015 estima 21,9 casos por 100 mil al año en la región andina, con un rango de 7,9 a 39,8: cerca de 0,8 cada dos semanas. Estima a todos los enfermos, y aquí se cuentan solo los notificados, que son menos. Ámbar es pasar de eso; rojo, unas 6 veces. Usarlo como corte y el múltiplo son juicio nuestro.
 - **Citas del corte:** Estudio mundial de leptospirosis, https://pmc.ncbi.nlm.nih.gov/articles/PMC4574773
 - **Contraste con daños pasados** (sin): Las muertes van de 0 a 8 por semana y no siguen una subida clara, así que no permiten probar el corte. El CDC solo muestra 2026.
 - **Límites que ya declara:** El CDC solo muestra el año en curso. Las dos últimas semanas todavía suben.
@@ -293,7 +294,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_salas.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_eda_web/
 - **Unidad y escala:** episodios. Atenciones en 7 días. Una persona puede contar más de una vez. Todo el país
-- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 31619; el último período todavía puede cambiar.
+- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 31619; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** cambio frente al año pasado, % ≥ 30 **o** crecimiento en 2 semanas, % ≥ 20
 - **Ámbar:** cambio frente al año pasado, % ≥ 15 **o** crecimiento en 2 semanas, % ≥ 10
@@ -301,7 +302,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mínimo para medir crecimiento:** 100
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
-- **Límites que ya declara:** La última semana todavía sube.
+- **Límites que ya declara:** Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
 
 ### Neumonías por semana, toda la población · `neumonias-se`
 
@@ -310,7 +311,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_salas.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_ira_web/
 - **Unidad y escala:** episodios. Atenciones en 7 días, todas las edades. Todo el país
-- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 2053; el último período todavía puede cambiar.
+- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 2053; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** cambio frente al año pasado, % ≥ 30 **o** crecimiento en 2 semanas, % ≥ 20
 - **Ámbar:** cambio frente al año pasado, % ≥ 15 **o** crecimiento en 2 semanas, % ≥ 10
@@ -318,7 +319,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mínimo para medir crecimiento:** 100
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
-- **Límites que ya declara:** La última semana todavía sube.
+- **Límites que ya declara:** Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
 
 ### Neumonías en personas de 60 años o más · `neumonias-60-se`
 
@@ -327,7 +328,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_salas.py`, sin mostrarse por semana
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_ira_web/
 - **Unidad y escala:** episodios. Atenciones en 7 días, solo personas de 60 años o más. Todo el país
-- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 880; el último período todavía puede cambiar.
+- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 880; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** cambio frente al año pasado, % ≥ 30 **o** crecimiento en 2 semanas, % ≥ 20
 - **Ámbar:** cambio frente al año pasado, % ≥ 15 **o** crecimiento en 2 semanas, % ≥ 10
@@ -335,7 +336,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mínimo para medir crecimiento:** 100
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
-- **Límites que ya declara:** La última semana todavía sube.
+- **Límites que ya declara:** Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
 
 ### Infecciones respiratorias en menores de 5 años · `respiratorias-se`
 
@@ -344,7 +345,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Código:** `ext_salas.py`
 - **Fuente:** CDC Perú (MINSA), https://app7.dge.gob.pe/maps2/shiny_ira_web/
 - **Unidad y escala:** episodios. Atenciones en 7 días, solo menores de 5 años. Todo el país
-- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 31095; el último período todavía puede cambiar.
+- **Datos:** por semana; 310 valores, del 2021-01-03 al 2026-12-13. El último es 31095; los 2 últimos períodos todavía pueden cambiar.
 - **Lo malo es que:** sube
 - **Rojo:** cambio frente al año pasado, % ≥ 30 **o** crecimiento en 2 semanas, % ≥ 20
 - **Ámbar:** cambio frente al año pasado, % ≥ 15 **o** crecimiento en 2 semanas, % ≥ 10
@@ -352,7 +353,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mínimo para medir crecimiento:** 100
 - **Por qué ese corte** (sustento nuestro): Sube y baja con la estación, por eso se compara con las mismas semanas del año pasado. El corte es juicio nuestro.
 - **Contraste con daños pasados** (sin): Tenemos los casos desde 2021, pero no las muertes ni las hospitalizaciones de cada semana. El corte mira qué tan raro es el cambio, no qué daño causó. ¿El MINSA puede dar las muertes por semana?
-- **Límites que ya declara:** El CDC no publica todas las edades. La última semana todavía sube.
+- **Límites que ya declara:** El CDC no publica todas las edades. Las dos últimas semanas todavía pueden subir, y no entran en los cambios. Es la misma regla del Tablero.
 
 
 ## Inundación pluvial (4)
@@ -528,7 +529,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): 57 y 79 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
 
 ### Cortes de agua imprevistos del día · `agua-imprevistos`
 
@@ -544,7 +545,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): 42 y 55 se pasaron 1 de cada 4 días y 3 de cada 100 días de los últimos 15 meses.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre. Cuenta el día entero; el Tablero cuenta los que están en curso en el momento.
 
 ### Fallas de desagüe del día · `desague-cortes`
 
@@ -560,7 +561,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Es raro que haya más de uno. Salen de los últimos 15 meses.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa.
+- **Límites que ya declara:** Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
 
 ### Empresas de agua que dejaron de anotar cortes · `agua-empresas-calladas`
 
@@ -690,7 +691,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Desde las 18 horas, el reglamento de la SUNASS (artículo 76) pide a la empresa dar agua por otro medio; donde el servicio ya dura menos de 18 horas al día, el plazo es de 24. Cuántos cortes hacen un ámbar o un rojo es juicio nuestro: 10 y 16 se pasaron 1 de cada 5 y 1 de cada 20 días desde octubre de 2025.
 - **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, pero no a cuánta gente enfermó o dejó sin agua. El corte dice qué tan raro es. Falta cruzarlo con las diarreas por ciudad.
-- **Límites que ya declara:** Indicador calculado. Desde las 18 horas la empresa debe dar agua por cisterna (artículo 76 del Reglamento de Calidad, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1); donde el servicio diario ya es menor a 18 horas, el plazo es 24. La empresa anota la hora en que prevé reponer: el corte real puede durar más. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa.
+- **Límites que ya declara:** Indicador calculado. Desde las 18 horas la empresa debe dar agua por cisterna (artículo 76 del Reglamento de Calidad, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1); donde el servicio diario ya es menor a 18 horas, el plazo es 24. La empresa anota la hora en que prevé reponer: el corte real puede durar más. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
 
 ### Conexiones sin agua en el día · `agua-conexiones`
 
@@ -706,7 +707,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Mejora:** sin regla
 - **Por qué ese corte** (sustento nuestro): Solo hay un mes de historia: tómenlo como punto de partida.
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Solo desde diciembre: las conexiones se guardan desde hace un mes. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa.
+- **Límites que ya declara:** Solo desde diciembre: las conexiones se guardan desde hace un mes. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
 
 ### Conexiones con más de 18 horas sin agua · `agua-conexiones-18h`
 
@@ -723,7 +724,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Por qué ese corte** (sustento nuestro): Las 18 horas vienen del reglamento de la SUNASS (artículo 76); la cantidad de conexiones es juicio nuestro, con solo un mes de historia.
 - **Citas del corte:** Resolución 095-2022-SUNASS-CD, https://busquedas.elperuano.pe/dispositivo/NL/2115294-1; Infobae, marzo de 2026, https://www.infobae.com/peru/2026/03/16/corte-de-agua-en-lima-y-callao-empresas-deben-informar-48-horas-antes-de-suspension-en-que-casos-se-envia-una-cisterna/
 - **Contraste con daños pasados** (directo): Cuenta el daño mismo, con un mes de historia. No permite probar qué cantidad causa un daño mayor.
-- **Límites que ya declara:** Indicador calculado. Solo desde diciembre. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa.
+- **Límites que ya declara:** Indicador calculado. Solo desde diciembre. Cuenta lo que cada empresa anota. Si una empresa deja de anotar, parece que no hay cortes: EPS Grau (Piura) no anota ninguno desde el 11 de diciembre, aunque la ciudad sigue sin agua según la prensa. De EMAPICA (Ica) no hay ninguno que empiece después del 17 de diciembre.
 
 ### Alimentos en Lima frente a lo usual · `mercado-total-cambio`
 
@@ -966,7 +967,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 800 y crecimiento en 2 semanas, % ≥ 20 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 75
 - **Ámbar:** valor ≥ 450 **o** valor ≥ 200 y crecimiento en 2 semanas, % ≥ 20
 - **Mejora:** crecimiento en 2 semanas, % ≤ -20
-- **Por qué ese corte** (sustento nuestro): Sube también porque ahora declaran más hospitales: mejor decidan sobre camas por hospital.
+- **Por qué ese corte** (sustento nuestro): A lo largo de los meses sube también porque declaran más hospitales. Pero en las dos últimas semanas subió 47 %, y por hospital que declara, 37 %: esa alza no se explica solo por eso. Sugerimos mirar también las camas por hospital.
 - **Contraste con daños pasados** (contrastado): En este brote las muertes por dengue pasaron de 6 por semana desde la semana del 11 de octubre y llegaron a 93. El ámbar salió el 28 de octubre y el rojo el 24 de noviembre, con 32 muertes por semana. Es un solo brote, así que orienta y no prueba. Avisa después que los casos y que las camas por hospital.
 - **Límites que ya declara:** Ahora declaran más hospitales que antes: para comparar, use camas-dengue-por-hospital. Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 
@@ -982,7 +983,7 @@ Es para no partir de cero. No reemplaza la revisión.
 - **Rojo:** valor ≥ 80
 - **Ámbar:** valor ≥ 60
 - **Mejora:** sin regla
-- **Por qué ese corte** (sustento nuestro): Más bajo que en hospitalización porque estas camas se llenan en días.
+- **Por qué ese corte** (sustento nuestro): Más bajo que en hospitalización, por precaución. Es juicio nuestro: no tenemos una fuente que diga qué tan rápido se llenan estas camas.
 - **Contraste con daños pasados** (sin): No tenemos cuántos pacientes se quedaron sin cama. El corte mira qué tan raro es, no qué daño causó. ¿El MINSA registra los pacientes rechazados o en espera?
 - **Límites que ya declara:** Solo hospitales del MINSA y regionales. Domingos y feriados declaran menos hospitales. Se quitaron los días en que casi nadie declaró y los errores de hospitales que anotaron todas sus camas como dengue (Las Mercedes de Chiclayo, 171 camas fijas a fines de 2025, entre otros).
 
