@@ -1,6 +1,6 @@
 # Tablero: datos externos
 
-`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/1` ([contrato](contrato/externo.schema.json); `/2` es el mismo sin los campos vacíos, y la pantalla y el servidor aceptan los dos):
+`python -m enso.tablero.externo` arma cada hora el documento `tablero-externo/2` ([contrato](contrato/externo.schema.json); `/1` es el mismo con los campos vacíos escritos, y la pantalla y el servidor aceptan los dos):
 lo que dicen hoy las instituciones, para la mitad izquierda de la pantalla «Cómo amaneció». `tablero.yml` lo comprueba y lo
 envía a `/api/tablero/ingesta/externo`.
 
