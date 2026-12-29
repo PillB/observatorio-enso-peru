@@ -49,6 +49,7 @@ SALIDA = (None, "antes", "con_menos", "despues")
 MISMA_CRECIDA = 7                  # días: dos casos con una semana o menos entre ellos son la misma crecida
 MISMO_TRAMO_KM = 50                # en línea recta; Pacora, que los avisos de la estación Puchaca nombran, está a 45
 EMPATE_PCT = 10                    # menos que esto del rojo puede ser error de medir (docs: «Límites de los ríos»)
+PARTE_DEL_ROJO = 0.9               # el margen para avisar antes de que el agua salga; se midió con el rojo (tools.umbrales_rios)
 EMISOR = {"SENAMHI": "el SENAMHI", "ANA": "la ANA"}
 CITADO = {"SENAMHI": "citado", "ANA": "citada"}
 DECLARA = {"SENAMHI": "el SENAMHI", "COEN": "el COEN", "COER": "el COER"}
@@ -465,11 +466,49 @@ def explica(e: dict[str, Any], casos: list[dict[str, Any]], k: dict[str, int], h
     return texto.replace("s.n.m..", "s.n.m.")          # la unidad ya acaba en punto
 
 
+def _ayudo(h: dict[str, Any] | None) -> bool:
+    """¿En esta estación, avisar al 90 % halló de 1981 a 2025 desbordes que el rojo no?"""
+    return bool(responde(h) and h and h["al90"]["conRegistro"] > h["alRojo"]["conRegistro"])
+
+
+def _no_coincide(h: dict[str, Any] | None) -> bool:
+    """¿Hubo con qué comparar, y los desbordes de su río no caen en días de mucha agua aquí?"""
+    return bool(h and h["placebo"]["p"] is not None and not h["explica"])
+
+
+def _confianza(e: dict[str, Any], visto: bool, valor: float, historial: dict[str, Any] | None) -> str:
+    """Nunca «alta»: sale de un solo desborde o de otros ríos. «baja» si aquí nada la apoya, o si algo la contradice."""
+    dicho = e.get("dicho")
+    contra = _no_coincide(historial) or bool(dicho and dicho["valor"] < valor)
+    return "media" if (visto or _ayudo(historial)) and not contra else "baja"
+
+
+def propuesta(e: dict[str, Any], casos: list[dict[str, Any]], historial: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Desde cuánta agua convendría avisar: el 90 % de aquella con que se desborda.
+
+    Esa es el rojo de hoy, o el menor caudal medido en un desborde confirmado si fue menos. El margen va en los dos casos: con
+    el caudal del desborde el agua ya está afuera. Es nuestra y no reemplaza al rojo. Un nivel en metros no tiene 90 %, porque su
+    cero es una marca en la regla o el mar: ahí va el nivel del desborde visto, sin margen. Lo que una autoridad dijo sin día no
+    pone el número, y baja la confianza (T318).
+    """
+    rojo, m = _rojo(e), minimo(casos, _rojo(e))
+    if rojo is None:
+        return None
+    visto = m if m and _prueba_menos(m, rojo) else None
+    caudal = e["unidad"] == "m³/s"
+    if not caudal and not visto:
+        return None
+    valor = round((PARTE_DEL_ROJO if caudal else 1) * (visto["valor"] if visto else rojo), 2)
+    return {"valor": valor, "base": "desborde_visto" if visto else "rojo", "caso": visto["id"] if visto else None,
+            "confianza": _confianza(e, visto is not None, valor, historial)}
+
+
 def ficha(e: dict[str, Any], casos: list[dict[str, Any]], historial: dict[str, Any] | None) -> dict[str, Any]:
     m, k = minimo(casos, _rojo(e)), cruces(casos, _rojo(e))
     return {
         **{c: e[c] for c in ("codigo", "nombre", "rio", "departamento", "unidad", "enVivo", "rojo")},
         "noSirve": e.get("noSirve", []), "dicho": e.get("dicho"), "cauce": e.get("cauce"), "lectura": _lectura(e, m), "desbordeDesde": m["id"] if m else None,
+        "propuesta": propuesta(e, casos, historial),
         "enRojo": k, "texto": explica(e, casos, k, historial), "respondeAlCaudal": responde(historial),
         "historial": historial if historial and historial.get("publicable") else None,
         "casos": [{c: x[c] for c in x if c != "estacion"} for x in sorted(casos, key=lambda c: c["fecha"], reverse=True)],
@@ -486,7 +525,8 @@ def documento(carpeta: Path = DATOS) -> dict[str, Any]:
     return {"version": VERSION, "casosHasta": max(c["fecha"] for c in casos),
             "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo "
                      "reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua "
-                     "no quiere decir que no lo haya.",
+                     "no quiere decir que no lo haya. La propuesta es de este observatorio, no de la autoridad: avisa antes "
+                     "que el rojo de hoy, y no asegura que avise antes del desborde.",
             "fuentes": [FUENTE_CAUDAL, "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
                         "Caudales, niveles y desbordes: el enlace de cada caso.",
                         "Cuentas de 1981 a 2025: caudales de CAMELS-PE y desbordes de la memoria de desastres de este sitio.",

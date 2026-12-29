@@ -263,7 +263,8 @@ El rojo es, según el estudio del SENAMHI de 2018, [el nivel en que el río se
 desborda](https://www.senamhi.gob.pe/load/file/01405SENA-2.pdf). El de [diciembre de
 2023](https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf) lo define como la capacidad máxima del cauce antes de
 desbordar, dice que en caudal no debe tomarse como fijo y pide revisarlo. Lo que se mide es el nivel; el caudal sale de una
-curva que cambia cuando el cauce cambia. Aquí no se cambia ningún rojo. Se pone al lado lo que pasó.
+curva que cambia cuando el cauce cambia. Aquí no se cambia ningún rojo. Se pone al lado lo que pasó, y
+una propuesta que avisa antes que el rojo de hoy.
 
 ### No hay un solo rojo
 
@@ -334,7 +335,7 @@ desbordes con caudal y no se juzgan. Con 16 pruebas al 5 % se espera casi un fal
 
 Dos cosas a la vez, y las dos importan:
 
-- **Por debajo del rojo también se desborda.** 41 de los 76 desbordes registrados ocurrieron con la media del día por debajo
+- **Por debajo del rojo también se desborda.** 41 de las 76 crecidas con registro ocurrieron con la media del día por debajo
   del rojo de hoy. Parte se explica porque el pico de unas horas es mayor que la media, y parte porque el rojo cambió.
 - **Pasar el rojo no siempre deja registro.** Lo dejaron 35 de 197. Eso no prueba que en las otras 162 el río no se
   desbordara: nadie lo anotó.
@@ -344,7 +345,76 @@ siguientes. El caudal ordena mejor las crecidas que el rojo usado como sí o no:
 se probó con 70 a 123 crecidas y solo 10 a 16 registros, así que la ventaja es incierta: sus intervalos van de 0,02 a 0,308.
 Como probabilidad, la curva no gana nada que se pueda distinguir del azar (Brier de 0,107 contra 0,109, con el intervalo a
 los dos lados del cero). Los cuatro cortes comparten crecidas: no son cuatro pruebas independientes. Todo está en
-[`historial.json`](../data/rios/historial.json). Por eso **no se publica un umbral propio**: se publican los conteos.
+[`historial.json`](../data/rios/historial.json). Por eso **no se publica una
+probabilidad por río**: se publican los conteos, y una propuesta que avisa antes que él.
+
+### Una propuesta que avisa antes que el rojo
+
+El campo `propuesta` de cada estación es el **90 % del caudal con que el río se desborda**. Ese caudal es el rojo de hoy, o el
+**menor medido en un desborde confirmado** en el mismo tramo, si fue menos. El margen va en los dos casos: el caudal de un
+desborde se midió con el agua ya afuera. El rojo se muestra siempre y manda. La idea es la del Servicio Meteorológico de Estados
+Unidos, que pone su nivel de inundación [donde el agua empieza a afectar vidas, bienes o
+comercio](https://www.weather.gov/media/directives/010_pdfs/pd01009050curr.pdf).
+
+| Estación | Rojo de hoy | Se desbordó con | Propuesta | Confianza |
+|---|---|---|---|---|
+| Tambogrande | 1.600 | 1.249 | 1.124,1 | media |
+| El Tigre | 1.000 | 953,99 | 858,59 | media |
+| Ocoña | 950 | 603,14 | 542,83 | media |
+| Palmales | 800 | 531,1 | 477,99 | media |
+| Los Molinos | 250 | 195,58 | 176,02 | media |
+| La Capilla | 110 | 95 | 85,5 | baja |
+| Tumilaca | 50 | 42,51 | 38,26 | media |
+
+En m³/s. Otras 35 llevan el 90 % del rojo. Doce no llevan ninguna: su rojo es un nivel en metros, y el 90 % de una altura sobre
+el mar no quiere decir nada.
+
+**La confianza nunca es alta.** Es media si hay un desborde visto con menos agua que el rojo, o si avisar al 90 % halló en esa
+estación desbordes que el rojo no: 11 estaciones. Las otras 31 la tienen baja. En 24 no se pudo comprobar. En cinco se comprobó y
+no halló ninguno más: Racarumi, Yonán, Salinar, Santo Domingo y Letrayoc, con 20 avisos de más entre todas. Las otras dos tienen
+algo en contra:
+
+- **La Capilla:** sus desbordes registrados no coinciden con sus crecidas, y el de 95 llegó ocho días después de otro mayor, que
+  pudo dañar la orilla.
+- **Chosica (108):** la ANA dijo que en 2024 se desbordó con 80, sin dar el día y antes de limpiar el cauce. El 4 de abril de 2017
+  salió en Ñaña un día en que el máximo fue 86,32, medido antes. Ninguno pone el número, y los dos dicen que 108 puede ser tarde.
+
+**De dónde sale el 90 %.** `tools.umbrales_rios` comparó tres formas en los doce ríos de arriba: una parte fija del rojo, un
+cuantil de los caudales con que ese río ya se desbordó, y el caudal que alcanza cada tantos años. Cada una aprendió con los años
+anteriores a un corte y se contó en los siguientes. A igual número de avisos, las otras dos hallaron casi siempre menos que la
+parte fija. El caudal de cada año y medio empata con ella. Se eligió la más simple de explicar.
+
+| Se avisa desde | Desbordes registrados que halla, de 121 | Avisos | De esos avisos, o de los que se agregan, dejaron registro |
+|---|---|---|---|
+| Rojo | 34 | 197 | 18 % |
+| 95 % del rojo | 39 | 241 | 11 % |
+| **90 % del rojo** | **48** | **288** | **15 %** |
+| 85 % del rojo | 49 | 334 | 11 % |
+| 80 % del rojo | 51 | 391 | 9 % |
+
+**Ningún umbral halla 46 de los 121:** llegaron sin que la estación pasara siquiera del 30 % del rojo. La tabla de tramos de más
+arriba cuenta otra cosa, crecidas con registro, y por eso suma 76.
+
+Al escoger la parte del rojo solo con los años anteriores a cada corte, sale 90 % en los cuatro. En los años siguientes, entre 12 y
+15 de cada 100 avisos de más dejaron registro; de los del rojo, entre 12 y 14. Con todos los años juntos la diferencia es incierta:
+va de 12 puntos menos a 4 más. Todo está en [`umbrales.json`](../data/rios/umbrales.json).
+
+**Lo que cuesta donde manda un desborde visto.** Solo tres de las siete tienen caudal diario con que contarlo:
+
+| Estación | Años | Avisos con el rojo | Avisos con la propuesta | Desbordes hallados |
+|---|---|---|---|---|
+| El Tigre | 42,8 | 35 | 57 | de 13 a 17, de 34 |
+| La Capilla | 33,9 | 23 | 65 | 1 con los dos, de 5 |
+| Ocoña | 17,5 | 0 | 12 | de 0 a 1, de 3 |
+
+**Lo que esto no prueba:**
+
+- **Que avise antes del desborde.** Avisa antes que el rojo de hoy. Cuántas horas antes no se sabe.
+- El caudal es la media del día. Con datos por hora el rojo ya habría avisado en parte de esos 14, y la ventaja sería menor.
+- El margen se midió con el rojo, no con los desbordes vistos, y en estos mismos ríos. En otros no se ha probado.
+- Un desborde visto es casi siempre uno solo, y el cauce pudo cambiar después.
+- **El agua puede salir antes en otro tramo.** Ocucaje, 48 km abajo de Los Molinos, se inundó con 170 y con 169,04.
+- El SENAMHI publicó en 2022 valores aún más bajos para Tumilaca (20) y Puente Breña (480).
 
 ### Los casos con fecha
 
@@ -463,13 +533,14 @@ python -m tools.ajusta_estaciones peru --archivo ../archivo --hasta 2026-12-23 -
 python -m tools.ajusta_estaciones ajusta --colombia co.npz --peru pe.npz
 python -m tools.prueba_estaciones --colombia co.npz --peru pe.npz                    # las tablas de «Los cortes»
 python -m tools.backtest_rios --camels CAMELS-PE --eventos eventos.csv               # data/rios/historial.json
+python -m tools.umbrales_rios --camels CAMELS-PE --eventos eventos.csv               # data/rios/umbrales.json
 ```
 
 **Agregar un caso.** Una fila en `data/rios/casos.json` con sus dos enlaces. Si no se sabe si el río se desbordó, `sin_dato`,
 sin lugar ni fuente. `rios.py` rechaza lo que no cumpla y las pruebas corren en el PR.
 
 **Cambiar un rojo.** En `data/rios/estaciones.json`: el nuevo pasa a `rojo` y el anterior a `otros`. Después se corre
-`tools.backtest_rios`, porque el estudio usa el rojo de hoy.
+`tools.backtest_rios` y `tools.umbrales_rios`, porque los dos usan el rojo de hoy.
 
 ## Decision red team
 
@@ -487,7 +558,7 @@ Alternativas: una regla publicada (De Vos o GSDR-QC) y una cadena de Markov ocul
 5. Podría señalar a quien opera la estación. `Fixed:` el texto duda del cero y muestra sus pruebas
    (`test_los_textos_dudan_del_cero_y_no_acusan`). `Gap:` falta saber qué sitios son estaciones de río sin pluviómetro.
 
-### D2. Conteos y casos con fecha, sin umbral propio
+### D2. Conteos y casos con fecha
 
 Alternativas: publicar una curva de probabilidad por estación, y publicar un «nivel real» único.
 
@@ -503,6 +574,21 @@ Alternativas: publicar una curva de probabilidad por estación, y publicar un «
    queda por debajo del pico: `Trade-off T301`.
 5. Los casos envejecen: el cauce cambia y nadie agrega los nuevos. `Trade-off T302:` se cargan a mano, y el documento dice
    hasta qué fecha llegan.
+
+### D6. Un umbral propio, más bajo que el rojo de hoy
+
+Alternativas: un cuantil de los desbordes de cada río, y el caudal que alcanza cada tantos años. Arriba está lo que se midió.
+
+1. Alguien podría leerlo como el umbral oficial. `Fixed:` va en otro campo, el documento dice que no es de la autoridad y siempre
+   es más bajo que el rojo (`test_la_propuesta_siempre_es_mas_baja_que_el_rojo`).
+2. Avisar con el caudal del desborde es avisar tarde. `Fixed:` lleva el mismo margen que el rojo
+   (`test_la_propuesta_es_el_90_de_lo_que_desborda`). `Gap:` no se sabe cuántas horas da.
+3. Avisar más puede cansar a quien recibe el aviso. `Trade-off T318:` en los doce ríos, un aviso más cada cuatro o cinco años por
+   estación. En La Capilla son casi tres veces más y no hallan nada nuevo.
+4. Un desborde viejo podría fijar un número que ya no vale. `Trade-off T318:` se muestra su fecha, y lo que se dijo sin día no
+   pone el número y baja la confianza (`test_lo_que_se_dijo_sin_dia_no_pone_la_propuesta_y_le_quita_confianza`).
+5. El 90 % podría salir de una sola estación, o de mirar el futuro. `Fixed:`
+   `test_sin_ninguna_estacion_por_si_sola_se_pierde_lo_que_gana_el_90` y `test_lo_que_se_elige_no_mira_los_anios_de_la_prueba`.
 
 ### D3. Guardar la lluvia en su propia rama, y las capas crudas 90 días
 
