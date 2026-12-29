@@ -136,3 +136,9 @@ Otra revisión separada, solo de las pantallas y con el navegador, halló doce; 
 | Los cinco botones de color se llamaban igual para quien no ve la pantalla | Cada uno termina con el nombre de su tema | `los botones del cálculo…` |
 | «1 departamentos», seis precios repetidos uno por uno, «¿Ya pasa?» en un indicador sin dato y una fórmula de Excel sin paréntesis | «1 departamento», «precios al por mayor de 6 alimentos en Lima», y lo demás corregido | Las de singular, de precios y de sin dato |
 | En «Números arriba» y en la tabla, la cifra pisaba su texto | Tiene su espacio | `test_con_los_temas_arriba_la_cifra_no_pisa_su_texto` |
+
+Al ver la segunda parte en una vista previa salió otra, que también estaba en esta:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Con el titular más largo y una vista personal, el aviso «Vista personal» tapaba la hora de quien informa | Quien informa ocupa lo que mide su texto, y cede el aviso, en dos renglones | `test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima` |

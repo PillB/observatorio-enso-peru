@@ -21,6 +21,7 @@ from test_tablero_pantallas import (  # noqa: F401
     AHORA,
     AXE,
     DESBORDES,
+    _con_hechos_graves,
     EJEMPLOS,
     _callan,
     _lleno,
@@ -982,3 +983,28 @@ def test_la_ventana_y_las_tiras_cumplen_wcag_segun_axe(abre, tema, ancho, alto):
     _abre_ventana(page)
     malas["ventana"] = page.evaluate(AXE, WCAG)
     assert malas == {"tablero": [], "ventana": []}
+
+
+#: Dónde queda el texto de cada parte de la cabecera, no su caja: lo que se sale de la suya también se encima.
+TEXTOS_CABECERA = """() => [...document.querySelectorAll('.tb-cab-1 > h1, .tb-segun span, .tb-cab-1 > :is(.tb-personal, .tb-ejemplo-g)')].map((e) => {
+  const r = document.createRange(); r.selectNodeContents(e); const { left, right, top, bottom } = r.getBoundingClientRect(); return { que: e.textContent.slice(0, 30), left, right, top, bottom, cortado: e.scrollWidth > e.clientWidth }; })"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho", [1100, 1280, 1366, 1440, 1920])
+@pytest.mark.parametrize("solo_interno", [True, False])
+def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, request, letra, ancho, solo_interno):
+    """«Vista personal: anchos propios» tapaba la hora de quien informa el titular (visto el 29 de diciembre de 2026)."""
+    docs = _con_hechos_graves()
+    next(i for i in docs["externo"]["indicadores"] if i["id"] == "fallecidos-huaicos:PE")["nombre"] += " desde el 24/12"  # con su fecha, la fuente es más ancha que su sitio
+    docs["prospectiva"]["demo"] = docs["prospectiva"]["demo"] and not solo_interno
+    page, _ = abre(docs, ancho=ancho, alto=900, nav=request.getfixturevalue(letra))
+    _pon(page, _vista(plegadas=["adentro"]))
+    expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 plegada")
+    son = page.evaluate(TEXTOS_CABECERA)
+    assert len(son) == 5, son
+    pisan = [(a["que"], b["que"]) for i, a in enumerate(son) for b in son[i + 1:] if min(a["right"], b["right"]) - max(a["left"], b["left"]) > 0.5 and min(a["bottom"], b["bottom"]) - max(a["top"], b["top"]) > 4]
+    assert not pisan and not [x for x in son if x["cortado"]], (pisan, son)
+    if ancho >= 1366 and letra == "browser":
+        assert page.locator(".tb-cab h1").evaluate("e => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)") < 1.5, "el titular sigue en un renglón"

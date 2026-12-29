@@ -597,7 +597,7 @@ button.tb-chip { cursor: help; }
 /* Personalizar: a la derecha y sin tapar del todo, para ver el cambio en la pantalla mientras se elige. */
 /* Cede antes que el titular: en un solo renglón lo empujaba a otro y el pie quedaba fuera de la pantalla. Con 999 el titular aún
    cedía medio píxel, y con eso basta para que parta. */
-.tb-personal { font-size: 0.86rem; line-height: 1.1; text-align: right; text-wrap: balance; flex: 0 999999 auto; min-width: 11rem; margin-left: auto; }
+.tb-personal { font-size: 0.86rem; line-height: 1.1; text-align: right; text-wrap: balance; flex: 0 999999 auto; min-width: 7rem; margin-left: auto; }
 /* Junto a él, la etiqueta de ejemplo cede también: la más larga ocupa la cuarta parte de la pantalla. */
 .tb-personal + .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
 @media screen and (max-width: 1099px) { .tb-personal { text-align: left; } .tb-desglose button { min-height: 24px; min-width: 24px; } }
@@ -834,7 +834,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-segun { display: flex; flex-wrap: wrap; gap: 0 0.8rem; color: var(--fg-2); font-size: 0.8rem; line-height: 1.1; }
 /* Quien informa va en un renglón por fuente. Con la etiqueta más larga («Frente interno y Lluvia prevista: datos de ejemplo») quedaba en 60 px y cinco renglones: ahora se parte la etiqueta. */
 @media (min-width: 1100px) {
-  .tb-segun { flex: 1 1 0; flex-direction: column; min-width: 9.5rem; }
+  .tb-segun { flex: 1 0 auto; flex-flow: column nowrap; min-width: 9.5rem; }
   .tb-segun span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tb-segun ~ .tb-ejemplo-g { font-size: 0.86rem; }
   .tb-cab-1 > .tb-ejemplo-g { line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
