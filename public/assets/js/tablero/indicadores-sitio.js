@@ -39,13 +39,14 @@ function escenario(doc, ahora) {
 }
 
 function emergencias(doc, ahora) {
-  const l = doc.reports.filter((r) => ahora - ms(r.date) <= REPORTES * HORA);
+  const l = doc.reports.filter((r) => (r.fact || 'reciente') === 'reciente' && ahora - ms(r.occurred || r.date) <= REPORTES * HORA);
+  const sinFecha = doc.reports.filter((r) => r.fact === 'sin-fecha').length, mas = sinFecha ? `. Hay ${sinFecha} sin fecha legible del hecho` : '';
   return {
-    id: 'emergencias', clase: 'riesgo', titulo: 'Emergencias reportadas en 72 horas', chip: estado(viejo(doc, ahora), 'Conteo'), hora: l[0]?.date || doc.generatedAt, origen: 'INDECI',
-    texto: l.length ? `${fmtNumber(l.length)} ${l.length === 1 ? 'reporte' : 'reportes'}. El último: ${l[0].title}` : 'Este sitio no leyó ningún reporte en ese plazo',
+    id: 'emergencias', clase: 'riesgo', titulo: 'Emergencias ocurridas en 72 horas', chip: estado(viejo(doc, ahora), 'Conteo'), hora: l[0]?.date || doc.generatedAt, origen: 'INDECI',
+    texto: l.length ? `${fmtNumber(l.length)} ${l.length === 1 ? 'reporte' : 'reportes'}. El último: ${l[0].title}${mas}` : `Este sitio no leyó ningún reporte con fecha de ese plazo${mas}`,
     ir: { href: '../#/boletin', texto: 'Boletín' },
-    cuerpo: () => html`<p>Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. No son todas las emergencias del país. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
-      ${tabla(['Cuándo', 'Qué', 'Dónde'], l.map((r) => html`<tr><td>${hora(r.date, ahora)}</td><th scope="row">${enlace(r.url, r.title)}</th><td>${r.deps.map((d) => DEP_NAMES[d]).join(', ')}</td></tr>`))}`,
+    cuerpo: () => html`<p>Son los reportes de lluvias, huaicos, inundaciones y oleaje que publicó el INDECI y leyó este sitio. Se cuentan por la fecha del hecho; los reportes de hechos anteriores, de peligro inminente o sin fecha legible están en el Boletín. No son todas las emergencias del país. Lectura: ${hora(doc.generatedAt, ahora)}.</p>
+      ${tabla(['Reportado', 'Qué', 'Dónde'], l.map((r) => html`<tr><td>${hora(r.date, ahora)}</td><th scope="row">${enlace(r.url, r.title)}</th><td>${r.deps.map((d) => DEP_NAMES[d]).join(', ')}</td></tr>`))}`,
   };
 }
 
@@ -59,7 +60,7 @@ function lecturaSitio(doc, ahora) {
 }
 
 export function delBoletin(doc, ahora) {
-  if (!doc) return [falta(doc, 'escenario', 'riesgo', 'Distritos en riesgo por lluvias'), falta(doc, 'emergencias', 'riesgo', 'Emergencias reportadas en 72 horas')];
+  if (!doc) return [falta(doc, 'escenario', 'riesgo', 'Distritos en riesgo por lluvias'), falta(doc, 'emergencias', 'riesgo', 'Emergencias ocurridas en 72 horas')];
   return [emergencias(doc, ahora), escenario(doc, ahora), lecturaSitio(doc, ahora)];
 }
 

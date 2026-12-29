@@ -61,7 +61,7 @@ con lo que se sabe, «lluvias intensas (los mapas no dicen dónde ni con qué ni
 **Un nivel que no se sabe.** 11. El asunto decía «sin avisos rojos ni naranjas» con un aviso cuyo nivel el observatorio no conoce. Fixed:
 «un aviso de nivel desconocido en Tumbes». El primer arreglo miraba tres etiquetas y dejaba fuera «Nivel pendiente», que dura hasta 48
 horas; dos revisores lo encontraron con el aviso rojo N° 462. Ahora cuentan todas las razones de `severity.STATUS`, menos las tres que
-descartan un nivel (`WITHOUT_LEVEL`, la misma lista que `SIN_NIVEL` de `zona.js`): `test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known`
+descartan un nivel (`WITHOUT_LEVEL`, la misma lista que `SIN_NIVEL` de `lib/aviso-lugar.js`): `test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known`
 y `test_the_site_and_the_bulletin_agree_on_what_has_no_level`. Va también al lado de «0 en rojo, 1 en naranja», que tampoco se sabe.
 
 **Lo que queda.** Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.

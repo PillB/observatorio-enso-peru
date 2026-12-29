@@ -317,7 +317,7 @@ STATUS = {
 }
 
 #: Las razones que descartan un nivel: la institución no lo asigna a ese aviso. Con cualquier otra puede ser rojo y no se sabe.
-#: ``zona.js`` (``SIN_NIVEL``) tiene la misma lista.
+#: ``lib/aviso-lugar.js`` (``SIN_NIVEL``) tiene la misma lista.
 WITHOUT_LEVEL = frozenset({"sin-escala", "no-aplica", "no-calculado"})
 
 _COEN_RULES = (  # (comienzo del titular en minúsculas, razón) para lo que el COEN difunde sin nivel

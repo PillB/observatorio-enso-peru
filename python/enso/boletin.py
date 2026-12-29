@@ -8,12 +8,12 @@ Arma ``data/boletin.json`` en cada publicación, con lo que el observatorio ya t
   ríos), del grupo «alertas» de ``feed.json``, con **el nivel que dio cada institución** (nunca uno propio). Un mismo
   aviso del SENAMHI que también difunde el INDECI cuenta una vez («Información duplicada»).
 - El escenario de riesgo por lluvias del CENEPRED (distritos en riesgo muy alto y alto, por departamento).
-- Los reportes de daños del INDECI de las últimas 72 horas.
+- Los reportes de daños del INDECI: se cuentan los de hechos ocurridos en las últimas 72 horas (``_report``).
 
 Los «segmentos» son los 25 departamentos. Su orden de criticidad no es un puntaje inventado: es un orden
 lexicográfico, explicado en el boletín y en docs/boletin.md: (1) el nivel más alto de un aviso oficial vigente o
 próximo, (2) si ese nivel rige ya o solo se espera, (3) cuántos avisos tienen ese nivel, (4) cuántos distritos el
-CENEPRED pone en riesgo muy alto, (5) cuántos reportes de daños hubo en 72 h.
+CENEPRED pone en riesgo muy alto, (5) cuántas emergencias ocurrieron en 72 h.
 
 Colores: rojo, naranja y amarillo son los niveles de las instituciones (SENAMHI nivel 4, 3 y 2, o su color); gris,
 avisos sin nivel en su fuente; verde, ninguna institución tiene un aviso vigente o próximo relacionado con El Niño
@@ -69,7 +69,7 @@ LEVELS = {3: ("rojo", "Rojo", "#c8261b"), 2: ("naranja", "Naranja", "#ef8a2b"), 
 TOP = 10
 ORDER = ["el nivel más alto de un aviso oficial vigente o próximo", "si ese nivel rige ya o solo se espera",
          "cuántos avisos tienen ese nivel", "cuántos avisos relacionados con El Niño tiene en total",
-         "cuántos reportes de daños del INDECI hubo en 72 horas",
+         "cuántas emergencias que reportó el INDECI ocurrieron en las 72 horas anteriores",
          "qué parte de sus distritos el CENEPRED pone en riesgo muy alto"]
 #: Las reglas de aviso, en el orden de la propuesta: qué situación, qué regla del código y qué se hace.
 RULES = [
@@ -801,8 +801,47 @@ def unread_text(failed: list[str]) -> list[str]:
     return [f"No hay una lectura completa y al día de {join_es(failed, 3)}: puede faltar algún aviso."] if failed else []
 
 
+def _happened(it: dict) -> Optional[datetime]:
+    """Cuándo ocurrió el hecho de un reporte, o nada si la fecha no puede ser: es posterior al reporte, o con un año más caería en el
+    mes anterior a él. En enero se escribe el año que pasó, y una emergencia de hoy saldría como de hace doce meses."""
+    at, published = _dt(it.get("occurred")), _dt(it.get("date"))
+    if not at or not published or at > published:
+        return None
+    return None if timedelta(days=365) <= published - at <= timedelta(days=396) else at
+
+
+def _fact(it: dict, now: datetime) -> str:
+    """De qué es un reporte: «reciente» (ocurrió en las últimas ``REPORT_HOURS`` horas), «anterior», «inminente» (todavía no ocurre) o
+    «sin-fecha» (no se leyó cuándo: puede ser de hoy, y no se dice que no)."""
+    if (it.get("title") or "").lower().startswith("peligro inminente"):
+        return "inminente"
+    at = _happened(it)
+    if not at:
+        return "sin-fecha"
+    return "reciente" if now - at <= timedelta(hours=REPORT_HOURS) else "anterior"
+
+
+def _report(it: dict, deps: list[str], now: datetime) -> dict:
+    """Un reporte del INDECI publicado en las últimas ``REPORT_HOURS`` horas. El COEN publica también reportes de hechos de semanas
+    atrás y de peligros que todavía no ocurren: el 28-12-2026, 17 de los 43 que el Boletín contaba como «emergencias en las últimas
+    72 horas»."""
+    at = _happened(it)
+    return {"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
+            "occurred": iso(at.isoformat()) if at else None, "fact": _fact(it, now),
+            "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))}
+
+
+def damage_count(seg: dict) -> str:
+    """La celda «Daños 72 h». Un reporte sin fecha legible puede ser de hoy: un 0 solo se leería como calma. Igual que ``damageCount``."""
+    return f"{seg['reports']}{f' + {n} sin fecha' if (n := seg['reportsUndated']) else ''}"
+
+
+def _recent(reports: list[dict]) -> list[dict]:
+    return [r for r in reports if r["fact"] == "reciente"]
+
+
 def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict], int]:
-    """(avisos activos relacionados con El Niño, reportes de daños de las últimas 72 h, otros avisos activos)."""
+    """(avisos activos relacionados con El Niño, reportes de daños publicados en las últimas 72 h, otros avisos activos)."""
     group = alerts_group(feed)
     merged: dict[str, dict] = {}
     owner: dict[str, int] = {}
@@ -813,8 +852,7 @@ def events(feed: Optional[dict], now: datetime) -> tuple[list[dict], list[dict],
         if it.get("kind") == "reporte":
             t = _dt(it.get("date"))
             if is_fen(it) and t and now - t <= timedelta(hours=REPORT_HOURS) and deps:
-                reports.append({"id": it.get("id"), "title": short(it.get("title") or "", 110), "date": iso(it.get("date")),
-                                "institution": it.get("institution"), "deps": deps, "url": safe_url(it.get("url"))})
+                reports.append(_report(it, deps, now))
             continue
         if ph not in (*ACTIVE, *CLOSED.values()):
             continue
@@ -959,12 +997,18 @@ def _rank_shown(ev: dict, code: str) -> int:
     return rank_now_in(ev, code) or rank_in(ev, code)
 
 
+def _damage_fields(rep: list[dict]) -> dict:
+    """Los reportes de un departamento: los de hechos de estas horas, los demás y, de esos, los que no tienen fecha legible."""
+    recent = _recent(rep)
+    return {"reports": len(recent), "reportsOther": len(rep) - len(recent), "reportsUndated": sum(r["fact"] == "sin-fecha" for r in rep),
+            "reportTitles": [r["title"] for r in recent[:3]]}
+
+
 def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: datetime) -> list[dict]:
     sc = scenario_by_dep(esc)
     rows = []
     for code, name in DEP_NAMES.items():
         mine = [e for e in evs if code in e["deps"] and e["phase"] in ACTIVE]
-        rep = [r for r in reports if code in r["deps"]]
         top, at_top, now_, later = _dep_level(mine, code)
         hz = []
         for e in mine:
@@ -991,7 +1035,7 @@ def segments(evs: list[dict], reports: list[dict], esc: Optional[dict], now: dat
             # Todas las instituciones con avisos aquí: la columna «Fuente» del sitio y del correo (antes el correo
             # mostraba solo las del nivel más alto y el sitio todas, y no coincidían).
             "institutionsAll": sorted({i for e in mine for i in [e["institution"], *e["alsoBy"]] if i}),
-            "scenario": sc[code], "reports": len(rep), "reportTitles": [r["title"] for r in rep[:3]],
+            "scenario": sc[code], **_damage_fields([r for r in reports if code in r["deps"]]),
         })
     return in_order(rows)
 
@@ -1088,6 +1132,33 @@ def _without_departments(lost: str) -> str:
                     "Eso no quiere decir que no haya peligro: siga al SENAMHI y al INDECI.")
 
 
+#: Los reportes que no son de una emergencia de estas horas: cómo se dicen uno y varios.
+OTHER_FACTS = {"anterior": ("1 reporte de un hecho anterior", "{} reportes de hechos anteriores"),
+               "inminente": ("1 de peligro inminente", "{} de peligro inminente"),
+               "sin-fecha": ("1 sin fecha legible del hecho", "{} sin fecha legible del hecho")}
+
+
+def _others_text(reports: list[dict]) -> str:
+    """«15 reportes de hechos anteriores y 2 de peligro inminente»; vacío si no hay ninguno."""
+    n = {k: sum(r["fact"] == k for r in reports) for k in OTHER_FACTS}
+    said = [one if n[k] == 1 else many.format(n[k]) for k, (one, many) in OTHER_FACTS.items() if n[k]]
+    if said and "reporte" not in said[0]:
+        said[0] = said[0].replace(" ", " reporte " if said[0].startswith("1 ") else " reportes ", 1)
+    return join_es(said)
+
+
+def _damage_text(reports: list[dict]) -> str:
+    """Cuántas emergencias ocurrieron en estas horas y, aparte, de qué son los demás reportes nuevos. Va en una sola oración: «El boletín
+    en 30 segundos» muestra solo la primera. Las horas son las de antes del corte: la edición puede leerse días después."""
+    recent, others = _recent(reports), _others_text(reports)
+    n, hours = len(recent), f"en las {REPORT_HOURS} horas anteriores al corte"
+    if not n:
+        return f"El INDECI publicó {others} {hours}."
+    deps = list(dict.fromkeys(DEP_NAMES[d] for r in recent for d in r["deps"]))
+    what = "1 emergencia por lluvias, huaicos u oleaje ocurrida" if n == 1 else f"{n} emergencias por lluvias, huaicos u oleaje ocurridas"
+    return f"El INDECI reportó {what} {hours} ({join_es(deps, 4)}){f'; también publicó {others}' if others else ''}."
+
+
 def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict], scen: Optional[dict],
              now: datetime, failed: list[str] = ()) -> list[dict]:
     lines = []
@@ -1140,15 +1211,7 @@ def headline(enso: dict, segs: list[dict], evs: list[dict], reports: list[dict],
                               f"{scen['muyAlto']} distritos en riesgo muy alto y {scen['alto']} en alto por lluvias"
                               f"{', sobre todo en ' + join_es([t['name'] for t in scen['top'][:3]]) if scen['top'] else ''}."})
     if reports:
-        deps = []
-        for r in reports:
-            for d in r["deps"]:
-                if DEP_NAMES[d] not in deps:
-                    deps.append(DEP_NAMES[d])
-        lines.append({"id": "danos", "title": "Daños recientes",
-                      "text": f"El INDECI reportó {len(reports)} {'emergencia' if len(reports) == 1 else 'emergencias'} "
-                              f"por lluvias, huaicos u oleaje en las últimas {REPORT_HOURS} horas "
-                              f"({join_es(deps, 4)})."})
+        lines.append({"id": "danos", "title": "Daños recientes", "text": _damage_text(reports)})
     return lines
 
 
@@ -1965,7 +2028,7 @@ def email_html(doc: dict, site: str) -> str:
                 f'{" · " + _e(join_es(s["places"], 4)) if s["places"] else ""}</div>'
                 f'<div class="tx" style="font:13px/1.45 {FONT};color:{MUTED}"><strong>Cuándo:</strong> {_e(_when_seg(s))} · '
                 f'<strong>Fuente:</strong> {src_html} ({len(evs)} {"aviso" if len(evs) == 1 else "avisos"})<br>'
-                f'<strong>Riesgo CENEPRED:</strong> {_e(risk)} · <strong>Daños 72 h:</strong> {s["reports"]}</div></td></tr>')
+                f'<strong>Riesgo CENEPRED:</strong> {_e(risk)} · <strong>Daños 72 h:</strong> {damage_count(s)}</div></td></tr>')
 
     cards = "".join(card(s) for s in top) or _no_cards(doc.get("unplaced"))
     more = len([s for s in segs if s["rank"] >= 0]) - len(top)
@@ -2367,7 +2430,7 @@ def build(feed: Optional[dict], official: Optional[dict], escenario: Optional[di
     enso = enso_block(official, freshness)
     scen = scenario_block(escenario, segs)
     daily, ended = forecasts(feed, now)
-    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(reports), "otrosAvisos": others,
+    counts = {**level_counts(segs), **event_counts(evs), "reportes72h": len(_recent(reports)), "reportesOtros": len(reports) - len(_recent(reports)), "otrosAvisos": others,
               "sinConfirmar": _unconfirmed_count(lost, segs), **_lapsed_counts(ended, segs)}
     doc: dict[str, Any] = {
         "schema": SCHEMA, "cutoff": now.isoformat(timespec="seconds"), "feedAt": (feed or {}).get("generatedAt"),
@@ -2426,12 +2489,12 @@ def csv_segments(doc: dict) -> str:
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["edicion", "corte", "posicion", "ubigeo", "departamento", "nivel", "rige_ahora", "desde", "hasta",
                 "peligros", "lugares", "instituciones", "avisos_en_ese_nivel", "distritos_riesgo_muy_alto",
-                "distritos_riesgo_alto", "reportes_danos_72h"])
+                "distritos_riesgo_alto", "reportes_danos_72h", "reportes_sin_fecha"])
     for s in doc["segments"]:
         w.writerow([doc["edition"], doc["cutoff"], s["position"], s["code"], s["name"], s["label"], int(s["now"]),
                     s.get("since") or "", s.get("until") or "", _cell("; ".join(s["hazards"])),
                     _cell("; ".join(s["places"])), _cell("; ".join(s["institutions"])), s["eventsAtTop"],
-                    s["scenario"]["muyAlto"], s["scenario"]["alto"], s["reports"]])
+                    s["scenario"]["muyAlto"], s["scenario"]["alto"], s["reports"], s["reportsUndated"]])
     return buf.getvalue()
 
 
