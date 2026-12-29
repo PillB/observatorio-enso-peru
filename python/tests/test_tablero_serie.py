@@ -93,10 +93,27 @@ def test_del_dia_vale_la_lectura_mas_cercana_al_mediodia_y_hoy_no_entra():
     fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
     ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
     serie = fila["serie"]
-    assert serie["desde"] == "2026-12-02" and len(serie["valores"]) == 28 == len(serie["haceUnAno"]) and serie["valores"][-1] == 30
+    assert serie["desde"] == "2026-11-01" and len(serie["valores"]) == 59 == len(serie["haceUnAno"]) and serie["valores"][-1] == 30
     ref = ext_serie.referencia()[id_]
-    assert serie["valores"][0] == ref["2026-12-02"] and serie["haceUnAno"][0] == ref["2025-12-03"]
+    assert serie["valores"][0] == ref["2026-11-01"] and serie["haceUnAno"][0] == ref["2025-11-02"]
     assert serie["valores"][-2] is None, "el 28 nadie lo leyó"
+
+
+@pytest.mark.parametrize("hoy, desde, dias", [(date(2026, 12, 1), "2026-10-06", 56), (date(2027, 3, 1), "2026-11-01", 120), (date(2028, 6, 1), "2027-06-03", 364)])
+def test_la_serie_diaria_va_desde_noviembre_y_nunca_trae_menos_de_dos_meses(hoy, desde, dias):
+    serie = ext_serie.diaria("agua-cortes:PE", {(hoy - timedelta(1)).isoformat(): [9, 0]}, hoy)
+    assert (serie["desde"], len(serie["valores"]), serie["valores"][-1]) == (desde, dias, 9)
+
+
+def test_las_camas_libres_llevan_cuantas_habia_cada_dia():
+    """Sin el total del mismo día, el promedio de la ocupación usaría las camas de hoy para todos los días."""
+    estado, id_ = {}, "camas-uviclin-libres:PE"
+    fila = {**_dia(id_, 5, "2026-12-29T17:00:00Z"), "denominador": 20}
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-29T17:00:00Z"))
+    fila = {**_dia(id_, 6, "2026-12-30T17:00:00Z"), "denominador": 21}
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T17:00:00Z"))
+    serie, ref = fila["serie"], ext_serie.referencia()["camas-uviclin-libres-total:PE"]
+    assert (serie["valores"][-1], serie["totales"][-1]) == (5, 20) and serie["totales"][0] == ref["2026-11-01"] and len(serie["totales"]) == len(serie["valores"])
 
 
 def test_un_valor_atrasado_no_se_anota_como_de_ese_dia():
@@ -128,7 +145,7 @@ def test_sin_un_grupo_de_edad_no_hay_serie_de_neumonia():
 
 def test_lo_leido_hace_un_anio_sigue_en_la_memoria_y_vale_mas_que_la_referencia():
     id_ = "agua-cortes:PE"
-    estado = {"series": {"semanas": {}, "dias": {id_: {"2025-12-03": [77, 0], "2024-12-01": [1, 0]}}}}
+    estado = {"series": {"semanas": {}, "dias": {id_: {"2025-11-02": [77, 0], "2024-12-01": [1, 0]}}}}
     fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
     ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
     assert fila["serie"]["haceUnAno"][0] == 77 and "2024-12-01" not in estado["series"]["dias"][id_]

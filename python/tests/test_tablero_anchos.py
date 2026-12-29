@@ -54,7 +54,7 @@ def test_arrastrar_el_borde_da_ancho_a_una_y_se_lo_quita_a_su_vecina_y_queda_al_
 
 @pytest.mark.browser
 def test_escape_deja_el_ancho_como_estaba_y_no_guarda(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real)
+    page, _ = abre(dia_real, periodo=None)
     antes = page.evaluate(ANCHOS)
     _arrastra(page, "afuera:mapa", 60, suelta=False)
     assert page.evaluate(ANCHOS)["afuera"] > antes["afuera"] + 30
@@ -193,7 +193,7 @@ def test_en_un_diseno_con_los_temas_arriba_el_ancho_se_reparte_solo_entre_las_de
 
 @pytest.mark.browser
 def test_la_primera_flecha_mueve_dos_y_volver_deja_la_vista_de_siempre(abre, dia_real):  # noqa: F811
-    page, _ = abre(dia_real)
+    page, _ = abre(dia_real, periodo=None)
     borde = page.locator("[data-borde='afuera:mapa']")
     borde.focus()
     page.keyboard.press("ArrowRight")

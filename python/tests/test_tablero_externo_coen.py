@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from enso.tablero import ext_coen, externo
+from enso.tablero import ext_coen, ext_corte, externo
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de
 from tests.test_tablero_externo import validar
 
@@ -107,6 +107,75 @@ def test_un_reporte_leido_no_se_vuelve_a_bajar_y_lo_que_falto_si():
     assert v["fallecidos-huaicos:PE"] == 65 and "1 reportes del COEN no llegaron" in lectura.avisos[0][1]
     v, _, pedidos = lee(estado=estado)
     assert v["fallecidos-huaicos:PE"] == 90 and pedidos == ["coen-indice", clave("17810")]
+
+
+#: Los cuatro que se perdían de los 71 del 24 al 28 de diciembre: el final de su dirección, su título tal como sale del PDF y el que se guarda.
+TITULOS = [
+    ("INUNDACION-POR-SATURACION-DEL-SUELO-EN-EL-DISTRITO-DE-VILLA-MARIA-DEL-TRIUNFO-LIMA-1", " INUNDACIÓN POR SATURACIÓN DEL\n SUELO PARA DRENAJE (PLUVIAL) EN EL\n"
+     " DISTRITO DE VILLA MARÍA DEL TRIUNFO\n   - LIMA", "inundacion por saturacion del suelo para drenaje (pluvial) en el distrito de villa maria del triunfo - lima"),
+    ("INUNDACION-POR-SATURACION-DE-SUELO-PARA-DRENAJE-EN-EL-DISTRITO-DE-PIURA-PIURA-18", "  INUNDACIÓN POR SATURACIÓN DE\n   SUELO PARA DRENAJE EN EL DISTRITO\n"
+     "     DE PIURA - PIURA", "inundacion por saturacion de suelo para drenaje en el distrito de piura - piura"),
+    ("LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-LURIGANCHO-CHOSICA-LIMA", "    LLUVAS INTENSAS EN EL DISTRITO DE\n       LURIGANCHO CHOSICA - LIMA",
+     "lluvas intensas en el distrito de lurigancho chosica - lima"),
+    ("LLUVIAS-INTENSAS-EN-EL-DISTRITO-DE-TAMBOGRANDE-PIURA-1", "     EROSIÓN EN EL DISTRITO DE\n       TAMBOGRANDE - PIURA", "erosion en el distrito de tambogrande - piura"),
+]
+
+
+@pytest.mark.parametrize("direccion, titulo, queda", TITULOS)
+@pytest.mark.parametrize("aire", ["\n\n", ""], ids=["con espacio", "pegado"])
+def test_un_titulo_partido_o_sin_el_peligro_no_pierde_el_reporte(direccion, titulo, queda, aire):
+    t = f"\n REPORTE COMPLEMENTARIO N.º 17892 - 27/12/2026 / COEN - INDECI / 13:15 HORAS\n    (Reporte N.º 18)\n{aire}{titulo}\n1. HECHOS:\n"
+    leido = ext_coen.lee_reporte(t, f"https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-{direccion}.pdf")
+    assert (leido["grupo"], leido["titulo"]) == ("lluvias", queda)
+
+
+def test_el_peligro_del_reporte_manda_sobre_el_de_su_direccion_y_sin_ninguno_se_avisa():
+    assert ext_coen.lee_reporte(crudo("17810"), "https://x/LLUVIAS-INTENSAS-EN-EL-DISTRITO.pdf")["grupo"] == "huaicos"
+    assert "en 2 reportes del COEN no se reconoció el peligro" in ext_coen._avisos([], {"a": {"grupo": None}, "b": {"grupo": None}, "c": r()})[0][1]
+
+
+OTRA = {"id": "otra:PE", "nombre": "Otra", "valor": 1, "datosHasta": "2026-12-29T12:00:00Z"}
+
+
+@pytest.fixture
+def sin_memoria(monkeypatch):
+    """La memoria se perdió el 29 por la mañana: {corte: con los 90 fallecidos del 28, estado: lo leído, parte: sus filas sin los últimos 3}."""
+    corte: dict = {}
+    assert ext_corte.congela(corte, lee()[1].indicadores, desde_iso("2026-12-28T12:30:00Z"))
+    estado: dict = {}
+    with monkeypatch.context() as m:
+        m.setattr(ext_coen, "POR_CORRIDA", 5)
+        parte = lee(ahora="2026-12-29T12:30:00Z", estado=estado)[1].indicadores
+    return {"corte": corte, "estado": estado, "parte": parte}
+
+
+def test_mientras_falten_reportes_cada_fila_lo_dice(sin_memoria):
+    assert sin_memoria["parte"] and all(i["nombre"].startswith("Al menos (faltan 3 reportes por leer): ") for i in sin_memoria["parte"])
+
+
+def test_una_cuenta_a_medias_no_se_compara_con_ayer_ni_sirve_para_comparar_manana(sin_memoria):
+    """Contra los 90 de ayer, sus fallecidos parecerían bajar, y al día siguiente, subir."""
+    corte, parte, hoy = sin_memoria["corte"], sin_memoria["parte"], desde_iso("2026-12-29T12:30:00Z")
+    ext_corte.compara(corte, parte, hoy)
+    assert {i["id"] for i in parte if i["anterior"]} == set()
+    assert ext_corte.congela(corte, [*parte, OTRA], hoy) and list(corte["cortes"]["2026-12-29"]) == ["otra:PE"]
+
+
+def test_leidos_todos_se_compara_otra_vez(sin_memoria):
+    todo = lee(ahora="2026-12-29T13:30:00Z", estado=sin_memoria["estado"])[1].indicadores
+    ext_corte.compara(sin_memoria["corte"], todo, desde_iso("2026-12-29T13:30:00Z"))
+    huaicos = next(i for i in todo if i["id"] == "fallecidos-huaicos:PE")
+    assert (huaicos["valor"], huaicos["anterior"]["valor"]) == (90, 90) and huaicos["nombre"].startswith("Al menos: ")
+
+
+def test_uno_que_no_llega_tambien_falta_y_uno_de_otro_lector_no(monkeypatch):
+    estado: dict = {}
+    _, lectura, _ = lee({clave("17810"): FuenteCaida("no respondió")}, estado=estado)
+    assert all(i["nombre"].startswith("Al menos (falta 1 reporte por leer): ") for i in lectura.indicadores)
+    lee(estado=estado)
+    monkeypatch.setattr(ext_coen, "lector", lambda: "otra")
+    monkeypatch.setattr(ext_coen, "POR_CORRIDA", 2)
+    assert all(i["nombre"].startswith("Al menos: ") for i in lee(estado=estado)[1].indicadores), "la lectura anterior sigue contando"
 
 
 def test_baja_por_partes_y_lo_dice(monkeypatch):

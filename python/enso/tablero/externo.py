@@ -24,9 +24,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+from . import (ext_acumulado, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
                ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_pechp, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
-from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -151,6 +151,15 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
     return []
 
 
+def _lee_acumulados(ctx: Contexto) -> list[dict]:
+    """Cuántos hechos distintos hubo cada día. También es un agregado: lo que falte no quita la cifra de hoy."""
+    try:
+        fallas = ext_acumulado.lee(ctx)
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("acumulado", "tablero-lector-roto", f"no se pudo sumar desde noviembre [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return [_evento("acumulado", "tablero-fuente-caida", f"no se actualizó lo sumado desde noviembre: {'; '.join(fallas)}")] if fallas else []
+
+
 def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
     """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
     hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
@@ -165,7 +174,7 @@ def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
 
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
-    fichas, filas, eventos = [], [], []
+    fichas, filas, eventos = [], [], [] if lectores else _lee_acumulados(ctx)  # con unos cuantos lectores, solo ellos piden
     for fuente, lector in lectores or LECTORES:
         reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
@@ -178,6 +187,7 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     eventos += _con_historia(ctx, filas)
+    ext_acumulado.agrega(ctx.estado, filas, ctx.ahora.astimezone(LIMA).date())
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

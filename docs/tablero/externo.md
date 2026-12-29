@@ -64,7 +64,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
 | `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
-| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
+| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó. Si falta leer alguno, cada fila dice cuántos y no se compara con ayer |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 Las fuentes de clase `manual` salen siempre en `sin_dato`, con su motivo y su enlace (`ext_manual.py`). Lo que se anota en la
@@ -241,8 +241,13 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 ## Combustible, medicinas y precios por ciudad
 
-**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus últimos 28 días, y los mismos de un año antes:
+**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+**Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
+uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
+camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
+Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 
 **Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
 lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte

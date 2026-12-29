@@ -9,6 +9,7 @@ información, y que cada persona elija los temas y el orden de las secciones.
 |---|---|---|
 | Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | «Cómo amaneció» | Cambiar el ancho de cada sección, o dar casi toda la pantalla a una o a dos ([ronda](../rondas/2026-12-29-ancho-de-las-secciones.md)) | Se arrastra el borde entre dos; o «Personalizar», «Ancho de las secciones» |
+| «Cómo amaneció», «Indicadores» y la sala | Mirar lo que suma desde el 1 de noviembre, el último mes, la última semana o solo hoy ([ronda](../rondas/2026-12-29-totales-por-periodo.md)) | Los botones de «Frente externo»; en la sala, el de abajo |
 | Las dos pantallas y la sala | Ver una marca de color junto a cada número; de siempre no se ven ([ronda](../rondas/2026-12-29-sin-marcas-de-color.md)) | «Personalizar», «Marcas de color» |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
 | «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
@@ -96,6 +97,18 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 - Si el país no está en rojo y hay departamentos que sí, el número lo dice: «En rojo: 8 dep.», también si el total del país no llegó. Si alguien quitó un número que está en rojo, se nombra debajo del tema.
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
+
+## El periodo que se mira
+
+El Tablero abre con lo que suma cada número desde el 1 de noviembre de 2026. Los botones pasan al último mes (cuatro semanas completas), a la última semana o a hoy, que es la
+vista de antes. Con el periodo cambian el número, su variación (cantidad y porcentaje), su color, el de su tema y los departamentos del mapa.
+
+- **Lo que se suma.** Casos y muertes por semana, y hechos que empezaron: cortes de agua, cortes de luz, tramos de vía que se cerraron o que dañó un huaico. Cada hecho cuenta una vez, el día en que empezó, aunque dure varios.
+- **Lo que se promedia.** Camas, precios y alimentos por día: sumar las camas de cada día contaría la misma cama muchas veces.
+- **Lo que queda como hoy.** Avisos oficiales, ríos, lluvia, lagunas, medicinas y lo del COEN: o no se suman, o su fuente no da la historia. Un aviso oficial nunca cambia de color.
+- **Contra qué se compara.** Desde noviembre, contra las mismas fechas del año pasado. El mes y la semana, contra el tramo anterior igual de largo. Las semanas que todavía pueden subir entran en el total y no en la variación ni en el color: por eso dice «al 12 dic».
+- **Si la historia empieza después**, dice desde cuándo: «desde 20 dic». Sin tramo para comparar no hay variación.
+- **El color** usa los cortes de `cortes-periodo.js`, que son una propuesta. Una medida sin corte para ese periodo conserva el color de hoy, y su explicación lo dice.
 
 ## El color de cada tema
 
