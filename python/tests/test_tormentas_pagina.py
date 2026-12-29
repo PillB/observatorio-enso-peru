@@ -176,11 +176,16 @@ def test_con_el_almacenamiento_prohibido_el_mapa_se_ve_igual(browser, sitio):  #
     assert fallas == []
 
 
+# El Tablero trae aparte el lector de avisos (traeLector en app.js), con una veintena de archivos del sitio, y en una máquina
+# ocupada los últimos llegan después de dibujar la página. Pedirlo otra vez no repite la bajada: espera a la que está en curso.
+ESPERA_AL_LECTOR = "() => import(new URL('../assets/js/tablero/avisos-oficiales.js', location.href)).then(() => null)"
+
+
 @pytest.mark.browser
 def test_los_lugares_no_salen_del_navegador(abre):
     """La lista es de quien la escribe: ningún pedido lleva el nombre, el punto ni lo que se buscó."""
     page, api = abre()
-    page.wait_for_load_state("networkidle")  # el lector de avisos y sus módulos llegan aparte, después del mapa: no son de la lista
+    page.evaluate(ESPERA_AL_LECTOR)
     antes = len(page.pedidos)
     nombre = agrega(page, "mercado")
     page.set_input_files("#to-csv", files=[{"name": "x.csv", "mimeType": "text/csv", "buffer": "nombre,latitud,longitud\nLocal inventado,-5.19,-80.63\n".encode()}])

@@ -243,3 +243,22 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.doesNotMatch(dice(3), /<h3>Además/);
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
 });
+
+test('en la sala, las horas de un corte no pasan por un estado oficial: Agua se cuenta con los otros temas', async () => {
+  const { paraSala } = await import('../../../public/assets/js/tablero/sala.js');
+  const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), rojos = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...f, id, titulo: id, chip: 'r3', lista: [] }));
+  assert.equal(paraSala({ filas: [f, ...rojos], contraste: {} }).otros, 'Otro tema: 1 en amarillo');
+});
+
+test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {
+  const { lista } = agua(...TODOS), dice = String(detalleDimension({ id: 'familia', titulo: 'x', lista: lista.filter((i) => i.familia === 'corte-imprevisto'), antiguos: [] }, AHORA));
+  assert.match(dice, /En rojo, todo corte de más de 8 horas/);
+});
+
+test('en el horario, «conexiones» acompaña solo a una cifra', () => {
+  const dice = String(detalleDimension(agua(...TODOS), AHORA, { pestana: 'mapa', geo: {} })), celdas = [...dice.matchAll(/<td class="([^"]*)"><b>([^<]*)<\/b><\/td>/g)].map(([, c, b]) => [c, b]);
+  assert.equal(celdas.length, 5);
+  for (const [clase, texto] of celdas) assert.equal(clase === 'tb-con', texto !== 'sin dato', texto);
+  assert.ok(celdas.some(([, b]) => b === 'sin dato'));
+});

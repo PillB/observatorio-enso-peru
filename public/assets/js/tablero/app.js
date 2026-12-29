@@ -11,6 +11,7 @@ import { contrastar } from './contraste.js';
 import { cortesDeAgua } from './cortes.js';
 import { geografia } from './cortes-geo.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
+import { encajador } from './encaja.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { reune } from './indicadores.js';
@@ -78,6 +79,8 @@ const pantallas = pintor($('#pantallas'));
 const apiladas = window.matchMedia('(max-width: 1099px), (max-height: 539px)');
 const bajas = window.matchMedia('(max-height: 680px)');
 const propia = personal({ dialogo: $('#personalizar'), redibuja: () => alDia(), pantalla: pantallaActual, apilada: () => apiladas.matches, baja: () => bajas.matches, ids: DIMENSIONES.map(([id]) => id) });
+/** Cuánto se pasa de alto la primera pantalla. En papel, apilada o en otra pantalla no se acomoda nada. */
+const encaja = encajador(() => (enPapel || apiladas.matches || pantallaActual() !== 1 ? 0 : document.documentElement.scrollHeight - window.innerHeight));
 const ahora = () => Date.now() + c.estado().desfase;
 
 // --- Armar y dibujar ----------------------------------------------------------------------------------------------
@@ -175,9 +178,9 @@ function reparte(nadie) {
 }
 
 /** En papel va todo, en su orden de siempre; en la sala, lo que decide sala.js; y si no, la vista de cada persona. */
-function paraDibujar() {
+function paraDibujar(menos) {
   if (enPapel) return vista;
-  return modo.activo() ? paraSala(vista) : propia.vista(vista);
+  return modo.activo() ? paraSala(vista, menos) : propia.vista(vista, menos);
 }
 
 function dibuja(e) {
@@ -191,7 +194,11 @@ function dibuja(e) {
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
-  const v = paraDibujar(); // el detalle siempre sale de la vista entera
+  encaja([window.innerWidth, window.innerHeight, e.ultima, modo.activo(), propia.clave()].join(), (menos) => dibujaPantallas(e, menos));
+}
+
+function dibujaPantallas(e, menos) {
+  const v = paraDibujar(menos); // el detalle siempre sale de la vista entera
   pantallas.pinta(html`${cabecera(vista, e)}
     ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
@@ -423,6 +430,9 @@ function escucha() {
   document.addEventListener('visibilitychange', () => c.vuelve());
   window.addEventListener('hashchange', alNavegar);
   for (const m of [apiladas, bajas]) m.addEventListener('change', alDia);
+  let espera = null;
+  window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(alDia, 150); });
+  document.fonts?.ready.then(alDia); // con su letra, el texto mide otra cosa
 }
 
 const pideCuenta = () => conPlazo(async (signal) => {

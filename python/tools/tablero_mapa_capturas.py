@@ -44,7 +44,7 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    publicos = {"tormentas": datos["tormentas"]}
+    publicos = {"tormentas": datos["tormentas"], "publico": datos["estado"]["externo"]}
     respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
