@@ -29,7 +29,7 @@ Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n
 
 ## Puesta al día en una sola sesión
 
-Lo hace el colega que administra el n8n, de arriba abajo. Los pasos 1 a 7 y el 9 son necesarios; los demás dicen si son opcionales.
+Lo hace el colega que administra el n8n, de arriba abajo. Los pasos 1 a 7, el 9 y el 12 son necesarios; los demás dicen si son opcionales.
 El recolector ya corre todas las noches, pero con una versión anterior: se actualiza en el paso 9, junto con el boletín.
 Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
@@ -107,6 +107,30 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
     nada. **No activarlo**; después se puede borrar. Un bloqueo no se evade: ese flujo correría en el equipo del Perú.
 11. **Extractor con OpenAI (opcional).** Tiene costo y necesita dos secretos que pone Pablo en GitHub. Solo si él lo pide:
     [Extractor de informes](#extractor-de-informes-con-openai-opcional).
+12. **Respaldo del pronóstico de tormentas (necesario; puede ir otro día).** El pronóstico corre en Google Cloud cada 15 minutos y una computadora nuestra lo
+    cubre si está despierta. Falta quien lo cubra cuando las dos fallan: un contenedor con el mismo programa, en el servidor de este n8n, y un flujo que
+    le pide una vuelta cada 15 minutos. Envía solo si lo publicado se atrasa media hora, y una vez por semana para probar que puede.
+    - **Antes de empezar** hace falta una clave propia, que Pablo entrega por un medio privado. Sin ella, seguir con lo demás y dejar este paso para después.
+    - **Si n8n corre en Docker:** instalar el contenedor con los comandos de
+      [El respaldo al lado de n8n](tormentas.md#el-respaldo-al-lado-de-n8n), que también dice cuánta memoria y disco usa, cómo se actualiza y cómo se quita.
+      No abre ningún puerto del servidor.
+    - **La clave no se pega en n8n.** La pide el comando de instalación con `Clave:`, y no se ve nada mientras se pega. Queda en el archivo `.env` de ese servidor
+      con el nombre `TABLERO_TORMENTAS_TOKEN`, que el comando escribe solo. En Cloudflare se llama `TABLERO_TORMENTAS_RESPALDO_TOKEN`: si se escribe `.env` a mano con ese
+      nombre, Docker contesta «falta en .env la clave del tablero».
+    - **Si `fallas` dice `HTTP 401`,** la clave se copió mal: corregir `.env` y repetir `docker compose up --detach`. Si sigue igual, pedirle otra a Pablo, también en privado.
+    - Importar, en un flujo nuevo, [`enso-n8n-tormentas-respaldo.json`](../n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json) y elegir `Avisar fallas` en **Settings → Error
+      workflow**. No lleva credenciales.
+    - **Probarlo:** pulsar **Execute workflow** dos veces, una después de que termine la otra. En la salida de «Revisar», `respaldo` debe decir `ensayo` la
+      primera vez (envió un pronóstico de verdad y el sitio lo aceptó) y `callo` la segunda. Si en la segunda dice `nada nuevo`, repetir a los 15 minutos. Después, activarlo.
+    - **Si no hay Docker, o la red de n8n es `host`:** importar el mismo flujo, dejar vacío `calcula` en **Configuración**, probarlo y activarlo. Así solo mira el sitio y
+      avisa si el pronóstico se atrasa: **no lo calcula**, y no cubre una caída.
+    - **Avisarnos** en el PR 234, sin claves, direcciones ni nombres del servidor:
+
+      > Respaldo de tormentas: (con contenedor, o solo vigila). n8n (versión), en Docker: (sí o no), red `bridge`: (sí o no).
+      >
+      > Primera vuelta: (lo que dice `respaldo`). Segunda: (lo que dice `respaldo`). Fallas: (el texto de `fallas`, o ninguna)
+
+    Avisa a la segunda y tercera vuelta con el mismo problema, y después cada 6 horas. No cubre una caída del sitio ni de la NOAA, ni la de este mismo servidor.
 
 Los flujos de cortes de agua (PR 314), de vías (PR 315) y de cortes de luz siguen en revisión: no se instalan en esta sesión.
 
