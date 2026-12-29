@@ -16,7 +16,7 @@ pytest.importorskip("cv2")
 pytest.importorskip("sklearn")
 pytest.importorskip("h5py")
 
-from enso.tormentas import malla, rasgos  # noqa: E402
+from enso.tormentas import malla, rasgos, red  # noqa: E402
 from tools import tormentas_ajuste as ajuste  # noqa: E402
 from tools import tormentas_rivales as rivales  # noqa: E402
 
@@ -222,10 +222,10 @@ def test_lo_de_cada_rival_cae_en_su_celda_su_hora_y_su_ventana():
 # --- La red ---------------------------------------------------------------------------------------------------------
 
 def test_los_canales_quedan_en_una_escala_parecida_y_con_su_sentido():
-    lejos = rivales.comprime("aqui_a_fuerte", np.array([0, rasgos.LEJOS]))
+    lejos = red.comprime("aqui_a_fuerte", np.array([0, rasgos.LEJOS]))
     assert lejos.tolist() == [0, 1]
     for nombre, maximo in (("fuerte_10", 1), ("maximo", 60), ("gfs_cape", 5000), ("cambio", -30)):
-        x = rivales.comprime(nombre, np.array([0.0, maximo / 2, maximo]))
+        x = red.comprime(nombre, np.array([0.0, maximo / 2, maximo]))
         assert x[0] == 0 and 0.4 < abs(x[2]) < 2 and abs(x[1]) < abs(x[2]) and np.sign(x[2]) == np.sign(maximo), nombre
 
 
@@ -234,8 +234,8 @@ def test_la_red_no_aprende_de_lo_que_no_se_sabe():
     y = torch.tensor([[1, -1, 0]])
     a, b = (rivales._perdida(torch.tensor([[2.0, x, -1.0]]), y) for x in (-50.0, 50.0))
     assert a == b and a > 0
-    red = rivales.u_net(rivales.CANALES + rivales.FIJOS, base=8)
-    assert red(torch.zeros(1, rivales.CANALES + rivales.FIJOS, 32, 48)).shape == (1, 4, 32, 48)
+    chica = rivales.u_net(red.CANALES + red.FIJOS, base=8)
+    assert chica(torch.zeros(1, red.CANALES + red.FIJOS, 32, 48)).shape == (1, 4, 32, 48)
 
 
 def test_con_pluviometros_se_califica_solo_lejos_de_lo_que_vio_el_modelo_publicado():

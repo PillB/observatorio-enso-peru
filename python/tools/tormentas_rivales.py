@@ -34,6 +34,7 @@ import numpy as np
 
 from enso.tablero.pro_red import pide
 from enso.tormentas import malla, modelo, movimiento, rasgos, recalibra
+from enso.tormentas.red import ALTO, ANCHO, CANALES, FIJOS, canales, fijos
 from enso.tormentas.rasgos import CON_TIEMPO, FUERTE, VENTANAS
 from tools import tormentas_ajuste as ajuste
 
@@ -114,20 +115,6 @@ def _guarda(destino: Path, a: np.ndarray) -> None:
 
 # --- Lo que ve la red, y los rasgos en cada pluviómetro -------------------------------------------------------------
 
-#: Los rasgos que cambian con la ventana y los que no. La región y la hora van aparte, como máscaras y ondas.
-CAMBIAN = [*modelo.LLUVIA, *modelo.AMBIENTE["gfs"], *modelo.AMBIENTE["ec"]]
-QUIETOS = [f"aqui_{k}" for k in modelo.LLUVIA]
-CANALES = len(CAMBIAN) * len(VENTANAS) + len(QUIETOS)
-
-
-def comprime(nombre: str, x: np.ndarray) -> np.ndarray:
-    """Cada campo a una escala parecida, sin mirar ningún dato: logaritmo con signo, y las distancias entre 0 y 1."""
-    if nombre.removeprefix("aqui_").startswith("a_"):
-        return x / rasgos.LEJOS
-    escala = 0.01 if "fuerte_" in nombre or "lluvia_50" in nombre or "lluvia_100" in nombre else 1.0
-    return np.sign(x) * np.log1p(np.abs(x) / escala) / 5
-
-
 def _campos_del_dia(orden: tuple[Path, list[tuple[int, int]]]) -> str:
     ruta, sitios = orden
     destino = ruta.parent / "campos" / f"{ruta.stem}.npy"
@@ -154,24 +141,14 @@ def _campos_del_dia(orden: tuple[Path, list[tuple[int, int]]]) -> str:
 
 def _para_la_red(ws: list) -> tuple[np.ndarray, np.ndarray]:
     """Los canales de una emisión y lo que ocurrió; -1 fuera del Perú o donde no se sabe. Una celda de cada dos, las de ``ajuste.tabla``."""
-    canales = [comprime(n, w.campos[n]) for w, _, _ in ws for n in CAMBIAN] + [comprime(n, ws[0][0].campos[n]) for n in QUIETOS]
     y = [np.where(malla.peru() & sabe, rasgos.maximo_cerca(maxima >= FUERTE), -1) for _, maxima, sabe in ws]
-    return np.stack(canales)[:, ::2, ::2].astype(np.float16), np.stack(y)[:, ::2, ::2].astype(np.int8)
+    return canales([w.campos for w, _, _ in ws]), np.stack(y)[:, ::2, ::2].astype(np.int8)
 
 
 # --- La red ---------------------------------------------------------------------------------------------------------
 
-def fijos(emision: int, dia: date) -> np.ndarray:
-    """Los canales que no dependen del tiempo que hace: región, altura, latitud, hora y época del año."""
-    forma = (malla.FILAS // 2, malla.COLUMNAS // 2)
-    r, alto = rasgos.region()[::2, ::2], rasgos.altura()[::2, ::2] / 4000
-    lat = np.repeat(malla.latitudes()[::2, None] / 18, forma[1], 1)
-    hora, epoca = 2 * np.pi * emision / 24, 2 * np.pi * dia.timetuple().tm_yday / 365
-    return np.stack([r == 0, r == 1, r == 2, r == 3, alto, lat,
-                     *(np.full(forma, g(v)) for v in (hora, epoca) for g in (np.sin, np.cos))]).astype(np.float32)
-
-
-FIJOS = 10
+def _hora(dia: date, emision: int) -> datetime:
+    return datetime(dia.year, dia.month, dia.day) + timedelta(hours=emision)
 
 
 def u_net(entran: int, base: int = 32):
@@ -202,8 +179,7 @@ def u_net(entran: int, base: int = 32):
     return Red()
 
 
-#: Filas y columnas que ve la red: lo de la malla que se divide por cuatro. Lo que sobra al borde queda fuera del Perú.
-ALTO, ANCHO, CORTE_RED = 272, 224, 128
+CORTE_RED = 128  # el lado de cada recorte con que se ajusta
 
 
 def _lotes(dias: list[Path], azar: np.random.Generator, pasos: int, lote: int) -> Iterator[tuple[np.ndarray, np.ndarray]]:
@@ -215,7 +191,7 @@ def _lotes(dias: list[Path], azar: np.random.Generator, pasos: int, lote: int) -
         for i, e in (hay[j] for j in azar.integers(len(hay), size=lote)):
             f, c = azar.integers(ALTO - CORTE_RED + 1), azar.integers(ANCHO - CORTE_RED + 1)
             corte = np.s_[:, f:f + CORTE_RED, c:c + CORTE_RED]
-            x.append(np.concatenate([xs[i][e][corte].astype(np.float32), fijos(e * CADA_RED, date.fromisoformat(dias[i].stem))[corte]]))
+            x.append(np.concatenate([xs[i][e][corte].astype(np.float32), fijos(_hora(date.fromisoformat(dias[i].stem), e * CADA_RED))[corte]]))
             y.append(ys[i][e][corte])
         yield np.stack(x), np.stack(y)
 
@@ -236,7 +212,7 @@ def _predice_red(red, ruta: Path) -> np.ndarray:
     with torch.no_grad():
         for e in range(len(x)):
             if np.isfinite(x[e, 0, 0, 0]):
-                entra = np.concatenate([x[e].astype(np.float32), fijos(e * CADA_RED, date.fromisoformat(ruta.stem))])[None, :, :ALTO, :ANCHO]
+                entra = np.concatenate([x[e].astype(np.float32), fijos(_hora(date.fromisoformat(ruta.stem), e * CADA_RED))])[None, :, :ALTO, :ANCHO]
                 p[e * CADA_RED, :, :ALTO, :ANCHO] = torch.sigmoid(red(torch.from_numpy(entra)))[0].numpy()
     return p
 
@@ -252,7 +228,7 @@ def _brier_red(red, dias: list[Path]) -> float:
 
 
 def entrena(dias: list[Path], vigila: list[Path], pasos: int, semilla: int, cada: int = 250):
-    """La red que mejor puntaje dio en ``vigila``, que son días de antes del corte apartados del ajuste."""
+    """La red que mejor puntaje dio en ``vigila``, que son días de antes del corte apartados del ajuste; sin ninguno, la del último paso."""
     import copy
 
     import torch
@@ -269,12 +245,13 @@ def entrena(dias: list[Path], vigila: list[Path], pasos: int, semilla: int, cada
         torch.nn.utils.clip_grad_norm_(red.parameters(), 1.0)
         paso.step()
         ritmo.step()
-        if i % cada == 0:
+        if vigila and i % cada == 0:
             nota = _brier_red(red, vigila)
             print(f"  semilla {semilla}, paso {i}: Brier {nota:.5f} en los días apartados", flush=True)
             if nota < mejor:
                 mejor, guardada = nota, copy.deepcopy(red.state_dict())
-    red.load_state_dict(guardada)
+    if guardada:
+        red.load_state_dict(guardada)
     return red
 
 
@@ -597,14 +574,19 @@ def mayor_del_dia(hoy: np.ndarray, manana: np.ndarray) -> np.ndarray:
     return np.nanmax(np.concatenate([hoy[HOY], manana[MANANA]]), 0)
 
 
-def marcas_en_senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
-    """Lo más alto que dijo el modelo cada día en cada pluviómetro; NaN el día que falta."""
+def _tal_cual(p: np.ndarray, _dia: date) -> np.ndarray:
+    return p
+
+
+def marcas_en_senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], np.ndarray], despues: Callable[[np.ndarray, date], np.ndarray] = _tal_cual) -> np.ndarray:
+    """Lo más alto que dijo el modelo cada día en cada pluviómetro; NaN el día que falta. ``despues`` cambia la probabilidad ``[emisión,
+    pluviómetro]`` de un día: es donde entra la red."""
     def dice(dia: date) -> Optional[np.ndarray]:
         ruta = next((r for x in CARPETAS if (r := cache / x / "senamhi" / f"{dia}.npy").exists()), None)
         if ruta is None:
             return None
         x = np.load(ruta)
-        p = predice(x.reshape(-1, x.shape[-1])).reshape(x.shape[:2])
+        p = despues(predice(x.reshape(-1, x.shape[-1])).reshape(x.shape[:2]), dia)
         return np.where(np.isfinite(x[..., 0]), p, np.nan)
     salen = np.full(s.mm.shape, np.nan)
     for k, d in enumerate(s.dias):
@@ -614,10 +596,10 @@ def marcas_en_senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], n
     return salen
 
 
-def senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], np.ndarray]) -> dict:
+def senamhi(cache: Path, s: Senamhi, predice: Callable[[np.ndarray], np.ndarray], despues: Callable[[np.ndarray, date], np.ndarray] = _tal_cual) -> dict:
     """Con los pluviómetros del Perú: qué vio el satélite y qué anunciaron con 3 horas los árboles que no conocían esos días."""
     maximas = [maxima_del_dia(cache, d) for d in s.dias]
-    p = marcas_en_senamhi(cache, s, predice)
+    p = marcas_en_senamhi(cache, s, predice, despues)
     ks = [k for k, m in enumerate(maximas) if m is not None and np.isfinite(p[:, k]).any()]
     dias, mm, p, vio = [s.dias[k] for k in ks], s.mm[:, ks], p[:, ks], np.stack([maximas[k][s.fila, s.columna] for k in ks], 1)
     return {"estaciones": len(mm), "desde": str(dias[0]), "hasta": str(dias[-1]), "dias": len(dias), "vioElSatelite": contra_senamhi(mm, vio, s.region, dias),

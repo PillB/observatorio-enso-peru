@@ -499,8 +499,9 @@ def predice_modelo(c: Casos, m: modelo.Modelo, donde: np.ndarray) -> np.ndarray:
     return p
 
 
-def examen(c: Casos, m: modelo.Modelo, nuevos: list[date]) -> dict:
-    """El modelo terminado, en días que no sirvieron ni para ajustarlo ni para elegirlo. Se corre una sola vez por versión."""
+def examen(c: Casos, m: modelo.Modelo, nuevos: list[date], despues: Callable[[np.ndarray], np.ndarray] = lambda p: p) -> dict:
+    """El modelo terminado, en días que no sirvieron ni para ajustarlo ni para elegirlo. Se corre una sola vez por versión.
+    ``despues``: lo que se le hace a la probabilidad de los árboles antes de publicarla."""
     del_ajuste = [date.fromisoformat(x) for x in m.ficha["diasDeAjuste"]]  # lo que dice el modelo, no lo que hay en la carpeta
     cerca = [str(d) for d in nuevos if any(abs((d - x).days) < 3 for x in del_ajuste)]
     if cerca:
@@ -511,7 +512,7 @@ def examen(c: Casos, m: modelo.Modelo, nuevos: list[date]) -> dict:
         prueba = np.flatnonzero(es & (c.ventana == numero))
         vara[prueba] = habitual(np.flatnonzero(~es & c.cuenta & (c.ventana == numero)), prueba)
     usados = sorted({c.dias[i] for i in np.unique(c.dia[es])})
-    return {"dias": len(usados), "desde": str(usados[0]), "hasta": str(usados[-1]), **aciertos(c, predice_modelo(c, m, es), vara)}
+    return {"dias": len(usados), "desde": str(usados[0]), "hasta": str(usados[-1]), **aciertos(c, despues(predice_modelo(c, m, es)), vara)}
 
 
 DIAS = Path(__file__).with_name("tormentas_dias.json")
@@ -618,9 +619,13 @@ def _tabla_habilidad(x: dict) -> list[str]:
                   ([nombre, *(_con_rango(v["mejoraPct"], v["rango"]) for v in x[grupo])] for grupo, nombre in GRUPOS_EN_PALABRAS.items()))
 
 
+#: La ruta que se publica, entre las de «Hacia adelante».
+ELEGIDA = "árboles y red"
+
+
 def _tabla_rutas(x: dict) -> list[str]:
     def fila(nombre: str, r: dict) -> list[str]:
-        return [f"**{nombre} (la elegida)**" if nombre == "árboles" else nombre[0].upper() + nombre[1:],
+        return [f"**{nombre} (la elegida)**" if nombre == ELEGIDA else nombre[0].upper() + nombre[1:],
                 *(t for g in ("peru", "costa") for t in (_con_rango(r[g]["vistasPct"], r[g]["vistasRango"]), _pct(r[g]["falsasPct"]),
                                                           _con_rango(r[g]["mejoraPct"], r[g]["rango"])))]
     cabeza = ["Ruta", *(f"{que}, {donde}" for donde in ("todo el Perú", "costa") for que in ("Anunciadas", "Marcas sin lluvia ahí", "Mejora"))]
@@ -639,7 +644,7 @@ def _lectura(ficha: dict) -> list[str]:
     def las_tres(zona: str) -> str:
         return (f"{_pct(en(ficha, zona, 20)['vistasPct'])} por bloques, {_pct(todo[zona]['vistasPct'])} hacia adelante y "
                 f"{_pct(en(ficha['examen'], zona, 20)['vistasPct'])} en el examen")
-    todo, solo_modelos = (ficha["adelante"]["rutas"][n] for n in ("árboles", "solo modelos del tiempo"))
+    todo, solo_modelos = (ficha["adelante"]["rutas"][n] for n in (ELEGIDA, "solo modelos del tiempo"))
     peor, diez, costa = en(ficha["examen"], "peru", 20), en(ficha["examen"], "peru", 10), en(ficha["examen"], "costa", 20)
     return [
         "### Cómo leerlo", "",

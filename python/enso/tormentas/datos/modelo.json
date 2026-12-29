@@ -36,7 +36,7 @@
   "ec_cape": 1,
   "ec_agua": 1
  },
- "version": "2026-12-25",
+ "version": "2026-12-29",
  "dias": 108,
  "desde": "2025-06-17",
  "hasta": "2026-12-23",
@@ -262,204 +262,204 @@
   "peru": [
    {
     "ventana": 1,
-    "mejoraPct": 50.3,
+    "mejoraPct": 51.0,
     "rango": [
-     47.4,
-     52.8
+     48.1,
+     53.4
     ]
    },
    {
     "ventana": 2,
-    "mejoraPct": 30.7,
+    "mejoraPct": 32.2,
     "rango": [
-     27.3,
-     33.9
+     28.8,
+     35.2
     ]
    },
    {
     "ventana": 3,
-    "mejoraPct": 20.0,
+    "mejoraPct": 22.0,
     "rango": [
-     16.8,
-     23.0
+     18.8,
+     25.0
     ]
    },
    {
     "ventana": 4,
-    "mejoraPct": 15.6,
+    "mejoraPct": 18.2,
     "rango": [
-     12.8,
-     18.4
+     15.4,
+     20.9
     ]
    }
   ],
   "costa": [
    {
     "ventana": 1,
-    "mejoraPct": 63.3,
+    "mejoraPct": 63.9,
     "rango": [
-     55.6,
-     67.3
+     56.3,
+     68.0
     ]
    },
    {
     "ventana": 2,
-    "mejoraPct": 46.3,
+    "mejoraPct": 47.8,
     "rango": [
-     36.3,
-     51.8
+     38.0,
+     53.3
     ]
    },
    {
     "ventana": 3,
-    "mejoraPct": 36.3,
+    "mejoraPct": 38.2,
     "rango": [
-     27.0,
-     41.7
+     28.5,
+     44.0
     ]
    },
    {
     "ventana": 4,
-    "mejoraPct": 33.7,
+    "mejoraPct": 35.4,
     "rango": [
-     23.8,
-     40.0
+     25.5,
+     41.8
     ]
    }
   ],
   "sierra": [
    {
     "ventana": 1,
-    "mejoraPct": 45.7,
+    "mejoraPct": 46.5,
     "rango": [
-     42.4,
-     48.6
-    ]
-   },
-   {
-    "ventana": 2,
-    "mejoraPct": 26.8,
-    "rango": [
-     23.6,
-     29.6
-    ]
-   },
-   {
-    "ventana": 3,
-    "mejoraPct": 17.5,
-    "rango": [
-     15.1,
-     19.6
-    ]
-   },
-   {
-    "ventana": 4,
-    "mejoraPct": 15.6,
-    "rango": [
-     13.6,
-     17.3
-    ]
-   }
-  ],
-  "selva": [
-   {
-    "ventana": 1,
-    "mejoraPct": 52.1,
-    "rango": [
-     49.0,
-     54.8
-    ]
-   },
-   {
-    "ventana": 2,
-    "mejoraPct": 32.1,
-    "rango": [
-     28.2,
-     35.8
-    ]
-   },
-   {
-    "ventana": 3,
-    "mejoraPct": 20.5,
-    "rango": [
-     16.7,
-     24.3
-    ]
-   },
-   {
-    "ventana": 4,
-    "mejoraPct": 14.9,
-    "rango": [
-     11.4,
-     18.7
-    ]
-   }
-  ],
-  "peruEmpieza": [
-   {
-    "ventana": 1,
-    "mejoraPct": 33.4,
-    "rango": [
-     31.8,
-     34.9
-    ]
-   },
-   {
-    "ventana": 2,
-    "mejoraPct": 22.8,
-    "rango": [
-     20.9,
-     24.7
-    ]
-   },
-   {
-    "ventana": 3,
-    "mejoraPct": 16.2,
-    "rango": [
-     14.3,
-     18.0
-    ]
-   },
-   {
-    "ventana": 4,
-    "mejoraPct": 14.3,
-    "rango": [
-     12.1,
-     16.4
-    ]
-   }
-  ],
-  "costaEmpieza": [
-   {
-    "ventana": 1,
-    "mejoraPct": 36.0,
-    "rango": [
-     31.6,
-     39.7
+     43.2,
+     49.4
     ]
    },
    {
     "ventana": 2,
     "mejoraPct": 28.6,
     "rango": [
-     24.1,
-     32.5
+     25.5,
+     31.3
     ]
    },
    {
     "ventana": 3,
-    "mejoraPct": 24.7,
+    "mejoraPct": 19.8,
     "rango": [
-     19.3,
-     29.2
+     17.4,
+     21.9
     ]
    },
    {
     "ventana": 4,
-    "mejoraPct": 28.2,
+    "mejoraPct": 17.8,
     "rango": [
-     20.6,
-     33.8
+     15.9,
+     19.4
+    ]
+   }
+  ],
+  "selva": [
+   {
+    "ventana": 1,
+    "mejoraPct": 52.7,
+    "rango": [
+     49.6,
+     55.4
+    ]
+   },
+   {
+    "ventana": 2,
+    "mejoraPct": 33.4,
+    "rango": [
+     29.5,
+     37.0
+    ]
+   },
+   {
+    "ventana": 3,
+    "mejoraPct": 22.5,
+    "rango": [
+     18.6,
+     26.2
+    ]
+   },
+   {
+    "ventana": 4,
+    "mejoraPct": 17.7,
+    "rango": [
+     14.4,
+     21.2
+    ]
+   }
+  ],
+  "peruEmpieza": [
+   {
+    "ventana": 1,
+    "mejoraPct": 34.5,
+    "rango": [
+     32.9,
+     36.0
+    ]
+   },
+   {
+    "ventana": 2,
+    "mejoraPct": 24.4,
+    "rango": [
+     22.6,
+     26.1
+    ]
+   },
+   {
+    "ventana": 3,
+    "mejoraPct": 18.1,
+    "rango": [
+     16.2,
+     19.9
+    ]
+   },
+   {
+    "ventana": 4,
+    "mejoraPct": 16.8,
+    "rango": [
+     14.7,
+     18.7
+    ]
+   }
+  ],
+  "costaEmpieza": [
+   {
+    "ventana": 1,
+    "mejoraPct": 37.7,
+    "rango": [
+     32.5,
+     41.8
+    ]
+   },
+   {
+    "ventana": 2,
+    "mejoraPct": 30.8,
+    "rango": [
+     26.1,
+     34.7
+    ]
+   },
+   {
+    "ventana": 3,
+    "mejoraPct": 27.1,
+    "rango": [
+     21.1,
+     31.9
+    ]
+   },
+   {
+    "ventana": 4,
+    "mejoraPct": 30.3,
+    "rango": [
+     22.8,
+     36.0
     ]
    }
   ]
@@ -468,160 +468,160 @@
   "peru": [
    {
     "desdePct": 10,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 85.4,
+    "vistasPct": 83.3,
     "vistasRango": [
-     83,
-     88
+     80,
+     86
     ],
-    "falsasPct": 72.7,
-    "falsasSueltasPct": 76.6,
-    "tiempoAvisadoPct": 24.9
+    "falsasPct": 70.0,
+    "falsasSueltasPct": 74.1,
+    "tiempoAvisadoPct": 22.2
    },
    {
     "desdePct": 15,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 72.9,
+    "vistasPct": 70.1,
     "vistasRango": [
-     69,
-     76
+     66,
+     73
     ],
-    "falsasPct": 69.3,
-    "falsasSueltasPct": 71.5,
-    "tiempoAvisadoPct": 16.8
+    "falsasPct": 65.7,
+    "falsasSueltasPct": 68.4,
+    "tiempoAvisadoPct": 15.1
    },
    {
     "desdePct": 20,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 59.3,
+    "vistasPct": 57.5,
     "vistasRango": [
-     55,
-     64
+     53,
+     61
     ],
-    "falsasPct": 65.9,
-    "falsasSueltasPct": 66.9,
-    "tiempoAvisadoPct": 11.6
+    "falsasPct": 61.4,
+    "falsasSueltasPct": 63.0,
+    "tiempoAvisadoPct": 10.5
    },
    {
     "desdePct": 30,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 36.1,
+    "vistasPct": 33.3,
     "vistasRango": [
-     31,
-     41
+     29,
+     37
     ],
-    "falsasPct": 59.2,
-    "falsasSueltasPct": 58.6,
-    "tiempoAvisadoPct": 5.8
+    "falsasPct": 53.7,
+    "falsasSueltasPct": 53.4,
+    "tiempoAvisadoPct": 5.1
    },
    {
     "desdePct": 40,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 19.7,
+    "vistasPct": 16.3,
     "vistasRango": [
-     16,
-     23
+     13,
+     20
     ],
-    "falsasPct": 53.4,
-    "falsasSueltasPct": 51.7,
-    "tiempoAvisadoPct": 2.9
+    "falsasPct": 46.8,
+    "falsasSueltasPct": 45.1,
+    "tiempoAvisadoPct": 2.4
    },
    {
     "desdePct": 50,
-    "empiezan": 13925,
+    "empiezan": 13806,
     "diasConLluvia": 106,
-    "vistasPct": 8.3,
+    "vistasPct": 6.7,
     "vistasRango": [
-     6,
-     11
+     5,
+     9
     ],
-    "falsasPct": 48.5,
-    "falsasSueltasPct": 44.7,
-    "tiempoAvisadoPct": 1.4
+    "falsasPct": 39.5,
+    "falsasSueltasPct": 36.3,
+    "tiempoAvisadoPct": 1.1
    }
   ],
   "costa": [
    {
     "desdePct": 10,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 89.0,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 86.0,
     "vistasRango": [
-     81,
-     95
+     77,
+     93
     ],
-    "falsasPct": 73.5,
-    "falsasSueltasPct": 72.4,
+    "falsasPct": 72.2,
+    "falsasSueltasPct": 72.0,
     "tiempoAvisadoPct": 8.1
    },
    {
     "desdePct": 15,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 80.5,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 80.8,
     "vistasRango": [
      70,
      89
     ],
-    "falsasPct": 68.0,
+    "falsasPct": 66.4,
     "falsasSueltasPct": 65.1,
-    "tiempoAvisadoPct": 5.8
+    "tiempoAvisadoPct": 6.0
    },
    {
     "desdePct": 20,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 70.2,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 72.3,
     "vistasRango": [
-     55,
+     59,
      82
     ],
-    "falsasPct": 61.6,
-    "falsasSueltasPct": 58.0,
-    "tiempoAvisadoPct": 4.3
+    "falsasPct": 61.3,
+    "falsasSueltasPct": 58.1,
+    "tiempoAvisadoPct": 4.5
    },
    {
     "desdePct": 30,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 49.6,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 53.9,
     "vistasRango": [
-     34,
-     61
+     39,
+     65
     ],
-    "falsasPct": 52.3,
-    "falsasSueltasPct": 47.4,
-    "tiempoAvisadoPct": 2.5
+    "falsasPct": 51.8,
+    "falsasSueltasPct": 45.9,
+    "tiempoAvisadoPct": 2.7
    },
    {
     "desdePct": 40,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 31.2,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 37.6,
     "vistasRango": [
-     20,
-     40
+     24,
+     47
     ],
-    "falsasPct": 40.4,
-    "falsasSueltasPct": 37.2,
-    "tiempoAvisadoPct": 1.5
+    "falsasPct": 38.6,
+    "falsasSueltasPct": 36.6,
+    "tiempoAvisadoPct": 1.6
    },
    {
     "desdePct": 50,
-    "empiezan": 272,
-    "diasConLluvia": 49,
-    "vistasPct": 16.9,
+    "empiezan": 271,
+    "diasConLluvia": 48,
+    "vistasPct": 19.9,
     "vistasRango": [
-     11,
-     23
+     13,
+     26
     ],
-    "falsasPct": 31.3,
-    "falsasSueltasPct": 29.0,
+    "falsasPct": 26.2,
+    "falsasSueltasPct": 26.6,
     "tiempoAvisadoPct": 0.9
    }
   ]
@@ -631,228 +631,228 @@
    [
     0.3,
     0.2,
-    849795
+    835474
    ],
    [
     3.2,
-    3.4,
-    62970
+    3.8,
+    56899
    ],
    [
     7.1,
     7.8,
-    35508
+    32906
    ],
    [
     14.2,
-    15.4,
-    27280
+    16.1,
+    26167
    ],
    [
-    24.7,
-    24.7,
-    13325
+    24.6,
+    25.7,
+    12930
    ],
    [
     34.8,
-    33.2,
-    9532
+    35.3,
+    8808
    ],
    [
     44.9,
-    42.5,
-    7576
+    44.4,
+    6905
    ],
    [
     54.9,
-    51.7,
-    6397
+    52.8,
+    5899
    ],
    [
     64.9,
-    61.2,
-    5935
+    63.3,
+    5612
    ],
    [
-    75.0,
-    73.7,
-    5805
+    75.1,
+    73.8,
+    5539
    ],
    [
-    91.2,
-    92.4,
-    15782
+    90.8,
+    92.6,
+    15474
    ]
   ],
   "2": [
    [
     0.4,
     0.3,
-    763632
+    763227
    ],
    [
     3.2,
-    3.4,
-    100410
+    4.0,
+    87979
    ],
    [
     7.1,
-    7.5,
-    60210
+    7.9,
+    54089
    ],
    [
     14.2,
-    15.1,
-    46878
+    15.7,
+    43745
    ],
    [
     24.6,
-    24.3,
-    22039
+    26.2,
+    21262
    ],
    [
-    34.8,
-    33.3,
-    14440
+    34.7,
+    35.6,
+    13319
    ],
    [
     44.7,
-    43.2,
-    10211
+    45.9,
+    9250
    ],
    [
-    54.8,
-    50.9,
-    7548
+    54.7,
+    54.9,
+    6817
    ],
    [
     64.8,
-    61.9,
-    6141
+    65.5,
+    4937
    ],
    [
     74.8,
-    73.6,
-    4489
+    75.8,
+    3768
    ],
    [
-    86.0,
-    88.6,
-    3907
+    87.7,
+    89.8,
+    4220
    ]
   ],
   "3": [
    [
-    0.5,
-    0.3,
-    673963
+    0.4,
+    0.4,
+    697446
    ],
    [
-    3.3,
     3.2,
-    145554
+    3.8,
+    122324
    ],
    [
     7.1,
-    7.7,
-    91723
+    8.5,
+    77074
    ],
    [
-    14.1,
-    15.1,
-    64621
+    14.2,
+    15.9,
+    58493
    ],
    [
     24.5,
-    24.7,
-    27231
+    26.7,
+    25283
    ],
    [
-    34.6,
-    33.7,
-    15556
+    34.5,
+    36.6,
+    14036
    ],
    [
     44.6,
-    41.3,
-    9438
+    46.6,
+    7814
    ],
    [
     54.6,
-    50.0,
-    5777
+    55.3,
+    4643
    ],
    [
-    64.5,
-    58.8,
-    3369
+    64.6,
+    66.5,
+    2685
    ],
    [
-    74.6,
+    74.7,
     74.9,
-    1942
+    1645
    ],
    [
-    83.4,
-    88.0,
-    731
+    85.6,
+    87.9,
+    1170
    ]
   ],
   "4": [
    [
     0.6,
-    0.3,
-    450850
+    0.5,
+    505724
    ],
    [
     3.3,
-    2.7,
-    170712
+    3.4,
+    152250
    ],
    [
     7.2,
-    7.1,
-    150434
+    7.9,
+    126195
    ],
    [
     14.3,
-    15.0,
-    138220
+    16.0,
+    120559
    ],
    [
-    24.3,
-    25.0,
-    61281
+    24.4,
+    27.9,
+    55354
    ],
    [
-    34.5,
-    34.3,
-    29614
+    34.4,
+    39.0,
+    27515
    ],
    [
-    44.6,
-    42.3,
-    16201
+    44.4,
+    47.7,
+    13757
    ],
    [
     54.4,
-    48.6,
-    8317
+    57.3,
+    6443
    ],
    [
     64.3,
-    57.7,
-    3816
+    65.9,
+    2822
    ],
    [
-    74.2,
-    71.8,
-    1797
+    74.6,
+    78.4,
+    1378
    ],
    [
-    82.9,
-    87.4,
-    501
+    84.1,
+    88.0,
+    616
    ]
   ]
  },
@@ -1179,6 +1179,46 @@
      "falsasSueltasPct": 58.9,
      "tiempoAvisadoPct": 9.0
     }
+   },
+   "árboles y red": {
+    "peru": {
+     "ventana": 4,
+     "mejoraPct": 19.4,
+     "rango": [
+      13.1,
+      24.5
+     ],
+     "desdePct": 20,
+     "empiezan": 5876,
+     "diasConLluvia": 46,
+     "vistasPct": 59.4,
+     "vistasRango": [
+      50,
+      67
+     ],
+     "falsasPct": 65.1,
+     "falsasSueltasPct": 64.9,
+     "tiempoAvisadoPct": 11.4
+    },
+    "costa": {
+     "ventana": 4,
+     "mejoraPct": 39.7,
+     "rango": [
+      29.2,
+      44.6
+     ],
+     "desdePct": 20,
+     "empiezan": 200,
+     "diasConLluvia": 34,
+     "vistasPct": 85.0,
+     "vistasRango": [
+      79,
+      93
+     ],
+     "falsasPct": 63.2,
+     "falsasSueltasPct": 58.0,
+     "tiempoAvisadoPct": 9.2
+    }
    }
   }
  },
@@ -1190,204 +1230,204 @@
    "peru": [
     {
      "ventana": 1,
-     "mejoraPct": 48.7,
+     "mejoraPct": 50.0,
      "rango": [
-      45.0,
-      51.8
+      46.0,
+      53.3
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 28.7,
+     "mejoraPct": 30.8,
      "rango": [
-      24.9,
-      32.1
+      26.6,
+      34.5
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 17.9,
+     "mejoraPct": 20.9,
      "rango": [
-      14.3,
-      21.2
+      16.7,
+      24.5
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 14.0,
+     "mejoraPct": 17.2,
      "rango": [
-      11.0,
-      17.4
+      13.8,
+      20.5
      ]
     }
    ],
    "costa": [
     {
      "ventana": 1,
-     "mejoraPct": 60.7,
+     "mejoraPct": 62.0,
      "rango": [
-      46.2,
-      82.0
+      47.2,
+      82.8
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 51.4,
+     "mejoraPct": 55.2,
      "rango": [
-      33.5,
-      75.7
+      37.2,
+      81.4
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 52.2,
+     "mejoraPct": 56.8,
      "rango": [
-      34.3,
-      75.3
+      39.3,
+      81.8
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 54.7,
+     "mejoraPct": 56.3,
      "rango": [
-      38.5,
-      76.8
+      39.6,
+      81.2
      ]
     }
    ],
    "sierra": [
     {
      "ventana": 1,
-     "mejoraPct": 46.6,
+     "mejoraPct": 48.7,
      "rango": [
-      40.1,
-      51.7
+      42.0,
+      53.5
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 27.5,
+     "mejoraPct": 30.0,
      "rango": [
-      21.3,
-      32.7
+      23.1,
+      35.6
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 17.6,
+     "mejoraPct": 20.5,
      "rango": [
-      12.4,
-      22.0
+      14.3,
+      25.8
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 15.8,
+     "mejoraPct": 18.2,
      "rango": [
-      12.1,
-      19.9
+      14.4,
+      22.3
      ]
     }
    ],
    "selva": [
     {
      "ventana": 1,
-     "mejoraPct": 49.6,
+     "mejoraPct": 50.6,
      "rango": [
-      45.8,
-      52.9
+      46.1,
+      54.4
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 29.1,
+     "mejoraPct": 31.0,
      "rango": [
-      25.5,
-      32.6
+      26.9,
+      35.0
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 17.9,
+     "mejoraPct": 20.9,
      "rango": [
-      14.5,
-      21.3
+      17.0,
+      24.6
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 13.1,
+     "mejoraPct": 16.6,
      "rango": [
-      9.7,
-      16.5
+      12.8,
+      19.9
      ]
     }
    ],
    "peruEmpieza": [
     {
      "ventana": 1,
-     "mejoraPct": 33.0,
+     "mejoraPct": 34.8,
      "rango": [
-      30.6,
-      34.9
+      32.3,
+      36.8
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 21.6,
+     "mejoraPct": 23.7,
      "rango": [
-      19.3,
-      23.8
+      21.0,
+      26.2
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 14.9,
+     "mejoraPct": 17.6,
      "rango": [
-      12.5,
-      17.3
+      14.7,
+      20.4
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 13.2,
+     "mejoraPct": 16.2,
      "rango": [
-      10.8,
-      16.0
+      13.4,
+      19.1
      ]
     }
    ],
    "costaEmpieza": [
     {
      "ventana": 1,
-     "mejoraPct": 64.6,
+     "mejoraPct": 66.2,
      "rango": [
-      46.1,
-      85.6
+      47.9,
+      86.4
      ]
     },
     {
      "ventana": 2,
-     "mejoraPct": 54.0,
+     "mejoraPct": 58.4,
      "rango": [
-      36.2,
-      76.6
+      40.7,
+      82.8
      ]
     },
     {
      "ventana": 3,
-     "mejoraPct": 53.6,
+     "mejoraPct": 57.9,
      "rango": [
-      37.1,
-      75.4
+      41.6,
+      81.8
      ]
     },
     {
      "ventana": 4,
-     "mejoraPct": 55.7,
+     "mejoraPct": 57.3,
      "rango": [
-      40.2,
-      76.8
+      41.0,
+      81.2
      ]
     }
    ]
@@ -1396,81 +1436,81 @@
    "peru": [
     {
      "desdePct": 10,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 79.9,
+     "vistasPct": 77.8,
      "vistasRango": [
-      76,
-      83
+      72,
+      82
      ],
-     "falsasPct": 72.6,
-     "falsasSueltasPct": 75.8,
-     "tiempoAvisadoPct": 19.2
+     "falsasPct": 70.0,
+     "falsasSueltasPct": 74.1,
+     "tiempoAvisadoPct": 17.7
     },
     {
      "desdePct": 15,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 65.8,
+     "vistasPct": 64.8,
      "vistasRango": [
-      60,
-      71
+      57,
+      70
      ],
-     "falsasPct": 68.1,
-     "falsasSueltasPct": 70.1,
-     "tiempoAvisadoPct": 12.4
+     "falsasPct": 65.1,
+     "falsasSueltasPct": 67.6,
+     "tiempoAvisadoPct": 11.6
     },
     {
      "desdePct": 20,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 54.0,
+     "vistasPct": 52.9,
      "vistasRango": [
-      47,
-      60
+      45,
+      59
      ],
-     "falsasPct": 63.9,
-     "falsasSueltasPct": 64.9,
-     "tiempoAvisadoPct": 8.5
+     "falsasPct": 60.8,
+     "falsasSueltasPct": 61.5,
+     "tiempoAvisadoPct": 8.0
     },
     {
      "desdePct": 30,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 33.4,
+     "vistasPct": 32.2,
      "vistasRango": [
-      27,
-      40
+      25,
+      39
      ],
-     "falsasPct": 56.7,
-     "falsasSueltasPct": 56.1,
-     "tiempoAvisadoPct": 4.2
+     "falsasPct": 50.5,
+     "falsasSueltasPct": 50.2,
+     "tiempoAvisadoPct": 3.8
     },
     {
      "desdePct": 40,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 18.0,
+     "vistasPct": 15.5,
      "vistasRango": [
-      13,
-      23
+      10,
+      20
      ],
-     "falsasPct": 50.1,
-     "falsasSueltasPct": 47.8,
-     "tiempoAvisadoPct": 2.1
+     "falsasPct": 43.2,
+     "falsasSueltasPct": 41.4,
+     "tiempoAvisadoPct": 1.8
     },
     {
      "desdePct": 50,
-     "empiezan": 4289,
+     "empiezan": 4281,
      "diasConLluvia": 26,
-     "vistasPct": 7.0,
+     "vistasPct": 5.2,
      "vistasRango": [
-      4,
-      10
+      3,
+      7
      ],
-     "falsasPct": 44.3,
-     "falsasSueltasPct": 42.2,
-     "tiempoAvisadoPct": 1.0
+     "falsasPct": 36.4,
+     "falsasSueltasPct": 34.8,
+     "tiempoAvisadoPct": 0.8
     }
    ],
    "costa": [
@@ -1483,25 +1523,12 @@
       0,
       83
      ],
-     "falsasPct": 82.1,
-     "falsasSueltasPct": 80.5,
+     "falsasPct": 80.6,
+     "falsasSueltasPct": 82.7,
      "tiempoAvisadoPct": 0.3
     },
     {
      "desdePct": 15,
-     "empiezan": 8,
-     "diasConLluvia": 4,
-     "vistasPct": 62.5,
-     "vistasRango": [
-      0,
-      83
-     ],
-     "falsasPct": 73.9,
-     "falsasSueltasPct": 80.0,
-     "tiempoAvisadoPct": 0.1
-    },
-    {
-     "desdePct": 20,
      "empiezan": 8,
      "diasConLluvia": 4,
      "vistasPct": 37.5,
@@ -1509,8 +1536,21 @@
       0,
       60
      ],
-     "falsasPct": 76.9,
-     "falsasSueltasPct": 86.4,
+     "falsasPct": 80.0,
+     "falsasSueltasPct": 89.5,
+     "tiempoAvisadoPct": 0.1
+    },
+    {
+     "desdePct": 20,
+     "empiezan": 8,
+     "diasConLluvia": 4,
+     "vistasPct": 0.0,
+     "vistasRango": [
+      0,
+      0
+     ],
+     "falsasPct": 100.0,
+     "falsasSueltasPct": 100.0,
      "tiempoAvisadoPct": 0.1
     },
     {
@@ -1548,8 +1588,8 @@
       0,
       0
      ],
-     "falsasPct": 100.0,
-     "falsasSueltasPct": 100.0,
+     "falsasPct": null,
+     "falsasSueltasPct": null,
      "tiempoAvisadoPct": 0.0
     }
    ]
@@ -1559,228 +1599,228 @@
     [
      0.3,
      0.2,
-     314178
+     305043
     ],
     [
      3.2,
      3.8,
-     19945
+     18483
     ],
     [
-     7.2,
-     8.4,
-     10982
+     7.1,
+     8.6,
+     10154
     ],
     [
      14.2,
-     16.7,
-     8366
+     17.1,
+     7591
     ],
     [
      24.5,
-     26.3,
-     3947
+     28.3,
+     3773
     ],
     [
-     34.7,
-     35.1,
-     2898
+     34.8,
+     37.1,
+     2522
     ],
     [
      44.8,
-     42.9,
-     2046
+     46.7,
+     1847
     ],
     [
      54.9,
-     53.3,
-     1830
+     54.8,
+     1629
     ],
     [
-     64.9,
-     62.9,
-     1654
+     64.8,
+     64.6,
+     1476
     ],
     [
-     74.9,
-     73.5,
-     1654
+     75.2,
+     74.6,
+     1451
     ],
     [
-     91.0,
-     93.1,
-     4448
+     90.7,
+     94.2,
+     4135
     ]
    ],
    "2": [
     [
      0.4,
      0.3,
-     287722
+     281697
     ],
     [
      3.2,
-     4.0,
-     33273
+     3.8,
+     29572
     ],
     [
      7.1,
-     8.8,
-     18175
+     8.9,
+     16901
     ],
     [
      14.2,
-     16.2,
-     13881
+     16.3,
+     13078
     ],
     [
      24.5,
-     26.0,
-     6446
+     28.1,
+     5857
     ],
     [
-     34.7,
-     34.4,
-     3954
+     34.6,
+     36.5,
+     3551
     ],
     [
      44.7,
-     44.0,
-     2803
+     47.3,
+     2439
     ],
     [
-     54.7,
-     52.5,
-     2023
+     54.6,
+     55.2,
+     1785
     ],
     [
-     64.9,
-     63.3,
-     1603
+     64.8,
+     67.2,
+     1321
     ],
     [
-     74.8,
-     77.0,
-     1164
+     74.7,
+     79.9,
+     886
     ],
     [
-     86.0,
-     92.7,
-     904
+     87.4,
+     93.6,
+     1017
     ]
    ],
    "3": [
     [
-     0.5,
+     0.4,
      0.3,
-     259945
+     261972
     ],
     [
      3.2,
-     3.6,
-     48430
+     3.8,
+     40392
     ],
     [
-     7.0,
+     7.1,
      8.7,
-     28158
+     23799
     ],
     [
-     14.1,
-     16.3,
-     18417
+     14.2,
+     16.6,
+     17013
     ],
     [
      24.3,
-     25.1,
-     7714
+     26.2,
+     6978
     ],
     [
-     34.6,
-     35.0,
-     4111
+     34.5,
+     39.9,
+     3507
     ],
     [
      44.5,
-     44.1,
-     2321
+     48.6,
+     1985
     ],
     [
-     54.5,
-     49.4,
-     1372
+     54.4,
+     57.9,
+     1183
     ],
     [
-     64.6,
-     60.3,
-     829
+     64.5,
+     68.9,
+     631
     ],
     [
-     74.7,
-     75.4,
-     495
+     74.6,
+     79.8,
+     410
     ],
     [
-     83.2,
-     91.7,
-     156
+     84.5,
+     93.6,
+     234
     ]
    ],
    "4": [
     [
-     0.6,
+     0.5,
      0.4,
-     178085
+     195456
     ],
     [
-     3.4,
-     3.1,
-     64850
+     3.3,
+     3.6,
+     56174
     ],
     [
-     7.1,
-     7.8,
-     51403
+     7.2,
+     8.1,
+     42129
     ],
     [
-     14.1,
+     14.2,
      15.6,
-     39642
+     35473
     ],
     [
      24.4,
-     26.6,
-     16099
+     28.5,
+     15280
     ],
     [
-     34.5,
-     36.0,
-     7842
+     34.4,
+     41.8,
+     7250
     ],
     [
-     44.4,
-     47.7,
-     4046
+     44.5,
+     53.7,
+     3590
     ],
     [
      54.4,
-     55.9,
-     1862
+     61.9,
+     1574
     ],
     [
-     64.5,
-     61.8,
-     927
+     64.6,
+     68.8,
+     762
     ],
     [
-     74.0,
-     59.8,
-     518
+     73.9,
+     73.7,
+     361
     ],
     [
-     82.3,
-     63.2,
-     87
+     82.8,
+     83.6,
+     55
     ]
    ]
   }
@@ -1894,5 +1934,6 @@
   "2026-12-21",
   "2026-12-22",
   "2026-12-23"
- ]
+ ],
+ "redes": 3
 }

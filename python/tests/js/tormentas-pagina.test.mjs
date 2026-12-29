@@ -239,7 +239,7 @@ describe('resumen y tarjeta', () => {
   });
 
   it('lo que midieron los pluviómetros es lo del informe, y cada porcentaje que se ofrece dice lo suyo', () => {
-    const { senamhi: s } = JSON.parse(readFileSync(new URL('../../../docs/tablero/prueba-tormentas.json', import.meta.url), 'utf8'));
+    const { senamhiMezcla: s } = JSON.parse(readFileSync(new URL('../../../docs/tablero/prueba-tormentas.json', import.meta.url), 'utf8'));
     const { fuertes, vistasPct } = s.vioElSatelite.peru;
     assert.deepEqual(PLUVIOMETROS, { estaciones: s.estaciones, desde: s.desde, hasta: s.hasta, fuertes, vioElSatelite: vistasPct,
       marcadas: Object.fromEntries(L.UMBRALES.map((u) => [u, [s.anunciado[u].peru.vistasPct, s.anunciado[u].peru.vioEnSecoPct]])) });

@@ -9,6 +9,9 @@ Se publica lo que dicen los árboles, sin pasarlo por una curva que lo acerque a
 noviembre y diciembre de 2026 la curva sacada de los meses anteriores no mejoró nada. Si con el uso dejan de coincidir, lo corrige
 ``recalibra.py`` con lo que de verdad pasó.
 
+Con los dos modelos del tiempo, a los árboles se les promedia una red neuronal que mira la forma de la lluvia (``red.py``): gana en días que
+ninguno vio. La red no lleva el sentido impuesto; que el promedio no se vuelva absurdo se mide en ``test_tormentas_red.py``.
+
 Hay un juego de árboles por cada combinación de modelos del tiempo que haya llegado (los dos, uno o ninguno): no se rellena
 un campo ausente. El ajuste está en ``tools/tormentas_ajuste.py``; lo que sale, en ``datos/modelo.npz``, y su ficha (qué
 días, qué acierto), en ``datos/modelo.json``.
@@ -18,12 +21,14 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
-from typing import Mapping
+from typing import Mapping, Optional, Sequence
 
 import numpy as np
 
+from . import red
 from .arboles import Bosque
 from .rasgos import DATOS, VENTANAS, VECINDADES
 
@@ -56,6 +61,7 @@ def matriz(campos: Mapping[str, np.ndarray], juego: Juego) -> np.ndarray:
 class Modelo:
     bosques: dict[tuple[Juego, int], Bosque]
     ficha: dict
+    redes: tuple[red.Red, ...] = ()
 
     def de_matriz(self, x: np.ndarray, juego: Juego, numero: int) -> np.ndarray:
         """La probabilidad de cada fila de ``matriz(campos, juego)``."""
@@ -65,6 +71,18 @@ class Modelo:
         """Con los árboles de los modelos del tiempo que vienen en ``campos``."""
         juego = tuple(f for f in COMPLETO if set(AMBIENTE[f]) <= set(campos))
         return self.de_matriz(matriz(campos, juego), juego, numero).reshape(np.shape(campos["region"]))
+
+    def dice(self, ventanas: Sequence[Mapping[str, np.ndarray]], imagen: datetime) -> Optional[np.ndarray]:
+        """Los logitos de las redes en cada ventana, en las celdas del documento. ``None`` si falta un modelo del tiempo: no se ajustaron así."""
+        if not self.redes or not set(red.CAMBIAN) <= set(ventanas[0]):
+            return None
+        return red.del_documento(self.redes, ventanas, imagen)
+
+
+def mezcla(p: np.ndarray, logito: np.ndarray) -> np.ndarray:
+    """El promedio de los árboles y las redes, en logitos."""
+    q = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.clip(1 / (1 + np.exp(-(np.log(q / (1 - q)) + logito) / 2)), MINIMA, MAXIMA)
 
 
 def clave(juego: Juego, numero: int) -> str:
@@ -77,6 +95,7 @@ def guardar(modelo: Modelo, carpeta: Path) -> None:
         k = clave(juego, numero)
         partes |= {f"{k}_base": b.base, f"{k}_raices": b.raices, f"{k}_nodos": b.nodos}
     np.savez_compressed(carpeta / "modelo.npz", **partes)
+    red.guardar(modelo.redes, carpeta)
     guardar_ficha({"schema": ESQUEMA, "rasgos": sentidos(COMPLETO), **modelo.ficha}, carpeta)
 
 
@@ -98,4 +117,4 @@ def cargar(carpeta: Path = DATOS) -> Modelo:
                 k = clave(juego, numero)
                 bosques[juego, numero] = Bosque(float(z[f"{k}_base"]), z[f"{k}_raices"], z[f"{k}_nodos"])
                 bosques[juego, numero].comprobar(len(sentidos(juego)))
-    return Modelo(bosques, ficha)
+    return Modelo(bosques, ficha, red.cargar(carpeta, ficha.get("redes", 0)))

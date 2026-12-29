@@ -70,9 +70,9 @@ function fiabilidad(filas) {
       <tbody>${hay.map(([dicho, ocurrio, casos]) => html`<tr><th scope="row">${Math.round(dicho)} %</th><td>${Math.round(ocurrio)} %</td><td>${veces(casos)}</td></tr>`)}</tbody></table></div></details>`;
 }
 
-/** Lo mismo, medido con pluviómetros y no con el satélite. Sale de ``docs/tablero/prueba-tormentas.json`` («senamhi»): una prueba lo compara. */
+/** Lo mismo, medido con pluviómetros y no con el satélite. Sale de ``docs/tablero/prueba-tormentas.json`` («senamhiMezcla»): una prueba lo compara. */
 export const PLUVIOMETROS = { estaciones: 546, desde: '2026-12-13', hasta: '2026-12-26', fuertes: 284, vioElSatelite: 79,
-  marcadas: { 10: [98, 50], 15: [97, 36], 20: [93, 24], 30: [84, 11], 40: [70, 5], 50: [49, 2] } };
+  marcadas: { 10: [99, 52], 15: [95, 34], 20: [93, 22], 30: [80, 11], 40: [64, 5], 50: [39, 2] } };
 
 function conPluviometros(umbral) {
   const p = PLUVIOMETROS, [vistas, secos] = p.marcadas[umbral] ?? [];
