@@ -10,7 +10,7 @@ import { deDocs, deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const P = await import(new URL('preferencias.js', JS));
-const { aligera, gravedad, personaliza, recuerda } = await import(new URL('disposicion.js', JS));
+const { aligera, gravedad, personaliza, porQueSigue, recuerda } = await import(new URL('disposicion.js', JS));
 const { cincoTemas, TEMAS } = await import(new URL('temas.js', JS));
 const { quitado } = await import(new URL('paneles.js', JS));
 const { pantalla1 } = await import(new URL('pantalla1.js', JS));
@@ -344,6 +344,13 @@ test('quien quita todo lo que se puede sigue viendo los peligros, con las mismas
   assert.deepEqual([...quedan.keys()], IDS.filter((id) => id !== 'enfermedades'), 'en el ejemplo, los tres peligros están en alerta o sin dato, y el sistema sanitario se ve siempre');
   for (const [id, suya] of quedan) assert.equal(suya, antes.get(id));
   assert.match(texto, /Fuera de su vista: Enfermedades \(/);
+});
+
+test('un tema con fallecidos no se puede quitar aunque no lleve color; con cero o sin dato, sí', () => {
+  const t = (numeros) => ({ id: 'enfermedades', chip: 'conteo', dichos: [], lista: [], numeros }), caso = (grande) => ({ id: 'dengue', grande: '20', fallecidos: { grande } });
+  for (const [numeros, dice] of [[[caso('470')], 'tiene fallecidos'], [[caso('0')], ''], [[caso('s/d')], ''], [[{ id: 'victimas-huaicos', grande: '3' }], 'tiene fallecidos'], [[{ id: 'victimas-huaicos', grande: '0' }], '']]) {
+    assert.equal(porQueSigue(t(numeros), new Map(), 2), dice);
+  }
 });
 
 test('un tema que se quitó dice en el pie sus números de hoy', () => {
