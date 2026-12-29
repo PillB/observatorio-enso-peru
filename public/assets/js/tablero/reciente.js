@@ -41,12 +41,15 @@ const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['medicinas', /\b(?:medicinas?|medicamentos?|paracetamol|sueros?|vacunas?|reactivos)\b/i],
   ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i],
   ['enfermedades', /\b(?:diarreas?|leptospirosis|neumon[ií]as?|c[oó]lera|respiratori[ao]s?)\b/i]];
+/** «Huaico bloquea la Carretera Central y deja sin luz a Matucana» es primero una vía cerrada: sin esto saldría de Transporte y del titular. */
+const VIA = '(?:vias?|carreteras?|puentes?|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
+const VIA_CORTADA = new RegExp(`\\b${CORTADA}.*\\b${VIA}\\b|\\b${VIA}\\b.*\\b${CORTADA}`, 'i');
 const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
 export function temaDe(i) {
   if (i.clase !== 'manual') return TEMA[i.familia] || (DE_CONTAGIO.test(i.familia) ? 'enfermedades' : i.dimension);
   const texto = i.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // ``\w`` no incluye la «ó» de «se agotó»
-  const hallado = ESCRITO.find(([, dice]) => dice.test(texto))?.[0];
-  return DE_ESCRITO[i.dimension]?.includes(hallado) ? hallado : i.dimension;
+  if (i.dimension === 'transporte' && VIA_CORTADA.test(texto) && !SIN_COMBUSTIBLE.test(texto)) return i.dimension;
+  return ESCRITO.find(([tema, dice]) => DE_ESCRITO[i.dimension]?.includes(tema) && dice.test(texto))?.[0] || i.dimension;
 }
 
 /** Una protesta ligada a la emergencia: su título nombra el agua, las lluvias, una vía, el combustible, los alimentos o las

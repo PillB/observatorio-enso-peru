@@ -198,6 +198,8 @@ button.tb-chip { cursor: help; }
 .tb-kpi-r .tb-num[data-kpi='luz'] > b { color: inherit; }
 /* Y con ella, los rojos que ningún número explica van más juntos: cinco caben en un renglón. */
 .tb-nums:has([data-kpi='luz']) + .tb-mas-corto > span:not(:last-child) { margin-right: 0.2rem; }
+.tb-nums:has(.tb-mas-junto) .tb-kpi-r:has([data-kpi='luz']) { grid-column: auto; }
+.tb-nums .tb-tema-mas.tb-mas-junto { align-self: center; margin: 0; line-height: 1.1; } .tb-nums .tb-mas-junto > span:not(:last-child) { margin-right: 0.3rem; }
 /* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
    para que sus textos empiecen en la misma línea. */
 .tb-nums-4 { row-gap: 0.4rem; } .tb-nums-4 .tb-num > b { font-size: 2.1rem; }
