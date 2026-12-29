@@ -38,11 +38,11 @@ GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 MADURA = 14
 POCOS = 5
 MEDIODIA = 12
-DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-dengue-ocupadas:PE")
-#: El diario que se da por semana, con el promedio de sus días.
-PROMEDIO = "camas-dengue-ocupadas:PE"
-#: Con menos días que estos, el promedio de una semana no se da.
-DIAS_PROMEDIO = 5
+DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE")
+#: Los diarios que se dan por semana, con el promedio de sus días, y cuántos días hacen falta para darlo. De precios basta uno: el
+#: boletín no sale los feriados, y del año pasado se guardó uno por semana.
+PROMEDIOS = {"camas-dengue-ocupadas:PE": 5,
+             **{f"precio-{p}:15": 1 for p in ("papa", "cebolla", "limon", "tomate", "zanahoria", "pollo")}}
 #: Qué cuenta la sala diaria → la fila que lo lleva. Las muertes, solo en el país.
 _FAMILIAS = {"casos": "-se", "hospital": "-hospital-se", "muertes": "-muertes"}
 
@@ -98,7 +98,7 @@ def _de_salas(estado: dict) -> Iterator[tuple[str, dict[str, int]]]:
 
 
 def _del_dia(i: dict) -> bool:
-    return i["id"] in DIARIOS and i["estado"] == "vigente" and i["valor"] is not None
+    return (i["id"] in DIARIOS or i["id"] in PROMEDIOS) and i["estado"] == "vigente" and i["valor"] is not None
 
 
 def _poda(dias: dict[str, dict], ahora: datetime) -> dict[str, dict]:
@@ -176,7 +176,7 @@ def diaria(id_: str, dias: dict, hoy: date) -> Optional[dict]:
 
 def _promedio(id_: str, dias: dict, domingo: date) -> Optional[float]:
     valores = [v for n in range(7) if (v := _dia(id_, dias, domingo + timedelta(n))) is not None]
-    return round(sum(valores) / len(valores), 1) if len(valores) >= DIAS_PROMEDIO else None
+    return round(sum(valores) / len(valores), 2 if PROMEDIOS[id_] == 1 else 1) if len(valores) >= PROMEDIOS[id_] else None
 
 
 def promedios(id_: str, dias: dict, hoy: date) -> Optional[dict]:
@@ -186,19 +186,27 @@ def promedios(id_: str, dias: dict, hoy: date) -> Optional[dict]:
     return _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
 
 
-def _de(i: dict, memoria: dict, ahora: datetime) -> Optional[dict]:
+def _fechas(indicadores: list[dict]) -> dict[str, Optional[str]]:
+    """Familia → hasta cuándo llega su dato del país. Un departamento con 1 a 4 personas no da su número y viene sin fecha, pero sus
+    semanas anteriores sí se conocen: son las de la misma sala."""
+    return {i["id"].partition(":")[0]: i["datosHasta"] for i in indicadores if i["id"].endswith(":PE")}
+
+
+def _de(i: dict, memoria: dict, ahora: datetime, fechas: dict[str, Optional[str]]) -> Optional[dict]:
     id_, hoy = i["id"], ahora.astimezone(LIMA).date()
-    if id_ == PROMEDIO:
+    if id_ in PROMEDIOS:
         return promedios(id_, memoria["dias"].get(id_, {}), hoy)
     if id_ in DIARIOS:
         return diaria(id_, memoria["dias"].get(id_, {}), hoy)
-    if id_ not in memoria["semanas"] or not i["datosHasta"]:
+    datos_hasta = i["datosHasta"] or fechas.get(id_.partition(":")[0])
+    if id_ not in memoria["semanas"] or not datos_hasta:
         return None
-    return semanal(id_, memoria["semanas"][id_], desde_iso(i["datosHasta"]).astimezone(LIMA).date())
+    return semanal(id_, memoria["semanas"][id_], desde_iso(datos_hasta).astimezone(LIMA).date())
 
 
 def agrega(estado: dict, indicadores: list[dict], ahora: datetime) -> None:
     memoria = anota(estado, indicadores, ahora)
-    for i, serie in [(i, _de(i, memoria, ahora)) for i in indicadores]:  # todas o ninguna
+    fechas = _fechas(indicadores)
+    for i, serie in [(i, _de(i, memoria, ahora, fechas)) for i in indicadores]:  # todas o ninguna
         if serie:
             i["serie"] = serie
