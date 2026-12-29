@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from enso import boletin as B
+from enso import observatory as O
 
 FIX = Path(__file__).parent / "fixtures" / "boletin"
 NOW = datetime(2026, 11, 10, 15, 31, 50, tzinfo=timezone.utc)
@@ -169,7 +170,68 @@ def test_a_department_that_goes_down_today_and_up_tomorrow_is_not_only_going_dow
     second = B.build(feed(old, low, aviso(6, 3, 11, "06")), {}, None, at, first)
     (line,) = [c for c in second["changes"] if c["rule"] == rule]
     assert sorted(line["folded"]) == ["06", "24"] and not [c for c in second["changes"] if c["rule"] == "departamento-baja"]
-    assert "Cajamarca: amarillo hoy y rojo en los próximos días" in line["text"] and "Tumbes baja a" in line["text"]
+    assert line["text"].endswith("(Cajamarca baja a amarillo y llega a rojo desde mié 11 nov, 00:00; Tumbes baja a sin avisos).")
+
+
+def _numerado(num: int, rank: int, desde: int, hasta: int = 2) -> dict:
+    return {"id": f"a{num}", "institution": "SENAMHI", "kind": "pronostico", "title": f"Aviso meteorológico N° {num} del SENAMHI: lluvia",
+            "hazards": ["lluvias"], "date": "2026-12-28T05:00:00Z", "severity": {"rank": rank, "label": "x"}, "aviso": {"num": num, "year": 2026},
+            "valid": {"from": f"2026-12-{desde}T05:00:00Z", "until": f"2027-01-0{hasta}T04:59:59Z"},
+            "geo": {"places": [{"code": "20" if rank == 3 else "16", "level": "departamento"}]}}
+
+
+@pytest.mark.parametrize("luego, dice", [
+    ([(543, 2, 29), (544, 3, 30)], []),  # así fue: los mismos dos avisos, con el número cambiado
+    ([(545, 3, 30), (544, 2, 29)], ["aviso-nuevo"]),  # el 543 ya no está, y trae sus fechas: es otro
+    ([(543, 3, 29), (544, 2, 30)], []),  # cambian los días y no el nivel: tampoco sube ninguno
+    ([(543, 3, 30), (544, 3, 29)], ["aviso-sube"]),  # sube de verdad
+    ([(543, 2, 30), (544, 3, 29)], ["aviso-sube"]),  # uno baja y el otro sube, cada uno en sus días
+    ([(543, 2, 29, 3), (544, 3, 30, 3)], ["aviso-sube"]),  # con otro fin ya no es seguro que sea el mismo
+    ([(543, 3, 30), (544, 3, 30)], ["aviso-sube"]),  # trae lo del otro, pero el otro sigue igual
+    ([(544, 3, 30), (545, 2, 29)], ["aviso-sube", "aviso-nuevo"])])  # un número que no estaba siempre se anuncia
+def test_dos_avisos_que_el_senamhi_cambia_de_numero_no_suben(luego, dice):
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    feed = lambda *avisos: {"groups": [{"id": "alertas", "items": [_numerado(*a) for a in avisos]}]}  # noqa: E731
+    antes = json.loads(json.dumps(B.build(feed((543, 3, 30), (544, 2, 29)), {}, None, at)))
+    doc = B.build(feed(*luego), {}, None, at + timedelta(minutes=40), antes)
+    assert [c["rule"] for c in doc["changes"] if c.get("key")] == dice if dice else doc["edition"] == antes["edition"]
+
+
+def test_un_aviso_igual_a_otro_reemplazado_no_vuelve_a_regir_en_cada_edicion():
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    viejo, nuevo = _numerado(540, 3, 29), _numerado(541, 3, 29)
+    viejo = {**viejo, "aviso": {**viejo["aviso"], "replaced": True}}
+    docs = [B.build({"groups": [{"id": "alertas", "items": [_numerado(540, 3, 29)]}]}, {}, None, at)]
+    for horas in (1, 2, 3):
+        docs.append(B.build({"groups": [{"id": "alertas", "items": copy.deepcopy([viejo, nuevo])}]}, {}, None, at + timedelta(hours=horas), docs[-1]))
+    assert [d["edition"] for d in docs] == [1, 2, 2, 2]
+
+
+def test_dos_avisos_de_los_mismos_dias_que_cruzan_su_nivel_si_cambian():
+    """Con fechas iguales no hay cómo saber si cambió el número: el rojo de verdad se callaba."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    feed = lambda *avisos: {"groups": [{"id": "alertas", "items": [_numerado(*a) for a in avisos]}]}  # noqa: E731
+    doc = B.build(feed((543, 2, 29), (544, 3, 29)), {}, None, at, B.build(feed((543, 3, 29), (544, 2, 29)), {}, None, at))
+    assert [c["rule"] for c in doc["changes"] if c.get("key")] == ["aviso-sube"]
+
+
+def test_un_rio_que_sube_mientras_otro_baja_se_dice():
+    """Los avisos de ríos no traen fechas: sin mirarlo, el que sube se tomaba por el otro con el número cambiado."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    rio = lambda num, rank: {**_numerado(num, rank, 28), "kind": "en-curso", "valid": None, "hazards": ["inundacion"]}  # noqa: E731
+    feed = lambda *rios: {"groups": [{"id": "alertas", "items": list(rios)}]}  # noqa: E731
+    doc = B.build(feed(rio(1, 2), rio(2, 3)), {}, None, at, B.build(feed(rio(1, 3), rio(2, 2)), {}, None, at))
+    assert "aviso-sube" in [c["rule"] for c in doc["changes"]]
+
+
+def test_un_estado_sin_fechas_no_cambia_ningun_numero():
+    """El publicado antes de esto no trae las fechas de cada aviso."""
+    at = datetime(2026, 12, 28, 21, tzinfo=timezone.utc)
+    antes = B.build({"groups": [{"id": "alertas", "items": [_numerado(543, 3, 30), _numerado(544, 2, 29)]}]}, {}, None, at)
+    for e in antes["state"]["events"].values():
+        del e["from"], e["until"]
+    doc = B.build({"groups": [{"id": "alertas", "items": [_numerado(543, 2, 29), _numerado(544, 3, 30)]}]}, {}, None, at, antes)
+    assert [c["rule"] for c in doc["changes"]] == ["aviso-sube"]
 
 
 def test_cancelled_aviso_that_was_sent_is_announced():
@@ -227,18 +289,25 @@ def test_empty_feed_is_all_green_and_says_it_is_not_safety():
     assert "no quiere decir que no haya peligro" in d["headline"][0]["text"].lower()
 
 
-def test_email_is_self_contained_and_escapes_text(doc):
-    h = doc["email"]["html"]
-    assert "<script" not in h.lower() and "<svg" not in h.lower() and "<img" not in h.lower()
+def _missing(text: str, *parts: str) -> list[str]:
+    return [p for p in parts if p not in text]
+
+
+def test_email_is_self_contained(doc):
+    h, text = doc["email"]["html"], doc["email"]["text"]
+    assert _missing(h.lower(), "<script", "<svg", "<img") == ["<script", "<svg", "<img"]
     assert h.count('role="img"') == 1  # el mosaico
-    assert all(f">{a}<" in h for a in B.ABBR.values())
-    assert "<!--cambios-->" in h and "#/boletin" in h and "wa.me/?text=" in h
+    assert _missing(h, *(f">{a}<" for a in B.ABBR.values()), "<!--cambios-->", "#/boletin", "wa.me/?text=") == []
+    assert doc["email"]["subject"].startswith("Boletín El Niño N° 1: ") and "Tumbes" in text
+    assert "data/boletin-compartir.html?n=1" in doc["whatsapp"] and len(doc["whatsapp"]) < 1000
+
+
+@pytest.mark.nucleo
+def test_email_escapes_hostile_text(doc):
     evil = copy.deepcopy(doc)
-    evil["headline"][0]["text"] = '<img src=x onerror=alert(1)>'
-    assert "<img src=x" not in B.email_html(evil, "https://x/")
-    assert doc["email"]["subject"].startswith("Boletín El Niño N° 1: ")
-    assert "Tumbes" in doc["email"]["text"] and "data/boletin-compartir.html?n=1" in doc["whatsapp"]
-    assert len(doc["whatsapp"]) < 1000
+    evil["headline"][0]["brief"] = '<img src=x onerror=alert(1)>'
+    sent = B.email_html(evil, "https://x/")
+    assert "<img src=x" not in sent and "&lt;img src=x onerror=alert(1)&gt;" in sent
 
 
 def test_tile_map_has_every_department_once():
@@ -311,6 +380,7 @@ def test_broken_inputs_never_take_the_bulletin_down(feed, official, esc, prev):
     B.csv_events(d), B.csv_segments(d), B.atom_feed(d, "https://x/")
 
 
+@pytest.mark.nucleo
 def test_links_from_sources_are_http_only_and_dates_are_iso():
     d = B.build(_item(url="javascript:alert(1)", document="data:text/html,x"), {}, None, NOW)
     assert d["events"][0]["url"] is None
@@ -319,6 +389,7 @@ def test_links_from_sources_are_http_only_and_dates_are_iso():
     assert d["events"][0]["from"] == "2026-11-10T14:00:00+00:00"  # Safari no entiende la fecha con espacio
 
 
+@pytest.mark.nucleo
 def test_csv_cells_never_start_a_formula():
     d = B.build(_item(title="=HYPERLINK(\"http://x\")", institution="+SENAMHI", geo={"places": [
         {"code": "2401", "level": "provincia", "name": "@Tumbes", "confidence": 0.9}]}), {}, None, NOW)
@@ -385,10 +456,93 @@ def test_every_damage_report_of_the_last_72_hours_reaches_the_page():
     feed = _en(["2001"])
     base = feed["groups"][0]["items"][0]
     feed["groups"][0]["items"] += [{**base, "id": f"r{i}", "kind": "reporte", "title": f"Lluvias intensas afectan viviendas, reporte {i}",
-                                    "date": (NOW - timedelta(hours=i)).isoformat()} for i in range(35)]
+                                    "date": (NOW - timedelta(hours=i)).isoformat(), "occurred": (NOW - timedelta(hours=i + 1)).isoformat()}
+                                   for i in range(35)]
     d = B.build(feed, {}, None, NOW)
     seg = next(s for s in d["segments"] if s["code"] == "20")
     assert seg["reports"] == 35 == sum("20" in r["deps"] for r in d["reports"])
+
+
+def _danos(*hechos, now=NOW):
+    """El Boletín con un reporte publicado hace una hora por cada hecho: (título, cuándo ocurrió o None)."""
+    feed = _en(["2001"])
+    base = feed["groups"][0]["items"][0]
+    feed["groups"][0]["items"] = [{**base, "id": f"r{i}", "kind": "reporte", "title": t, "date": (now - timedelta(hours=1)).isoformat(),
+                                   **({"occurred": at.isoformat()} if at else {})} for i, (t, at) in enumerate(hechos)]
+    d = B.build(feed, {}, None, now)
+    return d, next(s for s in d["segments"] if s["code"] == "20"), next((h["text"] for h in d["headline"] if h["id"] == "danos"), None)
+
+
+def test_an_emergency_counts_by_when_it_happened_and_not_by_when_it_was_published():
+    """El 28-12-2026 el INDECI publicó reportes de hechos de noviembre, y el Boletín los contaba como de las últimas 72 horas."""
+    justo, antes = NOW - timedelta(hours=72), NOW - timedelta(hours=72, minutes=1)
+    d, piura, text = _danos(("Lluvias de ayer", NOW - timedelta(hours=20)), ("Huaico justo a las 72 horas", justo), ("Huaico un minuto antes", antes),
+                            ("Lluvias intensas de noviembre", NOW - timedelta(days=30)), ("Peligro inminente por lluvias intensas", None))
+    assert (piura["reports"], piura["reportsOther"]) == (2, 3) == (d["counts"]["reportes72h"], d["counts"]["reportesOtros"])
+    assert piura["reportTitles"] == ["Lluvias de ayer", "Huaico justo a las 72 horas"]
+    assert text == ("El INDECI reportó 2 emergencias por lluvias, huaicos u oleaje ocurridas en las 72 horas anteriores al corte (Piura); "
+                    "también publicó 2 reportes de hechos anteriores y 1 de peligro inminente.")
+    assert sorted(r["fact"] for r in d["reports"]) == ["anterior", "anterior", "inminente", "reciente", "reciente"]  # ninguno se pierde
+
+
+@pytest.mark.parametrize("occurred", [None, NOW + timedelta(days=30), NOW - timedelta(days=365, hours=2), NOW - timedelta(minutes=30)])
+def test_a_date_that_cannot_be_is_unread_and_never_told_as_old(occurred):
+    """Sin fecha, con una que no llega, con el año pasado escrito en enero o posterior al propio reporte: puede ser de hoy."""
+    d, piura, text = _danos(("Lluvias intensas", occurred))
+    assert (piura["reports"], piura["reportsOther"], d["reports"][0]["occurred"], d["reports"][0]["fact"]) == (0, 1, None, "sin-fecha")
+    assert text == "El INDECI publicó 1 reporte sin fecha legible del hecho en las 72 horas anteriores al corte."
+
+
+@pytest.mark.parametrize("days,fact", [(364, "anterior"), (365, "sin-fecha"), (367, "sin-fecha"), (368, "sin-fecha"), (396, "sin-fecha"), (397, "anterior")])
+def test_only_a_date_a_year_back_is_taken_for_a_wrong_year(days, fact):
+    """El INDECI publica hasta un mes después del hecho: el año equivocado suma 365 días a esa demora."""
+    it = {"date": NOW.isoformat(), "occurred": (NOW - timedelta(days=days)).isoformat()}
+    assert B._fact(it, NOW) == fact
+
+
+def test_a_report_without_a_readable_date_opens_an_incident_and_an_imminent_danger_does_not():
+    log = O.EventLog()
+    O.warn_undated_reports(log, _danos(("Peligro inminente por lluvias intensas", None), ("Huaico de ayer", NOW - timedelta(hours=9)))[0])
+    assert not log.events
+    O.warn_undated_reports(log, _danos(*[(f"Huaico {i}", None) for i in range(7)])[0])
+    assert [(e.code, e.severity) for e in log.events] == [("reporte-sin-fecha", "warning")]
+    assert "7 de 7" in log.events[0].message and "y 2 más" in log.events[0].message
+
+
+def test_an_imminent_danger_is_not_an_emergency_even_with_a_date():
+    d, piura, _ = _danos(("Peligro inminente por lluvias intensas", NOW - timedelta(hours=9)))
+    assert (piura["reports"], d["reports"][0]["fact"]) == (0, "inminente")
+
+
+def test_a_zero_never_stands_alone_when_a_report_has_no_readable_date():
+    """En la tabla, el correo y el CSV: un 0 se lee como calma, y ese reporte puede ser de hoy."""
+    d, piura, _ = _danos(("Huaico", None), ("Lluvias de ayer", NOW - timedelta(days=10)))
+    assert B.damage_count(piura) == "0 + 1 sin fecha" and B.damage_count({"reports": 4, "reportsUndated": 0}) == "4"
+    row = next(r for r in csv.DictReader(io.StringIO(B.csv_segments(d))) if r["departamento"] == "Piura")
+    assert (row["reportes_danos_72h"], row["reportes_sin_fecha"]) == ("0", "1")
+
+
+def test_each_kind_of_report_is_told_in_singular_and_plural():
+    say = lambda **n: B._others_text([{"fact": k.replace("_", "-")} for k, x in n.items() for _ in range(x)])  # noqa: E731
+    assert say(anterior=1) == "1 reporte de un hecho anterior"
+    assert say(inminente=1, sin_fecha=2) == "1 reporte de peligro inminente y 2 sin fecha legible del hecho"
+    assert say(anterior=15, inminente=2, sin_fecha=1) == "15 reportes de hechos anteriores, 2 de peligro inminente y 1 sin fecha legible del hecho"
+    assert say(inminente=2) == "2 reportes de peligro inminente" and say() == ""
+    assert _danos(("Lluvias intensas", NOW - timedelta(hours=2)))[2] == \
+        "El INDECI reportó 1 emergencia por lluvias, huaicos u oleaje ocurrida en las 72 horas anteriores al corte (Piura)."
+    assert _danos()[2] is None
+
+
+def test_the_sentence_names_only_where_the_emergencies_happened():
+    text = B._damage_text([{"fact": "reciente", "deps": ["20"]}, {"fact": "anterior", "deps": ["02"]}])
+    assert "(Piura)" in text and "Áncash" not in text
+
+
+def test_old_reports_do_not_move_a_department_up():
+    """El orden de los departamentos desempata con las emergencias ocurridas, no con los reportes publicados."""
+    dep = {s["code"]: s for s in B.build(_en(["2001"]), {}, None, NOW)["segments"]}["20"]
+    viejos, nuevo = {**dep, "name": "A", "reports": 0, "reportsOther": 9}, {**dep, "name": "B", "reports": 1, "reportsOther": 0}
+    assert [r["name"] for r in B.in_order([viejos, nuevo])] == ["B", "A"]
 
 
 def test_quick_reading_fields(doc):
@@ -473,6 +627,7 @@ def test_one_aviso_for_many_departments_is_one_line():
     assert [c["rule"] for c in second["changes"]] == ["aviso-nuevo"]
     c = second["changes"][0]
     assert sorted(c["folded"]) == ["14", "20", "24"] and "suben a naranja" in c["text"] and c["key"]
+    assert c["moves"] == {"14": [-1, 2], "20": [-1, 2], "24": [-1, 2]}
 
 
 def test_whatsapp_leads_with_what_changed_and_links_the_preview(doc):
@@ -501,12 +656,19 @@ def test_share_image_and_page():
     # Los colores de los niveles están en la imagen (rojo del mosaico y de los contadores).
     raw = zlib.decompress(png[i + 4:i + 4 + n])
     assert bytes.fromhex(B.LEVELS[3][2][1:]) in raw
-    evil = dict(d, summary='"><script>alert(1)</script>')
-    page = I.share_page(evil, "https://x.pe/")
-    assert "<script>" not in page and 'property="og:image" content="https://x.pe/data/boletin.png?n=' in page
+    page = I.share_page(d, "https://x.pe/")
+    assert 'property="og:image" content="https://x.pe/data/boletin.png?n=' in page
     assert f'og:url" content="https://x.pe/data/boletin-compartir.html?n={d["edition"]}"' in page
     assert 'http-equiv="refresh"' in page and "#/boletin" in page
     assert I._plain("Ñuñoa «Alerta» · N°") == "NUNOA ALERTA · N°"
+
+
+@pytest.mark.nucleo
+def test_the_share_page_escapes_hostile_text():
+    from enso import boletin_img as I
+
+    page = I.share_page(dict(B.build(*_inputs_for_share(), NOW), summary='"><script>alert(1)</script>'), "https://x.pe/")
+    assert "<script>" not in page and "&lt;script&gt;alert(1)" in page
 
 
 def _inputs_for_share():
@@ -523,6 +685,7 @@ def test_atom_feed_carries_the_map_of_the_current_edition(doc):
     assert x.count('rel="enclosure" type="image/png"') == 1 and "data/boletin.png?n=1" in x
 
 
+@pytest.mark.nucleo
 def test_subscription_api_with_node():
     import shutil
     import subprocess

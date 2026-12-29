@@ -30,11 +30,15 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_contraloria, ext_minem, ext_mtc, ext_protestas, ext_sunass, externo  # noqa: E402
-from enso.tablero.ext_base import Contexto, desde_iso, pedir_de  # noqa: E402
+from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_minem, ext_mtc, ext_mtc_notas, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
 AHORA = desde_iso("2026-12-24T15:19:00Z")
+#: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
+SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
+COEN = ROOT / "tests/fixtures/tablero/externo-coen"
+DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee)
 LOUD, BENIGN, SILENT = "LOUD", "BENIGN", "SILENT-WRONG"
 #: (respuesta, cambio) → por qué se acepta.
 ALLOWLIST: dict[tuple[str, str], str] = {}
@@ -137,7 +141,14 @@ def _lepto_entera(ctx: Contexto):
     """El boletín de leptospirosis se baja en una corrida aparte (``ext_lento``): aquí, las dos seguidas y sin memoria."""
     ctx.estado.pop("cdc-leptospirosis", None)
     ext_boletines.baja_lepto(ctx)
-    return ext_boletines.leptospirosis(ctx)
+    return ext_boletines.boletin_lepto(ctx)
+
+
+def _notas_del_mtc(ctx: Contexto):
+    """La lista archivada es del 28 de diciembre por la noche y el libro, del 24: va con el cierre que daba el reporte de esa noche."""
+    hecho = {"familia": ext_mtc.CERRADA, "tramo": "Atico - Ocoña", "dia": "2026-12-25", "codigo": "040206"}
+    ctx.capas["mtc"] = ({"hechos": [hecho]}, desde_iso("2026-12-28T17:00:00Z"))
+    return ext_mtc_notas.notas(ctx)
 
 
 def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
@@ -148,27 +159,40 @@ def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
     return lee
 
 
-_JUNTOS = {ext_boletines.LEPTO.id: _lepto_entera,
+_JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
-              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria))}}
-LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES]
+              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria))},
+           ext_mtc_notas.NOTAS.id: _notas_del_mtc,
+           ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
+#: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
+RESPALDOS = [(ext_boletines.EDA, ext_boletines._pdf_diarreas), (ext_boletines.IRA, ext_boletines._pdf_respiratorias)]
+LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPALDOS
+
+
+def _archivada(clave: str, url: str) -> bytes:
+    if clave.startswith("coen"):
+        return pedir_de(COEN)(clave, url)
+    try:
+        return pedir_de(SALAS)(clave, url)
+    except FuenteCaida:
+        return pedir_de(FIXTURES)(clave, url)
 
 
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:
     """(indicadores por id, eventos, respuestas pedidas) con un cambio aplicado a las respuestas de una familia."""
-    base, pedidas = pedir_de(FIXTURES), set()
+    pedidas, ahora = set(), AHORA_SALAS if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores) else AHORA
 
     def pedir(clave: str, url: str) -> bytes:
-        cuerpo = base(clave, url)
+        cuerpo = _archivada(clave, url)
         pedidas.add(_familia(clave))
         return cambia(cuerpo) if cambia and _familia(clave) == familia else cuerpo
-    doc, eventos = externo.documento(Contexto(AHORA, pedir, _estado()), AHORA, lectores)
+    doc, eventos = externo.documento(Contexto(ahora, pedir, _estado()), ahora, lectores)
     return {i["id"]: i for i in doc["indicadores"]}, eventos, pedidas
 
 
 def _familia(clave: str) -> str:
-    """Todos los mapas de avisos cambian juntos: son una sola capa."""
-    return "avisos" if clave.startswith("avisos/") else clave
+    """Todos los mapas de avisos cambian juntos: son una sola capa. Los reportes del COEN, también."""
+    return next((f for f in ("avisos", "coen") if clave.startswith(f"{f}/")), clave)
 
 
 def _dice(i: dict) -> tuple:
@@ -201,8 +225,10 @@ def _por_familia() -> dict[str, list]:
 
 
 def _muestra(familia: str) -> bytes:
+    if familia == "coen":
+        return b""
     archivo = next((FIXTURES / "avisos").glob("*-1.json*")).name.split(".")[0] if familia == "avisos" else None
-    return pedir_de(FIXTURES)(f"avisos/{archivo}" if archivo else familia, "")
+    return _archivada(f"avisos/{archivo}" if archivo else familia, "")
 
 
 def simula(solo: Optional[set] = None) -> list[Caso]:

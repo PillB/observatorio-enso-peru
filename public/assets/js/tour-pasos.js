@@ -16,7 +16,11 @@
 //
 // Los textos son cortos a propósito: en un teléfono la ventana comparte la pantalla con lo que explica.
 
+import { remembers } from './ab.js';
+
 const q = (s) => document.querySelector(s);
+/** Un lugar de ejemplo. Con `ejemplo`, Mi zona no lo guarda como el de la persona (zona.js). */
+const ZONA = '#/zona?area=150110&ejemplo=1';
 
 /** Un botón de alternar (aria-pressed) que debe quedar activo. */
 const pressed = (sel, ready = sel) => ({ when: () => !q(`${sel}[aria-pressed="true"]`), act: { click: sel }, ready });
@@ -76,7 +80,7 @@ export const TOURS = [
       { route: '#/mapa', target: '#map-svg', title: 'Mapa', text: 'Las regiones Niño con su anomalía semanal. Con «Reproducir» se ve la evolución de las últimas 52 semanas.' },
       { route: '#/historia', target: '[data-tour-id="events"] .section-head', title: 'Historia', text: 'Todos los eventos desde 1950 identificados con la definición operacional del ENFEN.' },
       { route: '#/memoria?vista=resumen', target: HZ_MAP, ensure: hzResumen, title: 'Memoria de desastres', text: 'Dónde golpearon antes las inundaciones, los huaycos y las sequías, y cuánto más con El Niño costero. Toque un área para ver su ficha.' },
-      { route: '#/zona?area=150110', target: '#zn-q', title: 'Mi zona', text: 'Elija un departamento, una provincia o un distrito: la página junta lo que pasó antes, los meses más peligrosos y los avisos de hoy.' },
+      { route: ZONA, target: '#zn-q', title: 'Mi zona', text: 'Elija un departamento, una provincia o un distrito: la página junta lo que pasó antes, los meses más peligrosos y los avisos de hoy.' },
       { route: '#/noticias', target: `${AM} .amap-head`, title: 'Noticias', text: 'Los avisos oficiales vigentes en un mapa y las noticias de cada departamento, agrupadas cuando varios medios cuentan lo mismo.' },
       { route: '#/datos', target: '[data-tour-id="explorer"] .row', title: 'Datos', text: 'Cada serie completa en tabla y gráfico, y en CSV para descargar.' },
       { route: '#/metodologia', target: '[data-tour-id="sources-all"] .section-head', title: 'Metodología', text: 'Todas las fuentes que usa el sitio, su estado en la última corrida diaria, las incidencias y los umbrales.' },
@@ -91,7 +95,9 @@ export const TOURS = [
     id: 'resumen', tab: '', next: 'boletin', title: 'Resumen', desc: 'Estados oficiales, vigencia de los datos e indicadores.',
     steps: [
       { route: '#/', target: '[data-tour-id="official-status"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: 'Estados oficiales', text: 'Lo que declaran el ENFEN (costa del Perú) y NOAA (Pacífico central), con la fecha del comunicado vigente y la del próximo.' },
-      { route: '#/', target: '#mine-slot', title: 'Su lugar', text: 'El último departamento, provincia o distrito que abra en Mi zona aparece aquí, con cuántos avisos oficiales lo tocan hoy y el nivel más alto. Se guarda solo en este navegador.' },
+      { route: '#/', target: '#mine-slot', title: 'Su lugar', text: () => (remembers()
+        ? 'El último departamento, provincia o distrito que abra en Mi zona aparece aquí, con cuántos avisos oficiales lo tocan hoy y el nivel más alto. Se guarda solo en este navegador.'
+        : 'Mi zona dice cuántos avisos oficiales tocan hoy su departamento, provincia o distrito. Este navegador no deja guardarlo: tendrá que elegirlo en cada visita.') },
       { route: '#/', target: '[data-tour-id="freshness"]', ensure: [opened('[data-tour-id="freshness"]', false)], title: '¿Qué tan recientes son estos datos?', text: 'Cada pestaña tiene este panel arriba (en el Resumen, después de los estados oficiales): dice si sus datos están al día. Ábralo para ver la fecha y el estado de cada uno.',
         demo: [{ click: '[data-tour-id="freshness"] > summary', say: 'Se abre el panel con cada dato, su fecha y su estado.', target: '[data-tour-id="freshness"]', pause: 900 }] },
       { route: '#/', target: '[data-tour-id="freshest"]', title: 'Lo más reciente', text: 'La temperatura del mar de la última semana en cada región Niño, con su tendencia. Es una observación: no equivale al ICEN ni a una declaración oficial.' },
@@ -225,11 +231,11 @@ export const TOURS = [
   {
     id: 'zona', tab: 'zona', next: 'noticias', title: 'Mi zona', desc: 'La historia, los meses críticos y los avisos de un lugar.',
     steps: [
-      { route: '#/zona?area=150110', target: '#zn-q', title: 'Elija su lugar', text: 'Escriba el nombre de un distrito, una provincia o un departamento y elija uno de la lista.' },
-      { route: '#/zona?area=150110', target: '#zn-root .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo y cuánto más con El Niño costero, en palabras; las cifras con su margen de error están debajo. Es historia, no pronóstico.' },
-      { route: '#/zona?area=150110', target: '#zn-hoy', title: 'Hoy', text: 'La fase del ENSO y los avisos oficiales vigentes que tocan este lugar, con el nivel que dio cada institución.' },
-      { route: '#/zona?area=150110', target: '.zn-season', title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },
-      { route: '#/zona?area=150110', target: '#zn-csv', title: 'Descargar', text: 'Los registros del lugar en CSV, con las 13 columnas del tablero del equipo de prevención y los metadatos de la Memoria: el mismo archivo que da la tabla de la Memoria con este lugar elegido.' },
+      { route: ZONA, target: '#zn-q', title: 'Elija su lugar', text: 'Escriba el nombre de un distrito, una provincia o un departamento y elija uno de la lista.' },
+      { route: ZONA, target: '#zn-hoy', title: 'Hoy', text: 'Los avisos oficiales que tocan este lugar: el nivel que les dio su institución, hasta cuándo valen y qué pide ese nivel.' },
+      { route: ZONA, target: '[data-parte="antes"] .grid', title: 'Qué pasó antes', text: 'Cuántos años hubo daños, cada cuánto tiempo y cuánto más con El Niño costero, en palabras; las cifras con su margen de error están debajo. Es historia, no pronóstico.' },
+      { route: ZONA, target: '.zn-season', title: 'Meses críticos', text: 'Cuántos registros hubo de cada peligro en cada mes: los más oscuros son los peores meses de ese peligro en este lugar.' },
+      { route: ZONA, target: '#zn-csv', title: 'Descargar', text: 'Los registros del lugar en CSV, con las 13 columnas del tablero del equipo de prevención y los metadatos de la Memoria: el mismo archivo que da la tabla de la Memoria con este lugar elegido.' },
     ],
   },
   {

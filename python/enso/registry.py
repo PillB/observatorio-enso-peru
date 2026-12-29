@@ -54,7 +54,8 @@ robots.txt llegue una verificación antirobots); su ``Crawl-delay`` se respeta.
 ``by_url[url]["hop"]``: el destino de una redirección que la medición no siguió
 porque su robots.txt no respondió; quien pida la URL lee el robots.txt de ese
 destino, no solo el de la URL (n8n lo lee en vez del de la URL), y ``robots``
-no queda ``allowed`` (ninguna lectura de la URL cubre la de su destino).
+no queda ``allowed`` (ninguna lectura de la URL cubre la de su destino). De lo
+medido desde el Perú no se guarda un destino que solo existe en esa red (T167).
 Cuenta la más reciente de hasta ``STALE_DAYS``, si después nadie alcanzó la URL.
 
 El registro no guarda la hora, el tiempo ni el tamaño de cada medición (siguen

@@ -31,6 +31,28 @@ export function tramoDe(i) {
     desde: desdeDe(m[5], i), incierta: Boolean(m[6]), entre: m[7] || '', alterna: m[8] || '', rango: colorPropio(i), principal: Boolean(ruta) };
 }
 
+/** «km 764+900 a 764+940» en metros: [764900, 764940]. Con un solo kilómetro, los dos iguales; si no se entiende, ``null``. */
+function metros(km) {
+  const [a, b = a] = [...km.matchAll(/(\d+)\+(\d{1,3})/g)].map((m) => Number(m[1]) * 1000 + Number(m[2]));
+  return a === undefined ? null : [Math.min(a, b), Math.max(a, b)];
+}
+
+/** En cuántos lugares distintos caen unos registros del MTC. El MTC anota cada daño, y varios pueden caer dentro de un cierre más largo de
+ * la misma vía: contarlos por separado exagera. El que no dice dónde cuenta como otro lugar. */
+export function lugaresDeVia(indicadores) {
+  const vias = new Map();
+  let n = 0;
+  for (const i of indicadores) {
+    const t = tramoDe(i), m = t && metros(t.km), clave = t && `${t.via}|${t.codigo.slice(0, 2)}`;
+    if (m) vias.set(clave, [...(vias.get(clave) || []), m]); else n += 1;
+  }
+  for (const suyos of vias.values()) {
+    let fin = -1;
+    for (const [a, b] of suyos.sort((x, y) => x[0] - y[0])) { if (a > fin) n += 1; fin = Math.max(fin, b); }
+  }
+  return n;
+}
+
 /** Lo cerrado primero y, en un mismo estado, lo más reciente. */
 const porGravedad = (a, b) => b.rango - a.rango || (b.desde ?? 0) - (a.desde ?? 0);
 const cuenta = (l, rango) => l.filter((x) => x.rango === rango).length;

@@ -32,8 +32,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -41,11 +42,15 @@ from .feeds import BEYOND_RECORD, STEP_BEYOND, ZERO_FILL, FormatChanged, Parsed
 from .feeds import cpc, godas, gobpe_enfen, imarpe_repo, peru
 from . import archive
 from . import catalogo
+from . import correcciones
+from . import n8n_flujos
 from . import partes
 from . import drift
+from .declaraciones import declaraciones
 from . import manual
 from . import rios
 from . import reports
+from . import retiradas
 from . import signals as sig
 
 SCHEMA = "observatorio-enso/4"
@@ -450,8 +455,10 @@ class PreviousPublication:
     #: último que falló. Así no se espera tres veces por cada uno, en el tiempo de las fuentes oficiales.
     DOWN_S = 120.0
 
-    def __init__(self, base: Optional[str], fetcher=None):
+    def __init__(self, base: Optional[str], fetcher=None, gone: retiradas.Withdrawn = retiradas.NONE):
         self.base = base.rstrip("/") if base else None
+        #: Las notas retiradas: ningún histórico de la publicación anterior las trae de vuelta (``_joined``).
+        self.gone = gone
         self.fetcher = fetcher
         self._cache: dict[str, Any] = {}
         self.state: dict[str, str] = {}
@@ -526,7 +533,7 @@ class PreviousPublication:
             return None  # sin publicación anterior: como cualquier otro archivo, sin estado («missing» por omisión)
         index = self.get(partes.INDEX, tries=tries)
         if self.state.get(partes.INDEX) == "missing":
-            return self._read(name, tries, 5.0, binary=False)
+            return self.gone.published(name, self._read(name, tries, 5.0, binary=False))
         if not isinstance(index, dict):
             self.state[name] = "unreachable"
             return None
@@ -537,7 +544,7 @@ class PreviousPublication:
         self.state[name] = "ok" if text is not None else "unreachable"
         if why:
             self.problems[name] = why
-        return text
+        return self.gone.published(name, text)
 
     def get(self, name: str, tries: int = 1, carry: bool = False) -> Optional[Any]:
         """JSON de la publicación anterior (o None); ``state[name]`` dice por qué falta.
@@ -1995,7 +2002,7 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
                     continue
                 if not isinstance(obj, dict):
                     continue
-                carried[name] = obj = {k: v for k, v in obj.items() if k not in common}
+                carried[name] = obj = previous.gone.carried(name, {k: v for k, v in obj.items() if k not in common})
                 if name == "news/feeds.json":
                     # Dice de cuándo son los estados y que esta corrida no agregó notas.
                     obj["carriedFrom"] = obj.get("carriedFrom") or json.loads(body).get("generatedAt")
@@ -2052,7 +2059,9 @@ def write_publication(out: Path, acquired: dict[str, Acquired], b: Builder, offi
             log.add("warning", "boletin", "build", "boletin-sin-anterior",
                     "No se pudo leer el boletín publicado: la numeración de ediciones vuelve a empezar.")
         bol_site = os.environ.get("SITE_URL") or BOL.SITE
-        bol = BOL.build(feed, official, escenario, now, prev_bol, freshness, site=bol_site)
+        bol = BOL.build(feed, official, escenario, now, prev_bol, freshness, site=bol_site, corrections=bulletin_corrections(log))
+        warn_held_corrections(log, bol)
+        warn_undated_reports(log, bol)
         dump("boletin.json", bol)
         (tmp / "boletin-correo.html").write_text(bol["email"]["html"], encoding="utf-8")
         (tmp / "boletin.xml").write_text(BOL.atom_feed(bol, bol_site), encoding="utf-8")
@@ -2309,7 +2318,9 @@ def run(out: Path, previous: Optional[str], fixtures: Optional[Path] = None, off
                       plan=plan if fixtures is None else None, max_seconds=OFFICIAL_REQUEST_MAX_S,
                       budget_s=OFFICIAL_BUDGET_S if fixtures is None else None,
                       robots=live, robots_known=registry.url_robots() if live else None)
-    prev = PreviousPublication(previous, fetcher)
+    n8n_flujos.watch(log, n8n, fetcher, live)
+    gone = withdrawn_notes(log, offline=fixtures is not None)
+    prev = PreviousPublication(previous, fetcher, gone)
     raw_day = today or (started.date() if fixtures is None else _fixture_date(fixtures)) or started.date()
     if today is None:
         today = (run_date(started) if fixtures is None else _fixture_date(fixtures)) or run_date(started)
@@ -2446,7 +2457,7 @@ RELAY_TOKEN_WARN_DAYS = 21
 #: Lo mínimo que debe saber recolectar el kit del Perú (``tools.peru_collector.COLLECTOR_CONTRACT``, que el
 #: recolector anota en el índice y en el latido). Sube junto con el del kit cuando el sitio pasa a necesitar
 #: algo que solo baja un kit nuevo; un kit anterior (sin el número: 0) recibe el aviso «relay-kit-outdated».
-MIN_COLLECTOR_CONTRACT = 5  # los PDF del COEN y la cuenta de muertes del SINADEF
+MIN_COLLECTOR_CONTRACT = 6  # los PDF del COEN y la cuenta de muertes del SINADEF, que un kit 5 no sabe leer
 #: Tiempo máximo para empezar a pedir feeds de noticias (el paso del pipeline tiene 26 min).
 NEWS_DEADLINE_S = 600
 #: Tiempo total de cada pedido de un feed (el plazo del cliente es por lectura, no por pedido).
@@ -2464,6 +2475,44 @@ READER_KEEP_DAYS = 14
 #: Margen sobre READER_MIN_HOURS: los feeds se piden hasta 26 min (límite del paso del pipeline) después de
 #: la hora que anota su estado, que es la de inicio de la corrida.
 READER_SLACK_HOURS = 0.5
+
+
+def bulletin_corrections(log: EventLog) -> list[dict]:
+    """Las correcciones de avisos ya mandados (``config/correcciones-boletin.json``). Una mal escrita no sale, y se avisa."""
+    good, bad = correcciones.load()
+    for why in bad:
+        log.add("error", "boletin", "build", "correccion-invalida", why)
+    return good
+
+
+def warn_held_corrections(log: EventLog, bol: dict) -> None:
+    """Las correcciones que esperan: a que alguien las escriba de nuevo, o a que se arregle el dato."""
+    for key in bol["correctionsHeld"]:
+        if key in bol["correctionsStale"]:
+            log.add("error", "boletin", "build", "correccion-vieja",
+                    f"{key}: la corrección no se publicó: después de escribirla, el boletín dijo un nivel más alto; hay que escribirla de nuevo.")
+        else:
+            log.add("error", "boletin", "build", "correccion-sin-arreglo",
+                    f"{key}: la corrección no se publicó: el boletín todavía muestra ese aviso con el nivel equivocado.")
+
+
+def warn_undated_reports(log: EventLog, bol: dict) -> None:
+    """Los reportes de daños sin una fecha legible del hecho: el Boletín no los cuenta como de estas horas ni dice que no lo sean."""
+    undated = [r for r in bol["reports"] if r["fact"] == "sin-fecha"]
+    if undated:
+        log.add("warning", "boletin", "build", "reporte-sin-fecha",
+                f"{len(undated)} de {len(bol['reports'])} reportes del INDECI sin una fecha legible del hecho, fuera de la cuenta de 72 horas: "
+                + "; ".join(f"{r['title']} ({r['url']})" for r in undated[:5])
+                + (f"; y {len(undated) - 5} más" if len(undated) > 5 else "") + ".")
+
+
+def withdrawn_notes(log: EventLog, offline: bool) -> retiradas.Withdrawn:
+    """La lista de notas retiradas (ninguna en una corrida sin red, que lee fixtures); a ciegas (sin la clave) avisa,
+    porque la corrida deja fuera toda la prensa."""
+    gone = retiradas.NONE if offline else retiradas.load()
+    if gone.blind:
+        log.add("error", "news", "fetch", "withdrawn-notes-unreadable", retiradas.BLIND_MESSAGE)
+    return gone
 
 
 def read_reader_state(path: Optional[Path]) -> dict:
@@ -2519,7 +2568,7 @@ def read_history_backup(history_dir: Optional[Path]) -> str:
     except (OSError, EOFError, zlib.error):
         return ""
     for t in texts:
-        for line in t.splitlines():
+        for line in t.split("\n"):  # como news.read_jsonl
             try:
                 item = json.loads(line)
             except ValueError:
@@ -2774,7 +2823,7 @@ def zone_levels(feed: dict, fetcher, log: EventLog, find_new=None, now: Optional
     _guarded("los boletines de corto plazo del COEN", idesep.short_term, items, log)
     # Uno por uno: un dibujo roto deja sin zonas a ese aviso, que vale en los departamentos que nombra, y no a los demás.
     for it in items:
-        _guarded(f"«{str(it.get('title'))[:80]}»", idesep.drawn_zones, [it], log)
+        _guarded(f"«{str(it.get('title'))[:80]}»", partial(idesep.drawn_zones, now=now), [it], log)
 
 
 def _guarded(what: str, give_zones, items: list[dict], log: EventLog) -> None:
@@ -2890,15 +2939,25 @@ def _log_feed_inactive(st: dict, log: EventLog) -> None:
                                  "avisos vacía es normal si no hay avisos vigentes)." + since + check))
 
 
+#: Qué se publicó de una entrada que su lector no pudo leer entera, y dónde corregirlo (``feed-titles-unread``).
+_UNREAD_SAYS = {
+    "indeci-coen": "entrada(s) con un titular que el lector no reconoce ({sample}). Se publican con el titular tal cual, sin el peligro "
+                   "ni el lugar leídos, y un peligro inducido por el hombre podría no filtrarse. Revisar la forma del titular en "
+                   "enso/hazardparse.py (parse_coen).",
+    "dhn-avisos": "aviso(s) recientes que el lector no entendió del todo ({sample}). Se publican: sin un título legible, con el que "
+                  "escribió la DHN; sin el nivel de cada tramo o la velocidad de cada viento, para toda la costa y sin decir ninguno; sin "
+                  "reconocer todos los lugares de un viento, con el más fuerte para toda la costa. Revisar el formato en "
+                  "enso/hazardparse.py (parse_dhn_avisos) o, si es de viento, agregar la localidad o la palabra en enso/dhn_viento.py.",
+}
+
+
 def _log_titles_unread(st: dict, log: EventLog) -> None:
-    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN) no
-    se pudieron leer: salen con el titular sin reescribir y sin saber si son un peligro natural. Desde el 20 de
-    diciembre de 2026 el COEN titulaba con el nombre del archivo y eso no avisaba nada."""
+    """``feed-titles-unread``: el feed respondió, pero algunas entradas que el lector reconoce (un reporte del COEN, un aviso de
+    la DHN) no se pudieron leer enteras: salen como vinieron y se avisa. Desde el 20 de diciembre de 2026 el COEN titulaba con
+    el nombre del archivo y eso no avisaba nada."""
     sample = "; ".join(f"«{t}»" for t in st.get("unreadSample") or [])
-    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread",
-            f"{st['name']}: {st['unreadTitles']} entrada(s) con un titular que el lector no reconoce ({sample}). Se "
-            "publican con el titular tal cual, sin el peligro ni el lugar leídos, y un peligro inducido por el hombre "
-            "podría no filtrarse. Revisar la forma del titular en enso/hazardparse.py (parse_coen).")
+    says = _UNREAD_SAYS.get(st["id"], _UNREAD_SAYS["indeci-coen"]).format(sample=sample)
+    log.add("warning", f"news-{st['id']}", "parse", "feed-titles-unread", f"{st['name']}: {st['unreadTitles']} {says}")
 
 
 def _feed_status_events(st: dict, feed, before: dict, now: datetime, log: EventLog) -> None:
@@ -2977,6 +3036,14 @@ def _log_coen_documents(stats: dict, known: int, max_tries: int, log: EventLog) 
                 "Ver news/documentos.json.")
 
 
+def _follow_quakes(feeds: list, previous: "PreviousPublication") -> list:
+    """El PTWC recibe los sismos cuya amenaza ya se publicó: su mensaje final pasa el filtro aunque el sismo sea lejano."""
+    from . import sourcefeed
+
+    quakes = sourcefeed.open_quakes(previous.get("feed.json", carry=True))
+    return [replace(f, follow=quakes) if f.id == sourcefeed.PTWC else f for f in feeds]
+
+
 def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublication, log: EventLog,
                  now: datetime, raw_dir: Optional[Path], history_dir: Optional[Path] = None,
                  reader: Optional[set[str]] = None, history_absent: bool = False,
@@ -3051,7 +3118,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
     if not isinstance(prev_feeds, dict):
         prev_feeds = {}
     prev_status = {st.get("id"): st for st in prev_feeds.get("feeds") or [] if isinstance(st, dict)}
-    state = read_reader_state(reader_state)
+    state = previous.gone.reader(read_reader_state(reader_state))
     recent, restored = {}, []
     # El histórico publicado: las notas guardadas en el estado que ya están en él no hace falta guardarlas más.
     prev_text = previous.get_text("news/items.jsonl", tries=3) or ""
@@ -3135,10 +3202,11 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
                     f"pidieron por última vez. Se piden {READER_MIN_HOURS} h después de esta corrida.")
             pending.update({N.FEED_BY_ID[fid].url: {"status": st, "items": []} for fid, st in unknown.items()})
             write_reader_state(reader_state, pending)
+    asked = _follow_quakes([f for f in N.FEEDS if f.id not in barred | set(recent) | set(unknown)], previous)
     try:
-        found, status, raw = N.collect(fetch, now, feeds=[f for f in N.FEEDS if f.id not in barred | set(recent) | set(unknown)],
+        found, status, raw = N.collect(fetch, now, feeds=asked,
                                        deadline=None if fixtures is not None else NEWS_DEADLINE_S, on_result=on_result,
-                                       copy=getattr(fetcher, "copy", None))
+                                       copy=getattr(fetcher, "copy", None), gone=previous.gone)
     finally:
         if fixtures is None:
             news_fetcher.close()
@@ -3191,7 +3259,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
     # «restarted»: una corrida anterior publicó un histórico incompleto. Si feeds.json no se pudo leer no
     # se sabe, y se supone que sí: completarlo con la copia no cambia nada si no faltaba nada.
     restarted = bool((prev_feeds.get("history") or {}).get("restarted")) or feeds_state == "unreachable"
-    backup_text = read_history_backup(history_dir) if history_dir is not None else ""
+    backup_text = previous.gone.jsonl(read_history_backup(history_dir)) if history_dir is not None else ""
     backup = "ok" if backup_text else ("absent" if history_absent else ("unavailable" if history_dir is not None else None))
     was = f" ({had} notas)" if had else ""
     complete = True
@@ -3255,6 +3323,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         prev_text += "\n"
     jsonl = prev_text + "".join(json.dumps(i, ensure_ascii=False, separators=(",", ":")) + "\n" for i in added)
     items = history + added
+    N.todays_texts(items, found)
     # Del aviso a su documento: el PDF que enlaza cada publicación del COEN dice los departamentos, provincias o
     # distritos expuestos, la vigencia y el texto del aviso (``documentos``). Lo leído se publica y la corrida
     # siguiente no lo vuelve a pedir; se aplica en memoria, también a notas que el histórico ya tenía.
@@ -3300,6 +3369,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         ov_source = "fixture" if overrides else "ninguna"
     else:
         overrides, ov_source = GO.fetch_overrides(getattr(fetcher, "client", None), previous, log)
+    overrides = previous.gone.fixes(overrides, items)  # solo traen el id, que sale del enlace y el titular
     geo_quality = GO.apply_all(items, overrides, N.FEED_BY_ID, log=log, now=now)
     geo_quality["overridesSource"] = ov_source
     if geo_quality["overrides"]["rejected"]:
@@ -3343,7 +3413,8 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
         "feeds": {"feeds": status, "history": {"items": len(items), "added": len(added),
                                                "since": min((i["first_seen"] for i in items), default=None),
                                                **({"restarted": True} if not complete else {})}},
-        "clusters": {"days": 14, "clusters": N.cluster(items, now, current=found + restored), "departmentNames": department_names()},
+        "clusters": {"days": 14, "clusters": N.cluster(items, now, current=found + restored), "departmentNames": department_names(),
+                     "declaraciones": declaraciones(N.vigentes(items, found + restored), now)},
         "geo": {"items": {"generatedAt": now.isoformat(timespec="seconds"), "items": listed},
                 "official": GO.official_ids(items, now, N.FEED_BY_ID), "overrides": {"source": ov_source, "overrides": overrides},
                 "quality": geo_quality, "ubigeo": GO.console_gazetteer()},

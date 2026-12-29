@@ -78,21 +78,30 @@ def _mtc(hasta: datetime) -> datetime:
     return hasta + timedelta(hours=20 if hasta.astimezone(LIMA).hour else 24)
 
 
+def _habil_siguiente(hasta: datetime) -> datetime:
+    """El corte del siguiente día hábil, hasta el final de ese día."""
+    return datetime.combine(habil(hasta.astimezone(LIMA).date(), 1), time(23, 59, 59), LIMA).astimezone(UTC)
+
+
 _QUEBRADAS = Ritmo(24, _tras(37), "Sale cada día hacia la 1 de la tarde")
 _CDC = Ritmo(7 * 24, _tras(19 * 24), "Sale hasta 12 días después de cerrar cada semana")
+_SALA = Ritmo(7 * 24, _tras(12 * 24), "Sale el miércoles o jueves después de cerrar cada semana")
 RITMOS: dict[str, Ritmo] = {
     **dict.fromkeys(("senamhi-quebradas", "senamhi-expuestos-vias", "senamhi-expuestos-salud", "senamhi-expuestos-escuelas",
                      "senamhi-expuestos-ccpp"), _QUEBRADAS),
     "mtc-vias": Ritmo(12, _mtc, "Salen dos al día, antes de las 8 de la mañana y en la noche"),
     "inei-precios": Ritmo(30 * 24, _tras(35 * 24), "Sale el primer día de cada mes"),
     "midagri-mercado": Ritmo(24, _midagri, "Sale de lunes a viernes, uno o dos días después"),
-    **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias", "cdc-leptospirosis"), _CDC),
-    "cdc-dengue": Ritmo(7 * 24, _tras(12 * 24), "Sale el miércoles o jueves después de cerrar cada semana"),
+    "cdc-leptospirosis-boletin": _CDC,
+    **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias"), _SALA),
+    **dict.fromkeys(("cdc-dengue", "cdc-leptospirosis"), Ritmo(24, _habil_siguiente, "Se actualiza de lunes a viernes")),
+    "minsa-camas-dengue": Ritmo(24, _tras(30), "Los hospitales declaran sus camas cada mañana"),
+    "coen-reportes": Ritmo(24, _tras(30), "Salen varios al día, y los baja nuestro equipo en el Perú"),
     "defunciones": Ritmo(24, _tras(47), "Lo cuenta cada noche nuestro equipo en el Perú"),
     "defensoria-conflictos": Ritmo(30 * 24, _tras(62 * 24), "Sale cada mes, durante el mes siguiente"),
 }
 #: Las que no llegan directo de la institución: si faltan, lo primero es revisar lo nuestro.
-POR_NOSOTROS = {"defunciones": "nuestro equipo en el Perú", "titulares": "nuestro lector de noticias"}
+POR_NOSOTROS = {"defunciones": "nuestro equipo en el Perú", "titulares": "nuestro lector de noticias", "declaraciones": "nuestro lector de noticias"}
 
 
 # --- De quién es el atraso -----------------------------------------------------------------------------------------------
@@ -144,6 +153,15 @@ def explica(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[Atras
         return Atraso(causa, f"{frase}. {ritmo.cuando}; con los feriados, el siguiente se espera hasta el {_dia(debia)}", None)
     return Atraso(causa, f"{frase}. {ritmo.cuando}; el siguiente debía estar el {_dia(debia, ritmo.cada <= 24)}", debia,
                   max(MARGEN_MINIMO, ritmo.cada / 4))
+
+
+def sin_el_siguiente(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[str]:
+    """Las vías cambian de un turno a otro: si ya debía haber otro reporte, la fuente no está «Al día», aunque el suyo todavía valga. El
+    28 de diciembre de 2026 a las 9 de la noche decía «Al día» sobre el del 27, sin los cierres nuevos."""
+    if fuente.id not in ("mtc-vias", "mtc-tramos") or not lectura.datos_hasta:
+        return None
+    debia = _mtc(lectura.datos_hasta)
+    return f"Ya debía haber otro reporte desde el {_dia(debia, con_hora=True)}" if horas(ahora, debia) >= MARGEN_MINIMO else None
 
 
 # --- A quién se avisa ----------------------------------------------------------------------------------------------------

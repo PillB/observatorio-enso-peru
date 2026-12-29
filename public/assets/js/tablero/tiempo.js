@@ -58,3 +58,9 @@ export function hace(horas) {
   if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;
   return horas < 48 ? `hace ${Math.floor(horas)} h` : `hace ${Math.floor(horas / 24)} días`;
 }
+
+/** «noche del 28 dic»: el reporte de vías da su día y su turno. El lector pone el mediodía para el de la noche, y las cero horas para el de la mañana. */
+export function turnoDe(iso) {
+  const t = Date.parse(iso);
+  return `${reloj(iso) >= '12:00' ? 'noche' : 'mañana'} del ${fechaCorta(diaLima(t))}`;
+}

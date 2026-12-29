@@ -1,6 +1,6 @@
 """Arma ``tablero-prospectiva/1``: lo que viene en los próximos 14 días.
 
-    python -m enso.tablero.prospectiva --corridas CARPETA --salida prospectiva.json [--demo] [--sin-bajar]
+    python -m enso.tablero.prospectiva --corridas CARPETA --salida prospectiva.json [--estaciones CARPETA] [--demo] [--sin-bajar]
 
 Junta tres modelos: lluvia del ECMWF (``pro_lluvia``), crecidas y deslizamientos del SENAMHI (``pro_senamhi``). Cada uno
 falla por su cuenta y lo dice en ``corridas``. Si la corrida nueva del ECMWF no llegó, se usa la anterior, rotulada, hasta
@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import pro_archivo, pro_lluvia, pro_senamhi
+from . import pro_archivo, pro_lluvia, pro_senamhi, verificacion
 from .pro_ecmwf import LIMA, bajar, candidatas
 from .pro_red import FuenteError, cliente_http, pide
 
@@ -56,7 +56,7 @@ def lluvia(carpeta: Path, ahora: datetime) -> tuple[dict, list[dict]]:
     return _ficha_lluvia(ultima, "ok", None), pronosticos
 
 
-def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo: bool, verificacion: list[dict]) -> dict:
+def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo: bool, comprobado: list[dict]) -> dict:
     hoy = ahora.astimezone(LIMA).date()
     ficha, pronosticos = lluvia(carpeta, ahora)
     modelos = [pro_senamhi.sonics(trae, hoy, iso(ahora)), pro_senamhi.silvia(trae, hoy, iso(ahora))]
@@ -65,8 +65,19 @@ def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo
         "corridas": [ficha, *(m.ficha for m in modelos)],
         "pronosticos": pronosticos + [p for m in modelos for p in m.pronosticos],
         "expuestos": [e for m in modelos for e in m.expuestos],
-        "verificacion": verificacion,
+        "verificacion": comprobado,
     }
+
+
+def comprobacion(corridas: Path, estaciones: Optional[Path], ahora: datetime) -> list[dict]:
+    """Cuánto acertó la lluvia, o nada. Que falte la lluvia medida o no se lea no detiene el pronóstico: se avisa."""
+    if estaciones is None or not (estaciones / "aparatos.csv").exists():
+        return []
+    try:
+        return verificacion.comprueba(corridas, estaciones, ahora.astimezone(LIMA).date())
+    except (FuenteError, OSError, ValueError, KeyError, TypeError) as e:
+        print(f"::warning::No se pudo comparar la lluvia con lo medido: {e!r}", file=sys.stderr)
+        return []
 
 
 def escribe(ruta: Path, doc: dict) -> None:
@@ -80,6 +91,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--corridas", type=Path, required=True, help="carpeta del archivo de corridas (pro_archivo)")
     ap.add_argument("--salida", type=Path, required=True)
+    ap.add_argument("--estaciones", type=Path, help="carpeta con la lluvia medida (rama data-estaciones); sin ella no se comprueba")
     ap.add_argument("--demo", action="store_true", help="marca el documento como datos de ejemplo")
     ap.add_argument("--sin-bajar", action="store_true", help="usa solo las corridas ya guardadas")
     a = ap.parse_args(argv)
@@ -89,7 +101,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             pro_archivo.completar(a.corridas, ahora, lambda c: bajar(c, cliente))
             pro_archivo.podar(a.corridas, ahora)
         try:
-            doc = documento(a.corridas, ahora, lambda u: pide(cliente, u), a.demo, [])
+            doc = documento(a.corridas, ahora, lambda u: pide(cliente, u), a.demo, comprobacion(a.corridas, a.estaciones, ahora))
         except (FuenteError, OSError) as e:
             print(f"::error::No se pudo armar la prospectiva: {e}", file=sys.stderr)
             return 2
