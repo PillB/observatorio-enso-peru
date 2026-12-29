@@ -153,7 +153,7 @@ function enAgua({ lista }) {
   if (!i || !vivo(i) || i.valor === null) return falta(base, i || lista.find((x) => x.fuente === 'sunass-cortes'));
   const sin = callados(lista), que = juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : '');
   const calla = sin.length ? { corto: `sin dato de ${lugares(sin.map((x) => x.nombre))}`, largo: juntos(que, ...sin.map((x) => `${x.nombre}: ${x.motivo}`)) } : { corto: '', largo: '' };
-  return dado(base, fmtNumber(i.valor), juntos(que, calla.corto), i, { largo: calla.largo, cambio: desdeAntes(i) });
+  return dado(base, fmtNumber(i.valor), que, i, { largo: calla.largo, cambio: desdeAntes(i), aparte: { corto: calla.corto, largo: sin.map((x) => `${x.nombre}: ${x.motivo}`).join('; ') } });
 }
 
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
@@ -226,6 +226,7 @@ const semanal = (id) => (_, filas) => {
   return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : CASO_POR_CASO.includes(id) ? v : ''), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
 };
 
+/** ``aparte``: {corto, largo}, lo que hay que saber de un número en cualquier periodo: quién no informó, o lo que pasa ahora. Lo corto va en la tarjeta si la pantalla no es baja. */
 /** Las camas que informan los hospitales del MINSA y de las regiones: EsSalud y los privados no están, y se dice. */
 const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => {
   const i = dePais(filas.find((f) => f.id === 'salud')?.lista || [], familia), base = { id, que, certeza: 'ocurre' };
@@ -236,14 +237,16 @@ const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => 
 const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
 function enCamasLibres(f, filas) {
   const x = enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')(f, filas), son = sinUci(filas.find((y) => y.id === 'salud')?.lista || []);
-  return x.hay && son.length ? { ...x, extra: juntos(x.extra, `sin UCI libre: ${lugares(son)}`), largo: `${x.largo}; sin UCI libre en esos hospitales: ${enLista(son)}` } : x;
+  const corto = `sin UCI libre: ${lugares(son)}`, largo = `sin UCI libre en esos hospitales: ${enLista(son)}`;
+  return x.hay && son.length ? { ...x, largo: `${x.largo}; ${largo}`, aparte: { corto, largo: `ahora, ${largo}` } } : x;
 }
 /** Las ocupadas por dengue están en cualquier servicio: las libres de sus unidades no son toda la capacidad en uso. Solo si las dos cifras son del mismo corte. */
 function enCamasDengue(f, filas) {
   const x = enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas con dengue', '', true)(f, filas), lista = filas.find((y) => y.id === 'salud')?.lista || [];
   const [todas, libres] = ['camas-dengue-ocupadas', 'camas-uviclin-libres'].map((id) => dePais(lista, id)), suyas = libres && vivo(libres) && libres.denominador ? libres.denominador - libres.valor : null;
   if (!x.hay || suyas === null || libres.datosHasta !== todas.datosHasta || suyas > todas.valor) return x;
-  return { ...x, largo: `${fmtNumber(suyas)} en las unidades solo para dengue y ${fmtNumber(todas.valor - suyas)} en otros servicios` };
+  const largo = `${fmtNumber(suyas)} en las unidades solo para dengue y ${fmtNumber(todas.valor - suyas)} en otros servicios`;
+  return { ...x, largo, aparte: { corto: '', largo: `ahora, ${largo}` } };
 }
 /** «Hospital de Barranca»: de quién es la nota. */
 const ESTABLECIMIENTO = /(?:hospital|red de salud|(?:centro|puesto|establecimiento) de salud|essalud)[^:;,.]*/i;

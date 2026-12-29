@@ -230,11 +230,11 @@ test('si uno de los dos días fue feriado, la comparación de camas lo dice', ()
 test('los departamentos sin una cama de UCI libre se nombran, aunque el país vaya en verde', () => {
   const uci = (codigo, nombre, valor, denominador) => ({ ...ind('camas-uci-disponibles', codigo, 'salud', { valor, denominador }), ambito: { nivel: 'departamento', codigo, nombre } });
   const x = (...l) => numeroDe('sanitario', 'camas', ind('camas-disponibles', 'PE', 'salud', { valor: 90, denominador: 100 }), ...l);
-  assert.equal(x(uci('20', 'Piura', 0, 54), uci('15', 'Lima', 45, 515), uci('09', 'Huancavelica', 0, 0)).extra, 'de 100; sin UCI libre: Piura');
+  assert.equal(x(uci('20', 'Piura', 0, 54), uci('15', 'Lima', 45, 515), uci('09', 'Huancavelica', 0, 0)).aparte.corto, 'sin UCI libre: Piura');
   const tres = x(uci('24', 'Tumbes', 0, 11), uci('20', 'Piura', 0, 54), uci('23', 'Tacna', 0, 6));
-  assert.equal(tres.extra, 'de 100; sin UCI libre: 3 dep.');
+  assert.equal(tres.aparte.corto, 'sin UCI libre: 3 dep.');
   assert.match(tres.largo, /MINSA y regiones; sin UCI libre en esos hospitales: Piura, Tacna y Tumbes$/);
-  assert.equal(x(uci('20', 'Piura', 1, 54)).extra, 'de 100');
+  assert.equal(x(uci('20', 'Piura', 1, 54)).aparte, undefined);
 });
 
 test('sin una lectura anterior, o si es la misma, no hay marca: una raya diría que se comparó', () => {
@@ -844,11 +844,11 @@ test('un tramo cerrado por un huaico está en los dos números, y se dice cuánt
 test('el agua nombra a quien dejó de anotar, y no a una fuente que falló por otra cosa', () => {
   const mudo = (codigo, nombre, motivo = 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay') => ({ ...ind('agua-cortes', codigo, 'agua', { estado: 'sin_dato', motivo }), ambito: { nivel: 'departamento', codigo, nombre } });
   const x = (...l) => numeroDe('servicios', 'agua', ind('agua-cortes', 'PE', 'agua', { valor: 12 }), ...l);
-  assert.match(x(mudo('20', 'Piura')).extra, /sin dato de Piura$/);
+  assert.match(x(mudo('20', 'Piura')).aparte?.corto ?? '', /sin dato de Piura$/);
   assert.match(x(mudo('20', 'Piura')).largo, /Piura: EPS UNA no anota cortes desde el 11\/12$/);
-  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica')).extra, /sin dato de Piura e Ica$/);
-  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica'), mudo('24', 'Tumbes')).extra, /sin dato de 3 dep\.$/);
-  assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).extra, /sin dato/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica')).aparte?.corto ?? '', /sin dato de Piura e Ica$/);
+  assert.match(x(mudo('20', 'Piura'), mudo('11', 'Ica'), mudo('24', 'Tumbes')).aparte?.corto ?? '', /sin dato de 3 dep\.$/);
+  assert.doesNotMatch(x(mudo('20', 'Piura', 'No respondió')).aparte?.corto ?? '', /sin dato/);
 });
 
 test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos cifras son del mismo corte', () => {
