@@ -139,12 +139,15 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
     ("autodema-embalses", "alertas", "Volumen diario de ocho represas de las cuencas Chili y Colca (SIMHEI)", "AUTODEMA",
      "https://simhei.autodema.gob.pe/", "Llenado de los embalses de Arequipa, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("pechp-chira-piura", "alertas", "Informe hidrometeorológico diario de los ríos Chira y Piura", "PECHP, Gobierno Regional de Piura",
+     "https://servicios.regionpiura.gob.pe/datosh", "Caudal de los ríos Chira y Piura, lo que suelta y guarda Poechos y lluvia de las "
+     "estaciones del operador, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
-    ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
-     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", _TABLERO, PUBLICA),
+    ("cdc-dengue", "alertas", "Salas situacionales de dengue: la diaria, con casos y muertes por departamento y semana, y la semanal, con la población y los años anteriores", "MINSA, CDC Perú",
+     "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue", "Salud, en el tablero estratégico, con su fecha de corte", _TABLERO, PUBLICA),
     ("cdc-observatorio-clima", "alertas", "Observatorio de Clima y Salud: casos de dengue por distrito y semana desde 2018", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/", "Ajustar y probar el modelo de dengue por distrito", _TABLERO, PUBLICA),
     ("cdc-dengue-distrito", "alertas", "Sala situacional diaria de dengue: casos por distrito y semana", "MINSA, CDC Perú",

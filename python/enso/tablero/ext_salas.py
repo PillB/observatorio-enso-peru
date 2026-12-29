@@ -26,7 +26,7 @@ import httpx
 
 from ..textnorm import fold
 from . import ext_cdc
-from .ext_base import Contexto, FuenteCaida, departamentos, numero
+from .ext_base import Contexto, FuenteCaida, departamentos, iso, numero, reciente
 from .ext_base import _gaz as gazetteer
 from .ext_salud import fechas_se
 
@@ -274,10 +274,19 @@ def _incompleta(sala: Sala, d: dict) -> list[tuple[str, str]]:
     return [("tablero-fuente-caida", f"a la edición le faltan {len(faltan)} partes: {', '.join(faltan)}")] if faltan else []
 
 
+def _pendiente(sala: Sala, guardada: dict) -> list[str]:
+    """Lo que faltó de la edición y todavía se vuelve a pedir."""
+    return _faltan(sala, guardada["datos"]) if guardada["intentos"] < MAX_INTENTOS else []
+
+
+def _de_memoria(guardada: dict) -> tuple[tuple, dict]:
+    return (date.fromisoformat(guardada["corte"]), *guardada["semana"]), guardada["datos"]
+
+
 def _completa(ctx: Contexto, sala: Sala, corte: tuple, guardada: dict) -> list[tuple[str, str]]:
     """Pide lo que faltó de una edición que ya se tiene. Si vuelve a fallar, lo que hay sigue valiendo."""
-    faltan = _faltan(sala, guardada["datos"])
-    if not faltan or guardada["intentos"] >= MAX_INTENTOS:
+    faltan = _pendiente(sala, guardada)
+    if not faltan:
         return []
     guardada["intentos"] += 1
     try:
@@ -294,17 +303,19 @@ def edicion(ctx: Contexto, sala: Sala, corte_de: Callable[[str], tuple]) -> tupl
     """((día, año, semana), datos, avisos). Una edición se consulta una vez y queda en la memoria; si la página no responde o la
     nueva no se entiende, sigue la anterior con su fecha: vence sola."""
     guardada: Optional[dict] = ctx.estado.get(sala.clave)
+    if reciente(guardada, "visto", ctx.ahora, ext_cdc.MIRA_H) and not _pendiente(sala, guardada):
+        return *_de_memoria(guardada), _incompleta(sala, guardada["datos"])
     try:
         corte = corte_de(ctx.pedir(f"{sala.clave}.html", sala.pagina).decode("utf-8", errors="replace"))
         if guardada and guardada["corte"] == corte[0].isoformat():
+            guardada["visto"] = iso(ctx.ahora)
             dichos = _completa(ctx, sala, corte, guardada)
             return corte, guardada["datos"], dichos or _incompleta(sala, guardada["datos"])
         datos = _pide(ctx, sala, corte, [])
         _suman(datos, *corte[1:])
-        ctx.estado[sala.clave] = {"corte": corte[0].isoformat(), "semana": list(corte[1:]), "datos": datos, "intentos": 0}
+        ctx.estado[sala.clave] = {"corte": corte[0].isoformat(), "semana": list(corte[1:]), "datos": datos, "intentos": 0, "visto": iso(ctx.ahora)}
         return corte, datos, _incompleta(sala, datos)
     except FuenteCaida as exc:
         if not guardada:
             raise
-        return (date.fromisoformat(guardada["corte"]), *guardada["semana"]), guardada["datos"], [
-            ("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]
+        return *_de_memoria(guardada), [("tablero-fuente-caida", f"se sigue con la edición anterior: {exc}")]

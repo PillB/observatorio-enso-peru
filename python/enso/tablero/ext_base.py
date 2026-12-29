@@ -85,6 +85,13 @@ def horas(a: datetime, b: datetime) -> float:
     return (a - b).total_seconds() / 3600
 
 
+def reciente(guardada: Optional[dict], cuando: str, ahora: datetime, tope_h: float) -> bool:
+    """Si ``guardada[cuando]``, la hora en que se le preguntó a la fuente, tiene menos de ``tope_h`` horas. Entonces no se le
+    vuelve a preguntar. Lo guardado sin esa hora, o con una que todavía no llega, se pregunta."""
+    hora = (guardada or {}).get(cuando)
+    return bool(hora) and 0 <= horas(ahora, desde_iso(hora)) < tope_h
+
+
 #: Lo que el reloj de una estación puede ir adelantado al de la corrida, que se fija al empezar y dura unos minutos.
 ADELANTO = timedelta(minutes=15)
 
@@ -229,6 +236,8 @@ class Lectura:
     detalle: Optional[str] = None
     avisos: list[tuple[str, str]] = field(default_factory=list)
     leida: bool = True
+    #: De dónde salió esta vez, si la fuente tiene dos páginas: la ficha enlaza esa.
+    pagina: Optional[str] = None
 
 
 def indicador(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, donde: dict, valor, hasta: datetime, *,

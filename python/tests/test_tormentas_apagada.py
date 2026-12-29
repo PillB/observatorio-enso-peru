@@ -345,6 +345,17 @@ def test_una_vuelta_trabada_se_mata_sola_y_deja_empezar_a_la_siguiente(tmp_path)
         assert es_mio
 
 
+@pytest.mark.parametrize("trabada", ["from tools import radar_senamhi as p; p._corre = lambda *_: time.sleep(50); p.una_vuelta(raiz)",
+                                     "from tools import radar_vivo as p; p.calcula = lambda *_: time.sleep(50); p.una_vuelta(raiz, raiz)"])
+def test_las_del_radar_tambien_se_matan_solas(tmp_path, trabada):
+    """El 29 de diciembre la que guarda las imágenes estuvo 50 minutos sin dejar empezar a otra."""
+    codigo = f"import sys, time; from pathlib import Path; from tools import equipo; equipo.TRABADA_S = 1; raiz = Path(sys.argv[1]); {trabada}"
+    r = subprocess.run([sys.executable, "-c", codigo, str(tmp_path)], cwd=te.PYTHON, capture_output=True, text=True, timeout=30)
+    assert r.returncode == 1 and "Timeout" in r.stderr and "una_vuelta" in r.stderr
+    with te.equipo.turno(tmp_path) as es_mio:
+        assert es_mio
+
+
 # --- El espacio -------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("rompe, dice", [

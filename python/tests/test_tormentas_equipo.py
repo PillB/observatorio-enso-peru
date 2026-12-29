@@ -494,6 +494,8 @@ def test_no_se_instala_a_mitad_de_una_vuelta_ni_corren_dos_a_la_vez(tmp_path, mo
     monkeypatch.setattr(te, "pone_bibliotecas", lambda lugar: Path(sys.executable))
     monkeypatch.setattr(te, "_cliente", lambda: pytest.fail("empezó una segunda vuelta"))
     monkeypatch.setattr(te.equipo, "ESPERA_TURNO_S", 0)
+    monkeypatch.setattr(te.equipo, "ESPERA_CORTADA_S", 0)
+    monkeypatch.setattr(te.equipo, "_launchctl", lambda *_: None)  # la que está en marcha es de otro programa y no se corta
     with te.equipo.turno(tmp_path) as mio:
         assert mio and te.una_vuelta(tmp_path) == 0
         with pytest.raises(RuntimeError, match="hay una vuelta en marcha"):
@@ -512,6 +514,29 @@ def test_una_orden_espera_a_que_termine_la_vuelta_en_marcha(tmp_path, monkeypatc
     monkeypatch.setattr(te.equipo.time, "sleep", pasa)
     te.elige_respaldo(tmp_path, True)
     assert te.equipo.lee_estado(tmp_path)["respaldo"] and esperas == [5, 5, 5] and capsys.readouterr().err.count("Se espera") == 1
+
+
+@pytest.mark.parametrize("se_va", [True, False])
+def test_instalar_corta_la_vuelta_que_no_termina_y_cambiar_una_opcion_no(tmp_path, monkeypatch, capsys, se_va):
+    """El 29 de diciembre una vuelta que no avanzaba dejó afuera, por 10 minutos y sin salida, a la versión que lo arreglaba."""
+    en_marcha, esperas, ordenes = te.equipo.turno(tmp_path), [], []
+    assert en_marcha.__enter__()
+    monkeypatch.setattr(te.equipo.time, "sleep", esperas.append)
+
+    def launchctl(*orden):
+        ordenes.append((sum(esperas), *orden))
+        if se_va:
+            en_marcha.__exit__(None, None, None)
+    monkeypatch.setattr(te.equipo, "_launchctl", launchctl)
+    with pytest.raises(RuntimeError, match="no terminó en 10 minutos"):
+        te.elige_respaldo(tmp_path, True)
+    assert not ordenes and sum(esperas) == 600
+    esperas.clear()
+    monkeypatch.setattr(te, "pone_bibliotecas", lambda lugar: (_ for _ in ()).throw(InterruptedError))
+    with pytest.raises(InterruptedError if se_va else RuntimeError):
+        te.instala(tmp_path)
+    assert ordenes == [(600, "kill", "SIGKILL", f"gui/{os.getuid()}/{te.ETIQUETA}")] and sum(esperas) == (605 if se_va else 660)
+    assert "se corta" in capsys.readouterr().err
 
 
 @pytest.fixture

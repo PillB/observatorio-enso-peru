@@ -4,6 +4,7 @@ Los usan ``radar_senamhi.py`` y ``tormentas_equipo.py``. No necesita instalar na
 from __future__ import annotations
 
 import contextlib
+import faulthandler
 import json
 import os
 import plistlib
@@ -27,6 +28,10 @@ except ImportError:  # Windows
 ADELANTE = timedelta(minutes=10)  # un dato de más adelante que esto quiere decir que la hora de esta computadora está atrasada
 REGISTRO = timedelta(days=90)
 ESPERA_TURNO_S = 600
+TRABADA_S = 1200  # para las que corren cada 5 minutos: una que no termina en esto no va a terminar
+ESPERA_CORTADA_S = 60  # lo que puede tardar en irse una que se cortó, con la computadora llena
+#: La de un programa cualquiera. «Background» deja la tarea para cuando sobre procesador: con un video en marcha no sobró en 49 minutos.
+PRIORIDAD = {"ProcessType": "Standard"}
 
 
 # --- la carpeta ----------------------------------------------------------------
@@ -78,18 +83,33 @@ def turno(raiz: Path) -> Iterator[bool]:
 
 
 @contextlib.contextmanager
-def sin_vueltas(raiz: Path) -> Iterator[None]:
+def sin_vueltas(raiz: Path, etiqueta: Optional[str] = None) -> Iterator[None]:
     """Con el turno tomado: si no, la vuelta en marcha guardaría encima lo que tenía. Recién instalado siempre hay una y puede durar minutos, así
-    que se espera."""
-    for falta_s in range(ESPERA_TURNO_S, -1, -5):
+    que se espera. Con ``etiqueta``, la que no termina se corta: matarla a la mitad no pierde nada (``tormentas_aguante.py``), y si no, una que no
+    avanza tampoco dejaría instalar la versión que lo arregla."""
+    plazo = ESPERA_TURNO_S + (ESPERA_CORTADA_S if etiqueta else 0)
+    for falta_s in range(plazo, -1, -5):
         with turno(raiz) as es_mio:
             if es_mio:
                 yield
                 return
-        if falta_s == ESPERA_TURNO_S:
+        if falta_s == plazo:
             print("Se espera a que termine la vuelta en marcha…", file=sys.stderr)
+        if etiqueta and falta_s == ESPERA_CORTADA_S:
+            print(f"No terminó en {ESPERA_TURNO_S // 60} minutos: se corta. La siguiente la hace de nuevo.", file=sys.stderr)
+            _launchctl("kill", "SIGKILL", f"gui/{os.getuid()}/{etiqueta}")
         time.sleep(5 if falta_s else 0)
-    raise RuntimeError(f"hay una vuelta en marcha y no terminó en {ESPERA_TURNO_S // 60} minutos: repetir más tarde")
+    raise RuntimeError(f"hay una vuelta en marcha y no terminó en {plazo // 60} minutos: repetir más tarde")
+
+
+@contextlib.contextmanager
+def con_limite(segundos: int) -> Iterator[None]:
+    """Una vuelta trabada no deja empezar a ninguna otra. Pasado ese tiempo se corta y deja en ``launchd.log`` en qué estaba."""
+    faulthandler.dump_traceback_later(segundos, exit=True, file=sys.__stderr__)
+    try:
+        yield
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 
 
 def cambia_estado(raiz: Path, **datos) -> None:
@@ -116,7 +136,7 @@ def plist(etiqueta: str, orden: list[str], cada_s: int, raiz: Path, entorno: dic
         "Label": etiqueta, "ProgramArguments": orden, "RunAtLoad": True,
         # Con horas fijas, macOS corre al despertar la que se perdió dormida; con StartInterval se la salta.
         "StartCalendarInterval": [{"Minute": m} for m in range(desde, 60, cada_s // 60)],
-        "ProcessType": "Background", "LowPriorityIO": True, "StandardOutPath": "/dev/null",
+        **PRIORIDAD, "StandardOutPath": "/dev/null",
         "StandardErrorPath": str(raiz / "launchd.log"), "EnvironmentVariables": {"PYTHONUTF8": "1", **entorno}})
 
 

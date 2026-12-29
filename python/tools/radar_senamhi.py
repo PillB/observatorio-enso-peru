@@ -652,7 +652,8 @@ def una_vuelta(raiz: Path, **con) -> int:
             return 0
         ahora = datetime.fromtimestamp(con.get("reloj", time.time)(), timezone.utc)
         try:
-            estado = _corre(raiz, equipo.lee_estado(raiz), con)
+            with equipo.con_limite(equipo.TRABADA_S):
+                estado = _corre(raiz, equipo.lee_estado(raiz), con)
         except Exception as e:  # noqa: BLE001 — ni siquiera pudo empezar: que --estado lo diga
             estado = {**equipo.lee_estado(raiz), "nuevas": 0, "recuperadas": 0, "fallas": [f"{type(e).__name__}: {e}"], "avisos": [],
                       "rastros": [traceback.format_exc(limit=-6)]}

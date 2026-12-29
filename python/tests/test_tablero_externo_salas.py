@@ -109,14 +109,16 @@ def test_lo_que_falto_se_pide_solo_y_se_deja_de_insistir():
     for _ in range(ext_salas.MAX_INTENTOS):
         _, _, pedidos = lee(ext_boletines.diarreas, {"sala-eda": FuenteCaida("no respondió")}, estado=estado)
         assert pedidos[1] == ("sala-eda", "PIURA,TUMBES")
-    assert len(lee(ext_boletines.diarreas, estado=estado)[2]) == 1
+    assert len(lee(ext_boletines.diarreas, ahora="2026-12-29T02:40:00Z", estado=estado)[2]) == 1
 
 
 def test_la_sala_se_consulta_una_vez_por_edicion_y_si_calla_sigue_con_su_fecha():
     estado: dict = {}
     antes = lee(ext_boletines.diarreas, estado=estado)[0]
-    assert lee(ext_boletines.diarreas, estado=estado)[2] == [("sala-eda.html", "")]
-    ids, lectura, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("no respondió")}, estado=estado)
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T02:30:00Z", estado=estado)[2] == [], "a menos de 3 horas ni se mira"
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T02:45:00Z", estado=estado)[2] == [("sala-eda.html", "")]
+    assert lee(ext_boletines.diarreas, ahora="2026-12-29T03:45:00Z", estado=estado)[2] == [], "la mirada anterior también cuenta"
+    ids, lectura, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("no respondió")}, "2026-12-29T06:00:00Z", estado)
     assert ids == antes and "se sigue con la edición anterior" in lectura.avisos[0][1]
     ids, _, _ = lee(ext_boletines.diarreas, {"sala-eda.html": FuenteCaida("x")}, "2027-01-03T12:00:00Z", estado)
     assert {i["estado"] for i in ids.values()} == {"atrasado"}
@@ -124,12 +126,90 @@ def test_la_sala_se_consulta_una_vez_por_edicion_y_si_calla_sigue_con_su_fecha()
 
 # --- Dengue y leptospirosis de cada día ----------------------------------------------------------------------------------
 
+class _Pagina:
+    """El cliente, con la página de la sala diaria y su corte."""
+
+    def __init__(self, corte: str):
+        self.text = f"<b>Corte diario: {corte} 08:00</b>"
+
+    def get(self, urls, archive):
+        return self
+
+
+class _Sesion:
+    """La sesión con el CDC, con las tablas archivadas. ``abiertas`` cuenta cuántas se abrieron."""
+    abiertas = 0
+
+    def __init__(self, *_, **__):
+        type(self).abiertas += 1
+
+    def manda(self, *_):
+        pass
+
+    def espera(self, *_):
+        d = json.loads(RESPUESTAS["cdc-diaria-dengue"])
+
+        def tabla(datos):
+            return {"x": {"tag": {"attribs": {"data": datos}}}}
+        return {ext_diaria.DETALLE: tabla(d["detalle"]), **{
+            s: v for k, (t, titulo, _) in ext_diaria.SALIDAS.items()
+            for s, v in ((t, tabla(d["tablas"][k]["datos"])), (titulo, d["tablas"][k]["titulo"]))}}
+
+
+def test_la_sala_diaria_se_lee_una_vez_por_corte_y_cada_seis_horas(monkeypatch):
+    monkeypatch.setattr(_Sesion, "abiertas", 0)
+    estado, dialogo = {}, ext_diaria.lector("dengue", _Sesion)
+
+    def corrida(ahora: str, corte: str = "28-12-2026"):
+        ctx = Contexto(desde_iso(ahora), lambda _, url: dialogo(_Pagina(corte), url), estado)
+        return ext_diaria.lee(ctx, "dengue"), _Sesion.abiertas
+    primera, abiertas = corrida("2026-12-28T14:00:00Z")
+    assert abiertas == 1 and sum(primera[0].pais("casos")) == 207064
+    otra, abiertas = corrida("2026-12-28T19:59:00Z")
+    assert abiertas == 1 and otra == primera, "el mismo corte: lo guardado, con su fecha y sin aviso"
+    assert corrida("2026-12-28T20:00:00Z")[1] == 2, "a las 6 horas se relee, por si el CDC corrigió una tabla"
+    nueva, abiertas = corrida("2026-12-28T21:00:00Z", "29-12-2026")
+    assert abiertas == 3 and "todavía no llega" in nueva[1][0][1], "con otro corte se lee sin esperar"
+    nueva, abiertas = corrida("2026-12-29T14:00:00Z", "29-12-2026")
+    assert abiertas == 4 and nueva[0].corte == date(2026, 12, 29)
+
+
+def test_un_igual_que_nadie_pidio_no_se_cree():
+    with pytest.raises(FuenteCaida, match="cambió de forma"):
+        lee(lambda ctx: ext_diaria.lee(ctx, "dengue"), {"cdc-diaria-dengue": {"corte": "2026-12-28", "igual": True}})
+
+
 def test_dengue_usa_la_sala_diaria_si_es_mas_nueva():
     ids, lectura, _ = lee(ext_salud.dengue)
     assert {k: ids[f"{k}:PE"]["valor"] for k in ("dengue-se", "dengue-casos", "dengue-muertes", "dengue-muertes-confirmadas", "dengue-hospital-se")} == {
         "dengue-se": 21620, "dengue-casos": 207064, "dengue-muertes": 470, "dengue-muertes-confirmadas": 331, "dengue-hospital-se": 1907}
     assert ids["dengue-casos:PE"]["datosHasta"] == "2026-12-28T13:00:00Z" and "SE 50, del 13/12 al 19/12" in ids["dengue-se:PE"]["nombre"]
     assert not lectura.avisos
+
+
+DIARIA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf="
+SEMANAL = "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/"
+
+
+def _paginas(lector, fuente, *ids, cambios=None) -> dict:
+    """Id → la página que abre su enlace en la pantalla: la suya o la de la ficha."""
+    filas, lectura, _ = lee(lector, cambios)
+    ficha = externo._ficha(fuente, "ok", desde_iso(AHORA), lectura, None)
+    return {k: filas[k]["enlace"] or ficha["url"] for k in ids or filas}
+
+
+def test_cada_cifra_enlaza_la_sala_de_donde_salio():
+    """La diaria abre en la enfermedad de su enlace: con el de dengue, quien busca leptospirosis ve otras cifras."""
+    ids = ("dengue-casos:15", "dengue-se:PE", "dengue-muertes:15", "dengue-pico:15")
+    assert list(_paginas(ext_salud.dengue, ext_salud.DENGUE, *ids).values()) == [*[f"{DIARIA}dengue"] * 3, SEMANAL]
+    assert set(_paginas(ext_boletines.leptospirosis, ext_boletines.LEPTO).values()) == {f"{DIARIA}leptospirosis"}
+    assert set(_paginas(ext_salud.dengue, ext_salud.DENGUE, cambios={"cdc-diaria-dengue": FuenteCaida("no respondió")}).values()) == {SEMANAL}
+
+
+def test_con_la_diaria_mas_vieja_solo_lo_que_sale_de_ella_la_enlaza():
+    vieja = alterada("cdc-diaria-dengue", lambda d: d.update(corte="2026-12-18"))
+    ids = ("dengue-casos:15", "dengue-pico:15", "dengue-hospital-se:PE", "dengue-muertes-confirmadas:PE")
+    assert list(_paginas(ext_salud.dengue, ext_salud.DENGUE, *ids, cambios=vieja).values()) == [SEMANAL, SEMANAL, *[f"{DIARIA}dengue"] * 2]
 
 
 def test_dengue_vuelve_a_la_semanal_si_la_diaria_calla():
