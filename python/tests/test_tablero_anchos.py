@@ -344,3 +344,27 @@ def test_lo_que_otra_pestana_guardo_no_se_pierde_aunque_aqui_haya_un_aviso(abre,
     page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(_vista(plegadas=["mapa"])))
     page.locator("[data-pliega='adentro']").click()
     assert sorted(_guardada(page)["plegadas"]) == ["adentro", "mapa"]
+
+
+@pytest.mark.browser
+def test_deshacer_en_la_ventana_no_borra_lo_que_otra_pestana_plego(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    ventana = _abre_ventana(page)
+    ventana.locator("[data-metodo='servicios']").select_option("promedio")
+    otra = {**_guardada(page), "plegadas": ["adentro"]}
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(otra))
+    ventana.locator("[data-deshacer]").click()
+    assert (_guardada(page)["plegadas"], _guardada(page)["niveles"]) == (["adentro"], {})
+    expect(ventana.locator("[data-deshacer]")).to_have_attribute("aria-disabled", "true")
+
+
+@pytest.mark.browser
+def test_un_segundo_dedo_no_mueve_ni_suelta_el_borde_que_tomo_el_primero(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.evaluate("""() => { const el = document.querySelector("[data-borde='afuera:mapa']"), x = el.getBoundingClientRect().x + 12; el.setPointerCapture = () => {};
+      const va = (que, id, dx, buttons = 1) => el.dispatchEvent(new PointerEvent(que, { bubbles: true, pointerId: id, isPrimary: id === 1, clientX: x + dx, clientY: 400, buttons }));
+      va('pointerdown', 1, 0); va('pointermove', 1, 40); window.primero = document.querySelector("[data-seccion='afuera']").getBoundingClientRect().width;
+      va('pointerdown', 2, 0); va('pointermove', 2, 200); va('pointerup', 2, 200, 0); window.segundo = document.querySelector("[data-seccion='afuera']").getBoundingClientRect().width; va('pointerup', 1, 40, 0); }""")
+    assert page.evaluate("() => window.segundo") == pytest.approx(page.evaluate("() => window.primero"), abs=0.5)
+    assert page.evaluate(ANCHOS)["afuera"] == pytest.approx(page.evaluate("() => window.primero"), abs=2)
+    assert _guardada(page)["anchos"]

@@ -116,7 +116,7 @@ test('en «Cómo amaneció» queda siempre una sección abierta, aunque lo guard
 
 test('un navegador que no deja guardar lo dice, al leer y al escribir', () => {
   const a = almacen(null, true);
-  assert.deepEqual(P.lee(a.f), { valor: P.DE_SIEMPRE, aviso: P.NO_SE_LEE });
+  assert.deepEqual(P.lee(a.f), { valor: P.DE_SIEMPRE, aviso: P.NO_SE_LEE, sinAcceso: true });
   assert.equal(P.guarda(a.f, BUENA), P.NO_GUARDA);
 });
 
@@ -199,7 +199,8 @@ function navegador(guardado) {
 }
 function pestana(n) {
   const mia = {}, oye = {}, escribe = (x) => { if (x === n.texto) return; n.texto = x; for (const [otra, f] of n.oyen) if (otra !== mia && !n.callado) f({ key: CLAVE }); };
-  const deposito = { getItem: () => n.texto, setItem: (_, x) => escribe(x), removeItem: () => escribe(null) };
+  const niega = () => { throw new Error('bloqueado'); };
+  const deposito = { getItem: () => (mia.sinLeer ? niega() : n.texto), setItem: (_, x) => (mia.sinEscribir ? niega() : escribe(x)), removeItem: () => escribe(null) };
   const dialogo = { open: false, querySelector: pieza, querySelectorAll: () => [], addEventListener: (que, f) => { oye[que] = f; }, close() {} };
   let v = null, hora = 0;
   const dibuja = () => { p.sigue(v, hora); return ve(p.vista(v)); };
@@ -247,6 +248,39 @@ test('si se cambia algo en la pestaña atrasada antes de que le llegue el aviso,
   una.quita('lluvia');
   una.dibuja();
   assert.deepEqual([n.salud(), JSON.parse(n.texto).ocultos.tarjetas.lluvia !== undefined], [2, true], 'los dos cambios quedan, y el verde viejo no cuenta');
+});
+
+const plegadasDe = (una) => una.p.vista({ temas: [], bloques: null }).disposicion.plegadas;
+test('lo que no se pudo guardar no se pierde cuando otra pestaña cambia algo, y se guarda en cuanto se puede', () => {
+  const n = navegador(P.DE_SIEMPRE), una = n.pestana(), otra = n.pestana();
+  una.llega('r0'); otra.llega('r0');
+  n.callado = true;
+  otra.p.acciones.pliega('mapa');
+  una.sinEscribir = true;
+  una.p.acciones.pliega('adentro');
+  n.oyen.get(una)({ key: CLAVE }); // el aviso llega tarde
+  assert.deepEqual([plegadasDe(una).toSorted(), una.p.avisos()], [['adentro', 'mapa'], [P.NO_GUARDA]]);
+  una.sinEscribir = false;
+  una.p.acciones.desglose();
+  assert.deepEqual([JSON.parse(n.texto).plegadas.toSorted(), una.p.avisos()], [['adentro', 'mapa'], []]);
+});
+
+test('si un momento no se puede leer, un cambio no borra la vista que ya se conocía', () => {
+  const n = navegador(P.conPliegue(P.DE_SIEMPRE, 'mapa', true)), una = n.pestana();
+  una.llega('r0');
+  una.sinLeer = true;
+  una.p.acciones.pliega('adentro');
+  assert.deepEqual(JSON.parse(n.texto).plegadas.toSorted(), ['adentro', 'mapa']);
+});
+
+test('deshacer quita lo de esta ventana y deja lo que otra pestaña cambió', () => {
+  const de = P.DE_SIEMPRE, a = P.conPeso(P.conPliegue(de, 'mapa', true), 'servicios', 'agua', 0), b = P.conMetodo(a, 'sanitario', 'medio');
+  const hechos = [[de, P.conPliegue(de, 'mapa', true)], [P.conPliegue(de, 'mapa', true), a]];
+  assert.deepEqual(P.deshace(a, hechos), de);
+  assert.deepEqual(P.deshace(P.conPliegue(b, 'adentro', true), hechos), P.conPliegue(P.conMetodo(de, 'sanitario', 'medio'), 'adentro', true));
+  const despues = P.conPeso(a, 'servicios', 'agua', 0.5);
+  assert.deepEqual(P.deshace(despues, hechos).niveles.servicios.pesos, { agua: 0.5 }, 'lo que otra pestaña volvió a cambiar no se toca');
+  assert.deepEqual(P.deshace(P.original(b), [[b, P.original(b)]]), b, 'y «Volver a la vista original» también se deshace');
 });
 
 test('al salir no queda en la memoria de la página ningún dato de adentro', async () => {

@@ -147,14 +147,37 @@ const perdio = ({ niveles = {}, anchos = {} }, valor) => cuantas(niveles) > cuan
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */
 export function lee(almacen) {
+  let texto = null;
+  try { texto = almacen().getItem(CLAVE); } catch { return { valor: DE_SIEMPRE, aviso: NO_SE_LEE, sinAcceso: true }; }
+  if (texto === null) return { valor: DE_SIEMPRE, aviso: '' };
   try {
-    const texto = almacen().getItem(CLAVE);
-    if (texto === null) return { valor: DE_SIEMPRE, aviso: '' };
     const guardado = JSON.parse(texto), valor = revisa(guardado);
     if (valor) return { valor, aviso: perdio(guardado, valor) ? EN_PARTE : '' };
   } catch { /* Una vista ilegible no puede impedir ver el tablero. */ }
   return { valor: DE_SIEMPRE, aviso: NO_SE_LEE };
 }
+
+// --- Deshacer ------------------------------------------------------------------------------------------------------
+
+/** Una lista de cambios vacía y una que no está son lo mismo: al releer lo guardado, la vacía desaparece. */
+const lleno = (x) => (esObjeto(x) && !Object.keys(x).length ? undefined : x);
+const igual = (a, b) => JSON.stringify(lleno(a)) === JSON.stringify(lleno(b));
+/** Quita de ``ahora`` lo que cambió de ``de`` a ``a``, y deja lo demás: otra pestaña pudo tocar otra cosa. Lo que ya no está como quedó en
+ * ``a`` lo cambió alguien después, y no se toca. */
+function sinCambio(ahora, de, a) {
+  if (igual(de, a)) return ahora;
+  if ([ahora, de, a].every(esObjeto)) {
+    const claves = [...new Set([...Object.keys(ahora), ...Object.keys(de)])];
+    return Object.fromEntries(claves.map((k) => [k, sinCambio(ahora[k], de[k], a[k])]).filter(([, x]) => x !== undefined));
+  }
+  return igual(ahora, a) ? de : ahora;
+}
+const sinPliegues = (ahora, de, a) => [...ahora.filter((id) => de.includes(id) || !a.includes(id)), ...de.filter((id) => !a.includes(id) && !ahora.includes(id))];
+/** ``hechos``: [[de, a], …], cada cambio de una persona en orden. Devuelve ``pref`` sin ellos. */
+export const deshace = (pref, hechos) => hechos.reduceRight((p, [de, a]) => {
+  const plegadas = sinPliegues(p.plegadas, de.plegadas, a.plegadas);
+  return { ...sinCambio(p, de, a), plegadas: igual([...plegadas].sort(), [...de.plegadas].sort()) ? de.plegadas : abreUna(plegadas) };
+}, pref);
 
 /** Devuelve qué decirle a la persona: nada si quedó guardado. La vista de siempre se borra en vez de guardarse. */
 export function guarda(almacen, pref) {

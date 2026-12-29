@@ -2,7 +2,7 @@
 // Cada cambio se ve al momento detrás de la ventana y se guarda solo; qué se puede quitar lo decide disposicion.js.
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
-import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, deshace, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -72,7 +72,7 @@ function grupoAnchos(pref, apilada) {
     ${son.length ? html`<ul class="tb-armadas" aria-label="Ancho de cada sección">${son.map(([id, n]) => html`<li><span>${SECCION[id]}: ${Math.round(n)} de 100</span><span class="tb-mueven">${paso(id, -5, '−', 'Más angosta')}${paso(id, 5, '+', 'Más ancha')}</span></li>`)}</ul>` : ''}</section>`;
 }
 
-function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso, borrador }) {
+function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador }) {
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
@@ -83,7 +83,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso, borrado
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${amanecio ? listas(v, pref, altos, ids) : ''}
     </div>
-    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(antes) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
+    <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(deshecho) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${seVeDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
 }
 
 /** Qué diseño y cuántos temas con números propios lleva la vista de «Cómo amaneció». */
@@ -100,8 +100,9 @@ function suyos({ diseno, numeros, niveles, anchos }) {
  * van una debajo de otra.
  */
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
-  let { valor: pref, aviso } = lee(almacen), sinGuardar = false; // si el navegador no dejó guardar, lo de aquí es lo único que hay
-  let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
+  let { valor: pref, aviso } = lee(almacen);
+  let pendientes = [], hechos = []; // lo que el navegador no dejó guardar, para volver a ponerlo; y lo que se cambió con la ventana abierta, para deshacerlo
+  let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, espera = null, desde = null, porDecir = '';
   let prueba = null, borrador = null; // el diseño que se está comparando y la fórmula a medio armar: ninguno se guarda
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
   const cuerpo = pintor(dialogo.querySelector('.tb-pinta')), voz = dialogo.querySelector('[role=status]');
@@ -110,7 +111,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     if (!dialogo.open) return;
     const cual = PANTALLA[pantalla()];
     if (!entera || !cual) { dialogo.close(); return; }
-    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), antes, aviso, borrador }).toString());
+    cuerpo.pinta(ventana({ v: entera, pref, altos, ids, pantalla: cual, apilada: apilada(), deshecho: deshace(pref, hechos), aviso, borrador }).toString());
     // La casilla que alguien tocó ya no mira su atributo: sin esto, «Deshacer» no la devuelve.
     for (const x of dialogo.querySelectorAll('input')) x.checked = x.hasAttribute('checked');
     for (const x of dialogo.querySelectorAll('select')) x.value = x.querySelector('[selected]')?.value ?? '';
@@ -118,9 +119,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. Si lo cambió, el dato de aquí es viejo. */
   function relee() {
-    if (sinGuardar) return;
-    const era = JSON.stringify(pref), dijo = aviso;
-    ({ valor: pref, aviso } = lee(almacen));
+    const era = JSON.stringify(pref), dijo = aviso, leido = lee(almacen);
+    if (leido.sinAcceso) return; // vale lo último que se supo
+    pref = pendientes.reduce((p, como) => como(p), leido.valor);
+    aviso = pendientes.length ? aviso : leido.aviso;
     if (JSON.stringify(pref) !== era) vieja = llegada;
     if (aviso && aviso !== dijo) porDecir = aviso;
   }
@@ -129,9 +131,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   function cambia(como, dicho = '') {
     const era = aviso;
     relee();
-    pref = como(pref);
+    const de = pref;
+    pref = como(de);
+    if (dialogo.open) hechos.push([de, pref]);
     aviso = guarda(almacen, pref);
-    sinGuardar = Boolean(aviso);
+    pendientes = aviso ? [...pendientes, como] : [];
     redibuja();
     if (aviso && aviso !== era) porDecir = aviso;
     if (dicho || porDecir) dice(dicho);
@@ -300,18 +304,18 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   function calma(v) {
     const menos = (p) => aligera(p, v, altos);
     if (llegada === vieja) return;
-    antes = menos(antes);
+    hechos = hechos.map((par) => par.map(menos));
     if (menos(pref) === pref) return;
     relee();
     if (llegada === vieja) return; // la cambió otra pestaña y su aviso viene en camino
     pref = menos(pref);
-    const leido = sinGuardar ? '' : aviso, falla = guarda(almacen, pref); // nadie tocó nada: lo que no se pudo leer se sigue diciendo
-    sinGuardar = Boolean(falla);
+    const leido = pendientes.length ? '' : aviso, falla = guarda(almacen, pref); // nadie tocó nada: lo que no se pudo leer se sigue diciendo
+    pendientes = falla ? [...pendientes, menos] : [];
     aviso = falla || leido;
   }
 
   function abre() {
-    antes = pref;
+    hechos = [];
     borrador = null;
     voz.textContent = '';
     dialogo.showModal();
@@ -322,7 +326,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
   dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
-  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); sinGuardar = false; vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
+  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { relee(); vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
   function deSecciones(cual) {
@@ -372,7 +376,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     acciones: {
       personalizar: abre,
       listo: () => dialogo.close(),
-      deshacer: () => cambia(() => antes, 'Deshecho: la vista volvió a como estaba al abrir esta ventana.'),
+      deshacer: () => { const son = hechos; cambia((p) => deshace(p, son), 'Deshecho: se quitó lo que cambió en esta ventana.'); hechos = []; pinta(); },
       siempre: () => cambia(original, 'Volvió la vista original.'),
       ensancha,
       arma,

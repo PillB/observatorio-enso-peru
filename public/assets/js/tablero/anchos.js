@@ -76,6 +76,7 @@ export function bordes({ raiz, lee, guarda, pliega }) {
   const deBorde = (ev) => ev.target.closest?.('[data-borde]');
   const dibuja = (anchos) => { raiz.classList.add('tb-arrastra'); ponAnchos(raiz, anchos); };
   let va = null;
+  const esOtro = (ev) => va && ev.pointerId !== va.puntero; // un segundo dedo no mueve ni suelta lo que tomó el primero
   function suelta(queda) {
     if (!va) return;
     const { antes, nuevos } = va;
@@ -86,19 +87,21 @@ export function bordes({ raiz, lee, guarda, pliega }) {
   }
   raiz.addEventListener('pointerdown', (ev) => {
     const el = deBorde(ev);
-    if (!el || ev.button) return;
+    if (!el || ev.button || (va && !ev.isPrimary)) return;
+    suelta(true); // si el dedo anterior se soltó donde no se oye, lo suyo queda
     const [id, vecina] = el.dataset.borde.split(':'), antes = Object.fromEntries(Object.keys(NORMAL).map((x) => [x, raiz.style.getPropertyValue(`--ancho-${x}`)]).filter(([, n]) => n));
-    va = { id, vecina, desde: ev.clientX, antes, nuevos: null, ...mide(el) };
+    va = { puntero: ev.pointerId, id, vecina, desde: ev.clientX, antes, nuevos: null, ...mide(el) };
     el.setPointerCapture(ev.pointerId);
   });
   raiz.addEventListener('pointermove', (ev) => {
+    if (esOtro(ev)) return;
     if (va && !ev.buttons) suelta(true); // se soltó donde no se oye: la pantalla se redibujó y el borde que se tomó ya no está
     if (!va || (!va.nuevos && Math.abs(ev.clientX - va.desde) < 3)) return; // un toque que tiembla no cambia nada
     va.nuevos = conAncho(va.anchos, va.id, va.vecina, va.anchos[va.id] + (ev.clientX - va.desde) / va.todo * 100);
     dibuja(va.nuevos);
   });
-  raiz.addEventListener('pointerup', () => suelta(true));
-  raiz.addEventListener('pointercancel', () => suelta(false));
+  raiz.addEventListener('pointerup', (ev) => { if (!esOtro(ev)) suelta(true); });
+  raiz.addEventListener('pointercancel', (ev) => { if (!esOtro(ev)) suelta(false); });
   raiz.addEventListener('dblclick', (ev) => { if (deBorde(ev)) guarda({}); });
   raiz.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') { suelta(false); return; }

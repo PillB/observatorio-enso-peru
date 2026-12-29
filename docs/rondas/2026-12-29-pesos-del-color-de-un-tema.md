@@ -61,3 +61,12 @@ Nada que bloquee: tres importantes y una menor, arregladas con su prueba.
 - **La cuenta escrita** redondeaba su divisor, y al rehacerla podía dar otro color. Un divisor que no es exacto va como suma, y un resultado redondeado lleva «≈» (`rehacer la cuenta escrita…`).
 - **La tira del mapa** decía «0 dep. en alerta» con un solo departamento con dato. Ahora dice cuántos de 25 (`la tira angosta del mapa…`).
 - **Un peso de una fórmula que ya no está** se dejaba sin decirlo (`un peso que se deja…`).
+
+## Ronda 3 de Codex
+
+Nada que bloquee: tres importantes, que ya estaban en el sitio, y una menor. Todas arregladas con su prueba.
+
+- **«Deshacer estos cambios»** borraba también lo que otra pestaña había cambiado. Ahora quita solo lo de esa ventana (`deshacer quita lo de esta ventana…`, `test_deshacer_en_la_ventana…`).
+- **Lo que no se pudo guardar** se perdía al llegar un cambio de otra pestaña. Se vuelve a poner encima y se guarda en cuanto se puede (`lo que no se pudo guardar…`).
+- **Una lectura que falla un momento** hacía que el cambio siguiente borrara la vista guardada (`si un momento no se puede leer…`).
+- **Un segundo dedo** movía el borde que había tomado el primero (`test_un_segundo_dedo…`).
