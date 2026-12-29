@@ -21,6 +21,7 @@ on:
       - 'python/enso/tablero/pro_red.py'
       - 'python/tools/ajusta_estaciones.py'
       - 'python/tools/backtest_rios.py'
+      - 'python/tools/umbrales_rios.py'
       - 'python/tools/deriva_tablero.py'
       - 'python/tools/prueba_estaciones.py'
       - 'python/tests/js/estaciones-vigila.test.mjs'
