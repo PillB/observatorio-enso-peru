@@ -23,12 +23,12 @@ definió para estos casos el campo `periodos` (PR 234). Las hectáreas inundadas
 | Pedir más hojas de la búsqueda | Más pedidos en cada corrida, y la búsqueda no las da siempre |
 | **Guardar en la memoria el día y los lugares de cada nota** | Elegida. Son unas decenas de notas por temporada |
 
-1. Un error de la regla se quedaría guardado. Fixed: lo que la búsqueda todavía trae se vuelve a leer en cada corrida.
+1. Un error de la regla se quedaría guardado. Fixed: lo que alguna búsqueda todavía trae se vuelve a leer en cada corrida (`test_una_nota_que_otra_busqueda_todavia_trae_se_vuelve_a_leer`). Lo que ya no trae ninguna queda como se leyó: trade-off T530.
 2. Si se pierde la memoria, el total bajaría sin que nadie retirara ayuda. Trade-off T530.
 3. La cifra de hoy cuenta 30 días y el mes son 28. Trade-off T531.
 4. Una nota sobre un consejo contaba como ayuda. Fixed: las frases que recomiendan algo no cuentan. No cambió ninguna de las 174 notas apartadas.
 
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
-| T530 | Sin memoria se publica un mínimo con su fecha, y no se calla el periodo | El total puede bajar; se lee «al menos» |
+| T530 | Se guardan el día y los lugares de cada nota, no su texto. Sin esa memoria se publica un mínimo con su fecha | El total puede bajar; se lee «al menos». Un arreglo de la regla no corrige las notas que ninguna búsqueda trae ya |
 | T531 | La cifra de hoy sigue en 30 días | Dos cifras parecidas con ventanas de 30 y 28 días |

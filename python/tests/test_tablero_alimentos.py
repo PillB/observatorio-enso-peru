@@ -220,3 +220,19 @@ def test_la_historia_empieza_donde_llegan_las_cuatro_busquedas():
     ctx = contexto()
     ctx.pedir = lambda clave, url: _rss(clave.split("-")[1], (2, "2026-12-19" if "canastas" in clave else "2026-10-20", "Sesión de trabajo"))
     assert ext_alimentos.ayuda(ctx).indicadores[0]["periodos"]["mes"]["desde"] == "2026-12-20"
+
+
+@pytest.mark.parametrize("ahora_dice, cuenta", [("INDECI entrega víveres en Cusco y Tumbes", 2), ("INDECI recomienda llevar víveres a la feria de Cusco", 0)])
+def test_una_nota_que_otra_busqueda_todavia_trae_se_vuelve_a_leer(ahora_dice, cuenta):
+    """La del PAE ya llega solo al 19 de diciembre y la del INDECI trae todavía la nota de noviembre: vale lo que dice hoy, no lo guardado."""
+    _, estado = periodos("2026-12-28T15:00:00Z", CUSCO)
+    ctx = contexto()
+    ctx.estado = estado
+    ctx.pedir = lambda clave, url: _rss("pae", (2, "2026-12-19", "Sesión de trabajo")) if "canastas" in clave else _rss(clave.split("-")[1], (5, "2026-11-10", ahora_dice), VIEJA)
+    assert ext_alimentos.ayuda(ctx).indicadores[0]["periodos"]["temporada"] == {"valor": cuenta, "desde": "2026-11-01", "hasta": "2026-12-29"}
+
+
+def test_sin_memoria_no_cuenta_lo_que_una_sola_busqueda_trae_de_antes():
+    ctx = contexto()
+    ctx.pedir = lambda clave, url: _rss("pae", (2, "2026-12-19", "Sesión de trabajo")) if "canastas" in clave else _rss(clave.split("-")[1], CUSCO, VIEJA)
+    assert ext_alimentos.ayuda(ctx).indicadores[0]["periodos"]["temporada"] == {"valor": 0, "desde": "2026-12-20", "hasta": "2026-12-29", "minimo": True}
