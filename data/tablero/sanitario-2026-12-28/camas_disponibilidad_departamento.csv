@@ -1,89 +1,89 @@
-fecha_corte,servicio,fuente,departamento,capacidad,ocupadas_fuente,ocupadas_dengue,disponibles,ocupadas_totales,disponibilidad_pct,metodo_disponibles
-2026-12-28,hospitalizacion,RENOXI (MINSA),APURIMAC,198,162,0,36,162,18.18,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),AREQUIPA,403,259,0,144,259,35.73,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),HUANCAVELICA,80,22,0,58,22,72.5,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),HUANUCO,206,165,0,41,165,19.9,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),MOQUEGUA,156,79,0,77,79,49.36,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),TACNA,189,180,0,9,180,4.76,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),TUMBES,111,55,0,56,55,50.45,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),AYACUCHO,459,278,1,181,278,39.43,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),PUNO,586,239,1,347,239,59.22,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),CUSCO,442,260,2,182,260,41.18,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),PASCO,116,68,2,48,68,41.38,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),UCAYALI,274,188,2,86,188,31.39,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),AMAZONAS,209,105,7,104,105,49.76,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),SAN MARTIN,426,262,11,164,262,38.5,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),LIMA,5341,4251,281,1090,4251,20.41,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),CALLAO,463,361,13,102,361,22.03,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),CAJAMARCA,452,344,17,108,344,23.89,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),ICA,618,363,22,255,363,41.26,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),LORETO,352,237,24,115,237,32.67,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),JUNIN,760,510,32,250,510,32.89,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),ANCASH,671,373,35,298,373,44.41,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),PIURA,530,434,44,96,434,18.11,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),LAMBAYEQUE,443,349,52,94,349,21.22,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),LA LIBERTAD,845,567,119,278,567,32.9,publicado por RENOXI
-2026-12-28,hospitalizacion,RENOXI (MINSA),NACIONAL,14330,10111,665,4219,10111,29.44,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),AREQUIPA,22,9,0,13,9,59.09,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),AMAZONAS,18,7,1,10,8,55.56,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),PASCO,11,5,0,6,5,54.55,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),AYACUCHO,44,26,0,18,26,40.91,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),PUNO,20,12,0,8,12,40,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),UCAYALI,24,14,1,9,15,37.5,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),LIMA,469,401,28,40,429,8.53,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),HUANUCO,41,30,0,11,30,26.83,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),CUSCO,20,15,1,4,16,20,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),CALLAO,26,20,1,5,21,19.23,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),APURIMAC,16,13,0,3,13,18.75,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),JUNIN,52,42,1,9,43,17.31,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),CAJAMARCA,31,25,1,5,26,16.13,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),LA LIBERTAD,62,43,9,10,52,16.13,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),LORETO,34,28,1,5,29,14.71,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),ICA,23,20,0,3,20,13.04,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),ANCASH,34,26,4,4,30,11.76,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),MOQUEGUA,9,8,0,1,8,11.11,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),SAN MARTIN,29,25,1,3,26,10.34,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),LAMBAYEQUE,41,30,9,2,39,4.88,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),PIURA,54,42,12,0,54,0,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),TACNA,6,6,0,0,6,0,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),TUMBES,11,11,0,0,11,0,publicado por RENOXI
-2026-12-28,uci,RENOXI (MINSA),NACIONAL,1097,858,70,169,928,15.41,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),AMAZONAS,50,23,2,27,23,54,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),ANCASH,131,79,8,52,79,39.69,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),APURIMAC,46,38,0,8,38,17.39,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),AREQUIPA,60,47,1,13,47,21.67,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),AYACUCHO,99,59,0,40,59,40.4,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),CAJAMARCA,102,78,14,24,78,23.53,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),CALLAO,65,43,5,22,43,33.85,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),CUSCO,89,75,0,14,75,15.73,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),HUANCAVELICA,8,4,0,4,4,50,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),HUANUCO,63,59,0,4,59,6.35,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),ICA,101,71,12,30,71,29.7,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),JUNIN,123,62,6,61,62,49.59,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),LA LIBERTAD,344,275,128,69,275,20.06,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),LAMBAYEQUE,110,103,29,7,103,6.36,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),LIMA,779,609,198,170,609,21.82,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),LORETO,70,51,2,19,51,27.14,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),MOQUEGUA,37,26,0,11,26,29.73,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),PASCO,51,25,0,26,25,50.98,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),PIURA,176,159,36,17,159,9.66,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),PUNO,107,41,0,66,41,61.68,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),SAN MARTIN,100,53,5,47,53,47,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),TACNA,27,27,0,0,27,0,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),TUMBES,26,21,0,5,21,19.23,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),UCAYALI,81,58,4,23,58,28.4,publicado por RENOXI
-2026-12-28,emergencia,RENOXI (MINSA),NACIONAL,2845,2086,450,759,2086,26.68,publicado por RENOXI
-2026-12-28,uviclin,RENOXI (MINSA),LIMA,219,173,173,46,173,21,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),HUANUCO,32,31,31,1,31,3.13,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),LA LIBERTAD,80,76,76,4,76,5,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),JUNIN,18,16,16,2,16,11.11,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),PIURA,132,116,116,16,116,12.12,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),LAMBAYEQUE,112,92,92,20,92,17.86,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),TUMBES,44,35,35,9,35,20.45,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),UCAYALI,17,13,13,4,13,23.53,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),AMAZONAS,12,9,9,3,9,25,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),SAN MARTIN,27,14,14,13,14,48.15,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),PASCO,20,10,10,10,10,50,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),ANCASH,104,37,37,67,37,64.42,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),ICA,3,0,0,3,0,100,oferta menos ocupadas
-2026-12-28,uviclin,RENOXI (MINSA),NACIONAL,820,622,622,198,622,24.15,oferta menos ocupadas
+fecha_corte,servicio,fuente,departamento,capacidad,ocupadas_fuente,ocupadas_dengue,disponibles,ocupadas_totales,disponibilidad_pct,metodo_disponibles,suprimido
+2026-12-28,hospitalizacion,RENOXI (MINSA),APURIMAC,198,162,0,36,162,18.18,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),AREQUIPA,403,259,0,144,259,35.73,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),HUANCAVELICA,80,22,0,58,22,72.5,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),HUANUCO,206,165,0,41,165,19.9,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),MOQUEGUA,156,79,0,77,79,49.36,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),TACNA,189,180,0,9,180,4.76,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),TUMBES,111,55,0,56,55,50.45,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),AYACUCHO,459,278,,181,278,39.43,publicado por RENOXI,ocupadas_dengue
+2026-12-28,hospitalizacion,RENOXI (MINSA),PUNO,586,239,,347,239,59.22,publicado por RENOXI,ocupadas_dengue
+2026-12-28,hospitalizacion,RENOXI (MINSA),CUSCO,442,260,,182,260,41.18,publicado por RENOXI,ocupadas_dengue
+2026-12-28,hospitalizacion,RENOXI (MINSA),PASCO,116,68,,48,68,41.38,publicado por RENOXI,ocupadas_dengue
+2026-12-28,hospitalizacion,RENOXI (MINSA),UCAYALI,274,188,,86,188,31.39,publicado por RENOXI,ocupadas_dengue
+2026-12-28,hospitalizacion,RENOXI (MINSA),AMAZONAS,209,105,7,104,105,49.76,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),SAN MARTIN,426,262,11,164,262,38.5,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),LIMA,5341,4251,281,1090,4251,20.41,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),CALLAO,463,361,13,102,361,22.03,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),CAJAMARCA,452,344,17,108,344,23.89,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),ICA,618,363,22,255,363,41.26,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),LORETO,352,237,24,115,237,32.67,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),JUNIN,760,510,32,250,510,32.89,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),ANCASH,671,373,35,298,373,44.41,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),PIURA,530,434,44,96,434,18.11,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),LAMBAYEQUE,443,349,52,94,349,21.22,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),LA LIBERTAD,845,567,119,278,567,32.9,publicado por RENOXI,
+2026-12-28,hospitalizacion,RENOXI (MINSA),NACIONAL,14330,10111,665,4219,10111,29.44,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),AREQUIPA,22,9,0,13,9,59.09,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),AMAZONAS,18,,,10,8,55.56,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),PASCO,11,5,0,6,5,54.55,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),AYACUCHO,44,26,0,18,26,40.91,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),PUNO,20,12,0,8,12,40,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),UCAYALI,24,,,9,15,37.5,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),LIMA,469,401,28,40,429,8.53,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),HUANUCO,41,30,0,11,30,26.83,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),CUSCO,20,,,4,16,20,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),CALLAO,26,,,5,21,19.23,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),APURIMAC,16,13,0,3,13,18.75,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),JUNIN,52,,,9,43,17.31,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),CAJAMARCA,31,,,5,26,16.13,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),LA LIBERTAD,62,,,10,52,16.13,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),LORETO,34,,,5,29,14.71,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),ICA,23,20,0,3,20,13.04,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),ANCASH,34,,,4,30,11.76,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),MOQUEGUA,9,8,0,1,8,11.11,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),SAN MARTIN,29,,,3,26,10.34,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),LAMBAYEQUE,41,,,2,39,4.88,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),PIURA,54,,,0,54,0,publicado por RENOXI,ocupadas_dengue;ocupadas_fuente
+2026-12-28,uci,RENOXI (MINSA),TACNA,6,6,0,0,6,0,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),TUMBES,11,11,0,0,11,0,publicado por RENOXI,
+2026-12-28,uci,RENOXI (MINSA),NACIONAL,1097,858,70,169,928,15.41,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),AMAZONAS,50,23,,27,23,54,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),ANCASH,131,79,8,52,79,39.69,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),APURIMAC,46,38,0,8,38,17.39,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),AREQUIPA,60,47,,13,47,21.67,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),AYACUCHO,99,59,0,40,59,40.4,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),CAJAMARCA,102,78,,24,78,23.53,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),CALLAO,65,43,,22,43,33.85,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),CUSCO,89,75,0,14,75,15.73,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),HUANCAVELICA,8,4,0,4,4,50,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),HUANUCO,63,59,0,4,59,6.35,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),ICA,101,71,,30,71,29.7,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),JUNIN,123,62,,61,62,49.59,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),LA LIBERTAD,344,275,128,69,275,20.06,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),LAMBAYEQUE,110,103,29,7,103,6.36,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),LIMA,779,609,198,170,609,21.82,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),LORETO,70,51,,19,51,27.14,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),MOQUEGUA,37,26,0,11,26,29.73,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),PASCO,51,25,0,26,25,50.98,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),PIURA,176,159,36,17,159,9.66,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),PUNO,107,41,0,66,41,61.68,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),SAN MARTIN,100,53,,47,53,47,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),TACNA,27,27,0,0,27,0,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),TUMBES,26,21,0,5,21,19.23,publicado por RENOXI,
+2026-12-28,emergencia,RENOXI (MINSA),UCAYALI,81,58,,23,58,28.4,publicado por RENOXI,ocupadas_dengue
+2026-12-28,emergencia,RENOXI (MINSA),NACIONAL,2845,2086,450,759,2086,26.68,publicado por RENOXI,
+2026-12-28,uviclin,RENOXI (MINSA),LIMA,219,173,173,46,173,21,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),HUANUCO,32,31,31,1,31,3.13,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),LA LIBERTAD,80,76,76,4,76,5,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),JUNIN,18,16,16,2,16,11.11,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),PIURA,132,116,116,16,116,12.12,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),LAMBAYEQUE,112,92,92,20,92,17.86,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),TUMBES,44,35,35,9,35,20.45,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),UCAYALI,17,13,13,4,13,23.53,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),AMAZONAS,12,9,9,3,9,25,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),SAN MARTIN,27,14,14,13,14,48.15,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),PASCO,20,10,10,10,10,50,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),ANCASH,104,37,37,67,37,64.42,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),ICA,3,0,0,3,0,100,oferta menos ocupadas,
+2026-12-28,uviclin,RENOXI (MINSA),NACIONAL,820,622,622,198,622,24.15,oferta menos ocupadas,

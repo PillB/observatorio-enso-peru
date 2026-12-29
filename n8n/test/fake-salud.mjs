@@ -1,5 +1,5 @@
-// CDC, gob.pe y GitHub falsos para probar el flujo de datos sanitarios. Las respuestas del CDC son reales
-// (fixtures/datos-sanitarios/sala.json.gz dice de dónde salen); aquí solo se repite el diálogo de la sala.
+// CDC, gob.pe y GitHub falsos para probar el flujo de datos sanitarios. Las respuestas del CDC tienen la
+// forma de las reales y cifras inventadas (lo dice fixtures/datos-sanitarios/sala.json.gz); aquí solo se repite el diálogo de la sala.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';

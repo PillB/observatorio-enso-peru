@@ -38,7 +38,7 @@ async function leerPais(pedir, enfermedad, corte) {
 function comprobarSemanas(filas, departamentos, medida, enfermedad) {
   for (const d of departamentos) {
     const s = filas.filter((f) => f.departamento === d.departamento).reduce((a, f) => a + f.valor, 0);
-    if (s !== acumulado(d, medida)) throw new Error(`${enfermedad}, ${d.departamento}: las semanas suman ${s} ${medida} y el acumulado dice ${acumulado(d, medida)}`);
+    if (s !== acumulado(d, medida)) throw new Error(`${enfermedad}, ${d.departamento}: las semanas no suman los ${medida} del acumulado`);
   }
 }
 
@@ -70,7 +70,7 @@ function intentar(leer, destino, marca) {
 function semanasDeProvincia(datos, medida, esperado, lugar) {
   const filas = leerSemanas(datos ?? {}, 'Distrito', medida, lugar);
   const s = filas.reduce((a, f) => a + f.valor, 0);
-  if (s !== esperado) throw new Error(`La suma semanal no coincide (${s} de ${esperado})`);
+  if (s !== esperado) throw new Error('La suma semanal no coincide con el acumulado');
   return filas;
 }
 

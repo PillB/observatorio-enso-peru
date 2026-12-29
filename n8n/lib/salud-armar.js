@@ -1,4 +1,4 @@
-// Une lo leído hoy con lo que ya está en la rama de datos y arma los archivos del commit. Usa salud-tablas.js y salud-incidentes.js.
+// Une lo leído hoy con lo que ya está en la rama de datos y arma los archivos del commit. Usa salud-tablas.js, salud-tapar.js y salud-incidentes.js.
 const ESTADO = 'estado.json';
 const HISTORICO = 'cdc_departamento_historico.csv';
 const INCIDENTES = 'incidentes_candidatos.csv';
@@ -33,8 +33,9 @@ function comprobarRetroceso(previo, paises) {
     if (!antes) continue;
     if (p.corte < antes) throw new Error(`${p.enfermedad}: la sala dice corte ${p.corte} y ya está publicado el ${antes}`);
     const { casos } = p.departamento.at(-1);
+    // Si el total publicado va tapado, no hay con qué comparar.
     const previos = previo.totales[p.enfermedad].casos;
-    if (p.anio === previo.anio[p.enfermedad] && casos < previos * (1 - BAJA_MAXIMA)) throw new Error(`${p.enfermedad}: ${casos} casos y antes ${previos}; la lectura parece incompleta`);
+    if (p.anio === previo.anio[p.enfermedad] && casos < previos * (1 - BAJA_MAXIMA)) throw new Error(`${p.enfermedad}: los casos bajan más de ${BAJA_MAXIMA * 100} % frente al corte publicado; la lectura parece incompleta`);
   }
 }
 
@@ -96,11 +97,15 @@ function bloqueCdc({ pais, departamentos, publicado, previo, indice, hoy }) {
   const sinEdad = departamentos.filter((d) => !d.edadDepartamento).map((d) => `${d.enfermedad}, ${d.departamento}`);
   const masivo = rechazoMasivo(tablas.cdc_provincia_cobertura, departamentos);
   const detalle = seGuardaDetalle(cobertura.sin_archivo + sinEdad.length + masivo.length, publicado.lista);
-  const salen = Object.entries(tablas).filter(([t]) => detalle || !DETALLE.includes(t));
+  // Hasta aquí, todo con las cifras completas. Lo que se escribe sale de ``publicas``.
+  const publicas = tapar(tablas);
+  const salen = Object.entries(publicas).filter(([t]) => detalle || !DETALLE.includes(t));
   const archivos = Object.fromEntries(salen.map(([t, filas]) => [`${t}.csv`, escribirCsv(COLUMNAS[t], filas)]));
-  archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], tablas.cdc_departamento);
+  archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], publicas.cdc_departamento);
   const corte = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte]));
-  const totales = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, { casos: p.departamento.at(-1).casos, fallecidos: p.departamento.at(-1).fallecidos_total }]));
+  const nacional = (e) => publicas.cdc_departamento.find((f) => f.enfermedad === e && f.departamento === 'NACIONAL');
+  const sinTapar = (v) => (v === '' ? null : v);
+  const totales = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, { casos: sinTapar(nacional(p.enfermedad).casos), fallecidos: sinTapar(nacional(p.enfermedad).fallecidos_total) }]));
   const estado = { resultado: 'actualizado', error: '', corte, corte_detalle: detalle ? corte : previo?.corte_detalle, anio: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.anio])), totales, cobertura,
     departamentos_sin_edad: sinEdad, departamentos_rechazados: departamentos.flatMap((d) => d.rechazos), rechazo_masivo: masivo,
     sin_ubigeo: tablas.cdc_distrito.filter((f) => !f.ubigeo).map((f) => `${f.departamento} / ${f.provincia} / ${f.distrito}`),

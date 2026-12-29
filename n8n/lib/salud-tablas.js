@@ -1,7 +1,9 @@
 // Dengue y leptospirosis: convierte las tablas de la sala diaria del CDC Perú en los CSV del handover sanitario y comprueba sus
-// sumas. Sin red. Un vacío es «sin dato», nunca cero. Los conteos salen completos, como los publica el CDC.
+// sumas. Sin red. Un vacío es «sin dato», nunca cero. Los conteos se leen completos y se
+// tapan al escribir (salud-tapar.js). Los mensajes no llevan cifras de personas, porque quedan publicados.
 const FUENTE_CDC = 'CDC Perú (MINSA), Sala situacional diaria';
-const COLA = ['fecha_corte', 'fuente', 'anio_epidemiologico', 'ubigeo'];
+/** ``suprimido`` nombra las columnas de personas que van vacías por ser de 1 a 4, o para que no se deduzca otra. */
+const COLA = ['fecha_corte', 'fuente', 'anio_epidemiologico', 'ubigeo', 'suprimido'];
 const COLUMNAS = {
   cdc_departamento: ['enfermedad', 'departamento', 'confirmados', 'probables', 'casos', 'hospitalizados', 'fallecidos_atribuidos', 'fallecidos_en_investigacion', 'fallecidos_total', ...COLA],
   cdc_provincia: ['enfermedad', 'departamento', 'provincia', 'casos', 'fallecidos', 'confirmados', 'probables', 'hospitalizados', ...COLA],
@@ -91,7 +93,7 @@ function sumarProvincias(distritos, departamentos, enfermedad) {
     const otras = ['confirmados', 'probables', 'hospitalizados'].filter((k) => propias.some((p) => k in p));
     for (const [k, total] of [['casos', d.casos], ['fallecidos', d.fallecidos_total], ...otras.map((k) => [k, d[k]])]) {
       const s = suma(propias.map((p) => p[k]));
-      if (s !== total) throw new Error(`${enfermedad}, ${d.departamento}: sus provincias suman ${s} ${k} y la tabla nacional dice ${total}`);
+      if (s !== total) throw new Error(`${enfermedad}, ${d.departamento}: sus provincias no suman los ${k} de la tabla nacional`);
     }
   }
   return provincias;
@@ -118,10 +120,10 @@ function leerEdadSexo(datos, medida, esperado, donde) {
     medida, dimension: f.Dimensión, categoria: f.Categoría, confirmados: conteo(f.Confirmados, donde), probables: conteo(f.Secundario, donde), total: conteo(f.Total, donde) }));
   for (const d of ['Curso de vida', 'Sexo']) {
     const s = suma(filas.filter((f) => f.dimension === d).map((f) => f.total));
-    if (s !== esperado) throw new Error(`La suma de ${d} no coincide (${s} de ${esperado})`);
+    if (s !== esperado) throw new Error(`La suma de ${d} no coincide con el acumulado`);
   }
   const rota = filas.find((f) => f.confirmados + f.probables !== f.total);
-  if (rota) throw new Error(`${rota.categoria}: ${rota.confirmados} y ${rota.probables} no suman su total (${rota.total})`);
+  if (rota) throw new Error(`${rota.categoria}: confirmados y probables no suman su total`);
   return filas;
 }
 

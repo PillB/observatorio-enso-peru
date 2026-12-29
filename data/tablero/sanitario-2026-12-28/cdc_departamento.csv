@@ -1,51 +1,51 @@
-enfermedad,departamento,confirmados,probables,casos,hospitalizados,fallecidos_atribuidos,fallecidos_en_investigacion,fallecidos_total,fecha_corte,fuente,anio_epidemiologico,ubigeo
-dengue,LA LIBERTAD,25662,15328,40990,,70,14,84,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,13
-dengue,LAMBAYEQUE,22069,13528,35597,,130,29,159,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,14
-dengue,PIURA,16803,13280,30083,,30,19,49,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,20
-dengue,LIMA,14238,20414,34652,,17,36,53,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,15
-dengue,SAN MARTIN,12310,1136,13446,,20,2,22,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,22
-dengue,ANCASH,8145,1724,9869,,12,21,33,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,02
-dengue,LORETO,6174,1136,7310,,6,2,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,16
-dengue,UCAYALI,4449,1820,6269,,8,1,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,25
-dengue,TUMBES,2772,2120,4892,,1,4,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,24
-dengue,MADRE DE DIOS,3625,777,4402,,14,1,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,17
-dengue,AMAZONAS,3880,213,4093,,8,0,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,01
-dengue,JUNIN,3634,195,3829,,4,3,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,12
-dengue,ICA,1441,1266,2707,,1,5,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,11
-dengue,HUANUCO,2141,448,2589,,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,10
-dengue,CAJAMARCA,1246,468,1714,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,06
-dengue,PASCO,1637,77,1714,,3,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,19
-dengue,CALLAO,739,816,1555,,2,2,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,07
-dengue,CUSCO,1019,126,1145,,3,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,08
-dengue,AYACUCHO,96,9,105,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,05
-dengue,APURIMAC,17,21,38,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,03
-dengue,PUNO,22,15,37,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,21
-dengue,AREQUIPA,6,20,26,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,04
-dengue,HUANCAVELICA,2,0,2,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,09
-dengue,NACIONAL,132127,74937,207064,,331,139,470,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,
-leptospirosis,LORETO,1474,4610,6084,359,4,0,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,16
-leptospirosis,PIURA,718,4394,5112,869,13,5,18,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,20
-leptospirosis,MADRE DE DIOS,627,1452,2079,35,4,1,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,17
-leptospirosis,LAMBAYEQUE,905,1096,2001,109,6,0,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,14
-leptospirosis,UCAYALI,707,855,1562,76,8,0,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,25
-leptospirosis,AYACUCHO,338,1026,1364,51,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,05
-leptospirosis,TUMBES,488,782,1270,47,4,0,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,24
-leptospirosis,SAN MARTIN,464,691,1155,274,4,2,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,22
-leptospirosis,CAJAMARCA,206,398,604,126,3,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,06
-leptospirosis,HUANUCO,256,338,594,87,3,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,10
-leptospirosis,AMAZONAS,353,233,586,21,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,01
-leptospirosis,CUSCO,213,307,520,20,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,08
-leptospirosis,JUNIN,100,194,294,24,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,12
-leptospirosis,LA LIBERTAD,63,221,284,31,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,13
-leptospirosis,ICA,52,183,235,68,2,2,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,11
-leptospirosis,ANCASH,52,114,166,37,2,1,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,02
-leptospirosis,PASCO,67,73,140,7,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,19
-leptospirosis,LIMA,237,311,548,228,20,10,30,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,15
-leptospirosis,APURIMAC,47,37,84,13,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,03
-leptospirosis,CALLAO,26,38,64,35,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,07
-leptospirosis,PUNO,4,14,18,2,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,21
-leptospirosis,HUANCAVELICA,8,5,13,5,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,09
-leptospirosis,TACNA,5,7,12,4,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,23
-leptospirosis,AREQUIPA,2,9,11,4,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,04
-leptospirosis,MOQUEGUA,6,4,10,3,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,18
-leptospirosis,NACIONAL,7418,17392,24810,2535,83,24,107,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,
+enfermedad,departamento,confirmados,probables,casos,hospitalizados,fallecidos_atribuidos,fallecidos_en_investigacion,fallecidos_total,fecha_corte,fuente,anio_epidemiologico,ubigeo,suprimido
+dengue,LA LIBERTAD,,,40990,,,,84,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,13,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,LAMBAYEQUE,22069,13528,35597,,130,29,159,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,14,
+dengue,PIURA,16803,13280,30083,,,,49,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,20,fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,LIMA,,,34652,,,,53,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,15,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,SAN MARTIN,12310,1136,13446,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,22,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,ANCASH,,,9869,,,,33,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,02,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,LORETO,,,7310,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,16,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,UCAYALI,,,6269,,,,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,25,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,TUMBES,2772,2120,4892,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,24,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,MADRE DE DIOS,3625,777,4402,,,,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,17,fallecidos_atribuidos;fallecidos_en_investigacion
+dengue,AMAZONAS,3880,213,4093,,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,01,fallecidos_atribuidos;fallecidos_total
+dengue,JUNIN,,,3829,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,12,confirmados;probables;fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,ICA,1441,1266,2707,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,11,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,HUANUCO,,,2589,,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,10,confirmados;probables;fallecidos_atribuidos;fallecidos_total
+dengue,CAJAMARCA,,,1714,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,06,confirmados;probables
+dengue,PASCO,,,1714,,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,19,confirmados;probables;fallecidos_atribuidos;fallecidos_total
+dengue,CALLAO,739,816,1555,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,07,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+dengue,CUSCO,1019,126,1145,,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,08,fallecidos_atribuidos;fallecidos_total
+dengue,AYACUCHO,,,105,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,05,confirmados;probables
+dengue,APURIMAC,,,38,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,03,confirmados;probables
+dengue,PUNO,,,37,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,21,confirmados;probables
+dengue,AREQUIPA,,20,,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,04,casos;confirmados
+dengue,HUANCAVELICA,,0,,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,09,casos;confirmados
+dengue,NACIONAL,132127,74937,207064,,331,139,470,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,,
+leptospirosis,LORETO,1474,4610,6084,359,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,16,fallecidos_atribuidos;fallecidos_total
+leptospirosis,PIURA,718,4394,5112,869,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,20,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,MADRE DE DIOS,627,1452,2079,35,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,17,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,LAMBAYEQUE,905,1096,2001,109,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,14,fallecidos_atribuidos;fallecidos_total
+leptospirosis,UCAYALI,707,855,1562,76,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,25,fallecidos_atribuidos;fallecidos_total
+leptospirosis,AYACUCHO,338,1026,1364,,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,05,hospitalizados;fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,TUMBES,488,782,1270,47,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,24,fallecidos_atribuidos;fallecidos_total
+leptospirosis,SAN MARTIN,464,691,1155,274,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,22,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,CAJAMARCA,206,398,604,126,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,06,fallecidos_atribuidos;fallecidos_total
+leptospirosis,HUANUCO,256,338,594,87,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,10,fallecidos_atribuidos;fallecidos_total
+leptospirosis,AMAZONAS,353,233,586,,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,01,hospitalizados;fallecidos_atribuidos;fallecidos_total
+leptospirosis,CUSCO,213,307,520,20,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,08,fallecidos_atribuidos;fallecidos_total
+leptospirosis,JUNIN,100,194,294,24,0,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,12,fallecidos_en_investigacion;fallecidos_total
+leptospirosis,LA LIBERTAD,63,221,284,31,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,13,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,ICA,52,183,235,68,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,11,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,ANCASH,52,114,166,37,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,02,fallecidos_atribuidos;fallecidos_en_investigacion;fallecidos_total
+leptospirosis,PASCO,67,73,140,7,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,19,fallecidos_atribuidos;fallecidos_total
+leptospirosis,LIMA,237,311,548,228,,,30,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,15,fallecidos_atribuidos;fallecidos_en_investigacion
+leptospirosis,APURIMAC,47,37,84,13,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,03,fallecidos_atribuidos;fallecidos_total
+leptospirosis,CALLAO,26,38,64,35,,0,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,07,fallecidos_atribuidos;fallecidos_total
+leptospirosis,PUNO,,,18,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,21,confirmados;probables;hospitalizados
+leptospirosis,HUANCAVELICA,,,,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,09,casos;confirmados;probables;hospitalizados
+leptospirosis,TACNA,,,12,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,23,confirmados;probables;hospitalizados
+leptospirosis,AREQUIPA,,,11,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,04,confirmados;probables;hospitalizados
+leptospirosis,MOQUEGUA,,,,,0,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,18,casos;confirmados;probables;hospitalizados
+leptospirosis,NACIONAL,7418,17392,24810,2535,83,24,107,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,,

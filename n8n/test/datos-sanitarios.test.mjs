@@ -1,5 +1,5 @@
-// Pruebas de la propuesta de datos sanitarios. Las respuestas del CDC, la Contraloría y la SUSALUD son reales, del 28 de diciembre
-// de 2026; los valores esperados se leyeron en ellas o en los Excel de la misma sala, no con este código.
+// Pruebas de la propuesta de datos sanitarios. Las páginas de la Contraloría y la SUSALUD son reales, del 28 de diciembre de 2026.
+// Las del CDC tienen su forma y cifras inventadas; los valores esperados se leyeron en ellas, no con este código.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -10,8 +10,8 @@ import { muestra, pagina, salaFalsa } from './fake-salud.mjs';
 const require = createRequire(import.meta.url);
 const fuente = (n) => readFileSync(new URL(`../lib/${n}.js`, import.meta.url), 'utf8').split('// @export')[0];
 // En n8n las bibliotecas van juntas en un nodo: aquí también.
-const S = new Function(`${['salud-tablas', 'salud-sala', 'salud-lectura', 'salud-incidentes', 'salud-armar'].map(fuente).join('\n')}
-return { conLimite, COLUMNAS, INDICES, OTROS_UBIGEOS, leerPais, leerDepartamento, corteDe, anioDe, valoresDe, leerCsv, escribirCsv, indiceUbigeo, ubigeoDe, leerIndice, tarjetas, unirIncidentes, leerPublicado, yaPublicado, comprobarRetroceso, armar };`)();
+const S = new Function(`${['salud-tablas', 'salud-sala', 'salud-lectura', 'salud-tapar', 'salud-incidentes', 'salud-armar'].map(fuente).join('\n')}
+return { conLimite, COLUMNAS, INDICES, OTROS_UBIGEOS, leerPais, leerDepartamento, corteDe, anioDe, valoresDe, leerCsv, escribirCsv, indiceUbigeo, ubigeoDe, leerIndice, tarjetas, unirIncidentes, leerPublicado, yaPublicado, comprobarRetroceso, tablasDe, tapar, armar };`)();
 const GEO = require('../lib/cortes-ubigeo.json');
 const AHORA = Date.parse('2026-12-28T21:40:00-05:00');
 const LEEME = readFileSync(new URL('../nodes/salud-leeme.md', import.meta.url), 'utf8');
@@ -33,40 +33,202 @@ async function lectura(sala = salaFalsa(), opciones, hasta = Infinity) {
 const armar = (l, extra = {}) => S.armar({ ...l, respuestas: NADA, publicado: VACIA, indice: S.indiceUbigeo(GEO), ahora: AHORA, leeme: LEEME, ...extra });
 const archivo = (r, n) => r.cuerpo.tree.find((f) => f.path === n)?.content;
 const filas = (r, t) => S.leerCsv(archivo(r, `${t}.csv`), S.COLUMNAS[t], t);
+/** Las tablas antes de tapar nada: con ellas se comprueba lo que se lee. */
+const enteras = (l) => S.tablasDe(l.pais.paises, l.departamentos, S.indiceUbigeo(GEO));
 const publicadoDe = (r) => ({ nueva: false, parents: ['c'], base: { base_tree: 't' }, lista: r.cuerpo.tree.map((f) => ({ path: f.path, sha: `sha-${f.path}` })), textos: Object.fromEntries(r.cuerpo.tree.map((f) => [f.path, f.content])) });
 
-test('datos sanitarios: los acumulados son los de los Excel del CDC del mismo corte', async () => {
-  const r = armar(await lectura());
-  const de = (e, d) => filas(r, 'cdc_departamento').find((f) => f.enfermedad === e && f.departamento === d);
-  const t = de('dengue', 'TUMBES');
-  assert.deepEqual([t.confirmados, t.probables, t.casos, t.hospitalizados, t.fallecidos_atribuidos, t.fallecidos_en_investigacion, t.fallecidos_total, t.ubigeo, t.anio_epidemiologico], ['2772', '2120', '4892', '', '1', '4', '5', '24', '2026']);
-  assert.equal(de('dengue', 'NACIONAL').casos, String(4892 + 4402), 'el país es la suma de sus departamentos');
-  assert.equal(de('leptospirosis', 'MADRE DE DIOS').hospitalizados, '35');
+test('datos sanitarios: los acumulados son los de la sala', async () => {
+  const l = await lectura();
+  const t = enteras(l);
+  const de = (e, d) => t.cdc_departamento.find((f) => f.enfermedad === e && f.departamento === d);
+  const { confirmados, probables, casos, hospitalizados, fallecidos_atribuidos: atribuidos, fallecidos_en_investigacion: investigacion, fallecidos_total: total, ubigeo, anio_epidemiologico: anio } = de('dengue', 'TUMBES');
+  assert.deepEqual([confirmados, probables, casos, hospitalizados, atribuidos, investigacion, total, ubigeo, anio], [2353, 2819, 5172, undefined, 9, 10, 19, '24', '2026']);
+  assert.equal(de('dengue', 'NACIONAL').casos, 5172 + 4344, 'el país es la suma de sus departamentos');
+  assert.equal(de('leptospirosis', 'MADRE DE DIOS').hospitalizados, 47);
+  const r = armar(l);
   assert.equal(filas(r, 'cdc_departamento').length, 6);
   assert.equal(r.estado.resultado, 'completo');
 });
 
-test('datos sanitarios: los conteos de 1 a 4 personas salen como los publica el CDC', async () => {
-  const r = armar(await lectura());
-  const chicos = filas(r, 'cdc_provincia').filter((f) => Number(f.fallecidos) >= 1 && Number(f.fallecidos) <= 4);
-  assert.ok(chicos.length > 0);
-  const cuenta = (d) => filas(r, 'cdc_provincia').filter((f) => f.enfermedad === 'dengue' && f.departamento === d).reduce((a, f) => a + Number(f.fallecidos), 0);
-  assert.deepEqual([cuenta('TUMBES'), cuenta('MADRE DE DIOS')], [5, 15]);
-  const edades = filas(r, 'cdc_provincia_edad_sexo');
-  assert.ok(edades.some((f) => Number(f.probables) >= 1 && Number(f.probables) <= 4));
-  for (const f of edades) assert.equal(Number(f.confirmados) + Number(f.probables), Number(f.total), `${f.provincia}, ${f.medida}, ${f.categoria}`);
+const PERSONAS = ['confirmados', 'probables', 'casos', 'hospitalizados', 'fallecidos', 'fallecidos_atribuidos', 'fallecidos_en_investigacion', 'fallecidos_total', 'valor', 'total', 'esperado'];
+const cdcDe = (r) => Object.fromEntries(Object.keys(S.COLUMNAS).map((t) => [t, filas(r, t)]));
+
+test('datos sanitarios: ningún archivo da un conteo de 1 a 4 personas, y lo tapado se distingue de lo que falta', async () => {
+  const l = await lectura();
+  const r = armar(l);
+  const completas = enteras(l);
+  const publicadas = cdcDe(r);
+  let tapadas = 0;
+  for (const [t, suyas] of Object.entries(publicadas)) {
+    assert.equal(suyas.length, completas[t].length, t);
+    suyas.forEach((f, i) => {
+      for (const c of PERSONAS.filter((x) => x in f)) {
+        const antes = completas[t][i][c];
+        const donde = `${t}, fila ${i}, ${c}`;
+        const dice = f.suprimido.split(';').includes(c);
+        tapadas += dice;
+        assert.ok(!(Number(f[c]) >= 1 && Number(f[c]) <= 4), donde);
+        if (antes >= 1 && antes <= 4) assert.ok(dice, `${donde}: era de 1 a 4`);
+        if (antes === 0 || antes === undefined || antes === null) assert.ok(!dice, `${donde}: un cero o un «sin dato» no se tapa`);
+        assert.equal(f[c], dice ? '' : String(antes ?? ''), donde);
+      }
+    });
+  }
+  assert.ok(tapadas > 0 && publicadas.cdc_distrito.some((f) => f.fallecidos === '0'));
+  assert.deepEqual(S.leerCsv(archivo(r, 'cdc_departamento_historico.csv'), S.COLUMNAS.cdc_departamento, 'h').filter((f) => /^[1-4]$/.test(f.fallecidos_total)), []);
+  for (const e of ['dengue', 'leptospirosis']) {
+    const pais = publicadas.cdc_departamento.find((f) => f.enfermedad === e && f.departamento === 'NACIONAL');
+    assert.deepEqual(r.estado.cdc.totales[e], { casos: pais.casos === '' ? null : Number(pais.casos), fallecidos: pais.fallecidos_total === '' ? null : Number(pais.fallecidos_total) });
+  }
+});
+
+const CAMPOS = { casos: 'casos t', confirmados: 'casos c', probables: 'casos p', hospitalizados: 'hospitalizados t', fallecidos: 'fallecidos t', fallecidos_atribuidos: 'fallecidos c', fallecidos_en_investigacion: 'fallecidos p', fallecidos_total: 'fallecidos t' };
+/** Qué columna de cada fila cuenta qué: ``[columna, «medida parte#dimensión#categoría»]``. */
+function cuentaDe(t, f) {
+  if (t.endsWith('semana')) return [['valor', `${f.medida} t#Semana#${f.semana}`]];
+  if (t.endsWith('edad_sexo')) return [['confirmados', 'c'], ['probables', 'p'], ['total', 't']].map(([c, x]) => [c, `${f.medida} ${x}#${f.dimension}#${f.categoria}`]);
+  if (t.endsWith('cobertura')) return [['esperado', `${f.medida} t`]];
+  return Object.entries(CAMPOS).filter(([c]) => c in f);
+}
+/** Cada cifra publicada, con null en las tapadas. */
+function celdasDe(tablas) {
+  const celdas = new Map();
+  for (const [t, f] of Object.entries(tablas).flatMap(([n, suyas]) => suyas.map((x) => [n, x]))) {
+    const lugar = [f.enfermedad, f.departamento, f.provincia, f.distrito].filter(Boolean).join('/');
+    const tapadas = f.suprimido.split(';');
+    for (const [c, que] of cuentaDe(t, f).filter(([x]) => f[x] !== '' || tapadas.includes(x))) celdas.set(`${lugar}#${que}`, f[c] === '' ? null : Number(f[c]));
+  }
+  return celdas;
+}
+/** Los totales de los que una cifra es parte. */
+function totalesDe(clave) {
+  const [lugar, que, dimension, categoria] = clave.split('#');
+  const corte = dimension ? `#${dimension}#${categoria}` : '';
+  const arriba = lugar.split('/').length === 2 ? `${lugar.split('/')[0]}/NACIONAL` : lugar.replace(/\/[^/]+$/, '');
+  return [[dimension, `${lugar}#${que}`, dimension], [!que.endsWith('t'), `${lugar}#${que.slice(0, -1)}t${corte}`, 'partes'], [!lugar.endsWith('/NACIONAL'), `${arriba}#${que}${corte}`, 'lugares']]
+    .filter(([hay]) => hay).map(([, total, tipo]) => [total, tipo]);
+}
+/** Una ecuación por suma: las incógnitas a un lado y lo que se ve al otro. */
+function ecuacionesDe(celdas) {
+  const grupos = new Map();
+  const vistas = new Set(celdas.keys());
+  for (const clave of vistas) {
+    for (const [total, tipo] of totalesDe(clave)) {
+      const k = `${total}@${tipo}`;
+      grupos.set(k, (grupos.get(k) ?? new Set([total])).add(clave));
+      vistas.add(total); // un total que no se publica también se recorre
+    }
+  }
+  return [...grupos.values()].map(([...claves]) => {
+    const signo = (k) => (k === claves[0] ? -1 : 1);
+    const falta = (k) => (celdas.get(k) ?? null) === null;
+    return { f: new Map(claves.filter(falta).map((k) => [k, signo(k)])), visto: claves.filter((k) => !falta(k)).reduce((a, k) => a - signo(k) * celdas.get(k), 0) };
+  });
+}
+/** Lo que haría alguien con los CSV y papel: cada suma que cruza las tablas, con lo tapado como incógnita. Devuelve lo que logra despejar. */
+function deducidas(tablas) {
+  const celdas = celdasDe(tablas);
+  const ecuaciones = ecuacionesDe(celdas);
+  return { tapadas: [...celdas.values()].filter((v) => v === null).length, porSumas: porSumas(ecuaciones).filter((k) => celdas.has(k)), porCotas: porCotas(ecuaciones, celdas).filter((k) => celdas.has(k)) };
+}
+
+const P = 1000003;
+const IGUAL = '='; // la cifra del otro lado; si falta, es cero
+const mod = (x) => ((x % P) + P) % P;
+const potencia = (b, e) => (e === 0 ? 1 : (potencia((b * b) % P, Math.floor(e / 2)) * (e % 2 ? b : 1)) % P);
+function quitar(de, con, k) {
+  const c = de.get(k);
+  for (const [x, v] of con) {
+    const n = mod((de.get(x) ?? 0) - c * v);
+    if (n) de.set(x, n); else de.delete(x);
+  }
+}
+/** Gauss-Jordan con restos: está despejada la incógnita que queda sola en su fila. */
+function porSumas(ecuaciones) {
+  const pivotes = new Map();
+  for (const { f, visto } of ecuaciones) {
+    const fila = new Map([...f, [IGUAL, visto]].map(([k, v]) => [k, mod(v)]).filter(([, v]) => v));
+    for (const k of [...fila.keys()].filter((x) => pivotes.has(x))) quitar(fila, pivotes.get(k), k);
+    const primera = [...fila].find(([x]) => x !== IGUAL);
+    if (!primera) continue;
+    const [k, v] = primera;
+    for (const [x, y] of fila) fila.set(x, (y * potencia(v, P - 2)) % P);
+    for (const otra of [...pivotes.values()].filter((o) => o.has(k))) quitar(otra, fila, k);
+    pivotes.set(k, fila);
+  }
+  return [...pivotes].filter(([, f]) => f.size === (f.has(IGUAL) ? 2 : 1)).map(([k]) => k);
+}
+/** Y por cotas: lo tapado vale 1 o más, así que 5 repartido en cinco tapadas las dice todas. */
+function porCotas(ecuaciones, celdas) {
+  const cotas = new Map(ecuaciones.flatMap(({ f }) => [...f.keys()].map((k) => [k, [celdas.has(k) ? 1 : 0, Infinity]])));
+  const con = (signo, [a, b]) => (signo > 0 ? [a, b] : [-b, -a]);
+  const acotar = (f, visto, k) => {
+    const otras = [...f].filter(([x]) => x !== k).map(([x, s]) => con(s, cotas.get(x)));
+    const [a, b] = con(f.get(k), [visto - otras.reduce((n, o) => n + o[1], 0), visto - otras.reduce((n, o) => n + o[0], 0)]);
+    const [x, y] = cotas.get(k);
+    cotas.set(k, [Math.max(a, x), Math.min(b, y)]);
+    return a > x || b < y;
+  };
+  const vuelta = () => ecuaciones.flatMap(({ f, visto }) => [...f.keys()].map((k) => acotar(f, visto, k))).some(Boolean);
+  while (vuelta());
+  return [...cotas].filter(([, [a, b]]) => a === b).map(([k]) => k);
+}
+
+test('datos sanitarios: lo tapado no se saca restando, ni cruzando dos tablas', async () => {
+  const l = await lectura();
+  const publicadas = cdcDe(armar(l));
+  const d = deducidas(publicadas);
+  assert.ok(d.tapadas > 100);
+  assert.deepEqual([d.porSumas, d.porCotas], [[], []]);
+  // La misma cuenta sí encuentra cifras si solo se borra lo de 1 a 4: no es que no sepa buscar.
+  const soloChicas = Object.fromEntries(Object.entries(enteras(l)).map(([t, suyas]) => [t, suyas.map((f) => {
+    const chicas = PERSONAS.filter((c) => f[c] >= 1 && f[c] <= 4);
+    return { ...Object.fromEntries(S.COLUMNAS[t].map((c) => [c, chicas.includes(c) ? '' : String(f[c] ?? '')])), suprimido: chicas.join(';') };
+  })]));
+  assert.ok(deducidas(soloChicas).porSumas.length > 0 && deducidas(soloChicas).porCotas.length > 0);
+});
+
+test('datos sanitarios: la foto del 28 de diciembre cumple lo mismo, también en las camas', () => {
+  const carpeta = new URL('../../data/tablero/sanitario-2026-12-28/', import.meta.url);
+  const leer = (n, columnas) => { const t = readFileSync(new URL(n, carpeta), 'utf8'); return S.leerCsv(t, columnas ?? t.split('\n')[0].split(','), n); };
+  const cdc = Object.fromEntries(Object.entries(S.COLUMNAS).map(([t, c]) => [t, leer(`${t}.csv`, c)]));
+  const chico = (v) => /^[1-4]\b(?![.,])/.test(v);
+  for (const [t, suyas] of Object.entries(cdc)) assert.equal(suyas.filter((f) => PERSONAS.some((c) => chico(f[c] ?? ''))).length, 0, t);
+  for (const e of ['dengue', 'leptospirosis']) {
+    const d = deducidas(Object.fromEntries(Object.entries(cdc).map(([t, suyas]) => [t, suyas.filter((f) => f.enfermedad === e)])));
+    assert.deepEqual([d.porSumas, d.porCotas], [[], []], e);
+  }
+  const CAMAS = ['total_ocupadas', 'hospitalizacion', 'uci', 'ucin', 'emergencia', 'uviclin', 'internamiento'];
+  const camas = leer('camas_dengue.csv');
+  assert.ok(camas.every((f) => !CAMAS.some((c) => chico(f[c]))));
+  assert.ok(camas.every((f) => f.suprimido.split(';').filter(Boolean).length !== 1), 'una sola celda tapada en una fila que suma se saca restando');
+  assert.ok(leer('camas_disponibilidad_departamento.csv').every((f) => !chico(f.ocupadas_dengue) && (f.servicio !== 'uci' || (f.ocupadas_dengue === '') === (f.ocupadas_fuente === ''))));
+  const deDengue = (f) => f.servicio === 'RESUMEN' || f.indicador === 'CAMAS OCUPADAS DENGUE' || /^ATEN/.test(f.indicador);
+  assert.deepEqual(leer('camas_matrices_disa.csv').filter((f) => deDengue(f) && chico(f.valor_fuente)), []);
+});
+
+test('datos sanitarios: si falta una tabla, lo que se deduce por diferencia también se tapa', () => {
+  const fila = (provincia, casos) => ({ enfermedad: 'dengue', departamento: 'TUMBES', provincia, casos });
+  const vacias = Object.fromEntries(Object.keys(S.COLUMNAS).map((t) => [t, []]));
+  const sem = (provincia, semana, valor) => ({ enfermedad: 'dengue', departamento: 'TUMBES', provincia, medida: 'casos', semana, valor });
+  const t = S.tapar({ ...vacias, cdc_provincia: [fila('A', 30), fila('B', 3), fila('C', 20)], cdc_provincia_semana: [sem('A', 1, 10), sem('A', 2, 20)], cdc_semana: [sem(undefined, 1, 40), sem(undefined, 2, 13)] });
+  assert.deepEqual(t.cdc_provincia.map((f) => f.suprimido), ['', 'casos', 'casos'], 'B es chica y C, la siguiente');
+  const [uno] = S.tapar({ ...vacias, cdc_departamento: [{ enfermedad: 'dengue', departamento: 'NACIONAL', confirmados: 0, probables: 4, casos: 4 }] }).cdc_departamento;
+  assert.deepEqual([uno.confirmados, uno.probables, uno.casos, uno.suprimido.split(';').sort()], [0, '', '', ['casos', 'probables']]);
 });
 
 test('datos sanitarios: semanas, edades y sexo suman el acumulado en cada provincia', async () => {
-  const r = armar(await lectura());
-  const suma = (t, si) => filas(r, t).filter(si).reduce((a, f) => a + Number(f.valor ?? f.total), 0);
-  for (const p of filas(r, 'cdc_provincia').filter((x) => Number(x.casos) > 0)) {
+  const l = await lectura();
+  const t = enteras(l);
+  const suma = (tabla, si) => t[tabla].filter(si).reduce((a, f) => a + (f.valor ?? f.total), 0);
+  for (const p of t.cdc_provincia.filter((x) => x.casos > 0)) {
     const suya = (f) => f.enfermedad === p.enfermedad && f.provincia === p.provincia && f.medida === 'casos';
-    assert.equal(suma('cdc_provincia_semana', suya), Number(p.casos), p.provincia);
-    for (const d of ['Curso de vida', 'Sexo']) assert.equal(suma('cdc_provincia_edad_sexo', (f) => suya(f) && f.dimension === d), Number(p.casos), `${p.provincia}, ${d}`);
+    assert.equal(suma('cdc_provincia_semana', suya), p.casos, p.provincia);
+    for (const d of ['Curso de vida', 'Sexo']) assert.equal(suma('cdc_provincia_edad_sexo', (f) => suya(f) && f.dimension === d), p.casos, `${p.provincia}, ${d}`);
   }
-  assert.ok(filas(r, 'cdc_provincia_cobertura').every((f) => f.estado === 'validado'));
-  assert.ok(!filas(r, 'cdc_semana').some((f) => f.enfermedad === 'dengue' && f.medida === 'hospitalizados'), 'la sala no publica los de dengue');
+  for (const f of t.cdc_provincia_edad_sexo) assert.equal(f.confirmados + f.probables, f.total, `${f.provincia}, ${f.medida}, ${f.categoria}`);
+  assert.ok(t.cdc_provincia_cobertura.every((f) => f.estado === 'validado'));
+  assert.ok(!t.cdc_semana.some((f) => f.enfermedad === 'dengue' && f.medida === 'hospitalizados'), 'la sala no publica los de dengue');
 });
 
 test('datos sanitarios: una provincia que no cuadra se rechaza sola y un país que no cuadra detiene todo', async () => {
@@ -84,7 +246,7 @@ test('datos sanitarios: una provincia que no cuadra se rechaza sola y un país q
   const dos = armar(await lectura(mala));
   assert.deepEqual(filas(dos, 'cdc_provincia_cobertura').filter((f) => f.estado !== 'validado').map((f) => f.formato), ['edad', 'sem'], 'una semana de más se nota aunque la tabla sume su total');
   tabla('Perú', 'tbl_dis')['Casos**'][0] += 1;
-  await assert.rejects(S.leerPais(mala.pedir, 'dengue', '2026-12-28'), /sus provincias suman/);
+  await assert.rejects(S.leerPais(mala.pedir, 'dengue', '2026-12-28'), /sus provincias no suman/);
 });
 
 test('datos sanitarios: un cambio de la sala falla con su nombre y no se lee como cero', async () => {
@@ -237,7 +399,7 @@ test('datos sanitarios: los confirmados de los distritos también suman lo del d
     const sala = salaFalsa();
     const d = sala.datos.leptospirosis.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data;
     d[Object.keys(d).find((k) => k.startsWith(c))][0] += 1;
-    await assert.rejects(S.leerPais(sala.pedir, 'leptospirosis', '2026-12-28'), new RegExp(`sus provincias suman \\d+ ${c.toLowerCase()}`));
+    await assert.rejects(S.leerPais(sala.pedir, 'leptospirosis', '2026-12-28'), new RegExp(`sus provincias no suman los ${c.toLowerCase()}`));
   }
 });
 
@@ -262,9 +424,10 @@ test('datos sanitarios: el histórico guarda cada corte una vez y una lectura re
   assert.deepEqual([cortes(primero).length, cortes(segundo).length, new Set(cortes(segundo)).size], [6, 12, 2]);
   assert.equal(cortes(armar(l2, { publicado: publicadoDe(segundo) })).length, 12);
   const previo = (casos) => ({ corte: { dengue: '2026-12-27' }, anio: { dengue: '2026' }, totales: { dengue: { casos } } });
-  // Hoy hay 9294. El 90 % de 10326 es 9293,4 y el de 10327, 9294,3.
-  S.comprobarRetroceso(previo(10326), l.pais.paises);
-  assert.throws(() => S.comprobarRetroceso(previo(10327), l.pais.paises), /parece incompleta/);
+  // Hoy hay 9516. El 90 % de 10573 es 9515,7 y el de 10574, 9516,6.
+  S.comprobarRetroceso(previo(null), l.pais.paises);
+  S.comprobarRetroceso(previo(10573), l.pais.paises);
+  assert.throws(() => S.comprobarRetroceso(previo(10574), l.pais.paises), /parece incompleta/);
   assert.throws(() => S.comprobarRetroceso({ ...previo(1), corte: { dengue: '2026-12-29' } }, l.pais.paises), /ya está publicado/);
 });
 

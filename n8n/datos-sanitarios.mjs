@@ -7,7 +7,7 @@ const leer = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const lib = (n) => leer(`lib/${n}.js`).split('// @export')[0].trimEnd();
 const TABLAS = lib('salud-tablas');
 const LECTURA = [TABLAS, lib('salud-sala'), lib('salud-lectura')];
-const ARMAR = [TABLAS, lib('salud-incidentes'), lib('salud-armar')];
+const ARMAR = [TABLAS, lib('salud-tapar'), lib('salud-incidentes'), lib('salud-armar')];
 const EMBEBIDO = [`const GEO = ${JSON.stringify(JSON.parse(leer('lib/cortes-ubigeo.json')))};`, `const LEEME = ${JSON.stringify(leer('nodes/salud-leeme.md'))};`];
 
 const huella = (s) => createHash('sha256').update(s).digest('hex');
@@ -54,7 +54,7 @@ const previos = [
     url: '={{ $json.url }}', sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: `=${CFG('agente')}` }] },
     options: { timeout: 45000, batching: { batch: { batchSize: 1, batchInterval: 1000 } }, response: { response: { fullResponse: true, neverError: true, responseFormat: 'text' } } },
   }, { onError: 'continueRegularOutput' }),
-  codigo('Leer sala del país', 'salud-pais.js', 1980, [...LECTURA, lib('salud-incidentes'), lib('salud-armar')]),
+  codigo('Leer sala del país', 'salud-pais.js', 1980, [...LECTURA, lib('salud-tapar'), lib('salud-incidentes'), lib('salud-armar')]),
   nodo('Uno por uno', 'splitInBatches', 3, [2200, 0], { batchSize: 1, options: {} }),
 ];
 const vuelta = codigo('Leer departamento', 'salud-departamento.js', 2420, LECTURA, 220);

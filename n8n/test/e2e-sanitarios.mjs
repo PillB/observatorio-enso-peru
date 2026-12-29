@@ -52,7 +52,7 @@ const filasDe = (r, archivo) => (r.archivos.get(archivo) ?? '').trim().split('\n
 
 let r = await corrida('crea-la-rama');
 assert.equal(r.guardado?.resultado, 'completo', r.texto.slice(-3000));
-assert.match(r.archivos.get('cdc_departamento.csv'), /^dengue,TUMBES,2772,2120,4892,,1,4,5,2026-12-28,/m);
+assert.match(r.archivos.get('cdc_departamento.csv'), /^dengue,TUMBES,2353,2819,5172,,,,19,2026-12-28,.*,24,fallecidos_atribuidos;fallecidos_en_investigacion$/m);
 assert.equal(filasDe(r, 'cdc_departamento.csv'), 6);
 assert.deepEqual([r.guardado.cdc.cobertura.sin_archivo, r.guardado.cdc.cobertura.rechazado], [0, 0]);
 assert.deepEqual(Object.keys(r.guardado.incidentes.fuentes), ['Contraloría', 'SUSALUD']);
@@ -80,7 +80,7 @@ for (const e of ['dengue', 'leptospirosis']) estado.sala.datos[e].corte = '2026-
 estado.sala.datos.dengue.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data['Casos**'][0] += 1;
 const vigente = r.archivos.get('cdc_distrito.csv');
 r = await corrida('la-sala-no-cuadra');
-assert.match(r.texto, /Falta: CDC: .*sus provincias suman/);
+assert.match(r.texto, /Falta: CDC: .*sus provincias no suman/);
 assert.deepEqual([r.guardado.cdc.resultado, r.guardado.cdc.corte.dengue, r.archivos.get('cdc_distrito.csv')], ['error', '2026-12-29', vigente]);
 servidor.close();
 console.log('OK: el flujo de datos sanitarios se comporta como dice su nota');

@@ -13,7 +13,7 @@ flowchart TD
   G --> I["Leer índice<br/>Contraloría y SUSALUD"]
   I --> P["Leer sala del país<br/>dengue y leptospirosis"]
   P -->|"corte nuevo"| D["Leer departamento<br/>uno por uno, con sus provincias"] --> D
-  D --> A["Armar tablas<br/>comprobar sumas, ubigeo, histórico"]
+  D --> A["Armar tablas<br/>comprobar sumas, tapar de 1 a 4, ubigeo, histórico"]
   P -->|"mismo corte"| A
   A --> W["Crear árbol y Crear commit"] --> U["Publicar<br/>sin forzar; crea la rama si falta"] --> R["Resumen"]
 ```
@@ -22,6 +22,7 @@ flowchart TD
 |---|---|---|
 | Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Si falta una provincia, no reemplaza las tablas de detalle ya publicadas y lo intenta en la corrida siguiente |
 | Comprobación | Los departamentos suman el país, los distritos suman el departamento en cada columna, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadran los acumulados o las semanas del país o de un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado`, y las edades de un departamento que no cuadran no salen y se nombran en `departamentos_rechazados`. La corrida avisa. Si no cuadra más de la mitad, queda el detalle anterior |
+| Tapado | Al escribir, deja vacías las cifras de 1 a 4 personas y las que hagan falta para que no se deduzcan, y las nombra en `suprimido`. Lo decide mirando las ocho tablas juntas (`n8n/lib/salud-tapar.js`) | Si una cifra se pudiera deducir y no quedara qué tapar, la corrida se detiene y no publica nada |
 | Incidentes | Lee la primera página de cada índice y suma los títulos nuevos **por revisar** | Conserva los anteriores y anota la fuente en `estado.json`. Un 403 queda como `bloqueada` y no se evade, y la corrida termina en error |
 | Publicación | Todos los archivos en un solo commit de la rama, que no se une a `main` | La rama queda como estaba. También si otra corrida publicó mientras tanto |
 
@@ -53,7 +54,8 @@ La foto de ese corte está en [`data/tablero/sanitario-2026-12-28/`](../../data/
 
 - **No trae camas.** ENSO ya lee ese tablero cada hora (`python/enso/tablero/ext_camas.py`). El handover pide leerlo por la pantalla, y este n8n no tiene navegador.
 - Por distrito y por provincia, la sala de dengue da el total de casos: no separa confirmados de probables ni muestra hospitalizados.
-- Los conteos salen completos, también los de 1 a 4, por decisión de quien aporta los datos. El sitio los oculta en sus propias tablas: cómo mostrar estos lo decide quien lo mantiene.
+- **De 1 a 4 personas no se da el número** (T76), ni se puede sacar restando o cruzando dos tablas del mismo corte. Los avisos y `estado.json` tampoco llevan cifras de personas que estén tapadas. En el corte del 28 quedan a la vista los casos de 46 de los 50 departamentos y totales nacionales; lo que más se tapa es semana y edad por provincia. Los números completos están en la página del CDC.
+- El tapado mira un corte. Quien compare dos cortes seguidos puede acercarse a una cifra que un día se tapó por complemento y al otro no.
 - No trae las alertas de DIGEMID, que el handover sí incluía: su sitio rechaza la lectura automática, y a ENSO solo entra lo que baje de ahí una persona.
 - Un incidente es un título que coincide con ciertas palabras: no prueba el hecho ni que siga vigente.
 - El sitio no lee todavía estos CSV.

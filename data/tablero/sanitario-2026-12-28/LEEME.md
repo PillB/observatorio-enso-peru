@@ -13,7 +13,9 @@ Foto única para usar los datos antes de que corra el flujo [`n8n/datos-sanitari
 
 Las columnas de los `cdc_*.csv` y de los candidatos están explicadas en [`n8n/nodes/salud-leeme.md`](../../../n8n/nodes/salud-leeme.md).
 
-- **Vacío es «sin dato», nunca cero.** Los conteos salen completos, también los de 1 a 4.
+- **Vacío nunca es cero**: es «sin dato», o una cifra tapada si la columna `suprimido` la nombra.
+- **De 1 a 4 personas no se da el número**: la celda va vacía y `suprimido` la nombra. Para que no se saque restando, a veces se tapa también una cifra mayor. Vale para los `cdc_*.csv` y para los pacientes con dengue de los tres archivos de camas. En `camas_matrices_disa.csv` también se tapan los atendidos de las unidades febriles, y con ellos el rendimiento, que los delata.
+- En la UCI, si se tapan las camas de dengue, también `ocupadas_fuente`, porque juntas dan `ocupadas_totales`.
 - «Disponibles» es del servicio entero: el informe no dice cuántas camas están reservadas para dengue.
 - **«Disponibles» de emergencia no quiere decir holgura.** Lambayeque tiene 7 y, a la vez, 111 de sobredemanda. La sobredemanda está en `camas_matrices_disa.csv`, por DISA, en el indicador `SOBRE DEMANDA`.
 - Una DISA no es un departamento: Lima tiene varias.
@@ -26,4 +28,6 @@ Un programa abrió el [informe público de Power BI](https://app.powerbi.com/vie
 
 ## Lo que se quitó
 
-La primera versión de esta foto traía ocho alertas de DIGEMID entre los candidatos y una en la muestra. Las leyó un programa, y el sitio de DIGEMID rechaza la lectura automática: a ENSO solo entra lo que baje de ahí una persona. Por eso se quitaron, y el flujo tampoco le pide nada.
+La primera versión de esta foto llevaba los conteos completos. El 29 de diciembre quien administra el tablero confirmó la regla de 1 a 4 (T76) y se volvió a armar con el código del flujo.
+
+También traía ocho alertas de DIGEMID entre los candidatos y una en la muestra. Las leyó un programa, y el sitio de DIGEMID rechaza la lectura automática: a ENSO solo entra lo que baje de ahí una persona. Por eso se quitaron, y el flujo tampoco le pide nada.
