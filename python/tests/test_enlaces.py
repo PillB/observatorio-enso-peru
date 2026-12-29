@@ -160,6 +160,13 @@ def test_la_pagina_del_dia_nombra_el_archivo_de_datos():
         assert not CRUDO.search(href.replace("&amp;", "&")) or re.search("archivo", text, re.I), (href, text)
 
 
+def test_la_pagina_del_dia_tolera_una_fuente_ya_retirada():
+    """El archivo guarda notas de fuentes que ya no están en el catálogo: armar su página no puede detener la publicación."""
+    nota = {"id": "a1", "title": "Aviso", "link": WFS, "feed": "retirada", "first_seen": "2026-10-20T10:00:00Z", "outlet": "Antes"}
+    page = A._day_html("2026-10-20", [nota], {}, {}, set())
+    assert "Página de la institución</a>" in page and "Datos de la fuente" in page
+
+
 def test_el_correo_prefiere_el_aviso_que_tiene_pagina_propia():
     general = {"url": "https://www.senamhi.gob.pe/", "urlOf": L.INSTITUTION, "dataUrl": WFS}
     propia = {"url": "https://portal.indeci.gob.pe/aviso-12"}

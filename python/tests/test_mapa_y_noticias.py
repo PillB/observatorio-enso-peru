@@ -776,6 +776,18 @@ def test_al_volver_a_la_pestana_el_aviso_que_ya_empezo_deja_de_ser_proximo(site,
         expect(noventa).to_contain_text("vigente hasta")
 
 
+@pytest.mark.browser
+def test_una_lista_vacia_se_llena_cuando_el_aviso_empieza(site, browser, dia, noticias):  # noqa: F811
+    """Con «Vigentes ahora» y un solo aviso, el N° 90, que empieza a medianoche: la lista se abre vacía."""
+    solo = [{**g, "items": [i for i in g["items"] if "N° 90" in i["title"]]} if g["id"] == "alertas" else g for g in dia["groups"]]
+    with abre(browser, site[0], {**dia, "groups": solo}, noticias, ruta="#/noticias?fase=ahora") as pg:
+        fila = pg.locator('[data-lista="alertas"] li', has_text="N° 90")
+        expect(fila).to_have_count(0)
+        pg.clock.set_system_time(AHORA + timedelta(hours=10))
+        pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        expect(fila).to_have_count(1)
+
+
 #: Monta el cuadro del mapa sobre dos formas de mentira.
 CUADRO_SUELTO = """async () => {
   const { montarCuadro } = await import('./assets/js/lib/cuadro.js');

@@ -1136,13 +1136,14 @@ function ponOficiales(body, feed, f, primeras) {
   if (!feed) { body.innerHTML = '<p class="card">No disponible en esta publicación.</p>'; return null; }
   const grupos = feed.groups.map((g) => ({ g, items: g.id === 'alertas' ? avisosDe(g, f) : g.items }));
   body.innerHTML = String(html`${grupos.map(({ g, items }) => grupoHtml(g, items, f))}`);
-  let avisos = null;
+  // También la lista vacía se compara: un aviso que empieza a medianoche la llena sin que nadie toque nada.
+  let avisos = { items: [], lista: null, texto: textoAvisos(feed, f) };
   for (const { g, items } of grupos.filter((x) => x.items.length)) {
     const el = $(`[data-lista="${g.id}"]`, body);
     if (g.id !== 'alertas') { ponerLista(el, { items, fila: (it) => officialItem(it), nombre: ['novedad', 'novedades'] }); continue; }
     const lista = ponerLista(el, { items, primeras, fila: (it) => officialItem(it, f.dep), nombre: ['aviso', 'avisos'], cola: AM.isFiltered(f) ? ' con este filtro' : '',
       quedan: (resto) => AM.itemsLeft(resto, f) });
-    avisos = { items, lista, texto: textoAvisos(feed, f) };
+    avisos = { ...avisos, items, lista };
   }
   return avisos;
 }
@@ -1320,7 +1321,7 @@ VIEWS.noticias = {
     // El mapa se repasa solo cada 5 minutos, y la lista con él: un aviso «Próximo» al abrir ya está vigente a
     // medianoche. Si nada cambió, no se toca.
     const repasa = () => {
-      if (cur.tab === 'oficial' && avisos && avisos.texto !== textoAvisos(feed, AM.readFilter(cur))) redibuja(body, () => pinta(avisos.lista.vistas()));
+      if (cur.tab === 'oficial' && avisos && avisos.texto !== textoAvisos(feed, AM.readFilter(cur))) redibuja(body, () => pinta(avisos.lista?.vistas()));
     };
     // Una barra de la cronología es un aviso: se va a ese aviso en la lista, aunque todavía no esté entre los que se ven.
     const verAviso = (id) => {
