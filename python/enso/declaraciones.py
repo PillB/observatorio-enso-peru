@@ -22,15 +22,15 @@ _AUTORIDAD = (
     r"alcalde(?:sa)?(?: de (?:(?:san|santa|santo|la|el|los|las|villa|nuev[oa]) )?\w+)?|comando fen|poder ejecutivo|ejecutivo|gobierno|mtc|pcm|mvcs|midagri|minem|mindef"
     r"|provias|sutran|indeci|coer(?: \w+)?|fiscalia|marina|ejercito|fuerzas armadas|ff ?aa|pnp|policia)")
 _DICE = (r"(?:report|inform|confirm|alert|adviert|advirti|anunci|afirm|dijo|dice|senal|precis|asegur|elev|lament|estim|ratific|explic|pide)\w*")
-_HACE = (r"(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
+_HACE = (r"(?!cerrad[oa]s?\b|restringid[oa]s?\b)(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
          r"|atiend|continu|avanz|inici|trabaj|realiz|restring)\w*")
 #: Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Tiene que ser quien
 #: habla («Indeci reporta», «según el COER», «MTC: …»). Para lo que decide, no para una cifra, también vale lo que hace.
 _HABLA = (
-    re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al)\b)\w+){{0,3}}? {_DICE}\b"),
+    re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al|no)\b)\w+){{0,3}}? {_DICE}\b"),
     re.compile(rf"(?:^|: )(?P<quien>{_AUTORIDAD}):"),
-    re.compile(rf"\b(?:segun|{_DICE})(?: (?!(?:al?|contra)\b)[^\W\d]+,?){{0,4}}? (?P<quien>{_AUTORIDAD})\b"))
-_DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al)\b)\w+){{0,3}}? {_HACE}\b"))
+    re.compile(rf"\b(?:segun|{_DICE})(?: (?!(?:al?|contra|que|si|no|muerte|desaparicion)\b)[^\W\d]+,?){{0,4}}? (?P<quien>{_AUTORIDAD})\b"))
+_DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al|no)\b)\w+){{0,3}}? {_HACE}\b"))
 _GENERICAS = ("gobierno", "ejecutivo", "poder ejecutivo")
 #: De qué habla: el primero que calza, y en el que la autoridad habla o decide, da el tema.
 _DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|cuerpos|desaparecid[oa]s?|damnificad[oa]s?|personas afectadas|vias?|tramos?|viviendas)"
@@ -43,6 +43,8 @@ _TEMAS = (
 )
 #: Dos emergencias distintas no se tapan una a otra.
 _CUAL = re.compile(r"\b(?:electric|sanitari|combustible|hidrocarburo|pesca|aeropuerto|hidric)")
+_MISMO = re.compile(r"\b(?:coer|alcalde|gobernador|fujimori|gobierno regional)")
+_MUERTOS = re.compile(r"\b(?:muert[oa]s?|fallecid[oa]s?)\b")
 _DE_QUE = re.compile(r"\b(?:hua[iy]cos?|derrumbes?|deslizamientos?|desbordes?|inunda\w+|lluvias?|el nino|fen|panamericana|carreteras?|tramos?|vias?|puentes?"
                      r"|quebradas?|damnificad\w+|varad\w+|sistema electrico|emergencia electrica|agua potable)\b")
 #: Lo que se teme o se aconseja, lo de otro país, lo que pide un tercero y la disputa sobre los hechos.
@@ -94,8 +96,24 @@ def _una(nota: dict, que: str) -> dict:
 def _clave(una: dict) -> tuple:
     """Lo que no se repite: un tema en un lugar; en las cifras, además, de quién; en las emergencias, cuál."""
     cual = _CUAL.search(fold(una["titular"]).lower())
-    aparte = {"cifras": fold(una["quien"]).lower(), "emergencia": cual[0] if cual else ""}
+    aparte = {"cifras": _mismo(una["quien"]), "emergencia": cual[0] if cual else ""}
     return una["tema"], tuple(una["departments"]), aparte.get(una["tema"], "")
+
+
+def _mismo(autoridad: str) -> str:
+    """«COER» y «COER Puno», o «Alcalde» y «Alcalde de San Gabán», son la misma en un mismo lugar."""
+    dicho = fold(autoridad).lower()
+    cargo = _MISMO.search(dicho)
+    return cargo[0] if cargo else dicho
+
+
+def _superada(una: dict, nuevas: list[dict]) -> bool:
+    """Un conteo de muertos de más de un día antes que otro del mismo lugar ya no se muestra: con los dos a la vista no se sabe cuál vale."""
+    if una["tema"] != "cifras" or not _MUERTOS.search(fold(una["titular"]).lower()):
+        return False
+    limite = datetime.fromisoformat(una["hora"]) + timedelta(days=1)
+    return any(n["tema"] == "cifras" and n["departments"] == una["departments"] and _MUERTOS.search(fold(n["titular"]).lower())
+               and datetime.fromisoformat(n["hora"]) > limite for n in nuevas)
 
 
 def declaraciones(notas: list[dict], ahora: datetime) -> list[dict]:
@@ -107,5 +125,6 @@ def declaraciones(notas: list[dict], ahora: datetime) -> list[dict]:
         que = tema(nota["title"])
         if que:
             una = _una(nota, que)
-            out.setdefault(_clave(una), una)
+            if not _superada(una, list(out.values())):
+                out.setdefault(_clave(una), una)
     return list(out.values())[:TOPE]

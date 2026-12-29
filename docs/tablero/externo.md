@@ -293,15 +293,17 @@ hora de la nota, que no es la de la declaración, y su enlace. El texto es del m
 
 No es un dato comprobado: va sin valor ni nivel, no entra en ningún conteo, color ni titular de «Afuera», y la pantalla lo pide aparte con
 `declaracionesDe` (`declaraciones.js`). Mientras una pantalla no la pida, no se ve en ninguna. Sale una por tema (vías, evacuación, cifras, emergencia) y lugar, la más nueva, y hasta 15; en las
-cifras, además, una por autoridad, y en las emergencias, una por asunto (eléctrica, sanitaria, pesca). El lugar es el que nombra el titular; si nombra varios
+cifras, además, una por autoridad (y un conteo de muertos con más de un día de atraso frente a otro del mismo lugar ya no sale), y en las emergencias, una por asunto (eléctrica, sanitaria, pesca). El lugar es el que nombra el titular; si nombra varios
 o ninguno, el país. Si el medio corrige su titular, sale el corregido.
 
-Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Una cifra sale solo si la autoridad la dice («Indeci
-reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»).
+Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Una cifra sale solo si la autoridad habla en el titular («Indeci
+reporta», «según el COER», «MTC: …»); lo que decide sale también con lo que hace («Fuerzas Armadas evacúan»). A veces la autoridad habla de otra cosa: en «deja 34 fallecidos y alcalde advierte que los desaparecidos superarían
+el centenar», los 34 son del medio.
 
 La regla se escribió con los titulares del 10 al 28 de diciembre y se midió con los 74 que eligió entre el 1 de octubre y el 9 de diciembre: acertó 63 (85 %;
 intervalo del 95 %, de 75 a 92 %; el real es más ancho, porque varios titulares cuentan el mismo hecho). Los etiquetó Claude, no una persona
-(`python/tests/fixtures/tablero/declaraciones-etiquetadas.json`). Esa medida es de la primera regla. La de hoy se corrigió mirando esos errores y titulares mal atribuidos,
+(`python/tests/fixtures/tablero/declaraciones-etiquetadas.json`). Esa medida es de la primera regla, con dos etiquetas de «evacuación de aguas» cambiadas
+después a error (antes eran 65). La de hoy se corrigió mirando esos errores y titulares mal atribuidos,
 y no se ha medido con titulares nuevos. No se midió cuántas declaraciones deja fuera (T310).
 
 ## Tamaño
