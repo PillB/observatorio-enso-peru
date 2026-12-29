@@ -136,6 +136,7 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   const [t] = cincoTemas(filas(...l)).filter((y) => y.id === 'servicios');
   assert.match(texto(tarjeta(t, AHORA)).replace(/ :/g, ':'), /Cortes de luz: 8 en 24 horas, 2 aún sin retorno/, 'va en su renglón, junto a Alimentos y Papa');
   assert.deepEqual(dondeDe({ id: 'luz' }, filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
+  assert.equal(dondeDe({ id: 'luz' }, filas(cortesLuz('PE', 1), cortesLuz('14', 1))).lugares[0].que, '1 corte registrado en 24 horas');
   const { deptos } = leeCapas(filas(...l)).luz;
   assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado en 24 horas', '5 cortes registrados en 24 horas']);
 });
