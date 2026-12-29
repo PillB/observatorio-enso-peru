@@ -13,7 +13,7 @@ import { cabenEn, conNiveles, conNumeros, enSuLugar, idsDe, numeroPor, opciones 
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
-import { PERIODOS } from './periodo.js';
+import { periodoDe, PERIODOS } from './periodo.js';
 import { pintor } from './redibujo.js';
 
 const PANTALLA = { 1: 'amanecio', 2: 'viene' };
@@ -387,6 +387,12 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     periodo: () => pref.periodo,
     /** Los cuatro periodos, para la cabecera. */
     periodos: () => html`<div class="tb-periodo" role="group" aria-label="Qué periodo se mira">${PERIODOS.map((p) => html`<button type="button" data-periodo="${p.id}" aria-pressed="${String(p.id === pref.periodo)}">${p.nombre}</button>`)}</div>`,
+    /** En la sala: cuál se mira, en palabras, y el botón que pasa al siguiente. */
+    periodoDicho: () => html`<span class="tb-nota tb-clave">${periodoDe(pref.periodo).nombre}</span>`,
+    otroPeriodo() {
+      const { id, nombre } = PERIODOS[(PERIODOS.findIndex((p) => p.id === pref.periodo) + 1) % PERIODOS.length];
+      return html`<button type="button" class="tb-btn" data-periodo="${id}">Ver ${nombre.toLowerCase()}</button>`;
+    },
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
     avisos: () => (aviso ? [aviso] : []),
     /** Qué quiere decir el número elegido ``id``, para la explicación que sale al tocarlo; null si ya no está. */

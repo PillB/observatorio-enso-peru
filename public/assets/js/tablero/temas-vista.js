@@ -12,7 +12,6 @@ import { delGrupo } from './modelo1.js';
 import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from './nivel-tema.js';
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
-import { periodoDe } from './periodo.js';
 import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 
@@ -180,7 +179,7 @@ function casosDe(numeros) {
 function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
   if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
-  if (suyo) return html`<p class="tb-solo-sala tb-cuando">${periodoDe(suyo.tramo.periodo).nombre}. Diarrea, y muertes por neumonía: en el año</p>`;
+  if (suyo) return html`<p class="tb-solo-sala tb-cuando">Diarrea, y muertes por neumonía: en el año</p>`;
   if (numeros.some((x) => x.extra === 'acumulado')) return '';
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');

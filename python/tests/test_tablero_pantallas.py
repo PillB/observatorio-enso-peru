@@ -125,7 +125,8 @@ def abre(browser, sitio, request):
 
     def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None, ahora=AHORA, periodo="hoy"):
         ctx = (nav or browser).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
-        ctx.add_init_script(_mira(periodo))
+        if periodo:  # sin él, nadie eligió nada: abre como la primera vez
+            ctx.add_init_script(_mira(periodo))
         contextos.append(ctx)
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))
