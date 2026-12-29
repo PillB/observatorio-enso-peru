@@ -82,26 +82,32 @@ def nota(perdida: Perdida) -> bool:
         raiz = Path(d)
         copia(raiz)
         quita(perdida, raiz)
-        r = subprocess.run(pruebas(perdida, raiz), cwd=raiz / "python", capture_output=True, text=True, timeout=600)
+        r = subprocess.run(pruebas(perdida, raiz), cwd=raiz / "python", capture_output=True, text=True, timeout=600, check=False)
     salida = r.stdout + r.stderr
     if not any(corrio in salida for corrio in ("# tests", "passed", "failed")):
         raise SystemExit(f"«{perdida.nombre}»: las pruebas no corrieron.\n{salida[-1500:]}")
     return r.returncode != 0
 
 
+def exige_control(van: list[Perdida]) -> None:
+    for control in (c for c in CONTROL if any(x.navegador == c.navegador for x in van)):
+        if nota(control):
+            raise SystemExit(f"«{control.nombre}»: las pruebas ya fallan sin quitar nada. Corríjalas antes.")
+
+
+def se_nota(perdida: Perdida) -> bool:
+    visto = nota(perdida)
+    print(f"{'se nota ' if visto else 'NADIE LO NOTA'}  {perdida.nombre}", flush=True)
+    return visto
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--solo", default="", help="parte del nombre de una pérdida")
     solo = p.parse_args(argv).solo
-    van, calladas = [x for x in PERDIDAS if solo in x.nombre], []
-    for control in (c for c in CONTROL if any(x.navegador == c.navegador for x in van)):
-        if nota(control):
-            raise SystemExit(f"«{control.nombre}»: las pruebas ya fallan sin quitar nada. Corríjalas antes.")
-    for perdida in van:
-        visto = nota(perdida)
-        print(f"{'se nota ' if visto else 'NADIE LO NOTA'}  {perdida.nombre}", flush=True)
-        if not visto:
-            calladas.append(perdida.nombre)
+    van = [x for x in PERDIDAS if solo in x.nombre]
+    exige_control(van)
+    calladas = [x.nombre for x in van if not se_nota(x)]
     if calladas:
         print(f"\n{len(calladas)} pérdida(s) que ninguna prueba notaría: {'; '.join(calladas)}. Falta una prueba para cada una.")
     return 1 if calladas else 0

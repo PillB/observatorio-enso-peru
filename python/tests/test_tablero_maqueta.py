@@ -104,10 +104,22 @@ def test_las_enfermedades_guardan_su_forma(abre, dia_con_modelos, ancho, alto): 
     page, _ = abre(_con_semanas(_con_cifras(dia_con_modelos, 5)), ancho=ancho, alto=alto)
     son = page.evaluate(ENFERMEDADES)
     assert [x["id"] for x in son] == ["dengue", "leptospirosis", "neumonias", "diarreas"]
-    a, b, c, d = son
-    assert abs(a["y"] - b["y"]) < 1 and abs(c["y"] - d["y"]) < 1 and c["y"] > a["y"] + 30, "dos renglones"
-    assert abs(a["x"] - c["x"]) < 1 and abs(b["x"] - d["x"]) < 1 and b["x"] > a["x"] + 200, "dos columnas"
-    for x in son:
-        assert x["cifra"]["right"] < x["texto"]["left"] < x["i"]["left"] and x["renglones"] <= 5, x
-        assert x["i"]["width"] >= 24 and x["i"]["height"] >= 24, "la «i» se ve chica, pero se toca en 24 px"
-        assert x["suma"] and (x["suma"]["top"] >= x["cifra"]["bottom"] - 2 and abs(x["suma"]["right"] - x["cifra"]["right"]) < 1.5), x
+    a, b, c, d = [(x["x"], x["y"]) for x in son]
+    assert (a[1], c[1]) == pytest.approx((b[1], d[1]), abs=1), "de a dos por renglón"
+    assert (a[0], b[0]) == pytest.approx((c[0], d[0]), abs=1), "en dos columnas"
+    assert min((c[1] - a[1]) / 30, (b[0] - a[0]) / 200) > 1, "separadas"
+    assert [malo for x in son for malo in _fuera_de_sitio(x)] == []
+
+
+def _fuera_de_sitio(x: dict) -> list[str]:
+    """Qué pieza de una enfermedad no está donde va: cifra, texto y «i» de izquierda a derecha, y lo que suma debajo de la cifra."""
+    if not x["suma"]:
+        return [f"{x['id']}: falta lo que suma"]
+    reglas = {
+        "cifra, texto e «i» en orden": x["cifra"]["right"] < x["texto"]["left"] < x["i"]["left"],
+        "no más de cinco renglones": x["renglones"] <= 5,
+        "la «i» se toca en 24 px": min(x["i"]["width"], x["i"]["height"]) >= 24,
+        "lo que suma, debajo de la cifra": x["suma"]["top"] >= x["cifra"]["bottom"] - 2,
+        "y a plomo con ella": abs(x["suma"]["right"] - x["cifra"]["right"]) < 1.5,
+    }
+    return [f"{x['id']}: {regla}" for regla, va in reglas.items() if not va]
