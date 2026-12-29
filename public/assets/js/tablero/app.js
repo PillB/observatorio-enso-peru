@@ -333,7 +333,7 @@ function detalleDeZona(codigo) {
 
 /** Lo que viene en un departamento, con lo que hay expuesto y la capacidad de sus agencias. */
 function abreDepto(codigo) {
-  abre(nombreDepto(codigo), detalleDepto(codigo, delDepartamento(codigo, vista.viene.leido), vista.zonas.find((z) => z.codigo === codigo), (ciudades) => detalleTabla(ciudades, vista.dias)), partes('prospectiva', 'interno'));
+  abre(nombreDepto(codigo), detalleDepto(codigo, delDepartamento(codigo, vista.viene.leido, previsto.dia), vista.zonas.find((z) => z.codigo === codigo), (ciudades) => detalleTabla(ciudades, vista.dias)), partes('prospectiva', 'interno'));
 }
 
 const ACCESO = 'Acceso solo para personas autorizadas.';

@@ -49,7 +49,12 @@ export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN) {
     <div class="tb-mapa-l">${lista(capa, caben)}</div></div>`;
 }
 /** Lo que dice el mapa plegado. */
-export const tiraPrevista = (capa) => (capa.falta ? [['s/d', capa.titulo.toLowerCase()]] : enOrdenDe(capa).slice(0, 3).map((x) => [x.nombre, x.dice, x.rango === 3 || x.tramo === 4]));
+export function tiraPrevista(capa) {
+  if (capa.falta) return [['s/d', capa.titulo.toLowerCase()]];
+  const peores = enOrdenDe(capa).slice(0, 3).map((x) => [x.nombre, x.dice, x.rango === 3 || x.tramo === 4]);
+  // Sin ninguno se dice que son cero, y si al modelo le faltan días, también: una tira vacía parece calma.
+  return [...(peores.length ? peores : [['0', `departamentos con ${capa.titulo.toLowerCase()} en lo que llegó`]]), ...(capa.tarde ? [['Ojo', capa.tarde]] : [])];
+}
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------
 
@@ -68,6 +73,8 @@ export function detallePrevisto(t, leido) {
   return html`<ul class="tb-espera">${t.numeros.map((x) => html`<li><b>${x.grande}</b> ${x.que}. <span class="tb-linea">${x.extra}</span></li>`)}</ul>${t.id === 'dengue' || suyas.includes('dengue-viene') ? html`<p><a href="#/publico/dengue">Dengue por distrito</a></p>` : ''}
     <div class="tb-de-capas">${suyas.map((id) => parte(capaPrevista(id, 'cerca', leido)))}</div>`;
 }
+/** El día que la persona eligió en el mapa: si no, el mapa diría rojo y su ventana, sin peligro. */
+const enElDia = ({ capa, v, cuando }) => html` <span class="tb-elegido">${cuando}, elegido en el mapa: ${v ? html`${marca(capa, v)} ${v.donde || v.dice}` : 'sin dato'}</span>`;
 /** Un departamento: qué se espera en cada capa, qué hay expuesto y sus ciudades día por día. */
-export const detalleDepto = (codigo, { ciudades, capas: suyas }, zona, tablaCiudades) => html`<h3>Qué viene en ${DEP_NAMES[codigo]}</h3><ul class="tb-espera">${suyas.map(({ capa, v }) => html`<li>${v ? marca(capa, v) : chip('sin_dato', 'Sin dato')} <strong>${capa.titulo}</strong> <span class="tb-linea">${v ? v.donde || v.dice : 'No llegó su pronóstico'}</span></li>`)}</ul>
+export const detalleDepto = (codigo, { ciudades, capas: suyas }, zona, tablaCiudades) => html`<h3>Qué viene en ${DEP_NAMES[codigo]}</h3><ul class="tb-espera">${suyas.map(({ capa, v, elegido }) => html`<li>${v ? marca(capa, v) : chip('sin_dato', 'Sin dato')} <strong>${capa.titulo}</strong> <span class="tb-linea">${v ? v.donde || v.dice : 'No llegó su pronóstico'}</span>${elegido ? enElDia(elegido) : ''}</li>`)}</ul>
   ${zona ? html`<dl class="tb-evid"><div><dt>Qué está expuesto</dt><dd>${zona.expuesto}</dd></div><div><dt>Capacidad hoy</dt><dd>${zona.capacidad}</dd></div><div><dt>Falta recuperar</dt><dd>${zona.recuperar}</dd></div></dl>` : ''}${ciudades.length ? html`<h3>Probabilidad de más de 20 mm, día por día</h3>${tablaCiudades(ciudades)}` : ''}`;

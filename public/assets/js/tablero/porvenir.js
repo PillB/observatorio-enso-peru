@@ -132,10 +132,11 @@ function departamentos(leido, id, capa, que, desde) {
   return { id, que, capa, hay: true, grande: fmtNumber(son), rango: rojos ? 3 : son ? desde : 0, extra: juntos(`de ${fmtNumber(todos.length)}, ${dias}${desde < 3 && rojos ? `; ${fmtNumber(rojos)} en rojo` : ''}`, c.tarde) };
 }
 
-/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. */
-function expuesto({ doc, hoy, ahora }, id, cual, que) {
+/** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. El modelo de ríos solo lista lo que
+ * está expuesto: si llegaron sus niveles y no hay lista, son cero. */
+function expuesto({ doc, hoy, ahora, niveles }, id, cual, que) {
   const suyos = (doc?.expuestos || []).filter((x) => x.que === cual && x.dia >= hoy), dias = new Map(), capa = 'rios-viene';
-  if (!suyos.length) return falta(id, que, capa);
+  if (!suyos.length && !niveles['rios-viene'].length) return falta(id, que, capa);
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
   const [dia, cuantos] = mayor([...dias], ([, v]) => v) || [null, 0];
   return { id, que, capa, hay: true, grande: fmtNumber(Math.round(cuantos)), extra: juntos(dia ? `${elDia(dia, hoy)}, el peor día` : 'ninguno hasta donde llega el modelo', tarde(doc, 'senamhi-sonics', ahora)) };
@@ -191,7 +192,12 @@ export function temasPrevistos(leido, { camas = null, filas = [] } = {}) {
   });
 }
 
-/** Todo lo de un departamento: sus ciudades día por día y cada capa en los días cercanos. */
-export function delDepartamento(codigo, leido) {
-  return { ciudades: leido.tabla.filter((z) => dep(z.codigo) === codigo), capas: Object.keys(PREVISTAS).map((id) => ({ capa: capaPrevista(id, JUNTOS, leido), v: capaPrevista(id, JUNTOS, leido).deptos.get(codigo) || null })) };
+/** Todo lo de un departamento: sus ciudades día por día y cada capa en los días cercanos. ``pedido``: el día elegido en el mapa; las capas que lo traen
+ * lo dicen aparte en ``elegido``, porque puede estar más allá de los días cercanos. */
+export function delDepartamento(codigo, leido, pedido = JUNTOS) {
+  const uno = (id) => {
+    const capa = capaPrevista(id, JUNTOS, leido), otra = capaPrevista(id, pedido, leido);
+    return { capa, v: capa.deptos.get(codigo) || null, elegido: otra.pedido === JUNTOS ? null : { capa: otra, v: otra.deptos.get(codigo) || null, cuando: otra.dias.find(([d]) => d === otra.pedido)?.[1] || diaSemana(pedido) } };
+  };
+  return { ciudades: leido.tabla.filter((z) => dep(z.codigo) === codigo), capas: Object.keys(PREVISTAS).map(uno) };
 }

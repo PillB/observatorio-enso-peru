@@ -7,7 +7,7 @@ import { deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { capaPrevista, delDepartamento, enOrdenDe, JUNTOS, leeLoQueViene, PREVISTAS, temasPrevistos } = await import(new URL('porvenir.js', JS));
-const { detallePrevisto } = await import(new URL('porvenir-vista.js', JS));
+const { detalleDepto, detallePrevisto, tiraPrevista } = await import(new URL('porvenir-vista.js', JS));
 const { pantalla2 } = await import(new URL('pantalla2.js', JS));
 
 const AHORA = Date.parse('2027-01-04T12:10:00Z'); // lunes 4, 07:10 en Lima
@@ -62,7 +62,8 @@ test('lo expuesto se suma entre departamentos en un mismo día y nunca entre dí
   const l = lee(doc([rio('20', 1, 3)], { expuestos: [e('20', 0, 10), e('24', 0, 5), e('20', 1, 12), e('24', 1, 4), e('20', 1, 90, 2), e('20', -1, 80)] }));
   const x = numero(l, 'centros-salud');
   assert.deepEqual([x.grande, x.extra], ['16', 'el mar 5, el peor día'], '12 y 4; ni los 90 en naranja, ni los 80 de ayer');
-  assert.equal(numero(l, 'km-vias').grande, 's/d', 'de las vías no llegó nada: no es cero');
+  assert.equal(numero(l, 'km-vias').grande, '0', 'el modelo llegó y no lista ninguna vía: es cero');
+  assert.equal(numero(lee(doc([masa('20', 0, 2)])), 'km-vias').grande, 's/d', 'sin el modelo de ríos no se sabe');
   assert.equal(numero(lee(doc([], { expuestos: [e('20', 0, 7, 2)] })), 'centros-salud').grande, '0', 'llegó, y ninguno está junto a un río en rojo');
 });
 
@@ -116,4 +117,18 @@ test('una emergencia de suministro sale antes de empezar a regir, y no después'
   const mas = (nombre) => temasPrevistos(l, { filas: fila(nombre) }).find((t) => t.id === 'servicios').mas;
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 05/01/2027 al 31/05/2027)'), [{ titulo: 'Suministro de electricidad en emergencia', texto: 'desde el 5 ene' }]);
   assert.deepEqual(mas('Suministro de electricidad en emergencia, 034 (rige del 04/01/2027 al 31/05/2027)'), []);
+});
+
+test('la ventana de un departamento dice también el día elegido en el mapa, y las capas que no traen ese día callan', () => {
+  const l = lee(doc([rio('20', 0, 0), rio('20', 5, 3), masa('20', 0, 1)])), dice = (dia_) => String(detalleDepto('20', delDepartamento('20', l, dia_), null, () => '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(dice(dia(5)), /Crecida de ríos sin peligro previsto [^ ]+ 9, elegido en el mapa: Rojo el sáb 9/);
+  assert.equal(dice(dia(5)).match(/elegido en el mapa/g).length, 1, 'deslizamientos no trae el sábado');
+  assert.doesNotMatch(dice(JUNTOS), /elegido/);
+});
+
+test('plegado, el mapa previsto dice que faltan días del modelo y nunca queda vacío', () => {
+  const a_medias = (rango) => capaPrevista('rios-viene', JUNTOS, lee(doc([rio('20', 0, rango)], { corridas: [corrida('senamhi-sonics', '2027-01-04T06:00:00Z', 'error')] })));
+  assert.ok(a_medias(0).tarde, 'la prueba necesita un modelo a medias');
+  assert.deepEqual(tiraPrevista(a_medias(0)), [['0', 'departamentos con crecida de ríos en lo que llegó'], ['Ojo', a_medias(0).tarde]]);
+  assert.deepEqual(tiraPrevista(a_medias(3)).map(([x]) => x), ['Piura', 'Ojo']);
 });
