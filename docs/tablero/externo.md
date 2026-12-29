@@ -438,4 +438,5 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 
 `python -m tools.deriva_tablero` aplica cada cambio conocido (una clave renombrada, otra escala, coma decimal, hora sin zona, capa
 vacía, archivo cortado) a cada respuesta archivada. Falla si un indicador vigente cambia de valor sin que nada avise. No puede
-ver un cambio que caiga dentro de la misma escala, por ejemplo que el SENAMHI invierta 2 y 3.
+ver un cambio que caiga dentro de la misma escala, por ejemplo que el SENAMHI invierta 2 y 3. La lista de dengue por distrito
+tiene el suyo, `tools.deriva_dengue` ([qué prueba](dengue.md#si-la-fuente-cambia-y-sigue-cuadrando)).
