@@ -59,7 +59,7 @@ function franja(c, desde, ahora) {
     ${c.inicio < desde ? html`<text x="0.5%" y="14">◂</text>` : ''}${c.fin > desde + VENTANA ? html`<text x="99.5%" y="14" text-anchor="end">▸</text>` : ''}</svg>`;
 }
 
-const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}` : ''}</span></td><td><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
+const fila = (desde, ahora) => (c) => html`<tr data-id="${c.id}"><td>${color(c.rango)}</td><th scope="row">${c.distrito}<span class="tb-linea">${[c.dentro !== c.distrito && c.dentro, c.direccion].filter(Boolean).join(' · ')}</span></th><td>${franja(c, desde, ahora)}<span class="tb-linea">Desde ${momento(c.inicio, ahora)}${c.horas ? `; ${c.horas}` : ''}</span></td><td class="${c.conexiones === null ? '' : 'tb-con'}"><b>${cifra(c.conexiones)}</b></td><td>${momento(c.fin, ahora)}</td></tr>`;
 
 function horario(v, ahora) {
   const desde = ms(`${diaLima(ahora)}T00:00:00-05:00`);

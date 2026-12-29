@@ -277,6 +277,15 @@ def test_si_falla_la_pagina_del_mtc_basta_con_la_tabla():
         _vias(CAIDO, CAIDO)
 
 
+def test_si_fallan_las_dos_siguen_los_tramos_del_reporte_guardado_con_su_fecha():
+    estado: dict = {}
+    antes, _, _ = _vias(estado=estado)
+    ids, lectura, _ = _vias(CAIDO, CAIDO, estado=estado)
+    assert [ids["vias:PE"][c] for c in ("valor", "denominador", "datosHasta")] == [6, 124, antes["vias:PE"]["datosHasta"]]
+    assert Counter(h["familia"] for h in estado["mtc"]["hechos"]) == {"tramo": 6, "via-limitada": 16, "via-demora": 102}
+    assert [porque in texto for porque, (_, texto) in zip(("no se usa la tabla", "no llegó la página"), lectura.avisos, strict=True)] == [True, True]
+
+
 @pytest.mark.parametrize("ahora, estado", [("2026-12-28T05:00:00Z", "vigente"), ("2026-12-28T05:00:01Z", "atrasado")])
 def test_con_mas_de_36_horas_la_tabla_sale_atrasada(ahora, estado):
     """El reporte de la noche cuenta desde el mediodía: el MTC no dice su hora."""
