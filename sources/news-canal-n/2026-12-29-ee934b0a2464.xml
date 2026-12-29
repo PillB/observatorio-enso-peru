@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Canal N</title>
+    <link>https://canaln.pe/</link>
+    <description>Canal N Feed Oficial, generado por https://canaln.pe/</description>
+    <language>es-pe</language>
+    <atom:link href="https://canaln.pe/feed" rel="self" type="application/rss+xml"/>
+    <copyright>Canal N</copyright>
+  </channel>
+</rss>
