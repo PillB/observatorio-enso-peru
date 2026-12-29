@@ -152,11 +152,10 @@ def test_la_ventana_abierta_con_datos_internos_se_cierra_si_se_le_quitan(abre, p
     ventana = page.locator("#detalle[open]")
     ventana.wait_for()
     api.docs = documentos(pantallas, interno)
-    antes = len(api.pedidos)
-    page.clock.run_for(61_000)
-    page.wait_for_function("(n) => n === document.querySelectorAll('#detalle[open]').length", arg=int(abierta))
-    assert len(api.pedidos) > antes
-    assert ventana.count() == int(abierta)
+    with page.expect_response("**/api/tablero/estado"):
+        page.clock.run_for(61_000)
+    expect(page.locator(".tb-cab nav a:not([href='#/publico'])")).to_have_count(len(pantallas))  # ya se dibujó con lo nuevo
+    expect(ventana).to_have_count(int(abierta))
     assert abierta or page.locator("#detalle").inner_text() == ""
 
 
