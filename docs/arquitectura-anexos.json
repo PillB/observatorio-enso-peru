@@ -7847,8 +7847,8 @@
      "group": "channels",
      "name_es": "Radar a 2 horas, en la misma computadora",
      "name_en": "2-hour radar, on the same computer",
-     "what_es": "Cada 5 minutos, si llegó una imagen de Piura o de Lima, calcula hacia dónde va la lluvia y envía solo el resultado. De Lima, por ahora, va solo la hora: su radar marca lluvia que el satélite no ve.",
-     "what_en": "Every 5 minutes, if an image from Piura or Lima arrived, it computes where the rain is heading and sends only the result. For Lima, for now, only the time goes: its radar marks rain the satellite does not see.",
+     "what_es": "Cada 5 minutos, si llegó una imagen de Piura o de Lima, calcula hacia dónde va la lluvia y envía solo el resultado. De Lima, por ahora, va solo la hora: su radar marca lluvia que el satélite no ve. El 29 de diciembre de 2026 aún no había llegado nada al sitio.",
+     "what_en": "Every 5 minutes, if an image from Piura or Lima arrived, it computes where the rain is heading and sends only the result. For Lima, for now, only the time goes: its radar marks rain the satellite does not see. On 29 December 2026 nothing had reached the site yet.",
      "tech": [
       "radar_vivo.py",
       "launchd"

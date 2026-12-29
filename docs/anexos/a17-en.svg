@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2759" role="group" aria-labelledby="a17-t a17-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2789.4" role="group" aria-labelledby="a17-t a17-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a17-t">Annex A17 · Tablero: storms, heavy rain in the next 6 hours</title>
   <desc id="a17-d">Rain from the GOES-19 satellite and two weather models, the computation on a Mac or on Google Cloud, the contract and the delivery with its own token, what each machine stores, the public page with one&#x27;s own places, and what happens when the computation is late or missing.</desc>
   <style>
@@ -113,7 +113,7 @@
     <marker id="a17-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a17-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="2759" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="2789.4" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Annex A17 · Tablero: storms, heavy rain in the next 6 hours</text>
   <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes outside GitHub Actions: on Google Cloud, with the owner&#x27;s Mac as backup. The result can be read without</text>
@@ -128,16 +128,16 @@
   <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
   <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a17-m-human)"/>
   <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
-  <rect class="ar-col" x="36" y="141" width="300" height="1509" rx="10"/>
+  <rect class="ar-col" x="36" y="141" width="300" height="1539.4" rx="10"/>
   <text class="ar-h" x="48" y="166" font-size="15">Owner and sources</text>
   <text class="ar-m" x="48" y="183" font-size="10.5">Public sources, no account or key</text>
-  <rect class="ar-col" x="392" y="141" width="300" height="1509" rx="10"/>
+  <rect class="ar-col" x="392" y="141" width="300" height="1539.4" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">Compute</text>
   <text class="ar-m" x="404" y="183" font-size="10.5">Google Cloud or the owner&#x27;s Mac · Python</text>
-  <rect class="ar-col" x="748" y="141" width="300" height="1509" rx="10"/>
+  <rect class="ar-col" x="748" y="141" width="300" height="1539.4" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Check, store and send</text>
   <text class="ar-m" x="760" y="183" font-size="10.5">On the same machine that computes</text>
-  <rect class="ar-col" x="1104" y="141" width="300" height="1509" rx="10"/>
+  <rect class="ar-col" x="1104" y="141" width="300" height="1539.4" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">Tablero</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">Cloudflare, the browser and, last, GitHub</text>
   
@@ -282,9 +282,9 @@
   </g>
   <g class="ar-edge" id="a17-e-24" data-edge="24" data-from="radarvivo" data-to="ingesta" tabindex="0">
     <title>24. 2-hour radar, on the same computer → POST ingesta/tormentas and radar: radar POST. To /api/tablero/ingesta/radar, with the same key as the storms. It sends rain in cells, never the image.</title>
-    <path class="ar-e ar-e-data" d="M682 1554 L1074 1554 Q1080 1554 1080 1548 L1080 330 Q1080 324 1086 324 L1114 324" marker-end="url(#a17-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1080" cy="939" r="9"/>
-    <text class="ar-t" x="1080" y="942.8" font-size="10.5" text-anchor="middle">24</text>
+    <path class="ar-e ar-e-data" d="M682 1572 L1074 1572 Q1080 1572 1080 1566 L1080 330 Q1080 324 1086 324 L1114 324" marker-end="url(#a17-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1080" cy="948" r="9"/>
+    <text class="ar-t" x="1080" y="951.8" font-size="10.5" text-anchor="middle">24</text>
   </g>
   
   <!-- cajas -->
@@ -475,9 +475,9 @@
     <text class="ar-chip-t" x="420" y="1430.1" font-size="10">launchd</text>
   </g>
   <g class="ar-node-g" id="a17-n-radarvivo" data-node="radarvivo">
-    <title>2-hour radar, on the same computer. Every 5 minutes, if an image from Piura or Lima arrived, it computes where the rain is heading and sends only the result. For Lima, for now, only the time goes: its radar marks rain the satellite does not see. Technology: radar_vivo.py, launchd.</title>
-    <rect class="ar-node ar-g-channels" x="402" y="1476.1" width="280" height="159.9" rx="8"/>
-    <rect class="ar-f-channels" x="402" y="1484.1" width="4" height="143.9" rx="2"/>
+    <title>2-hour radar, on the same computer. Every 5 minutes, if an image from Piura or Lima arrived, it computes where the rain is heading and sends only the result. For Lima, for now, only the time goes: its radar marks rain the satellite does not see. On 29 December 2026 nothing had reached the site yet. Technology: radar_vivo.py, launchd.</title>
+    <rect class="ar-node ar-g-channels" x="402" y="1476.1" width="280" height="190.3" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="1484.1" width="4" height="174.3" rx="2"/>
     <rect class="ar-tile ar-f-channels" x="414" y="1486.1" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-channels" transform="translate(417 1489.1)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
     <text class="ar-t" x="452" y="1500.6" font-size="12.5">2-hour radar, on the same</text>
@@ -486,11 +486,13 @@
     <text class="ar-s" x="414" y="1552.7" font-size="11">Lima arrived, it computes where the rain is</text>
     <text class="ar-s" x="414" y="1567.9" font-size="11">heading and sends only the result. For Lima,</text>
     <text class="ar-s" x="414" y="1583.1" font-size="11">for now, only the time goes: its radar marks</text>
-    <text class="ar-s" x="414" y="1598.3" font-size="11">rain the satellite does not see.</text>
-    <rect class="ar-chip" x="414" y="1608" width="80" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1620" font-size="10">radar_vivo.py</text>
-    <rect class="ar-chip" x="499" y="1608" width="51.8" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="505" y="1620" font-size="10">launchd</text>
+    <text class="ar-s" x="414" y="1598.3" font-size="11">rain the satellite does not see. On 29</text>
+    <text class="ar-s" x="414" y="1613.4" font-size="11">December 2026 nothing had reached the site</text>
+    <text class="ar-s" x="414" y="1628.6" font-size="11">yet.</text>
+    <rect class="ar-chip" x="414" y="1638.4" width="80" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1650.4" font-size="10">radar_vivo.py</text>
+    <rect class="ar-chip" x="499" y="1638.4" width="51.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="505" y="1650.4" font-size="10">launchd</text>
   </g>
   <g class="ar-node-g" id="a17-n-contrato" data-node="contrato">
     <title>Document and its contract. It carries the rain now, the chance, the storms, the districts according to their capital and how often it is right. The map and the list must say the same. It expires 90 minutes after the image. Technology: tablero-tormentas/1, validar.py.</title>
@@ -666,217 +668,217 @@
     <text class="ar-chip-t" x="1231.6" y="1159.2" font-size="10">watchdog.yml</text>
     <a class="ar-annex" href="a10-en.svg" data-annex="a10"><title>Annex A10: Monitoring, alerts and maintenance</title><rect class="ar-tag" x="1351.3" y="1022.3" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1368.6" y="1034.8" font-size="10.5" text-anchor="middle">A10</text></a>
   </g>
-  <line class="ar-rule" x1="20" y1="1690" x2="1420" y2="1690"/>
-  <text class="ar-h" x="20" y="1720" font-size="15">Steps and connections: what travels along each line, when and why</text>
-  <circle class="ar-badge ar-e-human" cx="30" cy="1748" r="9"/>
-  <text class="ar-t" x="30" y="1751.8" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1752" font-size="11.5">installs with one command</text>
-  <text class="ar-m" x="50" y="1766" font-size="10.5">Owner → Google Cloud: the main one · once, and with each new version</text>
-  <text class="ar-s" x="50" y="1781" font-size="11">It creates a separate project, with an email from the first cent and a cap of</text>
-  <text class="ar-s" x="50" y="1796" font-size="11">10 dollars a month. It can be repeated: that is also how it is updated.</text>
-  <circle class="ar-badge ar-e-human" cx="30" cy="1819" r="9"/>
-  <text class="ar-t" x="30" y="1822.8" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1823" font-size="11.5">installs the program</text>
-  <text class="ar-m" x="50" y="1837" font-size="10.5">Owner → The Mac: computes, or stands by · once, and with every new version</text>
-  <text class="ar-s" x="50" y="1852" font-size="11">It stays in its own folder, with its libraries: the copy of the repository is no</text>
-  <text class="ar-s" x="50" y="1867" font-size="11">longer needed.</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1890" r="9"/>
-  <text class="ar-t" x="30" y="1893.8" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1894" font-size="11.5">there is a new image</text>
-  <text class="ar-m" x="50" y="1908" font-size="10.5">Google Cloud: the main one → Motion and storms</text>
-  <text class="ar-s" x="50" y="1923" font-size="11">It is the same program. What one round leaves for the next is downloaded</text>
-  <text class="ar-s" x="50" y="1938" font-size="11">from the bucket at the start and uploaded at the end.</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1961" r="9"/>
-  <text class="ar-t" x="30" y="1964.8" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1965" font-size="11.5">there is a new image</text>
-  <text class="ar-m" x="50" y="1979" font-size="10.5">The Mac: computes, or stands by → Motion and storms</text>
-  <text class="ar-s" x="50" y="1994" font-size="11">If the latest image was already used, the round does not compute and</text>
-  <text class="ar-s" x="50" y="2009" font-size="11">goes on with the rest.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="2032" r="9"/>
-  <text class="ar-t" x="30" y="2035.8" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="2036" font-size="11.5">images of the last hour</text>
-  <text class="ar-m" x="50" y="2050" font-size="10.5">GOES-19 (NOAA): rain by satellite → Motion and storms</text>
-  <text class="ar-s" x="50" y="2065" font-size="11">Those already read come from the disk. 3 of the 4 from the last half hour</text>
-  <text class="ar-s" x="50" y="2080" font-size="11">are needed.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="2103" r="9"/>
-  <text class="ar-t" x="30" y="2106.8" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="50" y="2107" font-size="11.5">the newest usable run</text>
-  <text class="ar-m" x="50" y="2121" font-size="10.5">GFS (NOAA) and IFS (ECMWF) → Features of each cell</text>
-  <text class="ar-s" x="50" y="2136" font-size="11">If one cannot be read, the previous one is tried: up to 13 and a half hours</text>
-  <text class="ar-s" x="50" y="2151" font-size="11">old for GFS and 20 for IFS.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="2174" r="9"/>
-  <text class="ar-t" x="30" y="2177.8" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="50" y="2178" font-size="11.5">rain and where it is going</text>
-  <text class="ar-m" x="50" y="2192" font-size="10.5">Motion and storms → Features of each cell</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="2215" r="9"/>
-  <text class="ar-t" x="30" y="2218.8" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="50" y="2219" font-size="11.5">features per cell and window</text>
-  <text class="ar-m" x="50" y="2233" font-size="10.5">Features of each cell → Chance per window</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="2256" r="9"/>
-  <text class="ar-t" x="30" y="2259.8" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="50" y="2260" font-size="11.5">storms and their path</text>
-  <text class="ar-m" x="50" y="2274" font-size="10.5">Motion and storms → Document and its contract</text>
-  <text class="ar-s" x="50" y="2289" font-size="11">The 80 with the most rain, at most.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1748" r="9"/>
-  <text class="ar-t" x="506" y="1751.8" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="526" y="1752" font-size="11.5">chance per window</text>
-  <text class="ar-m" x="526" y="1766" font-size="10.5">Chance per window → Document and its contract</text>
-  <text class="ar-s" x="526" y="1781" font-size="11">One number every two cells, in Peru and up to 10 km outside its border.</text>
-  <text class="ar-s" x="526" y="1796" font-size="11">None is given beyond that.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1819" r="9"/>
-  <text class="ar-t" x="506" y="1822.8" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="526" y="1823" font-size="11.5">the document that complies</text>
-  <text class="ar-m" x="526" y="1837" font-size="10.5">Document and its contract → Delivery with its own key</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1860" r="9"/>
-  <text class="ar-t" x="506" y="1863.8" font-size="10.5" text-anchor="middle">12</text>
-  <text class="ar-t" x="526" y="1864" font-size="11.5">the forecast, before it is sent</text>
-  <text class="ar-m" x="526" y="1878" font-size="10.5">Document and its contract → What is stored, on each machine</text>
-  <text class="ar-s" x="526" y="1893" font-size="11">Changing it after knowing what happened would be cheating.</text>
-  <circle class="ar-badge ar-e-human" cx="506" cy="1916" r="9"/>
-  <text class="ar-t" x="506" y="1919.8" font-size="10.5" text-anchor="middle">13</text>
-  <text class="ar-t" x="526" y="1920" font-size="11.5">pastes the key in Cloudflare</text>
-  <text class="ar-m" x="526" y="1934" font-size="10.5">Owner → POST ingesta/tormentas and radar · once</text>
-  <text class="ar-s" x="526" y="1949" font-size="11">--clave copies it to the clipboard without showing it; it goes in as the</text>
-  <text class="ar-s" x="526" y="1964" font-size="11">TABLERO_TORMENTAS_TOKEN secret and works from the site&#x27;s next</text>
-  <text class="ar-s" x="526" y="1979" font-size="11">publication.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="2002" r="9"/>
-  <text class="ar-t" x="506" y="2005.8" font-size="10.5" text-anchor="middle">14</text>
-  <text class="ar-t" x="526" y="2006" font-size="11.5">POST with the token and the SHA-256</text>
-  <text class="ar-m" x="526" y="2020" font-size="10.5">Delivery with its own key → POST ingesta/tormentas and radar · with every</text>
-  <text class="ar-m" x="526" y="2034" font-size="10.5">new image</text>
-  <text class="ar-s" x="526" y="2049" font-size="11">Up to three attempts. A 200 is not enough: the answer must name that</text>
-  <text class="ar-s" x="526" y="2064" font-size="11">document&#x27;s time.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="2087" r="9"/>
-  <text class="ar-t" x="506" y="2090.8" font-size="10.5" text-anchor="middle">15</text>
-  <text class="ar-t" x="526" y="2091" font-size="11.5">the latest document</text>
-  <text class="ar-m" x="526" y="2105" font-size="10.5">POST ingesta/tormentas and radar → GET /api/tablero/tormentas and radar</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="2128" r="9"/>
-  <text class="ar-t" x="506" y="2131.8" font-size="10.5" text-anchor="middle">16</text>
-  <text class="ar-t" x="526" y="2132" font-size="11.5">the result, when a new one is due</text>
-  <text class="ar-m" x="526" y="2146" font-size="10.5">GET /api/tablero/tormentas and radar → Public storms page</text>
-  <text class="ar-s" x="526" y="2161" font-size="11">The page asks about 14 minutes after the previous result. If nothing</text>
-  <text class="ar-s" x="526" y="2176" font-size="11">arrives it waits longer each time, up to 10 minutes between requests.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="2199" r="9"/>
-  <text class="ar-t" x="506" y="2202.8" font-size="10.5" text-anchor="middle">17</text>
-  <text class="ar-t" x="526" y="2203" font-size="11.5">the chance at each place</text>
-  <text class="ar-m" x="526" y="2217" font-size="10.5">Public storms page → My places, in the browser</text>
-  <text class="ar-s" x="526" y="2232" font-size="11">The whole map travels in the document and each place is looked up in the</text>
-  <text class="ar-s" x="526" y="2247" font-size="11">browser.</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1748" r="9"/>
-  <text class="ar-t" x="982" y="1751.8" font-size="10.5" text-anchor="middle">18</text>
-  <text class="ar-t" x="1002" y="1752" font-size="11.5">hours without a result and latest document</text>
-  <text class="ar-m" x="1002" y="1766" font-size="10.5">GET /api/tablero/tormentas and radar → Monitoring · every 6 h and after every</text>
-  <text class="ar-m" x="1002" y="1780" font-size="10.5">tablero.yml delivery</text>
-  <text class="ar-s" x="1002" y="1795" font-size="11">The hours come from /api/tablero/salud. The other three alerts come from</text>
-  <text class="ar-s" x="1002" y="1810" font-size="11">the document, if it is 3 hours old or less.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1833" r="9"/>
-  <text class="ar-t" x="982" y="1836.8" font-size="10.5" text-anchor="middle">19</text>
-  <text class="ar-t" x="1002" y="1837" font-size="11.5">one day&#x27;s forecasts and images</text>
-  <text class="ar-m" x="1002" y="1851" font-size="10.5">What is stored, on each machine → Daily tally of hits · one day per round</text>
-  <text class="ar-s" x="1002" y="1866" font-size="11">The tally goes back to the folder as one line. Missing images are</text>
-  <text class="ar-s" x="1002" y="1881" font-size="11">downloaded from NOAA again.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1904" r="9"/>
-  <text class="ar-t" x="982" y="1907.8" font-size="10.5" text-anchor="middle">20</text>
-  <text class="ar-t" x="1002" y="1908" font-size="11.5">correction, if it really improves</text>
-  <text class="ar-m" x="1002" y="1922" font-size="10.5">Daily tally of hits → Chance per window</text>
-  <text class="ar-s" x="1002" y="1937" font-size="11">From 20 days with heavy rain. It looks at the last 60 days and is not used if</text>
-  <text class="ar-s" x="1002" y="1952" font-size="11">it makes the coast or any region worse.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1975" r="9"/>
-  <text class="ar-t" x="982" y="1978.8" font-size="10.5" text-anchor="middle">21</text>
-  <text class="ar-t" x="1002" y="1979" font-size="11.5">summary of the last 60 days</text>
-  <text class="ar-m" x="1002" y="1993" font-size="10.5">Daily tally of hits → Document and its contract</text>
-  <text class="ar-s" x="1002" y="2008" font-size="11">The page says how many forecasts arrived of the 96 expected in a day.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="2031" r="9"/>
-  <text class="ar-t" x="982" y="2034.8" font-size="10.5" text-anchor="middle">22</text>
-  <text class="ar-t" x="1002" y="2035" font-size="11.5">new images</text>
-  <text class="ar-m" x="1002" y="2049" font-size="10.5">SENAMHI: Piura, Ica and Lima radars → Radar archive: another program · every</text>
-  <text class="ar-m" x="1002" y="2063" font-size="10.5">5 minutes</text>
-  <text class="ar-s" x="1002" y="2078" font-size="11">One request at a time, with a pause. If the server refuses, it waits 1, 4, 16</text>
-  <text class="ar-s" x="1002" y="2093" font-size="11">and 24 hours.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="2116" r="9"/>
-  <text class="ar-t" x="982" y="2119.8" font-size="10.5" text-anchor="middle">23</text>
-  <text class="ar-t" x="1002" y="2120" font-size="11.5">new image</text>
-  <text class="ar-m" x="1002" y="2134" font-size="10.5">Radar archive: another program → 2-hour radar, on the same computer · every</text>
-  <text class="ar-m" x="1002" y="2148" font-size="10.5">5 minutes</text>
-  <text class="ar-s" x="1002" y="2163" font-size="11">Reads the stored images; it asks SENAMHI for nothing.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="2186" r="9"/>
-  <text class="ar-t" x="982" y="2189.8" font-size="10.5" text-anchor="middle">24</text>
-  <text class="ar-t" x="1002" y="2190" font-size="11.5">radar POST</text>
-  <text class="ar-m" x="1002" y="2204" font-size="10.5">2-hour radar, on the same computer → POST ingesta/tormentas and radar ·</text>
-  <text class="ar-m" x="1002" y="2218" font-size="10.5">with every new image</text>
-  <text class="ar-s" x="1002" y="2233" font-size="11">To /api/tablero/ingesta/radar, with the same key as the storms. It sends</text>
-  <text class="ar-s" x="1002" y="2248" font-size="11">rain in cells, never the image.</text>
-  <line class="ar-rule" x1="20" y1="2324" x2="1420" y2="2324"/>
-  <text class="ar-h" x="20" y="2354" font-size="15">If something fails: what happens and which fallback takes over</text>
-  <g class="ar-warn" transform="translate(20 2371) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="2386" font-size="11.5">The machine that computes is off, asleep or offline</text>
-  <text class="ar-s" x="50" y="2401" font-size="11">With Google and the Mac installed, the Mac sends as soon as what is</text>
-  <text class="ar-s" x="50" y="2416" font-size="11">published falls half an hour behind. If neither computes, 90 minutes after</text>
-  <text class="ar-s" x="50" y="2431" font-size="11">the last image the page removes the projection, says since when there is</text>
-  <text class="ar-s" x="50" y="2446" font-size="11">no data and points to SENAMHI&#x27;s warnings. While there is only the Mac, it</text>
-  <text class="ar-s" x="50" y="2461" font-size="11">is most likely to be missing at night, which is when it rains most on the</text>
-  <text class="ar-s" x="50" y="2476" font-size="11">north coast.</text>
-  <g class="ar-warn" transform="translate(20 2488) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="2503" font-size="11.5">More than 24 hours go by without a new result</text>
-  <text class="ar-s" x="50" y="2518" font-size="11">The watchdog, scheduled every 6 hours, opens “No se calculan las</text>
-  <text class="ar-s" x="50" y="2533" font-size="11">tormentas” and closes it when one arrives again. It says nothing earlier: it</text>
-  <text class="ar-s" x="50" y="2548" font-size="11">is normal for the Mac to sleep at night. If it was stopped on purpose, the</text>
-  <text class="ar-s" x="50" y="2563" font-size="11">TORMENTAS=no variable closes the alert.</text>
-  <g class="ar-warn" transform="translate(20 2575) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="2590" font-size="11.5">The program is not installed (it has been since 2026-12-28)</text>
-  <text class="ar-s" x="50" y="2605" font-size="11">The page says that no result has arrived and that it is not known whether</text>
-  <text class="ar-s" x="50" y="2620" font-size="11">there are storms. No incident is opened. Once it starts running one is</text>
-  <text class="ar-s" x="50" y="2635" font-size="11">opened, because no day has been tallied yet: it closes by itself when the</text>
-  <text class="ar-s" x="50" y="2650" font-size="11">first one is.</text>
-  <g class="ar-warn" transform="translate(20 2662) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="2677" font-size="11.5">GOES-19 is late or an image cannot be read</text>
-  <text class="ar-s" x="50" y="2692" font-size="11">It is tried three times in 3 minutes and, failing that, in the next round. A</text>
-  <text class="ar-s" x="50" y="2707" font-size="11">damaged image is skipped. Without the newest one, or if that one is over</text>
-  <text class="ar-s" x="50" y="2722" font-size="11">45 minutes old, nothing is computed.</text>
-  <g class="ar-warn" transform="translate(496 2371) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2386" font-size="11.5">The satellite left a gap in the image</text>
-  <text class="ar-s" x="526" y="2401" font-size="11">The computation is done twice, with the gap dry and with heavy rain in it.</text>
-  <text class="ar-s" x="526" y="2416" font-size="11">Where they disagree, or more than 5 % is missing within 50 km, it says</text>
-  <text class="ar-s" x="526" y="2431" font-size="11">“no data”, which is not the same as no rain.</text>
-  <g class="ar-warn" transform="translate(496 2443) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2458" font-size="11.5">GFS, IFS or both are missing</text>
-  <text class="ar-s" x="526" y="2473" font-size="11">The computation goes on with a fit made for each case, also with neither.</text>
-  <text class="ar-s" x="526" y="2488" font-size="11">The page warns that it is less often right 3 hours or more ahead, and an</text>
-  <text class="ar-s" x="526" y="2503" font-size="11">incident is opened.</text>
-  <g class="ar-warn" transform="translate(496 2515) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2530" font-size="11.5">A source changes format</text>
-  <text class="ar-s" x="526" y="2545" font-size="11">Before each file is used, its time, its grid and whether its values are</text>
-  <text class="ar-s" x="526" y="2560" font-size="11">possible are checked; for GOES-19 and IFS, the unit too. If GOES-19</text>
-  <text class="ar-s" x="526" y="2575" font-size="11">changed nothing is published; if a weather model changed, its previous run</text>
-  <text class="ar-s" x="526" y="2590" font-size="11">is used while it is still usable and then the computation goes on without it.</text>
-  <g class="ar-warn" transform="translate(496 2602) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2617" font-size="11.5">The document breaks the contract</text>
-  <text class="ar-s" x="526" y="2632" font-size="11">It is neither stored nor sent, and the next round tries again. The page</text>
-  <text class="ar-s" x="526" y="2647" font-size="11">keeps the previous one until it expires.</text>
-  <g class="ar-warn" transform="translate(496 2659) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="2674" font-size="11.5">The Tablero does not answer, or the key is missing or not the</text>
-  <text class="ar-t" x="526" y="2689" font-size="11.5">same</text>
-  <text class="ar-s" x="526" y="2704" font-size="11">The document waits for the next round, until it expires or a new one comes</text>
-  <text class="ar-s" x="526" y="2719" font-size="11">out. On that Mac, tormentas_equipo.py --estado says what failed.</text>
-  <g class="ar-warn" transform="translate(972 2371) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="2386" font-size="11.5">Images are missing to tally a day</text>
-  <text class="ar-s" x="1002" y="2401" font-size="11">It tries every 3 hours without holding up the days after it. After 40 tries it is</text>
-  <text class="ar-s" x="1002" y="2416" font-size="11">tallied with whatever images there are. When more than 3 days behind, an</text>
-  <text class="ar-s" x="1002" y="2431" font-size="11">incident is opened.</text>
-  <g class="ar-warn" transform="translate(972 2443) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="2458" font-size="11.5">What a machine had stored is lost</text>
-  <text class="ar-s" x="1002" y="2473" font-size="11">On Google there is a copy from each of the last seven days, and it carries</text>
-  <text class="ar-s" x="1002" y="2488" font-size="11">on by itself with the newest. On the Mac, only the one on the external disk,</text>
-  <text class="ar-s" x="1002" y="2503" font-size="11">if connected. Without a copy, the tally and the correction start from zero.</text>
-  <text class="ar-s" x="1002" y="2518" font-size="11">Nobody outside can check an old forecast.</text>
-  <g class="ar-warn" transform="translate(972 2530) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="2545" font-size="11.5">Google cannot read or store its own data</text>
-  <text class="ar-s" x="1002" y="2560" font-size="11">The forecast goes out anyway, without the tally, and that round stores</text>
-  <text class="ar-s" x="1002" y="2575" font-size="11">nothing: it never writes over what it could not read.</text>
-  <g class="ar-warn" transform="translate(972 2587) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="2602" font-size="11.5">Google&#x27;s spending reaches 10 dollars in a month</text>
-  <text class="ar-s" x="1002" y="2617" font-size="11">Google stops the calculation in that project until the next month and only</text>
-  <text class="ar-s" x="1002" y="2632" font-size="11">the Mac sends. A normal month costs nothing. Google does not say</text>
-  <text class="ar-s" x="1002" y="2647" font-size="11">whether that cap covers scheduled jobs like this one: that is why it also</text>
-  <text class="ar-s" x="1002" y="2662" font-size="11">emails from the first cent.</text>
+  <line class="ar-rule" x1="20" y1="1720.4" x2="1420" y2="1720.4"/>
+  <text class="ar-h" x="20" y="1750.4" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1778.4" r="9"/>
+  <text class="ar-t" x="30" y="1782.2" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1782.4" font-size="11.5">installs with one command</text>
+  <text class="ar-m" x="50" y="1796.4" font-size="10.5">Owner → Google Cloud: the main one · once, and with each new version</text>
+  <text class="ar-s" x="50" y="1811.4" font-size="11">It creates a separate project, with an email from the first cent and a cap of</text>
+  <text class="ar-s" x="50" y="1826.4" font-size="11">10 dollars a month. It can be repeated: that is also how it is updated.</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1849.4" r="9"/>
+  <text class="ar-t" x="30" y="1853.2" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1853.4" font-size="11.5">installs the program</text>
+  <text class="ar-m" x="50" y="1867.4" font-size="10.5">Owner → The Mac: computes, or stands by · once, and with every new version</text>
+  <text class="ar-s" x="50" y="1882.4" font-size="11">It stays in its own folder, with its libraries: the copy of the repository is no</text>
+  <text class="ar-s" x="50" y="1897.4" font-size="11">longer needed.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1920.4" r="9"/>
+  <text class="ar-t" x="30" y="1924.2" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1924.4" font-size="11.5">there is a new image</text>
+  <text class="ar-m" x="50" y="1938.4" font-size="10.5">Google Cloud: the main one → Motion and storms</text>
+  <text class="ar-s" x="50" y="1953.4" font-size="11">It is the same program. What one round leaves for the next is downloaded</text>
+  <text class="ar-s" x="50" y="1968.4" font-size="11">from the bucket at the start and uploaded at the end.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1991.4" r="9"/>
+  <text class="ar-t" x="30" y="1995.2" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1995.4" font-size="11.5">there is a new image</text>
+  <text class="ar-m" x="50" y="2009.4" font-size="10.5">The Mac: computes, or stands by → Motion and storms</text>
+  <text class="ar-s" x="50" y="2024.4" font-size="11">If the latest image was already used, the round does not compute and</text>
+  <text class="ar-s" x="50" y="2039.4" font-size="11">goes on with the rest.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2062.4" r="9"/>
+  <text class="ar-t" x="30" y="2066.2" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="2066.4" font-size="11.5">images of the last hour</text>
+  <text class="ar-m" x="50" y="2080.4" font-size="10.5">GOES-19 (NOAA): rain by satellite → Motion and storms</text>
+  <text class="ar-s" x="50" y="2095.4" font-size="11">Those already read come from the disk. 3 of the 4 from the last half hour</text>
+  <text class="ar-s" x="50" y="2110.4" font-size="11">are needed.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2133.4" r="9"/>
+  <text class="ar-t" x="30" y="2137.2" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="2137.4" font-size="11.5">the newest usable run</text>
+  <text class="ar-m" x="50" y="2151.4" font-size="10.5">GFS (NOAA) and IFS (ECMWF) → Features of each cell</text>
+  <text class="ar-s" x="50" y="2166.4" font-size="11">If one cannot be read, the previous one is tried: up to 13 and a half hours</text>
+  <text class="ar-s" x="50" y="2181.4" font-size="11">old for GFS and 20 for IFS.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2204.4" r="9"/>
+  <text class="ar-t" x="30" y="2208.2" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="50" y="2208.4" font-size="11.5">rain and where it is going</text>
+  <text class="ar-m" x="50" y="2222.4" font-size="10.5">Motion and storms → Features of each cell</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2245.4" r="9"/>
+  <text class="ar-t" x="30" y="2249.2" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="50" y="2249.4" font-size="11.5">features per cell and window</text>
+  <text class="ar-m" x="50" y="2263.4" font-size="10.5">Features of each cell → Chance per window</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="2286.4" r="9"/>
+  <text class="ar-t" x="30" y="2290.2" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="50" y="2290.4" font-size="11.5">storms and their path</text>
+  <text class="ar-m" x="50" y="2304.4" font-size="10.5">Motion and storms → Document and its contract</text>
+  <text class="ar-s" x="50" y="2319.4" font-size="11">The 80 with the most rain, at most.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1778.4" r="9"/>
+  <text class="ar-t" x="506" y="1782.2" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1782.4" font-size="11.5">chance per window</text>
+  <text class="ar-m" x="526" y="1796.4" font-size="10.5">Chance per window → Document and its contract</text>
+  <text class="ar-s" x="526" y="1811.4" font-size="11">One number every two cells, in Peru and up to 10 km outside its border.</text>
+  <text class="ar-s" x="526" y="1826.4" font-size="11">None is given beyond that.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1849.4" r="9"/>
+  <text class="ar-t" x="506" y="1853.2" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1853.4" font-size="11.5">the document that complies</text>
+  <text class="ar-m" x="526" y="1867.4" font-size="10.5">Document and its contract → Delivery with its own key</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1890.4" r="9"/>
+  <text class="ar-t" x="506" y="1894.2" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="1894.4" font-size="11.5">the forecast, before it is sent</text>
+  <text class="ar-m" x="526" y="1908.4" font-size="10.5">Document and its contract → What is stored, on each machine</text>
+  <text class="ar-s" x="526" y="1923.4" font-size="11">Changing it after knowing what happened would be cheating.</text>
+  <circle class="ar-badge ar-e-human" cx="506" cy="1946.4" r="9"/>
+  <text class="ar-t" x="506" y="1950.2" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="1950.4" font-size="11.5">pastes the key in Cloudflare</text>
+  <text class="ar-m" x="526" y="1964.4" font-size="10.5">Owner → POST ingesta/tormentas and radar · once</text>
+  <text class="ar-s" x="526" y="1979.4" font-size="11">--clave copies it to the clipboard without showing it; it goes in as the</text>
+  <text class="ar-s" x="526" y="1994.4" font-size="11">TABLERO_TORMENTAS_TOKEN secret and works from the site&#x27;s next</text>
+  <text class="ar-s" x="526" y="2009.4" font-size="11">publication.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2032.4" r="9"/>
+  <text class="ar-t" x="506" y="2036.2" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="526" y="2036.4" font-size="11.5">POST with the token and the SHA-256</text>
+  <text class="ar-m" x="526" y="2050.4" font-size="10.5">Delivery with its own key → POST ingesta/tormentas and radar · with every</text>
+  <text class="ar-m" x="526" y="2064.4" font-size="10.5">new image</text>
+  <text class="ar-s" x="526" y="2079.4" font-size="11">Up to three attempts. A 200 is not enough: the answer must name that</text>
+  <text class="ar-s" x="526" y="2094.4" font-size="11">document&#x27;s time.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2117.4" r="9"/>
+  <text class="ar-t" x="506" y="2121.2" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="526" y="2121.4" font-size="11.5">the latest document</text>
+  <text class="ar-m" x="526" y="2135.4" font-size="10.5">POST ingesta/tormentas and radar → GET /api/tablero/tormentas and radar</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2158.4" r="9"/>
+  <text class="ar-t" x="506" y="2162.2" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="526" y="2162.4" font-size="11.5">the result, when a new one is due</text>
+  <text class="ar-m" x="526" y="2176.4" font-size="10.5">GET /api/tablero/tormentas and radar → Public storms page</text>
+  <text class="ar-s" x="526" y="2191.4" font-size="11">The page asks about 14 minutes after the previous result. If nothing</text>
+  <text class="ar-s" x="526" y="2206.4" font-size="11">arrives it waits longer each time, up to 10 minutes between requests.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2229.4" r="9"/>
+  <text class="ar-t" x="506" y="2233.2" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="526" y="2233.4" font-size="11.5">the chance at each place</text>
+  <text class="ar-m" x="526" y="2247.4" font-size="10.5">Public storms page → My places, in the browser</text>
+  <text class="ar-s" x="526" y="2262.4" font-size="11">The whole map travels in the document and each place is looked up in the</text>
+  <text class="ar-s" x="526" y="2277.4" font-size="11">browser.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="1778.4" r="9"/>
+  <text class="ar-t" x="982" y="1782.2" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="1782.4" font-size="11.5">hours without a result and latest document</text>
+  <text class="ar-m" x="1002" y="1796.4" font-size="10.5">GET /api/tablero/tormentas and radar → Monitoring · every 6 h and after every</text>
+  <text class="ar-m" x="1002" y="1810.4" font-size="10.5">tablero.yml delivery</text>
+  <text class="ar-s" x="1002" y="1825.4" font-size="11">The hours come from /api/tablero/salud. The other three alerts come from</text>
+  <text class="ar-s" x="1002" y="1840.4" font-size="11">the document, if it is 3 hours old or less.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1863.4" r="9"/>
+  <text class="ar-t" x="982" y="1867.2" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="1867.4" font-size="11.5">one day&#x27;s forecasts and images</text>
+  <text class="ar-m" x="1002" y="1881.4" font-size="10.5">What is stored, on each machine → Daily tally of hits · one day per round</text>
+  <text class="ar-s" x="1002" y="1896.4" font-size="11">The tally goes back to the folder as one line. Missing images are</text>
+  <text class="ar-s" x="1002" y="1911.4" font-size="11">downloaded from NOAA again.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1934.4" r="9"/>
+  <text class="ar-t" x="982" y="1938.2" font-size="10.5" text-anchor="middle">20</text>
+  <text class="ar-t" x="1002" y="1938.4" font-size="11.5">correction, if it really improves</text>
+  <text class="ar-m" x="1002" y="1952.4" font-size="10.5">Daily tally of hits → Chance per window</text>
+  <text class="ar-s" x="1002" y="1967.4" font-size="11">From 20 days with heavy rain. It looks at the last 60 days and is not used if</text>
+  <text class="ar-s" x="1002" y="1982.4" font-size="11">it makes the coast or any region worse.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2005.4" r="9"/>
+  <text class="ar-t" x="982" y="2009.2" font-size="10.5" text-anchor="middle">21</text>
+  <text class="ar-t" x="1002" y="2009.4" font-size="11.5">summary of the last 60 days</text>
+  <text class="ar-m" x="1002" y="2023.4" font-size="10.5">Daily tally of hits → Document and its contract</text>
+  <text class="ar-s" x="1002" y="2038.4" font-size="11">The page says how many forecasts arrived of the 96 expected in a day.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2061.4" r="9"/>
+  <text class="ar-t" x="982" y="2065.2" font-size="10.5" text-anchor="middle">22</text>
+  <text class="ar-t" x="1002" y="2065.4" font-size="11.5">new images</text>
+  <text class="ar-m" x="1002" y="2079.4" font-size="10.5">SENAMHI: Piura, Ica and Lima radars → Radar archive: another program · every</text>
+  <text class="ar-m" x="1002" y="2093.4" font-size="10.5">5 minutes</text>
+  <text class="ar-s" x="1002" y="2108.4" font-size="11">One request at a time, with a pause. If the server refuses, it waits 1, 4, 16</text>
+  <text class="ar-s" x="1002" y="2123.4" font-size="11">and 24 hours.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2146.4" r="9"/>
+  <text class="ar-t" x="982" y="2150.2" font-size="10.5" text-anchor="middle">23</text>
+  <text class="ar-t" x="1002" y="2150.4" font-size="11.5">new image</text>
+  <text class="ar-m" x="1002" y="2164.4" font-size="10.5">Radar archive: another program → 2-hour radar, on the same computer · every</text>
+  <text class="ar-m" x="1002" y="2178.4" font-size="10.5">5 minutes</text>
+  <text class="ar-s" x="1002" y="2193.4" font-size="11">Reads the stored images; it asks SENAMHI for nothing.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="2216.4" r="9"/>
+  <text class="ar-t" x="982" y="2220.2" font-size="10.5" text-anchor="middle">24</text>
+  <text class="ar-t" x="1002" y="2220.4" font-size="11.5">radar POST</text>
+  <text class="ar-m" x="1002" y="2234.4" font-size="10.5">2-hour radar, on the same computer → POST ingesta/tormentas and radar ·</text>
+  <text class="ar-m" x="1002" y="2248.4" font-size="10.5">with every new image</text>
+  <text class="ar-s" x="1002" y="2263.4" font-size="11">To /api/tablero/ingesta/radar, with the same key as the storms. It sends</text>
+  <text class="ar-s" x="1002" y="2278.4" font-size="11">rain in cells, never the image.</text>
+  <line class="ar-rule" x1="20" y1="2354.4" x2="1420" y2="2354.4"/>
+  <text class="ar-h" x="20" y="2384.4" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 2401.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2416.4" font-size="11.5">The machine that computes is off, asleep or offline</text>
+  <text class="ar-s" x="50" y="2431.4" font-size="11">With Google and the Mac installed, the Mac sends as soon as what is</text>
+  <text class="ar-s" x="50" y="2446.4" font-size="11">published falls half an hour behind. If neither computes, 90 minutes after</text>
+  <text class="ar-s" x="50" y="2461.4" font-size="11">the last image the page removes the projection, says since when there is</text>
+  <text class="ar-s" x="50" y="2476.4" font-size="11">no data and points to SENAMHI&#x27;s warnings. While there is only the Mac, it</text>
+  <text class="ar-s" x="50" y="2491.4" font-size="11">is most likely to be missing at night, which is when it rains most on the</text>
+  <text class="ar-s" x="50" y="2506.4" font-size="11">north coast.</text>
+  <g class="ar-warn" transform="translate(20 2518.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2533.4" font-size="11.5">More than 24 hours go by without a new result</text>
+  <text class="ar-s" x="50" y="2548.4" font-size="11">The watchdog, scheduled every 6 hours, opens “No se calculan las</text>
+  <text class="ar-s" x="50" y="2563.4" font-size="11">tormentas” and closes it when one arrives again. It says nothing earlier: it</text>
+  <text class="ar-s" x="50" y="2578.4" font-size="11">is normal for the Mac to sleep at night. If it was stopped on purpose, the</text>
+  <text class="ar-s" x="50" y="2593.4" font-size="11">TORMENTAS=no variable closes the alert.</text>
+  <g class="ar-warn" transform="translate(20 2605.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2620.4" font-size="11.5">The program is not installed (it has been since 2026-12-28)</text>
+  <text class="ar-s" x="50" y="2635.4" font-size="11">The page says that no result has arrived and that it is not known whether</text>
+  <text class="ar-s" x="50" y="2650.4" font-size="11">there are storms. No incident is opened. Once it starts running one is</text>
+  <text class="ar-s" x="50" y="2665.4" font-size="11">opened, because no day has been tallied yet: it closes by itself when the</text>
+  <text class="ar-s" x="50" y="2680.4" font-size="11">first one is.</text>
+  <g class="ar-warn" transform="translate(20 2692.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2707.4" font-size="11.5">GOES-19 is late or an image cannot be read</text>
+  <text class="ar-s" x="50" y="2722.4" font-size="11">It is tried three times in 3 minutes and, failing that, in the next round. A</text>
+  <text class="ar-s" x="50" y="2737.4" font-size="11">damaged image is skipped. Without the newest one, or if that one is over</text>
+  <text class="ar-s" x="50" y="2752.4" font-size="11">45 minutes old, nothing is computed.</text>
+  <g class="ar-warn" transform="translate(496 2401.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2416.4" font-size="11.5">The satellite left a gap in the image</text>
+  <text class="ar-s" x="526" y="2431.4" font-size="11">The computation is done twice, with the gap dry and with heavy rain in it.</text>
+  <text class="ar-s" x="526" y="2446.4" font-size="11">Where they disagree, or more than 5 % is missing within 50 km, it says</text>
+  <text class="ar-s" x="526" y="2461.4" font-size="11">“no data”, which is not the same as no rain.</text>
+  <g class="ar-warn" transform="translate(496 2473.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2488.4" font-size="11.5">GFS, IFS or both are missing</text>
+  <text class="ar-s" x="526" y="2503.4" font-size="11">The computation goes on with a fit made for each case, also with neither.</text>
+  <text class="ar-s" x="526" y="2518.4" font-size="11">The page warns that it is less often right 3 hours or more ahead, and an</text>
+  <text class="ar-s" x="526" y="2533.4" font-size="11">incident is opened.</text>
+  <g class="ar-warn" transform="translate(496 2545.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2560.4" font-size="11.5">A source changes format</text>
+  <text class="ar-s" x="526" y="2575.4" font-size="11">Before each file is used, its time, its grid and whether its values are</text>
+  <text class="ar-s" x="526" y="2590.4" font-size="11">possible are checked; for GOES-19 and IFS, the unit too. If GOES-19</text>
+  <text class="ar-s" x="526" y="2605.4" font-size="11">changed nothing is published; if a weather model changed, its previous run</text>
+  <text class="ar-s" x="526" y="2620.4" font-size="11">is used while it is still usable and then the computation goes on without it.</text>
+  <g class="ar-warn" transform="translate(496 2632.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2647.4" font-size="11.5">The document breaks the contract</text>
+  <text class="ar-s" x="526" y="2662.4" font-size="11">It is neither stored nor sent, and the next round tries again. The page</text>
+  <text class="ar-s" x="526" y="2677.4" font-size="11">keeps the previous one until it expires.</text>
+  <g class="ar-warn" transform="translate(496 2689.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2704.4" font-size="11.5">The Tablero does not answer, or the key is missing or not the</text>
+  <text class="ar-t" x="526" y="2719.4" font-size="11.5">same</text>
+  <text class="ar-s" x="526" y="2734.4" font-size="11">The document waits for the next round, until it expires or a new one comes</text>
+  <text class="ar-s" x="526" y="2749.4" font-size="11">out. On that Mac, tormentas_equipo.py --estado says what failed.</text>
+  <g class="ar-warn" transform="translate(972 2401.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2416.4" font-size="11.5">Images are missing to tally a day</text>
+  <text class="ar-s" x="1002" y="2431.4" font-size="11">It tries every 3 hours without holding up the days after it. After 40 tries it is</text>
+  <text class="ar-s" x="1002" y="2446.4" font-size="11">tallied with whatever images there are. When more than 3 days behind, an</text>
+  <text class="ar-s" x="1002" y="2461.4" font-size="11">incident is opened.</text>
+  <g class="ar-warn" transform="translate(972 2473.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2488.4" font-size="11.5">What a machine had stored is lost</text>
+  <text class="ar-s" x="1002" y="2503.4" font-size="11">On Google there is a copy from each of the last seven days, and it carries</text>
+  <text class="ar-s" x="1002" y="2518.4" font-size="11">on by itself with the newest. On the Mac, only the one on the external disk,</text>
+  <text class="ar-s" x="1002" y="2533.4" font-size="11">if connected. Without a copy, the tally and the correction start from zero.</text>
+  <text class="ar-s" x="1002" y="2548.4" font-size="11">Nobody outside can check an old forecast.</text>
+  <g class="ar-warn" transform="translate(972 2560.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2575.4" font-size="11.5">Google cannot read or store its own data</text>
+  <text class="ar-s" x="1002" y="2590.4" font-size="11">The forecast goes out anyway, without the tally, and that round stores</text>
+  <text class="ar-s" x="1002" y="2605.4" font-size="11">nothing: it never writes over what it could not read.</text>
+  <g class="ar-warn" transform="translate(972 2617.4) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2632.4" font-size="11.5">Google&#x27;s spending reaches 10 dollars in a month</text>
+  <text class="ar-s" x="1002" y="2647.4" font-size="11">Google stops the calculation in that project until the next month and only</text>
+  <text class="ar-s" x="1002" y="2662.4" font-size="11">the Mac sends. A normal month costs nothing. Google does not say</text>
+  <text class="ar-s" x="1002" y="2677.4" font-size="11">whether that cap covers scheduled jobs like this one: that is why it also</text>
+  <text class="ar-s" x="1002" y="2692.4" font-size="11">emails from the first cent.</text>
 </svg>
