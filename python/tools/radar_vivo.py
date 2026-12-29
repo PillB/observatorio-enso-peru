@@ -177,7 +177,8 @@ def prueba(imagenes: Path) -> int:
         doc = calcula(imagenes, datetime.now(UTC), {}, avisos, fallas, Path(aparte) / "borrador.json")
     print("\n".join([*fallas, *avisos]) or "sin avisos")
     for clave in (doc or {"sinComprobar": []})["sinComprobar"]:
-        print(f"{plan.RADARES[clave].nombre}: imagen de las {doc['ultimas'][clave]}, sin pronóstico: no está comprobado que lo que marca sea lluvia")
+        hora = doc["ultimas"].get(clave)
+        print(f"{plan.RADARES[clave].nombre}: {f'imagen de las {hora}' if hora else 'ninguna imagen del último día'}, sin pronóstico: no está comprobado que lo que marca sea lluvia")
     for r in (doc or {"radares": []})["radares"]:
         print(f"{r['nombre']}: imagen de las {r['imagen']}, {r['imagenes']} imágenes, {r['manchasVistas']} manchas, {len(r['distritos'])} distritos")
     return 0 if doc and not fallas else 1

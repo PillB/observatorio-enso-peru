@@ -15,7 +15,7 @@ const LISTAS = {
   publico: { fuentes: false, indicadores: false },
   prospectiva: { corridas: false, pronosticos: true, expuestos: true, verificacion: true },
   tormentas: { ventanas: false, tormentas: true, distritos: true },
-  radar: { radares: false },
+  radar: { radares: true },  // vacía, solo con lo que pide `diceAlgo`
 };
 const CON_NIVEL = new Set(['indicadores', 'pronosticos']);
 
@@ -50,8 +50,16 @@ function fallaDeHoras(doc) {
 const RADAR_MS = 2.25 * 3600e3;
 const RADARES = new Set(['PIU', 'ICA', 'LIM']);
 
-function fallaDeRadares({ radares, ventanas, generadoEn }) {
+/**
+ * Sin ningún pronóstico, el documento todavía dice algo si trae la hora de la última imagen de un radar al que no se le puede creer: así se sabe
+ * que ese sigue vivo cuando el otro se calla. Sin eso no hay nada que mostrar.
+ */
+const diceAlgo = ({ sinComprobar, ultimas }, generado) => Array.isArray(sinComprobar) && sinComprobar.some((k) => RADARES.has(k) && horaValida(ultimas?.[k]) && Date.parse(ultimas[k]) <= generado);
+
+function fallaDeRadares(doc) {
+  const { radares, ventanas, generadoEn } = doc;
   if (!Array.isArray(ventanas) || !ventanas.length) return 'ventanas: falta la lista.';
+  if (!radares.length && !diceAlgo(doc, Date.parse(generadoEn))) return 'radares: la lista está vacía y no dice de cuándo es la última imagen de un radar sin comprobar.';
   const generado = Date.parse(generadoEn);
   const vigente = ({ imagen, venceEn }) => horaValida(imagen) && horaValida(venceEn) && Date.parse(imagen) <= generado && generado < Date.parse(venceEn) && Date.parse(venceEn) - Date.parse(imagen) <= RADAR_MS;
   const i = radares.findIndex((r) => !RADARES.has(r.clave) || !vigente(r));

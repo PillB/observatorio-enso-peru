@@ -300,12 +300,17 @@ def _con_lo_demas(r: dict, doc: dict) -> list[str]:
     return fallas if doc["ultimas"].get(r["clave"]) == r["imagen"] else [*fallas, f"R10 {r['clave']}: la última imagen es de las {r['imagen']} y dice {doc['ultimas'].get(r['clave'])}"]
 
 
+def _sin_nada_que_decir(doc: dict) -> list[str]:
+    dice = doc["radares"] or any(k in doc["ultimas"] and doc["ultimas"][k] <= doc["generadoEn"] for k in doc["sinComprobar"])
+    return [] if dice else ["R13 no trae ningún pronóstico ni la hora de la última imagen de un radar sin comprobar: el tablero no lo recibe"]
+
+
 def reglas_radar(doc: dict) -> list[str]:
     fallas = [f for r in doc["radares"] for f in (*_un_radar(r, _t(doc["generadoEn"])), *_con_lo_demas(r, doc))]
     fallas += [f"R7 radar repetido: {c}" for c in _repetidos([r["clave"] for r in doc["radares"]])]
     if doc["radares"] and doc["venceEn"] != max(r["venceEn"] for r in doc["radares"]):
         fallas.append(f"R8 vence {doc['venceEn']}, y no con el último de sus radares")
-    return fallas
+    return fallas + _sin_nada_que_decir(doc)
 
 
 def _conteo_chico(f: dict) -> list[str]:
@@ -401,6 +406,7 @@ DANOS = [
     ("radar", lambda d: d["radares"].append(d["radares"][0]), "R7"),
     ("radar", lambda d: d["ultimas"].pop("LIM"), "R10"),
     ("radar", lambda d: d["sinComprobar"].append("LIM"), "R12"),
+    ("radar", lambda d: d["radares"].clear(), "R13"),
     ("radar", lambda d: d.pop("sinComprobar"), "ESQUEMA"),
     ("radar", lambda d: d.update(venceEn=d["radares"][1]["venceEn"]), "R8"),
     ("radar", lambda d: d["radares"][0]["ciudad"]["p"].update(fuerte=[42]), "ESQUEMA"),

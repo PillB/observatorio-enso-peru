@@ -209,4 +209,15 @@ describe('radar', () => {
     for (const [codigo, d] of malos) assert.equal((await ingestar(env, 'radar', d)).status, codigo, JSON.stringify(d).slice(-80));
     assert.deepEqual(await leer('radar'), bueno);
   });
+
+  it('con Piura callada recibe lo que solo dice la hora de Lima, y sin una hora que sirva no', async () => {
+    const solo = (con = {}) => ({ ...docRadar(), radares: [], sinComprobar: ['LIM'], ultimas: { LIM: z(Date.now() - 10 * MIN) }, ...con });
+    const malos = [{ sinComprobar: [] }, { sinComprobar: undefined }, { sinComprobar: ['PIU'] }, { sinComprobar: ['XXX'], ultimas: { XXX: z(Date.now() - 10 * MIN) } },
+      { ultimas: {} }, { ultimas: undefined }, { ultimas: { LIM: 'ayer' } }, { ultimas: { LIM: z(Date.now() + 60 * MIN) } }, { radares: undefined }];
+    for (const con of malos) assert.equal((await ingestar(env, 'radar', solo(con))).status, 400, JSON.stringify(con));
+    assert.equal(await leer('radar'), null);
+    const bueno = solo();
+    assert.equal((await ingestar(env, 'radar', bueno)).status, 201);
+    assert.deepEqual(await leer('radar'), bueno);
+  });
 });
