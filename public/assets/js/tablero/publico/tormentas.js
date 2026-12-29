@@ -101,7 +101,7 @@ class Pagina {
   constructor(caja, base, dep, anota) {
     Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
     this.vista = recuadro(base, dep);
-    this.radar = new Radar(this.$('.ra'), base, (clave) => porSatelite(this.doc, clave, Date.now()));
+    this.radar = new Radar(this.$('.ra'), base, (clave) => this.porSatelite(clave));
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
 
@@ -119,13 +119,18 @@ class Pagina {
 
   // --- Datos -------------------------------------------------------------------------------------------------------
 
+  /** Lo que dice el satélite de una ciudad. Sin respuesta todavía, o con una falla, no se sabe si alguien envió un pronóstico. */
+  porSatelite(clave) {
+    if (!this.doc && this.falla) return 'no se pudo leer el pronóstico, no quiere decir que no llueva';
+    return this.contesto ? porSatelite(this.doc, clave, Date.now()) : 'se está cargando el pronóstico';
+  }
+
   async actualiza() {
     const habia = this.doc?.generadoEn;
     try {
       const doc = await pide(API, 'el servidor del observatorio');
       if (doc) Object.assign(this, { vs: ventanas(doc), lluvia: descomprime(doc.lluvia) }); // antes de darlo por bueno: si no se lee, queda el anterior
-      this.doc = doc;
-      this.falla = '';
+      Object.assign(this, { doc, falla: '', contesto: true });
     } catch (e) {
       this.falla = `No se pudo leer el cálculo (${e.name === 'TimeoutError' ? 'el servidor no contesta' : e.message}). `; // lo ya recibido vale hasta que venza
     }

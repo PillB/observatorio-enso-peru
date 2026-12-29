@@ -1,15 +1,16 @@
 # Tablero estratégico: datos internos y consola de carga
 
 Cada área carga su parte en `/admin/tablero.html`. Las pantallas leen un solo documento, `tablero-interno/1`, con lo
-vigente, lo vencido y lo que falta. Sin sesión nadie obtiene un dato. El contrato está en [contrato/](contrato/); este
-documento dice cómo se usa la API, qué se decidió y cómo se pone en marcha.
+vigente, lo vencido y lo que falta. Sin sesión nadie obtiene un dato de las áreas: sin cuenta la API solo da `salud` y
+`tormentas`. El contrato está en [contrato/](contrato/); este documento dice cómo se usa la API, qué se decidió y cómo se
+pone en marcha.
 
 **El repositorio y el sitio son públicos.** Aquí no va ningún dato de una organización: los ejemplos usan `DEMO-01`.
 
 ## La API
 
-Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`; los errores, `{"error": "…"}` en español
-y nunca repiten lo enviado.
+Todo bajo `/api/tablero/`. Las respuestas llevan `Cache-Control: no-store`, salvo `GET tormentas`; los errores,
+`{"error": "…"}` en español, y nunca repiten lo enviado.
 
 | Ruta | Quién | Responde |
 |---|---|---|
@@ -37,8 +38,10 @@ minúsculas, números o guiones.
 | 400 | Datos por corregir: `fallas: [{fila, campo, mensaje}]`. No se guardó nada |
 | 401 / 403 | Sin sesión / la cuenta no tiene ese permiso, o la petición viene de otro sitio |
 | 409 | Otra persona guardó antes (`vigente` y `conflictos` traen lo suyo), o el registro no corresponde al modo |
+| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1 MB en la ingesta |
 | 422 | Se confirmó tres veces seguidas sin cambios: hay que revisar campo por campo y enviar `revisado: true` |
 | 428 | Falta `expectedRev` (0 si el registro es nuevo) |
+| 429 | Tras 8 ingresos fallidos por usuario o 30 por IP en 15 minutos, o si una cuenta guardaría más de 5000 filas en una hora |
 | 503 | La base no responde, llegó a su límite diario o falta configurarla |
 
 ### La ingesta
@@ -68,7 +71,8 @@ El `id` de un registro es `tipo:ambito`. Un registro **vencido sigue en `registr
 su `ultimoCorte`; uno que nunca se reportó está solo en `faltantes`, con `ultimoCorte: null`. Quien dibuja debe mirar
 `faltantes` antes de dar un registro por vigente. Los registros de una sede inactiva no salen.
 
-Pasados 7 días se conserva un documento por día: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
+Pasados 2 días se conserva un documento por día, hasta los 60: el primero desde las 07:00 de Lima, que ya trae el corte de las 07:00.
+El más nuevo no se borra nunca. La ingesta responde en `baseMB` cuánto ocupa la base, y `tablero-vigila.cjs` abre una incidencia si pasa de 350 MB.
 
 En salud, `suprimidos` lista los totales que son de 1 a 4: su `null` se lee «menos de 5». Un `null` que no está en la
 lista se lee «no se sabe». `suprimido` dice si la lista lleva algo. Los registros de antes del 25 de diciembre de 2026 no
@@ -99,7 +103,7 @@ datos: con ella, al recargar se cierra la sesión. No guarda nada más.
 | Se cae la red o vence la sesión | Lo escrito sigue en la página, también al cambiar de pestaña sin red. Solo lo recupera la misma cuenta: con otra, se borra |
 | Cambiar de pestaña, «Atrás», «Volver sin guardar», «Salir» o recargar con algo escrito | Pregunta antes. «Atrás» vuelve a la lista, no se va de la consola |
 | Otra pestaña entró con otra cuenta | No se guarda: cada envío dice qué cuenta muestra la página (`X-Tablero-Usuario`) y el servidor responde 409 si la sesión es de otra |
-| De 1 a 4 en cualquier total | El campo pasa a «menos de 5» y el número no sale del navegador |
+| De 1 a 4 en un total de salud del personal | El campo pasa a «menos de 5» y el número no sale del navegador |
 | Catálogo de sedes | Se pega desde Excel o desde el CSV que la misma consola descarga. Las columnas se unen por nombre; antes de guardar se ve qué es nuevo, qué cambia y qué está mal. Una columna que no viene deja el valor como está; una que no se reconoce no se envía. Se guarda todo o nada, hasta 500 filas |
 
 Guías de una página: [canales](guias/canales.md), [mantenimiento](guias/mantenimiento.md), [personas](guias/personas.md),
@@ -110,7 +114,8 @@ Una sede cuyo punto cae fuera de su distrito recibe un aviso, no un rechazo. Se 
 en el distrito vecino, sin falsas alarmas y con 25 KB. Los polígonos detectaban casi todas, pero daban entre 4 % y 11 %
 de falsas alarmas por la simplificación.
 
-Un número con dos lecturas, como «3,800», se devuelve para que la persona lo escriba sin separar los miles.
+En un campo con decimales, un número con dos lecturas posibles, como «3,800», se devuelve para que la persona lo escriba sin
+separar los miles. En un campo entero se lee 3800.
 
 ## Quién lee y quién escribe
 
@@ -129,6 +134,9 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 | `registro_externo` | seguimiento, gestion_riesgo | todos |
 
 `admin` configura, pero no ve la salud del personal.
+
+La tabla `auditoria` anota ingresos, intentos fallidos, salidas, descargas y cambios: cuenta, hora, registro e IP, nunca los
+valores guardados. La excepción es la configuración, que queda con lo anterior y lo nuevo. La IP se borra a los 30 días.
 
 ## Decisiones y lo que se cede
 
@@ -159,10 +167,14 @@ de entorno y 357 de infraestructura.
 | Qué | A 180 días |
 |---|---|
 | 500 sedes al ritmo de los vencimientos (2 de continuidad, 4 de entorno y 1 de infraestructura al día) | 210 MB |
-| Documentos de los robots: 168 completos y 173 cortes por cada uno de los dos, a 100 KB | 68 MB |
-| **Total** | **278 MB de 500** |
+| El documento externo: 52 de los últimos 2 días y 58 cortes, a 1,1 MB (el 28 de diciembre pesaba eso) | 121 MB |
+| La prospectiva: 8 y 58, a 370 KB | 25 MB |
+| **Total** | **356 MB de 500** |
 
-El margen se acaba si los documentos promedian más de 420 KB. En filas son unas 14 000 escritas al día de 100 000.
+Hasta el 28 de diciembre se contaba con 100 KB por documento, y se guardaban 7 días completos y un corte diario sin fin: con 1,1 MB
+eran 375 MB a los 180 días, 585 con lo de las áreas, y crecía. Ahora los documentos dejan de crecer a los 60 días; lo que sigue
+creciendo es lo de las áreas. Con el documento en su tope (1,45 MB) serían 395 MB. **Se cede** la historia de hace más de 60 días y las horas de hace más de
+2: ninguna pantalla las lee, y lo que se borre se recupera solo 7 días (*Time Travel*). En filas son unas 14 000 escritas al día de 100 000.
 
 ## Puesta en marcha
 
@@ -178,6 +190,8 @@ La hace quien administra la cuenta de Cloudflare. Hasta tener la aprobación de 
    secreto `TABLERO_INGESTA_TOKEN` en Cloudflare y secreto `TABLERO_INGESTA_TOKEN` en GitHub Actions.
 5. **Modo.** Variable `TABLERO_MODO` = `demo`. Rige lo que cargan las áreas; lo de afuera es de verdad en los dos modos.
 6. Volver a desplegar y abrir `/api/tablero/salud`: debe decir `"configurado":true`.
+7. **Tormentas** (opcional). Se calculan en una Mac, con su propio secreto, `TABLERO_TORMENTAS_TOKEN`: cómo se instala y dónde
+   se pega, en [tormentas](../tormentas.md#el-reloj). Mientras no llegue un cálculo, su página dice que no hay ninguno.
 
 Para llenar las pantallas con datos inventados: una cuenta con los roles `canales`, `mantenimiento`, `personas`,
 `seguridad`, `gestion_riesgo` y `seguimiento`, y
@@ -202,4 +216,8 @@ El respaldo lleva datos de salud y hashes de sesión: se guarda cifrado y se bor
 copias propias (*Time Travel*) por 7 días en el plan gratuito y 30 en el de pago.
 
 El archivo es SQL de SQLite. Para mudarse se copian `functions/_lib/tablero*.js`, `functions/_lib/sesion.js`,
-`functions/api/tablero/` y `public/admin/tablero*`.
+`functions/api/tablero/` y `public/admin/tablero*`. La consola usa además `public/admin/admin.css`, `public/admin/consola.js`,
+`public/admin/salida.js`, `public/assets/css/app.css` y el archivo publicado `data/geo/ubigeo.json`; las pantallas son `public/tablero/`, `public/assets/js/tablero/`,
+`public/assets/js/lib/` y `public/assets/css/tablero.css`. Las dos subpestañas públicas usan además `public/assets/css/tablero/`,
+`public/assets/peru-map.json`, `public/assets/distritos/`, `public/assets/tablero/lugares/` y los archivos publicados
+`tablero/dengue/lista.json` y `tablero/dengue/resumen.json`, que cada publicación copia de la rama `data-dengue`.

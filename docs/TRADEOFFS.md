@@ -1,7 +1,8 @@
 # Compensaciones aceptadas
 
 **Desde el 28-12-2026, una compensación nueva va en el archivo de su ronda, en [`docs/rondas/`](rondas/)**, con su fila y su
-número. GitHub no usa `merge=union`: dos PR que sumaban filas al final chocaban siempre.
+número. GitHub no usa `merge=union`: dos PR que sumaban filas al final chocaban siempre. Por lo mismo, las filas de esta tabla ya no se
+editan: si una cambió, se dice en el archivo de la ronda que la cambió.
 
 Cada fila es algo que se pierde a cambio de otra cosa, a sabiendas. Una compensación que no está aquí ni en el PR es una
 falla de revisión ([AGENT.md](../AGENT.md), sección 11). El número no se reutiliza. Si al traer `main` quedan dos filas

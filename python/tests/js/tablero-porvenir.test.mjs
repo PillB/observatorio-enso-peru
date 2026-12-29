@@ -217,6 +217,28 @@ test('la luz del tema es la del peor nivel previsto, y «Sin peligro» solo si t
   assert.equal(luzDe('inundacion', rio('20', 0, 0), lluvia('200401', 'Chulucanas', 0, 0.1)), 0);
 });
 
+/** Una ciudad con la probabilidad corregida, como la manda el robot: al lado va la que dio el modelo. */
+const corregido = (codigo, nombre, k, p, pModelo) => { const x = lluvia(codigo, nombre, k, p); x.probabilidades[0].pModelo = pModelo; return x; };
+
+test('con la lluvia corregida se cuenta desde 40 % y el nombre lo dice: con el corte de 60 % sería siempre cero', () => {
+  const x = numero(lee(doc([corregido('140101', 'Chiclayo', 0, 0.49, 0.94), corregido('200101', 'Piura', 0, 0.4, 0.81), corregido('240101', 'Tumbes', 0, 0.39, 0.8)])), 'ciudades-lluvia');
+  assert.deepEqual([x.grande, x.que], ['2', 'ciudades con 40 % o más de lluvia fuerte']);
+  assert.equal(numero(lee(doc([lluvia('140101', 'Chiclayo', 0, 0.49)])), 'ciudades-lluvia').que, 'ciudades con lluvia fuerte probable', 'sin corregir, como antes');
+});
+
+test('con la lluvia corregida, lo que el modelo daba como probable tampoco deja el tema en verde', () => {
+  const verde = [0, 1, 2, 3].flatMap((k) => enTodos({ ...rio('20', 0, 0), dia: dia(k) }));
+  const luzDe = (p, pModelo) => temasPrevistos(lee(doc([...verde, corregido('200401', 'Chulucanas', 0, p, pModelo)], { corridas: [corrida('senamhi-sonics', '2027-01-04T05:00:00Z')] }))).find((t) => t.id === 'inundacion').rango;
+  assert.deepEqual([luzDe(0.26, 0.6), luzDe(0.2, 0.52), luzDe(0.1, 0.3)], [null, null, 0]);
+});
+
+test('la ventana explica el número corregido y no dice que son pronósticos de 51', () => {
+  const texto = (x) => { const l = lee(doc([x])), t = temasPrevistos(l).find((y) => y.id === 'inundacion'); return String(detallePrevisto(t, l)); };
+  assert.match(texto(corregido('140101', 'Chiclayo', 0, 0.49, 0.94)), /sale corregida con lo que midieron los pluviómetros/);
+  assert.doesNotMatch(texto(corregido('140101', 'Chiclayo', 0, 0.49, 0.94)), /48 de los 51/);
+  assert.match(texto(lluvia('140101', 'Chiclayo', 0, 0.94)), /48 de los 51/);
+});
+
 test('cada día en rojo necesita su lista: si falta alguna, no se dice cero y lo demás es «al menos»', () => {
   const e = (k, cantidad, nivelMinimo = 3) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: '20' }, cantidad, total: 100, nivelMinimo });
   const x = (expuestos, ...rios) => { const y = numero(lee(doc(rios, { expuestos })), 'km-vias'); return [y.grande, y.extra]; };

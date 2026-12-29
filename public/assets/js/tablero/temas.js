@@ -252,10 +252,10 @@ function enPapa({ lista }) {
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
  * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. Si el último quedó viejo, sigue a la vista con su fecha: nadie
  * deja de haber muerto porque una fuente calle. */
-const TAMBIEN = [['desaparecidos', 'desaparecido'], ['damnificados', 'damnificado'], ['afectados', 'afectado']];
-/** «44 desaparecidos, 494 damnificados, 896 afectados, al menos»: también son un mínimo, y solo van los del mismo reporte que los fallecidos. */
+const TAMBIEN = [['desaparecidos', 'desaparecido', 'desaparecidos'], ['viviendas-destruidas', 'vivienda destruida', 'viviendas destruidas'], ['damnificados', 'damnificado', 'damnificados'], ['afectados', 'afectado', 'afectados']];
+/** «44 desaparecidos, 110 viviendas destruidas, 494 damnificados, 896 afectados, al menos»: también son un mínimo, y solo van los del mismo reporte que los fallecidos. */
 function tambienDe(lista, peligro, i) {
-  const son = TAMBIEN.map(([que, uno]) => [dePais(lista, `${que}-${peligro}`), uno, que]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
+  const son = TAMBIEN.map(([familia, uno, varios]) => [dePais(lista, `${familia}-${peligro}`), uno, varios]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
   return son.length ? `${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}, al menos` : '';
 }
 const enVictimas = (peligro) => (_, filas) => {

@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import pro_archivo, pro_lluvia, pro_senamhi, verificacion
+from . import pro_archivo, pro_correccion, pro_lluvia, pro_senamhi, verificacion
 from .pro_ecmwf import LIMA, bajar, candidatas
 from .pro_red import FuenteError, cliente_http, pide
 
@@ -27,6 +27,7 @@ from .pro_red import FuenteError, cliente_http, pide
 DEMORA = timedelta(hours=10)
 MAXIMO = timedelta(hours=48)
 LICENCIA = "CC-BY-4.0, ECMWF"
+SIN_CORREGIR = "La probabilidad de más de 20 mm va sin corregir: el modelo suele dar de más"
 
 
 def iso(t: datetime) -> str:
@@ -43,22 +44,23 @@ def _ficha_lluvia(corrida: datetime, estado: str, detalle: Optional[str]) -> dic
             "licencia": LICENCIA, "estado": estado, "detalle": detalle}
 
 
-def lluvia(carpeta: Path, ahora: datetime) -> tuple[dict, list[dict]]:
+def lluvia(carpeta: Path, ahora: datetime, curva: Optional[pro_correccion.Curva] = None) -> tuple[dict, list[dict]]:
     """La corrida más nueva guardada, rotulada según qué tan nueva es."""
     toca = esperada(ahora)
     hay = pro_archivo.corridas(carpeta)
     ultima = hay[-1] if hay else None
     if ultima is None or ahora - ultima > MAXIMO:
         return _ficha_lluvia(ultima or toca, "sin_dato", "Ninguna corrida de las últimas 48 horas"), []
-    pronosticos = pro_lluvia.pronosticos(pro_archivo.abrir(carpeta, ultima), ahora.astimezone(LIMA).date())
+    pronosticos = pro_lluvia.pronosticos(pro_archivo.abrir(carpeta, ultima), ahora.astimezone(LIMA).date(), curva)
     if ultima < toca:
         return _ficha_lluvia(ultima, "atrasado", f"No llegó la corrida del {toca:%d/%m %H} UTC; se usa la anterior"), pronosticos
-    return _ficha_lluvia(ultima, "ok", None), pronosticos
+    return _ficha_lluvia(ultima, "ok", None if curva else SIN_CORREGIR), pronosticos
 
 
-def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo: bool, comprobado: list[dict]) -> dict:
+def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo: bool, comprobado: list[dict],
+              curva: Optional[pro_correccion.Curva] = None) -> dict:
     hoy = ahora.astimezone(LIMA).date()
-    ficha, pronosticos = lluvia(carpeta, ahora)
+    ficha, pronosticos = lluvia(carpeta, ahora, curva)
     modelos = [pro_senamhi.sonics(trae, hoy, iso(ahora)), pro_senamhi.silvia(trae, hoy, iso(ahora))]
     return {
         "schema": "tablero-prospectiva/1", "demo": demo, "generadoEn": iso(ahora),
@@ -69,15 +71,35 @@ def documento(carpeta: Path, ahora: datetime, trae: Callable[[str], bytes], demo
     }
 
 
-def comprobacion(corridas: Path, estaciones: Optional[Path], ahora: datetime) -> list[dict]:
-    """Cuánto acertó la lluvia, o nada. Que falte la lluvia medida o no se lea no detiene el pronóstico: se avisa."""
+Comprobacion = tuple[list[dict], Optional[pro_correccion.Curva]]
+
+
+def comprobacion(corridas: Path, estaciones: Optional[Path], ahora: datetime) -> Comprobacion:
+    """Cuánto acertó la lluvia, o nada, y con qué corrección se publica. Que falte la lluvia medida o no se lea no detiene el
+    pronóstico: se avisa, y sigue la corrección, que ya se probó antes de guardarla."""
+    curva = _curva()
     if estaciones is None or not (estaciones / "aparatos.csv").exists():
-        return []
+        print("::warning::Falta la lluvia medida (rama data-estaciones): hoy no se comprueba si el pronóstico acierta", file=sys.stderr)
+        return [], curva
     try:
-        return verificacion.comprueba(corridas, estaciones, ahora.astimezone(LIMA).date())
+        hecho = verificacion.comprueba(corridas, estaciones, ahora.astimezone(LIMA).date(), curva)
     except (FuenteError, OSError, ValueError, KeyError, TypeError) as e:
         print(f"::warning::No se pudo comparar la lluvia con lo medido: {e!r}", file=sys.stderr)
-        return []
+        return [], curva
+    if hecho.prueba.frena:
+        print(f"::warning::La corrección de la lluvia ya no mejora al modelo ({hecho.prueba.texto()}): se publica sin corregir. "
+              "Rehágala con «python -m tools.ajusta_lluvia» (docs/tablero/prospectiva.md, «La corrección»)", file=sys.stderr)
+    elif curva:
+        print(f"Corrección de la lluvia: {hecho.prueba.texto() if hecho.prueba.dias else 'todavía sin días nuevos para comprobarla'}")
+    return hecho.filas, hecho.curva
+
+
+def _curva() -> Optional[pro_correccion.Curva]:
+    try:
+        return pro_correccion.vigente()
+    except (FuenteError, OSError, ValueError, KeyError, TypeError) as e:
+        print(f"::warning::No se pudo leer la corrección de la lluvia; se publica sin corregir: {e!r}", file=sys.stderr)
+        return None
 
 
 def escribe(ruta: Path, doc: dict) -> None:
@@ -101,7 +123,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             pro_archivo.completar(a.corridas, ahora, lambda c: bajar(c, cliente))
             pro_archivo.podar(a.corridas, ahora)
         try:
-            doc = documento(a.corridas, ahora, lambda u: pide(cliente, u), a.demo, comprobacion(a.corridas, a.estaciones, ahora))
+            doc = documento(a.corridas, ahora, lambda u: pide(cliente, u), a.demo, *comprobacion(a.corridas, a.estaciones, ahora))
         except (FuenteError, OSError) as e:
             print(f"::error::No se pudo armar la prospectiva: {e}", file=sys.stderr)
             return 2

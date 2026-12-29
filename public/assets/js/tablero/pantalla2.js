@@ -87,7 +87,9 @@ export function pantalla2(v, ahora) {
 export const detalleTabla = (tabla, dias) => tablaTodas(tabla, dias);
 const tablaTodas = (tabla, dias) => html`<table class="tb-lluvia"><thead><tr><th scope="col">Zona</th>${dias.map((d) => html`<th scope="col">${nombreDia(d)}</th>`)}<th scope="col">Cada día, del 8 al 14</th></tr></thead><tbody>${tabla.map((z) => filaLluvia(z, dias))}</tbody></table>`;
 
-const cerca = (q) => (q.pVecindad === null || q.pVecindad <= q.p ? '' : ` (hasta ${porciento(q.pVecindad)} a unos 30 km)`);
+const sinCorregir = (q) => (typeof q.pModelo === 'number' ? `el modelo dio ${porciento(q.pModelo)}` : '');
+const entreParentesis = (partes) => (partes.some(Boolean) ? ` (${partes.filter(Boolean).join('; ')})` : '');
+const cerca = (q) => entreParentesis([q.pVecindad === null || q.pVecindad <= q.p ? '' : `hasta ${porciento(q.pVecindad)} a unos 30 km`, sinCorregir(q)]);
 const evento = (e) => `más de ${e.replace(/^\D+24h>/, '').replace('mm', ' mm')}`;
 
 /** Una zona, día por día hasta el séptimo. De ahí en adelante, solo la semana. */
@@ -100,8 +102,13 @@ export function detalleZona(z, dias) {
 
 const filaVerif = (v) => html`<tr><th scope="row">${evento(v.evento)}, días ${v.tramo.replace('-', ' a ')}</th><td>${v.casos}</td><td>${!comprobada(v) ? 'Aún sin comprobar' : `${v.brier.toFixed(3).replace('.', ',')} (sin modelo: ${v.brierClimatologia === null ? 's/d' : v.brierClimatologia.toFixed(3).replace('.', ',')})`}</td></tr>`;
 
-export const detalleVerificacion = (verificacion) => html`
-  <p>Un 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
+/** Las cifras son las de docs/tablero/prueba-lluvia.json: test_tablero_prospectiva_correccion.py las compara. */
+const correccion = (va) => (va ? html`<p>La de más de 20 mm va corregida: del 13 al 27 de diciembre de 2026, cuando el modelo dijo 60 % o más para los días 1 a 3 (75 % en promedio), pasó en el pluviómetro 31 de cada 100 veces. Por eso casi nunca verá más de 50 %: ni cuando todos los pronósticos coinciden llueve tanto en cada punto de la celda. Las de 50 y 100 mm van como las da el modelo, y también suelen dar de más: en esos días, cuando dijo 40 % o más de pasar de 50 mm, pasó 23 de cada 100 veces. No se corrigen porque ninguna corrección mejoró en todos los plazos y bajarlas podría callar un aviso.</p>`
+  : html`<p>La de más de 20 mm va hoy sin corregir, y el modelo suele dar de más: del 13 al 27 de diciembre de 2026, cuando dijo 60 % o más para los días 1 a 3, pasó 31 de cada 100 veces.</p>`);
+
+export const detalleVerificacion = (verificacion, corregida = false) => html`
+  <p>${corregida ? 'En las de 50 y 100 mm, un' : 'Un'} 27 % quiere decir que unos 14 de los 51 pronósticos del modelo pasan de esa cantidad; ${verificacion.some(comprobada) ? 'cuánto acertó está abajo, en «¿Acierta?»' : 'aún no se sabe con qué frecuencia ocurre de verdad'}. No es un aviso oficial: los avisos los emite el SENAMHI.</p>
+  ${correccion(corregida)}
   <p>El color de un departamento en los modelos de ríos y deslizamientos del SENAMHI es el más alto que alcanza al menos una de cada diez de sus cuencas. Ese corte es provisional y lo puso este tablero, no el SENAMHI.</p>
   <p>El 22 de diciembre de 2026 cayeron 130 mm en Piura y el modelo daba 27 % de pasar de 50 mm con 36 horas de anticipación. Un número bajo no es un «no».</p>
   <h3>¿Acierta?</h3>

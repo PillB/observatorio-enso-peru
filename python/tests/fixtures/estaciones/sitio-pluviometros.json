@@ -1,0 +1,822 @@
+{
+ "version": 1,
+ "generadoEn": "2026-12-29T04:33:07+00:00",
+ "hasta": "2026-12-27",
+ "desde": "2026-12-13",
+ "diaPluviometrico": "de 07:00 del día indicado a 07:00 del siguiente, hora de Perú",
+ "fuentes": [
+  "SENAMHI, servidor de mapas abierto, capas monitoreo_meteorologico",
+  "NOAA/CPC, CMORPH2"
+ ],
+ "resumen": {
+  "cero_dudoso": 3,
+  "en_observacion": 2,
+  "mide_lluvia": 3,
+  "sin_datos": 2,
+  "sin_prueba": 1
+ },
+ "diasConSatelite": 15,
+ "perdida": 0.433,
+ "seguimiento": {
+  "dias": 14,
+  "episodios": 0,
+  "diasConLluviaEsperados": 0.0,
+  "diasConLluviaObservados": 0
+ },
+ "avisos": [
+  "capa_ilegible: monitoreo_meteorologico:prec_1_ac07d_all_points no es GeoJSON; el servidor dice: java.lang.RuntimeException: java.io.FileNotFoundException: prec_1_ac07d_all_points.shp (No existe el fichero o el directorio)"
+ ],
+ "notas": [
+  "dos_aparatos: PATAHUASI-AREQUIPA (116073, 47E360B8): 4 de 13 días no se pueden atribuir y quedan sin dato"
+ ],
+ "estaciones": [
+  {
+   "codigo": "112269",
+   "nombre": "COCHABAMBA GRANDE",
+   "departamento": "HUANCAVELICA",
+   "provincia": "TAYACAJA",
+   "distrito": "TINTAY PUNCU",
+   "lat": -12.19238,
+   "lon": -74.51493,
+   "estado": "cero_dudoso",
+   "sorpresa": 14.7,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-27",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 9 días en que lo más probable era que lloviera. El 25 dic, COLCABAMBA, a 30,8 km, midió 35,0 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-14",
+     "probabilidad": 0.52,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 0.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-19",
+     "probabilidad": 0.79,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 10.4
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-21",
+     "probabilidad": 0.67,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 6.2
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-22",
+     "probabilidad": 0.91,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 7.8
+      },
+      {
+       "nombre": "PAMPAS",
+       "codigo": "112012",
+       "km": 46.4,
+       "mm": 3.1
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-23",
+     "probabilidad": 0.69,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 1.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-24",
+     "probabilidad": 0.63,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 0.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 0.88,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 35.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-26",
+     "probabilidad": 0.81,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 3.2
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-27",
+     "probabilidad": 0.96,
+     "vecinas": [
+      {
+       "nombre": "COLCABAMBA",
+       "codigo": "112163",
+       "km": 30.8,
+       "mm": 14.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codigo": "47E08444",
+   "nombre": "SAN PEDRO",
+   "departamento": "PIURA",
+   "provincia": "MORROPON",
+   "distrito": "MORROPON",
+   "lat": -5.07954,
+   "lon": -80.0162,
+   "estado": "cero_dudoso",
+   "sorpresa": 15.5,
+   "ultimaLluvia": "2026-12-21",
+   "ultimoDato": "2026-12-27",
+   "texto": "No registra lluvia desde el 21 dic. En 2 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia. El 27 dic, el otro aparato del mismo sitio midió 88,0 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-22",
+     "probabilidad": 0.86,
+     "vecinas": [
+      {
+       "nombre": "SAN PEDRO",
+       "codigo": "100126",
+       "km": 0.0,
+       "mm": 4.0
+      },
+      {
+       "nombre": "MORROPON",
+       "codigo": "105106",
+       "km": 13.7,
+       "mm": 12.3
+      },
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 0.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-23",
+     "probabilidad": 0.83,
+     "vecinas": [
+      {
+       "nombre": "MORROPON",
+       "codigo": "105106",
+       "km": 13.7,
+       "mm": 9.6
+      },
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 0.5
+      },
+      {
+       "nombre": "CHULUCANAS",
+       "codigo": "105070",
+       "km": 17.3,
+       "mm": 34.5
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-24",
+     "probabilidad": 0.94,
+     "vecinas": [
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 13.9
+      },
+      {
+       "nombre": "CORRAL DEL MEDIO",
+       "codigo": "47E037CA",
+       "km": 18.4,
+       "mm": 0.1
+      },
+      {
+       "nombre": "CHALACO",
+       "codigo": "472FB328",
+       "km": 21.2,
+       "mm": 4.8
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 1.0,
+     "vecinas": [
+      {
+       "nombre": "MORROPON",
+       "codigo": "105106",
+       "km": 13.7,
+       "mm": 94.4
+      },
+      {
+       "nombre": "CHULUCANAS",
+       "codigo": "105070",
+       "km": 17.3,
+       "mm": 159.8
+      },
+      {
+       "nombre": "CORRAL DEL MEDIO",
+       "codigo": "47E037CA",
+       "km": 18.4,
+       "mm": 1.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-26",
+     "probabilidad": 0.97,
+     "vecinas": [
+      {
+       "nombre": "MORROPON",
+       "codigo": "105106",
+       "km": 13.7,
+       "mm": 4.2
+      },
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 20.6
+      },
+      {
+       "nombre": "CHULUCANAS",
+       "codigo": "105070",
+       "km": 17.3,
+       "mm": 14.3
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-27",
+     "probabilidad": 1.0,
+     "vecinas": [
+      {
+       "nombre": "SAN PEDRO",
+       "codigo": "100126",
+       "km": 0.0,
+       "mm": 88.0
+      },
+      {
+       "nombre": "SANTO DOMINGO",
+       "codigo": "100131",
+       "km": 16.8,
+       "mm": 31.0
+      },
+      {
+       "nombre": "CHULUCANAS",
+       "codigo": "105070",
+       "km": 17.3,
+       "mm": 17.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codigo": "47E2F720",
+   "nombre": "TINAJONES",
+   "departamento": "LAMBAYEQUE",
+   "provincia": "CHICLAYO",
+   "distrito": "CHONGOYAPE",
+   "lat": -6.65489,
+   "lon": -79.42792,
+   "estado": "cero_dudoso",
+   "sorpresa": 10.2,
+   "ultimaLluvia": "2026-12-19",
+   "ultimoDato": "2026-12-27",
+   "texto": "No registra lluvia desde el 19 dic. En 3 días de ese tiempo, el otro aparato del mismo sitio sí midió lluvia. El 27 dic, el otro aparato del mismo sitio midió 19,5 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-22",
+     "probabilidad": 0.83,
+     "vecinas": [
+      {
+       "nombre": "TINAJONES",
+       "codigo": "106049",
+       "km": 0.0,
+       "mm": 1.0
+      },
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 5.4
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 0.7
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-23",
+     "probabilidad": 0.74,
+     "vecinas": [
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 0.0
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 4.6
+      },
+      {
+       "nombre": "OYOTUN",
+       "codigo": "106109",
+       "km": 26.1,
+       "mm": 8.3
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-24",
+     "probabilidad": 0.78,
+     "vecinas": [
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 20.4
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 2.6
+      },
+      {
+       "nombre": "OYOTUN",
+       "codigo": "106109",
+       "km": 26.1,
+       "mm": 4.6
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 0.92,
+     "vecinas": [
+      {
+       "nombre": "TINAJONES",
+       "codigo": "106049",
+       "km": 0.0,
+       "mm": 14.0
+      },
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 23.9
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 0.0
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-27",
+     "probabilidad": 0.97,
+     "vecinas": [
+      {
+       "nombre": "TINAJONES",
+       "codigo": "106049",
+       "km": 0.0,
+       "mm": 19.5
+      },
+      {
+       "nombre": "PUENTE SAN CARLOS",
+       "codigo": "47E1D6C2",
+       "km": 17.8,
+       "mm": 57.1
+      },
+      {
+       "nombre": "SIPAN",
+       "codigo": "106036",
+       "km": 25.0,
+       "mm": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codigo": "117037",
+   "nombre": "PALCA",
+   "departamento": "TACNA",
+   "provincia": "TACNA",
+   "distrito": "PALCA",
+   "lat": -17.77795,
+   "lon": -69.95864,
+   "estado": "en_observacion",
+   "sorpresa": 9.9,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-27",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 5 días en que lo más probable era que lloviera. El 26 dic, CALANA, a 33,1 km, midió 12,5 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-23",
+     "probabilidad": 0.89,
+     "vecinas": [
+      {
+       "nombre": "CHALLATA",
+       "codigo": "47E195C8",
+       "km": 15.4,
+       "mm": 1.3
+      },
+      {
+       "nombre": "CALIENTES",
+       "codigo": "117015",
+       "km": 22.8,
+       "mm": 2.5
+      },
+      {
+       "nombre": "CERRO BLANCO",
+       "codigo": "47E13530",
+       "km": 29.5,
+       "mm": 0.1
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-24",
+     "probabilidad": 0.83,
+     "vecinas": [
+      {
+       "nombre": "CHALLATA",
+       "codigo": "47E195C8",
+       "km": 15.4,
+       "mm": 0.8
+      },
+      {
+       "nombre": "CALIENTES",
+       "codigo": "117015",
+       "km": 22.8,
+       "mm": 3.5
+      },
+      {
+       "nombre": "CERRO BLANCO",
+       "codigo": "47E13530",
+       "km": 29.5,
+       "mm": 1.4
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 0.61,
+     "vecinas": [
+      {
+       "nombre": "CHALLATA",
+       "codigo": "47E195C8",
+       "km": 15.4,
+       "mm": 0.5
+      },
+      {
+       "nombre": "CALIENTES",
+       "codigo": "117015",
+       "km": 22.8,
+       "mm": 3.3
+      },
+      {
+       "nombre": "CERRO BLANCO",
+       "codigo": "47E13530",
+       "km": 29.5,
+       "mm": 0.7
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-26",
+     "probabilidad": 0.89,
+     "vecinas": [
+      {
+       "nombre": "CHALLATA",
+       "codigo": "47E195C8",
+       "km": 15.4,
+       "mm": 2.9
+      },
+      {
+       "nombre": "CERRO BLANCO",
+       "codigo": "47E13530",
+       "km": 29.5,
+       "mm": 1.6
+      },
+      {
+       "nombre": "CALANA",
+       "codigo": "117003",
+       "km": 33.1,
+       "mm": 12.5
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-27",
+     "probabilidad": 0.94,
+     "vecinas": [
+      {
+       "nombre": "CHALLATA",
+       "codigo": "47E195C8",
+       "km": 15.4,
+       "mm": 2.1
+      },
+      {
+       "nombre": "CALIENTES",
+       "codigo": "117015",
+       "km": 22.8,
+       "mm": 11.4
+      },
+      {
+       "nombre": "CERRO BLANCO",
+       "codigo": "47E13530",
+       "km": 29.5,
+       "mm": 8.1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codigo": "",
+   "nombre": "NN",
+   "departamento": "PIURA",
+   "provincia": "NN",
+   "distrito": "NN",
+   "lat": -5.61379,
+   "lon": -80.33844,
+   "estado": "en_observacion",
+   "sorpresa": 11.3,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-27",
+   "texto": "No ha registrado lluvia desde el 13 dic, cuando empezó este control. En ese tiempo hubo 5 días en que lo más probable era que lloviera. El 26 dic, EL VIRREY, a 40,4 km, midió 70,6 mm.",
+   "pruebas": [
+    {
+     "dia": "2026-12-23",
+     "probabilidad": 0.51,
+     "vecinas": [
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "472F50DA",
+       "km": 40.2,
+       "mm": 0.5
+      },
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "105013",
+       "km": 40.4,
+       "mm": 0.4
+      },
+      {
+       "nombre": "BERNAL",
+       "codigo": "105012",
+       "km": 48.1,
+       "mm": 2.4
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-24",
+     "probabilidad": 0.86,
+     "vecinas": [
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "472F50DA",
+       "km": 40.2,
+       "mm": 22.6
+      },
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "105013",
+       "km": 40.4,
+       "mm": 28.7
+      },
+      {
+       "nombre": "BERNAL",
+       "codigo": "105012",
+       "km": 48.1,
+       "mm": 4.7
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-25",
+     "probabilidad": 0.96,
+     "vecinas": [
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "472F50DA",
+       "km": 40.2,
+       "mm": 4.8
+      },
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "105013",
+       "km": 40.4,
+       "mm": 6.8
+      },
+      {
+       "nombre": "BERNAL",
+       "codigo": "105012",
+       "km": 48.1,
+       "mm": 30.2
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-26",
+     "probabilidad": 0.95,
+     "vecinas": [
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "472F50DA",
+       "km": 40.2,
+       "mm": 51.7
+      },
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "105013",
+       "km": 40.4,
+       "mm": 70.6
+      },
+      {
+       "nombre": "BERNAL",
+       "codigo": "105012",
+       "km": 48.1,
+       "mm": 3.5
+      }
+     ]
+    },
+    {
+     "dia": "2026-12-27",
+     "probabilidad": 0.93,
+     "vecinas": [
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "472F50DA",
+       "km": 40.2,
+       "mm": 32.2
+      },
+      {
+       "nombre": "EL VIRREY",
+       "codigo": "105013",
+       "km": 40.4,
+       "mm": 42.6
+      },
+      {
+       "nombre": "NN",
+       "codigo": "SPM00002",
+       "km": 53.7,
+       "mm": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "codigo": "100015",
+   "nombre": "BAMBAMARCA",
+   "departamento": "CAJAMARCA",
+   "provincia": "HUALGAYOC",
+   "distrito": "BAMBAMARCA",
+   "lat": -6.67655,
+   "lon": -78.51834,
+   "estado": "mide_lluvia",
+   "sorpresa": 3.1,
+   "ultimaLluvia": "2026-12-21",
+   "ultimoDato": "2026-12-27",
+   "texto": "Registró lluvia por última vez el 21 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "100016",
+   "nombre": "BOCATOMA",
+   "departamento": "TACNA",
+   "provincia": "TACNA",
+   "distrito": "PALCA",
+   "lat": -17.5802,
+   "lon": -69.62672,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-23",
+   "ultimoDato": "2026-12-23",
+   "texto": "Registró lluvia por última vez el 23 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "100019",
+   "nombre": "CAMPANILLA",
+   "departamento": "SAN MARTIN",
+   "provincia": "MARISCAL CACERES",
+   "distrito": "CAMPANILLA",
+   "lat": -7.48434,
+   "lon": -76.65311,
+   "estado": "mide_lluvia",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-27",
+   "ultimoDato": "2026-12-27",
+   "texto": "Registró lluvia por última vez el 27 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "100043",
+   "nombre": "FONAGRO",
+   "departamento": "ICA",
+   "provincia": "CHINCHA",
+   "distrito": "ALTO LARAN",
+   "lat": -13.45935,
+   "lon": -76.15243,
+   "estado": "sin_datos",
+   "sorpresa": 0.0,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-18",
+   "texto": "Sin datos suyos desde el 18 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "103041",
+   "nombre": "EL SALTO",
+   "departamento": "TUMBES",
+   "provincia": "ZARUMILLA",
+   "distrito": "ZARUMILLA",
+   "lat": -3.45171,
+   "lon": -80.2802,
+   "estado": "sin_datos",
+   "sorpresa": 0.0,
+   "ultimaLluvia": "2026-12-22",
+   "ultimoDato": "2026-12-22",
+   "texto": "Sin datos suyos desde el 22 dic.",
+   "pruebas": []
+  },
+  {
+   "codigo": "100090",
+   "nombre": "MONTEGRANDE",
+   "departamento": "CAJAMARCA",
+   "provincia": "CONTUMAZA",
+   "distrito": "YONAN",
+   "lat": -7.22499,
+   "lon": -79.15323,
+   "estado": "sin_prueba",
+   "sorpresa": 1.2,
+   "ultimaLluvia": null,
+   "ultimoDato": "2026-12-27",
+   "texto": "Marca cero. Hubo un día en que lo más probable era que lloviera: todavía no bastan para saber si mide bien.",
+   "pruebas": []
+  }
+ ]
+}

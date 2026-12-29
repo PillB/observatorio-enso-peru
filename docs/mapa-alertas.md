@@ -25,8 +25,9 @@ El nivel es siempre **el que publica la institución**; el observatorio decide q
 |---|---|---|
 | SENAMHI, activación de quebradas (GeoServer del SENAMHI, IDESEP; si no responde, su copia en GEOSINPAD) | Nivel 1 a 4 (verde, amarillo, naranja, rojo) | `NIVEL` de la capa `view_av_activ_qdra` |
 | SENAMHI, avisos de precipitaciones para 24 horas (IDESEP; si no, GEOSINPAD) | Nivel 2 a 4 (amarillo, naranja, rojo) | `NIVEL` de la capa `view_aviso24h` (en GEOSINPAD, `SENAMHI_AvisoPP24H`) |
+| SENAMHI, peligro de incendios forestales, índice FWI (IDESEP; si no, GEOSINPAD) | Peligro moderado, alto, muy alto o extremo (amarillo, naranja y, los dos últimos, rojo) | `INTENSIDAD` de la capa FWI |
 | SENAMHI, avisos hidrológicos (IDESEP; si no, GEOSINPAD) | Umbral amarillo, naranja o rojo de la estación | `COLOR_TEXT` de la capa `aviso_hidro_pub` |
-| SENAMHI, avisos meteorológicos (su lista; dentro de cada uno, los mensajes de Telegram y del COEN que lo repiten) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | desde el 17-12-2026, los mapas del aviso en la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (`enso/senamhi_idesep.py`, ver «Zonas por distrito»); la tabla de avisos del SENAMHI queda de respaldo |
+| SENAMHI, avisos meteorológicos (su lista; dentro de cada uno, los mensajes de Telegram y del COEN que lo repiten) | Nivel 2 a 4 (amarillo, naranja, rojo), por zonas y por día | nivel, inicio y fin: la lista de avisos del SENAMHI, que el recolector del Perú copia cada noche (`enso/senamhi_api.py`); zonas por distrito y día: los mapas del aviso en la capa `g_aviso:view_aviso` de su GeoServer (`enso/senamhi_idesep.py`, ver «Zonas por distrito»). Un aviso que no está en la lista toma el nivel de sus mapas |
 | COEN, boletines de corto plazo (lluvias intensas, activación de quebradas) | «Varios niveles»: su mapa es una imagen en el PDF | zonas de la capa del SENAMHI del mismo día y tipo (`senamhi_idesep.short_term`, `detail.zones`) |
 | IGP, CENVUL | Alerta volcánica verde, amarilla, naranja o roja | nivel del boletín |
 | USGS | Alerta PAGER verde, amarilla, naranja o roja (impacto estimado) | solo si USGS la calculó; la magnitud no es un nivel |
@@ -39,9 +40,10 @@ Para colorear se usa un orden común (`rank`): 1 el nivel más bajo de aviso (am
 
 **Vigencia** (`valid`): la que declara el aviso («del 22 al 24 de octubre», «VIGENCIA: 21-10-2026 (13:00 h)
 al 22-10-2026 (13:00 h)», «próximas 24 horas»). El navegador compara la hora actual con esa vigencia para
-decir si un aviso es próximo, está vigente o venció. Los estados actuales sin fin declarado (un río, un
-volcán, «en este momento») se consideran en curso por unas horas (`CURRENT_HOURS`) y luego recientes; no
-es una vigencia de la fuente y el sitio lo dibuja distinto.
+decir si un aviso es próximo, está vigente o venció. Los estados actuales sin fin declarado (un volcán,
+«en este momento») se consideran en curso por unas horas (`CURRENT_HOURS`) y luego recientes; no
+es una vigencia de la fuente y el sitio lo dibuja distinto. Un aviso de río rige mientras esté en la lista del
+SENAMHI, con una lectura de 24 horas o menos, y no por un plazo fijo: [la regla](niveles-de-aviso.md), en `enso/rios.py`.
 
 Cuando una capa se lee de GEOSINPAD porque el GeoServer del SENAMHI no respondió, el estado de la fuente guarda el
 error del principal (`primaryError`), así la caída de uno no se calla aunque el mapa siga completo.
@@ -174,12 +176,12 @@ qué es, el nivel del departamento, el aviso y, si se sabe, el río, la cuenca y
   barra nombra primero los departamentos donde el aviso tiene el nivel de la barra.
 - Un aviso en unos distritos colorea todo el departamento en las versiones A, C y D (el color dice «en
   algún lugar del departamento»). La versión B dibuja cada lugar.
-- El mapa es tan reciente como la última actualización diaria; el pie lo dice.
+- El mapa es tan reciente como la última actualización (23:37 y 12:17 en Lima, y cuando llega una copia nueva); el pie lo dice.
 
 ## Del aviso al documento (`python/enso/documentos.py`)
 
 La página de cada publicación del COEN es una portada con un botón «Descargar archivo»; el detalle está en el
-PDF. Cada corrida baja la página y el PDF de las publicaciones de los últimos 7 días que aún no leyó (como
+PDF. Cada corrida lee la página y el PDF de las publicaciones de los últimos 7 días que aún no leyó (como
 mucho 40 por corrida y 3 minutos; los avisos primero, luego los reportes sin distrito; 3 intentos por
 publicación) y lee:
 
@@ -217,8 +219,11 @@ titular; el aviso enlaza el PDF (`document`, «informe completo (PDF)») y el ma
 Se publica en `news/documentos.json` (21 días) y la corrida siguiente no lo vuelve a pedir; como el histórico
 es de solo anexar, se aplica en memoria a cada publicación, también a las que ya estaban guardadas.
 
-Como el RSS del COEN trae solo sus últimas ~14 publicaciones (unas horas de reportes), sus boletines se leen
-además de la búsqueda de WordPress (`indeci-coen-boletines`, `…/emergencias/feed/?s=boletin+informativo`). Los
+El portal del COEN no responde fuera del Perú desde el 21-12-2026: los feeds, las páginas y los PDF se leen de la copia
+del recolector del Perú. Como el RSS del COEN trae solo sus últimas ~14 publicaciones (unas horas de reportes), el
+recolector pide también sus páginas anteriores, hasta 72 horas atrás, y baja hasta 80 publicaciones por noche con su PDF.
+Si aun así queda un hueco, la corrida anota `coen-feed-gap`. Los boletines se leen además de la búsqueda de WordPress
+(`indeci-coen-boletines`, `…/emergencias/feed/?s=boletin+informativo`). Los
 boletines sísmicos y el resumen diario de peligros no son avisos y se omiten.
 
 **Prueba hacia atrás**: `python -m tools.documentos_backtest --items news/items.jsonl --out /tmp/bt --feed

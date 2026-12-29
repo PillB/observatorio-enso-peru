@@ -7,7 +7,7 @@ parte está en [arquitectura](arquitectura.md) (diagramas y contrato de datos) y
 nombrar un flujo de GitHub Actions o su horario, una ruta de `/api/`, una tabla de la base D1 o un secreto o vínculo
 que use el backend.
 
-Revisado el 30 de noviembre de 2026.
+Revisado el 29 de diciembre de 2026.
 
 ## En una mirada
 
@@ -20,6 +20,10 @@ Revisado el 30 de noviembre de 2026.
 | Pipeline diario | **GitHub Actions** (`observatory.yml`, Ubuntu, Python 3.12) | Descarga, valida, publica y despliega; sincroniza las incidencias con issues | `.github/workflows/observatory.yml` | [operaciones](operaciones.md#flujos-de-github-actions) |
 | Recolector del Perú | **Una computadora en el Perú** (Windows, macOS, Linux o Raspberry Pi), tarea programada a las 21:00 de Lima | Lee las fuentes geobloqueadas y sube las copias a la rama `data-peru`; luego pide la actualización del sitio (`repository_dispatch` `enso-refresh`) | Kit de `collector/` (lo arma `recolector-kit.yml`), token de GitHub de grano fino | [servidor-peru](servidor-peru.md) |
 | Recolector n8n | **n8n de un colega en AWS us-east-1** (siete flujos de `n8n/dist/`) | Segundo canal fuera de GitHub para las fuentes no geobloqueadas (rama `data-n8n`), vigilante cada 6 h, extractor de respaldo con OpenAI y envío del boletín por Gmail | Credenciales en ese n8n; flujos generados con `node n8n/build.mjs` | [n8n](n8n.md) |
+| Reloj de respaldo del tablero | **Cloudflare Worker** `enso-reloj-tablero` (`cloudflare/reloj-tablero/`), cada 15 minutos | Pide a GitHub una lectura del tablero si la última lleva más de 1 h 15 min: cubre al reloj de n8n | A mano con `wrangler`; secreto `GITHUB_TOKEN`, que vence el 28 de marzo de 2027 | [reloj-respaldo](tablero/reloj-respaldo.md) |
+| Tormentas | **Google Cloud Run** o la Mac de una persona, cada 15 minutos | Calcula hacia dónde van las tormentas y lo envía a `/api/tablero/ingesta/tormentas` | `TABLERO_TORMENTAS_TOKEN` | [tormentas](tormentas.md#el-reloj) |
+| Archivo de radar del SENAMHI | **Una Mac en el Perú**, cada 5 minutos, aparte del recolector | Guarda ahí las imágenes de los radares de Piura, Ica y Lima y no las sube. De ellas sale el radar a 2 horas, que envía solo el resultado | `python/tools/radar_senamhi.py --instalar`, sin claves | [servidor-peru](servidor-peru.md#radar-del-senamhi-aparte-del-recolector) |
+| Tablas de vías y de cortes | **n8n en la computadora de un colega** (`n8n/vias-mtc/`, `n8n/cortes-agua/`, `n8n/cortes-luz/`) | Escribe tres ramas de datos que lee el tablero. Si se apaga, las vías siguen con el libro del MTC y los cortes de agua quedan sin el detalle de cada uno | Credenciales en ese n8n | El README de cada carpeta |
 | Correo del boletín | Gmail del remitente vía n8n (`enso-n8n-boletin*.json`); Resend como alternativa (`RESEND_API_KEY`) | Confirmación doble, envío y baja en un clic | Secretos `BOLETIN_*` en Cloudflare | [boletin](boletin.md) |
 | Incidencias | **Issues de GitHub** con la etiqueta `incidente-datos` (una por código de aviso) y correo a las direcciones del secreto `ALERT_EMAILS` | Las abre y cierra `tools/sync_issues.py` después de cada corrida | `despues-de-publicar.yml`, `watchdog.yml` | [operaciones](operaciones.md#registro-de-incidencias) |
 | Documentación | Carpeta `docs/` del repositorio (español); `AGENT.md` (inglés, para agentes); la sección Metodología del sitio y el explorador `public/arquitectura.html` | Los diagramas se generan con `python -m tools.architecture` | — | [arquitectura](arquitectura.md) |
@@ -42,7 +46,7 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `estaciones.yml` | `17 1 * * *` y a pedido; sus pruebas, en PR | 20:17 | Archiva la lluvia medida del SENAMHI y la del satélite en `data-estaciones` y revisa qué pluviómetros marcan cero cuando debió llover; abre una incidencia si falla o si trae un aviso que alguien deba mirar ([estaciones-y-rios](estaciones-y-rios.md)) |
 | `tablero-tormentas.yml` | En PR | — | Las pruebas del cálculo de tormentas, en Linux y en una Mac como la que calcula. El cálculo no corre en GitHub: [tormentas](tormentas.md#el-reloj) |
 | `tablero-dengue.yml` | `20 19 * * *` y `40 1 * * *`, y a pedido; sus pruebas, en PR | 14:20 y 20:40 | Lee la sala diaria de dengue del CDC, arma las dos listas de distritos, las sella y las guarda en `data-dengue`; abre una incidencia si la lista envejece o acierta menos que el mapa de casos ([dengue](tablero/dengue.md)) |
-| `n8n.yml` | `17 13 * * 1`, en PR y al subir | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
+| `n8n.yml` | `17 13 * * 1`, en los PR que cambian `n8n/`, el registro o el código que usa, y a pedido | Lunes 08:17 | Prueba los flujos de n8n de punta a punta con dos versiones de n8n |
 | `ci.yml` | En cada pull request | — | Pruebas sin red, complejidad (`lint`) y recorridos de navegador en la imagen de Playwright |
 | `revision-ia.yml` | Al abrir o actualizar un PR de Mirloct, y a pedido | — | Claude revisa el PR y comenta ([revision-ia](revision-ia.md)) |
 | `capture-fixtures.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Captura respuestas reales de las fuentes para las pruebas |
@@ -51,8 +55,8 @@ Horarios en UTC (como los lee GitHub) y en Lima (UTC−5, sin horario de verano)
 | `recolector-kit.yml` | Al subir a `main` cambios del recolector, del pipeline o del registro | — | Arma y prueba el kit del recolector del Perú en Windows, macOS y Linux |
 | `scrape-ladder.yml` | A pedido y al cambiar su herramienta en ramas `claude/**` con «[medir]» en el mensaje del commit | — | Prueba la escalera de extracción para fuentes sin lector |
 
-Además, cada noche el recolector del Perú corre a las 21:00 de Lima (fuera de GitHub) y n8n a las 22:50 de Lima
-(fuera de GitHub).
+Además, fuera de GitHub: cada noche, el recolector del Perú a las 21:00 de Lima y n8n a las 22:50; y, una vez instalados,
+el cálculo de tormentas cada 15 minutos y el archivo de radar cada 5, en sus computadoras.
 
 ## Ramas con datos
 
@@ -66,7 +70,11 @@ código:
 | `data-ecmwf` | `tablero-prospectiva.yml` (se crea en su primera corrida) | Las corridas del ECMWF de los últimos 180 días, recortadas al Perú, para comparar cada pronóstico con lo que llovió |
 | `data-estaciones` | `estaciones.yml` (se crea en su primera corrida) | La lluvia diaria de cada pluviómetro, el satélite recortado al Perú, lo que se señaló cada día y los dos documentos de [estaciones-y-rios](estaciones-y-rios.md) |
 | `data-dengue` | `tablero-dengue.yml` (se crea en su primera corrida) | La lectura diaria de casos por distrito (de 1 a 4 casos, sin número), las listas publicadas y cada lista sellada, para compararla con lo que pasó |
+| `data-cortes-luz` | n8n de un colega ([cortes de luz](../n8n/cortes-luz/README.md)) | Los cortes de luz del OSINERGMIN, uno por fila. La lee `tablero.yml` |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
+| `data-sanitario` | n8n de un colega ([datos sanitarios](../n8n/datos-sanitarios/README.md)): el flujo está apagado y la rama se crea cuando se encienda | Casos de dengue y leptospirosis hasta distrito (de 1 a 4 personas, sin número), camas e incidentes por revisar. Nada del sitio la lee todavía |
+| `data-cortes-agua` | Un flujo de n8n del equipo ([cortes de agua](../n8n/cortes-agua/README.md)), una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
+| `data-vias-mtc` | Un flujo de n8n del equipo ([vías](../n8n/vias-mtc/README.md)), con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
 | `bot/registry-pr/main` | `probe-sources.yml` (se crea la primera vez que GitHub no acepta el push a `main`) | El registro medido que espera un PR |
@@ -106,5 +114,13 @@ Nunca se guardan secretos en el repositorio ni en sus ramas de datos.
    toma la copia más reciente de `data-peru`, `data-n8n`, `data-manual` o el Internet Archive, marcándola en el sitio.
    Si todo pasa las pruebas, despliega en Cloudflare Pages y comprueba que el sitio en vivo sirve esa publicación; si
    algo falla, queda la publicación anterior.
-4. Cada 6 horas, `watchdog.yml` (y el vigilante de n8n) leen el sitio en vivo desde fuera.
-5. Los lunes se mide de nuevo qué fuente responde desde dónde (`probe-sources.yml`) y se audita la deriva de formato.
+4. 12:17 Lima: otra corrida de `observatory.yml`, para que los avisos no lleguen a tener un día.
+5. Todo el día: `tablero.yml` envía al tablero lo que dicen las instituciones; `tablero-prospectiva.yml`, lo que viene, y
+   `tablero-dengue.yml` guarda sus listas, que el sitio recoge en su corrida siguiente. El cálculo de tormentas llega
+   cada 15 minutos, mientras un equipo que lo calcula esté encendido.
+6. Cada 6 horas, `watchdog.yml` (y el vigilante de n8n) leen el sitio en vivo desde fuera. El de GitHub revisa además los
+   recolectores, los otros flujos programados, el tablero y las tormentas.
+7. Los lunes se mide de nuevo qué fuente responde desde dónde (`probe-sources.yml`) y se audita la deriva de formato.
+
+Son las horas pedidas. GitHub empieza las corridas programadas con atraso, a veces de varias horas
+([operaciones](operaciones.md#flujos-de-github-actions)).
