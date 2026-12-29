@@ -150,3 +150,11 @@ test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async
   assert.equal(dice([casos('dengue', suyas, t), casos('diarrea', suyas, undefined)]), 'Diarrea: en el año');
   assert.equal(dice([casos('dengue', suyas, t)]), '');
 });
+
+test('un porcentaje cambia en puntos, y a un dato por semana le faltan semanas', async () => {
+  const { cambioDe } = await import('../../../public/assets/js/tablero/periodo-temas.js'), { conCuantos } = await import('../../../public/assets/js/tablero/serie.js');
+  const cambio = cambioDe({ tipo: 'porcentaje' }, { previo: { ahora: 73, antes: 75, valor: -2.67 } }, PERIODOS[2]);
+  assert.deepEqual([cambio.pct, cambio.unidad, cambio.texto], [-2, ' puntos', '−2 puntos vs. sem. antes']);
+  assert.equal(conCuantos({ con: 7, de: 8, dias: 7 }), ', con dato en 7 de 8 semanas');
+  assert.equal(conCuantos({ con: 6, de: 7, dias: 1 }), ', con dato en 6 de 7 días');
+});
