@@ -642,14 +642,15 @@ def test_cut_lists_open_and_hold_what_was_missing(site, page):
     page.locator(".hz-prof details.more > summary", has_text=re.compile(r"^Ver los otros \d+$")).first.click()
     expect(huaico).to_be_visible()
     go(page, base, "zona?area=20")
-    row, more = page.locator(".zn-season tbody tr", has_text="Huayco o alud"), page.locator("[data-season]")
-    expect(more).to_have_text("Ver sus meses", timeout=20000)
-    expect(row).to_be_hidden()
-    expect(page.locator(".zn-season-mas")).to_contain_text("Huayco o alud")
-    more.click()
+    # Los huaicos, siempre a la vista; los demás se nombran en el botón que los abre.
+    expect(page.locator(".zn-season tbody tr", has_text="Huayco o alud")).to_be_visible(timeout=20000)
+    otros = page.locator(".zn-otros")
+    otros.locator("summary").click()
+    nombres = otros.locator("tbody th").all_inner_texts()
+    assert nombres and all(n in otros.locator("summary").inner_text() for n in nombres)
+    row = otros.locator("tbody tr").first
     expect(row).to_be_visible()
-    expect(more).to_have_attribute("aria-expanded", "true")
-    more.click()
+    otros.locator("summary").click()
     expect(row).to_be_hidden()
     page.emulate_media(media="print")
     expect(row).to_be_visible()
@@ -3589,8 +3590,8 @@ def test_a_warning_by_zones_touches_the_departments_of_its_maps():
 
 def _zona_alert_count(pg):
     """Los avisos que Mi zona lista para el lugar: vigentes y próximos (8 por lista, más «Y N más en Noticias»)."""
-    live = pg.locator("#zn-root h4:has-text('Vigentes ahora') + ul > li").count()
-    soon = pg.locator("#zn-root h4:has-text('Próximos') + ul > li").count()
+    live = pg.locator("#zn-root h3:has-text('Vigentes ahora') + ul > li").count()
+    soon = pg.locator("#zn-root h3:has-text('Próximos') + ul > li").count()
     more = sum(int(m) for t in pg.locator("#zn-root .link-list + p.small").all_inner_texts() for m in re.findall(r"Y (\d+) más", t))
     return live + soon + more
 
@@ -3662,17 +3663,33 @@ def _forget(pg, base):
 
 def test_resumen_place_card_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, browser):
     """Cero avisos no es «sin peligro», y un feed que no se pudo leer no es «cero avisos»."""
-    base, _ = site
+    base, root = site
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
     ctx.add_init_script("localStorage.setItem('enso-mi-zona', '150110'); localStorage.setItem('enso-mi-zona-nombre', 'Lurigancho, Lima, Lima')")
-    pg = ctx.new_page()
-    try:
-        pg.clock.install(time=datetime(2100, 1, 1))  # todos los avisos de la publicación ya vencieron
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    alertas = next(g for g in feed["groups"] if g["id"] == "alertas")
+    alertas["items"], alertas["sources"] = [], [{"id": "x", "name": "SENAMHI", "ok": True}]
+
+    def tarjeta(pg):
         go(pg, base)
         line = pg.locator(".mine-card p").first
         expect(line).not_to_contain_text("Leyendo", timeout=15000)
+        return line
+
+    pg, pg0 = ctx.new_page(), ctx.new_page()
+    try:
+        # Lectura al día y sin avisos.
+        pg0.clock.install(time=datetime.fromisoformat(feed["generatedAt"].replace("Z", "+00:00")) + timedelta(hours=1))
+        pg0.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed)))
+        line = tarjeta(pg0)
         expect(line).to_contain_text("Ninguna fuente oficial")
         expect(line).to_contain_text("no quiere decir que no haya peligro")
+        # Todos los avisos de la publicación ya vencieron, y la lectura también: decir entonces que ninguna fuente tiene
+        # avisos es falso.
+        pg.clock.install(time=datetime(2100, 1, 1))
+        line = tarjeta(pg)
+        expect(line).to_contain_text("No sabemos si alguna fuente oficial tiene un aviso")
+        expect(line).not_to_contain_text("Ninguna fuente oficial")
         # Una página nueva con el feed caído (en la primera, la lectura ya quedó en memoria).
         pg2 = ctx.new_page()
         pg2.route("**/data/feed.json*", lambda r: r.fulfill(status=500, body="no"))
