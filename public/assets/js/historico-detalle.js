@@ -80,7 +80,12 @@ export function prepRivers(R) {
   return R;
 }
 export const rivers = () => load('assets/capas/rios-mapa.json', prepRivers);
-export const blocks = () => load('assets/capas/manzanas-riesgo.json').catch(() => ({ levels: [], blocks: [] }));
+/** Con otra forma no queda recordado: «Reintentar» lo pide de nuevo. */
+function prepBlocks(K) {
+  if (!K.levels || !K.blocks) throw new Error('manzanas-riesgo.json: llegó con otra forma');
+  return K;
+}
+export const blocks = () => load('assets/capas/manzanas-riesgo.json', prepBlocks).catch(() => ({ levels: [], blocks: [] }));
 
 /** La misma clave que ``tools.build_capas_mapa.norm``: sin tildes, en minúsculas, un espacio entre palabras. */
 export const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/\s+/).filter(Boolean).join(' ');
