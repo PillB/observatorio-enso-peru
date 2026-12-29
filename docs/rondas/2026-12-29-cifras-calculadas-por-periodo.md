@@ -10,8 +10,9 @@
 | R5 | `periodos` en el contrato; `periodo.js` la lee; la tarjeta e «Indicadores» la escriben con su nota | Las tres de arriba |
 | R6 | Se corrigieron tres cosas que halló pillb2 en el PR #437: la falla que se partía en dos, «+1 puntos» y «t alimentos» | `test_un_corte_suelto_justo_antes_no_parte_la_falla`, `un cambio de uno dice «punto»…` |
 | R6 | La lluvia no tenía nada que sumar. pillb2 leyó los avisos del SENAMHI y propuso una fila del país con dos cuentas por día. La tarjeta dice los días en rojo, y no los avisos: el naranja o rojo estuvo 57 de 58 días y no distingue nada | `la lluvia cuenta sus días en rojo y sus avisos…` |
-| R6 | En vivo, la portátil se pasaba 53 px al ver un periodo: los días inventados tenían nombres y cifras más cortos que los de verdad. Se acortaron los textos de las tarjetas y la prueba usa ahora el documento del 29 de diciembre. En una ventana de menos de 740 px, lo que está en rojo sin tener tarjeta queda en el botón de su tema | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
+| R6 | En vivo, la portátil se pasaba 53 px al ver un periodo: los días inventados tenían nombres y cifras más cortos que los de verdad. Se acortaron los textos de las tarjetas y la prueba usa ahora el documento del 29 de diciembre. En una ventana de menos de 800 px, lo que está en rojo sin tener tarjeta queda en el botón de su tema | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | R6 | En una pantalla alta, los renglones de luz, alimentos y papa no decían cuánto cambiaron. Ahora sí | `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio` |
+| R6 | En GitHub, con otra letra, la de 1366×768 se pasaba 18 px. Se corrigió la página y la prueba usa también la letra ancha en los tamaños de portátil. En 1920×1080 con esa letra todavía se pasa hasta 33 px; con la de GitHub entra | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
 | R7 | T524 a T526 | Ver abajo |
 | R8 | Faltan los lectores que la llenan, y que las estaciones de caudal tengan su medida | Ninguna |
 

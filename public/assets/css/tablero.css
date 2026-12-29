@@ -60,9 +60,9 @@
 @media (min-width: 1100px) and (max-height: 640px) { .tb-aparte { display: none; } .tb-panel > header:has(> .tb-periodo) { gap: 0.4rem; } .tb-panel > header > .tb-periodo button { padding: 0 0.28rem; font-size: 0.7rem; } }
 @media (min-width: 1100px) and (max-width: 1500px) and (min-height: 641px) { .tb-panel > header:has(> .tb-periodo) { gap: 0.5rem; } .tb-panel > header > .tb-periodo button { padding: 0.1rem 0.32rem; font-size: 0.72rem; } } /* con una letra ancha pasaba a otro renglón */
 /* Con los datos del 29 de diciembre, en un periodo la portátil se pasaba 50 px. Las letras de abajo se ajustan y, en una ventana baja, lo que está en rojo sin tener tarjeta queda en el botón de su tema. */
-@media screen and (min-width: 1100px) and (max-height: 1100px) { .tb-main:has(.tb-kpi-t) .tb-aparte { display: none; } } /* queda en su «i» */
+@media screen and (min-width: 1100px) and (max-height: 1100px) { .tb-main:has(.tb-kpi-t) .tb-aparte { display: none; } html:not(.tb-sala) .tb-main:has(.tb-kpi-t) .tb-nums-4 { row-gap: 0; } } /* queda en su «i» */
 @media screen and (min-width: 1100px) and (max-height: 900px) { html:not(.tb-sala) .tb-kpi-t :is(.tb-muertes, .tb-corre-v) { font-size: 0.94em; } html:not(.tb-sala) .tb-main:has(.tb-kpi-t) .tb-nums-4 { row-gap: 0; } }
-@media screen and (min-width: 1100px) and (max-height: 740px) { html:not(.tb-sala) .tb-main:has(.tb-kpi-t) .tb-tema-mas.tb-de-cerca { display: none; } }
+@media screen and (min-width: 1100px) and (max-height: 800px) { html:not(.tb-sala) .tb-main:has(.tb-kpi-t) .tb-tema-mas.tb-de-cerca { display: none; } }
 @media print { .tb-periodo { display: none; } } /* en papel lo dice el encabezado */
 /* En un periodo, el cambio de una enfermedad va en un renglón a todo el ancho: con la cantidad y el porcentaje, al lado de la cifra pasaba a dos. */
 html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num-l { grid-template-rows: auto auto auto auto; }
