@@ -58,8 +58,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13. La ingesta acepta 1,5 MB.
-    assert (tmp_path / "doc.json").stat().st_size < 620_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6. La ingesta acepta 1,5 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 630_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
@@ -77,6 +77,7 @@ def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monke
         "tablero-fuente-caida",  # quebradas: el 24 de diciembre regía un aviso más nuevo que el que traía su capa
         "tablero-fuente-caida",  # vías: su tabla empezó el 27 de diciembre; el 24 solo estaba el libro
         "tablero-fuente-caida",  # vías: la página de los reportes de la noche se lee desde el 29
+        "tablero-fuente-caida",  # los precios diarios tienen sus propias respuestas archivadas, del 28
         *["tablero-fuente-caida"] * 5,  # las cuatro salas del CDC y las camas se leen desde el 28: aquí, sus boletines
         "tablero-primera-lectura",
         "tablero-fuente-caida",  # los reportes del COEN tienen sus propias respuestas archivadas

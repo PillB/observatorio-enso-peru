@@ -8,6 +8,8 @@
 
 import { html, raw, esc, safeUrl, $, $$, storage, routeOwner } from './lib/dom.js';
 import * as F from './lib/format.js';
+import { pide, insiste, alFaltar, espera } from './lib/archivo.js';
+import { DEP_NAMES } from './lib/departamentos.js';
 import { timeChart, toXY, sparkline, dataTable } from './lib/charts.js';
 import { SITE, DISCLAIMER, OFFICIAL_LINKS, PERU_IMPACTS, PAST_IMPACTS, GLOSSARY } from './content.js';
 import { mapView } from './map.js';
@@ -18,7 +20,7 @@ import * as AM from './alertmap.js';
 import { stats as abStats } from './ab.js';
 import { memoriaView } from './historico.js';
 import { zonaView, placeCard } from './zona.js';
-import { franjaHoy } from './avisos-hoy.js';
+import { franjaHoy, faltaPorLectura } from './avisos-hoy.js';
 import { boletinView } from './boletin.js';
 import { catalogueSection, paintCatalogue } from './fuentes.js';
 import { initSite, enterView, viewReady, markTab } from './sitio.js';
@@ -33,30 +35,15 @@ export const S = { dash: null, files: {}, pending: {}, failed: new Set(), wanted
 // ---------------------------------------------------------------------------
 // Datos
 // ---------------------------------------------------------------------------
-/** Un servidor que acepta la conexión y no contesta deja la petición abierta para siempre: pasado este plazo sin
- * respuesta cuenta como fallo. Si ya empezó a contestar, un archivo grande con mala red puede tardar lo que haga falta. */
-const ANSWER_MS = 20000;
-const RETRY_MS = 600;
-/** Lo que Noticias espera al mapa antes de mostrar la lista de avisos sin él. */
-const MAP_WAIT_MS = 4000;
 async function fetchJSON(name, bust) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(new Error(`${name}: sin respuesta en ${ANSWER_MS / 1000} s`)), ANSWER_MS);
-  const r = await fetch(`${DATA}${name}?v=${encodeURIComponent(bust)}`, { cache: 'no-cache', signal: ctl.signal }).finally(() => clearTimeout(t));
-  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-  const obj = await r.json();
+  const obj = await pide(`${DATA}${name}?v=${encodeURIComponent(bust)}`, name);
   if (!obj?.publicationId) throw new Error(`${name}: llegó sin su publicación`);
   return obj;
 }
 
-/** Un archivo de la publicación. Un corte de un segundo se resuelve solo: se pide otra vez antes de darlo por fallado. */
+/** Un archivo de la publicación. */
 async function fetchPub(name) {
-  let obj;
-  try { obj = await fetchJSON(name, S.pub); } catch (e) {
-    console.warn(e);
-    await new Promise((ok) => setTimeout(ok, RETRY_MS));
-    obj = await fetchJSON(name, S.pub);
-  }
+  const obj = await insiste(() => fetchJSON(name, S.pub));
   return obj.publicationId === S.pub ? obj : fetchJSON(name, `${S.pub}-${Date.now()}`);
 }
 
@@ -779,7 +766,7 @@ VIEWS.historia = {
 
 VIEWS.memoria = memoriaView;
 VIEWS.boletin = { title: boletinView.title, render: () => boletinView.render(), after: () => boletinView.after(load) };
-VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen')) };
+VIEWS.zona = { title: zonaView.title, render: () => html`${raw(String(zonaView.render()))}${freshnessPanel('zona')}`, after: () => zonaView.after(load, latest('icen'), faltaPorLectura) };
 
 VIEWS.datos = {
   title: 'Datos',
@@ -879,7 +866,7 @@ VIEWS.metodologia = {
           <li><strong>Varias veces al día</strong> el pipeline descarga cada fuente directamente de la institución: poco después de las 21:00, hora de Lima, cuando termina el recolector que corre en el Perú, y en dos corridas programadas (23:37 y 12:17) que GitHub suele empezar horas después. Si la institución no responde, usa la copia más reciente que bajaron el recolector en el Perú (21:00) o el recolector n8n en la nube (22:50) y, si no hay, la del Internet Archive, y lo indica; si tampoco existe, conserva el último dato válido con su fecha real.</li>
           <li><strong>Noticias.</strong> Se leen los canales RSS de medios y de entidades del Estado, y búsquedas de Google Noticias por tema y departamento; se conservan las notas sobre El Niño o sus impactos, se agrupan las que cuentan lo mismo y se agregan a un histórico, del que una nota solo sale si lo pide la persona que nombra. Solo se guarda lo que cada medio publica en su feed.</li>
           <li><strong>Avisos oficiales y mapa de alertas.</strong> Se reúnen los avisos del SENAMHI, el INDECI (COEN), la DHN, el IGP, el USGS, el PTWC y la NASA. El nivel y la vigencia de cada aviso son los que dio su institución; el observatorio decide qué lugares se pintan y el color común cuando la institución no usa colores. Los avisos meteorológicos salen de la lista del propio SENAMHI, con su título, sus fechas y su nivel. Esa lista solo responde desde el Perú y se copia una vez cada noche; un aviso más nuevo se toma de los mapas del SENAMHI o de los mensajes que lo difunden. Las zonas de cada día salen de esos mapas: un distrito se pinta si el mapa cubre al menos el 5 % de su superficie, y una provincia o un departamento toma el nivel más alto de sus distritos. Un aviso sin mapa pinta todo el lugar que nombra, y un aviso sin nivel dice por qué no lo tiene.</li>
-          <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y los reportes del INDECI de las últimas 72 horas. Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
+          <li><strong>Boletín.</strong> Se arma en cada actualización con lo que ya publica el sitio: los avisos por peligros de El Niño (lluvias, huaicos, inundaciones, oleaje y caudal de ríos), el estado y las probabilidades del ENFEN, el estado de la NOAA, el escenario de riesgo del CENEPRED y las emergencias que reportó el INDECI y ocurrieron en las 72 horas anteriores (los reportes de hechos más antiguos, de peligro inminente o sin fecha legible van aparte). Cada departamento lleva el color de su aviso más alto de hoy. No calcula probabilidades ni emite alertas propias, y sale una edición nueva solo cuando algo cambió. <a href="#/metodologia?fuentes=boletin">Ver las fuentes del Boletín</a>.</li>
           <li><strong>Mi zona.</strong> Junta, para un lugar, los avisos vigentes, los registros de la Memoria de desastres y el nivel de riesgo por lluvias que el CENEPRED da a cada distrito para el trimestre. Si el CENEPRED no responde, se conserva el último escenario leído, con su periodo. <a href="#/metodologia?fuentes=zona">Ver las fuentes de Mi zona</a>.</li>
           <li><strong>Memoria de desastres.</strong> Es un catálogo aparte, que no se rehace cada noche: une registros del INDECI, DesInventar, el IDMC, la NASA, inventarios del INGEMMET, la ANA y el IGP, decretos de El Peruano y notas de prensa. Cuando varias fuentes cuentan el mismo evento, queda un solo registro y las demás lo corroboran. La frecuencia de daños usa solo DesInventar (1970-71 a 2014-15). <a href="#/metodologia?fuentes=memoria">Ver las fuentes de la Memoria</a>.</li>
           <li><strong>Tablero estratégico.</strong> Es una página aparte, con sus propias fuentes: avisos, lluvia medida y ríos del SENAMHI, vías del MTC, cortes de agua de la SUNASS, salud del CDC Perú, alimentos del MIDAGRI y conflictos de la Defensoría. Los pronósticos de lluvia, crecidas y deslizamientos que muestra son del ECMWF y del SENAMHI. ${$('#admin-link') ? html`Pide una cuenta, salvo dos páginas: <a href="tablero/#/publico/dengue">Dengue por distrito</a> y <a href="tablero/#/publico/tormentas">Tormentas</a>. ` : ''}<a href="#/metodologia?fuentes=tablero">Ver las fuentes del Tablero</a>.</li>
@@ -1247,8 +1234,7 @@ VIEWS.noticias = {
         hold();
       });
       // La lista de avisos oficiales no depende de los archivos del mapa: si alguno se queda colgado, sale igual.
-      const late = await Promise.race([mounted, new Promise((r) => { setTimeout(r, MAP_WAIT_MS, true); })]);
-      if (late) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
+      if (!await espera(mounted)) slot.innerHTML = '<p class="muted" role="status">Cargando el mapa de alertas…</p>';
     }
     if (!shown) show(newsParams()); // si ya eligió una pestaña mientras tanto, la lista está pintada
     const [feeds] = await Promise.all([status, press]);
@@ -1288,6 +1274,11 @@ function routeName() {
 }
 
 let rendering = 0;
+// Los archivos que no son de la publicación (lib/archivo.js) avisan igual que ``load``: solo a la vista que los pidió.
+alFaltar((path) => {
+  const my = rendering;
+  return () => { if (my === rendering) { S.failed.add(path); renderBanner(); } };
+});
 async function render() {
   const name = routeName();
   const view = VIEWS[name];
@@ -1328,10 +1319,22 @@ const FILE_ES = {
   'feed.json': 'avisos oficiales y noticias', 'boletin.json': 'boletín', 'weekly.json': 'temperaturas semanales del mar', 'series.json': 'series de los gráficos',
   'news/clusters.json': 'noticias de los medios', 'news/feeds.json': 'estado de los medios', 'escenario-distritos.json': 'riesgo por distrito de la última actualización',
   'catalogo-fuentes.json': 'catálogo de fuentes', 'sources.json': 'lista de fuentes', 'run-report.json': 'informe de la última actualización', 'imarpe-bsobp.json': 'capturas de anchoveta (IMARPE)',
+  'assets/peru-map.json': 'mapa del Perú', 'assets/cuencas-mapa.json': 'cuencas de la ANA',
+  'assets/historico/eventos.json': 'catálogo de desastres', 'assets/historico/resumen.json': 'resumen del catálogo de desastres',
+  'assets/historico/mapa.json': 'límites de provincias y distritos', 'assets/historico/historia.json': 'historia de cada distrito',
+  'assets/historico/contexto.json': 'peligro identificado hoy por el INGEMMET y la ANA', 'assets/historico/prevencion.json': 'peligros documentados antes de cada emergencia',
+  'assets/historico/coordenadas.json': 'coordenadas de los registros', 'assets/historico/finos.json': 'cuenca y punto de cada registro',
+  'assets/capas/rios-mapa.json': 'trazo de los ríos', 'assets/capas/manzanas-riesgo.json': 'riesgo por manzana del CENEPRED',
+  'assets/capas/escenario-distritos.json': 'riesgo por distrito del CENEPRED',
+};
+/** Los registros de cada departamento van en su propio archivo (assets/historico/detalle/20.json). */
+const fileName = (f) => {
+  const dep = DEP_NAMES[f.match(/detalle\/(\d\d)\.json$/)?.[1]];
+  return dep ? `descripción y fuente de los registros de ${dep}` : FILE_ES[f] || f;
 };
 
 /** Lo que se pidió y no llegó, con el botón para volver a pedirlo. */
-const failedNote = () => html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>No llegó una parte de los datos (${[...S.failed].map((f) => FILE_ES[f] || f).join(', ')}). Lo que falte en esta página es por eso, no porque no haya datos. <button type="button" class="linkish" id="data-retry">Reintentar</button></p></div>`;
+const failedNote = () => html`<div class="notice notice-warn" role="status">${raw(ICON.triangle)}<p>No llegó una parte de los datos (${[...S.failed].map(fileName).join(', ')}). Lo que falte en esta página es por eso, no porque no haya datos. <button type="button" class="linkish" id="data-retry">Reintentar</button></p></div>`;
 
 function wireBanner(b) {
   $('#pub-reload', b)?.addEventListener('click', () => location.reload());

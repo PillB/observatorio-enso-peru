@@ -315,3 +315,24 @@ def test_con_las_salas_el_documento_cumple_el_contrato_y_cabe(tmp_path):
     assert {fichas[i] for i in ("cdc-diarreas", "cdc-respiratorias", "cdc-leptospirosis", "cdc-dengue", "minsa-camas-dengue")} == {"ok"}
     assert fichas["cdc-leptospirosis-boletin"] == "atrasado", "el PDF llega al 5 de diciembre"
     assert (tmp_path / "doc.json").stat().st_size < externo.TOPE_BYTES - 300_000
+
+
+# --- La semana que todavía recibe casos ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("lector, enfermedad, valor, semana", [
+    (ext_salud.dengue, "dengue", 7510, "SE 51, del 20/12 al 26/12"), (ext_boletines.leptospirosis, "leptospirosis", 372, "SE 51, del 20/12 al 26/12"),
+    (ext_boletines.diarreas, "diarreas", 31619, "SE 50, del 13/12 al 19/12"), (ext_boletines.respiratorias, "respiratorias", 31095, "SE 50, del 13/12 al 19/12"),
+    (ext_boletines.respiratorias, "neumonias", 2053, "SE 50, del 13/12 al 19/12")])
+def test_lo_que_va_de_la_semana_siguiente_dice_que_puede_subir(lector, enfermedad, valor, semana):
+    """Valores leídos en las salas el 28 de diciembre. Es otra semana que la de la fila cerrada, y no trae cambio ni departamentos."""
+    ids, *_ = lee(lector)
+    fila = ids[f"{enfermedad}-avance:PE"]
+    assert fila["valor"] == valor and semana in fila["nombre"] and fila["nombre"].endswith("puede subir")
+    assert semana not in ids[f"{enfermedad}-se:PE"]["nombre"]
+    assert [i for i in ids if i.startswith(f"{enfermedad}-avance")] == [f"{enfermedad}-avance:PE"]
+
+
+def test_en_enero_no_se_inventa_el_avance_de_una_semana_que_la_sala_no_trae():
+    b = ext_salud._Boletin(ext_salud.DENGUE, "dengue", date(2027, 1, 13), desde_iso(AHORA), "2027", None)
+    assert ext_salud.siguiente(*b.cerrada) == (2027, 1) and ext_salud.siguiente(2025, 53) == (2026, 1)
+    assert b.avance({"2026": [[51, 10], [52, 20]]}) == []

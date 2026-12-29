@@ -72,7 +72,12 @@ el propio archivo) y revise que la suma sea igual al total nacional publicado.
 
 * **Sin medición no hay caso.** Un hueco no cuenta como «no llovió».
 * **Puntaje de Brier** por umbral y tramo (días 1 a 3, 4 a 7 y 8 a 14), desde 30 casos; con menos dice «aún sin comprobar».
+* **La frase de la pantalla** (`acierto.js`): de las veces que dijo 60 % o más de pasar de 20 mm en los días 1 a 3, en cuántas pasó en el pluviómetro. Pide 30 casos y 5 días distintos, porque las estaciones de una misma tormenta no son casos independientes, y siempre dice cuántos días son.
+* **Últimos 30 días.** Con más se mezclaría la temporada seca con la de lluvias.
+* **No cuentan** los pluviómetros que `pluviometros.json` da hoy como `cero_dudoso` o `en_observacion`. Es su estado de hoy: para los días anteriores es solo una guía.
 * **Referencia:** haber dicho siempre la frecuencia con que ocurrió en esos mismos casos. Conoce el resultado, así que es más difícil de ganar que una climatología de años anteriores y no favorece al modelo.
 * **Límite:** una celda mide unos 28 km y un pluviómetro, un punto. Parte del error es esa diferencia. Las estaciones de una misma tormenta tampoco son casos independientes: 200 casos de un día dicen menos que 200 de cien días.
 
-Falta la captura diaria de la lluvia medida. Hasta que exista, el documento sale con `verificacion` vacía y la pantalla dice «aún sin comprobar».
+La lluvia medida sale de la rama `data-estaciones` (`estaciones.yml`), que guarda cada día con su fecha comprobada. Mientras esa rama no exista, o si no se puede leer, el documento sale con `verificacion` vacía y la pantalla dice que falta la lluvia medida: el pronóstico no se detiene.
+
+Medido a mano el 28 de diciembre de 2026 con las 15 capas diarias del SENAMHI y las 15 corridas guardadas (del 21-12 12z al 28-12 12z): del 22 al 27 de diciembre, cuando el modelo dijo 60 % o más de pasar de 20 mm en los días 1 a 3 (76 % en promedio), pasó en el pluviómetro 36 de cada 100 veces, en 1553 casos. Son seis días de una misma racha de lluvias. La fecha de las capas se confirmó con los 130 mm del 22 de diciembre en Piura; corridas un día, el puntaje de esa fila empeora (0,094 frente a 0,103 y 0,117).

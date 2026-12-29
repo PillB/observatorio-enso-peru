@@ -342,6 +342,14 @@ def test_si_no_hay_permiso_se_detiene_y_dice_en_que(nube):
     assert 200 <= sum(esperas) <= 300 and nube.dijo.rstrip().endswith("permiso denegado")
 
 
+def _deja_de_repetir(terminal: int) -> bool:
+    """bash escribe la pregunta y recién después apaga el eco: en una Mac lenta, lo escrito en ese instante sí se veía. Una persona tarda más."""
+    hasta = time.monotonic() + 20
+    while termios.tcgetattr(terminal)[3] & termios.ECHO and time.monotonic() < hasta:
+        time.sleep(0.01)
+    return not termios.tcgetattr(terminal)[3] & termios.ECHO
+
+
 def test_la_clave_no_se_ve_mientras_se_pega(nube):
     """En una terminal de verdad, que repite lo que se escribe salvo que se le pida lo contrario."""
     import pty
@@ -353,11 +361,7 @@ def test_la_clave_no_se_ve_mientras_se_pega(nube):
     visto = b""
     while "no se va a ver".encode() not in visto:
         visto += os.read(arriba, 4096)
-    # El bash de macOS (3.2) escribe el aviso antes de apagar la repetición: nadie pega tan rápido, pero esta prueba sí.
-    limite = time.monotonic() + 10
-    while termios.tcgetattr(arriba)[3] & termios.ECHO:
-        assert time.monotonic() < limite, "pidió la clave y la terminal sigue repitiendo lo que se escribe"
-        time.sleep(0.01)
+    assert _deja_de_repetir(arriba)
     os.write(arriba, CLAVE.encode() + b"\n")
     with contextlib.suppress(OSError):  # Linux avisa así que la terminal se cerró
         while parte := os.read(arriba, 4096):

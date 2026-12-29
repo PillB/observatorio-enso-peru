@@ -630,3 +630,10 @@ test('con varios temas en rojo se ve cuántos indicadores están así y si lo qu
   assert.match(texto(boton(con)), /dengue ▲ empeora 2 de 3 Rojo/);
   assert.match(dice(con), /Manda: dengue: Rojo\. Empeora\.[^]*Manda: lepto: Rojo\. Casi igual que antes\./);
 });
+
+test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calma si no llegó la lluvia', () => {
+  const quieto = ind('rio-umbral', '20', 'rios', { rango: 0, valor: 0 });
+  const solo = leeCapas(filas(quieto)), con = leeCapas(filas(quieto, lluvia('20', 0)));
+  assert.match(solo.coinciden.nota, /Falta: aviso de lluvia\./);
+  assert.doesNotMatch(con.coinciden.nota, /lluvia/);
+});

@@ -60,6 +60,7 @@ from enso.observatory import (ENFEN_BASE, PROBE_AHEAD, PROBE_MAX_MISSES, _clean_
                               _communique_urls, merge_enfen_listings)
 # ``judge`` y ``detect`` son los de Actions, n8n y la revisión del equipo (``enso.reach``): un solo criterio.
 from enso.reach import Robots, classify, detect, get_checked, judge  # noqa: E402,F401
+from enso.red_publica import HIDDEN, only_public, public_hop  # noqa: E402
 
 LIMA = ZoneInfo("America/Lima")
 REPO = os.environ.get("ENSO_REPO", "PillB/observatorio-enso-peru")
@@ -711,6 +712,17 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _elapsed(cls: str, started: float) -> float:
+    """Lo que tardó un pedido fallido. De un nombre sin dirección no se dice: uno de la red local falla antes que uno que no existe."""
+    return 0.0 if cls == "dns" else round(time.monotonic() - started, 1)
+
+
+def _stopped_at(url: str, hop: str, cls: str, why: str) -> dict:
+    """Lo que se publica de una redirección que no se siguió."""
+    shown = public_hop(url, hop, cls)
+    return {"hop": shown, "error": f"redirige a {shown} y no se pide: {why}"[:300]} if shown else {"error": HIDDEN}
+
+
 def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, max_bytes: int = MAX_BYTES) -> dict:
     s = client if isinstance(client, Session) else Session(client, robots=False)
     started = time.monotonic()
@@ -734,7 +746,7 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             # antirobots en su lugar) equivale a «todo prohibido»: esta noche no se pide nada a
             # ese servidor. La clase del intento queda como medición desde el Perú.
             cls = s.robots.failure(url) or "connect"
-            return {**out, "elapsed_s": round(time.monotonic() - started, 1), "skipped": "robots-sin-respuesta",
+            return {**out, "elapsed_s": _elapsed(cls, started), "skipped": "robots-sin-respuesta",
                     "class": cls, "error": f"robots.txt sin respuesta ({cls}): no se pide nada a este servidor"}
     err = ""
     attempts = 1 if s.down[host] else 3
@@ -754,9 +766,8 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             # servidor cuyo robots.txt no responde, no se pide.
             cls = "robots" if verdict is False else (s.robots.failure(hop) or "connect")
             why = "robots.txt no lo permite" if verdict is False else f"su robots.txt no respondió ({cls})"
-            return {**out, "status": r.status_code, "elapsed_s": round(time.monotonic() - started, 1),
-                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls,
-                    "hop": hop, "error": f"redirige a {hop} y no se pide: {why}"[:300]}
+            return {**out, "status": r.status_code, "elapsed_s": _elapsed(cls, started),
+                    "skipped": "robots" if verdict is False else "robots-sin-respuesta", "class": cls, **_stopped_at(url, hop, cls, why)}
         body = r.content
         ct = r.headers.get("content-type", "")
         cls, detected, why = judge(r.status_code, body, ct, expect, headers=r.headers)
@@ -774,8 +785,8 @@ def fetch(client: httpx.Client | Session, url: str, expect: str | None = None, m
             out["error"] = why
         return out
     s.down[host] += 1
-    return {**out, "error": err, "class": classify(None, b"", err), "fetched_at": _now_iso(),
-            "elapsed_s": round(time.monotonic() - started, 1)}
+    cls = classify(None, b"", err)
+    return {**out, "error": err, "class": cls, "fetched_at": _now_iso(), "elapsed_s": _elapsed(cls, started)}
 
 
 def feature_counts(body: bytes) -> dict:
@@ -1073,7 +1084,7 @@ def collect(out: Path, *, budget_min: float | None = None) -> dict:
             budget = float(os.environ.get("ENSO_COLLECT_BUDGET_MIN") or COLLECT_BUDGET_MIN)
         except ValueError:
             budget = COLLECT_BUDGET_MIN
-    with httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=40.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client, budget * 60)
         results: dict[str, list[dict]] = {}
         seen: set[str] = set()
@@ -1404,7 +1415,7 @@ def probe() -> int:
     print(describe_registry(info), flush=True)
     groups, _ = plan(registry)
     meta = url_info(registry)
-    with httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context()) as client:
+    with only_public(httpx.Client(timeout=25.0, follow_redirects=True, headers={"User-Agent": UA}, verify=ssl_context())) as client:
         session = Session(client)
         ok = 0
         for group, urls in groups.items():

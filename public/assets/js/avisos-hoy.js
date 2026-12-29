@@ -8,7 +8,8 @@
 import { html, raw } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { DEP_NAMES } from './lib/departamentos.js';
-import { joinEs, SIN_NIVEL } from './zona.js';
+import { SIN_NIVEL } from './lib/aviso-lugar.js';
+import { joinEs } from './lib/lista.js';
 import { prepare, depState, rankNow, rankLater } from './alertmap.js';
 import { PHONES } from './content.js';
 
@@ -192,6 +193,7 @@ function del(iso, now) {
 function dudasDeLectura(n, now) {
   const { total, faltan, viejas, copia } = n.fuentes;
   return [
+    total ? '' : 'no se sabe qué fuentes de avisos respondieron',
     (now - Date.parse(n.generatedAt)) / H <= HORAS_VIEJA ? '' : `la última lectura es ${del(n.generatedAt, now)}`,
     faltan.length ? `${faltan.length} de ${total} fuentes de avisos no ${faltan.length === 1 ? 'respondió' : 'respondieron'}${cuales(faltan)}` : '',
     viejas.length ? `lo último de ${cuantos(viejas.length, 'una fuente', 'fuentes')}${cuales(viejas)} es ${del(copia, now)}` : '',
@@ -204,7 +206,6 @@ export const faltaPorLectura = (feed, now) => dudasDeLectura({ fuentes: fuentesD
 /** Por qué el sitio no puede decir que no hay otro rojo: por la lectura, o por un aviso cuyo nivel no se conoce. */
 export function dudas(n, now) {
   return [
-    n.fuentes.total ? '' : 'no se sabe qué fuentes de avisos respondieron',
     ...dudasDeLectura(n, now),
     n.porSaber ? `el nivel de ${cuantos(n.porSaber, 'un aviso vigente', 'avisos vigentes')} no se pudo leer` : '',
     n.discrepan ? `otra fuente oficial da rojo a ${cuantos(n.discrepan, 'un aviso que aquí sale', 'avisos que aquí salen')} con un nivel menor` : '',
