@@ -44,6 +44,7 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T415 | Los tonos bajos del mapa llevan contorno propio, a 3 a 1 o más contra ellos y contra el fondo, en claro y en oscuro | Subir los tonos | Más líneas a la vista donde hay poco riesgo; subir los tonos borraba la escalera entre niveles |
 | T416 | En el teléfono, la «i» se toca en 44 de ancho por 40 de alto y el color del tema en 44 de alto, sin verse más grandes. La luz dentro de una cifra sigue en 24 | Dibujarlos de 44 px | Se pidió que fueran la mitad de chicos; y agrandar la luz de la cifra le quitaría toque a la cifra. Todo cumple los 24 px de WCAG AA |
 | T417 | Se quedan «Contar:» y «Dónde coinciden más temas» en el mapa | Borrarlos por repetidos | Dos rótulos más: el primero dice qué hacen las casillas, y el segundo es el único título del mapa en la sala y en papel, donde no hay botones |
+| T426 | Si la capa no trae el día elegido, el mapa muestra los días cercanos y su título lo dice: «Deslizamientos, hasta el mar 5; sin dato del dom 10» | Conservar el día y dejar el mapa entero en «Sin dato» | El color no es del día pedido; a cambio, pasar de una capa a otra nunca deja el mapa vacío, y el pedido se recuerda al volver |
 
 ## Causa raíz
 

@@ -48,12 +48,14 @@ export function mapaPrevisto(capa, { pais, falla }, doc, ahora, caben = CABEN) {
     <div class="tb-mapa-pie"><span class="tb-nota">${origen(capa, doc, ahora)}</span> <button type="button" class="tb-link" data-verificacion>Qué significa</button>${capa.id === 'lluvia-viene' && !capa.falta ? html` <button type="button" class="tb-link" data-tabla>Las 35 ciudades, día por día</button>` : ''}</div>${leyenda(capa)}</div>
     <div class="tb-mapa-l">${lista(capa, caben)}</div></div>`;
 }
+/** «Deslizamientos» y, si no trae el día elegido, qué días se ven en su lugar. */
+export const tituloPrevisto = ({ titulo, sinEse, seVe }) => (sinEse ? `${titulo}, ${seVe}; ${sinEse}` : titulo);
 /** Lo que dice el mapa plegado. */
 export function tiraPrevista(capa) {
   if (capa.falta) return [['s/d', capa.titulo.toLowerCase()]];
   const peores = enOrdenDe(capa).slice(0, 3).map((x) => [x.nombre, x.dice, x.rango === 3 || x.tramo === 4]);
   // Sin ninguno se dice que son cero, y si al modelo le faltan días, también: una tira vacía parece calma.
-  return [...(peores.length ? peores : [['0', `departamentos con ${capa.titulo.toLowerCase()} en lo que llegó`]]), ...(capa.tarde ? [['Ojo', capa.tarde]] : [])];
+  return [...(peores.length ? peores : [['0', `departamentos con ${capa.titulo.toLowerCase()} en lo que llegó`]]), ...[capa.sinEse, capa.tarde].filter(Boolean).map((x) => ['Ojo', x])];
 }
 
 // --- Las ventanas --------------------------------------------------------------------------------------------------------

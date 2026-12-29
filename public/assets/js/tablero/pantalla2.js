@@ -5,7 +5,7 @@ import { cifra } from './cifras.js';
 import { AREA, comprobada, enumera, MEDIDA, PLAZO, porciento, porDecidir } from './modelo2.js';
 import { DISPOSICION, paneles, SIN_INTERNO } from './paneles.js';
 import { chip, hora } from './piezas.js';
-import { mapaPrevisto, tarjetaPrevista, tiraPrevista } from './porvenir-vista.js';
+import { mapaPrevisto, tarjetaPrevista, tiraPrevista, tituloPrevisto } from './porvenir-vista.js';
 import { diaLima, diaSemana, fechaCorta, ms } from './tiempo.js';
 
 /** Cuántas medidas caben sin desplazarse. En la sala caben menos: ``v.caben``. */
@@ -75,7 +75,7 @@ export function pantalla2(v, ahora) {
   const modelo = { prospectiva: demo.prospectiva };
   const son = {
     previstos: { junto: html`<span class="tb-nota tb-clave">Lo que puede pasar, por tema</span>`, demo: modelo, cuerpo: html`<ul class="tb-temas">${viene.temas.map((t) => tarjetaPrevista(t, viene.capa.id))}</ul>${agravantesDe(agravantes, ahora)}${sinMedidas ? suyas : ''}` },
-    'mapa-viene': { junto: html`<span class="tb-nota tb-clave">${viene.capa.titulo}</span>`, demo: modelo, cuerpo: mapaPrevisto(viene.capa, geo, prospectiva, ahora, caben.lugares), resumen: () => tiraPrevista(viene.capa) },
+    'mapa-viene': { junto: html`<span class="tb-nota tb-clave">${tituloPrevisto(viene.capa)}</span>`, demo: modelo, cuerpo: mapaPrevisto(viene.capa, geo, prospectiva, ahora, caben.lugares), resumen: () => tiraPrevista(viene.capa) },
     medidas: { junto: abreMedidas(medidas, caben.medidas), demo: { externo: demo.externo, interno: demo.interno }, cuerpo: html`${cuerpoMedidas(v, caben.medidas, ahora)}${suyas}`, resumen: () => tiraMedidas(v) },
   };
   return html`<div class="tb-p1 tb-p2">${paneles(son, disposicion, 'viene')}</div>`;

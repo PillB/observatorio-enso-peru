@@ -106,6 +106,9 @@ function queDia(pedido, dias, semana, hoy) {
   const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana);
   return { lejano, vale: vale ? pedido : lejano || JUNTOS };
 }
+const DEL_DIA = { [SEMANA]: 'de los días 8 a 14' };
+/** El día que se pidió y esta capa no trae: «sin dato del dom 10». Se muestran los cercanos, pero callarlo haría creer que son los de ese día. */
+const sinEse = (pedido, vale, dias, hoy) => (!dias.length || [vale, JUNTOS].includes(pedido) ? '' : `sin dato ${DEL_DIA[pedido] || (pedido === hoy ? 'de hoy' : `del ${diaSemana(pedido)}`)}`);
 const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
 /** Los días que un modelo debió traer para lo que se pide. Vacío si no hay ficha de su corrida o si llegó atrasada o con error: no se sabe qué falta. */
 function esperados({ doc, hoy, ahora }, { fuente, publica }, pedido) {
@@ -129,7 +132,7 @@ export function capaPrevista(id, pedido, leido) {
   const { hoy, doc, ahora } = leido, capa = { id, ...PREVISTAS[id] }, dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
   const { lejano, vale } = queDia(pedido, dias, semana, hoy), reparo = tarde(doc, capa.fuente, ahora), deptos = conReparo(LEE[id](leido, vale), capa, leido, vale);
   return { ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: reparo,
-    lejano: lejano && elDia(lejano, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
+    lejano: lejano && elDia(lejano, hoy), sinEse: sinEse(pedido, vale, dias, hoy), seVe: vale === JUNTOS ? cubre(dias, hoy) : elDia(vale, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
 }
 /** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
 export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))

@@ -153,6 +153,22 @@ test('verde pide cada departamento y cada día que ese modelo publica: con una s
   assert.deepEqual(ve(dias(1, masa), silvia, 'huaicos', 'masa-viene'), [null, 'tb-zsd', 'tb-zsd']);
 });
 
+test('con un código que no existe en lugar de Piura, 25 filas no son los 25 departamentos: no hay verde', () => {
+  const filas = [0, 1, 2, 3].flatMap((k) => enTodos(rio('20', k, 0))).map((x) => (x.ambito.codigo === '20' ? { ...x, ambito: { ...x.ambito, codigo: '99' } } : x));
+  const l = lee(doc(filas, { corridas: [corrida('senamhi-sonics', '2027-01-04T05:00:00Z')] })), capa = capaPrevista('rios-viene', JUNTOS, l);
+  assert.deepEqual([temasPrevistos(l).find((t) => t.id === 'inundacion').rango, capa.deptos.size, capa.deptos.has('99'), capa.deptos.has('20')], [null, 24, false, false]);
+});
+
+test('al pasar a una capa que no trae el día elegido, el título del mapa lo dice y dice qué días se ven', () => {
+  const p = doc([lluvia('200101', 'Piura', 0, 0.7), lluvia('200101', 'Piura', 6, 0.7), masa('20', 0, 2), masa('20', 1, 3)]), docs = { externo: EXTERNO, interno: null, prospectiva: p };
+  const nota = (capa, pedido) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene(docs, AHORA, { capa, dia: pedido }), AHORA)))[1];
+  assert.equal(nota('masa-viene', dia(6)), 'Deslizamientos, hasta el mar 5; sin dato del dom 10');
+  assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato de los días 8 a 14');
+  assert.deepEqual([nota('lluvia-viene', dia(6)), nota('masa-viene', JUNTOS), nota('masa-viene', dia(1))], ['Lluvia fuerte', 'Deslizamientos', 'Deslizamientos'], 'si lo trae, el botón ya lo dice');
+  assert.equal(nota('dengue-viene', dia(6)), 'Dengue', 'el dengue no va por día: lleva su periodo');
+  assert.ok(tiraPrevista(capaPrevista('masa-viene', dia(6), lee(p))).some(([, t]) => t === 'sin dato del dom 10'), 'plegado también');
+});
+
 test('los días que se esperan de cada modelo son los que lee el recolector', async () => {
   const { readFile } = await import('node:fs/promises');
   const py = await readFile(new URL('../../enso/tablero/pro_senamhi.py', import.meta.url), 'utf8'), [, sonics, silvia] = /DIAS_SONICS, DIAS_SILVIA = (\d+), (\d+)/.exec(py);
