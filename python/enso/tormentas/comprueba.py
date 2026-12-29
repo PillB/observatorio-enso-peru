@@ -16,6 +16,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
@@ -128,8 +129,11 @@ def sella(x: dict) -> str:
     return json.dumps({**x, "huella": _huella(x)}, separators=(",", ":"))
 
 
+@lru_cache(maxsize=4000)
 def _dia(texto: str) -> Optional[dict]:
-    """Una línea dañada no detiene el pronóstico ni la cuenta: vale como un día sin contar, y si es de esta semana se cuenta otra vez."""
+    """Una línea dañada no detiene el pronóstico ni la cuenta: vale como un día sin contar, y si es de esta semana se cuenta otra vez.
+
+    Cada vuelta lee la cuenta entera unas trece veces: se revisa cada línea una sola. Lo que devuelve es el mismo objeto para todos y nadie lo cambia."""
     try:
         x = json.loads(texto)
         huella = x.pop("huella", None)

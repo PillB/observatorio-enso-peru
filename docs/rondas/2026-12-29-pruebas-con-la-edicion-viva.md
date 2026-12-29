@@ -29,3 +29,11 @@ es otra.
 ## Costo
 
 En la tabla y en la ficha del Boletín, lo vencido se reconoce por su texto y ya no por verse más tenue.
+
+## Después: una prueba del SINADEF que dependía de la red
+
+En la corrida 52514563210 falló `test_la_segunda_corrida_del_dia_no_baja_otra_vez_el_mismo_archivo`, sin que el cambio probado tocara el
+recolector: esperaba 1 682 026 bytes bajados y hubo 1 681 920. El lector cuenta las muertes mientras baja el ZIP y no pide su índice, que va
+al final (189 bytes en ese archivo). Si la red entrega aparte los últimos 106, no se cuentan. La cuenta de muertes no cambia. La prueba nueva
+corta el archivo en ese punto y falla con la condición anterior; las tres que pedían el peso exacto exigen ahora todos los archivos del ZIP,
+con su índice como único margen.

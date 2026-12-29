@@ -25,7 +25,7 @@ function medida(fila, id, que, { por, ambito, familia, ...mas } = {}) {
   return { id, tema: temaDeFila(fila), fila, familia: familia || id, que, capa: DE_FILA[fila] || 'coinciden', tipo: 'conteo', certeza: 'ocurre', pais: true, lugar: lugar || null, ...mas };
 }
 /** La capa que va debajo de los pines. La de un tema sin capa propia es «Dónde coinciden». */
-const DE_FILA = { salud: 'dengue', lluvia: 'lluvia', rios: 'rios', quebradas: 'quebradas', agua: 'agua', transporte: 'transporte', combustible: 'combustible' };
+const DE_FILA = { salud: 'dengue', lluvia: 'lluvia', rios: 'rios', quebradas: 'quebradas', agua: 'agua', luz: 'luz', transporte: 'transporte', combustible: 'combustible' };
 
 /** La población con que el CDC publica su incidencia viene junto a los casos. La del censo es la del mapa. No son iguales: con la
  * del censo, los mismos casos de dengue darían 593 por 100 000 y el CDC publica 560. */
@@ -101,6 +101,7 @@ export const MEDIDAS = [
   medida('agua', 'agua-imprevistos', 'cortes de agua imprevistos', { serie: 'promedio', anual: true, parte: 'de los cortes de agua en curso', asi: 'es imprevisto' }),
   medida('agua', 'cortes-anunciados', 'cortes de agua anunciados para los próximos 4 días', EN_AVISO),
   medida('agua', 'embalses', 'agua almacenada', { familia: 'embalse', por: 'embalse', ambito: 'punto', tipo: 'porcentaje', pais: false }),
+  medida('luz', 'luz-cortes', 'cortes de luz en 24 horas', { por: 'departamento', ya: 'luz' }),
   medida('transporte', 'vias', 'tramos de vía nacional cerrados', { por: 'departamento', ya: 'transporte', parte: 'de los tramos de vía nacional afectados', asi: 'está cerrado' }),
   medida('transporte', 'vias-crecida', 'km de vía nacional con crecida prevista en rojo', { por: 'departamento', certeza: 'modelo' }),
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),

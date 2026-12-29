@@ -2,13 +2,14 @@
 // provincia o distrito. Funciones puras, sin HTML. Un lugar sin dato no lleva color: no es lo mismo que «sin aviso».
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
-import { sinSubir } from './cifras.js';
+import { PALABRA, sinSubir } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { camasOcupadas } from './medidas.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';
 import { diaLima, fechaCorta } from './tiempo.js';
+import { sinMedida } from './modelo1.js';
 
 const vivo = (i) => i.estado === 'vigente';
 /** Con menos de 5 personas el número se reserva. Se pinta como si fuera una: es lo menos que puede ser, y no es «sin dato». */
@@ -17,6 +18,9 @@ const seSabe = (i) => i.valor !== null || sonPocos(i);
 const reservado = (tramo, que) => ({ tramo, valor: 0, pocos: true, dice: `menos de 5 ${que}` });
 export const n = (k, uno, varios) => `${fmtNumber(k)} ${k === 1 ? uno : varios}`;
 const dep = (i) => i.ambito.codigo.slice(0, 2);
+const CODIGO = new Map(Object.entries(DEP_NAMES).map(([codigo, nombre]) => [nombre, codigo]));
+/** Una estación o un embalse no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
+export const deptoDe = ({ nivel, codigo, nombre }) => (['estacion', 'punto'].includes(nivel) ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
 const enDeptos = (lista, familia) => lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento');
 const masViejo = (l) => l.map((i) => i.datosHasta).filter(Boolean).sort()[0] || null;
 const TODOS = Object.keys(POBLACION);
@@ -58,6 +62,19 @@ function quebradas(lista) {
     finos: new Map(distritos.map((i) => [i.ambito.codigo, delAviso(i)])), corte: 'distrito', de: suyos };
 }
 
+const LAGUNA = (i) => i.ambito.nombre.replace(/ \(.*$/, ''), COLOR_LAGUNA = (i) => (!vivo(i) ? 'sin dato' : i.rango ? PALABRA[i.rango].toLowerCase() : `verde${sinMedida(i) ? ', sin nivel publicado' : ''}`);
+/** El INAIGEM vigila cinco lagunas: un departamento sin ninguna no está «sin peligro», no se sabe. Tampoco va en verde uno al que le falta la
+ * lectura de una de las suyas: pudo estar en rojo. Lo alto que sí se leyó pinta igual. */
+function lagunas(lista) {
+  const todas = lista.filter((i) => i.familia === 'laguna'), vivas = todas.filter(vivo), faltan = todas.filter((i) => !vivo(i)), deptos = new Map();
+  for (const c of new Set(vivas.map((i) => deptoDe(i.ambito)))) {
+    const suyas = todas.filter((i) => deptoDe(i.ambito) === c).sort((a, b) => vivo(b) - vivo(a) || b.rango - a.rango);
+    if (suyas[0].rango || suyas.every(vivo)) deptos.set(c, { rango: suyas[0].rango, dice: suyas.map((i) => `${LAGUNA(i)}, ${COLOR_LAGUNA(i)}`).join('; ') });
+  }
+  const nota = 'Solo hay estación en cinco lagunas: donde no hay color, no se sabe.';
+  return { deptos, finos: new Map(), corte: 'departamento', de: vivas, nota: faltan.length ? `${nota} Hoy falta ${faltan.map((i) => i.ambito.nombre).join(', ')}.` : nota };
+}
+
 /** Un departamento del que no llegó ningún hecho suelto. El reporte de vías cuenta ahí las que llevan más de una semana con el paso
  * restringido, y no las lista: sin esto saldrían como «sin reporte». */
 function sinHechos({ valor, denominador }, uno, varios) {
@@ -73,6 +90,18 @@ const deHechos = (familias, conteo, uno, varios) => (lista) => {
   const finos = junta(hechos.filter((i) => i.ambito.codigo.length === 6), (i) => i.ambito.codigo, colorPropio);
   return { deptos, finos: new Map([...finos].map(([c, v]) => [c, { rango: v.rango, dice: n(v.cuantos, uno, varios) }])), corte: 'distrito', de: leidos.length ? leidos : hechos };
 };
+
+const EN_24 = (k) => `${n(k, 'corte registrado', 'cortes registrados')} en 24 horas`;
+/** El color sale solo de los cortes aún sin retorno: ``luz-cortes`` cuenta también los programados y los que ya tienen su retorno anotado. Con el
+ * total del país leído, un departamento sin cuenta es uno donde ninguna empresa registró cortes. Sin él, no se sabe. De una copia sale lo que
+ * trae, y la capa dice que es una copia. */
+function electricidad(lista) {
+  const cuentas = lista.filter((i) => i.familia === 'luz-cortes' && i.valor !== null), pais = cuentas.find((i) => i.ambito.codigo === 'PE'), hechos = eventosDe(lista, 'luz-sin-retorno');
+  const registrados = new Map(cuentas.map((i) => [i.ambito.codigo, i.valor])), deptos = new Map(pais && vivo(pais) ? TODOS.map((c) => [c, { rango: 0, dice: 'ningún corte registrado en 24 horas' }]) : []);
+  for (const i of enDeptos(cuentas, 'luz-cortes')) if (i.valor) deptos.set(i.ambito.codigo, { rango: 0, dice: EN_24(i.valor) });
+  for (const [c, { rango, cuantos }] of junta(hechos, dep, colorPropio)) deptos.set(c, { rango, dice: registrados.get(c) ? `${EN_24(registrados.get(c))}; aún sin retorno, contando anteriores: ${fmtNumber(cuantos)}` : `${n(cuantos, 'corte', 'cortes')} aún sin retorno` });
+  return { deptos, finos: new Map(), corte: 'departamento', de: pais ? [pais] : hechos, nota: pais && !vivo(pais) ? `${pais.motivo}.` : '' };
+}
 
 /** Una emergencia de suministro sin lugar precisado no pinta ningún departamento: se dice en ``nota``. */
 function combustible(lista) {
@@ -164,7 +193,8 @@ const ocupacion = (libres) => (lista) => {
 
 const PERSONAS = [10, 25, 50, 75], SIN_AGUA = [1, 5, 20, 50], PICO = [10, 25, 50, 100], CAMAS = [50, 70, 85, 95], MEDIDA = [1, 2, 3, 5], NINOS = [60, 80, 100, 120];
 const DENGUE = [1, 10, 50, 100], LEPTO = [0.1, 1, 5, 10], MUERTES = [1, 10, 30, 100], DIARREAS = [25, 50, 100, 200];
-/** ``aparte``: mide otra cosa que el nivel de hoy, como lo acumulado del año o cuánta gente alcanza: no entra en la tabla de todos los temas.
+/** ``aparte``: mide otra cosa que el nivel de hoy, como lo acumulado del año o cuánta gente alcanza, o no cuenta en «Dónde coinciden», como la
+ * electricidad: no entra en la tabla de todos los temas.
  * ``niveles``: 'oficial' (lo puso una institución), 'propio' (acuerdo del Tablero) o la lista de tramos de una tasa. */
 export const CAPAS = {
   'lluvia-gente': { tema: 'inundacion', titulo: 'Gente en aviso de lluvia', lee: enAviso(lluvia, PERSONAS), leido: true, aparte: true, niveles: PERSONAS, unidad: '% de la gente que vive en zona naranja o roja' },
@@ -175,7 +205,9 @@ export const CAPAS = {
   rios: { tema: 'inundacion', titulo: 'Ríos', lee: rios, niveles: 'oficial' },
   'lluvia-medida': { tema: 'inundacion', titulo: 'Lluvia ya medida', lee: conteo('umbral-lluvia', MEDIDA, 'estación llegó a su umbral', 'estaciones llegaron a su umbral'), aparte: true, niveles: MEDIDA, unidad: 'Estaciones que llegaron a su umbral de lluvia' },
   quebradas: { tema: 'huaicos', titulo: 'Posible huaico', lee: quebradas, niveles: 'oficial' },
+  lagunas: { tema: 'huaicos', titulo: 'Lagunas glaciares', lee: lagunas, aparte: true, niveles: 'oficial' },
   agua: { tema: 'servicios', titulo: 'Agua', lee: deHechos(['corte-imprevisto', 'corte-programado'], 'agua-cortes', 'corte', 'cortes'), niveles: 'propio' },
+  luz: { tema: 'servicios', titulo: 'Electricidad', lee: electricidad, aparte: true, niveles: 'propio' },
   transporte: { tema: 'servicios', turno: true, titulo: 'Vías', lee: deHechos(['tramo', 'via-limitada', 'via-demora'], 'vias', 'tramo de vía', 'tramos de vía'), niveles: 'propio' },
   combustible: { tema: 'servicios', titulo: 'Energía', lee: combustible, niveles: 'propio' },
   dengue: { tema: 'enfermedades', titulo: 'Dengue', lee: tasa('dengue-se', 1e5, DENGUE, 'casos por 100 000 habitantes en la semana', 'dengue-casos'), niveles: DENGUE, unidad: 'Casos de la semana por 100 000 habitantes' },

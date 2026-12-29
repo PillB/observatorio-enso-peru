@@ -693,7 +693,7 @@
     <text class="ar-chip-t" x="1267.5" y="1817" font-size="10">mirar.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-indicadores" data-node="indicadores">
-    <title>«Indicadores». Todo lo que se lee, como alerta, riesgo, desempeño o métrica; cada fila abre su ventana. Suma cuatro documentos públicos del sitio: avisos, boletín, series y Memoria. No calcula niveles. Piura y Lima van arriba, con el satélite y el radar en líneas aparte: la del radar dice que aún no hay predicción. Tecnología: indicadores.js, lecturas.js.</title>
+    <title>«Indicadores». Todo lo que se lee, como alerta, riesgo, desempeño o métrica; cada fila abre su ventana. Suma cuatro documentos públicos del sitio: avisos, boletín, series y Memoria. No calcula niveles. Piura y Lima van arriba, con el satélite y el radar en líneas aparte: las del radar dicen lo que marca a 2 horas en Piura. Tecnología: indicadores.js, lecturas.js.</title>
     <rect class="ar-node ar-g-site" x="1112" y="1863" width="264" height="205.4" rx="8"/>
     <rect class="ar-f-site" x="1112" y="1871" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1124" y="1873" width="30" height="30" rx="7"/>
@@ -705,8 +705,8 @@
     <text class="ar-s" x="1124" y="1970" font-size="11">públicos del sitio: avisos, boletín, series y</text>
     <text class="ar-s" x="1124" y="1985.1" font-size="11">Memoria. No calcula niveles. Piura y Lima</text>
     <text class="ar-s" x="1124" y="2000.3" font-size="11">van arriba, con el satélite y el radar en</text>
-    <text class="ar-s" x="1124" y="2015.5" font-size="11">líneas aparte: la del radar dice que aún no</text>
-    <text class="ar-s" x="1124" y="2030.7" font-size="11">hay predicción.</text>
+    <text class="ar-s" x="1124" y="2015.5" font-size="11">líneas aparte: las del radar dicen lo que</text>
+    <text class="ar-s" x="1124" y="2030.7" font-size="11">marca a 2 horas en Piura.</text>
     <rect class="ar-chip" x="1124" y="2040.4" width="81" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="1130" y="2052.4" font-size="10">indicadores.js</text>
     <rect class="ar-chip" x="1210" y="2040.4" width="63.3" height="17" rx="8.5"/>

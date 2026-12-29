@@ -48,7 +48,7 @@ export const assistantView = {
         </form>
         <div class="suggest" data-tour-id="assistant-suggest" role="group" aria-label="Preguntas sugeridas">${SUGGEST.map((q) => html`<button type="button" class="pill-btn" data-q="${q}">${q}</button>`)}</div>
         ${EMERGENCIA}
-        <div id="qa-log" class="qa-log" aria-live="polite"></div>
+        <div id="qa-log" class="qa-log" aria-live="polite" data-conserva></div>
         <p class="muted small">El asistente no emite alertas ni recomendaciones de emergencia. Para decisiones, consulte a ENFEN, SENAMHI e INDECI.</p>
       </section>`;
   },
@@ -123,8 +123,9 @@ function responde(log, q, S, datos) {
   if (!espera) return;
   const pinta = () => muestra(turno, answer(q, S, datos.ahora()), S);
   const listo = datos.todo();
+  turno.dataset.pendiente = '1'; // con los archivos sin llegar, la respuesta puede cambiar: no se guarda para volver
   Promise.race([listo, new Promise((ok) => setTimeout(ok, ESPERA_MS))]).then(pinta);
-  listo.then(pinta);
+  listo.then(() => { pinta(); delete turno.dataset.pendiente; });
 }
 /** Escribe la respuesta si dice algo distinto de lo que ya se ve. */
 function muestra(turno, a, S) {

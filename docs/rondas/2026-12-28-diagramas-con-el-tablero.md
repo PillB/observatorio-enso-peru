@@ -31,3 +31,7 @@ Nueve cajas y tres anexos para el Tablero, en los mismos diagramas del observato
 3. Contar por el diagrama algo de la organización que usa la mitad interna. Fixed: solo se describe lo que ya está en el código público, sin nombres, cuentas ni datos.
 4. El diagrama completo queda más denso. Fixed: ninguna línea cruza una caja y ningún texto se sale (medido en los 38 dibujos, en claro y en oscuro). Gap: en cerca de la mitad de los números pasa otra línea por encima; ya pasaba en 58 de 117. Se arregla en `edge_svg`, dibujando los números al final.
 5. Una evidencia que cita un nombre dentro de un archivo que no es Python no se comprueba: solo que el archivo exista. Gap: ampliar `check_evidence` a JavaScript.
+
+**29 de diciembre.** Se suma lo fusionado desde la #326 hasta la #408: cinco temas con semáforo y mapa, indicadores a elección, los relojes de n8n y
+Cloudflare, la revisión diaria de pluviómetros y ríos, las tormentas en Google Cloud, los cortes de luz de OSINERGMIN, las lagunas del INAIGEM y el
+radar a 2 horas. Límite: se dibuja lo que dicen el código y los documentos; no se comprobó en las cuentas de Google ni de n8n.

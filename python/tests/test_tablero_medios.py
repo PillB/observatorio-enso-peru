@@ -32,7 +32,7 @@ def test_la_trama_de_sin_dato_se_pinta_en_las_dos_pantallas(abre, dia_con_modelo
     dia["prospectiva"]["pronosticos"] = [p for p in dia["prospectiva"]["pronosticos"] if not p["ambito"]["codigo"].startswith("16")]
     page, _ = abre(dia)
     page.locator(".tb-nav a[href='#/viene']").click()
-    sin_dato = ".tb-hoja:not([hidden]) .tb-mapa-svg path[data-depto='16']"
+    sin_dato = ".tb-hoja[data-pantalla='2']:not([hidden]) .tb-mapa-svg path[data-depto='16']"  # sin su número, leía todavía la pantalla de antes
     page.locator(sin_dato).wait_for()
     assert page.locator(sin_dato).get_attribute("class").startswith("tb-zsd")
     assert page.evaluate("() => { const p = [...document.querySelectorAll('pattern')].filter((e) => e.id === 'tb-trama-m'); return [p.length, Boolean(p[0].closest('[hidden]'))]; }") == [1, False]

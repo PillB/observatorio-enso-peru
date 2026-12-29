@@ -19,6 +19,8 @@ UN_DIA = timedelta(days=1)
 INSTITUCION, LECTURA, NUESTRO = "institucion", "lectura", "nuestro"
 #: Los avisos de un lector que siguió con la edición anterior: no pudo leer la nueva, o la nueva espera otra corrida nuestra.
 CAIDA, PENDIENTE = "tablero-fuente-caida", "tablero-edicion-pendiente"
+#: El aviso de un lector que siguió con una copia o con lo último que leyó: el atraso no es de la institución, aunque la fuente no tenga un ritmo medido.
+COPIAS = {"tablero-luz-por-copia", "tablero-lagunas-por-memoria"}
 #: Una falla de una o dos corridas se arregla sola: se avisa desde las tres horas.
 MARGEN_MINIMO = 3
 #: Lo que espera otra corrida nuestra se baja una vez al día (``tablero-lento.yml``), y GitHub la atrasa varias horas.
@@ -141,6 +143,8 @@ def _de(fuente: Fuente, lectura: Lectura) -> tuple[str, str]:
 
 def explica(fuente: Fuente, lectura: Lectura, ahora: datetime) -> Optional[Atraso]:
     """Por qué no hay un dato más nuevo, o ``None`` si todavía no toca o si la fuente no tiene un ritmo medido."""
+    if any(codigo in COPIAS for codigo, _ in lectura.avisos):
+        return Atraso(LECTURA, lectura.detalle, None)
     ritmo, hasta = RITMOS.get(fuente.id), lectura.datos_hasta
     if not ritmo or not hasta:
         return None

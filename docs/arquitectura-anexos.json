@@ -6347,10 +6347,10 @@
      "col": "c1",
      "icon": "wave",
      "group": "sources",
-     "name_es": "SENAMHI: lluvia, ríos y quebradas",
-     "name_en": "SENAMHI: rain, rivers and ravines",
-     "what_es": "Diez lecturas de su GeoServer: avisos de lluvia por distrito, estaciones con umbral, ríos, embalses, el aviso de quebradas y lo expuesto a él, y las vías junto a ríos con crecida prevista (modelo SONICS). Las represas de Arequipa se leen de AUTODEMA.",
-     "what_en": "Ten reads from its GeoServer: rain warnings by district, stations with a threshold, rivers, reservoirs, the ravine warning and what is exposed to it, and roads next to rivers with a forecast flood (SONICS model). The Arequipa reservoirs are read from AUTODEMA.",
+     "name_es": "SENAMHI e INAIGEM: lluvia, ríos, quebradas y lagunas",
+     "name_en": "SENAMHI and INAIGEM: rain, rivers, ravines and lakes",
+     "what_es": "Diez lecturas de su GeoServer: avisos de lluvia por distrito, estaciones con umbral, ríos, embalses, el aviso de quebradas y lo expuesto a él, y las vías junto a ríos con crecida prevista (modelo SONICS). Las represas de Arequipa se leen de AUTODEMA. Del INAIGEM, el semáforo oficial de cinco lagunas glaciares.",
+     "what_en": "Ten reads from its GeoServer: rain warnings by district, stations with a threshold, rivers, reservoirs, the ravine warning and what is exposed to it, and roads next to rivers with a forecast flood (SONICS model). The Arequipa reservoirs are read from AUTODEMA. From INAIGEM, the official traffic light of five glacier lakes.",
      "tech": [
       "GeoServer",
       "WFS"
@@ -6358,24 +6358,24 @@
      "see": [
       "a12"
      ],
-     "evidence": "python/enso/tablero/ext_senamhi.py#LECTORES; python/enso/tablero/ext_autodema.py"
+     "evidence": "python/enso/tablero/ext_senamhi.py#LECTORES; python/enso/tablero/ext_autodema.py; python/enso/tablero/ext_lagunas.py"
     },
     {
      "id": "reportes",
      "col": "c1",
      "icon": "list",
      "group": "sources",
-     "name_es": "MTC, SUNASS y Defensoría",
-     "name_en": "MTC, SUNASS and Defensoría",
-     "what_es": "Vías nacionales cerradas o con paso limitado, cortes de agua en curso, y protestas y conflictos sociales. Además de contarlos, cada vía, corte y protesta va por separado, con su lugar y su hora. También los reportes de emergencia del COEN y las notas del MTC sobre tramos cerrados.",
-     "what_en": "National roads closed or with limited passage, water cuts under way, and protests and social conflicts. Besides being counted, each road, cut and protest goes separately, with its place and time. Also COEN's emergency reports and MTC's notes on closed stretches.",
+     "name_es": "MTC, SUNASS, OSINERGMIN y Defensoría",
+     "name_en": "MTC, SUNASS, OSINERGMIN and Defensoría",
+     "what_es": "Vías nacionales cerradas o con paso limitado, cortes de agua en curso, y protestas y conflictos sociales. Además de contarlos, cada vía, corte y protesta va por separado, con su lugar y su hora. También los reportes de emergencia del COEN y las notas del MTC sobre tramos cerrados. Los cortes de luz se piden a OSINERGMIN y, si no responde, salen de la copia de un flujo de n8n (rama data-cortes-luz).",
+     "what_en": "National roads closed or with limited passage, water cuts under way, and protests and social conflicts. Besides being counted, each road, cut and protest goes separately, with its place and time. Also COEN's emergency reports and MTC's notes on closed stretches. Power cuts are requested from OSINERGMIN and, if it does not answer, come from the copy kept by an n8n workflow (data-cortes-luz branch).",
      "tech": [
       "Excel",
       "HTML",
       "PDF",
       "JSON"
      ],
-     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES; python/enso/tablero/ext_protestas.py#LECTORES; python/enso/tablero/ext_coen.py; python/enso/tablero/ext_mtc_notas.py"
+     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES; python/enso/tablero/ext_protestas.py#LECTORES; python/enso/tablero/ext_coen.py; python/enso/tablero/ext_mtc_notas.py; python/enso/tablero/ext_luz.py; python/enso/tablero/ext_luz_directo.py"
     },
     {
      "id": "tablas",
@@ -6494,8 +6494,8 @@
      "group": "pipeline",
      "name_es": "Datos externos (tablero.yml)",
      "name_en": "External data (tablero.yml)",
-     "what_es": "Hace 37 lecturas, cada una por su cuenta; otra (daños acumulados del INDECI) sale «sin dato» y se anota a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
-     "what_en": "It makes 37 readings, each on its own; one more (INDECI's accumulated damage) comes out as «no data» and is entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
+     "what_es": "Hace 41 lecturas, cada una por su cuenta; otra (daños acumulados del INDECI) sale «sin dato» y se anota a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
+     "what_en": "It makes 41 readings, each on its own; one more (INDECI's accumulated damage) comes out as «no data» and is entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
      "tech": [
       "externo.py",
       "actions/cache"
@@ -7320,8 +7320,8 @@
      "group": "site",
      "name_es": "«Indicadores»",
      "name_en": "«Indicadores» (everything that is read)",
-     "what_es": "Todo lo que se lee, como alerta, riesgo, desempeño o métrica; cada fila abre su ventana. Suma cuatro documentos públicos del sitio: avisos, boletín, series y Memoria. No calcula niveles. Piura y Lima van arriba, con el satélite y el radar en líneas aparte: la del radar dice que aún no hay predicción.",
-     "what_en": "Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar one says there is no forecast yet.",
+     "what_es": "Todo lo que se lee, como alerta, riesgo, desempeño o métrica; cada fila abre su ventana. Suma cuatro documentos públicos del sitio: avisos, boletín, series y Memoria. No calcula niveles. Piura y Lima van arriba, con el satélite y el radar en líneas aparte: las del radar dicen lo que marca a 2 horas en Piura.",
+     "what_en": "Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar rows say what it marks 2 hours ahead in Piura.",
      "tech": [
       "indicadores.js",
       "lecturas.js"
@@ -7831,14 +7831,29 @@
      "group": "channels",
      "name_es": "Archivo de radar: otro programa",
      "name_en": "Radar archive: another program",
-     "what_es": "Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo. No sube nada y nada del sitio lo usa todavía. Servirá para medir si el radar mejora el pronóstico.",
-     "what_en": "Keeps those images on a computer in Peru: one per half hour, and all of them when it rains. Up to 5 GB; old ones can move to an external disk. It uploads nothing and nothing on the site uses it yet. It will serve to measure whether radar improves the forecast.",
+     "what_es": "Guarda esas imágenes en una computadora en el Perú: una por media hora, y todas cuando llueve. Hasta 5 GB; lo viejo puede pasar a un disco externo. No sube ninguna imagen. Sirven para el radar a 2 horas y para medir si el radar mejora el pronóstico de 6 horas.",
+     "what_en": "Keeps those images on a computer in Peru: one per half hour, and all of them when it rains. Up to 5 GB; old ones can move to an external disk. It uploads no image. They feed the 2-hour radar and will serve to measure whether radar improves the 6-hour forecast.",
      "tech": [
       "radar_senamhi.py",
       "radar_archivo.py",
       "launchd"
      ],
      "evidence": "python/tools/radar_archivo.py#TOPE_BYTES, #Archivo; python/tools/radar_plan.py#MEDIA; python/tools/radar_senamhi.py#CADA_S, #una_vuelta; docs/servidor-peru.md"
+    },
+    {
+     "id": "radarvivo",
+     "col": "c2",
+     "icon": "archive",
+     "group": "channels",
+     "name_es": "Radar a 2 horas, en la misma computadora",
+     "name_en": "2-hour radar, on the same computer",
+     "what_es": "Cada 5 minutos, si llegó una imagen de Piura o de Lima, calcula hacia dónde va la lluvia y envía solo el resultado. De Lima, por ahora, va solo la hora: su radar marca lluvia que el satélite no ve.",
+     "what_en": "Every 5 minutes, if an image from Piura or Lima arrived, it computes where the rain is heading and sends only the result. For Lima, for now, only the time goes: its radar marks rain the satellite does not see.",
+     "tech": [
+      "radar_vivo.py",
+      "launchd"
+     ],
+     "evidence": "python/tools/radar_vivo.py#CADA_S, #calcula; python/enso/radar/documento.py#SIN_COMPROBAR"
     },
     {
      "id": "contrato",
@@ -7911,8 +7926,8 @@
      "col": "c4",
      "icon": "lock",
      "group": "site",
-     "name_es": "POST ingesta/tormentas",
-     "name_en": "POST ingesta/tormentas",
+     "name_es": "POST ingesta/tormentas y radar",
+     "name_en": "POST ingesta/tormentas and radar",
      "what_es": "Pide su propio token y el SHA-256. Rechaza lo que pasa de 1 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento.",
      "what_en": "Requires its own token and the SHA-256. Rejects anything over 1 MB, without the right shape, marked as a sample, expiring more than two hours after it was computed, or not newer. It keeps only the latest document.",
      "tech": [
@@ -7929,10 +7944,10 @@
      "col": "c4",
      "icon": "download",
      "group": "site",
-     "name_es": "GET /api/tablero/tormentas",
-     "name_en": "GET /api/tablero/tormentas",
-     "what_es": "Entrega el último documento sin pedir cuenta, o null si nunca llegó uno. Solo puede leer ese tipo: nada de lo que cargan las áreas. La respuesta se guarda un minuto en la caché de Cloudflare.",
-     "what_en": "Hands out the latest document without asking for an account, or null if none ever arrived. It can only read that type: nothing the areas load. The answer is kept for one minute in Cloudflare's cache.",
+     "name_es": "GET /api/tablero/tormentas y radar",
+     "name_en": "GET /api/tablero/tormentas and radar",
+     "what_es": "Entrega el último documento de cada uno sin pedir cuenta, o null si nunca llegó uno. Solo puede leer ese tipo: nada de lo que cargan las áreas. La respuesta se guarda un minuto en la caché de Cloudflare.",
+     "what_en": "Hands out the latest document of each without asking for an account, or null if none ever arrived. It can only read that type: nothing the areas load. The answer is kept for one minute in Cloudflare's cache.",
      "tech": [
       "ETag",
       "Cache API"
@@ -7946,8 +7961,8 @@
      "group": "site",
      "name_es": "Página pública de tormentas",
      "name_en": "Public storms page",
-     "what_es": "Mapa de la lluvia y de cada ventana, capitales de distrito y cuánto acierta. Al abrir marca desde 20 %: de cada 10 de esas marcas con 3 horas, no ven lluvia fuerte ahí 6 en todo el Perú y 8 en la costa. «Lo que viene», que pide cuenta, lleva una línea con el resumen.",
-     "what_en": "Map of the rain and of each window, district capitals and how often it is right. It opens marking from 20 %: of every 10 of those marks 3 hours ahead, 6 in all of Peru and 8 on the coast see no heavy rain there. “Lo que viene”, which needs an account, carries a one-line summary.",
+     "what_es": "Mapa de la lluvia y de cada ventana, capitales de distrito y cuánto acierta. Al abrir marca desde 20 %: de cada 10 de esas marcas con 3 horas, no ven lluvia fuerte ahí 6 en todo el Perú y 8 en la costa. «Lo que viene», que pide cuenta, lleva una línea con el resumen. Trae además el radar a 2 horas de Piura.",
+     "what_en": "Map of the rain and of each window, district capitals and how often it is right. It opens marking from 20 %: of every 10 of those marks 3 hours ahead, 6 in all of Peru and 8 on the coast see no heavy rain there. “Lo que viene”, which needs an account, carries a one-line summary. It also carries the 2-hour radar for Piura.",
      "tech": [
       "#/publico/tormentas",
       "lectura.js"
@@ -7997,8 +8012,8 @@
      "label_en": "installs with one command",
      "explain_es": "Crea un proyecto aparte, con aviso por correo desde el primer centavo y un tope de 10 dólares al mes. Se puede repetir: así también se actualiza.",
      "explain_en": "It creates a separate project, with an email from the first cent and a cap of 10 dollars a month. It can be repeated: that is also how it is updated.",
-     "when_es": "falta hacerlo (28-12-2026)",
-     "when_en": "yet to be done (28-12-2026)",
+     "when_es": "una vez, y con cada versión nueva",
+     "when_en": "once, and with each new version",
      "evidence": "nube/tormentas/instala.sh"
     },
     {
@@ -8215,6 +8230,30 @@
      "when_es": "cada 5 minutos",
      "when_en": "every 5 minutes",
      "evidence": "python/tools/radar_senamhi.py#PAUSA_S, #pausa, #CADA_S"
+    },
+    {
+     "from": "radar",
+     "to": "radarvivo",
+     "kind": "data",
+     "label_es": "imagen nueva",
+     "label_en": "new image",
+     "explain_es": "Lee las imágenes guardadas; no pide nada al SENAMHI.",
+     "explain_en": "Reads the stored images; it asks SENAMHI for nothing.",
+     "when_es": "cada 5 minutos",
+     "when_en": "every 5 minutes",
+     "evidence": "python/tools/radar_vivo.py#recientes"
+    },
+    {
+     "from": "radarvivo",
+     "to": "ingesta",
+     "kind": "data",
+     "label_es": "POST del radar",
+     "label_en": "radar POST",
+     "explain_es": "A /api/tablero/ingesta/radar, con la misma clave de las tormentas. Va la lluvia en celdas, nunca la imagen.",
+     "explain_en": "To /api/tablero/ingesta/radar, with the same key as the storms. It sends rain in cells, never the image.",
+     "when_es": "con cada imagen nueva",
+     "when_en": "with every new image",
+     "evidence": "python/tools/radar_vivo.py#_envia"
     }
    ],
    "fails": [

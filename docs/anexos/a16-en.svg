@@ -702,7 +702,7 @@
     <text class="ar-chip-t" x="1267.5" y="1831" font-size="10">mirar.js</text>
   </g>
   <g class="ar-node-g" id="a16-n-indicadores" data-node="indicadores">
-    <title>«Indicadores» (everything that is read). Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar one says there is no forecast yet. Technology: indicadores.js, lecturas.js.</title>
+    <title>«Indicadores» (everything that is read). Everything that is read, as an alert, risk, performance or metric; each row opens its window. It adds four public documents of the site: warnings, bulletin, series and Memoria. It computes no levels. Piura and Lima go on top, with the satellite and the radar on separate lines: the radar rows say what it marks 2 hours ahead in Piura. Technology: indicadores.js, lecturas.js.</title>
     <rect class="ar-node ar-g-site" x="1112" y="1877" width="264" height="205.4" rx="8"/>
     <rect class="ar-f-site" x="1112" y="1885" width="4" height="189.4" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1124" y="1887" width="30" height="30" rx="7"/>
@@ -715,8 +715,8 @@
     <text class="ar-s" x="1124" y="1984" font-size="11">the site: warnings, bulletin, series and</text>
     <text class="ar-s" x="1124" y="1999.1" font-size="11">Memoria. It computes no levels. Piura and</text>
     <text class="ar-s" x="1124" y="2014.3" font-size="11">Lima go on top, with the satellite and the</text>
-    <text class="ar-s" x="1124" y="2029.5" font-size="11">radar on separate lines: the radar one says</text>
-    <text class="ar-s" x="1124" y="2044.7" font-size="11">there is no forecast yet.</text>
+    <text class="ar-s" x="1124" y="2029.5" font-size="11">radar on separate lines: the radar rows say</text>
+    <text class="ar-s" x="1124" y="2044.7" font-size="11">what it marks 2 hours ahead in Piura.</text>
     <rect class="ar-chip" x="1124" y="2054.4" width="81" height="17" rx="8.5"/>
     <text class="ar-chip-t" x="1130" y="2066.4" font-size="10">indicadores.js</text>
     <rect class="ar-chip" x="1210" y="2054.4" width="63.3" height="17" rx="8.5"/>
