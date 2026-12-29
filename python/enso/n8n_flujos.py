@@ -81,5 +81,5 @@ def check(log: Any, relay: Any, flow: Optional[dict], want: Optional[dict[str, s
         if want.get(name) and version != want[name]:
             log.add("warning", name, "fetch", "n8n-flow-old",
                     f"El flujo «{NAMES[name]}» corre en n8n con la versión {version or 'sin número (anterior al 25-12-2026)'}, y la del "
-                    f"repositorio es {want[name]}. Lo que se arregló después no está en marcha hasta importar "
+                    f"repositorio es {want[name]}. Lo que se arregló después no está en marcha hasta borrar los nodos de ese flujo e importar ahí "
                     f"n8n/dist/{name}.json (docs/n8n.md, «Cambios y actualizaciones»).")
