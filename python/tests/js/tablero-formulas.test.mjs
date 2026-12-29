@@ -348,11 +348,11 @@ test('de 2 a 8 casos no es donde más crece: se miran los que tuvieron 100 o má
   const l = [SEMANAL('20', [200, 260]), SEMANAL('17', [2, 8]), SEMANAL('24', [400, 380]), SEMANAL('01', [99, 300])], donde = ['01', '17', '20', '24'];
   assert.deepEqual(crece('creceMas', { semanas: 1, donde }, ...l), ['+30 %', 'en 4 departamentos; en 2 con 100 o más antes, hasta el 24 oct'].map((x, k) => (k ? x.replace('en 4 departamentos', 'en Amazonas, Madre de Dios y 2 más') : x)));
   assert.match(calcula(F('creceMas', 'dengue-se', { semanas: 1 }), filas(...l)).que, /L20, donde más crece en 1 semana/);
-  assert.match(calcula(F('creceMas', 'dengue-se', { semanas: 1 }), filas(l[2])).que, /L24, donde menos baja/);
+  assert.match(calcula(F('creceMas', 'dengue-se', { semanas: 1 }), filas(SEMANAL('PE', [9, 9]), l[2])).que, /L24, donde menos baja/);
   assert.equal(crece('crecen', { semanas: 1, limite: 20 }, ...l)[0], '1');
   assert.equal(crece('crecen', { semanas: 1, limite: 0, op: 'max' }, ...l)[0], '1');
-  assert.equal(crece('creceMas', { semanas: 1 }, SEMANAL('20', [100, 150]))[0], '+50 %', '100 justos entran');
-  assert.deepEqual(crece('creceMas', { semanas: 1 }, l[1]), ['s/d', 'Ningún departamento tuvo 100 o más antes']);
+  assert.equal(crece('creceMas', { semanas: 1 }, SEMANAL('PE', [9, 9]), SEMANAL('20', [100, 150]))[0], '+50 %', '100 justos entran');
+  assert.deepEqual(crece('creceMas', { semanas: 1 }, SEMANAL('PE', [9, 9]), l[1]), ['s/d', 'Ningún departamento tuvo 100 o más antes']);
 });
 
 test('uno con menos de 5 personas no falta: se sabe que no llegó a 100', () => {
@@ -397,10 +397,11 @@ test('un departamento con una semana más que el país se corta donde el país, 
 test('a un departamento le falta la última semana del país, o dos no cierran igual: no se comparan semanas distintas', () => {
   const hoy = { datosHasta: '2026-11-15T00:00:00Z' }, pais = SEMANAL('PE', [900, 1000, 1200, 1300, 1400], {}), dos = { semanas: 1, donde: ['18', '20'] };
   assert.deepEqual(crece('crece', { semanas: 1, donde: ['18'] }, pais, SEMANAL('18', [100, 200, 300, 310], hoy)), ['s/d', 'No llegó su última semana, y la del país sí']);
-  const distintas = 'No llegaron las mismas semanas de todos los que eligió', de = (mas) => crece('crece', dos, SEMANAL('18', [100, 200, 300, 310, 5]), SEMANAL('20', [100, 200, 300, 310, 5], { ...hoy, ...mas }))[1];
+  const distintas = 'No llegaron las mismas semanas de todos los que eligió', sinPais = 'Sin la historia del país no se sabe qué semanas contar', de = (mas, ...otros) => crece('crece', dos, ...otros, SEMANAL('18', [100, 200, 300, 310, 5]), SEMANAL('20', [100, 200, 300, 310, 5], { ...hoy, ...mas }))[1];
   const con = (serie) => ({ serie: { desde: '2026-10-11', dias: 7, valores: [100, 200, 300, 310, 5], incompletos: 0, ...serie } });
-  assert.deepEqual([de({}), de(con({ incompletos: 1 })), de(con({ valores: [100, 200, 300, 310] })), de(con({ desde: '2026-10-04' }))], ['en Moquegua y Piura; de 620 a 10, hasta el 14 nov', distintas, distintas, distintas]);
-  assert.equal(crece('crece', dos, SEMANAL('18', [1, 2, 3, 4]), SEMANAL('20', [1, 2, 3, 4], { datosHasta: '2026-11-08T00:00:00Z', serie: { desde: '2026-10-11', dias: 1, valores: [1, 2, 3, 4], incompletos: 0 } }))[1], distintas, 'días contra semanas');
+  assert.deepEqual([de({}), de(con({ incompletos: 1 })), de(con({ valores: [100, 200, 300, 310] })), de(con({ desde: '2026-10-04' }))], ['en Moquegua y Piura; de 620 a 10, hasta el 14 nov', sinPais, sinPais, sinPais]);
+  assert.equal(de(con({ incompletos: 1 }), pais), distintas);
+  assert.equal(crece('crece', dos, SEMANAL('18', [1, 2, 3, 4]), SEMANAL('20', [1, 2, 3, 4], { datosHasta: '2026-11-08T00:00:00Z', serie: { desde: '2026-10-11', dias: 1, valores: [1, 2, 3, 4], incompletos: 0 } }))[1], sinPais, 'días contra semanas');
   assert.equal(crece('crece', dos, SEMANAL('18', [100, 200]))[1], 'No llegó el dato de Piura');
 });
 
@@ -492,14 +493,16 @@ test('contra el año pasado se comparan las mismas semanas, y la incompleta sale
 // --- El semáforo ----------------------------------------------------------------------------------------------------------------------
 
 const CORTE = { medida: 'dengue-se', estado: 'propuesta', porque: 'prueba', minimo: 100, rojo: [[{ mira: 'crece-1', desde: 100 }, { mira: 'tasa', desde: 50 }], [{ mira: 'tasa', desde: 200 }]], ambar: [[{ mira: 'crece-1', desde: 25 }]] };
-const color = (valores, gente = 1e6, mas = {}, corte = CORTE) => gravedadDe('dengue-se', '20', filas(SEMANAL('20', valores, mas), deGente('20', gente)), [corte])?.color ?? null;
+/** La del país, con las mismas semanas: sin ella no se sabe cuáles están completas. */
+const PAIS = (valores) => SEMANAL('PE', valores.map(() => 9000)), PAISES = (valores) => SEMANAL('PE', valores, { serie: { desde: '2026-10-11', dias: 7, valores, incompletos: 1 } });
+const color = (valores, gente = 1e6, mas = {}, corte = CORTE) => gravedadDe('dengue-se', '20', filas(PAIS(valores), SEMANAL('20', valores, mas), deGente('20', gente)), [corte])?.color ?? null;
 
 test('una regla pide todas sus condiciones, y basta con una regla', () => {
   assert.deepEqual([color([200, 400]), color([100, 210]), color([2000, 1900]), color([200, 260]), color([200, 210])], ['rojo', 'ambar', 'rojo', 'ambar', 'verde']);
 });
 
-test('si falta algo que podría dar rojo no hay color, y si no cambia nada, sí', () => {
-  assert.equal(color([200, 400], null), null, 'creció el doble y no se sabe la tasa');
+test('si falta algo que podría dar rojo, un ámbar seguro se dice y lo demás no tiene color', () => {
+  assert.equal(color([200, 400], null), 'ambar', 'creció el doble y no se sabe la tasa: por lo menos es ámbar');
   assert.equal(color([200, 210], null), null, 'la tasa sola también puede dar rojo');
   assert.equal(color([null, 400]), null);
   assert.equal(color([200, 210], null, {}, { ...CORTE, rojo: [CORTE.rojo[0]] }), 'verde', 'no llegó a crecer: la tasa que falta ya no cambia nada');
@@ -508,7 +511,24 @@ test('si falta algo que podría dar rojo no hay color, y si no cambia nada, sí'
   assert.equal(gravedadDe('vias', null, filas(PE('vias', 'transporte', { valor: 3 })), [CORTE]), null, 'sin corte no hay color');
 });
 
-test('pasar de 20 a 60 casos no pinta: antes hubo menos del mínimo', () => assert.equal(color([20, 60]), 'verde'));
+test('con pocos casos antes, crecer pinta solo si pasa el corte contado desde el mínimo', () => {
+  const corte = { ...CORTE, rojo: [[{ mira: 'crece-1', desde: 100 }]] }, de = (valores) => gravedadDe('dengue-se', '20', filas(PAIS(valores), SEMANAL('20', valores)), [corte]);
+  assert.deepEqual([[20, 60], [50, 100], [90, 110], [90, 125], [90, 199], [90, 200], [0, 1800]].map((v) => de(v).color), ['verde', 'verde', 'verde', 'ambar', 'ambar', 'rojo', 'rojo']);
+  assert.match(de([90, 1800]).dice, /^pasó de 90 a 1800 en 1 semana; semanas completas/);
+  assert.equal(de([90, 1800]).rumbo, 'peor');
+  const anual = { medida: 'diarreas-se', estado: 'propuesta', porque: 'x', minimo: 100, rojo: [[{ mira: 'anual', desde: 50 }]], ambar: [] }, contra = (antes) => gravedadDe('diarreas-se', null, filas(ANUAL('PE', [900, 900], [antes, antes])), [anual])?.color ?? null;
+  assert.deepEqual([contra(40), contra(0)], ['rojo', null], 'cero en las mismas semanas del año pasado es que falta la historia');
+});
+
+test('sin la historia del país, una semana de más de un departamento no cuenta como completa', () => {
+  const corte = { ...CORTE, rojo: [[{ mira: 'crece-1', desde: 100 }]], ambar: [] }, van = (valores, incompletos = 1) => ({ serie: { desde: '2026-10-11', dias: 7, valores, incompletos } });
+  const demas = (n, s) => Array.from({ length: n }, (_, k) => SEMANAL(String(k + 1).padStart(2, '0'), [500, 500, 500], s ? van([500, 500, 500, 90]) : van([500, 500, 500])));
+  const piura = SEMANAL('20', [100, 300, 200, 10], van([100, 300, 200, 10])), de = (...l) => { const x = gravedadDe('dengue-se', '20', filas(piura, ...l), [corte]); return x && [x.color, x.dice.match(/hasta el .*/)[0]]; };
+  assert.deepEqual(de(PAISES([500, 500, 500])), ['rojo', 'hasta el 24 oct']);
+  assert.deepEqual(de(...demas(12)), ['rojo', 'hasta el 24 oct'], 'como cierran los demás');
+  assert.deepEqual(de(...demas(8), ...demas(16, true).slice(8)), ['rojo', 'hasta el 24 oct'], 'aunque la mayoría traiga la semana de más');
+  assert.equal(de(), null, 'con uno solo no se sabe');
+});
 
 test('de una cifra que todavía puede subir se sabe que ya pasó el corte, y no que no llegará', () => {
   const uno = (mira, lado) => ({ ...CORTE, rojo: [[{ mira, [lado]: 500 }]], ambar: [] }), con = (valores, incompletos, corte) => gravedadDe('dengue-se', null, filas(SEMANAL('PE', valores, { serie: { desde: '2026-11-01', dias: 7, valores, incompletos } })), [corte])?.color ?? null;
@@ -523,11 +543,11 @@ test('de una cifra que todavía puede subir se sabe que ya pasó el corte, y no 
 test('si lo malo es bajar, el corte es «hasta»', () => {
   const camas = (valor) => gravedadDe('camas-disponibles', null, filas(PE('camas-disponibles', 'salud', { valor })), [{ medida: 'camas-disponibles', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', hasta: 100 }]], ambar: [[{ mira: 'valor', hasta: 500 }]] }]);
   assert.deepEqual([50, 100, 400, 900].map((v) => camas(v).color), ['rojo', 'rojo', 'ambar', 'verde']);
-  assert.deepEqual(camas(50), { color: 'rojo', dice: '50', corte: 'hasta 100', mejora: null, rumbo: null, quien: 'un criterio del equipo', propuesta: false, porque: 'x', ojo: null });
+  assert.deepEqual(camas(50), { color: 'rojo', parcial: false, dice: '50', corte: 'hasta 100', mejora: null, rumbo: null, quien: 'un criterio del equipo', propuesta: false, porque: 'x', ojo: null });
 });
 
 test('el color dice cuánto creció, la tasa, qué corte pasó y que es del equipo y provisional', () => {
-  assert.deepEqual(gravedadDe('dengue-se', '20', filas(SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', dice: 'subió 100 % en 1 semana; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en 1 semana y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
+  assert.deepEqual(gravedadDe('dengue-se', '20', filas(PAIS([1, 2]), SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', parcial: false, dice: 'subió 100 % en 1 semana; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en 1 semana y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
 });
 
 test('se compara la cifra que se ve: 84,96 % se lee 85 % y ya es ámbar; 84,94 % no', () => {
@@ -541,7 +561,7 @@ test('con menos de 5 esta semana, las completas igual dicen su color', () => {
 });
 
 test('una baja que ya es buena noticia se marca, y el color sigue siendo el suyo', () => {
-  const corte = { ...CORTE, rojo: [[{ mira: 'tasa', desde: 50 }]], ambar: [], mejora: [[{ mira: 'crece-1', hasta: -20 }]] }, de = (valores) => gravedadDe('dengue-se', '20', filas(SEMANAL('20', valores), deGente('20', 1e6)), [corte]);
+  const corte = { ...CORTE, rojo: [[{ mira: 'tasa', desde: 50 }]], ambar: [], mejora: [[{ mira: 'crece-1', hasta: -20 }]] }, de = (valores) => gravedadDe('dengue-se', '20', filas(PAIS(valores), SEMANAL('20', valores), deGente('20', 1e6)), [corte]);
   assert.deepEqual([[2000, 1000], [2000, 1900], [200, 150], [50, 10]].map((v) => [de(v).color, de(v).mejora]), [['rojo', null], ['rojo', null], ['verde', 'hasta −20 % en 1 semana'], ['verde', null]]);
 });
 
@@ -752,19 +772,21 @@ test('el color de un tema no depende de qué números eligió cada quien, y un r
   assert.match(String(tarjeta(vistas[1], AHORA)), /UCI ocupada/);
 });
 
-test('de lo que nadie eligió, falta el que vino sin dato y no el que no vino', () => {
+test('lo que tiene corte y no llegó falta, haya venido sin dato o no haya venido', () => {
   const falta = (...l) => temaCon(filas(camasDe('camas-disponibles', 'PE', 20000, 50000), ...l), 'sanitario').color.falta.filter((x) => /intensivos ocupadas/.test(x)).length;
-  assert.deepEqual([falta(), falta(camasDe('camas-uci-disponibles', 'PE', null, null, { estado: 'sin_dato' }))], [0, 1]);
+  assert.deepEqual([falta(), falta(camasDe('camas-uci-disponibles', 'PE', null, null, { estado: 'sin_dato' }))], [1, 1]);
+  const con = filas(camasDe('camas-disponibles', 'PE', 20000, 50000), camasDe('camas-uviclin-libres', 'PE', 60, 100), camasDe('camas-dengue-ocupadas', 'PE', 5, null), PE('medicinas', 'medicinas', { valor: 1 }));
+  assert.equal(temaCon(con, 'sanitario').color.palabra, 'Incompleto', 'todo en calma y sin la fila de cuidados intensivos no es verde');
 });
 
 test('si no llegó el total del país, o está vencido, un departamento en rojo se sigue viendo en su tarjeta', () => {
   const uci = (codigo, libres, camas, mas) => camasDe('camas-uci-disponibles', codigo, libres, camas, mas), sube = (codigo) => SEMANAL(codigo, [100, 100, 100, 100, 100, 100, 100, 300, 300]);
   const tarjetaDe = (id, ...l) => { const t = temaCon(filas(...l), id); return [String(tarjeta(t, AHORA)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), t.color.palabra]; };
-  const [dengue, color] = tarjetaDe('enfermedades', sube('20'), deGente('20', 1e5)), [uciSola] = tarjetaDe('sanitario', uci('20', 1, 100)), [vencida] = tarjetaDe('sanitario', uci('PE', 500, 1000, { estado: 'atrasado' }), uci('20', 1, 100));
+  const [dengue, color] = tarjetaDe('enfermedades', sube('20'), deGente('20', 1e5), SEMANAL('24', Array(9).fill(100))), [uciSola] = tarjetaDe('sanitario', uci('20', 1, 100)), [vencida] = tarjetaDe('sanitario', uci('PE', 500, 1000, { estado: 'atrasado' }), uci('20', 1, 100));
   assert.match(dengue, /s\/d casos de dengue [^i]*?No llegó su fuente En rojo: 1 dep\./);
   assert.equal(color, 'Incompleto', 'un departamento no le pone color al país');
   for (const dice of [uciSola, vencida]) assert.match(dice, /En rojo: UCI ocupada, 1 dep\./);
-  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 60, 100))[0], /En rojo|UCI/, 'sin ninguno en rojo no se agrega un hueco');
+  assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 60, 100))[0], /En rojo|UCI/, 'sin ninguno en rojo no se nombra');
   assert.doesNotMatch(tarjetaDe('sanitario', uci('20', 1, 100, { estado: 'atrasado' }))[0], /En rojo/, 'el dato vencido de un departamento tampoco pinta');
 });
 
@@ -806,6 +828,25 @@ test('cuánto creció dice hasta qué día, que no es el de la semana del rengl�
   assert.deepEqual(de([100, 100, 100, 100, 200, 200, 50]), { velocidad: 'subió 100 % en 2 sem al 12 dic', acumulado: '850 desde nov' });
   assert.equal(de([100, 100, 100, 100, 100, 100, 50]).velocidad, 'sin cambio en 2 sem al 12 dic');
   assert.equal(de([10, 10, 10, 10, 20, 20, 50]).velocidad, '', 'antes hubo 20: el semáforo tampoco dice que creció');
+});
+
+test('un cambio que se redondea no parece cruzar un corte que no cruza', () => {
+  const corte = [{ medida: 'dengue-se', estado: 'propuesta', porque: 'x', minimo: 100, rojo: [[{ mira: 'crece-2', desde: 25 }]], ambar: [[{ mira: 'crece-2', desde: 10 }]] }];
+  const de = (ahora) => { const t = conSemaforo(cincoTemas(filas(SEMANAL('PE', [500, 500, ahora, ahora]))), filas(SEMANAL('PE', [500, 500, ahora, ahora])), corte).find((x) => x.id === 'enfermedades').numeros.find((x) => x.id === 'dengue'); return [t.semaforo.color, t.velocidad]; };
+  assert.deepEqual([623, 625, 650].map(de), [['ambar', 'subió 24,6 % en 2 sem al 7 nov'], ['rojo', 'subió 25 % en 2 sem al 7 nov'], ['rojo', 'subió 30 % en 2 sem al 7 nov']]);
+});
+
+test('un ámbar que ya se cumple se dice aunque falte saber si es rojo, y su tema también lo dice', () => {
+  const serie = { desde: '2026-12-01', dias: 1, valores: Array(27).fill(60), incompletos: 0 }, t = temaCon(filas(PE('agua-cortes', 'agua', { valor: 60, serie })), 'servicios'), agua = t.numeros.find((x) => x.id === 'agua').semaforo;
+  assert.deepEqual([agua.color, agua.parcial], ['ambar', true]);
+  assert.match(lineasDe(agua)[0][1], /podría ser rojo$/);
+  assert.deepEqual([t.color.parcial, t.color.cuentan.find((x) => x.id === 'agua').parcial], [true, true]);
+});
+
+test('pasado un año, lo que suma la temporada se calla en vez de juntar dos', async () => {
+  const { desdeInicio } = await trae('serie.js');
+  const de = (n) => desdeInicio({ desde: '2026-11-01', dias: 7, valores: Array(n).fill(10), incompletos: 0 });
+  assert.deepEqual([de(52).valor, de(53).falta], [520, 'Ya empezó otra temporada y no se actualizó desde cuándo sumar']);
 });
 
 test('la explicación del semáforo dice quién dio el dato y hasta qué día llega, en hora de Lima', () => {

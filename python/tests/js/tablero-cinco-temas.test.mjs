@@ -653,7 +653,7 @@ test('un color que lo que falta podría subir lo dice en la tarjeta y en su cál
   const base = { rango: null, chip: 'conteo', palabra: 'Sin color' }, c = (rango, mas) => ({ id: 'x', titulo: 'x', corto: 'x', rango, oficial: false, motivo: '', dice: '', corte: '', quien: '', ...mas }), f = filas(vias(15), cortes(60)), t = cincoTemas(f).find((x) => x.id === 'servicios');
   const ve = (...l) => { const con = { ...t, color: nivelTema(l, base) }; return [/falta otro dato/.test(String(tarjeta(con, AHORA))), /podría ser más alto/.test(explicaTema(con, AHORA).lineas[0][1])]; };
   const sinLlegar = c(null, { motivo: 'dato' });
-  assert.deepEqual([ve(c(2), sinLlegar), ve(c(1), sinLlegar), ve(c(3), sinLlegar), ve(c(2), c(null, { motivo: 'corte' })), ve(c(2), c(0))], [[true, true], [true, true], [false, false], [false, false], [false, false]]);
+  assert.deepEqual([ve(c(2), sinLlegar), ve(c(1), sinLlegar), ve(c(3), sinLlegar), ve(c(2), c(null, { motivo: 'corte' })), ve(c(2), c(0)), ve(c(2, { parcial: true }), c(0)), ve(c(3), c(2, { parcial: true }))], [[true, true], [true, true], [false, false], [false, false], [false, false], [true, true], [false, false]]);
   assert.doesNotMatch(explicaTema({ ...t, color: nivelTema([c(0), sinLlegar], base) }, AHORA).lineas[0][1], /más alto/, '«Incompleto» ya lo dice');
 });
 

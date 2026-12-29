@@ -75,6 +75,8 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 | T370 | 28 dic 2026 | Una fórmula usa un solo indicador, y su nombre se arma solo | No se puede dividir un indicador entre otro ni ponerle nombre | Mezclar fuentes de distinta fecha daría números que nadie publicó | Si piden una combinación concreta: se agrega como indicador |
 | T371 | 28 dic 2026 | La bandera usa las mismas palabras que los avisos oficiales: rojo, ámbar y verde | Quien solo mira el color puede confundirlos | Son las que pidió el propietario; la bandera y la explicación los separan | Después de probarlo con cinco personas |
 | T372 | 28 dic 2026 | El crecimiento deja fuera las semanas que todavía reciben casos | Llega una o dos semanas tarde | Contarlas escondía casi la mitad del alza. La cifra grande sí muestra la última, y dice que puede subir | Cuando haya una estimación de lo que falta, comprobada con semanas pasadas |
+| T398 | 29 dic 2026 | Con pocos casos antes y muchos ahora, el alza se compara contra el mínimo del corte y no contra lo que hubo | El porcentaje usado es menor que el real | Es lo menos que pudo crecer: con 2 casos antes, el porcentaje real no significa nada. Se dicen las dos cifras | Cuando el equipo acuerde los mínimos |
+| T399 | 29 dic 2026 | Un indicador con corte que no llegó deja a su tema «Incompleto» en vez de verde | Con una fuente caída por días, el tema no vuelve a verde | Verde diría que ningún indicador llega a su corte, y no se sabe | Si una fuente deja de publicar, se quita su corte |
 | T363 | 28 dic 2026 | Cortes fijos y no límites estadísticos | Un cambio al azar cerca del corte cambia el color | Se leen sin saber estadística; piden nivel y crecimiento a la vez, y suman dos semanas para no seguir un solo dato | Con un año de historia por indicador |
 | T364 | 28 dic 2026 | Un corte se cambia en el código y se publica | No lo cambia cualquiera al momento | Queda quién, cuándo y por qué, y pasa las pruebas | Si se cambian más de una vez por semana |
 | T365 | 28 dic 2026 | Los fallecidos y otros acumulados no llevan color | Lo más grave sale sin bandera | Un acumulado nunca baja: se quedaría en rojo | Cuando se cuenten los nuevos por semana |
@@ -109,3 +111,17 @@ Al quitar una por una las fuentes de un documento real salió otra, que también
 | Qué pasaba | Qué hace ahora | Prueba |
 |---|---|---|
 | Si faltaba el dato que tenía a un tema en rojo, el tema pasaba a ámbar y la tarjeta no decía que ese color podía ser más alto | Junto a lo que manda dice «falta otro dato», y el cálculo empieza con «Falta un dato: el color podría ser más alto». En rojo no lo dice: ya no puede subir | `un color que lo que falta podría subir…` y `test_un_tema_en_ambar_con_un_dato_sin_llegar…` |
+
+Una revisión separada de la versión conjunta, con un revisor que no la escribió, halló diez; siete eran de esta parte y se reprodujeron:
+
+| Qué pasaba | Qué hace ahora | Prueba |
+|---|---|---|
+| Sin la historia del país, una semana de más de un departamento contaba como completa: Piura pasaba de rojo a verde | Se corta en la semana que cierran juntos los demás; con uno solo no hay color | `sin la historia del país, una semana de más…` |
+| Si una fila con corte en rojo no llegaba, el tema quedaba en verde | «Incompleto», y dice cuál falta. Cambia lo que se había decidido en la primera ronda | `lo que tiene corte y no llegó falta…` |
+| En un orden propio, un tema en rojo por criterio del equipo podía quedar último | Va primero, igual que ya volvía si se quitaba | `en un orden propio, el rojo del equipo…` |
+| Pasar de 90 a 1800 casos quedaba en verde, porque antes hubo menos del mínimo | Se compara contra el mínimo y se dicen las dos cifras | `con pocos casos antes, crecer pinta solo si…` |
+| Un ámbar seguro desaparecía si no se sabía si llegaba a rojo | Sale en ámbar y dice que podría ser rojo | `un ámbar que ya se cumple se dice…` |
+| 24,6 % se escribía «25 %» en ámbar, con el rojo desde 25 % | Lleva un decimal si al redondear parece cruzar un corte | `un cambio que se redondea…` |
+| Desde noviembre de 2027, «desde nov» sumaría dos temporadas | Se calla y dice que falta actualizar la fecha | `pasado un año, lo que suma la temporada…` |
+
+Con los datos del 28 de diciembre cambian 4 de 624 colores. Callao, en hospitalizados por dengue, pasa de ámbar a rojo: de 19 a 45 en dos semanas.

@@ -11,7 +11,7 @@ import { suelto } from './donde.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';
 import { CASOS_MINIMOS } from './modelo1.js';
-import { conCuantos, alPais, cerrada, contraElAno, crecimiento, desdeInicio, hastaDe, quizasLlega, SEMANAS, serieDe, sumaSeries, TEMPORADA } from './serie.js';
+import { conCuantos, alPais, cerrada, contraElAno, crecimiento, desdeInicio, hastaDe, quizasLlega, SEMANAS, serieDe, sinElPais, sumaSeries, TEMPORADA } from './serie.js';
 import { desdeAntes } from './temas.js';
 import { fechaCorta } from './tiempo.js';
 
@@ -153,7 +153,11 @@ function conPais(m, filas) {
 /** El indicador de una medida en un lugar: «PE» o un departamento. */
 export const indicadorDe = (m, codigo, filas) => delPais(deFila(m.fila, filas), m.familia, codigo);
 /** Lo mismo, con su historia y hasta la misma semana que el país. */
-export const serieEn = (m, i, filas) => alPais(serieDe(m, i), serieDe(m, indicadorDe(m, m.sitio || 'PE', filas)));
+export function serieEn(m, i, filas) {
+  const pais = indicadorDe(m, m.sitio || 'PE', filas), suya = serieDe(m, i), del = serieDe(m, pais);
+  if (i === pais) return suya;
+  return alPais(suya, del.falta ? sinElPais(deFila(m.fila, filas).filter((x) => x.familia === m.familia && x.ambito.nivel === 'departamento').map((x) => serieDe(m, x))) : del);
+}
 /** Con historia, también entra el que esta semana tiene menos de 5: las semanas que se comparan son otras. */
 const conHistoria = (con) => (con.falta === undefined ? { ...con, son: [...con.son, ...con.pocos], pocos: [] } : con);
 /** ¿Esta fórmula sale del total que publica la fuente y no de una lista de lugares? */

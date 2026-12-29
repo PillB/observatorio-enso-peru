@@ -79,14 +79,16 @@ franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué cor
 **Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
 `estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
 
-- Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar rojo, o si el indicador no tiene corte.
+- Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar ámbar o rojo, o si el indicador no tiene corte. Si el ámbar ya se cumple y solo falta saber si es rojo, sale en ámbar y dice que podría ser rojo.
+- Lo que tiene corte y no llegó cuenta como dato que falta, aunque la fuente no lo haya mencionado: su tema no puede quedar en verde.
 - Verde quiere decir «no llega a ninguno de los cortes», y no «sin peligro».
 - El corte se compara con la cifra como se lee, con un decimal: si dice 25 % y el corte es 25 %, lo pasa.
-- Una historia que terminó más de 28 días antes que el dato no da color ni crecimiento, y se dice hasta dónde llegó. La de un departamento se corta donde termina la del país.
+- Una historia que terminó más de 28 días antes que el dato no da color ni crecimiento, y se dice hasta dónde llegó. La de un departamento se corta donde termina la del país. Si la del país no llegó, se corta en la semana más temprana que cierran juntos al menos la cuarta parte de los departamentos; con uno solo no hay color.
+- Un crecimiento necesita un mínimo de casos antes, el de su corte. Si antes hubo menos y ahora también, no se dice que creció. Si ahora hay más, se compara contra ese mínimo, que es lo menos que pudo crecer, y se dicen las dos cifras: «pasó de 19 a 45».
 - Un número sin bandera dice por qué al tocarlo: le falta un dato para comparar, o el equipo no tiene corte para él. «Sin color» sale en la tarjeta solo si hay departamentos en rojo o en ámbar.
 - De una cifra que todavía puede subir, o que es un mínimo, se sabe que ya pasó un corte y nunca que no llegará: puede dar rojo o ámbar, y no verde.
 - Un corte en casos o en camas es del país. En un departamento solo vale una tasa, un porcentaje o un cambio.
-- Si el país no está en rojo y hay departamentos que sí, el número lo dice: «⚑ 8 dep. en rojo». Si alguien quitó un número que está en rojo, se nombra debajo del tema.
+- Si el país no está en rojo y hay departamentos que sí, el número lo dice: «En rojo: 8 dep.», también si el total del país no llegó. Si alguien quitó un número que está en rojo, se nombra debajo del tema.
 - «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
 - En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 

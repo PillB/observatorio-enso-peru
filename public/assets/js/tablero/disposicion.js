@@ -58,7 +58,8 @@ export function porQueSigue(f, altos, peso = 0) {
 
 // --- El orden de la persona ------------------------------------------------------------------------------------------
 
-const urgencia = (f, altos) => (ultimoRango(f) >= 2 ? ultimoRango(f) : altos.get(f.id) || 0);
+/** El rojo del equipo cuenta como el de una institución: así también vuelve lo que se quitó (porQueSigue). */
+const urgencia = (f, altos) => (f.color?.rango === 3 ? 3 : ultimoRango(f) >= 2 ? ultimoRango(f) : altos.get(f.id) || 0);
 
 /** Los temas en el orden de la persona, con lo rojo primero y lo naranja después: en un orden propio, un rojo puede haber
  * quedado último. Cuenta también el que estuvo alto y cuya fuente calló. */

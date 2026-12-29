@@ -1,7 +1,7 @@
 // El único lugar donde se decide el color de un tema: recibe lo que lleva dentro y devuelve el color, quién manda y su explicación. El botón, la
 // barra, el globo y la ventana del tema leen solo esto. Funciones puras, sin HTML; de dónde sale cada componente, en color-tema.js.
 //
-// Un componente es {id, titulo, corto, rango, oficial, motivo, dice, corte, hora, turno, quien, rumbo, cambio}. ``rango``: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 sin alerta o
+// Un componente es {id, titulo, corto, rango, oficial, motivo, dice, corte, hora, turno, quien, rumbo, cambio, parcial}. ``rango``: 3 rojo, 2 naranja o ámbar, 1 amarillo, 0 sin alerta o
 // ``null`` si no tiene color, y entonces ``motivo`` dice por qué: «dato» (falta o venció) o «corte» (nadie fijó desde cuánto alertarse).
 import { giro, PALABRA } from './cifras.js';
 
@@ -25,7 +25,7 @@ export function nivelTema(componentes, nivel) {
   const cuentan = componentes.filter((x) => x.rango !== null).sort(peorPrimero), sin = (motivo) => componentes.filter((x) => x.rango === null && x.motivo === motivo).map((x) => x.titulo);
   const [peor] = cuentan, falta = sin('dato'), mandan = peor?.rango ? cuentan.filter((x) => x.rango === peor.rango) : [];
   const es = mandan.length ? { rango: peor.rango, chip: `r${peor.rango}`, palabra: palabraDe(peor), equipo: !peor.oficial } : enCalma(cuentan, falta, nivel);
-  return { rango: es.rango, chip: es.chip, palabra: es.palabra, equipo: Boolean(es.equipo), mandan, cuentan, falta, sinCorte: sin('corte'), parcial: mandan.length > 0 && es.rango < 3 && falta.length > 0 };
+  return { rango: es.rango, chip: es.chip, palabra: es.palabra, equipo: Boolean(es.equipo), mandan, cuentan, falta, sinCorte: sin('corte'), parcial: mandan.length > 0 && es.rango < 3 && (falta.length > 0 || cuentan.some((x) => x.parcial)) };
 }
 /** Hacia dónde va un componente: lo que dice su serie o, si no la tiene, lo que cambió desde la lectura anterior. */
 const rumboDe = (x, ahora) => x.rumbo || giro(x.cambio, ahora)?.tono || null;

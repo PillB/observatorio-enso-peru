@@ -11,10 +11,18 @@ import { fechaCorta } from './tiempo.js';
 const PERIODO = { 1: 'en 1 semana', 2: 'en 2 semanas', 4: 'en 4 semanas' };
 const CIEN_MIL = 1e5, SIN = { v: null };
 
-/** Con pocos casos antes no se dice que creció: ``pocos`` hace que la condición no se cumpla, sea cual sea su lado. */
+/** Con pocos casos antes, un porcentaje exagera: de 2 a 8 es +300 %. Si ahora también son pocos, no se dice que creció (``pocos``: la condición no se cumple).
+ * Si ahora pasan del mínimo, se compara contra el mínimo, que es lo menos que pudo crecer (``seguro``), y se dicen las dos cifras (``salto``). Sin esto, pasar
+ * de 90 a 1800 quedaba en verde. */
+function conPiso(t, minimo, anual) {
+  if (t.antes === undefined || t.antes >= minimo) return { v: t.valor ?? null, pocos: false };
+  if (t.ahora <= minimo) return { v: t.valor ?? null, pocos: true };
+  if (anual && t.antes === 0) return SIN; // muchos hoy y ninguno hace un año: lo más probable es que falte la historia
+  return { v: t.valor ?? null, seguro: 100 * (t.ahora - minimo) / minimo, salto: `pasó de ${fmtNumber(t.antes, 0)} a ${fmtNumber(t.ahora, 0)}` };
+}
 const deCambio = (mide, n, dice, sirve) => ({
-  completas: true, cambio: true,
-  lee: ({ serie, minimo }) => { const t = mide(serie, n); return { v: t.valor ?? null, pocos: t.antes < minimo, nota: conCuantos(t) }; },
+  completas: true, cambio: true, periodo: dice,
+  lee: ({ serie, minimo }) => { const t = mide(serie, n); return { ...conPiso(t, minimo, mide === contraElAno), nota: conCuantos(t) }; },
   dice: (v) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 1)} % ${dice}`, corte: (v) => `${porcientoConSigno(v)} ${dice}`, sirve,
 });
 const deCrece = (n) => deCambio(crecimiento, n, PERIODO[n], (m) => Boolean(m.serie));
@@ -50,7 +58,7 @@ export function esCorte(c) {
 
 /** true, false o null si no se sabe. De un mínimo se sabe que ya pasó un corte, y nunca que no llegará. */
 function seCumple(c, de) {
-  const { v, pocos, piso } = MIRA[c.mira].lee(de), alza = c.hasta === undefined;
+  const { v: suyo, seguro, pocos, piso } = MIRA[c.mira].lee(de), v = seguro ?? suyo, alza = c.hasta === undefined;
   if (pocos) return false;
   if (v === null) return null;
   const si = alza ? comoSeVe(v) >= c.desde : comoSeVe(v) <= c.hasta;
@@ -72,17 +80,16 @@ const cortesDe = (regla, m) => regla.map((c) => `${lado(c)} ${MIRA[c.mira].corte
 /** Todo lo que miran sus cortes y se sabe, cumpla o no: el color solo no dice si crece o si ya es mucho. */
 function loQueSeVe(corte, de) {
   const miras = [...new Set([...corte.rojo, ...corte.ambar, ...(corte.mejora || [])].flat().map((c) => c.mira))].map((id) => [MIRA[id], MIRA[id].lee(de)]);
-  const ve = miras.filter(([, { v, pocos }]) => v !== null && !pocos), hasta = ve.some(([mira]) => mira.completas) ? `; semanas completas, hasta el ${fechaCorta(hastaDe(cerrada(de.serie)))}` : '';
-  return ve.map(([mira, { v, piso, nota = '' }]) => `${piso ? 'al menos ' : ''}${mira.dice(v, de.m)}${nota}`).join('; ') + hasta;
+  const ve = miras.filter(([, { v, salto, pocos }]) => (v !== null || salto) && !pocos), hasta = ve.some(([mira]) => mira.completas) ? `; semanas completas, hasta el ${fechaCorta(hastaDe(cerrada(de.serie)))}` : '';
+  return ve.map(([mira, { v, piso, salto, nota = '' }]) => `${piso ? 'al menos ' : ''}${salto ? `${salto} ${mira.periodo}` : mira.dice(v, de.m)}${nota}`).join('; ') + hasta;
 }
-/** [color, la regla que se cumplió], o ``null`` si falta algo que podría cambiarlo. */
+/** [color, la regla que se cumplió, ¿podría ser rojo?], o ``null`` si falta algo y no se sabe ni que sea ámbar. Un ámbar que ya se cumple se dice aunque no se
+ * sepa si llega a rojo: callarlo escondería una alerta segura. */
 function colorDe(corte, de) {
-  for (const color of ['rojo', 'ambar']) {
-    const regla = cualSeCumple(corte[color], de);
-    if (regla === null) return null;
-    if (regla) return [color, regla];
-  }
-  return ['verde', null];
+  const [rojo, ambar] = [corte.rojo, corte.ambar].map((reglas) => cualSeCumple(reglas, de));
+  if (rojo) return ['rojo', rojo, false];
+  if (ambar) return ['ambar', ambar, rojo === null];
+  return rojo === null || ambar === null ? null : ['verde', null, false];
 }
 
 /** La regla de «ya es buena noticia» que se cumple, o ``null``. */
@@ -96,13 +103,13 @@ const QUIETO = 5; // en %: menos que eso, en dos semanas, es lo mismo
 /** Hacia dónde va, si sus cortes miran cuánto crece: «peor», «mejor», «igual» o ``null``. Contra el año pasado no sirve: no dice si hoy sube. */
 function rumboDe(corte, de) {
   const c = [...corte.rojo, ...corte.ambar].flat().find((x) => x.mira.startsWith('crece-'));
-  const { v, pocos } = c ? MIRA[c.mira].lee(de) : SIN;
+  const { v: suyo, seguro, pocos } = c ? MIRA[c.mira].lee(de) : SIN, v = seguro ?? suyo;
   if (v === null || pocos) return null;
   return Math.abs(v) < QUIETO ? 'igual' : v > 0 === (c.hasta === undefined) ? 'peor' : 'mejor';
 }
 /** El color y con qué se explica. ``mejora`` y ``rumbo`` no lo cambian. */
-function explica([color, regla], corte, de) {
-  return { color, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
+function explica([color, regla, parcial], corte, de) {
+  return { color, parcial, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
 }
 
 function conCorte(corte, de) {

@@ -291,6 +291,12 @@ test('en un orden propio, lo rojo va primero y lo naranja después; lo demás, c
   assert.deepEqual(ve(dibujada(filas, P.DE_SIEMPRE)), ['lluvia', 'rios', 'agua', 'salud', 'social'], 'sin orden propio, el de siempre no cambia');
 });
 
+test('en un orden propio, el rojo del equipo también va primero, y su ámbar no', () => {
+  const del = (rango) => ({ color: { rango } }), filas = [fila('lluvia', 'r2'), fila('agua', 'conteo', del(3)), fila('salud', 'conteo', del(2)), fila('rios')];
+  const pref = P.conOrden(P.DE_SIEMPRE, 'tarjetas', ['rios', 'salud', 'lluvia', 'agua']);
+  assert.deepEqual(ve(dibujada(filas, pref)), ['agua', 'lluvia', 'rios', 'salud']);
+});
+
 test('una crisis en curso que no lleva nivel cuenta como naranja mientras no se sepa que terminó', () => {
   const visto = recuerda([fila('social', 'conteo', { grupo: 'crisis' })], new Map());
   assert.deepEqual([...visto], [['social', 2]]);

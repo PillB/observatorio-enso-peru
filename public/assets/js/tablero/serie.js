@@ -11,6 +11,7 @@ import { DIA, fechaCorta, ms, sumaDias } from './tiempo.js';
 /** Desde cuándo se cuenta la temporada: el primer día de la semana epidemiológica 44. */
 export const TEMPORADA = '2026-11-01';
 export const SEMANAS = [1, 2, 4];
+const UN_ANO = 364 * DIA; // 52 semanas: pasadas esas, la suma juntaría dos temporadas
 
 const suma = (l) => l.reduce((a, b) => a + b, 0);
 const SON_POCOS = { falta: 'Uno tiene menos de 5 personas: no se da su historia' };
@@ -53,12 +54,22 @@ export function serieDe(m, i) {
 /** La de un departamento, con las mismas semanas que la del país y las mismas por completar. Una fuente puede adelantarle una semana a unos
  * departamentos y a otros no: contarla compararía semanas distintas. */
 export function alPais(serie, pais) {
-  if (serie.falta || pais.falta || !seSabe(serie) || !seSabe(pais)) return serie;
+  if (pais.falta && !serie.falta) return { falta: pais.falta };
+  if (serie.falta || !seSabe(serie) || !seSabe(pais)) return serie;
   const fin = (s) => inicioDe(s, s.valores.length), sobran = Math.round((fin(serie) - fin(pais)) / (serie.dias * DIA)), van = serie.valores.length - sobran;
   if (fin(serie) - fin(pais) !== sobran * serie.dias * DIA) return { falta: 'Sus semanas no empiezan el mismo día que las del país' };
   if (sobran < 0) return { falta: 'No llegó su última semana, y la del país sí' };
   const { haceUnAno } = serie;
   return { ...serie, valores: serie.valores.slice(0, van), incompletos: Math.max(serie.incompletos - sobran, pais.incompletos), ...(haceUnAno && { haceUnAno: haceUnAno.slice(0, van) }) };
+}
+
+const SIN_PAIS = { falta: 'Sin la historia del país no se sabe qué semanas contar' };
+/** Hasta qué semana comparar si no llegó la del país: la más temprana que cierran juntos al menos la cuarta parte de los departamentos, y nunca uno solo. No
+ * la de la mayoría: en diciembre de 2026, trece de 25 traían una semana de más que todavía podía subir. */
+export function sinElPais(series) {
+  const van = series.filter((s) => !s.falta && seSabe(s)).map((s) => [hastaDe(cerrada(s)), s]), bastan = Math.max(2, van.length / 4);
+  const [hasta] = van.map(([fin]) => fin).sort().filter((fin) => van.filter(([f]) => f === fin).length >= bastan);
+  return hasta ? cerrada(van.find(([fin]) => fin === hasta)[1]) : SIN_PAIS;
 }
 
 /** La suma de varias series, período por período; {falta} si a una le falta algo o si no son de los mismos períodos: sumarlas mezclaría semanas. */
@@ -144,6 +155,7 @@ export const contraElAno = (serie, semanas) => enPorcentaje(dosAnos(serie, seman
 export function desdeInicio(serie, inicio = TEMPORADA) {
   if (serie.falta) return serie;
   if (!seSabe(serie)) return SIN_SABER;
+  if (inicioDe(serie, serie.valores.length) - ms(`${inicio}T00:00:00Z`) > UN_ANO) return { falta: 'Ya empezó otra temporada y no se actualizó desde cuándo sumar' };
   const van = serie.valores.filter((_, k) => inicioDe(serie, k) >= ms(`${inicio}T00:00:00Z`));
   if (inicioDe(serie, 0) > ms(`${inicio}T00:00:00Z`)) return { falta: 'Su historia empieza después del 1 de noviembre' };
   if (!van.length) return { falta: 'Todavía no hay ninguna semana desde el 1 de noviembre' };

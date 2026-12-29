@@ -4,7 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { colorDe } from './color-tema.js';
 import { CORTES } from './cortes-gravedad.js';
-import { indicadorDe, listo, serieEn } from './formulas.js';
+import { comoSeVe, indicadorDe, listo, serieEn } from './formulas.js';
 import { esPorDepartamento, gravedadDe, hayCorte, minimoDe } from './gravedad.js';
 import { medidaDe, MEDIDAS } from './medidas.js';
 import { cerrada, crecimiento, desdeInicio, hastaDe } from './serie.js';
@@ -48,21 +48,26 @@ export function semaforoDe(x, filas, cortes = CORTES) {
  * antes hubo menos casos que el mínimo de su corte: el semáforo tampoco dice entonces que creció. */
 const CORRE = ['dengue', 'leptospirosis', 'neumonias', 'diarreas', 'respiratorias', 'camas-dengue'];
 const medidaQueCorre = (x) => (x.hay && !x.viejo && CORRE.includes(x.id) ? medidaDe(medidaDelNumero(x)) : null);
-const enDosSemanas = (v, serie) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 0)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
+/** Sin decimales, salvo que al redondear parezca que cruza un corte que no cruza: 24,6 % en ámbar no se escribe «25 %» si el rojo empieza en 25. */
+function cifraDeCambio(v, id, cortes) {
+  const suyos = cortes.filter((c) => c.medida === id).flatMap((c) => [...c.rojo, ...c.ambar].flat()).filter((c) => c.mira.startsWith('crece-')).map((c) => c.desde ?? c.hasta);
+  return fmtNumber(Math.abs(v), suyos.some((c) => Math.round(v) >= c !== comoSeVe(v) >= c) ? 1 : 0);
+}
+const enDosSemanas = (v, serie, id, cortes) => `${Math.round(Math.abs(v)) ? `${v < 0 ? 'bajó' : 'subió'} ${cifraDeCambio(v, id, cortes)} %` : 'sin cambio'} en 2 sem al ${fechaCorta(hastaDe(cerrada(serie)))}`;
 export function ritmoDe(x, filas, cortes = CORTES) {
   const m = medidaQueCorre(x);
   if (!m) return { velocidad: '', acumulado: '' };
   const serie = serieEn(m, indicadorDe(m, m.sitio || 'PE', filas), filas), t = crecimiento(serie, 2), suma = x.boletin ? desdeInicio(serie) : {};
   return {
-    velocidad: !x.cambio?.delta && Number.isFinite(t.valor) && t.antes >= minimoDe(m.id, cortes) ? enDosSemanas(t.valor, serie) : '',
+    velocidad: !x.cambio?.delta && Number.isFinite(t.valor) && t.antes >= minimoDe(m.id, cortes) ? enDosSemanas(t.valor, serie, m.id, cortes) : '',
     acumulado: Number.isFinite(suma.valor) ? `${fmtNumber(suma.valor)} desde nov` : '',
   };
 }
 /** Lo que tiene corte en este tema y no está en ninguno de sus números. Va a ``despues``: da color, se ve al abrir el tema y, en rojo, se nombra en la tarjeta. Sin esto
- * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que ni siquiera vino en el documento no entra, salvo que algún departamento esté en rojo o en ámbar: que falta su
- * fuente ya lo dice el número de siempre que sale de ella. */
+ * el color dependería de qué números eligió cada quien, y un rojo que nadie eligió no saldría en ningún lado. Uno que
+ * ni siquiera vino en el documento también entra, y dice que falta: si no, un rojo cuya fila deja de llegar pasaría a verde sin avisar. */
 function conLosDemas(t, filas, cortes) {
-  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id) && (indicadorDe(m, m.sitio || 'PE', filas) || hayPeores(porDepto(m.id, filas, cortes))));
+  const estan = new Set([...t.numeros, ...t.despues].map(medidaDelNumero)), faltan = cortes.map((c) => medidaDe(c.medida)).filter((m) => m?.tema === t.id && hayCorte(m.id, cortes) && !estan.has(m.id));
   return [...t.despues, ...faltan.map((m) => listo(m, filas))];
 }
 /** Los temas con el semáforo puesto en cada número y, con todos juntos, el color del tema (color-tema.js). */
@@ -84,7 +89,7 @@ export function peorAdentro({ color, en }) {
 const lista = (titulo, l) => l.length > 0 && [titulo, l.join(', ')];
 /** Todo lo que hay que saber del color, para su explicación y su ventana: [título, texto]. */
 export const lineasDe = (s) => [
-  [`${nombreDe(s)} en el país`, s.dice],
+  [`${nombreDe(s)} en el país`, `${s.dice}${s.parcial ? '. Falta un dato: podría ser rojo' : ''}`],
   ['Corte', `${s.corte}. Es ${s.quien}, no un aviso oficial.`],
   ['Dato', s.fuente && `${s.fuente}${s.hora ? `, hasta el ${fechaCorta(diaLima(Date.parse(s.hora)))}` : ''}.`],
   ['Ojo', s.ojo],
