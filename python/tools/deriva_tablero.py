@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -38,6 +38,7 @@ AHORA = desde_iso("2026-12-24T15:19:00Z")
 #: Las salas del CDC y las camas se archivaron cuatro días después: sus lectores corren a esa hora.
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
+LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas"
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
 #: Lo que piden los dos boletines de precios; ``midagri-lista.html`` a secas es del de abastecimiento.
@@ -154,6 +155,11 @@ def _notas_del_mtc(ctx: Contexto):
     return ext_mtc_notas.notas(ctx)
 
 
+def _lagunas(ctx: Contexto):
+    """Las respuestas archivadas son del 28 de diciembre por la noche: van con la hora en que se leyeron."""
+    return ext_lagunas.lagunas(Contexto(desde_iso("2026-12-29T04:30:00Z"), ctx.pedir, ctx.estado))
+
+
 def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
     """Los hechos sueltos salen de lo que acaba de leer el lector de su conteo, sin pedir nada: aquí, los dos seguidos."""
     def lee(ctx: Contexto):
@@ -166,6 +172,7 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
+           ext_lagunas.INAIGEM.id: _lagunas,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
 RESPALDOS = [(ext_boletines.EDA, ext_boletines._pdf_diarreas), (ext_boletines.IRA, ext_boletines._pdf_respiratorias)]
@@ -173,7 +180,7 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
-    if carpeta := next((c for empieza, c in (("coen", COEN), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
+    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
         return pedir_de(carpeta)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)

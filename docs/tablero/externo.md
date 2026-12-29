@@ -34,6 +34,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
+| `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
 | `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
@@ -159,6 +160,17 @@ sí lo traen. `es_protesta` exige que el título nombre una protesta, huelga, bl
 dicen que terminó o hablan de años anteriores. Se leyeron a mano los 476 títulos del 20 de setiembre al 25
 de diciembre: diez nombraban una protesta y en los diez la regla decidió bien si contarla. Se ajustó con esos mismos títulos y no se midió con otros.
 Cuenta lo que la Defensoría informa, no todas las protestas del país.
+
+## Lagunas glaciares
+
+El INAIGEM pone un color a cada laguna que vigila, y el Tablero lo copia: no calcula ninguno. Amarillo es que el agua subió más de lo normal; naranja, que
+su nivel es crítico y podría desbordarse; rojo, que el desborde es inminente.
+
+* **Son cinco: Palcacocha, Carhuacocha, Gangrajanca, Lazohuntay y Upiscocha.** De las demás no se sabe, y el mapa las deja sin dato.
+* **Un verde sin nivel no está comprobado.** El 28 de diciembre de 2026 Palcacocha y Carhuacocha salían en verde sin publicar su nivel, y se dice.
+* **Una que falta en la lista, que figura inactiva o que trae un color desconocido queda sin dato**, no en verde. Un verde con medición de más de 3 horas queda atrasado. Un color alto se mantiene mientras el INAIGEM lo mantenga, y dice de cuándo es su medición. Si después no se puede saber (sale de la lista, figura inactiva o el INAIGEM no responde), la fila dice cómo estaba y a qué hora, por 72 horas; solo la baja antes un verde con su nivel, o uno sin nivel si tampoco lo publicaba estando alta. Una estación nueva se avisa (`tablero-laguna-nueva`).
+* **No reemplaza la alerta del INAIGEM ni la del INDECI.** El Tablero se actualiza cada hora; un aluvión tarda minutos.
+* Gangrajanca pasa a amarillo seguido por el oleaje: 14 veces en noviembre, según su informe mensual.
 
 ## Electricidad
 
@@ -444,6 +456,8 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-lector-roto` | El lector falló con un error que nadie previó. Si la fuente es `serie`, falló la historia y el documento salió sin ella | Es un error del código: guardar la respuesta y agregar el caso a las pruebas |
 | `tablero-fila-ilegible` | Una o pocas filas no se leen y las demás sí (hasta 5 %) | Nada, salvo que crezca |
 | `tablero-luz-por-copia` | OSINERGMIN no respondió o cambió de forma, y los cortes de luz salieron de la copia del flujo `n8n/cortes-luz`. El sitio lo dice con su hora | Si se repite, leer el motivo: si cambió de forma, corregir `ext_luz_directo.py` |
+| `tablero-lagunas-por-memoria` | El INAIGEM no respondió o cambió de forma, y se muestran las lagunas que estaban altas, con su hora, hasta 72 horas. El motivo va entre corchetes | Si se repite, leer el motivo: si cambió de forma o de colores, corregir `ext_lagunas.py`; si no respondió, abrir su visor |
+| `tablero-laguna-nueva` | El INAIGEM vigila una laguna que el Tablero no conoce, y no se muestra | Agregarla en `ext_lagunas.py`, con su distrito |
 | `tablero-lista-atrasada` | La fuente respondió, pero su último reporte es viejo: sus hechos no se listan | Nada; si dura varios días, mirar si la fuente dejó de publicar |
 | `tablero-fenomeno-nuevo` | El SENAMHI usa un tipo de aviso sin clasificar; se cuenta como lluvia | Clasificarlo en `ext_senamhi.py` |
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |

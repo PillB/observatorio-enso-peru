@@ -21,11 +21,12 @@ export const colorPropio = (i) => deCorte(i) ?? (conHoras(i) ? 0 : COLOR[i.famil
 export const sinColor = (i) => colorPropio(i) === 0 && deCorte(i) === undefined;
 export const esRojoPropio = (i) => colorPropio(i) === 3;
 
-/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, medicinas ni enfermedades:
- * llegan como transporte y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
+/** El tema con que se muestra un indicador. El contrato no tiene dimensión para combustible, luz, lagunas, medicinas ni enfermedades:
+ * llegan como transporte, ríos y salud, y aquí se separan por su familia (que, si la fuente cayó, es el nombre de la fuente). */
 const TEMA = {
   combustible: 'combustible', 'emergencia-suministro': 'combustible', 'minem-emergencias': 'combustible', 'minem-emergencia': 'combustible',
   medicinas: 'medicinas', 'medicina-falta': 'medicinas', 'contraloria-medicinas': 'medicinas', 'contraloria-faltantes': 'medicinas',
+  laguna: 'lagunas', 'inaigem-lagunas': 'lagunas',
   'luz-cortes': 'luz', 'luz-abiertos': 'luz', 'luz-sin-retorno': 'luz', 'luz-otro': 'luz', 'osinergmin-luz': 'luz', 'osinergmin-cortes': 'luz',
 };
 /** Las enfermedades que sube el agua sucia o el hacinamiento van en «Enfermedades»; el dengue, en «Salud», como lo pidió el dueño. */
@@ -42,7 +43,7 @@ const ESCRITO = [['combustible', SIN_COMBUSTIBLE],
   ['luz', /\b(?:sin|cortes? de|falta de) (?:la )?(?:luz|energia|electricidad|fluido electrico)\b|\bapagon(?:es)?\b/i],
   ['enfermedades', /\b(?:diarreas?|leptospirosis|neumon[ií]as?|c[oó]lera|respiratori[ao]s?)\b/i]];
 /** «Huaico bloquea la Carretera Central y deja sin luz a Matucana» es primero una vía cerrada: sin esto saldría de Transporte y del titular. */
-const VIA = '(?:vias?|carreteras?|puentes?|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
+const VIA = '(?:vias?|carreteras?|puentes?(?! piedra)|autopistas?|panamericana|pistas?)', CORTADA = '(?:bloque|cierr|cerrad|cortad|interrump|restring|derrumb|colaps|cay|caid|destru)\\w*';
 const VIA_CORTADA = new RegExp(`\\b${CORTADA}.*\\b${VIA}\\b|\\b${VIA}\\b.*\\b${CORTADA}`, 'i');
 const DE_ESCRITO = { transporte: ['combustible', 'luz'], alimentos: ['combustible'], salud: ['medicinas', 'enfermedades'] };
 export function temaDe(i) {

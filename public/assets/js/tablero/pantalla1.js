@@ -8,11 +8,13 @@ import { DISENOS } from './disenos.js';
 import { loDelMapa } from './donde.js';
 import { barraCompara } from './elegir.js';
 import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './cifras.js';
+import { n } from './capas.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
 import { leyenda } from './leyenda.js';
 import { leyendaMapa } from './mapa.js';
 import { mirar } from './mirar.js';
+import { sinMedida } from './modelo1.js';
 import { DISPOSICION, paneles, quitado, SIN_INTERNO, vencidos } from './paneles.js';
 import { chip, chipResultado, enlace, hora } from './piezas.js';
 import { colorPropio, esEvento, ordena, temaDe } from './reciente.js';
@@ -152,7 +154,13 @@ function detalleLuz(fila, ahora) {
 }
 
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, luz: detalleLuz };
+/** Las lagunas en verde van plegadas, pero cuántas se leyeron y cuáles faltan se ve siempre. */
+function detalleLagunas(fila, ahora) {
+  const suyas = fila.lista.filter((i) => i.familia === 'laguna'), leidas = suyas.filter((i) => i.estado === 'vigente').length; // si nunca respondió, hay una sola fila, de la fuente
+  return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
+}
+
+const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 
@@ -164,11 +172,15 @@ const CALMA = { agua: 'sin cortes ni alertas', transporte: 'sin vías cerradas n
 
 const pliegue = (dice, lista, ahora) => html`<details class="tb-resto tb-calma"><summary>${dice}</summary>${tablaLugares(ordena(lista, enElDia), ahora)}</details>`;
 
+/** «3 en verde: 1 con su nivel y 2 sin nivel publicado». */
+const enVerde = (l) => { const sin = l.filter(sinMedida).length; return `${fmtNumber(l.length)} en verde: ${[l.length - sin && `${fmtNumber(l.length - sin)} con su nivel`, sin && `${fmtNumber(sin)} sin nivel publicado`].filter(Boolean).join(' y ')}`; };
+
 /** Los que están en calma, plegados en una línea que dice cuántos son. */
 function calmados(id, lista, visibles, ahora) {
   if (!lista.length) return '';
   const cortes = new Set(lista.map((i) => i.id.replace(/-\d+$/, ''))).size; // uno va una vez por departamento
   if (id === 'luz') return pliegue(`${fmtNumber(cortes)} ${cortes === 1 ? 'corte' : 'cortes'} con retorno anotado, programados o de hace más de un día`, lista, ahora);
+  if (id === 'lagunas') return pliegue(enVerde(lista), lista, ahora);
   const arriba = new Set(visibles.map((i) => i.ambito.codigo)), n = new Set(lista.map((i) => i.ambito.codigo).filter((c) => !arriba.has(c))).size;
   const dice = n ? `${fmtNumber(n)} ${n === 1 ? 'lugar' : 'lugares'} ${CALMA[id] || 'sin alertas ni casos'}` : `${fmtNumber(lista.length)} ${lista.length === 1 ? 'dato' : 'datos'} en cero o sin aviso`;
   return pliegue(dice, lista, ahora);
