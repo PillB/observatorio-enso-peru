@@ -281,7 +281,7 @@ button.tb-chip { cursor: help; }
 .tb-p1 .tb-bloque-num b { white-space: normal; }
 .tb-p1 .tb-bloque-num { flex-wrap: wrap; row-gap: 0; line-height: 1.15; }
 .tb-contexto .tb-agravan { margin: 0; } .tb-dichos strong { text-decoration: underline dotted; text-underline-offset: 3px; }
-.tb-sala .tb-en-linea { flex-flow: row wrap; column-gap: 1.2rem; } .tb-sala .tb-renglones { display: flex; flex-wrap: wrap; column-gap: 1.2rem; } .tb-sala .tb-dichos { display: none; } /* de lejos no se puede abrir */
+.tb-sala .tb-en-linea { flex-flow: row wrap; column-gap: 1.2rem; } .tb-sala .tb-renglones { display: flex; flex-wrap: wrap; column-gap: 1.2rem; } .tb-sala :is(.tb-dichos, .tb-de-cerca) { display: none; } /* de lejos no se puede abrir */
 .tb-lista-dichos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.6rem; } .tb-lista-dichos li { border-left: 3px solid var(--line); padding-left: 0.7rem; }
 .tb-contexto .tb-corta, .tb-num, .tb-tema-mas { min-width: 0; overflow-wrap: anywhere; }
 

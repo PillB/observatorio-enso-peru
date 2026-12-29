@@ -144,3 +144,26 @@ def test_la_luz_del_equipo_se_explica_con_el_teclado_y_al_tocarla_sin_cambiar_el
     assert boton.get_attribute("aria-describedby") == "explica"
     page.keyboard.press("Tab")
     assert boton.get_attribute("aria-describedby") is None
+
+
+def _con_rojos_adentro(dia: dict) -> dict:
+    """Lo que pasó el 28 de diciembre: camas llenas en varios departamentos, sin que nadie tuviera esos números a la vista."""
+    dia = copy.deepcopy(dia)
+    molde = next(i for i in dia["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
+    def cama(que, codigo, libres):
+        nivel = "nacional" if codigo == "PE" else "departamento"
+        return molde | {"id": f"{que}:{codigo}", "dimension": "salud", "ambito": {"nivel": nivel, "codigo": codigo, "nombre": codigo}, "valor": libres, "denominador": 100, "serie": None}
+    dia["externo"]["indicadores"] += [cama(que, codigo, libres) for que in ("camas-disponibles", "camas-uci-disponibles", "camas-uviclin-libres") for codigo, libres in (("PE", 60), ("20", 0), ("24", 0))]
+    return dia
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto, sala", TAMANOS)
+def test_los_rojos_que_nadie_puso_a_la_vista_se_nombran_y_la_pantalla_entra(abre, dia_con_modelos, ancho, alto, sala):  # noqa: F811
+    page, _ = abre(_con_rojos_adentro(dia_con_modelos), ancho=ancho, alto=alto)
+    if sala:
+        _en_sala(page)
+    sanitario = page.locator(".tb-tema:has([data-tema='sanitario'])").inner_text()
+    assert ("solo en algunos dep." if sala else "UCI ocupada") in sanitario
+    assert _se_salen(page, ancho, sala) == []
+    assert page.evaluate(ENCIMADOS) == []

@@ -685,7 +685,7 @@ test('un rojo del equipo en un número que no se ve se nombra igual, y la clave 
   assert.match(sale([x('uno')], [x('camas ocupadas', 'rojo'), x('otro', 'ambar')]), /En rojo: camas ocupadas $/);
   assert.doesNotMatch(sale([x('uno', 'rojo')], [x('otro', 'ambar')]), /En rojo:/);
   const dep = { ...x('Dengue', 'verde'), semaforo: { ...x('Dengue', 'verde').semaforo, en: { rojo: ['Piura', 'Tumbes'], ambar: [], nada: [] } } };
-  assert.match(sale([x('uno')], [dep]), /En rojo: Dengue, 2 dep\. $/, 'quitar un número no puede esconder sus departamentos en rojo');
+  assert.match(sale([x('uno')], [dep]), /En rojo: Dengue, 2 dep\. En rojo: 1 más, solo en algunos dep\. $/, 'quitar un número no puede esconder sus departamentos en rojo');
   const clave = (son) => String(claveSemaforo([{ numeros: son, despues: [] }])).replace(/<[^>]+>/g, '');
   assert.deepEqual([clave([x('a', 'rojo')]), clave([{ ...x('a', 'rojo'), semaforo: { propuesta: false } }]), clave([x('a')])], [' aviso oficial  propuesta del equipo', ' aviso oficial  criterio del equipo', '']);
   assert.match(String(detalleSemaforo(x('a', 'rojo'))), /cuidado[^]*el porqué/);
@@ -749,7 +749,7 @@ test('el color de un tema no depende de qué números eligió cada quien, y un r
     assert.equal(new Set(ids).size, ids.length, 'ninguno sale dos veces');
     for (const id of ['camas-ocupacion', 'camas-uci-ocupacion', 'camas-uviclin-ocupacion']) assert.ok(ids.includes(id), id);
   }
-  assert.match(String(tarjeta(vistas[1], AHORA)), /camas de cuidados intensivos ocupadas/);
+  assert.match(String(tarjeta(vistas[1], AHORA)), /UCI ocupada/);
 });
 
 test('de lo que nadie eligió, falta el que vino sin dato y no el que no vino', () => {

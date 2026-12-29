@@ -4,6 +4,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { sinSubir } from './cifras.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
+import { camasOcupadas } from './medidas.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
 import { TEMAS } from './temas.js';
@@ -156,8 +157,8 @@ function porCadaNino(lista) {
 /** Qué parte de las camas está ocupada. La fuente da las libres y, de denominador, todas. Donde no informa ningún hospital no sale nada: es
  * «sin dato», y no «camas libres». */
 const ocupacion = (libres) => (lista) => {
-  const suyos = enDeptos(lista, libres).filter((i) => i.valor !== null && i.denominador);
-  const deptos = new Map(suyos.map((i) => { const v = (1 - i.valor / i.denominador) * 100; return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
+  const suyos = enDeptos(lista, libres).filter((i) => camasOcupadas(i.valor, i.denominador) !== null);
+  const deptos = new Map(suyos.map((i) => { const v = camasOcupadas(i.valor, i.denominador); return [i.ambito.codigo, { tramo: tramoDe(CAMAS, v), valor: v, deHoy: vivo(i), dice: `${sinSubir(v, 0)} % ocupadas: ${i.valor === 1 ? 'queda' : 'quedan'} ${fmtNumber(i.valor)} de ${fmtNumber(i.denominador)}` }]; }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };
 };
 

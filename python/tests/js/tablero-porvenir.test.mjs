@@ -95,7 +95,8 @@ test('camas y dengue: solo cuentan las de hoy y donde se espera dengue; lo que f
 test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () => {
   const { leeCapas } = await import(new URL('capas.js', JS));
   const cama = (codigo, estado) => ({ familia: 'camas-uviclin-libres', valor: 1, denominador: 10, estado, datosHasta: '2027-01-04T12:00:00Z', ambito: { codigo, nivel: 'departamento', nombre: codigo } });
-  const { deptos } = leeCapas([{ id: 'salud', lista: [cama('20', 'atrasado'), cama('24', 'vigente')] }]).uviclin;
+  const { deptos } = leeCapas([{ id: 'salud', lista: [cama('20', 'atrasado'), cama('24', 'vigente'), { ...cama('08', 'vigente'), valor: 12 }] }]).uviclin;
+  assert.equal(deptos.has('08'), false, 'doce libres de diez no es un dato: queda sin dato, y no en verde');
   assert.deepEqual([deptos.get('20').deHoy, deptos.get('24').deHoy, deptos.get('20').valor], [false, true, 90], 'el mapa la sigue mostrando con su fecha');
 });
 

@@ -106,11 +106,16 @@ function enDos(t, ahora, puesto) {
   return html`<div class="tb-partido tb-un-lado ${anchoDe(t.numeros)}">${lado(lleno[0], lleno[1], ahora, puesto)}</div>`;
 }
 
+const NOMBRADOS = 3; // los demás, al abrir el tema
 /** Un rojo del equipo en un número que no se ve se nombra igual: el que la persona quitó y el que solo sale al abrir el tema. Si el país no está en rojo y algún departamento sí, se dice cuántos. */
+const BREVES = [[/ en una semana$/, ''], [/^camas de hospital/, 'camas'], [/^camas de cuidados intensivos ocupadas/, 'UCI ocupada'], [/^camas solo para dengue/, 'camas para dengue']];
+const enBreve = (que) => BREVES.reduce((x, [largo, corto]) => x.replace(largo, corto), que);
 const enRojo = (l) => l.filter((x) => x.semaforo).map((x) => [x.que, x.semaforo.color === 'rojo', peorAdentro(x.semaforo)]).filter(([, todo, k]) => todo || k)
-  .map(([que, todo, k]) => (todo ? que : `${que}, ${k} dep.`));
-const rojoAparte = (l, clase = '') => (l.length ? html`<p class="tb-tema-mas ${clase}">${luz(3, 'En rojo:', true)} ${l.join('; ')}</p>` : '');
-const rojosAparte = ({ despues }) => html`${rojoAparte(enRojo(despues))}`;
+  .map(([que, todo, k]) => (todo ? enBreve(que) : `${enBreve(que)}, ${k} dep.`));
+const rojosAparte = ({ despues }) => {
+  const l = enRojo(despues), k = l.filter((x) => / dep\.$/.test(x)).length; // en la sala, los del país ya van en la cuenta del tema, «4 de 7»
+  return l.length ? html`<p class="tb-tema-mas tb-de-cerca">${luz(3, 'En rojo:', true)} ${l.slice(0, NOMBRADOS).join('; ')}${l.length > NOMBRADOS ? ` y ${l.length - NOMBRADOS} más` : ''}</p>${k ? html`<p class="tb-solo-sala tb-cuando">${luz(3, 'En rojo:', true)} ${k} más, solo en algunos dep.</p>` : ''}` : '';
+};
 
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
@@ -118,10 +123,11 @@ const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length 
 /** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
  * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
 const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
-/** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno. */
+/** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice
+ * ninguno, y si una enfermedad va con lo del año, ya lo dice ella. */
 function deQueFecha(numeros) {
   const anios = new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')));
-  return numeros.some((x) => x.deSemana) ? html`<p class="tb-solo-sala tb-cuando">Casos de la última semana${anios.size === 1 ? `; muertes ${[...anios][0]}` : ''}</p>` : '';
+  return numeros.some((x) => x.deSemana) && !numeros.some((x) => x.extra === 'acumulado') ? html`<p class="tb-solo-sala tb-cuando">Casos de la última semana${anios.size === 1 ? `; muertes ${[...anios][0]}` : ''}</p>` : '';
 }
 const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */

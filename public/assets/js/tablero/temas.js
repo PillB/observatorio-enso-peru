@@ -157,7 +157,7 @@ function fallecidosDe(lista, id) {
 function delAnio(base, id, lista) {
   const i = dePais(lista, `${id}-casos`);
   if (!i || i.valor === null) return null;
-  const [grande, de] = enMillones(i.valor), va = { ...base, que: `${de}${CASOS[id]} ${delAnioDe(i)}`, lejos: `${de}${DE_LEJOS[id]} ${delAnioDe(i)}` };
+  const [grande, de] = enMillones(i.valor), va = { ...base, que: `${de}${CASOS[id]} ${delAnioDe(i)}`, lejos: `${de.replace(' de ', ', ')}${DE_LEJOS[id]} ${delAnioDe(i)}` };
   return { ...(vivo(i) ? dado(va, grande, '', i) : viejo(va, grande, i)), extra: 'acumulado' };
 }
 /** [cifra, lo que va delante de qué se cuenta]. Siete cifras no caben en la tarjeta: «1,4» y «millones de episodios». */

@@ -32,7 +32,9 @@ const tiraAdentro = (bloques) => (!bloques.length ? SIN_INTERNO : bloques.map((b
 
 const agravante = ({ titulo, i }) => `${titulo}: ${[i.nombre, cifra(i)].filter(Boolean).join(', ')}`;
 /** Lo que no es de ninguno de los cinco: el estado de El Niño, un tema que esta página no conoce y lo que viene de antes. */
-const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">${sueltas.map((f) => html`<button type="button" class="tb-corta" data-dimension="${f.id}">${/^r[1-3]$/.test(f.chip) ? chip(f.chip, f.palabra) : ''} <strong>${f.titulo}</strong> ${f.texto}</button>`)}${botonDichos(dichos)}
+/** «Alerta de El Niño Costero (comunicado N.° 22-2026)»: de lejos basta el estado; el número del comunicado es para buscarlo. */
+const sinComunicado = (texto) => { const [, dice, cual, sigue] = /^(.*?)( \(comunicado [^)]*\))(.*)$/.exec(texto) || [null, texto, '', '']; return html`${dice}${cual ? html`<span class="tb-de-cerca">${cual}</span>` : ''}${sigue}`; };
+const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">${sueltas.map((f) => html`<button type="button" class="tb-corta" data-dimension="${f.id}">${/^r[1-3]$/.test(f.chip) ? chip(f.chip, f.palabra) : ''} <strong>${f.titulo}</strong> ${sinComunicado(f.texto)}</button>`)}${botonDichos(dichos)}
   ${viejos.length ? html`<span class="tb-agravan"><strong>Agravantes</strong> <span class="tb-nota">de antes</span> <a href="#/viene" title="${viejos.map(agravante).join('. ')}">${[...new Set(viejos.map((v) => v.titulo))].join(', ')}</a></span>` : ''}${fuera ? html`<ul class="tb-filas tb-fuera">${fuera}</ul>` : ''}</div>`;
 
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
