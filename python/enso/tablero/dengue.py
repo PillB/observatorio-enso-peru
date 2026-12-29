@@ -46,9 +46,10 @@ SIN_CERRAR_DIAS = 35
 
 # --- Documento ------------------------------------------------------------------------------------------------------------
 
-def _avisos_de_fecha(corte: date, hoy: date) -> list[dict]:
+def _avisos_de_fecha(corte: date, hoy: date, repetida: bool) -> list[dict]:
+    """``repetida``: ya se dijo que la sala trae otra fecha con los mismos casos."""
     out = []
-    if (hoy - corte).days > CORTE_VIEJO_DIAS:
+    if (hoy - corte).days > CORTE_VIEJO_DIAS and not repetida:
         out.append(aviso("den-corte-viejo", f"La sala no trae un corte nuevo desde el {corte:%d/%m/%Y}."))
     if hoy - fechas_se(*dm.base()["hasta"])[1] > MODELO_VIEJO:
         out.append(aviso("den-modelo-viejo", "El modelo se ajustó hace más de un año: toca reajustarlo."))
@@ -112,15 +113,17 @@ def arma(m: Lectura, archivo: Path, ahora: datetime) -> dict:
     hoy, cortes = ahora.astimezone(LIMA).date(), den_archivo.lee(archivo / "cortes.json", {})
     if m.corte > hoy:  # guardado, haría rechazar por viejas todas las lecturas hasta ese día
         raise den_archivo.Rechazada(f"trae el corte del {m.corte}, que todavía no llega")
-    nuevos = den_archivo.compara(m, cortes, archivo)
-    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + m.avisos
+    m, repetida = den_archivo.sin_novedad(m, cortes)
+    faltan = den_archivo.ausentes(m, cortes, archivo)
+    nuevos = den_archivo.compara(m, cortes, archivo, faltan)
+    avisos = den_archivo.recuerda(cortes, m.corte, nuevos) + den_archivo.avisa_ausentes(m, faltan, den_archivo.comprobados(archivo, hoy, faltan)) + m.avisos + repetida
     anios = den_archivo.lecturas(archivo, m)
     v = den_lista.ventana(anios, [d.codigo for d in dm.distritos()])
     filas = den_lista.pronostico(v)
-    den_archivo.archiva(archivo, m, cortes, nuevos)
+    den_archivo.archiva(archivo, m, cortes, nuevos, faltan)
     den_aciertos.sella(archivo / "emitidos", den_aciertos.emitido(v, filas, m.corte, iso(ahora)))
     registro = den_aciertos.revisa(den_aciertos.sellados(archivo / "emitidos"), anios, hoy)
-    avisos += (v.avisos + den_lista.saltos(v) + den_lista.silencios(v) + _avisos_de_fecha(m.corte, hoy)
+    avisos += (v.avisos + den_lista.salto_del_pais(v) + den_lista.saltos(v) + den_lista.silencios(v, faltan) + _avisos_de_fecha(m.corte, hoy, bool(repetida))
                + _aviso_de_semana(v.semana, m.corte) + _aviso_de_cierre(archivo, v.semana[0] - 1, hoy) + den_aciertos.juzga(registro))
     return documento(m, v, filas, den_aciertos.resumen(registro, hoy), avisos, ahora)
 
@@ -143,7 +146,7 @@ def _lectura(guardada: Optional[Path]) -> Lectura:
     """Una tabla con otra forma no siempre tropieza en una comprobación: cualquier tropiezo al leerla es la misma falla."""
     try:
         return den_sala.matriz(_pide(guardada))
-    except (ValueError, LookupError, TypeError, AttributeError) as exc:
+    except (ValueError, LookupError, TypeError, AttributeError, OverflowError, RecursionError) as exc:
         raise FuenteCaida(f"la lectura no tiene la forma esperada ({type(exc).__name__}: {exc})"[:300]) from exc
 
 

@@ -178,6 +178,7 @@ def test_de_una_a_cuatro_personas_nunca_sale_el_numero(lector):
     (lambda d: d["tablas"]["casos"]["datos"]["Total"].pop(), "departamentos y"),
     (lambda d: d["tablas"]["hospital"]["datos"].update(Total=[]), "y 0 totales"),
     (lambda d: d["tablas"]["casos"]["datos"]["1"].clear(), "cambió de forma"),
+    (lambda d: d["tablas"]["casos"]["datos"].pop("10"), "no son seguidas"),
     (lambda d: d["tablas"].pop("muertes"), "cambió de forma")])
 def test_una_sala_diaria_que_no_cuadra_no_se_publica(cambia, dice):
     with pytest.raises(FuenteCaida, match=dice):
