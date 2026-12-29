@@ -60,7 +60,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
 | `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
-| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos y desaparecidos por distrito; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
+| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
@@ -414,8 +414,8 @@ cuántas declaraciones deja fuera (T310). Ninguna debe ir en el titular principa
 
 La meta era 300 kB y el documento pesa cerca de 610 kB. La diferencia son los distritos cuyo aviso no es el de su provincia (519 el 24
 de diciembre): sin ellos una agencia en amarillo saldría en rojo, porque la provincia lleva el nivel más alto de los suyos.
-Si pasa de 1000 kB (la ingesta acepta 1024 × 1024 bytes), se quitan esos distritos de a una provincia, la de aviso más bajo
-primero y solo las que hagan falta. Si no alcanza, sigue con los del aviso de quebradas y deja una fila por provincia; se dice en la fuente y se registra `tablero-recortado`. El 28 de diciembre pesó unos 960 kB: el
+Si pasa de 1450 kB (`TOPE_BYTES`; la ingesta acepta 1536 × 1024 bytes), se quitan esos distritos de a una provincia, la de aviso más bajo
+primero y solo las que hagan falta. Si no alcanza, sigue con los del aviso de quebradas y deja una fila por provincia; se dice en la fuente y se registra `tablero-recortado`. El 28 de diciembre pesó unos 960 kB y después 1,1 MB: un
 tope anterior, de 900, quitó de golpe los 650 distritos.
 
 ## Memoria entre corridas
@@ -497,7 +497,7 @@ cerraría uno cada vez. La pantalla ya muestra el motivo de cada hueco.
 | `tablero-reemplazo-sin-ver` | El SENAMHI reemplazó el mapa de hoy de un aviso de lluvia y el aviso nuevo no se ve; el viejo sigue contando | Mirar en la página de avisos del SENAMHI cuál lo reemplazó y por qué no se leyó. Puede haber un nivel de más |
 | `tablero-distrito-desconocido` | Un distrito de la capa no tiene código del INEI con ese nombre | Agregar el nombre a la tabla de lugares |
 | `tablero-primera-lectura` | Las muertes se publicaron sin una lectura anterior con que compararlas: es la primera, se perdió la memoria o subió `VERSION` | Mirar que los dos meses que se comparan sean creíbles. Si la siguiente se rechaza porque trae «muchas más muertes», a esta le faltaban: subir `VERSION`. Si se repite, la memoria no se está guardando |
-| `tablero-recortado` | El documento pasaba de 1000 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
+| `tablero-recortado` | El documento pasaba de 1450 kB y algunas provincias quedaron sin el detalle por distrito | Nada, si fue un día con avisos en todo el país |
 
 ## Cambios de formato
 

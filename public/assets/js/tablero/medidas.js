@@ -121,11 +121,13 @@ export const MEDIDAS = [
 
   medida('impacto', 'fallecidos-lluvias', 'fallecidos por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'desaparecidos-lluvias', 'desaparecidos por lluvias, como mínimo', POR_LLUVIAS),
+  medida('impacto', 'viviendas-destruidas-lluvias', 'viviendas destruidas por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'heridos-lluvias', 'heridos por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'damnificados-lluvias', 'damnificados por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'afectados-lluvias', 'afectados por lluvias, como mínimo', POR_LLUVIAS),
   medida('impacto', 'fallecidos-huaicos', 'fallecidos por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
   medida('impacto', 'desaparecidos-huaicos', 'desaparecidos por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
+  medida('impacto', 'viviendas-destruidas-huaicos', 'viviendas destruidas por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
   medida('impacto', 'heridos-huaicos', 'heridos por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
   medida('impacto', 'damnificados-huaicos', 'damnificados por huaicos y deslizamientos, como mínimo', POR_HUAICOS),
   medida('impacto', 'afectados-huaicos', 'afectados por huaicos y deslizamientos, como mínimo', POR_HUAICOS),

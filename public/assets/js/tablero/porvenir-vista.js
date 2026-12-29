@@ -1,6 +1,7 @@
 // Las tarjetas y el mapa de «Lo que viene». Solo dibuja: qué dice cada número y cada lugar lo decide porvenir.js.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
+import { corregida } from './acierto.js';
 import { PALABRA } from './cifras.js';
 import { mapaPais, MARCA } from './mapa.js';
 import { comprobado, corridaDe } from './modelo2.js';
@@ -64,17 +65,19 @@ export function tiraPrevista(capa) {
 /** Qué es cada pronóstico y hasta dónde llega, con las palabras de docs/tablero/prospectiva.md. */
 const QUE_ES = {
   'lluvia-viene': 'Un modelo europeo corre 51 pronósticos a la vez. «94 %» es que 48 de los 51 dan más de 20 mm en un día en esa ciudad. Mira celdas de unos 28 km. Desde 60 % se cuenta como probable.',
+  'lluvia-corregida': 'Un modelo europeo corre 51 pronósticos a la vez y mira celdas de unos 28 km. Suele dar de más, así que su probabilidad sale corregida con lo que midieron los pluviómetros: «49 %» es que se espera más de 20 mm en cerca de la mitad de los días así. Casi nunca pasa de 50 %, y por eso 40 % ya es alto.',
   'rios-viene': 'El SENAMHI pronostica el nivel de los ríos que pasan junto a centros de salud o carreteras. Rojo es el más alto de sus tres niveles. Es un modelo, y no el aviso oficial de ríos.',
   'masa-viene': 'El SENAMHI pronostica en qué cuencas puede haber deslizamientos. El departamento lleva el nivel más alto que alcanza al menos una de cada diez de sus cuencas: ese corte lo puso el Tablero.',
   'dengue-viene': 'Brote es llegar a 30 casos o más en cuatro semanas donde había menos de 10. La lista completa, con cuánto acertó, está en «Dengue por distrito».',
 };
-const parte = (capa) => html`<section class="tb-de-capa"><h3>${capa.titulo} <span class="tb-nota">${[capa.quien, capa.tarde].filter(Boolean).join(', ')}</span></h3><p>${QUE_ES[capa.id]}</p>
+const queEs = (capa, doc) => QUE_ES[capa.id === 'lluvia-viene' && corregida(doc) ? 'lluvia-corregida' : capa.id];
+const parte = (capa, doc) => html`<section class="tb-de-capa"><h3>${capa.titulo} <span class="tb-nota">${[capa.quien, capa.tarde].filter(Boolean).join(', ')}</span></h3><p>${queEs(capa, doc)}</p>
   ${capa.falta ? html`<p class="tb-falta">Sin dato: no llegó su pronóstico.</p>` : html`<ul class="tb-deptos">${enOrdenDe(capa).map((x) => html`<li>${marca(capa, x)} <strong>${x.nombre}</strong> <span class="tb-linea">${x.donde || x.dice}</span></li>`)}</ul>`}</section>`;
 /** Un tema: qué se espera, qué significa cada número y en qué departamentos. */
 export function detallePrevisto(t, leido) {
   const suyas = [...new Set(t.numeros.map((x) => x.capa))].filter(Boolean);
   return html`<ul class="tb-espera">${t.numeros.map((x) => html`<li><b>${x.grande}</b> ${x.que}. <span class="tb-linea">${x.extra}</span></li>`)}</ul>${t.id === 'dengue' || suyas.includes('dengue-viene') ? html`<p><a href="#/publico/dengue">Dengue por distrito</a></p>` : ''}
-    <div class="tb-de-capas">${suyas.map((id) => parte(capaPrevista(id, 'cerca', leido)))}</div>`;
+    <div class="tb-de-capas">${suyas.map((id) => parte(capaPrevista(id, 'cerca', leido), leido.doc))}</div>`;
 }
 /** El día que la persona eligió en el mapa: si no, el mapa diría rojo y su ventana, sin peligro. */
 const enElDia = ({ capa, v, cuando }) => html` <span class="tb-elegido">${cuando}, elegido en el mapa: ${v ? html`${marca(capa, v)} ${v.donde || v.dice}` : 'sin dato'}</span>`;

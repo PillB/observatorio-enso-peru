@@ -40,6 +40,13 @@ de baja y preferencias, un lector de pantalla, un teléfono de verdad ni un tema
 
 Con DejaVu, más ancha, y la letra al doble en un teléfono, el Boletín medía 391 píxeles de 390: la casilla «sin avisos» era más angosta que su palabra. Fixed en la página: la casilla no baja del ancho de su palabra, `test_la_letra_grande_agranda_todo_el_texto_sin_salirse[#/boletin]` con `FONTCONFIG_FILE` de DejaVu (falla sin el cambio).
 
+## Dos hallazgos de la revisión automática de la 409
+
+1. El reloj de 1,2 segundos de una vista anterior soltaba el alto de la vista que se estaba sosteniendo ahora. Fixed: cada sostén quita solo lo suyo, `test_el_reloj_de_una_vista_anterior_no_suelta_la_de_ahora` (falla sin el cambio).
+2. Lo que la persona cambiaba mientras la vista se terminaba de cargar quedaba pisado por lo guardado. Fixed: lo tocado no se repone, `test_lo_que_la_persona_cambia_mientras_carga_no_lo_pisa_lo_guardado` (con datos sintéticos; falla sin el cambio).
+
+Revisión independiente de este cambio: APPROVE WITH CHANGES. Lo tocado después de soltar el desplazamiento todavía se pisaba (medio) y dos casos no tenían prueba (bajo). Fixed: `test_lo_que_se_toca_despues_de_soltar_la_pagina_tampoco_se_pisa` y `test_una_seccion_que_la_persona_plego_y_una_opcion_que_cambio_se_quedan_asi`. Estos cambios no pasaron por una segunda revisión.
+
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |

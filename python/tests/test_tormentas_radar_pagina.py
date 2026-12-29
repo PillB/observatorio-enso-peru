@@ -111,7 +111,21 @@ def test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_
 @pytest.mark.browser
 def test_si_el_satelite_tampoco_contesta_la_seccion_de_lima_no_dice_que_este_seco(abre):  # noqa: F811
     page, _ = abre(copy.deepcopy(DOC), radar=SIN_LIMA, falla_en={"tormentas": 503})
-    pw.expect(page.locator("[data-radar=LIM] .ra-titular")).to_contain_text("No se sabe si hay tormentas")
+    lima = page.locator("[data-radar=LIM] .ra-titular")
+    pw.expect(lima).to_contain_text("por satélite: no se pudo leer el pronóstico, no quiere decir que no llueva.")
+
+
+@pytest.mark.browser
+def test_mientras_carga_el_satelite_la_seccion_de_lima_no_dice_que_nadie_envio_un_pronostico(abre):  # noqa: F811
+    doc = {**copy.deepcopy(DOC), "demo": False}
+    page, _ = abre(doc, radar=SIN_LIMA)
+    retenidos = []
+    page.route("**/api/tablero/tormentas", retenidos.append)
+    page.reload()
+    lima = page.locator("[data-radar=LIM] .ra-titular")
+    pw.expect(lima).to_have_text("Lima, por satélite: se está cargando el pronóstico.")
+    retenidos[0].fulfill(body="null", content_type="application/json")
+    pw.expect(lima).to_contain_text("el programa que los calcula no ha enviado ninguno")
 
 
 @pytest.mark.browser

@@ -2,13 +2,17 @@
 // Todo número sale de un modelo o de una lista ya publicada, y lleva el suyo. Lo que nadie pronostica no se inventa.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
+import { corregida } from './acierto.js';
 import { enumera, PALABRA } from './modelo1.js';
 import { banda, corridaDe, creibles, FUERTE, lluvia, porciento, queLeFalta } from './modelo2.js';
 import { TEMAS } from './temas.js';
 import { diaLima, diaSemana, fechaCorta, ms, sumaDias } from './tiempo.js';
 
-/** Desde qué probabilidad se cuenta una ciudad: el tramo «Probable» de modelo2.js. */
-const PROBABLE = 0.6;
+/** Desde qué probabilidad se cuenta una ciudad y desde cuál el tema no puede ir en verde. Corregida, casi nunca pasa de 50 %: con el corte de
+ * 60 % el número sería siempre cero y parecería calma. Se cuenta desde 40 %, que es lo alto para verificacion.py, y el nombre lo dice. El
+ * verde se quita desde 20 %, porque lo que el modelo da como 60 % sale corregido en 26 %: la luz no queda menos cauta que antes. */
+const SIN_CORREGIR = { cuenta: 0.6, alerta: 0.6, que: 'ciudades con lluvia fuerte probable' };
+const CORREGIDA = { cuenta: 0.4, alerta: 0.2, que: 'ciudades con 40 % o más de lluvia fuerte' };
 /** Hasta dónde se mira para decidir: hoy y los tres días que siguen. Es lo que dicen los números y el mapa al entrar. */
 const CERCA = 3;
 export const JUNTOS = 'cerca';
@@ -155,12 +159,12 @@ const enCorto = ({ periodo: p }) => `${fechaCorta(p.desde)}–${fechaCorta(p.has
 const conMotivo = (x, doc) => (doc?.pronosticos?.some((y) => y.peligro === 'lluvia') && !creibles(doc).some((y) => y.peligro === 'lluvia') ? { ...x, extra: 'Su pronóstico llegó con cifras imposibles' } : x);
 function ciudades(leido) {
   const { tabla, hoy, doc, ahora } = leido;
-  const id = 'ciudades-lluvia', que = 'ciudades con lluvia fuerte probable', capa = 'lluvia-viene';
+  const corte = corregida(doc) ? CORREGIDA : SIN_CORREGIR, id = 'ciudades-lluvia', { que } = corte, capa = 'lluvia-viene';
   const con = tabla.map((z) => ({ nombre: z.nombre, c: mayor(z.dias.slice(0, CERCA + 1).filter((x) => x && x.fuerte !== null), (x) => x.fuerte) })).filter((x) => x.c);
   if (!con.length) return conMotivo(sinCerca(id, que, capa, leido), doc);
   const plazo = cubre(tabla.flatMap((z) => z.dias.filter((x) => x && x.fuerte !== null).map((x) => x.x.dia)), hoy);
-  const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= PROBABLE).length;
-  return { id, que, capa, hay: true, alerta: n > 0, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
+  const alta = mayor(con, (x) => x.c.fuerte), n = con.filter((x) => x.c.fuerte >= corte.cuenta).length;
+  return { id, que, capa, hay: true, alerta: alta.c.fuerte >= corte.alerta, grande: fmtNumber(n), sala: deLejos(capa, plazo, tarde(doc, 'ecmwf-ens', ahora)), extra: juntos(`de ${fmtNumber(con.length)}, ${plazo}; la más alta, ${alta.nombre}: ${porciento(alta.c.fuerte)} ${elDia(alta.c.x.dia, hoy)}`, tarde(doc, 'ecmwf-ens', ahora)) };
 }
 const hastaEl = (hoy) => `hasta el ${diaSemana(sumaDias(hoy, CERCA))}`;
 
@@ -267,7 +271,7 @@ const SOLO = { ciudades: 'ciudad', departamentos: 'departamento', distritos: 'di
 /** «1 departamento con ríos en rojo», y no «1 departamentos». */
 const enUno = (x) => (x.grande === '1' ? { ...x, que: x.que.replace(/^(ciudades|departamentos|distritos|centros)\b/, (y) => SOLO[y]).replace(' están en ', ' está en ') } : x);
 
-/** La luz del tema: el peor nivel de su modelo oficial. En verde pero con lluvia fuerte probable no lleva ninguna: diría «Sin peligro» junto a un 94 %. */
+/** La luz del tema: el peor nivel de su modelo oficial. En verde pero con lluvia fuerte probable no lleva ninguna: diría «Sin peligro» junto a un 49 %. */
 function luzPrevista(numeros) {
   const rango = Math.max(...numeros.map((x) => x.rango ?? -1));
   return rango < 0 || (rango === 0 && numeros.some((x) => x.alerta)) ? null : rango;
