@@ -1,0 +1,206 @@
+"""Todo texto del Tablero se lee contra lo que de verdad tiene detrás, en claro y en oscuro, y en cada estado en que se lo puede dejar.
+Los límites son los de WCAG 2.2 AA. La medida está en ``tools/tablero_legible.py``."""
+
+from __future__ import annotations
+
+import copy
+from itertools import combinations, pairwise
+
+import pytest
+from test_tablero_maqueta import ENCIMADOS
+from test_tablero_pantallas import DESBORDES, abre, sitio  # noqa: F401
+from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
+from test_tablero_vivo import _en_sala
+
+from tools import tablero_legible as legible
+
+MODOS = ["light", "dark"]
+DIALOGO = "dialog[open]"
+
+
+def _pon(page, modo: str) -> None:
+    page.evaluate("(m) => { document.documentElement.dataset.theme = m; }", modo)
+
+
+def _toca(selector: str, cual: int = 0):
+    def va(page) -> str:
+        page.locator(selector).nth(cual).click()
+        page.wait_for_selector(DIALOGO)
+        return DIALOGO
+    return va
+
+
+def _capa(*ids: str):
+    """Elige el tema en el mapa y, si tiene varias, la capa."""
+    def va(page) -> str:
+        for id_ in ids:
+            page.locator(f"[data-capa='{id_}']").last.click()
+        return "body"
+    return va
+
+
+def _plegado(page) -> str:
+    for _ in range(page.locator(".tb-pliega[aria-expanded='true']:visible").count()):
+        page.locator(".tb-pliega[aria-expanded='true']:visible").first.click()
+    return "body"
+
+
+def _cursor(page) -> str:
+    legible.con_cursor(page)
+    return "body"
+
+
+def _globo(page) -> str:
+    page.locator("[data-explica^='tema:']").first.hover()
+    page.wait_for_function("() => [...document.querySelectorAll('[role=tooltip]')].some((e) => e.checkVisibility())")
+    return "[role=tooltip]"
+
+
+def _sala(page) -> str:
+    _en_sala(page)
+    return "body"
+
+
+def _igual(page) -> str:
+    return "body"
+
+
+#: Cada estado: en qué pantalla, cómo se llega a él y qué queda encima.
+ESTADOS = {
+    "como abre": ("", _igual), "con el cursor encima": ("", _cursor), "plegado": ("", _plegado), "en la sala": ("", _sala), "un globo": ("", _globo),
+    "un tema": ("", _toca("[data-tema]")), "la «i» de un número": ("", _toca(".tb-i")), "Personalizar": ("", _toca("button:text-is('Personalizar')")),
+    "el mapa, lo más grave": ("", _capa("grave")), "el mapa, lluvia": ("", _capa("lluvia-gente", "lluvia")), "el mapa, dengue": ("", _capa("dengue")),
+    "lo que viene": ("#/viene", _igual), "lo que viene, con el cursor": ("#/viene", _cursor), "lo que viene, en la sala": ("#/viene", _sala),
+    "indicadores": ("#/indicadores", _igual),
+}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("estado", ESTADOS)
+def test_todo_se_lee(abre, dia_con_modelos, estado, modo):  # noqa: F811
+    ruta, llega = ESTADOS[estado]
+    page, _ = abre(dia_con_modelos, ruta=ruta)
+    _pon(page, modo)
+    raiz = llega(page)
+    assert len(legible.mide(page, raiz)) >= 3, "se midió algo"
+    assert legible.no_se_leen(page, raiz) == []
+
+
+def _sin_datos(dia: dict) -> dict:
+    dia = copy.deepcopy(dia)
+    for i in dia["externo"]["indicadores"]:
+        i.update(estado="sin_dato", valor=None, nivel=None, motivo="No respondió", datosHasta=None)
+    return dia
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_lo_que_falta_tambien_se_lee(abre, dia_con_modelos, ruta, modo):  # noqa: F811
+    page, _ = abre(_sin_datos(dia_con_modelos), ruta=ruta)
+    _pon(page, modo)
+    assert legible.no_se_leen(page) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_en_el_celular_se_lee_entero(abre, dia_con_modelos, ruta, modo):  # noqa: F811
+    page, _ = abre(dia_con_modelos, ruta=ruta, ancho=390, alto=5000)
+    _pon(page, modo)
+    assert legible.no_se_leen(page) == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+def test_los_niveles_no_se_confunden_con_daltonismo(abre, modo):  # noqa: F811
+    """Cada par de niveles se separa en las cuatro formas de ver, en la luz y en el mapa. Aparte, cada nivel tiene su figura."""
+    page, _ = abre()
+    _pon(page, modo)
+    luces, mapa = ([f"{de}{k}" for k in niveles] for de, niveles in (("--tb-luz-", (3, 2, 1, 0)), ("--amap-r", (3, 2, 1))))
+    assert _se_confunden(legible.colores(page, luces)) + _se_confunden(legible.colores(page, mapa)) == []
+
+
+def _se_confunden(son: dict[str, tuple]) -> list[tuple]:
+    """Los pares que alguien no separa lado a lado."""
+    pares = [(a, b, vista, round(legible.distancia(son[a], son[b], vista), 1)) for a, b in combinations(son, 2) for vista in legible.VISTAS]
+    return [p for p in pares if p[-1] < 8]
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+def test_los_tonos_del_mapa_van_en_escalera(abre, modo):  # noqa: F811
+    """De un tono al siguiente la luz siempre va para el mismo lado y se nota: también en un proyector sin color."""
+    page, _ = abre()
+    _pon(page, modo)
+    luz = [float(legible.luminancia(c)) for c in legible.colores(page, [f"--tb-b{k}" for k in range(6)]).values()]
+    pasos = [(max(a, b) + 0.05) / (min(a, b) + 0.05) for a, b in pairwise(luz)]
+    assert luz == sorted(luz, reverse=modo == "light")
+    assert min(pasos) >= 1.12, pasos
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+def test_el_aro_del_foco_se_ve(abre, modo):  # noqa: F811
+    page, _ = abre()
+    _pon(page, modo)
+    c = legible.colores(page, ["--focus", "--bg", "--bg-elev", "--bg-sunk"])
+    assert min(float(legible.razon(c["--focus"], c[f])) for f in ("--bg", "--bg-elev", "--bg-sunk")) >= legible.GRANDE
+
+
+# --- Lo que lo pone difícil ------------------------------------------------------------------------------------------------
+
+#: Lo que nadie puede dejar de leer: la frase de arriba, las cifras y los nombres de los temas.
+LO_PRINCIPAL = (".tb-cab h1", ".tb-num > b", ".tb-tema-cab h3", ".tb-bloque-num b")
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_con_un_proyector_lavado_se_lee_lo_principal(abre, dia_con_modelos, ruta, modo):  # noqa: F811
+    """Con la luz de la sala prendida, el negro del proyector llega a un quinto del blanco: el contraste de 21 baja a menos de 6."""
+    page, _ = abre(dia_con_modelos, ruta=ruta, ancho=1920, alto=1080)
+    _pon(page, modo)
+    son = [f for s in LO_PRINCIPAL if page.locator(f"{s}:visible").count() for f in legible.mide(page, "body", luz_de_sala=0.2, solo=s)]
+    assert len(son) >= 10
+    assert [str(f) for f in son if f.razon < 3] == []
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("modo", MODOS)
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+def test_al_doble_de_tamano_no_se_corta_ni_se_desliza_de_lado(abre, dia_con_modelos, ruta, modo):  # noqa: F811
+    """Un zoom del 200 % en una portátil deja la mitad de ancho: es lo que pide WCAG 1.4.4 y 1.4.10."""
+    page, _ = abre(dia_con_modelos, ruta=ruta, ancho=683, alto=6000)
+    _pon(page, modo)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 683
+    assert page.evaluate(ENCIMADOS) == []
+    assert legible.no_se_leen(page) == []
+
+
+def _con_textos_largos(dia: dict) -> dict:
+    """Nombres y motivos que ninguna fuente ha dado todavía, pero puede dar."""
+    dia = copy.deepcopy(dia)
+    for i in dia["externo"]["indicadores"]:
+        i["ambito"]["nombre"] += " de Todos los Santos y Alrededores" if i["ambito"]["nivel"] != "nacional" else ""
+        if i["motivo"]:
+            i["motivo"] = "El servidor de la institución contestó con una página de mantenimiento sin fecha de retorno, y se conserva la última lectura"
+    return dia
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ruta", ["", "#/viene"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_con_textos_largos_nada_se_encima_ni_se_corta(abre, dia_con_modelos, ruta, ancho, alto):  # noqa: F811
+    page, _ = abre(_con_textos_largos(dia_con_modelos), ruta=ruta, ancho=ancho, alto=alto)
+    assert page.evaluate(ENCIMADOS) == []
+    assert page.evaluate(DESBORDES) == []
+    assert legible.no_se_leen(page) == []
+
+
+def test_la_medida_reconoce_lo_que_no_se_lee():
+    """Los extremos conocidos: negro sobre blanco es 21, y el gris #777 no llega a 4,5 por poco."""
+    assert round(float(legible.razon((0, 0, 0), (255, 255, 255))), 1) == 21
+    assert round(float(legible.razon((119, 119, 119), (255, 255, 255))), 2) == 4.48
+    assert legible.distancia((201, 106, 0), (168, 132, 0), "deuteranopia") < 2, "el ámbar y el amarillo de antes, iguales para uno de cada veinte hombres"

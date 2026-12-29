@@ -12,9 +12,13 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T357 | La maqueta se mide: `test_tablero_maqueta.py` compara las cajas (columnas, encimes, renglones que empiezan con un signo) con cifras de una a seis dígitos | Mirar capturas | Tarda unos 40 s más |
 | T358 | Botones y etiquetas ocupan la mitad. La «i» se ve de 12 px y se toca en 24; las capas del mapa miden 18 px con 6 de separación, que es lo que WCAG 2.2 admite. En el teléfono siguen de 44 | Letra también a la mitad, que daba 6 px | En pantalla de escritorio hay que apuntar algo mejor |
 | T359 | Por zona se muestra el valor más alto y quién lo tiene | Promedio | Un promedio escondía el departamento peor |
-| T360 | Las enfermedades van de a dos por renglón; lo que suman desde noviembre, debajo de su cifra. Una prueba mide esa forma | Un renglón entero por enfermedad: se probó y se descartó porque rompía la forma de los demás temas | «13–19 dic» en vez de «del 13 al 19 dic»; entero, en su ventana |
-| T361 | `tools/tablero_mutantes.py` quita una pieza a la vez y exige que alguna prueba falle; antes comprueba que sin quitar nada pasan | Confiar en la cobertura | Unos 4 minutos, a mano y no en cada cambio |
-| T362 | Si el reporte de fallecidos se atrasa, su cifra sigue con su fecha | Esconderla, como antes | Puede quedar corta; por eso dice «al menos» |
+| T370 | Las enfermedades van de a dos por renglón; lo que suman desde noviembre, debajo de su cifra. Una prueba mide esa forma | Un renglón entero por enfermedad: se probó y se descartó porque rompía la forma de los demás temas | «13–19 dic» en vez de «del 13 al 19 dic»; entero, en su ventana |
+| T371 | `tools/tablero_mutantes.py` quita una pieza a la vez y exige que alguna prueba falle; antes comprueba que sin quitar nada pasan | Confiar en la cobertura | Unos 4 minutos, a mano y no en cada cambio |
+| T372 | Si el reporte de fallecidos se atrasa, su cifra sigue con su fecha | Esconderla, como antes | Puede quedar corta; por eso dice «al menos» |
+| T373 | Se queda la letra de ahora | Texto un paso mayor; cifras un paso mayores | Con texto mayor la portátil se pasa 84 px; con cifras mayores, «2026» queda solo en un renglón |
+| T374 | El contraste se mide contra los píxeles que hay detrás de cada texto, con `tools/tablero_legible.py`: 4,5 en texto y 3 en texto grande e íconos (WCAG 2.2 AA), en claro y oscuro, con ventanas, plegado, sin dato, en la sala y en el celular | Calcularlo del CSS, que no ve tramas, transparencias ni el mapa | Unos 40 s más de pruebas |
+| T375 | El amarillo del semáforo lleva borde oscuro, y el rojo, el ámbar y el verde se separan más en luz | Un amarillo oscuro sin borde: con daltonismo era igual al ámbar | El rojo claro es algo más oscuro que el del mapa |
+| T376 | La cifra de un departamento va en la tinta de su tono, con el borde de ese mismo tono | Tinta negra con borde blanco en todos | Sobre los tonos oscuros el número es blanco y en los claros, negro |
 
 ## Causa raíz
 
