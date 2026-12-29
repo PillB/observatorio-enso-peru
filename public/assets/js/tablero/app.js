@@ -165,10 +165,13 @@ const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActua
 
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
-function cabecera(v, e) {
+/** Qué periodo se mira. En «Cómo amaneció» va en el panel de afuera, que es lo que cambia; plegado o en la sala, arriba. */
+const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposicion.plegadas.includes('afuera');
+const elSelector = (va) => (va ? propia.periodos() : '');
+function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2">${[1, 4].includes(pantallaActual()) ? propia.periodos() : ''}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel)}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
@@ -229,10 +232,10 @@ function dibuja(e) {
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
-  const v = paraDibujar(); // el detalle siempre sale de la vista entera
+  const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
-  pantallas.pinta(html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
+  pantallas.pinta(html`${cabecera(vista, e, enPanel)}
+    ${hoja(1, pantalla1({ ...v, selector: elSelector(enPanel) }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
   mapa.pinta();
 }

@@ -148,8 +148,11 @@ export function gravedadDe(id, codigo, filas, cortes = CORTES) {
   const corte = corteDe(id, cortes), m = medidaDe(id);
   if (!corte || (codigo && !sinTamano(corte, m))) return null;
   const i = indicadorDe(m, codigo || m.sitio || 'PE', filas);
-  if (corte.periodo) return delPeriodo(corte, { i, m, filas, minimo: corte.minimo }) || (corte.hoy && deHoy(gravedadDe(id, codigo, filas, [corte.hoy])));
-  const es = conNumero(i) ? conCorte(corte, { i, m, serie: serieEn(m, i, filas), filas, minimo: corte.minimo || 0 }) : null;
+  return corte.periodo ? enUnPeriodo(corte, { i, m, filas, minimo: corte.minimo }, codigo) : soloDeHoy(corte, { i, m, filas });
+}
+const enUnPeriodo = (corte, de, codigo) => delPeriodo(corte, de) || (corte.hoy && deHoy(gravedadDe(corte.medida, codigo, de.filas, [corte.hoy])));
+function soloDeHoy(corte, de) {
+  const es = conNumero(de.i) ? conCorte(corte, { ...de, serie: serieEn(de.m, de.i, de.filas), minimo: corte.minimo || 0 }) : null;
   return corte.deHoy ? deHoy(es) : es;
 }
 /** En un periodo, la medida que no tiene corte o historia conserva el color de hoy, y lo dice. */

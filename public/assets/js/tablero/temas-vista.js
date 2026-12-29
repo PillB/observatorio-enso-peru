@@ -13,7 +13,7 @@ import { cuantosMandan, explicaNivel, loTapado, rumboDelTema, sonVarios } from '
 import { anchoDe, chip, enlace, hora, luz, sinPartir } from './piezas.js';
 import { lineasDe, nombreDe, peorAdentro, RANGO } from './semaforo.js';
 import { periodoDe } from './periodo.js';
-import { cuandoFue, esDe, turnoDe } from './tiempo.js';
+import { cuandoFue, diaLima, esDe, fechaCorta, sumaDias, turnoDe } from './tiempo.js';
 import { CERTEZA, deLejos, seEspera, TEMAS } from './temas.js';
 
 const CORTO = Object.fromEntries(TEMAS.map((t) => [t.id, t.corto]));
@@ -36,7 +36,10 @@ const conSigno = (dice = '') => dice.replace(/\bsubió (?=\d)/, '+').replace(/\b
 function segundo(x) {
   return html`${x.boletin && x.velocidad ? html`<small class="tb-corre-v">${conSigno(x.velocidad)}</small>` : ''}${x.fallecidos && (x.hay || x.fallecidos.hora) ? fallecidos(x.fallecidos) : ''}`;
 }
-const deCuando = (x, ahora) => (x.hora && !x.deSemana && !x.tramo ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
+/** En un periodo, hasta qué día llega, si ya pasaron varios: el selector promete «la última semana» y la fuente puede ir atrás. */
+const DIAS_ATRAS = 3;
+const hastaCuando = ({ tramo, boletin }, ahora) => (tramo && !boletin && tramo.hasta <= sumaDias(diaLima(ahora), -DIAS_ATRAS) ? html` <span class="tb-junto">· al ${fechaCorta(tramo.hasta)}</span>` : '');
+const deCuando = (x, ahora) => (x.tramo ? hastaCuando(x, ahora) : x.hora && !x.deSemana ? html`${x.extra || x.velocidad ? '\u00a0· ' : ''}<span class="tb-junto">${sello(x, ahora)}</span>` : '');
 /** «del 13 al 19 dic» en la tarjeta es «13–19 dic»: entero, en su ventana. */
 const enCorto = (dice = '') => dice.replace(/^del (\d+) al (\d+)/, '$1–$2');
 const claseNumero = (x) => `tb-num tb-num-l${x.hay ? '' : ' tb-num-sd'}${x.viejo ? ' tb-num-viejo' : ''}`;
@@ -55,7 +58,7 @@ function marca(x, ahora) {
   const g = x.hay && giro(x.cambio, ahora);
   return g ? html`<span class="tb-giro tb-giro-${g.tono}" role="img" aria-label="${g.dice}" title="${g.dice}">${g.signo}</span>` : '';
 }
-const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.victimas && 'tb-kpi-v'].filter(Boolean).join(' ');
+const claseKpi = (x) => ['tb-kpi', x.fallecidos && 'tb-kpi-f', x.renglon && 'tb-kpi-r', x.boletin && 'tb-kpi-b', x.boletin && x.tramo && 'tb-kpi-t', x.victimas && 'tb-kpi-v'].filter(Boolean).join(' ');
 /** «Proy.» delante de lo que todavía no pasa; entero y con quién lo dice, al pasar el puntero, en su ventana y para un lector de pantalla. */
 const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' };
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
@@ -177,7 +180,7 @@ function casosDe(numeros) {
 function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
   if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
-  if (suyo) return html`<p class="tb-solo-sala tb-cuando">${periodoDe(suyo.tramo.periodo).nombre}. Muertes por neumonía y diarrea: en el año</p>`;
+  if (suyo) return html`<p class="tb-solo-sala tb-cuando">${periodoDe(suyo.tramo.periodo).nombre}. Diarrea, y muertes por neumonía: en el año</p>`;
   if (numeros.some((x) => x.extra === 'acumulado')) return '';
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');

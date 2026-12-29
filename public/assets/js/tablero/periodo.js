@@ -44,10 +44,15 @@ export function tramoDe(serie, periodo) {
   if (serie.falta) return serie;
   if (!Number.isInteger(serie.incompletos)) return { falta: 'Su fuente no dice qué semanas todavía pueden subir' };
   const { semanas: pide } = periodoDe(periodo), hay = cerrada(serie).valores.length * serie.dias / 7, semanas = Math.min(pide ?? desdeNoviembre(serie), hay);
-  if (semanas <= 0) return { falta: 'Todavía no hay ninguna semana completa en este periodo' };
-  if (semanas > SIN_UN_ANO) return { falta: 'Ya empezó otra temporada y no se actualizó desde cuándo sumar' };
-  const { valor, falta } = reciente(serie, semanas);
-  if (falta) return { falta };
+  const falta = noAlcanza(semanas) || reciente(serie, semanas).falta;
+  return falta ? { falta } : conCambio(serie, semanas, pide);
+}
+function noAlcanza(semanas) {
+  if (semanas <= 0) return 'Todavía no hay ninguna semana completa en este periodo';
+  return semanas > SIN_UN_ANO ? 'Ya empezó otra temporada y no se actualizó desde cuándo sumar' : '';
+}
+function conCambio(serie, semanas, pide) {
+  const { valor } = reciente(serie, semanas);
   const completo = hastaDe(cerrada(serie)), desde = sumaDias(completo, 1 - Math.round(semanas * 7)), sube = !pide && !serie.promedio && serie.incompletos > 0;
   return {
     valor: sube ? valor + porCompletar(serie) : valor, completas: valor, semanas, desde, completo, hasta: sube ? hastaDe(serie) : completo, sube,
