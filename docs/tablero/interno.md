@@ -138,8 +138,9 @@ La tabla está en `functions/_lib/tablero-permisos.js` y es la única. Una cuent
 `admin` configura, pero no ve la salud del personal. La leen `personas`, `seguimiento` y toda cuenta con lo interno en «Cómo amaneció»,
 «Detalle» o «Indicadores». Al dar uno de esos permisos la consola lo avisa, la cuenta queda con la marca «Lee salud del personal» y el registro lo dice.
 Eso alcanza en `demo`. Con `TABLERO_MODO=real` haría falta que lo apruebe una segunda persona, y mientras eso no esté hecho el servidor no la da a nadie desde la consola: ni al
-crear, cambiar, alargar, reactivar o invitar, ni al abrir una invitación que quedó pendiente. Suspender, quitar o corregir un nombre siempre se puede. Antes de
-pasar a `real`, revisar con el filtro «Lee salud del personal» a quién se le dio en `demo`: esas cuentas la conservan. Las de `TABLERO_USERS` no cambian.
+crear, cambiar, alargar, reactivar o invitar, ni al abrir una invitación que quedó pendiente. Una cuenta de la consola que la tenga desde `demo` queda cerrada: no entra, su sesión deja de valer y sale en «Por atender» hasta que se le
+quite ese permiso, lo que siempre se puede. Las de `TABLERO_USERS` siguen igual, y las que la leen no se pueden pasar a la consola. **Antes de pasar a `real`**,
+revisar el filtro «Lee salud del personal» para que nadie se quede afuera sin saberlo.
 
 ## Las cuentas
 

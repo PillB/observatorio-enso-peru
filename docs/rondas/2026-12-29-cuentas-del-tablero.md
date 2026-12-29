@@ -31,11 +31,12 @@
 3. Una cuenta suspendida entra por un despliegue anterior. Fixed: esta versión no atiende ahí y la base rechaza a la anterior; el disparador se repone solo (`si alguien quitó el disparador para volver atrás, la limpieza de cada hora lo repone`).
 4. Se da la salud del personal sin querer. La plantilla «Administra» la abría: lo halló pillb1. Fixed (`de las plantillas, solo «Solo ver, todo» la abre: administrar no, y una cuenta nueva no empieza viéndola`, `test_dar_la_salud_del_personal_se_avisa_antes_y_queda_a_la_vista`).
 5. La vista guardada en el navegador muestra lo que la cuenta ya no incluye. Fixed (`test_el_permiso_manda_sobre_la_vista_guardada_y_no_la_borra`, `test_al_quitarle_lo_interno_desaparece_en_la_consulta_siguiente`).
-6. Un dato que no se envía se lee como «nadie reportó». Fixed (`con solo «Lo que viene», un bloque del que no se envían datos no cuenta como vencido`).
+6. Una ventana abierta conservaba las cifras internas después de quitarlas: lo halló pillb1. Fixed (`test_la_ventana_abierta_con_datos_internos_se_cierra_si_se_le_quitan`).
+7. Un dato que no se envía se lee como «nadie reportó». Fixed (`con solo «Lo que viene», un bloque del que no se envían datos no cuenta como vencido`).
 
 ## Compensaciones
 
-- **T580.** En `demo`, dar acceso a la salud del personal lo hace una sola persona que administra: la consola lo avisa, lo marca en la lista y lo anota. Con datos reales debería aprobarlo otra, como pidió pillb1; mientras eso no exista, el servidor no la da a nadie desde la consola (`en demostración la da una sola persona; con datos reales, ninguna, ni al crear ni al cambiar`). Se cede que, en modo real, un acceso urgente a esos totales pasa por Cloudflare. Quien ya la tenía desde `demo` la conserva: hay que revisarlo antes de cambiar de modo.
+- **T580.** En `demo`, dar acceso a la salud del personal lo hace una sola persona que administra: la consola lo avisa, lo marca en la lista y lo anota. Con datos reales debería aprobarlo otra, como pidió pillb1; mientras eso no exista, el servidor no la da a nadie desde la consola (`en demostración la da una sola persona; con datos reales, ninguna, ni al crear ni al cambiar`). Se cede que, en modo real, un acceso urgente a esos totales pasa por Cloudflare. Una cuenta de la consola que la tenga desde `demo` queda cerrada al pasar a `real`, hasta que se le quite (`con datos reales, la cuenta de la consola que ya la leía queda cerrada hasta que se le quita`).
 - **T581.** Nombre y correo son obligatorios, porque el propietario los pidió para el registro, y son datos personales reales aunque el Tablero esté en `demo`. pillb1 propuso que fueran opcionales. Se borran dos años después de la baja.
 - **T582.** No hay segundo factor. Lo compensan contraseñas de 16 caracteres al azar, el bloqueo, la contraseña otra vez a los 15 minutos y el aviso de país nuevo. Access lo agrega con un ajuste.
 - **T583.** El sitio no envía correos: quien administra manda la invitación. Quien abra el enlace primero se queda con la cuenta; por eso sirve una vez y 72 horas.
@@ -48,4 +49,4 @@
 
 ## Revisión
 
-pillb1 revisó el servidor dos veces en `01b7c156` y otra en `f6452690`, con la pestaña «Cuentas» y la invitación. Está hecho todo lo que pidió, salvo T581, que se le pregunta al propietario. Falta que otra persona revise las pantallas por cuenta del Tablero (UXA).
+pillb1 revisó el servidor dos veces en `01b7c156` y otras en `f6452690` y `b894ad46`, con la pestaña «Cuentas» y la invitación, y las pantallas por cuenta en `a525e1de`. Está hecho todo lo que pidió, salvo T581, que se le pregunta al propietario.

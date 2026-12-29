@@ -39,11 +39,11 @@ function filaSecreta(usuario, u, secretas) {
     origen: esRescate(secretas, usuario) ? 'rescate' : 'secreto', porRevisar: false };
 }
 
-function filaDelPanel(f, secretas) {
+function filaDelPanel(env, f, secretas) {
   return { usuario: f.usuario, rev: f.rev, nombre: f.nombre, correo: f.correo, ...JSON.parse(f.permisos), desde: f.desde, vence: f.vence,
     situacion: situacion(f), origen: 'panel', creadaEn: f.creada_en, creadaPor: f.creada_por, cambiadaEn: f.cambiada_en, cambiadaPor: f.cambiada_por,
     revisadaEn: f.revisada_en, porRevisar: f.estado !== 'baja' && dias(f.revisada_en || f.creada_en) > REVISAR_DIAS,
-    tambienEnSecreto: Object.hasOwn(secretas, f.usuario) };
+    cerradaPorSalud: f.estado === 'activa' && saludCerrada(env, f), tambienEnSecreto: Object.hasOwn(secretas, f.usuario) };
 }
 
 const porUsuario = ({ results }, campo) => new Map(results.map((r) => [r.usuario, r[campo]]));
@@ -57,7 +57,7 @@ async function todas({ db, env }) {
     db.prepare('SELECT usuario, vence_en FROM invitaciones').all(),
     resumenDeIngresos(db),
   ]);
-  const delPanel = filas.results.filter((f) => !esRescate(secretas, f.usuario)).map((f) => filaDelPanel(f, secretas));
+  const delPanel = filas.results.filter((f) => !esRescate(secretas, f.usuario)).map((f) => filaDelPanel(env, f, secretas));
   const ya = new Set(delPanel.map((c) => c.usuario));
   const soloSecretas = Object.entries(secretas).filter(([n]) => !ya.has(n)).map(([n, u]) => filaSecreta(n, u, secretas));
   const ultimo = porUsuario(ingresos, 'en'), sesiones = porUsuario(abiertas, 'n'), invitada = porUsuario(invitaciones, 'vence_en');
@@ -193,10 +193,10 @@ const SIN_SEGUNDA = 'Con datos reales, dar acceso a la salud del personal necesi
 const masTarde = (vence, antes) => antes !== null && (vence === null || vence > antes);
 
 /** ¿El cambio le da a alguien la salud del personal? También darla por más tiempo, o a una cuenta que ya la tenía y no podía entrar.
- * Quitarla, suspender o corregir un nombre siempre se puede. */
+ * Pasar a la consola una del secreto que la lee, tampoco: quedaría cerrada. Quitarla, suspender o corregir un nombre siempre se puede. */
 function daSalud({ env, body: { accion } }, antes, f) {
   if (!saludCerrada(env, f) || ['suspender', 'baja', 'revisar'].includes(accion)) return false;
-  const yaPodia = accion === 'cambiar' && situacion(antes) === 'activa' && saludCerrada(env, antes);
+  const yaPodia = accion === 'cambiar' && antes.rev > 0 && situacion(antes) === 'activa' && saludCerrada(env, antes);
   return !yaPodia || masTarde(f.vence, antes.vence);
 }
 

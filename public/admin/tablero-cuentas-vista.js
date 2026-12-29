@@ -13,7 +13,7 @@ const llana = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 const FILTROS = {
   todas: ['Con acceso o por tenerlo', (c) => !['baja', 'suspendida', 'vencida'].includes(c.situacion)],
   plazo: ['Con plazo', (c) => Boolean(c.vence)],
-  atencion: ['Por atender', (c) => c.porRevisar || Boolean(c.paisNuevo) || venceProxima(c) || c.situacion === 'pendiente'],
+  atencion: ['Por atender', (c) => c.porRevisar || c.cerradaPorSalud || Boolean(c.paisNuevo) || venceProxima(c) || c.situacion === 'pendiente'],
   sin: ['Sin acceso', (c) => ['baja', 'suspendida', 'vencida'].includes(c.situacion)],
   salud: ['Lee salud del personal', (c) => leeSalud(c) && !['baja', 'suspendida', 'vencida'].includes(c.situacion)],
   toda: ['Todas', () => true],
@@ -114,7 +114,7 @@ const PREGUNTA = {
 const HECHO = { suspender: 'quedó suspendida', baja: 'quedó de baja', invitar: 'tiene una invitación nueva', reactivar: 'quedó activa', revisar: 'quedó revisada', 'cerrar-sesiones': 'ya no tiene sesiones abiertas', crear: 'quedó creada', cambiar: 'quedó guardada' };
 
 function chips(c) {
-  const lista = [[SITUACION[c.situacion], c.situacion === 'activa' ? '' : 'tc-chip-falta'], c.origen === 'rescate' && ['De rescate', ''], c.origen === 'secreto' && ['De Cloudflare', ''], leeSalud(c) && ['Lee salud del personal', ''], venceProxima(c) && ['Vence pronto', 'tc-chip-falta'],
+  const lista = [[SITUACION[c.situacion], c.situacion === 'activa' ? '' : 'tc-chip-falta'], c.origen === 'rescate' && ['De rescate', ''], c.origen === 'secreto' && ['De Cloudflare', ''], leeSalud(c) && (c.cerradaPorSalud ? ['Cerrada: quítele la salud del personal', 'tc-chip-error'] : ['Lee salud del personal', '']), venceProxima(c) && ['Vence pronto', 'tc-chip-falta'],
     c.porRevisar && ['Por revisar', 'tc-chip-falta'], c.paisNuevo && [`Entró desde ${paisDe(c.paisNuevo.pais)}`, 'tc-chip-error']];
   return lista.filter(Boolean).map(([t, clase]) => h('span', { class: `tc-chip ${clase}` }, t));
 }
@@ -142,7 +142,7 @@ function ficha(c, yo, toca) {
 }
 
 const suma = (cuentas) => {
-  const [, porAtender] = FILTROS.atencion, activas = cuentas.filter((c) => c.situacion === 'activa').length, n = cuentas.filter(porAtender).length;
+  const [, porAtender] = FILTROS.atencion, activas = cuentas.filter((c) => c.situacion === 'activa' && !c.cerradaPorSalud).length, n = cuentas.filter(porAtender).length;
   return `${veces(activas, 'cuenta puede', 'cuentas pueden')} entrar ahora.${n ? ` ${veces(n, 'está', 'están')} por atender.` : ''} Lo público se ve sin cuenta.`;
 };
 

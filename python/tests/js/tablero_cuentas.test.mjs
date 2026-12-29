@@ -683,6 +683,33 @@ describe('la salud del personal', () => {
     assert.equal((await accion(jefa, 'baja', 'uno', 2)).status, 200, 'quitar el acceso siempre se puede');
   });
 
+  it('con datos reales, la cuenta de la consola que ya la leía queda cerrada hasta que se le quita', async () => {
+    const { clave, cookie } = await alta('uno', { ...CON, correo: 'uno@prueba.example' });
+    const { cookie: otra } = await alta('dos', { ...SIN, correo: 'dos@prueba.example' });
+    assert.equal((await estado(cookie)).status, 200);
+    enReal();
+    assert.equal((await estado(cookie)).status, 401);
+    assert.equal((await estado(otra)).status, 200);
+    const r = await pedir(env, 'login', { method: 'POST', body: { username: 'uno', password: clave } });
+    assert.equal(r.status, 403);
+    assert.match((await r.json()).error, /salud del personal.*otra persona/);
+    assert.deepEqual([(await una('uno')).cerradaPorSalud, (await una('dos')).cerradaPorSalud], [true, false]);
+    assert.equal((await accion(jefa, 'cambiar', 'uno', 1, persona({ ...SIN, correo: 'uno@prueba.example' }))).status, 200);
+    const doc = await (await estado(await entrar(env, 'uno', clave))).json();
+    assert.deepEqual([doc.interno, doc.acceso.interno], [null, false]);
+  });
+
+  it('con datos reales, la del secreto que la lee sigue entrando y no pasa a la consola ni para corregir su nombre', async () => {
+    enReal();
+    for (const [usuario, roles] of [['lectura', []], ['personas', ['personas']]]) {
+      const { pantallas, interno } = await una(usuario);
+      const r = await accion(jefa, 'cambiar', usuario, 0, persona({ roles, pantallas, interno, correo: `${usuario}@prueba.example` }));
+      assert.equal(r.status, 403, usuario);
+      assert.ok(await entrar(env, usuario), 'sigue entrando con el secreto');
+    }
+    assert.equal(filas(env, 'SELECT * FROM cuentas').length, 0);
+  });
+
   it('con datos reales, a quien ya la lee se le corrige el nombre, se le acorta o se le quita; no se le alarga', async () => {
     const en = (dias) => hace(-24 * dias), con = { ...CON, correo: 'uno@prueba.example' };
     await alta('uno', { ...con, vence: en(5) });
