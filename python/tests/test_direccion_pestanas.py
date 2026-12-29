@@ -16,8 +16,9 @@ SITE_JS = ROOT / "public" / "assets" / "js"
 # que esté en la dirección (quita parámetros de vista previa, no escribe una pestaña fija). Y el anfitrión de las
 # subpestañas del tablero, que escribe solo si la dirección sigue siendo la que abrió: ``anota`` separa las partes con
 # «/», y ``routeOwner`` escribe filtros con «?». Lo prueba tablero-publico.test.mjs y, en el navegador,
-# test_anotar_despues_de_irse_no_devuelve_a_la_persona.
-ALLOWED = {"lib/dom.js", "sitio.js", "tablero/publico.js"}
+# test_anotar_despues_de_irse_no_devuelve_a_la_persona. Y el enrutador (lib/ruta.js), que no es una vista: una sola
+# escritura, para un enlace a una parte de la página, al abrir y antes de que nadie escuche los cambios de dirección.
+ALLOWED = {"lib/dom.js", "sitio.js", "tablero/publico.js", "lib/ruta.js"}
 
 
 def test_route_helpers_with_node():
@@ -51,3 +52,15 @@ def test_el_anfitrion_del_tablero_mira_de_quien_es_la_direccion_antes_de_escribi
     texto = (SITE_JS / "tablero" / "publico.js").read_text(encoding="utf-8")
     assert texto.count("replaceState(") == 1
     assert re.search(r"direccion\.hash !== abierta\) return;\s*historia\.replaceState\(", texto)
+
+
+def test_el_enrutador_solo_corrige_la_direccion_al_abrir():
+    """Lo que justifica que lib/ruta.js esté en ALLOWED: una sola escritura, la llama solo ``openAnchor``, y ``openAnchor``
+    corre una vez al arrancar, antes de escuchar «hashchange»: no hay otra pestaña a la que quitarle la dirección."""
+    ruta = (SITE_JS / "lib" / "ruta.js").read_text(encoding="utf-8")
+    assert ruta.count("replaceState(") == 1
+    app = (SITE_JS / "app.js").read_text(encoding="utf-8")
+    assert app.count("RUTA.corrige(") == 1
+    assert re.search(r"function openAnchor\(\) \{[^}]*\}?[^}]*RUTA\.corrige\(", app)
+    assert app.count("openAnchor()") == 2  # su declaración y la llamada del arranque
+    assert app.index("\n  openAnchor();") < app.index("window.addEventListener('hashchange'")
