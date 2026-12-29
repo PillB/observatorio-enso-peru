@@ -113,7 +113,11 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
     - **Antes de empezar** hace falta una clave propia, que Pablo entrega por un medio privado. Sin ella, seguir con lo demás y dejar este paso para después.
     - **Si n8n corre en Docker:** instalar el contenedor con los comandos de
       [El respaldo al lado de n8n](tormentas.md#el-respaldo-al-lado-de-n8n), que también dice cuánta memoria y disco usa, cómo se actualiza y cómo se quita.
-      No abre ningún puerto del servidor, y la clave queda ahí, no en el flujo.
+      No abre ningún puerto del servidor.
+    - **La clave no se pega en n8n.** La pide el comando de instalación con `Clave:`, y no se ve nada mientras se pega. Queda en el archivo `.env` de ese servidor
+      con el nombre `TABLERO_TORMENTAS_TOKEN`, que el comando escribe solo. En Cloudflare se llama `TABLERO_TORMENTAS_RESPALDO_TOKEN`: si se escribe `.env` a mano con ese
+      nombre, Docker contesta «falta en .env la clave del tablero».
+    - **Si `fallas` dice `HTTP 401`,** la clave se copió mal: corregir `.env` y repetir `docker compose up --detach`. Si sigue igual, pedirle otra a Pablo, también en privado.
     - Importar, en un flujo nuevo, [`enso-n8n-tormentas-respaldo.json`](../n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json) y elegir `Avisar fallas` en **Settings → Error
       workflow**. No lleva credenciales.
     - **Probarlo:** pulsar **Execute workflow** dos veces, una después de que termine la otra. En la salida de «Revisar», `respaldo` debe decir `ensayo` la
