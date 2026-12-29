@@ -9,6 +9,7 @@
 | `watchdog.yml` | Cada 6 horas (minuto 17) | Reactiva `observatory.yml`, `watchdog.yml` y `probe-sources.yml` (no `n8n.yml`, que también es programado) y lee el sitio en vivo; si la publicación tiene más de 30 horas, relanza el flujo diario y abre un issue. También lee el `heartbeat.json` de `data-peru` y de `data-n8n`: si un recolector lleva más de 36 h sin latido (o el latido no se puede leer), abre «[datos] … no da señales» (huella `collector-silent-<rama>`), lo recuerda una vez al día y lo cierra cuando el recolector vuelve a latir. Una rama que todavía no existe (404) no se revisa. Si `probe-sources.yml` no terminó bien en `main` en 8 días (GitHub puede saltarse una corrida programada), la relanza en `main`, como mucho una vez al día, sin abrir issue; si la relanzada falla, lo dice en el registro del vigilante. Si otro flujo programado (`n8n.yml`, `drift-audit.yml`, `memoria-cosecha.yml`, `tablero-lento.yml` o `tablero-prospectiva.yml`) falló o no corre en su plazo, abre «[datos] … necesita revisión» (huella `scheduled-<flujo>`) y lo cierra cuando vuelve |
 | `tablero-lento.yml` | Cada día (04:34 de Lima) y a mano | Baja el boletín semanal de leptospirosis si hay uno nuevo (5,4 MB, más de 7 minutos) y lo deja en la caché de `tablero.yml`. Falla si la edición nueva no llega o no se entiende: el tablero sigue con la anterior ([externo](tablero/externo.md)) |
 | `tablero.yml` | Cuatro turnos por hora (minutos 4, 19, 34 y 49), de los que envía uno, y a mano | Lee las fuentes externas del tablero estratégico, comprueba el contrato y envía el documento a su API; sin el secreto `TABLERO_INGESTA_TOKEN` no envía ([externo](tablero/externo.md)). En cada corrida, aparte, `.github/scripts/pronostico-turno.cjs` compara la fecha de los pronósticos de 24 horas del SENAMHI (lluvia y quebradas) con la del sitio: si el SENAMHI tiene uno más nuevo y no hay una publicación en curso o en espera, lanza `observatory.yml`, hasta 3 veces por pronóstico. No abre incidencias: el motivo queda en la corrida |
+| `estaciones.yml` | Cada día (20:17 de Lima) y a mano; en un PR que toca `enso/estaciones/` o `data/rios/`, solo sus pruebas | Archiva la lluvia medida y revisa los pluviómetros. Sus avisos están en [Control de estaciones](#control-de-estaciones) |
 | `tablero-dengue.yml` | 14:20 y 20:40 de Lima, y a mano | Lee la sala diaria de dengue del CDC, arma las listas de distritos y las guarda en `data-dengue`; el sitio las recoge en su corrida siguiente. Desde el 16 de enero completa el año anterior con el Observatorio del CDC, en unos 13 minutos cada vez que hay una edición más nueva, hasta que una sirva para cerrarlo. Si la sala no responde o su lectura no es creíble, falla y queda la lista anterior ([dengue](tablero/dengue.md)) |
 | `ci.yml` | En cada PR, también en borrador (un push a una rama sin PR no lo lanza), y a mano (`memoria-cosecha.yml` lo lanza en el PR que abre) | Pruebas, publicación sin red con las respuestas capturadas y recorridos de navegador |
 | `revision-ia.yml` | Al abrir, reabrir, subir commits o marcar como listo un PR de Mirloct; a mano, con el número de cualquier PR | Claude lee el diff y comenta en el PR, sin aprobarlo ni bloquearlo ([revision-ia](revision-ia.md)) |
@@ -216,7 +217,7 @@ código que registra el pipeline esté en esta tabla. `archive-channel`,
 | `relay-sinadef-missing` | El recolector del Perú sube su copia, pero hace más de 36 horas que no cuenta las muertes del SINADEF, o nunca las contó. Dice qué anotó de su último intento. Mientras tanto el tablero sigue con la cuenta anterior y su fecha, y después dice que no hay | Leer el motivo. «Ya no trae la columna…» u otro cambio del archivo: corregir `python/enso/sinadef.py`, publicar el kit y ejecutar `otras-acciones/ACTUALIZAR` en el equipo. HTTP 403 o una verificación antirobots: el Minsa dejó de permitirlo, no se rodea y se le pide acceso |
 | `relay-n8n-missing` | La rama `data-n8n` no existe o no se pudo leer: no hay segundo canal si Actions no alcanza una fuente | Revisar el flujo «ENSO · Recolector n8n» ([n8n](n8n.md)) |
 | `relay-n8n-stale` | La última corrida de n8n tiene más de 36 h | Revisar que el flujo siga activo en n8n |
-| `n8n-flow-old` | El recolector o el boletín corren en n8n con una versión distinta de la del repositorio: lo que se arregló después no está en marcha. De los otros cinco flujos (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe qué versión corre | Importar en n8n el archivo que dice el mensaje ([n8n](n8n.md#cambios-y-actualizaciones)). Si es el del boletín, siga ahí el orden: primero se publica el sitio |
+| `n8n-flow-old` | El recolector o el boletín corren en n8n con una versión distinta de la del repositorio: lo que se arregló después no está en marcha. De los otros cinco flujos (validación, vigilante, reloj del Tablero, extractor y correo de confirmación) no se sabe qué versión corre | En n8n, abrir el flujo que ya existe, borrar sus nodos y ahí importar el archivo que dice el mensaje ([n8n](n8n.md#cambios-y-actualizaciones)). Sin borrarlos quedan los viejos y los nuevos, y el boletín puede salir dos veces. Si es el del boletín, siga ahí el orden: primero se publica el sitio |
 | `n8n-bulletin-quiet` | El flujo del boletín lee la lista de suscripciones cada hora, también con `send` en `false`, y lleva más de un día sin leerla: nadie de la lista recibe avisos | En n8n, ver si el flujo está activo, si `use_list` está en `true` y qué dice su última ejecución ([n8n](n8n.md#cambios-y-actualizaciones)). Si se desactivó a propósito, volver a activarlo |
 | `relay-n8n-sources-down` | n8n corrió hoy, pero ninguna fuente le respondió | Nada en n8n: son las fuentes o la red de su nube; se usan copias de hasta 72 h |
 | `news-history-missing` | La publicación anterior no trajo el histórico de noticias tras tres intentos (el mensaje dice si no existe o si el sitio no respondió). Advertencia si se rehízo con la copia de `data-archive` (`sources/news/items.jsonl.gz`); error si tampoco se pudo leer la copia: se publican solo las notas de hoy y el histórico queda marcado `restarted`. El error se repite en cada corrida hasta que se lea la copia (la copia no pierde notas: el job `archive` solo le agrega) | Revisar el sitio publicado y el paso «News history backup» de la corrida |
@@ -400,6 +401,49 @@ Para corregir uno: el `docs` de la fuente (`observatory.py`) o el `home` del fee
 sin él, la portada del servidor del feed), luego `python -m tools.build_registry` y `node n8n/build.mjs`. Límite
 conocido: una página que se arma en el navegador y muestra «no encontrada» solo después (la de PSL) no se ve en el
 HTML; para esas, `MENTIONS` exige que el HTML nombre el archivo documentado.
+
+## Control de estaciones
+
+`estaciones.yml` termina bien aunque haya avisos: el documento salió y cada aviso queda escrito en la corrida y en
+`avisos`. Termina en rojo si no pudo hacer el documento; el anterior sigue en la rama. Método en
+[estaciones-y-rios](estaciones-y-rios.md).
+
+Un solo issue, con la etiqueta `incidente-datos`, dice qué mirar (`.github/scripts/estaciones-vigila.cjs`). Se abre si falla
+una parte de la corrida, si `pluviometros.json` pasa 36 horas sin renovarse (lo ve `watchdog.yml`, cada 6 horas) o si hay un
+aviso que no se arregla solo. Se cierra solo con la primera corrida buena. No conviene dejarlo: el SENAMHI borra cada día de
+lluvia a los 15 días.
+
+Las 31 capas tal como llegaron están 90 días en el artefacto `capas-senamhi` de cada corrida. Si el lector leyó mal, se
+corrige y se vuelven a leer, una noche por vez y desde la más antigua, sobre el archivo de antes del error: `python -m
+enso.estaciones.revisa --archivo CARPETA --salida p.json --capas CAPAS --ahora HORA`, con la hora de esa corrida y su zona
+(`2026-12-25T02:15+00:00`).
+
+| Código | Qué pasó | Qué hacer |
+|---|---|---|
+| `capa_sin_respuesta`, `capa_ilegible`, `capa_corta` | El SENAMHI no dio una de las 31 capas en tres lecturas seguidas, o la dio rota o con menos de 200 estaciones | Nada si es un día: la corrida siguiente vuelve a leer los 15. Si sigue, el aviso trae lo que contestó el servidor |
+| `filas_vacias` | Una capa trae estaciones sin datos o sin lugar. Esas filas no se usan; las demás sí | Nada si es una noche. Si se repite, abrir la capa que nombra el aviso y ver qué estación es |
+| `capas_en_movimiento` | Se leyó hasta ocho veces, con un minuto en medio, y nunca hubo dos lecturas seguidas iguales. No se guardó nada. La copia de esa noche en el artefacto lleva la marca `no-quietas.txt`, y `--capas` no la acepta | Nada si es una noche: las capas duran 15 días en línea. Si se repite, abrir dos veces una de las que nombra el aviso y ver qué cambia. Si es la hora en que el SENAMHI las corre, mover la de la corrida; si cambia algo que no es lluvia, sacarlo de `_dicen_lo_mismo` en `revisa.py` |
+| `faltan_codigos` | Muchos pluviómetros llegaron sin su código, o con uno que traen dos series. Se siguen por el lugar, porque ya se conocían | Nada si es un día; si sigue, ver si el SENAMHI cambió las capas de sumas, que son las que traen el código |
+| `sin_dueno` | Muchos valores sin código en lugares con dos pluviómetros: no se sabe de cuál son y esa noche no se guardan | Lo mismo. A los 15 días esos valores ya no se pueden recuperar |
+| `codigo_repetido` | La primera noche, sin registro propio, hay códigos que están en dos lugares. Esos no se guardan. Las demás noches se siguen por el lugar | Ver en las capas del artefacto si el código llega cortado o copiado de otro; si cambió la forma, corregir `lee_sumas` en `lluvia.py` |
+| `codigos_cambiados` | Muchos pluviómetros traen otro código, el mismo en otro lugar, o uno nuevo al lado de otro que falta. No se guarda ninguno de esos, para no contar dos veces la misma lluvia | Comparar `aparatos.csv` con las capas del artefacto. Si cambió la forma del código (un prefijo, minúsculas), corregir `lee_sumas` en `lluvia.py`; si son otros códigos, cambiarlos en `aparatos.csv` y en `lluvia/`. Hay 15 días para hacerlo |
+| `sumas_no_cuadran` | En muchos pluviómetros los días no dan la suma publicada: el SENAMHI dejó las capas a medio correr, o cambió cómo suma. Los días que el archivo no puede comprobar esperan, y donde hay dos aparatos no se guardan los de esas semanas. La primera vez, sin archivo, se guardan | Nada si es una noche. Si se repite, esperan todos los días nuevos: ver en las capas crudas cómo suma ahora la semana, corregir `lee_sumas` o `_cuadra` en `lluvia.py` y volver a leer, desde la primera noche, los artefactos `capas-senamhi` (duran 90 días) con `--capas` y `--ahora` |
+| `se_repite` | Uno de los avisos que se arreglan solos salió en 3 de las últimas 5 noches | Mirar ese aviso en esta tabla: ya no se está arreglando solo |
+| `fuera_del_pais` | Una estación con coordenadas fuera del Perú. No se usa | Nada; si son muchas, ver si el SENAMHI cambió las coordenadas |
+| `valor_imposible` | Una lluvia negativa, de más de 700 mm o que no es un número. Queda como hueco | Mirar si se repite en la misma estación |
+| `capas_a_medias` | Unas capas eran de hoy y otras de ayer, aunque las dos lecturas salieran iguales. Una capa sin prueba de su día no se guarda y espera a la noche siguiente | Nada si es una noche. Si se repite y faltan sumas (`capa_sin_respuesta` de una `ac07d`), un día casi sin lluvia detuvo el archivo: sigue solo cuando el SENAMHI las repone, y a las 15 noches ese día se pierde. También espera un día corregido si llueve tan poco que ningún otro confirma la fecha. Si además sale `sumas_no_cuadran`, el SENAMHI pudo corregir un día sin rehacer su suma: comparar ese día con la copia cruda. Si se repite a la misma hora, mover la de la corrida. Si dura más de una semana, rehacer el archivo desde las copias de `capas-senamhi`, como dice arriba |
+| `capas_sin_renovar` | El último día publicado tiene más de 3 días | Abrir el mapa del SENAMHI y ver si está detenido |
+| `satelite_ilegible`, `satelite_incompleto` | Falta el satélite de un día. Se juzga solo con las vecinas. La segunda noche ya queda en `notas` | Nada; si son varios seguidos, ver si CMORPH2 cambió de dirección |
+| `dia_contra_satelite` | Toda la red contradice al satélite un día. Ese día no cuenta | Mirar la capa de ese día: suele ser una carga en ceros |
+| `sin_dias_validos` | Toda la red contradice al satélite en todos los días de la quincena. No se señala ninguna estación | Ver si CMORPH2 o las capas cambiaron de unidad o de día |
+| `red_contra_satelite`, `modelo_fuera_de_rango` | La quincena entera no se parece a lo esperado | No usar los señalamientos de ese día hasta entenderlo |
+| Error `FechaDudosa` | Nada confirma a qué día corresponde cada capa, o la fuente cambió de unidad | Comparar una capa con lo archivado antes de volver a correr |
+| Error `CodigosPerdidos` | La primera noche del archivo, y muchos llegaron sin código o con uno repetido | Volver a correr cuando los traigan: sin registro propio no se puede saber quién es quién |
+| Error `SinDatos` | No llegó ninguna capa, cambiaron de forma, o no se reconoce a casi ningún pluviómetro | Ver el mensaje: nombra el campo que falta o el código de esta tabla |
+
+`notas` guarda lo normal de esta red: `dos_aparatos` (días que no se pudieron atribuir a uno de los dos de un sitio),
+`varios_codigos` (más de dos en un sitio) y los cuatro de códigos y sumas cuando son pocos, hasta el 2 % de la red. Un
+pluviómetro con otro código en un lugar conocido, o que se mudó, espera en `espera.csv` y entra solo la tercera noche.
 
 ## Recuperación
 
@@ -619,7 +663,8 @@ pendiente la anuncia. La corrección se publica 14 días.
 - **Las ediciones anteriores a este cambio** no guardan el nivel de cada departamento. En un aviso que ya terminó, `--listar`
   muestra en todos el más alto: compruébelo antes con el correo que salió.
 
-El flujo importado en n8n tiene que conocer las correcciones: si hay una incidencia `n8n-flow-old` del boletín, impórtelo antes.
+El flujo importado en n8n tiene que conocer las correcciones: si hay una incidencia `n8n-flow-old` del boletín, actualícelo antes
+([n8n](n8n.md#cambios-y-actualizaciones)): se importa en el flujo que ya existe, con sus nodos borrados.
 
 ## Retirar una nota a pedido de una persona
 

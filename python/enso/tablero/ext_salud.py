@@ -112,6 +112,10 @@ def previa(anio: int, semana: int) -> tuple[int, int]:
     return se_de(fechas_se(anio, semana)[0] - UN_DIA)
 
 
+def siguiente(anio: int, semana: int) -> tuple[int, int]:
+    return se_de(fechas_se(anio, semana)[1] + UN_DIA)
+
+
 def cambio(antes: Optional[float], ahora: Optional[float]) -> tuple[Optional[int], Optional[str]]:
     """(cambio en %, por qué no hay). Con pocos casos, un porcentaje dice más de la suerte que del brote."""
     if antes is None or ahora is None:
@@ -179,6 +183,16 @@ class _Boletin:
         if n is None or n < 0:
             return self.dato(id_, nombre, "personas", codigo, None, cambio(casos_semana(anios, *self.anterior), n)[1])
         return self.personas(id_, nombre, codigo, n)
+
+    def avance(self, anios: dict) -> list[dict]:
+        """Lo que va de la semana que sigue a la cerrada: ya terminó, pero le faltan muchos casos por llegar. Solo del país, y no se compara."""
+        anio, semana = siguiente(*self.cerrada)
+        n = casos_semana(anios, anio, semana)
+        if n is None or n < 0:
+            return []
+        inicio, fin = fechas_se(anio, semana)
+        return [self.personas(f"{self.que}-avance:PE", f"Casos de {self.que} hasta ahora de la SE {semana}, del {_dia(inicio)} al {_dia(fin)}: puede subir",
+                              "PE", n)]
 
     def cambio(self, codigo: str, anios: dict, *, id_: str = "", nombre: str = "") -> dict:
         pct, motivo = cambio(casos_semana(anios, *self.anterior), casos_semana(anios, *self.cerrada))
@@ -357,7 +371,7 @@ def dengue(ctx: Contexto) -> Lectura:
     leida, dichos = diaria_de(ctx, "dengue")
     e = _elige(ctx, leida, dichos)
     b, total = e.boletin, _nacional(e.filas)
-    out = [*b.incidencia(total), *b.totales("PE", total)]
+    out = [*b.incidencia(total), *b.totales("PE", total), *b.avance(e.series.get("PE", {}))]
     for c in ("PE", *departamentos()):
         out += b.totales(c, e.filas[c]) if c in e.filas else []
         out += [b.semana(c, e.series.get(c, {})), b.cambio(c, e.series.get(c, {}))]

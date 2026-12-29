@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { libSource, nodeCode, WORKFLOWS } from '../build.mjs';
 
-const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, relevantChanges, mime, encHeader, cleanSubs, decide, pointer, nextState, settle, joinEs, MAX_TRIES };`)();
+const L = new Function(`${libSource('boletin')}\nreturn { toB64, fromB64, parseRecipients, limaClock, pendingChanges, consolidate, changesHtml, personalize, relevantChanges, mime, encHeader, cleanSubs, decide, pointer, nextState, settle, joinEs, MAX_TRIES };`)();
 const H = 3600000;
 const NOW = Date.parse('2026-11-11T15:00:00Z'); // 10:00 en Lima
 
@@ -75,6 +75,55 @@ test('un correo de cambios no repite el boletín: sin el detalle ni el ENFEN si 
   // El primero va completo.
   const first = L.decide(doc(6, [{ edition: 6, changes: [] }], base), CFG, {}, NOW);
   assert.ok(first.html.includes('MAPA') && first.html.includes('ENFEN') && first.text === 'TEXTO COMPLETO');
+});
+
+test('cada cambio enlaza lo que publicó la institución, y un enlace que no es http no va', () => {
+  const changes = [{ ...imm('Nuevo aviso rojo en Piura.'), url: 'https://x.pe/aviso?a=1&b=2' }, { ...dig('Otro.'), url: 'javascript:alert(1)' }, { ...dig('Uno más.'), url: 'https://x.pe/" onclick="x' }];
+  const r = L.decide(doc(6, [{ edition: 6, changes }]), CFG, { lastEdition: 5 }, NOW);
+  assert.ok(r.html.includes('Nuevo aviso rojo en Piura. <a href="https://x.pe/aviso?a=1&amp;b=2"'));
+  assert.ok(r.text.includes('- Nuevo aviso rojo en Piura. Fuente oficial: https://x.pe/aviso?a=1&b=2\n'));
+  assert.ok(!/javascript|onclick/.test(r.html + r.text) && r.html.split('Fuente oficial').length === 2);
+  assert.ok(!r.subject.includes('http'));
+});
+
+test('el cambio neto entre dos correos lleva el enlace solo si dice lo mismo que su última edición', () => {
+  // Piura subió a rojo por un aviso, y al salir el correo está en amarillo: el aviso rojo no explica que haya bajado.
+  const up = (edition, from, rank) => ({ rule: 'departamento-sube', dep: '20', deps: ['20'], edition, from, rank, tier: 'inmediata', text: 'Piura sube.', url: 'https://x.pe/rojo' });
+  const net = (changes, rank) => L.consolidate(changes, { 20: { name: 'Piura', rank, hazards: [], now: true } })[0];
+  assert.equal(net([up(5, 0, 2), up(6, 2, 3)], 3).url, 'https://x.pe/rojo');
+  const down = net([{ ...up(5, 3, 1), rule: 'departamento-baja', url: undefined }, up(6, 1, 2)], 2);
+  assert.ok(down.rule === 'departamento-baja' && !('url' in down), JSON.stringify(down));
+  assert.ok(!('url' in net([up(5, 0, 2), up(6, 2, 3)], 1)));
+});
+
+test('una subida no enlaza el aviso que el mismo correo da por cancelado', () => {
+  const up = { rule: 'departamento-sube', dep: '20', deps: ['20'], edition: 5, from: 1, rank: 2, tier: 'inmediata', text: 'Piura sube.', url: 'https://x.pe/462', events: ['s:462'] };
+  const end = { rule: 'aviso-cancelado', key: 's:462', deps: ['20'], edition: 6, tier: 'inmediata', oldRank: 2, text: 'Cancelado: Aviso N° 462 (SENAMHI).', url: 'https://x.pe/462' };
+  const link = (changes) => L.consolidate(changes, { 20: { name: 'Piura', rank: 2, hazards: [], now: true } }).find((c) => c.dep === '20').url;
+  assert.equal(link([up]), 'https://x.pe/462');
+  assert.equal(link([up, end]), undefined);
+  assert.equal(link([{ ...up, events: ['s:480'], url: 'https://x.pe/480' }, end]), 'https://x.pe/480');
+});
+
+test('un enlace con «$» sale igual, sin copiar en medio un trozo del correo', () => {
+  const odd = 'https://x.pe/$`a?b=$&c=$1';
+  const r = L.decide(doc(6, [{ edition: 6, changes: [{ ...imm('Nuevo aviso rojo en Piura.'), url: odd }] }]), CFG, { lastEdition: 5 }, NOW);
+  assert.ok(r.html.includes(`<a href="${odd.replace('&', '&amp;')}"`), r.html);
+  assert.equal(r.html.split('Qué cambió').length, 2);
+  const sub = { deps: [], preferencias: 'https://x.pe/p?t=$&', baja: 'https://x.pe/b?t=$`' };
+  for (const page of ['<p>x</p><!--baja--><!--/baja-->', '<p>x</p></body>']) {
+    const h = L.personalize(page, 't', sub, {}).html;
+    assert.ok(h.includes('href="https://x.pe/p?t=$&amp;"') && h.includes('href="https://x.pe/b?t=$`"') && h.split('<p>x</p>').length === 2, h);
+  }
+});
+
+test('el recuadro de cambios se lee también en modo oscuro', () => {
+  // La hoja del correo (email_html, boletin.py) cambia los colores por clase: el fondo de ``.warn``, y la letra de p, li y ``.tx``.
+  const block = L.changesHtml([imm('Nuevo aviso rojo en Piura.'), dig('Otro.')], true);
+  assert.match(block, /^<div class="warn" style="background-color:/);
+  const loose = [...block.matchAll(/<(div|strong|span)\b([^>]*)>/g)].slice(1).filter((m) => !/class="tx"/.test(m[2]));
+  assert.deepEqual(loose.map((m) => m[0]), [], 'una letra sin clase queda oscura sobre el fondo oscuro');
+  assert.ok(block.includes('Importante:'));
 });
 
 test('los cambios entre dos correos se dicen netos, sin repetir ni contar lo que se deshizo', () => {

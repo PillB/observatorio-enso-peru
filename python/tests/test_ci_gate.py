@@ -80,7 +80,7 @@ def test_a_new_commit_cancels_the_older_run_of_its_pull_request():
     flujos = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) for p in (ROOT / ".github" / "workflows").glob("*.yml")}
     sin_cancelar = {n for n, wf in flujos.items() if _corre_en_pr(wf) and (wf.get("concurrency") or {}).get("cancel-in-progress") is not True}
     assert sin_cancelar == set()
-    for n in ("tablero-prospectiva", "tablero-dengue"):
+    for n in ("tablero-prospectiva", "tablero-dengue", "estaciones"):
         assert flujos[n]["concurrency"]["group"] == f"{n}-${{{{ github.head_ref || github.run_id }}}}"
 
 
@@ -155,9 +155,10 @@ def _rutas_de_un_pr(flujo: str) -> list[str]:
 
 
 def test_code_that_needs_an_optional_library_starts_a_workflow_that_tests_it():
-    """La suite del sitio salta esas pruebas: si ningún flujo se enciende con ese archivo, un cambio entra sin probarse."""
+    """La suite del sitio salta esas pruebas: si ningún flujo se enciende con ese archivo, un cambio entra sin probarse.
+    Cuenta todo flujo que instala un ``requirements-*.txt`` que no sea el de desarrollo, y así vale para el módulo que venga."""
     flujos = [p.read_text(encoding="utf-8") for p in FLUJOS]
-    rutas = [r for t in flujos if re.search(r"requirements-(tablero|tormentas|dengue)", t) for r in _rutas_de_un_pr(t)]
+    rutas = [r for t in flujos if re.search(r"pip install.*requirements-(?!dev)\w+", t) for r in _rutas_de_un_pr(t)]
     usan = _con_opcionales(ROOT / "python/enso", "*.py")
     assert usan and [u for u in usan if not any(fnmatch(u, r) for r in rutas)] == []
 
