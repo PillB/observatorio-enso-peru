@@ -97,7 +97,7 @@ const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: rango
 /** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una sola falla, 26 dic». Solo, «220 −4 %» parecía salir de los 220. */
 function enRenglon(pct, tramo) {
   const falla = deUnaFalla(tramo), resto = juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo));
-  const cambio = pct && falla ? `${pct} sin contar ${falla.replace('son ', '')}` : juntos(pct && `${pct}${sinEsaFalla(tramo)}`, falla);
+  const cambio = pct && falla ? `${pct} sin contar ${falla.replace('son ', '')}` : juntos(pct && `${pct}${sinEsaFalla(tramo)}`, falla && `incluye ${falla.replace('son ', '')}`);
   return juntos(cambio, resto).replaceAll('; ', ' · ');
 }
 function conTramo(x, cuenta, filas, p) {

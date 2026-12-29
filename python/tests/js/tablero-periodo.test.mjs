@@ -138,5 +138,15 @@ test('los alimentos no toman el color de hoy en un periodo, y los demás sin cor
 test('en un renglón, el cambio dice que no cuenta la falla', () => {
   const { semana, temporada } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 28 ? 95 : 20)), juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
   assert.equal(semana.breve, '+7 % sin contar 65 de una sola falla, 26 dic'); // 150 contra 140
-  assert.equal(temporada.breve, '65 son de una sola falla, 26 dic · desde 28 nov');
+  assert.equal(temporada.breve, 'incluye 65 de una sola falla, 26 dic · desde 28 nov');
+});
+
+test('en la sala, un periodo dice qué sigue siendo del año, y solo eso', async () => {
+  const { deQueFecha } = await import('../../../public/assets/js/tablero/temas-vista.js');
+  const casos = (id, fallecidos, tramo) => ({ id, que: `casos de ${id}`, lejos: id, grande: '10', hay: true, boletin: true, tramo, extra: '', fallecidos });
+  const dice = (numeros) => String(deQueFecha(numeros)).match(/tb-cuando">([^<]*)/)?.[1] ?? '';
+  const delAnio = { grande: '3', anio: 'en 2026' }, suyas = { grande: '3', anio: 'desde nov' }, t = { desde: '2026-11-01' };
+  assert.equal(dice([casos('dengue', suyas, t), casos('diarrea', delAnio, t)]), 'Muertes por diarrea: en el año');
+  assert.equal(dice([casos('dengue', suyas, t), casos('diarrea', suyas, undefined)]), 'Diarrea: en el año');
+  assert.equal(dice([casos('dengue', suyas, t)]), '');
 });

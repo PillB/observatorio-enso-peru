@@ -176,10 +176,16 @@ function casosDe(numeros) {
 }
 /** En la sala no caben la semana ni el año en cada número: van una vez. Con dos años distintos no se dice ninguno, y si una enfermedad va con lo del
  * año, ya lo dice ella. */
-function deQueFecha(numeros) {
+/** Lo que sigue siendo del año aunque se mire un periodo: su fuente no lo da por semana. */
+function deTodoElAnio(numeros) {
+  const casos = numeros.filter((x) => x.boletin && !x.tramo).map(deLejos), muertes = numeros.filter((x) => /^en \d{4}/.test(x.fallecidos?.anio || '')).map(deLejos);
+  const dice = [...casos, muertes.length && `muertes por ${muertes.join(' y ')}`].filter(Boolean).join('; ');
+  return dice ? html`<p class="tb-solo-sala tb-cuando">${dice[0].toUpperCase()}${dice.slice(1)}: en el año</p>` : '';
+}
+export function deQueFecha(numeros) {
   const suyo = numeros.find((x) => x.tramo && x.boletin);
   if (!suyo && numeros.some((x) => x.tramo?.promedio)) return html`<p class="tb-solo-sala tb-cuando">Camas: promedio del periodo</p>`;
-  if (suyo) return html`<p class="tb-solo-sala tb-cuando">Diarrea, y muertes por neumonía: en el año</p>`;
+  if (suyo) return deTodoElAnio(numeros);
   if (numeros.some((x) => x.extra === 'acumulado')) return '';
   const anios = [...new Set(numeros.filter((x) => x.fallecidos?.hora).map((x) => x.fallecidos.anio.replace(/^por neumonía /, '')))];
   const dice = [...casosDe(numeros), anios.length === 1 && `muertes ${anios[0]}`].filter(Boolean).join('; ');
