@@ -375,7 +375,7 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
   something visible, look for the request in the pull request that added it, `docs/rondas/`, `docs/ROUNDS.md`,
   `docs/TRADEOFFS.md` and `docs/requisitos-del-propietario.md`. If the owner asked for it, the same pull request changes the test that protects it
   (or adds the missing one) and says what goes, why, and which message of the owner's allows it. With no such message, it
-  stays, unless it is wrong or a leak: then section 7, the leak rule above or gate G10 comes first, and the owner is told. A merge that drops it by accident is a bug: bring it back with a test.
+  stays, unless it is wrong or a leak: then section 7, the leak rule below or gate G10 comes first, and the owner is told. A merge that drops it by accident is a bug: bring it back with a test.
 - **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
   - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
   - One thread at a time draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its
