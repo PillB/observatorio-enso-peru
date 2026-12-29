@@ -110,14 +110,23 @@ def _dia(hora: datetime) -> date:
     return hora.astimezone(LIMA).date()
 
 
-def _recuerda(ctx: Contexto, suyas: dict[str, dict], alcance: date) -> dict:
+def _anota(suyas: dict[str, dict]) -> dict[str, dict]:
+    """Número de la nota → su día y sus lugares, de las publicadas en la temporada."""
+    return {identificador(e): {"dia": _dia(n["hora"]).isoformat(), "lugares": lugares(n["titulo"], n["texto"])} for e, n in suyas.items() if _dia(n["hora"]) >= TEMPORADA}
+
+
+def _alcance(listas: list[list[dict]]) -> tuple[set[str], str]:
+    """(los números de lo que traen las búsquedas, el primer día que cubren todas). Del día de la más vieja de una pueden faltar otras: se cuenta desde el siguiente."""
+    return {identificador(n["enlace"]) for lista in listas for n in lista}, (max(_dia(lista[-1]["hora"]) for lista in listas) + timedelta(days=1)).isoformat()
+
+
+def _recuerda(ctx: Contexto, suyas: dict[str, dict], listas: list[list[dict]]) -> dict:
     """La memoria: ``notas``, el día y los lugares de cada nota que cuenta, y ``desde``, el primer día sin huecos. Cada búsqueda trae solo sus últimas
-    notas: las que ya no trae salen de aquí. Desde ``alcance`` vale lo que se acaba de leer, así un arreglo de la regla corrige también lo guardado."""
-    antes = ctx.estado.get(AYUDA.id) or {}
-    sigue = bool(antes) and alcance <= date.fromisoformat(antes["leido"])
-    viejas = {k: n for k, n in antes["notas"].items() if TEMPORADA.isoformat() <= n["dia"] < alcance.isoformat()} if sigue else {}
-    nuevas = {identificador(e): {"dia": _dia(n["hora"]).isoformat(), "lugares": lugares(n["titulo"], n["texto"])} for e, n in suyas.items() if _dia(n["hora"]) >= alcance}
-    return {"leido": _dia(ctx.ahora).isoformat(), "desde": min(antes["desde"], alcance.isoformat()) if sigue else alcance.isoformat(), "notas": {**viejas, **nuevas}}
+    notas: las que ninguna trae ya salen de aquí. Las demás valen como se acaban de leer, así un arreglo de la regla corrige también lo guardado."""
+    antes, inicio, (vistas, tope) = ctx.estado.get(AYUDA.id) or {}, TEMPORADA.isoformat(), _alcance(listas)
+    sigue = bool(antes) and tope <= antes["leido"]
+    viejas = {k: n for k, n in antes["notas"].items() if inicio <= n["dia"] < tope and k not in vistas} if sigue else {}
+    return {"leido": _dia(ctx.ahora).isoformat(), "desde": min(antes["desde"], tope) if sigue else tope, "notas": {**viejas, **_anota(suyas)}}
 
 
 def _periodo(memoria: dict, inicio: date, hoy: date) -> dict:
@@ -130,8 +139,7 @@ def _periodo(memoria: dict, inicio: date, hoy: date) -> dict:
 def ayuda(ctx: Contexto) -> Lectura:
     listas = [(institucion, entradas(ctx, f"alimentos-{institucion}-{t}.xml", busqueda("noticias", institucion, t), institucion)) for institucion, t in BUSQUEDAS]
     notas = {n["enlace"]: n for institucion, lista in listas for n in lista if lleva_alimentos(n["titulo"], n["texto"], institucion)}
-    # del día de la más vieja que trae una búsqueda pueden faltar otras: se cuenta desde el siguiente
-    ctx.estado[AYUDA.id] = memoria = _recuerda(ctx, notas, max(_dia(lista[-1]["hora"]) for _, lista in listas) + timedelta(days=1))
+    ctx.estado[AYUDA.id] = memoria = _recuerda(ctx, notas, [lista for _, lista in listas])
     desde, hoy = ctx.ahora - timedelta(days=DIAS), _dia(ctx.ahora)
     suyas = [n for n in notas.values() if n["hora"] >= desde]
     donde = _por_lugar(suyas)
