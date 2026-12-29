@@ -260,8 +260,9 @@ function soloConteo(lista) {
   return { chip: 'conteo', palabra: i.valor === null ? 'Estado' : 'Conteo', texto: `${nombreDe(i)}${i.ambito.nivel === 'nacional' ? '' : `, ${i.ambito.nombre}`}`, hora: i.datosHasta, boletin: deBoletin(i), modelo: i.clase === 'modelo', de: i, calma: i.valor === 0 };
 }
 
-/** Los estados que una institución nombra sin darles color, como el del ENFEN: ninguna cuenta de niveles los ve. */
-export const sinColor = (lista) => lista.filter((i) => i.nivel?.texto && i.rango === null);
+/** Los estados que una institución nombra sin darles color, como el del ENFEN: ninguna cuenta de niveles los ve.
+ * Las horas de un corte de agua no son un estado: su color lo pone el tablero. */
+export const sinColor = (lista) => lista.filter((i) => i.nivel?.texto && i.rango === null && !esCorte(i));
 
 export const mayuscula = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 

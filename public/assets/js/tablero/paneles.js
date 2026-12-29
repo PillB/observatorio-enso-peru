@@ -7,6 +7,8 @@ import { DE_SIEMPRE, renglones, SE_PLIEGAN, SECCION } from './preferencias.js';
 
 /** Cuántas filas de «Afuera» se leen completas sin desplazarse; las menos graves van en una línea, con su nivel y su nombre. */
 export const FILAS_AFUERA = 9;
+/** Las que van enteras aunque el día no entre en la pantalla. */
+export const AL_MENOS = 3;
 
 /** Las secciones como van en papel y en la sala, que no siguen la vista de nadie: ahí un título que pliega no haría nada a la vista
  * y le cambiaría la suya a quien mire después. ``pliega``: si se puede plegar. */
