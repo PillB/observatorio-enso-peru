@@ -85,6 +85,9 @@ def test_sin_documento_o_sin_un_radar_lo_dice_y_el_satelite_sigue(con_radar):
     page, _ = con_radar(solo)
     page.locator("[data-radar=PIU] .ra-svg").wait_for()
     assert "no tiene imágenes recientes" in ciudad(page, "LIM") and page.locator("[data-radar=LIM] .ra-svg").count() == 0
+    page, _ = con_radar({**RADAR, "radares": [], "ultimas": {"LIM": RADAR["ultimas"]["LIM"]}, "sinComprobar": ["LIM"]})
+    assert "no tiene imágenes recientes" in ciudad(page, "PIU") and "Todavía no damos predicción con este radar" in ciudad(page, "LIM")
+    assert page.locator("[data-radar] .ra-svg").count() == 0 and page.locator(".to-mapa svg").count() == 1
 
 
 #: Lo que sale hoy: de Lima, solo la hora de su última imagen.
