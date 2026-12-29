@@ -156,6 +156,13 @@ Cuenta lo que la Defensoría informa, no todas las protestas del país.
 
 ## Combustible, medicinas y precios por ciudad
 
+**Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
+lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte
+siga abierto ahí. Se midió en 17 mil cortes de octubre de 2025 a diciembre de 2026: en una semana cualquiera calla una de 47 empresas.
+
+**Emergencia eléctrica.** El Decreto Supremo 034-2026-EM sale entre las emergencias de suministro, con su plazo. El plazo no está en la búsqueda:
+se leyó del decreto y está escrito en `ext_minem._RIGE`. Una emergencia eléctrica nueva saldrá sin plazo hasta anotarlo ahí.
+
 **Combustible y gas.** El MINEM declara en emergencia el suministro y lo termina con otra norma: `ext_minem` empareja las dos por
 producto y lugar, y respeta el plazo que la norma diga. Una ampliación mueve ese plazo. Si la búsqueda no responde, las abiertas se
 listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una norma que parece cambiar una
