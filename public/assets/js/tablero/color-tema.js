@@ -15,10 +15,11 @@ const quienDe = (f) => (f.propio ? 'Color: criterio del Tablero, no aviso oficia
 const deFila = (f, { titulo, id } = f) => ({ id, titulo, corto: CORTO[id] || titulo.toLowerCase(), rango: rangoDe(f), oficial: !f.propio, motivo: '', dice: f.texto, corte: '', hora: f.hora, quien: quienDe(f) });
 
 const SIN_LEER = ['sin_dato', 'atrasado'];
-/** Lo que aporta una fila: su nivel; el de su institución, si una bandera ya cuenta la regla propia; o que le falta el dato. */
+/** Lo que aporta una fila: su nivel y, si es una regla propia, también el que puso la institución, porque a la regla se le puede quitar peso y a la institución no;
+ * solo el de la institución, si una bandera ya cuenta la regla propia; o que le falta el dato. */
 function deLaFila(f, numeros) {
-  const queda = banderaDe(f, numeros) ? f.oficial : f;
-  if (queda && rangoDe(queda)) return [deFila(queda, f)];
+  const son = [!banderaDe(f, numeros) && f, f.propio && f.oficial].filter((x) => x && rangoDe(x));
+  if (son.length) return son.map((x) => deFila(x, f));
   return SIN_LEER.includes(f.chip) && (!['impacto', 'luz', 'lagunas'].includes(f.id) || f.lista.length > 0) ? [{ ...deFila(f), rango: null, motivo: 'dato' }] : [];
 }
 /** Una regla propia más alta que la bandera: hay un lugar en rojo aunque el país no lo esté, y se dice. */
@@ -40,4 +41,5 @@ export function componentesDe(t, corto = (x) => x.que) {
   const numeros = [...t.numeros, ...t.despues];
   return [...t.filas.flatMap((f) => deLaFila(f, numeros)), ...numeros.filter(opina(t.filas)).map(deNumero(t.filas, numeros, corto))];
 }
-export const colorDe = (t, corto) => nivelTema(componentesDe(t, corto), t.nivel);
+/** ``como``: el método y los pesos de la persona, si eligió otros. */
+export const colorDe = (t, corto, como) => nivelTema(componentesDe(t, corto), t.nivel, como);

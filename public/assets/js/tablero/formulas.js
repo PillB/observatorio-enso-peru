@@ -78,7 +78,7 @@ const sirve = (plan, m) => Boolean(m && plan?.vale(m));
 /** Una fórmula guardada o recién armada, limpia; ``null`` si no se entiende o si esa cuenta no tiene sentido con esa medida. */
 export function revisaFormula(x) {
   const m = medidaDe(x?.medida), plan = planDe(x);
-  if (!sirve(plan, m) || typeof x.id !== 'string' || !/^f\d{1,4}$/.test(x.id) || !esDonde(x.donde)) return null;
+  if (!sirve(plan, m) || typeof x.id !== 'string' || !/^f\d{1,12}$/.test(x.id) || !esDonde(x.donde)) return null;
   if (!completa(plan, x, m)) return null;
   const limpia = { id: x.id, formula: x.formula, medida: m.id, donde: eligeDonde(x.formula, m) ? [...x.donde].sort() : [] };
   return { ...limpia, ...(plan.semanas && { semanas: x.semanas }), ...(plan.condicion && { op: x.op, limite: x.limite }) };
