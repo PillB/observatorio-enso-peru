@@ -3,21 +3,22 @@
 // Los documentos viven solo en la memoria de la página: nada interno se guarda en el navegador. Si la sesión vence, lo
 // interno se borra también de la memoria; lo externo y la proyección, que salen de fuentes públicas, siguen a la vista
 // con su hora.
+import { completo } from './completo.js';
 import { conPlazo, ESPERA, Tarda } from './espera.js';
 
 export const CADA = 60e3;
 /** Lo que dura una sesión. Sin respuesta del servidor por más tiempo, nadie puede decir que siga abierta. */
 export const SESION = 12 * 3600e3;
-const ESQUEMAS = { externo: 'tablero-externo/1', interno: 'tablero-interno/1', prospectiva: 'tablero-prospectiva/1' };
+const ESQUEMAS = { externo: ['tablero-externo/1', 'tablero-externo/2'], interno: ['tablero-interno/1'], prospectiva: ['tablero-prospectiva/1'] };
 export const vacio = () => ({ externo: null, interno: null, prospectiva: null });
 
 /** Une lo que llegó con lo que había. Un documento de otra versión no se interpreta: queda el anterior y un aviso. */
 export function aceptar(antes, llego) {
   const docs = { ...antes }, raros = [];
-  for (const [nombre, esquema] of Object.entries(ESQUEMAS)) {
+  for (const [nombre, esquemas] of Object.entries(ESQUEMAS)) {
     const doc = llego?.[nombre];
     if (!doc) continue; // null: nunca llegó, o el servidor no lo tiene ahora
-    if (doc.schema === esquema) docs[nombre] = doc;
+    if (esquemas.includes(doc.schema)) docs[nombre] = completo(doc);
     else raros.push(nombre);
   }
   return { docs, raros };

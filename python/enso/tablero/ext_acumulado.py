@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import csv
 import io
+from bisect import bisect_right
 from collections import Counter
 from datetime import date, datetime, timedelta
 from typing import Callable, Iterable, NamedTuple
@@ -79,16 +80,15 @@ def agua(cuerpo: bytes, hoy: date) -> Cuenta:
 
 
 def _juntos(inicios: list[datetime]) -> dict[date, int]:
-    """{día: cuántos} de los que empezaron casi a la vez. Los programados no entran: que veinte empiecen a las 6 de la mañana es costumbre, y no una falla."""
-    van, grupo = {}, []
-    for t in [*sorted(inicios), None]:
-        if grupo and (t is None or t - grupo[0] > MINUTOS_JUNTOS):
-            if len(grupo) >= SON_JUNTOS:
-                dia = grupo[0].astimezone(LIMA).date()
-                van[dia] = van.get(dia, 0) + len(grupo)
-            grupo = []
-        grupo.append(t)
-    return van
+    """{día: cuántos} de los que empezaron casi a la vez: los que caen en alguna ventana de diez minutos con veinte o más, cada uno en su día. Contar desde el
+    primero del grupo partía la falla en dos si un corte suelto empezaba justo antes. Los programados no entran: que veinte empiecen a las 6 de la mañana es
+    costumbre, y no una falla."""
+    orden, suyos = sorted(inicios), set()
+    for k, t in enumerate(orden):
+        fin = bisect_right(orden, t + MINUTOS_JUNTOS)
+        if fin - k >= SON_JUNTOS:
+            suyos.update(range(k, fin))
+    return Counter(orden[k].astimezone(LIMA).date() for k in sorted(suyos))
 
 
 def luz(cuerpo: bytes, _hoy: date) -> Cuenta:

@@ -3,6 +3,38 @@
  "$id": "tablero-externo/1",
  "title": "Pantalla 1, mitad externa (la escribe el track 1)",
  "$defs": {
+  "unPeriodo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "valor",
+    "desde",
+    "hasta"
+   ],
+   "properties": {
+    "valor": {
+     "type": "number"
+    },
+    "desde": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "hasta": {
+     "type": "string",
+     "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "minimo": {
+     "const": true,
+     "description": "El valor es un mínimo: se escribe «al menos»"
+    },
+    "nota": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60,
+     "description": "Lo que hay que saber junto al valor, como «sin confirmar»"
+    }
+   }
+  },
   "porDia": {
    "type": "object",
    "additionalProperties": false,
@@ -238,7 +270,11 @@
  ],
  "properties": {
   "schema": {
-   "const": "tablero-externo/1"
+   "enum": [
+    "tablero-externo/1",
+    "tablero-externo/2"
+   ],
+   "description": "/2 es el mismo documento sin los campos vacíos de cada indicador (denominador, nivel, motivo, anterior y enlace): el que falta es null, «no se sabe». /1 los lleva todos"
   },
   "demo": {
    "type": "boolean",
@@ -270,13 +306,8 @@
      "fuente",
      "ambito",
      "valor",
-     "denominador",
-     "nivel",
      "datosHasta",
-     "estado",
-     "motivo",
-     "anterior",
-     "enlace"
+     "estado"
     ],
     "properties": {
      "id": {
@@ -489,16 +520,36 @@
        }
       }
      },
+     "periodos": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "Opcional: la cifra de cada periodo, ya calculada, cuando no sale de sumar ni de promediar días (el mayor caudal, los lugares distintos). ``temporada``: desde el 1 de noviembre; ``mes``: 28 días; ``semana``: 7. Un periodo que no se sabe no va",
+      "properties": {
+       "temporada": {
+        "$ref": "#/$defs/unPeriodo"
+       },
+       "mes": {
+        "$ref": "#/$defs/unPeriodo"
+       },
+       "semana": {
+        "$ref": "#/$defs/unPeriodo"
+       }
+      }
+     },
      "acumula": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "Opcional, en la fila del país: cuántos hechos distintos empezaron cada día. ``nuevos``: cortes o cierres; ``huaicos``: tramos con un huaico, un mínimo. Se suman; las cifras de la fila, no",
+      "description": "Opcional, en la fila del país: cuántos hechos distintos empezaron cada día. ``nuevos``: cortes o cierres; ``huaicos``: tramos con un huaico, un mínimo; ``rojos``: 1 si ese día algún distrito tuvo un aviso rojo, y 0 si no. Se suman; las cifras de la fila, no",
       "properties": {
        "nuevos": {
         "$ref": "#/$defs/porDia"
        },
        "huaicos": {
+        "$ref": "#/$defs/porDia"
+       },
+       "rojos": {
         "$ref": "#/$defs/porDia"
        }
       }
@@ -514,6 +565,28 @@
        }
       ]
      }
+    }
+   }
+  }
+ },
+ "if": {
+  "properties": {
+   "schema": {
+    "const": "tablero-externo/1"
+   }
+  }
+ },
+ "then": {
+  "properties": {
+   "indicadores": {
+    "items": {
+     "required": [
+      "denominador",
+      "nivel",
+      "motivo",
+      "anterior",
+      "enlace"
+     ]
     }
    }
   }

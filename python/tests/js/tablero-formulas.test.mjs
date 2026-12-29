@@ -516,7 +516,7 @@ test('si falta algo que podría dar rojo, un ámbar seguro se dice y lo demás n
 test('con pocos casos antes, crecer pinta solo si pasa el corte contado desde el mínimo', () => {
   const corte = { ...CORTE, rojo: [[{ mira: 'crece-1', desde: 100 }]] }, de = (valores) => gravedadDe('dengue-se', '20', filas(PAIS(valores), SEMANAL('20', valores)), [corte]);
   assert.deepEqual([[20, 60], [50, 100], [90, 110], [90, 125], [90, 199], [90, 200], [0, 1800]].map((v) => de(v).color), ['verde', 'verde', 'verde', 'ambar', 'ambar', 'rojo', 'rojo']);
-  assert.match(de([90, 1800]).dice, /^pasó de 90 a 1800 en 1 semana; semanas completas/);
+  assert.match(de([90, 1800]).dice, /^pasó de 90 a 1800 en la última semana contra la anterior; semanas completas/);
   assert.equal(de([90, 1800]).rumbo, 'peor');
   const anual = { medida: 'diarreas-se', estado: 'propuesta', porque: 'x', minimo: 100, rojo: [[{ mira: 'anual', desde: 50 }]], ambar: [] }, contra = (antes) => gravedadDe('diarreas-se', null, filas(ANUAL('PE', [900, 900], [antes, antes])), [anual])?.color ?? null;
   assert.deepEqual([contra(40), contra(0)], ['rojo', null], 'cero en las mismas semanas del año pasado es que falta la historia');
@@ -550,7 +550,7 @@ test('si lo malo es bajar, el corte es «hasta»', () => {
 });
 
 test('el color dice cuánto creció, la tasa, qué corte pasó y que es del equipo y provisional', () => {
-  assert.deepEqual(gravedadDe('dengue-se', '20', filas(PAIS([1, 2]), SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', parcial: false, dice: 'subió 100 % en 1 semana; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en 1 semana y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
+  assert.deepEqual(gravedadDe('dengue-se', '20', filas(PAIS([1, 2]), SEMANAL('20', [200, 400]), deGente('20', 1e6)), [CORTE]), { color: 'rojo', parcial: false, dice: 'subió 100 % en la última semana contra la anterior; 60 por 100 000 hab. en 2 semanas; semanas completas, hasta el 24 oct', corte: 'desde +100 % en la última semana contra la anterior y desde 50 por 100 000 hab. en 2 semanas', mejora: null, rumbo: 'peor', quien: 'una propuesta que el equipo todavía no acuerda', propuesta: true, porque: 'prueba', ojo: null });
 });
 
 test('se compara la cifra que se ve: 84,96 % se lee 85 % y ya es ámbar; 84,94 % no', () => {
@@ -565,7 +565,7 @@ test('con menos de 5 esta semana, las completas igual dicen su color', () => {
 
 test('una baja que ya es buena noticia se marca, y el color sigue siendo el suyo', () => {
   const corte = { ...CORTE, rojo: [[{ mira: 'tasa', desde: 50 }]], ambar: [], mejora: [[{ mira: 'crece-1', hasta: -20 }]] }, de = (valores) => gravedadDe('dengue-se', '20', filas(PAIS(valores), SEMANAL('20', valores), deGente('20', 1e6)), [corte]);
-  assert.deepEqual([[2000, 1000], [2000, 1900], [200, 150], [50, 10]].map((v) => [de(v).color, de(v).mejora]), [['rojo', null], ['rojo', null], ['verde', 'hasta −20 % en 1 semana'], ['verde', null]]);
+  assert.deepEqual([[2000, 1000], [2000, 1900], [200, 150], [50, 10]].map((v) => [de(v).color, de(v).mejora]), [['rojo', null], ['rojo', null], ['verde', 'hasta −20 % en la última semana contra la anterior'], ['verde', null]]);
 });
 
 test('si el ámbar salió de un alza, «mejora» se calla: sube contra la quincena y baja contra el año pasado', () => {
@@ -634,7 +634,7 @@ test('con una regla roja cumplida basta: que otra no se sepa no quita el rojo', 
 
 test('cada plazo mira sus semanas: 1, 2 y 4', () => {
   const de = (mira) => gravedadDe('dengue-se', null, filas(SEMANAL('PE', ONCE)), [{ ...CORTE, minimo: 0, rojo: [[{ mira, desde: 1000 }]], ambar: [] }]).dice.split(';')[0];
-  assert.deepEqual(['crece-1', 'crece-2', 'crece-4'].map(de), ['subió 28,6 % en 1 semana', 'subió 100 % en 2 semanas', 'subió 200 % en 4 semanas']);
+  assert.deepEqual(['crece-1', 'crece-2', 'crece-4'].map(de), ['subió 28,6 % en la última semana contra la anterior', 'subió 100 % en las últimas 2 semanas contra las 2 anteriores', 'subió 200 % en las últimas 4 semanas contra las 4 anteriores']);
 });
 
 test('las infecciones respiratorias, que solo salen al abrir el tema, también llevan su color', () => {
@@ -920,4 +920,18 @@ test('un cambio se hace sobre el número que la persona vio, aunque otra pestañ
   assert.deepEqual(enSuLugar(['b', 'c'], undefined, 'x'), ['b', 'c', 'x']);
   assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd', 'e'], 'e', 'x', 5), ['a', 'b', 'c', 'd', 'x'], 'Servicios trae cinco: cambiar el último no lo borra');
   assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x')], [null, null, null]);
+});
+
+test('sumar departamentos avisa que puede no dar el total del país, y las demás fórmulas no lo dicen', () => {
+  const avisa = (f) => explicaElegido(calcula(f, filas(ind('conflictos', '20', 'conflictos', { valor: 7 }))), AHORA).lineas.find(([que]) => que === 'Tenga en cuenta')?.[1];
+  assert.match(avisa(F('total', 'conflictos', { donde: ['20'] })) || '', /puede no coincidir con el total del país.*dos departamentos/);
+  assert.equal(avisa(F('maximo', 'conflictos')), undefined);
+});
+
+test('sin departamentos con desaparecidos, dice qué pasó en el país y no el motivo de otra fila', () => {
+  const otra = ind('otra-cifra', 'PE', 'impacto', { valor: null, estado: 'sin_dato', motivo: 'Sin cifra al día' });
+  const de = (valor, f = {}) => calcula(F('contar', 'desaparecidos-lluvias', { op: 'min', limite: 1, ...f }), filas(ind('desaparecidos-lluvias', 'PE', 'impacto', { valor }), otra)).motivo;
+  assert.equal(de(0), 'Ningún reporte leído los nombra');
+  assert.match(de(3), /solo da el total del país/);
+  assert.equal(de(null), 'Sin cifra al día', 'sin el total del país, se dice el motivo que haya');
 });

@@ -23,17 +23,18 @@ const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
 const rangoValido = (r) => r === null || (Number.isInteger(r) && r >= 0 && r <= 3);
 const nivelValido = (n) => n === null || (esObjeto(n) && rangoValido(n.rango));
 
-function fallaDeFila(lista, x) {
+/** ``corto``: en `tablero-externo/2` un campo vacío no se escribe, y uno sin nivel es uno que no lo tiene. */
+function fallaDeFila(lista, x, corto) {
   if (!esObjeto(x)) return 'no es un objeto';
   if (ESTADOS[lista] && !ESTADOS[lista].includes(x.estado)) return 'estado desconocido';
-  return CON_NIVEL.has(lista) && !nivelValido(x.nivel) ? 'nivel sin un rango de 0 a 3 o null' : null;
+  return CON_NIVEL.has(lista) && !nivelValido(corto ? x.nivel ?? null : x.nivel) ? 'nivel sin un rango de 0 a 3 o null' : null;
 }
 
-function fallaDeLista(lista, filas, vacia) {
+function fallaDeLista(lista, filas, vacia, corto) {
   if (!Array.isArray(filas)) return `${lista}: falta la lista.`;
   if (!filas.length && !vacia) return `${lista}: la lista está vacía.`;
-  const i = filas.findIndex((x) => fallaDeFila(lista, x));
-  return i < 0 ? null : `${lista}[${i}]: ${fallaDeFila(lista, filas[i])}.`;
+  const i = filas.findIndex((x) => fallaDeFila(lista, x, corto));
+  return i < 0 ? null : `${lista}[${i}]: ${fallaDeFila(lista, filas[i], corto)}.`;
 }
 
 /** Lo más que puede valer una proyección de tormentas desde que se calculó. El motor le da 90 minutos desde la imagen. */
@@ -72,7 +73,7 @@ const PROPIAS = { tormentas: fallaDeHoras, radar: fallaDeRadares, publico: noEsP
 /** Qué le falta al documento para poder mostrarse, o null. El mensaje nombra el lugar, no el valor. */
 export function fallaDeForma(tipo, doc) {
   for (const [lista, vacia] of Object.entries(LISTAS[tipo])) {
-    const f = fallaDeLista(lista, doc[lista], vacia);
+    const f = fallaDeLista(lista, doc[lista], vacia, doc.schema === 'tablero-externo/2');
     if (f) return f;
   }
   return PROPIAS[tipo]?.(doc) ?? null;

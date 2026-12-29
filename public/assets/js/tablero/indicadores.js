@@ -111,11 +111,19 @@ const CONJUNTO = {
 const hechos = (lista) => lista.filter((i) => esEvento(i) && CONJUNTO[i.familia] && i.estado === 'vigente').sort((a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || ''));
 const dichoHechos = (vivos) => vivos.length > 0 && `${fmtNumber(vivos.length)} en la lista; ${vivos.length === 1 ? 'en' : 'lo último, en'} ${vivos[0].ambito.nombre}`;
 
+const EN_SUS_DIAS = / en \d+ días$/;
+/** El nombre y lo del periodo. Con una cifra del periodo, el «en 30 días» del nombre pasa a lo último, que es de lo que habla. */
+function enSuTitulo(nombre, suyo) {
+  const [dias = ''] = suyo ? nombre.match(EN_SUS_DIAS) || [] : [];
+  return { titulo: nombre.replace(dias, ''), ultimo: `. Lo último${dias && `,${dias}`}: ` };
+}
+
 function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
+  const suyo = enSuPeriodo(lista, filas, periodo), { titulo, ultimo } = enSuTitulo(CONJUNTO[i.familia] || nombreDe(i), suyo);
   return {
-    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${CONJUNTO[i.familia] || nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
-    texto: [enSuPeriodo(lista, filas, periodo), dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join('. Lo último: '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${titulo}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
+    texto: [suyo, dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join(ultimo), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
   };
 }

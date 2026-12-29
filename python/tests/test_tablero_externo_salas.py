@@ -295,6 +295,21 @@ def test_un_departamento_que_no_declara_no_es_cero():
     assert "Menos de 5" in ids["camas-dengue-ocupadas:04"]["motivo"]
 
 
+def test_si_declaran_unas_camas_y_no_las_otras_no_dice_que_nadie_declaro():
+    """Tumbes, el 29 de diciembre: 30 camas ocupadas por dengue y ninguna fila de camas de hospital."""
+    donde, hasta = ["TUMBES", "TUMBES", "TUMBES", "HOSPITAL", "00000001"], desde_iso(AHORA)
+    dengue, libres = [[*donde, 30, 32, 21]], [["TUMBES", 100, 60, 40, 4, 1]]
+
+    def dice(*partes):
+        ids = {i["id"]: i for i in ext_camas._departamentos(*partes, hasta)}
+        return [ids[f"{k}:24"]["valor"] if ids[f"{k}:24"]["valor"] is not None else ids[f"{k}:24"]["motivo"] for k in ("camas-dengue-ocupadas", "camas-disponibles")]
+    assert dice(dengue, []) == [30, "Sus hospitales no declararon ese día las camas libres; sí las ocupadas por dengue"]
+    assert dice([], libres) == ["Sus hospitales no declararon ese día las camas ocupadas por dengue; sí las libres", 40]
+    assert dice([], []) == ["Ningún hospital de este departamento declaró sus camas ese día"] * 2
+    pocas = dice([[*donde, 3, 0, 0]], [])
+    assert pocas == ["Menos de 5 personas: no se da el número", ext_camas.FALTAN["camas-disponibles"]] and "3" not in pocas[1]
+
+
 def test_cada_hospital_dice_su_distrito_y_solo_desde_cinco():
     ids, _, _ = lee(ext_camas.lee)
     hospitales = {k: i for k, i in ids.items() if k.startswith("camas-dengue-hospital:")}
