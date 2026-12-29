@@ -81,7 +81,7 @@ function ramaFalsa(estado) {
 
 /** `estado` se cambia entre corridas: `caidas` son las fichas que responden 500, `rechaza`, un pedido a GitHub que falla, e `intruso`, el CSV que otra corrida publica a la vez. */
 export function servidorFalso() {
-  const estado = { cortes: cortesDePrueba(), caidas: new Set(), rechaza: '', intruso: '', archivos: new Map(), fichas: [], modelo: [], tiempos: [] };
+  const estado = { cortes: cortesDePrueba(), caidas: new Set(), rechaza: '', intruso: '', archivos: new Map(), fichas: [], modelo: [], tiempos: [], agentes: new Set() };
   const github = ramaFalsa(estado);
   const ficha = (codigo) => {
     estado.fichas.push(codigo); estado.tiempos.push(Date.now());
@@ -90,9 +90,9 @@ export function servidorFalso() {
     return [200, pdf(FICHAS[c.modelo].map((t) => [...t.slice(0, 4), t[4].replaceAll(c.modelo, codigo)]))];
   };
   const sunass = (ruta, crudo) => (ruta.endsWith('/buscarInterrupcion.html') ? [200, Buffer.from(registro(estado.cortes))] : ficha(new URLSearchParams(crudo).get('format')));
-  const responder = (metodo, url, crudo) => {
+  const responder = (metodo, url, crudo, agente) => {
     const ruta = decodeURIComponent(url.pathname);
-    if (ruta.startsWith('/Interrupciones/')) return sunass(ruta, crudo);
+    if (ruta.startsWith('/Interrupciones/')) { estado.agentes.add(agente); return sunass(ruta, crudo); }
     if (ruta.startsWith('/repos/')) return github(metodo, url, crudo);
     estado.modelo.push(crudo);
     return [200, gemini(JSON.parse(crudo))];
@@ -100,7 +100,7 @@ export function servidorFalso() {
   const servidor = createServer(async (req, res) => {
     const partes = []; for await (const p of req) partes.push(p);
     const url = new URL(req.url, 'http://x');
-    const [codigo, r] = responder(req.method, url, Buffer.concat(partes).toString('utf8'));
+    const [codigo, r] = responder(req.method, url, Buffer.concat(partes).toString('utf8'), req.headers['user-agent']);
     const cuerpo = Buffer.isBuffer(r) ? r : Buffer.from(JSON.stringify(r));
     const sse = url.searchParams.get('alt') === 'sse';
     res.writeHead(codigo, { 'content-type': sse ? 'text/event-stream' : Buffer.isBuffer(r) ? 'text/plain; charset=utf-8' : 'application/json' });

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 FUENTES = frozenset((
     "sunass-cortes", "sunass-detalle",
-    "mtc-vias", "mtc-tramos",
+    "mtc-vias", "mtc-tramos", "mtc-notas",
     "minem-emergencias", "minem-emergencia",
     "contraloria-medicinas", "contraloria-faltantes",
     "midagri-mercado", "inei-precios",
