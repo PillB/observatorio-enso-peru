@@ -107,7 +107,7 @@ def test_si_la_fuente_calla_uno_propio_dice_que_no_hay_dato_y_no_repite_el_de_an
 
 @pytest.mark.browser
 def test_comparar_no_guarda_nada_hasta_quedarse_con_uno(abre):  # noqa: F811
-    page, _ = abre()
+    page, _ = abre(periodo=None)
     _abre_ventana(page).locator("[data-compara]").click()
     barra = page.get_by_role("group", name="Comparar diseños")
     expect(barra).to_contain_text("Diseño 1 de 6")

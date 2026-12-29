@@ -1377,6 +1377,11 @@ def _firms_check_rows(rows: int, numeric: int, outside: int) -> None:
                         "¿latitud y longitud intercambiadas?")
 
 
+def _resto_es(n: int) -> list[str]:
+    """Lo que no se nombra: «y 1 departamento más», no «1 departamentos»."""
+    return [f"{n} departamento{'s' if n != 1 else ''} más"] if n > 0 else []
+
+
 def _firms_text(per: list, names: dict, times: list, sat: str) -> tuple[str, str]:
     """Título y resumen del aviso de focos de calor: cuántos, en qué días, dónde y con qué satélite."""
     total = sum(n for _, n in per)
@@ -1386,7 +1391,7 @@ def _firms_text(per: list, names: dict, times: list, sat: str) -> tuple[str, str
             if times else "en las últimas 24 horas")
     title = (f"NASA FIRMS · {total} foco{'s' if total != 1 else ''} de calor en el Perú"
              + (f" ({_days_es(min(times), max(times))})" if times else "") + ": "
-             + _join(top + ([f"{len(per) - 3} departamentos más"] if len(per) > 3 else [])))
+             + _join(top + _resto_es(len(per) - 3)))
     summary = (f"Detecciones del satélite {sat_name or '?'} (VIIRS, 375 m) {span}: "
                + ", ".join(f"{names.get(c, c)} {n}" for c, n in per) + ". Un foco de calor es una temperatura alta "
                "detectada desde el espacio: puede ser un incendio forestal, una quema agrícola u otra fuente de calor.")

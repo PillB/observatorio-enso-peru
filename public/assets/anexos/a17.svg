@@ -575,7 +575,7 @@
     <text class="ar-chip-t" x="957.6" y="991.3" font-size="10">recalibra.py</text>
   </g>
   <g class="ar-node-g" id="a17-n-ingesta" data-node="ingesta">
-    <title>POST ingesta/tormentas y radar. Pide su propio token y el SHA-256. Rechaza lo que pasa de 1 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento. Tecnología: Pages Functions, D1 TABLERO_DB.</title>
+    <title>POST ingesta/tormentas y radar. Pide su propio token y el SHA-256. Rechaza lo que pasa de 1,5 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento. Tecnología: Pages Functions, D1 TABLERO_DB.</title>
     <rect class="ar-node ar-g-site" x="1114" y="195" width="280" height="159.9" rx="8"/>
     <rect class="ar-f-site" x="1114" y="203" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-site" x="1126" y="205" width="30" height="30" rx="7"/>
@@ -583,7 +583,7 @@
     <text class="ar-t" x="1164" y="219.5" font-size="12.5">POST ingesta/tormentas</text>
     <text class="ar-t" x="1164" y="235.8" font-size="12.5">y radar</text>
     <text class="ar-s" x="1126" y="256.4" font-size="11">Pide su propio token y el SHA-256. Rechaza lo</text>
-    <text class="ar-s" x="1126" y="271.6" font-size="11">que pasa de 1 MB, no tiene la forma, es de</text>
+    <text class="ar-s" x="1126" y="271.6" font-size="11">que pasa de 1,5 MB, no tiene la forma, es de</text>
     <text class="ar-s" x="1126" y="286.8" font-size="11">ejemplo, vence más de dos horas después de</text>
     <text class="ar-s" x="1126" y="302" font-size="11">calculado o no es más nuevo. Guarda solo el</text>
     <text class="ar-s" x="1126" y="317.2" font-size="11">último documento.</text>
