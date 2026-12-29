@@ -628,7 +628,7 @@ def _sin_otro_mas_nuevo(ctx: Contexto, dia: datetime) -> None:
     nuevos = [k for k, v in dichos.items() if v]
     viejo = f"{dia.astimezone(LIMA):%d/%m}"
     if nuevos:
-        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó (lo dice {nuevos[0]})")
+        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó", f"lo dice {nuevos[0]}")
     if all(v is None for v in dichos.values()):
         raise FuenteCaida(f"el aviso de quebradas del {viejo} ya terminó y no se pudo comprobar si hay uno más nuevo")
 

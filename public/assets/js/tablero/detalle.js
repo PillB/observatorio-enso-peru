@@ -31,11 +31,14 @@ const CAJEROS = (n) => (n === null ? 'cajeros sin dato' : n && `${fmtNumber(n)} 
 /** Una agencia que no atiende, en una frase: dónde, por qué, cuándo reabre, quién la reemplaza y cuántos cajeros cayeron. */
 export const noAtiende = (x) => [conLugar(x), estaEn(x), x.reabre, x.atiende ? `la atiende ${x.atiende}` : 'nadie la reemplaza', CAJEROS(x.cajeros)].filter(Boolean).join(' · ');
 
+/** Lo que vio quien está ahí y, aparte, lo que el MTC dice de su departamento. */
+const accesoDe = (x) => [ACCESO[x.acceso], x.cierres > 0 && `vía nacional cerrada en ${x.cierres === 1 ? 'un lugar' : `${fmtNumber(x.cierres)} lugares`} de ${x.departamento}`].filter(Boolean).join('; ');
+
 function tablaAgencias(agencias, t) {
   const cerradas = agencias.filter((x) => x.clase === 'agencia' && ['cerrada', 'no_aperturo'].includes(x.estado));
   return html`${cerradas.length ? html`<h3>No atienden</h3><ul>${cerradas.map((x) => html`<li>${noAtiende(x)}</li>`)}</ul>` : ''}
     ${tabla(['Sede', 'Atiende', 'Frente externo, en su zona', 'Acceso', 'Clientes impactados', 'Cajeros caídos', 'La atiende', 'Hora'],
-    agencias.map((x) => fila(conLugar(x), estadoDe(x), nivelDe(x), ACCESO[x.acceso], dato(x.clientes), dato(x.cajeros), x.atiende || '—', hora(x.corte, t))))}`;
+    agencias.map((x) => fila(conLugar(x), estadoDe(x), nivelDe(x), accesoDe(x), dato(x.clientes), dato(x.cajeros), x.atiende || '—', hora(x.corte, t))))}`;
 }
 
 // --- Los demás bloques --------------------------------------------------------------------------------------------

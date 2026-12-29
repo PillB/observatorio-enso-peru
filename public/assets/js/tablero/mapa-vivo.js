@@ -5,6 +5,7 @@ import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
 import { capaDe, dondeDe, pinesDe } from './donde.js';
+import { gravedadDe } from './gravedad.js';
 import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 
 const DEPTOS = Object.keys(DEP_NAMES);
@@ -54,7 +55,13 @@ function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) 
   return pines.length ? dibujaPines(pines, kpi, cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width, donde.porValor) : '';
 }
 
-export function mapaVivo({ raiz, limites, avisa, estaciones = () => null }) {
+/** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
+function conNumero(estado, id, capa) {
+  if (estado.kpi === id) return { ...estado, kpi: '' };
+  return { ...estado, kpi: id, capa: capa || estado.capa, porDepto: !capa && estado.porDepto, depto: '' };
+}
+
+export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }) }) {
   let estado = INICIAL, antes = '', filasDe = null, capas = null, activosDe = null, donde = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
   const capa = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
@@ -65,11 +72,13 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null }) {
   return {
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
-      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos); filasDe = filas; activosDe = estado.activos; }
-      donde = estado.kpi ? dondeDe(estado.kpi, filas) : null;
+      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
+      donde = estado.kpi ? dondeDe(numero(estado.kpi, filas), filas) : null;
       return { ...estado, donde, capas, capa: capa(), falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
+    /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
+    deja(ids) { if (estado.kpi && !ids.includes(estado.kpi)) { estado = { ...estado, kpi: '' }; donde = null; } },
     /** Pone el dibujo en su lugar, si está a la vista y cambió. */
     pinta() {
       const sitio = raiz();
@@ -81,8 +90,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null }) {
     },
     acciones: {
       capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),
-      /** Otra vez el mismo número lo quita. */
-      kpi: (id) => pone(estado.kpi === id ? { ...estado, kpi: '' } : { ...estado, kpi: id, capa: capaDe(id) || estado.capa, porDepto: !capaDe(id) && estado.porDepto, depto: '' }),
+      kpi: (id) => pone(conNumero(estado, id, capaDe(numero(id, filasDe)))),
       cuenta: (id) => pone(conTema(estado, id)),
       depto: (codigo) => pone({ ...estado, depto: codigo }),
       pais: () => pone({ ...estado, depto: '' }),
