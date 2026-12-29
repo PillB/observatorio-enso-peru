@@ -55,9 +55,9 @@ atenuado, y se cuenta aparte («los avisos ya vencieron: falta la próxima actua
 momentos: llevan los niveles del corte de su edición.
 
 **Lo que no cabe se cuenta.** `boletin.json` trae todas las provincias de cada departamento y todos los reportes de daños
-de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo y, en los lugares que queden hasta 60
-(15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`): en una emergencia grande puede faltar un reporte de daños, y eso
-todavía no se dice. Los lugares de un aviso van en la fila de su departamento, no en la de todos los
+de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo, los pronósticos de 24 horas que terminaron hace
+menos de 25 y, en los lugares que queden hasta 60 (15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`). Tampoco se
+recortan esos reportes de daños (`_counted`). Los lugares de un aviso van en la fila de su departamento, no en la de todos los
 que toca. Cada salida recorta a su medida y dice cuántos faltan: la tabla, cuatro provincias «y 16 más»; la tarjeta
 de un departamento, los avisos y reportes detrás de «Ver N más»; el correo, ocho cambios y «Y 4 cambios más en el
 boletín»; la imagen, los cambios enteros que entran y la cuenta de los demás; la hoja impresa, los nombres de los
@@ -141,6 +141,29 @@ Cada actualización diaria compara con el boletín anterior. Si nada cambió, la
 desde …»); si algo cambió, sale una edición nueva con la lista de cambios y la regla de cada uno. `recent` guarda las
 últimas 14 ediciones con sus cambios.
 
+Un pronóstico de 24 horas del SENAMHI (lluvia o quebradas) termina a las 12:00 y el siguiente puede salir horas después. En ese
+rato el nivel de la página y del mapa baja, porque no rige ninguno, pero nadie ha dicho que el peligro bajó. El Boletín no lo cuenta
+como una baja (`enso/pronosticos.py`). Compara la página con el último nivel que **dijo** de cada departamento:
+
+- `state.told` guarda ese nivel donde es más que el de la página; `state.daily`, el último pronóstico de cada capa, con su fecha y el
+  nivel que daba en cada departamento; y `state.waits`, en qué departamentos falta el siguiente; y `state.blind`, el
+  último nivel leído donde el pronóstico más nuevo nombra un departamento sin nivel. Al terminar una edición, lo dicho es
+  igual que la página, o falta un pronóstico que daba al menos eso. `segments[].told` lleva lo mismo a n8n, para que un correo que junta
+  varias ediciones cuente el cambio desde lo que ya dijo.
+- Al terminar, una línea (`pronostico-termina`) dice qué pronóstico era y que eso no quiere decir que el peligro bajó. No nombra
+  niveles ni dice que falta el siguiente, porque el correo junta ediciones y copia sus cambios horas después.
+- Lo que falta en la edición de ahora lo dicen el resumen, el asunto, la imagen y el texto para compartir (`counts.sinPronostico`, en
+  cuántos departamentos daba más nivel, y `counts.pronosticoQueFalta`, cuál es), también en los `moments`.
+- Cuando llega el nuevo: si trae el mismo nivel no hay nada que contar, y si trae menos, la baja se dice entonces, desde el último nivel
+  dicho y con la razón («Junín baja de rojo a naranja. Hasta lun 28 dic, 12:00, el pronóstico de 24 horas del SENAMHI le daba rojo.»).
+  La razón va también en `why`, y ese cambio no se junta con la línea de un aviso.
+- Si otro aviso mueve la página sin pasar de lo último que se dijo, una línea sin `dep` (`pronostico-falta`) dice de qué nivel a cuál y
+  por qué («Cusco pasó de sin avisos a naranja mientras faltaba el nuevo pronóstico de lluvia (edición de lun 28 dic, 15:00).»). Si pasa de lo último que se dijo, es
+  una subida como las demás.
+- Un pronóstico que llegó sin nivel que se pueda leer no cuenta como el siguiente, ni mientras rige ni cuando termina. Uno en verde, sí.
+- El boletín del COEN que repite un pronóstico dura una hora más, así que se espera al siguiente 25 horas (`WAIT`). Después se deja de
+  decir que falta, y no se inventa una baja: queda dicho lo que daba el otro pronóstico, si también falta.
+
 | Situación | Regla | Qué se hace |
 | --- | --- | --- |
 | Un aviso oficial nuevo, rojo o naranja | `aviso-nuevo` | Correo inmediato |
@@ -149,9 +172,12 @@ desde …»); si algo cambió, sale una edición nueva con la lista de cambios y
 | Un aviso naranja o rojo que se esperaba empieza a regir | `aviso-empieza` | Correo inmediato (amarillo o sin nivel: resumen) |
 | El ENFEN cambia de estado | `enfen-estado` | Correo inmediato |
 | Se cancela un aviso naranja o rojo ya comunicado | `aviso-cancelado` | Correo inmediato |
+| Termina un pronóstico de 24 horas del SENAMHI y falta el siguiente | `pronostico-termina` | Va en el resumen diario, en una línea para todos los departamentos |
+| Mientras falta, otro aviso mueve un departamento sin pasar del último nivel dicho | `pronostico-falta` | Correo inmediato si queda en naranja o rojo por otro aviso; si no, resumen |
 | El SENAMHI reemplaza por otro un aviso ya comunicado | `aviso-reemplazado` | Va en el resumen diario; el aviso nuevo tiene su propia línea |
 | Un aviso que se dio por cancelado o reemplazado vuelve a regir | `aviso-nuevo` («Vuelve a regir…») | Va en el resumen diario; si sube un departamento, correo inmediato |
 | Avisos amarillos o sin nivel, departamentos que bajan, un comunicado del ENFEN sin cambio de estado, un escenario nuevo del CENEPRED, otro estado de la NOAA | `resumen` | Van en el resumen diario |
+| El SENAMHI cambia entre sí el número de dos avisos, con las mismas fechas y niveles | — | Nada (`_renumbered`): ninguno subió |
 | El mismo aviso difundido por dos instituciones, o una publicación sin cambios | `duplicado` | Nada |
 
 ## Correo con n8n y Gmail
