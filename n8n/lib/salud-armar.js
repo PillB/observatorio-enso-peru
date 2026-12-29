@@ -76,6 +76,15 @@ function cierreDeAnio(previo, paises, lista) {
 /** Una lectura a medias no pisa el detalle publicado: queda el del último corte completo. Si no hay nada publicado, algo es mejor que nada. */
 const seGuardaDetalle = (faltan, lista) => faltan === 0 || !lista.some((f) => f.path === `${DETALLE[1]}.csv`);
 
+/** Las tablas que la sala mandó y no cuadran, si son más de la mitad de las de una enfermedad: eso es un cambio de la página, no un lugar mal sumado. */
+function rechazoMasivo(cobertura, departamentos) {
+  const grupos = new Map();
+  const anotar = (clave, mal) => { const [n, malas] = grupos.get(clave) ?? [0, 0]; grupos.set(clave, [n + 1, malas + mal]); };
+  for (const f of cobertura) anotar(`${f.enfermedad}, ${f.formato} por provincia`, f.estado === 'rechazado');
+  for (const d of departamentos) anotar(`${d.enfermedad}, edad por departamento`, d.rechazos.length > 0);
+  return [...grupos].filter(([, [n, malas]]) => malas * 2 > n).map(([clave]) => clave);
+}
+
 const cuenta = (filas, estado) => filas.filter((f) => f.estado === estado).length;
 const diasEntre = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
@@ -85,14 +94,15 @@ function bloqueCdc({ pais, departamentos, publicado, previo, indice, hoy }) {
   const tablas = tablasDe(pais.paises, departamentos, indice);
   const cobertura = Object.fromEntries(['validado', 'sin_archivo', 'rechazado'].map((e) => [e, cuenta(tablas.cdc_provincia_cobertura, e)]));
   const sinEdad = departamentos.filter((d) => !d.edadDepartamento).map((d) => `${d.enfermedad}, ${d.departamento}`);
-  const detalle = seGuardaDetalle(cobertura.sin_archivo + sinEdad.length, publicado.lista);
+  const masivo = rechazoMasivo(tablas.cdc_provincia_cobertura, departamentos);
+  const detalle = seGuardaDetalle(cobertura.sin_archivo + sinEdad.length + masivo.length, publicado.lista);
   const salen = Object.entries(tablas).filter(([t]) => detalle || !DETALLE.includes(t));
   const archivos = Object.fromEntries(salen.map(([t, filas]) => [`${t}.csv`, escribirCsv(COLUMNAS[t], filas)]));
   archivos[HISTORICO] = sumarHistorico(publicado.textos[HISTORICO], tablas.cdc_departamento);
   const corte = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.corte]));
   const totales = Object.fromEntries(pais.paises.map((p) => [p.enfermedad, { casos: p.departamento.at(-1).casos, fallecidos: p.departamento.at(-1).fallecidos_total }]));
   const estado = { resultado: 'actualizado', error: '', corte, corte_detalle: detalle ? corte : previo?.corte_detalle, anio: Object.fromEntries(pais.paises.map((p) => [p.enfermedad, p.anio])), totales, cobertura,
-    departamentos_sin_edad: sinEdad, departamentos_rechazados: departamentos.flatMap((d) => d.rechazos),
+    departamentos_sin_edad: sinEdad, departamentos_rechazados: departamentos.flatMap((d) => d.rechazos), rechazo_masivo: masivo,
     sin_ubigeo: tablas.cdc_distrito.filter((f) => !f.ubigeo).map((f) => `${f.departamento} / ${f.provincia} / ${f.distrito}`),
     filas: { ...previo?.filas, ...Object.fromEntries(salen.map(([t, filas]) => [t, filas.length])) }, avisos: departamentos.flatMap((d) => d.avisos) };
   return { archivos, extra: cierreDeAnio(previo, pais.paises, publicado.lista), estado: conAtraso(estado, hoy) };
@@ -108,14 +118,24 @@ function bloqueIncidentes({ respuestas, publicado, hoy }) {
     estado: { total: filas.length, nuevos: filas.length - previas.length, fuentes: Object.fromEntries(leidos.map(([f, l]) => [f, { estado: l.estado, motivo: l.motivo }])) } };
 }
 
-/** Lo que tiene que ver una persona. Un bloqueo de una fuente se anota en estado.json, pero no es una falla del flujo. */
+/** Los rechazos se avisan una vez, en la corrida que leyó el corte: volver a pedirlo no los arregla. */
+function rechazosDe(cdc) {
+  if (cdc.resultado !== 'actualizado') return [];
+  const avisos = cdc.rechazo_masivo.map((g) => `CDC: ${g}: más de la mitad de las tablas no se pudo aceptar; revisar si la sala cambió. El detalle publicado es del corte ${JSON.stringify(cdc.corte_detalle)}`);
+  const n = cdc.cobertura.rechazado + cdc.departamentos_rechazados.length;
+  return n ? [...avisos, `CDC: ${n} tablas no cuadran y no se publican; el motivo está en la cobertura y en departamentos_rechazados`] : avisos;
+}
+/** Un índice que deja de dar títulos. El bloqueo de DIGEMID a los servidores ya se conoce: se anota y no se avisa cada vez. */
+const callado = ([fuente, { estado }]) => estado !== 'leida' && !(estado === 'bloqueada' && INDICES.find((i) => i.fuente === fuente).bloqueoConocido);
+
+/** Lo que tiene que ver una persona. */
 function fallasDe({ cdc, incidentes }) {
   const fallas = [];
   if (cdc.error) fallas.push(`CDC: ${cdc.error}`);
   if (cdc.atrasado) fallas.push(`CDC: el corte tiene más de ${DIAS_ATRASO} días (${JSON.stringify(cdc.corte)})`);
   if (cdc.cobertura?.sin_archivo || cdc.departamentos_sin_edad?.length) fallas.push(`CDC: faltan ${cdc.cobertura.sin_archivo} tablas de provincia y ${cdc.departamentos_sin_edad.length} de departamento; la próxima corrida las vuelve a pedir. El detalle publicado es del corte ${JSON.stringify(cdc.corte_detalle)}`);
-  for (const [f, e] of Object.entries(incidentes.fuentes)) if (['caida', 'cambio_de_formato'].includes(e.estado)) fallas.push(`${f}: ${e.motivo}`);
-  return fallas;
+  const mudos = Object.entries(incidentes.fuentes).filter(callado).map(([f, e]) => `${f}: ${e.estado}, ${e.motivo}`);
+  return [...fallas, ...rechazosDe(cdc), ...mudos];
 }
 
 function armar(datos) {

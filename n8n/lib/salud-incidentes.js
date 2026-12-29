@@ -4,10 +4,10 @@ const COLUMNAS_INCIDENTES = ['fuente', 'fecha_publicacion', 'categoria', 'titulo
 const INDICES = [
   { fuente: 'Contraloría', url: 'https://www.gob.pe/institucion/contraloria/noticias', tarjeta: '<li', enlace: '/noticias/' },
   { fuente: 'SUSALUD', url: 'https://www.gob.pe/institucion/susalud/noticias', tarjeta: '<li', enlace: '/noticias/' },
-  { fuente: 'DIGEMID', url: 'https://www.digemid.minsa.gob.pe/webDigemid/alertas-y-modificaciones/alertas/', tarjeta: '<article', enlace: '/alertas-modificaciones/' },
+  { fuente: 'DIGEMID', url: 'https://www.digemid.minsa.gob.pe/webDigemid/alertas-y-modificaciones/alertas/', tarjeta: '<article', enlace: '/alertas-modificaciones/', bloqueoConocido: true },
 ];
 const DESDE = '2026-01-01';
-const ES_SALUD = /\b(?:hospital(?:es|ari\w*)?|clinica|centro de salud|farmac\w*|medicament\w*|ipress|uci|prevencion sanitaria)\b/;
+const ES_SALUD = /\b(?:hospital(?:es|ari\w*)?|clinicas?|(?:centro|puesto|establecimiento)s? de salud|postas? (?:medica|de salud)s?|farmac\w*|medicament\w*|ipress|uci|prevencion sanitaria)\b/;
 const INDICIOS = [
   ['abastecimiento_medicinas', /desabastec|escasez|sin stock|sin medicamentos|control de farmacos|almacenamiento/],
   ['interrupcion_atencion', /cerrad|cierre|clausur|suspend|suspension|interrump|paraliz|inoperativ/],

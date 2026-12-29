@@ -21,8 +21,8 @@ flowchart TD
 | Tramo | Qué hace | Si falla |
 |---|---|---|
 | Sala del CDC | Abre una sesión como la de la página y pide sus tablas de una en una. No usa navegador ni baja los 1031 Excel | Vuelve a abrir la sesión, hasta tres veces. Si falta una provincia, no reemplaza las tablas de detalle ya publicadas y lo intenta en la corrida siguiente |
-| Comprobación | Los departamentos suman el país, los distritos suman el departamento en cada columna, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadran los acumulados o las semanas del país o de un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado`, y las edades de un departamento que no cuadran no salen y se nombran en `departamentos_rechazados` |
-| Incidentes | Lee la primera página de cada índice y suma los títulos nuevos **por revisar** | Conserva los anteriores y anota la fuente en `estado.json`. Un 403 queda como `bloqueada` y no se evade |
+| Comprobación | Los departamentos suman el país, los distritos suman el departamento en cada columna, y las semanas, edades y sexos suman el acumulado de cada lugar | Si no cuadran los acumulados o las semanas del país o de un departamento, no toca las tablas del CDC y la corrida termina en error. Una provincia que no cuadra queda `rechazado`, y las edades de un departamento que no cuadran no salen y se nombran en `departamentos_rechazados`. La corrida avisa. Si no cuadra más de la mitad, queda el detalle anterior |
+| Incidentes | Lee la primera página de cada índice y suma los títulos nuevos **por revisar** | Conserva los anteriores y anota la fuente en `estado.json`. Un 403 queda como `bloqueada` y no se evade; salvo el de DIGEMID, que ya se conoce, la corrida termina en error |
 | Publicación | Todos los archivos en un solo commit de la rama, que no se une a `main` | La rama queda como estaba. También si otra corrida publicó mientras tanto |
 
 ## Actualización
@@ -36,7 +36,7 @@ Las columnas están explicadas en [`n8n/nodes/salud-leeme.md`](../nodes/salud-le
 ## Comprobado
 
 - El 29 de diciembre, con el código del flujo y desde un servidor en la nube, se leyó entero el corte del 28: 207 064 casos y 470 fallecidos de dengue; 24 810 casos y 107 fallecidos de leptospirosis. El dengue tomó 262 segundos.
-- Contra las tablas del handover: país, departamentos, provincias, distritos y semanas, iguales. Las 144 tablas de provincia que allá no se bajaron y la que no cuadraba aquí quedaron validadas: 1032 de 1032.
+- Contra las tablas del handover: país, departamentos, provincias, distritos y semanas, iguales, salvo la marca `****` de 84 distritos, que se quitó del nombre. Las 144 tablas de provincia que allá no se bajaron y la que no cuadraba aquí quedaron validadas: 1032 de 1032.
 - `n8n/test/e2e-sanitarios.mjs` corre este mismo archivo en n8n real, con el CDC y GitHub falsos: crea la rama, repite sin novedades, falla al publicar, recibe un corte nuevo y uno que no cuadra.
 - Una corrida real completa dentro de n8n, con la credencial de GitHub, **todavía no se hizo**.
 

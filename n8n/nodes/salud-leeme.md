@@ -45,6 +45,6 @@ Al cambiar el año epidemiológico de una enfermedad, las tablas del año que te
 - No sumar `NACIONAL` con los departamentos, ni un corte con otro: cada corte corrige a los anteriores.
 - Una semana sin fila es una semana que la sala no trae. Las últimas dos o tres semanas todavía suben.
 - Lima junta las cuatro DIRIS y Lima Región. Callao va aparte.
-- Cruzar por `ubigeo`, no por el nombre.
+- Cruzar por `ubigeo`, no por el nombre. El CDC marca algunos distritos con `****`, una llamada a nota al pie; aquí el nombre sale sin ella.
 
 Fuente: CDC Perú (MINSA), [sala situacional diaria de dengue](https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue) y [de leptospirosis](https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=leptospirosis).

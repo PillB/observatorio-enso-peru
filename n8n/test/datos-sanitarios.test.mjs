@@ -138,6 +138,35 @@ test('datos sanitarios: una lectura a medias no pisa el detalle completo ya publ
   assert.deepEqual(DETALLE.filter((f) => archivo(armar(medias), f) !== undefined), DETALLE, 'la primera vez no hay nada que cuidar');
 });
 
+test('datos sanitarios: si la sala cambia una tabla de provincia, no se publica vacía y se avisa', async () => {
+  const antes = publicadoDe(armar(await lectura()));
+  const sala = salaFalsa();
+  for (const [lugar, p] of Object.entries(sala.datos.dengue.lugares)) {
+    const d = p.values['tab-tbl_casos_sem']?.x?.tag.attribs.data;
+    if (lugar.includes(' - ') && d) { d.Lugar = d.Distrito; delete d.Distrito; }
+  }
+  const r = armar(await lectura(sala), { publicado: antes });
+  assert.equal(archivo(r, 'cdc_provincia_semana.csv'), undefined, 'queda la publicada');
+  assert.deepEqual([r.estado.resultado, r.estado.cdc.rechazo_masivo], ['con_fallas', ['dengue, sem por provincia']]);
+  assert.match(r.estado.fallas.join('\n'), /revisar si la sala cambió/);
+  const una = salaFalsa();
+  una.datos.dengue.lugares['TUMBES - ZARUMILLA'].values['tab-tbl_edad_sexo'].x.tag.attribs.data.Total[0] += 1;
+  const s = armar(await lectura(una), { publicado: antes });
+  assert.deepEqual([s.estado.cdc.rechazo_masivo, s.estado.cdc.corte_detalle.dengue, filas(s, 'cdc_provincia_semana').length > 0], [[], '2026-12-28', true]);
+  assert.deepEqual(s.estado.fallas, ['CDC: 1 tablas no cuadran y no se publican; el motivo está en la cobertura y en departamentos_rechazados']);
+  const luego = armar({ pais: { omitido: true, paises: [] }, departamentos: [] }, { publicado: publicadoDe(s) });
+  assert.deepEqual(luego.estado.fallas, [], 'se avisa una vez por corte');
+});
+
+test('datos sanitarios: el nombre de un distrito sale sin la llamada a nota al pie', async () => {
+  const sala = salaFalsa();
+  const d = sala.datos.dengue.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data;
+  const nombre = d.Distrito[0].replace(/\*/g, '');
+  d.Distrito[0] = `${nombre}****`;
+  const p = await S.leerPais(sala.pedir, 'dengue', '2026-12-28');
+  assert.equal(p.distrito[0].distrito, nombre);
+});
+
 test('datos sanitarios: a inicios de año puede no haber fallecidos, y eso no detiene la lectura', async () => {
   const sala = salaFalsa();
   const { values } = sala.datos.dengue.lugares['Perú'];
@@ -243,6 +272,14 @@ test('datos sanitarios: los incidentes salen por revisar, sin repetirse y sin ro
   assert.deepEqual(S.leerIndice(digemid, { statusCode: 403 }, 'x').estado, 'bloqueada');
   assert.deepEqual(S.leerIndice(digemid, { statusCode: 200, data: 'One moment, please…' }, 'x').estado, 'cambio_de_formato');
   assert.deepEqual(S.leerIndice(digemid, { error: 'timeout' }, 'x').estado, 'caida');
+  const aviso = (titulo) => `<li><h3><a href="/institucion/contraloria/noticias/1-x">${titulo}</a></h3><time datetime="2026-12-20"></time>`;
+  for (const [titulo, n] of [['Cierre de centros de salud en Piura', 1], ['Establecimientos de salud sin agua potable', 1], ['Puestos de salud con equipos en mal estado', 1], ['Clausuran una clínica', 1], ['Cierre de una carretera en Piura', 0]]) {
+    assert.equal(S.leerIndice(cgr, { statusCode: 200, data: aviso(titulo) }, 'x').filas.length, n, titulo);
+  }
+  const vacio = { pais: { error: 'x', paises: [] }, departamentos: [] };
+  const conBloqueo = (respuestas) => armar(vacio, { respuestas }).estado.fallas;
+  assert.deepEqual(conBloqueo(NADA), ['CDC: x'], 'el bloqueo de DIGEMID ya se conoce');
+  assert.deepEqual(conBloqueo([{ statusCode: 403 }, NADA[1], NADA[2]]), ['CDC: x', 'Contraloría: bloqueada, HTTP 403']);
   const revisado = l.filas.map((f) => ({ ...f, estado: 'descartado' }));
   assert.deepEqual(S.unirIncidentes(revisado, l.filas), S.unirIncidentes(revisado, []), 'lo que alguien ya revisó no se pisa');
 });

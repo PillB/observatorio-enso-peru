@@ -64,12 +64,14 @@ function leerDepartamentos(datos, enfermedad) {
 }
 
 const DE_DISTRITO = { casos: 'Casos', fallecidos: 'Fallecidos', confirmados: 'Confirmados', probables: 'Probables', hospitalizados: 'Hospitalizados' };
+/** El CDC marca algunos distritos con «****», una llamada a nota al pie; no es parte del nombre. */
+const sinNotas = (t) => t.replace(/\*+/g, '').trim();
 function leerDistritos(datos, enfermedad) {
   const donde = `${enfermedad}, tabla por distrito`;
   const campos = Object.entries(DE_DISTRITO).slice(0, enfermedad === 'dengue' ? 2 : 5);
   return porFilas(datos, ['Departamento', 'Provincia', 'Distrito', ...campos.map(([, v]) => v)], donde).map((f) => {
     if (!f.Departamento || !f.Provincia || !f.Distrito) throw new Error(`${donde}: una fila no dice su lugar`);
-    return { departamento: departamentoDe(f.Departamento), provincia: f.Provincia, distrito: f.Distrito, ...Object.fromEntries(campos.map(([k, v]) => [k, conteo(f[v], donde)])) };
+    return { departamento: departamentoDe(f.Departamento), provincia: sinNotas(f.Provincia), distrito: sinNotas(f.Distrito), ...Object.fromEntries(campos.map(([k, v]) => [k, conteo(f[v], donde)])) };
   });
 }
 

@@ -15,4 +15,5 @@ Las columnas de los `cdc_*.csv` y de los candidatos están explicadas en [`n8n/n
 
 - **Vacío es «sin dato», nunca cero.** Los conteos salen completos, también los de 1 a 4.
 - «Disponibles» es del servicio entero: el informe no dice cuántas camas están reservadas para dengue.
+- **«Disponibles» de emergencia no quiere decir holgura.** Lambayeque tiene 7 y, a la vez, 111 de sobredemanda. La sobredemanda está en `camas_matrices_disa.csv`, por DISA, en el indicador `SOBRE DEMANDA`.
 - Una DISA no es un departamento: Lima tiene varias.

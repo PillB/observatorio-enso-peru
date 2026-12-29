@@ -41,7 +41,7 @@ function comprobarSemanas(filas, departamentos, medida, enfermedad) {
 async function leerProvincia(sesion, enfermedad, fila, salida) {
   const lugar = `${fila.departamento} - ${fila.provincia}`;
   const marca = { departamento: fila.departamento, provincia: fila.provincia };
-  const t = await sesion.lugar(fila.departamento, fila.provincia.replace(/\*+$/, '').trim());
+  const t = await sesion.lugar(fila.departamento, fila.provincia);
   for (const medida of MEDIDAS_DE[enfermedad].filter((m) => fila[m] > 0)) {
     const { tipo, semanal } = MEDIDAS[medida];
     const deEdad = medida === 'casos' ? t.tbl_edad_sexo : await sesion.edad(lugar, tipo);
