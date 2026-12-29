@@ -218,7 +218,7 @@ def test_un_hueco_cuenta_lo_que_baja_sin_decirlo_y_aparte_lo_que_calla():
 @pytest.mark.parametrize("lugar, lat, lon", [("Piura", -5.19, -80.63), ("Lima", -12.05, -77.04), ("Cusco", -13.52, -71.97), ("Iquitos", -3.75, -73.25)])
 def test_una_tormenta_encima_sube_la_probabilidad_y_una_mas_fuerte_no_la_baja(m, lugar, lat, lon):
     """La red no lleva el sentido impuesto que sí llevan los árboles. En las dos primeras horas el promedio lo respeta. Más allá puede bajar, y en
-    los días de prueba tuvo razón: donde ya llovía fuerte y decía de 5 a 10 % para de 3 a 6 horas después, ocurrió 6 de cada 100 veces (T405)."""
+    los días de prueba tuvo razón: donde ya llovía fuerte y decía de 5 a 10 % para de 3 a 6 horas después, ocurrió 6 de cada 100 veces (T442)."""
     donde, (fila, columna) = documento.celda_de_probabilidad(lat, lon), malla.celda(lat, lon)
     seco, llueve, diluvia = (calcula(m, x)[(slice(None), *donde)].astype(int) for x in
                              (np.zeros(FORMA, np.float32), nube(fila, columna, 6, 12), nube(fila, columna, 9, 40)))
