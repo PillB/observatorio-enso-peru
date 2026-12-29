@@ -13,6 +13,9 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      # n8n/test/cortes-agua.test.mjs compara el flujo con estos dos lectores.
+      - 'python/enso/tablero/ext_sunass.py'
+      - 'python/enso/tablero/ext_sunass_detalle.py'
       - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   workflow_dispatch:
