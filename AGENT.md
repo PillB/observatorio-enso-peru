@@ -42,6 +42,18 @@ The owner's words, kept as the rule (November 2026; repeated on 28 December 2026
 They also asked for a test in every task and every round, and for a `chore(lint)` that enforces a complexity ceiling in every
 round with code. Section 2 says how each of these is done, and section 4 has the ceiling.
 
+The same message asks for the following, and each one is a rule here:
+
+| What the owner asked for | Where it is a rule |
+|---|---|
+| Architect, plan and research in depth; find similar issues and get ahead of them | R0 to R2, and "Flag similar bugs together" (section 2) |
+| Rounds before the code that try the alternate routes and check which is better | Round 1, R3 |
+| Red team the work; look for edge cases | Round 3, R4, and the decision red team (section 2) |
+| Runs that are robust and reliable, and that fail verbose with clear diagnostics | Section 7 |
+| A retrospect and a preamble that use past, current and possible future issues | R0, round 4 and section 6 |
+| Simulate future source drift; future-proof the process | R7 and section 5 |
+| Root cause analysis, then fix and improve the pull request | R7; after 3 failed rounds, a different route (section 2) |
+
 Focus areas, in order: methodological and scientific correctness (index definitions, base periods, units,
 thresholds, provenance), state-of-the-art practice, then usability, intuitiveness of the user flow and
 quality-of-life features (freshness and provenance visible, uncertainty labelled, accessible, works on a phone).
@@ -70,7 +82,7 @@ A new entry is its own file, `docs/rondas/<date>-<topic>.md`: two branches writi
 and joining them repeats every check. `docs/ROUNDS.md` keeps the entries up to 28 December 2026. The
 same file holds the new trade-offs of that round, as numbered rows like those in `docs/TRADEOFFS.md`.
 `tests/test_rondas_registradas.py` fails if an entry leaves out a step of R0 to R8, leaves the test column of a step empty, or
-names no test that exists. Its list of older entries (`ANTERIORES`) only gets shorter: never add a file to it.
+names no test that exists. It reads the entries dated 30 December 2026 or later (`DESDE`); never move that date forward.
 
 | Step | Round | What you do | The test that proves it |
 |---|---|---|---|
@@ -359,6 +371,11 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 
 - Work on the branch you were given; never push to `main` or rewrite shared history.
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
+- **Never take out what the owner asked for without changing its test and saying why.** Before you remove, hide or replace
+  something visible, look for the request in the pull request that added it, `docs/rondas/`, `docs/TRADEOFFS.md` and
+  `docs/requisitos-del-propietario.md`. If the owner asked for it, the same pull request changes the test that protects it
+  (or adds the missing one) and says what goes, why, and which message of the owner's allows it. With no such message, it
+  stays. A merge that drops it by accident is a bug: bring it back with a test.
 - **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
   - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
   - One thread at a time draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its

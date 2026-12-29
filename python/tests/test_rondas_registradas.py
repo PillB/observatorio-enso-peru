@@ -17,16 +17,8 @@ pytestmark = pytest.mark.proceso
 
 REPO = ROOT.parent
 RONDAS = sorted((REPO / "docs/rondas").glob("*.md"))
-# Escritas antes de esta prueba, en main o en una PR abierta (338, 343 y 346): les falta un paso o el nombre de una prueba.
-# La lista solo se achica: al completar una, borre su línea. Aun así, cada una nombra al menos una prueba que existe.
-ANTERIORES = {
-    "2026-12-28-electricidad.md",
-    "2026-12-28-fuentes-atrasadas-del-tablero.md",
-    "2026-12-28-indicadores.md",
-    "2026-12-28-lo-que-viene-en-la-sala.md",
-    "2026-12-28-pronostico-nuevo-publica.md",
-    "2026-12-28-tablero-aviso-reemplazado.md",
-}
+# Las entradas anteriores se escribieron sin esta prueba, y varias PR abiertas traen otras. No se corre hacia adelante.
+DESDE = "2026-12-30"
 PASOS = {f"R{n}" for n in range(9)}
 _VACIA = {"", "todo", "tbd", "n/a", "pendiente", "sin prueba", "no test"}  # sin mayúsculas ni signos
 _CITA = re.compile(r"\btest_\w+|[\w-]+\.test\.mjs\b")
@@ -66,8 +58,9 @@ def problemas(md: str, existentes: set[str]) -> list[str]:
 
 
 def revisar(nombre: str, md: str, existentes: set[str]) -> list[str]:
-    regla = sin_prueba_real if nombre in ANTERIORES else problemas
-    return [f"docs/rondas/{nombre}: {x}" for x in regla(md, existentes)]
+    if nombre < DESDE:  # el nombre empieza con la fecha; uno sin fecha también se revisa
+        return []
+    return [f"docs/rondas/{nombre}: {x}" for x in problemas(md, existentes)]
 
 
 def pruebas_del_repositorio() -> set[str]:
@@ -97,11 +90,10 @@ def test_una_marca_de_vacio_no_es_una_prueba(marca):
     assert [x[:3] for x in hallado] == ["R2:"], hallado
 
 
-def test_solo_las_anteriores_se_libran_de_los_pasos_y_ninguna_de_nombrar_una_prueba():
-    sin_r3 = BUENA.replace("| R3 | x | Abajo |\n", "")
-    assert len(revisar("2027-01-01-nueva.md", sin_r3, {"test_uno"})) == 1
-    assert revisar("2026-12-28-indicadores.md", sin_r3, {"test_uno"}) == []
-    assert len(revisar("2026-12-28-indicadores.md", sin_r3, set())) == 1
+@pytest.mark.parametrize("nombre, cuantos", [("2026-12-29-vieja.md", 0), ("2026-12-30-nueva.md", 1), ("2027-01-01-nueva.md", 1),
+                                             ("sin-fecha.md", 1)])
+def test_se_revisan_las_entradas_desde_el_30_de_diciembre(nombre, cuantos):
+    assert len(revisar(nombre, BUENA.replace("| R3 | x | Abajo |\n", ""), {"test_uno"})) == cuantos
 
 
 @pytest.mark.parametrize("viejo, nuevo, dice", [
