@@ -54,6 +54,8 @@ function radar(doc, { clave }, ahora) {
 /** Una fila por ciudad, para «Indicadores». Que no es un aviso oficial lo dice una vez el título del panel. */
 const filas = (cual, titulo, lee) => (doc, ahora) => CIUDADES.map((c) => ({ ...lee(doc, c, ahora), id: `ciudad-${c.id}-${cual}`, titulo, origen: '', ir: PAGINA, clase: 'ciudad', ciudad: c.nombre }));
 export const filasDeCiudades = filas('satelite', 'Satélite, próximas horas', satelite);
+/** Lo mismo en una línea, para la sección de un radar que no da predicción. */
+export const porSatelite = (doc, clave, ahora) => satelite(doc, CIUDADES.find((c) => c.clave === clave), ahora).texto.replace(/\.$/, '');
 
 /** En lugar del documento, cuando no se pudo leer o llegó con otra forma. */
 export const SIN_LEER = 'sin leer';

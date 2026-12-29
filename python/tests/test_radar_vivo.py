@@ -28,8 +28,11 @@ class Tablero(list):
 
 
 @pytest.fixture
-def corre(tmp_path):
-    """corre(minutos después de la imagen) → lo que se envió en esa vuelta."""
+def corre(tmp_path, monkeypatch):
+    """corre(minutos después de la imagen) → lo que se envió en esa vuelta, con los dos radares comprobados."""
+    from enso.radar import documento
+
+    monkeypatch.setattr(documento, "SIN_COMPROBAR", ())
     tablero = Tablero()
 
     def _corre(despues: float = 9, envia=tablero):
@@ -169,6 +172,47 @@ def test_si_un_radar_se_calla_el_documento_dice_desde_cuando(corre):
     deja(corre.raiz, "PIU", PIURA, minutos=(200,))
     [doc] = corre(209)
     assert [r["clave"] for r in doc["radares"]] == ["PIU"] and doc["ultimas"] == {"PIU": "2026-12-28T23:20:00Z", "LIM": "2026-12-28T20:10:00Z"}
+
+
+@pytest.fixture
+def lima_sin_comprobar(corre, monkeypatch):
+    from enso.radar import documento
+
+    monkeypatch.setattr(documento, "SIN_COMPROBAR", ("LIM",))
+    return corre
+
+
+def test_de_un_radar_sin_comprobar_sale_la_hora_de_su_imagen_y_nada_de_lo_que_marca(lima_sin_comprobar):
+    corre = lima_sin_comprobar
+    deja(corre.raiz, "PIU", PIURA)
+    deja(corre.raiz, "LIM", [Mancha(24, 5, -14, -2, 6, 4)], hora=HORA - timedelta(minutes=12))
+    [doc] = corre()
+    assert [r["clave"] for r in doc["radares"]] == ["PIU"] and doc["sinComprobar"] == ["LIM"] and doc["ultimas"]["LIM"] == "2026-12-28T19:48:00Z"
+    assert corre(14) == [], "nada nuevo"
+    deja(corre.raiz, "LIM", [], minutos=(5,))
+    [doc] = corre(19)
+    assert doc["ultimas"]["LIM"] == "2026-12-28T20:05:00Z", "una nueva de Lima también se cuenta: si no, parecería que se calló"
+
+
+def test_con_piura_callada_el_documento_sale_igual_sin_ningun_pronostico(lima_sin_comprobar):
+    corre = lima_sin_comprobar
+    deja(corre.raiz, "LIM", [])
+    [doc] = corre()
+    assert doc["radares"] == [] and doc["ultimas"] == {"PIU": "2026-12-28T20:09:00Z", "LIM": "2026-12-28T20:00:00Z"} and corre.codigo == 0
+    assert corre(24 * 60 + 5) == [] and corre.codigo == 0
+
+
+def test_un_radar_sin_comprobar_tambien_delata_la_hora_atrasada(lima_sin_comprobar):
+    corre = lima_sin_comprobar
+    deja(corre.raiz, "LIM", [])
+    assert corre(-24 * 60) == [] and corre.codigo == 1 and corre.estado["fallas"][0].startswith("Lima: ValueError: hay imágenes de más adelante")
+
+
+def test_lima_no_da_pronostico_hasta_que_pase_la_cuenta_con_el_satelite():
+    """El 29 de diciembre de 2026 no la pasó. Quien la quite de aquí tiene que traer el filtro con que la pasó (docs/tormentas.md, D11)."""
+    from enso.radar import documento
+
+    assert documento.SIN_COMPROBAR == ("LIM",) and not documento.AJUSTE.exists()
 
 
 def test_con_la_hora_atrasada_lo_dice_y_no_da_todo_por_bueno(corre, tmp_path):

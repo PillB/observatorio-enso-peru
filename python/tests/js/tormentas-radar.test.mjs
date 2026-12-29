@@ -44,6 +44,13 @@ describe('lo que se dice de una ciudad', () => {
     }
   });
 
+  it('de un radar al que no se le puede creer dice por qué, y no que falten imágenes, aunque el otro sí hable', () => {
+    const d = { ...doc(), sinComprobar: ['LIM'], ultimas: { ...EJEMPLO.ultimas, LIM: z(5) } };
+    assert.deepEqual(enCiudad(d, 'LIM', A(10)), { texto: 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna', hay: false, hora: null, vale: false, detalle: [] });
+    assert.equal(enCiudad(d, 'PIU', A(10)).vale, true);
+    assert.equal(vigencia({ ...d, radares: [] }, 'LIM', A(24 * 60)).sinComprobar, true, 'no vence: no es un dato viejo');
+  });
+
   it('pasada la hora hasta la que se sabe, deja de decir que no llega nada', () => {
     const [r] = doc({ seSabeHasta: z(45) }).radares;
     assert.equal(enLugar(r, r.ciudad, A(44)).estado, 'nada');

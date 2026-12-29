@@ -151,6 +151,10 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
 
 - **La sección sale siempre, en Piura y en Lima.** Muestra la hora de la imagen, lo que llueve ahora, hacia dónde va cada mancha, a qué velocidad, si crece, y a
   qué hora llegaría. Lo que deciden las pruebas es si además se dice un porcentaje, y hasta cuántos minutos.
+- **De Lima, por ahora, solo se dice que no se le puede creer al radar.** Marca lluvia donde el satélite no ve ninguna (abajo, «El satélite hace de árbitro»). Su
+  sección queda en su lugar, dice eso, da lo que dice de Lima el pronóstico por satélite y enlaza el oficial del SENAMHI a 2 horas. La computadora que calcula no envía
+  nada de lo que marca, solo la hora de su última imagen (`SIN_COMPROBAR` en `enso/radar/documento.py`, `sinComprobar` en el documento). Vuelve a dar horas y lugares
+  cuando un filtro cumpla la regla (T386).
 - **Cuándo hay porcentaje.** Por radar, por intensidad (1 y 5 mm/h) y por cada media hora, con 8 días de lluvia o más y si cumple las tres: le gana a decir siempre
   lo que pasa en promedio, con todo su intervalo del 90 % encima de cero; no pierde por más de 1 % contra dejar la lluvia donde está; y, cuando dice 50 % o más,
   lo que pasa no se aparta más de 10 puntos de lo que dijo. En la primera media hora en que una falla, ahí se corta. Tiene que cumplirlas en todo el alcance y
@@ -620,7 +624,7 @@ Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo 
 4. El centro de Lima está a 55 km de un radar que se usa hasta 60: de la lluvia que entra por el oeste no hay aviso. Fixed: donde el aire viene de fuera del alcance dice «no se sabe», y no «no llueve». Lo mismo detrás de los cerros (Trade-off T47).
 5. El SENAMHI ya da un [pronóstico oficial a 2 horas](https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar), y dos números distintos confunden. Trade-off T46: el oficial se enlaza arriba, el nuestro dice que es experimental, y no se afirma que sea mejor porque ninguno publicó sus aciertos.
 
-6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed: el eco chico no cuenta como lluvia (`test_el_examen_ya_no_llama_lluvia_a_los_ecos_sueltos`, `test_la_pagina_no_anuncia_ecos_sueltos_y_si_una_tormenta_entre_ellos`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Gap: falta pasarle las imágenes.
+6. El primer examen dijo que cerca de Lima había llovido en 57 de cada 100 medias horas; el satélite, en ninguna. Fixed en lo que se publica: de Lima no sale ningún pronóstico y la sección dice por qué (`test_de_un_radar_sin_comprobar_sale_la_hora_de_su_imagen_y_nada_de_lo_que_marca`, `test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite`), y el examen de Lima solo vale si el satélite confirma que donde no hay nubes de lluvia el radar calla (`test_si_ni_asi_se_le_puede_creer_no_hay_examen`). Quitar los ecos chicos no alcanzó: bajó de 52 a 47 de cada 100.
 
 ### D12. Un segundo respaldo, al lado de n8n
 

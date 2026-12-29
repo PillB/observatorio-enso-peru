@@ -78,12 +78,16 @@ def _comprobado(doc: dict, borrador: Path) -> bytes:
     return cuerpo
 
 
+def _con_la_hora_bien(raiz: Path, clave: str, ahora: datetime) -> None:
+    if _del_futuro(raiz, clave, ahora):
+        raise ValueError("hay imágenes de más adelante: la hora de esta computadora está atrasada (Ajustes del Sistema, General, Fecha y hora)")
+
+
 def _uno(raiz: Path, clave: str, ahora: datetime, avisos: list[str], borrador: Path) -> Optional[dict]:
     """La entrada de un radar, comprobada sola: si la de uno no cumple el contrato, la del otro sale igual."""
     from enso.radar import documento, pronostico as pr
 
-    if _del_futuro(raiz, clave, ahora):
-        raise ValueError("hay imágenes de más adelante: la hora de esta computadora está atrasada (Ajustes del Sistema, General, Fecha y hora)")
+    _con_la_hora_bien(raiz, clave, ahora)
     cuadros = lee(raiz, clave, recientes(raiz, clave, ahora, timedelta(minutes=pr.HASTA)), avisos)
     if not cuadros:
         return None
@@ -92,20 +96,30 @@ def _uno(raiz: Path, clave: str, ahora: datetime, avisos: list[str], borrador: P
     return r
 
 
+def _solo_la_hora(raiz: Path, clave: str, ahora: datetime, enviadas: dict[str, str]) -> dict[str, str]:
+    """Del radar que todavía no sirve para decir si llueve va la hora de su última imagen: así se sabe que sigue vivo."""
+    from enso.radar import documento
+
+    _con_la_hora_bien(raiz, clave, ahora)
+    hay = recientes(raiz, clave, ahora, timedelta(days=1))
+    return {clave: max(documento.iso(max(hay)), enviadas.get(clave, ""))} if hay else {}
+
+
 def calcula(raiz: Path, ahora: datetime, enviadas: dict[str, str], avisos: list[str], fallas: list[str], borrador: Path) -> Optional[dict]:
     """El documento, o nada si no hay ninguna imagen más nueva que las ya enviadas. Un radar que falla queda dicho en ``fallas`` y no calla al otro."""
     from enso.radar import documento
 
-    radares = []
+    radares, ultimas = [], dict(enviadas)
     for clave in plan.VIVOS:
         try:
-            radares.append(_uno(raiz, clave, ahora, avisos, borrador))
+            if clave in documento.SIN_COMPROBAR:
+                ultimas |= _solo_la_hora(raiz, clave, ahora, enviadas)
+            else:
+                radares.append(_uno(raiz, clave, ahora, avisos, borrador))
         except Exception as e:  # noqa: BLE001 — que --estado lo diga
             fallas.append(f"{plan.RADARES[clave].nombre}: {type(e).__name__}: {e}")
-    radares = [r for r in radares if r]
-    if not any(r["imagen"] > enviadas.get(r["clave"], "") for r in radares):
-        return None
-    return documento.documento(radares, ahora, demo=False, ultimas=enviadas)
+    doc = documento.documento([r for r in radares if r], ahora, demo=False, ultimas=ultimas)
+    return doc if any(hora > enviadas.get(clave, "") for clave, hora in doc["ultimas"].items()) else None
 
 
 def _envia(cuerpo: bytes) -> str:
@@ -129,9 +143,10 @@ def una_vuelta(raiz: Path, imagenes: Path, envia: Callable[[bytes], str] = _envi
         try:
             doc = calcula(imagenes, ahora, estado.get("enviadas", {}), avisos, fallas, borrador)
             if doc:
-                doc["ultimas"] = dict.fromkeys(plan.VIVOS, estado["desde"]) | doc["ultimas"]  # del que nunca llegó ninguna, desde cuándo se intenta
+                leidas = doc["ultimas"]
+                doc["ultimas"] = dict.fromkeys(plan.VIVOS, estado["desde"]) | leidas  # del que nunca llegó ninguna, desde cuándo se intenta
                 envia(_comprobado(doc, borrador))
-                estado["enviadas"] = {**estado.get("enviadas", {}), **{r["clave"]: r["imagen"] for r in doc["radares"]}}
+                estado["enviadas"] = leidas
         except Exception as e:  # noqa: BLE001 — que --estado lo diga
             fallas.append(f"{type(e).__name__}: {e}")
         estado |= {"ultimaVuelta": f"{ahora:%Y-%m-%dT%H:%M:%SZ}", "avisos": avisos, "fallas": fallas}
@@ -161,6 +176,8 @@ def prueba(imagenes: Path) -> int:
     with tempfile.TemporaryDirectory() as aparte:
         doc = calcula(imagenes, datetime.now(UTC), {}, avisos, fallas, Path(aparte) / "borrador.json")
     print("\n".join([*fallas, *avisos]) or "sin avisos")
+    for clave in (doc or {"sinComprobar": []})["sinComprobar"]:
+        print(f"{plan.RADARES[clave].nombre}: imagen de las {doc['ultimas'][clave]}, sin pronóstico: no está comprobado que lo que marca sea lluvia")
     for r in (doc or {"radares": []})["radares"]:
         print(f"{r['nombre']}: imagen de las {r['imagen']}, {r['imagenes']} imágenes, {r['manchasVistas']} manchas, {len(r['distritos'])} distritos")
     return 0 if doc and not fallas else 1

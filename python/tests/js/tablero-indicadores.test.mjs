@@ -191,6 +191,9 @@ test('sin radar que sirva, la fila lo dice y no dice que no llueve', () => {
   }
   const [piura, lima] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU') });
   assert.deepEqual([piura.chip[1], lima.chip[1], lima.texto], ['Modelo', 'Sin dato', 'Este radar no tiene imágenes recientes']);
+  const [, dudosa] = deRadar({ ...RADAR, radares: RADAR.radares.filter((r) => r.clave === 'PIU'), sinComprobar: ['LIM'] });
+  assert.deepEqual([dudosa.chip[1], dudosa.texto], ['Sin dato', 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna']);
+  assert.match(String(dudosa.cuerpo()), /mire la línea del satélite/);
   assert.deepEqual([deRadar(null), deRadar(undefined)], [[], []], 'mientras nadie calcula con radar no se anuncia');
 });
 

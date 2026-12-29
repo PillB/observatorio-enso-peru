@@ -29,6 +29,9 @@ VENCE = timedelta(minutes=pr.HASTA)
 CINCO = timedelta(minutes=5)
 MAXIMO_MANCHAS = 40
 AJUSTE = Path(__file__).with_name("ajuste.json")
+#: Los radares que se siguen pero de los que no sale ningún pronóstico, porque lo que marcan no resultó ser lluvia (``tools/radar_ecos.py``). De Lima el SENAMHI publica
+#: solo la señal sin filtrar: el 29 de diciembre de 2026 marcaba lluvia en 47 de cada 100 casos en que el satélite no veía nada. Sale de aquí cuando pase esa cuenta.
+SIN_COMPROBAR = ("LIM",)
 
 
 class Ajuste(NamedTuple):
@@ -153,9 +156,11 @@ def de_un_radar(clave: str, cuadros: list[pr.Cuadro], ajuste: Ajuste = SIN_AJUST
 
 
 def documento(radares: list[dict], ahora: datetime, demo: bool, ultimas: Optional[dict[str, str]] = None) -> dict:
-    """``ultimas``: la última imagen que se pudo leer de cada radar que se sigue, también de los que hoy no salen: así se nota que uno se calló."""
-    return {"schema": ESQUEMA, "nota": NOTA, "credito": CREDITO, "demo": demo, "generadoEn": iso(ahora), "venceEn": max(x["venceEn"] for x in radares),
-            "ventanas": [list(v) for v in pr.VENTANAS.values()], "ultimas": {**(ultimas or {}), **{x["clave"]: x["imagen"] for x in radares}}, "radares": radares}
+    """``ultimas``: la última imagen que se pudo leer de cada radar que se sigue, también de los que hoy no salen: así se nota que uno se calló. ``sinComprobar``: de
+    cuáles no se da pronóstico aunque haya imágenes, para que la página diga por qué y no que faltan."""
+    salen = {x["clave"]: x["imagen"] for x in radares}
+    return {"schema": ESQUEMA, "nota": NOTA, "credito": CREDITO, "demo": demo, "generadoEn": iso(ahora), "venceEn": max((x["venceEn"] for x in radares), default=iso(ahora + VENCE)),
+            "ventanas": [list(v) for v in pr.VENTANAS.values()], "ultimas": {**(ultimas or {}), **salen}, "sinComprobar": [k for k in SIN_COMPROBAR if k not in salen], "radares": radares}
 
 
 def escribe(doc: dict) -> bytes:

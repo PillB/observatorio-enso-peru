@@ -9,6 +9,7 @@ import { acierta, CIUDADES, cuantosSinSaber, describe, enLugar, listaDeManchas, 
 import { leyendaDeRadar, mapaDeRadar } from '../tormentas/radar-mapa.js';
 
 export const API_RADAR = '/api/tablero/radar';
+const OFICIAL = 'https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar';
 const PACIENCIA = 20e3, CADA = 5 * 60e3, EN_LISTA = 5;
 /** Cuánto ocupa el mapa a lo alto, igual que en `.ra-svg`: el ancho sale de ahí, y con él el tamaño de los nombres. */
 const ALTO = 0.6;
@@ -17,14 +18,15 @@ const MOTIVO = { TimeoutError: 'el servidor no contesta', TypeError: 'sin conexi
 const MARCO = html`<h2 id="ra-h">Radar: la lluvia de las próximas 2 horas en Piura y Lima</h2><p class="ra-falla tb-nota"></p>
   <div class="ra-dos">${CIUDADES.map(([clave, nombre]) => html`<section class="ra-uno" data-radar="${clave}" aria-label="Radar de ${nombre}"><div class="ra-cab"></div><div class="ra-cuerpo"></div></section>`)}</div>
   <p class="tb-nota">Pronóstico experimental de este observatorio, no oficial: mueve la lluvia que vio el radar, y no sabe de la que nacerá. El oficial a 2 horas es el del
-    <a href="https://observatorio.senamhi.gob.pe/avisos/aviso-lluvia-muy-corto-plazo/radar" rel="noopener" target="_blank">SENAMHI, con radar</a>. <span class="ra-credito"></span></p>`;
+    <a href="${OFICIAL}" rel="noopener" target="_blank">SENAMHI, con radar</a>. <span class="ra-credito"></span></p>`;
 
 /** Cómo volver a encontrar el elemento con el foco cuando se redibuja: un botón de hora o el título de una lista plegada. */
 const marca = (e) => (e.dataset.paso ? `[data-paso="${e.dataset.paso}"]` : `#${e.parentElement.id} > summary`);
 
 export class Radar {
-  constructor(caja, base) {
-    Object.assign(this, { caja, base, doc: null, leido: false, falla: '', paso: {}, puesto: new Map(), toca: 0, pidiendo: false });
+  /** `porSatelite(clave)`: lo que dice de esa ciudad el pronóstico de más abajo, para cuando su radar no da ninguno. */
+  constructor(caja, base, porSatelite) {
+    Object.assign(this, { caja, base, porSatelite, doc: null, leido: false, falla: '', paso: {}, puesto: new Map(), toca: 0, pidiendo: false });
     caja.innerHTML = String(MARCO);
     caja.addEventListener('click', (e) => this.clic(e));
   }
@@ -93,10 +95,22 @@ export class Radar {
     this.pon('.ra-falla', this.falla);
     this.pon('.ra-credito', html`${this.doc?.credito ?? ''}${this.doc?.demo ? ' Datos de ejemplo.' : ''}`);
     for (const [clave, nombre] of CIUDADES) {
-      const v = this.estado(clave, ahora), cuerpo = v.vale ? this.uno(clave, nombre, ahora) : ''; // antes que la hora: nunca una hora nueva sobre un cuerpo viejo
+      const v = this.estado(clave, ahora), cuerpo = this.cuerpo(v, clave, nombre, ahora); // antes que la hora: nunca una hora nueva sobre un cuerpo viejo
       this.pon(`[data-radar=${clave}] .ra-cab`, html`<h3>${nombre}</h3><p class="ra-estado ra-${v.clase}">${v.texto}</p>`);
       this.pon(`[data-radar=${clave}] .ra-cuerpo`, cuerpo);
     }
+  }
+
+  cuerpo(v, clave, nombre, ahora) {
+    if (v.vale) return this.uno(clave, nombre, ahora);
+    return v.sinComprobar ? this.mientras(clave, nombre) : '';
+  }
+
+  /** Qué mirar en su lugar. */
+  mientras(clave, nombre) {
+    return html`<p class="ra-titular"><b>${nombre}, por satélite:</b> ${this.porSatelite(clave)}.</p>
+      <p>Con radar, a 2 horas: <a href="${OFICIAL}" rel="noopener" target="_blank">el pronóstico del SENAMHI</a>.</p>
+      <p class="tb-nota">Del radar de ${nombre} se publica solo la señal sin filtrar. La sección empieza a dar horas y lugares cuando comprobemos que lo que marca es lluvia.</p>`;
   }
 
   uno(clave, nombre, ahora) {

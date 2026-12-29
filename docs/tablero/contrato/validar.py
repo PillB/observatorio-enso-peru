@@ -294,13 +294,18 @@ def _un_radar(r: dict, generado: datetime) -> list[str]:
     return fallas + [f for x in (r["ciudad"], *r["distritos"]) for f in _lugar_de_radar(r["clave"], imagen, x, r["habla"])]
 
 
+def _con_lo_demas(r: dict, doc: dict) -> list[str]:
+    """Que un radar no diga una cosa y el documento otra."""
+    fallas = [f"R12 {r['clave']}: trae un pronóstico y a la vez dice que no se le puede creer"] if r["clave"] in doc["sinComprobar"] else []
+    return fallas if doc["ultimas"].get(r["clave"]) == r["imagen"] else [*fallas, f"R10 {r['clave']}: la última imagen es de las {r['imagen']} y dice {doc['ultimas'].get(r['clave'])}"]
+
+
 def reglas_radar(doc: dict) -> list[str]:
-    fallas = [f for r in doc["radares"] for f in _un_radar(r, _t(doc["generadoEn"]))]
+    fallas = [f for r in doc["radares"] for f in (*_un_radar(r, _t(doc["generadoEn"])), *_con_lo_demas(r, doc))]
     fallas += [f"R7 radar repetido: {c}" for c in _repetidos([r["clave"] for r in doc["radares"]])]
-    if doc["venceEn"] != max(r["venceEn"] for r in doc["radares"]):
+    if doc["radares"] and doc["venceEn"] != max(r["venceEn"] for r in doc["radares"]):
         fallas.append(f"R8 vence {doc['venceEn']}, y no con el último de sus radares")
-    return fallas + [f"R10 {r['clave']}: la última imagen es de las {r['imagen']} y dice {doc['ultimas'].get(r['clave'])}"
-                     for r in doc["radares"] if doc["ultimas"].get(r["clave"]) != r["imagen"]]
+    return fallas
 
 
 def _conteo_chico(f: dict) -> list[str]:
@@ -395,6 +400,8 @@ DANOS = [
     ("radar", lambda d: d["radares"][0]["manchas"].reverse(), "R11"),
     ("radar", lambda d: d["radares"].append(d["radares"][0]), "R7"),
     ("radar", lambda d: d["ultimas"].pop("LIM"), "R10"),
+    ("radar", lambda d: d["sinComprobar"].append("LIM"), "R12"),
+    ("radar", lambda d: d.pop("sinComprobar"), "ESQUEMA"),
     ("radar", lambda d: d.update(venceEn=d["radares"][1]["venceEn"]), "R8"),
     ("radar", lambda d: d["radares"][0]["ciudad"]["p"].update(fuerte=[42]), "ESQUEMA"),
     ("radar", lambda d: d["radares"][0].update(sede="una"), "ESQUEMA"),

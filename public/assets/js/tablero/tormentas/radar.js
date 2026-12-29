@@ -11,12 +11,15 @@ export const NO_VE = { LIM: 'Este radar está en los cerros, a 2880 m, y mira po
 export const ATRASADA = 45;
 const RELOJ_CORRIDO = 5;
 const SIN = 'Todavía no hay predicción con radar';
+/** Hay imágenes, pero no se comprobó que lo que marcan sea lluvia (`sinComprobar`): no es que falte el dato ni que esté seco. */
+const NO_CONFIABLE = 'Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna.';
 
 const entrada = (doc, clave) => doc?.radares.find((r) => r.clave === clave);
 const conDia = (iso, ahora) => (diaDe(iso) === diaDe(new Date(ahora).toISOString()) ? reloj(iso) : `${reloj(iso)} del ${diaDe(iso)}`);
 
 /** Si la entrada de un radar sirve ahora. `clase`: normal, demora, vencido o sin. */
 export function vigencia(doc, clave, ahora) {
+  if (doc?.sinComprobar?.includes(clave)) return { vale: false, clase: 'sin', texto: NO_CONFIABLE, sinComprobar: true };
   const r = entrada(doc, clave);
   if (!r) return { vale: false, clase: 'sin', texto: doc ? 'Este radar no tiene imágenes recientes.' : `${SIN}.` };
   const edad = Math.floor((ahora - ms(r.imagen)) / MINUTO), hora = conDia(r.imagen, ahora);

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 from datetime import timedelta
 
@@ -84,6 +85,30 @@ def test_sin_documento_o_sin_un_radar_lo_dice_y_el_satelite_sigue(con_radar):
     page, _ = con_radar(solo)
     page.locator("[data-radar=PIU] .ra-svg").wait_for()
     assert "no tiene imágenes recientes" in ciudad(page, "LIM") and page.locator("[data-radar=LIM] .ra-svg").count() == 0
+
+
+#: Lo que sale hoy: de Lima, solo la hora de su última imagen.
+SIN_LIMA = {**RADAR, "radares": RADAR["radares"][:1], "sinComprobar": ["LIM"]}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho", [1366, 390])
+def test_mientras_al_radar_de_lima_no_se_le_pueda_creer_su_seccion_lo_dice_y_da_el_satelite(abre, ancho):  # noqa: F811
+    page, _ = abre({**copy.deepcopy(DOC), "demo": False}, radar=SIN_LIMA, ancho=ancho)
+    lima = page.locator("[data-radar=LIM]")
+    pw.expect(lima.locator(".ra-estado")).to_have_text("Todavía no damos predicción con este radar: marca lluvia donde el satélite no ve ninguna.")
+    pw.expect(lima.locator(".ra-titular")).to_contain_text(re.compile(r"Lima, por satélite: \d+ % de probabilidad de lluvia fuerte a menos de 10 km"))
+    pw.expect(lima.get_by_role("link", name="el pronóstico del SENAMHI")).to_have_attribute("href", re.compile("muy-corto-plazo/radar$"))
+    assert lima.locator(".ra-svg, .ra-pasos").count() == 0 and page.locator("[data-radar=PIU] .ra-svg").count() == 1
+    assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    page.evaluate(_axe())
+    assert page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]) == []
+
+
+@pytest.mark.browser
+def test_si_el_satelite_tampoco_contesta_la_seccion_de_lima_no_dice_que_este_seco(abre):  # noqa: F811
+    page, _ = abre(copy.deepcopy(DOC), radar=SIN_LIMA, falla_en={"tormentas": 503})
+    pw.expect(page.locator("[data-radar=LIM] .ra-titular")).to_contain_text("No se sabe si hay tormentas")
 
 
 @pytest.mark.browser

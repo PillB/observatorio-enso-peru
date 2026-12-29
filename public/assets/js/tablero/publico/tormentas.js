@@ -11,6 +11,7 @@ import { capitales, CON_TIEMPO, decide, dice, distritosDe, dura, enPunto, espera
 import * as L from '../tormentas/lugares.js';
 import { acerca, CON_RECORRIDO, describe, deshace, leyenda, mapa, mueve, recuadro } from '../tormentas/mapa.js';
 import { aciertos, costo } from '../tormentas/aciertos.js';
+import { porSatelite } from '../ciudades.js';
 import { Radar } from './tormentas-radar.js';
 
 const API = '/api/tablero/tormentas';
@@ -100,7 +101,7 @@ class Pagina {
   constructor(caja, base, dep, anota) {
     Object.assign(this, { caja, base, doc: null, falla: '', dep, anota, k: CON_TIEMPO - 1, propio: L.lee(), leido: L.lee(), sinGuardar: false, elegido: null, lista: null, listaDe: '', busqueda: '', todos: false, avisados: new Map(), puesto: new Map(), seguidas: 0, dicho: '', quitados: [] });
     this.vista = recuadro(base, dep);
-    this.radar = new Radar(this.$('.ra'), base);
+    this.radar = new Radar(this.$('.ra'), base, (clave) => porSatelite(this.doc, clave, Date.now()));
     this.titulo = sinPrefijo(caja.ownerDocument.title);
   }
 
@@ -129,7 +130,9 @@ class Pagina {
       this.falla = `No se pudo leer el cálculo (${e.name === 'TimeoutError' ? 'el servidor no contesta' : e.message}). `; // lo ya recibido vale hasta que venza
     }
     this.seguidas = this.doc?.generadoEn === habia ? this.seguidas + 1 : 0;
-    if (this.caja.isConnected) this.dibuja();
+    if (!this.caja.isConnected) return;
+    this.dibuja();
+    this.radar.dibuja(); // donde el radar no da predicción, va lo que dice el satélite
   }
 
   /** Cada minuto mira el reloj, sin red: así vence lo viejo aunque no haya internet. Pide cuando toca el cálculo siguiente, si
