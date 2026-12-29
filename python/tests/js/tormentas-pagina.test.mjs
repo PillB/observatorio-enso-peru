@@ -219,6 +219,24 @@ describe('resumen y tarjeta', () => {
     assert.doesNotMatch(String(aciertos(con(70), 20)), /examen/);
   });
 
+  it('dibuja lo dicho contra lo ocurrido: arriba es más, y un tramo con pocos casos no sale ni en el dibujo ni en la tabla', () => {
+    const filas = [{ desdePct: 20, empiezan: 8, diasConLluvia: 4, vistasPct: 50, vistasRango: [0, 60], falsasPct: 77, tiempoAvisadoPct: 1 }], zonas = { costa: filas, peru: filas };
+    const con = (fiabilidad) => String(aciertos({ evento: { mmH: 5, radioKm: 10 }, ventanas: doc().ventanas, comprobacion: null,
+      modelo: { dias: 1, diasExamen: 1, fiabilidad, conTiempo: zonas, validacion: zonas } }, 20));
+    const t = con([[10, 11, 5000], [40, 25, 1000], [82.9, 87.4, 999]]);
+    const puntos = [...t.matchAll(/class="to-f-punto" cx="([\d.]+)" cy="([\d.]+)"/g)].map((x) => x.slice(1).map(Number));
+    assert.equal(puntos.length, 2, 'el de 999 casos se calla');
+    // De un punto al otro: 30 más dicho, a la derecha; 14 más ocurrido, hacia arriba (en un SVG, menos).
+    assert.deepEqual([puntos[1][0] - puntos[0][0], puntos[1][1] - puntos[0][1]], [30, -14]);
+    const [, x0, y0, x1, y1] = t.match(/class="to-f-justo" d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/).map(Number);
+    const enLaDiagonal = (x) => y0 + ((x - x0) * (y1 - y0)) / (x1 - x0);
+    assert.ok(puntos[0][1] < enLaDiagonal(puntos[0][0]) && puntos[1][1] > enLaDiagonal(puntos[1][0]), 'dijo 10 y ocurrió 11: por encima; dijo 40 y ocurrió 25: por debajo');
+    assert.match(t, /Donde más se aparta, dijo 40 % y ocurrió 25 %\./);
+    assert.match(t, /<th scope="row">40 %<\/th><td>25 %<\/td>/);
+    assert.doesNotMatch(t, /83 %|87 %/);
+    assert.doesNotMatch(con([[10, 11, 5000]]), /to-fiable/, 'un punto solo no es un dibujo');
+  });
+
   it('si en vivo aciertan menos que lo habitual, dice «peor»', () => {
     const filas = [{ desdePct: 20, empiezan: 8, diasConLluvia: 4, vistasPct: 50, vistasRango: [0, 60], falsasPct: 77, tiempoAvisadoPct: 1 }], zonas = { costa: filas, peru: filas };
     const con = (mejoraPct, mejoraRango) => String(aciertos({ evento: { mmH: 10, radioKm: 10 }, ventanas: doc().ventanas,

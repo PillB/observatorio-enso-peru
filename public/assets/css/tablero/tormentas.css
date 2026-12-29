@@ -54,6 +54,19 @@
 [data-subpestana=tormentas] .to-tabla .tb-nota { font-weight: 400; }
 [data-subpestana=tormentas] .to-si { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 [data-subpestana=tormentas] .to-aviso { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid var(--line); color: var(--fg-2); font-size: .92rem; }
+/* Hasta que llega el primer cálculo solo se ve el rótulo: lo de abajo saltaba una pantalla entera al llenarse el mapa. */
+[data-subpestana=tormentas]:not([data-clase]) :is(.to-estado, .to-cuerpo, .to-aviso) { visibility: hidden; }
+[data-subpestana=tormentas] h3 { font-size: 1rem; margin: .8rem 0 .3rem; }
+[data-subpestana=tormentas] .to-fiable { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
+[data-subpestana=tormentas] .to-fiable svg { flex: 1 1 15rem; max-width: 22rem; min-width: 0; }
+[data-subpestana=tormentas] .to-fiable text { font-size: 4.2px; fill: var(--fg-2); }
+[data-subpestana=tormentas] .to-fiable figcaption { flex: 1 1 14rem; color: var(--fg-2); font-size: .92rem; }
+[data-subpestana=tormentas] .to-f-linea { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-f-justo { fill: none; stroke: var(--fg-3); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-f-serie { fill: none; stroke: var(--fg); stroke-width: 2; vector-effect: non-scaling-stroke; }
+[data-subpestana=tormentas] .to-f-punto { fill: var(--fg); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; paint-order: stroke; }
+[data-subpestana=tormentas] .to-f-toca { fill: transparent; }
+[data-subpestana=tormentas] .to-aciertos summary { cursor: pointer; font-weight: 600; padding-block: .75rem; }
 /* En el teléfono: el resumen, las horas con su mapa, los lugares propios y después las tablas. */
 @media (max-width: 899px) {
   [data-subpestana=tormentas] .to-der { display: contents; }
