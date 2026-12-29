@@ -11,14 +11,21 @@
 // del resumen, dos vistas de detalle (botones en la cabecera del mapa) cruzan los avisos con la memoria de desastres:
 // los avisos por cuenca de la ANA y los distritos en aviso con su historia (assets/historico/historia.json).
 
-import { html, raw, esc, safeUrl, $, $$, clearOfTour, pointerMoved } from './lib/dom.js';
+import { html, raw, esc, safeUrl, $, $$, noteInRoute } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { ab, abReady, EXPERIMENTS, VARIANTS } from './ab.js';
 import { fmtDate, fmtNumber } from './lib/format.js';
 import { zoneLevels, zoneSplit, sinMapaHoy, byUnit, rankAt, breakdown } from './lib/zones.js';
 import { mergeCopies } from './lib/avisos.js';
 import { DEP_NAMES } from './lib/departamentos.js';
+import { opcional, callado } from './lib/archivo.js';
+import { enlaces, nombra, tituloYDatos } from './lib/enlaces.js';
+import { montarCuadro } from './lib/cuadro.js';
+import { redibuja } from './lib/foco.js';
+import { applyGuides } from './leer.js';
 import { corta, joinEs } from './lib/lista.js';
+import { pedidos } from './lib/reintento.js';
+import { holdBelow, keepingPlace } from './lib/redibujo.js';
 
 export { DEP_NAMES };
 
@@ -112,8 +119,8 @@ function toAlert(item, now) {
   const { zones, split } = zoneParts(it, phase, now);
   const deps = alertDeps(places, zones);
   return {
-    // url: el informe (PDF) que ofrece la página de la publicación, si lo hay; es lo que se abre desde el mapa.
-    id: it.id, it, title: it.title, inst: it.institution, url: it.document || it.url, date: it.date, ...levelOf(it),
+    // url: el informe (PDF) que ofrece la página de la publicación o, sin él, la página para personas (lib/enlaces.js).
+    id: it.id, it, title: it.title, inst: it.institution, url: it.document || enlaces(it).pagina, date: it.date, ...levelOf(it),
     kind: it.kind || null, valid: it.valid || null, occurred: it.occurred || null, phase, places, deps, zones,
     zonesNow: split.now, zonesLater: split.later,
     hazards: it.hazards || [], detail: it.detail || null,
@@ -164,6 +171,39 @@ export function filterItems(items, f, now = Date.now()) {
   if (!isFiltered(f)) return items;
   return items.filter((it) => matches(toAlert(it, now), f));
 }
+
+/** El nivel más alto de un aviso hoy (o, con ``fn`` = ``rankLater``, el que viene) en el departamento elegido o, sin
+ * uno, en cualquiera de los suyos. */
+const topRank = (a, dep, fn = rankNow) => (dep || !a.deps.length ? fn(a, dep) : Math.max(...a.deps.map((d) => fn(a, d))));
+
+/** El orden en que se leen los avisos: los vigentes y próximos primero, del nivel más alto al más bajo (en el
+ * departamento elegido, el de allí; el de hoy antes que el que viene), y luego los pasados; dentro, lo más nuevo. */
+const orden = (a, dep) => [ACTIVE.has(a.phase) ? 0 : 1, -Math.max(topRank(a, dep), topRank(a, dep, rankLater)), -topRank(a, dep), -Date.parse(a.date) || 0];
+function porNivel(alerts, dep) {
+  const con = alerts.map((a) => [orden(a, dep), a]);
+  con.sort(([x], [y]) => { const i = x.findIndex((v, k) => v !== y[k]); return i < 0 ? 0 : x[i] - y[i]; });
+  return con.map(([, a]) => a);
+}
+
+/** Los avisos de la lista en ese orden: con la lista por partes (lib/lista.js), uno rojo nunca queda en lo que falta
+ * mientras se ve uno amarillo. */
+export function orderItems(items, f = {}, now = Date.now()) {
+  const de = new Map(items.map((it) => [toAlert(it, now), it]));
+  return porNivel([...de.keys()], f.dep).map((a) => de.get(a));
+}
+
+/** Lo que falta mostrar de una lista de avisos, por nivel: «Quedan 40: 3 en rojo, 12 en naranja, 5 sin nivel y 20
+ * pasados». Se cuenta el nivel de hoy o, si es más alto, el que viene. */
+function faltan(alerts, dep) {
+  const act = alerts.filter((a) => ACTIVE.has(a.phase));
+  const en = (r) => act.filter((a) => Math.max(topRank(a, dep), topRank(a, dep, rankLater)) === r).length;
+  const pasados = alerts.length - act.length;
+  const partes = [[en(3), 'en rojo'], [en(2), 'en naranja'], [en(1), 'en amarillo'], [en(0), 'sin nivel de aviso'], [pasados, pasados === 1 ? 'reporte o aviso pasado' : 'reportes o avisos pasados']]
+    .filter(([n]) => n).map(([n, t]) => `${n} ${t}`);
+  const ultimo = partes.pop(), queda = alerts.length === 1 ? 'Queda' : 'Quedan';
+  return partes.length ? `${queda} ${alerts.length}: ${partes.join(', ')} y ${ultimo}.` : `${queda} ${ultimo}.`;
+}
+export const itemsLeft = (items, f = {}, now = Date.now()) => faltan(items.map((it) => toAlert(it, now)), f.dep);
 
 /** Los avisos de cada departamento; con un filtro de nivel, solo donde el aviso tiene ese nivel. */
 export function aggregate(alerts, nivel = '', fase = '') {
@@ -268,7 +308,7 @@ const archiveHref = (p) => (p && ARCHIVE_RE.test(p) ? `data/${p}` : '');
 /** De dónde sale el nivel de un aviso del SENAMHI: el aviso en su sitio y la copia de su tabla de avisos. */
 function levelSource(sev) {
   const live = sev?.basisUrl ? html`<a href="${safeUrl(sev.basisUrl)}" rel="noopener" target="_blank" title="El sitio del SENAMHI puede no abrir fuera del Perú">aviso en el SENAMHI</a>` : '';
-  const copy = archiveHref(sev?.basisArchive) ? html`<a href="${archiveHref(sev.basisArchive)}" rel="noopener" target="_blank" title="La tabla de avisos del SENAMHI tal como la bajó el observatorio desde el Perú">copia de la tabla</a>` : '';
+  const copy = archiveHref(sev?.basisArchive) ? html`<a href="${archiveHref(sev.basisArchive)}" rel="noopener" target="_blank" title="La tabla de avisos del SENAMHI tal como la bajó el observatorio desde el Perú">${nombra(sev.basisArchive, 'copia de la tabla')}</a>` : '';
   return live || copy ? html` <span class="muted small">nivel: ${live}${live && copy ? ' · ' : ''}${copy}</span>` : '';
 }
 
@@ -285,7 +325,7 @@ export function itemBadges(it, now = Date.now(), dep = '') {
  * lista del SENAMHI. */
 export function copiesNote({ copies }) {
   if (!copies?.length) return '';
-  return html`<p class="feed-text muted small">También lo ${copies.length === 1 ? 'difundió' : 'difundieron'} ${copies.map((c, i) => html`${i ? '; ' : ''}<a href="${safeUrl(c.url)}" rel="noopener" target="_blank">${c.name}</a>`)}.</p>`;
+  return html`<p class="feed-text muted small">También lo ${copies.length === 1 ? 'difundió' : 'difundieron'} ${copies.map((c, i) => html`${i ? '; ' : ''}${tituloYDatos(c, c.name)}`)}.</p>`;
 }
 
 /** Las primeras ``tope`` etiquetas y, detrás de «y 21 más», las otras: un aviso de 24 departamentos no puede parecer de tres. */
@@ -318,7 +358,7 @@ export function levelsNote(levels, now = Date.now()) {
   if (!levels?.copyAt) return '';
   const h = (now - Date.parse(levels.copyAt)) / H;
   const copy = archiveHref(levels.archive);
-  return html`Los niveles de los avisos del SENAMHI salen de su <a href="${safeUrl(levels.url)}" rel="noopener" target="_blank">tabla de avisos</a>, copiada desde el Perú el ${when(levels.copyAt)}${copy ? html` (<a href="${copy}" rel="noopener" target="_blank">copia</a>)` : ''}.${h > 36 ? html` <strong>Esa copia tiene ${ago(levels.copyAt, now).replace('hace ', '')}: los avisos emitidos después pueden faltar o figurar sin nivel.</strong>` : ''} `;
+  return html`Los niveles de los avisos del SENAMHI salen de su <a href="${safeUrl(levels.url)}" rel="noopener" target="_blank">tabla de avisos</a>, copiada desde el Perú el ${when(levels.copyAt)}${copy ? html` (<a href="${copy}" rel="noopener" target="_blank">${nombra(copy, 'copia')}</a>)` : ''}.${h > 36 ? html` <strong>Esa copia tiene ${ago(levels.copyAt, now).replace('hace ', '')}: los avisos emitidos después pueden faltar o figurar sin nivel.</strong>` : ''} `;
 }
 
 /** Los avisos con el nivel más alto que se da en un lugar (``code``; '' es todo el país) según ``at`` (``rankNow`` o
@@ -330,7 +370,7 @@ function highest(alerts, at, code) {
   return rank ? { rank, avisos: activos.filter((a) => at(a, code) === rank) } : null;
 }
 
-function summary(m, alerts, dep = '') {
+function summary(alerts, dep = '') {
   const now = alerts.filter((a) => a.phase === 'vigente' || a.phase === 'en-curso');
   const soon = alerts.filter((a) => a.phase === 'proxima');
   const rep = alerts.filter((a) => a.phase === 'ocurrido');
@@ -390,7 +430,8 @@ function stateText(list, code = '') {
   const n = (ph) => list.filter((a) => ph.includes(a.phase)).length;
   const lvl = st.rank > 0 ? `nivel ${RANK_NAME[st.rank]}${st.soon ? ' próximo' : ' hoy'}` : st.rank === 0 ? 'avisos sin nivel' : list.length ? 'solo reportes' : 'sin avisos';
   const up = st.later ? `, ${RANK_NAME[st.later]} en los próximos días` : '';
-  return `${lvl}${up}. ${n(['vigente', 'en-curso'])} vigentes, ${n(['proxima'])} próximos, ${n(PASADAS)} reportes o pasados.`;
+  const con = (k, uno, varios) => `${k} ${k === 1 ? uno : varios}`;
+  return `${lvl}${up}. ${con(n(['vigente', 'en-curso']), 'vigente', 'vigentes')}, ${con(n(['proxima']), 'próximo', 'próximos')}, ${con(n(PASADAS), 'reporte o pasado', 'reportes o pasados')}.`;
 }
 /** Con un filtro puesto, un departamento sin nada que lo cumpla no está «sin avisos»: puede estar en naranja. */
 const depLabel = (code, list, f = {}) => `${DEP_NAMES[code]}: ${!list.length && isFiltered(f) ? 'sin avisos con este filtro' : stateText(list, code)}`;
@@ -430,18 +471,28 @@ const zoneCount = (p, now) => {
 };
 const ZONE_NOTE = 'Un distrito toma el nivel más alto que cubre al menos el 5 % de su superficie en el mapa del SENAMHI de hoy; la provincia y el departamento, el más alto de sus distritos. «Luego» es el nivel más alto de los días siguientes del aviso.';
 
-/** El desglose de un departamento: al pasar, sus provincias con su nivel; elegido (``open``), cada provincia se
- * abre en sus distritos. Vacío si ningún aviso de la lista es por zonas allí. */
+/** Las provincias de un departamento juntas por nivel, una fila por nivel: así el cuadro cabe en la pantalla (con una
+ * fila por provincia, el de Cajamarca medía 878 px). */
+function zoneLines(rows, now, later) {
+  const by = new Map();  // «hoy, luego» del más alto al más bajo → sus provincias
+  for (const p of rows) {
+    const k = `${9 - rankAt(now, p.code)}${9 - Math.max(rankAt(now, p.code), rankAt(later, p.code))}`;
+    by.set(k, [...(by.get(k) || []), p]);
+  }
+  const names = (ps) => joinEs(ps.map((p) => unitName(p.code)), 6);
+  return [...by].sort(([x], [y]) => x - y).map(([, ps]) => html`<li>${unitChip(ps[0].code, now, later)} ${names(ps)}</li>`);
+}
+
+/** El desglose de un departamento: al pasar, sus provincias por nivel; elegido (``open``), cada provincia se abre en sus
+ * distritos. Vacío si ningún aviso de la lista es por zonas allí. */
 export function zoneBreakdown(list, dep, { open = false } = {}) {
   const rows = breakdown(mergedZones(list), dep);
   if (!rows.length) return '';
   const now = mergedZones(list, 'zonesNow'), later = mergedZones(list, 'zonesLater');
+  if (!open) return html`<div class="amap-zones"><p class="muted">Por provincia, el nivel más alto de sus distritos:</p><ul>${zoneLines(rows, now, later)}</ul></div>`;
   const chip = (code) => unitChip(code, now, later);
   const head = (p) => html`${chip(p.code)} ${unitName(p.code)} <span class="muted small">${p.districts.length} ${p.districts.length === 1 ? 'distrito' : 'distritos'}: ${zoneCount(p, now)}</span>`;
-  if (!open) {
-    return html`<div class="amap-zones"><p class="muted">Por provincia, el nivel más alto de sus distritos:</p><ul>${rows.slice(0, 6).map((p) => html`<li>${head(p)}</li>`)}</ul>${rows.length > 6 ? html`<p class="muted">y ${rows.length - 6} provincias más</p>` : ''}</div>`;
-  }
-  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details><summary>${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${chip(d.code)} ${unitName(d.code)}</li>`)}</ul></details>`)}
+  return html`<div class="amap-zones"><h4 class="amap-h4">Por provincia y distrito</h4>${rows.map((p) => html`<details data-abre="${p.code}"><summary data-key="zona-${p.code}">${head(p)}</summary><ul class="amap-zone-d">${p.districts.map((d) => html`<li>${chip(d.code)} ${unitName(d.code)}</li>`)}</ul></details>`)}
     <p class="muted small">${ZONE_NOTE}</p></div>`;
 }
 
@@ -453,34 +504,79 @@ function hereText(a, code) {
   return `${RANK_NAME[n]} hoy${l > n ? `, ${RANK_NAME[l]} en los próximos días` : ''}`;
 }
 
-export function tipHtml(title, list, { foot = 'Clic o Enter: ver sus avisos y noticias abajo', code = '', open = false } = {}) {
-  // Los tres primeros, por el nivel que tienen aquí: uno rojo en otra parte no tapa al que es rojo en este lugar.
-  const items = [...list].sort((x, y) => (code ? ACTIVE.has(y.phase) - ACTIVE.has(x.phase) || rankIn(y, code) - rankIn(x, code) : 0) || byPrio(x, y));
-  const n = (ph) => items.filter((a) => ph.includes(a.phase)).length;
+const cuantos = (list, ph) => list.filter((a) => ph.includes(a.phase)).length;
+const cifra = (k, uno, varios) => html`<span><b>${k}</b> ${k === 1 ? uno : varios}</span>`;
+const counts = (list) => html`<div class="amap-tip-n">${cifra(cuantos(list, ['vigente', 'en-curso']), 'vigente', 'vigentes')}${cifra(cuantos(list, ['proxima']), 'próximo', 'próximos')}${cifra(cuantos(list, PASADAS), 'reporte o pasado', 'reportes y pasados')}</div>`;
+const NINGUNO = html`<p class="muted">Sin avisos ni reportes con este filtro.</p>`;
+
+/** El detalle de un lugar elegido, en el panel: cuántos avisos tiene, el desglose por provincia y distrito (``code`` de
+ * un departamento) y los tres primeros avisos por el nivel que tienen aquí: uno rojo en otra parte no tapa al que es rojo
+ * en este lugar. */
+function selHtml(list, { foot, code }) {
+  const items = porNivel(list, code);
   const approx = (a) => !a.it.geo?.reviewed && a.places.some(isApprox);
-  return html`${title ? html`<div class="amap-tip-h"><strong>${title}</strong></div>` : ''}
-    <div class="amap-tip-n"><span><b>${n(['vigente', 'en-curso'])}</b> vigentes</span><span><b>${n(['proxima'])}</b> próximos</span><span><b>${n(PASADAS)}</b> reportes y pasados</span></div>
-    ${code && !Array.isArray(code) ? zoneBreakdown(items, code, { open }) : ''}
-    ${items.length ? html`<ul>${items.slice(0, 3).map((a) => html`<li>${levelChip(a, { small: true })}${code && a.zones?.size ? html` <span class="muted small">aquí: ${hereText(a, code)}</span>` : ''} <span class="amap-tip-t">${shortTitle(a.title, 110)}</span>
-      <span class="muted">${a.inst} · ${phaseText(a)}${approx(a) ? ' · ≈ lugar aproximado' : a.it.geo?.reviewed ? ' · lugar revisado' : ''}</span></li>`)}</ul>${items.length > 3 ? html`<p class="muted">y ${items.length - 3} más</p>` : ''}` : html`<p class="muted">Sin avisos ni reportes con este filtro.</p>`}
+  const lugar = (a) => (approx(a) ? ' · ≈ lugar aproximado' : a.it.geo?.reviewed ? ' · lugar revisado' : '');
+  return html`${counts(items)}${Array.isArray(code) ? '' : zoneBreakdown(items, code, { open: true })}
+    ${items.length ? html`<ul>${items.slice(0, 3).map((a) => html`<li>${levelChip(a, { small: true })}${a.zones?.size ? html` <span class="muted small">aquí: ${hereText(a, code)}</span>` : ''} <span class="amap-tip-t">${shortTitle(a.title, 110)}</span>
+      <span class="muted">${a.inst} · ${phaseText(a)}${lugar(a)}</span></li>`)}</ul>${items.length > 3 ? html`<p class="muted">y ${items.length - 3} más</p>` : ''}` : NINGUNO}
     <p class="amap-tip-f">${foot}</p>`;
+}
+
+/** «Rojo hoy», «Naranja hoy, rojo en los próximos días»: el nivel de un lugar, con su color. */
+function nivelLinea(list, code) {
+  if (!list.length) return NINGUNO;
+  const st = depState(list, code);
+  if (st.rank <= 0) return html`<p class="amap-tip-l">${st.rank === 0 ? 'Avisos sin nivel de aviso' : 'Solo reportes o avisos pasados'}${st.later ? html` ${upChip(st.later)}` : ''}</p>`;
+  return html`<p class="amap-tip-l">${st.soon ? upChip(st.rank, `${RANK_LABEL[st.rank]} en los próximos días`) : html`<span class="lvl lvl-r${st.rank} lvl-s">${RANK_LABEL[st.rank]} hoy</span>`}${st.later ? html` ${upChip(st.later)}` : ''}</p>`;
+}
+const upChip = (r, txt = `luego ${RANK_LABEL[r]}`) => html`<span class="lvl lvl-r${r} lvl-s lvl-up">${txt}</span>`;
+
+/** El cuadro de un departamento o de un lugar de la versión B. ``corto``: con el teclado, o si el completo no cabe en
+ * la ventana: el nivel, cuántos avisos hay y qué hace Enter. */
+export function tipHtml(title, list, { code = '', corto = false } = {}) {
+  const items = porNivel(list, code);
+  const detalle = !items.length || corto ? '' : html`${zoneBreakdown(items, code)}<ul>${items.slice(0, 2).map((a) => html`<li><span class="amap-tip-t">${shortTitle(a.title, 90)}</span>
+      <span class="muted">${a.inst} · ${phaseText(a)}</span></li>`)}</ul>${items.length > 2 ? html`<p class="muted">y ${items.length - 2} más</p>` : ''}`;
+  return html`<div class="amap-tip-h"><strong>${title}</strong></div>${items.length ? html`${nivelLinea(items, code)}${counts(items)}` : NINGUNO}${detalle}
+    <p class="amap-tip-f">${corto ? 'Enter: ver sus avisos en la lista. Escape: quitar este cuadro.' : 'Clic: ver sus avisos y noticias abajo'}</p>`;
+}
+
+/** El departamento que hay en un punto de la pantalla, debajo de las formas y los puntos de los avisos. */
+const depEn = (x, y) => document.elementsFromPoint(x, y).find((e) => e.matches('.amap-svg .dep'))?.dataset.dep || '';
+
+/** El cuadro de una forma, un distrito, un punto o una cuenca: su texto viene en ``data-tip``. Si está dentro de un
+ * departamento del mapa, también el nivel de ese departamento: el punto que se señala no lo tapa. */
+function tipForma(t, by) {
+  const [head, ...rest] = t.dataset.tip.split('\n');
+  const r = t.getBoundingClientRect(), dep = t.dataset.dep ?? '';
+  const en = dep || (t.closest('.amap-detail') ? depEn(r.left + r.width / 2, r.top + r.height / 2) : '');
+  return html`<div class="amap-tip-h"><strong>${head}</strong></div>${rest.slice(0, 4).map((x) => html`<p class="muted">${x}</p>`)}${rest.length > 4 ? html`<p class="muted">y ${rest.length - 4} avisos más</p>` : ''}
+    ${en ? html`<div class="amap-tip-d"><strong>${DEP_NAMES[en]}</strong>${nivelLinea(by[en] || [], en)}${t.matches('.amap-area') ? zoneBreakdown(by[en] || [], en) : ''}</div>` : ''}`;
+}
+
+/** El cuadro de lo que hay bajo el puntero o el foco. */
+function tipDe(t, corto, alerts, f) {
+  const vis = alerts.filter((a) => matches(a, f, { ignore: ['dep'] }));
+  const by = aggregate(vis, f.nivel, f.fase);
+  if (t.dataset.tip !== undefined) return tipForma(t, by);
+  const { dep, spot } = t.dataset;
+  if (!spot) return tipHtml(DEP_NAMES[dep], by[dep] || [], { code: dep, corto });
+  const list = vis.filter((a) => spotsOf(a, f).some((p) => p.code === spot));
+  return tipHtml(t.dataset.name, list, { code: spot, corto });
 }
 
 // ---------------------------------------------------------------------------
 // Geometría
 // ---------------------------------------------------------------------------
-let GEO = null;
-async function geometry() {
-  if (!GEO) {
-    GEO = fetch('assets/peru-map.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  }
-  return GEO;
-}
+/** Sin la forma de los departamentos no hay mapa: un archivo que llega sin ella cuenta como que no llegó. */
+const conForma = (...campos) => (x) => { if (campos.some((c) => !x?.[c])) throw new Error('el archivo llegó con otra forma'); return x; };
+const geoForma = conForma('departments', 'lonLat');
+const geometry = () => opcional('assets/peru-map.json', geoForma);
 
 const stripes = (id, bg, fg) => html`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" class="pt-${bg}"/><rect width="3.2" height="7" class="pt-${fg}"/></pattern>`;
 // Rayas del nivel que viene sobre el color de hoy: sobre «sin nivel», amarillo o naranja, de un nivel más alto.
 const UP = [['un', 0], ['r1', 1], ['r2', 2]].flatMap(([bg, n]) => [1, 2, 3].filter((r) => r > n).map((r) => stripes(`amap-up-${bg}-r${r}`, bg, `r${r}`)));
-export const DEFS = html`<defs>${[1, 2, 3].map((r) => stripes(`amap-soon-r${r}`, 'bg', `r${r}`))}${stripes('amap-soon-un', 'bg', 'un')}${UP}</defs>`;
+export const DEFS = html`<defs>${[1, 2, 3].map((r) => stripes(`amap-soon-r${r}`, 'bg', `r${r}`))}${stripes('amap-soon-un', 'bg', 'un')}${UP}<pattern id="amap-queb" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="0.85" class="pt-queb"/></pattern></defs>`;
 
 // Anillo del departamento elegido. Va después de todas las formas para que
 // ningún borde vecino lo tape; en el Callao rodea también su círculo.
@@ -536,6 +632,10 @@ function pointTip(p, a) {
   return [what, shortTitle(a.title, 140), [p.river, p.basin?.name, p.radiusKm ? `±${p.radiusKm} km` : ''].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
 }
 
+/** El departamento de un punto: el de su distrito o, si el aviso nombra uno solo, ese. Vacío si no se sabe: antes era el
+ * primero del aviso, y tocar un punto de Tumbes podía elegir Áncash. */
+const pointDep = (p, a) => esc(p.district?.slice(0, 2) || (a.deps.length === 1 ? a.deps[0] : ''));
+
 /** Formas de los avisos vigentes o próximos (polígonos del SENAMHI), los distritos con quebradas (de
  * ``districts``: el trazo de cada distrito, assets/historico/mapa.json) y los puntos de todos los avisos visibles.
  * Las formas van del nivel más bajo al más alto, así el rojo queda arriba; un distrito con quebradas en avisos de
@@ -550,7 +650,7 @@ export function detailMarkup(geo, alerts, f, { districts = null, unit = 1 } = {}
     if (act) {
       for (const sh of d.shapes || []) {
         const dd = (sh.rings || []).filter((r) => r.length >= 4).map((r) => ringPath(geo, r)).join('');
-        if (dd) shapes.push(`<path class="amap-shape s-${levelCls(a)}${a.phase === 'proxima' ? ' soon' : ''}${dim(a)}" d="${dd}" data-dep="${esc(a.deps[0] || '')}" data-tip="${esc(`${shortTitle(a.title, 140)}\nZona del aviso`)}"></path>`);
+        if (dd) shapes.push(`<path class="amap-shape s-${levelCls(a)}${a.phase === 'proxima' ? ' soon' : ''}${dim(a)}" d="${dd}" ></path>`);
       }
       if (districts) namedAreas(area, a, dim(a), districts);
       zoneAreas(area, a, f.dep, districts);
@@ -560,7 +660,7 @@ export function detailMarkup(geo, alerts, f, { districts = null, unit = 1 } = {}
       const [x, y] = project(geo, p.lon, p.lat);
       const cls = `amap-pt k-${esc(p.kind || 'lugar')} s-${act ? levelCls(a) : 'rep'}${dim(a)}`;
       const tip = esc(pointTip(p, a));
-      const dep = esc(a.deps[0] || '');
+      const dep = pointDep(p, a);
       const r = (p.kind === 'focos' ? 1.3 + Math.min(3, Math.sqrt(p.n || 1) * 0.6) : 3.4) * unit;
       if (p.kind === 'volcan') {
         points.push(`<path class="${cls}" d="M${x.toFixed(1)} ${(y - r * 1.3).toFixed(1)}l${(r * 1.2).toFixed(1)} ${(r * 2.1).toFixed(1)}h${(-r * 2.4).toFixed(1)}z" data-dep="${dep}" data-tip="${tip}"></path>`);
@@ -576,27 +676,42 @@ export function detailMarkup(geo, alerts, f, { districts = null, unit = 1 } = {}
     }
   }
   // Las provincias (más grandes) primero, para que los distritos con quebradas queden encima.
-  const areas = Object.values(area).sort((x, y) => (x.code.length - y.code.length) || (x.rank - y.rank)).map((at) => {
-    const g = districts[at.code];
-    const head = AREA_HEAD[at.kind] ? AREA_HEAD[at.kind](at) : `${at.name ? `${at.name}: ` : ''}quebradas con probable activación`;
-    return `<path class="amap-area${at.kind === 'provincia' ? ' amap-prov' : ''}${at.kind === 'zonas' ? ' amap-zone' : ''} s-${at.rank ? `r${at.rank}` : 'un'}${at.dim}"${areaFill(at)} d="${g.d}" data-dep="${esc(at.code.slice(0, 2))}" data-tip="${esc([head, ...at.lines.reverse()].join('\n'))}"></path>`;
-  });
+  const areas = Object.values(area).sort((x, y) => (x.code.length - y.code.length) || (x.rank - y.rank))
+    .map((at) => areaMarkup(at, districts[at.code].d, f.dep));
   if (!shapes.length && !areas.length && !points.length) return '';
   return `<g class="amap-detail" aria-hidden="true">${shapes.join('')}${areas.join('')}${points.join('')}</g>`;
 }
 
+/** Los puntitos de un distrito con quebradas en aviso: dejan ver el color de abajo. */
+const PUNTITOS = ' style="fill:url(#amap-queb)"';
+
+/** Un distrito o una provincia sobre el mapa. El color del mapa dice siempre lo mismo: el nivel del departamento o, en
+ * el elegido, el de cada distrito, con los colores de la leyenda. Lo demás va sin color, para no cambiar el de abajo:
+ * puntitos sobre los distritos con quebradas y solo el borde de una provincia. Antes iban mezclados con el color del
+ * texto: el naranja se veía marrón y el rojo, granate, que no están en la leyenda. */
+function areaMarkup(at, d, dep) {
+  const head = AREA_HEAD[at.kind] ? AREA_HEAD[at.kind](at) : `${at.name ? `${at.name}: ` : ''}quebradas con probable activación`;
+  const nivel = `s-${at.rank ? `r${at.rank}` : 'un'}${at.dim}`;
+  const datos = `d="${d}" data-dep="${esc(at.code.slice(0, 2))}" data-tip="${esc([head, ...at.lines.reverse()].join('\n'))}"`;
+  if (at.kind === 'provincia') return `<path class="amap-area amap-prov ${nivel}" ${datos}></path>`;
+  if (!dep || !at.code.startsWith(dep)) return `<path class="amap-area ${nivel}" ${datos}${PUNTITOS}></path>`;
+  const color = `<path class="amap-area ${nivel} amap-zone" ${datos}${areaFill(at)}></path>`;
+  return at.queb ? `${color}<path d="${d}"${PUNTITOS}></path>` : color;
+}
+
+/** Las provincias que nombra un boletín del COEN no traen nivel: si el aviso tiene zonas, el color ya sale de ellas, y un
+ * trazo encima lo tapaba y contestaba al cursor «expuesta», sin decir el nivel. */
+const ownStroke = (ar, a) => ar.kind !== 'provincia' || !a.zones.size;
+
 /** Los lugares que el aviso nombra con su trazo: distritos con quebradas y provincias. */
 function namedAreas(area, a, dim, districts) {
-  for (const ar of a.detail.areas || []) {
-    // Las provincias que nombra un boletín del COEN no traen nivel: si el aviso tiene zonas, el color ya sale de
-    // ellas, y un trazo gris encima tapaba el rojo y contestaba al cursor «expuesta», sin decir el nivel.
-    if (districts[ar.code] && !(ar.kind === 'provincia' && a.zones.size)) namedArea(area, a, ar, dim);
-  }
+  for (const ar of a.detail?.areas || []) if (districts[ar.code] && ownStroke(ar, a)) namedArea(area, a, ar, dim);
 }
 
 function namedArea(area, a, ar, dim) {
   const at = (area[ar.code] ||= { code: ar.code, name: ar.name, kind: ar.kind || 'quebradas', a, rank: 0, dim, lines: [] });
   if (rankOf(a) >= at.rank) Object.assign(at, { a, rank: rankOf(a), dim: at.dim && dim });
+  if (ar.kind !== 'provincia') at.queb = true;
   const count = ar.kind === 'provincia' ? '' : `${ar.n} quebrada${ar.n > 1 ? 's' : ''} · `;
   at.lines.push(`${count}${shortTitle(a.title, 140)}`);
 }
@@ -636,6 +751,9 @@ export function basinsMarkup(B) {
 /** Los lugares de un aviso en la versión B: los departamentos de sus zonas, cada uno con su nivel, o los que nombra. */
 const spotPlaces = (a) => (a.zones.size ? a.deps.map((code) => ({ code, level: 'departamento', name: DEP_NAMES[code] })) : a.places);
 
+/** Los que pasan el filtro de nivel. */
+const spotsOf = (a, f) => spotPlaces(a).filter((p) => !f.nivel || hasNivel(a, f.nivel, p.code.slice(0, 2), f.fase));
+
 /** Dónde va el círculo de un lugar. Un código sin punto propio (un distrito más nuevo que el mapa) va al de su
  * provincia o su departamento: el aviso se dibuja igual, nunca se pierde. */
 const spotXY = (geo, code) => (code.length > 2 && (geo.points[code] || geo.points[code.slice(0, 4)])) || geo.departments.find((d) => d.code === code.slice(0, 2))?.label;
@@ -651,9 +769,7 @@ function addSpot(at, geo, a, p) {
 
 export function pings(geo, alerts, f) {
   const at = {};
-  for (const a of alerts) {
-    for (const p of spotPlaces(a)) if (!f.nivel || hasNivel(a, f.nivel, p.code.slice(0, 2), f.fase)) addSpot(at, geo, a, p);
-  }
+  for (const a of alerts) for (const p of spotsOf(a, f)) addSpot(at, geo, a, p);
   const spots = Object.values(at).sort((x, y) => y.alerts.length - x.alerts.length);
   return html`${spots.map((s) => {
     const act = s.alerts.filter((a) => ACTIVE.has(a.phase));
@@ -661,7 +777,7 @@ export function pings(geo, alerts, f) {
     const live = rank === 3 && !soon;
     const rad = Math.min(15, 3.5 + 2.6 * Math.sqrt(s.alerts.length));
     const dim = f.dep && f.dep !== s.dep ? ' dim' : '';
-    return html`<g class="ping p-${cls}${soon ? ' soon' : ''}${s.approx ? ' approx' : ''}${dim}" transform="translate(${s.xy[0]} ${s.xy[1]})" data-dep="${s.dep}" data-spot="${s.code}" tabindex="0" role="button" aria-label="${s.approx ? '≈ ' : ''}${s.name}${s.approx ? ' (lugar aproximado)' : ''}: ${stateText(s.alerts, s.code)}">
+    return html`<g class="ping p-${cls}${soon ? ' soon' : ''}${s.approx ? ' approx' : ''}${dim}" transform="translate(${s.xy[0]} ${s.xy[1]})" data-dep="${s.dep}" data-spot="${s.code}" data-name="${s.name}" tabindex="0" role="button" aria-label="${s.approx ? '≈ ' : ''}${s.name}${s.approx ? ' (lugar aproximado)' : ''}: ${stateText(s.alerts, s.code)}">
       ${live ? html`<circle class="pulse" r="${rad}"></circle>` : ''}<circle class="dot" r="${rad}"></circle></g>`;
   })}`;
 }
@@ -717,28 +833,43 @@ export function depRanking(alerts, f, limit = 10) {
   })}</ol>${faltan ? html`<p class="muted small">Son los ${van.length} primeros de ${rows.length}. Todos están en «Ver el mapa como lista».</p>` : ''}`;
 }
 
-export function timeline(alerts, f, now) {
+/** Barras que se ven al abrir la cronología; las demás, con un botón. */
+const TL_MAX = 14;
+/** El orden de la cronología: primero lo vigente y lo próximo, del nivel más alto al más bajo; dentro, por fecha de
+ * inicio. Antes eran las 14 primeras por fecha de inicio, y un aviso rojo que empezaba hoy podía quedar fuera de la
+ * vista detrás de los amarillos de ayer. */
+const porNivelYFecha = (rows, dep) => {
+  const nivel = ({ a }) => Math.max(topRank(a, dep), topRank(a, dep, rankLater));
+  return rows.sort((x, y) => ACTIVE.has(y.a.phase) - ACTIVE.has(x.a.phase) || nivel(y) - nivel(x) || x.a0 - y.a0);
+};
+/** Bajo la cronología: cuántos avisos se ven de cuántos y qué nivel tienen los que faltan. */
+function tlMore(rows, shown, dep) {
+  if (rows.length <= TL_MAX) return '';
+  const resto = rows.slice(shown.length).map((x) => x.a);
+  return html`<p class="small tl-more">Se muestran <strong>${shown.length} de ${rows.length}</strong> avisos. ${resto.length ? faltan(resto, dep) : ''} <button type="button" class="linkish" data-tl-todos>${resto.length ? 'Ver todos' : 'Ver menos'}</button></p>`;
+}
+
+export function timeline(alerts, f, now, todos = false) {
   const t0 = now - 24 * H, t1 = now + 96 * H;
   const pos = (t) => Math.max(0, Math.min(100, ((t - t0) / (t1 - t0)) * 100));
   // Uno que el SENAMHI cerró no dura hasta el fin que tenía: su barra llegaba a los días que ya no rige.
-  const rows = alerts.filter((a) => matches(a, f) && (ACTIVE.has(a.phase) || (a.phase === 'vencida' && !closed(a))))
+  const rows = porNivelYFecha(alerts.filter((a) => matches(a, f) && (ACTIVE.has(a.phase) || (a.phase === 'vencida' && !closed(a))))
     .map((a) => {
       const a0 = a.valid?.from ? Date.parse(a.valid.from) : Date.parse(a.date);
       const a1 = a.valid?.until ? Date.parse(a.valid.until) : Date.parse(a.date) + (a.it.currentHours || 24) * H;
       return { a, a0, a1 };
     })
-    .filter((r) => r.a1 >= t0 && r.a0 <= t1)
-    .sort((x, y) => x.a0 - y.a0 || rankOf(y.a) - rankOf(x.a));
+    .filter((r) => r.a1 >= t0 && r.a0 <= t1), f.dep);
   const days = [];
   for (let d = new Date(t0); d.getTime() <= t1; d = new Date(d.getTime() + 24 * H)) {
     const mid = new Date(new Date(d).setUTCHours(5, 0, 0, 0)); // medianoche en Lima (UTC−5)
     if (mid.getTime() >= t0 && mid.getTime() <= t1) days.push(mid.getTime());
   }
-  const shown = rows.slice(0, 14);
+  const shown = todos ? rows : rows.slice(0, TL_MAX);
   // El nombre accesible empieza por lo que se ve en la fila (departamentos e institución), WCAG 2.5.3.
   // Nombra primero donde el aviso tiene el nivel de la barra: en orden de código, una barra roja decía «Amazonas, Áncash».
   const tlDeps = (a) => [...a.deps].sort((x, y) => (y === f.dep) - (x === f.dep) || rankIn(a, y) - rankIn(a, x));
-  const tlRank = (a) => (f.dep && a.deps.includes(f.dep) ? rankIn(a, f.dep) : rankOf(a));
+  const tlRank = (a) => (f.dep && a.deps.includes(f.dep) ? rankIn(a, f.dep) : rankOf(a) || zoneTop(a));
   const tlWhere = (a) => (a.deps.length ? tlDeps(a).slice(0, 2).map((d) => DEP_NAMES[d]).join(', ') + (a.deps.length > 2 ? ` +${a.deps.length - 2}` : '') : 'Sin departamento');
   return html`<div class="amap-tl" role="group" aria-label="Avisos entre ayer y los próximos cuatro días">
     <div class="tl-axis" aria-hidden="true">${days.map((d) => html`<span style="left:${pos(d)}%">${fmtDay.format(new Date(d + 12 * H))}</span>`)}<span class="tl-now" style="left:${pos(now)}%">ahora</span></div>
@@ -746,7 +877,7 @@ export function timeline(alerts, f, now) {
       <span class="tl-lbl">${tlWhere(a)} <small>${a.inst}</small></span>
       <span class="tl-track"><span class="tl-bar b-${tlRank(a) ? `r${tlRank(a)}` : 'un'}${a.phase === 'vencida' ? ' past' : ''}${a.kind !== 'pronostico' && !a.valid ? ' state' : ''}" style="left:${pos(a0)}%;width:${Math.max(1.2, pos(a1) - pos(a0))}%"></span><span class="tl-nowline" style="left:${pos(now)}%"></span></span></button></li>`)
       : html`<li class="muted small">Ningún aviso con vigencia entre ayer y los próximos cuatro días con este filtro.</li>`}</ol>
-    ${rows.length > shown.length ? html`<p class="muted small">y ${rows.length - shown.length} avisos más; use los filtros para verlos.</p>` : ''}</div>`;
+    ${tlMore(rows, shown, f.dep)}</div>`;
 }
 
 function filtersHtml(f, alerts) {
@@ -761,12 +892,15 @@ function filtersHtml(f, alerts) {
   </div>`;
 }
 
+/** Lo que se abre desde el mapa: el informe (PDF) que ofrece la página de la publicación, si lo hay, o el aviso. */
+const abreDe = (a) => (a.it.document ? { url: a.it.document } : a.it);
+
 function national(alerts, f) {
-  const list = alerts.filter((a) => !a.deps.length && ACTIVE.has(a.phase) && matches(a, f, { ignore: ['dep'] }));
+  const list = porNivel(alerts.filter((a) => !a.deps.length && ACTIVE.has(a.phase) && matches(a, f, { ignore: ['dep'] })));
   if (!list.length) return '';
   const inst = [...new Set(list.map((a) => a.inst))].join(', ');
-  return html`<details class="amap-nat"><summary><strong>${list.length}</strong> ${list.length === 1 ? 'aviso vigente o próximo' : 'avisos vigentes o próximos'} sin departamento en su fuente <span class="muted">(${inst}): no aparecen en el mapa</span></summary>
-    <ul>${list.map((a) => html`<li>${levelChip(a, { small: true })} <a href="${safeUrl(a.url)}" rel="noopener" target="_blank" data-detail>${shortTitle(a.title)}</a> <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
+  return html`<details class="amap-nat" data-abre="nacional"><summary><strong>${list.length}</strong> ${list.length === 1 ? 'aviso vigente o próximo' : 'avisos vigentes o próximos'} sin departamento en su fuente <span class="muted">(${inst}): no aparecen en el mapa</span></summary>
+    <ul>${list.map((a) => html`<li>${levelChip(a, { small: true })} ${tituloYDatos(abreDe(a), shortTitle(a.title), raw(' data-detail'))} <span class="muted small">${phaseText(a)}</span></li>`)}</ul></details>`;
 }
 
 /** Titulares en mayúsculas (boletines del COEN) en tipo oración, y recortados. */
@@ -781,7 +915,7 @@ export function shortTitle(t, max = 120) {
 
 function depList(geo, by) {
   const rows = geo.departments.map((d) => ({ d, list: by[d.code] || [] })).filter((r) => r.list.length);
-  return html`<details class="amap-a11y"><summary>Ver el mapa como lista</summary><ul>${rows.map(({ d, list }) => html`<li><button type="button" class="linkish" data-dep="${d.code}">${depLabel(d.code, list)}</button></li>`)}</ul></details>`;
+  return html`<details class="amap-a11y" data-abre="lista"><summary>Ver el mapa como lista</summary><ul>${rows.map(({ d, list }) => html`<li><button type="button" class="linkish" data-dep="${d.code}">${depLabel(d.code, list)}</button></li>`)}</ul></details>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -791,19 +925,13 @@ export const VISTAS = EXPERIMENTS.noticias.variants;
 const VISTA_LABEL = { resumen: 'Resumen', cuencas: 'Por cuenca', distritos: 'Distritos y su historia' };
 const VISTA_HINT = { resumen: 'Avisos por departamento (versión A–D)', cuencas: 'Avisos por cuenca de la ANA, con lo que pasó antes en cada una', distritos: 'Distritos en aviso, coloreados por cuántas veces tuvieron daños antes' };
 
-let HISTORY = null;
 /** La memoria de cada distrito, provincia y cuenca en una fila (python -m tools.build_historico → history_payload). */
-function historyRows() {
-  if (!HISTORY) {
-    HISTORY = fetch('assets/historico/historia.json').then((r) => (r.ok ? r.json() : null)).then((h) => {
-      if (!h) return null;
-      const col = Object.fromEntries(h.cols.map((c, i) => [c, i]));
-      const wrap = (rows) => new Map(Object.entries(rows).map(([c, v]) => [c, Object.fromEntries(Object.entries(col).map(([k, i]) => [k, v[i]]))]));
-      return { distritos: wrap(h.distritos), provincias: wrap(h.provincias), cuencas: wrap(h.cuencas), peligros: h.peligros };
-    }).catch(() => null);
-  }
-  return HISTORY;
+function prepHistory(h) {
+  const col = Object.fromEntries(h.cols.map((c, i) => [c, i]));
+  const wrap = (rows) => new Map(Object.entries(rows).map(([c, v]) => [c, Object.fromEntries(Object.entries(col).map(([k, i]) => [k, v[i]]))]));
+  return { distritos: wrap(h.distritos), provincias: wrap(h.provincias), cuencas: wrap(h.cuencas), peligros: h.peligros };
 }
+const historyRows = () => callado('assets/historico/historia.json', prepHistory);
 
 /** Punto dentro de un anillo (regla par-impar). */
 export function inRing(x, y, ring) {
@@ -952,7 +1080,7 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
     const list = map.get(sel) || [];
     side = html`<div class="amap-sel"><div class="amap-sel-top"><h3 class="amap-h3">${nameOf(sel)}</h3><button type="button" class="icon-btn" data-${kind === 'cuencas' ? 'basin' : 'dist'}="" aria-label="Cerrar">${raw(ICON.close)}</button></div>
       <p class="amap-memo">${raw(ICON.clock)}<span>${memoryLine(memo(sel), H, { basin: kind === 'cuencas' })} <a href="${link(sel)}" data-memoria>Ver su memoria de desastres</a></span></p>
-      ${tipHtml('', list, { foot: 'Los avisos y noticias están en la lista de abajo.', code: unitCode(sel) })}</div>`;
+      ${selHtml(list, { foot: 'Los avisos y noticias están en la lista de abajo.', code: unitCode(sel) })}</div>`;
   } else {
     side = html`<div class="amap-sel"><h3 class="amap-h3">${kind === 'cuencas' ? 'Cuencas con avisos' : 'Distritos en aviso que más daños tuvieron antes'}</h3>
       <p class="muted small">${rows.length} ${unit} con avisos ${f.fase ? 'con este filtro' : 'vigentes o próximos'}. ${U.coarse.length ? `${U.coarse.length} avisos solo nombran departamentos y no entran en este detalle (están en el resumen).` : ''}</p>
@@ -976,23 +1104,18 @@ export function detailView(kind, geo, vis, f, ctx, sel = '') {
 // ---------------------------------------------------------------------------
 /** Trazos de los distritos y las provincias (los del mapa de la memoria), para los avisos de quebradas y las provincias
  * expuestas de un aviso de corto plazo; se piden solo si hacen falta. */
-let DISTRICTS = null;
-function districtShapes() {
-  if (!DISTRICTS) DISTRICTS = fetch('assets/historico/mapa.json').then((r) => (r.ok ? r.json() : null)).then((m) => (m ? { ...(m.provinces || {}), ...(m.districts || {}) } : null)).catch(() => null);
-  return DISTRICTS;
-}
-let BASINS = null;
-function basinShapes() {
-  if (!BASINS) BASINS = fetch('assets/cuencas-mapa.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  return BASINS;
-}
+// Lo que falte de estos tres se dice en el lugar del mapa, con su «Reintentar» (``pedidos``), y no también en la franja de arriba.
+const juntaFormas = (m) => ({ ...(m.provinces || {}), ...conForma('districts')(m).districts });
+const districtShapes = () => callado('assets/historico/mapa.json', juntaFormas);
+const cuencasForma = conForma('units', 'districts');
+const basinShapes = () => callado('assets/cuencas-mapa.json', cuencasForma);
 
 function layersHtml(layers, alerts) {
   const kinds = new Set(alerts.flatMap((a) => (a.detail?.points || []).map((p) => p.kind)));
   const shapes = alerts.some((a) => ACTIVE.has(a.phase) && a.detail?.shapes?.length);
-  const areaKinds = new Set(alerts.filter((a) => ACTIVE.has(a.phase)).flatMap((a) => (a.detail?.areas || []).map((ar) => ar.kind || 'quebradas')));
+  const areaKinds = new Set(alerts.filter((a) => ACTIVE.has(a.phase)).flatMap((a) => (a.detail?.areas || []).filter((ar) => ownStroke(ar, a)).map((ar) => ar.kind || 'quebradas')));
   const key = [shapes ? html`<li><span class="sw sw-shape"></span>Zona de un aviso del SENAMHI</li>` : '', areaKinds.has('quebradas') ? html`<li><span class="sw sw-area"></span>Distritos con quebradas en aviso</li>` : '',
-    areaKinds.has('provincia') ? html`<li><span class="sw sw-area sw-prov"></span>Provincias expuestas (aviso de corto plazo)</li>` : '',
+    areaKinds.has('provincia') ? html`<li><span class="sw sw-prov"></span>Provincias expuestas (aviso de corto plazo)</li>` : '',
     ...[['estacion', 'sw-k-estacion', 'Estación hidrológica'], ['epicentro', 'sw-k-epicentro', 'Epicentro'], ['volcan', 'sw-k-volcan', 'Volcán'],
       ['focos', 'sw-k-focos', 'Focos de calor (celdas de ~11 km)'], ['centro-poblado', 'sw-k-cp', 'Centro poblado del reporte'],
       ['cuerpo-de-agua', 'sw-k-agua', 'Río, quebrada o laguna del reporte (con su tramo)']]
@@ -1009,36 +1132,85 @@ function selZonesHtml(list, dep) {
   return z ? html`<div class="amap-sel"><h3 class="amap-h3">${DEP_NAMES[dep]}</h3>${z}</div>` : '';
 }
 
-export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
+/** Lo que se ve en lugar del mapa si no llegan los contornos de los departamentos o el mapa falla. */
+export const NO_MAP = html`<p class="notice notice-warn" role="alert">${raw(ICON.triangle)}<span>No llegó el mapa de alertas. Los avisos están más abajo, en «Fuentes oficiales». Para ver el mapa, revise su conexión y recargue la página.</span></p>`;
+/** Lo que dice el mapa cuando no llegó algo suyo: el contorno de los distritos en «Resumen», o los datos de un detalle. */
+const FALTA = {
+  mapa: 'No llegó el contorno de los distritos: este mapa no muestra cuáles abarca cada aviso, solo su departamento.',
+  detalle: 'No llegaron los datos de esta vista; los avisos por departamento siguen en «Resumen».',
+};
+const SHAPES_COMING = html`<p class="muted small" role="status">Cargando el contorno de los distritos…</p>`;
+/** Algún aviso de los que se ven pinta provincias o distritos: los que nombra, y los de sus zonas en el departamento ``dep``. */
+const paintsShapes = (alerts, dep) => alerts.some((a) => ACTIVE.has(a.phase)
+  && (a.detail?.areas?.some((ar) => ownStroke(ar, a)) || (dep && [...a.zones.keys()].some((c) => c.startsWith(dep)))));
+
+/** El mapa por departamento no espera más que esto lo que solo le agrega detalle; cuando llega, se redibuja. */
+const DETAIL_WAIT_MS = 2000;
+const soon = (loads) => Promise.race([Promise.all(loads), new Promise((r) => { setTimeout(r, DETAIL_WAIT_MS); })]);
+
+const VIDS = VISTAS.map(([k]) => k);
+const vistaInicial = (pedida, propia) => (VIDS.includes(pedida) ? pedida : propia);
+const porZonas = (alerts) => alerts.some((a) => a.zones.size);
+const conFormas = (alerts) => porZonas(alerts) || alerts.some((a) => a.detail?.areas?.length);
+
+export async function mountAlertMap(el, { feed, getFilter, onFilter, onAviso = () => {}, onHora = () => {} }) {
   if (!el) return null;
   const [geo] = await Promise.all([geometry(), abReady()]);
   const session = ab();
   // La vista (ab.js «noticias»): la del enlace (?vista=, sin contarla si no es la suya) o la de esta persona.
   const vsession = ab('noticias');
-  const VIDS = VISTAS.map(([k]) => k);
-  let vista = VIDS.includes(getFilter().vista) ? getFilter().vista : vsession.own;
+  let vista = vistaInicial(getFilter().vista, vsession.own);
   vsession.show(vista);
   let sel = '';
-  let det = null;  // {districts, B, H} de las vistas de detalle cuando llegan; false si no se pudieron leer
-  // Una sola espera: cada redibujo mientras llegan (un filtro, el reloj) ya no encadena otra carga y otro redibujo.
-  let detLoading = null;
-  const loadDet = () => (detLoading ||= Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([districts, B, H]) => {
-    det = districts && B && H ? { districts, B, H } : false;
-  }));
+  let det = null;  // {districts, B, H} de las vistas de detalle cuando llegan
+  // Cada redibujo mientras llegan (un filtro, el reloj) no encadena otra carga.
+  const P = pedidos({
+    mapa: () => districtShapes().then((d) => (districts ||= d)),
+    detalle: () => Promise.all([districtShapes(), basinShapes(), historyRows()]).then(([d, B, H]) => d && B && H && (det = { districts: d, B, H })),
+  }, () => again(true));
+  const again = (nuevo) => {
+    if (drawn) keepingPlace(el, '[data-vista][aria-pressed="true"]', holdBelow(el), () => draw(nuevo));
+  };
+  let drawn = false, need = ''; // lo que le falta a lo que se ve: «mapa», «detalle» o nada
+  const lack = (vis, dep) => {
+    if (vista !== 'resumen') return det ? '' : 'detalle';
+    return !districts && layers.detalle && paintsShapes(vis, dep) ? 'mapa' : '';
+  };
+  const missing = (vis, dep, nuevo) => {
+    need = lack(vis, dep);
+    if (!need) return '';
+    P.falta(need);
+    return P.aviso(need, FALTA[need], nuevo) || (need === 'mapa' ? SHAPES_COMING : '');
+  };
   let model = prepare(feed);
-  if (!geo || !model.alerts.length && !model.sources.total) {
-    el.innerHTML = '';
-    return null;
-  }
+  if (!model.alerts.length && !model.sources.total) return null;
+  if (!geo) throw new Error('peru-map.json: no llegó, o llegó con otra forma');
   // Capas: el detalle de cada aviso (formas, distritos con quebradas, puntos) y las cuencas de la ANA.
   const layers = { detalle: true, cuencas: false };
-  const zoned = model.alerts.some((a) => a.zones.size);
-  let districts = zoned || model.alerts.some((a) => a.detail?.areas?.length) ? await districtShapes() : null;
-  // Los nombres de las provincias y los distritos del desglose por zonas (sin ellos, el código de ubigeo).
-  if (zoned && !NAMES) NAMES = await historyRows();
+  let districts = null;
+  await soon([
+    conFormas(model.alerts) && P.trae('mapa'),
+    // Los nombres de las provincias y los distritos del desglose por zonas (sin ellos, el código de ubigeo).
+    porZonas(model.alerts) && !NAMES && historyRows().then((rows) => (NAMES = rows) && again()),
+  ]);
   let basinsGeo = null;
-  const tick = setInterval(() => { model = prepare(feed); draw(); }, 5 * 60 * 1000);  // las fases avanzan con el reloj
-  const draw = () => {
+  let tlTodos = false;  // la cronología, entera
+  // Adónde va el foco si el control que se pulsó ya no existe tras redibujar (lib/foco.js); el título, al final.
+  let caidas = [];
+  // El cuadro del puntero y del foco se monta una vez: sobrevive a los redibujos (lib/cuadro.js).
+  const cuadro = montarCuadro(el, {
+    caja: () => $('.amap-tip', el),
+    forma: (t) => (t.closest?.('.amap-svg') ? t.closest('[data-tip], [data-spot], [data-dep]') : null),
+    texto: (t, corto) => tipDe(t, corto, model.alerts, readFilter(getFilter())),
+    alAbrir: (t) => { if (t.dataset.tip === undefined || t.closest('.amap-det')) mark('hover'); },
+  });
+  // Las fases avanzan con el reloj, y la lista de abajo con el mapa (``onHora``). También al volver a la pestaña: una
+  // página que quedó abierta de noche no espera cinco minutos más para decir qué aviso empezó.
+  const alHora = () => { model = prepare(feed); draw(); if (el.isConnected) onHora(); };
+  const tick = setInterval(alHora, 5 * 60 * 1000);
+  const alVolver = () => { if (!el.isConnected) document.removeEventListener('visibilitychange', alVolver); else if (!document.hidden) alHora(); };
+  document.addEventListener('visibilitychange', alVolver);
+  const draw = (nuevo) => {
     if (!el.isConnected) { clearInterval(tick); return; }
     const f = readFilter(getFilter());
     const v = session.variant;
@@ -1059,38 +1231,36 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
         <div class="amap-side">${selZones}${matrix(model.alerts, f)}${depRanking(model.alerts, f)}${legend('C')}</div></div>`;
     } else if (v === 'D') {
       body = html`<div class="amap-grid amap-grid-d"><div class="amap-mapbox">${svgMap(geo, depShapes(geo, by, f, { overlay }), label)}${tipBox}</div>
-        <div class="amap-side">${selZones}<h3 class="amap-h3">Vigencia de los avisos: ayer, hoy y los próximos días</h3>${timeline(model.alerts, f, Date.now())}${legend('D')}</div></div>`;
+        <div class="amap-side">${selZones}<h3 class="amap-h3">Vigencia de los avisos: ayer, hoy y los próximos días</h3>${timeline(model.alerts, f, Date.now(), tlTodos)}${legend('D')}</div></div>`;
     } else {
       body = html`<div class="amap-grid amap-grid-a"><div class="amap-mapbox">${svgMap(geo, depShapes(geo, by, f, { badges: true, overlay }), label)}${tipBox}</div>
-        <div class="amap-side">${legend('A')}${depSel ? html`<div class="amap-sel"><h3 class="amap-h3">${DEP_NAMES[f.dep]}</h3>${tipHtml('', depSel, { foot: 'Sus avisos y noticias están en la lista de abajo.', code: f.dep, open: true })}</div>` : html`<p class="muted small">Pase el cursor o toque un departamento para ver sus avisos; haga clic para filtrar las noticias.</p>`}</div></div>`;
+        <div class="amap-side">${legend('A')}${depSel ? html`<div class="amap-sel"><h3 class="amap-h3">${DEP_NAMES[f.dep]}</h3>${selHtml(depSel, { foot: 'Sus avisos y noticias están en la lista de abajo.', code: f.dep })}</div>` : html`<p class="muted small">Pase el cursor o toque un departamento para ver sus avisos; haga clic para filtrar las noticias.</p>`}</div></div>`;
     }
+    const aviso = missing(vis, f.dep, nuevo);
     if (vista !== 'resumen') {
-      if (det === null && !detLoading) loadDet().then(() => { if (det === false) { vsession.show('resumen'); vista = 'resumen'; } draw(); });
       const D = det ? detailView(vista, geo, vis, f, det, sel) : null;
-      body = html`<div class="amap-grid amap-grid-det"><div class="amap-mapbox">${D ? D.svg : html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando las cuencas, los distritos y la memoria de desastres…</p>`}<div class="amap-tip" role="tooltip" hidden></div>${D ? D.legend : ''}</div>
+      body = html`<div class="amap-grid amap-grid-det"><div class="amap-mapbox">${D ? D.svg : aviso || html`<div class="skeleton" aria-hidden="true"></div><p class="muted">Cargando las cuencas, los distritos y la memoria de desastres…</p>`}<div class="amap-tip" role="tooltip" hidden></div>${D ? D.legend : ''}</div>
         <div class="amap-side">${D ? D.side : ''}</div></div>`;
     }
     const pubAge = model.generatedAt ? (Date.now() - Date.parse(model.generatedAt)) / H : 0;
-    // Al redibujar, el foco vuelve al mismo control (un departamento, un filtro) para el teclado.
-    const act = el.contains(document.activeElement) ? document.activeElement : null;
-    const refocus = act && (act.dataset.dep && !act.dataset.f ? `[data-dep="${act.dataset.dep}"]${act.classList.contains('dep') ? '.dep' : act.dataset.spot ? `[data-spot="${act.dataset.spot}"]` : `.${act.classList[0]}`}`
-      : act.dataset.f ? `[data-f="${act.dataset.f}"][data-v="${act.dataset.v}"]` : act.id ? `#${act.id}` : act.dataset.fase ? `.cell[data-fase="${act.dataset.fase}"][data-nivel="${act.dataset.nivel}"]` : '');
-    el.innerHTML = String(html`<section class="card amap amap-v${vista === 'resumen' ? v : vista}" aria-labelledby="amap-h" data-tour-id="alert-map">
+    const todo = html`<section class="card amap amap-v${vista === 'resumen' ? v : vista}" aria-labelledby="amap-h" data-tour-id="alert-map">
       <div class="amap-head"><div><h2 id="amap-h">Mapa de alertas y avisos oficiales</h2>
-        <p class="amap-sum" aria-live="polite">${summary(model, vis.filter((a) => !f.dep || a.deps.includes(f.dep)), f.dep)}</p>
+        <p class="amap-sum" aria-live="polite">${summary(vis.filter((a) => matches(a, f)), f.dep)}</p>
         <p class="amap-scope small">${scopeNote(model.generatedAt)}</p></div>
         <div class="amap-tools"><div class="hz-views amap-views" role="group" aria-label="Vista del mapa"><div class="seg">${viewBtn('resumen')}</div><span class="hz-views-l" aria-hidden="true">Detalle</span><div class="seg">${VIDS.slice(1).map(viewBtn)}</div></div>
         ${vista === 'resumen' ? html`<label class="amap-ver"><span>Versión del mapa</span><select id="amap-ver">${VARIANTS.map(([k, l]) => html`<option value="${k}" ${k === v ? 'selected' : ''}>Versión ${k}: ${l}</option>`)}</select></label>` : ''}</div></div>
       ${model.sources.total && !model.sources.ok ? html`<p class="notice notice-alert">${raw(ICON.octagon)}<span>Ninguna fuente de alertas respondió en la última actualización: el mapa muestra los últimos avisos conocidos y puede faltar lo más reciente. Consulte directamente al SENAMHI y al INDECI.</span></p>` : ''}
       ${!model.hasLevels && model.alerts.length ? html`<p class="notice notice-info">${raw(ICON.info)}<span>Esta publicación es anterior al mapa: los niveles y la vigencia de cada aviso aparecerán con la próxima actualización diaria.</span></p>` : ''}
-      ${body}
+      ${vista === 'resumen' ? aviso : ''}${body}
       ${filtersHtml(f, model.alerts)}
       ${national(model.alerts, f)}
       ${depList(geo, by)}
       <p class="amap-foot muted small">El nivel y la vigencia de cada aviso son los que publica su institución (SENAMHI, INDECI, IGP, DHN, USGS). El observatorio decide qué lugares se pintan y el color común cuando la institución no usa colores: con los mapas del SENAMHI, un distrito se pinta si el aviso cubre al menos el 5 % de su superficie, y una provincia o un departamento toma el nivel más alto de sus distritos; un aviso sin mapa pinta todo el lugar que nombra. ${levelsNote(model.levels)}${model.sources.total ? `${model.sources.ok} de ${model.sources.total} fuentes de alertas respondieron en la actualización ${model.generatedAt ? `del ${when(model.generatedAt)}` : ''}.` : ''} ${pubAge > 30 ? html`<strong>Esa actualización tiene ${Math.round(pubAge / 24)} días: pueden faltar avisos recientes.</strong>` : 'Los avisos emitidos después llegan con la siguiente actualización.'} Sin avisos no quiere decir sin peligro: ante una emergencia, siga a INDECI, al SENAMHI y a su gobierno local. Límites: INDECI (GEOSINPAD).</p>
-    </section>`);
-    wire(el, f, by);
-    if (refocus) (el.querySelector(refocus) || $('#amap-h', el))?.focus?.({ preventScroll: true });
+    </section>`;
+    cuadro.quita();
+    // Con su «Cómo leer esto» puesto: llegaba 80 ms después de cada redibujo y bajaba los botones 58 px bajo el dedo.
+    redibuja(el, () => { el.innerHTML = String(todo); applyGuides(el); wire(el, f); }, { caidas: [...caidas, '.amap-filters .kind-chip', '#amap-h'], alEnfocar: cuadro.callado });
+    caidas = [];
     if (vista === 'resumen') session.mark('view');
     vsession.mark('view');
   };
@@ -1100,132 +1270,84 @@ export async function mountAlertMap(el, { feed, getFilter, onFilter }) {
 
   const setF = (partial) => { mark('select'); onFilter(partial); };
 
-  function wire(root, f, by) {
-      const tip = $('.amap-tip', root);
-    let hovered = false;
-    const place = (x, y) => {
-      // Posición fija en la ventana, a un lado del cursor, para no tapar el mapa ni salirse de la pantalla.
-      const tw = tip.offsetWidth, th = tip.offsetHeight, vw = innerWidth, vh = innerHeight;
-      let left = x + 18, top = Math.max(8, Math.min(vh - th - 8, y - th / 2));
-      if (left + tw > vw - 8) left = x - tw - 18;
-      if (left < 8) {  // pantalla angosta: encima o debajo del punto
-        left = Math.max(8, Math.min(vw - tw - 8, x - tw / 2));
-        top = y + 24 + th < vh ? y + 24 : Math.max(8, y - th - 24);
-      }
-      tip.style.left = `${left}px`;
-      tip.style.top = `${top}px`;
-      clearOfTour(tip, x, y);
-    };
-    const showTip = (target, x, y) => {
-      if (!tip) return;
-      const det = target.closest('[data-tip]');
-      if (det) {  // una forma, un distrito, un punto o una cuenca: su texto viene en data-tip
-        const [head, ...rest] = det.dataset.tip.split('\n');
-        tip.innerHTML = String(html`<div class="amap-tip-h"><strong>${head}</strong></div>${rest.map((t) => html`<p class="muted">${t}</p>`)}`);
-        tip.hidden = false;
-        place(x, y);
-        if (!hovered && det.closest('.amap-det')) { hovered = true; mark('hover'); }
+  /** Elige una cuenca o un distrito de las vistas de detalle (o lo cierra) y lleva el foco a su ficha, o a la fila que
+   * la abrió. */
+  const elige = (code) => {
+    const antes = sel;
+    sel = code;
+    caidas = code ? ['.amap-side .amap-h3'] : [`.rank-row[data-basin="${antes}"]`, `.rank-row[data-dist="${antes}"]`, '.amap-side .amap-h3'];
+    draw();
+  };
+  const alternaDep = (f, dep) => setF({ dep: f.dep === dep ? '' : dep });
+
+  /** Los toques y las teclas sobre las formas del mapa. */
+  function wireSvg(svg, f) {
+    svg.addEventListener('click', (e) => {
+      const u = e.target.closest('[data-basin], [data-dist]');
+      if (u) {
+        const code = u.dataset.basin ?? u.dataset.dist;
+        mark('select');
+        elige(sel === code ? '' : code);
         return;
       }
-      const spot = target.closest('[data-spot]');
-      const dep = target.closest('[data-dep]')?.dataset.dep;
-      if (!dep) return;
-      let title, list, code = '';
-      if (spot) {
-        code = spot.dataset.spot;
-        list = model.alerts.filter((a) => matches(a, f, { ignore: ['dep'] }) && spotPlaces(a).some((p) => p.code === code));
-        const p = list[0] && spotPlaces(list[0]).find((q) => q.code === code);
-        title = p ? (p.level === 'departamento' ? p.name : `${p.name} (${DEP_NAMES[dep]})`) : DEP_NAMES[dep];
-      } else {
-        title = DEP_NAMES[dep];
-        list = by[dep] || [];
-        code = dep;
-      }
-      tip.innerHTML = String(tipHtml(title, list, { code }));
-      tip.hidden = false;
-      place(x, y);
-      if (!hovered) { hovered = true; mark('hover'); }
-    };
-    const hideTip = () => { if (tip) tip.hidden = true; };
+      // Un punto de un aviso de varios departamentos no dice de cuál es: vale el que está bajo el puntero.
+      const dep = e.target.closest('[data-dep]')?.dataset.dep || depEn(e.clientX, e.clientY);
+      if (dep) alternaDep(f, dep);
+    });
+    svg.addEventListener('keydown', (e) => {
+      const t = e.target.closest('[data-dep]');
+      if (!t || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      alternaDep(f, t.dataset.dep);
+    });
+  }
+
+  function wire(root, f) {
     const svg = $('.amap-svg', root);
-    if (svg) {
-      svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && pointerMoved(e)) showTip(e.target, e.clientX, e.clientY); });
-      svg.addEventListener('pointerleave', hideTip);
-      svg.addEventListener('click', (e) => {
-        const u = e.target.closest('[data-basin], [data-dist]');
-        if (u) {
-          hideTip();
-          const code = u.dataset.basin ?? u.dataset.dist;
-          mark('select');
-          sel = sel === code ? '' : code;
-          draw();
-          return;
-        }
-        const t = e.target.closest('[data-dep]');
-        if (!t) return;
-        const dep = t.dataset.dep;
-        hideTip();
-        setF({ dep: f.dep === dep ? '' : dep });
-      });
-      svg.addEventListener('focusin', (e) => {
-        const t = e.target.closest('[data-dep]');
-        if (!t) return;
-        const r = t.getBoundingClientRect();
-        showTip(t, r.left + r.width / 2, r.top + r.height / 2);
-      });
-      svg.addEventListener('focusout', hideTip);
-      svg.addEventListener('keydown', (e) => {
-        const t = e.target.closest('[data-dep]');
-        if (!t || (e.key !== 'Enter' && e.key !== ' ')) return;
-        e.preventDefault();
-        setF({ dep: f.dep === t.dataset.dep ? '' : t.dataset.dep });
-      });
-    }
+    if (svg) wireSvg(svg, f);
     $$('[data-f]', root).forEach((b) => b.addEventListener('click', () => setF({ [b.dataset.f]: f[b.dataset.f] === b.dataset.v ? '' : b.dataset.v })));
     $('[data-clear]', root)?.addEventListener('click', () => setF({ dep: '', fase: '', nivel: '', edad: '' }));
     $$('.cell', root).forEach((b) => b.addEventListener('click', () => {
       const on = f.fase === b.dataset.fase && f.nivel === b.dataset.nivel;
       setF({ fase: on ? '' : b.dataset.fase, nivel: on ? '' : b.dataset.nivel });
     }));
-    $$('.rank-row[data-dep], .amap-a11y [data-dep]', root).forEach((b) => b.addEventListener('click', () => setF({ dep: f.dep === b.dataset.dep ? '' : b.dataset.dep })));
-    $$('.tl-row', root).forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.dep) setF({ dep: f.dep === b.dataset.dep ? '' : b.dataset.dep });
-      else { const a = model.alerts.find((x) => x.id === b.dataset.id); if (a?.url) { mark('detail'); window.open(safeUrl(a.url), '_blank', 'noopener'); } }
-    }));
+    $$('.rank-row[data-dep], .amap-a11y [data-dep]', root).forEach((b) => b.addEventListener('click', () => alternaDep(f, b.dataset.dep)));
+    // Una barra es un aviso: tocarla lleva a ese aviso en la lista, no a su primer departamento.
+    $$('.tl-row', root).forEach((b) => b.addEventListener('click', () => { mark('detail'); onAviso(b.dataset.id); }));
+    $('[data-tl-todos]', root)?.addEventListener('click', () => { tlTodos = !tlTodos; draw(); });
     $$('[data-detail]', root).forEach((a) => a.addEventListener('click', () => mark('detail')));
     $$('[data-memoria]', root).forEach((a) => a.addEventListener('click', () => mark('detail')));
     $$('[data-vista]', root).forEach((b) => b.addEventListener('click', () => {
       const k = b.dataset.vista;
-      if (k === vista) return;
+      if (k === vista) { $('#reintentar', el)?.click(); return; } // sus datos no llegaron: elegirla otra vez los pide
       vsession.choose(k);
       vista = k;
       sel = '';
-      onFilter({ vista: k === 'resumen' ? '' : k });
-      $(`[data-vista="${k}"]`, el)?.focus();
+      P.elegida(k === 'resumen' ? 'mapa' : 'detalle');
+      onFilter({ vista: k });
     }));
     $$('.amap-side [data-basin], .amap-side [data-dist]', root).forEach((b) => b.addEventListener('click', () => {
       const code = b.dataset.basin ?? b.dataset.dist;
       if (code) mark('detail');
-      sel = code;
-      draw();
-      $('.amap-side .amap-h3', el)?.focus?.();
+      elige(code);
     }));
     $$('[data-layer]', root).forEach((b) => b.addEventListener('click', async () => {
       const k = b.dataset.layer;
       layers[k] = !layers[k];
       if (k === 'cuencas' && layers.cuencas && !basinsGeo) basinsGeo = await basinShapes();
-      if (k === 'detalle' && layers.detalle && !districts && model.alerts.some((a) => a.zones.size || a.detail?.areas?.length)) districts = await districtShapes();
       draw();
-      $(`[data-layer="${k}"]`, el)?.focus();
     }));
+    $('#reintentar', root)?.addEventListener('click', (e) => P.reintenta(need, e.currentTarget));
     $('#amap-ver', root)?.addEventListener('change', (e) => {
       session.choose(e.target.value);
       draw();
-      $('#amap-ver', el)?.focus();
     });
   }
 
-  draw();
+  drawn = true;
+  again();
+  // El enlace dice la vista que se ve, también «Resumen»: sin ella, quien lo recibe ve la suya.
+  noteInRoute(el, 'vista', vista);
   return { update: draw, markDetail: () => mark('detail') };
 }
 

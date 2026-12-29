@@ -41,8 +41,13 @@ def test_the_wide_font_browser_really_draws_with_dejavu(browser_letras_anchas, s
         ancho = {f: pg.evaluate(MEDIR, f) for f in ("system-ui", "sans-serif", "Arial", "'DejaVu Sans'", "'DejaVu Sans Mono'")}
     finally:
         ctx.close()
-    # La letra del sitio (system-ui, y Arial más atrás en la pila) se dibuja con DejaVu Sans…
-    assert ancho["system-ui"] == ancho["'DejaVu Sans'"] == ancho["sans-serif"] == ancho["Arial"], ancho
+    # La letra del sitio (system-ui) se dibuja con DejaVu Sans…
+    assert ancho["system-ui"] == ancho["'DejaVu Sans'"] == ancho["sans-serif"], ancho
+    # …y Arial, más atrás en la pila, también. En la imagen de Playwright las reglas del sistema le redondean cada letra: hasta medio
+    # píxel de diferencia por letra. La familia más parecida, DejaVu Serif, se va 1,7 %…
+    assert abs(ancho["Arial"] - ancho["'DejaVu Sans'"]) < 0.01 * ancho["'DejaVu Sans'"], ancho
+    # …con las reglas de letra del sistema: sin ellas cada letra ocupa píxeles enteros y los altos no son los de GitHub…
+    assert ancho["'DejaVu Sans'"] % 1, ancho
     # …y las letras se leen de verdad de sus archivos: otra de la misma carpeta (de ancho fijo) mide distinto.
     assert ancho["'DejaVu Sans Mono'"] != ancho["'DejaVu Sans'"], ancho
 

@@ -522,8 +522,8 @@
   <text class="ar-t" x="50" y="2142.2" font-size="11.5">El boletín por correo</text>
   <text class="ar-s" x="50" y="2157.2" font-size="11">Con lo publicado se arma cada día un boletín: el nivel de hoy de cada departamento por</text>
   <text class="ar-s" x="50" y="2172.2" font-size="11">peligros de El Niño, qué se viene según el ENFEN y qué cambió. n8n lo revisa cada hora y lo</text>
-  <text class="ar-s" x="50" y="2187.2" font-size="11">manda por Gmail a quien se suscribió, al momento si algo sube a naranja o rojo y si no en un</text>
-  <text class="ar-s" x="50" y="2202.2" font-size="11">resumen.</text>
+  <text class="ar-s" x="50" y="2187.2" font-size="11">manda por Gmail a quien se suscribió: en la hora siguiente a la publicación si algo sube a</text>
+  <text class="ar-s" x="50" y="2202.2" font-size="11">naranja o rojo, y si no en un resumen.</text>
   <circle class="ar-step" cx="30" cy="2225.2" r="10"/>
   <text class="ar-step-n" x="30" y="2229.4" font-size="11.5" text-anchor="middle">12</text>
   <text class="ar-t" x="50" y="2229.2" font-size="11.5">El Tablero</text>

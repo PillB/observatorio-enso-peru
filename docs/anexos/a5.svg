@@ -133,7 +133,7 @@
   <text class="ar-m" x="48" y="183" font-size="10.5">GitHub Actions · una corrida a la vez</text>
   <rect class="ar-col" x="392" y="141" width="300" height="1120.6" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">Preparación (job build)</text>
-  <text class="ar-m" x="404" y="183" font-size="10.5">ubuntu-latest · Python 3.12 · Node 22 · 85 min</text>
+  <text class="ar-m" x="404" y="183" font-size="10.5">ubuntu-latest · Python 3.12 · Node 22 · 50 min</text>
   <rect class="ar-col" x="748" y="141" width="300" height="1120.6" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Fuentes oficiales</text>
   <text class="ar-m" x="760" y="183" font-size="10.5">enso/observatory.py · feeds/ · reports.py · pypdf</text>
@@ -168,33 +168,33 @@
   </g>
   <g class="ar-edge" id="a5-e-5" data-edge="5" data-from="queue" data-to="tests" tabindex="0">
     <title>5. Cola → Pruebas: empieza el job build. Si ya hay una corrida, la nueva espera su turno.</title>
-    <path class="ar-e ar-e-trigger" d="M326 786 L372 786 Q378 786 378 780 L378 276 Q378 270 384 270 L402 270" stroke-dasharray="2 3" marker-end="url(#a5-m-trigger)"/>
+    <path class="ar-e ar-e-trigger" d="M326 786 L372 786 Q378 786 378 780 L378 282 Q378 276 384 276 L402 276" stroke-dasharray="2 3" marker-end="url(#a5-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="352" cy="786" r="9"/>
     <text class="ar-t" x="352" y="789.8" font-size="10.5" text-anchor="middle">5</text>
   </g>
   <g class="ar-edge" id="a5-e-6" data-edge="6" data-from="tests" data-to="site-url" tabindex="0">
     <title>6. Pruebas → Dirección del sitio: pruebas pasan. Sin pruebas verdes no se sigue.</title>
-    <path class="ar-e ar-e-data" d="M540 339.7 L540 369.7" marker-end="url(#a5-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="354.7" r="9"/>
-    <text class="ar-t" x="540" y="358.5" font-size="10.5" text-anchor="middle">6</text>
+    <path class="ar-e ar-e-data" d="M540 354.9 L540 384.9" marker-end="url(#a5-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="369.9" r="9"/>
+    <text class="ar-t" x="540" y="373.7" font-size="10.5" text-anchor="middle">6</text>
   </g>
   <g class="ar-edge" id="a5-e-7" data-edge="7" data-from="site-url" data-to="inputs" tabindex="0">
     <title>7. Dirección del sitio → Copias e histórico: dirección resuelta. La dirección decide de dónde se lee la publicación anterior y las correcciones.</title>
-    <path class="ar-e ar-e-data" d="M540 514.4 L540 544.4" marker-end="url(#a5-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="529.4" r="9"/>
-    <text class="ar-t" x="540" y="533.2" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-data" d="M540 529.6 L540 559.6" marker-end="url(#a5-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="544.6" r="9"/>
+    <text class="ar-t" x="540" y="548.4" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a5-e-8" data-edge="8" data-from="inputs" data-to="run" tabindex="0">
     <title>8. Copias e histórico → python -m enso.observatory: carpetas de copias. Las carpetas van aunque estén vacías: el pipeline sabe qué falta y lo anota.</title>
-    <path class="ar-e ar-e-data" d="M540 689.2 L540 719.2" marker-end="url(#a5-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="704.2" r="9"/>
-    <text class="ar-t" x="540" y="708" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M540 704.3 L540 734.3" marker-end="url(#a5-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="719.3" r="9"/>
+    <text class="ar-t" x="540" y="723.1" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a5-e-9" data-edge="9" data-from="run" data-to="order" tabindex="0">
     <title>9. python -m enso.observatory → Primero lo crítico: lee las fuentes. 8 minutos para todas las fuentes oficiales.</title>
-    <path class="ar-e ar-e-trigger" d="M682 792 L726 792 Q732 792 732 786 L732 264 Q732 258 738 258 L758 258" stroke-dasharray="2 3" marker-end="url(#a5-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="732" cy="525" r="9"/>
-    <text class="ar-t" x="732" y="528.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-trigger" d="M682 810 L726 810 Q732 810 732 804 L732 264 Q732 258 738 258 L758 258" stroke-dasharray="2 3" marker-end="url(#a5-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="732" cy="534" r="9"/>
+    <text class="ar-t" x="732" y="537.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a5-e-10" data-edge="10" data-from="order" data-to="enfen" tabindex="0">
     <title>10. Primero lo crítico → Último comunicado del ENFEN: comunicados del ENFEN. El listado de comunicados, con su escalera de respaldo.</title>
@@ -318,67 +318,68 @@
     <text class="ar-s" x="58" y="844.1" font-size="11">prueba en otra rama va a enso-test-&lt;ref&gt;.</text>
   </g>
   <g class="ar-node-g" id="a5-n-tests" data-node="tests">
-    <title>Pruebas. pytest sin navegador: lectores contra respuestas reales e históricas, umbrales y una publicación completa sin red. Si fallan, no se publica. Tecnología: pytest.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="195" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="203" width="4" height="128.7" rx="2"/>
+    <title>Pruebas. Solo las marcadas «nucleo»: quién entra a las páginas privadas y qué dato interno o código ajeno no puede salir. Si fallan, no se publica. La suite entera corre en cada PR y después de publicar. Tecnología: pytest.</title>
+    <rect class="ar-node ar-g-pipeline" x="402" y="195" width="280" height="159.9" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="203" width="4" height="143.9" rx="2"/>
     <rect class="ar-tile ar-f-pipeline" x="414" y="205" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-pipeline" transform="translate(417 208)"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></g>
     <text class="ar-t" x="452" y="224.5" font-size="12.5">Pruebas</text>
-    <text class="ar-s" x="414" y="256.4" font-size="11">pytest sin navegador: lectores contra</text>
-    <text class="ar-s" x="414" y="271.6" font-size="11">respuestas reales e históricas, umbrales y</text>
-    <text class="ar-s" x="414" y="286.8" font-size="11">una publicación completa sin red. Si fallan, no</text>
-    <text class="ar-s" x="414" y="302" font-size="11">se publica.</text>
-    <rect class="ar-chip" x="414" y="311.7" width="43.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="323.7" font-size="10">pytest</text>
+    <text class="ar-s" x="414" y="256.4" font-size="11">Solo las marcadas «nucleo»: quién entra a las</text>
+    <text class="ar-s" x="414" y="271.6" font-size="11">páginas privadas y qué dato interno o código</text>
+    <text class="ar-s" x="414" y="286.8" font-size="11">ajeno no puede salir. Si fallan, no se publica.</text>
+    <text class="ar-s" x="414" y="302" font-size="11">La suite entera corre en cada PR y después</text>
+    <text class="ar-s" x="414" y="317.2" font-size="11">de publicar.</text>
+    <rect class="ar-chip" x="414" y="326.9" width="43.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="338.9" font-size="10">pytest</text>
   </g>
   <g class="ar-node-g" id="a5-n-site-url" data-node="site-url">
     <title>Dirección del sitio. DEPLOY_TARGET elige GitHub Pages o Cloudflare Pages; con Cloudflare la dirección sale del proyecto y las correcciones de lugar, de /api/geo/overrides. Tecnología: cloudflare_pages.py.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="369.7" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="377.7" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="379.7" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 382.7)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
-    <text class="ar-t" x="452" y="399.2" font-size="12.5">Dirección del sitio</text>
-    <text class="ar-s" x="414" y="431.2" font-size="11">DEPLOY_TARGET elige GitHub Pages o</text>
-    <text class="ar-s" x="414" y="446.3" font-size="11">Cloudflare Pages; con Cloudflare la dirección</text>
-    <text class="ar-s" x="414" y="461.5" font-size="11">sale del proyecto y las correcciones de lugar,</text>
-    <text class="ar-s" x="414" y="476.7" font-size="11">de /api/geo/overrides.</text>
-    <rect class="ar-chip" x="414" y="486.4" width="112.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="498.4" font-size="10">cloudflare_pages.py</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="384.9" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="392.9" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="394.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 397.9)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="452" y="414.4" font-size="12.5">Dirección del sitio</text>
+    <text class="ar-s" x="414" y="446.3" font-size="11">DEPLOY_TARGET elige GitHub Pages o</text>
+    <text class="ar-s" x="414" y="461.5" font-size="11">Cloudflare Pages; con Cloudflare la dirección</text>
+    <text class="ar-s" x="414" y="476.7" font-size="11">sale del proyecto y las correcciones de lugar,</text>
+    <text class="ar-s" x="414" y="491.9" font-size="11">de /api/geo/overrides.</text>
+    <rect class="ar-chip" x="414" y="501.6" width="112.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="513.6" font-size="10">cloudflare_pages.py</text>
   </g>
   <g class="ar-node-g" id="a5-n-inputs" data-node="inputs">
     <title>Copias e histórico. Baja data-peru, data-n8n y data-manual, la copia del histórico de noticias de data-archive y el estado de los feeds reader. Si algo falta, sigue y lo anota. Tecnología: git, gh api, actions/cache.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="544.4" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="552.4" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="554.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 557.4)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
-    <text class="ar-t" x="452" y="573.9" font-size="12.5">Copias e histórico</text>
-    <text class="ar-s" x="414" y="605.9" font-size="11">Baja data-peru, data-n8n y data-manual, la</text>
-    <text class="ar-s" x="414" y="621" font-size="11">copia del histórico de noticias de data-archive</text>
-    <text class="ar-s" x="414" y="636.2" font-size="11">y el estado de los feeds reader. Si algo falta,</text>
-    <text class="ar-s" x="414" y="651.4" font-size="11">sigue y lo anota.</text>
-    <rect class="ar-chip" x="414" y="661.2" width="25.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="673.2" font-size="10">git</text>
-    <rect class="ar-chip" x="444.1" y="661.2" width="43.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="450.1" y="673.2" font-size="10">gh api</text>
-    <rect class="ar-chip" x="492.2" y="661.2" width="81" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="498.2" y="673.2" font-size="10">actions/cache</text>
-    <a class="ar-annex" href="a4.svg" data-annex="a4"><title>Anexo A4: Descarga en GitHub Actions y respaldo por fuente</title><rect class="ar-tag" x="646.6" y="551.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="563.9" font-size="10.5" text-anchor="middle">A4</text></a>
+    <rect class="ar-node ar-g-pipeline" x="402" y="559.6" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="567.6" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="569.6" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 572.6)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
+    <text class="ar-t" x="452" y="589.1" font-size="12.5">Copias e histórico</text>
+    <text class="ar-s" x="414" y="621" font-size="11">Baja data-peru, data-n8n y data-manual, la</text>
+    <text class="ar-s" x="414" y="636.2" font-size="11">copia del histórico de noticias de data-archive</text>
+    <text class="ar-s" x="414" y="651.4" font-size="11">y el estado de los feeds reader. Si algo falta,</text>
+    <text class="ar-s" x="414" y="666.6" font-size="11">sigue y lo anota.</text>
+    <rect class="ar-chip" x="414" y="676.3" width="25.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="688.3" font-size="10">git</text>
+    <rect class="ar-chip" x="444.1" y="676.3" width="43.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="450.1" y="688.3" font-size="10">gh api</text>
+    <rect class="ar-chip" x="492.2" y="676.3" width="81" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="498.2" y="688.3" font-size="10">actions/cache</text>
+    <a class="ar-annex" href="a4.svg" data-annex="a4"><title>Anexo A4: Descarga en GitHub Actions y respaldo por fuente</title><rect class="ar-tag" x="646.6" y="566.6" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="579.1" font-size="10.5" text-anchor="middle">A4</text></a>
   </g>
   <g class="ar-node-g" id="a5-n-run" data-node="run">
     <title>python -m enso.observatory. --out public/data, --previous ${SITE_URL}data, las copias, el histórico y --fail-on critical. 26 min de límite. Tecnología: Python 3.12, httpx.</title>
-    <rect class="ar-node ar-g-pipeline" x="402" y="719.2" width="280" height="148" rx="8"/>
-    <rect class="ar-f-pipeline" x="402" y="727.2" width="4" height="132" rx="2"/>
-    <rect class="ar-tile ar-f-pipeline" x="414" y="729.2" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-pipeline" transform="translate(417 732.2)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/></g>
-    <text class="ar-t" x="452" y="748.7" font-size="12.5">python -m enso.observatory</text>
-    <text class="ar-s" x="414" y="780.6" font-size="11">--out public/data, --previous</text>
-    <text class="ar-s" x="414" y="795.8" font-size="11">${SITE_URL}data, las copias, el histórico y</text>
-    <text class="ar-s" x="414" y="810.9" font-size="11">--fail-on critical.</text>
-    <text class="ar-m" x="414" y="830.1" font-size="10.5">26 min de límite</text>
-    <rect class="ar-chip" x="414" y="839.2" width="72.1" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="851.2" font-size="10">Python 3.12</text>
-    <rect class="ar-chip" x="491.1" y="839.2" width="38.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="497.1" y="851.2" font-size="10">httpx</text>
+    <rect class="ar-node ar-g-pipeline" x="402" y="734.3" width="280" height="148" rx="8"/>
+    <rect class="ar-f-pipeline" x="402" y="742.3" width="4" height="132" rx="2"/>
+    <rect class="ar-tile ar-f-pipeline" x="414" y="744.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-pipeline" transform="translate(417 747.3)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/></g>
+    <text class="ar-t" x="452" y="763.8" font-size="12.5">python -m enso.observatory</text>
+    <text class="ar-s" x="414" y="795.8" font-size="11">--out public/data, --previous</text>
+    <text class="ar-s" x="414" y="810.9" font-size="11">${SITE_URL}data, las copias, el histórico y</text>
+    <text class="ar-s" x="414" y="826.1" font-size="11">--fail-on critical.</text>
+    <text class="ar-m" x="414" y="845.3" font-size="10.5">26 min de límite</text>
+    <rect class="ar-chip" x="414" y="854.4" width="72.1" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="866.4" font-size="10">Python 3.12</text>
+    <rect class="ar-chip" x="491.1" y="854.4" width="38.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="497.1" y="866.4" font-size="10">httpx</text>
   </g>
   <g class="ar-node-g" id="a5-n-order" data-node="order">
     <title>Primero lo crítico. ENFEN, ICEN y la discusión ENSO van primero: un mal día de NOAA no deja sin leer el comunicado. Luego las otras 16 fuentes, cada una con su escalera de respaldo.</title>

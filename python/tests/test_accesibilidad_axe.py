@@ -37,6 +37,8 @@ pw = pytest.importorskip("playwright.sync_api")
 
 ROUTES = ["", "costero", "pacifico", "oceano", "mapa", "historia", "memoria", "noticias", "datos", "metodologia",
           "asistente", "boletin", "zona"]
+# Las que cambian del todo al elegir un lugar: vacías pasaban, y con Piura la tabla de meses tenía un contraste de 4,3:1.
+WITH_PLACE = ["zona?area=20", "memoria?area=20&vista=resumen"]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 WCAG = {"wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"}
 
@@ -162,7 +164,7 @@ def _report(where: str, vs: list[dict]) -> str:
     return "\n".join(out)
 
 
-CASES = [(r, scheme, w, BASE) for r in ROUTES for scheme in ("light", "dark") for w in (390, 1280)] + \
+CASES = [(r, scheme, w, BASE) for r in ROUTES + WITH_PLACE for scheme in ("light", "dark") for w in (390, 1280)] + \
         [(r, scheme, w, {**BASE, key: v}) for (r, key, v) in VARIANTS for (scheme, w) in (("light", 390), ("dark", 1280))]
 
 
@@ -238,6 +240,15 @@ def _shift(o, delta):
     return o
 
 
+def _vence_uno_por_nivel(segs, hora):
+    """Un departamento de cada nivel ya vencido: la edición es del corte y la página se abre después."""
+    for rank in (3, 2, 1, 0):
+        seg = next((s for s in segs if s["rank"] == rank and s["now"]), None)
+        assert seg or rank == 0, f"la fixture no trae un departamento de nivel {rank}"
+        if seg:
+            seg.update(until=hora, ended=hora, rankLater=0, coming=None)
+
+
 def _con_avisos(root: Path) -> tuple[str, str]:
     from datetime import datetime, timedelta, timezone
 
@@ -253,6 +264,7 @@ def _con_avisos(root: Path) -> tuple[str, str]:
     for rank in (3, 1):  # un rojo y un amarillo que solo se esperan: los cuadros «próx.» y el rayado
         seg = next(s for s in doc["segments"] if s["rank"] == rank and s["now"])
         seg.update(now=False, since=soon)
+    _vence_uno_por_nivel(doc["segments"], (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat())
     site_feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
     alertas = _shift(next(g for g in feed["groups"] if g["id"] == "alertas"), delta)
     site_feed["groups"] = [alertas if g["id"] == "alertas" else g for g in site_feed["groups"]]

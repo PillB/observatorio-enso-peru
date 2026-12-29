@@ -1960,8 +1960,8 @@
      "w": 300,
      "title_es": "Preparación (job build)",
      "title_en": "Preparation (build job)",
-     "sub_es": "ubuntu-latest · Python 3.12 · Node 22 · 85 min",
-     "sub_en": "ubuntu-latest · Python 3.12 · Node 22 · 85 min"
+     "sub_es": "ubuntu-latest · Python 3.12 · Node 22 · 50 min",
+     "sub_en": "ubuntu-latest · Python 3.12 · Node 22 · 50 min"
     },
     {
      "id": "c3",
@@ -2045,8 +2045,8 @@
      "group": "pipeline",
      "name_es": "Pruebas",
      "name_en": "Tests",
-     "what_es": "pytest sin navegador: lectores contra respuestas reales e históricas, umbrales y una publicación completa sin red. Si fallan, no se publica.",
-     "what_en": "pytest without a browser: readers against real and historical answers, thresholds and a full offline publication. If they fail, nothing is published.",
+     "what_es": "Solo las marcadas «nucleo»: quién entra a las páginas privadas y qué dato interno o código ajeno no puede salir. Si fallan, no se publica. La suite entera corre en cada PR y después de publicar.",
+     "what_en": "Only those marked «nucleo»: who can open the private pages, and which internal data or foreign code must not get out. If they fail, nothing is published. The whole suite runs on every PR and after publishing.",
      "tech": [
       "pytest"
      ]
@@ -2649,8 +2649,8 @@
      "group": "pipeline",
      "name_es": "Solo anexar",
      "name_en": "Append only",
-     "what_es": "Agrega al final las notas nuevas (id = hash del enlace y el titular) y nunca reescribe las anteriores; CSV protegido contra fórmulas.",
-     "what_en": "Appends the new notes (id = hash of link and headline) and never rewrites earlier ones; CSV protected against formulas.",
+     "what_es": "Agrega al final las notas nuevas (id = hash del enlace y el titular) y no reescribe las anteriores, salvo una retirada a pedido de la persona que nombra; CSV protegido contra fórmulas.",
+     "what_en": "Appends the new notes (id = hash of link and headline) and does not rewrite earlier ones, except one withdrawn at the request of the person it names; CSV protected against formulas.",
      "meta_es": "aviso a los 20 MiB",
      "meta_en": "warning at 20 MiB",
      "tech": [
@@ -3429,8 +3429,8 @@
      "group": "publication",
      "name_es": "Pruebas en Chromium",
      "name_en": "Chromium checks",
-     "what_es": "pytest -m browser contra el sitio ya armado: vistas, accesibilidad y datos. Corren en paralelo en la imagen oficial de Playwright, con el mismo guion que prueba cada PR (hasta 40 min). WebKit y Firefox se prueban en ci.yml para no frenar los datos oficiales.",
-     "what_en": "pytest -m browser against the built site: views, accessibility and data. They run in parallel in the official Playwright image, with the same script that tests every PR (up to 40 min). WebKit and Firefox are tested in ci.yml so they never hold back official data.",
+     "what_es": "Revisión corta del sitio ya armado (test_nucleo.py): el nivel de cada lugar en el mapa, la portada, el Boletín y Mi zona. Si falla, no se publica. Las demás vistas y la accesibilidad se prueban en cada PR y después de publicar.",
+     "what_en": "Short check of the built site (test_nucleo.py): the level of each place on the map, the front page, the bulletin and Mi zona. If it fails, nothing is published. The other views and accessibility are tested on every PR and after publishing.",
      "tech": [
       "Playwright",
       "pytest"
@@ -3695,9 +3695,9 @@
    "fails": [
     {
      "if_es": "La validación de la publicación falla",
-     "then_es": "No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y el job incidents abre un issue.",
+     "then_es": "No se reemplaza nada: el sitio sigue sirviendo la publicación anterior y despues-de-publicar.yml abre un issue.",
      "if_en": "Publication validation fails",
-     "then_en": "Nothing is replaced: the site keeps serving the previous publication and the incidents job opens an issue."
+     "then_en": "Nothing is replaced: the site keeps serving the previous publication and despues-de-publicar.yml opens an issue."
     },
     {
      "if_es": "Una prueba en Chromium falla",
@@ -3894,8 +3894,8 @@
      "group": "site",
      "name_es": "Asistente de datos",
      "name_en": "Data assistant",
-     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Ante una emergencia da los teléfonos 115, 116, 105 y 106; una pregunta de un lugar lleva a Mi zona.",
-     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication. In an emergency it gives the numbers 115, 116, 105 and 106; a question about a place leads to My area.",
+     "what_es": "No es un modelo de lenguaje: reconoce la pregunta con reglas y responde solo con valores de la publicación, citando serie, periodo, fuente y publicación. Si la persona está en peligro, primero da los teléfonos de emergencia; si nombra un lugar, dice sus avisos.",
+     "what_en": "Not a language model: it recognizes the question with rules and answers only with publication values, citing series, period, source and publication. To a person in danger it first gives the phone numbers; for a place, it tells its warnings.",
      "tech": [
       "assistant.js"
      ]
@@ -4095,8 +4095,8 @@
      "w": 300,
      "title_es": "Automático en GitHub",
      "title_en": "Automatic on GitHub",
-     "sub_es": "jobs incidents y keepalive · watchdog.yml y watchdog.cjs",
-     "sub_en": "incidents and keepalive jobs · watchdog.yml and watchdog.cjs"
+     "sub_es": "despues-de-publicar.yml · job keepalive · watchdog.yml y watchdog.cjs",
+     "sub_en": "despues-de-publicar.yml · keepalive job · watchdog.yml and watchdog.cjs"
     },
     {
      "id": "c3",
@@ -5709,10 +5709,10 @@
      "col": "c3",
      "icon": "database",
      "group": "stores",
-     "name_es": "D1: boletin_subs y boletin_limits",
-     "name_en": "D1: boletin_subs and boletin_limits",
-     "what_es": "El correo, las preferencias, el aviso que se aceptó, las fechas y cuántos correos de confirmación salieron; las pendientes se borran a los 7 días y las dadas de baja, en el momento. Sin IP: los topes usan un código que cambia cada día. Misma base que la consola (GEO_DB).",
-     "what_en": "The address, preferences, the accepted notice, dates and how many confirmation mails went out; pending rows are deleted after 7 days and unsubscribed ones at once. No IP: the limits use a code that changes every day. Same database as the console (GEO_DB).",
+     "name_es": "D1: boletin_subs, boletin_limits y boletin_flujo",
+     "name_en": "D1: boletin_subs, boletin_limits and boletin_flujo",
+     "what_es": "El correo, las preferencias, el aviso que se aceptó, las fechas y cuántos correos de confirmación salieron; las pendientes se borran a los 7 días y las dadas de baja, en el momento. Sin IP: los topes usan un código que cambia cada día. También, la versión del flujo de n8n que leyó la lista por última vez. Misma base que la consola (GEO_DB).",
+     "what_en": "The address, preferences, the accepted notice, dates and how many confirmation mails went out; pending rows are deleted after 7 days and unsubscribed ones at once. No IP: the limits use a code that changes every day. Also, the version of the n8n flow that last read the list. Same database as the console (GEO_DB).",
      "tech": [
       "D1",
       "SQLite"
@@ -5742,8 +5742,8 @@
      "group": "channels",
      "name_es": "Decidir envío",
      "name_en": "Decide what to send",
-     "what_es": "Flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)», cada hora: lee boletin.json (falla si tiene más de 36 h) y la lista; por suscripción, primer boletín, [Aviso] al momento o [Resumen] a las 07:00 (diario) o los lunes (semanal), con los cambios netos desde su último correo.",
-     "what_en": "Flow «ENSO · Boletín de eventos El Niño por correo (Gmail)», hourly: reads boletin.json (fails if over 36 h old) and the list; per subscription, first bulletin, an immediate [Aviso] or a [Resumen] at 07:00 (daily) or on Mondays (weekly), with the net changes since its last email.",
+     "what_es": "Flujo «ENSO · Boletín de eventos El Niño por correo (Gmail)», cada hora: lee boletin.json (falla si tiene más de 36 h) y la lista; por suscripción, primer boletín, [Aviso] en esa misma revisión o [Resumen] a las 07:00 (diario) o los lunes (semanal), con los cambios netos desde su último correo; aparte, la corrección de un aviso ya mandado.",
+     "what_en": "Flow «ENSO · Boletín de eventos El Niño por correo (Gmail)», hourly: reads boletin.json (fails if over 36 h old) and the list; per subscription, first bulletin, an [Aviso] at that same check or a [Resumen] at 07:00 (daily) or on Mondays (weekly), with the net changes since its last email; separately, the correction of an alert already sent.",
      "tech": [
       "n8n",
       "lib/boletin.js"
@@ -5918,15 +5918,15 @@
     },
     {
      "if_es": "Faltan secretos en Cloudflare",
-     "then_es": "/api/boletin/estado responde enabled: false, el formulario no aparece y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.",
+     "then_es": "/api/boletin/estado responde enabled: false, el formulario aparece cerrado y dice por qué, y la lista responde 503 con lo que falta; #/boletin?diagnostico lo revisa sin mostrar valores.",
      "if_en": "Secrets are missing on Cloudflare",
-     "then_en": "/api/boletin/estado answers enabled: false, the form does not appear and the list answers 503 naming what is missing; #/boletin?diagnostico checks it without showing values."
+     "then_en": "/api/boletin/estado answers enabled: false, the form appears closed and says why, and the list answers 503 naming what is missing; #/boletin?diagnostico checks it without showing values."
     },
     {
      "if_es": "El sitio está en GitHub Pages",
-     "then_es": "No hay backend: el formulario no aparece y se ofrecen el canal Atom y el correo de ejemplo.",
+     "then_es": "No hay backend: el formulario aparece cerrado, dice por qué y se ofrecen el canal Atom y el correo de ejemplo.",
      "if_en": "The site is on GitHub Pages",
-     "then_en": "There is no backend: the form does not appear and the Atom feed and the sample email are offered."
+     "then_en": "There is no backend: the form appears closed, says why, and the Atom feed and the sample email are offered."
     }
    ]
   },
@@ -6154,6 +6154,22 @@
      "name_en": "Report to the agencies",
      "what_es": "Los errores que son de la fuente (un informe con número repetido, una tabla con los meses corridos) van con capturas a docs/informe-fuentes-2026-12.md, para el ENFEN, el IGP, NOAA y el SENAMHI.",
      "what_en": "Errors that belong to the source (a report with a repeated number, a table with shifted months) go with screenshots to docs/informe-fuentes-2026-12.md, for ENFEN, IGP, NOAA and SENAMHI."
+    },
+    {
+     "id": "estaciones",
+     "col": "c4",
+     "icon": "search",
+     "group": "pipeline",
+     "name_es": "Pluviómetros y ríos (diario)",
+     "name_en": "Rain gauges and rivers (daily)",
+     "what_es": "estaciones.yml, a las 20:17: señala el pluviómetro que marca cero cuando sus vecinas y el satélite dicen que llovió, y compara cada río con el caudal con que se desbordó. Guarda los dos documentos en la rama data-estaciones; no publica en el sitio ni avisa.",
+     "what_en": "estaciones.yml, at 20:17: it flags the rain gauge that reads zero when its neighbours and the satellite say it rained, and compares each river with the flow at which it overflowed. It keeps both documents on the data-estaciones branch; it publishes nothing on the site and sends no alerts.",
+     "tech": [
+      "GitHub Actions",
+      "Python",
+      "git"
+     ],
+     "evidence": ".github/workflows/estaciones.yml; python/enso/estaciones/revisa.py; python/enso/estaciones/rios.py; docs/estaciones-y-rios.md"
     }
    ],
    "edges": [
@@ -6198,8 +6214,8 @@
      "kind": "trigger",
      "label_es": "avisos de la corrida",
      "label_en": "the run's warnings",
-     "explain_es": "Por run-report.json y el job incidents, solo en main.",
-     "explain_en": "Through run-report.json and the incidents job, on main only."
+     "explain_es": "Por run-report.json y despues-de-publicar.yml, solo en main.",
+     "explain_en": "Through run-report.json and despues-de-publicar.yml, on main only."
     },
     {
      "from": "contraste",
@@ -6333,8 +6349,8 @@
      "group": "sources",
      "name_es": "SENAMHI: lluvia, ríos y quebradas",
      "name_en": "SENAMHI: rain, rivers and ravines",
-     "what_es": "Diez lecturas de su GeoServer: avisos de lluvia por distrito, estaciones con umbral, ríos, embalses, el aviso de quebradas y lo expuesto a él, y las vías junto a ríos con crecida prevista (modelo SONICS).",
-     "what_en": "Ten reads from its GeoServer: rain warnings by district, stations with a threshold, rivers, reservoirs, the ravine warning and what is exposed to it, and roads next to rivers with a forecast flood (SONICS model).",
+     "what_es": "Diez lecturas de su GeoServer: avisos de lluvia por distrito, estaciones con umbral, ríos, embalses, el aviso de quebradas y lo expuesto a él, y las vías junto a ríos con crecida prevista (modelo SONICS). Las represas de Arequipa se leen de AUTODEMA.",
+     "what_en": "Ten reads from its GeoServer: rain warnings by district, stations with a threshold, rivers, reservoirs, the ravine warning and what is exposed to it, and roads next to rivers with a forecast flood (SONICS model). The Arequipa reservoirs are read from AUTODEMA.",
      "tech": [
       "GeoServer",
       "WFS"
@@ -6342,7 +6358,7 @@
      "see": [
       "a12"
      ],
-     "evidence": "python/enso/tablero/ext_senamhi.py#LECTORES"
+     "evidence": "python/enso/tablero/ext_senamhi.py#LECTORES; python/enso/tablero/ext_autodema.py"
     },
     {
      "id": "reportes",
@@ -6351,15 +6367,15 @@
      "group": "sources",
      "name_es": "MTC, SUNASS y Defensoría",
      "name_en": "MTC, SUNASS and Defensoría",
-     "what_es": "Vías nacionales cerradas o con paso limitado, cortes de agua en curso, y protestas y conflictos sociales. Además de contarlos, cada vía, corte y protesta va por separado, con su lugar y su hora.",
-     "what_en": "National roads closed or with limited passage, water cuts under way, and protests and social conflicts. Besides being counted, each road, cut and protest goes separately, with its place and time.",
+     "what_es": "Vías nacionales cerradas o con paso limitado, cortes de agua en curso, y protestas y conflictos sociales. Además de contarlos, cada vía, corte y protesta va por separado, con su lugar y su hora. También los reportes de emergencia del COEN y las notas del MTC sobre tramos cerrados.",
+     "what_en": "National roads closed or with limited passage, water cuts under way, and protests and social conflicts. Besides being counted, each road, cut and protest goes separately, with its place and time. Also COEN's emergency reports and MTC's notes on closed stretches.",
      "tech": [
       "Excel",
       "HTML",
       "PDF",
       "JSON"
      ],
-     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES; python/enso/tablero/ext_protestas.py#LECTORES"
+     "evidence": "python/enso/tablero/ext_mtc.py#LECTORES; python/enso/tablero/ext_sunass.py#LECTORES; python/enso/tablero/ext_defensoria.py#LECTORES; python/enso/tablero/ext_protestas.py#LECTORES; python/enso/tablero/ext_coen.py; python/enso/tablero/ext_mtc_notas.py"
     },
     {
      "id": "tablas",
@@ -6383,13 +6399,13 @@
      "group": "sources",
      "name_es": "MINEM, Contraloría, INEI y MIDAGRI",
      "name_en": "MINEM, Contraloría, INEI and MIDAGRI",
-     "what_es": "Emergencias de suministro de combustible y gas (MINEM); medicinas que faltan en los pocos establecimientos que visita la Contraloría; alza anual de precios en 26 ciudades (INEI); ingreso de alimentos al mercado mayorista de Lima (MIDAGRI).",
-     "what_en": "Fuel and gas supply emergencies (MINEM); medicines missing at the few facilities the Contraloría visits; yearly price rise in 26 cities (INEI); food arriving at Lima's wholesale market (MIDAGRI).",
+     "what_es": "Emergencias de suministro de combustible y gas (MINEM); medicinas que faltan en los pocos establecimientos que visita la Contraloría; alza anual de precios en 26 ciudades (INEI); ingreso de alimentos al mercado mayorista de Lima (MIDAGRI). De MIDAGRI, además, el precio diario por producto.",
+     "what_en": "Fuel and gas supply emergencies (MINEM); medicines missing at the few facilities the Contraloría visits; yearly price rise in 26 cities (INEI); food arriving at Lima's wholesale market (MIDAGRI). From MIDAGRI, also the daily price per product.",
      "tech": [
       "RSS de gob.pe",
       "PDF"
      ],
-     "evidence": "python/enso/tablero/ext_minem.py#LECTORES; python/enso/tablero/ext_contraloria.py#LECTORES; python/enso/tablero/ext_inei.py#LECTORES; python/enso/tablero/ext_midagri.py#LECTORES; python/enso/tablero/ext_gobpe.py#busqueda"
+     "evidence": "python/enso/tablero/ext_minem.py#LECTORES; python/enso/tablero/ext_contraloria.py#LECTORES; python/enso/tablero/ext_inei.py#LECTORES; python/enso/tablero/ext_midagri.py#LECTORES; python/enso/tablero/ext_gobpe.py#busqueda; python/enso/tablero/ext_precios.py"
     },
     {
      "id": "propias",
@@ -6414,13 +6430,13 @@
      "group": "sources",
      "name_es": "CDC Perú (MINSA): boletines",
      "name_en": "CDC Perú (MINSA): bulletins",
-     "what_es": "Dengue por departamento, de su sala interactiva, y los boletines de diarreas, infecciones respiratorias y leptospirosis. De 1 a 4 personas no se da el número.",
-     "what_en": "Dengue by department, from its interactive page, and the bulletins on diarrhoea, respiratory infections and leptospirosis. For 1 to 4 people the number is not given.",
+     "what_es": "Dengue por departamento, de su sala interactiva, y los boletines de diarreas, infecciones respiratorias y leptospirosis. De 1 a 4 personas no se da el número. Las camas de los hospitales del MINSA y regionales se leen de su tablero público.",
+     "what_en": "Dengue by department, from its interactive page, and the bulletins on diarrhoea, respiratory infections and leptospirosis. For 1 to 4 people the number is not given. Beds in MINSA and regional hospitals are read from its public dashboard.",
      "tech": [
       "Shiny",
       "PDF"
      ],
-     "evidence": "python/enso/tablero/ext_cdc.py#lee; python/enso/tablero/ext_salud.py#LECTORES; python/enso/tablero/ext_boletines.py#LECTORES"
+     "evidence": "python/enso/tablero/ext_cdc.py#lee; python/enso/tablero/ext_salud.py#LECTORES; python/enso/tablero/ext_boletines.py#LECTORES; python/enso/tablero/ext_camas.py; python/enso/tablero/ext_salas.py"
     },
     {
      "id": "modelos",
@@ -6459,14 +6475,14 @@
      "group": "operations",
      "name_es": "¿Toca enviar?",
      "name_en": "Is it time to send?",
-     "what_es": "GitHub atrasa u omite muchos turnos: por eso tablero.yml pide cuatro por hora y, cuando esté activo, el reloj de n8n pide otro. Si el Tablero recibió un documento hace menos de 45 minutos, el turno termina sin leer ninguna fuente.",
-     "what_en": "GitHub delays or skips many turns: that is why tablero.yml asks for four an hour and, once active, the n8n clock asks for another. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source.",
+     "what_es": "GitHub atrasa u omite muchos turnos: por eso tablero.yml pide cuatro por hora y, los relojes de n8n (cuando esté activo) y de Cloudflare piden los que faltan. Si el Tablero recibió un documento hace menos de 45 minutos, el turno termina sin leer ninguna fuente.",
+     "what_en": "GitHub delays or skips many turns: that is why tablero.yml asks for four an hour and the n8n clock (once active) and the Cloudflare one ask for the missing ones. If the Tablero received a document less than 45 minutes ago, the turn ends without reading any source.",
      "meta_es": "minutos 4, 19, 34 y 49; el reloj, el 7",
      "meta_en": "minutes 4, 19, 34 and 49; the clock, 7",
      "tech": [
       "tablero-turno.cjs"
      ],
-     "evidence": ".github/workflows/tablero.yml; .github/scripts/tablero-turno.cjs; n8n/dist/enso-n8n-reloj.json",
+     "evidence": ".github/workflows/tablero.yml; .github/scripts/tablero-turno.cjs; n8n/dist/enso-n8n-reloj.json; cloudflare/reloj-tablero/worker.js",
      "see": [
       "a3"
      ]
@@ -6478,8 +6494,8 @@
      "group": "pipeline",
      "name_es": "Datos externos (tablero.yml)",
      "name_en": "External data (tablero.yml)",
-     "what_es": "Hace 30 lecturas, cada una por su cuenta; otras 2 (daños del INDECI y camas de SUSALUD) salen «sin dato» y se anotan a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
-     "what_en": "Makes 30 reads, each on its own; 2 more (INDECI's damage and SUSALUD's beds) come out as “no data” and are entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
+     "what_es": "Hace 37 lecturas, cada una por su cuenta; otra (daños acumulados del INDECI) sale «sin dato» y se anota a mano. Arma un documento y recuerda el corte de las 07:00, para decir «desde ayer».",
+     "what_en": "It makes 37 readings, each on its own; one more (INDECI's accumulated damage) comes out as «no data» and is entered by hand. It builds one document and remembers the 07:00 cut, to say “since yesterday”.",
      "tech": [
       "externo.py",
       "actions/cache"
@@ -6611,12 +6627,12 @@
      "group": "site",
      "name_es": "Pantallas del Tablero",
      "name_en": "Tablero screens",
-     "what_es": "«Afuera», en «Cómo amaneció», «Lo que viene» y la cinta de avisos en rojo. Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta. Si una fuente que da nivel calla, no cuenta como mejora: su último nivel queda en el detalle, con su hora.",
-     "what_en": "“Afuera”, in “Cómo amaneció”, “Lo que viene” and the strip of red alerts. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time.",
+     "what_es": "El «Frente externo» de «Cómo amaneció», «Lo que viene» y la cinta de avisos en rojo. Se entra con cuenta. Cada dato lleva su hora y su fuente, y un hueco dice por qué falta. Si una fuente que da nivel calla, no cuenta como mejora: su último nivel queda en el detalle, con su hora.",
+     "what_en": "The external front of “Cómo amaneció”, “Lo que viene” and the strip of red alerts. An account is needed. Each figure carries its time and source, and a gap says why it is missing. If a source that gives a level goes silent, it does not count as an improvement: its last level stays in the detail, with its time.",
      "tech": [
       "/tablero/"
      ],
-     "evidence": "public/assets/js/tablero/pantalla1.js; public/assets/js/tablero/modelo1.js (ultimoNivel, callado); public/assets/js/tablero/pantalla2.js; functions/_lib/tablero.js",
+     "evidence": "public/assets/js/tablero/pantalla1.js; public/assets/js/tablero/modelo1.js (ultimoNivel, callado); public/assets/js/tablero/pantalla2.js; functions/_lib/tablero.js; public/assets/js/tablero/temas.js; public/assets/js/tablero/semaforo.js",
      "see": [
       "a16"
      ]
@@ -7223,8 +7239,8 @@
      "group": "site",
      "name_es": "La vista de cada persona",
      "name_en": "Each person's view",
-     "what_es": "«Personalizar» pliega, ordena y quita secciones y temas, solo en ese navegador: guarda identificadores, nunca cifras ni lugares. Lo rojo, lo naranja, un peligro sin dato, los muertos y el ENFEN no se quitan. Lo que sube de nivel vuelve solo, y al pie se lee qué está fuera. El titular, el papel y el Modo sala no la siguen.",
-     "what_en": "«Personalizar» folds, orders and removes sections and topics, only in that browser: it stores identifiers, never figures or places. Red, orange, a hazard with no data, deaths and ENFEN cannot be removed. What goes up a level comes back by itself, and the foot says what is out. The headline, the paper and the room mode do not follow it.",
+     "what_es": "«Personalizar» pliega, ordena y quita secciones y temas, solo en ese navegador: guarda identificadores, nunca cifras ni lugares. También elige hasta cuatro indicadores por tema, con fórmulas armadas, y uno de seis diseños. Lo rojo, lo naranja, un peligro sin dato, los muertos y el ENFEN no se quitan. Lo que sube de nivel vuelve solo, y al pie se lee qué está fuera. El titular, el papel y el Modo sala no la siguen.",
+     "what_en": "«Personalizar» folds, orders and removes sections and topics, only in that browser: it stores identifiers, never figures or places. They also choose up to four indicators per topic, with ready formulas, and one of six designs. Red, orange, a hazard with no data, deaths and ENFEN cannot be removed. What goes up a level comes back by itself, and the foot says what is out. The headline, the paper and the room mode do not follow it.",
      "tech": [
       "preferencias.js",
       "disposicion.js",
@@ -7253,15 +7269,15 @@
      "group": "site",
      "name_es": "«Cómo amaneció»",
      "name_en": "«Cómo amaneció» (this morning)",
-     "what_es": "Afuera: doce temas en dos partes, «Crisis activa» (lo que ya ocurre) y «En riesgo» (lo que puede agravarse), lo más grave primero; lo demás va en una línea, «Además». Adentro: cinco bloques de lo propio, con lo de ayer al lado. En medio, «No cuadra», que empieza plegada: ocho reglas comparan las dos partes en el navegador y dicen qué hay que verificar. Una fuente que deja de llegar no cuenta como mejora: su último nivel queda en el detalle.",
-     "what_en": "Outside: twelve topics in two parts, «Crisis activa» (what is already happening) and «En riesgo» (what may get worse), the most serious first; the rest goes on one line, «Además». Inside: five blocks of the organisation's own data, with yesterday's next to it. In between, «No cuadra» (does not match), which starts folded: eight rules compare both sides in the browser and say what to verify. A source that stops arriving does not count as an improvement: its last level stays in the detail.",
+     "what_es": "Frente externo: cinco temas (enfermedades, inundación pluvial, huaicos, servicios esenciales y sistema sanitario), cada uno con sus números grandes, si subió o bajó y un semáforo por número (relleno: lo puso una institución; contorno: corte propuesto por el equipo). Un mapa por capas muestra dónde coinciden. Frente interno: lo propio, con lo de ayer al lado. Al pie, «Por verificar»: ocho reglas comparan las dos partes. Lo que falta nunca se lee como calma.",
+     "what_en": "External front: five topics (diseases, pluvial flooding, landslides, essential services and the health system), each with its big numbers, whether it went up or down and a traffic light per number (solid: set by an institution; outline: a cut proposed by the team). A layered map shows where they coincide. Internal front: the organisation's own data, with yesterday's next to it. At the foot, «Por verificar»: eight rules compare both sides. What is missing never reads as calm.",
      "tech": [
       "modelo1.js",
       "reciente.js",
       "contraste.js",
       "reglas.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo1.js (DIMENSIONES, grupoDe, delGrupo, adentro, conAyer, ultimoNivel, callado); public/assets/js/tablero/reciente.js (esAntiguo, temaDe, ligada); public/assets/js/tablero/disposicion.js (completas); public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
+     "evidence": "public/assets/js/tablero/pantalla1.js; public/assets/js/tablero/temas.js; public/assets/js/tablero/temas-vista.js; public/assets/js/tablero/semaforo.js; public/assets/js/tablero/mapa-vivo.js; public/assets/js/tablero/capas.js; public/assets/js/tablero/entrada.js; public/assets/js/tablero/contraste.js (contrastar); public/assets/js/tablero/reglas.js (REGLAS)"
     },
     {
      "id": "viene",
@@ -7270,13 +7286,13 @@
      "group": "site",
      "name_es": "«Lo que viene»",
      "name_en": "«Lo que viene» (what is coming)",
-     "what_es": "Probabilidad de más de 20 y de 50 mm de lluvia por zona: día por día hasta el séptimo y como tendencia del 8 al 14. Debajo, por departamento: qué viene, qué está expuesto, cuántas sedes atienden y qué falta reparar. También las medidas abiertas, las señales y hasta tres agravantes: lo que ya venía de antes. Dos líneas resumen las páginas públicas: tormentas y dengue.",
-     "what_en": "Probability of more than 20 and 50 mm of rain by zone: day by day up to the seventh and as a trend from the 8th to the 14th. Below, by department: what is coming, what is exposed, how many sites are open and what is left to repair. Also the open measures, the signals and up to three aggravating factors: what was already there before. Two lines sum up the public pages: storms and dengue.",
+     "what_es": "Los mismos cinco temas hacia adelante: cada número dice qué modelo lo da, su plazo y si está atrasado; un modelo nunca se presenta como aviso y lo que no llegó dice «s/d». Un mapa de lluvia fuerte, crecida de ríos, deslizamientos y dengue, con selector de día; al tocar un departamento, qué está expuesto y sus ciudades. También las medidas, las señales y los agravantes.",
+     "what_en": "The same five topics looking ahead: each number says which model gives it, its horizon and whether it is late; a model is never shown as a warning and what did not arrive says «s/d» (no data). A map of heavy rain, river rises, landslides and dengue, with a day selector; tapping a department shows what is exposed and its cities. Also the measures, the signals and the aggravating factors.",
      "tech": [
       "modelo2.js",
       "pantalla2.js"
      ],
-     "evidence": "public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/pantalla2.js (AGRAVANTES); public/assets/js/tablero/reciente.js (agravantes); public/assets/js/tablero/tarjetas.js (TARJETAS); public/assets/js/tablero/avances.js",
+     "evidence": "public/assets/js/tablero/pantalla2.js; public/assets/js/tablero/porvenir.js; public/assets/js/tablero/porvenir-vista.js; public/assets/js/tablero/modelo2.js (lluvia, zonas, medidas, senales); public/assets/js/tablero/reciente.js (agravantes)",
      "see": [
       "a15"
      ]
@@ -7288,8 +7304,8 @@
      "group": "site",
      "name_es": "«Detalle»",
      "name_en": "«Detalle» (detail)",
-     "what_es": "Una subpestaña con dirección propia por tema: doce de afuera, seis de adentro y dos para decidir, peligros y medidas. Lo de afuera va lugar por lugar con su hora, su fuente y su enlace; los lugares en calma, plegados. «Agua» y «Transporte» tienen además un mapa, con cada corte y cada vía; lo que el robot no puede leer queda como enlace en «Para mirar».",
-     "what_en": "One sub-tab with its own address per topic: twelve outside, six inside and two for deciding, hazards and measures. The outside part goes place by place with its time, source and link; calm places are folded. «Agua» (water) and «Transporte» (roads) also have a map, with every cut and every road; what the robot cannot read stays as a link under «Para mirar».",
+     "what_es": "Una subpestaña con dirección propia por tema: trece de afuera, seis de adentro y tres para decidir. Lo de afuera va lugar por lugar con su hora, su fuente y su enlace; los lugares en calma, plegados. «Agua» y «Transporte» tienen además un mapa, con cada corte y cada vía; lo que el robot no puede leer queda como enlace en «Para mirar».",
+     "what_en": "One sub-tab with its own address per topic: thirteen outside, six inside and three for deciding. The outside part goes place by place with its time, source and link; calm places are folded. «Agua» (water) and «Transporte» (roads) also have a map, with every cut and every road; what the robot cannot read stays as a link under «Para mirar».",
      "tech": [
       "pantalla3.js",
       "detalle.js",
@@ -7472,8 +7488,8 @@
      "kind": "data",
      "label_es": "lo rojo y vigente",
      "label_en": "what is red and current",
-     "explain_es": "Sin sesión no se muestra. El color propio del equipo no cambia el titular ni las reglas de «No cuadra».",
-     "explain_en": "Without a session it is not shown. The team's own colour does not change the headline or the «No cuadra» rules."
+     "explain_es": "Sin sesión no se muestra. El color propio del equipo no cambia el titular ni las reglas de «Por verificar».",
+     "explain_en": "Without a session it is not shown. The team's own colour does not change the headline or the «Por verificar» rules."
     },
     {
      "from": "app",
@@ -7622,8 +7638,8 @@
    "id": "a17",
    "title_es": "Tablero: tormentas, lluvia fuerte en las próximas 6 horas",
    "title_en": "Tablero: storms, heavy rain in the next 6 hours",
-   "subtitle_es": "Cómo se calcula, distrito por distrito, la probabilidad de lluvia fuerte: 5 mm por hora o más a menos de 10 km. Corre cada 15 minutos fuera de GitHub Actions: en una Mac del propietario mientras está encendida y, cuando se instale ahí, en Google Cloud, con la Mac de respaldo. El resultado se lee sin cuenta. Es experimental y no es un aviso oficial: esos los emite el SENAMHI.",
-   "subtitle_en": "How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes outside GitHub Actions: on the owner's Mac while it is on and, once installed there, on Google Cloud, with the Mac as backup. The result can be read without an account. It is experimental and not an official warning: SENAMHI issues those.",
+   "subtitle_es": "Cómo se calcula, distrito por distrito, la probabilidad de lluvia fuerte: 5 mm por hora o más a menos de 10 km. Corre cada 15 minutos fuera de GitHub Actions: en Google Cloud, con una Mac del propietario de respaldo. El resultado se lee sin cuenta. Es experimental y no es un aviso oficial: esos los emite el SENAMHI.",
+   "subtitle_en": "How the chance of heavy rain is computed district by district: 5 mm per hour or more within 10 km. It runs every 15 minutes outside GitHub Actions: on Google Cloud, with the owner's Mac as backup. The result can be read without an account. It is experimental and not an official warning: SENAMHI issues those.",
    "desc_es": "La lluvia del satélite GOES-19 y dos modelos del tiempo, el cálculo en una Mac o en Google Cloud, el contrato y el envío con su propio token, lo que guarda cada equipo, la página pública con los lugares propios y qué pasa cuando el cálculo se atrasa o falta.",
    "desc_en": "Rain from the GOES-19 satellite and two weather models, the computation on a Mac or on Google Cloud, the contract and the delivery with its own token, what each machine stores, the public page with one's own places, and what happens when the computation is late or missing.",
    "covers": [
@@ -7732,10 +7748,10 @@
      "col": "c2",
      "icon": "cloud",
      "group": "operations",
-     "name_es": "Google Cloud: el principal, al instalarlo",
-     "name_en": "Google Cloud: the main one, once installed",
-     "what_es": "Enciende un contenedor, hace la misma vuelta que la Mac en unos 10 segundos y lo apaga. No se duerme. Al 28 de diciembre de 2026 el programa está listo y falta que el propietario lo instale: hasta entonces calcula solo la Mac.",
-     "what_en": "Starts a container, does the same round as the Mac in about 10 seconds and shuts it down. It does not sleep. As of 28 December 2026 the program is ready and the owner has yet to install it: until then only the Mac computes.",
+     "name_es": "Google Cloud: el principal",
+     "name_en": "Google Cloud: the main one",
+     "what_es": "Enciende un contenedor, hace la misma vuelta que la Mac en unos 10 segundos y lo apaga. No se duerme. Instalado por el propietario el 28 de diciembre de 2026. Puede haber otro respaldo al lado de un n8n, que se instala a mano.",
+     "what_en": "Starts a container, does the same round as the Mac in about 10 seconds and shuts it down. It does not sleep. Installed by the owner on 28 December 2026. There can be another backup next to an n8n, installed by hand.",
      "meta_es": "minutos 3, 18, 33 y 48",
      "meta_en": "minutes 3, 18, 33 and 48",
      "tech": [

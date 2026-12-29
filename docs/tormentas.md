@@ -108,7 +108,7 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 - **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 59 % por bloques, 66 % hacia adelante y 54 % en el examen. De las marcas del examen, 64 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 80 %, con 73 % de marcas sin lluvia.
 - **En la costa no hay una cifra firme**: 70 % por bloques, 82 % hacia adelante y 38 % en el examen. El examen tuvo ahí 8 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
 - **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 17 % y 37 %. En la primera hora manda el satélite.
-- **Lo que «ocurrió» también lo dijo el satélite.** Contra pluviómetros los números pueden salir distintos, y no se midió.
+- **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).
 <!-- /aciertos -->
 
 **Cómo se midió.** Tres pruebas, de la más amplia a la más dura. *Por bloques:* cada día se predice con un ajuste que no vio
@@ -149,6 +149,72 @@ El intervalo sale de sortear bloques de 5 días y no celdas: dos celdas de la mi
 quiere decir 3 horas sin lluvia fuerte antes: acertar que sigue lloviendo es lo fácil. Una marca es una racha de horas
 marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovió fuerte ahí.
 
+### Contra los rivales y contra pluviómetros: la regla, antes de mirar
+
+Escrito el 29 de diciembre de 2026, antes de calcular un solo resultado. La cuenta la hace `tools/tormentas_rivales.py`.
+
+**Las dos preguntas.** ¿Hay un método publicado que gane con los mismos datos? ¿Se cumple lo que decimos si quien mide es un pluviómetro y no el mismo satélite?
+
+- **Los rivales.** *pySTEPS*, la referencia abierta con que se comparan los métodos nuevos: conjunto STEPS de 12 miembros, con sus valores de
+  fábrica. *Una red neuronal* (U-Net) que recibe los mismos campos que los árboles, ajustada con lo anterior a noviembre de 2026.
+- **Los árboles que compiten** son los de «Hacia adelante»: los publicados ya vieron esos días.
+- **Los días.** Del 8 de noviembre al 27 de diciembre de 2026, y los 26 del examen. Ningún rival se retoca después de verlos. El examen no elige nada: solo confirma o desmiente.
+  pySTEPS va a 4 horas del día y la red cada 2 horas. A cada uno se le compara con los árboles en sus mismas horas y celdas.
+- **La vara,** la misma de las rondas 8 y 9: un rival, o su mezcla con los árboles, se adopta si en la ventana de 3 a 6 horas gana 2 puntos o más en todo el
+  Perú, con todo su intervalo del 90 % sobre cero, y no pierde más de medio punto en la costa. Si no, se informa y no se usa.
+- **A pySTEPS se le da ventaja.** Además de su puntaje tal cual, se calcula el mejor que podría tener si alguien corrigiera su probabilidad conociendo el resultado
+  (la curva isotónica de [Dimitriadis y otros, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC7923594/)). Si así tampoco gana, no es por falta de ajuste.
+- **Los pluviómetros.** Los automáticos del IDEAM en el sur de Colombia, que miden cada 10 minutos y caen dentro de nuestra malla. Fuerte es 5 mm o más en
+  60 minutos seguidos dentro de la ventana. No son del Perú: los del SENAMHI abiertos dan un número por día. Se usa el modelo publicado, solo en días que no vio.
+
+**Lo que cambió después de escribirla,** para que se sepa:
+
+- pySTEPS tarda más de lo pensado. Corrió en 28 días sacados al azar, la mitad del examen, y no en todos.
+- La hora de los pluviómetros del IDEAM se corrigió **después** de una primera mirada. La lluvia de tierra no coincidía con la del satélite a ninguna hora:
+  su reloj daba hora universal hasta el 23 de julio de 2026 y hora local desde el 12 de agosto. Los 19 días del cambio tienen todos la misma fecha y no se usan.
+- Se sumaron los pluviómetros del SENAMHI, por día. No deciden qué método se usa.
+
+### Lo que salió
+
+**Ganó la mezcla de la red con los árboles, y cumple la regla.** Cuánto mejora cada uno sobre decir lo habitual a esa hora, en la ventana de 3 a 6 horas; entre
+corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
+
+| Método | Hacia adelante, todo el Perú | Árboles | Diferencia | Costa | Examen, todo el Perú |
+|---|---|---|---|---|---|
+| pySTEPS | −2,6 % en 14 días | 18,8 % | −21,3 [−25,7 a −15,3] | −38,0 [−60,1 a −20,5] | −25,2 [−32,7 a −17,8] |
+| U-Net | 17,9 % en 50 días | 16,3 % | 1,5 [0,8 a 2,2] | −2,6 [−5,5 a 0,2] | 3,2 [1,8 a 4,6] |
+| U-Net y árboles | 19,2 % en 50 días | 16,3 % | 2,9 [2,3 a 3,4] | 1,4 [0,5 a 2,4] | 3,3 [2,6 a 4,1] |
+
+- **pySTEPS pierde desde la primera hora,** también si alguien corrigiera sus porcentajes conociendo el resultado. Parte de la lluvia que ya
+  se ve y no usa modelos del tiempo, que es lo que más pesa a 3 horas o más.
+- **La red sola** gana en todo el Perú menos de lo que pide la regla y en la costa sale 2,6 puntos peor, dentro del azar. No se usa sola.
+- **La mezcla** (el promedio de las dos, en escala logarítmica) gana en las cuatro ventanas. Se buscó por dónde caía: con árboles ajustados con 2,5 veces más
+  casos la ventaja baja de 2,9 a 2,7 puntos y se mantiene en el examen (3,3). Falta repetirla con otra red entrenada desde cero.
+- **Todavía no está en la página.** Hay que volver a entrenarla con todos los días, llevarla a la máquina que calcula cada 15 minutos y ver qué dice
+  con huecos en la imagen. Va en una PR aparte.
+
+**Contra los pluviómetros del SENAMHI** (546 en todo el Perú, del 13 al 26 de diciembre de 2026, con árboles ajustados solo hasta octubre). De los 284
+casos con 20 mm o más en el día, el satélite vio lluvia fuerte cerca en 79 % (72 a 82):
+
+| Marcando desde | De los días con 20 mm o más, tenían marca | De los días secos, tenían marca | De las marcas, midieron 20 mm o más |
+|---|---|---|---|
+| 10 % | 98 % (96 a 100) | 50 % | 7 % |
+| 15 % | 97 % (94 a 99) | 36 % | 9 % |
+| 20 % | 93 % (86 a 96) | 24 % | 11 % |
+| 30 % | 84 % (75 a 88) | 11 % | 17 % |
+| 40 % | 70 % (59 a 76) | 5 % | 23 % |
+| 50 % | 49 % (42 a 53) | 2 % | 34 % |
+
+Con 20 %: costa 97 %, sierra 88 % y selva 94 %. Es una cuenta generosa: vale una marca a cualquier hora del día, y son dos semanas de una temporada.
+
+**Contra los pluviómetros del IDEAM** (51 en el sur de Colombia, 28 días, cada 10 minutos). Aquí la hora sí cuenta, y sale mucho peor:
+
+- En la ventana de 3 a 6 horas, marcando desde 20 % se anunció 17 % (10 a 24) de las lluvias de 5 mm o más en una hora; desde 10 %, 51 % (42 a 60).
+- Cuando decía 43 %, el pluviómetro midió lluvia fuerte 12 de cada 100 veces. El porcentaje habla de 10 km a la redonda y el pluviómetro mide un punto.
+- El propio satélite, a la misma hora, vio 23 % (17 a 31). Lo que más limita ahí es lo que el satélite alcanza a ver, no el método que lo proyecta.
+
+Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueba-tormentas.json).
+
 ## Rutas que se probaron y se descartaron
 
 | Ronda | Qué se probó | Qué se vio | Qué se hizo |
@@ -164,6 +230,7 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 | 9. SENAMHI | Su pronóstico satelital a 1 y 2 horas, 11 días en común | A igual cantidad de marcas, en todo el Perú a la primera hora ve 57 de cada 100 lluvias fuertes, con 76 % de marcas falsas; el nuestro, 85 y 65 %. En la costa, 61 y 60 % contra 86 y 43 %. Sumarlo al nuestro cambia entre −0,1 y +0,4 puntos, dentro del azar. La verdad es el mismo satélite que usamos, y eso nos favorece | Se enlaza. T40 |
 | 10. Huecos en la imagen | Decir «sin dato» solo a 25 km del hueco; también donde falte algo a 100 km; hacer la cuenta con el hueco seco y con el hueco lloviendo. Con un hueco de 330 km puesto sobre la mayor tormenta de 5 días reales | De 26 837 casos con 20 % o más, seguían con un número a la mitad o menos 853, 2 a 32 y 100. Se callaban sin necesidad 4 958, 12 510 a 17 938 y 7 921 | La doble cuenta. En 431 imágenes reales no hubo ningún hueco así cerca del Perú: es un seguro, no algo de todos los días |
 | 11. Huecos más chicos | Sumar a la doble cuenta «sin dato» donde falte más del 5 % a menos de 50 km en alguna de las imágenes usadas. Con huecos de 160 km y franjas de 18 km puestos sobre la mayor tormenta de 8 días | De 97 471 casos con 20 % o más, los que seguían a la mitad o menos bajaron de 292 a 74 con el hueco y de 61 a 10 con la franja. Se callan 18 % y 67 % más celdas que antes | Se suma. En 810 cálculos con imágenes reales no calló ninguna celda. Queda algún número bajo: el peor bajó 52 puntos |
+| 12. Los rivales | pySTEPS (12 miembros), una U-Net con los mismos campos y la mezcla de la U-Net con los árboles | pySTEPS pierde en las cuatro ventanas. La red sola no llega a la regla. La mezcla gana 2,9 puntos en todo el Perú y 1,4 en la costa de 3 a 6 horas, y 3,3 en el examen | La mezcla pasa la regla. Entra en una PR aparte |
 
 ## Qué se guarda y cómo se corrige
 
@@ -190,7 +257,8 @@ marcadas en un lugar, y es falsa si en ninguna de las ventanas que cubrió llovi
 
 ## El reloj
 
-Corre en dos lugares: en Google Cloud, que no se duerme, y en una Mac que queda de respaldo. En los dos es el mismo programa.
+Corre en Google Cloud, que no se duerme, y en una Mac que queda de respaldo. Puede haber otro respaldo [al lado de un n8n](#el-respaldo-al-lado-de-n8n). En todos es el
+mismo programa.
 
 `tools/tormentas_equipo.py` corre en la Mac cada 15 minutos (launchd). Cada vuelta mira si hay una imagen nueva, calcula, revisa
 el documento contra el contrato, lo envía, cuenta un día terminado si toca, rehace las horas que faltaron y ordena lo guardado. Son
@@ -220,7 +288,7 @@ se sube al terminar.
 | Dos vueltas a la vez | No debería: cada una dura 10 minutos como mucho y son cada 15. Si pasa, la segunda en terminar no guarda y lo dice |
 | Un error del programa arruina lo guardado | Hay una copia de cada uno de los últimos siete días (`copia-lunes.tar`…), hecha antes de la primera vuelta del día. Se vuelve a una con `gcloud storage cp gs://…-memoria/copia-lunes.tar gs://…-memoria/tormentas.tar` |
 | Alguien borra lo guardado | Sigue sola con la copia más nueva, y lo dice |
-| Google se detiene | La Mac, si está despierta, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
+| Google se detiene | Un respaldo, si está despierto, envía en cuanto lo publicado se queda media hora atrás, y después cada 15 minutos hasta que la otra vuelva. La cuenta de los aciertos se queda en el último día de Google, con su fecha: a los 3 días se abre su incidencia |
 
 **Instalarla.** En [Cloud Shell](https://shell.cloud.google.com), la terminal que Google da en el navegador, con una cuenta que tenga la facturación
 activada y, si estaba en el periodo de prueba, pasada a cuenta completa: si no, a los 90 días Google detiene todo.
@@ -258,6 +326,79 @@ tope: a los 10 dólares del mes (36 soles) detiene Cloud Run en ese proyecto has
 gratis, así que un mes normal son 4 de esos 10 y se paga cero. Google tarda en enterarse de lo gastado, y lo que pase de ahí mientras tanto se paga. Sus páginas nombran Cloud Run sin
 decir si el tope alcanza a los trabajos programados, como este. `nube/tormentas/prueba.sh` corre el contenedor entero en cualquier computadora con docker, con la
 NOAA de verdad y un depósito y un tablero de mentira.
+
+### El respaldo al lado de n8n
+
+Cubre lo que la Mac no puede: que Google falle, llegue al tope de gasto o se termine su periodo de prueba mientras la Mac duerme. Es el mismo contenedor de
+Google, con lo guardado en un volumen de Docker, y `tools/tormentas_servidor.py` esperando pedidos. Cada 15 minutos, a los minutos 10, 25, 40 y 55, un flujo de n8n
+(`n8n/tormentas-respaldo/`) le pide una vuelta, mira el sitio y avisa si algo anda mal. Por qué así, en D12 y T380.
+
+**Cuándo envía.** Si la imagen publicada tiene 30 minutos o más que la suya, o una vez por semana para probar que puede («ensayo»). El primer ensayo sale al
+instalarlo: si la clave no sirve, se sabe ese día. Si no puede leer lo publicado, vale lo que leyó la vez anterior. Un ensayo lleva la cuenta de aciertos de Google y dura en la página hasta su vuelta siguiente, 15 minutos como mucho.
+La Mac hace lo mismo. Si las dos despiertan a la vez, queda el pronóstico más nuevo y desde ahí envía una sola.
+
+| Qué cubre | Qué no |
+|---|---|
+| Google caído, detenido por el tope o borrado | El sitio o su base caídos |
+| La Mac dormida o apagada | La NOAA sin imágenes |
+| Una clave vencida, dentro de la semana, y sin parar a los otros: la suya es aparte | Un error del cálculo: los tres corren el mismo |
+| | El radar: el SENAMHI rechaza los servidores de fuera del Perú |
+| | El propio servidor de n8n caído. Con Google y la Mac también detenidos, lo único que avisa es la incidencia de las 24 horas |
+
+**Qué hace falta.** Un n8n que corra en Docker, Docker Compose 2, 1 procesador, 1,5 GB de memoria mientras calcula (10 segundos; el resto del tiempo, 25 MB) y 3 GB de disco. Baja unos 330 MB al
+día. Sirve en servidores Intel, AMD y ARM.
+
+**Instalarlo**, en el servidor de n8n. `<n8n>` es el nombre de su contenedor, el que dice `docker ps`:
+
+```bash
+git clone --depth 1 https://github.com/PillB/observatorio-enso-peru && cd observatorio-enso-peru/nube/tormentas
+docker inspect --format '{{range $red, $_ := .NetworkSettings.Networks}}{{println $red}}{{end}}' <n8n>   # la red de n8n
+```
+
+Si dice `bridge`, que es la de Docker cuando no se eligió ninguna, en ella los contenedores no se encuentran por su nombre: se crea una y se agrega n8n, sin detenerlo. Va
+otra vez cada vez que se cree de nuevo el contenedor de n8n. Si dice `host`, así no se puede instalar.
+
+```bash
+docker network create n8n-tormentas && docker network connect n8n-tormentas <n8n>   # y la red es n8n-tormentas
+```
+
+Con el nombre de la red y la clave:
+
+```bash
+(umask 077; read -rp 'Red: ' red; read -rsp 'Clave: ' clave; printf 'RED_N8N=%s\nTABLERO_TORMENTAS_TOKEN=%s\n' "$red" "$clave" > .env)
+docker compose up --detach --build
+```
+
+**La clave** es la de `TABLERO_TORMENTAS_RESPALDO_TOKEN`, un secreto de Cloudflare propio de este respaldo: el propietario la inventa (`openssl rand -hex 32`), la pega en Cloudflare,
+lanza `observatory.yml` y, cuando termina, la entrega por un medio privado: antes de esa publicación no vale. Queda en `.env`, que git no sube, y en la configuración del contenedor:
+la puede leer quien maneje Docker en ese servidor. Si el respaldo dice `HTTP 401`, se corrige `.env` y se repite `docker compose up --detach`. **Para anularla:** borrar el secreto en
+Cloudflare y lanzar `observatory.yml`; deja de valer cuando termina, y no antes. En la dirección de un despliegue anterior tampoco sirve, aunque recuerde los secretos de su día.
+
+El contenedor no abre ningún puerto del servidor.
+
+En n8n se importa `n8n/tormentas-respaldo/enso-n8n-tormentas-respaldo.json`, se elige `Avisar fallas` en **Settings → Error workflow**, se prueba con **Execute workflow** y se
+activa. Si ese n8n tiene `N8N_SSRF_PROTECTION_ENABLED=true`, necesita además `N8N_SSRF_ALLOWED_HOSTNAMES=tormentas`.
+
+**Saber si anda.** La salida de «Revisar» dice `bien`, y `respaldo` qué hizo: `ensayo` la primera vez y `callo` después, mientras Google vaya al día; `nada nuevo` si se repite antes de que salga otra imagen, que son 10 minutos. `docker logs --tail 5
+tormentas` muestra las últimas vueltas. **Actualizarlo:** `git pull && docker compose up --detach --build`, en la misma carpeta. **Quitarlo:** desactivar el flujo, `docker compose down --volumes`, borrar `.env` y
+pedir que se anule la clave.
+
+| Lo que contesta `POST /vuelta` | Qué quiere decir |
+|---|---|
+| 200, `"resultado": "callo"` | Lo publicado va al día |
+| 200, `"resultado": "ensayo"` | Iba al día y envió igual, para probar que puede |
+| 200, `"resultado": "envio"` | El principal se detuvo y este está enviando |
+| 200, `"resultado": "nada nuevo"` | No hay una imagen nueva desde la vuelta anterior |
+| 409, `"resultado": "ocupado"` | La vuelta anterior no terminó |
+| 500, `"resultado": "falla"` | `fallas` dice por qué. Las más comunes están en la tabla de más abajo |
+
+`hizo` dice si calló, ensayó o envió, aunque otra cosa haya fallado en la misma vuelta. **Cuándo avisa n8n:** a la segunda vuelta que ve el mismo problema, a la tercera, y después cada
+6 horas. Uno que va y viene cuenta como uno solo hasta que pase una hora sin él, y el que se ve en una sola vuelta no avisa. Son problemas: que el respaldo falle o no conteste, que esté enviando él
+porque Google se detuvo, que el sitio no conteste, y que el último pronóstico tenga más de 45 minutos. Sin contenedor también sirve: con `calcula` vacío en «Configuración», el flujo solo mira
+el sitio.
+
+`nube/tormentas/prueba-n8n.sh` corre todo junto con docker: el contenedor, el flujo en un n8n de verdad, la NOAA de verdad y un tablero de mentira. Es para la computadora de quien lo
+cambia: donde el respaldo está instalado no corre, porque usa los mismos nombres.
 
 ### Si se apaga, se duerme o se corta
 
@@ -306,7 +447,7 @@ llavero y repetir los dos pasos.
 la Mac entre en reposo automáticamente con el adaptador conectado y la pantalla apagada*. Con batería se duerme.
 
 **Si se detiene:** a los 90 minutos de la última imagen la página deja de mostrar proyección y dice que no hay dato. A las 24
-horas se abre la incidencia «No se calculan las tormentas»; antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
+horas se abre la incidencia «No se calculan las tormentas» (el flujo de n8n, si está, avisa en cosa de una hora); antes no, porque una Mac duerme de noche (cuando lleve unos días en Google, ese plazo se
 baja). `--estado` dice qué falla: el de `tormentas_equipo.py` en la Mac y el de `instala.sh` en Cloud Shell. Si se detuvo a propósito, la variable del repositorio `TORMENTAS` con el valor `no` cierra el aviso.
 
 **Otras incidencias que se abren y se cierran solas:** falta un modelo del tiempo; la cuenta de aciertos se atrasa más de 3
@@ -344,8 +485,9 @@ la lista del departamento (hecha con OpenStreetMap) y filtra ahí mismo: ni este
 - **Permiso.** La Ley 24031, art. 4 j, le encarga al SENAMHI «otorgar conformidad a la información meteorológica» que se use en
   el país, y la RM 173-2015-PCM reserva las alertas a los organismos técnicos. Hacen falta una consulta legal y una carta al
   SENAMHI antes de difundirla (T38).
-- **Pluviómetros.** Lo que «ocurrió» es también lo que ve el satélite: no ve bien la lluvia de nubes bajas y cálidas. Falta
-  comprobarlo contra las estaciones del SENAMHI de cada hora.
+- **Pluviómetros.** Lo que «ocurrió» es también lo que ve el satélite: no ve bien la lluvia de nubes bajas y cálidas. Se
+  comprobó por día con el SENAMHI y cada 10 minutos en el sur de Colombia ([lo que salió](#lo-que-salió)). Falta comprobarlo por hora en el Perú.
+- **La red mezclada con los árboles.** Pasó la regla y todavía no está en la página.
 - **Radar.** El SENAMHI publica [una imagen cada 5 minutos](https://observatorio.senamhi.gob.pe/investigadores/tiempo/radar), unos
   7 minutos después de medir: en Piura e Ica, la lluvia estimada en mm/h (dice «producto experimental»); en Lima, solo la fuerza
   del eco. También publica cada hora un informe en PDF con lo que espera en las dos horas siguientes. Sus términos permiten
@@ -380,7 +522,7 @@ Alternativas: dibujar el recorrido a 4 horas, como en los huracanes; o dar solo 
 
 Alternativas: una red convolucional como las de radar (MetNet, DGMR); o mover la lluvia sin cambiarla.
 
-1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: se vuelve a mirar con un año de datos.
+1. Las redes ganan con años de radar y muchas tarjetas gráficas. Aquí hay 108 días y una computadora personal. Gap: con esos mismos días, una red mezclada con los árboles gana 2,9 puntos ([lo que salió](#lo-que-salió)); falta llevarla a la página.
 2. Los árboles podrían aprender un capricho de pocos días. Fixed: sentido impuesto, y prueba por bloques de días y hacia adelante.
 3. Una regresión logística da casi lo mismo con menos piezas. Fixed: se midió hacia adelante. En la costa empata; en todo el país anuncia menos con las mismas marcas falsas.
 4. El clima de 2026-2027 no se parece al de 2025. Fixed: la prueba hacia adelante ajusta antes de noviembre y prueba en la temporada de lluvias.
@@ -392,7 +534,7 @@ Alternativas: descartar todo lo que lleve una marca, como se hizo al comienzo; o
 
 1. Descartarla borraba la mitad de las celdas con 5 mm/h o más. Fixed: se lee por bits, y la lectura se detiene si la NOAA cambia lo que dice el bit 6. Que ahí se usaron las zonas vecinas es una deducción nuestra, no palabras de la NOAA.
 2. Lo estimado así puede ser menos exacto. Trade-off T33: frente a CMORPH, en 30 días, la correlación de esas celdas es 0,28 y la de las demás 0,13; exageran la intensidad 1,5 veces.
-3. CMORPH y el GOES se calibran con microondas, así que no son del todo independientes. Gap: falta comprobar con pluviómetros.
+3. CMORPH y el GOES se calibran con microondas, así que no son del todo independientes. Fixed: se comprobó con pluviómetros del SENAMHI y del IDEAM ([lo que salió](#lo-que-salió)); sale peor que contra el satélite.
 4. IMERG y CMORPH llegan horas tarde. Does not apply: no sirven para avisar, sí para comparar.
 5. El umbral de 5 mm/h del satélite no es el de un pluviómetro. Trade-off T32.
 
@@ -472,3 +614,15 @@ solo la Mac. El propietario eligió Google el 28 de diciembre, después de ver c
 3. Montar el depósito como si fuera un disco habría dejado el programa igual. Does not apply: Google dice que ahí no hay turnos entre dos que escriben, y serían unas 100 000 escrituras al mes. Un solo archivo, y solo encima de la versión que se leyó.
 4. Una máquina virtual tendría su disco y el programa no cambiaría. Does not apply: tiene 1 GB de memoria y el cálculo usa hasta 0,7, y alguien tendría que mantenerla al día.
 5. Con dos que calculan, la página podría mostrar una cuenta de aciertos un rato y otra después. Fixed: la de respaldo calla mientras la otra vaya al día, y si envía lleva la cuenta de la otra (`test_lo_que_envia_el_respaldo_lleva_la_cuenta_de_la_otra`).
+
+### D12. Un segundo respaldo, al lado de n8n
+
+Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vuelta; que encienda una corrida de GitHub Actions; o que solo avise. El propietario pidió el
+28 de diciembre que el n8n de un colega sea respaldo.
+
+1. Un respaldo que nadie usa se descubre roto el día que hace falta: la clave cambió, o el tablero ya no recibe ese documento. Fixed: envía uno de verdad al instalarlo y otro cada semana (`test_una_vez_por_semana_el_respaldo_envia_para_probar_que_puede`). Trade-off T380: una vez por semana y durante 15 minutos la página muestra el cálculo del respaldo.
+2. Los nodos de n8n parecen el lugar natural para calcular. Does not apply: el de código [corta a los 60 segundos](https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/task-runners.md) y no trae estas bibliotecas, y el que corre órdenes viene [apagado desde n8n 2](https://docs.n8n.io/changelog/v20-breaking-changes). Un contenedor aparte, al que se llama por HTTP, no toca al n8n del colega.
+3. Pedirle a Google otra vuelta sirve solo si falló su reloj, no si está caído, sin saldo o borrado. Y GitHub Actions no es un servidor para una aplicación, según sus términos (D5). Por eso calcula aparte.
+4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token` y `en la dirección de un despliegue anterior`, en `tablero_tormentas.test.mjs`). Trade-off T380: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule y termine la publicación siguiente.
+5. Con dos respaldos, los dos despiertan a la vez y uno recibe un «no» del tablero, que parecería una falla. Fixed: si el tablero contesta que ya tiene uno más nuevo, calla; y desde ahí envía uno solo (`test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta`). Que le ganen a Google sí es una falla.
+6. Cuatro avisos por hora durante una noche hacen que nadie los lea. Fixed: avisa a la segunda vuelta con el mismo problema, a la tercera y después cada 6 horas, también si va y viene (`tormentas-respaldo.test.mjs`). Lo que falla una vuelta sí y una no nunca avisa: el respaldo sigue andando la mitad del tiempo, y si por eso lo publicado se atrasa, avisa eso.

@@ -1,24 +1,27 @@
 // Lo que cada persona elige ver y en qué orden. Solo presentación: nunca los datos, los permisos ni las reglas de gravedad.
-// Se guarda en este navegador: identificadores de secciones y temas, y un peso de 0 a 2 de lo que se quitó. Nunca una cifra, un
-// nombre ni un lugar (docs/tablero/preferencias.md).
+// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, un peso de 0 a 2 de lo que se quitó, y de cada
+// fórmula, su límite y los departamentos que elige. Nunca un dato, un resultado ni un nombre (docs/tablero/preferencias.md).
+import { DE_BASE, disenoDe } from './disenos.js';
+import { CUANTAS, revisaFormula } from './formulas.js';
+import { TEMAS } from './temas.js';
+
 const CLAVE = 'enso-tablero-preferencias-v1';
 
 export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios duran hasta que cierre o recargue la página.';
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
-export const SECCIONES = { amanecio: ['afuera', 'nocuadra', 'adentro'], viene: ['lluvia', 'zonas', 'medidas'] };
-export const SECCION = { afuera: 'Afuera', nocuadra: 'No cuadra', adentro: 'Adentro', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
-/** El orden en un teléfono: lo que hay que verificar, primero. Una sección que falte aquí entra detrás de su vecina. */
-const EN_TELEFONO = { amanecio: ['nocuadra', 'afuera', 'adentro'] };
-/** Las que se pliegan a un lado. «Afuera» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
-export const SE_PLIEGAN = ['nocuadra', 'adentro', 'zonas', 'medidas'];
+export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['previstos', 'mapa-viene', 'medidas'] };
+export const SECCION = { afuera: 'Frente externo', mapa: 'Mapa', adentro: 'Frente interno', previstos: 'Frente externo', 'mapa-viene': 'Mapa', medidas: 'Medidas y señales' };
+/** Las que se pliegan a un lado. «Frente externo» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
+export const SE_PLIEGAN = ['mapa', 'adentro', 'mapa-viene', 'medidas'];
 
-const CON_ORDEN = ['amanecio', 'viene', 'temas', 'bloques'];
-const SE_OCULTAN = ['temas', 'bloques'];
-/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve.
- * «No cuadra» empieza plegada, para darle su ancho a «Afuera»: la tira dice cuántos casos hay y un clic la abre. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: ['nocuadra'], ocultos: {} });
+/** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */
+const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
+const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
+/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
+/** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [] });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -30,30 +33,14 @@ export function enOrden(ids, guardado = []) {
   return lista;
 }
 
-/** La lluvia ocupa todo el ancho: va arriba o abajo de las otras dos, nunca en medio. */
-const enRenglones = (ids) => {
-  const chicas = ids.filter((id) => id !== 'lluvia');
-  return ids[0] === 'lluvia' ? [['lluvia'], chicas] : [chicas, ['lluvia']];
-};
-
-/** Las secciones de una pantalla por renglones, en el orden de la persona. */
-export function renglones(pref, pantalla, apilada = false) {
-  const ids = enOrden(enOrden(SECCIONES[pantalla], apilada ? EN_TELEFONO[pantalla] : []), pref.orden[pantalla]);
-  return pantalla === 'viene' ? enRenglones(ids) : [ids];
-}
+/** Las secciones de una pantalla, en el orden de la persona. Las dos van en un solo renglón. */
+export const renglones = (pref, pantalla) => [enOrden(SECCIONES[pantalla], pref.orden[pantalla])];
 
 const corre = (lista, x, a) => { const sin = lista.filter((y) => y !== x); return [...sin.slice(0, a), x, ...sin.slice(a)]; };
 
 /** Mueve ``id`` ``paso`` lugares, hacia el principio (negativo) o hacia el final. En el borde no cambia nada. */
 export function movido(lista, id, paso) {
   return corre(lista, id, Math.min(lista.length - 1, Math.max(0, lista.indexOf(id) + paso)));
-}
-
-/** Lo mismo entre renglones: quien está en el borde del suyo se lleva el renglón entero. */
-export function movidoEnRenglones(filas, id, paso) {
-  const suya = filas.find((f) => f.includes(id)), dentro = movido(suya, id, paso);
-  if (dentro.join() !== suya.join()) return filas.map((f) => (f === suya ? dentro : f)).flat();
-  return corre(filas, suya, Math.min(filas.length - 1, Math.max(0, filas.indexOf(suya) + paso))).flat();
 }
 
 // --- Los cambios. Cada uno devuelve otra vista; ninguno toca la anterior --------------------------------------------
@@ -72,7 +59,29 @@ export function conOculto(pref, lista, id, peso) {
 }
 export const conTodos = (pref, lista) => ({ ...pref, ocultos: { ...pref.ocultos, [lista]: {} } });
 
-export const esDeSiempre = (pref) => pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+export const conDiseno = (pref, id) => ({ ...pref, diseno: disenoDe(id).id });
+/** Los números de un tema; si son los de siempre, no se guardan: así uno nuevo se ve cuando llegue. */
+export function conNumerosDe(pref, tema, ids, original) {
+  const { [tema]: _, ...demas } = pref.numeros;
+  return { ...pref, numeros: !ids.length || ids.join() === original.join() ? demas : { ...demas, [tema]: ids } };
+}
+/** Una fórmula nueva, con el primer id libre. Devuelve también ese id; '' si no se entiende o ya hay muchas. */
+export function conFormula(pref, x) {
+  const usados = pref.formulas.map((f) => f.id), n = Array.from({ length: CUANTAS + 1 }, (_, k) => k + 1).find((k) => !usados.includes(`f${k}`)), f = revisaFormula({ ...x, id: `f${n}` });
+  return f && pref.formulas.length < CUANTAS ? { pref: { ...pref, formulas: [...pref.formulas, f] }, id: f.id } : { pref, id: '' };
+}
+/** La fórmula se va de la lista y del tema que la mostraba. */
+export function sinFormula(pref, id) {
+  const numeros = Object.entries(pref.numeros).map(([t, ids]) => [t, ids.filter((x) => x !== id)]).filter(([, ids]) => ids.length);
+  return { ...pref, numeros: Object.fromEntries(numeros), formulas: pref.formulas.filter((f) => f.id !== id) };
+}
+
+/** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
+export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !Object.keys(pref.numeros).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+
+export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length;
+/** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
+export const original = (pref) => ({ ...DE_SIEMPRE, formulas: pref.formulas });
 
 // --- Guardar y leer ------------------------------------------------------------------------------------------------
 
@@ -83,10 +92,23 @@ const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x)
 const cada = (x, claves, vale) => esObjeto(x) && Object.entries(x).every(([k, y]) => claves.includes(k) && vale(y));
 const sonPesos = (x) => esObjeto(x) && esLista(Object.keys(x)) && Object.values(x).every(esPeso);
 
+/** Una vista guardada antes del rediseño: el mapa toma el lugar de «No cuadra», y lo de las doce filas se deja. */
+function deHoy({ temas: _, ...queda }) {
+  return queda.amanecio ? { ...queda, amanecio: queda.amanecio.map((id) => (id === 'nocuadra' ? 'mapa' : id)) } : queda;
+}
+
+/** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
+function agregado({ diseno, numeros = {}, formulas = [] }) {
+  if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
+  const son = formulas.map(revisaFormula).filter(Boolean);
+  return { diseno: disenoDe(diseno).id, numeros: Object.fromEntries(Object.entries(numeros).filter(([t]) => TEMAS.some((x) => x.id === t))), formulas: son.filter((f, k) => son.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS) };
+}
+
 /** Lo guardado, ya revisado, o null si no se entiende. Se guarda lo oculto y no lo visible: así un tema nuevo se ve. */
 export function revisa(x) {
   if (x?.v !== 1 || !esLista(x.plegadas) || !cada(x.orden, CON_ORDEN, esLista) || !cada(x.ocultos, SE_OCULTAN, sonPesos)) return null;
-  return { v: 1, orden: x.orden, plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: x.ocultos };
+  const mas = agregado(x);
+  return mas && { v: 1, orden: deHoy(x.orden), plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: deHoy(x.ocultos), ...mas };
 }
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */

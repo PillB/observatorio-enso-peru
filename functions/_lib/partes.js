@@ -73,7 +73,7 @@ function missing(status, name) {
 }
 
 function headersFor(file, parts, index) {
-  const h = { 'Content-Type': file.type, 'Cache-Control': 'public, max-age=300', 'X-Partes': String(parts.length) };
+  const h = { 'Content-Type': file.type, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex', 'X-Partes': String(parts.length) };
   if (index.publicationId) h['X-Publicacion'] = index.publicationId;
   return h;
 }

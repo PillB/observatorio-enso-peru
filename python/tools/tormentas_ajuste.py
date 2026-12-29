@@ -37,8 +37,9 @@ from typing import Callable, Iterable, Iterator
 import httpx
 import numpy as np
 
+from enso import disco
 from enso.tablero.pro_red import FuenteError, pide
-from enso.tormentas import ambiente, arboles, archivo, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
+from enso.tormentas import ambiente, arboles, comprueba, documento, ecmwf, gfs, goes, malla, modelo, movimiento, rasgos, recalibra
 from enso.tormentas.rasgos import CON_TIEMPO, DEMORA_MIN, FUERTE, VENTANAS
 
 UTC = timezone.utc
@@ -86,7 +87,7 @@ def bajar_europeo(corrida: datetime, cache: Path, cliente: httpx.Client) -> str:
                 raise
     buf = io.BytesIO()
     np.savez_compressed(buf, **a.campos)
-    archivo.escribe(destino, buf.getvalue())
+    disco.escribe(destino, buf.getvalue())
     return "bajada"
 
 
@@ -650,7 +651,7 @@ def _lectura(ficha: dict) -> list[str]:
         f"- **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran {_pct(solo_modelos['peru']['mejoraPct'])} sobre lo "
         f"habitual en todo el Perú y {_pct(solo_modelos['costa']['mejoraPct'])} en la costa; con el satélite, {_pct(todo['peru']['mejoraPct'])} y "
         f"{_pct(todo['costa']['mejoraPct'])}. En la primera hora manda el satélite.",
-        "- **Lo que «ocurrió» también lo dijo el satélite.** Contra pluviómetros los números pueden salir distintos, y no se midió.", ""]
+        "- **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).", ""]
 
 
 def informe(ficha: dict) -> str:

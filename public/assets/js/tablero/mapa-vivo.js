@@ -1,0 +1,100 @@
+// Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
+// cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
+import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
+import { DEP_NAMES } from '../lib/departamentos.js';
+import { html } from '../lib/dom.js';
+import { caja } from './cortes-geo.js';
+import { capaDe, dondeDe, pinesDe } from './donde.js';
+import { gravedadDe } from './gravedad.js';
+import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
+
+const DEPTOS = Object.keys(DEP_NAMES);
+/** «Dónde coinciden» abre por departamento: dengue, ríos y camas solo se saben así, y por provincia la suma sale más baja que en la lista. */
+const abrePorDepto = (capa) => capa === 'coinciden';
+export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, activos: TEMAS_CUENTAN, kpi: '' });
+
+/** Cambia un tema de los que se cuentan. El último no se apaga: un mapa que no cuenta nada no dice nada. */
+export function conTema(estado, id) {
+  const quedan = estado.activos.includes(id) ? estado.activos.filter((x) => x !== id) : TEMAS_CUENTAN.filter((x) => x === id || estado.activos.includes(x));
+  return quedan.length ? { ...estado, activos: quedan } : estado;
+}
+
+/** Qué se puede dibujar con lo que llegó, de lo más fino a lo más simple. */
+export function queDibuja(estado, capa, { pais, distritos, falla }) {
+  if (capa.falta) return 'sindato';
+  if (estado.depto && distritos[estado.depto]) return 'depto';
+  if (!pais) return falla ? 'falla' : 'espera';
+  return !estado.depto && !estado.porDepto && capa.finos.size && DEPTOS.every((d) => distritos[d]) ? 'detalle' : 'pais';
+}
+const DIBUJA = {
+  sindato: (_, capa) => html`<p class="tb-vacio">Sin dato para esta capa: ${capa.motivo}.</p>`,
+  falla: () => html`<p class="tb-vacio" role="status">El mapa no cargó; se vuelve a pedir cada minuto. La lista dice lo mismo.</p>`,
+  espera: () => html`<p class="tb-vacio" role="status">Cargando el mapa…</p>`,
+  depto: ({ depto }, capa, { distritos }, pines) => mapaDepto(capa, depto, distritos[depto], pines),
+  detalle: (_, capa, { pais, distritos }, pines) => mapaDetalle(capa, pais, distritos, pines),
+  pais: (_, capa, { pais }, pines) => mapaPais(capa, pais, pines),
+};
+export const dibujoDe = (estado, capa, datos, pines) => DIBUJA[queDibuja(estado, capa, datos)](estado, capa, datos, pines);
+
+/** Lo que falta del dibujo pedido, para decirlo debajo. */
+export function faltaDe(estado, capa, { pais, distritos, falla }) {
+  const quiere = estado.depto ? [estado.depto] : !estado.porDepto && capa.finos.size ? DEPTOS : [];
+  if (!pais || quiere.every((d) => distritos[d])) return '';
+  return falla ? 'El detalle por provincia no cargó: va por departamento.' : 'Cargando el detalle por provincia…';
+}
+
+/** Una huella de lo que pinta una capa: si es la misma, el dibujo también. Con todo lo leído, y no solo el color: una cifra que cambiaba
+ * dentro de su tramo se quedaba vieja en el mapa mientras la lista ya decía la nueva. */
+const huella = (m) => JSON.stringify([...m]);
+
+/** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
+function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) {
+  if (!kpi || !pais || !donde.lugares.length) return '';
+  const cerca = depto && distritos[depto] ? caja(Object.values(distritos[depto])) : null;
+  const pines = pinesDe({ ...donde, lugares: donde.lugares.filter((x) => !depto || x.depto === depto) }, pais, estaciones);
+  return pines.length ? dibujaPines(pines, kpi, cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width, donde.porValor) : '';
+}
+
+/** Otra vez el mismo número lo quita. ``capa``: la suya; si no tiene, queda la que se miraba. */
+function conNumero(estado, id, capa) {
+  if (estado.kpi === id) return { ...estado, kpi: '' };
+  return { ...estado, kpi: id, capa: capa || estado.capa, porDepto: !capa && estado.porDepto, depto: '' };
+}
+
+export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }) }) {
+  let estado = INICIAL, antes = '', filasDe = null, capas = null, activosDe = null, donde = null;
+  const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
+  const capa = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
+  function pide() {
+    if (!capas) return;
+    limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
+  }
+  return {
+    /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
+    sigue(filas) {
+      if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
+      donde = estado.kpi ? dondeDe(numero(estado.kpi, filas), filas) : null;
+      return { ...estado, donde, capas, capa: capa(), falta: faltaDe(estado, capa(), limites.datos) };
+    },
+    pide,
+    /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
+    deja(ids) { if (estado.kpi && !ids.includes(estado.kpi)) { estado = { ...estado, kpi: '' }; donde = null; } },
+    /** Pone el dibujo en su lugar, si está a la vista y cambió. */
+    pinta() {
+      const sitio = raiz();
+      if (!sitio || !capas) return;
+      const c = capa(), clave = [estado.capa, estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones())].join('|');
+      if (clave === antes && sitio.childElementCount) return;
+      antes = clave;
+      sitio.innerHTML = dibujoDe(estado, c, limites.datos, pinesDelNumero(estado, donde, limites.datos, estaciones())).toString();
+    },
+    acciones: {
+      capa: (id) => pone({ ...estado, capa: id, porDepto: abrePorDepto(id), kpi: '' }),
+      kpi: (id) => pone(conNumero(estado, id, capaDe(numero(id, filasDe)))),
+      cuenta: (id) => pone(conTema(estado, id)),
+      depto: (codigo) => pone({ ...estado, depto: codigo }),
+      pais: () => pone({ ...estado, depto: '' }),
+      corte: () => pone({ ...estado, porDepto: !estado.porDepto }),
+    },
+  };
+}

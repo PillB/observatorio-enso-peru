@@ -4,16 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deDocs, deLoQueViene } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const CONTRATO = new URL('../../../docs/tablero/contrato/', import.meta.url);
 const { contrastar } = await import(new URL('contraste.js', JS));
 const { faltantes, noAtiende, nombreAmbito, registros, tablaMedidas, tablaPeligros } = await import(new URL('detalle.js', JS));
-const { detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
+const { agrupa, detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } = await import(new URL('fuentes.js', JS));
 const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
-const { diasTabla, lluvia, medidas, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
+const { medidas, modelos, porDecidir, proximo, zonas } = await import(new URL('modelo2.js', JS));
 const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
-const { CABEN, detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
-const { filaMedida, pantalla2 } = await import(new URL('pantalla2.js', JS));
+const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { CABEN, filaMedida, pantalla2, tablaZonas } = await import(new URL('pantalla2.js', JS));
 const { abrirDetalle } = await import(new URL('piezas.js', JS));
 
 const lee = (ruta) => JSON.parse(readFileSync(new URL(ruta, CONTRATO), 'utf8'));
@@ -89,14 +91,19 @@ function otro(campo, valor, p) {
   return /^\d{4}-/.test(valor) ? '2027-01-08' : 'Otro texto';
 }
 
+test('una medida que vence en otro año lo dice: a fin de año «5 ene» no decía de cuál', () => {
+  const vence = (dia, ahora) => medidas({ registros: [{ ...de(DOCS, 'medida:1'), estado: 'en_curso', vence: dia }] }, Date.parse(ahora))[0].fecha;
+  assert.deepEqual([vence('2027-01-05', '2026-12-29T12:00:00Z'), vence('2027-01-05', '2027-01-01T04:59:00Z'), vence('2027-01-05', '2027-01-01T05:00:00Z'), vence(null, '2027-01-01T05:00:00Z')], ['5 ene 2027', '5 ene 2027', '5 ene', 'Sin fecha'], 'el año cambia a medianoche de Lima');
+});
+
 /** Todo lo que se puede llegar a leer, en un solo texto. */
 function todo(docs) {
   const t = AHORA, estaciones = { 'EST-DEMO-1': [-5.19, -80.63] }, contraste = contrastar(docs, t, { estaciones }), tabla = agencias(docs, t, estaciones);
   const filas = afuera(docs, t), bloques = adentro(docs.interno, t, tabla), v = { t, docs, agencias: tabla, filas, proximo: proximo(docs, t) };
   for (const x of contraste.lineas) x.zona = x.lugar;
   return [
-    pantalla1({ ...v, contraste, bloques, demo: {} }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
-    pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
+    pantalla1({ ...deDocs(docs, t, tabla), proximo: v.proximo }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
+    pantalla2(deLoQueViene(docs, t), t), tablaZonas(zonas(docs, t), modelos(docs.prospectiva, t)),
     ...['continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion'].map((x) => registros(x, v, zona)), ...filas.map((f) => detalleDimension(f, t)),
     tablaMedidas(v), tablaPeligros(peligros(v)), detalleVencidos(bloques, t, (tipo, a) => a),
   ].join('\n');
@@ -135,12 +142,12 @@ test('medidas: primero lo que espera decisión, de lo que vence antes a lo que v
     m('vencida', 'aprobada', '2027-01-02'), m('hecha', 'terminada', '2027-01-02')] }, AHORA);
   assert.deepEqual(l.map((x) => x.titulo), ['vencida', 'propuesta cercana', 'propuesta lejana', 'propuesta sin fecha', 'en curso']);
   assert.equal(porDecidir(l), 3);
-  assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Propuesta · largo plazo · Canales/);
+  assert.match(texto(filaMedida(l[1])), /6 ene propuesta cercana Por decidir · largo plazo · Canales/);
   assert.match(texto(filaMedida(l[0])), /Vencida vencida Aprobada · corto plazo · Canales · 2 ene/);
-  const titulo = (lista) => texto(pantalla2({ tabla: [], dias: [], zonas: [], medidas: lista, senales: [], avances: [], corrida: null, demo: {}, hayInterno: true }, AHORA));
+  const titulo = (lista) => texto(pantalla2(deLoQueViene(DOCS, AHORA, { medidas: lista, senales: [] }), AHORA));
   assert.match(titulo(l), /Medidas y señales Por decidir: 3 de 5 /);
-  assert.match(titulo(Array(4).fill(l[4])), /Medidas y señales Ver las 4 /);
-  assert.doesNotMatch(titulo(Array(3).fill(l[4])), /Por decidir|Ver las/);
+  assert.match(titulo(Array(CABEN.medidas + 1).fill(l[4])), new RegExp(`Medidas y señales Ver las ${CABEN.medidas + 1} `));
+  assert.doesNotMatch(titulo(Array(CABEN.medidas).fill(l[4])), /Por decidir|Ver las/);
 });
 
 // --- T14: qué está atrasado ----------------------------------------------------------------------------------------
@@ -154,9 +161,48 @@ test('fuentes: las atrasadas primero, con su último dato, su plazo y lo que afe
   const d = structuredClone(DOCS.externo);
   d.fuentes.push({ ...d.fuentes[0], id: 'mano', institucion: 'INDECI', clase: 'manual', estado: 'sin_dato', datosHasta: null });
   const dice = texto(detalleFuentes(d, AHORA));
-  assert.match(dice, /Atrasada CDC Perú .*: Sala de dengue 12 dic 21 días Salud Sin dato SUTRAN .* — 24 h Transporte Al día SENAMHI/);
+  assert.match(dice, /Atrasada CDC Perú .*: Sala de dengue Última semana publicada: 49 de 2026\. 12 dic 21 días Salud Sin dato SUTRAN .* registro manual\. — 24 h Transporte Al día SENAMHI/);
   assert.match(dice, /no cuentan aquí: INDECI\./);
   assert.deepEqual([plazo(3), plazo(48), plazo(62 * 24)], ['3 h', '48 h', '62 días']);
+});
+
+const quebradas = (cambia = () => {}) => {
+  const d = structuredClone(DOCS.externo), base = d.fuentes.find((f) => f.id === 'senamhi-umbrales');
+  const capa = (n) => ({ ...base, id: `q${n}`, producto: `Capa ${n}`, estado: 'atrasado', datosHasta: '2027-01-02T05:00:00Z', maxAtrasoHoras: 38, detalle: 'SENAMHI no muestra nada más nuevo' });
+  d.fuentes.push(...[1, 2, 3, 4, 5].map(capa));
+  cambia(d);
+  return d;
+};
+
+test('fuentes: cinco capas del mismo aviso son una fila que dice cuántas junta, y la cuenta sigue cuadrando', () => {
+  const d = quebradas(), filas = agrupa(estadoFuentes(d, AHORA)), junta = filas.find((g) => g.length > 1);
+  assert.deepEqual(junta.map((f) => f.id), ['q1', 'q2', 'q3', 'q4', 'q5']);
+  assert.equal(filas.flat().length, fuentesAlDia(d, AHORA).total);
+  assert.equal(filas.flat().filter((f) => f.alDia).length, fuentesAlDia(d, AHORA).bien);
+  assert.match(texto(detalleFuentes(d, AHORA)), /Atrasada SENAMHI, 5 fuentes: Capa 1 .*; Capa 5 .* SENAMHI no muestra nada más nuevo\./);
+  const primeraAlDia = filas.findIndex((g) => g[0].alDia);
+  assert.ok(filas.slice(primeraAlDia).every((g) => g[0].alDia), 'las atrasadas van primero');
+});
+
+test('fuentes: la que se queda atrás de sus pares, vence en otro plazo o tiene otro motivo va sola', () => {
+  for (const cambio of [{ datosHasta: '2027-01-01T05:00:00Z' }, { maxAtrasoHoras: 40 }, { detalle: 'No respondió' }, { institucion: 'MTC' }]) {
+    const filas = agrupa(estadoFuentes(quebradas((d) => Object.assign(d.fuentes.find((f) => f.id === 'q3'), cambio)), AHORA));
+    assert.deepEqual(filas.filter((g) => g.some((f) => f.id.startsWith('q'))).map((g) => g.length).sort(), [1, 4], JSON.stringify(cambio));
+  }
+});
+
+test('fuentes: la que vence con la pantalla abierta lo dice, y un robot callado también', () => {
+  const dice = (h) => texto(detalleFuentes(DOCS.externo, AHORA + h * 3600e3));
+  assert.doesNotMatch(dice(0), /Venció después|nuestro robot/);
+  assert.match(dice(2.5), /Umbrales de precipitación por estación Venció después de nuestra última lectura, 07:06/);
+  assert.doesNotMatch(dice(2.5), /nuestro robot/);
+  assert.match(dice(3), /nuestro robot no trajo datos nuevos/); // el documento es de las 07:06 y AHORA son las 07:10
+});
+
+test('fuentes: la que llega sin ninguna fecha dice «Sin dato», no que venció', () => {
+  const d = quebradas((x) => Object.assign(x.fuentes.find((f) => f.id === 'q3'), { estado: 'ok', datosHasta: null, detalle: null }));
+  const f = estadoFuentes(d, AHORA).find((x) => x.id === 'q3');
+  assert.deepEqual([f.alDia, f.porque], [false, '']);
 });
 
 test('vencidos: un reporte que está vencido y además figura como faltante cuenta una vez, con su nombre', () => {
@@ -173,24 +219,23 @@ test('vencidos: un reporte que está vencido y además figura como faltante cuen
 
 test('la franja dice de quién es el corte y solo abre lista donde hay algo que ver', () => {
   const dice = (docs, bloques) => franja({ docs, bloques, t: AHORA });
-  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte de afuera', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
+  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte externo', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
   assert.deepEqual(dice({ externo: null }, null).map((x) => [x.cuanto, x.abre]), [['sin dato', ''], ['sin dato', ''], ['sin dato', '']]);
   assert.equal(dice(DOCS, [{ vencidos: 0 }])[2].abre, '');
 });
 
 // --- T18 -----------------------------------------------------------------------------------------------------------
 
-test('«Ver todo» cuenta todos los casos, no solo los que no cupieron', () => {
-  const linea = (n) => ({ resultado: 'no_cuadra', titulo: 'x', zona: 'y', accion: 'z', evidencias: [], incluye: Array(n).fill(0) });
-  const pie = (...l) => texto(pantalla1({ filas: [], bloques: null, contraste: { lineas: l, cuadran: 1, faltan: 0 }, proximo: null, demo: {} }, AHORA));
-  assert.match(pie(...Array.from({ length: CABEN }, () => linea(1)), linea(3)), new RegExp(`Ver todo \\(${CABEN + 3}\\) `));
-  assert.doesNotMatch(pie(...Array.from({ length: CABEN }, () => linea(1))), /Ver todo/);
+test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista entera y no sale si no hay nada', () => {
+  const con = (contraste) => /<button[^>]*data-todas[^>]*>Por verificar <b>(\d+)<\/b>/.exec(String(pantalla1({ ...deDocs(DOCS, AHORA), contraste }, AHORA)))?.[1];
+  const lineas = (n) => Array.from({ length: n }, () => ({ incluye: [{}, {}] }));
+  assert.deepEqual([con({ lineas: lineas(6) }), con({ lineas: [] }), con({ lineas: lineas(6), sinInterno: true })], ['12', undefined, undefined], 'cuenta casos, no grupos');
 });
 
 test('una ventana con datos inventados dice cuáles', () => {
   const d = { open: true, querySelector: () => ({ focus() {} }) };
   abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
-  assert.match(texto(d.innerHTML), /Lluvia Adentro: datos de ejemplo Cerrar/);
+  assert.match(texto(d.innerHTML), /Lluvia Frente interno: datos de ejemplo Cerrar/);
   abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });
   assert.doesNotMatch(d.innerHTML, /ejemplo/);
 });

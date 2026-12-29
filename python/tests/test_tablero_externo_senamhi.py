@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from enso.tablero import ext_senamhi as s
-from enso.tablero.ext_base import FuenteCaida, departamentos, desde_iso
+from enso.tablero.ext_base import FuenteCaida, departamentos, desde_iso, distritos
 from tests.test_tablero_externo import FIXTURES, contexto
 
 AHORA = "2026-12-24T15:19:00Z"  # 10:19 de Lima, cuando se guardaron las respuestas
@@ -310,9 +310,39 @@ def test_embalses():
     filas = leido(s.embalses)
     poechos = filas["embalse:N_POE001"]
     assert (poechos["valor"], poechos["datosHasta"], poechos["estado"]) == (12.22, "2026-12-23T05:00:00Z", "vigente")
-    # A más de 7 días: El Frayle (12 nov), Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h).
+    # A más de 7 días: Sistema de Lagunas (30 nov), Jarumas (15 dic) y Lagunillas (17 dic, 7 d 10 h). El Frayle (12 nov) lo da
+    # la AUTODEMA.
     viejos = sorted(i["ambito"]["nombre"].split(" (")[0] for i in filas.values() if i["estado"] == "atrasado")
-    assert viejos == ["El Frayle", "Jarumas", "Lagunillas", "Sistema De Lagunas"]
+    assert viejos == ["Jarumas", "Lagunillas", "Sistema De Lagunas"]
+
+
+def test_un_distrito_escrito_de_otra_forma_por_el_senamhi_tiene_su_codigo():
+    """Los cinco que el 28 de diciembre salieron sin código; el nombre cortado solo vale si es el único de su provincia."""
+    casos = {("02", "HUARAZ", "PAMPAS GRANDE"): "020109", ("06", "CONTUMAZA", "SANTA CRUZ DE TOLED"): "060506",
+             ("08", "LA CONVENCION", "KIMBIRI"): "080907", ("10", "LEONCIO PRADO", "DANIEL ALOMIA ROBLES"): "100602",
+             ("23", "TARATA", "HEROES ALBARRACIN"): "230402", ("06", "CONTUMAZA", "SANTA CRUZ"): None,
+             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None}
+    assert {d: s._codigo_quebradas(*d) for d in casos} == casos
+
+
+def test_el_callao_muestra_los_rios_que_llegan_a_el():
+    ids = leido(s.rios)
+    assert (ids["rio-umbral:07"]["denominador"], ids["rio-umbral:07"]["estado"]) == (5, "vigente")
+    assert "Rímac" in ids["rio-umbral:07"]["nombre"] and ids["rio-umbral:19"]["estado"] == "sin_dato"
+
+
+def test_una_crecida_en_chosica_sube_el_nivel_del_callao(tmp_path):
+    filas = [{**f, "properties": {**f["properties"], "nivel": 3 if f["properties"]["nom_estacion"] == "CHOSICA" else 0}}
+             for f in filas_de("estaciones") if f["properties"]["nom_cuenca"] == "Cuenca Rímac"]
+    ids = {i["id"]: i for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores}
+    assert (ids["rio-umbral:07"]["valor"], ids["rio-umbral:07"]["nivel"]["rango"]) == (1, 3)
+
+
+def test_una_estacion_sin_ninguna_lectura_lo_dice(tmp_path):
+    filas = filas_de("estaciones")
+    filas[0] = {**filas[0], "properties": {**filas[0]["properties"], "fecha_hora": None}}
+    motivos = [i["motivo"] for i in s.rios(con_filas(tmp_path, "estaciones", filas)).indicadores if i["ambito"]["nivel"] == "estacion" and i["estado"] == "sin_dato"]
+    assert "El SENAMHI la lista sin ninguna lectura" in motivos
 
 
 def _lector(id_: str):
@@ -354,10 +384,34 @@ def test_quebradas_cuenta_distritos_y_no_filas():
     assert (imaza["ambito"]["nombre"], imaza["nivel"]["rango"]) == ("Imaza", a_mano[("AMAZONAS", "BAGUA", "IMAZA")])
 
 
+def test_un_distrito_nuevo_lleva_el_aviso_del_que_se_separo_sin_sumar_al_total(tmp_path):
+    """El 28-12-2026 las quebradas en aviso dentro de La Morada iban a nombre de Cholón, y el mapa decía «sin aviso» en La Morada."""
+    def fila(dep, prov, dist, nivel):
+        f = {**json.loads(json.dumps(filas_de("quebradas")[0])), "id": dist}
+        f["properties"].update(nombdep=dep, nombprov=prov, nombdist=dist, nivel=f"Nivel {nivel}")
+        return f
+
+    filas = [fila("HUANUCO", "MARAÑON", "CHOLON", 4), fila("HUANUCO", "LEONCIO PRADO", "JOSE CRESPO Y CASTILLO", 4),
+             fila("HUANUCO", "LEONCIO PRADO", "PUCAYACU", 2)]
+    lectura = s.quebradas(con_filas(tmp_path, "quebradas", filas, "2026-12-18T18:00:00Z"))
+    por = {i["id"]: i for i in lectura.indicadores}
+    assert por["aviso-quebradas-origen:100704"]["nivel"]["rango"] == 3  # La Morada, de Cholón
+    assert por["quebradas-distritos:PE"]["valor"] == 3  # lo que dice el SENAMHI, sin los nuevos
+    assert "aviso-quebradas-origen:100607" not in por, "a Pucayacu el SENAMHI sí lo nombra: manda lo suyo"
+    assert "aviso-quebradas-origen:250307" not in por, "Padre Abad no está en aviso"
+
+
+def test_los_distritos_nuevos_y_su_origen_existen_y_son_del_mismo_departamento():
+    todos = set(distritos())
+    for nuevo, de in s.ORIGEN.items():
+        assert {nuevo, *de} <= todos and nuevo not in de and {o[:2] for o in de} == {nuevo[:2]}, nuevo
+
+
 def test_el_aviso_de_quebradas_de_hace_seis_dias_no_dice_como_esta_hoy():
     """El 24 de diciembre lo expuesto era de un aviso de ese día: el del 18 no «venció» y ya, hay otro que no se lee."""
-    with pytest.raises(FuenteCaida, match=r"más nuevo que el del 18/12, y su nivel por distrito no llegó \(lo dice expuestos-vias\)"):
+    with pytest.raises(FuenteCaida, match=r"más nuevo que el del 18/12, y su nivel por distrito no llegó$") as falla:
         leido(s.quebradas)
+    assert falla.value.tecnico == "lo dice expuestos-vias", "el nombre interno no va en la pantalla"
     # Con lo expuesto también vencido, el aviso terminó y no hay otro.
     assert {(i["estado"], i["motivo"]) for i in leido(s.quebradas, "2026-12-26T15:00:00Z").values()} == {("atrasado", s.TARDE_QUEBRADAS)}
 

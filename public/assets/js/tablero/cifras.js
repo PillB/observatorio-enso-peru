@@ -1,15 +1,23 @@
 // Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
-import { fmtNumber } from '../lib/format.js';
+import { fmtNumber, NUM_LOCALE } from '../lib/format.js';
 import { DIA, diaLima, MES, ms } from './tiempo.js';
 
 /** La palabra que acompaña siempre al color. */
-export const PALABRA = ['Sin peligro', 'Amarillo', 'Naranja', 'Rojo'];
+export const PALABRA = ['Sin aviso', 'Amarillo', 'Naranja', 'Rojo'];
 
 const UNO = {
   estaciones: 'estación', distritos: 'distrito', cortes: 'corte', conflictos: 'conflicto', personas: 'persona', casos: 'caso', episodios: 'episodio', notas: 'nota', tramos: 'tramo',
   'tramos afectados': 'tramo afectado', establecimientos: 'establecimiento', servicios: 'servicio', 'centros poblados': 'centro poblado', camas: 'cama', toneladas: 'tonelada',
 };
+/** Con un 1 delante, lo que cuenta va en singular: «1 corte de agua», no «1 cortes de agua». */
+const EN_UNO = [[/^cortes de agua imprevistos/, 'corte de agua imprevisto'], [/^tramos de vía cerrados/, 'tramo de vía cerrado'], [/^tramos dañados/, 'tramo dañado'], [/^vías dañadas/, 'vía dañada'], [/^vías cerradas/, 'vía cerrada'], [/^provincias/, 'provincia'],
+  [/^departamentos/, 'departamento'], [/^lugares/, 'lugar'], [/^sitios/, 'sitio'], [/^(estaciones|distritos|cortes|casos|episodios|camas|personas)(?= |$)/, (x) => UNO[x]]];
+export const enUno = ({ grande }, texto) => (grande === '1' ? EN_UNO.reduce((t, [varios, uno]) => t.replace(varios, uno), texto) : texto);
+/** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
+const SOLES = 'S/';
+export const enSoles = (v) => `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function conUnidad(v, unidad) {
+  if (unidad === SOLES) return enSoles(v);
   if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);
   return `${fmtNumber(v, 1)} ${unidad === 'm3/s' ? 'm³/s' : (v === 1 && UNO[unidad]) || unidad}`;
 }
@@ -40,7 +48,7 @@ export function cifra(i) {
 
 /** De cuándo es el dato anterior, contado en días de Lima. Vacío si es la misma lectura: ahí no hubo cambio que contar.
  * «Ayer» solo si el dato es de hoy: junto a uno del martes, «desde ayer» diría el miércoles. */
-function antesDe(i, ahora) {
+export function antesDe(i, ahora) {
   const dia = diaLima(ms(i.datosHasta)), dias = Math.round((ms(`${dia}T00:00:00Z`) - ms(`${diaLima(ms(i.anterior.datosHasta))}T00:00:00Z`)) / DIA);
   if (dias <= 0) return '';
   if (dias === 7) return 'la semana anterior';
@@ -53,7 +61,17 @@ export function cambio(i, ahora) {
   if (!i.anterior || i.valor === null || i.unidad === 'nivel' || esCambio(i)) return '';
   const d = i.valor - i.anterior.valor, antes = antesDe(i, ahora);
   if (!antes) return '';
-  return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(d), 1)} desde ${antes}`;
+  return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${i.unidad === SOLES ? conUnidad(Math.abs(d), SOLES) : fmtNumber(Math.abs(d), 1)} desde ${antes}`;
+}
+
+/** Cuánto cambió un número grande: hacia dónde va, si eso es peor y con qué se compara. ``null`` sin una lectura anterior distinta:
+ * entonces no va ninguna marca, porque «sin cambio» sería inventarlo. */
+export function giro(c, ahora) {
+  const frente = c && (c.frente || antesDe(c.i, ahora));
+  if (!frente) return null;
+  if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio frente a ${frente}` };
+  const sube = c.delta > 0, peor = sube === c.subirEsPeor;
+  return { signo: sube ? '▲' : '▼', tono: peor ? 'peor' : 'mejor', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} frente a ${frente}: ${peor ? 'empeoró' : 'mejoró'}` };
 }
 
 /** Lo que sale de un modelo lo dice, salvo que la frase ya lo diga. */
@@ -64,7 +82,7 @@ const CUENTAN = ['quebradas-distritos', 'rio-umbral'];
 
 /** El nivel que tenía en el corte anterior, o null si no se sabe. Los avisos del SENAMHI van de 1 a 4 y las estaciones, de
  * −1 a 3 (docs/tablero/externo.md). */
-function rangoAntes(i) {
+export function rangoAntes(i) {
   if (!i.anterior || i.rango === null) return null;
   if (i.unidad === 'nivel') return Math.min(3, Math.max(0, i.anterior.valor - (i.clase === 'aviso' ? 1 : 0)));
   return CUENTAN.includes(i.familia) && i.anterior.valor === 0 ? 0 : null;
@@ -93,6 +111,22 @@ export function semanaDe(nombre) {
   if (!m) return '';
   const [d1, m1, d2, m2] = m.slice(1).map(Number);
   return `del ${d1}${m1 === m2 ? '' : ` ${MES[m1 - 1]}`} al ${d2} ${MES[m2 - 1]}`;
+}
+
+/** ¿Terminó hace tan poco que le siguen llegando casos? El dengue y la leptospirosis se notifican caso por caso: a los 9 días de cerrar una
+ * semana falta cerca de una décima parte, y a los 14, una quincuagésima (docs/tablero/dengue.md). ``hasta``: el corte de la fuente. */
+const SE_COMPLETA = 14 * 864e5;
+export function todaviaSube(nombre, hasta) {
+  const m = / al (\d\d)\/(\d\d)/.exec(nombre), corte = Date.parse(hasta);
+  if (!m || !Number.isFinite(corte)) return false;
+  const anio = new Date(corte).getUTCFullYear(), fin = [anio, anio - 1].map((a) => Date.UTC(a, m[2] - 1, m[1])).find((t) => t <= corte);
+  return corte - fin < SE_COMPLETA;
+}
+
+/** Una cifra que nunca pasa del tramo en que se pinta: 49,6 se dice 49, y no 50. Lo que no es cero no se dice cero. */
+export function sinSubir(v, decimales = v < 10 ? 1 : 0) {
+  const k = 10 ** decimales, x = Math.floor(v * k + 1e-9) / k;
+  return v > 0 && x === 0 ? `menos de ${fmtNumber(1 / k, decimales)}` : fmtNumber(x, decimales);
 }
 
 /** Un boletín por semana o por mes: su hora no es la de lo que cuenta, sino hasta dónde llega la edición. */

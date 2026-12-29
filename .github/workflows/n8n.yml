@@ -13,6 +13,9 @@ on:
       - 'registry/sources.json'
       - 'python/enso/fetch.py'
       - 'python/enso/boletin.py'
+      # n8n/test/cortes-agua.test.mjs compara el flujo con estos dos lectores.
+      - 'python/enso/tablero/ext_sunass.py'
+      - 'python/enso/tablero/ext_sunass_detalle.py'
       - 'functions/_lib/correo-corto.js'
       - '.github/workflows/n8n.yml'
   workflow_dispatch:
@@ -68,7 +71,7 @@ jobs:
         run: |
           docker run --rm -u root -v "$PWD:/w" --entrypoint sh "${{ matrix.image }}" -c \
             "n8n export:nodes --output=/w/nodes.json >/dev/null 2>&1"
-          node n8n/test/check-node-types.mjs nodes.json n8n/dist/*.json n8n/cortes-luz/*.json
+          node n8n/test/check-node-types.mjs nodes.json n8n/dist/*.json n8n/cortes-agua/*.json n8n/cortes-luz/*.json n8n/vias-mtc/*.json n8n/probar-fuentes/*.json n8n/tormentas-respaldo/*.json
       - name: Extractor end to end (webhook with token, fake OpenAI)
         run: n8n/test/e2e-extractor.sh "${{ matrix.image }}" "$RUNNER_TEMP/extractor"
       - name: Bulletin by e-mail end to end (fake site, dry run, Gmail reached with a fake credential; nothing is sent)
@@ -77,8 +80,12 @@ jobs:
         run: n8n/test/e2e-confirmar.sh "${{ matrix.image }}" "$RUNNER_TEMP/confirmar"
       - name: Collector end to end (ENFEN sources, two runs, fake GitHub API)
         run: n8n/test/e2e.sh "${{ matrix.image }}" "$RUNNER_TEMP/e2e" enfen
+      - name: Water cuts end to end (proposal; fake Sunass, GitHub and model)
+        run: node n8n/test/e2e-cortes.mjs "${{ matrix.image }}" "$RUNNER_TEMP/cortes"
       - name: Power cuts end to end (proposal; fake Osinergmin and GitHub)
         run: node n8n/test/e2e-luz.mjs "${{ matrix.image }}" "$RUNNER_TEMP/luz"
+      - name: MTC roads proposal end to end (synthetic Excel, fake MTC, model and GitHub; nothing is published)
+        run: n8n/test/e2e-vias-mtc.sh "${{ matrix.image }}" "$RUNNER_TEMP/e2e/vias"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
@@ -86,6 +93,9 @@ jobs:
           path: |
             ${{ runner.temp }}/e2e/*.log
             ${{ runner.temp }}/e2e/*.out
+            ${{ runner.temp }}/e2e/vias/*.log
+            ${{ runner.temp }}/e2e/vias/*.out
+            ${{ runner.temp }}/cortes/*.out
             ${{ runner.temp }}/luz/*.out
             ${{ runner.temp }}/e2e/copia/index.json
             ${{ runner.temp }}/e2e/copia/heartbeat.json

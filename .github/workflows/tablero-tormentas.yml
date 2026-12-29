@@ -21,6 +21,7 @@ on:
       - 'python/requirements-t*.txt'
       - 'docs/tablero/contrato/**'
       - 'nube/tormentas/**'
+      - 'n8n/tormentas-respaldo/**'
       - '.github/workflows/tablero-tormentas.yml'
 
 permissions:
@@ -86,3 +87,6 @@ jobs:
           persist-credentials: false
       - run: shellcheck nube/tormentas/*.sh
       - run: bash nube/tormentas/prueba.sh
+      # El respaldo al lado de n8n, con las dos versiones que prueba n8n.yml.
+      - run: bash nube/tormentas/prueba-n8n.sh n8nio/n8n:2.44.4
+      - run: bash nube/tormentas/prueba-n8n.sh n8nio/n8n:1.123.85

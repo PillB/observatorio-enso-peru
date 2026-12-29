@@ -155,6 +155,7 @@ def test_collect_isolates_bad_feeds_and_slow_hosts():
     assert calls == ["https://a.pe/1", "https://a.pe/2"]
 
 
+@pytest.mark.nucleo
 def test_history_is_append_only_and_csv_is_safe():
     found, _, _ = _collect({"elcomercio": RSS})
     hist = N.read_jsonl(json.dumps(found[0]) + "\n{roto\n")
@@ -537,7 +538,8 @@ def test_live_capture_clusters_are_coherent():
     assert any(g["count"] >= 3 and g["region"] == "peru" for g in groups)
     for g in groups:
         assert not any(o.lower() in ("facebook", "instagram", "x", "youtube") for o in g["outlets"])
-        assert len({l["url"] for l in g["links"]}) == len(g["links"])
+        # Los avisos sin página propia comparten la de su institución: lo que no se repite es lo que se leyó.
+        assert len({l.get("dataUrl", l["url"]) for l in g["links"]}) == len(g["links"])
         assert not any(g["title"].endswith(f" - {o}") for o in g["outlets"])
 
 

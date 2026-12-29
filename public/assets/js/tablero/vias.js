@@ -31,6 +31,41 @@ export function tramoDe(i) {
     desde: desdeDe(m[5], i), incierta: Boolean(m[6]), entre: m[7] || '', alterna: m[8] || '', rango: colorPropio(i), principal: Boolean(ruta) };
 }
 
+/** «km 764+900 a 764+940» en metros: [764900, 764940]. Con un solo kilómetro, los dos iguales; si no se entiende, ``null``. */
+function metros(km) {
+  const [a, b = a] = [...km.matchAll(/(\d+)\+(\d{1,3})/g)].map((m) => Number(m[1]) * 1000 + Number(m[2]));
+  return a === undefined ? null : [Math.min(a, b), Math.max(a, b)];
+}
+
+/** En cuántos lugares distintos caen unos registros del MTC. El MTC anota cada daño, y varios pueden caer dentro de un cierre más largo de
+ * la misma vía: contarlos por separado exagera. Los que no dicen el kilómetro pueden ser el mismo cierre, así que son al menos un lugar de su
+ * vía, y ninguno si esa vía ya tiene otro (``seguros`` lo dice). */
+export function lugaresDeVia(indicadores) {
+  const vias = new Map();
+  let n = 0;
+  for (const i of indicadores) {
+    const t = tramoDe(i), m = t && metros(t.km), clave = `${t?.via}|${i.ambito.codigo.slice(0, 2)}`;
+    vias.set(clave, [...(vias.get(clave) || []), ...(m ? [m] : [])]);
+  }
+  for (const suyos of vias.values()) {
+    if (!suyos.length) n += 1;
+    let fin = -1;
+    for (const [a, b] of suyos.sort((x, y) => x[0] - y[0])) { if (a > fin) n += 1; fin = Math.max(fin, b); }
+  }
+  return n;
+}
+
+/** ¿Todos dicen su kilómetro? Si no, la cuenta de lugares es un mínimo. */
+export const seguros = (indicadores) => indicadores.every((i) => metros(tramoDe(i)?.km || '') !== null);
+
+/** En cuántos lugares de un departamento hay una vía nacional cerrada, como ``(codigo) => número``. ``null`` si no llegó el reporte de hoy
+ * o si vino sin toda su lista: cero solo se dice cuando se miró. */
+export function cierresPorDepto(indicadores) {
+  const pais = indicadores.find((i) => i.familia === 'vias' && i.ambito.codigo === 'PE' && i.estado === 'vigente');
+  const tramos = indicadores.filter((i) => i.familia === 'tramo' && i.estado === 'vigente'), completo = Boolean(pais) && tramos.length === pais.valor;
+  return (codigo) => (completo ? lugaresDeVia(tramos.filter((i) => i.ambito.codigo.startsWith(codigo))) : null);
+}
+
 /** Lo cerrado primero y, en un mismo estado, lo más reciente. */
 const porGravedad = (a, b) => b.rango - a.rango || (b.desde ?? 0) - (a.desde ?? 0);
 const cuenta = (l, rango) => l.filter((x) => x.rango === rango).length;

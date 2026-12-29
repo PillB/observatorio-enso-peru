@@ -183,6 +183,19 @@ describe('ab.js: qué visita entra en la decisión y cuántas veces cuenta cada 
     });
   }
 
+  it('un enlace copiado de «Resumen» solo deja fuera de la decisión a los experimentos de vistas', async () => {
+    env({ hash: '#/noticias?vista=resumen' });
+    const { ab } = await fresh();
+    const cuenta = {};
+    for (const x of ['mapa', 'sitio', 'noticias', 'memoria']) {
+      sent = [];
+      const s = ab(x); s.mark('view'); s.flush();
+      await settle();
+      cuenta[x] = count('rview');
+    }
+    assert.deepEqual(cuenta, { mapa: 1, sitio: 1, noticias: 0, memoria: 0 });
+  });
+
   it('un uso antes de que la versión se vea no cuenta como uso de la visita sorteada', async () => {
     const { ab } = await fresh();
     const s = ab('sitio');

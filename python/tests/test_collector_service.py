@@ -37,6 +37,15 @@ def lima(*args) -> datetime:
     return datetime(*args, tzinfo=LIMA)
 
 
+@pytest.fixture(autouse=True)
+def _own_certificates():
+    """``use_system_certificates`` cambia el ``ssl`` de todo el proceso: sin deshacerlo, con ``truststore`` instalado
+    fallaban las pruebas de otros archivos que miran los certificados que trae el sitio."""
+    yield
+    if truststore := sys.modules.get("truststore"):
+        truststore.extract_from_ssl()
+
+
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     """Una instalación vacía en una carpeta temporal, sin variables del equipo."""
@@ -272,7 +281,9 @@ def test_the_branch_never_gets_the_name_of_the_computer(home, peru_network, remo
                            check=True).stdout.split()
     assert pc.HEARTBEAT in files and ("index.json" in files) is answers
     # Todo lo que se ve en GitHub: cada archivo de la rama y el autor, la fecha y el mensaje de cada commit.
-    seen = subprocess.run([*git, "log", "-p", "--text", "--format=fuller", pc.BRANCH], capture_output=True,
+    # «--no-textconv»: el git de Windows trae configurado pasar cada PDF por ``pdftotext``, que el 28-12-2026 se colgó, dejó la
+    # prueba 15 minutos parada y el kit sin publicar.
+    seen = subprocess.run([*git, "log", "-p", "--text", "--no-textconv", "--format=fuller", pc.BRANCH], capture_output=True,
                           check=True).stdout.decode("utf-8", "replace")
     # El diagnóstico es una lista cerrada: antes de agregar un dato del equipo, ver qué dice de quien lo usa.
     assert set(remote_file(remote, pc.HEARTBEAT)["collector"]) == {
@@ -743,7 +754,7 @@ def test_kit_carries_the_site_contact_and_env_file_wins(tmp_path, home, monkeypa
 ])
 def test_internet_check_with_a_private_repo_or_a_captive_portal(home, monkeypatch, reply, level):
     monkeypatch.setenv("GITHUB_TOKEN", TOKEN)
-    monkeypatch.setattr(chk, "_client", lambda timeout=20.0: httpx.Client(transport=httpx.MockTransport(reply)))
+    monkeypatch.setattr(chk, "_github_client", lambda: httpx.Client(transport=httpx.MockTransport(reply)))
     results = chk.check_internet({"root": home})
     assert results[0].level == getattr(chk, level), results
 
@@ -772,7 +783,7 @@ def test_internet_check_dates_the_copy_from_its_index_not_the_heartbeat_commit(h
             return httpx.Response(200, json=files[name]) if name in files else httpx.Response(404)
         return httpx.Response(200, json={"full_name": chk.repo()}, headers={"date": now.strftime("%a, %d %b %Y %H:%M:%S GMT")})
 
-    monkeypatch.setattr(chk, "_client", lambda timeout=20.0: httpx.Client(transport=httpx.MockTransport(reply)))
+    monkeypatch.setattr(chk, "_github_client", lambda: httpx.Client(transport=httpx.MockTransport(reply)))
     results = chk.check_internet({"root": home})
     copy = next(r for r in results if r.title.startswith("última copia"))
     assert copy.level == chk.WARN and "hace 50 h" in copy.title and "index.json" in copy.detail

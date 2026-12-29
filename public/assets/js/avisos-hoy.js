@@ -8,7 +8,8 @@
 import { html, raw } from './lib/dom.js';
 import { ICON } from './icons.js';
 import { DEP_NAMES } from './lib/departamentos.js';
-import { joinEs, SIN_NIVEL } from './zona.js';
+import { SIN_NIVEL } from './lib/aviso-lugar.js';
+import { joinEs } from './lib/lista.js';
 import { prepare, depState, rankNow, rankLater } from './alertmap.js';
 import { PHONES } from './content.js';
 
@@ -23,9 +24,9 @@ export const HORAS_VIEJA = 12;
  * vieja que eso no puede haber ninguno vigente. */
 const HORAS_COPIA = 36;
 const HORAS_COPIA_DE = { 'senamhi-quebradas': 24, 'senamhi-lluvias': 24, 'senamhi-hidrologicos': 24 };
-/** Cuánto importa el último boletín de la DHN sobre un sismo, contado desde el sismo: si todavía evalúa, un día; si dio
+/** Cuánto importa el último boletín de la DHN sobre un sismo, contado desde el sismo: si todavía evalúa, 30 horas; si dio
  * una alerta o una alarma, dos (la de Kamchatka, en julio de 2025, duró más de uno). */
-const HORAS_EVALUA = 24;
+const HORAS_EVALUA = 30;
 const HORAS_ALERTA_TSUNAMI = 48;
 /** Fuentes del grupo que nunca dan un nivel (focos de calor y sismos medidos): si fallan, no hay un rojo por conocer. */
 const SIN_AVISOS = new Set(['firms-focos', 'usgs-sismos']);
@@ -192,6 +193,7 @@ function del(iso, now) {
 function dudasDeLectura(n, now) {
   const { total, faltan, viejas, copia } = n.fuentes;
   return [
+    total ? '' : 'no se sabe qué fuentes de avisos respondieron',
     (now - Date.parse(n.generatedAt)) / H <= HORAS_VIEJA ? '' : `la última lectura es ${del(n.generatedAt, now)}`,
     faltan.length ? `${faltan.length} de ${total} fuentes de avisos no ${faltan.length === 1 ? 'respondió' : 'respondieron'}${cuales(faltan)}` : '',
     viejas.length ? `lo último de ${cuantos(viejas.length, 'una fuente', 'fuentes')}${cuales(viejas)} es ${del(copia, now)}` : '',
@@ -204,7 +206,6 @@ export const faltaPorLectura = (feed, now) => dudasDeLectura({ fuentes: fuentesD
 /** Por qué el sitio no puede decir que no hay otro rojo: por la lectura, o por un aviso cuyo nivel no se conoce. */
 export function dudas(n, now) {
   return [
-    n.fuentes.total ? '' : 'no se sabe qué fuentes de avisos respondieron',
     ...dudasDeLectura(n, now),
     n.porSaber ? `el nivel de ${cuantos(n.porSaber, 'un aviso vigente', 'avisos vigentes')} no se pudo leer` : '',
     n.discrepan ? `otra fuente oficial da rojo a ${cuantos(n.discrepan, 'un aviso que aquí sale', 'avisos que aquí salen')} con un nivel menor` : '',
@@ -213,7 +214,7 @@ export function dudas(n, now) {
   ].filter(Boolean);
 }
 
-const mapa = html`<a href="#/noticias">Ver el mapa de alertas</a>`;
+const mapa = html`<a href="#/noticias?ver=mapa">Ver el mapa de alertas</a>`;
 const fuentes = html`el <a href="https://www.senamhi.gob.pe/?p=aviso-meteorologico" rel="noopener" target="_blank">SENAMHI</a> y el <a href="https://www.gob.pe/indeci" rel="noopener" target="_blank">INDECI</a>`;
 const telefonos = html`En una emergencia llame al ${PHONES.slice(0, 2).map(([n, quien], i) => html`${i ? ' o al ' : ''}<a href="tel:${n}">${n}</a> (${quien})`)}.`;
 const dhn = (texto) => html`<a href="https://www.dhn.mil.pe/portal/boletin-sismo-tsunami" rel="noopener" target="_blank">${texto}</a>`;

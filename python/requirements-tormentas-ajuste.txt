@@ -1,3 +1,10 @@
 # Solo para volver a ajustar el modelo de tormentas (tools/tormentas_ajuste.py). El cálculo de cada 15 minutos no lo usa.
 -r requirements-tormentas.txt
 scikit-learn==1.10.0  # fijo: lee sus árboles por dentro (enso/tormentas/arboles.py) y lo comprueba al guardar
+
+# Lo que trae scikit-learn.
+cloudpickle==3.1.3
+joblib==1.6.0
+narwhals==2.31.0
+scipy==1.18.1
+threadpoolctl==3.8.0

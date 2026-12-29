@@ -119,7 +119,7 @@
   <text class="ar-s" x="20" y="60" font-size="12">Seven n8n workflows run outside GitHub, on a colleague&#x27;s n8n on AWS (US). The collector leaves a second copy every night of everything that is neither blocked nor forbidden, whether Actions fails or not; the others watch the site,</text>
   <text class="ar-s" x="20" y="77" font-size="12">ask for the Tablero&#x27;s runs on time, measure reachability on demand, help read reports with a language model and send the email bulletin (two workflows, annex A13). Each node&#x27;s code lives in the repository (n8n/) and is built with</text>
   <text class="ar-s" x="20" y="94" font-size="12">build.mjs.</text>
-  <text class="ar-m" x="20" y="113" font-size="11">Details these boxes of the full diagram: n8n collector (AWS cloud), data-n8n branch, n8n report extractor (optional), Tablero clock (n8n), n8n operator (colleague).</text>
+  <text class="ar-m" x="20" y="113" font-size="11">Details these boxes of the full diagram: n8n collector (AWS cloud), data-n8n branch, n8n report extractor (optional), Tablero clocks (n8n and Cloudflare), n8n operator (colleague).</text>
   <text class="ar-t" x="20" y="138" font-size="11.5">Lines:</text>
   <path class="ar-e ar-e-data" d="M70.7 134 L104.7 134" marker-end="url(#a3-m-data)"/>
   <text class="ar-s" x="112.7" y="138" font-size="11.5">data</text>

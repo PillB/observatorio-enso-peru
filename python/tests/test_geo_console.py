@@ -38,8 +38,18 @@ def _need_node() -> str:
     return node
 
 
-@pytest.mark.parametrize("archivo", ["geo_console.test.mjs", "geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
+@pytest.mark.nucleo
+def test_api_with_node():
+    """Quién puede corregir un lugar: frena una publicación (docs/operaciones.md). Los recorridos de la consola, no."""
+    _con_node("geo_console.test.mjs")
+
+
+@pytest.mark.parametrize("archivo", ["geo_lugares.test.mjs", "geo_recorridos.test.mjs"])
 def test_con_node(archivo):
+    _con_node(archivo)
+
+
+def _con_node(archivo: str) -> None:
     node = _need_node()
     env = dict(os.environ, GEO_TEST_PY_HASH=geo_users.hash_password("clave-de-prueba"))
     r = subprocess.run([node, "--test", str(JS / archivo)], capture_output=True, text=True, env=env, timeout=300)
@@ -211,6 +221,41 @@ def test_salir_only_says_signed_out_when_the_server_confirms(console, browser, p
         page.get_by_role("button", name="Cerrar la sesión otra vez").click()
         expect(page.locator("#login-error")).to_contain_text("Sesión cerrada")
         assert page.evaluate("() => fetch('/api/geo/me').then((r) => r.status)") == 401
+    finally:
+        ctx.close()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("estado", [200, 401])
+@pytest.mark.parametrize("pagina, tarda", [("", "**/api/geo/corrections"), ("analitica.html", "**/api/uso/stats?*"),
+                                           ("documentos.html", "**/api/docs/status")])
+def test_lo_que_llega_despues_de_salir_no_vuelve_a_abrir_la_consola(console, browser, pagina, tarda, estado):
+    """«Salir» mientras la página carga: la respuesta que venía en camino volvía a mostrar los datos, o tapaba el aviso
+    de que la sesión sigue abierta en el servidor."""
+    expect = pytest.importorskip("playwright.sync_api").expect
+    ctx = browser.new_context(locale="es-PE")
+    try:
+        page = ctx.new_page()
+        page.goto(console + "admin/" + pagina)
+        page.evaluate("""() => fetch('/api/geo/login', {method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username: 'revisor01', password: 'clave-revisor-1'})})""")
+        en_camino = []
+        page.route(tarda, lambda ruta: en_camino.append(ruta))
+        page.route("**/logout", lambda ruta: ruta.fulfill(status=503, body="{}"))
+        with page.expect_request(tarda):
+            page.reload()
+        page.get_by_role("button", name="Salir").click()
+        expect(page.locator("#login-error")).to_contain_text("No se pudo cerrar la sesión en el servidor")
+        assert en_camino, "la respuesta tenía que seguir en camino al salir"
+        for ruta in en_camino:
+            with page.expect_response(ruta.request.url):
+                ruta.fulfill(status=estado, json={"corrections": [], "pending": [], "used": [], "uploads": [],
+                                                  "generatedAt": "2026-12-25T00:00:00Z"})
+        page.wait_for_timeout(300)  # lo que la página haga con la respuesta
+        expect(page.locator("#app-view")).to_be_hidden()
+        expect(page.locator("#login-view")).to_be_visible()
+        expect(page.locator("#status")).to_have_text("")
+        expect(page.get_by_role("button", name="Cerrar la sesión otra vez")).to_be_visible()
     finally:
         ctx.close()
 

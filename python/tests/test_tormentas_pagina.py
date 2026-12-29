@@ -110,6 +110,30 @@ def test_las_horas_van_en_orden_de_reloj_y_en_el_telefono_el_mapa_va_antes_que_l
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (390, 844)])
+def test_nada_salta_cuando_llega_el_calculo(browser, sitio, ancho, alto):  # noqa: F811
+    """El 29 de diciembre de 2026 la página publicada sumaba 0,87 en una computadora y 0,69 en un teléfono: el pie saltaba una pantalla
+    entera al llenarse el mapa. Hasta 0,1 es «bueno» (https://web.dev/articles/cls)."""
+    ctx = browser.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
+    page, api = ctx.new_page(), Api({"tormentas": DOC}, sesion=False)
+    page.add_init_script("""window.saltos = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.saltos += e.value; }))
+        .observe({ type: 'layout-shift', buffered: true });""")
+    llega = []
+    page.route("**/api/tablero/**", lambda r: llega.append(r) if r.request.url.endswith("/tormentas") else api.atiende(r))
+    page.clock.set_fixed_time(AHORA)
+    page.goto(f"{sitio}/tablero/#/publico/tormentas")
+    page.locator(".to-aviso").first.wait_for(state="attached")
+    page.wait_for_timeout(500)  # se dibuja el armazón, como con una conexión lenta
+    assert len(llega) == 1 and page.locator("[data-clase]").count() == 0
+    api.atiende(llega[0])
+    page.locator(".to-mapa svg").wait_for()
+    page.wait_for_timeout(500)
+    saltos = page.evaluate("window.saltos")
+    ctx.close()
+    assert saltos <= 0.1, saltos
+
+
+@pytest.mark.browser
 def test_la_lista_va_del_distrito_mas_probable_al_menos_y_corta_en_15(abre):
     page, _ = abre()
     filas = page.locator(".to-distritos tbody tr")
@@ -176,10 +200,16 @@ def test_con_el_almacenamiento_prohibido_el_mapa_se_ve_igual(browser, sitio):  #
     assert fallas == []
 
 
+# El Tablero trae aparte el lector de avisos (traeLector en app.js), con una veintena de archivos del sitio, y en una máquina
+# ocupada los últimos llegan después de dibujar la página. Pedirlo otra vez no repite la bajada: espera a la que está en curso.
+ESPERA_AL_LECTOR = "() => import(new URL('../assets/js/tablero/avisos-oficiales.js', location.href)).then(() => null)"
+
+
 @pytest.mark.browser
 def test_los_lugares_no_salen_del_navegador(abre):
     """La lista es de quien la escribe: ningún pedido lleva el nombre, el punto ni lo que se buscó."""
     page, api = abre()
+    page.evaluate(ESPERA_AL_LECTOR)
     antes = len(page.pedidos)
     nombre = agrega(page, "mercado")
     page.set_input_files("#to-csv", files=[{"name": "x.csv", "mimeType": "text/csv", "buffer": "nombre,latitud,longitud\nLocal inventado,-5.19,-80.63\n".encode()}])

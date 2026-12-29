@@ -23,6 +23,7 @@ JS = REPO / "public" / "assets" / "js"
 
 #: Servidores escritos en el código que no son una fuente del sitio, con el motivo.
 NOT_SOURCES = {
+    "creativecommons.org": "la licencia que se cita junto a un conjunto de datos",
     "github.com": "código propio y descargas de herramientas",
     "alertasviales.sutran.gob.pe": "enlace para anotar a mano en el tablero: no se le pide nada (su API responde 403)",
     "enso-peru.pages.dev": "el propio sitio", "pillb.github.io": "el propio sitio",
@@ -139,7 +140,7 @@ def test_the_tablero_filter_lists_every_institution_it_reads(rows):
     """Contra los lectores del Tablero. Los titulares son las Noticias del sitio, y lo que se anota a mano no se lee."""
     from enso.tablero import externo
 
-    read = {_short(f.institucion) for f, _ in externo.LECTORES if f.clase != "manual" and f.id != "titulares"}
+    read = {_short(f.institucion) for f, _ in externo.LECTORES if f.clase != "manual" and f.id not in ("titulares", "declaraciones")}
     assert len(read) >= 7
     assert read <= {_short(r["institution"]) for r in rows if "tablero" in r["views"]}
 

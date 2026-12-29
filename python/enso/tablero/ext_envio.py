@@ -1,4 +1,4 @@
-"""Envía el documento externo al tablero y comprueba que quedó guardado.
+"""Envía al tablero el documento externo y, aparte, lo que de él se ve sin cuenta, y comprueba que quedaron guardados.
 
 Uso:
     TABLERO_INGESTA_TOKEN=... python -m enso.tablero.ext_envio --doc DOC.json --url https://enso-peru.pages.dev
@@ -21,13 +21,19 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .ext_publico import parte
+
 RUTA = "/api/tablero/ingesta/"
 ESPERAS_S = (2, 8)
 TOKEN = "TABLERO_INGESTA_TOKEN"
 
 
 class NoGuardado(RuntimeError):
-    """El tablero respondió que no, o no respondió. El texto dice por qué."""
+    """El tablero respondió que no, o no respondió. El texto dice por qué, y ``guardado``, la hora del que tiene si es que no es más viejo."""
+
+    def __init__(self, texto: str, guardado: str = ""):
+        super().__init__(texto)
+        self.guardado = guardado
 
 
 def destino(url: str, tipo: str = "externo") -> str:
@@ -55,6 +61,11 @@ def _un_intento(cliente: httpx.Client, url: str, cuerpo: bytes, cabeceras: dict)
     return None if r.status_code >= 500 and r.status_code != 503 else r
 
 
+def _rechazo(codigo: int, dicho: dict) -> NoGuardado:
+    return NoGuardado(f"HTTP {codigo}: {str(dicho.get('error') or 'respuesta que no es de la ingesta')[:300]}",
+                      str(dicho.get("generadoEn") or "") if codigo == 409 else "")
+
+
 def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Callable[[float], None] = time.sleep) -> str:
     """Repetir es seguro: el mismo documento no se guarda dos veces. Un 200 no basta: la respuesta tiene que nombrar la
     hora de este documento, porque una página de Cloudflare también responde 200."""
@@ -71,8 +82,26 @@ def envia(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Ca
         raise NoGuardado(f"el tablero no respondió en {len(ESPERAS_S) + 1} intentos")
     dicho = _dice(r)
     if r.status_code not in (200, 201) or dicho.get("ok") is not True or dicho.get("generadoEn") != hora:
-        raise NoGuardado(f"HTTP {r.status_code}: {str(dicho.get('error') or 'respuesta que no es de la ingesta')[:300]}")
+        raise _rechazo(r.status_code, dicho)
     return "ya estaba guardado" if dicho.get("repetido") else "guardado"
+
+
+def envios(cuerpo: bytes) -> dict[str, bytes]:
+    """Lo que se envía: el documento tal cual y su parte pública."""
+    publico = json.dumps(parte(json.loads(cuerpo)), ensure_ascii=False, separators=(",", ":"))
+    return {"externo": cuerpo, "publico": publico.encode()}
+
+
+def envia_todo(cuerpo: bytes, url: str, token: str, cliente: httpx.Client, dormir: Callable[[float], None] = time.sleep) -> int:
+    """Que uno no se guarde no frena al otro: son dos pantallas."""
+    fallas = 0
+    for tipo, suyo in envios(cuerpo).items():
+        try:
+            print(f"{tipo}: {envia(suyo, destino(url, tipo), token, cliente, dormir)}: {len(suyo) / 1000:.0f} kB")
+        except NoGuardado as exc:
+            print(f"::error::el tablero no guardó el documento {tipo}: {exc}")
+            fallas = 1
+    return fallas
 
 
 def main(argv=None) -> int:
@@ -85,16 +114,12 @@ def main(argv=None) -> int:
         print(f"::notice::no hay {TOKEN}: el tablero no está configurado y el documento no se envía")
         return 0
     try:
-        cuerpo, url = a.doc.read_bytes(), destino(a.url)
+        cuerpo = a.doc.read_bytes()
         with httpx.Client(timeout=30) as cliente:
-            print(f"{envia(cuerpo, url, token, cliente)}: {len(cuerpo) / 1000:.0f} kB")
-    except NoGuardado as exc:
-        print(f"::error::el tablero no guardó el documento: {exc}")
-        return 1
+            return envia_todo(cuerpo, a.url, token, cliente)
     except (OSError, ValueError, KeyError) as exc:
         print(f"no pudo correr: {exc}", file=sys.stderr)
         return 2
-    return 0
 
 
 if __name__ == "__main__":

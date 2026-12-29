@@ -81,6 +81,14 @@ jobs:
           else
             git worktree add --orphan -b data-ecmwf "$RUNNER_TEMP/ecmwf"
           fi
+      # La lluvia medida la guarda estaciones.yml. Sin esa rama, o si no se puede leer, el pronóstico sale igual, sin su acierto.
+      - name: Abrir la lluvia medida
+        continue-on-error: true
+        run: |
+          [ -n "$(git ls-remote --heads origin data-estaciones)" ] || { echo "::notice::Todavía no hay lluvia medida guardada."; exit 0; }
+          git fetch --no-tags --depth=1 origin data-estaciones
+          mkdir -p "$RUNNER_TEMP/estaciones"
+          git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/estaciones"
       - name: Bajar lo que falte y armar el documento
         id: arma
         working-directory: python
@@ -88,7 +96,7 @@ jobs:
           # Salida 1: el documento está completo, pero dice que la lluvia no tiene dato. Se envía igual: ríos y
           # deslizamientos siguen al día y la pantalla deja de mostrar una lluvia vieja.
           salida=0
-          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --salida "$RUNNER_TEMP/prospectiva.json" || salida=$?
+          python -m enso.tablero.prospectiva --corridas "$RUNNER_TEMP/ecmwf" --estaciones "$RUNNER_TEMP/estaciones" --salida "$RUNNER_TEMP/prospectiva.json" || salida=$?
           [ "$salida" -le 1 ] || exit "$salida"
           [ "$salida" -eq 0 ] || echo "::warning::Sin corrida del ECMWF de las últimas 48 horas: la lluvia va sin dato."
           python ../docs/tablero/contrato/validar.py prospectiva "$RUNNER_TEMP/prospectiva.json"

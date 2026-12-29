@@ -1,36 +1,96 @@
 # La vista de cada persona
 
-Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Afuera» tenga más
+Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Frente externo» tenga más
 información, y que cada persona elija los temas y el orden de las secciones.
 
 ## Qué se puede hacer
 
 | Dónde | Qué | Cómo |
 |---|---|---|
-| Las dos pantallas | Plegar una sección a un lado: «No cuadra», «Adentro», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
+| Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
-| «Cómo amaneció» | Ordenar y quitar temas de «Afuera» y bloques de «Adentro» | «Personalizar» |
+| «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
+| «Cómo amaneció» | Cambiar entre seis diseños, y compararlos sobre la pantalla con los datos del día | «Personalizar», «Diseño» |
+| «Cómo amaneció» | Elegir hasta cuatro números por tema, solo de los de ese tema | «Personalizar», «Indicadores» |
+| «Cómo amaneció» | Armar un número con una de dieciséis fórmulas | «Crear uno con una fórmula», bajo cada tema |
 
-**«No cuadra» empieza plegada** (pedido del propietario del 28 de diciembre; T185), para que «Afuera» tenga su ancho desde que se
-abre la página. La tira dice cuántos casos no cuadran y nombra los primeros; un clic la abre y, desde ahí, manda lo que
-eligió cada persona. En papel y en el Modo sala va abierta: ahí nadie puede abrirla.
+**Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Frente externo» son cinco temas y el mapa ocupa el
+lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que alguien le dio a «No cuadra» pasa al mapa, y el orden de las
+filas viejas se ignora. Lo que sigue en este documento sobre «No cuadra» y las doce filas explica cómo se decidió entonces.
 
 Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
 ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
 
-**Lo que se gana al plegar.** Con «No cuadra» plegada, a 1366 × 768 «Afuera» pasa de 467 a 790 px. En ese ancho cada fila
-agrega lo que antes pedía abrir su detalle: los otros niveles y sus lugares, dónde es más alta la cifra, las otras cifras del
-tema y, si no son los de la fila, quién lo dice y de cuándo es. La tira de «No cuadra» sigue diciendo cuántos casos hay y de
-quién son. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la de «Riesgo» lleva una línea por
-cada peligro con nivel, venga del modelo que venga, y dice si a un modelo le faltan días o no llegó. En «Lo que viene» se gana ancho, no filas (T184).
+**Lo que se gana al plegar.** Con el mapa plegado, los cinco temas pasan a ocupar casi el doble y sus números se leen de más lejos. La
+tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la del mapa
+de «Lo que viene» nombra los tres departamentos más altos de la capa elegida, o dice que ese pronóstico no llegó. El nivel de cada tema sigue en su tarjeta, que no se pliega.
 
 **Lo que no se puede perder de vista.** Un tema en rojo o naranja, uno que lo estaba cuando su fuente calló, un peligro sin
-dato, los muertos y desaparecidos, el estado de El Niño, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
+dato, el sistema sanitario (dengue, camas, fallecidos), el estado de El Niño, que va al pie, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
 nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
 **Lo que no cambia nunca.** El titular, las comparaciones, los detalles, la hoja impresa y el Modo sala salen de la vista
 completa. Ningún dato se pide, se borra ni se envía.
+
+## Los números de cada tema
+
+Pedido del propietario del 28 de diciembre: poder cambiar de diseño, elegir los indicadores y armar los propios con fórmulas simples, como en Excel
+y Power BI, cada uno solo en su tema. La [ronda](../rondas/2026-12-28-indicadores-propios-del-tablero.md) dice qué se probó.
+
+**Una lista de medidas y dieciséis fórmulas.** `medidas.js` tiene una línea por dato: de qué tema es, qué cuenta y en qué lugares llega. Cada fórmula
+usa una sola medida, y así no puede mezclar temas, fuentes ni unidades.
+
+| Fórmula | En Excel | Con qué datos se ofrece |
+|---|---|---|
+| Cuántos lugares cumplen algo | `CONTAR.SI` | Todo lo que llega por lugar |
+| Qué porcentaje de los lugares cumple algo | `CONTAR.SI ÷ CONTAR` | Lo mismo, salvo las listas que solo traen los lugares con aviso |
+| Total de los departamentos que elija | `SUMAR.SI` | Conteos por departamento |
+| Qué porcentaje es del total | `A ÷ B` | Los que traen su total de la misma fuente |
+| Por cada 100 000 habitantes; dónde hay más por habitante | `A ÷ B`; `MAX` | Enfermedades, con la población que usa esa fuente |
+| Cuánto creció en 1, 2 o 4 semanas; en cuántos departamentos creció tanto; dónde crece más | `(AHORA − ANTES) ÷ ANTES`; `CONTAR.SI`; `MAX` | Los que traen su historia por semana |
+| Cambio contra el año pasado | `SAMEPERIODLASTYEAR` (Power BI) | Lo que sube y baja con la estación, si la fuente trae el año anterior |
+| Acumulado desde el 1 de noviembre | `SUMAR.SI` | Casos por semana |
+| Lo más alto, y dónde | `MAX` | Todo menos los colores |
+| Lo más bajo, y dónde; el lugar del medio | `MIN`; `MEDIANA` | Porcentajes y tasas |
+| Promedio por lugar | `PROMEDIO` | Conteos |
+| Cambio desde ayer | `HOY − AYER` | Conteos que cambian cada día |
+
+**Lo que una fórmula no puede hacer.**
+
+- Dar por suyo un total que no publicó la fuente: el del país se lee, nunca se suma aquí.
+- Sumar o promediar porcentajes de lugares de distinto tamaño. De ellos se da la mediana.
+- Convertir lo que falta en cero: dice «al menos: faltan 2 departamentos» o «con dato en 23 de 25».
+- Adivinar donde la fuente calla el número por ser menos de 5 personas. El resultado se da solo si sería el mismo con 0 y con 4.
+- Dividir o comparar con ayer los fallecidos de los reportes del COEN: son un mínimo, y suben también porque se leen más reportes.
+- Contar en el crecimiento una semana que todavía recibe casos. Se dice hasta qué día llega la cuenta; si la fuente no dice cuáles están completas, no hay crecimiento.
+- Llevar color. Los cortes del equipo son de cada indicador, y no de lo que alguien calculó con él; el número dice «Fórmula propia» y, al tocarlo, su cuenta, su fuente, su fecha y que no es un aviso oficial.
+- Esconder una alerta: el nivel del tema sale de todos sus datos, y lo que está en naranja o rojo se nombra debajo aunque nadie lo haya elegido.
+
+**Para agregar un indicador** se pone una línea en `MEDIDAS`. `test_tablero_formulas.py` lo prueba solo, con todas las fórmulas que admite y contra otra
+cuenta escrita aparte.
+
+## El semáforo del equipo
+
+Debajo de un número grande va una bandera con su color escrito: Rojo, Ámbar o Verde. La clave, arriba de los temas, dice «Propuesta del equipo, no aviso oficial», y la bandera va
+en contorno para no parecerse al nivel oficial de un tema, que va relleno. No es un aviso oficial: no cambia el nivel del tema ni entra en la
+franja de avisos, y al tocar la «i» dice cuánto es, cuánto cambió, qué corte pasó, de quién es ese corte y en qué departamentos está peor.
+
+**Para cambiar un corte** se cambia `cortes-gravedad.js`, y nada más. Ahí está el formato. Hoy son una propuesta, y la pantalla lo dice; al acordarlos se pone
+`estado: 'acordado'`. El cambio se ve cuando se publica el sitio.
+
+- Sin color no es verde. No hay color si el dato es viejo, si falta algo que podría dar ámbar o rojo, o si el indicador no tiene corte. Si el ámbar ya se cumple y solo falta saber si es rojo, sale en ámbar y dice que podría ser rojo.
+- Lo que tiene corte y no llegó cuenta como dato que falta, aunque la fuente no lo haya mencionado: su tema no puede quedar en verde.
+- Verde quiere decir «no llega a ninguno de los cortes», y no «sin peligro».
+- El corte se compara con la cifra como se lee, con un decimal: si dice 25 % y el corte es 25 %, lo pasa.
+- Una historia que terminó más de 28 días antes que el dato no da color ni crecimiento, y se dice hasta dónde llegó. La de un departamento se corta donde termina la del país. Si la del país no llegó, se corta en la semana más temprana que cierran juntos al menos la cuarta parte de los departamentos; con uno solo no hay color.
+- Un crecimiento necesita un mínimo de casos antes, el de su corte. Si antes hubo menos y ahora también, no se dice que creció. Si ahora hay más, se compara contra ese mínimo, que es lo menos que pudo crecer, y se dicen las dos cifras: «pasó de 19 a 45».
+- Un número sin bandera dice por qué al tocarlo: le falta un dato para comparar, o el equipo no tiene corte para él. «Sin color» sale en la tarjeta solo si hay departamentos en rojo o en ámbar.
+- De una cifra que todavía puede subir, o que es un mínimo, se sabe que ya pasó un corte y nunca que no llegará: puede dar rojo o ámbar, y no verde.
+- Un corte en casos o en camas es del país. En un departamento solo vale una tasa, un porcentaje o un cambio.
+- Si el país no está en rojo y hay departamentos que sí, el número lo dice: «En rojo: 8 dep.», también si el total del país no llegó. Si alguien quitó un número que está en rojo, se nombra debajo del tema.
+- «Mejora» junto al color: pasó su corte de mejora, que en los casos es bajar y en las camas libres es subir. No cambia el color, y no sale si el ámbar viene de un cambio para mal.
+- En lo que se promedia por día, un día sin dato sale de los dos lados de la comparación, y se dice: «con dato en 10 de 14 días». Con menos de 7 de cada 10 no hay color.
 
 ## Cómo está hecho
 
@@ -38,24 +98,24 @@ completa. Ningún dato se pide, se borra ni se envía.
 |---|---|
 | `preferencias.js` | Qué se guarda, cómo se revisa al leerlo y cómo se mueve algo de lugar |
 | `disposicion.js` | Qué no se puede quitar, qué vuelve, y en qué orden queda |
-| `masdatos.js` | Qué agrega una fila cuando sobra ancho |
 | `paneles.js` | Los paneles, las tiras y la línea de lo quitado |
 | `personalizar.js` | La ventana y el estado de la vista durante la visita |
+| `medidas.js`, `formulas.js` | Qué se puede medir en cada tema; las cuentas y qué dicen cuando falta algo |
+| `elegidos.js`, `elegir.js` | Qué números se ven en cada tema; las partes de la ventana donde se eligen y se arman |
+| `serie.js` | Lo que se saca de la historia: crecimiento, año pasado y acumulado, con semanas completas |
+| `cortes-gravedad.js` | Los cortes del semáforo: solo datos |
+| `gravedad.js`, `semaforo.js` | El color de un indicador en un lugar; qué indicador es cada número y en qué departamentos está peor |
+| `disenos.js` | Los seis diseños |
 
-En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"temas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"temas":{"salud":0}}}`.
+En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2. De cada fórmula, además, su límite y los códigos de los departamentos elegidos. Nunca un dato, un resultado ni un nombre:
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}},"diseno":"temas","numeros":{"servicios":["vias","f1"]},"formulas":[{"id":"f1","formula":"contar","medida":"agua-cortes","donde":[],"op":"min","limite":1}]}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.
 
-**Para agregar un tema** no hay que tocar estas reglas: entra detrás de su vecino. Si trae un estado oficial sin color, va en
-`FIJOS`; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
+**Para agregar una fila** se pone en un tema de `temas.js`; si no, sale al pie. Si trae un estado oficial sin color, se deja al pie, donde
+nadie la puede quitar; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
 puede plegar, también en `SE_PLIEGAN`, con su resumen: lo que no se puede dejar de saber con ella cerrada, y qué dice sin datos.
-
-**Si «Afuera» pasa a venir por grupos** (crisis, riesgo, lo demás), como propone el PR 293: se probó con esa versión, a
-1366 × 768. Plegar, quitar y ordenar secciones funcionan igual, y una crisis no se puede quitar aunque sea un conteo. El orden
-propio de los temas vale dentro de cada grupo y nivel, pero `delGrupo` vuelve a ordenar por hora al dibujar: al unirlas, ese
-último orden va antes de `personaliza` y no después.
 
 ## Qué dicen las normas y cómo lo hacen otros
 
@@ -79,7 +139,7 @@ web: se usan por analogía.
 
 Las compensaciones (`T170` a `T185`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
 
-**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
+**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Frente externo» en dos columnas (en un mal día con una fuente
 callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
 una columna más en cada fila, que entró en los 44 casos medidos con días inventados. Con los datos del 24 de diciembre no entró
 (849 de 768 px): se le puso un tope de letras, y ahora entra.
@@ -91,13 +151,13 @@ una columna más en cada fila, que entró en los 44 casos medidos con días inve
    `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene`. En ventanas de menos de 720 px de alto, Trade-off T175.
 3. En la ventana real de una portátil no había tres columnas. Fixed: `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas`.
 4. La cifra de un modelo o de otra institución se lee como un aviso de la fila. Fixed: se rotula, nunca pinta y lleva su fuente y
-   su fecha, `test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente`.
+   su fecha, una prueba que se retiró con esa columna, el 28 de diciembre.
 5. Quien no pliega no sabe que esa información existe. Fixed: «No cuadra» empieza plegada, así que se ve desde el primer día.
 6. Plegar «Riesgo» esconde un río o un deslizamiento en rojo, o que a su modelo le falta algo. Fixed: la tira sale de lo que llegó y
    no de una lista, «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla`
    y «con días que el modelo no trajo…». De las señales queda el nombre: Trade-off T183.
 7. Con «No cuadra» plegada desde el inicio, nadie abre lo que hay que verificar. La tira dice la cuenta, en negrita si hay alguno, y
-   los nombres: `test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta`. Lo que hay que hacer con
+   los nombres: una prueba que se retiró al pasar «No cuadra» a «Por verificar». Lo que hay que hacer con
    cada caso queda a un clic: Trade-off T185.
 
 **2. Qué se puede quitar.** Alternativas: todo, con una advertencia (nadie lee la misma advertencia cada mañana) o nada en
@@ -107,7 +167,7 @@ vuelve si empeora.
 1. Sube a naranja y nadie lo ve. Fixed: `test_un_tema_quitado_vuelve_solo_cuando_sube_a_naranja_y_no_se_va_si_la_fuente_calla`.
 2. La fuente calla justo entonces. Fixed: la misma prueba. Al recargar esa memoria se pierde: Trade-off T176.
 3. Un aviso que ya terminó lo mantiene a la vista para siempre. Fixed: «un aviso rojo que llegó a su término ya no es una alerta».
-   Al revés, un estado oficial sin color empeora y no vuelve. Fixed: `test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar`.
+   Al revés, un estado oficial sin color empeora y no vuelve. Fixed: `test_todo_estado_oficial_sin_color_se_ve_siempre_al_pie_de_los_cinco_temas`.
 4. Se quitó hace un mes y ya nadie se acuerda. Trade-off T171; la línea del pie lo dice cada día con su cifra.
 5. Alguien manda una captura y quien la recibe cree que es todo. Fixed: la cabecera dice «Vista personal: 1 quitado».
 6. Un grupo o nivel que este código no conoce. Fixed: no se puede quitar, «un grupo que este código no conoce».
@@ -117,7 +177,7 @@ gravedad (el orden no serviría). Elegida: rojo, naranja y después el orden de 
 
 1. En un día normal, la pantalla de siempre cambia sin que nadie lo pida. Fixed: sin orden guardado no se mueve nada, «lo guardado vuelve igual…».
 2. Un tema cambia de lugar solo. Trade-off T172: solo al subir o bajar de naranja o rojo.
-3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Afuera» viene por grupos…».
+3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Frente externo» viene por grupos…».
 4. Una combinación que nadie pensó pierde un tema. Fixed: 3 000 días y vistas al azar, «con 3 000 días y vistas al azar…».
 5. Lo que se ve y lo que lee el teclado van en distinto orden. Fixed: `test_apiladas_se_leen_en_el_orden_en_que_se_ven`.
 
@@ -131,7 +191,7 @@ paso) o en la dirección de la página (se copia sin querer al compartirla). Ele
    el tablero anota solo, `test_cuando_un_dato_se_calma_no_se_pisa_lo_que_cambio_otra_pestana`. Una que quedó atrás no deshace con
    su dato viejo lo que se quitó en otra: «una pestaña que quedó atrás, con un verde de hace horas…».
 5. Alguien escribe ahí código o basura. Fixed: solo pasan identificadores cortos, «lo guardado no se entiende…».
-6. Al salir queda algo interno. Fixed: lo guardado no lleva cifras, nombres ni lugares, la ventana se vacía al cerrarla,
+6. Al salir queda algo interno. Fixed: lo guardado no lleva datos ni nombres, y ninguna fórmula usa datos de «Frente interno»; la ventana se vacía al cerrarla,
    `test_al_terminar_la_sesion_la_ventana_no_deja_nada_de_adentro`, y en la memoria no queda nada, «al salir no queda en la memoria…».
 
 **5. Con qué se ordena.** Alternativas: arrastrar (no sirve con teclado ni con un dedo que tiembla, y pide una biblioteca) o

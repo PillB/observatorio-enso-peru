@@ -27,6 +27,9 @@ export const reloj = (iso) => new Date(ms(iso) + LIMA).toISOString().slice(11, 1
 /** «6 ene». */
 export const fechaCorta = (dia) => `${Number(dia.slice(8, 10))} ${MES_CORTO[Number(dia.slice(5, 7)) - 1]}`;
 
+/** Con su año si no es el de hoy: a fin de año «5 ene» podía ser la semana que viene o hace un año. */
+export const fechaConAno = (dia, ahora) => `${fechaCorta(dia)}${dia.slice(0, 4) === diaLima(ahora).slice(0, 4) ? '' : ` ${dia.slice(0, 4)}`}`;
+
 /** «mié 6». */
 export const diaSemana = (dia) => `${SEMANA[new Date(`${dia}T00:00:00Z`).getUTCDay()]} ${Number(dia.slice(8, 10))}`;
 
@@ -57,4 +60,10 @@ export function cuandoFue(iso, ahora) {
 export function hace(horas) {
   if (horas < 1) return `hace ${Math.floor(horas * 60)} min`;
   return horas < 48 ? `hace ${Math.floor(horas)} h` : `hace ${Math.floor(horas / 24)} días`;
+}
+
+/** «noche del 28 dic»: el reporte de vías da su día y su turno. El lector pone el mediodía para el de la noche, y las cero horas para el de la mañana. */
+export function turnoDe(iso) {
+  const t = Date.parse(iso);
+  return `${reloj(iso) >= '12:00' ? 'noche' : 'mañana'} del ${fechaCorta(diaLima(t))}`;
 }

@@ -20,11 +20,28 @@ de alertas y preguntó si de verdad no tenían nivel o si era un problema de lec
 | Peligro de incendios forestales (capa FWI) | 9 de 9 | La capa da INTENSIDAD en palabras (BAJO, MODERADO, ALTO, MUY ALTO, EXTREMO); el lector buscaba «Nivel N» o un color | Escala `senamhi-fwi` tomada del `drawingInfo` de la capa |
 | Avisos hidrológicos difundidos por el COEN | 17 de 17 | El umbral está en el PDF («…ubicándose en el umbral amarillo») y no se leía | `documentos.station_threshold`; si el PDF no se leyó, el nivel del mismo aviso en la capa del SENAMHI (cubre 4 de 17: la capa solo lista los vigentes). Las dos fuentes coinciden en los 4 casos comunes |
 | Boletines de tsunami de la DHN «en evaluación» | 2 de 12 en 60 días (20 en la copia completa) | Otra redacción («se emite BOLETIN DE INFORMACIÓN - SE INTENSIFICA VIGILANCIA», «se comunica que se ha emitido…») | El lector acepta las dos; el aviso queda «En evaluación», no verde ni «sin nivel» |
-| Cancelación de una alerta de tsunami | 2 en la copia completa | «Cancelación de alerta de tsunami» contenía «alerta de tsunami» y se mostraba como alerta vigente (naranja) | Nivel propio, rango 0 («Cancelación de la alerta de tsunami») |
+| Cancelación de una alerta de tsunami | 2 en la copia completa | «Cancelación de alerta de tsunami» contenía «alerta de tsunami» y se mostraba como alerta vigente (naranja) | Nivel propio, rango 0 («Cancelación de la alerta de tsunami»). Desde el 28-12-2026 lo tiene solo un boletín que es, entero, el formulario de la DHN con ese estado (`enso/tsunami.py`); lo son 212 de los 213 de la copia. Un boletín con una oración de más, o escrito de otro modo, puede dar una alerta y nunca terminarla: queda «no leído» y la alerta sigue hasta otro boletín o hasta 48 horas después del sismo. Es preferible a apagar una alerta vigente |
+| Alerta de tsunami que nunca estaba vigente | Todas: 3 boletines con alerta en la copia completa (Yauca 2024 y Kamchatka 2025) | Todo boletín de la DHN se leía como un reporte de algo ya ocurrido, así que la alerta no contaba en el mapa, en «Mi zona» ni en la portada. Hallado el 25-12-2026 por una revisión | Una alerta, una alarma o un sismo en evaluación está «en curso»: hasta 48 horas desde el sismo (30 en evaluación) o hasta el boletín siguiente del mismo sismo, que la confirma o la cancela. Toca los departamentos de la costa (`test_tsunami_en_curso.py`) |
 | Avisos de ríos que seguían en curso después de terminar | 21 de los 27 que el sitio mostraba en curso el 28-12-2026 a las 02:20 UTC, cinco de ellos en rojo | Cada aviso hidrológico duraba 72 horas fijas: el sitio no miraba si el SENAMHI ya lo había bajado, reemplazado o sacado de su lista. Además se perdía la hora de la medición, así que dos avisos del mismo día parecían simultáneos | Rige mientras esté en la lista del SENAMHI. Fuera de ella, hasta que lo reemplaza un aviso posterior de la misma estación, con su nivel ya leído, o vence la vigencia que imprime el INDECI. Cada aviso dice de dónde sale su plazo («El SENAMHI lo tenía en su lista pública de avisos hidrológicos el…», «El INDECI le dio vigencia hasta el…»), y uno que terminó, «Terminado» y por qué. Llega al distrito de la estación y a los que el INDECI nombra en sus boletines de esa estación: por la de El Tigre, también a la ciudad de Tumbes. Que estar en la lista sea estar en curso es una deducción de este proyecto: el SENAMHI no describe esa capa (`enso/rios.py`, `test_rios_en_curso.py`, T190) |
 | Avisos verdes (PAGER verde, «no genera tsunami») | 15 | El filtro y la matriz del mapa los contaban como «Sin nivel» | Filtro «Verde» aparte |
 | Capa de lluvias con otro vocabulario («Nivel IV») | simulado | El lector descartaba todo valor que no fuera «Nivel 2» a «Nivel 4» como si fuera el nivel 1: la capa desaparecía sin aviso | Solo se descarta el nivel 1 («Nivel 1», «Nivel I»); lo demás se publica y, si no se lee, avisa |
 | El mismo nivel escrito de otra forma | simulado | Una expresión por forma: «EXTREMA», «Muy Alta», «alertas naranjas», «Nivel IV», «nivel: 3», «se encuentra en el umbral de color rojo», «ama-⏎rillo» en el PDF, un titular del COEN sin tildes quedaban sin nivel | `enso/textnorm.py` (abajo) |
+
+**El último mensaje del PTWC.** Su mensaje final no trae un nivel: dice «THERE IS NO LONGER A TSUNAMI THREAT» o «THE TSUNAMI
+THREAT HAS NOW LARGELY PASSED», y pide a cada país que decida cuándo es seguro volver a la costa. El sitio lo muestra en
+verde («Fin de la amenaza de tsunami» o «La amenaza de tsunami pasó en su mayor parte») y termina los mensajes anteriores de ese
+sismo. Vale solo si el mensaje llegó entero y se conoce cada oración de su evaluación y de su pronóstico. Con olas por llegar en
+cualquier parte del mensaje, sigue la amenaza; con una oración que no se conoce, o una sección que falta, sobra o cambió de título, el
+nivel queda «no leído» y los mensajes anteriores siguen. Para el Perú decide la DHN, y su boletín manda.
+
+**Un mensaje del PTWC que nombra al Perú no siempre es una amenaza para el Perú.** El pronóstico lista las costas por la altura de
+las olas, y las de menos de 0,3 metros no son una amenaza: [la guía de estos mensajes](https://www.jodc.go.jp/info/ioc_doc/Technical/220368e.pdf)
+(Comisión Oceanográfica Intergubernamental, Technical Series 105, marzo de 2013) habla de «a tsunami threat of at least 0.3 meters above
+the tide», y el 8 de septiembre de 2017 uno lo escribió: «NO TSUNAMI THREAT». Es un pronóstico, y puede cambiar en el mensaje siguiente. De los 80
+mensajes de 2016 a 2026 que traen al Perú en su pronóstico, 32 lo traen solo ahí, y el sitio ponía 31 en rojo. Ahora esos salen en
+verde («Para el Perú, olas de menos de 0,3 m»), si se conoce cada oración. Uno que sigue la amenaza para otros y ya no nombra al
+Perú no se publica: dice que para las costas que no lista aún no calculó, así que vale el último que sí lo nombró
+(`test_tsunami_en_curso.py`, con los 356 mensajes reales).
 
 ## 29–30 de noviembre de 2026: la tabla del SENAMHI cambió de forma y los avisos del COEN quedaron «no leídos»
 
@@ -145,6 +162,13 @@ además los peligros de El Niño que nombran esos mensajes: «Vigésimo friaje e
 141 mensajes del histórico que citan un aviso de las listas guardadas caben 140; el otro habla de la selva y enlaza un aviso de la
 costa y la sierra. A esas listas les faltan los avisos 500 a 529, y otros 51 mensajes no se pudieron comparar. Donde un aviso llega por varias vías, el mapa, Mi zona y el boletín toman los datos de la
 lista, después los de un mensaje del SENAMHI y después los de quien lo difunda (`precedence`, en `lib/avisos.js` y `boletin.py`).
+
+**Un mensaje de «en este momento» no toma el nivel del aviso que cita.** El nivel de un aviso es el más alto de todo su mapa, y el
+mensaje habla de un lugar. El 9 de noviembre de 2026 el SENAMHI contó por Telegram que llovía en Canta y citó el aviso 456, rojo; el
+mensaje pintó de rojo toda la provincia de Lima. Ahora sale «Sin escala de niveles» (`severity._level_of`), y el aviso, mientras rige,
+está en la lista con el nivel que sus mapas dan a cada lugar. Un mensaje que nombra un color sin enlazar el aviso, como el del 25 de
+diciembre sobre Camaná («nivel rojo para la costa sur»), lo pierde solo si la lista trae en curso uno de ese color, por el
+mismo peligro y en la misma región (`Table.in_force`). Si no lo trae o no se pudo leer, el color queda, porque es lo único que avisa del peligro.
 
 ## Leer el nivel con su forma, no con su grafía (`enso/textnorm.py`)
 

@@ -20,7 +20,7 @@ El boceto se hace sobre una captura de la pantalla donde va, no en una hoja en b
 
 | Lugar | Va ahí si | Cómo se agrega | Qué cuidar |
 |---|---|---|---|
-| **«Cómo amaneció», panel Afuera** (`#/`) | Cambia lo que se decide hoy, cabe en una línea y se actualiza solo | Un indicador del [contrato](contrato/externo.schema.json) con su `dimension`, desde un lector de `python/enso/tablero/ext_*.py`. La fila del tema lo resume (`modelo1.js`) y el detalle lo lista sin más código | Las diez filas llenan la pantalla sin desplazarse: una más, o una fila más alta, se acuerda antes |
+| **«Cómo amaneció», panel Frente externo** (`#/`) | Cambia lo que se decide hoy, cabe en una línea y se actualiza solo | Un indicador del [contrato](contrato/externo.schema.json) con su `dimension`, desde un lector de `python/enso/tablero/ext_*.py`. La fila del tema lo resume (`modelo1.js`) y el detalle lo lista sin más código | Las diez filas llenan la pantalla sin desplazarse: una más, o una fila más alta, se acuerda antes |
 | **«Lo que viene»** (`#/viene`) | Es un pronóstico, con su modelo y su plazo | `python/enso/tablero/prospectiva.py` y `modelo2.js`. Un pronóstico propio se resume en una línea: `tarjetas.js`, como se explica abajo | Siempre dice «modelo» y cuánto ha acertado, si se sabe |
 | **Detalle de un tema** (`#/detalle/<tema>`) | Explica o abre un dato de la principal: un mapa, una tabla, una serie | `detalleDimension()` en `pantalla1.js`, entre la tabla y «Para mirar». Un enlace suelto, en `mirar.js` | Usa los mismos datos que la fila, para que no digan dos cosas. La ventana de la principal y esta página muestran lo mismo |
 | **«Indicadores»** (`#/indicadores`) | Siempre: es la lista de todo lo que el tablero lee | Un lector `ext_*.py` aparece solo. Un documento del sitio, en `lecturas.js` e `indicadores-sitio.js` | La clase (alerta solo si lo dijo una institución) y qué dice sin dato o atrasado |
@@ -90,6 +90,15 @@ Ya hay dos, en este orden: [Tormentas](../tormentas.md) y [Dengue por distrito](
 3. **Su hoja de estilo, si la necesita:** `public/assets/css/tablero/<id>.css`, con cada regla bajo `[data-subpestana=<id>]`.
 
 Para una subpestaña pública no hace falta tocar `app.js`, `publico.js`, `sitio.js`, `tablero.css` ni `index.html`. Si algo no alcanza, conviene cambiar el anfitrión (`publico.js`) para todas, no rodearlo en una.
+
+## Las páginas por tema
+
+Agua, vías, combustible, medicinas, precios y protestas comparten un módulo, `publico/temas.js`. Cada una muestra el resumen del tema, el mismo
+detalle que abre «Cómo amaneció» y de cuándo es cada fuente. Al usar las mismas piezas, no pueden decir otra cosa que las pantallas.
+
+Los datos salen de `GET /api/tablero/publico`: la parte pública del documento externo, que el robot arma y envía aparte
+(`python/enso/tablero/ext_publico.py`). Para mostrar una fuente más hay que agregarla ahí, en `functions/_lib/tablero-publico.js` y en `TEMAS`;
+una prueba falla si las listas difieren, si queda sin página, si no existe o si la llena una persona.
 
 ## Lo que hace el anfitrión
 

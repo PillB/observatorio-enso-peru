@@ -62,6 +62,22 @@ medio, o noticias de impactos sin lugar.
 
 - **Nivel explícito**: «distrito de», «provincia de», «región» deciden
   el nivel cuando un nombre existe en varios (Lampa, Pisco, Lima).
+- **Lima**: a secas es la provincia, Lima Metropolitana. Es el departamento cuando el
+  texto lo dice («región Lima», «departamento de Lima», «Lima provincias», «gobernadora
+  regional de Lima»), en «sierra de Lima», que está fuera de la provincia, y cuando acota
+  otro lugar («Canta, Lima»; «Chorrillos, Lima» es la provincia). La región Lima son
+  [nueve provincias, sin la de Lima](https://www.inei.gob.pe/media/MenuRecursivo/publicaciones_digitales/Est/Lib1521/Libro.pdf)
+  (INEI, presentación). No tiene un código propio: se usa el del departamento, que también
+  incluye a Lima Metropolitana.
+- **Nombres que también son palabras** (Canta, Requena, Luya): cuentan tras una preposición
+  si el texto nombra su departamento, antes o después, o si están en una enumeración con
+  otro lugar de ese departamento («en las zonas de Canta y Matucana»). Los que también son
+  personas (Grau, Jorge Basadre), solo si el departamento va antes.
+- **Ciudades**: una capital de provincia con nombre propio (Pucallpa, Chimbote, Tarapoto)
+  cuenta aunque la nota nombre otro departamento: «lluvias en Piura y Chimbote». No si
+  también es un apellido o una palabra (Yauri, Puquio, Pausa), ni tras «localidad de» («la
+  localidad de Sicuani, distrito de Ichuña»), ni en un medio regional de otro
+  departamento. Los demás distritos no cuentan, porque suelen ser un homónimo.
 - **Enumeraciones**: «Pampas, Colcabamba y Huachocolpa (Huancavelica)»:
   el departamento entre paréntesis o tras guion respalda a toda la
   lista, aunque el último nombre no esté en el nomenclátor; si el nombre
@@ -70,15 +86,25 @@ medio, o noticias de impactos sin lugar.
   Huancavelica y Cusco» nombran departamentos, no sus capitales.
 - **Referencias, no lugares**: «a 71 km al S de Camaná», «frente a las
   costas de Pisco», «al suroeste de Zorritos»: se afirma el departamento
-  (o la provincia si está a 10 km o menos) con menos confianza.
+  (o la provincia si está a 10 km o menos) con menos confianza. En «a 72 km al O de
+  Chimbote, Santa – Áncash» los tres nombres son la referencia, porque cada uno contiene al
+  anterior, y en «frente a Talara y Paita», los dos; en «a 35 km al este de Lima, Chosica
+  amanece…» Chosica es el lugar. Si la nota
+  también ubica algo en otra provincia del departamento, queda la provincia de la referencia
+  («Temblor en Lima: a 25 km al oeste de Mala, Cañete» da Lima y Cañete). «Los distritos al
+  norte de Lima Metropolitana» están en ella; en los demás lugares no se sabe, y se afirma
+  el departamento.
 - **No son lugares**: ríos, quebradas, calles, clubes, instituciones,
   personas («río Piura», «Alianza Lima», «Hospital Loayza»), y
   negaciones («fuera de Lima»). Pero «Hospital de Chosica» o «valle de
-  Ica» sí ubican.
+  Ica» sí ubican. En «los ríos Chillón, Rímac y Lurín» ninguno es el distrito del mismo
+  nombre; los que están en `LANDMARKS` dan su departamento (Lima), salvo el Santa
+  junto a ríos de otro departamento: desemboca en el límite de Áncash con La Libertad. «B.A.P. Tacna» es un
+  buque.
 - **Homónimos extranjeros**: Jaén (España), Loreto (Hidalgo), Junín
   (Ecuador y Argentina), Cañete (Chile)… Se descartan por la lista de
   países y ciudades, por «Loreto, Hidalgo», por el nombre o el dominio
-  del medio.
+  del medio. «Villa El Salvador» es un distrito de Lima y no el país.
 - **Alcance nacional**: si el texto habla del país, de «regiones» o de
   instituciones nacionales sin nombrar lugar, no se usa el departamento
   del medio.

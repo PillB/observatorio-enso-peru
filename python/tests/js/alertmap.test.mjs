@@ -59,7 +59,7 @@ it('un aviso que terminó antes de su plazo dice «terminado», no cuenta como v
   assert.deepEqual([matches(b, { ...SIN_FILTRO, fase: 'pasado' }), matches(b, { ...SIN_FILTRO, fase: 'ahora' })], [true, false]);
   assert.equal(depState([b], '20').rank, -1); // no pinta el departamento de rojo
   const tip = String(tipHtml('Piura', alerts, { code: '20' }));
-  assert.match(tip, /<b>1<\/b> vigentes.*<b>2<\/b> reportes y pasados/);
+  assert.match(tip, /<b>1<\/b> vigente<.*<b>2<\/b> reportes y pasados/);
 });
 
 it('el filtro de nivel mira el del departamento, hoy o en los próximos días', () => {
@@ -295,6 +295,21 @@ it('el detalle por cuenca y por distrito: color del aviso, memoria y enlace a la
   assert.match(String(D.svg), /class="dist hz-na s-r2"[^>]*data-dist="200111"[^>]*data-tip="[^"]*Sin registros en la memoria de desastres\./);
 });
 
+it('los datos de una vista no llegaron: alerta una sola vez, y el segundo intento fallido se nota', async () => {
+  const { noLlego } = await import('../../../public/assets/js/lib/reintento.js');
+  const [primero, repintado, segundo] = [noLlego('No llegó <X>.', 1, true), noLlego('No llegó <X>.', 1), noLlego('No llegó <X>.', 2, true)].map(String);
+  for (const t of [primero, repintado, segundo]) {
+    assert.match(t, /No llegó &lt;X&gt;\. .*«Reintentar»/);
+    assert.match(t, /<button type="button"[^>]*>Reintentar<\/button>/);
+  }
+  assert.match(primero, /role="alert"/);
+  assert.match(segundo, /role="alert"/);
+  assert.match(repintado, /role="status"/);
+  const texto = (t) => t.match(/<p [^>]*>(.*?)<\/p>/)[1];
+  assert.equal(texto(repintado), texto(primero));
+  assert.notEqual(texto(segundo), texto(primero));
+});
+
 it('#/variantes: los cinco experimentos con su tasa de uso, su intervalo y la decisión', async () => {
   const { statsHtml } = await import('../../../public/assets/js/alertmap.js');
   const { decide, EXPERIMENTS } = await import('../../../functions/_lib/ab.js');
@@ -393,11 +408,14 @@ it('un aviso por zonas pinta cada departamento con el nivel más alto de sus dis
 
   const rows = breakdown(mergedZones([a]), '12');
   assert.deepEqual(rows.map((p) => [p.code, p.rank, p.districts.map((d) => d.code)]), [['1206', 2, ['120601']], ['1201', 1, ['120101', '120102']]]);
+  // Al pasar el puntero, una fila por nivel (con una por provincia el cuadro medía hasta 970 px en una pantalla de 768);
+  // elegido, una por provincia, con cuántos de sus distritos tienen cada nivel.
   const hover = String(zoneBreakdown([a], '12'));
-  assert.match(hover, /lvl-r2[^>]*>Naranja<\/span> ubigeo 1206 <span class="muted small">1 distrito: 1 naranja/);
-  assert.doesNotMatch(hover, /<details>/);
+  assert.match(hover, /lvl-r2[^>]*>Naranja<\/span> ubigeo 1206<\/li><li>[^]*lvl-r1[^>]*>Amarillo<\/span> ubigeo 1201<\/li>/);
+  assert.doesNotMatch(hover, /<details/);
   const open = String(zoneBreakdown([a], '12', { open: true }));
-  assert.equal((open.match(/<details>/g) || []).length, 2);
+  assert.equal((open.match(/<details\b/g) || []).length, 2);
+  assert.match(open, /lvl-r2[^>]*>Naranja<\/span> ubigeo 1206 <span class="muted small">1 distrito: 1 naranja/);
   assert.match(open, /5 % de su superficie/);
   assert.equal(String(zoneBreakdown([a], '15')), '');
   assert.equal(String(zoneBreakdown([{ ...a, phase: 'vencida' }], '12')), '', 'lo vencido no se desglosa');
@@ -453,7 +471,7 @@ it('el color es el nivel de hoy y las rayas el nivel más alto que viene (Lambay
   const hover = String(zoneBreakdown([night], '14'));
   assert.match(hover, /lvl-r2[^>]*>Naranja<\/span> <span class="lvl lvl-r3 lvl-s lvl-up"[^>]*>luego Rojo<\/span> ubigeo 1401/);
   assert.doesNotMatch(hover.split('ubigeo 1401')[1], /luego/);
-  assert.match(hover, /ubigeo 1401 <span class="muted small">1 distrito: 1 naranja<\/span>/, 'la cuenta es la de hoy, como el chip');
+  assert.match(String(zoneBreakdown([night], '14', { open: true })), /ubigeo 1401 <span class="muted small">1 distrito: 1 naranja<\/span>/, 'la cuenta es la de hoy, como el chip');
   const piura = String(zoneBreakdown([night], '20'));
   assert.match(piura, /lvl-r1 lvl-s lvl-up[^>]*>Amarillo próximo<\/span> ubigeo 2001/);
 

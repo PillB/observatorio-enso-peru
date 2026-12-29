@@ -17,7 +17,9 @@ from typing import Callable, Optional
 
 from .. import senamhi_idesep as idesep
 from ..avisos_cerrados import SHARE
+from ..geo import gazetteer, key
 from ..zonas import by_unit
+from . import ext_autodema
 from .ext_base import (LIMA, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, codigo_dep, codigo_distrito,
                        departamentos, desde_iso, dia_lima, dicho_de, distritos, elementos, fila_a_fila, horas, hueco,
                        indicador, iso, nivel, no_futura, numero, provincias)
@@ -365,11 +367,16 @@ def _anota(ctx: Contexto, codigo: str, hora: datetime) -> list[str]:
     return memoria[codigo]
 
 
+SIN_LECTURA = "el SENAMHI la lista sin ninguna lectura"
+
+
 def _rio(ctx: Contexto, p: dict) -> dict:
+    if campo(p, "fecha_hora") is None:
+        raise FuenteCaida(SIN_LECTURA)
     codigo, hora = _codigo(p), no_futura(desde_iso(campo(p, "fecha_hora")), ctx.ahora)
     limite = max_atraso(codigo, _anota(ctx, codigo, hora))
     return {"codigo": codigo, "p": p, "hora": hora, "nivel": nivel("estacion", campo(p, "nivel")),
-            "dep": codigo_dep(campo(p, "nom_departamento")), "al_dia": horas(ctx.ahora, hora) <= limite}
+            "dep": codigo_dep(campo(p, "nom_departamento")), "cuenca": campo(p, "nom_cuenca"), "al_dia": horas(ctx.ahora, hora) <= limite}
 
 
 def _estacion_rio(f: dict) -> dict:
@@ -389,8 +396,22 @@ def _mudas(filas: list[dict], ahora: datetime) -> list[dict]:
     return [f for f in filas if not f["al_dia"] and f["nivel"]["rango"] and 0 <= horas(ahora, f["hora"]) <= HORAS_MUDA]
 
 
-def _rios_en(codigo: str, filas: list[dict], ahora: datetime) -> dict:
-    base = (f"rio-umbral:{codigo}", "rios", "Estaciones de río sobre su umbral", "estaciones", RIOS, ambito(codigo))
+#: Departamento sin estaciones propias → los ríos que llegan a él y sus cuencas en la capa. Solo aguas abajo: Pasco, donde
+#: nacen los ríos, no entra, porque una estación de Huánuco o de Junín no dice cómo está el río más arriba.
+AGUAS_ARRIBA = {"07": ("del Rímac y del Chillón, que llegan al Callao,", {"Cuenca Rímac", "Cuenca Chillón"})}
+
+
+def _rios_de(codigo: str, filas: list[dict], por_dep: dict[str, list[dict]], ahora: datetime) -> dict:
+    """La fila de un departamento con sus estaciones o, si no tiene, con las de los ríos que bajan a él."""
+    de, cuencas = AGUAS_ARRIBA.get(codigo, ("", set()))
+    vecinas = [f for f in filas if f["cuenca"] in cuencas]
+    if por_dep[codigo] or not vecinas:
+        return _rios_en(codigo, por_dep[codigo], ahora)
+    return _rios_en(codigo, vecinas, ahora, f"Estaciones de río {de} sobre su umbral")
+
+
+def _rios_en(codigo: str, filas: list[dict], ahora: datetime, nombre: str = "Estaciones de río sobre su umbral") -> dict:
+    base = (f"rio-umbral:{codigo}", "rios", nombre, "estaciones", RIOS, ambito(codigo))
     miden = [f for f in filas if f["al_dia"] and f["nivel"]["rango"] is not None]
     mudas = _mudas(filas, ahora)
     if not filas:
@@ -408,7 +429,7 @@ def _rio_ilegible(p: dict, motivo: str) -> dict:
     codigo = _codigo(p)
     donde = {"nivel": "estacion", "codigo": codigo, "nombre": str(p.get("nom_estacion") or codigo).strip().title()}
     return hueco(f"rio-estacion:{codigo}", "rios", "Umbral del río en la estación", "nivel", RIOS, donde, f"La estación {motivo}"
-                 if motivo.startswith("llegó") else f"No se pudo leer: {motivo}")
+                 if motivo.startswith("llegó") else f"{motivo[0].upper()}{motivo[1:]}" if motivo == SIN_LECTURA else f"No se pudo leer: {motivo}")
 
 
 def rios(ctx: Contexto) -> Lectura:
@@ -417,7 +438,7 @@ def rios(ctx: Contexto) -> Lectura:
         raise FuenteCaida("la capa de estaciones de río llegó vacía")
     por_dep = _agrupa(filas)
     al_dia, mudas = sum(f["al_dia"] for f in filas), len(_mudas(filas, ctx.ahora))
-    salida = [_rios_en("PE", filas, ctx.ahora), *(_rios_en(c, por_dep[c], ctx.ahora) for c in departamentos()),
+    salida = [_rios_en("PE", filas, ctx.ahora), *(_rios_de(c, filas, por_dep, ctx.ahora) for c in departamentos()),
               *map(_estacion_rio, filas), *(_rio_ilegible(*m) for m in malas if m[0]["_id"])]
     total = len(filas) + len(malas)
     detalle = f"{al_dia} de {total} estaciones al día" + (f"; {mudas} callaron sobre su umbral" if mudas else "")
@@ -443,22 +464,53 @@ def _base_embalse(p: dict) -> tuple:
     return f"embalse:{donde['codigo']}", "agua", "Llenado del embalse", "%", EMBALSES, donde
 
 
+#: Embalses sin otra fuente pública que un programa pueda leer desde fuera del Perú, buscada el 28-12-2026
+#: (``docs/tablero/externo.md``, «Embalses»). Uno nuevo que se atrase no lleva esta frase: no se ha buscado.
+SIN_OTRA_FUENTE = {"C_SIS001", "S_JAR001", "S_LAG001"}
+
+
+def _tarde_embalse(codigo: str, dia: datetime) -> str:
+    dicho = f"El SENAMHI no actualiza este embalse desde el {dia.astimezone(LIMA):%d/%m}"
+    return dicho + ("; no encontramos otra fuente pública con un dato más nuevo" if codigo in SIN_OTRA_FUENTE else "")
+
+
 def _embalse(p: dict, ahora: datetime) -> dict:
     lleno, dia = numero(campo(p, "porcentaje"), "porcentaje"), dia_lima(campo(p, "fecha"))
     if not 0 <= lleno <= 130:
         raise FuenteCaida(f"dice {lleno} % de llenado")
-    tarde = "El último dato del embalse tiene más de 7 días" if horas(ahora, dia) > EMBALSES.max_horas else None
+    tarde = _tarde_embalse(_donde_embalse(p)["codigo"], dia) if horas(ahora, dia) > EMBALSES.max_horas else None
     return indicador(*_base_embalse(p), lleno, dia, atrasado=tarde)
+
+
+def _dias_embalses(ctx: Contexto) -> dict[str, datetime]:
+    """Código → día del dato en la capa. Vacío si no se pudo leer: rige entonces el dato de quien opera el embalse."""
+    try:
+        filas = fila_a_fila(ctx.elementos("embalses", EMBALSES_URL), lambda p: _embalse(p, ctx.ahora), "embalses")[0]
+    except FuenteCaida:
+        return {}
+    return {f["ambito"]["codigo"]: desde_iso(f["datosHasta"]) for f in filas}
+
+
+def _mas_nuevo(del_operador: dict[str, datetime], f: dict) -> bool:
+    """¿Quien opera el embalse ya dio un dato igual de nuevo o más? Su fila reemplaza a esta."""
+    dia = del_operador.get(f["ambito"]["codigo"])
+    return dia is not None and dia >= desde_iso(f["datosHasta"])
+
+
+def _sin_los_del_operador(suyos: dict[str, datetime], filas: list[dict], malas: list[tuple]) -> tuple[list[dict], list[tuple]]:
+    return ([f for f in filas if not _mas_nuevo(suyos, f)],
+            [m for m in malas if not m[0]["_id"] or _donde_embalse(m[0])["codigo"] not in suyos])
 
 
 def embalses(ctx: Contexto) -> Lectura:
     filas, malas = fila_a_fila(ctx.elementos("embalses", EMBALSES_URL), lambda p: _embalse(p, ctx.ahora), "embalses")
     if not filas:
         raise FuenteCaida("la capa de embalses llegó vacía")
+    hasta = max(desde_iso(f["datosHasta"]) for f in filas)
+    filas, malas = _sin_los_del_operador(ext_autodema.dias(ctx), filas, malas)
     al_dia = sum(f["estado"] == "vigente" for f in filas)
     huecos = [hueco(*_base_embalse(p), f"No se pudo leer: {motivo}") for p, motivo in malas if p["_id"]]
-    return Lectura(filas + huecos, max(desde_iso(f["datosHasta"]) for f in filas), (len(filas) + len(malas), al_dia),
-                   avisos=dicho_de(malas, "embalses"))
+    return Lectura(filas + huecos, hasta, (len(filas) + len(malas), al_dia), avisos=dicho_de(malas, "embalses"))
 
 
 # --- 5. Aviso de activación de quebradas y lo que está expuesto a él --------------------------------------------------------
@@ -499,6 +551,23 @@ def _distrito_de(p: dict) -> tuple[str, str, str]:
     return codigo_dep(campo(p, "nombdep")), campo(p, "nombprov"), campo(p, "nombdist")
 
 
+#: El SENAMHI corta los nombres largos («SANTA CRUZ DE TOLED»). Uno más corto que esto se da por completo.
+LARGO_CORTADO = 12
+
+
+def _codigo_quebradas(dep: str, prov: str, dist: str) -> Optional[str]:
+    """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y con el nombre cortado, si en
+    su provincia solo uno empieza así."""
+    exacto = codigo_distrito(dep, prov, dist)
+    en = gazetteer().find(prov, "provincia", dep)
+    if exacto or len(en) != 1:
+        return exacto
+    hallados = gazetteer().find(dist, "distrito", en[0])
+    if not hallados and len(dist) >= LARGO_CORTADO:
+        hallados = [c for c in distritos() if c.startswith(en[0]) and key(ambito(c)["nombre"]).startswith(key(dist))]
+    return hallados[0] if len(hallados) == 1 else None
+
+
 def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
     """Distrito → su nivel más alto. Una fila es una quebrada: un distrito trae varias."""
     out: dict[tuple, int] = {}
@@ -506,6 +575,26 @@ def _peor_por_distrito(filas: list[dict]) -> dict[tuple, int]:
         rango = nivel("aviso", campo(p, "nivel"))["rango"]
         out[_distrito_de(p)] = max(out.get(_distrito_de(p), 0), rango)
     return {d: r for d, r in out.items() if r}
+
+
+#: Distritos nuevos y de cuál o cuáles salieron. La capa de quebradas usa la división anterior: el 28-12-2026 las 16 quebradas en aviso
+#: dentro de La Morada iban a nombre de Cholón, y el mapa pintaba La Morada «sin aviso». Medido cruzando cada quebrada con los
+#: límites del INEI que publica el propio SENAMHI, y la división nueva con la anterior.
+ORIGEN = {
+    "030612": ["030604"], "050413": ["050406"], "050511": ["050505"], "050512": ["050502"], "050513": ["050509"], "050514": ["050501"],
+    "050515": ["050501"], "080914": ["080902"], "080915": ["080902"], "080916": ["080907"], "080917": ["080907"], "080918": ["080910"],
+    "090724": ["090707", "090717"], "090725": ["090718"], "100113": ["100103"], "100607": ["100604"], "100608": ["100601"],
+    "100609": ["100604"], "100610": ["100604"], "100704": ["100702"], "100705": ["100702"], "130112": ["130102"], "180107": ["180101"],
+    "221006": ["221001", "221005"], "250306": ["250301"], "250307": ["250301"],
+}
+
+
+def _de_su_origen(niveles: dict[str, int], dia: datetime, tarde: Optional[str]) -> list[dict]:
+    """Una fila por distrito nuevo que la capa no nombra y cuyo distrito de origen está en aviso. Lleva otro nombre: el total de
+    distritos sigue siendo el que da el SENAMHI."""
+    peor = {nuevo: max((niveles.get(o, 0) for o in de), default=0) for nuevo, de in ORIGEN.items() if nuevo not in niveles}
+    return [indicador(f"aviso-quebradas-origen:{c}", "quebradas", "Aviso de quebradas, a nombre del distrito del que se separó", "nivel",
+                      QUEBRADAS, ambito(c), r + 1, dia, nivel_=_nivel_quebradas(r), atrasado=tarde) for c, r in sorted(peor.items()) if r]
 
 
 def _testigos() -> dict[str, str]:
@@ -539,7 +628,7 @@ def _sin_otro_mas_nuevo(ctx: Contexto, dia: datetime) -> None:
     nuevos = [k for k, v in dichos.items() if v]
     viejo = f"{dia.astimezone(LIMA):%d/%m}"
     if nuevos:
-        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó (lo dice {nuevos[0]})")
+        raise FuenteCaida(f"hay un aviso de quebradas más nuevo que el del {viejo}, y su nivel por distrito no llegó", f"lo dice {nuevos[0]}")
     if all(v is None for v in dichos.values()):
         raise FuenteCaida(f"el aviso de quebradas del {viejo} ya terminó y no se pudo comprobar si hay uno más nuevo")
 
@@ -552,19 +641,21 @@ def quebradas(ctx: Contexto) -> Lectura:
     if tarde:
         _sin_otro_mas_nuevo(ctx, dia)
     distritos = _peor_por_distrito(filas)
-    salida, sin_codigo = [], []
+    salida, sin_codigo, niveles = [], [], {}
     for c in ["PE", *departamentos()]:
         rangos = [r for d, r in distritos.items() if c in ("PE", d[0])]
         salida.append(indicador(f"quebradas-distritos:{c}", "quebradas", "Distritos en aviso de activación de quebradas",
                                 "distritos", QUEBRADAS, ambito(c), len(rangos), dia,
                                 nivel_=_nivel_quebradas(max(rangos, default=0)), atrasado=tarde))
     for d, r in sorted(distritos.items()):
-        codigo = codigo_distrito(*d)
+        codigo = _codigo_quebradas(*d)
         if codigo is None:
             sin_codigo.append("/".join(d))
             continue
+        niveles[codigo] = r
         salida.append(indicador(f"aviso-quebradas:{codigo}", "quebradas", "Aviso de quebradas", "nivel", QUEBRADAS,
                                 ambito(codigo), r + 1, dia, nivel_=_nivel_quebradas(r), atrasado=tarde))
+    salida += _de_su_origen(niveles, dia, tarde)
     dicho = [("tablero-distrito-desconocido", f"sin código INEI: {sin_codigo[:5]}")] if sin_codigo else []
     return Lectura(salida, dia, avisos=dicho)
 
@@ -598,10 +689,15 @@ def _cifra(x: float) -> float:
     return round(x, 1) if isinstance(x, float) and round(x, 1) % 1 else round(x)
 
 
+def _producto(nombre: str) -> str:
+    que = nombre.split(" en aviso")[0]
+    return f"{que} {'expuesta' if que.startswith('Vía') else 'expuestos'} al aviso de quebradas"
+
+
 def _expuestos(spec: tuple) -> tuple[Fuente, Callable[[Contexto], Lectura]]:
     id_, nombre, unidad, capa, campos, dep, medida, escala = spec
     url = _capa(f"g_acti_quebrada:{capa}", campos)
-    fuente = _fuente(f"senamhi-{id_}", nombre.split(",")[0].split(" en aviso")[0] + " expuestos al aviso de quebradas", url,
+    fuente = _fuente(f"senamhi-{id_}", _producto(nombre), url,
                      "aviso", HORAS_QUEBRADAS, "quebradas")
 
     def _uno(filas: list[dict]) -> tuple[float, float]:
@@ -664,5 +760,6 @@ def vias(ctx: Contexto) -> Lectura:
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    (AVISOS, avisos), (UMBRALES, umbrales), (RIOS, rios), (EMBALSES, embalses), (QUEBRADAS, quebradas),
+    (AVISOS, avisos), (UMBRALES, umbrales), (RIOS, rios), (EMBALSES, embalses),
+    (ext_autodema.AUTODEMA, ext_autodema.lector(_dias_embalses)), (QUEBRADAS, quebradas),
     *(_expuestos(s) for s in EXPUESTOS), (VIAS, vias)]

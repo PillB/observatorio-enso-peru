@@ -14,6 +14,8 @@ import httpx
 import pytest
 import yaml
 
+from enso.news import FEEDS
+from enso.senamhi_idesep import SHORT_TERM
 from enso.tablero import ext_envio, ext_lento, externo
 from enso.tablero.ext_envio import NoGuardado, destino, envia
 from tests.test_tablero_externo import CORTE, FIXTURES
@@ -72,9 +74,34 @@ def test_una_falla_pasajera_se_repite_y_un_repetido_esta_bien():
     ((500, "x"), "no respondió en 3 intentos", 3)])
 def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
     ingesta = Ingesta(respuesta)
-    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)):
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado, match=re.escape(porque)) as e:
         envia(CUERPO, URL, TOKEN, c, lambda s: None)
-    assert len(ingesta.pedidos) == veces
+    assert len(ingesta.pedidos) == veces and e.value.guardado == ""
+
+
+@pytest.mark.parametrize("codigo, guardado", [(409, "2026-12-24T14:00:00Z"), (400, "")])
+def test_si_el_tablero_ya_tiene_uno_mas_nuevo_dice_cual(codigo, guardado):
+    """Solo con un 409: en otra respuesta esa hora no quiere decir que haya uno más nuevo."""
+    ingesta = Ingesta((codigo, {"error": "no", "generadoEn": "2026-12-24T14:00:00Z"}))
+    with httpx.Client(transport=httpx.MockTransport(ingesta)) as c, pytest.raises(NoGuardado) as e:
+        envia(CUERPO, URL, TOKEN, c, lambda s: None)
+    assert e.value.guardado == guardado
+
+
+@pytest.mark.parametrize("falla", ["externo", "publico"])
+def test_se_envian_el_documento_y_su_parte_publica_y_uno_no_frena_al_otro(falla, capsys):
+    doc = json.dumps({"schema": "tablero-externo/1", "demo": False, "generadoEn": HORA, "corte": HORA, "fuentes": [], "indicadores": []}).encode()
+    vistos = []
+
+    def tablero(pedido):
+        tipo = pedido.url.path.rsplit("/", 1)[1]
+        vistos.append((tipo, json.loads(pedido.content)["schema"]))
+        return httpx.Response(400, json={"error": "no"}) if tipo == falla else httpx.Response(201, json=BIEN)
+
+    with httpx.Client(transport=httpx.MockTransport(tablero)) as c:
+        assert ext_envio.envia_todo(doc, URL, TOKEN, c) == 1
+    assert vistos == [("externo", "tablero-externo/1"), ("publico", "tablero-publico/1")]
+    assert f"no guardó el documento {falla}: HTTP 400" in capsys.readouterr().out
 
 
 def test_el_token_no_viaja_sin_cifrar():
@@ -148,6 +175,23 @@ def test_el_turno_que_sobra_no_lee_y_uno_que_falla_no_frena_el_envio():
     assert externo_["if"] == "${{ !cancelled() && needs.turno.outputs.toca != 'false' }}"
 
 
+def test_pedir_una_publicacion_va_en_su_propio_trabajo_solo_en_main_y_sin_esperar_al_turno():
+    f = _flujo("tablero.yml")
+    pide = f["jobs"]["pronostico"]
+    assert "pronostico-turno.cjs" in json.dumps(pide["steps"]) and pide["if"] == "github.ref == 'refs/heads/main'" and "needs" not in pide
+    # el permiso de pedir corridas es solo suyo: el trabajo que lee archivos de internet no lo tiene
+    assert [k for k, t in f["jobs"].items() if "actions" in t.get("permissions", {})] == ["pronostico"] and f["permissions"] == {"contents": "read"}
+    assert "secrets." not in json.dumps(pide)
+
+
+def test_las_capas_que_se_comparan_son_las_que_lee_el_sitio():
+    texto = (ROOT / ".github/scripts/pronostico-turno.cjs").read_text(encoding="utf-8")
+    capas = dict(re.findall(r"'(news-senamhi-[a-z]+)': '([a-z0-9_]+:[a-z0-9_]+)'", texto))
+    assert capas.keys() == {fuente for _, fuente in SHORT_TERM}
+    leidas = {f"news-{f.id}": f.url for f in FEEDS}
+    assert all(f"typeName={capa}&" in leidas[fuente] for fuente, capa in capas.items())
+
+
 def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     orden = [_paso(pasos, t) for t in ("enso.tablero.externo", "validar.py externo", "ext_envio", "exit 1", "tablero-vigila")]
@@ -156,11 +200,28 @@ def test_se_comprueba_el_contrato_antes_de_enviar_y_se_falla_despues():
     assert "always()" in pasos[orden[4]]["if"]
 
 
+def test_las_fuentes_atrasadas_se_avisan_con_lo_que_dejo_el_lector():
+    pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
+    lee, avisa = pasos[_paso(pasos, "enso.tablero.externo")], pasos[_paso(pasos, "tablero-fuentes")]
+    assert '--reporte "$RUNNER_TEMP/tablero-reporte.json"' in lee["run"]
+    assert "always()" in avisa["if"] and "refs/heads/main" in avisa["if"], "también cuando ninguna fuente respondió"
+    assert avisa["continue-on-error"] is True, "un tropiezo de la incidencia no frena el envío"
+
+
 def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     pasos = _flujo("tablero.yml")["jobs"]["externo"]["steps"]
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
     assert [p["name"] for p in con_token] == ["Send the document"]
     assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+
+
+def test_la_lectura_acaba_antes_que_su_paso_y_su_trabajo():
+    """Si GitHub corta el paso a medias no se envía nada: ni lo que sí se leyó."""
+    trabajo = _flujo("tablero.yml")["jobs"]["externo"]
+    lee = trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.externo")]
+    assert externo.PRESUPUESTO_S + 60 <= lee["timeout-minutes"] * 60
+    otros = sum(p.get("timeout-minutes", 0) for p in trabajo["steps"] if p is not lee)
+    assert lee["timeout-minutes"] + otros + 2 <= trabajo["timeout-minutes"]
 
 
 def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():
@@ -184,7 +245,7 @@ def test_el_vigilante_de_cada_seis_horas_tambien_mira_el_tablero():
     assert "SITE_URL" in p["env"]
 
 
-@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno"])
+@pytest.mark.parametrize("cual", ["tablero-vigila", "tablero-turno", "tablero-fuentes", "pronostico-turno"])
 def test_vigilancia_y_turno_con_node(cual):
     node = shutil.which("node")
     if not node:

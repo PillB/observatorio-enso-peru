@@ -1,0 +1,14 @@
+/* Las páginas públicas de agua, vías, combustible, medicinas, precios y protestas (publico/temas.js). */
+.tb-publica .te-dice { font-size: 1.25rem; margin-block: 0.5rem 0.3rem; }
+.tb-publica .te-detalle { position: relative; margin-block: 0.7rem; padding: 0.8rem; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 8px; }
+.tb-publica .te-fuentes ul { list-style: none; margin: 0.3rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+
+/* En el teléfono cada fila es una ficha: nivel, lugar y hora arriba; debajo, qué dice y su fuente. */
+@media screen and (max-width: 719px) {
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) tr { display: grid; grid-template-columns: auto 1fr auto; column-gap: 0.6rem; padding-block: 0.5rem; border-bottom: 1px solid var(--line-2); }
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) :is(td, th) { padding: 0.1rem 0; border: 0; }
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) td:nth-child(3), .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) td:nth-child(5) { grid-column: 1 / -1; }
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) td:nth-child(3) { order: 1; }
+  .tb-publica .te-detalle .tb-tabla:not(.tb-horario, .tb-vias-tabla) td:nth-child(5) { order: 2; }
+}

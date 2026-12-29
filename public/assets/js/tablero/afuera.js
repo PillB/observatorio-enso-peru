@@ -2,6 +2,9 @@
 //
 // La vigencia se calcula aquí, con la hora de la consulta y el atraso máximo de cada fuente: «vigente» en el documento
 // quiere decir vigente cuando se armó, y un robot detenido lo dejaría «vigente» para siempre.
+import { esDeclaracion } from './declaraciones.js';
+import { queEntran } from './entrada.js';
+import { esNotaMtc } from './notas-mtc.js';
 import { esEvento } from './reciente.js';
 import { horasDesde, ms } from './tiempo.js';
 
@@ -21,7 +24,7 @@ export function distanciaKm(a, b) {
 }
 
 /** Un hecho sigue en curso mientras el robot lo siga listando: su plazo corre desde el documento, no desde el hecho. */
-const HORAS_SIN_ROBOT = 24;
+export const HORAS_SIN_ROBOT = 24;
 function estadoAhora(i, fuente, ahora, generadoEn) {
   if (i.estado !== 'vigente') return i.estado;
   if (esEvento(i)) return horasDesde(generadoEn, ahora) <= HORAS_SIN_ROBOT ? 'vigente' : 'atrasado';
@@ -56,12 +59,13 @@ export const soloInternoDeEjemplo = ({ externo, interno }) => Boolean(interno?.d
 /** Lo interno que puede entrar, ordenar o contar entre lo de afuera: lo inventado, no. */
 export const internoQueCuenta = (docs) => (soloInternoDeEjemplo(docs) ? null : docs.interno);
 
-/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. */
+/** Todos los indicadores, del robot y a mano, con su vigencia a la hora ``ahora``. Lo que dijo una autoridad no es un indicador: sale por
+ * ``declaracionesDe`` y, si es una nota del MTC sobre un tramo cerrado, por ``notasMtcDe``. */
 export function indicadores(docs, ahora) {
   const { externo } = docs;
   const fuentes = new Map((externo?.fuentes || []).map((f) => [f.id, f]));
   const manuales = (internoQueCuenta(docs)?.registros || []).filter((r) => r.tipo === 'registro_externo');
-  return [...(externo?.indicadores || []).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
+  return [...(externo ? queEntran(externo) : []).filter((i) => !esDeclaracion(i) && !esNotaMtc(i)).map((i) => delRobot(i, fuentes, ahora, externo.generadoEn)), ...manuales.map((r) => aMano(r, ahora))];
 }
 
 // --- Qué toca a una sede ------------------------------------------------------------------------------------------
@@ -107,7 +111,7 @@ export const termino = (i) => /ya venció$/.test(i.motivo || '');
 export const daNivel = (i) => i.clase !== 'manual' && (i.clase === 'aviso' || i.dimension === 'rios');
 
 /** Si no se pudo leer ningún aviso de quebradas, no se sabe en qué distritos rige: le falta a toda sede, no solo a las del aviso
- * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin peligro». */
+ * anterior. El 24-12-2026 había uno nuevo sin leer, y 19 de 92 capitales de provincia salían «Sin aviso». */
 const sinQuebradas = (lista) => lista.filter((i) => i.familia === 'quebradas-distritos' && i.ambito.codigo === 'PE' && i.estado === 'sin_dato')
   .map((i) => ({ ...i, nombre: 'Aviso de quebradas' }));
 

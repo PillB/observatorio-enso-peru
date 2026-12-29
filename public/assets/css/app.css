@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; }
 .brand svg { flex: none; }
 .brand-name { font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; white-space: nowrap; }
 .brand-tag { display: block; font-size: 0.75rem; color: var(--fg-3); font-weight: 500; white-space: nowrap; }
-.header-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.header-actions { position: relative; margin-left: auto; display: flex; gap: 6px; align-items: center; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-elev); color: var(--fg-2); cursor: pointer; font-size: 0.9rem; font-weight: 600; }
 a.icon-btn { text-decoration: none; }
 .icon-btn:hover { border-color: var(--brand); color: var(--brand); }
@@ -197,8 +197,10 @@ h2.h3 { font-size: 1.05rem; }
 .chip-watch { background: var(--watch-bg); color: var(--watch); border-color: color-mix(in srgb, var(--watch) 35%, transparent); }
 .chip-alert { background: var(--alert-bg); color: var(--alert); border-color: color-mix(in srgb, var(--alert) 35%, transparent); }
 .chip-na { background: var(--na-bg); color: var(--na); border-color: color-mix(in srgb, var(--na) 30%, transparent); }
-.chip-warm { background: var(--warm-soft); color: var(--warm); }
-.chip-cool { background: var(--cool-soft); color: var(--cool); }
+/* Con una fuente más ancha (GitHub usa DejaVu) y el texto al doble, «Comunicados» no cabía en un teléfono chico. */
+.card > h2 { overflow-wrap: anywhere; }
+.chip-warm { background: var(--warm-soft); color: var(--warm); white-space: normal; }
+.chip-cool { background: var(--cool-soft); color: var(--cool); white-space: normal; }
 .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--bg-sunk); color: var(--fg-3); vertical-align: middle; letter-spacing: 0.02em; }
 .tag-prelim { background: var(--watch-bg); color: var(--watch); }
 .tag-stale { background: var(--alert-bg); color: var(--alert); }
@@ -307,17 +309,40 @@ tbody tr:hover { background: color-mix(in srgb, var(--brand) 4%, transparent); }
 .colorbar .bar { flex: 1; max-width: 320px; height: 12px; border-radius: 5px; overflow: hidden; display: flex; outline: 1px solid var(--line); }
 .colorbar .bar i { flex: 1; }
 
-/* Asistente */
-.qa-log { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-.qa-q { align-self: flex-end; background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 14px 14px 4px 14px; max-width: 85%; }
-.qa-a { align-self: flex-start; background: var(--bg-sunk); padding: 12px 14px; border-radius: 14px 14px 14px 4px; max-width: 92%; }
+/* Asistente. La caja se queda pegada bajo la cabecera (--qa-cab, su alto: assistant.js); en el teléfono la cabecera deja
+   ver solo la fila de pestañas (--hdr-row). En una pantalla muy baja no se pega: taparía la respuesta. */
+.qa { --qa-tope: var(--qa-cab, 0px); }
+.qa-caja { position: sticky; top: var(--qa-tope); z-index: 5; margin: -10px -10px 2px; padding: 10px; background: var(--bg-elev); border-radius: var(--radius); }
+.qa-caja .input { flex: 1 1 7rem; min-width: 0; text-overflow: ellipsis; }
+.qa-log { display: flex; flex-direction: column; gap: 22px; margin: 14px 0; }
+.qa-log:empty { display: none; }
+.qa-turn { display: flex; flex-direction: column; gap: 8px; }
+.qa-turn :is(a, summary) { scroll-margin-top: calc(var(--qa-tope) + 5rem); } /* con el teclado, el enlace no queda debajo de la caja */
+.qa-q { align-self: flex-end; background: var(--brand); color: var(--brand-ink); padding: 10px 14px; border-radius: 14px 14px 4px 14px; max-width: 85%; overflow-wrap: anywhere; }
+.qa-a { align-self: flex-start; background: var(--bg-sunk); padding: 12px 14px; border-radius: 14px 14px 14px 4px; max-width: min(92%, 78ch); }
+.qa-a li { margin: 4px 0; }
+.qa-a .qa-tel { list-style: none; padding: 0; }
+.qa-tel li { display: flex; align-items: baseline; gap: 10px; }
+.qa a[href^="tel:"] { white-space: nowrap; padding: 8px 4px; margin: 0 -4px; } /* un número de emergencia no se parte en dos renglones, y se toca sin apuntar */
+.qa-tel a { display: inline-block; font-size: 1.25rem; }
 .qa-a .evid { margin-top: 8px; font-size: 0.78rem; color: var(--fg-3); font-family: var(--mono); }
+.qa-wait { margin: 0; }
+.qa-siempre { margin: 12px 0; }
 .suggest { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) {
+  html:not(.tour-on) .qa { --qa-tope: calc(var(--qa-cab, 0px) - var(--hdr-row, 0px)); }
+  .qa-caja .btn svg { display: none; }
+  .qa-caja .btn { padding: 0 12px; }
+  .suggest { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px; scroll-padding: 18px; }
+  .suggest .pill-btn { flex: none; }
+}
+@media (max-height: 26rem) { .qa-caja { position: static; } }
 .pill-btn { border: 1px solid var(--line); background: var(--bg-elev); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; font-size: 0.88rem; color: var(--fg-2); }
 .pill-btn:hover { border-color: var(--brand); color: var(--brand); }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); font-weight: 700; cursor: pointer; text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--brand); }
+.btn[hidden] { display: none; } /* «Usar mi ubicación» se veía oculto, y tocarlo no hacía nada */
 
 /* Tutorial (tour.js). El resaltado es un marco fijo sobre el elemento cuya sombra oscurece el resto: no toma clics,
    la página sigue usable. La ventana va siempre al lado del marco, nunca encima (tour-geo.js). */
@@ -456,7 +481,7 @@ blockquote { margin: 0 0 10px; padding: 8px 14px; border-left: 3px solid var(--b
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 .notfound { min-height: 60vh; justify-content: center; }
 .qa-a p:last-child { margin-bottom: 0; }
-.qa-a ul { margin: 0 0 6px; padding-left: 1.1em; }
+.qa-a ul, .qa-a ol { margin: 0 0 10px; padding-left: 1.1em; }
 .section-head h2 { font-size: 1.15rem; }
 h2 + .muted { margin-top: -4px; }
 
@@ -507,6 +532,7 @@ table.grd .chip { white-space: normal; }
 .feed-value { margin: 0 0 6px; }
 .feed-text { margin: 0 0 8px; color: var(--fg-2); max-width: 75ch; }
 .feed-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.feed-item .lvl { white-space: normal; }  /* «Varios niveles, hasta rojo» con el texto al 200 % en 320 px sacaba la página de la pantalla */
 .feed-more { margin-top: 8px; font-size: 0.9rem; }
 .feed-more ul { margin: 6px 0 0; padding-left: 1.1em; }
 .feed-more li { margin-bottom: 4px; }
@@ -526,7 +552,11 @@ table.grd .chip { white-space: normal; }
 .kind-chip:focus-visible, .dep-select select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .dep-select { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--fg-2); }
 .dep-select select { font: inherit; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-elev); color: var(--fg); max-width: 100%; }
-.news-count { margin: 0 0 4px; }
+.lista-n { margin: 0 0 4px; }
+.lista-mas { padding-top: 12px; border-top: 1px solid var(--line-2); }
+.lista-mas p { margin: 0 0 8px; }
+/* El aviso al que llevó una barra de la cronología. */
+.feed-item.senalado { --senal: color-mix(in srgb, var(--focus) 9%, var(--bg-elev)); background: var(--senal); box-shadow: -10px 0 0 var(--senal), -13px 0 0 var(--focus); }
 .tag-place { display: inline-flex; align-items: center; gap: 3px; }
 .tag-place svg { width: 13px; height: 13px; flex: none; }
 .tag-approx { border-style: dashed; }
@@ -545,6 +575,7 @@ table.grd .chip { white-space: normal; }
   .kind-chip { flex: none; }
   .dep-select { flex-direction: column; align-items: stretch; gap: 4px; }
   .dep-select select { width: 100%; }
+  .lista-mas .btn { width: 100%; }
 }
 /* Pantallas muy pequeñas (teléfonos de tapa, pantalla externa de plegables) */
 @media (max-width: 300px) {
@@ -581,6 +612,7 @@ table.grd .chip { white-space: normal; }
    luminancias distintas para distinguirse también en escala de grises; el nivel siempre va escrito. */
 :root {
   --amap-base: #eef2f6; --amap-rep: #d3dce6; --amap-un: #8fa0b4; --amap-stroke: #ffffff;
+  --amap-queb: #10161d;  /* puntitos de los distritos con quebradas: oscuros sobre los tres colores, en los dos temas */
   --amap-r1: #f5d046; --amap-r2: #ef8a2b; --amap-r3: #c8261b; --amap-r3-chip: #c8261b; --amap-un-chip: #8fa0b4; --amap-r1-ink: #6b5200; --amap-r2-ink: #8a3d00; --amap-r3-ink: #a3141f;
 }
 :root[data-theme='dark'] {
@@ -644,21 +676,21 @@ table.grd .chip { white-space: normal; }
 .amap-svg .pulse { fill: none; stroke: var(--amap-r3); stroke-width: 2; transform-origin: center; transform-box: fill-box; animation: amap-pulse 2.4s ease-out infinite; pointer-events: none; }
 @keyframes amap-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .amap-svg .pulse { animation: none; opacity: 0.6; transform: scale(1.5); } }
-/* Detalle de los avisos, encima del color del departamento: zonas de los avisos del SENAMHI (contorno oscuro y
-   relleno tenue), distritos con quebradas (el color del nivel, oscurecido para que se distinga del departamento) y
-   puntos con borde oscuro. Las zonas grandes no capturan el puntero: el departamento debajo sigue respondiendo. */
+/* Detalle de los avisos, encima del color del departamento y sin cambiarlo: las zonas de los avisos del SENAMHI van
+   solo con su contorno, y los distritos con quebradas con puntitos. El color de un distrito solo se pinta en el
+   departamento elegido, con los de la leyenda. Las zonas no capturan el puntero: responde lo que hay debajo. */
 .amap-svg .amap-detail { pointer-events: none; }
-.amap-svg .amap-shape { fill-opacity: 0.28; stroke: var(--fg-2); stroke-width: 1.3; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
-.amap-svg .amap-shape.soon { fill-opacity: 0.12; }
-.amap-svg .amap-area { fill-opacity: 0.95; stroke: var(--amap-stroke); stroke-width: 0.5; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
-.amap-svg .amap-shape.s-r1, .amap-svg .amap-pt.s-r1 { fill: var(--amap-r1); }
-.amap-svg .amap-shape.s-r2, .amap-svg .amap-pt.s-r2 { fill: var(--amap-r2); }
-.amap-svg .amap-shape.s-r3, .amap-svg .amap-pt.s-r3 { fill: var(--amap-r3); }
-.amap-svg .amap-shape.s-un, .amap-svg .amap-pt.s-un { fill: var(--amap-un); }
-.amap-svg .amap-area.s-r1 { fill: color-mix(in srgb, var(--amap-r1) 62%, var(--fg)); }
-.amap-svg .amap-area.s-r2 { fill: color-mix(in srgb, var(--amap-r2) 62%, var(--fg)); }
-.amap-svg .amap-area.s-r3 { fill: color-mix(in srgb, var(--amap-r3) 62%, var(--fg)); }
-.amap-svg .amap-area.s-un { fill: color-mix(in srgb, var(--amap-un) 62%, var(--fg)); }
+.amap-svg .amap-shape { fill: none; stroke: var(--fg); stroke-opacity: 0.65; stroke-width: 1.1; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.amap-svg .amap-shape.soon { stroke-dasharray: 2 3; }
+.amap-svg .amap-area { stroke: none; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
+.amap-svg .pt-queb { fill: var(--amap-queb); }
+.amap-vB, .sw-area { --amap-queb: var(--fg); }  /* sobre gris o sobre la tarjeta, sin color de nivel debajo */
+.amap-svg .amap-prov { fill: none; stroke: var(--fg); stroke-opacity: 0.5; stroke-width: 0.8; pointer-events: stroke; }
+.amap-svg .amap-zone { stroke: var(--amap-stroke); stroke-width: 0.5; }
+.amap-svg .amap-zone.s-r1, .amap-svg .amap-pt.s-r1 { fill: var(--amap-r1); }
+.amap-svg .amap-zone.s-r2, .amap-svg .amap-pt.s-r2 { fill: var(--amap-r2); }
+.amap-svg .amap-zone.s-r3, .amap-svg .amap-pt.s-r3 { fill: var(--amap-r3); }
+.amap-svg .amap-zone.s-un, .amap-svg .amap-pt.s-un { fill: var(--amap-un); }
 .amap-svg .amap-pt { stroke: var(--fg); stroke-width: 1.3; vector-effect: non-scaling-stroke; pointer-events: visiblePainted; cursor: pointer; }
 .amap-svg .amap-pt.s-rep { fill: var(--bg-elev); }
 .amap-svg .amap-pt.k-focos { fill: var(--warm); stroke: none; fill-opacity: 0.8; }
@@ -666,18 +698,12 @@ table.grd .chip { white-space: normal; }
 /* Un río o una quebrada del reporte: el punto del cauce y, sin relleno, el círculo de su tramo en el distrito. */
 .amap-svg .amap-pt.k-cuerpo-de-agua { stroke: var(--cool); stroke-width: 2; }
 .amap-svg .amap-pt.k-cuerpo-de-agua .amap-reach { fill: none; stroke: var(--cool); stroke-width: 1.2; stroke-dasharray: 3 2; pointer-events: none; }
-/* Provincias expuestas de un aviso de corto plazo: más tenues que los distritos con quebradas, que van encima. */
-.amap-svg .amap-area.amap-prov { fill-opacity: 0.45; stroke-width: 0.8; }
-.amap-svg .amap-area.amap-zone { fill-opacity: 0.8; stroke-width: 0.35; }
-.amap-svg .amap-area.amap-zone.s-r1 { fill: var(--amap-r1); }
-.amap-svg .amap-area.amap-zone.s-r2 { fill: var(--amap-r2); }
-.amap-svg .amap-area.amap-zone.s-r3 { fill: var(--amap-r3); }
 .amap-svg .amap-pt:hover, .amap-svg .amap-area:hover { stroke: var(--focus); stroke-width: 2.4; }
 .amap-svg .amap-detail .dim { opacity: 0.3; }
 .amap-layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
 .amap-legend-detail { width: 100%; margin: 2px 0 0; }
-.sw.sw-shape { background: color-mix(in srgb, var(--amap-r2) 28%, transparent); border: 1.5px dashed var(--fg-2); }
-.sw.sw-area { background: color-mix(in srgb, var(--amap-r2) 62%, var(--fg)); }
+.sw.sw-shape { background: none; border: 1.5px dashed var(--fg); }
+.sw.sw-area { background: radial-gradient(circle, var(--amap-queb) 1px, transparent 1.4px) 0 0 / 4px 4px; }
 .sw.sw-basin, .sw-basin { width: 16px; height: 0; border: 0; border-top: 2px dashed var(--cool); border-radius: 0; background: none; align-self: center; }
 .sw.sw-k-estacion { width: 10px; height: 10px; transform: rotate(45deg); background: var(--amap-r2); border: 1.3px solid var(--fg); border-radius: 1px; }
 .sw.sw-k-epicentro { width: 11px; height: 11px; border-radius: 50%; background: var(--amap-r1); border: 1.3px solid var(--fg); }
@@ -685,7 +711,7 @@ table.grd .chip { white-space: normal; }
 .sw.sw-k-focos { width: 8px; height: 8px; border-radius: 50%; background: var(--warm); border: 0; }
 .sw.sw-k-cp { width: 11px; height: 11px; border-radius: 50%; background: var(--bg-elev); border: 2px solid var(--fg); }
 .sw.sw-k-agua { width: 13px; height: 13px; border-radius: 50%; background: var(--amap-r2); border: 1.5px dashed var(--cool); box-shadow: inset 0 0 0 3px var(--bg-elev); }
-.sw.sw-area.sw-prov { opacity: 0.55; }
+.sw.sw-prov { background: none; border: 1px solid var(--fg-2); }
 .tag-basin { border-style: dashed; }
 /* Anillo del área elegida, en el mapa de avisos y en el de la memoria. Se dibuja al final del SVG,
    encima de todos los bordes; un trazo claro y otro oscuro lo hacen legible sobre cualquier color, y
@@ -901,6 +927,9 @@ table.grd .chip { white-space: normal; }
 .hz-f select.input { max-width: 260px; }
 .hz-f-s .input { width: 6.5em; }
 .hz-search .input { width: min(320px, 80vw); }
+#hz-q-msg { margin: 6px 0 0; max-width: 44ch; }
+#hz-q-msg:empty, #hz-q-ops:empty { display: none; }
+#hz-q-ops { margin-top: 8px; }
 .hz-clear { align-self: flex-end; }
 .hz-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
 .hz-mapbox { position: relative; min-width: 0; }
@@ -1138,16 +1167,59 @@ table.grd .chip { white-space: normal; }
 
 /* Mi zona: calendario de peligros por mes */
 .zn-season td { text-align: center; min-width: 34px; }
-@media print { #zn-season-resto { display: table-row-group; } .zn-season-mas { display: none; } }
+/* En el papel no hay qué abrir: los otros peligros salen con sus meses. */
+@media print { details.more.zn-otros { display: block !important; } .zn-otros::details-content { content-visibility: visible; block-size: auto; } }
 .zn-h0 { color: var(--fg-3); }
 .zn-h1 { background: color-mix(in srgb, var(--brand-2) 14%, transparent); }
 .zn-h2 { background: color-mix(in srgb, var(--brand-2) 30%, transparent); }
 .zn-h3 { background: color-mix(in srgb, var(--brand-2) 50%, transparent); }
-.zn-h4 { background: color-mix(in srgb, var(--brand) 72%, transparent); color: var(--brand-ink); font-weight: 700; }
+.zn-h4 { background: color-mix(in srgb, var(--brand) 82%, transparent); color: var(--brand-ink); font-weight: 700; }
+/* Cada fila, un bloque con sus doce meses: la tabla medía 807 px en una caja de 334 y se cortaba justo en «mar», sin seña. */
+@media (max-width: 900px) {
+  .zn-season, .zn-season tbody { display: block; }
+  .zn-season thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .zn-season tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .zn-season tbody th, .zn-season td { display: block; border: 0; padding: 4px 2px; min-width: 0; }
+  .zn-season tbody th { grid-column: 1 / 9; position: static; }
+  .zn-season td.zn-tot { grid-area: 1 / 9 / 2 / 13; text-align: right; }
+  .zn-season td.zn-tot::after { content: " en total"; font-weight: 400; color: var(--fg-2); }
+  .zn-season td[data-m] { border-radius: 4px; min-height: 3em; }
+  .zn-season td[data-m]::before { content: attr(data-m); display: block; font-size: 0.72rem; font-weight: 400; }
+}
+@media (max-width: 560px) { .zn-season tr { grid-template-columns: repeat(6, minmax(0, 1fr)); } .zn-season tbody th { grid-column: 1 / 5; } .zn-season td.zn-tot { grid-area: 1 / 5 / 2 / 7; } }
+.zn-otros { margin-top: 8px; }
+#zn-form, #zn-root { font-size: 1rem; } /* crece con la letra que la persona eligió; la del sitio está en px */
 #zn-root > * + * { margin-top: 16px; }
+#zn-root > :empty { display: none; }
+#zn-form > label { display: block; margin-bottom: 4px; }
+#zn-q { width: 100%; max-width: 520px; }
+#zn-msg { margin: 8px 0 0; }
+#zn-msg:is([data-r="1"], [data-r="2"], [data-r="3"]) { border-left: 6px solid var(--amap-r1); padding-left: 10px; }
+#zn-msg[data-r="2"] { border-color: var(--amap-r2); }
+#zn-msg[data-r="3"] { border-color: var(--amap-r3-chip); font-weight: 600; }
+#zn-msg:empty, #zn-ops:empty, #zn-near:empty { display: none; }
+#zn-ops, #zn-near, #zn-geo { margin-top: 10px; }
+#zn-near p { margin: 8px 0; }
+#zn-lugar { margin: 0; font-size: 1.35rem; }
+#zn-lugar:focus { outline: none; }
+#zn-lugar:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; border-radius: 4px; }
+#zn-nivel { font-size: 1.05rem; }
+.zn-pide { border-left: 4px solid var(--brand); padding: 4px 0 4px 12px; margin: 12px 0; }
+.zn-fin { font-weight: 600; }
+.zn-tit { display: block; }
+#zn-root .zn-sub { margin: 18px 0 6px; font-size: 1rem; }
+#zn-root .link-list > li { margin-bottom: 12px; }
+.zn-nota { display: block; color: var(--fg-2); font-size: 0.88rem; }
+.lugar-ops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.lugar-ops .btn { height: auto; min-height: 44px; padding: 8px 14px; white-space: normal; text-align: left; justify-content: flex-start; }
 .zn-pick { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; margin-top: 12px; }
 .zn-pick label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--fg-2); min-width: 0; flex: 1 1 180px; max-width: 260px; }
 .zn-pick select.input { width: 100%; max-width: 100%; }
+@media (max-width: 560px) {
+  .zn-pick { gap: 8px; }
+  .zn-pick label { flex: 1 1 100%; max-width: none; flex-flow: row wrap; align-items: center; justify-content: space-between; }
+  .zn-pick select.input { flex: 0 1 62%; width: 62%; min-width: 150px; }
+}
 .zn-near { display: flex; flex-wrap: wrap; gap: 8px; }
 .zn-near .btn { height: auto; padding: 8px 14px; flex-direction: column; align-items: flex-start; text-align: left; max-width: 100%; white-space: normal; }
 .zn-risk td { text-align: right; }
@@ -1194,6 +1266,9 @@ table.grd .chip { white-space: normal; }
 .bol-changes { background: color-mix(in srgb, var(--amap-r2) 12%, var(--bg-elev)); border-left: 4px solid var(--amap-r2); padding: 8px 12px; border-radius: 0 var(--radius-s) var(--radius-s) 0; font-size: 0.9rem; }
 .bol-changes ul { margin: 4px 0 0; padding-left: 18px; }
 .bol-changes li { margin: 2px 0; }
+.bol-fix h3 { font-size: 1rem; margin: 0 0 4px; }
+.print-only { display: none; }
+.bol-fix p { margin: 4px 0; }
 .bol-half { display: grid; grid-template-columns: minmax(240px, 0.9fr) 1.4fr; gap: 18px; align-items: start; }
 .bol-map-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.88rem; margin-bottom: 6px; }
 .bol-svg { width: 100%; max-height: 430px; display: block; }
@@ -1215,7 +1290,13 @@ table.grd .chip { white-space: normal; }
 .bol-tile.soon { background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22) 0 4px, transparent 4px 8px); }
 /* En amarillo y gris el rayado blanco no se veía: rayas oscuras. */
 .bol-tile.soon.d-r1, .bol-tile.soon.d-un, .bol-tile.soon.d-r2 { background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.22) 0 3px, transparent 3px 8px); }
-.bol-tile.gone, .bol-dep.gone, .bol-row.gone, .fc-card.gone { opacity: 0.55; }
+/* Lo vencido se aclara en el color del nivel, no en el texto: con la opacidad en todo el cuadro, sus letras no se leían (2,98 a 1). */
+.bol-dep.gone { opacity: 0.55; }
+.bol-tile.gone { color: var(--fg); }
+.bol-tile.gone.d-r3 { background: color-mix(in srgb, var(--amap-r3) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-r2 { background: color-mix(in srgb, var(--amap-r2) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-r1 { background: color-mix(in srgb, var(--amap-r1) 40%, var(--bg-elev)); }
+.bol-tile.gone.d-un { background: color-mix(in srgb, var(--amap-un) 40%, var(--bg-elev)); }
 .bol-tile.sel, .bol-tile:focus-visible { outline: 3px solid var(--fg); outline-offset: 1px; }
 .bol-legend { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; font-size: 0.78rem; color: var(--fg-2); }
 .bol-legend li { display: flex; gap: 7px; align-items: flex-start; }
@@ -1288,7 +1369,16 @@ table.grd .chip { white-space: normal; }
   .bol-sheet .small, .bol-sheet .muted.small, .bol-table .small { font-size: inherit; }
   .bol-table td[data-label='Riesgo CENEPRED'] { white-space: nowrap !important; }
   .bol-sheet .eyebrow { margin-bottom: 0; }
+  .print-only { display: block; }
+  .bol-sheet p.print-only { margin: 0; font-size: 7pt; line-height: 1.2; }
   .bol-changes { padding: 4px 8px; font-size: 8pt; }
+  .bol-fix h3 { margin: 0; }
+  .bol-fix h3, .bol-sheet .bol-fix p.print-only { display: inline; font-size: inherit; }
+  /* Con cambios o correcciones, la hoja sigue siendo una: tres cambios y un mapa más chico. */
+  .bol-changes li:nth-child(n + 4) { display: none; }
+  .bol-sheet:has(.bol-changes) .bol-svg { max-height: 50mm; }
+  .bol-sheet:has(.bol-changes) { zoom: 0.71; }
+  .bol-ficha:has(.bol-changes) { zoom: 0.62; }
   .bol-prob { padding: 4px 8px; margin: 4px 0; }
   .bol-sheet a { color: inherit; text-decoration: none; }
 }
@@ -1382,7 +1472,10 @@ table.grd .chip { white-space: normal; }
   .bol-count { min-width: 0; flex: 1 1 54px; padding: 5px 4px; }
   .bol-count strong { font-size: 1.3rem; }
   .bol-tiles { max-width: none; }
-  .bol-more-act > div { right: auto; left: 0; }
+  /* «Más» se abre a lo ancho de la fila: colgado de su botón, salía 9 px de la pantalla y toda la página se movía de lado. */
+  .bol-actions { position: relative; }
+  .bol-actions details { position: static; }
+  .bol-more-act > div { left: 0; }
 }
 @media print {
   .bol-count { min-height: 0; }

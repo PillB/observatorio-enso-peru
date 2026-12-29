@@ -68,7 +68,7 @@ def test_los_datos_de_ejemplo_cumplen_el_contrato_y_se_declaran_inventados():
 
 
 MARCAS = {"schema": "mapa-tablero/1", "guardado": "2027-01-04T12:00:00.000Z", "respuestas": {"quien": "Quien decide el cierre"},
-          "marcas": [{"id": "m1", "lugar": "viene/riesgo", "accion": "poner", "bloques": ["mapa"], "posicion": "dentro", "nota": "Más ancho </script> $&", "vista": "escritorio",
+          "marcas": [{"id": "m1", "lugar": "viene/mapa", "accion": "poner", "bloques": ["mapa"], "posicion": "dentro", "nota": "Más ancho </script> $&", "vista": "escritorio",
                       "recuadro": {"x": 10, "y": 400, "ancho": 300, "alto": 200}, "hecha": False, "pr": None},
                      {"id": "m2", "lugar": "viene/ya-no", "accion": "quitar", "bloques": [], "nota": ""}]}
 
@@ -78,7 +78,7 @@ def test_las_marcas_pasan_a_docs_y_sobreviven_a_rearmar(copia, tmp_path, capsys)
     entrada.write_text(f"Esto marcó:\n\n```json\n{json.dumps(MARCAS)}\n```\n", encoding="utf-8")
     assert mapa.main(["--marcas", str(entrada)]) == 0
     dicho = capsys.readouterr().out
-    assert "«viene/ya-no» no está en este mapa" in dicho and "Poner «Mapa» en Lo que viene › Riesgo, capacidad y recuperación, dentro" in dicho
+    assert "«viene/ya-no» no está en este mapa" in dicho and "Poner «Mapa» en Lo que viene › Mapa de lo que viene, dentro" in dicho
     guardadas = json.loads(mapa.actual()[1])
     assert guardadas["marcas"][0] == MARCAS["marcas"][0] and guardadas["marcas"][1]["lugar"] == "viene/ya-no"
     con_marcas = copia.read_bytes()
@@ -171,7 +171,7 @@ def test_de_la_marca_al_agente(abre, copia, tmp_path, motor):
     p.locator(".bandeja").get_by_role("button", name="Agua").click()
     p.locator('.caja[data-nodo="amanecio/afuera"]').click()
     _listo(p, "amanecio")
-    p.locator('.toque[data-id="amanecio/afuera/agua"]').click()
+    p.locator('.toque[data-id="amanecio/afuera/servicios"]').click()
     p.get_by_text("Después o debajo").click()
     p.fill("#nota", "Cortes por <b>provincia</b> $&")
     p.click("[data-do=dibuja]")
@@ -189,10 +189,10 @@ def test_de_la_marca_al_agente(abre, copia, tmp_path, motor):
     d.value.save_as(guardado)
 
     otra = abre("#/marcas", archivo=guardado, motor=motor)  # otra computadora: sin nada guardado en el navegador
-    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Afuera › Agua, después o debajo"]
+    assert otra.locator(".marca strong").all_inner_texts() == ["Poner «Agua» en Cómo amaneció › Frente externo › Servicios esenciales, después o debajo"]
     assert mapa.main(["--marcas", str(guardado)]) == 0
     m = json.loads(mapa.actual()[1])["marcas"][0]
-    assert (m["lugar"], m["bloques"], m["posicion"], m["nota"]) == ("amanecio/afuera/agua", ["agua"], "despues", "Cortes por <b>provincia</b> $&")
+    assert (m["lugar"], m["bloques"], m["posicion"], m["nota"]) == ("amanecio/afuera/servicios", ["agua"], "despues", "Cortes por <b>provincia</b> $&")
     assert m["recuadro"]["ancho"] == pytest.approx(100 / escala, abs=3) and m["recuadro"]["alto"] == pytest.approx(60 / escala, abs=3)
 
 
@@ -210,9 +210,9 @@ def test_todo_lugar_se_puede_tocar_en_su_pantalla(abre):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("ancho, primera", [(1366, "afuera"), (390, "nocuadra")])
+@pytest.mark.parametrize("ancho, primera", [(1366, "afuera"), (390, "afuera")])
 def test_cada_copia_lleva_el_orden_de_su_ancho(abre, ancho, primera):
-    """En el teléfono «No cuadra» va antes que «Afuera» en la página, no solo a la vista."""
+    """Los cinco temas van primero también en el teléfono."""
     p = abre("#/lugar/amanecio", viewport={"width": ancho, "height": 844})
     _listo(p, "amanecio")
     assert p.evaluate("document.querySelector('.lienzo iframe').contentDocument.querySelector('[data-seccion]').dataset.seccion") == primera
@@ -220,7 +220,7 @@ def test_cada_copia_lleva_el_orden_de_su_ancho(abre, ancho, primera):
 
 @pytest.mark.browser
 def test_lo_que_dejaste_a_medias_sigue_ahi_y_el_archivo_nuevo_manda(abre, copia):
-    p = abre("#/lugar/viene/riesgo")
+    p = abre("#/lugar/viene/mapa")
     p.get_by_role("button", name="Quitar esto").click()
     p.get_by_role("button", name="Guardar la marca").click()
     p.reload()
@@ -232,7 +232,7 @@ def test_lo_que_dejaste_a_medias_sigue_ahi_y_el_archivo_nuevo_manda(abre, copia)
 
 @pytest.mark.browser
 def test_una_marca_vacia_no_se_guarda(abre):
-    p = abre("#/lugar/viene/lluvia")
+    p = abre("#/lugar/viene/afuera")
     p.get_by_role("button", name="Poner algo mío").click()
     p.get_by_role("button", name="Guardar la marca").click()
     assert p.locator(".mal").inner_text() == "Elige un bloque o descríbelo." and p.locator(".cab .n").count() == 0
@@ -242,7 +242,7 @@ def test_una_marca_vacia_no_se_guarda(abre):
 def test_solo_con_teclado(abre):
     """Del diagrama a una marca guardada sin tocar el ratón, y sin que el foco se pierda al redibujar."""
     p = abre()
-    p.locator('.caja[data-nodo="viene/riesgo"]').focus()
+    p.locator('.caja[data-nodo="viene/mapa"]').focus()
     p.keyboard.press("Enter")
     p.wait_for_selector(".panel [data-do=empieza]")
     p.locator("[data-foco=volver]").focus()
@@ -263,7 +263,7 @@ def test_solo_con_teclado(abre):
 
 @pytest.mark.browser
 def test_copiar_incluye_lo_que_se_estaba_escribiendo(abre):
-    p = abre("#/lugar/viene/lluvia", permissions=["clipboard-read", "clipboard-write"])
+    p = abre("#/lugar/viene/afuera", permissions=["clipboard-read", "clipboard-write"])
     p.get_by_role("button", name="Preguntar").click()
     p.fill("#nota", "¿Caben ocho ciudades?")
     p.locator(".cab [data-do=copiar]").click()
@@ -278,7 +278,7 @@ def test_copiar_incluye_lo_que_se_estaba_escribiendo(abre):
 def test_cambiar_lo_pedido_reabre_una_marca_hecha(abre, cambia, queda):
     """El PR que la resolvió no resolvió lo que ahora se pide. Guardarla igual no la reabre."""
     mapa.pasa_marcas(json.dumps(MARCAS), ["m1"], 260)
-    p = abre("#/lugar/viene/riesgo")
+    p = abre("#/lugar/viene/mapa")
     p.locator('.marca [data-do="edita"]').click()
     if cambia:
         p.fill("#nota", "Ahora con provincias")
@@ -308,7 +308,7 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
     p = abre(viewport={"width": ancho, "height": 768 if ancho > 1000 else 844}, color_scheme=tema)
     p.evaluate(axe)
     lienzo = ".lienzo[data-lista]"
-    for ruta, listo in (("#/", ".lamina"), ("#/lugar/amanecio", lienzo), ("#/lugar/viene/riesgo", lienzo), ("#/marcas", ".mis")):
+    for ruta, listo in (("#/", ".lamina"), ("#/lugar/amanecio", lienzo), ("#/lugar/viene/mapa", lienzo), ("#/marcas", ".mis")):
         p.evaluate("(h) => { location.hash = h; }", ruta)
         p.locator(listo).first.wait_for(state="attached")
         if ruta.endswith("riesgo"):
@@ -319,6 +319,32 @@ def test_accesible_y_sin_desbordar(abre, ancho, tema):
         p.evaluate("location.hash = '#/'")
         p.wait_for_selector(".lamina")
         assert p.evaluate("document.documentElement.scrollHeight <= innerHeight"), "el diagrama ya no cabe entero en 1366 × 768"
+
+
+class _ConVista:
+    """Un navegador donde alguien ya dejó dos secciones plegadas, y con ``traba`` ninguna se abre."""
+
+    def __init__(self, navegador, traba=False):
+        self.navegador, self.traba = navegador, traba
+
+    def new_context(self, **como):
+        contexto = self.navegador.new_context(**como)
+        vista = json.dumps({"v": 1, "orden": {}, "plegadas": ["mapa-viene", "medidas"], "ocultos": {}})
+        contexto.add_init_script(f"localStorage.setItem('enso-tablero-preferencias-v1', {json.dumps(vista)})")
+        if self.traba:
+            contexto.add_init_script("addEventListener('click', (e) => e.stopImmediatePropagation(), true)")
+        return contexto
+
+
+@pytest.mark.browser
+def test_el_mapa_abre_todo_lo_que_empieza_plegado_o_dice_que_no_pudo(motores):
+    with camara.servidor(RAIZ / "public") as base:
+        def copia(navegador):
+            c = camara.Camara(navegador, RAIZ, base, (mapa.FUENTE / "captura.js").read_text(encoding="utf-8").rstrip().rstrip(";"))
+            return c.una("escritorio", {"id": "viene", "ruta": "#/viene", "cuenta": True, "espera": ".tb-p2", "lugares": []})["html"]
+        assert copia(_ConVista(motores("chromium"))).count('aria-expanded="true"') == 2
+        with pytest.raises(RuntimeError, match="viene: no se abre mapa-viene, medidas"):
+            copia(_ConVista(motores("chromium"), traba=True))
 
 
 @pytest.mark.browser

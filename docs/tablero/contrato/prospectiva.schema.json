@@ -373,6 +373,54 @@
      },
      "hasta": {
       "$ref": "#/$defs/dia"
+     },
+     "dias": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "altas": {
+      "description": "De las veces que el pronóstico fue de «desde» o más, en qué parte pasó. null: menos de 30 casos o de 5 días distintos.",
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "desde",
+         "casos",
+         "dias",
+         "dicho",
+         "ocurrio"
+        ],
+        "properties": {
+         "desde": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "casos": {
+          "type": "integer",
+          "minimum": 30
+         },
+         "dias": {
+          "type": "integer",
+          "minimum": 5
+         },
+         "dicho": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "ocurrio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       }
+      ]
      }
     }
    }

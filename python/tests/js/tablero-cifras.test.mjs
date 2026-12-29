@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deFilas } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const { cambio, cambioNivel, cifra, nombreDe, semanaDe } = await import(new URL('cifras.js', JS));
 const { afuera, titular } = await import(new URL('modelo1.js', JS));
 const { contrastar } = await import(new URL('contraste.js', JS));
+const { detalleTema } = await import(new URL('temas-vista.js', JS));
 const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
 
 const externo = JSON.parse(readFileSync(new URL('../../../docs/tablero/contrato/ejemplos/externo.json', import.meta.url), 'utf8'));
@@ -88,8 +91,8 @@ for (const [caso, lista, texto, nuevo] of [
 test('el titular marca lo nuevo y la fila lo dice', () => {
   const lista = [conNivel('aviso-lluvia:20', 3, 4, 1), conNivel('aviso-lluvia:2007', 3, 4, null), conNivel('aviso-lluvia:2001', 1, 2, 1)];
   assert.equal(TITULO(lista), 'Nuevo: rojo en Talara (Piura) por lluvia');
-  const html = String(pantalla1({ filas: filas(lista), bloques: null, contraste: { sinInterno: true, lineas: [] }, proximo: null, demo: {} }, AHORA));
-  assert.match(html, /data-dimension="lluvia"[\s\S]*?Rojo[\s\S]*?tb-cifra">▲ ayer: sin aviso</);
+  const { temas, mapa } = deFilas(filas(lista));
+  assert.match(String(detalleTema(temas.find((t) => t.id === 'inundacion'), mapa.capas, AHORA)), /data-dimension="lluvia"[\s\S]*?▲ ayer: sin aviso/);
   assert.match(String(detalleDimension(fila('lluvia', lista), AHORA)), /Nivel 4 \(rojo\)\. ▲ ayer: sin aviso/);
 });
 
@@ -112,11 +115,11 @@ test('un nivel de ayer no se compara si la lectura es la misma', () => {
 test('dengue: dice de qué semana son los casos y que la fecha es la del corte', () => {
   assert.equal(semanaDe('Casos de dengue de la SE 48, del 29/11 al 05/12'), 'del 29 nov al 5 dic');
   assert.equal(semanaDe('Casos en la semana'), '');
-  const de = (id, nombre, valor) => ind(id, { dimension: 'salud', fuente: 'boletin', nombre, valor, unidad: id.startsWith('dengue-cambio') ? '%' : 'personas', datosHasta: '2026-12-20T04:59:59Z' });
+  const de = (id, nombre, valor) => ind(id, { dimension: 'salud', fuente: 'boletin', nombre, valor, unidad: id.startsWith('dengue-cambio') ? '%' : 'personas', datosHasta: '2026-12-28T13:00:00Z' });
   const f = fila('salud', [de('dengue-se:PE', 'Casos de dengue de la SE 49, del 06/12 al 12/12', 849), de('dengue-cambio:PE', 'Dengue: SE 49 frente a la SE 48', 8)], { boletin: 'reporte' });
   assert.equal(f.texto, 'Dengue: 849 casos del 6 al 12 dic, 8 % más que la semana anterior');
-  const html = String(pantalla1({ filas: [f], bloques: null, contraste: { sinInterno: true, lineas: [] }, proximo: null, demo: {} }, AHORA));
-  assert.match(html, /<small>corte<\/small> 19 dic</);
+  const html = String(pantalla1(deFilas([f]), AHORA));
+  assert.match(html, /<b>849<\/b>[\s\S]*?casos de dengue<[\s\S]*?<small>6–12 dic; \+8\s%/);
   assert.match(String(detalleDimension(f, AHORA)), /semana epidemiológica/);
 });
 
@@ -124,4 +127,10 @@ test('conflictos lleva el corte de su mes; un corte de agua de hoy, solo su hora
   const de = (dimension, fuente) => fila(dimension, [ind(`x:PE`, { dimension, fuente, nombre: 'Algo', valor: 3, unidad: 'casos' })], { boletin: 'reporte' }).boletin;
   assert.deepEqual([de('social', 'boletin'), de('agua', 'boletin'), de('salud', 'senamhi-umbrales')], [true, false, false]);
   assert.doesNotMatch(String(detalleDimension(fila('agua', [ind('x:PE', { dimension: 'agua', nombre: 'Cortes', valor: 3, unidad: 'cortes' })]), AHORA)), /epidemiológica|<small>/);
+});
+
+test('un precio va en soles con sus dos céntimos, también en su cambio', () => {
+  const papa = ind('precio-papa:20', { valor: 4.5, unidad: 'S/', datosHasta: '2027-01-04T11:00:00Z', anterior: { valor: 4.25, datosHasta: '2027-01-03T11:00:00Z' } });
+  assert.equal(cifra(papa), 'S/ 4,50');
+  assert.equal(cambio(papa, AHORA), '▲ S/ 0,25 desde ayer');
 });
