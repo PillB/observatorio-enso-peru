@@ -342,7 +342,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 
 | Trigger | Roles |
 |---|---|
-| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
+| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `cloudflare/**/*`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
 | `python/enso/feeds/*.py`, `python/enso/registry.py`, `python/enso/archive.py`, `python/enso/manual.py`, `python/enso/signals.py`, `python/enso/drift.py`, `python/tools/drift_*`, `config/threshold-policies/*`, `registry/*` | DOM, DSV |
 | `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/plazos.py`, `python/enso/pronosticos.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/dhn_viento.py`, `python/enso/senamhi_*.py`, `python/enso/avisos_mapas.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py`, `python/enso/rios.py`, `python/enso/avisos_cerrados.py`, `python/enso/tsunami.py` | DOM, ADV |
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
@@ -353,7 +353,7 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `python/enso/news*.py`, `python/enso/geo_overrides.py` | ADV, DOM, PRL |
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |
 | `python/enso/boletin*.py`, `functions/_lib/correo-corto.js`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
-| `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
+| `functions/**/*.js`, `cloudflare/**/*`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
 | `public/*.html`, `public/*.svg`, `public/*.png`, `public/*.xml`, `public/*.txt`, `public/*.webmanifest`, `public/.nojekyll`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
 | `public/assets/js/alertmap.js`, `public/assets/js/avisos-hoy.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
 | `python/tests/test_nucleo.py`, `python/tests/nucleo_cuenta.py`, `python/tests/test_despues_de_publicar.py`, `.github/workflows/despues-de-publicar.yml`, `python/tools/aviso_pruebas.py` | DOM, ADV, ARC, SEC |
