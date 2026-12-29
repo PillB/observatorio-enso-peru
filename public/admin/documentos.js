@@ -177,6 +177,7 @@ function renderUploads() {
 
 function showLogin(msg = '') {
   state.me = null;
+  say('');
   $('session').hidden = true;
   $('app-view').hidden = true;
   $('login-view').hidden = false;
@@ -185,6 +186,7 @@ function showLogin(msg = '') {
 }
 
 async function start() {
+  const { me } = state; // si sale, o entra otra cuenta, mientras carga, esta respuesta ya no es de nadie
   $('login-view').hidden = true;
   $('session').hidden = false;
   $('who').textContent = `${state.me.username}${state.me.role === 'admin' ? ' (administración)' : ''}`;
@@ -192,11 +194,13 @@ async function start() {
   try {
     state.data = await call(DOCS, 'status');
   } catch (e) {
+    if (state.me !== me) return null;
     if (e.status === 401) return showLogin('La sesión venció. Ingrese de nuevo.');
     $('app-view').hidden = true;
     otraVez($('status'), `No se pudo cargar la lista. ${e.message}`, start);
     return null;
   }
+  if (state.me !== me) return null;
   $('app-view').hidden = false;
   say('');
   render();

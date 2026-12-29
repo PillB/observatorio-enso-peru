@@ -222,14 +222,17 @@ function render() {
 }
 
 async function load(days = state.days) {
+  const { me } = state; // si sale, o entra otra cuenta, mientras carga, esta respuesta ya no es de nadie
   state.days = days;
   document.querySelectorAll('[data-days]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.days) === days)));
   say('Cargando…');
   try {
     const [uso, ab] = await Promise.all([call(USO, `stats?days=${days}`), call(AB, `stats?days=${days}`).catch(() => null)]);
+    if (state.me !== me) return null;
     state.uso = uso;
     state.ab = ab;
   } catch (e) {
+    if (state.me !== me) return null;
     if (e.status === 401) return showLogin('Su sesión venció. Vuelva a ingresar.');
     otraVez($('status'), `No se pudo leer la analítica. ${e.message}`, () => load(days));
     return null;
@@ -241,6 +244,7 @@ async function load(days = state.days) {
 
 function showLogin(msg = '') {
   state.me = null;
+  say('');
   $('session').hidden = true;
   $('app-view').hidden = true;
   $('login-view').hidden = false;
