@@ -72,7 +72,7 @@ test('sin dato no es verde: no entra en el promedio, impide decir «Verde», y s
 
 test('la cuenta del promedio se muestra entera y se puede rehacer', () => {
   const c = nivelTema(varios(R, A), SIN, con('promedio', { n1: 0.5 })), { lineas } = explicaNivel('Tema', c, () => '');
-  assert.deepEqual(lineas.find(([q]) => q === 'La cuenta'), ['La cuenta', '(2 + 1 × 0,5) ÷ 1,5 = 1,67']);
+  assert.deepEqual(lineas.find(([q]) => q === 'La cuenta'), ['La cuenta', '(2 + 1 × 0,5) ÷ 1,5 ≈ 1,67']);
   assert.equal(cuantosMandan(c).cuantos, 'promedio 1,67');
 });
 
@@ -183,4 +183,29 @@ test('una fórmula nueva no hereda el peso 0 de otra que ya no está, y un méto
   const pesos = { f1: 0, agua: 0.5 };
   assert.deepEqual(revisa({ ...DE_SIEMPRE, niveles: { servicios: { metodo: 'medio', pesos } } }).niveles.servicios.pesos, { agua: 0.5 });
   assert.deepEqual(revisa({ ...DE_SIEMPRE, niveles: { servicios: { metodo: ['medio'], pesos: {} } } }).niveles, {});
+});
+
+test('rehacer la cuenta escrita da el mismo color, con cualquier peso de los precios', () => {
+  const aMano = (texto) => Function(`return ${texto.split(/ [=≈] /)[0].replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/')}`)();
+  const deColor = (p) => (p >= 1.5 - 1e-9 ? 3 : p >= 0.75 - 1e-9 ? 2 : p >= 0.25 - 1e-9 ? 1 : 0), W = [0.25, 0.5, 0.75, 1];
+  for (const a of W) for (const b of W) for (const c of W) for (const otro of W) for (const r of [V, 1, A, R]) {
+    const son = nivelTema([x('papa', V), x('precio-limon', R), x('precio-pollo', V), x('agua', r)], SIN, con('promedio', { papa: a, 'precio-limon': b, 'precio-pollo': c, agua: otro }));
+    const cuenta = explicaNivel('Tema', son, () => '').lineas.find(([q]) => q === 'La cuenta')[1];
+    assert.equal(deColor(aMano(cuenta)), son.rango, `${cuenta} y el tema va ${son.palabra}`);
+  }
+  // papa 0,25, limón 0,75 en rojo, pollo 1: (2 × 0,75) ÷ 2 = 0,75 → ámbar; con el divisor redondeado a 0,67 salía amarillo
+  const c = nivelTema([x('papa', V), x('precio-limon', R), x('precio-pollo', V)], SIN, con('promedio', { papa: 0.25, 'precio-limon': 0.75 }));
+  assert.equal(explicaNivel('Tema', c, () => '').lineas.find(([q]) => q === 'La cuenta')[1], '((2 × 0,75 + 0 × 0,25 + 0) ÷ 3) ÷ ((0,75 + 0,25 + 1) ÷ 3) = 0,75');
+});
+
+test('un peso que se deja porque su fórmula ya no está también se avisa', () => {
+  const guardado = { ...DE_SIEMPRE, niveles: { servicios: { metodo: 'medio', pesos: { f1: 0 } } } };
+  const leido = P2.lee(() => ({ getItem: () => JSON.stringify(guardado) }));
+  assert.deepEqual([leido.valor.niveles.servicios.pesos, leido.aviso], [{}, P2.EN_PARTE]);
+});
+
+const { resumenMapa } = await import(new URL('temas-vista.js', JS));
+test('la tira angosta del mapa dice cuántos departamentos tienen dato si no son todos', () => {
+  const uno = { falta: false, activos: ['servicios'], finos: new Map(), deptos: new Map([['20', { temas: [], faltan: [], rojos: 0, tramo: 0, valor: 0 }]]) };
+  assert.deepEqual(resumenMapa({ capas: { coinciden: uno } }).map((y) => y.texto).slice(0, 2), ['0 dep. en alerta', '1 de 25 dep. con dato']);
 });

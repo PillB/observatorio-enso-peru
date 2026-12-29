@@ -41,7 +41,7 @@ def test_el_metodo_cambia_el_boton_muestra_la_cuenta_y_sigue_al_volver(abre, dia
     expect(page.locator(".tb-tema", has=page.locator("[data-tema='servicios']"))).to_contain_text("1 en rojo no se refleja en el color del tema")
     _boton(page, "servicios").hover()
     globo = page.get_by_role("tooltip")
-    for dice in ("Usted eligió el promedio", "(2 + 1 + 1 + 1 + 0 + 0) ÷ 6 = 0,83", "1 en rojo no se refleja"):
+    for dice in ("Usted eligió el promedio", "(2 + 1 + 1 + 1 + 0 + 0) ÷ 6 ≈ 0,83", "1 en rojo no se refleja"):
         expect(globo).to_contain_text(dice)
 
 

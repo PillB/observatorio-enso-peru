@@ -106,11 +106,19 @@ const REGLA = {
 const reglaDe = ({ metodo, uso, manda }) => [uso !== metodo ? 'Falta el dato de más de la mitad del peso, y por eso se usó el peor de todos' : '', REGLA[uso], manda && uso !== 'peor' ? 'Aquí manda el nivel de una institución, que ningún peso baja' : ''];
 /** Por qué no hay color. Si la persona los quitó todos de la cuenta, no es que nadie haya fijado un corte. */
 const porQueSin = (c) => (c.palabra === 'Sin color' && !c.sinCorte.length && c.fuera.length ? 'Usted les puso 0 a todos los indicadores que dan color, y no queda ninguno. No quiere decir que esté bien.' : c.palabra === 'Verde' && c.tapados.length ? 'Con la cuenta que usted eligió, el resultado no llega a amarillo, aunque hay indicadores en alerta.' : SIN[c.palabra]);
-/** La división, con sus números: se puede rehacer a mano. Los precios van con su propia división: con «0,17» seis veces, la cuenta no cerraba. */
+const exacto = (n) => Math.abs(Math.round(n * 100) / 100 - n) < CASI;
+const pesoEscrito = (x) => fmtNumber(x.entero ?? x.peso, 2);
+/** Una suma escrita, con lo de los precios dividido aparte: con «0,17» seis veces, la cuenta no cerraba. */
+function sumaEscrita(l, de) {
+  const precios = l.filter((x) => x.entre);
+  return [...(precios.length ? [`(${precios.map(de).join(' + ')}) ÷ ${precios[0].entre}`] : []), ...l.filter((x) => !x.entre).map(de)].join(' + ');
+}
+/** La división, con sus números: se puede rehacer a mano y da el mismo color. Un divisor que no es exacto con dos decimales va como suma, y un resultado redondeado, con «≈». */
 function division({ cuentan, uso, puntos }) {
-  const l = cuentan.filter((x) => !x.oficial), precios = l.filter((x) => x.entre), con = (x) => { const w = x.entero ?? x.peso; return w === 1 ? fmtNumber(VALE[x.rango], 1) : `${fmtNumber(VALE[x.rango], 1)} × ${fmtNumber(w, 2)}`; };
-  const sumandos = [...(precios.length ? [`(${precios.map(con).join(' + ')}) ÷ ${precios[0].entre}`] : []), ...l.filter((x) => !x.entre).map(con)];
-  return uso === 'promedio' && l.length ? [['La cuenta', `(${sumandos.join(' + ')}) ÷ ${fmtNumber(suma(l, (x) => x.peso), 2)} = ${fmtNumber(puntos, 2)}`]] : [];
+  const l = cuentan.filter((x) => !x.oficial), entre = suma(l, (x) => x.peso);
+  if (uso !== 'promedio' || !l.length) return [];
+  const vale = (x) => { const v = fmtNumber(VALE[x.rango], 1), w = pesoEscrito(x); return w === '1' ? v : `${v} × ${w}`; };
+  return [['La cuenta', `(${sumaEscrita(l, vale)}) ÷ ${exacto(entre) ? fmtNumber(entre, 2) : `(${sumaEscrita(l, pesoEscrito)})`} ${exacto(puntos) ? '=' : '≈'} ${fmtNumber(puntos, 2)}`]];
 }
 const SIN = { Incompleto: 'Lo que se pudo leer no está en alerta, pero falta un dato y no se puede dar por verde.', 'Sin dato': 'No llegó ningún dato de este tema. No quiere decir que esté bien.', Atrasado: 'Lo último que llegó ya venció. No quiere decir que esté bien.',
   'Sin color': 'Nadie fija desde cuánto alertarse en estos indicadores. No quiere decir que esté bien.', 'Sin aviso': 'Las fuentes respondieron y no hay ningún aviso. No garantiza que no pase nada.', Verde: 'Ningún indicador llega a su corte de alerta.' };
@@ -126,7 +134,7 @@ function agrupa(l) {
 }
 /** El cálculo, para mostrarlo al pasar el puntero o al tocar: {titulo, lineas}. ``cuando(componente)``: su fecha en palabras. */
 export function explicaNivel(titulo, c, cuando, ahora) {
-  const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${fmtNumber(x.entero ?? x.peso, 2)}${x.entre ? ` entre ${x.entre}` : ''}`;
+  const RUMBO = { peor: 'Empeora', mejor: 'Mejora', igual: 'Casi igual que antes' }, van = (x) => RUMBO[rumboDe(x, ahora)] || '', pesa = (x) => c.uso !== 'peor' && x.peso !== 1 && `Pesa ${pesoEscrito(x)}${x.entre ? ` entre ${x.entre}` : ''}`;
   const manda = (x) => [c.uso === 'peor' || c.manda ? `Manda: ${x.titulo}` : mayuscula(x.titulo), frase(palabraDe(x), pesa(x), van(x), x.dice, x.corte && `Corte: ${x.corte}`, x.hora && `Dato: ${cuando(x)}`, x.quien)];
   const otro = (x) => [mayuscula(x.titulo), frase(palabraDe(x), pesa(x), x.dice)];
   return {

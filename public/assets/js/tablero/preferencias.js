@@ -141,8 +141,9 @@ export function revisa(x) {
 }
 
 const cuantas = (x) => (esObjeto(x) ? Object.keys(x).length : 1);
+const menosPesos = (niveles, quedan) => Object.entries(quedan).some(([t, { pesos }]) => cuantas(niveles[t].pesos) > cuantas(pesos));
 /** ¿Se dejó algo de lo guardado porque no se entiende? */
-const perdio = ({ niveles = {}, anchos = {} }, valor) => cuantas(niveles) > cuantas(valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
+const perdio = ({ niveles = {}, anchos = {} }, valor) => cuantas(niveles) > cuantas(valor.niveles) || menosPesos(niveles, valor.niveles) || cuantas(anchos) > cuantas(valor.anchos);
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */
 export function lee(almacen) {

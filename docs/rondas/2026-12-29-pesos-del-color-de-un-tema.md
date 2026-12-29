@@ -52,3 +52,12 @@ Quince fallas distintas (diez de la revisión aparte y siete de Codex, dos de el
 - **La explicación** decía «Ningún indicador llega a su corte» junto a un rojo tapado, y la división de los precios no cerraba al rehacerla (`un verde con un rojo tapado…`, `la cuenta escrita…`).
 - **Lo guardado:** una fórmula nueva heredaba el peso 0 de otra borrada, un método mal escrito pasaba, y lo que se dejaba por no entenderse no se decía (`una fórmula nueva…`, `si se deja una parte…`).
 - **Al comparar diseños**, arrastrar un borde guardaba el ancho: ahora no hay borde (`test_al_comparar…`).
+
+## Ronda 2 de Codex
+
+Nada que bloquee: tres importantes y una menor, arregladas con su prueba.
+
+- **Dos pestañas.** Con un aviso de lectura a la vista, el primer cambio borraba lo que otra pestaña acababa de guardar. Ahora siempre se relee, salvo si el navegador no deja guardar (`test_lo_que_otra_pestana_guardo…`).
+- **La cuenta escrita** redondeaba su divisor, y al rehacerla podía dar otro color. Un divisor que no es exacto va como suma, y un resultado redondeado lleva «≈» (`rehacer la cuenta escrita…`).
+- **La tira del mapa** decía «0 dep. en alerta» con un solo departamento con dato. Ahora dice cuántos de 25 (`la tira angosta del mapa…`).
+- **Un peso de una fórmula que ya no está** se dejaba sin decirlo (`un peso que se deja…`).

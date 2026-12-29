@@ -100,7 +100,7 @@ function suyos({ diseno, numeros, niveles, anchos }) {
  * van una debajo de otra.
  */
 export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis, raiz = null }) {
-  let { valor: pref, aviso } = lee(almacen);
+  let { valor: pref, aviso } = lee(almacen), sinGuardar = false; // si el navegador no dejó guardar, lo de aquí es lo único que hay
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
   let prueba = null, borrador = null; // el diseño que se está comparando y la fórmula a medio armar: ninguno se guarda
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
@@ -118,10 +118,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
 
   /** Todo cambio parte de lo guardado: otra pestaña pudo cambiarlo y su aviso venir en camino. Si lo cambió, el dato de aquí es viejo. */
   function relee() {
-    if (aviso) return;
-    const era = JSON.stringify(pref);
+    if (sinGuardar) return;
+    const era = JSON.stringify(pref), dijo = aviso;
     ({ valor: pref, aviso } = lee(almacen));
     if (JSON.stringify(pref) !== era) vieja = llegada;
+    if (aviso && aviso !== dijo) porDecir = aviso;
   }
 
   /** ``como``: de la vista de ahora a la nueva. */
@@ -130,6 +131,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     relee();
     pref = como(pref);
     aviso = guarda(almacen, pref);
+    sinGuardar = Boolean(aviso);
     redibuja();
     if (aviso && aviso !== era) porDecir = aviso;
     if (dicho || porDecir) dice(dicho);
@@ -303,7 +305,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     relee();
     if (llegada === vieja) return; // la cambió otra pestaña y su aviso viene en camino
     pref = menos(pref);
-    aviso = guarda(almacen, pref);
+    const leido = sinGuardar ? '' : aviso, falla = guarda(almacen, pref); // nadie tocó nada: lo que no se pudo leer se sigue diciendo
+    sinGuardar = Boolean(falla);
+    aviso = falla || leido;
   }
 
   function abre() {
@@ -318,7 +322,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   dialogo.addEventListener('close', () => { if (!dialogo.open) { cuerpo.borra(); conFoco(); } }); // nombra temas y bloques con su nivel: cerrada no queda nada
   dialogo.addEventListener('change', (ev) => { const [que] = Object.keys(ev.target.dataset); AL_CAMBIAR[que]?.(ev.target); });
   dialogo.addEventListener('input', (ev) => { if (ev.target.dataset.campo === 'limite') campo(ev.target); }); // el resultado sigue lo que se escribe
-  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
+  ventanaDe.addEventListener('storage', (ev) => { if (esMia(ev)) { ({ valor: pref, aviso } = lee(almacen)); sinGuardar = false; vieja = llegada; redibuja(); } }); // lo cambió otra pestaña
 
   /** Qué tienen de propio las secciones de una pantalla. */
   function deSecciones(cual) {

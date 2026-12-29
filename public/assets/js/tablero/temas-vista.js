@@ -260,7 +260,8 @@ function sinLlegar({ deptos, activos }) {
 export function resumenMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [{ texto: 's/d: no llegó ninguna capa' }];
   const son = ranking(coinciden), rojos = son.filter((x) => x.rojos > 0).length, alerta = son.filter((x) => x.temas.length).length, faltan = sinLlegar(coinciden);
-  return [rojos ? { rango: 3, texto: `${rojos} dep.` } : { texto: `${alerta} dep. en alerta` }, ...(faltan.length ? [{ texto: `s/d: ${faltan.join(', ')}` }] : [])];
+  const { size } = coinciden.deptos;
+  return [rojos ? { rango: 3, texto: `${rojos} dep.` } : { texto: `${alerta} dep. en alerta` }, ...(size < 25 ? [{ texto: `${size} de 25 dep. con dato` }] : []), ...(faltan.length ? [{ texto: `s/d: ${faltan.join(', ')}` }] : [])];
 }
 export function tiraMapa({ capas: { coinciden } }) {
   if (coinciden.falta) return [['s/d', 'no llegó ninguna capa']];

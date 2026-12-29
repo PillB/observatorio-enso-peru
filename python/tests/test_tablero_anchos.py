@@ -332,3 +332,15 @@ def test_el_estilo_del_borde_no_toca_los_departamentos_del_mapa(abre, dia_real):
         page.locator("path.tb-borde").first.wait_for(state="attached")
         display, cursor = page.evaluate(como)
         assert display != "none" and cursor != "col-resize", (ancho, display, cursor)
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("guardado", ["{mal", _vista(niveles={"servicios": {"metodo": "promedio", "pesos": {"agua": 0.1}}})])
+def test_lo_que_otra_pestana_guardo_no_se_pierde_aunque_aqui_haya_un_aviso(abre, dia_real, guardado):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, guardado)
+    expect(page.locator(".tb-avisos")).to_contain_text("no se pudo leer" if guardado != "{mal" else "No se pudo leer")
+    # otra pestaña plegó el mapa, y su aviso todavía no llega aquí
+    page.evaluate("(x) => localStorage.setItem('enso-tablero-preferencias-v1', x)", json.dumps(_vista(plegadas=["mapa"])))
+    page.locator("[data-pliega='adentro']").click()
+    assert sorted(_guardada(page)["plegadas"]) == ["adentro", "mapa"]
