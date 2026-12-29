@@ -58,7 +58,7 @@ Que una persona anote cifras junto a las oficiales:
 | T577 | Viajan los 300 hechos más nuevos | Con más, los otros solo se ven en la consola |
 | T578 | La referencia es el `id` del dato oficial | Si la fuente lo cambia, el enlace se pierde: el hecho se sigue viendo |
 | T579 | Solo enlaces, sin subir archivos | Si la página de la fuente se borra, el respaldo se pierde con ella |
-| T590 | La nota ajena no se ve y se reemplaza al editar | La de antes queda en el historial, para quien ve lo interno. La consola lo dice en el formulario |
-| T591 | Un código suelto pasa: de solo letras o cifras, siempre; con letras y cifras, si lo escribe quien no ve lo interno | «La 120 cerró» no se distingue de «120 viviendas», y consultar el catálogo para esa cuenta le diría qué códigos existen. Tampoco se ve uno con cifras que sigue a otro de solo letras: «agencias PIURA y 0500» |
-| T592 | Después de «agencia», «sede», «cajero», «almacén» u «oficina» se rechaza cualquier palabra con cifras, sea o no un código | «La agencia 24 horas» hay que escribirlo de otra manera; el mensaje dice qué quitar |
-| T593 | Lo que vio el equipo no llega a quien solo ve lo externo | Esa persona tampoco sabe que hay hechos que no ve; quien solo anota puede repetir uno |
+| T594 | La nota ajena no se ve y se reemplaza al editar | La de antes queda en el historial, para quien ve lo interno. La consola lo dice en el formulario |
+| T595 | Un código suelto pasa: de solo letras o cifras, siempre; con letras y cifras, si lo escribe quien no ve lo interno | «La 120 cerró» no se distingue de «120 viviendas», y consultar el catálogo para esa cuenta le diría qué códigos existen. Tampoco se ve uno con cifras que sigue a otro de solo letras: «agencias PIURA y 0500» |
+| T596 | Después de «agencia», «sede», «cajero», «almacén» u «oficina» se rechaza cualquier palabra con cifras, sea o no un código | «La agencia 24 horas» hay que escribirlo de otra manera; el mensaje dice qué quitar |
+| T597 | Lo que vio el equipo no llega a quien solo ve lo externo | Esa persona tampoco sabe que hay hechos que no ve; quien solo anota puede repetir uno |
