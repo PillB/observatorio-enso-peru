@@ -121,7 +121,7 @@ def _cliente():
     return httpx.Client(timeout=60, headers={"User-Agent": UA}, follow_redirects=False)
 
 
-def _corre(raiz: Path, lee: Optional[Callable[[], str]], siempre: dict) -> dict:
+def _corre(raiz: Path, lee: Optional[Callable[[], str]], **siempre) -> dict:
     from enso.tormentas import vuelta
     with _cliente() as cliente:
         v = vuelta.Vuelta(raiz, vuelta.red_de(raiz, cliente), _envia(cliente, lee), {**equipo.lee_estado(raiz), **siempre},
@@ -142,7 +142,7 @@ def una_vuelta(raiz: Path, lee: Optional[Callable[[], str]] = None, trabada_s: O
             empezo = datetime.now(timezone.utc)
             faulthandler.dump_traceback_later(trabada_s or TRABADA_S, exit=True, file=sys.__stderr__)
             try:
-                estado = _corre(raiz, lee, siempre)
+                estado = _corre(raiz, lee, **siempre)
             finally:
                 faulthandler.cancel_dump_traceback_later()
             if (datetime.now(timezone.utc) - empezo).total_seconds() < CADA_S:
