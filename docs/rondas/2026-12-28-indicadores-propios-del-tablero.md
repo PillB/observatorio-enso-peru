@@ -181,3 +181,5 @@ La cuarta ronda externa miró esos arreglos, el diseño, el teléfono, el papel 
 | «Los mismos datos, puestos de otra manera» no ayudaba a decidir | Se quitó | |
 
 Pidió volver a escribir «Oficial» o «Equipo» junto a cada luz. No se hizo: es la compensación T425.
+
+La quinta ronda externa comparó el conjunto con los pedidos, uno por uno, y halló dos, los dos en «Lo que viene». Uno no ocurría: el código 99 ya se descarta, y ahora una prueba lo fija. El otro se corrigió: si una capa no trae el día elegido, el título del mapa lo dice (T426).

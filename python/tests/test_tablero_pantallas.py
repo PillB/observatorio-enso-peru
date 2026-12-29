@@ -634,6 +634,8 @@ def _textos_reales() -> dict:
 DESBORDES = """() => {
   const malos = [], raiz = document.documentElement;
   if (raiz.scrollHeight > innerHeight || raiz.scrollWidth > innerWidth) malos.push(['ventana', raiz.scrollWidth, raiz.scrollHeight]);
+  // La zona del dedo es más grande que el botón y no se ve: cuenta para la ventana, y no como un texto que se sale.
+  const sinDedo = new CSSStyleSheet(); sinDedo.replaceSync(':is(.tb-i, .tb-tono)::after { content: none !important; }'); document.adoptedStyleSheets.push(sinDedo);
   for (const panel of document.querySelectorAll('.tb-hoja:not([hidden]) .tb-panel, .tb-cab')) {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
@@ -642,6 +644,7 @@ DESBORDES = """() => {
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }
+  document.adoptedStyleSheets.pop();
   return malos.slice(0, 8);
 }"""
 
