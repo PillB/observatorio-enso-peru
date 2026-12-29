@@ -323,3 +323,57 @@ def test_tocar_en_el_menu_la_pestana_en_que_se_esta_lleva_a_su_principio(site, b
         assert p.evaluate("history.length") == pasos
     finally:
         ctx.close()
+
+
+def _va_y_vuelve(p):
+    p.evaluate("location.hash = '#/metodologia'")
+    expect(p.locator("#main h1")).to_contain_text("metodología")
+    p.go_back()
+    expect(p.locator("#main h1")).not_to_contain_text("metodología")
+    p.wait_for_load_state("networkidle")
+    p.wait_for_timeout(600)
+
+
+@pytest.mark.parametrize("vp", [TELEFONO, COMPUTADORA])
+def test_atras_repone_lo_escrito_y_el_foco_sin_abrir_el_teclado_del_telefono(abre, vp):  # noqa: F811
+    p = abre(vp)
+    _abre(p, "#/asistente")
+    pregunta = p.locator("#main form input[type=text], #main form input:not([type]), #main form textarea").first
+    pregunta.fill("lluvias en mi calle")
+    pregunta.focus()
+    _va_y_vuelve(p)
+    expect(pregunta).to_have_value("lluvias en mi calle")
+    # Con el dedo no se vuelve a enfocar una casilla de texto: abriría el teclado.
+    if vp == TELEFONO:
+        expect(pregunta).not_to_be_focused()
+    else:
+        expect(pregunta).to_be_focused()
+    assert p.errores == []
+
+
+def test_atras_repone_el_filtro_pulsado_y_lo_abierto(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/historia")
+    p.get_by_role("button", name="El Niño", exact=True).click()
+    calidas = p.locator("#ev-table tbody tr[data-phase=cool]").first
+    expect(calidas).to_be_hidden()
+    p.locator("#main details").first.evaluate("e => { e.open = true; }")
+    _va_y_vuelve(p)
+    expect(p.locator("#ev-table")).to_be_visible()
+    expect(calidas).to_be_hidden()
+    expect(p.get_by_role("button", name="El Niño", exact=True)).to_have_attribute("aria-pressed", "true")
+    assert p.locator("#main details").first.evaluate("e => e.open")
+    assert p.errores == []
+
+
+def test_en_la_version_b_el_teclado_abre_la_seccion_plegada_y_su_boton_no(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "?sitio=B#/memoria")
+    sec = p.locator("#main section.folded").filter(has=p.locator("a[href], button:not(.fold-btn), input, select, summary")).first
+    expect(sec).to_be_visible()
+    sec.evaluate("s => { s.dataset.prueba = '1'; }")
+    sec = p.locator("#main section[data-prueba]")
+    sec.locator(":scope > .fold-btn").focus()
+    expect(sec).to_have_class(re.compile("folded"))
+    sec.locator("a[href], button:not(.fold-btn), input, select, summary").first.evaluate("e => e.focus()")
+    expect(sec).not_to_have_class(re.compile("folded"))
