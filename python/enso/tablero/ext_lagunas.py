@@ -149,11 +149,18 @@ def _comprueba(por_codigo: dict[str, dict]) -> None:
         raise EscalaCambiada("el semáforo de las lagunas trae colores que no conocemos", repr(conocidas[0].get("semaforo"))[:40])
 
 
+def _publica(dice: str, antes: Optional[bool]) -> Optional[bool]:
+    """Si una laguna alta publica su nivel. Una lectura que falló no lo dice: queda lo que se sabía, o ``None``."""
+    if dice.endswith(SIN_LEER):
+        return antes
+    return antes is True or not dice.endswith(SIN_NIVEL)
+
+
 def _sabida(fila: dict, antes: dict) -> bool:
     """Si la lectura de hoy vale por sí sola. Un verde sin nivel no baja a una alta que sí lo publicaba: su estación puede estar dañada."""
     if fila["estado"] != "vigente":
         return False
-    return bool(fila["valor"]) or not antes.get("medida") or not fila["nivel"]["texto"].endswith(SIN_NIVEL)
+    return bool(fila["valor"]) or antes.get("publica") is False or not fila["nivel"]["texto"].endswith(SIN_NIVEL)
 
 
 def _estaba(ctx: Contexto, fila: dict) -> dict:
@@ -164,8 +171,7 @@ def _estaba(ctx: Contexto, fila: dict) -> dict:
     if _sabida(fila, antes):
         memoria.pop(codigo, None)
         if fila["valor"]:
-            medida = not fila["nivel"]["texto"].endswith(SIN_NIVEL) or antes.get("medida", False)
-            memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"], "medida": medida}
+            memoria[codigo] = {"nivel": fila["nivel"], "hora": fila["datosHasta"], "publica": _publica(fila["nivel"]["texto"], antes.get("publica"))}
         return fila
     if not antes or horas(ctx.ahora, desde_iso(antes["hora"])) > HORAS_ALTA:
         memoria.pop(codigo, None)

@@ -142,10 +142,13 @@ def test_un_rojo_cuyo_nivel_no_se_pudo_leer_tampoco_se_borra_con_un_verde_sin_ni
     assert (fila["estado"], fila["valor"]) == ("atrasado", 3)
 
 
-def test_la_que_nunca_publico_su_nivel_si_baja_con_un_verde_sin_nivel():
+@pytest.mark.parametrize("fallas", [(False,), (False, True), (True, False)], ids=["siempre se leyó", "una falla después", "una falla antes"])
+def test_la_que_nunca_publico_su_nivel_si_baja_con_un_verde_sin_nivel(fallas):
     """Palcacocha no lo publica ni en verde: si no, un amarillo suyo duraría 72 horas."""
     estado: dict = {}
-    lee(AHORA, estado, **estaciones(lambda l: [{**e, "semaforo": "amarillo" if "PALC" in e["codigo"] else e["semaforo"]} for e in l]))
+    amarilla = estaciones(lambda l: [{**e, "semaforo": "amarillo" if "PALC" in e["codigo"] else e["semaforo"]} for e in l])
+    for falla in fallas:
+        lee(AHORA, estado, **amarilla, **({"laguna_palcacocha": FuenteCaida("no respondió")} if falla else {}))
     fila = filas(lee("2026-12-29T05:30:00Z", estado))["Palcacocha (Áncash)"]
     assert (fila["estado"], fila["valor"]) == ("vigente", 0)
 
