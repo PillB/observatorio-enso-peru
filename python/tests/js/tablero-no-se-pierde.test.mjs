@@ -33,6 +33,7 @@ const DIA = [
   ...['dengue', 'leptospirosis', 'neumonias', 'diarreas'].flatMap((id) => [semanal(id), ind(`${id}-muertes`, 'PE', id === 'dengue' || id === 'leptospirosis' ? 'salud' : 'enfermedades', { valor: 7 })]),
   ...['lluvias', 'huaicos'].flatMap((p) => [['fallecidos', 3], ['damnificados', 672], ['afectados', 7361]].map(([q, valor]) => ind(`${q}-${p}`, 'PE', 'impacto', { valor, nombre: `${q}, desde el 24/12` }))),
   ind('mercado-total', '15', 'alimentos', { valor: 4494 }), ind('mercado-total-cambio', '15', 'alimentos', { valor: -25, nombre: 'Ingreso al mercado mayorista frente a los cuatro lunes anteriores' }),
+  ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/' }), ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' }),
   ind('emergencia-suministro', 'PE', 'combustible', { rango: 3, valor: 1, nombre: 'Suministro de electricidad en emergencia' }), ind('aviso-lluvia', '2001', 'lluvia', { rango: 3 }), ind('aviso-lluvia', '2002', 'lluvia', { rango: 2 }),
   ind('vias', 'PE', 'transporte', { valor: 15, denominador: 139 }), ind('agua-cortes', 'PE', 'agua', { valor: 15 }), ind('medicinas', 'PE', 'medicinas', { valor: 3 }),
   ind('camas-disponibles', 'PE', 'salud', { valor: 4219, denominador: 14330 }),

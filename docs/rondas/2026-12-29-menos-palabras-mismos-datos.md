@@ -15,6 +15,12 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T373 | Las enfermedades van de a dos por renglón; lo que suman desde noviembre, debajo de su cifra. Una prueba mide esa forma | Un renglón entero por enfermedad: se probó y se descartó porque rompía la forma de los demás temas | «13–19 dic» en vez de «del 13 al 19 dic»; entero, en su ventana |
 | T361 | `tools/tablero_mutantes.py` quita una pieza a la vez y exige que alguna prueba falle; antes comprueba que sin quitar nada pasan | Confiar en la cobertura | Unos 4 minutos, a mano y no en cada cambio |
 | T362 | Si el reporte de fallecidos se atrasa, su cifra sigue con su fecha | Esconderla, como antes | Puede quedar corta; por eso dice «al menos» |
+| T374 | Se queda la letra de ahora | Texto un paso mayor; cifras un paso mayores | Con texto mayor la portátil se pasa 84 px; con cifras mayores, «2026» queda solo en un renglón |
+| T375 | El contraste se mide contra los píxeles que hay detrás de cada texto, con `tools/tablero_legible.py`: 4,5 en texto y 3 en texto grande e íconos (WCAG 2.2 AA), en claro y oscuro, con ventanas, plegado, sin dato, en la sala y en el celular | Calcularlo del CSS, que no ve tramas, transparencias ni el mapa | Unos 40 s más de pruebas |
+| T376 | El amarillo del semáforo lleva borde oscuro, y el rojo, el ámbar y el verde se separan más en luz | Un amarillo oscuro sin borde: con daltonismo era igual al ámbar | El rojo claro es algo más oscuro que el del mapa |
+| T377 | La cifra de un departamento va en la tinta de su tono, con el borde de ese mismo tono | Tinta negra con borde blanco en todos | Sobre los tonos oscuros el número es blanco y en los claros, negro |
+| T378 | El kilo de papa va en Servicios esenciales, en el mismo renglón que los alimentos que llegan a Lima; en una portátil, los dos en breve | Un número grande más, que no entraba | En la portátil, «frente a los cuatro lunes anteriores» y la hora se leen en su ventana |
+| T379 | Lo dicho por autoridades se abre aparte, desde el pie, y lo primero que dice es que no está comprobado | En el titular o en su tema, como un dato más | Hay que tocar para leerlo; en la sala no sale |
 
 ## Causa raíz
 

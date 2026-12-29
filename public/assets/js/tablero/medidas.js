@@ -46,6 +46,8 @@ const ALGUNOS = { algunos: 'Ahí ningún hospital informa estas camas' };
 /** De una fila, el valor de una medida que no es el suyo: la fuente da las camas libres y, de denominador, todas. */
 export const SACA = { ocupadas: (i) => (i.valor === null || !i.denominador ? null : (1 - i.valor / i.denominador) * 100) };
 const OCUPACION = { tipo: 'porcentaje', saca: 'ocupadas', pide: 85 };
+/** Un precio diario de Lima. Sus semanas se promedian. */
+const PRECIO = { sitio: '15', tipo: 'precio', serie: 'promedio', anual: true };
 export const MEDIDAS = [
   medida('salud', 'dengue-se', 'casos de dengue en una semana', { serie: true, anual: true, por: 'departamento', habitantes: 'cdc', ya: 'dengue', ...SEMANAL }),
   medida('salud', 'dengue-casos', 'casos de dengue en lo que va del año', { por: 'departamento', habitantes: 'cdc', ...SEMANAL }),
@@ -102,6 +104,8 @@ export const MEDIDAS = [
   medida('combustible', 'combustible', 'emergencias abiertas de suministro de combustible o gas'),
   medida('alimentos', 'mercado-total', 'toneladas de alimentos que entraron al mercado mayorista de Lima', { sitio: '15' }),
   medida('alimentos', 'mercado-total-cambio', 'ingreso de alimentos al mercado mayorista de Lima frente a las cuatro semanas anteriores', { ya: 'alimentos', sitio: '15', tipo: 'porcentaje', signo: true }),
+  medida('alimentos', 'precio-papa', 'precio de la papa al por mayor en Lima, en soles por kilo', { ...PRECIO, ya: 'papa' }),
+  ...[['cebolla', 'la cebolla'], ['limon', 'el limón'], ['tomate', 'el tomate'], ['zanahoria', 'la zanahoria'], ['pollo', 'el pollo vivo']].map(([id, dice]) => medida('alimentos', `precio-${id}`, `precio ${dice.startsWith('el ') ? `d${dice}` : `de ${dice}`} al por mayor en Lima, en soles por kilo`, PRECIO)),
   medida('social', 'protestas', 'notas de la Defensoría sobre protestas en 7 días'),
   medida('alimentos', 'precios-anual', 'alza de precios en un año', { por: 'ciudad', ambito: 'provincia', tipo: 'porcentaje', signo: true, ...SEMANAL }),
   medida('social', 'conflictos-activos', 'conflictos sociales activos', { por: 'departamento', parte: 'de los conflictos sociales', asi: 'está activo', ...SEMANAL }),

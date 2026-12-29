@@ -4,7 +4,7 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { frenteA, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
+import { cifra, frenteA, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { rangoDe } from './modelo1.js';
 
@@ -36,7 +36,7 @@ export const CERTEZA = { ocurre: '', aviso: 'Proy.', modelo: 'Proy.' };
 const corto = (x) => x.split(/ \(|: hay |; /)[0];
 const falta = (base, i) => { const motivo = i?.motivo || 'No llegó su fuente'; return { ...base, grande: 's/d', hay: false, extra: corto(motivo), motivo, rango: null, hora: i?.datosHasta || null }; };
 /** Lo último de un boletín que se atrasó. Se da con su fecha y su trama: a diferencia de un aviso, una cifra semanal sigue sirviendo. */
-const viejo = (base, grande, i) => ({ ...base, grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
+const viejo = (base, grande, i) => ({ ...base, ...(base.linea && { breve: '(dato atrasado)' }), grande, hay: true, viejo: true, extra: i.motivo || 'Dato atrasado', rango: null, hora: i.datosHasta, quien: i.institucion });
 const dado = (base, grande, extra, i, mas = {}) => ({ ...base, grande, hay: true, extra, rango: null, hora: i.datosHasta, quien: i.institucion, ...mas });
 
 /** Siempre cuenta lo mismo, naranja y rojo juntos, y dice cuántos son rojos: si contara solo el peor nivel del día, bajar de
@@ -201,9 +201,20 @@ function enMedicinas({ lista }) {
 /** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
 function enAlimentos({ lista }) {
   const de = (familia) => lista.find((i) => i.familia === familia), i = de('mercado-total-cambio'), total = de('mercado-total');
-  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', certeza: 'ocurre' };
+  const base = { id: 'alimentos', que: 'alimentos que llegan al mercado mayorista de Lima', lejos: 'alimentos que llegan a Lima', linea: 'Alimentos', breve: 'al mercado de Lima', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   return dado(base, `${i.valor > 0 ? '+' : i.valor < 0 ? '−' : ''}${fmtNumber(Math.abs(i.valor))} %`, i.nombre.replace(/^.*?(?=frente a)/, ''), i, { largo: juntos(total && vivo(total) && `${fmtNumber(total.valor)} toneladas`, i.nombre.replace(/^.*?(?=frente a)/, '')) });
+}
+
+/** Lo que cuesta la papa al por mayor en Lima. Si su boletín se atrasa, sigue con su fecha. */
+function enPapa({ lista }) {
+  const de = (familia) => lista.find((i) => i.familia === familia), i = de('precio-papa'), antes = de('precio-papa-cambio');
+  const base = { id: 'papa', que: 'el kilo de papa al por mayor en Lima', corto: 'el kilo al por mayor en Lima,', lejos: 'el kilo de papa en Lima', linea: 'Papa', breve: '', certeza: 'ocurre' };
+  if (!i || i.valor === null) return falta(base, i);
+  if (!vivo(i)) return viejo(base, cifra(i), i);
+  if (!antes || !vivo(antes) || antes.valor === null) return dado(base, cifra(i), '', i);
+  const v = Math.round(antes.valor);
+  return dado({ ...base, breve: `el kilo, ${frenteA(v)} en 4 sem` }, cifra(i), frenteA(v, 'hace 4 semanas'), i);
 }
 
 /** Los fallecidos de los reportes del COEN, por peligro. Es un mínimo: suma los reportes leídos desde una fecha, y su nombre la trae. Sin
@@ -223,7 +234,7 @@ export const NUMEROS = {
   enfermedades: [['salud', semanal('dengue')], ['salud', semanal('leptospirosis')], ['enfermedades', semanal('neumonias')], ['enfermedades', semanal('diarreas')]],
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
-  servicios: [['agua', enAgua], ['transporte', enVias], ['alimentos', enAlimentos]],
+  servicios: [['agua', enAgua], ['transporte', enVias], ['alimentos', enAlimentos], ['alimentos', enPapa]],
   sanitario: [['salud', enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
     ['salud', enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas con dengue', '', true)], ['medicinas', enMedicinas]],
 };

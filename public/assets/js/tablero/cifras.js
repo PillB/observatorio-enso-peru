@@ -11,8 +11,9 @@ const UNO = {
 };
 /** Un precio va con sus céntimos y la moneda delante: «S/ 4,25», no «4,3 S/». */
 const SOLES = 'S/';
+export const enSoles = (v) => `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 function conUnidad(v, unidad) {
-  if (unidad === SOLES) return `${SOLES} ${v.toLocaleString(NUM_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (unidad === SOLES) return enSoles(v);
   if (!unidad || unidad === 'nivel') return fmtNumber(v, 1);
   return `${fmtNumber(v, 1)} ${unidad === 'm3/s' ? 'm³/s' : (v === 1 && UNO[unidad]) || unidad}`;
 }
