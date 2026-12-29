@@ -244,11 +244,11 @@ test('un tema sin vista propia no dice «Además», y si todo está en calma lo 
   assert.match(dice(0), /Ningún lugar con alertas ni casos/);
 });
 
-test('en la sala, las horas de un corte no pasan por un estado oficial: Agua se cuenta con los otros temas', async () => {
-  const { paraSala } = await import('../../../public/assets/js/tablero/sala.js');
+test('las horas de un corte no pasan por un estado oficial, y el estado del ENFEN sí', async () => {
+  const { sinColor } = await import('../../../public/assets/js/tablero/modelo1.js');
   const amarillo = [1, 2].map((k) => corte(`${k}`, distrito('150103', 'Ate (Lima)'), 10, 'amarillo'));
-  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), rojos = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...f, id, titulo: id, chip: 'r3', lista: [] }));
-  assert.equal(paraSala({ filas: [f, ...rojos], contraste: {} }).otros, 'Otro tema: 1 en amarillo');
+  const f = agua(cuenta('PE', 2), imprevistos('PE', 2), ...amarillo), enfen = { ...f.lista[0], familia: 'enfen-alerta', id: 'enfen-alerta:PE', rango: null, nivel: { texto: 'Alerta de El Niño Costero' } };
+  assert.deepEqual(sinColor([...f.lista, enfen]).map((i) => i.id), ['enfen-alerta:PE']);
 });
 
 test('la ventana de «Indicadores» dice qué va en rojo según el tema, y nunca deja la frase a medias', () => {

@@ -7,18 +7,16 @@ export const NO_GUARDA = 'Este navegador no deja guardar su vista: los cambios d
 export const NO_SE_LEE = 'No se pudo leer la vista que tenía guardada: se muestra la original. Puede volver a armarla en «Personalizar».';
 
 /** Las secciones de cada pantalla, en el orden de siempre, y su nombre. */
-export const SECCIONES = { amanecio: ['afuera', 'nocuadra', 'adentro'], viene: ['lluvia', 'zonas', 'medidas'] };
-export const SECCION = { afuera: 'Afuera', nocuadra: 'No cuadra', adentro: 'Adentro', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
-/** El orden en un teléfono: lo que hay que verificar, primero. Una sección que falte aquí entra detrás de su vecina. */
-const EN_TELEFONO = { amanecio: ['nocuadra', 'afuera', 'adentro'] };
+export const SECCIONES = { amanecio: ['afuera', 'mapa', 'adentro'], viene: ['lluvia', 'zonas', 'medidas'] };
+export const SECCION = { afuera: 'Afuera', mapa: 'Mapa', adentro: 'Adentro', lluvia: 'Probabilidad de lluvia fuerte', zonas: 'Riesgo, capacidad y recuperación', medidas: 'Medidas y señales' };
 /** Las que se pliegan a un lado. «Afuera» no: lleva los avisos, y es la que crece cuando las otras se pliegan. */
-export const SE_PLIEGAN = ['nocuadra', 'adentro', 'zonas', 'medidas'];
+export const SE_PLIEGAN = ['mapa', 'adentro', 'zonas', 'medidas'];
 
-const CON_ORDEN = ['amanecio', 'viene', 'temas', 'bloques'];
-const SE_OCULTAN = ['temas', 'bloques'];
-/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve.
- * «No cuadra» empieza plegada, para darle su ancho a «Afuera»: la tira dice cuántos casos hay y un clic la abre. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: ['nocuadra'], ocultos: {} });
+/** ``temas`` es de la vista anterior, con doce filas: se acepta al leer y no se usa. Los cinco temas de hoy son ``tarjetas``. */
+const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
+const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
+/** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {} });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -37,8 +35,8 @@ const enRenglones = (ids) => {
 };
 
 /** Las secciones de una pantalla por renglones, en el orden de la persona. */
-export function renglones(pref, pantalla, apilada = false) {
-  const ids = enOrden(enOrden(SECCIONES[pantalla], apilada ? EN_TELEFONO[pantalla] : []), pref.orden[pantalla]);
+export function renglones(pref, pantalla) {
+  const ids = enOrden(SECCIONES[pantalla], pref.orden[pantalla]);
   return pantalla === 'viene' ? enRenglones(ids) : [ids];
 }
 
@@ -83,10 +81,15 @@ const esObjeto = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x)
 const cada = (x, claves, vale) => esObjeto(x) && Object.entries(x).every(([k, y]) => claves.includes(k) && vale(y));
 const sonPesos = (x) => esObjeto(x) && esLista(Object.keys(x)) && Object.values(x).every(esPeso);
 
+/** Una vista guardada antes del rediseño: el mapa toma el lugar de «No cuadra», y lo de las doce filas se deja. */
+function deHoy({ temas: _, ...queda }) {
+  return queda.amanecio ? { ...queda, amanecio: queda.amanecio.map((id) => (id === 'nocuadra' ? 'mapa' : id)) } : queda;
+}
+
 /** Lo guardado, ya revisado, o null si no se entiende. Se guarda lo oculto y no lo visible: así un tema nuevo se ve. */
 export function revisa(x) {
   if (x?.v !== 1 || !esLista(x.plegadas) || !cada(x.orden, CON_ORDEN, esLista) || !cada(x.ocultos, SE_OCULTAN, sonPesos)) return null;
-  return { v: 1, orden: x.orden, plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: x.ocultos };
+  return { v: 1, orden: deHoy(x.orden), plegadas: x.plegadas.filter((id) => SE_PLIEGAN.includes(id)), ocultos: deHoy(x.ocultos) };
 }
 
 /** ``almacen`` es una función: con las cookies bloqueadas, hasta nombrar ``localStorage`` da error. */

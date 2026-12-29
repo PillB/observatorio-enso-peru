@@ -212,7 +212,7 @@ test('combustible y medicinas van en su tema, y un rojo del tablero dice que no 
   pone('emergencia-suministro:1', 'transporte', { nombre: 'Suministro de gas natural en emergencia', valor: null, ambito: { nivel: 'departamento', codigo: '23', nombre: 'Tacna' } });
   externo.generadoEn = iso(-1);
   const filas = reune(vista({ externo, interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
-  assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Combustible y gas', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
+  assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Energía', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
   assert.deepEqual([de('tema-combustible').clase, de('tema-combustible').chip[0]], ['riesgo', 'r3']);
   assert.match(de('tema-combustible').origen, /criterio del tablero, no aviso/);
 });

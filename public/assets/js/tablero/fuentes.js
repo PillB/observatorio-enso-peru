@@ -74,7 +74,7 @@ function deAfuera({ externo, t, oficiales, filas = [], demo = {} }, enPapel) {
   return enPapel ? [aviso, corte] : [aviso];
 }
 
-/** Los tres datos de la franja: qué son, cuánto y qué botón los abre (vacío si no hay qué abrir). */
+/** Los datos de la franja: qué son, cuánto y qué botón los abre (vacío si no hay qué abrir). */
 export function franja(vista, enPapel = false) {
   const { docs: { externo }, bloques, t } = vista, f = fuentesAlDia(externo, t), venc = vencidos(bloques);
   return [

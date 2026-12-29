@@ -15,7 +15,7 @@ const CALLA = 500;
 const LARGA = 6;
 
 /** Las listas que se ordenan en cada pantalla. */
-const DE_CADA = { amanecio: ['amanecio', 'temas', 'bloques'], viene: ['viene'] };
+const DE_CADA = { amanecio: ['amanecio', 'tarjetas', 'bloques'], viene: ['viene'] };
 
 // --- La ventana ----------------------------------------------------------------------------------------------------
 
@@ -31,7 +31,7 @@ function renglon({ lista, id, nombre, casilla, nota }, k, todos) {
 
 const grupo = (titulo, nota, cosas) => html`<section class="tb-grupo-p"><h3>${titulo}</h3><p class="tb-nota">${nota}</p><ol class="tb-orden">${cosas.map(renglon)}</ol></section>`;
 
-const seccionesDe = (pref, pantalla, apilada) => renglones(pref, pantalla, apilada).flat().map((id) => ({
+const seccionesDe = (pref, pantalla) => renglones(pref, pantalla).flat().map((id) => ({
   lista: pantalla, id, nombre: SECCION[id],
   nota: SE_PLIEGAN.includes(id) ? html`<label class="tb-plegar"><input type="checkbox" data-casilla="plegadas:${id}" aria-label="Plegada: ${SECCION[id]}" ${pref.plegadas.includes(id) ? html`checked` : ''}> Plegada</label>` : '',
 }));
@@ -47,7 +47,7 @@ const notaTema = (altos) => (f, oculto, peso) => html`${nota(f.id, oculto, porQu
 const notaBloque = (b, oculto, peso) => html`${nota(b.id, oculto, porQueSigueBloque(b, peso))}${b.vencidos ? chip('vencido', vencidos(b.vencidos)) : ''}`;
 
 function listas(v, pref, altos, ids) {
-  return html`${grupo('Temas de «Afuera»', 'Lo rojo y lo naranja va arriba y no se quita, y un peligro sin dato tampoco. Lo demás, como usted lo ponga.', elementos('temas', v.filas, ids, pref, notaTema(altos)))}
+  return html`${grupo('Los cinco temas', 'Lo rojo y lo naranja va arriba y no se quita, y un peligro sin dato tampoco. Lo demás, como usted lo ponga.', elementos('tarjetas', v.temas, ids, pref, notaTema(altos)))}
     ${v.bloques ? grupo('Bloques de «Adentro»', 'Un bloque que quitó vuelve solo cuando sus datos vencen.', elementos('bloques', v.bloques, v.bloques.map((b) => b.id), pref, notaBloque)) : ''}`;
 }
 
@@ -56,7 +56,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
     <div class="tb-dialogo-cuerpo">
       <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
-      ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla, apilada))}
+      ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${pantalla === 'amanecio' ? listas(v, pref, altos, ids) : ''}
     </div>
     <footer class="tb-dialogo-pie"><button type="button" class="tb-btn" data-deshacer ${JSON.stringify(pref) === JSON.stringify(antes) ? html`aria-disabled="true"` : ''}>Deshacer estos cambios</button><button type="button" class="tb-btn" data-siempre ${esDeSiempre(pref) && !aviso ? html`aria-disabled="true"` : ''}>Volver a la vista original</button></footer>`;
@@ -69,7 +69,7 @@ function ventana({ v, pref, altos, ids, pantalla, apilada, antes, aviso }) {
  * afuera. ``ids``: los temas de «Afuera», en el orden de siempre. ``pantalla``: la que se mira. ``apilada``: si las secciones
  * van una debajo de otra.
  */
-export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => false, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
+export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = () => localStorage, reloj = globalThis, ventanaDe = globalThis }) {
   let { valor: pref, aviso } = lee(almacen);
   let altos = new Map(), entera = null, fuera = { temas: [], bloques: [] }, antes = pref, espera = null, desde = null, porDecir = '';
   let llegada = null, vieja; // la hora del último dato, y la del que había cuando otra pestaña cambió la vista
@@ -111,14 +111,14 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
   }
 
   /** El orden de una lista en la vista ``p``. Un tema y una sección pueden llamarse igual por dentro: ``lluvia`` es de las dos. */
-  const orden = (lista, p = pref) => (lista === 'temas' ? enOrden(ids, p.orden.temas)
-    : lista === 'bloques' ? enOrden((entera.bloques || []).map((b) => b.id), p.orden.bloques) : renglones(p, lista, apilada()).flat());
-  const suyo = (lista, id) => (lista === 'temas' ? entera.filas : entera.bloques).find((x) => x.id === id);
+  const orden = (lista, p = pref) => (lista === 'tarjetas' ? enOrden(ids, p.orden.tarjetas)
+    : lista === 'bloques' ? enOrden((entera.bloques || []).map((b) => b.id), p.orden.bloques) : renglones(p, lista).flat());
+  const suyo = (lista, id) => (lista === 'tarjetas' ? entera.temas : entera.bloques).find((x) => x.id === id);
   const nombreDe = (lista, id) => (SECCIONES[lista] ? SECCION[id] : suyo(lista, id).titulo);
 
   function mueve(cual) {
     const [lista, id, pasos] = cual.split(':'), paso = Number(pasos), era = orden(lista);
-    const es = SECCIONES[lista] ? movidoEnRenglones(renglones(pref, lista, apilada()), id, paso) : movido(era, id, paso);
+    const es = SECCIONES[lista] ? movidoEnRenglones(renglones(pref, lista), id, paso) : movido(era, id, paso);
     if (es.join() === era.join()) return;
     if (desde?.id !== id) desde = { id, lugar: era.indexOf(id) + 1 };
     const { lugar } = desde;
@@ -130,9 +130,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
   /** Con cuánto pesa hoy se quita: así se sabe si después empeora. */
   function pesoDe(lista, id) {
     const x = suyo(lista, id);
-    return lista === 'temas' && esAlta(x) ? 2 : gravedad(x);
+    return lista === 'tarjetas' && esAlta(x) ? 2 : gravedad(x);
   }
-  const porQue = (lista, id, peso) => (lista === 'temas' ? porQueSigue(suyo(lista, id), altos, peso) : porQueSigueBloque(suyo(lista, id), peso));
+  const porQue = (lista, id, peso) => (lista === 'tarjetas' ? porQueSigue(suyo(lista, id), altos, peso) : porQueSigueBloque(suyo(lista, id), peso));
 
   function casilla({ dataset, checked }) {
     const [lista, id] = dataset.casilla.split(':');
@@ -151,10 +151,10 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
   /** Devuelve lo que se quitó de una lista y sigue desde lo primero que volvió. Si nada volvió porque todo estaba a la vista, desde lo
    * último: el botón está al pie, y en un teléfono ir a la cabecera, o a un tema que nunca se fue, sube toda la página. */
   function muestra(lista) {
-    const volvieron = fuera[lista];
+    const volvieron = fuera[lista === 'tarjetas' ? 'temas' : lista];
     cambia((p) => conTodos(p, lista));
-    const filas = [...dialogo.ownerDocument.querySelectorAll(lista === 'temas' ? '[data-dimension]' : '[data-bloque]')];
-    (filas.find((x) => volvieron.includes(x.dataset.dimension || x.dataset.bloque)) || filas.at(-1)).focus();
+    const filas = [...dialogo.ownerDocument.querySelectorAll(lista === 'tarjetas' ? '[data-tema]' : '[data-bloque]')];
+    (filas.find((x) => volvieron.includes(x.dataset.tema || x.dataset.bloque)) || filas.at(-1)).focus();
   }
 
   /** Lo que se quitó pesando algo y hoy no pesa se anota, también en lo que «Deshacer» devuelve. Solo con un dato que llegó después de
@@ -189,12 +189,12 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
     sigue(v, cuando) {
       entera = v;
       llegada = cuando;
-      altos = recuerda(v.filas, altos);
+      altos = recuerda(v.temas, altos);
       calma(v);
     },
-    /** La vista que se dibuja, a partir de la completa. ``menos``: las filas que hoy no entran enteras. */
-    vista(v, menos = 0) {
-      const suya = personaliza(v, pref, { altos, ids, apilada: apilada(), baja: baja(), menos });
+    /** La vista que se dibuja, a partir de la completa. */
+    vista(v) {
+      const suya = personaliza(v, pref, { altos, ids, apilada: apilada() });
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
@@ -206,8 +206,6 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
       const que = [p && `${p}\u00a0${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n}\u00a0${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
       return que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : '';
     },
-    /** Distingue una vista de otra: al plegar, quitar u ordenar se vuelve a medir lo que entra. */
-    clave: () => JSON.stringify(pref),
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
     avisos: () => (aviso ? [aviso] : []),
     cierra() { entera = null; pinta(); },
