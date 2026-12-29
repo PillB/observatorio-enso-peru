@@ -161,12 +161,24 @@ test('con un código que no existe en lugar de Piura, 25 filas no son los 25 dep
 
 test('al pasar a una capa que no trae el día elegido, el título del mapa lo dice y dice qué días se ven', () => {
   const p = doc([lluvia('200101', 'Piura', 0, 0.7), lluvia('200101', 'Piura', 6, 0.7), masa('20', 0, 2), masa('20', 1, 3)]), docs = { externo: EXTERNO, interno: null, prospectiva: p };
-  const nota = (capa, pedido) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene(docs, AHORA, { capa, dia: pedido }), AHORA)))[1];
+  const nota = (capa, pedido) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene(docs, AHORA, { capa, dia: pedido, dengue: DENGUE }), AHORA)))[1];
   assert.equal(nota('masa-viene', dia(6)), 'Deslizamientos, hasta el mar 5; sin dato del dom 10');
   assert.equal(nota('masa-viene', 'semana'), 'Deslizamientos, hasta el mar 5; sin dato de los días 8 a 14');
   assert.deepEqual([nota('lluvia-viene', dia(6)), nota('masa-viene', JUNTOS), nota('masa-viene', dia(1))], ['Lluvia fuerte', 'Deslizamientos', 'Deslizamientos'], 'si lo trae, el botón ya lo dice');
   assert.equal(nota('dengue-viene', dia(6)), 'Dengue', 'el dengue no va por día: lleva su periodo');
   assert.ok(tiraPrevista(capaPrevista('masa-viene', dia(6), lee(p))).some(([, t]) => t === 'sin dato del dom 10'), 'plegado también');
+});
+
+test('en un día tranquilo o sin pronóstico, el mapa conserva la entrada a «Riesgo y capacidad por zona»', () => {
+  const ve = (p, capa) => String(pantalla2(deLoQueViene({ externo: EXTERNO, interno: null, prospectiva: p }, AHORA, { capa }), AHORA));
+  const casos = { 'lluvia en 0 %': [doc([lluvia('200101', 'Piura', 0, 0)]), 'lluvia-viene'], 'sin lluvia': [doc([]), 'lluvia-viene'], 'ríos en verde': [doc(enTodos(rio('20', 0, 0))), 'rios-viene'], 'nada': [null, 'masa-viene'], 'con peligro': [doc([rio('20', 0, 3)]), 'rios-viene'] };
+  for (const [que, [p, capa]] of Object.entries(casos)) assert.equal(ve(p, capa).match(/data-zonas/g)?.length, 1, que);
+});
+
+test('si una capa no trae ningún día, el título del mapa dice que falta', () => {
+  const nota = (p, capa) => />Mapa<[^]*?<span class="tb-nota tb-clave">([^<]*)</.exec(String(pantalla2(deLoQueViene({ externo: EXTERNO, interno: null, prospectiva: p }, AHORA, { capa, dia: dia(1) }), AHORA)))[1];
+  assert.equal(nota(doc([rio('20', 1, 3)]), 'masa-viene'), 'Deslizamientos, sin dato');
+  assert.equal(nota(doc([]), 'dengue-viene'), 'Dengue, sin dato');
 });
 
 test('los días que se esperan de cada modelo son los que lee el recolector', async () => {
