@@ -6,7 +6,7 @@
 import { html, raw } from './dom.js';
 import { faltaPorLectura, franjaHoy, motivoDe } from '../avisos-hoy.js';
 import { shortTitle } from '../alertmap.js';
-import { ademas, byLevelHere, cuentaDelLugar, currentAlerts, joinEs, levelHere, placeName, placeSummary, SIN_NIVEL, touches } from '../zona.js';
+import { byLevelHere, currentAlerts, joinEs, levelHere, lineaHoy, placeName, placeSummary, SIN_NIVEL, touches } from '../zona.js';
 import { DEP_NAMES } from './departamentos.js';
 import { apodoEn, homonimos, indiceDe } from './lugar-dicho.js';
 import { dice, palabras } from './texto.js';
@@ -115,11 +115,9 @@ function lista(t, grupos) {
     ${n ? html`<p>${altos.length ? 'Además, ' : ''}${n === 1 ? '1 aviso' : `${n} avisos`} de nivel más bajo o sin nivel: ${joinEs(resto.map(([m]) => minus(m)))}.</p>` : ''}`;
 }
 const puedeFaltar = (falta) => (falta.length ? html`<p><strong>Puede faltar alguno:</strong> ${joinEs(falta)}.</p>` : '');
-/** La cuenta de un lugar, como en Mi zona: con lo que no dice dónde y sin negar nada si la lectura tiene dudas. */
-function lineaDe(items, code, d) {
-  const s = placeSummary(items, code, d.now);
-  return `${cuentaDelLugar(s, faltaPorLectura(d.feed, d.now))}${ademas(s)}`;
-}
+/** La línea de Mi zona, entera: la cuenta, el nivel de hoy, el que viene, el que quizá llega y lo que no dice dónde. Sin
+ * negar nada si la lectura tiene dudas. */
+const lineaDe = (items, code, d) => lineaHoy(placeSummary(items, code, d.now), faltaPorLectura(d.feed, d.now), code, d.now);
 /** Lo que se sabe hoy de los avisos de un lugar. */
 function avisosAqui(t, d, code) {
   const items = alertasDe(d);
@@ -133,8 +131,8 @@ function avisosAqui(t, d, code) {
 export function placeLine(d, code) {
   const items = alertasDe(d);
   if (!items) return html`<p>Tampoco sabemos si hay avisos oficiales para ${corto(d, code)} ahora: no se pudieron leer. Véalos en ${FUENTES}.</p>`;
-  const { hoy } = placeSummary(items, code, d.now), l = hoy && levelHere(hoy, code, d.now), falta = faltaPorLectura(d.feed, d.now);
-  return html`<p>Lo que sí sabe este sitio de <strong>${entero(d, code)}</strong>: ${lineaDe(items, code, d)}${l ? html` El más alto hoy: ${etiqueta({ a: hoy, l, r: alcanza(hoy, l) })}.` : ''} Véalos en ${enlace(d, code)}.</p>${puedeFaltar(falta)}`;
+  const falta = faltaPorLectura(d.feed, d.now);
+  return html`<p>Lo que sí sabe este sitio de <strong>${entero(d, code)}</strong>: ${lineaDe(items, code, d)} Véalos en ${enlace(d, code)}.</p>${puedeFaltar(falta)}`;
 }
 
 /** Los avisos de un lugar. Si se preguntó por un huaico o una inundación, los teléfonos van primero. */

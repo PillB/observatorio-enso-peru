@@ -15,6 +15,21 @@ publicados», con una lista de índices y ningún teléfono.
 | R7 | Sin red, con los avisos que no llegan o llegan tarde, con la letra al doble, solo con teclado, dos toques seguidos, y cada frase de peligro escrita de diez maneras | `test_en_peligro_los_telefonos_salen_sin_red_y_en_la_primera_pantalla`, `test_si_los_avisos_no_llegan_lo_dice_y_con_la_siguiente_pregunta_los_vuelve_a_pedir`, `test_con_la_red_lenta_responde_que_no_sabe_y_se_corrige_sola_cuando_llegan`, `test_con_la_letra_al_doble_se_puede_preguntar_y_leer`, `test_solo_con_el_teclado_se_pregunta_varias_veces_seguidas`, `test_dos_toques_son_una_pregunta_y_repetirla_la_responde_de_nuevo` |
 | R8 | Informe en el PR. Para volver atrás: revertir el PR | Sin prueba: es un informe |
 
+## Revisión independiente
+
+**DOM, G4, sobre `569314500`: VETO** (cláusula 2). Con una lectura vieja se decía que ninguna fuente tenía un aviso;
+«¿puedo viajar a Piura?» no decía que la lectura era vieja; sin la lista de lugares, «¿qué departamentos están en
+rojo?» escondía los avisos; y varias frases de peligro recibían «No sé».
+
+**DOM, G4, sobre `c81d00fbe` (los arreglos): APPROVE WITH CHANGES.** La misma revisión retiró el veto y pidió cuatro
+cambios: un veneno que tomó otra persona se contestaba como intento de suicidio (regresión de los arreglos); «me quiero
+cortar el pelo» y la pastilla de siempre, igual; frases de peligro todavía sin entender; y la línea de un lugar podía
+quedarse corta de nivel. Los cuatro se corrigieron después, con pruebas en `asistente-peligro.test.mjs`. **Esos últimos
+arreglos no los ha vuelto a mirar la revisión.**
+
+**Sin corregir**: con la red lenta, los teléfonos de una frase no entendida pueden tardar hasta 6 s (la línea con 115,
+116 y 113 sigue a la vista). Sin la lista de lugares, «¿qué lugares están en alerta?» no los muestra.
+
 ## Decision red team
 
 1. Una frase de peligro que nadie pensó recibe «No encontré una respuesta». Fixed: también esa respuesta lleva los teléfonos, `asistente-frases.test.mjs`. Trade-off T266.

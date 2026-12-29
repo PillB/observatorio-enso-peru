@@ -43,3 +43,32 @@ it('lo que se siente de un sismo o se ve del mar manda a quien lo informa', () =
     assert.match(String(answer(q, S, DATOS).html), /dhn\.mil\.pe/, q);
   }
 });
+
+// Segunda pasada de la revisión.
+const html = (q) => String(answer(q, S, DATOS).html);
+const DE_MENTE = /Lamento mucho que esté pasando/;
+
+it('un veneno que tomó otra persona es una emergencia, y no se contesta como un intento de suicidio', () => {
+  for (const q of ['mi hijo tomo veneno', 'mi bebe tomo lejia', 'ayuda mi hijo tomó lejía', 'mi hija ha tomado raticida']) {
+    assert.doesNotMatch(html(q), DE_MENTE, q);
+    assert.ok(telefonos(html(q)).includes('106'), q);
+  }
+});
+
+it('cortarse el pelo, tomar la pastilla de siempre o el escombro de la obra no son eso', () => {
+  for (const q of ['me quiero cortar el pelo', 'me voy a cortar el cabello mañana', 'ya tome mi pastilla para la presion', 'quiero saltar en el rio como deporte', 'me despido, gracias a todos'])
+    assert.doesNotMatch(html(q), DE_MENTE, q);
+  for (const q of ['donde boto los escombros', 'mis plantas se asfixian', '¿que salio en el mar?', 'la temperatura del mar salio alta'])
+    assert.doesNotMatch(html(q), /dhn\.mil\.pe|Si está en peligro, llame ahora/, q);
+});
+
+it('las que faltaban también se entienden', () => {
+  for (const q of ['me tomé todas las pastillas', 'me he tomado un frasco de pastillas', 'me estoy cortando', 'voy a lanzarme', 'estoy en el puente y voy a saltar', 'no quiero estar mas aqui', 'me quiero ir de este mundo'])
+    assert.ok(telefonos(html(q)).includes('106') || telefonos(html(q)).includes('113'), q);
+  for (const q of ['no puede respirar mi mama', 'hay un ladron en mi casa', 'me violaron', 'el rio esta por salirse', 'hay agua en mi sala']) assert.ok(telefonos(html(q)).includes('105'), q);
+  assert.match(html('se movio fuerte'), /dhn\.mil\.pe/);
+});
+
+it('la línea de un lugar dice también el aviso que quizá llega', () => {
+  assert.match(texto(html('¿puedo viajar a Pataz?')), /sin decir qué partes/);
+});
