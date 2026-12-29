@@ -176,6 +176,7 @@ opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chi
 - **Desde noviembre.** El lector pide los informes viejos de a 20 por corrida, del más nuevo al más viejo, y los recuerda. El caudal de las 07:00 y lo que entró
   a Poechos llevan `serie`, un valor por día y `null` donde el informe no lo trae. El máximo de 24 horas y la lluvia llevan `periodos`: el mayor y la suma. La
   lluvia es siempre un mínimo, porque el informe deja en blanco igual el día seco y el que no se leyó. Un periodo al que le falta un informe por leer no sale.
+  El que no se pudo leer en tres corridas, de dos días distintos por lo menos, cuenta como un día sin dato: su periodo sale con «al menos», el registro lo nombra y se sigue pidiendo.
   Los 4200 m³/s de La Ardilla del 28 de diciembre van con la nota «sin confirmar».
 - **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
   van las dos, cada una con su fuente.

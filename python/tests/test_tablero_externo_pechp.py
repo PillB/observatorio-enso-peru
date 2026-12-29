@@ -24,7 +24,7 @@ HOY = (AQUI / "2026-12-29.csv").read_bytes()
 def al_dia(ahora: str) -> dict:
     """Una memoria con todos los informes leídos y ninguna cifra: así cada prueba del informe de hoy no habla de los viejos."""
     hoy = desde_iso(ahora).date()
-    return {p.PECHP.id: {"version": dias.VERSION, "dias": {d: {} for d in dias._dias(date(2026, 11, 1), hoy)}}}
+    return {p.PECHP.id: {"version": dias.VERSION, "fallas": {}, "dias": {d: {} for d in dias._dias(date(2026, 11, 1), hoy)}}}
 
 
 def lee(cuerpo: bytes = HOY, ahora: str = "2026-12-29T15:16:00Z"):

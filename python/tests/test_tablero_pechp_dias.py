@@ -17,10 +17,10 @@ MAXIMO, LLUVIA, CAUDAL = "caudal-maximo:PECHP-ARDILLA", "lluvia-dia:PECHP-SULLAN
 HOY = date(2026, 11, 10)
 
 
-def historia(id_: str, por_dia: dict[int, float], hoy: date = HOY, sin_leer: tuple[int, ...] = ()) -> dict:
+def historia(id_: str, por_dia: dict[int, float], hoy: date = HOY, sin_leer: tuple[int, ...] = (), perdidos: tuple[int, ...] = ()) -> dict:
     """Lo que lleva la fila si en noviembre el informe del día ``d`` dijo ``por_dia[d]`` y los demás la dejaron en blanco."""
-    leidos = {f"2026-11-{d:02d}": ({id_: por_dia[d]} if d in por_dia else {}) for d in range(1, hoy.day + 1) if d not in sin_leer}
-    return dias.con_historia([{"id": id_}], leidos, hoy)[0]
+    leidos = {f"2026-11-{d:02d}": ({id_: por_dia[d]} if d in por_dia else {}) for d in range(1, hoy.day + 1) if d not in (*sin_leer, *perdidos)}
+    return dias.con_historia([{"id": id_}], dias.Historia(leidos, frozenset(f"2026-11-{d:02d}" for d in perdidos)), hoy)[0]
 
 
 def test_el_caudal_de_las_siete_lleva_un_valor_por_dia_y_null_donde_no_se_sabe():
@@ -38,7 +38,7 @@ def test_el_maximo_de_un_periodo_es_el_mayor_y_la_lluvia_se_suma():
 
 def test_el_mes_son_28_dias_y_no_empieza_antes_de_la_temporada():
     leidos = {d: {MAXIMO: 1} for d in dias._dias(date(2026, 11, 1), date(2026, 12, 29))}
-    assert dias.con_historia([{"id": MAXIMO}], leidos, date(2026, 12, 29))[0]["periodos"]["mes"]["desde"] == "2026-12-02"
+    assert dias.con_historia([{"id": MAXIMO}], dias.Historia(leidos), date(2026, 12, 29))[0]["periodos"]["mes"]["desde"] == "2026-12-02"
     assert historia(MAXIMO, {d: 1 for d in range(1, 11)})["periodos"]["mes"]["desde"] == "2026-11-01"
 
 
@@ -77,7 +77,7 @@ def test_el_volumen_de_poechos_no_lleva_historia():
 def test_la_nota_de_ardilla_sale_solo_si_el_mayor_es_esa_cifra():
     def nota(valores):
         leidos = {d: {MAXIMO: valores.get(d, 1)} for d in dias._dias(date(2026, 11, 1), date(2026, 12, 29))}
-        return dias.con_historia([{"id": MAXIMO}], leidos, date(2026, 12, 29))[0]["periodos"]["semana"].get("nota")
+        return dias.con_historia([{"id": MAXIMO}], dias.Historia(leidos), date(2026, 12, 29))[0]["periodos"]["semana"].get("nota")
     assert nota({"2026-12-28": 4200}) == "sin confirmar"
     assert nota({"2026-12-28": 4200, "2026-12-29": 4300}) is None
     assert nota({"2026-12-27": 4200}) is None
@@ -85,9 +85,24 @@ def test_la_nota_de_ardilla_sale_solo_si_el_mayor_es_esa_cifra():
 
 # -- lo que se pide y lo que se recuerda
 
-def corre(estado: dict, lee_dia, hoy: date = date(2026, 11, 30)):
-    ctx = Contexto(desde_iso("2026-11-30T15:00:00Z"), lambda clave, url: b"", estado)
-    return dias.recuerda(ctx, "pechp", hoy, {CAUDAL: 9}, lee_dia)
+def corre(estado: dict, lee_dia, ahora: str = "2026-11-30T15:00:00Z"):
+    """Lo leído y los avisos de una corrida, con el informe del 30 de noviembre como el de hoy."""
+    h, avisos = historia_de(estado, lee_dia, ahora)
+    return h.leidos, avisos
+
+
+def historia_de(estado: dict, lee_dia, ahora: str = "2026-11-30T15:00:00Z"):
+    ctx = Contexto(desde_iso(ahora), lambda clave, url: b"", estado)
+    return dias.recuerda(ctx, "pechp", date(2026, 11, 30), {CAUDAL: 9}, lee_dia)
+
+
+def malos(*cuales: int):
+    """Un servidor que no da los informes de esos días de noviembre."""
+    def lee_dia(d):
+        if d.day in cuales:
+            raise FuenteCaida("cambió de formato")
+        return {CAUDAL: d.day}
+    return lee_dia
 
 
 def test_los_viejos_se_piden_de_a_pocos_y_una_sola_vez():
@@ -130,13 +145,60 @@ def test_un_informe_malo_no_impide_leer_los_demas_y_se_vuelve_a_pedir():
     assert leidos["2026-11-20"] == {CAUDAL: 2} and avisos == []
 
 
+def test_tres_informes_ilegibles_no_tapan_a_los_mas_viejos():
+    """Se pedía siempre del más nuevo al más viejo: con tres malos seguidos, cada corrida moría en los mismos tres."""
+    estado: dict = {}
+    vistos = [len(corre(estado, malos(8, 9, 10, 26, 27, 28))[0]) for _ in range(5)]
+    assert vistos[-1] == 24, vistos
+    leidos = corre(estado, malos(8, 9, 10, 26, 27, 28))[0]
+    assert {d for d in dias._dias(date(2026, 11, 1), date(2026, 11, 30)) if d not in leidos} == {f"2026-11-{d:02d}" for d in (8, 9, 10, 26, 27, 28)}
+
+
+def test_un_informe_que_nunca_llega_se_da_por_perdido_en_otro_dia_y_no_antes():
+    estado: dict = {}
+    for hora in ("13", "15", "17", "19"):
+        h, avisos = historia_de(estado, malos(20), f"2026-11-30T{hora}:00:00Z")
+        assert h.perdidos == frozenset() and avisos[0][0] == "tablero-edicion-pendiente", "un solo día malo del servidor no basta"
+    h, avisos = historia_de(estado, malos(20), "2026-12-01T04:00:00Z")
+    assert not h.perdidos, "en Lima todavía es el mismo día"
+    h, avisos = historia_de(estado, malos(20), "2026-12-01T13:00:00Z")
+    assert h.perdidos == {"2026-11-20"}
+    assert avisos == [("tablero-fila-ilegible", "PECHP: se cuentan como días sin dato, porque su informe no se pudo leer: 2026-11-20")]
+
+
+def test_dos_fallas_en_dos_dias_todavia_no_bastan():
+    estado: dict = {}
+    historia_de(estado, malos(20))
+    historia_de(estado, malos(20))
+    estado["pechp"]["fallas"] = {"2026-11-20": [1, "2026-11-30", "2026-11-30"]}
+    assert not historia_de(estado, malos(20), "2026-12-01T13:00:00Z")[0].perdidos
+
+
+def test_si_el_informe_perdido_aparece_se_lee_y_se_corrige_solo():
+    estado: dict = {}
+    for dia in ("2026-11-30", "2026-12-01", "2026-12-02"):
+        h, _ = historia_de(estado, malos(20), f"{dia}T15:00:00Z")
+    assert h.perdidos
+    h, avisos = historia_de(estado, malos(), "2026-12-03T15:00:00Z")
+    assert (h.leidos["2026-11-20"], h.perdidos, avisos, estado["pechp"]["fallas"]) == ({CAUDAL: 20}, frozenset(), [], {})
+
+
+def test_con_un_informe_perdido_los_periodos_salen_como_un_minimo():
+    todos = {d: 20 - d for d in range(1, 11)}
+    p_ = historia(MAXIMO, todos, perdidos=(2,))["periodos"]
+    assert p_["temporada"] == {"valor": 19, "desde": "2026-11-01", "hasta": "2026-11-10", "minimo": True}
+    assert "minimo" not in p_["semana"], "ese día no está en la semana"
+    assert historia(MAXIMO, {9: 1, 10: 2}, perdidos=(2,))["periodos"]["temporada"] == {"valor": 2, "desde": "2026-11-09", "hasta": "2026-11-10", "minimo": True}
+    assert "periodos" not in historia(MAXIMO, todos, sin_leer=(7,), perdidos=(6,)), "falta uno que todavía se está bajando"
+
+
 def test_lo_guardado_con_otra_version_se_vuelve_a_leer():
-    viejo = {"pechp": {"version": dias.VERSION + 1, "dias": {"2026-11-29": {CAUDAL: 777}}}}
+    viejo = {"pechp": {"version": dias.VERSION + 1, "fallas": {}, "dias": {"2026-11-29": {CAUDAL: 777}}}}
     assert corre(viejo, lambda d: {CAUDAL: 1})[0]["2026-11-29"] == {CAUDAL: 1}
 
 
 def test_solo_se_recuerdan_los_dias_de_la_temporada():
-    estado = {"pechp": {"version": dias.VERSION, "dias": {"2026-10-31": {CAUDAL: 1}, "2026-12-01": {CAUDAL: 1}, "2026-11-01": {CAUDAL: 1}}}}
+    estado = {"pechp": {"version": dias.VERSION, "fallas": {"2026-10-30": [5, "2026-11-01", "2026-11-09"]}, "dias": {"2026-10-31": {CAUDAL: 1}, "2026-12-01": {CAUDAL: 1}, "2026-11-01": {CAUDAL: 1}}}}
     leidos, avisos = corre(estado, lambda d: {})
     assert not {"2026-10-31", "2026-12-01"} & set(leidos) and "2026-11-01" in leidos
     assert avisos == [("tablero-edicion-pendiente", "faltan 8 informes del PECHP desde noviembre")]
@@ -153,7 +215,7 @@ def lee_real(archivo_de=lambda dia: dia, ahora: str = "2026-12-29T15:16:00Z", gu
         pedidos.append((clave, url))
         return (AQUI / f"{hoy if clave == p.CLAVE else archivo_de(clave[6:16])}.csv").read_bytes()
     previos = {d: {} for d in dias._dias(date(2026, 11, 1), date.fromisoformat(hoy)) if d not in reales}
-    r = p.lee(Contexto(desde_iso(ahora), pedir, {p.PECHP.id: {"version": dias.VERSION, "dias": {**previos, **(guardado or {})}}}))
+    r = p.lee(Contexto(desde_iso(ahora), pedir, {p.PECHP.id: {"version": dias.VERSION, "fallas": {}, "dias": {**previos, **(guardado or {})}}}))
     return r, {i["id"]: i for i in r.indicadores}, pedidos
 
 

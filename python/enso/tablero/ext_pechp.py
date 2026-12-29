@@ -269,8 +269,8 @@ def _sin_anotar(lluvias: list[dict], leidos: dict[str, dias.Valores]) -> list[di
 def lee(ctx: Contexto) -> Lectura:
     r = _lee_informe(ctx.pedir(CLAVE, PAGINA), ctx.ahora)
     filas = [*r.rios, *r.poechos, *r.lluvias]
-    leidos, faltan = dias.recuerda(ctx, PECHP.id, r.dia, dias.valores(filas), lambda d: _de_un_dia(ctx, d))
-    filas = dias.con_historia([*filas, *_sin_anotar(r.lluvias, leidos)], leidos, r.dia)
+    historia, faltan = dias.recuerda(ctx, PECHP.id, r.dia, dias.valores(filas), lambda d: _de_un_dia(ctx, d))
+    filas = dias.con_historia([*filas, *_sin_anotar(r.lluvias, historia.leidos)], historia, r.dia)
     con_caudal = sum(i["valor"] is not None for i in r.rios if i["id"].startswith("caudal:"))
     con_lluvia = sum(i["valor"] is not None for i in r.lluvias)
     detalle = f"Informe del {r.dia:%d/%m} a las 07:00: caudal en {con_caudal} de {len(RIOS)} puntos y lluvia en {con_lluvia} de {len(LLUVIA)}. Donde no hay lluvia anotada no se sabe si no llovió o no se midió"
