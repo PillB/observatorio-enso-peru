@@ -58,6 +58,13 @@ def test_una_inactiva_tampoco_es_un_verde():
     assert filas(lee(**estaciones(lambda l: [{**e, "activa": False} for e in l])))["Upiscocha (Cusco)"]["estado"] == "sin_dato"
 
 
+def test_un_color_desconocido_en_una_no_borra_las_demas():
+    """Una en rojo no puede desaparecer porque otra estrena un color."""
+    lectura = lee(**estaciones(lambda l: [{**e, "semaforo": "gris" if "PALC" in e["codigo"] else "rojo" if "LAZUN" in e["codigo"] else e["semaforo"]} for e in l]))
+    assert {n.split(" ")[0]: i["valor"] for n, i in filas(lectura).items()} == {"Palcacocha": None, "Carhuacocha": 0, "Gangrajanca": 1, "Lazohuntay": 3, "Upiscocha": 0}
+    assert [c for c, _ in lectura.avisos] == ["tablero-fila-ilegible"] and lectura.censo == (5, 4)
+
+
 def test_una_nueva_se_avisa():
     lectura = lee(**estaciones(lambda l: [*l, {**l[0], "codigo": "HID-ANC-PARON01-2027"}]))
     assert [c for c, _ in lectura.avisos] == ["tablero-laguna-nueva"] and len(lectura.indicadores) == 5

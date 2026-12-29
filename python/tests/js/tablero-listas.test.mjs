@@ -174,6 +174,9 @@ test('fuentes: lo que viaja en una dimensión prestada dice su propio tema', () 
   d.fuentes.push({ ...d.fuentes[0], id: 'osinergmin-luz' });
   d.indicadores.push({ ...base, id: 'luz-cortes:PE', fuente: 'osinergmin-luz', dimension: 'transporte' });
   assert.deepEqual(estadoFuentes(d, AHORA).find((f) => f.id === 'osinergmin-luz').afecta, ['Electricidad']);
+  d.fuentes.push({ ...d.fuentes[0], id: 'inaigem-lagunas' });
+  d.indicadores.push({ ...base, id: 'laguna:X', fuente: 'inaigem-lagunas', dimension: 'rios' });
+  assert.deepEqual(estadoFuentes(d, AHORA).find((f) => f.id === 'inaigem-lagunas').afecta, ['Lagunas glaciares']);
 });
 
 test('fuentes: cinco capas del mismo aviso son una fila que dice cuántas junta, y la cuenta sigue cuadrando', () => {

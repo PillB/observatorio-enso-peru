@@ -24,6 +24,7 @@ INAIGEM = Fuente("inaigem-lagunas", "INAIGEM", "Semáforo de las lagunas glaciar
 MAX_HORAS_MEDIDA = 3
 NOMBRE = "Semáforo de la laguna"
 ESCALA = "INAIGEM, semáforo de lagunas glaciares"
+SIN_COLOR = "El INAIGEM le pone un color que el Tablero no conoce"
 SIN_LEER = "no se pudo leer su nivel"
 COLORES = {"verde": 0, "amarillo": 1, "naranja": 2, "rojo": 3}
 
@@ -77,16 +78,9 @@ def _nivel(color: str, dice: str) -> dict:
     return {"rango": COLORES[color], "texto": f"{color.capitalize()}: {dice}", "escala": ESCALA, "original": color}
 
 
-def _color(e: dict) -> str:
-    color = campo(e, "semaforo")
-    if color not in COLORES:
-        raise EscalaCambiada("el semáforo de una laguna trae un color que no conocemos", repr(color)[:40])
-    return color
-
-
 def _fila(ctx: Contexto, e: dict) -> dict:
     """El semáforo vale aunque no se pueda leer el nivel, y lo dice. Con una medición vieja, no: es de cuando se midió."""
-    codigo, color = e["codigo"], _color(e)
+    codigo, color = e["codigo"], e["semaforo"]
     clave = f"laguna-{LAGUNAS[codigo].nombre.lower()}.json"
     try:
         medida, dice = _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora), "sin nivel publicado"
@@ -111,19 +105,29 @@ def _falta(codigo: str, motivo: str) -> dict:
 def _una(ctx: Contexto, codigo: str, e: Optional[dict]) -> dict:
     if e is None:
         return _falta(codigo, "El INAIGEM no la incluye en su lista")
-    return _falta(codigo, "El INAIGEM la da por inactiva") if e.get("activa") is False else _fila(ctx, e)
+    if e.get("activa") is False:
+        return _falta(codigo, "El INAIGEM la da por inactiva")
+    return _fila(ctx, e) if e.get("semaforo") in COLORES else _falta(codigo, SIN_COLOR)
 
 
 def _avisos(filas: list[dict], nuevas: list[str]) -> list[tuple[str, str]]:
-    mudas = [f["ambito"]["nombre"] for f in filas if f["nivel"] and f["nivel"]["texto"].endswith(SIN_LEER)]
-    avisos = [("tablero-fila-ilegible", f"nivel de las lagunas: {len(mudas)} sin leer; la primera: {mudas[0]}")] if mudas else []
+    mudas = [f["ambito"]["nombre"] for f in filas if f["motivo"] == SIN_COLOR or f["nivel"] and f["nivel"]["texto"].endswith(SIN_LEER)]
+    avisos = [("tablero-fila-ilegible", f"color o nivel de las lagunas: {len(mudas)} sin leer; la primera: {mudas[0]}")] if mudas else []
     return avisos + ([("tablero-laguna-nueva", f"el INAIGEM vigila {len(nuevas)} que el Tablero no muestra; la primera: {nuevas[0][:40]}")] if nuevas else [])
+
+
+def _comprueba(por_codigo: dict[str, dict]) -> None:
+    """Un color raro en una sola es un hueco; en todas, la fuente cambió de escala."""
+    conocidas = [e for c, e in por_codigo.items() if c in LAGUNAS]
+    if not conocidas:
+        raise FuenteCaida("la lista de lagunas no trae ninguna de las conocidas")
+    if not any(e.get("semaforo") in COLORES for e in conocidas):
+        raise EscalaCambiada("el semáforo de las lagunas trae colores que no conocemos", repr(conocidas[0].get("semaforo"))[:40])
 
 
 def lagunas(ctx: Contexto) -> Lectura:
     por_codigo = {e["codigo"]: e for e in _estaciones(ctx)}
-    if not set(por_codigo) & set(LAGUNAS):
-        raise FuenteCaida("la lista de lagunas no trae ninguna de las conocidas")
+    _comprueba(por_codigo)
     filas = [_una(ctx, codigo, por_codigo.get(codigo)) for codigo in LAGUNAS]
     leidas = [f for f in filas if f["estado"] == "vigente"]
     nuevas = sorted(set(por_codigo) - set(LAGUNAS))
