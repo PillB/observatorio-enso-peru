@@ -86,7 +86,7 @@ def dia_con_modelos(dia_real) -> dict:
 def test_todo_estado_oficial_sin_color_se_ve_siempre_al_pie_de_los_cinco_temas(dia_real):
     """Sin color, ninguna regla de niveles lo trae de vuelta si empeora: de «No activo» a «Alerta de El Niño» no cambia nada que se mida.
     Por eso no puede ir dentro de un tema que se quita. Las horas de un corte de agua o de luz no son un estado oficial."""
-    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i["nivel"] and i["nivel"]["rango"] is None and i["nivel"]["escala"] not in (ext_luz.ESCALA, ext_sunass_detalle.ESCALA)}
+    sin_color = {i["dimension"]: i["nivel"]["texto"] for i in dia_real["externo"]["indicadores"] if i.get("nivel") and i["nivel"]["rango"] is None and i["nivel"]["escala"] not in (ext_luz.ESCALA, ext_sunass_detalle.ESCALA)}
     assert sin_color, "el día real trae al menos uno: el estado del ENFEN"
     modulo = (AQUI.parents[1] / "public/assets/js/tablero/temas.js").as_uri()
     r = subprocess.run([_need_node(), "--input-type=module", "-e", f"import {{ TEMAS }} from '{modulo}'; console.log(JSON.stringify(TEMAS.flatMap((t) => t.filas)))"], capture_output=True, text=True, timeout=30)

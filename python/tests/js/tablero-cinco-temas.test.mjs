@@ -215,7 +215,9 @@ test('las camas se comparan con el mismo día de la semana anterior, y no con ay
   const de = (familia, id, valor, mas) => marcaDe(tema('sanitario', ind(familia, 'PE', 'salud', { valor, ...antes(50), ...mas })), id);
   assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60, 90])), ['peor', '▼', 'Bajó 5 frente al mismo día de la semana anterior: empeoró'], 'contra el domingo habría subido 30');
   assert.deepEqual(de('camas-dengue-ocupadas', 'camas-dengue', 12, diaria([10, 1, 1, 1, 1, 1, 60, 12])).slice(0, 2), ['peor', '▲']);
-  for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'no llega a hoy': diaria([95, 1, 1, 1, 1, 1, 60, 90], '2026-12-27'), 'sin historia': {} })) {
+  assert.deepEqual(de('camas-disponibles', 'camas', 90, diaria([95, 1, 1, 1, 1, 1, 60])).slice(0, 2), ['peor', '▼'], 'la historia llega solo hasta ayer, y las camas ya son de hoy');
+  assert.equal(de('camas-disponibles', 'camas', 90, diaria([7, 95, 1, 1, 1, 1, 1, 60], '2026-12-27'))[2], 'Bajó 5 frente al mismo día de la semana anterior: empeoró', 'el día se busca por su fecha, no por su lugar');
+  for (const [caso, mas] of Object.entries({ 'falta ese día': diaria([null, 1, 1, 1, 1, 1, 60, 90]), 'historia corta': diaria([95, 60, 90], '2027-01-02'), 'por semanas': { serie: { desde: '2026-11-16', dias: 7, valores: [95, 1, 1, 1, 1, 1, 60, 90] } }, 'sin historia': {} })) {
     assert.equal(de('camas-disponibles', 'camas', 90, mas), null, caso);
   }
 });
@@ -856,4 +858,21 @@ test('camas con dengue: cuántas están fuera de sus unidades, solo si las dos c
   assert.equal(x({}), '622 en las unidades solo para dengue y 1297 en otros servicios');
   assert.doesNotMatch(x({ datosHasta: '2027-01-01T12:00:00Z' }), /otros servicios/);
   assert.doesNotMatch(x({ valor: null, estado: 'sin_dato', motivo: 'x' }), /otros servicios/);
+});
+
+test('con reportes del COEN sin leer, el número y el titular lo dicen: 64 después de 90 no puede leerse como que bajó', () => {
+  const con = (cuales) => filas(ind('fallecidos-huaicos', 'PE', 'impacto', { valor: 64, nombre: `Al menos${cuales}: fallecidos por huaicos, en reportes del COEN desde el 24/12` }));
+  const extra = (cuales) => cincoTemas(con(cuales)).find((t) => t.id === 'huaicos').numeros.find((x) => x.victimas).extra, titular = (cuales) => JSON.stringify(hechosGraves(con(cuales), AHORA));
+  for (const [cuales, dice] of [[' (faltan 31 reportes por leer)', 'faltan 31 reportes'], [' (falta 1 reporte que no llegó)', 'falta 1 reporte']]) {
+    assert.equal(extra(cuales), `${dice}; COEN, desde el 24/12`);
+    assert.ok(titular(cuales).includes(`COEN, ${dice}; desde el 24/12`), titular(cuales));
+  }
+  assert.equal(extra(''), 'COEN, desde el 24/12');
+  assert.doesNotMatch(titular(''), /falta/);
+});
+
+test('la frase que busca la pantalla es la que escribe el robot', () => {
+  const robot = readFileSync(new URL('../../enso/tablero/ext_coen.py', import.meta.url), 'utf8');
+  assert.match(robot, /f"faltan \{n\} reportes"/);
+  assert.match(robot, /"falta 1 reporte"/);
 });

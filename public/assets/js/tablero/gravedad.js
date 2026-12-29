@@ -28,7 +28,7 @@ const deCambio = (mide, n, dice, sirve) => ({
   lee: ({ serie, minimo }) => { const t = mide(serie, n); return { ...conPiso(t, minimo, mide === contraElAno), nota: conCuantos(t) }; },
   dice: (v) => `${v < 0 ? 'bajó' : 'subió'} ${fmtNumber(Math.abs(v), 1)} % ${dice}`, corte: (v) => `${porcientoConSigno(v)} ${dice}`, sirve,
 });
-/** Lo mismo, con el tramo del periodo que se mira (periodo.js): contra el de antes o contra las mismas fechas del año pasado. */
+/** Lo mismo, con el tramo del periodo que se mira (periodo.js): contra el de antes o contra las mismas semanas del año pasado. */
 const deTramo = (cual, dice) => ({
   ve: entero, cambio: true, periodo: dice,
   lee: ({ tramo, minimo }) => ({ ...conPiso(tramo[cual], minimo, cual === 'fechas'), nota: conCuantos(tramo[cual]) }),
@@ -51,7 +51,7 @@ const MIRA = {
   anual: deCambio(contraElAno, 2, 'contra las mismas 2 semanas del año pasado', (m) => Boolean(m.anual)),
   ritmo: { ve: entero, lee({ i, m, tramo, filas }) { const g = gente(m, i, filas); return g ? { v: CIEN_MIL * tramo.completas / tramo.semanas / g } : SIN; }, dice: porSemana, corte: porSemana, sirve: (m) => Boolean(m.habitantes) },
   promedio: { ve: entero, lee: ({ tramo }) => ({ v: tramo.completas }), dice: (v, m) => `${cifraDe(m, v)} en promedio`, corte: (v, m) => `${cifraDe(m, v)} en promedio`, sirve: () => true },
-  previo: deTramo('previo', 'contra el periodo anterior'), fechas: deTramo('fechas', 'contra las mismas fechas del año pasado'),
+  previo: deTramo('previo', 'contra el periodo anterior'), fechas: deTramo('fechas', 'contra las mismas semanas del año pasado'),
   acumulado: { lee: ({ i, serie }) => ({ v: desdeInicio(serie).valor ?? null, piso: puedeSubir(i) }), dice: (v) => `${fmtNumber(v)} desde el 1 de noviembre`, corte: (v) => `${fmtNumber(v)} desde el 1 de noviembre`, sirve: (m) => m.serie === true },
 };
 

@@ -58,8 +58,8 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. El informe del Chira Piura, con 28 filas, suma 15. La ingesta acepta 1,5 MB.
-    assert (tmp_path / "doc.json").stat().st_size < 660_000
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. El informe del Chira Piura, con 28 filas, suma 15. Sin los campos vacíos son 557 kB. La ingesta acepta 1,5 MB.
+    assert (tmp_path / "doc.json").stat().st_size < 580_000
 
 
 def test_un_documento_que_no_cabe_pierde_los_distritos_y_lo_dice(tmp_path, monkeypatch):
@@ -389,3 +389,18 @@ def test_en_la_forma_corta_un_hueco_sin_motivo_se_rechaza():
     assert [f[:2] for f in validar.validar("externo", corto)] == ["E2"]
     sin_valor = {**corto, "indicadores": [{k: v for k, v in i.items() if k != "valor"} for i in corto["indicadores"]]}
     assert validar.validar("externo", sin_valor)[0].startswith("ESQUEMA")
+
+
+def test_el_robot_no_escribe_los_campos_vacios_y_no_pierde_nada_mas(tmp_path, monkeypatch):
+    _, doc = corre(tmp_path)
+    monkeypatch.setattr(externo, "_sin_vacios", lambda filas: filas)
+    _, con_vacios = corre(tmp_path / "otro")
+    assert doc["schema"] == "tablero-externo/2" and doc == _corto(con_vacios)
+    assert any(i["valor"] is None for i in doc["indicadores"]), "que falte un dato se escribe"
+
+
+def test_el_tope_se_mide_sin_los_campos_vacios(tmp_path, monkeypatch):
+    """Midiendo los vacíos se quitaban distritos que sí cabían."""
+    _, doc = corre(tmp_path)
+    monkeypatch.setattr(externo, "TOPE_BYTES", externo._pesa(doc) + 100)
+    assert corre(tmp_path / "otro")[1] == doc
