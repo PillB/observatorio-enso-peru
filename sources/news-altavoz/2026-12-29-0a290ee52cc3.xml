@@ -1,0 +1,741 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Altavoz</title>
+	<atom:link href="https://altavoz.pe/feed/" rel="self" type="application/rss+xml" />
+	<link>https://altavoz.pe/</link>
+	<description>Noticias, opinión y análisis</description>
+	<lastBuildDate>Tue, 29 Dec 2026 02:26:04 +0000</lastBuildDate>
+	<language>es-PE</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.2</generator>
+
+<image>
+	<url>https://altavoz.pe/wp-content/uploads/2024/09/Icono-principal.png</url>
+	<title>Altavoz</title>
+	<link>https://altavoz.pe/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>Hackers aseguran haber accedido a más de 37.000 documentos de la Gran Logia de Francia</title>
+		<link>https://altavoz.pe/internacional/hackers-aseguran-haber-accedido-a-mas-de-37-000-documentos-de-la-gran-logia-de-francia/</link>
+					<comments>https://altavoz.pe/internacional/hackers-aseguran-haber-accedido-a-mas-de-37-000-documentos-de-la-gran-logia-de-francia/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 02:25:59 +0000</pubDate>
+				<category><![CDATA[Europa]]></category>
+		<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Gran Logia de Francia]]></category>
+		<category><![CDATA[Hackers]]></category>
+		<category><![CDATA[LunarisSec]]></category>
+		<category><![CDATA[masonería]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186082</guid>
+
+					<description><![CDATA[<p>La Gran Logia de Francia habría sido víctima de un ciberataque que podría haber comprometido la confidencialidad de miles de (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/hackers-aseguran-haber-accedido-a-mas-de-37-000-documentos-de-la-gran-logia-de-francia/">Hackers aseguran haber accedido a más de 37.000 documentos de la Gran Logia de Francia</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La Gran Logia de Francia habría sido víctima de un ciberataque que podría haber comprometido la confidencialidad de miles de documentos internos. El grupo de hackers LunarisSec aseguró el 27 de diciembre haber identificado vulnerabilidades en una de las plataformas digitales de la organización masónica.</p>
+
+
+
+<p class="wp-block-paragraph">Según informó el portal especializado <a href="https://frenchbreaches.com/blog/franc-maconnerie-grande-loge-france-piratage-37000-documents">French Breaches</a>, los ciberdelincuentes afirmaron haber tenido acceso a <strong>más de 37.000 documentos internos</strong> de la institución.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué información de los masones habría quedado expuesta?</h2>
+
+
+
+<p class="wp-block-paragraph">Como evidencia de la supuesta intrusión, LunarisSec publicó capturas de pantalla en las que se observan numerosos archivos en formato PDF, así como un documento aparentemente destinado a la circulación interna.</p>
+
+
+
+<p class="wp-block-paragraph">Entre la información que habría quedado expuesta figuran:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Nombres de integrantes de la organización.</li>
+
+
+
+<li>Datos personales de contacto.</li>
+
+
+
+<li>Cargos y funciones desempeñados dentro de la institución.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">La Gran Logia de Francia cuenta con aproximadamente <strong>31.000 miembros</strong>, aunque todavía se desconoce cuántos podrían resultar afectados por la presunta vulneración informática.</p>
+
+
+
+<p class="wp-block-paragraph">Hasta el momento, tampoco se ha confirmado de manera independiente la magnitud del incidente ni se han identificado públicamente las fallas de seguridad que habrían facilitado el acceso a los archivos.</p>
+
+
+
+<h2 class="wp-block-heading">Otro ataque contra la masonería francesa</h2>
+
+
+
+<p class="wp-block-paragraph">LunarisSec ya había vinculado su nombre a otro supuesto incidente de seguridad que involucró a una importante institución masónica francesa.</p>
+
+
+
+<p class="wp-block-paragraph">En octubre, el mismo grupo aseguró haber divulgado documentos pertenecientes al <strong>Gran Oriente de Francia</strong>, considerado la organización masónica más antigua y numerosa del país y una de las principales de Europa.</p>
+
+
+
+<p class="wp-block-paragraph">De confirmarse esta nueva intrusión, sería el segundo incidente atribuido al mismo grupo contra dos de las principales organizaciones masónicas francesas en menos de tres meses.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="skUsj4HIA2"><a href="https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/">Investigan hackeo al Ejército argentino que habría comprometido el correo del ministro de Defensa</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="skUsj4HIA2" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/embed/#?secret=d1CZw66UpE#?secret=skUsj4HIA2" title="«Investigan hackeo al Ejército argentino que habría comprometido el correo del ministro de Defensa» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/hackers-aseguran-haber-accedido-a-mas-de-37-000-documentos-de-la-gran-logia-de-francia/">Hackers aseguran haber accedido a más de 37.000 documentos de la Gran Logia de Francia</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/hackers-aseguran-haber-accedido-a-mas-de-37-000-documentos-de-la-gran-logia-de-francia/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Investigan hackeo al Ejército argentino que habría comprometido el correo del ministro de Defensa</title>
+		<link>https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/</link>
+					<comments>https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 02:19:18 +0000</pubDate>
+				<category><![CDATA[América Latina]]></category>
+		<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Carlos Presti]]></category>
+		<category><![CDATA[Ciberataques]]></category>
+		<category><![CDATA[Ciberseguridad]]></category>
+		<category><![CDATA[Ejército argentino]]></category>
+		<category><![CDATA[filtración de datos]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186079</guid>
+
+					<description><![CDATA[<p>El Ejército argentino investiga un presunto ataque informático que habría comprometido las cuentas de correo institucional del ministro de Defensa, (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/">Investigan hackeo al Ejército argentino que habría comprometido el correo del ministro de Defensa</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El Ejército argentino investiga un presunto ataque informático que habría comprometido las cuentas de correo institucional del ministro de Defensa, Carlos Presti, y del jefe del Ejército, general Oscar Zarich, así como las de otros altos mandos militares.</p>
+
+
+
+<p class="wp-block-paragraph">Según informaron este 28 de diciembre los medios argentinos TN y Clarín, que citaron a fuentes de la institución castrense, los atacantes habrían conseguido acceder a los servidores militares y extraer alrededor de <strong>20 GB de información</strong>.</p>
+
+
+
+<h2 class="wp-block-heading">¿Cómo se produjo el hackeo al Ejército argentino?</h2>
+
+
+
+<p class="wp-block-paragraph">La intrusión habría comenzado el pasado 16 de diciembre, cuando los ciberdelincuentes lograron vulnerar el correo electrónico institucional de un alto mando militar.</p>
+
+
+
+<p class="wp-block-paragraph">Posteriormente, entre el 23 y el 24 de diciembre, los atacantes habrían utilizado siete cuentas oficiales para ingresar a los sistemas de la institución mediante una red privada virtual (VPN), desde una conexión localizada en Francia.</p>
+
+
+
+<p class="wp-block-paragraph">A través de cinco de estas cuentas, los responsables habrían conseguido transferir información almacenada en el servidor de correo electrónico del Ejército.</p>
+
+
+
+<p class="wp-block-paragraph">Tras detectar la actividad irregular, las autoridades militares deshabilitaron las siete cuentas involucradas y bloquearon el acceso remoto a los sistemas.</p>
+
+
+
+<h2 class="wp-block-heading">¿Qué información habría sido filtrada?</h2>
+
+
+
+<p class="wp-block-paragraph">En paralelo, comenzaron a circular en redes sociales capturas de pantalla que presuntamente corresponden a la información sustraída de los servidores militares.</p>
+
+
+
+<p class="wp-block-paragraph">Los supuestos responsables del ataque aseguraron haber filtrado <strong>19 GB de datos, entre los que figuran 144 mil registros de personal</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">Hasta el momento, no se ha confirmado oficialmente la autenticidad de la información difundida ni el alcance de la presunta filtración.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="YWaC7w4YFJ"><a href="https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/">Dictador Miguel Díaz-Canel dice que Cuba «nunca» atacará a Estados Unidos</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="YWaC7w4YFJ" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/embed/#?secret=J8ici75rJc#?secret=YWaC7w4YFJ" title="«Dictador Miguel Díaz-Canel dice que Cuba «nunca» atacará a Estados Unidos» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/">Investigan hackeo al Ejército argentino que habría comprometido el correo del ministro de Defensa</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/investigan-hackeo-al-ejercito-argentino-que-habria-comprometido-el-correo-del-ministro-de-defensa/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Mayor demanda eléctrica: los riesgos económicos que enfrenta el sector empresarial peruano</title>
+		<link>https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/</link>
+					<comments>https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 02:09:46 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[consumo de electricidad]]></category>
+		<category><![CDATA[costos operativos]]></category>
+		<category><![CDATA[demanda eléctrica]]></category>
+		<category><![CDATA[Eficiencia Energética]]></category>
+		<category><![CDATA[emergencia eléctrica]]></category>
+		<category><![CDATA[Fenómeno de el Niño]]></category>
+		<category><![CDATA[sistema eléctrico nacional]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186074</guid>
+
+					<description><![CDATA[<p>El incremento de las temperaturas asociado al fenómeno El Niño viene elevando el consumo de electricidad en el país, principalmente (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/">Mayor demanda eléctrica: los riesgos económicos que enfrenta el sector empresarial peruano</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El incremento de las temperaturas asociado al fenómeno El Niño viene elevando el consumo de electricidad en el país, principalmente por el mayor uso de ventiladores, equipos de aire acondicionado y sistemas de refrigeración. Según cifras presentadas por el Gobierno, la demanda eléctrica, que habitualmente crece alrededor de 6% al año, registra actualmente aumentos de entre 10% y 14% a nivel nacional, con picos de hasta 20% en algunas zonas.</p>
+
+
+
+<p class="wp-block-paragraph">El Ejecutivo anunció la próxima aprobación de un decreto supremo para declarar en emergencia el sistema eléctrico nacional desde el 1 de enero de 2027, con una duración estimada de cuatro a cinco meses. La medida permitirá que las empresas distribuidoras contraten generación adicional mediante pequeños grupos electrógenos y compren energía adicional del Sistema Eléctrico Interconectado Nacional (SEIN), sin asumir costos extraordinarios que posteriormente puedan trasladarse a los usuarios. Asimismo, contempla excepciones temporales en determinadas tolerancias de calidad del servicio eléctrico.</p>
+
+
+
+<p class="wp-block-paragraph">Para el sector empresarial, este escenario pone sobre la mesa tres aspectos que requieren atención:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Costos operativos:</strong> una mayor presión sobre el sistema podría incrementar los costos asociados al consumo energético, especialmente en actividades que dependen de equipos de refrigeración, climatización y procesos industriales.</li>
+
+
+
+<li><strong>Continuidad de las operaciones:</strong> eventuales interrupciones del suministro podrían afectar los procesos productivos, la conservación de productos, la atención comercial y el cumplimiento de compromisos con clientes y proveedores.</li>
+
+
+
+<li><strong>Competitividad empresarial:</strong> las empresas que no cuenten con una adecuada planificación energética podrían enfrentar mayores dificultades para sostener sus niveles de productividad y eficiencia frente a un escenario de mayor demanda.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">“La energía eléctrica es un recurso fundamental para el funcionamiento de las empresas. Cuando la demanda crece por encima de la capacidad de respuesta de la infraestructura, no solo se pone en discusión la continuidad del suministro, sino también los costos y la eficiencia de las operaciones. Por eso, es importante que las organizaciones incorporen la gestión energética dentro de su planificación”, agregó Ing. David Cueto Sánchez, gerente de Energía de JCI Ingeniería y Servicios Ambientales.</p>
+
+
+
+<p class="wp-block-paragraph">En ese sentido, la respuesta a la creciente demanda no pasa únicamente por medidas temporales para aliviar la infraestructura existente. También requiere una planificación que permita fortalecer la capacidad de generación y distribución, acelerar inversiones y mejorar la eficiencia en el uso de la energía. Para las empresas, anticiparse a estos escenarios será clave para reducir riesgos operativos y mantener su competitividad en un entorno.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="5SuRrB4c4K"><a href="https://altavoz.pe/politica/pcm-adjudica-contrato-de-s-752-millones-a-starlink-sin-competencia-y-surgen-cuestionamientos-por-requisitos-tecnicos/">PCM adjudica contrato de S/ 752 millones a Starlink sin competencia y surgen cuestionamientos por requisitos técnicos</a></blockquote><iframe class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="5SuRrB4c4K" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/pcm-adjudica-contrato-de-s-752-millones-a-starlink-sin-competencia-y-surgen-cuestionamientos-por-requisitos-tecnicos/embed/#?secret=wZnauGSjSi#?secret=5SuRrB4c4K" title="«PCM adjudica contrato de S/ 752 millones a Starlink sin competencia y surgen cuestionamientos por requisitos técnicos» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/">Mayor demanda eléctrica: los riesgos económicos que enfrenta el sector empresarial peruano</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/mayor-demanda-electrica-los-riesgos-economicos-que-enfrenta-el-sector-empresarial-peruano/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>De cara a 2027, las inmobiliarias deberán reforzar su gestión comercial ante un mercado más desafiante</title>
+		<link>https://altavoz.pe/economia/de-cara-a-2027-las-inmobiliarias-deberan-reforzar-su-gestion-comercial-ante-un-mercado-mas-desafiante/</link>
+					<comments>https://altavoz.pe/economia/de-cara-a-2027-las-inmobiliarias-deberan-reforzar-su-gestion-comercial-ante-un-mercado-mas-desafiante/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 02:02:20 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[bcrp]]></category>
+		<category><![CDATA[Credicorp capital]]></category>
+		<category><![CDATA[créditos hipotecarios]]></category>
+		<category><![CDATA[Fenómeno El Niño]]></category>
+		<category><![CDATA[Inflación]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[Lima Metropolitana]]></category>
+		<category><![CDATA[Mercado inmobiliario]]></category>
+		<category><![CDATA[sector inmobiliario]]></category>
+		<category><![CDATA[venta de viviendas]]></category>
+		<category><![CDATA[VUUN AI]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186068</guid>
+
+					<description><![CDATA[<p>El mercado inmobiliario de Lima Metropolitana apunta a cerrar 2026 con un nuevo récord en la comercialización de viviendas. Según (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/de-cara-a-2027-las-inmobiliarias-deberan-reforzar-su-gestion-comercial-ante-un-mercado-mas-desafiante/">De cara a 2027, las inmobiliarias deberán reforzar su gestión comercial ante un mercado más desafiante</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El mercado inmobiliario de Lima Metropolitana apunta a cerrar 2026 con un nuevo récord en la comercialización de viviendas. Según una proyección de Credicorp Capital difundida por la Agencia Andina el 17 de noviembre, las ventas alcanzarían las 32.762 unidades durante el año, un crecimiento de 22% frente a las 26.784 viviendas comercializadas en 2025. Sin embargo, las perspectivas para 2027 presentan nuevos factores que podrían influir en las decisiones de compra y en el ritmo de comercialización de los proyectos.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los elementos que el sector deberá observar se encuentra el escenario climático. El último comunicado del Estudio Nacional del Fenómeno El Niño (ENFEN), publicado el 30 de noviembre, mantiene la alerta de El Niño Costero y proyecta condiciones extraordinarias hasta febrero de 2027. Este escenario plantea riesgos para la ejecución de obras, la logística y el desarrollo de proyectos inmobiliarios, particularmente en las zonas más expuestas a eventos climáticos.</p>
+
+
+
+<p class="wp-block-paragraph">A ello se suma el contexto inflacionario. En noviembre, el Banco Central de Reserva del Perú elevó su tasa de referencia de 4,25% a 4,50%, en respuesta al repunte de la inflación y a mayores presiones sobre los precios. Aunque esta decisión no implica necesariamente nuevas alzas ni un traslado automático a las tasas hipotecarias, sí introduce una variable que el sector inmobiliario deberá monitorear de cara al próximo año.</p>
+
+
+
+<p class="wp-block-paragraph">En este escenario, las desarrolladoras no solo tendrán que evaluar sus proyecciones de venta y planificación de proyectos, sino también la manera en que gestionan sus oportunidades comerciales. El seguimiento de potenciales compradores, la identificación de sus necesidades y el conocimiento de las objeciones que surgen durante el proceso de compra pueden aportar información para ajustar sus estrategias de comercialización.</p>
+
+
+
+<p class="wp-block-paragraph"><em>“En un escenario donde las condiciones del mercado pueden cambiar las decisiones de compra, las inmobiliarias necesitan tene</em><em>r mayor visibilidad sobre lo que ocurre con sus potenciales clientes. No se trata únicamente de generar contactos, sino de entender qué buscan, qué factores condicionan su decisión y dónde se presentan las principales barreras durante el proceso comercial”</em>, explica Santiago Gallo Restrepo, director de Tecnología (CTO) de VUUN AI.</p>
+
+
+
+<h3 class="wp-block-heading"><strong>La información comercial como parte de la estrategia para 2027</strong></h3>
+
+
+
+<p class="wp-block-paragraph">En un mercado condicionado por factores económicos y operativos, conocer qué ocurre durante el proceso comercial puede aportar una ventaja a las desarrolladoras. Las consultas que reciben sus equipos, las objeciones recurrentes y las preferencias de los potenciales compradores permiten identificar patrones que no siempre quedan reflejados en los indicadores tradicionales de ventas.</p>
+
+
+
+<p class="wp-block-paragraph">En esa línea, VUUN AI cuenta con una plataforma de inteligencia artificial especializada en la comercialización de viviendas nuevas, que analiza las conversaciones con potenciales compradores a través de distintos canales para identificar consultas, preferencias y objeciones, y convertirlas en información útil para los equipos comerciales y de marketing. Su configuración se basa en patrones de excelencia comercial identificados tras procesar más de un millón de interacciones reales.</p>
+
+
+
+<p class="wp-block-paragraph"><em>“Prepararse para el próximo año también implica revisar cómo se está aprovechando la información que genera el proceso comercial. Las inmobiliarias pueden iden</em><em>tificar qué preguntas se repiten, qué características de sus proyectos generan mayor interés o dónde surgen dificultades durante la conversación con un comprador. Esa información permite ajustar tanto la atención como las estrategias de comercialización”,</em> señala Gallo Restrepo.</p>
+
+
+
+<p class="wp-block-paragraph">De cara a 2027, la capacidad de las inmobiliarias para adaptarse a las condiciones del mercado también dependerá de cómo gestionen su relación con los potenciales compradores y aprovechen la información que obtienen durante el proceso comercial, un elemento que puede contribuir a mejorar sus estrategias de venta y marketing.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="wHMGIceVFj"><a href="https://altavoz.pe/economia/ahorro-de-energia-en-peru-que-electrodomesticos-debes-evitar-usar-entre-las-11-a-m-y-las-5-p-m-por-el-nino/">Ahorro de energía en Perú: qué electrodomésticos debes evitar usar entre las 11 a. m. y las 5 p. m. por El Niño</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="wHMGIceVFj" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/economia/ahorro-de-energia-en-peru-que-electrodomesticos-debes-evitar-usar-entre-las-11-a-m-y-las-5-p-m-por-el-nino/embed/#?secret=XxJdbACh1g#?secret=wHMGIceVFj" title="«Ahorro de energía en Perú: qué electrodomésticos debes evitar usar entre las 11 a. m. y las 5 p. m. por El Niño» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/de-cara-a-2027-las-inmobiliarias-deberan-reforzar-su-gestion-comercial-ante-un-mercado-mas-desafiante/">De cara a 2027, las inmobiliarias deberán reforzar su gestión comercial ante un mercado más desafiante</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/de-cara-a-2027-las-inmobiliarias-deberan-reforzar-su-gestion-comercial-ante-un-mercado-mas-desafiante/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Renzo Reggiardo: «Este martes empieza la marcha en vacío del tren Lima-Chosica»</title>
+		<link>https://altavoz.pe/politica/renzo-reggiardo-este-martes-empieza-la-marcha-en-vacio-del-tren-lima-chosica/</link>
+					<comments>https://altavoz.pe/politica/renzo-reggiardo-este-martes-empieza-la-marcha-en-vacio-del-tren-lima-chosica/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 02:00:44 +0000</pubDate>
+				<category><![CDATA[Política]]></category>
+		<category><![CDATA[Renzo Reggiardo]]></category>
+		<category><![CDATA[Tren Lima-Chosica]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186063</guid>
+
+					<description><![CDATA[<p>El alcalde de Lima, Renzo Reggiardo, insistió este lunes en que este martes 29 de diciembre iniciarán las «pruebas técnicas» (...)</p>
+<p>La entrada <a href="https://altavoz.pe/politica/renzo-reggiardo-este-martes-empieza-la-marcha-en-vacio-del-tren-lima-chosica/">Renzo Reggiardo: «Este martes empieza la marcha en vacío del tren Lima-Chosica»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El alcalde de Lima, <strong><a href="https://altavoz.pe/temas/renzo-reggiardo/">Renzo Reggiardo</a></strong>, insistió este lunes en que este martes 29 de diciembre iniciarán las «pruebas técnicas» del <strong>proyecto ferroviario Lima-Chosica.</strong></p>
+
+
+
+<p class="wp-block-paragraph">En entrevista con el diario Expreso, el burgomaestre capitalino «agradeció» a la presidente <strong>Keiko Fujimori,</strong> al ministro de Transportes y Comunicaciones, <strong>José Tangherlini</strong>, y al titular de Proinversión, <strong>Luis Del Carpio</strong>, «por la buena disposición» para que el tren «realmente empiece a funcionar».</p>
+
+
+
+<p class="wp-block-paragraph">«Mañana empiezan las pruebas técnicas, lo que podríamos llamar una marcha en vacío (&#8230;) Es un regalo de fin de año para Lima y para todo el país», señaló <strong>Reggiardo</strong>, quien remarcó que «cuando hay ganas de sacar las cosas adelante, se logran».</p>
+
+
+
+<p class="wp-block-paragraph">Agregó que este martes, además del inicio de la marcha en vacío, habrá un anuncio de las etapas para los próximos meses, que incluye la construcción del segundo riel.</p>
+
+
+
+<p class="wp-block-paragraph">A su vez, Renzo Reggiardo descartó que haya sido «paseado» por el Gobierno de <strong>Fujimori Higuchi</strong>, como deslizó días atrás el líder de Renovación Popular, <strong>Rafael López Aliaga</strong>.</p>
+
+
+
+<p class="wp-block-paragraph">«A mí me interesan sacar las cosas adelante y estoy haciendo mi mejor esfuerzo para que esto funcione (&#8230;) A mí no me pasea nadie», subrayó. </p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="&#x1f534; ¿TREN LIMA-CHOSICA INICIARÁ MARCHA BLANCA ESTE MARTES? | ATAQUE MILITAR DE EE.UU. EN CUBA" width="640" height="360" src="https://www.youtube.com/embed/F7ajpx9p-Ts?start=2500&amp;feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="VDa5CKFGdX"><a href="https://altavoz.pe/politica/jnj-designa-a-carlos-loyola-escajadillo-como-nuevo-jefe-de-la-onpe/">JNJ designa a Carlos Loyola Escajadillo como nuevo jefe de la ONPE</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="VDa5CKFGdX" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/politica/jnj-designa-a-carlos-loyola-escajadillo-como-nuevo-jefe-de-la-onpe/embed/#?secret=PFaB6joswX#?secret=VDa5CKFGdX" title="«JNJ designa a Carlos Loyola Escajadillo como nuevo jefe de la ONPE» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/politica/renzo-reggiardo-este-martes-empieza-la-marcha-en-vacio-del-tren-lima-chosica/">Renzo Reggiardo: «Este martes empieza la marcha en vacío del tren Lima-Chosica»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/politica/renzo-reggiardo-este-martes-empieza-la-marcha-en-vacio-del-tren-lima-chosica/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>8 de cada 10 inmobiliarias evaluadas no hacen seguimiento a sus prospectos: el reto de mejorar la gestión comercial</title>
+		<link>https://altavoz.pe/economia/8-de-cada-10-inmobiliarias-evaluadas-no-hacen-seguimiento-a-sus-prospectos-el-reto-de-mejorar-la-gestion-comercial/</link>
+					<comments>https://altavoz.pe/economia/8-de-cada-10-inmobiliarias-evaluadas-no-hacen-seguimiento-a-sus-prospectos-el-reto-de-mejorar-la-gestion-comercial/#respond</comments>
+		
+		<dc:creator><![CDATA[Diario Altavoz]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 01:53:56 +0000</pubDate>
+				<category><![CDATA[Economía]]></category>
+		<category><![CDATA[Atención al cliente]]></category>
+		<category><![CDATA[compradores de vivienda]]></category>
+		<category><![CDATA[inmobiliarias de Lima]]></category>
+		<category><![CDATA[Inteligencia artificial]]></category>
+		<category><![CDATA[sector inmobiliario]]></category>
+		<category><![CDATA[transformación digital]]></category>
+		<category><![CDATA[venta de viviendas]]></category>
+		<category><![CDATA[VUUN AI]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186060</guid>
+
+					<description><![CDATA[<p>La gestión comercial inmobiliaria implica mucho más que responder consultas o coordinar visitas. Cada interacción con un potencial comprador entrega (...)</p>
+<p>La entrada <a href="https://altavoz.pe/economia/8-de-cada-10-inmobiliarias-evaluadas-no-hacen-seguimiento-a-sus-prospectos-el-reto-de-mejorar-la-gestion-comercial/">8 de cada 10 inmobiliarias evaluadas no hacen seguimiento a sus prospectos: el reto de mejorar la gestión comercial</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">La gestión comercial inmobiliaria implica mucho más que responder consultas o coordinar visitas. Cada interacción con un potencial comprador entrega información sobre sus preferencias, presupuesto, expectativas y dudas frente a la adquisición de una vivienda. Sin embargo, cuando estos contactos no cuentan con un seguimiento estructurado, parte de esa información puede perderse y dificultar la identificación de oportunidades comerciales.</p>
+
+
+
+<p class="wp-block-paragraph">Un estudio publicado por Gestión en junio de 2026, realizado por Equilibrium BDC por encargo de Darma y basado en una evaluación de 10 inmobiliarias de Lima, identificó dificultades en la atención y seguimiento de potenciales compradores. Cinco de las empresas evaluadas demoraron hasta dos días en responder consultas realizadas a través de sus páginas web, mientras que ocho de cada diez no realizaron seguimiento después del primer contacto. Además, solo el 57% de los asesores indagó en las necesidades reales de los interesados.</p>
+
+
+
+<p class="wp-block-paragraph">Estos resultados evidencian la importancia de contar con procesos que permitan registrar, organizar y aprovechar las interacciones con los potenciales compradores. Para las desarrolladoras, conocer qué buscan sus clientes, cuáles son sus principales objeciones y qué factores influyen en su decisión de compra puede aportar información relevante para ajustar sus estrategias comerciales.</p>
+
+
+
+<p class="wp-block-paragraph"><em>“Las conversaciones con los compradores contienen información que muchas veces no llega a conve</em><em>rtirse en un insumo para la estrategia comercial. Saber qué dudas se repiten, qué características buscan los clientes o qué objeciones frenan una decisión permite a las inmobiliarias comprender mejor a su mercado y tomar decisiones con mayor información”,</em> explica Santiago Gallo Restrepo, director de Tecnología (CTO) de VUUN AI.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>De las conversaciones a la información comercial</strong></h2>
+
+
+
+<p class="wp-block-paragraph">El análisis de las interacciones mediante inteligencia artificial permite identificar patrones en las consultas de potenciales compradores, reconocer objeciones recurrentes y detectar tendencias que pueden orientar las estrategias de venta y marketing. Esta información puede ayudar a las desarrolladoras a ajustar sus mensajes, comprender mejor la demanda y reconocer aspectos del proceso comercial que requieren mejoras.</p>
+
+
+
+<p class="wp-block-paragraph">En esa línea, VUUN AI cuenta con una plataforma de inteligencia artificial especializada en la comercialización de viviendas nuevas, que analiza las conversaciones entre las inmobiliarias y sus potenciales compradores para convertirlas en información útil para sus equipos comerciales y de marketing. Su configuración se basa en patrones de excelencia comercial identificados tras procesar más de un millón de interacciones reales.</p>
+
+
+
+<p class="wp-block-paragraph"><em>“Cuando analizamos las conversaciones de forma sistemática, podemos identificar patrones que no siempre son visibles para los equipos comerciales: qué características de un proyecto</em> <em>generan mayor interés, cuáles son las principales objeciones o en qué momentos un prospecto pierde interés. El valor está en transformar esa información en decisiones que permitan mejorar la estrategia y entender mejor el comportamiento de los compradores”</em>, señala Gallo Restrepo.</p>
+
+
+
+<p class="wp-block-paragraph">Identificar estos patrones permite a las desarrolladoras tener una visión más completa de las necesidades de sus potenciales compradores y utilizar esa información para orientar sus decisiones comerciales, desde la comunicación de sus proyectos hasta la forma en que gestionan sus oportunidades de venta.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="zODiwa1ETX"><a href="https://altavoz.pe/economia/midagri-prepara-bono-para-agricultores-de-piura-que-perdieron-todos-sus-cultivos-por-el-nino/">Midagri prepara bono para agricultores de Piura que perdieron todos sus cultivos por El Niño</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="zODiwa1ETX" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/economia/midagri-prepara-bono-para-agricultores-de-piura-que-perdieron-todos-sus-cultivos-por-el-nino/embed/#?secret=4IoBvD7q84#?secret=zODiwa1ETX" title="«Midagri prepara bono para agricultores de Piura que perdieron todos sus cultivos por El Niño» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/economia/8-de-cada-10-inmobiliarias-evaluadas-no-hacen-seguimiento-a-sus-prospectos-el-reto-de-mejorar-la-gestion-comercial/">8 de cada 10 inmobiliarias evaluadas no hacen seguimiento a sus prospectos: el reto de mejorar la gestión comercial</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/economia/8-de-cada-10-inmobiliarias-evaluadas-no-hacen-seguimiento-a-sus-prospectos-el-reto-de-mejorar-la-gestion-comercial/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Dictador Miguel Díaz-Canel dice que Cuba «nunca» atacará a Estados Unidos</title>
+		<link>https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/</link>
+					<comments>https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 00:47:57 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Cuba]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Estados Unidos]]></category>
+		<category><![CDATA[MIGUEL DÍAZ CANEL]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186056</guid>
+
+					<description><![CDATA[<p>El dictador cubano, Miguel Díaz-Canel, dijo este lunes por la tarde que Cuba «nunca» atacará a Estados Unidos, pero que (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/">Dictador Miguel Díaz-Canel dice que Cuba «nunca» atacará a Estados Unidos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El dictador cubano, <strong>Miguel Díaz-Canel</strong>, dijo este lunes por la tarde que <strong><a href="https://altavoz.pe/?s=Cuba">Cuba</a></strong> «nunca» atacará a Estados Unidos, pero que la isla «jamás» renunciará a su derecho a defenderse.</p>
+
+
+
+<p class="wp-block-paragraph">Ello, después de que el Puerto de La Habana sufriera un ataque aéreo estadounidense en contra de un programa de drones y misiles. </p>
+
+
+
+<p class="wp-block-paragraph">«Ratificamos una vez más que Cuba nunca atacará a Estados Unidos ni a ninguna otra nación, pero jamás vamos a renunciar a nuestro derecho soberano a defendernos», afirmó <strong>Díaz-Canel</strong> en un mensaje de video pregrabado.</p>
+
+
+
+<p class="wp-block-paragraph">Añadió que han tomado esta decisión luego de que el Consejo de Defensa Nacional cubano se mantuviera reunido desde «horas tempranas de la madrugada», apostando por actuar con «firmeza, responsabilidad y prudencia para no dar pretextos que escalen militarmente».</p>
+
+
+
+<p class="wp-block-paragraph">«Siempre hemos defendido alejar al pueblo cubano y al pueblo norteamericano de la confrontación. Eso es lo que merecen nuestros países y nuestros pueblos, que como vecinos podíamos tener importantes temas de cooperación, importantes escenarios de cooperación mutuamente beneficiosos para todos», manifestó el autócrata.</p>
+
+
+
+<p class="wp-block-paragraph">El tirano calificó, además, el ataque de Estados Unidos como una acción sustentada en «la mentira, planteando de nuevo a Cuba como una amenaza cuando nunca lo hemos sido y nunca lo seremos».</p>
+
+
+
+<p class="wp-block-paragraph">EE.UU. lanzó este lunes un ataque «de precisión» contra Cuba para eliminar un programa secreto de armamento militar, entre ellos: drones aéreos, misiles y sistemas no tripulados de ataque submarino y que, según aseguró el presidente estadounidense, <strong>Donald Trump</strong>, en una rueda de prensa, eran «sistemas increíblemente sofisticados» y podrían llegar en cinco minutos» a la costa de Florida.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr">VIDEO | El presidente cubano, Miguel Díaz-Canel, asegura que Cuba &quot;nunca&quot; atacará a Estados Unidos, pero que la isla &quot;jamás&quot; renunciará a su derecho a defenderse, después del ataque aéreo estadounidense esta madrugada al Puerto de La Habana.<br> <br><img src="https://s.w.org/images/core/emoji/17.0.2/72x72/1f4f9.png" alt="📹" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Presidencia de Cuba <a href="https://t.co/WvY4Xioe11">pic.twitter.com/WvY4Xioe11</a></p>&mdash; EFE Noticias (@EFEnoticias) <a href="https://x.com/EFEnoticias/status/2137632897095905386?ref_src=twsrc%5Etfw">December 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="YlqFLVH1LS"><a href="https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/">Donald Trump tras ataque a dictadura cubana: «Puede que vayamos hasta el final»</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="YlqFLVH1LS" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/embed/#?secret=e7zaRxfHFv#?secret=YlqFLVH1LS" title="«Donald Trump tras ataque a dictadura cubana: «Puede que vayamos hasta el final»» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/">Dictador Miguel Díaz-Canel dice que Cuba «nunca» atacará a Estados Unidos</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/dictador-miguel-diaz-canel-dice-que-cuba-nunca-atacara-a-estados-unidos/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Donald Trump tras ataque a dictadura cubana: «Puede que vayamos hasta el final»</title>
+		<link>https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/</link>
+					<comments>https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/#respond</comments>
+		
+		<dc:creator><![CDATA[Aaron Salomón]]></dc:creator>
+		<pubDate>Tue, 29 Dec 2026 00:08:42 +0000</pubDate>
+				<category><![CDATA[Internacional]]></category>
+		<category><![CDATA[Cuba]]></category>
+		<category><![CDATA[Donald Trump]]></category>
+		<category><![CDATA[Estados Unidos]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186053</guid>
+
+					<description><![CDATA[<p>El presidente de Estados Unidos, Donald Trump, manifestó que los ataques de esta madrugada contra instalaciones militares de la dictadura (...)</p>
+<p>La entrada <a href="https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/">Donald Trump tras ataque a dictadura cubana: «Puede que vayamos hasta el final»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">El presidente de Estados Unidos, <strong><a href="https://altavoz.pe/temas/donald-trump/">Donald Trump,</a></strong> manifestó que los ataques de esta madrugada contra instalaciones militares de la dictadura cubana eliminaron el núcleo del programa de drones de la isla, pero no descartó «ir hasta el final», hasta que el régimen castrista colapse por completo y el país «sea libre».</p>
+
+
+
+<p class="wp-block-paragraph">«Puede que vayamos hasta el final. A lo mejor vamos a ir hasta el final, aunque estratégicamente no necesitamos hacerlo. Veremos qué pasa. (El régimen) está a punto de colapsar», dijo <strong>Trump</strong> en rueda de prensa desde Mar-a-Lago, en donde aseguró que «no hemos acabado» con los ataques.</p>
+
+
+
+<p class="wp-block-paragraph">El gobernante estadounidense consideró que el régimen comunista de Cuba está a punto de derrumbarse y que están «preparados para entrar» en la isla, aunque también reveló que están negociando con el liderazgo cubano una salida que satisfaga los objetivos de Washington tras el ataque con cazas F-35 y bombas de pequeño calibre.</p>
+
+
+
+<p class="wp-block-paragraph">«Queremos una Cuba abierta, libre y queremos que nuestra gente pueda regresar a ver a sus familias», enfatizó el republicano.</p>
+
+
+
+<p class="wp-block-paragraph">Además, el magnate acusó a Cuba de ser una «amenaza directa a nuestro territorio estadounidense, bajo los principios de nuestra renovada doctrina Monroe» de influencia estadounidense en Latinoamérica.</p>
+
+
+
+<p class="wp-block-paragraph">La amenaza concreta apuntada por <strong>Washington</strong> para justificar los ataques es que Cuba ha desarrollado un programa secreto de drones que pueden alcanzar la costa y los intereses estratégicos estadounidenses, algo que La Habana ha negado.</p>
+
+
+
+<p class="wp-block-paragraph">Donald Trump afirmó que la operación de ataque contra unos astilleros militares cubanos fue «una acción impecable» y que EE.UU. está listo para actuar con una fuerza «devastadora» si Cuba decide responder al ataque militarmente. </p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-twitter wp-block-embed-twitter"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr">&quot;Mar-a-Lago&quot;:<br>Por la conferencia de Donald Trump tras el ataque de Estados Unidos a Cuba <a href="https://t.co/mdhSaAgPjD">pic.twitter.com/mdhSaAgPjD</a></p>&mdash; ¿Por qué es tendencia? (@porquetendencia) <a href="https://x.com/porquetendencia/status/2137578189925068890?ref_src=twsrc%5Etfw">December 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="7NhIpJcogS"><a href="https://altavoz.pe/internacional/iran-condena-ataque-de-estados-unidos-a-cuba-e-israel-guarda-silencio-ante-la-ofensiva-militar/">Irán condena ataque de Estados Unidos a Cuba e Israel guarda silencio ante la ofensiva militar</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="7NhIpJcogS" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/internacional/iran-condena-ataque-de-estados-unidos-a-cuba-e-israel-guarda-silencio-ante-la-ofensiva-militar/embed/#?secret=V0G28n56mA#?secret=7NhIpJcogS" title="«Irán condena ataque de Estados Unidos a Cuba e Israel guarda silencio ante la ofensiva militar» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/">Donald Trump tras ataque a dictadura cubana: «Puede que vayamos hasta el final»</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/internacional/donald-trump-tras-ataque-a-dictadura-cubana-puede-que-vayamos-hasta-el-final/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Emergencia eléctrica hasta mayo de 2027: cómo impactaría en tu próximo recibo de luz</title>
+		<link>https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/</link>
+					<comments>https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Mon, 28 Dec 2026 23:38:04 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Electricidad]]></category>
+		<category><![CDATA[emergencia eléctrica]]></category>
+		<category><![CDATA[FEN]]></category>
+		<category><![CDATA[Luz]]></category>
+		<category><![CDATA[Luz del Sur]]></category>
+		<category><![CDATA[Minem]]></category>
+		<category><![CDATA[Osinergmin]]></category>
+		<category><![CDATA[Pluz Energía]]></category>
+		<category><![CDATA[Recibo de luz]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186049</guid>
+
+					<description><![CDATA[<p>Si pagas luz en casa o tienes un negocio, tu recibo podría incluir un cobro adicional en los próximos meses. (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/">Emergencia eléctrica hasta mayo de 2027: cómo impactaría en tu próximo recibo de luz</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Si pagas luz en casa o tienes un negocio, tu recibo podría incluir un cobro adicional en los próximos meses. El domingo 27 de diciembre de 2026, el Gobierno publicó el <strong>Decreto Supremo N.° 034-2026-E</strong>M, que <a href="https://altavoz.pe/economia/ahorro-de-energia-en-peru-que-electrodomesticos-debes-evitar-usar-entre-las-11-a-m-y-las-5-p-m-por-el-nino/">declara en emergencia el sistema eléctrico nacional del 1 de enero al 31 de mayo de 2027</a> y permite trasladar a los usuarios los gastos extraordinarios realizados para evitar cortes durante el <strong>Fenómeno El Niño.</strong></p>
+
+
+
+<p class="wp-block-paragraph">El principal detonante es el calor extremo. Cuando suben las temperaturas, los hogares y comercios usan más ventiladores, equipos de aire acondicionado y sistemas de refrigeración, al mismo tiempo que los cables y transformadores pierden capacidad para transportar energía. Para <strong>prevenir </strong>sobrecargas, distribuidoras como <strong>Pluz Energía y Luz del Sur</strong> podrán alquilar generadores, contratar energía adicional o trasladar parte de la carga hacia otras redes.</p>
+
+
+
+<p class="wp-block-paragraph">El costo de esas medidas temporales, incluidos los gastos financieros, podrá recuperarse mediante el llamado <em>«cargo de confiabilidad de la cadena de suministro».</em> Como se aplica sobre toda la demanda del sistema, el monto se repartirá entre todos los usuarios del país y no únicamente entre los clientes de la empresa que alquiló los equipos.</p>
+
+
+
+<h2 class="wp-block-heading">¿Cómo y cuándo se definirá el cobro?</h2>
+
+
+
+<p class="wp-block-paragraph">El nuevo cargo no aparecerá de inmediato ni de forma arbitraria. El<strong> Organismo Supervisor de la Inversión en Energía y Minería (Osinergmin)</strong> tiene un <strong>plazo máximo de 15 días</strong> calendario desde la entrada en vigencia de la norma para aprobar el procedimiento que definirá cómo se sustentan los gastos, cómo se calcula el monto y durante cuánto tiempo se recaudará.</p>
+
+
+
+<p class="wp-block-paragraph">Además, el decreto precisa que las empresas solo podrán cobrar las medidas efectivamente implementadas y operadas durante la emergencia declarada por el <strong>Ministerio de Energía y Minas (Minem)</strong>. Cada concesionaria deberá reportar mensualmente sus contrataciones y desembolsos a Osinergmin para su fiscalización.</p>
+
+
+
+<figure class="wp-block-image size-full is-resized"><img loading="lazy" decoding="async" width="860" height="783" src="https://altavoz.pe/wp-content/uploads/2026/12/image-9.png" alt="" class="wp-image-186051" style="aspect-ratio:1.098353287296204;width:640px;height:auto" srcset="https://altavoz.pe/wp-content/uploads/2026/12/image-9.png 860w, https://altavoz.pe/wp-content/uploads/2026/12/image-9-300x273.png 300w, https://altavoz.pe/wp-content/uploads/2026/12/image-9-768x699.png 768w, https://altavoz.pe/wp-content/uploads/2026/12/image-9-559x509.png 559w" sizes="auto, (max-width: 860px) 100vw, 860px" /></figure>
+
+
+
+<h2 class="wp-block-heading">Otras normas previas por El Niño</h2>
+
+
+
+<p class="wp-block-paragraph">El paquete de medidas en el sector eléctrico comenzó el 16 de octubre de 2026 con el Decreto Supremo N.° 020-2026-EM, que suspendió temporalmente ciertas compensaciones y reglas de calidad cuando los daños en la red sean consecuencia directa de El Niño. Luego, el 13 de noviembre de 2026, Osinergmin fijó cómo acreditar esas afectaciones.</p>
+
+
+
+<p class="wp-block-paragraph">Finalmente, el 3 de diciembre de 2026, el Minem publicó un proyecto de decreto para agilizar intervenciones con medidas ambientales excepcionales. Todo este marco culmina ahora con la declaratoria de emergencia eléctrica vigente hasta el 31 de mayo de 2027.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="Xwskz0Lvai"><a href="https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/">Arequipa: rescatan a ocho personas después de cinco días varadas por huaicos en Panamericana Sur</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="Xwskz0Lvai" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/embed/#?secret=tcYBT98g3w#?secret=Xwskz0Lvai" title="«Arequipa: rescatan a ocho personas después de cinco días varadas por huaicos en Panamericana Sur» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/">Emergencia eléctrica hasta mayo de 2027: cómo impactaría en tu próximo recibo de luz</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/emergencia-electrica-hasta-mayo-de-2027-como-impactaria-en-tu-proximo-recibo-de-luz/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+		<item>
+		<title>Arequipa: rescatan a ocho personas después de cinco días varadas por huaicos en Panamericana Sur</title>
+		<link>https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/</link>
+					<comments>https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/#respond</comments>
+		
+		<dc:creator><![CDATA[Lucia Calderón]]></dc:creator>
+		<pubDate>Mon, 28 Dec 2026 23:16:00 +0000</pubDate>
+				<category><![CDATA[Locales]]></category>
+		<category><![CDATA[Arequipa]]></category>
+		<category><![CDATA[Atico]]></category>
+		<category><![CDATA[Camaná]]></category>
+		<category><![CDATA[Ejercito]]></category>
+		<category><![CDATA[Panamericana Sur]]></category>
+		<category><![CDATA[Quebrada Honda]]></category>
+		<guid isPermaLink="false">https://altavoz.pe/?p=186046</guid>
+
+					<description><![CDATA[<p>Las Fuerzas Armadas rescataron a ocho personas que permanecieron cinco días sin alimentos ni agua en Quebrada Honda, en Arequipa. (...)</p>
+<p>La entrada <a href="https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/">Arequipa: rescatan a ocho personas después de cinco días varadas por huaicos en Panamericana Sur</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Las Fuerzas Armadas rescataron a ocho personas que permanecieron cinco días sin alimentos ni agua en Quebrada Honda, en <strong>Arequipa</strong>. Los ciudadanos quedaron atrapados tras los huaicos y derrumbes que bloquearon la Panamericana Sur, según informó <em>Canal N</em> desde la zona.</p>
+
+
+
+<p class="wp-block-paragraph">Entre los evacuados figuran 2 menores de edad. El traslado se ejecutó en un helicóptero del Ejército del país, con apoyo de equipos <a href="https://altavoz.pe/locales/arequipa-gobierno-activa-puente-maritimo-en-tramo-atico-ocona-para-evacuar-a-pasajeros/">especializados de la Fuerza Aérea.</a></p>
+
+
+
+<p class="wp-block-paragraph">Durante la intervención, los efectivos brindaron primeros auxilios a los rescatados. Además, dejaron víveres para quienes siguen en el lugar, entre ellos transportistas que evitan abandonar sus vehículos de carga pesada por temor a perderlos.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr"><a href="https://x.com/hashtag/EnVivo?src=hash&amp;ref_src=twsrc%5Etfw">#EnVivo</a> | Las Fuerzas Armadas rescataron a ocho personas que permanecieron cinco días varadas sin agua ni alimentos en la zona de Quebrada Honda, en Arequipa.<br><br>Mantente informado en la WEB ► <a href="https://t.co/WAgcNzH9Zg">https://t.co/WAgcNzH9Zg</a> <a href="https://t.co/98ITPyBPAm">pic.twitter.com/98ITPyBPAm</a></p>&mdash; Canal N (@canalN_) <a href="https://x.com/canalN_/status/2137662228044365938?ref_src=twsrc%5Etfw">December 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading">Testimonios tras 5 días de aislamiento</h2>
+
+
+
+<p class="wp-block-paragraph">Una ciudadana de Bolivia relató que viajaba hacia Lima cuando quedó atrapada junto a sus hijos por los derrumbes. Tras ser evacuada, agradeció el apoyo del Ejército y señaló que planea retornar a su país.</p>
+
+
+
+<p class="wp-block-paragraph">Un conductor de carga contó que salió de Lima rumbo a Arequipa el 23 de diciembre de 2026. Detalló que su vehículo sufrió graves daños, que su compañero sigue en el sector y pidió más personal especializado para asistir a quienes continúan aislados.</p>
+
+
+
+<figure class="wp-block-embed is-type-rich is-provider-x wp-block-embed-x"><div class="wp-block-embed__wrapper">
+<blockquote class="twitter-tweet" data-width="550" data-dnt="true"><p lang="es" dir="ltr">La Aviación del Ejército realizó un puente aéreo entre Ocoña y Ático, en Arequipa, en apoyo al Comando Operacional del Sur (COS).<br>Ante la emergencia, se ha trasladado a 97 personas afectadas, y las labores continuarán pese al mal clima.<a href="https://x.com/hashtag/ApoyoHumanitario?src=hash&amp;ref_src=twsrc%5Etfw">#ApoyoHumanitario</a> <a href="https://x.com/hashtag/Arequipa?src=hash&amp;ref_src=twsrc%5Etfw">#Arequipa</a> <a href="https://t.co/S1RCZ7KbG7">pic.twitter.com/S1RCZ7KbG7</a></p>&mdash; Ejército del Perú (@EjercitoPeru) <a href="https://x.com/EjercitoPeru/status/2137581631372452121?ref_src=twsrc%5Etfw">December 28, 2026</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading">Evacuaciones y reportes pendientes</h2>
+
+
+
+<p class="wp-block-paragraph">Un oficial de las Fuerzas Armadas explicó que los daños viales impiden el acceso por tierra a varios puntos y que el clima dificulta los vuelos. Por esa razón, se suspendió el puente aéreo entre Ocoña y Ático para priorizar los rescates y el abastecimiento en Quebrada Honda y La Planchada.</p>
+
+
+
+<p class="wp-block-paragraph">El mando militar anunció también el envío de 50 efectivos hacia Ático para reforzar la emergencia. Sobre la versión de un transportista respecto a posibles fallecidos, aclaró que aún no puede confirmarse por el difícil acceso; entretanto, los evacuados pasarán por evaluación médica antes de seguir a sus destinos.</p>
+
+
+
+<figure class="wp-block-embed is-type-wp-embed is-provider-altavoz wp-block-embed-altavoz"><div class="wp-block-embed__wrapper">
+<blockquote class="wp-embedded-content" data-secret="m5AnGT2q57"><a href="https://altavoz.pe/locales/peru-registra-8-799-muertes-adicionales-en-2026-epidemiologo-alerta-sobre-el-aumento-de-la-mortalidad/">Perú registra 8.799 muertes adicionales en 2026: epidemiólogo alerta sobre el aumento de la mortalidad</a></blockquote><iframe loading="lazy" class="wp-embedded-content" sandbox="allow-scripts" security="restricted"  data-secret="m5AnGT2q57" frameborder="0" height="338" marginheight="0" marginwidth="0" scrolling="no" src="https://altavoz.pe/locales/peru-registra-8-799-muertes-adicionales-en-2026-epidemiologo-alerta-sobre-el-aumento-de-la-mortalidad/embed/#?secret=GK2CAPa5Nx#?secret=m5AnGT2q57" title="«Perú registra 8.799 muertes adicionales en 2026: epidemiólogo alerta sobre el aumento de la mortalidad» — Altavoz" width="600"></iframe>
+</div></figure>
+<p>La entrada <a href="https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/">Arequipa: rescatan a ocho personas después de cinco días varadas por huaicos en Panamericana Sur</a> se publicó primero en <a href="https://altavoz.pe">Altavoz</a>.</p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://altavoz.pe/locales/arequipa-rescatan-a-ocho-personas-despues-de-cinco-dias-varadas-por-huaicos-en-panamericana-sur/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+			</item>
+	</channel>
+</rss>
