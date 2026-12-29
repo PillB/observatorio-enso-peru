@@ -80,7 +80,7 @@ test('el dengue: una lista vencida no se muestra, y el departamento sin distrito
 test('camas casi llenas: solo donde además viene más dengue, y sin la lista de camas no se dice cero', () => {
   const l = lee(doc([]), DENGUE), camas = { falta: false, deptos: new Map([['20', { valor: 85, deHoy: true }], ['24', { valor: 84, deHoy: true }], ['15', { valor: 10, deHoy: true }], ['08', { valor: 100, deHoy: true }]]) };
   const x = numero(l, 'sin-holgura', { camas });
-  assert.deepEqual([x.grande, x.extra], ['1', 'Piura'], 'Tumbes no llega a 85 y en Cusco no se espera dengue');
+  assert.deepEqual([x.grande, x.extra], ['1', 'Piura · del 3 ene al 30 ene'], 'Tumbes no llega a 85 y en Cusco no se espera dengue');
   assert.equal(numero(l, 'sin-holgura').grande, 's/d');
 });
 
@@ -88,8 +88,8 @@ test('camas y dengue: solo cuentan las de hoy y donde se espera dengue; lo que f
   const l = lee(doc([]), DENGUE), con = (...d) => { const x = numero(l, 'sin-holgura', { camas: { falta: false, deptos: new Map(d) } }); return [x.grande, x.extra]; };
   const cama = (valor, deHoy = true) => ({ valor, deHoy });
   assert.deepEqual(con(['20', cama(90, false)], ['08', cama(100)]), ['s/d', 'falta la ocupación de Piura, Lima y Tumbes'], 'ni la vencida de Piura ni la de Cusco sirven');
-  assert.deepEqual(con(['20', cama(90)], ['24', cama(10)]), ['1', 'al menos: Piura · falta la ocupación de Lima']);
-  assert.deepEqual(con(['24', cama(10)]), ['0', 'de 1 con dato · falta la ocupación de Piura y Lima']);
+  assert.deepEqual(con(['20', cama(90)], ['24', cama(10)]), ['1', 'al menos: Piura · falta la ocupación de Lima · del 3 ene al 30 ene']);
+  assert.deepEqual(con(['24', cama(10)]), ['0', 'de 1 con dato · falta la ocupación de Piura y Lima · del 3 ene al 30 ene']);
 });
 
 test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () => {
@@ -101,7 +101,7 @@ test('una cama de hace un mes no llega al cruce como si fuera de hoy', async () 
 });
 
 test('los números cercanos no toman el quinto día, y dicen qué días llegaron de verdad', () => {
-  const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), nivelMinimo: 3, cantidad });
+  const km = (k, cantidad) => ({ que: 'km_vias', dia: dia(k), ambito: { nivel: 'departamento', codigo: '20', nombre: 'Piura' }, nivelMinimo: 3, cantidad });
   const l = lee(doc([rio('20', 0, 0), rio('20', 1, 0), rio('20', 2, 0), rio('20', 3, 0), rio('20', 4, 3)], { expuestos: [km(4, 25)] }));
   assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'km-vias').grande, numero(l, 'km-vias').extra], ['0', '0', 'hasta el jue 7'], 'los 25 km son del viernes');
   const solo = lee(doc([rio('20', 2, 3)], { expuestos: [km(2, 25)] }));
@@ -132,6 +132,25 @@ test('cada día en rojo necesita su lista: si falta alguna, no se dice cero y lo
   assert.deepEqual(x([e(0, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, hoy; falta la lista del mar 5']);
   assert.deepEqual(x([e(1, 5)], rio('20', 0, 3), rio('20', 1, 3)), ['5', 'al menos, el mar 5; falta la lista de hoy']);
   assert.deepEqual(x([e(0, 5), e(1, 7)], rio('20', 0, 3), rio('20', 1, 3)), ['7', 'el mar 5, el peor día']);
+});
+
+test('la lista se busca por departamento y día: con uno en rojo sin ninguna fila, es «al menos» y lo que daría cero es s/d', () => {
+  const e = (codigo, que, cantidad, k = 0) => ({ que, dia: dia(k), ambito: { nivel: 'departamento', codigo, nombre: codigo }, cantidad, total: 100, nivelMinimo: 3 });
+  const x = (expuestos, ...rios) => ['km-vias', 'centros-salud'].map((id) => { const y = numero(lee(doc(rios, { expuestos })), id); return [y.grande, y.extra]; });
+  const dos = [rio('13', 0, 3), rio('14', 0, 3)];
+  assert.deepEqual(x([e('13', 'km_vias', 12)], ...dos), [['12', 'al menos, hoy; falta la lista de Lambayeque'], ['s/d', 'No llegó la lista de lo expuesto']]);
+  assert.deepEqual(x([e('13', 'km_vias', 12), e('14', 'km_vias', 3)], ...dos), [['15', 'hoy, el peor día'], ['0', 'solo hoy']], 'con alguna fila su lista llegó, y lo que no figura es cero');
+  assert.equal(x([e('13', 'km_vias', 12)], dos[0], rio('14', 0, 2))[1][0], '0', 'en naranja no hace falta');
+});
+
+test('los tres números del dengue dicen su periodo, de cerca y en la sala: no son de estos cuatro días', () => {
+  const lejano = { ...DENGUE, periodo: { desde: '2027-01-10', hasta: '2027-02-06' } };
+  const camas = { deptos: new Map([['20', { valor: 90, deHoy: true }]]) };
+  for (const con of [camas, { deptos: new Map(['20', '24', '15'].map((c) => [c, { valor: 10, deHoy: true }])) }]) {
+    const l = lee(doc([]), lejano), son = temasPrevistos(l, { camas: con }).flatMap((t) => t.numeros).filter((x) => x.capa === 'dengue-viene');
+    assert.equal(son.length, 3);
+    for (const x of son) { assert.match(x.extra, /del 10 ene al 6 feb/, x.id); assert.match(x.sala, /10 ene–6 feb/, x.id); }
+  }
 });
 
 test('en la sala, lo expuesto con un día sin su lista también dice «al menos»', () => {

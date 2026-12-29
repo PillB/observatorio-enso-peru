@@ -168,16 +168,17 @@ function peorDia(suyos) {
   for (const e of suyos.filter((x) => x.nivelMinimo === 3)) dias.set(e.dia, (dias.get(e.dia) || 0) + e.cantidad);
   return mayor([...dias], ([, v]) => v) || [null, 0];
 }
-/** Los días cercanos con algún río en rojo de los que no llegó nada expuesto. El modelo de ríos solo lista lo que está expuesto: con un día en rojo,
- * una lista vacía es una lista que falta, y no un cero. */
+/** De qué ríos en rojo no llegó nada expuesto: el día, si falta entero, o el departamento. En la corrida del 28 de diciembre los 78 en rojo traían alguna
+ * fila, así que un departamento en rojo sin ninguna es una lista que falta, y no un cero. */
 function sinLista({ niveles, hoy }, lista) {
-  const con = new Set(lista.map((x) => x.dia));
-  return [...new Set(niveles['rios-viene'].filter((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy) && !con.has(x.dia)).map((x) => x.dia))].sort();
+  const con = new Set(lista.flatMap((x) => [x.dia, `${dep(x.ambito.codigo)} ${x.dia}`])), rojos = niveles['rios-viene'].filter((x) => x.rango === 3 && enPlazo(x.dia, JUNTOS, hoy));
+  const dias = rojos.filter((x) => !con.has(x.dia)).map((x) => x.dia).sort(), deptos = rojos.filter((x) => con.has(x.dia) && !con.has(`${x.codigo} ${x.dia}`)).map((x) => DEP_NAMES[x.codigo]);
+  return [...new Set([...dias.map((d) => elDia(d, hoy)), ...deptos])];
 }
-/** Cuándo es lo más alto y, si a un día en rojo le falta su lista, que es «al menos» y cuál falta. */
+/** Cuándo es lo más alto y, si a un río en rojo le falta su lista, que es «al menos» y cuál falta. */
 function cuandoExpuesto(dia, plazo, faltan, hoy) {
   if (!dia) return plazo;
-  return faltan.length ? `al menos, ${elDia(dia, hoy)}; falta la lista de ${enumera(faltan.map((d) => elDia(d, hoy)), 3)}`.replace('de el ', 'del ') : `${elDia(dia, hoy)}, el peor día`;
+  return faltan.length ? `al menos, ${elDia(dia, hoy)}; falta la lista de ${enumera(faltan, 3)}`.replace('de el ', 'del ') : `${elDia(dia, hoy)}, el peor día`;
 }
 /** Lo que queda junto a ríos en rojo, el día en que más queda. Se suma por día y no entre días: es la misma posta. */
 function expuesto(leido, id, cual, que) {
@@ -218,7 +219,7 @@ function sinHolgura({ dengue }, camas) {
   const { leidos, faltan } = camasDonde(dengue, camas);
   if (faltan.length && !leidos.length) return { ...nada, extra: queFalta(faltan) };
   const son = leidos.filter(([, v]) => v.valor >= LLENAS).sort((a, b) => b[1].valor - a[1].valor), dicho = son.length ? enumera(son.map(([nombre]) => nombre), 3) : `de ${fmtNumber(leidos.length)} con dato`;
-  return { ...nada, hay: true, grande: fmtNumber(son.length), sala: deLejos('dengue-viene', '', faltan.length ? `faltan ${fmtNumber(faltan.length)} dep.` : ''), extra: juntos(faltan.length && son.length ? `al menos: ${dicho}` : dicho, queFalta(faltan)) };
+  return { ...nada, hay: true, grande: fmtNumber(son.length), sala: deLejos('dengue-viene', enCorto(dengue), faltan.length ? `faltan ${fmtNumber(faltan.length)} dep.` : ''), extra: juntos(faltan.length && son.length ? `al menos: ${dicho}` : dicho, queFalta(faltan), periodoDe(dengue)) };
 }
 
 /** Una emergencia de suministro que ya tiene fecha: «Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al …)». */
