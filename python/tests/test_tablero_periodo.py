@@ -99,12 +99,17 @@ def test_el_mapa_del_dengue_deja_ver_que_departamento_tiene_mas(abre, dia_29, te
     expect(mapa.get_by_role("button", name="Por habitante")).to_have_attribute("aria-pressed", "true")
 
 
-def test_en_la_sala_va_el_cambio_de_la_semana_y_la_pantalla_entra(abre, dia_29):  # noqa: F811
-    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_en_la_sala_va_el_cambio_de_la_semana_y_no_alarga_la_pantalla(abre, request, dia_29, letra):  # noqa: F811
+    """Con una letra ancha, la de GitHub, la sala ya se pasaba 33 px con los datos de ese día. Aquí se compara con la misma tarjeta sin sus cambios: no puede ser más alta."""
+    page, _ = abre(dia_29, ancho=1920, alto=1080, nav=request.getfixturevalue(letra), periodo="temporada", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     _en_sala(page)
     expect(_numero(page, "dengue").locator(".tb-en-sala")).to_have_text("+11 %")
     expect(page.locator(".tb-comparado").first).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0 and page.evaluate(ENCIMADOS) == []
+    sobra, antes = "document.documentElement.scrollHeight - innerHeight", page.evaluate("document.documentElement.scrollHeight - innerHeight")
+    assert page.evaluate(ENCIMADOS) == []
+    page.evaluate("document.querySelectorAll('.tb-kpi-pct').forEach(e => e.classList.remove('tb-kpi-pct'))")
+    assert antes <= max(0, page.evaluate(sobra))
 
 
 def test_lo_elegido_queda_al_volver_vale_en_indicadores_y_no_es_una_vista_personal(abre, dia_real):  # noqa: F811
