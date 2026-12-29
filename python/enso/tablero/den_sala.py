@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional
 
 import httpx
 
@@ -33,6 +34,7 @@ from ..textnorm import fold
 from . import ext_cdc
 from .den_modelo import al_codigo_de_la_serie
 from .ext_base import FuenteCaida
+from .ext_salud import previa, se_de
 
 PAGINA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue"
 APLICACION = PAGINA.partition("?")[0]
@@ -43,6 +45,14 @@ SIN_CASOS = "No se presentan casos"
 TOPE_S, ESPERA_INICIO_S, ESPERA_S = 240, 60, 25
 #: Cuánto puede faltar sin invalidar la lectura: casos en distritos que no se reconocen, y diferencia de sumas.
 TOLERANCIA = 0.01
+#: Una casilla con menos casos que estos no se publica: podría señalar a una persona.
+PRIVADO = 5
+#: Desde cuántas casillas se mira si la tabla está copiada. Desde 2018, la semana con menos distritos con casos tuvo 12.
+CASILLAS = 12
+#: Y en un solo departamento o provincia: desde 2018, con ocho o más nunca fueron todas múltiplos de un mismo número.
+CASILLAS_LUGAR = 8
+#: Cuántos nombres que no se reconocen se dicen; de los demás, solo cuántos son.
+NOMBRA = 10
 _CORTE = re.compile(r"Corte diario:\s*(\d{2})-(\d{2})-(\d{4})")
 _TITULO = re.compile(r"Casos de dengue según semana epidemiológica - (?P<lugar>.+?), (?P<anio>\d{4})")
 
@@ -202,7 +212,7 @@ def _filas(tabla: dict, columna: str, semanas: int) -> list[tuple[str, list[int]
     for i, nombre in enumerate(d[columna]):
         casos = [d[str(s)][i] if str(s) in d else 0 for s in range(1, semanas + 1)]
         if any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for n in casos):
-            raise FuenteCaida(f"{nombre}: una semana no trae un número de casos")
+            raise FuenteCaida(f"{_legible(str(nombre))}: una semana no trae un número de casos")
         filas.append((str(nombre), casos))
     return filas
 
@@ -211,9 +221,11 @@ def _suma(filas) -> list[int]:
     return [sum(c) for c in zip(*filas)]
 
 
-def _ultima(datos: dict) -> int:
+def _ultima(datos: dict, empezadas: int) -> int:
+    """La última que trae. Las que ya habían empezado vienen seguidas; de las demás, un caso con la fecha mal escrita puede dejar un hueco."""
     semanas = sorted(int(k) for k in datos if k.isdigit())
-    if semanas != list(range(1, len(semanas) + 1)) or not 1 <= len(semanas) <= 53:
+    ya = [s for s in semanas if s <= empezadas]
+    if not semanas or ya != list(range(1, len(ya) + 1)) or semanas[-1] > 53:
         raise FuenteCaida(f"las semanas de la tabla nacional no son seguidas: {semanas[:3]}…{semanas[-3:]}")
     return semanas[-1]
 
@@ -271,10 +283,69 @@ def _legible(nombre: str) -> str:
 
 
 def _avisa_perdidos(perdidos: list[tuple[str, int]], total: int) -> list[dict]:
+    dichos, mas = sorted(perdidos, key=lambda p: -p[1])[:NOMBRA], len(perdidos) - NOMBRA
     if sum(n for _, n in perdidos) > TOLERANCIA * total:
-        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(_legible(n) for n, _ in perdidos))
+        raise FuenteCaida("hay distritos que no se reconocen con más del 1 % de los casos: " + "; ".join(_legible(n) for n, _ in dichos))
     return [aviso("den-sin-codigo", f"{_legible(n)}: no está en la lista de distritos y no entra en el orden"
-                  f" ({f'{c} casos' if c >= 5 else 'menos de 5 casos'} en el año).") for n, c in perdidos]
+                  f" ({f'{c} casos' if c >= PRIVADO else 'menos de 5 casos'} en el año).") for n, c in dichos] + (
+        [aviso("den-sin-codigo", f"Otros nombres que no están en la lista de distritos y no entran en el orden: {mas}.")] if mas > 0 else [])
+
+
+def _empezadas(anio: int, corte: date) -> int:
+    """Cuántas semanas de ese año habían empezado el día del corte."""
+    hoy = se_de(corte)
+    return hoy[1] if hoy[0] == anio else (previa(anio + 1, 1)[1] if hoy[0] > anio else 0)
+
+
+def _en_fecha(anio: int, pais: list[int], corte: date) -> tuple[int, list[dict]]:
+    """Cuántas semanas valen. Una que no había empezado el día del corte, o que ese año no tiene, no puede traer casos: con unos pocos es una
+    fecha mal escrita y no se cuentan; con más, la tabla es de otro año. En enero la página puede cambiar de año en el título y seguir con la
+    tabla del que terminó: cuadra todo, y diciembre pasaría por el año nuevo."""
+    valen = min(len(pais), _empezadas(anio, corte))
+    if sum(pais[valen:]) > TOLERANCIA * sum(pais) or not valen:
+        raise FuenteCaida(f"trae hasta la semana {len(pais)} de {anio} y su corte es del {corte}")
+    return valen, [aviso("den-semana-futura", f"La fuente trae unos pocos casos en semanas de {anio} que no habían empezado el {corte:%d/%m/%Y}: "
+                         "no se cuentan.")] * any(pais[valen:])
+
+
+def _veces(casillas: Iterable[int], desde: int) -> int:
+    """Por cuánto está multiplicado todo: 1 si nada, o si hay muy pocas casillas para saberlo (``tools.deriva_dengue --umbrales``). Solo con las que se
+    publican: si se miraran también las de 1 a 4, decir que todas son múltiplos de 3 diría que cada una de esas es un 3."""
+    con = [n for n in casillas if n >= PRIVADO]
+    return math.gcd(*con) if len(con) >= desde and len(set(con)) > 1 else 1
+
+
+def _contada_una_vez(casos: dict[str, list[int]]) -> None:
+    """Un cruce que repite cada fila al armar la tabla deja todas las sumas cuadrando, y cada casilla sale por dos."""
+    if _veces((n for v in casos.values() for n in v), CASILLAS) > 1:
+        raise FuenteCaida("los casos de todos los distritos son múltiplos de un mismo número: la fuente los está contando varias veces")
+
+
+def por_lugar(casos: dict[str, list], largo: int) -> dict[str, list]:
+    """Las series de cada departamento (``largo`` 2) o de cada provincia (4)."""
+    out: dict[str, list] = {}
+    for codigo, v in sorted(casos.items()):
+        out.setdefault(codigo[:largo], []).append(v)
+    return out
+
+
+def nombra(codigo: str) -> str:
+    """El departamento, o la provincia con el suyo."""
+    dep = gazetteer().deps[codigo[:2]]["name"]
+    return dep if len(codigo) == 2 else f"Provincia de {gazetteer().provs[codigo]['name']}, {dep}"
+
+
+def sin_repetir(lugares: Iterable[str]) -> list[str]:
+    """Si sale el departamento entero, sus provincias ya no se dicen."""
+    todos = set(lugares)
+    return sorted(c for c in todos if len(c) == 2 or c[:2] not in todos)
+
+
+def _avisa_dobles(casos: dict[str, list[int]]) -> list[dict]:
+    """La sala se pide departamento por departamento: uno solo puede venir repetido, o una de sus provincias."""
+    dobles = [c for largo in (2, 4) for c, filas in por_lugar(casos, largo).items() if _veces((n for v in filas for n in v), CASILLAS_LUGAR) > 1]
+    return [aviso("den-doble", f"{nombra(c)}: todas las cifras de 5 casos o más de sus distritos son múltiplos de un mismo número. La fuente puede estar contándolos "
+                  "varias veces: compruébelo antes de usar su lugar en la lista.") for c in sin_repetir(dobles)]
 
 
 def matriz(crudo: bytes) -> Lectura:
@@ -283,14 +354,18 @@ def matriz(crudo: bytes) -> Lectura:
     anios = {_TITULO.search(t["titulo"])["anio"] for t in tablas.values()}
     if len(anios) != 1:
         raise FuenteCaida(f"las tablas son de años distintos: {sorted(anios)}")
-    semanas = _ultima(tablas[PAIS]["datos"])
+    anio = int(anios.pop())
+    semanas = _ultima(tablas[PAIS]["datos"], _empezadas(anio, corte))
     nacional = _filas(tablas[PAIS], "Departamento", semanas)
     if not nacional:
         raise FuenteCaida("la tabla nacional llegó vacía")
     pais, armado = _suma([c for _, c in nacional]), _Pais(tablas, semanas)
     malas = {_legible(n): dif for n, casos in nacional if (dif := armado.departamento(n, casos))}
     avisos = _avisa_sumas(malas, sum(pais)) + _avisa_perdidos(armado.perdidos, sum(pais))
-    return Lectura(corte, int(anios.pop()), armado.casos, pais, avisos)
+    valen, sobran = _en_fecha(anio, pais, corte)
+    casos = {c: v[:valen] for c, v in armado.casos.items()}
+    _contada_una_vez(casos)
+    return Lectura(corte, anio, casos, pais[:valen], avisos + sobran + _avisa_dobles(casos))
 
 
 def main(argv: Optional[list[str]] = None) -> int:
