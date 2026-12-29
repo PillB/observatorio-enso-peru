@@ -21,10 +21,21 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T483 | «Propuesta del equipo, no un aviso oficial» va una vez al final del cálculo de un tema, y no en cada indicador; lo que pone una institución dice cuál | Repetirlo hasta once veces | Hay que llegar al final para leerlo |
 | T484 | «¿Qué tan probable?» solo en los pronósticos | «Es un hecho informado, no un pronóstico» en cada hecho | Ninguno: «¿Ya pasa?» ya lo contesta |
 
+| T485 | Diarreas, neumonía y respiratorias no llevan flecha ni «mejoró» mientras su semana todavía recibe casos; va el cambio de las dos últimas semanas completas | «▼ −7 %, mejoró», que comparaba una semana a medias: la siguiente ya era más alta | Con el boletín de hoy ninguna enfermedad lleva flecha |
+| T486 | «9 cerrados» junto a los tramos dañados por huaico, y al pasar dice que también cuentan entre los cerrados | Dos números que se podían sumar: 16 y 15 son 22, no 31 | Un dato más en ese renglón |
+| T487 | El agua nombra el departamento cuya empresa dejó de anotar, y al pasar dice cuál y desde cuándo | Un total que parecía de todo el país | Un renglón más en una portátil |
+| T488 | Camas con dengue dice al pasar cuántas están en sus unidades y cuántas en otros servicios | «198 libres» parecía toda la capacidad en uso | No se ve en la tarjeta: no cabe |
+| T489 | Los cortes de luz de 24 horas van «al menos» | Una cuenta que sigue subiendo, dicha como final | Ninguno |
+| T490 | Las camas se comparan con el mismo día de la semana anterior, y no con ayer | Los domingos y feriados declaran menos hospitales: las libres bajaron 50 de 52 domingos sin que faltaran camas | Las camas con dengue y las de sus unidades quedan sin flecha: el documento no trae su historia por día |
+| T491 | Camas libres dice cuántos departamentos no tienen ninguna de UCI, y al pasar, cuáles | El país en verde los escondía | Un renglón más |
+| T492 | Medicinas dice al pasar que la visita suele ser anterior a la nota | «30 días» parecía la fecha de la falta | Solo se lee al pasar |
+
 En la sala, sin las marcas la pantalla entra entera también con una letra más ancha. Con las marcas puestas y esa letra, el día de prueba más cargado se
 pasa 22 píxeles, igual que antes de este cambio: «camas con dengue» baja a un segundo renglón.
 
 Las marcas que dicen el nivel de un departamento en la lista del mapa, y las de una sección plegada, no se tocan: ahí son el dato.
+
+T485 a T492 salen de una auditoría de los indicadores hecha con el otro equipo. No cambian ningún corte.
 
 ## Lo que se halló al leer todas las explicaciones
 

@@ -4,7 +4,7 @@
 // Cada dato va en un solo tema. «Enfermedades» abre con dengue, leptospirosis, respiratorias y diarreas, cada una con sus casos de
 // la semana y sus fallecidos del año, como lo pidió el dueño. En «Sistema sanitario» va lo que dice si alcanza la atención.
 import { fmtNumber } from '../lib/format.js';
-import { cifra, frenteA, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
+import { cifra, deCamas, frenteA, mismoDia, rangoAntes, semanaDe, sinSubir, todaviaSube } from './cifras.js';
 import { colorDe } from './color-tema.js';
 import { deptosSinLluvia, rangoDe } from './modelo1.js';
 import { diaLima, fechaCorta } from './tiempo.js';
@@ -53,7 +53,7 @@ const enCorto = ({ que }, altos, largo) => (altos ? { corto: que.replace(' naran
 /** ¿Llegaron casi todos los lugares que se comparan? Con menos, la diferencia puede ser de quién informó y no de lo que pasó. */
 const CASI = 0.95;
 /** Lo que cambió una cifra frente al corte de la mañana anterior. ``subirEsPeor``: las camas libres son lo único que mejora al subir. */
-export const desdeAntes = (i, subirEsPeor = true) => (i.anterior ? { delta: i.valor - i.anterior.valor, i, subirEsPeor } : null);
+export const desdeAntes = (i, subirEsPeor = true) => (deCamas(i) ? mismoDia(i, subirEsPeor) : i.anterior ? { delta: i.valor - i.anterior.valor, i, subirEsPeor } : null);
 /** Lo mismo para una cuenta de lugares en naranja o rojo: los mismos lugares, antes y ahora. */
 function cuentaAntes(lista) {
   const con = lista.map((i) => ({ i, antes: rangoAntes(i) })).filter((x) => x.antes !== null);
@@ -120,6 +120,11 @@ export const danadaPorHuaico = (i) => VIAS.includes(i.familia) && POR_HUAICO.tes
 /** Ninguna institución lista los huaicos ocurridos. Lo que sí se sabe es qué vías nacionales dañaron. Es una muestra, no el total. */
 /** ¿Llegó la lista de tramos que resume el total del MTC? Trae todos los cerrados; si falta alguno, no se sabe cuáles dañó un huaico. */
 const faltanTramos = (vias, pais) => vias.filter((i) => i.familia === 'tramo' && vivo(i)).length < pais.valor || (pais.denominador > 0 && !vias.some((i) => VIAS.includes(i.familia) && vivo(i)));
+/** [en la tarjeta, al pasar]: los que además están en «tramos de vía cerrados». Sin decirlo se suman dos veces. */
+function yaCerrados(vias) {
+  const k = vias.filter((i) => i.familia === 'tramo' && vivo(i) && danadaPorHuaico(i)).length;
+  return k ? [n(k, 'cerrado', 'cerrados'), `${fmtNumber(k)} también ${k === 1 ? 'cuenta' : 'cuentan'} en «tramos de vía cerrados»`] : ['', ''];
+}
 function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos dañados por huaico', certeza: 'ocurre' };
@@ -127,24 +132,34 @@ function huaicosOcurridos({ lista }, filas) {
   const son = vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length, parte = faltanTramos(vias, pais);
   if (parte && !son) return falta(base, { ...pais, motivo: 'No llegó la lista de tramos' });
   if (parte) Object.assign(base, { que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos' });
-  return dado(base, fmtNumber(son), aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : '', pais, { turno: true, largo: juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`) });
+  const [corto, repetidos] = yaCerrados(vias), mano = aMano > 0 && `${n(aMano, 'registrado', 'registrados')} a mano`;
+  return dado(base, fmtNumber(son), juntos(corto, mano), pais, { turno: true, largo: juntos('de esta semana o aún cerrados', repetidos, mano) });
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */
 const enCuantos = (lista, familia) => { const k = lista.filter((i) => i.familia === familia && i.ambito.nivel === 'departamento' && vivo(i) && i.valor > 0).length; return k ? `en ${fmtNumber(k)} dep.` : ''; };
 const juntos = (...x) => x.filter(Boolean).join('; ');
 
+/** Los departamentos cuya empresa dejó de anotar: [{nombre, motivo}]. Sin nombrarlos, el total parece de todo el país. */
+const callados = (lista) => lista.filter((i) => i.familia === 'agua-cortes' && i.ambito.nivel === 'departamento' && !vivo(i) && / no anota/.test(i.motivo || ''))
+  .map((i) => ({ nombre: i.ambito.nombre, motivo: i.motivo.split(':')[0] }));
+/** «Piura, Tacna y Tumbes». */
+const enLista = (son) => (son.length < 2 ? son.join('') : `${son.slice(0, -1).join(', ')} ${/^I/.test(son.at(-1)) ? 'e' : 'y'} ${son.at(-1)}`);
+/** Hasta dos lugares caben por su nombre; de ahí, cuántos son. */
+const lugares = (son) => (son.length > 2 ? `${fmtNumber(son.length)} dep.` : enLista(son));
 function enAgua({ lista }) {
   const i = dePais(lista, 'agua-cortes'), imprevistos = dePais(lista, 'agua-imprevistos');
   const base = { id: 'agua', que: 'cortes de agua', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i || lista.find((x) => x.fuente === 'sunass-cortes'));
-  return dado(base, fmtNumber(i.valor), juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : ''), i, { cambio: desdeAntes(i) });
+  const sin = callados(lista), que = juntos(enCuantos(lista, 'agua-cortes'), imprevistos && vivo(imprevistos) ? n(imprevistos.valor, 'imprevisto', 'imprevistos') : '');
+  const calla = sin.length ? { corto: `sin dato de ${lugares(sin.map((x) => x.nombre))}`, largo: juntos(que, ...sin.map((x) => `${x.nombre}: ${x.motivo}`)) } : { corto: '', largo: '' };
+  return dado(base, fmtNumber(i.valor), juntos(que, calla.corto), i, { largo: calla.largo, cambio: desdeAntes(i) });
 }
 
 /** Las empresas registran tarde: cero es «ninguno registrado», y no que no hubo. Los de una copia van como atrasados, con su hora. */
 function enLuz({ lista }) {
   const i = dePais(lista, 'luz-cortes'), abiertos = dePais(lista, 'luz-abiertos');
-  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h', corto: 'en 24 horas;', certeza: 'ocurre' };
+  const base = { id: 'luz', que: 'cortes de luz en 24 horas', lejos: 'cortes de luz', linea: 'Cortes de luz', breve: 'en 24 h, al menos', corto: 'en 24 horas, al menos: las empresas registran tarde;', certeza: 'ocurre' };
   if (!lista.length) return null; // un documento de antes de esta fuente no la nombra
   if (!i || i.valor === null) return falta(base, i || lista[0]);
   if (!vivo(i)) return viejo(base, fmtNumber(i.valor), i);
@@ -195,8 +210,8 @@ const frenteAlPico = (valor, pico, sube) => (pico?.valor ? `equivale ${sube ? 'a
  * que ya está completa: en diciembre de 2026 daba «sin cambio» con una semana que subió 39 % en cinco días. */
 const CASO_POR_CASO = ['dengue', 'leptospirosis'];
 const SUBE = 'puede subir';
-/** El cambio en %, ``SUBE`` si la semana se está completando, o ``null`` si no se sabe. */
-const cambioDeSemana = (lista, id, i) => (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta) ? SUBE : cambioDe(lista, id));
+/** El cambio en %, ``SUBE`` si la semana se está completando (en las demás enfermedades lo dice su historia, ``incompletos``: la misma semana que el color no cuenta), o ``null`` si no se sabe. */
+const cambioDeSemana = (lista, id, i) => (i.serie?.incompletos > 0 || (CASO_POR_CASO.includes(id) && todaviaSube(i.nombre, i.datosHasta)) ? SUBE : cambioDe(lista, id));
 /** «al 14 nov»: hasta qué día llega un número atrasado. La sala lo dice al pie del tema, porque ahí el renglón con la semana no se ve. */
 const hastaCuando = (semana, i) => /\bal .+$/.exec(semana)?.[0] || `al ${fechaCorta(diaLima(Date.parse(i.datosHasta)))}`;
 /** Los infectados de la última semana cerrada y los fallecidos del año. */
@@ -208,7 +223,7 @@ const semanal = (id) => (_, filas) => {
   const semana = semanaDe(i.nombre), deSemana = Boolean(semana);
   if (!vivo(i)) return { ...viejo(base, fmtNumber(i.valor), i), extra: juntos(semana, i.motivo), deSemana, hasta: hastaCuando(semana, i) };
   const v = cambioDeSemana(lista, id, i), hubo = typeof v === 'number', pico = frenteAlPico(i.valor, dePais(lista, `${id}-pico`), v === SUBE);
-  return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : v), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
+  return dado(base, fmtNumber(i.valor), juntos(semana, hubo ? frenteALaAnterior(v) : CASO_POR_CASO.includes(id) ? v : ''), i, { deSemana, cambio: hubo ? { delta: v, unidad: ' %', frente: 'la semana anterior', subirEsPeor: true } : null, largo: juntos(semana, hubo ? frenteA(v, 'la semana anterior') : v, pico) });
 };
 
 /** Las camas que informan los hospitales del MINSA y de las regiones: EsSalud y los privados no están, y se dice. */
@@ -217,6 +232,19 @@ const enCamas = (id, familia, que, resto, subirEsPeor = false) => (_, filas) => 
   if (!i || !vivo(i) || i.valor === null) return falta(base, i);
   return dado(base, fmtNumber(i.valor), i.denominador ? `de ${fmtNumber(i.denominador)}` : '', i, { largo: juntos(i.denominador && `de ${fmtNumber(i.denominador)}`, resto), cambio: desdeAntes(i, subirEsPeor) });
 };
+/** Los departamentos sin una sola cama de UCI libre: el total del país puede ir en verde y esconderlos. Los que no tienen UCI (0 de 0) no cuentan. */
+const sinUci = (lista) => lista.filter((i) => i.familia === 'camas-uci-disponibles' && i.ambito.nivel === 'departamento' && vivo(i) && i.valor === 0 && i.denominador > 0).map((i) => i.ambito.nombre).sort((a, b) => a.localeCompare(b, 'es'));
+function enCamasLibres(f, filas) {
+  const x = enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')(f, filas), son = sinUci(filas.find((y) => y.id === 'salud')?.lista || []);
+  return x.hay && son.length ? { ...x, extra: juntos(x.extra, `sin UCI libre: ${lugares(son)}`), largo: `${x.largo}; sin UCI libre en esos hospitales: ${enLista(son)}` } : x;
+}
+/** Las ocupadas por dengue están en cualquier servicio: las libres de sus unidades no son toda la capacidad en uso. Solo si las dos cifras son del mismo corte. */
+function enCamasDengue(f, filas) {
+  const x = enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas con dengue', '', true)(f, filas), lista = filas.find((y) => y.id === 'salud')?.lista || [];
+  const [todas, libres] = ['camas-dengue-ocupadas', 'camas-uviclin-libres'].map((id) => dePais(lista, id)), suyas = libres && vivo(libres) && libres.denominador ? libres.denominador - libres.valor : null;
+  if (!x.hay || suyas === null || libres.datosHasta !== todas.datosHasta || suyas > todas.valor) return x;
+  return { ...x, largo: `${fmtNumber(suyas)} en las unidades solo para dengue y ${fmtNumber(todas.valor - suyas)} en otros servicios` };
+}
 /** «Hospital de Barranca»: de quién es la nota. */
 const ESTABLECIMIENTO = /(?:hospital|red de salud|(?:centro|puesto|establecimiento) de salud|essalud)[^:;,.]*/i;
 /** Cuántos lugares distintos hay en las notas: dos del mismo hospital son un lugar. Si no llegó una por una, lo que dice el total. */
@@ -227,7 +255,7 @@ function lugaresDe(notas, total) {
 function enMedicinas({ lista }) {
   const i = dePais(lista, 'medicinas'), base = { id: 'medicinas', que: 'lugares con falta de medicinas', certeza: 'ocurre' };
   if (!i || !vivo(i) || i.valor === null) return falta(base, i || lista[0]);
-  return dado(base, fmtNumber(lugaresDe(lista.filter((x) => x.familia === 'medicina-falta' && vivo(x)), i.valor)), 'Contraloría, 30 días', i, { largo: 'notas de la Contraloría de los últimos 30 días', cambio: desdeAntes(i) });
+  return dado(base, fmtNumber(lugaresDe(lista.filter((x) => x.familia === 'medicina-falta' && vivo(x)), i.valor)), 'Contraloría, 30 días', i, { largo: 'en notas de la Contraloría de los últimos 30 días; la visita suele ser anterior', cambio: desdeAntes(i) });
 }
 
 /** Cuánta comida llega al mercado mayorista de Lima frente a los mismos días de las cuatro semanas anteriores: lo único diario que se publica de abastecimiento. */
@@ -273,8 +301,8 @@ export const NUMEROS = {
   inundacion: [['rios', enRios], ['lluvia', enLluvia], ['impacto', enVictimas('lluvias')]],
   huaicos: [['quebradas', huaicosOcurridos], ['quebradas', enQuebradas], ['impacto', enVictimas('huaicos')]],
   servicios: [['agua', enAgua], ['transporte', enVias], ['luz', enLuz], ['alimentos', enAlimentos], ['alimentos', enPapa]],
-  sanitario: [['salud', enCamas('camas', 'camas-disponibles', 'camas libres', 'MINSA y regiones')], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
-    ['salud', enCamas('camas-dengue', 'camas-dengue-ocupadas', 'camas con dengue', '', true)], ['medicinas', enMedicinas]],
+  sanitario: [['salud', enCamasLibres], ['salud', enCamas('uviclin', 'camas-uviclin-libres', 'camas libres para dengue')],
+    ['salud', enCamasDengue], ['medicinas', enMedicinas]],
 };
 
 /** Lo que se ve al abrir el tema. El CDC cuenta todas las infecciones respiratorias solo en menores de 5; de toda la población, solo publica la
