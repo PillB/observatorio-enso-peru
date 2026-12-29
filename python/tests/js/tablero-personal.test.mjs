@@ -292,24 +292,44 @@ test('dos pestañas que tocan el mismo tema: quedan los dos cambios, y deshacer 
   assert.deepEqual(D.deshace(dos, [[d, quito]]).ocultos, { tarjetas: { agua: 0 } });
 });
 
-test('las fórmulas se juntan una por una: dos con el mismo nombre quedan las dos, y deshacer borra solo la suya', () => {
+test('las fórmulas se juntan una por una: dos de dos pestañas quedan las dos, y deshacer borra solo la suya', () => {
   const arma = (p, limite, tema) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite, donde: [] }); return P.conNumerosDe(pref, tema, [id], []); };
   const d = P.DE_SIEMPRE, mia = arma(d, 3, 'inundacion'), otra = arma(d, 1, 'huaicos'), juntas = D.conPendiente(otra, d, mia);
   const limiteDe = (p, tema) => p.formulas.find((f) => f.id === p.numeros[tema][0]).limite;
   assert.deepEqual([limiteDe(juntas, 'inundacion'), limiteDe(juntas, 'huaicos'), juntas.formulas.length], [3, 1, 2]);
   const luego = arma(mia, 1, 'huaicos'), sin = D.deshace(luego, [[d, mia]]);
   assert.deepEqual([sin.formulas.map((f) => f.limite), Object.keys(sin.numeros)], [[1], ['huaicos']]);
-  assert.deepEqual(D.conPendiente(luego, mia, P.sinFormula(mia, 'f1')).formulas.map((f) => f.limite), [1], 'una baja pendiente también se aplica');
+  assert.deepEqual(D.conPendiente(luego, mia, P.sinFormula(mia, mia.formulas[0].id)).formulas.map((f) => f.limite), [1], 'una baja pendiente también se aplica');
   assert.ok(P.revisa(JSON.parse(JSON.stringify(juntas))), 'y lo que queda se puede volver a leer');
+});
+
+test('una fórmula borrada no le deja su nombre a otra: nada de la vieja pasa a la nueva', () => {
+  const arma = (p, limite, tema) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'dengue-se', op: 'min', limite, donde: [] }); return P.conNumerosDe(pref, tema, [id], []); };
+  const a = arma(P.DE_SIEMPRE, 3, 'inundacion'), id = a.formulas[0].id, b = arma(P.sinFormula(a, id), 1, 'inundacion'), suya = b.formulas[0].id;
+  assert.notEqual(suya, id);
+  assert.deepEqual(D.conPendiente(b, a, P.conPeso(a, 'inundacion', id, 0)), b, 'un peso pendiente de la vieja');
+  assert.deepEqual(D.conPendiente(b, a, P.sinFormula(a, id)), b, 'la baja pendiente de la vieja');
+  const conCero = P.conPeso(b, 'inundacion', suya, 0);
+  assert.deepEqual(D.deshace(conCero, [[a, P.conPeso(a, 'inundacion', id, 0)]]), conCero, 'deshacer el peso de la vieja');
+  const llena = Array.from({ length: 11 }).reduce((p) => arma(p, 2, 'huaicos'), arma(P.DE_SIEMPRE, 5, 'servicios')), era = llena.numeros.servicios[0];
+  const sin = P.sinFormula(llena, era), otra = arma(sin, 9, 'sanitario'), vuelta = D.deshace(otra, [[llena, sin]]);
+  assert.equal(vuelta.formulas.find((f) => f.id === vuelta.numeros.servicios[0]).limite, 5, 'la tarjeta muestra la suya, y no la de la otra pestaña');
+  assert.equal(P.lee(almacen(JSON.stringify(vuelta)).f).aviso, P.EN_PARTE, 'son trece y caben doce: al releer se dice');
+});
+
+test('con una colisión en la vista de dos pestañas, deshacer deja exactamente la de la otra', () => {
+  const arma = (p, limite, tema) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite, donde: [] }); return P.conNumerosDe(pref, tema, ['rios', 'lluvia', id], ['rios', 'lluvia']); };
+  const d = P.DE_SIEMPRE, a = arma(d, 3, 'inundacion');
+  for (const tema of ['inundacion', 'huaicos']) { const x = arma(d, 1, tema); assert.deepEqual(D.deshace(D.conPendiente(x, d, a), [[d, a]]), x, tema); }
 });
 
 test('al azar, con una sola pestaña deshacer deja la vista de antes, y con otra al lado lo que queda siempre se puede leer', () => {
   let s = 7; const azar = (n) => { s = (s * 1103515245 + 12345) % 2147483648; return Math.floor(s / 65536) % n; };
   const temas = ['servicios', 'inundacion', 'sanitario'];
   const PASOS = [
-    (p) => P.conPliegue(p, ['afuera', 'mapa', 'adentro'][azar(3)], azar(2) === 0), (p) => P.conPeso(p, temas[azar(3)], ['agua', 'luz', 'f1', 'f2'][azar(4)], [0, 0.5, 1][azar(3)]),
+    (p) => P.conPliegue(p, ['afuera', 'mapa', 'adentro'][azar(3)], azar(2) === 0), (p) => P.conPeso(p, temas[azar(3)], ['agua', 'luz', ...p.formulas.map((f) => f.id)][azar(2 + p.formulas.length)], [0, 0.5, 1][azar(3)]),
     (p) => P.conMetodo(p, temas[azar(3)], ['peor', 'medio', 'promedio'][azar(3)]), (p) => P.conOculto(p, 'tarjetas', ['agua', 'salud'][azar(2)], [null, 0, 1][azar(3)]),
-    (p) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite: 1 + azar(5), donde: [] }); return id ? P.conNumerosDe(pref, temas[azar(3)], [id], []) : p; },
+    (p) => { const { pref, id } = P.conFormula(p, { formula: 'contar', medida: 'lluvia-departamentos', op: 'min', limite: 1 + azar(3), donde: [] }); return id ? P.conNumerosDe(pref, temas[azar(3)], [id], []) : p; },
     (p) => (p.formulas.length ? P.sinFormula(p, p.formulas[azar(p.formulas.length)].id) : p), (p) => P.original(p),
   ];
   const pasos = (p, n) => Array.from({ length: n }).reduce((q) => P.revisa(JSON.parse(JSON.stringify(PASOS[azar(PASOS.length)](q)))), p);
@@ -317,6 +337,7 @@ test('al azar, con una sola pestaña deshacer deja la vista de antes, y con otra
     const base = pasos(P.DE_SIEMPRE, azar(5)), a = pasos(base, 1 + azar(4));
     assert.ok(D.mismaVista(D.deshace(a, [[base, a]]), base));
     for (const x of [D.deshace(pasos(a, 2), [[base, a]]), D.conPendiente(pasos(base, 2), base, a)]) {
+      if (x.formulas.length > 12) continue; // esas se dicen al releer
       assert.ok(D.mismaVista(P.revisa(JSON.parse(JSON.stringify(x))), x), JSON.stringify(x));
       assert.equal(new Set(x.formulas.map((f) => f.id)).size, x.formulas.length);
     }

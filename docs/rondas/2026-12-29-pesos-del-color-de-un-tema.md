@@ -85,10 +85,17 @@ Nada que bloquee: tres importantes y dos menores, arregladas con su prueba. Las 
 No lo publicaría sin arreglar tres fallas importantes, todas de ajustes personales y ninguna de un color o una cifra; más una menor. Arregladas con su prueba.
 
 - **Dos pestañas sobre el mismo tema** perdían un peso, o «Deshacer» lo dejaba puesto. El método y cada peso se juntan ahora por separado (`dos pestañas que tocan el mismo tema…`).
-- **Dos fórmulas con el mismo nombre**, armadas en dos pestañas, se confundían. Se juntan una por una, y la que llega después toma un nombre libre (`las fórmulas se juntan una por una…`).
+- **Dos fórmulas con el mismo nombre**, armadas en dos pestañas, se confundían. Se juntan una por una (`las fórmulas se juntan una por una…`).
 - **Una fórmula guardada que esta versión no entiende** dejaba su lugar en el tema, y la siguiente aparecía ahí sin que nadie la eligiera. Ya estaba en el sitio (`una fórmula rota…`).
 - **La lista «No cuentan»** no decía si lo apagado era el criterio del Tablero o el nivel de la institución (`un indicador con regla del equipo…`).
 
 Todo lo de juntar vistas pasó a `deshacer.js`, con 4000 casos al azar: con una sola pestaña, «Deshacer» deja la vista de antes; con dos, lo que queda siempre se puede leer.
 
 - **T474.** Si dos pestañas eligen a la vez los indicadores del mismo tema, se ven los de la que guardó primero. La fórmula de la otra no se pierde: queda en la lista de «Personalizar».
+
+### Comprobación de cierre
+
+Los cuatro arreglos de la ronda 5 quedaron bien, pero el nombre de una fórmula borrada («f1») pasaba a la siguiente. Con dos pestañas, una tarjeta podía mostrar una cuenta que nadie eligió ahí.
+Ahora cada fórmula tiene un nombre que no se repite, y las guardadas con «f1» siguen valiendo (`una fórmula borrada no le deja su nombre a otra…`, `con una colisión en la vista…`).
+
+- **T475.** Si al juntar dos pestañas hay más de doce fórmulas, quedan doce, y al volver a abrir se dice que una parte no se pudo leer.
