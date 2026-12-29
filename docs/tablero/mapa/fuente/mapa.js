@@ -64,7 +64,7 @@ function avisos() {
 
 // --- El diagrama ----------------------------------------------------------------------------------------------------
 
-const PLANO = { amanecio: ['amanecio/afuera', 'amanecio/mapa', 'amanecio/adentro', 'amanecio/proximo'], viene: ['viene/lluvia', 'viene/riesgo', 'viene/medidas', 'viene/senales'] };
+const PLANO = { amanecio: ['amanecio/afuera', 'amanecio/mapa', 'amanecio/adentro', 'amanecio/proximo'], viene: ['viene/afuera', 'viene/mapa', 'viene/medidas', 'viene/senales'] };
 const CABECERA = ['cabecera/titular', 'cabecera/franja', 'cabecera/menu', 'cabecera/botones'];
 
 const tarjeta = (id) => {

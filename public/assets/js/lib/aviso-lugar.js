@@ -157,7 +157,7 @@ function plazoPorZonas(a, code, now) {
 export function vigencia(a, code, now) {
   const z = plazoPorZonas(a, code, now);
   if (z) return z;
-  if (esFecha(a.valid?.until)) return plazo(a.valid, now);
+  if (esFecha(a.valid?.until)) return `${a.valid.observed && Date.parse(a.valid.until) < now ? 'detectado ' : ''}${plazo(a.valid, now)}`;
   const falta = a.note ? '' : 'no dice hasta cuándo'; // el de un río lo dice en su nota (enso/rios.py)
   return [esFecha(a.date) && `publicado ${dicho(a.date, now)}`, falta].filter(Boolean).join('; ');
 }

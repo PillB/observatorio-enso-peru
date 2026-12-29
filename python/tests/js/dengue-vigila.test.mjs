@@ -63,6 +63,15 @@ test('avisa lo que pide que alguien haga algo, y no lo que se arregla solo', asy
   assert.doesNotMatch(pide.issues[0].body, /den-silencio/);
 });
 
+test('un salto del total del país, o un departamento contado dos veces, abre la incidencia: nadie más lo comprueba', async () => {
+  for (const codigo of ['den-pais-salta', 'den-doble']) {
+    const m = mundo();
+    await m.mira(con('2026-12-28', codigo), HOY);
+    assert.deepEqual(m.hechos, ['abre'], codigo);
+    assert.match(m.issues[0].body, new RegExp(`texto de ${codigo}`));
+  }
+});
+
 test('si la corrida falló por algo que no es la fuente, avisa aunque la lista esté al día y no cierra nada', async () => {
   const issues = [];
   await mundo(issues).mira(con('2026-12-28'), HOY, { fallo: 'publicar' });

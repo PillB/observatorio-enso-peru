@@ -218,7 +218,7 @@ def _codigos_del_programa() -> set[str]:
     archivos = [*(ROOT / "python/enso/tablero").glob("den_*.py"), ROOT / "python/enso/tablero/dengue.py"]
     registro = [ROOT / "python/tools/dengue_fuentes.py", ROOT / ".github/workflows/observatory.yml"]
     return {c for f in archivos for c in re.findall(CODIGOS, f.read_text(encoding="utf-8"))} | {
-        c for f in registro for c in re.findall(r"::(den-[a-z-]+):", f.read_text(encoding="utf-8"))}
+        c for f in [*archivos, *registro] for c in re.findall(r"::(den-[a-z-]+):", f.read_text(encoding="utf-8"))}
 
 
 def test_cada_codigo_esta_explicado_y_la_vigilancia_no_espera_uno_que_no_existe():
