@@ -6,9 +6,13 @@
 Hizo falta porque el examen toma por cierto lo que ve el mismo radar. El 29 de diciembre de 2026 dijo que cerca de Lima había llovido en 57 de cada 100 medias
 horas; el satélite, que en ninguna. Eran ecos chicos. El satélite tampoco es la verdad (no ve la lluvia de nubes bajas), pero se equivoca de otra manera.
 
-La regla se escribió antes de pasar las imágenes por esta cuenta. En Lima cuenta como lluvia el eco más chico de ``MINIMOS`` con el que el radar marca lluvia
-cerca de la ciudad en menos de ``FALSA`` de los casos en que el satélite no ve nada alrededor. Si con ninguno se cumple, no hay examen: ese radar no puede decir que
-llueve. En Piura e Ica, donde una celda ya mide lo mínimo, la cuenta sale igual y no cambia nada sola."""
+La regla, escrita antes de pasar las imágenes por cada cuenta: vale el primer filtro de ``FILTROS`` con el que el radar marca lluvia cerca de la ciudad en menos de
+``FALSA`` de los casos en que el satélite no ve nada alrededor, sin dejar a ciegas más de ``CIEGO`` de lo que ese radar alcanza a ver. Si no lo cumple ninguno, no hay
+examen: ese radar no puede decir que llueve. En Piura e Ica, donde el SENAMHI ya publica la lluvia filtrada, la cuenta sale igual y no cambia nada sola.
+
+La primera vez, solo con el tamaño, no lo cumplió ninguno: con 4 km² todavía marcaba en 47 de cada 100 casos secos. De Lima el SENAMHI publica únicamente la señal sin
+filtrar. Por eso ahora se prueba además sin los sitios que marcan seguido cuando no llueve (aprendidos de los otros días, nunca del que se juzga) y pidiendo que el eco
+esté en varias imágenes seguidas: la lluvia dura y casi todo lo demás titila. Cada filtro también borra lluvia; cuánta, se ve pasando los mismos por Piura, donde sí llovió."""
 from __future__ import annotations
 
 import argparse
@@ -26,14 +30,33 @@ from enso.radar import pronostico as pr, rejilla as rj
 from tools import radar_examen as ex
 
 MINUTO = timedelta(minutes=1)
-MINIMOS = (0.0, 1.0, 2.0, 4.0, 8.0, 16.0)  # km²
-FALSA = 2.0  # %
+MINIMOS = (0.0, 4.0, 8.0, 16.0)  # km²
+IMAGENES = (1, 2, 3)  # en cuántas seguidas tiene que estar el eco, contando la que se mira
+SE_MUEVE_KM = 3.0  # de una a la otra, a 36 km/h; más lejos es otro eco
+SEGUIDO = (None, 0.1, 0.05, 0.02)  # un sitio que marca en más de esta parte de las imágenes secas no se usa; ``None``: se usan todos
+FALSA, CIEGO = 2.0, 25.0  # %
 RATO = 30 * MINUTO  # se compara lo que pasó en la media hora de después de cada emisión
 HOLGURA = 20 * MINUTO  # el satélite se mira desde un poco antes y hasta un poco después: su lluvia puede ir adelantada o atrasada
 ALREDEDOR_KM = 15  # y desde más lejos que el radar, porque también puede caer corrida
+SEGUIDAS = 7 * MINUTO  # con más entre dos imágenes del radar, no son seguidas
 HUECO = 25 * MINUTO  # con más entre dos imágenes del satélite, no se sabe
 TRAMO = timedelta(hours=12)  # se baja de a medio día, para no tenerlo todo en la memoria
 CLASES, SIN_DATO = (0.1, pr.UMBRALES["lluvia"], pr.UMBRALES["fuerte"]), 255  # mm/h
+
+
+class Filtro(NamedTuple):
+    """``km2``: el eco más chico que cuenta; ``imagenes``, de ``IMAGENES``; ``seguido``, de ``SEGUIDO``."""
+
+    km2: float
+    imagenes: int = 1
+    seguido: Optional[float] = None
+
+    def __str__(self) -> str:
+        return f"{self.km2:g} km²" + (f", {self.imagenes} imágenes" if self.imagenes > 1 else "") + (f", sin lo que marca más de {100 * self.seguido:g} %" if self.seguido else "")
+
+
+#: Del que menos borra al que más.
+FILTROS = tuple(Filtro(k, n, p) for k in MINIMOS for n in IMAGENES for p in SEGUIDO)
 
 
 class Satelite(NamedTuple):
@@ -98,6 +121,45 @@ def que_vio(clave: str, sat: Satelite, desde: datetime, hasta: datetime) -> Opti
     return seco, pr.cerca(clase, r.cerca, r.km) >= 2
 
 
+# --- Los sitios que marcan sin lluvia -------------------------------------------------------------------------------
+
+def _secas(s: ex.Serie, sat: Satelite) -> tuple[np.ndarray, np.ndarray]:
+    """Por día y celda: en cuántas imágenes el satélite no veía nada alrededor, y en cuántas de esas marcó lluvia el radar."""
+    dias = np.array([ex._dia(h) for h in s.horas])
+    veces, marcas = (np.zeros((np.unique(dias).size, *s.lluvia[0].shape), np.int32) for _ in range(2))
+    for h, x, d in zip(s.horas, s.lluvia, np.searchsorted(np.unique(dias), dias)):
+        vio = que_vio(s.clave, sat, h, h)
+        if vio is not None:
+            veces[d] += vio[0]
+            marcas[d] += vio[0] & (np.nan_to_num(x) >= pr.UMBRALES["lluvia"])
+    return veces, marcas
+
+
+def sin_seguidos(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], parte: Optional[float]) -> tuple[ex.Serie, float]:
+    """Sin las celdas que marcan en más de esa parte de las imágenes secas de los otros días, ni las de al lado. Ahí ya no se sabría si llueve: qué parte de lo que
+    el radar ve se queda así a ciegas (%) va aparte, porque en la cuenta esas celdas quedan como si no marcaran."""
+    if parte is None:
+        return s, 0.0
+    veces, marcas = secas
+    malas = (marcas.sum(0) - marcas) > parte * np.maximum(veces.sum(0) - veces, 1)
+    malas = np.array([cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0 for m in malas])
+    dias = np.array([ex._dia(h) for h in s.horas])
+    cual = np.searchsorted(np.unique(dias), dias)
+    return s._replace(lluvia=[np.where(malas[d], np.nan, x).astype(np.float32) for x, d in zip(s.lluvia, cual)]), round(100 * float(malas[:, rj.alcanza(s.clave)].mean()), 1)
+
+
+def que_duran(s: ex.Serie, imagenes: int) -> ex.Serie:
+    """Solo los ecos que ya venían, ahí o cerca, en las imágenes de justo antes. Mira para atrás y nunca para adelante, como tendría que hacerlo la página. En la primera
+    imagen, o después de un hueco, no se sabe y no se borra nada. La lluvia débil se queda: no cuenta como lluvia, pero dice de qué tamaño es el eco."""
+    lado, sale, van = rj.REJILLAS[s.clave].km, [], np.zeros(s.lluvia[0].shape, np.float32)
+    for k, x in enumerate(s.lluvia):
+        marca = np.nan_to_num(x) >= pr.UMBRALES["lluvia"]
+        sigue = k > 0 and s.horas[k] - s.horas[k - 1] <= SEGUIDAS
+        van = marca * np.minimum(pr.cerca(van, SE_MUEVE_KM, lado) + 1, imagenes) if sigue else marca * np.float32(imagenes)
+        sale.append(np.where(marca & (van < imagenes), 0, x).astype(np.float32))
+    return s._replace(lluvia=sale)
+
+
 # --- La comparación -------------------------------------------------------------------------------------------------
 
 def _casos(s: ex.Serie, sat: Satelite) -> Iterator[tuple[np.ndarray, np.ndarray, np.ndarray]]:
@@ -109,31 +171,49 @@ def _casos(s: ex.Serie, sat: Satelite) -> Iterator[tuple[np.ndarray, np.ndarray,
             continue
         sabe = pr.cerca(np.isnan(vio).astype(np.float32), r.cerca, r.km).ravel()[celdas] == 0
         marca = pr.cerca(np.nan_to_num(vio), r.cerca, r.km).ravel()[celdas] >= pr.UMBRALES["lluvia"]
-        yield marca, otro[0].ravel()[celdas] & sabe, otro[1].ravel()[celdas] & sabe
+        yield np.stack([marca & sabe, otro[0].ravel()[celdas] & sabe, otro[1].ravel()[celdas] & sabe, sabe])
 
 
 def _pct(parte: int, total: int) -> Optional[float]:
     return round(100 * parte / total, 1) if total else None
 
 
+def _cuenta(marca: np.ndarray, seco: np.ndarray, llueve: np.ndarray, sabe: np.ndarray) -> dict:
+    duda, marcas = sabe & ~seco & ~llueve, int(marca.sum())
+    return {"secos": int(seco.sum()), "marcaEnSecoPct": _pct(int((marca & seco).sum()), int(seco.sum())),
+            "dudosos": int(duda.sum()), "marcaEnDudaPct": _pct(int((marca & duda).sum()), int(duda.sum())),
+            "conLluvia": int(llueve.sum()), "marcaConLluviaPct": _pct(int((marca & llueve).sum()), int(llueve.sum())),
+            "marcasEnSecoPct": _pct(int((marca & seco).sum()), marcas)}
+
+
 def compara(s: ex.Serie, sat: Satelite) -> dict:
-    """De las veces que el satélite no ve nada, en cuántas marca lluvia el radar; y de las que ve lluvia, en cuántas también la marca."""
-    juntos = [np.concatenate(x) for x in zip(*_casos(s, sat))]
-    sale = {}
-    for nombre, donde in (("todo", True), ("ciudad", ex._junto_a_la_ciudad(s.clave).ravel()[ex.celdas_de(s.clave)])):
-        cuales = np.broadcast_to(donde, ex.celdas_de(s.clave).shape)
-        marca, seco, llueve = (x.reshape(-1, cuales.size)[:, cuales] for x in juntos) if juntos else (np.zeros((0, 1), bool),) * 3
-        sale[nombre] = {"secos": int(seco.sum()), "marcaEnSecoPct": _pct(int((marca & seco).sum()), int(seco.sum())),
-                        "conLluvia": int(llueve.sum()), "marcaConLluviaPct": _pct(int((marca & llueve).sum()), int(llueve.sum()))}
+    """De las veces que el satélite no ve nada, en cuántas marca lluvia el radar; de las que ve algo cerca pero no lluvia ahí (``dudosos``); y de las que ve lluvia. Y al
+    revés, ``marcasEnSecoPct``: de lo que marca el radar, qué parte cae donde el satélite no ve nada."""
+    ciudad = ex._junto_a_la_ciudad(s.clave).ravel()[ex.celdas_de(s.clave)]
+    juntos = np.array(list(_casos(s, sat)), bool).reshape(-1, 4, ciudad.size)
+    return {nombre: _cuenta(*(juntos[:, k][:, donde] for k in range(4))) for nombre, donde in (("todo", np.ones_like(ciudad)), ("ciudad", ciudad))}
+
+
+def _sirve(x: dict) -> bool:
+    ciudad = x["ciudad"]
+    return ciudad["secos"] > 0 and ciudad["marcaEnSecoPct"] < FALSA and x["aCiegasPct"] <= CIEGO
+
+
+def elige(clave: str, tabla: dict[Filtro, dict]) -> Optional[Filtro]:
+    """El filtro, por la regla de arriba; ``None`` si con ninguno se le puede creer a ese radar."""
+    if clave != "LIM":
+        return Filtro(rj.MINIMO_KM2)
+    return next((f for f in FILTROS if f in tabla and _sirve(tabla[f])), None)
+
+
+def ratos(s: ex.Serie) -> list[list[int]]:
+    """De cada media hora: minutos desde la primera imagen, y en cuántas de cada 100 celdas de cerca de la ciudad marcó lluvia. Para ver si viene de a ratos."""
+    r, cerca, sale = rj.REJILLAS[s.clave], ex._junto_a_la_ciudad(s.clave) & rj.alcanza(s.clave), []
+    for i in ex.emisiones(s):
+        vio = ex.paso(s, s.horas[i], s.horas[i] + RATO)
+        if vio is not None:
+            sale.append([int((s.horas[i] - s.horas[0]) / MINUTO), round(100 * float((pr.cerca(np.nan_to_num(vio), r.cerca, r.km)[cerca] >= pr.UMBRALES["lluvia"]).mean()))])
     return sale
-
-
-def elige(clave: str, tabla: dict[float, dict]) -> Optional[float]:
-    """El eco más chico que cuenta como lluvia, por la regla de arriba; ``None`` si con ninguno se le puede creer a ese radar."""
-    fijo = rj.REJILLAS[clave].celdas_de(rj.MINIMO_KM2) == 1
-    if fijo:
-        return rj.MINIMO_KM2
-    return next((km2 for km2, x in sorted(tabla.items()) if x["ciudad"]["secos"] and x["ciudad"]["marcaEnSecoPct"] < FALSA), None)
 
 
 # --- Cómo son los ecos ----------------------------------------------------------------------------------------------
@@ -145,7 +225,7 @@ def _tamanos(s: ex.Serie) -> dict:
         fuerte = np.nan_to_num(x) >= pr.UMBRALES["lluvia"]
         _, e, m, _ = cv2.connectedComponentsWithStats((np.nan_to_num(x) >= pr.ECO).astype(np.uint8), connectivity=8)
         areas += [float(m[n, cv2.CC_STAT_AREA] * km2) for n in np.unique(e[fuerte]) if n]
-        if k + 1 < len(s.lluvia) and s.horas[k + 1] - s.horas[k] <= 7 * MINUTO:
+        if k + 1 < len(s.lluvia) and s.horas[k + 1] - s.horas[k] <= SEGUIDAS:
             siguiente = cv2.dilate((np.nan_to_num(s.lluvia[k + 1]) >= pr.UMBRALES["lluvia"]).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
             siguen, total = siguen + int((fuerte & siguiente).sum()), total + int(fuerte.sum())
     return {"ecosPorImagen": round(len(areas) / max(len(s.lluvia), 1), 1), "km2": [round(float(q), 2) for q in np.quantile(areas, (0.1, 0.5, 0.9, 0.99))] if areas else None,
@@ -162,11 +242,20 @@ def _donde(s: ex.Serie) -> dict:
             "porRumbo": [[_pct(int(veces[z & (rumbo == k)].sum()), total) for k in range(12)] for z in anillos]}
 
 
+def _filtrada(s: ex.Serie, secas: tuple[np.ndarray, np.ndarray], f: Filtro) -> tuple[ex.Serie, float]:
+    limpia, ciego = sin_seguidos(s, secas, f.seguido)
+    return ex.sin_sueltos(que_duran(limpia, f.imagenes), f.km2), ciego
+
+
 def informe(s: ex.Serie, sat: Satelite, previos: Path = ex.PESOS) -> dict:
-    tabla = {km2: compara(ex.sin_sueltos(s, km2), sat) for km2 in MINIMOS}
-    minimo = elige(s.clave, tabla)
-    sale = {"radar": s.clave, "ecos": {**_tamanos(s), **_donde(s)}, "segunElMinimo": {str(k): v for k, v in tabla.items()}, "minimoKm2": minimo}
-    return sale | ({"examen": ex.juzga(ex.sin_sueltos(s, minimo), previos)} if minimo is not None else {})
+    secas, tabla = _secas(s, sat), {}
+    for f in FILTROS:
+        limpia, ciego = _filtrada(s, secas, f)
+        tabla[f] = {**compara(limpia, sat), "aCiegasPct": ciego}
+        print(f"{len(tabla)} de {len(FILTROS)}: {f}", file=sys.stderr, flush=True)
+    filtro = elige(s.clave, tabla)
+    sale = {"radar": s.clave, "ecos": {**_tamanos(s), **_donde(s)}, "ratos": ratos(s), "segunElFiltro": {str(f): tabla[f] for f in FILTROS}, "filtro": filtro and str(filtro)}
+    return sale | ({"examen": ex.juzga(_filtrada(s, secas, filtro)[0], previos)} if filtro else {})
 
 
 def main(argv: Optional[list[str]] = None) -> int:

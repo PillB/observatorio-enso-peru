@@ -177,9 +177,11 @@ aviso de 3 a 6 horas; esta, cuánto vale un pronóstico propio del radar para la
   se borra. Es la idea del [filtro de Gabella](https://www.copernicus.org/erad/online/erad-305.pdf), y con el mismo costo: una tormenta que recién nace no aparece hasta
   que llega a ese tamaño (T385).
 - **El satélite hace de árbitro.** El examen toma por cierto lo que ve el mismo radar, y así no nota un eco que no es lluvia. `tools/radar_ecos.py` lo compara con el
-  satélite a la misma hora y en el mismo lugar. En Lima cuenta como lluvia el eco más chico (0, 1, 2, 4, 8 o 16 km²) con el que el radar marca lluvia cerca de la ciudad
-  en menos del 2 % de los casos en que el satélite no ve nada a 20 km; si con ninguno se cumple, no hay nota y Lima no da pronóstico. La regla se escribió el 29 de
-  diciembre de 2026, antes de pasar las imágenes por esa cuenta. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
+  satélite a la misma hora y en el mismo lugar. Le vale el primer filtro con el que el radar marca lluvia cerca de la ciudad
+  en menos del 2 % de los casos en que el satélite no ve nada a 20 km, sin quedar a ciegas en más del 25 % de lo que alcanza. Si no lo cumple ninguno, no hay nota y
+  Lima no da pronóstico. Hay 48, del que menos borra al que más: el tamaño del eco (desde 0, 4, 8 o 16 km²), que esté en 1, 2 o 3 imágenes seguidas y que no salga de
+  un sitio que marca seguido cuando no llueve (en más del 10, 5 o 2 % de las imágenes secas de los otros días). La regla del 2 % se escribió antes de pasar las
+  imágenes, y los filtros que se agregaron después de que no bastara el tamaño, también antes de probarlos. Cuánta lluvia de verdad borra cada uno se mide en Piura. El satélite no ve la lluvia de nubes bajas, así que no sirve para lo contrario: no se le resta al
   radar una lluvia por no verla él.
 - **Qué lugares se examinan.** Todos los que el radar puede ver, haya llovido ahí o no. Contar solo donde alguna vez marcó lluvia escondía las falsas alarmas. De los
   que tapa un cerro también se anuncia la lluvia que va hacia allá, pero no entra en la cuenta porque el radar no puede comprobarla, y la página lo dice.
