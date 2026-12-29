@@ -1,4 +1,4 @@
-// Documentos de los robots (`tablero-externo/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
+// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
 // interpretarlos.
 //
 // El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
@@ -69,8 +69,10 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
-/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que las calcula. */
-const soloLaUltima = (db, demo, doc) => db.prepare("DELETE FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' AND generado_en < ?").bind(demo, doc.generadoEn);
+/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
+ * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. */
+const SOLO_LA_ULTIMA = new Set(['tormentas', 'publico']);
+const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicaciones WHERE demo = ? AND tipo = ? AND generado_en < ?').bind(demo, tipo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
   .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
@@ -121,7 +123,7 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
     await db.batch([
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
-      ...(tipo === 'tormentas' ? [soloLaUltima(db, demo, doc)]
+      ...(SOLO_LA_ULTIMA.has(tipo) ? [soloLaUltima(db, demo, tipo, doc)]
         : [limpiarPublicaciones(db, 0, tipo), limpiarPublicaciones(db, 1, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
     ]);
   } catch (e) {
