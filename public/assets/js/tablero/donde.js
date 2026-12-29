@@ -62,6 +62,9 @@ const otrasViviendas = (peligro) => (lista) => {
   const otras = [...conViviendas(lista, peligro)].filter(([codigo]) => !ya.has(codigo)).map(([, i]) => i).sort((a, b) => b.valor - a.valor);
   return otras.length ? ` También hay viviendas destruidas en: ${otras.map((i) => `${conDepto(i.ambito, i.ambito.nombre)}, ${fmtNumber(i.valor)} (${diaDe(i)})`).join('; ')}.` : '';
 };
+const VACIO = 'No hay ninguno en lo que se leyó.';
+/** Sin ningún lugar con víctimas no se pinta la nota, y las viviendas van aquí. */
+const sinVictimas = (peligro) => (lista) => `${VACIO}${otrasViviendas(peligro)(lista)}`;
 /** Fallecidos y desaparecidos por distrito y, donde el reporte no lo dice, por departamento. */
 const victimas = (peligro) => (lista) => {
   const de = (familia) => lista.filter((i) => i.familia === `${familia}-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
@@ -96,8 +99,8 @@ const DE = {
   diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
   neumonias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
   respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
-  'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), nota: (l) => `${DEL_COEN}${otrasViviendas('huaicos')(l)} Debajo va el aviso de posible huaico.` },
-  'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), nota: (l) => `${DEL_COEN}${otrasViviendas('lluvias')(l)}` },
+  'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), vacio: sinVictimas('huaicos'), nota: (l) => `${DEL_COEN}${otrasViviendas('huaicos')(l)} Debajo va el aviso de posible huaico.` },
+  'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), vacio: sinVictimas('lluvias'), nota: (l) => `${DEL_COEN}${otrasViviendas('lluvias')(l)}` },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
@@ -115,9 +118,10 @@ export const capaDe = ({ id, donde }) => (donde || DE[id])?.capa || null;
  * que eligió la persona trae los suyos (formulas.js). */
 export function dondeDe({ id, donde }, filas) {
   if (donde) return donde;
-  const { lee, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
+  const { lee, nota = '', vacio = VACIO } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
   const lista = filas.flatMap((f) => f.lista), lugares = lee(lista);
-  return { lugares, nota: typeof nota === 'function' ? nota(lista) : nota, vacio, porValor: lugares.some((x) => x.valor !== 1) };
+  const dice = (x) => (typeof x === 'function' ? x(lista) : x);
+  return { lugares, nota: dice(nota), vacio: dice(vacio), porValor: lugares.some((x) => x.valor !== 1) };
 }
 
 /** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. */

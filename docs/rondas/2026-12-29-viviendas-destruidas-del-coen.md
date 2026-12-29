@@ -36,6 +36,10 @@ Tablero ya lee cada hora traen la cifra: el lector de cuadros la entendía y `ex
 6. La cifra de un lugar puede bajar: en Ascensión, el Ministerio de Vivienda descartó unas casas que contó la municipalidad. Fixed: la
    nota dice que son cifras preliminares.
 
+7. Si ningún lugar trae fallecidos ni desaparecidos, la nota no se pinta y las viviendas se perderían; lo halló la revisión automática
+   del PR. Fixed: van en el texto de la lista vacía (`sin fallecidos ni desaparecidos en ningún lugar, al abrir el número y su tema siguen
+   las casas con su distrito y su día`).
+
 | N.º | Decisión | Lo que se paga |
 |---|---|---|
 | T440 | Un mínimo con los reportes leídos desde el 24 de diciembre | Faltan las viviendas de emergencias sin un reporte nuevo desde ese día |

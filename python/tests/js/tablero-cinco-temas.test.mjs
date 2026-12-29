@@ -21,7 +21,7 @@ const { turnoDe } = await import(new URL('tiempo.js', JS));
 const { afuera, DIMENSIONES, sinRojos } = await import(new URL('modelo1.js', JS));
 const { cincoTemas, contexto, deLejos, temaDeFila, TEMAS } = await import(new URL('temas.js', JS));
 const { luz } = await import(new URL('piezas.js', JS));
-const { detalleLugar, detalleTema, explicaTema, panelMapa, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
+const { detalleLugar, detalleTema, explicaTema, listaDe, panelMapa, tablaLugares, tarjeta, tiraMapa } = await import(new URL('temas-vista.js', JS));
 const { leyendaMapa } = await import(new URL('mapa.js', JS));
 const { mapaVivo } = await import(new URL('mapa-vivo.js', JS));
 const { POBLACION } = await import(new URL('lugares-peru.js', JS));
@@ -543,6 +543,14 @@ test('si los fallecidos y las casas llegan a distinto nivel, no se dice que ahí
   assert.equal(notaDe('huaicos', reporte('fallecidos-huaicos', '09', 26), casas('huaicos', '090118', 50, 'del 24/12')), 'También hay viviendas destruidas en: 090118 (Huancavelica), 50 (24/12).');
   const puno = notaDe('huaicos', reporte('fallecidos-huaicos', '210309', 64), casas('huaicos', '21', 22, 'del 28/12'), casas('huaicos', '210309', 19, 'del 28/12'));
   assert.equal(puno, 'También hay viviendas destruidas en: 21, sin precisar el distrito, 3 (28/12).');
+});
+
+test('sin fallecidos ni desaparecidos en ningún lugar, al abrir el número y su tema siguen las casas con su distrito y su día', () => {
+  for (const [peligro, t] of [['lluvias', 'inundacion'], ['huaicos', 'huaicos']]) {
+    const con = filas(reporte(`fallecidos-${peligro}`, 'PE', 0), casas(peligro, 'PE', 5, 'desde el 24/12'), casas(peligro, '240301', 5, 'del 26/12')), suTema = cincoTemas(con).find((x) => x.id === t);
+    const abierto = texto(listaDe(suTema.numeros.find((x) => x.victimas), con, AHORA));
+    for (const dice of [abierto, texto(detalleTema(suTema, leeCapas(con), AHORA, con))]) assert.match(dice, /No hay ninguno en lo que se leyó\. También hay viviendas destruidas en: 240301 \(Tumbes\), 5 \(26\/12\)\./);
+  }
 });
 
 test('unas casas atrasadas no salen ni en la lista ni en la nota', () => {
