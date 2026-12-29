@@ -556,3 +556,26 @@ def test_una_seccion_que_la_persona_plego_y_una_opcion_que_cambio_se_quedan_asi(
     p.locator("#t-sec .fold-btn").press("Enter")
     p.evaluate("() => h.termina({})")
     assert p.evaluate("() => [raiz.querySelector('#t-r2').checked, raiz.querySelector('#t-sec').classList.contains('folded')]") == [True, True]
+
+
+#: Las señales de los oyentes de toques que ``lib/lugar.js`` pone en el contenido.
+OYENTES = """window.oyentes = []; const poner = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (t, f, o) {
+    if (this.id === 'main' && t === 'change' && o?.capture && o.signal) window.oyentes.push(o.signal);
+    return poner.call(this, t, f, o); };"""
+
+
+def test_una_vista_que_se_deja_antes_de_cargar_no_se_queda_escuchando(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    p.add_init_script(OYENTES)
+    _abre(p, "#/metodologia")
+    p.wait_for_load_state("networkidle")
+    esperando = []
+    p.route("**/sources.json*", lambda r: esperando.append(r))
+    p.reload()  # al recargar se sostiene la altura mientras la vista pide sus datos
+    p.wait_for_function("() => window.oyentes.length > 0")
+    p.evaluate("location.hash = '#/memoria'")
+    expect(p.locator("#nav a[aria-current=page][data-route=memoria]")).to_have_count(1)
+    assert esperando, "la vista no llegó a esperar sus datos"
+    p.unroute("**/sources.json*")  # suelta lo que estaba retenido
+    p.wait_for_function("() => window.oyentes.every((s) => s.aborted)", timeout=10000)

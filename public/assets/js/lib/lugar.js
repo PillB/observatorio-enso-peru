@@ -221,6 +221,8 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
     },
     /** Otra vista ocupa su lugar: no queda nada de esta. */
     suelta() { lista = true; suelta(); },
+    /** La vista se dejó antes de terminar: su ``termina`` no llegará, así que deja de anotar toques. */
+    descarta() { toques.fin(); h.suelta(); },
   };
   actual = h;
   raiz.style.minHeight = `${lugar.alto || 0}px`;
