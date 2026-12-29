@@ -249,7 +249,7 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
-    assert "ADENTRO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
+    assert "FRENTE INTERNO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
 
 
 def _valores(nodo) -> set[str]:

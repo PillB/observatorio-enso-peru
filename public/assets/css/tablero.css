@@ -692,5 +692,6 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 @media (min-width: 1100px) {
   .tb-segun { flex: 1 1 0; flex-direction: column; min-width: 9.5rem; }
   .tb-segun span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tb-segun ~ .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
+  .tb-segun ~ .tb-ejemplo-g { font-size: 0.86rem; }
+  .tb-cab-1 > .tb-ejemplo-g { line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
 }
