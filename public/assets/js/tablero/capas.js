@@ -278,7 +278,7 @@ function coinciden(capas, activos) {
   const sinLeer = cuentan.map(([, l]) => l.map(([id]) => capas[id])).map((l) => [l.filter((c) => c.falta).map((c) => c.titulo.toLowerCase()), l.length]);
   const aMedias = sinLeer.filter(([f, de]) => f.length < de).flatMap(([f]) => f);
   return { id: 'coinciden', titulo: 'Dónde coinciden más temas', niveles: 'temas', maximo: de, deptos, finos, corte: 'provincia', falta: !deptos.size, atrasada: false, activos, porQue: Object.fromEntries(cuentan.map(([t, l]) => [t, l.map(([id]) => capas[id]).find((c) => c.falta)?.motivo || ''])),
-    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', aMedias, sinLeer: sinLeer.flatMap(([f]) => f),
+    hora: masViejo(leidas.map((c) => ({ datosHasta: c.hora }))), quien: '', motivo: deptos.size ? '' : 'No hay un dato por lugar de lo que eligió contar', sinLeer: sinLeer.flatMap(([f]) => f),
     nota: [...viejas.map((c) => `${c.titulo}: lo último que leímos es del ${fechaCorta(diaLima(Date.parse(c.hora)))}.`), aMedias.length ? `Falta: ${aMedias.join(', ')}.` : ''].filter(Boolean).join(' ') };
 }
 
