@@ -6,6 +6,7 @@ import test from 'node:test';
 import { deLoQueViene } from './tablero_vista.mjs';
 
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
+const { DEP_NAMES } = await import(new URL('../lib/departamentos.js', JS));
 const { capaPrevista, delDepartamento, enOrdenDe, JUNTOS, leeLoQueViene, PREVISTAS, temasPrevistos } = await import(new URL('porvenir.js', JS));
 const { detalleDepto, detallePrevisto, tiraPrevista } = await import(new URL('porvenir-vista.js', JS));
 const { pantalla2 } = await import(new URL('pantalla2.js', JS));
@@ -116,8 +117,40 @@ test('con ríos en rojo y sin la lista de lo expuesto no se dice cero; sin ríos
   assert.deepEqual([x(3).grande, x(3).extra, x(1).grande], ['s/d', 'No llegó la lista de lo expuesto', '0']);
 });
 
+/** El mismo nivel en los 25 departamentos: es lo que publica el modelo cuando llega entero. */
+const enTodos = (x) => Object.keys(DEP_NAMES).map((codigo) => ({ ...x, ambito: { nivel: 'departamento', codigo, nombre: codigo } }));
+
+test('un pronóstico a medias no da verde: ni si faltan días, ni si faltan departamentos, ni si es viejo; lo que sí trae se queda', () => {
+  const ve = (p, corridas = []) => { const l = lee(doc(p, { corridas })); return [temasPrevistos(l).find((t) => t.id === 'inundacion').rango, numero(l, 'rios-rojo').extra, capaPrevista('rios-viene', JUNTOS, l).deptos.get('20').dice]; };
+  const con = (estado, cuando = '2027-01-04T05:00:00Z') => [corrida('senamhi-sonics', cuando, estado)], cero = enTodos(rio('20', 0, 0));
+  const [luz, extra, mapa] = ve(cero, con('error'));
+  assert.deepEqual([luz, mapa], [null, 'sin peligro en los días leídos']);
+  assert.match(extra, /^de 25, solo hoy; solo en los días leídos/);
+  assert.equal(ve(cero, con('atrasado', '2027-01-01T05:00:00Z'))[0], null);
+  assert.equal(ve(cero.filter((x) => x.ambito.codigo !== '15'))[0], null, 'falta Lima');
+  assert.equal(ve([rio('20', 0, 0)])[0], null, 'uno de 25 en verde no es el país en verde');
+  assert.equal(ve([...cero, ...enTodos(rio('20', 2, 0))])[0], null, 'falta el día de en medio');
+  assert.deepEqual([ve(cero, con('ok'))[0], ve(cero, con('ok'))[2]], [0, 'sin peligro previsto']);
+  assert.equal(ve([rio('20', 0, 3)], con('error'))[0], 3, 'un rojo no necesita que llegue lo demás');
+});
+
+test('una probabilidad imposible no se muestra ni se cuenta: s/d con su motivo, y la ciudad que sí llegó bien se queda', () => {
+  for (const p of [1.2, 6, -1, 'abc', NaN, null]) {
+    const x = numero(lee(doc([lluvia('200101', 'Piura', 0, p, p)])), 'ciudades-lluvia');
+    assert.deepEqual([x.grande, x.extra], ['s/d', 'Su pronóstico llegó con cifras imposibles'], String(p));
+    assert.match(numero(lee(doc([lluvia('200101', 'Piura', 0, p, p), lluvia('140101', 'Chiclayo', 0, 0.7)])), 'ciudades-lluvia').extra, /^de 1, solo hoy; la más alta, Chiclayo: 70 % hoy$/);
+  }
+  assert.equal(numero(lee(doc([])), 'ciudades-lluvia').extra, 'No llegó su pronóstico');
+});
+
+test('un código que no es de ningún departamento no entra al mapa, ni a la lista, ni a la cuenta', () => {
+  const l = lee(doc([rio('99', 0, 3), rio('20', 0, 1), lluvia('990101', 'Fantasma', 0, 0.99), lluvia('200101', 'Piura', 0, 0.3)]));
+  assert.deepEqual(['rios-viene', 'lluvia-viene'].map((id) => enOrdenDe(capaPrevista(id, JUNTOS, l)).map((x) => x.nombre)), [['Piura'], ['Piura']]);
+  assert.deepEqual([numero(l, 'rios-rojo').grande, numero(l, 'ciudades-lluvia').grande], ['0', '0']);
+});
+
 test('la luz del tema es la del peor nivel previsto, y «Sin peligro» solo si todo lo es', () => {
-  const luzDe = (id, ...p) => temasPrevistos(lee(doc(p))).find((t) => t.id === id).rango;
+  const luzDe = (id, ...p) => temasPrevistos(lee(doc([...enTodos(p[0]), ...p.slice(1)]))).find((t) => t.id === id).rango;
   assert.deepEqual([rio('20', 0, 2), rio('20', 0, 1), rio('20', 0, 0)].map((x) => luzDe('inundacion', x)), [2, 1, 0]);
   assert.equal(luzDe('huaicos', masa('20', 0, 1)), 1, 'el número cuenta desde naranja, la luz no');
   assert.match(numero(lee(doc([rio('20', 0, 2), rio('24', 0, 1)])), 'rios-rojo').extra, /; 1 en naranja$/, 'la tarjeta dice de dónde sale su luz');

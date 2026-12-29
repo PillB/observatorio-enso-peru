@@ -37,6 +37,8 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T407 | En la sala, los rojos de departamento van al pie de su tema, los dos primeros con nombre | Junto a cada nombre, donde no entran | Con más de dos, el resto va contado y no nombrado |
 | T408 | En papel, la columna de los temas es más ancha y el mapa más angosto, sin las «i» y con letra de 11 px | Una hoja más | El mapa sale más chico; antes se cortaban «Sistema sanitario» y «Entorno» |
 | T409 | Con colores forzados, la leyenda y la lista conservan los colores del mapa, y lo elegido usa el del sistema | Marcas nuevas en cada cuadro | Son los únicos colores propios que quedan en ese modo |
+| T410 | «Sin peligro» solo si el modelo llegó con los 25 departamentos, todos sus días y a su hora; si no, el tema va sin luz y el mapa dice «sin peligro en los días leídos» | Verde con lo que llegó | Con el modelo atrasado no hay verde aunque todo esté en cero |
+| T411 | Una probabilidad fuera de 0 a 1, un nivel que no existe o un lugar que no es de ningún departamento no se muestran | Mostrarlos con una marca | Un rojo con el código dañado no se ve; el recolector ya lo rechaza antes |
 
 ## Causa raíz
 
