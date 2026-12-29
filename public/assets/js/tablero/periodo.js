@@ -67,9 +67,19 @@ export function tramoEn(medida, i, filas, periodo) {
   const serie = serieEn(m, i, filas);
   return tramoDe(m.saca === 'ocupadas' ? ocupadas(serie) : serie, periodo);
 }
-/** Cuántos hechos distintos empezaron en el periodo: ``cual`` es «nuevos» o «huaicos» (ext_acumulado.py). Cada uno cuenta una vez, aunque dure varios días. */
+/** La misma cuenta sin lo que un solo hecho dejó anotado muchas veces: una falla del sistema nacional son 65 registros, y no 65 cortes más que la semana pasada. */
+function sinJuntos(cuenta, juntos) {
+  const quita = new Map(juntos.map((j) => [j.dia, j.cuantos]));
+  return { ...cuenta, valores: cuenta.valores.map((v, k) => Math.max(0, v - (quita.get(sumaDias(cuenta.desde, k)) || 0))) };
+}
+/** Cuántos hechos distintos empezaron en el periodo: ``cual`` es «nuevos» o «huaicos» (ext_acumulado.py). Cada uno cuenta una vez, aunque dure varios días. ``atraso``: cuántos días le faltan
+ * a su tabla para llegar a ayer. ``juntos``: los registros de un solo hecho dentro del periodo. ``quitados``: los que no entran en el cambio, que pueden estar en el tramo de antes. */
 export function hechosEn(i, cual, periodo) {
   if (!i?.acumula?.[cual]) return { falta: 'Todavía no llegó cuántos hubo cada día' };
-  const serie = { ...i.acumula[cual], incompletos: 0 }, fin = `${sumaDias(hastaDe(serie), 1)}T12:00:00Z`; // la tabla puede ir más al día que la cifra de hoy
-  return tramoDe(serieDe({ serie: true }, { ...i, serie, datosHasta: [i.datosHasta || '', fin].sort().at(-1) }), periodo);
+  const { juntos = [], atraso = 0, ...cuenta } = i.acumula[cual], hoy = `${sumaDias(hastaDe(cuenta), 1 + atraso)}T12:00:00Z`; // la tabla puede ir más al día que la cifra de hoy
+  const lee = (c) => tramoDe(serieDe({ serie: true }, { ...i, serie: { ...c, incompletos: 0 }, datosHasta: [i.datosHasta || '', hoy].sort().at(-1) }), periodo);
+  const tramo = lee(cuenta);
+  if (tramo.falta) return tramo;
+  const { previo, fechas } = juntos.length ? lee(sinJuntos(cuenta, juntos)) : tramo, desde = periodoDe(periodo).contra === 'previo' ? sumaDias(tramo.desde, -7 * tramo.semanas) : tramo.desde;
+  return { ...tramo, previo, fechas, atraso, juntos: juntos.filter((j) => j.dia >= tramo.desde), quitados: juntos.filter((j) => j.dia >= desde) };
 }

@@ -13,8 +13,8 @@ import { fechaCorta } from './tiempo.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
-  agua: { medida: 'agua-cortes', cual: 'nuevos', que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada corte cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. El color mira cuántos hay abiertos a la vez.' },
-  luz: { medida: 'luz-cortes', cual: 'nuevos', que: 'cortes de luz', corto: 'registrados,', hoy: 'en 24 h', ojo: 'Cada corte cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
+  agua: { medida: 'agua-cortes', cual: 'nuevos', que: 'cortes de agua nuevos', lejos: 'cortes de agua', hoy: 'en curso hoy', ojo: 'Cada código de la SUNASS cuenta una vez, el día en que empezó. Es un mínimo: algunas empresas dejan de registrar. Puede haber alguno anotado dos veces con otro código: los 079644 y 079645 de SEDAPAL, del 25 y del 27 de diciembre, parecen el mismo corte y la fuente no lo ha confirmado. El color mira cuántos hay abiertos a la vez.' },
+  luz: { medida: 'luz-cortes', cual: 'nuevos', que: 'registros de cortes de luz', corto: 'registros de cortes,', lejos: 'registros de cortes de luz', hoy: 'en 24 h', ojo: 'Son registros, y no apagones distintos: una misma falla puede dejar uno por cada empresa y zona. Cada registro cuenta una vez, el día en que empezó. Las empresas registran tarde.' },
   transporte: { medida: 'vias', cual: 'nuevos', que: 'tramos de vía que se cerraron', lejos: 'cierres de vías', hoy: 'cerrados hoy', alLado: true, ojo: 'Cada tramo cuenta una vez, el primer día en que un reporte lo da por cerrado. El 20 de diciembre entran también los que ya lo estaban.' },
   'huaicos-vias': { medida: 'vias', cual: 'huaicos', que: 'tramos dañados por huaico, al menos', lejos: 'vías dañadas, al menos', minimo: true, hoy: 'esta semana o aún cerrados', ojo: 'Es un mínimo: lo que se reparó antes del 20 de diciembre no está. Un tramo cerrado por un huaico está también en «tramos de vía que se cerraron»: no se suman.' },
 };
@@ -23,7 +23,7 @@ const OTRA_MEDIDA = { alimentos: 'mercado-total' };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
   camas: { que: 'camas libres, en promedio' }, uviclin: { que: 'camas libres para dengue, en promedio' }, 'camas-dengue': { que: 'camas con dengue, en promedio' },
-  alimentos: { que: 'toneladas de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'toneladas de alimentos al día', unidad: ' t' },
+  alimentos: { que: 'alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'alimentos al día', unidad: ' t' },
   papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio;' },
 };
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$/, '') };
@@ -34,13 +34,16 @@ export const rangoDeDias = ({ desde, hasta }) => (desde.slice(0, 7) === hasta.sl
 const FALTA_PREVIO = { temporada: 'sin 2025 para comparar', mes: 'sin 4 semanas antes para comparar', semana: 'sin semana anterior para comparar' };
 /** La cantidad que cambió, sin su signo. Un porcentaje cambia en puntos. */
 const cantidad = (m, v) => (m.tipo === 'porcentaje' ? `${fmtNumber(Math.abs(v), 1)} puntos` : m.tipo === 'precio' ? cifraDe(m, Math.abs(v)) : fmtNumber(Math.abs(v), 0));
-/** {delta, pct, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
+/** «, sin la falla del 26 dic»: el cambio no cuenta lo que un solo hecho anotó muchas veces. */
+const sinEsaFalla = ({ quitados = [] }) => (quitados.length ? `, sin la falla del ${quitados.map((j) => fechaCorta(j.dia)).join(' ni la del ')}` : '');
+/** {delta, pct, unidad, texto}: «+3.420 (+39 %) vs. sem. anterior». Un mínimo no se compara: puede haber crecido porque se leyó más. */
 export function cambioDe(m, tramo, p, minimo) {
   const t = tramo[p.contra];
   if (minimo) return { texto: '' };
   if (t.antes === undefined) return { texto: FALTA_PREVIO[p.id] };
   const delta = t.ahora - t.antes, pct = Number.isFinite(t.valor) && m.tipo !== 'porcentaje' ? ` (${signo(Math.round(t.valor))}${fmtNumber(Math.abs(t.valor), 0)} %)` : '';
-  return { delta, pct: t.valor ?? null, texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}` };
+  const enPuntos = m.tipo === 'porcentaje';
+  return { delta, pct: enPuntos ? delta : t.valor ?? null, unidad: enPuntos ? ' puntos' : ' %', texto: `${signo(delta)}${cantidad(m, delta)}${pct} ${p.breve || `vs. ${tramo.desde.slice(0, 4) - 1}`}${tramo.sube ? `, al ${fechaCorta(tramo.completo)}` : ''}${sinEsaFalla(tramo)}` };
 }
 /** Subir es peor, salvo en las camas libres. */
 const subirEsPeor = (x, m) => !(m.mejora || ['camas', 'uviclin', 'alimentos'].includes(x.id));
@@ -80,12 +83,15 @@ function loDeHoy(x, { h, m, tramo }) {
 /** Un total, o un promedio con la precisión de su medida: las camas no se dan con decimales. */
 export const cifraEn = (m, { promedio, valor }) => (promedio ? cifraDe(m, m.tipo === 'conteo' ? Math.round(valor) : valor) : fmtNumber(valor));
 const juntos = (...son) => son.filter(Boolean).join('; ');
+/** Con dos días o más sin llegar, la tarjeta dice hasta cuándo cuenta: uno puede ser solo que todavía no se leyó la tabla de hoy. */
+const hastaCuando = ({ atraso = 0, completo }) => atraso > 1 && `hasta ${fechaCorta(completo)}`;
+const deUnaFalla = ({ juntos = [] }) => juntos.map((j) => `${fmtNumber(j.cuantos)} son de una sola falla, ${fechaCorta(j.dia)}`).join('; ');
 /** Lo que dice la tarjeta debajo del número. El periodo ya lo dice el selector: aquí va solo lo que no calza con él. Lo demás, en su ventana. */
-const enTarjeta = ({ tramo, h }, hoy) => juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, h?.alLado && hoy);
+const enTarjeta = ({ tramo, h }, hoy) => juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), deUnaFalla(tramo), h?.alLado && hoy);
 /** Todo lo que se sabe de la cuenta, para la ventana del número. */
-const enteroDe = ({ tramo, h }, cambio) => juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto, h?.ojo);
-/** «+39 %», o vacío si no hay con qué comparar. */
-const enPorcentaje = ({ pct }) => (Number.isFinite(pct) ? `${signo(Math.round(pct))}${fmtNumber(Math.abs(pct), 0)} %` : '');
+const enteroDe = ({ tramo, h }, cambio) => juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto, h?.ojo);
+/** «+39 %», «−2 puntos», o vacío si no hay con qué comparar. */
+const enPorcentaje = ({ pct, unidad }) => (Number.isFinite(pct) ? `${signo(Math.round(pct))}${fmtNumber(Math.abs(pct), 0)}${unidad}` : '');
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
 const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: rangoDeDias(cuenta.tramo), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
 function conTramo(x, cuenta, filas, p) {
@@ -93,7 +99,7 @@ function conTramo(x, cuenta, filas, p) {
   return {
     ...x, ...nombre, corto: nombre.corto, deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio)), breve: juntos(pct, enTarjeta({ tramo })).replace('; ', ' · '), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: pct ? { delta: cambio.pct, unidad: ' %', frente: p.frente, subirEsPeor: subirEsPeor(x, m) } : null,
+    cambio: pct ? { delta: cambio.pct, unidad: cambio.unidad, frente: p.frente, subirEsPeor: subirEsPeor(x, m) } : null,
   };
 }
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos, lo del COEN) queda como hoy. */

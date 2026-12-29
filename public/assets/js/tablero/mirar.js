@@ -10,7 +10,7 @@ const PAGINAS = {
     ['https://ecrmm.udep.edu.pe/Radar/lluvia.html', 'Radar de la UDEP', 'lluvia de ahora en Piura y alrededores'],
     ['https://www.windy.com/-5.19/-80.63?rain', 'Windy', 'pronóstico por hora; segunda opinión, no es un aviso oficial'],
     ['https://www.ventusky.com/?p=-5.2;-80.6;7&l=rain-3h', 'Ventusky', 'pronóstico por hora; segunda opinión, no es un aviso oficial']],
-  rios: [SENAMHI],
+  rios: [SENAMHI, ['https://global-flood.emergency.copernicus.eu/', 'Copernicus GFM', 'mapa mundial de inundaciones que ve el radar de Sentinel-1']],
   quebradas: [SENAMHI],
   lagunas: [['https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real', 'INAIGEM', 'visor en tiempo real de las lagunas, con cámaras y niveles']],
   agua: [['https://www.gob.pe/sunass', 'SUNASS', 'regulador del agua en todo el país'], ['https://www.sedapal.com.pe/', 'SEDAPAL', 'cortes, solo de Lima y Callao']],
@@ -22,7 +22,7 @@ const PAGINAS = {
   salud: [['https://app7.dge.gob.pe/maps/sala_metaxenica/', 'CDC Perú', 'mapa de dengue por distrito']],
   impacto: [['https://www.gob.pe/indeci', 'INDECI y COEN', 'reportes de emergencias, con fallecidos y damnificados']],
   social: [['https://www.gob.pe/defensoria', 'Defensoría del Pueblo', 'reporte mensual de conflictos y alertas']],
-  alimentos: [['https://siea.midagri.gob.pe/portal/', 'MIDAGRI', 'precios y abastecimiento']],
+  alimentos: [['https://siea.midagri.gob.pe/portal/', 'MIDAGRI', 'precios y abastecimiento'], ['https://www.gob.pe/institucion/pae/noticias', 'PAE', 'entrega de canastas de alimentos en los distritos afectados']],
   enfen: [['https://enfen.imarpe.gob.pe/', 'ENFEN', 'comunicados y sistema de alerta']],
 };
 

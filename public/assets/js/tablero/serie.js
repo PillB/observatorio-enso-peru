@@ -108,19 +108,19 @@ export function reciente(serie, semanas) {
 }
 /** Dos tramos del mismo largo, sin los días que falten en uno de los dos: si se cayeran solo de un lado, se compararían días distintos, y los domingos
  * no son como los martes. {ahora, antes, con, de}: ``con`` de ``de`` períodos tienen dato en los dos; o {falta}. */
-function dePar(ahora, antes, promedio) {
+function dePar(ahora, antes, { promedio, dias }) {
   const van = ahora.map((_, k) => k).filter((k) => !promedio || (ahora[k] !== null && antes[k] !== null)), de = ahora.length;
   if (van.length < de * CON_DATO) return FALTA_UNA;
   const [a, b] = [ahora, antes].map((l) => resume(van.map((k) => l[k]), promedio));
-  return a === null || b === null ? FALTA_UNA : { ahora: a, antes: b, con: van.length, de };
+  return a === null || b === null ? FALTA_UNA : { ahora: a, antes: b, con: van.length, de, dias };
 }
 /** {ahora, antes, con, de}: las últimas ``semanas`` y las otras tantas de antes; o {falta}. */
 export function dosTramos(serie, semanas) {
   const { van, falta } = ultimos(serie, 2 * semanas);
-  return falta ? { falta } : dePar(van.slice(van.length / 2), van.slice(0, van.length / 2), serie.promedio);
+  return falta ? { falta } : dePar(van.slice(van.length / 2), van.slice(0, van.length / 2), serie);
 }
 /** «, con dato en 10 de 14 días», si a los dos tramos les falta alguno. */
-export const conCuantos = ({ con, de }) => (con < de ? `, con dato en ${con} de ${de} días` : '');
+export const conCuantos = ({ con, de, dias }) => (con < de ? `, con dato en ${con} de ${de} ${dias === 7 ? 'semanas' : 'días'}` : '');
 
 /** ¿Pudo haber ``minimo`` o más casos en uno de los dos tramos, y no se sabe por una semana sin número? Si las que faltan son de menos de 5 personas
  * y las otras suman poco, se sabe que no. */
@@ -137,7 +137,7 @@ function dosAnos(serie, semanas) {
   const ahora = reciente(serie, semanas);
   if (ahora.falta) return ahora;
   if (!serie.haceUnAno) return { falta: 'Su fuente no trae las mismas semanas del año pasado' };
-  const [este, pasado] = [serie, { ...cerrada(serie), valores: cerrada(serie).haceUnAno }].map((x) => ultimos(x, semanas).van), par = dePar(este, pasado, serie.promedio);
+  const [este, pasado] = [serie, { ...cerrada(serie), valores: cerrada(serie).haceUnAno }].map((x) => ultimos(x, semanas).van), par = dePar(este, pasado, serie);
   return par.falta ? { falta: 'Falta una de esas semanas del año pasado' } : par;
 }
 

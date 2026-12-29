@@ -132,15 +132,19 @@ const REGLAS = [
     porque: 'Promedio de estaciones sobre su umbral. Los mismos 5 y 20, sin historia que los respalde.' },
 ];
 
+/** Las que en un periodo no toman el color de hoy: el número de los alimentos es un promedio que sube, «+7 %», y su color de hoy es el de un solo lunes que bajó 25 %.
+ * Juntos se contradicen. Sin corte para ese periodo, o con menos de cinco días de mercado, van sin color. */
+const SIN_EL_DE_HOY = new Set(['mercado-total-cambio']);
+
 const PARTE = /^([a-z]+) (>=|<=) (-?[\d.]+)$/;
 const deTexto = (regla) => regla.split(' y ').map((x) => { const [, mira, signo, n] = PARTE.exec(x); return { mira, [signo === '>=' ? 'desde' : 'hasta']: Number(n) }; });
 const enPeriodo = (periodo, hoy) => ({ medida, minimo, porque, [periodo]: suyas }) => suyas && {
-  medida, estado: 'propuesta', periodo, minimo: minimo[periodo], porque, ojo: hoy.get(medida)?.ojo, hoy: hoy.get(medida) || null,
+  medida, estado: 'propuesta', periodo, minimo: minimo[periodo], porque, ojo: hoy.get(medida)?.ojo, hoy: SIN_EL_DE_HOY.has(medida) ? null : hoy.get(medida) || null,
   rojo: suyas.rojo.map(deTexto), ambar: suyas.ambar.map(deTexto), mejora: (suyas.mejora || []).map(deTexto),
 };
 /** Los cortes de un periodo. Una medida sin corte en él conserva el de hoy: si no, un rojo desaparecería al cambiar de periodo. */
 export function cortesDe(periodo, cortes = CORTES) {
   if (periodo === 'hoy') return cortes;
   const hoy = new Map(cortes.map((c) => [c.medida, c])), son = REGLAS.map(enPeriodo(periodo, hoy)).filter(Boolean), tiene = new Set(son.map((c) => c.medida));
-  return [...son, ...cortes.filter((c) => !tiene.has(c.medida)).map((c) => ({ ...c, deHoy: true }))];
+  return [...son, ...cortes.filter((c) => !tiene.has(c.medida) && !SIN_EL_DE_HOY.has(c.medida)).map((c) => ({ ...c, deHoy: true }))];
 }

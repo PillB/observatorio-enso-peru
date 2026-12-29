@@ -98,3 +98,39 @@ test('en «Indicadores», la fila dice el total del periodo; con «Hoy» no dice
 test('todos los cortes de cada periodo se entienden: uno mal escrito dejaría sin color a su número', () => {
   for (const { id } of PERIODOS) for (const c of cortesDe(id)) assert.ok(esCorte(c), `${id}: ${c.medida}`);
 });
+
+const luz = (nuevos) => fila('luz-cortes', 'transporte', 'cortes', 9, { acumula: { nuevos } });
+const SEMANA_DE_LUZ = { desde: '2026-11-28', dias: 1, valores: dias(31, (k) => (k === 28 ? 85 : 20)) }; // el día 28 es el 26 de diciembre: 20 de siempre y 65 de una falla
+test('65 registros de una sola falla cuentan en el total, y el cambio se mide sin ellos', () => {
+  const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, juntos: [{ dia: '2026-12-26', cuantos: 65 }] }));
+  assert.equal(semana.grande, '205'); // 6 × 20 + 85
+  assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 26 dic'); // 140 contra 140
+  assert.match(semana.extra, /65 son de una sola falla, 26 dic/);
+  assert.match(semana.que, /registros/);
+  const sinDecirlo = enCada('luz', luz(SEMANA_DE_LUZ)).semana;
+  assert.equal(sinDecirlo.velocidad, '+65 (+46 %) vs. sem. antes');
+});
+
+test('una falla de la semana de antes tampoco hace parecer que ahora mejora', () => {
+  const { semana } = enCada('luz', luz({ ...SEMANA_DE_LUZ, valores: dias(31, (k) => (k === 20 ? 85 : 20)), juntos: [{ dia: '2026-12-18', cuantos: 65 }] }));
+  assert.equal(semana.grande, '140');
+  assert.equal(semana.velocidad, '0 (0 %) vs. sem. antes, sin la falla del 18 dic');
+  assert.doesNotMatch(semana.extra, /una sola falla/);
+});
+
+test('una tabla que se quedó atrás dice hasta qué día cuenta, y con un mes de atraso ya no da un total', () => {
+  const quieta = { desde: '2026-11-01', dias: 1, valores: dias(54, 30), atraso: 4 };
+  const { semana } = enCada('agua', agua(quieta));
+  assert.equal(semana.grande, '210');
+  assert.match(semana.extra, /hasta 24 dic/);
+  assert.match(semana.largo, /su tabla se quedó en el 24 dic/);
+  assert.ok(hechosEn({ acumula: { nuevos: { ...quieta, valores: dias(20, 30), atraso: 38 } } }, 'nuevos', 'semana').falta);
+  assert.doesNotMatch(enCada('agua', agua({ ...quieta, valores: dias(58, 30), atraso: undefined })).semana.extra, /hasta/);
+});
+
+test('los alimentos no toman el color de hoy en un periodo, y los demás sin corte sí', () => {
+  const hoy = [{ medida: 'mercado-total-cambio' }, { medida: 'agua-usuarios' }];
+  for (const p of ['temporada', 'mes']) assert.deepEqual(cortesDe(p, hoy).filter((c) => c.deHoy).map((c) => c.medida), ['agua-usuarios']);
+  const semana = cortesDe('semana', hoy).find((c) => c.medida === 'mercado-total-cambio');
+  assert.equal(semana.hoy, null);
+});
