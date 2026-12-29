@@ -31,9 +31,3 @@ export function porCasos(capa, filas) {
     deptos: new Map(son.map((d) => [d.codigo, lugar(d, { cortes, que, total: pais.ahora })])),
   };
 }
-/** Los lugares del número elegido, con la misma semana que pinta el mapa: el círculo decía 7218, de la que aún puede subir, y el color 6009, de la completa. */
-export function conSuSemana(donde, capa) {
-  if (!donde || !capa.porCasos) return donde;
-  const lugares = [...capa.deptos].filter(([, v]) => v.casos > 0).map(([codigo, v]) => ({ codigo, depto: codigo, valor: v.casos, dice: fmtNumber(v.casos), que: v.dice }));
-  return { ...donde, lugares, porValor: true };
-}

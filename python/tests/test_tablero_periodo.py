@@ -81,6 +81,14 @@ def test_hoy_deja_las_enfermedades_en_cantidad(abre, dia_29):  # noqa: F811
     page, _ = abre(dia_29, periodo="hoy", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
     expect(_numero(page, "dengue").locator("> b")).to_have_text("21.620")
     expect(page.locator(".tb-kpi-pct")).to_have_count(0)
+    # Tocar la tarjeta abre el mapa por casos: una sola cifra de Lima, con su semana en la leyenda. La ventana dice la suya, que es otra.
+    _numero(page, "dengue").click()
+    mapa = page.locator("[data-seccion='mapa']")
+    expect(mapa.locator(".tb-leyenda-m")).to_contain_text("Casos en la semana al 12 dic")
+    expect(mapa.locator(".tb-lugares li").first).to_contain_text("6009 Lima")
+    expect(mapa).not_to_contain_text("7218")
+    page.locator("[data-pantalla='1'] [data-lista='dengue']").first.click()
+    expect(page.locator("dialog[open] .tb-donde")).to_contain_text("7218 casos en la semana, del 13/12 al 19/12")
 
 
 @pytest.mark.parametrize("tema", ["light", "dark"])

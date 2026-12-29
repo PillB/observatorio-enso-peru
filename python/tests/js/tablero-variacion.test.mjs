@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leeCapas, TEMAS_CUENTAN } from '../../../public/assets/js/tablero/capas.js';
-import { conSuSemana, porCasos } from '../../../public/assets/js/tablero/capa-casos.js';
+import { porCasos } from '../../../public/assets/js/tablero/capa-casos.js';
 import { leyendaMapa, tinta } from '../../../public/assets/js/tablero/mapa.js';
 import { mapaVivo } from '../../../public/assets/js/tablero/mapa-vivo.js';
 import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
@@ -100,12 +100,6 @@ test('en la ventana, una semana del país que no llegó no dice «menos de 5»',
   assert.doesNotMatch(texto, /<td>menos de 5/);
 });
 
-test('el círculo del número elegido dice la misma semana que el color', () => {
-  const capa = capaDe(conDeptos(PIURA, LIMA, ICA, ...RESTO)), viejo = { lugares: [{ codigo: '15', depto: '15', valor: 7218 }], nota: 'n' };
-  assert.equal(conSuSemana(viejo, capa).lugares.find((l) => l.codigo === '15').dice, '6009');
-  assert.equal(conSuSemana(viejo, { ...capa, porCasos: false }), viejo); // por habitante no se toca
-});
-
 test('unas muertes elegidas en «Personalizar» conservan sus lugares: no se cambian por los casos de la semana', () => {
   const filas = conDeptos(PIURA, LIMA, ICA, ...RESTO), suyo = { lugares: [{ codigo: '20', depto: '20', valor: 7 }], capa: 'dengue' };
   const en = (x) => {
@@ -113,10 +107,10 @@ test('unas muertes elegidas en «Personalizar» conservan sus lugares: no se cam
     vivo.sigue(filas);
     vivo.acciones.kpi(x.id);
     const m = vivo.sigue(filas);
-    return [m.capa.porCasos, m.donde.lugares.map((l) => l.valor)];
+    return [m.capa.porCasos, m.donde?.lugares.map((l) => l.valor)];
   };
   assert.deepEqual(en({ id: 'dengue-muertes', donde: suyo }), [true, [7]]);
-  assert.equal(en({ id: 'dengue', donde: suyo })[1].includes(6009), true);
+  assert.deepEqual(en({ id: 'dengue', donde: suyo }), [true, undefined]); // la tarjeta del dengue abre el mapa por casos, sin círculos de otra semana
 });
 
 test('si la fuente solo da el país, la ventana no inventa 25 departamentos sin número', () => {

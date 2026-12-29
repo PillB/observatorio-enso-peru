@@ -1,7 +1,7 @@
 // Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
 // cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
 import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
-import { conSuSemana, porCasos, seCuentaPorCasos } from './capa-casos.js';
+import { porCasos, seCuentaPorCasos } from './capa-casos.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
@@ -50,7 +50,7 @@ const huella = (m) => JSON.stringify([...m]);
 
 /** Los pines del número elegido, del tamaño de lo que se ve: el país o un departamento. */
 function pinesDelNumero({ kpi, depto }, donde, { pais, distritos }, estaciones) {
-  if (!kpi || !pais || !donde.lugares.length) return '';
+  if (!kpi || !pais || !donde?.lugares.length) return '';
   const cerca = depto && distritos[depto] ? caja(Object.values(distritos[depto])) : null;
   const pines = pinesDe({ ...donde, lugares: donde.lugares.filter((x) => !depto || x.depto === depto) }, pais, estaciones);
   return pines.length ? dibujaPines(pines, kpi, cerca ? Math.max(cerca.ancho, cerca.alto) * 1.12 : pais.width, donde.porValor) : '';
@@ -76,10 +76,10 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     /** Lo que dibuja la pantalla: el estado, las capas y qué falta. */
     sigue(filas) {
       if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
-      // Solo la tarjeta de esa enfermedad: sus muertes o sus hospitalizados, si alguien los eligió, usan la misma capa y cuentan otra cosa.
-      const x = estado.kpi ? numero(estado.kpi, filas) : null;
-      donde = x && (x.id === estado.capa ? conSuSemana(dondeDe(x, filas), capa()) : dondeDe(x, filas));
-      return { ...estado, donde, capas, capa: capa(), eligeForma: seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos), falta: faltaDe(estado, capa(), limites.datos) };
+      // La tarjeta de una enfermedad abre su mapa por casos, sin círculos encima: decían otra semana. Sus muertes o sus hospitalizados, si alguien los eligió, sí llevan los suyos.
+      const x = estado.kpi ? numero(estado.kpi, filas) : null, eligeForma = seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos);
+      donde = x && !(eligeForma && x.id === estado.capa) ? dondeDe(x, filas) : null;
+      return { ...estado, donde, capas, capa: capa(), eligeForma, falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */

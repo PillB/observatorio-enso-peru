@@ -1,5 +1,5 @@
-// Qué tan rápido va una enfermedad: cuánto cambió en su última semana completa contra la anterior, y cuánto contra la primera de noviembre. Es lo que va en
-// grande en su tarjeta; la cantidad queda debajo. Funciones puras. Las semanas que todavía pueden subir no entran: compararlas con una completa
+// Qué tan rápido va una enfermedad: cuánto cambió en su última semana completa contra la anterior, y cuánto contra la primera de noviembre. Va debajo
+// del total, en su tarjeta. Funciones puras. Las semanas que todavía pueden subir no entran: compararlas con una completa
 // diría que baja lo que solo no se ha terminado de contar.
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { cortesDe } from './cortes-periodo.js';
