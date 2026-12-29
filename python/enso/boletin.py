@@ -1864,7 +1864,10 @@ def email_html(doc: dict, site: str) -> str:
         risk = (f'{sc["muyAlto"]} muy alto · {sc["alto"]} alto de {sc["districts"]} distritos' if sc["districts"]
                 else "sin escenario")
         src = ", ".join(s.get("institutionsAll") or s["institutions"]) or "—"
-        first = own_page_first(evs)
+        # El nombre de las instituciones lleva a un aviso del nivel que muestra la fila, no a uno menor con página propia.
+        ranks = s.get("eventRanks") or []
+        at_top = [events[k] for k, r in zip(s["events"], ranks) if k in events and r == max(ranks)]
+        first = own_page_first(at_top or evs)
         src_html = (f'<a href="{_e(first["url"])}" style="color:{BRAND}">{_e(src)}</a>' if first else _e(src))
         return (f'<tr><td style="padding:10px 0;border-top:1px solid #e3e7eb">'
                 f'<div class="tx" style="font:700 15px/1.4 {FONT};color:#1f1f1f">{s["position"]}. {_e(s["name"])} &nbsp;{_chip(s["rank"])}{_later_chip(s)}</div>'
@@ -2298,10 +2301,10 @@ def csv_events(doc: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["edicion", "clave", "institucion", "tambien_difunde", "nivel", "rango", "momento", "desde", "hasta",
-                "peligros", "departamentos", "lugares", "titulo", "enlace"])
+                "peligros", "departamentos", "lugares", "titulo", "enlace", "datos"])
     for e in doc["events"]:
         w.writerow([doc["edition"], _cell(e["key"]), _cell(e["institution"]), _cell("; ".join(e["alsoBy"])),
                     _cell(e["level"] or "Sin nivel"), e["rank"], e["phase"], e["from"] or "", e["until"] or "",
                     _cell(e["what"]), "; ".join(DEP_NAMES[d] for d in e["deps"]), _cell("; ".join(e["places"])),
-                    _cell(e["title"]), e["url"] or ""])
+                    _cell(e["title"]), e["url"] or "", e.get("dataUrl") or ""])
     return buf.getvalue()

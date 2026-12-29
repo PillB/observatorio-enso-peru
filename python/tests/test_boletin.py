@@ -963,3 +963,27 @@ def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
     assert "por lluvias, huaicos, oleaje y caudal" in B._levels_text(segs, cuenta)
     segs[0]["hazards"] += ["viento"]
     assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
+
+
+def test_the_email_links_a_department_to_a_notice_at_the_level_it_shows(doc):
+    """Sintético: el aviso de nivel más alto solo tiene la página de su institución, y otro menor tiene una propia."""
+    d = json.loads(json.dumps(doc))
+    seg = next(s for s in d["segments"] if s["rank"] >= 0 and len(s["events"]) > 1 and len(set(s["eventRanks"])) > 1)
+    urls = {}
+    for k, r in zip(seg["events"], seg["eventRanks"]):
+        e = next(e for e in d["events"] if e["key"] == k)
+        top = r == max(seg["eventRanks"])
+        e["url"] = urls[top] = f"https://example.pe/{'alto' if top else 'menor'}"
+        e.pop("urlOf", None)
+        if top:
+            e["urlOf"] = B.INSTITUTION
+    d["segments"] = [seg]
+    h = B.email_html(d, "https://x/")
+    assert urls[True] in h and urls[False] not in h
+
+
+def test_the_events_csv_keeps_the_address_that_was_read(doc):
+    d = json.loads(json.dumps(doc))
+    d["events"][0]["dataUrl"] = "https://example.pe/wfs?service=WFS"
+    rows = list(csv.DictReader(io.StringIO(B.csv_events(d))))
+    assert rows[0]["datos"] == "https://example.pe/wfs?service=WFS" and rows[1]["datos"] == (d["events"][1].get("dataUrl") or "")

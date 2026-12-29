@@ -29,3 +29,16 @@ pasaba: colores que no eran los de la leyenda, dos cuentas distintas del mismo f
 |---|---|---|---|---|---|
 | T264 | 2026-12-28 | Noticias crea 20 filas, dice cuántas faltan y de qué nivel, y deja pedir más | Ctrl+F e imprimir solo ven lo que ya se pidió | Con todas, un teléfono cargaba 59 826 elementos y la página medía 747 799 px | Si alguien pide imprimir la lista entera |
 | T265 | 2026-12-28 | Un aviso sin página propia no enlaza su título; ofrece la página de su institución y, aparte, el «archivo de datos» | Un toque menos directo a la fuente | El título abría una respuesta de datos que nadie entiende | Si el SENAMHI publica una página por aviso |
+
+## Revisión independiente (commit a29592e76)
+
+**UXA+SEC: ADVICE ONLY.** Un enlace mal formado en el RSS de un medio detenía el armado de las noticias (alto,
+corregido); `peligro=constructor` dejaba la lista en blanco y el cuadro del mapa decía «1 próximos» (bajos, corregidos).
+
+**DOM+DSV y QRE: APPROVE WITH CHANGES.** El CSV de avisos había perdido la dirección que se leyó (medio, corregido:
+columna `datos`). El correo enlazaba un departamento a un aviso de nivel menor con página propia (bajo, corregido).
+«Quedan …» cuenta como «en naranja» un aviso que recién empieza mañana (bajo, **no se cambia**: ya era así en `main`
+y el código dice que es a propósito). Objeción más fuerte: en las capas de SENAMHI el título ya no lleva a un aviso
+concreto, sino a la página de la institución; la dirección leída queda en el CSV y en el JSON.
+
+Cada prueba nueva falla sin su arreglo.
