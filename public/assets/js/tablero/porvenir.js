@@ -100,13 +100,19 @@ function botones(dias, semana, hoy) {
   return [...(hasta ? [[JUNTOS, `Hasta el ${diaSemana(hasta)}`]] : []), ...dias.map((d) => [d, rotulo(d, hoy)]), ...(semana ? [[SEMANA, 'Días 8 a 14']] : [])];
 }
 const plazoDengue = ({ dengue }) => (dengue ? `Del ${fechaCorta(dengue.periodo.desde)} al ${fechaCorta(dengue.periodo.hasta)}` : '');
+/** El día que se muestra y, si de los cercanos no llegó ninguno, el primero que sí. */
+function queDia(pedido, dias, semana, hoy) {
+  const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana);
+  return { lejano, vale: vale ? pedido : lejano || JUNTOS };
+}
+const plazoDe = (id, leido, dias) => (id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], leido.hoy)}` : '');
 /** Una capa en un plazo. Si se pide un día que esa capa no trae, da los días cercanos: cambiar de capa no puede dejar el mapa vacío. Si lo
  * primero que trae ya es del quinto día en adelante, muestra ese día y lo dice (``lejano``): no es que el pronóstico no llegó. */
 export function capaPrevista(id, pedido, leido) {
   const { hoy, doc, ahora } = leido, capa = PREVISTAS[id], dias = diasDe(id, leido), semana = id === 'lluvia-viene' && leido.tabla.some((z) => z.semana);
-  const lejano = dias.length && !dias.some((d) => enPlazo(d, JUNTOS, hoy)) ? dias[0] : '', vale = dias.includes(pedido) || (pedido === SEMANA && semana) ? pedido : lejano || JUNTOS, deptos = LEE[id](leido, vale);
+  const { lejano, vale } = queDia(pedido, dias, semana, hoy), deptos = LEE[id](leido, vale);
   return { id, ...capa, deptos, finos: new Map(), corte: 'departamento', falta: !deptos.size, pedido: vale, cifras: capa.niveles !== 'oficial', tarde: tarde(doc, capa.fuente, ahora),
-    lejano: lejano && elDia(lejano, hoy), dias: botones(dias, semana, hoy), periodo: id === 'dengue-viene' ? plazoDengue(leido) : dias.length === 1 ? `Solo ${elDia(dias[0], hoy)}` : '' };
+    lejano: lejano && elDia(lejano, hoy), dias: botones(dias, semana, hoy), periodo: plazoDe(id, leido, dias) };
 }
 /** Los departamentos de una capa, del peor al menor, sin los que están en cero. */
 export const enOrdenDe = (capa) => [...capa.deptos].map(([codigo, v]) => ({ codigo, nombre: DEP_NAMES[codigo], ...v }))
