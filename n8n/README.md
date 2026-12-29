@@ -19,6 +19,7 @@ También manda por Gmail el boletín de eventos El Niño que publica el sitio
 | `dist/` | Flujos listos para importar. **No editar**: se regeneran con `node n8n/build.mjs` |
 | `cortes-agua/` | Propuesta en revisión: cortes de agua de la Sunass. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](cortes-agua/README.md)) |
 | `cortes-luz/` | Propuesta en revisión: cortes de luz de Osinergmin. Sale de `build.mjs`, pero no está en `dist/` hasta que se active ([nota](cortes-luz/README.md)) |
+| `vias-mtc/` | Propuesta en revisión: vías interrumpidas del MTC. No sale de `build.mjs` ni está en `dist/` hasta que se active ([nota](vias-mtc/README.md)) |
 | `probar-fuentes/` | Flujo de una sola vez: mira si las fuentes de agua, vías y luz le responden a ese n8n. No se activa ([paso 10](../docs/n8n.md#puesta-al-día-en-una-sola-sesión)) |
 | `test/` | Pruebas (`node --test n8n/test/*.test.mjs`), API de GitHub falsa y prueba de punta a punta con n8n real (`test/e2e.sh`) |
 | `tools/probe.mjs` | El mismo sondeo, sin n8n, desde cualquier máquina con Node |

@@ -64,7 +64,7 @@ function avisos() {
 
 // --- El diagrama ----------------------------------------------------------------------------------------------------
 
-const PLANO = { amanecio: ['amanecio/afuera', 'amanecio/nocuadra', 'amanecio/adentro', 'amanecio/proximo'], viene: ['viene/lluvia', 'viene/riesgo', 'viene/medidas', 'viene/senales'] };
+const PLANO = { amanecio: ['amanecio/afuera', 'amanecio/mapa', 'amanecio/adentro', 'amanecio/proximo'], viene: ['viene/lluvia', 'viene/riesgo', 'viene/medidas', 'viene/senales'] };
 const CABECERA = ['cabecera/titular', 'cabecera/franja', 'cabecera/menu', 'cabecera/botones'];
 
 const tarjeta = (id) => {
@@ -92,7 +92,7 @@ const vistaMapa = () => html`<main class="lamina">
       <div class="tira">${CABECERA.map((x) => caja(x))}</div>
       ${tarjeta('amanecio')}${tarjeta('viene')}
       ${caja('ventana/tema', 'ventanas')}${caja('ventana/zona', 'ventanas v-zona')}
-      <article class="pan det" data-nodo="detalle"><header><a href="${hrefDe('detalle/lluvia')}"><b>Detalle</b><code>#/detalle/&lt;tema&gt;</code></a></header><div class="grupos">${['Afuera', 'Adentro', 'Decidir'].map(grupo)}</div></article></section>
+      <article class="pan det" data-nodo="detalle"><header><a href="${hrefDe('detalle/lluvia')}"><b>Detalle</b><code>#/detalle/&lt;tema&gt;</code></a></header><div class="grupos">${['Frente externo', 'Frente interno', 'Decidir'].map(grupo)}</div></article></section>
     <div class="lado"><section class="zona" aria-labelledby="t-sin"><h2 id="t-sin">Sin cuenta</h2>${caja('ingreso')}${publicas()}</section>
       <section class="zona por-hacer" aria-labelledby="t-nuevo"><h2 id="t-nuevo">Un lugar nuevo</h2><p class="nota">Si ninguno de los de hoy sirve.</p><ul class="fichas">${porId.get('nuevo').lugares.map(fichaDe)}</ul></section></div></div>
   <ul class="oculto">${fuente.relaciones.map((r) => html`<li>${r.que}</li>`)}</ul>${bandeja()}</main>`;
@@ -120,7 +120,7 @@ function lineas() {
 
 // --- Una pantalla ---------------------------------------------------------------------------------------------------
 
-const GRUPOS = [['principal', 'Pantallas principales'], ['Afuera', 'Detalle: afuera'], ['Adentro', 'Detalle: adentro'], ['Decidir', 'Detalle: decidir'], ['ventana', 'Ventanas'], ['publico', 'Sin cuenta'], ['aparte', ''], ['nuevo', 'Por construir'], ['propuesta', 'Propuesta']];
+const GRUPOS = [['principal', 'Pantallas principales'], ['Frente externo', 'Detalle: frente externo'], ['Frente interno', 'Detalle: frente interno'], ['Decidir', 'Detalle: decidir'], ['ventana', 'Ventanas'], ['publico', 'Sin cuenta'], ['aparte', ''], ['nuevo', 'Por construir'], ['propuesta', 'Propuesta']];
 const deGrupo = (g) => pantallas.filter((p) => (p.seccion || p.grupo) === g);
 const lista = () => html`<nav class="lista" aria-label="Pantallas">${GRUPOS.filter(([g]) => deGrupo(g).length).map(([g, t]) => html`${t ? html`<h2>${t}</h2>` : ''}${deGrupo(g).map((p) => html`<a href="${hrefDe(p.id)}" ${p.id === e.pantalla ? html`aria-current="page"` : ''}>${p.nombre}${numero(p.id)}</a>`)}`)}</nav>`;
 const elige = () => html`<label class="elige">Pantalla<select data-cambia="pantalla">${GRUPOS.map(([g]) => deGrupo(g).map((p) => html`<option value="${p.id}" ${p.id === e.pantalla ? html`selected` : ''}>${lugares.get(p.id).camino.join(' › ')}</option>`))}</select></label>`;

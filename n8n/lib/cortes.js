@@ -5,7 +5,7 @@ const COLUMNAS = ['codigo', 'ubigeo', 'departamento', 'provincia', 'distrito', '
   'conexiones', 'cifra_dudosa', 'horario_dudoso', 'empresa', 'estado_registro', 'causa_origen', 'horas', 'horas_seguidas', 'densidad', 'alerta'];
 const SIN_PRECISAR = 'Otra, sin precisar';
 const TITULOS = { 1: 'CODIGO', 3: 'REGION', 4: 'EPS', 6: 'ESTADO', 9: 'FECHA/HORA DE INICIO',
-  10: 'FECHA/HORA PREVISTA DE RESTABLECIMIENTO', 12: 'TIPO DE INTERRUPCION', 13: 'SERVICIO AFECTADO', 14: 'MOTIVO' };
+  10: 'FECHA/HORA PREVISTA DE RESTABLECIMIENTO', 11: 'FECHA/HORA PREVISTA DE REAPERTURA', 12: 'TIPO DE INTERRUPCION', 13: 'SERVICIO AFECTADO', 14: 'MOTIVO' };
 const ESTADOS = ['COMPLETO', 'INCOMPLETO', 'ANULADO'];
 const TIPOS = ['PROGRAMADA', 'IMPREVISTA'];
 const MAXIMO_CREIBLE = 100000;
@@ -44,6 +44,19 @@ function hora(texto) {
   return `20${m[3]}-${m[2]}-${m[1]} ${m[4]}`;
 }
 
+// Las dos horas previstas difieren en una o dos horas. Más de tres días es un mes o un día mal escrito: el corte 079643 decía
+// 28/12/26 en una y 28/01/27 en la otra.
+const DISTAN = 3 * 86400000;
+const enMs = (h) => Date.parse(`${h.replace(' ', 'T')}:00Z`);
+
+/** La más tardía de las dos horas previstas o, si una está mal escrita, la más temprana que siga al inicio. La misma regla que `_fin`, en `python/enso/tablero/ext_sunass.py`. */
+function retornoDe(inicio, ...previstas) {
+  const siguen = previstas.filter((h) => h > inicio);
+  const posibles = (siguen.length ? siguen : previstas).sort();
+  const [primera, ultima] = [posibles[0], posibles.at(-1)];
+  return enMs(ultima) - enMs(primera) > DISTAN ? primera : ultima;
+}
+
 const celdas = (fila, etiqueta) => [...fila.matchAll(new RegExp(`<${etiqueta}\\b[^>]*>([\\s\\S]*?)</${etiqueta}>`, 'g'))].map((m) => sinHtml(m[1]));
 
 function comprobarTitulos(html) {
@@ -56,7 +69,8 @@ function leerFila(tr) {
   const c = celdas(tr, 'td');
   if (c.length < 15 || !/^\d{6}$/.test(c[1])) return null;
   const id = /name="int" value="([^"]+)"/.exec(tr);
-  const r = { codigo: c[1], id: id ? id[1] : '', empresa: c[4], estado: plano(c[6]), inicio: hora(c[9]), retorno: hora(c[10]),
+  const inicio = hora(c[9]);
+  const r = { codigo: c[1], id: id ? id[1] : '', empresa: c[4], estado: plano(c[6]), inicio, retorno: retornoDe(inicio, hora(c[10]), hora(c[11])),
     tipo: plano(c[12]), servicio: plano(c[13]), motivo: c[14] };
   if (!ESTADOS.includes(r.estado) || !TIPOS.includes(r.tipo) || r.servicio !== 'AGUA POTABLE' || !r.id) {
     throw new Error(`El corte ${r.codigo} trae un valor desconocido: ${r.estado}, ${r.tipo}, ${r.servicio}`);
@@ -98,11 +112,15 @@ function conservarCausa(fila, previa) {
   return sirve ? { ...fila, causa: previa.causa, causa_origen: previa.causa_origen } : fila;
 }
 
-/** Los cortes nuevos o cambiados y los que comparten empresa y horario con ellos: solo así se reconoce un corte anotado dos veces. */
+/**
+ * Los cortes nuevos o cambiados y los que comparten empresa y horario con ellos: solo así se reconoce un corte anotado dos veces.
+ * `porReleer` son las fichas que fallaron antes: se piden con su grupo aunque en el registro no haya cambiado nada.
+ */
 function fichasPorLeer(filas, previas, opciones) {
   const conocidas = new Map(previas.map((p) => [p.codigo, p]));
   const vigentes = filas.filter((r) => r.estado !== 'ANULADO');
-  const grupos = new Set(vigentes.filter((r) => cambio(r, conocidas.get(r.codigo), opciones)).map(grupo));
+  const faltan = new Set(opciones.porReleer);
+  const grupos = new Set(vigentes.filter((r) => faltan.has(r.codigo) || cambio(r, conocidas.get(r.codigo), opciones)).map(grupo));
   return vigentes.filter((r) => grupos.has(grupo(r)));
 }
 
@@ -198,6 +216,10 @@ function ubicar(ficha, geo) {
   };
 }
 
+// Una quebrada explica un corte, salvo justo detrás de un asentamiento humano, una urbanización o una calle: ahí es un nombre,
+// como en «AA.HH. Quebrada Verde». Ante cualquier otra duda cuenta, para no perder un huaico.
+const LUGAR_QUEBRADA = /\b(?:A\.? ?A?\.? ?H\.? ?H?\.?|ASENTAMIENTOS? HUMANOS?|URB(?:ANIZACION)?\.?|CALLE|JR\.?|JIRON|AV\.?|AVENIDA|PASAJE|PSJE\.?) (?:LAS? )?QUEBRADAS?\b/g;
+
 // Las palabras que explican un corte imprevisto, de la que más dice a la que menos.
 const REGLAS = [
   ['Lluvia, huaico o agua turbia', /TURBI|HUA[IY]CO|LLUVI|SEDIMENT|CRECID|INCREMENTO .{0,20}CAUDAL|DESLIZ|DERRUMB|DESCONGEL|QUEBRADA|DESPRENDIMIENTOS? DE (?:TERRENO|TIERRA|ROCA|PIEDRA|MATERIAL|TALUD)/],
@@ -215,7 +237,7 @@ const SIN_FALLA = /MAL USO[^.]*?BOMBEO|OPTIMIZAR[^.]*/g;
 
 /** La regla que explica un corte imprevisto. Si la empresa ya marcó una rotura y la ficha habla de la tubería, solo la lluvia dice algo más. */
 function reglaPara(motivo, detalle) {
-  const texto = plano(`${motivo} ${detalle}`).replace(SIN_FALLA, '');
+  const texto = plano(`${motivo} ${detalle}`).replace(LUGAR_QUEBRADA, '').replace(SIN_FALLA, '');
   const firme = motivo === 'PROBLEMAS EN COLECTORES' || (motivo.startsWith('ROTURA') && /TUBERIA|LINEA/.test(plano(detalle)));
   return REGLAS.slice(0, firme ? 1 : REGLAS.length).find(([, patron]) => patron.test(texto));
 }
@@ -236,7 +258,7 @@ function armarFila(r, ficha, geo) {
   return {
     codigo: r.codigo, ...ubicar(ficha, geo), direccion: ficha.direccion, inicio: r.inicio, retorno_previsto: r.retorno, tipo: r.tipo.toLowerCase(),
     ...causaDe(r.tipo, r.motivo, ficha.detalle), motivo: enFrase(r.motivo), conexiones: String(ficha.conexiones),
-    cifra_dudosa: siNo(ficha.conexiones === '' || ficha.conexiones > MAXIMO_CREIBLE), horario_dudoso: siNo(r.inicio === r.retorno),
+    cifra_dudosa: siNo(ficha.conexiones === '' || ficha.conexiones > MAXIMO_CREIBLE), horario_dudoso: siNo(r.retorno <= r.inicio),
     empresa: r.empresa, estado_registro: r.estado.toLowerCase(),
     _lugar: plano(ficha.lugar), _detalle: ficha.detalle,
   };
@@ -291,11 +313,16 @@ function resultadoDe({ cambio, fallidas }) {
   return cambio ? 'completo' : 'sin_novedades';
 }
 
-/** Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa. */
+/**
+ * Con demasiadas fichas sin leer no se publica: la corrida termina en error y n8n la guarda y avisa.
+ * Las de `reintentos` ya habían fallado y siguen anotadas: que una falle otra vez no impide publicar lo demás ni el estado.
+ */
 const PERDIDA_MAXIMA = 0.2;
-function comprobarCobertura(fallas, pedidas) {
-  if (fallas.length > pedidas * PERDIDA_MAXIMA) {
-    throw new Error(`No se pudieron leer ${fallas.length} de ${pedidas} fichas; no se publica nada. La primera: ${fallas[0].codigo}, ${fallas[0].motivo}`);
+function comprobarCobertura(fallas, pedidas, reintentos = []) {
+  const nuevas = fallas.filter((f) => !reintentos.includes(f.codigo));
+  const primeras = pedidas - reintentos.length;
+  if (nuevas.length > primeras * PERDIDA_MAXIMA) {
+    throw new Error(`No se pudieron leer ${nuevas.length} de ${primeras} fichas; no se publica nada. La primera: ${nuevas[0].codigo}, ${nuevas[0].motivo}`);
   }
 }
 
@@ -311,5 +338,5 @@ function comprobarSalida(r, plan) {
 }
 
 // @export
-module.exports = { COLUMNAS, CAUSAS, SIN_PRECISAR, comprobarPedido, leerRegistro, fichasPorLeer, diaDeRevision, conservarCausa, resultadoDe, comprobarCobertura, leerFicha, sinPersonas, ubicar, causaDe, armarFila, leerCsv, escribirCsv,
+module.exports = { COLUMNAS, CAUSAS, SIN_PRECISAR, comprobarPedido, leerRegistro, retornoDe, fichasPorLeer, diaDeRevision, conservarCausa, resultadoDe, comprobarCobertura, leerFicha, sinPersonas, ubicar, causaDe, armarFila, leerCsv, escribirCsv,
   causasDelModelo, lotesDe, comprobarSalida, plano, limpio };

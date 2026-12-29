@@ -25,16 +25,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from tools.kit_origin import BOM, shipped_form  # noqa: F401 — BOM lo leen las pruebas
+
 REPO = Path(__file__).resolve().parents[2]
 NAME = "recolector-peru"
 TOOLS = ["__init__.py", "peru_collector.py", "probe_sources.py", "collector_service.py", "collector_schedule.py",
-         "collector_check.py"]
+         "collector_check.py", "kit_origin.py"]
 #: Archivos del repositorio que van al kit (ruta en el repo -> ruta en el kit).
 SKIP_PARTS = {"__pycache__", ".pytest_cache"}
-CRLF = {".cmd", ".ps1"}
-LF = {".sh", ".command", ".py", ".md", ".txt", ".yaml", ".yml", ".service", ".timer", ""}
 EXECUTABLE = {".sh", ".command"}
-BOM = b"\xef\xbb\xbf"
 
 
 def kit_files(repo: Path = REPO) -> dict[str, Path]:
@@ -68,19 +67,7 @@ def kit_files(repo: Path = REPO) -> dict[str, Path]:
 
 
 def normalized(path: Path, rel: str) -> bytes:
-    data = path.read_bytes()
-    suffix = Path(rel).suffix.lower()
-    if suffix in CRLF:
-        text = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-        if suffix == ".ps1" and not text.startswith(BOM):  # PowerShell 5.1 lee sin BOM como ANSI
-            text = BOM + text
-        return text
-    if suffix == ".txt":  # el Bloc de notas antiguo necesita el BOM para mostrar los acentos
-        text = data.replace(b"\r\n", b"\n")
-        return text if text.startswith(BOM) else BOM + text
-    if suffix in LF:
-        return data.replace(b"\r\n", b"\n")
-    return data
+    return shipped_form(path.read_bytes(), rel)
 
 
 def git(*args: str, repo: Path = REPO) -> str:
@@ -96,7 +83,8 @@ def version_info(repo: Path = REPO) -> dict:
     when = datetime.fromtimestamp(int(ts), timezone.utc) if ts.isdigit() else datetime(2026, 1, 1, tzinfo=timezone.utc)
     dirty = bool(git("status", "--porcelain", "--", "python", "collector", "config", "docs", repo=repo))
     version = f"{when:%Y.%m.%d}-{commit[:7] or 'local'}{'-modificado' if dirty else ''}"
-    return {"version": version, "commit": commit or None, "date": when}
+    # ACTUALIZAR compara la versión y la fecha con las que GitHub da de ese commit (``kit_origin.misdated``).
+    return {"version": version, "commit": commit or None, "date": when, "commit_date": f"{when:%Y-%m-%dT%H:%M:%SZ}"}
 
 
 def fresh_registry(repo: Path = REPO, when: Optional[datetime] = None) -> Optional[bytes]:
@@ -133,6 +121,7 @@ def build(out: Path, repo: Path = REPO) -> tuple[Path, str]:
         "name": NAME,
         "version": info["version"],
         "commit": info["commit"],
+        "commit_date": info["commit_date"],
         "repository": "https://github.com/PillB/observatorio-enso-peru",
         "files": {rel: hashlib.sha256(b).hexdigest() for rel, b in sorted(blobs.items())},
     }

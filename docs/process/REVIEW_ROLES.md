@@ -325,9 +325,12 @@ Notes:
 - **G10, first stop the harm.** The bulletin flow runs every hour and, when sending is on, mails new orange and red
   alerts by itself. It does not correct our own mistakes: a wrong red alert that we remove or relabel goes out the next
   morning as "baja de rojo", and people who asked only for important changes get nothing. So before any fix, whoever
-  holds the n8n account sets `send` to false; if nobody can reach them, the incident issue says so. Then one mail to the
-  same list is drafted: the earlier alert was wrong, what the institution says now, and its link. It is sent when the
-  owner says so.
+  holds the n8n account sets `send` to false; if nobody can reach them, the incident issue says so. Then the correction is
+  written with `python -m tools.corregir_aviso` (steps in [operaciones.md](../operaciones.md#corregir-un-aviso-ya-mandado)):
+  the earlier alert was wrong, what the institution says now, and its link. It is mailed once to those who got the wrong
+  edition, after the owner merges it with the data fix. One mail written by hand to the same list, sent when the owner says
+  so, stays the way out in three cases: n8n runs an old bulletin flow (`n8n-flow-old`), the error is one the tool does not
+  cover (the ENFEN status, for example), or it cannot wait for the merge, the publication and the hourly check (T28).
 - **G10, stop class. Not in force until the owner approves it here (date: ____).** While a wrong alert or status is live
   and the owner cannot be reached, QRE may decide, and DEV carry out, one of these: (a) run again the deploy of the last
   good publication from Actions (possible for 3 days; the next run undoes it); (b) merge a PR that only reverts a
@@ -342,9 +345,9 @@ gates, and says why. Only the owner drops one that holds D or V.
 
 | Trigger | Roles |
 |---|---|
-| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
+| `python/**/*.py`, `python/tests/js/*.mjs`, `n8n/**/*.js`, `n8n/build.mjs`, `functions/**/*.js`, `cloudflare/**/*`, `public/**/*.js`, `collector/**/*`, `scripts/**/*`, `.github/**/*` | QRE |
 | `python/enso/feeds/*.py`, `python/enso/registry.py`, `python/enso/archive.py`, `python/enso/manual.py`, `python/enso/signals.py`, `python/enso/drift.py`, `python/tools/drift_*`, `config/threshold-policies/*`, `registry/*` | DOM, DSV |
-| `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/plazos.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/dhn_viento.py`, `python/enso/senamhi_*.py`, `python/enso/avisos_mapas.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py`, `python/enso/rios.py`, `python/enso/avisos_cerrados.py` | DOM, ADV |
+| `python/enso/severity.py`, `python/enso/zonas.py`, `python/enso/plazos.py`, `python/enso/pronosticos.py`, `python/enso/freshness.py`, `python/enso/textnorm.py`, `python/enso/hazardparse.py`, `python/enso/dhn_viento.py`, `python/enso/senamhi_*.py`, `python/enso/avisos_mapas.py`, `python/enso/cenepred_escenario.py`, `python/enso/documentos.py`, `python/enso/sourcefeed.py`, `python/enso/rios.py`, `python/enso/avisos_cerrados.py`, `python/enso/tsunami.py` | DOM, ADV |
 | `python/enso/fetch.py`, `python/enso/feedparse.py`, `python/enso/reach.py`, `python/enso/catalogo.py`, `python/tools/probe_*.py`, `python/tools/registry_restrict.py`, `python/tools/capture_sources.py`, `python/tools/scrape_ladder.py`, `python/tools/*_candidates.json` | SEC, DOM |
 | `public/assets/js/lib/dom.js`, and any new place where text from outside the project reaches HTML, SQL, a shell or a workflow command | SEC, ADV |
 | `python/enso/historico/*.py`, `python/enso/geo.py`, `python/enso/geopoly.py`, `python/enso/lugares.py`, `python/enso/aguas.py`, `python/enso/limites.py`, `python/enso/data/*`, `python/tools/build_*.py`, `python/tools/ab_report.py`, `python/tools/cosecha_historico.py`, `python/tools/merge_history.py`, `python/tools/godas_d20_climatology.py`, `python/tools/geo_eval.py`, `python/tools/documentos_backtest.py`, `python/tools/estres_lectura.py`, `python/tests/geo/*`, `data/historico/**/*`, `public/assets/historico/**/*`, `public/assets/capas/*`, `public/assets/distritos/*`, `public/assets/*.json`, `data/tablero/**/*`, `python/tools/tablero_*.py`, `python/tools/dengue_*.py` | DSV, DOM |
@@ -354,17 +357,17 @@ gates, and says why. Only the owner drops one that holds D or V.
 | `docs/estaciones/*` | ARC, SEC |
 | `data/rios/*`, `python/enso/estaciones/rios.py` (words about where and with how much water a river overflowed) | ADV |
 | `docs/tablero/contrato/**/*`, `python/enso/tablero/ext_base.py`, `python/enso/tablero/ext_envio.py`, `python/enso/tablero/pro_red.py` | SEC, PRL, ARC |
-| `python/enso/news*.py`, `python/enso/geo_overrides.py` | ADV, DOM, PRL |
+| `python/enso/news*.py`, `python/enso/geo_overrides.py`, `python/enso/retiradas.py`, `python/tools/retirar_nota.py`, `config/noticias-retiradas.json` | ADV, DOM, PRL |
 | `python/enso/reports.py`, `n8n/nodes/extraer-*.js` | SEC, ADV, DOM, DSV, PRL |
-| `python/enso/boletin*.py`, `functions/_lib/correo-corto.js`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
-| `functions/**/*.js`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
+| `python/enso/boletin*.py`, `python/enso/correcciones.py`, `python/tools/corregir_aviso.py`, `config/correcciones-boletin.json`, `functions/_lib/correo-corto.js`, `python/tools/alert_email.py`, `n8n/nodes/boletin*.js`, `n8n/lib/boletin.js`, `public/assets/js/boletin.js` | ADV, DOM, UXA, PRL |
+| `functions/**/*.js`, `cloudflare/**/*`, `public/admin/*`, `public/tablero/*`, `python/tools/cloudflare_pages.py`, `python/tools/geo_users.py`, `python/tools/tablero_cuentas.py`, `scripts/revision-ia/*`, `.github/workflows/revision-ia.yml` | SEC, ADV, PRL |
 | `public/*.html`, `public/*.svg`, `public/*.png`, `public/*.xml`, `public/*.txt`, `public/*.webmanifest`, `public/.nojekyll`, `public/assets/*.svg`, `public/assets/anexos/*`, `public/tablero/*`, `public/assets/js/**/*.js`, `public/assets/css/**/*.css` | UXA |
-| `public/assets/js/alertmap.js`, `public/assets/js/avisos-hoy.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js` | DOM, ADV |
+| `public/assets/js/alertmap.js`, `public/assets/js/avisos-hoy.js`, `public/assets/js/zona.js`, `public/assets/js/lib/zones.js`, `public/assets/js/lib/avisos.js`, `public/assets/js/lib/archivo.js`, `public/assets/js/lib/aviso-lugar.js`, `public/assets/js/lib/a-la-vista.js`, `public/assets/js/lib/lugares.js`, `public/assets/js/lib/limites.js`, `public/assets/js/lib/enlaces.js`, `public/assets/js/lib/lista.js` | DOM, ADV |
 | `python/tests/test_nucleo.py`, `python/tests/nucleo_cuenta.py`, `python/tests/test_despues_de_publicar.py`, `.github/workflows/despues-de-publicar.yml`, `python/tools/aviso_pruebas.py` | DOM, ADV, ARC, SEC |
 | any change to the colour, wording, order or visibility of an alert or its level, in any file (often `public/assets/css/app.css`) | DOM, ADV |
 | `public/assets/js/app.js`, `public/assets/js/assistant.js`, `public/assets/js/historico*.js` | DOM, DSV |
-| `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
-| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/radar_*.py`, `python/tools/equipo.py`, `python/enso/disco.py`, `nube/tormentas/*`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
+| `python/enso/observatory.py`, `python/enso/persistent.py`, `python/enso/partes.py`, `python/enso/n8n_flujos.py`, `python/tools/sync_issues.py`, `python/tools/prepare_site.py`, `python/tools/verify_live.py` | ARC, DOM |
+| `collector/**/*`, `python/tools/peru_collector.py`, `python/tools/collector_*.py`, `python/tools/kit_gate.py`, `python/tools/kit_origin.py`, `python/enso/red_publica.py`, `python/tools/radar_*.py`, `python/tools/equipo.py`, `python/enso/disco.py`, `nube/tormentas/*`, `python/enso/sinadef.py`, `python/enso/zip_corrido.py` | SEC, ADV, PRL |
 | `n8n/**/*`, `.github/**/*`, `python/requirements*.txt`, `python/pytest.ini`, `.gitattributes`, `.gitignore`, `.dockerignore`, `scripts/**/*` | SEC, QRE |
 | `python/tools/complexity.py`, `config/complexity-baseline.json`, `AGENT.md`, `AGENTS.md`, `CLAUDE.md`, `docs/process/*.md`, `scripts/review/*` | ARC, QRE, SEC |
 | `python/enso/__init__.py`, `python/tools/__init__.py`, `python/tools/architecture.py`, `python/tools/barrido.py`, `python/tools/check_links.py`, `python/tools/devices.py`, `python/tools/screenshots.py` | ARC |
@@ -627,7 +630,7 @@ rounds 4 and 5 read the rewrite. 50 findings in all; the strongest of each round
 | 2. Vetoes | No veto said whether it judges the change or the whole file, so an old fault could stop a harmless edit. [Google, the standard of code review](https://google.github.io/eng-practices/review/reviewer/standard.html) | A veto covers only what the change adds or makes worse. DSV answers for figures this project computes, not for ENFEN's. DOM accepts a documented conversion. The parser refuses a veto from a role that holds none |
 | 3. Cost and blocking | With the owner away, nobody may take down a wrong alert. [Google SRE workbook, incident response](https://sre.google/workbook/incident-response/); [DORA, change approval](https://dora.dev/capabilities/streamlining-change-approval/) | G10 has a narrow stop class, not in force until the owner approves it. One session per role per change instead of one per gate. A verdict holds until a path that called the role changes |
 | 4. Consistency | A pull request could be judged by the rules it brings. [GitHub, code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) reads them from the base branch | Criteria come from the base commit, also in the prompt. "Who acts" now names the roles that always act. A missing D or V keeps the gate open at G7 |
-| 5. Use under pressure | Nobody told the people who had received a wrong alert. [FCC report on the false alert in Hawaii, 2018](https://docs.fcc.gov/public/attachments/DOC-348923A2.pdf): it took 38 minutes, because nobody had planned the correction | G10 closes only when those people have been told. The note says to stop the mail first and to draft the correction. A row was added for personal data that got out |
+| 5. Use under pressure | Nobody told the people who had received a wrong alert. [FCC report on the false alert in Hawaii, 2018](https://docs.fcc.gov/public/attachments/DOC-350119A1.pdf): it took 38 minutes, because nobody had planned the correction | G10 closes only when those people have been told. The note says to stop the mail first and to draft the correction. A row was added for personal data that got out |
 
 **Blind comparison.** Two fresh sessions, order swapped, authorship hidden, 95 to 117 words per option. In both orders
 "the specialist decides" beat "the architect decides, and the reviewer may appeal to the owner". In both orders **three

@@ -25,6 +25,12 @@ const fila = (l, ahora = AHORA) => afuera(docs(...l), ahora).find((f) => f.id ==
 const familia = (i) => ({ ...i, familia: i.id.split(':')[0] });
 const vista = (l, ahora = AHORA) => viasDe(l.map(familia), ahora);
 
+test('la cifra dice cuántos están cerrados de todos los afectados', () => {
+  assert.equal(fila(TODOS).cifra, '3 cerrados de 124 afectados');
+  assert.equal(fila([total(1, 124), SUYO]).cifra, '1 cerrado de 124 afectados');
+  assert.equal(fila([total(3, null), SUYO]).cifra, '3 tramos afectados', 'sin el total no se inventa la parte');
+});
+
 test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qué lugares va y la ruta alterna', () => {
   const o = tramoDe(familia(OLLACHEA));
   assert.deepEqual([o.via, o.km, o.que, o.entre, o.alterna, o.rango], ['Interoceánica Sur', 'km 251+520 a 253+700', 'huaico', 'San Gabán - Ollachea', 'Puerto Maldonado - Puente Inambari - Urcos - Juliaca', 3]);
@@ -33,6 +39,8 @@ test('de un tramo se leen la ruta, el kilómetro, la causa, el límite, entre qu
   assert.deepEqual([sin.km, sin.que, sin.desde], ['sin kilómetro en el reporte', 'derrumbe', null]);
   const duda = tramoDe(familia({ ...MATEO, nombre: 'PE-22, km 1+000, paso restringido por huaico; un solo carril (fecha del daño; no se sabe si cambió después). Tramo: A - B' }));
   assert.deepEqual([duda.que, duda.incierta, duda.entre, o.incierta], ['huaico, un solo carril', true, 'A - B', false]);
+  const atico = tramoDe(familia({ ...OCONA, nombre: 'Panamericana Sur, km 722+800 a 735+000, paso restringido por derrumbe (hubo huaicos); un solo carril. Tramo: Atico - Ocoña' }));
+  assert.deepEqual([atico.que, atico.entre], ['derrumbe (hubo huaicos), un solo carril', 'Atico - Ocoña']);
   const vieja = tramoDe(familia({ ...SUYO, nombre: 'PE-08, km 1+000, cerrada por derrumbe (el reporte dice que desde el 05/03/2024). Tramo: A - B' }));
   assert.deepEqual([vieja.que, vieja.desde, vieja.entre], ['derrumbe', Date.parse('2024-03-05T05:00:00Z'), 'A - B']);
   assert.equal(tramoDe(familia({ ...SUYO, nombre: 'Vía cortada' })), null);
@@ -62,7 +70,7 @@ test('una vía limitada desde junio sigue en el detalle, y no se repite como agr
   assert.doesNotMatch(dice, /Agravantes|Perú/);
 });
 
-test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Afuera» ni en la cinta', () => {
+test('con el reporte atrasado las vías se listan con su fecha, sin rojo en «Frente externo» ni en la cinta', () => {
   const f = fila(ATRASADOS, TARDE);
   assert.deepEqual([f.chip, f.grupo, f.texto], ['atrasado', 'crisis', `${MOTIVO}: vías cerradas en Ocoña (Arequipa), Ollachea (Puno) y 1 lugar más`]);
   assert.equal(alertasRojas(afuera(docs(...ATRASADOS), TARDE)).length, 0);
@@ -85,7 +93,7 @@ for (const [rango, dice] of [[0, /^El último/], [2, /^Tumbes; el último report
   });
 }
 
-test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Afuera» se arma igual', () => {
+test('con tramos atrasados y sin el conteo, la fila queda sin hora y «Frente externo» se arma igual', () => {
   const f = fila(ATRASADOS.slice(1), TARDE);
   assert.deepEqual([f.chip, f.hora], ['atrasado', null]);
   assert.match(detalleDimension(f, TARDE).toString(), /Ocoña/);

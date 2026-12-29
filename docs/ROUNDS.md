@@ -1478,9 +1478,6 @@ Taurija daba 18 veces, con un intervalo de 1,1 a 287,8. Lo que se pierde es esa 
 - Probar la «probabilidad en 5 años» también por provincia: la ficha ya dice que ahí no se ha probado. Una prueba rápida de un
   revisor dio una habilidad de Brier de 0,06 (196 provincias), y por departamento no se puede, porque todos los casos tuvieron
   daños.
-- El correo de bienvenida del boletín todavía dice «al momento», y el formulario, «tras cada actualización del sitio» sin decir
-  que son unas dos al día: se cambian juntos con el próximo cambio de los flujos de n8n, porque obliga a
-  importarlos de nuevo.
 - Que una persona con formación legal lea la licencia del INGEMMET
   ([atribucion-licencias.md](atribucion-licencias.md)). Con esa lectura se corrige también `licencia` en las seis entradas del
   INGEMMET de `data/historico/fuentes.json`, que hoy dicen solo «información pública».

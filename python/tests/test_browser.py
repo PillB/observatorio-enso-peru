@@ -7,13 +7,14 @@ roles y textos visibles, no funciones internas de la aplicación.
 
 from __future__ import annotations
 
+import copy
 import functools
 import http.server
 import json
 import os
 import re
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -641,14 +642,15 @@ def test_cut_lists_open_and_hold_what_was_missing(site, page):
     page.locator(".hz-prof details.more > summary", has_text=re.compile(r"^Ver los otros \d+$")).first.click()
     expect(huaico).to_be_visible()
     go(page, base, "zona?area=20")
-    row, more = page.locator(".zn-season tbody tr", has_text="Huayco o alud"), page.locator("[data-season]")
-    expect(more).to_have_text("Ver sus meses", timeout=20000)
-    expect(row).to_be_hidden()
-    expect(page.locator(".zn-season-mas")).to_contain_text("Huayco o alud")
-    more.click()
+    # Los huaicos, siempre a la vista; los demás se nombran en el botón que los abre.
+    expect(page.locator(".zn-season tbody tr", has_text="Huayco o alud")).to_be_visible(timeout=20000)
+    otros = page.locator(".zn-otros")
+    otros.locator("summary").click()
+    nombres = otros.locator("tbody th").all_inner_texts()
+    assert nombres and all(n in otros.locator("summary").inner_text() for n in nombres)
+    row = otros.locator("tbody tr").first
     expect(row).to_be_visible()
-    expect(more).to_have_attribute("aria-expanded", "true")
-    more.click()
+    otros.locator("summary").click()
     expect(row).to_be_hidden()
     page.emulate_media(media="print")
     expect(row).to_be_visible()
@@ -736,6 +738,32 @@ def test_memoria_says_which_seasons_have_no_records(site, page):
     expect(page.locator("div.hz-legend")).to_contain_text("Sin registros en DesInventar, temporadas 1970 a 2014", timeout=20000)
     go(page, base, "memoria?nivel=departamento&desde=1996")
     expect(prof).to_contain_text("razón de El Niño: no aplica con un filtro de evento o de temporadas, o faltan datos", timeout=20000)
+
+
+def test_memoria_with_a_filter_says_what_the_filter_leaves_out(site, page):
+    """Con «desde 2000» el mapa decía «sin registros … 1970 a 2014» en 405 distritos que sí los tienen antes; con la razón de El
+    Niño y un filtro de temporadas quedaba gris, y el ranking vacío, sin decir por qué; y con el enlace a FEN 1972-73 el
+    selector decía «Todos los registros»."""
+    base, _ = site
+    go(page, base, "memoria?nivel=distrito&metrica=anios&desde=2000")
+    legend = page.locator("div.hz-legend")
+    expect(legend).to_contain_text("Con este filtro, sin registros en DesInventar", timeout=20000)
+    expect(legend).not_to_contain_text("temporadas 1970 a 2014")
+    go(page, base, "memoria?vista=cuencas&desde=2000")
+    expect(legend).to_contain_text("Con este filtro, sin registros en DesInventar", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&metrica=razon&desde=1996")
+    expect(page.locator(".hz-mapbox")).to_contain_text("Con un filtro de evento o de temporadas la razón de El Niño no aplica.", timeout=20000)
+    ranking = page.locator("section", has=page.locator("#hz-rank-h"))
+    expect(ranking).to_contain_text("Ningún lugar tiene un valor que ordenar con los filtros elegidos.")
+    expect(ranking.locator("table")).to_be_hidden()
+    go(page, base, "memoria?nivel=departamento&evento=FEN%201972-73")
+    chosen = page.locator('#hz-filters select[name="evento"]')
+    expect(chosen).to_have_value("FEN 1972-73", timeout=20000)
+    chosen.select_option("")
+    expect(page.locator(".hz-head .muted")).not_to_contain_text("796 de", timeout=20000)
+    go(page, base, "memoria?nivel=departamento&metrica=razon")
+    expect(ranking.locator("table")).to_be_visible(timeout=20000)
+    expect(ranking).not_to_contain_text("Ningún lugar tiene un valor")
 
 
 @pytest.mark.parametrize("link, words", [("peligro=Deslizamiento", "Deslizamiento"), ("evento=FEN%201997-98", "FEN 1997-98"), ("evento=FEN%201972-73", "FEN 1972-73")])
@@ -2690,6 +2718,46 @@ def test_the_bulletin_left_open_past_midnight_changes_by_itself(site, browser):
         ctx.close()
 
 
+def _with_correction(bol):
+    """El boletín con la corrección de un aviso rojo, en los dos primeros departamentos que tienen avisos."""
+    from enso import correcciones as C
+
+    sent = "2026-12-24T21:14:00+00:00"
+    place = {"decia": "rojo", "dice": "amarillo", "edicion": 86, "fecha": sent, "enviado": sent, "importante": True}
+    row = {"id": "2026-12-25-aviso-x", "clave": "x", "aviso": "aviso de lluvias <b>fuertes</b>", "institucion": "SENAMHI", "motivo": "lectura", "parcial": True,
+           "lugares": {s["code"]: place for s in [s for s in bol["segments"] if s["rank"] >= 0][:2]}, "hasta": sent,
+           "enlace": "https://www.senamhi.gob.pe/?p=aviso-meteorologico", "revisado": "2026-12-25T03:00+00:00"}
+    assert C.problems(row) == []
+    doc = {**copy.deepcopy(bol), "corrections": []}
+    return {**doc, **C.Fixes([row], bol["events"], bol["segments"], datetime(2026, 12, 25, 4, tzinfo=timezone.utc), doc).doc()}
+
+
+@pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
+def test_boletin_shows_the_correction_of_an_alert_already_mailed(site, browser, bol, variant):
+    """Quien vio el aviso equivocado en el sitio, o lo recibió por correo, lee la corrección en la pestaña. En papel, el título."""
+    doc = {**_with_correction(bol), "changes": [{"rule": "aviso-nuevo", "tier": "inmediata", "deps": [], "text": f"Cambio {i}."} for i in range(5)]}
+    mail = doc["corrections"][0]
+    ctx, pg = _bol_page(browser, site, doc, variant=variant)
+    box = pg.locator("#bol-sheet [role=note]", has_text=mail["subject"])
+    expect(box).to_have_count(1)
+    # Cada parte en su párrafo, con título, y lo que rige ahora antes que el error. Escapado: «<b>» se lee, no se interpreta.
+    expect(box.locator("h3")).to_have_text(mail["subject"])
+    assert box.locator("li").all_inner_texts() == [x["text"] for x in [*mail["inForce"], *mail["rows"]]] and len(mail["rows"]) == 2
+    assert box.locator(".no-print p").all_inner_texts() == ["Avisos oficiales que rigen o se esperan ahí:", "Qué dijimos y qué decía el aviso:", *mail["paragraphs"], mail["linkText"]]
+    expect(box.locator("a")).to_have_attribute("href", mail["url"])
+    # «Y 2 más, en la pestaña Boletín del sitio» es para el papel, que muestra tres cambios: aquí están los cinco.
+    assert pg.locator("#bol-sheet .print-only").count() == 2 and not any(p.is_visible() for p in pg.locator("#bol-sheet .print-only").all())
+    pg.emulate_media(media="print")
+    expect(box.locator("h3")).to_be_visible()
+    expect(box.locator("li").first).to_be_hidden()
+    expect(box.locator(".print-only")).to_be_visible()
+    assert not pg.errors, pg.errors
+    ctx.close()
+    ctx, pg = _bol_page(browser, site, {**doc, "corrections": []}, variant=variant)
+    expect(pg.locator("#bol-sheet")).not_to_contain_text("Corrección")
+    ctx.close()
+
+
 @pytest.mark.parametrize("variant", ["mapa", "mosaico"])
 def test_boletin_map_selects_a_department_and_switches_form(site, browser, bol, variant):
     ctx, pg = _bol_page(browser, site, bol, variant=variant)
@@ -2751,6 +2819,11 @@ def test_boletin_fits_phones_in_both_themes(site, browser, bol, w, scheme):
 @pytest.mark.parametrize("site_version", ["A", "B"])
 @pytest.mark.parametrize("variant", ["mapa", "mosaico", "ficha"])
 def test_boletin_each_form_prints_on_one_a4_page(site, browser, bol, variant, site_version):
+    # Con una corrección y más cambios de los que se imprimen, cada uno con la frase más larga que puede salir.
+    long = ("Nuevo aviso rojo del SENAMHI, difundido por el INDECI: lluvias intensas y activación de quebradas en Cajamarca, La Libertad, Lambayeque y otros, "
+            "hasta jue 24 dic, 23:59; en Huancavelica, Madre de Dios, San Martín y otros, desde vie 25 dic, 00:00; en Áncash, Lima, Ica y otros, desde sáb 26 "
+            "dic, 00:00; y en otros 9 (suben a rojo: Cajamarca, Huancavelica, La Libertad, Lambayeque, Madre de Dios, San Martín y otros).")
+    bol = {**_with_correction(bol), "changes": [{"rule": "aviso-nuevo", "tier": "inmediata", "deps": [], "text": long}] * 4}
     ctx, pg = _bol_page(browser, site, bol, variant=variant, wide=True, site_version=site_version)
     try:
         expect(pg.locator("html")).to_have_attribute("data-sitio", site_version)
@@ -3517,8 +3590,8 @@ def test_a_warning_by_zones_touches_the_departments_of_its_maps():
 
 def _zona_alert_count(pg):
     """Los avisos que Mi zona lista para el lugar: vigentes y próximos (8 por lista, más «Y N más en Noticias»)."""
-    live = pg.locator("#zn-root h4:has-text('Vigentes ahora') + ul > li").count()
-    soon = pg.locator("#zn-root h4:has-text('Próximos') + ul > li").count()
+    live = pg.locator("#zn-root h3:has-text('Vigentes ahora') + ul > li").count()
+    soon = pg.locator("#zn-root h3:has-text('Próximos') + ul > li").count()
     more = sum(int(m) for t in pg.locator("#zn-root .link-list + p.small").all_inner_texts() for m in re.findall(r"Y (\d+) más", t))
     return live + soon + more
 
@@ -3590,17 +3663,33 @@ def _forget(pg, base):
 
 def test_resumen_place_card_says_so_when_there_is_no_alert_and_when_the_feed_fails(site, browser):
     """Cero avisos no es «sin peligro», y un feed que no se pudo leer no es «cero avisos»."""
-    base, _ = site
+    base, root = site
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, locale="es-PE")
     ctx.add_init_script("localStorage.setItem('enso-mi-zona', '150110'); localStorage.setItem('enso-mi-zona-nombre', 'Lurigancho, Lima, Lima')")
-    pg = ctx.new_page()
-    try:
-        pg.clock.install(time=datetime(2100, 1, 1))  # todos los avisos de la publicación ya vencieron
+    feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
+    alertas = next(g for g in feed["groups"] if g["id"] == "alertas")
+    alertas["items"], alertas["sources"] = [], [{"id": "x", "name": "SENAMHI", "ok": True}]
+
+    def tarjeta(pg):
         go(pg, base)
         line = pg.locator(".mine-card p").first
         expect(line).not_to_contain_text("Leyendo", timeout=15000)
+        return line
+
+    pg, pg0 = ctx.new_page(), ctx.new_page()
+    try:
+        # Lectura al día y sin avisos.
+        pg0.clock.install(time=datetime.fromisoformat(feed["generatedAt"].replace("Z", "+00:00")) + timedelta(hours=1))
+        pg0.route("**/data/feed.json*", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(feed)))
+        line = tarjeta(pg0)
         expect(line).to_contain_text("Ninguna fuente oficial")
         expect(line).to_contain_text("no quiere decir que no haya peligro")
+        # Todos los avisos de la publicación ya vencieron, y la lectura también: decir entonces que ninguna fuente tiene
+        # avisos es falso.
+        pg.clock.install(time=datetime(2100, 1, 1))
+        line = tarjeta(pg)
+        expect(line).to_contain_text("No sabemos si alguna fuente oficial tiene un aviso")
+        expect(line).not_to_contain_text("Ninguna fuente oficial")
         # Una página nueva con el feed caído (en la primera, la lectura ya quedó en memoria).
         pg2 = ctx.new_page()
         pg2.route("**/data/feed.json*", lambda r: r.fulfill(status=500, body="no"))

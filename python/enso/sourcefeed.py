@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 from . import rios
+from .pronosticos import just_ended
 
 GROUPS = [
     ("alertas", "Alertas y reportes de peligros (últimos 7 días)"),
@@ -141,6 +142,84 @@ def _recent(news_items: list[dict], now: datetime, rivers=None) -> list[tuple[di
     return out
 
 
+#: El número de un boletín de la DHN en su enlace: «#31-2025-5» es el quinto del sismo 31 de 2025.
+_DHN_NUM_RE = re.compile(r"#(\d+-\d{4})-(\d+)$")
+#: La hora del sismo en el resumen de un mensaje del PTWC y el número del mensaje en su enlace («#2026-10-09T19:39-4»).
+#: El lugar no sirve: una réplica en el mismo sitio, con «no hay amenaza», apagaría la amenaza del sismo grande.
+_PTWC_EVENT_RE = re.compile(r"Sismo de las (\d{4} UTC \w{3} \d{1,2} \d{4})\.")
+PTWC = "ptwc-wepa40"
+_PTWC_NUM_RE = re.compile(r"#\d{4}-[\d:T-]+?-(\d+)$")
+
+
+def open_quakes(before: Optional[dict]) -> tuple[str, ...]:
+    """Los sismos cuya amenaza del PTWC está en la publicación anterior (``before``: su ``feed.json``). El mensaje que la
+    termina puede no nombrar al Perú, y sin él la amenaza seguía en rojo hasta cumplir 24 horas (``news.Feed.follow``)."""
+    texts = [str(a.get("text")) for g in (before or {}).get("groups") or [] if g.get("id") == "alertas"
+             for a in g.get("items") or [] if a.get("source") == f"news-{PTWC}"]
+    return tuple(dict.fromkeys(m[0] for m in map(_PTWC_EVENT_RE.search, texts) if m))
+
+
+def _bulletin(feed_id: str, i: dict) -> Optional[tuple[str, int]]:
+    """El sismo del que trata un boletín de tsunami y su número, o ``None`` si no es uno."""
+    if feed_id == "dhn-tsunamis":
+        m = _DHN_NUM_RE.search(i["link"])
+        return (m[1], int(m[2])) if m else None
+    if feed_id != PTWC:
+        return None
+    event, num = _PTWC_EVENT_RE.search(i.get("summary") or ""), _PTWC_NUM_RE.search(i["link"])
+    return (event[1], int(num[1])) if event and num else None
+
+
+def _over(level: dict, by: dict, name: str) -> dict:
+    """Lo que un boletín más nuevo reemplazó. Terminado, no ``reporte``: ese tipo es un reporte de daños (``rios``). La nota dice
+    con la palabra de ese boletín qué cambió: «mantiene la alerta» no era cierto cuando pasaba a alarma."""
+    says = (by["severity"] or by.get("levelStatus") or {}).get("label", "")
+    ended = by["severity"] and by["severity"]["rank"] < 2
+    note = f"{'Terminó' if ended else 'Reemplazado'}: {name}, del mismo sismo, dice «{says}»."
+    return {**level, "currentHours": rios.YA_NO, "phaseAtPublication": "terminado", "ended": True, "note": note}
+
+
+UNREAD, EVALUATING = "no-leido", "en-evaluacion"
+
+
+def _status_code(level: dict) -> str:
+    return (level.get("levelStatus") or {}).get("code") or ""
+
+
+def _last_by_quake(of: list, rows: list[tuple[tuple, dict]], silent: tuple[str, ...]) -> dict[str, int]:
+    """Sismo → número de su último boletín, sin los que tienen un estado de ``silent``."""
+    last: dict[str, int] = {}
+    for b, (_, level) in zip(of, rows):
+        if b and _status_code(level) not in silent:
+            last[b[0]] = max(b[1], last.get(b[0], 0))
+    return last
+
+
+def end_replaced_bulletins(rows: list[tuple[tuple, dict]]) -> list[tuple[tuple, dict]]:
+    """De cada sismo solo vale el último boletín de la DHN y el último mensaje del PTWC: la cancelación, o el que
+    confirma la alerta, termina los anteriores. Antes de ``_fit``: la cancelación no es algo vigente, así que puede quedar
+    fuera por falta de lugar, y su alerta seguiría «en curso» sin nadie que la termine. Un boletín cuyo nivel no se pudo
+    leer no termina nada: puede ser el que la confirma. Uno que aún evalúa solo termina a otro que evaluaba, no a una
+    alerta: la misma regla de la franja de la portada (``porSismo``, public/assets/js/avisos-hoy.js)."""
+    of = [_bulletin(f.id, i) for (i, f, _), _ in rows]
+    read = _last_by_quake(of, rows, (UNREAD,))
+    firm = _last_by_quake(of, rows, (UNREAD, EVALUATING))
+
+    def last(b, level: dict) -> int:
+        in_force = b and level["phaseAtPublication"] in IN_FORCE
+        return (read if _status_code(level) == EVALUATING else firm).get(b[0], 0) if in_force else 0
+
+    levels = {b: (level, f"el {'mensaje' if entry[1].id == PTWC else 'boletín'} N° {b[1]}") for b, (entry, level) in zip(of, rows) if b}
+    return [(entry, _over(level, *levels[b[0], last(b, level)])) if b and b[1] < last(b, level) else (entry, level)
+            for (entry, level), b in zip(rows, of)]
+
+
+def _awaits_next(row: tuple[tuple, dict], now: datetime) -> bool:
+    """Un pronóstico de 24 horas recién terminado: hasta que llega el siguiente, el Boletín dice que falta (``boletin.lapsed``)."""
+    (i, f, _), level = row
+    return just_ended(f"news-{f.id}", i["title"], level.get("valid"), now)
+
+
 def _magnitude(row: tuple[tuple, dict]) -> float:
     """La de un reporte de sismo («Sismo de magnitud 6.1 a 48 km al SO de…»), o 0."""
     m = re.match(r"Sismo de magnitud (\d+(?:\.\d+)?)", row[0][0]["title"])
@@ -148,8 +227,8 @@ def _magnitude(row: tuple[tuple, dict]) -> float:
 
 
 def _counted(rows: list[tuple[tuple, dict]], now: datetime):
-    """Qué hechos no se recortan aunque haya otros más nuevos: los reportes de daños de ``REPORT_HOURS`` horas y el sismo mayor de
-    la semana. Con 203 reportes en tres días, el Boletín decía 60; y 60 réplicas sacaban de la lista al sismo que las causó."""
+    """Qué hechos no se recortan aunque haya otros más nuevos: los reportes de daños de ``REPORT_HOURS`` horas, el sismo mayor de
+    la semana y los pronósticos de 24 horas que esperan el siguiente (``_awaits_next``). Con 203 reportes en tres días, el Boletín decía 60; y 60 réplicas sacaban de la lista al sismo que las causó."""
     from .severity import is_coen
 
     since = _instant((now - timedelta(hours=REPORT_HOURS)).isoformat())
@@ -157,7 +236,7 @@ def _counted(rows: list[tuple[tuple, dict]], now: datetime):
 
     def stays(row) -> bool:
         (_, f, when), level = row
-        return level["kind"] == "reporte" and (is_coen(f.id) and _instant(when) >= since or row is biggest)
+        return _awaits_next(row, now) or level["kind"] == "reporte" and (is_coen(f.id) and _instant(when) >= since or row is biggest)
     return stays
 
 
@@ -227,7 +306,7 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     rivers = rios.lecturas(feed_status)
     rows = [((i, f, when), assess(f.id, i["title"], i.get("summary") or "", when, now, avisos))
             for i, f, when in _recent(news_items, now, rivers)]
-    rows = rios.rige(rows, rivers, now)
+    rows = rios.rige(end_replaced_bulletins(rows), rivers, now)
     rows = _fit(rows, _counted(rows, now))
     out = [{**_alert_row(*entry, level, deps), **_other_aviso(avisos, *entry, level)} for entry, level in rows]
     hidro = hidro_levels(news_items)
