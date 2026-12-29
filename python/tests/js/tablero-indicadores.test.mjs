@@ -267,3 +267,50 @@ test('el acierto de la lluvia es una cifra con sus días; con pocos días o sin 
   const v = vista(); v.docs.prospectiva = doc(fila({ altas }));
   assert.deepEqual(reune(v, NADA).find((f) => f.id === 'acierto').chip, ['conteo', 'Medido']);
 });
+
+test('una lista de hechos lleva el nombre del conjunto, cuántos rigen y dónde fue el último; nunca el texto de uno', () => {
+  const externo = ejemplo('externo'), [base] = externo.indicadores;
+  const pone = (id, horas, lugar, mas) => externo.indicadores.push({ ...base, id, dimension: 'agua', nombre: `Tipo: imprevista. Dirección ${lugar}`, ambito: { nivel: 'distrito', codigo: '150103', nombre: lugar }, valor: null, denominador: null, unidad: '', nivel: null, anterior: null, motivo: null, estado: 'vigente', datosHasta: iso(horas), ...mas });
+  pone('corte-imprevisto:1', -5, 'Ate'); pone('corte-imprevisto:2', -2, 'Comas'); pone('corte-imprevisto:3', -1, 'Surco', { estado: 'sin_dato' });
+  externo.generadoEn = iso(-1);
+  const f = reune(vista({ externo, interno: null }), NADA).find((x) => x.id === 'familia-corte-imprevisto');
+  assert.deepEqual([f.titulo, f.texto, f.hora], ['Cortes de agua imprevistos, uno por uno', '2 en la lista; lo último, en Comas', iso(-2)]);
+});
+
+test('un tema con página en «Datos públicos» lleva a ella, a la suya; los demás, a su «Detalle»', async () => {
+  const { TEMAS } = await import(new URL('publico/temas.js', JS));
+  const filas = reune(vista({ externo: ejemplo('externo'), interno: null }), NADA).filter((f) => f.id.startsWith('tema-'));
+  const suya = new Map(Object.entries(TEMAS).map(([id, { tema }]) => [`tema-${tema}`, `#/publico/${id}`]));
+  assert.equal(suya.size, 6);
+  for (const f of filas) assert.equal(f.ir.href, suya.get(f.id) || f.id.replace('tema-', '#/detalle/'), f.id);
+  for (const id of suya.keys()) assert.ok(filas.some((f) => f.id === id), id);
+});
+
+test('un peligro con avisos oficiales y tema propio es una sola fila: manda el nivel más alto, y la ventana trae los dos', () => {
+  const o = lee(feed([aviso('l', 'lluvias', 3), aviso('c', 'calor', 2)]), AHORA), v = { ...vista({ oficiales: o }), filas: [] };
+  const con = (chip, demo = {}) => reune({ ...v, demo, filas: vista().filas.map((f) => (f.id === 'lluvia' ? { ...f, chip, palabra: 'X', hora: iso(-7), texto: 'Tumbes' } : f)) }, NADA).filter((f) => f.clase === 'alerta');
+  const una = (filas) => filas.find((f) => f.id === 'tema-lluvia'), avisos = (filas) => filas.map((f) => f.id).filter((id) => id.startsWith('aviso-'));
+  assert.deepEqual(avisos(con('r3')), ['aviso-Calor']);
+  assert.deepEqual([una(con('r3')).chip[0], una(con('r3')).hora], ['r3', iso(-7)]);
+  assert.deepEqual([una(con('r1')).chip, una(con('r1')).hora], [['r3', 'Rojo'], o.leido], 'el aviso dice más que la fila');
+  assert.equal(una(con('sin_dato')).chip[0], 'r3', 'sin dato en la fila, el aviso no se pierde');
+  assert.match(una(con('r3')).texto, /^Tumbes.*1 aviso oficial: Lima$/);
+  const ventana = String(una(con('r3')).cuerpo());
+  assert.ok(ventana.includes('Aviso de lluvias') && !ventana.includes('Aviso de calor') && ventana.includes('tb-tabla'));
+  assert.deepEqual(avisos(con('r3', { externo: true })).sort(), ['aviso-Calor', 'aviso-Lluvias'], 'con datos de ejemplo no se juntan');
+});
+
+test('un aviso oficial sin nivel no se vuelve «Sin aviso» al unirse con su tema, ni baja el nivel que el tema ya dice', () => {
+  const o = lee(feed([aviso('l', 'lluvias', 1, { severity: null })]), AHORA), v = vista({ oficiales: o });
+  const con = (chip, palabra) => reune({ ...v, filas: v.filas.map((f) => (f.id === 'lluvia' ? { ...f, chip, palabra } : f)) }, NADA).find((f) => f.id === 'tema-lluvia');
+  for (const [chip, palabra] of [['sin_dato', 'Sin dato'], ['atrasado', 'Atrasado'], ['r0', 'Sin aviso']]) assert.deepEqual(con(chip, palabra).chip, ['conteo', 'Sin nivel'], chip);
+  assert.deepEqual(con('r2', 'Naranja').chip, ['r2', 'Naranja']);
+  assert.match(con('sin_dato', 'Sin dato').texto, /1 aviso oficial/);
+});
+
+test('en «Alertas» va primero el resumen y después cada peligro, del nivel más alto al más bajo', () => {
+  const v = vista({ oficiales: lee(feed([aviso('v', 'viento', 1), aviso('c', 'calor', 3)]), AHORA) });
+  const [todos, ...resto] = reune(v, NADA).filter((f) => f.clase === 'alerta' && !f.id.startsWith('noaa')), n = resto.map((f) => (/^r\d$/.test(f.chip[0]) ? Number(f.chip[0][1]) : -1));
+  assert.equal(todos.id, 'oficiales');
+  assert.deepEqual(n, [...n].sort((a, b) => b - a));
+});
