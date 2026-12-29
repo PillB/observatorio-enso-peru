@@ -377,3 +377,46 @@ def test_en_la_version_b_el_teclado_abre_la_seccion_plegada_y_su_boton_no(abre):
     expect(sec).to_have_class(re.compile("folded"))
     sec.locator("a[href], button:not(.fold-btn), input, select, summary").first.evaluate("e => e.focus()")
     expect(sec).not_to_have_class(re.compile("folded"))
+
+
+# Una vista de prueba, sin ids donde importa, que se toma, se vuelve a dibujar y se repone.
+IDA_Y_VUELTA = """async () => {
+  const L = await import('/assets/js/lib/lugar.js');
+  const main = document.querySelector('#main');
+  const html = `<div><h2>Uno</h2></div><div><p>a</p><p>b</p></div>
+    <div><details><summary>Primero</summary><p>x</p></details><details><summary>Segundo</summary><p>y</p></details></div>
+    <div><button type="button" aria-pressed="false">Uno</button><button type="button" aria-pressed="false">Dos</button></div>
+    <select><option value="a">a</option><option value="b" selected>b</option><option value="c">c</option></select>
+    <form><input type="text"><select><option value="x">x</option><option value="y">y</option></select><button type="submit">ir</button></form>`;
+  const pinta = () => {
+    main.innerHTML = html;
+    for (const b of main.querySelectorAll('[aria-pressed]')) b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+  };
+  const $$ = (s) => [...main.querySelectorAll(s)];
+  const estado = () => ({ abiertos: $$('details').map((d) => d.open), pulsados: $$('[aria-pressed]').map((b) => b.getAttribute('aria-pressed')),
+    listas: $$('select').map((s) => s.value), texto: main.querySelector('input').value, foco: document.activeElement?.textContent });
+  pinta();
+  $$('details')[1].open = true;
+  $$('[aria-pressed]')[1].click();
+  $$('select')[0].value = 'c'; $$('select')[1].value = 'y'; main.querySelector('input').value = 'escrito';
+  $$('[aria-pressed]')[1].focus();
+  const lugar = L.tomaLugar(main);
+  const antes = estado();
+  pinta();
+  L.repone(lugar, main);
+  const misma = estado();
+  // Otra dirección: lo que sale de ella manda, y solo vuelve lo escrito en el formulario.
+  pinta();
+  L.repone(lugar, main, { misma: false });
+  return { antes, misma, otra: estado() };
+}"""
+
+
+def test_lo_que_se_toma_de_una_vista_vuelve_a_su_sitio_aunque_no_tenga_id(abre):  # noqa: F811
+    p = abre(COMPUTADORA)
+    _abre(p, "#/metodologia")
+    r = p.evaluate(IDA_Y_VUELTA)
+    assert r["antes"] == {"abiertos": [False, True], "pulsados": ["false", "true"], "listas": ["c", "y"], "texto": "escrito", "foco": "Dos"}
+    assert r["misma"] == r["antes"]
+    assert r["otra"]["pulsados"] == ["false", "false"]
+    assert r["otra"]["listas"] == ["b", "y"] and r["otra"]["texto"] == "escrito"
