@@ -5,22 +5,21 @@ import { fmtNumber } from '../lib/format.js';
 import { n, sonPocos } from './capas.js';
 import { PROVINCIA } from './lugares-peru.js';
 import { eventosDe } from './reciente.js';
-import { danadaPorHuaico } from './temas.js';
-import { lugaresDeVia } from './vias.js';
+import { danadaPorHuaico, distritosDe } from './temas.js';
+import { lugaresDeVia, seguros } from './vias.js';
 
 const vivo = (i) => i.estado === 'vigente';
 const alta = (i) => vivo(i) && i.rango >= 2;
 const CODIGO = new Map(Object.entries(DEP_NAMES).map(([codigo, nombre]) => [nombre, codigo]));
-/** Una estación no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
-const deptoDe = ({ nivel, codigo, nombre }) => (nivel === 'estacion' ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
+/** Una estación o un embalse no trae el código de su departamento: lo dice entre paréntesis, «Tambogrande (Piura)». */
+const deptoDe = ({ nivel, codigo, nombre }) => (['estacion', 'punto'].includes(nivel) ? CODIGO.get(/\(([^()]+)\)$/.exec(nombre)?.[1]) || '' : codigo.slice(0, 2));
 const sinParentesis = (nombre) => nombre.replace(/ \([^()]*\)$/, '');
 
 /** Un hecho suelto con su lugar, hasta donde la fuente lo diga. */
-const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), provincia: ['provincia', 'distrito'].includes(i.ambito.nivel) ? PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' : '',
+export const suelto = (i) => ({ codigo: i.ambito.codigo, depto: deptoDe(i.ambito), provincia: ['provincia', 'distrito'].includes(i.ambito.nivel) ? PROVINCIA[i.ambito.codigo.slice(0, 4)] || '' : '',
   lugar: i.ambito.nivel === 'departamento' ? '' : i.ambito.nivel === 'provincia' ? '' : sinParentesis(i.ambito.nombre), que: i.nombre, nivel: i.nivel?.texto || '', rango: i.rango, valor: 1, hora: i.datosHasta, enlace: i.enlace, quien: i.institucion });
 const sueltos = (lista, sirve) => lista.filter(sirve).map(suelto).sort((a, b) => (b.rango ?? 0) - (a.rango ?? 0) || String(b.hora).localeCompare(String(a.hora)) || a.codigo.localeCompare(b.codigo));
 
-/** Con menos de 5 personas el Tablero no da el número, aunque la fuente lo tenga. Eso no es cero ni es «sin dato»: se dice tal cual. */
 const cuantos = (i) => (i.valor === null ? sonPocos(i) && 'menos de 5' : fmtNumber(i.valor));
 /** El conteo de un departamento, escrito. Un lugar de la lista nunca vale cero: cero aquí es «menos de 5, sin número». */
 export const enCuenta = (v) => (v ? fmtNumber(v) : '<5');
@@ -62,9 +61,15 @@ const DEL_COEN = 'Es un mínimo: suma los reportes del COEN que se leyeron desde
 /** El MTC anota cada daño, y varios caen dentro de otro: se dice en cuántos lugares son, si son menos que los registros. */
 function seSuperponen(cierres) {
   const k = lugaresDeVia(cierres);
+  if (!seguros(cierres)) return `Son ${cierres.length} registros del MTC en al menos ${k} ${k === 1 ? 'lugar' : 'lugares'}: algunos no dicen el kilómetro y pueden ser el mismo cierre. `;
   return k < cierres.length ? `Son ${cierres.length} registros del MTC en ${k} lugares, porque algunos caen dentro de otro más largo. ` : '';
 }
 
+/** Los mismos lugares que cuenta la tarjeta; si a ella le falta el nivel de todos, los que sí se conocen. */
+function enQuebradas(l) {
+  const { son } = distritosDe(l);
+  return sueltos(son.length ? son : l.filter((i) => i.familia === 'aviso-quebradas'), alta);
+}
 /** Por número: la capa que va debajo de los pines, qué se lista y qué hay que saber de esa lista. */
 const DE = {
   dengue: { capa: 'dengue', lee: (l) => porDepto(l, 'dengue-se', 'casos en la semana', ['dengue-muertes', FALLECIDOS]), nota: 'El CDC da el dato por departamento. Si son menos de 5 personas, el Tablero no muestra el número.' },
@@ -77,41 +82,49 @@ const DE = {
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
-  quebradas: { capa: 'quebradas', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-quebradas' && alta(i)) },
+  quebradas: { capa: 'quebradas', lee: enQuebradas },
   agua: { capa: 'agua', lee: (l) => oConteo(eventosDe(l, 'corte-imprevisto', 'corte-programado').map(suelto), l, 'agua-cortes', 'cortes en curso'), nota: 'El pin va en el centro del distrito.' },
   transporte: { capa: 'transporte', lee: (l) => oConteo(sueltos(l, (i) => i.familia === 'tramo' && vivo(i)), l, 'vias', 'tramos cerrados'), nota: (l) => `${seSuperponen(l.filter((i) => i.familia === 'tramo' && vivo(i)))}Son los tramos cerrados. Las de paso restringido están en «Vías», en Detalle.` },
   camas: { capa: 'camas', lee: (l) => porDepto(l, 'camas-disponibles', 'camas libres', ['camas-uci-disponibles', 'de cuidados intensivos']), nota: SIN_ESSALUD },
   uviclin: { capa: 'uviclin', lee: (l) => porDepto(l, 'camas-uviclin-libres', 'camas libres', ['camas-uviclin', 'en total']), nota: SIN_ESSALUD },
   'camas-dengue': { capa: 'uviclin', lee: hospitales, nota: `Un pin por hospital con 5 o más camas ocupadas por dengue: los de menos no traen el número. ${SIN_ESSALUD}` },
-  medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'La Contraloría visita pocos establecimientos: donde no hay nota, no se sabe.' },
+  medicinas: { capa: 'medicinas', lee: (l) => sueltos(l, (i) => i.familia === 'medicina-falta' && vivo(i)), nota: 'Son los lugares donde la Contraloría encontró que faltan medicinas, vacunas o insumos. Visita pocos: no quiere decir que solo falten ahí.' },
 };
-export const capaDe = (id) => DE[id]?.capa || null;
+export const capaDe = ({ id, donde }) => (donde || DE[id])?.capa || null;
 
-/** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. */
-export function dondeDe(id, filas) {
+/** {lugares, nota, vacio, porValor}: todo lo que cuenta ese número. ``porValor``: cada lugar trae una cantidad, y no es un hecho suelto. Uno
+ * que eligió la persona trae los suyos (formulas.js). */
+export function dondeDe({ id, donde }, filas) {
+  if (donde) return donde;
   const { lee, nota = '', vacio = 'No hay ninguno en lo que se leyó.' } = DE[id] || { lee: () => [], vacio: 'Esta página todavía no sabe dónde.' };
   const lista = filas.flatMap((f) => f.lista), lugares = lee(lista);
   return { lugares, nota: typeof nota === 'function' ? nota(lista) : nota, vacio, porValor: lugares.some((x) => x.valor !== 1) };
 }
 
-/** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor}]. */
+/** Cómo se llama lo que se ve en el mapa y en su lista: de «cuánto creció» se ven los casos de cada lugar, y no cuánto creció ahí. */
+export const loDelMapa = (x) => x.donde?.que || x.que;
+/** Los departamentos de una lista, del que más tiene al que menos: [{codigo, nombre, valor, dice}]. ``dice``: la cifra escrita; un porcentaje o
+ * una tasa trae la suya, porque ahí el valor solo cuenta lugares. */
 export function porDepartamento(lugares) {
   const m = new Map();
-  for (const x of lugares) m.set(x.depto, (m.get(x.depto) || 0) + x.valor);
-  return [...m].map(([codigo, valor]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
+  for (const x of lugares) m.set(x.depto, { valor: (m.get(x.depto)?.valor || 0) + x.valor, dice: m.has(x.depto) ? '' : x.dice });
+  return [...m].map(([codigo, { valor, dice }]) => ({ codigo, nombre: DEP_NAMES[codigo] || 'Sin precisar', valor, dice: dice || enCuenta(valor) })).sort((a, b) => b.valor - a.valor || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
+/** «7 departamentos con…» y «1 departamento con…»: ya los cuenta. */
+const CUENTA_DEPTOS = /^departamentos? /;
 /** Lo que va debajo de un número en la versión con departamentos: {hay, que, lugares}. ``hay`` es falso si nadie lo publica por lugar. Un
- * número que ya cuenta departamentos no se reparte entre ellos. */
+ * número que ya cuenta departamentos no se reparte entre ellos, y una fórmula que no cuenta ni suma, tampoco: ``callado``. */
 export function desglosa(numero, filas) {
-  const hay = Boolean(capaDe(numero.id)) && !/^departamentos/.test(numero.que);
-  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero.id, filas).lugares) : [] };
+  if ((numero.donde && !numero.donde.reparte) || CUENTA_DEPTOS.test(numero.que)) return { hay: false, que: '', lugares: [], callado: true };
+  const hay = Boolean(numero.donde || capaDe(numero));
+  return { hay, que: DE[numero.id]?.prefijo || '', lugares: hay ? porDepartamento(dondeDe(numero, filas).lugares) : [] };
 }
 
 /** «La lista trae 22 de los 24»: si el número y su lista no suman igual, quien lee tiene que saberlo. */
 export function noSuma(numero, { lugares, porValor }) {
   const dice = Number(String(numero.grande).replace(/\D/g, ''));
-  if (porValor || !numero.hay || !lugares.length || /^departamentos/.test(numero.que) || dice === lugares.length) return '';
+  if (porValor || (numero.donde && !numero.donde.cuenta) || !numero.hay || !lugares.length || CUENTA_DEPTOS.test(numero.que) || dice === lugares.length) return '';
   return `El número dice ${numero.grande} y la fuente detalla ${fmtNumber(lugares.length)}.`;
 }
 

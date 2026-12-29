@@ -1,0 +1,176 @@
+{
+ "temas": {
+  "enfermedades": {
+   "titulo": "Enfermedades",
+   "numeros": [
+    "dengue",
+    "leptospirosis",
+    "neumonias",
+    "diarreas"
+   ],
+   "alAbrir": [
+    "respiratorias"
+   ]
+  },
+  "inundacion": {
+   "titulo": "Inundación pluvial",
+   "numeros": [
+    "rios",
+    "lluvia",
+    "victimas-lluvias"
+   ],
+   "alAbrir": []
+  },
+  "huaicos": {
+   "titulo": "Movimiento en masa (huaicos)",
+   "numeros": [
+    "huaicos-vias",
+    "quebradas",
+    "victimas-huaicos"
+   ],
+   "alAbrir": []
+  },
+  "servicios": {
+   "titulo": "Servicios esenciales",
+   "numeros": [
+    "agua",
+    "transporte",
+    "alimentos",
+    "papa"
+   ],
+   "alAbrir": []
+  },
+  "sanitario": {
+   "titulo": "Sistema sanitario",
+   "numeros": [
+    "camas",
+    "uviclin",
+    "camas-dengue",
+    "medicinas"
+   ],
+   "alAbrir": []
+  }
+ },
+ "filasDeDetalle": [
+  "lluvia",
+  "rios",
+  "quebradas",
+  "agua",
+  "transporte",
+  "combustible",
+  "enfermedades",
+  "salud",
+  "medicinas",
+  "impacto",
+  "social",
+  "alimentos",
+  "enfen"
+ ],
+ "capas": [
+  "lluvia-gente",
+  "quebradas-gente",
+  "agua-gente",
+  "dengue-pico",
+  "lluvia",
+  "rios",
+  "lluvia-medida",
+  "quebradas",
+  "agua",
+  "transporte",
+  "combustible",
+  "dengue",
+  "leptospirosis",
+  "muertes",
+  "camas",
+  "uviclin",
+  "uci",
+  "medicinas",
+  "respiratorias",
+  "diarreas"
+ ],
+ "capasPrevistas": [
+  "lluvia-viene",
+  "rios-viene",
+  "masa-viene",
+  "dengue-viene"
+ ],
+ "medidas": [
+  "dengue-se",
+  "dengue-casos",
+  "dengue-hospital-se",
+  "dengue-muertes",
+  "dengue-muertes-confirmadas",
+  "dengue-incidencia",
+  "leptospirosis-se",
+  "leptospirosis-casos",
+  "leptospirosis-muertes",
+  "leptospirosis-hospital-se",
+  "diarreas-se",
+  "diarreas-se-cambio",
+  "diarreas-casos",
+  "diarreas-hospital",
+  "diarreas-muertes",
+  "neumonias-se",
+  "neumonias-casos",
+  "neumonias-hospital",
+  "neumonias-muertes",
+  "neumonias-60-muertes",
+  "respiratorias-se",
+  "respiratorias-casos",
+  "respiratorias-razon",
+  "camas-ocupacion",
+  "camas-disponibles",
+  "camas-uci-ocupacion",
+  "camas-uci-disponibles",
+  "camas-uviclin-ocupacion",
+  "camas-uviclin-libres",
+  "camas-dengue-ocupadas",
+  "camas-dengue-uci",
+  "lluvia-provincias",
+  "lluvia-departamentos",
+  "umbral-lluvia",
+  "rio-estaciones",
+  "rio-umbral",
+  "quebradas-aviso",
+  "quebradas-distritos",
+  "expuestos-ccpp",
+  "expuestos-escuelas",
+  "expuestos-salud",
+  "expuestos-vias",
+  "agua-cortes",
+  "agua-imprevistos",
+  "cortes-anunciados",
+  "embalses",
+  "vias",
+  "vias-crecida",
+  "combustible",
+  "mercado-total",
+  "mercado-total-cambio",
+  "precio-papa",
+  "precio-cebolla",
+  "precio-limon",
+  "precio-tomate",
+  "precio-zanahoria",
+  "precio-pollo",
+  "protestas",
+  "precios-anual",
+  "conflictos-activos",
+  "conflictos",
+  "medicinas",
+  "fallecidos-lluvias",
+  "desaparecidos-lluvias",
+  "heridos-lluvias",
+  "damnificados-lluvias",
+  "afectados-lluvias",
+  "fallecidos-huaicos",
+  "desaparecidos-huaicos",
+  "heridos-huaicos",
+  "damnificados-huaicos",
+  "afectados-huaicos",
+  "impacto-fallecidos",
+  "impacto-desaparecidos",
+  "impacto-heridos",
+  "impacto-damnificados",
+  "impacto-afectados"
+ ]
+}
