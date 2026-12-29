@@ -92,6 +92,7 @@ jobs:
             echo "ENSO_CONTACT_URL=${url%/}/" >> "$GITHUB_ENV"
             # Correcciones de la consola de lugares (Pages Function); si no responde, se usan las anteriores.
             echo "GEO_OVERRIDES_URL=${GEO_OVERRIDES_URL_VAR:-${url%/}/api/geo/overrides}" >> "$GITHUB_ENV"
+            echo "BOLETIN_ESTADO_URL=${url%/}/api/boletin/estado" >> "$GITHUB_ENV"
           elif [ "$DEPLOY_TARGET" != github-pages ]; then
             echo "::error::DEPLOY_TARGET debe ser github-pages o cloudflare (es «$DEPLOY_TARGET»)"; exit 1
           fi
@@ -240,6 +241,9 @@ jobs:
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
           # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
+          # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
+          # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
           RELAY_DIR: ${{ steps.relay.outputs.dir }}
           N8N_DIR: ${{ steps.n8n.outputs.dir }}
           MANUAL_DIR: ${{ steps.manual.outputs.dir }}
@@ -452,6 +456,7 @@ jobs:
       - name: Commit new raw responses to the data-archive branch
         env:
           RAW_OUTCOME: ${{ steps.raw.outcome }}
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
         run: |
           # Una descarga que falló a medias deja archivos cortados: se mira el resultado, no la carpeta.
           if [ "$RAW_OUTCOME" != success ] || [ ! -d raw ]; then

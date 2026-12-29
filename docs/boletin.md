@@ -86,7 +86,8 @@ así que dicen cuántos todavía no empiezan, y cuántos departamentos tienen av
 para compartir dicen además qué departamentos llegan a rojo en los
 próximos días, y a naranja; el asunto del correo, si alguno llega a rojo (o a naranja, cuando hoy no hay ninguno). De un nivel
 que todavía no empieza se dice desde cuándo («llega a rojo desde sáb 26 dic, 00:00») y no «sube». Un departamento que hoy
-baja y vuelve a subir en los próximos días no se anuncia como «baja». El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
+baja y vuelve a subir en los próximos días no se anuncia como «baja», sino «Áncash: amarillo; llega a naranja desde lun 28 dic, 00:00».
+El nivel de hoy termina donde empieza uno más alto, aunque el aviso que lo da siga. El texto para compartir trae, en un momento posterior al corte, desde qué hora son los niveles («Niveles desde el vie 25 dic, 00:00»); ese
 texto no trae «Qué cambió», que cuenta lo del corte, y no se manda con la imagen, que también es la del corte.
 
 Un mismo aviso del
@@ -221,8 +222,8 @@ preferencias; antes se guardaba «todo», la más frecuente.
 
 | Frecuencia | Qué recibe |
 | --- | --- |
-| `todo` | Lo mismo que la lista fija: lo importante al momento y el resumen diario |
-| `importantes` | Solo los cambios importantes (naranja o rojo, estado del ENFEN), al momento |
+| `todo` | Lo mismo que la lista fija: lo importante, en la hora siguiente a cada actualización del sitio (normalmente dos o más al día; si una falla, tardan más), y el resumen diario |
+| `importantes` | Solo los cambios importantes (naranja o rojo, estado del ENFEN), en la hora siguiente a cada actualización del sitio. Si el correo se atrasó y ese departamento ya bajó, también se lo dice |
 | `diario` | Un solo correo al día, a la hora del resumen, con todo lo que cambió |
 | `semanal` | Un solo correo a la semana, el lunes a la hora del resumen, con todo lo que cambió |
 
@@ -234,9 +235,19 @@ semanal sale en la primera revisión posterior a la hora del resumen de esa sema
 **Bienvenida.** Una suscripción que este flujo no conoce (la lista trae el `id` de cada una) recibe el boletín
 completo en la revisión siguiente, a cualquier hora, con una línea que dice qué le llegará desde ahora. Después solo
 recibe los cambios de ediciones posteriores a esa bienvenida. El flujo guarda en sus datos estáticos (`welcomed`) el
-`id` de cada suscripción activa con la edición de su bienvenida; las bajas salen solas de ahí.
+`id` de cada suscripción activa con la fecha de la edición de su bienvenida; las bajas salen solas de ahí. Es la fecha y no el
+número porque, al [volver a una publicación anterior](operaciones.md#volver-a-una-publicación-anterior), los números se repiten.
+Un estado de antes del 25 de diciembre de 2026 guarda el número, y el flujo lo convierte solo.
 
 Si eligió departamentos, solo le llegan los cambios de esos (los del ENFEN le llegan siempre).
+
+**Corrección.** Si un aviso ya mandado estaba mal, quienes recibieron una edición equivocada reciben una vez un correo aparte, con
+cualquier frecuencia y a cualquier hora. Empieza por lo que rige ahora en sus lugares y sigue con una línea por departamento: qué
+nivel dijimos y cuál daba el aviso, o que falta confirmarlo. A quien pidió solo los importantes le llega si el error salió en un
+cambio importante. Hay una corrección por aviso; si después se sabe más, la siguiente toma su lugar y cada persona recibe solo lo
+que cambió. En las ediciones guardadas, «baja de rojo a amarillo» pasa a decir el nivel del que bajó de verdad, y si no bajó, deja de
+salir: cada baja guarda qué nivel daba cada aviso antes de ella (`was`). La escribe una persona y la fusiona el propietario; los pasos están en
+[operaciones.md](operaciones.md#corregir-un-aviso-ya-mandado).
 
 ### Qué lleva cada correo (sin repetir)
 
@@ -249,10 +260,19 @@ Quien recibe varios correos al día no debe leer cinco veces lo mismo. Por eso:
 
 - **Cambios netos.** Entre dos correos se dice el cambio neto: un departamento que subió y volvió a su nivel, un aviso
   que salió y se canceló, o el ENFEN que cambió y volvió, no se cuentan; de dos comunicados seguidos queda el último;
-  con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`).
+  con un cambio de estado del ENFEN no se repite su comunicado (`consolidate` en `n8n/lib/boletin.js`). El nivel de un departamento se
+  dice como está en el boletín que se manda, no como quedó en una edición ya pasada. A quien se suscribió en medio se le cuenta desde su
+  bienvenida, y a quien ya recibió una edición en una revisión que no terminó, desde esa. Un aviso que terminó y volvió a regir sale como
+  «Vuelve a regir el aviso…», y como «Nuevo aviso…» para quien no supo del primero.
+- **Después de [volver a una publicación anterior](operaciones.md#volver-a-una-publicación-anterior)**, el primer correo de cada vía dice
+  también los niveles de ahora y los que vienen («Niveles de ahora: naranja en Áncash. Piura: amarillo; llega a rojo desde mié 11 nov,
+  00:00»): lo último que leyó cada persona pudo ser de la publicación que se retiró. Sale con la primera edición nueva: si nada cambia, no
+  hay correo.
 - **Una línea por aviso.** Un aviso nuevo para quince departamentos era una línea del aviso y quince de «sube a
   naranja»; ahora es una: «Nuevo aviso naranja del SENAMHI: … (suben a naranja: Piura, Tumbes y …)» (`fold_departments`
-  en `python/enso/boletin.py`). Igual con un aviso cancelado y los departamentos que bajan.
+  en `python/enso/boletin.py`). Solo si ese aviso le da ese nivel a ese departamento: si se lo da otro, va en su propia línea. Igual con
+  un aviso cancelado o reemplazado y los departamentos que bajan; si ese correo sale tarde, el flujo pone el nivel que tienen ahora y a
+  cuál vuelven a subir (`endLine`).
 - **El asunto dice el cambio**, no el estado de siempre: «[Aviso] Nuevo aviso rojo del SENAMHI: … (+1 cambio) ·
   Boletín El Niño N° 6». «Importante» solo marca cuando el correo mezcla cambios importantes y menores.
 - **Sin repetir dentro del correo.** «Qué se viene» ya no repite el estado del ENFEN, el comunicado y las

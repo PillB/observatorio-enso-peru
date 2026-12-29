@@ -482,8 +482,8 @@
   <text class="ar-t" x="50" y="2044.4" font-size="11.5">The bulletin by email</text>
   <text class="ar-s" x="50" y="2059.4" font-size="11">Every day a bulletin is built from the publication: each department&#x27;s level today for El Niño</text>
   <text class="ar-s" x="50" y="2074.4" font-size="11">hazards, what is coming according to ENFEN and what changed. n8n checks it every hour and</text>
-  <text class="ar-s" x="50" y="2089.4" font-size="11">emails it through Gmail to subscribers, right away if something rises to orange or red and</text>
-  <text class="ar-s" x="50" y="2104.4" font-size="11">otherwise in a digest.</text>
+  <text class="ar-s" x="50" y="2089.4" font-size="11">emails it through Gmail to subscribers: within the hour after the publication if something rises to</text>
+  <text class="ar-s" x="50" y="2104.4" font-size="11">orange or red, and otherwise in a digest.</text>
   <circle class="ar-badge ar-e-data" cx="626" cy="1335.4" r="9"/>
   <text class="ar-t" x="626" y="1339.2" font-size="10.5" text-anchor="middle">A</text>
   <text class="ar-t" x="646" y="1339.4" font-size="11.5">Downloaded every night</text>
