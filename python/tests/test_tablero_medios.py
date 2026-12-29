@@ -5,10 +5,8 @@ from __future__ import annotations
 
 import copy
 import io
-import re
 
 import pytest
-from playwright.sync_api import expect
 from test_tablero_maqueta import ENCIMADOS, _con_rojos_adentro, _con_semanas, _se_salen
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
@@ -34,9 +32,9 @@ def test_la_trama_de_sin_dato_se_pinta_en_las_dos_pantallas(abre, dia_con_modelo
     dia["prospectiva"]["pronosticos"] = [p for p in dia["prospectiva"]["pronosticos"] if not p["ambito"]["codigo"].startswith("16")]
     page, _ = abre(dia)
     page.locator(".tb-nav a[href='#/viene']").click()
-    sin_dato = ".tb-hoja:not([hidden]) .tb-mapa-svg path[data-depto='16']"
-    # Hasta que la hoja cambia, ese departamento es el de «Cómo amaneció», que sí tiene dato: con la máquina cargada se leía ese.
-    expect(page.locator(sin_dato)).to_have_class(re.compile(r"^tb-zsd"), timeout=20000)
+    sin_dato = ".tb-hoja[data-pantalla='2']:not([hidden]) .tb-mapa-svg path[data-depto='16']"  # sin su número, leía todavía la pantalla de antes
+    page.locator(sin_dato).wait_for()
+    assert page.locator(sin_dato).get_attribute("class").startswith("tb-zsd")
     assert page.evaluate("() => { const p = [...document.querySelectorAll('pattern')].filter((e) => e.id === 'tb-trama-m'); return [p.length, Boolean(p[0].closest('[hidden]'))]; }") == [1, False]
     page.evaluate("() => document.querySelectorAll('.tb-mapa-svg text').forEach((e) => e.remove())")
     assert _tonos(page, sin_dato) > 4, "rayas, y no un solo color"
