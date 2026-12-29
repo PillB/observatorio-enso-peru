@@ -178,6 +178,11 @@ test('la lluvia de hace más de 3 horas pasa sola a «Atrasado», sin que llegue
 });
 
 const ESTADO = { fallo: null, sesion: true, raros: [], porque: null, vista: AHORA };
+test('que la proyección dejó de llegar se avisa a la misma hora en que sus modelos pasan a atrasados', () => {
+  const t = Date.parse('2027-01-04T12:10:00Z'), de = (horas) => avisos(ESTADO, { prospectiva: { generadoEn: new Date(t - horas * 3600e3).toISOString() } }, t).filter((x) => x.startsWith('La proyección es de')).length;
+  assert.deepEqual([de(24), de(24 + 1 / 3600)], [0, 1]);
+});
+
 test('los avisos dicen de cuándo es lo que se ve y hace cuánto no llega nada', () => {
   const dice = (mas, t) => avisos({ ...ESTADO, ...mas }, {}, t);
   assert.deepEqual(dice({}, AHORA + 30 * H), []);
@@ -361,7 +366,7 @@ test('un estado oficial sin color que no entró en la sala se nombra: ninguna cu
 test('en la sala, «Lo que viene» dice de cuántas zonas y medidas son las que muestra', () => {
   const zona = (k) => ({ codigo: `${k}`, nombre: `Zona ${k}`, dias: [], semana: null, viene: '', expuesto: '', capacidad: '', recuperar: '' });
   const medida = (k) => ({ titulo: `Medida ${k}`, estado: 'en_curso', plazo: 'corto', area: 'seguridad', vence: '2027-01-03', vencida: k === 3 });
-  const v = { filas: [], contraste: {}, tabla: Array.from({ length: 24 }, (_, k) => zona(k)), dias: [], zonas: Array.from({ length: 23 }, (_, k) => zona(k)), medidas: [1, 2, 3].map(medida), senales: [], avances: [], corrida: null, demo: {}, hayInterno: true };
+  const v = { filas: [], contraste: {}, tabla: Array.from({ length: 24 }, (_, k) => zona(k)), dias: [], zonas: Array.from({ length: 23 }, (_, k) => zona(k)), modelos: [], medidas: [1, 2, 3].map(medida), senales: [], avances: [], corrida: null, demo: {}, hayInterno: true };
   const cuenta = (x) => ['data-tabla>Ver las 24 zonas', 'data-zonas>Ver las 23 zonas', 'Ver las 3<', '<li>', 'data-zona='].map((s) => String(pantalla2(x, AHORA)).split(s).length - 1);
   assert.deepEqual(cuenta(v), [1, 1, 0, 3, 6 + 3]);
   assert.deepEqual(cuenta(paraSala(v)), [1, 1, 1, ENTRAN.medidas, ENTRAN.lluvia + ENTRAN.zonas]);

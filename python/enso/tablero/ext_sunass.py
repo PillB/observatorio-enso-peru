@@ -41,6 +41,10 @@ _ESTADOS = ("completo", "incompleto", "anulado")
 #: La «región» es la oficina de la SUNASS: Áncash tiene dos.
 _OFICINAS = {"HUARAZ": "02", "CHIMBOTE": "02"}
 CALLAO, LIMA_DEP = "07", "15"
+#: Una empresa que anotaba 8 cortes o más en un mes y lleva 14 días sin anotar ninguno se calló: su cero no dice que haya agua. De
+#: diciembre de 2025 a diciembre de 2026 eso pasó con una de las 47 empresas en una semana cualquiera. La EPS Grau, de Piura, no
+#: anota desde el 11 de diciembre de 2026, con miles de familias sin agua según la prensa, y el tablero decía 0 cortes.
+CALLADA_DIAS, CALLADA_CORTES, CALLADA_OLVIDO = 14, 8, 365
 
 
 def _pregunta(desde: str, hasta: str) -> dict:
@@ -145,16 +149,42 @@ def tabla(cuerpo: bytes) -> dict[str, dict]:
 def _conocidos(ctx: Contexto) -> tuple[dict, list[tuple[str, str]]]:
     """La lista del último mes. Una vez al día se rehace: una empresa puede haber cambiado la hora de un corte viejo."""
     guardado = ctx.estado.get("sunass")
-    if guardado and any("tipo" not in c for c in guardado["cortes"].values()):
-        guardado = None  # una memoria de antes de leer el tipo de interrupción: se rehace
+    if guardado and ("empresas" not in guardado or any("tipo" not in c for c in guardado["cortes"].values())):
+        guardado = None  # una memoria de antes de leer el tipo de interrupción o las empresas: se rehace
     if guardado and horas(ctx.ahora, desde_iso(guardado["completa"])) < 24:
         return guardado, []
     try:
-        return {"completa": iso(ctx.ahora), "cortes": tabla(ctx.pedir("sunass-largos.html", BUSCAR))}, []
+        cortes = tabla(ctx.pedir("sunass-largos.html", BUSCAR))
+        return {"completa": iso(ctx.ahora), "cortes": cortes, "empresas": _empresas((guardado or {}).get("empresas", {}), cortes)}, []
     except FuenteCaida as exc:
         if not guardado:  # sin memoria faltarían los cortes viejos que siguen abiertos
             raise
         return guardado, [("tablero-fuente-caida", f"no llegó el registro del último mes: {exc}")]
+
+
+def _empresas(antes: dict[str, dict], cortes: dict[str, dict]) -> dict[str, dict]:
+    """Empresa → (departamento, su última anotación, cuántas tuvo en un mes). De una que calla queda lo que anotaba: al mes ya no
+    sale en la búsqueda."""
+    out = dict(antes)
+    por_empresa: dict[str, list[dict]] = {}
+    for c in cortes.values():
+        por_empresa.setdefault(c["empresa"].split(", ")[0], []).append(c)
+    for nombre, suyos in por_empresa.items():
+        ultimo, antigua = max(suyos, key=lambda c: c["anotado"]), antes.get(nombre)
+        calla = antigua and antigua["ultimo"] == ultimo["anotado"]
+        out[nombre] = {"dep": ultimo["dep"], "ultimo": ultimo["anotado"], "cortes": max(len(suyos), antigua["cortes"] if calla else 0)}
+    return out
+
+
+def _calladas(empresas: dict[str, dict], recientes: dict[str, dict], ahora: datetime) -> dict[str, tuple[str, datetime]]:
+    """Departamento → (empresa, desde cuándo no anota), de las que anotaban seguido y se callaron."""
+    hablan = {c["empresa"].split(", ")[0] for c in recientes.values()}
+    out = {}
+    for nombre, e in sorted(empresas.items()):
+        ultimo = desde_iso(e["ultimo"])
+        if nombre not in hablan and e["cortes"] >= CALLADA_CORTES and CALLADA_DIAS <= (ahora - ultimo).days <= CALLADA_OLVIDO:
+            out[e["dep"]] = (nombre, ultimo)
+    return out
 
 
 def _cortes(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
@@ -165,7 +195,8 @@ def _cortes(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     todos = {k: c for k, c in guardado["cortes"].items() if c["inicio"] < desde} | recientes
     # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa.
     vigentes = {k: c for k, c in todos.items() if c["fin"] > desde}
-    ctx.estado["sunass"] = {"completa": guardado["completa"], "cortes": vigentes}
+    ctx.estado["sunass"] = {**guardado, "cortes": vigentes}
+    ctx.capas["sunass-calladas"] = _calladas(guardado["empresas"], recientes, ctx.ahora)
     return todos, dichos
 
 
@@ -221,14 +252,27 @@ def _callao(cortes: list[dict], dudosos: int, hasta: datetime, tarde: Optional[s
     return indicador(*base, aqui, hasta, atrasado=tarde)
 
 
-def _de_departamento(d: str, cortes: list[dict], hasta: datetime, tarde: Optional[str]) -> list[dict]:
+def _de_departamento(d: str, cortes: list[dict], hasta: datetime, tarde: Optional[str], callada: Optional[tuple]) -> list[dict]:
     aqui = [c for c in cortes if c["dep"] == d]
-    out = [indicador(f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d), _potable(aqui), hasta, atrasado=tarde)]
+    base = (f"agua-cortes:{d}", "agua", "Cortes de agua en curso", "cortes", SUNASS, ambito(d))
+    if callada and not _potable(aqui):  # un cero de quien no anota no es un cero
+        out = [hueco(*base, f"{callada[0]} no anota cortes desde el {_dia(callada[1])}: no se sabe si hay")]
+    else:
+        out = [indicador(*base, _potable(aqui), hasta, atrasado=tarde)]
     return [*out, _imprevisto(d, ambito(d), aqui, hasta, tarde)] if aqui else out
 
 
 def _potable(cortes: list[dict]) -> int:
     return sum(map(_es_agua, cortes))
+
+
+def _dia(t: datetime) -> str:
+    return f"{t.astimezone(LIMA):%d/%m}"
+
+
+def _aclara(calladas: dict[str, tuple[str, datetime]]) -> str:
+    quienes = ", ".join(f"{e} (desde el {_dia(t)})" for e, t in calladas.values())
+    return "Según la hora de reposición que prevé cada empresa, sin confirmar" + (f". No anotan: {quienes}" if quienes else "")
 
 
 def cortes_de_agua(ctx: Contexto) -> Lectura:
@@ -242,9 +286,10 @@ def cortes_de_agua(ctx: Contexto) -> Lectura:
     cortes = list(ubicados.values())
     out = [indicador("agua-cortes:PE", "agua", "Cortes de agua en curso", "cortes", SUNASS, dict(PERU), _potable(cortes), hasta,
                      atrasado=tarde), _imprevisto("PE", dict(PERU), cortes, hasta, tarde)]
+    calladas = ctx.capas["sunass-calladas"]
     for d in departamentos():
-        out += [_callao(cortes, dudosos, hasta, tarde)] if d == CALLAO else _de_departamento(d, cortes, hasta, tarde)
-    return Lectura(out, hasta, None, tarde or "Según la hora de reposición que prevé cada empresa, sin confirmar", dichos)
+        out += [_callao(cortes, dudosos, hasta, tarde)] if d == CALLAO else _de_departamento(d, cortes, hasta, tarde, calladas.get(d))
+    return Lectura(out, hasta, None, tarde or _aclara(calladas), dichos)
 
 
 def _fichas(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:

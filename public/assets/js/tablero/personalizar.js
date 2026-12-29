@@ -192,9 +192,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
       altos = recuerda(v.filas, altos);
       calma(v);
     },
-    /** La vista que se dibuja, a partir de la completa. */
-    vista(v) {
-      const suya = personaliza(v, pref, { altos, ids, apilada: apilada(), baja: baja() });
+    /** La vista que se dibuja, a partir de la completa. ``menos``: las filas que hoy no entran enteras. */
+    vista(v, menos = 0) {
+      const suya = personaliza(v, pref, { altos, ids, apilada: apilada(), baja: baja(), menos });
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
@@ -203,9 +203,11 @@ export function personal({ dialogo, redibuja, pantalla, apilada, baja = () => fa
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
     marca() {
       const cual = PANTALLA[pantalla()], n = cual === 'amanecio' ? fuera.temas.length + fuera.bloques.length : 0, p = pref.plegadas.filter((id) => SECCIONES[cual]?.includes(id) && !DE_SIEMPRE.plegadas.includes(id)).length;
-      const que = [p && `${p} ${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n} ${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
+      const que = [p && `${p}\u00a0${p === 1 ? 'plegada' : 'plegadas'}`, n && `${n}\u00a0${n === 1 ? 'quitado' : 'quitados'}`, (DE_CADA[cual] || []).some((l) => pref.orden[l]?.length) && 'orden propio'].filter(Boolean).join(', ');
       return que ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que}</button>` : '';
     },
+    /** Distingue una vista de otra: al plegar, quitar u ordenar se vuelve a medir lo que entra. */
+    clave: () => JSON.stringify(pref),
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),
     avisos: () => (aviso ? [aviso] : []),
     cierra() { entera = null; pinta(); },

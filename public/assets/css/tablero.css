@@ -163,6 +163,7 @@
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 680px) {
   .tb-fila, .tb-bloque { padding-block: 0; }
   .tb-p1 .tb-panel { padding-block: 0.35rem; }
+  .tb-cab h1 { line-height: 1.15; }
   .tb-main .tb-p1 .tb-grupo { margin-block: 0.1rem 0; }
   .tb-p1 .tb-agravan { margin-top: 0.1rem; }
   .tb-p1 .tb-filas > .tb-otros { padding-top: 0; line-height: 1.1; }
@@ -235,7 +236,7 @@
   .tb-p2 .tb-panel { padding-block: 0.4rem; }
   .tb-p2 .tb-panel > header { padding-bottom: 0.2rem; }
   .tb-p2 .tb-prob { padding-block: 0.05rem; }
-  .tb-p2 .tb-resumen { gap: 0.2rem; line-height: 1.15; margin-top: 0.2rem; }
+  .tb-p2 .tb-resumen { gap: 0.2rem 0.9rem; line-height: 1.15; margin-top: 0.2rem; }
 }
 
 /* Pantalla 3: detalle por tema */
@@ -318,7 +319,11 @@
 .tb-dialogo h3 { margin: 0.8rem 0 0.3rem; }
 
 /* Personalizar: a la derecha y sin tapar del todo, para ver el cambio en la pantalla mientras se elige. */
-.tb-personal { font-size: 0.86rem; white-space: nowrap; margin-left: auto; }
+/* Cede antes que el titular: en un solo renglón lo empujaba a otro y el pie quedaba fuera de la pantalla. Con 999 el titular aún
+   cedía medio píxel, y con eso basta para que parta. */
+.tb-personal { font-size: 0.86rem; line-height: 1.1; text-align: right; text-wrap: balance; flex: 0 999999 auto; min-width: 11rem; margin-left: auto; }
+/* Junto a él, la etiqueta de ejemplo cede también: la más larga ocupa la cuarta parte de la pantalla. */
+.tb-personal + .tb-ejemplo-g { font-size: 0.86rem; line-height: 1.1; padding-block: 0.1rem; white-space: normal; text-align: center; text-wrap: balance; flex: 0 999999 auto; min-width: 12rem; }
 .tb-lado { width: min(29rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -0.4rem 0 1.6rem rgba(8, 18, 29, 0.28); }
 .tb-lado::backdrop { background: rgba(8, 18, 29, 0.12); }
 .tb-pinta { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -346,6 +351,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 @media screen and (max-width: 1099px), screen and (max-height: 539px) {
   .tb-main { padding: 12px; }
   .tb-cab h1 { font-size: 1.35rem; }
+  .tb-ejemplo-g { white-space: normal; }
   .tb-cab-1, .tb-cab-2 { flex-wrap: wrap; }
   .tb-nav { margin-left: 0; width: 100%; }
   .tb-botones { flex-wrap: wrap; }
@@ -387,7 +393,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-horario tr { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
   .tb-horario th, .tb-horario td, .tb-horario td:nth-child(3) { display: block; width: auto; border: 0; padding: 0; }
   .tb-horario td:nth-child(3) { grid-column: 1 / -1; order: 1; }
-  .tb-horario td:nth-child(4)::after { content: ' conexiones'; color: var(--fg-3); }
+  .tb-horario td.tb-con::after { content: ' conexiones'; color: var(--fg-3); }
   .tb-horario td:last-child { grid-column: 1 / -1; order: 1; }
   .tb-horario td:last-child::before { content: 'Vuelve '; color: var(--fg-3); }
   .tb-vias-tabla thead { display: none; }

@@ -4,6 +4,7 @@
 // vuelve solo: tras un corte de luz, si quedó en pausa o si alguien dejó una ventana abierta.
 import { PALABRA } from './cifras.js';
 import { rangoDe, sinColor } from './modelo1.js';
+import { AL_MENOS } from './paneles.js';
 import { reloj as horaDe } from './tiempo.js';
 
 export const CADA_PANTALLA = 30e3;
@@ -50,11 +51,11 @@ function cuentan(filas) {
  * sin dato». `filas` viene ordenada. */
 export const otros = (filas) => [...filas.flatMap(estados), ...cuentan(filas.filter((f) => !soloEstado(f)))].join('. ');
 
-/** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. */
-export function paraSala(v) {
-  const filas = [...v.filas].sort((a, b) => peso(b) - peso(a));
+/** Lo que se dibuja en la sala, a partir de lo que se dibuja siempre. ``menos``: las filas que hoy no entran. */
+export function paraSala(v, menos = 0) {
+  const filas = [...v.filas].sort((a, b) => peso(b) - peso(a)), entran = Math.max(AL_MENOS, ENTRAN.filas - menos);
   return {
-    ...v, filas: filas.slice(0, ENTRAN.filas), otros: otros(filas.slice(ENTRAN.filas)), contraste: { ...v.contraste, caben: ENTRAN.tarjetas },
+    ...v, filas: filas.slice(0, entran), otros: otros(filas.slice(entran)), contraste: { ...v.contraste, caben: ENTRAN.tarjetas },
     // Las listas van enteras: quien las dibuja corta, y así dice de cuántas.
     caben: { tabla: ENTRAN.lluvia, zonas: ENTRAN.zonas, medidas: ENTRAN.medidas },
   };

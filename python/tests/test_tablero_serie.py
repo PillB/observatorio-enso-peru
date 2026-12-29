@@ -1,0 +1,146 @@
+"""La historia corta de un indicador (``ext_serie``), con las respuestas archivadas del 28 de diciembre de 2026."""
+
+import json
+from datetime import date, timedelta
+
+import pytest
+
+from enso.tablero import ext_boletines, ext_camas, ext_serie, externo
+from enso.tablero.ext_base import Contexto, desde_iso
+from enso.tablero.ext_salud import dengue
+from tests.test_tablero_externo_salas import AHORA, RESPUESTAS, lee
+
+
+@pytest.fixture(scope="module")
+def filas() -> dict:
+    estado, todas = {}, {}
+    for lector in (dengue, ext_boletines.leptospirosis, ext_boletines.diarreas, ext_boletines.respiratorias, ext_camas.lee):
+        todas |= lee(lector, estado=estado)[0]
+    ext_serie.agrega(estado, list(todas.values()), desde_iso(AHORA))
+    return todas
+
+
+def _en(serie: dict, domingo: str, clave: str = "valores"):
+    return serie[clave][(date.fromisoformat(domingo) - date.fromisoformat(serie["desde"])).days // serie["dias"]]
+
+
+@pytest.mark.parametrize("id_, domingo", [
+    ("dengue-se:PE", "2026-12-13"), ("dengue-se:20", "2026-12-13"), ("dengue-hospital-se:PE", "2026-12-13"), ("leptospirosis-se:PE", "2026-12-13"),
+    ("diarreas-se:PE", "2026-12-06"), ("diarreas-se:20", "2026-12-06"), ("respiratorias-se:PE", "2026-12-06"), ("neumonias-se:PE", "2026-12-06")])
+def test_la_serie_dice_lo_mismo_que_su_fila_en_la_semana_que_la_fila_nombra(filas, id_, domingo):
+    fila = filas[id_]
+    assert f"del {domingo[8:]}/12 al" in fila["nombre"], fila["nombre"]
+    assert _en(fila["serie"], domingo) == fila["valor"] > 0
+
+
+def test_una_semana_de_dengue_esta_completa_a_los_14_dias(filas):
+    """Corte del lunes 28: la del 6 al 12 cerró hace 16 días; la del 13 al 19, hace 9."""
+    serie = filas["dengue-se:PE"]["serie"]
+    ultima = date.fromisoformat(serie["desde"]) + timedelta(weeks=len(serie["valores"]) - 1)
+    completas = ultima - timedelta(weeks=serie["incompletos"])
+    assert completas == date(2026, 12, 6) and ultima == date(2026, 12, 20), "la que empezó el 27 está en curso y no entra"
+    assert filas["diarreas-se:PE"]["serie"]["incompletos"] == 1 and filas["neumonias-se:PE"]["serie"]["incompletos"] == 1
+
+
+@pytest.mark.parametrize("hasta, incompletas", [("2026-12-25", 3), ("2026-12-26", 2), ("2027-01-02", 1), ("2027-01-09", 0)])
+def test_cuantas_semanas_de_dengue_faltan_completar(hasta, incompletas):
+    assert ext_serie._incompletas("dengue-se:PE", date(2026, 12, 20), date.fromisoformat(hasta)) == incompletas
+
+
+def test_el_anio_pasado_sale_de_la_sala_o_de_la_referencia(filas):
+    """Diarreas trae los dos años; el dengue de 2025 sale del Observatorio del CDC: 325 casos en la SE 51."""
+    eda = json.loads(RESPUESTAS["sala-eda"])["series"]["PERÚ"]
+    assert _en(filas["diarreas-se:PE"]["serie"], "2026-12-06", "haceUnAno") == eda["2025-49"]
+    assert ext_serie.referencia()["dengue-se:PE"]["2025-12-14"] == 325
+    assert _en(filas["dengue-se:PE"]["serie"], "2026-12-13", "haceUnAno") == ext_serie.referencia()["dengue-se:PE"][ext_serie._hace_un_anio(date(2026, 12, 13))]
+    assert "haceUnAno" not in filas["leptospirosis-se:PE"]["serie"], "de 2025 no hay fuente: no se inventa"
+
+
+@pytest.mark.parametrize("domingo, antes", [("2026-10-11", "2025-10-05"), ("2026-01-04", "2024-12-29"), ("2025-12-28", ""), ("2027-01-03", "2026-01-04")])
+def test_la_misma_semana_epidemiologica_un_anio_antes(domingo, antes):
+    """2025 tuvo 53 semanas: la 53 no existe en 2024."""
+    assert ext_serie._hace_un_anio(date.fromisoformat(domingo)) == antes
+
+
+def test_de_una_a_cuatro_personas_va_como_null_y_en_el_pais_no():
+    estado = {"cdc-diaria-dengue": {"corte": "2026-12-28", "confirmadas": 0, "tablas": {
+        q: {"20": [0] * 50 + [n], "24": [0] * 51} for q, n in (("casos", 4), ("hospital", 5), ("muertes", 3))}}}
+    semanas = ext_serie.anota(estado, [], desde_iso(AHORA))["semanas"]
+    assert [semanas[k]["2026-12-20"] for k in ("dengue-se:20", "dengue-se:PE", "dengue-se:24", "dengue-hospital-se:20", "dengue-muertes:PE")] == [None, 4, 0, 5, 3]
+    assert "dengue-muertes:20" not in semanas
+
+
+def test_en_enero_diciembre_sigue_en_la_serie():
+    estado = {}
+    vieja = {"tablas": {q: {"20": [10] * 51} for q in ("casos", "hospital", "muertes")}, "confirmadas": 0}
+    estado["cdc-diaria-dengue"] = {"corte": "2026-12-28", **vieja}
+    ext_serie.anota(estado, [], desde_iso(AHORA))
+    estado["cdc-diaria-dengue"] = {"corte": "2027-01-18", "confirmadas": 0, "tablas": {q: {"20": [7, 8]} for q in ("casos", "hospital", "muertes")}}
+    semanas = ext_serie.anota(estado, [], desde_iso("2027-01-18T20:00:00Z"))["semanas"]["dengue-se:PE"]
+    assert (semanas["2026-12-20"], semanas["2027-01-03"], semanas["2027-01-10"]) == (10, 7, 8)
+    serie = ext_serie.semanal("dengue-se:PE", semanas, date(2027, 1, 18))
+    assert serie["valores"][-3:] == [None, 7, 8], "la SE 52, que nadie leyó, no se sabe"
+
+
+def _dia(id_: str, valor, hora: str) -> dict:
+    return {"id": id_, "valor": valor, "estado": "vigente", "datosHasta": hora}
+
+
+def test_del_dia_vale_la_lectura_mas_cercana_al_mediodia_y_hoy_no_entra():
+    estado, id_ = {}, "agua-cortes:PE"
+    for valor, hora in ((9, "2026-12-29T13:00:00Z"), (30, "2026-12-29T17:10:00Z"), (4, "2026-12-30T03:00:00Z")):  # 08:00, 12:10 y 22:00 de Lima
+        ext_serie.agrega(estado, [_dia(id_, valor, hora)], desde_iso(hora))
+    fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
+    serie = fila["serie"]
+    assert serie["desde"] == "2026-12-02" and len(serie["valores"]) == 28 == len(serie["haceUnAno"]) and serie["valores"][-1] == 30
+    ref = ext_serie.referencia()[id_]
+    assert serie["valores"][0] == ref["2026-12-02"] and serie["haceUnAno"][0] == ref["2025-12-03"]
+    assert serie["valores"][-2] is None, "el 28 nadie lo leyó"
+
+
+def test_un_valor_atrasado_no_se_anota_como_de_ese_dia():
+    estado = {}
+    ext_serie.agrega(estado, [{**_dia("agua-cortes:PE", 9, "2026-12-29T17:00:00Z"), "estado": "atrasado"}], desde_iso("2026-12-29T17:00:00Z"))
+    assert estado["series"]["dias"] == {}
+
+
+def test_las_camas_de_dengue_van_en_promedios_de_semanas_terminadas(filas):
+    serie, ref = filas["camas-dengue-ocupadas:PE"]["serie"], ext_serie.referencia()["camas-dengue-ocupadas:PE"]
+    assert (serie["desde"], serie["dias"], len(serie["valores"])) == ("2026-11-01", 7, 8)
+    ultima = [ref[f"2026-12-{d}"] for d in range(20, 27)]
+    assert serie["valores"][-1] == round(sum(ultima) / 7, 1)
+    assert filas["camas-disponibles:PE"]["serie"]["dias"] == 1
+
+
+@pytest.mark.parametrize("leidos, sale", [(5, 2.0), (4, None)])
+def test_una_semana_con_pocos_dias_no_tiene_promedio(leidos, sale):
+    dias = {f"2027-02-{7 + n:02d}": [2, 0] for n in range(leidos)}
+    assert ext_serie._promedio("camas-dengue-ocupadas:PE", dias, date(2027, 2, 7)) == sale
+
+
+def test_sin_un_grupo_de_edad_no_hay_serie_de_neumonia():
+    d = json.loads(RESPUESTAS["sala-ira"])
+    d["otros"].popitem()
+    semanas = ext_serie.anota({"sala-ira": {"datos": d}}, [], desde_iso(AHORA))["semanas"]
+    assert "respiratorias-se:PE" in semanas and "neumonias-se:PE" not in semanas
+
+
+def test_lo_leido_hace_un_anio_sigue_en_la_memoria_y_vale_mas_que_la_referencia():
+    id_ = "agua-cortes:PE"
+    estado = {"series": {"semanas": {}, "dias": {id_: {"2025-12-03": [77, 0], "2024-12-01": [1, 0]}}}}
+    fila = _dia(id_, 5, "2026-12-30T16:00:00Z")
+    ext_serie.agrega(estado, [fila], desde_iso("2026-12-30T16:00:00Z"))
+    assert fila["serie"]["haceUnAno"][0] == 77 and "2024-12-01" not in estado["series"]["dias"][id_]
+
+
+def test_si_la_historia_falla_el_documento_sale_igual_y_lo_dice():
+    """Pasó en las pruebas: una semana mal escrita en la memoria tumbaba las 34 fuentes."""
+    estado: dict = {}
+    lee(ext_boletines.diarreas, estado=estado)
+    estado["sala-eda"]["datos"]["series"]["PERÚ"]["2025-512"] = 1
+    ctx = Contexto(desde_iso(AHORA), lambda clave, url: RESPUESTAS[clave], estado)
+    doc, eventos = externo.documento(ctx, ctx.ahora, [(ext_boletines.EDA, ext_boletines.diarreas)])
+    assert any(i["id"] == "diarreas-se:PE" and i["valor"] for i in doc["indicadores"])
+    assert not any("serie" in i for i in doc["indicadores"])
+    assert [(e["source"], e["code"]) for e in eventos if "historia" in e["message"]] == [("serie", "tablero-lector-roto")]

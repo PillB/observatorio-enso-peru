@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 import yaml
 
@@ -206,3 +207,68 @@ def test_una_suite_que_no_termino_no_pasa_por_buena(tmp_path, monkeypatch, capsy
     assert A.main(["--resultados", str(tmp_path), "--paso", paso, "--corrida", CORRIDA, "--revision", REVISION]) == 0
     assert capsys.readouterr().out.startswith(esperado)
     assert ("las pruebas de navegador: su lista falta" in str(gh.issues)) == (paso == "failure")
+
+
+class _ConCorridas(FakeGitHub):
+    """Las corridas del flujo, por número, con la conclusión de su trabajo «pruebas»."""
+
+    def __init__(self, corridas: dict[int, str | None], caida: bool = False):
+        super().__init__([])
+        self.corridas, self.caida = corridas, caida
+
+    def ensure_label(self) -> None:
+        pass
+
+    def req(self, method, path, **kw):
+        if not path.startswith("/actions/"):
+            return super().req(method, path, **kw)
+        if self.caida:
+            raise httpx.ConnectError("sin red")
+        if path.endswith("/runs"):
+            return {"workflow_runs": [{"id": 900 + n, "run_number": n} for n in sorted(self.corridas, reverse=True)]}
+        n = int(path.split("/")[3]) - 900
+        return {"jobs": [{"name": "corrida", "conclusion": "success"}, {"name": "pruebas", "conclusion": self.corridas[n]}]}
+
+
+@pytest.mark.parametrize("corridas, caida, abre", [
+    ({41: "failure", 42: "failure"}, False, True),  # es la más nueva
+    ({42: "failure", 43: "success"}, False, False),  # otra ya terminó bien: abriría una falla corregida
+    ({42: "failure", 43: "failure"}, False, False),
+    ({42: "failure", 43: None, 44: "cancelled", 45: "skipped"}, False, True),  # ninguna de las otras contó nada todavía
+    ({42: "failure", 43: "success"}, True, True),  # no se pudo saber: se cuenta
+], ids=["la-ultima", "otra-paso", "otra-fallo", "otras-sin-terminar", "sin-saber"])
+def test_el_resultado_que_llega_despues_del_de_otra_publicacion_no_lo_pisa(tmp_path, monkeypatch, corridas, caida, abre):
+    gh = _ConCorridas(corridas, caida)
+    monkeypatch.setenv("GITHUB_TOKEN", "x")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.setattr(A, "GitHub", lambda repo, token: gh)
+    assert A.main(["--resultados", str(tmp_path), "--paso", "failure", "--corrida", CORRIDA, "--revision", REVISION, "--numero", "42"]) == 0
+    assert bool(gh.issues) == abre
+
+
+def test_el_aviso_puede_leer_las_corridas_y_dice_cual_es_la_suya():
+    aviso = _flujo("despues-de-publicar")["jobs"]["aviso"]
+    assert aviso["permissions"]["actions"] == "read"
+    assert '--numero "$GITHUB_RUN_NUMBER"' in aviso["steps"][-1]["run"]
+
+
+#: Una orden de un paso que sale a la red a buscar algo.
+SALE_A_LA_RED = re.compile(r"\bgit\b[^\n]*\b(fetch|ls-remote|clone|pull)\b|\bgh api\b|\btrae-rama\.sh\b|\bcurl\b|\bwget\b")
+
+
+def _puede_colgarse(paso: dict) -> bool:
+    """Sin plazo de 5 minutos o menos, o sin que la publicación siga si no llega."""
+    return not (paso.get("timeout-minutes") and paso["timeout-minutes"] <= 5 and paso.get("continue-on-error"))
+
+
+def test_ningun_paso_que_baja_una_copia_puede_quedarse_con_la_publicacion():
+    """El 28-12-2026, «Fetch the Peru relay copies» se quedó 29 minutos esperando a git, sin límite: la edición no salió hasta
+    que alguien canceló la corrida. Cada paso que sale a la red por una copia tiene su plazo y la publicación sigue sin ella."""
+    trabajo = _flujo("observatory")["jobs"]["build"]
+    salen = {s.get("name"): s for s in trabajo["steps"] if SALE_A_LA_RED.search(s.get("run", ""))}
+    assert {"Fetch the Peru relay copies", "Fetch the n8n relay copies", "Fetch the manually uploaded documents", "Fetch the dengue lists",
+            "News history backup"} <= set(salen), sorted(salen)
+    sin_plazo = [n for n, s in salen.items() if _puede_colgarse(s)]
+    assert not sin_plazo, sin_plazo
+    # Aun con todos colgados a la vez queda tiempo para armar y revisar la edición (lo que tarda de sobra: 20 minutos).
+    assert sum(s["timeout-minutes"] for s in salen.values()) + 20 <= trabajo["timeout-minutes"]
