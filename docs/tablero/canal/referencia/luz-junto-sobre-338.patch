@@ -1,0 +1,31 @@
+diff --git a/public/assets/css/tablero.css b/public/assets/css/tablero.css
+index d246650b9..54c7adb18 100644
+--- a/public/assets/css/tablero.css
++++ b/public/assets/css/tablero.css
+@@ -198,6 +198,7 @@ button.tb-chip { cursor: help; }
+ .tb-kpi-r .tb-num[data-kpi='luz'] > b { color: inherit; }
+ /* Y con ella, los rojos que ningún número explica van más juntos: cinco caben en un renglón. */
+ .tb-nums:has([data-kpi='luz']) + .tb-mas-corto > span:not(:last-child) { margin-right: 0.2rem; }
++.tb-nums:has(.tb-mas-junto) .tb-kpi-r:has([data-kpi='luz']) { grid-column: auto; } .tb-mas-junto { align-self: center; margin: 0; }
+ /* Cuatro números en un tema: la misma tarjeta de dos columnas que los demás. Las enfermedades llevan cinco cifras: ocupan un ancho fijo,
+    para que sus textos empiecen en la misma línea. */
+ .tb-nums-4 { row-gap: 0.4rem; } .tb-nums-4 .tb-num > b { font-size: 2.1rem; }
+diff --git a/public/assets/js/tablero/temas-vista.js b/public/assets/js/tablero/temas-vista.js
+index b1c1ce75e..57a7aedd0 100644
+--- a/public/assets/js/tablero/temas-vista.js
++++ b/public/assets/js/tablero/temas-vista.js
+@@ -56,8 +56,12 @@ function etiqueta(t) {
+ }
+ 
+ /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. */
+-export const tarjeta = (t, ahora, filas = null, puesto = '') => html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
+-  <div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}</div>${t.mas.length ? html`<p class="tb-tema-mas${t.mas.length > 1 ? ' tb-mas-corto' : ''}">${t.mas.map(aparte)}</p>` : ''}</li>`;
++export function tarjeta(t, ahora, filas = null, puesto = '') {
++  const junto = !filas && [1, 2].includes(t.mas.length) && t.numeros.some((x) => x.id === 'luz'), corto = junto || t.mas.length > 1;
++  const rojos = t.mas.length ? html`<p class="tb-tema-mas${corto ? ' tb-mas-corto' : ''}${junto ? ' tb-mas-junto' : ''}">${t.mas.map(aparte)}</p>` : '';
++  return html`<li class="tb-tema" data-nivel="${t.nivel.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${t.nivel.propio ? html`<small class="tb-propio">criterio del tablero</small>` : ''}${etiqueta(t)}</div>
++  <div class="tb-nums${t.numeros.length > 3 ? ' tb-nums-4' : ''}">${t.numeros.map((x) => conSubfila(x, ahora, filas, puesto))}${junto ? rojos : ''}</div>${junto ? '' : rojos}</li>`;
++}
+ 
+ // --- El mapa y su lista ------------------------------------------------------------------------------------------------------
+ 
