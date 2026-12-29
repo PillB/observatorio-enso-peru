@@ -179,10 +179,14 @@ const NUMEROS = {
   sanitario: (l, camas) => [expuesto(l, 'centros-salud', 'establecimientos_salud', 'centros de salud junto a ríos en rojo'), sinHolgura(l, camas)],
 };
 
+const SOLO = { ciudades: 'ciudad', departamentos: 'departamento', distritos: 'distrito', centros: 'centro' };
+/** «1 departamento con ríos en rojo», y no «1 departamentos». */
+const enUno = (x) => (x.grande === '1' ? { ...x, que: x.que.replace(/^(ciudades|departamentos|distritos|centros)\b/, (y) => SOLO[y]).replace(' están en ', ' está en ') } : x);
+
 /** Los cinco temas con lo que se espera de cada uno. ``camas``: la capa de camas para dengue de hoy; ``filas``: las de modelo1.js. */
 export function temasPrevistos(leido, { camas = null, filas = [] } = {}) {
   return TEMAS.map(({ id, titulo }) => {
-    const numeros = NUMEROS[id](leido, camas).filter(Boolean), rango = Math.max(...numeros.map((x) => x.rango ?? -1));
+    const numeros = NUMEROS[id](leido, camas).filter(Boolean).map(enUno), rango = Math.max(...numeros.map((x) => x.rango ?? -1));
     return { id, titulo, numeros, rango: rango < 0 ? null : rango, mas: id === 'servicios' ? emergencias(filas, leido.hoy) : [] };
   });
 }

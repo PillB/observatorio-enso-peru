@@ -109,6 +109,7 @@
 .tb-p1 :is([data-seccion='afuera'], [data-seccion='previstos']) { flex-grow: 1; }
 .tb-p1 :is([data-seccion='mapa'], [data-seccion='mapa-viene']):not(.tb-plegada) { flex: 0 0 calc((100% - 1.2rem) * 0.38); } /* el mapa lo limita el alto: el ancho que le sobra les sirve a los temas */
 .tb-p1 :is([data-seccion='adentro'], [data-seccion='medidas']):not(.tb-plegada) { flex: 0 0 calc((100% - 1.2rem) * 0.2); }
+@media screen and (min-width: 1100px) { .tb-main:not(.tb-sala *) .tb-p2 [data-seccion='medidas']:not(.tb-plegada) { flex-basis: calc((100% - 1.2rem) * 0.26); } } /* una medida y tres señales con su texto más largo: con menos, lo que decide el alto es esta columna */
 .tb-pliega { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-align: left; }
 .tb-pliega::before { content: ''; flex: none; width: 0.42em; height: 0.42em; margin: 0 0.1em 0 0.15em; border: solid var(--brand); border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .tb-pliega[aria-expanded='false']::before { transform: rotate(-135deg); }
@@ -398,7 +399,8 @@ button.tb-chip { cursor: help; }
 @media screen and (min-width: 1100px) and (min-height: 540px) {
   .tb-p2 .tb-tabla { line-height: 1.25; }
   .tb-p2 .tb-tabla th, .tb-p2 .tb-tabla td { padding-block: 0.15rem; }
-  .tb-p2 .tb-medidas > li { padding-block: 0.08rem; line-height: 1.2; }
+  .tb-p2 .tb-medidas > li { display: block; padding-block: 0.08rem; line-height: 1.2; }
+  .tb-p2 .tb-medidas > li > * { display: inline; } .tb-p2 .tb-medidas > li > .tb-chip { display: inline-block; margin-right: 0.35rem; }
   .tb-p2 .tb-avances { margin-top: 0; }
   .tb-p2 .tb-panel { padding-block: 0.4rem; }
   .tb-p2 .tb-panel > header { padding-bottom: 0.2rem; }

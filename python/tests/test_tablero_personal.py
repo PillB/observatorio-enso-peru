@@ -44,7 +44,7 @@ A_LA_VISTA = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [dat
 EN_EL_DOCUMENTO = "() => [...document.querySelectorAll('.tb-hoja:not([hidden]) [data-seccion]')].map((e) => e.dataset.seccion)"
 ANCHO = "(id) => document.querySelector(`[data-seccion=${id}]`).getBoundingClientRect().width"
 #: Lo que lee un lector de pantalla de cada tarjeta de «Frente externo».
-FILAS = "() => Object.fromEntries([...document.querySelectorAll('.tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, e.textContent.replace(/\\s+/g, ' ').trim()]))"
+FILAS = "() => Object.fromEntries([...document.querySelectorAll('[data-seccion=afuera] .tb-tema')].map((e) => [e.querySelector('[data-tema]').dataset.tema, e.textContent.replace(/\\s+/g, ' ').trim()]))"
 
 
 def test_la_logica_con_node():
@@ -275,8 +275,8 @@ def test_lo_que_viene_cabe_en_cada_orden_y_pliegue(abre, request, letra, ancho, 
 def test_el_mapa_plegado_dice_donde_esta_lo_peor_o_que_no_se_sabe(abre):  # noqa: F811
     page, api = abre(_lleno(), "#/viene")
     page.locator(".tb-p2 .tb-capas [data-previsto='rios-viene']").click()
-    _pon(page, _vista(plegadas=["mapa-viene"]))
     tira = page.locator("[data-seccion='mapa-viene']")
+    tira.get_by_role("button", name="Mapa", exact=True).click()  # plegar no cambia la capa elegida
     expect(tira.locator(".tb-ojo")).to_have_text("Piura rojo el mié 6")
     api.docs["prospectiva"]["pronosticos"] = [x for x in api.docs["prospectiva"]["pronosticos"] if x["peligro"] != "inundacion_fluvial"]
     _llega(page, api)
@@ -335,14 +335,15 @@ def test_el_aviso_y_la_etiqueta_ceden_antes_que_el_titular(abre, dia_real, ancho
 
 @pytest.mark.browser
 def test_con_las_dos_de_abajo_plegadas_cada_cifra_queda_junto_a_su_nombre_y_lejos_de_la_vecina(abre):  # noqa: F811
-    """Van en renglones seguidos: con 3 px entre una y otra se leía «0 medidas vencidas 2 por decidir 5…» y el 2 parecía de «vencidas»."""
+    """Con 3 px entre una y otra se leía «0 medidas vencidas 2 por decidir 5…» y el 2 parecía de «vencidas». Cada dato va en su renglón, o
+    con aire a los lados si comparte uno."""
     page, _ = abre(None, "#/viene")
     _pon(page, _vista(plegadas=["mapa-viene", "medidas"]))
-    juntos = page.evaluate("""() => [...document.querySelectorAll('.tb-p2 .tb-resumen')].flatMap((ul) => {
+    datos = page.evaluate("""() => [...document.querySelectorAll('.tb-p2 .tb-resumen')].flatMap((ul) => {
       const cajas = [...ul.children].map((li) => li.getBoundingClientRect()), espacio = parseFloat(getComputedStyle(ul).fontSize) * 0.3;
-      return cajas.slice(1).map((c, k) => [c, cajas[k]]).filter(([c, antes]) => Math.abs(c.top - antes.top) < 2).map(([c, antes]) => (c.left - antes.right) / espacio);
+      return cajas.slice(1).map((c, k) => [c.top >= cajas[k].bottom - 1, (c.left - cajas[k].right) / espacio]);
     })""")
-    assert len(juntos) >= 3 and min(juntos) >= 2, juntos
+    assert len(datos) >= 3 and all(en_su_renglon or aire >= 2 for en_su_renglon, aire in datos), datos
 
 
 @pytest.mark.browser
@@ -846,7 +847,8 @@ def test_con_el_texto_mas_espaciado_el_nombre_de_una_senal_no_pisa_lo_que_dice(a
     }""")
     pisan = page.evaluate("""() => [...document.querySelectorAll('.tb-senales:not(.tb-avances) > div')].map((d) => {
       const r = document.createRange(); r.selectNodeContents(d.querySelector('dt'));
-      return [d.querySelector('dt').textContent, d.querySelector('dd').getBoundingClientRect().left - r.getBoundingClientRect().right];
+      const nombre = r.getBoundingClientRect(), dice = d.querySelector('dd').getBoundingClientRect();
+      return [d.querySelector('dt').textContent, Math.max(dice.left - nombre.right, dice.top - nombre.bottom + 1)];
     }).filter(([, aire]) => aire < 0)""")
     assert page.locator("[data-seccion='medidas'] .tb-senales:not(.tb-avances) > div").count() == 3
     assert pisan == []

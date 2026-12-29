@@ -311,7 +311,7 @@ def test_la_sala_recordada_no_saca_a_nadie_de_lo_publico(abre, sitio):  # noqa: 
 def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F811
     page, _ = abre(_lleno(), ancho=1920, alto=1080)
     _en_sala(page)
-    temas = page.locator(".tb-tema").all_inner_texts()
+    temas = page.locator("[data-seccion='afuera'] .tb-tema").all_inner_texts()
     assert len(temas) == 5
     botones = page.locator(".tb-botones")
     page.clock.run_for(5_000)
@@ -320,11 +320,11 @@ def test_en_la_sala_los_controles_aparecen_al_mover_el_mouse(abre):  # noqa: F81
     page.mouse.move(320, 300)
     expect(botones).to_have_css("opacity", "1")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert page.locator(".tb-tema").count() == 5, "la hoja impresa lleva los cinco temas"
+    assert page.locator("[data-seccion='afuera'] .tb-tema").count() == 5, "la hoja impresa lleva los cinco temas"
     page.evaluate("dispatchEvent(new Event('afterprint'))")
-    assert page.locator(".tb-tema").all_inner_texts() == temas
+    assert page.locator("[data-seccion='afuera'] .tb-tema").all_inner_texts() == temas
     page.reload()
-    page.locator(".tb-tema").first.wait_for()
+    page.locator("[data-seccion='afuera'] .tb-tema").first.wait_for()
     expect(page.locator("html")).to_have_class(re.compile("tb-sala"))  # tras un corte de luz el televisor sigue en la sala
     page.get_by_role("button", name="Pausar").click()
     expect(page.locator(".tb-avisos")).to_contain_text("En pausa desde las 07:10")

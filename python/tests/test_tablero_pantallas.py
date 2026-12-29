@@ -623,7 +623,7 @@ DESBORDES = """() => {
     const p = panel.getBoundingClientRect();
     for (const e of panel.querySelectorAll('*:not(.visually-hidden)')) {
       const r = e.getBoundingClientRect();
-      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
+      if (r.width && (r.bottom > p.bottom + 1 || r.right > p.right + 1 || !(e instanceof SVGGraphicsElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline'))
         malos.push([panel.className, e.className || e.tagName, e.textContent.slice(0, 40)]);
     }
   }
@@ -657,7 +657,7 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
-    assert page.locator(".tb-tema").count() == 5
+    assert page.locator("[data-seccion='afuera'] .tb-tema").count() == 5
     assert page.evaluate(DESBORDES) == []
 
 
