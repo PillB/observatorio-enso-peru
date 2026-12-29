@@ -127,3 +127,12 @@ def test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo(abre, dia_29, an
     expect(_numero(page, "lluvia")).to_contain_text("con aviso naranja o rojo hoy")
     assert page.evaluate("document.documentElement.scrollHeight - innerHeight") <= 0
     assert _se_salen(page, ancho, False) == [] and page.evaluate(ENCIMADOS) == []
+
+
+def test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio(abre, dia_29):  # noqa: F811
+    """Allí se decía «7302 t al día, en promedio; · al 26 dic», sin el cambio."""
+    page, _ = abre(dia_29, ancho=1920, alto=1080, periodo="semana", ahora=datetime(2026, 12, 29, 18, 20, tzinfo=timezone.utc))
+    luz, alimentos, papa = (t.replace("\xa0", " ").strip() for t in page.locator(".tb-en-linea .tb-entero").all_inner_texts())
+    assert luz == "registros de cortes; 65 son de una sola falla, 26 dic; −7 (−4 %) vs. sem. antes, sin contarla"
+    assert alimentos == "al día, en promedio; +354 (+5 %) vs. sem. antes · al 26 dic"
+    assert papa == "el kilo, en promedio; +S/ 1,45 (+55 %) vs. sem. antes · al 26 dic"

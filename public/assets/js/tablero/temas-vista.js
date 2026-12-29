@@ -65,8 +65,10 @@ const queEs = (x) => html`${x.hay && CERTEZA[x.certeza] ? html`<abbr class="tb-c
 /** «prom. −439» y «al menos; desde 27 nov». */
 const une = (a, b) => [a, b].filter(Boolean).join(/\.$/.test(a || '') ? ' ' : '; ');
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
+/** Lo que falta o pasa ahora: en una pantalla baja no cabe, y queda en su «i». */
+const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinPartir(x.aparte.corto)}</span>` : '');
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${x.tramo ? '' : peores(x.semaforo)}</small>`
-  : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${deCuando(x, ahora)}</small>`);
+  : html`${peores(x.semaforo)}<small>${sinPartir(une(x.extra, conSigno(x.velocidad)))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
   <span>${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
@@ -74,13 +76,13 @@ const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${cla
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
   const son = temas.flatMap((t) => [...t.numeros, ...t.despues]).filter((x) => x.semaforo);
-  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} aviso oficial</span> <span class="tb-junto">${luz(3, '', true)} ${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'} del equipo</span></span>` : '';
+  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} <span class="tb-de-cerca">aviso</span> oficial</span> <span class="tb-junto">${luz(3, '', true)} <span class="tb-de-cerca">${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'}</span> del equipo</span></span>` : '';
 }
 /** De dónde sale el color, en su explicación y en su ventana. */
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: `Semáforo del equipo${x.que ? `: ${x.que}` : ''}`, lineas: lineasDe(x.semaforo) } : null);
 /** Un número con color del equipo: cómo salió su color y si eso ya pasa. ``base``: lo que explica su capa o su fórmula. De quién es el corte ya lo dice «Corte». */
 const YA_DICHO = ['Color', 'Quién lo dice'];
-export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
+export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(x.largo && !x.boletin ? [['Detalle', `${x.largo}.`]] : []), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
 /** La explicación de la capa de un número, si tiene una. */
 export const explicaCapaDe = (x) => { const clave = claveDeCapa(x); return clave ? textoDe(clave) : null; };
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */
@@ -168,7 +170,9 @@ const tapado = (c) => (loTapado(c) ? html`<p class="tb-tema-mas tb-tapado">${luz
 
 /** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
  * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
-const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}>${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
+/** En un periodo, también cuánto cambió: en una pantalla alta no se decía. */
+const enEntero = (x) => (x.tramo ? [(x.corto || '').replace(/,$/, ''), x.extra, conSigno(x.velocidad).replace(/, sin la falla del .*/, ', sin contarla')].filter(Boolean).join('; ') : `${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}`);
+const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}>${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${sinPartir(enEntero(x))}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
 /** De cuándo son los casos: «casos de la última semana; dengue, al 14 nov». Con todos atrasados al mismo día, «casos al 14 nov». */
 function casosDe(numeros) {
   const viejos = new Map(), hoy = numeros.some((x) => x.deSemana && !x.viejo);

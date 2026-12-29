@@ -208,3 +208,19 @@ test('uno solo va en singular, un solo día no es un rango y unas fechas al rev�
   assert.deepEqual([lluvia(2).grande, lluvia(2).que], ['2', 'días con aviso de lluvia rojo del SENAMHI']);
   assert.equal(enCada('agua', agua({ desde: '2026-11-01', dias: 1, valores: dias(58, (k) => Number(k === 57)) })).semana.que, 'corte de agua nuevo');
 });
+
+test('lo que hay que saber de un número no se pierde al mirar un periodo: qué empresa calla, qué departamento no tiene UCI libre y dónde están las camas con dengue', async () => {
+  const en = (codigo, nombre, i) => ({ ...i, id: `${i.id.split(':')[0]}:${codigo}`, ambito: { nivel: 'departamento', codigo, nombre } });
+  const diaria = (v) => ({ serie: { desde: '2026-11-01', dias: 1, valores: dias(59, v), incompletos: 0, haceUnAno: dias(59, v) } });
+  const de = filasDe(agua({ desde: '2026-11-01', dias: 1, valores: dias(59, 3), haceUnAno: dias(59, 3) }),
+    en('20', 'Piura', fila('agua-cortes', 'agua', 'cortes', null, { estado: 'sin_dato', motivo: 'EPS UNA no anota cortes desde el 11/12: no se sabe si hay' })),
+    fila('camas-disponibles', 'salud', 'camas', 90, { denominador: 100, ...diaria(90) }), en('23', 'Tacna', fila('camas-uci-disponibles', 'salud', 'camas', 0, { denominador: 6 })),
+    fila('camas-dengue-ocupadas', 'salud', 'camas', 50, diaria(50)), fila('camas-uviclin-libres', 'salud', 'camas', 10, { denominador: 30 }));
+  const temas = conPeriodo(cincoTemas(de), de, 'temporada'), x = (tema, id) => temas.find((t) => t.id === tema).numeros.find((y) => y.id === id);
+  const [corte, camas, dengues] = [x('servicios', 'agua'), x('sanitario', 'camas'), x('sanitario', 'camas-dengue')];
+  assert.ok([corte, camas, dengues].every((y) => y.tramo), 'los tres van con su periodo');
+  const { tarjeta } = await import('../../../public/assets/js/tablero/temas-vista.js'), ve = (id) => String(tarjeta(temas.find((t) => t.id === id), AHORA));
+  assert.match(ve('servicios'), /tb-aparte">; sin dato de Piura/); assert.match(corte.largo, /Piura: EPS UNA no anota cortes desde el 11\/12/);
+  assert.match(ve('sanitario'), /tb-aparte">; sin UCI libre: Tacna/); assert.match(camas.largo, /ahora, sin UCI libre en esos hospitales: Tacna/);
+  assert.match(dengues.largo, /ahora, 20 en las unidades solo para dengue y 30 en otros servicios/);
+});

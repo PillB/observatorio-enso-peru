@@ -36,7 +36,7 @@ from .den_modelo import al_codigo_de_la_serie
 from .ext_base import FuenteCaida
 from .ext_salud import previa, se_de
 
-PAGINA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue"
+PAGINA = ext_cdc.PAGINA_DIARIA
 APLICACION = PAGINA.partition("?")[0]
 TABLA, TITULO, AMBITO = "tab-tbl_casos_sem", "tab-tit_casos_sem", "tab-ctx_ambito"
 PAIS = "TODOS"

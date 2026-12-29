@@ -11,14 +11,15 @@
 | R6 | Se corrigieron tres cosas que halló pillb2 en el PR #437: la falla que se partía en dos, «+1 puntos» y «t alimentos» | `test_un_corte_suelto_justo_antes_no_parte_la_falla`, `un cambio de uno dice «punto»…` |
 | R6 | La lluvia no tenía nada que sumar. pillb2 leyó los avisos del SENAMHI y propuso una fila del país con dos cuentas por día. La tarjeta dice los días en rojo, y no los avisos: el naranja o rojo estuvo 57 de 58 días y no distingue nada | `la lluvia cuenta sus días en rojo y sus avisos…` |
 | R6 | En vivo, la portátil se pasaba 53 px al ver un periodo: los días inventados tenían nombres y cifras más cortos que los de verdad. Se acortaron los textos de las tarjetas y la prueba usa ahora el documento del 29 de diciembre. En una ventana de menos de 740 px, lo que está en rojo sin tener tarjeta queda en el botón de su tema | `test_con_un_dia_de_verdad_la_pantalla_entra_en_cada_periodo` |
-| R7 | T520 a T522 | Ver abajo |
+| R6 | En una pantalla alta, los renglones de luz, alimentos y papa no decían cuánto cambiaron. Ahora sí | `test_en_una_pantalla_alta_los_renglones_tambien_dicen_cuanto_cambio` |
+| R7 | T524 a T526 | Ver abajo |
 | R8 | Faltan los lectores que la llenan, y que las estaciones de caudal tengan su medida | Ninguna |
 
 ## Compensaciones
 
-- **T520.** Una cifra ya calculada no lleva variación: la fuente no da la del periodo de antes. Se prefiere no decir nada a comparar con otra cosa.
-- **T521.** Un corte suelto que empieza hasta diez minutos antes de una falla entra con ella. No se puede distinguir, y es uno entre veinte o más.
-- **T522.** En un periodo, el número grande de la lluvia son días con rojo, y las provincias con aviso de hoy van debajo. Quien solo mira el número grande tiene que leer el renglón, pero el color sigue siendo el del aviso de hoy.
+- **T524.** Una cifra ya calculada no lleva variación: la fuente no da la del periodo de antes. Se prefiere no decir nada a comparar con otra cosa.
+- **T525.** Un corte suelto que empieza hasta diez minutos antes de una falla entra con ella. No se puede distinguir, y es uno entre veinte o más.
+- **T526.** En un periodo, el número grande de la lluvia son días con rojo, y las provincias con aviso de hoy van debajo. Quien solo mira el número grande tiene que leer el renglón, pero el color sigue siendo el del aviso de hoy.
 
 ## Decision red team
 

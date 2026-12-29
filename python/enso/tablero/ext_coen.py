@@ -39,6 +39,9 @@ COEN = Fuente("coen-reportes", "INDECI, COEN", "Reportes de emergencia", "https:
 DIAS = 30
 #: Reportes que se bajan por corrida (de 0,3 a 3 MB): los demás, en la siguiente, y mientras tanto se dice.
 POR_CORRIDA = 40
+#: Días pidiendo un reporte que no llega. Después se da por perdido: si no, un solo PDF roto quitaría la comparación con ayer 30 días.
+INSISTE_DIAS = 2
+NO_LLEGAN = "coen-no-llegan"
 #: Días que pueden separar las fechas de dos reportes del mismo hecho cuando a uno le falta su código.
 MISMO_HECHO = 3
 CIFRAS = {"Fallecidos": "fallecidos", "Desaparecidos": "desaparecidos", "Heridos": "heridos", "Damnificados": "damnificados", "Afectados": "afectados",
@@ -204,6 +207,15 @@ def lector() -> str:
     return h.hexdigest()[:12]
 
 
+def _anota_intento(ctx: Contexto, url: str, llego: bool) -> None:
+    """Desde cuándo se pide un reporte que no llega."""
+    fallan = ctx.estado.setdefault(NO_LLEGAN, {})
+    if llego:
+        fallan.pop(url, None)
+    else:
+        fallan.setdefault(url, iso(ctx.ahora))
+
+
 def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tuple[str, str]]:
     """Lee los que faltan y los que leyó otra versión del lector. Uno que no llega se vuelve a pedir en la corrida siguiente."""
     faltan = [(u, f) for u, f in publicados.items() if (memoria.get(u) or {}).get("lector") != lector()]
@@ -212,7 +224,9 @@ def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tupl
         try:
             leido = lee_reporte(texto(ctx.pedir(f"coen/{archivo.rpartition('/')[2]}", RAMA + archivo)), url)
             memoria[url] = {**(leido or {"grupo": None}), "lector": lector()}
+            _anota_intento(ctx, url, True)
         except FuenteCaida as exc:
+            _anota_intento(ctx, url, False)
             fallas.append(exc.tecnico or str(exc))
     pendientes = len(faltan) - POR_CORRIDA
     return [*([("tablero-fuente-caida", f"{len(fallas)} reportes del COEN no llegaron: {fallas[-1]}")] if fallas else []),
@@ -252,9 +266,12 @@ def _dias_viviendas(vigentes: list[dict]) -> dict[tuple[str, str, str], str]:
     return {k: f"en reportes del COEN del {', '.join(f'{d:%d/%m}' for d in sorted(v))}" for k, v in horas.items()}
 
 
-def _sin_leer(memoria: dict, publicados: dict[str, str]) -> int:
-    """Los que nunca se leyeron. Uno que leyó otra versión del lector ya cuenta, y no falta."""
-    return sum(1 for u in publicados if u not in memoria)
+def _sin_leer(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> tuple[int, int]:
+    """(los que faltan, los que llevan ``INSISTE_DIAS`` sin llegar). Uno que leyó otra versión del lector ya cuenta, y no falta."""
+    faltan, tope = [u for u in publicados if u not in memoria], iso(ctx.ahora - timedelta(days=INSISTE_DIAS))
+    fallan = ctx.estado[NO_LLEGAN] = {u: d for u, d in ctx.estado.get(NO_LLEGAN, {}).items() if u in faltan}
+    perdidos = sum(1 for d in fallan.values() if d <= tope)
+    return len(faltan) - perdidos, perdidos
 
 
 def _raro(r: Optional[dict]) -> Optional[str]:
@@ -273,16 +290,18 @@ def _avisos(todas: list[list[dict]], memoria: dict) -> list[tuple[str, str]]:
     return [("tablero-fuente-caida", dice) for cuantos, dice in dichos if cuantos]
 
 
-def _al_menos(faltan: int) -> str:
-    if not faltan:
+def _al_menos(faltan: int, perdidos: int) -> str:
+    """Mientras quede alguno por leer la cuenta es a medias. Uno perdido falta hoy y faltaba ayer: se dice, y se vuelve a comparar."""
+    n = faltan + perdidos
+    if not n:
         return "Al menos"
-    return f"Al menos ({'falta 1 reporte' if faltan == 1 else f'faltan {faltan} reportes'} {A_MEDIAS}"
+    cuantos, perdido = ("falta 1 reporte", "que no llegó)") if n == 1 else (f"faltan {n} reportes", "que no llegaron)")
+    return f"Al menos ({cuantos} {A_MEDIAS if faltan else perdido}"
 
 
-def _filas(vigentes: list[dict], desde: datetime, hasta: datetime, faltan: int) -> list[dict]:
+def _filas(vigentes: list[dict], desde: datetime, hasta: datetime, minimo: str) -> list[dict]:
     todos = f"en reportes del COEN desde el {desde.astimezone(LIMA):%d/%m}"
     dias = _dias_viviendas(vigentes)
-    minimo = _al_menos(faltan)
     return [indicador(f"{k}-{g}:{c}", COEN.dimension, f"{minimo}: {k.replace('-', ' ')} por {GRUPOS[g][0]}, {dias.get((k, g, c), todos)}",
                       "viviendas" if k == VIVIENDAS else "personas", COEN, ambito(c), n, hasta) for (k, g, c), n in sorted(_sumas(vigentes).items())]
 
@@ -305,7 +324,7 @@ def lee(ctx: Contexto) -> Lectura:
     if not vigentes:  # sin ningún cuadro leído, cero fallecidos sería falso
         raise FuenteCaida("no se entendió el cuadro de daños de ningún reporte", _avisos(todas, memoria)[0][1])
     desde, hasta = (desde_iso(f(r["hora"] for r in reportes)) for f in (min, max))
-    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _sin_leer(memoria, publicados)), hasta, (len(todas), len(vigentes)), None,
+    return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora), _al_menos(*_sin_leer(ctx, memoria, publicados))), hasta, (len(todas), len(vigentes)), None,
                    [*dichos, *_avisos(todas, memoria)])
 
 

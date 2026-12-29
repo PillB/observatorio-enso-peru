@@ -25,8 +25,8 @@ const OTRA_MEDIDA = { alimentos: 'mercado-total' };
 /** Cómo se llama en un periodo lo que se promedia o lo que ya no es de una semana. */
 const NOMBRE = {
   camas: { que: 'camas libres, en promedio', corto: 'camas libres', nota: 'prom.' }, uviclin: { que: 'camas libres para dengue, en promedio', corto: 'camas libres para dengue', nota: 'prom.' }, 'camas-dengue': { que: 'camas con dengue, en promedio', corto: 'camas con dengue', nota: 'prom.' },
-  alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio;', lejos: 'de alimentos al día', unidad: ' t' },
-  papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio;' },
+  alimentos: { que: 'de alimentos al día en el mercado mayorista de Lima, en promedio', corto: 'al día, en promedio', lejos: 'de alimentos al día', unidad: ' t' },
+  papa: { que: 'el kilo de papa al por mayor en Lima, en promedio', corto: 'el kilo, en promedio' },
 };
 const nombreDe = (x) => NOMBRE[x.id] || { que: x.que.replace(/ en una semana$| en el año$| en 30 días$/, '') };
 
@@ -123,7 +123,7 @@ function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta);
   return {
     ...x, ...nombre, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio)), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
     cambio: pct ? { delta: cambio.pct, unidad: cambio.unidad, frente: `${p.frente}${sinEsaFalla(tramo)}`, subirEsPeor: subirEsPeor(x, m) } : null,
   };
 }
