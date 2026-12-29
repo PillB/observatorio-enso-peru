@@ -20,7 +20,6 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T482 | La casilla vale también en la sala, aunque lo demás de «Personalizar» no | Una sala sin forma de verlas | Quien las prende en ese equipo las deja prendidas en su sala |
 | T483 | «Propuesta del equipo, no un aviso oficial» va una vez al final del cálculo de un tema, y no en cada indicador; lo que pone una institución dice cuál | Repetirlo hasta once veces | Hay que llegar al final para leerlo |
 | T484 | «¿Qué tan probable?» solo en los pronósticos | «Es un hecho informado, no un pronóstico» en cada hecho | Ninguno: «¿Ya pasa?» ya lo contesta |
-
 | T485 | Diarreas, neumonía y respiratorias no llevan flecha ni «mejoró» mientras su semana todavía recibe casos; va el cambio de las dos últimas semanas completas | «▼ −7 %, mejoró», que comparaba una semana a medias: la siguiente ya era más alta | Con el boletín de hoy ninguna enfermedad lleva flecha |
 | T486 | «9 cerrados» junto a los tramos dañados por huaico, y al pasar dice que también cuentan entre los cerrados | Dos números que se podían sumar: 16 y 15 son 22, no 31 | Un dato más en ese renglón |
 | T487 | El agua nombra el departamento cuya empresa dejó de anotar, y al pasar dice cuál y desde cuándo | Un total que parecía de todo el país | Un renglón más en una portátil |
