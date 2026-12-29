@@ -9,7 +9,9 @@ import { tramoEn } from './periodo.js';
 import { cerrada, conCuantos, contraElAno, crecimiento, desdeInicio, hastaDe, reciente } from './serie.js';
 import { fechaCorta } from './tiempo.js';
 
-const PERIODO = { 1: 'en 1 semana', 2: 'en 2 semanas', 4: 'en 4 semanas' };
+// Dicho entero: «en 4 semanas» también se lee como «frente a hace 4 semanas», que es lo que compara la lista de precios.
+const PERIODO = { 1: 'en la última semana contra la anterior', 2: 'en las últimas 2 semanas contra las 2 anteriores', 4: 'en las últimas 4 semanas contra las 4 anteriores' };
+const DOS_SEMANAS = 'en 2 semanas';
 const CIEN_MIL = 1e5, SIN = { v: null };
 
 /** Con pocos casos antes, un porcentaje exagera: de 2 a 8 es +300 %. Si ahora también son pocos, no se dice que creció (``pocos``: la condición no se cumple).
@@ -43,7 +45,7 @@ const MIRA = {
   tasa: {
     completas: true,
     lee({ i, m, serie, filas }) { const t = reciente(serie, 2), g = gente(m, i, filas); return t.falta || !g ? SIN : { v: CIEN_MIL * t.valor / g }; },
-    dice: (v) => `${fmtNumber(v, 1)} por 100 000 hab. ${PERIODO[2]}`, corte: (v) => `${fmtNumber(v, 1)} por 100 000 hab. ${PERIODO[2]}`, sirve: (m) => m.serie === true && Boolean(m.habitantes),
+    dice: (v) => `${fmtNumber(v, 1)} por 100 000 hab. ${DOS_SEMANAS}`, corte: (v) => `${fmtNumber(v, 1)} por 100 000 hab. ${DOS_SEMANAS}`, sirve: (m) => m.serie === true && Boolean(m.habitantes),
   },
   'crece-1': deCrece(1), 'crece-2': deCrece(2), 'crece-4': deCrece(4),
   anual: deCambio(contraElAno, 2, 'contra las mismas 2 semanas del año pasado', (m) => Boolean(m.anual)),

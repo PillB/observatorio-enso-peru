@@ -216,3 +216,9 @@ La misma revisión halló cuatro textos más, también sin cambiar ninguna regla
 - **Cortes de agua e imprevistos:** 57 y 79, y 42 y 55, salen de contar los cortes de todo el día. El Tablero cuenta los abiertos a la vez, que en 439 días no pasaron de 51 y de 40. Lo que cuesta mientras no se acuerden otros: por cantidad, esos dos no cambian de color; solo pueden hacerlo por la comparación con el año pasado.
 - **Precios:** la razón decía «subir en 4 semanas». Ahora dice que son las últimas 4 semanas contra las 4 anteriores.
 - **Camas con dengue:** la razón no decía de dónde salen 200, 450 y 800. Ahora dice que son juicio nuestro; lo de los hospitales que declaran ya está en «Ojo».
+
+Después, tres textos que no son razones de un corte:
+
+- **«En 4 semanas»** decía dos cosas: el color compara las últimas 4 semanas contra las 4 anteriores, y la lista de precios, contra hace 4 semanas. El color ahora lo dice entero, también con 1 y 2 semanas. Lo que cuesta: la frase es más larga.
+- **Total de los departamentos que elija:** avisa que puede no coincidir con el total del país.
+- **Cuántos departamentos tienen desaparecidos:** con el total del país en cero mostraba el motivo de otra fila («Sin cifra al día»). Ahora dice «Ningún reporte leído los nombra».

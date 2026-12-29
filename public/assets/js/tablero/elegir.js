@@ -148,6 +148,7 @@ function deFormula(m, f, usa) {
   return [
     ['Fórmula', CUENTA[f.formula](m, f)],
     ['Semanas', FORMULAS[f.formula].serie && usa.length > 0 && deSemanas(m, f, usa[0].serie)],
+    ['Tenga en cuenta', FORMULAS[f.formula].ojo],
     ['Ojo', 'Lo armó usted. No es un aviso oficial, y por eso no lleva color.'],
   ];
 }
