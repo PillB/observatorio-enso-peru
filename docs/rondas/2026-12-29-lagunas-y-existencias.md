@@ -39,5 +39,6 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | Un corte en dos departamentos | «El número dice 1 y la fuente detalla 2» | No lo dice | `tablero-cinco-temas` |
 | «Interrumpida la energía: Puente Piedra sin luz» | Transporte | Electricidad | `tablero-luz` |
 | Qué significa «Sin reporte» en la luz | Negaba cortes sin retorno que el detalle lista | Dice cuáles pueden quedar | Solo texto |
+| Un color alto cuya medición tenía casi 3 horas al leerse | El navegador lo daba por atrasado minutos después y salía del mapa y de la cinta | Lleva la hora de la lista del INAIGEM; la de la medición va en el texto | `test_un_color_alto_no_se_vence_en_el_navegador…` |
 
 Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo y de 768 a 772 con la lectura del 28 de diciembre.

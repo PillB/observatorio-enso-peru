@@ -38,8 +38,8 @@ def test_las_cinco_con_el_color_del_inaigem_y_su_nivel():
     lectura = lee()
     assert {n: i["nivel"]["texto"] for n, i in filas(lectura).items()} == {
         "Palcacocha (Áncash)": "Verde: sin nivel publicado", "Carhuacocha (Huánuco)": "Verde: sin nivel publicado",
-        "Gangrajanca (Huánuco)": "Amarillo: 4204,64 m s. n. m., a 3,54 m de su umbral crítico",
-        "Lazohuntay (Junín)": "Naranja: 4646,02 m s. n. m., 2 cm sobre su umbral crítico",
+        "Gangrajanca (Huánuco)": "Amarillo: 4204,64 m s. n. m., a 3,54 m de su umbral crítico, medido el 28/12 a las 23:08",
+        "Lazohuntay (Junín)": "Naranja: 4646,02 m s. n. m., 2 cm sobre su umbral crítico, medido el 28/12 a las 23:25",
         "Upiscocha (Cusco)": "Verde: 4547,69 m s. n. m., a 1,10 m de su umbral crítico"}
     assert (lectura.censo, lectura.avisos) == ((5, 5), [])
 
@@ -82,6 +82,13 @@ def test_un_color_alto_sigue_aunque_su_estacion_calle_y_dice_de_cuando_es_la_med
     assert "medido el 28/12 a las 23:08; la estación no manda nada más nuevo" in fila["nivel"]["texto"]
 
 
+def test_un_color_alto_no_se_vence_en_el_navegador_por_la_hora_de_su_medicion():
+    """Con 2,9 horas al leerse, en seis minutos pasaría de las 3 y saldría del mapa y de la cinta, aunque el INAIGEM siga en alerta."""
+    fila = filas(lee("2026-12-29T07:19:00Z"))["Lazohuntay (Junín)"]
+    assert (fila["estado"], desde_iso(fila["datosHasta"])) == ("vigente", desde_iso("2026-12-29T07:19:00Z"))
+    assert fila["nivel"]["texto"].endswith("medido el 28/12 a las 23:25")
+
+
 def test_sin_su_nivel_queda_el_semaforo_y_lo_dice():
     lectura = lee(laguna_lazohuntay=FuenteCaida("no respondió"))
     fila = filas(lectura)["Lazohuntay (Junín)"]
@@ -100,7 +107,7 @@ def test_un_verde_que_no_se_pudo_leer_no_queda_en_verde():
 @pytest.mark.parametrize("nivel, dice", [(4646.0, ", justo en su umbral crítico"), (4645.99, ", a 1 cm de su umbral crítico"), (4647.5, ", 1,50 m sobre su umbral crítico")])
 def test_cuanto_falta_para_el_umbral(nivel, dice):
     fila = filas(lee(laguna_lazohuntay=lambda d: {**d, "value": nivel}))["Lazohuntay (Junín)"]
-    assert fila["nivel"]["texto"].endswith(f"m s. n. m.{dice}")
+    assert fila["nivel"]["texto"].removesuffix(", medido el 28/12 a las 23:25").endswith(f"m s. n. m.{dice}")
 
 
 @pytest.mark.parametrize("cambia, falla", [

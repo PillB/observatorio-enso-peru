@@ -88,19 +88,25 @@ def _lee_medida(ctx: Contexto, e: dict) -> tuple[Optional[datetime], str]:
         return None, SIN_LEER
 
 
+def _alta(ctx: Contexto, hasta: Optional[datetime], dice: str) -> str:
+    """Lo que dice un color alto, con la hora de su medición y si la estación calló."""
+    if hasta is None:
+        return dice
+    callada = "; la estación no manda nada más nuevo" if horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else ""
+    return f"{dice}, medido el {hasta.astimezone(LIMA):%d/%m a las %H:%M}{callada}"
+
+
 def _fila(ctx: Contexto, e: dict) -> dict:
     """Un color alto vale aunque su medición falte o sea vieja, y lo dice: la estación puede callar justo en el evento, y el INAIGEM lo
-    mantiene en su lista. Un verde, no: sin medición de estas horas no se sabe."""
+    mantiene en su lista. Por eso su hora es la de la lista: con la de la medición, el navegador lo daría por atrasado minutos después.
+    Un verde, no: sin medición de estas horas no se sabe."""
     codigo, color = e["codigo"], e["semaforo"]
     hasta, dice = _lee_medida(ctx, e)
-    tarde = None
-    if hasta and horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA:
-        if color == "verde":
-            tarde = "La estación no manda una medición nueva hace más de 3 horas"
-        else:
-            hasta, dice = None, f"{dice}, medido el {hasta.astimezone(LIMA):%d/%m a las %H:%M}; la estación no manda nada más nuevo"
-    if dice == SIN_LEER and color == "verde":
+    if color != "verde":
+        return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], ctx.ahora, nivel_=_nivel(color, _alta(ctx, hasta, dice)))
+    if dice == SIN_LEER:
         return _falta(codigo, SIN_COMPROBAR)
+    tarde = "La estación no manda una medición nueva hace más de 3 horas" if hasta and horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else None
     return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta or ctx.ahora, nivel_=_nivel(color, dice), atrasado=tarde)
 
 
