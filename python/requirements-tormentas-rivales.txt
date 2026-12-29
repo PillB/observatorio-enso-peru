@@ -2,3 +2,23 @@
 -r requirements-tormentas-ajuste.txt
 pysteps==1.21.6  # la 2 cambió de forma: recibe xarray y no numpy
 torch==2.16.0  # en procesador alcanza: pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0
+
+# Lo que traen pySTEPS y torch.
+contourpy==1.4.0
+cycler==0.12.1
+filelock==4.6.1
+fonttools==4.69.1
+fsspec==2026.9.0
+jinja2==3.1.6
+jsmin==3.0.1
+kiwisolver==1.5.1
+markupsafe==3.0.3
+matplotlib==3.11.2
+mpmath==1.3.0
+networkx==3.7
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.4
+python-dateutil==4.0.0
+setuptools==78.1.0
+sympy==1.14.0
