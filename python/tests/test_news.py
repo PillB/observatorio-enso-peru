@@ -170,7 +170,7 @@ def test_history_is_append_only_and_csv_is_safe():
 
 
 def test_architecture_annexes_detail_every_box_and_stay_in_sync():
-    """Los anexos A1 a A14 (docs/arquitectura-anexos.json): cada caja del completo está en exactamente uno, cada
+    """Los anexos A1 a A17 (docs/arquitectura-anexos.json): cada caja del completo está en exactamente uno, cada
     caja del simplificado enlaza al menos uno, los SVG (español e inglés), el explorador y el texto están al día,
     y nada de lo que va al sitio nombra el repositorio (el despliegue en Cloudflare lo rechazaría)."""
     import re
@@ -302,6 +302,11 @@ def test_architecture_evidence_resolves():
     assert A.check_evidence(model, annexes) == []
 
 
+def _boxes(annexes: list[dict]) -> dict:
+    """Cada caja por anexo e id: una caja nueva corre las posiciones de las demás."""
+    return {(a["id"], n["id"]): n for a in annexes for n in a["nodes"]}
+
+
 def test_architecture_counts_come_from_the_code():
     """Los números que escribe el modelo salen del código (catálogos y listas fijas) y se cuentan aquí. Lo que sale
     de una medición (canales por URL, estados, cuántas responden) no se escribe en el modelo: cambia cada lunes y
@@ -316,6 +321,7 @@ def test_architecture_counts_come_from_the_code():
     simple = {n["id"]: n for n in model["simple"]["nodes"]}
     edge = {(e["from"], e["to"]): e for e in model["full"]["edges"]}
     annex = {a["id"]: a for a in annexes}
+    box = _boxes(annexes)
 
     feeds = news.FEEDS
     covers = [f for f in feeds if f.covers]
@@ -420,18 +426,18 @@ def test_architecture_counts_come_from_the_code():
         (full["peru-archive-pages"]["details_en"], r"(\d+) URLs on the Peru collector's fixed list", "pages"),
         (edge[("peru-archive-pages", "peru-collector")]["explain_es"], r"las (\d+) páginas de su lista fija", "pages"),
         (edge[("peru-archive-pages", "peru-collector")]["explain_en"], r"these (\d+) fixed-list pages", "pages"),
-        (annex["a1"]["nodes"][12]["what_es"], r"(\d+) páginas del Perú", "pages"),
-        (annex["a1"]["nodes"][12]["what_en"], r"(\d+) Peru pages", "pages"),
-        (annex["a1"]["nodes"][12]["what_es"], r"(\d+) listados de documentos", "documents"),
-        (annex["a1"]["nodes"][12]["what_en"], r"(\d+) document listings", "documents"),
+        (box[("a1", "build")]["what_es"], r"(\d+) páginas del Perú", "pages"),
+        (box[("a1", "build")]["what_en"], r"(\d+) Peru pages", "pages"),
+        (box[("a1", "build")]["what_es"], r"(\d+) listados de documentos", "documents"),
+        (box[("a1", "build")]["what_en"], r"(\d+) document listings", "documents"),
         (annex["a1"]["columns"][0]["sub_es"], r"^(\d+) fuentes ENSO", "sources"),
         (annex["a1"]["columns"][0]["sub_es"], r"(\d+) listados de documentos", "documents"),
         (annex["a1"]["columns"][0]["sub_es"], r"(\d+) páginas del Perú", "pages"),
         (annex["a1"]["columns"][0]["sub_en"], r"^(\d+) ENSO sources", "sources"),
         (annex["a1"]["columns"][0]["sub_en"], r"(\d+) document listings", "documents"),
         (annex["a1"]["columns"][0]["sub_en"], r"(\d+) Peru pages", "pages"),
-        (annex["a2"]["nodes"][14]["what_es"], r"Las (\d+) páginas de su lista fija", "pages"),
-        (annex["a2"]["nodes"][14]["what_en"], r"The (\d+) pages on its fixed list", "pages"),
+        (box[("a2", "src-pages")]["what_es"], r"Las (\d+) páginas de su lista fija", "pages"),
+        (box[("a2", "src-pages")]["what_en"], r"The (\d+) pages on its fixed list", "pages"),
         (full["peru-collector"]["details_es"], r"(\d+) URL de su lista fija", "fixed-list"),
         (full["peru-collector"]["details_en"], r"(\d+) URLs on its fixed list", "fixed-list"),
     ]

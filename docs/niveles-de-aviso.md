@@ -61,7 +61,7 @@ vigentes o próximos tenían nivel (13 «pendiente», 3 «varios niveles», 2 «
 | Qué pasó | Cómo se comprobó | Corrección |
 |---|---|---|
 | El 17 de diciembre `?p=aviso-meteorologico` pasó a redirigir a la aplicación `observatorio.senamhi.gob.pe` (Angular): el HTML ya no trae filas ni `AVMET_FILAS`, y los avisos llegan de `servicios.senamhi.gob.pe/api/risks/weather-warnings`, que solo responde desde el Perú. `senamhi_avisos` leyó 0 avisos y todos los meteorológicos quedaron «Nivel pendiente» (#193, #195) | Copia del Perú del 18-12 en `data-peru` (200 kB, sin filas); la API leída desde el Perú da, para el aviso 528, su nivel y sus provincias por mapa | `enso/senamhi_idesep.py`: el nivel y las zonas salen de la capa `g_aviso:view_aviso` del GeoServer del SENAMHI (IDESEP), que responde desde fuera del Perú y es la descarga «GeoJSON» de la propia página del aviso. Antes de usar un mapa se comprueba que empieza el primer día de la vigencia del aviso citado (el número vuelve a 1 cada año) |
-| La copia de las capas del SENAMHI en GEOSINPAD (INDECI) no responde desde Actions ni desde n8n desde el 17-12 (#189, #196–#199): sin capas de quebradas ni de lluvias del día | Tiempo agotado en todas las corridas; el GeoServer del SENAMHI sirve las mismas capas (`view_av_activ_qdra`, `view_aviso24h`, `aviso_hidro_pub`) | Las tres capas se leen primero del GeoServer del SENAMHI y, si no responde, de GEOSINPAD (`Feed.alt`); el estado guarda el error del principal (`primaryError`) para que la falla no se calle |
+| La copia de las capas del SENAMHI en GEOSINPAD (INDECI) no responde desde Actions ni desde n8n desde el 17-12 (#189, #196–#199): sin capas de quebradas ni de lluvias del día | Tiempo agotado en todas las corridas; el GeoServer del SENAMHI sirve las mismas capas (`view_av_activ_qdra`, `view_aviso24h`, `aviso_hidro_pub`) | Las tres capas (y desde el 23-12 también la de incendios) se leen primero del GeoServer del SENAMHI y, si no responde, de GEOSINPAD (`Feed.alt`); el estado guarda el error del principal (`primaryError`) para que la falla no se calle |
 | Los boletines de corto plazo del COEN son «Varios niveles» por diseño: su mapa por zonas es una imagen en el PDF | PDF del boletín 252: un mapa por niveles, sin texto que lo diga | Toman las zonas de la capa del SENAMHI del mismo día y tipo (quebradas o lluvias): `detail.zones`, sin un nivel único |
 | Cada fuente abrió su incidencia, pero nada decía lo que veía quien abría el sitio | Cuatro incidencias abiertas a la vez y el mapa gris dos días | `alert-map-grey`: la mitad o más (y al menos 4) de los avisos de pronóstico vigentes o próximos sin nivel ni zonas |
 
@@ -78,6 +78,9 @@ roja); dejarlos grises escondía el aviso. La regla, la de Meteoalarm y de los a
 - **Provincia y departamento**: el más alto de sus distritos.
 - **Por día**: cada mapa diario guarda su inicio y fin; un día terminado deja de pintar (un aviso rojo solo el
   primer día es amarillo desde el segundo).
+- **Por lugar y día en el Boletín** (desde el 25-12-2026): `enso/plazos.py` parte cada aviso en tramos (desde, hasta, nivel)
+  por departamento. El nivel de hoy, «hasta cuándo» y el de cada plazo salen de los tramos de ese departamento, no del
+  aviso entero.
 - Las zonas mandan sobre los lugares del texto: «la sierra centro» del titular no pinta Lima si el mapa no la cubre.
 - **Hoy, con rayas de lo que viene** (desde el 19-12-2026): el color es el nivel de los días ya empezados (hora de
   Lima: el día del SENAMHI va de 00:00 a 23:59). Si un día siguiente del aviso, o un aviso próximo, trae un nivel más
@@ -127,6 +130,11 @@ entra a la lista:
 `avisos_mapas.add` pide al GeoServer los mapas de los números que siguen al último de la lista y deja de preguntar tras tres
 seguidos sin mapas. Lo que halla es una entrada como las de la lista, con el nivel, las zonas y los días de los mapas, salvo que un
 mensaje de Telegram o del COEN ya traiga ese aviso. Cuando la lista lo trae, vale la lista.
+
+**De dónde sale la lista.** Del servicio que usa la aplicación del SENAMHI
+(`servicios.senamhi.gob.pe/api/risks/weather-warnings`), que solo responde desde el Perú: el recolector lo copia cada noche.
+Con el secreto `SENAMHI_API_KEY` se pide antes a su API de interoperabilidad. La página `?p=aviso-meteorologico` es el último
+respaldo (`sourcefeed.levels_table`, `enso/senamhi_api.py`).
 
 **Un día que el SENAMHI canceló o reemplazó no cuenta.** Cada mapa trae su estado (`pub`): 1 y 3, publicado; 4, cancelado; 5,
 reemplazado por el de otro aviso. Es de cada día, no del aviso entero: el 27-12-2026 el 541, «(ACTUALIZACIÓN DEL AVISO 540)»,
@@ -222,8 +230,10 @@ Después del arreglo, de los 1178 avisos: 365 con nivel de color, 15 verdes y 79
 
 `sourcefeed.audit_grey_map` mira el resultado, no las fuentes: `alert-map-grey` si la mitad o más de los avisos de
 pronóstico vigentes o próximos (al menos `GREY_MIN` = 4) no tienen nivel ni zonas. `observatory.zone_levels` registra
-`idesep-unread` (avisos que citan su número y cuyos mapas no se pudieron leer o no coinciden con su vigencia) e
-`idesep-level-vocab` (un nivel fuera de «Nivel 1» a «Nivel 4» en los mapas).
+`idesep-unread` (avisos con número cuyos mapas no se pudieron leer o no coinciden con su vigencia),
+`idesep-level-vocab` (un nivel fuera de «Nivel 1» a «Nivel 4» en los mapas) y `aviso-from-maps` (avisos nuevos que se
+hallaron en los mapas). `sourcefeed.levels_table` registra `senamhi-avisos-unread`, `-stale` (copia de más de 36 h) y
+`-partial` cuando la lista falta, es vieja o no se leyó entera.
 
 El mensaje dice cuántos avisos, los primeros cuatro con su enlace y su razón, y qué revisar. En el mapa esos avisos
 figuran «Nivel no leído» con borde de aviso, nunca como verdes ni como «sin nivel».

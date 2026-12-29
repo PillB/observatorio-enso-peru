@@ -85,7 +85,7 @@ que no deja guardar, el menú dice que el progreso vale hasta cerrar o recargar 
 
 ## Pruebas
 
-`python/tests/test_tour.py` corre en cada PR (CI, paso «Browser journeys»). Un vigilante en la página revisa cada
+`python/tests/test_tour.py` corre en cada PR (`ci.yml`, trabajo `journeys`). Un vigilante en la página revisa cada
 cuadro mientras dura un recorrido y falla si la ventana toca el resaltado, el punto que toca el puntero o un tooltip,
 o si sale de la pantalla.
 

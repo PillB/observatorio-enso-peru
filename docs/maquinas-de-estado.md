@@ -415,7 +415,9 @@ stateDiagram-v2
 
 ### 15. Boletín
 
-Variante (`mapa` · `mosaico`, de `ab('boletin')`) y un departamento elegido (se elige y se suelta con el mismo clic).
+Variante (`mapa` · `mosaico` · `ficha`, de `ab('boletin')`) y un departamento elegido (se elige y se suelta con el mismo
+clic). La edición pasa sola del corte al momento siguiente cuando llega la hora en que cambia un nivel (`alMomento`, con
+los momentos que ya trae `boletin.json`); un departamento cuyo aviso venció queda marcado como vencido, no en verde.
 El aviso «esta edición es del …» aparece cuando la actualización diaria no corrió.
 
 ### 16. Tema
@@ -437,7 +439,12 @@ stateDiagram-v2
   Ingreso --> Ingreso: incorrectos, o bloqueado (429)
   Cargando --> Consola: notas, nomenclátor y correcciones
   Cargando --> Ingreso: 401
-  Consola --> Ingreso: «Salir» o la sesión venció (401 al guardar)
+  Consola --> Ingreso: la sesión venció (401 al guardar)
+  Consola --> Cerrando: «Salir» (los datos se tapan al instante)
+  Cerrando --> Ingreso: el servidor confirma, o ya no había sesión (401)
+  Cerrando --> SalidaPendiente: un error, o 8 s sin respuesta
+  SalidaPendiente --> Cerrando: «Cerrar la sesión otra vez», o recargar la página
+  SalidaPendiente --> Cargando: alguien ingresa
   state Consola {
     [*] --> PorRevisar
     PorRevisar --> Todas
@@ -446,6 +453,11 @@ stateDiagram-v2
     Registro --> PorRevisar
   }
 ```
+
+La salida es de `public/admin/salida.js` y la usan las cuatro consolas (lugares, documentos, analítica y la carga del tablero).
+Dice «Sesión cerrada» solo cuando el servidor lo confirma. Mientras tanto queda en el navegador una marca sin cuenta ni datos, y
+con ella la página cierra la sesión al recargar en vez de entrar. Las pantallas de `/tablero/` tienen su propio «Salir», que no la
+usa: si el servidor no responde no lo dicen, y la sesión sigue abierta.
 
 Antes, «Salir» no limpiaba la vista: quien ingresaba después en la misma pestaña empezaba en la pestaña, la búsqueda y
 el registro de la persona anterior, y cada ingreso volvía a agregar los 25 departamentos al filtro (E6).

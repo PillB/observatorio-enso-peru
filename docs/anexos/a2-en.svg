@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2013" role="group" aria-labelledby="a2-t a2-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2376.5" role="group" aria-labelledby="a2-t a2-d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
   <title id="a2-t">Annex A2 · Peru collector: the local server</title>
-  <desc id="a2-d">The Peru collector: kit and installation, scheduled task with retries, download with robots.txt and classifier, ENFEN PDFs, extra measurements, push to data-peru, heartbeat and site refresh.</desc>
+  <desc id="a2-d">The Peru collector: kit and installation, scheduled task with retries, download with robots.txt and classifier, ENFEN and COEN PDFs, extra measurements, push to data-peru, heartbeat and site refresh.</desc>
   <style>
     .ar-node { stroke-width: 1.5; }
     .ar-h { font-weight: 700; }
@@ -113,7 +113,7 @@
     <marker id="a2-m-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-control" d="M0 0L10 5L0 10z"/></marker>
     <marker id="a2-m-human" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar-k-human" d="M0 0L10 5L0 10z"/></marker>
   </defs>
-  <rect class="ar-bg" x="0" y="0" width="1440" height="2013" rx="14"/>
+  <rect class="ar-bg" x="0" y="0" width="1440" height="2376.5" rx="14"/>
   <text class="ar-big" x="20" y="38" font-size="20">Annex A2 · Peru collector: the local server</text>
   <a class="ar-annex" href="../arquitectura-en.svg" data-annex="full"><text class="ar-link" x="1420" y="36" font-size="12" text-anchor="end">← Back to the full diagram</text></a>
   <text class="ar-s" x="20" y="60" font-size="12">A Python program on a computer inside Peru (Windows, macOS or Linux) fetches every night what does not answer outside the country and pushes it to the data-peru branch. A person installs it with the kit; if the machine was off,</text>
@@ -128,18 +128,18 @@
   <text class="ar-s" x="311.4" y="121" font-size="11.5">trigger or control</text>
   <path class="ar-e ar-e-human" d="M431.5 117 L465.5 117" stroke-dasharray="8 3 2 3" marker-end="url(#a2-m-human)"/>
   <text class="ar-s" x="473.5" y="121" font-size="11.5">manual step</text>
-  <rect class="ar-col" x="36" y="141" width="300" height="1150" rx="10"/>
+  <rect class="ar-col" x="36" y="141" width="300" height="1385.5" rx="10"/>
   <text class="ar-h" x="48" y="166" font-size="15">Installation, task and alerts</text>
   <text class="ar-m" x="48" y="183" font-size="10.5">Kit .zip · INSTALL and VERIFY · Windows, macOS,</text>
   <text class="ar-m" x="48" y="197" font-size="10.5">Linux</text>
-  <rect class="ar-col" x="392" y="141" width="300" height="1150" rx="10"/>
+  <rect class="ar-col" x="392" y="141" width="300" height="1385.5" rx="10"/>
   <text class="ar-h" x="404" y="166" font-size="15">Every night on the machine</text>
   <text class="ar-m" x="404" y="183" font-size="10.5">Python 3 · httpx · git · tools.collector_service</text>
-  <rect class="ar-col" x="748" y="141" width="300" height="1150" rx="10"/>
+  <rect class="ar-col" x="748" y="141" width="300" height="1385.5" rx="10"/>
   <text class="ar-h" x="760" y="166" font-size="15">Sources in Peru</text>
-  <text class="ar-m" x="760" y="183" font-size="10.5">fixed list, peru-server URLs and ENFEN PDFs; live</text>
-  <text class="ar-m" x="760" y="197" font-size="10.5">robots.txt</text>
-  <rect class="ar-col" x="1104" y="141" width="300" height="1150" rx="10"/>
+  <text class="ar-m" x="760" y="183" font-size="10.5">21 fixed URLs, the peru-server ones and their PDFs;</text>
+  <text class="ar-m" x="760" y="197" font-size="10.5">live robots.txt</text>
+  <rect class="ar-col" x="1104" y="141" width="300" height="1385.5" rx="10"/>
   <text class="ar-h" x="1116" y="166" font-size="15">On GitHub</text>
   <text class="ar-m" x="1116" y="183" font-size="10.5">data-peru branch · repository_dispatch</text>
   
@@ -182,75 +182,93 @@
   </g>
   <g class="ar-edge" id="a2-e-7" data-edge="7" data-from="src-robots" data-to="collect" tabindex="0">
     <title>7. Live robots.txt → Download: robots.txt rules. A forbidden path is not requested; if robots.txt does not answer, that server is skipped tonight.</title>
-    <path class="ar-e ar-e-trigger" d="M758 264 L726 264 Q720 264 720 270 L720 600 Q720 606 714 606 L682 606" stroke-dasharray="2 3" marker-end="url(#a2-m-trigger)"/>
-    <circle class="ar-badge ar-e-trigger" cx="720" cy="435" r="9"/>
-    <text class="ar-t" x="720" y="438.8" font-size="10.5" text-anchor="middle">7</text>
+    <path class="ar-e ar-e-trigger" d="M758 276 L726 276 Q720 276 720 282 L720 600 Q720 606 714 606 L682 606" stroke-dasharray="2 3" marker-end="url(#a2-m-trigger)"/>
+    <circle class="ar-badge ar-e-trigger" cx="720" cy="441" r="9"/>
+    <text class="ar-t" x="720" y="444.8" font-size="10.5" text-anchor="middle">7</text>
   </g>
   <g class="ar-edge" id="a2-e-8" data-edge="8" data-from="src-enfen" data-to="collect" tabindex="0">
     <title>8. ENFEN portal → Download: API, listing and PDFs. The official communiqué arrives even though the portal does not answer the cloud.</title>
-    <path class="ar-e ar-e-data" d="M758 396 L720 396 Q714 396 714 402 L714 642 Q714 648 708 648 L682 648" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="714" cy="522" r="9"/>
-    <text class="ar-t" x="714" y="525.8" font-size="10.5" text-anchor="middle">8</text>
+    <path class="ar-e ar-e-data" d="M758 444 L720 444 Q714 444 714 450 L714 636 Q714 642 708 642 L682 642" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="714" cy="543" r="9"/>
+    <text class="ar-t" x="714" y="546.8" font-size="10.5" text-anchor="middle">8</text>
   </g>
   <g class="ar-edge" id="a2-e-9" data-edge="9" data-from="src-icen" data-to="collect" tabindex="0">
     <title>9. ICEN over http (IGP) → Download: ICEN http. Kept like the rest, in case Actions&#x27; request fails.</title>
-    <path class="ar-e ar-e-data" d="M758 534 L714 534 Q708 534 708 540 L708 678 Q708 684 702 684 L682 684" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="708" cy="609" r="9"/>
-    <text class="ar-t" x="708" y="612.8" font-size="10.5" text-anchor="middle">9</text>
+    <path class="ar-e ar-e-data" d="M758 594 L714 594 Q708 594 708 600 L708 666 Q708 672 702 672 L682 672" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="708" cy="633" r="9"/>
+    <text class="ar-t" x="708" y="636.8" font-size="10.5" text-anchor="middle">9</text>
   </g>
   <g class="ar-edge" id="a2-e-10" data-edge="10" data-from="src-pages" data-to="collect" tabindex="0">
-    <title>10. SENAMHI, ANA, IMARPE… → Download: archive pages. The original is kept as a backup for when a reader exists.</title>
-    <path class="ar-e ar-e-data" d="M758 690 L714 690 Q708 690 708 696 L708 720 Q708 726 702 726 L682 726" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="733" cy="690" r="9"/>
-    <text class="ar-t" x="733" y="693.8" font-size="10.5" text-anchor="middle">10</text>
+    <title>10. SENAMHI, ANA, IMARPE… → Download: warning list and archive. The daily run reads SENAMHI&#x27;s list of warnings; the rest are kept as originals, for when a reader exists.</title>
+    <path class="ar-e ar-e-data" d="M758 750 L714 750 Q708 750 708 744 L708 714 Q708 708 702 708 L682 708" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="733" cy="750" r="9"/>
+    <text class="ar-t" x="733" y="753.8" font-size="10.5" text-anchor="middle">10</text>
   </g>
-  <g class="ar-edge" id="a2-e-11" data-edge="11" data-from="collect" data-to="pdfs" tabindex="0">
-    <title>11. Download → ENFEN PDFs and links: listings → PDFs. The PDFs are looked up in the listings that answered tonight.</title>
-    <path class="ar-e ar-e-data" d="M540 755.3 L540 785.3" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="770.3" r="9"/>
-    <text class="ar-t" x="540" y="774.1" font-size="10.5" text-anchor="middle">11</text>
+  <g class="ar-edge" id="a2-e-11" data-edge="11" data-from="src-coen" data-to="collect" tabindex="0">
+    <title>11. COEN portal (INDECI) → Download: feeds, pages and PDFs. COEN posts about 40 times a day and there is one run per night: that is why the feed&#x27;s earlier pages are requested too. ENSO_COEN_BACK_HOURS extends the 72 h in a manual run.</title>
+    <path class="ar-e ar-e-data" d="M758 930 L720 930 Q714 930 714 924 L714 750 Q714 744 708 744 L682 744" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="714" cy="837" r="9"/>
+    <text class="ar-t" x="714" y="840.8" font-size="10.5" text-anchor="middle">11</text>
   </g>
-  <g class="ar-edge" id="a2-e-12" data-edge="12" data-from="pdfs" data-to="probes" tabindex="0">
-    <title>12. ENFEN PDFs and links → Extra measurements: unmeasured URLs. With the time left it measures the registry URLs nobody measured from Peru.</title>
-    <path class="ar-e ar-e-data" d="M540 936.4 L540 966.4" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="951.4" r="9"/>
-    <text class="ar-t" x="540" y="955.2" font-size="10.5" text-anchor="middle">12</text>
+  <g class="ar-edge" id="a2-e-12" data-edge="12" data-from="src-sinadef" data-to="cuenta" tabindex="0">
+    <title>12. SINADEF file (Minsa) → SINADEF death count: 690 MB, not kept. It is read in parts. The server says at the start whether the file changed since the last count.</title>
+    <path class="ar-e ar-e-data" d="M758 1104 L714 1104 Q708 1104 708 1098 L708 1092 Q708 1086 702 1086 L682 1086" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="733" cy="1104" r="9"/>
+    <text class="ar-t" x="733" y="1107.8" font-size="10.5" text-anchor="middle">12</text>
   </g>
-  <g class="ar-edge" id="a2-e-13" data-edge="13" data-from="probes" data-to="snapshot" tabindex="0">
-    <title>13. Extra measurements → Tonight&#x27;s copy: measurements in index.json. The measurements go in index.json and the weekly probe adds them to the registry.</title>
-    <path class="ar-e ar-e-data" d="M540 1102.3 L540 1132.3" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="540" cy="1117.3" r="9"/>
-    <text class="ar-t" x="540" y="1121.1" font-size="10.5" text-anchor="middle">13</text>
+  <g class="ar-edge" id="a2-e-13" data-edge="13" data-from="collect" data-to="pdfs" tabindex="0">
+    <title>13. Download → ENFEN and COEN PDFs, and links: listings → PDFs. The PDFs are looked up in the listings and feeds that answered tonight.</title>
+    <path class="ar-e ar-e-data" d="M540 770.5 L540 800.5" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="785.5" r="9"/>
+    <text class="ar-t" x="540" y="789.3" font-size="10.5" text-anchor="middle">13</text>
   </g>
-  <g class="ar-edge" id="a2-e-14" data-edge="14" data-from="branch" data-to="snapshot" tabindex="0">
-    <title>14. data-peru branch → Tonight&#x27;s copy: copies up to 72 h old. Before pushing it reads the previous copy and keeps each URL that failed tonight, marked carried.</title>
-    <path class="ar-e ar-e-fallback" d="M1114 246 L1068 246 Q1062 246 1062 252 L1062 1158 Q1062 1164 1056 1164 L682 1164" stroke-dasharray="6 4" marker-end="url(#a2-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="1062" cy="705" r="9"/>
-    <text class="ar-t" x="1062" y="708.8" font-size="10.5" text-anchor="middle">14</text>
+  <g class="ar-edge" id="a2-e-14" data-edge="14" data-from="pdfs" data-to="cuenta" tabindex="0">
+    <title>14. ENFEN and COEN PDFs, and links → SINADEF death count: then, the large file. It goes after the other sources: if it is slow or fails, their copies are already made.</title>
+    <path class="ar-e ar-e-data" d="M540 966.8 L540 996.8" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="981.8" r="9"/>
+    <text class="ar-t" x="540" y="985.6" font-size="10.5" text-anchor="middle">14</text>
   </g>
-  <g class="ar-edge" id="a2-e-15" data-edge="15" data-from="snapshot" data-to="branch" tabindex="0">
-    <title>15. Tonight&#x27;s copy → data-peru branch: commit and push. git without credential helpers or prompts: nobody would answer them in a scheduled task.</title>
-    <path class="ar-e ar-e-data" d="M682 1206 L1080 1206 Q1086 1206 1086 1200 L1086 306 Q1086 300 1092 300 L1114 300" marker-end="url(#a2-m-data)"/>
-    <circle class="ar-badge ar-e-data" cx="1086" cy="753" r="9"/>
-    <text class="ar-t" x="1086" y="756.8" font-size="10.5" text-anchor="middle">15</text>
+  <g class="ar-edge" id="a2-e-15" data-edge="15" data-from="cuenta" data-to="probes" tabindex="0">
+    <title>15. SINADEF death count → Extra measurements: unmeasured URLs. With the time left it measures the registry URLs nobody measured from Peru.</title>
+    <path class="ar-e ar-e-data" d="M540 1171.8 L540 1201.8" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="1186.8" r="9"/>
+    <text class="ar-t" x="540" y="1190.6" font-size="10.5" text-anchor="middle">15</text>
   </g>
-  <g class="ar-edge" id="a2-e-16" data-edge="16" data-from="snapshot" data-to="heartbeat" tabindex="0">
-    <title>16. Tonight&#x27;s copy → Heartbeat only: nothing answered. An empty copy would replace the last good one: only the heartbeat is pushed.</title>
-    <path class="ar-e ar-e-fallback" d="M682 1248 L1086 1248 Q1092 1248 1092 1242 L1092 432 Q1092 426 1098 426 L1114 426" stroke-dasharray="6 4" marker-end="url(#a2-m-fallback)"/>
-    <circle class="ar-badge ar-e-fallback" cx="1092" cy="837" r="9"/>
-    <text class="ar-t" x="1092" y="840.8" font-size="10.5" text-anchor="middle">16</text>
+  <g class="ar-edge" id="a2-e-16" data-edge="16" data-from="probes" data-to="snapshot" tabindex="0">
+    <title>16. Extra measurements → Tonight&#x27;s copy: measurements in index.json. The measurements go in index.json and the weekly probe adds them to the registry.</title>
+    <path class="ar-e ar-e-data" d="M540 1337.7 L540 1367.7" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="540" cy="1352.7" r="9"/>
+    <text class="ar-t" x="540" y="1356.5" font-size="10.5" text-anchor="middle">16</text>
   </g>
-  <g class="ar-edge" id="a2-e-17" data-edge="17" data-from="branch" data-to="dispatch" tabindex="0">
-    <title>17. data-peru branch → Asks for a site refresh: after pushing. If a run is in progress, the new one queues. If the request fails, the 23:37 run uses the copy anyway.</title>
+  <g class="ar-edge" id="a2-e-17" data-edge="17" data-from="branch" data-to="snapshot" tabindex="0">
+    <title>17. data-peru branch → Tonight&#x27;s copy: copies up to 72 h old. Before pushing it reads the previous copy and keeps each URL that failed tonight, marked carried.</title>
+    <path class="ar-e ar-e-fallback" d="M1114 246 L1068 246 Q1062 246 1062 252 L1062 1392 Q1062 1398 1056 1398 L682 1398" stroke-dasharray="6 4" marker-end="url(#a2-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="1062" cy="822" r="9"/>
+    <text class="ar-t" x="1062" y="825.8" font-size="10.5" text-anchor="middle">17</text>
+  </g>
+  <g class="ar-edge" id="a2-e-18" data-edge="18" data-from="snapshot" data-to="branch" tabindex="0">
+    <title>18. Tonight&#x27;s copy → data-peru branch: commit and push. git without credential helpers or prompts: nobody would answer them in a scheduled task.</title>
+    <path class="ar-e ar-e-data" d="M682 1440 L1080 1440 Q1086 1440 1086 1434 L1086 306 Q1086 300 1092 300 L1114 300" marker-end="url(#a2-m-data)"/>
+    <circle class="ar-badge ar-e-data" cx="1086" cy="870" r="9"/>
+    <text class="ar-t" x="1086" y="873.8" font-size="10.5" text-anchor="middle">18</text>
+  </g>
+  <g class="ar-edge" id="a2-e-19" data-edge="19" data-from="snapshot" data-to="heartbeat" tabindex="0">
+    <title>19. Tonight&#x27;s copy → Heartbeat only: nothing answered. An empty copy would replace the last good one: only the heartbeat is pushed.</title>
+    <path class="ar-e ar-e-fallback" d="M682 1482 L1086 1482 Q1092 1482 1092 1476 L1092 432 Q1092 426 1098 426 L1114 426" stroke-dasharray="6 4" marker-end="url(#a2-m-fallback)"/>
+    <circle class="ar-badge ar-e-fallback" cx="1092" cy="954" r="9"/>
+    <text class="ar-t" x="1092" y="957.8" font-size="10.5" text-anchor="middle">19</text>
+  </g>
+  <g class="ar-edge" id="a2-e-20" data-edge="20" data-from="branch" data-to="dispatch" tabindex="0">
+    <title>20. data-peru branch → Asks for a site refresh: after pushing. If a run is in progress, the new one queues. If the request fails, the 23:37 run uses the copy anyway.</title>
     <path class="ar-e ar-e-trigger" d="M1394 276 L1410 276 Q1416 276 1416 282 L1416 588 Q1416 594 1410 594 L1394 594" stroke-dasharray="2 3" marker-end="url(#a2-m-trigger)"/>
     <circle class="ar-badge ar-e-trigger" cx="1416" cy="435" r="9"/>
-    <text class="ar-t" x="1416" y="438.8" font-size="10.5" text-anchor="middle">17</text>
+    <text class="ar-t" x="1416" y="438.8" font-size="10.5" text-anchor="middle">20</text>
   </g>
-  <g class="ar-edge" id="a2-e-18" data-edge="18" data-from="service" data-to="notify" tabindex="0">
-    <title>18. Run start → Desktop alert: failures or expiring token. Each run&#x27;s state decides whether to alert the person.</title>
+  <g class="ar-edge" id="a2-e-21" data-edge="21" data-from="service" data-to="notify" tabindex="0">
+    <title>21. Run start → Desktop alert: failures or expiring token. Each run&#x27;s state decides whether to alert the person.</title>
     <path class="ar-e ar-e-control" d="M402 324 L390 324 Q384 324 384 330 L384 978 Q384 984 378 984 L326 984" stroke-dasharray="2 3" marker-end="url(#a2-m-control)"/>
     <circle class="ar-badge ar-e-control" cx="384" cy="654" r="9"/>
-    <text class="ar-t" x="384" y="657.8" font-size="10.5" text-anchor="middle">18</text>
+    <text class="ar-t" x="384" y="657.8" font-size="10.5" text-anchor="middle">21</text>
   </g>
   
   <!-- cajas -->
@@ -362,115 +380,174 @@
     <a class="ar-annex" href="a1-en.svg" data-annex="a1"><title>Annex A1: Sources, reachability and registry</title><rect class="ar-tag" x="646.6" y="409.2" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="421.7" font-size="10.5" text-anchor="middle">A1</text></a>
   </g>
   <g class="ar-node-g" id="a2-n-collect" data-node="collect">
-    <title>Download. Requests its fixed list and the registry&#x27;s peru-server URLs, each with its alternatives. Classifies every answer like Actions and n8n: it never keeps anti-bot checks or unexpected formats. 40 s per request, 25 min in total. Technology: peru_collector.py, httpx, reach.py.</title>
-    <rect class="ar-node ar-g-channels" x="402" y="576.9" width="280" height="178.4" rx="8"/>
-    <rect class="ar-f-channels" x="402" y="584.9" width="4" height="162.4" rx="2"/>
+    <title>Download. Requests the 21 URLs on its fixed list and the registry&#x27;s peru-server URLs not already on it, each with its alternatives: 30 with the 24-12-2026 registry. Classifies every answer like Actions and n8n: it never keeps anti-bot checks or unexpected formats. 40 s per request, 25 min in total. Technology: peru_collector.py, httpx, reach.py.</title>
+    <rect class="ar-node ar-g-channels" x="402" y="576.9" width="280" height="193.6" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="584.9" width="4" height="177.6" rx="2"/>
     <rect class="ar-tile ar-f-channels" x="414" y="586.9" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-channels" transform="translate(417 589.9)"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></g>
     <text class="ar-t" x="452" y="606.4" font-size="12.5">Download</text>
-    <text class="ar-s" x="414" y="638.4" font-size="11">Requests its fixed list and the registry&#x27;s</text>
-    <text class="ar-s" x="414" y="653.5" font-size="11">peru-server URLs, each with its alternatives.</text>
-    <text class="ar-s" x="414" y="668.7" font-size="11">Classifies every answer like Actions and n8n:</text>
-    <text class="ar-s" x="414" y="683.9" font-size="11">it never keeps anti-bot checks or unexpected</text>
-    <text class="ar-s" x="414" y="699.1" font-size="11">formats.</text>
-    <text class="ar-m" x="414" y="718.3" font-size="10.5">40 s per request, 25 min in total</text>
-    <rect class="ar-chip" x="414" y="727.3" width="98.4" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="739.3" font-size="10">peru_collector.py</text>
-    <rect class="ar-chip" x="517.4" y="727.3" width="38.5" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="523.4" y="739.3" font-size="10">httpx</text>
-    <rect class="ar-chip" x="560.8" y="727.3" width="55.7" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="566.8" y="739.3" font-size="10">reach.py</text>
+    <text class="ar-s" x="414" y="638.4" font-size="11">Requests the 21 URLs on its fixed list and the</text>
+    <text class="ar-s" x="414" y="653.5" font-size="11">registry&#x27;s peru-server URLs not already on it,</text>
+    <text class="ar-s" x="414" y="668.7" font-size="11">each with its alternatives: 30 with the</text>
+    <text class="ar-s" x="414" y="683.9" font-size="11">24-12-2026 registry. Classifies every answer</text>
+    <text class="ar-s" x="414" y="699.1" font-size="11">like Actions and n8n: it never keeps anti-bot</text>
+    <text class="ar-s" x="414" y="714.3" font-size="11">checks or unexpected formats.</text>
+    <text class="ar-m" x="414" y="733.4" font-size="10.5">40 s per request, 25 min in total</text>
+    <rect class="ar-chip" x="414" y="742.5" width="98.4" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="754.5" font-size="10">peru_collector.py</text>
+    <rect class="ar-chip" x="517.4" y="742.5" width="38.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="523.4" y="754.5" font-size="10">httpx</text>
+    <rect class="ar-chip" x="560.8" y="742.5" width="55.7" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="566.8" y="754.5" font-size="10">reach.py</text>
   </g>
   <g class="ar-node-g" id="a2-n-pdfs" data-node="pdfs">
-    <title>ENFEN PDFs and links. From the ENFEN listing it derives the communiqué PDFs and, from the technical-report listing (the one it already fetched if the registry assigns it), the two latest reports (up to 20 MB); it follows the links the registry asks for.</title>
-    <rect class="ar-node ar-g-channels" x="402" y="785.3" width="280" height="151.1" rx="8"/>
-    <rect class="ar-f-channels" x="402" y="793.3" width="4" height="135.1" rx="2"/>
-    <rect class="ar-tile ar-f-channels" x="414" y="795.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-channels" transform="translate(417 798.3)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
-    <text class="ar-t" x="452" y="814.8" font-size="12.5">ENFEN PDFs and links</text>
-    <text class="ar-s" x="414" y="846.8" font-size="11">From the ENFEN listing it derives the</text>
-    <text class="ar-s" x="414" y="861.9" font-size="11">communiqué PDFs and, from the</text>
-    <text class="ar-s" x="414" y="877.1" font-size="11">technical-report listing (the one it already</text>
-    <text class="ar-s" x="414" y="892.3" font-size="11">fetched if the registry assigns it), the two</text>
-    <text class="ar-s" x="414" y="907.5" font-size="11">latest reports (up to 20 MB); it follows the</text>
-    <text class="ar-s" x="414" y="922.6" font-size="11">links the registry asks for.</text>
+    <title>ENFEN and COEN PDFs, and links. From ENFEN, the PDFs of the communiqués and the two latest technical reports (up to 20 MB), also from IMARPE&#x27;s repository, with the BS-OBP bulletins. From COEN, the page and PDF of up to 80 posts per night, warnings first and without repeating those the copy already has. From CENEPRED, the ZIP of 3 scenarios.</title>
+    <rect class="ar-node ar-g-channels" x="402" y="800.5" width="280" height="166.3" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="808.5" width="4" height="150.3" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="414" y="810.5" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(417 813.5)"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></g>
+    <text class="ar-t" x="452" y="825" font-size="12.5">ENFEN and COEN PDFs, and</text>
+    <text class="ar-t" x="452" y="841.2" font-size="12.5">links</text>
+    <text class="ar-s" x="414" y="861.9" font-size="11">From ENFEN, the PDFs of the communiqués</text>
+    <text class="ar-s" x="414" y="877.1" font-size="11">and the two latest technical reports (up to 20</text>
+    <text class="ar-s" x="414" y="892.3" font-size="11">MB), also from IMARPE&#x27;s repository, with the</text>
+    <text class="ar-s" x="414" y="907.5" font-size="11">BS-OBP bulletins. From COEN, the page and</text>
+    <text class="ar-s" x="414" y="922.6" font-size="11">PDF of up to 80 posts per night, warnings first</text>
+    <text class="ar-s" x="414" y="937.8" font-size="11">and without repeating those the copy already</text>
+    <text class="ar-s" x="414" y="953" font-size="11">has. From CENEPRED, the ZIP of 3 scenarios.</text>
+  </g>
+  <g class="ar-node-g" id="a2-n-cuenta" data-node="cuenta">
+    <title>SINADEF death count. Counts deaths by month and department while the file downloads, in 10 minutes at most. It neither keeps nor pushes any line: only the totals go to the branch. If the file has not changed, the published count holds, for up to 72 h. Technology: sinadef.py, zip_corrido.py.</title>
+    <rect class="ar-node ar-g-channels" x="402" y="996.8" width="280" height="175.1" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="1004.8" width="4" height="159.1" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="414" y="1006.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(417 1009.8)"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>
+    <text class="ar-t" x="452" y="1026.3" font-size="12.5">SINADEF death count</text>
+    <text class="ar-s" x="414" y="1058.2" font-size="11">Counts deaths by month and department</text>
+    <text class="ar-s" x="414" y="1073.4" font-size="11">while the file downloads, in 10 minutes at</text>
+    <text class="ar-s" x="414" y="1088.6" font-size="11">most. It neither keeps nor pushes any line:</text>
+    <text class="ar-s" x="414" y="1103.7" font-size="11">only the totals go to the branch. If the file has</text>
+    <text class="ar-s" x="414" y="1118.9" font-size="11">not changed, the published count holds, for</text>
+    <text class="ar-s" x="414" y="1134.1" font-size="11">up to 72 h.</text>
+    <rect class="ar-chip" x="414" y="1143.8" width="63.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1155.8" font-size="10">sinadef.py</text>
+    <rect class="ar-chip" x="482.9" y="1143.8" width="81.9" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="488.9" y="1155.8" font-size="10">zip_corrido.py</text>
+    <a class="ar-annex" href="a15-en.svg" data-annex="a15"><title>Annex A15: Tablero: external data, what is coming and dengue</title><rect class="ar-tag" x="639.3" y="1003.8" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="656.6" y="1016.3" font-size="10.5" text-anchor="middle">A15</text></a>
   </g>
   <g class="ar-node-g" id="a2-n-probes" data-node="probes">
     <title>Extra measurements. Measures, without keeping them, up to 60 registry URLs with no measurement from Peru (unmeasured, suspected geoblock or down): that is how the registry can confirm a geoblock.</title>
-    <rect class="ar-node ar-g-channels" x="402" y="966.4" width="280" height="135.9" rx="8"/>
-    <rect class="ar-f-channels" x="402" y="974.4" width="4" height="119.9" rx="2"/>
-    <rect class="ar-tile ar-f-channels" x="414" y="976.4" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-channels" transform="translate(417 979.4)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
-    <text class="ar-t" x="452" y="995.9" font-size="12.5">Extra measurements</text>
-    <text class="ar-s" x="414" y="1027.8" font-size="11">Measures, without keeping them, up to 60</text>
-    <text class="ar-s" x="414" y="1043" font-size="11">registry URLs with no measurement from Peru</text>
-    <text class="ar-s" x="414" y="1058.2" font-size="11">(unmeasured, suspected geoblock or down):</text>
-    <text class="ar-s" x="414" y="1073.4" font-size="11">that is how the registry can confirm a</text>
-    <text class="ar-s" x="414" y="1088.6" font-size="11">geoblock.</text>
-    <a class="ar-annex" href="a1-en.svg" data-annex="a1"><title>Annex A1: Sources, reachability and registry</title><rect class="ar-tag" x="646.6" y="973.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="985.9" font-size="10.5" text-anchor="middle">A1</text></a>
+    <rect class="ar-node ar-g-channels" x="402" y="1201.8" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="1209.8" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="414" y="1211.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(417 1214.8)"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g>
+    <text class="ar-t" x="452" y="1231.3" font-size="12.5">Extra measurements</text>
+    <text class="ar-s" x="414" y="1263.3" font-size="11">Measures, without keeping them, up to 60</text>
+    <text class="ar-s" x="414" y="1278.5" font-size="11">registry URLs with no measurement from Peru</text>
+    <text class="ar-s" x="414" y="1293.6" font-size="11">(unmeasured, suspected geoblock or down):</text>
+    <text class="ar-s" x="414" y="1308.8" font-size="11">that is how the registry can confirm a</text>
+    <text class="ar-s" x="414" y="1324" font-size="11">geoblock.</text>
+    <a class="ar-annex" href="a1-en.svg" data-annex="a1"><title>Annex A1: Sources, reachability and registry</title><rect class="ar-tag" x="646.6" y="1208.8" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="660.3" y="1221.3" font-size="10.5" text-anchor="middle">A1</text></a>
   </g>
   <g class="ar-node-g" id="a2-n-snapshot" data-node="snapshot">
     <title>Tonight&#x27;s copy. index.json (each URL with status, class, sha256 and file), files/ and heartbeat.json. Keeps for up to 72 h the good copy of a URL that failed tonight, marked carried. Technology: enso-relay/1.</title>
-    <rect class="ar-node ar-g-channels" x="402" y="1132.3" width="280" height="144.7" rx="8"/>
-    <rect class="ar-f-channels" x="402" y="1140.3" width="4" height="128.7" rx="2"/>
-    <rect class="ar-tile ar-f-channels" x="414" y="1142.3" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-channels" transform="translate(417 1145.3)"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g>
-    <text class="ar-t" x="452" y="1161.8" font-size="12.5">Tonight&#x27;s copy</text>
-    <text class="ar-s" x="414" y="1193.7" font-size="11">index.json (each URL with status, class,</text>
-    <text class="ar-s" x="414" y="1208.9" font-size="11">sha256 and file), files/ and heartbeat.json.</text>
-    <text class="ar-s" x="414" y="1224.1" font-size="11">Keeps for up to 72 h the good copy of a URL</text>
-    <text class="ar-s" x="414" y="1239.3" font-size="11">that failed tonight, marked carried.</text>
-    <rect class="ar-chip" x="414" y="1249" width="74.2" height="17" rx="8.5"/>
-    <text class="ar-chip-t" x="420" y="1261" font-size="10">enso-relay/1</text>
+    <rect class="ar-node ar-g-channels" x="402" y="1367.7" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-channels" x="402" y="1375.7" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-channels" x="414" y="1377.7" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-channels" transform="translate(417 1380.7)"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g>
+    <text class="ar-t" x="452" y="1397.2" font-size="12.5">Tonight&#x27;s copy</text>
+    <text class="ar-s" x="414" y="1429.2" font-size="11">index.json (each URL with status, class,</text>
+    <text class="ar-s" x="414" y="1444.4" font-size="11">sha256 and file), files/ and heartbeat.json.</text>
+    <text class="ar-s" x="414" y="1459.5" font-size="11">Keeps for up to 72 h the good copy of a URL</text>
+    <text class="ar-s" x="414" y="1474.7" font-size="11">that failed tonight, marked carried.</text>
+    <rect class="ar-chip" x="414" y="1484.5" width="74.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="420" y="1496.5" font-size="10">enso-relay/1</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-robots" data-node="src-robots">
-    <title>Live robots.txt. Read before requesting: a forbidden path is never requested, and if robots.txt does not answer nothing is requested from that server.</title>
-    <rect class="ar-node ar-g-sources" x="758" y="209" width="280" height="105.5" rx="8"/>
-    <rect class="ar-f-sources" x="758" y="217" width="4" height="89.5" rx="2"/>
+    <title>Live robots.txt. Read before requesting: a forbidden path is never requested, and if robots.txt does not answer nothing is requested from that server. On Peruvian public bodies&#x27; servers (.gob.pe, .mil.pe) only their Crawl-delay is honoured.</title>
+    <rect class="ar-node ar-g-sources" x="758" y="209" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="217" width="4" height="119.9" rx="2"/>
     <rect class="ar-tile ar-f-sources" x="770" y="219" width="30" height="30" rx="7"/>
     <g class="ar-icon ar-g-sources" transform="translate(773 222)"><rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V4.5M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12.5v3M21 12.5v3"/><circle cx="12" cy="4" r="1"/></g>
     <text class="ar-t" x="808" y="238.5" font-size="12.5">Live robots.txt</text>
     <text class="ar-s" x="770" y="270.4" font-size="11">Read before requesting: a forbidden path is</text>
     <text class="ar-s" x="770" y="285.6" font-size="11">never requested, and if robots.txt does not</text>
     <text class="ar-s" x="770" y="300.8" font-size="11">answer nothing is requested from that server.</text>
+    <text class="ar-s" x="770" y="316" font-size="11">On Peruvian public bodies&#x27; servers (.gob.pe,</text>
+    <text class="ar-s" x="770" y="331.2" font-size="11">.mil.pe) only their Crawl-delay is honoured.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-enfen" data-node="src-enfen">
-    <title>ENFEN portal. WordPress API and /comunicados/ listing, with the PDFs. Its DNS does not resolve from the US.</title>
-    <rect class="ar-node ar-g-sources" x="758" y="344.5" width="280" height="105.5" rx="8"/>
-    <rect class="ar-f-sources" x="758" y="352.5" width="4" height="89.5" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="770" y="354.5" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(773 357.5)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
-    <text class="ar-t" x="808" y="374" font-size="12.5">ENFEN portal</text>
-    <text class="ar-s" x="770" y="406" font-size="11">WordPress API and /comunicados/ listing, with</text>
-    <text class="ar-s" x="770" y="421.1" font-size="11">the PDFs. Its DNS does not resolve from the</text>
-    <text class="ar-s" x="770" y="436.3" font-size="11">US.</text>
+    <title>ENFEN portal. WordPress API and /comunicados/ listing, with the PDFs. Today it also answers Actions; in October 2026 its DNS did not resolve from the US: this copy stays in case that happens again.</title>
+    <rect class="ar-node ar-g-sources" x="758" y="374.9" width="280" height="135.9" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="382.9" width="4" height="119.9" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="770" y="384.9" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(773 387.9)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></g>
+    <text class="ar-t" x="808" y="404.4" font-size="12.5">ENFEN portal</text>
+    <text class="ar-s" x="770" y="436.3" font-size="11">WordPress API and /comunicados/ listing, with</text>
+    <text class="ar-s" x="770" y="451.5" font-size="11">the PDFs. Today it also answers Actions; in</text>
+    <text class="ar-s" x="770" y="466.7" font-size="11">October 2026 its DNS did not resolve from the</text>
+    <text class="ar-s" x="770" y="481.9" font-size="11">US: this copy stays in case that happens</text>
+    <text class="ar-s" x="770" y="497.1" font-size="11">again.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-icen" data-node="src-icen">
     <title>ICEN over http (IGP). Its own copy of the ICEN: if IGP stops answering the cloud, it still arrives from Peru. Over https it does not answer even from Peru.</title>
-    <rect class="ar-node ar-g-sources" x="758" y="480.1" width="280" height="105.5" rx="8"/>
-    <rect class="ar-f-sources" x="758" y="488.1" width="4" height="89.5" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="770" y="490.1" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(773 493.1)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
-    <text class="ar-t" x="808" y="509.6" font-size="12.5">ICEN over http (IGP)</text>
-    <text class="ar-s" x="770" y="541.5" font-size="11">Its own copy of the ICEN: if IGP stops</text>
-    <text class="ar-s" x="770" y="556.7" font-size="11">answering the cloud, it still arrives from Peru.</text>
-    <text class="ar-s" x="770" y="571.9" font-size="11">Over https it does not answer even from Peru.</text>
+    <rect class="ar-node ar-g-sources" x="758" y="540.8" width="280" height="105.5" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="548.8" width="4" height="89.5" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="770" y="550.8" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(773 553.8)"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-6"/></g>
+    <text class="ar-t" x="808" y="570.3" font-size="12.5">ICEN over http (IGP)</text>
+    <text class="ar-s" x="770" y="602.2" font-size="11">Its own copy of the ICEN: if IGP stops</text>
+    <text class="ar-s" x="770" y="617.4" font-size="11">answering the cloud, it still arrives from Peru.</text>
+    <text class="ar-s" x="770" y="632.6" font-size="11">Over https it does not answer even from Peru.</text>
   </g>
   <g class="ar-node-g" id="a2-n-src-pages" data-node="src-pages">
-    <title>SENAMHI, ANA, IMARPE…. The 14 pages on its fixed list, kept as a backup; those the registry marks geoblocked only arrive this way. The SENAMHI warning table is a fallback for its warnings&#x27; level: since 17-12-2026 it is an app with no rows and the level comes from the GeoServer (A12).</title>
-    <rect class="ar-node ar-g-sources" x="758" y="615.6" width="280" height="151.1" rx="8"/>
-    <rect class="ar-f-sources" x="758" y="623.6" width="4" height="135.1" rx="2"/>
-    <rect class="ar-tile ar-f-sources" x="770" y="625.6" width="30" height="30" rx="7"/>
-    <g class="ar-icon ar-g-sources" transform="translate(773 628.6)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
-    <text class="ar-t" x="808" y="640.1" font-size="12.5">SENAMHI, ANA,</text>
-    <text class="ar-t" x="808" y="656.4" font-size="12.5">IMARPE…</text>
-    <text class="ar-s" x="770" y="677" font-size="11">The 14 pages on its fixed list, kept as a</text>
-    <text class="ar-s" x="770" y="692.2" font-size="11">backup; those the registry marks geoblocked</text>
-    <text class="ar-s" x="770" y="707.4" font-size="11">only arrive this way. The SENAMHI warning</text>
-    <text class="ar-s" x="770" y="722.6" font-size="11">table is a fallback for its warnings&#x27; level: since</text>
-    <text class="ar-s" x="770" y="737.8" font-size="11">17-12-2026 it is an app with no rows and the</text>
-    <text class="ar-s" x="770" y="752.9" font-size="11">level comes from the GeoServer (A12).</text>
-    <a class="ar-annex" href="a12-en.svg" data-annex="a12"><title>Annex A12: Alert map: each warning&#x27;s level and zones</title><rect class="ar-tag" x="995.3" y="622.6" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1012.6" y="635.1" font-size="10.5" text-anchor="middle">A12</text></a>
+    <title>SENAMHI, ANA, IMARPE…. The 14 pages on its fixed list. One of them is the weather-warnings service of SENAMHI&#x27;s app, which only answers from Peru: that copy gives each warning&#x27;s number, level and validity (A12). The rest are kept as an archive.</title>
+    <rect class="ar-node ar-g-sources" x="758" y="676.3" width="280" height="151.1" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="684.3" width="4" height="135.1" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="770" y="686.3" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(773 689.3)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
+    <text class="ar-t" x="808" y="700.8" font-size="12.5">SENAMHI, ANA,</text>
+    <text class="ar-t" x="808" y="717.1" font-size="12.5">IMARPE…</text>
+    <text class="ar-s" x="770" y="737.8" font-size="11">The 14 pages on its fixed list. One of them is</text>
+    <text class="ar-s" x="770" y="752.9" font-size="11">the weather-warnings service of SENAMHI&#x27;s</text>
+    <text class="ar-s" x="770" y="768.1" font-size="11">app, which only answers from Peru: that copy</text>
+    <text class="ar-s" x="770" y="783.3" font-size="11">gives each warning&#x27;s number, level and</text>
+    <text class="ar-s" x="770" y="798.5" font-size="11">validity (A12). The rest are kept as an</text>
+    <text class="ar-s" x="770" y="813.7" font-size="11">archive.</text>
+    <a class="ar-annex" href="a12-en.svg" data-annex="a12"><title>Annex A12: Alert map: each warning&#x27;s level and zones</title><rect class="ar-tag" x="995.3" y="683.3" width="34.7" height="17" rx="8.5"/><text class="ar-tag-t" x="1012.6" y="695.8" font-size="10.5" text-anchor="middle">A12</text></a>
+  </g>
+  <g class="ar-node-g" id="a2-n-src-coen" data-node="src-coen">
+    <title>COEN portal (INDECI). Its two feeds of reports and warnings. Each feed page carries few posts: it is walked back up to 72 h. It has not answered from outside Peru since 21-12-2026. Technology: RSS, PDF.</title>
+    <rect class="ar-node ar-g-sources" x="758" y="857.4" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="865.4" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="770" y="867.4" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(773 870.4)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+    <text class="ar-t" x="808" y="886.9" font-size="12.5">COEN portal (INDECI)</text>
+    <text class="ar-s" x="770" y="918.8" font-size="11">Its two feeds of reports and warnings. Each</text>
+    <text class="ar-s" x="770" y="934" font-size="11">feed page carries few posts: it is walked back</text>
+    <text class="ar-s" x="770" y="949.2" font-size="11">up to 72 h. It has not answered from outside</text>
+    <text class="ar-s" x="770" y="964.4" font-size="11">Peru since 21-12-2026.</text>
+    <rect class="ar-chip" x="770" y="974.1" width="31.6" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="986.1" font-size="10">RSS</text>
+    <rect class="ar-chip" x="806.6" y="974.1" width="31.5" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="812.6" y="986.1" font-size="10">PDF</text>
+    <a class="ar-annex" href="a6-en.svg" data-annex="a6"><title>Annex A6: News and alerts: reading, filtering, history and place</title><rect class="ar-tag" x="1002.6" y="864.4" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1016.3" y="876.9" font-size="10.5" text-anchor="middle">A6</text></a>
+  </g>
+  <g class="ar-node-g" id="a2-n-src-sinadef" data-node="src-sinadef">
+    <title>SINADEF file (Minsa). Open data: one line per person who died, of any cause. It weighs 690 MB and only answers from Peru. The Tablero uses it, not the site. Technology: ZIP, CSV.</title>
+    <rect class="ar-node ar-g-sources" x="758" y="1032.1" width="280" height="144.7" rx="8"/>
+    <rect class="ar-f-sources" x="758" y="1040.1" width="4" height="128.7" rx="2"/>
+    <rect class="ar-tile ar-f-sources" x="770" y="1042.1" width="30" height="30" rx="7"/>
+    <g class="ar-icon ar-g-sources" transform="translate(773 1045.1)"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></g>
+    <text class="ar-t" x="808" y="1061.6" font-size="12.5">SINADEF file (Minsa)</text>
+    <text class="ar-s" x="770" y="1093.6" font-size="11">Open data: one line per person who died, of</text>
+    <text class="ar-s" x="770" y="1108.8" font-size="11">any cause. It weighs 690 MB and only</text>
+    <text class="ar-s" x="770" y="1123.9" font-size="11">answers from Peru. The Tablero uses it, not</text>
+    <text class="ar-s" x="770" y="1139.1" font-size="11">the site.</text>
+    <rect class="ar-chip" x="770" y="1148.9" width="27.8" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="776" y="1160.9" font-size="10">ZIP</text>
+    <rect class="ar-chip" x="802.8" y="1148.9" width="32.2" height="17" rx="8.5"/>
+    <text class="ar-chip-t" x="808.8" y="1160.9" font-size="10">CSV</text>
   </g>
   <g class="ar-node-g" id="a2-n-branch" data-node="branch">
     <title>data-peru branch. Each push replaces the contents; git history keeps the previous ones. The pipeline uses copies up to 7 days old and warns at 36 h. Technology: git push, enso-relay/1.</title>
@@ -515,135 +592,164 @@
     <text class="ar-chip-t" x="1132" y="648" font-size="10">GitHub API</text>
     <a class="ar-annex" href="a5-en.svg" data-annex="a5"><title>Annex A5: Daily update: official sources, series and signals</title><rect class="ar-tag" x="1358.6" y="526.3" width="27.4" height="17" rx="8.5"/><text class="ar-tag-t" x="1372.3" y="538.8" font-size="10.5" text-anchor="middle">A5</text></a>
   </g>
-  <line class="ar-rule" x1="20" y1="1331" x2="1420" y2="1331"/>
-  <text class="ar-h" x="20" y="1361" font-size="15">Steps and connections: what travels along each line, when and why</text>
-  <circle class="ar-badge ar-e-human" cx="30" cy="1389" r="9"/>
-  <text class="ar-t" x="30" y="1392.8" font-size="10.5" text-anchor="middle">1</text>
-  <text class="ar-t" x="50" y="1393" font-size="11.5">kit .zip and VERIFY</text>
-  <text class="ar-m" x="50" y="1407" font-size="10.5">Collector kit → Machine operator</text>
-  <text class="ar-s" x="50" y="1422" font-size="11">The person downloads recolector-peru.zip from the recolector-kit release.</text>
-  <text class="ar-s" x="50" y="1437" font-size="11">The machine does not update itself.</text>
-  <circle class="ar-badge ar-e-human" cx="30" cy="1460" r="9"/>
-  <text class="ar-t" x="30" y="1463.8" font-size="10.5" text-anchor="middle">2</text>
-  <text class="ar-t" x="50" y="1464" font-size="11.5">INSTALL with the token</text>
-  <text class="ar-m" x="50" y="1478" font-size="10.5">Machine operator → Scheduled task</text>
-  <text class="ar-s" x="50" y="1493" font-size="11">The installer stores the token in .env, installs Python and git if missing and</text>
-  <text class="ar-s" x="50" y="1508" font-size="11">registers the 21:00 task.</text>
-  <circle class="ar-badge ar-e-human" cx="30" cy="1531" r="9"/>
-  <text class="ar-t" x="30" y="1534.8" font-size="10.5" text-anchor="middle">3</text>
-  <text class="ar-t" x="50" y="1535" font-size="11.5">runs VERIFY</text>
-  <text class="ar-m" x="50" y="1549" font-size="10.5">Machine operator → VERIFY</text>
-  <text class="ar-s" x="50" y="1564" font-size="11">Checks the machine and leaves the report for the maintainers; with</text>
-  <text class="ar-s" x="50" y="1579" font-size="11">--probar-tarea it fires the real task.</text>
-  <circle class="ar-badge ar-e-trigger" cx="30" cy="1602" r="9"/>
-  <text class="ar-t" x="30" y="1605.8" font-size="10.5" text-anchor="middle">4</text>
-  <text class="ar-t" x="50" y="1606" font-size="11.5">21:00 and retries</text>
-  <text class="ar-m" x="50" y="1620" font-size="10.5">Scheduled task → Run start · 21:00 to 23:30 Lima</text>
-  <text class="ar-s" x="50" y="1635" font-size="11">Each trigger runs the service; if today&#x27;s copy is already there, it does</text>
-  <text class="ar-s" x="50" y="1650" font-size="11">nothing. That way it recovers a night with the machine off.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1673" r="9"/>
-  <text class="ar-t" x="30" y="1676.8" font-size="10.5" text-anchor="middle">5</text>
-  <text class="ar-t" x="50" y="1677" font-size="11.5">token from .env</text>
-  <text class="ar-m" x="50" y="1691" font-size="10.5">Run start → Token and registry</text>
-  <text class="ar-s" x="50" y="1706" font-size="11">Without a token nothing can be pushed: the run ends with a clear message</text>
-  <text class="ar-s" x="50" y="1721" font-size="11">and a hint to fix it.</text>
-  <circle class="ar-badge ar-e-data" cx="30" cy="1744" r="9"/>
-  <text class="ar-t" x="30" y="1747.8" font-size="10.5" text-anchor="middle">6</text>
-  <text class="ar-t" x="50" y="1748" font-size="11.5">fixed list and peru-server</text>
-  <text class="ar-m" x="50" y="1762" font-size="10.5">Token and registry → Download</text>
-  <text class="ar-s" x="50" y="1777" font-size="11">Its fixed-list URLs plus those the registry assigns to Peru, and their rules for</text>
-  <text class="ar-s" x="50" y="1792" font-size="11">following PDFs.</text>
-  <circle class="ar-badge ar-e-trigger" cx="506" cy="1389" r="9"/>
-  <text class="ar-t" x="506" y="1392.8" font-size="10.5" text-anchor="middle">7</text>
-  <text class="ar-t" x="526" y="1393" font-size="11.5">robots.txt rules</text>
-  <text class="ar-m" x="526" y="1407" font-size="10.5">Live robots.txt → Download</text>
-  <text class="ar-s" x="526" y="1422" font-size="11">A forbidden path is not requested; if robots.txt does not answer, that</text>
-  <text class="ar-s" x="526" y="1437" font-size="11">server is skipped tonight.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1460" r="9"/>
-  <text class="ar-t" x="506" y="1463.8" font-size="10.5" text-anchor="middle">8</text>
-  <text class="ar-t" x="526" y="1464" font-size="11.5">API, listing and PDFs</text>
-  <text class="ar-m" x="526" y="1478" font-size="10.5">ENFEN portal → Download</text>
-  <text class="ar-s" x="526" y="1493" font-size="11">The official communiqué arrives even though the portal does not answer</text>
-  <text class="ar-s" x="526" y="1508" font-size="11">the cloud.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1531" r="9"/>
-  <text class="ar-t" x="506" y="1534.8" font-size="10.5" text-anchor="middle">9</text>
-  <text class="ar-t" x="526" y="1535" font-size="11.5">ICEN http</text>
-  <text class="ar-m" x="526" y="1549" font-size="10.5">ICEN over http (IGP) → Download</text>
-  <text class="ar-s" x="526" y="1564" font-size="11">Kept like the rest, in case Actions&#x27; request fails.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1587" r="9"/>
-  <text class="ar-t" x="506" y="1590.8" font-size="10.5" text-anchor="middle">10</text>
-  <text class="ar-t" x="526" y="1591" font-size="11.5">archive pages</text>
-  <text class="ar-m" x="526" y="1605" font-size="10.5">SENAMHI, ANA, IMARPE… → Download</text>
-  <text class="ar-s" x="526" y="1620" font-size="11">The original is kept as a backup for when a reader exists.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1643" r="9"/>
-  <text class="ar-t" x="506" y="1646.8" font-size="10.5" text-anchor="middle">11</text>
-  <text class="ar-t" x="526" y="1647" font-size="11.5">listings → PDFs</text>
-  <text class="ar-m" x="526" y="1661" font-size="10.5">Download → ENFEN PDFs and links</text>
-  <text class="ar-s" x="526" y="1676" font-size="11">The PDFs are looked up in the listings that answered tonight.</text>
-  <circle class="ar-badge ar-e-data" cx="506" cy="1699" r="9"/>
-  <text class="ar-t" x="506" y="1702.8" font-size="10.5" text-anchor="middle">12</text>
-  <text class="ar-t" x="526" y="1703" font-size="11.5">unmeasured URLs</text>
-  <text class="ar-m" x="526" y="1717" font-size="10.5">ENFEN PDFs and links → Extra measurements</text>
-  <text class="ar-s" x="526" y="1732" font-size="11">With the time left it measures the registry URLs nobody measured from</text>
-  <text class="ar-s" x="526" y="1747" font-size="11">Peru.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1389" r="9"/>
-  <text class="ar-t" x="982" y="1392.8" font-size="10.5" text-anchor="middle">13</text>
-  <text class="ar-t" x="1002" y="1393" font-size="11.5">measurements in index.json</text>
-  <text class="ar-m" x="1002" y="1407" font-size="10.5">Extra measurements → Tonight&#x27;s copy</text>
-  <text class="ar-s" x="1002" y="1422" font-size="11">The measurements go in index.json and the weekly probe adds them to</text>
-  <text class="ar-s" x="1002" y="1437" font-size="11">the registry.</text>
-  <circle class="ar-badge ar-e-fallback" cx="982" cy="1460" r="9"/>
-  <text class="ar-t" x="982" y="1463.8" font-size="10.5" text-anchor="middle">14</text>
-  <text class="ar-t" x="1002" y="1464" font-size="11.5">copies up to 72 h old</text>
-  <text class="ar-m" x="1002" y="1478" font-size="10.5">data-peru branch → Tonight&#x27;s copy</text>
-  <text class="ar-s" x="1002" y="1493" font-size="11">Before pushing it reads the previous copy and keeps each URL that failed</text>
-  <text class="ar-s" x="1002" y="1508" font-size="11">tonight, marked carried.</text>
-  <circle class="ar-badge ar-e-data" cx="982" cy="1531" r="9"/>
-  <text class="ar-t" x="982" y="1534.8" font-size="10.5" text-anchor="middle">15</text>
-  <text class="ar-t" x="1002" y="1535" font-size="11.5">commit and push</text>
-  <text class="ar-m" x="1002" y="1549" font-size="10.5">Tonight&#x27;s copy → data-peru branch</text>
-  <text class="ar-s" x="1002" y="1564" font-size="11">git without credential helpers or prompts: nobody would answer them in a</text>
-  <text class="ar-s" x="1002" y="1579" font-size="11">scheduled task.</text>
-  <circle class="ar-badge ar-e-fallback" cx="982" cy="1602" r="9"/>
-  <text class="ar-t" x="982" y="1605.8" font-size="10.5" text-anchor="middle">16</text>
-  <text class="ar-t" x="1002" y="1606" font-size="11.5">nothing answered</text>
-  <text class="ar-m" x="1002" y="1620" font-size="10.5">Tonight&#x27;s copy → Heartbeat only</text>
-  <text class="ar-s" x="1002" y="1635" font-size="11">An empty copy would replace the last good one: only the heartbeat is</text>
-  <text class="ar-s" x="1002" y="1650" font-size="11">pushed.</text>
-  <circle class="ar-badge ar-e-trigger" cx="982" cy="1673" r="9"/>
-  <text class="ar-t" x="982" y="1676.8" font-size="10.5" text-anchor="middle">17</text>
-  <text class="ar-t" x="1002" y="1677" font-size="11.5">after pushing</text>
-  <text class="ar-m" x="1002" y="1691" font-size="10.5">data-peru branch → Asks for a site refresh</text>
-  <text class="ar-s" x="1002" y="1706" font-size="11">If a run is in progress, the new one queues. If the request fails, the 23:37</text>
-  <text class="ar-s" x="1002" y="1721" font-size="11">run uses the copy anyway.</text>
-  <circle class="ar-badge ar-e-control" cx="982" cy="1744" r="9"/>
-  <text class="ar-t" x="982" y="1747.8" font-size="10.5" text-anchor="middle">18</text>
-  <text class="ar-t" x="1002" y="1748" font-size="11.5">failures or expiring token</text>
-  <text class="ar-m" x="1002" y="1762" font-size="10.5">Run start → Desktop alert</text>
-  <text class="ar-s" x="1002" y="1777" font-size="11">Each run&#x27;s state decides whether to alert the person.</text>
-  <line class="ar-rule" x1="20" y1="1827" x2="1420" y2="1827"/>
-  <text class="ar-h" x="20" y="1857" font-size="15">If something fails: what happens and which fallback takes over</text>
-  <g class="ar-warn" transform="translate(20 1874) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1889" font-size="11.5">The machine was off at 21:00</text>
-  <text class="ar-s" x="50" y="1904" font-size="11">The task runs at power-on or login and recovers the day&#x27;s copy; if not,</text>
-  <text class="ar-s" x="50" y="1919" font-size="11">Actions uses n8n, the Internet Archive or the last value.</text>
-  <g class="ar-warn" transform="translate(20 1931) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="50" y="1946" font-size="11.5">No source answers even from Peru</text>
-  <text class="ar-s" x="50" y="1961" font-size="11">Only the “sin-fuentes” heartbeat is pushed: the previous copy holds for 7</text>
-  <text class="ar-s" x="50" y="1976" font-size="11">days and relay-sources-down opens at 36 h.</text>
-  <g class="ar-warn" transform="translate(496 1874) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1889" font-size="11.5">A URL fails tonight</text>
-  <text class="ar-s" x="526" y="1904" font-size="11">Its last good copy up to 72 h old is kept, marked carried, along with what</text>
-  <text class="ar-s" x="526" y="1919" font-size="11">happened tonight.</text>
-  <g class="ar-warn" transform="translate(496 1931) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="526" y="1946" font-size="11.5">The token expires or lacks permission</text>
-  <text class="ar-s" x="526" y="1961" font-size="11">The preflight fails with a hint to fix it; the desktop alert and</text>
-  <text class="ar-s" x="526" y="1976" font-size="11">relay-token-expiring warn from 21 days ahead.</text>
-  <g class="ar-warn" transform="translate(972 1874) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1889" font-size="11.5">The run hangs or the system stops it</text>
-  <text class="ar-s" x="1002" y="1904" font-size="11">It is cut at 45 min and a stale lock does not block the next one; a shutdown</text>
-  <text class="ar-s" x="1002" y="1919" font-size="11">or reinstall does not count as a failure.</text>
-  <g class="ar-warn" transform="translate(972 1931) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
-  <text class="ar-t" x="1002" y="1946" font-size="11.5">The refresh request failed</text>
-  <text class="ar-s" x="1002" y="1961" font-size="11">The copy is already pushed: the 23:37 run uses it.</text>
+  <line class="ar-rule" x1="20" y1="1566.5" x2="1420" y2="1566.5"/>
+  <text class="ar-h" x="20" y="1596.5" font-size="15">Steps and connections: what travels along each line, when and why</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1624.5" r="9"/>
+  <text class="ar-t" x="30" y="1628.3" font-size="10.5" text-anchor="middle">1</text>
+  <text class="ar-t" x="50" y="1628.5" font-size="11.5">kit .zip and VERIFY</text>
+  <text class="ar-m" x="50" y="1642.5" font-size="10.5">Collector kit → Machine operator</text>
+  <text class="ar-s" x="50" y="1657.5" font-size="11">The person downloads recolector-peru.zip from the recolector-kit release.</text>
+  <text class="ar-s" x="50" y="1672.5" font-size="11">The machine does not update itself.</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1695.5" r="9"/>
+  <text class="ar-t" x="30" y="1699.3" font-size="10.5" text-anchor="middle">2</text>
+  <text class="ar-t" x="50" y="1699.5" font-size="11.5">INSTALL with the token</text>
+  <text class="ar-m" x="50" y="1713.5" font-size="10.5">Machine operator → Scheduled task</text>
+  <text class="ar-s" x="50" y="1728.5" font-size="11">The installer stores the token in .env, installs Python and git if missing and</text>
+  <text class="ar-s" x="50" y="1743.5" font-size="11">registers the 21:00 task.</text>
+  <circle class="ar-badge ar-e-human" cx="30" cy="1766.5" r="9"/>
+  <text class="ar-t" x="30" y="1770.3" font-size="10.5" text-anchor="middle">3</text>
+  <text class="ar-t" x="50" y="1770.5" font-size="11.5">runs VERIFY</text>
+  <text class="ar-m" x="50" y="1784.5" font-size="10.5">Machine operator → VERIFY</text>
+  <text class="ar-s" x="50" y="1799.5" font-size="11">Checks the machine and leaves the report for the maintainers; with</text>
+  <text class="ar-s" x="50" y="1814.5" font-size="11">--probar-tarea it fires the real task.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="1837.5" r="9"/>
+  <text class="ar-t" x="30" y="1841.3" font-size="10.5" text-anchor="middle">4</text>
+  <text class="ar-t" x="50" y="1841.5" font-size="11.5">21:00 and retries</text>
+  <text class="ar-m" x="50" y="1855.5" font-size="10.5">Scheduled task → Run start · 21:00 to 23:30 Lima</text>
+  <text class="ar-s" x="50" y="1870.5" font-size="11">Each trigger runs the service; if today&#x27;s copy is already there, it does</text>
+  <text class="ar-s" x="50" y="1885.5" font-size="11">nothing. That way it recovers a night with the machine off.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1908.5" r="9"/>
+  <text class="ar-t" x="30" y="1912.3" font-size="10.5" text-anchor="middle">5</text>
+  <text class="ar-t" x="50" y="1912.5" font-size="11.5">token from .env</text>
+  <text class="ar-m" x="50" y="1926.5" font-size="10.5">Run start → Token and registry</text>
+  <text class="ar-s" x="50" y="1941.5" font-size="11">Without a token nothing can be pushed: the run ends with a clear message</text>
+  <text class="ar-s" x="50" y="1956.5" font-size="11">and a hint to fix it.</text>
+  <circle class="ar-badge ar-e-data" cx="30" cy="1979.5" r="9"/>
+  <text class="ar-t" x="30" y="1983.3" font-size="10.5" text-anchor="middle">6</text>
+  <text class="ar-t" x="50" y="1983.5" font-size="11.5">fixed list and peru-server</text>
+  <text class="ar-m" x="50" y="1997.5" font-size="10.5">Token and registry → Download</text>
+  <text class="ar-s" x="50" y="2012.5" font-size="11">Its fixed-list URLs plus those the registry assigns to Peru, and their rules for</text>
+  <text class="ar-s" x="50" y="2027.5" font-size="11">following PDFs.</text>
+  <circle class="ar-badge ar-e-trigger" cx="30" cy="2050.5" r="9"/>
+  <text class="ar-t" x="30" y="2054.3" font-size="10.5" text-anchor="middle">7</text>
+  <text class="ar-t" x="50" y="2054.5" font-size="11.5">robots.txt rules</text>
+  <text class="ar-m" x="50" y="2068.5" font-size="10.5">Live robots.txt → Download</text>
+  <text class="ar-s" x="50" y="2083.5" font-size="11">A forbidden path is not requested; if robots.txt does not answer, that</text>
+  <text class="ar-s" x="50" y="2098.5" font-size="11">server is skipped tonight.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1624.5" r="9"/>
+  <text class="ar-t" x="506" y="1628.3" font-size="10.5" text-anchor="middle">8</text>
+  <text class="ar-t" x="526" y="1628.5" font-size="11.5">API, listing and PDFs</text>
+  <text class="ar-m" x="526" y="1642.5" font-size="10.5">ENFEN portal → Download</text>
+  <text class="ar-s" x="526" y="1657.5" font-size="11">The official communiqué arrives even though the portal does not answer</text>
+  <text class="ar-s" x="526" y="1672.5" font-size="11">the cloud.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1695.5" r="9"/>
+  <text class="ar-t" x="506" y="1699.3" font-size="10.5" text-anchor="middle">9</text>
+  <text class="ar-t" x="526" y="1699.5" font-size="11.5">ICEN http</text>
+  <text class="ar-m" x="526" y="1713.5" font-size="10.5">ICEN over http (IGP) → Download</text>
+  <text class="ar-s" x="526" y="1728.5" font-size="11">Kept like the rest, in case Actions&#x27; request fails.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1751.5" r="9"/>
+  <text class="ar-t" x="506" y="1755.3" font-size="10.5" text-anchor="middle">10</text>
+  <text class="ar-t" x="526" y="1755.5" font-size="11.5">warning list and archive</text>
+  <text class="ar-m" x="526" y="1769.5" font-size="10.5">SENAMHI, ANA, IMARPE… → Download</text>
+  <text class="ar-s" x="526" y="1784.5" font-size="11">The daily run reads SENAMHI&#x27;s list of warnings; the rest are kept as</text>
+  <text class="ar-s" x="526" y="1799.5" font-size="11">originals, for when a reader exists.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1822.5" r="9"/>
+  <text class="ar-t" x="506" y="1826.3" font-size="10.5" text-anchor="middle">11</text>
+  <text class="ar-t" x="526" y="1826.5" font-size="11.5">feeds, pages and PDFs</text>
+  <text class="ar-m" x="526" y="1840.5" font-size="10.5">COEN portal (INDECI) → Download</text>
+  <text class="ar-s" x="526" y="1855.5" font-size="11">COEN posts about 40 times a day and there is one run per night: that is</text>
+  <text class="ar-s" x="526" y="1870.5" font-size="11">why the feed&#x27;s earlier pages are requested too. ENSO_COEN_BACK_HOURS</text>
+  <text class="ar-s" x="526" y="1885.5" font-size="11">extends the 72 h in a manual run.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1908.5" r="9"/>
+  <text class="ar-t" x="506" y="1912.3" font-size="10.5" text-anchor="middle">12</text>
+  <text class="ar-t" x="526" y="1912.5" font-size="11.5">690 MB, not kept</text>
+  <text class="ar-m" x="526" y="1926.5" font-size="10.5">SINADEF file (Minsa) → SINADEF death count</text>
+  <text class="ar-s" x="526" y="1941.5" font-size="11">It is read in parts. The server says at the start whether the file changed</text>
+  <text class="ar-s" x="526" y="1956.5" font-size="11">since the last count.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="1979.5" r="9"/>
+  <text class="ar-t" x="506" y="1983.3" font-size="10.5" text-anchor="middle">13</text>
+  <text class="ar-t" x="526" y="1983.5" font-size="11.5">listings → PDFs</text>
+  <text class="ar-m" x="526" y="1997.5" font-size="10.5">Download → ENFEN and COEN PDFs, and links</text>
+  <text class="ar-s" x="526" y="2012.5" font-size="11">The PDFs are looked up in the listings and feeds that answered tonight.</text>
+  <circle class="ar-badge ar-e-data" cx="506" cy="2035.5" r="9"/>
+  <text class="ar-t" x="506" y="2039.3" font-size="10.5" text-anchor="middle">14</text>
+  <text class="ar-t" x="526" y="2039.5" font-size="11.5">then, the large file</text>
+  <text class="ar-m" x="526" y="2053.5" font-size="10.5">ENFEN and COEN PDFs, and links → SINADEF death count</text>
+  <text class="ar-s" x="526" y="2068.5" font-size="11">It goes after the other sources: if it is slow or fails, their copies are already</text>
+  <text class="ar-s" x="526" y="2083.5" font-size="11">made.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1624.5" r="9"/>
+  <text class="ar-t" x="982" y="1628.3" font-size="10.5" text-anchor="middle">15</text>
+  <text class="ar-t" x="1002" y="1628.5" font-size="11.5">unmeasured URLs</text>
+  <text class="ar-m" x="1002" y="1642.5" font-size="10.5">SINADEF death count → Extra measurements</text>
+  <text class="ar-s" x="1002" y="1657.5" font-size="11">With the time left it measures the registry URLs nobody measured from</text>
+  <text class="ar-s" x="1002" y="1672.5" font-size="11">Peru.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1695.5" r="9"/>
+  <text class="ar-t" x="982" y="1699.3" font-size="10.5" text-anchor="middle">16</text>
+  <text class="ar-t" x="1002" y="1699.5" font-size="11.5">measurements in index.json</text>
+  <text class="ar-m" x="1002" y="1713.5" font-size="10.5">Extra measurements → Tonight&#x27;s copy</text>
+  <text class="ar-s" x="1002" y="1728.5" font-size="11">The measurements go in index.json and the weekly probe adds them to</text>
+  <text class="ar-s" x="1002" y="1743.5" font-size="11">the registry.</text>
+  <circle class="ar-badge ar-e-fallback" cx="982" cy="1766.5" r="9"/>
+  <text class="ar-t" x="982" y="1770.3" font-size="10.5" text-anchor="middle">17</text>
+  <text class="ar-t" x="1002" y="1770.5" font-size="11.5">copies up to 72 h old</text>
+  <text class="ar-m" x="1002" y="1784.5" font-size="10.5">data-peru branch → Tonight&#x27;s copy</text>
+  <text class="ar-s" x="1002" y="1799.5" font-size="11">Before pushing it reads the previous copy and keeps each URL that failed</text>
+  <text class="ar-s" x="1002" y="1814.5" font-size="11">tonight, marked carried.</text>
+  <circle class="ar-badge ar-e-data" cx="982" cy="1837.5" r="9"/>
+  <text class="ar-t" x="982" y="1841.3" font-size="10.5" text-anchor="middle">18</text>
+  <text class="ar-t" x="1002" y="1841.5" font-size="11.5">commit and push</text>
+  <text class="ar-m" x="1002" y="1855.5" font-size="10.5">Tonight&#x27;s copy → data-peru branch</text>
+  <text class="ar-s" x="1002" y="1870.5" font-size="11">git without credential helpers or prompts: nobody would answer them in a</text>
+  <text class="ar-s" x="1002" y="1885.5" font-size="11">scheduled task.</text>
+  <circle class="ar-badge ar-e-fallback" cx="982" cy="1908.5" r="9"/>
+  <text class="ar-t" x="982" y="1912.3" font-size="10.5" text-anchor="middle">19</text>
+  <text class="ar-t" x="1002" y="1912.5" font-size="11.5">nothing answered</text>
+  <text class="ar-m" x="1002" y="1926.5" font-size="10.5">Tonight&#x27;s copy → Heartbeat only</text>
+  <text class="ar-s" x="1002" y="1941.5" font-size="11">An empty copy would replace the last good one: only the heartbeat is</text>
+  <text class="ar-s" x="1002" y="1956.5" font-size="11">pushed.</text>
+  <circle class="ar-badge ar-e-trigger" cx="982" cy="1979.5" r="9"/>
+  <text class="ar-t" x="982" y="1983.3" font-size="10.5" text-anchor="middle">20</text>
+  <text class="ar-t" x="1002" y="1983.5" font-size="11.5">after pushing</text>
+  <text class="ar-m" x="1002" y="1997.5" font-size="10.5">data-peru branch → Asks for a site refresh</text>
+  <text class="ar-s" x="1002" y="2012.5" font-size="11">If a run is in progress, the new one queues. If the request fails, the 23:37</text>
+  <text class="ar-s" x="1002" y="2027.5" font-size="11">run uses the copy anyway.</text>
+  <circle class="ar-badge ar-e-control" cx="982" cy="2050.5" r="9"/>
+  <text class="ar-t" x="982" y="2054.3" font-size="10.5" text-anchor="middle">21</text>
+  <text class="ar-t" x="1002" y="2054.5" font-size="11.5">failures or expiring token</text>
+  <text class="ar-m" x="1002" y="2068.5" font-size="10.5">Run start → Desktop alert</text>
+  <text class="ar-s" x="1002" y="2083.5" font-size="11">Each run&#x27;s state decides whether to alert the person.</text>
+  <line class="ar-rule" x1="20" y1="2133.5" x2="1420" y2="2133.5"/>
+  <text class="ar-h" x="20" y="2163.5" font-size="15">If something fails: what happens and which fallback takes over</text>
+  <g class="ar-warn" transform="translate(20 2180.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2195.5" font-size="11.5">The machine was off at 21:00</text>
+  <text class="ar-s" x="50" y="2210.5" font-size="11">The task runs at power-on or login and recovers the day&#x27;s copy; if not,</text>
+  <text class="ar-s" x="50" y="2225.5" font-size="11">Actions uses n8n, the Internet Archive or the last value.</text>
+  <g class="ar-warn" transform="translate(20 2237.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2252.5" font-size="11.5">No source answers even from Peru</text>
+  <text class="ar-s" x="50" y="2267.5" font-size="11">Only the “sin-fuentes” heartbeat is pushed: the previous copy holds for 7</text>
+  <text class="ar-s" x="50" y="2282.5" font-size="11">days and relay-sources-down opens at 36 h.</text>
+  <g class="ar-warn" transform="translate(20 2294.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="50" y="2309.5" font-size="11.5">A URL fails tonight</text>
+  <text class="ar-s" x="50" y="2324.5" font-size="11">Its last good copy up to 72 h old is kept, marked carried, along with what</text>
+  <text class="ar-s" x="50" y="2339.5" font-size="11">happened tonight.</text>
+  <g class="ar-warn" transform="translate(496 2180.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2195.5" font-size="11.5">The token expires or lacks permission</text>
+  <text class="ar-s" x="526" y="2210.5" font-size="11">The preflight fails with a hint to fix it; the desktop alert and</text>
+  <text class="ar-s" x="526" y="2225.5" font-size="11">relay-token-expiring warn from 21 days ahead.</text>
+  <g class="ar-warn" transform="translate(496 2237.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2252.5" font-size="11.5">The run hangs or the system stops it</text>
+  <text class="ar-s" x="526" y="2267.5" font-size="11">It is cut at 45 min and a stale lock does not block the next one; a shutdown</text>
+  <text class="ar-s" x="526" y="2282.5" font-size="11">or reinstall does not count as a failure.</text>
+  <g class="ar-warn" transform="translate(496 2294.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="526" y="2309.5" font-size="11.5">The refresh request failed</text>
+  <text class="ar-s" x="526" y="2324.5" font-size="11">The copy is already pushed: the 23:37 run uses it.</text>
+  <g class="ar-warn" transform="translate(972 2180.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2195.5" font-size="11.5">COEN posted more than fits in one night</text>
+  <text class="ar-s" x="1002" y="2210.5" font-size="11">80 posts are fetched, warnings first, and the rest wait for the next night. If</text>
+  <text class="ar-s" x="1002" y="2225.5" font-size="11">a post arrives in no copy, the update logs coen-feed-gap.</text>
+  <g class="ar-warn" transform="translate(972 2237.5) scale(0.85)"><path d="M12 3l9.5 17H2.5z"/><path d="M12 10v4M12 17v.01"/></g>
+  <text class="ar-t" x="1002" y="2252.5" font-size="11.5">The Minsa changes its file or the count does not finish</text>
+  <text class="ar-s" x="1002" y="2267.5" font-size="11">The other sources are pushed all the same. The Tablero keeps the previous</text>
+  <text class="ar-s" x="1002" y="2282.5" font-size="11">count and its date; relay-sinadef-missing opens at 36 h. If the columns</text>
+  <text class="ar-s" x="1002" y="2297.5" font-size="11">changed, sinadef.py is fixed and the machine needs a new kit.</text>
 </svg>

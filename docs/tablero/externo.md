@@ -61,8 +61,8 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
-La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
-enlace): no hay otra copia que mantener.
+Las fuentes de clase `manual` salen siempre en `sin_dato`, con su motivo y su enlace (`ext_manual.py`). Lo que se anota en la
+consola va aparte, como «Hecho externo a mano» ([interno](interno.md)): quien lo anota escribe la fuente y hasta cuándo vale.
 
 ## Rutas comparadas
 
@@ -398,7 +398,8 @@ día siguiente se vuelve a intentar.
 
 `.github/scripts/tablero-vigila.cjs` pregunta a `/api/tablero/salud` hace cuánto llegó el último documento. Pasadas 3 horas abre
 una incidencia y la cierra cuando vuelve a llegar uno. Lo corren `tablero.yml` después de cada envío, que ve uno que falla, y
-`watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr.
+`watchdog.yml` cada 6 horas, que ve si `tablero.yml` dejó de correr. El mismo programa vigila aparte las tormentas
+([cuándo avisa](../tormentas.md#el-reloj)).
 
 GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro turnos por hora y
 `.github/scripts/tablero-turno.cjs` se salta el que llega con un envío de hace menos de 45 minutos, pero no alcanzó: entre las

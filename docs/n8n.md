@@ -219,22 +219,22 @@ registro.
 
 Lo hace el colega que administra el n8n:
 
-1. Descargar `n8n/dist/enso-n8n-validacion.json` del repositorio (o pedírselo a Pablo).
+1. Descargar `n8n/dist/enso-n8n-validacion.json` del repositorio (o pedírselo al propietario).
 2. En n8n: **Workflows → Create Workflow → ⋯ (arriba a la derecha) → Import from File** y elegir el archivo.
 3. Pulsar **Execute workflow** (o **Test workflow**). Tarda unos 15 minutos: baja las URL de a una y las del Perú (SENAMHI, ANA) esperan 40 s y 60 s antes de darse por perdidas.
 4. Abrir el nodo **Informe**: la primera fila es el resumen (`RESUMEN: N/M fuentes responden desde este n8n`), luego una fila por URL, primero las que fallaron.
-5. Abrir el nodo **Informe CSV** y descargar `validacion-fuentes-n8n.csv`. Enviárselo a Pablo.
+5. Abrir el nodo **Informe CSV** y descargar `validacion-fuentes-n8n.csv`. Enviárselo al propietario.
 
 Con ese archivo se actualiza el registro: lo que responde desde AWS queda en
 los canales `actions` y `n8n`; lo que no responde desde ninguna red de EE. UU.
 (GitHub Actions en Azure, n8n en AWS), en `peru-server`. Los canales se deciden
-por URL (`by_url` en `registry/sources.json`): el portal del ENFEN no resuelve
-desde Azure ni desde AWS y lo pide el servidor del Perú, mientras que su réplica
-en la DHN la piden Actions y n8n. Desde entonces, la medición semanal
+por URL (`by_url` en `registry/sources.json`): en octubre de 2026 el portal del
+ENFEN no resolvía desde Azure ni desde AWS y lo pedía solo el servidor del Perú;
+hoy lo pide Actions, y su réplica en la DHN, Actions y n8n. Desde entonces, la medición semanal
 (`probe-sources.yml`) también lee lo que bajó el recolector de n8n en la rama
 `data-n8n`.
 
-## Paso 2 — Token de GitHub (Pablo)
+## Paso 2 — Token de GitHub (propietario)
 
 GitHub → Settings → Developer settings → **Fine-grained tokens** → Generate new token:
 
@@ -252,7 +252,7 @@ sigue funcionando (todo va por la API, nada por `raw.githubusercontent.com`).
 1. **Credentials → Add credential → GitHub API** (la credencial «GitHub API» de n8n, de tipo *Access Token*).
 2. **Github Server**: `https://api.github.com` · **User**: `PillB` · **Access Token**: el token del paso 2.
 3. Nombre: `GitHub ENSO (n8n)`. Guardar. n8n prueba la credencial al guardar; debe quedar en verde.
-4. Copiar el id de la credencial (la parte final de la URL al abrirla) y enviárselo a Pablo. Los flujos de `n8n/dist` traen elegida la credencial del n8n del proyecto (`JFHwj9JHLMkHWCLT`); en otro n8n, `N8N_GITHUB_CRED_ID=<id> node n8n/build.mjs` genera flujos con la suya. Si el id no coincide, n8n importa el flujo sin credencial y la corrida se detiene en «Preparar copia» con «Credentials not found», sin publicar nada.
+4. Copiar el id de la credencial (la parte final de la URL al abrirla) y enviárselo al propietario. Los flujos de `n8n/dist` traen elegida la credencial del n8n del proyecto (`JFHwj9JHLMkHWCLT`); en otro n8n, `N8N_GITHUB_CRED_ID=<id> node n8n/build.mjs` genera flujos con la suya. Si el id no coincide, n8n importa el flujo sin credencial y la corrida se detiene en «Preparar copia» con «Credentials not found», sin publicar nada.
 
 ## Paso 4 — Importar y probar el recolector (colega)
 
@@ -353,7 +353,7 @@ Lo hace el colega:
    URL** del nodo Webhook: `https://<servidor-n8n>/webhook/enso-extraer` (no la
    «Test URL»). Debe ser accesible desde internet por HTTPS.
 
-Lo hace Pablo, en GitHub → Settings → Secrets and variables → Actions:
+Lo hace el propietario, en GitHub → Settings → Secrets and variables → Actions:
 
 - `ENSO_LLM_EXTRACT_URL` = la Production URL del paso 6.
 - `ENSO_LLM_EXTRACT_TOKEN` = el token del paso 1 (sin «Bearer»).
@@ -373,8 +373,8 @@ OpenAI falso es `n8n/test/e2e-extractor.sh n8nio/n8n:2.44.4 /tmp/ext`.
 
 Lee `data/boletin.json` del sitio (y, con `use_list = true`, las suscripciones confirmadas de `/api/boletin/lista`) y
 decide si manda, a quién y con qué asunto. Viene en simulacro (`send = false`): arma los correos y no los manda hasta
-que se configure la credencial de Gmail, las direcciones y `send = true`. Manda por la API de Gmail (no por el nodo de
-Gmail, que no deja poner cabeceras) para que cada correo lleve `List-Unsubscribe` y `List-Unsubscribe-Post`. El paso a
+que se configure la credencial de Gmail, las direcciones y `send = true`. Manda con el nodo Gmail de n8n, un correo
+por persona. Ese nodo no deja poner cabeceras propias, así que la baja va como enlace en el pie de cada correo. El paso a
 paso, las reglas de aviso y la prueba con n8n real están en [boletin.md](boletin.md#correo-con-n8n-y-gmail).
 
 ## Qué publica
@@ -435,6 +435,6 @@ sitio, publique primero el sitio.
 | Muchas fuentes grandes con `timeout` y nota `aborted` | Flujo anterior a esta versión: n8n lanzaba todas las descargas y leía los cuerpos al final, y las respuestas grandes se cortaban. Reimportar los flujos actuales (bajan las URL de a una) |
 | `tls` con `unable to verify the first certificate` (p. ej. `repositorio.imarpe.gob.pe`) | Varios servidores `gob.pe` envían su certificado sin el intermedio. El pipeline agrega los intermedios de `python/enso/data/ca-intermedios.pem`; n8n no. El registro marca esas fuentes con `n8n: false` para que n8n no las pida. Para que n8n también las verifique, el administrador copia ese archivo al servidor y arranca n8n con `NODE_EXTRA_CA_CERTS=/ruta/ca-intermedios.pem` (en Docker: montarlo y pasar la variable con `-e`); los intermedios se suman a las raíces, no las reemplazan. Nunca apagar la verificación TLS |
 | Aviso `relay-token-expiring` en la actualización diaria | El token de GitHub del paso 2 vence pronto: el recolector guarda su vencimiento (`collector.token_expires_at` en `index.json`). Crear otro token (paso 2) y actualizar la credencial de n8n (paso 3) |
-| `enfen.imarpe.gob.pe` con `dns` (`EAI_AGAIN`) | Los servidores de nombres propios del IMARPE responden mal a los resolvedores de AWS y Azure (sí a 1.1.1.1 y 8.8.8.8). El registro deja ese portal al servidor del Perú; n8n ya no lo pide |
+| `enfen.imarpe.gob.pe` con `dns` (`EAI_AGAIN`) | Los servidores de nombres propios del IMARPE responden mal a los resolvedores de AWS y Azure (sí a 1.1.1.1 y 8.8.8.8). Pasó en octubre de 2026. Hoy el registro da los comunicados de ese portal a Actions, y su listado de informes técnicos, a Actions y a n8n |
 | Una fuente `blocked` con `challenge` | Esa institución bloquea a los servidores en la nube. No se evade: si responde desde el Perú, va por el servidor del Perú |
 | El informe dice `incluido en el flujo` en `registry` | No se pudo leer el registro desde GitHub (validación: siempre; recolector: revisar credencial y `registry_ref`). Se usó la copia incluida al construir el flujo |

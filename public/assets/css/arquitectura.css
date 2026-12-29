@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; }
 .ax-btn { border: 1px solid var(--line); border-radius: 8px; }
 
 .ax-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; padding: 16px; max-width: 1760px; margin: 0 auto; }
-.ax-nav { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow: auto; }
+.ax-nav { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 104px); overflow: auto; }
 .ax-nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-3); margin: 12px 0 6px; }
 .ax-nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .ax-nav a {
