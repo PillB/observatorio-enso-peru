@@ -796,6 +796,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-main .tb-tema-cab { line-height: 1; } .tb-sala .tb-main .tb-tono { min-height: 0 !important; margin-block: 0; }
   .tb-sala .tb-main { --tb-n: 1.4rem; --tb-t: 1rem; --tb-s: 1rem; }
   .tb-sala .tb-tema { padding-block: 0; } .tb-sala .tb-p1 { gap: 0.35rem; } .tb-sala .tb-p1 .tb-panel { padding-block: 0.35rem; } .tb-sala .tb-nums:has(> .tb-kpi-b) { column-gap: 0.2rem; } .tb-sala .tb-kpi-b .tb-num-l { column-gap: 0.43rem; } /* «leptospirosis» entra entera */
+  .tb-sala .tb-marcas .tb-nums:not(:has(> .tb-kpi-b)) { column-gap: 0.2rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l { column-gap: 0.33rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l > b { margin-left: -0.25rem; } /* con las marcas, «camas con dengue» en un renglón */
   .tb-sala .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala [data-pantalla='1'] .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-lejos { display: inline; }

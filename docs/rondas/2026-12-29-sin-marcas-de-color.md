@@ -29,8 +29,8 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T491 | Camas libres dice cuántos departamentos no tienen ninguna de UCI, y al pasar, cuáles | El país en verde los escondía | Un renglón más |
 | T492 | Medicinas dice al pasar que la visita suele ser anterior a la nota | «30 días» parecía la fecha de la falta | Solo se lee al pasar |
 
-En la sala, sin las marcas la pantalla entra entera también con una letra más ancha. Con las marcas puestas y esa letra, el día de prueba más cargado se
-pasa 22 píxeles, igual que antes de este cambio: «camas con dengue» baja a un segundo renglón.
+En la sala, la pantalla entra entera con una letra más ancha, con las marcas o sin ellas. Con ellas, antes el día de prueba más cargado se pasaba 22
+píxeles: «camas con dengue» bajaba a un segundo renglón.
 
 Las marcas que dicen el nivel de un departamento en la lista del mapa, y las de una sección plegada, no se tocan: ahí son el dato.
 
