@@ -53,6 +53,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
+| `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 La consola de datos internos toma la lista de fuentes manuales del propio documento (clase `manual`, con producto y
@@ -283,6 +284,20 @@ midió con todos los que eligió entre el 18 y el 24:
 
 Son 44 y no 100 porque no hubo más. No se midió cuántos titulares válidos deja fuera. Si solo contaran las notas que dicen
 que la vía quedó cerrada, serían cerca de 8 de cada 10: por eso el nombre dice «carreteras afectadas» y no «vías bloqueadas».
+
+## Lo dicho por autoridades
+
+El 27 de diciembre de 2026 un ministro habló de 47 huaicos entre Atico y Ocoña. Ningún reporte oficial de los que se leen cuenta huaicos y el tablero
+no lo decía en ninguna parte. La familia `declaracion` lista lo que dijo o decidió una autoridad, con esta forma: «Ministro Arnillas: «titular» (medio)». Lleva la
+hora de la nota, que no es la de la declaración, y su enlace. El texto es del medio, no una cita.
+
+No es un dato comprobado: va sin valor ni nivel, no entra en ningún conteo, color ni titular de «Afuera», y la pantalla lo pide aparte con
+`declaracionesDe` (`declaraciones.js`). Sale una por tema (vías, evacuación, cifras, emergencia) y lugar, la más nueva, y hasta 12. El lugar es el que nombra
+el titular; si nombra varios o ninguno, el país.
+
+La regla se escribió con los titulares del 10 al 28 de diciembre y se midió con los 74 que eligió entre el 1 de octubre y el 9 de diciembre: acertó 65 (88 %;
+intervalo del 95 %, de 79 a 93 %). Los etiquetó Claude, no una persona (`python/tests/fixtures/tablero/declaraciones-etiquetadas.json`). Después se quitaron cinco de los nueve
+errores, y esa mejora todavía no se midió con titulares nuevos. No se midió cuántas declaraciones deja fuera (T301).
 
 ## Tamaño
 

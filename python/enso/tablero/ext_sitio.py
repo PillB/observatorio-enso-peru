@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Optional
 
 from ..textnorm import fold
-from .ext_base import (PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, desde_iso, dia_lima, horas, indicador)
+from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, de_esta_corrida, desde_iso, dia_lima, horas, indicador)
 
 SITIO = "https://enso-peru.pages.dev"
 ENFEN = Fuente("enfen", "ENFEN", "Comunicado oficial, sistema de alerta", "https://enfen.imarpe.gob.pe/",
@@ -23,6 +23,8 @@ ENFEN = Fuente("enfen", "ENFEN", "Comunicado oficial, sistema de alerta", "https
 #: El sitio se publica una vez al día; con 30 horas ya faltó una publicación (el mismo plazo que usa ``watchdog.yml``).
 TITULARES = Fuente("titulares", "Prensa peruana", "Titulares agrupados por el observatorio", f"{SITIO}/",
                    "Solo titular y enlace; cada nota es de su medio", "reporte", 30, "transporte")
+DICHOS = Fuente("declaraciones", "Prensa peruana", "Lo dicho por autoridades, según los titulares de tres días", f"{SITIO}/", TITULARES.licencia, "reporte",
+                HORAS_HECHO, "impacto")
 MAX_COPIA_H = 48
 UN_DIA = timedelta(days=1)
 
@@ -106,7 +108,7 @@ def _enlace(notas: list[tuple]) -> Optional[str]:
 
 
 def titulares(ctx: Contexto) -> Lectura:
-    copia = _publicado(ctx, "sitio-titulares", "data/news/clusters.json")
+    copia = ctx.capas["titulares"] = _publicado(ctx, "sitio-titulares", "data/news/clusters.json")
     hasta = desde_iso(campo(copia, "generatedAt"))
     if not campo(copia, "clusters"):
         raise FuenteCaida("la copia del sitio no trae ninguna noticia en 14 días")
@@ -124,4 +126,26 @@ def titulares(ctx: Contexto) -> Lectura:
     return Lectura(out, hasta, detalle=tarde or "Varias notas pueden contar el mismo hecho: no es un número de vías")
 
 
-LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(ENFEN, enfen), (TITULARES, titulares)]
+# --- Lo dicho por autoridades --------------------------------------------------------------------------------------------
+
+_TEMA = {"vias": "transporte", "evacuacion": "transporte", "cifras": "impacto", "emergencia": "impacto"}
+
+
+def _declaracion(d: dict, tarde: Optional[str]) -> dict:
+    """``Quién: «titular» (medio)``. Sin valor ni nivel: es lo que alguien dijo, y no se suma a ningún conteo."""
+    deps, url = campo(d, "departments"), campo(d, "url")
+    nombre = f"{campo(d, 'quien')}: «{campo(d, 'titular')}» ({campo(d, 'medio')})"
+    return indicador(f"declaracion:{campo(d, 'id')}", _TEMA[campo(d, "tema")], nombre, campo(d, "tema"), DICHOS, ambito(deps[0]) if len(deps) == 1 else dict(PERU), None,
+                     desde_iso(campo(d, "hora")), enlace=url if url.startswith("https://") else None, atrasado=tarde)
+
+
+def dicho_por_autoridades(ctx: Contexto) -> Lectura:
+    """Sale de la misma copia que los titulares. La hora es la de la nota, no la de la declaración."""
+    copia = de_esta_corrida(ctx, "titulares", "los titulares")
+    hasta = desde_iso(campo(copia, "generatedAt"))
+    tarde = "El sitio del observatorio no publica desde ayer" if horas(ctx.ahora, hasta) > TITULARES.max_horas else None
+    filas = [_declaracion(d, tarde) for d in campo(copia, "declaraciones") if desde_iso(campo(d, "hora")) <= ctx.ahora]
+    return Lectura(filas, hasta, detalle=tarde or "Lo que dijo una autoridad, según el titular de un medio. No está comprobado ni se suma a los conteos")
+
+
+LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(ENFEN, enfen), (TITULARES, titulares), (DICHOS, dicho_por_autoridades)]

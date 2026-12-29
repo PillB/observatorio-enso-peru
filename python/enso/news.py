@@ -912,6 +912,15 @@ def _unique_in_group(items: list[dict], tokens: list[set[str]]) -> list[dict]:
     return list(uniq.values())
 
 
+ENLACES = 8
+
+
+def _shown(its: list[dict]) -> list[dict]:
+    """Las notas que lista un grupo grande: la que le da el titular y las más nuevas, en orden. Antes eran las ocho más viejas: el 28 de
+    diciembre de 2026 el grupo de la Panamericana Sur no enlazaba el cierre de 15 días ni los 47 huaicos."""
+    return its if len(its) <= ENLACES else [its[0], *its[1 - ENLACES:]]
+
+
 def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[dict] = ()) -> list[dict]:
     """Grupos de entradas similares de los últimos ``days`` días, más recientes primero. ``current``: las entradas
     leídas en esta corrida (``latest_versions``)."""
@@ -970,7 +979,7 @@ def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[
             "links": [{"id": i["id"], "title": i["title"], "url": i["link"], "outlet": _outlet(i),
                        "published": i.get("published"), "kind": i.get("kind") or _kind(i),
                        "archive": news_page(i)}
-                      for i in its][:8],
+                      for i in _shown(its)],
         })
     out.sort(key=lambda g: (g["last"], g["count"]), reverse=True)
     return out

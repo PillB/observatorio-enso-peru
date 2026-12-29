@@ -1,0 +1,24 @@
+// Lo que dijo una autoridad, según el titular de un medio. Va aparte: no es un dato comprobado, no lleva nivel y no entra en
+// ningún conteo, titular ni color de «Afuera». Funciones puras.
+import { horasDesde } from './tiempo.js';
+
+/** También el hueco que deja su fuente si no se pudo leer («declaraciones:PE»). */
+export const esDeclaracion = (i) => /^declaracion(?:es)?:/.test(i.id);
+
+/** Con más de tres días, o con el robot callado un día, ya no se muestra como lo que se dice hoy. */
+const HORAS = 72, HORAS_SIN_ROBOT = 24;
+/** ``_declaracion`` en ext_sitio.py lo escribe siempre igual: «Quién: «titular» (medio)». */
+const TEXTO = /^(.+?): «(.+)» \((.*)\)$/s;
+
+function deUna(i) {
+  const m = TEXTO.exec(i.nombre);
+  return m && { id: i.id, quien: m[1], titular: m[2], medio: m[3], tema: i.unidad, lugar: i.ambito, hora: i.datosHasta, enlace: i.enlace };
+}
+
+/** ``[{ quien, titular, medio, tema, lugar, hora, enlace }]``, la más nueva primero. ``hora`` es la de la nota, no la de la
+ * declaración. ``tema``: vias, evacuacion, cifras o emergencia. */
+export function declaracionesDe({ externo }, ahora) {
+  if (!externo || horasDesde(externo.generadoEn, ahora) > HORAS_SIN_ROBOT) return [];
+  return externo.indicadores.filter((i) => esDeclaracion(i) && i.estado === 'vigente' && horasDesde(i.datosHasta, ahora) <= HORAS)
+    .map(deUna).filter(Boolean).sort((a, b) => b.hora.localeCompare(a.hora));
+}

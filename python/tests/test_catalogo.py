@@ -139,7 +139,7 @@ def test_the_tablero_filter_lists_every_institution_it_reads(rows):
     """Contra los lectores del Tablero. Los titulares son las Noticias del sitio, y lo que se anota a mano no se lee."""
     from enso.tablero import externo
 
-    read = {_short(f.institucion) for f, _ in externo.LECTORES if f.clase != "manual" and f.id != "titulares"}
+    read = {_short(f.institucion) for f, _ in externo.LECTORES if f.clase != "manual" and f.id not in ("titulares", "declaraciones")}
     assert len(read) >= 7
     assert read <= {_short(r["institution"]) for r in rows if "tablero" in r["views"]}
 

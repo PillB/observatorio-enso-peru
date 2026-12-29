@@ -15,7 +15,7 @@ from enso.tablero.ext_base import PERU, Contexto, FuenteCaida, Lectura, desde_is
 FIXTURES = Path(__file__).parent / "fixtures" / "tablero" / "externo"
 FUENTES = {f.id: f for f, _ in externo.LECTORES}
 CONTINUAS = {"senamhi-avisos", "senamhi-umbrales", "senamhi-rios", "senamhi-embalses", "autodema-embalses", "senamhi-sonics-vias", "sunass-cortes",
-             "enfen", "titulares",
+             "enfen", "titulares", "declaraciones",
              # Se consultan en cada corrida: un día sin hechos nuevos no es un atraso. Si dejan de llegar lo dice su plazo.
              "minem-emergencias", "minem-emergencia", "contraloria-medicinas", "contraloria-faltantes", "defensoria-notas",
              "defensoria-protestas", "sunass-detalle", "mtc-tramos"}
