@@ -205,6 +205,7 @@ def test_accesible(abre, browser, ancho):  # noqa: F811
 def test_dar_la_salud_del_personal_se_avisa_antes_y_queda_a_la_vista(abre):  # noqa: F811
     page = abre("admin1")
     a_cuentas(page)
+    expect(page.locator("#t-vista")).to_contain_text("las cuentas son de verdad")  # el aviso de arriba pide no escribir nada real
     llena(page, "Persona Nueva", "persona@prueba.example")
     aviso = page.locator(".tc-aviso[role=status]")
     expect(aviso).not_to_contain_text("salud del personal")

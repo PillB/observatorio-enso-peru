@@ -134,6 +134,9 @@ const suma = (cuentas) => {
   return `${veces(activas, 'cuenta puede', 'cuentas pueden')} entrar ahora.${n ? ` ${veces(n, 'está', 'están')} por atender.` : ''} Lo público se ve sin cuenta.`;
 };
 
+/** El aviso de arriba pide no escribir nada real: eso rige para los datos, no para las cuentas. */
+const enDemo = (me) => me.modo === 'demo' && h('p', { class: 'tc-ayuda' }, 'Aunque los datos sean de demostración, las cuentas son de verdad: use el nombre y el correo reales de cada persona.');
+
 export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
   const { cuentas } = await api('cuentas');
   const vuelve = (texto = '', usuario = null) => cx.trae(() => vistaCuentas(raiz, cx, texto, usuario));
@@ -168,7 +171,7 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
       }
     };
     cx.muestra(vuelveSiPuede);
-    pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, c ? `Cambiar a ${quien(c)}` : 'Cuenta nueva'),
+    pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, c ? `Cambiar a ${quien(c)}` : 'Cuenta nueva'), enDemo(cx.me),
       c?.origen === 'secreto' && h('p', { class: 'tc-aviso' }, 'Esta cuenta vive en Cloudflare. Al guardar pasa a manejarse aquí: conserva su contraseña, y tiene que volver a entrar.')), formulario({ cuenta: c, envia, toca: cx.toca, vuelve: vuelveSiPuede }));
     raiz.querySelector('h1').focus();
   }
@@ -180,7 +183,7 @@ export async function vistaCuentas(raiz, cx, mensaje = '', foco = null) {
   }
 
   cx.muestra();
-  pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Cuentas'), h('p', { class: 'muted' }, suma(cuentas))),
+  pon(raiz, h('div', { class: 'tc-cab' }, h('h1', { tabindex: '-1' }, 'Cuentas'), h('p', { class: 'muted' }, suma(cuentas)), enDemo(cx.me)),
     h('div', { class: 'tc-barra' }, boton('Cuenta nueva', 'btn btn-primary', () => edita(null)), boton('Registro de uso', 'btn', () => cx.trae(() => vistaRegistro(raiz, cx, cuentas.map((c) => c.usuario), vuelveSiPuede))), h('a', { class: 'btn', href: urlDe('cuentas/exportar?que=cuentas'), download: '' }, 'Descargar CSV')),
     h('div', { class: 'tc-barra' }, h('label', { class: 'tc-buscar' }, 'Buscar por nombre, usuario o correo', h('input', { type: 'search', oninput: (ev) => { busca = ev.target.value; dibuja(); } })),
       h('label', { class: 'tc-buscar' }, 'Mostrar', h('select', { onchange: (ev) => { filtro = ev.target.value; dibuja(); } }, Object.entries(FILTROS).map(([v, [t]]) => h('option', { value: v }, t))))), cuantas, lista);
