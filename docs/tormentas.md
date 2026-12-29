@@ -314,7 +314,7 @@ NOAA de verdad y un depósito y un tablero de mentira.
 
 Cubre lo que la Mac no puede: que Google falle, llegue al tope de gasto o se termine su periodo de prueba mientras la Mac duerme. Es el mismo contenedor de
 Google, con lo guardado en un volumen de Docker, y `tools/tormentas_servidor.py` esperando pedidos. Cada 15 minutos, a los minutos 10, 25, 40 y 55, un flujo de n8n
-(`n8n/tormentas-respaldo/`) le pide una vuelta, mira el sitio y avisa si algo anda mal. Por qué así, en D12 y T350.
+(`n8n/tormentas-respaldo/`) le pide una vuelta, mira el sitio y avisa si algo anda mal. Por qué así, en D12 y T380.
 
 **Cuándo envía.** Si la imagen publicada tiene 30 minutos o más que la suya, o una vez por semana para probar que puede («ensayo»). El primer ensayo sale al
 instalarlo: si la clave no sirve, se sabe ese día. Si no puede leer lo publicado, vale lo que leyó la vez anterior. Un ensayo lleva la cuenta de aciertos de Google y dura en la página hasta su vuelta siguiente, 15 minutos como mucho.
@@ -614,9 +614,9 @@ Alternativas: esperar a que D9 decida y no mostrar nada del radar; enlazar solo 
 Alternativas: que n8n calcule en sus propios nodos; que le pida a Google otra vuelta; que encienda una corrida de GitHub Actions; o que solo avise. El propietario pidió el
 28 de diciembre que el n8n de un colega sea respaldo.
 
-1. Un respaldo que nadie usa se descubre roto el día que hace falta: la clave cambió, o el tablero ya no recibe ese documento. Fixed: envía uno de verdad al instalarlo y otro cada semana (`test_una_vez_por_semana_el_respaldo_envia_para_probar_que_puede`). Trade-off T350: una vez por semana y durante 15 minutos la página muestra el cálculo del respaldo.
+1. Un respaldo que nadie usa se descubre roto el día que hace falta: la clave cambió, o el tablero ya no recibe ese documento. Fixed: envía uno de verdad al instalarlo y otro cada semana (`test_una_vez_por_semana_el_respaldo_envia_para_probar_que_puede`). Trade-off T380: una vez por semana y durante 15 minutos la página muestra el cálculo del respaldo.
 2. Los nodos de n8n parecen el lugar natural para calcular. Does not apply: el de código [corta a los 60 segundos](https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/task-runners.md) y no trae estas bibliotecas, y el que corre órdenes viene [apagado desde n8n 2](https://docs.n8n.io/changelog/v20-breaking-changes). Un contenedor aparte, al que se llama por HTTP, no toca al n8n del colega.
 3. Pedirle a Google otra vuelta sirve solo si falló su reloj, no si está caído, sin saldo o borrado. Y GitHub Actions no es un servidor para una aplicación, según sus términos (D5). Por eso calcula aparte.
-4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token` y `en la dirección de un despliegue anterior`, en `tablero_tormentas.test.mjs`). Trade-off T350: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule y termine la publicación siguiente.
+4. La clave queda en un servidor ajeno. Fixed: es otra, abre solo las tormentas y se anula sin parar a Google ni a la Mac (`el respaldo tiene su propio token` y `en la dirección de un despliegue anterior`, en `tablero_tormentas.test.mjs`). Trade-off T380: quien la tenga puede publicar un pronóstico de tormentas falso hasta que se anule y termine la publicación siguiente.
 5. Con dos respaldos, los dos despiertan a la vez y uno recibe un «no» del tablero, que parecería una falla. Fixed: si el tablero contesta que ya tiene uno más nuevo, calla; y desde ahí envía uno solo (`test_dos_respaldos_a_la_vez_no_se_estorban_ni_pierden_la_cuenta`). Que le ganen a Google sí es una falla.
 6. Cuatro avisos por hora durante una noche hacen que nadie los lea. Fixed: avisa a la segunda vuelta con el mismo problema, a la tercera y después cada 6 horas, también si va y viene (`tormentas-respaldo.test.mjs`). Lo que falla una vuelta sí y una no nunca avisa: el respaldo sigue andando la mitad del tiempo, y si por eso lo publicado se atrasa, avisa eso.
