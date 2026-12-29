@@ -1,5 +1,5 @@
 // Lo que cada persona elige ver y en qué orden. Solo presentación: nunca los datos, los permisos ni las reglas de gravedad.
-// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, un peso de 0 a 2 de lo que se quitó, cómo se calcula el color de cada tema, y de cada
+// Se guarda en este navegador: identificadores de secciones, temas, diseño e indicadores, si quiere ver las marcas de color, un peso de 0 a 2 de lo que se quitó, cómo se calcula el color de cada tema, y de cada
 // fórmula, su límite y los departamentos que elige. Nunca un dato, un resultado ni un nombre (docs/tablero/preferencias.md).
 import { revisaAnchos } from './anchos.js';
 import { DE_BASE, disenoDe } from './disenos.js';
@@ -26,10 +26,11 @@ export const esLaUltima = (plegadas, id) => SECCIONES.amanecio.includes(id) && S
 const CON_ORDEN = ['amanecio', 'viene', 'tarjetas', 'bloques', 'temas'];
 const SE_OCULTAN = ['tarjetas', 'bloques', 'temas'];
 /** ``ocultos``: qué quitó la persona y cuánto pesaba al quitarlo (``gravedad``, en disposicion.js): si empeora, vuelve. */
+/** ``marcas``: si quiere ver las marcas de color junto a los números. De siempre no se ven. */
 /** ``anchos``: las partes de cada sección de «Cómo amaneció» (anchos.js); vacío, los de siempre. */
 /** ``niveles``: de cada tema, cómo se calcula su color y los pesos que no son 1; solo si no es lo de siempre. */
 /** ``numeros``: los elegidos de cada tema, solo si no son los de siempre. ``formulas``: las que armó, se vean o no. */
-export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {} });
+export const DE_SIEMPRE = Object.freeze({ v: 1, orden: {}, plegadas: [], ocultos: {}, diseno: DE_BASE, numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false });
 
 // --- El orden ------------------------------------------------------------------------------------------------------
 
@@ -60,6 +61,7 @@ export function conPliegue(pref, id, plegada) {
   const demas = pref.plegadas.filter((x) => x !== id);
   return { ...pref, plegadas: plegada && SE_PLIEGAN.includes(id) && !esLaUltima(demas, id) ? [...demas, id] : demas };
 }
+export const conMarcas = (pref, marcas) => ({ ...pref, marcas });
 export const conAnchos = (pref, anchos) => ({ ...pref, anchos });
 /** Una vista ya hecha (anchos.js, REPARTOS). Lo plegado en «Lo que viene» no cambia. */
 export const conReparto = (pref, { plegadas, anchos }) => ({ ...pref, anchos, plegadas: [...pref.plegadas.filter((id) => !SECCIONES.amanecio.includes(id)), ...plegadas] });
@@ -97,7 +99,7 @@ export function sinFormula(pref, id) {
 }
 
 /** ¿Se ve como siempre? Sus fórmulas guardadas no cambian lo que se ve. */
-export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
+export const seVeDeSiempre = (pref) => pref.diseno === DE_BASE && !pref.marcas && !Object.keys(pref.numeros).length && !Object.keys(pref.niveles).length && !Object.keys(pref.anchos).length && pref.plegadas.join() === DE_SIEMPRE.plegadas.join() && Object.values(pref.orden).every((l) => !l.length) && Object.values(pref.ocultos).every((o) => !Object.keys(o).length);
 
 export const esDeSiempre = (pref) => seVeDeSiempre(pref) && !pref.formulas.length;
 /** «Volver a la vista original» no borra las fórmulas: armarlas costó, y sin elegirlas no se ven. */
@@ -126,10 +128,10 @@ export const numerosDe = (numeros, formulas) => Object.fromEntries(Object.entrie
 const nivelesDe = (x, formulas) => (esObjeto(x) ? Object.fromEntries(Object.entries(x).filter(esNivel).map(([t, { metodo, pesos }]) => [t, { metodo, pesos: sinHuerfanos(pesos, formulas) }]).filter(([, x]) => x.metodo !== DE_BASE_NIVEL || Object.keys(x.pesos).length)) : {});
 
 /** Lo que se agregó después: una vista guardada antes no lo trae. Una fórmula que ya no se entiende se salta y no se lleva la vista entera. */
-function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {} }) {
+function agregado({ diseno, numeros = {}, formulas = [], niveles = {}, anchos = {}, marcas = false }) {
   if (!esObjeto(numeros) || !Object.entries(numeros).every(([t, ids]) => esId(t) && esLista(ids)) || !Array.isArray(formulas)) return null;
   const validas = formulas.map(revisaFormula).filter(Boolean), son = validas.filter((f, k) => validas.findIndex((g) => g.id === f.id) === k).slice(0, CUANTAS);
-  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos) };
+  return { diseno: disenoDe(diseno).id, numeros: numerosDe(numeros, son), formulas: son, niveles: nivelesDe(niveles, son), anchos: revisaAnchos(anchos), marcas: marcas === true };
 }
 
 /** Si lo guardado las pliega todas, «Frente externo» se abre: lleva los avisos. */

@@ -109,7 +109,7 @@ function rumboDe(corte, de) {
 }
 /** El color y con qué se explica. ``mejora`` y ``rumbo`` no lo cambian. */
 function explica([color, regla, parcial], corte, de) {
-  return { color, parcial, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
+  return { color, parcial, dice: loQueSeVe(corte, de), corte: regla ? cortesDe(regla, de.m) : 'no llega a ninguno de alerta', mejora: mejoraDe(color, regla, corte, de), rumbo: rumboDe(corte, de), quien: DE_QUIEN[corte.estado], propuesta: corte.estado !== 'acordado', porque: corte.porque, ojo: corte.ojo || null };
 }
 
 function conCorte(corte, de) {

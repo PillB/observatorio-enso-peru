@@ -216,6 +216,20 @@ button.tb-chip { cursor: help; }
 .tb-luz path { fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; } .tb-luz-equipo path { fill-opacity: 0.22; stroke-width: 2.6; } .tb-luz-nada path { stroke-width: 3; stroke-dasharray: 3 2; }
 .tb-luz-3 { color: var(--tb-luz-3); } .tb-luz-2 { color: var(--tb-luz-2); } .tb-luz-1 { color: var(--tb-luz-1); } .tb-luz-1 path { stroke: var(--tb-luz-1-borde); } .tb-luz-0 { color: var(--tb-luz-0); }
 .tb-sem { cursor: help; }
+/* De siempre, sin las marcas: el color de un número sale al pasar por él y en su «i», y quien las quiere las prende en «Personalizar» (T480). En papel no se puede
+   pasar por un número, y con los colores del sistema la barra del tema pierde el suyo: ahí se quedan. Lo que solo decía la marca va en palabras (.tb-dice). */
+.tb-dice { display: none; }
+@media screen and (forced-colors: none) {
+  #pantallas:not(.tb-marcas) :is(.tb-tema .tb-luz svg, .tb-sem-clave) { display: none; }
+  #pantallas:not(.tb-marcas) .tb-tema .tb-luz { position: absolute; }
+  #pantallas:not(.tb-marcas) .tb-dice { display: inline; }
+  #pantallas:not(.tb-marcas) .tb-num-l { grid-template-columns: 0 auto minmax(0, 1fr); column-gap: var(--tb-junto); --tb-junto: 0.55rem; }
+  #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l { --tb-junto: 0.45rem; }
+  #pantallas:not(.tb-marcas) .tb-kpi-b .tb-suma-n { min-width: 9em; text-align: right; } /* los textos de una columna empiezan en la misma línea */
+  #pantallas:not(.tb-marcas) .tb-num-l > b { margin-left: calc(-1 * var(--tb-junto)); }
+  #pantallas:not(.tb-marcas) :is(.tb-d-tira, .tb-d-matriz) .tb-num-l > b { margin-left: 0; }
+  .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l { grid-template-columns: 0.95rem auto minmax(0, 1fr); } .tb-sala #pantallas:not(.tb-marcas) .tb-kpi-b .tb-num-l > b { margin-left: -0.35rem; } /* ahí va la flecha de subió o bajó */
+}
 /* El color del tema: 24 px para el dedo, sin alargar su renglón */
 .tb-tono, button.tb-chip { box-sizing: border-box; min-width: 24px; min-height: 24px !important; margin-block: -4px 0; }
 .tb-tono { position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: flex-end; gap: 0.35rem; padding: 0; border: 0; background: none; color: var(--fg-2); font: 600 0.82rem/1 inherit; font-family: inherit; white-space: nowrap; cursor: help; }
@@ -693,7 +707,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-orden .tb-ver { flex: 1 1 8.5rem; min-height: 44px; display: flex; align-items: center; }
   .tb-mueven { margin-left: auto; }
   .tb-mueve { min-width: 44px; }
-  .tb-plegar { min-height: 44px; }
+  .tb-plegar, label.tb-ver { min-height: 44px; }
   .tb-diseno, .tb-deptos-e label, .tb-donde summary, .tb-elige select, .tb-elige input[type='number'], .tb-lado .tb-link { min-height: 44px; } .tb-elige .tb-link { min-height: 44px; }
   .tb-mapa-hora { grid-template-columns: minmax(0, 1fr); }
   .tb-mapas { max-width: 34rem; }

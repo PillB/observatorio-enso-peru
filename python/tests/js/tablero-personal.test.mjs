@@ -87,7 +87,7 @@ test('lo guardado vuelve igual, y la vista de siempre no deja nada escrito', () 
 test('una vista guardada con las doce filas de antes se lee: el mapa toma el lugar de «No cuadra» y lo de las filas no estorba', () => {
   const de = (x) => P.lee(almacen(JSON.stringify(x)).f);
   const vieja = { v: 1, orden: { amanecio: ['adentro', 'nocuadra', 'afuera'], temas: ['salud', 'agua'] }, plegadas: ['nocuadra', 'adentro'], ocultos: { temas: { lluvia: 2 }, bloques: { entorno: 0 } } };
-  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [], niveles: {}, anchos: {} }, aviso: '' });
+  assert.deepEqual(de(vieja), { valor: { v: 1, orden: { amanecio: ['adentro', 'mapa', 'afuera'] }, plegadas: ['adentro'], ocultos: { bloques: { entorno: 0 } }, diseno: 'temas', numeros: {}, formulas: [], niveles: {}, anchos: {}, marcas: false }, aviso: '' });
 });
 
 const BUENA = { v: 1, orden: { tarjetas: ['agua'] }, plegadas: ['mapa'], ocultos: { tarjetas: { salud: 0 } } };
@@ -598,4 +598,14 @@ test('con días que el modelo no trajo no se dice que no hay nivel, y lo que sí
   const nada = 'Nada junto a ríos con crecida prevista';
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e).expuesto), [nada, 'Sin dato: faltan días del modelo de ríos', nada], 'una corrida vieja trae todos sus días');
   assert.deepEqual(['ok', 'error', 'atrasado'].map((e) => zona(e, 3).viene), ['', '; faltan días', ' atrasado'].map((x) => `ríos en rojo el mar 5 (modelo${x})`), 'la sección abierta también lo dice');
+});
+
+test('las marcas de color: de siempre no, se guardan, se deshacen y vuelven con la vista original', () => {
+  const caja = almacen(null), con = P.conMarcas(P.DE_SIEMPRE, true);
+  assert.deepEqual([P.DE_SIEMPRE.marcas, P.seVeDeSiempre(con), P.esDeSiempre(con), P.original(con).marcas], [false, false, false, false]);
+  P.guarda(caja.f, con);
+  assert.equal(P.lee(caja.f).valor.marcas, true);
+  for (const raro of ['sí', 1, null, {}]) assert.equal(P.revisa({ ...con, marcas: raro }).marcas, false, `«${raro}» no las prende`);
+  assert.equal(D.deshace(con, [[P.DE_SIEMPRE, con]]).marcas, false);
+  assert.equal(D.deshace({ ...con, plegadas: ['mapa'] }, [[P.DE_SIEMPRE, con]]).marcas, false, 'aunque otra pestaña haya cambiado algo más');
 });

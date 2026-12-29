@@ -3,7 +3,7 @@
 import { html } from '../lib/dom.js';
 import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigueBloque, recuerda } from './disposicion.js';
 import { conHecho, conPendiente, deshace, mismaVista } from './deshacer.js';
-import { conAnchos, conDiseno, conFormula, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
+import { conAnchos, conDiseno, conFormula, conMarcas, conMetodo, conNumerosDe, conOculto, conOrden, conPeso, conPliegue, conReparto, conTodos, DE_SIEMPRE, enOrden, esLaUltima, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
 import { bordes, conAncho, junta, partes, ponAnchos, REPARTOS, repartoDe } from './anchos.js';
@@ -73,13 +73,19 @@ function grupoAnchos(pref, apilada) {
     ${son.length ? html`<ul class="tb-armadas" aria-label="Ancho de cada sección">${son.map(([id, n]) => html`<li><span>${SECCION[id]}: ${Math.round(n)} de 100</span><span class="tb-mueven">${paso(id, -5, '−', 'Más angosta')}${paso(id, 5, '+', 'Más ancha')}</span></li>`)}</ul>` : ''}</section>`;
 }
 
+/** El cuadrado, el rombo, la barra y el círculo. De siempre no se ven: el color de cada número sale al pasar por él y en su «i». */
+const grupoMarcas = (pref) => html`<section class="tb-grupo-p"><h3>Marcas de color</h3>
+    <label class="tb-ver"><input type="checkbox" data-marcas ${pref.marcas ? html`checked` : ''}> <span>Mostrar una marca de color junto a cada número</span></label>
+    <p class="tb-nota">Cuadrado rojo, rombo ámbar o naranja, barra amarilla y círculo verde. Rellena, la pone un aviso oficial; en contorno, el equipo. Sin marcas, el color de un número y quién lo pone salen al pasar por él y en su «i». Esta elección también vale en el Modo sala. En papel salen siempre.</p></section>`;
+
 function ventana({ v, pref, altos, ids, pantalla, apilada, deshecho, aviso, borrador }) {
   const amanecio = pantalla === 'amanecio';
   return html`<header class="tb-dialogo-cab"><h2 id="personalizar-titulo" tabindex="-1">Personalizar «${NOMBRE[pantalla]}»</h2><button type="button" class="tb-btn" data-listo>Listo</button></header>
     <div class="tb-dialogo-cuerpo">
-      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen.</p>
+      <p>Cada cambio se ve al momento y se guarda solo en este navegador, también después de salir: quien lo use después encontrará esta vista. No cambia los datos ni lo que se ve en otros equipos. La hoja impresa y el Modo sala no la siguen, salvo las marcas de color.</p>
       ${aviso ? html`<p class="tb-aviso">${aviso}</p>` : ''}
       ${amanecio ? html`${grupoDiseno(pref)}${grupoNumeros(v.temas, { filas: v.filas, ahora: v.t, pref, borrador })}${grupoNivel(conNumeros(v.temas, v.filas, pref), pref)}` : ''}
+      ${grupoMarcas(pref)}
       ${amanecio ? grupoAnchos(pref, apilada) : ''}
       ${grupo('Secciones', apilada ? 'De arriba abajo.' : 'De izquierda a derecha y de arriba abajo. Una sección plegada deja su ancho a las demás.', seccionesDe(pref, pantalla))}
       ${amanecio ? listas(v, pref, altos, ids) : ''}
@@ -284,6 +290,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   /** Qué hace cada control de la ventana al cambiar, por su atributo. */
   const AL_CAMBIAR = {
     casilla,
+    marcas: ({ checked }) => cambia((p) => conMarcas(p, checked), checked ? 'Se ven las marcas de color.' : 'Ya no se ven las marcas de color.'),
     numero: eligeNumero,
     campo,
     metodo,
@@ -323,6 +330,9 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     aviso = escribe() || leido;
   }
 
+  /** También en la sala, donde nadie puede pasar por un número para ver su color. Lo que se ve o no lo decide tablero.css. */
+  const ponMarcas = () => raiz?.classList.toggle('tb-marcas', pref.marcas);
+
   function abre() {
     hechos = [];
     borrador = null;
@@ -351,6 +361,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       llegada = cuando;
       altos = recuerda(v.temas, altos);
       calma(v);
+      ponMarcas();
     },
     /** La vista que se dibuja, a partir de la completa. */
     vista(v) {
@@ -358,6 +369,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
       // Solo los nombres: lo de adentro no puede quedar en la memoria de la página después de salir.
       fuera = Object.fromEntries(Object.entries(suya.quitado).map(([lista, x]) => [lista, x.fuera.map((y) => y.id)]));
       pinta();
+      ponMarcas();
       const diseno = disenoDe(prueba || pref.diseno), { disposicion } = suya;
       if (raiz && !raiz.classList.contains('tb-arrastra')) ponAnchos(raiz, Object.assign({}, ...deVecinas(pref, diseno.id).map((ids) => partesDe(pref, ids, diseno.id)))); // a medio arrastrar no se mueve
       return {
@@ -367,7 +379,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     },
     /** Lo que dice la cabecera si la vista no es la de siempre: una captura enviada a otro lleva el aviso. */
     marca() {
-      const cual = PANTALLA[pantalla()], que = cual === 'amanecio' ? [...suyos(pref), ...deSecciones(cual)] : deSecciones(cual);
+      const cual = PANTALLA[pantalla()], que = [...(cual === 'amanecio' ? suyos(pref) : []), pref.marcas && 'marcas de color', ...deSecciones(cual)].filter(Boolean);
       return que.length ? html`<button type="button" class="tb-link tb-personal" data-personalizar="vista">Vista personal: ${que.join(', ')}</button>` : '';
     },
     boton: () => (PANTALLA[pantalla()] ? html`<button type="button" class="tb-btn" data-personalizar="boton">Personalizar</button>` : ''),

@@ -27,6 +27,13 @@ RENGLONES = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) :is(.
 ENCIMADOS = """() => ['.tb-tema', '.tb-kpi', '.tb-bloques > li', '.tb-lugares > li', '.tb-tema-mas'].flatMap((s) => { const l = [...document.querySelectorAll(`.tb-hoja:not([hidden]) ${s}`)].map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width);
   return l.flatMap(([a, x], k) => l.slice(k + 1).filter(([b, y]) => !a.contains(b) && x.left < y.right - 1 && y.left < x.right - 1 && x.top < y.bottom - 1.5 && y.top < x.bottom - 1.5).map(([b]) => `${s}: ${a.textContent.trim().slice(0, 30)} con ${b.textContent.trim().slice(0, 30)}`)); })"""
 
+def con_marcas(page) -> None:
+    """Prende las marcas de color como lo haría una persona: de siempre no se ven."""
+    page.locator("[data-personalizar='boton']").click()
+    page.locator("[data-marcas]").check()
+    page.locator("[data-listo]").click()
+
+
 TAMANOS = [(1366, 768, False), (1366, 600, False), (1920, 1080, False), (1920, 1080, True), (390, 844, False)]
 
 
@@ -130,6 +137,7 @@ def _fuera_de_sitio(x: dict) -> list[str]:
 @pytest.mark.browser
 def test_la_luz_del_equipo_se_explica_con_el_teclado_y_al_tocarla_sin_cambiar_el_mapa(abre, dia_con_modelos):  # noqa: F811
     page, _ = abre(dia_con_modelos)
+    con_marcas(page)
     boton = page.locator(".tb-num:has(.tb-sem)").first
     luz, globo, antes = boton.locator(".tb-sem"), page.locator("#explica"), boton.get_attribute("aria-pressed")
     caja = luz.bounding_box()

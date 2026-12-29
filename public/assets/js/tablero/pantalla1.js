@@ -75,7 +75,7 @@ const alPie = (sueltas, viejos, dichos, fuera) => html`<div class="tb-contexto">
 /** El doble control entre lo de afuera y lo de adentro: no ocupa la pantalla, pero está a un clic. */
 function porVerificar(contraste) {
   const n = contraste && !contraste.sinInterno ? contraste.lineas.flatMap((x) => x.incluye).length : 0;
-  return n ? html`<button type="button" class="tb-verificar" data-todas title="Frente externo contra frente interno">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
+  return n ? html`<button type="button" class="tb-verificar" data-todas title="Lo que no cuadra entre el frente externo y el interno, o falta comprobar">Por verificar <b>${fmtNumber(n)}</b></button>` : '';
 }
 
 /** El botón que prende y apaga los departamentos: solo en los dos diseños que cambia, y no donde la vista no es de nadie. */

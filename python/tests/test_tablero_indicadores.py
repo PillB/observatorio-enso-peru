@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from test_geo_console import _need_node
+from test_tablero_maqueta import con_marcas
 from test_tablero_pantallas import (  # noqa: F401
     AXE,
     DESBORDES,
@@ -169,6 +170,7 @@ def test_el_semaforo_dice_su_color_con_palabras_de_quien_es_y_por_que(abre, dia_
     """Los cortes son los publicados. Si el equipo los cambia, esta prueba sigue: compara la pantalla con lo que dice la ventana."""
     page, _ = abre(_con_dengue_en_alza(dia_real), ancho=ancho, alto=alto)
     page.emulate_media(color_scheme=tema)
+    con_marcas(page)
     bandera = _kpi(page, "dengue").locator(".tb-sem")
     color = bandera.locator(".visually-hidden").text_content().split(",")[0]  # a la vista, solo su color y su forma
     assert color in ("Rojo", "Ámbar", "Verde")
