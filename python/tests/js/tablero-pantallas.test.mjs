@@ -928,3 +928,11 @@ test('el aviso de quebradas no se lee como un huaico: ni en la fila, ni en la ci
   assert.deepEqual([...detalle.matchAll(/Nivel (\d):<\/strong> ([^<,.]+)/g)].map((m) => [m[1], m[2].split(' ').at(-1)]), [['4', 'extrema'], ['3', 'fuerte'], ['2', 'moderada'], ['1', 'aviso']]);
   assert.doesNotMatch(String(detalleDimension(filas.find((x) => x.id === 'lluvia'), AHORA)), /Qué significa cada nivel/);
 });
+
+test('con dos secciones plegadas y todos los temas en verde, la tira angosta también lo dice', async () => {
+  const { DISPOSICION } = await import(new URL('../../../public/assets/js/tablero/paneles.js', import.meta.url));
+  const v = deDocs(copia(), AHORA), verde = (t) => ({ ...t, color: { ...t.color, rango: 0, chip: 'r0', palabra: 'Verde', equipo: true, mandan: [], tapados: [] } });
+  const html = String(pantalla1({ ...v, temas: v.temas.map(verde), sueltas: [], disposicion: { ...DISPOSICION, pliega: true, plegadas: ['afuera', 'mapa'] } }, AHORA));
+  const tira = /data-seccion="afuera".*?<span class="tb-peor">(.*?)<\/header>/s.exec(html)?.[1] || '';
+  assert.match(tira.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), /Verde: 5 temas/);
+});
