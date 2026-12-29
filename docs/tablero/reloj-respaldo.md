@@ -1,6 +1,6 @@
 # El reloj del Tablero en Cloudflare
 
-**Estado: escrito y probado, sin instalar.** Falta el permiso de GitHub, que solo puede crear el propietario.
+**Estado: instalado en Cloudflare el 28 de diciembre de 2026, apagado.** Falta el permiso de GitHub, que solo puede crear el propietario.
 
 El Tablero tiene dos relojes en paralelo, para que uno cubra al otro: el de n8n ([n8n](../n8n.md#reloj-del-tablero)) y este. Cada 15 minutos
 este mira [api/tablero/salud](https://enso-peru.pages.dev/api/tablero/salud) y pide una corrida solo si falta un documento. Con n8n al día no pide

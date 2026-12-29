@@ -186,19 +186,27 @@ def promedios(id_: str, dias: dict, hoy: date) -> Optional[dict]:
     return _serie(desde, 7, [_promedio(id_, dias, s) for s in semanas], 0, [_promedio(id_, dias, s - UN_ANIO) for s in semanas])
 
 
-def _de(i: dict, memoria: dict, ahora: datetime) -> Optional[dict]:
+def _fechas(indicadores: list[dict]) -> dict[str, Optional[str]]:
+    """Familia → hasta cuándo llega su dato del país. Un departamento con 1 a 4 personas no da su número y viene sin fecha, pero sus
+    semanas anteriores sí se conocen: son las de la misma sala."""
+    return {i["id"].partition(":")[0]: i["datosHasta"] for i in indicadores if i["id"].endswith(":PE")}
+
+
+def _de(i: dict, memoria: dict, ahora: datetime, fechas: dict[str, Optional[str]]) -> Optional[dict]:
     id_, hoy = i["id"], ahora.astimezone(LIMA).date()
     if id_ == PROMEDIO:
         return promedios(id_, memoria["dias"].get(id_, {}), hoy)
     if id_ in DIARIOS:
         return diaria(id_, memoria["dias"].get(id_, {}), hoy)
-    if id_ not in memoria["semanas"] or not i["datosHasta"]:
+    datos_hasta = i["datosHasta"] or fechas.get(id_.partition(":")[0])
+    if id_ not in memoria["semanas"] or not datos_hasta:
         return None
-    return semanal(id_, memoria["semanas"][id_], desde_iso(i["datosHasta"]).astimezone(LIMA).date())
+    return semanal(id_, memoria["semanas"][id_], desde_iso(datos_hasta).astimezone(LIMA).date())
 
 
 def agrega(estado: dict, indicadores: list[dict], ahora: datetime) -> None:
     memoria = anota(estado, indicadores, ahora)
-    for i, serie in [(i, _de(i, memoria, ahora)) for i in indicadores]:  # todas o ninguna
+    fechas = _fechas(indicadores)
+    for i, serie in [(i, _de(i, memoria, ahora, fechas)) for i in indicadores]:  # todas o ninguna
         if serie:
             i["serie"] = serie
