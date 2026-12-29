@@ -67,6 +67,9 @@ se descarga el .zip y se ejecuta `INSTALAR`, que conserva el token (`docs/servid
     termina en rojo (`test_someone_hears_of_a_published_kit_that_did_not_pass`).
 16. ¿Y si otro programa del equipo mira los argumentos de `curl` y ve el token? Fixed: va por la entrada
     (`test_the_token_is_not_in_the_list_of_processes`).
+17. ¿Y si la red le da a `api.github.com` una dirección interna? El recolector publicaba igual y VERIFICAR decía «no hay conexión con GitHub»:
+    pasó en una máquina de la CI el 29 de diciembre. Fixed: esa revisión pide una dirección fija y su certificado prueba quién contesta, así
+    que no mira la red (`test_the_check_reaches_github_where_the_network_gives_it_a_private_address`). Las fuentes siguen protegidas.
 
 ## Compensaciones
 

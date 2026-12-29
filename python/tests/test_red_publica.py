@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import http.server
+import inspect
 import socket
 import threading
+from pathlib import Path
 
 import httpx
 import pytest
@@ -318,6 +320,22 @@ def test_a_redirect_to_the_local_network_is_not_followed():
     assert asked == ["https://www.senamhi.gob.pe/"]
 
 
+def test_the_check_reaches_github_where_the_network_gives_it_a_private_address(local_server, monkeypatch):
+    """Una red puede dar una dirección interna a api.github.com; el recolector publica por ahí igual, y VERIFICAR decía «no hay conexión con
+    GitHub» (una máquina de la CI, el 29-12-2026). La dirección es fija, y quién contesta lo prueba su certificado."""
+    from tools import collector_check as chk
+
+    port, seen = local_server
+    _resolve(monkeypatch, "127.0.0.1")
+    url = f"http://github.example.pe:{port}/repos/x"
+    with chk._github_client() as client:
+        assert client.get(url).text == "router"
+    seen.clear()
+    with chk._client() as client, pytest.raises(httpx.ConnectError):  # el que lee las fuentes sigue protegido
+        client.get(url)
+    assert seen == []
+
+
 def test_every_client_that_asks_from_the_kit_is_protected():
     """Las páginas ajenas se piden con ``httpx.Client``: en el kit ninguno se crea sin la protección, salvo los que solo
     hablan con la API de GitHub y los de ``enso`` que usa el sitio en Actions y el recolector no llama."""
@@ -334,8 +352,16 @@ def test_every_client_that_asks_from_the_kit_is_protected():
             bare.add(rel.removeprefix("python/"))
         loose += [f"{rel}: {m.group(1)}" for m in re.finditer(r"httpx\.(?:get|post|stream)\((.{0,40})", text)
                   if not m.group(1).startswith('f"https://api.github.com/')]
-    assert bare == {"tools/collector_service.py", "enso/fetch.py", "enso/sourcefeed.py", "enso/tablero/ext_envio.py", "enso/tablero/pro_red.py"}
+    assert bare == {"tools/collector_service.py", "tools/collector_check.py", "enso/fetch.py", "enso/sourcefeed.py", "enso/tablero/ext_envio.py", "enso/tablero/pro_red.py"}
     assert loose == []
+
+
+def test_only_the_check_of_the_connection_uses_the_client_without_protection():
+    from tools import collector_check
+
+    check = Path(collector_check.__file__).read_text(encoding="utf-8")
+    assert check.count("httpx.Client(") == 2 and check.count("_github_client()") == 2  # su definición y un uso
+    assert "with _github_client() as c:" in inspect.getsource(collector_check.check_internet)
 
 
 def test_the_probe_of_the_registry_does_not_reach_the_local_network(local_server):
