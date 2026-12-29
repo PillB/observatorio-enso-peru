@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { deDocs } from './tablero_vista.mjs';
+
 const JS = new URL('../../../public/assets/js/tablero/', import.meta.url);
 const CONTRATO = new URL('../../../docs/tablero/contrato/', import.meta.url);
 const { contrastar } = await import(new URL('contraste.js', JS));
@@ -12,7 +14,7 @@ const { agrupa, detalleFuentes, detalleVencidos, estadoFuentes, franja, plazo } 
 const { adentro, afuera, fuentesAlDia, vencidos } = await import(new URL('modelo1.js', JS));
 const { diasTabla, lluvia, medidas, modelos, porDecidir, proximo, senales, zonas } = await import(new URL('modelo2.js', JS));
 const { agencias, peligros, reapertura } = await import(new URL('modelo3.js', JS));
-const { CABEN, detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
+const { detalleDimension, pantalla1 } = await import(new URL('pantalla1.js', JS));
 const { filaMedida, pantalla2 } = await import(new URL('pantalla2.js', JS));
 const { abrirDetalle } = await import(new URL('piezas.js', JS));
 
@@ -95,7 +97,7 @@ function todo(docs) {
   const filas = afuera(docs, t), bloques = adentro(docs.interno, t, tabla), v = { t, docs, agencias: tabla, filas, proximo: proximo(docs, t) };
   for (const x of contraste.lineas) x.zona = x.lugar;
   return [
-    pantalla1({ ...v, contraste, bloques, demo: {} }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
+    pantalla1({ ...deDocs(docs, t, tabla), proximo: v.proximo }, t), ...contraste.lineas.map((l) => JSON.stringify([l.titulo, l.evidencias])),
     pantalla2({ tabla: lluvia(docs, t), dias: diasTabla(t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), avances: [], corrida: null, demo: {}, hayInterno: true }, t),
     ...['continuidad', 'infraestructura', 'salud_personal', 'equipo_seguridad', 'entorno', 'inspeccion'].map((x) => registros(x, v, zona)), ...filas.map((f) => detalleDimension(f, t)),
     tablaMedidas(v), tablaPeligros(peligros(v)), detalleVencidos(bloques, t, (tipo, a) => a),
@@ -212,24 +214,23 @@ test('vencidos: un reporte que está vencido y además figura como faltante cuen
 
 test('la franja dice de quién es el corte y solo abre lista donde hay algo que ver', () => {
   const dice = (docs, bloques) => franja({ docs, bloques, t: AHORA });
-  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte de afuera', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
+  assert.deepEqual(dice(DOCS, adentro(DOCS.interno, AHORA)).map((x) => [x.que, x.cuanto, x.abre]), [['Corte externo', '07:00', ''], ['Fuentes al día', '3 de 5', 'fuentes'], ['Datos internos vencidos', '1', 'vencidos']]);
   assert.deepEqual(dice({ externo: null }, null).map((x) => [x.cuanto, x.abre]), [['sin dato', ''], ['sin dato', ''], ['sin dato', '']]);
   assert.equal(dice(DOCS, [{ vencidos: 0 }])[2].abre, '');
 });
 
 // --- T18 -----------------------------------------------------------------------------------------------------------
 
-test('«Ver todo» cuenta todos los casos, no solo los que no cupieron', () => {
-  const linea = (n) => ({ resultado: 'no_cuadra', titulo: 'x', zona: 'y', accion: 'z', evidencias: [], incluye: Array(n).fill(0) });
-  const pie = (...l) => texto(pantalla1({ filas: [], bloques: null, contraste: { lineas: l, cuadran: 1, faltan: 0 }, proximo: null, demo: {} }, AHORA));
-  assert.match(pie(...Array.from({ length: CABEN }, () => linea(1)), linea(3)), new RegExp(`Ver todo \\(${CABEN + 3}\\) `));
-  assert.doesNotMatch(pie(...Array.from({ length: CABEN }, () => linea(1))), /Ver todo/);
+test('lo que hay que verificar se cuenta al pie de la pantalla, abre la lista entera y no sale si no hay nada', () => {
+  const con = (contraste) => /<button[^>]*data-todas[^>]*>Por verificar <b>(\d+)<\/b>/.exec(String(pantalla1({ ...deDocs(DOCS, AHORA), contraste }, AHORA)))?.[1];
+  const lineas = (n) => Array.from({ length: n }, () => ({ incluye: [{}, {}] }));
+  assert.deepEqual([con({ lineas: lineas(6) }), con({ lineas: [] }), con({ lineas: lineas(6), sinInterno: true })], ['12', undefined, undefined], 'cuenta casos, no grupos');
 });
 
 test('una ventana con datos inventados dice cuáles', () => {
   const d = { open: true, querySelector: () => ({ focus() {} }) };
   abrirDetalle(d, 'Lluvia', '', { interno: true, prospectiva: false });
-  assert.match(texto(d.innerHTML), /Lluvia Adentro: datos de ejemplo Cerrar/);
+  assert.match(texto(d.innerHTML), /Lluvia Frente interno: datos de ejemplo Cerrar/);
   abrirDetalle(d, 'Lluvia', '', { interno: false, prospectiva: false });
   assert.doesNotMatch(d.innerHTML, /ejemplo/);
 });

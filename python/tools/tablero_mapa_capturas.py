@@ -44,7 +44,7 @@ def servidor(publico: Path):
 
 
 def _api(datos: dict, cuenta: bool):
-    publicos = {"tormentas": datos["tormentas"]}
+    publicos = {"tormentas": datos["tormentas"], "publico": datos["estado"]["externo"]}
     respuestas = {"estado": datos["estado"], "ayer": datos["ayer"], **publicos}
 
     def atiende(ruta):
@@ -130,7 +130,7 @@ class Camara:
             return p.evaluate("""async () => {
               const de = (m) => import(`/assets/js/tablero/${m}.js`);
               const [m1, p3, sub] = await Promise.all([de('modelo1'), de('pantalla3'), de('subpestanas')]);
-              return { Afuera: m1.DIMENSIONES, Adentro: p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.map((s) => [s.id, s.nombre]) };
+              return { 'Frente externo': m1.DIMENSIONES, 'Frente interno': p3.BLOQUES, Decidir: p3.DECIDIR, publicas: sub.SUBPESTANAS.map((s) => [s.id, s.nombre]) };
             }""")
 
 
@@ -182,7 +182,7 @@ def pantallas(fuente: dict, temas: dict, nuevo: str) -> list[dict]:
     """Qué hay que abrir para cada pantalla del mapa: dirección, qué esperar y dónde está cada lugar."""
     comunes, salida = fuente["comunes"]["lugares"], _fijas(fuente, temas, nuevo)
     detalle = fuente["detalle"]["lugares"]
-    for tema, _ in temas["Afuera"] + temas["Adentro"] + temas["Decidir"]:
+    for tema, _ in temas["Frente externo"] + temas["Frente interno"] + temas["Decidir"]:
         salida.append({"id": f"detalle/{tema}", "ruta": f"#/detalle/{tema}", "cuenta": True, "espera": ".tb-p3", "lugares": [*comunes, *_con_id(detalle, f"detalle/{tema}")]})
     publico = next(p for p in fuente["pantallas"] if p["id"] == "publico")["lugares"]
     for id_, _ in temas["publicas"]:

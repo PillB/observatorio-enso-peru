@@ -95,9 +95,11 @@ export function geografia({ avisa, pide = pideJson }) {
   };
   return {
     datos,
+    /** El país y los distritos de esos departamentos. */
+    trae: (deptos) => Promise.all([trae('assets/peru-map.json', (x) => { datos.pais = x; }), ...deptos.map((d) => trae(`assets/distritos/${d}.json`, (x) => { datos.distritos[d] = x.districts; }))]),
     async para(cortes) {
       const deptos = new Set(provincias(cortes).map(([c]) => c.slice(0, 2)));
-      await Promise.all([trae('assets/peru-map.json', (x) => { datos.pais = x; }), ...[...deptos].map((d) => trae(`assets/distritos/${d}.json`, (x) => { datos.distritos[d] = x.districts; }))]);
+      await this.trae([...deptos]);
     },
   };
 }

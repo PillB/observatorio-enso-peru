@@ -59,9 +59,9 @@ test('una lectura vieja no borra el rojo que sigue vigente', () => {
 test('en pantalla el aviso ocupa el lugar del corte; en papel van los dos; una fila de ejemplo no tapa un aviso', () => {
   const oficiales = lee(feed([aviso('l', 'lluvias', 3)]), AHORA), v = { docs: { externo: null }, bloques: null, t: AHORA, oficiales, filas: [FILA('lluvia', 'r3')] };
   const que = (x, papel) => franja(x, papel).map((d) => d.que);
-  assert.equal(que({ ...v, demo: { externo: false } })[0], 'Corte de afuera');
+  assert.equal(que({ ...v, demo: { externo: false } })[0], 'Corte externo');
   assert.deepEqual(que({ ...v, demo: { externo: true } }), ['Aviso rojo', 'Fuentes al día', 'Datos internos vencidos']);
-  assert.deepEqual(que({ ...v, demo: { externo: true } }, true).slice(0, 2), ['Aviso rojo', 'Corte de afuera']);
+  assert.deepEqual(que({ ...v, demo: { externo: true } }, true).slice(0, 2), ['Aviso rojo', 'Corte externo']);
 });
 
 test('la ventana de un peligro lista solo los suyos, y sin lectura no dice que no hay avisos', () => {
@@ -198,7 +198,7 @@ test('sin avisos leídos, un corte viejo sigue en la franja; un aviso de verdad 
   const t = Date.parse('2027-01-05T06:00:00Z'), externo = (corte) => ({ corte, fuentes: [], indicadores: [] });
   const primero = (corte, oficiales) => franja({ docs: { externo: externo(corte) }, bloques: [], t, oficiales, filas: [] })[0].que;
   const rojo = { ...SIN_LEER, estado: 'viejo', motivos: [{ motivo: 'Calor', rango: 3 }] };
-  assert.equal(primero('2027-01-04T12:00:00Z', SIN_LEER), 'Corte de afuera');
+  assert.equal(primero('2027-01-04T12:00:00Z', SIN_LEER), 'Corte externo');
   assert.equal(primero('2027-01-05T05:00:00Z', SIN_LEER), 'Avisos oficiales');
   assert.equal(primero('2027-01-04T12:00:00Z', rojo), 'Aviso rojo');
 });
@@ -210,7 +210,7 @@ test('combustible y medicinas van en su tema, y un rojo del tablero dice que lo 
   pone('emergencia-suministro:1', 'transporte', { nombre: 'Suministro de gas natural en emergencia', valor: null, ambito: { nivel: 'departamento', codigo: '23', nombre: 'Tacna' } });
   externo.generadoEn = iso(-1);
   const filas = reune(vista({ externo, interno: null }), NADA), de = (id) => filas.find((f) => f.id === id);
-  assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Combustible y gas', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
+  assert.deepEqual(['familia-combustible', 'familia-medicinas'].map((id) => [de(id).grupo, de(id).ir.href]), [['Energía', '#/detalle/combustible'], ['Medicinas', '#/detalle/medicinas']]);
   assert.deepEqual([de('tema-combustible').clase, de('tema-combustible').chip[0]], ['riesgo', 'r3']);
   assert.match(de('tema-combustible').origen, /^Criterio del tablero$/);
 });
@@ -223,8 +223,8 @@ const panelDe = (pagina, id) => pagina.split('<section ').find((x) => x.includes
 test('lo de ejemplo se dice una vez por panel, con su parte, y solo en el que la usa', () => {
   const pagina = (demo) => String(pantalla4(reune({ ...vista(), demo }, NADA), AHORA));
   const interno = pagina({ interno: true });
-  for (const [id, n] of [['desempeno', 1], ['riesgo', 1], ['alerta', 0], ['metrica', 0]]) assert.equal(veces(panelDe(interno, id), 'Adentro: datos de ejemplo'), n, id);
-  assert.match(panelDe(pagina({ externo: true }), 'alerta'), /Afuera: datos de ejemplo/);
+  for (const [id, n] of [['desempeno', 1], ['riesgo', 1], ['alerta', 0], ['metrica', 0]]) assert.equal(veces(panelDe(interno, id), 'Frente interno: datos de ejemplo'), n, id);
+  assert.match(panelDe(pagina({ externo: true }), 'alerta'), /Frente externo: datos de ejemplo/);
   assert.equal(veces(pagina({}), 'datos de ejemplo'), 0);
 });
 

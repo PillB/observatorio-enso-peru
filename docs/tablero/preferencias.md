@@ -1,31 +1,29 @@
 # La vista de cada persona
 
-Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Afuera» tenga más
+Pedido del propietario del 26 de diciembre de 2026: plegar «No cuadra» de costado para que «Frente externo» tenga más
 información, y que cada persona elija los temas y el orden de las secciones.
 
 ## Qué se puede hacer
 
 | Dónde | Qué | Cómo |
 |---|---|---|
-| Las dos pantallas | Plegar una sección a un lado: «No cuadra», «Adentro», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
+| Las dos pantallas | Plegar una sección a un lado: «Mapa», «Frente interno», «Riesgo, capacidad y recuperación» o «Medidas y señales» | Se toca su título. Para abrirla, se toca cualquier parte de la tira |
 | Las dos pantallas | Ordenar las secciones | «Personalizar», con las flechas |
-| «Cómo amaneció» | Ordenar y quitar temas de «Afuera» y bloques de «Adentro» | «Personalizar» |
+| «Cómo amaneció» | Ordenar y quitar temas de «Frente externo» y bloques de «Frente interno» | «Personalizar» |
 
-**«No cuadra» empieza plegada** (pedido del propietario del 28 de diciembre; T185), para que «Afuera» tenga su ancho desde que se
-abre la página. La tira dice cuántos casos no cuadran y nombra los primeros; un clic la abre y, desde ahí, manda lo que
-eligió cada persona. En papel y en el Modo sala va abierta: ahí nadie puede abrirla.
+**Desde el rediseño del 28 de diciembre** ([ronda](../rondas/2026-12-28-tablero-cinco-temas.md)) «Frente externo» son cinco temas y el mapa ocupa el
+lugar de «No cuadra». Una vista guardada antes se sigue leyendo: el lugar que alguien le dio a «No cuadra» pasa al mapa, y el orden de las
+filas viejas se ignora. Lo que sigue en este documento sobre «No cuadra» y las doce filas explica cómo se decidió entonces.
 
 Cada cambio se ve al momento y se guarda solo en ese navegador. «Deshacer estos cambios» vuelve a como estaba al abrir la
 ventana; «Volver a la vista original» borra todo, y también queda borrado si se vuelve a mano.
 
-**Lo que se gana al plegar.** Con «No cuadra» plegada, a 1366 × 768 «Afuera» pasa de 467 a 790 px. En ese ancho cada fila
-agrega lo que antes pedía abrir su detalle: los otros niveles y sus lugares, dónde es más alta la cifra, las otras cifras del
-tema y, si no son los de la fila, quién lo dice y de cuándo es. La tira de «No cuadra» sigue diciendo cuántos casos hay y de
-quién son. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la de «Riesgo» lleva una línea por
+**Lo que se gana al plegar.** Con el mapa plegado, los cinco temas pasan a ocupar casi el doble y sus números se leen de más lejos. La
+tira del mapa nombra los tres departamentos donde coinciden más temas. Una tira sin datos dice «s/d», nunca cero, y «Ninguna» solo de lo que sí llegó: la de «Riesgo» lleva una línea por
 cada peligro con nivel, venga del modelo que venga, y dice si a un modelo le faltan días o no llegó. En «Lo que viene» se gana ancho, no filas (T184).
 
 **Lo que no se puede perder de vista.** Un tema en rojo o naranja, uno que lo estaba cuando su fuente calló, un peligro sin
-dato, los muertos y desaparecidos, el estado de El Niño, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
+dato, el sistema sanitario (dengue, camas, fallecidos), el estado de El Niño, que va al pie, y cuántas agencias atienden. Un tema quitado vuelve solo si sube su
 nivel; el que solo trae un conteo, no (T180). Al pie de la sección
 se lee cada día qué está fuera, con su cifra de hoy, y «Mostrar todo». La cabecera dice «Vista personal».
 
@@ -38,24 +36,18 @@ completa. Ningún dato se pide, se borra ni se envía.
 |---|---|
 | `preferencias.js` | Qué se guarda, cómo se revisa al leerlo y cómo se mueve algo de lugar |
 | `disposicion.js` | Qué no se puede quitar, qué vuelve, y en qué orden queda |
-| `masdatos.js` | Qué agrega una fila cuando sobra ancho |
 | `paneles.js` | Los paneles, las tiras y la línea de lo quitado |
 | `personalizar.js` | La ventana y el estado de la vista durante la visita |
 
 En `localStorage`, clave `enso-tablero-preferencias-v1`, identificadores y un peso de 0 a 2; nunca una cifra, un nombre ni un lugar:
-`{"v":1,"orden":{"amanecio":[…],"viene":[…],"temas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"temas":{"salud":0}}}`.
+`{"v":1,"orden":{"amanecio":[…],"viene":[…],"tarjetas":[…],"bloques":[…]},"plegadas":[…],"ocultos":{"tarjetas":{"enfermedades":0}}}`.
 El peso junto a cada tema quitado es el de ese día (2 en amarillo o más, 1 sin dato, 0 lo demás): con eso se sabe si
 empeoró. Si después se calma con el tablero abierto, baja a 0, para que el próximo amarillo cuente como nuevo (T171); solo cuenta un dato que llegó después del último cambio hecho en otra pestaña. Se guarda lo quitado y no lo visible, para que un tema nuevo se vea. Lo que no se entiende no se usa: se muestra la
 vista original y se dice.
 
-**Para agregar un tema** no hay que tocar estas reglas: entra detrás de su vecino. Si trae un estado oficial sin color, va en
-`FIJOS`; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
+**Para agregar una fila** se pone en un tema de `temas.js`; si no, sale al pie. Si trae un estado oficial sin color, se deja al pie, donde
+nadie la puede quitar; una prueba con el día archivado lo reclama. **Una sección** va en `SECCIONES`, con su nombre en `SECCION`. Si se
 puede plegar, también en `SE_PLIEGAN`, con su resumen: lo que no se puede dejar de saber con ella cerrada, y qué dice sin datos.
-
-**Si «Afuera» pasa a venir por grupos** (crisis, riesgo, lo demás), como propone el PR 293: se probó con esa versión, a
-1366 × 768. Plegar, quitar y ordenar secciones funcionan igual, y una crisis no se puede quitar aunque sea un conteo. El orden
-propio de los temas vale dentro de cada grupo y nivel, pero `delGrupo` vuelve a ordenar por hora al dibujar: al unirlas, ese
-último orden va antes de `personaliza` y no después.
 
 ## Qué dicen las normas y cómo lo hacen otros
 
@@ -79,7 +71,7 @@ web: se usan por analogía.
 
 Las compensaciones (`T170` a `T185`) están en [su ronda](../rondas/2026-12-28-vista-personal-del-tablero.md#compensaciones).
 
-**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Afuera» en dos columnas (en un mal día con una fuente
+**1. Qué hacer con el ancho que se gana.** Alternativas: las filas de «Frente externo» en dos columnas (en un mal día con una fuente
 callada se pasaba de la pantalla, 779 de 768 px) o la misma fila más ancha y nada más (el pedido era más información). Elegida:
 una columna más en cada fila, que entró en los 44 casos medidos con días inventados. Con los datos del 24 de diciembre no entró
 (849 de 768 px): se le puso un tope de letras, y ahora entra.
@@ -91,13 +83,13 @@ una columna más en cada fila, que entró en los 44 casos medidos con días inve
    `test_en_un_dia_real_plegar_no_hace_mas_alto_lo_que_viene`. En ventanas de menos de 720 px de alto, Trade-off T175.
 3. En la ventana real de una portátil no había tres columnas. Fixed: `test_en_lo_que_el_navegador_deja_de_una_portatil_siguen_las_tres_columnas`.
 4. La cifra de un modelo o de otra institución se lee como un aviso de la fila. Fixed: se rotula, nunca pinta y lleva su fuente y
-   su fecha, `test_cada_cifra_que_se_agrega_en_un_dia_real_va_con_su_fuente`.
+   su fecha, una prueba que se retiró con esa columna, el 28 de diciembre.
 5. Quien no pliega no sabe que esa información existe. Fixed: «No cuadra» empieza plegada, así que se ve desde el primer día.
 6. Plegar «Riesgo» esconde un río o un deslizamiento en rojo, o que a su modelo le falta algo. Fixed: la tira sale de lo que llegó y
    no de una lista, «todo peligro con nivel que «Riesgo» abierta nombra…», `test_con_los_modelos_de_verdad_riesgo_plegada_nombra_todo_peligro_de_la_tabla`
    y «con días que el modelo no trajo…». De las señales queda el nombre: Trade-off T183.
 7. Con «No cuadra» plegada desde el inicio, nadie abre lo que hay que verificar. La tira dice la cuenta, en negrita si hay alguno, y
-   los nombres: `test_no_cuadra_empieza_plegada_con_sus_casos_a_la_vista_y_quien_la_abre_la_encuentra_abierta`. Lo que hay que hacer con
+   los nombres: una prueba que se retiró al pasar «No cuadra» a «Por verificar». Lo que hay que hacer con
    cada caso queda a un clic: Trade-off T185.
 
 **2. Qué se puede quitar.** Alternativas: todo, con una advertencia (nadie lee la misma advertencia cada mañana) o nada en
@@ -107,7 +99,7 @@ vuelve si empeora.
 1. Sube a naranja y nadie lo ve. Fixed: `test_un_tema_quitado_vuelve_solo_cuando_sube_a_naranja_y_no_se_va_si_la_fuente_calla`.
 2. La fuente calla justo entonces. Fixed: la misma prueba. Al recargar esa memoria se pierde: Trade-off T176.
 3. Un aviso que ya terminó lo mantiene a la vista para siempre. Fixed: «un aviso rojo que llegó a su término ya no es una alerta».
-   Al revés, un estado oficial sin color empeora y no vuelve. Fixed: `test_todo_estado_oficial_sin_color_es_de_un_tema_que_no_se_puede_quitar`.
+   Al revés, un estado oficial sin color empeora y no vuelve. Fixed: `test_todo_estado_oficial_sin_color_se_ve_siempre_al_pie_de_los_cinco_temas`.
 4. Se quitó hace un mes y ya nadie se acuerda. Trade-off T171; la línea del pie lo dice cada día con su cifra.
 5. Alguien manda una captura y quien la recibe cree que es todo. Fixed: la cabecera dice «Vista personal: 1 quitado».
 6. Un grupo o nivel que este código no conoce. Fixed: no se puede quitar, «un grupo que este código no conoce».
@@ -117,7 +109,7 @@ gravedad (el orden no serviría). Elegida: rojo, naranja y después el orden de 
 
 1. En un día normal, la pantalla de siempre cambia sin que nadie lo pida. Fixed: sin orden guardado no se mueve nada, «lo guardado vuelve igual…».
 2. Un tema cambia de lugar solo. Trade-off T172: solo al subir o bajar de naranja o rojo.
-3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Afuera» viene por grupos…».
+3. Por grupos, un conteo pasa sobre un rojo. Fixed: «si «Frente externo» viene por grupos…».
 4. Una combinación que nadie pensó pierde un tema. Fixed: 3 000 días y vistas al azar, «con 3 000 días y vistas al azar…».
 5. Lo que se ve y lo que lee el teclado van en distinto orden. Fixed: `test_apiladas_se_leen_en_el_orden_en_que_se_ven`.
 

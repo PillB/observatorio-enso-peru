@@ -458,7 +458,7 @@ LEEN_ROBOTS_FUERA = {
     ".github/scripts/registry-pr.cjs": 2,
     ".github/workflows/probe-sources.yml": 4,
     "functions/_lib/boletin-subs.js": 1,
-    "n8n/build.mjs": 4,
+    "n8n/build.mjs": 3,
     "n8n/lib/relay.js": 7,
     "n8n/lib/robots.js": 14,
     "n8n/nodes/analizar.js": 8,

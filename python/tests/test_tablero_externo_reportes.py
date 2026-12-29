@@ -236,4 +236,4 @@ def test_lo_manual_sale_sin_dato_con_su_motivo():
 
 def test_el_impacto_tiene_sus_cinco_huecos():
     ids = {i["id"] for i in _manual()["indicadores"]}
-    assert {f"impacto-{k}:PE" for k in ("fallecidos", "desaparecidos", "heridos", "damnificados", "afectados")} < ids
+    assert {f"impacto-{k}:PE" for k in ("fallecidos", "desaparecidos", "heridos", "damnificados", "afectados")} == ids

@@ -46,7 +46,7 @@ function deAvisos(o, t) {
   return [todos, ...[...(o?.motivos || [])].sort((a, b) => b.rango - a.rango).map(uno)];
 }
 
-// --- Afuera -------------------------------------------------------------------------------------------------------
+// --- Frente externo -------------------------------------------------------------------------------------------------------
 
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
 const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
@@ -98,10 +98,10 @@ const deLluvia = ({ proximo, demo }) => ({
 
 function deContraste({ contraste: c, demo }) {
   const nada = c.sinInterno, texto = nada ? 'Sin datos internos no hay con qué comparar' : `${son(c.noCuadran, 'no cuadra', 'no cuadran')}, ${son(c.cuadran, 'cuadra', 'cuadran')} y ${son(c.faltan, 'comparación sin dato', 'comparaciones sin dato')}`;
-  return { id: 'contraste', clase: 'riesgo', titulo: 'Lo que no cuadra', chip: nada ? ['sin_dato', 'Sin dato'] : ['conteo', 'Conteo'], texto, hora: null, origen: 'Afuera contra adentro', ejemplo: demo.interno && 'interno', ir: { href: '#/', texto: 'Cómo amaneció' }, abre: ['todas', ''] };
+  return { id: 'contraste', clase: 'riesgo', titulo: 'Lo que no cuadra', chip: nada ? ['sin_dato', 'Sin dato'] : ['conteo', 'Conteo'], texto, hora: null, origen: 'Frente externo contra frente interno', ejemplo: demo.interno && 'interno', ir: { href: '#/', texto: 'Cómo amaneció' }, abre: ['todas', ''] };
 }
 
-// --- Adentro y desempeño -------------------------------------------------------------------------------------------
+// --- Frente interno y desempeño -------------------------------------------------------------------------------------------
 
 const deBloque = (demo) => (b) => ({
   id: `bloque-${b.id}`, clase: 'desempeno', titulo: b.titulo, chip: b.vencidos ? ['vencido', son(b.vencidos, 'vencido', 'vencidos')] : ['conteo', 'Al día'], texto: html`<b>${b.grande}</b> ${b.texto}`, hora: b.hora, origen: 'Datos internos', ejemplo: demo.interno && 'interno', ir: { href: `#/detalle/${b.id}`, texto: 'Detalle' }, abre: ['bloque', b.id],
@@ -122,7 +122,7 @@ const interno = (v) => {
 function deCalidad({ docs, demo, t }) {
   const f = fuentesAlDia(docs.externo, t), { medido, texto } = acierto(docs.prospectiva);
   return [
-    { id: 'fuentes', clase: 'desempeno', titulo: 'Fuentes de afuera al día', chip: f ? ['conteo', 'Conteo'] : ['sin_dato', 'Sin dato'], texto: f ? `${f.bien} de ${f.total}` : 'No llegó el corte de afuera', hora: docs.externo?.corte || null, origen: 'Tablero', ejemplo: demo.externo && 'externo', ...(f ? { abre: ['fuentes', ''] } : { cuerpo: () => html`<p>No llegó el corte de afuera: no se sabe qué fuentes están al día.</p>` }) },
+    { id: 'fuentes', clase: 'desempeno', titulo: 'Fuentes externas al día', chip: f ? ['conteo', 'Conteo'] : ['sin_dato', 'Sin dato'], texto: f ? `${f.bien} de ${f.total}` : 'No llegó el corte externo', hora: docs.externo?.corte || null, origen: 'Tablero', ejemplo: demo.externo && 'externo', ...(f ? { abre: ['fuentes', ''] } : { cuerpo: () => html`<p>No llegó el corte externo: no se sabe qué fuentes están al día.</p>` }) },
     { id: 'acierto', clase: 'desempeno', titulo: 'Acierto del pronóstico de lluvia', chip: medido ? ['conteo', 'Medido'] : ['sin_dato', 'Sin comprobar'], texto, hora: null, origen: medido ? 'ECMWF contra pluviómetros del SENAMHI' : '', ejemplo: demo.prospectiva && 'prospectiva', ir: VIENE, abre: ['verificacion', ''] },
   ];
 }

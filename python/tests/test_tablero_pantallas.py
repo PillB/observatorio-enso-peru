@@ -21,6 +21,7 @@ from email.utils import format_datetime
 from pathlib import Path
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
 from enso.tablero import externo
 from enso.tablero.ext_base import LIMA, Contexto, desde_iso, pedir_de
 from test_geo_console import _need_node
@@ -36,7 +37,7 @@ AHORA = datetime(2027, 1, 4, 12, 10, tzinfo=timezone.utc)
 CABECERAS = {"Date": "Mon, 04 Jan 2027 12:10:00 GMT", "ETag": '"a"'}
 
 
-@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
+@pytest.mark.parametrize("archivo", ["tablero-contraste.test.mjs", "tablero-pantallas.test.mjs", "tablero-reciente.test.mjs", "tablero-temas.test.mjs", "tablero-cinco-temas.test.mjs", "tablero-vivo.test.mjs", "tablero-cifras.test.mjs", "tablero-listas.test.mjs", "tablero-indicadores.test.mjs",
                                      "tablero-cortes.test.mjs", "tablero-vias.test.mjs"])
 def test_la_logica_con_node(archivo):
     r = subprocess.run([_need_node(), "--test", str(JS / archivo)], capture_output=True, text=True, timeout=120)
@@ -82,8 +83,10 @@ class Api:
             return
         elif self.falla:
             route.fulfill(status=self.falla, headers=CABECERAS, body="<h1>Error interno</h1>")
-        elif ruta == "tormentas":  # la única que se lee sin cuenta
+        elif ruta == "tormentas":
             route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("tormentas"))
+        elif ruta == "publico":
+            route.fulfill(status=200, headers=CABECERAS, json=self.docs.get("externo"))
         elif not self.sesion:
             route.fulfill(status=401, headers=CABECERAS, json={"error": "Inicie sesión."})
         elif ruta == "estado":
@@ -111,6 +114,10 @@ def abre(browser, sitio, request):
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: None if r.url.startswith(sitio) else fallas.append(f"pide a un tercero: {r.url}"))
+        pendientes = set()
+        page.on("request", pendientes.add)
+        for fin in ("requestfinished", "requestfailed"):
+            page.on(fin, pendientes.discard)
         page.clock.install(time=ahora)
         page.route("**/api/tablero/**", api.atiende)
         page.route("**/tablero/*/*.json", documentos_publicos)
@@ -118,7 +125,10 @@ def abre(browser, sitio, request):
         page.goto(f"{sitio}/tablero/{ruta}")
         page.wait_for_selector(".tb-hoja:not([hidden]) > :not(.tb-papel)" if sesion else "#ingreso:visible")
         page.locator(".tb-avances", has_text="Cargando").wait_for(state="hidden")  # las líneas propias llegan después
-        page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
+        try:
+            page.wait_for_load_state("networkidle")  # con el reloj falso, adelantar un minuto vence lo que todavía se está leyendo
+        except PlaywrightTimeout:  # Firefox pierde a veces el aviso; lo que importa es que no quede nada por leer
+            assert not pendientes, f"la página no terminó de leer: {sorted(r.url for r in pendientes)}"
         return page, api
 
     yield _abre
@@ -153,7 +163,7 @@ def _solo_demo(cual: str | None) -> dict:
     return {k: {**d, "demo": k == cual} for k, d in copy.deepcopy(EJEMPLOS).items()}
 
 
-NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia prevista"}
+NOMBRE_DE = {"externo": "Frente externo", "interno": "Frente interno", "prospectiva": "Lluvia prevista"}
 
 
 @pytest.mark.browser
@@ -161,6 +171,34 @@ NOMBRE_DE = {"externo": "Afuera", "interno": "Adentro", "prospectiva": "Lluvia p
 def test_la_cabecera_nombra_la_parte_que_es_de_ejemplo(abre, cual):
     page, _ = abre(_solo_demo(cual))
     assert page.locator(".tb-cab .tb-ejemplo").all_inner_texts() == ([f"{NOMBRE_DE[cual]}: datos de ejemplo"] if cual else [])
+
+
+def _con_hechos_graves() -> dict:
+    """90 fallecidos por huaicos y tres cierres en la Panamericana Sur, con lo interno y la proyección de ejemplo."""
+    docs = {k: {**d, "demo": k != "externo"} for k, d in copy.deepcopy(EJEMPLOS).items()}
+    externo = docs["externo"]["indicadores"]
+    base = {**next(i for i in externo if i["id"] == "aviso-lluvia:20"), "nivel": None, "estado": "vigente", "datosHasta": "2027-01-03T23:21:00Z"}
+    pais, arequipa = {"nivel": "pais", "codigo": "PE", "nombre": "Perú"}, {"nivel": "departamento", "codigo": "04", "nombre": "Arequipa"}
+    externo.append({**base, "id": "fallecidos-huaicos:PE", "familia": "fallecidos-huaicos", "dimension": "quebradas", "ambito": pais, "valor": 90, "unidad": "fallecidos", "nombre": "Fallecidos por huaicos"})
+    externo.append({**base, "id": "vias:04", "familia": "vias", "dimension": "transporte", "ambito": arequipa, "valor": 3, "unidad": "tramos", "nombre": "Tramos cerrados"})
+    externo += [{**base, "id": f"tramo:{k}", "familia": "tramo", "dimension": "transporte", "valor": None, "unidad": "estado", "ambito": {"nivel": "distrito", "codigo": "040307", "nombre": "Ocoña (Arequipa)"},
+                 "nombre": f"Panamericana Sur, km {k}+000, cerrada por derrumbe. Tramo: A - B"} for k in (1, 5, 9)]
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_con_el_titular_y_la_etiqueta_mas_largos_quien_informa_se_lee_en_un_renglon_por_fuente(abre, request, letra, ancho, alto):
+    """Quien informa quedaba en 60 px y cinco renglones, y la página pedía bajar 50 px (visto el 28 de diciembre de 2026)."""
+    page, _ = abre(_con_hechos_graves(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert page.locator(".tb-cab h1").inner_text() == "Al menos 90 fallecidos por huaicos. Panamericana Sur cerrada en 3 lugares de Arequipa"
+    assert page.locator(".tb-cab .tb-ejemplo").inner_text() == "Frente interno y Lluvia prevista: datos de ejemplo"
+    fuentes = page.locator(".tb-segun span")
+    assert fuentes.count() == 2 and fuentes.evaluate_all("l => l.every((e) => e.scrollWidth <= e.clientWidth)"), "ninguna queda cortada"
+    altos = page.locator(".tb-cab h1, .tb-segun span").evaluate_all("l => l.map((e) => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight))")
+    assert max(altos) < 1.5, altos  # el titular y cada fuente, en un renglón
+    assert page.evaluate("document.documentElement.scrollHeight") <= alto and page.evaluate("document.documentElement.scrollWidth") <= ancho
 
 
 @pytest.mark.browser
@@ -171,9 +209,9 @@ def test_si_todo_es_de_ejemplo_se_dice_sin_nombrar_partes(abre):
     assert "donde falta más capacidad" in page.locator("header:has(> #t-zonas) .tb-nota").inner_text()
 
 
-ROTULO = "Adentro: datos de ejemplo"
+ROTULO = "Frente interno: datos de ejemplo"
 PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que se ve
-    "": {"t-afuera": [], "t-nocuadra": [ROTULO], "t-adentro": ["Datos de ejemplo"]},
+    "": {"t-afuera": [], "t-mapa": [], "t-adentro": ["Datos de ejemplo"]},
     "#/viene": {"t-lluvia": [], "t-zonas": [ROTULO], "t-medidas": [ROTULO]},
     **{f"#/detalle/{x}": {"t-detalle": []} for x in ("lluvia", "agua", "transporte", "combustible", "medicinas")},
     **{f"#/detalle/{x}": {"t-detalle": [ROTULO]} for x in ("continuidad", "infraestructura", "salud_personal", "equipo_seguridad", "entorno", "inspeccion", "peligros", "medida")},
@@ -200,7 +238,7 @@ def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sit
 @pytest.mark.browser
 def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
     page, _ = abre(_solo_demo("interno"))
-    for boton, dice in (('[data-dimension="lluvia"]', []), ('[data-bloque="continuidad"]', [ROTULO]), ("[data-vencidos]", ["Datos de ejemplo"]), ("[data-fuentes]", [])):
+    for boton, dice in (('[data-tema="inundacion"]', []), ('[data-bloque="continuidad"]', [ROTULO]), ("[data-vencidos]", ["Datos de ejemplo"]), ("[data-fuentes]", [])):
         page.locator(boton).first.click()
         assert page.locator("#detalle .tb-ejemplo").all_inner_texts() == dice, boton
         page.locator("#detalle [data-cerrar]").click()
@@ -211,7 +249,7 @@ def test_la_ventana_de_detalle_y_el_papel_dicen_que_parte_es_de_ejemplo(abre):
     assert page.locator("#detalle .tb-ejemplo").count() == 0, "la ventana de una zona solo muestra la lluvia prevista"
     page.locator("#detalle [data-cerrar]").click()
     page.emulate_media(media="print")
-    assert "ADENTRO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
+    assert "FRENTE INTERNO: DATOS DE EJEMPLO" in page.locator(".tb-papel").first.inner_text()
 
 
 def _valores(nodo) -> set[str]:
@@ -314,34 +352,36 @@ def test_una_proyeccion_de_hace_dos_dias_se_dice_y_no_muestra_dias_pasados(abre)
 @pytest.mark.browser
 def test_con_teclado_se_abre_el_detalle_se_lee_la_fuente_y_se_vuelve(abre):
     page, _ = abre()
-    page.focus("[data-dimension='lluvia']")
+    page.focus("[data-tema='inundacion']")
     page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "detalle-titulo"
+    page.locator("#detalle [data-dimension='lluvia']").press("Enter")  # del tema a su fila, y de la fila a sus lugares
     assert page.evaluate("document.activeElement.id") == "detalle-titulo"
     enlace = page.locator("#detalle a").first
     assert enlace.get_attribute("href").startswith("https://")
     assert len(page.context.pages) == 1
     page.keyboard.press("Escape")
-    assert page.evaluate("document.activeElement.dataset.dimension") == "lluvia"
+    assert page.evaluate("document.activeElement.dataset.tema") == "inundacion"
     page.clock.run_for(61_000)  # la consulta de cada minuto redibuja y no pierde el sitio
-    assert page.evaluate("document.activeElement.dataset.dimension") == "lluvia"
+    assert page.evaluate("document.activeElement.dataset.tema") == "inundacion"
 
 
 @pytest.mark.browser
 def test_sin_dato_no_se_confunde_con_sin_peligro_ni_en_grises(abre):
     docs = copy.deepcopy(EJEMPLOS)
     for i in docs["externo"]["indicadores"]:
-        if i["dimension"] == "rios":
+        if i["dimension"] in ("lluvia", "rios") and i["nivel"]:
             i["nivel"]["rango"] = 0
     page, _ = abre(docs)
     # El tablero reemplaza #pantallas al recibir las líneas propias. Leer los tres nodos en la misma
     # tarea JS evita medir el estilo de un elemento que se separó del DOM entre localizarlo y evaluarlo.
-    vistos = page.evaluate("""() => Object.fromEntries(["rios", "quebradas", "salud"].map(d => {
-        const e = document.querySelector(`[data-dimension="${d}"] .tb-chip`);
+    vistos = page.evaluate("""() => Object.fromEntries(["inundacion", "huaicos", "sanitario"].map(d => {
+        const e = document.querySelector(`.tb-tema:has([data-tema="${d}"]) .tb-tema-cab .tb-chip`);
         if (!e || !e.isConnected) return [d, null];
         const c = getComputedStyle(e);
-        return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent]];
+        return [d, [c.backgroundImage !== "none", c.borderTopStyle, e.textContent.split(":")[0]]];
     }))""")
-    assert vistos == {"rios": [False, "solid", "Sin peligro"], "quebradas": [True, "dashed", "Sin dato"], "salud": [True, "dashed", "Atrasado"]}
+    assert vistos == {"inundacion": [False, "solid", "Sin aviso"], "huaicos": [True, "dashed", "Sin dato"], "sanitario": [True, "dashed", "Sin dato"]}
 
 
 @pytest.mark.browser
@@ -356,7 +396,7 @@ def test_cada_tema_tiene_su_subpestana_con_direccion_propia(abre):
         page.locator(".tb-sub a", has_text=re.compile(f"^{enlace}$")).click()
         expect(page.locator(".tb-sub [aria-current]").first).to_have_text(enlace)
         titulos[enlace] = page.locator("[data-pantalla='3'] h2").inner_text()
-    assert len(titulos) == 20 and len(set(titulos.values())) == 20
+    assert len(titulos) == 22 and len(set(titulos.values())) == 22
     assert titulos["Agencias"] == "Agencias que atienden"
 
 
@@ -490,7 +530,8 @@ def test_el_detalle_de_vias_tiene_resumen_por_ruta_y_mapa(abre, ancho, alto):
 @pytest.mark.browser
 def test_en_la_ventana_de_agua_tambien_se_cambia_de_pestana(abre):
     page, _ = abre(_cortes())
-    page.click(".tb-hoja:not([hidden]) [data-dimension=agua]")
+    page.click("[data-tema=servicios]")
+    page.click("#detalle [data-dimension=agua]")
     page.click("dialog [data-agua=mapa]")
     page.wait_for_selector("dialog .tb-recuadro")
     assert page.evaluate(CORTADO) == []
@@ -612,21 +653,27 @@ def test_un_dia_real_cabe_en_una_vista_sin_texto_cortado(abre, request, monkeypa
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra), ahora=corte)
-    assert page.locator(".tb-fila").count() == 9
+    assert page.locator(".tb-tema").count() == 5
     assert page.evaluate(DESBORDES) == []
 
 
 @pytest.mark.browser
-def test_las_filas_que_no_caben_siguen_a_la_vista_con_su_nivel(abre):
-    """Los doce temas están una vez cada uno: en crisis, en riesgo o en la línea de abajo, que también abre su detalle."""
+def test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle(abre):
+    """Las trece filas están una vez cada una: en el detalle de su tema o, si no es de ninguno de los cinco, al pie. Y la tarjeta nombra
+    la fila que la pone en rojo, aunque ninguno de sus dos números la cuente o ese número hoy falte."""
     page, _ = abre(_lleno())
-    afuera = page.locator("[aria-labelledby=t-afuera]")
-    temas = afuera.locator("[data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)")
-    assert sorted(temas) == sorted({*DIMENSIONES, "combustible", "medicinas"}) and afuera.locator(".tb-fila").count() == 9
-    assert all(afuera.locator(".tb-cortas .tb-chip").all_inner_texts()) and afuera.locator(".tb-cortas li").count() == 3
-    assert afuera.locator("[data-grupo-afuera=crisis] [data-dimension=combustible]").count() == 1
-    afuera.locator(".tb-corta").first.click()
-    assert page.locator("#detalle").is_visible()
+    vistas, sin_nombrar = page.locator("[data-seccion=afuera] [data-dimension]").evaluate_all("l => l.map(e => e.dataset.dimension)"), []
+    for tema in page.locator("[data-tema]").evaluate_all("l => l.map(e => e.dataset.tema)"):
+        tarjeta = page.locator(".tb-tema", has=page.locator(f"[data-tema={tema}]")).inner_text()
+        page.locator(f"[data-tema={tema}]").click()
+        for fila in page.locator("#detalle [data-dimension]").all():
+            vistas.append(fila.get_attribute("data-dimension"))
+            titulo = fila.locator("strong").inner_text()
+            if fila.locator(".tb-r3").count() and titulo not in tarjeta and not (titulo == "Lluvia" and "aviso de lluvia" in tarjeta):
+                sin_nombrar.append(titulo)
+        page.locator("#detalle [data-cerrar]").click()
+    assert sorted(vistas) == sorted({*DIMENSIONES, "combustible", "medicinas", "enfermedades"})
+    assert sin_nombrar == []
 
 
 @pytest.mark.browser
@@ -812,7 +859,12 @@ def test_la_pantalla_principal_distingue_un_rojo_del_tablero_de_uno_oficial(abre
     docs, corte = _dia_real()
     monkeypatch.setitem(CABECERAS, "Date", format_datetime(corte, usegmt=True))
     page, _ = abre(docs, ahora=corte)
-    dice = {tema: page.locator(f".tb-fila[data-dimension={tema}]").inner_text() for tema in ("lluvia", "agua", "transporte")}
+    dice = {}
+    for tema, fila in (("inundacion", "lluvia"), ("servicios", "agua"), ("servicios", "transporte")):
+        assert ("criterio del tablero" in page.locator(".tb-tema", has=page.locator(f"[data-tema={tema}]")).inner_text()) == (tema == "servicios")
+        page.click(f"[data-tema={tema}]")
+        dice[fila] = page.locator(f"#detalle [data-dimension={fila}]").inner_text()
+        page.locator("#detalle [data-cerrar]").click()
     assert {tema: "criterio del tablero" in texto for tema, texto in dice.items()} == {"lluvia": False, "agua": True, "transporte": True}
     assert "00:00" not in dice["transporte"], "el MTC informa el día del hecho, no su hora"
 
@@ -844,7 +896,7 @@ def _salud_larga() -> dict:
     docs = _lleno()
     externo = docs["externo"]
     base = next(i for i in externo["indicadores"] if i["id"] == "aviso-lluvia:20")
-    externo["indicadores"] = [i for i in externo["indicadores"] if i["dimension"] not in ("salud", "alimentos")]  # sin «Alimentos», Salud entra en las nueve filas
+    externo["indicadores"] = [i for i in externo["indicadores"] if i["dimension"] not in ("salud", "alimentos")]
     for id_, valor, nombre in (("dengue-se", 20849, "Casos de dengue de la SE 48, del 29/11 al 05/12"), ("dengue-cambio", 0, "Dengue"),
                                ("defunciones-cambio", -20, "Muertes por toda causa en setiembre frente a setiembre de 2025")):
         externo["indicadores"].append({**copy.deepcopy(base), "id": f"{id_}:PE", "dimension": "salud", "valor": valor, "nombre": nombre,
@@ -857,12 +909,13 @@ def _salud_larga() -> dict:
 @pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080), (390, 844)])
 def test_el_dengue_y_las_muertes_caben_juntos_en_la_fila_de_salud(abre, request, letra, ancho, alto):
     page, _ = abre(_salud_larga(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
-    fila = page.locator("[data-dimension='salud'] .tb-linea").first
+    assert page.evaluate(DESBORDES if ancho > 390 else "[]") == []
+    page.click("[data-tema='enfermedades']")
+    fila = page.locator("#detalle [data-dimension='salud'] .tb-linea").first
     assert fila.inner_text() == ("Dengue: 20.849 casos del 29 nov al 5 dic, igual que la anterior; muertes por toda causa en setiembre: 20 % menos "
                                  "que hace un año")
-    if ancho > 390:
-        assert page.evaluate(DESBORDES) == []
     assert page.evaluate("document.documentElement.scrollWidth") <= ancho
+    assert page.locator("#detalle .tb-dialogo-cuerpo").evaluate("e => e.scrollWidth <= e.clientWidth")
 
 
 def _callan() -> dict:
@@ -883,10 +936,12 @@ def _callan() -> dict:
 def test_lo_que_deja_de_llegar_no_parece_mejora_y_cabe_en_una_vista(abre, request, letra, ancho, alto):
     page, _ = abre(_callan(), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     assert page.locator(".tb-cab h1").inner_text().startswith("Sin dato nuevo de lluvia: estaba en rojo en ")
-    assert "Estaba en rojo en" in page.locator("[data-dimension='lluvia']").inner_text()
+    assert "No llegó un dato más nuevo" in page.locator(".tb-tema", has=page.locator("[data-tema='inundacion']")).inner_text()
     assert page.locator(".tb-bloque-num b").all_inner_texts() == ["Sin dato"] * 5
     assert page.locator(".tb-bloques", has_text="ayer").count() == 0
     assert page.evaluate(DESBORDES) == []
+    page.click("[data-tema='inundacion']")
+    assert "Estaba en rojo en" in page.locator("#detalle [data-dimension='lluvia']").inner_text()
 
 
 @pytest.mark.browser
@@ -901,7 +956,7 @@ def test_en_el_telefono_no_hay_desplazamiento_horizontal(abre, request, motor, r
 @pytest.mark.parametrize("motor", ["firefox", "webkit"])
 def test_en_firefox_y_safari_se_ingresa_se_recorre_y_se_sale(abre, request, motor):
     page, _ = abre(nav=request.getfixturevalue(motor))
-    page.locator(".tb-fila").first.click()
+    page.locator("[data-tema]").first.click()
     assert page.locator("#detalle").is_visible() and page.locator("#detalle").inner_text().strip()
     page.keyboard.press("Escape")
     page.get_by_role("link", name="Lo que viene").click()
@@ -989,7 +1044,7 @@ def test_si_no_se_leyeron_los_avisos_la_cabecera_lo_dice_y_las_pantallas_siguen(
     expect(page.locator(".tb-franja")).to_contain_text("Avisos oficiales sin dato")
     page.locator("[data-oficiales]").click()
     assert "no sabe si hay alguno" in page.locator("#detalle").inner_text()
-    assert page.locator("[aria-labelledby=t-afuera] [data-dimension]").count() == 12
+    assert page.locator("[aria-labelledby=t-afuera] [data-tema]").count() == 5
 
 
 @pytest.mark.browser
@@ -1036,7 +1091,7 @@ def test_desde_el_detalle_se_imprime_solo_el_detalle(abre):
 def test_con_tema_oscuro_el_papel_sale_claro_y_la_pantalla_vuelve(abre):
     page, _ = abre()
     page.emulate_media(color_scheme="dark")
-    tinta = "getComputedStyle(document.querySelector('.tb-fila strong')).color"
+    tinta = "getComputedStyle(document.querySelector('.tb-tema h3')).color"
     oscuro = page.evaluate(tinta)
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     claro = page.evaluate(tinta)
@@ -1066,6 +1121,6 @@ def test_ninguna_pantalla_incumple_wcag_segun_axe(abre, tema, ancho, alto):
         page.locator(f".tb-nav a[aria-current=page][href='{'#/detalle' if 'detalle' in ruta else ruta}']").wait_for()
         malas[ruta] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     page.evaluate("location.hash = '#/'")
-    page.locator(".tb-fila").first.click()
+    page.locator("[data-tema]").first.click()
     malas["ventana de detalle"] = page.evaluate(AXE, ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     assert {k: v for k, v in malas.items() if v} == {}

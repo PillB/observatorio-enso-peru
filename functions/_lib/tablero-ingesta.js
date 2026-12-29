@@ -1,4 +1,4 @@
-// Documentos de los robots (`tablero-externo/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
+// Documentos de los robots (`tablero-externo/1`, `tablero-publico/1`, `tablero-prospectiva/1` y `tablero-tormentas/1`): se guardan tal cual, sin
 // interpretarlos.
 //
 // El robot manda `Authorization: Bearer <token>` y `X-Tablero-Sha256` con el sha256 del cuerpo. El token solo sirve para
@@ -9,7 +9,7 @@ import { admiteEjemplo, enLima, horaValida, horaZ, modo, ultimoDocumento } from 
 import { fallaDeForma } from './tablero-forma.js';
 import { fail, json, nowIso, sameSecret, sha256 } from './sesion.js';
 
-export const MAX_DOCUMENTO = 1024 * 1024;
+export const MAX_DOCUMENTO = 1536 * 1024; // una fila de D1 admite 2 MB
 const TOKEN_MIN = 32;
 const ADELANTO_MS = 2 * 60e3;
 const DIAS_COMPLETOS = 7;
@@ -25,7 +25,7 @@ function tokenDe(env, tipo) {
 
 export const tokenListo = (env) => Boolean(tokenDe(env, 'externo'));
 
-/** Lee el cuerpo sin pasar de 1 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
+/** Lee el cuerpo sin pasar de 1,5 MB, aunque la cabecera mienta sobre el largo. null si se pasa. */
 async function leerHasta(request, max) {
   if (Number(request.headers.get('Content-Length') || 0) > max || !request.body) return request.body ? null : new Uint8Array();
   const partes = [];
@@ -69,8 +69,10 @@ const LIMPIEZA = `DELETE FROM publicaciones WHERE demo = ?1 AND tipo = ?2 AND ge
     CASE WHEN hora_lima < ?4 THEN hora_lima END DESC, hora_lima) AS puesto
     FROM publicaciones WHERE demo = ?1 AND tipo = ?2) WHERE puesto = 1)`;
 
-/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que las calcula. */
-const soloLaUltima = (db, demo, doc) => db.prepare("DELETE FROM publicaciones WHERE demo = ? AND tipo = 'tormentas' AND generado_en < ?").bind(demo, doc.generadoEn);
+/** De las tormentas solo sirve la última: sale una cada 15 minutos y lo pasado se guarda, para comprobarlo, en la computadora que
+ * las calcula. De la parte pública, también: lo pasado ya está en el documento externo. */
+const SOLO_LA_ULTIMA = new Set(['tormentas', 'publico']);
+const soloLaUltima = (db, demo, tipo, doc) => db.prepare('DELETE FROM publicaciones WHERE demo = ? AND tipo = ? AND generado_en < ?').bind(demo, tipo, doc.generadoEn);
 
 export const limpiarPublicaciones = (db, demo, tipo) => db.prepare(LIMPIEZA)
   .bind(demo, tipo, horaZ(Date.now() - DIAS_COMPLETOS * 24 * 3600e3), CORTE_LIMA);
@@ -106,7 +108,7 @@ export async function recibir(request, env, tipo) {
   if (!token) return { no: fail(503, `La ingesta no está configurada (${nombreDelToken(tipo)}).`) };
   if (!await autorizado(request, token)) return { no: fail(401, 'No autorizado.') };
   const bytes = await leerHasta(request, MAX_DOCUMENTO);
-  if (!bytes) return { no: fail(413, 'El documento pasa de 1 MB.') };
+  if (!bytes) return { no: fail(413, 'El documento pasa de 1,5 MB.') };
   const hash = await sha256(bytes);
   if ((request.headers.get('X-Tablero-Sha256') || '').toLowerCase() !== hash) return { no: fail(400, 'El sha256 no coincide con el cuerpo.') };
   return { tipo, hash, texto: bytes, ...abrir(bytes, tipo, env) };
@@ -121,7 +123,7 @@ export async function guardarDocumento(db, env, { tipo, doc, hash, texto }) {
     await db.batch([
       db.prepare(`INSERT INTO publicaciones (demo, tipo, generado_en, dia_lima, hora_lima, sha256, cuerpo, recibido_en)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(demo, tipo, doc.generadoEn, dia, hora, hash, new TextDecoder().decode(texto), nowIso()),
-      ...(tipo === 'tormentas' ? [soloLaUltima(db, demo, doc)]
+      ...(SOLO_LA_ULTIMA.has(tipo) ? [soloLaUltima(db, demo, tipo, doc)]
         : [limpiarPublicaciones(db, 0, tipo), limpiarPublicaciones(db, 1, tipo), ...borrarSaludVieja(db)]), // no hay un reloj en Pages: lo mueve el robot de cada hora
     ]);
   } catch (e) {

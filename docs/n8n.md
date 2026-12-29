@@ -22,7 +22,7 @@ Hay siete flujos, en `n8n/dist/`:
 | `enso-n8n-vigilante.json` | Cada 6 horas, revisar que el sitio publicado esté al día (`data/manifest.json`, `generatedAt` de menos de 30 h); si no, la ejecución falla y avisa | Ninguna |
 | `enso-n8n-reloj.json` | Pedir a GitHub, a su hora, las corridas del Tablero: lo de afuera cada hora y lo que viene con cada corrida del ECMWF ([Reloj del Tablero](#reloj-del-tablero)) | La misma de GitHub del recolector |
 | `enso-n8n-extractor.json` | Respaldo con OpenAI para leer los informes del ENFEN cuando su formato cambia: el pipeline lo llama por un webhook con token y recibe una propuesta en JSON para revisión | OpenAI del colega y un token propio |
-| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): al momento si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
+| `enso-n8n-boletin.json` | Cada hora, leer el boletín de eventos El Niño del sitio y mandarlo por la API de Gmail a una lista fija y a cada suscripción confirmada del sitio (con su enlace de baja en un clic): en la revisión siguiente si hay un cambio importante, si no en un resumen diario ([boletin](boletin.md)) | Gmail (OAuth2) de quien manda; «Header Auth» con el token de la lista |
 | `enso-n8n-boletin-confirmar.json` | Webhook que el sitio llama para mandar el correo de confirmación de una suscripción nueva (doble confirmación). Recibe la dirección, el tipo de correo y la clave del enlace; el texto está en el flujo | Gmail (OAuth2); «Header Auth» con el secreto compartido |
 
 Probados de punta a punta con n8n **2.44** y **1.123** (CI: `.github/workflows/n8n.yml`).
@@ -67,6 +67,9 @@ Ninguna clave se escribe en un comentario, en el flujo ni en el repositorio.
 
    **No detener nada.** Mientras tanto, una tarea temporal nuestra revisa al SENAMHI cada tarde y publica el sitio. Con el aviso
    comprobamos varias corridas y la detenemos nosotros: con las dos encendidas, el sitio puede publicarse dos veces.
+   **Habrá un segundo reloj, en Cloudflare**, para que uno cubra al otro. Lo instalamos nosotros y no reemplaza ninguno de estos pasos: el
+   de n8n queda activo siempre, y no hay nada más que hacer ni que avisar. El de Cloudflare solo pide una corrida cuando falta, así que no se
+   pisan.
 8. **Vigilante del sitio (opcional, recomendado).** Si no está activo: importar
    [`enso-n8n-vigilante.json`](../n8n/dist/enso-n8n-vigilante.json), pulsar **Execute workflow** (termina en verde si el sitio está al día), elegir su «Error workflow» y activarlo.
    Detalles en [Vigilante del sitio](#vigilante-del-sitio-opcional-recomendado).
@@ -355,6 +358,17 @@ n8n. Para cambiar algo: editar el código, `node --test n8n/test/*.test.mjs`,
 from File** → guardar (y volver a activar/publicar). La prueba de punta a
 punta con n8n real es `n8n/test/e2e.sh n8nio/n8n:2.44.4 /tmp/e2e noaa`
 (necesita Docker; usa una API de GitHub falsa).
+
+**Qué versión corre.** `n8n/dist/versiones.txt` da la versión de cada flujo. Cambia solo si cambian sus nodos, no si
+cambia el registro de fuentes, que el recolector lee de GitHub en cada corrida. La actualización del sitio compara la del
+recolector (que él anota en `data-n8n`) y la del boletín (que él dice al leer la lista, y se ve en
+`/api/boletin/estado`) con las del repositorio, y abre la incidencia `n8n-flow-old` si no son iguales. Si el del boletín
+lleva más de un día sin leer la lista, abre `n8n-bulletin-quiet`: no está corriendo. Los otros cinco flujos no dicen su versión fuera de n8n: búsquela en el archivo que importó, en `meta.ensoVersion`.
+
+**Al volver a importar el flujo del boletín**, importe sobre el que ya existe: uno nuevo empieza sin saber qué mandó y le
+manda el boletín completo a todos. Antes de guardar, anote lo que haya en **Configuración** (`to`, `bcc`, `use_list`,
+`send`), porque la importación lo reemplaza con los valores de fábrica, con `send` en `false`. Si el cambio toca también el
+sitio, publique primero el sitio.
 
 ## Problemas frecuentes
 

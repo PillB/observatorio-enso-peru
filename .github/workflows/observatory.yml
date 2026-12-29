@@ -92,6 +92,7 @@ jobs:
             echo "ENSO_CONTACT_URL=${url%/}/" >> "$GITHUB_ENV"
             # Correcciones de la consola de lugares (Pages Function); si no responde, se usan las anteriores.
             echo "GEO_OVERRIDES_URL=${GEO_OVERRIDES_URL_VAR:-${url%/}/api/geo/overrides}" >> "$GITHUB_ENV"
+            echo "BOLETIN_ESTADO_URL=${url%/}/api/boletin/estado" >> "$GITHUB_ENV"
           elif [ "$DEPLOY_TARGET" != github-pages ]; then
             echo "::error::DEPLOY_TARGET debe ser github-pages o cloudflare (es «$DEPLOY_TARGET»)"; exit 1
           fi
@@ -110,68 +111,64 @@ jobs:
       # el pipeline lo registra como incidencia (relay-missing): sin ella, lo
       # geobloqueado solo llega por réplicas y archivo.
       - name: Fetch the Peru relay copies
+        timeout-minutes: 3
         id: relay
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: lo anota como incidencia; aquí queda el motivo.
           echo "dir=$RUNNER_TEMP/relay" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-peru >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-peru && git worktree add --detach "$RUNNER_TEMP/relay" FETCH_HEAD \
-              || echo "::warning::La rama data-peru existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "::warning::La rama data-peru no existe: sin copias desde el Perú."
-          else
-            echo "::warning::No se pudo consultar la rama data-peru (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-peru "$RUNNER_TEMP/relay" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "::warning::La rama data-peru no existe: sin copias desde el Perú." ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-peru en esta corrida." ;;
+          esac
 
       # Copias que el flujo de n8n (n8n/, docs/n8n.md) sube a la rama data-n8n:
       # un segundo canal fuera de Actions para las fuentes no geobloqueadas.
       - name: Fetch the n8n relay copies
+        timeout-minutes: 3
         id: n8n
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: lo anota como incidencia; aquí queda el motivo.
           echo "dir=$RUNNER_TEMP/n8n" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-n8n >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-n8n && git worktree add --detach "$RUNNER_TEMP/n8n" FETCH_HEAD \
-              || echo "::warning::La rama data-n8n existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "::warning::La rama data-n8n no existe: sin copias de n8n."
-          else
-            echo "::warning::No se pudo consultar la rama data-n8n (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-n8n "$RUNNER_TEMP/n8n" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "::warning::La rama data-n8n no existe: sin copias de n8n." ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-n8n en esta corrida." ;;
+          esac
 
       # Documentos subidos a mano en la consola de documentos (rama data-manual,
       # python/enso/manual.py). Que la rama no exista es lo normal: se crea con
       # la primera subida.
       - name: Fetch the manually uploaded documents
+        timeout-minutes: 3
         id: manual
         continue-on-error: true
         run: |
           # La carpeta va al pipeline aunque falte: si la rama existe y no se pudo bajar, lo anota como
           # incidencia (manual-unreadable); «absent» es que todavía nadie subió nada.
           echo "dir=$RUNNER_TEMP/manual" >> "$GITHUB_OUTPUT"
-          rc=0; git ls-remote --exit-code --heads origin data-manual >/dev/null || rc=$?
-          if [ "$rc" = 0 ]; then
-            git fetch --depth 1 origin data-manual && git worktree add --detach "$RUNNER_TEMP/manual" FETCH_HEAD \
-              || echo "::warning::La rama data-manual existe pero no se pudo bajar en esta corrida."
-          elif [ "$rc" = 2 ]; then
-            echo "absent=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::No se pudo consultar la rama data-manual (git ls-remote terminó con $rc)."
-          fi
+          rc=0; scripts/ci/trae-rama.sh data-manual "$RUNNER_TEMP/manual" || rc=$?
+          case $rc in
+            0) ;;
+            2) echo "absent=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::warning::No se pudo consultar o bajar la rama data-manual en esta corrida." ;;
+          esac
 
       # Las listas de dengue por distrito que arma tablero-dengue.yml (docs/tablero/dengue.md). Se copian los dos documentos
       # o ninguno. Sin ellos el tablero dice que no hay dato, y watchdog.yml abre la incidencia si la rama sí los tiene.
       - name: Fetch the dengue lists
+        timeout-minutes: 3
         continue-on-error: true
         run: |
           trap 'echo "::warning::den-sin-copia: la publicación sale sin las listas de dengue."' ERR
-          rc=0; git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
+          plazo=${TRAE_RAMA_PLAZO:-50}
+          rc=0; timeout "$plazo" git ls-remote --exit-code --heads origin data-dengue >/dev/null || rc=$?
           if [ "$rc" = 2 ]; then echo "::notice::La rama data-dengue no existe todavía."; exit 0; fi
-          for i in 1 2 3; do git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * 5)); done
+          for i in 1 2 3; do timeout "$plazo" git fetch --no-tags --depth 1 origin data-dengue && break; sleep $((i * ${TRAE_RAMA_PAUSA:-5})); done
           for d in lista resumen; do
             git show "FETCH_HEAD:publico/$d.json" > "$RUNNER_TEMP/dengue-$d.json"
             python -m json.tool "$RUNNER_TEMP/dengue-$d.json" > /dev/null
@@ -187,6 +184,7 @@ jobs:
       # descarga falle: vacía, el pipeline sabe que la copia no se pudo bajar;
       # «absent» (HTTP 404) es que todavía no hay ninguna.
       - name: News history backup
+        timeout-minutes: 3
         id: history
         continue-on-error: true
         env:
@@ -196,7 +194,8 @@ jobs:
           echo "dir=$RUNNER_TEMP/history" >> "$GITHUB_OUTPUT"
           f="$RUNNER_TEMP/history/items.jsonl.gz"
           # «raw», no «raw+json»: con este gh lo trata como JSON y daña cualquier archivo binario.
-          if gh api -H "Accept: application/vnd.github.raw" \
+          # Con plazo aquí y no solo en el paso: una descarga cortada entra en el «else» y no deja medio archivo.
+          if timeout "${TRAE_RAMA_PLAZO:-150}" gh api -H "Accept: application/vnd.github.raw" \
               "repos/$GITHUB_REPOSITORY/contents/sources/news/items.jsonl.gz?ref=data-archive" \
               > "$f" 2> "$RUNNER_TEMP/history.err"; then
             if gzip -t "$f"; then
@@ -242,6 +241,9 @@ jobs:
           # Clave de la API de interoperabilidad del SENAMHI (avisos meteorológicos; enso/senamhi_api.py). Opcional:
           # sin ella, el nivel de los avisos sale de la copia del Perú de su página y de su GeoServer.
           SENAMHI_API_KEY: ${{ secrets.SENAMHI_API_KEY }}
+          # Clave de config/noticias-retiradas.json (docs/operaciones.md, «Retirar una nota»). Sin notas en la lista no
+          # hace falta; con notas y sin ella, la corrida publica los avisos oficiales y ninguna nota de prensa.
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
           RELAY_DIR: ${{ steps.relay.outputs.dir }}
           N8N_DIR: ${{ steps.n8n.outputs.dir }}
           MANUAL_DIR: ${{ steps.manual.outputs.dir }}
@@ -454,6 +456,7 @@ jobs:
       - name: Commit new raw responses to the data-archive branch
         env:
           RAW_OUTCOME: ${{ steps.raw.outcome }}
+          RETIRADAS_CLAVE: ${{ secrets.RETIRADAS_CLAVE }}
         run: |
           # Una descarga que falló a medias deja archivos cortados: se mira el resultado, no la carpeta.
           if [ "$RAW_OUTCOME" != success ] || [ ! -d raw ]; then

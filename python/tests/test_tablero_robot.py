@@ -79,6 +79,22 @@ def test_lo_que_no_quedo_guardado_se_dice(respuesta, porque, veces):
     assert len(ingesta.pedidos) == veces
 
 
+@pytest.mark.parametrize("falla", ["externo", "publico"])
+def test_se_envian_el_documento_y_su_parte_publica_y_uno_no_frena_al_otro(falla, capsys):
+    doc = json.dumps({"schema": "tablero-externo/1", "demo": False, "generadoEn": HORA, "corte": HORA, "fuentes": [], "indicadores": []}).encode()
+    vistos = []
+
+    def tablero(pedido):
+        tipo = pedido.url.path.rsplit("/", 1)[1]
+        vistos.append((tipo, json.loads(pedido.content)["schema"]))
+        return httpx.Response(400, json={"error": "no"}) if tipo == falla else httpx.Response(201, json=BIEN)
+
+    with httpx.Client(transport=httpx.MockTransport(tablero)) as c:
+        assert ext_envio.envia_todo(doc, URL, TOKEN, c) == 1
+    assert vistos == [("externo", "tablero-externo/1"), ("publico", "tablero-publico/1")]
+    assert f"no guardó el documento {falla}: HTTP 400" in capsys.readouterr().out
+
+
 def test_el_token_no_viaja_sin_cifrar():
     with pytest.raises(ValueError, match="https"):
         destino("http://enso-peru.pages.dev/")
@@ -188,6 +204,15 @@ def test_solo_main_envia_y_solo_ese_paso_ve_el_token():
     con_token = [p for p in pasos if "secrets.TABLERO_INGESTA_TOKEN" in json.dumps(p)]
     assert [p["name"] for p in con_token] == ["Send the document"]
     assert con_token[0]["if"] == "github.ref == 'refs/heads/main'"
+
+
+def test_la_lectura_acaba_antes_que_su_paso_y_su_trabajo():
+    """Si GitHub corta el paso a medias no se envía nada: ni lo que sí se leyó."""
+    trabajo = _flujo("tablero.yml")["jobs"]["externo"]
+    lee = trabajo["steps"][_paso(trabajo["steps"], "enso.tablero.externo")]
+    assert externo.PRESUPUESTO_S + 60 <= lee["timeout-minutes"] * 60
+    otros = sum(p.get("timeout-minutes", 0) for p in trabajo["steps"] if p is not lee)
+    assert lee["timeout-minutes"] + otros + 2 <= trabajo["timeout-minutes"]
 
 
 def test_los_boletines_lentos_van_aparte_y_la_hora_lee_su_cache():

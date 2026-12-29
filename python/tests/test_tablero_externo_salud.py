@@ -26,6 +26,8 @@ def lee(sala=SALA, pagina=PAGINA, ahora=AHORA, estado=None):
     pedidos = []
 
     def pedir(clave, url):
+        if clave == "cdc-diaria-dengue":  # aquí se prueba la semanal; la diaria, en test_tablero_externo_salas
+            raise FuenteCaida("no respondió")
         pedidos.append(clave)
         return pagina if clave == "dengue-pagina.html" else json.dumps(sala).encode()
     lectura = dengue(Contexto(desde_iso(ahora), pedir, {} if estado is None else estado))
@@ -156,6 +158,8 @@ def _con_pedidos(estado: dict, sala, pagina=PAGINA, ahora=AHORA):
     urls = []
 
     def pedir(clave, url):
+        if clave == "cdc-diaria-dengue":
+            raise FuenteCaida("no respondió")
         r = pagina if clave == "dengue-pagina.html" else sala
         urls.append(url.partition("#")[2])
         if isinstance(r, Exception):

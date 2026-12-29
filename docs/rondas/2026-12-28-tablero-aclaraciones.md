@@ -2,7 +2,7 @@
 
 Pedido del propietario del 28 de diciembre: arreglar todas las aclaraciones del Tablero, como las de electricidad y la proyección de lluvias.
 Aquí van «Indicadores» y el acierto de la lluvia. Las de electricidad, fallecidos por lluvias y camas salen con los cambios de «Cómo amaneció» y
-de los lectores de «Afuera», que van en otros PR.
+de los lectores del «Frente externo», que van en otros PR.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
 |---|---|---|
@@ -24,10 +24,10 @@ pluviómetro 36 de cada 100 veces, en 1553 casos. El detalle y sus límites: [la
 
 ## Decision red team
 
-1. Con el rótulo solo en el título, alguien en un teléfono puede leer una fila sin haberlo visto. Trade-off T300: la fila conserva «Modelo propio» o «Criterio del tablero», y su ventana lo dice entero.
-2. «36 de cada 100» puede leerse como que el modelo es malo, cuando parte es la diferencia entre una celda y un punto. Trade-off T301: la frase nombra el pluviómetro y los días medidos; el límite entero está en el documento.
+1. Con el rótulo solo en el título, alguien en un teléfono puede leer una fila sin haberlo visto. Trade-off T350: la fila conserva «Modelo propio» o «Criterio del tablero», y su ventana lo dice entero.
+2. «36 de cada 100» puede leerse como que el modelo es malo, cuando parte es la diferencia entre una celda y un punto. Trade-off T351: la frase nombra el pluviómetro y los días medidos; el límite entero está en el documento.
 3. Un pluviómetro trabado en cero contaría como un pronóstico errado. Fixed: `test_un_pluviometro_que_marca_cero_en_duda_no_cuenta_como_pronostico_errado`.
-4. Seis días de una misma racha no representan la temporada. Trade-off T301: se dice cuántos días son y se recalcula en cada corrida con los últimos 30.
+4. Seis días de una misma racha no representan la temporada. Trade-off T351: se dice cuántos días son y se recalcula en cada corrida con los últimos 30.
 5. Si el archivo de estaciones cambia de forma, podría detener el pronóstico. Fixed: `test_sin_lluvia_medida_o_con_otra_forma_el_pronostico_sale_igual`.
 6. Al quitar «Todavía no hay predicción con radar», alguien puede creer que la línea del satélite es la del radar. Does not apply: la fila se llama «Satélite, próximas horas» y su ventana dice que no es del radar.
 7. En una fila atrasada ya no se lee el motivo. Does not apply: sigue la palabra «Atrasado» con su fecha, y el motivo está en la ventana («un dato atrasado lleva su etiqueta y su fecha…»).
@@ -36,5 +36,5 @@ pluviómetro 36 de cada 100 veces, en 1553 casos. El detalle y sus límites: [la
 
 | T | Fecha | Decisión | Qué se pierde | Qué lo cambiaría |
 |---|---|---|---|---|
-| T300 | 2026-12-28 | Que no es un aviso oficial y que algo es de ejemplo se dice una vez por panel de «Indicadores», no en cada fila | En un teléfono, con el título fuera de la vista, la fila dice de quién es el criterio pero no que no es oficial | Si en la prueba con personas alguien toma una fila por un aviso |
-| T301 | 2026-12-28 | El acierto de la lluvia se dice como cuántas veces pasó lo que el modelo dio por probable, desde 30 casos y 5 días | Mezcla el error del modelo con la diferencia entre una celda de 28 km y un punto, y al comienzo sale de una sola racha | Una lluvia medida por área, o una temporada entera de casos |
+| T350 | 2026-12-28 | Que no es un aviso oficial y que algo es de ejemplo se dice una vez por panel de «Indicadores», no en cada fila | En un teléfono, con el título fuera de la vista, la fila dice de quién es el criterio pero no que no es oficial | Si en la prueba con personas alguien toma una fila por un aviso |
+| T351 | 2026-12-28 | El acierto de la lluvia se dice como cuántas veces pasó lo que el modelo dio por probable, desde 30 casos y 5 días | Mezcla el error del modelo con la diferencia entre una celda de 28 km y un punto, y al comienzo sale de una sola racha | Una lluvia medida por área, o una temporada entera de casos |
