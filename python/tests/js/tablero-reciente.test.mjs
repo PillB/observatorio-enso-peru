@@ -353,6 +353,15 @@ test('una emergencia de hace más de un mes es agravante, no la crisis de hoy', 
   assert.deepEqual(agravantes([f], 3).map((x) => x.i.id), ['emergencia-suministro:7-PE']);
 });
 
+test('una emergencia que aún no empieza no da rojo ni pinta el mapa, y no se dice que no hubo ninguna nueva', () => {
+  const luz = i('emergencia-anunciada:9-PE', 'transporte', PE, null, '2026-12-25T05:00:00Z', { nombre: 'Suministro de electricidad en emergencia, 034 (rige del 01/01/2027 al 31/05/2027)' });
+  const sola = fila(docs(declaratorias(0), luz), 'combustible'), con = docs(declaratorias(2), ...GAS, luz);
+  assert.deepEqual([sola.chip, sola.grupo, sola.texto], ['conteo', 'calma', 'La última emergencia de suministro que declaró el MINEM aún no empieza']);
+  assert.equal(fila(con, 'combustible').texto, 'Suministro de gas natural en emergencia: Arequipa y Tacna');
+  assert.ok(fila(con, 'combustible').lista.some((x) => x.familia === 'emergencia-anunciada'), 'sigue en la lista del tema');
+  assert.equal(alertasRojas(afuera(docs(declaratorias(0), luz), AHORA)).length, 0);
+});
+
 test('sin notas no se dice que hay medicinas', () => {
   const f = fila(docs(notas(0)), 'medicinas');
   assert.match(f.texto, /no informó faltantes en 30 días; visita unos pocos/);

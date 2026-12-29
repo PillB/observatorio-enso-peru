@@ -9,7 +9,8 @@ from itertools import combinations, pairwise
 import pytest
 from test_tablero_maqueta import ENCIMADOS
 from test_tablero_pantallas import DESBORDES, abre, sitio  # noqa: F401
-from test_tablero_personal import dia_con_modelos, dia_real  # noqa: F401
+from test_tablero_personal import _pon as _guarda
+from test_tablero_personal import _vista, dia_con_modelos, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
 from tools import tablero_legible as legible
@@ -39,10 +40,23 @@ def _capa(*ids: str):
     return va
 
 
-def _plegado(page) -> str:
-    for _ in range(page.locator(".tb-pliega[aria-expanded='true']:visible").count()):
-        page.locator(".tb-pliega[aria-expanded='true']:visible").first.click()
-    return "body"
+def _plegado(*secciones):
+    """Siempre queda una abierta: se mide cada sección plegada en alguna de las vistas."""
+    def llega(page) -> str:
+        for s in secciones:
+            page.locator(f"[data-seccion='{s}'] .tb-pliega[aria-expanded='true']").click()
+        assert page.locator(".tb-plegada:visible").count() == len(secciones)
+        return "body"
+    return llega
+
+
+def _anchos(afuera: int, mapa: int, adentro: int):
+    """El ancho que la persona dejó guardado: aquí, el mínimo de una sección o de dos."""
+    def llega(page) -> str:
+        _guarda(page, _vista(anchos={"afuera": afuera, "mapa": mapa, "adentro": adentro}))
+        page.wait_for_selector(".tb-p1.tb-anchos")
+        return "body"
+    return llega
 
 
 def _cursor(page) -> str:
@@ -67,7 +81,8 @@ def _igual(page) -> str:
 
 #: Cada estado: en qué pantalla, cómo se llega a él y qué queda encima.
 ESTADOS = {
-    "como abre": ("", _igual), "con el cursor encima": ("", _cursor), "plegado": ("", _plegado), "en la sala": ("", _sala), "un globo": ("", _globo),
+    "como abre": ("", _igual), "con el cursor encima": ("", _cursor), "plegados el mapa y el frente interno": ("", _plegado("mapa", "adentro")), "plegado el frente externo": ("", _plegado("afuera")),
+    "el frente externo angosto": ("", _anchos(34, 51, 15)), "el mapa angosto": ("", _anchos(57, 28, 15)), "en la sala": ("", _sala), "un globo": ("", _globo),
     "un tema": ("", _toca("[data-tema]")), "la «i» de un número": ("", _toca(".tb-i")), "Personalizar": ("", _toca("button:text-is('Personalizar')")),
     "el mapa, lo más grave": ("", _capa("grave")), "el mapa, lluvia": ("", _capa("lluvia-gente", "lluvia")), "el mapa, dengue": ("", _capa("dengue")),
     "lo que viene": ("#/viene", _igual), "lo que viene, con el cursor": ("#/viene", _cursor), "lo que viene, en la sala": ("#/viene", _sala),

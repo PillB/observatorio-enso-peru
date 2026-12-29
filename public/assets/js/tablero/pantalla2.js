@@ -47,7 +47,8 @@ const propias = (l) => (l.length ? html`<dl class="tb-senales tb-avances">${l.ma
 
 const dia = (iso, ahora) => fechaCorta(diaLima(ms(iso) || ahora));
 const agravante = (ahora) => ({ tema, titulo, i }) => html`<div><dt>${titulo}</dt><dd><a href="#/detalle/${tema}">${i.nombre}</a>${cifra(i) ? `: ${cifra(i)}` : ''}, al ${dia(i.datosHasta, ahora)}</dd></div>`;
-const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl>` : '');
+/** En la sala no caben sus renglones: solo se nombran, en vez de dejar el título sin nada debajo. */
+const agravantesDe = (l, ahora) => (l.length ? html`<h3 class="tb-agrava">Agravantes: ya venían de antes</h3><dl class="tb-senales">${l.map(agravante(ahora))}</dl><p class="tb-solo-sala tb-agrava-sala"><strong>Agravantes de antes:</strong> ${enumera([...new Set(l.map((x) => x.titulo))], l.length)}</p>` : '');
 
 const cuantas = (n, una, varias) => [fmtNumber(n), n === 1 ? una : varias];
 

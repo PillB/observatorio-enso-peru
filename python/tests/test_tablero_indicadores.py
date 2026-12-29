@@ -69,11 +69,12 @@ def test_se_arma_uno_con_una_formula_y_dice_de_donde_sale(abre, dia_real, ancho,
     ventana.locator("[data-agrega]").click()
     ventana.get_by_role("button", name="Listo").click()
     page.reload()
-    mio = _kpi(page, "f1")
+    (formula,) = _guardada(page)["formulas"]
+    mio = _kpi(page, formula["id"])
     expect(mio).to_contain_text("Fórmula propia")
     expect(mio.locator("b").first).to_have_text(str(van))
     assert mio.evaluate("(e) => e.closest('.tb-tema').querySelector('[data-tema]').dataset.tema") == "servicios"
-    page.locator("[data-lista='f1']").first.click()
+    page.locator(f"[data-lista='{formula['id']}']").first.click()
     detalle = page.locator("#detalle")
     for dice in ("Fórmula", "2 o más cortes de agua", "Sunass", "No es un aviso oficial"):
         expect(detalle).to_contain_text(dice, ignore_case=True)

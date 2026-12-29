@@ -254,7 +254,8 @@ function combustible(lista, sueltos) {
   if (!cuenta || eventosDe(sueltos, 'emergencia-suministro').length) return null;
   if (cuenta.valor > 0 && sueltos.some((i) => i.familia === 'emergencia-suministro')) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'emergencia de suministro abierta' : 'emergencias de suministro abiertas'} del MINEM; no llegó el detalle`, hora: cuenta.datosHasta };
   const siguen = cuenta.valor > 0 ? `; ${cuenta.valor === 1 ? 'sigue abierta una anterior' : `siguen abiertas ${fmtNumber(cuenta.valor)} anteriores`}` : '';
-  return { chip: 'conteo', palabra: 'Conteo', texto: `El MINEM no declaró emergencias de suministro nuevas${siguen}`, hora: cuenta.datosHasta, calma: true };
+  const nuevas = eventosDe(sueltos, 'emergencia-anunciada').length ? 'La última emergencia de suministro que declaró el MINEM aún no empieza' : 'El MINEM no declaró emergencias de suministro nuevas';
+  return { chip: 'conteo', palabra: 'Conteo', texto: `${nuevas}${siguen}`, hora: cuenta.datosHasta, calma: true };
 }
 
 /** El lugar de una emergencia. Si su norma no lo dice, tampoco se dice que sea todo el Perú. */

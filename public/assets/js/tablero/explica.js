@@ -77,7 +77,8 @@ export function explicador({ doc = document, reloj = globalThis, propias = {} } 
     const { left, width, top, height } = luz.getBoundingClientRect();
     return Math.max(Math.abs(left + width / 2 - ev.clientX), Math.abs(top + height / 2 - ev.clientY)) <= TOQUE ? luz : null;
   }
-  const suyo = (ev) => ev.target.closest?.('[data-explica]');
+  /** La «i» va dentro de lo que se explica, pero abre su lista: con la explicación puesta tapaba las «i» de abajo. */
+  const suyo = (ev) => { const el = ev.target.closest?.('[data-explica]'); return el?.contains(ev.target.closest('.tb-i')) && !el.matches('.tb-i') ? null : el; };
   const sigue = (ev) => { const el = suyo(ev); if (el) abre(el); else if (globo.contains(ev.target)) reloj.clearTimeout(espera); };
   /** Se espera un poco antes de cerrar: así se llega con el puntero a la explicación. */
   const deja = () => { if (!de) return; reloj.clearTimeout(espera); espera = reloj.setTimeout(cierra, CIERRA); };

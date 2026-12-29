@@ -167,6 +167,31 @@ def test_la_emergencia_del_sistema_electrico_sale_con_su_plazo_y_en_todo_el_pais
         assert fila["ambito"]["codigo"] == "PE" and fila["enlace"] == LUZ["enlace"]
 
 
+@pytest.mark.parametrize("ahora, rigen, familia", [("2027-01-01T04:59:59Z", 0, "emergencia-anunciada"), ("2027-01-01T05:00:00Z", 1, "emergencia-suministro")])
+@pytest.mark.parametrize("cae", [False, True])
+def test_una_emergencia_que_empieza_otro_dia_se_lista_y_no_cuenta_hasta_ese_dia_de_lima(monkeypatch, ahora, rigen, familia, cae):
+    """El D. S. 034-2026-EM rige «del 1 de enero al 31 de mayo de 2027»: ni una hora antes, aunque la búsqueda no responda ese día."""
+    ctx = _ctx(ahora="2026-12-31T23:00:00Z")
+    monkeypatch.setattr(ext_minem, "entradas", lambda *_: [LUZ])
+    ext_minem.emergencias(ctx)
+    ctx.ahora = desde_iso(ahora)
+    if cae:
+        monkeypatch.setattr(ext_minem, "entradas", lambda *_: (_ for _ in ()).throw(FuenteCaida("no responde")))
+    (cuenta,), (fila,) = ext_minem.emergencias(ctx).indicadores, ext_minem.una_por_una(ctx).indicadores
+    assert (cuenta["valor"], fila["id"].split(":")[0]) == (rigen, familia)
+
+
+@pytest.mark.parametrize("ahora, abiertas", [("2027-07-19T04:59:59Z", 1), ("2027-07-19T05:00:00Z", 0)])
+def test_la_emergencia_de_combustibles_de_noviembre_dura_ocho_meses_desde_el_dia_siguiente_a_su_publicacion(ahora, abiertas):
+    """Publicada el 18/11/2026; el artículo 1 dice «hasta ocho (8) meses, contado a partir del día siguiente»."""
+    norma = {**_norma(13, "Declarar en situación de emergencia las actividades de hidrocarburos vinculadas al abastecimiento de combustibles a nivel nacional"),
+             "hora": desde_iso("2026-11-13T05:00:00Z"), "enlace": "https://www.gob.pe/institucion/minem/normas-legales/8840724-490-2026-minem-dm"}
+    suyas = ext_minem.abiertas([norma], desde_iso(ahora))
+    assert len(suyas) == abiertas
+    if abiertas:
+        assert "(rige del 19/11/2026 al 18/07/2027)" in ext_minem._filas(suyas[0], desde_iso(ahora), None)[0]["nombre"]
+
+
 @pytest.mark.parametrize("texto", ["Otorgar la calificación como Sistema Eléctrico Rural al proyecto X", "Declarar en emergencia la red eléctrica de una obra",
                                    "Declarar FUNDADO EN PARTE el recurso de la Empresa de Electricidad"])
 def test_una_norma_de_electricidad_que_no_declara_no_abre_nada(texto):
