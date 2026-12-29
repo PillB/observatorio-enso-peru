@@ -1,0 +1,32 @@
+# 2026-12-29 · Datos sanitarios del CDC y de incidentes, en un solo flujo de n8n
+
+| Paso | Qué se hizo y qué se concluyó | Prueba |
+|---|---|---|
+| R0 | Quien aporta los datos pidió reunir en un flujo de n8n lo que un handover hacía con varios programas en su equipo: dengue y leptospirosis del CDC, y títulos de incidentes en establecimientos. ENSO ya lee la sala diaria del país, el dengue por distrito y semana, y las camas | Sin prueba: lectura de `ext_diaria.py`, `den_sala.py`, `ext_camas.py` y `ext_contraloria.py` |
+| R1 | Las mismas tablas y columnas del handover, completas, una vez por corte; sin navegador, sin claves y sin tocar `main`. Fuera: las camas, que ENSO ya lee cada hora | `datos-sanitarios.test.mjs` |
+| R2 | La sala contesta por un canal HTTP que un nodo de n8n puede usar. Una sesión da todas las tablas de un lugar en un segundo. El corte del 28 de diciembre: 207 064 casos de dengue y 24 810 de leptospirosis, iguales a los del handover | Lectura real, comparada fila por fila con las tablas del handover |
+| R3 | Bajar 1031 Excel, como el handover, o leer las tablas por el canal de la página. Elegida la segunda: no necesita navegador y completó las 144 que faltaban. Las filas van a una rama de datos, como agua y luz | `datos-sanitarios.test.mjs` |
+| R4 | Siete objeciones abajo | Las de cada una |
+| R5 | `n8n/datos-sanitarios.mjs`, `n8n/lib/salud-*.js`, `n8n/nodes/salud-*`, la foto en `data/tablero/sanitario-2026-12-28/` y las notas | `datos-sanitarios.test.mjs` |
+| R6 | Trece fallas puestas a propósito. Cuatro no las veía ninguna prueba: una semana de más, una provincia leída a medias y repetida, un incidente que salía como verificado y un conteo chico cambiado. Se reforzaron las pruebas y ahora se ven todas | `datos-sanitarios.test.mjs` |
+| R7 | El archivo que se importa, en n8n 2.44.4 con CDC y GitHub falsos: crea la rama, repite sin novedades, falla al publicar, recibe un corte nuevo y uno que no cuadra | `n8n/test/e2e-sanitarios.mjs` |
+| R8 | Sin verificar: una corrida entera en un n8n real con la credencial de GitHub, y que el CDC responda desde AWS. Falta la revisión de quien no lo escribió | Sin prueba: informe |
+
+## Decision red team
+
+Alternativas: seguir con los Excel desde un equipo con navegador; o un flujo por enfermedad y otro para incidentes.
+
+1. El CDC cambia un nombre de columna y la tabla sale en cero. Fixed: cada columna se exige por su nombre y un valor que no es un conteo detiene la lectura (`un cambio de la sala falla con su nombre y no se lee como cero`).
+2. La sesión se corta a mitad de una provincia y sus filas salen dos veces. Fixed: se borra lo que quedó a medias y se pide entera (`si la sesión se cae sigue donde quedó, y lo que no llega queda anotado`).
+3. El recorrido son más de mil pedidos y carga al CDC en cada corrida. Fixed: solo se hace con un corte nuevo, uno por día hábil; las otras corridas leen la fecha (`mismo-corte`, en `n8n/test/e2e-sanitarios.mjs`). Trade-off T395: si falta una sola provincia, la corrida siguiente vuelve a leer todo.
+4. Dos distritos con el mismo nombre se confunden. Fixed: el ubigeo se busca con departamento y provincia, y queda vacío si no se halla (`el ubigeo separa a los distritos con el mismo nombre y no adivina`).
+5. En enero la sala empieza de cero y se pierde el año. Fixed: el último corte queda en `cierre-AAAA/` (`al cambiar el año, el último corte del anterior queda en su carpeta`).
+6. Los conteos de 1 a 4 personas por distrito, sexo o edad salen completos, y el sitio los oculta. Trade-off T396.
+7. DIGEMID rechaza a los servidores y sus alertas no llegan. Gap: queda `bloqueada` en `estado.json`, no se rodea.
+
+## Compensaciones
+
+| N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
+|---|---|---|---|---|---|
+| T395 | 2026-12-29 | Si falta una provincia, se vuelve a leer la enfermedad entera | Unos diez minutos y cerca de dos mil pedidos más ese día | Guardar lo leído entre corridas pide otra tabla y otra forma de fallar. En la lectura real no faltó ninguna | Si pasa más de una vez por semana |
+| T396 | 2026-12-29 | Publicar los conteos completos, también los de 1 a 4 | Un lector puede ver que en un distrito hubo un caso o un fallecido | Lo decidió quien aporta los datos: el CDC ya los publica así y son de interés nacional. Las filas no traen nombres ni establecimientos. Cómo se muestran en el sitio lo decide quien lo mantiene | Si el sitio empieza a leer estos CSV |

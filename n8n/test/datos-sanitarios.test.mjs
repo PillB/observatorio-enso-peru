@@ -1,0 +1,207 @@
+// Pruebas de la propuesta de datos sanitarios. Las respuestas del CDC, la Contraloría y la SUSALUD son reales, del 28 de diciembre
+// de 2026; los valores esperados se leyeron en ellas o en los Excel de la misma sala, no con este código.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { PROPOSALS } from '../build.mjs';
+import { muestra, pagina, salaFalsa } from './fake-salud.mjs';
+
+const require = createRequire(import.meta.url);
+const fuente = (n) => readFileSync(new URL(`../lib/${n}.js`, import.meta.url), 'utf8').split('// @export')[0];
+// En n8n las bibliotecas van juntas en un nodo: aquí también.
+const S = new Function(`${['salud-tablas', 'salud-sala', 'salud-lectura', 'salud-incidentes', 'salud-armar'].map(fuente).join('\n')}
+return { COLUMNAS, INDICES, OTROS_UBIGEOS, leerPais, leerDepartamento, corteDe, anioDe, valoresDe, leerCsv, escribirCsv, indiceUbigeo, ubigeoDe, leerIndice, tarjetas, unirIncidentes, leerPublicado, yaPublicado, comprobarRetroceso, armar };`)();
+const GEO = require('../lib/cortes-ubigeo.json');
+const AHORA = Date.parse('2026-12-28T21:40:00-05:00');
+const LEEME = readFileSync(new URL('../nodes/salud-leeme.md', import.meta.url), 'utf8');
+const VACIA = { nueva: true, parents: [], base: {}, lista: [], textos: {} };
+const NADA = [{ statusCode: 200, data: pagina('contraloria.html') }, { statusCode: 200, data: pagina('susalud.html') }, { statusCode: 403 }];
+const flujo = PROPOSALS['datos-sanitarios/enso-n8n-datos-sanitarios.json'];
+const cfgDe = Object.fromEntries(flujo.nodes.find((n) => n.name === 'Configuración').parameters.assignments.assignments.map((x) => [x.name, x.value]));
+
+async function lectura(sala = salaFalsa(), opciones) {
+  const paises = [];
+  for (const e of ['dengue', 'leptospirosis']) paises.push(await S.leerPais(sala.pedir, e, sala.datos[e].corte));
+  const departamentos = [];
+  for (const p of paises) {
+    for (const fila of p.departamento.filter((d) => d.departamento !== 'NACIONAL')) departamentos.push(await S.leerDepartamento(sala.pedir, { enfermedad: p.enfermedad, corte: p.corte, fila, provincias: p.provincia.filter((x) => x.departamento === fila.departamento) }, opciones));
+  }
+  return { pais: { paises }, departamentos };
+}
+const armar = (l, extra = {}) => S.armar({ ...l, respuestas: NADA, publicado: VACIA, indice: S.indiceUbigeo(GEO), ahora: AHORA, leeme: LEEME, ...extra });
+const archivo = (r, n) => r.cuerpo.tree.find((f) => f.path === n)?.content;
+const filas = (r, t) => S.leerCsv(archivo(r, `${t}.csv`), S.COLUMNAS[t], t);
+const publicadoDe = (r) => ({ nueva: false, parents: ['c'], base: { base_tree: 't' }, lista: r.cuerpo.tree.map((f) => ({ path: f.path, sha: `sha-${f.path}` })), textos: Object.fromEntries(r.cuerpo.tree.map((f) => [f.path, f.content])) });
+
+test('datos sanitarios: los acumulados son los de los Excel del CDC del mismo corte', async () => {
+  const r = armar(await lectura());
+  const de = (e, d) => filas(r, 'cdc_departamento').find((f) => f.enfermedad === e && f.departamento === d);
+  const t = de('dengue', 'TUMBES');
+  assert.deepEqual([t.confirmados, t.probables, t.casos, t.hospitalizados, t.fallecidos_atribuidos, t.fallecidos_en_investigacion, t.fallecidos_total, t.ubigeo, t.anio_epidemiologico], ['2772', '2120', '4892', '', '1', '4', '5', '24', '2026']);
+  assert.equal(de('dengue', 'NACIONAL').casos, String(4892 + 4402), 'el país es la suma de sus departamentos');
+  assert.equal(de('leptospirosis', 'MADRE DE DIOS').hospitalizados, '35');
+  assert.equal(filas(r, 'cdc_departamento').length, 6);
+  assert.equal(r.estado.resultado, 'completo');
+});
+
+test('datos sanitarios: los conteos de 1 a 4 personas salen como los publica el CDC', async () => {
+  const r = armar(await lectura());
+  const chicos = filas(r, 'cdc_provincia').filter((f) => Number(f.fallecidos) >= 1 && Number(f.fallecidos) <= 4);
+  assert.ok(chicos.length > 0);
+  const cuenta = (d) => filas(r, 'cdc_provincia').filter((f) => f.enfermedad === 'dengue' && f.departamento === d).reduce((a, f) => a + Number(f.fallecidos), 0);
+  assert.deepEqual([cuenta('TUMBES'), cuenta('MADRE DE DIOS')], [5, 15]);
+  const edades = filas(r, 'cdc_provincia_edad_sexo');
+  assert.ok(edades.some((f) => Number(f.probables) >= 1 && Number(f.probables) <= 4));
+  for (const f of edades) assert.equal(Number(f.confirmados) + Number(f.probables), Number(f.total), `${f.provincia}, ${f.medida}, ${f.categoria}`);
+});
+
+test('datos sanitarios: semanas, edades y sexo suman el acumulado en cada provincia', async () => {
+  const r = armar(await lectura());
+  const suma = (t, si) => filas(r, t).filter(si).reduce((a, f) => a + Number(f.valor ?? f.total), 0);
+  for (const p of filas(r, 'cdc_provincia').filter((x) => Number(x.casos) > 0)) {
+    const suya = (f) => f.enfermedad === p.enfermedad && f.provincia === p.provincia && f.medida === 'casos';
+    assert.equal(suma('cdc_provincia_semana', suya), Number(p.casos), p.provincia);
+    for (const d of ['Curso de vida', 'Sexo']) assert.equal(suma('cdc_provincia_edad_sexo', (f) => suya(f) && f.dimension === d), Number(p.casos), `${p.provincia}, ${d}`);
+  }
+  assert.ok(filas(r, 'cdc_provincia_cobertura').every((f) => f.estado === 'validado'));
+  assert.ok(!filas(r, 'cdc_semana').some((f) => f.enfermedad === 'dengue' && f.medida === 'hospitalizados'), 'la sala no publica los de dengue');
+});
+
+test('datos sanitarios: una provincia que no cuadra se rechaza sola y un país que no cuadra detiene todo', async () => {
+  const mala = salaFalsa();
+  const tabla = (lugar, t) => mala.datos.dengue.lugares[lugar].values[`tab-${t}`].x.tag.attribs.data;
+  tabla('TUMBES - ZARUMILLA', 'tbl_edad_sexo').Total[0] += 1;
+  const r = armar(await lectura(mala));
+  const rechazadas = filas(r, 'cdc_provincia_cobertura').filter((f) => f.estado !== 'validado');
+  assert.deepEqual(rechazadas.map((f) => [f.provincia, f.medida, f.formato, f.estado]), [['ZARUMILLA', 'casos', 'edad', 'rechazado']]);
+  assert.ok(!filas(r, 'cdc_provincia_edad_sexo').some((f) => f.enfermedad === 'dengue' && f.provincia === 'ZARUMILLA' && f.medida === 'casos'));
+  const semanal = tabla('TUMBES - ZARUMILLA', 'tbl_casos_sem');
+  const semana = Object.keys(semanal).find((k) => /^\d+$/.test(k));
+  semanal[semana][0] += 1;
+  semanal.Total[0] += 1;
+  const dos = armar(await lectura(mala));
+  assert.deepEqual(filas(dos, 'cdc_provincia_cobertura').filter((f) => f.estado !== 'validado').map((f) => f.formato), ['edad', 'sem'], 'una semana de más se nota aunque la tabla sume su total');
+  tabla('Perú', 'tbl_dis')['Casos**'][0] += 1;
+  await assert.rejects(S.leerPais(mala.pedir, 'dengue', '2026-12-28'), /sus provincias suman/);
+});
+
+test('datos sanitarios: un cambio de la sala falla con su nombre y no se lee como cero', async () => {
+  const con = async (cambia) => { const s = salaFalsa(); cambia(s.datos.dengue.lugares['Perú']); return S.leerPais(s.pedir, 'dengue', '2026-12-28'); };
+  const datos = (p, t) => p.values[`tab-${t}`].x.tag.attribs.data;
+  await assert.rejects(con((p) => { delete datos(p, 'tbl_dep').Probables; }), /falta la columna Probables/);
+  await assert.rejects(con((p) => { datos(p, 'tbl_dis')['Casos**'][0] = '<5'; }), /no es un conteo/);
+  await assert.rejects(con((p) => { p.values['tab-tit_tbl_dep'] = 'Indicadores de leptospirosis por DIRIS - Perú, 2026*'; }), /se pidió Perú, 2026/);
+  assert.deepEqual(S.valoresDe({ errors: { 'tab-x': { message: 'No se presentan defunciones en la selección actual.' }, 'tab-y': { message: 'object not found' } } }), [['x', null]]);
+  assert.throws(() => S.corteDe('<p>mantenimiento</p>'), /corte diario/);
+});
+
+test('datos sanitarios: si la sesión se cae sigue donde quedó, y lo que no llega queda anotado', async () => {
+  let veces = 0;
+  const sala = salaFalsa();
+  sala.cae = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - TUMBES' && ++veces === 1;
+  const bien = armar(await lectura(sala));
+  assert.equal(bien.estado.cdc.cobertura.sin_archivo, 0);
+  assert.equal(bien.estado.cdc.avisos.length, 1);
+  assert.deepEqual(filas(bien, 'cdc_provincia_semana'), filas(armar(await lectura()), 'cdc_provincia_semana'), 'nada se repite ni falta');
+  sala.cae = () => false;
+  let mitad = 0;
+  sala.caeEdad = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - TUMBES' && ++mitad === 1;
+  const aMedias = armar(await lectura(sala));
+  assert.equal(mitad, 2, 'la provincia que quedó a medias se vuelve a pedir');
+  for (const t of ['cdc_provincia_semana', 'cdc_provincia_edad_sexo', 'cdc_provincia_cobertura']) assert.deepEqual(filas(aMedias, t), filas(bien, t), `${t}: ni repetida ni a medias`);
+  sala.cae = (lugar, e) => e === 'dengue' && lugar === 'TUMBES - TUMBES';
+  const mal = armar(await lectura(sala));
+  const faltan = filas(mal, 'cdc_provincia_cobertura').filter((f) => f.estado === 'sin_archivo');
+  assert.ok(faltan.some((f) => f.provincia === 'TUMBES' && f.medida === 'casos' && f.formato === 'sem'));
+  assert.equal(mal.estado.resultado, 'con_fallas');
+  assert.equal(S.yaPublicado(mal.estado.cdc, mal.estado.cdc.corte), false, 'la corrida siguiente lo vuelve a pedir');
+  assert.equal(S.yaPublicado(bien.estado.cdc, bien.estado.cdc.corte), true);
+  assert.equal(S.yaPublicado(bien.estado.cdc, { ...bien.estado.cdc.corte, dengue: '2026-12-29' }), false);
+});
+
+test('datos sanitarios: un error del CDC deja sus archivos como estaban', async () => {
+  const antes = publicadoDe(armar(await lectura()));
+  const r = armar({ pais: { error: 'la sala respondió HTTP 503', paises: [] }, departamentos: [] }, { publicado: antes });
+  assert.deepEqual(r.cuerpo.tree.map((f) => f.path), ['estado.json', 'README.md']);
+  assert.deepEqual([r.estado.resultado, r.estado.cdc.resultado, r.estado.cdc.corte.dengue], ['con_fallas', 'error', '2026-12-28']);
+  const tarde = armar({ pais: { omitido: true, paises: [] }, departamentos: [] }, { publicado: antes, ahora: Date.parse('2027-01-03T09:40:00-05:00') });
+  assert.match(tarde.estado.fallas.join(), /más de 5 días/);
+  assert.deepEqual(armar({ pais: { omitido: true, paises: [] }, departamentos: [] }, { publicado: antes, ahora: Date.parse('2027-01-02T09:40:00-05:00') }).estado.fallas, []);
+});
+
+test('datos sanitarios: el histórico guarda cada corte una vez y una lectura recortada no pasa', async () => {
+  const l = await lectura();
+  const primero = armar(l);
+  const otra = salaFalsa();
+  for (const e of ['dengue', 'leptospirosis']) otra.datos[e].corte = '2026-12-29';
+  const l2 = await lectura(otra);
+  const segundo = armar(l2, { publicado: publicadoDe(primero) });
+  const cortes = (r) => S.leerCsv(archivo(r, 'cdc_departamento_historico.csv'), S.COLUMNAS.cdc_departamento, 'h').map((f) => f.fecha_corte);
+  assert.deepEqual([cortes(primero).length, cortes(segundo).length, new Set(cortes(segundo)).size], [6, 12, 2]);
+  assert.equal(cortes(armar(l2, { publicado: publicadoDe(segundo) })).length, 12);
+  const previo = (casos) => ({ corte: { dengue: '2026-12-27' }, anio: { dengue: '2026' }, totales: { dengue: { casos } } });
+  // Hoy hay 9294. El 90 % de 10326 es 9293,4 y el de 10327, 9294,3.
+  S.comprobarRetroceso(previo(10326), l.pais.paises);
+  assert.throws(() => S.comprobarRetroceso(previo(10327), l.pais.paises), /parece incompleta/);
+  assert.throws(() => S.comprobarRetroceso({ ...previo(1), corte: { dengue: '2026-12-29' } }, l.pais.paises), /ya está publicado/);
+});
+
+test('datos sanitarios: al cambiar el año, el último corte del anterior queda en su carpeta', async () => {
+  const antes = publicadoDe(armar(await lectura()));
+  const nueva = salaFalsa();
+  for (const e of ['dengue', 'leptospirosis']) nueva.datos[e] = JSON.parse(JSON.stringify(nueva.datos[e]).replaceAll(', 2026', ', 2027').replace('2026-12-28', '2027-01-12'));
+  const l = await lectura(nueva);
+  const cierre = armar(l, { publicado: antes, ahora: Date.parse('2027-01-12T21:40:00-05:00') }).cuerpo.tree.filter((f) => f.path.startsWith('cierre-2026/'));
+  assert.equal(cierre.length, 8);
+  assert.equal(cierre.find((f) => f.path === 'cierre-2026/cdc_semana.csv').sha, 'sha-cdc_semana.csv');
+  S.comprobarRetroceso({ corte: { dengue: '2026-12-28' }, anio: { dengue: '2026' }, totales: { dengue: { casos: 999999 } } }, l.pais.paises);
+  assert.equal(S.anioDe('Casos de dengue según semana epidemiológica - Perú, 2026*', '2027-01-04'), '2026');
+  assert.throws(() => S.anioDe('Casos de dengue según semana epidemiológica - Perú, 2026*', '2027-02-01'), /muestra el año 2026/);
+});
+
+test('datos sanitarios: el ubigeo separa a los distritos con el mismo nombre y no adivina', () => {
+  const indice = S.indiceUbigeo(GEO);
+  const u = (departamento, provincia, distrito) => S.ubigeoDe(indice, { departamento, provincia, distrito });
+  assert.deepEqual([u('PIURA', 'PIURA'), u('PIURA', 'SULLANA'), u('NACIONAL')], ['2001', '2006', '']);
+  assert.deepEqual([u('PIURA', 'MORROPON', 'SALITRAL'), u('PIURA', 'SULLANA', 'SALITRAL')], ['200406', '200608']);
+  assert.equal(u('APURIMAC', 'GRAU', 'MARISCAL GAMARRA****'), '030703');
+  assert.equal(u('PIURA', 'SULLANA', 'SALITRE'), '');
+});
+
+test('datos sanitarios: los incidentes salen por revisar, sin repetirse y sin rodear un bloqueo', () => {
+  const [cgr, , digemid] = S.INDICES;
+  const l = S.leerIndice(cgr, { statusCode: 200, data: pagina('contraloria.html') }, '2026-12-28');
+  assert.ok(l.filas.some((f) => /control de fármacos del Hospital Regional de Huacho/.test(f.titulo) && f.categoria === 'abastecimiento_medicinas' && f.fecha_publicacion === '2026-12-21'));
+  assert.ok(l.filas.every((f) => f.estado === 'por revisar'));
+  assert.ok(!l.filas.some((f) => /socavón/.test(f.titulo)), 'un socavón en la Costa Verde no es de salud');
+  const d = S.leerIndice(digemid, { statusCode: 200, data: pagina('digemid.html') }, '2026-12-28');
+  assert.deepEqual(d.filas.map((f) => [f.titulo, f.fecha_publicacion]), [['ALERTA DIGEMID N°151-2026', '2026-12-14'], ['ALERTA DIGEMID N°150-2026', '2026-12-14']]);
+  assert.deepEqual(S.leerIndice(digemid, { statusCode: 403 }, 'x').estado, 'bloqueada');
+  assert.deepEqual(S.leerIndice(digemid, { statusCode: 200, data: 'One moment, please…' }, 'x').estado, 'cambio_de_formato');
+  assert.deepEqual(S.leerIndice(digemid, { error: 'timeout' }, 'x').estado, 'caida');
+  const revisado = l.filas.map((f) => ({ ...f, estado: 'descartado' }));
+  assert.deepEqual(S.unirIncidentes(revisado, l.filas), S.unirIncidentes(revisado, []), 'lo que alguien ya revisó no se pisa');
+});
+
+test('datos sanitarios: solo se crea la rama si no existe; un archivo que no se puede leer detiene la corrida', () => {
+  assert.equal(S.leerPublicado({ statusCode: 404 }, {}, {}).nueva, true);
+  const rama = { statusCode: 200, body: { commit: { sha: 'c', commit: { tree: { sha: 't' } } } } };
+  const arbol = { statusCode: 200, body: { tree: [{ path: 'estado.json' }] } };
+  assert.throws(() => S.leerPublicado({ statusCode: 500 }, arbol, {}), /500 al leer la rama/);
+  assert.throws(() => S.leerPublicado(rama, arbol, { 'estado.json': { statusCode: 502, data: '' } }), /502 al leer estado.json/);
+  assert.deepEqual(S.leerPublicado(rama, arbol, { 'otro.csv': { statusCode: 404 } }).textos, {}, 'uno que no está en la lista empieza vacío');
+  assert.throws(() => S.leerCsv('a,b\n1,2\n', ['a', 'c'], 'x.csv'), /columnas esperadas/);
+});
+
+test('datos sanitarios: el flujo no trae claves ni modelo, escribe en su rama y sin forzar', () => {
+  const texto = JSON.stringify(flujo);
+  assert.deepEqual([cfgDe.repo, cfgDe.rama], ['PillB/observatorio-enso-peru', 'data-sanitario']);
+  assert.ok(!/gh[pousr]_\w{20}|github_pat_|Bearer |AIza/.test(texto));
+  assert.ok(!texto.includes('langchain') && !texto.includes('force: true'));
+  assert.equal(flujo.active, false);
+  const codigos = flujo.nodes.filter((n) => n.type.endsWith('.code'));
+  const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+  for (const n of codigos) assert.ok(new AsyncFunction('$', '$input', n.parameters.jsCode), n.name);
+  for (const t of Object.keys(S.COLUMNAS)) assert.ok(LEEME.includes(`${t}.csv`), t);
+});

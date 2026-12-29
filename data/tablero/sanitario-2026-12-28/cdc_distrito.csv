@@ -1,0 +1,1323 @@
+enfermedad,departamento,provincia,distrito,casos,fallecidos,confirmados,probables,hospitalizados,fecha_corte,fuente,anio_epidemiologico,ubigeo
+dengue,AMAZONAS,BAGUA,ARAMANGO,184,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010202
+dengue,AMAZONAS,BAGUA,BAGUA,1032,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010201
+dengue,AMAZONAS,BAGUA,COPALLIN,60,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010203
+dengue,AMAZONAS,BAGUA,EL PARCO,19,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010204
+dengue,AMAZONAS,BAGUA,IMAZA,456,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010205
+dengue,AMAZONAS,BAGUA,LA PECA,83,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010206
+dengue,AMAZONAS,BONGARA,JAZAN,22,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010307
+dengue,AMAZONAS,BONGARA,JUMBILLA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010301
+dengue,AMAZONAS,CHACHAPOYAS,BALSAS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010103
+dengue,AMAZONAS,CHACHAPOYAS,CHACHAPOYAS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010101
+dengue,AMAZONAS,CONDORCANQUI,EL CENEPA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010402
+dengue,AMAZONAS,CONDORCANQUI,NIEVA,589,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010401
+dengue,AMAZONAS,CONDORCANQUI,RIO SANTIAGO,36,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010403
+dengue,AMAZONAS,LUYA,SAN JERONIMO,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010518
+dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,OMIA****,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010609
+dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,SANTA ROSA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010610
+dengue,AMAZONAS,RODRIGUEZ DE MENDOZA,VISTA ALEGRE****,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010612
+dengue,AMAZONAS,UTCUBAMBA,BAGUA GRANDE,1149,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010701
+dengue,AMAZONAS,UTCUBAMBA,CAJARURO,337,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010702
+dengue,AMAZONAS,UTCUBAMBA,CUMBA,27,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010703
+dengue,AMAZONAS,UTCUBAMBA,EL MILAGRO,64,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010704
+dengue,AMAZONAS,UTCUBAMBA,JAMALCA,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010705
+dengue,AMAZONAS,UTCUBAMBA,YAMON,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010707
+dengue,ANCASH,ASUNCION,CHACAS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020401
+dengue,ANCASH,BOLOGNESI,HUALLANCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020508
+dengue,ANCASH,CARHUAZ,CARHUAZ****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020601
+dengue,ANCASH,CARHUAZ,MARCARA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020606
+dengue,ANCASH,CASMA,BUENA VISTA ALTA,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020802
+dengue,ANCASH,CASMA,CASMA,1409,5,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020801
+dengue,ANCASH,CASMA,COMANDANTE NOEL,15,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020803
+dengue,ANCASH,CASMA,YAUTAN,17,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020804
+dengue,ANCASH,HUARAZ,COCHABAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020102
+dengue,ANCASH,HUARAZ,HUARAZ****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020101
+dengue,ANCASH,HUARI,HUARI****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021001
+dengue,ANCASH,HUARI,PONTO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021011
+dengue,ANCASH,HUARI,SAN MARCOS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021014
+dengue,ANCASH,HUARMEY,CULEBRAS,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021103
+dengue,ANCASH,HUARMEY,HUARMEY,196,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021101
+dengue,ANCASH,MARISCAL LUZURIAGA,CASCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021302
+dengue,ANCASH,PALLASCA,CONCHUCOS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021503
+dengue,ANCASH,PALLASCA,SANTA ROSA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021510
+dengue,ANCASH,POMABAMBA,POMABAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021601
+dengue,ANCASH,SANTA,CACERES DEL PERU,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021802
+dengue,ANCASH,SANTA,CHIMBOTE,3644,22,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021801
+dengue,ANCASH,SANTA,COISHCO,850,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021803
+dengue,ANCASH,SANTA,MACATE,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021804
+dengue,ANCASH,SANTA,MORO,33,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021805
+dengue,ANCASH,SANTA,NEPEÑA,138,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021806
+dengue,ANCASH,SANTA,NUEVO CHIMBOTE,1722,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021809
+dengue,ANCASH,SANTA,SAMANCO,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021807
+dengue,ANCASH,SANTA,SANTA,1795,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021808
+dengue,ANCASH,SIHUAS,ALFONSO UGARTE****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021903
+dengue,APURIMAC,ABANCAY,ABANCAY,29,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030101
+dengue,APURIMAC,ABANCAY,TAMBURCO,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030109
+dengue,APURIMAC,ANTABAMBA,SABAINO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030307
+dengue,APURIMAC,AYMARAES,CHALHUANCA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030401
+dengue,APURIMAC,CHINCHEROS,AHUAYRO,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030612
+dengue,APURIMAC,CHINCHEROS,CHINCHEROS,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030601
+dengue,APURIMAC,GRAU,MARISCAL GAMARRA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030703
+dengue,AREQUIPA,AREQUIPA,AREQUIPA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040101
+dengue,AREQUIPA,AREQUIPA,CAYMA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040103
+dengue,AREQUIPA,AREQUIPA,JOSE LUIS BUSTAMANTE Y RIVERO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040129
+dengue,AREQUIPA,AREQUIPA,TIABAYA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040123
+dengue,AREQUIPA,CAMANA,MARIANO NICOLAS VALCARCEL****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040203
+dengue,AREQUIPA,CAMANA,MARISCAL CACERES****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040204
+dengue,AREQUIPA,CAMANA,OCOÑA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040206
+dengue,AREQUIPA,CAMANA,SAMUEL PASTOR,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040208
+dengue,AREQUIPA,CARAVELI,ATICO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040303
+dengue,AREQUIPA,CARAVELI,CARAVELI****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040301
+dengue,AREQUIPA,CARAVELI,CHALA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040307
+dengue,AREQUIPA,CARAVELI,LOMAS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040311
+dengue,AREQUIPA,CAYLLOMA,MAJES****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040520
+dengue,AREQUIPA,ISLAY,COCACHACRA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040702
+dengue,AREQUIPA,ISLAY,DEAN VALDIVIA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040703
+dengue,AREQUIPA,ISLAY,MOLLENDO****,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040701
+dengue,AYACUCHO,HUAMANGA,AYACUCHO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050101
+dengue,AYACUCHO,HUAMANGA,CARMEN ALTO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050104
+dengue,AYACUCHO,HUAMANGA,JESUS NAZARENO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050115
+dengue,AYACUCHO,HUAMANGA,SAN JUAN BAUTISTA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050110
+dengue,AYACUCHO,HUANCA SANCOS,SANCOS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050301
+dengue,AYACUCHO,HUANTA,CANAYRE,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050409
+dengue,AYACUCHO,HUANTA,LLOCHEGUA,23,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050408
+dengue,AYACUCHO,LA MAR,ANCHIHUAY,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050510
+dengue,AYACUCHO,LA MAR,AYNA,65,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050503
+dengue,AYACUCHO,LA MAR,SANTA ROSA,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050507
+dengue,AYACUCHO,LUCANAS,AUCARA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050602
+dengue,AYACUCHO,VILCAS HUAMAN,HUAMBALPA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,051105
+dengue,CAJAMARCA,CAJABAMBA,CACHACHI****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060202
+dengue,CAJAMARCA,CAJABAMBA,CAJABAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060201
+dengue,CAJAMARCA,CAJABAMBA,CONDEBAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060203
+dengue,CAJAMARCA,CAJAMARCA,CAJAMARCA****,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060101
+dengue,CAJAMARCA,CAJAMARCA,JESUS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060106
+dengue,CAJAMARCA,CAJAMARCA,LOS BAÑOS DEL INCA****,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060108
+dengue,CAJAMARCA,CAJAMARCA,MAGDALENA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060109
+dengue,CAJAMARCA,CELENDIN,MIGUEL IGLESIAS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060307
+dengue,CAJAMARCA,CHOTA,CHALAMARCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060419
+dengue,CAJAMARCA,CHOTA,CHOTA****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060401
+dengue,CAJAMARCA,CHOTA,COCHABAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060407
+dengue,CAJAMARCA,CHOTA,LLAMA,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060411
+dengue,CAJAMARCA,CHOTA,MIRACOSTA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060412
+dengue,CAJAMARCA,CONTUMAZA,CHILETE,21,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060502
+dengue,CAJAMARCA,CONTUMAZA,CONTUMAZA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060501
+dengue,CAJAMARCA,CONTUMAZA,CUPISNIQUE,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060503
+dengue,CAJAMARCA,CONTUMAZA,TANTARICA,20,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060507
+dengue,CAJAMARCA,CONTUMAZA,YONAN,62,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060508
+dengue,CAJAMARCA,CUTERVO,CHOROS,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060603
+dengue,CAJAMARCA,CUTERVO,CUTERVO,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060601
+dengue,CAJAMARCA,CUTERVO,QUEROCOTILLO,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060607
+dengue,CAJAMARCA,CUTERVO,SAN LUIS DE LUCMA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060610
+dengue,CAJAMARCA,CUTERVO,SANTA CRUZ,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060611
+dengue,CAJAMARCA,HUALGAYOC,BAMBAMARCA****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060701
+dengue,CAJAMARCA,JAEN,BELLAVISTA,141,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060802
+dengue,CAJAMARCA,JAEN,COLASAY,12,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060804
+dengue,CAJAMARCA,JAEN,HUABAL,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060805
+dengue,CAJAMARCA,JAEN,JAEN,764,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060801
+dengue,CAJAMARCA,JAEN,POMAHUACA,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060807
+dengue,CAJAMARCA,JAEN,PUCARA,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060808
+dengue,CAJAMARCA,JAEN,SALLIQUE,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060809
+dengue,CAJAMARCA,JAEN,SAN JOSE DEL ALTO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060811
+dengue,CAJAMARCA,JAEN,SANTA ROSA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060812
+dengue,CAJAMARCA,SAN IGNACIO,CHIRINOS,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060902
+dengue,CAJAMARCA,SAN IGNACIO,HUARANGO,41,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060903
+dengue,CAJAMARCA,SAN IGNACIO,LA COIPA,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060904
+dengue,CAJAMARCA,SAN IGNACIO,NAMBALLE,51,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060905
+dengue,CAJAMARCA,SAN IGNACIO,SAN IGNACIO,399,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060901
+dengue,CAJAMARCA,SAN IGNACIO,SAN JOSE DE LOURDES,12,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060906
+dengue,CAJAMARCA,SAN IGNACIO,TABACONAS,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060907
+dengue,CAJAMARCA,SAN MARCOS,EDUARDO VILLANUEVA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061003
+dengue,CAJAMARCA,SAN MIGUEL,LA FLORIDA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061106
+dengue,CAJAMARCA,SAN MIGUEL,NANCHOC,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061108
+dengue,CAJAMARCA,SAN MIGUEL,SAN GREGORIO,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061110
+dengue,CAJAMARCA,SAN MIGUEL,SAN MIGUEL****,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061101
+dengue,CAJAMARCA,SAN MIGUEL,UNION AGUA BLANCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061113
+dengue,CAJAMARCA,SAN PABLO,SAN BERNARDINO,40,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061202
+dengue,CAJAMARCA,SAN PABLO,SAN LUIS,10,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061203
+dengue,CAJAMARCA,SANTA CRUZ,CATACHE,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061303
+dengue,CAJAMARCA,SANTA CRUZ,SANTA CRUZ****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061301
+dengue,CALLAO,CALLAO,BELLAVISTA,64,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070102
+dengue,CALLAO,CALLAO,CALLAO,555,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070101
+dengue,CALLAO,CALLAO,CARMEN DE LA LEGUA REYNOSO,44,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070103
+dengue,CALLAO,CALLAO,LA PERLA,42,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070104
+dengue,CALLAO,CALLAO,LA PUNTA,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070105
+dengue,CALLAO,CALLAO,MI PERU,72,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070107
+dengue,CALLAO,CALLAO,VENTANILLA,772,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070106
+dengue,CUSCO,CALCA,YANATILE,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080408
+dengue,CUSCO,CUSCO,CUSCO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080101
+dengue,CUSCO,LA CONVENCION,CIELO PUNCO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080916
+dengue,CUSCO,LA CONVENCION,ECHARATE,127,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080902
+dengue,CUSCO,LA CONVENCION,KIMBIRI,97,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080907
+dengue,CUSCO,LA CONVENCION,KUMPIRUSHIATO,58,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080915
+dengue,CUSCO,LA CONVENCION,MARANURA,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080904
+dengue,CUSCO,LA CONVENCION,MEGANTONI,65,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080914
+dengue,CUSCO,LA CONVENCION,OCOBAMBA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080905
+dengue,CUSCO,LA CONVENCION,PICHARI,97,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080910
+dengue,CUSCO,LA CONVENCION,QUELLOUNO,20,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080906
+dengue,CUSCO,LA CONVENCION,SANTA ANA,600,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080901
+dengue,CUSCO,LA CONVENCION,SANTA TERESA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080908
+dengue,CUSCO,LA CONVENCION,UNION ASHANINKA,32,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080918
+dengue,CUSCO,LA CONVENCION,VILLA KINTIARINA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080913
+dengue,CUSCO,LA CONVENCION,VILLA VIRGEN,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080912
+dengue,CUSCO,PAUCARTAMBO,KOSÑIPATA,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081106
+dengue,CUSCO,QUISPICANCHI,CAMANTI,25,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081203
+dengue,HUANCAVELICA,HUANCAVELICA,CUENCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090105
+dengue,HUANCAVELICA,HUAYTARA,SAN ISIDRO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090612
+dengue,HUANUCO,DOS DE MAYO,RIPAN****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100317
+dengue,HUANUCO,HUACAYBAMBA,HUACAYBAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100401
+dengue,HUANUCO,HUAMALIES,LLATA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100501
+dengue,HUANUCO,HUAMALIES,MONZON,59,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100507
+dengue,HUANUCO,HUAMALIES,SINGA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100510
+dengue,HUANUCO,HUANUCO,AMARILIS,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100102
+dengue,HUANUCO,HUANUCO,CHINCHAO,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100103
+dengue,HUANUCO,HUANUCO,HUANUCO,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100101
+dengue,HUANUCO,HUANUCO,PILLCO MARCA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100111
+dengue,HUANUCO,HUANUCO,SAN PABLO DE PILLAO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100113
+dengue,HUANUCO,HUANUCO,YARUMAYO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100110
+dengue,HUANUCO,LEONCIO PRADO,CASTILLO GRANDE,86,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100608
+dengue,HUANUCO,LEONCIO PRADO,DANIEL ALOMIAS ROBLES,29,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100602
+dengue,HUANUCO,LEONCIO PRADO,HERMILIO VALDIZAN,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100603
+dengue,HUANUCO,LEONCIO PRADO,JOSE CRESPO Y CASTILLO,293,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100604
+dengue,HUANUCO,LEONCIO PRADO,LUYANDO,146,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100605
+dengue,HUANUCO,LEONCIO PRADO,MARIANO DAMASO BERAUN,72,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100606
+dengue,HUANUCO,LEONCIO PRADO,PUCAYACU,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100607
+dengue,HUANUCO,LEONCIO PRADO,PUEBLO NUEVO,20,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100609
+dengue,HUANUCO,LEONCIO PRADO,RUPA-RUPA,644,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100601
+dengue,HUANUCO,LEONCIO PRADO,SANTO DOMINGO DE ANDA,26,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100610
+dengue,HUANUCO,MARAÑON,CHOLON,43,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100702
+dengue,HUANUCO,MARAÑON,LA MORADA,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100704
+dengue,HUANUCO,MARAÑON,SANTA ROSA DE ALTO YANAJANCA,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100705
+dengue,HUANUCO,PACHITEA,CHAGLLA,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100802
+dengue,HUANUCO,PACHITEA,PANAO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100801
+dengue,HUANUCO,PUERTO INCA,CODO DEL POZUZO,57,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100902
+dengue,HUANUCO,PUERTO INCA,HONORIA,101,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100903
+dengue,HUANUCO,PUERTO INCA,PUERTO INCA,595,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100901
+dengue,HUANUCO,PUERTO INCA,TOURNAVISTA,32,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100904
+dengue,HUANUCO,PUERTO INCA,YUYAPICHIS,260,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100905
+dengue,HUANUCO,YAROWILCA,CAHUAC****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,101102
+dengue,ICA,CHINCHA,ALTO LARAN,50,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110202
+dengue,ICA,CHINCHA,CHAVIN****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110203
+dengue,ICA,CHINCHA,CHINCHA ALTA,39,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110201
+dengue,ICA,CHINCHA,CHINCHA BAJA,31,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110204
+dengue,ICA,CHINCHA,EL CARMEN,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110205
+dengue,ICA,CHINCHA,GROCIO PRADO,20,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110206
+dengue,ICA,CHINCHA,PUEBLO NUEVO,67,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110207
+dengue,ICA,CHINCHA,SUNAMPE,34,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110210
+dengue,ICA,CHINCHA,TAMBO DE MORA,10,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110211
+dengue,ICA,ICA,ICA,364,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110101
+dengue,ICA,ICA,LA TINGUIÑA,105,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110102
+dengue,ICA,ICA,LOS AQUIJES,68,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110103
+dengue,ICA,ICA,OCUCAJE,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110104
+dengue,ICA,ICA,PACHACUTEC,155,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110105
+dengue,ICA,ICA,PARCONA,91,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110106
+dengue,ICA,ICA,PUEBLO NUEVO,32,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110107
+dengue,ICA,ICA,SALAS,26,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110108
+dengue,ICA,ICA,SAN JOSE DE LOS MOLINOS,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110109
+dengue,ICA,ICA,SAN JUAN BAUTISTA,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110110
+dengue,ICA,ICA,SANTIAGO,83,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110111
+dengue,ICA,ICA,SUBTANJALLA,101,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110112
+dengue,ICA,ICA,TATE,105,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110113
+dengue,ICA,ICA,YAUCA DEL ROSARIO,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110114
+dengue,ICA,NAZCA,CHANGUILLO,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110302
+dengue,ICA,NAZCA,NAZCA,37,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110301
+dengue,ICA,NAZCA,VISTA ALEGRE,20,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110305
+dengue,ICA,PALPA,PALPA,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110401
+dengue,ICA,PALPA,RIO GRANDE,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110403
+dengue,ICA,PISCO,HUANCANO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110502
+dengue,ICA,PISCO,HUMAY,96,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110503
+dengue,ICA,PISCO,INDEPENDENCIA,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110504
+dengue,ICA,PISCO,PARACAS,59,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110505
+dengue,ICA,PISCO,PISCO,294,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110501
+dengue,ICA,PISCO,SAN ANDRES,50,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110506
+dengue,ICA,PISCO,SAN CLEMENTE,576,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110507
+dengue,ICA,PISCO,TUPAC AMARU INCA,105,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110508
+dengue,JUNIN,CHANCHAMAYO,CHANCHAMAYO,1133,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120301
+dengue,JUNIN,CHANCHAMAYO,PERENE,483,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120302
+dengue,JUNIN,CHANCHAMAYO,PICHANAQUI,179,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120303
+dengue,JUNIN,CHANCHAMAYO,SAN LUIS DE SHUARO,58,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120304
+dengue,JUNIN,CHANCHAMAYO,SAN RAMON,1265,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120305
+dengue,JUNIN,CHANCHAMAYO,VITOC,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120306
+dengue,JUNIN,HUANCAYO,EL TAMBO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120114
+dengue,JUNIN,HUANCAYO,SAN JERONIMO DE TUNAN****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120130
+dengue,JUNIN,HUANCAYO,SAN PEDRO DE SAÑO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120132
+dengue,JUNIN,JAUJA,JAUJA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120401
+dengue,JUNIN,JAUJA,MONOBAMBA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120419
+dengue,JUNIN,SATIPO,COVIRIALI,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120602
+dengue,JUNIN,SATIPO,LLAYLLA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120603
+dengue,JUNIN,SATIPO,MAZAMARI,113,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120604
+dengue,JUNIN,SATIPO,PAMPA HERMOSA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120605
+dengue,JUNIN,SATIPO,PANGOA,90,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120606
+dengue,JUNIN,SATIPO,RIO NEGRO,130,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120607
+dengue,JUNIN,SATIPO,RIO TAMBO,120,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120608
+dengue,JUNIN,SATIPO,SATIPO,216,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120601
+dengue,JUNIN,SATIPO,VIZCATAN DEL ENE,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120609
+dengue,JUNIN,TARMA,PALCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120706
+dengue,JUNIN,YAULI,LA OROYA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120801
+dengue,LA LIBERTAD,ASCOPE,ASCOPE,204,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130201
+dengue,LA LIBERTAD,ASCOPE,CASA GRANDE,413,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130208
+dengue,LA LIBERTAD,ASCOPE,CHICAMA,229,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130202
+dengue,LA LIBERTAD,ASCOPE,CHOCOPE,69,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130203
+dengue,LA LIBERTAD,ASCOPE,MAGDALENA DE CAO,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130204
+dengue,LA LIBERTAD,ASCOPE,PAIJAN,607,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130205
+dengue,LA LIBERTAD,ASCOPE,RAZURI,40,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130206
+dengue,LA LIBERTAD,ASCOPE,SANTIAGO DE CAO,44,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130207
+dengue,LA LIBERTAD,BOLIVAR,BAMBAMARCA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130302
+dengue,LA LIBERTAD,CHEPEN,CHEPEN,1483,8,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130401
+dengue,LA LIBERTAD,CHEPEN,PACANGA,759,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130402
+dengue,LA LIBERTAD,CHEPEN,PUEBLO NUEVO,63,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130403
+dengue,LA LIBERTAD,GRAN CHIMU,CASCAS,51,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131101
+dengue,LA LIBERTAD,GRAN CHIMU,LUCMA,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131102
+dengue,LA LIBERTAD,GRAN CHIMU,MARMOT,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131103
+dengue,LA LIBERTAD,OTUZCO,AGALLPAMPA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130602
+dengue,LA LIBERTAD,OTUZCO,CHARAT,57,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130604
+dengue,LA LIBERTAD,OTUZCO,HUARANCHAL,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130605
+dengue,LA LIBERTAD,OTUZCO,OTUZCO,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130601
+dengue,LA LIBERTAD,OTUZCO,SINSICAP,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130613
+dengue,LA LIBERTAD,PACASMAYO,GUADALUPE,881,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130702
+dengue,LA LIBERTAD,PACASMAYO,JEQUETEPEQUE,61,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130703
+dengue,LA LIBERTAD,PACASMAYO,PACASMAYO,743,6,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130704
+dengue,LA LIBERTAD,PACASMAYO,SAN JOSE,935,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130705
+dengue,LA LIBERTAD,PACASMAYO,SAN PEDRO DE LLOC,373,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130701
+dengue,LA LIBERTAD,PATAZ,PATAZ,37,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130809
+dengue,LA LIBERTAD,PATAZ,TAYABAMBA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130801
+dengue,LA LIBERTAD,SANCHEZ CARRION,COCHORCO,17,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130903
+dengue,LA LIBERTAD,SANCHEZ CARRION,SARTIMBAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130908
+dengue,LA LIBERTAD,TRUJILLO,ALTO TRUJILLO,2643,6,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130112
+dengue,LA LIBERTAD,TRUJILLO,EL PORVENIR,4703,13,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130102
+dengue,LA LIBERTAD,TRUJILLO,FLORENCIA DE MORA,4850,5,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130103
+dengue,LA LIBERTAD,TRUJILLO,HUANCHACO,1482,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130104
+dengue,LA LIBERTAD,TRUJILLO,LA ESPERANZA,5843,20,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130105
+dengue,LA LIBERTAD,TRUJILLO,LAREDO,1443,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130106
+dengue,LA LIBERTAD,TRUJILLO,MOCHE,656,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130107
+dengue,LA LIBERTAD,TRUJILLO,POROTO,15,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130108
+dengue,LA LIBERTAD,TRUJILLO,SALAVERRY,609,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130109
+dengue,LA LIBERTAD,TRUJILLO,SIMBAL,28,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130110
+dengue,LA LIBERTAD,TRUJILLO,TRUJILLO,6263,11,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130101
+dengue,LA LIBERTAD,TRUJILLO,VICTOR LARCO HERRERA,598,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130111
+dengue,LA LIBERTAD,VIRU,CHAO,3166,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131202
+dengue,LA LIBERTAD,VIRU,GUADALUPITO,444,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131203
+dengue,LA LIBERTAD,VIRU,VIRU,1132,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131201
+dengue,LAMBAYEQUE,CHICLAYO,CAYALTI,1860,6,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140116
+dengue,LAMBAYEQUE,CHICLAYO,CHICLAYO,9022,63,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140101
+dengue,LAMBAYEQUE,CHICLAYO,CHONGOYAPE,262,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140102
+dengue,LAMBAYEQUE,CHICLAYO,ETEN,185,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140103
+dengue,LAMBAYEQUE,CHICLAYO,ETEN PUERTO,17,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140104
+dengue,LAMBAYEQUE,CHICLAYO,JOSE LEONARDO ORTIZ,4861,23,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140105
+dengue,LAMBAYEQUE,CHICLAYO,LA VICTORIA,3008,5,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140106
+dengue,LAMBAYEQUE,CHICLAYO,LAGUNAS,585,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140107
+dengue,LAMBAYEQUE,CHICLAYO,MONSEFU,665,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140108
+dengue,LAMBAYEQUE,CHICLAYO,NUEVA ARICA,101,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140109
+dengue,LAMBAYEQUE,CHICLAYO,OYOTUN,174,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140110
+dengue,LAMBAYEQUE,CHICLAYO,PATAPO,829,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140117
+dengue,LAMBAYEQUE,CHICLAYO,PICSI,281,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140111
+dengue,LAMBAYEQUE,CHICLAYO,PIMENTEL,665,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140112
+dengue,LAMBAYEQUE,CHICLAYO,POMALCA,363,4,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140118
+dengue,LAMBAYEQUE,CHICLAYO,PUCALA,129,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140119
+dengue,LAMBAYEQUE,CHICLAYO,REQUE,478,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140113
+dengue,LAMBAYEQUE,CHICLAYO,SANTA ROSA,193,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114
+dengue,LAMBAYEQUE,CHICLAYO,SAÑA,265,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140115
+dengue,LAMBAYEQUE,CHICLAYO,TUMAN,324,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140120
+dengue,LAMBAYEQUE,FERREÑAFE,FERREÑAFE,1482,9,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140201
+dengue,LAMBAYEQUE,FERREÑAFE,INCAHUASI,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140203
+dengue,LAMBAYEQUE,FERREÑAFE,MANUEL ANTONIO MESONES MURO,86,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140204
+dengue,LAMBAYEQUE,FERREÑAFE,PITIPO,355,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140205
+dengue,LAMBAYEQUE,FERREÑAFE,PUEBLO NUEVO,339,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140206
+dengue,LAMBAYEQUE,LAMBAYEQUE,CHOCHOPE,10,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140302
+dengue,LAMBAYEQUE,LAMBAYEQUE,ILLIMO,741,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140303
+dengue,LAMBAYEQUE,LAMBAYEQUE,JAYANCA,1085,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140304
+dengue,LAMBAYEQUE,LAMBAYEQUE,LAMBAYEQUE,2051,8,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140301
+dengue,LAMBAYEQUE,LAMBAYEQUE,MOCHUMI,622,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140305
+dengue,LAMBAYEQUE,LAMBAYEQUE,MORROPE,557,4,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140306
+dengue,LAMBAYEQUE,LAMBAYEQUE,MOTUPE,1116,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140307
+dengue,LAMBAYEQUE,LAMBAYEQUE,OLMOS,1043,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140308
+dengue,LAMBAYEQUE,LAMBAYEQUE,PACORA,271,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140309
+dengue,LAMBAYEQUE,LAMBAYEQUE,SALAS,261,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140310
+dengue,LAMBAYEQUE,LAMBAYEQUE,SAN JOSE,281,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140311
+dengue,LAMBAYEQUE,LAMBAYEQUE,TUCUME,1028,4,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140312
+dengue,LIMA,BARRANCA,BARRANCA,185,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150201
+dengue,LIMA,BARRANCA,PARAMONGA,22,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150202
+dengue,LIMA,BARRANCA,PATIVILCA,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150203
+dengue,LIMA,BARRANCA,SUPE,93,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150204
+dengue,LIMA,BARRANCA,SUPE PUERTO,402,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150205
+dengue,LIMA,CANTA,CANTA****,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401
+dengue,LIMA,CANTA,SANTA ROSA DE QUIVES,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407
+dengue,LIMA,CAÑETE,ASIA,22,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150502
+dengue,LIMA,CAÑETE,CALANGO,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150503
+dengue,LIMA,CAÑETE,CERRO AZUL,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150504
+dengue,LIMA,CAÑETE,CHILCA,22,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150505
+dengue,LIMA,CAÑETE,IMPERIAL,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150507
+dengue,LIMA,CAÑETE,LUNAHUANA,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150508
+dengue,LIMA,CAÑETE,MALA,49,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150509
+dengue,LIMA,CAÑETE,NUEVO IMPERIAL,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150510
+dengue,LIMA,CAÑETE,PACARAN,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150511
+dengue,LIMA,CAÑETE,QUILMANA,10,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150512
+dengue,LIMA,CAÑETE,SAN ANTONIO,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150513
+dengue,LIMA,CAÑETE,SAN LUIS,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150514
+dengue,LIMA,CAÑETE,SAN VICENTE DE CAÑETE,61,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150501
+dengue,LIMA,CAÑETE,SANTA CRUZ DE FLORES,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150515
+dengue,LIMA,CAÑETE,ZUÑIGA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150516
+dengue,LIMA,HUARAL,AUCALLAMA,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150604
+dengue,LIMA,HUARAL,CHANCAY,95,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150605
+dengue,LIMA,HUARAL,HUARAL,189,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150601
+dengue,LIMA,HUAROCHIRI,HUAROCHIRI****,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150709
+dengue,LIMA,HUAROCHIRI,MATUCANA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150701
+dengue,LIMA,HUAROCHIRI,RICARDO PALMA,25,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150714
+dengue,LIMA,HUAROCHIRI,SAN ANTONIO,80,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150716
+dengue,LIMA,HUAROCHIRI,SANTA CRUZ DE COCACHACRA,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150727
+dengue,LIMA,HUAROCHIRI,SANTA EULALIA,21,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150728
+dengue,LIMA,HUAROCHIRI,SANTO DOMINGO DE LOS OLLEROS,41,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150731
+dengue,LIMA,HUAURA,CALETA DE CARQUIN,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150803
+dengue,LIMA,HUAURA,HUACHO,74,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150801
+dengue,LIMA,HUAURA,HUALMAY,96,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150805
+dengue,LIMA,HUAURA,HUAURA,115,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150806
+dengue,LIMA,HUAURA,SANTA MARIA,74,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150810
+dengue,LIMA,HUAURA,SAYAN,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150811
+dengue,LIMA,HUAURA,VEGUETA,51,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150812
+dengue,LIMA,LIMA,ANCON,1716,5,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150102
+dengue,LIMA,LIMA,ATE,662,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150103
+dengue,LIMA,LIMA,BARRANCO,76,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150104
+dengue,LIMA,LIMA,BREÑA,146,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150105
+dengue,LIMA,LIMA,CARABAYLLO,2406,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150106
+dengue,LIMA,LIMA,CHACLACAYO,86,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150107
+dengue,LIMA,LIMA,CHORRILLOS,956,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150108
+dengue,LIMA,LIMA,CIENEGUILLA,40,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150109
+dengue,LIMA,LIMA,COMAS,3257,9,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150110
+dengue,LIMA,LIMA,EL AGUSTINO,153,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150111
+dengue,LIMA,LIMA,INDEPENDENCIA,1326,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150112
+dengue,LIMA,LIMA,JESUS MARIA,138,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150113
+dengue,LIMA,LIMA,LA MOLINA,119,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150114
+dengue,LIMA,LIMA,LA VICTORIA,143,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150115
+dengue,LIMA,LIMA,LIMA,945,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150101
+dengue,LIMA,LIMA,LINCE,73,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150116
+dengue,LIMA,LIMA,LOS OLIVOS,1625,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150117
+dengue,LIMA,LIMA,LURIGANCHO,392,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150118
+dengue,LIMA,LIMA,LURIN,561,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150119
+dengue,LIMA,LIMA,MAGDALENA DEL MAR,79,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150120
+dengue,LIMA,LIMA,MIRAFLORES,90,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150122
+dengue,LIMA,LIMA,PACHACAMAC,934,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150123
+dengue,LIMA,LIMA,PUCUSANA,21,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150124
+dengue,LIMA,LIMA,PUEBLO LIBRE,133,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150121
+dengue,LIMA,LIMA,PUENTE PIEDRA,3231,8,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150125
+dengue,LIMA,LIMA,PUNTA HERMOSA,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150126
+dengue,LIMA,LIMA,PUNTA NEGRA,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150127
+dengue,LIMA,LIMA,RIMAC,381,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150128
+dengue,LIMA,LIMA,SAN BARTOLO,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150129
+dengue,LIMA,LIMA,SAN BORJA,97,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150130
+dengue,LIMA,LIMA,SAN ISIDRO,48,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150131
+dengue,LIMA,LIMA,SAN JUAN DE LURIGANCHO,3231,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150132
+dengue,LIMA,LIMA,SAN JUAN DE MIRAFLORES,2476,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150133
+dengue,LIMA,LIMA,SAN LUIS,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150134
+dengue,LIMA,LIMA,SAN MARTIN DE PORRES,1954,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150135
+dengue,LIMA,LIMA,SAN MIGUEL,161,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150136
+dengue,LIMA,LIMA,SANTA ANITA,100,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150137
+dengue,LIMA,LIMA,SANTA MARIA DEL MAR,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150138
+dengue,LIMA,LIMA,SANTA ROSA,99,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150139
+dengue,LIMA,LIMA,SANTIAGO DE SURCO,398,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150140
+dengue,LIMA,LIMA,SURQUILLO,91,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150141
+dengue,LIMA,LIMA,VILLA EL SALVADOR,1893,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150142
+dengue,LIMA,LIMA,VILLA MARIA DEL TRIUNFO,2461,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150143
+dengue,LIMA,YAUYOS,YAUYOS****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,151001
+dengue,LORETO,ALTO AMAZONAS,BALSAPUERTO,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160202
+dengue,LORETO,ALTO AMAZONAS,JEBEROS,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160205
+dengue,LORETO,ALTO AMAZONAS,LAGUNAS,496,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160206
+dengue,LORETO,ALTO AMAZONAS,SANTA CRUZ,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160210
+dengue,LORETO,ALTO AMAZONAS,TENIENTE CESAR LOPEZ ROJAS,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160211
+dengue,LORETO,ALTO AMAZONAS,YURIMAGUAS,3308,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160201
+dengue,LORETO,DATEM DEL MARAÑON,ANDOAS,23,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160706
+dengue,LORETO,DATEM DEL MARAÑON,BARRANCA,213,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160701
+dengue,LORETO,DATEM DEL MARAÑON,MANSERICHE,81,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160703
+dengue,LORETO,DATEM DEL MARAÑON,MORONA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160704
+dengue,LORETO,DATEM DEL MARAÑON,PASTAZA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160705
+dengue,LORETO,LORETO,NAUTA,130,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160301
+dengue,LORETO,LORETO,PARINARI,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160302
+dengue,LORETO,LORETO,TIGRE,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160303
+dengue,LORETO,LORETO,TROMPETEROS,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160304
+dengue,LORETO,LORETO,URARINAS,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160305
+dengue,LORETO,MARISCAL RAMON CASTILLA,PEBAS,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160402
+dengue,LORETO,MARISCAL RAMON CASTILLA,RAMON CASTILLA,101,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160401
+dengue,LORETO,MARISCAL RAMON CASTILLA,SAN PABLO,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160404
+dengue,LORETO,MARISCAL RAMON CASTILLA,SANTA ROSA DE LORETO,50,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160405
+dengue,LORETO,MARISCAL RAMON CASTILLA,YAVARI,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160403
+dengue,LORETO,MAYNAS,ALTO NANAY,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160102
+dengue,LORETO,MAYNAS,BELEN,246,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160112
+dengue,LORETO,MAYNAS,INDIANA,16,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160104
+dengue,LORETO,MAYNAS,IQUITOS,567,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160101
+dengue,LORETO,MAYNAS,LAS AMAZONAS,2,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160105
+dengue,LORETO,MAYNAS,NAPO,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160107
+dengue,LORETO,MAYNAS,PUNCHANA,225,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160108
+dengue,LORETO,MAYNAS,SAN JUAN BAUTISTA,854,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160113
+dengue,LORETO,MAYNAS,TORRES CAUSANA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160110
+dengue,LORETO,PUTUMAYO,PUTUMAYO,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160801
+dengue,LORETO,REQUENA,EMILIO SAN MARTIN,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160504
+dengue,LORETO,REQUENA,JENARO HERRERA,19,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160510
+dengue,LORETO,REQUENA,MAQUIA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160505
+dengue,LORETO,REQUENA,PUINAHUA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160506
+dengue,LORETO,REQUENA,REQUENA,207,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160501
+dengue,LORETO,REQUENA,SAQUENA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160507
+dengue,LORETO,REQUENA,SOPLIN,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160508
+dengue,LORETO,REQUENA,TAPICHE,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160509
+dengue,LORETO,REQUENA,YAQUERANA,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160511
+dengue,LORETO,UCAYALI,CONTAMANA,482,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160601
+dengue,LORETO,UCAYALI,PADRE MARQUEZ****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160603
+dengue,LORETO,UCAYALI,SARAYACU,15,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160605
+dengue,LORETO,UCAYALI,VARGAS GUERRA,188,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160606
+dengue,MADRE DE DIOS,MANU,HUEPETUHE,53,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170204
+dengue,MADRE DE DIOS,MANU,MADRE DE DIOS,170,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170203
+dengue,MADRE DE DIOS,MANU,MANU,12,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170201
+dengue,MADRE DE DIOS,TAHUAMANU,IBERIA,116,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170302
+dengue,MADRE DE DIOS,TAHUAMANU,IÑAPARI,43,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170301
+dengue,MADRE DE DIOS,TAHUAMANU,TAHUAMANU,208,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170303
+dengue,MADRE DE DIOS,TAMBOPATA,INAMBARI,466,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170102
+dengue,MADRE DE DIOS,TAMBOPATA,LABERINTO,121,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170104
+dengue,MADRE DE DIOS,TAMBOPATA,LAS PIEDRAS,445,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170103
+dengue,MADRE DE DIOS,TAMBOPATA,TAMBOPATA,2768,5,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170101
+dengue,PASCO,DANIEL ALCIDES CARRION,YANAHUANCA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190201
+dengue,PASCO,OXAPAMPA,CHONTABAMBA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190302
+dengue,PASCO,OXAPAMPA,CONSTITUCION,610,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190308
+dengue,PASCO,OXAPAMPA,OXAPAMPA,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190301
+dengue,PASCO,OXAPAMPA,PALCAZU,15,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190304
+dengue,PASCO,OXAPAMPA,POZUZO,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190305
+dengue,PASCO,OXAPAMPA,PUERTO BERMUDEZ,999,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190306
+dengue,PASCO,OXAPAMPA,VILLA RICA,73,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190307
+dengue,PIURA,AYABACA,FRIAS,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200202
+dengue,PIURA,AYABACA,PAIMAS,100,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200207
+dengue,PIURA,AYABACA,SUYO,204,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200210
+dengue,PIURA,HUANCABAMBA,CANCHAQUE,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200302
+dengue,PIURA,HUANCABAMBA,HUANCABAMBA,17,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200301
+dengue,PIURA,HUANCABAMBA,HUARMACA,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200304
+dengue,PIURA,HUANCABAMBA,LALAQUIZ,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200305
+dengue,PIURA,HUANCABAMBA,SAN MIGUEL DE EL FAIQUE,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200306
+dengue,PIURA,HUANCABAMBA,SONDOR,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200307
+dengue,PIURA,MORROPON,BUENOS AIRES,147,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200402
+dengue,PIURA,MORROPON,CHALACO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200403
+dengue,PIURA,MORROPON,CHULUCANAS,2529,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200401
+dengue,PIURA,MORROPON,LA MATANZA,540,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200404
+dengue,PIURA,MORROPON,MORROPON,701,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200405
+dengue,PIURA,MORROPON,SALITRAL,394,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200406
+dengue,PIURA,MORROPON,SAN JUAN DE BIGOTE,240,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200407
+dengue,PIURA,MORROPON,SANTA CATALINA DE MOSSA,10,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200408
+dengue,PIURA,MORROPON,SANTO DOMINGO,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200409
+dengue,PIURA,MORROPON,YAMANGO,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200410
+dengue,PIURA,PAITA,AMOTAPE,28,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200502
+dengue,PIURA,PAITA,ARENAL,7,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200503
+dengue,PIURA,PAITA,COLAN,427,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200504
+dengue,PIURA,PAITA,LA HUACA,105,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200505
+dengue,PIURA,PAITA,PAITA,944,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200501
+dengue,PIURA,PAITA,TAMARINDO,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200506
+dengue,PIURA,PAITA,VICHAYAL,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200507
+dengue,PIURA,PIURA,CASTILLA,3440,8,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200104
+dengue,PIURA,PIURA,CATACAOS,919,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200105
+dengue,PIURA,PIURA,CURA MORI,494,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200107
+dengue,PIURA,PIURA,EL TALLAN,98,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200108
+dengue,PIURA,PIURA,LA ARENA,1027,4,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200109
+dengue,PIURA,PIURA,LA UNION,388,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200110
+dengue,PIURA,PIURA,LAS LOMAS,339,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200111
+dengue,PIURA,PIURA,PIURA,2211,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200101
+dengue,PIURA,PIURA,TAMBO GRANDE,3742,9,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200114
+dengue,PIURA,PIURA,VEINTISEIS DE OCTUBRE,2555,6,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200115
+dengue,PIURA,SECHURA,BELLAVISTA DE LA UNION,33,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200802
+dengue,PIURA,SECHURA,BERNAL,50,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200803
+dengue,PIURA,SECHURA,CRISTO NOS VALGA,23,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200804
+dengue,PIURA,SECHURA,RINCONADA LLICUAR,36,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200806
+dengue,PIURA,SECHURA,SECHURA,394,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200801
+dengue,PIURA,SECHURA,VICE,54,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200805
+dengue,PIURA,SULLANA,BELLAVISTA,1159,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200602
+dengue,PIURA,SULLANA,IGNACIO ESCUDERO,337,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200603
+dengue,PIURA,SULLANA,LANCONES,157,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200604
+dengue,PIURA,SULLANA,MARCAVELICA,465,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200605
+dengue,PIURA,SULLANA,MIGUEL CHECA,431,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200606
+dengue,PIURA,SULLANA,QUERECOTILLO,148,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200607
+dengue,PIURA,SULLANA,SALITRAL,315,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200608
+dengue,PIURA,SULLANA,SULLANA,3590,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200601
+dengue,PIURA,TALARA,EL ALTO,68,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200702
+dengue,PIURA,TALARA,LA BREA,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200703
+dengue,PIURA,TALARA,LOBITOS,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200704
+dengue,PIURA,TALARA,LOS ORGANOS,121,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200705
+dengue,PIURA,TALARA,MANCORA,134,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200706
+dengue,PIURA,TALARA,PARIÑAS,793,7,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200701
+dengue,PUNO,CARABAYA,AYAPATA,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210303
+dengue,PUNO,CARABAYA,SAN GABAN,17,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210309
+dengue,PUNO,PUNO,CAPACHICA****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210105
+dengue,PUNO,SANDIA,SAN JUAN DEL ORO,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,211207
+dengue,PUNO,SANDIA,SAN PEDRO DE PUTINA PUNCO,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,211210
+dengue,PUNO,YUNGUYO,YUNGUYO****,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,211301
+dengue,SAN MARTIN,BELLAVISTA,ALTO BIAVO,73,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220202
+dengue,SAN MARTIN,BELLAVISTA,BAJO BIAVO,93,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220203
+dengue,SAN MARTIN,BELLAVISTA,BELLAVISTA,355,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220201
+dengue,SAN MARTIN,BELLAVISTA,HUALLAGA,16,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220204
+dengue,SAN MARTIN,BELLAVISTA,SAN PABLO,46,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220205
+dengue,SAN MARTIN,BELLAVISTA,SAN RAFAEL,122,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220206
+dengue,SAN MARTIN,EL DORADO,AGUA BLANCA,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220302
+dengue,SAN MARTIN,EL DORADO,SAN JOSE DE SISA,47,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220301
+dengue,SAN MARTIN,EL DORADO,SAN MARTIN,24,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220303
+dengue,SAN MARTIN,EL DORADO,SANTA ROSA,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220304
+dengue,SAN MARTIN,EL DORADO,SHATOJA,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220305
+dengue,SAN MARTIN,HUALLAGA,ALTO SAPOSOA,10,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220402
+dengue,SAN MARTIN,HUALLAGA,EL ESLABON,36,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220403
+dengue,SAN MARTIN,HUALLAGA,PISCOYACU,46,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220404
+dengue,SAN MARTIN,HUALLAGA,SACANCHE,33,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220405
+dengue,SAN MARTIN,HUALLAGA,SAPOSOA,235,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220401
+dengue,SAN MARTIN,HUALLAGA,TINGO DE SAPOSOA,38,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220406
+dengue,SAN MARTIN,LAMAS,ALONSO DE ALVARADO,98,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220502
+dengue,SAN MARTIN,LAMAS,BARRANQUITA,27,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220503
+dengue,SAN MARTIN,LAMAS,CAYNARACHI,117,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220504
+dengue,SAN MARTIN,LAMAS,CUÑUMBUQUI,26,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220505
+dengue,SAN MARTIN,LAMAS,LAMAS,44,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220501
+dengue,SAN MARTIN,LAMAS,PINTO RECODO,79,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220506
+dengue,SAN MARTIN,LAMAS,RUMISAPA,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220507
+dengue,SAN MARTIN,LAMAS,SAN ROQUE DE CUMBAZA,21,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220508
+dengue,SAN MARTIN,LAMAS,SHANAO,6,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220509
+dengue,SAN MARTIN,LAMAS,TABALOSOS,88,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220510
+dengue,SAN MARTIN,LAMAS,ZAPATERO,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220511
+dengue,SAN MARTIN,MARISCAL CACERES,CAMPANILLA,139,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220602
+dengue,SAN MARTIN,MARISCAL CACERES,HUICUNGO,83,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220603
+dengue,SAN MARTIN,MARISCAL CACERES,JUANJUI,467,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220601
+dengue,SAN MARTIN,MARISCAL CACERES,PACHIZA,29,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220604
+dengue,SAN MARTIN,MARISCAL CACERES,PAJARILLO,65,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220605
+dengue,SAN MARTIN,MOYOBAMBA,CALZADA,112,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220102
+dengue,SAN MARTIN,MOYOBAMBA,HABANA,98,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220103
+dengue,SAN MARTIN,MOYOBAMBA,JEPELACIO,197,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220104
+dengue,SAN MARTIN,MOYOBAMBA,MOYOBAMBA,4254,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220101
+dengue,SAN MARTIN,MOYOBAMBA,SORITOR,654,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220105
+dengue,SAN MARTIN,MOYOBAMBA,YANTALO,114,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220106
+dengue,SAN MARTIN,PICOTA,BUENOS AIRES,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220702
+dengue,SAN MARTIN,PICOTA,CASPISAPA,40,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220703
+dengue,SAN MARTIN,PICOTA,PICOTA,87,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220701
+dengue,SAN MARTIN,PICOTA,PUCACACA,50,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220705
+dengue,SAN MARTIN,PICOTA,SAN CRISTOBAL,3,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220706
+dengue,SAN MARTIN,PICOTA,SAN HILARION,32,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220707
+dengue,SAN MARTIN,PICOTA,SHAMBOYACU,68,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220708
+dengue,SAN MARTIN,PICOTA,TINGO DE PONASA,23,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220709
+dengue,SAN MARTIN,PICOTA,TRES UNIDOS,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220710
+dengue,SAN MARTIN,RIOJA,AWAJUN,23,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220802
+dengue,SAN MARTIN,RIOJA,ELIAS SOPLIN VARGAS,221,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220803
+dengue,SAN MARTIN,RIOJA,NUEVA CAJAMARCA,565,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220804
+dengue,SAN MARTIN,RIOJA,PARDO MIGUEL,149,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220805
+dengue,SAN MARTIN,RIOJA,POSIC,11,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220806
+dengue,SAN MARTIN,RIOJA,RIOJA,588,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220801
+dengue,SAN MARTIN,RIOJA,SAN FERNANDO,14,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220807
+dengue,SAN MARTIN,RIOJA,YORONGOS,13,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220808
+dengue,SAN MARTIN,RIOJA,YURACYACU,5,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220809
+dengue,SAN MARTIN,SAN MARTIN,ALBERTO LEVEAU,28,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220902
+dengue,SAN MARTIN,SAN MARTIN,CACATACHI,18,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220903
+dengue,SAN MARTIN,SAN MARTIN,CHAZUTA,42,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220904
+dengue,SAN MARTIN,SAN MARTIN,CHIPURANA,27,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220905
+dengue,SAN MARTIN,SAN MARTIN,EL PORVENIR,8,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220906
+dengue,SAN MARTIN,SAN MARTIN,HUIMBAYOC,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220907
+dengue,SAN MARTIN,SAN MARTIN,JUAN GUERRA,33,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220908
+dengue,SAN MARTIN,SAN MARTIN,LA BANDA DE SHILCAYO,895,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220909
+dengue,SAN MARTIN,SAN MARTIN,MORALES,551,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220910
+dengue,SAN MARTIN,SAN MARTIN,PAPAPLAYA,4,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220911
+dengue,SAN MARTIN,SAN MARTIN,SAN ANTONIO,27,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220912
+dengue,SAN MARTIN,SAN MARTIN,SAUCE,37,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220913
+dengue,SAN MARTIN,SAN MARTIN,SHAPAJA,101,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220914
+dengue,SAN MARTIN,SAN MARTIN,TARAPOTO,729,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220901
+dengue,SAN MARTIN,TOCACHE,NUEVO PROGRESO,138,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221002
+dengue,SAN MARTIN,TOCACHE,POLVORA,98,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221003
+dengue,SAN MARTIN,TOCACHE,SANTA LUCIA,59,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221006
+dengue,SAN MARTIN,TOCACHE,SHUNTE,2,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221004
+dengue,SAN MARTIN,TOCACHE,TOCACHE,423,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221001
+dengue,SAN MARTIN,TOCACHE,UCHIZA,368,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221005
+dengue,TUMBES,CONTRALMIRANTE VILLAR,CANOAS DE PUNTA SAL,135,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240203
+dengue,TUMBES,CONTRALMIRANTE VILLAR,CASITAS,55,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240202
+dengue,TUMBES,CONTRALMIRANTE VILLAR,ZORRITOS,576,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240201
+dengue,TUMBES,TUMBES,CORRALES,456,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240102
+dengue,TUMBES,TUMBES,LA CRUZ,70,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240103
+dengue,TUMBES,TUMBES,PAMPAS DE HOSPITAL,222,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240104
+dengue,TUMBES,TUMBES,SAN JACINTO,211,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240105
+dengue,TUMBES,TUMBES,SAN JUAN DE LA VIRGEN,45,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240106
+dengue,TUMBES,TUMBES,TUMBES,2361,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240101
+dengue,TUMBES,ZARUMILLA,AGUAS VERDES,257,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240302
+dengue,TUMBES,ZARUMILLA,MATAPALO,22,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240303
+dengue,TUMBES,ZARUMILLA,PAPAYAL,125,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240304
+dengue,TUMBES,ZARUMILLA,ZARUMILLA,357,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240301
+dengue,UCAYALI,ATALAYA,RAYMONDI,487,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250201
+dengue,UCAYALI,ATALAYA,SEPAHUA,29,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250202
+dengue,UCAYALI,ATALAYA,TAHUANIA,58,3,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250203
+dengue,UCAYALI,ATALAYA,YURUA,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250204
+dengue,UCAYALI,CORONEL PORTILLO,CALLERIA,1101,2,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250101
+dengue,UCAYALI,CORONEL PORTILLO,CAMPOVERDE,355,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250102
+dengue,UCAYALI,CORONEL PORTILLO,IPARIA,19,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250103
+dengue,UCAYALI,CORONEL PORTILLO,MANANTAY,323,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250107
+dengue,UCAYALI,CORONEL PORTILLO,MASISEA,9,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250104
+dengue,UCAYALI,CORONEL PORTILLO,NUEVA REQUENA,79,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250106
+dengue,UCAYALI,CORONEL PORTILLO,YARINACOCHA,956,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250105
+dengue,UCAYALI,PADRE ABAD,ALEXANDER VON HUMBOLDT,80,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250305
+dengue,UCAYALI,PADRE ABAD,BOQUERON,102,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250307
+dengue,UCAYALI,PADRE ABAD,CURIMANA,173,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250303
+dengue,UCAYALI,PADRE ABAD,HUIPOCA,318,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250306
+dengue,UCAYALI,PADRE ABAD,IRAZOLA,953,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250302
+dengue,UCAYALI,PADRE ABAD,NESHUYA,268,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250304
+dengue,UCAYALI,PADRE ABAD,PADRE ABAD,957,1,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250301
+dengue,UCAYALI,PURUS,PURUS,1,0,,,,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250401
+leptospirosis,AMAZONAS,BAGUA,ARAMANGO,31,0,22,9,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010202
+leptospirosis,AMAZONAS,BAGUA,BAGUA,251,0,110,141,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010201
+leptospirosis,AMAZONAS,BAGUA,COPALLIN,12,0,6,6,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010203
+leptospirosis,AMAZONAS,BAGUA,EL PARCO,16,0,11,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010204
+leptospirosis,AMAZONAS,BAGUA,IMAZA,119,0,95,24,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010205
+leptospirosis,AMAZONAS,BAGUA,LA PECA,21,0,16,5,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010206
+leptospirosis,AMAZONAS,BONGARA,FLORIDA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010306
+leptospirosis,AMAZONAS,BONGARA,JAZAN,12,0,12,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010307
+leptospirosis,AMAZONAS,BONGARA,SAN CARLOS,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010309
+leptospirosis,AMAZONAS,BONGARA,YAMBRASBAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010312
+leptospirosis,AMAZONAS,CHACHAPOYAS,CHACHAPOYAS,3,0,2,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010101
+leptospirosis,AMAZONAS,CHACHAPOYAS,HUANCAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010108
+leptospirosis,AMAZONAS,CONDORCANQUI,EL CENEPA,3,0,3,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010402
+leptospirosis,AMAZONAS,CONDORCANQUI,NIEVA,46,0,40,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010401
+leptospirosis,AMAZONAS,CONDORCANQUI,RIO SANTIAGO,7,0,3,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010403
+leptospirosis,AMAZONAS,LUYA,CAMPORREDONDO,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010502
+leptospirosis,AMAZONAS,LUYA,LAMUD,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010501
+leptospirosis,AMAZONAS,LUYA,SAN JERONIMO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010518
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,CHIRIMOTO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010602
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,OMIA,3,1,3,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010609
+leptospirosis,AMAZONAS,RODRIGUEZ DE MENDOZA,VISTA ALEGRE,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010612
+leptospirosis,AMAZONAS,UTCUBAMBA,BAGUA GRANDE,14,1,5,9,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010701
+leptospirosis,AMAZONAS,UTCUBAMBA,CAJARURO,11,0,8,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010702
+leptospirosis,AMAZONAS,UTCUBAMBA,CUMBA,2,0,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010703
+leptospirosis,AMAZONAS,UTCUBAMBA,EL MILAGRO,21,0,6,15,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010704
+leptospirosis,AMAZONAS,UTCUBAMBA,LONYA GRANDE,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010706
+leptospirosis,AMAZONAS,UTCUBAMBA,YAMON,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,010707
+leptospirosis,ANCASH,ASUNCION,CHACAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020401
+leptospirosis,ANCASH,BOLOGNESI,ANTONIO RAYMONDI,1,1,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020503
+leptospirosis,ANCASH,CARHUAZ,MARCARA,1,1,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020606
+leptospirosis,ANCASH,CARLOS FERMIN FITZCARRALD,SAN NICOLAS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020702
+leptospirosis,ANCASH,CASMA,CASMA,89,1,14,75,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020801
+leptospirosis,ANCASH,HUARAZ,HUARAZ,2,0,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,020101
+leptospirosis,ANCASH,HUARI,HUARI,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021001
+leptospirosis,ANCASH,HUARMEY,CULEBRAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021103
+leptospirosis,ANCASH,HUARMEY,HUARMEY,5,0,1,4,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021101
+leptospirosis,ANCASH,HUARMEY,MALVAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021105
+leptospirosis,ANCASH,HUAYLAS,CARAZ,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021201
+leptospirosis,ANCASH,HUAYLAS,PAMPAROMAS,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021206
+leptospirosis,ANCASH,OCROS,CONGAS,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021406
+leptospirosis,ANCASH,POMABAMBA,POMABAMBA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021601
+leptospirosis,ANCASH,SANTA,CHIMBOTE,18,0,10,8,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021801
+leptospirosis,ANCASH,SANTA,COISHCO,3,0,2,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021803
+leptospirosis,ANCASH,SANTA,MORO,2,0,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021805
+leptospirosis,ANCASH,SANTA,NEPEÑA,6,0,3,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021806
+leptospirosis,ANCASH,SANTA,NUEVO CHIMBOTE,24,0,9,15,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021809
+leptospirosis,ANCASH,SANTA,SANTA,6,0,2,4,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,021808
+leptospirosis,APURIMAC,ABANCAY,ABANCAY,53,0,26,27,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030101
+leptospirosis,APURIMAC,ABANCAY,CURAHUASI,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030104
+leptospirosis,APURIMAC,ABANCAY,TAMBURCO,8,0,6,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030109
+leptospirosis,APURIMAC,ANDAHUAYLAS,ANDAHUAYLAS,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030201
+leptospirosis,APURIMAC,ANDAHUAYLAS,HUANCARAMA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030204
+leptospirosis,APURIMAC,ANDAHUAYLAS,SANTA MARIA DE CHICMO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030215
+leptospirosis,APURIMAC,ANDAHUAYLAS,TALAVERA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030216
+leptospirosis,APURIMAC,AYMARAES,COTARUSE,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030406
+leptospirosis,APURIMAC,AYMARAES,LUCRE,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030409
+leptospirosis,APURIMAC,AYMARAES,TINTAY,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030415
+leptospirosis,APURIMAC,CHINCHEROS,CHINCHEROS,3,0,2,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030601
+leptospirosis,APURIMAC,CHINCHEROS,LOS CHANKAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030611
+leptospirosis,APURIMAC,CHINCHEROS,ONGOY,7,1,7,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030606
+leptospirosis,APURIMAC,CHINCHEROS,ROCCHACC,1,1,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030609
+leptospirosis,APURIMAC,COTABAMBAS,CHALLHUAHUACHO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,030506
+leptospirosis,AREQUIPA,AREQUIPA,AREQUIPA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040101
+leptospirosis,AREQUIPA,AREQUIPA,CAYMA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040103
+leptospirosis,AREQUIPA,AREQUIPA,LA JOYA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040108
+leptospirosis,AREQUIPA,AREQUIPA,PAUCARPATA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040112
+leptospirosis,AREQUIPA,AREQUIPA,YANAHUARA,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040126
+leptospirosis,AREQUIPA,CAMANA,MARIANO NICOLAS VALCARCEL,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040203
+leptospirosis,AREQUIPA,CAMANA,QUILCA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040207
+leptospirosis,AREQUIPA,CARAVELI,CHALA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040307
+leptospirosis,AREQUIPA,CONDESUYOS,YANAQUIHUA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040608
+leptospirosis,AREQUIPA,ISLAY,COCACHACRA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,040702
+leptospirosis,AYACUCHO,CANGALLO,CANGALLO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050201
+leptospirosis,AYACUCHO,CANGALLO,CHUSCHI,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050202
+leptospirosis,AYACUCHO,HUAMANGA,ACOCRO,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050102
+leptospirosis,AYACUCHO,HUAMANGA,ACOS VINCHOS,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050103
+leptospirosis,AYACUCHO,HUAMANGA,ANDRES AVELINO CACERES DORREGARAY,53,0,12,41,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050116
+leptospirosis,AYACUCHO,HUAMANGA,AYACUCHO,188,1,48,140,19,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050101
+leptospirosis,AYACUCHO,HUAMANGA,CARMEN ALTO,63,0,19,44,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050104
+leptospirosis,AYACUCHO,HUAMANGA,CHIARA,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050105
+leptospirosis,AYACUCHO,HUAMANGA,JESUS NAZARENO,58,0,16,42,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050115
+leptospirosis,AYACUCHO,HUAMANGA,OCROS,4,0,2,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050106
+leptospirosis,AYACUCHO,HUAMANGA,PACAYCASA,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050107
+leptospirosis,AYACUCHO,HUAMANGA,QUINUA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050108
+leptospirosis,AYACUCHO,HUAMANGA,SAN JUAN BAUTISTA,91,0,23,68,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050110
+leptospirosis,AYACUCHO,HUAMANGA,SANTIAGO DE PISCHA,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050111
+leptospirosis,AYACUCHO,HUAMANGA,SOCOS,4,0,3,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050112
+leptospirosis,AYACUCHO,HUAMANGA,TAMBILLO,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050113
+leptospirosis,AYACUCHO,HUAMANGA,VINCHOS,8,0,2,6,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050114
+leptospirosis,AYACUCHO,HUANCA SANCOS,SANCOS,4,0,2,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050301
+leptospirosis,AYACUCHO,HUANTA,CANAYRE,34,0,5,29,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050409
+leptospirosis,AYACUCHO,HUANTA,HUANTA,27,0,4,23,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050401
+leptospirosis,AYACUCHO,HUANTA,IGUAIN,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050404
+leptospirosis,AYACUCHO,HUANTA,LLOCHEGUA,211,1,31,180,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050408
+leptospirosis,AYACUCHO,HUANTA,LURICOCHA,5,0,1,4,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050405
+leptospirosis,AYACUCHO,HUANTA,SIVIA,51,0,19,32,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050407
+leptospirosis,AYACUCHO,LA MAR,ANCHIHUAY,21,0,6,15,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050510
+leptospirosis,AYACUCHO,LA MAR,ANCO,18,0,6,12,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050502
+leptospirosis,AYACUCHO,LA MAR,AYNA,300,0,75,225,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050503
+leptospirosis,AYACUCHO,LA MAR,CHILCAS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050504
+leptospirosis,AYACUCHO,LA MAR,CHUNGUI,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050505
+leptospirosis,AYACUCHO,LA MAR,RIO MAGDALENA,9,0,4,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050513
+leptospirosis,AYACUCHO,LA MAR,SAMUGARI,45,0,12,33,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050509
+leptospirosis,AYACUCHO,LA MAR,SAN MIGUEL,8,0,1,7,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050501
+leptospirosis,AYACUCHO,LA MAR,SANTA ROSA,113,0,27,86,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050507
+leptospirosis,AYACUCHO,LA MAR,TAMBO,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050508
+leptospirosis,AYACUCHO,LA MAR,UNION PROGRESO,15,0,6,9,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050512
+leptospirosis,AYACUCHO,LUCANAS,AUCARA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050602
+leptospirosis,AYACUCHO,LUCANAS,PUQUIO,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050601
+leptospirosis,AYACUCHO,LUCANAS,SAN PEDRO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,050617
+leptospirosis,AYACUCHO,VICTOR FAJARDO,HUANCAPI,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,051001
+leptospirosis,AYACUCHO,VILCAS HUAMAN,CARHUANCA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,051103
+leptospirosis,AYACUCHO,VILCAS HUAMAN,VILCAS HUAMAN,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,051101
+leptospirosis,CAJAMARCA,CAJABAMBA,CAJABAMBA,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060201
+leptospirosis,CAJAMARCA,CAJAMARCA,CAJAMARCA,17,0,8,9,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060101
+leptospirosis,CAJAMARCA,CAJAMARCA,CHETILLA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060103
+leptospirosis,CAJAMARCA,CAJAMARCA,JESUS,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060106
+leptospirosis,CAJAMARCA,CAJAMARCA,LLACANORA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060107
+leptospirosis,CAJAMARCA,CAJAMARCA,LOS BAÑOS DEL INCA,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060108
+leptospirosis,CAJAMARCA,CAJAMARCA,MAGDALENA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060109
+leptospirosis,CAJAMARCA,CAJAMARCA,SAN JUAN,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060112
+leptospirosis,CAJAMARCA,CELENDIN,CELENDIN,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060301
+leptospirosis,CAJAMARCA,CHOTA,CHALAMARCA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060419
+leptospirosis,CAJAMARCA,CHOTA,CHOTA,5,0,2,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060401
+leptospirosis,CAJAMARCA,CHOTA,COCHABAMBA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060407
+leptospirosis,CAJAMARCA,CHOTA,LAJAS,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060410
+leptospirosis,CAJAMARCA,CHOTA,LLAMA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060411
+leptospirosis,CAJAMARCA,CONTUMAZA,CHILETE,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060502
+leptospirosis,CAJAMARCA,CONTUMAZA,GUZMANGO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060504
+leptospirosis,CAJAMARCA,CONTUMAZA,YONAN,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060508
+leptospirosis,CAJAMARCA,CUTERVO,CALLAYUC,3,0,2,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060602
+leptospirosis,CAJAMARCA,CUTERVO,CHOROS,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060603
+leptospirosis,CAJAMARCA,CUTERVO,PIMPINGOS,5,0,3,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060606
+leptospirosis,CAJAMARCA,CUTERVO,QUEROCOTILLO,2,0,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060607
+leptospirosis,CAJAMARCA,CUTERVO,SAN LUIS DE LUCMA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060610
+leptospirosis,CAJAMARCA,JAEN,BELLAVISTA,109,0,46,63,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060802
+leptospirosis,CAJAMARCA,JAEN,CHONTALI,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060803
+leptospirosis,CAJAMARCA,JAEN,COLASAY,4,0,2,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060804
+leptospirosis,CAJAMARCA,JAEN,HUABAL,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060805
+leptospirosis,CAJAMARCA,JAEN,JAEN,325,0,77,248,47,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060801
+leptospirosis,CAJAMARCA,JAEN,LAS PIRIAS,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060806
+leptospirosis,CAJAMARCA,JAEN,POMAHUACA,5,0,4,1,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060807
+leptospirosis,CAJAMARCA,JAEN,SALLIQUE,48,2,26,22,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060809
+leptospirosis,CAJAMARCA,JAEN,SAN JOSE DEL ALTO,5,0,2,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060811
+leptospirosis,CAJAMARCA,JAEN,SANTA ROSA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060812
+leptospirosis,CAJAMARCA,SAN IGNACIO,CHIRINOS,11,0,8,3,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060902
+leptospirosis,CAJAMARCA,SAN IGNACIO,HUARANGO,5,0,3,2,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060903
+leptospirosis,CAJAMARCA,SAN IGNACIO,LA COIPA,3,0,3,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060904
+leptospirosis,CAJAMARCA,SAN IGNACIO,NAMBALLE,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060905
+leptospirosis,CAJAMARCA,SAN IGNACIO,SAN IGNACIO,11,1,7,4,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060901
+leptospirosis,CAJAMARCA,SAN IGNACIO,SAN JOSE DE LOURDES,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060906
+leptospirosis,CAJAMARCA,SAN IGNACIO,TABACONAS,2,0,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,060907
+leptospirosis,CAJAMARCA,SAN MARCOS,JOSE SABOGAL,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061007
+leptospirosis,CAJAMARCA,SAN MARCOS,PEDRO GALVEZ,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061001
+leptospirosis,CAJAMARCA,SAN MIGUEL,SAN MIGUEL,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061101
+leptospirosis,CAJAMARCA,SAN MIGUEL,TONGOD,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061112
+leptospirosis,CAJAMARCA,SANTA CRUZ,SANTA CRUZ,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061301
+leptospirosis,CAJAMARCA,SANTA CRUZ,YAUYUCAN,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,061311
+leptospirosis,CALLAO,CALLAO,BELLAVISTA,3,0,2,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070102
+leptospirosis,CALLAO,CALLAO,CALLAO,40,1,13,27,17,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070101
+leptospirosis,CALLAO,CALLAO,LA PERLA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070104
+leptospirosis,CALLAO,CALLAO,VENTANILLA,20,1,11,9,16,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,070106
+leptospirosis,CUSCO,ACOMAYO,ACOMAYO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080201
+leptospirosis,CUSCO,ANTA,ANTA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080301
+leptospirosis,CUSCO,ANTA,PUCYURA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080308
+leptospirosis,CUSCO,CALCA,YANATILE,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080408
+leptospirosis,CUSCO,CANAS,YANAOCA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080501
+leptospirosis,CUSCO,CHUMBIVILCAS,SANTO TOMAS,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080701
+leptospirosis,CUSCO,CUSCO,CUSCO,4,0,4,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080101
+leptospirosis,CUSCO,CUSCO,SAN SEBASTIAN,4,0,2,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080105
+leptospirosis,CUSCO,CUSCO,SANTIAGO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080106
+leptospirosis,CUSCO,LA CONVENCION,CIELO PUNCO,3,0,0,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080916
+leptospirosis,CUSCO,LA CONVENCION,ECHARATE,9,0,3,6,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080902
+leptospirosis,CUSCO,LA CONVENCION,HUAYOPATA,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080903
+leptospirosis,CUSCO,LA CONVENCION,KIMBIRI,159,0,62,97,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080907
+leptospirosis,CUSCO,LA CONVENCION,KUMPIRUSHIATO,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080915
+leptospirosis,CUSCO,LA CONVENCION,MANITEA,6,0,5,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080917
+leptospirosis,CUSCO,LA CONVENCION,MARANURA,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080904
+leptospirosis,CUSCO,LA CONVENCION,MEGANTONI,15,1,5,10,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080914
+leptospirosis,CUSCO,LA CONVENCION,PICHARI,157,0,47,110,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080910
+leptospirosis,CUSCO,LA CONVENCION,QUELLOUNO,10,0,0,10,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080906
+leptospirosis,CUSCO,LA CONVENCION,SANTA ANA,24,0,8,16,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080901
+leptospirosis,CUSCO,LA CONVENCION,SANTA TERESA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080908
+leptospirosis,CUSCO,LA CONVENCION,UNION ASHANINKA,43,0,19,24,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080918
+leptospirosis,CUSCO,LA CONVENCION,VILLA KINTIARINA,6,0,2,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080913
+leptospirosis,CUSCO,LA CONVENCION,VILLA VIRGEN,11,0,3,8,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,080912
+leptospirosis,CUSCO,PAUCARTAMBO,CHALLABAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081103
+leptospirosis,CUSCO,PAUCARTAMBO,KOSÑIPATA,22,0,18,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081106
+leptospirosis,CUSCO,PAUCARTAMBO,PAUCARTAMBO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081101
+leptospirosis,CUSCO,QUISPICANCHI,CAMANTI,27,0,23,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081203
+leptospirosis,CUSCO,URUBAMBA,MACHUPICCHU,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081304
+leptospirosis,CUSCO,URUBAMBA,URUBAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,081301
+leptospirosis,HUANCAVELICA,ACOBAMBA,ACOBAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090201
+leptospirosis,HUANCAVELICA,ANGARAES,ANCHONGA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090302
+leptospirosis,HUANCAVELICA,ANGARAES,SECCLLA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090312
+leptospirosis,HUANCAVELICA,CHURCAMPA,PAUCARBAMBA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090507
+leptospirosis,HUANCAVELICA,CHURCAMPA,SAN MIGUEL DE MAYOCC,2,0,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090508
+leptospirosis,HUANCAVELICA,HUANCAVELICA,ASCENSION,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090118
+leptospirosis,HUANCAVELICA,HUANCAVELICA,HUANCAVELICA,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090101
+leptospirosis,HUANCAVELICA,HUANCAVELICA,YAULI,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090117
+leptospirosis,HUANCAVELICA,HUAYTARA,SANTIAGO DE CHOCORVOS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090613
+leptospirosis,HUANCAVELICA,TAYACAJA,PAMPAS,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,090701
+leptospirosis,HUANUCO,AMBO,AMBO,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100201
+leptospirosis,HUANUCO,AMBO,CONCHAMARCA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100204
+leptospirosis,HUANUCO,DOS DE MAYO,MARIAS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100311
+leptospirosis,HUANUCO,HUAMALIES,MONZON,7,0,4,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100507
+leptospirosis,HUANUCO,HUAMALIES,SINGA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100510
+leptospirosis,HUANUCO,HUAMALIES,TANTAMAYO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100511
+leptospirosis,HUANUCO,HUANUCO,AMARILIS,9,0,4,5,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100102
+leptospirosis,HUANUCO,HUANUCO,CHINCHAO,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100103
+leptospirosis,HUANUCO,HUANUCO,CHURUBAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100104
+leptospirosis,HUANUCO,HUANUCO,HUANUCO,9,1,5,4,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100101
+leptospirosis,HUANUCO,HUANUCO,PILLCO MARCA,3,0,0,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100111
+leptospirosis,HUANUCO,HUANUCO,SAN PABLO DE PILLAO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100113
+leptospirosis,HUANUCO,HUANUCO,SANTA MARIA DEL VALLE,3,0,2,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100109
+leptospirosis,HUANUCO,LEONCIO PRADO,CASTILLO GRANDE,31,0,9,22,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100608
+leptospirosis,HUANUCO,LEONCIO PRADO,DANIEL ALOMIAS ROBLES,10,0,2,8,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100602
+leptospirosis,HUANUCO,LEONCIO PRADO,HERMILIO VALDIZAN,4,0,0,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100603
+leptospirosis,HUANUCO,LEONCIO PRADO,JOSE CRESPO Y CASTILLO,54,1,20,34,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100604
+leptospirosis,HUANUCO,LEONCIO PRADO,LUYANDO,38,0,8,30,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100605
+leptospirosis,HUANUCO,LEONCIO PRADO,MARIANO DAMASO BERAUN,22,0,6,16,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100606
+leptospirosis,HUANUCO,LEONCIO PRADO,PUCAYACU,4,0,2,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100607
+leptospirosis,HUANUCO,LEONCIO PRADO,PUEBLO NUEVO,9,0,2,7,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100609
+leptospirosis,HUANUCO,LEONCIO PRADO,RUPA-RUPA,146,0,39,107,35,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100601
+leptospirosis,HUANUCO,LEONCIO PRADO,SANTO DOMINGO DE ANDA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100610
+leptospirosis,HUANUCO,MARAÑON,CHOLON,4,0,2,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100702
+leptospirosis,HUANUCO,MARAÑON,LA MORADA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100704
+leptospirosis,HUANUCO,PACHITEA,CHAGLLA,4,0,0,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100802
+leptospirosis,HUANUCO,PACHITEA,MOLINO,3,0,3,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100803
+leptospirosis,HUANUCO,PACHITEA,PANAO,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100801
+leptospirosis,HUANUCO,PACHITEA,UMARI,4,0,4,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100804
+leptospirosis,HUANUCO,PUERTO INCA,CODO DEL POZUZO,10,0,8,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100902
+leptospirosis,HUANUCO,PUERTO INCA,HONORIA,64,0,31,33,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100903
+leptospirosis,HUANUCO,PUERTO INCA,PUERTO INCA,122,1,87,35,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100901
+leptospirosis,HUANUCO,PUERTO INCA,TOURNAVISTA,6,0,2,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100904
+leptospirosis,HUANUCO,PUERTO INCA,YUYAPICHIS,10,0,8,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,100905
+leptospirosis,HUANUCO,YAROWILCA,CHACABAMBA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,101103
+leptospirosis,HUANUCO,YAROWILCA,OBAS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,101106
+leptospirosis,ICA,CHINCHA,ALTO LARAN,6,0,1,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110202
+leptospirosis,ICA,CHINCHA,CHAVIN,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110203
+leptospirosis,ICA,CHINCHA,CHINCHA ALTA,30,0,9,21,11,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110201
+leptospirosis,ICA,CHINCHA,CHINCHA BAJA,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110204
+leptospirosis,ICA,CHINCHA,EL CARMEN,11,0,3,8,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110205
+leptospirosis,ICA,CHINCHA,GROCIO PRADO,18,0,5,13,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110206
+leptospirosis,ICA,CHINCHA,PUEBLO NUEVO,17,0,5,12,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110207
+leptospirosis,ICA,CHINCHA,SUNAMPE,10,1,4,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110210
+leptospirosis,ICA,CHINCHA,TAMBO DE MORA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110211
+leptospirosis,ICA,ICA,ICA,54,1,7,47,14,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110101
+leptospirosis,ICA,ICA,LA TINGUIÑA,7,1,0,7,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110102
+leptospirosis,ICA,ICA,LOS AQUIJES,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110103
+leptospirosis,ICA,ICA,PACHACUTEC,12,0,2,10,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110105
+leptospirosis,ICA,ICA,PARCONA,9,0,2,7,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110106
+leptospirosis,ICA,ICA,SALAS,5,0,0,5,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110108
+leptospirosis,ICA,ICA,SAN JUAN BAUTISTA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110110
+leptospirosis,ICA,ICA,SANTIAGO,8,0,1,7,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110111
+leptospirosis,ICA,ICA,SUBTANJALLA,9,0,1,8,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110112
+leptospirosis,ICA,ICA,TATE,5,0,2,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110113
+leptospirosis,ICA,NAZCA,EL INGENIO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110303
+leptospirosis,ICA,NAZCA,MARCONA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110304
+leptospirosis,ICA,NAZCA,NAZCA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110301
+leptospirosis,ICA,PALPA,PALPA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110401
+leptospirosis,ICA,PALPA,SANTA CRUZ,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110404
+leptospirosis,ICA,PISCO,HUMAY,3,0,0,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110503
+leptospirosis,ICA,PISCO,INDEPENDENCIA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110504
+leptospirosis,ICA,PISCO,PISCO,8,1,2,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110501
+leptospirosis,ICA,PISCO,SAN ANDRES,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110506
+leptospirosis,ICA,PISCO,SAN CLEMENTE,3,0,2,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110507
+leptospirosis,ICA,PISCO,TUPAC AMARU INCA,3,0,0,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,110508
+leptospirosis,JUNIN,CHANCHAMAYO,CHANCHAMAYO,23,0,12,11,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120301
+leptospirosis,JUNIN,CHANCHAMAYO,PERENE,46,0,15,31,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120302
+leptospirosis,JUNIN,CHANCHAMAYO,PICHANAQUI,29,0,8,21,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120303
+leptospirosis,JUNIN,CHANCHAMAYO,SAN LUIS DE SHUARO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120304
+leptospirosis,JUNIN,CHANCHAMAYO,SAN RAMON,23,1,10,13,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120305
+leptospirosis,JUNIN,CHANCHAMAYO,VITOC,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120306
+leptospirosis,JUNIN,CHUPACA,CHUPACA,4,0,3,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120901
+leptospirosis,JUNIN,CHUPACA,HUAMANCACA CHICO,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120905
+leptospirosis,JUNIN,CHUPACA,SAN JUAN DE ISCOS,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120906
+leptospirosis,JUNIN,CHUPACA,TRES DE DICIEMBRE,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120908
+leptospirosis,JUNIN,HUANCAYO,CHILCA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120107
+leptospirosis,JUNIN,HUANCAYO,EL TAMBO,5,0,0,5,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120114
+leptospirosis,JUNIN,HUANCAYO,HUANCAYO,5,0,2,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120101
+leptospirosis,JUNIN,HUANCAYO,PILCOMAYO,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120125
+leptospirosis,JUNIN,HUANCAYO,SAPALLANGA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120133
+leptospirosis,JUNIN,JAUJA,ATAURA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120404
+leptospirosis,JUNIN,JAUJA,MOLINOS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120418
+leptospirosis,JUNIN,JAUJA,MUQUI,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120420
+leptospirosis,JUNIN,JUNIN,ULCUMAYO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120504
+leptospirosis,JUNIN,SATIPO,COVIRIALI,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120602
+leptospirosis,JUNIN,SATIPO,LLAYLLA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120603
+leptospirosis,JUNIN,SATIPO,MAZAMARI,68,0,8,60,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120604
+leptospirosis,JUNIN,SATIPO,PANGOA,24,0,13,11,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120606
+leptospirosis,JUNIN,SATIPO,RIO NEGRO,7,0,3,4,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120607
+leptospirosis,JUNIN,SATIPO,RIO TAMBO,16,0,5,11,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120608
+leptospirosis,JUNIN,SATIPO,SATIPO,12,0,6,6,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120601
+leptospirosis,JUNIN,SATIPO,VIZCATAN DEL ENE,11,0,6,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120609
+leptospirosis,JUNIN,TARMA,ACOBAMBA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120702
+leptospirosis,JUNIN,TARMA,HUASAHUASI,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120704
+leptospirosis,JUNIN,TARMA,TARMA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120701
+leptospirosis,JUNIN,YAULI,PACCHA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,120806
+leptospirosis,LA LIBERTAD,ASCOPE,ASCOPE,3,0,0,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130201
+leptospirosis,LA LIBERTAD,ASCOPE,CASA GRANDE,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130208
+leptospirosis,LA LIBERTAD,ASCOPE,CHICAMA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130202
+leptospirosis,LA LIBERTAD,ASCOPE,PAIJAN,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130205
+leptospirosis,LA LIBERTAD,CHEPEN,CHEPEN,11,0,3,8,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130401
+leptospirosis,LA LIBERTAD,CHEPEN,PACANGA,8,1,2,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130402
+leptospirosis,LA LIBERTAD,GRAN CHIMU,CASCAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131101
+leptospirosis,LA LIBERTAD,JULCAN,CARABAMBA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130503
+leptospirosis,LA LIBERTAD,OTUZCO,OTUZCO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130601
+leptospirosis,LA LIBERTAD,OTUZCO,SALPO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130611
+leptospirosis,LA LIBERTAD,OTUZCO,USQUIL,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130614
+leptospirosis,LA LIBERTAD,PACASMAYO,GUADALUPE,4,0,0,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130702
+leptospirosis,LA LIBERTAD,PACASMAYO,PACASMAYO,7,0,1,6,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130704
+leptospirosis,LA LIBERTAD,PACASMAYO,SAN PEDRO DE LLOC,5,0,3,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130701
+leptospirosis,LA LIBERTAD,PATAZ,PARCOY,2,1,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130808
+leptospirosis,LA LIBERTAD,PATAZ,TAYABAMBA,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130801
+leptospirosis,LA LIBERTAD,PATAZ,URPAY,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130813
+leptospirosis,LA LIBERTAD,SANCHEZ CARRION,COCHORCO,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130903
+leptospirosis,LA LIBERTAD,SANCHEZ CARRION,HUAMACHUCO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130901
+leptospirosis,LA LIBERTAD,SANCHEZ CARRION,SARTIMBAMBA,4,0,1,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130908
+leptospirosis,LA LIBERTAD,TRUJILLO,ALTO TRUJILLO,9,0,1,8,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130112
+leptospirosis,LA LIBERTAD,TRUJILLO,EL PORVENIR,42,0,21,21,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130102
+leptospirosis,LA LIBERTAD,TRUJILLO,FLORENCIA DE MORA,9,0,0,9,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130103
+leptospirosis,LA LIBERTAD,TRUJILLO,HUANCHACO,22,0,1,21,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130104
+leptospirosis,LA LIBERTAD,TRUJILLO,LA ESPERANZA,55,0,1,54,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130105
+leptospirosis,LA LIBERTAD,TRUJILLO,LAREDO,7,0,2,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130106
+leptospirosis,LA LIBERTAD,TRUJILLO,MOCHE,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130107
+leptospirosis,LA LIBERTAD,TRUJILLO,POROTO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130108
+leptospirosis,LA LIBERTAD,TRUJILLO,SALAVERRY,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130109
+leptospirosis,LA LIBERTAD,TRUJILLO,SIMBAL,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130110
+leptospirosis,LA LIBERTAD,TRUJILLO,TRUJILLO,45,0,7,38,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130101
+leptospirosis,LA LIBERTAD,TRUJILLO,VICTOR LARCO HERRERA,6,0,0,6,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,130111
+leptospirosis,LA LIBERTAD,VIRU,CHAO,16,0,14,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131202
+leptospirosis,LA LIBERTAD,VIRU,VIRU,7,0,2,5,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,131201
+leptospirosis,LAMBAYEQUE,CHICLAYO,CAYALTI,17,0,12,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140116
+leptospirosis,LAMBAYEQUE,CHICLAYO,CHICLAYO,498,3,159,339,44,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140101
+leptospirosis,LAMBAYEQUE,CHICLAYO,CHONGOYAPE,56,0,15,41,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140102
+leptospirosis,LAMBAYEQUE,CHICLAYO,ETEN,10,0,7,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140103
+leptospirosis,LAMBAYEQUE,CHICLAYO,JOSE LEONARDO ORTIZ,56,0,32,24,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140105
+leptospirosis,LAMBAYEQUE,CHICLAYO,LA VICTORIA,242,0,115,127,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140106
+leptospirosis,LAMBAYEQUE,CHICLAYO,LAGUNAS,38,2,7,31,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140107
+leptospirosis,LAMBAYEQUE,CHICLAYO,MONSEFU,15,0,7,8,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140108
+leptospirosis,LAMBAYEQUE,CHICLAYO,NUEVA ARICA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140109
+leptospirosis,LAMBAYEQUE,CHICLAYO,OYOTUN,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140110
+leptospirosis,LAMBAYEQUE,CHICLAYO,PATAPO,26,0,3,23,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140117
+leptospirosis,LAMBAYEQUE,CHICLAYO,PICSI,44,0,39,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140111
+leptospirosis,LAMBAYEQUE,CHICLAYO,PIMENTEL,21,0,6,15,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140112
+leptospirosis,LAMBAYEQUE,CHICLAYO,POMALCA,22,0,11,11,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140118
+leptospirosis,LAMBAYEQUE,CHICLAYO,PUCALA,50,0,6,44,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140119
+leptospirosis,LAMBAYEQUE,CHICLAYO,REQUE,25,0,12,13,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140113
+leptospirosis,LAMBAYEQUE,CHICLAYO,SANTA ROSA,6,0,3,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140114
+leptospirosis,LAMBAYEQUE,CHICLAYO,SAÑA,18,0,3,15,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140115
+leptospirosis,LAMBAYEQUE,CHICLAYO,TUMAN,8,0,1,7,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140120
+leptospirosis,LAMBAYEQUE,FERREÑAFE,CAÑARIS,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140202
+leptospirosis,LAMBAYEQUE,FERREÑAFE,FERREÑAFE,17,0,9,8,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140201
+leptospirosis,LAMBAYEQUE,FERREÑAFE,INCAHUASI,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140203
+leptospirosis,LAMBAYEQUE,FERREÑAFE,MANUEL ANTONIO MESONES MURO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140204
+leptospirosis,LAMBAYEQUE,FERREÑAFE,PITIPO,8,0,4,4,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140205
+leptospirosis,LAMBAYEQUE,FERREÑAFE,PUEBLO NUEVO,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140206
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,CHOCHOPE,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140302
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,ILLIMO,51,0,21,30,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140303
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,JAYANCA,123,0,79,44,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140304
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,LAMBAYEQUE,330,0,203,127,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140301
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,MOCHUMI,39,0,20,19,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140305
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,MORROPE,31,0,20,11,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140306
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,MOTUPE,76,0,34,42,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140307
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,OLMOS,31,1,20,11,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140308
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,PACORA,27,0,15,12,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140309
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,SALAS,12,0,1,11,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140310
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,SAN JOSE,15,0,9,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140311
+leptospirosis,LAMBAYEQUE,LAMBAYEQUE,TUCUME,79,0,29,50,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,140312
+leptospirosis,LIMA,BARRANCA,BARRANCA,9,1,6,3,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150201
+leptospirosis,LIMA,BARRANCA,PARAMONGA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150202
+leptospirosis,LIMA,BARRANCA,PATIVILCA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150203
+leptospirosis,LIMA,BARRANCA,SUPE,7,0,5,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150204
+leptospirosis,LIMA,BARRANCA,SUPE PUERTO,6,0,2,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150205
+leptospirosis,LIMA,CAJATAMBO,MANAS,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150305
+leptospirosis,LIMA,CANTA,CANTA,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150401
+leptospirosis,LIMA,CANTA,SANTA ROSA DE QUIVES,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150407
+leptospirosis,LIMA,CAÑETE,CHILCA,3,0,3,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150505
+leptospirosis,LIMA,CAÑETE,LUNAHUANA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150508
+leptospirosis,LIMA,CAÑETE,MALA,5,0,4,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150509
+leptospirosis,LIMA,CAÑETE,QUILMANA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150512
+leptospirosis,LIMA,CAÑETE,SAN VICENTE DE CAÑETE,8,1,2,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150501
+leptospirosis,LIMA,CAÑETE,SANTA CRUZ DE FLORES,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150515
+leptospirosis,LIMA,HUARAL,CHANCAY,6,0,6,0,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150605
+leptospirosis,LIMA,HUARAL,HUARAL,11,0,8,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150601
+leptospirosis,LIMA,HUARAL,LAMPIAN,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150607
+leptospirosis,LIMA,HUAROCHIRI,CARAMPOMA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150704
+leptospirosis,LIMA,HUAROCHIRI,SAN MATEO DE OTAO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150723
+leptospirosis,LIMA,HUAROCHIRI,SAN PEDRO DE CASTA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150724
+leptospirosis,LIMA,HUAROCHIRI,SANTA EULALIA,6,0,0,6,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150728
+leptospirosis,LIMA,HUAROCHIRI,SANTO DOMINGO DE LOS OLLEROS,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150731
+leptospirosis,LIMA,HUAURA,CALETA DE CARQUIN,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150803
+leptospirosis,LIMA,HUAURA,HUACHO,3,0,1,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150801
+leptospirosis,LIMA,HUAURA,HUALMAY,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150805
+leptospirosis,LIMA,HUAURA,HUAURA,3,0,3,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150806
+leptospirosis,LIMA,HUAURA,VEGUETA,2,0,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150812
+leptospirosis,LIMA,LIMA,ANCON,6,1,4,2,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150102
+leptospirosis,LIMA,LIMA,ATE,33,1,8,25,13,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150103
+leptospirosis,LIMA,LIMA,BARRANCO,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150104
+leptospirosis,LIMA,LIMA,BREÑA,5,0,4,1,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150105
+leptospirosis,LIMA,LIMA,CARABAYLLO,15,1,9,6,10,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150106
+leptospirosis,LIMA,LIMA,CHACLACAYO,6,0,3,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150107
+leptospirosis,LIMA,LIMA,CHORRILLOS,13,0,11,2,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150108
+leptospirosis,LIMA,LIMA,CIENEGUILLA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150109
+leptospirosis,LIMA,LIMA,COMAS,22,0,10,12,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150110
+leptospirosis,LIMA,LIMA,EL AGUSTINO,13,5,6,7,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150111
+leptospirosis,LIMA,LIMA,INDEPENDENCIA,3,0,3,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150112
+leptospirosis,LIMA,LIMA,JESUS MARIA,2,1,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150113
+leptospirosis,LIMA,LIMA,LA MOLINA,8,0,1,7,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150114
+leptospirosis,LIMA,LIMA,LA VICTORIA,13,1,9,4,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150115
+leptospirosis,LIMA,LIMA,LIMA,24,3,6,18,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150101
+leptospirosis,LIMA,LIMA,LINCE,4,1,2,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150116
+leptospirosis,LIMA,LIMA,LOS OLIVOS,9,1,4,5,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150117
+leptospirosis,LIMA,LIMA,LURIGANCHO,41,1,16,25,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150118
+leptospirosis,LIMA,LIMA,LURIN,6,0,3,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150119
+leptospirosis,LIMA,LIMA,MAGDALENA DEL MAR,3,0,2,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150120
+leptospirosis,LIMA,LIMA,MIRAFLORES,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150122
+leptospirosis,LIMA,LIMA,PACHACAMAC,8,0,3,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150123
+leptospirosis,LIMA,LIMA,PUCUSANA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150124
+leptospirosis,LIMA,LIMA,PUEBLO LIBRE,4,0,2,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150121
+leptospirosis,LIMA,LIMA,PUENTE PIEDRA,18,1,8,10,16,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150125
+leptospirosis,LIMA,LIMA,PUNTA NEGRA,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150127
+leptospirosis,LIMA,LIMA,RIMAC,10,0,7,3,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150128
+leptospirosis,LIMA,LIMA,SAN BORJA,4,0,2,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150130
+leptospirosis,LIMA,LIMA,SAN ISIDRO,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150131
+leptospirosis,LIMA,LIMA,SAN JUAN DE LURIGANCHO,60,7,31,29,37,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150132
+leptospirosis,LIMA,LIMA,SAN JUAN DE MIRAFLORES,20,2,5,15,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150133
+leptospirosis,LIMA,LIMA,SAN LUIS,3,0,2,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150134
+leptospirosis,LIMA,LIMA,SAN MARTIN DE PORRES,17,0,8,9,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150135
+leptospirosis,LIMA,LIMA,SAN MIGUEL,5,1,2,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150136
+leptospirosis,LIMA,LIMA,SANTA ANITA,4,1,2,2,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150137
+leptospirosis,LIMA,LIMA,SANTA MARIA DEL MAR,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150138
+leptospirosis,LIMA,LIMA,SANTIAGO DE SURCO,12,0,6,6,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150140
+leptospirosis,LIMA,LIMA,SURQUILLO,3,0,1,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150141
+leptospirosis,LIMA,LIMA,VILLA EL SALVADOR,33,0,3,30,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150142
+leptospirosis,LIMA,LIMA,VILLA MARIA DEL TRIUNFO,21,0,2,19,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,150143
+leptospirosis,LIMA,YAUYOS,YAUYOS,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,151001
+leptospirosis,LORETO,ALTO AMAZONAS,BALSAPUERTO,9,0,2,7,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160202
+leptospirosis,LORETO,ALTO AMAZONAS,JEBEROS,3,0,0,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160205
+leptospirosis,LORETO,ALTO AMAZONAS,LAGUNAS,509,0,60,449,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160206
+leptospirosis,LORETO,ALTO AMAZONAS,SANTA CRUZ,11,0,5,6,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160210
+leptospirosis,LORETO,ALTO AMAZONAS,TENIENTE CESAR LOPEZ ROJAS,7,0,3,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160211
+leptospirosis,LORETO,ALTO AMAZONAS,YURIMAGUAS,1385,0,376,1009,53,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160201
+leptospirosis,LORETO,DATEM DEL MARAÑON,ANDOAS,6,0,3,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160706
+leptospirosis,LORETO,DATEM DEL MARAÑON,BARRANCA,11,0,5,6,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160701
+leptospirosis,LORETO,DATEM DEL MARAÑON,CAHUAPANAS,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160702
+leptospirosis,LORETO,DATEM DEL MARAÑON,MANSERICHE,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160703
+leptospirosis,LORETO,DATEM DEL MARAÑON,MORONA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160704
+leptospirosis,LORETO,DATEM DEL MARAÑON,PASTAZA,2,0,2,0,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160705
+leptospirosis,LORETO,LORETO,NAUTA,71,0,57,14,14,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160301
+leptospirosis,LORETO,LORETO,TIGRE,4,0,4,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160303
+leptospirosis,LORETO,LORETO,TROMPETEROS,7,0,6,1,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160304
+leptospirosis,LORETO,LORETO,URARINAS,7,0,1,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160305
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,PEBAS,5,0,1,4,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160402
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,RAMON CASTILLA,58,0,9,49,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160401
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,SAN PABLO,5,0,2,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160404
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,SANTA ROSA DE LORETO,7,0,5,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160405
+leptospirosis,LORETO,MARISCAL RAMON CASTILLA,YAVARI,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160403
+leptospirosis,LORETO,MAYNAS,ALTO NANAY,9,0,1,8,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160102
+leptospirosis,LORETO,MAYNAS,BELEN,532,1,210,322,79,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160112
+leptospirosis,LORETO,MAYNAS,FERNANDO LORES,7,0,4,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160103
+leptospirosis,LORETO,MAYNAS,INDIANA,18,0,14,4,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160104
+leptospirosis,LORETO,MAYNAS,IQUITOS,697,0,150,547,53,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160101
+leptospirosis,LORETO,MAYNAS,LAS AMAZONAS,6,0,2,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160105
+leptospirosis,LORETO,MAYNAS,MAZAN,3,0,3,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160106
+leptospirosis,LORETO,MAYNAS,NAPO,9,0,4,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160107
+leptospirosis,LORETO,MAYNAS,PUNCHANA,314,1,73,241,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160108
+leptospirosis,LORETO,MAYNAS,SAN JUAN BAUTISTA,1956,0,389,1567,94,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160113
+leptospirosis,LORETO,MAYNAS,TORRES CAUSANA,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160110
+leptospirosis,LORETO,PUTUMAYO,PUTUMAYO,48,1,19,29,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160801
+leptospirosis,LORETO,PUTUMAYO,TENIENTE MANUEL CLAVERO,2,0,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160803
+leptospirosis,LORETO,PUTUMAYO,YAGUAS,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160804
+leptospirosis,LORETO,REQUENA,ALTO TAPICHE,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160502
+leptospirosis,LORETO,REQUENA,EMILIO SAN MARTIN,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160504
+leptospirosis,LORETO,REQUENA,JENARO HERRERA,31,0,12,19,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160510
+leptospirosis,LORETO,REQUENA,MAQUIA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160505
+leptospirosis,LORETO,REQUENA,REQUENA,33,1,5,28,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160501
+leptospirosis,LORETO,REQUENA,YAQUERANA,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160511
+leptospirosis,LORETO,UCAYALI,CONTAMANA,255,0,28,227,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160601
+leptospirosis,LORETO,UCAYALI,PADRE MARQUEZ,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160603
+leptospirosis,LORETO,UCAYALI,PAMPA HERMOSA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160604
+leptospirosis,LORETO,UCAYALI,SARAYACU,11,0,0,11,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160605
+leptospirosis,LORETO,UCAYALI,VARGAS GUERRA,25,0,10,15,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,160606
+leptospirosis,MADRE DE DIOS,MANU,HUEPETUHE,17,1,7,10,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170204
+leptospirosis,MADRE DE DIOS,MANU,MADRE DE DIOS,34,1,14,20,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170203
+leptospirosis,MADRE DE DIOS,MANU,MANU,9,1,1,8,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170201
+leptospirosis,MADRE DE DIOS,TAHUAMANU,IBERIA,127,0,38,89,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170302
+leptospirosis,MADRE DE DIOS,TAHUAMANU,IÑAPARI,53,0,3,50,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170301
+leptospirosis,MADRE DE DIOS,TAHUAMANU,TAHUAMANU,129,0,24,105,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170303
+leptospirosis,MADRE DE DIOS,TAMBOPATA,INAMBARI,143,1,62,81,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170102
+leptospirosis,MADRE DE DIOS,TAMBOPATA,LABERINTO,84,1,21,63,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170104
+leptospirosis,MADRE DE DIOS,TAMBOPATA,LAS PIEDRAS,295,0,69,226,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170103
+leptospirosis,MADRE DE DIOS,TAMBOPATA,TAMBOPATA,1188,0,388,800,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,170101
+leptospirosis,MOQUEGUA,ILO,ILO,2,0,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,180301
+leptospirosis,MOQUEGUA,MARISCAL NIETO,MOQUEGUA,7,0,5,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,180101
+leptospirosis,MOQUEGUA,MARISCAL NIETO,SAN ANTONIO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,180107
+leptospirosis,PASCO,OXAPAMPA,CHONTABAMBA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190302
+leptospirosis,PASCO,OXAPAMPA,CONSTITUCION,100,1,56,44,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190308
+leptospirosis,PASCO,OXAPAMPA,OXAPAMPA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190301
+leptospirosis,PASCO,OXAPAMPA,POZUZO,2,0,0,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190305
+leptospirosis,PASCO,OXAPAMPA,PUERTO BERMUDEZ,32,0,7,25,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190306
+leptospirosis,PASCO,OXAPAMPA,VILLA RICA,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190307
+leptospirosis,PASCO,PASCO,PAUCARTAMBO,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,190107
+leptospirosis,PIURA,AYABACA,AYABACA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200201
+leptospirosis,PIURA,AYABACA,FRIAS,5,0,0,5,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200202
+leptospirosis,PIURA,AYABACA,MONTERO,3,0,1,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200205
+leptospirosis,PIURA,AYABACA,PACAIPAMPA,4,0,0,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200206
+leptospirosis,PIURA,AYABACA,PAIMAS,10,0,1,9,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200207
+leptospirosis,PIURA,AYABACA,SAPILLICA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200208
+leptospirosis,PIURA,AYABACA,SUYO,26,0,3,23,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200210
+leptospirosis,PIURA,HUANCABAMBA,CANCHAQUE,13,0,2,11,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200302
+leptospirosis,PIURA,HUANCABAMBA,HUANCABAMBA,5,0,1,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200301
+leptospirosis,PIURA,HUANCABAMBA,HUARMACA,3,1,1,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200304
+leptospirosis,PIURA,HUANCABAMBA,LALAQUIZ,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200305
+leptospirosis,PIURA,HUANCABAMBA,SAN MIGUEL DE EL FAIQUE,28,0,12,16,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200306
+leptospirosis,PIURA,MORROPON,BUENOS AIRES,15,0,2,13,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200402
+leptospirosis,PIURA,MORROPON,CHALACO,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200403
+leptospirosis,PIURA,MORROPON,CHULUCANAS,461,2,91,370,258,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200401
+leptospirosis,PIURA,MORROPON,LA MATANZA,29,0,7,22,19,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200404
+leptospirosis,PIURA,MORROPON,MORROPON,467,1,73,394,16,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200405
+leptospirosis,PIURA,MORROPON,SALITRAL,19,0,5,14,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200406
+leptospirosis,PIURA,MORROPON,SAN JUAN DE BIGOTE,40,0,6,34,9,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200407
+leptospirosis,PIURA,MORROPON,SANTA CATALINA DE MOSSA,8,0,2,6,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200408
+leptospirosis,PIURA,MORROPON,SANTO DOMINGO,8,0,3,5,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200409
+leptospirosis,PIURA,MORROPON,YAMANGO,17,0,8,9,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200410
+leptospirosis,PIURA,PAITA,AMOTAPE,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200502
+leptospirosis,PIURA,PAITA,COLAN,25,0,2,23,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200504
+leptospirosis,PIURA,PAITA,LA HUACA,3,0,0,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200505
+leptospirosis,PIURA,PAITA,PAITA,133,1,9,124,52,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200501
+leptospirosis,PIURA,PAITA,TAMARINDO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200506
+leptospirosis,PIURA,PAITA,VICHAYAL,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200507
+leptospirosis,PIURA,PIURA,CASTILLA,275,2,11,264,51,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200104
+leptospirosis,PIURA,PIURA,CATACAOS,68,0,20,48,16,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200105
+leptospirosis,PIURA,PIURA,CURA MORI,10,0,4,6,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200107
+leptospirosis,PIURA,PIURA,EL TALLAN,3,0,1,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200108
+leptospirosis,PIURA,PIURA,LA ARENA,41,1,5,36,10,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200109
+leptospirosis,PIURA,PIURA,LA UNION,62,0,3,59,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200110
+leptospirosis,PIURA,PIURA,LAS LOMAS,31,0,7,24,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200111
+leptospirosis,PIURA,PIURA,PIURA,148,2,17,131,42,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200101
+leptospirosis,PIURA,PIURA,TAMBO GRANDE,1151,3,141,1010,68,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200114
+leptospirosis,PIURA,PIURA,VEINTISEIS DE OCTUBRE,201,0,19,182,68,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200115
+leptospirosis,PIURA,SECHURA,BELLAVISTA DE LA UNION,3,0,0,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200802
+leptospirosis,PIURA,SECHURA,BERNAL,8,0,1,7,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200803
+leptospirosis,PIURA,SECHURA,CRISTO NOS VALGA,3,0,1,2,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200804
+leptospirosis,PIURA,SECHURA,SECHURA,16,1,2,14,11,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200801
+leptospirosis,PIURA,SECHURA,VICE,6,0,0,6,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200805
+leptospirosis,PIURA,SULLANA,BELLAVISTA,126,0,23,103,26,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200602
+leptospirosis,PIURA,SULLANA,IGNACIO ESCUDERO,29,0,6,23,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200603
+leptospirosis,PIURA,SULLANA,LANCONES,17,0,2,15,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200604
+leptospirosis,PIURA,SULLANA,MARCAVELICA,86,1,9,77,16,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200605
+leptospirosis,PIURA,SULLANA,MIGUEL CHECA,40,0,4,36,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200606
+leptospirosis,PIURA,SULLANA,QUERECOTILLO,68,0,4,64,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200607
+leptospirosis,PIURA,SULLANA,SALITRAL,48,0,5,43,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200608
+leptospirosis,PIURA,SULLANA,SULLANA,1300,3,197,1103,89,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200601
+leptospirosis,PIURA,TALARA,EL ALTO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200702
+leptospirosis,PIURA,TALARA,LA BREA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200703
+leptospirosis,PIURA,TALARA,LOS ORGANOS,10,0,0,10,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200705
+leptospirosis,PIURA,TALARA,MANCORA,5,0,1,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200706
+leptospirosis,PIURA,TALARA,PARIÑAS,24,0,4,20,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,200701
+leptospirosis,PUNO,CARABAYA,AYAPATA,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210303
+leptospirosis,PUNO,CARABAYA,MACUSANI,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210301
+leptospirosis,PUNO,CARABAYA,SAN GABAN,10,0,2,8,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210309
+leptospirosis,PUNO,EL COLLAO,ILAVE,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,210501
+leptospirosis,PUNO,SAN ROMAN,JULIACA,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,211101
+leptospirosis,PUNO,SANDIA,SAN PEDRO DE PUTINA PUNCO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,211210
+leptospirosis,SAN MARTIN,BELLAVISTA,ALTO BIAVO,6,0,2,4,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220202
+leptospirosis,SAN MARTIN,BELLAVISTA,BAJO BIAVO,5,0,3,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220203
+leptospirosis,SAN MARTIN,BELLAVISTA,BELLAVISTA,16,0,9,7,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220201
+leptospirosis,SAN MARTIN,BELLAVISTA,HUALLAGA,6,0,1,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220204
+leptospirosis,SAN MARTIN,BELLAVISTA,SAN PABLO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220205
+leptospirosis,SAN MARTIN,BELLAVISTA,SAN RAFAEL,7,0,6,1,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220206
+leptospirosis,SAN MARTIN,EL DORADO,AGUA BLANCA,2,0,1,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220302
+leptospirosis,SAN MARTIN,EL DORADO,SAN JOSE DE SISA,19,0,13,6,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220301
+leptospirosis,SAN MARTIN,EL DORADO,SAN MARTIN,2,0,1,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220303
+leptospirosis,SAN MARTIN,EL DORADO,SANTA ROSA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220304
+leptospirosis,SAN MARTIN,EL DORADO,SHATOJA,2,0,0,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220305
+leptospirosis,SAN MARTIN,HUALLAGA,ALTO SAPOSOA,11,0,10,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220402
+leptospirosis,SAN MARTIN,HUALLAGA,EL ESLABON,3,0,2,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220403
+leptospirosis,SAN MARTIN,HUALLAGA,PISCOYACU,8,0,5,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220404
+leptospirosis,SAN MARTIN,HUALLAGA,SACANCHE,8,0,5,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220405
+leptospirosis,SAN MARTIN,HUALLAGA,SAPOSOA,22,0,17,5,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220401
+leptospirosis,SAN MARTIN,LAMAS,ALONSO DE ALVARADO,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220502
+leptospirosis,SAN MARTIN,LAMAS,BARRANQUITA,7,0,2,5,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220503
+leptospirosis,SAN MARTIN,LAMAS,CAYNARACHI,25,0,8,17,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220504
+leptospirosis,SAN MARTIN,LAMAS,CUÑUMBUQUI,3,0,1,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220505
+leptospirosis,SAN MARTIN,LAMAS,LAMAS,11,0,8,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220501
+leptospirosis,SAN MARTIN,LAMAS,PINTO RECODO,11,0,2,9,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220506
+leptospirosis,SAN MARTIN,LAMAS,RUMISAPA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220507
+leptospirosis,SAN MARTIN,LAMAS,SAN ROQUE DE CUMBAZA,1,0,1,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220508
+leptospirosis,SAN MARTIN,LAMAS,TABALOSOS,13,0,4,9,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220510
+leptospirosis,SAN MARTIN,LAMAS,ZAPATERO,4,0,0,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220511
+leptospirosis,SAN MARTIN,MARISCAL CACERES,CAMPANILLA,19,0,5,14,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220602
+leptospirosis,SAN MARTIN,MARISCAL CACERES,HUICUNGO,6,0,1,5,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220603
+leptospirosis,SAN MARTIN,MARISCAL CACERES,JUANJUI,52,2,15,37,13,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220601
+leptospirosis,SAN MARTIN,MARISCAL CACERES,PACHIZA,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220604
+leptospirosis,SAN MARTIN,MARISCAL CACERES,PAJARILLO,8,0,3,5,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220605
+leptospirosis,SAN MARTIN,MOYOBAMBA,CALZADA,3,0,1,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220102
+leptospirosis,SAN MARTIN,MOYOBAMBA,HABANA,2,0,1,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220103
+leptospirosis,SAN MARTIN,MOYOBAMBA,JEPELACIO,7,1,2,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220104
+leptospirosis,SAN MARTIN,MOYOBAMBA,MOYOBAMBA,138,0,35,103,19,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220101
+leptospirosis,SAN MARTIN,MOYOBAMBA,SORITOR,17,0,5,12,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220105
+leptospirosis,SAN MARTIN,MOYOBAMBA,YANTALO,6,0,2,4,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220106
+leptospirosis,SAN MARTIN,PICOTA,PICOTA,7,0,1,6,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220701
+leptospirosis,SAN MARTIN,PICOTA,PUCACACA,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220705
+leptospirosis,SAN MARTIN,PICOTA,SAN HILARION,2,0,0,2,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220707
+leptospirosis,SAN MARTIN,PICOTA,SHAMBOYACU,5,0,0,5,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220708
+leptospirosis,SAN MARTIN,PICOTA,TINGO DE PONASA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220709
+leptospirosis,SAN MARTIN,PICOTA,TRES UNIDOS,4,0,1,3,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220710
+leptospirosis,SAN MARTIN,RIOJA,AWAJUN,5,0,0,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220802
+leptospirosis,SAN MARTIN,RIOJA,ELIAS SOPLIN VARGAS,16,0,11,5,7,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220803
+leptospirosis,SAN MARTIN,RIOJA,NUEVA CAJAMARCA,28,0,11,17,8,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220804
+leptospirosis,SAN MARTIN,RIOJA,PARDO MIGUEL,9,0,4,5,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220805
+leptospirosis,SAN MARTIN,RIOJA,POSIC,12,0,8,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220806
+leptospirosis,SAN MARTIN,RIOJA,RIOJA,95,1,38,57,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220801
+leptospirosis,SAN MARTIN,RIOJA,SAN FERNANDO,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220807
+leptospirosis,SAN MARTIN,RIOJA,YORONGOS,3,0,2,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220808
+leptospirosis,SAN MARTIN,RIOJA,YURACYACU,4,0,2,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220809
+leptospirosis,SAN MARTIN,SAN MARTIN,CACATACHI,9,0,4,5,5,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220903
+leptospirosis,SAN MARTIN,SAN MARTIN,CHAZUTA,6,0,4,2,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220904
+leptospirosis,SAN MARTIN,SAN MARTIN,CHIPURANA,5,0,1,4,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220905
+leptospirosis,SAN MARTIN,SAN MARTIN,EL PORVENIR,3,0,0,3,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220906
+leptospirosis,SAN MARTIN,SAN MARTIN,HUIMBAYOC,4,0,1,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220907
+leptospirosis,SAN MARTIN,SAN MARTIN,JUAN GUERRA,4,0,2,2,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220908
+leptospirosis,SAN MARTIN,SAN MARTIN,LA BANDA DE SHILCAYO,71,0,53,18,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220909
+leptospirosis,SAN MARTIN,SAN MARTIN,MORALES,91,0,48,43,15,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220910
+leptospirosis,SAN MARTIN,SAN MARTIN,PAPAPLAYA,4,0,2,2,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220911
+leptospirosis,SAN MARTIN,SAN MARTIN,SAN ANTONIO,4,0,3,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220912
+leptospirosis,SAN MARTIN,SAN MARTIN,SAUCE,27,0,23,4,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220913
+leptospirosis,SAN MARTIN,SAN MARTIN,SHAPAJA,3,0,2,1,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220914
+leptospirosis,SAN MARTIN,SAN MARTIN,TARAPOTO,141,2,53,88,53,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,220901
+leptospirosis,SAN MARTIN,TOCACHE,NUEVO PROGRESO,5,0,2,3,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221002
+leptospirosis,SAN MARTIN,TOCACHE,POLVORA,9,0,2,7,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221003
+leptospirosis,SAN MARTIN,TOCACHE,SANTA LUCIA,7,0,0,7,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221006
+leptospirosis,SAN MARTIN,TOCACHE,SHUNTE,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221004
+leptospirosis,SAN MARTIN,TOCACHE,TOCACHE,72,0,9,63,12,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221001
+leptospirosis,SAN MARTIN,TOCACHE,UCHIZA,37,0,2,35,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,221005
+leptospirosis,TACNA,JORGE BASADRE,ILABAYA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,230302
+leptospirosis,TACNA,TACNA,CORONEL GREGORIO ALBARRACIN LANCHIPA,1,0,0,1,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,230110
+leptospirosis,TACNA,TACNA,POCOLLAY,1,0,0,1,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,230108
+leptospirosis,TACNA,TACNA,TACNA,9,0,4,5,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,230101
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,CANOAS DE PUNTA SAL,7,1,2,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240203
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,CASITAS,8,0,3,5,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240202
+leptospirosis,TUMBES,CONTRALMIRANTE VILLAR,ZORRITOS,62,0,21,41,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240201
+leptospirosis,TUMBES,TUMBES,CORRALES,209,0,77,132,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240102
+leptospirosis,TUMBES,TUMBES,LA CRUZ,34,0,11,23,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240103
+leptospirosis,TUMBES,TUMBES,PAMPAS DE HOSPITAL,50,0,12,38,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240104
+leptospirosis,TUMBES,TUMBES,SAN JACINTO,88,0,33,55,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240105
+leptospirosis,TUMBES,TUMBES,SAN JUAN DE LA VIRGEN,20,0,8,12,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240106
+leptospirosis,TUMBES,TUMBES,TUMBES,658,3,285,373,30,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240101
+leptospirosis,TUMBES,ZARUMILLA,AGUAS VERDES,34,0,6,28,4,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240302
+leptospirosis,TUMBES,ZARUMILLA,MATAPALO,6,0,3,3,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240303
+leptospirosis,TUMBES,ZARUMILLA,PAPAYAL,18,0,3,15,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240304
+leptospirosis,TUMBES,ZARUMILLA,ZARUMILLA,76,0,24,52,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,240301
+leptospirosis,UCAYALI,ATALAYA,RAYMONDI,15,0,9,6,6,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250201
+leptospirosis,UCAYALI,ATALAYA,TAHUANIA,8,0,6,2,2,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250203
+leptospirosis,UCAYALI,CORONEL PORTILLO,CALLERIA,175,3,124,51,31,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250101
+leptospirosis,UCAYALI,CORONEL PORTILLO,CAMPOVERDE,88,1,40,48,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250102
+leptospirosis,UCAYALI,CORONEL PORTILLO,IPARIA,1,0,1,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250103
+leptospirosis,UCAYALI,CORONEL PORTILLO,MANANTAY,48,1,23,25,14,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250107
+leptospirosis,UCAYALI,CORONEL PORTILLO,MASISEA,2,0,2,0,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250104
+leptospirosis,UCAYALI,CORONEL PORTILLO,NUEVA REQUENA,44,0,29,15,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250106
+leptospirosis,UCAYALI,CORONEL PORTILLO,YARINACOCHA,384,1,176,208,10,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250105
+leptospirosis,UCAYALI,PADRE ABAD,ALEXANDER VON HUMBOLDT,25,0,13,12,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250305
+leptospirosis,UCAYALI,PADRE ABAD,BOQUERON,11,0,3,8,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250307
+leptospirosis,UCAYALI,PADRE ABAD,CURIMANA,35,0,10,25,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250303
+leptospirosis,UCAYALI,PADRE ABAD,HUIPOCA,69,0,12,57,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250306
+leptospirosis,UCAYALI,PADRE ABAD,IRAZOLA,422,1,189,233,3,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250302
+leptospirosis,UCAYALI,PADRE ABAD,NESHUYA,141,0,42,99,0,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250304
+leptospirosis,UCAYALI,PADRE ABAD,PADRE ABAD,92,0,26,66,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250301
+leptospirosis,UCAYALI,PURUS,PURUS,2,1,2,0,1,2026-12-28,"CDC Perú (MINSA), Sala situacional diaria",2026,250401
