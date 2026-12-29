@@ -125,7 +125,8 @@ Escrito el 25 de diciembre de 2026, antes de leer la lluvia de una sola imagen d
 **La pregunta.** ¿Las imágenes de radar del SENAMHI que hay hasta la hora de la imagen del satélite mejoran el pronóstico que ya se publica?
 
 - **Con qué.** Los 30 días que el SENAMHI conserva, desde el 25 de noviembre. Decide Piura; Ica y Lima se informan y no deciden, porque
-  en Ica casi no llovió y Lima publica la fuerza del eco y no la lluvia.
+  en Ica casi no llovió y Lima publica la fuerza del eco y no la lluvia. Se escribió creyendo que guardaba un mes; el 28 de diciembre se supo que las de Piura duran 58
+  días. Los días de la regla no cambian: los de más, si se bajan, se informan aparte.
 - **Contra qué.** El pronóstico de hoy, ajustado solo con lo anterior a noviembre de 2026, porque el publicado vio estos días. A
   los dos se les corrige igual, con los otros días: sin eso, el radar ganaría puntos por arreglar lo que cualquier corrección arregla.
 - **Qué se le suma.** Siete números por lugar y ventana, con las mismas cuentas que se hacen con el satélite: cuánto llueve donde viene el
