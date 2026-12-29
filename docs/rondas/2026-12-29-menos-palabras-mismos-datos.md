@@ -33,6 +33,10 @@ Las dos pantallas decían de más, y al recortarlas se habían ido datos que hac
 | T403 | Lo expuesto a ríos en rojo se mira día por día: sin la lista de un día en rojo, «al menos»; sin ninguna, falta | Cero si llegó cualquier día | Menos cifras cerradas cuando el modelo llega a medias |
 | T404 | En la sala, la fecha de un número atrasado va al pie del tema, una vez por fecha | Junto a cada nombre: con las cuatro atrasadas la pantalla se pasaba 8 px | Hay que mirar el pie; la trama del número avisa |
 | T405 | En la sala, la marca de subió o bajó va debajo de la luz | A la derecha, donde tapaba «leptospirosis»; o más chica, bajo los 24 px que pide la sala | La marca queda lejos del nombre y cerca de la cifra |
+| T406 | La trama de «sin dato» se define una vez, en la página | Un id por mapa, que cambiaría el dibujo en cada lectura | Quien use el mapa en otra página tiene que llevar la trama, o verá un gris liso |
+| T407 | En la sala, los rojos de departamento van al pie de su tema, los dos primeros con nombre | Junto a cada nombre, donde no entran | Con más de dos, el resto va contado y no nombrado |
+| T408 | En papel, la columna de los temas es más ancha y el mapa más angosto, sin las «i» y con letra de 11 px | Una hoja más | El mapa sale más chico; antes se cortaban «Sistema sanitario» y «Entorno» |
+| T409 | Con colores forzados, la leyenda y la lista conservan los colores del mapa, y lo elegido usa el del sistema | Marcas nuevas en cada cuadro | Son los únicos colores propios que quedan en ese modo |
 
 ## Causa raíz
 
