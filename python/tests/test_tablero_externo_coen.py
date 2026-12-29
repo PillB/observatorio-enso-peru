@@ -1,0 +1,150 @@
+"""Fallecidos por lluvias y huaicos, de los reportes del COEN. Los textos son de nueve reportes reales del 24 al 28 de diciembre de
+2026, cortados antes de la lista de víctimas; los valores esperados se leyeron en los PDF, no en el lector."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from enso.tablero import ext_coen, externo
+from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de
+from tests.test_tablero_externo import validar
+
+COEN = Path(__file__).resolve().parent / "fixtures/tablero/externo-coen"
+AHORA = "2026-12-29T00:30:00Z"
+INDICE = json.loads((COEN / "coen-indice.json").read_text())
+
+
+def clave(numero: str) -> str:
+    return next(f"coen/{e['file'].rpartition('/')[2]}" for e in INDICE["entries"] if numero in e["url"])
+
+
+def crudo(numero: str) -> str:
+    return pedir_de(COEN)(clave(numero), "").decode()
+
+
+def lee(cambios: dict | None = None, ahora: str = AHORA, estado: dict | None = None):
+    pedidos = []
+
+    def pedir(k, url):
+        pedidos.append(k)
+        r = (cambios or {}).get(k)
+        if isinstance(r, Exception):
+            raise r
+        return r if r is not None else pedir_de(COEN)(k, url)
+    lectura = ext_coen.lee(Contexto(desde_iso(ahora), pedir, {} if estado is None else estado))
+    return {i["id"]: i["valor"] for i in lectura.indicadores}, lectura, pedidos
+
+
+def test_cuenta_por_pais_departamento_y_distrito_cada_emergencia_una_vez():
+    v, lectura, _ = lee()
+    son = {"fallecidos-huaicos:PE": 90, "fallecidos-huaicos:21": 64, "fallecidos-huaicos:210309": 64, "fallecidos-huaicos:09": 25,
+           "fallecidos-huaicos:200208": 1, "fallecidos-lluvias:PE": 3, "fallecidos-lluvias:200110": 2, "fallecidos-lluvias:200208": 1,
+           "desaparecidos-huaicos:PE": 44, "desaparecidos-lluvias:PE": 0, "damnificados-lluvias:24": 356,
+           "heridos-huaicos:21": 58}  # el reporte 18 corrige los 60 del 12
+    assert {k: v[k] for k in son} == son and not lectura.avisos
+
+
+def test_por_distrito_van_solo_fallecidos_y_desaparecidos():
+    v, _, _ = lee()
+    assert not [k for k in v if k.startswith(("heridos", "damnificados", "afectados")) and len(k.partition(":")[2]) == 6]
+
+
+def test_dice_que_es_un_minimo_y_desde_cuando():
+    _, lectura, _ = lee()
+    assert all(i["nombre"].startswith("Al menos: ") and i["nombre"].endswith("desde el 24/12") for i in lectura.indicadores)
+    assert lectura.datos_hasta == desde_iso("2026-12-28T20:10:00Z")
+
+
+def test_un_incendio_no_es_una_lluvia():
+    assert ext_coen.lee_reporte(crudo("17839")) is None
+    assert "17839" not in str(lee()[2]) and clave("17839") not in lee()[2]
+
+
+def test_las_victimas_ni_se_leen_ni_se_guardan():
+    lista = ("\n         Persona Fallecida\n         Actualizado al 14 de diciembre de 2026, a las 11:50 horas\n"
+             "           N°     Apellidos y Nombres            Edad Sexo Lugar / Dirección de fallecimiento    Fuente\n"
+             "           1     PERSONA DE PRUEBA       90    F          Sector Pampa Verde         COES MININTER\n")
+    estado: dict = {}
+    v, _, _ = lee({clave("17814"): (crudo("17814") + lista).encode()}, estado=estado)
+    assert v["fallecidos-huaicos:200208"] == 1
+    assert "PRUEBA" not in json.dumps(estado).upper()
+
+
+def test_un_reporte_leido_no_se_vuelve_a_bajar_y_lo_que_falto_si():
+    estado: dict = {}
+    v, lectura, _ = lee({clave("17810"): FuenteCaida("no respondió")}, estado=estado)
+    assert v["fallecidos-huaicos:PE"] == 65 and "1 reportes del COEN no llegaron" in lectura.avisos[0][1]
+    v, _, pedidos = lee(estado=estado)
+    assert v["fallecidos-huaicos:PE"] == 90 and pedidos == ["coen-indice", clave("17810")]
+
+
+def test_baja_por_partes_y_lo_dice(monkeypatch):
+    monkeypatch.setattr(ext_coen, "POR_CORRIDA", 5)
+    estado: dict = {}
+    _, lectura, pedidos = lee(estado=estado)
+    assert ("tablero-edicion-pendiente", "quedan 3 reportes del COEN para la corrida siguiente") in lectura.avisos and len(pedidos) == 6
+    assert not lee(estado=estado)[1].avisos
+
+
+def test_si_el_ultimo_cuadro_no_se_entiende_vale_el_anterior():
+    roto = crudo("17922").replace("DIST. SAN GABÁN        52          64            58        44", "DIST. SAN GABÁN        52          64            58        44        9")
+    assert roto != crudo("17922")
+    v, _, _ = lee({clave("17922"): roto.encode()})
+    assert (v["fallecidos-huaicos:21"], v["heridos-huaicos:21"]) == (64, 60)
+    _, lectura, _ = lee({clave("17922"): roto.encode(), clave("17841"): roto.encode()})
+    assert lectura.censo[0] - lectura.censo[1] == 1 and "no se entendió el cuadro de 1 emergencias: huaico" in lectura.avisos[0][1]
+
+
+def r(titulo="huaico en x - puno", hora="2026-12-28T00:00:00Z", ocurrio=None, sinpad=None, nombra=None, total=None):
+    return {"grupo": "huaicos", "titulo": titulo, "hora": hora, "ocurrio": ocurrio, "sinpad": sinpad, "nombra": nombra, "dep": "21",
+            "total": total or {}, "lugares": {}}
+
+
+@pytest.mark.parametrize("a, b, juntas", [
+    (r(sinpad="1", ocurrio="2026-12-01"), r(sinpad="1", ocurrio="2026-12-25"), True),
+    (r(sinpad="1"), r(sinpad="2"), False),
+    (r(ocurrio="2026-12-21"), r(ocurrio="2026-12-24"), True),
+    (r(ocurrio="2026-12-21"), r(ocurrio="2026-12-25"), False),
+    (r(ocurrio="2026-12-21", nombra="7"), r(ocurrio="2026-12-25", nombra="7"), True),
+    (r(titulo="huaico en x - puno"), r(titulo="huaico en y - puno"), False),
+])
+def test_cuando_dos_reportes_son_de_la_misma_emergencia(a, b, juntas):
+    assert len(ext_coen.emergencias([a, b])) == (1 if juntas else 2)
+
+
+def test_el_codigo_de_otra_emergencia_no_separa_ni_se_toma_como_propio():
+    leido = ext_coen.lee_reporte(crudo("17927"))
+    assert leido["sinpad"] is None and ext_coen.lee_reporte(crudo("17922"))["sinpad"] == "277863"
+    antes = ext_coen.lee_reporte(crudo("17810"))
+    assert (antes["sinpad"], antes["ocurrio"]) == ("277587", "2026-12-16"), "con antecedentes, sus secciones van corridas en uno"
+
+
+def test_a_los_treinta_dias_del_ultimo_reporte_deja_de_contar():
+    estado: dict = {}
+    lee(estado=estado)
+    vacio = {"coen-indice": json.dumps({"entries": []}).encode()}
+    assert lee(vacio, "2027-01-20T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 90
+    assert lee(vacio, "2027-01-26T00:00:00Z", estado)[0]["fallecidos-huaicos:PE"] == 64
+    with pytest.raises(FuenteCaida, match="ningún reporte"):
+        lee(vacio, "2027-02-20T00:00:00Z", estado)
+    with pytest.raises(FuenteCaida, match="ningún reporte"):
+        lee(None, "2027-02-20T00:00:00Z")
+
+
+def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
+    def falta(*_, **__):
+        raise FileNotFoundError("pdftotext")
+    monkeypatch.setattr(subprocess, "run", falta)
+    with pytest.raises(FuenteCaida) as cae:
+        ext_coen.texto(b"%PDF-1.7")
+    assert "poppler" in cae.value.tecnico
+
+
+def test_el_documento_cumple_el_contrato():
+    ahora = desde_iso(AHORA)
+    doc = externo.documento(Contexto(ahora, pedir_de(COEN), {}), ahora, ext_coen.LECTORES)[0]
+    assert validar.validar("externo", doc) == [] and {i["estado"] for i in doc["indicadores"]} == {"vigente"}

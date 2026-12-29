@@ -24,7 +24,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei, ext_manual,
+from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei, ext_manual,
                ext_midagri, ext_minem, ext_mtc, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_sitio, ext_sunass)
 from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
@@ -42,7 +42,7 @@ MAX_MOTIVO = 400
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
     *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_manual.LECTORES]
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
 EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "protesta", "emergencia-suministro", "medicina-falta")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
