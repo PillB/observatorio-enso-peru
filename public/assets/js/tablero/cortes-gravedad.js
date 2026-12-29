@@ -16,6 +16,12 @@
 // considera que creció. ``mejora``, si está, son reglas iguales que marcan una buena noticia (que bajen los casos, que suban las camas libres), sin cambiar el color. ``porque``: de dónde sale el corte; está en la ventana de cada número. ``ojo``, si está:
 // lo que puede engañar al leer el color, y se dice junto a él.
 // ``valor`` y ``acumulado`` de un conteo son cortes del país: en los departamentos no se usan, porque no son del mismo tamaño.
+const DE_PRECIO = 'Se piden las dos cosas, subir en 4 semanas y estar por encima del año pasado, porque estos precios saltan de una semana a otra y con la cosecha. El segundo ámbar mantiene la señal si el precio se queda alto. Los cortes son juicio nuestro, con dos años de historia.';
+const precio = (que, [rojo, ambar, alto]) => ({ medida: `precio-${que}`, estado: 'propuesta', minimo: 0,
+  rojo: [[{ mira: 'crece-4', desde: rojo }, { mira: 'anual', desde: rojo }]],
+  ambar: [[{ mira: 'crece-4', desde: ambar }, { mira: 'anual', desde: ambar }], [{ mira: 'anual', desde: alto }]],
+  mejora: [[{ mira: 'crece-4', hasta: -ambar }]],
+  porque: DE_PRECIO, ojo: 'Es el precio al por mayor en Lima: no dice cuánto cuesta en una zona aislada.' });
 export const CORTES = [
   { medida: 'dengue-se', estado: 'propuesta', minimo: 30,
     rojo: [[{ mira: 'tasa', desde: 150 }], [{ mira: 'tasa', desde: 50 }, { mira: 'crece-2', desde: 25 }], [{ mira: 'tasa', desde: 10 }, { mira: 'crece-2', desde: 100 }]],
@@ -111,4 +117,5 @@ export const CORTES = [
     mejora: [],
     porque: 'El umbral de cada estación es oficial. Cuántas estaciones hacen un rojo nacional es una primera idea nuestra, sin historia que la respalde.',
     ojo: 'Cuántas estaciones hacen un ámbar o un rojo es una primera idea, sin historia que la respalde.' },
+  ...['papa', 'cebolla', 'limon', 'tomate', 'zanahoria'].map((x) => precio(x, [50, 25, 100])), precio('pollo', [25, 15, 50]),
 ];

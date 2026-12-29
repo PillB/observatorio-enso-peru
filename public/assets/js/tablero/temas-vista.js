@@ -115,13 +115,15 @@ const rojosAparte = ({ numeros, despues }) => html`${rojoAparte(enRojo(despues))
 /** Lo que está en alerta y no tiene un número propio. Con dos o más dice cuáles; qué dice cada uno, al abrir el tema. */
 const masDe = ({ mas }) => (mas.length ? html`<p class="tb-tema-mas${mas.length > 1 ? ' tb-mas-corto' : ''}">${mas.map(aparte)}</p>` : '');
 
-/** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. */
-const enLinea = (x, ahora) => html`<p class="tb-tema-mas tb-en-linea"><button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b> ${x.hay ? `${x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span></button></p>`;
+/** Un dato que se lee en un renglón, sin cifra grande: «Alimentos: −25 % al mercado mayorista de Lima». También abre su lista. En una portátil van
+ * de a dos, con lo breve; lo demás, en su ventana y al pasar por encima. */
+const enLinea = (ahora) => (x) => html`<button type="button" data-lista="${x.id}">${luzDe(x)}<strong>${x.linea}</strong><span class="tb-mas-texto">: <b>${x.grande}</b><span class="tb-entero"> ${x.hay ? `${x.corto || x.que.replace(/^alimentos que llegan /, '')} ` : ''}${x.extra}${deCuando(x, ahora)}</span><span class="tb-breve" aria-hidden="true">${x.hay ? ` ${x.breve}` : ''}</span></span></button>`;
+const renglones = (l, ahora) => (l.length ? html`<p class="tb-tema-mas tb-en-linea">${l.map(enLinea(ahora))}</p>` : '');
 /** ``filas``: las de modelo1.js, si la persona pidió ver los departamentos de cada número. ``partido``: en dos columnas. */
 export const tarjeta = (t, ahora, { filas = null, partido = false, puesto = '' } = {}) => {
   const grandes = t.numeros.filter((x) => !x.linea);
   return html`<li class="tb-tema" data-nivel="${t.color.rango ?? ''}"><div class="tb-tema-cab"><h3><button type="button" data-tema="${t.id}">${t.titulo}</button></h3>${etiqueta(t, ahora)}</div>
-  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${t.numeros.filter((x) => x.linea).map((x) => enLinea(x, ahora))}${masDe(t)}${rojosAparte(t)}</li>`;
+  ${partido ? enDos({ ...t, numeros: grandes }, ahora, puesto) : html`<div class="tb-nums ${anchoDe(grandes)}${grandes.length > 3 ? ' tb-nums-4' : ''}">${grandes.map((x) => conSubfila(x, ahora, filas, puesto))}</div>`}${renglones(t.numeros.filter((x) => x.linea), ahora)}${masDe(t)}${rojosAparte(t)}</li>`;
 };
 
 // --- El mapa y su lista ------------------------------------------------------------------------------------------------------

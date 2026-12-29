@@ -6,7 +6,7 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { sonPocos } from './capas.js';
-import { semanaDe } from './cifras.js';
+import { enSoles, semanaDe } from './cifras.js';
 import { suelto } from './donde.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { medidaDe, SACA } from './medidas.js';
@@ -176,6 +176,7 @@ const signo = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
 const conSigno = (v) => `${signo(v)}${fmtNumber(Math.abs(v), 1)}`;
 /** Un porcentaje con un decimal; un conteo, entero salvo que la fuente lo dé con decimales (kilómetros). */
 export function cifraDe(m, v) {
+  if (m.tipo === 'precio') return enSoles(v);
   const n = m.signo ? conSigno(v) : fmtNumber(v, 1);
   return m.tipo === 'porcentaje' ? `${n} %` : n;
 }
@@ -187,7 +188,7 @@ export function condicionDe(m, { op, limite }) {
   if (m.tipo === 'nivel') return `con ${m.que} ${NIVELES[limite]}`;
   if (limite === 0 && !m.signo) return `sin ${m.que}`;
   const borde = op === 'min' ? 'o más' : 'o menos';
-  return m.tipo === 'porcentaje' ? `con ${m.que} de ${cifraDe(m, limite)} ${borde}` : `con ${cifraDe(m, limite)} ${borde} ${m.que}`;
+  return ['porcentaje', 'precio'].includes(m.tipo) ? `con ${m.que} de ${cifraDe(m, limite)} ${borde}` : `con ${cifraDe(m, limite)} ${borde} ${m.que}`;
 }
 const cumple = (m, { op, limite }) => (i) => (op === 'min' ? valorDe(m, i) >= limite : valorDe(m, i) <= limite);
 

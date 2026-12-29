@@ -10,6 +10,8 @@ import { CADA, consultor } from './consulta.js';
 import { contrastar } from './contraste.js';
 import { cortesDeAgua } from './cortes.js';
 import { geografia } from './cortes-geo.js';
+import { declaracionesDe } from './declaraciones.js';
+import { detalleDichos } from './declaraciones-vista.js';
 import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from './detalle.js';
 import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
@@ -109,7 +111,7 @@ function calcula(e) {
   return {
     viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
     t, docs, contraste, filas, temas: conSemaforo(cincoTemas(filas), filas), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
@@ -385,6 +387,7 @@ const ACCIONES = {
   bloque: abreTema,
   grupo: (k) => abre('Casos iguales', detalleGrupo(vista.contraste.lineas[Number(k)].incluye, vista.t)),
   todas: () => abre('Todo lo que hay que verificar', detalleGrupo(vista.contraste.lineas.flatMap((x) => x.incluye), vista.t)),
+  dichos: () => abre('Dicho por autoridades, según la prensa', detalleDichos(vista.dichos, vista.t), partes('externo')),
   zona: detalleDeZona,
   indicador: abreIndicador,
   oficiales: () => abre('Avisos oficiales, todos los peligros', detalleOficiales(vista.oficiales, vista.t), {}),

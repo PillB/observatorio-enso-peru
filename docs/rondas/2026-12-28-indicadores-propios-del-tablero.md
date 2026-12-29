@@ -8,7 +8,7 @@ simples como las de Excel y Power BI, y ver cuánto crece cada uno y si es grave
 |---|---|---|
 | R0 | Se parte del diseño en cinco temas. Defectos vecinos de antes: un número sin fecha, un cero que era una falla, un rojo que nadie nombraba | Las de `tablero-temas.test.mjs` siguen pasando |
 | R1 | Meta: elegir o armar un número en menos de un minuto, sin poder decir algo falso ni esconder una alerta, y leer la gravedad sin tocar nada. Roles: DSV, UXA, QRE, NAV, SEC | `test_se_arma_uno_con_una_formula_y_dice_de_donde_sale` |
-| R2 | [Power BI](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-quick-measures) ofrece 27 medidas rápidas; se tomaron las que valen con un solo dato por lugar. [Beesley y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9200328/): lo notificado en tiempo real queda por debajo de lo que pasó, y se corrige o se excluye. [El CDC de Estados Unidos](https://www.cdc.gov/respiratory-viruses/data/faqs.html) estima aparte sus tres últimas semanas. [BMJ Leader](https://bmjleader.bmj.com/node/2042): un color contra un corte fijo invita a reaccionar al azar | T362, T363 |
+| R2 | [Power BI](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-quick-measures) ofrece 27 medidas rápidas; se tomaron las que valen con un solo dato por lugar. [Beesley y otros, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9200328/): lo notificado en tiempo real queda por debajo de lo que pasó, y se corrige o se excluye. [El CDC de Estados Unidos](https://www.cdc.gov/respiratory-viruses/data/faqs.html) estima aparte sus tres últimas semanas. [BMJ Leader](https://bmjleader.bmj.com/node/2042): un color contra un corte fijo invita a reaccionar al azar | T372, T363 |
 | R3 | Seis diseños con los mismos datos. Para la bandera se midió cada diseño en 1366 × 768, 1280 × 720 y la sala: al lado de la cifra rompía renglones; debajo cabe si la cifra se achica igual en todos | `test_con_el_semaforo_la_pantalla_y_la_sala_siguen_cabiendo` |
 | R4 | Cuatro decisiones con sus objeciones, abajo | Abajo |
 | R5 | `medidas.js`, `formulas.js` y `serie.js` calculan; `gravedad.js` y `semaforo.js` dan el color; `cortes-gravedad.js` son solo datos | `tablero-formulas.test.mjs` |
@@ -38,7 +38,7 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 
 **1. Fórmulas ya hechas y no una caja para escribirlas.** Alternativas: un lenguaje como DAX, o solo elegir de una lista.
 
-1. Alguien necesita combinar dos indicadores. Trade-off T360.
+1. Alguien necesita combinar dos indicadores. Trade-off T370.
 2. La fórmula suma o promedia lo que no se puede. Fixed: solo se ofrecen las que valen con esa medida.
 3. El nombre dice otra cosa que la cuenta. Fixed: se arma solo; no se escribe.
 4. Un número propio se toma por oficial. Fixed: dice «Fórmula propia» y no lleva color.
@@ -46,7 +46,7 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 
 **2. El crecimiento, solo con semanas completas.** Alternativas: contar la última (engaña) o estimar lo que falta, que es mejor y pide un modelo por fuente.
 
-1. Llega una o dos semanas tarde, según cuántas falten completar. Trade-off T362.
+1. Llega una o dos semanas tarde, según cuántas falten completar. Trade-off T372.
 2. De 2 a 8 casos es «+300 %». Fixed: contar o buscar dónde crece más pide un mínimo antes, y dice cuántos departamentos entran. El de un solo departamento elegido se da igual, con «de 2 a 8» al lado.
 3. Las diarreas suben cada verano. Fixed: se comparan con las mismas semanas del año pasado.
 4. Una serie sin la marca se toma por completa. Fixed: «la semana que todavía recibe casos no entra al crecimiento…».
@@ -54,7 +54,7 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 
 **3. Un color del equipo debajo de la cifra.** Alternativas: solo la flecha (no dice si es grave), o pintar el tema (se confundiría con un nivel oficial).
 
-1. Se toma por un aviso oficial. Fixed: lleva bandera, y su explicación dice de quién es el corte. Queda T361.
+1. Se toma por un aviso oficial. Fixed: lleva bandera, y su explicación dice de quién es el corte. Queda T371.
 2. Un corte fijo hace reaccionar al azar. Trade-off T363.
 3. No se distingue sin ver colores. Fixed: lleva la palabra, y pasa axe en claro y oscuro.
 4. El ámbar del país esconde departamentos en rojo. Fixed: «el ámbar del país dice cuántos departamentos están en rojo…».
@@ -72,13 +72,13 @@ crecimiento. La primera semana es la del 11 de octubre, para poder comparar la p
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T360 | 28 dic 2026 | Una fórmula usa un solo indicador, y su nombre se arma solo | No se puede dividir un indicador entre otro ni ponerle nombre | Mezclar fuentes de distinta fecha daría números que nadie publicó | Si piden una combinación concreta: se agrega como indicador |
-| T361 | 28 dic 2026 | La bandera usa las mismas palabras que los avisos oficiales: rojo, ámbar y verde | Quien solo mira el color puede confundirlos | Son las que pidió el propietario; la bandera y la explicación los separan | Después de probarlo con cinco personas |
-| T362 | 28 dic 2026 | El crecimiento deja fuera las semanas que todavía reciben casos | Llega una o dos semanas tarde | Contarlas escondía casi la mitad del alza. La cifra grande sí muestra la última, y dice que puede subir | Cuando haya una estimación de lo que falta, comprobada con semanas pasadas |
+| T370 | 28 dic 2026 | Una fórmula usa un solo indicador, y su nombre se arma solo | No se puede dividir un indicador entre otro ni ponerle nombre | Mezclar fuentes de distinta fecha daría números que nadie publicó | Si piden una combinación concreta: se agrega como indicador |
+| T371 | 28 dic 2026 | La bandera usa las mismas palabras que los avisos oficiales: rojo, ámbar y verde | Quien solo mira el color puede confundirlos | Son las que pidió el propietario; la bandera y la explicación los separan | Después de probarlo con cinco personas |
+| T372 | 28 dic 2026 | El crecimiento deja fuera las semanas que todavía reciben casos | Llega una o dos semanas tarde | Contarlas escondía casi la mitad del alza. La cifra grande sí muestra la última, y dice que puede subir | Cuando haya una estimación de lo que falta, comprobada con semanas pasadas |
 | T363 | 28 dic 2026 | Cortes fijos y no límites estadísticos | Un cambio al azar cerca del corte cambia el color | Se leen sin saber estadística; piden nivel y crecimiento a la vez, y suman dos semanas para no seguir un solo dato | Con un año de historia por indicador |
 | T364 | 28 dic 2026 | Un corte se cambia en el código y se publica | No lo cambia cualquiera al momento | Queda quién, cuándo y por qué, y pasa las pruebas | Si se cambian más de una vez por semana |
 | T365 | 28 dic 2026 | Los fallecidos y otros acumulados no llevan color | Lo más grave sale sin bandera | Un acumulado nunca baja: se quedaría en rojo | Cuando se cuenten los nuevos por semana |
 | T366 | 28 dic 2026 | Hasta cuatro números por tema | Quien quiera más los ve al abrir el tema | Con más, la pantalla ya no cabe sin bajar | Si agregan una pantalla más grande |
-| T367 | 28 dic 2026 | En los diseños densos y en la sala, un número con bandera puede callar «Ya ocurre» | Hay que saber que sin rótulo es algo que ya pasó | Un pronóstico siempre lo dice. Con la bandera no cabían los dos | Con T361 |
+| T367 | 28 dic 2026 | En los diseños densos y en la sala, un número con bandera puede callar «Ya ocurre» | Hay que saber que sin rótulo es algo que ya pasó | Un pronóstico siempre lo dice. Con la bandera no cabían los dos | Con T371 |
 | T368 | 28 dic 2026 | Cuatro diseños alternativos (con departamentos, tira, columnas y tabla) piden bajar hasta 121 px en una portátil, y el de certeza hasta 80 | No se ven de una vez | El de siempre, con los datos del 28 de diciembre, pide 12 px o menos, y en el Modo sala 34 o menos; sin la bandera eran 14 y 29; los otros son para comparar | Si alguien se queda con uno |
 | T369 | 28 dic 2026 | No se mide qué diseño prefiere la gente | La comparación la decide cada persona, sin estadística | No se mide a nadie sin que el propietario lo decida | Si lo pide |

@@ -637,3 +637,18 @@ test('un tema leído a medias dice qué capa falta: un «0» de ríos no es calm
   assert.match(solo.coinciden.nota, /Falta: aviso de lluvia\./);
   assert.doesNotMatch(con.coinciden.nota, /lluvia/);
 });
+
+test('el kilo de papa sale en soles, con lo que cambió en 4 semanas y su color; si se atrasa, con su fecha; si no llegó, lo dice', () => {
+  const serie = (antes, ahora) => ({ desde: '2026-11-08', dias: 7, incompletos: 0, valores: [...Array(4).fill(antes), ...Array(4).fill(ahora)], haceUnAno: Array(8).fill(1) });
+  const papa = (mas) => ind('precio-papa', '15', 'alimentos', { valor: 4.25, unidad: 'S/', serie: serie(2, 4.1), ...mas }), cambio = ind('precio-papa-cambio', '15', 'alimentos', { valor: 104.3, unidad: '%' });
+  const de = (...l) => { const f = filas(...l), t = conSemaforo(cincoTemas(f), f).find((x) => x.id === 'servicios'); return { x: t.numeros.find((n) => n.id === 'papa'), html: texto(tarjeta(t, AHORA)) }; };
+  const cara = de(papa(), cambio);
+  assert.equal(cara.x.semaforo.color, 'rojo');
+  assert.match(cara.html, /Papa\s*: S\/ 4,25 el kilo al por mayor en Lima, 104 % más que hace 4 semanas/);
+  assert.equal(de(papa({ serie: serie(4, 4.1) }), cambio).x.semaforo.color, 'ambar', 'cara, pero ya no sube: sigue cuatro veces sobre el año pasado');
+  assert.equal(de(papa({ serie: { ...serie(4, 4.1), haceUnAno: Array(8).fill(4) } })).x.semaforo.color, 'verde');
+  const vieja = de(papa({ estado: 'atrasado', motivo: 'El último boletín es el del 28/12' }), cambio);
+  assert.deepEqual([vieja.x.viejo, vieja.x.semaforo], [true, null]);
+  assert.match(vieja.html, /S\/ 4,25[^]*El último boletín es el del 28\/12/);
+  assert.match(de(cambio).html, /Papa\s*: s\/d No llegó su fuente/);
+});

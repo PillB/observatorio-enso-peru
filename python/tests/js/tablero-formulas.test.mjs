@@ -585,7 +585,8 @@ const QUE_MIDE = {
   'diarreas-se': ['diarreas-se', 'conteo', true], 'neumonias-se': ['neumonias-se', 'conteo', true], 'respiratorias-se': ['respiratorias-se', 'conteo', true],
   'agua-cortes': ['agua-cortes', 'conteo', 'promedio'], 'agua-imprevistos': ['agua-imprevistos', 'conteo', 'promedio'], 'mercado-total-cambio': ['mercado-total-cambio', 'porcentaje', null], vias: ['vias', 'conteo', null],
   'camas-ocupacion': ['camas-disponibles', 'porcentaje', null], 'camas-uci-ocupacion': ['camas-uci-disponibles', 'porcentaje', null], 'camas-uviclin-ocupacion': ['camas-uviclin-libres', 'porcentaje', null],
-  'camas-disponibles': ['camas-disponibles', 'conteo', 'promedio'], 'camas-uci-disponibles': ['camas-uci-disponibles', 'conteo', 'promedio'], 'camas-dengue-ocupadas': ['camas-dengue-ocupadas', 'conteo', 'promedio'], 'rio-umbral': ['rio-umbral', 'conteo', null],
+  'camas-disponibles': ['camas-disponibles', 'conteo', 'promedio'], 'camas-uci-disponibles': ['camas-uci-disponibles', 'conteo', 'promedio'], 'camas-dengue-ocupadas': ['camas-dengue-ocupadas', 'conteo', 'promedio'], ...Object.fromEntries(['papa', 'cebolla', 'limon', 'tomate', 'zanahoria', 'pollo'].map((x) => [`precio-${x}`, [`precio-${x}`, 'precio', 'promedio']])),
+  'rio-umbral': ['rio-umbral', 'conteo', null],
 };
 test('cada medida con corte lee la familia, la unidad y la historia que le tocan', () => {
   for (const c of CORTES) { const m = medidaDe(c.medida); assert.deepEqual([c.medida, m.familia, m.tipo, m.serie ?? null], [c.medida, ...(QUE_MIDE[c.medida] || ['falta en la lista de esta prueba'])]); }
@@ -645,7 +646,7 @@ test('un corte mal escrito no pinta, y los que se publican están bien escritos,
 const SEM = [CORTE, { medida: 'vias', estado: 'acordado', porque: 'x', rojo: [[{ mira: 'valor', desde: 10 }]], ambar: [[{ mira: 'valor', desde: 5 }]] }];
 test('cada número de siempre toma el color de su medida; una fórmula propia, uno atrasado y los demás no llevan', () => {
   const con = filas(PE('vias', 'transporte', { valor: 6 }), PE('agua-cortes', 'agua', { valor: 9 }), PE('protestas', 'social', { valor: 3 })), servicios = conSemaforo(cincoTemas(con), con, SEM).find((t) => t.id === 'servicios');
-  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar'], ['alimentos', null]]);
+  assert.deepEqual(servicios.numeros.map((x) => [x.id, x.semaforo?.color ?? null]), [['agua', null], ['transporte', 'ambar'], ['alimentos', null], ['papa', null]]);
   assert.equal(semaforoDe(calcula(F('proporcion', 'vias'), con), con, SEM), null);
   assert.equal(semaforoDe({ id: 'transporte', hay: true, viejo: true }, con, SEM), null);
   assert.deepEqual([servicios.nivel, servicios.chip], [cincoTemas(con).find((t) => t.id === 'servicios').nivel, cincoTemas(con).find((t) => t.id === 'servicios').chip], 'no mueve el nivel oficial del tema');

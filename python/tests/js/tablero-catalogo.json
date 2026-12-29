@@ -35,7 +35,8 @@
    "numeros": [
     "agua",
     "transporte",
-    "alimentos"
+    "alimentos",
+    "papa"
    ],
    "alAbrir": []
   },
@@ -145,6 +146,12 @@
   "combustible",
   "mercado-total",
   "mercado-total-cambio",
+  "precio-papa",
+  "precio-cebolla",
+  "precio-limon",
+  "precio-tomate",
+  "precio-zanahoria",
+  "precio-pollo",
   "protestas",
   "precios-anual",
   "conflictos-activos",
