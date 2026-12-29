@@ -36,6 +36,9 @@ from tools.ajusta_estaciones import IDEAM
 SALIDA = Path(__file__).resolve().parents[2] / "docs/tablero/prueba-lluvia.json"
 CAJA_COLOMBIA = (13.5, -5.0, -82.5, -66.0)
 COLOMBIA_DESDE, COLOMBIA_DIAS, COLOMBIA_CADA = date(2025, 10, 20), 86, 5
+IDEAM_UTC_HASTA, IDEAM_LOCAL_DESDE = date(2026, 7, 23), date(2026, 8, 12)
+#: En 10 minutos. Una estación con una lectura mayor, o negativa, no cuenta ese día.
+LECTURA_MAXIMA_MM = 60
 #: Un día de cada tramo: a 2, 5 y 10 días. Así cada caso colombiano es de una sola corrida.
 HORIZONTES = {2: "1-3", 5: "4-7", 10: "8-14"}
 VUELTAS = 2000
@@ -190,11 +193,31 @@ def _completa(carpeta: Path, primero: date, ultimo: date) -> None:
 
 # --- Los datos de Colombia ----------------------------------------------------------------------------------------
 
-def _pide_ideam(cliente: httpx.Client, d: date) -> list[dict]:
-    donde = f"fechaobservacion >= '{d}T07:00:00' and fechaobservacion < '{d + timedelta(days=1)}T07:00:00'"
+def ventana_ideam(d: date) -> tuple[datetime, datetime]:
+    """De las 07:00 a las 07:00 de Lima, en la hora que escribía el IDEAM: UTC hasta el 23 de julio de 2026 y hora de Colombia, que es la
+    de Lima, desde el 12 de agosto. El cambio no está anunciado: lo dicen sus termómetros, con la mínima a las 11 antes y a las 5 después. En medio,
+    todo quedó con fecha del 24 de julio: esos días no sirven."""
+    if d + timedelta(days=1) <= IDEAM_UTC_HASTA:
+        ini = datetime(d.year, d.month, d.day, 12)
+    elif d >= IDEAM_LOCAL_DESDE:
+        ini = datetime(d.year, d.month, d.day, 7)
+    else:
+        raise FuenteError(f"el IDEAM cambió de reloj entre el {IDEAM_UTC_HASTA} y el {IDEAM_LOCAL_DESDE}")
+    return ini, ini + timedelta(days=1)
+
+
+def consulta_ideam(d: date) -> str:
+    """Una lectura por estación y minuto: algunas llegan repetidas y la suma las contaba dos veces."""
+    ini, fin = ventana_ideam(d)
     grupo = "codigoestacion,latitud,longitud"
-    pregunta = {"$select": f"{grupo},sum(valorobservado) as mm,count(*) as n", "$where": donde, "$group": grupo, "$limit": 50000}
-    return json.loads(pide(cliente, IDEAM + "?" + urlencode(pregunta)))
+    return (f"select {grupo},fechaobservacion,max(valorobservado) as v where fechaobservacion >= '{ini.isoformat()}' "
+            f"and fechaobservacion < '{fin.isoformat()}' group by {grupo},fechaobservacion limit 1000000 "
+            f"|> select {grupo},sum(v) as mm,count(*) as n,min(v) as menor,max(v) as mayor group by {grupo} limit 50000")
+
+
+def _pide_ideam(cliente: httpx.Client, d: date) -> list[dict]:
+    filas = json.loads(pide(cliente, IDEAM + "?" + urlencode({"$query": consulta_ideam(d)})))
+    return [f for f in filas if float(f["menor"]) >= 0 and float(f["mayor"]) <= LECTURA_MAXIMA_MM]
 
 
 def _pide_modelo(cliente: httpx.Client, d: date, h: int) -> np.ndarray:

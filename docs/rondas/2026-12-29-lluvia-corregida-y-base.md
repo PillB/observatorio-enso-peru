@@ -12,6 +12,7 @@ Encargo del dueño: revisar los puntos débiles del Tablero, probar las rutas al
 | R5 | `pro_correccion.py`, `tools/ajusta_lluvia.py`, la copia de respaldo en `pro_ecmwf.py`, la limpieza y `baseMB` en `tablero-ingesta.js`, dos avisos en `tablero-vigila.cjs` | Las de arriba |
 | R6 | Corrida completa con los datos de verdad: cumple el contrato. Una mutación por prueba nueva | La lista va en el PR |
 | R7 | Deriva simulada: 404, 503, una página anti-robots con 200 y un índice sin campos en el ECMWF; una curva dañada de cinco maneras; D1 que no dice su tamaño; el permiso del reloj vencido | `test_si_el_ecmwf_no_entrega_la_corrida_se_toma_de_su_copia`, `test_una_curva_danada_se_dice_y_sale_el_numero_del_modelo` |
+| R7, otra vez | Otro hilo del proyecto avisó que el IDEAM había cambiado de reloj. Se comprobó con sus termómetros, se bajaron de nuevo los pluviómetros y se rehízo la prueba de Colombia: de 20, 16 y 11 % a 19, 15 y 10 % | `test_el_dia_del_ideam_se_pide_en_la_hora_de_su_epoca` |
 | R8 | El PR | Sin prueba: es el informe |
 
 **Causa común.** Las tres fallas venían de un número escrito una vez y no vuelto a medir: «sin comprobar» quedó como nota al pie del 76 %, «100 KB por documento» siguió

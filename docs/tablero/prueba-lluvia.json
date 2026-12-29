@@ -401,22 +401,22 @@
  "colombia": {
   "publicada": {
    "1-3": {
-    "casos": 39582,
+    "casos": 39523,
     "dias": 81,
-    "ocurrio": 0.0736,
-    "brierModelo": 0.084,
-    "brierCorregido": 0.067,
-    "mejoraPct": 20.3,
+    "ocurrio": 0.0767,
+    "brierModelo": 0.086,
+    "brierCorregido": 0.0696,
+    "mejoraPct": 19.1,
     "intervalo95": [
-     17.4,
-     23.4
+     16.2,
+     22.1
     ],
-    "diasMejor": 76,
+    "diasMejor": 73,
     "altasModelo": {
      "desde": 0.6,
-     "casos": 1382,
+     "casos": 1383,
      "dicho": 0.71,
-     "ocurrio": 0.22
+     "ocurrio": 0.21
     },
     "altasCorregido": {
      "desde": 0.4,
@@ -426,20 +426,20 @@
     }
    },
    "4-7": {
-    "casos": 39582,
+    "casos": 39523,
     "dias": 81,
-    "ocurrio": 0.0736,
-    "brierModelo": 0.0802,
-    "brierCorregido": 0.0674,
-    "mejoraPct": 16.0,
+    "ocurrio": 0.0767,
+    "brierModelo": 0.0823,
+    "brierCorregido": 0.07,
+    "mejoraPct": 15.0,
     "intervalo95": [
-     12.8,
-     19.4
+     11.9,
+     18.0
     ],
-    "diasMejor": 69,
+    "diasMejor": 71,
     "altasModelo": {
      "desde": 0.6,
-     "casos": 822,
+     "casos": 826,
      "dicho": 0.7,
      "ocurrio": 0.22
     },
@@ -447,19 +447,19 @@
      "desde": 0.4,
      "casos": 54,
      "dicho": 0.45,
-     "ocurrio": 0.28
+     "ocurrio": 0.3
     }
    },
    "8-14": {
-    "casos": 39582,
+    "casos": 39523,
     "dias": 81,
-    "ocurrio": 0.0736,
-    "brierModelo": 0.076,
-    "brierCorregido": 0.0674,
-    "mejoraPct": 11.2,
+    "ocurrio": 0.0767,
+    "brierModelo": 0.078,
+    "brierCorregido": 0.0701,
+    "mejoraPct": 10.2,
     "intervalo95": [
-     8.4,
-     14.3
+     7.3,
+     13.3
     ],
     "diasMejor": 69,
     "altasModelo": {

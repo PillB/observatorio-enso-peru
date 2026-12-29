@@ -101,9 +101,14 @@ anterior ni al siguiente. En Colombia, la curva peruana se aplicó tal cual a un
 
 | Días | Perú, 15 días | Colombia, 81 días |
 |---|---|---|
-| 1 a 3 | 28,8 % (23,8 a 33,6) | 20,3 % (17,4 a 23,4) |
-| 4 a 7 | 23,3 % (17,2 a 30,5) | 16 % (12,8 a 19,4) |
-| 8 a 14 | 20,9 % (11 a 31,5) | 11,2 % (8,4 a 14,3) |
+| 1 a 3 | 28,8 % (23,8 a 33,6) | 19,1 % (16,2 a 22,1) |
+| 4 a 7 | 23,3 % (17,2 a 30,5) | 15 % (11,9 a 18) |
+| 8 a 14 | 20,9 % (11 a 31,5) | 10,2 % (7,3 a 13,3) |
+
+**El reloj del IDEAM cambió sin aviso.** Sus lecturas llevan la hora en UTC hasta el 23 de julio de 2026 y la de Colombia desde el 12 de agosto; en medio, todo quedó con fecha del
+24 de julio. Sus termómetros (`sbwg-7ju4`) lo muestran: la mínima cae a las 11 antes y a las 5 después. La primera cuenta tomaba todo como hora local, así que
+sus días de antes de agosto iban corridos cinco horas, y sumaba dos veces las lecturas repetidas. Rehecha, la mejora baja cerca de un punto (era 20,3, 16 y 11,2 %) y la
+conclusión es la misma. `ventana_ideam` pone la hora de cada época y rechaza los días de en medio.
 
 Todo sale de [`prueba-lluvia.json`](prueba-lluvia.json), y se rehace con:
 

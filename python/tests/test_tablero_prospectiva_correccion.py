@@ -194,6 +194,27 @@ def test_lo_que_dice_la_pantalla_es_lo_que_dio_el_estudio():
     assert (ESTUDIO["curva"]["ajuste"]["desde"], ESTUDIO["curva"]["ajuste"]["hasta"]) == ("2026-12-13", "2026-12-27")
 
 
+@pytest.mark.parametrize("dia, desde", [((2025, 10, 20), "2025-10-20T12:00:00"), ((2026, 7, 22), "2026-07-22T12:00:00"),
+                                        ((2026, 8, 12), "2026-08-12T07:00:00"), ((2026, 12, 19), "2026-12-19T07:00:00")])
+def test_el_dia_del_ideam_se_pide_en_la_hora_de_su_epoca(dia, desde):
+    ajusta = pytest.importorskip("tools.ajusta_lluvia")
+    assert f"fechaobservacion >= '{desde}'" in ajusta.consulta_ideam(date(*dia))
+
+
+@pytest.mark.parametrize("dia", [(2026, 7, 23), (2026, 8, 11)])
+def test_los_dias_del_cambio_de_reloj_del_ideam_no_se_usan(dia):
+    ajusta = pytest.importorskip("tools.ajusta_lluvia")
+    with pytest.raises(pro_red.FuenteError, match="cambió de reloj"):
+        ajusta.ventana_ideam(date(*dia))
+
+
+def test_una_estacion_del_ideam_con_una_lectura_imposible_no_cuenta_ese_dia(monkeypatch):
+    ajusta = pytest.importorskip("tools.ajusta_lluvia")
+    filas = [{"codigoestacion": c, "menor": a, "mayor": b} for c, a, b in (("bien", "0", "60"), ("negativa", "-1", "2"), ("enorme", "0", "60.1"))]
+    monkeypatch.setattr(ajusta, "pide", lambda *_: json.dumps(filas).encode())
+    assert [f["codigoestacion"] for f in ajusta._pide_ideam(None, date(2026, 9, 1))] == ["bien"]
+
+
 def test_el_ajuste_recupera_una_curva_conocida_y_no_mira_el_dia_que_predice():
     ajusta = pytest.importorskip("tools.ajusta_lluvia")
     azar = np.random.default_rng(5)

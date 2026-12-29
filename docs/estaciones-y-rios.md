@@ -250,6 +250,8 @@ Las pruebas repiten sobre las 31 capas los cambios de formato que `tools.deriva_
   noches, y el aviso `sumas_no_cuadran` lo dice. En los meses inventados las sumas siempre se rehacen con el día. Del 24 al 28 de diciembre de 2026 no corrigió ninguno de los 5.301 valores que
   seguían en línea, así que esto solo se ha visto en pruebas.
 - Los cortes salen de Colombia. Con un año de archivo peruano se rehacen (T319).
+- `Gap:` `tools/ajusta_estaciones.py` toma las lecturas del IDEAM como hora de Colombia, y hasta el 23 de julio de 2026 venían en UTC ([cómo se
+  supo](tablero/prospectiva.md)). En esos nueve meses, el satélite y el pluviómetro no miran las mismas 24 horas: van corridos cinco. Falta rehacer el ajuste y medir cuánto cambian los cortes.
 - Si varias vecinas se traban juntas, se tapan entre sí. Queda el satélite.
 - La regla del aparato gemelo no está en esas tasas, porque Colombia no tiene gemelos. En las capas del Perú, de 180 días en
   que un gemelo midió 1 mm o más, el otro marcó cero 32 (18 %). Dos días así son comunes y solos no prueban nada: por eso la
