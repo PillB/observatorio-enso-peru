@@ -11,9 +11,9 @@ parte: [las pantallas del Tablero](../tablero/pantallas.md#los-cinco-temas).
 | R2 | El SENAMHI [define cada color de sus avisos](https://www.gob.pe/9323-consultar-los-avisos-meteorologicos-mas-recientes-en-peru) por la magnitud del fenómeno y [su aviso de quebradas](https://www.senamhi.gob.pe/main.php?dp=amazonas&p=silvia) habla de «posibilidad de activación». Ninguno publica una probabilidad. CAP 1.2 separa severidad, urgencia y certeza: son las tres preguntas de cada explicación | Las definiciones están en `niveles.js` con su dirección |
 | R3 | 108 combinaciones de seis distribuciones, uno o dos números, tres formas de alerta y tres mapas, medidas con los datos del 28 de diciembre. Ganó la mixta (tarjetas, mapa y lo propio a la vez): 95,8 de 100; le siguieron la que separa lo que ocurre de lo previsto (94,0), una tira de cifras (92,4), columnas (87,7) y una matriz (87,0) | Ver T270 |
 | R4 | Seis decisiones con sus objeciones, abajo | Abajo |
-| R5 | `temas.js`, `capas.js` y `niveles.js` deciden; `temas-vista.js`, `mapa.js`, `mapa-vivo.js` y `explica.js` dibujan. Se borra `masdatos.js` | `tablero-temas.test.mjs`, `test_tablero_temas5.py` |
+| R5 | `temas.js`, `capas.js` y `niveles.js` deciden; `temas-vista.js`, `mapa.js`, `mapa-vivo.js` y `explica.js` dibujan. Se borra `masdatos.js` | `tablero-cinco-temas.test.mjs`, `test_tablero_temas5.py` |
 | R6 | Al pasar las pruebas de navegador al diseño nuevo aparecieron defectos que la lógica no veía: una tarjeta en rojo que no decía por qué, el pie de «Fuera de su vista» encima del mapa, «Atrasado» convertido en «Sin dato», y 62 px de más a 1366 × 600. Trece cambios a propósito en el código: once hicieron caer una prueba, uno pidió una prueba nueva y otro mostró una condición que sobraba, y se quitó | `test_cada_fila_esta_en_un_solo_tema_y_un_rojo_nunca_queda_solo_en_el_detalle` |
-| R7 | Se simularon todas las fuentes caídas, documento vacío o ausente, todo atrasado, códigos de lugar que no existen, un tema nuevo del recolector, y el mapa sin límites o sin distritos | Las de «Cuando algo falla», en `tablero-temas.test.mjs` |
+| R7 | Se simularon todas las fuentes caídas, documento vacío o ausente, todo atrasado, códigos de lugar que no existen, un tema nuevo del recolector, y el mapa sin límites o sin distritos | Las de «Cuando algo falla», en `tablero-cinco-temas.test.mjs` |
 | R8 | Informe en el PR. Para volver atrás: revertir el PR; una vista guardada con el diseño nuevo se sigue leyendo | Sin prueba: es un informe |
 
 ## Decision red team
@@ -91,13 +91,14 @@ peor, como hace [Meteoalarm](https://www.meteoalarm.org/), pintando provincias o
 | T285 | 2026-12-29 | Los fallecidos por huaicos y lluvias van con «al menos» y desde qué día se cuentan; sin reporte no hay renglón | No es el total de la temporada, y quien lo lea fuera de contexto puede creerlo | Es lo que dice la fuente oficial. La alternativa era no decir nada | Cuando se publique un acumulado |
 | T286 | 2026-12-29 | Queda la rejilla de 2,2 km que reparte los avisos de lluvia entre distritos | 11 de 1 891 distritos salen un nivel arriba o abajo de lo que daría un corte exacto; Barranco, Rímac, La Punta y San Luis salen sin aviso y tienen amarillo | Ningún departamento, provincia ni número grande cambia. La usa todo el sitio (`zonas.py`) y cambiarla pide su propia prueba | En un PR aparte |
 | T287 | 2026-12-29 | Un distrito cuenta en aviso si el 5 % de su área lo está | Con 10 % serían 94 provincias y no 97, y Pasco bajaría a amarillo | Es la regla del sitio, y se queda corta menos veces de las que exagera | Con T286 |
+| T288 | 2026-12-29 | Con 10 fallecidos o más por un peligro, o 3 tramos cerrados o más en un departamento, el titular abre con eso y no con el aviso | El aviso rojo queda en la cinta y en su tema, no en el titular | Un aviso dice lo que puede pasar; abrir con él escondía lo que ya pasó. Los cortes son del Tablero y provisionales |
 
 ## Segunda vuelta: lo que cambió al ver la vista previa
 
 | Paso | Qué se halló | Prueba |
 |---|---|---|
-| Datos | El sistema sanitario salía «sin dato» porque estaba escrito vacío en el código, y no porque faltara la lectura | «el sistema sanitario…», en `tablero-temas.test.mjs` |
-| Textos | Otro modelo revisó las descripciones de cada número. Halló un error real: sin la cifra semanal, el cambio usaba el interanual | `tablero-temas.test.mjs`, `tablero-cifras.test.mjs` |
+| Datos | El sistema sanitario salía «sin dato» porque estaba escrito vacío en el código, y no porque faltara la lectura | «el sistema sanitario…», en `tablero-cinco-temas.test.mjs` |
+| Textos | Otro modelo revisó las descripciones de cada número. Halló un error real: sin la cifra semanal, el cambio usaba el interanual | `tablero-cinco-temas.test.mjs`, `tablero-cifras.test.mjs` |
 | Tamaño | Con datos de un mal día la página se salía en portátil y en televisor. Se midió con un día lleno, uno callado y uno real | `test_tablero_pantallas.py`, `test_tablero_vivo.py` |
 | Datos fijos | La gente por distrito y las viviendas se comparan con el censo del que salen | `test_la_gente_por_distrito_y_las_viviendas_son_las_de_sus_fuentes` |
 
@@ -120,3 +121,16 @@ leptospirosis, diarreas, respiratorias, camas y diez capas de tramos. Lo que est
 
 No se pudo comprobar: los umbrales de los ríos (la fuente solo da el nivel), la página de definiciones del SENAMHI (cerró la conexión) y que las
 camas excluyan a EsSalud más allá de lo que dice la página.
+
+## Cuarta vuelta: que la gravedad se lea sin abrir nada
+
+| Opción | Por qué sí o no |
+|---|---|
+| El titular abre con lo más grave que ya pasó, con quién lo dice y a qué hora | Elegida: se lee desde lejos y no ocupa otro renglón |
+| Una franja roja aparte | Ya hay una cinta de avisos en rojo; dos compiten y la página se pasa de alto |
+| Sumar los fallecidos de huaicos y lluvias | Dos mínimos de listas que pueden repetir a una persona no dan una cifra cierta |
+
+Nunca dice «aislado»: el reporte de vías no sabe si queda otra ruta. Lo prueban tres pruebas de «El titular cuando ya pasó algo grande».
+
+Al unir `main`, el acomodo por filas (`encaja.js`) se quitó: los cinco temas van siempre enteros. Su prueba con nombres de lugar largos quedó, y
+halló que un titular de dos renglones empujaba la página; ahora va en uno, algo más chico.

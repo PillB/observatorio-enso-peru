@@ -686,3 +686,6 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 
 /* Un titular largo sigue en un renglón: dos empujaban los temas fuera de la pantalla. */
 @media (min-width: 1100px) { .tb-cab h1.tb-larga { font-size: 1.32rem; } .tb-sala .tb-cab h1.tb-larga { font-size: 1.2rem; } }
+/* Quién informa lo del titular, junto a él y en el alto de su renglón. */
+.tb-segun { display: flex; flex-wrap: wrap; gap: 0 0.8rem; color: var(--fg-2); font-size: 0.8rem; line-height: 1.1; }
+@media (min-width: 1100px) { .tb-segun { flex: 1 1 0; flex-direction: column; } }

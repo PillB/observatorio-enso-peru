@@ -14,6 +14,7 @@ import { faltantes, nombreAmbito, registros, tablaMedidas, tablaPeligros } from 
 import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
+import { hechosGraves } from './hechos.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
@@ -101,7 +102,7 @@ function calcula(e) {
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   return {
     t, docs, contraste, filas, temas: cincoTemas(filas), desglose: conDesglose ? filas : null, sueltas: contexto(filas), mapa: mapa.sigue(filas), bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
-    zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
+    graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
@@ -128,21 +129,27 @@ function nombreZona(docs, codigo) {
 
 const datoFranja = ({ que, cuanto, abre: accion }) => html`<li>${que} ${accion ? html`<button type="button" class="tb-link" data-${accion}>${cuanto}<span class="visually-hidden">: ver cuáles</span></button>` : html`<b>${cuanto}</b>`}</li>`;
 
+/** Lo que ya pasó manda sobre lo que se avisa; sin nada grave, abre el aviso. */
+const queAbre = (v) => (v.graves ? v.graves.texto : titular(v.filas));
 const FRASE = {
-  1: (v) => titular(v.filas),
+  1: queAbre,
   2: (v) => (v.proximo ? v.proximo.titular : 'Sin proyección de lluvia vigente'),
-  3: (v) => titular(v.filas),
-  4: (v) => titular(v.filas),
+  3: queAbre,
+  4: queAbre,
 };
 
+/** Quién informa lo del titular y a qué hora. Va a su lado; en el televisor no cabe ahí y va primero en la franja. */
+const segun = (v) => (v.graves && pantallaActual() !== 2 ? v.graves.fuentes : []);
+const alLado = (v) => (segun(v).length && !modo.activo() ? html`<p class="tb-segun">${segun(v).map((x) => html`<span>${x}</span>`)}</p>` : '');
+const conSegun = (v) => [...(segun(v).length && modo.activo() ? [{ que: 'Según', cuanto: segun(v).join(' · ') }] : []), ...franja(v)];
 const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActual() ? html`aria-current="page"` : ''}>${texto}</a>`;
 
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
 function cabecera(v, e) {
   const frase = FRASE[pantallaActual()](v);
-  return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2"><ul class="tb-franja">${franja(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+  return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
+    <div class="tb-cab-2"><ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }

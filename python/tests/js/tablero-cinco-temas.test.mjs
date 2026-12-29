@@ -453,3 +453,31 @@ test('el reporte de vías se fecha por su turno, porque el MTC no da la hora', (
   assert.match(dice, /15 .*124 más restringidos · noche del 3 ene/);
   assert.doesNotMatch(dice, /12:00/);
 });
+
+// --- El titular cuando ya pasó algo grande ---------------------------------------------------------------------------
+
+const { hechosGraves } = await import('../../../public/assets/js/tablero/hechos.js');
+const T_HECHO = Date.parse('2026-12-29T01:00:00Z');
+const hecho = (id, valor, mas = {}) => ({ id, familia: id.split(':')[0], valor, estado: 'vigente', datosHasta: '2026-12-28T23:21:00Z', nombre: 'x', ambito: { codigo: id.split(':')[1], nivel: id.endsWith(':PE') ? 'nacional' : 'departamento', nombre: { '04': 'Arequipa', 20: 'Piura' }[id.split(':')[1]] || 'Perú' }, ...mas });
+const tramoEn = (codigo, via, k, porque = 'derrumbe') => hecho(`tramo:${k}`, null, { nombre: `${via}, km ${k}, cerrada por ${porque}`, ambito: { codigo, nivel: 'distrito', nombre: 'x' } });
+const abre = (...lista) => hechosGraves([{ lista: lista.slice(0, 1) }, { lista: lista.slice(1) }], T_HECHO);
+
+test('abre con lo que ya pasó, con quién lo dice y a qué hora', () => {
+  const vias = hecho('vias:04', 3, { datosHasta: '2026-12-28T17:00:00Z' }), sur = [1, 2, 3].map((k) => tramoEn('040307', 'Panamericana Sur', k));
+  assert.deepEqual(abre(hecho('fallecidos-lluvias:PE', 12), hecho('fallecidos-huaicos:PE', 90), hecho('vias:PE', 15), hecho('vias:20', 1), vias, ...sur),
+    { texto: 'Al menos 90 fallecidos por huaicos. 3 tramos de la Panamericana Sur cerrados en Arequipa', fuentes: ['COEN, 18:21', 'MTC, noche del 28 dic'] });
+});
+
+test('no nombra una sola vía si son varias, si falta alguna en la lista o si es solo un código', () => {
+  const vias = hecho('vias:04', 3), dice = (...t) => abre(vias, ...t).texto;
+  const generico = '3 tramos de vía nacional cerrados en Arequipa';
+  assert.equal(dice(tramoEn('04', 'Panamericana Sur', 1), tramoEn('04', 'Panamericana Sur', 2), tramoEn('04', 'PE-34A', 3)), generico);
+  assert.equal(dice(tramoEn('04', 'Panamericana Sur', 1), tramoEn('04', 'Panamericana Sur', 2)), generico);
+  assert.equal(dice(...[1, 2, 3].map((k) => tramoEn('04', 'PE-34A', k))), generico);
+});
+
+test('lo atrasado, lo que no trae cifra y lo que no llega al corte dejan abrir al aviso', () => {
+  const viejo = { estado: 'atrasado' };
+  assert.equal(abre(hecho('fallecidos-huaicos:PE', 90, viejo), hecho('vias:04', 7, viejo), hecho('fallecidos-lluvias:PE', null), hecho('fallecidos-lluvias:PE', 9), hecho('vias:20', 2), hecho('vias:PE', 40), hecho('fallecidos-huaicos:04', 50)), null);
+  assert.equal(hechosGraves([], T_HECHO), null);
+});

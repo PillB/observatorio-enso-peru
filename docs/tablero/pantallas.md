@@ -67,6 +67,8 @@ casos con lo que hay que hacer. Sigue en «Detalle», y el titular no lo mezcla 
   emergencia de suministro de combustible o gas, protestas, víctimas, un umbral rojo ya superado) de lo que **puede agravarse** (avisos,
   pronósticos, dengue, precios, medicinas). En cada parte, lo más grave primero y, a igual gravedad, lo más reciente. Las funciones son
   `grupoDe` y `delGrupo`.
+* **El titular.** Abre con lo que ya pasó si es grande: 10 fallecidos o más por un peligro, o 3 tramos de vía nacional cerrados o más en un
+  departamento, con la institución y la hora al lado. Si no, dice dónde está el aviso más alto. Los cortes están en `hechos.js`.
 * **Protestas.** Van en crisis solo las ligadas a la emergencia: su título nombra el agua, las lluvias, una vía o un bloqueo, el
   combustible, los alimentos, un saqueo o las medicinas (`ligada`). Las demás siguen en el detalle. Lo pidió el equipo el 28 de
   diciembre de 2026.
