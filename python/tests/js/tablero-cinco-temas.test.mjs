@@ -520,6 +520,24 @@ test('las víctimas salen con «al menos», desde cuándo y dónde; el distrito 
   assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 44 desaparecidos'], ['09', 26, '26 fallecidos']]);
 });
 
+const casas = (peligro, codigo, valor, dia) => ind(`viviendas-destruidas-${peligro}`, codigo, 'impacto', { valor, nombre: `Al menos: viviendas destruidas por x, en reportes del COEN ${dia}` });
+test('las viviendas destruidas van después de los desaparecidos, en su lugar y con el día de su reporte', () => {
+  const con = filas(reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('damnificados-huaicos', 'PE', 494), casas('huaicos', 'PE', 110, 'desde el 24/12'),
+    reporte('fallecidos-huaicos', '210309', 64), casas('huaicos', '21', 19, 'del 28/12'), casas('huaicos', '210309', 19, 'del 28/12'), reporte('fallecidos-lluvias', 'PE', 2), casas('lluvias', 'PE', 1, 'desde el 24/12'));
+  const extra = (t) => cincoTemas(con).find((x) => x.id === t).numeros.find((x) => x.victimas).extra;
+  assert.deepEqual([extra('huaicos'), extra('inundacion')], ['44 desaparecidos, 110 viviendas destruidas, 494 damnificados, al menos; COEN, desde el 24/12', '1 vivienda destruida, al menos; COEN, desde el 24/12']);
+  assert.deepEqual(dondeDe({ id: 'victimas-huaicos' }, con).lugares.map((x) => [x.codigo, x.valor, x.que]), [['210309', 64, '64 fallecidos; 19 viviendas destruidas (28/12)']]);
+  assert.doesNotMatch(dondeDe({ id: 'victimas-huaicos' }, con).nota, /Sin fallecidos/);
+});
+
+test('donde se cayeron casas y no murió nadie no sale como un lugar con fallecidos: va en la nota, una sola vez', () => {
+  const con = filas(reporte('fallecidos-lluvias', 'PE', 2), reporte('fallecidos-lluvias', '200110', 2), casas('lluvias', 'PE', 9, 'desde el 24/12'), casas('lluvias', '24', 3, 'del 26/12'), casas('lluvias', '240301', 2, 'del 26/12'),
+    casas('lluvias', '240101', 1, 'del 26/12'), casas('lluvias', '14', 5, 'del 25/12, 27/12'), casas('huaicos', '090118', 50, 'del 24/12'));
+  const { lugares, nota } = dondeDe({ id: 'victimas-lluvias' }, con);
+  assert.deepEqual(lugares.map((x) => x.codigo), ['200110']);
+  assert.match(nota, / Sin fallecidos ni desaparecidos: 14, 5 viviendas destruidas \(25\/12, 27\/12\); 240301, 2 viviendas destruidas \(26\/12\); 240101, 1 vivienda destruida \(26\/12\)\.$/);
+});
+
 test('si el reporte se atrasa, siguen todas sus cifras; una de otro reporte no se mezcla', () => {
   const viejas = [reporte('fallecidos-huaicos', 'PE', 90), reporte('desaparecidos-huaicos', 'PE', 44), reporte('afectados-huaicos', 'PE', 900)].map((i) => ({ ...i, estado: 'atrasado' }));
   const extra = (...l) => tema('huaicos', ...l).numeros.find((x) => x.id === 'victimas-huaicos').extra;

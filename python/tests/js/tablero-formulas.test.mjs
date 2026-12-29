@@ -43,7 +43,7 @@ test('cada medida es de un solo tema de los cinco y toda fórmula suya usa solo 
   assert.equal(new Set(MEDIDAS.map((m) => m.id)).size, MEDIDAS.length);
   const fuera = MEDIDAS.filter((m) => !TEMAS.find((t) => t.id === m.tema).filas.includes(m.fila)).map((m) => [m.id, m.tema]);
   // Dos filas del detalle juntan dos temas: Salud lleva las camas, e Impacto, los fallecidos por lluvias y por huaicos.
-  assert.deepEqual(fuera.filter(([id]) => !id.startsWith('camas-')), ['fallecidos', 'desaparecidos', 'heridos', 'damnificados', 'afectados'].map((x) => [`${x}-huaicos`, 'huaicos']));
+  assert.deepEqual(fuera.filter(([id]) => !id.startsWith('camas-')), ['fallecidos', 'desaparecidos', 'viviendas-destruidas', 'heridos', 'damnificados', 'afectados'].map((x) => [`${x}-huaicos`, 'huaicos']));
   assert.deepEqual([...new Set(fuera.filter(([id]) => id.startsWith('camas-')).map(([, tema]) => tema))], ['sanitario']);
 });
 

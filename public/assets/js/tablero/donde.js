@@ -44,6 +44,20 @@ function hospitales(lista) {
   }).sort((a, b) => b.valor - a.valor);
 }
 
+/** «50 viviendas destruidas (24/12)»: con el día de su reporte, que puede ser anterior al de los demás. */
+const viviendas = (i) => `${n(i.valor, 'vivienda destruida', 'viviendas destruidas')} (${/COEN del ([\d/, ]+)$/.exec(i.nombre)?.[1] || 'sin día'})`;
+/** Las viviendas destruidas de cada distrito y, donde el reporte no lo dice, de su departamento: Map de código a indicador. */
+function conViviendas(lista, peligro) {
+  const son = lista.filter((i) => i.familia === `viviendas-destruidas-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
+  const conDistrito = new Set(son.filter((i) => i.ambito.nivel === 'distrito').map((i) => i.ambito.codigo.slice(0, 2)));
+  return new Map(son.filter((i) => i.ambito.nivel === 'distrito' || !conDistrito.has(i.ambito.codigo)).map((i) => [i.ambito.codigo, i]));
+}
+/** Los lugares con viviendas destruidas y sin fallecidos ni desaparecidos van en la nota: la lista y sus pines cuentan personas. */
+const otrasViviendas = (peligro) => (lista) => {
+  const ya = new Set(victimas(peligro)(lista).map((x) => x.codigo));
+  const otras = [...conViviendas(lista, peligro)].filter(([codigo]) => !ya.has(codigo)).map(([, i]) => i).sort((a, b) => b.valor - a.valor);
+  return otras.length ? ` Sin fallecidos ni desaparecidos: ${otras.map((i) => `${sinParentesis(i.ambito.nombre)}, ${viviendas(i)}`).join('; ')}.` : '';
+};
 /** Fallecidos y desaparecidos por distrito y, donde el reporte no lo dice, por departamento. */
 const victimas = (peligro) => (lista) => {
   const de = (familia) => lista.filter((i) => i.familia === `${familia}-${peligro}` && vivo(i) && i.valor > 0 && i.ambito.nivel !== 'nacional');
@@ -53,6 +67,7 @@ const victimas = (peligro) => (lista) => {
     if (familia === 'fallecidos') x.valor = i.valor;
     x.dichos.push(n(i.valor, ...dice));
   }
+  for (const [codigo, i] of conViviendas(lista, peligro)) lugares.get(codigo)?.dichos.push(viviendas(i));
   const conDistrito = new Set([...lugares.keys()].filter((c) => c.length > 2).map((c) => c.slice(0, 2)));
   return [...lugares].filter(([c]) => c.length > 2 || !conDistrito.has(c)).map(([, { dichos, ...x }]) => ({ ...x, que: dichos.join('; ') })).sort((a, b) => b.valor - a.valor);
 };
@@ -77,8 +92,8 @@ const DE = {
   diarreas: { capa: 'diarreas', lee: (l) => porDepto(l, 'diarreas-se', 'episodios en la semana', ['diarreas-muertes', FALLECIDOS]) },
   neumonias: { capa: null, lee: () => [], vacio: SOLO_PAIS },
   respiratorias: { capa: 'respiratorias', lee: (l) => porDepto(l.map((i) => (i.familia === 'respiratorias-razon' ? { ...i, valor: Math.round(i.valor / 100) } : i)), 'respiratorias-razon', 'episodios por cada 100 niños menores de 5, en el año'), prefijo: 'Por cada 100 niños en el año', nota: 'Por departamento el CDC no da los casos de la semana, sino cuántos episodios hubo en el año por cada niño.' },
-  'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), nota: `${DEL_COEN} Debajo va el aviso de posible huaico.` },
-  'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), nota: DEL_COEN },
+  'victimas-huaicos': { capa: 'quebradas', lee: victimas('huaicos'), nota: (l) => `${DEL_COEN}${otrasViviendas('huaicos')(l)} Debajo va el aviso de posible huaico.` },
+  'victimas-lluvias': { capa: 'lluvia', lee: victimas('lluvias'), nota: (l) => `${DEL_COEN}${otrasViviendas('lluvias')(l)}` },
   rios: { capa: 'rios', lee: (l) => sueltos(l, (i) => i.familia === 'rio-estacion' && alta(i)), nota: 'Cada punto es la estación que mide el río; no confirma un desborde.' },
   lluvia: { capa: 'lluvia', lee: (l) => sueltos(l, (i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'provincia' && alta(i)), nota: 'Una provincia lleva el nivel de su peor distrito.' },
   'huaicos-vias': { capa: 'quebradas', lee: (l) => sueltos(l, (i) => vivo(i) && danadaPorHuaico(i)), nota: (l) => `${seSuperponen(l.filter((i) => vivo(i) && danadaPorHuaico(i)))}El MTC cuenta tramos de vía, no huaicos: en un tramo puede haber muchos. Debajo de los pines va el aviso de posible huaico. El pin va en el centro del distrito: el MTC da la vía y el kilómetro.` },
