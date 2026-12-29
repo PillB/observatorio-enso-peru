@@ -390,9 +390,12 @@ def test_cada_aviso_dice_hasta_cuando_y_la_pagina_que_pide_su_nivel(abre, site):
         p.evaluate(f"location.hash = '#/zona?area={dep}'")
         expect(p.locator("#zn-dep")).to_have_value(dep, timeout=15000)
         expect(p.locator("#zn-nivel")).to_be_visible(timeout=15000)
-        for linea in p.locator("#zn-root .link-list > li:has(.zn-tit) .zn-fin").all_inner_texts():
+        for fila in p.locator("#zn-root .link-list > li:has(.zn-tit)").all():
             vistos += 1
-            assert re.search(r"hasta (hoy|mañana|el) |no dice hasta cuándo$", linea), (dep, linea)
+            linea = fila.locator(".zn-fin").inner_text()
+            # Un río dice en su nota que la fuente no pone fin; un satélite, hasta cuándo detectó el fuego.
+            en_su_nota = linea.startswith("publicado ") and fila.locator(".zn-nota").count()
+            assert en_su_nota or re.search(r"hasta (hoy|mañana|el) |^detectado hasta |no dice hasta cuándo$", linea), (dep, linea)
         if "Rojo" in p.locator("#zn-nivel").inner_text():
             rojos += 1
             expect(p.locator("#zn-pide")).to_contain_text("Qué pide el nivel rojo")
