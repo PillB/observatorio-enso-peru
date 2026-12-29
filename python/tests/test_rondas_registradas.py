@@ -80,6 +80,11 @@ def test_una_ronda_completa_pasa(rotulo):
     assert problemas(BUENA.replace("R6 a R8", rotulo), {"test_uno"}) == []
 
 
+def test_se_hallan_las_pruebas_de_cada_carpeta():
+    """Mientras no haya entradas nuevas, nada más notaría que ``pruebas_del_repositorio`` dejó de hallarlas."""
+    assert {"test_agent_md", "test_every_path_agent_md_cites_exists", "cortes-luz.test.mjs", "tablero-indicadores.test.mjs"} <= pruebas_del_repositorio()
+
+
 def test_la_barra_final_es_opcional():
     assert problemas(re.sub(r" \|$", "", BUENA, flags=re.M), {"test_uno"}) == []
 

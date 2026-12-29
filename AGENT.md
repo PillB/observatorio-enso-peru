@@ -49,7 +49,7 @@ The same message asks for the following, and each one is a rule here:
 | Architect, plan and research in depth; find similar issues and get ahead of them | R0 to R2, and "Flag similar bugs together" (section 2) |
 | Rounds before the code that try the alternate routes and check which is better | Round 1, R3 |
 | Red team the work; look for edge cases | Round 3, R4, and the decision red team (section 2) |
-| Runs that are robust and reliable, and that fail verbose with clear diagnostics | Section 7 |
+| Runs that are robust and reliable, and that fail verbose with clear diagnostics | R7 and sections 3, 5 and 7 |
 | A retrospect and a preamble that use past, current and possible future issues | R0, round 4 and section 6 |
 | Simulate future source drift; future-proof the process | R7 and section 5 |
 | Root cause analysis, then fix and improve the pull request | R7; after 3 failed rounds, a different route (section 2) |
@@ -372,10 +372,10 @@ Written after building the same feature twice in one week (PR #304 and `docs/tab
 - Work on the branch you were given; never push to `main` or rewrite shared history.
 - Generated files are regenerated, never hand-merged: `node n8n/build.mjs`, `python -m tools.architecture`.
 - **Never take out what the owner asked for without changing its test and saying why.** Before you remove, hide or replace
-  something visible, look for the request in the pull request that added it, `docs/rondas/`, `docs/TRADEOFFS.md` and
-  `docs/requisitos-del-propietario.md`. If the owner asked for it, the same pull request changes the test that protects it
+  something visible, look for the request in the pull request that added it, `docs/rondas/`, `docs/ROUNDS.md`,
+  `docs/TRADEOFFS.md` and `docs/requisitos-del-propietario.md`. If the owner asked for it, the same pull request changes the test that protects it
   (or adds the missing one) and says what goes, why, and which message of the owner's allows it. With no such message, it
-  stays. A merge that drops it by accident is a bug: bring it back with a test.
+  stays, unless it is wrong or a leak: then section 7, the leak rule above or gate G10 comes first, and the owner is told. A merge that drops it by accident is a bug: bring it back with a test.
 - **Keep pull requests from clashing** (145 of the 390 merges replayed in the last week of December 2026 did):
   - Never edit an old row of `docs/TRADEOFFS.md`. A correction goes in the file of its round, in `docs/rondas/`, and names the row.
   - One thread at a time draws the architecture diagrams (PR 320 in December 2026). Any other pull request describes its
