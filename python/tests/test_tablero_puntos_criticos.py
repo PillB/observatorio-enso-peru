@@ -11,7 +11,7 @@ import pytest
 
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
-from tools.build_rios_tablero import lee_puntos
+from tools.build_rios_tablero import lee_puntos, periodo
 
 RAIZ = Path(__file__).resolve().parents[2]
 DEPTOS = [f"{k:02d}" for k in range(1, 26)]
@@ -57,14 +57,21 @@ def test_donde_se_equivoca_el_nombre_vale_el_lugar():
 
 def test_un_punto_nuevo_que_se_contradice_detiene_la_herramienta(tmp_path):
     filas = _filas()[:2]
-    filas[0] |= {"codigo": "2027_1", "ubigeo": "070106", "departamento": "Lima"}
+    filas[0] |= {"codigo": "2026_9999", "ubigeo": "070106", "departamento": "Lima"}
     ruta = tmp_path / "p.csv"
     with ruta.open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, list(filas[0]))
         w.writeheader()
         w.writerows(filas)
-    with pytest.raises(SystemExit, match="2027_1"):
+    with pytest.raises(SystemExit, match="2026_9999"):
         lee_puntos(ruta)
+
+
+def test_el_periodo_sale_de_los_datos_y_no_se_mezclan_dos():
+    assert {_doc(d)["periodo"] for d in DEPTOS} == {2026}
+    assert periodo([{"codigo": "2027_1"}, {"codigo": "2027_2"}]) == 2027
+    with pytest.raises(SystemExit, match="2026.*2027"):
+        periodo([{"codigo": "2026_1"}, {"codigo": "2027_1"}])
 
 
 def test_cada_punto_cae_en_su_distrito_o_a_menos_de_dos_kilometros():
@@ -87,4 +94,7 @@ def test_al_acercar_salen_los_puntos_con_su_periodo_y_su_nivel(abre, dia_real): 
     page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
     page.wait_for_selector(".tb-cauces circle", state="attached")
     assert page.locator(".tb-cauces circle").count() == 95  # los que la ANA cuenta en Piura
+    titulos = page.locator(".tb-cauces circle title").evaluate_all("l => l.map((e) => e.textContent)")
+    assert any(t.startswith("Río Piura, ") for t in titulos)
+    assert not [t for t in titulos if t.startswith(("Río Río", "Quebrada Quebrada"))]
     assert "periodo 2026: 80 de peligro muy alto y 15 de peligro alto" in page.locator(".tb-pie-cauces").inner_text()

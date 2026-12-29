@@ -155,6 +155,14 @@ def lee_puntos(ruta: Path = PUNTOS) -> list[dict] | None:
     return [{**r, "ubigeo": REVISADOS.get(r["codigo"], r["ubigeo"]), "xy": (float(r["lon"]), float(r["lat"]))} for r in filas]
 
 
+def periodo(puntos: list[dict]) -> int:
+    """El año de los puntos: lo que va antes del «_» en su código. Dos periodos mezclados detienen la herramienta."""
+    hay = {p["codigo"].split("_")[0] for p in puntos}
+    if len(hay) != 1:
+        raise SystemExit(f"puntos críticos de más de un periodo: {sorted(hay)}")
+    return int(hay.pop())
+
+
 def _al_segmento(p, a, b) -> float:
     """km de ``p`` al segmento ``a``-``b``."""
     kx = 111.32 * math.cos(math.radians(p[1]))
@@ -290,7 +298,9 @@ def departamentos(lineas, principales, anillos, puntos, grid) -> dict[str, dict]
     anchos = anchos_por_departamento(anillos, grid)
     docs = {d: departamento(suyas[d], anchos[d]) for d in (f"{k:02d}" for k in range(1, 26))}
     if puntos is not None:
+        cual = periodo(puntos)
         for d, doc in docs.items():
+            doc["periodo"] = cual
             doc["puntos"] = [_del_punto(p) for p in puntos if p["ubigeo"].startswith(d)]
     return docs
 
@@ -325,7 +335,7 @@ def main(argv=None) -> int:
     for nombre, doc in docs.items():
         ruta = a.out / f"{nombre}.json"
         ruta.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print(f"{ruta.name}: {ruta.stat().st_size // 1024} KB, " + ", ".join(f"{len(v)} {k}" for k, v in doc.items()))
+        print(f"{ruta.name}: {ruta.stat().st_size // 1024} KB, " + ", ".join(f"{len(v)} {k}" for k, v in doc.items() if k != "periodo"))
     return 0
 
 

@@ -199,6 +199,36 @@ def test_el_puntero_llega_al_nombre_de_una_quebrada(abre, dia_real):  # noqa: F8
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("depto", [None, "20"])
+def test_en_modo_sala_se_ve_que_no_son_avisos_y_entra_en_el_televisor(abre, dia_real, depto):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    page.locator(BOTON).click()
+    if depto:
+        page.locator(f"[data-aparte='mapa'] path[data-depto='{depto}']").click()
+    page.wait_for_selector(f".tb-cauces .tb-{'qda' if depto else 'rio'}", state="attached")
+    page.locator("[data-sala]").click()
+    pie = page.locator(".tb-pie-cauces")
+    assert pie.is_visible() and "No indican que hoy haya un aviso" in pie.inner_text() and "IGN" in pie.inner_text()
+    # nada lo recorta: su final está dentro de la tarjeta del mapa y de la pantalla
+    abajo, tarjeta = pie.evaluate("e => [e.getBoundingClientRect().bottom, e.closest('.tb-panel').getBoundingClientRect().bottom]")
+    assert abajo <= min(tarjeta, 1080)
+    # y los nombres no tapan el mapa: medían 24 unidades de un dibujo de unas 100
+    alto, letra = page.locator("[data-aparte='mapa'] svg.tb-mapa-svg").evaluate("e => [e.viewBox.baseVal.height, parseFloat(getComputedStyle(e.querySelector('text')).fontSize)]")
+    assert letra < alto * 0.05
+
+
+@pytest.mark.browser
+def test_al_imprimir_se_distinguen_los_dos_niveles_de_punto(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    page.locator(BOTON).click()
+    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
+    page.wait_for_selector(".tb-pie-cauces .tb-m-pc3", state="attached")
+    page.emulate_media(media="print")
+    assert page.locator(".tb-pie-cauces .tb-m-pc3").evaluate("e => getComputedStyle(e).printColorAdjust") == "exact"
+
+
+@pytest.mark.browser
 def test_en_el_callao_el_nombre_no_tapa_los_rios(abre, dia_real):  # noqa: F811
     # El borde del nombre medía 3 unidades de un dibujo que tiene 12 de alto: tapaba la mitad del Callao y el Chillón.
     page, _ = abre(dia_real)

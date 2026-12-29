@@ -67,7 +67,7 @@ export function mapaDepto(capa, depto, distritos, pines = '', agua = '') {
   const nombres = separa([...porProvincia].map(([p, l]) => { const z = caja(l.map(([, d]) => d)); return { texto: PROVINCIA[p] || p, x: z.x + z.ancho / 2, y: z.y + z.alto / 2 }; }), letra, visto);
   return html`<svg class="tb-mapa-svg" viewBox="${visto.x} ${visto.y} ${visto.ancho} ${visto.alto}" role="img" aria-label="Mapa de ${DEP_NAMES[depto]} por ${capa.corte}. ${capa.titulo}. La lista de al lado dice lo mismo.">
     ${[...porProvincia.values()].flat().map(([k, d]) => trazo(d, fino(capa, k)))}${agua}
-    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}">${n.texto}</text>`)}${pines}</svg>`;
+    ${nombres.map((n) => html`<text x="${n.x}" y="${n.y}" font-size="${letra}" class="tb-prov">${n.texto}</text>`)}${pines}</svg>`;
 }
 
 // --- Los pines de un número ---------------------------------------------------------------------------------------------

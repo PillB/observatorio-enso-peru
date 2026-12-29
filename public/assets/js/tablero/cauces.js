@@ -5,7 +5,6 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { pideJson } from './cortes-geo.js';
 
-export const PERIODO = 2026;
 /** Los dos niveles de peligro que la ANA les da. */
 export const PUNTO = { 2: 'alto', 3: 'muy alto' };
 
@@ -26,8 +25,8 @@ export function cauces({ avisa, pide = pideJson }) {
 
 const linea = (clase, nombre) => ([n, d]) => html`<path class="${clase}" d="${d}"><title>${n || nombre}</title></path>`;
 /** Muchos trazos en uno. Las orillas son el borde claro que va debajo: sin él, el azul se pierde sobre los tonos oscuros y sobre el rojo de un aviso. */
-const juntos = (clase, ...listas) => html`<path class="${clase}" d="${listas.flat().map(([, d]) => d).join('')}"></path>`;
-const queEs = ([, , nivel, tipo, cauce, distrito, peligros]) => `${tipo} ${cauce}, ${distrito}: punto crítico, peligro ${PUNTO[nivel]}${peligros ? `. ${peligros}` : ''}`;
+const juntos = (clase, ...listas) => { const d = listas.flat().map(([, t]) => t).join(''); return d && html`<path class="${clase}" d="${d}"></path>`; };
+const queEs = ([, , nivel, tipo, cauce, distrito, peligros]) => `${cauce.startsWith(tipo) ? cauce : `${tipo} ${cauce}`}, ${distrito}: punto crítico, peligro ${PUNTO[nivel]}${peligros ? `. ${peligros}` : ''}`;
 /** Los de peligro muy alto van al final: si dos se tapan, se ve el peor. */
 const porNivel = (puntos) => [...puntos].sort((a, b) => a[2] - b[2]);
 
@@ -40,19 +39,19 @@ export function dibujaCauces(doc, ancho) {
 
 const cuantos = (puntos, nivel) => fmtNumber(puntos.filter((p) => p[2] === nivel).length);
 const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada. No indican que hoy haya un aviso.';
-function dichoDepto(puntos, depto) {
+function dichoDepto({ puntos, periodo }, depto) {
   if (!puntos) return '';
-  if (!puntos.length) return `La ANA no lista puntos críticos en ${DEP_NAMES[depto]} (periodo ${PERIODO}).`;
-  return `Puntos críticos de la ANA, periodo ${PERIODO}: ${cuantos(puntos, 3)} de peligro muy alto y ${cuantos(puntos, 2)} de peligro alto.`;
+  if (!puntos.length) return `La ANA no lista puntos críticos en ${DEP_NAMES[depto]} (periodo ${periodo}).`;
+  return `Puntos críticos de la ANA, periodo ${periodo}: ${cuantos(puntos, 3)} de peligro muy alto y ${cuantos(puntos, 2)} de peligro alto.`;
 }
 
 /** Lo que va debajo del mapa con los cauces encendidos: la leyenda y qué falta. ``m``: {cauces: {doc, falla}, depto}. */
 export function pieCauces({ cauces: c, depto }) {
   if (!c) return '';
-  if (!c.doc) return html`<p class="tb-nota tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
-  if (!depto) return html`<p class="tb-nota tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas.</p>`;
+  if (!c.doc) return html`<p class="tb-nota tb-clave tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
+  if (!depto) return html`<p class="tb-nota tb-clave tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas.</p>`;
   const marcas = [['rio', 'Río'], ['qda', 'Río corto o quebrada'], ...(c.doc.puntos?.length ? [['qda-p', 'Quebrada con punto crítico'], ['pc3', 'Punto crítico muy alto'], ['pc2', 'Alto']] : [])];
-  return html`<p class="tb-nota tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>${dichoDepto(c.doc.puntos, depto)} ${FUENTE_RED}</p>`;
+  return html`<p class="tb-nota tb-clave tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>${dichoDepto(c.doc, depto)} ${FUENTE_RED}</p>`;
 }
 /** El botón que los enciende. */
 export const botonCauces = (m) => html`<button type="button" class="tb-btn" data-cauces aria-pressed="${String(Boolean(m.cauces))}">Ríos y quebradas</button>`;
