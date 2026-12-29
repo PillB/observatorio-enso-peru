@@ -6,15 +6,15 @@ import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
 const AHORA = Date.parse('2026-12-29T01:05:00Z');
 const TITULAR = 'Arequipa: 47 huaicos afectan 62 kilómetros de la Panamericana Sur y ministro Arnillas piden no viajar';
 const AREQUIPA = { nivel: 'departamento', codigo: '04', nombre: 'Arequipa' };
-const fila = (id, hora, mas = {}) => ({ id, dimension: 'impacto', nombre: `Ministro Arnillas: «${TITULAR}» (Diario Correo)`, unidad: 'cifras', fuente: 'declaraciones', ambito: AREQUIPA,
+const fila = (id, hora, mas = {}) => ({ id, dimension: 'impacto', nombre: `«${TITULAR}» (Diario Correo). Autoridad: Ministro Arnillas`, unidad: 'cifras', fuente: 'declaraciones', ambito: AREQUIPA,
   valor: null, denominador: null, nivel: null, datosHasta: hora, estado: 'vigente', motivo: null, anterior: null, enlace: 'https://medio.pe/1', ...mas });
 const docs = (...indicadores) => ({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-29T01:00:00Z', indicadores,
-  fuentes: [{ id: 'declaraciones', clase: 'reporte', institucion: 'Prensa peruana', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }] } });
+  fuentes: [{ id: 'declaraciones', clase: 'reporte', institucion: 'Prensa peruana', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 72 }] } });
 const UNA = fila('declaracion:a', '2026-12-28T20:00:00Z');
 
 test('de una declaración salen quién, el titular, el medio, el lugar, la hora y el enlace', () => {
   assert.deepEqual(declaracionesDe(docs(UNA), AHORA), [{ id: 'declaracion:a', quien: 'Ministro Arnillas', titular: TITULAR, medio: 'Diario Correo', tema: 'cifras', lugar: AREQUIPA, hora: '2026-12-28T20:00:00Z', enlace: 'https://medio.pe/1' }]);
-  const raro = fila('declaracion:b', '2026-12-28T20:00:00Z', { nombre: 'MTC: «Ministro: «cerrada 15 días» (Ocoña)» (Medio (sur))' });
+  const raro = fila('declaracion:b', '2026-12-28T20:00:00Z', { nombre: '«Ministro: «cerrada 15 días» (Ocoña)» (Medio (sur)). Autoridad: MTC' });
   assert.deepEqual(declaracionesDe(docs(raro), AHORA).map((d) => [d.quien, d.titular, d.medio]), [['MTC', 'Ministro: «cerrada 15 días» (Ocoña)', 'Medio (sur)']]);
 });
 

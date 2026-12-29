@@ -5,9 +5,12 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
+import httpx
 import pytest
 from enso import declaraciones as D
 from enso import news as N
+from enso import observatory as obs
+from enso.fetch import Fetcher
 from enso.tablero import ext_sitio, externo
 from enso.tablero.ext_base import FuenteCaida
 from tests.test_tablero_externo import FIXTURES, contexto
@@ -57,13 +60,42 @@ def test_una_sola_palabra_basta_para_que_no_sea_una_declaracion(antes, despues):
 
 def test_lo_que_se_le_pide_al_gobierno_no_lo_dijo_el_gobierno():
     assert D.tema("Huaicos: transportistas entregan al Gobierno lista de 40 tramos") is None
-    assert D.tema("Huaicos: Gobierno entrega a transportistas lista de 40 tramos") == "cifras"
+    assert D.tema("Huaicos: Gobierno informa a transportistas de 40 tramos") == "cifras"
+    assert D.tema("Senador pide al Gobierno declarar en emergencia la costa de Arequipa por lluvias") is None
 
 
-def test_salen_doce_a_lo_mas_las_mas_nuevas():
-    regiones = ("Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Cusco", "Huancavelica", "Huánuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima")
+@pytest.mark.parametrize("titular", [
+    "Suben a 56 fallecidos por huaico en San Gabán mientras MTC despliega rescate", "Keiko Fujimori se pronuncia tras huaico que dejó 10 fallecidos en Puno",
+    "Fiscalía investiga a gobernador por huaico con 54 fallecidos", "Detienen a alcalde por huaico que dejó 54 muertos",
+    "Transportistas marchan contra el Gobierno por 40 tramos cerrados por huaicos", "Huaico deja 54 fallecidos en obra del MTC", "Evacuación de aguas de lluvias avanza en Piura, informa alcalde"])
+def test_nombrar_a_una_autoridad_no_es_citarla(titular):
+    """Atribuirle una cifra a quien no la dio es peor que no mostrarla."""
+    assert (D.tema(titular), D.quien(titular)) == (None, "")
+
+
+@pytest.mark.parametrize("titular, tema, quien", [
+    ("Puno: Fiscalía informó que se elevó a 56 la cifra de fallecidos tras el huaico en San Gabán", "cifras", "Fiscalía"),
+    ("Huaico en San Gabán: cifra de fallecidos sube a 64 según la Fiscalía y alcalde", "cifras", "Fiscalía"),
+    ("Más de 1700 personas afectadas con huaicos y lluvias en Arequipa reporta el COER", "cifras", "COER"),
+    ("Huaico en San Gabán: “Todavía faltan encontrar seis o siete cuerpos”, afirmó Keiko Fujimori", "cifras", "Keiko Fujimori"),
+    ("Arequipa: Fuerzas Armadas evacuaron a 248 personas varadas por derrumbes en la Panamericana Sur", "evacuacion", "Fuerzas Armadas"),
+    ("Gobierno activa puente marítimo por huaicos: Marina traslada a varados", "evacuacion", "Marina"),
+    ("Lluvia extrema en Piura: PNP rescata y evacúa a 480 personas atrapadas por inundación", "evacuacion", "PNP")])
+def test_se_reconoce_a_quien_da_la_cifra_o_hace_la_evacuacion(titular, tema, quien):
+    assert (D.tema(titular), D.quien(titular)) == (tema, quien)
+
+
+def test_dos_autoridades_con_cifras_distintas_salen_las_dos_y_dos_emergencias_tambien():
+    titulares = ["Puno: COER reporta 54 fallecidos por huaico en San Gabán", "Puno: Fiscalía confirma 56 fallecidos por huaico en San Gabán", "Puno: Fiscalía confirma 55 fallecidos por huaico en San Gabán",
+                 "Gobierno declara en emergencia el sistema eléctrico por El Niño", "Gobierno declara emergencia sanitaria por El Niño", "MINEM declara en emergencia el sistema eléctrico por El Niño"]
+    lista = D.declaraciones([_nota(n, t, n + 1) for n, t in enumerate(titulares)], AHORA)
+    assert [d["titular"] for d in lista] == [titulares[i] for i in (0, 1, 3, 4)]
+
+
+def test_salen_quince_a_lo_mas_las_mas_nuevas():
+    regiones = ("Amazonas", "Áncash", "Apurímac", "Arequipa", "Ayacucho", "Cajamarca", "Cusco", "Huancavelica", "Huánuco", "Ica", "Junín", "La Libertad", "Lambayeque", "Lima", "Loreto", "Pasco", "Piura")
     lista = D.declaraciones([_nota(n, f"Huaicos en 5 tramos de {r}, según MTC", n + 1) for n, r in enumerate(regiones)], AHORA)
-    assert len(lista) == 12 and lista[0]["titular"].startswith("Huaicos en 5 tramos de Amazonas")
+    assert len(lista) == 15 and lista[0]["titular"].startswith("Huaicos en 5 tramos de Amazonas")
 
 
 def _nota(n: int, titular: str, horas: float = 1, **mas) -> dict:
@@ -98,7 +130,7 @@ def _lee(copia: dict, ahora: str = "2026-12-29T01:05:00Z"):
 def test_en_el_tablero_dice_quien_el_texto_el_medio_la_hora_y_el_enlace_sin_ninguna_cifra():
     lectura = _lee(_copia([_nota(1, HUAICOS, 5)]))
     [una] = lectura.indicadores
-    assert una["nombre"] == f"Ministro Arnillas: «{HUAICOS}» (Diario Correo)"
+    assert una["nombre"] == f"«{HUAICOS}» (Diario Correo). Autoridad: Ministro Arnillas"
     assert (una["id"], una["dimension"], una["ambito"]["codigo"], una["datosHasta"], una["enlace"]) == (f"declaracion:{1:016x}", "impacto", "04", "2026-12-28T20:00:00Z", "https://medio.pe/1")
     assert una["valor"] is None and una["denominador"] is None and una["nivel"] is None and "No está comprobado" in lectura.detalle
 
@@ -111,6 +143,55 @@ def test_una_copia_vieja_se_dice_y_una_sin_la_lista_no_pasa_por_un_dia_sin_decla
         _lee({k: v for k, v in copia.items() if k != "declaraciones"})
     with pytest.raises(FuenteCaida, match="titulares"):
         ext_sitio.dicho_por_autoridades(contexto("2026-12-29T01:05:00Z", estado={}))
+
+
+def test_una_fila_mal_formada_se_salta_y_se_dice_y_si_son_varias_cambio_la_lista():
+    """Una sola fila que el contrato no acepta haría rechazar el documento, con los datos de todas las fuentes."""
+    copia = _copia([_nota(n, f"Huaicos en 5 tramos de {r}, según MTC", n + 1) for n, r in enumerate(("Lima", "Ica", "Piura", "Puno"))])
+    for mala in ({"id": "a b"}, {"quien": None}, {"titular": ""}, {"url": None}, {"departments": ["99"]}, {"tema": "otro"}, {"hora": "ayer"}):
+        filas = [copia["declaraciones"][0] | mala, *copia["declaraciones"][1:]]
+        lectura = _lee(copia | {"declaraciones": filas})
+        assert len(lectura.indicadores) == 3 and "1 sin leer" in lectura.avisos[0][1], mala
+        with pytest.raises(FuenteCaida, match="no se leen 4 de 4"):
+            _lee(copia | {"declaraciones": [d | mala | ({} if "id" in mala else {"id": str(n)}) | ({"id": f"a {n}"} if "id" in mala else {}) for n, d in enumerate(filas)]})
+
+
+def test_sin_enlace_seguro_va_sin_enlace_y_repetida_futura_o_de_mas_de_tres_dias_no_sale():
+    copia = _copia([_nota(1, HUAICOS, 5)])
+    [d] = copia["declaraciones"]
+    assert _lee(copia | {"declaraciones": [d | {"url": "http://medio.pe/1"}]}).indicadores[0]["enlace"] is None
+    assert len(_lee(copia | {"declaraciones": [d, d]}).indicadores) == 1
+    assert _lee(copia | {"declaraciones": [d | {"hora": "2026-12-29T01:06:00Z"}]}).indicadores == []
+    assert _lee(copia, "2026-12-31T20:01:00Z").indicadores == [] and len(_lee(copia, "2026-12-31T19:59:00Z").indicadores) == 1
+
+
+def test_un_dia_sin_declaraciones_no_es_una_falla():
+    ctx = contexto("2026-12-29T01:05:00Z", estado={})
+    ctx.pedir = lambda clave, url: json.dumps(_copia([_nota(1, "Huaico bloquea la Panamericana Sur en Atico")])).encode()
+    ext_sitio.titulares(ctx)
+    ficha, filas, _ = externo.lee_fuente(ext_sitio.DICHOS, ext_sitio.dicho_por_autoridades, ctx)
+    assert (ficha["estado"], filas) == ("ok", [])
+
+
+RSS = """<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Andina</title><item><title>{}</title><link>https://andina.pe/agencia/noticia-1.aspx</link>
+<guid>https://andina.pe/agencia/noticia-1.aspx</guid><pubDate>Mon, 28 Dec 2026 20:00:00 GMT</pubDate><description>Panamericana Sur</description></item></channel></rss>"""
+
+
+def test_el_sitio_publica_la_lista_con_el_titular_corregido_y_no_con_el_de_antes(tmp_path, monkeypatch):
+    """El histórico guarda las dos versiones de la nota. La primera decía 74 huaicos."""
+    monkeypatch.setattr(N, "FEEDS", [N.FEED_BY_ID["andina"]])
+    real, sitio, publicado = httpx.Client, tmp_path / "site", []
+    (sitio / "news").mkdir(parents=True)
+    for titular in (HUAICOS.replace("47", "74"), HUAICOS):
+        cuerpo = RSS.format(titular).encode()
+        monkeypatch.setattr(httpx, "Client", lambda cuerpo=cuerpo, **kw: real(**{**kw, "transport": httpx.MockTransport(lambda req: httpx.Response(200, content=cuerpo, headers={"content-type": "application/rss+xml"}))}))
+        fetcher = Fetcher(polite_delay=0)
+        ahora = AHORA + timedelta(hours=len(publicado))
+        publicado.append(obs.acquire_news(fetcher, None, obs.PreviousPublication(str(sitio), fetcher), obs.EventLog(), ahora, None))
+        (sitio / "news" / "items.jsonl").write_text(publicado[-1]["jsonl"], encoding="utf-8")
+        (sitio / "news" / "feeds.json").write_text(json.dumps(publicado[-1]["feeds"]), encoding="utf-8")
+    assert len(publicado[1]["items"]) == 2
+    assert [[d["titular"] for d in p["clusters"]["declaraciones"]] for p in publicado] == [[HUAICOS.replace("47", "74")], [HUAICOS]]
 
 
 def test_si_la_copia_no_llega_no_queda_un_hueco_por_cada_declaracion():

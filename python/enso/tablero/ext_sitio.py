@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from typing import Callable, Optional
 
 from ..textnorm import fold
-from .ext_base import (HORAS_HECHO, PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, de_esta_corrida, desde_iso, dia_lima, horas, indicador)
+from .ext_base import (PERU, Contexto, Fuente, FuenteCaida, Lectura, ambito, campo, de_esta_corrida, departamentos, desde_iso, dia_lima, dicho_de, fila_a_fila, horas, indicador)
 
 SITIO = "https://enso-peru.pages.dev"
 ENFEN = Fuente("enfen", "ENFEN", "Comunicado oficial, sistema de alerta", "https://enfen.imarpe.gob.pe/",
@@ -24,7 +24,7 @@ ENFEN = Fuente("enfen", "ENFEN", "Comunicado oficial, sistema de alerta", "https
 TITULARES = Fuente("titulares", "Prensa peruana", "Titulares agrupados por el observatorio", f"{SITIO}/",
                    "Solo titular y enlace; cada nota es de su medio", "reporte", 30, "transporte")
 DICHOS = Fuente("declaraciones", "Prensa peruana", "Lo dicho por autoridades, según los titulares de tres días", f"{SITIO}/", TITULARES.licencia, "reporte",
-                HORAS_HECHO, "impacto")
+                72, "impacto")
 MAX_COPIA_H = 48
 UN_DIA = timedelta(days=1)
 
@@ -131,12 +131,28 @@ def titulares(ctx: Contexto) -> Lectura:
 _TEMA = {"vias": "transporte", "evacuacion": "transporte", "cifras": "impacto", "emergencia": "impacto"}
 
 
+_TEXTOS = ("id", "quien", "titular", "medio", "tema", "hora", "url")
+
+
+def _es_texto(v: object, vacio: bool) -> bool:
+    return isinstance(v, str) and (vacio or bool(v.strip()))
+
+
+def _revisa(d: dict) -> None:
+    """Una fila mal formada haría rechazar el documento entero, con los datos de todas las fuentes."""
+    mal = [k for k in _TEXTOS if not _es_texto(campo(d, k), vacio=k == "medio")]
+    bien = not mal and re.fullmatch(r"[A-Za-z0-9_.-]+", d["id"]) and d["tema"] in _TEMA and set(campo(d, "departments") or []) <= set(departamentos())
+    if not bien:
+        raise FuenteCaida(f"una declaración llegó mal formada: {', '.join(mal) or 'id, tema o departamento'}")
+
+
 def _declaracion(d: dict, tarde: Optional[str]) -> dict:
-    """``Quién: «titular» (medio)``. Sin valor ni nivel: es lo que alguien dijo, y no se suma a ningún conteo."""
-    deps, url = campo(d, "departments"), campo(d, "url")
-    nombre = f"{campo(d, 'quien')}: «{campo(d, 'titular')}» ({campo(d, 'medio')})"
-    return indicador(f"declaracion:{campo(d, 'id')}", _TEMA[campo(d, "tema")], nombre, campo(d, "tema"), DICHOS, ambito(deps[0]) if len(deps) == 1 else dict(PERU), None,
-                     desde_iso(campo(d, "hora")), enlace=url if url.startswith("https://") else None, atrasado=tarde)
+    """``«titular» (medio). Autoridad: quién``. El texto es del medio: puesto como «quién: «…»» parecería una cita. Sin valor ni nivel:
+    no se suma a ningún conteo."""
+    _revisa(d)
+    deps = d["departments"] or []
+    return indicador(f"declaracion:{d['id']}", _TEMA[d["tema"]], f"«{d['titular']}» ({d['medio']}). Autoridad: {d['quien']}", d["tema"], DICHOS,
+                     ambito(deps[0]) if len(deps) == 1 else dict(PERU), None, desde_iso(d["hora"]), enlace=d["url"] if d["url"].startswith("https://") else None, atrasado=tarde)
 
 
 def dicho_por_autoridades(ctx: Contexto) -> Lectura:
@@ -144,8 +160,11 @@ def dicho_por_autoridades(ctx: Contexto) -> Lectura:
     copia = de_esta_corrida(ctx, "titulares", "los titulares")
     hasta = desde_iso(campo(copia, "generatedAt"))
     tarde = "El sitio del observatorio no publica desde ayer" if horas(ctx.ahora, hasta) > TITULARES.max_horas else None
-    filas = [_declaracion(d, tarde) for d in campo(copia, "declaraciones") if desde_iso(campo(d, "hora")) <= ctx.ahora]
-    return Lectura(filas, hasta, detalle=tarde or "Lo que dijo una autoridad, según el titular de un medio. No está comprobado ni se suma a los conteos")
+    crudas = list({str(d.get("id")): d for d in campo(copia, "declaraciones")}.values())
+    leidas, malas = fila_a_fila(crudas, lambda d: _declaracion(d, tarde), "lo dicho por autoridades")
+    filas = [i for i in leidas if 0 <= horas(ctx.ahora, desde_iso(i["datosHasta"])) <= DICHOS.max_horas]
+    return Lectura(filas, hasta, None, tarde or "Lo que dijo una autoridad, según el titular de un medio. No está comprobado ni se suma a los conteos",
+                   dicho_de(malas, "lo dicho por autoridades"))
 
 
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [(ENFEN, enfen), (TITULARES, titulares), (DICHOS, dicho_por_autoridades)]

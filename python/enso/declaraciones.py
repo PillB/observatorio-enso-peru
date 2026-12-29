@@ -15,44 +15,66 @@ from typing import Optional
 
 from .textnorm import fold
 
-DIAS, TOPE = 3, 12
-#: Quién habla, como lo escribe el titular. Lo dicho «al Gobierno» es un pedido, no una declaración suya.
-_QUIEN = re.compile(
-    r"(?<!\bal )(?<!\bal poder )\b(?:(?:vice)?ministr[oa] (?:de (?:transportes y comunicaciones|\w+(?: y \w+)?)|\w+)|ministerio de \w+|premier(?: \w+)?|"
+DIAS, TOPE = 3, 15
+_AUTORIDAD = (
+    r"(?:(?:vice)?ministr[oa] (?:de (?:transportes y comunicaciones|\w+(?: y \w+)?)|\w+)|ministerio de \w+|premier(?: \w+)?|"
     r"president[ae] (?:de la republica|keiko fujimori|fujimori)|(?:keiko )?fujimori|gobierno regional|gobernador(?:a|es)?(?: regional)?|"
-    r"alcalde(?:sa)?(?: de (?:(?:san|santa|santo|la|el|los|las|villa|nuev[oa]) )?\w+)?|comando fen|poder ejecutivo|ejecutivo|gobierno|mtc|pcm|mvcs|midagri|minem|mindef|provias|sutran|indeci|coer)\b")
-#: De qué habla: el primero que calza da el tema.
-_DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|desaparecid[oa]s?|damnificad[oa]s?|vias?|tramos?|viviendas)"
+    r"alcalde(?:sa)?(?: de (?:(?:san|santa|santo|la|el|los|las|villa|nuev[oa]) )?\w+)?|comando fen|poder ejecutivo|ejecutivo|gobierno|mtc|pcm|mvcs|midagri|minem|mindef"
+    r"|provias|sutran|indeci|coer(?: \w+)?|fiscalia|marina|ejercito|fuerzas armadas|ff ?aa|pnp|policia)")
+_DICE = (r"(?:report|inform|confirm|alert|adviert|advirti|anunci|afirm|dijo|dice|senal|precis|asegur|elev|lament|estim|ratific|explic|pide)\w*")
+_HACE = (r"(?:declar|decret|emit|oficializ|ampli|prorrog|incluy|dispon|dispus|activ|evacu|traslad|envi|despl|habilit|instal|cierra|cerr|coordin|lider|viaj|suspend|moviliz"
+         r"|atiend|continu|avanz|inici|trabaj|realiz|restring)\w*")
+#: Nombrar a una autoridad no es citarla: «56 fallecidos mientras MTC despliega rescate» no es una cifra del MTC. Tiene que ser quien
+#: habla («Indeci reporta», «según el COER», «MTC: …»). Para lo que decide, no para una cifra, también vale lo que hace.
+_HABLA = (
+    re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al)\b)\w+){{0,3}}? {_DICE}\b"),
+    re.compile(rf"(?:^|: )(?P<quien>{_AUTORIDAD}):"),
+    re.compile(rf"\b(?:segun|{_DICE})(?: (?!(?:al?|contra)\b)[^\W\d]+,?){{0,4}}? (?P<quien>{_AUTORIDAD})\b"))
+_DECIDE = (*_HABLA, re.compile(rf"(?<!\ba )(?<!\bal )(?<!\bcontra )(?<!\bcontra el )\b(?P<quien>{_AUTORIDAD})\b(?:,? (?!(?:por|tras|que|mientras|a|al)\b)\w+){{0,3}}? {_HACE}\b"))
+_GENERICAS = ("gobierno", "ejecutivo", "poder ejecutivo")
+#: De qué habla: el primero que calza, y en el que la autoridad habla o decide, da el tema.
+_DANIO = r"(?:huaicos?|huaycos?|derrumbes?|deslizamientos?|muert[oa]s?|fallecid[oa]s?|cuerpos|desaparecid[oa]s?|damnificad[oa]s?|personas afectadas|vias?|tramos?|viviendas)"
+_N = r"\b(?:\d[\d.,]*(?: mil)?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)"
 _TEMAS = (
-    ("emergencia", re.compile(r"\b(?:declar\w+|decret\w+|oficializ\w+|ampli\w+|prorrog\w+)\b.{0,60}\bemergencia\b")),
-    ("cifras", re.compile(rf"\b\d+ (?:personas )?{_DANIO}\b")),
-    ("evacuacion", re.compile(r"\bevacu\w+ (?:a|de|por|aere\w+) |\bevacuad[oa]s\b|\bvarad[oa]s\b|\bpuente (?:aereo|maritimo)\b")),
-    ("vias", re.compile(r"\b(?:cierre|cerrad[oa]s?|bloque\w+|interrumpid[oa]s?|restringid[oa]s?|no viajar|ruta alterna|puente modular|demorara\w*)\b")),
+    ("emergencia", _DECIDE, re.compile(r"\b(?:declar\w+|declaratoria|decret\w+|oficializ\w+|ampli\w+|prorrog\w+)\b.{0,60}\bemergencia\b")),
+    ("cifras", _HABLA, re.compile(rf"{_N} (?:la cifra de )?(?:personas )?{_DANIO}\b|\b{_DANIO} (?:\w+ ){{0,2}}?(?:suben?|suman|asciend\w+) (?:a )?\d")),
+    ("evacuacion", _DECIDE, re.compile(r"\bevacu\w+ (?!(?:de |del |las? |el )*(?:aguas?|lluvias?|zonas)\b)(?:a|de|por|aere\w+) |\bevacuad[oa]s\b|\bvarad[oa]s\b|\bpuente (?:aereo|maritimo)\b")),
+    ("vias", _DECIDE, re.compile(r"\b(?:cierre|cerrad[oa]s?|bloque\w+|interrumpid[oa]s?|restringid[oa]s?|restriccion|no viajar|ruta alterna|puente modular|demorara\w*)\b")),
 )
+#: Dos emergencias distintas no se tapan una a otra.
+_CUAL = re.compile(r"\b(?:electric|sanitari|combustible|hidrocarburo|pesca|aeropuerto|hidric)")
 _DE_QUE = re.compile(r"\b(?:hua[iy]cos?|derrumbes?|deslizamientos?|desbordes?|inunda\w+|lluvias?|el nino|fen|panamericana|carreteras?|tramos?|vias?|puentes?"
-                     r"|quebradas?|damnificad\w+|sistema electrico|emergencia electrica|agua potable)\b")
+                     r"|quebradas?|damnificad\w+|varad\w+|sistema electrico|emergencia electrica|agua potable)\b")
 #: Lo que se teme o se aconseja, lo de otro país, lo que pide un tercero y la disputa sobre los hechos.
 _NO = re.compile(r"\b(?:podria\w*|preven\w*|riesgos?|peligro|posibles?|eventual|consejos?|recomienda\w*|que hacer|bonos?|critic\w+|cuestiona\w*|exig\w+|reclama\w*"
                  r"|piden (?!no )|evalua\w*|solicita\w*|congreso|congresistas?|versiones|simulacro|exhort\w+|prepara\w*|culmin\w+|colombia|ecuador|bolivia|chile|argentina|brasil|mexico"
                  r"|venezuela|paraguay|reabre|restablec\w*|rehabilit\w*)\b|\?|\ben vivo\b")
 
 
+def _lee(titular: str) -> Optional[tuple[str, tuple[int, int]]]:
+    """(tema, dónde está la autoridad en el titular), o ``None`` si no cuenta lo que ella dijo o decidió."""
+    t = fold(titular).lower()
+    if not _DE_QUE.search(t) or _NO.search(t):
+        return None
+    for nombre, voces, regla in _TEMAS:
+        halladas = [m for voz in voces for m in voz.finditer(t)] if regla.search(t) else []
+        if halladas:  # una persona o un ministerio antes que «Gobierno»
+            return nombre, min(halladas, key=lambda m: (m["quien"] in _GENERICAS, m.start("quien"))).span("quien")
+    return None
+
+
 def tema(titular: str) -> Optional[str]:
     """El tema de lo que dijo una autoridad, o ``None`` si el titular no cuenta eso."""
-    t = fold(titular).lower()
-    if not _QUIEN.search(t) or not _DE_QUE.search(t) or _NO.search(t):
-        return None
-    return next((nombre for nombre, regla in _TEMAS if regla.search(t)), None)
+    leido = _lee(titular)
+    return leido and leido[0]
 
 
 def quien(titular: str) -> str:
-    """La autoridad, con las letras del titular; una persona o un ministerio antes que «Gobierno». Si quitar las tildes cambió el
-    largo, sale sin ellas."""
-    t = fold(titular).lower()
-    halladas = sorted(_QUIEN.finditer(t), key=lambda m: m[0] in ("gobierno", "ejecutivo", "poder ejecutivo"))
-    if not halladas:
+    """La autoridad, con las letras del titular. Si quitar las tildes cambió el largo, sale sin ellas."""
+    leido, t = _lee(titular), fold(titular).lower()
+    if not leido:
         return ""
-    dicho = (titular if len(t) == len(titular) else t)[halladas[0].start():halladas[0].end()]
+    dicho = (titular if len(t) == len(titular) else t)[slice(*leido[1])]
     return dicho.capitalize() if dicho.isupper() and len(dicho) > len("MIDAGRI") else dicho[:1].upper() + dicho[1:]
 
 
@@ -69,8 +91,15 @@ def _una(nota: dict, que: str) -> dict:
             "hora": nota["published"], "url": nota["link"], "departments": _donde(nota["title"])}
 
 
+def _clave(una: dict) -> tuple:
+    """Lo que no se repite: un tema en un lugar; en las cifras, además, de quién; en las emergencias, cuál."""
+    cual = _CUAL.search(fold(una["titular"]).lower())
+    aparte = {"cifras": fold(una["quien"]).lower(), "emergencia": cual[0] if cual else ""}
+    return una["tema"], tuple(una["departments"]), aparte.get(una["tema"], "")
+
+
 def declaraciones(notas: list[dict], ahora: datetime) -> list[dict]:
-    """Las más nuevas primero, una por tema y lugar: diez medios repiten el mismo anuncio."""
+    """Las más nuevas primero, sin repetir: diez medios cuentan el mismo anuncio. ``notas``: una versión de cada una, la vigente."""
     desde, hasta = (ahora - timedelta(days=DIAS)).isoformat(), ahora.isoformat()
     recientes = [n for n in notas if n.get("region") == "peru" and desde <= (n.get("published") or "") <= hasta]
     out: dict[tuple, dict] = {}
@@ -78,5 +107,5 @@ def declaraciones(notas: list[dict], ahora: datetime) -> list[dict]:
         que = tema(nota["title"])
         if que:
             una = _una(nota, que)
-            out.setdefault((que, tuple(una["departments"])), una)
+            out.setdefault(_clave(una), una)
     return list(out.values())[:TOPE]

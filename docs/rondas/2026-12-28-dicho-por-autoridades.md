@@ -8,21 +8,24 @@
 | R3 | 1: leer `items.jsonl` desde el tablero (38 MB por corrida). 2: buscar en los grupos (sus enlaces son ocho a lo más). 3: leer solo gob.pe (no tiene lo que un ministro dice a la prensa). Elegida 4: armar la lista al publicar, con todo el histórico, y dejarla en `clusters.json`, que el tablero ya baja | `test_declaraciones.py` |
 | R4 | Abajo | Las pruebas que se nombran |
 | R5 | Con la fila en el contrato, «Impacto humano» pasaba de «Sin cifra al día» a mostrar una declaración como si fuera su dato. Ahora no entra en `indicadores` y la pantalla la pide aparte | `tablero-declaraciones.test.mjs` |
-| R6 | La regla se escribió con titulares del 10 al 28 de diciembre y se midió con los 74 que eligió del 1 de octubre al 9 de diciembre: 65 aciertos, 88 % (de 79 a 93 %) | `test_la_regla_acierta_en_85_de_cada_100_titulares_etiquetados` |
-| R7 | T301 y T302 | Sin prueba: son lo que se pierde |
+| R6 | La regla se escribió con titulares del 10 al 28 de diciembre y se midió con los 74 que eligió del 1 de octubre al 9 de diciembre: 63 aciertos, 85 % (de 75 a 92 %) | `test_la_regla_acierta_en_85_de_cada_100_titulares_etiquetados` |
+| R6b | La revisión independiente vetó dos cosas. La lista usaba todas las versiones de una nota, y un titular ya corregido seguía saliendo. Y bastaba con nombrar a una autoridad para atribuirle la cifra. Ahora se usa la versión vigente y la autoridad tiene que hablar o decidir | `test_el_sitio_publica_la_lista_con_el_titular_corregido_y_no_con_el_de_antes`, `test_nombrar_a_una_autoridad_no_es_citarla` |
+| R7 | T310, T311 y T312 | Sin prueba: son lo que se pierde |
 | R8 | `docs/tablero/externo.md`, `docs/arquitectura.md`. Volver atrás: revertir el commit. Hasta que el sitio se publique con este cambio, la fuente dice que no se pudo leer | `test_una_copia_vieja_se_dice_y_una_sin_la_lista_no_pasa_por_un_dia_sin_declaraciones` |
 
 ## Decision red team
 
 1. Una declaración se toma por un dato oficial. Fixed: sin valor ni nivel, con «quién», el medio y la hora, y fuera de todo conteo y color.
-2. Un pedido, un pronóstico o lo de otro país pasa por declaración. Fixed para las formas de la prueba `test_un_pedido_un_pronostico_o_lo_de_otro_pais_no_es_una_declaracion`; quedan errores (T301).
-3. Diez medios repiten un anuncio y llenan la lista. Fixed: una por tema y lugar, la más nueva, hasta 12.
+2. Un pedido, un pronóstico o lo de otro país pasa por declaración. Fixed para las formas de la prueba `test_un_pedido_un_pronostico_o_lo_de_otro_pais_no_es_una_declaracion`; quedan errores (T310).
+3. Diez medios repiten un anuncio y llenan la lista. Fixed: una por tema y lugar, la más nueva, hasta 15; en las cifras, una por autoridad.
 4. El lugar sale del medio y no del hecho: uno de Huánuco cuenta lo que pasa en Arequipa. Fixed: el lugar es el que nombra el titular.
 5. La autoridad se equivoca o se desdice. Gap: se muestra con su hora y desaparece a los tres días; el tablero no juzga quién tiene razón.
+6. Cambiar los ocho enlaces de cada grupo cambia otro número. Fixed al decirlo: `titulares-transporte:PE` pasa de 19 a 26 notas en la copia de prueba, y Áncash de 4 a 8, porque antes las notas nuevas de un grupo grande no se contaban.
 
 ## Compensaciones
 
 | N.º | Fecha | Qué se decidió | Qué se pierde | Por qué se acepta | Cuándo se revisa |
 |---|---|---|---|---|---|
-| T301 | 2026-12-28 | Una regla de palabras sobre el titular decide qué es una declaración | Cerca de una de cada diez no lo es, y no se sabe cuántas quedan fuera. El texto es del medio, no una cita, y la hora es la de la nota | Callarlas dejaba sin mostrar lo más grave del día; cada una lleva su enlace | Cuando haya 50 titulares nuevos etiquetados por una persona |
-| T302 | 2026-12-28 | Sale una declaración por tema y lugar, la más nueva | Si dos autoridades dan cifras distintas el mismo día, se ve solo la última | Sin eso, la misma emergencia eléctrica ocupaba once filas | Si alguien pide ver las dos versiones |
+| T310 | 2026-12-28 | Una regla de palabras sobre el titular decide qué es una declaración | Alguna no lo es (cerca de una de cada siete con la primera regla; la de hoy no se midió con titulares nuevos) y no se sabe cuántas quedan fuera. Las evacuaciones preventivas no salen. El texto es del medio, no una cita, y la hora es la de la nota | Callarlas dejaba sin mostrar lo más grave del día; cada una lleva su enlace | Cuando haya 50 titulares nuevos etiquetados por una persona |
+| T311 | 2026-12-28 | Sale una declaración por tema y lugar, la más nueva; en las cifras, una por autoridad | Si dos autoridades hablan de la misma vía o evacuación, se ve solo la última | Sin eso, la misma emergencia eléctrica ocupaba once filas | Si alguien pide ver las dos versiones |
+| T312 | 2026-12-28 | Vale el titular de cualquier medio peruano que ya lee el sitio | Un titular equivocado de un medio chico puede tapar durante horas uno correcto de otro | Todos llevan medio, hora y enlace, y ninguno entra en un conteo | Si se ve un caso |

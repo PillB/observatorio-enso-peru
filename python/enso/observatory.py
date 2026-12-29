@@ -3356,7 +3356,7 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
                                                "since": min((i["first_seen"] for i in items), default=None),
                                                **({"restarted": True} if not complete else {})}},
         "clusters": {"days": 14, "clusters": N.cluster(items, now, current=found + restored), "departmentNames": department_names(),
-                     "declaraciones": declaraciones(items, now)},
+                     "declaraciones": declaraciones(N.vigentes(items, found + restored), now)},
         "geo": {"items": {"generatedAt": now.isoformat(timespec="seconds"), "items": listed},
                 "official": GO.official_ids(items, now, N.FEED_BY_ID), "overrides": {"source": ov_source, "overrides": overrides},
                 "quality": geo_quality, "ubigeo": GO.console_gazetteer()},

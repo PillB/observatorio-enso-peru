@@ -3,7 +3,7 @@
  "como": "Todos los que eligió la primera regla entre el 1 de octubre y el 9 de diciembre de 2026, sin repetir; esa regla se escribió con los del 10 al 28 de diciembre. Los etiquetó Claude, no una persona",
  "titulares": [
   {
-   "titular": "Keiko Fujimori En Arequipa: Supervisa Evacuación De Pasajeros Tras Bloqueo En Panamericana Sur | EC Newhook (4SAuwOGRev)",
+   "titular": "Keiko Fujimori En Arequipa: Supervisa Evacuación De Pasajeros Tras Bloqueo En Panamericana Sur",
    "acierta": false
   },
   {
@@ -192,7 +192,7 @@
   },
   {
    "titular": "Gobierno refuerza acciones de rescate y evacuación de aguas ante intensas lluvias en Piura",
-   "acierta": true
+   "acierta": false
   },
   {
    "titular": "Sutran exhorta a conductores evitar atravesar desniveles inundados o vías bloqueadas por huaicos y lluvias",
@@ -296,7 +296,7 @@
   },
   {
    "titular": "Comando FEN inspecciona cuencas ciegas de El Chilcal e Ignacio Merino en Piura para acelerar la evacuación de aguas",
-   "acierta": true
+   "acierta": false
   }
  ]
 }

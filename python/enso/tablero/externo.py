@@ -76,7 +76,7 @@ def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], 
 
 def _estado_de(fuente: Fuente, indicadores: list[dict]) -> str:
     """Una fuente de hechos que se leyó bien y no trae ninguno está al día: no hubo protestas, no es una falla."""
-    if not indicadores and fuente.max_horas == HORAS_HECHO:
+    if not indicadores and (fuente.max_horas == HORAS_HECHO or fuente is ext_sitio.DICHOS):
         return "ok"
     vistos = {i["estado"] for i in indicadores}
     return "ok" if "vigente" in vistos else "atrasado" if "atrasado" in vistos else "sin_dato"

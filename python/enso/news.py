@@ -921,15 +921,17 @@ def _shown(its: list[dict]) -> list[dict]:
     return its if len(its) <= ENLACES else [its[0], *its[1 - ENLACES:]]
 
 
+def vigentes(items: list[dict], current: Iterable[dict] = ()) -> list[dict]:
+    """Cada nota una vez, aunque tenga otro enlace o titular: la versión que el feed trae hoy, o la última vista."""
+    current = list(current)
+    return _display_versions(latest_versions(items, current), _shared_links(items) | _shared_links(current))
+
+
 def cluster(items: list[dict], now: datetime, days: int = 14, current: Iterable[dict] = ()) -> list[dict]:
     """Grupos de entradas similares de los últimos ``days`` días, más recientes primero. ``current``: las entradas
     leídas en esta corrida (``latest_versions``)."""
     since = (now - timedelta(days=days)).isoformat()
-    # La misma nota con otro enlace o titular, una vez: la versión que el feed trae hoy, o la última vista.
-    current = list(current)
-    shared = _shared_links(items) | _shared_links(current)
-    items = _display_versions(latest_versions(items, current), shared)
-    recent = sorted((i for i in items if (i.get("published") or i["first_seen"]) >= since),
+    recent = sorted((i for i in vigentes(items, current) if (i.get("published") or i["first_seen"]) >= since),
                     key=lambda i: i.get("published") or i["first_seen"])
     groups: list[dict] = []
     for it in recent:

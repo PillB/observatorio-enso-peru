@@ -7,12 +7,12 @@ export const esDeclaracion = (i) => /^declaracion(?:es)?:/.test(i.id);
 
 /** Con más de tres días, o con el robot callado un día, ya no se muestra como lo que se dice hoy. */
 const HORAS = 72, HORAS_SIN_ROBOT = 24;
-/** ``_declaracion`` en ext_sitio.py lo escribe siempre igual: «Quién: «titular» (medio)». */
-const TEXTO = /^(.+?): «(.+)» \((.*)\)$/s;
+/** ``_declaracion`` en ext_sitio.py lo escribe siempre igual: ««titular» (medio). Autoridad: quién». */
+const TEXTO = /^«(.+)» \((.*)\)\. Autoridad: (.+)$/s;
 
 function deUna(i) {
   const m = TEXTO.exec(i.nombre);
-  return m && { id: i.id, quien: m[1], titular: m[2], medio: m[3], tema: i.unidad, lugar: i.ambito, hora: i.datosHasta, enlace: i.enlace };
+  return m && { id: i.id, quien: m[3], titular: m[1], medio: m[2], tema: i.unidad, lugar: i.ambito, hora: i.datosHasta, enlace: i.enlace };
 }
 
 /** ``[{ quien, titular, medio, tema, lugar, hora, enlace }]``, la más nueva primero. ``hora`` es la de la nota, no la de la
