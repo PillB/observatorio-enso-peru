@@ -67,7 +67,7 @@ export function alMomento(doc, now = Date.now()) {
   if (!m) return doc;
   const by = Object.fromEntries((m.segments || []).map((s) => [s.code, s]));
   const segments = doc.segments.map((s) => ({ ...s, ...by[s.code] })).sort((a, b) => a.position - b.position);
-  return { ...doc, momentAt: m.at, segments, counts: m.counts, timeline: m.timeline, summary: m.summary, headline: m.headline, whatsapp: m.whatsapp };
+  return { ...doc, momentAt: m.at, segments, counts: m.counts, timeline: m.timeline, summary: m.summary, headline: m.headline, whatsapp: m.whatsapp, unplaced: m.unplaced };
 }
 
 /** Milisegundos hasta el próximo momento en que cambia algo, o null si no queda ninguno. */
@@ -237,9 +237,9 @@ function visibleRows(doc, st) {
   return st.all ? doc.segments : doc.segments.filter((s) => s.rank >= 0).slice(0, TOP);
 }
 
-/** Sin filas. Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
+/** Sin filas. Un aviso sin un departamento legible no está en ninguna: lo dice la nota (``unplaced_text``, boletin.py). Con «en rojo» elegido y la pestaña abierta, al terminar el último rojo la tabla decía que ningún
  * departamento tiene avisos, con otros en naranja o a la espera de la próxima actualización. */
-export const emptyText = (st) => (st.level === null ? 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
+export const emptyText = (st, doc) => (st.level === null ? doc?.unplaced || 'Ningún departamento tiene avisos oficiales vigentes o próximos relacionados con El Niño.'
   : 'Ningún departamento tiene ahora el nivel elegido. Toque «Quitar el filtro» para ver los demás.');
 
 function tableHead(doc, st) {
@@ -271,9 +271,9 @@ function table(doc, st, now) {
   const green = doc.segments.filter((s) => s.rank < 0);
   return html`<div class="table-wrap"><table class="data bol-table"><caption class="visually-hidden">${tableHead(doc, st)}. Orden: ${(doc.order || []).join('; ')}</caption>
     <thead><tr><th scope="col">#</th><th scope="col">Departamento</th><th scope="col">Qué podría pasar · dónde</th><th scope="col">Cuándo</th><th scope="col">Fuente oficial</th><th scope="col">Distritos en riesgo (CENEPRED)</th><th scope="col">Daños 72 h</th></tr></thead>
-    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st)}</td></tr>`}</tbody></table></div>
+    <tbody>${rows.length ? rows.map((s) => segRow(s, events, now)) : html`<tr><td colspan="7">${emptyText(st, doc)}</td></tr>`}</tbody></table></div>
     ${tieNote(doc, st)}
-    ${!st.all && st.level === null && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
+    ${!st.all && st.level === null && !doc.unplaced && green.length ? html`<p class="muted small bol-green">Sin avisos relacionados con El Niño: ${joinEs(green.map((s) => s.name))}.</p>` : ''}`;
 }
 
 /** Las correcciones que valen hoy (python/enso/correcciones.py): quien vio el error en el sitio también se entera. En papel, solo
@@ -286,11 +286,14 @@ function correctionsBlock(doc) {
     <p class="print-only">Detalle en la pestaña Boletín del sitio.</p></div>`);
 }
 
+/** El enlace de un cambio a lo que publicó la institución (``_official_link``, boletin.py). */
+const officialLink = (c) => (c.url ? html` <a href="${safeUrl(c.url)}" target="_blank" rel="noopener">Fuente oficial</a>` : '');
+
 function changesBlock(doc) {
   const ch = (doc.changes || []).filter((c) => c.rule !== 'inicial');
   if (!ch.length) return '';
   const same = doc.editionAt && doc.editionAt !== doc.cutoff, { van, faltan } = corta(ch, 6);
-  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}</li>`)}</ul>${ch.length > 3 ? html`<p class="print-only">Y ${ch.length - 3} más, en la pestaña Boletín del sitio.</p>` : ''}${faltan ? html`<p class="small no-print">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
+  return html`<div class="bol-changes" role="note"><strong>Qué cambió en la edición N° ${doc.edition}${same ? ` (${when(doc.editionAt)})` : ''}:</strong><ul>${van.map((c) => html`<li><span class="lvl lvl-s lvl-${TIER[c.tier]?.[1] || 'un'}">${TIER[c.tier]?.[0] || c.tier}</span> ${c.text}${officialLink(c)}</li>`)}</ul>${ch.length > 3 ? html`<p class="print-only">Y ${ch.length - 3} más, en la pestaña Boletín del sitio.</p>` : ''}${faltan ? html`<p class="small no-print">Y ${faltan} cambios más. <button type="button" class="linkish" data-open="bol-recent">Ver todos los cambios</button></p>` : ''}</div>`;
 }
 
 function enfenLine(doc, now) {
@@ -394,7 +397,7 @@ function probStack(doc) {
 function depCards(doc, st, now) {
   const events = Object.fromEntries((doc.events || []).map((e) => [e.key, e]));
   const rows = visibleRows(doc, st);
-  if (!rows.length) return html`<p>${emptyText(st)}</p>`;
+  if (!rows.length) return html`<p>${emptyText(st, doc)}</p>`;
   return html`<ol class="fc-cards">${rows.map((s) => {
     const sc = s.scenario;
     const pct = sc.districts ? Math.round((100 * sc.muyAlto) / sc.districts) : 0;
@@ -471,7 +474,7 @@ export function depDetail(doc, code, now) {
   const reps = (doc.reports || []).filter((r) => (r.deps || []).includes(code));
   const sc = s.scenario;
   return html`<div class="bol-depcard" role="region" aria-label="${s.name}"><div class="section-head"><strong>${s.position}. ${s.name}</strong> ${chip(s, true)}<button type="button" class="linkish" data-close>Cerrar</button></div>
-    ${s.rank < 0 ? html`<p class="small">Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.</p>`
+    ${s.rank < 0 ? html`<p class="small">${doc.unplaced || 'Ninguna institución tiene un aviso vigente o próximo relacionado con El Niño aquí. No quiere decir que no haya peligro.'}</p>`
       : html`<p class="small">${s.hazards.join(' · ')} · ${segWhen(s, now)}${s.places.length ? ` · ${joinEs(s.places)}` : ''}</p>
         ${avisos(van)}${faltan ? html`<details class="small"><summary>Ver ${faltan} avisos más</summary>${avisos(evs.slice(van.length))}</details>` : ''}`}
     ${damageReports(s, reps)}
@@ -509,7 +512,7 @@ function deliveryCard(doc) {
     <details class="more"><summary>Cuándo llega un correo</summary><p>Cada actualización arma una edición nueva solo si algo cambió.</p>
       <div class="table-wrap"><table class="data bol-rules"><thead><tr><th scope="col">Situación</th><th scope="col">Qué se hace</th></tr></thead>
       <tbody>${(doc.rules || []).map((r) => html`<tr><td>${r.when}</td><td><span class="lvl lvl-s lvl-${TIER_MAIL[r.tier]?.[1] || 'un'}">${TIER_MAIL[r.tier]?.[0] || r.tier}</span></td></tr>`)}</tbody></table></div></details>
-    ${recent.length > 1 ? html`<details class="more" id="bol-recent"><summary>Ediciones anteriores y sus cambios (${recent.length})</summary><ol class="bol-recent">${recent.map((r) => html`<li><details><summary><strong>N° ${r.edition}</strong> · ${when(r.at)} · ${(r.changes || []).length} ${(r.changes || []).length === 1 ? 'cambio' : 'cambios'}</summary><ul>${(r.changes || []).map((c) => html`<li>${c.text}</li>`)}</ul></details></li>`)}</ol></details>` : ''}
+    ${recent.length > 1 ? html`<details class="more" id="bol-recent"><summary>Ediciones anteriores y sus cambios (${recent.length})</summary><ol class="bol-recent">${recent.map((r) => html`<li><details><summary><strong>N° ${r.edition}</strong> · ${when(r.at)} · ${(r.changes || []).length} ${(r.changes || []).length === 1 ? 'cambio' : 'cambios'}</summary><ul>${(r.changes || []).map((c) => html`<li>${c.text}${officialLink(c)}</li>`)}</ul></details></li>`)}</ol></details>` : ''}
   </section>`;
 }
 
