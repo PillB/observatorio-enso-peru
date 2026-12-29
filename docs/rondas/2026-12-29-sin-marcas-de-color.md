@@ -29,8 +29,8 @@ vista más limpia, y revisar las explicaciones y anotaciones.
 | T499 | Camas libres dice cuántos departamentos no tienen ninguna de UCI, y al pasar, cuáles | El país en verde los escondía | Un renglón más |
 | T500 | Medicinas dice al pasar que la visita suele ser anterior a la nota | «30 días» parecía la fecha de la falta | Solo se lee al pasar |
 | T501 | «Sin dato de Piura», «sin UCI libre» y dónde están las camas con dengue se dicen también al mirar un periodo | El total desde noviembre, que es lo que se ve al abrir, los borraba | En una pantalla de menos de 640 píxeles de alto van solo en la «i» |
-| T540 | Si faltan reportes del COEN por leer, lo dicen la tarjeta de fallecidos y la fuente del titular | 64 donde ayer había 90, sin decir por qué | Tres palabras más en ese renglón |
-| T541 | La flecha de las camas busca el día por su fecha | Exigir que la historia llegue hasta hoy: solo llega hasta ayer, y la flecha desaparecía | Ninguno |
+| T550 | Si faltan reportes del COEN por leer, lo dicen la tarjeta de fallecidos y la fuente del titular | 64 donde ayer había 90, sin decir por qué | Tres palabras más en ese renglón |
+| T551 | La flecha de las camas busca el día por su fecha | Exigir que la historia llegue hasta hoy: solo llega hasta ayer, y la flecha desaparecía | Ninguno |
 
 En la sala, la pantalla entra entera con una letra más ancha, con las marcas o sin ellas. Con ellas, antes el día de prueba más cargado se pasaba 22
 píxeles: «camas con dengue» bajaba a un segundo renglón. La clave dice ahí «oficial» y «del equipo», para que quepa junto al periodo que se mira.
