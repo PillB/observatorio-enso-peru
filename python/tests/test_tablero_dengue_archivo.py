@@ -1159,6 +1159,19 @@ def test_las_tablas_de_dos_anios_con_la_misma_fecha_se_recuerdan_las_dos(tmp_pat
     assert (cortes["2027-01-08"]["anio"], cortes["2027-01-08"]["otro"]["anio"]) == (2027, 2026) and "otro" not in cortes["2027-01-08"]["otro"]
 
 
+def test_la_tabla_del_anio_que_quedo_en_segundo_lugar_tambien_sirve_para_comparar(tmp_path):
+    """El 14 la sala muestra 2027 y luego, con la misma fecha, 2026. Falla si al día siguiente se acepta una tabla de 2027 con nueve veces los casos, si no se
+    nota que trae los mismos con otra fecha, o si se pierde el aviso que nació con la primera."""
+    nuevo = den_sala.Lectura(date(2027, 1, 14), 2027, {"150101": [900], "200101": [90]}, [990], [])
+    den_archivo.archiva(tmp_path, nuevo, cortes := {}, [suyo := {"codigo": "den-salto", "texto": "de 2027"}])
+    den_archivo.archiva(tmp_path, den_sala.Lectura(date(2027, 1, 14), 2026, DICIEMBRE, [1080] * 51, []), cortes, [])
+    otro_dia = nuevo._replace(corte=date(2027, 1, 15))
+    assert [a["codigo"] for a in den_archivo.sin_novedad(otro_dia, cortes)[1]] == ["den-corte-repetido"]
+    assert den_archivo.recuerda(cortes, otro_dia.corte, []) == [suyo]
+    with pytest.raises(den_archivo.Rechazada):
+        den_archivo.compara(otro_dia._replace(casos={c: [9 * n for n in v] for c, v in nuevo.casos.items()}, pais=[8910]), cortes, tmp_path)
+
+
 @pytest.mark.parametrize("dia, desde", [(14, "2026-10-28"), (21, "2027-01-21")])
 def test_en_enero_tampoco_se_dice_mas_de_doce_semanas_desde_el_mismo_corte(tmp_path, dia, desde):
     """Piura falta desde el 28 de octubre, el año se cerró con todos sus casos y en enero sigue sin traer ninguno. Falla si a los 84 días se la sigue diciendo
