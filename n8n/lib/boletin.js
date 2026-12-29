@@ -239,6 +239,9 @@ function netSentence(last, segment, from, to) {
 
 const withoutLink = ({ url, ...rest }) => rest;
 
+/** Una subida no enlaza un aviso que el mismo correo da por cancelado: si el nivel sigue, es por otro. */
+const linkInForce = (net, ended) => ([...ended.keys()].some((c) => listOf(net?.events).includes(c.key)) ? withoutLink(net) : net);
+
 /**
  * El cambio neto de un departamento entre dos correos, o null si no hay nada que contar. ``segment``: cómo está ahora, que puede no ser
  * lo que dice su última frase. Si un aviso nuevo lo volvió a subir, lo cuenta la línea del aviso, y «baja de rojo a amarillo» sería
@@ -351,7 +354,7 @@ function consolidate(changes, segments = {}, corrected = {}) {
   const falls = new Map(lines.filter(isEnd).map((c) => [c, []]));
   const place = (g) => {
     const { dep, within } = lastOf(g);
-    const net = sinceLastMail(g, segments[dep], lines, corrected[dep] ?? Infinity);
+    const net = linkInForce(sinceLastMail(g, segments[dep], lines, corrected[dep] ?? Infinity), falls);
     const end = net?.rule === 'departamento-baja' && net.unread === undefined && within?.base ? falls.get(within) : null;
     end?.push(net);
     return end ? null : net;

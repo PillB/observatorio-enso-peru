@@ -1136,7 +1136,7 @@ def test_a_change_without_a_safe_link_goes_without_it():
     doc = _edition(_edition(None), {**_read("senamhi-avisos", "tabla", num=542), "url": "javascript:alert(1)"})
     assert "url" not in doc["changes"][0] and "javascript" not in json.dumps(doc)
     new = {"rule": "escenario-nuevo"}
-    assert B._official_link(new, {**doc, "scenario": {"url": "javascript:alert(1)"}}) is None is B._official_link({"rule": "otra"}, doc)
+    assert B._official_link(new, {**doc, "scenario": {"url": "javascript:alert(1)"}}) == {} == B._official_link({"rule": "otra"}, doc)
     doc["recent"][0]["changes"][0]["url"] = 'https://x.pe/" onclick="x'  # una edición anterior ya publicada
     assert "onclick" not in B.atom_feed(doc, "https://o.pe")
 
@@ -1311,3 +1311,13 @@ def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
     assert "por lluvias, huaicos, oleaje y caudal" in B._levels_text(segs, cuenta)
     segs[0]["hazards"] += ["viento"]
     assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
+
+
+@pytest.mark.parametrize("first,then", [({"2": ["240101"]}, {"1": ["200101"]}), ({"1": ["240101"]}, {"2": ["200101"]})])
+def test_a_warning_that_starts_gives_no_place_a_level_that_no_map_gives(first, then):
+    """El aviso dice rojo y sus mapas llegan a naranja: «rojo en Tumbes (nivel según los mapas del SENAMHI)» era falso."""
+    row = _read("senamhi-avisos")
+    row["detail"] = {"zones": [{"from": "2026-11-10T05:00:00Z", "until": "2026-11-11T04:59:00Z", "levels": first},
+                               {"from": "2026-11-11T05:00:00Z", "until": "2026-11-12T04:59:00Z", "levels": then}]}
+    line = B._starting_line(_edition(None, row)["events"][0], NOW)
+    assert line.startswith("Empieza el aviso rojo del SENAMHI: lluvias intensas en ") and "(en sus mapas, naranja)" in line, line

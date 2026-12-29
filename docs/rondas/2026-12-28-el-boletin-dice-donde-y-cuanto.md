@@ -64,6 +64,12 @@ horas; dos revisores lo encontraron con el aviso rojo N° 462. Ahora cuentan tod
 descartan un nivel (`WITHOUT_LEVEL`, la misma lista que `SIN_NIVEL` de `lib/aviso-lugar.js`): `test_the_subject_is_not_calm_with_a_warning_whose_level_is_not_known`
 y `test_the_site_and_the_bulletin_agree_on_what_has_no_level`. Va también al lado de «0 en rojo, 1 en naranja», que tampoco se sabe.
 
+**Al unirlo con las correcciones y los cambios netos (#321).** 12. Una revisión (ADV, DOM, SEC, PRL) de la unión encontró cuatro fallas. Fixed:
+un aviso rojo con mapas que solo llegan a naranja salía «rojo en Tumbes (nivel según los mapas)»
+(`test_a_warning_that_starts_gives_no_place_a_level_that_no_map_gives`); una subida que sigue siendo cierta enlazaba el aviso corregido
+(`test_a_rise_that_was_true_does_not_link_the_warning_that_was_wrong`), y en el correo de varias ediciones, uno ya cancelado; la línea
+escrita de nuevo perdía su enlace (`test_a_line_that_is_written_again_keeps_its_link`). Un cambio neto lleva enlace solo si dice lo mismo que su última edición.
+
 **Lo que queda.** Cuando los mapas de un aviso terminan y el aviso sigue, el cambio dice «Tumbes baja de rojo a sin avisos»: el resumen y el asunto sí lo nombran.
 
 ## Compensaciones

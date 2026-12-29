@@ -524,10 +524,11 @@ def _peak(ev: dict, now: datetime) -> tuple[int, dict[tuple, list[str]]]:
 def _starting_line(e: dict, cutoff: Optional[datetime]) -> str:
     """La línea de un aviso que empieza. Si su nivel más alto llega después, primero va el de ese día: «Empieza el aviso del
     SENAMHI: lluvias intensas, el mar 10 nov naranja en Tumbes; rojo en Piura, desde mié 11 nov, 00:00.» El de cada día lo dan los
-    mapas. Va la fecha y no «hoy», porque el correo puede salir otro día."""
+    mapas. Va la fecha y no «hoy», porque el correo puede salir otro día. Si el aviso dice más que todos sus mapas, no se le pone a un lugar
+    un nivel que ningún mapa le da."""
     today = {d: rank_now_in(e, d) for d in e["deps"]}
-    top, peak = max(today.values(), default=0), _reach(e)
-    if top in (0, peak):
+    top, peak = max(today.values(), default=0), max((rank_later_in(e, d) for d in e["deps"]), default=0)
+    if not 0 < top < peak == _reach(e):
         return aviso_line(e, "Empieza el aviso", cutoff)
     here = join_es([DEP_NAMES[d] for d, r in today.items() if r == top], 3)
     then = e["level"] if e["rank"] == peak else LEVELS[peak][1]  # un boletín con «Varios niveles» no trae uno propio
@@ -1646,21 +1647,27 @@ def _page(e: dict) -> Optional[str]:
 def _behind(c: dict, evs: list[dict]) -> list[dict]:
     """Los avisos detrás de un cambio. Un departamento sube por los del nivel que la línea dice, y no por los más bajos ni por uno
     que empieza mañana; si baja, por ninguno: el aviso ya no está."""
-    keys = c["events"] if c["rule"] == "departamento-sube" else [c.get("key")]
+    keys = c.get("events", []) if c["rule"] == "departamento-sube" else [c.get("key")]
     return [e for e in evs if e["key"] in keys]
 
 
-def _official_link(c: dict, doc: dict) -> Optional[str]:
+def event_link(c: dict, evs: Iterable[dict]) -> dict:
+    """``{"url": …}`` del primer aviso detrás de un cambio que tiene una página, o nada."""
+    url = next(filter(None, map(_page, _behind(c, list(evs)))), None)
+    return {"url": url} if url else {}
+
+
+def _official_link(c: dict, doc: dict) -> dict:
     """Lo que publicó la institución y explica un cambio: el aviso, el comunicado, el escenario."""
     block = {**(doc.get("enso") or {}), "escenario": doc.get("scenario")}.get(c["rule"].split("-")[0])
     if block:
-        return safe_url(block.get("url"))
-    return next(filter(None, map(_page, _behind(c, doc["events"]))), None)
+        return {"url": url} if (url := safe_url(block.get("url"))) else {}
+    return event_link(c, doc["events"])
 
 
 def _linked(changes: list[dict], doc: dict) -> list[dict]:
     """Los cambios con su enlace, los que tienen uno."""
-    return [{**c, **({"url": url} if (url := _official_link(c, doc)) else {})} for c in changes]
+    return [{**c, **_official_link(c, doc)} for c in changes]
 
 
 def _falls(d: dict) -> str:

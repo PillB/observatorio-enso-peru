@@ -3,5 +3,5 @@ enso-n8n-recolector 855e5efd27
 enso-n8n-vigilante 2426cf4fe5
 enso-n8n-reloj fde2105000
 enso-n8n-extractor 94725b2538
-enso-n8n-boletin a59f2fb172
-enso-n8n-boletin-confirmar a3f111555a
+enso-n8n-boletin 1aa97408e7
+enso-n8n-boletin-confirmar 1dc12164e1

@@ -96,6 +96,15 @@ test('el cambio neto entre dos correos lleva el enlace solo si dice lo mismo que
   assert.ok(!('url' in net([up(5, 0, 2), up(6, 2, 3)], 1)));
 });
 
+test('una subida no enlaza el aviso que el mismo correo da por cancelado', () => {
+  const up = { rule: 'departamento-sube', dep: '20', deps: ['20'], edition: 5, from: 1, rank: 2, tier: 'inmediata', text: 'Piura sube.', url: 'https://x.pe/462', events: ['s:462'] };
+  const end = { rule: 'aviso-cancelado', key: 's:462', deps: ['20'], edition: 6, tier: 'inmediata', oldRank: 2, text: 'Cancelado: Aviso N° 462 (SENAMHI).', url: 'https://x.pe/462' };
+  const link = (changes) => L.consolidate(changes, { 20: { name: 'Piura', rank: 2, hazards: [], now: true } }).find((c) => c.dep === '20').url;
+  assert.equal(link([up]), 'https://x.pe/462');
+  assert.equal(link([up, end]), undefined);
+  assert.equal(link([{ ...up, events: ['s:480'], url: 'https://x.pe/480' }, end]), 'https://x.pe/480');
+});
+
 test('un enlace con «$» sale igual, sin copiar en medio un trozo del correo', () => {
   const odd = 'https://x.pe/$`a?b=$&c=$1';
   const r = L.decide(doc(6, [{ edition: 6, changes: [{ ...imm('Nuevo aviso rojo en Piura.'), url: odd }] }]), CFG, { lastEdition: 5 }, NOW);
