@@ -377,6 +377,19 @@ def test_una_capa_se_juzga_desde_cinco_aparatos_con_lluvia(mojados, mal):
     leido = {(1, str(k)): 0.0 for k in range(9)}
     guardado = {(INICIO, str(k)): float(k < mojados) for k in range(9)}
     assert archivo._compara(leido, INICIO, guardado) == (set(), mal)
+    capa = {(1, str(k)): float(k < mojados) for k in range(9)}
+    assert archivo._casi_secas(capa) == {1} - mal
+
+
+def test_un_dia_seco_atado_por_las_sumas_entra_aunque_otra_capa_quede_a_medias(red_comun, tmp_path, monkeypatch):
+    """La 15 sigue siendo la de ayer y su semana no cuadra. El día nuevo casi no llovió: el archivo no lo contradice y sus sumas sí
+    cuadran, así que no tiene por qué esperar."""
+    m = Mundo(red_comun)
+    m.llueve(lambda n: 0.0 if n == 1 else 0.4)
+    m, carpeta = _empieza(m, tmp_path, monkeypatch)
+    prec, suma = _buena(m, 1)
+    assert "capas_a_medias" in _corre(carpeta, _dia(1), ({**prec, 15: _buena(m, 0)[0][15]}, suma))
+    assert m.guardado(carpeta) == ([], _dia(1), set())
 
 
 def test_sin_la_ultima_semana_no_se_da_por_buena_la_lectura_entera(red_comun, tmp_path, monkeypatch):
