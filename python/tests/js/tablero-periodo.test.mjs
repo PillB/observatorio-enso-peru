@@ -57,7 +57,7 @@ test('«Hoy» deja cada número como estaba, y volver de un periodo no pierde na
   assert.notDeepEqual(dice(ida), dice(vuelta));
 });
 
-test('un corte de agua cuenta el día en que empezó, y se compara con las mismas fechas del año pasado', () => {
+test('un corte de agua cuenta el día en que empezó, y se compara con las mismas semanas del año pasado', () => {
   const serie = { desde: '2026-11-01', dias: 1, valores: dias(58, (k) => (k < 51 ? 40 : 20)), haceUnAno: dias(58, 30) };
   const { temporada, semana, hoy } = enCada('agua', agua(serie));
   assert.equal(temporada.grande, '2180'); // 51 × 40 + 7 × 20
