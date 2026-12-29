@@ -25,6 +25,8 @@ export function cauces({ avisa, pide = pideJson }) {
 }
 
 const linea = (clase, nombre) => ([n, d]) => html`<path class="${clase}" d="${d}"><title>${n || nombre}</title></path>`;
+/** El borde claro que va debajo de los trazos: sin él, el azul se pierde sobre los tonos oscuros y sobre el rojo de un aviso. */
+const borde = (clase, ...listas) => html`<path class="tb-orilla ${clase}" d="${listas.flat().map(([, d]) => d).join('')}"></path>`;
 const queEs = ([, , nivel, tipo, cauce, distrito, peligros]) => `${tipo} ${cauce}, ${distrito}: punto crítico, peligro ${PUNTO[nivel]}${peligros ? `. ${peligros}` : ''}`;
 /** Los de peligro muy alto van al final: si dos se tapan, se ve el peor. */
 const porNivel = (puntos) => [...puntos].sort((a, b) => a[2] - b[2]);
@@ -33,11 +35,11 @@ const porNivel = (puntos) => [...puntos].sort((a, b) => a[2] - b[2]);
 export function dibujaCauces(doc, ancho) {
   if (!doc) return '';
   const { rios, anchos = [], chicos = [], quebradas = [], conPunto = [], puntos = [] } = doc, r = ancho * 0.009;
-  return html`<g class="tb-cauces">${quebradas.map(linea('tb-qda', 'Quebrada sin nombre en la Carta'))}${chicos.map(linea('tb-qda', 'Río'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}${conPunto.map(linea('tb-qda-p', 'Quebrada sin nombre en la Carta'))}${porNivel(puntos).map((p) => html`<circle class="tb-pc-${p[2]}" cx="${p[0]}" cy="${p[1]}" r="${r}"><title>${queEs(p)}</title></circle>`)}</g>`;
+  return html`<g class="tb-cauces">${borde('tb-orilla-f', quebradas, chicos)}${borde('tb-orilla-g', anchos, rios, conPunto)}${quebradas.map(linea('tb-qda', 'Quebrada sin nombre en la Carta'))}${chicos.map(linea('tb-qda', 'Río'))}${anchos.map(linea('tb-rio-a', 'Río'))}${rios.map(linea('tb-rio', 'Río'))}${conPunto.map(linea('tb-qda-p', 'Quebrada sin nombre en la Carta'))}${porNivel(puntos).map((p) => html`<circle class="tb-pc-${p[2]}" cx="${p[0]}" cy="${p[1]}" r="${r}"><title>${queEs(p)}</title></circle>`)}</g>`;
 }
 
 const cuantos = (puntos, nivel) => fmtNumber(puntos.filter((p) => p[2] === nivel).length);
-const FUENTE_RED = 'Trazo: Carta Nacional del IGN, sin fecha de edición publicada.';
+const FUENTE_RED = 'Trazo: cartografía del IGN, sin fecha de edición publicada. No indican que hoy haya un aviso.';
 function dichoDepto(puntos, depto) {
   if (!puntos) return '';
   if (!puntos.length) return `La ANA no lista puntos críticos en ${DEP_NAMES[depto]} (periodo ${PERIODO}).`;
@@ -48,8 +50,9 @@ function dichoDepto(puntos, depto) {
 export function pieCauces({ cauces: c, depto }) {
   if (!c) return '';
   if (!c.doc) return html`<p class="tb-nota tb-pie-cauces" role="status">${c.falla ? 'Los ríos no cargaron; se vuelven a pedir cada minuto.' : 'Cargando los ríos…'}</p>`;
-  if (!depto) return html`<p class="tb-nota tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales (IGN). Toque un departamento para ver sus quebradas.</p>`;
-  return html`<p class="tb-nota tb-pie-cauces"><i class="tb-m-rio"></i>Río <i class="tb-m-qda"></i>Quebrada${c.doc.puntos?.length ? html` <i class="tb-m-pc3"></i>Punto crítico muy alto <i class="tb-m-pc2"></i>Alto` : ''}. ${dichoDepto(c.doc.puntos, depto)} ${FUENTE_RED} No indican que hoy haya un aviso.</p>`;
+  if (!depto) return html`<p class="tb-nota tb-pie-cauces"><i class="tb-m-rio"></i>Ríos principales. ${FUENTE_RED} Toque un departamento para ver sus quebradas.</p>`;
+  const marcas = [['rio', 'Río'], ['qda', 'Río corto o quebrada'], ...(c.doc.puntos?.length ? [['qda-p', 'Quebrada con punto crítico'], ['pc3', 'Punto crítico muy alto'], ['pc2', 'Alto']] : [])];
+  return html`<p class="tb-nota tb-pie-cauces">${marcas.map(([k, que]) => html`<span class="tb-junto"><i class="tb-m-${k}"></i>${que}</span> `)}<br>${dichoDepto(c.doc.puntos, depto)} ${FUENTE_RED}</p>`;
 }
 /** El botón que los enciende. */
 export const botonCauces = (m) => html`<button type="button" class="tb-btn" data-cauces aria-pressed="${String(Boolean(m.cauces))}">Ríos y quebradas</button>`;

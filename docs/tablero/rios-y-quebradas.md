@@ -17,13 +17,14 @@ Un cauce cambia poco de un año a otro y sirve aunque la Carta sea antigua, pero
 
 ## Qué se dibuja
 
-- Ríos con nombre. Con menos de 30 km en el departamento, en línea delgada.
+- Ríos con nombre. Con menos de 30 km en el departamento, en línea delgada, como las quebradas; la leyenda lo dice.
 - Quebradas con nombre de 5 km o más, y toda quebrada, con nombre o sin él, a 250 m o menos de un punto crítico de la ANA que sea de quebrada.
 - «UNK», «N/P» y «Qda.» son relleno de la Carta y no cuentan como nombre.
 
 ## Qué se comprobó
 
-- De los 1 771 puntos, 1 685 caen dentro del distrito que la ANA les pone y 86 a 2 km o menos de él. Ninguno más lejos.
+- De los 1 771 puntos, 1 684 caen dentro de su distrito y 87 a 2 km o menos de él. Ninguno más lejos.
+- En 13 filas de la ANA el ubigeo es de un departamento y el nombre escrito, de otro. Se revisaron una por una con sus coordenadas. Diez están en el límite, a 210 m o menos del distrito que la fila nombra, y salen en el departamento de ese nombre: cinco del río Santa en Áncash, dos en Lima y una en Huánuco, en Pasco y en Ayacucho. Tres de Matalaque dicen Arequipa, pero caen en Moquegua, a más de 14 km del límite, y salen en Moquegua. El CSV queda como lo da la ANA; la lista está en `REVISADOS`, y una fila nueva que se contradiga detiene la herramienta.
 - La mitad de los puntos está a menos de 70 m de algún cauce de la Carta; cerca de 9 de cada 10, a 500 m o menos. Son dos entidades que levantaron el dato por separado.
 - La Carta no nombra varias quebradas conocidas: no aparecen San Ildefonso, Carossio ni Quirio.
 

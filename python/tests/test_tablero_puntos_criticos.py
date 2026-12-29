@@ -40,6 +40,33 @@ def test_los_puntos_criticos_son_los_que_cuenta_la_ana_y_ninguno_se_pierde():
     assert _cuenta(dibujados, 2) == {3: 973, 2: 798}
 
 
+def _dibujados(depto: str) -> set:
+    return {(p[4], p[5]) for p in _doc(depto)["puntos"]}
+
+
+def test_un_punto_del_limite_sale_en_el_departamento_que_nombra_la_ana():
+    # Su ubigeo decía La Libertad y el Callao; la fila nombra Chimbote y San Martín de Porres, a 210 m o menos.
+    assert ("Santa", "Chimbote") in _dibujados("02") and ("Santa", "Chimbote") not in _dibujados("13")
+    assert ("Chillón", "San Martín de Porres") in _dibujados("15") and _doc("07")["puntos"] == []
+
+
+def test_donde_se_equivoca_el_nombre_vale_el_lugar():
+    # Tres filas de Matalaque dicen Arequipa: sus coordenadas caen en Moquegua, a más de 14 km del límite.
+    assert "Matalaque" in {d for _, d in _dibujados("18")} and "Matalaque" not in {d for _, d in _dibujados("04")}
+
+
+def test_un_punto_nuevo_que_se_contradice_detiene_la_herramienta(tmp_path):
+    filas = _filas()[:2]
+    filas[0] |= {"codigo": "2027_1", "ubigeo": "070106", "departamento": "Lima"}
+    ruta = tmp_path / "p.csv"
+    with ruta.open("w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, list(filas[0]))
+        w.writeheader()
+        w.writerows(filas)
+    with pytest.raises(SystemExit, match="2027_1"):
+        lee_puntos(ruta)
+
+
 def test_cada_punto_cae_en_su_distrito_o_a_menos_de_dos_kilometros():
     from enso.limites import _in_polys, limits
 

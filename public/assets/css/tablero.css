@@ -295,11 +295,12 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-cauces { pointer-events: none; }
 .tb-mapa-svg .tb-cauces path { fill: none; stroke: var(--tb-agua); stroke-width: 1.4px; }
 .tb-mapa-svg .tb-cauces .tb-rio-a { fill: var(--tb-agua); fill-rule: evenodd; stroke-width: 1px; }
-.tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.6px; stroke-opacity: 0.7; } .tb-mapa-svg .tb-cauces .tb-qda-p { stroke-width: 2.4px; }
+.tb-mapa-svg .tb-cauces .tb-orilla { stroke: var(--bg-elev); stroke-linejoin: round; } .tb-mapa-svg .tb-cauces .tb-orilla-f { stroke-width: 2.4px; } .tb-mapa-svg .tb-cauces .tb-orilla-g { stroke-width: 4.4px; }
+.tb-mapa-svg .tb-cauces .tb-qda { stroke-width: 0.8px; } .tb-mapa-svg .tb-cauces .tb-qda-p { stroke-width: 2.4px; }
 .tb-cauces circle { stroke: var(--fg); stroke-width: 1.5px; vector-effect: non-scaling-stroke; fill: var(--bg-elev); } .tb-cauces .tb-pc-3 { fill: var(--fg); stroke: var(--bg-elev); }
 .tb-cauces :is(circle, .tb-qda-p, .tb-rio, .tb-rio-a) { pointer-events: auto; } .tb-mapa-svg:has([data-depto]) .tb-cauces * { pointer-events: none; }
 .tb-pie-cauces { margin: 0; font-size: 0.78rem; line-height: 1.25; } .tb-pie-cauces i { display: inline-block; vertical-align: middle; margin: 0 0.25em 0 0.4em; width: 1.2em; border-top: 2px solid var(--tb-agua); } .tb-pie-cauces i:first-child { margin-left: 0; }
-.tb-pie-cauces .tb-m-qda { border-top-width: 1px; } .tb-pie-cauces :is(.tb-m-pc2, .tb-m-pc3) { width: 0.7em; height: 0.7em; border: 2px solid var(--fg); border-radius: 50%; } .tb-pie-cauces .tb-m-pc3 { background: var(--fg); }
+.tb-pie-cauces .tb-m-qda { border-top-width: 1px; } .tb-pie-cauces .tb-m-qda-p { border-top-width: 3px; } .tb-pie-cauces :is(.tb-m-pc2, .tb-m-pc3) { width: 0.7em; height: 0.7em; border: 2px solid var(--fg); border-radius: 50%; } .tb-pie-cauces .tb-m-pc3 { background: var(--fg); }
 .tb-m-pin { background: var(--pin); color: var(--pin-ink); } .tb-leyenda-m i.tb-m-pin { border-radius: 50%; width: 0.9em; }
 .tb-donde th[scope='row'] { white-space: nowrap; }
 .tb-corre-x { overflow-x: auto; }

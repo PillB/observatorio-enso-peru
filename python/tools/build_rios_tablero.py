@@ -27,12 +27,14 @@ from pathlib import Path
 
 import httpx
 
+from enso.boletin import DEP_NAMES
 from enso.fetch import UA
 from enso.reach import Robots
 from tools.build_aguas import _Grid, _query, names
 from tools.build_capas_mapa import _path
 from tools.build_limites import SCALE
 from tools.build_peru_map import _dp, project
+from tools.build_ubigeo import _norm
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "assets" / "capas" / "rios"
@@ -54,6 +56,13 @@ ANCHO_KM2 = 50.0
 #: Tolerancia del trazo en px del mapa (40 por grado): un departamento se ve unas cinco veces más grande que el país.
 TOL_DEPTO, TOL_PAIS = 0.08, 0.3
 NIVELES = {"Alto": 2, "Muy Alto": 3}
+#: Filas de la ANA cuyo ubigeo es de otro departamento que el que nombran, revisadas una por una con sus coordenadas.
+#: {código: ubigeo que vale}. Las diez primeras están en el límite, a 210 m o menos del distrito que la fila nombra: vale
+#: el nombre. Las tres de Matalaque caen dentro de él, en Moquegua, a más de 14 km de Arequipa: vale su ubigeo.
+REVISADOS = {
+    "2026_554": "021808", "2026_566": "021801", "2026_570": "021801", "2026_577": "021801", "2026_586": "021801",
+    "2026_733": "150135", "2026_879": "150204", "2026_1014": "100207", "2026_1072": "190305", "2026_1402": "050111",
+    "2026_1683": "180207", "2026_1684": "180207", "2026_1685": "180207"}
 CELDA = 0.02
 
 
@@ -103,6 +112,11 @@ def tramos(carpeta: Path, capa: str) -> list[tuple[str, str, list]]:
     return out
 
 
+def _se_contradice(r: dict) -> bool:
+    """¿El ubigeo es de un departamento y el nombre escrito, de otro? No cuenta si la fila ya se revisó."""
+    return r["codigo"] not in REVISADOS and _norm(DEP_NAMES[r["ubigeo"][:2]]) != _norm(r["departamento"])
+
+
 def lee_puntos(ruta: Path = PUNTOS) -> list[dict] | None:
     """Los puntos críticos, o ``None`` si el archivo no está: sin él, la página no dice nada de la ANA."""
     if not ruta.exists():
@@ -112,7 +126,10 @@ def lee_puntos(ruta: Path = PUNTOS) -> list[dict] | None:
     raros = {r["nivel"] for r in filas} - set(NIVELES)
     if raros:
         raise SystemExit(f"{ruta}: niveles que no se conocen: {sorted(raros)}")
-    return [{**r, "xy": (float(r["lon"]), float(r["lat"]))} for r in filas]
+    choques = [r["codigo"] for r in filas if _se_contradice(r)]
+    if choques:
+        raise SystemExit(f"{ruta}: el ubigeo y el departamento no coinciden; revise y sume a REVISADOS: {choques}")
+    return [{**r, "ubigeo": REVISADOS.get(r["codigo"], r["ubigeo"]), "xy": (float(r["lon"]), float(r["lat"]))} for r in filas]
 
 
 def _al_segmento(p, a, b) -> float:

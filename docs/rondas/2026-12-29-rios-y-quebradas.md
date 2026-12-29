@@ -28,6 +28,8 @@ Pedido de Marc: buscar ríos y quebradas en fuentes oficiales, comprobar que est
 3. Parece un aviso. Fixed: azul, blanco y negro, y el pie lo dice (`test_el_boton_dibuja_los_rios…`).
 4. Un río que cruza un límite queda cortado con un hueco. Fixed: el punto del cruce va en los dos lados (`test_un_rio_que_cruza…`).
 5. La Carta puede ser vieja. Trade-off T540.
+6. El azul se pierde sobre los tonos oscuros y sobre el rojo. Fixed: cada trazo lleva un borde del color del fondo (`test_cada_cauce_lleva_debajo…`).
+7. Un punto del límite sale en el departamento vecino. Fixed: 13 filas revisadas con sus coordenadas (`test_un_punto_del_limite…`, `test_un_punto_nuevo_que_se_contradice…`).
 
 ## Compensaciones
 

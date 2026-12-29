@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from test_expert_review import _contrast, _rgb
 from test_tablero_pantallas import abre, sitio  # noqa: F401
 from test_tablero_personal import dia_real  # noqa: F401
 from tools.build_rios_tablero import Cerca, por_departamento, sin_relleno
@@ -89,11 +90,37 @@ def test_el_boton_dibuja_los_rios_y_al_acercar_salen_las_quebradas_y_no_pinta_un
     page.wait_for_selector(".tb-cauces .tb-rio", state="attached")
     assert page.locator(BOTON).get_attribute("aria-pressed") == "true"
     assert page.locator("[data-aparte='mapa'] path[data-depto]").evaluate_all("l => l.map(x => x.getAttribute('class'))") == antes
+    pie = page.locator(".tb-pie-cauces").inner_text()  # lo primero que se ve, antes de tocar un departamento
+    assert "No indican que hoy haya un aviso" in pie and "sin fecha de edición publicada" in pie
     page.locator("[data-aparte='mapa'] path[data-depto='20']").click()  # los ríos no se comen el toque
     page.wait_for_selector(".tb-cauces .tb-qda", state="attached")
-    assert "No indican que hoy haya un aviso" in page.locator(".tb-pie-cauces").inner_text()
+    pie = page.locator(".tb-pie-cauces").inner_text()
+    assert "No indican que hoy haya un aviso" in pie and "Río corto o quebrada" in pie
     page.locator(BOTON).click()
     assert page.locator(".tb-cauces, .tb-pie-cauces").count() == 0
+
+
+TRAZOS = """() => Object.fromEntries(['orilla-f', 'orilla-g', 'qda', 'rio', 'qda-p', 'rio-a'].map((k) => {
+  const e = document.querySelector(`.tb-cauces .tb-${k}`), s = getComputedStyle(e);
+  return [k, { color: s.stroke, ancho: parseFloat(s.strokeWidth), opaco: s.strokeOpacity, orden: [...e.parentNode.children].indexOf(e) }];
+}))"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("tema", ["light", "dark"])
+def test_cada_cauce_lleva_debajo_un_borde_que_lo_separa_de_cualquier_color(abre, dia_real, tema):  # noqa: F811
+    # Contra el relleno el azul no llega a 3:1 en los tonos oscuros ni en el rojo; contra su borde, sí (WCAG 1.4.11).
+    page, _ = abre(dia_real)
+    page.evaluate("t => { document.documentElement.dataset.theme = t; }", tema)
+    page.locator(BOTON).click()
+    page.locator("[data-aparte='mapa'] path[data-depto='20']").click()
+    page.wait_for_selector(".tb-cauces .tb-qda-p", state="attached")
+    v = page.evaluate(TRAZOS)
+    for linea, orilla in (("qda", "orilla-f"), ("rio", "orilla-g"), ("qda-p", "orilla-g"), ("rio-a", "orilla-g")):
+        colores = [_rgb("rgba(" + ",".join([*re.findall(r"[\d.]+", v[k]["color"])[:3], "1)"])) for k in (linea, orilla)]
+        assert _contrast(*colores) >= 3, (linea, v[linea], v[orilla])
+        assert v[linea]["opaco"] == "1" and v[orilla]["orden"] < v[linea]["orden"]
+        assert v[orilla]["ancho"] >= v[linea]["ancho"] + 1.5, linea
 
 
 @pytest.mark.browser
