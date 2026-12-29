@@ -70,13 +70,14 @@ def _hora(texto: str) -> datetime:
 
 
 def agua(cuerpo: bytes, hoy: date) -> Cuenta:
-    """El día en que empezó cada corte de agua. Un corte es un código de la fuente. Hasta dónde llega la tabla lo dicen los cortes imprevistos: hay unos
+    """El día en que empezó cada corte de agua. Un corte es un código de la fuente, sin los que su empresa volvió a anotar. Hasta dónde llega la tabla lo dicen los cortes imprevistos: hay unos
     treinta al día, y los programados se anotan con semanas de anticipación."""
-    filas = _filas(cuerpo, {"codigo", "inicio", "tipo"}, "cortes de agua")
+    filas = _filas(cuerpo, {"codigo", "inicio", "tipo", *ext_sunass_detalle.IGUALES, "estado_registro"}, "cortes de agua")
     vistos = [d for f in filas if f["tipo"] == "imprevista" and (d := _hora(f["inicio"]).date()) <= hoy]
     if not vistos:
         raise FuenteCaida("la tabla de cortes de agua no trae ninguno imprevisto y no se sabe hasta qué día llega")
-    return Cuenta([_hora(inicio).date() for inicio in {f["codigo"]: f["inicio"] for f in filas}.values()], max(vistos))
+    unicos = ext_sunass_detalle.sin_repetidos({f["codigo"]: f for f in filas})
+    return Cuenta([_hora(f["inicio"]).date() for f in unicos.values()], max(vistos))
 
 
 def _juntos(inicios: list[datetime]) -> dict[date, int]:

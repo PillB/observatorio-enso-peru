@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from test_geo_console import _need_node
 from test_tablero_pantallas import abre, sitio  # noqa: F401
-from test_tablero_personal import _abre_ventana, _guardada, _pon, _vista, dia_real  # noqa: F401
+from test_tablero_personal import _abre_ventana, _guardada, _llega, _pon, _vista, dia_real  # noqa: F401
 from test_tablero_vivo import _en_sala
 
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -379,3 +379,145 @@ def test_un_dedo_que_se_suelta_donde_no_se_oye_no_deja_la_pantalla_a_medio_arras
       el.dispatchEvent(ev('pointerdown', 0)); el.dispatchEvent(ev('pointermove', 40)); el.remove(); document.dispatchEvent(ev(que, 40)); }""", que)
     assert page.locator(".tb-arrastra").count() == 0
     assert _guardada(page)["anchos"], "lo que se movió queda"
+
+
+#: Lo que sobra de la página, y de cada caja que se corre por dentro: cuánto le falta por mostrar a lo alto y a lo ancho.
+CORRE = """() => ({ pagina: document.documentElement.scrollHeight - innerHeight, cajas: Object.fromEntries(['.tb-temas', '.tb-mapa-y', '.tb-bloques'].map((s) => { const e = document.querySelector(`.tb-hoja:not([hidden]) .tb-p1 ${s}`); return [s, [e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth]]; })) })"""
+#: Los píxeles libres entre un número y el que va debajo, en «Enfermedades».
+ENTRE_NUMEROS = """() => { const l = [...document.querySelectorAll("[data-seccion='afuera'] .tb-tema:first-child .tb-kpi")].map((e) => e.getBoundingClientRect()); return Math.min(...l.slice(1).map((r, k) => r.top - l[k].bottom)); }"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 625), (1366, 768), (1879, 996)])
+def test_angostar_frente_externo_no_alarga_la_pagina_y_sus_temas_se_corren_por_dentro(abre, request, dia_real, letra, ancho, alto):  # noqa: F811
+    """Lo informó una persona del equipo: con la sección angosta la página crecía hasta 392 px y los números quedaban pegados."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    for anchos in ((34, 46, 20), (40, 40, 20), (57, 28, 15), (34, 28, 38)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        mide = page.evaluate(CORRE)
+        assert mide["pagina"] <= 0, (anchos, mide)
+        assert all(x <= 0 for _, x in mide["cajas"].values()), (anchos, mide)
+        if anchos[0] == 34:
+            assert mide["cajas"][".tb-temas"][0] > 20 and page.evaluate(ENTRE_NUMEROS) >= 7, mide
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    ultimo, caja = page.locator("[data-seccion='afuera'] .tb-tema").last, page.locator("[data-seccion='afuera'] .tb-temas")
+    caja.hover()
+    page.mouse.wheel(0, 5000)
+    expect(ultimo.locator(".tb-kpi").last).to_be_in_viewport(ratio=1)  # espera a que la rueda termine de mover la lista
+    assert caja.evaluate("(e) => e.scrollHeight - e.clientHeight - e.scrollTop") <= 1
+    r, c = ultimo.bounding_box(), caja.bounding_box()
+    assert r["y"] + r["height"] <= c["y"] + c["height"] + 1 <= alto, "el último tema se alcanza entero"
+    expect(page.locator("[data-seccion='afuera'] .tb-contexto")).to_be_in_viewport(ratio=1)  # el estado de El Niño no se corre
+
+
+@pytest.mark.browser
+def test_mientras_se_arrastra_tampoco_crece_y_un_dato_nuevo_no_devuelve_la_lista_arriba(abre, dia_real):  # noqa: F811
+    page, api = abre(copy.deepcopy(dia_real))
+    _arrastra(page, "afuera:mapa", -150, suelta=False)
+    assert page.evaluate(CORRE)["pagina"] <= 0
+    page.mouse.up()
+    assert page.evaluate(CORRE)["pagina"] <= 0
+    page.evaluate("() => { document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop = 90; }")
+    fila = next(i for i in api.docs["externo"]["indicadores"] if i["id"] == "dengue-se:PE")
+    fila["valor"] = 77_777
+    _llega(page, api)
+    expect(page.locator("[data-seccion='afuera'] [data-kpi='dengue'] > b")).to_have_text("77.777")
+    assert page.evaluate("() => document.querySelector('[data-seccion=afuera] .tb-temas').scrollTop") == pytest.approx(90, abs=1)
+
+
+@pytest.mark.browser
+def test_con_el_teclado_se_llega_al_ultimo_tema_aunque_no_se_vea(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    boton = page.locator("[data-seccion='afuera'] .tb-tema h3 button").last
+    page.locator("[data-seccion='afuera'] .tb-tema button").first.focus()
+    for _ in range(80):
+        if boton.evaluate("(e) => e === document.activeElement"):
+            break
+        page.keyboard.press("Tab")
+    expect(boton).to_be_focused()
+    expect(boton).to_be_in_viewport(ratio=1)
+
+
+def _se_ve_la_sombra(page, caja) -> bool:
+    """La sombra es un fondo: se compara lo pintado al pie de la caja con ella y sin ella."""
+    r = caja.bounding_box()
+    pie = {"x": r["x"], "y": r["y"] + r["height"] - 8, "width": r["width"], "height": 8}
+    con = page.screenshot(clip=pie, animations="disabled")
+    caja.evaluate("(e) => e.style.setProperty('background', 'none', 'important')")
+    sin = page.screenshot(clip=pie, animations="disabled")
+    caja.evaluate("(e) => e.style.removeProperty('background')")
+    return con != sin
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("seccion, clase", [("afuera", ".tb-temas"), ("mapa", ".tb-mapa-y"), ("adentro", ".tb-bloques")])
+def test_una_sombra_dice_que_hay_mas_debajo_y_se_va_al_llegar_al_final(abre, dia_real, seccion, clase):  # noqa: F811
+    """Donde la barra se esconde, sin ella un cierre de «Frente interno» quedaría oculto y nada lo diría."""
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20} if seccion == "afuera" else {"afuera": 57, "mapa": 28, "adentro": 15}))
+    caja = page.locator(f"[data-seccion='{seccion}'] {clase}")
+    falta = caja.evaluate("(e) => e.scrollHeight - e.clientHeight")
+    assert falta > 10, "si todo entra, esta medida no prueba nada"
+    assert _se_ve_la_sombra(page, caja)
+    caja.evaluate("(e) => { e.scrollTop = e.scrollHeight; }")
+    assert caja.evaluate("(e) => e.scrollTop") >= falta - 1
+    assert not _se_ve_la_sombra(page, caja)
+
+
+#: Lo que se sale por debajo de su sección, sin contar lo que se alcanza corriéndola.
+BAJO = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-p1 .tb-panel')].flatMap((p) => { const pie = p.getBoundingClientRect().bottom;
+  return [...p.querySelectorAll('*')].filter((e) => !e.closest('.visually-hidden, .tb-temas, .tb-mapa-y, .tb-bloques') && e.getClientRects().length && e.getBoundingClientRect().bottom > pie + 1).map((e) => `${p.dataset.seccion}: ${e.className || e.tagName}`); })"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_una_seccion_plegada_no_se_sale_por_debajo_en_una_ventana_baja(abre, request, dia_real, letra):  # noqa: F811
+    """La tira no se corre: con el alto fijo, el estado de El Niño caía 76 px sobre «Lo próximo»."""
+    page, _ = abre(dia_real, ancho=1100, alto=545, nav=request.getfixturevalue(letra))
+    malos = {}
+    for plegadas in (["afuera"], ["adentro"], ["mapa"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]):
+        for anchos in ({}, {"afuera": 34, "mapa": 46, "adentro": 20}):
+            _pon(page, _vista(plegadas=plegadas, anchos=anchos))
+            if salen := page.evaluate(BAJO):
+                malos[f"{plegadas} {anchos}"] = salen[:4]
+    assert malos == {}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("ancho, alto", [(1100, 768), (1366, 768), (1366, 625), (1920, 1080)])
+def test_los_renglones_se_separan_solo_si_frente_externo_es_mas_angosta_que_la_de_siempre(abre, dia_real, ancho, alto):  # noqa: F811
+    """Mover el borde del mapa con «Frente interno» no la toca: separados, los últimos temas quedarían debajo sin que nadie la angoste."""
+    page, _ = abre(dia_real, ancho=ancho, alto=alto)
+    relleno = "() => parseFloat(getComputedStyle(document.querySelector('[data-seccion=afuera] .tb-tema')).paddingTop) / parseFloat(getComputedStyle(document.documentElement).fontSize)"
+    dice = {}
+    for anchos in ((46, 38, 16), (48, 32, 20), (45, 35, 20), (34, 46, 20)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        dice[anchos[0]] = page.evaluate(relleno) > 0.5
+    assert dice == {46: False, 48: False, 45: True, 34: True}
+
+
+@pytest.mark.browser
+def test_en_una_ventana_baja_lo_que_solo_lee_un_lector_de_pantalla_no_alarga_la_pagina(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real, ancho=1100, alto=545)
+    malos = {}
+    for anchos in ((57, 28, 15), (34, 28, 38), (34, 46, 20)):
+        _pon(page, _vista(anchos=dict(zip(("afuera", "mapa", "adentro"), anchos, strict=True))))
+        fuera = page.evaluate("""() => ['.tb-temas', '.tb-mapa-y', '.tb-bloques'].flatMap((s) => { const caja = document.querySelector(`.tb-hoja:not([hidden]) .tb-p1 ${s}`);
+          return [...caja.querySelectorAll('.visually-hidden')].filter((e) => e.offsetParent && !caja.contains(e.offsetParent)).map(() => s); })""")
+        if fuera or page.evaluate(CORRE)["pagina"] > 0:
+            malos[anchos] = (fuera[:3], page.evaluate(CORRE))
+    assert malos == {}
+
+
+@pytest.mark.browser
+def test_el_marco_del_teclado_se_ve_entero_en_lo_que_se_corre(abre, dia_real):  # noqa: F811
+    page, _ = abre(dia_real)
+    _pon(page, _vista(anchos={"afuera": 34, "mapa": 46, "adentro": 20}))
+    for caja in ("[data-seccion='afuera'] .tb-temas", "[data-seccion='mapa'] .tb-mapa-l", "[data-seccion='adentro'] .tb-bloques"):
+        page.locator(f"{caja} button").first.focus()
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        ancho, corre, visible = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return [parseFloat(c.outlineWidth), parseFloat(c.outlineOffset), e.matches(':focus-visible')]; }")
+        assert visible and ancho > 0 and ancho + corre <= 0, (caja, ancho, corre)

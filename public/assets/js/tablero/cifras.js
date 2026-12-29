@@ -65,14 +65,19 @@ export function antesDe(i, ahora) {
   return dias === 1 ? 'el día anterior' : `${dias} días antes`;
 }
 
+/** «faltan 31 reportes»: una cuenta del COEN a la que le falta leer parte lo dice en su nombre (ext_coen.py). Sin decirlo, 64 después de 90 parece que bajó. */
+export const leFaltan = (i) => /^Al menos \((faltan? \d+ reportes?)\b/.exec(i.nombre)?.[1] || '';
+
 const SEMANA = 7;
 /** Las camas, contra el mismo día de la semana anterior: domingos y feriados declaran menos hospitales, y contra ayer un domingo parecería que se
- * acaban. Sale de su historia diaria; si no la trae, si no llega hasta ese corte o si falta ese día, no se compara. */
+ * acaban. Ese día se busca por su fecha en la historia diaria, que puede llegar solo hasta ayer; si no está, no se compara. */
 export const deCamas = (i) => Boolean(i.familia?.startsWith('camas-'));
 export function mismoDia(i, subirEsPeor) {
-  const { desde, dias, valores = [] } = i.serie || {}, k = valores.length - 1, antes = valores[k - SEMANA] ?? null;
-  if (dias !== 1 || antes === null || valores[k] !== i.valor || !i.datosHasta || diaLima(Date.parse(i.datosHasta)) !== diaLima(Date.parse(`${desde}T12:00:00Z`) + k * 864e5)) return null;
-  const dia = diaLima(Date.parse(i.datosHasta)), feriado = [dia, sumaDias(dia, -SEMANA)].some(esFeriado); // ese día declaran menos hospitales
+  const { desde, dias, valores } = i.serie || {};
+  if (dias !== 1 || !i.datosHasta) return null;
+  const dia = diaLima(ms(i.datosHasta)), entonces = sumaDias(dia, -SEMANA), antes = valores[Math.round((ms(`${entonces}T00:00:00Z`) - ms(`${desde}T00:00:00Z`)) / DIA)] ?? null;
+  if (antes === null || i.valor === null) return null;
+  const feriado = [dia, entonces].some(esFeriado); // ese día declaran menos hospitales
   return { delta: i.valor - antes, i, feriado, frente: `el mismo día de la semana anterior${feriado ? ' (hubo feriado)' : ''}`, subirEsPeor };
 }
 /** El cambio de una cifra contra el corte anterior, con la palabra que corresponde a su fecha. */
