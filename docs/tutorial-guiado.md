@@ -58,7 +58,15 @@ mismos controles que la persona (clic, `change` en un `<select>`, `pointermove` 
 asistente), así que el tutorial no puede mostrar algo que la página no haga.
 
 Lo que pulsa el tutorial no cuenta en la analítica de las versiones de los mapas ni cambia la vista que la persona
-tiene asignada (`ab.js`: lo trata como un enlace compartido).
+tiene asignada (`ab.js`: lo trata como un enlace compartido). Un paso que abre un lugar en «Mi zona» lleva `ejemplo=1` en
+su dirección: así ese lugar no reemplaza al de la persona, ni con el tutorial ya cerrado ([mi-zona](mi-zona.md)).
+
+## Lo que se guarda
+
+El progreso (`localStorage` `enso-tour`): los recorridos completados y el que quedó a medias. Con el sitio abierto en dos
+pestañas, cada una suma lo que completó a lo guardado, sin borrar lo de la otra (`sync` en `tour.js`), y «Borrar progreso»
+borra los completados de las dos; la otra conserva el recorrido que tenía en pausa hasta que se recargue. A medias se recuerda un solo recorrido: el último que avanzó en cualquiera de ellas. En un navegador
+que no deja guardar, el menú dice que el progreso vale hasta cerrar o recargar la página.
 
 ## Accesibilidad y uso
 
@@ -88,6 +96,8 @@ o si sale de la pantalla.
 - Cambio de tamaño a mitad de un paso (escritorio, teléfono, teléfono acostado, tableta) y cambio de tema.
 - Teclado: Esc, flechas sobre un gráfico, reanudar tras recargar, pausa al irse a otra pestaña.
 - Las versiones de los mapas y su analítica no cambian.
+- Lo que se guarda (`test_recuerda.py` y `python/tests/js/tour.test.mjs`): el lugar de la persona frente al de ejemplo, dos
+  pestañas, y un navegador que no deja guardar.
 - Los dispositivos de referencia (`python/tools/devices.py`, de KaiOS 240×320 a 1920×960) con su motor: Chromium,
   WebKit (Safari) y Firefox.
 

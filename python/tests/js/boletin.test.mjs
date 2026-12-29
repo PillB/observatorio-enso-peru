@@ -153,3 +153,41 @@ test('la nota de empate nombra, para el papel, los que quedaron fuera de la hoja
   assert.match(nota, /<span class="solo-papel">Dep311 y Dep312\.<\/span>/); // los otros dos en rojo; los amarillos no son del empate
   assert.match(String(tieNote({ segments: [...con(10, 3), ...con(2, 1)] }, st)), /Y 2 departamentos más con avisos.*<span class="solo-papel">Dep11 y Dep12\.<\/span>/);
 });
+
+// --- ¿se puede suscribir alguien aquí? -------------------------------------------------------------------------------
+// Las respuestas del servicio son las de verdad (functions/_lib/boletin-subs.js); las demás, lo que llega cuando contesta otro.
+const { handle } = await import('../../../functions/_lib/boletin-subs.js');
+const estado = (env) => () => handle(new Request('https://x.example/api/boletin/estado'), env);
+const listo = estado({ GEO_DB: {}, BOLETIN_SECRET: 's'.repeat(32), RESEND_API_KEY: 'k', BOLETIN_FROM: 'a@example.pe' });
+const apagado = estado({});
+const pagina = (status) => () => new Response('<!doctype html><title>Aviso</title>', { status });
+const corte = () => { throw new TypeError('Failed to fetch'); };
+let visitas = 0;
+/** Una visita que entra tres veces al Boletín: qué se supo cada vez y cuántos pedidos costó. */
+async function visita(...respuestas) {
+  const antes = globalThis.fetch;
+  let pedidos = 0;
+  globalThis.ENSO_BACKEND = respuestas.length > 0;
+  globalThis.location ??= { protocol: 'http:', hostname: 'localhost' };
+  globalThis.fetch = async () => respuestas[Math.min(pedidos++, respuestas.length - 1)]();
+  try {
+    const { subState } = await import(`../../../public/assets/js/boletin.js?visita=${++visitas}`);
+    return [await subState(), await subState(), await subState(), pedidos];
+  } finally {
+    globalThis.fetch = antes;
+    delete globalThis.ENSO_BACKEND;
+  }
+}
+
+test('un corte de un momento no es «aquí no hay suscripción», y la vez siguiente se vuelve a preguntar', async () => {
+  const error = () => Response.json({ ok: false, error: 'Error del servidor.' }, { status: 500 });
+  // El 404 y el 405 también: el sitio publicado los da cuando Cloudflare no atiende la API.
+  for (const falla of [corte, pagina(503), pagina(429), pagina(200), pagina(404), pagina(405), error]) {
+    assert.deepEqual(await visita(falla, listo), ['sin-respuesta', 'abierta', 'abierta', 2]);
+  }
+});
+
+test('lo que se sabe no se vuelve a preguntar: apagada en este despliegue, o una copia del sitio sin el servicio', async () => {
+  assert.deepEqual(await visita(apagado), ['apagada', 'apagada', 'apagada', 1]);
+  assert.deepEqual(await visita(), ['sin-servicio', 'sin-servicio', 'sin-servicio', 0]);
+});

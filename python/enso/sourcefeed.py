@@ -46,6 +46,8 @@ def _period_date(period: str) -> str:
 #: Avisos y reportes de las fuentes oficiales de peligros que se muestran como máximo (``_fit``: lo vigente, siempre).
 ALERTS_MAX = 60
 ALERTS_DAYS = 7
+#: Los reportes de daños de estas horas los cuenta el Boletín, por departamento y en total: tampoco salen de la lista.
+REPORT_HOURS = 72
 
 
 def _geo_brief(g: Optional[dict]) -> Optional[dict]:
@@ -140,21 +142,38 @@ def _recent(news_items: list[dict], now: datetime, rivers=None) -> list[tuple[di
     return out
 
 
-def _awaits_next(row: tuple[tuple, dict], now: Optional[datetime]) -> bool:
+def _awaits_next(row: tuple[tuple, dict], now: datetime) -> bool:
     """Un pronóstico de 24 horas recién terminado: hasta que llega el siguiente, el Boletín dice que falta (``boletin.lapsed``)."""
-    if now is None:
-        return False
     (i, f, _), level = row
     return just_ended(f"news-{f.id}", i["title"], level.get("valid"), now)
 
 
-def _fit(rows: list[tuple[tuple, dict]], now: Optional[datetime] = None) -> list[tuple[tuple, dict]]:
+def _magnitude(row: tuple[tuple, dict]) -> float:
+    """La de un reporte de sismo («Sismo de magnitud 6.1 a 48 km al SO de…»), o 0."""
+    m = re.match(r"Sismo de magnitud (\d+(?:\.\d+)?)", row[0][0]["title"])
+    return float(m.group(1)) if m else 0.0
+
+
+def _counted(rows: list[tuple[tuple, dict]], now: datetime):
+    """Qué hechos no se recortan aunque haya otros más nuevos: los reportes de daños de ``REPORT_HOURS`` horas, el sismo mayor de
+    la semana y los pronósticos de 24 horas que esperan el siguiente (``_awaits_next``). Con 203 reportes en tres días, el Boletín decía 60; y 60 réplicas sacaban de la lista al sismo que las causó."""
+    from .severity import is_coen
+
+    since = _instant((now - timedelta(hours=REPORT_HOURS)).isoformat())
+    biggest = max(filter(_magnitude, rows), key=_magnitude, default=None)
+
+    def stays(row) -> bool:
+        (_, f, when), level = row
+        return _awaits_next(row, now) or level["kind"] == "reporte" and (is_coen(f.id) and _instant(when) >= since or row is biggest)
+    return stays
+
+
+def _fit(rows: list[tuple[tuple, dict]], stays=lambda row: False) -> list[tuple[tuple, dict]]:
     """Las que caben (``ALERTS_MAX``): todo lo vigente, próximo o en curso y, en los lugares que queden, lo pasado más
     nuevo. Hasta el 25-12-2026 el límite contaba solo por fecha: los reportes de daños de dos días sacaron del mapa tres
     avisos rojos del SENAMHI que seguían vigentes (530, 531 y 532). También caben los que nadie pudo volver a leer
-    (``unread``, ``rios``) y los pronósticos de 24 horas que esperan el siguiente: sin ellos, el Boletín decía que su
-    departamento «baja a sin avisos»."""
-    keep = lambda r: r[1]["phaseAtPublication"] in IN_FORCE or r[1].get("unread") or _awaits_next(r, now)  # noqa: E731
+    (``unread``, ``rios``): sin ellos, el Boletín decía que su departamento «baja a sin avisos». Y los de ``stays`` (``_counted``)."""
+    keep = lambda r: r[1]["phaseAtPublication"] in IN_FORCE or r[1].get("unread") or stays(r)  # noqa: E731
     room = max(PAST_MIN, ALERTS_MAX - sum(1 for r in rows if keep(r)))
     out = []
     for r in rows:
@@ -169,7 +188,7 @@ def _fit(rows: list[tuple[tuple, dict]], now: Optional[datetime] = None) -> list
 def _hazards_shown(hazards: list[str]) -> list[str]:
     """Los peligros de un aviso para el mapa. «Mochila de emergencia», «rutas de evacuación»: consejo, no otro peligro."""
     hz = [h for h in hazards if h != "enso"]
-    return ([h for h in hz if h != "emergencia"] if len(hz) > 1 else hz)[:3]
+    return [h for h in hz if h != "emergencia"] if len(hz) > 1 else hz
 
 
 def _alert_hazards(i: dict) -> list[str]:
@@ -182,7 +201,7 @@ def _alert_hazards(i: dict) -> list[str]:
 
 def _where(places: list[dict], deps: dict[str, str]) -> list[str]:
     return [p["name"] if p.get("level") == "departamento" else f"{p['name']} ({deps.get(p['code'][:2], '')})".replace(" ()", "")
-            for p in places][:3]
+            for p in places]
 
 
 def _alert_row(i: dict, f, when: str, level: dict, deps: dict[str, str]) -> dict:
@@ -215,7 +234,8 @@ def alerts(news_items: list[dict], now: datetime, avisos=None, unlisted: Optiona
     rivers = rios.lecturas(feed_status)
     rows = [((i, f, when), assess(f.id, i["title"], i.get("summary") or "", when, now, avisos))
             for i, f, when in _recent(news_items, now, rivers)]
-    rows = _fit(rios.rige(rows, rivers, now), now)
+    rows = rios.rige(rows, rivers, now)
+    rows = _fit(rows, _counted(rows, now))
     out = [{**_alert_row(*entry, level, deps), **_other_aviso(avisos, *entry, level)} for entry, level in rows]
     hidro = hidro_levels(news_items)
     for a in out:

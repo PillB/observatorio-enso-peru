@@ -56,8 +56,8 @@ momentos: llevan los niveles del corte de su edición.
 
 **Lo que no cabe se cuenta.** `boletin.json` trae todas las provincias de cada departamento y todos los reportes de daños
 de las 72 horas que hay en `feed.json`. Ese archivo guarda todo lo vigente o próximo, los pronósticos de 24 horas que terminaron hace
-menos de 25 y, en los lugares que queden hasta 60 (15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`): en una emergencia
-grande puede faltar un reporte de daños, y eso todavía no se dice. Los lugares de un aviso van en la fila de su departamento, no en la de todos los
+menos de 25 y, en los lugares que queden hasta 60 (15 como mínimo), lo pasado más nuevo (`_fit`, `sourcefeed.py`). Tampoco se
+recortan esos reportes de daños (`_counted`). Los lugares de un aviso van en la fila de su departamento, no en la de todos los
 que toca. Cada salida recorta a su medida y dice cuántos faltan: la tabla, cuatro provincias «y 16 más»; la tarjeta
 de un departamento, los avisos y reportes detrás de «Ver N más»; el correo, ocho cambios y «Y 4 cambios más en el
 boletín»; la imagen, los cambios enteros que entran y la cuenta de los demás; la hoja impresa, los nombres de los
@@ -323,10 +323,19 @@ suscripción anterior dice que no tiene nada que borrar y manda a usar el del ú
    - **Con Resend:** `RESEND_API_KEY` y `BOLETIN_FROM` (una dirección de un dominio verificado en Resend).
 3. En el flujo del boletín: crear una credencial **Header Auth** `Lista del boletín ENSO` con nombre `Authorization`
    y valor `Bearer <BOLETIN_LIST_TOKEN>`, elegirla en **Leer suscripciones** y poner `use_list = true`.
-4. Volver a publicar el sitio. La pestaña muestra el formulario solo cuando `/api/boletin/estado` dice que está
-   habilitada; si falta algo, ofrece el canal Atom y el correo de ejemplo.
+4. Volver a publicar el sitio. La pestaña pregunta a `/api/boletin/estado` y el formulario depende de la respuesta:
 
-Sin backend (por ejemplo, en GitHub Pages) el formulario no aparece y nada se rompe.
+| Respuesta | Formulario | Se vuelve a preguntar |
+| --- | --- | --- |
+| `enabled: true` | Abierto | No |
+| `enabled: false` (falta algo en este despliegue) | Cerrado: «La suscripción por correo está apagada por ahora», con el canal Atom y WhatsApp | No |
+| Una copia del sitio sin backend (por ejemplo, GitHub Pages): no se pregunta | Cerrado: «La suscripción funciona en el sitio publicado», con el canal Atom y WhatsApp | No |
+| Sin respuesta en 20 segundos, un error o una página que no es del servicio, también con 404 (el sitio publicado la da si Cloudflare no atiende la API) | Abierto, y dice que el servicio no contestó: «Suscribirme» es el nuevo intento y lo escrito no se borra | Al volver a entrar a la pestaña |
+
+La hoja del Boletín no espera esa respuesta. Mientras no se sabe por dónde sale el correo de confirmación, «Sus datos» dice
+que puede ser Resend. Los enlaces del correo siguen la misma regla: solo el servicio puede decir que algo se hizo o que no
+hay suscripción. Si no contesta, la página lo dice y deja intentar otra vez, también cuando no cargan las preferencias. El
+panel del enlace no espera los datos del Boletín: quien viene a darse de baja puede hacerlo aunque la hoja no cargue.
 
 ### «No se pudo mandar el correo de confirmación»
 

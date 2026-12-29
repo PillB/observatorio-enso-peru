@@ -2,6 +2,7 @@
 import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { cifra } from './cifras.js';
+import { mayuscula } from './modelo1.js';
 import { AREA, comprobada, enumera, MEDIDA, PLAZO, porciento, porDecidir, urgencia } from './modelo2.js';
 import { DISPOSICION, paneles, SIN_INTERNO } from './paneles.js';
 import { chip, hora } from './piezas.js';
@@ -97,9 +98,22 @@ function cuerpoLluvia({ tabla, dias, corrida, comprobado }, caben, ahora) {
       <p class="tb-pie">${origen(corrida, comprobado, ahora)} <button type="button" class="tb-link" data-verificacion>Qué significa</button>${tabla.length > caben ? html` · <button type="button" class="tb-link" data-tabla>Ver las ${tabla.length} zonas</button>` : ''}</p>`;
 }
 
-const cuerpoZonas = ({ zonas, agravantes = [] }, caben, ahora) => html`${zonas.length ? tablaZonas(zonas.slice(0, caben)) : html`<p class="tb-vacio">Sin zonas con proyección.</p>`}
-      ${zonas.length > caben ? html`<p class="tb-pie"><button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button></p>` : ''}
-      ${agravantesDe(agravantes, ahora)}`;
+/** Qué modelo no llegó entero, los de igual motivo juntos. En la fila de una zona sin nivel no se nota, y se leería como que no hay peligro. */
+function queFalta(modelos) {
+  const por = new Map();
+  for (const m of modelos.filter((x) => x.falta)) por.set(m.falta, [...(por.get(m.falta) || []), m.titulo.toLowerCase()]);
+  return [...por].map(([falta, cuales]) => `${mayuscula(enumera(cuales, cuales.length))}: ${falta}`).join('; ');
+}
+
+/** Sin ninguna zona, el motivo va en la misma frase: abajo, lejos de ella, no se lee junto. */
+function cuerpoZonas({ zonas, modelos, agravantes = [] }, caben, ahora) {
+  const falta = queFalta(modelos), vienen = agravantesDe(agravantes, ahora);
+  if (!zonas.length) return html`<p class="tb-vacio">Sin zonas con proyección.${falta && ` ${falta}.`}</p>${vienen}`;
+  const todas = zonas.length > caben ? html`<button type="button" class="tb-link" data-zonas>Ver las ${zonas.length} zonas</button>` : '';
+  return html`${tablaZonas(zonas.slice(0, caben))}
+      ${falta || todas ? html`<p class="tb-pie">${falta}${falta && todas ? '. ' : ''}${todas}</p>` : ''}
+      ${vienen}`;
+}
 
 const cuerpoMedidas = ({ medidas, senales, hayInterno }, caben, ahora) => html`${medidas.length ? html`<ul class="tb-medidas">${medidas.slice(0, caben).map(filaMedida)}</ul>` : html`<p class="tb-vacio">${hayInterno ? 'Ninguna medida abierta.' : 'Sin datos internos.'}</p>`}
       <dl class="tb-senales">${senales.map((s) => html`<div><dt>${s.titulo}</dt><dd class="${s.hay ? '' : 'tb-falta'}">${s.texto}${s.hay ? html` <span class="tb-fuente">(${s.quien}, ${hora(s.hora, ahora, s.boletin)})</span>` : ''}</dd></div>`)}</dl>`;

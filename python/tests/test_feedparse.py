@@ -315,3 +315,11 @@ def test_wordpress_footer_is_dropped_from_summary():
          "<a href='y'>El Diario del Cusco</a>.</p>")
     item = ITEM.format(t="T", l="https://d.pe/1", d="", s=f"<![CDATA[{s}]]>")
     assert F.parse(rss(item), now=NOW).items[0]["summary"] == "Lluvias en Cusco."
+
+
+@pytest.mark.parametrize("raw, want", [
+    ("Afectó a Castilla, Veintiséis [&#8230;]", "Afectó a Castilla, Veintiséis…"), ("Lluvias en Cusco. [...]", "Lluvias en Cusco. …"),
+    ("Lluvias en Cusco. […] Leer más", "Lluvias en Cusco. …"), ("Lluvias en Cusco. Leer más", "Lluvias en Cusco."), ("[…]", "")])
+def test_a_summary_the_feed_already_cut_says_so(raw, want):
+    """WordPress termina en «[…]» el texto que recorta: se quitaba y quedaba «… Castilla, Veintiséis», como si fuera el final."""
+    assert F.clean_summary(raw) == want

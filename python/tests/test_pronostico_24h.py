@@ -1011,9 +1011,10 @@ def test_de_que_pronostico_es_cada_aviso(fuente, titulo, capa):
 
 @pytest.mark.parametrize("horas, cabe", [(1, True), (24.9, True), (25.1, False), (-1, True)])
 def test_lo_recien_terminado_no_sale_del_feed_por_falta_de_lugar(horas, cabe):
-    """Sin él, el Boletín no sabe que terminó. Lo tapaban los reportes de daños más nuevos. Con -1 horas aún rige."""
+    """Sin él, el Boletín no sabe que terminó. Lo tapaban los reportes más nuevos. Con -1 horas aún rige."""
     fin, vence = datetime(2026, 12, 28, 17, tzinfo=timezone.utc), "vigente" if horas < 0 else "vencida"
-    fila = (({"title": "nivel 4"}, SimpleNamespace(id="senamhi-lluvias"), fin), {"phaseAtPublication": vence, "valid": {"until": fin.isoformat()}})
-    reporte = (({"title": "Daños"}, SimpleNamespace(id="indeci-coen"), fin), {"phaseAtPublication": "ocurrido"})
-    salen = sourcefeed._fit([reporte] * 200 + [fila], fin + timedelta(hours=horas))
+    fila = (({"title": "nivel 4"}, SimpleNamespace(id="senamhi-lluvias"), fin), {"phaseAtPublication": vence, "kind": "pronostico", "valid": {"until": fin.isoformat()}})
+    reporte = (({"title": "Sismo"}, SimpleNamespace(id="igp"), fin), {"phaseAtPublication": "ocurrido", "kind": "reporte"})
+    filas, ahora = [reporte] * 200 + [fila], fin + timedelta(hours=horas)
+    salen = sourcefeed._fit(filas, sourcefeed._counted(filas, ahora))
     assert (fila in salen) is cabe and len(salen) == sourcefeed.ALERTS_MAX

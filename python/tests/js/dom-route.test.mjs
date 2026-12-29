@@ -1,8 +1,8 @@
-// lib/dom.js: routeOf y routeOwner (E26). Se corre con `node --test` (la lanza tests/test_direccion_pestanas.py).
+// lib/dom.js: routeOf, routeOwner (E26) y noteInRoute. Se corre con `node --test` (la lanza tests/test_direccion_pestanas.py).
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 
-import { routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
+import { noteInRoute, routeOf, routeOwner } from '../../../public/assets/js/lib/dom.js';
 
 // Una dirección y un historial de mentira: replaceState cambia la dirección como en el navegador.
 const fake = (hash) => {
@@ -64,4 +64,26 @@ it('sin historial disponible, dice que no escribió', () => {
   const loc = { hash: '#/boletin?dep=20' };
   const hist = { replaceState: () => { throw new Error('SecurityError'); } };
   assert.equal(routeOwner('boletin', loc, hist).replace('dep=15'), false);
+});
+
+const EN_PAGINA = { isConnected: true }, FUERA = { isConnected: false };
+
+it('una parte de la vista anota lo suyo, conserva los demás filtros, y la página sigue siendo dueña', () => {
+  const { loc, hist, calls } = fake('#/noticias?tab=mundo&dep=20&vista=otra');
+  const page = routeOwner('noticias', loc, hist);
+  assert.equal(noteInRoute(EN_PAGINA, 'vista', 'resumen'), true);
+  assert.deepEqual(calls, ['#/noticias?tab=mundo&dep=20&vista=resumen']);
+  assert.equal(page.replace('tab=peru&vista=resumen'), true);
+  assert.equal(loc.hash, '#/noticias?tab=peru&vista=resumen');
+});
+
+it('no anota si la persona ya siguió otro enlace, ni si esa parte ya no está en la página', () => {
+  const { loc, hist, calls } = fake('#/noticias');
+  routeOwner('noticias', loc, hist);
+  loc.hash = '#/noticias?tab=peru'; // el hashchange aún no corrió
+  assert.equal(noteInRoute(EN_PAGINA, 'vista', 'cuencas'), false);
+  const otra = fake('#/memoria?area=20');
+  routeOwner('memoria', otra.loc, otra.hist);
+  assert.equal(noteInRoute(FUERA, 'vista', 'cuencas'), false);
+  assert.deepEqual([...calls, ...otra.calls], []);
 });

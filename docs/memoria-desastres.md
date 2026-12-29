@@ -828,7 +828,8 @@ Lo que el catálogo sabe más fino que el distrito (la cuenca de cada registro, 
 centro poblado que nombra, su punto) y lo que dice el CENEPRED de cada manzana, en tres vistas del mismo mapa. La
 vista con que abre el mapa se sortea y se mide (ver [Mapa de alertas](mapa-alertas.md#analítica-anónima-y-decisión),
 experimento `memoria`): con el tiempo, la que más se usa queda como la de la mayoría. El estado queda en la dirección
-(`#/memoria?vista=cuencas&cuenca=137554&foco=r:137554:rio rimac`).
+(`#/memoria?vista=cuencas&cuenca=137554&foco=r:137554:rio rimac`), también con «Resumen» (`vista=resumen`). Si no llegan
+los datos de un detalle, la vista sigue elegida y el lugar del mapa lo dice, con «Reintentar».
 
 - **Cuencas**: las 231 unidades hidrográficas de la ANA, pintadas por defecto con la parte de los años 1970-2015 con
   daños en la cuenca (la misma frecuencia que las áreas, `summarize`), o por registros cada 1 000 km² (la superficie
