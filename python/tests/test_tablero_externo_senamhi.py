@@ -388,7 +388,9 @@ def test_quebradas_cuenta_distritos_y_no_filas():
 def test_la_fila_de_quebradas_no_pone_a_todos_en_el_color_del_peor():
     """«Nivel 4 (rojo). 738 distritos» se leía como 738 en rojo, y eran 152 (29-12-2026)."""
     pais, hay = leido(s.quebradas, "2026-12-18T18:00:00Z")["quebradas-distritos:PE"], Counter(_rangos_a_mano().values())
-    assert pais["nivel"]["texto"] == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    dice, *vale = pais["nivel"]["texto"].split(". ")
+    assert dice == f"{hay[3]} en nivel 4 (rojo), {hay[2]} en nivel 3 (naranja), {hay[1]} en nivel 2 (amarillo)"
+    assert vale == ["Vale hasta el 19/12 a las 13:00"]  # el aviso es del 18/12
     assert (pais["nivel"]["rango"], pais["valor"]) == (3, hay[3] + hay[2] + hay[1])
 
 
@@ -429,6 +431,7 @@ def test_el_aviso_de_quebradas_vence_al_dia_siguiente(ahora, estado):
     ctx = contexto(ahora)
     ctx.capas.update({e[0]: [] for e in s.EXPUESTOS})  # sin nada expuesto: no hay otro aviso
     pais = next(i for i in s.quebradas(ctx).indicadores if i["id"] == "quebradas-distritos:PE")
+    assert ("Vale hasta" in pais["nivel"]["texto"]) == (estado == "vigente"), "de uno vencido no se dice que vale"
     assert pais["estado"] == estado  # 18 dic 00:00 + 38 h = 19 dic 14:00
 
 
