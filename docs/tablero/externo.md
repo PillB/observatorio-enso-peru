@@ -313,6 +313,8 @@ GitHub no garantiza la hora de una corrida programada. `tablero.yml` pide cuatro
 de n8n ([n8n](../n8n.md#reloj-del-tablero)); los turnos de GitHub quedan como respaldo. Mientras ese flujo no esté activo, los
 datos externos pueden tener de 4 a 8 horas, y la pantalla dice la hora de cada uno.
 
+Hay un segundo reloj escrito y sin instalar, en Cloudflare, por si n8n se detiene ([reloj de respaldo](reloj-respaldo.md)).
+
 Cada corrida lleva además un trabajo que no es del tablero, `pronostico`: compara la fecha de los pronósticos de 24 horas del SENAMHI
 con la del sitio y, si falta uno, pide una publicación ([operaciones](../operaciones.md)). No espera a `turno`, y es el único del flujo
 con permiso para pedir corridas.

@@ -1,0 +1,15 @@
+# Reloj de respaldo del Tablero (docs/tablero/reloj-respaldo.md). Ninguna corrida de GitHub lo instala: se hace a mano.
+name = "enso-reloj-respaldo"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["12,42 * * * *"]
+
+[observability]
+enabled = true
+
+# Para apagarlo sin desinstalarlo: "no". El token va aparte, como secreto: `npx wrangler secret put GITHUB_TOKEN`.
+[vars]
+ACTIVO = "no"
