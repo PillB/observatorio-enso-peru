@@ -82,7 +82,8 @@ function enRios({ lista }) {
   const base = { id: 'rios', que: 'estaciones de río en naranja o rojo', certeza: 'ocurre' };
   if (!vivas.length) return falta(base, suyas[0] || lista.find((i) => i.fuente === 'senamhi-rios'));
   const { altos, dice, rango } = porNivel(vivas);
-  return dado(base, fmtNumber(altos), [`${altos ? `${dice}, ` : ''}de ${n(vivas.length, 'estación', 'estaciones')}`, mudas && `${n(mudas, 'dejó', 'dejaron')} de medir estando así`].filter(Boolean).join('; '), { ...vivas[0], datosHasta: vieja(vivas) }, { rango, cambio: cuentaAntes(vivas) });
+  const con = (de) => juntos(`${altos ? `${dice}, ` : ''}de ${de}`, mudas && `${n(mudas, 'dejó', 'dejaron')} de medir estando así`);
+  return dado(base, fmtNumber(altos), con(fmtNumber(vivas.length)), { ...vivas[0], datosHasta: vieja(vivas) }, { rango, largo: con(n(vivas.length, 'estación', 'estaciones')), cambio: cuentaAntes(vivas) });
 }
 
 /** Los distritos en aviso o, si llegaron recortados porque el documento pesaba de más, los departamentos. */
@@ -115,7 +116,7 @@ function huaicosOcurridos({ lista }, filas) {
   const vias = filas.find((f) => f.id === 'transporte')?.lista || [], pais = dePais(vias, 'vias'), aMano = lista.filter((i) => i.clase === 'manual' && vivo(i) && i.rango !== 0).length;
   const base = { id: 'huaicos-vias', que: 'tramos dañados por huaico', certeza: 'ocurre' };
   if (!pais || !vivo(pais)) return falta(base, pais);
-  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), juntos('recientes o cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`), pais, { turno: true, largo: juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`) });
+  return dado(base, fmtNumber(vias.filter((i) => vivo(i) && danadaPorHuaico(i)).length), aMano ? `${n(aMano, 'registrado', 'registrados')} a mano` : '', pais, { turno: true, largo: juntos('de esta semana o aún cerrados', aMano && `${n(aMano, 'registrado', 'registrados')} a mano`) });
 }
 
 /** «en 6 departamentos»: un total sin decir en cuántos lugares no se puede situar. */
@@ -229,17 +230,18 @@ function enPapa({ lista }) {
  * reporte no hay número: el dueño pidió no llenar la tarjeta con lo que falta. Si el último quedó viejo, sigue a la vista con su fecha: nadie
  * deja de haber muerto porque una fuente calle. */
 const TAMBIEN = [['desaparecidos', 'desaparecido'], ['damnificados', 'damnificado'], ['afectados', 'afectado']];
-/** «y al menos 44 desaparecidos, 494 damnificados, 896 afectados»: también son un mínimo, y solo van los del mismo reporte que los fallecidos. */
+/** «44 desaparecidos, 494 damnificados, 896 afectados, al menos»: también son un mínimo, y solo van los del mismo reporte que los fallecidos. */
 function tambienDe(lista, peligro, i) {
   const son = TAMBIEN.map(([que, uno]) => [dePais(lista, `${que}-${peligro}`), uno, que]).filter(([v]) => v?.valor && v.datosHasta === i.datosHasta && v.estado === i.estado);
-  return son.length ? `y al menos ${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}` : '';
+  return son.length ? `${son.map(([v, uno, varios]) => n(v.valor, uno, varios)).join(', ')}, al menos` : '';
 }
 const enVictimas = (peligro) => (_, filas) => {
   const lista = filas.flatMap((f) => f.lista), i = dePais(lista, `fallecidos-${peligro}`);
   if (!i || i.valor === null) return null;
   const desde = /desde el (\d\d\/\d\d)/.exec(i.nombre)?.[1];
   const base = { id: `victimas-${peligro}`, que: 'fallecidos, al menos', lejos: 'fallecidos, al menos', certeza: 'ocurre', renglon: true, victimas: true };
-  const extra = juntos(tambienDe(lista, peligro, i), desde && `COEN, desde el ${desde}`);
+  const tambien = tambienDe(lista, peligro, i), extra = juntos(tambien, desde && `COEN, desde el ${desde}`);
+  if (tambien) base.corto = 'fallecidos,'; // un solo «al menos», al final, para todos
   return vivo(i) ? dado(base, fmtNumber(i.valor), extra, i, { cambio: desdeAntes(i) }) : { ...viejo(base, fmtNumber(i.valor), i), extra };
 };
 
