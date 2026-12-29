@@ -58,7 +58,7 @@ def test_documento_completo_cumple_el_contrato_y_cabe(tmp_path):
     assert validar.validar("externo", doc) == []
     # La meta era 300 kB. Sin los distritos cuyo aviso difiere del de su provincia (519 ese día) se cumple a 6 kB; con
     # ellos pesa más, y sin ellos una agencia en amarillo saldría en rojo (docs/tablero/externo.md).
-    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y los cortes de luz, 11. La ingesta acepta 1,5 MB.
+    # Eran 599 kB; las muertes por toda causa, con una fila por departamento, suman 13, y lo dicho por autoridades, hasta 15 titulares, 6, y los cortes de luz, 11. La ingesta acepta 1,5 MB.
     assert (tmp_path / "doc.json").stat().st_size < 640_000
 
 
@@ -100,16 +100,23 @@ def _peor_por_provincia(ids) -> dict[str, int]:
     return out
 
 
+def _pesan_sus_distritos(ids: dict, provincia: str) -> int:
+    return externo._pesa([f for i, f in ids.items() if i.startswith(provincia) and len(i) == len(provincia) + 2])
+
+
 def test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo(tmp_path, monkeypatch):
     monkeypatch.setattr(externo, "TOPE_BYTES", 1_000_000)
     _, entero = corre(tmp_path)
     doc = _con_quebradas(entero, 1200)
+    lleno = por_id(doc)
     externo.recorta(doc, [])
-    assert externo.TOPE_BYTES - 15_000 < externo._pesa(doc) <= externo.TOPE_BYTES, "se quita lo justo"
+    assert externo._pesa(doc) <= externo.TOPE_BYTES
     antes, quedan = _peor_por_provincia(por_id(entero)), _peor_por_provincia(por_id(doc))
     perdidas = {p: v for p, v in antes.items() if p not in quedan}
     assert perdidas and quedan and all(antes[p] == v for p, v in quedan.items()), "una provincia se quita entera o no se toca"
     assert max(perdidas.values()) <= min(quedan.values())
+    ultima = max(perdidas, key=lambda p: (perdidas[p], p))
+    assert externo._pesa(doc) + _pesan_sus_distritos(lleno, ultima) > externo.TOPE_BYTES, "se quita lo justo: con la última provincia ya no cabía"
 
 
 def test_con_quebradas_en_todo_el_pais_ninguna_sede_se_queda_sin_aviso(tmp_path, monkeypatch):

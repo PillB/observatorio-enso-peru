@@ -471,6 +471,9 @@ button.tb-chip { cursor: help; }
 
 /* Vías: comparte las tarjetas y el mapa de los cortes */
 .tb-vias .tb-zona li { grid-template-columns: auto 1fr; align-items: start; }
+.tb-vias .tb-notas-mtc { margin: 0.3rem 0; padding: 0.3rem 0.6rem; background: var(--bg-elev); border-left: 3px solid var(--line-2); }
+.tb-vias .tb-notas-mtc p { margin: 0; }
+.tb-vias .tb-notas-mtc li { display: block; }
 .tb-vias .tb-zona p { margin: 0 0 0.2rem; }
 .tb-vias-tabla .tb-chip { min-width: 6.5em; }
 .tb-vias-tabla th .tb-linea { font-weight: 400; }
@@ -666,6 +669,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
 .tb-p4 .tb-ciudades h3 { font-size: 1.15rem; }
 .tb-p4 .tb-panel > header { flex-wrap: wrap; }
 .tb-p4 .tb-cuantos { margin-left: auto; }
+.tb-p4 .tb-ejemplo + .tb-cuantos { margin-left: 0; }
 .tb-p4 .tb-filas > li { align-items: center; gap: 0.6rem; }
 .tb-p4 .tb-fila-txt { overflow-wrap: anywhere; }
 .tb-p4 h3 { margin: 0.7rem 0 0.1rem; font-size: 0.95rem; }

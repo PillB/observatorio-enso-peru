@@ -137,6 +137,14 @@ def test_clusters_lose_the_note_and_its_title():
     assert got["clusters"] == [{"id": "o1", "title": other(1)["title"], "summary": "", "count": 1, "links": [link[3]]}, clean]
 
 
+def test_what_an_authority_said_goes_with_the_withdrawn_note_it_came_from():
+    """``declaraciones`` copia el titular de una nota: en una corrida que no leyó noticias volvía a salir."""
+    said = [{"id": i["id"], "quien": "MTC", "titular": i["title"], "url": i["link"]} for i in [*COPIES, other(1)]]
+    doc = {"clusters": [], "declaraciones": said}
+    assert withdrawn().carried("news/clusters.json", doc)["declaraciones"] == said[3:]
+    assert "declaraciones" not in withdrawn().carried("news/clusters.json", {"clusters": []})
+
+
 @pytest.mark.parametrize("gone", [withdrawn, lambda: R.Withdrawn(blind=True)], ids=["con-clave", "sin-clave"])
 def test_an_official_alert_stays_in_the_groups_even_with_the_title_of_the_note(gone):
     """Una corrida que no leyó noticias vuelve a publicar los grupos de la anterior, y no se miraba de qué feed venía cada una."""

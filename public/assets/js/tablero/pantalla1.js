@@ -135,7 +135,7 @@ function detalleVias(fila, ahora, vista) {
   const antes = fila.antiguos || [], vias = viasDe([...fila.lista, ...antes], ahora);
   if (!vias) return comun({ ...fila, lista: sinPeru(fila.lista) }, ahora);
   const lista = sinPeru([...sinVias(fila.lista), ...sinCierres(fila.lista)]);
-  return html`${vistaVias(vias, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
+  return html`${vistaVias({ ...vias, notas: fila.notas }, ahora, vista)}${comun({ ...fila, lista, antiguos: sinVias(antes) }, ahora, true)}`;
 }
 
 /** Cada corte de luz ya se lista con su lugar: las cuentas por departamento lo repetirían. Quedan si la lista no llegó. */

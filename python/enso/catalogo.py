@@ -154,6 +154,8 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("mtc-vias", "alertas", "Reporte diario de vías nacionales interrumpidas y restringidas", "MTC, centro de emergencias",
      "https://www.gob.pe/institucion/mtc/informes-publicaciones/2826745-reportes-diarios-diurnos",
      "Transporte, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("mtc-notas", "alertas", "Notas de prensa que nombran una vía cerrada: plazo previsto y ruta alterna", "MTC, notas de prensa",
+     "https://www.gob.pe/institucion/mtc/noticias", "Transporte, junto a cada vía cerrada, en el tablero estratégico", _TABLERO, PUBLICA),
     ("sunass-cortes", "alertas", "Registro de interrupciones del servicio de agua potable", "SUNASS",
      "https://aplicaciones.sunass.gob.pe/Interrupciones/consultaInterrupcion.html",
      "Cortes de agua en curso por departamento, en el tablero estratégico", _TABLERO, PUBLICA),

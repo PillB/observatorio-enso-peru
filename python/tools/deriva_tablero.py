@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_luz, ext_minem, ext_mtc, ext_protestas, ext_salud, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -144,6 +144,13 @@ def _lepto_entera(ctx: Contexto):
     return ext_boletines.boletin_lepto(ctx)
 
 
+def _notas_del_mtc(ctx: Contexto):
+    """La lista archivada es del 28 de diciembre por la noche y el libro, del 24: va con el cierre que daba el reporte de esa noche."""
+    hecho = {"familia": ext_mtc.CERRADA, "tramo": "Atico - Ocoña", "dia": "2026-12-25", "codigo": "040206"}
+    ctx.capas["mtc"] = ({"hechos": [hecho]}, desde_iso("2026-12-28T17:00:00Z"))
+    return ext_mtc_notas.notas(ctx)
+
+
 def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
     """Los hechos sueltos salen de lo que acaba de leer el lector de su conteo, sin pedir nada: aquí, los dos seguidos."""
     def lee(ctx: Contexto):
@@ -154,7 +161,9 @@ def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
 
 _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
            **{lista[0].id: _con_su_conteo(cuenta[1], lista[1])
-              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))}}
+              for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
+           ext_mtc_notas.NOTAS.id: _notas_del_mtc,
+           ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
 RESPALDOS = [(ext_boletines.EDA, ext_boletines._pdf_diarreas), (ext_boletines.IRA, ext_boletines._pdf_respiratorias)]
 LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPALDOS
@@ -171,7 +180,7 @@ def _archivada(clave: str, url: str) -> bytes:
 
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:
     """(indicadores por id, eventos, respuestas pedidas) con un cambio aplicado a las respuestas de una familia."""
-    pedidas, ahora = set(), AHORA_SALAS if any(lee in DE_SALAS for _, lee in lectores) else AHORA
+    pedidas, ahora = set(), AHORA_SALAS if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores) else AHORA
 
     def pedir(clave: str, url: str) -> bytes:
         cuerpo = _archivada(clave, url)

@@ -9,6 +9,7 @@
 | R8 | No se sabe si OSINERGMIN responde desde las máquinas de GitHub. Si no, entra el respaldo, y el reporte de la corrida dice el motivo | `test_primero_la_fuente_y_si_falla_el_archivo_del_flujo` |
 | R9 | La revisión automática del PR dejó seis hallazgos, todos ciertos. Uno de más de 24 horas con retorno por llegar desaparecía; «sin hora de retorno» y «Volvió» decían más de lo que se sabe; la copia pasaba por una lectura de hoy; una provincia desconocida rompía la lista; y un corte en varios departamentos llenaba la cinta | `test_uno_de_hace_mas_de_un_dia_sigue_mientras_su_retorno_previsto_no_llegue`, `test_una_copia_se_dice_en_las_cuentas_y_en_las_dos_fichas_y_sigue_listando`, `tablero-luz.test.mjs` |
 | R3, unión con #366 | Electricidad es un número más de «Servicios esenciales», con su lista por departamento y su capa. No suma en «Dónde coinciden». Sin nada leído no se nombra (T332); si OSINERGMIN no respondió, sí. En la misma unión, los dos textos de Agua de la revisión de #373 y «parte de total» en todas las cifras | `tablero-cinco-temas.test.mjs`, `tablero-cortes.test.mjs`, `tablero-indicadores.test.mjs` |
+| R3, unión con el lote del 28 en la noche | Con más filas de base, el recorte dejaba 18 kB libres y la prueba admitía 15. Ese margen era una cifra puesta a mano; la regla es que se quita de a una provincia entera. Ahora la prueba devuelve la última provincia quitada y exige que ya no quepa | `test_solo_se_quitan_las_provincias_que_hagan_falta_y_las_de_aviso_mas_bajo` |
 
 ## Compensaciones
 
