@@ -23,6 +23,27 @@ El tablero intenta leer todo cada hora. Leer más seguido no trae nada más nuev
 
 Un corte de agua, un tramo cerrado o una emergencia que sigue abierta lleva la fecha en que empezó. No es un dato viejo.
 
+## Por qué una enfermedad muestra una semana más vieja que su fuente
+
+Los casos se notifican tarde: la última semana siempre sale más baja de lo que será. La pantalla da la última que ya tuvo tiempo de
+completarse, y el cambio compara solo semanas cerradas.
+
+| Lo que se ve | La fuente llega al | Periodo que se muestra | La semana más nueva, hasta ahora |
+|---|---|---|---|
+| Dengue, casos de la semana | 28 de diciembre | 13 al 19: 21 620 | 20 al 26: 7 510, faltan muchos |
+| Dengue, hospitalizados de la semana | 28 de diciembre | 13 al 19: 1 907 | 20 al 26: 578, faltan muchos |
+| Leptospirosis, casos de la semana | 28 de diciembre | 13 al 19: 1 125 | 20 al 26: 372, faltan muchos |
+| Leptospirosis, hospitalizados de la semana | 28 de diciembre | 13 al 19: 115 | 20 al 26: 31, faltan muchos |
+| Dengue y leptospirosis, casos y muertes del año | 28 de diciembre | Hasta el 28 | La misma |
+| Diarreas, episodios de la semana | 19 de diciembre | 6 al 12: 31 205 | 13 al 19: 31 619, puede subir |
+| Respiratorias en menores de 5 años, episodios de la semana | 19 de diciembre | 6 al 12: 32 922 | 13 al 19: 31 095, puede subir |
+| Neumonía, toda la población, episodios de la semana | 19 de diciembre | 6 al 12: 2 108 | 13 al 19: 2 053, puede subir |
+| Diarreas, respiratorias y neumonía, totales del año | 19 de diciembre | Hasta el 19 | La misma |
+| Muertes por toda causa | 27 de diciembre | Noviembre contra noviembre de 2025; del 1 al 27 de diciembre, aparte | Diciembre sigue completándose |
+
+La semana de dengue del 13 al 19 iba en 15 540 casos el 23 de diciembre y en 21 620 el 28. En los boletines de diarreas y respiratorias, la última
+semana se corrigió después cerca de 10 % hacia arriba.
+
 ## Lo que no tiene cifra
 
 | Dato | Por qué | Qué se muestra |
