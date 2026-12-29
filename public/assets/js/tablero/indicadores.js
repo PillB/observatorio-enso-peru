@@ -40,7 +40,7 @@ function deAvisos(o, t) {
   const [tipo, texto] = dichoOficiales(o);
   const todos = { id: 'oficiales', clase: 'alerta', titulo: 'Avisos oficiales, todos los peligros', chip: [tipo, PALABRA_CHIP[tipo]], texto, hora: o?.leido || null, origen: 'SENAMHI, INDECI, DHN, IGP y otros', ir: MAPA, abre: ['oficiales', ''] };
   const uno = (m) => ({
-    id: `aviso-${m.motivo}`, clase: 'alerta', titulo: m.motivo, chip: m.rango ? [`r${m.rango}`, PALABRA[m.rango]] : ['conteo', 'Sin nivel'],
+    id: `aviso-${m.motivo}`, clase: 'alerta', titulo: m.motivo, chip: chipOficial(m.rango),
     texto: `${son(m.avisos, 'aviso', 'avisos')}${m.donde.length ? `: ${m.donde.join(', ')}` : ''}${o.estado === 'viejo' ? '. Lectura atrasada' : ''}`, hora: o.leido, origen: 'Aviso oficial', ir: MAPA,
     cuerpo: () => detalleOficiales(o, t, m.motivo),
   });
@@ -64,12 +64,15 @@ const deTema = (demo) => (f) => ({
 const rangoDe = (chip) => (/^r\d$/.test(chip[0]) ? Number(chip[0][1]) : -1);
 const algunos = (l) => (l.length > 4 ? `${l.slice(0, 3).join(', ')} y ${fmtNumber(l.length - 3)} más` : l.join(', '));
 
+const chipOficial = (rango) => (rango ? [`r${rango}`, PALABRA[rango]] : ['conteo', 'Sin nivel']);
+/** ¿El aviso dice más que la fila? Uno sin nivel legible (rango 0) también: «Sin aviso» o «Sin dato» lo taparían. */
+const diceMas = (m, f) => m.rango > Math.max(rangoDe(f.chip), 0) || (!m.rango && rangoDe(f.chip) <= 0);
+
 /** La fila de un tema con los avisos oficiales del mismo peligro. Son dos lecturas, cada una con su hora: manda el nivel más
  * alto, con la hora de quien lo dice, y la ventana trae las dos. */
 function conAvisos(f, fila, m, o, t) {
-  const sube = m.rango > rangoDe(f.chip);
   return {
-    ...f, ...(sube ? { chip: [`r${m.rango}`, PALABRA[m.rango]], hora: o.leido, boletin: false } : {}), abre: null,
+    ...f, ...(diceMas(m, f) ? { chip: chipOficial(m.rango), hora: o.leido, boletin: false } : {}), abre: null,
     texto: `${f.texto}. ${son(m.avisos, 'aviso oficial', 'avisos oficiales')}${m.donde.length ? `: ${algunos(m.donde)}` : ''}${o.estado === 'viejo' ? ' (lectura atrasada)' : ''}`,
     cuerpo: () => html`${detalleDimension(fila, t)}<h3>Avisos oficiales vigentes</h3>${detalleOficiales(o, t, m.motivo)}`,
   };
