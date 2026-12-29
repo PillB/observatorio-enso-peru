@@ -87,16 +87,16 @@ La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:
 
 ### El examen: 26 días entre el 2025-12-04 y el 2026-09-07 que no sirvieron para ajustar
 
-Las anunciadas, contadas en todas las celdas; la mejora, en 3 de cada 10.
+Las anunciadas salen de toda la costa y, en todo el Perú, de una muestra de 12 de cada 100 lugares; la mejora, de 3 de cada 10 de esa muestra.
 
 | Marcar desde | Anunciadas, costa | Marcas sin lluvia ahí, costa | Anunciadas, todo el Perú | Marcas sin lluvia ahí, todo el Perú | Tiempo marcado, todo el Perú |
 | --- | --- | --- | --- | --- | --- |
-| 10 % | 61 % [0, 92] | 84 % | 79 % [74, 83] | 70 % | 18 % |
-| 15 % | 48 % [0, 85] | 82 % | 66 % [59, 72] | 65 % | 12 % |
-| 20 % | 26 % [0, 46] | 86 % | 54 % [46, 61] | 60 % | 8 % |
+| 10 % | 48 % [0, 84] | 86 % | 79 % [74, 83] | 70 % | 18 % |
+| 15 % | 41 % [0, 76] | 82 % | 66 % [59, 72] | 65 % | 12 % |
+| 20 % | 16 % [0, 30] | 86 % | 54 % [46, 61] | 60 % | 8 % |
 | 30 % | 0 % [0, 0] | 100 % | 32 % [25, 39] | 51 % | 4 % |
 | 40 % | 0 % [0, 0] | 100 % | 16 % [11, 21] | 43 % | 2 % |
-| 50 % | 0 % [0, 0] | — | 5 % [3, 7] | 35 % | 1 % |
+| 50 % | 0 % [0, 0] | 100 % | 5 % [3, 7] | 35 % | 1 % |
 
 | Zona | Ventana 1 | Ventana 2 | Ventana 3 | Ventana 4 |
 | --- | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ Las anunciadas, contadas en todas las celdas; la mejora, en 3 de cada 10.
 ### Cómo leerlo
 
 - **En todo el Perú**, marcando desde 20 %, las lluvias fuertes anunciadas con 3 horas o más fueron 58 % por bloques, 59 % hacia adelante y 54 % en el examen. De las marcas del examen, 60 % no vio lluvia fuerte en ese punto. Marcando desde 10 % se anuncian 79 %, con 70 % de marcas sin lluvia.
-- **En la costa no hay una cifra firme**: 72 % por bloques, 85 % hacia adelante y 26 % en el examen. El examen tuvo ahí 23 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
+- **En la costa no hay una cifra firme**: 72 % por bloques, 85 % hacia adelante y 16 % en el examen. El examen tuvo ahí 140 lluvias que empezaron, en 4 días: alcanza para desconfiar de la cifra alta y no para dar otra.
 - **A 3 horas o más pesan sobre todo los modelos del tiempo.** Solos, hacia adelante, mejoran 11 % sobre lo habitual en todo el Perú y 32 % en la costa; con el satélite, 19 % y 40 %. En la primera hora manda el satélite.
 - **Lo que «ocurrió» también lo dijo el satélite.** Lo que miden los pluviómetros está en [Contra los rivales y contra pluviómetros](#contra-los-rivales-y-contra-pluviómetros-la-regla-antes-de-mirar).
 <!-- /aciertos -->
@@ -286,12 +286,13 @@ corchetes, el intervalo del 90 % de la diferencia con los árboles, en puntos:
 |---|---|---|---|---|---|
 | Por bloques | 271 en 48 días | 70 % | 72 % | 1,8 [−3,5 a 7,1] | 62 y 61 % |
 | Hacia adelante | 200 en 34 días | 86 % | 85 % | −0,5 [−7,0 a 3,8] | 61 y 63 % |
-| Examen, todas las celdas | 23 en 4 días | 30 % (7) | 26 % (6) | — | 84 y 86 % |
-| Lo mismo, marcando desde 15 % | 23 en 4 días | 61 % (14) | 48 % (11) | — | 81 y 82 % |
+| Examen, toda la costa | 140 en 4 días | 16 % (22) | 16 % (23) | — | — |
+| Lo mismo, marcando desde 15 % | 140 en 4 días | 43 % (60) | 41 % (58) | — | — |
 
-  El examen se había contado con 3 de cada 10 celdas, y ahí salía 3 de 8 con los árboles y ninguna con la mezcla. Las tres eran de una sola tormenta, la del 2 de
-  marzo en el norte: los árboles decían 20, 22 y 25 %, y la mezcla 19, 14 y 20 %, justo debajo de la marca. Contadas todas las celdas, las anunciadas de los dos son
-  de ese mismo día. De los otros tres días ninguno anunció nada: el examen dice que en la costa se escapan muchas, no cuál de los dos es mejor.
+  Cada lluvia es un lugar de 9 km de lado donde empieza a llover fuerte: una tormenta suma muchas. El examen se había contado en una muestra de los lugares, y ahí salía 3 de 8
+  con los árboles y ninguna con la mezcla. Las tres eran de una sola tormenta, la del 2 de marzo en el norte: los árboles decían 20, 22 y 25 %, y la mezcla 19, 14 y
+  20 %, justo debajo de la marca. En toda la costa anuncian lo mismo, y todas son de ese mismo día. De los otros tres días ninguno anunció nada: el examen dice que en
+  la costa se escapan muchas, no cuál de los dos es mejor. Las dos primeras filas siguen siendo de una muestra, la misma para los dos.
 - **Corregir los porcentajes con lo de antes de noviembre no ayudó:** desde noviembre la mezcla sola dijo 24 y ocurrió 25; corregida, dijo 24 y ocurrió 20.
 - **Está en uso desde la versión 2026-12-29** (D13).
 
@@ -327,6 +328,25 @@ Con 20 %, la mezcla: costa 98 %, sierra 87 % y selva 94 %. Es una cuenta generos
 - El propio satélite, a la misma hora, vio 23 % (17 a 31). Lo que más limita ahí es lo que el satélite alcanza a ver, no el método que lo proyecta.
 
 Todos los números, por ventana y zona, en [prueba-tormentas.json](tablero/prueba-tormentas.json).
+
+### Los dos modelos en la temporada: la regla, antes de mirar
+
+Escrita el 29 de diciembre de 2026, antes de contar ningún día. Los árboles solos siguen en la página. La mezcla se compara después, con los
+archivos de satélite y de los modelos del tiempo que quedan guardados en sus fuentes: no cuesta nada y no toca lo que está en marcha.
+
+- **Qué se compara.** Los árboles de hoy y su mezcla con las tres redes, con los pesos congelados. `tormentas_temporada.py` se niega si son otros.
+- **En qué días.** Todos desde el 30 de diciembre de 2026, sin saltar ninguno. En cada hora se usa solo la corrida que ya se habría publicado.
+- **Cuándo se mira.** Una sola vez: con 55 días en que empezó una lluvia fuerte en la costa, o el 30 de abril de 2027 con lo que haya. Antes, el programa no
+  dice cómo va cada uno.
+- **Se adopta la mezcla solo si,** en la ventana de 3 a 6 horas, cumple las cuatro:
+  1. Su error (Brier) en todo el Perú es al menos 2 % menor que el de los árboles, con todo el intervalo del 90 % sobre cero.
+  2. En la costa su error no es más de 0,5 % mayor.
+  3. Marcando desde 20 %, el intervalo del 90 % descarta que anuncie 5 puntos menos de lluvias, en la costa y también en todo el Perú.
+  4. Cuando dice de 40 a 60 %, no ocurre más de 5 puntos por encima de lo que dijo.
+- **Si no,** siguen los árboles solos.
+
+**Lo que esta prueba no ve:** un modelo del tiempo que llega tarde, una descarga que falla y la corrección diaria con lo ocurrido en vivo, que aquí no lleva ninguno
+de los dos (T646). De los días ya mirados, la condición 3 falla en todo el Perú hacia adelante (59 contra 66 %): con esta regla la mezcla no habría entrado.
 
 ## Rutas que se probaron y se descartaron
 
@@ -766,5 +786,5 @@ Alternativas: los árboles solos; la red sola; una red más grande; una bibliote
 5. La cuenta de la máquina podía no ser la del ajuste. Fixed: se compara con torch, `test_da_lo_mismo_que_la_red_con_que_se_ajusta`.
 6. El examen ya se había mirado al comparar los rivales. Trade-off T641: no es una prueba virgen. Lo que decide de aquí en adelante es la comprobación de cada día.
 7. En la costa la ventaja puede ser cero. Trade-off T643: se adopta por lo que gana en todo el Perú; en la costa anuncia lo mismo, dentro del azar.
-8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T644: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % la mezcla anunció 11 de 23 y los árboles 14.
-9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en 3 de cada 10 celdas; ahora se cuentan todas, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T640: se cambió la cuenta después de ver el resultado.
+8. Con 20 %, que es como abre la página, anuncia menos lluvias que antes. Trade-off T644: quien quiera más avisos elige 15 %; la página dice lo que cuesta cada uno. En la costa, en el examen, con 15 % los dos anunciaron 4 de cada 10.
+9. El examen de la costa pasó de 3 de 8 a ninguna. Fixed: era una sola tormenta en una muestra de los lugares; ahora se cuentan todos los de la costa, y anuncian 22 y 23 de 140, `test_las_lluvias_del_examen_se_cuentan_en_todas_las_celdas`. Trade-off T640: se cambió la cuenta después de ver el resultado.

@@ -147,13 +147,14 @@ def _ventanas_de(k: int, horas: list[datetime], lluvia: np.ndarray, ambientes: d
             yield w, np.nan_to_num(lluvia[dentro]).max(0), se_sabe(lluvia[dentro])
 
 
-def tabla(ruta: Path) -> np.ndarray:
-    """Una fila por celda, emisión y ventana en que se sabe qué pasó: ventana, imagen, fila, columna, si llovió fuerte y los rasgos."""
+def tabla(ruta: Path, parte: float = PARTE, de: Optional[np.ndarray] = None) -> np.ndarray:
+    """Una fila por celda, emisión y ventana en que se sabe qué pasó: ventana, imagen, fila, columna, si llovió fuerte y los rasgos.
+    ``parte``: de las celdas que se publican, cuántas. ``de``: solo las de ese dibujo, en vez de todo el Perú."""
     dia = date.fromisoformat(ruta.stem)
     lluvia, ambientes = abrir_dia(ruta)
     horas, azar = horas_del_dia(dia), np.random.default_rng(dia.toordinal())
-    filas, columnas = np.nonzero(malla.peru())
-    toma = (filas % 2 == 0) & (columnas % 2 == 0) & (azar.random(filas.size) < PARTE)  # las mismas todo el día
+    filas, columnas = np.nonzero(malla.peru() if de is None else de)
+    toma = (filas % 2 == 0) & (columnas % 2 == 0) & (azar.random(filas.size) < parte)  # las mismas todo el día
     f, c, partes = filas[toma], columnas[toma], []
     for k in _emisiones():
         for w, maxima, sabe in _ventanas_de(k, horas, lluvia, ambientes):
@@ -383,6 +384,21 @@ def _series(c: Casos, valor: np.ndarray, numero: int, cuales: np.ndarray) -> np.
     return tabla_[np.bincount(indice, weights=cuales, minlength=clave.size) > 0]
 
 
+def comienzos(c: Casos, p: np.ndarray, regiones: tuple[int, ...], umbral: float) -> tuple[np.ndarray, np.ndarray]:
+    """Por día: las lluvias fuertes que empiezan y cuántas se anunciaron con tiempo (``con_tiempo`` dice cómo se cuentan)."""
+    cuales = np.isin(c.region, regiones)
+    llueve, avisa = _series(c, c.y, 1, cuales), _series(c, p, CON_TIEMPO, cuales)
+    empieza, visto = np.zeros(len(c.dias)), np.zeros(len(c.dias))
+    if not len(llueve):
+        return empieza, visto
+    dia = np.nanmax(_series(c, c.dia, 1, cuales), 1).astype(int)
+    for s in range(5, llueve.shape[1]):
+        nueva = (llueve[:, s] == 1) & (llueve[:, s - 3:s] == 0).all(1) & np.isfinite(avisa[:, s - 5:s - 2]).all(1)
+        empieza += np.bincount(dia[nueva], minlength=len(c.dias))
+        visto += np.bincount(dia[nueva], weights=(avisa[nueva, s - 5:s - 2] >= umbral).any(1), minlength=len(c.dias))
+    return empieza, visto
+
+
 def con_tiempo(c: Casos, p: np.ndarray, regiones: tuple[int, ...], umbral: float) -> dict:
     """De las lluvias fuertes que *empiezan* (3 horas secas antes), cuántas se habían anunciado con 3 horas o más.
 
@@ -393,13 +409,8 @@ def con_tiempo(c: Casos, p: np.ndarray, regiones: tuple[int, ...], umbral: float
     en ninguna de las ventanas que cubrió llovió fuerte ahí. ``falsasSueltasPct`` las cuenta hora por hora.
     """
     cuales = np.isin(c.region, regiones)
-    llueve, avisa = _series(c, c.y, 1, cuales), _series(c, p, CON_TIEMPO, cuales)
-    paso, dia = _series(c, c.y, CON_TIEMPO, cuales), np.nanmax(_series(c, c.dia, 1, cuales), 1).astype(int)
-    empieza, visto = np.zeros(len(c.dias)), np.zeros(len(c.dias))
-    for s in range(5, llueve.shape[1]):
-        nueva = (llueve[:, s] == 1) & (llueve[:, s - 3:s] == 0).all(1) & np.isfinite(avisa[:, s - 5:s - 2]).all(1)
-        empieza += np.bincount(dia[nueva], minlength=len(c.dias))
-        visto += np.bincount(dia[nueva], weights=(avisa[nueva, s - 5:s - 2] >= umbral).any(1), minlength=len(c.dias))
+    avisa, paso = _series(c, p, CON_TIEMPO, cuales), _series(c, c.y, CON_TIEMPO, cuales)
+    empieza, visto = comienzos(c, p, regiones, umbral)
     sirve = np.isfinite(avisa) & np.isfinite(paso)
     si = avisa[sirve] >= umbral
     return {"desdePct": round(100 * umbral), "empiezan": int(empieza.sum()), "diasConLluvia": int((empieza > 0).sum()),
@@ -672,7 +683,7 @@ def informe(ficha: dict) -> str:
         "La ventana de 3 a 6 horas de cada ruta, marcando desde 20 %:", "",
         *_tabla_rutas(adelante),
         f"### El examen: {_dias_de(examen_)} que no sirvieron para ajustar", "",
-        "Las anunciadas, contadas en todas las celdas; la mejora, en 3 de cada 10.", "",
+        "Las anunciadas salen de toda la costa y, en todo el Perú, de una muestra de 12 de cada 100 lugares; la mejora, de 3 de cada 10 de esa muestra.", "",
         *_tabla_con_tiempo(examen_["conTiempo"]), *_tabla_habilidad(examen_["habilidad"]), *_lectura(ficha)])
 
 

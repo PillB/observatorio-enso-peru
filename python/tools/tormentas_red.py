@@ -17,7 +17,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 
 import numpy as np
 
@@ -71,12 +71,8 @@ def que_redes(dia: date, fuera: dict[date, int]) -> tuple[int, ...]:
     return (0,) if dia >= ajuste.CORTE else tuple(range(TERCIOS))
 
 
-def _dichos_del_dia(orden: tuple[Path, list[Path]]) -> str:
+def logitos_del_dia(ruta: Path, redes: Sequence[red.Red]) -> np.ndarray:
     """Los logitos de cada hora, en las celdas de ``red.PARES``: ``[hora, ventana, fila, columna]``."""
-    ruta, cuales = orden
-    destino, redes = ruta.parent / "dicho" / f"{ruta.stem}.npy", [_lee(r) for r in cuales]
-    if destino.exists():
-        return f"{ruta.stem}: ya estaba"
     dia, (lluvia, ambientes) = date.fromisoformat(ruta.stem), ajuste.abrir_dia(ruta)
     horas = ajuste.horas_del_dia(dia)
     sale = np.full((HORAS, len(VENTANAS), malla.FILAS // 2, malla.COLUMNAS // 2), np.nan, np.float16)
@@ -86,6 +82,15 @@ def _dichos_del_dia(orden: tuple[Path, list[Path]]) -> str:
         if len(ws) == len(VENTANAS):
             x = red.entrada(ws, horas[k])
             sale[h, :, :red.ALTO, :red.ANCHO] = np.mean([r.logitos(x) for r in redes], 0)
+    return sale
+
+
+def _dichos_del_dia(orden: tuple[Path, list[Path]]) -> str:
+    ruta, cuales = orden
+    destino = ruta.parent / "dicho" / f"{ruta.stem}.npy"
+    if destino.exists():
+        return f"{ruta.stem}: ya estaba"
+    sale = logitos_del_dia(ruta, [_lee(r) for r in cuales])
     rivales._guarda(destino, sale)
     return f"{ruta.stem}: {int(np.isfinite(sale[:, 0, 0, 0]).sum())} horas"
 
@@ -99,9 +104,12 @@ def _orden_dichos(a: argparse.Namespace) -> int:
 # --- Lo que acierta la mezcla ---------------------------------------------------------------------------------------
 
 def en_los_casos(c: ajuste.Casos, cache: Path, nombre: str) -> np.ndarray:
+    return por_caso(c, rivales.del_disco(cache, nombre))
+
+
+def por_caso(c: ajuste.Casos, trae: Callable[[date], Optional[np.ndarray]]) -> np.ndarray:
     """El logito de la red en cada caso de la tabla; NaN donde no lo dio."""
     sale, f, k = np.full(c.y.size, np.nan), c.celda // malla.COLUMNAS // 2, c.celda % malla.COLUMNAS // 2
-    trae: Callable[[date], Optional[np.ndarray]] = rivales.del_disco(cache, nombre)
     for i, dia in enumerate(c.dias):
         campo, estos = trae(dia), np.flatnonzero(c.dia == i)
         if campo is not None:
@@ -121,20 +129,31 @@ def _adelante(c: ajuste.Casos, antes: dict, dicho: np.ndarray) -> dict:
     return antes | {"rutas": {n: ajuste._resumen(c, np.where(np.isfinite(dicho), p, np.nan), salen["lo habitual"]) for n, p in salen.items()}}
 
 
-def _anunciadas(c: ajuste.Casos, m: modelo.Modelo, dicho: np.ndarray) -> dict:
-    p = modelo.mezcla(ajuste.predice_modelo(c, m, np.ones(c.y.size, bool)), dicho)
-    return {g: [ajuste.con_tiempo(c, p, ajuste.GRUPOS[g][0], u) for u in ajuste.UMBRALES] for g in ("peru", "costa")}
+def _anunciadas(carpeta: Path, m: modelo.Modelo, cache: Path, zona: str) -> list[dict]:
+    c = ajuste.Casos(1.0, carpeta)
+    p = modelo.mezcla(ajuste.predice_modelo(c, m, np.ones(c.y.size, bool)), en_los_casos(c, cache, "dicho"))
+    return [ajuste.con_tiempo(c, p, ajuste.GRUPOS[zona][0], u) for u in ajuste.UMBRALES]
 
 
-def _examen(cache: Path, m: modelo.Modelo) -> dict:
-    """La mejora sale de una parte de las celdas, junto con los días de ajuste, que son su vara. Las lluvias anunciadas, de todas: en la costa hay
-    tan pocas que con 3 de cada 10 celdas unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a ninguna (docs/tormentas.md, T640)."""
+def _costa_entera(ruta: Path) -> str:
+    """La tabla de un día con todas las celdas de la costa que se publican, y no con 12 de cada 100 como la del ajuste."""
+    destino = ruta.parent / "costa" / f"{ruta.stem}.tabla.npy"
+    if not destino.exists():
+        rivales._guarda(destino, ajuste.tabla(ruta, 1.0, malla.peru() & np.isin(rasgos.region(), ajuste.GRUPOS["costa"][0])))
+    return f"{ruta.stem}: costa entera"
+
+
+def _examen(cache: Path, m: modelo.Modelo, procesos: int) -> dict:
+    """La mejora sale de una parte de las celdas, junto con los días de ajuste, que son su vara. Las lluvias anunciadas, de todas las de la tabla, y en
+    la costa de todas las que se publican: son tan pocas que en una muestra unas centésimas en una sola tormenta cambiaban el resultado de 3 de 8 a
+    ninguna (docs/tormentas.md, T640)."""
+    rivales._en_paralelo(_costa_entera, sorted((cache / "examen").glob("20*-??.npz")), procesos)
     c = ajuste.Casos(PARTE_EXAMEN, cache / "ajuste", cache / "examen")
     dicho = en_los_casos(c, cache, "dicho")
     sale = ajuste.examen(c, m, ajuste._dias("examen"), lambda p: modelo.mezcla(p, dicho))
     del c, dicho  # las dos tablas juntas no caben en 16 GB
-    todas = ajuste.Casos(1.0, cache / "examen")
-    return sale | {"conTiempo": _anunciadas(todas, m, en_los_casos(todas, cache, "dicho"))}
+    donde = {"peru": cache / "examen", "costa": cache / "examen" / "costa"}
+    return sale | {"conTiempo": {z: _anunciadas(carpeta, m, cache, z) for z, carpeta in donde.items()}}
 
 
 def _por_bloques(c: ajuste.Casos, dicho: np.ndarray) -> dict:
@@ -152,7 +171,7 @@ def _orden_anotar(a: argparse.Namespace) -> int:
     dicho = en_los_casos(c, a.cache, "dicho")
     ficha = {**m.ficha, "version": a.version, "redes": TERCIOS, "casos": int(np.isfinite(dicho).sum()), **_por_bloques(c, dicho), "adelante": _adelante(c, m.ficha["adelante"], dicho)}
     del c, dicho
-    ficha["examen"] = _examen(a.cache, m)
+    ficha["examen"] = _examen(a.cache, m, a.procesos)
     red.guardar([_lee(_pesos(a.cache, t)) for t in range(TERCIOS)], rasgos.DATOS)
     modelo.guardar_ficha(ficha, rasgos.DATOS)
     return 0

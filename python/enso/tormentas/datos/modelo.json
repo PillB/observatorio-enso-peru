@@ -1516,46 +1516,46 @@
    "costa": [
     {
      "desdePct": 10,
-     "empiezan": 23,
+     "empiezan": 140,
      "diasConLluvia": 4,
-     "vistasPct": 60.9,
+     "vistasPct": 47.9,
      "vistasRango": [
       0,
-      92
+      84
      ],
-     "falsasPct": 84.0,
-     "falsasSueltasPct": 85.7,
-     "tiempoAvisadoPct": 0.3
-    },
-    {
-     "desdePct": 15,
-     "empiezan": 23,
-     "diasConLluvia": 4,
-     "vistasPct": 47.8,
-     "vistasRango": [
-      0,
-      85
-     ],
-     "falsasPct": 81.9,
-     "falsasSueltasPct": 86.4,
+     "falsasPct": 85.5,
+     "falsasSueltasPct": 86.7,
      "tiempoAvisadoPct": 0.2
     },
     {
-     "desdePct": 20,
-     "empiezan": 23,
+     "desdePct": 15,
+     "empiezan": 140,
      "diasConLluvia": 4,
-     "vistasPct": 26.1,
+     "vistasPct": 41.4,
      "vistasRango": [
       0,
-      46
+      76
      ],
-     "falsasPct": 85.5,
-     "falsasSueltasPct": 90.6,
+     "falsasPct": 81.9,
+     "falsasSueltasPct": 85.4,
+     "tiempoAvisadoPct": 0.1
+    },
+    {
+     "desdePct": 20,
+     "empiezan": 140,
+     "diasConLluvia": 4,
+     "vistasPct": 16.4,
+     "vistasRango": [
+      0,
+      30
+     ],
+     "falsasPct": 85.8,
+     "falsasSueltasPct": 90.4,
      "tiempoAvisadoPct": 0.1
     },
     {
      "desdePct": 30,
-     "empiezan": 23,
+     "empiezan": 140,
      "diasConLluvia": 4,
      "vistasPct": 0.0,
      "vistasRango": [
@@ -1568,7 +1568,7 @@
     },
     {
      "desdePct": 40,
-     "empiezan": 23,
+     "empiezan": 140,
      "diasConLluvia": 4,
      "vistasPct": 0.0,
      "vistasRango": [
@@ -1581,15 +1581,15 @@
     },
     {
      "desdePct": 50,
-     "empiezan": 23,
+     "empiezan": 140,
      "diasConLluvia": 4,
      "vistasPct": 0.0,
      "vistasRango": [
       0,
       0
      ],
-     "falsasPct": null,
-     "falsasSueltasPct": null,
+     "falsasPct": 100.0,
+     "falsasSueltasPct": 100.0,
      "tiempoAvisadoPct": 0.0
     }
    ]
