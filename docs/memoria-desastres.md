@@ -62,18 +62,18 @@ obtuvieron, el número de registros que aportan, los que se descartaron y por qu
 | Fuente | Años | Escala | Qué aporta | Licencia |
 |---|---|---|---|---|
 | [DesInventar Perú](https://www.desinventar.net/DesInventar/profiletab.jsp?countrycode=per) (Corporación OSSO, LA RED, UNDRR) | 1970-2015 | Distrito | La serie homogénea: fichas de prensa (El Comercio, La República, Expreso) y del INDECI, con impactos. 14 114 fichas de peligros de origen climático | Uso libre con atribución |
-| SINPAD (INDECI), [copia pública en ArcGIS Online](https://services8.arcgis.com/2qDHoDLqu6VOlf1y/arcgis/rest/services/Emergencias/FeatureServer/0) | 2016-2018 | Distrito y punto | 14 124 emergencias, entre ellas más de 4 000 del Niño Costero 2017. Las cifras de daños vienen de la capa del GEOSINPAD (fila siguiente) | Información pública del INDECI; la copia no es oficial |
-| SINPAD (INDECI), [portal público del SINPAD](https://sinpad.indeci.gob.pe/portal/), por la consulta de emergencias que usa el portal | 2019-2026 | Distrito | 112 170 emergencias de origen climático con su código, peligro, fecha, nivel y estado. Sin descripción; las cifras de daños y el punto vienen de la capa del GEOSINPAD (fila siguiente) | Información pública del INDECI (Ley N° 27806) |
-| SINPAD (INDECI), [capa de emergencias del GEOSINPAD](https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0) (`SDE.EMERGENCIAS_TOTAL`) | 2016-2026 | Punto | No agrega fichas: completa las del SINPAD, unidas por código SINPAD con la misma provincia y la misma fecha (±1 día; 119 054 de 126 294). Trae la evaluación de daños (EDAN) de cada emergencia: fallecidos, desaparecidos, heridos, afectados, damnificados, viviendas, cultivos, locales educativos y de salud (55 382 fichas con cifras; las de vías no se usan porque mezclan metros y kilómetros). Desde 2019 da también un punto, casi siempre la capital o un mismo punto para todo el distrito: esos no se usan (`PuntoFuente`) | Información pública del INDECI (Ley N° 27806) |
+| SINPAD (INDECI), [copia pública en ArcGIS Online](https://services8.arcgis.com/2qDHoDLqu6VOlf1y/arcgis/rest/services/Emergencias/FeatureServer/0) | 2016-2018 | Distrito y punto | 14 203 emergencias, entre ellas más de 4 000 del Niño Costero 2017. Las cifras de daños vienen de la capa del GEOSINPAD (fila siguiente) | Información pública del INDECI; la copia no es oficial |
+| SINPAD (INDECI), [portal público del SINPAD](https://sinpad.indeci.gob.pe/portal/), por la consulta de emergencias que usa el portal | 2019-2026 | Distrito | 112 253 emergencias de origen climático con su código, peligro, fecha, nivel y estado. Sin descripción; las cifras de daños y el punto vienen de la capa del GEOSINPAD (fila siguiente) | Información pública del INDECI (Ley N° 27806) |
+| SINPAD (INDECI), [capa de emergencias del GEOSINPAD](https://geosinpad.indeci.gob.pe/indeci/rest/services/Emergencias/EMERGENCIAS_SINPAD/MapServer/0) (`SDE.EMERGENCIAS_TOTAL`) | 2016-2026 | Punto | No agrega fichas: completa las del SINPAD, unidas por código SINPAD con la misma provincia y la misma fecha (±1 día; 119 133 de 126 456). Trae la evaluación de daños (EDAN) de cada emergencia: fallecidos, desaparecidos, heridos, afectados, damnificados, viviendas, cultivos, locales educativos y de salud (55 460 fichas con cifras; las de vías no se usan porque mezclan metros y kilómetros). Desde 2019 da también un punto, casi siempre la capital o un mismo punto para todo el distrito: esos no se usan (`PuntoFuente`) | Información pública del INDECI (Ley N° 27806) |
 | [IDMC, actualizaciones de desplazamiento (IDU)](https://www.internal-displacement.org/database/displacement-data/), con datos del INDECI, por la API del IDMC | 2025-2026 | Distrito y punto | 4 895 emergencias que dejaron viviendas destruidas o inhabitables, con las personas desplazadas | CC BY-NC-SA 3.0 IGO |
 | [IDMC, desplazamientos por desastres (GIDD)](https://www.internal-displacement.org/database/displacement-data/), por la API del IDMC | 2019-2024 | Casi siempre departamento y mes | 1 015 eventos; cubre el ciclón Yaku y el Niño costero 2023-24 por departamento | CC BY-NC-SA 3.0 IGO |
 | [NASA, Global Landslide Catalog](https://gpm.nasa.gov/landslides/data.html) (copia en ArcGIS Online) | 2016-2020 | Punto | 22 deslizamientos y huaycos con la noticia que los reportó | Dominio público, con cita |
-| [COEN (INDECI), reportes preliminares y complementarios](https://portal.indeci.gob.pe/informe/reportes-preliminares-complementarios-emergencias/) | 2021-2026 por ahora (el listado se descarga de lo más reciente hacia atrás) | Distrito | Cada emergencia con el título de su último reporte y, de las climáticas, el PDF: fecha de ocurrencia, descripción, código SINPAD, daños y el decreto que regía. 15 776 corroboran una fila del SINPAD; 3 887 son filas propias. La descarga de los PDF sigue en curso | Información pública del INDECI (Ley N° 27806) |
-| Prensa: 44 medios regionales y nacionales (radios, diarios y portales de Piura, Tumbes, Lambayeque, La Libertad, Áncash, Lima, Arequipa, Cusco, Puno, Junín, Huánuco, Loreto, San Martín y otros), por su API de WordPress, su mapa del sitio o su archivo | 2007-2026 | Distrito o provincia | Titular, fecha, extracto de hasta 200 caracteres y enlace. 4 048 notas corroboran una fila; 1 380 son filas propias | La nota es del medio; se cita con enlace (D. Leg. 822, art. 44) |
-| [Base mundial de desbordes de lagunas glaciares (GLOF)](https://zenodo.org/records/23370149), Lützow y Veh, v4.2 | 1883-2025 | Punto (la laguna) | 58 aluviones por desborde de lagunas glaciares con fecha, sobre todo de la Cordillera Blanca: laguna, mecanismo, detonante y fallecidos. No entran los que desató un sismo (1725, 1970) | CC BY 4.0 |
+| [COEN (INDECI), reportes preliminares y complementarios](https://portal.indeci.gob.pe/informe/reportes-preliminares-complementarios-emergencias/) | 2019-2026 por ahora (el listado se descarga de lo más reciente hacia atrás) | Distrito | Cada emergencia con el título de su último reporte y, de las climáticas, el PDF: fecha de ocurrencia, descripción, código SINPAD, daños (de la tabla «Reporte de daños», [abajo](#más-fino-que-el-distrito-centros-poblados-ríos-y-cuencas)) y el decreto que regía. 18 150 corroboran una fila del catálogo; 4 183 son filas propias, 619 con cifras de daños. La descarga de los PDF sigue en curso | Información pública del INDECI (Ley N° 27806) |
+| Prensa: 44 medios regionales y nacionales (radios, diarios y portales de Piura, Tumbes, Lambayeque, La Libertad, Áncash, Lima, Arequipa, Cusco, Puno, Junín, Huánuco, Loreto, San Martín y otros), por su API de WordPress, su mapa del sitio o su archivo | 2007-2026 | Distrito o provincia | Titular, fecha, extracto de hasta 200 caracteres y enlace. 4 737 notas corroboran una fila; 1 433 son filas propias | La nota es del medio; se cita con enlace (D. Leg. 822, art. 44) |
+| [Base mundial de desbordes de lagunas glaciares (GLOF)](https://zenodo.org/records/23370149), Lützow y Veh, v4.2 | 1883-2025 | Punto (la laguna) | 62 aluviones por desborde de lagunas glaciares (56 filas propias y 6 que corroboran otra) con fecha, sobre todo de la Cordillera Blanca: laguna, mecanismo, detonante y fallecidos. No entran los que desató un sismo (1725, 1970) | CC BY 4.0 |
 | [Cronología de El Niño en Trujillo y el norte](https://www.ncei.noaa.gov/pub/data/paleo/historical/southamerica/peru/trujillo2008.xls) (García-Herrera et al., 2008, actas del Cabildo de Trujillo y otros archivos; NOAA NCEI) | 1559-1899 | Ciudad o valle | 58 años con lluvias o inundaciones de El Niño en Trujillo, Chicama, Saña, Lambayeque, Piura y Paita, con la evaluación de los autores | Libre uso citando el artículo (NOAA WDC Paleoclimatology) |
 | [«Las lluvias en Piura»](https://archive.org/details/boletndelasocied4189soci) (Víctor Eguiguren, Boletín de la Sociedad Geográfica de Lima, tomo IV, 1894; copia de Internet Archive) | 1728-1891 | Ciudad | 11 años de lluvias extraordinarias o grandes crecientes del río en Piura, Paita y el despoblado de Sechura, los que la cronología de Trujillo no tiene para Piura | Dominio público |
-| [Chronicling America](https://www.loc.gov/collections/chronicling-america/) (Biblioteca del Congreso de EE. UU.), periódicos digitalizados, por la API JSON de loc.gov | 1836-1963 | Distrito, provincia o departamento | Páginas de periódicos de EE. UU. que reproducían cables y cartas de cónsules sobre inundaciones, lluvias, huaicos y aludes en el Perú: fecha de publicación, periódico, extracto del texto OCR de hasta 200 caracteres y enlace a la página. Se unen entre sí (el mismo cable en varios periódicos) y a las filas de archivo del mismo año | Dominio público o sin restricciones conocidas (Biblioteca del Congreso); se cita con enlace |
+| [Chronicling America](https://www.loc.gov/collections/chronicling-america/) (Biblioteca del Congreso de EE. UU.), periódicos digitalizados, por la API JSON de loc.gov | 1836-1963 | Distrito, provincia o departamento | Páginas de periódicos de EE. UU. que reproducían cables y cartas de cónsules sobre inundaciones, lluvias, huaicos y aludes en el Perú: fecha de publicación, periódico, extracto del texto OCR de hasta 200 caracteres y enlace a la página. Se unen entre sí (el mismo cable en varios periódicos) y a las filas de archivo del mismo año. En el catálogo de diciembre de 2026 ninguna de las 95 páginas encontradas aporta una fila | Dominio público o sin restricciones conocidas (Biblioteca del Congreso); se cita con enlace |
 | Registros curados ([`data/historico/curado/`](../data/historico/curado/)) | 2017 | Distrito | Los diez distritos con más viviendas inhabitables o colapsadas en 2017 según el Plan Integral de Reconstrucción con Cambios | Cada registro cita su fuente |
 
 ### Contexto (no son eventos)
@@ -92,9 +92,9 @@ obtuvieron, el número de registros que aportan, los que se descartaron y por qu
 | Fuente | Qué aporta |
 |---|---|
 | [INGEMMET, inventario de peligros geológicos](https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_PELIGROS_GEOLOGICOS/MapServer/0) con la fecha de cada punto (y la capa de otros peligros: erosión, inundación) | 36 800 puntos con fecha, por distrito, año y grupo de peligro (movimientos en masa, peligros geohidrológicos) |
-| [INGEMMET, evaluaciones de peligros](https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_PELIGROS_GEOLOGICOS/MapServer) y [repositorio institucional](https://repositorio.ingemmet.gob.pe/handle/20.500.12544/18) (informes técnicos) | Informes técnicos de un lugar, con su año y su enlace. La descarga del repositorio sigue en curso |
+| [INGEMMET, evaluaciones de peligros](https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_PELIGROS_GEOLOGICOS/MapServer) y [repositorio institucional](https://repositorio.ingemmet.gob.pe/handle/20.500.12544/18) (informes técnicos) | Informes técnicos de un lugar, con su año y su enlace. 1 351 informes técnicos del repositorio |
 | [IGP, repositorio institucional](https://repositorio.igp.gob.pe/) (OAI-PMH) | Evaluaciones de peligro del IGP |
-| [El Peruano, normas legales](https://busquedas.elperuano.pe/) | Decretos supremos de estado de emergencia: por peligro inminente (prevención), por impacto de daños (respuesta) y prórrogas, con los distritos, provincias o departamentos que declaran. La descarga sigue en curso: 235 decretos leídos |
+| [El Peruano, normas legales](https://busquedas.elperuano.pe/) | Decretos supremos de estado de emergencia: por peligro inminente (prevención), por impacto de daños (respuesta) y prórrogas, con los distritos, provincias o departamentos que declaran. 475 decretos leídos: 92 por peligro inminente, 117 por impacto de daños, 217 prórrogas y 49 sin clasificar |
 | [IFRC GO, llamamientos](https://go.ifrc.org/countries/135) (Federación Internacional de la Cruz Roja) | 36 llamamientos y operaciones DREF en el Perú (el primero, de 1946), 18 por desastres climáticos (desde 1972). Solo metadatos (fecha, tipo, monto, beneficiarios) |
 
 ### Fuentes que no se pudieron usar
@@ -166,14 +166,14 @@ la de un reporte o una publicación), `Corroboracion`
 El UBIGEO llega al distrito, que en la sierra y la selva puede medir cientos de km². Las columnas de abajo dicen dónde
 fue, cuando la fuente lo dice (`tools/build_historico.py`, con `enso/lugares.py` y `enso/aguas.py`):
 
-| `PrecisionGeo` | De dónde sale el punto | Filas (oct. 2026) |
+| `PrecisionGeo` | De dónde sale el punto | Filas (dic. 2026) |
 |---|---|---|
-| `coordenada-fuente` | El punto que da la fuente (SINPAD, puntos del INGEMMET, la ANA), si cae dentro del distrito y no es un punto por defecto (abajo) | 6 905 |
-| `centro-poblado` | El centro poblado oficial que nombra la fuente en `Ubicacion` o `Descripción` («sector Panamá», «C.P. Pampamarca», «caserío La Pared»), si existe en ese distrito: su punto del INEI (censo 2017) o del IGN. Con varios, su punto medio. `Lugar` lo nombra y `RadioKm` da la incertidumbre: 1 km, 5 km si el INEI y el IGN lo ubican a más de 5 km uno del otro, o la distancia al lugar más lejano más 1 km si son varios | 1 493 |
-| `cuerpo-de-agua` | Sin centro poblado: el río, la quebrada, la laguna o el nevado que nombra la fuente con la palabra que dice qué es («desborde del río Chiguata», «huaico en la quebrada Pedregal»), si existe en ese distrito en la Carta Nacional 1:100 000 del IGN y su tramo en el distrito es corto (radio de 10 km o menos y menor que tres cuartos del radio del distrito). `CuerpoAgua` lo nombra y `RadioKm` es su tramo más un margen (2 km para un cauce, 1 km para una laguna o un nevado). Si la fuente nombra la capital del distrito («inundación en Aucayacu por desborde del río Huallaga»), queda la capital | 366 |
-| `capital-distrito`, `interior-distrito`, `capital-provincia`, `capital-departamento` | Sin nada de lo anterior: la capital del área | 138 025 |
+| `coordenada-fuente` | El punto que da la fuente (SINPAD, puntos del INGEMMET, la ANA), si cae dentro del distrito y no es un punto por defecto (abajo) | 6 930 |
+| `centro-poblado` | El centro poblado oficial que nombra la fuente en `Ubicacion` o `Descripción` («sector Panamá», «C.P. Pampamarca», «caserío La Pared»), si existe en ese distrito: su punto del INEI (censo 2017) o del IGN. Con varios, su punto medio. `Lugar` lo nombra y `RadioKm` da la incertidumbre: 1 km, 5 km si el INEI y el IGN lo ubican a más de 5 km uno del otro, o la distancia al lugar más lejano más 1 km si son varios | 5 182 |
+| `cuerpo-de-agua` | Sin centro poblado: el río, la quebrada, la laguna o el nevado que nombra la fuente con la palabra que dice qué es («desborde del río Chiguata», «huaico en la quebrada Pedregal»), si existe en ese distrito en la Carta Nacional 1:100 000 del IGN y su tramo en el distrito es corto (radio de 10 km o menos y menor que tres cuartos del radio del distrito). `CuerpoAgua` lo nombra y `RadioKm` es su tramo más un margen (2 km para un cauce, 1 km para una laguna o un nevado). Si la fuente nombra la capital del distrito («inundación en Aucayacu por desborde del río Huallaga»), queda la capital | 396 |
+| `capital-distrito`, `interior-distrito`, `capital-provincia`, `capital-departamento` | Sin nada de lo anterior: la capital del área | 134 805 |
 
-`CuerpoAgua` también va lleno cuando el río nombrado es largo y no da punto (1 811 filas en total): entonces da solo la
+`CuerpoAgua` también va lleno cuando el río nombrado es largo y no da punto (1 995 filas en total): entonces da solo la
 cuenca. Las reglas para no confundir un nombre (adjetivos como «Seca» u «Honda», «río Santa Eulalia» no es el río
 Santa, listas con un río de otro distrito) están en [georreferenciación](georreferenciacion.md#ríos-quebradas-y-lagunas-pythonensoaguaspy).
 
@@ -182,7 +182,7 @@ las emergencias de un distrito: no es el lugar del evento. Un punto a 0,5 km o m
 provincia o del departamento, o de su centro poblado capital del censo, o que se repite en 5 o más filas del mismo
 distrito (antes de 2019, sin un centro poblado que no sea la capital a 0,3 km; desde 2019, los de la capa del GEOSINPAD,
 siempre), no cuenta como `coordenada-fuente`. `PuntoFuente` dice qué pasó con cada punto de la fuente:
-`en-el-lugar` (6 905), `por-defecto-capital` (101 052), `por-defecto-repetido` (8 890) o `fuera-del-area` (2 393, el
+`en-el-lugar` (6 930), `por-defecto-capital` (101 139), `por-defecto-repetido` (8 881) o `fuera-del-area` (2 366, el
 punto cae fuera del distrito que nombra la fuente). La fila pasa a `centro-poblado` o `cuerpo-de-agua` si nombra uno,
 o queda en la capital.
 
@@ -205,7 +205,7 @@ traen daños. La capa de emergencias del GEOSINPAD sí: la evaluación de daños
 ficha por su código, su provincia y su fecha (`fuentes.sinpad_edan`). Sus cifras reemplazan las de la fila (las del
 COEN o del IDMC eran de la misma evaluación, tomadas antes); la descripción lo dice («Daños según la evaluación (EDAN)
 del SINPAD: …») y `FuenteCita` cita la capa. Antes, 4 904 fichas del SINPAD desde 2019 tenían daños (las que el COEN o
-el IDMC corroboraban) y ninguna de 2016-2018; ahora, 46 322 y 9 442. Es un complemento: si la cosecha no pudo bajar la
+el IDMC corroboraban) y ninguna de 2016-2018; ahora, 45 940 y 9 520. Es un complemento: si la cosecha no pudo bajar la
 capa, el catálogo se construye sin ella (con `--desde-catalogo`, con las cifras que ya tenía) y la fuente queda como
 pendiente.
 
@@ -266,7 +266,7 @@ corto (49), a una mediana de 2,6 km (la capital del distrito, a 11,5 km), el 73 
 cerca que la capital; las 8 estaciones hidrológicas del SENAMHI caen en la cuenca de la ANA que el SENAMHI les asigna;
 ninguna fila `coordenada-fuente` está en una capital ni repite un punto por defecto, y cada punto cae en su distrito
 (`tests/test_geolocalizacion.py`). Las cifras del SINPAD de enero a mayo de 2017 (166 fallecidos, 504 heridos, 19
-desaparecidos, 288 827 damnificados) quedan a menos del 3 % del balance oficial del INDECI del Niño Costero (162, 500,
+desaparecidos, 287 869 damnificados) quedan a menos del 3 % del balance oficial del INDECI del Niño Costero (162, 500,
 19 y unos 286 000, [agosto de 2017](https://elcomercio.pe/somos/nino-costero-estragos-tragedia-siguen-presentes-noticia-483625-noticia/)).
 
 En la pestaña, la ficha de cada registro dice su centro poblado o su río (con ±km), o el punto de la fuente, por qué no
@@ -359,7 +359,7 @@ lluvias causan: inundaciones, huaycos, deslizamientos) y de una fecha compatible
 | COEN sin nada de lo anterior | Una emergencia del SINPAD del mismo distrito y grupo hasta 30 días alrededor |
 | GLOF | ±3 días con el día; el mismo mes con solo el mes; con solo el año no se une |
 | Nota de prensa | Un evento de hasta 10 días antes de la publicación (o del día siguiente); si el texto cita la fecha del evento («el pasado 14 de marzo», hasta 60 días antes), de 3 días antes de esa fecha al día siguiente de la publicación; con solo el mes, ese mes o el anterior |
-| Fila distrital del IDMC | La emergencia del SINPAD del mismo distrito a ±1 día (preferida la del mismo grupo de peligro). El IDMC recopila las mismas emergencias del INDECI: sus personas desplazadas, viviendas y duración pasan a la fila del SINPAD, que no trae daños desde 2019, y la fila del IDMC se quita (4 934 en el catálogo de octubre de 2026) |
+| Fila distrital del IDMC | La emergencia del SINPAD del mismo distrito a ±1 día (preferida la del mismo grupo de peligro). El IDMC recopila las mismas emergencias del INDECI: sus personas desplazadas, viviendas y duración pasan a la fila del SINPAD, cuyo portal no trae daños desde 2019, y la fila del IDMC se quita (4 940 en el catálogo de diciembre de 2026) |
 | Página de periódico antiguo | Un evento de hasta 45 días antes de la publicación (un cable o la carta de un cónsul tardaban semanas en llegar y los semanarios los reproducían después); si no, una fila de ese mes o ese año que solo tiene el mes o el año (los archivos curados). Una página que solo nombra el departamento vale para cualquier lugar del departamento |
 
 Si la encuentra, la fila suma uno a `Corroboracion`, el enlace en `FuentesAdicionales` y el origen en
@@ -395,19 +395,20 @@ ubicar no entra.
 
 Las aplica `tidy` de `tools/build_historico.py` a todo el catálogo, en la construcción completa y con
 `--desde-catalogo`. Las encontró la revisión independiente de octubre de 2026 (ver [Validación](#validación)); cuántas
-filas tocó cada una queda en `calidad` de `fuentes.json` y de `resumen.json`.
+filas tocó cada una queda en `calidad` de `fuentes.json` y de `resumen.json`; las dos marcadas «oct.» son de la
+construcción de octubre, que es la última que las contó.
 
-| Regla | Por qué | Filas (oct. 2026) |
+| Regla | Por qué | Filas (dic. 2026) |
 |---|---|---|
-| Una fila distrital del IDMC con una emergencia del SINPAD del mismo distrito a ±1 día se une a ella | Es la misma emergencia del INDECI contada dos veces | 4 934 |
-| Las fechas del SINPAD 2016-2018 se leen en hora de Lima | La copia guarda la hora de Lima como si fuera UTC: las emergencias de la noche quedaban un día después | 2 630 |
-| Confianza alta → media si la fecha es la de un reporte o una publicación | Esa fecha no es la del evento | 3 416 |
+| Una fila distrital del IDMC con una emergencia del SINPAD del mismo distrito a ±1 día se une a ella | Es la misma emergencia del INDECI contada dos veces | 4 940 |
+| Las fechas del SINPAD 2016-2018 se leen en hora de Lima | La copia guarda la hora de Lima como si fuera UTC: las emergencias de la noche quedaban un día después | 2 630 (oct.) |
+| Confianza alta → media si la fecha es la de un reporte o una publicación | Esa fecha no es la del evento | 3 146 |
 | DesInventar con fecha 1 de enero → precisión de mes | DesInventar pone el 1 de enero cuando no sabe el día: hay cinco veces más de lo esperable | 197 |
-| Meses después del último ICEN → «ICEN pendiente» | Todavía no se sabe si fue un mes de Niño | 2 858 |
-| Notas de prensa cuyo titular trata de bonos, reconstrucción, donaciones, expedientes técnicos o crímenes → fuera | No cuentan un desastre | 15 |
+| Meses después del último ICEN → «ICEN pendiente» | Todavía no se sabe si fue un mes de Niño | 0: el ICEN llega a octubre de 2026, igual que el catálogo |
+| Notas de prensa cuyo titular trata de bonos, reconstrucción, donaciones, expedientes técnicos o crímenes → fuera | No cuentan un desastre | 15 (oct.) |
 | `ImpactoEnTotales` vacío → «si» | Las cifras del IDMC y de otras fuentes no sumaban a los totales | todas |
-| Un punto de la fuente en la capital del distrito (a 0,5 km de ella o de su centro poblado capital del censo) o repetido 5 o más veces en el mismo distrito → no es `coordenada-fuente` | La fuente puso el punto por defecto, no el del evento | 6 744 y 467 |
-| Una fila con capital y un centro poblado oficial nombrado en su texto → el punto de ese centro poblado (`centro-poblado`) | Es más fino que la capital | 1 491 |
+| Un punto de la fuente en la capital del distrito (a 0,5 km de ella o de su centro poblado capital del censo) o repetido 5 o más veces en el mismo distrito → no es `coordenada-fuente` | La fuente puso el punto por defecto, no el del evento | 104 358 y 9 893 |
+| Una fila con capital y un centro poblado oficial nombrado en su texto → el punto de ese centro poblado (`centro-poblado`) | Es más fino que la capital | 5 182 |
 
 Otras correcciones están en los lectores y entran con la próxima cosecha completa: los títulos del COEN con «Niño» o
 «Niños» en la dirección y los que nombran varios lugares (solo se separan si el título está en plural), nombres
@@ -604,7 +605,7 @@ frecuencia) no tenía validación y marcaba muy alto a 127 de 196 provincias: no
 recomendó quitarla. El ranking ordena ahora por la frecuencia o por su límite inferior, cuya capacidad de ordenar sí se
 midió (ver [Validación](#validación)).
 
-Resultados principales (catálogo de octubre de 2026):
+Resultados principales (catálogo de diciembre de 2026):
 
 - **El Niño costero aumenta los lugares con daños en la costa norte y centro.** Lugares con daños por temporada con
   Niño costero frente a las demás: Piura 3,6 veces (IC 95 %: 2,3–5,4), Lambayeque 3,1 (1,9–5,1), La Libertad 2,7
@@ -635,7 +636,7 @@ Todo se corrigió (ver [Reglas de calidad](#reglas-de-calidad) e [Indicadores](#
 prueba con datos que el método no vio (`enso/historico/validacion.py`). Los resultados quedan en `resumen.json`
 (`validacion`) y en la sección «¿La historia anticipa lo que vino después?» de la pestaña.
 
-| Pregunta | Método | Resultado (catálogo de octubre de 2026) |
+| Pregunta | Método | Resultado (catálogo de diciembre de 2026) |
 |---|---|---|
 | ¿La frecuencia del pasado ordena bien las áreas? | AUC (área bajo la curva ROC; Hanley y McNeil, 1982): la probabilidad de que un área-temporada con emergencias en 2016-2025 tenga más frecuencia histórica que una sin emergencias. Intervalo al 95 % por remuestreo de áreas (bootstrap por conglomerados, 500 réplicas). Solo el orden es comparable: el SINPAD registra muchas más emergencias por año que DesInventar | Provincias: 0,75 (0,62–0,86) con todos los peligros; heladas y friaje 0,81, huaycos y deslizamientos 0,72, inundaciones 0,64. Distritos: 0,55 (0,53–0,56), casi como el azar; heladas 0,63 |
 | ¿Anticipan mejor los puntos de peligro del INGEMMET? | La AUC de los puntos inventariados hasta 2015 (`data/historico/ref/inventario-ingemmet.csv`) la de la frecuencia y la de ordenar los distritos solo por su superficie, con las mismas temporadas, y sus diferencias. Entran los 1 870 distritos con superficie en `distritos.csv`; los 21 creados después no, y los distritos de donde salieron conservan ahí su superficie anterior. Intervalo al 95 % por remuestreo de provincias (500 réplicas). Los cortes de gravedad se fijaron antes de ver el resultado | Para todas las emergencias, sí, aunque poco: 0,61 frente a 0,54 (diferencia 0,08; 0,03 a 0,12). Para las graves no hay diferencia clara: con viviendas destruidas, 0,57 frente a 0,55 (−0,01 a 0,05); con fallecidos o desaparecidos, 0,61 frente a 0,61 (−0,04 a 0,03); con fallecidos o 10 o más viviendas destruidas, 0,55 frente a 0,58 (−0,07 a 0,01). Y en ningún caso le ganan a la sola superficie, que da 0,61, 0,59, 0,65 y 0,60; en los dos cortes con fallecidos, la superficie ordena mejor |
@@ -653,11 +654,9 @@ Qué quiere decir:
   muestra, porque al azar sería entre 68 % y 69 % (ver
   [¿Se sabía antes?](#se-sabía-antes-peligros-documentados-y-emergencias)). Los puntos críticos de la ANA no se han
   probado. La fecha del INGEMMET puede ser la de carga y no la de campo: muchos puntos comparten el mismo día.
-- `inventario-ingemmet.csv` suma los puntos por distrito y año de las capas 0 y 1 del INGEMMET, bajadas el 25 de
-  diciembre de 2026 (SHA-256 `d33480a512ff3f32ab588e6947037d1e64264ca4af9874863ad6b085f36f97c0` y
-  `eb5035d11a1a226debadba37e248bd8d2cda4185516f29745ef56c117af3460a`), dos meses después de la cosecha del catálogo: por
-  eso tiene 14 puntos más que `prevencion.json`, 5 de 2025 y 9 de 2026, que no entran a la prueba (usa los de hasta 2015). La próxima cosecha completa lo
-  rehace; una cosecha sin las dos capas lo deja como está.
+- `inventario-ingemmet.csv` suma los puntos por distrito y año de las capas 0 y 1 del INGEMMET: 36 839 puntos, los mismos
+  que `prevencion.json` (el SHA-256 de cada capa está en `fuentes.json`). Lo rehace cada cosecha que baja las dos capas; una
+  sin ellas lo deja como está. La prueba usa los de hasta 2015.
 - El efecto de El Niño en 1970-2015 es claro en ocho departamentos de la costa, con la razón publicada y por grado de
   ICEN; con la regla anterior, solo en Piura y Tumbes. Después de 2015 va en la misma dirección, pero con cuatro
   temporadas de Niño el intervalo incluye 1: **no se puede decir que se repitió**. Las frases del sitio salen de estos
@@ -717,8 +716,8 @@ Resultados (`prevencion.json` del catálogo publicado, diciembre de 2026):
   estaba documentado; casi todas (82 773) por el inventario del INGEMMET. En 2017 fue el 85 %; en 2025, el 75 %.
 - **1 698 de los 1 819 distritos** con emergencias en cinco o más temporadas desde 2003 tenían el peligro inventariado
   o evaluado.
-- **Declaratorias**: hasta ahora hay muchas más por impacto (respuesta) y prórrogas que por peligro inminente
-  (prevención); la cifra crecerá con la descarga.
+- **Declaratorias**: de 475 decretos, 92 son por peligro inminente (prevención), 117 por impacto (respuesta), 217 son
+  prórrogas y 49 quedan sin clasificar (la tabla de la pestaña los suma con las prórrogas).
 - **Comparado con el azar.** Casi todos los distritos tienen algún peligro inventariado, así que la mayoría de las
   emergencias caería en un distrito «documentado» aunque la documentación no tuviera relación con ellas. La
   construcción completa calcula cuántas lo estarían si las mismas emergencias, con su fecha y su peligro, cayeran en
@@ -817,7 +816,7 @@ La última sección de la pestaña (`public/assets/js/historico-tabla.js`) muest
   delante; las coordenadas negativas quedan como números).
 
 Validación (`tests/test_historico_tabla.py` y `tests/js/historico-tabla.test.mjs`): el CSV que arma la página con
-`eventos.json`, `coordenadas.json` y `detalle/` es igual a `eventos.csv` en las 146 789 filas y las 43 columnas (las
+`eventos.json`, `coordenadas.json` y `detalle/` es igual a `eventos.csv` en las 147 313 filas y las 43 columnas (las
 cifras con decimales en cero, como 4.0 hectáreas, salen como 4); `coordenadas.json` es el que sale del catálogo; y las
 funciones cubren la protección contra fórmulas, las fechas incompletas, los registros de provincia o departamento, las
 fichas que no llegan, el orden estable y el escape del texto de las fuentes.
@@ -838,7 +837,7 @@ los datos de un detalle, la vista sigue elegida y el lugar del mapa lo dice, con
   más registros solo por su tamaño: por eso no se pinta por defecto con los registros. Con una cuenca elegida, el
   mapa se acerca a ella y dibuja sus ríos nombrados; la ficha da sus indicadores, sus peligros, sus temporadas, sus
   distritos, sus ríos y centros poblados más nombrados y sus registros con más daños.
-- **Ríos y lugares**: los 8 764 registros con un punto propio (6 905 de campo, 1 493 en un centro poblado y 366 sobre
+- **Ríos y lugares**: los 12 508 registros con un punto propio (6 930 de campo, 5 182 en un centro poblado y 396 sobre
   un río, una quebrada o una laguna), en hexágonos de unos 15 km en el mapa entero (cada punto en el hexágono de
   centro más cercano) y como puntos al acercarse; encima, los ríos que nombran los registros, más gruesos cuantos más
   registros los nombran. Al lado, los ríos y los centros poblados más nombrados; cada uno abre su ficha.
@@ -856,10 +855,10 @@ Archivos (se piden solo al abrir un detalle):
 | `capas/rios-mapa.json` | El trazo de cada río, quebrada o laguna nombrado, juntado por cuenca y nombre: los tramos de la Carta Nacional con ese nombre que pasan por un distrito donde un registro lo nombra, enteros (la Carta corta los cauces en confluencias y bordes de hoja). Los nevados, volcanes y abras son puntos, no trazos | `python -m tools.build_capas_mapa` |
 | `capas/manzanas-riesgo.json` | Las manzanas en riesgo del CENEPRED: punto central, distrito, centro poblado, nivel, población y viviendas | `python -m tools.build_capas_mapa --manzanas` |
 
-Validación (pruebas en `tests/test_capas_mapa.py` y `tests/js/historico-detalle.test.mjs`): los 659 nombres de agua
-por distrito del catálogo tienen trazo; cada trazo junta en la página los mismos registros que en Python (la página
+Validación (pruebas en `tests/test_capas_mapa.py` y `tests/js/historico-detalle.test.mjs`): 759 de los 762 nombres de agua
+por distrito del catálogo tienen trazo (faltan tres lagunas muy chicas); cada trazo junta en la página los mismos registros que en Python (la página
 une cada registro con su trazo por distrito y nombre, la cuenca la da el trazo); los trazos caen en sus distritos y
-cuencas; ningún punto fino cae a más de 3 km de su distrito (635 de 8 728 caen fuera, cerca del borde, por los
+cuencas; ningún punto fino cae a más de 3 km de su distrito (885 de 12 476 caen fuera, cerca del borde, por los
 límites simplificados del mapa); las filas de `historia.json` cuentan lo
 mismo que `eventos.json`; las manzanas caen en los tres departamentos y en distritos del mapa.
 
@@ -887,11 +886,12 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
 - **Cambio de fuentes en el tiempo.** Las barras de la línea de tiempo y los mapas de cada gran Niño no se comparan
   en cantidad: hasta 2015 vienen de DesInventar y desde 2016 del SINPAD, mucho más denso. Por eso los mapas de los
   grandes Niños muestran presencia y no cantidad.
-- **El SINPAD desde 2019 no trae descripción ni daños.** El portal da el peligro principal, el distrito, la fecha, el
-  nivel y el estado de cada emergencia: esas fichas se ubican en la capital del distrito y su tipo es el que nombra
-  el SINPAD. Las cifras de esos años (personas desplazadas, viviendas) vienen del IDMC, que parte de las mismas
-  emergencias del INDECI: una fila distrital del IDMC se une a su emergencia del SINPAD (mismo distrito, ±1 día) y le
-  pasa sus cifras. Las filas del IDMC por departamento y mes son resúmenes de desplazamiento, no eventos aparte; no
+- **El SINPAD desde 2019 no trae descripción.** El portal da el peligro principal, el distrito, la fecha, el
+  nivel y el estado de cada emergencia: esas fichas se ubican en la capital del distrito, salvo que se sepa algo más
+  fino, y su tipo es el que nombra el SINPAD. Las cifras de daños vienen de la evaluación (EDAN) de la capa del
+  GEOSINPAD; de 112 253 fichas desde 2019, 45 940 las traen. Una fila distrital del IDMC, que parte de las mismas
+  emergencias del INDECI, se une a su emergencia del SINPAD (mismo distrito, ±1 día) y completa la que no tiene
+  evaluación. Las filas del IDMC por departamento y mes son resúmenes de desplazamiento, no eventos aparte; no
   tienen gemela y siguen como filas propias. Quedan fuera las que el
   SINPAD llama «otros», las epidemias y plagas (sin descripción no se sabe si las causó el clima), y los derrumbes
   de viviendas y los aniegos, que casi siempre no son climáticos.
@@ -906,7 +906,7 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   departamento (`interior-distrito`: un punto dentro del distrito cuando el nomenclátor no trae su capital): las de
   capital se agrupan en las capitales en un mapa de puntos, y no deben leerse como el lugar exacto. Un punto que la
   fuente pone en la capital o repite para todo el distrito tampoco es el lugar del evento y no cuenta como
-  `coordenada-fuente`. Solo 1 de cada 18 filas tiene un punto más fino que el distrito. `tests/test_geolocalizacion.py` comprueba que cada punto publicado cae en su área.
+  `coordenada-fuente`. Solo 1 de cada 12 filas tiene un punto más fino que el distrito. `tests/test_geolocalizacion.py` comprueba que cada punto publicado cae en su área.
 - **Fechas.** La fecha de una fila propia del COEN cuyo PDF no se leyó es la de su primer reporte, y la de una nota
   de prensa, la de su publicación (`FechaTipo`): pueden ir días después del evento. Esas filas nunca tienen confianza
   alta. DesInventar pone el 1 de enero cuando no conoce el día; esas fichas quedan con precisión de mes.
@@ -954,8 +954,8 @@ cada una con su fuente (`public/assets/js/historico-evidencia.js`). El veredicto
   todo de EE. UU.: cuentan lo que llegaba por cable (Lima, Callao, la costa norte, los ferrocarriles), no lo de cada
   distrito. La base de GLOF registra los aluviones que alguien estudió; hay más
   en la Cordillera Blanca porque ahí se estudiaron más.
-- **Descargas a medias.** Los PDF del COEN, los decretos de El Peruano, los informes del INGEMMET y algunos medios se
-  descargan despacio (5 s o más entre pedidos) y siguen en curso, en GitHub Actions
+- **Descargas a medias.** En el catálogo de diciembre de 2026 faltan terminar los PDF del COEN y un medio
+  (IDL-Reporteros): se descargan despacio (5 s o más entre pedidos), en GitHub Actions
   ([Cosecha en GitHub Actions](#cosecha-en-github-actions)). `fuentes.json` marca esas fuentes con `parcial` y la
   pestaña lo avisa; las cifras de prevención y de corroboración van a cambiar. Mientras un reporte del COEN no se descarga, su
   fila no tiene cifras y dice `ImpactoReportado` = «no», aunque el reporte las traiga: son 3 509 filas propias del COEN, casi
@@ -1077,7 +1077,7 @@ horas `python -m tools.cosecha_historico`, que:
 
 A mano (Actions → memoria-cosecha → Run workflow): `solo` (ids de fuentes), `minutos`, `reconstruir` (construye y abre
 o actualiza el PR con lo bajado hasta ahora, con lo que falta como «a medias») y `renovar` (vacía la caché y empieza
-una cosecha nueva). En una rama `claude/**`, al cambiar la herramienta o el flujo, corre 12 minutos sin PR: muestra qué
+una cosecha nueva). En una rama `claude/**`, al cambiar la herramienta o el flujo con «[medir]» en el mensaje del commit, corre 12 minutos sin PR: muestra qué
 servidores responden desde Actions. Los que solo responden desde el Perú fallan ahí y quedan para el recolector del
 Perú.
 

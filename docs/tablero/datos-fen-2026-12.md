@@ -19,10 +19,9 @@ oficial.**
   escalas de MIDAGRI y CENEPRED no tienen equivalencia acordada: su nivel queda en `nivelFuente` y `rango` en `null`.
 - `metodo`: `oficial`, `cálculo propio` o `titulares` (solo prensa).
 
-El formato es **provisional** (`tablero-externo/0-provisional`). El contrato `tablero-externo/1` está en la rama
-`claude/project-thread-3dg271`; al llegar a `main`, hay que convertir el documento y validarlo contra él. En el
-contrato va un indicador por ámbito: `dengue-departamento`, por ejemplo, se separa. Por ser una foto, no se conecta a
-la pantalla.
+El formato es **provisional** (`tablero-externo/0-provisional`) y no es el del [contrato](contrato/externo.schema.json)
+`tablero-externo/1`, que lleva un indicador por ámbito: `dengue-departamento`, por ejemplo, iría separado. El documento no
+se convirtió: por ser una foto, no se conecta a la pantalla, que muestra lo que lee el robot ([externo](externo.md)).
 
 ## Tablas
 
@@ -70,4 +69,6 @@ la pantalla.
 - Impacto humano (fallecidos y damnificados por lluvias): el portal del INDECI no respondió.
 - Quebradas y ENFEN no se copiaron aquí, porque el observatorio ya los lee.
 - Conflictos de noviembre: la Defensoría no había publicado el reporte.
-- La lectura automática de estas fuentes. Los ríos y embalses de la ANA solo abrieron desde el Perú.
+- La lectura automática de parte de estas fuentes. El tablero ya lee solo los cortes de Sunass, las vías del MTC, el dengue
+  por departamento, los conflictos de la Defensoría y el ingreso al mercado mayorista ([externo](externo.md)); sus ríos y
+  embalses son los del SENAMHI. No tiene lector para lo demás. Los de la ANA solo abrieron desde el Perú.
