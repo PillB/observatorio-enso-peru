@@ -89,17 +89,23 @@ const deUnaFalla = ({ juntos = [] }) => juntos.map((j) => `${fmtNumber(j.cuantos
 /** Lo que dice la tarjeta debajo del número. El periodo ya lo dice el selector: aquí va solo lo que no calza con él. Lo demás, en su ventana. */
 const enTarjeta = ({ tramo, h }, hoy) => juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo), deUnaFalla(tramo), h?.alLado && hoy);
 /** Todo lo que se sabe de la cuenta, para la ventana del número. */
-const enteroDe = ({ tramo, h }, cambio) => juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto, h?.ojo);
+const enteroDe = ({ tramo }, cambio) => juntos(tramo.parcial && `hay datos desde el ${fechaCorta(tramo.desde)}`, tramo.atraso > 1 && `su tabla se quedó en el ${fechaCorta(tramo.completo)}: lo de después no se sabe`, deUnaFalla(tramo), tramo.sube && `las semanas después del ${fechaCorta(tramo.completo)} pueden subir`, cambio.texto);
 /** «+39 %», «−2 puntos», o vacío si no hay con qué comparar. */
 const enPorcentaje = ({ pct, unidad }) => (Number.isFinite(pct) ? `${signo(Math.round(pct))}${fmtNumber(Math.abs(pct), 0)}${unidad}` : '');
 /** Lo que cambia entre una enfermedad, que lleva debajo hasta qué día suma, y los demás. */
 const susFechas = (x, cuenta, hoy) => (x.boletin ? { extra: '', acumulado: rangoDeDias(cuenta.tramo), deSemana: true } : { extra: enTarjeta(cuenta, hoy), acumulado: '', deSemana: false });
+/** En un renglón, el cambio dice al lado que no cuenta la falla: «−4 % sin contar 65 de una sola falla, 26 dic». Solo, «220 −4 %» parecía salir de los 220. */
+function enRenglon(pct, tramo) {
+  const falla = deUnaFalla(tramo), resto = juntos(tramo.parcial && `desde ${fechaCorta(tramo.desde)}`, hastaCuando(tramo));
+  const cambio = pct && falla ? `${pct} sin contar ${falla.replace('son ', '')}` : juntos(pct && `${pct}${sinEsaFalla(tramo)}`, falla);
+  return juntos(cambio, resto).replaceAll('; ', ' · ');
+}
 function conTramo(x, cuenta, filas, p) {
   const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta);
   return {
     ...x, ...nombre, corto: nombre.corto, deHoy: x, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
-    largo: juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio)), breve: juntos(pct, enTarjeta({ tramo })).replace('; ', ' · '), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: pct ? { delta: cambio.pct, unidad: cambio.unidad, frente: p.frente, subirEsPeor: subirEsPeor(x, m) } : null,
+    largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio)), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
+    cambio: pct ? { delta: cambio.pct, unidad: cambio.unidad, frente: `${p.frente}${sinEsaFalla(tramo)}`, subirEsPeor: subirEsPeor(x, m) } : null,
   };
 }
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos, lo del COEN) queda como hoy. */
