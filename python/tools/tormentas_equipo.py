@@ -20,7 +20,6 @@ ni se escribe en ningún archivo."""
 from __future__ import annotations
 
 import argparse
-import faulthandler
 import json
 import os
 import secrets
@@ -147,11 +146,8 @@ def una_vuelta(raiz: Path, lee: Optional[Callable[[], str]] = None, trabada_s: O
         disco.barre(raiz / "datos")
         for _ in range(3):
             empezo = datetime.now(timezone.utc)
-            faulthandler.dump_traceback_later(trabada_s or TRABADA_S, exit=True, file=sys.__stderr__)
-            try:
+            with equipo.con_limite(trabada_s or TRABADA_S):
                 estado = _corre(raiz, lee, **siempre)
-            finally:
-                faulthandler.cancel_dump_traceback_later()
             if (datetime.now(timezone.utc) - empezo).total_seconds() < CADA_S:
                 break  # si no, se durmió a la mitad o bajó mucho, y la vuelta que tocaba ya pasó: va otra ahora
     if sys.stderr.isatty():
@@ -277,7 +273,7 @@ def instala(raiz: Path) -> str:
     if not (3, 12) <= sys.version_info[:2] <= (3, 14):
         raise RuntimeError(f"hace falta Python 3.12, 3.13 o 3.14 y este es {sys.version.split()[0]}")
     programa = raiz / "programa"
-    with equipo.sin_vueltas(raiz):
+    with equipo.sin_vueltas(raiz, ETIQUETA):
         python = pone_bibliotecas(raiz / "venv")
         copia_programa(PYTHON.parent, programa)
     asegura_clave()

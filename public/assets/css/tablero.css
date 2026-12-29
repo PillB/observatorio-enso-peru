@@ -51,6 +51,21 @@
 .tb-nav a[aria-current] { background: var(--brand); color: var(--brand-ink); }
 .tb-nav a:focus-visible { outline-offset: -3px; }
 .tb-botones { display: flex; gap: 0.4rem; }
+.tb-periodo { flex: none; display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.tb-periodo button { font: inherit; font-size: 0.82rem; font-weight: 600; min-height: 24px; padding: 0.3rem 0.6rem; border: 0; border-left: 1px solid var(--line); background: var(--bg-elev); color: var(--fg-2); white-space: nowrap; cursor: pointer; }
+.tb-periodo button:first-child { border-left: 0; }
+.tb-panel > header > .tb-periodo { margin: -0.1rem 0 -0.1rem auto; align-self: center; } .tb-panel > header > .tb-periodo button { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
+@media (max-width: 640px) { .tb-panel > header:has(> .tb-periodo) { flex-wrap: wrap; } .tb-periodo, .tb-panel > header > .tb-periodo { flex: 1 0 100%; box-sizing: border-box; min-width: 0; margin: 0.2rem 0; } .tb-periodo button, .tb-panel > header > .tb-periodo button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.1rem 0.25rem; white-space: normal; line-height: 1.15; } } /* a lo ancho, para el dedo */
+.tb-cab-2 > .tb-periodo button { padding-inline: 0.3rem; font-size: 0.72rem; } @media (min-width: 1300px) { .tb-cab-2 > .tb-periodo + .tb-franja { flex-shrink: 0; } } /* con una letra ancha, la franja pasaba a dos renglones */
+@media (min-width: 1100px) and (max-height: 640px) { .tb-aparte { display: none; } .tb-panel > header:has(> .tb-periodo) { gap: 0.4rem; } .tb-panel > header > .tb-periodo button { padding: 0 0.28rem; font-size: 0.7rem; } }
+@media print { .tb-periodo { display: none; } } /* en papel lo dice el encabezado */
+/* En un periodo, el cambio de una enfermedad va en un renglón a todo el ancho: con la cantidad y el porcentaje, al lado de la cifra pasaba a dos. */
+html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num-l { grid-template-rows: auto auto auto auto; }
+html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num > span:last-child { display: contents; }
+.tb-kpi-t .tb-num > span:last-child > :is(.tb-que, .tb-lejos) { grid-area: 1 / 3; } .tb-kpi-t .tb-num .tb-muertes { grid-area: 2 / 3; }
+.tb-kpi-t .tb-num .tb-corre-v { grid-area: 3 / 1 / auto / -1; } .tb-kpi-t .tb-num > span:last-child > small:not(.tb-corre-v) { grid-area: 4 / 1 / auto / -1; } .tb-kpi-t .tb-num > span:last-child > small:not(.tb-corre-v):not(:has(*)) { display: none; }
+.tb-periodo button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
+.tb-periodo button:focus-visible { outline-offset: -3px; }
 .tb-avisos p { margin-top: 0.4rem; padding: 0.4rem 0.7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); font-size: 0.92rem; }
 /* En una pantalla que no se desliza, un aviso de más no puede empujar el pie fuera: los cortos comparten renglón. */
 @media screen and (min-width: 1100px) and (min-height: 540px) { .tb-avisos { display: flex; flex-wrap: wrap; gap: 0 0.6rem; } .tb-avisos p { flex: 1 1 auto; margin-top: 0.2rem; padding-block: 0.1rem; } }
@@ -254,6 +269,7 @@ button.tb-chip { cursor: help; }
 .tb-i:hover { background: radial-gradient(circle, var(--brand) 6.5px, transparent 7px); color: var(--brand-ink); }
 /* Subió o bajó: debajo de la «i» y fuera del flujo, para que ningún número se mueva. */
 .tb-giro { position: absolute; right: 0; top: 26px; width: 24px; text-align: center; font: 700 0.9rem/1 system-ui, sans-serif; cursor: help; }
+html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r):has(> .tb-giro) { min-height: 35px; } /* con dos renglones, la flecha caía sobre lo de abajo */
 .tb-giro-peor { color: var(--alert); } .tb-giro-mejor { color: var(--ok); } .tb-giro-igual { color: var(--watch); }
 .tb-muertes { display: block; }  .tb-muertes b { font-size: 1.1em; line-height: 1; font-variant-numeric: tabular-nums; }
 /* Las víctimas van en un renglón entero debajo de los otros dos números, a todo el ancho. */
@@ -780,6 +796,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-main .tb-tema-cab { line-height: 1; } .tb-sala .tb-main .tb-tono { min-height: 0 !important; margin-block: 0; }
   .tb-sala .tb-main { --tb-n: 1.4rem; --tb-t: 1rem; --tb-s: 1rem; }
   .tb-sala .tb-tema { padding-block: 0; } .tb-sala .tb-p1 { gap: 0.35rem; } .tb-sala .tb-p1 .tb-panel { padding-block: 0.35rem; } .tb-sala .tb-nums:has(> .tb-kpi-b) { column-gap: 0.2rem; } .tb-sala .tb-kpi-b .tb-num-l { column-gap: 0.43rem; } /* «leptospirosis» entra entera */
+  .tb-sala .tb-marcas .tb-nums:not(:has(> .tb-kpi-b)) { column-gap: 0.2rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l { column-gap: 0.33rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l > b { margin-left: -0.25rem; } /* con las marcas, «camas con dengue» en un renglón */
   .tb-sala .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala [data-pantalla='1'] .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-lejos { display: inline; }
@@ -791,6 +808,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-mapa-y { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   .tb-sala .tb-contexto, .tb-sala .tb-contexto button { text-align: left; }
   .tb-sala .tb-kpi-b .tb-giro { left: 0; right: auto; top: 1.2rem; width: auto; font-size: 1rem; } /* debajo de su luz: a la derecha tapaba «leptospirosis» */
+  .tb-sala .tb-kpi:not(.tb-kpi-b, .tb-kpi-r):has(> .tb-giro) .tb-lejos { font-size: 0.88em; } /* la flecha caía sobre «camas con dengue» */
   .tb-sala .tb-giro { top: 0.1rem; width: auto; } /* ahí no hay «i», y el renglón de los fallecidos llega hasta el borde */
   .tb-sala .tb-mas-corto > span + span .tb-chip, .tb-sala .tb-bloque-nada .tb-bloque-cab .tb-chip { display: none; }
   .tb-sala .tb-num small, .tb-sala .tb-capas, .tb-sala .tb-mapa-pie, .tb-sala .tb-lugares small, .tb-sala .tb-mapa-l > .tb-link, .tb-sala .tb-contexto .tb-agravan { display: none; }

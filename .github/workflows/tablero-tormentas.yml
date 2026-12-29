@@ -18,6 +18,7 @@ on:
       - 'python/enso/disco.py'
       - 'python/tests/test_tormentas*.py'
       - 'python/tests/*radar_*.py'
+      - 'python/tests/launchd_ocupada.py'
       - 'python/tests/fixtures/tormentas/**'
       - 'python/requirements-t*.txt'
       - 'docs/tablero/contrato/**'
@@ -58,6 +59,11 @@ jobs:
       - run: pip install -q -r python/requirements-tormentas-ajuste.txt -r python/requirements-dev.txt
       # Sin esta línea, una instalación rota saltaría las pruebas en vez de hacerlas fallar.
       - run: python -c "import cv2, eccodes, h5py, numpy, sklearn"
+      # Con el procesador lleno y launchd de verdad: una vuelta tiene que terminar igual.
+      - name: Una vuelta con la Mac ocupada
+        if: runner.os == 'macOS' && matrix.parte == 'radar'
+        working-directory: python
+        run: python -m pytest -q -s -p no:cacheprovider tests/launchd_ocupada.py
       # A la vez: cada vuelta de mentira hace el cálculo entero, y una por una pasaban de 13 minutos en la Mac.
       - working-directory: python
         run: python -m pytest -q -rs -m "not browser" -n 4 --dist worksteal --durations=15 ${{ matrix.pruebas }}

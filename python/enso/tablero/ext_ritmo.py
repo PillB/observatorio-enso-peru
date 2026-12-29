@@ -98,8 +98,10 @@ RITMOS: dict[str, Ritmo] = {
     **dict.fromkeys(("cdc-diarreas", "cdc-respiratorias"), _SALA),
     **dict.fromkeys(("cdc-dengue", "cdc-leptospirosis"), Ritmo(24, _habil_siguiente, "Se actualiza de lunes a viernes")),
     "minsa-camas-dengue": Ritmo(24, _tras(30), "Los hospitales declaran sus camas cada mañana"),
+    "pechp-chira-piura": Ritmo(24, _tras(30), "Sale un informe cada día, con los datos de las 07:00"),
     "coen-reportes": Ritmo(24, _tras(30), "Salen varios al día, y los baja nuestro equipo en el Perú"),
     "defunciones": Ritmo(24, _tras(47), "Lo cuenta cada noche nuestro equipo en el Perú"),
+    "copernicus-inundado": Ritmo(6 * 24, _tras(7 * 24), "El satélite pasa por Piura cada 6 días"),
     "defensoria-conflictos": Ritmo(30 * 24, _tras(62 * 24), "Sale cada mes, durante el mes siguiente"),
 }
 #: Las que no llegan directo de la institución: si faltan, lo primero es revisar lo nuestro.

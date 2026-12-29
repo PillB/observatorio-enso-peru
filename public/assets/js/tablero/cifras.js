@@ -1,6 +1,7 @@
 // Cómo se dice un número y cómo se dice que cambió. Funciones puras, sin HTML.
 import { fmtNumber, NUM_LOCALE } from '../lib/format.js';
-import { DIA, diaLima, MES, ms } from './tiempo.js';
+import { esFeriado } from './feriados.js';
+import { DIA, diaLima, MES, ms, sumaDias } from './tiempo.js';
 
 /** La palabra que acompaña siempre al color. */
 export const PALABRA = ['Sin aviso', 'Amarillo', 'Naranja', 'Rojo'];
@@ -47,6 +48,7 @@ function deParte(i) {
 /** «6 de 24 estaciones», «1 180 m³/s» o «38 % más que…»; vacío si no hay número o el número es el propio nivel. */
 export function cifra(i) {
   if (i.valor === null || i.unidad === 'nivel') return '';
+  if (i.porCompletar) return 'puede subir: faltan registros';
   if (esCambio(i)) { const [, , al, con] = contra(i); return frenteA(i.valor, con && `${al ? 'el ' : ''}${con}`); }
   return deParte(i) || (i.denominador === null ? conUnidad(i.valor, i.unidad) : `${fmtNumber(i.valor, 1)} de ${conUnidad(i.denominador, i.unidad)}`);
 }
@@ -63,12 +65,29 @@ export function antesDe(i, ahora) {
   return dias === 1 ? 'el día anterior' : `${dias} días antes`;
 }
 
+const SEMANA = 7;
+/** Las camas, contra el mismo día de la semana anterior: domingos y feriados declaran menos hospitales, y contra ayer un domingo parecería que se
+ * acaban. Sale de su historia diaria; si no la trae, si no llega hasta ese corte o si falta ese día, no se compara. */
+export const deCamas = (i) => Boolean(i.familia?.startsWith('camas-'));
+export function mismoDia(i, subirEsPeor) {
+  const { desde, dias, valores = [] } = i.serie || {}, k = valores.length - 1, antes = valores[k - SEMANA] ?? null;
+  if (dias !== 1 || antes === null || valores[k] !== i.valor || !i.datosHasta || diaLima(Date.parse(i.datosHasta)) !== diaLima(Date.parse(`${desde}T12:00:00Z`) + k * 864e5)) return null;
+  const dia = diaLima(Date.parse(i.datosHasta)), feriado = [dia, sumaDias(dia, -SEMANA)].some(esFeriado); // ese día declaran menos hospitales
+  return { delta: i.valor - antes, i, feriado, frente: `el mismo día de la semana anterior${feriado ? ' (hubo feriado)' : ''}`, subirEsPeor };
+}
 /** El cambio de una cifra contra el corte anterior, con la palabra que corresponde a su fecha. */
 export function cambio(i, ahora) {
+  if (deCamas(i)) return deUnaSemana(mismoDia(i, true));
   if (!i.anterior || i.valor === null || i.unidad === 'nivel' || esCambio(i)) return '';
   const d = i.valor - i.anterior.valor, antes = antesDe(i, ahora);
   if (!antes) return '';
   return d === 0 ? `igual que ${antes}` : `${d > 0 ? '▲' : '▼'} ${i.unidad === SOLES ? conUnidad(Math.abs(d), SOLES) : fmtNumber(Math.abs(d), 1)} desde ${antes}`;
+}
+
+function deUnaSemana(c) {
+  if (!c) return '';
+  const desde = `hace una semana${c.feriado ? ' (hubo feriado)' : ''}`;
+  return c.delta === 0 ? `igual que ${desde}` : `${c.delta > 0 ? '▲' : '▼'} ${fmtNumber(Math.abs(c.delta), 1)} desde ${desde}`;
 }
 
 /** Cuánto cambió un número grande: hacia dónde va, si eso es peor y con qué se compara. ``null`` sin una lectura anterior distinta:
@@ -76,9 +95,10 @@ export function cambio(i, ahora) {
 export function giro(c, ahora) {
   const frente = c && (c.frente || antesDe(c.i, ahora));
   if (!frente) return null;
-  if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio frente a ${frente}` };
+  const contra = `frente a ${frente}`.replace(/^frente a el /, 'frente al ');
+  if (c.delta === 0) return { signo: '–', tono: 'igual', dice: `Sin cambio ${contra}` };
   const sube = c.delta > 0, peor = sube === c.subirEsPeor;
-  return { signo: sube ? '▲' : '▼', tono: peor ? 'peor' : 'mejor', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} frente a ${frente}: ${peor ? 'empeoró' : 'mejoró'}` };
+  return { signo: sube ? '▲' : '▼', tono: peor ? 'peor' : 'mejor', dice: `${sube ? 'Subió' : 'Bajó'} ${fmtNumber(Math.abs(c.delta), 1)}${c.unidad || ''} ${contra}: ${peor ? 'empeoró' : 'mejoró'}` };
 }
 
 /** Lo que sale de un modelo lo dice, salvo que la frase ya lo diga. */

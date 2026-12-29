@@ -10,7 +10,8 @@ ejecutivo», «Hospitalización», «UCI» y «UVICLIN»: cantidades de camas, p
   solo para vigilar dengue; son las únicas con un total propio, así que las libres «para dengue» son de ahí.
 * **El día a medio declarar no vale.** De madrugada el último día trae pocos hospitales: se usa el último con al menos
   ``DECLARADOS`` de lo usual en los días anteriores.
-* De 1 a 4 personas no se da el número, como en las demás enfermedades. Los hospitales salen desde cinco.
+* De 1 a 4 personas no se da el número, como en las demás enfermedades, ni el que dejaría saberlo restando (``ext_ocultos``). Los
+  hospitales salen desde cinco.
 """
 
 from __future__ import annotations

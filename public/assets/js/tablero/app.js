@@ -40,7 +40,9 @@ import { anfitrion } from './publico.js';
 import { agravantes } from './reciente.js';
 import { pintor } from './redibujo.js';
 import { paraSala, sala } from './sala.js';
-import { conSemaforo, semaforoDe } from './semaforo.js';
+import { periodoDe } from './periodo.js';
+import { conColorEn, conPeriodo } from './periodo-temas.js';
+import { conSemaforo } from './semaforo.js';
 import { salida } from './salida.js';
 import { SUBPESTANAS } from './subpestanas.js';
 import { TARJETAS } from './tarjetas.js';
@@ -112,7 +114,7 @@ function calcula(e) {
   const delMapa = mapa.sigue(filas);
   return {
     viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
-    t, docs, contraste, filas, temas: conSemaforo(cincoTemas(filas), filas), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
+    t, docs, contraste, filas, periodo: propia.periodo(), temas: conPeriodo(conSemaforo(cincoTemas(filas), filas), filas, propia.periodo()), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
     comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
@@ -163,11 +165,16 @@ const pestana = (n, href, texto) => html`<a href="${href}" ${n === pantallaActua
 
 /** Desde cuántas letras el titular va algo más chico, para que siga en un renglón y no empuje los temas fuera de la pantalla. */
 const LARGA = 62;
-function cabecera(v, e) {
+/** Qué periodo se mira. En «Cómo amaneció» va en el panel de afuera, que es lo que cambia; plegado, arriba. En la sala el panel solo lo dice, y se cambia con un botón de los de abajo. */
+const enSuPanel = (v) => pantallaActual() === 1 && !modo.activo() && !v.disposicion?.plegadas.includes('afuera');
+const elPeriodo = (enPanel) => (modo.activo() ? propia.periodoDicho() : elSelector(enPanel));
+const deSala = () => (modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>${pantallaActual() === 1 ? propia.otroPeriodo() : ''}` : '');
+const elSelector = (va) => (va ? propia.periodos() : '');
+function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2"><ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
-    <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${modo.activo() ? html`<button type="button" class="tb-btn" data-pausa>${modo.pausado() ? 'Seguir' : 'Pausar'}</button>` : ''}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
     <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
@@ -195,7 +202,7 @@ const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle', 4: 
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v, true).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]}${n === 1 ? ` · ${periodoDe(v.periodo).nombre}` : ''} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v, true).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
     ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -227,10 +234,10 @@ function dibuja(e) {
   vista = calcula(e);
   banda.pone($('#pantallas').hidden ? null : alertasRojas(vista.filas), vista.t, sinRojos(vista.filas, vista.docs.externo, vista.t));
   propia.sigue(vista, e.ultima);
-  const v = paraDibujar(); // el detalle siempre sale de la vista entera
+  const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
-  pantallas.pinta(html`${cabecera(vista, e)}
-    ${hoja(1, pantalla1(v, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
+  pantallas.pinta(html`${cabecera(vista, e, enPanel)}
+    ${hoja(1, pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
     ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
   mapa.pinta();
 }
@@ -289,7 +296,7 @@ function abreUnTema(id) {
 }
 function numeroDe(id) {
   const suyo = propia.numero(id, vista.filas);
-  return suyo ? { ...suyo, semaforo: semaforoDe(suyo, vista.filas) } : vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
+  return suyo ? conColorEn(suyo, vista.filas, propia.periodo()) : vista.temas.flatMap((t) => [...t.numeros, ...t.despues]).find((x) => x.id === id);
 }
 /** Lo que sale al pasar por un número: su color y qué cuenta. */
 function explicaUno(id) {
@@ -299,7 +306,7 @@ function explicaUno(id) {
 /** «agua» o «agua:15»: la lista de un número, entera o de un departamento. */
 function abreLista(clave) {
   const [id, depto = ''] = clave.split(':'), x = numeroDe(id);
-  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}`, partes('externo'));
+  if (x) abre(`${x.hay ? `${x.grande} ` : ''}${x.que}`, html`${x.tramo ? html`<p>${x.largo[0].toUpperCase()}${x.largo.slice(1)}${x.largo.endsWith('.') ? '' : '.'}</p>` : ''}${detalleSemaforo(x)}${x.elegido ? detalleElegido(x, vista.t) : ''}${listaDe(x, vista.filas, vista.t, depto)}`, partes('externo'));
 }
 /** El número elegido va al mapa. Si no tiene lugares, o la persona quitó o plegó el mapa, se abre su lista. */
 function llevaAlMapa(id) {

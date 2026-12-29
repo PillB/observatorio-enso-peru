@@ -123,6 +123,7 @@ _PERU = {
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
 SERVIDOR = {
     "inaigem-lagunas": ["monitoreo-api.inaigem.gob.pe"],
+    "copernicus-inundado": ["geoserver.gfm.eodc.eu"],
     "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "minsa-camas-dengue": ["wabi-south-central-us-api.analysis.windows.net"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
@@ -138,12 +139,15 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
      "https://idesep.senamhi.gob.pe/geoserver/", "Lluvia medida, ríos y quebradas, en el tablero estratégico", _TABLERO, PUBLICA),
     ("autodema-embalses", "alertas", "Volumen diario de ocho represas de las cuencas Chili y Colca (SIMHEI)", "AUTODEMA",
      "https://simhei.autodema.gob.pe/", "Llenado de los embalses de Arequipa, en el tablero estratégico", _TABLERO, PUBLICA),
+    ("pechp-chira-piura", "alertas", "Informe hidrometeorológico diario de los ríos Chira y Piura", "PECHP, Gobierno Regional de Piura",
+     "https://servicios.regionpiura.gob.pe/datosh", "Caudal de los ríos Chira y Piura, lo que suelta y guarda Poechos y lluvia de las "
+     "estaciones del operador, en el tablero estratégico", _TABLERO, PUBLICA),
     # Uno de los dos caminos de enso/senamhi_api.py: el otro, el servicio de la aplicación, sale del registro (_PERU).
     ("senamhi-api-avisos", "alertas", "API de interoperabilidad: avisos meteorológicos", "SENAMHI",
      "https://interoperabilidad.senamhi.gob.pe/", "Nivel y vigencia de cada aviso meteorológico. Pide clave: sin ella no se "
      "consulta y se usa la copia hecha desde el Perú", _TODO_ALERTA, PUBLICA),
-    ("cdc-dengue", "alertas", "Sala situacional de dengue: casos, muertes y serie semanal por departamento", "MINSA, CDC Perú",
-     "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/", "Salud, en el tablero estratégico, con su fecha de corte", _TABLERO, PUBLICA),
+    ("cdc-dengue", "alertas", "Salas situacionales de dengue: la diaria, con casos y muertes por departamento y semana, y la semanal, con la población y los años anteriores", "MINSA, CDC Perú",
+     "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue", "Salud, en el tablero estratégico, con su fecha de corte", _TABLERO, PUBLICA),
     ("cdc-observatorio-clima", "alertas", "Observatorio de Clima y Salud: casos de dengue por distrito y semana desde 2018", "MINSA, CDC Perú",
      "https://app7.dge.gob.pe/maps2/shiny_observatorio_web/", "Ajustar y probar el modelo de dengue por distrito", _TABLERO, PUBLICA),
     ("cdc-dengue-distrito", "alertas", "Sala situacional diaria de dengue: casos por distrito y semana", "MINSA, CDC Perú",
@@ -171,6 +175,13 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("contraloria-medicinas", "alertas", "Notas de sus visitas a establecimientos de salud: medicinas que faltan", "Contraloría",
      "https://www.gob.pe/institucion/contraloria/noticias",
      "Medicinas, en el tablero estratégico. Visita unos pocos establecimientos", _TABLERO, PUBLICA),
+    ("ayuda-alimentaria", "alertas", "Notas sobre alimentos para los afectados: a qué distritos va la ayuda", "PAE, INDECI y MIDIS",
+     "https://www.gob.pe/institucion/pae/noticias",
+     "Alimentos, en el tablero estratégico. Dice a dónde va la ayuda, no dónde falta comida", _TABLERO, PUBLICA),
+    ("copernicus-inundado", "alertas", "Global Flood Monitoring: agua fuera de lo normal que ve el radar de Sentinel-1, cada 6 días", "Copernicus, Servicio de Gestión de Emergencias",
+     "https://global-flood.emergency.copernicus.eu/",
+     "Hectáreas inundadas en Piura, como mínimo, en el tablero estratégico. No ve dentro de las ciudades ni da la altura del agua", _TABLERO,
+     "Copernicus: uso libre; se dice que contiene información modificada del Servicio de Gestión de Emergencias"),
     ("defensoria-notas", "alertas", "Notas diarias de sus intervenciones: protestas y bloqueos", "Defensoría del Pueblo",
      "https://www.defensoria.gob.pe/noticias/", "Problemas sociales, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-diarreas", "alertas", "Sala situacional de diarreas: episodios, hospitalizados y muertes, por departamento y semana", "MINSA, CDC Perú",

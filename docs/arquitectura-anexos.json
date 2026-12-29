@@ -6525,8 +6525,8 @@
      "group": "pipeline",
      "name_es": "Lo que viene (tablero-prospectiva.yml)",
      "name_en": "What is coming (tablero-prospectiva.yml)",
-     "what_es": "Baja las corridas del ECMWF que falten, lee los dos modelos del SENAMHI y arma los próximos 14 días. Todavía no mide cuánto acierta, y el documento lo dice.",
-     "what_en": "Downloads the missing ECMWF runs, reads SENAMHI's two models and builds the next 14 days. It does not measure its accuracy yet, and the document says so.",
+     "what_es": "Baja las corridas del ECMWF que falten, lee los dos modelos del SENAMHI y arma los próximos 14 días. La probabilidad de más de 20 mm sale corregida con lo que midieron los pluviómetros. Compara la lluvia dicha con la medida; con pocos días, lo dice.",
+     "what_en": "Downloads the missing ECMWF runs, reads SENAMHI's two models and builds the next 14 days. The probability of more than 20 mm is corrected with what the rain gauges measured. It compares the rain forecast with the rain measured; with few days, it says so.",
      "meta_es": "04:40, 06:25, 16:40 y 18:25 de Lima, por GitHub y por el reloj de n8n",
      "meta_en": "04:40, 06:25, 16:40 and 18:25 in Lima, by GitHub and by the n8n clock",
      "tech": [
@@ -6609,8 +6609,8 @@
      "group": "site",
      "name_es": "/api/tablero/ingesta/*",
      "name_en": "/api/tablero/ingesta/*",
-     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1 MB, no tiene la forma o no es más nuevo; en modo real, también lo que viene marcado como ejemplo. Guarda completos los 2 últimos días y, de antes, un documento por día, hasta 60 días. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
-     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps the last 2 days in full and, before that, one document a day, up to 60 days. Storms come in with another key, and only their last calculation is kept.",
+     "what_es": "Pide la clave del robot y el SHA-256 del documento. Rechaza lo que pasa de 1,5 MB, no tiene la forma o no es más nuevo; en modo real, también lo que viene marcado como ejemplo. Guarda completos los 2 últimos días y, de antes, un documento por día, hasta 60 días. Las tormentas entran con otra clave, y de ellas queda solo el último cálculo.",
+     "what_en": "Requires the robot's key and the document's SHA-256. Rejects anything over 1.5 MB, without the right shape or not newer; in real mode, also anything marked as sample data. It keeps the last 2 days in full and, before that, one document a day, up to 60 days. Storms come in with another key, and only their last calculation is kept.",
      "tech": [
       "Pages Functions",
       "D1 TABLERO_DB"
@@ -6932,9 +6932,9 @@
      "evidence": "python/enso/tablero/ext_envio.py#NoGuardado"
     },
     {
-     "if_es": "El documento externo pasa de 900 kB",
+     "if_es": "El documento externo pasa de 1,45 MB",
      "then_es": "Se quitan los distritos del aviso de lluvia y queda el nivel de su provincia, que es el más alto de los suyos (tablero-recortado).",
-     "if_en": "The external document exceeds 900 kB",
+     "if_en": "The external document exceeds 1.45 MB",
      "then_en": "The rain warning's districts are dropped and their province's level remains, which is the highest among them (tablero-recortado).",
      "evidence": "python/enso/tablero/externo.py#recorta, #TOPE_BYTES"
     },
@@ -7190,8 +7190,8 @@
      "group": "operations",
      "name_es": "Ingesta de los robots",
      "name_en": "Robot ingestion",
-     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 2 días queda uno por día, hasta 60 días: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo.",
-     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1 MB at most. It stores only a document newer than the last one and with the minimum shape. After 2 days one per day remains, up to 60 days: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation.",
+     "what_es": "POST ingesta/externo y POST ingesta/prospectiva piden el token TABLERO_INGESTA_TOKEN y el sha256 del cuerpo, de 1,5 MB como máximo. Guarda solo un documento más nuevo que el último y con la forma mínima. Pasados 2 días queda uno por día, hasta 60 días: el primero desde las 07:00 o, si no hubo, el último de la madrugada. POST ingesta/tormentas pide otro token, TABLERO_TORMENTAS_TOKEN, y guarda solo el último cálculo.",
+     "what_en": "POST ingesta/externo and POST ingesta/prospectiva require the TABLERO_INGESTA_TOKEN token and the sha256 of the body, 1.5 MB at most. It stores only a document newer than the last one and with the minimum shape. After 2 days one per day remains, up to 60 days: the first from 07:00 on or, if there was none, the last of the early morning. POST ingesta/tormentas requires another token, TABLERO_TORMENTAS_TOKEN, and stores only the last calculation.",
      "tech": [
       "Bearer",
       "sha256"
@@ -7928,8 +7928,8 @@
      "group": "site",
      "name_es": "POST ingesta/tormentas y radar",
      "name_en": "POST ingesta/tormentas and radar",
-     "what_es": "Pide su propio token y el SHA-256. Rechaza lo que pasa de 1 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento.",
-     "what_en": "Requires its own token and the SHA-256. Rejects anything over 1 MB, without the right shape, marked as a sample, expiring more than two hours after it was computed, or not newer. It keeps only the latest document.",
+     "what_es": "Pide su propio token y el SHA-256. Rechaza lo que pasa de 1,5 MB, no tiene la forma, es de ejemplo, vence más de dos horas después de calculado o no es más nuevo. Guarda solo el último documento.",
+     "what_en": "Requires its own token and the SHA-256. Rejects anything over 1.5 MB, without the right shape, marked as a sample, expiring more than two hours after it was computed, or not newer. It keeps only the latest document.",
      "tech": [
       "Pages Functions",
       "D1 TABLERO_DB"

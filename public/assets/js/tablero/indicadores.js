@@ -12,6 +12,7 @@ import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
 import { detalleOficiales, TEMA } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
+import { enSuPeriodo } from './periodo-filas.js';
 import { esEvento, temaDe } from './reciente.js';
 import { SUBPESTANAS } from './subpestanas.js';
 
@@ -103,29 +104,29 @@ const CONJUNTO = {
   'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
   tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
   'luz-sin-retorno': 'Cortes de luz sin hora de retorno, uno por uno', 'luz-otro': 'Otros cortes de luz, uno por uno',
-  'emergencia-suministro': 'Emergencias de suministro, una por una', 'emergencia-anunciada': 'Emergencias de suministro que aún no empiezan, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
+  'emergencia-suministro': 'Emergencias de suministro, una por una', 'emergencia-anunciada': 'Emergencias de suministro que aún no empiezan, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'ayuda-alimento': 'Lugares a donde va la ayuda en alimentos, uno por uno', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
 };
 
 /** De una lista de hechos: los que siguen vigentes, primero el último. Vacía si es una medida o si ninguno rige. */
 const hechos = (lista) => lista.filter((i) => esEvento(i) && CONJUNTO[i.familia] && i.estado === 'vigente').sort((a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || ''));
 const dichoHechos = (vivos) => vivos.length > 0 && `${fmtNumber(vivos.length)} en la lista; ${vivos.length === 1 ? 'en' : 'lo último, en'} ${vivos[0].ambito.nombre}`;
 
-function deFamilia(lista, grupo, demo, t) {
+function deFamilia(lista, grupo, { demo, t, filas, periodo }) {
   const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   return {
     id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${CONJUNTO[i.familia] || nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
-    texto: dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    texto: [enSuPeriodo(lista, filas, periodo), dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; ')].filter(Boolean).join('. Lo último: '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
   };
 }
 
 /** Una métrica por cada cosa que mide un lector: la de un lector nuevo aparece sola, sin tocar este archivo. */
-function familias({ docs, filas, demo, t }) {
+function familias({ docs, filas, demo, t, periodo = 'hoy' }) {
   const por = new Map();
   for (const i of indicadores(docs, t)) por.set(`${temaDe(i)}:${i.familia}`, [...(por.get(`${temaDe(i)}:${i.familia}`) || []), i]);
   const orden = new Map(filas.map((f, k) => [f.id, [k, f.titulo]]));
   const lugar = (l) => orden.get(temaDe(l[0])) || [orden.size, 'Otros temas'];
-  return [...por.values()].sort((a, b) => lugar(a)[0] - lugar(b)[0]).map((l) => deFamilia(l, lugar(l)[1], demo, t));
+  return [...por.values()].sort((a, b) => lugar(a)[0] - lugar(b)[0]).map((l) => deFamilia(l, lugar(l)[1], { demo, t, filas, periodo }));
 }
 
 // --- Modelos propios y lo que no cuadra ----------------------------------------------------------------------------

@@ -24,9 +24,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from . import (ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
-               ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
-from .ext_base import (HORAS_HECHO, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
+from . import (ext_acumulado, ext_alimentos, ext_autodema, ext_boletines, ext_camas, ext_cdc, ext_coen, ext_contraloria, ext_corte, ext_defensoria, ext_defunciones, ext_diaria, ext_inei,
+               ext_inundado, ext_lagunas, ext_luz, ext_luz_directo, ext_manual, ext_midagri, ext_minem, ext_mtc, ext_mtc_notas, ext_ocultos, ext_pechp, ext_precios, ext_protestas, ext_ritmo, ext_salas, ext_salud, ext_senamhi, ext_serie, ext_sitio, ext_sunass)
+from .ext_base import (HORAS_HECHO, LIMA, PERU, UTC, Contexto, Fuente, FuenteCaida, Lectura, ListaAtrasada, ambito, desde_iso, hueco, iso,
                        no_futura, pedir_de, pedir_en_vivo)
 
 ESQUEMA = "tablero-externo/1"
@@ -44,13 +44,13 @@ MAX_MOTIVO = 400
 #: muertes van después: cambian una vez al día, y si no alcanza el tiempo sigue la lectura anterior. Las lagunas, al
 #: final: son seis pedidos y, si el INAIGEM se cuelga, gastarían la mitad del tiempo de todas.
 LECTORES: list[tuple[Fuente, Callable[[Contexto], Lectura]]] = [
-    *ext_senamhi.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
+    *ext_senamhi.LECTORES, *ext_pechp.LECTORES, *ext_sitio.LECTORES, *ext_mtc.LECTORES, *ext_mtc_notas.LECTORES, *ext_minem.LECTORES, *ext_defensoria.LECTORES, *ext_protestas.LECTORES,
     *ext_midagri.LECTORES, *ext_precios.LECTORES, *ext_inei.LECTORES, *ext_contraloria.LECTORES, *ext_sunass.LECTORES, *ext_luz.LECTORES, *ext_boletines.LECTORES, *ext_camas.LECTORES, *ext_salud.LECTORES,
-    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
+    *ext_defunciones.LECTORES, *ext_coen.LECTORES, *ext_alimentos.LECTORES, *ext_inundado.LECTORES, *ext_lagunas.LECTORES, *ext_manual.LECTORES]
 #: Hechos sueltos: si su fuente calla no se listan uno por uno como huecos; lo dicen sus conteos.
-EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "emergencia-anunciada", "medicina-falta", "declaracion", "luz-sin-retorno", "luz-otro")
+EVENTOS = ("corte-imprevisto", "corte-programado", "corte-desague", "corte-anunciado", "cortes-anunciados", "tramo", "via-limitada", "via-demora", "via-nota", "protesta", "emergencia-suministro", "emergencia-anunciada", "medicina-falta", "ayuda-alimento", "declaracion", "luz-sin-retorno", "luz-otro")
 #: Lo que no se baja de una URL: su propio diálogo, con el mismo cliente.
-DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
+DIALOGOS = {"dengue": ext_cdc.lee, **ext_sunass.DIALOGOS, **ext_autodema.DIALOGOS, **ext_pechp.DIALOGOS, **ext_salas.DIALOGOS, **ext_diaria.DIALOGOS,
             **ext_camas.DIALOGOS, ext_luz.CLAVE: ext_luz_directo.dialogo}
 
 
@@ -72,7 +72,7 @@ def _huecos(fuente: Fuente, estado: dict, motivo: str) -> list[dict]:
 def _ficha(f: Fuente, estado: str, ahora: datetime, lectura: Optional[Lectura], detalle: Optional[str]) -> dict:
     censo = lectura.censo if lectura else None
     hasta = lectura.datos_hasta if lectura else None
-    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": f.url, "licencia": f.licencia,
+    return {"id": f.id, "institucion": f.institucion, "producto": f.producto, "url": lectura.pagina if lectura and lectura.pagina else f.url, "licencia": f.licencia,
             "clase": f.clase, "estado": estado, "leidoEn": iso(ahora) if lectura and lectura.leida else None,
             "datosHasta": iso(hasta) if hasta else None, "maxAtrasoHoras": f.max_horas,
             "censo": {"esperados": censo[0], "recibidos": censo[1]} if censo else None, "detalle": detalle}
@@ -151,6 +151,15 @@ def _con_historia(ctx: Contexto, filas: list[dict]) -> list[dict]:
     return []
 
 
+def _lee_acumulados(ctx: Contexto) -> list[dict]:
+    """Cuántos hechos distintos hubo cada día. También es un agregado: lo que falte no quita la cifra de hoy."""
+    try:
+        fallas = ext_acumulado.lee(ctx)
+    except Exception as exc:  # noqa: BLE001 — como un lector: su error se dice y no toca a los demás
+        return [_evento("acumulado", "tablero-lector-roto", f"no se pudo sumar desde noviembre [{type(exc).__name__}: {str(exc)[:120]}]")]
+    return [_evento("acumulado", "tablero-fuente-caida", f"no se actualizó lo sumado desde noviembre: {'; '.join(fallas)}")] if fallas else []
+
+
 def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
     """Un mismo indicador puede salir de dos fuentes, según cuál trae el dato más nuevo (los embalses de Arequipa). Si una cae, el
     hueco que deja no repite la fila que dio la otra: dos con el mismo ``id`` harían rechazar el documento entero."""
@@ -165,7 +174,7 @@ def _sin_huecos_repetidos(filas: list[dict]) -> list[dict]:
 
 def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list[dict]]:
     """El documento del contrato y los eventos de la corrida. Actualiza ``ctx.estado``."""
-    fichas, filas, eventos = [], [], []
+    fichas, filas, eventos = [], [], [] if lectores else _lee_acumulados(ctx)  # con unos cuantos lectores, solo ellos piden
     for fuente, lector in lectores or LECTORES:
         reloj = time.monotonic()
         ficha, suyas, dichos = lee_fuente(fuente, lector, ctx)
@@ -174,10 +183,11 @@ def documento(ctx: Contexto, corte: datetime, lectores=None) -> tuple[dict, list
         fichas.append(ficha)
         filas += suyas
         eventos += dichos
-    filas = _sin_huecos_repetidos(filas)
+    filas = ext_ocultos.protege(_sin_huecos_repetidos(filas))
     ext_corte.compara(ctx.estado, filas, ctx.ahora)
     ext_corte.congela(ctx.estado, filas, ctx.ahora)
     eventos += _con_historia(ctx, filas)
+    ext_acumulado.agrega(ctx.estado, filas, ctx.ahora.astimezone(LIMA).date())
     doc = {"schema": ESQUEMA, "demo": False, "generadoEn": iso(ctx.ahora), "corte": iso(corte), "fuentes": fichas,
            "indicadores": filas}
     return doc, eventos

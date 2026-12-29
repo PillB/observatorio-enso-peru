@@ -19,7 +19,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
 - **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
-- **De 1 a 4 personas no se da el número.**
+- **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
   La de quebradas dice además hasta cuándo rige: su capa solo trae el día en que empieza.
@@ -36,12 +36,15 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
 | `mtc-vias` | reporte | 36 h desde las 00:00 de su fecha | `vias_mtc.csv` de la rama `data-vias-mtc`, con los reportes de la mañana y de la noche; si falta, no sirve, no es del último reporte de `vias_mtc_reportes.csv` (cuando esa lista exista), no cuadra con el resumen del MTC o es más vieja, el libro de Excel más nuevo de los dos que el centro de emergencias del MTC sube cada día a gob.pe, el de la mañana y el de la noche, cada uno en su página. El de la noche cuenta desde las 12:00 |
 | `minem-emergencias`, `minem-emergencia` | reporte | 36 h; cada una, hasta que otra norma la termine o venza su plazo | Normas del MINEM en la búsqueda de gob.pe (RSS) |
 | `contraloria-medicinas`, `contraloria-faltantes` | reporte | 36 h; las notas, 30 días | Notas de la Contraloría en la misma búsqueda |
+| `ayuda-alimentaria`, `ayuda-alimentaria-lugares` | reporte | 36 h; las notas, 30 días | Notas del PAE, el INDECI y el MIDIS en la misma búsqueda: a qué lugares va la ayuda en alimentos |
+| `copernicus-inundado` | observado | 7 días | Copernicus GFM, servidor de mapas público (`geoserver.gfm.eodc.eu`): agua fuera de lo normal que ve el radar de Sentinel-1, contada por distrito en Piura |
 | `inei-precios` | reporte | 36 días | Informe mensual de precios del INEI, en PDF: alza anual en 26 ciudades |
 | `sunass-cortes` | reporte | 24 h sin un corte nuevo | Buscador público del registro de interrupciones de la SUNASS |
 | `sunass-detalle` | reporte | mientras el corte siga en curso | Del mismo registro: un hecho por corte, con tipo de interrupción, servicio afectado, motivo y reposición prevista. El distrito, las conexiones y la dirección salen de `cortes_sunass.csv`, en la rama `data-cortes-agua`. Las horas seguidas se cuentan con los tramos de esa tabla y las horas de inicio y retorno que el registro da en cada lectura. Si el corte de la tabla anotado más tarde tiene más de 36 horas, se perdió una lectura: no se publican los anunciados y el robot avisa |
@@ -55,13 +58,13 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
 | `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
 | `minsa-camas-dengue` | observado | 48 h | Panel público de Power BI del MINSA (Dirección de Operaciones en Salud): camas que cada hospital declara por la mañana. No están EsSalud ni los privados |
-| `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal |
+| `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal. El enlace de cada cifra lleva a la sala de donde salió (`Lectura.pagina` y `_enlaza`) |
 | `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
 | `titulares` | reporte | 30 h | Noticias agrupadas por este observatorio |
 | `declaraciones` | reporte | 72 h desde la nota | De la misma copia: lo que una autoridad dijo o decidió, según el titular de un medio (`declaracion`). Sin valor ni nivel |
-| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó |
+| `coen-reportes` | reporte | 48 h | Reportes de emergencia del COEN, en PDF, que el recolector del Perú deja en la rama `data-peru`. Fallecidos, desaparecidos y viviendas destruidas por distrito, estas con el día de su reporte; heridos, damnificados y afectados por departamento. **Es un mínimo**: solo las emergencias cuyo reporte se leyó. Si falta leer alguno, cada fila dice cuántos y no se compara con ayer |
 | `indeci-impacto` | manual | 24 h | Se anotan a mano en la consola |
 
 Las fuentes de clase `manual` salen siempre en `sin_dato`, con su motivo y su enlace (`ext_manual.py`). Lo que se anota en la
@@ -84,6 +87,10 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | **No**: el 28 de diciembre, en dos lecturas, respondió 200 al recolector del Perú con 0 emergencias desde el 1 de junio de 2026. Sirve para el histórico, no para esta temporada |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
+| Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
+| Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
+| Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
@@ -93,7 +100,7 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Respiratorias de toda la población | Las mismas salas y los boletines | El CDC las cuenta solo en menores de 5 años. La neumonía sí viene en cinco grupos que cubren todas las edades | La suma de los cinco, si llegaron los cinco |
 | Camas | Panel de Power BI del MINSA | Abierto, 1 s, corte de las 9:18 de ese día; 245 hospitales suman los totales de sus tarjetas | **Sí**, en cada corrida. Solo se piden cantidades de camas, los campos de una lista cerrada (`ext_camas.CAMPOS`) |
 | Leptospirosis | Boletín en PDF del CDC (SE 48) | 5,4 MB en 7 min 34 s; las muertes por departamento suman las 92 del texto. Los casos por departamento están solo en una imagen | Solo para el cambio anual, en una corrida aparte |
-| Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, en cada corrida |
+| Leptospirosis | Sala diaria del CDC | Corte de ese mismo día, en 1 a 3 s, con los 25 departamentos | **Sí**, una vez por corte y cada 6 horas |
 | Alimentos | Boletín diario del MIDAGRI | 800 kB en 1,2 s; se leen 14 de los 15 de diciembre (al del 17 le falta el texto) | **Sí**, una vez por boletín |
 | Muertes por toda causa | Archivo del SINADEF en el portal de datos abiertos | 418, página de bloqueo, desde un servidor y desde GitHub Actions, con el nombre propio del robot. No se rodea | No |
 | Muertes por toda causa | La copia que enlaza esa ficha, en `drive.minsa.gob.pe` | 403 | No |
@@ -108,6 +115,20 @@ tabla por departamento, y solo si sus filas suman el total nacional.
 La aplicación del CDC es irregular: el 24 de diciembre respondió entera en 60 s y, menos de una hora después, dos veces no
 terminó en 190 s. Por eso va casi al final de la corrida, se guarda lo que alcanza a llegar, la hora siguiente se pide solo lo que
 falta y, si una edición nueva no llega, sigue la anterior con su fecha.
+
+**Cuánto se le pide al CDC.** Sus salas son públicas, y se leen sin cargarlas:
+
+| Qué | Cada cuánto |
+|---|---|
+| Página de la sala diaria (dengue y leptospirosis) | En cada corrida, cerca de una por hora: dice el corte |
+| Tablas de la sala diaria | Con un corte nuevo. Con el mismo, cada 6 horas, por si el CDC corrige una tabla sin cambiar la fecha |
+| Páginas de las tres salas semanales | Cada 3 horas |
+| Tablas de las salas semanales | Una vez por edición. Lo que no llegó se vuelve a pedir en cinco corridas, a lo más |
+| Lista de dengue por distrito (`tablero-dengue.yml`) | Dos lecturas al día: la segunda cubre una falla de la primera |
+| Página de los boletines | Una vez por corrida. El PDF de leptospirosis, una vez por edición |
+
+Dentro de una sesión, las consultas van de una en una, con medio segundo de descanso. El robot dice quién es, sigue el `robots.txt` y
+ante un bloqueo no busca otra ruta. El flujo `n8n/datos-sanitarios` recorre la misma sala diaria: está apagado, y encenderlo pediría lo mismo dos veces.
 
 El reporte del MTC cubre solo la red vial nacional, y trae nombres y teléfonos: se leen el departamento y el estado de cada
 tramo, la vía, el kilómetro, el lugar, la fecha y la primera línea del hecho; del resto del texto solo se busca si se pasa por un
@@ -143,6 +164,24 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 
 El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
 
+## Caudales del Chira y del Piura
+
+El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos lleva el río ni cuánto suelta Poechos. Eso lo publica cada día quien
+opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
+2 100 saliendo de Poechos.
+
+- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
+  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+  (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
+- **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
+  van las dos, cada una con su fuente.
+- **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
+- **Poechos tiene que cuadrar.** Entrada menos salida es el cambio de volumen. Si difieren en más de 1 hm³, la entrada sale sin dato y el robot avisa.
+- **Una cifra que no puede ser quita solo su punto.** Un máximo del día menor que el caudal de las 07:00, un número negativo o uno sobre el tope
+  dejan ese punto sin dato, y el robot avisa. Con más de dos en un informe, o con otras columnas u otra unidad, no sale nada: cambió el formato.
+- **Lo que no detecta.** Un caudal mal escrito en un río: el informe trae un solo dato por punto. El 28 de diciembre dio 4 200 m³/s en Ardilla.
+  Que el máximo del informe siguiente sea menor (3 178) no lo desmiente: pasa cada vez que el río baja.
+
 ## Ríos y lluvia donde no hay estación
 
 El SENAMHI no tiene estaciones de río en el Callao ni en Pasco. El Callao muestra las del Rímac y del Chillón, que desembocan en él, y
@@ -164,6 +203,29 @@ sí lo traen. `es_protesta` exige que el título nombre una protesta, huelga, bl
 dicen que terminó o hablan de años anteriores. Se leyeron a mano los 476 títulos del 20 de setiembre al 25
 de diciembre: diez nombraban una protesta y en los diez la regla decidió bien si contarla. Se ajustó con esos mismos títulos y no se midió con otros.
 Cuenta lo que la Defensoría informa, no todas las protestas del país.
+
+## Tierra inundada
+
+Ninguna fuente publica la altura del agua en una inundación. Se buscó el 29 de diciembre de 2026: ninguno de los 90 reportes de emergencia del COEN que
+estaban guardados la da, la prensa la cuenta de vez en cuando («hasta dos metros») y la capa de estaciones de río del SENAMHI trae el color, no los metros.
+Calcularla con la mancha de agua y el relieve no sirve en una llanura: el error del relieve es del tamaño de lo que se quiere medir. Lo que sí se puede leer es **cuánta tierra está inundada**.
+
+Copernicus publica, unas horas después de cada pasada de Sentinel-1, dónde ve el radar agua que normalmente no está (`ext_inundado`). Sobre Piura pasa
+a las 6 de la mañana cada 6 días. Cada corrida pide la lista de escenas; si hay una pasada nueva baja cuatro imágenes (20 MB, 8 segundos) y las cuenta por distrito.
+
+* **Es un mínimo.** El radar no puede saber en ciudades, arena seca, cerros ni vegetación densa: cerca de 73 % de Piura, con su capital incluida.
+* **Solo las pasadas de la madrugada.** Las de la noche marcan de 100 mil a 347 mil puntos de agua en meses secos: confunden el desierto con agua.
+* **Solo Piura.** Se compararon fechas con y sin inundación en todo el país. En Tumbes marcó 77 ha el 29 de diciembre y 301 el 13 de agosto, sin lluvias; en
+  Lambayeque, los arrozales dan miles de hectáreas cualquier diciembre. Ahí el número no diría nada, y no se publica.
+* **Con un piso.** En 13 pasadas sin inundación (agosto a octubre de 2026, y diciembre de 2024 y 2025), Sechura llegó a marcar 1 038 ha y ningún otro distrito pasó de 8. Un distrito cuenta desde 100 ha; Sechura, desde 1 100.
+* **Una pasada vale si cubre entera** a Piura, salvo la provincia de Huancabamba. Si a una escena le falta publicarse, se espera: sin la del sur faltaría Sechura y el total bajaría como si el agua se hubiera ido.
+
+| Pasada | 17 nov | 29 nov | 5 dic | 11 dic | 17 dic | 23 dic | 29 dic |
+|---|---|---|---|---|---|---|---|
+| Hectáreas sobre el piso | 1 506 | 7 182 | 19 164 | 20 607 | 20 784 | 16 441 | 17 702 |
+
+No lleva color: ninguna institución dice cuántas hectáreas son graves. Va con los ríos en la pantalla y llega con la dimensión `impacto`, porque lo ya inundado
+no es un nivel del río: si falta, una sede no queda sin su aviso. Tampoco reemplaza un aviso del SENAMHI: es lo que había a esa hora, y no dice si el agua ya bajó.
 
 ## Lagunas glaciares
 
@@ -193,8 +255,13 @@ sin los repetidos ni los que la fuente retiró, y se listan uno por uno, una vez
 
 ## Combustible, medicinas y precios por ciudad
 
-**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus últimos 28 días, y los mismos de un año antes:
+**La historia corta (`serie`).** Algunos indicadores traen sus semanas desde octubre, o sus días desde el 1 de noviembre, y los mismos de un año antes:
 dengue, leptospirosis, diarreas, respiratorias, neumonías, camas y agua. La forma está en el contrato y las reglas en `ext_serie`.
+
+**Los hechos desde noviembre (`acumula`).** El agua, la luz y las vías traen cuántos hechos empezaron cada día desde el 1 de noviembre, sin repetir: un corte que dura cuatro días cuenta
+uno. Salen de las tablas públicas de cada recolector (`ext_acumulado`), y lo anterior a ellas, de `data/tablero/series-referencia.json`. `totales`, en la `serie` de las camas, es cuántas
+camas había cada día. La luz empieza el 28 de noviembre y las vías cerradas el 20 de diciembre: antes no se guardaban.
+Cada cuenta termina en el último día completo que su tabla llegó a ver: los que faltan no son ceros, y `atraso` dice cuántos son. `juntos` son los registros de una sola falla del sistema eléctrico: cuentan en el total y no en el cambio.
 
 **Una empresa de agua que deja de anotar.** Un cero de la SUNASS vale solo si la empresa sigue anotando. Si tenía 8 cortes o más en un mes y
 lleva 14 días sin ninguno, su departamento sale sin dato, con el nombre de la empresa y el día de su última anotación, salvo que otro corte
@@ -216,6 +283,15 @@ publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y 
 primeros 520 caracteres. Se etiquetaron a mano las 42 notas del 18 de junio al 21 de diciembre de 2026
 (`python/tests/fixtures/tablero/contraloria-etiquetadas.json`): eligió 11 y acertó en 10, y no dejó fuera ninguna. El error es una
 nota sobre insumos para reparar equipos. Se ajustó con esas mismas notas y no se midió con otras.
+
+**Zonas sin comida.** Nadie las publica: ni el INDECI, ni el MIDIS, ni el Programa Mundial de Alimentos en abierto. Lo más cercano que se lee cada día
+es a dónde va la ayuda (`ext_alimentos`): los lugares que nombran las notas del PAE, el INDECI y el MIDIS sobre canastas, víveres, raciones o donaciones de
+alimentos para los afectados, en 30 días. **De un lugar que no figura no se sabe**: puede no necesitarla o no haberla recibido. Un anuncio cuenta igual que una entrega; el título de la nota lo dice.
+La regla se midió con 174 notas de otras búsquedas y otros años que no se usaron para ajustarla, etiquetadas antes de pasarla: vio 21 de las 23 que hablan de esa ayuda y eligió 5 que no son.
+La primera versión, ajustada solo con las notas de diciembre, vio 20 de 44 en su primera medición aparte y eligió 7 de más; esas 44 pasaron a las de ajuste y se apartaron otras.
+En las notas del 25 de noviembre en adelante ve 29 de 30 y no elige ninguna de más; la que falta es un discurso largo que no dice dónde. Las etiquetas las puso una sola lectura.
+**El lugar no se midió así.** Al leer las notas de ajuste se vieron dos errores: el distrito de quien dona en vez del que recibe (Tarapoto por Picota) y el almacén de donde sale la ayuda (Callao por Tambogrande).
+El Decreto de Urgencia 022-2026 prevé 114 893 canastas para escolares de 13 distritos; las notas nombran 10 de ellos, y en Piura faltan tres por nombrar.
 
 **Precios.** El INEI no publica la canasta básica por departamento ni por provincia. Lo más cercano es el alza anual del índice de
 precios en 26 ciudades, y con ese nombre se muestra.

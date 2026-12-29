@@ -110,13 +110,23 @@ def documentos_publicos(route):
     route.fulfill(json=doc) if doc else route.fallback()
 
 
+def _mira(periodo: str) -> str:
+    """Quien entra por primera vez ve «Desde el 1 nov». Estas pruebas cuidan lo que ya se veía, que ahora es «Hoy»; las de cada periodo están en
+    ``test_tablero_periodo.py``."""
+    guarda = json.dumps({"v": 1, "orden": {}, "plegadas": [], "ocultos": {}, "periodo": periodo})
+    return f"""if (!sessionStorage.getItem('prueba-periodo')) {{ sessionStorage.setItem('prueba-periodo', '1');
+        localStorage.getItem('enso-tablero-preferencias-v1') || localStorage.setItem('enso-tablero-preferencias-v1', JSON.stringify({guarda})); }}"""
+
+
 @pytest.fixture
 def abre(browser, sitio, request):
     """abre(docs, …) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
     contextos, fallas = [], []
 
-    def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None, ahora=AHORA):
+    def _abre(docs=None, ruta="", sesion=True, ancho=1366, alto=768, nav=None, ahora=AHORA, periodo="hoy"):
         ctx = (nav or browser).new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
+        if periodo:  # sin él, nadie eligió nada: abre como la primera vez
+            ctx.add_init_script(_mira(periodo))
         contextos.append(ctx)
         page, api = ctx.new_page(), Api(copy.deepcopy(EJEMPLOS) if docs is None else docs, sesion)
         page.on("pageerror", lambda e: fallas.append(str(e)))

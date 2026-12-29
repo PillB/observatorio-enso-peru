@@ -485,6 +485,7 @@ cada paso y cada vuelta parte de lo que encuentra.
 | La conexión es lenta | Al pasado (contar y rehacer) le dedica 4 minutos por vuelta y lo ya bajado queda para la siguiente. El pronóstico de ahora no espera |
 | El disco está lleno | Lo dice, y sigue con lo que no necesita escribir. Al hacer lugar se arregla solo |
 | Un archivo se daña | Se aparta y se dice. El pronóstico no depende de ninguno de los guardados |
+| Está ocupada con otra cosa | Compite por el procesador como un programa cualquiera. Hasta el 29 de diciembre esperaba a que sobrara, y con un video en marcha una vuelta de segundos seguía a los 50 minutos |
 | Se traba | A los 40 minutos el programa se mata solo, con el motivo en `launchd.log`, y la vuelta siguiente empieza |
 | Vuelve después de horas o semanas | Primero el pronóstico de ahora. Después cuenta los días con pronósticos que faltaban, por mucho que haya pasado, y anota los días callados |
 
@@ -505,7 +506,7 @@ python3.12 python/tools/tormentas_equipo.py --instalar
 ```
 
 Queda en `~/Library/Application Support/ObservatorioENSO/tormentas`, con su propia copia del programa: la del repositorio se puede
-borrar. Para actualizarla se instala otra vez, y eso también la repara si quedó a medias. `--estado` dice cómo va, `--probar` hace un cálculo sin enviar ni guardar nada y
+borrar. Para actualizarla se instala otra vez, y eso también la repara si quedó a medias: espera a la vuelta en marcha y, si en 10 minutos no termina, la corta. `--estado` dice cómo va, `--probar` hace un cálculo sin enviar ni guardar nada y
 `--quitar` la detiene sin borrar los datos.
 
 **La clave.** El programa la inventa y la guarda en el llavero de macOS; `--clave` la copia al portapapeles sin mostrarla. El

@@ -9,8 +9,9 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 * ``incompletos``: cuántos valores del final todavía pueden subir. En dengue y leptospirosis, las semanas cerradas hace menos de 14
   días; en diarreas y respiratorias, la última.
 * ``haceUnAno``: la misma semana epidemiológica del año anterior, o el día de hace 364 días, que cae en el mismo día de la semana.
+* ``totales``: en las camas libres, cuántas camas había cada día, para promediar qué parte estaba ocupada.
 * En una fila de muertes, los valores son las muertes de cada semana, aunque la fila dé el acumulado del año.
-* Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila.
+* Por departamento, de 1 a 4 personas va como ``null``, igual que en su fila, y también el que dejaría saberlo restando (``ext_ocultos``).
 * Los días guardan la lectura más cercana al mediodía y llegan hasta ayer: de noche casi no hay cortes de agua en curso.
 
 ``data/tablero/series-referencia.json`` trae lo anterior a este código, de las mismas fuentes: el año pasado y las primeras semanas.
@@ -19,29 +20,32 @@ salas del CDC solo muestran el año en curso y en enero perderían diciembre::
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterator, Optional
+from typing import Iterable, Iterator, Optional
 
-from . import ext_diaria, ext_salas
+from . import ext_diaria, ext_ocultos, ext_salas
 from .ext_base import LIMA, codigo_dep, desde_iso
 from .ext_salud import fechas_se
 
 REFERENCIA = Path(__file__).resolve().parents[3] / "data" / "tablero" / "series-referencia.json"
 #: La semana 41 de 2026: tres semanas antes de noviembre, para que la primera de noviembre ya tenga con qué compararse.
 DESDE = date(2026, 10, 11)
-DIAS, UN_ANIO = 28, timedelta(days=364)
+#: Los días de una serie diaria: dos meses, para comparar cuatro semanas con las cuatro de antes, o desde el 1 de noviembre si ya pasó más.
+DIAS, UN_ANIO, TEMPORADA = 56, timedelta(days=364), date(2026, 11, 1)
 #: Desde cuándo se guardan las semanas: también las de un año antes, que las salas de diarreas y respiratorias sí traen.
 GUARDA = DESDE - UN_ANIO - timedelta(weeks=1)
 #: Días desde que cierra una semana de dengue o leptospirosis hasta que sus casos dejan de subir.
 MADURA = 14
-POCOS = 5
 MEDIODIA = 12
-DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE")
+DIARIOS = ("agua-cortes:PE", "agua-imprevistos:PE", "camas-disponibles:PE", "camas-uci-disponibles:PE", "camas-uviclin-libres:PE")
+#: Los que son parte de un total que también cambia de un día a otro: las camas libres y todas las camas.
+CON_TOTAL = tuple(id_ for id_ in DIARIOS if id_.startswith("camas-"))
 #: Los diarios que se dan por semana, con el promedio de sus días, y cuántos días hacen falta para darlo. De precios basta uno: el
 #: boletín no sale los feriados, y del año pasado se guardó uno por semana.
-PROMEDIOS = {"camas-dengue-ocupadas:PE": 5,
+PROMEDIOS = {"camas-dengue-ocupadas:PE": 5, "mercado-total:15": 2,
              **{f"precio-{p}:15": 1 for p in ("papa", "cebolla", "limon", "tomate", "zanahoria", "pollo")}}
 #: Qué cuenta la sala diaria → la fila que lo lleva. Las muertes, solo en el país.
 _FAMILIAS = {"casos": "-se", "hospital": "-hospital-se", "muertes": "-muertes"}
@@ -56,8 +60,19 @@ def _domingo(anio: int, semana: int) -> date:
     return fechas_se(anio, semana)[0]
 
 
-def _tapa(n: Optional[float], codigo: str) -> Optional[float]:
-    return None if codigo != "PE" and n is not None and 0 < n < POCOS else n
+def _tapadas(lecturas: Iterable[tuple[str, dict[str, float]]]) -> dict[str, dict[str, Optional[float]]]:
+    """Cada semana, sin los departamentos con 1 a 4 personas ni los que dejarían saberlos (``ext_ocultos``)."""
+    semanas: dict[tuple[str, str], dict[str, float]] = defaultdict(dict)
+    for id_, valores in lecturas:
+        familia, _, codigo = id_.partition(":")
+        for d, n in valores.items():
+            if d >= GUARDA.isoformat():
+                semanas[familia, d][codigo] = n
+    out: dict[str, dict[str, Optional[float]]] = defaultdict(dict)
+    for (familia, d), valores in semanas.items():
+        for codigo, n in ext_ocultos.tapa(valores).items():
+            out[f"{familia}:{codigo}"][d] = n
+    return out
 
 
 # --- Lo que hay en la memoria --------------------------------------------------------------------------------------------
@@ -109,13 +124,19 @@ def _poda(dias: dict[str, dict], ahora: datetime) -> dict[str, dict]:
 def anota(estado: dict, indicadores: list[dict], ahora: datetime) -> dict[str, dict]:
     """Suma a la memoria lo leído en esta corrida. Una semana corregida reemplaza a la de antes."""
     memoria = estado.setdefault("series", {"semanas": {}, "dias": {}})
-    for id_, valores in (*_de_diarias(estado), *_de_salas(estado)):
-        nuevas = {d: _tapa(n, id_.rpartition(":")[2]) for d, n in valores.items() if d >= GUARDA.isoformat()}
+    for id_, nuevas in _tapadas([*_de_diarias(estado), *_de_salas(estado)]).items():
         memoria["semanas"].setdefault(id_, {}).update(nuevas)
     for i in filter(_del_dia, indicadores):
-        _anota_dia(memoria["dias"].setdefault(i["id"], {}), i["valor"], desde_iso(i["datosHasta"]).astimezone(LIMA))
+        hora = desde_iso(i["datosHasta"]).astimezone(LIMA)
+        _anota_dia(memoria["dias"].setdefault(i["id"], {}), i["valor"], hora)
+        if i["id"] in CON_TOTAL and i.get("denominador"):
+            _anota_dia(memoria["dias"].setdefault(_total(i["id"]), {}), i["denominador"], hora)
     memoria["dias"] = _poda(memoria["dias"], ahora)
     return memoria
+
+
+def _total(id_: str) -> str:
+    return id_.replace(":", "-total:")
 
 
 def _anota_dia(dias: dict[str, list], valor: float, hora: datetime) -> None:
@@ -169,9 +190,17 @@ def _dia(id_: str, dias: dict, dia: date) -> Optional[float]:
 
 
 def diaria(id_: str, dias: dict, hoy: date) -> Optional[dict]:
-    """Los últimos 28 días, hasta ayer."""
-    ultimos = [hoy - timedelta(days=n) for n in range(DIAS, 0, -1)]
+    """Desde el 1 de noviembre, hasta ayer; nunca menos de 56 días ni más de un año."""
+    cuantos = min(max(DIAS, (hoy - TEMPORADA).days), UN_ANIO.days)
+    ultimos = [hoy - timedelta(days=n) for n in range(cuantos, 0, -1)]
     return _serie(ultimos[0], 1, [_dia(id_, dias, d) for d in ultimos], 0, [_dia(id_, dias, d - UN_ANIO) for d in ultimos])
+
+
+def _con_totales(id_: str, serie: Optional[dict], dias: dict) -> Optional[dict]:
+    if not serie or id_ not in CON_TOTAL:
+        return serie
+    desde = date.fromisoformat(serie["desde"])
+    return {**serie, "totales": [_dia(_total(id_), dias, desde + timedelta(n)) for n in range(len(serie["valores"]))]}
 
 
 def _promedio(id_: str, dias: dict, domingo: date) -> Optional[float]:
@@ -197,7 +226,7 @@ def _de(i: dict, memoria: dict, ahora: datetime, fechas: dict[str, Optional[str]
     if id_ in PROMEDIOS:
         return promedios(id_, memoria["dias"].get(id_, {}), hoy)
     if id_ in DIARIOS:
-        return diaria(id_, memoria["dias"].get(id_, {}), hoy)
+        return _con_totales(id_, diaria(id_, memoria["dias"].get(id_, {}), hoy), memoria["dias"].get(_total(id_), {}))
     datos_hasta = i["datosHasta"] or fechas.get(id_.partition(":")[0])
     if id_ not in memoria["semanas"] or not datos_hasta:
         return None
