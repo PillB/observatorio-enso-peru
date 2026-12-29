@@ -193,14 +193,13 @@ def _cortes(ctx: Contexto) -> tuple[dict[str, dict], list[tuple[str, str]]]:
     desde = iso(ctx.ahora - timedelta(days=DIAS_CORTOS))
     # Uno reciente que ya no figura fue anulado; uno viejo se conserva hasta la hora en que prevé terminar.
     todos = {k: c for k, c in guardado["cortes"].items() if c["inicio"] < desde} | recientes
+    # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa. Y los
+    # repetidos: si la empresa corrige o anula el que vale, el otro vuelve a contar.
+    ctx.estado["sunass"] = {**guardado, "cortes": {k: c for k, c in todos.items() if c["fin"] > desde}}
     fuera = detalle.repetidos(todos, "estado", lambda c: tuple(c[k] for k in ("empresa", "fin", "tipo", "servicio", "motivo")))
     ctx.capas["sunass-repetidos"] = sum(_en_curso(todos[k], ctx.ahora) for k in fuera)
-    todos = {k: c for k, c in todos.items() if k not in fuera}
-    # Los que terminaron hace poco también se guardan: la hora en que volvió el agua dice si otro corte de la zona lo continúa.
-    vigentes = {k: c for k, c in todos.items() if c["fin"] > desde}
-    ctx.estado["sunass"] = {**guardado, "cortes": vigentes}
     ctx.capas["sunass-calladas"] = _calladas(guardado["empresas"], recientes, ctx.ahora)
-    return todos, dichos
+    return {k: c for k, c in todos.items() if k not in fuera}, dichos
 
 
 def _en_curso(corte: dict, ahora: datetime) -> bool:
