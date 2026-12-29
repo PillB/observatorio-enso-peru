@@ -26,7 +26,8 @@ Un corte de agua, un tramo cerrado o una emergencia que sigue abierta lleva la f
 ## Por qué una enfermedad muestra una semana más vieja que su fuente
 
 Los casos se notifican tarde: la última semana siempre sale más baja de lo que será. La pantalla da la última que ya tuvo tiempo de
-completarse, y el cambio compara solo semanas cerradas.
+completarse, y el cambio compara solo semanas cerradas. Lo que va de la semana siguiente sale aparte, en las filas `*-avance:PE`: solo del país,
+con «puede subir» en su nombre y sin compararlo con nada.
 
 | Lo que se ve | La fuente llega al | Periodo que se muestra | La semana más nueva, hasta ahora |
 |---|---|---|---|

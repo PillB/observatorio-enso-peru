@@ -7,7 +7,7 @@
 | R2 | El alza del INEI es de noviembre. El MIDAGRI sube cada día hábil los precios por producto: 516 boletines desde diciembre de 2024. Del mar hay un dato diario, pero sus servidores no permiten leerlo con un programa | `test_los_precios_del_28_de_diciembre_en_soles_por_kilo` |
 | R3 | 1: reemplazar al INEI (son seis productos en Lima, no el consumo de 26 ciudades). 2: leer las frases del boletín de abastecimiento (cambian de productos cada día). Elegida 3: sumar una fuente con el cuadro del mercado y la portada del boletín de aves | `test_un_boletin_que_no_cuadra_se_dice_y_no_da_precios` |
 | R4 | Abajo | Las pruebas que se nombran |
-| R5 | El precio va por kilo, con la equivalencia de su fila; el cambio, contra cuatro semanas antes; la serie, por semana y con el año pasado | `test_el_cambio_es_contra_cuatro_semanas_antes`, `test_la_serie_da_el_promedio_de_cada_semana_y_el_del_anio_pasado` |
+| R5 | El precio va por kilo, con la equivalencia de su fila; el cambio, contra cuatro semanas antes; la serie, por semana y con el año pasado. De cinco enfermedades sale aparte lo que va de la semana que todavía recibe casos | `test_el_cambio_es_contra_cuatro_semanas_antes`, `test_la_serie_da_el_promedio_de_cada_semana_y_el_del_anio_pasado`, `test_lo_que_va_de_la_semana_siguiente_dice_que_puede_subir` |
 | R6 | El lector leyó en vivo los boletines del 28 de diciembre. Con el mismo cuadro se leyeron 154 días de 155 de los cinco productos del mercado y 152 de 153 del pollo. La pantalla decía «4,3 S/»: ahora, «S/ 4,25» | `un precio va en soles con sus dos céntimos, también en su cambio` |
 | R7 | Ninguna compensación nueva | Ninguna |
 | R8 | Publicar y ver la fuente en una lectura del robot | `test_se_prueban_todas_las_fuentes_que_se_piden` |
@@ -24,3 +24,5 @@
    bolsa.
 6. En el año pasado hay una lectura por semana y este año hasta cinco. Accepted: un día raro del año pasado pesa más. Está dicho en
    [externo](../tablero/externo.md).
+7. Lo que va de una semana se lee como una baja. Mitigated: el nombre dice «puede subir», la fila no trae cambio ni departamentos, y la cifra
+   principal sigue siendo la semana cerrada.
