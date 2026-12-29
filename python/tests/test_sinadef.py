@@ -275,6 +275,13 @@ def minsa(monkeypatch):
     s.shutdown()
 
 
+def bajo_entero(r: dict, zip_: bytes) -> bool:
+    """Si la descarga trajo todos los archivos del ZIP. Lo último es su índice, y el lector no lo pide: lo que ``downloaded`` cuenta de
+    él depende de en cuántos pedazos lo entregue la red."""
+    with zipfile.ZipFile(io.BytesIO(zip_)) as z:
+        return z.start_dir <= r["downloaded"] <= len(zip_)
+
+
 def pide(segundos: float = 60, antes=None, **cliente) -> dict:
     with httpx.Client(**cliente) as c:
         [r] = pc.sinadef_totals(pc.Session(c, segundos), antes)
@@ -290,7 +297,7 @@ def del_minsa(*respuestas) -> dict:
 def test_el_recolector_deja_los_totales_y_no_el_archivo(minsa):
     r = pide()
     assert json.loads(r["body"])["series"]["LIMA"] == {"2026-11": 1, "2026-12": 2} and r["detected"] == "json"
-    assert r["url"] == sinadef.TOTALES and r["bytes"] == len(r["body"]) and r["downloaded"] == len(minsa.responde[1])
+    assert r["url"] == sinadef.TOTALES and r["bytes"] == len(r["body"]) and bajo_entero(r, minsa.responde[1])
     assert SECRETO.encode() not in repr(r).encode() and b"PK" not in r["body"]
     assert minsa.pedidos == ["/robots.txt", "/descarga"], "una sola descarga por noche, después de leer su robots.txt"
 
@@ -400,6 +407,13 @@ def test_el_archivo_del_minsa_se_cuenta_mientras_baja(grande):
     assert json.loads(r["body"])["filas"] == 12_000 and len(pedidas) == len(grande) // 65_536 + 1 > 20
     assert (r["class"], r["status"], r["downloaded"], r["last_modified"]) == ("ok", 200, len(grande), "ayer") and r["counted_at"][:2] == "20"
     assert SECRETO not in repr(r)
+
+
+@pytest.mark.parametrize("cola", [22, 106])
+def test_se_cuenta_igual_si_el_indice_llega_aparte(grande, cola):
+    """El 29 de diciembre de 2026 la red de GitHub entregó aparte los últimos 106 bytes, y una prueba tomó la descarga por incompleta."""
+    r = pide(**del_minsa(httpx.Response(200, content=iter([grande[:-cola], grande[-cola:]]))))
+    assert json.loads(r["body"])["filas"] == 12_000 and r["downloaded"] == len(grande) - cola and bajo_entero(r, grande)
 
 
 def test_lo_que_baja_no_sale_de_donde_se_cuenta(minsa, monkeypatch):
@@ -614,6 +628,6 @@ def test_la_segunda_corrida_del_dia_no_baja_otra_vez_el_mismo_archivo(solo_minsa
     monkeypatch.setenv("GITHUB_TOKEN", "t")
     monkeypatch.setattr(pc, "_published", lambda token, path: httpx.Response(200, content=(tmp_path / "una" / path).read_bytes()))
     otra, mismo = corrida("otra")
-    assert mismo == cuerpo and una["downloaded"] == len(grande) > 10 * otra["downloaded"]
+    assert mismo == cuerpo and bajo_entero(una, grande) and len(grande) > 10 * otra["downloaded"]
     minsa.cambio = "Fri, 25 Dec 2026 13:00:04 GMT"
-    assert corrida("tercera")[0]["downloaded"] == len(grande)
+    assert bajo_entero(corrida("tercera")[0], grande)
