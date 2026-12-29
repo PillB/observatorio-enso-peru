@@ -32,7 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from functools import partial
 from pathlib import Path
@@ -2988,6 +2988,14 @@ def _log_coen_documents(stats: dict, known: int, max_tries: int, log: EventLog) 
                 "Ver news/documentos.json.")
 
 
+def _follow_quakes(feeds: list, previous: "PreviousPublication") -> list:
+    """El PTWC recibe los sismos cuya amenaza ya se publicó: su mensaje final pasa el filtro aunque el sismo sea lejano."""
+    from . import sourcefeed
+
+    quakes = sourcefeed.open_quakes(previous.get("feed.json", carry=True))
+    return [replace(f, follow=quakes) if f.id == sourcefeed.PTWC else f for f in feeds]
+
+
 def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublication, log: EventLog,
                  now: datetime, raw_dir: Optional[Path], history_dir: Optional[Path] = None,
                  reader: Optional[set[str]] = None, history_absent: bool = False,
@@ -3146,8 +3154,9 @@ def acquire_news(fetcher, fixtures: Optional[Path], previous: PreviousPublicatio
                     f"pidieron por última vez. Se piden {READER_MIN_HOURS} h después de esta corrida.")
             pending.update({N.FEED_BY_ID[fid].url: {"status": st, "items": []} for fid, st in unknown.items()})
             write_reader_state(reader_state, pending)
+    asked = _follow_quakes([f for f in N.FEEDS if f.id not in barred | set(recent) | set(unknown)], previous)
     try:
-        found, status, raw = N.collect(fetch, now, feeds=[f for f in N.FEEDS if f.id not in barred | set(recent) | set(unknown)],
+        found, status, raw = N.collect(fetch, now, feeds=asked,
                                        deadline=None if fixtures is not None else NEWS_DEADLINE_S, on_result=on_result,
                                        copy=getattr(fetcher, "copy", None))
     finally:
