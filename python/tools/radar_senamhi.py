@@ -58,10 +58,17 @@ PARTES = ("enso/__init__.py", "enso/disco.py", "tools/__init__.py", "tools/equip
 PAUSA_S = 1.5  # entre un pedido y el siguiente
 POR_VUELTA = 12  # imágenes nuevas, y otros tantos pedidos para recuperar las viejas: sin ráfagas
 DURA_S = 200  # una vuelta no empieza nada más pasado esto, y la siguiente es a los 300
+REVISA_S = 90  # de esos, los que puede llevarse leer lo que ya estaba en la carpeta antes de pedir: a 3 segundos por imagen, 2200 fueron dos horas y media sin una nueva
+DE_A = 6  # imágenes que lleva por lo menos un paquete, aunque se pase un poco de la hora: de a menos comprime mal
 INTENTOS = 3  # veces que el SENAMHI tiene que decir que no tiene una imagen que él mismo lista
 MAXIMO_LISTA, MAXIMO_IMAGEN = 2_000_000, 5_000_000
 #: En 24 horas. Recuperar lo viejo se detiene primero, después las de lluvia, y al final queda una por media hora.
 TOPE_RECUPERA, TOPE_LLUVIA, TOPE_DIA = 350_000_000, 450_000_000, 500_000_000
+#: Con el pronóstico prendido, las que mira, una cada 10 minutos, son 8 MB por hora y 235 MB en un día seco. Para que no le falten aunque llueva todo el día en los
+#: tres radares, las otras de lluvia se dejan primero, después las viejas, y recién desde el último tope queda una por media hora.
+TOPE_LLUVIA_VIVO, TOPE_VIEJAS_VIVO, TOPE_VIVAS = 300_000_000, 350_000_000, 420_000_000
+TOPE_RECUPERA_VIVO = 130_000_000  # lo viejo, además, tiene su propia cuenta
+DIA_SECO_VIVO = 235_000_000
 RECUPERA = 30  # días hacia atrás, si el SENAMHI todavía los tiene
 PISTA = 7  # por dónde se empieza a buscar cuántos guarda; no por ayer, que pudo estar apagado el radar
 LIBRE_BYTES = 15_000_000_000  # con menos espacio libre que esto en el disco, no se baja nada
@@ -243,24 +250,32 @@ class Vuelta:
         self.avisos = archivo.avisos
         self.rastros: list[str] = []
         self.nuevas = self.recuperadas = 0
+        self.completo = False  # si ya no falta ninguna de las viejas
+        self.leido, self.sin_anotar = False, 0  # si ya se leyó todo lo guardado, y cuántas imágenes sueltas faltan
         self.respondio = False
         self.moldes: dict[str, str] = dict(estado.get("moldes") or {})
+        self.vivos = plan.VIVOS if estado.get("vivo") else ()
         self.contesto: dict[str, bool] = dict(estado.get("contesto") or {})  # hoy, a cuánto guarda, si no alcanzó una vuelta
         ahora = self.ahora()
         self.visto = {k: plan.Visto(archivo.conocidas(k, ahora - timedelta(days=RECUPERA + 1), ahora), r.moja) for k, r in RADARES.items()}
-        self.gastado = archivo.llegado(ahora)
+        self.gastado, self.gastado_en_viejas = archivo.llegado(ahora), archivo.recuperado(ahora, plan.EN_LISTA)
         self.fuera: set[str] = set()  # radares a los que no se les pide más en esta vuelta
         self._saltea(archivo.esperas(ahora))
 
     def ahora(self) -> datetime:
         return datetime.fromtimestamp(self.reloj(), timezone.utc)
 
-    def queda(self) -> bool:
-        return self.reloj() - self.empezo < DURA_S
+    def queda(self, hasta: int = DURA_S) -> bool:
+        return self.reloj() - self.empezo < hasta
 
     def cabe(self, tope: int) -> bool:
         """Contando la que se va a pedir, que puede ser tan grande como se acepta."""
         return self.gastado + MAXIMO_IMAGEN <= tope
+
+    def cabe_otra_vieja(self) -> bool:
+        if not self.vivos:
+            return self.cabe(TOPE_RECUPERA)
+        return self.cabe(TOPE_VIEJAS_VIVO) and self.gastado_en_viejas + MAXIMO_IMAGEN <= TOPE_RECUPERA_VIVO
 
     def _saltea(self, esperas: dict[str, tuple[int, datetime]]) -> None:
         """``esperas``: lo que falló hace poco, por radar («PIU»), por lista («lista PIU») o por imagen («PIU20261225-0415»)."""
@@ -311,7 +326,9 @@ class Vuelta:
         """Que la lista falle no frena, en la misma vuelta, lo que se pide por su nombre: si un día deja de servir, las imágenes siguen
         llegando con unas horas de atraso."""
         hay = {}
-        for clave in [k for k in RADARES if k not in self.fuera and plan.conviene_lista(self.visto[k], self.ahora())]:
+        if not self.cabe(TOPE_DIA):
+            self.avisos.append(f"ya se bajaron {self.gastado / 1e6:.0f} MB en 24 horas, que es el tope: no se pide nada hasta que pasen")
+        for clave in [k for k in RADARES if k not in self.fuera and plan.conviene_lista(self.visto[k], self.ahora(), k in self.vivos)]:
             lista = self.paso(self.lista, clave) if self.cabe(TOPE_DIA) else {}
             if lista is None:
                 self.archivo.fallo(f"lista {clave}", self.ahora(), _un_rato)
@@ -323,12 +340,23 @@ class Vuelta:
     def baja_nuevas(self) -> None:
         listas = self.listas()
         for _ in range(POR_VUELTA):
-            faltan = {k: plan.de_la_lista(self.visto[k], sorted(urls), self.ahora(), self.cabe(TOPE_LLUVIA))
+            lluvia, viva = self.cabe(TOPE_LLUVIA_VIVO if self.vivos else TOPE_LLUVIA), self.cabe(TOPE_VIVAS)
+            faltan = {k: plan.de_la_lista(self.visto[k], sorted(urls), self.ahora(), lluvia, viva and k in self.vivos)
                       for k, urls in listas.items() if k not in self.fuera}
             clave = plan.mas_nueva(faltan)
             if clave is None or not self.cabe(TOPE_DIA) or not self.queda():
                 break
-            self.nuevas += self.baja(clave, faltan[clave], listas[clave][faltan[clave]], True)
+            if not self.de_la_carpeta(clave, faltan[clave]):
+                self.nuevas += self.baja(clave, faltan[clave], listas[clave][faltan[clave]], True)
+
+    def de_la_carpeta(self, clave: str, hora: datetime) -> bool:
+        """Si ya estaba guardada y solo faltaba anotarla: no se pide otra vez."""
+        p = self.archivo.png(clave, hora)
+        if not p.exists():
+            return False
+        self.visto[clave].no.add(hora)
+        self.paso(_anota_suelta, self, clave, hora, p)
+        return True
 
     # --- una imagen
 
@@ -395,9 +423,12 @@ class Vuelta:
         for _ in range(POR_VUELTA):
             faltan = {k: plan.por_nombre(self.visto[k], RADARES[k].cada, self.ahora(), n) for k, n in dias.items() if k not in self.fuera}
             clave = plan.mas_nueva(faltan)
-            if clave is None or not self.cabe(TOPE_RECUPERA) or not self.queda():
+            self.completo = clave is None and not self.fuera
+            if clave is None or not self.cabe_otra_vieja() or not self.queda():
                 break
+            antes = self.gastado
             self.recuperadas += self.baja(clave, faltan[clave], self.url(clave, faltan[clave]), False)
+            self.gastado_en_viejas += self.gastado - antes
 
     # --- cuánto guarda
 
@@ -441,12 +472,33 @@ class Vuelta:
             for clave in [k for k in self.moldes if k not in self.fuera and not self.archivo.miro_retencion(hoy, k)]:
                 self.archivo.anota_retencion(hoy, clave, self.paso(self._averigua, hoy, clave))
 
+    def _por_mirar(self, hoy: str) -> Iterator[tuple[str, int, str]]:
+        """Los días detrás de donde parece terminar, de los radares que hoy se pudieron medir."""
+        for clave in [k for k in self.moldes if k not in self.fuera]:
+            dia, guarda = (self.archivo.retencion(clave, self.ahora()) or [("", 0)])[-1]
+            yield from ((clave, guarda + s, f"{hoy} {clave} {guarda + s}") for s in plan.SALTOS if dia == hoy)
+
+    def _detras(self, hoy: str, clave: str, dias: int) -> bool:
+        if self._tiene_de_hace(hoy, clave, dias):
+            self.archivo.anota_retencion(hoy, clave, plan.mas_vieja(lambda n: self._tiene_de_hace(hoy, clave, n), dias))
+        return True
+
+    def mira_detras(self) -> None:
+        """Si lo que parecía el final era un radar apagado. Un día de un radar por vuelta y con el tiempo que sobra, para no demorar nada."""
+        hoy = f"{self.ahora():%Y-%m-%d}"
+        clave, dias, que = next((x for x in self._por_mirar(hoy) if self.contesto.get(x[2]) is not False), ("", 0, ""))
+        with contextlib.suppress(SinTiempo):
+            if clave and not self.paso(self._detras, hoy, clave, dias):
+                self.contesto[que] = False  # falló: hoy no se vuelve a preguntar
+
     def corre(self) -> None:
         self.baja_nuevas()
         if self.pedidos and not self.respondio:
             return  # el servidor no contesta: no se le pide nada más
         self.mira_retencion()
-        self.recupera()
+        if self.leido:  # una vieja que falta en el índice puede estar en la carpeta, suelta o en un paquete
+            self.recupera()
+        self.mira_detras()
 
     def recuerda(self) -> dict:
         """Lo que la vuelta siguiente necesita saber de esta."""
@@ -503,27 +555,46 @@ def _anota_suelta(vuelta: Vuelta, clave: str, hora: datetime, p: Path) -> None:
     vuelta.guarda(clave, hora, cuerpo, bajada)
 
 
-def _anota_sueltas(vuelta: Vuelta) -> None:
+def _anota_sueltas(vuelta: Vuelta, hasta: int) -> None:
+    """Las que no alcanza a leer cuentan igual en lo bajado hoy: el tope del día no espera a que estén anotadas."""
+    quedan = []
     for clave, hora, p in vuelta.archivo.sueltas_sin_anotar():
-        if not vuelta.queda():
-            break
-        if clave in RADARES:
+        if clave in RADARES and vuelta.queda(hasta):
             vuelta.paso(_anota_suelta, vuelta, clave, hora, p)
-    vuelta.gastado = vuelta.archivo.llegado(vuelta.ahora())
+        elif clave in RADARES:
+            quedan.append(p.stat())
+    ahora = vuelta.ahora()
+    vuelta.sin_anotar = len(quedan)
+    vuelta.gastado = vuelta.archivo.llegado(ahora) + sum(x.st_size for x in quedan if x.st_mtime > (ahora - timedelta(days=1)).timestamp())
+
+
+def _lee_lo_guardado(vuelta: Vuelta, hasta: int) -> None:
+    """Lo que está en la carpeta y no en el índice, que no hay que bajar otra vez."""
+    vuelta.paso(vuelta.archivo.rehace, lambda: vuelta.queda(hasta))
+    vuelta.paso(_anota_sueltas, vuelta, hasta)
+    vuelta.leido = vuelta.queda(hasta)
 
 
 def revisa(vuelta: Vuelta, raiz: Path) -> None:
-    """Antes de pedir: lo que un corte dejó a medias, y lo que está en la carpeta y no en el índice, que no hay que bajar otra vez."""
+    """Antes de pedir: lo que un corte dejó a medias, y lo guardado que falta anotar, sin que eso deje a la vuelta sin tiempo para las nuevas."""
     for carpeta in ("imagenes", "paquetes"):
         vuelta.paso(disco.barre, raiz / carpeta)
-    vuelta.paso(vuelta.archivo.rehace, vuelta.queda)
+    _lee_lo_guardado(vuelta, REVISA_S)
     vuelta.paso(vuelta.archivo.relee, vuelta.ahora())
-    vuelta.paso(_anota_sueltas, vuelta)
+
+
+def _termina_de_leer(vuelta: Vuelta) -> None:
+    """Con el tiempo que dejaron los pedidos."""
+    if not vuelta.leido:
+        _lee_lo_guardado(vuelta, DURA_S)
+    if not vuelta.leido:
+        vuelta.avisos.append(f"leyendo lo que ya estaba guardado, faltan {vuelta.sin_anotar} imágenes: sigue en la próxima vuelta, y hasta entonces no recupera las viejas")
 
 
 def _empaca(vuelta: Vuelta) -> int:
+    """Un paquete se cierra cuando se acaba el tiempo de la vuelta. El 29 de diciembre de 2026 comprimir seis horas de lluvia de una vez llevó 16 minutos, sin bajar una sola nueva."""
     hechos = 0
-    while vuelta.queda() and vuelta.archivo.empaca(vuelta.ahora()):
+    while vuelta.queda() and vuelta.archivo.empaca(vuelta.ahora(), lambda van: van < DE_A or vuelta.queda()):
         hechos += 1
     return hechos
 
@@ -556,9 +627,10 @@ def _hace_todo(vuelta: Vuelta, raiz: Path, estado: dict, ahora: datetime) -> dic
     if not falta and not en_pausa(estado, ahora):
         estado = {**(vuelta.paso(_pide_todo, vuelta, estado, ahora) or estado), **vuelta.recuerda()}
         equipo.guarda_estado(raiz, estado)  # ya: si algo se corta después, el «no» del servidor tiene que quedar
+    _termina_de_leer(vuelta)
     hecho = ordena(vuelta, estado)
     estado = vuelta.paso(_avisa, vuelta, estado, hecho, ahora) or estado
-    return {**estado, "nuevas": vuelta.nuevas, "recuperadas": vuelta.recuperadas, "pedidos": vuelta.pedidos, **hecho,
+    return {**estado, "nuevas": vuelta.nuevas, "recuperadas": vuelta.recuperadas, "completo": vuelta.completo, "pedidos": vuelta.pedidos, **hecho,
             "fallas": vuelta.fallas, "avisos": vuelta.avisos, "rastros": vuelta.rastros}
 
 
@@ -600,7 +672,7 @@ def _hace(ahora: datetime, hora: datetime) -> str:
 
 def _de_radar(archivo: radar_archivo.Archivo, clave: str, ahora: datetime) -> tuple[str, bool]:
     ultima = archivo.ultima(clave)
-    al_dia = ultima is not None and ahora - ultima <= VIEJO
+    al_dia = ultima is not None and -equipo.ADELANTE <= ahora - ultima <= VIEJO
     dice = f"última imagen {_hace(ahora, ultima)}" if ultima else "ninguna imagen"
     return f"{'bien ' if al_dia else 'FALTA'}  {RADARES[clave].nombre}: {dice}; {plan.dias_de_mirar(archivo.retencion(clave, ahora))}", al_dia
 
@@ -618,6 +690,17 @@ def _de_discos(archivo: radar_archivo.Archivo, elegido: Optional[dict]) -> tuple
             bien = bien and not no_estan
             lineas += [f"FALTA  {len(no_estan)} paquetes que ya no están en {ruta}: {', '.join(no_estan[:3])}"] if no_estan else []
     return lineas, bien
+
+
+def _de_lo_viejo(estado: dict, bajado: int) -> str:
+    """Si ya se recuperó lo de los últimos días. Es la señal para prender el pronóstico: antes, y mientras lo recuperado cuente para el tope, le faltarían imágenes."""
+    sin = [r.nombre for k, r in RADARES.items() if k not in (estado.get("moldes") or {})]
+    if not estado.get("completo") or len(sin) == len(RADARES):
+        return "lo de los últimos días: todavía se está recuperando"
+    espera = bajado > TOPE_VIVAS - DIA_SECO_VIVO and not estado.get("vivo")
+    return "lo de los últimos días: ya se recuperó todo lo que el SENAMHI todavía tiene" + (
+        f", salvo de {' ni de '.join(sin)}, que no ofreció ninguna imagen" if sin else "") + (
+        "; para prender el pronóstico de radar conviene esperar un día" if espera else "")
 
 
 def _de_vuelta(estado: dict, ahora: datetime) -> tuple[list[str], bool]:
@@ -640,6 +723,7 @@ def informe(raiz: Path, ahora: datetime) -> tuple[list[str], bool]:
         discos, bien = _de_discos(archivo, estado.get("disco"))
         lineas = [texto for texto, _ in radares] + [
             f"{archivo.cuantas()} imágenes en esta computadora, {archivo.ocupa() / 1e9:.1f} GB de {radar_archivo.TOPE_BYTES / 1e9:.0f} GB, en {raiz}",
+            _de_lo_viejo(estado, archivo.llegado(ahora)),
             f"bajado en 24 horas: {archivo.llegado(ahora) / 1e6:.0f} MB de {TOPE_DIA / 1e6:.0f}", *discos]
     finally:
         archivo.cierra()

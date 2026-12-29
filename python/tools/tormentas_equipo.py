@@ -50,7 +50,9 @@ SECRETO = "TABLERO_TORMENTAS_TOKEN"
 UA = "calculo-tormentas/1.0 (programa automatico; cada 15 minutos)"
 #: Lo que hace falta del repositorio, con las mismas rutas.
 PARTES = ("python/enso", "python/tools/__init__.py", "python/tools/equipo.py", "python/tools/tormentas_equipo.py",
-          "python/tools/tormentas_aguante.py", "docs/tablero/contrato")
+          "python/tools/tormentas_aguante.py", "docs/tablero/contrato",
+          # El pronóstico de radar (radar_vivo.py) usa esta misma copia y sus bibliotecas.
+          *(f"python/tools/radar_{x}.py" for x in ("archivo", "dibujo", "estudio", "malla", "plan", "vivo")))
 REQUISITOS = "requirements-tormentas.txt"
 DEMORA = timedelta(minutes=60)  # con la computadora encendida, la última imagen calculada no pasa de esta edad
 
@@ -243,7 +245,7 @@ def copia_programa(repositorio: Path, destino: Path) -> None:
         origen, donde = repositorio / parte, nuevo / parte
         donde.parent.mkdir(parents=True, exist_ok=True)
         if origen.is_dir():
-            shutil.copytree(origen, donde, ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copytree(origen, donde, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         else:
             shutil.copy2(origen, donde)
     (nuevo / "VERSION").write_text(_commit(repositorio) + "\n", encoding="utf-8")

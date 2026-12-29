@@ -5,13 +5,14 @@ import { html } from '../lib/dom.js';
 import { fmtNumber } from '../lib/format.js';
 import { acierto } from './acierto.js';
 import { indicadores } from './afuera.js';
-import { filasDeCiudades } from './ciudades.js';
+import { filasDeCiudades, filasDeRadar, SIN_LEER } from './ciudades.js';
 import { cifra, deBoletin, nombreDe, PALABRA } from './cifras.js';
 import { deMemoria, delBoletin, deSeries } from './indicadores-sitio.js';
 import { fuentesAlDia, vencidos } from './modelo1.js';
-import { detalleOficiales } from './oficiales.js';
+import { detalleOficiales, TEMA } from './oficiales.js';
 import { detalleDimension } from './pantalla1.js';
-import { temaDe } from './reciente.js';
+import { esEvento, temaDe } from './reciente.js';
+import { SUBPESTANAS } from './subpestanas.js';
 
 export const CLASES = [
   ['alerta', 'Alertas', 'Avisos y estados que dio una institución'],
@@ -39,7 +40,7 @@ function deAvisos(o, t) {
   const [tipo, texto] = dichoOficiales(o);
   const todos = { id: 'oficiales', clase: 'alerta', titulo: 'Avisos oficiales, todos los peligros', chip: [tipo, PALABRA_CHIP[tipo]], texto, hora: o?.leido || null, origen: 'SENAMHI, INDECI, DHN, IGP y otros', ir: MAPA, abre: ['oficiales', ''] };
   const uno = (m) => ({
-    id: `aviso-${m.motivo}`, clase: 'alerta', titulo: m.motivo, chip: m.rango ? [`r${m.rango}`, PALABRA[m.rango]] : ['conteo', 'Sin nivel'],
+    id: `aviso-${m.motivo}`, clase: 'alerta', titulo: m.motivo, chip: chipOficial(m.rango),
     texto: `${son(m.avisos, 'aviso', 'avisos')}${m.donde.length ? `: ${m.donde.join(', ')}` : ''}${o.estado === 'viejo' ? '. Lectura atrasada' : ''}`, hora: o.leido, origen: 'Aviso oficial', ir: MAPA,
     cuerpo: () => detalleOficiales(o, t, m.motivo),
   });
@@ -49,12 +50,43 @@ function deAvisos(o, t) {
 // --- Frente externo -------------------------------------------------------------------------------------------------------
 
 /** Los temas cuyo nivel lo da una institución. Los demás cuentan o anticipan. */
-const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'enfen'];
+const DE_ALERTA = ['lluvia', 'rios', 'quebradas', 'lagunas', 'enfen'];
+
+/** La página de cada tema en «Datos públicos». Sin ella, o si se retira, la fila lleva a su «Detalle». */
+const PAGINA = { agua: 'agua', transporte: 'vias', combustible: 'combustible', medicinas: 'medicinas', alimentos: 'precios', social: 'protestas' };
+const irDe = (id) => (SUBPESTANAS.some((s) => s.id === PAGINA[id]) ? { href: `#/publico/${PAGINA[id]}`, texto: 'Página pública' } : { href: `#/detalle/${id}`, texto: 'Detalle' });
 
 const deTema = (demo) => (f) => ({
   id: `tema-${f.id}`, clase: DE_ALERTA.includes(f.id) ? 'alerta' : 'riesgo', titulo: f.titulo, chip: [f.chip, f.palabra], hora: f.hora, boletin: f.boletin, ejemplo: demo.externo && 'externo', origen: f.modelo ? 'Modelo' : f.propio ? 'Criterio del tablero' : '',
-  texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: { href: `#/detalle/${f.id}`, texto: 'Detalle' }, abre: ['dimension', f.id],
+  texto: [f.texto, f.cifra, f.falta && `sin dato: ${f.falta}`].filter(Boolean).join('; '), ir: irDe(f.id), abre: ['dimension', f.id],
 });
+
+const rangoDe = (chip) => (/^r\d$/.test(chip[0]) ? Number(chip[0][1]) : -1);
+const algunos = (l) => (l.length > 4 ? `${l.slice(0, 3).join(', ')} y ${fmtNumber(l.length - 3)} más` : l.join(', '));
+
+const chipOficial = (rango) => (rango ? [`r${rango}`, PALABRA[rango]] : ['conteo', 'Sin nivel']);
+/** ¿El aviso dice más que la fila? Uno sin nivel legible (rango 0) también: «Sin aviso» o «Sin dato» lo taparían. */
+const diceMas = (m, f) => m.rango > Math.max(rangoDe(f.chip), 0) || (!m.rango && rangoDe(f.chip) <= 0);
+
+/** La fila de un tema con los avisos oficiales del mismo peligro. Son dos lecturas, cada una con su hora: manda el nivel más
+ * alto, con la hora de quien lo dice, y la ventana trae las dos. */
+function conAvisos(f, fila, m, o, t) {
+  return {
+    ...f, ...(diceMas(m, f) ? { chip: chipOficial(m.rango), hora: o.leido, boletin: false } : {}), abre: null,
+    texto: `${f.texto}. ${son(m.avisos, 'aviso oficial', 'avisos oficiales')}${m.donde.length ? `: ${algunos(m.donde)}` : ''}${o.estado === 'viejo' ? ' (lectura atrasada)' : ''}`,
+    cuerpo: () => html`${detalleDimension(fila, t)}<h3>Avisos oficiales vigentes</h3>${detalleOficiales(o, t, m.motivo)}`,
+  };
+}
+
+/** Avisos y temas, un peligro por fila, primero el nivel más alto. Con datos de ejemplo no se juntan: un aviso de verdad no se
+ * mezcla con una fila inventada. */
+function peligros({ oficiales: o, filas, demo, t }) {
+  const [todos, ...avisos] = deAvisos(o, t), suyo = (f) => !demo.externo && o?.motivos.find((m) => TEMA[m.motivo] === f.id);
+  const juntos = new Set(filas.map((f) => suyo(f)?.motivo).filter(Boolean).map((m) => `aviso-${m}`));
+  const temas = filas.map((f) => (suyo(f) ? conAvisos(deTema(demo)(f), f, suyo(f), o, t) : deTema(demo)(f)));
+  const sueltos = [...avisos.filter((a) => !juntos.has(a.id)), ...temas.filter((f) => f.clase === 'alerta')];
+  return [todos, ...sueltos.sort((a, b) => rangoDe(b.chip) - rangoDe(a.chip)), ...temas.filter((f) => f.clase !== 'alerta')];
+}
 
 const ESTADO = { atrasado: 'Atrasado', sin_dato: 'Sin dato' };
 /** El que representa a su familia: vigente, del nivel más alto, del país antes que de un lugar y con el número mayor. */
@@ -65,11 +97,22 @@ function chipDe(i) {
   return i.rango === null ? ['conteo', 'Conteo'] : [`r${i.rango}`, PALABRA[i.rango]];
 }
 
+/** Familias donde cada indicador se llama como un solo hecho o lugar: su fila lleva el nombre del conjunto. */
+const CONJUNTO = {
+  'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
+  tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
+  'emergencia-suministro': 'Emergencias de suministro, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
+};
+
+/** De una lista de hechos: los que siguen vigentes, primero el último. Vacía si es una medida o si ninguno rige. */
+const hechos = (lista) => lista.filter((i) => esEvento(i) && CONJUNTO[i.familia] && i.estado === 'vigente').sort((a, b) => (b.datosHasta || '').localeCompare(a.datosHasta || ''));
+const dichoHechos = (vivos) => vivos.length > 0 && `${fmtNumber(vivos.length)} en la lista; ${vivos.length === 1 ? 'en' : 'lo último, en'} ${vivos[0].ambito.nombre}`;
+
 function deFamilia(lista, grupo, demo, t) {
-  const [i] = [...lista].sort(mejor), modelo = i.clase === 'modelo' ? ' (modelo)' : '';
+  const vivos = hechos(lista), i = vivos[0] || [...lista].sort(mejor)[0], modelo = i.clase === 'modelo' ? ' (modelo)' : '';
   return {
-    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
-    texto: [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
+    id: `familia-${i.familia}`, clase: 'metrica', grupo, titulo: `${CONJUNTO[i.familia] || nombreDe(i)}${modelo}`, chip: chipDe(i), hora: i.datosHasta, boletin: deBoletin(i), ejemplo: demo.externo && 'externo', origen: i.institucion,
+    texto: dichoHechos(vivos) || [`${i.ambito.nombre}${cifra(i) ? `: ${cifra(i)}` : ''}`, i.estado !== 'atrasado' && i.motivo, lista.length > 1 && `${fmtNumber(lista.length)} lugares`].filter(Boolean).join('; '), ir: { href: `#/detalle/${temaDe(i)}`, texto: 'Detalle' },
     cuerpo: () => detalleDimension({ id: 'familia', lista, texto: '' }, t),
   };
 }
@@ -128,19 +171,19 @@ function deCalidad({ docs, demo, t }) {
 }
 
 /** Un documento del sitio con otra forma cuesta sus filas, no la pestaña: salen como si no hubiera llegado. */
-function seguro(filasDe, doc, t) {
+function seguro(filasDe, doc, t, enSuLugar = null) {
   try {
     return filasDe(doc, t);
   } catch (x) {
     console.error('Tablero, indicadores:', x);
-    return filasDe(null, t);
+    return filasDe(enSuLugar, t);
   }
 }
 
-/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria}, los documentos públicos leídos. */
+/** Todas las filas, en el orden en que salen. ``sitio``: {boletin, series, memoria, radar}, los documentos públicos leídos. */
 export function reune(v, sitio) {
   const filas = [
-    ...seguro(filasDeCiudades, v.tormentas, v.t), ...deAvisos(v.oficiales, v.t), ...v.filas.map(deTema(v.demo)), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
+    ...seguro(filasDeRadar, sitio.radar, v.t, SIN_LEER), ...seguro(filasDeCiudades, v.tormentas, v.t), ...peligros(v), ...familias(v), ...seguro(deSeries, sitio.series, v.t),
     deLluvia(v), ...v.avances.map(deAvance), ...seguro(delBoletin, sitio.boletin, v.t), deContraste(v),
     ...interno(v), ...deCalidad(v), ...seguro(deMemoria, sitio.memoria),
   ];

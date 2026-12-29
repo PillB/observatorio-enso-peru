@@ -29,10 +29,20 @@ export const SENTIDO = {
     pasa: 'No se sabe. Ningún nivel, ni el rojo, confirma que ya haya un huaico.', probable: 'El SENAMHI dice «probable», sin un porcentaje.',
   },
   victimas: { titulo: 'Fallecidos', quien: 'COEN, INDECI', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: están en los reportes de emergencia del COEN. Es un mínimo: puede haber más sin reportar todavía.', probable: MEDIDO },
+  lagunas: {
+    titulo: 'Lagunas glaciares', quien: 'INAIGEM', certeza: 'ocurre',
+    que: ['El INAIGEM la tiene en verde. Si la laguna no publica su nivel, ese verde no tiene una medición a la vista; la fila dice cuántas son.', 'El nivel del agua subió más de lo normal. No es un desborde.', 'El nivel del agua es crítico: podría desbordarse.', 'El desborde es inminente y podría causar un aluvión.'],
+    pasa: 'El nivel del agua, sí: lo mide una estación. No confirma un desborde.', probable: 'No se publica. Rige la alerta oficial del INAIGEM y del INDECI: el Tablero se actualiza cada hora y no sirve de alerta temprana.',
+  },
   agua: {
     titulo: 'Cortes de agua', quien: 'SUNASS', certeza: 'ocurre',
     que: ['', 'Hay un corte de 4 a 8 horas, según cuánta gente viva ahí.', 'Hay un corte de 6 a 8 horas en un distrito muy poblado.', 'Hay un corte de más de 8 horas seguidas, o uno imprevisto sin hora de retorno conocida.'],
     pasa: 'Sí: la empresa de agua lo registró. La hora de retorno es la que ella anuncia.', probable: `${MEDIDO} ${ACUERDO}`,
+  },
+  luz: {
+    titulo: 'Cortes de luz', quien: 'OSINERGMIN', certeza: 'ocurre',
+    que: ['No hay registrado un corte imprevisto de las últimas 24 horas, ni uno con el retorno anunciado y pendiente, que siga sin luz. Puede haber cortes programados, con el retorno ya anotado, o más antiguos y sin hora de retorno.', '', 'Hay un corte imprevisto aún sin retorno.', 'Hay un corte imprevisto aún sin retorno que afecta a 50 000 usuarios o más, o que pasa de 8 horas y cuyo retorno anunciado no llega.'],
+    pasa: 'Sí: lo registró la empresa eléctrica. Pudo volver la luz sin que lo anotara, y los cortes de las últimas horas pueden faltar.', probable: `${MEDIDO} ${ACUERDO}`,
   },
   transporte: {
     titulo: 'Vías nacionales', quien: 'MTC', certeza: 'ocurre',
@@ -84,7 +94,7 @@ export function explica(capa, rango) {
   const s = SENTIDO[capa];
   if (!s) return { titulo: 'Sin explicación', lineas: [['Qué dice', `Esta página todavía no conoce «${capa}».`]] };
   if (rango === null) return { titulo: `${s.titulo}: sin dato`, lineas: [['Qué dice', SIN_DATO], ['Quién lo dice', s.quien]] };
-  if (rango === 0) return { titulo: `${s.titulo}: sin aviso`, lineas: [['Qué dice', SIN_AVISO], ['Quién lo dice', s.quien]] };
+  if (rango === 0) return { titulo: `${s.titulo}: sin aviso`, lineas: [['Qué dice', s.que[0] || SIN_AVISO], ['Quién lo dice', s.quien]] };
   return { titulo: `${s.titulo}: ${PALABRA[rango].toLowerCase()}`, lineas: [['Qué dice', s.que[rango]], ['¿Ya pasa?', s.pasa], ['¿Qué tan probable?', s.probable], ['Quién lo dice', s.quien]] };
 }
 

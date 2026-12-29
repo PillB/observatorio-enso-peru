@@ -5,7 +5,7 @@ import { aligera, esAlta, esFijo, gravedad, personaliza, porQueSigue, porQueSigu
 import { conDiseno, conFormula, conNumerosDe, conOculto, conOrden, conPliegue, conTodos, DE_SIEMPRE, enOrden, esMia, guarda, lee, movido, original, renglones, SE_PLIEGAN, SECCION, SECCIONES, seVeDeSiempre, sinFormula } from './preferencias.js';
 import { vencidos } from './paneles.js';
 import { DE_BASE, disenoDe, renglonesDe, vecino } from './disenos.js';
-import { CABEN, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
+import { cabenEn, conNumeros, enSuLugar, idsDe, numeroPor, opciones } from './elegidos.js';
 import { conCampo, conLugar, deBorrador, explicaElegido, grupoDiseno, grupoNumeros, nuevoBorrador, queFalta } from './elegir.js';
 import { calcula, tituloDe } from './formulas.js';
 import { chip } from './piezas.js';
@@ -169,7 +169,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
   function eligeNumero({ dataset, value }) {
     const [tema, k] = dataset.numero.split(':'), era = puestos(tema)[Number(k)];
     let puso = false;
-    cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
+    cambia((p) => { const ids = enSuLugar(puestos(tema, p), era, value, cabenEn(temaDe(tema))); puso = Boolean(ids); return ids ? conNumerosDe(p, tema, ids, deSiempre(tema)) : p; });
     dice(`${puso ? '' : 'No se cambió: esa lista ya es otra en otra pestaña. '}${temaDe(tema).titulo}: ${puestos(tema).length} ${puestos(tema).length === 1 ? 'número' : 'números'}.`);
   }
   function campo({ dataset, value }) {
@@ -195,7 +195,7 @@ export function personal({ dialogo, redibuja, pantalla, apilada, ids, almacen = 
     cambia((p) => {
       const con = conFormula(p, f);
       ({ id } = con);
-      return id ? conNumerosDe(con.pref, tema, [...puestos(tema, p).slice(0, CABEN - 1), id], deSiempre(tema)) : p;
+      return id ? conNumerosDe(con.pref, tema, [...puestos(tema, p).slice(0, cabenEn(temaDe(tema)) - 1), id], deSiempre(tema)) : p;
     });
     if (!id) { dice(`Ya armó ${pref.formulas.length} indicadores: borre uno para agregar otro.`); return; }
     borrador = null;

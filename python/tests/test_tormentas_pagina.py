@@ -48,10 +48,11 @@ def abre(browser, sitio):  # noqa: F811
     """abre(doc) → (página, api). Falla si la página deja un error en la consola o pide algo a un tercero."""
     contextos, fallas = [], []
 
-    def _abre(doc=DOC, ancho=1366, alto=768):
+    def _abre(doc=DOC, ancho=1366, alto=768, radar=None, falla_en=None):
         ctx = browser.new_context(viewport={"width": ancho, "height": alto}, locale="es-PE")
         contextos.append(ctx)
-        page, api = ctx.new_page(), Api({"tormentas": doc}, sesion=False)
+        page, api = ctx.new_page(), Api({"tormentas": doc, "radar": radar}, sesion=False)
+        api.falla_en = falla_en or {}
         page.pedidos = []
         page.on("pageerror", lambda e: fallas.append(str(e)))
         page.on("request", lambda r: page.pedidos.append((r.method, r.url, r.post_data)))
@@ -81,11 +82,11 @@ def agrega(page, busca: str, dep: str = "20") -> str:
 def espera_el_pedido_siguiente(page, api, tope: int = 15) -> int:
     """Avanza el reloj de minuto en minuto hasta que la página vuelve a pedir. Devuelve cuántos minutos pasaron. Más de golpe, el
     reloj de mentira también vencería el plazo de respuesta del pedido."""
-    antes = len(api.pedidos)
+    antes = api.pedidos.count("tormentas")  # el radar tiene su propio reloj
     for minutos in range(1, tope + 1):
         page.clock.run_for(60_000)
         page.wait_for_timeout(100)
-        if len(api.pedidos) > antes:
+        if api.pedidos.count("tormentas") > antes:
             return minutos
     raise AssertionError(f"en {tope} minutos no volvió a pedir")
 
@@ -96,7 +97,7 @@ def test_abre_en_la_ventana_que_da_3_horas_y_sin_cuenta(abre):
     marcada = page.locator(".to-pasos [aria-pressed='true']")
     desde = datetime.strptime(DOC["ventanas"][3]["desde"], "%Y-%m-%dT%H:%M:%SZ") - timedelta(hours=5)
     assert f"{desde:%H:%M} a" in marcada.inner_text() and "empieza en 3 h" in marcada.inner_text()
-    assert set(api.pedidos) == {"me", "tormentas"}
+    assert set(api.pedidos) == {"me", "tormentas", "radar"}
     assert "Datos de ejemplo" in page.locator(".to-estado").inner_text()
     assert "No es un aviso oficial" in page.locator(".to-que").inner_text()
 
@@ -166,7 +167,7 @@ def _corrido(doc: dict, cuanto: timedelta) -> dict:
 def test_sin_ningun_calculo_lo_dice(abre):
     page, _ = abre(None)
     assert page.locator("[data-clase]").get_attribute("data-clase") == "sin"
-    assert page.locator(".to-mapa svg").count() == 0 and "Todavía no llega ningún cálculo" in page.locator(".to-estado").inner_text()
+    assert page.locator(".to-mapa svg").count() == 0 and "Esta página todavía no da pronósticos" in page.locator(".to-estado").inner_text()
 
 
 @pytest.mark.browser
@@ -216,7 +217,7 @@ def test_los_lugares_no_salen_del_navegador(abre):
     page.locator(".to-mios li", has_text="Local inventado").wait_for()
     espera_el_pedido_siguiente(page, api)
     nuevos = page.pedidos[antes:]
-    assert {(m, u.split("/", 3)[3]) for m, u, _ in nuevos} == {("GET", "assets/tablero/lugares/20.json"), ("GET", "api/tablero/tormentas")}
+    assert {(m, u.split("/", 3)[3]) for m, u, _ in nuevos} == {("GET", "assets/tablero/lugares/20.json"), ("GET", "api/tablero/tormentas"), ("GET", "api/tablero/radar")}
     assert not [x for x in nuevos if x[2] or nombre in x[1] or "Local" in x[1]]
 
 

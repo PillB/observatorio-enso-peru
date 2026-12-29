@@ -23,8 +23,6 @@ LOCAL, REGIONAL = 12, 60
 #: Peso mínimo con que entra el movimiento regional donde casi no hay lluvia que seguir.
 APOYO = 0.02
 
-_Y, _X = np.mgrid[0:malla.FILAS, 0:malla.COLUMNAS].astype(np.float32)
-
 
 def suaviza(campo: np.ndarray, celdas: float) -> np.ndarray:
     return cv2.GaussianBlur(campo, (0, 0), celdas)
@@ -36,35 +34,37 @@ def brillo(lluvia: np.ndarray) -> np.ndarray:
     return suaviza(np.clip(niveles, 0, 255).astype(np.float32), 1.0).astype(np.uint8)
 
 
-def flujo(horas: list[datetime], lluvias: list[np.ndarray]) -> np.ndarray:
-    """Desplazamiento de cada celda en 10 minutos: ``[fila, columna, (este, sur)]``, en celdas."""
-    suma = np.zeros((malla.FILAS, malla.COLUMNAS, 2), np.float32)
-    peso = np.zeros((malla.FILAS, malla.COLUMNAS), np.float32)
+def flujo(horas: list[datetime], lluvias: list[np.ndarray], km: float = malla.KM, anchos: tuple[float, float] = (LOCAL, REGIONAL),
+          fia: float | np.ndarray = 1.0) -> np.ndarray:
+    """Desplazamiento de cada celda en 10 minutos: ``[fila, columna, (este, sur)]``, en celdas. ``km`` es el lado de una celda: el radar
+    usa las suyas, más chicas (``enso/radar``). ``fia``: cuánto se le cree a cada celda, de 0 a 1."""
+    suma = np.zeros((*lluvias[0].shape, 2), np.float32)
+    peso = np.zeros(lluvias[0].shape, np.float32)
     imagenes = [brillo(r) for r in lluvias]
     for k in range(1, len(imagenes)):
         pasos = (horas[k] - horas[k - 1]).total_seconds() / 60 / PASO_MIN
         v = cv2.calcOpticalFlowFarneback(imagenes[k - 1], imagenes[k], None, 0.5, 4, 25, 4, 7, 1.5, 0) / pasos
-        p = np.maximum(imagenes[k - 1], imagenes[k]).astype(np.float32) / 255
-        p[rapidez(v) > VELOCIDAD_MAXIMA] = 0
+        p = np.maximum(imagenes[k - 1], imagenes[k]).astype(np.float32) / 255 * fia
+        p[rapidez(v, km) > VELOCIDAD_MAXIMA] = 0
         suma += v * p[..., None]
         peso += p
-    return _rellena(suma, peso)
+    return _rellena(suma, peso, *anchos)
 
 
-def _rellena(suma: np.ndarray, peso: np.ndarray) -> np.ndarray:
+def _rellena(suma: np.ndarray, peso: np.ndarray, local: float, regional: float) -> np.ndarray:
     media = suma.sum((0, 1)) / max(float(peso.sum()), 1e-6)
 
     def campana(celdas: int) -> tuple[np.ndarray, np.ndarray]:
         return np.dstack([suaviza(suma[..., i], celdas) for i in (0, 1)]), suaviza(peso, celdas)[..., None]
 
-    (s_local, p_local), (s_region, p_region) = campana(LOCAL), campana(REGIONAL)
-    regional = (s_region + 1e-3 * media) / (p_region + 1e-3)
-    return ((s_local + APOYO * regional) / (p_local + APOYO)).astype(np.float32)
+    (s_local, p_local), (s_region, p_region) = campana(local), campana(regional)
+    lejos = (s_region + 1e-3 * media) / (p_region + 1e-3)
+    return ((s_local + APOYO * lejos) / (p_local + APOYO)).astype(np.float32)
 
 
-def rapidez(v: np.ndarray) -> np.ndarray:
+def rapidez(v: np.ndarray, km: float = malla.KM) -> np.ndarray:
     """Velocidad en km/h de un desplazamiento en celdas por 10 minutos."""
-    return np.hypot(v[..., 0], v[..., 1]) * malla.KM * 60 / PASO_MIN
+    return np.hypot(v[..., 0], v[..., 1]) * km * 60 / PASO_MIN
 
 
 def origenes(v: np.ndarray, pasos: int) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -72,11 +72,12 @@ def origenes(v: np.ndarray, pasos: int) -> list[tuple[np.ndarray, np.ndarray]]:
 
     Se sigue la trayectoria hacia atrás, paso a paso (Germann y Zawadzki, 2002): así el movimiento puede curvarse.
     """
-    dx, dy, salen = np.zeros_like(_X), np.zeros_like(_Y), []
+    y, x = np.mgrid[0:v.shape[0], 0:v.shape[1]].astype(np.float32)
+    dx, dy, salen = np.zeros_like(x), np.zeros_like(y), []
     for _ in range(pasos):
-        u, w = (cv2.remap(v[..., i], _X - dx, _Y - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for i in (0, 1))
+        u, w = (cv2.remap(v[..., i], x - dx, y - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for i in (0, 1))
         dx, dy = dx + u, dy + w
-        salen.append((_X - dx, _Y - dy))
+        salen.append((x - dx, y - dy))
     return salen
 
 

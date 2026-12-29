@@ -63,6 +63,7 @@ NO_SON_LISTA = {
                      "1]).slice(0, 3)": "los tipos más frecuentes de una frase",
                      ").slice(0, TBL.shown)": "las filas que ya se ven en la tabla"},
     "lib/limites.js": {"out.slice(0, n)": "los distritos más cercanos que se piden"},
+    "lib/lugar.js": {").slice(0, 90)": "el comienzo de un título, para volver a encontrarlo; no se muestra"},
     "lib/lugares.js": {"code.slice(0, n)": "código UBIGEO", ").slice(0, 60)": "lo que escribió la persona, repetido en una frase"},
     "lib/respuestas.js": {"o).slice(0, 12)": "las primeras palabras de una oración, para no repetirla",
                           "months.slice(0, 4) ×2": "los meses que siguen cuando no se pidió ninguno; enlaza «La tabla completa»",

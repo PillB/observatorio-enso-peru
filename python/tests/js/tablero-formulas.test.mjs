@@ -743,7 +743,7 @@ test('el mapa de una fórmula se llama como lo que muestran sus lugares, y no co
 });
 
 test('``ya`` nombra un número de siempre de su mismo tema, y con todos los cortes puestos nada se cae', () => {
-  const con = filas(), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.find((t) => t.id === m.tema).numeros.some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
+  const con = filas(ind('luz-cortes', 'PE', 'transporte', { valor: 8 })), temas = cincoTemas(con), mal = MEDIDAS.filter((m) => m.ya && !temas.find((t) => t.id === m.tema).numeros.some((x) => x.id === m.ya)).map((m) => [m.id, m.ya]);
   assert.deepEqual(mal, []);
   assert.ok(conSemaforo(temas, con, CORTES).every((t) => t.numeros.every((x) => x.semaforo === null)), 'sin datos no hay color');
 });
@@ -915,5 +915,6 @@ test('un cambio se hace sobre el número que la persona vio, aunque otra pestañ
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'b', 'x'), ['x', 'c', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c', 'd'], 'c', ''), ['b', 'd']);
   assert.deepEqual(enSuLugar(['b', 'c'], undefined, 'x'), ['b', 'c', 'x']);
+  assert.deepEqual(enSuLugar(['a', 'b', 'c', 'd', 'e'], 'e', 'x', 5), ['a', 'b', 'c', 'd', 'x'], 'Servicios trae cinco: cambiar el último no lo borra');
   assert.deepEqual([enSuLugar(['b'], 'a', 'x'), enSuLugar(['b', 'c'], 'b', 'c'), enSuLugar(['a', 'b', 'c', 'd'], undefined, 'x')], [null, null, null]);
 });

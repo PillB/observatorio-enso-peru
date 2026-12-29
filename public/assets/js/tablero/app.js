@@ -17,6 +17,7 @@ import { dondeDe } from './donde.js';
 import { conPlazo, Tarda } from './espera.js';
 import { detalleFuentes, detalleVencidos, franja } from './fuentes.js';
 import { hechosGraves } from './hechos.js';
+import { SIN_LEER as RADAR_SIN_LEER } from './ciudades.js';
 import { reune } from './indicadores.js';
 import { lecturas } from './lecturas.js';
 import { adentro, afuera, alertasRojas, conAyer, sinRojos, titular } from './modelo1.js';
@@ -135,7 +136,7 @@ function leeOficiales(t) {
 }
 
 /** Las filas de «Indicadores». */
-const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria') });
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), radar: sitio.fallo('radar') ? RADAR_SIN_LEER : sitio.doc('radar') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
@@ -401,6 +402,7 @@ const ACCIONES = {
   pausa: () => modo.pausa(),
   detiene: () => banda.pausa(),
   imprimir: () => window.print(),
+  ...propia.acciones,
   salir,
   cerrar: () => cierraDetalle($('#detalle')),
 };
@@ -410,9 +412,8 @@ const nombreDepto = (codigo) => DEP_NAMES[codigo] || codigo;
 function alTocar(ev) {
   const el = ev.target.closest('button, path[data-depto], g[data-lista]');
   const [accion, valor] = el ? Object.entries(el.dataset)[0] || [] : [];
-  // Lo público escucha sus propios botones, y algunos se llaman igual que los de «Personalizar»: «Borrar» o «Mover» de Tormentas no son de esa ventana.
-  const hace = ACCIONES[accion] || (!el?.closest('#publica') && propia.acciones[accion]);
-  if (hace) hace(valor);
+  if (el?.closest('#publica')) return; // lo público escucha lo suyo, y varios se llaman igual: «Borrar» de Tormentas, o un departamento del mapa del dengue
+  if (ACCIONES[accion]) ACCIONES[accion](valor);
 }
 
 /** Con la cuenta ya reconocida: a los datos, o por qué no los ve. */

@@ -7,6 +7,7 @@ import { alDia, DIMENSIONES, fuentesAlDia, vencidos } from './modelo1.js';
 import { esNotaMtc } from './notas-mtc.js';
 import { enCabecera } from './oficiales.js';
 import { chip, enlace, hora } from './piezas.js';
+import { temaDe } from './reciente.js';
 import { cuando, horasDesde } from './tiempo.js';
 
 /** Con un corte más viejo que esto, su hora dice más que «avisos oficiales sin dato»: nada de afuera está al día. */
@@ -26,7 +27,7 @@ const porque = (f, externo, ahora) => (f.estado === 'ok' && f.datosHasta ? `Venc
 /** Las fuentes que lee el robot, las atrasadas primero, con los temas que alimentan. */
 export function estadoFuentes(externo, ahora) {
   const temas = new Map(DIMENSIONES);
-  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id && !esDeclaracion(i) && !esNotaMtc(i)).map((i) => temas.get(i.dimension)))];
+  const afecta = (id) => [...new Set(externo.indicadores.filter((i) => i.fuente === id && !esDeclaracion(i) && !esNotaMtc(i)).map((i) => temas.get(temaDe({ ...i, familia: i.id.split(':')[0] }))))];
   return externo.fuentes.filter((f) => f.clase !== 'manual').map((f) => ({ ...f, alDia: alDia(f, ahora), afecta: afecta(f.id) }))
     .map((f) => ({ ...f, porque: f.alDia ? '' : porque(f, externo, ahora) }))
     .sort((a, b) => a.alDia - b.alDia);

@@ -41,3 +41,17 @@ La suite de navegador falló en 5 de 815 pruebas que aquí pasaban o no se habí
 - **Letra más ancha:** la franja pasaba a dos renglones a 1366 px. Entre 1100 y 1439 px la cabecera usa menos espacio, y hay una prueba con DejaVu Sans. Mutación: con la hoja de estilo anterior, esa prueba falla.
 - **El `feed.json` construido:** las pruebas leían el del sitio, que cambia en cada captura. Ahora `abre` da uno sin avisos, y la prueba de «no se leyeron» responde 404.
 - **El corte viejo desaparecía:** «Avisos oficiales sin dato» le quitaba el lugar aunque nada de afuera estuviera al día. Con un corte de más de 3 horas, se queda el corte; un aviso de verdad lo reemplaza igual.
+
+## Con el panel «Afuera» y las páginas públicas por tema (#293, #337)
+
+Se miró con el corte real del 28-12 a las 12:51, a 1366 × 768, 1366 × 625, 1920 × 1080 y 390 × 844, y en la sala: todo entra. Dos cosas se corrigieron.
+
+- **Un hecho hacía de título.** «Cortes imprevistos» salía en «Métricas» como «Tipo: imprevista. Servicio: agua potable…», el texto de uno solo. Ahora la fila lleva el nombre del conjunto, cuántos siguen vigentes y dónde fue el último. Prueba: «una lista de hechos lleva el nombre del conjunto…».
+- **Las páginas nuevas no se alcanzaban desde aquí.** Agua, Transporte, Combustible, Medicinas, Alimentos y Problemas sociales enlazan su página de «Datos públicos». Tocar la fila sigue abriendo la ventana de detalle. Prueba: «un tema con página en «Datos públicos» lleva a ella…», contra la lista de `temas.js`.
+
+Con las capturas que mandó el dueño a las 17:58 se corrigieron dos más:
+
+- **El mismo peligro salía dos veces en «Alertas».** «Lluvias» y «Lluvia», «Ríos e inundaciones» y «Ríos y embalses», «Huaicos» y «Quebradas»: el aviso del mapa y la fila de «Cómo amaneció». Ahora es una fila. Manda el nivel más alto, con la hora de quien lo dice, nombra los avisos oficiales y la ventana trae las dos lecturas. Con datos de ejemplo no se juntan. Prueba: «un peligro con avisos oficiales y tema propio es una sola fila…». «Alertas» queda además en orden de nivel.
+- **Un hueco al lado de «Desempeño».** «Riesgos» ocupa ahora toda su columna. Prueba: `test_en_indicadores_desempeno_va_pegado_a_alertas`.
+- **Al unir con la limpieza de rótulos de main**, estas filas siguen su regla: ninguna repite «Fila de «Cómo amaneció»» ni «no aviso»; lo dice el título del panel.
+- **Un aviso oficial sin nivel legible salía «Sin aviso»** al unirse con un tema sin dato (lo halló la revisión automática del PR 397). Ahora la fila dice «Sin nivel». Prueba: «un aviso oficial sin nivel no se vuelve «Sin aviso»…», que falla con el código anterior.

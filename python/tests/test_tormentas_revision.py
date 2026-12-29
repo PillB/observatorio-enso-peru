@@ -119,6 +119,21 @@ def test_a_lo_que_dejo_la_primera_version_se_le_pone_huella_en_la_primera_vuelta
     assert (cuenta.parent / comprueba.DANADAS).read_text().splitlines() == ['{"v": 1, "d', "otra"]
 
 
+def test_en_una_vuelta_cada_dia_de_la_cuenta_se_revisa_una_sola_vez(tmp_path, monkeypatch):
+    """La vuelta la lee unas trece veces. Con un año de cuenta, revisarla entera cada vez eran segundos de cálculo, cada 15 minutos."""
+    aqui, alla, vistas = tmp_path / "aqui", tmp_path / "alla", []
+    revisa = comprueba._revisa_forma
+    monkeypatch.setattr(comprueba, "_revisa_forma", lambda x: vistas.append(x["dia"]) or revisa(x))
+    dias = [f"{date(2025, 12, 1) + timedelta(days=n)}" for n in range(365)]
+    for c in (aqui, alla):
+        disco.escribe(c / comprueba.NOMBRE, "".join(comprueba.sella({**dias_con(17, 0.3, 1)[0], "dia": d}) + "\n" for d in dias).encode())
+    comprueba.respalda(aqui, alla)
+    for _ in range(3):
+        assert [x["dia"] for x in comprueba.leer(aqui)] == dias
+        comprueba.pendientes(aqui, datetime(2026, 12, 2, tzinfo=UTC))
+    assert sorted(vistas) == dias
+
+
 def test_una_linea_de_otra_version_queda_como_esta(tmp_path):
     """Este programa no sabe qué trae: si le pusiera su huella, diría que la revisó."""
     otra = json.dumps({**dias_con(40, 0.2, 1)[0], "v": comprueba.VERSION + 1})
