@@ -57,7 +57,7 @@
 .tb-panel > header > .tb-periodo { margin: -0.1rem 0 -0.1rem auto; align-self: center; } .tb-panel > header > .tb-periodo button { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
 @media (max-width: 640px) { .tb-panel > header:has(> .tb-periodo) { flex-wrap: wrap; } .tb-periodo, .tb-panel > header > .tb-periodo { flex: 1 0 100%; box-sizing: border-box; min-width: 0; margin: 0.2rem 0; } .tb-periodo button, .tb-panel > header > .tb-periodo button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0.1rem 0.25rem; white-space: normal; line-height: 1.15; } } /* a lo ancho, para el dedo */
 .tb-cab-2 > .tb-periodo button { padding-inline: 0.3rem; font-size: 0.72rem; } @media (min-width: 1300px) { .tb-cab-2 > .tb-periodo + .tb-franja { flex-shrink: 0; } } /* con una letra ancha, la franja pasaba a dos renglones */
-@media (min-width: 1100px) and (max-height: 640px) { .tb-panel > header:has(> .tb-periodo) { gap: 0.4rem; } .tb-panel > header > .tb-periodo button { padding: 0 0.28rem; font-size: 0.7rem; } }
+@media (min-width: 1100px) and (max-height: 640px) { .tb-aparte { display: none; } .tb-panel > header:has(> .tb-periodo) { gap: 0.4rem; } .tb-panel > header > .tb-periodo button { padding: 0 0.28rem; font-size: 0.7rem; } }
 @media print { .tb-periodo { display: none; } } /* en papel lo dice el encabezado */
 /* En un periodo, el cambio de una enfermedad va en un renglón a todo el ancho: con la cantidad y el porcentaje, al lado de la cifra pasaba a dos. */
 html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num-l { grid-template-rows: auto auto auto auto; }
@@ -796,6 +796,7 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   .tb-sala .tb-main .tb-tema-cab { line-height: 1; } .tb-sala .tb-main .tb-tono { min-height: 0 !important; margin-block: 0; }
   .tb-sala .tb-main { --tb-n: 1.4rem; --tb-t: 1rem; --tb-s: 1rem; }
   .tb-sala .tb-tema { padding-block: 0; } .tb-sala .tb-p1 { gap: 0.35rem; } .tb-sala .tb-p1 .tb-panel { padding-block: 0.35rem; } .tb-sala .tb-nums:has(> .tb-kpi-b) { column-gap: 0.2rem; } .tb-sala .tb-kpi-b .tb-num-l { column-gap: 0.43rem; } /* «leptospirosis» entra entera */
+  .tb-sala .tb-marcas .tb-nums:not(:has(> .tb-kpi-b)) { column-gap: 0.2rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l { column-gap: 0.33rem; } .tb-sala .tb-marcas .tb-kpi:not(.tb-kpi-b) .tb-num-l > b { margin-left: -0.25rem; } /* con las marcas, «camas con dengue» en un renglón */
   .tb-sala .tb-tema-cab .tb-chip { min-height: 0; padding-block: 0; }
   .tb-sala .tb-num .tb-que, .tb-sala .tb-tema-mas .tb-falta, .tb-sala .tb-bloque .tb-hora, .tb-sala [data-pantalla='1'] .tb-tema .tb-propio { display: none; }
   .tb-sala .tb-num .tb-lejos { display: inline; }

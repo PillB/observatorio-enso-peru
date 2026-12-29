@@ -236,6 +236,8 @@ class Lectura:
     detalle: Optional[str] = None
     avisos: list[tuple[str, str]] = field(default_factory=list)
     leida: bool = True
+    #: De dónde salió esta vez, si la fuente tiene dos páginas: la ficha enlaza esa.
+    pagina: Optional[str] = None
 
 
 def indicador(id_: str, dimension: str, nombre: str, unidad: str, fuente: Fuente, donde: dict, valor, hasta: datetime, *,

@@ -19,7 +19,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 - **Un nivel fuera de su escala no se adivina.** Hay una sola tabla de traducción (`ext_base.RANGOS`): el SENAMHI publica
   tres escalas con números parecidos (avisos 1 a 4, SONICS 1 a 3, estaciones −1 a 3).
 - **Un bloqueo es un «no».** Un 403 o una página de verificación no se rodea: la fuente pasa a registro manual.
-- **De 1 a 4 personas no se da el número.**
+- **De 1 a 4 personas no se da el número**, y tampoco el que dejaría saberlo restando del total (`ext_ocultos.py`).
 - **Una fila que cuenta lugares dice cuántos hay en cada nivel.** Su color es el del peor, y su texto los reparte: «152 en nivel 4
   (rojo), 271 en nivel 3 (naranja), 315 en nivel 2 (amarillo)». Vale para los distritos en aviso de quebradas y las estaciones de río.
   La de quebradas dice además hasta cuándo rige: su capa solo trae el día en que empieza.
@@ -36,6 +36,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `senamhi-rios` | observado | según el ritmo de cada estación | GeoServer, estaciones hidrológicas |
 | `senamhi-embalses` | observado | 7 días | GeoServer, `g_dbphisis:reservorios`. Los ocho de la fila siguiente salen de ahí solo si su dato es más nuevo que el de la AUTODEMA o si esta no responde |
 | `autodema-embalses` | observado | 7 días | Tablero público de la AUTODEMA (SIMHEI), cuencas Chili y Colca: volumen útil diario de ocho represas, dividido entre su volumen útil total |
+| `pechp-chira-piura` | observado | 36 h desde las 07:00 de su fecha | Informe diario del Proyecto Especial Chira Piura (Gobierno Regional de Piura), un CSV por día: caudal de las 07:00 y máximo de 24 horas en ocho puntos y a la salida de Poechos, lo que entró a la represa, su volumen y la lluvia de hasta 12 puntos. Sin nivel: el informe no trae umbrales |
 | `senamhi-quebradas`, `senamhi-expuestos-*` | aviso | 38 h desde las 00:00 de su fecha | GeoServer, grupo `g_acti_quebrada` |
 | `inaigem-lagunas` | observado | 3 h | Datos públicos del visor del INAIGEM (`monitoreo-api.inaigem.gob.pe/api/public/`): el semáforo de las cinco lagunas glaciares con estación y, de cada una, su nivel y su umbral crítico |
 | `senamhi-sonics-vias` | modelo | al terminar el día | GeoServer, SONICS vial: la capa cuyo día es hoy, según `SONICS-PRONOSTICO-0k` |
@@ -57,7 +58,7 @@ Salidas: 0, publicó; 1, ninguna fuente respondió (el documento se escribe y lo
 | `cdc-leptospirosis` | reporte | 7 días | Sala situacional diaria del CDC |
 | `cdc-leptospirosis-boletin` | reporte | 21 días | Boletín en PDF, que baja `tablero-lento.yml` una vez al día: el cambio frente al año anterior, que la sala diaria no da |
 | `minsa-camas-dengue` | observado | 48 h | Panel público de Power BI del MINSA (Dirección de Operaciones en Salud): camas que cada hospital declara por la mañana. No están EsSalud ni los privados |
-| `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal |
+| `cdc-dengue` | reporte | 13 días la semanal, 7 la diaria | Las dos salas del CDC: la de corte más nuevo, entera. La población y el pico de 2023 a 2025 salen siempre de la semanal. El enlace de cada cifra lleva a la sala de donde salió (`Lectura.pagina` y `_enlaza`) |
 | `defunciones` | reporte | 3 días | Archivo abierto del SINADEF (Minsa). El recolector del Perú lo cuenta cada noche y deja los totales en la rama `data-peru` |
 | `defensoria-conflictos` | reporte | 62 días | Reporte mensual, página HTML |
 | `enfen` | reporte | 20 días, o dos días después del comunicado anunciado | Copia publicada por este observatorio |
@@ -86,6 +87,10 @@ seguimiento, y una búsqueda en la prensa tampoco encontró uno de diciembre.
 | Impacto humano | Capa de emergencias del INDECI (GEOSINPAD), con la evaluación de daños de cada una | No responde fuera del Perú; al recolector del Perú sí le responde ese servidor. De enero a mayo de 2017 queda a menos del 3 % del balance oficial, pero la copia de noviembre de 2026 no traía daños después de mayo | **No**: el 28 de diciembre, en dos lecturas, respondió 200 al recolector del Perú con 0 emergencias desde el 1 de junio de 2026. Sirve para el histórico, no para esta temporada |
 | Impacto humano | Seguimiento del CENEPRED | Responde; el último informe es del 6 al 12 de agosto | No |
 | Impacto humano | Acumulados citados en la prensa | Fechas irregulares; el último encontrado es del 20 de marzo | Registro manual |
+| Ríos | Informe diario del PECHP (`servicios.regionpiura.gob.pe/datosh`) | 21 informes de 2017 a 2026 con las mismas 27 filas; el del 29 de diciembre ya estaba a las 10:17. El servidor no manda su certificado intermedio: va en `ca-intermedios.pem` y la verificación sigue puesta | **Sí**, en cada corrida: el de hoy o, si no salió, el de ayer |
+| Lluvia | Radar de la UDEP (`ecrmm.udep.edu.pe`) | Una imagen nueva cada minuto y medio, sin los números detrás | Solo como enlace |
+| Impacto humano | SIREED, panel de Power BI del MINSA enlazado en gob.pe | Abierto. Se comparó el 29 de diciembre con los reportes del COEN. En los desastres grandes repite lo mismo, y más tarde: en San Gabán, 61 fallecidos y ningún desaparecido, contra 64 y 44. De 187 hechos de lluvia y suelo de diciembre, uno trae un establecimiento de salud inoperativo; 152 traen uno que sigue atendiendo. Entre el 1 y el 23, antes del primer reporte del COEN que leemos, tiene 10 fallecidos que ahí no están. Tiene una columna con el nombre de quien registra, que no se pidió | No: sumarlo contaría dos veces a los mismos fallecidos |
+| Dengue | CSV de la plataforma de Datos Abiertos | La ficha abre; el archivo responde 418, página de bloqueo. No se rodea | No |
 | Vías | API de la SUTRAN | 403, «Acceso no autorizado»: solo atiende a su propio mapa, y no se rodea | No |
 | Vías | Reporte diario del MTC | 2,8 MB en 2 s; 126 tramos, 7 interrumpidos el 24; los cinco últimos se leen y cuadran con su resumen (uno, con un tramo de diferencia) | **Sí**, una vez por reporte |
 | Agua | SEDAPAL | Solo Lima y Callao, y sin datos | No |
@@ -158,6 +163,24 @@ Quedan tres sin otra fuente que se pueda leer, y su fila lo dice:
 | Lagunillas (Puno) | 17 de diciembre | PEBLT: sin tabla pública. COES: no lo trae. El informe del SENAMHI con ese embalse es del 26 de noviembre |
 
 El reporte de embalses de la ANA (SNIRH) solo abre desde el Perú: podría leerlo el recolector de allá.
+
+## Caudales del Chira y del Piura
+
+El SENAMHI dice si una estación pasó su umbral, no cuántos metros cúbicos lleva el río ni cuánto suelta Poechos. Eso lo publica cada día quien
+opera la represa. El 29 de diciembre de 2026, a las 07:00: 2 350 m³/s en el Chira en Sullana, 1 742 en el Piura en el puente Sánchez Cerro y
+2 100 saliendo de Poechos.
+
+- **No tiene color.** Se buscó un caudal de desborde para el Chira y no hay uno que se sostenga: en `data/rios/casos.json` hay desbordes de 2023 en
+  el puente Simón Rodríguez con unos 1 325 a 1 495 m³/s. Una sede sí puede usar el caudal: si alguien confirma su umbral con el código del punto
+  (por ejemplo `PECHP-SULLANA`), la ficha lo compara y lo rotula «cálculo propio».
+- **Su lluvia no es la del SENAMHI.** El informe del 23 de diciembre trae 155 mm en Los Ejidos; la estación del SENAMHI en Piura dio 130. Son sitios distintos:
+  van las dos, cada una con su fuente.
+- **Una casilla de lluvia vacía no sale como cero.** El informe deja en blanco igual el día seco y el pluviómetro que nadie leyó.
+- **Poechos tiene que cuadrar.** Entrada menos salida es el cambio de volumen. Si difieren en más de 1 hm³, la entrada sale sin dato y el robot avisa.
+- **Una cifra que no puede ser quita solo su punto.** Un máximo del día menor que el caudal de las 07:00, un número negativo o uno sobre el tope
+  dejan ese punto sin dato, y el robot avisa. Con más de dos en un informe, o con otras columnas u otra unidad, no sale nada: cambió el formato.
+- **Lo que no detecta.** Un caudal mal escrito en un río: el informe trae un solo dato por punto. El 28 de diciembre dio 4 200 m³/s en Ardilla.
+  Que el máximo del informe siguiente sea menor (3 178) no lo desmiente: pasa cada vez que el río baja.
 
 ## Ríos y lluvia donde no hay estación
 

@@ -26,6 +26,8 @@ from ..textnorm import fold
 from .ext_base import FuenteCaida, enviar
 
 PAGINA = "https://app7.dge.gob.pe/maps2/shiny_metaxenicas_web/"
+#: La sala diaria de dengue, que leen ``ext_diaria`` y ``den_sala``.
+PAGINA_DIARIA = "https://app7.dge.gob.pe/maps2/shiny_sala_diaria_web/?enf=dengue"
 TABLA, SERIE = "ten-tbl06b-tbl", "ten-fig02b-echart"
 #: Lo que la página declara al abrir. Sin todos sus controles, la aplicación termina la sesión.
 _CONTROLES = {**{f"{p}-pn01": "Tendencias" for p in ("ten", "dir")}, **{f"{p}-run:shiny.action": 0 for p in ("ten", "dir")},

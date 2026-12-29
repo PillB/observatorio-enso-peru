@@ -63,8 +63,10 @@ const PROYECTA = { lluvia: 'aviso del SENAMHI', quebradas: 'aviso del SENAMHI' }
 const proyeccion = (x) => (x.certeza === 'ocurre' ? '' : `Proyección: ${PROYECTA[x.id] || { aviso: 'un aviso, todavía no pasa', modelo: 'la calcula un modelo' }[x.certeza]}`);
 const queEs = (x) => html`${x.hay && CERTEZA[x.certeza] ? html`<abbr class="tb-certeza tb-c-${x.certeza}" title="${proyeccion(x)}">${CERTEZA[x.certeza]}</abbr> ` : ''}${x.formula ? html`<em class="tb-mia">Fórmula propia</em> ` : ''}`;
 /** El renglón de abajo. En las enfermedades, cuántos departamentos van en rojo cabe ahí; en los demás va junto a qué se cuenta. */
+/** Lo que falta o pasa ahora: en una pantalla baja no cabe, y queda en su «i». */
+const loAparte = (x) => (x.aparte?.corto ? html`<span class="tb-aparte">; ${sinPartir(x.aparte.corto)}</span>` : '');
 const debajo = (x, ahora) => (x.boletin ? html`<small>${sinPartir(conSigno(enCorto(x.extra)))}${deCuando(x, ahora)} ${peores(x.semaforo)}</small>`
-  : html`${peores(x.semaforo)}<small>${sinPartir([x.extra, conSigno(x.velocidad)].filter(Boolean).join('; '))}${deCuando(x, ahora)}</small>`);
+  : html`${peores(x.semaforo)}<small>${sinPartir([x.extra, conSigno(x.velocidad)].filter(Boolean).join('; '))}${loAparte(x)}${deCuando(x, ahora)}</small>`);
 /** Al tocarlo, el mapa muestra dónde; la «i» abre la lista entera. ``puesto``: el que se está viendo en el mapa. */
 const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${claveDe(x) ? html`data-explica="${claveDe(x)}"` : ''}><button type="button" class="${claseNumero(x)}" data-kpi="${x.id}" aria-pressed="${String(x.id === puesto)}"><span class="tb-lz">${luzDe(x)}</span><b>${x.grande}</b>${x.acumulado ? html`<small class="tb-suma-n">${sinPartir(x.acumulado)}</small>` : ''}
   <span>${queEs(x)}<span class="tb-que">${enUno(x, x.corto || x.que)}</span><span class="tb-lejos">${enUno(x, deLejos(x))}</span> ${debajo(x, ahora)}${segundo(x)}</span></button><button type="button" class="tb-i" data-lista="${x.id}" aria-label="${x.semaforo ? 'Semáforo y lista' : 'Lista'}: ${x.que}, y dónde">i</button>${marca(x, ahora)}</div>`;
@@ -72,13 +74,13 @@ const numero = (x, ahora, puesto = '') => html`<div class="${claseKpi(x)}" ${cla
 /** Siempre a la vista, también en la sala y en papel: el color del equipo no puede pasar por el de un aviso oficial. */
 export function claveSemaforo(temas) {
   const son = temas.flatMap((t) => [...t.numeros, ...t.despues]).filter((x) => x.semaforo);
-  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} aviso oficial</span> <span class="tb-junto">${luz(3, '', true)} ${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'} del equipo</span></span>` : '';
+  return son.length ? html`<span class="tb-sem-clave"><span class="tb-junto">${luz(3, '')} <span class="tb-de-cerca">aviso</span> oficial</span> <span class="tb-junto">${luz(3, '', true)} <span class="tb-de-cerca">${son.some((x) => x.semaforo.propuesta) ? 'propuesta' : 'criterio'}</span> del equipo</span></span>` : '';
 }
 /** De dónde sale el color, en su explicación y en su ventana. */
 export const explicaSemaforo = (x) => (x?.semaforo ? { titulo: `Semáforo del equipo${x.que ? `: ${x.que}` : ''}`, lineas: lineasDe(x.semaforo) } : null);
 /** Un número con color del equipo: cómo salió su color y si eso ya pasa. ``base``: lo que explica su capa o su fórmula. De quién es el corte ya lo dice «Corte». */
 const YA_DICHO = ['Color', 'Quién lo dice'];
-export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
+export const explicaNumero = (x, base) => (x?.semaforo ? { titulo: `${x.que[0].toUpperCase()}${x.que.slice(1)}`, lineas: [...lineasDe(x.semaforo), ...(x.largo && !x.boletin ? [['Detalle', `${x.largo}.`]] : []), ...(base?.lineas || []).filter(([que]) => !YA_DICHO.includes(que))] } : base);
 /** La explicación de la capa de un número, si tiene una. */
 export const explicaCapaDe = (x) => { const clave = claveDeCapa(x); return clave ? textoDe(clave) : null; };
 /** Sin color también se dice por qué: «sin bandera» no es «sin peligro». */
