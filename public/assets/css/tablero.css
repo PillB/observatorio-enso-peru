@@ -69,6 +69,22 @@ html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num-l { grid-template-rows: auto auto 
 html:not(.tb-sala) .tb-main .tb-kpi-t .tb-num > span:last-child { display: contents; }
 .tb-kpi-t .tb-num > span:last-child > :is(.tb-que, .tb-lejos) { grid-area: 1 / 3; } .tb-kpi-t .tb-num .tb-muertes { grid-area: 2 / 3; }
 .tb-kpi-t .tb-num .tb-corre-v { grid-area: 3 / 1 / auto / -1; } .tb-kpi-t .tb-num > span:last-child > small:not(.tb-corre-v) { grid-area: 4 / 1 / auto / -1; } .tb-kpi-t .tb-num > span:last-child > small:not(.tb-corre-v):not(:has(*)) { display: none; }
+/* Una enfermedad en porcentaje: la semana en grande, lo de noviembre a su lado y, en un renglón a todo el ancho, la cantidad y los fallecidos. */
+.tb-desde-nov b { font-size: 1.25em; line-height: 1; font-variant-numeric: tabular-nums; }
+.tb-cuantos { color: var(--fg-2); }
+html:not(.tb-sala) .tb-main .tb-kpi-pct .tb-num-l { grid-template-rows: auto auto auto; }
+html:not(.tb-sala) .tb-main .tb-kpi-pct .tb-num .tb-desde-nov { grid-area: 2 / 3; }
+html:not(.tb-sala) .tb-main .tb-kpi-pct .tb-num .tb-cuantos { grid-area: 3 / 1 / auto / -1; font-size: var(--tb-s); }
+html:not(.tb-sala) .tb-kpi-pct .tb-cuantos :is(small, .tb-muertes) { display: inline; font-size: inherit; } html:not(.tb-sala) .tb-kpi-pct .tb-muertes b { font-size: inherit; }
+.tb-desde-nov { white-space: nowrap; }
+@media screen and (min-width: 1100px) and (max-height: 900px) { html:not(.tb-sala) .tb-main .tb-kpi-pct .tb-num .tb-cuantos { font-size: calc(var(--tb-s) * 0.94); letter-spacing: -0.01em; } html:not(.tb-sala) .tb-kpi-pct .tb-cuantos:has(.tb-sem-dep) .tb-total { display: none; } } /* con «9 dep. en rojo» pasaba a otro renglón */
+html:not(.tb-sala) .tb-kpi-pct .tb-cuantos .tb-sem-dep { display: inline; white-space: nowrap; font-size: inherit; }
+/* En la sala van en dos renglones: la semana y el nombre, y debajo noviembre y las muertes. «Desde» lo dice el título del tema: con él, la pantalla se pasaba 38 px. */
+.tb-sala .tb-main .tb-kpi-pct .tb-num > span:last-child { display: contents; } .tb-sala .tb-kpi-pct .tb-desde { display: none; }
+.tb-sala .tb-main .tb-kpi-pct .tb-num .tb-desde-nov { grid-area: 2 / 2; justify-self: end; } .tb-sala .tb-main .tb-kpi-pct .tb-num .tb-cuantos { grid-area: 2 / 3; }
+.tb-sala .tb-main .tb-kpi-pct .tb-num .tb-desde-nov b { font-size: inherit; }
+.tb-comparado { display: none; } .tb-sala .tb-comparado { display: inline; color: var(--fg-2); font-size: 1rem; font-weight: 400; }
+.tb-variacion :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .tb-periodo button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
 .tb-periodo button:focus-visible { outline-offset: -3px; }
 .tb-avisos p { margin-top: 0.4rem; padding: 0.4rem 0.7rem; border: 1px solid var(--fg-3); border-left-width: 5px; border-radius: 6px; background: var(--bg-elev); font-size: 0.92rem; }
@@ -412,6 +428,11 @@ html:not(.tb-sala) .tb-kpi:not(.tb-kpi-b, .tb-kpi-r) > .tb-giro { top: 21px; } h
 .tb-mapa-svg .tb-en-t0 { stroke: var(--tb-b0); } .tb-mapa-svg .tb-en-t1 { stroke: var(--tb-b1); } .tb-mapa-svg .tb-en-t2 { stroke: var(--tb-b2); } .tb-mapa-svg .tb-en-t3 { stroke: var(--tb-b3); } .tb-mapa-svg .tb-en-t4 { stroke: var(--tb-b4); } .tb-mapa-svg .tb-en-t5 { stroke: var(--tb-b5); }
 .tb-mapa-svg .tb-en-1 { fill: #1d1600; stroke: var(--amap-r1); } .tb-mapa-svg .tb-en-2 { fill: #1d0d00; stroke: var(--amap-r2); } .tb-mapa-svg .tb-en-3 { fill: #ffffff; stroke: var(--amap-r3-chip); }
 .tb-mapa-svg .tb-z0 { fill: var(--bg-sunk); }
+/* Las enfermedades no van en azules: en una sola tinta los tonos se veían iguales. Cada tramo cambia de color y de luz, sin usar el amarillo, el naranja ni el rojo de los avisos. */
+.tb-de-salud { --tb-b0: #f1f4f3; --tb-b1: #c9ecd9; --tb-b2: #58bfb0; --tb-b3: #2a6cba; --tb-b4: #6d0f73; }
+:root[data-theme='dark'] .tb-de-salud { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .tb-de-salud { --tb-b0: #1a2733; --tb-b1: #34408f; --tb-b2: #17788c; --tb-b3: #55cf9f; --tb-b4: #ffc4f6; } }
+.tb-mapa-svg path.tb-lider { stroke: var(--fg); stroke-width: 3.5px; }
 .tb-dibujos { position: absolute; } .tb-tr-f { fill: var(--bg-elev); } .tb-tr-l { fill: var(--na); opacity: 0.45; }
 .tb-zt0 { fill: var(--tb-b0); } .tb-zt1 { fill: var(--tb-b1); } .tb-zt2 { fill: var(--tb-b2); } .tb-zt3 { fill: var(--tb-b3); } .tb-zt4 { fill: var(--tb-b4); } .tb-zt5 { fill: var(--tb-b5); }
 .tb-m-0 { background: var(--bg-sunk); } .tb-m-1 { background: var(--amap-r1); } .tb-m-2 { background: var(--amap-r2); } .tb-m-3 { background: var(--amap-r3); } .tb-m-sd { background: var(--tb-trama); }

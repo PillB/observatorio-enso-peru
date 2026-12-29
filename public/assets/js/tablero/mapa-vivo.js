@@ -1,6 +1,7 @@
 // Lo que la persona eligió en el mapa y los límites que hay que pedir. El dibujo va aparte del resto de la pantalla, que se rehace
 // cada minuto: son casi dos mil distritos, y solo se vuelve a dibujar si cambió la capa, el lugar o el dato.
 import { deCoinciden, leeCapas, TEMAS_CUENTAN } from './capas.js';
+import { porCasos, seCuentaPorCasos } from './capa-casos.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { html } from '../lib/dom.js';
 import { caja } from './cortes-geo.js';
@@ -11,7 +12,7 @@ import { dibujaPines, mapaDepto, mapaDetalle, mapaPais } from './mapa.js';
 const DEPTOS = Object.keys(DEP_NAMES);
 /** «Dónde coinciden» abre por departamento: dengue, ríos y camas solo se saben así, y por provincia la suma sale más baja que en la lista. */
 const abrePorDepto = (capa) => capa === 'coinciden';
-export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, activos: TEMAS_CUENTAN, kpi: '' });
+export const INICIAL = Object.freeze({ capa: 'coinciden', depto: '', porDepto: true, porGente: false, activos: TEMAS_CUENTAN, kpi: '' });
 
 /** Cambia un tema de los que se cuentan. El último no se apaga: un mapa que no cuenta nada no dice nada. */
 export function conTema(estado, id) {
@@ -64,7 +65,9 @@ function conNumero(estado, id, capa) {
 export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero = (id) => ({ id }) }) {
   let estado = INICIAL, antes = '', filasDe = null, capas = null, activosDe = null, donde = null;
   const pone = (nuevo) => { estado = nuevo; pide(); avisa(); };
-  const capa = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
+  const suya = () => (estado.capa === 'coinciden' ? deCoinciden(capas, estado.activos) : capas[estado.capa]);
+  /** Una enfermedad abre por cuántos casos hay; por habitante, si se pide. */
+  const capa = () => (estado.porGente || !seCuentaPorCasos(estado.capa) ? suya() : porCasos(suya(), filasDe));
   function pide() {
     if (!capas) return;
     limites.trae(estado.depto ? [estado.depto] : !estado.porDepto && capa().finos.size ? DEPTOS : []);
@@ -74,7 +77,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     sigue(filas) {
       if (filas !== filasDe || activosDe !== estado.activos) { capas = leeCapas(filas, estado.activos, (medida, codigo) => gravedadDe(medida, codigo, filas)?.color); filasDe = filas; activosDe = estado.activos; }
       donde = estado.kpi ? dondeDe(numero(estado.kpi, filas), filas) : null;
-      return { ...estado, donde, capas, capa: capa(), falta: faltaDe(estado, capa(), limites.datos) };
+      return { ...estado, donde, capas, capa: capa(), eligeForma: seCuentaPorCasos(estado.capa) && Boolean(porCasos(suya(), filas).porCasos), falta: faltaDe(estado, capa(), limites.datos) };
     },
     pide,
     /** Quita del mapa el número que ya no está en la pantalla: sus pines quedarían sin nadie que diga qué son. */
@@ -83,7 +86,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
     pinta() {
       const sitio = raiz();
       if (!sitio || !capas) return;
-      const c = capa(), clave = [estado.capa, estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones())].join('|');
+      const c = capa(), clave = [estado.capa, Boolean(c.porCasos), estado.depto, queDibuja(estado, c, limites.datos), huella(c.deptos), huella(c.finos), estado.kpi, donde?.lugares.map((x) => `${x.codigo}${x.valor}`).join(), Boolean(estaciones())].join('|');
       if (clave === antes && sitio.childElementCount) return;
       antes = clave;
       sitio.innerHTML = dibujoDe(estado, c, limites.datos, pinesDelNumero(estado, donde, limites.datos, estaciones())).toString();
@@ -94,6 +97,7 @@ export function mapaVivo({ raiz, limites, avisa, estaciones = () => null, numero
       cuenta: (id) => pone(conTema(estado, id)),
       depto: (codigo) => pone({ ...estado, depto: codigo }),
       pais: () => pone({ ...estado, depto: '' }),
+      gente: () => pone({ ...estado, porGente: !estado.porGente }),
       corte: () => pone({ ...estado, porDepto: !estado.porDepto }),
     },
   };

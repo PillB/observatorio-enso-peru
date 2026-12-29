@@ -1,0 +1,91 @@
+// Una enfermedad en porcentaje: cuánto cambió su última semana completa contra la anterior y contra la primera de noviembre, y qué departamento tiene más casos.
+// Las cifras del país son las de la sala del CDC del 28 de diciembre de 2026. Los porcentajes están sacados a mano, no con el código que se prueba.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { leeCapas, TEMAS_CUENTAN } from '../../../public/assets/js/tablero/capas.js';
+import { porCasos } from '../../../public/assets/js/tablero/capa-casos.js';
+import { leyendaMapa } from '../../../public/assets/js/tablero/mapa.js';
+import { medidaDe } from '../../../public/assets/js/tablero/medidas.js';
+import { afuera } from '../../../public/assets/js/tablero/modelo1.js';
+import { departamentosDe, semanasDe, variacionDe } from '../../../public/assets/js/tablero/variacion.js';
+import { conSigno, detalleVariacion } from '../../../public/assets/js/tablero/variacion-vista.js';
+
+const AHORA = Date.parse('2026-12-29T17:00:00Z');
+const PAIS = { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, depto = (codigo) => ({ nivel: 'departamento', codigo, nombre: codigo });
+const VALORES = [5585, 6679, 7653, 9784, 11491, 13415, 16062, 19378, 21590, 21620, 7510];
+const serie = (mas = {}) => ({ desde: '2026-10-11', dias: 7, valores: VALORES, incompletos: 2, ...mas });
+const fila = (id, ambito, valor, mas = {}) => ({ id: `${id}:${ambito.codigo}`, dimension: 'salud', nombre: 'Casos de dengue de la SE 50', unidad: 'personas', fuente: 'f', ambito, valor, denominador: null, nivel: null, datosHasta: '2026-12-29T13:00:00Z', estado: 'vigente', motivo: null, anterior: null, enlace: null, ...mas });
+const filasDe = (indicadores) => afuera({ interno: null, prospectiva: null, externo: { generadoEn: '2026-12-29T16:55:00Z', fuentes: [{ id: 'f', clase: 'reporte', institucion: 'CDC', producto: 'x', url: 'https://x.pe/', maxAtrasoHoras: 9600 }], indicadores } }, AHORA);
+/** Un departamento con sus tres últimas semanas: la primera de noviembre, la anterior y la última completa. Las dos que siguen aún pueden subir. */
+const lugar = (codigo, [nov, antes, ahora], suben = [1, 1]) => fila('dengue-se', depto(codigo), ahora, { serie: serie({ valores: [50, 50, 50, nov, 50, 50, 50, antes, ahora, ...suben] }) });
+const conDeptos = (...son) => filasDe([fila('dengue-se', PAIS, 21620, { serie: serie() }), ...son]);
+const LIMA = lugar('15', [965, 4451, 6009]), PIURA = lugar('20', [1202, 2909, 3113], [90000, 90000]), ICA = lugar('11', [46, 320, 509]);
+const capaDe = (filas, id = 'dengue') => porCasos(leeCapas(filas, TEMAS_CUENTAN, () => undefined)[id], filas);
+
+test('compara la última semana completa con la anterior y con la primera de noviembre', () => {
+  const v = variacionDe(serie(), 15);
+  assert.equal(conSigno(v.semana), '+11 %'); // 21590 contra 19378; con la que aún sube, 7510 contra 21620, diría −65 %
+  assert.equal(conSigno(v.noviembre), '+121 %'); // 21590 contra 9784
+  assert.deepEqual([v.ahora, v.antes, v.primera, v.inicio, v.hasta], [21590, 19378, 9784, '2026-11-01', '2026-12-12']);
+});
+
+test('lo que no se puede comparar no lleva porcentaje', () => {
+  assert.equal(variacionDe(serie({ valores: [9, 9, 9, 9, 9, 9, 9, 4, 12, 1, 1] }), 15), null); // de 4 a 12 no es «+200 %»
+  assert.equal(variacionDe(serie({ valores: [9, 9, 9, 9, 9, 9, 9, 0, 12, 1, 1] }), 0), null); // de cero no hay porcentaje
+  assert.equal(variacionDe(serie({ valores: [90, 90, 90, 90, 90, 90, 90, null, 120, 1, 1] }), 15), null);
+  assert.equal(variacionDe(serie({ dias: 1 }), 15), null);
+  assert.equal(variacionDe({ falta: 'no llegó' }, 15), null);
+  const pocos = variacionDe(serie({ valores: [90, 90, 90, 7, 90, 90, 90, 100, 120, 1, 1] }), 15);
+  assert.deepEqual([conSigno(pocos.semana), pocos.noviembre], ['+20 %', null]);
+});
+
+test('si la historia empieza después del 1 de noviembre, no se inventa el cambio desde noviembre', () => {
+  const v = variacionDe(serie({ desde: '2026-11-08', valores: [11491, 13415, 16062, 19378, 21590, 21620, 7510] }), 15);
+  assert.deepEqual([conSigno(v.semana), v.noviembre, v.inicio], ['+11 %', null, null]);
+  assert.equal(variacionDe(serie({ desde: '2026-11-03' }), 15).noviembre, null); // empieza a mitad de la primera semana: no es la primera de noviembre
+});
+
+test('semana por semana: la que aún puede subir va sin porcentaje, y la suma se corta en un hueco', () => {
+  const van = semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 21620, { serie: serie() })]));
+  assert.deepEqual(van.map((s) => s.suma), [9784, 21275, 34690, 50752, 70130, 91720, 113340, 120850]);
+  assert.deepEqual(van.map((s) => (s.semana === null ? null : conSigno(s.semana))), ['+28 %', '+17 %', '+17 %', '+20 %', '+21 %', '+11 %', null, null]);
+  assert.deepEqual(van.map((s) => s.sube), [false, false, false, false, false, false, true, true]);
+  const hueco = semanasDe(medidaDe('dengue-se'), filasDe([fila('dengue-se', PAIS, 21620, { serie: serie({ valores: [...VALORES.slice(0, 5), null, ...VALORES.slice(6)] }) })]));
+  assert.deepEqual(hueco.map((s) => s.suma), [9784, 21275, null, null, null, null, null, null]);
+});
+
+test('el departamento con más casos es el único del último tono, y lo dicen la leyenda y su cifra', () => {
+  const capa = capaDe(conDeptos(PIURA, LIMA, ICA)), de = (c) => capa.deptos.get(c);
+  assert.deepEqual(capa.niveles, [601, 1503, 3005, 6009]); // 10, 25 y 50 % de 6009, hacia arriba
+  assert.deepEqual([de('15').tramo, de('20').tramo, de('11').tramo], [4, 3, 0]);
+  assert.deepEqual([de('15').lider, de('20').lider], [true, false]); // Piura tiene 90 000 en la semana que aún sube, y no manda
+  assert.equal(de('15').dice, '28 % del país; +35 % en 1 sem'); // 6009 de 21590; 6009 contra 4451
+  assert.match(String(leyendaMapa(capa)), /6009: Lima, donde hay más/);
+  assert.match(String(leyendaMapa(capa)), /Casos en la semana al 12 dic/);
+});
+
+test('si dos empatan, los dos van como primeros', () => {
+  const capa = capaDe(conDeptos(LIMA, lugar('20', [1202, 2909, 6009])));
+  assert.match(capa.primero, /Lima y Piura/);
+  assert.ok(capa.deptos.get('15').lider && capa.deptos.get('20').lider);
+});
+
+test('con menos de 5 casos no se da el número: ni en el mapa, ni en la lista, ni en la ventana', () => {
+  const filas = conDeptos(LIMA, lugar('18', [50, 60, null])), v = capaDe(filas).deptos.get('18');
+  assert.deepEqual([v.casos, v.dice, v.tramo], [undefined, 'menos de 5 casos', 0]);
+  assert.equal(departamentosDe(medidaDe('dengue-se'), filas).find((d) => d.codigo === '18').semana, null);
+});
+
+test('sin la historia de los departamentos, el mapa queda por habitante, como estaba', () => {
+  const filas = filasDe([fila('dengue-se', PAIS, 21620, { serie: serie() })]), antes = leeCapas(filas, TEMAS_CUENTAN, () => undefined).dengue;
+  assert.equal(porCasos(antes, filas), antes);
+});
+
+test('frente a su peor semana, quien tiene menos de 30 casos no sale primero', () => {
+  const pico = (c, v) => fila('dengue-pico', depto(c), v), filas = filasDe([fila('dengue-se', PAIS, 7300), fila('dengue-se', depto('04'), 14), pico('04', 5), fila('dengue-se', depto('15'), 30), pico('15', 20)]);
+  const { deptos } = leeCapas(filas, TEMAS_CUENTAN, () => undefined)['dengue-pico'];
+  assert.deepEqual([deptos.get('04').tramo, deptos.get('04').dice], [0, '14 casos: muy pocos para compararlos']); // sería 280 %, delante de todos
+  assert.match(deptos.get('15').dice, /^150 % de su peor semana/);
+});
+
+test('la ventana no repite nada en una tarjeta sin porcentaje', () => assert.equal(detalleVariacion({ variacion: null }, []), ''));

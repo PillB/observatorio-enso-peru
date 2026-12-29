@@ -166,12 +166,15 @@ function sinAgua(lista) {
 
 /** La semana frente a la peor de los tres años anteriores. «Veces lo usual» no sirve de color: en diciembre casi no hay dengue (Lima tuvo 24,
  * 6 y 0 casos en esta semana), y toda la costa saldría igual de oscura. */
+/** Con menos casos que estos no se compara: Arequipa, con 14 casos y 5 en su peor semana, salía primera, delante de Lima con 7218. */
+const POCOS_CASOS = 30;
 function frenteAlPico(lista) {
   const suyos = enDeptos(lista, 'dengue-se').filter(seSabe), pico = new Map(enDeptos(lista, 'dengue-pico').filter((i) => i.valor).map((i) => [i.ambito.codigo, i.valor]));
   const deptos = new Map(suyos.filter((i) => pico.has(i.ambito.codigo)).map((i) => {
     const era = pico.get(i.ambito.codigo);
     if (sonPocos(i)) return [i.ambito.codigo, reservado(tramoDe(PICO, 100 / era), 'casos')];
     const v = i.valor / era * 100;
+    if (i.valor < POCOS_CASOS) return [i.ambito.codigo, { tramo: 0, valor: 0, dice: `${fmtNumber(i.valor)} casos: muy pocos para compararlos` }];
     return [i.ambito.codigo, { tramo: tramoDe(PICO, v), valor: v, dice: `${sinSubir(v, 0)} % de su peor semana: ${fmtNumber(i.valor)} casos, y entonces ${fmtNumber(era)}` }];
   }));
   return { deptos, finos: new Map(), corte: 'departamento', de: suyos };

@@ -10,6 +10,7 @@ import { enPeriodo, hechosEn, periodoDe, tramoEn } from './periodo.js';
 import { conSemaforo, medidaDelNumero, semaforoDe } from './semaforo.js';
 import { deLejos } from './temas.js';
 import { fechaCorta } from './tiempo.js';
+import { variacionPais } from './variacion.js';
 
 /** Los números que cuentan hechos: se suman los que empezaron, y no los que siguen abiertos cada día. ``alLado``: lo de hoy también va en la tarjeta. */
 export const HECHOS = {
@@ -119,12 +120,15 @@ function enRenglon(pct, tramo) {
   const partes = pct && falla ? [`${pct} sin contar ${falla}`, resto] : [pct && `${pct}${sinEsaFalla(tramo)}`, resto, falla];
   return juntos(...partes).replaceAll('; ', ' · ');
 }
+/** Una enfermedad lleva en grande cuánto cambió su última semana, y su flecha dice eso mismo; los demás números, cuánto cambió el periodo. */
+const flechaDe = (x, m, { variacion, cambio, pct, frente }) => (variacion ? { delta: Math.round(variacion.semana), unidad: ' %', frente: 'la semana anterior', subirEsPeor: true }
+  : pct ? { delta: cambio.pct, unidad: cambio.unidad, frente, subirEsPeor: subirEsPeor(x, m) } : null);
 function conTramo(x, cuenta, filas, p) {
-  const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta);
+  const { m, tramo, h, nombre } = cuenta, cambio = cambioDe(m, tramo, p, h?.minimo), pct = enPorcentaje(cambio), hoy = loDeHoy(x, cuenta), variacion = x.boletin ? variacionPais(m, filas) : null;
   return {
-    ...x, ...nombre, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
+    ...x, ...nombre, variacion, corto: nombre.corto, deHoy: x, certeza: h ? 'ocurre' : x.certeza, grande: `${cifraEn(m, tramo)}${nombre.unidad || ''}`, hay: true, viejo: false, motivo: '', ...susFechas(x, cuenta, hoy), velocidad: h && !pct ? '' : cambio.texto, hasta: '', turno: false,
     largo: [juntos(rangoDeDias(tramo), hoy, enteroDe(cuenta, cambio), x.aparte?.largo), h?.ojo].filter(Boolean).join('. '), breve: enRenglon(pct, tramo), tramo: { ...tramo, periodo: p.id }, donde: dondeEn(x, m, filas, p), fallecidos: fallecidosEn(x, filas, p),
-    cambio: pct ? { delta: cambio.pct, unidad: cambio.unidad, frente: `${p.frente}${sinEsaFalla(tramo)}`, subirEsPeor: subirEsPeor(x, m) } : null,
+    cambio: flechaDe(x, m, { variacion, cambio, pct, frente: `${p.frente}${sinEsaFalla(tramo)}` }),
   };
 }
 /** Un número en el periodo. El que no se suma ni se promedia (los avisos, los ríos, lo del COEN) queda como hoy. */
