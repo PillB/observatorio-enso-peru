@@ -1,0 +1,534 @@
+{
+ "version": 1,
+ "casosHasta": "2026-12-24",
+ "aviso": "El rojo lo publica la autoridad, el SENAMHI o la ANA, y manda. Estos casos lo acompañan, no lo reemplazan. Se buscaron sobre todo crecidas que llegaron al rojo: que falte un desborde con menos agua no quiere decir que no lo haya.",
+ "fuentes": [
+  "Llauca, H., Montesinos-Caceres, C., Gutierrez-Reynaga, M. y Lavado-Casimiro, W. (2026). CAMELS-PE: Catchment Attributes and Meteorology for Large-sample Studies in Peru, v1.0.1. https://doi.org/10.5281/zenodo.21195425. CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.es. Aquí se pasó la lámina diaria a caudal y se contaron las crecidas.",
+  "Umbrales rojos: SENAMHI y ANA, con el enlace de cada uno.",
+  "Caudales, niveles y desbordes: el enlace de cada caso.",
+  "Cuentas de 1981 a 2025: caudales de CAMELS-PE y desbordes de la memoria de desastres de este sitio.",
+  "Distancias aproximadas: © colaboradores de OpenStreetMap, ODbL 1.0."
+ ],
+ "resumen": {
+  "bajo_el_rojo": 2,
+  "sin_rojo_publicado": 1,
+  "sin_desborde_confirmado": 2
+ },
+ "estaciones": [
+  {
+   "codigo": "47E0522C",
+   "nombre": "Tambogrande",
+   "rio": "Piura",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": false,
+   "rojo": {
+    "valor": 1600,
+    "emisor": "SENAMHI",
+    "citado": "Andina",
+    "publicado": "2026-12-09",
+    "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx",
+    "critico": false,
+    "otros": [
+     {
+      "valor": 1200,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2026-11-02",
+      "fuente": "https://www.gob.pe/institucion/senamhi/noticias/1467344-senamhi-da-a-conocer-umbrales-de-inundacion-en-la-cuenca-del-rio-piura",
+      "critico": false
+     },
+     {
+      "valor": 1474,
+      "emisor": "SENAMHI",
+      "citado": null,
+      "publicado": "2023-12",
+      "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf",
+      "critico": false
+     }
+    ]
+   },
+   "noSirve": [],
+   "dicho": null,
+   "cauce": null,
+   "lectura": "bajo_el_rojo",
+   "desbordeDesde": "piura-tambogrande-2023-03-14",
+   "enRojo": {
+    "total": 2,
+    "conDesborde": 1,
+    "sinSaberse": 1,
+    "conOtroRojo": 0,
+    "conColorMenor": 0
+   },
+   "texto": "Ya se desbordó con menos agua que el rojo: 1.249 m³/s el 14 mar 2023. Con menos agua también pudo desbordarse: no se sabe. Lugar: Barrio Sur y otras zonas bajas de Tambogrande: unas 300 viviendas. Caudal de las 02:00, cuando entró el agua. La fuente no nombra la estación. El rojo con que se compara es 1.600 m³/s, según el SENAMHI, citado por Andina (9 dic 2026). También se publicó: 1.200 m³/s, según el SENAMHI (2 nov 2026); 1.474 m³/s, según el SENAMHI (dic 2023). Llegó al rojo en 2 crecidas revisadas: hay desborde confirmado cerca de aquí en 1; de la otra no se sabe.",
+   "respondeAlCaudal": null,
+   "historial": null,
+   "casos": [
+    {
+     "id": "piura-tambogrande-2026-12-09",
+     "fecha": "2026-12-09",
+     "valor": 1274.02,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "naranja",
+      "quien": "SENAMHI",
+      "fuente": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "alta",
+     "nota": "Medido a las 14:00.",
+     "fuenteValor": "https://andina.pe/agencia/noticia-alerta-rio-piura-supero-umbral-naranja-esta-tarde-y-sigue-aumentando-su-caudal-1103189.aspx",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "piura-tambogrande-2023-03-14",
+     "fecha": "2023-03-14",
+     "valor": 1249,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "naranja",
+      "quien": "SENAMHI",
+      "fuente": "https://www.exitosanoticias.pe/exitosa-peru/piura-alerta-posible-desborde-caudal-rio-piura-tras-fuertes-precipitaciones-n94823"
+     },
+     "desborde": "si",
+     "salida": null,
+     "lugar": "Barrio Sur y otras zonas bajas de Tambogrande: unas 300 viviendas",
+     "km": 1,
+     "tramo": "mismo",
+     "alcance": "ciudad",
+     "confianza": "media",
+     "nota": "Caudal de las 02:00, cuando entró el agua. La fuente no nombra la estación.",
+     "fuenteValor": "https://diariocorreo.pe/peru/piura-pobladores-afectados-por-el-desborde-dicen-que-nadie-les-advirtio-de-la-crecida-del-rio-noticia/",
+     "fuenteDesborde": "https://rpp.pe/peru/actualidad/emergencia-por-lluvias-este-es-el-panorama-en-las-zonas-afectadas-por-precipitaciones-e-inundaciones-live-1473"
+    },
+    {
+     "id": "piura-tambogrande-2019-02-25",
+     "fecha": "2019-02-25",
+     "valor": 1700,
+     "unidad": "m³/s",
+     "declarado": null,
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": null,
+     "fuenteValor": "https://elcomercio.pe/peru/senamhi-emergencia-lluvias-son-rios-alerta-incremento-caudal-mapa-noticia-611449/",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "piura-tambogrande-2017-03-26",
+     "fecha": "2017-03-26",
+     "valor": 2852,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "COEN",
+      "fuente": "https://diariocorreo.pe/politica/piura-soporta-lluvias-ineditas-y-rios-se-desbordan-739634/"
+     },
+     "desborde": "si",
+     "salida": null,
+     "lugar": "Tambogrande, calles junto al río",
+     "km": 1,
+     "tramo": "mismo",
+     "alcance": "ciudad",
+     "confianza": "alta",
+     "nota": null,
+     "fuenteValor": "https://diariocorreo.pe/politica/piura-soporta-lluvias-ineditas-y-rios-se-desbordan-739634/",
+     "fuenteDesborde": "https://diariocorreo.pe/politica/piura-soporta-lluvias-ineditas-y-rios-se-desbordan-739634/"
+    }
+   ]
+  },
+  {
+   "codigo": "47278214",
+   "nombre": "Chosica",
+   "rio": "Rímac",
+   "departamento": "Lima",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 120,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "critico": false,
+    "otros": []
+   },
+   "noSirve": [],
+   "dicho": {
+    "fecha": "2026-02-10",
+    "valor": 80,
+    "cuando": "2024, antes de que se limpiara el cauce,",
+    "quien": "ANA",
+    "fuente": "https://andina.pe/agencia/noticia-desbordes-el-rio-rimac-ana-asegura-riesgo-disminuyo-tras-trabajos-preventivos-1062547.aspx"
+   },
+   "cauce": null,
+   "lectura": "bajo_el_rojo",
+   "desbordeDesde": "rimac-chosica-2017-03-16",
+   "enRojo": {
+    "total": 7,
+    "conDesborde": 1,
+    "sinSaberse": 6,
+    "conOtroRojo": 1,
+    "conColorMenor": 0
+   },
+   "texto": "Según dijo la ANA el 10 feb 2026, en 2024, antes de que se limpiara el cauce, se desbordó cuando llegó a 80 m³/s; no dijo qué día ni dónde. El río ya se había desbordado cuando se midieron 116 m³/s, el 16 mar 2017: no se sabe con cuánta agua empezó. Lugar: Carapongo (Lurigancho): cientos de viviendas y cultivos. Es el pico del 16, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua. Por esos días, el COEN usaba 100 m³/s como rojo. El rojo con que se compara es 120 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 7 crecidas revisadas: hay desborde confirmado cerca de aquí en 1; de las otras 6 no se sabe. En una de ellas, para la autoridad ya era rojo con menos agua que la de este rojo. Otros desbordes, que aquí no se cuentan: Ñaña, sector 27 de Junio: por lo menos 90 viviendas (dato dudoso), en la crecida del 4 abr 2017, con 86,32 m³/s, medidos antes de que saliera el agua; Uno de los principales accesos a San Juan de Lurigancho (dato dudoso), en la crecida del 2 abr 2025, con 122,89 m³/s, medidos cuando el agua ya había salido.",
+   "respondeAlCaudal": true,
+   "historial": null,
+   "casos": [
+    {
+     "id": "rimac-chosica-2026-02-26",
+     "fecha": "2026-02-26",
+     "valor": 120.97,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://elcomercio.pe/lima/senamhi-rio-rimac-alcanzo-umbral-rojo-en-las-ultimas-horas-ultimas-noticia/"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "alta",
+     "nota": null,
+     "fuenteValor": "https://elcomercio.pe/lima/senamhi-rio-rimac-alcanzo-umbral-rojo-en-las-ultimas-horas-ultimas-noticia/",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "rimac-chosica-2025-04-02",
+     "fecha": "2025-04-02",
+     "valor": 122.89,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://larepublica.pe/sociedad/2025/04/02/rio-rimac-en-alerta-roja-senamhi-y-san-juan-de-lurigancho-advierten-riesgo-por-crecida-tras-intensas-lluvias-163782"
+     },
+     "desborde": "si",
+     "salida": "antes",
+     "lugar": "Uno de los principales accesos a San Juan de Lurigancho",
+     "km": 38,
+     "tramo": "mismo",
+     "alcance": "vias",
+     "confianza": "baja",
+     "nota": "El agua entraba desde la tarde y la medida es de las 21:00. La fuente no sabe si pasó el muro o entró por una grieta.",
+     "fuenteValor": "https://larepublica.pe/sociedad/2025/04/02/rio-rimac-en-alerta-roja-senamhi-y-san-juan-de-lurigancho-advierten-riesgo-por-crecida-tras-intensas-lluvias-163782",
+     "fuenteDesborde": "https://canaln.pe/actualidad/desborde-rio-rimac-bloquea-acceso-sjl-n482187"
+    },
+    {
+     "id": "rimac-chosica-2025-03-05",
+     "fecha": "2025-03-05",
+     "valor": 123.23,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://gestion.pe/peru/rio-rimac-en-umbral-rojo-senamhi-alerta-de-posible-desborde-en-chosica-y-chaclacayo-clima-en-peru-lluvias-en-lima-noticia/"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": null,
+     "fuenteValor": "https://gestion.pe/peru/rio-rimac-en-umbral-rojo-senamhi-alerta-de-posible-desborde-en-chosica-y-chaclacayo-clima-en-peru-lluvias-en-lima-noticia/",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "rimac-chosica-2025-02-12",
+     "fecha": "2025-02-12",
+     "valor": 120.54,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://diariocorreo.pe/edicion/lima/lima-caudal-del-rimac-alcanzo-umbral-rojo-tras-prolongada-lluvia-inundacion-noticia/"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": null,
+     "fuenteValor": "https://diariocorreo.pe/edicion/lima/lima-caudal-del-rimac-alcanzo-umbral-rojo-tras-prolongada-lluvia-inundacion-noticia/",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "rimac-chosica-2022-03-12",
+     "fecha": "2022-03-12",
+     "valor": 130.86,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://www.gob.pe/institucion/senamhi/noticias/589739-incremento-del-caudal-del-rio-rimac-estacion-chosica"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "alta",
+     "nota": null,
+     "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/589739-incremento-del-caudal-del-rio-rimac-estacion-chosica",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "rimac-chosica-2021-01-05",
+     "fecha": "2021-01-05",
+     "valor": 123.1,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://www.gob.pe/institucion/indeci/noticias/323553-indeci-recomienda-medidas-de-preparacion-ante-alerta-roja-del-rio-rimac"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "alta",
+     "nota": null,
+     "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/323553-indeci-recomienda-medidas-de-preparacion-ante-alerta-roja-del-rio-rimac",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "rimac-chosica-2017-04-04",
+     "fecha": "2017-04-04",
+     "valor": 86.32,
+     "unidad": "m³/s",
+     "declarado": null,
+     "desborde": "si",
+     "salida": "despues",
+     "lugar": "Ñaña, sector 27 de Junio: por lo menos 90 viviendas",
+     "km": 17,
+     "tramo": "mismo",
+     "alcance": "viviendas",
+     "confianza": "baja",
+     "nota": "La fuente no da la hora del máximo ni nombra la estación. A las 09:00 del 4 de abril el río ya había bajado a 61,11 m³/s; el desborde empezó cerca de la medianoche siguiente.",
+     "fuenteValor": "https://elcomercio.pe/lima/chosica-reportan-desborde-rio-rimac-nana-412667-noticia/",
+     "fuenteDesborde": "https://diariocorreo.pe/peru/chosica-reportan-desborde-del-rio-rimac-en-nana-741499/"
+    },
+    {
+     "id": "rimac-chosica-2017-03-16",
+     "fecha": "2017-03-16",
+     "valor": 116,
+     "unidad": "m³/s",
+     "declarado": null,
+     "rojoEntonces": {
+      "valor": 100,
+      "quien": "COEN",
+      "fuente": "https://www.mindef.gob.pe/informacion/documentos/BOLETINSESENTAYNUEVE.pdf"
+     },
+     "desborde": "si",
+     "salida": "antes",
+     "lugar": "Carapongo (Lurigancho): cientos de viviendas y cultivos",
+     "km": 21,
+     "tramo": "mismo",
+     "alcance": "viviendas",
+     "confianza": "media",
+     "nota": "Es el pico del 16, a las 19:00. Una nota de las 11:30 ya cuenta que Carapongo estaba bajo el agua.",
+     "fuenteValor": "https://www.mindef.gob.pe/informacion/documentos/BOLETINCOEN73.pdf",
+     "fuenteDesborde": "https://elpopular.pe/actualidad-y-policiales/2017-03-16-carapongo-esta-bajo-el-agua-por-desborde-del-rio-rimac-video"
+    }
+   ]
+  },
+  {
+   "codigo": "472147C4",
+   "nombre": "Charcani",
+   "rio": "Chili",
+   "departamento": "Arequipa",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": null,
+   "noSirve": [],
+   "dicho": null,
+   "cauce": null,
+   "lectura": "sin_rojo_publicado",
+   "desbordeDesde": "chili-charcani-2019-02-21",
+   "enRojo": {
+    "total": 0,
+    "conDesborde": 0,
+    "sinSaberse": 0,
+    "conOtroRojo": 0,
+    "conColorMenor": 0
+   },
+   "texto": "Se desbordó en la crecida del 21 feb 2019, en la que se midieron 197 m³/s. El agua ya había salido con menos: no se sabe con cuánta empezó. Lugar: Tiabaya, Hunter, Uchumayo y Vítor: por lo menos 130 ha y una vivienda. El agua la soltó la represa Aguada Blanca. 197 es el máximo instantáneo; la prensa cuenta el desborde con 180 m³/s. No se halló con cuántos m³/s empieza hoy su rojo.",
+   "respondeAlCaudal": null,
+   "historial": null,
+   "casos": [
+    {
+     "id": "chili-charcani-2019-02-21",
+     "fecha": "2019-02-21",
+     "valor": 197,
+     "unidad": "m³/s",
+     "declarado": null,
+     "desborde": "si",
+     "salida": "con_menos",
+     "lugar": "Tiabaya, Hunter, Uchumayo y Vítor: por lo menos 130 ha y una vivienda",
+     "km": 16,
+     "tramo": "mismo",
+     "alcance": "viviendas",
+     "confianza": "media",
+     "nota": "El agua la soltó la represa Aguada Blanca. 197 es el máximo instantáneo; la prensa cuenta el desborde con 180 m³/s.",
+     "fuenteValor": "https://www.gob.pe/institucion/senamhi/noticias/126616-situacion-hidrologica-del-rio-chili",
+     "fuenteDesborde": "https://www.exitosanoticias.pe/edic-impresa/arequipa-rio-chili-desborda-e-inunda-tierras-agricolas-vivienda-n5650"
+    }
+   ]
+  },
+  {
+   "codigo": "47E09732",
+   "nombre": "La Ardilla",
+   "rio": "Chira",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 1798,
+    "emisor": "ANA",
+    "citado": null,
+    "publicado": "2026-12-24",
+    "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+    "critico": false,
+    "otros": []
+   },
+   "noSirve": [],
+   "dicho": null,
+   "cauce": null,
+   "lectura": "sin_desborde_confirmado",
+   "desbordeDesde": null,
+   "enRojo": {
+    "total": 2,
+    "conDesborde": 0,
+    "sinSaberse": 2,
+    "conOtroRojo": 0,
+    "conColorMenor": 0
+   },
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 1.798 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en 2 crecidas revisadas, y no se sabe si se desbordó cerca de aquí.",
+   "respondeAlCaudal": null,
+   "historial": null,
+   "casos": [
+    {
+     "id": "chira-ardilla-2026-11-27",
+     "fecha": "2026-11-27",
+     "valor": 2465.45,
+     "unidad": "m³/s",
+     "declarado": null,
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": "Medido a las 06:00. La fuente no nombra la estación: se deduce porque usa el mismo rojo. A las 05:00, La Ardilla marcaba 2.076,92 m³/s.",
+     "fuenteValor": "https://www.infobae.com/peru/2026/11/27/emergencia-por-lluvias-extremas-en-piura-y-tumbes-rios-superaron-el-umbral-rojo-y-hay-alerta-de-activacion-de-quebradas/",
+     "fuenteDesborde": null
+    },
+    {
+     "id": "chira-ardilla-2026-02-19",
+     "fecha": "2026-02-19",
+     "valor": 2220.23,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "COEN",
+      "fuente": "https://andina.pe/agencia/noticia-alerta-tumbes-y-piura-rios-alcanzan-umbral-rojo-tras-fuertes-lluvias-y-temen-desbordes-1063669.aspx"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": null,
+     "fuenteValor": "https://andina.pe/agencia/noticia-alerta-tumbes-y-piura-rios-alcanzan-umbral-rojo-tras-fuertes-lluvias-y-temen-desbordes-1063669.aspx",
+     "fuenteDesborde": null
+    }
+   ]
+  },
+  {
+   "codigo": "47E074C0",
+   "nombre": "Hacienda Barrios",
+   "rio": "Bigote",
+   "departamento": "Piura",
+   "unidad": "m³/s",
+   "enVivo": true,
+   "rojo": {
+    "valor": 367,
+    "emisor": "SENAMHI",
+    "citado": null,
+    "publicado": "2023-12",
+    "fuente": "https://www.senamhi.gob.pe/load/file/01403SENA-38.pdf",
+    "critico": false,
+    "otros": [
+     {
+      "valor": 350,
+      "emisor": "ANA",
+      "citado": null,
+      "publicado": "2026-12-24",
+      "fuente": "https://snirh.ana.gob.pe/onrh/Reportes.aspx?R=PRIOS",
+      "critico": false
+     }
+    ]
+   },
+   "noSirve": [],
+   "dicho": null,
+   "cauce": null,
+   "lectura": "sin_desborde_confirmado",
+   "desbordeDesde": null,
+   "enRojo": {
+    "total": 1,
+    "conDesborde": 0,
+    "sinSaberse": 1,
+    "conOtroRojo": 0,
+    "conColorMenor": 0
+   },
+   "texto": "No hay un desborde confirmado cerca de esta estación, con fecha y medida. Eso no prueba que no se desborde. El rojo con que se compara es 367 m³/s, según el SENAMHI (dic 2023). También se publicó: 350 m³/s, según la ANA (leído el 24 dic 2026). Llegó al rojo en una crecida revisada, y no se sabe si se desbordó cerca de aquí.",
+   "respondeAlCaudal": null,
+   "historial": null,
+   "casos": [
+    {
+     "id": "bigote-barrios-2024-02-21",
+     "fecha": "2024-02-21",
+     "valor": 389.47,
+     "unidad": "m³/s",
+     "declarado": {
+      "color": "rojo",
+      "quien": "SENAMHI",
+      "fuente": "https://www.gob.pe/institucion/indeci/noticias/909719-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-bigote-piura"
+     },
+     "desborde": "sin_dato",
+     "salida": null,
+     "lugar": null,
+     "km": null,
+     "tramo": null,
+     "alcance": null,
+     "confianza": "media",
+     "nota": null,
+     "fuenteValor": "https://www.gob.pe/institucion/indeci/noticias/909719-indeci-recomienda-medidas-de-preparacion-ante-crecida-del-rio-bigote-piura",
+     "fuenteDesborde": null
+    }
+   ]
+  }
+ ]
+}

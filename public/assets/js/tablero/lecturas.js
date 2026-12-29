@@ -1,5 +1,5 @@
-// Los documentos públicos del sitio que resume la pestaña «Indicadores»: avisos, boletín, series del océano y memoria de
-// desastres. Son los mismos que usa la portada. Se piden con la sesión abierta, cada uno a su ritmo; si uno falla, queda el
+// Los documentos públicos del sitio que resume la pestaña «Indicadores»: avisos, boletín, series del océano, memoria de
+// desastres (los mismos que usa la portada) y la revisión de estaciones. Se piden con la sesión abierta, cada uno a su ritmo; si uno falla, queda el
 // anterior y su edad se juzga al leerlo.
 import { conPlazo, ESPERA } from './espera.js';
 
@@ -9,6 +9,8 @@ export const LECTURAS = [
   { id: 'avisos', documento: '../data/feed.json', minutos: 10 },
   { id: 'boletin', documento: '../data/boletin.json', minutos: 30 },
   { id: 'series', documento: '../data/dashboard.json', minutos: 60 },
+  { id: 'pluviometros', documento: 'estaciones/pluviometros.json', minutos: 720 },
+  { id: 'desbordes', documento: 'estaciones/desbordes.json', minutos: 720 },
   { id: 'memoria', documento: '../assets/historico/resumen.json', minutos: 720 },
 ];
 

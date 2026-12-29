@@ -120,7 +120,7 @@ function leeOficiales(t) {
 }
 
 /** Las filas de «Indicadores». */
-const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria') });
+const indicadores = () => reune(vista, { boletin: sitio.doc('boletin'), series: sitio.doc('series'), memoria: sitio.doc('memoria'), pluviometros: sitio.doc('pluviometros'), desbordes: sitio.doc('desbordes') });
 
 function nombreZona(docs, codigo) {
   const lugares = [...(docs.externo?.indicadores || []), ...(docs.prospectiva?.pronosticos || [])].map((x) => x.ambito);
