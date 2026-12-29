@@ -120,6 +120,8 @@ function leerEdadSexo(datos, medida, esperado, donde) {
     const s = suma(filas.filter((f) => f.dimension === d).map((f) => f.total));
     if (s !== esperado) throw new Error(`La suma de ${d} no coincide (${s} de ${esperado})`);
   }
+  const rota = filas.find((f) => f.confirmados + f.probables !== f.total);
+  if (rota) throw new Error(`${rota.categoria}: ${rota.confirmados} y ${rota.probables} no suman su total (${rota.total})`);
   return filas;
 }
 

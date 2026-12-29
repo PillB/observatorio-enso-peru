@@ -7,8 +7,11 @@ const INDICES = [
 ];
 const DESDE = '2026-01-01';
 const ES_SALUD = /\b(?:hospital(?:es|ari\w*)?|clinicas?|(?:centro|puesto|establecimiento)s? de salud|postas? (?:medica|de salud)s?|farmac\w*|medicament\w*|ipress|uci|prevencion sanitaria)\b/;
+/** Lo que puede faltar, con las palabras de python/enso/tablero/ext_contraloria.py. «Sin falta de medicinas» no es una falta. */
+const QUE = '(?:medicamentos?|medicinas?|farmacos?|vacunas?|pruebas rapidas|reactivos|insumos)';
+const FALTA = new RegExp(`desabastec|escasez|sin stock|sin ${QUE}|(?<!\\b(?:sin|no hay|no hubo|no hallo) )\\b(?:falta|carecen?|stock insuficiente)\\b[^.;]{0,60}\\b${QUE}\\b|control de farmacos|almacenamiento`);
 const INDICIOS = [
-  ['abastecimiento_medicinas', /desabastec|escasez|sin stock|sin medicamentos|control de farmacos|almacenamiento/],
+  ['abastecimiento_medicinas', FALTA],
   ['interrupcion_atencion', /cerrad|cierre|clausur|suspend|suspension|interrump|paraliz|inoperativ/],
   ['calidad_insumos_equipos', /retiro|defect|falsific|subestandar|control de calidad|equipos viejos|mal estado|vencid/],
   ['infraestructura_servicios', /infraestructura|terreno|colapso|agua potable|oxigeno|residuos|desinfeccion|falla electrica/],

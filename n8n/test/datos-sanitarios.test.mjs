@@ -159,6 +159,15 @@ test('datos sanitarios: si la sala cambia una tabla de provincia, no se publica 
   assert.deepEqual(luego.estado.fallas, [], 'se avisa una vez por corte');
 });
 
+test('datos sanitarios: una fila de edades que no suma su total no se publica aunque los totales cuadren', async () => {
+  const sala = salaFalsa();
+  sala.datos.dengue.lugares['TUMBES - ZARUMILLA'].values['tab-tbl_edad_sexo'].x.tag.attribs.data.Confirmados[0] += 1;
+  const r = armar(await lectura(sala));
+  const mal = filas(r, 'cdc_provincia_cobertura').filter((f) => f.estado !== 'validado');
+  assert.deepEqual(mal.map((f) => [f.provincia, f.formato, f.estado]), [['ZARUMILLA', 'edad', 'rechazado']]);
+  assert.match(mal[0].motivo, /no suman su total/);
+});
+
 test('datos sanitarios: el nombre de un distrito sale sin la llamada a nota al pie', async () => {
   const sala = salaFalsa();
   const d = sala.datos.dengue.lugares['Perú'].values['tab-tbl_dis'].x.tag.attribs.data;
@@ -302,7 +311,9 @@ test('datos sanitarios: los incidentes salen por revisar, sin repetirse y sin ro
   assert.deepEqual(S.leerIndice(cgr, { statusCode: 200, data: 'One moment, please…' }, 'x').estado, 'cambio_de_formato');
   assert.deepEqual(S.leerIndice(cgr, { error: 'timeout' }, 'x').estado, 'caida');
   const aviso = (titulo) => `<li><h3><a href="/institucion/contraloria/noticias/1-x">${titulo}</a></h3><time datetime="2026-12-20"></time>`;
-  for (const [titulo, n] of [['Cierre de centros de salud en Piura', 1], ['Establecimientos de salud sin agua potable', 1], ['Puestos de salud con equipos en mal estado', 1], ['Clausuran una clínica', 1], ['Cierre de una carretera en Piura', 0]]) {
+  for (const [titulo, n] of [['Cierre de centros de salud en Piura', 1], ['Establecimientos de salud sin agua potable', 1], ['Puestos de salud con equipos en mal estado', 1], ['Clausuran una clínica', 1],
+    ['Hospital de Piura: falta de medicamentos', 1], ['Centro de salud sin medicinas', 1], ['Hospital de Tumbes carece de vacunas e insumos', 1], ['Puesto de salud con stock insuficiente de pruebas rápidas', 1],
+    ['Hospital de Piura atiende sin falta de medicamentos', 0], ['Falta de personal en el hospital de Piura', 0], ['Cierre de una carretera en Piura', 0]]) {
     assert.equal(S.leerIndice(cgr, { statusCode: 200, data: aviso(titulo) }, 'x').filas.length, n, titulo);
   }
   const vacio = { pais: { error: 'x', paises: [] }, departamentos: [] };
