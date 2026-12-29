@@ -1,5 +1,9 @@
 # 2026-12-29 · Lagunas glaciares y existencias de medicinas
 
+**Las existencias de medicinas salieron de este cambio.** Las tablas de DIGEMID no las bajó una persona: las leyó un programa, Claude, el 27 de diciembre
+de 2026 por la noche, con el navegador de una computadora del equipo, después de que el sitio rechazara la lectura desde el servidor. El dueño pide que las
+baje una persona. Van en otro cambio cuando alguien las descargue y se comparen. Lo de abajo sobre existencias queda como registro.
+
 Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dónde faltan medicinas.
 
 | Paso | Qué se hizo y qué se concluyó | Prueba |
@@ -9,7 +13,7 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | R2 | En los datos reales, dos de los tres verdes no traen nivel | `test_las_cinco_con_el_color_del_inaigem_y_su_nivel` |
 | R3 | Rutas, abajo | Abajo |
 | R4 | Objeciones, abajo | Abajo |
-| R5 | `ext_lagunas.py`, fila y capa propias; `tablero_existencias.py`, dos capas y dos tablas en Medicinas | `test_tablero_lagunas.py`, `tablero-lagunas.test.mjs`, `test_tablero_existencias.py`, `tablero-existencias.test.mjs` |
+| R5 | `ext_lagunas.py`, fila y capa propias; `tablero_existencias.py`, dos capas y dos tablas en Medicinas | `test_tablero_lagunas.py`, `tablero-lagunas.test.mjs` |
 | R6 | Lista vacía, color desconocido, estación que falta, inactiva, nueva o sin medir | `test_si_la_lista_cambio_no_se_publica_nada` y las demás de ese archivo |
 | R7 | Un documento anterior, sin lagunas, no dice que falten | `seEspera`, en `tablero-reciente.test.mjs` |
 | R9 | La revisión automática y otra del equipo dejaron hallazgos ciertos: una laguna en rojo no llegaba al titular; el mapa daba verde a un departamento con una laguna sin leer; un verde cuya medición no se leyó quedaba al día; un color nuevo en una borraba las cinco; eran 502 los establecimientos sin provincia | `tablero-lagunas.test.mjs`, `test_un_verde_que_no_se_pudo_leer_no_queda_en_verde`, `test_un_color_desconocido_en_una_no_borra_las_demas` |
@@ -44,4 +48,6 @@ Encargo del equipo: que el Tablero muestre la laguna que está en naranja y dón
 | «Carretera Central cortada y Matucana sin luz» | Electricidad | Transporte | `tablero-luz` |
 | Un apagón en rojo anotado a mano | Estaba en la cinta y el titular lo negaba | El titular lo dice; los cortes automáticos siguen sin contar | `tablero-luz` |
 
-Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo, también con las letras de la CI. Con la lectura del 28 de diciembre, 773, y 808 con las letras de la CI: sus textos son más largos. Queda pendiente con lo que ya se pasa en `main`.
+Alto de la pantalla principal en 1366 × 768 con la laguna en naranja, la luz y de uno a cuatro rojos: 768 en el ejemplo y con la lectura del 28 de diciembre.
+Con las letras de la CI, 768 en el ejemplo y 788 a 793 con esa lectura. Para eso, en esa pantalla la tarjeta solo dice «Naranja Lagunas glaciares»: cuáles
+son va en la lista. Lo que falta queda con lo que ya se pasa en `main`.

@@ -7,9 +7,7 @@ import { cambioNivel, cifra, deBoletin, deModelo, nombreDe, PALABRA } from './ci
 import { n } from './capas.js';
 import { ademas, cortesDeAgua, sinPeru } from './cortes.js';
 import { vistaCortes } from './cortes-vista.js';
-import { EN_PROVINCIA, EN_REGION, enOrden } from './existencias.js';
 import { leyenda } from './leyenda.js';
-import { PROVINCIA } from './lugares-peru.js';
 import { leyendaMapa } from './mapa.js';
 import { mirar } from './mirar.js';
 import { sinMedida } from './modelo1.js';
@@ -156,17 +154,7 @@ function detalleLagunas(fila, ahora) {
   return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
 }
 
-const filaExistencia = (nombre) => (x) => html`<tr><th scope="row">${nombre(x.codigo)}</th><td>${x.dice}</td></tr>`;
-const tablaExistencias = (titulo, { son }, nombre, calma) => html`<details class="tb-resto"><summary>${titulo}</summary><table class="tb-tabla"><tbody>${son.map(filaExistencia(nombre))}</tbody></table><p class="tb-nota">${calma}</p></details>`;
-/** Dónde falta medicina: las notas de la Contraloría, que son de unos pocos sitios, y la foto mensual de DIGEMID, que es de casi todos. */
-function detalleMedicinas(fila, ahora) {
-  const { departamentos, provincias } = enOrden();
-  return html`${comun(fila, ahora)}<h3>Existencias, según DIGEMID</h3><p class="tb-nota">Es una foto de cada mes, no de hoy, y no se actualiza sola. Son establecimientos del MINSA y de las regiones; EsSalud no está. Los dos meses se miden distinto y no se comparan.</p>
-    ${tablaExistencias(`Por departamento, ${EN_REGION}: establecimientos con 80 % o menos de sus medicamentos esenciales`, departamentos, (c) => DEP_NAMES[c], `Sin ningún establecimiento en 80 % o menos: ${departamentos.cero.map((x) => DEP_NAMES[x.codigo]).join(', ') || 'ninguno'}.`)}
-    ${tablaExistencias(`Por provincia, ${EN_PROVINCIA}: establecimientos con 60 % o menos de sus productos (${n(provincias.son.length, 'provincia', 'provincias')})`, provincias, (c) => `${PROVINCIA[c]} (${DEP_NAMES[c.slice(0, 2)]})`, `En ${n(provincias.cero.length, 'provincia', 'provincias')} más, ningún establecimiento está en 60 % o menos.`)}`;
-}
-
-const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz, medicinas: detalleMedicinas };
+const PROPIOS = { agua: detalleAgua, transporte: detalleVias, quebradas: conLeyenda, lagunas: detalleLagunas, luz: detalleLuz };
 /** De una dimensión a sus lugares, su fuente y su enlace. ``vista``: la pestaña abierta y los límites del mapa. */
 export const detalleDimension = (fila, ahora, vista) => (PROPIOS[fila.id] ? PROPIOS[fila.id](fila, ahora, vista) : comun(fila, ahora));
 

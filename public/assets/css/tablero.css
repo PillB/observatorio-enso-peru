@@ -324,7 +324,7 @@ button.tb-chip { cursor: help; }
 }
 /* Con una letra más ancha, como DejaVu Sans, los cinco temas hacían bajar la pantalla: se les quita aire, y nada se esconde. */
 @media screen and (min-width: 1100px) { .tb-p1 .tb-tema { padding-block: 0.05rem; } }
-@media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) { .tb-p1 .tb-tema { padding-block: 0; row-gap: 0; } .tb-p1 .tb-nums .tb-tema-mas.tb-mas-junto { margin-block: -1px; } }
+@media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 800px) { .tb-p1 .tb-tema { padding-block: 0; row-gap: 0; } .tb-p1 .tb-nums .tb-tema-mas.tb-mas-junto { margin-block: -1px; } .tb-p1 .tb-mas-junto .tb-mas-texto { display: none; } }
 /* En una ventana baja los renglones se juntan. Nada se esconde: una cifra sin su fuente ni su fecha no sirve. */
 @media screen and (min-width: 1100px) and (min-height: 540px) and (max-height: 680px) {
   .tb-fila, .tb-bloque { padding-block: 0; }

@@ -69,8 +69,6 @@ export const SENTIDO = {
   neumonias: { titulo: 'Neumonía, toda la población', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones de una semana ya cerrada, de todas las edades. No incluye gripes ni otras infecciones respiratorias.', probable: `${MEDIDO} El CDC solo la publica para todo el país.` },
   respiratorias: { titulo: 'Infecciones respiratorias, menores de 5', quien: 'CDC Perú', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: son atenciones ya registradas, solo de menores de 5 años. Un niño puede tener más de un episodio.', probable: `${MEDIDO} El CDC no le pone un nivel de alerta.` },
   medicinas: { titulo: 'Falta de medicinas', quien: 'Contraloría', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Sí: la Contraloría lo encontró en una visita de los últimos 30 días.', probable: `${MEDIDO} Visita pocos establecimientos: donde no hay nota, no se sabe.` },
-  existencias: { titulo: 'Existencias de medicinas', quien: 'DIGEMID, MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Pasaba al cierre de ese mes. Cuenta los establecimientos con 80 % o menos de sus medicamentos esenciales. EsSalud y las clínicas no están.', probable: `${MEDIDO} ${ACUERDO}` },
-  'existencias-provincia': { titulo: 'Existencias por provincia', quien: 'DIGEMID, MINSA', certeza: 'ocurre', que: ['', '', '', ''], pasa: 'Pasaba al cierre de ese mes. Cuenta los establecimientos con 60 % o menos de sus productos, con insumos. Algunos se ubicaron por su red, y los que no tienen provincia solo suman en su departamento.', probable: `${MEDIDO} ${ACUERDO}` },
 };
 
 /** Las dos capas que juntan otras. */

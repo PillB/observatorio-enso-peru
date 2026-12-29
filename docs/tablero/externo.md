@@ -205,11 +205,7 @@ listan como atrasadas hasta 72 horas, con la fecha de la última lectura. Una no
 emergencia y no se entiende se avisa durante siete días. Una declaratoria no dice que ya no haya gas. La escasez de un grifo o de
 una ciudad sin declaratoria no sale aquí: la cuentan la prensa y OSINERGMIN, y se registra a mano.
 
-**Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. Una persona las bajó con su navegador y se guardan
-en `data/tablero/digemid`: el cuadro oficial de noviembre de 2026, por región sanitaria, y el conteo de octubre por provincia, hecho con los archivos por
-establecimiento. **No se actualizan solas**: para un mes nuevo, `python -m tools.tablero_existencias`. No se comparan entre sí: noviembre mide medicamentos esenciales y octubre
-suma insumos. Son del MINSA y de los gobiernos regionales, sin EsSalud. En octubre, 502 de 8694 establecimientos no se ubicaron en una provincia y suman solo en su departamento. No van en este
-documento, sino en la página, y no cuentan en «Dónde coinciden»: son de otro mes. La Contraloría sí
+**Medicinas.** Las existencias por establecimiento (DIGEMID) rechazan la lectura automática y no se rodean. La Contraloría sí
 publica qué encontró en los pocos que visita: donde no hay nota no se sabe, y no se dice «abastecido». La regla lee el título y los
 primeros 520 caracteres. Se etiquetaron a mano las 42 notas del 18 de junio al 21 de diciembre de 2026
 (`python/tests/fixtures/tablero/contraloria-etiquetadas.json`): eligió 11 y acertó en 10, y no dejó fuera ninguna. El error es una

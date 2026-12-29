@@ -3,7 +3,6 @@
 import { DEP_NAMES } from '../lib/departamentos.js';
 import { fmtNumber } from '../lib/format.js';
 import { PALABRA, sinSubir } from './cifras.js';
-import { BAJO_80, enDepartamentos, enProvincias, HASTA_60 } from './existencias.js';
 import { POBLACION, PROVINCIA } from './lugares-peru.js';
 import { GENTE, VIVIENDAS } from './poblacion-distritos.js';
 import { colorPropio, eventosDe } from './reciente.js';
@@ -216,8 +215,6 @@ export const CAPAS = {
   uviclin: { tema: 'sanitario', titulo: 'Camas solo para dengue', lee: ocupacion('camas-uviclin-libres'), niveles: CAMAS, unidad: '% ocupado en las unidades solo para dengue' },
   uci: { tema: 'sanitario', titulo: 'Cuidados intensivos', lee: ocupacion('camas-uci-disponibles'), aparte: true, niveles: CAMAS, unidad: '% de camas UCI ocupadas' },
   medicinas: { tema: 'sanitario', titulo: 'Medicinas', lee: medicinas, niveles: 'nota', unidad: 'Notas de faltantes en 30 días' },
-  existencias: { tema: 'sanitario', titulo: 'Existencias', lee: enDepartamentos, aparte: true, niveles: BAJO_80, unidad: '% de establecimientos con 80 % o menos de sus medicamentos esenciales' },
-  'existencias-provincia': { tema: 'sanitario', titulo: 'Existencias por provincia', lee: enProvincias, aparte: true, niveles: HASTA_60, unidad: '% de establecimientos con 60 % o menos de sus productos' },
   respiratorias: { tema: 'enfermedades', titulo: 'Respiratorias, menores de 5', lee: porCadaNino, aparte: true, niveles: NINOS, unidad: 'Episodios en el año por cada 100 niños menores de 5' },
   diarreas: { tema: 'enfermedades', titulo: 'Diarreas', lee: tasa('diarreas-se', 1e5, DIARREAS, 'episodios por 100 000 habitantes en la semana'), aparte: true, niveles: DIARREAS, unidad: 'Episodios de la semana por 100 000 habitantes' },
 };
