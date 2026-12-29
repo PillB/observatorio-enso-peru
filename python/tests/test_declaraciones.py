@@ -67,7 +67,9 @@ def test_lo_que_se_le_pide_al_gobierno_no_lo_dijo_el_gobierno():
 @pytest.mark.parametrize("titular", [
     "Suben a 56 fallecidos por huaico en San Gabán mientras MTC despliega rescate", "Keiko Fujimori se pronuncia tras huaico que dejó 10 fallecidos en Puno",
     "Fiscalía investiga a gobernador por huaico con 54 fallecidos", "Detienen a alcalde por huaico que dejó 54 muertos",
-    "Transportistas marchan contra el Gobierno por 40 tramos cerrados por huaicos", "Huaico deja 54 fallecidos en obra del MTC", "Evacuación de aguas de lluvias avanza en Piura, informa alcalde"])
+    "Transportistas marchan contra el Gobierno por 40 tramos cerrados por huaicos", "Huaico deja 54 fallecidos en obra del MTC", "Evacuación de aguas de lluvias avanza en Piura, informa alcalde",
+    "Protesta contra el Gobierno reporta 40 tramos cerrados por huaicos", "MTC criticado por Colegio de Ingenieros: huaicos dejan 40 tramos cerrados, informan vecinos",
+    "Alcalde huye mientras vecinos reportan 54 fallecidos por huaico"])
 def test_nombrar_a_una_autoridad_no_es_citarla(titular):
     """Atribuirle una cifra a quien no la dio es peor que no mostrarla."""
     assert (D.tema(titular), D.quien(titular)) == (None, "")
@@ -76,6 +78,7 @@ def test_nombrar_a_una_autoridad_no_es_citarla(titular):
 @pytest.mark.parametrize("titular, tema, quien", [
     ("Puno: Fiscalía informó que se elevó a 56 la cifra de fallecidos tras el huaico en San Gabán", "cifras", "Fiscalía"),
     ("Huaico en San Gabán: cifra de fallecidos sube a 64 según la Fiscalía y alcalde", "cifras", "Fiscalía"),
+    ("Huaico en Puno: alcalde confirma tres fallecidos", "cifras", "Alcalde"),
     ("Más de 1700 personas afectadas con huaicos y lluvias en Arequipa reporta el COER", "cifras", "COER"),
     ("Huaico en San Gabán: “Todavía faltan encontrar seis o siete cuerpos”, afirmó Keiko Fujimori", "cifras", "Keiko Fujimori"),
     ("Arequipa: Fuerzas Armadas evacuaron a 248 personas varadas por derrumbes en la Panamericana Sur", "evacuacion", "Fuerzas Armadas"),
@@ -132,6 +135,8 @@ def test_en_el_tablero_dice_quien_el_texto_el_medio_la_hora_y_el_enlace_sin_ning
     [una] = lectura.indicadores
     assert una["nombre"] == f"«{HUAICOS}» (Diario Correo). Autoridad: Ministro Arnillas"
     assert (una["id"], una["dimension"], una["ambito"]["codigo"], una["datosHasta"], una["enlace"]) == (f"declaracion:{1:016x}", "impacto", "04", "2026-12-28T20:00:00Z", "https://medio.pe/1")
+    [dos] = _lee(_copia([_nota(3, "MTC anuncia ruta alterna entre Lima y Arequipa tras huaicos")])).indicadores
+    assert (dos["ambito"]["codigo"], dos["dimension"]) == ("PE", "transporte")
     assert una["valor"] is None and una["denominador"] is None and una["nivel"] is None and "No está comprobado" in lectura.detalle
 
 
@@ -192,6 +197,13 @@ def test_el_sitio_publica_la_lista_con_el_titular_corregido_y_no_con_el_de_antes
         (sitio / "news" / "feeds.json").write_text(json.dumps(publicado[-1]["feeds"]), encoding="utf-8")
     assert len(publicado[1]["items"]) == 2
     assert [[d["titular"] for d in p["clusters"]["declaraciones"]] for p in publicado] == [[HUAICOS.replace("47", "74")], [HUAICOS]]
+
+
+def test_si_el_medio_vuelve_a_su_primer_titular_vale_el_que_trae_hoy():
+    """El histórico no repite un titular ya visto: su última línea es el de en medio."""
+    hoy, medio = _nota(1, HUAICOS, 5), _nota(2, HUAICOS.replace("47", "74"), 5, link="https://medio.pe/1", first_seen="2026-12-29T00:30:00+00:00")
+    assert [n["title"] for n in N.vigentes([hoy, medio])] == [medio["title"]]
+    assert [n["title"] for n in N.vigentes([hoy, medio], [hoy])] == [g["title"] for g in N.cluster([hoy, medio], AHORA, current=[hoy])] == [HUAICOS]
 
 
 def test_si_la_copia_no_llega_no_queda_un_hueco_por_cada_declaracion():
