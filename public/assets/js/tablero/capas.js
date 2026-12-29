@@ -73,12 +73,15 @@ const deHechos = (familias, conteo, uno, varios) => (lista) => {
   return { deptos, finos: new Map([...finos].map(([c, v]) => [c, { rango: v.rango, dice: n(v.cuantos, uno, varios) }])), corte: 'distrito', de: leidos.length ? leidos : hechos };
 };
 
-/** Con el total del país leído, un departamento sin cuenta es uno donde ninguna empresa registró cortes. Sin él, no se sabe. */
-const cortesDeLuz = deHechos(['luz-sin-retorno'], 'luz-cortes', 'corte', 'cortes');
+/** El color sale solo de los cortes aún sin retorno: ``luz-cortes`` cuenta también los programados y los que ya tienen su retorno anotado. Con el
+ * total del país leído, un departamento sin cuenta es uno donde ninguna empresa registró cortes. Sin él, no se sabe. De una copia sale lo que
+ * trae, y la capa dice que es una copia. */
 function electricidad(lista) {
-  const leido = cortesDeLuz(lista), pais = lista.find((i) => i.familia === 'luz-cortes' && i.ambito.codigo === 'PE' && vivo(i));
-  if (!pais) return leido;
-  return { ...leido, deptos: new Map(TODOS.map((c) => [c, leido.deptos.get(c) || { rango: 0, dice: 'ningún corte registrado' }])), de: [pais] };
+  const cuentas = lista.filter((i) => i.familia === 'luz-cortes' && i.valor !== null), pais = cuentas.find((i) => i.ambito.codigo === 'PE'), hechos = eventosDe(lista, 'luz-sin-retorno');
+  const registrados = new Map(cuentas.map((i) => [i.ambito.codigo, i.valor])), deptos = new Map(pais && vivo(pais) ? TODOS.map((c) => [c, { rango: 0, dice: 'ningún corte registrado' }]) : []);
+  for (const i of enDeptos(cuentas, 'luz-cortes')) if (i.valor) deptos.set(i.ambito.codigo, { rango: 0, dice: n(i.valor, 'corte registrado', 'cortes registrados') });
+  for (const [c, { rango, cuantos }] of junta(hechos, dep, colorPropio)) deptos.set(c, { rango, dice: `${n(Math.max(cuantos, registrados.get(c) || 0), 'corte registrado', 'cortes registrados')}, ${fmtNumber(cuantos)} aún sin retorno` });
+  return { deptos, finos: new Map(), corte: 'departamento', de: pais ? [pais] : hechos, nota: pais && !vivo(pais) ? `${pais.motivo}.` : '' };
 }
 
 /** Una emergencia de suministro sin lugar precisado no pinta ningún departamento: se dice en ``nota``. */

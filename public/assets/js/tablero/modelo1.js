@@ -399,7 +399,7 @@ function luz(lista, sueltos) {
   if (!cuenta || eventosDe(sueltos, 'luz-sin-retorno').length) return null;
   const abiertos = lista.find((i) => i.familia === 'luz-abiertos' && vivo(i))?.valor;
   if (abiertos) return { chip: 'conteo', palabra: 'Conteo', texto: `${fmtNumber(abiertos)} ${abiertos === 1 ? 'corte' : 'cortes'} de luz aún sin retorno; no llegó el detalle`, hora: cuenta.datosHasta, ocurre: true };
-  return { chip: 'conteo', palabra: 'Conteo', texto: cuenta.valor ? `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'corte' : 'cortes'} de luz en 24 horas; ningún imprevisto sigue sin retorno` : 'Las empresas no registraron cortes de luz en 24 horas', hora: cuenta.datosHasta, calma: true };
+  return { chip: 'conteo', palabra: 'Conteo', texto: cuenta.valor ? `${fmtNumber(cuenta.valor)} ${cuenta.valor === 1 ? 'corte' : 'cortes'} de luz en 24 horas; ningún imprevisto de esas 24 horas sigue sin retorno` : 'Las empresas no registraron cortes de luz en 24 horas', hora: cuenta.datosHasta, calma: true };
 }
 
 function rojoPropio(id, lista) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { afuera, alertasRojas, sinRojos, titular } from '../../../public/assets/js/tablero/modelo1.js';
 import { temaDe } from '../../../public/assets/js/tablero/reciente.js';
+import { leeCapas } from '../../../public/assets/js/tablero/capas.js';
 import { detalleDimension } from '../../../public/assets/js/tablero/pantalla1.js';
 
 const AHORA = Date.parse('2026-12-28T13:29:00Z');
@@ -56,7 +57,7 @@ test('una copia se dice en la fila con su hora, y no se muestra en calma', () =>
 
 test('sin ninguno abierto queda en calma, y no se afirma que no hubo cortes', () => {
   const f = fila(cuenta('luz-cortes', 8), cuenta('luz-abiertos', 0), corte('3-10', dep('10', 'Huánuco'), null));
-  assert.deepEqual([f.grupo, f.texto], ['calma', '8 cortes de luz en 24 horas; ningún imprevisto sigue sin retorno']);
+  assert.deepEqual([f.grupo, f.texto], ['calma', '8 cortes de luz en 24 horas; ningún imprevisto de esas 24 horas sigue sin retorno'], 'uno de hace 25 horas y sin hora de retorno va plegado, y la frase no lo niega');
   assert.match(fila(cuenta('luz-cortes', 0), cuenta('luz-abiertos', 0)).texto, /^Las empresas no registraron/);
 });
 
@@ -82,4 +83,18 @@ test('lo anotado a mano sobre luz entra en Electricidad; un poste caído en la v
   const tema = (nombre) => temaDe({ clase: 'manual', dimension: 'transporte', nombre });
   assert.deepEqual(['Tumbes sin luz desde anoche', 'Apagón en Sullana', 'Corte de energía eléctrica en Ica'].map(tema), ['luz', 'luz', 'luz']);
   assert.deepEqual(['Poste de luz caído bloquea la Panamericana', 'Vía cerrada sin fecha de apertura'].map(tema), ['transporte', 'transporte']);
+});
+
+test('en el mapa solo da color un corte aún sin retorno: uno programado o con la luz de vuelta se cuenta, sin color', () => {
+  const capa = (...l) => leeCapas(afuera(docs(l), AHORA)).luz, { deptos } = capa(...DOS, cuenta('luz-cortes', 1, dep('19', 'Pasco')), cuenta('luz-cortes', 3, dep('12', 'Junín')), OLMOS, JUNIN);
+  assert.deepEqual(['19', '12', '14', '01'].map((c) => deptos.get(c).rango), [0, 2, 3, 0]);
+  assert.deepEqual(['19', '12', '01'].map((c) => deptos.get(c).dice), ['1 corte registrado', '3 cortes registrados, 1 aún sin retorno', 'ningún corte registrado']);
+});
+
+test('con una copia y un corte abierto, el mapa y el detalle dicen que es una copia', () => {
+  const motivo = 'Copia con datos hasta el 28/12 a las 05:52: OSINERGMIN no se pudo leer', vieja = { estado: 'atrasado', motivo };
+  const lista = [cuenta('luz-cortes', 8, PE, vieja), cuenta('luz-abiertos', 1, PE, vieja), OLMOS], { luz } = leeCapas(afuera(docs(lista), AHORA));
+  assert.deepEqual([luz.atrasada, luz.nota, luz.deptos.has('01'), luz.deptos.get('14').rango], [true, `${motivo}.`, false, 3]);
+  assert.match(detalleDimension(fila(...lista), AHORA).toString(), new RegExp(`${motivo}[\\s\\S]*<table`));
+  assert.doesNotMatch(detalleDimension(fila(...DOS, OLMOS), AHORA).toString(), /Copia con datos/);
 });

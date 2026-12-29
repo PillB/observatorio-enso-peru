@@ -141,7 +141,8 @@ function detalleVias(fila, ahora, vista) {
 /** Cada corte de luz ya se lista con su lugar: las cuentas por departamento lo repetirían. Quedan si la lista no llegó. */
 function detalleLuz(fila, ahora) {
   const uno = (i) => /^luz-(sin-retorno|otro)$/.test(i.familia), cuentas = (i) => /^luz-(cortes|abiertos)$/.test(i.familia);
-  return comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora);
+  const copia = fila.lista.find((i) => cuentas(i) && i.estado === 'atrasado')?.motivo;
+  return html`${copia ? html`<p class="tb-nota"><strong>${copia}.</strong> Pueden faltar los cortes de después.</p>` : ''}${comun(fila.lista.some(uno) ? { ...fila, lista: fila.lista.filter((i) => !cuentas(i)) } : { ...fila, lista: sinPeru(fila.lista) }, ahora)}`;
 }
 
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;

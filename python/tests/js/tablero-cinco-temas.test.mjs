@@ -104,7 +104,7 @@ test('la electricidad entra como un número más de «Servicios esenciales», co
   assert.deepEqual([x.grande, x.que, x.extra], ['8', 'cortes de luz en 24 horas', '2 aún sin retorno']);
   assert.deepEqual(dondeDe('luz', filas(...l)).lugares.map((d) => [d.codigo, d.valor]), [['14', 5], ['20', 3]]);
   const { deptos } = leeCapas(filas(...l)).luz;
-  assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado', '5 cortes']);
+  assert.deepEqual([deptos.size, deptos.get('01').dice, deptos.get('14').dice], [25, 'ningún corte registrado', '5 cortes registrados']);
 });
 
 test('si OSINERGMIN no respondió se dice «s/d»; con una copia, su cifra va con el motivo, y los demás departamentos no quedan en cero', () => {
