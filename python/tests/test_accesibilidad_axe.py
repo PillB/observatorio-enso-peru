@@ -240,6 +240,15 @@ def _shift(o, delta):
     return o
 
 
+def _vence_uno_por_nivel(segs, hora):
+    """Un departamento de cada nivel ya vencido: la edición es del corte y la página se abre después."""
+    for rank in (3, 2, 1, 0):
+        seg = next((s for s in segs if s["rank"] == rank and s["now"]), None)
+        assert seg or rank == 0, f"la fixture no trae un departamento de nivel {rank}"
+        if seg:
+            seg.update(until=hora, ended=hora, rankLater=0, coming=None)
+
+
 def _con_avisos(root: Path) -> tuple[str, str]:
     from datetime import datetime, timedelta, timezone
 
@@ -255,11 +264,7 @@ def _con_avisos(root: Path) -> tuple[str, str]:
     for rank in (3, 1):  # un rojo y un amarillo que solo se esperan: los cuadros «próx.» y el rayado
         seg = next(s for s in doc["segments"] if s["rank"] == rank and s["now"])
         seg.update(now=False, since=soon)
-    ayer = (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat()
-    for rank in (3, 2, 1, 0):  # y uno de cada nivel ya vencido: la edición es del corte y la página se abre después
-        seg = next((s for s in doc["segments"] if s["rank"] == rank and s["now"]), None)
-        if seg:
-            seg.update(until=ayer, ended=ayer, rankLater=0, coming=None)
+    _vence_uno_por_nivel(doc["segments"], (datetime.now(timezone.utc) - timedelta(hours=3)).isoformat())
     site_feed = json.loads((root / "data" / "feed.json").read_text(encoding="utf-8"))
     alertas = _shift(next(g for g in feed["groups"] if g["id"] == "alertas"), delta)
     site_feed["groups"] = [alertas if g["id"] == "alertas" else g for g in site_feed["groups"]]
