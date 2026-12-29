@@ -74,9 +74,6 @@ código:
 | `data-cortes-agua` | n8n de un colega ([cortes de agua](../n8n/cortes-agua/README.md)) | El detalle de cada corte de agua de la SUNASS |
 | `data-cortes-luz` | n8n de un colega ([cortes de luz](../n8n/cortes-luz/README.md)) | Los cortes de luz del OSINERGMIN |
 | `data-n8n` | Recolector n8n | Las copias que bajó n8n y su `index.json` |
-| `data-cortes-agua` | Un flujo de n8n del equipo, una vez al día si su computadora está encendida | Los cortes de agua de la SUNASS, uno por fila, con distrito, conexiones y horas. La lee `tablero.yml` |
-| `data-vias-mtc` | Un flujo de n8n del equipo, con cada reporte del MTC | Las vías nacionales interrumpidas y restringidas, su histórico y la lista de reportes leídos. La lee `tablero.yml` |
-| `data-cortes-luz` | Un n8n local, a mano: el flujo es una [propuesta](../n8n/cortes-luz/README.md) sin activar | Los cortes de luz de Osinergmin, uno por fila. Nada del sitio la lee todavía |
 | `data-manual` | Function `/api/docs/*` (se crea con la primera subida) | Los PDF que un administrador sube a mano desde `/admin/documentos.html` |
 | `bot/registry/main` | `probe-sources.yml` | Un registro medido que no pasó las pruebas, para revisarlo |
 | `bot/registry-pr/main` | `probe-sources.yml` (se crea la primera vez que GitHub no acepta el push a `main`) | El registro medido que espera un PR |

@@ -38,7 +38,7 @@ minúsculas, números o guiones.
 | 400 | Datos por corregir: `fallas: [{fila, campo, mensaje}]`. No se guardó nada |
 | 401 / 403 | Sin sesión / la cuenta no tiene ese permiso, o la petición viene de otro sitio |
 | 409 | Otra persona guardó antes (`vigente` y `conflictos` traen lo suyo), o el registro no corresponde al modo |
-| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1 MB en la ingesta |
+| 413 | Más de 32 KB por envío, 768 KB en `registros/lote` o 1,5 MB en la ingesta |
 | 422 | Se confirmó tres veces seguidas sin cambios: hay que revisar campo por campo y enviar `revisado: true` |
 | 428 | Falta `expectedRev` (0 si el registro es nuevo) |
 | 429 | Tras 8 ingresos fallidos por usuario o 30 por IP en 15 minutos, o si una cuenta guardaría más de 5000 filas en una hora |
