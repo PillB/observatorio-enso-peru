@@ -25,3 +25,4 @@
 3. Con el teclado se llega a un botón que no se ve. Does not apply: el navegador lo trae a la vista (`test_con_el_teclado_se_llega_al_ultimo_tema…`).
 4. Donde la barra se esconde, nadie sabe que hay más. Fixed: una sombra al pie de las tres secciones, que desaparece al llegar al final (`test_una_sombra_dice…`). La primera versión solo la ponía en «Frente externo»; lo halló la revisión automática.
 5. Aparece una barra a lo ancho. Fixed: la prueba mide las tres secciones también de lado (`test_angostar_frente_externo_no_alarga…`).
+6. En una ventana baja, una sección plegada no se corre y su texto se sale. Fixed: solo lo que se corre deja de empujar la página; una tira la empuja, como antes. La primera versión fijaba el alto y el estado de El Niño caía 76 px sobre «Lo próximo» en 1100 × 545; lo halló la revisión automática (`test_una_seccion_plegada_no_se_sale…`).

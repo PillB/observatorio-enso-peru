@@ -924,10 +924,9 @@ label.tb-ver, .tb-plegar { display: flex; align-items: center; gap: 0.45rem; min
   @container afuera (max-width: 36rem) { .tb-p1 .tb-nums, .tb-p1 .tb-partido { grid-template-columns: minmax(0, 1fr); } }
   /* Con anchos propios la pantalla no crece: cada sección se corre por dentro (T540). Antes, angostar «Frente externo» alargaba toda la página y dejaba el mapa y lo interno estirados.
      «Números arriba» queda como estaba: sus temas van en un renglón y no en una columna. */
-  .tb-main:has(.tb-hoja:not([hidden]) :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz)) { height: 100dvh; }
-  .tb-hoja > :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) { min-height: 0; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols { min-height: 20rem; }
-  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
+  /* Lo que se corre no empuja la página; una tira plegada, que no se corre, sí: en una ventana baja su estado de El Niño caía sobre «Lo próximo». */
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) > .tb-cols > .tb-panel { min-height: 20rem; }
+  :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) :is(.tb-temas, .tb-mapa-y, .tb-bloques) { flex: 1 1 0px; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; /* la sombra de abajo dice que hay más, también donde la barra se esconde */
     background: linear-gradient(transparent, var(--bg-elev) 70%) bottom / 100% 2.4rem no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--fg) 38%, transparent)) left 0 bottom 1px / calc(100% - var(--tb-canal, 0rem)) 0.7rem no-repeat scroll; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-temas { padding-right: 0.5rem; scrollbar-gutter: stable; --tb-canal: 1.4rem; }
   :is(.tb-p1.tb-anchos, .tb-arrastra .tb-p1):not(.tb-d-tira, .tb-d-matriz) .tb-tema { flex-shrink: 0; }

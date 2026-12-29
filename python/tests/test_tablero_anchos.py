@@ -464,3 +464,22 @@ def test_una_sombra_dice_que_hay_mas_debajo_y_se_va_al_llegar_al_final(abre, dia
     caja.evaluate("(e) => { e.scrollTop = e.scrollHeight; }")
     assert caja.evaluate("(e) => e.scrollTop") >= falta - 1
     assert not _se_ve_la_sombra(page, caja)
+
+
+#: Lo que se sale por debajo de su sección, sin contar lo que se alcanza corriéndola.
+BAJO = """() => [...document.querySelectorAll('.tb-hoja:not([hidden]) .tb-p1 .tb-panel')].flatMap((p) => { const pie = p.getBoundingClientRect().bottom;
+  return [...p.querySelectorAll('*')].filter((e) => !e.closest('.visually-hidden, .tb-temas, .tb-mapa-y, .tb-bloques') && e.getClientRects().length && e.getBoundingClientRect().bottom > pie + 1).map((e) => `${p.dataset.seccion}: ${e.className || e.tagName}`); })"""
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+def test_una_seccion_plegada_no_se_sale_por_debajo_en_una_ventana_baja(abre, request, dia_real, letra):  # noqa: F811
+    """La tira no se corre: con el alto fijo, el estado de El Niño caía 76 px sobre «Lo próximo»."""
+    page, _ = abre(dia_real, ancho=1100, alto=545, nav=request.getfixturevalue(letra))
+    malos = {}
+    for plegadas in (["afuera"], ["adentro"], ["mapa"], ["afuera", "mapa"], ["afuera", "adentro"], ["mapa", "adentro"]):
+        for anchos in ({}, {"afuera": 34, "mapa": 46, "adentro": 20}):
+            _pon(page, _vista(plegadas=plegadas, anchos=anchos))
+            if salen := page.evaluate(BAJO):
+                malos[f"{plegadas} {anchos}"] = salen[:4]
+    assert malos == {}
