@@ -50,6 +50,8 @@ semana se corrigió después cerca de 10 % hacia arriba.
 | Dato | Por qué | Qué se muestra |
 |---|---|---|
 | Total nacional de fallecidos y damnificados por lluvias (INDECI) | Sale en notas de prensa, no en una tabla. Su capa del SINPAD respondía sin ninguna emergencia desde junio | «Al menos», sumado de los reportes del COEN (`coen-reportes`), y la fila para anotar el total a mano |
+| Altura del agua en una inundación | Ninguna institución la mide ni la publica | Las hectáreas inundadas que ve el radar en Piura, cada 6 días ([externo](externo.md#tierra-inundada)) |
+| Zonas sin alimentos | Ninguna institución las publica | Los lugares a donde va la ayuda oficial en alimentos ([externo](externo.md#combustible-medicinas-y-precios-por-ciudad)) |
 
 ## Lo que está al día
 
@@ -57,6 +59,7 @@ semana se corrigió después cerca de 10 % hacia arriba.
 |---|---|
 | Varias veces al día | Avisos, lluvia y ríos del SENAMHI; cortes de agua de la SUNASS; vías del MTC; reportes del COEN; notas de la Defensoría; normas del MINEM; notas de la Contraloría; titulares |
 | Una vez al día | Quebradas y lo expuesto (SENAMHI); embalses de la AUTODEMA; camas para dengue (MINSA); defunciones (SINADEF) |
+| Cada 6 días | Tierra inundada en Piura (Copernicus) |
 | De lunes a viernes | Dengue y leptospirosis (CDC); ingreso y precios del mercado mayorista (MIDAGRI) |
 
 ## Lo que una persona en Lima puede revisar a mano

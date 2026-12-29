@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from enso.tablero import ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
+from enso.tablero import ext_alimentos, ext_boletines, ext_camas, ext_coen, ext_contraloria, ext_inundado, ext_lagunas, ext_luz, ext_minem, ext_mtc, ext_mtc_notas, ext_precios, ext_protestas, ext_salud, ext_sitio, ext_sunass, externo  # noqa: E402
 from enso.tablero.ext_base import Contexto, FuenteCaida, desde_iso, pedir_de  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/tablero/externo"
@@ -39,6 +39,7 @@ AHORA = desde_iso("2026-12-24T15:19:00Z")
 SALAS, AHORA_SALAS = ROOT / "tests/fixtures/tablero/externo-salas", desde_iso("2026-12-28T23:40:00Z")
 COEN = ROOT / "tests/fixtures/tablero/externo-coen"
 LAGUNAS = ROOT / "tests/fixtures/tablero/lagunas"
+AYUDA, INUNDADO, DEL_29 = ROOT / "tests/fixtures/tablero/ayuda", ROOT / "tests/fixtures/tablero/inundado", desde_iso("2026-12-29T15:03:00Z")
 PRECIOS = ROOT / "tests/fixtures/tablero/externo-precios"
 DE_SALAS = (ext_coen.lee, ext_boletines.diarreas, ext_boletines.respiratorias, ext_boletines.leptospirosis, ext_salud.dengue, ext_camas.lee, ext_precios.precios)
 #: Lo que piden los dos boletines de precios; ``midagri-lista.html`` a secas es del de abastecimiento.
@@ -160,6 +161,10 @@ def _lagunas(ctx: Contexto):
     return ext_lagunas.lagunas(Contexto(desde_iso("2026-12-29T04:30:00Z"), ctx.pedir, ctx.estado))
 
 
+def _ayuda_por_lugar(ctx: Contexto):
+    return _con_su_conteo(ext_alimentos.ayuda, ext_alimentos.lugar_por_lugar)(ctx)
+
+
 def _con_su_conteo(cuenta: Callable, lista: Callable) -> Callable:
     """Los hechos sueltos salen de lo que acaba de leer el lector de su conteo, sin pedir nada: aquí, los dos seguidos."""
     def lee(ctx: Contexto):
@@ -173,6 +178,7 @@ _JUNTOS = {ext_boletines.LEPTO_PDF.id: _lepto_entera,
               for cuenta, lista in (m.LECTORES for m in (ext_mtc, ext_protestas, ext_sunass, ext_minem, ext_contraloria, ext_luz))},
            ext_mtc_notas.NOTAS.id: _notas_del_mtc,
            ext_lagunas.INAIGEM.id: _lagunas,
+           ext_alimentos.UNA.id: _ayuda_por_lugar,
            ext_sitio.DICHOS.id: _con_su_conteo(ext_sitio.titulares, ext_sitio.dicho_por_autoridades)}
 #: Los boletines en PDF son el respaldo de dos salas: se prueban aparte, porque con la sala en pie nadie los pide.
 RESPALDOS = [(ext_boletines.EDA, ext_boletines._pdf_diarreas), (ext_boletines.IRA, ext_boletines._pdf_respiratorias)]
@@ -180,7 +186,7 @@ LECTORES = [(f, _JUNTOS.get(f.id, lee)) for f, lee in externo.LECTORES] + RESPAL
 
 
 def _archivada(clave: str, url: str) -> bytes:
-    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
+    if carpeta := next((c for empieza, c in (("coen", COEN), ("laguna", LAGUNAS), ("alimentos-", AYUDA), ("inundado", INUNDADO), *((f"midagri-{q}", PRECIOS) for q in DE_PRECIOS)) if clave.startswith(empieza)), None):
         return pedir_de(carpeta)(clave, url)
     try:
         return pedir_de(SALAS)(clave, url)
@@ -188,9 +194,17 @@ def _archivada(clave: str, url: str) -> bytes:
         return pedir_de(FIXTURES)(clave, url)
 
 
+def _hora(lectores: list):
+    """La hora en que se archivó lo que leen: con una anterior sus datos se rechazan como futuros y ningún cambio se prueba. Les pasa a las
+    lagunas, que siguen con la del 24: con la suya aparecen dos cambios callados en el umbral crítico, por arreglar en su lector."""
+    if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores):
+        return AHORA_SALAS
+    return DEL_29 if any(lee in (_ayuda_por_lugar, ext_alimentos.ayuda, ext_inundado.inundado) for _, lee in lectores) else AHORA
+
+
 def _corre(lectores: list, familia: str = "", cambia: Optional[Callable] = None) -> tuple[dict, list[dict], set[str]]:
     """(indicadores por id, eventos, respuestas pedidas) con un cambio aplicado a las respuestas de una familia."""
-    pedidas, ahora = set(), AHORA_SALAS if any(lee in (*DE_SALAS, _notas_del_mtc) for _, lee in lectores) else AHORA
+    pedidas, ahora = set(), _hora(lectores)
 
     def pedir(clave: str, url: str) -> bytes:
         cuerpo = _archivada(clave, url)
