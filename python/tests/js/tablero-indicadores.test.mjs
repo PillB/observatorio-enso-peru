@@ -410,6 +410,12 @@ test('los ríos desbordados bajo el rojo son historia, con el rojo oficial y la 
   assert.match(dice, /1\.?249 m³\/s/);
   assert.match(dice, /1\.?600 m³\/s/);
   assert.ok(dice.includes(doc.aviso) && doc.fuentes.every((x) => dice.includes(x.slice(0, 20))));
+  const con = (salida) => String(deEstaciones('desbordes', { ...doc, estaciones: doc.estaciones.map((e) => ({ ...e, casos: e.casos.map((c) => ({ ...c, salida })) })) }).cuerpo());
+  assert.match(con('antes'), /Ya se había desbordado cuando se midieron 116 m³/);
+  assert.match(con('con_menos'), /con menos agua, cuando se midieron 116 m³/);
+  assert.match(con('despues'), /Se desbordó después de medirse 116 m³/);
+  assert.match(con(null), /Hubo desborde en la crecida en que se midieron 116 m³/);
+  assert.doesNotMatch(con('antes'), /<b>Se desbordó con/, 'no es el caudal con que empezó a salir');
   const conPropuesta = doc.estaciones.filter((e) => e.lectura === 'bajo_el_rojo' && e.propuesta);
   assert.ok(conPropuesta.length && dice.split('Propuesta de este observatorio, no oficial').length === conPropuesta.length + 1);
   const callada = { ...doc, estaciones: doc.estaciones.map((e) => ({ ...e, propuesta: null })) };
