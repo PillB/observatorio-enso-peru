@@ -252,7 +252,7 @@ function sinHolgura({ dengue }, camas) {
 
 /** Una emergencia de suministro que ya tiene fecha: «Suministro de electricidad en emergencia, 034-2026-EM (rige del 01/01/2027 al …)». */
 function emergencias(filas, hoy) {
-  const son = filas.flatMap((f) => f.lista).filter((i) => i.familia === 'emergencia-suministro' && i.estado === 'vigente').map((i) => {
+  const son = filas.flatMap((f) => f.lista).filter((i) => ['emergencia-suministro', 'emergencia-anunciada'].includes(i.familia) && i.estado === 'vigente').map((i) => {
     const [, d, m, a] = /rige del (\d\d)\/(\d\d)\/(\d{4})/.exec(i.nombre) || [];
     return a && `${a}-${m}-${d}` > hoy ? { titulo: i.nombre.split(',')[0], texto: `desde el ${fechaCorta(`${a}-${m}-${d}`)}` } : null;
   }).filter(Boolean);
