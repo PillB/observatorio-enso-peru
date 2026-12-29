@@ -161,19 +161,45 @@ describe('hechos externos de verdad en un sitio que sigue en demostración', () 
     }
   });
 
-  it('un código de agencia del catálogo no entra en ningún texto que lean las pantallas, y no se dice cuál es', async () => {
-    const { sqlite } = env.TABLERO_DB;
-    await conSedes(env);
-    const { sede } = deTipo('sede')[0];
-    for (const codigo of ['PIURA', '120']) sqlite.exec(`INSERT INTO vigentes SELECT demo, tipo, 'sede:${codigo}', rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM vigentes WHERE id = 'sede:${sede}'`);
-    const malos = [[{ hecho: `Se inundó la ${sede}, sin luz` }, 'hecho'], [{ detalle: `cerca de ${sede.toLowerCase()}.` }, 'detalle'], [{ fuente: `Equipo ${sede}` }, 'fuente'],
-      [{ hecho: 'La agencia PIURA cerró' }, 'hecho'], [{ detalle: 'Cajero N.° 120 sin luz' }, 'detalle']];
-    for (const [x, campo] of malos) {
-      const r = await anota(env, quien, hecho(x)), { fallas } = await r.json();
-      assert.deepEqual([r.status, fallas.map((f) => f.campo)], [400, [campo]], JSON.stringify(x));
-      assert.ok(!fallas[0].mensaje.toUpperCase().includes(sede));
-    }
-    assert.equal((await anota(env, quien, hecho({ hecho: 'En Piura hay 120 viviendas con agua', detalle: 'PIURA y Sullana, 120 casas' }))).status, 201);
+  describe('un código de agencia no entra en ningún texto que lean las pantallas', () => {
+    const { sede } = deTipo('sede')[0]; // con letras, guion y cifras
+    let interna, externa;
+    beforeEach(async () => {
+      await conSedes(env);
+      for (const codigo of ['PIURA', '0120']) env.TABLERO_DB.sqlite.exec(`INSERT INTO vigentes SELECT demo, tipo, 'sede:${codigo}', rev, corte, autor, confirmaciones, cuerpo, guardado_en FROM vigentes WHERE id = 'sede:${sede}'`);
+      [interna, externa] = [quien, await entrar(env, 'externo')];
+    });
+    let n = 0;
+    /** [estado, campos con falla, mensaje] de anotar ese cambio. */
+    const prueba = async (c, x) => { n += 1; const r = await anota(env, c, hecho(x), `s${n}`), d = await r.json(); return [r.status, (d.fallas || []).map((f) => f.campo), d.fallas?.[0].mensaje]; };
+
+    it('después de «agencia» o una palabra así, cualquier código con cifras, escrito como sea', async () => {
+      const malos = ['La agencia 0120 cerró', 'Agencia Nº 0120', 'agencia N.º 0120', 'Agencia N° 0120', 'agencia Nro. 0120', 'Agencia número 0120', 'AGENCIA 0120', 'Cajero 0120 sin luz', 'sede con daños: almacén 0120',
+        'Cerraron las agencias 0119, 0121 y 0500', 'la oficina AB‑01', 'la oficina AB–01', 'la agencia\u00a00120', 'la agen\u00adcia 0120', 'agencia ０１２０', 'Llovió. La agencia 0120 cerró'];
+      for (const c of [interna, externa]) for (const m of malos) assert.deepEqual((await prueba(c, { detalle: m })).slice(0, 2), [400, ['detalle']], m);
+      for (const [x, campo] of [[{ hecho: 'Cerró la agencia 0120' }, 'hecho'], [{ fuente: 'Agencia 0120' }, 'fuente'], [{ valor: 2, unidad: 'agencia 0120' }, 'unidad'], [{ ambito: { nivel: 'punto', codigo: 'P1', nombre: 'Agencia 0120' } }, 'ambito.nombre']]) assert.deepEqual((await prueba(externa, x)).slice(0, 2), [400, [campo]]);
+    });
+
+    it('a quien no ve lo interno se le contesta igual si el código existe o no', async () => {
+      const con = async (c) => { const out = []; for (const t of [`La agencia ${c} cerró`, `Se inundó ${c}, sin luz`, `Cajero ${c}`]) out.push(await prueba(externa, { hecho: t })); return out; };
+      assert.deepEqual(await con(sede), await con('DEMO-9999'));
+      assert.deepEqual(await con('0120'), await con('7777'));
+      assert.deepEqual(await con('PIURA'), await con('TACNA'));
+    });
+
+    it('a quien ve lo interno se le suma el catálogo, sin decir cuál es el código', async () => {
+      for (const m of [`Se inundó ${sede}, sin luz`, `cerca de ${sede.toLowerCase()}.`, `cerca de ${sede.replace('-', '‑')}`, `cerca de ${sede.replace(/[A-Z0-9]/g, (x) => String.fromCodePoint(x.codePointAt(0) + 0xFEE0))}`, 'La agencia PIURA cerró']) {
+        const [estado, campos, mensaje] = await prueba(interna, { detalle: m });
+        assert.deepEqual([estado, campos], [400, ['detalle']], m);
+        assert.ok(!mensaje.toUpperCase().includes(sede));
+      }
+      assert.equal((await prueba(interna, { detalle: 'Se inundó DEMO-9999' }))[0], 201);
+    });
+
+    it('lo que no nombra una agencia entra', async () => {
+      const buenos = ['120 viviendas en Piura', 'La RN-1A en el km 45', 'PIURA y Sullana, 0120 casas', 'Cerró la agencia. 120 viviendas sin luz', 'Cerró la agencia y 120 viviendas quedaron sin luz', 'Cerraron 3 agencias en Piura', 'La sede del municipio, a 2 km'];
+      for (const c of [interna, externa]) for (const b of buenos) assert.equal((await prueba(c, { detalle: b }))[0], 201, b);
+    });
   });
 
   it('con hechos de verdad hay que decir si es de verdad: sin «demo» no se guarda nada', async () => {

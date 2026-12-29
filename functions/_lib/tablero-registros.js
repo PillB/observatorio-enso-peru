@@ -61,20 +61,34 @@ function fallasDeLugar(tipo, r, ctx) {
   return fallas;
 }
 
-const palabras = (s) => String(s ?? '').match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) || [];
+/** Como se lee: sin caracteres invisibles, con un solo tipo de guion y sin el «º» de «N.º». */
+const comoSeLee = (s) => String(s ?? '').normalize('NFC').replace(/[º°ª]/g, ' ').normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\u2010-\u2015\u2212]/g, '-');
+/** Donde acaba una oración. El punto de «N. 0120» o «Nro. 0120» no la acaba. */
+const FIN_DE_ORACION = /(?<!(?<!\p{L})(?:n|no|nro|n[uú]m|c[oó]d)\s*)[.!?]\s+|\n/iu;
+const palabras = (s) => s.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu) || [];
 const NOMBRA_SEDE = /^(agencias?|sedes?|cajeros?|almac[eé]n(es)?|oficinas?)$/i;
-/** ¿Alguna palabra es el código de una sede? Un código de solo letras o solo cifras («PIURA», «120») cuenta si antes dice «agencia» o algo así. */
-function nombraSede(texto, sedes) {
-  const todas = palabras(texto).filter((p) => !/^(n|no|nro|c[oó]digo)$/i.test(p));
-  const esCodigo = (p, i) => sedes.has(p.toUpperCase()) && (/\d/.test(p) && /[\p{L}-]/u.test(p) || NOMBRA_SEDE.test(todas[i - 1] ?? ''));
+const ANTES_DEL_CODIGO = /^(n|no|nro|n[uú]m(ero)?s?|c[oó]d(igos?)?)$/i;
+const CIFRA = /\p{N}/u, NO_CIFRA = /[^\p{N}]/u;
+
+/**
+ * ¿La oración nombra una sede por su código? Para quien no ve lo interno decide solo la forma: una palabra con cifras justo después de «agencia»
+ * o algo así, exista o no. Consultarle el catálogo le diría qué códigos existen. `catalogo` es null para esa cuenta.
+ */
+function nombraSede(oracion, catalogo) {
+  const todas = palabras(oracion).filter((p) => !ANTES_DEL_CODIGO.test(p));
+  const esCodigo = (p, i) => {
+    const tras = NOMBRA_SEDE.test(todas[i - 1] ?? ''), cifra = CIFRA.test(p);
+    return (tras && cifra) || (Boolean(catalogo?.has(p.toUpperCase())) && (tras || (cifra && NO_CIFRA.test(p))));
+  };
   return todas.some(esCodigo);
 }
 
 /** Un hecho externo lo lee quien no ve lo interno. No se dice cuál es el código: quien lo escribe quizá tampoco lo ve. */
-function fallasDeInterno(tipo, r, { sedes }) {
+function fallasDeInterno(tipo, r, { sedes, session }) {
   if (tipo !== 'registro_externo') return [];
+  const catalogo = session.interno === true ? sedes : null;
   const textos = [['hecho', r.hecho], ['detalle', r.detalle], ['fuente', r.fuente], ['unidad', r.unidad], ['ambito.nombre', r.ambito.nombre]];
-  return textos.filter(([, s]) => nombraSede(s, sedes)).map(([campo]) => falla(campo, 'Parece nombrar una agencia por su código. Quítelo: aquí no van datos internos.'));
+  return textos.filter(([, s]) => comoSeLee(s).split(FIN_DE_ORACION).some((o) => nombraSede(o, catalogo))).map(([campo]) => falla(campo, 'Parece nombrar una agencia por su código. Quítelo: aquí no van datos internos.'));
 }
 
 /** Un corte unos minutos adelantado se guarda con la hora del servidor; más adelantado es un error. */

@@ -148,8 +148,9 @@ quien no puede ver lo interno. Van los 300 más nuevos y `total` dice cuántos h
 **La nota y el autor.** En `registros`, `historial`, `exportar` y el choque entre dos personas, solo los recibe quien ve lo interno o quien
 escribió esa revisión; los demás reciben `autor: null` y la nota vacía. Si otra cuenta edita el hecho, la nota de antes queda en el historial.
 
-**Códigos de agencia.** `hecho`, `detalle`, `fuente`, `unidad` y el nombre del lugar se rechazan si nombran una sede del catálogo por su código. Uno de
-solo letras o solo cifras cuenta si antes dice «agencia», «sede», «cajero», «almacén» u «oficina»: si no, «120 viviendas» no entraría.
+**Códigos de agencia.** `hecho`, `detalle`, `fuente`, `unidad` y el nombre del lugar se rechazan si, después de «agencia», «sede», «cajero»,
+«almacén» u «oficina», viene una palabra con cifras, exista o no. A quien ve lo interno se le compara además con el catálogo. A quien no lo ve, nunca:
+el rechazo le diría qué códigos existen.
 
 **Una página de antes de estos campos** recibe 409 si va a escribir sobre un hecho que ya los tiene: los borraría.
 
