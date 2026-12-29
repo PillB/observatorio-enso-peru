@@ -168,7 +168,7 @@ su nivel es crítico y podría desbordarse; rojo, que el desborde es inminente.
 
 * **Son cinco: Palcacocha, Carhuacocha, Gangrajanca, Lazohuntay y Upiscocha.** De las demás no se sabe, y el mapa las deja sin dato.
 * **Un verde sin nivel no está comprobado.** El 28 de diciembre de 2026 Palcacocha y Carhuacocha salían en verde sin publicar su nivel, y se dice.
-* **Una que falta en la lista, que figura inactiva o que trae un color desconocido queda sin dato**, no en verde. Una estación nueva se avisa (`tablero-laguna-nueva`).
+* **Una que falta en la lista, que figura inactiva o que trae un color desconocido queda sin dato**, no en verde. Un verde con medición de más de 3 horas queda atrasado. Un color alto se mantiene mientras el INAIGEM lo mantenga, y dice de cuándo es su medición. Una estación nueva se avisa (`tablero-laguna-nueva`).
 * **No reemplaza la alerta del INAIGEM ni la del INDECI.** El Tablero se actualiza cada hora; un aluvión tarda minutos.
 * Gangrajanca pasa a amarillo seguido por el oleaje: 14 veces en noviembre, según su informe mensual.
 

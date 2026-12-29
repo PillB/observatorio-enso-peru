@@ -152,8 +152,8 @@ function detalleLuz(fila, ahora) {
 const conLeyenda = (fila, ahora) => html`${leyenda(fila.id)}${comun(fila, ahora)}`;
 /** Las lagunas en verde van plegadas, pero cuántas se leyeron y cuáles faltan se ve siempre. */
 function detalleLagunas(fila, ahora) {
-  const leidas = fila.lista.filter((i) => i.estado === 'vigente').length;
-  return html`<p class="tb-nota"><strong>${fmtNumber(leidas)} de ${n(fila.lista.length, 'laguna leída', 'lagunas leídas')}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
+  const suyas = fila.lista.filter((i) => i.familia === 'laguna'), leidas = suyas.filter((i) => i.estado === 'vigente').length; // si nunca respondió, hay una sola fila, de la fuente
+  return html`<p class="tb-nota"><strong>${leidas ? `${fmtNumber(leidas)} de ${n(suyas.length, 'laguna leída', 'lagunas leídas')}` : 'No se leyó ninguna laguna'}.</strong> El color es el del INAIGEM. Un nivel crítico no es un desborde, y el Tablero no reemplaza a su alerta.</p>${comun(fila, ahora)}`;
 }
 
 const filaExistencia = (nombre) => (x) => html`<tr><th scope="row">${nombre(x.codigo)}</th><td>${x.dice}</td></tr>`;

@@ -70,10 +70,16 @@ def test_una_nueva_se_avisa():
     assert [c for c, _ in lectura.avisos] == ["tablero-laguna-nueva"] and len(lectura.indicadores) == 5
 
 
-def test_una_medicion_vieja_queda_atrasada_con_su_hora():
-    fila = filas(lee("2026-12-29T07:20:00Z"))
-    assert (fila["Gangrajanca (Huánuco)"]["estado"], fila["Gangrajanca (Huánuco)"]["datosHasta"]) == ("atrasado", "2026-12-29T04:08:25Z")
-    assert fila["Lazohuntay (Junín)"]["estado"] == "vigente"
+def test_un_verde_con_medicion_vieja_queda_atrasado():
+    fila = filas(lee("2026-12-29T12:00:00Z"))["Upiscocha (Cusco)"]
+    assert (fila["estado"], fila["datosHasta"][:10]) == ("atrasado", "2026-12-29")
+
+
+def test_un_color_alto_sigue_aunque_su_estacion_calle_y_dice_de_cuando_es_la_medicion():
+    """La estación puede dejar de transmitir justo durante el evento."""
+    fila = filas(lee("2026-12-29T12:00:00Z", **estaciones(lambda l: [{**e, "semaforo": "rojo"} if "GANG" in e["codigo"] else e for e in l])))["Gangrajanca (Huánuco)"]
+    assert (fila["estado"], fila["valor"]) == ("vigente", 3)
+    assert "medido el 28/12 a las 23:08; la estación no manda nada más nuevo" in fila["nivel"]["texto"]
 
 
 def test_sin_su_nivel_queda_el_semaforo_y_lo_dice():

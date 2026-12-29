@@ -78,3 +78,8 @@ test('una laguna en rojo llega al titular, y también si dejó de medir', () => 
   assert.equal(titular(filas(roja, GANG, ...VERDES)), 'Rojo en Lazohuntay (Junín) por lagunas glaciares');
   assert.match(titular(filas({ ...roja, estado: 'atrasado', motivo: 'sin medir' }, GANG, ...VERDES)), /^Sin dato nuevo de lagunas glaciares: estaba en rojo en Lazohuntay/);
 });
+
+test('si el INAIGEM nunca respondió, el detalle no dice que hay una sola laguna', () => {
+  const nada = { ...LAZO, id: 'inaigem-lagunas:PE', ambito: { nivel: 'nacional', codigo: 'PE', nombre: 'Perú' }, valor: null, nivel: null, estado: 'sin_dato', motivo: 'INAIGEM: no respondió', datosHasta: null };
+  assert.match(detalleDimension(fila(nada), AHORA).toString(), /No se leyó ninguna laguna\./);
+});

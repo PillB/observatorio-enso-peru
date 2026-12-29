@@ -83,13 +83,14 @@ test('lo anotado a mano sobre luz entra en Electricidad; un poste caído en la v
   const tema = (nombre) => temaDe({ clase: 'manual', dimension: 'transporte', nombre });
   assert.equal(temaDe({ clase: 'manual', dimension: 'salud', nombre: 'Aumentan las diarreas en Catacaos, sin luz' }), 'enfermedades');
   assert.deepEqual(['Tumbes sin luz desde anoche', 'Apagón en Sullana', 'Corte de energía eléctrica en Ica'].map(tema), ['luz', 'luz', 'luz']);
-  assert.deepEqual(['Poste de luz caído bloquea la Panamericana', 'Vía cerrada sin fecha de apertura'].map(tema), ['transporte', 'transporte']);
+  assert.deepEqual(['Poste de luz caído bloquea la Panamericana', 'Vía cerrada sin fecha de apertura', 'Huaico bloquea la Carretera Central y deja sin luz a Matucana', 'Puente colapsado en Chosica; la zona sigue sin luz'].map(tema), Array(4).fill('transporte'));
+  assert.equal(tema('Puente Piedra sin luz desde anoche'), 'luz', 'un distrito no es un puente');
 });
 
 test('en el mapa solo da color un corte aún sin retorno: uno programado o con la luz de vuelta se cuenta, sin color', () => {
   const capa = (...l) => leeCapas(afuera(docs(l), AHORA)).luz, { deptos } = capa(...DOS, cuenta('luz-cortes', 1, dep('19', 'Pasco')), cuenta('luz-cortes', 3, dep('12', 'Junín')), OLMOS, JUNIN);
   assert.deepEqual(['19', '12', '14', '01'].map((c) => deptos.get(c).rango), [0, 2, 3, 0]);
-  assert.deepEqual(['19', '12', '01'].map((c) => deptos.get(c).dice), ['1 corte registrado en 24 horas', '3 cortes registrados en 24 horas, 1 aún sin retorno', 'ningún corte registrado en 24 horas']);
+  assert.deepEqual(['19', '12', '01'].map((c) => deptos.get(c).dice), ['1 corte registrado en 24 horas', '3 cortes registrados en 24 horas; aún sin retorno, contando anteriores: 1', 'ningún corte registrado en 24 horas']);
 });
 
 test('con una copia y un corte abierto, el mapa y el detalle dicen que es una copia', () => {

@@ -15,7 +15,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Callable, NamedTuple, Optional
 
-from .ext_base import Contexto, EscalaCambiada, Fuente, FuenteCaida, Lectura, _json, ambito, campo, desde_iso, horas, hueco, indicador, iso, no_futura, numero
+from .ext_base import LIMA, Contexto, EscalaCambiada, Fuente, FuenteCaida, Lectura, _json, ambito, campo, desde_iso, horas, hueco, indicador, iso, no_futura, numero
 
 VISOR = "https://cenmgem.inaigem.gob.pe/monitoreo-tiempo-real"
 API = "https://monitoreo-api.inaigem.gob.pe/api/public/stations"
@@ -79,19 +79,29 @@ def _nivel(color: str, dice: str) -> dict:
     return {"rango": COLORES[color], "texto": f"{color.capitalize()}: {dice}", "escala": ESCALA, "original": color}
 
 
-def _fila(ctx: Contexto, e: dict) -> dict:
-    """Un color alto vale aunque no se pueda leer el nivel, y lo dice; un verde, no. Con una medición vieja, tampoco: es de cuando se midió."""
-    codigo, color = e["codigo"], e["semaforo"]
-    clave = f"laguna-{LAGUNAS[codigo].nombre.lower()}.json"
+def _lee_medida(ctx: Contexto, e: dict) -> tuple[Optional[datetime], str]:
+    """(hora de la medición, si la hay; lo que dice)."""
+    clave = f"laguna-{LAGUNAS[e['codigo']].nombre.lower()}.json"
     try:
-        medida, dice = _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora), "sin nivel publicado"
+        return _medida(ctx.pedir(clave, f"{API}/{int(numero(campo(e, 'id'), 'estación'))}/map-state"), clave, ctx.ahora) or (None, "sin nivel publicado")
     except FuenteCaida:
-        medida, dice = None, SIN_LEER
+        return None, SIN_LEER
+
+
+def _fila(ctx: Contexto, e: dict) -> dict:
+    """Un color alto vale aunque su medición falte o sea vieja, y lo dice: la estación puede callar justo en el evento, y el INAIGEM lo
+    mantiene en su lista. Un verde, no: sin medición de estas horas no se sabe."""
+    codigo, color = e["codigo"], e["semaforo"]
+    hasta, dice = _lee_medida(ctx, e)
+    tarde = None
+    if hasta and horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA:
+        if color == "verde":
+            tarde = "La estación no manda una medición nueva hace más de 3 horas"
+        else:
+            hasta, dice = None, f"{dice}, medido el {hasta.astimezone(LIMA):%d/%m a las %H:%M}; la estación no manda nada más nuevo"
     if dice == SIN_LEER and color == "verde":
         return _falta(codigo, SIN_COMPROBAR)
-    hasta, dice = medida or (ctx.ahora, dice)
-    tarde = "La estación no manda una medición nueva hace más de 3 horas" if horas(ctx.ahora, hasta) > MAX_HORAS_MEDIDA else None
-    return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta, nivel_=_nivel(color, dice), atrasado=tarde)
+    return indicador(f"laguna:{codigo}", "rios", NOMBRE, "nivel", INAIGEM, _donde(codigo), COLORES[color], hasta or ctx.ahora, nivel_=_nivel(color, dice), atrasado=tarde)
 
 
 def _estaciones(ctx: Contexto) -> list[dict]:

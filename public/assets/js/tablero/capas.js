@@ -98,7 +98,7 @@ function electricidad(lista) {
   const cuentas = lista.filter((i) => i.familia === 'luz-cortes' && i.valor !== null), pais = cuentas.find((i) => i.ambito.codigo === 'PE'), hechos = eventosDe(lista, 'luz-sin-retorno');
   const registrados = new Map(cuentas.map((i) => [i.ambito.codigo, i.valor])), deptos = new Map(pais && vivo(pais) ? TODOS.map((c) => [c, { rango: 0, dice: 'ningún corte registrado en 24 horas' }]) : []);
   for (const i of enDeptos(cuentas, 'luz-cortes')) if (i.valor) deptos.set(i.ambito.codigo, { rango: 0, dice: EN_24(i.valor) });
-  for (const [c, { rango, cuantos }] of junta(hechos, dep, colorPropio)) deptos.set(c, { rango, dice: registrados.get(c) >= cuantos ? `${EN_24(registrados.get(c))}, ${fmtNumber(cuantos)} aún sin retorno` : `${n(cuantos, 'corte', 'cortes')} aún sin retorno` });
+  for (const [c, { rango, cuantos }] of junta(hechos, dep, colorPropio)) deptos.set(c, { rango, dice: registrados.get(c) ? `${EN_24(registrados.get(c))}; aún sin retorno, contando anteriores: ${fmtNumber(cuantos)}` : `${n(cuantos, 'corte', 'cortes')} aún sin retorno` });
   return { deptos, finos: new Map(), corte: 'departamento', de: pais ? [pais] : hechos, nota: pais && !vivo(pais) ? `${pais.motivo}.` : '' };
 }
 
