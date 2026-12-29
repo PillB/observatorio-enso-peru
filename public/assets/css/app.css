@@ -197,8 +197,10 @@ h2.h3 { font-size: 1.05rem; }
 .chip-watch { background: var(--watch-bg); color: var(--watch); border-color: color-mix(in srgb, var(--watch) 35%, transparent); }
 .chip-alert { background: var(--alert-bg); color: var(--alert); border-color: color-mix(in srgb, var(--alert) 35%, transparent); }
 .chip-na { background: var(--na-bg); color: var(--na); border-color: color-mix(in srgb, var(--na) 30%, transparent); }
-.chip-warm { background: var(--warm-soft); color: var(--warm); }
-.chip-cool { background: var(--cool-soft); color: var(--cool); }
+/* Con una fuente más ancha (GitHub usa DejaVu) y el texto al doble, «Comunicados» no cabía en un teléfono chico. */
+.card > h2 { overflow-wrap: anywhere; }
+.chip-warm { background: var(--warm-soft); color: var(--warm); white-space: normal; }
+.chip-cool { background: var(--cool-soft); color: var(--cool); white-space: normal; }
 .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--bg-sunk); color: var(--fg-3); vertical-align: middle; letter-spacing: 0.02em; }
 .tag-prelim { background: var(--watch-bg); color: var(--watch); }
 .tag-stale { background: var(--alert-bg); color: var(--alert); }

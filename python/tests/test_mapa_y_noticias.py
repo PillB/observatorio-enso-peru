@@ -505,8 +505,11 @@ def test_con_el_texto_al_doble_nada_se_sale_de_un_telefono_chico(site, browser, 
         while pg.locator("#fg-alertas-list [data-lista-mas]:visible").count():
             pg.locator("#fg-alertas-list [data-lista-mas]").click()
         pg.evaluate("document.documentElement.style.fontSize = '200%'")
-        pg.wait_for_timeout(300)
-        assert pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0
+        # Con la fuente del sistema y con una ancha, la de GitHub: solo con esa se salían 40 px y aquí no se veía.
+        for fuente in ("", "DejaVu Serif"):
+            pg.evaluate("f => document.querySelectorAll('main *, header *').forEach((e) => { e.style.fontFamily = f; })", fuente)
+            pg.wait_for_timeout(300)
+            assert pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, fuente
 
 
 # --- El teclado, el dedo y el cuadro ------------------------------------------------------------------------------
@@ -625,9 +628,11 @@ def test_con_el_dedo_no_se_abre_el_cuadro(site, browser, dia, noticias):  # noqa
     with abre(browser, base, dia, noticias, tam=TELEFONO) as pg:
         for dep in ("21", "08", "15"):
             pg.locator(".amap-svg").evaluate("(e) => e.scrollIntoView({ block: 'center' })")
+            # Un punto de adentro, no del borde: ahí el navegador le da el toque al departamento de al lado.
             x, y = pg.evaluate("""(d) => { const p = document.querySelector(`path.dep[data-dep="${d}"]`), r = p.getBoundingClientRect();
+              const suyo = (x, y) => document.elementFromPoint(x, y)?.closest?.('[data-dep]')?.dataset.dep === d;
               for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) { const x = r.left + r.width * i / 20, y = r.top + r.height * j / 20;
-                if (document.elementFromPoint(x, y)?.closest?.('[data-dep]')?.dataset.dep === d) return [x, y]; } }""", dep)
+                if ([[0, 0], [-10, 0], [10, 0], [0, -10], [0, 10]].every(([a, b]) => suyo(x + a, y + b))) return [x, y]; } }""", dep)
             pg.touchscreen.tap(x, y)
             _espera_que(pg, "(d) => location.hash.includes(`dep=${d}`)", dep)
             expect(pg.locator(".amap-tip")).to_be_hidden()
