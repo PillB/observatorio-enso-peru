@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -16,6 +17,9 @@ from tests.test_tablero_externo import validar
 COEN = Path(__file__).resolve().parent / "fixtures/tablero/externo-coen"
 AHORA = "2026-12-29T00:30:00Z"
 INDICE = json.loads((COEN / "coen-indice.json").read_text())
+
+
+NUMEROS = [re.search(r"(1[78]\d{3})", e["url"])[1] for e in INDICE["entries"] if re.search(r"(1[78]\d{3})", e["url"])]
 
 
 def clave(numero: str) -> str:
@@ -142,6 +146,37 @@ def test_sin_el_programa_de_los_pdf_lo_dice(monkeypatch):
     with pytest.raises(FuenteCaida) as cae:
         ext_coen.texto(b"%PDF-1.7")
     assert "poppler" in cae.value.tecnico
+
+
+@pytest.mark.parametrize("falla", [subprocess.TimeoutExpired("pdftotext", 30), subprocess.CalledProcessError(1, "pdftotext")])
+def test_un_pdf_que_no_se_pudo_convertir_se_vuelve_a_pedir(monkeypatch, falla):
+    def cae(*_, **__):
+        raise falla
+    monkeypatch.setattr(subprocess, "run", cae)
+    estado: dict = {}
+    v, lectura, _ = lee({clave("17810"): b"%PDF-1.7"}, estado=estado)
+    assert v["fallecidos-huaicos:PE"] == 65 and "1 reportes del COEN no llegaron" in lectura.avisos[0][1]
+    assert lee(estado=estado)[0]["fallecidos-huaicos:PE"] == 90
+
+
+def test_sin_ningun_cuadro_leido_no_se_dice_cero_fallecidos():
+    sin_cuadro = {clave(n): re.sub(r"(EVALUACI|DAÑOS).*", "", crudo(n), flags=re.S).encode() for n in NUMEROS}
+    with pytest.raises(FuenteCaida, match="ningún reporte") as cae:
+        lee(sin_cuadro)
+    assert "no se entendió el cuadro" in cae.value.tecnico
+
+
+def test_un_lector_corregido_vuelve_a_leer_lo_que_sigue_en_la_rama(monkeypatch):
+    estado: dict = {}
+    lee(estado=estado)
+    url = next(u for u in estado["coen-reportes"] if "17810" in u)
+    estado["coen-reportes"][url]["total"] = {"fallecidos": 1}
+    assert lee(estado=estado)[0]["fallecidos-huaicos:PE"] == 66, "con el mismo lector no se vuelve a pedir"
+    monkeypatch.setattr(ext_coen, "lector", lambda: "otra")
+    caido = lee({clave("17810"): FuenteCaida("no respondió")}, estado=estado)[0]
+    assert caido["fallecidos-huaicos:PE"] == 66, "si no llega, sigue la lectura anterior"
+    v, _, pedidos = lee(estado=estado)
+    assert v["fallecidos-huaicos:PE"] == 90 and pedidos == ["coen-indice", clave("17810")]
 
 
 def test_el_documento_cumple_el_contrato():

@@ -6,6 +6,7 @@ from __future__ import annotations
 import gzip
 import json
 import shutil
+from datetime import date
 from pathlib import Path
 
 import httpx
@@ -172,10 +173,21 @@ def test_de_una_a_cuatro_personas_nunca_sale_el_numero(lector):
     (lambda d: d["tablas"]["casos"].update(titulo=d["tablas"]["casos"]["titulo"].replace("leptospirosis", "dengue")), "no es la de leptospirosis"),
     (lambda d: d["detalle"]["Total de fallecidos"].append(1), "no suman las de las semanas"),
     (lambda d: d.update(corte="2026-12-30"), "todavía no llega"),
+    (lambda d: d["tablas"]["casos"]["datos"]["Total"].pop(), "departamentos y"),
+    (lambda d: d["tablas"]["hospital"]["datos"].update(Total=[]), "y 0 totales"),
+    (lambda d: d["tablas"]["casos"]["datos"]["1"].clear(), "cambió de forma"),
     (lambda d: d["tablas"].pop("muertes"), "cambió de forma")])
 def test_una_sala_diaria_que_no_cuadra_no_se_publica(cambia, dice):
     with pytest.raises(FuenteCaida, match=dice):
         lee(lambda ctx: ext_diaria.lee(ctx, "leptospirosis"), alterada("cdc-diaria-leptospirosis", cambia))
+
+
+@pytest.mark.parametrize("este, antes, compara", [(0, 0, False), (50, 0, False), (19, 30, False), (20, 20, True)])
+def test_en_enero_un_anio_anterior_en_cero_no_rompe_la_lectura(este, antes, compara):
+    d = json.loads(RESPUESTAS["sala-eda"])
+    s = ext_boletines._Sala(Contexto(desde_iso(AHORA), None, {}), ext_boletines.EDA, ext_salas.EDA, (date(2026, 12, 28), 2026, 50), d)
+    filas = s.anual("diarreas-hospital", "Hospitalizados por diarrea", "personas", (este, antes))
+    assert len(filas) == 1 + compara and filas[0]["id"].startswith("diarreas-hospital")
 
 
 # --- Camas ---------------------------------------------------------------------------------------------------------------

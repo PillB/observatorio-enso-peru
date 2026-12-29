@@ -13,14 +13,18 @@ responde fuera del Perú: el recolector los baja allá y los deja en la rama ``d
 
 from __future__ import annotations
 
+import hashlib
 import re
 import subprocess
 from collections import defaultdict
 from datetime import date, datetime, timedelta
+from functools import lru_cache
+from pathlib import Path
 from typing import Callable, Optional
 from urllib.parse import unquote
 
 from ..geo import key
+from ..historico import coen_cuadro, cosecha
 from ..historico.cosecha import coen_pdf
 from ..textnorm import fold
 from .ext_base import (LIMA, Contexto, Fuente, FuenteCaida, Lectura, _gaz, _json, ambito, campo, codigo_dep, codigo_distrito,
@@ -62,8 +66,8 @@ def texto(cuerpo: bytes) -> str:
         r = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", "-", "-"], input=cuerpo, capture_output=True, timeout=30, check=True)
     except FileNotFoundError as exc:
         raise FuenteCaida("faltó el programa que lee sus reportes", "no está instalado pdftotext (poppler-utils)") from exc
-    except subprocess.SubprocessError:
-        return ""
+    except subprocess.SubprocessError as exc:  # no se guarda: se vuelve a leer en la corrida siguiente
+        raise FuenteCaida("un reporte no se pudo leer", f"pdftotext: {type(exc).__name__}") from exc
     return r.stdout.decode("utf-8", errors="replace")
 
 
@@ -178,13 +182,24 @@ def _publicados(indice: dict) -> dict[str, str]:
     return {e["url"]: e["file"] for e in sorted(peligrosos, key=lambda e: e.get("fetched_at", ""), reverse=True)}
 
 
+@lru_cache(maxsize=1)
+def lector() -> str:
+    """Huella del código que lee un reporte. Si cambia, los que siguen en la rama se vuelven a leer: una corrección del lector tiene que
+    llegar a las cifras que ya se muestran."""
+    h = hashlib.sha256()
+    for ruta in (__file__, cosecha.__file__, coen_cuadro.__file__):
+        h.update(Path(ruta).read_bytes())
+    return h.hexdigest()[:12]
+
+
 def _baja(ctx: Contexto, memoria: dict, publicados: dict[str, str]) -> list[tuple[str, str]]:
-    """Lee los que faltan. Uno que no llega se vuelve a pedir en la corrida siguiente."""
-    faltan = [(u, f) for u, f in publicados.items() if u not in memoria]
+    """Lee los que faltan y los que leyó otra versión del lector. Uno que no llega se vuelve a pedir en la corrida siguiente."""
+    faltan = [(u, f) for u, f in publicados.items() if (memoria.get(u) or {}).get("lector") != lector()]
     fallas = []
     for url, archivo in faltan[:POR_CORRIDA]:
         try:
-            memoria[url] = lee_reporte(texto(ctx.pedir(f"coen/{archivo.rpartition('/')[2]}", RAMA + archivo)))
+            leido = lee_reporte(texto(ctx.pedir(f"coen/{archivo.rpartition('/')[2]}", RAMA + archivo)))
+            memoria[url] = {**(leido or {"grupo": None}), "lector": lector()}
         except FuenteCaida as exc:
             fallas.append(exc.tecnico or str(exc))
     pendientes = len(faltan) - POR_CORRIDA
@@ -243,6 +258,8 @@ def lee(ctx: Contexto) -> Lectura:
         raise FuenteCaida("no llegó ningún reporte de emergencia", dichos[0][1] if dichos else "")
     todas = emergencias(reportes)
     vigentes = [v for v in map(_vale, todas) if v]
+    if not vigentes:  # sin ningún cuadro leído, cero fallecidos sería falso
+        raise FuenteCaida("no se entendió el cuadro de daños de ningún reporte", _avisos(todas, memoria)[0][1])
     desde, hasta = (desde_iso(f(r["hora"] for r in reportes)) for f in (min, max))
     return Lectura(_filas(vigentes, desde, no_futura(hasta, ctx.ahora)), hasta, (len(todas), len(vigentes)), None,
                    [*dichos, *_avisos(todas, memoria)])

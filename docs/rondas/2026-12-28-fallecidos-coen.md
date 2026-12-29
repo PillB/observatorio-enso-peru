@@ -39,3 +39,13 @@ La primera corrida con las fuentes de salud usó 167 de sus 240 segundos en GitH
 SENAMHI gastaron 106 segundos y el dengue, las camas y las defunciones, que se piden después, quedaron sin leer. Los reportes del COEN
 suman pedidos. La lectura tiene ahora 300 segundos, lo que cabe en los 6 minutos de su paso y los 10 de su trabajo. Toda fuente que tarda 15 segundos o más se
 nombra en el registro. Una prueba comprueba que la lectura acabe antes de que GitHub corte el paso.
+
+## Después: la revisión automática
+
+Una revisión automática de los PR 364 y 369 halló cinco fallas, todas ciertas. Cada una tiene su prueba, y 8 mutaciones más fallan.
+
+1. Sin ningún cuadro leído, el Tablero diría cero fallecidos. Fixed: la fuente sale como caída.
+2. Un PDF que no se pudo convertir quedaba guardado como leído. Fixed: se pide otra vez en la corrida siguiente.
+3. Una corrección del lector no llegaba a los reportes ya guardados. Fixed: cada lectura lleva la huella de su lector.
+4. En la sala diaria del CDC, con menos totales que departamentos, los últimos quedaban en cero. Fixed: se rechaza la tabla.
+5. En enero, con cero muertes el año anterior, la división rompía la fuente entera. Fixed: primero se comprueba el mínimo.
