@@ -944,6 +944,23 @@ def test_lo_que_viene_cabe_con_los_textos_mas_largos(abre, request, letra):
     assert page.evaluate(DESBORDES) == []
 
 
+def _con_lluvia_corregida() -> dict:
+    docs = _textos_reales()
+    for q in (q for x in docs["prospectiva"]["pronosticos"] for q in x["probabilidades"] if q["evento"] == "lluvia24h>20mm"):
+        q.update(p=round(min(q["p"], 0.49), 2), pModelo=q["p"])
+    return docs
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
+@pytest.mark.parametrize("ancho, alto", [(1366, 768), (1920, 1080)])
+def test_lo_que_viene_cabe_con_la_lluvia_corregida(abre, request, letra, ancho, alto):
+    """Corregida, el número cambia de nombre («con 40 % o más de lluvia fuerte») y es más largo."""
+    page, _ = abre(_con_lluvia_corregida(), "#/viene", ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
+    assert re.search(r"ciudad(es)? con 40.% o más de lluvia fuerte", page.locator("[data-seccion='previstos']").inner_text())
+    assert page.evaluate(DESBORDES) == []
+
+
 def _salud_larga() -> dict:
     """El mismo mal día con la frase más larga que puede dar la fila de Salud: setiembre, y el dengue sin cambio."""
     docs = _lleno()
