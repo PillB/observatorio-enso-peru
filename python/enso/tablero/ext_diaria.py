@@ -32,6 +32,8 @@ DETALLE, CONFIRMADAS, FALLECIDOS = "tab-tbl_dep", "Relacionados a dengue", "Tota
 #: Hora de Lima del corte que dice la página.
 HORA_CORTE = time(8)
 TOPE_S, ESPERA_S = 60, 45
+#: Las que puede tener un año.
+SEMANAS = 53
 
 
 class Diaria(NamedTuple):
@@ -113,7 +115,7 @@ def convierte(crudo: bytes, enfermedad: str) -> Diaria:
     for que in SALIDAS:
         if not _titulo_de(que, tablas[que]["titulo"], enfermedad, corte.year):
             raise FuenteCaida(f"la tabla de {que} no es la de {enfermedad} de {corte.year}: {str(tablas[que]['titulo'])[:80]!r}")
-    semanas = den_sala._ultima(tablas["casos"]["datos"])
+    semanas = den_sala._ultima(tablas["casos"]["datos"], SEMANAS)  # aquí todas tienen que venir seguidas
     leidas = {que: _tabla(tablas[que], semanas) for que in SALIDAS}
     confirmadas, muertes = sum(d["detalle"][CONFIRMADAS]), sum(d["detalle"][FALLECIDOS])
     if muertes != sum(map(sum, leidas["muertes"].values())) or not 0 <= confirmadas <= muertes:
