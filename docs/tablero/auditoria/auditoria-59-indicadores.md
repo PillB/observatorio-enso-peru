@@ -425,7 +425,7 @@ Es para no partir de cero. No reemplaza la revisión.
 ### Ríos sobre su umbral · `rio-umbral`
 
 - **Qué dice:** Estaciones de río que hoy pasan alguno de sus umbrales (amarillo, naranja o rojo), según el SENAMHI.
-- **Cálculo:** Estaciones en naranja o rojo. Sin historia ni cifra en la página.
+- **Cálculo:** Estaciones sobre cualquiera de sus umbrales: amarillo, naranja o rojo. Sin historia ni cifra en la página.
 - **Código:** `ext_senamhi.py`
 - **Fuente:** SENAMHI, https://www.senamhi.gob.pe/
 - **Unidad y escala:** estaciones. Cuenta de estaciones de río. Solo ríos con estación del SENAMHI.
