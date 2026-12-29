@@ -11,10 +11,13 @@
 
 import { rolesConVista, rolesDelSecreto, ROLES, vistaDeRoles } from './tablero-permisos.js';
 import { fail, noTable, nowIso, readUsers } from './sesion.js';
-import { crearTablas, horaZ } from './tablero-base.js';
+import { crearTablas, horaZ, SOLO_DEL_PANEL } from './tablero-base.js';
 import { limpiezaDeIngresos } from './tablero-ingresos.js';
 
 export const DEL_PANEL = 'panel:';
+/** Lo que se anota en la fila de la sesión: de dónde es la cuenta, para el disparador `sesiones_solo_del_panel`, y sus roles. */
+const DE_DONDE = { panel: DEL_PANEL, rescate: 'rescate:', secreto: '' };
+export const rolDeSesion = (u) => DE_DONDE[u.origen] + u.roles.join(',');
 /** El nombre y el correo de una cuenta dada de baja quedan dos años, lo que el registro debe poder decir de quién fue cada
  * acción (Reglamento de la Ley 29733, art. 46.3). Después queda solo el usuario. */
 const DATOS_DE_BAJA_DIAS = 2 * 366;
@@ -61,7 +64,7 @@ const USUARIO_POSIBLE = /^[a-z0-9._-]{3,32}$/;
 /** La cuenta con la que se entra: manda la de la consola, salvo sobre una de rescate. */
 export async function cuentaDe(env, usuario) {
   const secretas = delSecreto(env);
-  if (esRescate(secretas, usuario)) return secretas[usuario];
+  if (esRescate(secretas, usuario)) return { ...secretas[usuario], origen: 'rescate' };
   const f = USUARIO_POSIBLE.test(usuario) ? await env.TABLERO_DB.prepare('SELECT * FROM cuentas WHERE usuario = ?').bind(usuario).first() : null;
   if (f) return delPanel(f);
   return Object.hasOwn(secretas, usuario) ? secretas[usuario] : null;
@@ -82,6 +85,7 @@ export async function usuariosDe(env) {
 /** Lo de las cuentas que también se borra solo: invitaciones vencidas, y nombre y correo de las bajas viejas. */
 export const limpiezaDeCuentas = ({ TABLERO_DB: db }) => [
   db.prepare('DELETE FROM invitaciones WHERE vence_en <= ?').bind(nowIso()),
+  db.prepare(SOLO_DEL_PANEL),
   limpiezaDeIngresos(db),
   db.prepare('DELETE FROM vistos WHERE token_hash NOT IN (SELECT token_hash FROM sesiones)'),
   db.prepare("UPDATE cuentas SET nombre = NULL, correo = NULL WHERE estado = 'baja' AND correo IS NOT NULL AND cambiada_en < ?")

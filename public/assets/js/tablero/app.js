@@ -1,6 +1,7 @@
 // El tablero: ingreso, consulta cada minuto, dos pantallas y el modo sala. Sin sesión no se dibuja ni un dato.
-import { $, html } from '../lib/dom.js';
+import { $, html, raw } from '../lib/dom.js';
 import { DEP_NAMES } from '../lib/departamentos.js';
+import { laQueToca, lasQueVe, PANTALLAS, porQueOtra, siguiente, sinEnlaces, susBloques } from './acceso.js';
 import { avances } from './avances.js';
 import { avisos } from './avisos.js';
 import { internoQueCuenta } from './afuera.js';
@@ -61,7 +62,9 @@ let cuenta = null; // el usuario que se está mostrando
 let ingresando = false;
 let enPapel = false; // la hoja lleva todas las filas aunque se imprima desde la sala
 
-const pantallaActual = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
+const pedida = () => (subpestana(location.hash) ? 3 : RUTAS[location.hash] || 1);
+const acceso = () => c.estado().acceso;
+const pantallaActual = () => laQueToca(acceso(), pedida());
 const pideJson = (ruta, cuerpo, signal, mas = {}) => fetch(API + ruta, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...mas }, credentials: 'same-origin', body: JSON.stringify(cuerpo) });
 
 const c = consultor({
@@ -109,14 +112,14 @@ function calcula(e) {
   const t = ahora(), { docs } = e;
   const contraste = contrastar(docs, t, { estaciones: estaciones || {} });
   const tablaSedes = agencias(docs, t, estaciones || {});
-  const filas = afuera(docs, t), bloques = conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc());
+  const filas = afuera(docs, t), bloques = susBloques(conAyer(adentro(docs.interno, t, tablaSedes), ayer.doc()), e.acceso);
   for (const x of contraste.lineas) x.zona = nombreZona(docs, x.lugar);
   const delMapa = mapa.sigue(filas);
   return {
     viene: loQueViene(docs, filas, delMapa.capas, t), geo: bordes.datos,
     t, docs, contraste, filas, periodo: propia.periodo(), temas: conPeriodo(conSemaforo(cincoTemas(filas), filas), filas, propia.periodo()), sueltas: contexto(filas), mapa: delMapa, bloques, agencias: tablaSedes, demo: esDemo(docs), proximo: proximo(docs, t), tabla: lluvia(docs, t), dias: diasTabla(t),
     graves: hechosGraves(filas, t), zonas: zonas(docs, t), modelos: modelos(docs.prospectiva, t), medidas: medidas(docs.interno, t), senales: senales(docs, t), agravantes: agravantes(filas, AGRAVANTES), dichos: declaracionesDe(docs, t), avances: propios.lineas(internoQueCuenta(docs), t), corrida: corridaDe(docs.prospectiva, 'ecmwf-ens', t),
-    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
+    comprobado: comprobado(docs.prospectiva), hayInterno: Boolean(docs.interno), sinInterno: !e.acceso.interno, sinProyeccion: !lasQueVe(e.acceso).includes(2), oficiales: leeOficiales(t), tormentas: propios.doc('tormentas') || null,
   };
 }
 
@@ -173,15 +176,15 @@ const elSelector = (va) => (va ? propia.periodos() : '');
 function cabecera(v, e, enPanel) {
   const frase = FRASE[pantallaActual()](v);
   return html`<header class="tb-cab"><div class="tb-cab-1"><h1${String(frase).length > LARGA ? html` class="tb-larga"` : ''}>${frase}</h1>${alLado(v)}${modo.activo() ? '' : propia.marca()}${ejemplo(v.demo, 'tb-ejemplo-g')}</div>
-    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${pestana(1, '#/', 'Cómo amaneció')}${pestana(2, '#/viene', 'Lo que viene')}${pestana(3, '#/detalle', 'Detalle')}${pestana(4, '#/indicadores', 'Indicadores')}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
+    <div class="tb-cab-2">${elSelector([1, 4].includes(pantallaActual()) && !enPanel && !modo.activo())}<ul class="tb-franja">${conSegun(v).map(datoFranja)}</ul><nav class="tb-nav" aria-label="Pantallas">${lasQueVe(e.acceso).map((n) => pestana(n, PANTALLAS[n].href, PANTALLAS[n].nombre))}${SUBPESTANAS.length ? pestana(0, '#/publico', 'Datos públicos') : ''}</nav>
     <div class="tb-botones">${modo.activo() ? '' : propia.boton()}<button type="button" class="tb-btn" data-sala>${modo.activo() ? 'Salir de sala' : 'Modo sala'}</button>${deSala()}<button type="button" class="tb-btn" data-imprimir>Imprimir</button><button type="button" class="tb-btn" data-salir>${e.sesion ? 'Salir' : 'Ingresar'}</button></div></div>
-    <div class="tb-avisos" role="status">${[...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
+    <div class="tb-avisos" role="status">${[...porQueOtra(e.acceso, pedida(), location.hash), ...avisos(e, v.docs, v.t), ...modo.avisos(ahora()), ...(modo.activo() ? [] : propia.avisos())].map((a) => html`<p>${a}</p>`)}</div></header>`;
 }
 
 /** La subpestaña de detalle que pide la dirección. Se arma solo si se mira. */
 function hojaDetalle(e) {
-  const id = subpestana(location.hash);
-  return id ? hoja(3, pantalla3(id, tema(id)), e) : '';
+  const id = subpestana(location.hash) || subpestana('#/detalle');
+  return pantallaActual() === 3 ? hoja(3, pantalla3(id, tema(id), e.acceso.interno), e) : '';
 }
 
 /** «Indicadores» también se arma solo si se mira. */
@@ -197,12 +200,10 @@ function dibujaIngreso(e) {
 
 const SIN_PERMISO = html`Su cuenta carga datos, pero no ve el tablero. Para cargar, abra <a href="../admin/tablero.html">la consola de carga</a>.`;
 
-const NOMBRE_HOJA = { 1: 'Cómo amaneció', 2: 'Lo que viene', 3: 'Detalle', 4: 'Indicadores' };
-
 /** Lo que encabeza cada hoja impresa: sin la fecha entera, un papel de ayer pasa por el de hoy. */
 function paraPapel(n, v, e) {
   const t = new Date(v.t).toISOString();
-  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${NOMBRE_HOJA[n]}${n === 1 ? ` · ${periodoDe(v.periodo).nombre}` : ''} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v, true).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
+  return html`<div class="tb-papel"><b>${FRASE[n](v)}</b><span>${PANTALLAS[n].nombre}${n === 1 ? ` · ${periodoDe(v.periodo).nombre}` : ''} · Impreso el ${fechaCorta(diaLima(v.t))} de ${diaLima(v.t).slice(0, 4)} a las ${reloj(t)}${dichoEjemplo(v.demo) ? ` · ${dichoEjemplo(v.demo).toUpperCase()}` : ''} · ${franja(v, true).map((x) => `${x.que} ${x.cuanto}`).join(' · ')}</span>
     ${avisos(e, v.docs, v.t).map((a) => html`<span>${a}</span>`)}</div>`;
 }
 
@@ -224,7 +225,7 @@ function paraDibujar() {
 }
 
 function dibuja(e) {
-  ayer.sigue(e.sesion);
+  ayer.sigue(e.sesion && e.acceso.interno);
   propios.sigue(e.sesion);
   sitio.sigue(e.sesion);
   const nadie = !e.sesion && !e.docs.externo && !e.docs.prospectiva;
@@ -236,15 +237,17 @@ function dibuja(e) {
   propia.sigue(vista, e.ultima);
   const v = paraDibujar(), enPanel = enSuPanel(v); // el detalle siempre sale de la vista entera
   mapa.deja(v.temas.flatMap((x) => [...x.numeros, ...x.despues].map((y) => y.id)));
-  pantallas.pinta(html`${cabecera(vista, e, enPanel)}
-    ${hoja(1, pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), e)}${hoja(2, pantalla2(v, v.t), e)}
-    ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString());
+  // Las dos primeras van siempre, para el papel; solo las que la cuenta incluye.
+  const siempre = { 1: () => pantalla1({ ...v, selector: elPeriodo(enPanel) }, v.t), 2: () => pantalla2(v, v.t) };
+  pantallas.pinta(sinEnlaces(html`${cabecera(vista, e, enPanel)}
+    ${[1, 2].filter((n) => lasQueVe(e.acceso).includes(n)).map((n) => hoja(n, siempre[n](), e))}
+    ${hojaDetalle(e)}${hojaIndicadores(e)}`.toString(), e.acceso));
   mapa.pinta();
 }
 
 // --- Detalle, sesión y botones ------------------------------------------------------------------------------------
 
-const abre = (titulo, cuerpo, demo = vista.demo) => abrirDetalle($('#detalle'), titulo, cuerpo, demo);
+const abre = (titulo, cuerpo, demo = vista.demo) => abrirDetalle($('#detalle'), titulo, raw(sinEnlaces(html`${cuerpo}`.toString(), acceso())), demo);
 /** Solo las partes que se nombran, para rotular lo que las muestra. */
 const partes = (...ids) => Object.fromEntries(ids.map((k) => [k, vista.demo[k]]));
 const zona = (codigo) => nombreZona(vista.docs, codigo);
@@ -270,7 +273,7 @@ function tema(id) {
 function cuerpoDe(id) {
   const f = vista.filas.find((x) => x.id === id);
   if (f) return { titulo: f.titulo, cuerpo: detalleDimension(f, vista.t, { pestana: pestanas[id], geo: limites.datos }) };
-  if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>Ingrese para verlos.</p>` };
+  if (!vista.hayInterno) return { titulo: 'Sin datos internos', cuerpo: html`<p>${vista.sinInterno ? 'Su cuenta no incluye la información interna. Si la necesita, pídala a quien administra el tablero.' : 'Ingrese para verlos.'}</p>` };
   if (LISTAS[id]) return LISTAS[id]();
   const b = vista.bloques.find((x) => x.id === id);
   return { titulo: b.titulo, cuerpo: detalleBloque(id, b) };
@@ -477,7 +480,7 @@ async function ingresar(ev) {
   }
 }
 
-const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, hora: ahora });
+const modo = sala({ redibuja: () => alDia(), expira: () => expira, pantalla: pantallaActual, siguiente: () => siguiente(acceso(), pantallaActual()), hora: ahora });
 
 function usaTema() {
   try {

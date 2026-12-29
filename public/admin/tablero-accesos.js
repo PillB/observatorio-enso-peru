@@ -23,13 +23,14 @@ export const PERMISOS = [
 ];
 export const IDS_PERMISOS = PERMISOS.map((p) => p.id);
 
-/** Puntos de partida del formulario. No se guardan: lo que vale es lo que queda marcado. */
+/** Puntos de partida del formulario. No se guardan: lo que vale es lo que queda marcado. La primera es la de una cuenta nueva: la que
+ * menos muestra. Administrar no trae pantallas: quien administra no ve la salud del personal si nadie se la da aparte. */
 export const PLANTILLAS = [
-  { id: 'ver', nombre: 'Solo ver, todo', permisos: { roles: [], pantallas: IDS_PANTALLAS, interno: true } },
   { id: 'afuera', nombre: 'Solo ver, sin lo interno', permisos: { roles: [], pantallas: IDS_PANTALLAS, interno: false } },
+  { id: 'ver', nombre: 'Solo ver, todo', permisos: { roles: [], pantallas: IDS_PANTALLAS, interno: true } },
   { id: 'anota', nombre: 'Solo anotar lo externo', permisos: { roles: ['externo'], pantallas: [], interno: false } },
   { id: 'carga', nombre: 'Solo cargar datos', permisos: { roles: ['canales'], pantallas: [], interno: false } },
-  { id: 'admin', nombre: 'Administra', permisos: { roles: ['admin'], pantallas: IDS_PANTALLAS, interno: true } },
+  { id: 'admin', nombre: 'Administra', permisos: { roles: ['admin'], pantallas: [], interno: false } },
 ];
 
 export const USUARIO_RE = /^[a-z0-9._-]{3,32}$/;
@@ -80,6 +81,10 @@ function fallasDePlazo(c, ahora) {
 
 /** Lo que está mal en una cuenta ya normalizada, [] si nada. */
 export const fallasDeCuenta = (c, ahora) => [...fallasDePersona(c), ...fallasDePermisos(c), ...fallasDePlazo(c, ahora)].filter(Boolean);
+
+/** ¿Con esos permisos se lee la salud del personal? Se avisa al darlo y se marca en la lista. Es la misma cuenta que hace el servidor
+ * con sus propias tablas (tablero-permisos.js); una prueba compara las dos en todas las combinaciones. */
+export const leeSalud = ({ roles, pantallas, interno }) => roles.some((r) => r === 'personas' || r === 'seguimiento') || (interno && pantallas.some((p) => p !== 'viene'));
 
 const enumera = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l.at(-1)}`);
 const nombres = (ids, de) => de.filter((x) => ids.includes(x.id)).map((x) => x.nombre);

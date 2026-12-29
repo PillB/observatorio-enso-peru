@@ -200,3 +200,23 @@ def test_accesible(abre, browser, ancho):  # noqa: F811
     page.goto(enlace)
     page.get_by_role("button", name="Crear mi contraseña").wait_for()
     assert _violations(page, _axe_source()) == []
+
+
+def test_dar_la_salud_del_personal_se_avisa_antes_y_queda_a_la_vista(abre):  # noqa: F811
+    page = abre("admin1")
+    a_cuentas(page)
+    llena(page, "Persona Nueva", "persona@prueba.example")
+    aviso = page.locator(".tc-aviso[role=status]")
+    expect(aviso).not_to_contain_text("salud del personal")
+    page.get_by_role("button", name="Administra", exact=True).click()
+    expect(aviso).not_to_contain_text("salud del personal")
+    page.get_by_role("button", name="Solo ver, todo", exact=True).click()
+    expect(aviso).to_contain_text("Lee la salud del personal")
+    page.get_by_role("button", name="Crear y dar la invitación").click()
+    page.get_by_role("button", name="Listo").click()
+    expect(page.locator("[data-usuario='persona']")).to_contain_text("Lee salud del personal")
+    expect(page.locator("[data-usuario='admin1']")).not_to_contain_text("Lee salud del personal")
+    page.get_by_label("Mostrar").select_option(label="Lee salud del personal")
+    expect(page.locator("[data-usuario='persona']")).to_be_visible()
+    page.get_by_role("button", name="Registro de uso").click()
+    expect(page.locator(".tc-tabla")).to_contain_text("Le dio acceso a la salud del personal")

@@ -1,6 +1,6 @@
 // La pestaña «Cuentas», solo para quien administra: quién tiene acceso, a qué, hasta cuándo, y cómo dárselo o quitárselo.
 // La lista de permisos y sus reglas están en tablero-accesos.js; aquí solo se dibujan. El servidor las vuelve a comprobar.
-import { dichoCarga, dichoVe } from './tablero-accesos.js';
+import { dichoCarga, dichoVe, leeSalud } from './tablero-accesos.js';
 import { dichoPlazo, paisDe, SITUACION, veces } from './tablero-cuentas-dichos.js';
 import { formulario } from './tablero-cuentas-form.js';
 import { vistaIngresos, vistaRegistro } from './tablero-cuentas-registro.js';
@@ -15,6 +15,7 @@ const FILTROS = {
   plazo: ['Con plazo', (c) => Boolean(c.vence)],
   atencion: ['Por atender', (c) => c.porRevisar || Boolean(c.paisNuevo) || venceProxima(c) || c.situacion === 'pendiente'],
   sin: ['Sin acceso', (c) => ['baja', 'suspendida', 'vencida'].includes(c.situacion)],
+  salud: ['Lee salud del personal', (c) => leeSalud(c) && !['baja', 'suspendida', 'vencida'].includes(c.situacion)],
   toda: ['Todas', () => true],
 };
 
@@ -101,7 +102,7 @@ const PREGUNTA = {
 const HECHO = { suspender: 'quedó suspendida', baja: 'quedó de baja', invitar: 'tiene una invitación nueva', reactivar: 'quedó activa', revisar: 'quedó revisada', 'cerrar-sesiones': 'ya no tiene sesiones abiertas', crear: 'quedó creada', cambiar: 'quedó guardada' };
 
 function chips(c) {
-  const lista = [[SITUACION[c.situacion], c.situacion === 'activa' ? '' : 'tc-chip-falta'], c.origen === 'rescate' && ['De rescate', ''], c.origen === 'secreto' && ['De Cloudflare', ''], venceProxima(c) && ['Vence pronto', 'tc-chip-falta'],
+  const lista = [[SITUACION[c.situacion], c.situacion === 'activa' ? '' : 'tc-chip-falta'], c.origen === 'rescate' && ['De rescate', ''], c.origen === 'secreto' && ['De Cloudflare', ''], leeSalud(c) && ['Lee salud del personal', ''], venceProxima(c) && ['Vence pronto', 'tc-chip-falta'],
     c.porRevisar && ['Por revisar', 'tc-chip-falta'], c.paisNuevo && [`Entró desde ${paisDe(c.paisNuevo.pais)}`, 'tc-chip-error']];
   return lista.filter(Boolean).map(([t, clase]) => h('span', { class: `tc-chip ${clase}` }, t));
 }
