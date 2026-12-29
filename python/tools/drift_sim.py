@@ -1060,7 +1060,7 @@ def _level_signals(feed_id: str, found: list) -> list[str]:
     for i in found:
         title, summary = i.get("title") or "", i.get("summary") or ""
         sev = SV.severity(feed_id, title, summary)
-        st = SV.level_status(feed_id, SV.kind_of(feed_id, title), title, summary, sev)
+        st = SV.level_status(feed_id, SV.kind_of(feed_id, title, summary), title, summary, sev)
         if st and st["loud"]:
             return ["warning:alert-level-unread"]
     return []

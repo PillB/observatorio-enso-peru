@@ -192,6 +192,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       issues: write
       contents: read
     steps:
@@ -217,4 +218,4 @@ jobs:
           REVISION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mkdir -p ../resultados
-          python -m tools.aviso_pruebas --resultados ../resultados --paso "$PASO" --corrida "$CORRIDA" --revision "$REVISION"
+          python -m tools.aviso_pruebas --resultados ../resultados --paso "$PASO" --corrida "$CORRIDA" --revision "$REVISION" --numero "$GITHUB_RUN_NUMBER"
