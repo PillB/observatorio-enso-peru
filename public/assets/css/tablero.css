@@ -81,7 +81,7 @@
 .tb-panel > header { display: flex; align-items: baseline; gap: 0.6rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--line); }
 .tb-panel h2 { font-size: 1.15rem; white-space: nowrap; }
 .tb-nota { color: var(--fg-3); font-size: 0.82rem; }
-.tb-panel > header .tb-ejemplo { margin-left: auto; }
+.tb-panel > header .tb-ejemplo { margin-left: auto; min-width: 0; white-space: normal; line-height: 1.2; } /* en una columna angosta parte en dos: entera, ensanchaba la página */
 .tb-pie { margin-top: auto !important; padding-top: 0.35rem; color: var(--fg-2); font-size: 0.86rem; }
 .tb-vacio { padding: 1rem 0; color: var(--fg-2); }
 .tb-linea { display: block; color: var(--fg-2); font-size: 0.88rem; }

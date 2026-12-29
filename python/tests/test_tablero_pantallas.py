@@ -220,9 +220,10 @@ PANELES = {  # con solo lo interno inventado, qué rótulo lleva cada panel que 
 
 
 @pytest.mark.browser
+@pytest.mark.parametrize("letra", ["browser", "browser_letras_anchas"])
 @pytest.mark.parametrize(("ancho", "alto", "sala"), [(1366, 768, False), (390, 844, False), (1920, 1080, True)])
-def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, ancho, alto, sala):
-    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto)
+def test_lo_interno_lleva_su_rotulo_en_cada_pantalla_y_lo_de_afuera_no(abre, sitio, request, letra, ancho, alto, sala):
+    page, _ = abre(_solo_demo("interno"), ancho=ancho, alto=alto, nav=request.getfixturevalue(letra))
     if sala:
         page.evaluate("() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error('sin permiso')); }")
         page.get_by_role("button", name="Modo sala").click()
