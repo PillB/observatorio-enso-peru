@@ -8,4 +8,4 @@ Salió de la revisión automática del PR 377, y se comprobó leyendo el código
 
 **Lo que se cede.** La falta se dice por capa y para todo el país. Un departamento sin una de las dos capas, cuando la capa sí llegó, no lleva
 aviso propio: varias fuentes nunca informan de todos los departamentos, y el aviso saldría siempre. Plegado, el mapa nombra solo los temas que
-faltan enteros: en la portátil no cabe otro renglón.
+faltan enteros, y solo si ninguno está en alerta: en la portátil no cabe otro renglón.
