@@ -1049,21 +1049,23 @@ def test_la_frase_nombra_los_peligros_que_sobran_o_los_cuenta():
     assert "por lluvias, huaicos, oleaje y 2 más" in B._levels_text(segs, cuenta)
 
 
-def test_the_email_links_a_department_to_a_notice_at_the_level_it_shows(doc):
-    """Sintético: el aviso de nivel más alto solo tiene la página de su institución, y otro menor tiene una propia."""
-    d = json.loads(json.dumps(doc))
-    seg = next(s for s in d["segments"] if s["rank"] >= 0 and len(s["events"]) > 1 and len(set(s["eventRanks"])) > 1)
-    urls = {}
+def _institution_page_on_top(d: dict) -> tuple[dict, str, str]:
+    """Sintético: el aviso de nivel más alto solo tiene la página de su institución, y los menores una propia."""
+    seg = next(s for s in d["segments"] if s["rank"] >= 0 and len(set(s["eventRanks"])) > 1)
+    by_key = {e["key"]: e for e in d["events"]}
     for k, r in zip(seg["events"], seg["eventRanks"]):
-        e = next(e for e in d["events"] if e["key"] == k)
-        top = r == max(seg["eventRanks"])
-        e["url"] = urls[top] = f"https://example.pe/{'alto' if top else 'menor'}"
-        e.pop("urlOf", None)
-        if top:
-            e["urlOf"] = B.INSTITUTION
+        by_key[k].update(url="https://example.pe/menor", urlOf=None)
+        if r == max(seg["eventRanks"]):
+            by_key[k].update(url="https://example.pe/alto", urlOf=B.INSTITUTION)
+    return seg, "https://example.pe/alto", "https://example.pe/menor"
+
+
+def test_the_email_links_a_department_to_a_notice_at_the_level_it_shows(doc):
+    d = json.loads(json.dumps(doc))
+    seg, alto, menor = _institution_page_on_top(d)
     d["segments"] = [seg]
     h = B.email_html(d, "https://x/")
-    assert urls[True] in h and urls[False] not in h
+    assert alto in h and menor not in h
 
 
 def test_the_events_csv_keeps_the_address_that_was_read(doc):

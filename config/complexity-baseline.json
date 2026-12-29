@@ -145,7 +145,7 @@
   "python/enso/boletin.py::email_html": 45,
   "python/enso/boletin.py::email_text": 11,
   "python/enso/boletin.py::enso_block": 43,
-  "python/enso/boletin.py::events": 23,
+  "python/enso/boletin.py::events": 22,
   "python/enso/boletin.py::fold_departments": 20,
   "python/enso/boletin.py::headline": 33,
   "python/enso/boletin.py::scenario_by_dep": 14,
