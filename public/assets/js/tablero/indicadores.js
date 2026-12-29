@@ -103,7 +103,7 @@ const CONJUNTO = {
   'corte-imprevisto': 'Cortes de agua imprevistos, uno por uno', 'corte-programado': 'Cortes de agua programados, uno por uno', 'corte-anunciado': 'Cortes de agua anunciados, uno por uno', 'corte-desague': 'Cortes de desagüe, uno por uno',
   tramo: 'Vías cerradas, una por una', 'via-limitada': 'Vías con paso restringido, una por una', 'via-demora': 'Vías con demora, una por una', protesta: 'Protestas, una por una',
   'luz-sin-retorno': 'Cortes de luz sin hora de retorno, uno por uno', 'luz-otro': 'Otros cortes de luz, uno por uno',
-  'emergencia-suministro': 'Emergencias de suministro, una por una', 'emergencia-anunciada': 'Emergencias de suministro que aún no empiezan, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
+  'emergencia-suministro': 'Emergencias de suministro, una por una', 'emergencia-anunciada': 'Emergencias de suministro que aún no empiezan, una por una', 'medicina-falta': 'Notas sobre faltantes de medicinas, una por una', 'ayuda-alimento': 'Lugares a donde va la ayuda en alimentos, uno por uno', 'umbral-estacion': 'Lluvia acumulada en estaciones sobre su umbral',
 };
 
 /** De una lista de hechos: los que siguen vigentes, primero el último. Vacía si es una medida o si ninguno rige. */

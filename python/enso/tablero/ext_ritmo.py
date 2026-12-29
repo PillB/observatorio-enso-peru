@@ -100,6 +100,7 @@ RITMOS: dict[str, Ritmo] = {
     "minsa-camas-dengue": Ritmo(24, _tras(30), "Los hospitales declaran sus camas cada mañana"),
     "coen-reportes": Ritmo(24, _tras(30), "Salen varios al día, y los baja nuestro equipo en el Perú"),
     "defunciones": Ritmo(24, _tras(47), "Lo cuenta cada noche nuestro equipo en el Perú"),
+    "copernicus-inundado": Ritmo(6 * 24, _tras(7 * 24), "El satélite pasa por Piura cada 6 días"),
     "defensoria-conflictos": Ritmo(30 * 24, _tras(62 * 24), "Sale cada mes, durante el mes siguiente"),
 }
 #: Las que no llegan directo de la institución: si faltan, lo primero es revisar lo nuestro.

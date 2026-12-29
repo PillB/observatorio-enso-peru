@@ -123,6 +123,7 @@ _PERU = {
 #: Fuentes fijas cuya página explica el dato, pero que se piden a otro servidor (copias oficiales en la nube).
 SERVIDOR = {
     "inaigem-lagunas": ["monitoreo-api.inaigem.gob.pe"],
+    "copernicus-inundado": ["geoserver.gfm.eodc.eu"],
     "autodema-embalses": ["simhei-api.autodema.gob.pe"],
     "minsa-camas-dengue": ["wabi-south-central-us-api.analysis.windows.net"],
     "noaa-goes19-lluvia": ["noaa-enterprise-rainrate-pds.s3.amazonaws.com"], "noaa-gfs-ambiente": ["noaa-gfs-bdp-pds.s3.amazonaws.com"],
@@ -171,6 +172,13 @@ FIJAS: list[tuple[str, str, str, str, str, str, tuple[str, ...], str]] = [
     ("contraloria-medicinas", "alertas", "Notas de sus visitas a establecimientos de salud: medicinas que faltan", "Contraloría",
      "https://www.gob.pe/institucion/contraloria/noticias",
      "Medicinas, en el tablero estratégico. Visita unos pocos establecimientos", _TABLERO, PUBLICA),
+    ("ayuda-alimentaria", "alertas", "Notas sobre alimentos para los afectados: a qué distritos va la ayuda", "PAE, INDECI y MIDIS",
+     "https://www.gob.pe/institucion/pae/noticias",
+     "Alimentos, en el tablero estratégico. Dice a dónde va la ayuda, no dónde falta comida", _TABLERO, PUBLICA),
+    ("copernicus-inundado", "alertas", "Global Flood Monitoring: agua fuera de lo normal que ve el radar de Sentinel-1, cada 6 días", "Copernicus, Servicio de Gestión de Emergencias",
+     "https://global-flood.emergency.copernicus.eu/",
+     "Hectáreas inundadas en Piura, como mínimo, en el tablero estratégico. No ve dentro de las ciudades ni da la altura del agua", _TABLERO,
+     "Copernicus: uso libre; se dice que contiene información modificada del Servicio de Gestión de Emergencias"),
     ("defensoria-notas", "alertas", "Notas diarias de sus intervenciones: protestas y bloqueos", "Defensoría del Pueblo",
      "https://www.defensoria.gob.pe/noticias/", "Problemas sociales, en el tablero estratégico", _TABLERO, PUBLICA),
     ("cdc-diarreas", "alertas", "Sala situacional de diarreas: episodios, hospitalizados y muertes, por departamento y semana", "MINSA, CDC Perú",
