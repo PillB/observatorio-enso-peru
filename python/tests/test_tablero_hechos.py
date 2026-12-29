@@ -23,7 +23,7 @@ JS = ROOT / "python" / "tests" / "js"
 CLAVE_HORA = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
-@pytest.mark.nucleo
+# Sin «nucleo»: es de pantallas. Lo que frena una publicación, quién lee y escribe, está en tablero_hechos.test.mjs (test_api_con_node).
 def test_anotados_con_node():
     r = subprocess.run([_need_node(), "--test", str(JS / "tablero-anotados.test.mjs")], capture_output=True, text=True, timeout=120, check=False)
     assert r.returncode == 0, r.stdout[-6000:]
