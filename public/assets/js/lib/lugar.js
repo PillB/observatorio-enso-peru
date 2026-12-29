@@ -110,9 +110,9 @@ function pon(el, v, avisar) {
 
 /** ``misma``: es la misma dirección, así que vuelve todo. Si es otra, lo que sale de ella manda (el lugar elegido, los
  * filtros) y solo vuelve lo que la persona escribió en un formulario y sigue sin tocar. */
-function vuelveCampo({ sena: s, v, propio }, raiz, misma) {
+function vuelveCampo({ sena: s, v, propio }, raiz, misma, tocados) {
   const el = busca(s, raiz, false);
-  if (!el || el === document.activeElement || valor(el) === v) return;
+  if (!el || el === document.activeElement || tocados?.has(el) || valor(el) === v) return;
   if (misma || (propio && valor(el) === deFabrica(el))) pon(el, v, propio || !ESCRIBE.includes(el.type)); // un buscador no vuelve a buscar solo
 }
 
@@ -137,9 +137,10 @@ function vuelveFoco(s, raiz) {
   if (document.activeElement === document.body) raiz.focus({ preventScroll: true });
 }
 
-/** Repone en la vista ya lista lo que la persona había abierto, escrito y elegido, y su foco. */
-export function repone(lugar, raiz, { misma = true } = {}) {
-  for (const c of lugar.campos || []) vuelveCampo(c, raiz, misma);
+/** Repone en la vista ya lista lo que la persona había abierto, escrito y elegido, y su foco. ``tocados``: los campos que cambió mientras la
+ * vista cargaba. Lo nuevo manda: tras «Reintentar», «Mi zona» volvía al lugar de antes y la elección se perdía sin decirlo. */
+export function repone(lugar, raiz, { misma = true, tocados } = {}) {
+  lugar.campos?.forEach((c) => vuelveCampo(c, raiz, misma, tocados));
   if (misma) for (const s of lugar.pulsados || []) { const b = busca(s, raiz); if (b && apagado(b)) b.click(); }
   vuelveLoAbierto(lugar, raiz);
   vuelveFoco(lugar.foco, raiz);
@@ -157,6 +158,7 @@ let actual = null;
 export function sostiene(raiz, lugar, { firme = true } = {}) {
   actual?.suelta();
   const oyentes = new AbortController();
+  const tocados = new Set(), cambios = new AbortController();
   let el = null, y = null, libre = false, lista = false, cuadro = 0;
   const quita = () => { raiz.style.minHeight = ''; document.body.style.overflowAnchor = ''; if (actual === h) actual = null; };
   // Con el ratón o el dedo, el alto se quita después del clic: quitarlo al apoyar movía el botón bajo el puntero y el
@@ -182,17 +184,19 @@ export function sostiene(raiz, lugar, { firme = true } = {}) {
     /** La vista terminó: vuelve lo abierto, lo escrito y el foco. Lo que eso mueva también se acomoda. */
     termina(opts) {
       if (!libre && lugar.ancla) { const a = busca(lugar.ancla, raiz); if (a) document.dispatchEvent(new CustomEvent('fold:reveal', { detail: a })); }
-      repone(lugar, raiz, opts);
+      cambios.abort(); // lo que se reponga también avisa «change», y no lo hizo la persona
+      repone(lugar, raiz, { ...opts, tocados });
       lleva();
       lista = true;
       if (libre) quita(); else setTimeout(suelta, 1200);
     },
     /** Otra vista ocupa su lugar: no queda nada de esta. */
-    suelta() { lista = true; suelta(); },
+    suelta() { lista = true; cambios.abort(); suelta(); },
   };
   actual = h;
   raiz.style.minHeight = `${lugar.alto || 0}px`;
   document.body.style.overflowAnchor = 'none'; // el navegador también acomoda por su cuenta: dos a la vez se pasan
+  for (const t of ['input', 'change']) raiz.addEventListener(t, (e) => tocados.add(e.target), { capture: true, signal: cambios.signal });
   for (const g of GESTOS) addEventListener(g, suelta, { capture: true, passive: true, signal: oyentes.signal });
   sigue();
   return h;

@@ -216,6 +216,45 @@ def test_los_avisos_y_las_listas_no_esperan_a_la_historia(abre, modo):
     assert not ocultos, f"con el atributo hidden y a la vista: {ocultos}"
 
 
+def test_lo_que_se_elige_mientras_llegan_los_nombres_no_se_pierde(abre):
+    """La lista espera un momento antes de abrir el lugar. Si en ese momento llegaban los nombres, volvía al lugar de antes y
+    la elección se perdía sin decirlo."""
+    p, espera = abre(), []
+    p.route("**/assets/historico/resumen.json", espera.append)
+    p.goto(f"{p.base}#/zona?area=200104")
+    expect(p.locator("#zn-dep")).to_be_enabled(timeout=20000)
+    p.evaluate("""() => { const d = document.querySelector('#zn-dep'); d.value = '14'; d.dispatchEvent(new Event('change', { bubbles: true })); }""")
+    for r in espera:
+        r.continue_()
+    expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque", timeout=20000)
+    assert p.input_value("#zn-dep") == "14" and p.evaluate("location.hash") == "#/zona?area=14"
+
+
+@pytest.mark.parametrize("cuando", ["antes de abrir el lugar", "con el lugar ya abierto"])
+def test_lo_que_se_elige_tras_reintentar_no_vuelve_al_lugar_de_antes(abre, cuando):
+    """«Reintentar» repone al final lo que había en los campos. Pisaba lo que la persona eligió mientras tanto. La lista espera
+    400 ms antes de abrir el lugar, y en cada mitad se perdía algo distinto: la elección, o el nombre en el buscador."""
+    p, espera = abre(), []
+    p.add_init_script("document.addEventListener('view:ready', () => { const d = document.documentElement.dataset; d.listas = Number(d.listas || 0) + 1; })")
+    p.route(HISTORIA, lambda r: r.abort())
+    _zona(p, "200104")
+    expect(p.locator("#data-retry")).to_be_visible(timeout=20000)
+    p.locator("html[data-listas='1']").wait_for(timeout=20000)
+    p.unroute(HISTORIA)
+    p.route(HISTORIA, espera.append)
+    p.click("#data-retry")
+    p.select_option("#zn-dep", "14")
+    if cuando == "con el lugar ya abierto":
+        expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque", timeout=20000)
+    while not espera:
+        p.wait_for_timeout(20)
+    espera.pop().continue_()
+    p.locator("html[data-listas='2']").wait_for(timeout=20000)
+    p.wait_for_timeout(600)  # lo que se reponía abría el lugar de antes 400 ms después
+    expect(p.locator("#zn-lugar")).to_contain_text("Lambayeque")
+    assert p.input_value("#zn-dep") == "14" and "Lambayeque" in p.input_value("#zn-q")
+
+
 def test_sin_el_detalle_por_manzana_se_dice_y_se_puede_reintentar(abre):
     p = abre()
     manzanas = "**/assets/capas/manzanas-riesgo.json"
