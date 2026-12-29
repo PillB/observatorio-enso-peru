@@ -66,14 +66,20 @@ function cuentaAntes(lista) {
 const DE_LEJOS = { diarreas: 'diarrea', respiratorias: 'respiratorias, menores de 5', neumonias: 'neumonía', rios: 'estaciones de río', 'huaicos-vias': 'vías dañadas', agua: 'cortes de agua', transporte: 'vías cerradas', dengue: 'dengue', leptospirosis: 'leptospirosis', camas: 'camas libres', uviclin: 'libres para dengue', 'camas-dengue': 'camas con dengue', medicinas: 'sitios con falta de medicinas' };
 /** Un aviso se cuenta en provincias o en distritos y, si no llegan, en departamentos: la palabra es la de hoy. */
 export const deLejos = ({ id, que, lejos }) => lejos || (['lluvia', 'quebradas'].includes(id) ? `${que.split(' ')[0]} con aviso` : DE_LEJOS[id] || que);
+const masAlto = (l) => Math.max(-1, ...l.map((i) => i.rango ?? -1));
+/** Las provincias o, si no llegaron o su departamento dice algo peor que todas ellas, los departamentos: con la lista cortada, la tarjeta decía «0» y el tema estaba en rojo. */
+function dondeLlueve(vivos) {
+  const de = (nivel) => vivos.filter((i) => i.ambito.nivel === nivel), provincias = de('provincia'), deptos = de('departamento');
+  return provincias.length && masAlto(provincias) >= masAlto(deptos) ? provincias : deptos.length ? deptos : provincias;
+}
 /** Provincias con aviso de lluvia. Sin provincias, los departamentos: es lo que llega cuando no hay ningún aviso. */
 function enLluvia({ lista }) {
   const suyos = lista.filter((i) => i.familia === 'aviso-lluvia'), vivos = suyos.filter(vivo);
-  const provincias = vivos.filter((i) => i.ambito.nivel === 'provincia'), son = provincias.length ? provincias : vivos.filter((i) => i.ambito.nivel === 'departamento');
-  const base = { id: 'lluvia', que: `${provincias.length || !son.length ? 'provincias' : 'departamentos'} con aviso de lluvia naranja o rojo`, certeza: 'aviso', leido: true };
+  const son = dondeLlueve(vivos), calladas = suyos.length - vivos.length;
+  const base = { id: 'lluvia', que: `${son[0]?.ambito.nivel === 'departamento' ? 'departamentos' : 'provincias'} con aviso de lluvia naranja o rojo`, certeza: 'aviso', leido: true };
   if (!son.length) return falta(base, suyos[0] || lista.find((i) => i.fuente === 'senamhi-avisos'));
   const { altos, dice, rango } = porNivel(son);
-  return dado(base, fmtNumber(altos), altos ? dice : 'ninguna zona', son[0], { rango, cambio: cuentaAntes(son), ...enCorto(base, altos, dice) });
+  return dado(base, fmtNumber(altos), altos ? dice : calladas ? 'ninguna de las que llegaron' : 'ninguna zona', son[0], { rango, cambio: cuentaAntes(son), ...enCorto(base, altos, dice) });
 }
 
 /** Una estación que calló estando alta no baja la cuenta sin decirlo: una crecida es justo lo que las deja mudas. */

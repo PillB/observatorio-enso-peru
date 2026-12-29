@@ -145,12 +145,17 @@ export const ultimoRango = (f) => Math.max(rangoDe(f), ...quedaron(f.lista).map(
 
 export const estabaEn = ({ rango, donde }) => `estaba en ${PALABRA[rango].toLowerCase()} en ${donde}`;
 
+/** El aviso de lluvia trae siempre los 25 departamentos, con o sin aviso. Si llegó cortado, que los demás estén en calma no dice nada de los que no vinieron. */
+function deptosSinLeer(lista) {
+  const son = lista.filter((i) => i.familia === 'aviso-lluvia' && i.ambito.nivel === 'departamento'), hay = Object.keys(DEP_NAMES).length;
+  return son.length && son.length < hay ? { nombre: `el aviso de lluvia en ${hay - son.length === 1 ? '1 departamento' : `${hay - son.length} departamentos`}`, institucion: son[0].institucion } : null;
+}
 /** La fila cuando alguna fuente da nivel. Un «sin peligro» con otra fuente de avisos caída no se puede afirmar. */
 function conNivel(lista) {
   const leidos = lista.filter((i) => vivo(i) && i.rango !== null).sort((a, b) => b.rango - a.rango);
   if (!leidos.length) return null;
   const rango = leidos[0].rango;
-  const caida = lista.find((i) => !vivo(i) && daNivel(i));
+  const caida = lista.find((i) => !vivo(i) && daNivel(i)) || deptosSinLeer(lista);
   if (rango === 0 && caida) return { chip: 'sin_dato', palabra: 'Incompleto', texto: `Falta: ${caida.nombre.toLowerCase()} (${caida.institucion})`, hora: leidos[0].datosHasta };
   const peores = leidos.filter((i) => i.rango === rango);
   const donde = rango === 0 ? 'Ninguna zona con aviso' : lugares(peores, lista), texto = rango === 0 ? donde : dondeRigeNivel(peores, lista);
@@ -600,13 +605,17 @@ const sinRespuesta = (externo, ahora) => {
   return (f) => f.lista.some((i) => caidas.has(i.fuente) && (daNivel(i) || DAN_ROJO.has(i.fuente)));
 };
 
+/** Los temas que solo pinta un aviso oficial: sin su dato no se sabe si hay un rojo, aunque la fuente diga que respondió o no haya dejado ni una fila. */
+const DE_AVISO = { lluvia: 'senamhi-avisos', quebradas: 'senamhi-quebradas', rios: 'senamhi-rios' };
+const sinAviso = ({ fuentes }) => (f) => f.chip === 'sin_dato' && fuentes.some((x) => x.id === DE_AVISO[f.id]);
+
 /** Qué dice la cinta cuando no lleva ningún rojo. «Sin rojos» solo se afirma si se leyó todo lo que puede darlo. ``falta`` son los
  * temas en los que puede haber uno que no llegó: se dicen también cuando la cinta lleva los de otros temas. */
 const TEMAS = ['tema', 'temas'];
 export function sinRojos(filas, externo, ahora) {
   if (!externo) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'No llegaron los indicadores de las instituciones.' };
   if (!externo.indicadores.length) return { rotulo: 'Sin dato de avisos ni eventos', texto: 'El documento de las instituciones llegó vacío.' };
-  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), caidos = filas.filter(sinRespuesta(externo, ahora)).map((f) => f.titulo);
+  const callados = filas.filter(rojoCallado(ahora)).map((f) => f.titulo), respuesta = sinRespuesta(externo, ahora), muda = sinAviso(externo), caidos = filas.filter((f) => respuesta(f) || muda(f)).map((f) => f.titulo);
   const falta = [...new Set([...callados, ...caidos])];
   if (callados.length) return { falta, rotulo: 'Sin dato nuevo de lo que estaba en rojo', texto: `${enumera(callados, NOMBRADOS, TEMAS)}: su hora va en cada fila.` };
   if (caidos.length) return { falta, rotulo: 'No se sabe si hay rojos', texto: `${enumera(caidos, NOMBRADOS, TEMAS)}: no respondió o está atrasada una fuente que puede darlos.` };

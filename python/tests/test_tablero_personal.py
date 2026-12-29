@@ -999,6 +999,10 @@ def _se_pisan(a: dict, b: dict) -> bool:
     return _comparten(a, b, "left", "right") > 0.5 and _comparten(a, b, "top", "bottom") > 4
 
 
+def _encimados(son: list[dict]) -> list:
+    return [(a["que"], b["que"]) for a, b in itertools.combinations(son, 2) if _se_pisan(a, b)] + [x["que"] for x in son if x["cortado"]]
+
+
 def _titular(page) -> None:
     alto = page.locator(".tb-cab h1").evaluate("e => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)")
     assert alto < 1.5, "el titular sigue en un renglón"
@@ -1018,7 +1022,6 @@ def test_con_vista_personal_y_titular_largo_nada_de_la_cabecera_se_encima(abre, 
     expect(page.locator(".tb-personal")).to_have_text("Vista personal: 1 plegada")
     son = page.evaluate(TEXTOS_CABECERA)
     assert len(son) == 5, son
-    pisan = [(a["que"], b["que"]) for a, b in itertools.combinations(son, 2) if _se_pisan(a, b)]
-    assert not pisan and not [x for x in son if x["cortado"]], (pisan, son)
+    assert not _encimados(son), son
     if ancho >= 1366 and letra == "browser":
-        assert page.locator(".tb-cab h1").evaluate("e => e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)") < 1.5, "el titular sigue en un renglón"
+        _titular(page)
