@@ -16,4 +16,7 @@ pantalla solo decía «ayer». La capa trae el día en que empieza y no la hora 
 estos avisos (`docs/mapa-alertas.md`), la misma con que ya se vencía. La fila del país y las de los departamentos dicen «Vale hasta el 29/12 a las 13:00»;
 vencido, ya no lo dicen.
 
+**Y dos ajustes.** De 13:00 a 14:00, mientras se espera el aviso nuevo, dice «Valió hasta», no «Vale». Y «ANCO_HUALLO», como lo escribe el SENAMHI,
+ya tiene su código: contaba en el total y el mapa no lo pintaba.
+
 **Mutación.** Con el texto del peor, como estaba antes, las dos pruebas caen.

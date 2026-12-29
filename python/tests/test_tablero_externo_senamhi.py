@@ -322,7 +322,8 @@ def test_un_distrito_escrito_de_otra_forma_por_el_senamhi_tiene_su_codigo():
     casos = {("02", "HUARAZ", "PAMPAS GRANDE"): "020109", ("06", "CONTUMAZA", "SANTA CRUZ DE TOLED"): "060506",
              ("08", "LA CONVENCION", "KIMBIRI"): "080907", ("10", "LEONCIO PRADO", "DANIEL ALOMIA ROBLES"): "100602",
              ("23", "TARATA", "HEROES ALBARRACIN"): "230402", ("06", "CONTUMAZA", "SANTA CRUZ"): None,
-             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None}
+             ("06", "CUTERVO", "SANTO DOMINGO DE LA CAP"): "060612", ("02", "HUARAZ", "DISTRITO INVENTADO"): None,
+             ("03", "CHINCHEROS", "ANCO_HUALLO"): "030602"}
     assert {d: s._codigo_quebradas(*d) for d in casos} == casos
 
 

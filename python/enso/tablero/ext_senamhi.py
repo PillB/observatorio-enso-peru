@@ -578,6 +578,7 @@ LARGO_CORTADO = 12
 def _codigo_quebradas(dep: str, prov: str, dist: str) -> Optional[str]:
     """El UBIGEO del distrito, también con los otros nombres que ya conoce el sitio («KIMBIRI») y con el nombre cortado, si en
     su provincia solo uno empieza así."""
+    dist = dist.replace("_", " ")  # «ANCO_HUALLO», 29-12-2026: contaba en el total y el mapa no lo pintaba
     exacto = codigo_distrito(dep, prov, dist)
     en = gazetteer().find(prov, "provincia", dep)
     if exacto or len(en) != 1:
